@@ -79,9 +79,9 @@ extern _miBonyrdwindsock:byte
 extern _miBussign1:byte
 extern _miCjBearBottle:byte
 extern _miCjCiggy:byte
-extern _miCjTrafficLight3:byte
-extern _miCjTrafficLight4:byte
-extern _miCjTrafficLight5:byte
+extern MI_TRAFFICLIGHTS_3:byte
+extern MI_TRAFFICLIGHTS_4:byte
+extern MI_TRAFFICLIGHTS_5:byte
 extern _miDeadTiedCop:byte
 extern _miDocCraneCab0:byte
 extern _miDocCraneCab01:byte
@@ -101,7 +101,7 @@ extern _miFish2single:byte
 extern _miFish3s:byte
 extern _miFish3single:byte
 extern _miFlare:byte
-extern _miGayTrafficLight:byte
+extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miGrassplant:byte
 extern _miGunPara:byte
 extern _miHotroomfan:byte
@@ -134,7 +134,7 @@ extern _miMagnoCrane03:byte
 extern _miMagnocrane5SFS:byte
 extern _miMallFans:byte
 extern _miMlamppost:byte
-extern _miMtraffic2:byte
+extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _miNewsstand1:byte
 extern _miNoparkingsign:byte
 extern _miOdLightbeam:byte
@@ -398,7 +398,7 @@ push offset MI_TRAFFICLIGHTS_VEGAS
 push offset aVgsstriptlight
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 add esp, 040h
-push offset _miMtraffic2
+push offset MI_TRAFFICLIGHTS_TWOVERTICAL
 push offset aMtraffic2
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miLamppost1
@@ -785,16 +785,16 @@ call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miCjCiggy
 push offset aCj_ciggy
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miCjTrafficLight3
+push offset MI_TRAFFICLIGHTS_3
 push offset aCj_traffic_lig
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miCjTrafficLight4
+push offset MI_TRAFFICLIGHTS_4
 push offset aCj_traffic_l_0
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miCjTrafficLight5
+push offset MI_TRAFFICLIGHTS_5
 push offset aCj_traffic_l_1
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miGayTrafficLight
+push offset MI_TRAFFICLIGHTS_GAY
 push offset aGay_traffic_li
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 add esp, 040h
