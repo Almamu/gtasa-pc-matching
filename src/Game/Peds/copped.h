@@ -7,5 +7,22 @@
 class CCopPed : public CPed
 {
 public:
-    uint8 _pad79c[0x28];  // 0x79c: CCopPed's own members, not declared yet
+    bool m_bRoadBlockCop;  // 0x79c
+    bool m_bRemoveIfNonVisible;  // 0x79d
+    uint8 _pad79e[0x2];
+    int32 m_CopType;  // 0x7a0
+    Int32 m_nStuckCounter;  // 0x7a4
+protected:
+    CCopPed *m_pPartner;  // 0x7a8
+    CPed *m_aCriminalsImAfter[5];  // 0x7ac
+    bool m_bIAmDriver;  // 0x7c0
+    uint8 _pad7c1[0x3];
+
+public:
+    virtual ~CCopPed();  // vtable 0
+    virtual void ProcessControl();  // vtable 10
+    void SetPartner(CCopPed *pPed);
+    int32 AddCriminalToKill(CPed *pCriminal);
+    void RemoveCriminalToKill(CPed *pCriminal, int32 i);
+    void ClearCriminalsToKill();
 };
