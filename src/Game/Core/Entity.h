@@ -120,6 +120,7 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();

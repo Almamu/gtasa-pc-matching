@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity:near
+extern _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity:near
 extern _ZN4CPed13SetModelIndexEj:near
 extern _ZN4CPedC2Ej:near
 extern _ZTV13CEmergencyPed:byte
@@ -31,7 +31,7 @@ mov dword ptr [esi], offset _ZTV13CEmergencyPed
 call near ptr _ZN4CPed13SetModelIndexEj
 push esi
 lea ecx, [esi + 0294h]
-call near ptr _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity
+call near ptr _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity
 mov ecx, dword ptr [esp + 8]
 mov eax, esi
 pop esi
