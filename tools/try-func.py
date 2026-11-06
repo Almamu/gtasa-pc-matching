@@ -324,6 +324,9 @@ def main():
     else:
         parser.error("a source file or --all")
     failed = 0
+    if options.all:
+        # compiled at the same time first, so the loop below finds each in the compile cache
+        build.compile_sources(sorted({(row["source"], row["status"] == NONMATCHING) for row in matched}))
     for source in sources:
         objects = {}
 

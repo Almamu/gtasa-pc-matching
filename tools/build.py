@@ -20,6 +20,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
@@ -207,11 +208,22 @@ def compile_source(source, nonmatching=False):
             os.remove(path)
         return None
     os.makedirs(os.path.dirname(cached), exist_ok=True)
-    # other builds may be reading it
-    partial = f"{cached}.{os.getpid()}"
+    # other builds may be reading it, and other threads of this one writing it
+    partial = f"{cached}.{os.getpid()}.{threading.get_ident()}"
     shutil.copyfile(path, partial)
     os.replace(partial, cached)
     return path
+
+
+def compile_sources(jobs):
+    """Compiles (source, nonmatching) pairs of src/ at the same time, as most of each is wine starting up. Returns their
+    objects' paths by pair, None for one that didn't compile."""
+    import concurrent.futures
+
+    headers_digest()  # once, before the threads that read it
+    with concurrent.futures.ThreadPoolExecutor(vc7.JOBS) as pool:
+        paths = pool.map(lambda job: compile_source(os.path.join(ROOT, job[0]), job[1]), jobs)
+        return dict(zip(jobs, paths))
 
 
 def section_name(address):
@@ -343,12 +355,14 @@ def script_lines(files, placed, readies, fixed, padded):
 def link_with_ld(files, output, placed, fixed, padded, extra=()):
     """Links with a script made for this link, keeping a map of it next to the script."""
     readies = {}
-    for source in sorted({row["source"] for row in placed.values()}):
-        rows = [row for row in placed.values() if row["source"] == source]
-        path = compile_source(os.path.join(ROOT, source), any(row["status"] != "matching" for row in rows))
+    sources = sorted({row["source"] for row in placed.values()})
+    rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
+    paths = compile_sources([(source, any(row["status"] != "matching" for row in rows_of[source])) for source in sources])
+    for source in sources:
+        path = paths[source, any(row["status"] != "matching" for row in rows_of[source])]
         if not path:
             sys.exit(f"{source} didn't compile")
-        readies[source] = os.path.relpath(ready_object(path, rows), ROOT).replace(os.sep, "/")
+        readies[source] = os.path.relpath(ready_object(path, rows_of[source]), ROOT).replace(os.sep, "/")
     with open(SCRIPT, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
