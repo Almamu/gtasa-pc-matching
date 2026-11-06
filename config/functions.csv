@@ -7592,9 +7592,9 @@ address,size,name,unit
 59c9e0,32,Z16FindCBFunctionIDPFvP21CAnimBlendAssociationPvE,Game/Network/NetMessages.cpp
 59ca00,16,Z14FindCBFunctionh,Game/Network/NetMessages.cpp
 59ca10,320,Z21ApplyPanelDamageToCarjP11CAutomobileb,Game/Network/NetMessages.cpp
-59cb50,16,ZN15CBugstarNetworkC2Ev,Game/Network/NetworkPC.cpp
-59cb60,16,ZN15CBugstarNetworkD2Ev,Game/Network/NetworkPC.cpp
-59cb70,32,ZN15CBugstarNetworkD0Ev,Game/Network/NetworkPC.cpp
+59cb50,16,ZN15CBugstarNetworkC2Ev,Game/Network/NetMessages.cpp
+59cb60,16,ZN15CBugstarNetworkD2Ev,Game/Network/NetMessages.cpp
+59cb70,32,ZN15CBugstarNetworkD0Ev,Game/Network/NetMessages.cpp
 59cb90,16,ZN10CNetworkPCC2Ev,Game/Network/NetworkPC.cpp
 59cba0,16,ZN10CNetworkPCD2Ev,Game/Network/NetworkPC.cpp
 59cbb0,16,ZN10CNetworkPC12SetNetworkUpEb,Game/Network/NetworkPC.cpp
