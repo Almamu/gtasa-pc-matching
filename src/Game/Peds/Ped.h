@@ -275,6 +275,15 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     bool IsPlayer() const;
     int32 GetPedType() const { return m_nPedType; }
+    Bool8 GetPedTalking();
+    void DisablePedSpeech(Int16 Curtail);
+    void EnablePedSpeech();
+    void DisablePedSpeechForScriptSpeech(Int16 Curtail);
+    void EnablePedSpeechForScriptSpeech();
+    Bool8 CanPedHoldConversation();
+    void SayScript(tAudioEvent ScriptID, Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
+    Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible,
+              Bool8 bFrontEnd);
 };
 
 // an out-of-line copy lands where its address is taken (NetMessages.cpp's CBArray)

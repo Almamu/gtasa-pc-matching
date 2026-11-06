@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern sub_4e3fb0:near
-public CAEPedSound__DisablePedSpeech
+public _ZN23CAEPedSpeechAudioEntity16DisablePedSpeechEs
 public loc_4e56ee
 .text segment byte public use32 'CODE'
-CAEPedSound__DisablePedSpeech:
+_ZN23CAEPedSpeechAudioEntity16DisablePedSpeechEs:
 mov al, byte ptr [ecx + 090h]
 test al, al
 je short loc_4e56ee

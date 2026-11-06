@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPed__GetWantedLevel:near
-extern CPed__ToggleVoice:near
+extern _ZN4CPed16DisablePedSpeechEs:near
 extern CPlaceable__getTopVector:near
 extern CVector__Magnitude:near
 extern CVector__Sub:near
@@ -882,7 +882,7 @@ push ebx
 mov ecx, esi
 mov dword ptr ds:[unk_9691b4], eax
 mov dword ptr ds:[unk_9691b8], eax
-call near ptr CPed__ToggleVoice
+call near ptr _ZN4CPed16DisablePedSpeechEs
 push ebx
 push 8
 push 01F4h

@@ -1,0 +1,5 @@
+name,label
+?ExtraBlocksX@@3PAHA,ExtraBlocksX
+?ExtraBlocksY@@3PAHA,ExtraBlocksY
+?GetATanOfXY@CGeneral@@SAMMM@Z,_ZN8CGeneral11GetATanOfXYEff
+?NumExtraBlocks@@3HA,NumExtraBlocks
