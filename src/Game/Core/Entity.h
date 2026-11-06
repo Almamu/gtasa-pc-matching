@@ -12,6 +12,17 @@ class CReference;
 template <class T>
 class CLink;
 
+// statuses (m_info.nStatus), up to the last one used
+enum
+{
+    STATUS_PLAYER,
+    STATUS_PLAYER_PLAYBACKFROMBUFFER,
+    STATUS_SIMPLE,
+    STATUS_PHYSICS,
+    STATUS_ABANDONED,
+    STATUS_WRECKED,
+};
+
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 class CEntity : public CPlaceable
 {
@@ -75,6 +86,7 @@ protected:
     CEntity::CEntityInfo m_info;  // 0x36
 public:
     CEntity();
+    uint8 GetStatus() const { return m_info.nStatus; }
     virtual ~CEntity();  // vtable 0
     virtual void Add();  // vtable 2
     virtual void Add(const CRect &unclippedRect);  // vtable 1
