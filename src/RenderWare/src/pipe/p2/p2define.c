@@ -615,9 +615,7 @@ void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
 }
 #endif
 
-/* FAKEMATCH (#476): plain static in Android; the original has it inlined into its four callers, and this cl only does
- * that with __forceinline */
-static __forceinline RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
+static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
 {
     RwUInt32 nodeIndex = node - pipeline->nodes;
 

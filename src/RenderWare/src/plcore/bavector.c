@@ -20,8 +20,7 @@ static void SqrtTableDestroy(void)
 /* The square root tables (_rwSqrt, _rwInvSqrt): 4096 entries indexed by the input's low exponent bit and its top 11
  * mantissa bits, [2, 4) first (an even exponent) and [1, 2) after it. Each holds the result's bits with the exponent's
  * bias taken off, for the caller to add half the input's exponent back. */
-/* FAKEMATCH (#423): static in Android; _rwVectorOpen inlines it, and this cl only does with __forceinline */
-static __forceinline RwBool SqrtTableCreate(void)
+static RwBool SqrtTableCreate(void)
 {
     RwUInt32 i;
     RwSplitBits *SqrtTab2to4;
@@ -70,8 +69,7 @@ static void InvSqrtTableDestroy(void)
     }
 }
 
-/* FAKEMATCH (#423): static in Android; _rwVectorOpen inlines it, and this cl only does with __forceinline */
-static __forceinline RwBool InvSqrtTableCreate(void)
+static RwBool InvSqrtTableCreate(void)
 {
     RwUInt32 i;
     RwSplitBits *InvSqrtTab1to2;

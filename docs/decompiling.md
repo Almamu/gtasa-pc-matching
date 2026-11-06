@@ -118,7 +118,8 @@ match: that's a [draft](#non-matching-builds).
 VS.NET 2002: `cl` 13.00.9466, with `/O2 /Gy /GX /MT`, which `try-func.py` passes for you.
 
 - The game's code matches at `/O2`. `/G5` matched only 4 of 15 test functions, against 14 of 15 without it.
-- RenderWare's C needs `/O2 /G5`: 0 of 4 matched with the default scheduling. `try-func.py` adds it for `src/RenderWare/`.
+- RenderWare's C needs `/O2 /G5 /d2inlS100`: 0 of 4 matched with the default scheduling, and its compiler inlines further than
+  `cl` does by default. `try-func.py` adds them for `src/RenderWare/`.
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
 - RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
   `/Ox` or `/O2 /GF-` give that, and neither changes any code.

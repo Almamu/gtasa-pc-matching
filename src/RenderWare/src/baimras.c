@@ -1,7 +1,6 @@
 #include <rwcore.h>
 
-/* FAKEMATCH (#424): a plain function in Android; cl only inlines it into its callers here as __forceinline */
-__forceinline RwImage *RwImageSetFromRaster(RwImage *image, RwRaster *raster)
+RwImage *RwImageSetFromRaster(RwImage *image, RwRaster *raster)
 {
     if (RWSRCGLOBAL(stdFunc[rwSTANDARDIMAGEGETRASTER])(image, raster, 0))
     {
@@ -17,8 +16,7 @@ __forceinline RwImage *RwImageSetFromRaster(RwImage *image, RwRaster *raster)
     return NULL;
 }
 
-/* FAKEMATCH (#424): a plain function in Android; cl only inlines it into its callers here as __forceinline */
-__forceinline RwRaster *RwRasterSetFromImage(RwRaster *raster, RwImage *image)
+RwRaster *RwRasterSetFromImage(RwRaster *raster, RwImage *image)
 {
     if (RWSRCGLOBAL(stdFunc[rwSTANDARDRASTERSETIMAGE])(raster, image, 0))
     {
@@ -34,8 +32,7 @@ __forceinline RwRaster *RwRasterSetFromImage(RwRaster *raster, RwImage *image)
     return NULL;
 }
 
-/* FAKEMATCH (#424): a plain function in Android; cl only inlines it into its callers here as __forceinline */
-__forceinline RwImage *RwImageFindRasterFormat(RwImage *ipImage, RwInt32 nRasterType, RwInt32 *npWidth,
+RwImage *RwImageFindRasterFormat(RwImage *ipImage, RwInt32 nRasterType, RwInt32 *npWidth,
                                                RwInt32 *npHeight, RwInt32 *npDepth, RwInt32 *npFormat)
 {
     RwRaster rRaster;

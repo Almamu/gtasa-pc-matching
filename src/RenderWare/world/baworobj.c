@@ -204,9 +204,7 @@ static RwBool SectorsInFrustumDeinitialise(RpWorldCameraExt *cameraExt)
     return TRUE;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldCameraSync, and cl 13 only does when it's __forceinline
- * */
-static __forceinline RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum)
+static RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum)
 {
     RwInt32 memSize;
     RpWorldSector **newFrustumSectors;
@@ -259,8 +257,7 @@ static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
     return cameraExt->oldEndUpdate(camera);
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldCameraSync, and cl 13 only does when it's __forceinline
- * */
+/* FAKEMATCH (#473): the original always has this inlined, so it has no address, and WorldCameraSync's draft needs it */
 static __forceinline RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
@@ -395,9 +392,7 @@ static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
     return NULL;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldCopyCameraExt, and cl 13 only does when it's
- * __forceinline */
-__forceinline RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera)
+RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
     RwFrame *frame = RwCameraGetFrame(camera);
@@ -493,9 +488,7 @@ RwBool _rpTieDestroy(RpTie *tie)
     return TRUE;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldAtomicSync, WorldDeInitAtomicExt and RpWorldRemoveAtomic,
- * and cl 13 only does when it's __forceinline */
-static __forceinline void AtomicDestroyTies(RpAtomic *atomic)
+static void AtomicDestroyTies(RpAtomic *atomic)
 {
     RwLLLink *cur, *end;
     RpTie *tie;
@@ -514,7 +507,7 @@ static __forceinline void AtomicDestroyTies(RpAtomic *atomic)
  * atomics).
  * FAKEMATCH (#473): the SDK's compiler inlines this into WorldAtomicSync, and cl 13 only does when it's __forceinline
  * */
-static __forceinline void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
+static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
     RwInt32 nStack;
@@ -663,9 +656,7 @@ static void *WorldDeInitClumpExt(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldLightSync, WorldDeInitLightExt and RpWorldRemoveLight,
- * and cl 13 only does when it's __forceinline */
-static __forceinline void LightDestroyTies(RpLight *light)
+static void LightDestroyTies(RpLight *light)
 {
     RwLLLink *cur, *end;
     RpLightTie *tie;
@@ -769,9 +760,7 @@ static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
     return object;
 }
 
-/* FAKEMATCH (#473): the SDK's compiler inlines this into WorldCopyLightExt, and cl 13 only does when it's __forceinline
- * */
-__forceinline RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light)
+RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light)
 {
     RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
 
