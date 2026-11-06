@@ -1,0 +1,98 @@
+#include "ModelInfoAccel.h"
+#include "../Core/FileMgr.h"
+#include <string.h>
+
+CModelInfoAccelerator::CModelInfoAccelerator()
+{
+    Init();
+}
+
+CModelInfoAccelerator::~CModelInfoAccelerator()
+{
+}
+
+void CModelInfoAccelerator::Init()
+{
+    m_nModelInfosAdded = 0;
+    m_bFileFound = false;
+    m_pArrayModelInfoIds = NULL;
+    m_bHasRun = false;
+    strcpy(m_FileName, "");
+}
+
+bool CModelInfoAccelerator::GetModelInfoIdFile()
+{
+    int32 fd = CFileMgr::OpenFile(m_FileName, "rb");
+
+    m_bFileFound = (fd > 0);
+
+    AllocModelInfoIds();
+
+    if (m_bFileFound)
+    {
+        CFileMgr::Read(fd, (char *)m_pArrayModelInfoIds, NUM_MODEL_INFO_IDS * sizeof(uint16));
+        CFileMgr::CloseFile(fd);
+    }
+
+    return m_bFileFound;
+}
+
+void CModelInfoAccelerator::EndOfLoadPhase()
+{
+    if (!m_bFileFound)
+    {
+        int32 fd = CFileMgr::OpenFileForWriting(m_FileName);
+
+        if (fd > 0)
+        {
+            CFileMgr::Write(fd, (char *)m_pArrayModelInfoIds, NUM_MODEL_INFO_IDS * sizeof(uint16));
+            CFileMgr::CloseFile(fd);
+        }
+    }
+
+    FreeModelInfoIds();
+}
+
+void CModelInfoAccelerator::AddModelInfoId(uint16 id)
+{
+    m_pArrayModelInfoIds[m_nModelInfosAdded] = id;
+    m_nModelInfosAdded++;
+}
+
+uint16 CModelInfoAccelerator::GetNextModelInfoId()
+{
+    uint16 id = m_pArrayModelInfoIds[m_nModelInfosAdded];
+    m_nModelInfosAdded++;
+    return id;
+}
+
+void CModelInfoAccelerator::AllocModelInfoIds()
+{
+    m_pArrayModelInfoIds = new uint16[NUM_MODEL_INFO_IDS];
+
+    memset(m_pArrayModelInfoIds, 0, NUM_MODEL_INFO_IDS * sizeof(uint16));
+}
+
+void CModelInfoAccelerator::FreeModelInfoIds()
+{
+    delete[] m_pArrayModelInfoIds;
+    m_pArrayModelInfoIds = NULL;
+}
+
+// empty here: Android's looks the model up, by the file's index or by name
+void CModelInfoAccelerator::GetEntry(CBaseModelInfo **ppModelInfo, int32 *pIndex, char *pName)
+{
+}
+
+void CModelInfoAccelerator::Begin(char *pFileName)
+{
+    strcpy(m_FileName, pFileName);
+
+    if (!m_bHasRun)
+        GetModelInfoIdFile();
+}
+
+// empty here: Android's writes the file once, through EndOfLoadPhase
+void CModelInfoAccelerator::End(char *pFileName)
+{
+}
