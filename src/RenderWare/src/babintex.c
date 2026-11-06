@@ -292,7 +292,7 @@ RwInt32 RwTexDictionarySetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataCh
     return plug;
 }
 
-/* FAKEMATCH (no issue yet): texture is copied for nothing but to free its argument slot for length, which is where the
+/* FAKEMATCH (#563): texture is copied for nothing but to free its argument slot for length, which is where the
  * original (and the SDK's babintex.obj, 48 build 9044) keeps it, and cl pushes ecx for one otherwise */
 static RwTexture *addNativeTextureSize(RwTexture *textureArg, void *data)
 {

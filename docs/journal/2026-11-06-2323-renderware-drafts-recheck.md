@@ -9,8 +9,7 @@ logging compiler and corrected, and `__forceinline`s that aren't needed went.
 the `ChunkInfoRead` family, which registers are saved on entry, is still open. Base and index swapped in an address
 (`LockPipelineExpandData`) didn't move with `i[nodes]`.
 
-**Decided:** the six are FAKEMATCHes marked `no issue yet`, as the cleanup issue couldn't be opened from this session. It has
-to be opened, and the comments given its number.
+**Decided:** the six are FAKEMATCHes under #563.
 
 **Next:** the drafts whose only other difference is the frame are done. `RwCameraFrustumTestSphere` (3 bytes),
 `RwResourcesSetArenaSize` (1), `RxPipelineNodeForAllConnectedOutputs` (5) and the two `RpWorldSector` loops (8) are the closest left.
