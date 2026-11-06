@@ -166,10 +166,10 @@ public unk_bab358
 public _ZN14CLoadingScreen11m_aSplashesE
 public g_currFurnitureId
 public g_currSubGroupId
-public g_subGroupStore
+public g_furnitureMan
 public unk_bab3ec
 public unk_bad3ec
-public g_furnitureMan
+public g_subGroupStore
 public g_furnitureStore
 public unk_baf5f8
 public unk_baf5fc
@@ -533,13 +533,13 @@ g_currFurnitureId:
 db 4 dup (?)
 g_currSubGroupId:
 db 4 dup (?)
-g_subGroupStore:
+g_furnitureMan:
 db 108 dup (?)
 unk_bab3ec:
 db 8192 dup (?)
 unk_bad3ec:
 db 12 dup (?)
-g_furnitureMan:
+g_subGroupStore:
 db 3584 dup (?)
 g_furnitureStore:
 db 5120 dup (?)

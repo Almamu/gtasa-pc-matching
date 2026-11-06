@@ -73,10 +73,8 @@ void _rpWorldPipelineClose(void);
 /* RenderWare's (not in the DWARF) */
 #define RWWORLDGLOBAL(var) (RWPLUGINOFFSET(rpWorldGlobals, RwEngineInstance, worldModule.globalsOffset)->var)
 
-/* FAKEMATCH (#404): worldModule, _rpWorldListFreeList, WorldClose and WorldOpen are static in Android; the tools can't
- * handle static here yet */
-RwModuleInfo worldModule;
-RwFreeList _rpWorldListFreeList;
+static RwModuleInfo worldModule;
+static RwFreeList _rpWorldListFreeList;
 
 /* worldTKList stays declared only (rpworld.h), as a C definition has the asm label's own name and the build would have
  * two of it. Android has {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL}, and the asm {0x70, 0x70, 0, 0, NULL,
@@ -495,6 +493,10 @@ RwBool RpWorldValidatePlugins(RpWorld *world)
     return valid;
 }
 
+/* static in Android: only a draft takes its address, and the matching build would drop it */
+#ifdef NONMATCHING
+static
+#endif
 void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (RWWORLDGLOBAL(worldListFreeList))
@@ -514,7 +516,7 @@ void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
 /* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
  * first return NULL: that compiler returns right after the test, with the failed call's 0 left in eax, where cl jumps
  * to the second one's xor eax, eax. */
-void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
+static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldModule.globalsOffset = offset;
 

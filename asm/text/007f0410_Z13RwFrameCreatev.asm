@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
-extern _rwFrameInternalInit:near
+extern __rwFrameInit:near
 extern unk_c9796c:byte
 public _Z13RwFrameCreatev
 public loc_7f0436
@@ -25,7 +25,7 @@ pop esi
 ret
 loc_7f0436:
 push esi
-call near ptr _rwFrameInternalInit
+call near ptr __rwFrameInit
 add esp, 4
 mov eax, esi
 pop esi

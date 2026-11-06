@@ -5,8 +5,7 @@
 
 #define RWVECTORGLOBAL(var) (RWPLUGINOFFSET(rwVectorGlobals, RwEngineInstance, vectorModule.globalsOffset)->var)
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwModuleInfo vectorModule;
+static RwModuleInfo vectorModule;
 
 static void SqrtTableDestroy(void)
 {
@@ -109,11 +108,22 @@ static RwBool InvSqrtTableCreate(void)
     return TRUE;
 }
 
-/* FAKEMATCH (#404): VectorMultPoints, VectorMultPoint, VectorMultVectors and VectorMultVector are static in Android; the
- * tools can't handle static here yet */
+/* drafts: the matching build needs the asm's */
+#ifdef NONMATCHING
+static
+#endif
 RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
+#ifdef NONMATCHING
+static
+#endif
 RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
+#ifdef NONMATCHING
+static
+#endif
 RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
+#ifdef NONMATCHING
+static
+#endif
 RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
 #ifdef NONMATCHING
@@ -123,7 +133,7 @@ RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *m
  * source writes it. VectorMultPoints and VectorMultVectors are the same loops, and differ from the start in which
  * registers hold what. The SDK's bavector.obj (rwcore.lib, 48 build 9044) has the game's bytes for all seven drafts here,
  * so it's that compiler's code generation (see RwV2dNormalize). */
-RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
+static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
 
@@ -158,7 +168,7 @@ RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoin
     return cachedOut;
 }
 
-RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
+static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
 {
     RwReal scale;
     RwReal imageX;
@@ -187,7 +197,7 @@ RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *ma
     return pointOut;
 }
 
-RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
+static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
 
@@ -219,7 +229,7 @@ RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoi
     return cachedOut;
 }
 
-RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
+static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
 {
     RwReal scale;
     RwReal imageX;
