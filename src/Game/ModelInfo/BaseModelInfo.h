@@ -5,6 +5,7 @@
 #include "../Core/dma.h"
 
 class CAtomicModelInfo;
+class CColModel;
 class CDamageAtomicModelInfo;
 class CLodAtomicModelInfo;
 class CTimeInfo;
@@ -26,9 +27,13 @@ enum ModelInfoType
 class CBaseModelInfo
 {
 protected:
-    char m_pad[0x1c];
+    char m_pad[0x0e];
+    // at 0x12, where ClumpCollisionStreamRead sets 0x800 in it
+    uint16 m_flags;
+    char m_pad2[0x0c];
 public:
     CBaseModelInfo();
+    void SetColModel(CColModel *pColModel, bool bOwnColModel);
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }

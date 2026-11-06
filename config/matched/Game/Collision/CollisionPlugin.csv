@@ -1,0 +1,10 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+41b180,src/Game/Collision/CollisionPlugin.cpp,?SetCollisionWasStreamedWithModel@CClumpModelInfo@@QAEXI@Z,matching,32,90,,,,
+41b1a0,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionConstructor@@YAPAXPAXHH@Z,matching,16,90,,,,
+41b1b0,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionCopyConstructor@@YAPAXPAXPBXHH@Z,matching,16,90,,,,
+41b1c0,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionDestructor@@YAPAXPAXHH@Z,matching,16,90,,,,
+41b1d0,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionStreamRead@@YAPAURwStream@@PAU1@HPAXHH@Z,matching,288,90,837230,32,cc,837230
+41b2f0,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionStreamWrite@@YAPAURwStream@@PAU1@HPBXHH@Z,matching,16,90,,,,
+41b300,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionStreamGetSize@@YAHPBXHH@Z,matching,16,90,,,,
+41b310,src/Game/Collision/CollisionPlugin.cpp,?PluginAttach@CCollisionPlugin@@SA_NXZ,matching,64,90,,,,
+41b350,src/Game/Collision/CollisionPlugin.cpp,?SetModelInfo@CCollisionPlugin@@SAXPAVCClumpModelInfo@@@Z,matching,16,90,,,,
