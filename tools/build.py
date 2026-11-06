@@ -37,6 +37,8 @@ SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # one file per source file, so that work on different ones can't conflict
+# objects by what they were assembled from, shared between builds. Pipelines have one, as almost no file changes per run
+OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
 LABELS = os.path.join(ROOT, "config", "labels")
@@ -81,6 +83,24 @@ def nonmatching_sources():
     return [path for path in sources() if not path.startswith("imports/")]
 
 
+def cached_object(path):
+    with open(os.path.join(ROOT, "asm", path), "rb") as f:
+        key = hashlib.sha256(os.path.basename(path).encode() + b"\0" + f.read()).hexdigest()
+    return os.path.join(OBJECT_CACHE, key[:2], key + ".obj")
+
+
+def store_objects(files):
+    """Only after a build has matched, as a batch that died can leave a bad object that would then stay around."""
+    for path in files:
+        cached = cached_object(path)
+        if not os.path.exists(cached):
+            os.makedirs(os.path.dirname(cached), exist_ok=True)
+            # other builds may be reading it
+            partial = f"{cached}.{os.getpid()}"
+            shutil.copyfile(object_path(path), partial)
+            os.replace(partial, cached)
+
+
 def assemble(files):
     stale = []
     for path in files:
@@ -88,6 +108,14 @@ def assemble(files):
         obj = object_path(path)
         if not os.path.exists(obj) or os.path.getmtime(obj) < os.path.getmtime(source):
             stale.append(path)
+    if OBJECT_CACHE:
+        os.makedirs(OBJ, exist_ok=True)
+        cached = {path: cached_object(path) for path in stale}
+        for path, source in cached.items():
+            if os.path.exists(source):
+                shutil.copyfile(source, object_path(path))
+        print(f"{sum(os.path.exists(source) for source in cached.values())} objects came from the cache")
+        stale = [path for path in stale if not os.path.exists(cached[path])]
     print(f"assembling {len(stale)} of {len(files)} files")
     # a fatal error stops the rest of ML's batch, so what's left gets further tries
     for attempt in range(ASSEMBLE_ATTEMPTS):
@@ -347,6 +375,8 @@ def main():
     else:
         link(files)
         compare()
+        if OBJECT_CACHE:
+            store_objects(asm_files(files, placed))
 
 
 if __name__ == "__main__":
