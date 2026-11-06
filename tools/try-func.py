@@ -6,7 +6,7 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        try-func.py SOURCE ADDRESS --symbol DECORATED --accept   and if it matches, replace its asm with it
        try-func.py SOURCE ADDRESS --symbol DECORATED --draft    keep it for --nonmatching builds, leaving the asm alone
        try-func.py SOURCE --draft                          the same as the first, with what's under NONMATCHING
-       try-func.py --all                                   check everything in config/matched.csv
+       try-func.py --all                                   check everything in config/matched/
 
 Run build.py first, as the original's bytes and labels come from its output.
 
@@ -16,9 +16,10 @@ A function with exception handling is compared with its funclets and table too. 
 linked is the asm's, under the same name, and the definition has to have the same initial value. References in data are
 followed like those in code, so each entry of a vtable has to go to the right function.
 
-Accepting records where it goes in config/matched.csv and what its references are called in config/aliases.csv, and
-keeps what other code calls its labels in config/labels.csv, so the build can link it. A draft's references can't be
-worked out from the bytes, so what the link says is missing goes in config/aliases.csv by hand.
+Accepting records where it goes in config/matched/ and what its references are called in config/aliases/. It also keeps
+what other code calls its labels in config/labels/, so the build can link it. Each has one file per source file, as
+Game/Core/KeyGen.csv for src/Game/Core/KeyGen.cpp. A draft's references can't be worked out from the bytes, so what the
+link says is missing goes in its config/aliases/ file by hand.
 """
 import argparse
 import bisect
@@ -224,6 +225,7 @@ def fill_after(original, address, used, size):
 
 
 def rewrite(path, fields, rows):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, fields, lineterminator="\n")
         writer.writeheader()
@@ -272,16 +274,18 @@ def record(obj, symbol, address, source, original, targets, status, matched):
         labels += [(label, f"__placed_{build.funclet_name(address)[1:]}", at - start) for at, label in original.labels_between(start, start + total)]
         files += starts
     matched[:] = [r for r in matched if r["address"] != row["address"]] + [row]
-    aliases = {r["name"]: r["label"] for r in build.read_rows(build.ALIASES)}
+    aliases_file = build.list_file(build.ALIASES, source)
+    aliases = {r["name"]: r["label"] for r in build.read_file(aliases_file)}
     for name, target in targets.items():
         label = original.label(target)
         if name not in BUILT_IN and name != label and name not in {x for _, x, _ in labels}:
             aliases[name] = label
-    rewrite(build.ALIASES, ["name", "label"], [{"name": k, "label": v} for k, v in sorted(aliases.items())])
-    known_labels = {r["label"]: r for r in build.read_rows(build.LABELS)}
+    rewrite(aliases_file, ["name", "label"], [{"name": k, "label": v} for k, v in sorted(aliases.items())])
+    labels_file = build.list_file(build.LABELS, source)
+    known_labels = {r["label"]: r for r in build.read_file(labels_file)}
     for label, base, offset in labels:
         known_labels[label] = {"label": label, "base": base, "offset": offset}
-    rewrite(build.LABELS, ["label", "base", "offset"], sorted(known_labels.values(), key=lambda r: r["label"]))
+    rewrite(labels_file, ["label", "base", "offset"], sorted(known_labels.values(), key=lambda r: r["label"]))
     if status == MATCHING:
         for start in files:
             path = asm_path(start)
@@ -349,7 +353,9 @@ def main():
             elif options.draft:
                 record(obj, symbol, address, source, original, {}, NONMATCHING, matched)
     if options.accept or options.draft:
-        rewrite(build.MATCHED, MATCHED_FIELDS, sorted(matched, key=lambda row: int(row["address"], 16)))
+        for source in sources:
+            rows = sorted((row for row in matched if row["source"] == source), key=lambda row: int(row["address"], 16))
+            rewrite(build.list_file(build.MATCHED, source), MATCHED_FIELDS, rows)
     if not options.all:
         for name, target in sorted(targets.items(), key=lambda item: item[1]):
             print(f"  {name} -> {target:x} {original.label(target)}")

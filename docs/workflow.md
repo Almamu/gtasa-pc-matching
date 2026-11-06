@@ -26,9 +26,15 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 5. **Open a pull request** that references the issue, `Closes #N` once every function of the chunk matches and `Refs #N`
    otherwise. Start the title with the issue number (`#142: CEntity's position functions`), so that the list shows which
    issue each change belongs to. Draft pull requests are welcome for work in progress.
-6. **Merge it**: that's the maintainer's job, once `verify` has passed, with the Squash and merge button on GitHub, the only
-   merge the repository allows. Agents don't merge. A branch stacked on a squashed one has to be rebased onto `main`, as it
-   still carries commits that are already there.
+6. **It merges itself.** Once `verify` passes, the pipeline squashes the pull request into `main` and deletes its branch, so
+   stop at the open pull request, and open it as a draft if it isn't finished. Three kinds are left alone:
+   - drafts, until they're marked ready, which runs `verify` again;
+   - anything that changes more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/`, as `verify` doesn't check
+     that ([Pipelines](#pipelines)). The maintainer merges those with the Squash and merge button, the only merge the
+     repository allows;
+   - one that conflicts with `main`: merge `main` into the branch and push, which runs `verify` again.
+
+   A branch stacked on a squashed one has to be rebased onto `main`, as it still carries commits that are already there.
 
 ## Claims
 
@@ -79,10 +85,14 @@ stops matching reports nothing, and decompilati.onl only imports successful runs
 `tools/post-report.py` sends the report from a maintainer's computer.
 
 `.github/workflows/verify.yml` runs on every pull request and does the same checks, with the result as a `verify` commit
-status on it. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}.csv`, which
+status on it. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
 `tools/ci-pr-files.py` takes as data, so anything else a pull request changes isn't what's being checked: changes to `tools/`
 or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request's head, not its
-merge with `main`.
+merge with `main`, so `report` on `main` is what catches two that only break together.
+
+`tools/ci-merge.py` does the merging, in a job of its own after `verify`, which is how it's done as branch protection isn't
+available on this plan. A merge made with a workflow's token doesn't start `report`, so the tool starts it. If a merge goes
+wrong, the job fails on the pull request and nothing else happens.
 
 Builds take turns through a lock on the runners' host, as they share 8 GB, so a run can sit in `Build and compare` for a
 while with nothing wrong.

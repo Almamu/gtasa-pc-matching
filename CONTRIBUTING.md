@@ -32,8 +32,8 @@ be imported, so they have no issues.
 
 ## Pull requests
 
-Work on a branch from `main`, with one pull request per chunk or part of one. The `verify` pipeline checks each one, and it
-has to pass before merging. Say which functions matched, which you
+Work on a branch from `main`, with one pull request per chunk or part of one. The `verify` pipeline checks each one and merges
+it when it passes ([what it leaves alone](docs/workflow.md#taking-a-chunk)). Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
 
 Anything new you learn goes in a new dated file in [docs/symptoms/](docs/symptoms/README.md), not in `docs/decompiling.md`,
