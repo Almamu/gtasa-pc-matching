@@ -4,8 +4,9 @@
 
 #include "../../plcore/baerr.h"
 
-/* FAKEMATCH (#404): HeapFreeBlocksNewEntry, HeapSuperBlockReset and HeapAllocFrom are static in Android (and in the
- * SDK's p2heap.obj); the tools can't handle static here yet */
+/* FAKEMATCH (#458): HeapFreeBlocksNewEntry, HeapSuperBlockReset and HeapAllocFrom are static in Android and the SDK's
+ * p2heap.obj. cl gives a static function that's only called directly a register convention of its own, and __cdecl
+ * doesn't stop it, where the original and the asm still calling them pass everything on the stack */
 rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
 RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
                            RxHeap *heap);
