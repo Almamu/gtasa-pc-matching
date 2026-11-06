@@ -7,7 +7,8 @@ Android's source: `GetSavedGameDateAndTime`, `CDate`'s constructor, `>`, `<`, `=
 `Core/Game.h`, `Core/ropes.h`, `Control/pickups.h`, `Control/gangwars.h` and `Control/gamelogic.h`. `CPlayerInfo` (0x190
 bytes, `CWorld::Players[2]` reaching `ms_aSectors`) went into `player.h` with `pPed`, `TimeLastEaten` (0x144) and
 `MaxHealth` (0x14f), `CWorld` got `Players` and `PlayerInFocus`, `CPed` `m_nHealth` at 0x540, `CPlayerPed`
-`ResetSprintEnergy` and `SetWantedLevel`, and `Stats.h` Android's integer stat indices up to `TIMES_SAVED` (136).
+`ResetSprintEnergy` and `SetWantedLevel`, and `Stats.h` Android's integer stat indices up to `TIMES_SAVED` (136). `Ped.h` and `player.h` are copied from #493
+(`chunk-231-copped`), which has `m_nHealth` at 0x540 as well, so the two stay identical where they overlap.
 
 **Learned:** PC's save slots are 8 rows of one-byte characters ([symptom](../symptoms/2026-11-06-2229-pcs-save-slots-are-eight-byte-strings.md)).
 `DoGameSpecificStuffBeforeSave` differs from Android in one place: PC clamps the health it gives the player,

@@ -9,6 +9,7 @@
 #include "../Weapons/Weapon.h"
 
 class CPlayerPedData;
+class CVehicle;
 
 enum ePedState
 {
@@ -89,13 +90,136 @@ enum
     REPLAY_CHAR,
 };
 
+class CPedFlags
+{
+public:
+    unsigned int bIsStanding : 1;
+    unsigned int bWasStanding : 1;
+    unsigned int bIsLooking : 1;
+    unsigned int bIsRestoringLook : 1;
+    unsigned int bIsAimingGun : 1;
+    unsigned int bIsRestoringGun : 1;
+    unsigned int bCanPointGunAtTarget : 1;
+    unsigned int bIsTalking : 1;
+    unsigned int bInVehicle : 1;
+    unsigned int bIsInTheAir : 1;
+    unsigned int bIsLanding : 1;
+    unsigned int bHitSomethingLastFrame : 1;
+    unsigned int bIsNearCar : 1;
+    unsigned int bRenderPedInCar : 1;
+    unsigned int bUpdateAnimHeading : 1;
+    unsigned int bRemoveHead : 1;
+    unsigned int bFiringWeapon : 1;
+    unsigned int bHasACamera : 1;
+    unsigned int bPedIsBleeding : 1;
+    unsigned int bStopAndShoot : 1;
+    unsigned int bIsPedDieAnimPlaying : 1;
+    unsigned int bStayInSamePlace : 1;
+    unsigned int bKindaStayInSamePlace : 1;
+    unsigned int bBeingChasedByPolice : 1;
+    unsigned int bNotAllowedToDuck : 1;
+    unsigned int bCrouchWhenShooting : 1;
+    unsigned int bIsDucking : 1;
+    unsigned int bGetUpAnimStarted : 1;
+    unsigned int bDoBloodyFootprints : 1;
+    unsigned int bDontDragMeOutCar : 1;
+    unsigned int bStillOnValidPoly : 1;
+    unsigned int bAllowMedicsToReviveMe : 1;
+    unsigned int bResetWalkAnims : 1;
+    unsigned int bOnBoat : 1;
+    unsigned int bBusJacked : 1;
+    unsigned int bFadeOut : 1;
+    unsigned int bKnockedUpIntoAir : 1;
+    unsigned int bHitSteepSlope : 1;
+    unsigned int bCullExtraFarAway : 1;
+    unsigned int bTryingToReachDryLand : 1;
+    unsigned int bCollidedWithMyVehicle : 1;
+    unsigned int bRichFromMugging : 1;
+    unsigned int bChrisCriminal : 1;
+    unsigned int bShakeFist : 1;
+    unsigned int bNoCriticalHits : 1;
+    unsigned int bHasAlreadyBeenRecorded : 1;
+    unsigned int bUpdateMatricesRequired : 1;
+    unsigned int bFleeWhenStanding : 1;
+    unsigned int bMiamiViceCop : 1;
+    unsigned int bMoneyHasBeenGivenByScript : 1;
+    unsigned int bHasBeenPhotographed : 1;
+    unsigned int bIsDrowning : 1;
+    unsigned int bDrownsInWater : 1;
+    unsigned int bHeadStuckInCollision : 1;
+    unsigned int bDeadPedInFrontOfCar : 1;
+    unsigned int bStayInCarOnJack : 1;
+    unsigned int bDontFight : 1;
+    unsigned int bDoomAim : 1;
+    unsigned int bCanBeShotInVehicle : 1;
+    unsigned int bPushedAlongByCar : 1;
+    unsigned int bNeverEverTargetThisPed : 1;
+    unsigned int bThisPedIsATargetPriority : 1;
+    unsigned int bCrouchWhenScared : 1;
+    unsigned int bKnockedOffBike : 1;
+    unsigned int bDonePositionOutOfCollision : 1;
+    unsigned int bDontRender : 1;
+    unsigned int bHasBeenAddedToPopulation : 1;
+    unsigned int bHasJustLeftCar : 1;
+    unsigned int bIsInDisguise : 1;
+    unsigned int bDoesntListenToPlayerGroupCommands : 1;
+    unsigned int bIsBeingArrested : 1;
+    unsigned int bHasJustSoughtCover : 1;
+    unsigned int bKilledByStealth : 1;
+    unsigned int bDoesntDropWeaponsWhenDead : 1;
+    unsigned int bCalledPreRender : 1;
+    unsigned int bBloodPuddleCreated : 1;
+    unsigned int bPartOfAttackWave : 1;
+    unsigned int bClearRadarBlipOnDeath : 1;
+    unsigned int bNeverLeavesGroup : 1;
+    unsigned int bTestForBlockedPositions : 1;
+    unsigned int bRightArmBlocked : 1;
+    unsigned int bLeftArmBlocked : 1;
+    unsigned int bDuckRightArmBlocked : 1;
+    unsigned int bMidriffBlockedForJump : 1;
+    unsigned int bFallenDown : 1;
+    unsigned int bUseAttractorInstantly : 1;
+    unsigned int bDontAcceptIKLookAts : 1;
+    unsigned int bHasAScriptBrain : 1;
+    unsigned int bWaitingForScriptBrainToLoad : 1;
+    unsigned int bHasGroupDriveTask : 1;
+    unsigned int bCanExitCar : 1;
+    unsigned int CantBeKnockedOffBike : 2;
+    unsigned int bHasBeenRendered : 1;
+    unsigned int bIsCached : 1;
+    unsigned int bPushOtherPeds : 1;
+    unsigned int bHasBulletProofVest : 1;
+    unsigned int bUsingMobilePhone : 1;
+    unsigned int bUpperBodyDamageAnimsOnly : 1;
+    unsigned int bStuckUnderCar : 1;
+    unsigned int bKeepTasksAfterCleanUp : 1;
+    unsigned int bIsDyingStuck : 1;
+    unsigned int bIgnoreHeightCheckOnGotoPointTask : 1;
+    unsigned int bForceDieInCar : 1;
+    unsigned int bCheckColAboveHead : 1;
+    unsigned int bIgnoreWeaponRange : 1;
+    unsigned int bDruggedUp : 1;
+    unsigned int bWantedByPolice : 1;
+    unsigned int bSignalAfterKill : 1;
+    unsigned int bCanClimbOntoBoat : 1;
+    unsigned int bPedHitWallLastFrame : 1;
+    unsigned int bIgnoreHeightDifferenceFollowingNodes : 1;
+    unsigned int bMoveAnimSpeedHasBeenSetByTask : 1;
+    unsigned int bGetOutUpsideDownCar : 1;
+    unsigned int bJustGotOffTrain : 1;
+    unsigned int bDeathPickupsPersist : 1;
+    unsigned int bTestForShotInVehicle : 1;
+};
+
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPed : public CPhysical
 {
 public:
     uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
-    uint8 _pad394[0xec];  // 0x394: m_PedWeaponAudioEntity and m_pPedIntelligence, not declared yet
+    uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
+    CPedFlags m_nPedFlags;  // 0x46c
+    uint8 _pad47c[0x4];  // 0x47c: m_pPedIntelligence, not declared yet
 protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
@@ -104,12 +228,20 @@ private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     uint8 _pad534[0xc];  // 0x534: m_eMoveState and others, not declared yet
-    float m_nHealth;  // 0x540 (CGenericGameStorage::DoGameSpecificStuffBeforeSave)
-    uint8 _pad544[0x5c];  // 0x544: not declared yet
+    float m_nHealth;  // 0x540
+    uint8 _pad544[0x8];  // 0x544: not declared yet
+    UInt32 DontUseSmallerRemovalRange;  // 0x54c
+    uint8 _pad550[0x3c];  // 0x550: not declared yet
+    CVehicle *m_pMyVehicle;  // 0x58c
+    uint8 _pad590[0x8];  // 0x590: not declared yet
+    int32 m_nPedType;  // 0x598
+    uint8 _pad59c[0x4];  // 0x59c: not declared yet
     CWeapon m_WeaponSlots[13];  // 0x5a0
     uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x83];  // 0x719: the rest of CPed's members, not declared yet
+    uint8 _pad719[0x77];  // 0x719: not declared yet
+    float fRemoveRangeMultiplier;  // 0x790
+    uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);
@@ -141,6 +273,8 @@ public:
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    bool IsPlayer() const;
+    int32 GetPedType() const { return m_nPedType; }
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
