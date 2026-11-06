@@ -24,7 +24,7 @@ void *PluginDefaultCopy(void *dstObject, const void *srcObject, RwInt32 offsetIn
 RwBool _rwPluginRegistryOpen(void)
 {
     toolkitRegEntries = RwFreeListCreateAndPreallocateSpace(sizeof(RwPluginRegEntry), _rwPluginRegFreeListBlockSize,
-                                                            sizeof(RwUInt32), _rwPluginRegListPreallocBlocks,
+                                                            sizeof(void *), _rwPluginRegListPreallocBlocks,
                                                             &toolkitRegEntriesSpace, rwMEMHINTDUR_GLOBAL);
     if (!toolkitRegEntries)
     {
@@ -141,6 +141,15 @@ RwInt32 _rwPluginRegistryGetPluginOffset(const RwPluginRegistry *reg, RwUInt32 p
     return -1;
 }
 
+#ifdef NONMATCHING
+/* The game saves ebx, ebp, esi and edi on entry, before the test of toolkitRegEntries, so its first two returns go through
+   the pops, and the later return -1s jump back to that same epilogue. cl saves them only after _rwGetNumEngineInstances:
+   the first two returns get an epilogue without pops, the later ones one of their own in the middle (which moves the
+   duplicate plugin's RWERRORCORE ahead of the allocation), and the RwEngineInstance test is scheduled around the pushes
+   (mov eax, [ecx+144h]; cmp eax, ... for cmp [ecx+144h], ...). The instructions are otherwise the game's. The SDK's
+   batkreg.obj (48 build 9044) has the game's bytes, so this is that compiler's register saving (#425). Putting everything
+   after the test of toolkitRegEntries inside if (toolkitRegEntries), with one return -1 at the end, gives the game's bytes
+   exactly with cl, but only for the prologue's sake, so it isn't used */
 RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32 pluginID,
                                    RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB,
                                    RwPluginObjectCopy copyCB)
@@ -150,112 +159,113 @@ RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32
     /* plugin data is aligned to a pointer's size */
     int unatsize = sizeof(void *);
 
-    if (toolkitRegEntries)
+    if (!toolkitRegEntries)
     {
-        if (_rwGetNumEngineInstances())
-        {
-            RWERRORCORE((E_RW_PLUGININIT));
-            return -1;
-        }
-
-        if (RWSRCGLOBAL(memoryAlloc) != _rwFreeListAllocReal)
-        {
-            RwUInt32 i;
-
-            for (i = 0; i < numRegToolkits; i++)
-            {
-                if (reg == toolkitNonFLRegList[i])
-                {
-                    break;
-                }
-            }
-
-            if (numRegToolkits == i)
-            {
-                RwPluginRegistry **newRegistryList;
-                RwUInt32 j;
-
-                newRegistryList = (RwPluginRegistry **)RwMalloc(sizeof(RwPluginRegistry *) * (numRegToolkits + 1),
-                                                                rwMEMHINTDUR_GLOBAL);
-
-                j = 0;
-
-                if (toolkitNonFLRegList)
-                {
-                    for (j = 0; j < numRegToolkits; j++)
-                    {
-                        newRegistryList[j] = toolkitNonFLRegList[j];
-                    }
-
-                    RwFree(toolkitNonFLRegList);
-                    toolkitNonFLRegList = NULL;
-                }
-
-                newRegistryList[j] = reg;
-                toolkitNonFLRegList = newRegistryList;
-                numRegToolkits++;
-            }
-        }
-
-        entry = reg->firstRegEntry;
-        while (entry)
-        {
-            if (entry->pluginID == pluginID)
-            {
-                RWERRORCORE((E_RW_PLUGININIT));
-                return entry->offset;
-            }
-
-            entry = entry->nextRegEntry;
-        }
-
-        newStructSize = reg->sizeOfStruct + ((size + unatsize - 1) & ~(unatsize - 1));
-        if (reg->maxSizeOfStruct && newStructSize > reg->maxSizeOfStruct)
-        {
-            return -1;
-        }
-
-        entry = (RwPluginRegEntry *)RwFreeListAlloc(toolkitRegEntries, rwMEMHINTDUR_GLOBAL);
-        if (!entry)
-        {
-            return -1;
-        }
-
-        entry->offset = reg->sizeOfStruct;
-        reg->sizeOfStruct = newStructSize;
-
-        entry->size = size;
-        entry->pluginID = pluginID;
-        entry->readCB = NULL;
-        entry->writeCB = NULL;
-        entry->getSizeCB = NULL;
-        entry->alwaysCB = NULL;
-        entry->rightsCB = NULL;
-        entry->constructCB = constructCB ? constructCB : PluginDefaultConstructor;
-        entry->destructCB = destructCB ? destructCB : PluginDefaultDestructor;
-        entry->copyCB = copyCB ? copyCB : PluginDefaultCopy;
-        entry->errStrCB = NULL;
-        entry->nextRegEntry = NULL;
-        entry->prevRegEntry = NULL;
-        entry->parentRegistry = reg;
-
-        if (!reg->firstRegEntry)
-        {
-            reg->firstRegEntry = entry;
-        }
-        else
-        {
-            reg->lastRegEntry->nextRegEntry = entry;
-            entry->prevRegEntry = reg->lastRegEntry;
-        }
-
-        reg->lastRegEntry = entry;
-
-        return entry->offset;
+        return -1;
     }
 
-    return -1;
+    if (_rwGetNumEngineInstances())
+    {
+        RWERRORCORE((E_RW_PLUGININIT));
+        return -1;
+    }
+
+    if (RWSRCGLOBAL(memoryAlloc) != _rwFreeListAllocReal)
+    {
+        RwUInt32 i;
+
+        for (i = 0; i < numRegToolkits; i++)
+        {
+            if (reg == toolkitNonFLRegList[i])
+            {
+                break;
+            }
+        }
+
+        if (numRegToolkits == i)
+        {
+            RwPluginRegistry **newRegistryList;
+            RwUInt32 j;
+
+            newRegistryList = (RwPluginRegistry **)RwMalloc(sizeof(RwPluginRegistry *) * (numRegToolkits + 1),
+                                                            rwMEMHINTDUR_GLOBAL);
+
+            j = 0;
+
+            if (toolkitNonFLRegList)
+            {
+                for (j = 0; j < numRegToolkits; j++)
+                {
+                    newRegistryList[j] = toolkitNonFLRegList[j];
+                }
+
+                RwFree(toolkitNonFLRegList);
+                toolkitNonFLRegList = NULL;
+            }
+
+            newRegistryList[j] = reg;
+            toolkitNonFLRegList = newRegistryList;
+            numRegToolkits++;
+        }
+    }
+
+    entry = reg->firstRegEntry;
+    while (entry)
+    {
+        if (entry->pluginID == pluginID)
+        {
+            RWERRORCORE((E_RW_PLUGININIT));
+            return entry->offset;
+        }
+
+        entry = entry->nextRegEntry;
+    }
+
+    newStructSize = reg->sizeOfStruct + ((size + unatsize - 1) & ~(unatsize - 1));
+    if (reg->maxSizeOfStruct && newStructSize > reg->maxSizeOfStruct)
+    {
+        return -1;
+    }
+
+    entry = (RwPluginRegEntry *)RwFreeListAlloc(toolkitRegEntries, rwMEMHINTDUR_GLOBAL);
+    if (!entry)
+    {
+        return -1;
+    }
+
+    entry->offset = reg->sizeOfStruct;
+    reg->sizeOfStruct = newStructSize;
+
+    entry->size = size;
+    entry->pluginID = pluginID;
+    entry->readCB = NULL;
+    entry->writeCB = NULL;
+    entry->getSizeCB = NULL;
+    entry->alwaysCB = NULL;
+    entry->rightsCB = NULL;
+    entry->constructCB = constructCB ? constructCB : PluginDefaultConstructor;
+    entry->destructCB = destructCB ? destructCB : PluginDefaultDestructor;
+    entry->copyCB = copyCB ? copyCB : PluginDefaultCopy;
+    entry->errStrCB = NULL;
+    entry->nextRegEntry = NULL;
+    entry->prevRegEntry = NULL;
+    entry->parentRegistry = reg;
+
+    if (!reg->firstRegEntry)
+    {
+        reg->firstRegEntry = entry;
+    }
+    else
+    {
+        reg->lastRegEntry->nextRegEntry = entry;
+        entry->prevRegEntry = reg->lastRegEntry;
+    }
+
+    reg->lastRegEntry = entry;
+
+    return entry->offset;
 }
+#endif
 
 void *PluginDefaultConstructor(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
