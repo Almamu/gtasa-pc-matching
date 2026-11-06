@@ -37,7 +37,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld20bForceProcessControlE:byte
 extern _ZN7CEntity11GetColModelEv:near
 extern _ZN7CReplay4ModeE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle15ProcessCarAlarmEv:near
 extern _ZN8CVehicle16UpdateClumpAlphaEv:near
 extern _ZN8CVehicle19ProcessSirenAndHornEb:near
@@ -1325,7 +1325,7 @@ mov dword ptr [edx + 4], ebx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ebx, dword ptr [esp + 04Ch]
 loc_6b9f54:
 mov eax, dword ptr [esp + 010h]
@@ -2325,7 +2325,7 @@ fld dword ptr [esp + 044h]
 fsub st(0), st(1)
 fstp dword ptr [esp + 044h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea edx, [esp + 040h]
 push edx
@@ -2340,7 +2340,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 028h]
 mov dword ptr [esp + 030h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov al, byte ptr [esp + 027h]
 test al, al
 je short loc_6bad91
@@ -2577,7 +2577,7 @@ fld dword ptr [esp + 044h]
 fsub st(0), st(1)
 fstp dword ptr [esp + 044h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea ecx, [esp + 040h]
 push ecx
@@ -2592,7 +2592,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 028h]
 mov dword ptr [esp + 030h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov al, byte ptr [esp + 027h]
 test al, al
 je short loc_6bb11a
@@ -2949,7 +2949,7 @@ fld dword ptr [esp + 044h]
 fsub st(0), st(1)
 fstp dword ptr [esp + 044h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea edx, [esp + 040h]
 push edx
@@ -2964,7 +2964,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 018h]
 mov dword ptr [esp + 020h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [ebp + 0660h]
 push ecx
 mov ecx, offset g_surfaceInfos
@@ -3136,7 +3136,7 @@ mov dword ptr [ecx + 8], edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 add eax, 010h
 push eax
@@ -3153,7 +3153,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_6bb955:
 test byte ptr [esp + 07Ch], 2
 jne near ptr loc_6bb9e9
@@ -3209,7 +3209,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 0FCh]
 test eax, eax
 je short loc_6bba39
@@ -4295,7 +4295,7 @@ fstp dword ptr [esp + 06Ch]
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 0B4h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 0B4h]
 fchs
 fstp dword ptr [esp + 018h]

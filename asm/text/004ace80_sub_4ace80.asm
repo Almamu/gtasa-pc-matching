@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern unk_85aae4:byte
 public sub_4ace80
 public loc_4acee6
@@ -23,7 +23,7 @@ add esi, 010h
 mov dword ptr [esp + 4], edx
 mov dword ptr [esp + 8], eax
 mov dword ptr [esp + 0Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 8]
 fmul dword ptr [esi + 4]
 fld dword ptr [esp + 0Ch]

@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl24StopCarIfNodesAreInvalidEP8CVehicle:near
 extern _ZN8CCarCtrl29PickNextNodeAccordingStrategyEP8CVehicle:near
 extern sub_41b980:near
@@ -217,9 +217,9 @@ fstp dword ptr [esp + 030h]
 fld dword ptr [esp + 034h]
 fadd dword ptr [esp + 010h]
 fstp dword ptr [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 030h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov cx, word ptr [esi + 03A6h]
 movzx eax, cx
 mov edx, eax

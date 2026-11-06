@@ -7,7 +7,7 @@ extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld13pIgnoreEntityE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern fMinusOne:byte
 extern fOne:byte
@@ -178,9 +178,9 @@ lea ecx, [esp + 020h]
 mov dword ptr [esp + 02Ch], edx
 mov dword ptr [esp + 030h], eax
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 02Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[fOne]
 fsub dword ptr [esp + 010h]
 fld dword ptr [esp + 02Ch]

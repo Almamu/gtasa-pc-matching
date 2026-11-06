@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern fOne:byte
 extern unk_858c80:byte
@@ -351,7 +351,7 @@ fstp dword ptr [esp + 04Ch]
 fld dword ptr [esp + 020h]
 fsub dword ptr [esp + 02Ch]
 fstp dword ptr [esp + 050h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [esp + 048h]
 mov dword ptr [eax + 010h], ecx

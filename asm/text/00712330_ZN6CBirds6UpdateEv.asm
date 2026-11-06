@@ -13,7 +13,7 @@ extern _ZN6CClock18ms_nGameClockHoursE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather13WeatherRegionE:byte
 extern _rand:near
 extern fOne:byte
@@ -180,7 +180,7 @@ jp short loc_7124dd
 mov dword ptr [esp + 034h], 03C23D70Ah
 loc_7124dd:
 lea ecx, [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 038h]
 mov edx, dword ptr [esp + 034h]
 mov dword ptr [esp + 020h], ecx
@@ -244,7 +244,7 @@ mov dword ptr [esp + 048h], edx
 lea ecx, [esp + 040h]
 mov dword ptr [esp + 040h], eax
 mov dword ptr [esp + 048h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 040h]
 fmul dword ptr ds:[unk_859000]
 mov eax, dword ptr [esp + 014h]

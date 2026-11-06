@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN11CWaterLevel31CalculateWavesOnlyForCoordinateEiiffPf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _floor:near
 extern fOne:byte
@@ -124,7 +124,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 048h
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 pop edi
 pop esi
 pop ebp
@@ -200,7 +200,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 048h
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 pop edi
 pop esi
 pop ebp

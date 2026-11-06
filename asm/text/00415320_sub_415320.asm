@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CWorld13pIgnoreEntityE:byte
 extern _ZN6CWorld19ms_nCurrentScanCodeE:byte
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CPedIntelligence11GetTaskHoldEb:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZNK7CEntity14GetBoundCentreEv:near
@@ -48,7 +48,7 @@ lea ecx, [esp + 8]
 xor bl, bl
 mov dword ptr [esp + 8], eax
 mov dword ptr [esp + 010h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 test edi, edi
 je near ptr loc_415494
 push esi

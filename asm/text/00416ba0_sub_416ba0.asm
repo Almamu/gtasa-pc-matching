@@ -8,7 +8,7 @@ extern CVector__Magnitude:near
 extern CVector__Scale_0:near
 extern CVector__Sub:near
 extern _Z12CrossProductRK7CVectorS1_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fOne:byte
 extern fZero:byte
 extern sub_411590:near
@@ -635,7 +635,7 @@ fstp dword ptr [esp + 02Ch]
 fld dword ptr [esi + 8]
 fsub dword ptr [esp + 024h]
 fstp dword ptr [esp + 030h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 015Ch]
 mov edx, dword ptr [esp + 01Ch]
 mov ecx, eax

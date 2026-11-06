@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager13GetActiveTaskEv:near
 extern _ZNK19CPedGroupMembership9GetMemberEi:near
 extern fZero:byte
@@ -91,7 +91,7 @@ fld dword ptr [eax + 8]
 fsub dword ptr [ecx + 8]
 lea ecx, [esp + 014h]
 fstp dword ptr [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [edi + 014h]
 mov ecx, dword ptr [esi + 047Ch]
 push 0

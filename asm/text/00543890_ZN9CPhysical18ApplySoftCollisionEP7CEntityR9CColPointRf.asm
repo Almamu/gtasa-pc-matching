@@ -11,7 +11,7 @@ extern SOFTCOL_SPEED_MULT2:byte
 extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical10ApplyForceE7CVectorS0_b:near
 extern _ZN9CPhysical14ApplyCollisionEP7CEntityR9CColPointRf:near
 extern _ZN9CPhysical8GetSpeedE7CVector:near
@@ -129,7 +129,7 @@ fstp st(0)
 fld dword ptr [esp + 018h]
 fsub dword ptr [esp + 048h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 jmp short loc_5439d8
 loc_5439c1:
 fcomp dword ptr ds:[unk_858b8c]

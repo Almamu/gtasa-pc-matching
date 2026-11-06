@@ -11,7 +11,7 @@ extern CTaskSimpleMoveAchieveHeading__ctor:near
 extern _ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb:near
 extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _ZN5CTasknwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern _eh_handler_654c80:near
@@ -205,7 +205,7 @@ fld dword ptr [eax + 8]
 fsub dword ptr [ecx + 8]
 lea ecx, [esp + 4]
 fstp dword ptr [esp + 0Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 8]
 mov ecx, dword ptr [esp + 4]
 push 0

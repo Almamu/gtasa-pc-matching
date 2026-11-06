@@ -27,7 +27,7 @@ extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN6CCrime11ReportCrimeE10eCrimeTypeP7CEntityP4CPed:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical10ApplyForceE7CVectorS0_b:near
 extern _ZN9CPhysical14ApplyTurnForceE7CVectorS0_:near
 extern _ZNK12CEventDamage10AffectsPedEP4CPed:near
@@ -642,7 +642,7 @@ fadd qword ptr ds:[unk_86c680]
 mov dword ptr [esp + 024h], edx
 fmul dword ptr [esp + 018h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 lea eax, [esp + 01Ch]
 fmul dword ptr ds:[unk_858cc4]
@@ -1182,7 +1182,7 @@ mov dword ptr [esp + 038h], ecx
 lea ecx, [esp + 034h]
 mov dword ptr [esp + 034h], eax
 mov dword ptr [esp + 03Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 038h]
 fmul dword ptr [esi + 048h]
 lea ebp, [esi + 044h]
@@ -1287,7 +1287,7 @@ fstp dword ptr [esp + 024h]
 mov ecx, dword ptr [esp + 024h]
 mov dword ptr [esp + 03Ch], ecx
 lea ecx, [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 038h]
 fmul dword ptr [edi + 048h]
 mov al, byte ptr [esi + 0470h]

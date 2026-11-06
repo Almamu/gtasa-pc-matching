@@ -9,7 +9,7 @@ extern _ZN11CAutomobileC2Eihh:near
 extern _ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly:near
 extern _ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb:near
 extern _ZN6CWorld3AddEP7CEntity:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle22ChangeLawEnforcerStateEh:near
 extern _ZN8CVehiclenwEj:near
 extern _eh_handler_4998a0:near
@@ -97,7 +97,7 @@ fstp dword ptr [esp + 030h]
 mov ecx, dword ptr [esp + 030h]
 mov dword ptr [esp + 024h], ecx
 lea ecx, [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [esp + 020h]
 mov dword ptr [eax + 010h], ecx

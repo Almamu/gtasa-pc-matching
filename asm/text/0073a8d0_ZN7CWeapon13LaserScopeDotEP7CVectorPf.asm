@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern g_blendDistInv_:byte
 extern unk_858b8c:byte
@@ -63,7 +63,7 @@ mov eax, dword ptr [ecx + 8]
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 014h], edx
 mov dword ptr [esp + 018h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr [esp + 4]
 push 0

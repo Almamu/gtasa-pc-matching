@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN6CPools14ms_pObjectPoolE:byte
 extern _ZN6CPools15ms_pVehiclePoolE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern sub_5a1b60:near
 extern sub_699ff0:near
 extern unk_858b4c:byte
@@ -212,7 +212,7 @@ mov dword ptr [esp + 024h], ecx
 fsub dword ptr [esp + 0174h]
 lea ecx, [esp + 020h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fadd dword ptr [esp + 010h]
 mov eax, dword ptr ds:[unk_c1a318]

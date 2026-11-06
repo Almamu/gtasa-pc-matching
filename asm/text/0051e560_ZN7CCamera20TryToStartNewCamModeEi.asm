@@ -30,7 +30,7 @@ extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CCamera11TakeControlEP7CEntityssi:near
 extern _ZN7CCamera26SetCamPositionForFixedModeERK7CVectorS2_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _vectorOpPlus:near
 extern fOne:byte
@@ -291,7 +291,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr ds:[g_blendDist_]
 push 0
@@ -496,7 +496,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr ds:[unk_8599d0]
 push 0
@@ -685,7 +685,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr ds:[unk_858ca4]
 push 0
@@ -786,7 +786,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr ds:[unk_858ca4]
 push 0
@@ -1322,7 +1322,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr ds:[unk_86322c]
 lea ecx, [esp + 084h]
@@ -1461,7 +1461,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 024h]
 mov edx, dword ptr [esp + 020h]
 push ecx
@@ -1482,7 +1482,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [esp + 030h]
 fadd dword ptr [esp + 024h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 lea ecx, [esp + 0114h]
 fmul dword ptr ds:[unk_858ca4]
@@ -1641,7 +1641,7 @@ mov dword ptr [esp + 034h], eax
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 024h]
 mov edx, dword ptr [esp + 020h]
 push ecx
@@ -1662,7 +1662,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [esp + 030h]
 fadd dword ptr [esp + 024h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 lea ecx, [esp + 0174h]
 fmul dword ptr ds:[unk_858fe8]
@@ -1893,7 +1893,7 @@ fstp st(0)
 fld dword ptr [esp + 030h]
 fadd dword ptr [esp + 024h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 push 0
 fmul dword ptr ds:[unk_858b48]
@@ -2092,7 +2092,7 @@ fstp st(0)
 fld dword ptr [esp + 030h]
 fadd dword ptr [esp + 024h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 push 0
 fmul dword ptr ds:[unk_86321c]

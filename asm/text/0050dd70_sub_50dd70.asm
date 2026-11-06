@@ -9,7 +9,7 @@ extern _Z12CrossProductRK7CVectorS1_:near
 extern _Z24RwCameraSetNearClipPlaneP8RwCameraf:near
 extern _ZN11CHandShaker7ProcessEf:near
 extern _ZN6CTimer14m_FrameCounterE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 extern gHandShaker:byte
 extern sub_50d7a0:near
@@ -47,7 +47,7 @@ fstp dword ptr [esp + 018h]
 mov ecx, dword ptr [esp + 018h]
 mov dword ptr [eax + 8], ecx
 mov ecx, esi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 040h]
 fsin
 mov edx, ebp
@@ -78,7 +78,7 @@ mov dword ptr [eax + 8], ecx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 014h]
 push eax
@@ -119,7 +119,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 014h]
 push eax
@@ -165,7 +165,7 @@ mov dword ptr [eax + 4], edx
 mov dword ptr [eax + 8], ecx
 add esp, 0Ch
 mov ecx, esi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 040h]
 fsin
 mov edx, dword ptr [ebp]
@@ -199,7 +199,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 014h]
 push eax
@@ -240,7 +240,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 014h]
 push eax

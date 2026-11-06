@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Pi:byte
 extern _Z15FindPlayerCoorsi:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _minusPi:byte
 extern _twoPi:byte
@@ -58,7 +58,7 @@ fsub dword ptr [edi]
 mov dword ptr [esp + 018h], 0
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 mov ecx, dword ptr [esp + 014h]
 mov al, byte ptr [esi + 020h]

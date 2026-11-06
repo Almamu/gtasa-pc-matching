@@ -21,7 +21,7 @@ extern _ZN7CSprite17FlushSpriteBufferEv:near
 extern _ZN7CSprite18RenderOneXLUSpriteEfffffhhhsfhhhff:near
 extern _ZN7CSprite26RenderBufferedOneXLUSpriteEfffffhhhsfh:near
 extern _ZN7CSprite43RenderBufferedOneXLUSprite_Rotate_DimensionEfffffhhhsffh:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas18SunBlockedByCloudsE:byte
 extern _ZN8CCoronas8MoonSizeE:byte
 extern _ZN8CWeather14NewWeatherTypeE:byte
@@ -992,7 +992,7 @@ lea ecx, [esp + 03Ch]
 mov dword ptr [esp + 044h], 03F800000h
 fmul dword ptr ds:[unk_858b1c]
 fstp dword ptr [esp + 040h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, esi
 cdq
 mov ecx, 9
@@ -1011,7 +1011,7 @@ sub edx, 5
 mov dword ptr [esp + 020h], edx
 fild dword ptr [esp + 020h]
 fstp dword ptr [esp + 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 048h]
 mov edx, 0190h
 fmul dword ptr ds:[unk_858c4c]

@@ -12,7 +12,7 @@ extern _ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb:near
 extern _ZN7CSprite17FlushSpriteBufferEv:near
 extern _ZN7CSprite28RenderBufferedOneXLUSprite2DEffffRK6RwRGBAsh:near
 extern _ZN7CSprite32RenderOneXLUSprite_Rotate_AspectEfffffhhhsffh:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather9FoggynessE:byte
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZmlRK7CMatrixRK7CVector:near
@@ -339,7 +339,7 @@ fsub dword ptr [eax]
 fstp dword ptr [esp + 060h]
 fstp dword ptr [esp + 064h]
 fstp dword ptr [esp + 068h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [edi - 018h]
 push 1
 fld dword ptr [esp + 064h]

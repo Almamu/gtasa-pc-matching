@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CVector__OperatorMinus:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager16GetTaskSecondaryEi:near
 extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
 extern unk_863c1c:byte
@@ -107,7 +107,7 @@ push eax
 lea ecx, [esp + 018h]
 call near ptr CVector__OperatorMinus
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 fmul dword ptr [esi + 01Ch]
 fld dword ptr [esp + 018h]

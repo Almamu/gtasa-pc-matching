@@ -13,7 +13,7 @@ extern _Z17FindPlayerVehicleib:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl31SteerAICarWithPhysicsFollowPathEP8CVehiclePfS2_S2_Pb:near
 extern _ZN8CCarCtrl37SteerAIBoatWithPhysicsAttackingPlayerEP8CVehiclePfS2_S2_Pb:near
 extern _ZN8CCarCtrl42SteerAICarWithPhysicsFollowPreRecordedPathEP8CVehiclePfS2_S2_Pb:near
@@ -1523,7 +1523,7 @@ fsub dword ptr [eax + 4]
 mov dword ptr [esp + 01Ch], 0
 fstp dword ptr [esp + 014h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 mov al, byte ptr [esi + 020h]
 test al, 1

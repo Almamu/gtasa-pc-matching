@@ -7,7 +7,7 @@ extern _Z15FindPlayerCoorsi:near
 extern _Z15FindPlayerSpeedi:near
 extern _Z16FindPlayerEntityi:near
 extern _ZN10CPlaceable14AllocateMatrixEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern fMinusOne:byte
 extern fOne:byte
@@ -83,7 +83,7 @@ fadd st(0), st(1)
 mov dword ptr [esp + 020h], 0
 fstp dword ptr [esp + 028h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 add eax, 010h
 mov ecx, dword ptr [eax]
@@ -94,7 +94,7 @@ mov eax, dword ptr [eax + 8]
 mov dword ptr [esp + 014h], eax
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 014h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 test eax, eax
 lea edi, [eax + 030h]

@@ -8,7 +8,7 @@ extern CVector__Sub:near
 extern CheckTaskGoToPOINT:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager21GetSimplestActiveTaskEv:near
 extern _ZNK4CPed7IsAliveEv:near
 extern fOne:byte
@@ -340,9 +340,9 @@ fstp dword ptr [esp + 044h]
 fld dword ptr [esp + 03Ch]
 fsub dword ptr [esp + 054h]
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 044h]
 fmul dword ptr [esp + 020h]
 fld dword ptr [esp + 040h]

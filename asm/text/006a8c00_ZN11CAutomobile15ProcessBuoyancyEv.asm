@@ -19,7 +19,7 @@ extern _ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDam
 extern _ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern _ZN9CPhysical14ApplyTurnForceE7CVectorS0_:near
 extern _ZN9CPhysical8GetSpeedE7CVector:near
@@ -503,7 +503,7 @@ fchs
 fstp dword ptr [esp + 018h]
 fstp dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 0
 push 0
 push 0
@@ -661,7 +661,7 @@ fchs
 fstp dword ptr [esp + 018h]
 fstp dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 0
 push 0
 push 0

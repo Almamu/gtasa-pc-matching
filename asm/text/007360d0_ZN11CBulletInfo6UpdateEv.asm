@@ -29,7 +29,7 @@ extern _ZN6CWorld16bIncludeCarTyresE:byte
 extern _ZN6CWorld16bIncludeDeadPedsE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN7CObject12ObjectDamageEfP7CVectorS1_P7CEntity11eWeaponType:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi:near
 extern _ZN7CWeapon31CheckForShootingVehicleOccupantEPP7CEntityP9CColPoint11eWeaponTypeRK7CVectorS8_:near
 extern _ZN8CVehicle13InflictDamageEP7CEntity11eWeaponTypef7CVector:near
@@ -610,7 +610,7 @@ fstp dword ptr [esp + 06Ch]
 fld dword ptr [esp + 01Ch]
 fsub dword ptr [esp + 064h]
 fstp dword ptr [esp + 070h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 034h]
 fmul dword ptr [esp + 068h]
 fld dword ptr [esp + 03Ch]

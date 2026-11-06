@@ -21,7 +21,7 @@ extern _ZN6CWorld13pIgnoreEntityE:byte
 extern _ZN6CWorld14SetPedsChokingEffffP7CEntity:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CReplay4ModeE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon35EvaluateTargetForHeatSeekingMissileEP7CEntityR7CVectorS3_fbS1_:near
 extern _ZN9CPhysical20AttachEntityToEntityEP7CEntityP7CVectorP6RtQuat:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -357,7 +357,7 @@ fmul dword ptr ds:[unk_858c7c]
 db 0DCh,0C0h ; fadd st(0), st(0)
 fsub dword ptr ds:[fOne]
 fstp dword ptr [esp + 0A0h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, edi
 mov ecx, dword ptr [eax]
 mov edx, dword ptr [eax + 4]
@@ -366,7 +366,7 @@ mov dword ptr [esp + 0A4h], ecx
 lea ecx, [esp + 0A4h]
 mov dword ptr [esp + 0A8h], edx
 mov dword ptr [esp + 0ACh], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 098h]
 push ecx
 lea edx, [esp + 0A8h]
@@ -867,7 +867,7 @@ fstp dword ptr [esp + 024h]
 fld dword ptr [esp + 0128h]
 fsub dword ptr [esp + 078h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 fmul dword ptr [esp + 03Ch]
 fld dword ptr [esp + 024h]
@@ -904,7 +904,7 @@ loc_73953c:
 fstp st(0)
 loc_73953e:
 lea ecx, [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push -1
 mov dword ptr [esp + 054h], 03C1374BCh
 mov dword ptr [esp + 030h], 03F800000h

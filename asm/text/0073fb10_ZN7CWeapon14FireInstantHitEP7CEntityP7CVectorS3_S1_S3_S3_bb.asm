@@ -43,7 +43,7 @@ extern _ZN6CWorld20ResetLineTestOptionsEv:near
 extern _ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_:near
 extern _ZN7CEntity11GetColModelEv:near
 extern _ZN7CMatrixD2Ev:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon12DoDoomAimingEP7CEntityP7CVectorS3_:near
 extern _ZN7CWeapon14DoBulletImpactEP7CEntityS1_P7CVectorS3_P9CColPointi:near
 extern _ZN7CWeapon14SetUpPelletColEiP7CEntityS1_R7CVectorR9CColPointR7CMatrix:near
@@ -376,7 +376,7 @@ fstp dword ptr [esp + 040h]
 mov eax, dword ptr [esp + 040h]
 mov dword ptr [esp + 070h], edx
 mov dword ptr [esp + 074h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [ebp + 046Ch]
 test ah, 1
 je short loc_73fd5c
@@ -626,7 +626,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 044h]
 mov dword ptr [esp + 04Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 010h]
 push ecx
 lea edx, [esp + 048h]
@@ -664,7 +664,7 @@ mov dword ptr [esp + 058h], eax
 lea ecx, [esp + 050h]
 loc_7400df:
 add esp, 0Ch
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fild dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 test ecx, ecx
@@ -883,7 +883,7 @@ fstp dword ptr [esp + 04Ch]
 mov edx, dword ptr [esp + 04Ch]
 lea ecx, [esp + 06Ch]
 mov dword ptr [esp + 074h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fcomp dword ptr ds:[fZero]
 fnstsw ax
@@ -944,7 +944,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 060h]
 mov dword ptr [esp + 068h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 010h]
 push ecx
 lea edx, [esp + 064h]
@@ -983,7 +983,7 @@ lea ecx, [esp + 06Ch]
 mov dword ptr [esp + 074h], eax
 loc_740577:
 add esp, 0Ch
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fild dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 test ecx, ecx
@@ -1244,7 +1244,7 @@ fstp dword ptr [esp + 014h]
 fld dword ptr [esp + 018h]
 fsub dword ptr [esp + 034h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ax, word ptr [edi + 022h]
 cmp ax, 01BFh
 je short loc_740901
@@ -1293,7 +1293,7 @@ fstp st(0)
 fld dword ptr [esp + 054h]
 fadd dword ptr [esp + 018h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [ebx + 8]
 mov dword ptr ds:[_ZN6CWorld13pIgnoreEntityE], edi
 fld dword ptr [esp + 010h]

@@ -7,7 +7,7 @@ extern CVector__MagnitudeSqr:near
 extern CVector__OperatorMinus:near
 extern CVector__Scale_1:near
 extern _ZN10CPedGroups12GetPedsGroupEPK4CPed:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK19CPedGroupMembership9GetLeaderEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZNK7CWeapon11IsTypeMeleeEv:near
@@ -87,7 +87,7 @@ lea ecx, [esp + 018h]
 call near ptr CVector__OperatorMinus
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov esi, dword ptr [ebp + 014h]
 test esi, esi
 lea eax, [esi + 030h]

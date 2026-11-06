@@ -7,7 +7,7 @@ extern AudioEngine:byte
 extern _ZN10FxSystem_c11AddParticleEP5RwV3dS1_fP11FxPrtMult_cfffh:near
 extern _ZN11FxPrtMult_cC2Efffffff:near
 extern _ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral10LimitAngleEf:near
 extern _ZN8CGeneral21GetAngleBetweenPointsEffff:near
 extern _ZNK16CPedIntelligence11GetTaskSwimEv:near
@@ -246,7 +246,7 @@ mov dword ptr [esp + 0114h], ecx
 loc_6c37f6:
 lea ecx, [esp + 010Ch]
 mov dword ptr [esp + 0114h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010Ch]
 fmul dword ptr [esp + 018h]
 fld dword ptr [esp + 0110h]

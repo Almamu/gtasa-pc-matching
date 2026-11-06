@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CBulletTraces__AddTrace:near
 extern _Z13FindPlayerPedi:near
 extern _Z17FindPlayerVehicleib:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern g_blendDistInv_:byte
 extern unk_858b3c:byte
@@ -128,7 +128,7 @@ fmul dword ptr [esp + 8]
 faddp st(1), st(0)
 fsqrt
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 call near ptr _rand
 mov dword ptr [esp + 4], eax
 fild dword ptr [esp + 4]

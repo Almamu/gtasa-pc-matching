@@ -7,7 +7,7 @@ extern _ZN10CCollision23CalculateTrianglePlanesEP14CCollisionData:near
 extern _ZN10CTimeCycle13m_VectorToSunE:byte
 extern _ZN10CTimeCycle20m_CurrentStoredValueE:byte
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZNK8CVehicle20GetVehicleAppearanceEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
@@ -168,7 +168,7 @@ fmul dword ptr [eax + 010h]
 mov dword ptr [esp + 068h], 0
 faddp st(1), st(0)
 fstp dword ptr [esp + 064h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [eax + 010h]
 mov edx, dword ptr [eax + 014h]

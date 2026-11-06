@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN11CPointRoutenwEj:near
 extern _ZN12CTaskComplexC2Ev:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __vt__CTask_86F334:byte
 extern _eh_handler_654740:near
 public CTask_86F334__constructor
@@ -66,7 +66,7 @@ mov dword ptr [esi + 038h], ebx
 mov byte ptr [esi + 049h], dl
 mov byte ptr [esi + 04Ah], bl
 mov dword ptr [esi + 034h], ebx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 064h
 call near ptr _ZN11CPointRoutenwEj
 add esp, 4

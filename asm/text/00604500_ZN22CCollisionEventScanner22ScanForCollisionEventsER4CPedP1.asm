@@ -37,7 +37,7 @@ extern _ZN4CPed17GetLocalDirectionERK9CVector2D:near
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CPedType10GetPedFlagEi:near
@@ -372,7 +372,7 @@ push ecx
 call near ptr CVector__Sub
 add esp, 0Ch
 lea ecx, [esp + 0C8h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 fabs
 fcom dword ptr [esp + 028h]

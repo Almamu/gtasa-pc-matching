@@ -7,7 +7,7 @@ extern ?birdsInfo:byte
 extern _ZN6CBirds13NumberOfBirdsE:byte
 extern _ZN6CBirds6aBirdsE:byte
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern unk_858b38:byte
 extern unk_858b3c:byte
@@ -97,7 +97,7 @@ fstp dword ptr [esp + 01Ch]
 fld dword ptr [esp + 084h]
 fsub dword ptr [esi + 8]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 fmul dword ptr [esp + 010h]
 fld dword ptr [esp + 01Ch]

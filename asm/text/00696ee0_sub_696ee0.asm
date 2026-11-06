@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 public sub_696ee0
 public loc_696ef5
 public loc_696ef8
@@ -42,7 +42,7 @@ lea ecx, [esp + 4]
 mov dword ptr [esp + 0Ch], 0
 fstp dword ptr [esp + 4]
 fstp dword ptr [esp + 8]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 4]
 mov eax, dword ptr [esi + 0Ch]
 mov ecx, dword ptr [eax + 014h]

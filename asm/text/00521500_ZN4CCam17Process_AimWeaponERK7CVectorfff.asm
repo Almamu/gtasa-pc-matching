@@ -36,7 +36,7 @@ extern _ZN7CCamera20m_bUseMouse3rdPersonE:byte
 extern _ZN7CCamera20m_fMouseAccelHorzntlE:byte
 extern _ZN7CCamera21m_fMouseAccelVerticalE:byte
 extern _ZN7CEntity13UpdateRpHAnimEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CPedIntelligence13GetTaskUseGunEv:near
 extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
 extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
@@ -1889,7 +1889,7 @@ fstp dword ptr [esp + 034h]
 mov ecx, dword ptr [esp + 034h]
 mov dword ptr [eax + 8], ecx
 mov ecx, ebp
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_522b62:
 mov ecx, esi
 call near ptr sub_509ce0

@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector:near
 extern _ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _floor:near
 extern fOne:byte
@@ -135,7 +135,7 @@ loc_5f3096:
 test ebx, ebx
 je near ptr loc_5f32b4
 lea ecx, [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ebp, 1
 cmp ebx, ebp
 mov dword ptr [esp + 010h], ebp

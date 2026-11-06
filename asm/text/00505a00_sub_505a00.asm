@@ -15,7 +15,7 @@ extern _ZN15CAEAudioUtility18GetPiecewiseLinearEfsPA2_f:near
 extern _ZN15CAEAudioUtility18ResolveProbabilityEf:near
 extern _ZN5CGame8currAreaE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CAESound18StopSoundAndForgetEv:near
 extern __CIpow:near
 extern fMinusOne:byte
@@ -326,7 +326,7 @@ push edx
 mov ecx, offset TheCamera
 call near ptr CPlaceable__getRightVector
 lea ecx, [esp + 050h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 050h]
 fmul dword ptr ds:[unk_858b90]
 lea eax, [esp + 044h]
@@ -434,7 +434,7 @@ push eax
 mov ecx, offset TheCamera
 call near ptr CPlaceable__getTopVector
 lea ecx, [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr [esp + 064h]
 lea ecx, [esp + 018h]
@@ -763,7 +763,7 @@ push ecx
 mov ecx, offset TheCamera
 call near ptr CPlaceable__getTopVector
 lea ecx, [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fmul dword ptr [esp + 064h]
 lea edx, [esp + 018h]

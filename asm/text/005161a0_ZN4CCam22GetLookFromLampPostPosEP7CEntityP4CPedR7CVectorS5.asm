@@ -8,7 +8,7 @@ extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern unk_858c20:byte
@@ -167,7 +167,7 @@ mov dword ptr [esp + 030h], edx
 fstp dword ptr [esp + 040h]
 mov eax, dword ptr [esp + 040h]
 mov dword ptr [esp + 034h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 02Ch]
 fadd dword ptr [esi]
 push 1

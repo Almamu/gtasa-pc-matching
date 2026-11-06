@@ -14,7 +14,7 @@ extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN7CVector15NormaliseAndMagEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern __ftol2:near
 extern fOne:byte
@@ -236,7 +236,7 @@ fld dword ptr [esi + 018h]
 fsub st(0), st(1)
 fstp dword ptr [esp + 048h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 050h]
 push eax
 lea ecx, [esp + 044h]
@@ -246,7 +246,7 @@ push edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 068h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 010h]
 fmul dword ptr ds:[unk_858b1c]
 fld dword ptr [esi + 014h]

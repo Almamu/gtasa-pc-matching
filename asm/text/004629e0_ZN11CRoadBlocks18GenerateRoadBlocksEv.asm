@@ -20,7 +20,7 @@ extern _ZN11CRoadBlocks7InOrOutE:byte
 extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN7CMatrixD2Ev:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_4629e0:near
 extern _rand:near
 extern unk_858620:byte
@@ -575,7 +575,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 01Ch]
 mov dword ptr [esp + 024h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 fmul dword ptr ds:[unk_858b8c]
 lea eax, [esp + 01Ch]

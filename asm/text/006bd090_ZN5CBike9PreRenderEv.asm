@@ -20,7 +20,7 @@ extern _ZN7CMatrix8SetUnityEv:near
 extern _ZN7CMatrix9SetRotateEfff:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows21StoreShadowForVehicleEP8CVehicle12VEH_SHD_TYPE:near
 extern _ZN8CVehicle15DoVehicleLightsER7CMatrixj:near
@@ -738,7 +738,7 @@ fchs
 fxch st(1)
 fstp dword ptr [esp + 09Ch]
 fstp dword ptr [esp + 0A0h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 0644h]
 push ecx
 fchs

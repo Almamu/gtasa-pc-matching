@@ -35,7 +35,7 @@ extern _ZN7CCamera23ProcessVectorMoveLinearEv:near
 extern _ZN7CCamera24ProcessVectorTrackLinearEv:near
 extern _ZN7CCamera25StoreValuesDuringInterPolER7CVectorS1_S1_Rf:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZN8CWeather14UnderWaternessE:byte
 extern _ZN9CRenderer15ms_lodDistScaleE:byte
@@ -733,7 +733,7 @@ mov ecx, esi
 mov dword ptr [esp + 054h], edx
 call near ptr _ZN7CCamera25StoreValuesDuringInterPolER7CVectorS1_S1_Rf
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 cmp byte ptr [esi + 02Bh], 1
 jne short loc_52bf14
 mov dword ptr [esp + 010h], 0
@@ -752,7 +752,7 @@ mov dword ptr [esp + 02Ch], ecx
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 024h], edx
 mov dword ptr [esp + 028h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 movzx edx, byte ptr [esi + 059h]
 imul edx, edx, 0238h
 mov ax, word ptr [edx + esi*1 + 0180h]
@@ -761,9 +761,9 @@ je short loc_52bfa0
 db 066h,03Dh,025h,00h ; cmp ax, 0x25
 je short loc_52bfa0
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 024h]
 push eax
 lea ecx, [esp + 040h]
@@ -779,13 +779,13 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 05Ch]
 mov dword ptr [esp + 064h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 03Ch]
 lea edx, [esp + 05Ch]
 jmp short loc_52bfe1
 loc_52bfa0:
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esp + 010h], 0BF800000h
 mov ecx, dword ptr [esp + 010h]
 mov dword ptr [esp + 014h], 0
@@ -811,7 +811,7 @@ mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 030h]
 add esp, 0Ch
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [ebx]
 xor ebp, ebp
 jmp near ptr loc_52c33c
@@ -964,7 +964,7 @@ push ecx
 mov ecx, esi
 call near ptr _ZN7CCamera25StoreValuesDuringInterPolER7CVectorS1_S1_Rf
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 cmp byte ptr [esi + 02Bh], 1
 jne short loc_52c258
 mov dword ptr [esp + 010h], 0
@@ -985,9 +985,9 @@ je short loc_52c2c9
 db 066h,03Dh,025h,00h ; cmp ax, 0x25
 je short loc_52c2c9
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 024h]
 push eax
 lea ecx, [esp + 040h]
@@ -1003,13 +1003,13 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 05Ch]
 mov dword ptr [esp + 064h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 03Ch]
 lea edx, [esp + 05Ch]
 jmp short loc_52c30a
 loc_52c2c9:
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esp + 010h], 0BF800000h
 mov ecx, dword ptr [esp + 010h]
 mov dword ptr [esp + 014h], 0
@@ -1035,7 +1035,7 @@ mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 030h]
 add esp, 0Ch
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esi + 0110h]
 loc_52c33c:
 mov dword ptr [esp + 058h], ecx
@@ -1132,7 +1132,7 @@ fstp dword ptr [esp + 018h]
 mov edx, dword ptr [esp + 018h]
 mov dword ptr [esp + 03Ch], eax
 mov dword ptr [esp + 044h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 024h]
 push eax
 lea ecx, [esp + 040h]
@@ -1142,7 +1142,7 @@ push edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 03Ch]
 push eax
 lea ecx, [esp + 014h]
@@ -1158,7 +1158,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 jmp short loc_52c521
 loc_52c4f4:
 add eax, 0304h
@@ -1258,7 +1258,7 @@ fmul st(0), st(1)
 fadd dword ptr [esp + 038h]
 fstp dword ptr [esp + 038h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[_ZN6CMBlur9DrunknessE]
 lea ecx, [esp + 024h]
 fmul dword ptr ds:[g_blendDistInv_]
@@ -1271,9 +1271,9 @@ fmul st(0), st(1)
 fadd dword ptr [esp + 028h]
 fstp dword ptr [esp + 028h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[_ZN6CMBlur9DrunknessE]
 fmul dword ptr ds:[unk_858ef4]
 lea ecx, [esp + 03Ch]
@@ -1286,7 +1286,7 @@ fmul st(0), st(1)
 fadd dword ptr [esp + 040h]
 fstp dword ptr [esp + 040h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 024h]
 push eax
 lea ecx, [esp + 040h]
@@ -1302,7 +1302,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 05Ch]
 mov dword ptr [esp + 064h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 03Ch]
 push ecx
 lea edx, [esp + 060h]
@@ -1318,7 +1318,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_b6ec30]
 fadd dword ptr ds:[unk_858c80]
 fstp dword ptr ds:[unk_b6ec30]

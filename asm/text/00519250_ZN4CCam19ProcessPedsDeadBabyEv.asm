@@ -12,7 +12,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern sub_514030:near
 extern unk_858c4c:byte
@@ -170,7 +170,7 @@ mov dword ptr [esp + 038h], eax
 add esp, 0Ch
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 02Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fsub dword ptr [esp + 018h]
 lea esi, [edi + 0190h]
@@ -188,7 +188,7 @@ mov dword ptr [ecx + 4], eax
 fstp dword ptr [esp + 050h]
 mov edx, dword ptr [esp + 050h]
 mov dword ptr [ecx + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 028h]
 push eax
@@ -204,7 +204,7 @@ mov dword ptr [edx + 4], esi
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov byte ptr [edi + 0Ah], 0
 jmp near ptr loc_5197b8
 loc_519448:
@@ -279,7 +279,7 @@ mov dword ptr [esp + 038h], eax
 add esp, 0Ch
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 02Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 sub ecx, dword ptr ds:[unk_b6f094]
 test ecx, ecx
@@ -330,7 +330,7 @@ fstp dword ptr [esp + 048h]
 fld dword ptr [esp + 040h]
 fsub dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 048h]
 fmul dword ptr ds:[unk_858cc4]
 mov eax, dword ptr ds:[unk_b6f980]
@@ -429,7 +429,7 @@ fadd dword ptr [esi + 4]
 fstp dword ptr [esi + 4]
 fadd dword ptr [esi + 8]
 fstp dword ptr [esi + 8]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 028h]
 push eax
@@ -445,7 +445,7 @@ mov dword ptr [edx + 4], esi
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_5197b8:
 mov ecx, dword ptr [esp + 020h]
 lea eax, [edi + 019Ch]

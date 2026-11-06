@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern fZero:byte
 public _sub_535340
@@ -381,7 +381,7 @@ mov dword ptr [esp + 048h], ecx
 fstp st(0)
 lea ecx, [esp + 028h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 test eax, eax
 jne short loc_5356ac
@@ -591,7 +591,7 @@ mov dword ptr [esp + 048h], ecx
 fstp st(0)
 lea ecx, [esp + 028h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 test eax, eax
 jne short loc_535914
@@ -738,7 +738,7 @@ mov dword ptr [esp + 048h], ecx
 fstp st(0)
 lea ecx, [esp + 028h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 test eax, eax
 jne short loc_535acb

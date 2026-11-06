@@ -22,7 +22,7 @@ extern _ZN5CTasknwEj:near
 extern _ZN6CClock16GetIsTimeInRangeEhh:near
 extern _ZN7CCamera19TakeControlNoEntityERK7CVectorsi:near
 extern _ZN7CCamera26SetCamPositionForFixedModeERK7CVectorS2_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_43ffd0:near
 extern num:byte
 extern sub_43f630:near
@@ -182,7 +182,7 @@ je short loc_44016a
 mov byte ptr ds:[unk_96a7b8], 0
 loc_44016a:
 lea ecx, [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 041200000h
 push esi
 call near ptr sub_43f630
@@ -241,7 +241,7 @@ mov dword ptr [esp + 028h], eax
 add esp, 0Ch
 lea ecx, [esp + 014h]
 mov dword ptr [esp + 01Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 030h]
 jmp near ptr loc_4402fd
 loc_44023f:

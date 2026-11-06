@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CVector12FromMultiplyERK7CMatrixRKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 extern sub_5f2f70:near
 extern unk_86c534:byte
@@ -118,7 +118,7 @@ fstp dword ptr [esp + 010h]
 fld dword ptr [esi + 4]
 fsub dword ptr [esp + 020h]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 fmul dword ptr [esp + 8]
 fld dword ptr [esp + 0Ch]

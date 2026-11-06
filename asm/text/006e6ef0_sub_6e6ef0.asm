@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CWaterManager__WaveLevel:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern fZero:byte
 extern unk_858c54:byte
@@ -207,7 +207,7 @@ fmul dword ptr [esp + 024h]
 fmul dword ptr ds:[unk_872008]
 fadd dword ptr [esi]
 fstp dword ptr [esi]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 8]
 fadd dword ptr [esi + 4]
 fadd dword ptr [esi]

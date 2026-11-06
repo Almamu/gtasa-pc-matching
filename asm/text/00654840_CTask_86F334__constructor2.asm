@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN11CPointRoutenwEj:near
 extern _ZN12CTaskComplexC2Ev:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __vt__CTask_86F334:byte
 extern _eh_handler_654840:near
 public CTask_86F334__constructor2
@@ -69,7 +69,7 @@ mov dword ptr [esp + 018h], 0
 mov byte ptr [esi + 049h], al
 mov byte ptr [esi + 04Ah], 0
 mov dword ptr [esi + 034h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 064h
 call near ptr _ZN11CPointRoutenwEj
 add esp, 4

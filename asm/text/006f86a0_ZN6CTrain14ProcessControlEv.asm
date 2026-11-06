@@ -24,7 +24,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CCamera8CamShakeEffff:near
 extern _ZN7CEntity13UpdateRwFrameEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical11SkipPhysicsEv:near
 extern _ZN9CPhysical12RemoveAndAddEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
@@ -743,9 +743,9 @@ push eax
 call near ptr CVector__Sub
 add esp, 0Ch
 lea ecx, [esp + 068h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 05Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 064h]
 fmul dword ptr [esp + 070h]
 fld dword ptr [esp + 05Ch]
@@ -1205,7 +1205,7 @@ mov ecx, dword ptr [esp + 064h]
 mov dword ptr [esp + 034h], ecx
 lea ecx, [esp + 02Ch]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 test byte ptr [esi + 05B8h], 040h
 jne short loc_6f9426
 fld dword ptr [esp + 02Ch]
@@ -1248,7 +1248,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 050h]
 mov dword ptr [esp + 058h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 02Ch]
 push eax
 lea ecx, [esp + 054h]

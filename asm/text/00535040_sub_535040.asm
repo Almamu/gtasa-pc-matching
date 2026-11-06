@@ -9,7 +9,7 @@ extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN6CTimer11m_CodePauseE:byte
 extern _ZN6CTimer11m_UserPauseE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather4WindE:byte
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
@@ -142,7 +142,7 @@ call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr [esp + 8]
 mov eax, dword ptr [esi + 014h]

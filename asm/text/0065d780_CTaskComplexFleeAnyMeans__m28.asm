@@ -9,7 +9,7 @@ extern _ZN11CEventGroup3AddER6CEventb:near
 extern _ZN13CCarEnterExit18IsVehicleStealableERK8CVehicleRK4CPed:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern __vt__CEventVehicleDamageWeapon:byte
 extern _eh_handler_65d780:near
@@ -144,7 +144,7 @@ fld dword ptr [eax + 8]
 fsub dword ptr [ecx + 8]
 lea ecx, [esp + 014h]
 fstp dword ptr [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [ebx + 014h]
 fld dword ptr [esp + 01Ch]
 fmul dword ptr [eax + 018h]

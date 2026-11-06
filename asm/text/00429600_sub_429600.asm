@@ -9,7 +9,7 @@ extern CVector__Sub:near
 extern _ZN15CProjectileInfo13AddProjectileEP7CEntity11eWeaponType7CVectorfPS3_S1_:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CTimer30m_snPreviousTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern unk_858970:byte
 extern unk_858c98:byte
 extern unk_858ca4:byte
@@ -84,7 +84,7 @@ fnstsw ax
 test ah, 041h
 jne near ptr loc_429775
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 mov esi, dword ptr [ebp + 014h]
 fmul dword ptr [esi + 018h]

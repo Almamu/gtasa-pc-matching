@@ -16,7 +16,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld13pIgnoreEntityE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK8CVehicle20GetVehicleAppearanceEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
@@ -321,7 +321,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 034h]
 mov dword ptr [esp + 03Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push ebp
 lea ecx, [esp + 038h]
 push ecx
@@ -336,7 +336,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 028h]
 mov dword ptr [esp + 030h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esi + 021Ch]
 mov dword ptr [esp + 01Ch], 0
 mov dword ptr [esp + 020h], 0
@@ -504,7 +504,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_8cc7dc]
 fsub dword ptr ds:[unk_8cc7e0]
 mov ebx, dword ptr [esi + 021Ch]
@@ -639,7 +639,7 @@ mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 040h]
 add esp, 0Ch
 mov dword ptr [esp + 03Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 034h]
 push ebp
 lea edx, [esp + 05Ch]
@@ -654,7 +654,7 @@ mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 034h]
 add esp, 0Ch
 mov dword ptr [esp + 030h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_5128d5:
 mov edx, dword ptr [esi + 01A4h]
 mov eax, dword ptr [esi + 01A0h]
@@ -769,9 +769,9 @@ fstp dword ptr [esp + 024h]
 mov eax, dword ptr [esp + 024h]
 fstp st(0)
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, ebp
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esi + 021Ch]
 mov dword ptr ds:[_ZN6CWorld13pIgnoreEntityE], ecx
 mov esi, dword ptr [esi + 021Ch]

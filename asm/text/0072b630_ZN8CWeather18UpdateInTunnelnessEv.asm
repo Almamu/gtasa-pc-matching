@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CCollision10DistToLineEPK7CVectorS2_S2_:near
 extern _ZN10CCullZones19CurrentFlags_CameraE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fOne:byte
 extern fZero:byte
 extern unk_858628:byte
@@ -79,7 +79,7 @@ fstp dword ptr [esp + 0Ch]
 loc_72b6be:
 lea ecx, [esp + 8]
 mov dword ptr [esp + 010h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 8]
 fmul dword ptr ds:[unk_858628]
 mov eax, dword ptr ds:[unk_c8143c]

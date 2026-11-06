@@ -18,7 +18,7 @@ extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CVector15FromMultiply3X3ERK7CMatrixRKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern _ZNK19CPedGroupMembership8IsMemberEPK4CPed:near
@@ -222,7 +222,7 @@ fstp dword ptr [esp + 01Ch]
 mov eax, dword ptr [esp + 01Ch]
 mov dword ptr [esp + 024h], edx
 mov dword ptr [esp + 028h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 fmul dword ptr ds:[unk_858c84]
 mov eax, dword ptr [ebx + 014h]

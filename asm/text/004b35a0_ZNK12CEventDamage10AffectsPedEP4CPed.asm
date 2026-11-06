@@ -7,7 +7,7 @@ extern CVector__OperatorMinus:near
 extern _Z13FindPlayerPedi:near
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN6CWorld13PlayerInFocusE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager13GetActiveTaskEv:near
 extern _ZNK12CTaskManager20FindActiveTaskByTypeEi:near
 extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
@@ -229,7 +229,7 @@ push eax
 lea ecx, [esp + 014h]
 call near ptr CVector__OperatorMinus
 lea ecx, [esp + 0Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [edi + 047Ch]
 push 0

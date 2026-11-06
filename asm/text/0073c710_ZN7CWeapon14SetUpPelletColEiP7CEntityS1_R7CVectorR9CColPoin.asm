@@ -7,7 +7,7 @@ extern _Pi:byte
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN6CWorld17fWeaponSpreadRateE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon16ms_PelletTestColE:byte
 extern _ZN9CColModel12AllocateDataEiiiiib:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
@@ -254,7 +254,7 @@ mov dword ptr [esp + 044h], 03F800000h
 jmp near ptr loc_73cac1
 loc_73ca15:
 lea ecx, [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 mov esi, dword ptr [esp + 064h]
 fabs
@@ -319,7 +319,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea ecx, [esp + 044h]
 push esi

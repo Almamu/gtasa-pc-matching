@@ -23,7 +23,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CCamera20m_fMouseAccelHorzntlE:byte
 extern _ZN7CCamera21m_fMouseAccelVerticalE:byte
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -291,7 +291,7 @@ mov ecx, dword ptr [edi + 8]
 mov dword ptr [esp + 020h], ecx
 lea ecx, [esp + 018h]
 mov dword ptr [esp + 020h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr [esp + 030h]
 mov eax, dword ptr [esi + 021Ch]
@@ -573,7 +573,7 @@ mov dword ptr [ecx + 4], eax
 fstp dword ptr [esp + 038h]
 mov edx, dword ptr [esp + 038h]
 mov dword ptr [ecx + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [ebp]
 fmul dword ptr ds:[unk_858ee8]
 mov ecx, esi

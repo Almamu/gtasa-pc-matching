@@ -24,7 +24,7 @@ extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN6CWorld3AddEP7CEntity:near
 extern _ZN7CCopPedC2E8eCopType:near
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle:near
 extern _ZN8CVehiclenwEj:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
@@ -243,7 +243,7 @@ fsub dword ptr [eax]
 mov dword ptr [esp + 044h], 0
 fstp dword ptr [esp + 03Ch]
 fstp dword ptr [esp + 040h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 mov edx, dword ptr [esp + 03Ch]
 add eax, 010h
@@ -444,7 +444,7 @@ fsub dword ptr [esp + 030h]
 fstp dword ptr [esp + 054h]
 fstp dword ptr [esp + 058h]
 fstp dword ptr [esp + 05Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 054h]
 mov ecx, dword ptr [esi + 014h]
 test ecx, ecx

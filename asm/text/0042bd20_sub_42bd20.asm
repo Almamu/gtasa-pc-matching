@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ThePaths:byte
 extern _ZN10CCollision10DistToLineEPK7CVectorS2_S2_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern dummy_44D890:near
 extern dummy_44D8C0:near
 extern dummy_44D8F0:near
@@ -348,7 +348,7 @@ fstp st(0)
 fld dword ptr [esp + 084h]
 fsub dword ptr [esp + 0A8h]
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 048h]
 mov ecx, dword ptr [esp + 0B0h]
 mov ecx, dword ptr [ecx + 014h]

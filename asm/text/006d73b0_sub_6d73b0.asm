@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern _ZN9CPhysical14ApplyTurnForceE7CVectorS0_:near
 extern _rand:near
@@ -447,7 +447,7 @@ fstp dword ptr [esp + 01Ch]
 mov ecx, dword ptr [esp + 01Ch]
 mov dword ptr [esp + 028h], ecx
 lea ecx, [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fmul dword ptr [esp + 01Ch]
 mov esi, dword ptr [esp + 060h]

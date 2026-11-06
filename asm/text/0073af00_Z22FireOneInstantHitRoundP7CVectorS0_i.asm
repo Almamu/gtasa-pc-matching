@@ -10,7 +10,7 @@ extern _ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector:near
 extern _ZN12CPointLights8AddLightEh7CVectorS0_ffffhbP7CEntity:near
 extern _ZN4CPed17GetLocalDirectionERK9CVector2D:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi:near
 extern _ZN8CVehicle13InflictDamageEP7CEntity11eWeaponTypef7CVector:near
 extern __CIasin:near
@@ -184,7 +184,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [ebx + 8]
 fsub dword ptr [esi + 8]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 040h]
 fmul dword ptr [esp + 024h]
 fld dword ptr [esp + 03Ch]

@@ -35,7 +35,7 @@ extern _ZN6CRadar16ChangeBlipColourEij:near
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
 extern _ZN6CWorld3AddEP7CEntity:near
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl18CreateCarForScriptEi7CVectorh:near
 extern _ZN8CPedType10GetPedFlagEi:near
 extern _ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc:near
@@ -551,7 +551,7 @@ fstp dword ptr [esp + 03Ch]
 fld dword ptr [esp + 030h]
 fsub dword ptr [esp + 024h]
 fstp dword ptr [esp + 040h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 024h]
 mov edx, dword ptr [esp + 028h]
 push 0

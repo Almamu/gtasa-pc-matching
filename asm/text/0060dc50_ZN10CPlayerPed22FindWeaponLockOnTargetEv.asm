@@ -24,7 +24,7 @@ extern _ZN6CPools15ms_pVehiclePoolE:byte
 extern _ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon27TargetWeaponRangeMultiplierEP7CEntityS1_:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
@@ -586,7 +586,7 @@ mov dword ptr [esp + 030h], edx
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 02Ch]
 mov dword ptr [esp + 034h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [edi + 014h]
 test eax, eax
 lea ebp, [eax + 030h]

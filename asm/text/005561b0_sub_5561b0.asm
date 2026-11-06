@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fOne:byte
 public sub_5561b0
 public loc_556280
@@ -433,7 +433,7 @@ lea eax, [edi + edi*2]
 lea ebx, [esi + eax*4]
 loc_5566a4:
 lea ecx, [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 030Ch]
 fld dword ptr [esp + 014h]
 movzx ecx, byte ptr [esi + 0324h]

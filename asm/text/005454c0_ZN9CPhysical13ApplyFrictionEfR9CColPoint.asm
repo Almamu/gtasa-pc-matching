@@ -9,7 +9,7 @@ extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN4Fx_c9AddSparksER7CVectorS1_fiS0_hff:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical8GetSpeedE7CVector:near
 extern _rand:near
 extern _vectorOpPlus:near
@@ -363,7 +363,7 @@ push eax
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ebx, dword ptr [esp + 054h]
 mov ebp, dword ptr [esp + 050h]
 mov edi, 8

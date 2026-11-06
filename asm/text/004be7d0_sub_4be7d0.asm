@@ -12,7 +12,7 @@ extern CheckTaskGoToPOINT:near
 extern _ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih:near
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN5CTasknwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager13GetActiveTaskEv:near
 extern _ZNK12CTaskManager20FindActiveTaskByTypeEi:near
 extern _ZNK16CPedIntelligence14FindTaskByTypeEi:near
@@ -380,7 +380,7 @@ mov dword ptr [esp + 02Ch], 0
 fchs
 fstp dword ptr [esp + 024h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 01Ch
 call near ptr _ZN5CTasknwEj
 add esp, 4
@@ -575,7 +575,7 @@ mov dword ptr [esp + 02Ch], 0
 fchs
 fstp dword ptr [esp + 024h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 01Ch
 call near ptr _ZN5CTasknwEj
 add esp, 4
@@ -641,7 +641,7 @@ mov dword ptr [esp + 02Ch], 0
 fchs
 fstp dword ptr [esp + 024h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 01Ch
 call near ptr _ZN5CTasknwEj
 add esp, 4
@@ -923,7 +923,7 @@ mov dword ptr [esp + 048h], 0
 fchs
 fstp dword ptr [esp + 040h]
 fstp dword ptr [esp + 044h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 01Ch
 call near ptr _ZN5CTasknwEj
 add esp, 4

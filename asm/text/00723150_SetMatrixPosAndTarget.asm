@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN7CMatrix16SetTranslateOnlyEfff:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 public SetMatrixPosAndTarget
 .text segment byte public use32 'CODE'
 SetMatrixPosAndTarget:
@@ -40,7 +40,7 @@ fstp dword ptr [esp + 014h]
 mov ecx, dword ptr [esp + 014h]
 mov dword ptr [eax + 8], ecx
 mov ecx, ebx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea edi, [esi + 020h]
 mov dword ptr [esp + 020h], 0
 mov eax, dword ptr [esp + 020h]
@@ -66,7 +66,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov ecx, esi
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea ecx, [esp + 024h]
 push ebx

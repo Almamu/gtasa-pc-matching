@@ -27,7 +27,7 @@ extern _ZN7CObject14nNoTempObjectsE:byte
 extern _ZN7CObject15SetRemapTextureEP9RwTexturePKc:near
 extern _ZN7CObjectC2Ev:near
 extern _ZN7CObjectnwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern __ftol2:near
 extern _eh_handler_6a8580:near
@@ -417,7 +417,7 @@ lea ecx, [esp + 018h]
 fstp dword ptr [esp + 018h]
 fstp dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 cmp edi, 3
 je short loc_6a89d3
 cmp edi, 4
@@ -539,7 +539,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 018h]
 mov dword ptr [esp + 020h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 mov ecx, dword ptr ds:[unk_871020]
 fadd dword ptr ds:[unk_858c24]

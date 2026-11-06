@@ -11,7 +11,7 @@ extern _Z33ReSetAmbientAndDirectionalColoursv:near
 extern _ZN7CMatrix6AttachEP11RwMatrixTagb:near
 extern _ZN7CMatrix8SetUnityEv:near
 extern _ZN7CMatrixD2Ev:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK7CMatrix8UpdateRWEv:near
 extern _eh_handler_7223d0:near
 extern fZero:byte
@@ -116,7 +116,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 014h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 0Ch]
 push eax
 lea ecx, [esp + 07Ch]
@@ -131,7 +131,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 018h]
 mov dword ptr [esp + 020h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 0Ch]
 mov ecx, dword ptr [esp + 018h]
 mov edx, dword ptr [edi]

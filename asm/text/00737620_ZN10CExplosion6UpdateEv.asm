@@ -14,7 +14,7 @@ extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld16TriggerExplosionERK7CVectorffP7CEntityS4_bf:near
 extern _ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _rand:near
 extern _vectorOpPlus:near
@@ -164,7 +164,7 @@ add esp, 010h
 lea ecx, [esp + 014h]
 mov dword ptr [esp + 018h], edx
 mov dword ptr [esp + 01Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 040000000h
 push 03F800000h
 call near ptr randomf

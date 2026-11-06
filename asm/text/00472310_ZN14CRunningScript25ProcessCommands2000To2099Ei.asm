@@ -74,7 +74,7 @@ extern _ZN6CWorld19FindGroundZForCoordEff:near
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
 extern _ZN6CWorld7PlayersE:byte
 extern _ZN7CDarkel27FindTotalPedsKilledByPlayerEi:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CPedType10GetPedFlagEi:near
 extern _ZN8CShadows15RemoveOilInAreaEffff:near
 extern _ZN8CVehicle17AddVehicleUpgradeEi:near
@@ -426,7 +426,7 @@ mov dword ptr [esp + 074h], ecx
 lea ecx, [esp + 06Ch]
 mov dword ptr [esp + 06Ch], edx
 mov dword ptr [esp + 070h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 lea edx, [esp + 06Ch]
 push edx

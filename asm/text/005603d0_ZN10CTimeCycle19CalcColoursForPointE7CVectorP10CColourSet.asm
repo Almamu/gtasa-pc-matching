@@ -23,7 +23,7 @@ extern _ZN6CClock18ms_nGameClockHoursE:byte
 extern _ZN6CClock20ms_nGameClockMinutesE:byte
 extern _ZN6CClock20ms_nGameClockSecondsE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas10LightsMultE:byte
 extern _ZN8CShadows19CalcPedShadowValuesE7CVectorPfS1_S1_S1_S1_S1_:near
 extern _ZN8CWeather14NewWeatherTypeE:byte
@@ -716,7 +716,7 @@ fsubr dword ptr ds:[unk_858cc4]
 fstp dword ptr [esp + 05Ch]
 mov edx, dword ptr [esp + 05Ch]
 mov dword ptr [eax + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 04Ch]
 test eax, eax
 je near ptr loc_560e6f

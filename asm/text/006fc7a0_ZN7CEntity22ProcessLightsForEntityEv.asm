@@ -15,7 +15,7 @@ extern _ZN12CPointLights8AddLightEh7CVectorS0_ffffhbP7CEntity:near
 extern _ZN14CBaseModelInfo11Get2dEffectEi:near
 extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffP9RwTexturehhhhfbfbfbb:near
 extern _ZN8CCoronas17UpdateCoronaCoorsEjRK7CVectorff:near
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
@@ -203,7 +203,7 @@ fsub dword ptr [eax]
 fstp dword ptr [esp + 03Ch]
 fstp dword ptr [esp + 040h]
 fstp dword ptr [esp + 044h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr ds:[unk_b6f03c]
 test eax, eax
 je short loc_6fc8c5
@@ -250,7 +250,7 @@ fstp dword ptr [esp + 040h]
 fld dword ptr [esp + 044h]
 fadd dword ptr [esp + 050h]
 fstp dword ptr [esp + 044h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr ds:[_ZN10CTimeCycle20m_CurrentStoredValueE]
 fld dword ptr [esp + 040h]
 lea eax, [eax + eax*2]

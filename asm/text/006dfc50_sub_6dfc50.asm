@@ -9,7 +9,7 @@ extern CVector__Scale_0:near
 extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical10ApplyForceE7CVectorS0_b:near
 extern _ZN9CPhysical8GetSpeedE7CVector:near
 extern _max_0:near
@@ -281,7 +281,7 @@ add esp, 0Ch
 lea ecx, [esp + 040h]
 mov dword ptr [esp + 040h], edx
 mov dword ptr [esp + 044h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fsub dword ptr [esp + 064h]
 lea edx, [esp + 040h]

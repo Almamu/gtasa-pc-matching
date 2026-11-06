@@ -10,7 +10,7 @@ extern _ZN15CAEAudioUtility22GetRandomNumberInRangeEff:near
 extern _ZN16CAEAudioHardware17IsSoundBankLoadedEts:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_4fe940:near
 extern fMinusOne:byte
 extern fOne:byte
@@ -163,7 +163,7 @@ fstp dword ptr [esp + 03Ch]
 mov eax, dword ptr [esp + 03Ch]
 mov dword ptr [esp + 02Ch], edx
 mov dword ptr [esp + 030h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 02Ch]
 mov ecx, dword ptr [ebx + 010h]
 mov eax, dword ptr [ecx + 014h]

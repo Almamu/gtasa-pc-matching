@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern TheCamera:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN7CCamera16GetLookDirectionEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern fRadarRotationCos:byte
 extern fRadarRotationSin:byte
@@ -72,7 +72,7 @@ mov dword ptr [esp + 8], edx
 mov eax, dword ptr [esi + 8]
 lea ecx, [esp + 4]
 mov dword ptr [esp + 0Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 jmp short loc_583757
 loc_583704:
 mov ecx, dword ptr [eax + unk_b6f3b8]
@@ -126,7 +126,7 @@ mov dword ptr [esp + 8], ecx
 mov edx, dword ptr [esi + 8]
 lea ecx, [esp + 4]
 mov dword ptr [esp + 0Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_5837b5:
 fld dword ptr [esp + 4]
 pop esi

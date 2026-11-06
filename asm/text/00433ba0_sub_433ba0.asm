@@ -9,7 +9,7 @@ extern CTask_858EB0__constructor:near
 extern _ZN12CTaskComplexC2Ev:near
 extern _ZN12CTaskManager7SetTaskEP5CTaskib:near
 extern _ZN5CTasknwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_433ba0:near
 extern sub_433280:near
 extern unk_858b90:byte
@@ -89,7 +89,7 @@ fsub dword ptr [ebp]
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea edx, [esp + 01Ch]
 push edx
 mov ecx, edi

@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN20CPedGeometryAnalyser21LiesInsideBoundingBoxERK4CPedRK7CVectorR7CEntity:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern fZero:byte
 extern sub_5f5a30:near
@@ -122,7 +122,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [esi + 8]
 fsub dword ptr [ebx + 8]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_8d22b0]
 fadd dword ptr [esp + 060h]
 fld dword ptr [esp + 01Ch]
@@ -220,7 +220,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [esi + 8]
 fsub dword ptr [ebx + 8]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_8d22b0]
 fadd dword ptr [esp + 060h]
 fld dword ptr [esp + 01Ch]
@@ -256,7 +256,7 @@ fstp dword ptr [esp + 014h]
 fld dword ptr [ebx + 8]
 fsub dword ptr [esi + 8]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_8d22b0]
 xor ebp, ebp
 fld dword ptr [esp + 010h]

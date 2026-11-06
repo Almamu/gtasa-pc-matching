@@ -70,7 +70,7 @@ extern _ZN6CStats12GetStatValueEt:near
 extern _ZN6CWorld19FindGroundZForCoordEff:near
 extern _ZN6CWorld7PlayersE:byte
 extern _ZN7CCamera25TakeControlAttachToEntityEP7CEntityS1_R7CVectorS3_fsi:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CPickups20GetActualPickupIndexEi:near
 extern _ZN8CPickups8aPickUpsE:byte
 extern _ZN9CPhysical20AttachEntityToEntityEP7CEntityP7CVectorP6RtQuat:near
@@ -1410,7 +1410,7 @@ mov dword ptr [esp + 014h], ecx
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 010h], eax
 mov dword ptr [esp + 018h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 024h
 call near ptr _ZN5CTasknwEj
 add esp, 4

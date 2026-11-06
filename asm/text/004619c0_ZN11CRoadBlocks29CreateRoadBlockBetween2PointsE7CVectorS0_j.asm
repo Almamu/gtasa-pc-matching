@@ -30,7 +30,7 @@ extern _ZN7CObject14nNoTempObjectsE:byte
 extern _ZN7CObject26DeleteAllTempObjectsInAreaE7CVectorf:near
 extern _ZN7CObjectC2Eib:near
 extern _ZN7CObjectnwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWanted14AreFbiRequiredEv:near
 extern _ZN7CWanted15AreArmyRequiredEv:near
 extern _ZN7CWanted15AreSwatRequiredEv:near
@@ -187,7 +187,7 @@ fld dword ptr [esp + 0D4h]
 fmul dword ptr ds:[unk_858b8c]
 fstp dword ptr [esp + 0D4h]
 fstp dword ptr [esp + 0D8h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 030h]
 fld dword ptr [esp + 02Ch]
 mov dword ptr [esp + 05Ch], ecx
@@ -195,7 +195,7 @@ fchs
 lea ecx, [esp + 05Ch]
 fstp dword ptr [esp + 060h]
 mov dword ptr [esp + 064h], edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 or esi, 0FFFFFFFFh
 lea edx, [esp + 0E0h]
 push esi

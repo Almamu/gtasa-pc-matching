@@ -14,7 +14,7 @@ extern _ZN25CAEWaterCannonAudioEntity13SetSplashInfoE7CVectorf:near
 extern _ZN25CAEWaterCannonAudioEntity15ClearSplashInfoEv:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _rand:near
 extern g_blendDistInv_:byte
@@ -266,7 +266,7 @@ fild dword ptr [esp + 010h]
 lea ecx, [esp + 040h]
 fmul dword ptr ds:[unk_858c7c]
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 040h]
 fmul dword ptr ds:[g_blendDistInv_]
 fstp dword ptr [esp + 040h]
@@ -292,7 +292,7 @@ fild dword ptr [esp + 010h]
 lea ecx, [esp + 04Ch]
 fmul dword ptr ds:[unk_858c7c]
 fstp dword ptr [esp + 054h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 04Ch]
 fmul dword ptr ds:[g_blendDistInv_]
 fstp dword ptr [esp + 04Ch]

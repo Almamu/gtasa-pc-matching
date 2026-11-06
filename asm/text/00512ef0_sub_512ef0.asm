@@ -9,7 +9,7 @@ extern _Z29GetAnimHierarchyFromSkinClumpP7RpClump:near
 extern _Z30RpHAnimHierarchyGetMatrixArrayP16RpHAnimHierarchy:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern fOne:byte
 extern fZero:byte
@@ -204,7 +204,7 @@ mov ecx, ebp
 fstp dword ptr [esp + 028h]
 mov eax, dword ptr [esp + 028h]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea edi, [ebx + 01B4h]
 mov dword ptr [esp + 020h], 0
 mov edx, dword ptr [esp + 020h]
@@ -223,7 +223,7 @@ mov dword ptr [ecx + 8], edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 038h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push ebp
 lea ecx, [esp + 03Ch]
 push ecx

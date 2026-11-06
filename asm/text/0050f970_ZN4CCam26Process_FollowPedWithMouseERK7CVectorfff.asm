@@ -20,7 +20,7 @@ extern _ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb:near
 extern _ZN7CCamera20m_fMouseAccelHorzntlE:byte
 extern _ZN7CCamera21m_fMouseAccelVerticalE:byte
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
 extern _ZNK7CMatrix14UpdateRwMatrixEP11RwMatrixTag:near
 extern __CIpow:near
@@ -193,7 +193,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [edi + 01A4h]
 fsub dword ptr [esp + 030h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 024h]
 fcomp dword ptr ds:[unk_858cac]
 fnstsw ax

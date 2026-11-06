@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN20CPedGeometryAnalyser17ComputeEntityDirsERK7CEntityP7CVector:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fMinusOne:byte
 public _ZN20CPedGeometryAnalyser17ComputePedHitSideERK4CPedRK7CVector
 public loc_5f1ef5
@@ -26,7 +26,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr [eax + 8]
 fmul dword ptr ds:[fMinusOne]
 fstp dword ptr [esp + 8]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 040h]
 lea eax, [esp + 0Ch]
 push eax

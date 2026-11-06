@@ -17,7 +17,7 @@ extern _ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity:near
 extern _ZN4CPad19StartShake_DistanceEshfff:near
 extern _ZN4CPad6GetPadEi:near
 extern _ZN6CCrime11ReportCrimeE10eCrimeTypeP7CEntityP4CPed:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas8MoonSizeE:byte
 extern _eh_handler_73aac0:near
 extern fZero:byte
@@ -136,7 +136,7 @@ and edx, 7
 mov dword ptr ds:[_ZN8CCoronas8MoonSizeE], edx
 loc_73abe1:
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr ds:[unk_8599d0]
 sub esp, 0Ch
@@ -294,7 +294,7 @@ call near ptr _Z19GetEventGlobalGroupv
 mov ecx, eax
 call near ptr _ZN11CEventGroup3AddER6CEventb
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [ebp]
 cmp eax, 017h
 je short loc_73ade1

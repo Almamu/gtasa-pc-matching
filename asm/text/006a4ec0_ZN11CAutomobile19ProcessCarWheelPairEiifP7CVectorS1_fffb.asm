@@ -12,7 +12,7 @@ extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN14SurfaceInfos_c16GetAdhesionGroupEj:near
 extern _ZN14SurfaceInfos_c16GetAdhesiveLimitER9CColPoint:near
 extern _ZN14SurfaceInfos_c16GetWetMultiplierEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle12ProcessWheelER7CVectorS1_S1_S1_ifffcPfP11tWheelStatet:near
 extern _ZN9CPhysical14ApplyTurnForceE7CVectorS0_:near
 extern _ZNK14CDamageManager14GetWheelStatusEi:near
@@ -424,7 +424,7 @@ push eax
 lea ecx, [ebp - 020h]
 call near ptr dummy_406D70
 lea ecx, [ebp - 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [ebp + 8]
 imul edx, edx, 02Ch
 mov eax, dword ptr [ebp - 012Ch]
@@ -444,7 +444,7 @@ mov dword ptr [ebp - 048h], edx
 mov eax, dword ptr [eax + 8]
 mov dword ptr [ebp - 044h], eax
 lea ecx, [ebp - 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 movzx ecx, byte ptr [ebp - 029h]
 test ecx, ecx
 je near ptr loc_6a5477
@@ -769,7 +769,7 @@ push eax
 lea ecx, [ebp - 020h]
 call near ptr dummy_406D70
 lea ecx, [ebp - 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [ebp + 0Ch]
 imul edx, edx, 02Ch
 mov eax, dword ptr [ebp - 012Ch]
@@ -789,7 +789,7 @@ mov dword ptr [ebp - 048h], edx
 mov eax, dword ptr [eax + 8]
 mov dword ptr [ebp - 044h], eax
 lea ecx, [ebp - 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 movzx ecx, byte ptr [ebp - 029h]
 test ecx, ecx
 je near ptr loc_6a5901

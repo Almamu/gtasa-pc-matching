@@ -11,7 +11,7 @@ extern _ZN16CAEAudioHardware17IsSoundBankLoadedEts:near
 extern _ZN21CAEVehicleAudioEntity24CancelVehicleEngineSoundEs:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather14UnderWaternessE:byte
 extern _eh_handler_4fee20:near
 extern fMinusOne:byte
@@ -167,7 +167,7 @@ fstp dword ptr [esp + 03Ch]
 mov edx, dword ptr [esp + 03Ch]
 lea ecx, [esp + 028h]
 mov dword ptr [esp + 030h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 02Ch]
 mov eax, dword ptr [edi + 010h]
 mov eax, dword ptr [eax + 014h]

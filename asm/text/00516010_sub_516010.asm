@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern unk_858c80:byte
 extern unk_8cc7f0:byte
 extern unk_8cc7f4:byte
@@ -49,7 +49,7 @@ mov dword ptr [esp + 010h], 0
 fld dword ptr [edi + 4]
 fsub dword ptr [esp + 018h]
 fstp dword ptr [esp + 0Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_8cc7f0]
 fmul dword ptr [esp + 8]
 mov esi, dword ptr [esp + 03Ch]

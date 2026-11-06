@@ -16,7 +16,7 @@ extern _ZN4CPad7GetHornEv:near
 extern _ZN4CPad8GetBrakeEv:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CCamera20m_bUseMouse3rdPersonE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle20m_bEnableMouseFlyingE:byte
 extern __CIpow:near
 extern fMinusOne:byte
@@ -302,7 +302,7 @@ mov dword ptr [esp + 030h], 03F800000h
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 fmul dword ptr [esi + 048h]
 mov ecx, dword ptr [esi + 0388h]
@@ -381,7 +381,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 fmul dword ptr [esi + 048h]
 mov ecx, dword ptr [esi + 0388h]

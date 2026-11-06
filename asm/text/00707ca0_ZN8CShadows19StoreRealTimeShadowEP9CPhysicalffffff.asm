@@ -14,7 +14,7 @@ extern _ZN15CRealTimeShadow18GetShadowRwTextureEv:near
 extern _ZN15CRealTimeShadow18SetLightPropertiesEffb:near
 extern _ZN15CRealTimeShadow23DrawBorderAroundTextureERK6RwRGBA:near
 extern _ZN4CPed15GetBonePositionER5RwV3djb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CShadows19CalcPedShadowValuesE7CVectorPfS1_S1_S1_S1_S1_:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
 extern __ftol2:near
@@ -188,7 +188,7 @@ mov dword ptr [esp + 01Ch], ecx
 mov edx, dword ptr [eax + 8]
 lea ecx, [esp + 018h]
 mov dword ptr [esp + 020h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 030h]
 push eax
 lea ecx, [esp + 030h]

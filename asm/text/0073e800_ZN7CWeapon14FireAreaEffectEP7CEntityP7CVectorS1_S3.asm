@@ -12,7 +12,7 @@ extern _ZN4CPed15GetBonePositionER5RwV3djb:near
 extern _ZN6CCrime11ReportCrimeE10eCrimeTypeP7CEntityP4CPed:near
 extern _ZN6CStats13IncrementStatEtf:near
 extern _ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon14DoWeaponEffectE7CVectorS0_:near
 extern _ZN8CGeneral21GetAngleBetweenPointsEffff:near
 extern _radToDeg:byte
@@ -196,7 +196,7 @@ fptan
 fstp st(0)
 fchs
 fstp dword ptr [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_73e9dd:
 fld dword ptr [esp + 014h]
 fadd dword ptr [esp + 02Ch]
@@ -277,7 +277,7 @@ lea ecx, [esp + 014h]
 fstp dword ptr [esp + 040h]
 mov edx, dword ptr [esp + 040h]
 mov dword ptr [esp + 01Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_73eaed:
 mov ecx, dword ptr [esp + 020h]
 mov edx, dword ptr [esp + 024h]

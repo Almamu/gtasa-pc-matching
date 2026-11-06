@@ -11,7 +11,7 @@ extern _ZN4CPad6GetPadEi:near
 extern _ZN6CWorld13PlayerInFocusE:byte
 extern _ZN6CWorld7PlayersE:byte
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
 extern _texShadExp:byte
 extern aCamx0_3fCamy0_:byte
@@ -221,7 +221,7 @@ fstp dword ptr [esp + 02Ch]
 mov ecx, dword ptr [esp + 02Ch]
 mov dword ptr [eax + 8], ecx
 mov ecx, ebx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_b6ffe4]
 fmul dword ptr [ebx]
 fld dword ptr ds:[unk_b6ffe4]

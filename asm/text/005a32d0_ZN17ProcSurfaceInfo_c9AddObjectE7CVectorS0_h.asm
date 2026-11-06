@@ -24,7 +24,7 @@ extern _ZN7CMatrixD2Ev:near
 extern _ZN7CObject14nNoTempObjectsE:byte
 extern _ZN7CObjectC2Eib:near
 extern _ZN7CObjectnwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CBuildingC2Ev:near
 extern _ZN9CBuildingnwEj:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
@@ -278,7 +278,7 @@ fstp dword ptr [esp + 060h]
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 038h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 0114h]
 push ecx
 lea edx, [esp + 03Ch]
@@ -288,7 +288,7 @@ push eax
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 044h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fsub dword ptr [esp + 034h]
 mov ecx, dword ptr [esp + 044h]

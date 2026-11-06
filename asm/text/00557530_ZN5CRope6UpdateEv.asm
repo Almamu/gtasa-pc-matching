@@ -25,7 +25,7 @@ extern _ZN7CMatrix13ForceUpVectorE7CVector:near
 extern _ZN7CMatrixC2ERKS_:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical15AddToMovingListEv:near
 extern _ZN9CPhysical8GetSpeedE7CVector:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -856,7 +856,7 @@ fsub dword ptr [ebx]
 fstp dword ptr [esp + 040h]
 fstp dword ptr [esp + 044h]
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 024h]
 fld dword ptr [esp + 048h]
 fmul dword ptr [esp + 02Ch]
