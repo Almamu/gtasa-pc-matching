@@ -1,0 +1,5 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+59c9d0,src/Game/Network/NetMessages.cpp,?FinishJumpCB@CPed@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,16,90,,,,
+59c9e0,src/Game/Network/NetMessages.cpp,?FindCBFunctionID@@YAEP6AXPAVCAnimBlendAssociation@@PAX@Z@Z,matching,32,90,,,,
+59ca00,src/Game/Network/NetMessages.cpp,?FindCBFunction@@YAP6AXPAVCAnimBlendAssociation@@PAX@ZE@Z,matching,16,90,,,,
+59ca10,src/Game/Network/NetMessages.cpp,?ApplyPanelDamageToCar@@YAXIPAVCAutomobile@@_N@Z,matching,320,90,,,,

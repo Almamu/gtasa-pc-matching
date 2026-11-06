@@ -1,0 +1,14 @@
+label,base,offset
+_Z14FindCBFunctionh,__placed_f59ca00,0
+_Z16FindCBFunctionIDPFvP21CAnimBlendAssociationPvE,__placed_f59c9e0,0
+_Z21ApplyPanelDamageToCarjP11CAutomobileb,__placed_f59ca10,0
+_ZN4CPed12FinishJumpCBEP21CAnimBlendAssociationPv,__placed_f59c9d0,0
+loc_59c9e6,__placed_f59c9e0,6
+loc_59c9f7,__placed_f59c9e0,23
+loc_59ca48,__placed_f59ca10,56
+loc_59ca73,__placed_f59ca10,99
+loc_59ca94,__placed_f59ca10,132
+loc_59cab5,__placed_f59ca10,165
+loc_59cae3,__placed_f59ca10,211
+loc_59cb11,__placed_f59ca10,257
+loc_59cb3f,__placed_f59ca10,303
