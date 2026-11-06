@@ -6,6 +6,7 @@
 #include "../Core/dma.h"
 
 class CDummyObject;
+class CObjectInfo;
 class CPtrNodeDoubleLink;
 
 // ObjectCreatedBy values: the DWARF's anonymous enum of Object.h
@@ -27,11 +28,45 @@ class CObject : public CPhysical
 public:
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
-    uint8 _pad13d[0x3f];  // 0x13d: CObject's other members, not declared yet
+    uint8 _pad13d[0x3];  // 0x13d: not declared yet
+    struct CObjectFlags
+    {
+        uint32 bIsPickUp : 1;
+        uint32 bNoPickUpEffects : 1;
+        uint32 bPickUpCostsMoney : 1;
+        uint32 bPickUpOutOfStock : 1;
+        uint32 bGlassShattered : 1;
+        uint32 bGlassBrokenAltogether : 1;
+        uint32 bHasExploded : 1;
+        uint32 bParentIsACar : 1;
+        uint32 bLampPostCollision : 1;
+        uint32 bCanBeTargettedByPlayer : 1;
+        uint32 bHasBeenShattered : 1;
+        uint32 bTrainNearby : 1;
+        uint32 bHasBeenPhotographed : 1;
+        uint32 bIsStealable : 1;
+        uint32 bWasDoorLocked : 1;
+        uint32 bDoorOpenedEnough : 1;
+        uint32 bReferencedCollision : 1;
+        uint32 bScaled : 1;
+        uint32 bWinchCanPickMeUp : 1;
+        uint32 bLandedOnMovingCol : 1;
+        uint32 ScriptBrainStatus : 2;
+        uint32 bFadeOut : 1;
+        uint32 bCalculateLighting : 1;
+        uint32 bEnableDisabledAttractors : 1;
+        uint32 bDoPreRenderButDontRender : 1;
+    };
+    CObject::CObjectFlags m_nObjectFlags;  // 0x140
+    uint8 m_nCollisionDamageEffect;  // 0x144
+    uint8 _pad145[0x1b];  // 0x145: not declared yet
+    CObjectInfo *m_pObjectInfo;  // 0x160
+    uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
 
     CObject();
     virtual ~CObject();  // vtable 0
     static CObject *Create(CDummyObject *pDummyObject);
+    void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }
     static void operator delete(void *pVoid);
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20

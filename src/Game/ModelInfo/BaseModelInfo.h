@@ -27,13 +27,18 @@ enum ModelInfoType
 class CBaseModelInfo
 {
 protected:
-    char m_pad[0x0e];
+    char m_pad[0x0c];
+    int16 m_dynamicIndex;
     // at 0x12, where ClumpCollisionStreamRead sets 0x800 in it
     uint16 m_flags;
-    char m_pad2[0x0c];
+    CColModel *m_pColModel;
+    char m_pad2[0x08];
 public:
     CBaseModelInfo();
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
+    CColModel &GetColModel() { return *m_pColModel; }
+    int16 GetDynamicIndex() { return m_dynamicIndex; }
+    void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
