@@ -10,7 +10,7 @@ extern _ZN6List_c7AddItemEP10ListItem_c:near
 extern g_currFurnitureId:byte
 extern g_currSubGroupId:byte
 extern g_interiorMan:byte
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern unk_bab3ec:byte
 extern unk_bad3ec:byte
 public _ZN17InteriorManager_c4InitEv
@@ -60,7 +60,7 @@ call near ptr _ZN6List_c7AddItemEP10ListItem_c
 add edi, 010h
 cmp edi, offset unk_bad3ec
 jl short loc_5c0570
-mov edi, offset g_subGroupStore
+mov edi, offset g_furnitureMan
 mov ebx, 9
 loc_5c0590:
 mov ecx, edi
@@ -68,7 +68,7 @@ call near ptr _ZN16FurnitureGroup_c4InitEv
 add edi, 0Ch
 dec ebx
 jne short loc_5c0590
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c13LoadFurnitureEv
 mov dword ptr [esi + 0473Ch], ebp
 mov dword ptr [esi + 042A4h], ebp

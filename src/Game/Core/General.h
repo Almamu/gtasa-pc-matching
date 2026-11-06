@@ -1,11 +1,20 @@
 #pragma once
 
+#include <stdlib.h>
 #include <string.h>
 #include "dma.h"
 
 class CGeneral
 {
 public:
+    static int32 GetRandomNumber16() { return rand() & 0xffff; }
+    static int32 GetRandomNumber() { return rand(); }
+    // from this binary: its callers subtract from min, and multiply by min - max, where Android adds
+    static int32 GetRandomNumberInRange(int32 min, int32 max)
+    {
+        float num = GetRandomNumber16() * (1.0f / 32768.0f);
+        return min - (int32)(num * (min - max));
+    }
     static float GetAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float GetRadianAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float LimitAngle(float fLimitAngle);

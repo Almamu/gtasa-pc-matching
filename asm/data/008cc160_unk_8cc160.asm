@@ -978,11 +978,11 @@ public MI_TRAFFICLIGHTS
 public MI_TRAFFICLIGHTS_VERTICAL
 public MI_TRAFFICLIGHTS_MIAMI
 public MI_TRAFFICLIGHTS_VEGAS
-public _miMtraffic2
-public _miCjTrafficLight3
-public _miCjTrafficLight4
-public _miCjTrafficLight5
-public _miGayTrafficLight
+public MI_TRAFFICLIGHTS_TWOVERTICAL
+public MI_TRAFFICLIGHTS_3
+public MI_TRAFFICLIGHTS_4
+public MI_TRAFFICLIGHTS_5
+public MI_TRAFFICLIGHTS_GAY
 public _miLamppost1
 public _miLamppost2
 public _miLamppost3
@@ -3028,15 +3028,15 @@ MI_TRAFFICLIGHTS_MIAMI:
 db 0FFh,0FFh,00h,00h
 MI_TRAFFICLIGHTS_VEGAS:
 db 0FFh,0FFh,00h,00h
-_miMtraffic2:
+MI_TRAFFICLIGHTS_TWOVERTICAL:
 db 0FFh,0FFh,00h,00h
-_miCjTrafficLight3:
+MI_TRAFFICLIGHTS_3:
 db 0FFh,0FFh,00h,00h
-_miCjTrafficLight4:
+MI_TRAFFICLIGHTS_4:
 db 0FFh,0FFh,00h,00h
-_miCjTrafficLight5:
+MI_TRAFFICLIGHTS_5:
 db 0FFh,0FFh,00h,00h
-_miGayTrafficLight:
+MI_TRAFFICLIGHTS_GAY:
 db 0FFh,0FFh,00h,00h
 _miLamppost1:
 db 0FFh,0FFh,00h,00h

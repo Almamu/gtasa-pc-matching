@@ -1,7 +1,29 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Animation/AnimManager.h"
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
+
+class CVector;
+class CWeaponInfo;
+
+enum eWeaponSlot
+{
+    WEAPONSLOT_TYPE_UNARMED,
+    WEAPONSLOT_TYPE_MELEE,
+    WEAPONSLOT_TYPE_HANDGUN,
+    WEAPONSLOT_TYPE_SHOTGUN,
+    WEAPONSLOT_TYPE_SMG,
+    WEAPONSLOT_TYPE_RIFLE,
+    WEAPONSLOT_TYPE_SNIPER,
+    WEAPONSLOT_TYPE_HEAVY,
+    WEAPONSLOT_TYPE_THROWN,
+    WEAPONSLOT_TYPE_SPECIAL,
+    WEAPONSLOT_TYPE_GIFT,
+    WEAPONSLOT_TYPE_PARACHUTE,
+    WEAPONSLOP_TYPE_DETONATOR,
+};
 
 enum eWeaponType
 {
@@ -66,6 +88,15 @@ enum eWeaponType
     WEAPONTYPE_FLARE,
 };
 
+enum eWeaponSkill
+{
+    WEAPONSKILL_POOR,
+    WEAPONSKILL_STD,
+    WEAPONSKILL_PRO,
+    WEAPONSKILL_SPECIAL,
+    WEAPONSKILL_MAX_NUMBER,
+};
+
 enum eFireType
 {
     FIRETYPE_MELEE,
@@ -77,15 +108,96 @@ enum eFireType
     FIRETYPE_LAST_FIRETYPE,
 };
 
+typedef struct
+{
+    float fAimFromX;
+    float fAimFromZ;
+    float fDuckAimX;
+    float fDuckAimZ;
+    uint16 nReloadSampleA;
+    uint16 nReloadSampleB;
+    uint16 nReloadSampleCrouchedA;
+    uint16 nReloadSampleCrouchedB;
+} tAnimAimOffsets;
+
+// m_nFlags bits
+#define WEAPONINFO_CANAIM 0x1
+#define WEAPONINFO_AIMWITHARM 0x2
+#define WEAPONINFO_FIRSTPERSON 0x4
+#define WEAPONINFO_ONLYFREEAIM 0x8
+#define WEAPONINFO_MOVEAIM 0x10
+#define WEAPONINFO_MOVEFIRE 0x20
+#define WEAPONINFO_THROW 0x100
+#define WEAPONINFO_HEAVY 0x200
+#define WEAPONINFO_CONTINUOUSFIRE 0x400
+#define WEAPONINFO_TWIN_PISTOL 0x800
+#define WEAPONINFO_RELOAD 0x1000
+#define WEAPONINFO_CROUCHFIRE 0x2000
+#define WEAPONINFO_RELOAD2START 0x4000
+#define WEAPONINFO_LONG_RELOAD 0x8000
+#define WEAPONINFO_SLOWSDOWN 0x10000
+#define WEAPONINFO_RANDSPEED 0x20000
+#define WEAPONINFO_EXPANDS 0x80000
+
 class CWeaponInfo
 {
 public:
-    eFireType m_eFireType;  // 0x00
-    float m_fTargetRange;  // 0x04
-    float m_fWeaponRange;  // 0x08
-    int32 m_modelId;  // 0x0c
-    int32 m_modelId2;  // 0x10
+    eFireType m_eFireType;
+    float m_fTargetRange;
+    float m_fWeaponRange;
+    int32 m_modelId;
+    int32 m_modelId2;
+    int32 m_nWeaponSlot;
+    int32 m_nFlags;
+    AssocGroupId m_animGroup;
+    int16 m_nAmmo;
+    int16 m_nDamage;
+    CVector m_vecFireOffset;
+    eWeaponSkill m_SkillLevel;
+    int32 m_nReqStatLevel;
+    float m_fAccuracy;
+    float m_fMoveSpeed;
+    float m_animLoopStart;
+    float m_animLoopEnd;
+    float m_animFireTime;
+    float m_anim2LoopStart;
+    float m_anim2LoopEnd;
+    float m_anim2FireTime;
+    float m_animBreakoutTime;
+    float m_fSpeed;
+    float m_fRadius;
+    float m_fLifeSpan;
+    float m_fSpread;
+    int16 m_nAimOffsetIndex;
+    int8 m_defaultCombo;
+    int8 m_nCombosAvailable;
+    static char *ms_aWeaponNames[];
+    static tAnimAimOffsets ms_aWeaponAimOffsets[21];
+    static void Initialise();
+    static void Shutdown();
+    static void LoadWeaponData();
+    static eWeaponType FindWeaponType(const char *pString);
+    static eFireType FindWeaponFireType(const char *pString);
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
+    static int32 GetSkillStatIndex(eWeaponType WeaponType);
+    float GetTargetHeadRange();
+    int32 GetWeaponReloadTime();
     int32 GetModelId() { return m_modelId; }
     int32 GetModelId2() { return m_modelId2; }
+    int32 GetWeaponFlags() { return m_nFlags; }
+    uint16 GetReloadSampleTimeA(bool bDucking)
+    {
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedA
+                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleA;
+    }
+    uint16 GetReloadSampleTimeB(bool bDucking)
+    {
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedB
+                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleB;
+    }
+    bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
+    float GetWeaponSpeed() { return m_fSpeed; }
+    float GetWeaponRadius() { return m_fRadius; }
+    float GetWeaponLifeSpan() { return m_fLifeSpan; }
+    float GetWeaponSpread() { return m_fSpread; }
 };

@@ -212,14 +212,17 @@ public:
 };
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
+class CPedIntelligence;
+
 class CPed : public CPhysical
 {
 public:
+    CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
     CPedFlags m_nPedFlags;  // 0x46c
-    uint8 _pad47c[0x4];  // 0x47c: m_pPedIntelligence, not declared yet
+    CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484

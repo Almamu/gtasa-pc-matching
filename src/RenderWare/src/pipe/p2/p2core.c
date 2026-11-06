@@ -11,12 +11,9 @@ RwBool RxPipelineInstanced = FALSE;
 
 RxHeap *_rxHeapGlobal = NULL;
 
-/* FAKEMATCH (#404): _rxPipesFreeListBlockSize, _rxPipesFreeListPreallocBlocks and _rxPipesFreeList are static in Android;
- * the tools can't handle static here yet. The first two are only declared, as their asm labels have their own names:
- * Android and the asm both have 64 and 1. */
-extern RwInt32 _rxPipesFreeListBlockSize;
-extern RwInt32 _rxPipesFreeListPreallocBlocks;
-RwFreeList _rxPipesFreeList;
+static RwInt32 _rxPipesFreeListBlockSize = 64;
+static RwInt32 _rxPipesFreeListPreallocBlocks = 1;
+static RwFreeList _rxPipesFreeList;
 
 RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);
 

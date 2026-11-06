@@ -21,7 +21,7 @@ extern $CPool_CTaskAllocator__constructor:near
 extern $CPool_CTask__constructor:near
 extern $CPool_CVehicle__constructor:near
 extern _ZN6CPools21ms_pEntryInfoNodePoolE:byte
-extern _NodeRoutePool:byte
+extern _ZN6CPools17ms_pNodeRoutePoolE:byte
 extern _TaskAllocatorPool:byte
 extern _ZN6CPools11ms_pPedPoolE:byte
 extern _ZN6CPools12ms_pTaskPoolE:byte
@@ -338,7 +338,7 @@ xor eax, eax
 loc_551225:
 push 014h
 mov dword ptr [esp + 014h], esi
-mov dword ptr ds:[_NodeRoutePool], eax
+mov dword ptr ds:[_ZN6CPools17ms_pNodeRoutePoolE], eax
 call near ptr _Znwj
 add esp, 4
 mov dword ptr [esp + 4], eax

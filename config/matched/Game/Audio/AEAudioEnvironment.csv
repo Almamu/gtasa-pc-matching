@@ -1,0 +1,2 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4d7e40,src/Game/Audio/AEAudioEnvironment.cpp,?GetDopplerRelativeFrequency@CAEAudioEnvironment@@SAMMMIIM@Z,matching,224,90,,,,

@@ -1,0 +1,25 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include <rwcore.h>
+#include <rpworld.h>
+#include <rtquat.h>
+#include <rphanim.h>
+#include "../Core/dma.h"
+
+struct RpHAnimBlendInterpFrame
+{
+    RtQuat q;
+    RwV3d t;
+};
+
+// Defined in RpAnimBlendClump.cpp; which header declares it isn't in the DWARF (this one, unconfirmed)
+void RpAnimBlendClumpRemoveAllAssociations(RpClump *pClump);
+void RpAnimBlendAllocateData(RpClump *pClump);
+RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy);
+
+// Defined in RpAnimBlend.cpp; that this header declares it is unconfirmed
+extern RwInt32 ClumpOffset;
+
+class CAnimBlendClumpData;
+#define RPANIMBLENDCLUMPDATA(clump) (RWPLUGINOFFSET(CAnimBlendClumpData *, clump, ClumpOffset))

@@ -9,7 +9,7 @@ extern _ZN10Interior_c9AddGotoPtEiiff:near
 extern _ZN18FurnitureManager_c11GetRandomIdEiih:near
 extern _ZN18FurnitureManager_c12GetFurnitureEiish:near
 extern __ftol2:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern sub_596930:near
 extern unk_858b8c:byte
 public _ZN10Interior_c14FurnishKitchenEv
@@ -118,7 +118,7 @@ call near ptr _ZN10Interior_c9AddGotoPtEiiff
 mov edx, dword ptr [esi + 014h]
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push 0
 push 4
@@ -129,7 +129,7 @@ call near ptr sub_596930
 mov ecx, dword ptr [esi + 014h]
 xor edx, edx
 mov dl, byte ptr [ecx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push edx
 push -1
 push 1

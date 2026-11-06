@@ -12,7 +12,7 @@ extern _ZN12CCutsceneMgr19ms_pCutsceneObjectsE:byte
 extern _ZN14CBaseModelInfo11SetColModelEP9CColModelb:near
 extern _ZN15CCutsceneObjectC2Ev:near
 extern _ZN7CObjectnwEj:near
-extern _cutsceneObjColModels:byte
+extern _ZN14CTempColModels17ms_colModelCutObjE:byte
 extern _eh_handler_5b02a0:near
 extern unk_968a54:byte
 public _ZN12CCutsceneMgr20CreateCutsceneObjectEi
@@ -38,7 +38,7 @@ mov ecx, dword ptr [esi*4 + _ZN10CModelInfo16ms_modelInfoPtrsE]
 lea edi, [esi + esi*2 - 0384h]
 shl edi, 4
 push 0
-lea eax, [edi + _cutsceneObjColModels]
+lea eax, [edi + _ZN14CTempColModels17ms_colModelCutObjE]
 push eax
 call near ptr _ZN14CBaseModelInfo11SetColModelEP9CColModelb
 mov eax, dword ptr [esi*4 + _ZN10CModelInfo16ms_modelInfoPtrsE]
