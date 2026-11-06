@@ -2,10 +2,15 @@
 import os
 import subprocess
 import sys
+import threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VC7 = os.path.join(ROOT, "deps", "vc7")
 WINDOWS = sys.platform == "win32"
+# seconds wine's server outlives its last client: a fresh one per tool costs about 4.6 s, more than what most compiles take
+LINGER = 300
+_server = threading.Lock()
+_serving = False
 
 
 def winpath(path):
@@ -27,7 +32,33 @@ def env():
     return e
 
 
+def keep_server():
+    """Keeps the prefix's wineserver running between tools, once per process. A server that's running already refuses
+    -p, and one started by a tool ends a few seconds after it, so that's waited for and tried again. Wine's background
+    services are started here with nothing to write to: started by a tool, they'd hold on to its output, and run() would
+    wait for the end of that output for as long as the server lives."""
+    global _serving
+    with _server:
+        if WINDOWS or _serving:
+            return
+        _serving = True
+        quiet = {"env": env(), "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+
+        def wine(*command, timeout=30):
+            try:
+                return subprocess.run(list(command), timeout=timeout, **quiet).returncode
+            except subprocess.TimeoutExpired:
+                return -1
+
+        if wine("wineserver", f"-p{LINGER}"):
+            wine("wineserver", "-w", timeout=10)
+            if wine("wineserver", f"-p{LINGER}"):
+                return
+        wine("wine", "cmd", "/c", "exit", timeout=120)
+
+
 def run(tool, args, cwd):
+    keep_server()
     command = [os.path.join(VC7, "BIN", tool)] + args
     if not WINDOWS:
         command.insert(0, "wine")
