@@ -276,6 +276,9 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     bool IsPlayer() const;
     int32 GetPedType() const { return m_nPedType; }
+    int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
+    void ClearWeapons();
+    void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
