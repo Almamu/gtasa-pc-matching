@@ -1,8 +1,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwModuleInfo binWorldModule;
+static RwModuleInfo binWorldModule;
 
 void *_rpBinaryWorldClose(void *instance, RwInt32 offset, RwInt32 size)
 {
