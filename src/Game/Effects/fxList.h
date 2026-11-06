@@ -9,15 +9,6 @@ class ListItem_c
 public:
     ListItem_c();
     ~ListItem_c();
-};
-
-class ListItem_c
-{
-    ListItem_c *m_prev;
-    ListItem_c *m_next;
-public:
-    ListItem_c();
-    ~ListItem_c();
 
     // List_c's inline accessors read m_next
     friend class List_c;
