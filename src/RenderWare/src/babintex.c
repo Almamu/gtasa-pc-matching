@@ -143,11 +143,7 @@ const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream
 }
 #endif
 
-/* Not a recorded draft, so under #if 0 rather than NONMATCHING: its references sit at other offsets than the original's,
- * and try-func.py --all would take the bytes there for their targets and fail every later function that uses the same
- * names. Compiled but not placed, a C function with its asm label's name would also be defined twice in --nonmatching
- * builds. It compiles under NONMATCHING as it is. */
-#if 0
+#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. Everything matches but the failed reads of textureName
  * and textureMask: that compiler gives each its own copy of the restore-and-return, where cl jumps from the first to the
  * second's, as their code is the same. */
@@ -285,11 +281,7 @@ RwInt32 RwTexDictionarySetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataCh
     return plug;
 }
 
-/* Not a recorded draft, so under #if 0 rather than NONMATCHING: its references sit at other offsets than the original's,
- * and try-func.py --all would take the bytes there for their targets and fail every later function that uses the same
- * names. Compiled but not placed, a C function with its asm label's name would also be defined twice in --nonmatching
- * builds. It compiles under NONMATCHING as it is. */
-#if 0
+#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot,
  * once texture is in edi, where cl pushes ecx for a slot of its own. */
 /* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
@@ -342,11 +334,7 @@ RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
     return texture;
 }
 
-/* Not a recorded draft, so under #if 0 rather than NONMATCHING: its references sit at other offsets than the original's,
- * and try-func.py --all would take the bytes there for their targets and fail every later function that uses the same
- * names. Compiled but not placed, a C function with its asm label's name would also be defined twice in --nonmatching
- * builds. It compiles under NONMATCHING as it is. */
-#if 0
+#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot
  * (cl pushes ecx for one), pushes esi on entry where cl pushes it after the first failure, and gives each failure its
  * own epilogue, returning the 0 left in eax; cl jumps back to one with an xor eax, eax. */
@@ -386,11 +374,7 @@ RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 }
 #endif
 
-/* Not a recorded draft, so under #if 0 rather than NONMATCHING: its references sit at other offsets than the original's,
- * and try-func.py --all would take the bytes there for their targets and fail every later function that uses the same
- * names. Compiled but not placed, a C function with its asm label's name would also be defined twice in --nonmatching
- * builds. It compiles under NONMATCHING as it is. */
-#if 0
+#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler inlines RwTexDictionaryStreamGetSize (with
  * RWSRCGLOBAL(dOpenDevice)'s address loaded into ebx up front), keeps binTexDict in texDict's argument slot, and gives
  * each failure its own epilogue; cl calls RwTexDictionaryStreamGetSize, gives binTexDict a slot of its own and shares one
@@ -466,11 +450,7 @@ RwTexture *destroyTexture(RwTexture *texture, void *data)
     return texture;
 }
 
-/* Not a recorded draft, so under #if 0 rather than NONMATCHING: its references sit at other offsets than the original's,
- * and try-func.py --all would take the bytes there for their targets and fail every later function that uses the same
- * names. Compiled but not placed, a C function with its asm label's name would also be defined twice in --nonmatching
- * builds. It compiles under NONMATCHING as it is. */
-#if 0
+#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps binTexDict in stream's argument slot
  * (a 0x18 frame, where cl's is 0x1c) and loads RWSRCGLOBAL(dOpenDevice)'s address into esi before RwStreamRead, where cl
  * loads it after. The rest is the same code. */
@@ -573,11 +553,7 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 }
 #endif
 
-/* Not a recorded draft, so under #if 0 rather than NONMATCHING: its references sit at other offsets than the original's,
- * and try-func.py --all would take the bytes there for their targets and fail every later function that uses the same
- * names. Compiled but not placed, a C function with its asm label's name would also be defined twice in --nonmatching
- * builds. It compiles under NONMATCHING as it is. */
-#if 0
+#ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps texFiltAddr in stream's argument slot,
  * with a push ecx for size where cl subtracts 8, and returns the failed RwStreamFindChunk's 0 through an epilogue of its
  * own. The rest is the same code. */
