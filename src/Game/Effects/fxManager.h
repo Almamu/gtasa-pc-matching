@@ -4,6 +4,8 @@
 #include "../Core/dma.h"
 #include "fxMem.h"
 
+class FxSystemBP_c;
+
 class FxManager_c
 {
     uint8 pad[0x28];
@@ -13,6 +15,7 @@ public:
     FxMemoryPool_c m_fxMemPool;
     bool8 LoadFxProject(char *filename);
     class FxSystemBP_c *LoadFxSystemBP(char *filename, int32 fileId);
+    FxSystemBP_c *FindFxSystemBP(char *pName);
 };
 
 extern FxManager_c g_fxMan;

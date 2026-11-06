@@ -8,6 +8,9 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        try-func.py SOURCE --draft                          the same as the first, with what's under NONMATCHING
        try-func.py --all                                   check everything in config/matched/
 
+       --flags '/d2inlS100'   try extra compiler flags, which records nothing
+       --frame                print the function's stack slots from cl's listing, lowest first
+
 Run build.py first, as the original's bytes and labels come from its output.
 
 Bytes have to be the same other than what the linker fills in, and that has to be right too: each reference is followed
@@ -27,6 +30,7 @@ import csv
 import glob
 import os
 import re
+import shlex
 import struct
 import sys
 
@@ -62,6 +66,10 @@ class Original:
         pe = pefile.PE(build.OUTPUT, fast_load=True)
         self.image = bytes(pe.get_memory_mapped_image())
         self.base = pe.OPTIONAL_HEADER.ImageBase
+        self.sections = [
+            (self.base + s.VirtualAddress, self.base + s.VirtualAddress + s.Misc_VirtualSize, bool(s.Characteristics & coff.WRITE))
+            for s in pe.sections
+        ]
         with open(FUNCTIONS) as f:
             rows = list(csv.DictReader(f))
         self.sizes = {int(row["address"], 16): (int(row["size"]), row["name"]) for row in rows}
@@ -86,6 +94,9 @@ class Original:
                 if m and not m[2].startswith(("__placed_", "0x")):
                     self.labels.setdefault(int(m[1], 16), []).append(m[2] if m[2] in public else "_" + m[2])
         self.addresses = sorted(self.labels)
+
+    def writable(self, address):
+        return any(start <= address < end and writable for start, end, writable in self.sections)
 
     def bytes_at(self, address, size):
         return self.image[address - self.base : address - self.base + size]
@@ -150,6 +161,10 @@ def compare_data(obj, index, value, address, original, targets, homes, problems)
     if len(want) < len(data):
         problems.append(f"data at {value:x} of {section['name']} goes to {address:x}, which isn't data")
         return
+    # the same bytes in the wrong kind of section aren't the same thing: a constant isn't a variable that happens to agree.
+    # RenderWare was built without /GF, so its strings are writable there and read-only here, and the asm's copy is what's used
+    if bool(section["flags"] & coff.WRITE) != original.writable(address) and build.RENDERWARE not in obj.stem:
+        problems.append(f"data at {value:x} of {section['name']} goes to {address:x}, in a section that's the other kind")
     masked = set()
     for offset, symbol_index, kind in section["relocations"]:
         if value <= offset < end:
@@ -312,7 +327,12 @@ def main():
     parser.add_argument("--symbol")
     parser.add_argument("--accept", action="store_true")
     parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--flags", default="", help="extra compiler flags to try, as in '/d2inlS100 /Oy-'; nothing is recorded")
+    parser.add_argument("--frame", action="store_true", help="also print the function's stack slots from cl's listing")
     options = parser.parse_args()
+    extra = shlex.split(options.flags)
+    if extra and (options.accept or options.draft):
+        sys.exit("--flags is for trying things, and what it compiles isn't what the build compiles")
     if options.accept and os.path.exists(build.LINK_FAILED):
         sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
     original = Original()
@@ -333,7 +353,7 @@ def main():
 
         def compiled(nonmatching):
             if nonmatching not in objects:
-                path = build.compile_source(os.path.join(build.ROOT, source), nonmatching)
+                path = build.compile_source(os.path.join(build.ROOT, source), nonmatching, extra)
                 if not path:
                     sys.exit(f"{source} didn't compile, so nothing was compared")
                 objects[nonmatching] = coff.Object(path)
@@ -375,6 +395,10 @@ def main():
         for source in sources:
             rows = sorted((row for row in matched if row["source"] == source), key=lambda row: int(row["address"], 16))
             rewrite(build.list_file(build.MATCHED, source), MATCHED_FIELDS, rows)
+    if options.frame and options.symbol:
+        path = os.path.join(build.ROOT, sources[0])
+        for offset, name in build.frame_table(path, options.symbol, options.draft, extra):
+            print(f"  {offset:6} {name}")
     if not options.all:
         for name, target in sorted(targets.items(), key=lambda item: item[1]):
             print(f"  {name} -> {target:x} {original.label(target)}")
