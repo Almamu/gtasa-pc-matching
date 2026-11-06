@@ -1,0 +1,16 @@
+name,label
+??_C@_00CNPNBAHC@?$AA@,gta_empty_string
+??_C@_02JDPG@rb?$AA@,mode
+??_C@_07DAGAFONE@?$CFc?$CFd?5?$CFs?$AA@,aCDS
+??_C@_0BB@ELOKBAAJ@DATA?2GRIDREF?4DAT?$AA@,aDataGridref_da
+?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
+?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
+?GridRefList@@3PAUsGridRefList@@A,GridRefList
+?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
+?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
+?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
+__real@3ada740e,unk_865060
+__real@453b8000,unk_859a94
+__strlwr,sub_836c58
+_atoi,atoi
+_sscanf,sscanf

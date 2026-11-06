@@ -1,0 +1,4 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5de2e0,src/Game/Peds/DummyPed.cpp,??0CDummyPed@@QAE@XZ,matching,32,90,,,,
+5de300,src/Game/Peds/DummyPed.cpp,??1CDummyPed@@UAE@XZ,matching,16,90,,,,
+5de310,src/Game/Peds/DummyPed.cpp,??_GCDummyPed@@UAEPAXI@Z,matching,32,90,,,,
