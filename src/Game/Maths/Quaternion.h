@@ -1,0 +1,50 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include <rwplcore.h>
+#include "Maths.h"
+
+class CQuaternion
+{
+public:
+    float x;
+    float y;
+    float z;
+    float w;
+
+    void Set(const RwMatrix &mat);
+    void Set(float ax, float ay, float az);
+    void Set(RwV3d *pVec, float fRotation);
+    void Get(RwMatrix *pmat) const;
+    void Get(float *pax, float *pay, float *paz) const;
+    void Get(RwV3d *pVec, float *fRotation) const;
+
+    void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
+    void Copy(const CQuaternion &quat)
+    {
+        x = quat.x;
+        y = quat.y;
+        z = quat.z;
+        w = quat.w;
+    }
+    void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fInterpValue);
+    void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
+               float fInterpValue);
+};
+
+inline float DotProduct(const CQuaternion &quat1, const CQuaternion &quat2)
+{
+    return quat1.x * quat2.x + quat1.y * quat2.y + quat1.z * quat2.z + quat1.w * quat2.w;
+}
+
+inline void InitSlerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float *pTheta, float *pOOSinTheta)
+{
+    float fCosT = DotProduct(quatStart, quatEnd);
+    if (fCosT > 1.0f)
+        fCosT = 1.0f;
+    *pTheta = CMaths::ACos(fCosT);
+    if (*pTheta != 0.0f)
+        *pOOSinTheta = 1.0f / CMaths::Sin(*pTheta);
+    else
+        *pOOSinTheta = 0.0f;
+}
