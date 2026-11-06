@@ -14,6 +14,7 @@ public:
     static uint16 GetNodeHeadingFromVector(float x, float y);
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
+    static bool GetRandomTrueFalse() { return GetRandomNumber() < RAND_MAX / 2; }
     static int32 GetRandomNumberInRange(int32 min, int32 max)
     {
         float num = GetRandomNumber16() / 32768.0f;
