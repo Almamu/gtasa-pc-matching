@@ -114,7 +114,9 @@ def follow(obj, symbol, target, where, original, targets, homes, problems):
             problems.append(f"{where}: {name} is at {homes[home] + value:x}, the original's at {target:x}")
         return
     if symbol["section"] > 0 and not obj.sections[home]["flags"] & coff.EXECUTE:
-        if symbol["storage"] == coff.EXTERNAL:
+        if obj.comdat_data(symbol):
+            targets.setdefault(obj.local_name(name), target)
+        elif symbol["storage"] == coff.EXTERNAL:
             targets.setdefault(name, target)
         elif obj.sections[home]["name"] != coff.TABLE:
             targets.setdefault(obj.local_name(name), target)
@@ -343,11 +345,13 @@ def main():
                 continue
             targets_now = {}
             problems = compare(obj, symbol, address, original, targets_now)
+            draft = status == NONMATCHING and not options.accept
+            # a draft can be laid out differently, so where its references seem to go says nothing about the others'
             for name, target in targets_now.items():
-                if targets.setdefault(name, target) != target:
+                if not draft and targets.setdefault(name, target) != target:
                     problems.append(f"{name} goes to {target:x}, and to {targets[name]:x} from another function")
             print(f"{address:08x} {original.sizes.get(address, (0, '?'))[1]}: {'matches' if not problems else 'DIFFERS'}")
-            if status == NONMATCHING and not options.accept:
+            if draft:
                 continue
             for problem in problems:
                 print(f"  {problem}")

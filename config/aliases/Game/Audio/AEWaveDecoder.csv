@@ -1,7 +1,6 @@
 name,label
 ??1CAEWaveDecoder@@UAE@XZ,_ZN14CAEWaveDecoderD2Ev
 ??3@YAXPAX@Z,_ZdlPv
-??_7CAEWaveDecoder@@6B@,_ZTV14CAEWaveDecoder
 ??_ECAEWaveDecoder@@UAEPAXI@Z,_ZN14CAEWaveDecoderD0Ev
 ?FillBuffer@CAEDataStream@@QAEIPAXI@Z,_ZN13CAEDataStream10FillBufferEPvj
 ?FillBuffer@CAEWaveDecoder@@UAEJPAXK@Z,_ZN14CAEWaveDecoder10FillBufferEPvmPi
@@ -13,7 +12,8 @@ name,label
 ?Initialise@CAEWaveDecoder@@UAE_NXZ,_ZN14CAEWaveDecoder10InitialiseEv
 ?Seek@CAEDataStream@@QAEHJH@Z,_ZN13CAEDataStream4SeekEli
 ?SetCursor@CAEWaveDecoder@@UAEXK@Z,_ZN14CAEWaveDecoder9SetCursorEm
-__real@3a83126f,unk_858cdc
-__real@42300000,unk_858ff8
-__real@447a0000,unk_858c4c
-__real@4f800000,unk_858c54
+__local_src_Game_Audio_AEWaveDecoder_??_7CAEWaveDecoder@@6B@,_ZTV14CAEWaveDecoder
+__local_src_Game_Audio_AEWaveDecoder___real@3a83126f,unk_858cdc
+__local_src_Game_Audio_AEWaveDecoder___real@42300000,unk_858ff8
+__local_src_Game_Audio_AEWaveDecoder___real@447a0000,unk_858c4c
+__local_src_Game_Audio_AEWaveDecoder___real@4f800000,unk_858c54

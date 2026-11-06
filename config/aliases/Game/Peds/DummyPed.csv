@@ -3,7 +3,6 @@ name,label
 ??1CDummy@@UAE@XZ,_ZN6CDummyD2Ev
 ??1CDummyPed@@UAE@XZ,_ZN9CDummyPedD2Ev
 ??3CDummy@@SAXPAX@Z,_ZN6CDummydlEPv
-??_7CDummyPed@@6B@,_ZTV9CDummyPed
 ??_ECDummyPed@@UAEPAXI@Z,_ZN9CDummyPedD0Ev
 ?Add@CEntity@@UAEXABVCRect@@@Z,_ZN7CEntity3AddERK5CRect
 ?Add@CEntity@@UAEXXZ,_ZN7CEntity3AddEv
@@ -26,3 +25,4 @@ name,label
 ?SpecialEntityPreCollisionStuff@CEntity@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN7CEntity30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?Teleport@CEntity@@UAEXVCVector@@E@Z,_ZN7CEntity8TeleportE7CVectorh
 ?TestCollision@CEntity@@UAE_N_N@Z,_ZN7CEntity13TestCollisionEb
+__local_src_Game_Peds_DummyPed_??_7CDummyPed@@6B@,_ZTV9CDummyPed

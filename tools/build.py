@@ -220,6 +220,10 @@ def ready_object(path, rows):
                 if home not in placed and obj.sections[home]["name"] not in (coff.TABLE, coff.FUNCLETS):
                     obj.externalise(index, obj.local_name(symbol["name"]))
                     symbol["storage"] = coff.EXTERNAL
+    # and so is the data each object has its own copy of, as two of them can't both define it
+    for index, symbol in obj.symbols.items():
+        if obj.comdat_data(symbol):
+            obj.externalise(index, obj.local_name(symbol["name"]))
     for i, section in enumerate(obj.sections):
         if i in placed:
             obj.trim(i)

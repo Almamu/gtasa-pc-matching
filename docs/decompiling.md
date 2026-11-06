@@ -132,7 +132,10 @@ the compiler has to free the memory if the constructor throws.
 Define them in `src/` like any other code: `bool CStreaming::ms_bLoad = true;`, `static int count;`, or a plain `int g;` in
 C. What's linked is still the asm's, at its original address, so moving code around never moves data. The compiled copy is
 thrown away and the linker script gives its name to the asm's label, which is what `--accept` records in
-`config/aliases/`. A `static` works the same way, under a name of its own, `__local_<file>_<name>`.
+`config/aliases/`. A `static` works the same way, under a name of its own, `__local_<file>_<name>`. So does what cl gives
+each object its own copy of, string literals (`??_C@...`), float constants (`__real@...`) and vtables (`??_7...`), as the
+original can have more than one copy too: `"rb"` is `mode` in the game's files and `aRb_0` in RenderWare's. A draft's go
+in by hand under that name, which `ld`'s "undefined reference" message shows without its first underscore.
 
 The definition isn't ignored: its initial value has to be what the original has, and references in data are followed
 like those in code, so each entry of a vtable has to go to the right function, by name.

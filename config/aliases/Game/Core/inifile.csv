@@ -1,8 +1,4 @@
 name,label
-??_C@_00CNPNBAHC@?$AA@,gta_empty_string
-??_C@_01KDCPPGHE@r?$AA@,aR
-??_C@_02NJPGOMH@?$CFf?$AA@,aF
-??_C@_08GIGILFCM@gta3?4ini?$AA@,aGta3_ini
 ?CarNumberMultiplier@CIniFile@@2MA,_ZN8CIniFile19CarNumberMultiplierE
 ?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
 ?MaxNumberOfCarsInUse@CCarCtrl@@2HA,_ZN8CCarCtrl20MaxNumberOfCarsInUseE
@@ -12,6 +8,10 @@ name,label
 ?ReadLine@CFileMgr@@SA_NHPADH@Z,_ZN8CFileMgr8ReadLineEiPci
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
 ?gString@@3PADA,gString
-__real@3f000000,unk_858b8c
-__real@40400000,unk_858b3c
+__local_src_Game_Core_inifile_??_C@_00CNPNBAHC@?$AA@,gta_empty_string
+__local_src_Game_Core_inifile_??_C@_01KDCPPGHE@r?$AA@,aR
+__local_src_Game_Core_inifile_??_C@_02NJPGOMH@?$CFf?$AA@,aF
+__local_src_Game_Core_inifile_??_C@_08GIGILFCM@gta3?4ini?$AA@,aGta3_ini
+__local_src_Game_Core_inifile___real@3f000000,unk_858b8c
+__local_src_Game_Core_inifile___real@40400000,unk_858b3c
 _sscanf,sscanf

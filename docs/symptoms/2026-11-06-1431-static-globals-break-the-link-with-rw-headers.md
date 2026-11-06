@@ -11,3 +11,7 @@ while `save()` appends it at the end of the file, so the name reads as the compi
 
 **Try:** make the global non-static and mark it as a FAKEMATCH (#404), until the tools put the new names where the string
 table really ends. Files without RenderWare's headers aren't affected.
+
+**Fixed:** `save()` now puts the new names where the declared string table ends (the "Per-object names for compiled
+constants" pull request), as string literals in RenderWare's files went the same way and now link. #404's globals should
+link as `static` too, though that hasn't been tried.

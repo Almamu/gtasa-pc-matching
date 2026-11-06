@@ -59,6 +59,13 @@ class Object:
         """The name a static variable goes by once it has to be reachable from outside its object."""
         return f"__local_{self.stem}_{name}"
 
+    def comdat_data(self, symbol):
+        """Whether a symbol is data that every object using it has a copy of, as a string literal, a float constant or a
+        vtable is. The asm can have more than one copy too, so it goes by a name of this object's like a static."""
+        home = symbol["section"] - 1
+        flags = self.sections[home]["flags"] if symbol["section"] > 0 else 0
+        return symbol["storage"] == EXTERNAL and bool(flags & LNK_COMDAT) and not flags & EXECUTE
+
     def extent(self, section, value):
         """Where what starts at an offset of a section ends, going by the symbols in it."""
         size = len(self.sections[section]["data"])
@@ -115,6 +122,9 @@ class Object:
         self.extra += name.encode() + b"\0"
 
     def save(self, path):
-        struct.pack_into("<I", self.data, self.strings, struct.unpack_from("<I", self.data, self.strings)[0] + len(self.extra))
+        length = struct.unpack_from("<I", self.data, self.strings)[0]
+        struct.pack_into("<I", self.data, self.strings, length + len(self.extra))
+        # the new names go where the string table ends, which isn't the end of the file when a header has a #pragma comment
+        end = self.strings + length
         with open(path, "wb") as f:
-            f.write(self.data + self.extra)
+            f.write(self.data[:end] + self.extra + self.data[end:])
