@@ -13,7 +13,7 @@ extern _ZN18FurnitureManager_c12GetFurnitureEiish:near
 extern __ftol2:near
 extern _rand:near
 extern g_blendDist_:byte
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern sub_5917c0:near
 extern sub_5918e0:near
 extern sub_591c50:near
@@ -258,7 +258,7 @@ mov cl, byte ptr [eax + 01Fh]
 push ecx
 push 0
 push 2
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c11GetRandomIdEiih
 push 0
 push 0
@@ -596,7 +596,7 @@ push ecx
 push -1
 push 2
 push 8
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 fild dword ptr [esp + 018h]
 push 0
@@ -648,7 +648,7 @@ push ecx
 push -1
 push 5
 push 8
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 fild dword ptr [esp + 01Ch]
 push 0
@@ -700,7 +700,7 @@ push ecx
 push -1
 push 4
 push 8
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 fild dword ptr [esp + 01Ch]
 push 0
@@ -729,7 +729,7 @@ loc_597df0:
 mov ecx, dword ptr [esi + 014h]
 xor edx, edx
 mov dl, byte ptr [ecx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push edx
 push -1
 push 1

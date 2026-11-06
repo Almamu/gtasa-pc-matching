@@ -8,7 +8,7 @@ extern _ZN10Interior_c15AddInteriorInfoEiffiP7CEntity:near
 extern _ZN18FurnitureManager_c12GetFurnitureEiish:near
 extern __ftol2:near
 extern _rand:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern random:near
 extern sub_591920:near
 extern unk_858628:byte
@@ -101,7 +101,7 @@ jne short loc_599318
 mov edx, dword ptr [edi + 014h]
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push -1
 push 2
@@ -147,7 +147,7 @@ jle short loc_599386
 mov ecx, dword ptr [edi + 014h]
 xor edx, edx
 mov dl, byte ptr [ecx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push edx
 push -1
 push 3
@@ -186,7 +186,7 @@ push -1
 push eax
 push 1
 loc_5993a3:
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 mov esi, eax
 loc_5993af:

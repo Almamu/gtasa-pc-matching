@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10Interior_c11PlaceObjectEhP11Furniture_cffff:near
 extern _ZN18FurnitureManager_c12GetFurnitureEiish:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern unk_858b8c:byte
 extern unk_85991c:byte
 public sub_597430
@@ -46,7 +46,7 @@ loc_597482:
 mov edx, dword ptr [esi + 014h]
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push -1
 push 8

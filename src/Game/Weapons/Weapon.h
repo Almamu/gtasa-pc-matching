@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "WeaponInfo.h"
 
 class CPed;
 
@@ -9,6 +10,10 @@ class CPed;
 class CWeapon
 {
 public:
-    uint8 _pad00[0x1c];  // 0x00: m_eWeaponType to m_pWeaponFxSys, not declared yet
+    eWeaponType m_eWeaponType;  // 0x00
+    uint8 _pad04[0x4];  // 0x04: m_eState, not declared yet
+    int32 m_nAmmoInClip;  // 0x08
+    int32 m_nAmmoTotal;  // 0x0c
+    uint8 _pad10[0xc];  // 0x10: m_nTimer to m_pWeaponFxSys, not declared yet
     void Update(CPed *pOwnerPed);
 };

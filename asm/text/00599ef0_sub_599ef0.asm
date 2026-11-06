@@ -8,7 +8,7 @@ extern _ZN10Interior_c14SetTilesStatusEiiiiih:near
 extern _ZN18FurnitureManager_c12GetFurnitureEiish:near
 extern __ftol2:near
 extern _rand:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern unk_858b14:byte
 extern unk_858b90:byte
 public sub_599ef0
@@ -29,13 +29,13 @@ push ecx
 push -1
 push 0Ch
 push 0
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 mov edx, dword ptr [esi + 014h]
 mov ebx, eax
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push -1
 push 0Dh
