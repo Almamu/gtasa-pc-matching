@@ -16,10 +16,12 @@ import csv
 import glob
 import hashlib
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
@@ -43,7 +45,7 @@ OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
-HEADERS_DIGEST = []
+INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
 LABELS = os.path.join(ROOT, "config", "labels")
@@ -167,16 +169,27 @@ def read_placed(nonmatching=False):
     return {int(row["address"], 16): row for row in rows if nonmatching or row["status"] == "matching"}
 
 
-def headers_digest():
-    """Any header can reach any file, so a change to one recompiles everything."""
-    if not HEADERS_DIGEST:
-        digest = hashlib.sha256()
-        paths = [os.path.join(folder, name) for folder, _, names in os.walk(os.path.join(ROOT, "src")) for name in names]
-        for path in sorted(path for path in paths if path.endswith(".h")):
-            with open(path, "rb") as f:
-                digest.update(os.path.relpath(path, ROOT).encode() + b"\0" + f.read())
-        HEADERS_DIGEST.append(digest.digest())
-    return HEADERS_DIGEST[0]
+def inputs_digest(source):
+    """What a compile depends on of src/: the file and the headers it reaches, as the SDKs' don't change."""
+    digest = hashlib.sha256()
+    seen = set()
+    pending = [os.path.abspath(source)]
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        with open(path, "rb") as f:
+            text = f.read()
+        digest.update(os.path.relpath(path, ROOT).encode() + b"\0" + hashlib.sha256(text).digest())
+        for name in INCLUDE_LINE.findall(text):
+            name = name.decode("utf-8", "replace")
+            for folder in (os.path.dirname(path), INCLUDES[0]):
+                found = os.path.normpath(os.path.join(folder, name))
+                if os.path.isfile(found):
+                    pending.append(found)
+                    break
+    return digest.digest()
 
 
 def compile_source(source, nonmatching=False):
@@ -189,8 +202,7 @@ def compile_source(source, nonmatching=False):
     flags = flags + (["/DNONMATCHING"] if nonmatching else [])
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
-    with open(source, "rb") as f:
-        key = hashlib.sha256(" ".join(flags).encode() + b"\0" + stem.encode() + b"\0" + headers_digest() + f.read()).hexdigest()
+    key = hashlib.sha256(" ".join(flags).encode() + b"\0" + stem.encode() + b"\0" + inputs_digest(source)).hexdigest()
     cached = os.path.join(COMPILE_CACHE, key[:2], key + ".obj")
     if os.path.exists(cached):
         shutil.copyfile(cached, path)
@@ -207,11 +219,21 @@ def compile_source(source, nonmatching=False):
             os.remove(path)
         return None
     os.makedirs(os.path.dirname(cached), exist_ok=True)
-    # other builds may be reading it
-    partial = f"{cached}.{os.getpid()}"
+    # other builds may be reading it, and other threads of this one writing it
+    partial = f"{cached}.{os.getpid()}.{threading.get_ident()}"
     shutil.copyfile(path, partial)
     os.replace(partial, cached)
     return path
+
+
+def compile_sources(jobs):
+    """Compiles (source, nonmatching) pairs of src/ at the same time, as most of each is wine starting up. Returns their
+    objects' paths by pair, None for one that didn't compile."""
+    import concurrent.futures
+
+    with concurrent.futures.ThreadPoolExecutor(vc7.JOBS) as pool:
+        paths = pool.map(lambda job: compile_source(os.path.join(ROOT, job[0]), job[1]), jobs)
+        return dict(zip(jobs, paths))
 
 
 def section_name(address):
@@ -343,12 +365,14 @@ def script_lines(files, placed, readies, fixed, padded):
 def link_with_ld(files, output, placed, fixed, padded, extra=()):
     """Links with a script made for this link, keeping a map of it next to the script."""
     readies = {}
-    for source in sorted({row["source"] for row in placed.values()}):
-        rows = [row for row in placed.values() if row["source"] == source]
-        path = compile_source(os.path.join(ROOT, source), any(row["status"] != "matching" for row in rows))
+    sources = sorted({row["source"] for row in placed.values()})
+    rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
+    paths = compile_sources([(source, any(row["status"] != "matching" for row in rows_of[source])) for source in sources])
+    for source in sources:
+        path = paths[source, any(row["status"] != "matching" for row in rows_of[source])]
         if not path:
             sys.exit(f"{source} didn't compile")
-        readies[source] = os.path.relpath(ready_object(path, rows), ROOT).replace(os.sep, "/")
+        readies[source] = os.path.relpath(ready_object(path, rows_of[source]), ROOT).replace(os.sep, "/")
     with open(SCRIPT, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]

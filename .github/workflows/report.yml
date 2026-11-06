@@ -17,6 +17,7 @@ concurrency:
 
 env:
   NIX_BUILD_SHELL: bash  # else nix-shell fetches a whole nixpkgs channel for bashInteractive
+  SLOT_OF_ITS_OWN: /tmp/gtasa-build-report.lock  # progress shouldn't wait behind every pull request in the queue
 
 jobs:
   report:

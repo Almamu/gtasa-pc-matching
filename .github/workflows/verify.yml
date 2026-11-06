@@ -1,9 +1,7 @@
-# Checks a pull request the way report.yml checks main, and reports it as the "verify" commit status. A pull request is
+# Checks a pull request the way report.yml checks main. A pull request is
 # untrusted, and the toolchain's secrets are needed to check one, so nothing of it may run here. pull_request_target uses
 # main's copy of this workflow, the tools are main's too, and only src/, asm/ and config's lists are taken from the pull
 # request, as data (tools/ci-pr-files.py), once the secrets have been and gone. Changes to this file work once merged.
-# A pull request that passes is squashed into main by the last step (tools/ci-merge.py), which is main's too. That's a step
-# and not a job of its own, as a job would have to queue for a runner again behind every other pull request.
 name: verify
 
 on:
@@ -19,27 +17,14 @@ concurrency:
 env:
   NIX_BUILD_SHELL: bash  # else nix-shell fetches a whole nixpkgs channel for bashInteractive
   HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
   verify:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 90
     permissions:
-      contents: write
-      statuses: write
-      pull-requests: read
-      issues: write  # to close what the pull request closes, which a merge with this token doesn't
-      actions: write  # to start report.yml, which a push with this token wouldn't
+      contents: read
     steps:
-      - name: Mark the check pending
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          curl -fsSL -X POST "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            -d "{\"state\":\"pending\",\"context\":\"verify\",\"description\":\"building and comparing\",\"target_url\":\"$RUN_URL\"}"
-
       - uses: actions/checkout@v4  # pull_request_target checks out the trusted base branch
         with:
           persist-credentials: false
@@ -88,22 +73,3 @@ jobs:
 
       - name: Summary
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/report.py --summary' | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Report the result
-        if: ${{ !cancelled() }}  # a cancelled run was superseded, and the newer one owns the status
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ job.status }}
-        run: |
-          if [ "$RESULT" = success ]; then state=success desc="byte-identical to the original"
-          else state=failure desc="doesn't build or doesn't match, see the run"; fi
-          curl -fsSL -X POST "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            -d "{\"state\":\"$state\",\"context\":\"verify\",\"description\":\"$desc\",\"target_url\":\"$RUN_URL\"}"
-
-      - name: Squash it into main
-        if: ${{ success() && !github.event.pull_request.draft }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/ci-merge.py'

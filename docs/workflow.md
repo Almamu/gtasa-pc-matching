@@ -26,13 +26,11 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 5. **Open a pull request** that references the issue, `Closes #N` once every function of the chunk matches and `Refs #N`
    otherwise. Start the title with the issue number (`#142: CEntity's position functions`), so that the list shows which
    issue each change belongs to. Draft pull requests are welcome for work in progress.
-6. **It merges itself.** Once `verify` passes, the pipeline squashes the pull request into `main` and deletes its branch, so
-   stop at the open pull request, and open it as a draft if it isn't finished. Three kinds are left alone:
-   - drafts, until they're marked ready, which runs `verify` again;
-   - anything that changes more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/`, as `verify` doesn't check
-     that ([Pipelines](#pipelines)). The maintainer merges those with the Squash and merge button, the only merge the
-     repository allows;
-   - one that conflicts with `main`: merge `main` into the branch and push, which runs `verify` again.
+6. **Merging is the maintainer's job**, and `verify` only checks: once it has passed, the maintainer or their agent squashes the
+   pull request into `main`, the only merge the repository allows. So stop at the open pull request, and open it as a draft if
+   it isn't finished. `verify` runs `main`'s tools and workflows whatever a pull request does to them, so anything that changes
+   more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/` needs reviewing and testing by hand as well
+   ([Pipelines](#pipelines)). If it conflicts with `main`, merge `main` into the branch and push, which runs `verify` again.
 
    A branch stacked on a squashed one has to be rebased onto `main`, as it still carries commits that are already there.
 
@@ -84,20 +82,16 @@ it's byte-identical, runs `try-func.py --all`, links the non-matching build and 
 stops matching reports nothing, and decompilati.onl only imports successful runs on `main`. If pipelines stop working,
 `tools/post-report.py` sends the report from a maintainer's computer.
 
-`.github/workflows/verify.yml` runs on every pull request and does the same checks, with the result as a `verify` commit
-status on it. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
+`.github/workflows/verify.yml` runs on every pull request and does the same checks. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
 `tools/ci-pr-files.py` takes as data, so anything else a pull request changes isn't what's being checked: changes to `tools/`
 or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request's head, not its
 merge with `main`, so `report` on `main` is what catches two that only break together.
 
-`tools/ci-merge.py` does the merging, in the last step of `verify`, which is how it's done as branch protection isn't available
-on this plan, and a job of its own would have to queue for a runner again. A merge made with a workflow's token doesn't start `report` or act on `Closes #N`, so the tool does
-both. If a merge goes wrong, the job fails on the pull request and nothing else happens.
-
 Two builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
-for a while with nothing wrong. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
+for a while with nothing wrong. `report` has a slot of its own besides, as the site shouldn't wait behind the queue. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
 assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. What `cl` compiles is kept the same
-way, in `compiled/` under that cache or in `build/compiled` without one, and a change to any header in `src/` recompiles everything. The cache
+way, in `compiled/` under that cache or in `build/compiled` without one, and a file only recompiles when it or a header it reaches
+changes. The cache
 can be deleted at any time, and is only ever slower without it.
 
 The toolchain can't be in the repository, so the zip from `tools/package-deps.py` is downloaded with
