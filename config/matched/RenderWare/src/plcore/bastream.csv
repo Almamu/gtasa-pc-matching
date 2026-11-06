@@ -1,0 +1,9 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7ec780,src/RenderWare/src/plcore/bastream.c,__rwStreamModuleOpen,matching,96,90,,,,
+7ec7e0,src/RenderWare/src/plcore/bastream.c,__rwStreamModuleClose,matching,48,90,,,,
+7ec810,src/RenderWare/src/plcore/bastream.c,__rwStreamInitialize,matching,448,90,,,,
+7ec9d0,src/RenderWare/src/plcore/bastream.c,_RwStreamRead,matching,352,90,,,,
+7ecb30,src/RenderWare/src/plcore/bastream.c,_RwStreamWrite,matching,464,90,,,,
+7ecd00,src/RenderWare/src/plcore/bastream.c,_RwStreamSkip,nonmatching,288,90,,,,
+7ece20,src/RenderWare/src/plcore/bastream.c,_RwStreamClose,matching,208,90,,,,
+7ecef0,src/RenderWare/src/plcore/bastream.c,_RwStreamOpen,nonmatching,512,7b,,,,
