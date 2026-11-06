@@ -1,5 +1,5 @@
-// Partial: declarations are added as decompiled units need them. The members aren't here yet, only the virtuals, in the
-// order of _ZTV7CEntity.
+// Partial: declarations are added as decompiled units need them. Of the members only pReferences is here yet, and the
+// virtuals are in the order of _ZTV7CEntity.
 #pragma once
 
 #include "Placeable.h"
@@ -8,10 +8,13 @@
 
 class CPhysical;
 class CRect;
+class CReference;
 
 class CEntity : public CPlaceable
 {
 public:
+    uint8 _pad04[0x20];  // 0x04: CPlaceable's members and CEntity's first ones, not declared yet
+    CReference *pReferences;  // 0x24
     CEntity();
     virtual ~CEntity();  // vtable 0
     virtual void Add();  // vtable 2
@@ -37,4 +40,8 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    void RegisterReference(CEntity **ppAddress);
+    void CleanUpOldReference(CEntity **ppAddress);
+    void ResolveReferences();
+    void PruneReferences();
 };
