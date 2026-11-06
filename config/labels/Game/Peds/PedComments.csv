@@ -1,0 +1,10 @@
+label,base,offset
+_ZN4CPed15EnablePedSpeechEv,__placed_f5eff70,0
+_ZN4CPed16DisablePedSpeechEs,__placed_f5eff60,0
+_ZN4CPed30EnablePedSpeechForScriptSpeechEv,__placed_f5eff90,0
+_ZN4CPed31DisablePedSpeechForScriptSpeechEs,__placed_f5eff80,0
+_ZN4CPed3SayEtjfhhh,__placed_f5effe0,0
+_ZN4CPed9SayScriptEihhh,__placed_f5effb0,0
+dummy_5EFF50,__placed_f5eff50,0
+dummy_5EFFA0,__placed_f5effa0,0
+loc_5f0013,__placed_f5effe0,51

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPed__ToggleVoice:near
+extern _ZN4CPed16DisablePedSpeechEs:near
 extern _ZN16CTaskSimpleBeHit9StartAnimEP4CPed:near
 extern _ZN4CPed15EnablePedSpeechEv:near
 extern _ZN4CPed3SayEtjfhhh:near
@@ -78,7 +78,7 @@ cmp dword ptr [esi + 0598h], 8
 jne short loc_620ad3
 push 1
 mov ecx, esi
-call near ptr CPed__ToggleVoice
+call near ptr _ZN4CPed16DisablePedSpeechEs
 mov ecx, esi
 call near ptr _ZN4CPed15EnablePedSpeechEv
 push 0
