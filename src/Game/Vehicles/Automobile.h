@@ -2,12 +2,13 @@
 #pragma once
 
 #include "DamageMgr.h"
+#include "Vehicle.h"
 
-class CAutomobile
+class CAutomobile : public CVehicle
 {
 public:
-    char pad0[0x5a0];  // CVehicle
-    CDamageManager Damage;
+    uint8 _pad28[0x578];  // 0x28: CPhysical's members and CVehicle's, not declared yet
+    CDamageManager Damage;  // 0x5a0
 
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
