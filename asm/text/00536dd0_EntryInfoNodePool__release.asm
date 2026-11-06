@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _EntryInfoNodePool:byte
+extern _ZN6CPools21ms_pEntryInfoNodePoolE:byte
 public _EntryInfoNodePool__release
 public loc_536dff
 .text segment byte public use32 'CODE'
 _EntryInfoNodePool__release:
 mov ecx, dword ptr [esp + 4]
 push esi
-mov esi, dword ptr ds:[_EntryInfoNodePool]
+mov esi, dword ptr ds:[_ZN6CPools21ms_pEntryInfoNodePoolE]
 sub ecx, dword ptr [esi]
 mov eax, 066666667h
 imul ecx
