@@ -7,6 +7,7 @@ class CAEAudioHardware
 {
 public:
     Bool8 IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
+    void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
 };
 
 extern CAEAudioHardware AEAudioHardware;
