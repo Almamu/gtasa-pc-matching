@@ -9,6 +9,8 @@ _ZN12CCutsceneMgr18DeleteCutsceneDataEv,__placed_f4d5ed0,0
 _ZN12CCutsceneMgr19BuildCutscenePlayerEv,__placed_f4d5e20,0
 _ZN12CCutsceneMgr20RemoveCutscenePlayerEv,__placed_f4d5e50,0
 _ZN12CCutsceneMgr32IsCutsceneSkipButtonBeingPressedEv,__placed_f4d5d10,0
+_ZN12CCutsceneMgr43LoadEverythingBecauseCutsceneDeletedAllOfItEv,__placed_f4d5c10,0
+_ZN12CCutsceneMgr48RemoveEverythingBecauseCutsceneDoesntFitInMemoryEv,__placed_f4d5af0,0
 _ZN12CCutsceneMgr6UpdateEv,__placed_f4d5d00,0
 _ZN12CCutsceneMgr8ShutdownEv,__placed_f4d5e60,0
 _eh_handler_4d5a20,__placed_x4d5a20,11
@@ -23,6 +25,14 @@ loc_4d59f4,__placed_f4d59e0,20
 loc_4d5a15,__placed_f4d5a00,21
 loc_4d5a9a,__placed_f4d5a20,122
 loc_4d5ac8,__placed_f4d5ab0,24
+loc_4d5b0a,__placed_f4d5af0,26
+loc_4d5b38,__placed_f4d5af0,72
+loc_4d5bc0,__placed_f4d5af0,208
+loc_4d5bd8,__placed_f4d5af0,232
+loc_4d5c42,__placed_f4d5c10,50
+loc_4d5cac,__placed_f4d5c10,156
+loc_4d5cba,__placed_f4d5c10,170
+loc_4d5cf2,__placed_f4d5c10,226
 loc_4d5d0e,__placed_f4d5d00,14
 loc_4d5d28,__placed_f4d5d10,24
 loc_4d5d44,__placed_f4d5d10,52
