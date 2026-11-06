@@ -1233,8 +1233,8 @@ public unk_8cdf04
 public unk_8cdf08
 public unk_8cdf0c
 public unk_8cdf10
-public gta3ini_flt1
-public gta3ini_flt2
+public _ZN8CIniFile19PedNumberMultiplierE
+public _ZN8CIniFile19CarNumberMultiplierE
 public unk_8cdf1c
 public unk_8cdf20
 public unk_8cdf21
@@ -1423,7 +1423,7 @@ public unk_8d24ec
 public unk_8d24f0
 public _ZN11CPopulation20PedDensityMultiplierE
 public _ZN11CPopulation23m_AllRandomPedsThisTypeE
-public MaxNumberOfPedsInUse
+public _ZN11CPopulation20MaxNumberOfPedsInUseE
 public _ZN11CPopulation25NumberOfPedsInUseInteriorE
 public CPopulation__m_TranslationArray
 public GangPedsGrp
@@ -3631,9 +3631,9 @@ unk_8cdf0c:
 db 00h,080h,03Bh,045h
 unk_8cdf10:
 db 0CDh,0CCh,04Ch,03Eh
-gta3ini_flt1:
+_ZN8CIniFile19PedNumberMultiplierE:
 db 00h,00h,080h,03Fh
-gta3ini_flt2:
+_ZN8CIniFile19CarNumberMultiplierE:
 db 00h,00h,080h,03Fh
 unk_8cdf1c:
 db 08h,00h,00h,00h
@@ -5649,7 +5649,7 @@ _ZN11CPopulation20PedDensityMultiplierE:
 db 00h,00h,080h,03Fh
 _ZN11CPopulation23m_AllRandomPedsThisTypeE:
 db 0FFh,0FFh,0FFh,0FFh
-MaxNumberOfPedsInUse:
+_ZN11CPopulation20MaxNumberOfPedsInUseE:
 db 019h,00h,00h,00h
 _ZN11CPopulation25NumberOfPedsInUseInteriorE:
 db 028h,00h,00h,00h

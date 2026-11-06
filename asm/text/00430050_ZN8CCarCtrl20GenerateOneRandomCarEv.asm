@@ -12,7 +12,7 @@ extern CVector__Magnitude:near
 extern CVector__Scale_0:near
 extern CVector__Sub:near
 extern MI_HYDRAULICS:byte
-extern MaxNumberOfCarsInUse:byte
+extern _ZN8CCarCtrl20MaxNumberOfCarsInUseE:byte
 extern _Z13FindPlayerPedi:near
 extern _Z15FindPlayerSpeedi:near
 extern _Z16FindPlayerWantedi:near
@@ -305,7 +305,7 @@ loc_430112:
 fild dword ptr [esp + 010h]
 fstp dword ptr [esp + 054h]
 call near ptr dummy_611B60
-fimul dword ptr ds:[MaxNumberOfCarsInUse]
+fimul dword ptr ds:[_ZN8CCarCtrl20MaxNumberOfCarsInUseE]
 fmul dword ptr [esp + 014h]
 fcomp dword ptr [esp + 054h]
 fnstsw ax
