@@ -45,6 +45,8 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
 - **Mind the runners and your machine.** `ML.EXE` starts one process per file at once, so don't raise `BATCH` and `JOBS` in
   `tools/vc7.py` to speed things up.
 - **Wine needs Unix sockets**, which Claude Code's Bash sandbox blocks: let the agent run builds outside it.
+- **When a function won't inline the same way,** point the agent at [the logging compiler](decompiling.md#the-logging-compiler),
+  which shows the inliner's decision and scores.
 - **Keep the claim alive.** A claim expires after 6 hours with no activity, so an agent that takes longer has to comment on
   the issue from time to time saying where it is ([claims](workflow.md#claims)). Tell it so if it's working unattended.
 - **Keep the tree building as it goes**, and leave room to wrap up: the checks, the symptom files, the journal entry and

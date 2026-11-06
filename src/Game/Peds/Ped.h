@@ -270,11 +270,15 @@ public:
     virtual bool Load();  // vtable 25
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
+    bool IsPedInControl();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     bool IsPlayer() const;
     int32 GetPedType() const { return m_nPedType; }
+    int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
+    void ClearWeapons();
+    void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();

@@ -23,10 +23,24 @@ struct _rwStreamTexture
     RwUInt32 filterAndAddress;
 };
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
+/* All four are static in Android. addNativeTextureSize and writeNativeTexture are drafts, so their callers need the asm's
+ * in the matching build; countTexturesInDictionary and destroyTexture are only called by drafts, and there the matching
+ * build would drop a static. */
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *addNativeTextureSize(RwTexture *texture, void *data);
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *countTexturesInDictionary(RwTexture *texture, void *data);
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *writeNativeTexture(RwTexture *texture, void *data);
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *destroyTexture(RwTexture *texture, void *data);
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
@@ -284,8 +298,7 @@ RwInt32 RwTexDictionarySetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataCh
 #ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot,
  * once texture is in edi, where cl pushes ecx for a slot of its own. */
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwTexture *addNativeTextureSize(RwTexture *texture, void *data)
+static RwTexture *addNativeTextureSize(RwTexture *texture, void *data)
 {
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
@@ -323,7 +336,9 @@ RwUInt32 RwTexDictionaryStreamGetSize(const RwTexDictionary *texDict)
     return info.u.size;
 }
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 {
     RwInt32 *countPtr = (RwInt32 *)data;
@@ -338,8 +353,7 @@ RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot
  * (cl pushes ecx for one), pushes esi on entry where cl pushes it after the first failure, and gives each failure its
  * own epilogue, returning the 0 left in eax; cl jumps back to one with an xor eax, eax. */
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwTexture *writeNativeTexture(RwTexture *texture, void *data)
+static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 {
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
@@ -442,7 +456,9 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 }
 #endif
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *destroyTexture(RwTexture *texture, void *data)
 {
     RwTextureDestroy(texture);

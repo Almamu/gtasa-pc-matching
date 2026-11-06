@@ -53,7 +53,8 @@ LABELS = os.path.join(ROOT, "config", "labels")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
-RENDERWARE_FLAGS = ["/G5"]
+# /d2inlS100: its compiler inlines further than cl does by default. It's a fit, as its objects are stamped with another tool
+RENDERWARE_FLAGS = ["/G5", "/d2inlS100"]
 RENDERWARE = "RenderWare"
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000

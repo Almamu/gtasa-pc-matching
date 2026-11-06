@@ -1,0 +1,14 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "../Core/dma.h"
+
+class CTimeInfo
+{
+protected:
+    uint8 m_on;
+    uint8 m_off;
+    int16 m_otherModel;
+public:
+    int32 GetOtherTimeModel() { return m_otherModel; }
+};

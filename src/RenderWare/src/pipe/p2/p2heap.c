@@ -58,9 +58,7 @@ rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 }
 #endif
 
-/* FAKEMATCH (#441): cl 13 inlines it into HeapAllocFrom by itself, but not into RxHeapRealloc's draft, where a call to
- * a static function doesn't link (#404); the original inlines it everywhere */
-static __forceinline void HeapFreeBlocksDeleteEntry(RxHeap *heap, rxHeapFreeBlock *freeEntry)
+static void HeapFreeBlocksDeleteEntry(RxHeap *heap, rxHeapFreeBlock *freeEntry)
 {
     if (&heap->freeBlocks[heap->entriesUsed - 1] != freeEntry)
     {
@@ -142,7 +140,7 @@ RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBl
 
 #if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
 /* only RxHeapAlloc's draft uses it; __forceinline as the SDK's object inlines it and cl 13 doesn't by itself */
-static __forceinline rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
+static rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
     RwChar string[256];
     RwUInt32 superBlockSize;
@@ -229,7 +227,7 @@ void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size)
 
 #if 0 /* a draft (NONMATCHING) that can't be recorded yet: see the comment on RxHeapFree */
 /* only RxHeapRealloc's draft uses these; __forceinline as the SDK's object inlines them and cl 13 doesn't by itself */
-static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (blockHdr->next != NULL && blockHdr->next->freeEntry != NULL &&
         blockHdr->next->size + sizeof(rxHeapBlockHeader) >= (RwUInt32)delta)
@@ -290,7 +288,7 @@ static __forceinline void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32
     }
 }
 
-static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
+static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxHeapBlockHeader *blockHdr, RwInt32 delta)
 {
     if (-delta >= 256)
     {
@@ -321,7 +319,7 @@ static __forceinline void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt3
     return block;
 }
 
-static __forceinline void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
+static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCopy)
 {
     void *result;
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
@@ -477,8 +475,7 @@ void *RxHeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool allowCop
 }
 #endif
 
-/* FAKEMATCH (#441): RxHeapCreate has it inlined in the original, and cl 13 only inlines it with __forceinline */
-__forceinline RwBool _rxHeapReset(RxHeap *heap)
+RwBool _rxHeapReset(RxHeap *heap)
 {
     rxHeapSuperBlockDescriptor *prev;
     rxHeapSuperBlockDescriptor *iter;
