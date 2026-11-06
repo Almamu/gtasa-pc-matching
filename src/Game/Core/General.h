@@ -1,10 +1,24 @@
 #pragma once
 
+#include <stdlib.h>
+
 #include "dma.h"
 
 class CGeneral
 {
 public:
+    static int32 GetRandomNumber16() { return rand() & 0xffff; }
+    static int32 GetRandomNumber() { return rand(); }
+    static float GetRandomNumberInRange(float min, float max)
+    {
+        float num = GetRandomNumber() / 32767.0f;
+        return (num * (max - min)) + min;
+    }
+    static int32 GetRandomNumberInRange(int32 min, int32 max)
+    {
+        float num = GetRandomNumber16() / 32768.0f;
+        return min + (int32)(num * (max - min));
+    }
     static float GetAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float GetRadianAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float LimitAngle(float fLimitAngle);
