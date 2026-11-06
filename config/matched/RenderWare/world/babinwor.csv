@@ -1,0 +1,3 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7637d0,src/RenderWare/world/babinwor.c,__rpBinaryWorldClose,matching,16,90,,,,
+7637e0,src/RenderWare/world/babinwor.c,__rpBinaryWorldOpen,matching,16,90,,,,
