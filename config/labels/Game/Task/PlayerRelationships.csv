@@ -1,0 +1,17 @@
+label,base,offset
+_Z29GetPlayerRelationshipRecorderv,__placed_f61a2e0,0
+_ZN27CPlayerRelationshipRecorder15AddRelationshipEPK4CPedi,__placed_f61a180,0
+_ZN27CPlayerRelationshipRecorder27ClearRelationshipWithPlayerEPK4CPed,__placed_f61a150,0
+_ZN27CPlayerRelationshipRecorder5FlushEv,__placed_f61a2c0,0
+_ZN27CPlayerRelationshipRecorderC2Ev,__placed_f61a2a0,0
+_ZNK27CPlayerRelationshipRecorder25GetRelationshipWithPlayerEPK4CPed,__placed_f61a1a0,0
+loc_61a156,__placed_f61a150,6
+loc_61a164,__placed_f61a150,20
+loc_61a192,__placed_f61a180,18
+loc_61a1b0,__placed_f61a1a0,16
+loc_61a1bf,__placed_f61a1a0,31
+loc_61a2a6,__placed_f61a2a0,6
+loc_61a2c4,__placed_f61a2c0,4
+loc_61a300,__placed_f61a2e0,32
+loc_61a318,__placed_f61a2e0,56
+loc_61a31f,__placed_f61a2e0,63
