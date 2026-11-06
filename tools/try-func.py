@@ -281,7 +281,8 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     aliases = {r["name"]: r["label"] for r in build.read_file(aliases_file)}
     for name, target in targets.items():
         label = original.label(target)
-        if name not in BUILT_IN and name != label and name not in {x for _, x, _ in labels}:
+        # a function compiled in another file goes by its own name already
+        if name not in BUILT_IN and label not in (name, f"_{name}") and name not in {x for _, x, _ in labels}:
             aliases[name] = label
     rewrite(aliases_file, ["name", "label"], [{"name": k, "label": v} for k, v in sorted(aliases.items())])
     labels_file = build.list_file(build.LABELS, source)
