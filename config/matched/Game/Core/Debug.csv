@@ -1,0 +1,6 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+532240,src/Game/Core/Debug.cpp,?DebugInitTextBuffer@CDebug@@SAXXZ,matching,16,90,,,,
+532250,src/Game/Core/Debug.cpp,?DebugAddText@CDebug@@SAXPBD@Z,matching,16,90,,,,
+532260,src/Game/Core/Debug.cpp,?DebugDisplayTextBuffer@CDebug@@SAXXZ,matching,16,90,,,,
+532270,src/Game/Core/Debug.cpp,?GetReturnAddress@@YAPAIXZ,matching,16,90,,,,
+532280,src/Game/Core/Debug.cpp,?GetStackPointer@@YAPAIXZ,matching,16,90,,,,
