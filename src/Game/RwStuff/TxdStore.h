@@ -20,6 +20,7 @@ class CTxdStore
 public:
     static CPool<TxdDef, TxdDef> *ms_pTxdPool;
     static RwTexDictionary *GetTxd(int32 index) { return ms_pTxdPool->GetSlot(index)->pTxd; }
+    static int32 FindTxdSlot(const char *pName);
     static int32 AddTxdSlot(const char *pName);
     static void RemoveTxdSlot(int32 index);
     static void Create(int32 index);
@@ -28,4 +29,5 @@ public:
     static void PushCurrentTxd();
     static void PopCurrentTxd();
     static void AddRef(int32 index);
+    static void RemoveRef(int32 index);
 };
