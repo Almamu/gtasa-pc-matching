@@ -1,6 +1,15 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+enum eLevelName
+{
+    LEVEL_GENERIC,
+    LEVEL_LOSANGELES,
+    LEVEL_SANFRANCISCO,
+    LEVEL_LASVEGAS,
+    MAX_LEVELS,
+};
+
 class CGame
 {
 public:
