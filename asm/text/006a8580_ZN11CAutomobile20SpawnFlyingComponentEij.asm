@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CObject__SetCenterOfMass:near
+extern _ZN9CPhysical15SetCentreOfMassEfff:near
 extern CVector__Scale:near
 extern CVector__Sub:near
 extern _Z13RpAtomicCloneP8RpAtomic:near
@@ -173,7 +173,7 @@ push 0
 push 03ECCCCCDh
 push 0
 mov ecx, ebp
-call near ptr CObject__SetCenterOfMass
+call near ptr _ZN9CPhysical15SetCentreOfMassEfff
 jmp near ptr loc_6a874d
 loc_6a869a:
 mov eax, dword ptr [ebp]
@@ -184,7 +184,7 @@ push 0
 push 0BE99999Ah
 push 0
 mov ecx, ebp
-call near ptr CObject__SetCenterOfMass
+call near ptr _ZN9CPhysical15SetCentreOfMassEfff
 jmp near ptr loc_6a874d
 loc_6a86bc:
 mov edx, dword ptr [ebp]
@@ -195,7 +195,7 @@ push 0
 push 0BF000000h
 push 0
 mov ecx, ebp
-call near ptr CObject__SetCenterOfMass
+call near ptr _ZN9CPhysical15SetCentreOfMassEfff
 or dword ptr [ebp + 01Ch], 04000h
 jmp short loc_6a874d
 loc_6a86e2:
@@ -229,7 +229,7 @@ fchs
 add esp, 4
 mov ecx, ebp
 fstp dword ptr [esp]
-call near ptr CObject__SetCenterOfMass
+call near ptr _ZN9CPhysical15SetCentreOfMassEfff
 lea ecx, [esp + 03Ch]
 call near ptr _ZN7CMatrixD2Ev
 jmp short loc_6a874d

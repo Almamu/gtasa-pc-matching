@@ -58,7 +58,9 @@ For each function:
 5. `--accept` it, which takes its asm away and has the build link it in its place. Then `python3 tools/build.py --link-only`
    has to end in `matches`.
 
-A failed compile is reported as a failure: never trust a result from one.
+A failed compile is reported as a failure: never trust a result from one. When a function's close, the near-miss table in
+[docs/decompiling.md](../../../docs/decompiling.md#closing-a-near-miss) says which lever fits which kind of diff, and
+`--frame` and `--flags` help. After about 15 tries, make it a draft and move on.
 
 If it won't match after real effort but you understand it, wrap it in `#ifdef NONMATCHING` and record it with `--draft`,
 with a comment saying what differs,

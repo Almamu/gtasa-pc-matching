@@ -7,6 +7,8 @@
 class CPlayerPed;
 class CVehicle;
 
+class CWanted;
+
 class CPlayerPedData
 {
 public:
@@ -17,3 +19,4 @@ public:
 CVector FindPlayerCoors(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
+CWanted *FindPlayerWanted(Int32 Player);

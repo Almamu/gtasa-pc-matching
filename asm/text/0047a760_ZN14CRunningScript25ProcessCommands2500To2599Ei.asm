@@ -20,7 +20,7 @@ extern CVector__Sub:near
 extern FrontEndMenuManager:byte
 extern ScriptParams:byte
 extern TheText:byte
-extern _CPed__setSoundAndFlags:near
+extern _ZN4CPed9SayScriptEihhh:near
 extern _CPool_CObject__atHandle:near
 extern _Z13FindPlayerPedi:near
 extern _Z16FindPlayerWantedi:near
@@ -639,7 +639,7 @@ mov ecx, dword ptr ds:[_ZN6CPools11ms_pPedPoolE]
 push edx
 call near ptr ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z
 mov ecx, eax
-call near ptr _CPed__setSoundAndFlags
+call near ptr _ZN4CPed9SayScriptEihhh
 xor al, al
 jmp near ptr loc_47bf31
 @@opcode_09D7:

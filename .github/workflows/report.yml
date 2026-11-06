@@ -21,7 +21,8 @@ env:
 
 jobs:
   report:
-    runs-on: [self-hosted, Linux, X64]
+    # a runner of its own: on a shared one each merge would replace it at the back of the queue, and it might never start
+    runs-on: [self-hosted, Linux, X64, report]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
