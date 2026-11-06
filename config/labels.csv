@@ -1,8 +1,15 @@
 label,base,offset
+ColBox__copyFrom,__placed_f40eec0,0
+ColBox__set,__placed_f40ee70,0
+_ZN4CBox3SetERK7CVectorS2_,__placed_f40ede0,0
+_ZN4CBox6RecalcEv,__placed_f40ee20,0
 _ZN7CKeyGen15GetUppercaseKeyEPKc,__placed_f53cf30,0
 _ZN7CKeyGen17AppendStringToKeyEjPKc,__placed_f53cf70,0
 _ZN7CKeyGen6GetKeyEPKc,__placed_f53cf00,0
 _ZN7CKeyGen6GetKeyEPKci,__placed_f53ced0,0
+loc_40ee36,__placed_f40ee20,22
+loc_40ee4f,__placed_f40ee20,47
+loc_40ee68,__placed_f40ee20,72
 loc_53cee0,__placed_f53ced0,16
 loc_53cefc,__placed_f53ced0,44
 loc_53cf10,__placed_f53cf00,16
