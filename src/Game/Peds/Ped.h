@@ -103,7 +103,9 @@ protected:
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
-    uint8 _pad534[0x6c];  // 0x534: m_eMoveState and others, not declared yet
+    uint8 _pad534[0xc];  // 0x534: m_eMoveState and others, not declared yet
+    float m_nHealth;  // 0x540 (CGenericGameStorage::DoGameSpecificStuffBeforeSave)
+    uint8 _pad544[0x5c];  // 0x544: not declared yet
     CWeapon m_WeaponSlots[13];  // 0x5a0
     uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
