@@ -1,0 +1,4 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7ee0b0,src/RenderWare/src/bacamera.c,__rwCameraClose,matching,64,90,,,,
+7ee0f0,src/RenderWare/src/bacamera.c,_RwCameraSetFreeListCreateParams,matching,32,90,,,,
+7ee110,src/RenderWare/src/bacamera.c,__rwCameraOpen,matching,112,90,,,,

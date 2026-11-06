@@ -90,8 +90,8 @@ status on it. It runs main's tools on the pull request's `src/`, `asm/` and `con
 or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request's head, not its
 merge with `main`, so `report` on `main` is what catches two that only break together.
 
-`tools/ci-merge.py` does the merging, in a job of its own after `verify`, which is how it's done as branch protection isn't
-available on this plan. A merge made with a workflow's token doesn't start `report` or act on `Closes #N`, so the tool does
+`tools/ci-merge.py` does the merging, in the last step of `verify`, which is how it's done as branch protection isn't available
+on this plan, and a job of its own would have to queue for a runner again. A merge made with a workflow's token doesn't start `report` or act on `Closes #N`, so the tool does
 both. If a merge goes wrong, the job fails on the pull request and nothing else happens.
 
 Two builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`

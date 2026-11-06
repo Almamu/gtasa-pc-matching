@@ -1,0 +1,10 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+571d80,src/Game/Core/user.cpp,?Init@CPlaceName@@QAEXXZ,matching,16,90,,,,
+571e40,src/Game/Core/user.cpp,?ProcessAfterFrontEndShutDown@CPlaceName@@QAEXXZ,matching,32,90,,,,
+571e60,src/Game/Core/user.cpp,?Display@CPlaceName@@QAEXXZ,matching,48,90,,,,
+571e90,src/Game/Core/user.cpp,?Init@CCurrentVehicle@@QAEXXZ,matching,16,90,,,,
+571ea0,src/Game/Core/user.cpp,?Display@CCurrentVehicle@@QAEXXZ,matching,64,90,,,,
+571ee0,src/Game/Core/user.cpp,?Init@CUserDisplay@@SAXXZ,matching,48,90,,,,
+571f10,src/Game/Core/user.cpp,??0CPlaceName@@QAE@XZ,matching,16,90,,,,
+572030,src/Game/Core/user.cpp,??0CCurrentVehicle@@QAE@XZ,matching,16,90,,,,
+5720a0,src/Game/Core/user.cpp,?Process@CUserDisplay@@SAXXZ,matching,32,90,,,,

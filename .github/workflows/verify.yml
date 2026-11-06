@@ -2,7 +2,8 @@
 # untrusted, and the toolchain's secrets are needed to check one, so nothing of it may run here. pull_request_target uses
 # main's copy of this workflow, the tools are main's too, and only src/, asm/ and config's lists are taken from the pull
 # request, as data (tools/ci-pr-files.py), once the secrets have been and gone. Changes to this file work once merged.
-# A pull request that passes is squashed into main (tools/ci-merge.py), by a job that has nothing of it on its runner.
+# A pull request that passes is squashed into main by the last step (tools/ci-merge.py), which is main's too. That's a step
+# and not a job of its own, as a job would have to queue for a runner again behind every other pull request.
 name: verify
 
 on:
@@ -25,8 +26,11 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 90
     permissions:
-      contents: read
+      contents: write
       statuses: write
+      pull-requests: read
+      issues: write  # to close what the pull request closes, which a merge with this token doesn't
+      actions: write  # to start report.yml, which a push with this token wouldn't
     steps:
       - name: Mark the check pending
         env:
@@ -97,25 +101,8 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             -d "{\"state\":\"$state\",\"context\":\"verify\",\"description\":\"$desc\",\"target_url\":\"$RUN_URL\"}"
 
-  merge:
-    needs: verify
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: read
-      issues: write  # to close what the pull request closes, which a merge with this token doesn't
-      actions: write  # to start report.yml, which a push with this token wouldn't
-    steps:
-      - uses: actions/checkout@v4  # main's tools, and no pull request files
-        with:
-          persist-credentials: false
-
-      - name: Set up rootless Nix
-        run: tools/setup-nix-portable.sh
-
       - name: Squash it into main
+        if: ${{ success() && !github.event.pull_request.draft }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

@@ -1,0 +1,7 @@
+name,label
+_RxHeapFree,_Z10RxHeapFreeP6RxHeapPv
+_RxPipelineInstanced,unk_c9a6ac
+__rxExecCtxGlobal,unk_c9bc40
+__rxHeapGlobal,unk_c9a6b0
+__rxPipelineGlobalsOffset,unk_c9bc60
+__rxPipesFreeList,unk_c9a688

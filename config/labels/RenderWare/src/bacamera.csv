@@ -1,0 +1,6 @@
+label,base,offset
+_RwCameraSetFreeListCreateParams,__placed_f7ee0f0,0
+__rwCameraClose,__placed_f7ee0b0,0
+__rwCameraOpen,__placed_f7ee110,0
+loc_7ee0dd,__placed_f7ee0b0,45
+loc_7ee164,__placed_f7ee110,84
