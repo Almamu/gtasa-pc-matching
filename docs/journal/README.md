@@ -10,3 +10,4 @@ what was done, what was learned, what was decided and why, and what's next.
 - The journal is history: when a finding turns out wrong, fix the docs and add a note to the old entry rather than deleting
   it. It's the docs and [symptoms/](../symptoms/README.md) that say what's true now: a finding someone would need goes there
   too, not only here.
+
