@@ -1,0 +1,149 @@
+#include <string.h>
+
+#include "skin.h"
+#include "bsplit.h"
+
+RwUInt8 *_rpSkinGetMeshBoneRemapIndices(RpSkin *skin)
+{
+    return skin->skinSplitData.matrixRemapIndices;
+}
+
+RwUInt8 *_rpSkinGetMeshBoneRLECount(RpSkin *skin)
+{
+    return skin->skinSplitData.meshRLECount;
+}
+
+RwUInt8 *_rpSkinGetMeshBoneRLE(RpSkin *skin)
+{
+    return skin->skinSplitData.meshRLE;
+}
+
+RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices, RwUInt32 numMeshes,
+                               RwUInt32 numRLE)
+{
+    SkinSplitData *skinSplitData;
+    RwUInt32 size;
+
+    skinSplitData = &skin->skinSplitData;
+
+    _rpSkinSplitDataDestroy(skin);
+
+    /* one buffer: the matrix remap indices, then two bytes per mesh (the RLE counts) and two per RLE entry */
+    size = sizeof(RwUInt8) * (numMatrices + (numMeshes + numRLE) * 2);
+    skinSplitData->matrixRemapIndices = (RwUInt8 *)RwMalloc(size, rwID_SKINPLUGIN | rwMEMHINTDUR_EVENT);
+    if (skinSplitData->matrixRemapIndices == NULL)
+        return NULL;
+
+    memset(skinSplitData->matrixRemapIndices, 0, size);
+
+    skinSplitData->boneLimit = boneLimit;
+    skinSplitData->numMeshes = numMeshes;
+    skinSplitData->numRLE = numRLE;
+    skinSplitData->meshRLECount = &skinSplitData->matrixRemapIndices[numMatrices];
+    skinSplitData->meshRLE = &skinSplitData->meshRLECount[numMeshes * 2];
+
+    return skin;
+}
+
+RwBool _rpSkinSplitDataDestroy(RpSkin *skin)
+{
+    SkinSplitData *skinSplitData;
+
+    skinSplitData = &skin->skinSplitData;
+
+    if (skinSplitData->matrixRemapIndices)
+        RwFree(skinSplitData->matrixRemapIndices);
+
+    skinSplitData->boneLimit = 0;
+    skinSplitData->numMeshes = 0;
+    skinSplitData->numRLE = 0;
+    skinSplitData->matrixRemapIndices = NULL;
+    skinSplitData->meshRLECount = NULL;
+    skinSplitData->meshRLE = NULL;
+
+    return TRUE;
+}
+
+#ifdef NONMATCHING
+/* The SDK's bsplit.obj in rpskin.lib (stamped 48 build 9044) has the game's bytes, and the body here is the same, but that
+   compiler pushes all four registers on entry and gives each failed call its own epilogue, returning the 0 it left in eax,
+   where cl pushes ebx and ebp only after the first call and sends the later failures to one epilogue with an xor eax, eax.
+   Android tests skinSplitData->numMeshes, which cl reads through the pointer it keeps for the write; the original reads it
+   from the skin */
+RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin)
+{
+    RwInt32 streamSize;
+    const SkinSplitData *skinSplitData;
+
+    skinSplitData = &skin->skinSplitData;
+
+    if (!RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->boneLimit, sizeof(RwInt32)))
+        return NULL;
+
+    if (!RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->numMeshes, sizeof(RwInt32)))
+        return NULL;
+
+    if (!RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->numRLE, sizeof(RwInt32)))
+        return NULL;
+
+    if (skin->skinSplitData.numMeshes > 0)
+    {
+        streamSize = skin->boneData.numBones + (skinSplitData->numMeshes + skinSplitData->numRLE) * 2;
+        if (!RwStreamWrite(stream, skinSplitData->matrixRemapIndices, streamSize))
+            return NULL;
+    }
+
+    return stream;
+}
+#endif
+
+#ifdef NONMATCHING
+/* The SDK's bsplit.obj in rpskin.lib (stamped 48 build 9044) has the game's bytes, and it inlines _rpSkinSplitDataCreate
+   here, which cl 13 doesn't. __forceinline on it gets the body, but that compiler pushes all four registers on entry and gives
+   each failed read its own epilogue, while cl pushes ebx and edi only after the third read and shares one, which also
+   moves the loads around the RwMalloc call */
+RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin)
+{
+    RwInt32 streamSize, numMeshes, numRLE, boneLimit;
+    SkinSplitData *skinSplitData;
+
+    skinSplitData = &skin->skinSplitData;
+
+    if (!RwStreamReadInt32(stream, &boneLimit, sizeof(RwInt32)))
+        return NULL;
+
+    if (!RwStreamReadInt32(stream, &numMeshes, sizeof(RwInt32)))
+        return NULL;
+
+    if (!RwStreamReadInt32(stream, &numRLE, sizeof(RwInt32)))
+        return NULL;
+
+    if (numMeshes > 0)
+    {
+        if (!_rpSkinSplitDataCreate(skin, boneLimit, skin->boneData.numBones, numMeshes, numRLE))
+            return NULL;
+
+        streamSize = skin->boneData.numBones + (skinSplitData->numMeshes + skinSplitData->numRLE) * 2;
+        if (!RwStreamRead(stream, skinSplitData->matrixRemapIndices, streamSize))
+        {
+            /* the original frees the split data's address, inside the skin, rather than its buffer */
+            RwFree(skinSplitData);
+            return NULL;
+        }
+    }
+
+    return stream;
+}
+#endif
+
+RwInt32 _rpSkinSplitDataStreamGetSize(const RpSkin *skin)
+{
+    RwUInt32 streamSize;
+
+    streamSize = sizeof(RwInt32) * 3;
+
+    if (skin->skinSplitData.numMeshes > 0)
+        streamSize += skin->boneData.numBones + (skin->skinSplitData.numMeshes + skin->skinSplitData.numRLE) * 2;
+
+    return streamSize;
+}
