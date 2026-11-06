@@ -1,7 +1,7 @@
-// Partial: declarations are added as decompiled units need them. Of the members only pReferences is here yet, and the
-// virtuals are in the order of _ZTV7CEntity.
+// Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV7CEntity.
 #pragma once
 
+#include <rwcore.h>
 #include "Placeable.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
@@ -9,12 +9,71 @@
 class CPhysical;
 class CRect;
 class CReference;
+template <class T>
+class CLink;
 
+// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 class CEntity : public CPlaceable
 {
 public:
-    uint8 _pad04[0x20];  // 0x04: CPlaceable's members and CEntity's first ones, not declared yet
+    RwObject *m_pRwObject;  // 0x18
+    // 32 bits here: Android's has a 32-bit bdummy after them, and RandomSeed follows at 0x20
+    struct CFlags
+    {
+        uint32 bUsesCollision : 1;
+        uint32 bCollisionProcessed : 1;
+        uint32 bIsStatic : 1;
+        uint32 bHasContacted : 1;
+        uint32 bIsStuck : 1;
+        uint32 bIsInSafePosition : 1;
+        uint32 bWasPostponed : 1;
+        uint32 bIsVisible : 1;
+        uint32 bIsBIGBuilding : 1;
+        uint32 bRenderDamaged : 1;
+        uint32 bStreamingDontDelete : 1;
+        uint32 bRemoveFromWorld : 1;
+        uint32 bHasHitWall : 1;
+        uint32 bImBeingRendered : 1;
+        uint32 bDrawLast : 1;
+        uint32 bDistanceFade : 1;
+        uint32 bDontCastShadowsOn : 1;
+        uint32 bOffscreen : 1;
+        uint32 bIsStaticWaitingForCollision : 1;
+        uint32 bDontStream : 1;
+        uint32 bUnderwater : 1;
+        uint32 bHasPreRenderEffects : 1;
+        uint32 bIsTempBuilding : 1;
+        uint32 bDontUpdateHierarchy : 1;
+        uint32 bHasRoadsignText : 1;
+        uint32 bDisplayedSuperLowLOD : 1;
+        uint32 bIsProcObject : 1;
+        uint32 bBackfaceCulled : 1;
+        uint32 bLightObject : 1;
+        uint32 bUnimportantStream : 1;
+        uint32 bTunnel : 1;
+        uint32 bTunnelTransition : 1;
+    };
+    CEntity::CFlags m_nFlags;  // 0x1c
+    uint16 RandomSeed;  // 0x20
+    int16 m_nModelIndex;  // 0x22
     CReference *pReferences;  // 0x24
+protected:
+    CLink<CEntity *> *m_pLastRenderedLink;  // 0x28
+    uint16 m_nScanCode;  // 0x2c
+    uint8 m_iplIndex;  // 0x2e
+    uint8 m_areaCode;  // 0x2f
+    CEntity *m_pLod;  // 0x30
+    uint8 numLodChildren;  // 0x34
+    int8 numLodChildrenRendered;  // 0x35
+public:
+    struct CEntityInfo
+    {
+        uint8 nType : 3;
+        uint8 nStatus : 5;
+    };
+protected:
+    CEntity::CEntityInfo m_info;  // 0x36
+public:
     CEntity();
     virtual ~CEntity();  // vtable 0
     virtual void Add();  // vtable 2
@@ -23,8 +82,29 @@ public:
     virtual void SetIsStatic(bool bIsStatic);  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
+    void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
+    uint8 GetAreaCode() const { return m_areaCode; }
+    void SetIplIndex(uint8 index) { m_iplIndex = index; }
+    // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
+    friend class CIplStore;
+    uint8 GetIplIndex() { return m_iplIndex; }
+    uint32 GetModelIndex() const { return m_nModelIndex; }
+    RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7
+    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
+    void DetachFromRwObject();
     virtual void DeleteRwObject();  // vtable 8
+    void UpdateRwMatrix()
+    {
+        if (m_pRwObject)
+        {
+            RwMatrix *pRwMatrix = &((RwFrame *)m_pRwObject->parent)->modelling;
+            if (m_pMat)
+                m_pMat->UpdateRwMatrix(pRwMatrix);
+            else
+                m_transform.UpdateRwMatrix(pRwMatrix);
+        }
+    }
     virtual CRect GetBoundRect() const;  // vtable 9
     virtual void ProcessControl();  // vtable 10
     virtual void ProcessCollision();  // vtable 11
@@ -44,4 +124,6 @@ public:
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();
+    void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
+    CEntity *GetLod() { return m_pLod; }
 };
