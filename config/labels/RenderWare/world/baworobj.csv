@@ -1,0 +1,6 @@
+label,base,offset
+_RpLightTieSetFreeListCreateParams,__placed_f74ff80,0
+_RpTieSetFreeListCreateParams,__placed_f74ff60,0
+__rpLightTieDestroy,__placed_f74ffa0,0
+__rpTieDestroy,__placed_f74fff0,0
+loc_75003b,__placed_f74fff0,75
