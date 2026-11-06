@@ -274,6 +274,7 @@ public:
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
     bool IsPedInControl();
+    bool CanBeDeleted();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }

@@ -12,6 +12,10 @@ class CStoredCollPoly;
 class CWorld
 {
 public:
+    static void FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
+                                            CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                            bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
+    static void Remove(CEntity *pEntity);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;

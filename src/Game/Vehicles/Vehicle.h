@@ -52,4 +52,5 @@ public:
     CVehicleFlags m_nVehicleFlags;  // 0x428
     uint8 _pad42d[0x79];  // 0x42d: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
+    bool CanBeDeleted() const;
 };
