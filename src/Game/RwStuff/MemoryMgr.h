@@ -12,6 +12,9 @@ public:
     static void *Malloc(size_t size, uint32);
     static void *Realloc(void *pMem, size_t size, uint32);
     static void Free(void *pMem);
+    // this argument too, as Malloc's
+    static void *MallocAlign(size_t size, size_t align, uint32);
+    static void FreeAlign(void *pMem);
     static void *MoveMemory(void *pMem);
     static void LockScratchPad();
     static void ReleaseScratchPad();
