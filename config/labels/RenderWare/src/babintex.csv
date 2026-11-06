@@ -1,8 +1,13 @@
 label,base,offset
+_RwTexDictionaryRegisterPluginStream,__placed_f8048e0,0
+_RwTexDictionarySetStreamAlwaysCallBack,__placed_f804910,0
+_RwTexDictionaryStreamGetSize,__placed_f804930,0
 _RwTextureRegisterPluginStream,__placed_f804550,0
 _RwTextureSetStreamAlwaysCallBack,__placed_f804580,0
 _RwTextureStreamGetSize,__placed_f8045a0,0
 _RwTextureStreamWrite,__placed_f8045e0,0
+_countTexturesInDictionary,__placed_f804b60,0
+_destroyTexture,__placed_f804e40,0
 loc_804635,__placed_f8045e0,85
 loc_804655,__placed_f8045e0,117
 loc_804668,__placed_f8045e0,136
@@ -10,3 +15,4 @@ loc_80466a,__placed_f8045e0,138
 loc_80469a,__placed_f8045e0,186
 loc_8046ad,__placed_f8045e0,205
 loc_8046c0,__placed_f8045e0,224
+loc_80496a,__placed_f804930,58

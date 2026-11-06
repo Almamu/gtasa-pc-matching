@@ -1,2 +1,4 @@
 name,label
 _RwStreamWrite,_Z13RwStreamWriteP8RwStreamPKvj
+_RwTexDictionaryForAllTextures,_Z29RwTexDictionaryForAllTexturesPK15RwTexDictionaryPFP9RwTextureS3_PvES4_
+_RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
