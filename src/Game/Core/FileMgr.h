@@ -10,7 +10,7 @@ public:
     // Android's ids are u_native; here they're ints, as the labels have them
     static int32 OpenFile(const char *pFilename, const char *pReadString);
     static int32 OpenFileForWriting(const char *pFilename);
-    // Android's ReadBytes, under the name the label has here
+    // Android's ReadBytes, which the label here calls Read
     static int32 Read(int32 id, char *pData, int32 size);
     static int32 Write(int32 id, char *pData, int32 size);
     static bool ReadLine(int32 id, char *pLine, int32 maxLen);
