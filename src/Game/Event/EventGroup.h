@@ -1,0 +1,37 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+class CEvent;
+class CPed;
+
+class CEventGroup
+{
+public:
+    // The DWARF's anonymous enum in CEventGroup (EventGroup.h:23)
+    enum
+    {
+        MAX_NUM_EVENTS = 16,
+    };
+
+protected:
+    CPed *m_pPed;
+    int m_iNoOfEvents;
+    CEvent *m_events[MAX_NUM_EVENTS];
+public:
+    CEventGroup(CPed *);
+    virtual ~CEventGroup();  // vtable 0
+    CEvent *Add(CEvent &rEvent, const bool bForcePersistence);
+    void Remove(CEvent *pEvent);
+    bool HasEventOfType(const CEvent *pEvent) const;
+    CEvent *GetEventOfType(const int iEventType) const;
+    bool HasEvent(const CEvent *pEvent) const;
+    void TickEvents();
+    void Reorganise();
+    void RemoveInvalidEvents(bool bEverythingButScriptEvents);
+    CEvent *GetHighestPriorityEvent() const;
+    int GetNumEventsInQueue() const { return m_iNoOfEvents; }
+    void Flush(const bool bKeepJoinGroupScriptCommands);
+    int CountEvents() const;
+    bool HasScriptCommandOfTaskType(const int iTaskType) const;
+    CEvent *GetEvent(int i) { return m_events[i]; }
+};
