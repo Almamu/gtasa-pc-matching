@@ -7,8 +7,6 @@ CDummyObject::CDummyObject()
 {
 }
 
-// matches with its funclet in try-func.py, but isn't accepted: the link can't name its funclets' table in an object with
-// rwplcore.h's #pragma comment records (docs/symptoms/2026-11-06-1803-funclets-of-a-file-with-rw-headers-break-the-link.md)
 CDummyObject::CDummyObject(CObject *pObject)
 {
     SetModelIndexNoCreate(pObject->GetModelIndex());
