@@ -1,0 +1,3 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6ff410,src/Game/Renderer/Draw.cpp,?SetFOV@CDraw@@SAXM@Z,matching,16,90,,,,
+6ff420,src/Game/Renderer/Draw.cpp,?CalculateAspectRatio@CDraw@@SAMXZ,matching,64,90,,,,
