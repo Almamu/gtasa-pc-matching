@@ -1,0 +1,128 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "dma.h"
+#include <rwcore.h>
+
+class CMouseControllerState
+{
+public:
+    bool8 m_bLeftButton;
+    bool8 m_bRightButton;
+    bool8 m_bMiddleButton;
+    bool8 m_bWheelMovedUp;
+    bool8 m_bWheelMovedDown;
+    bool8 m_bMsFirstXButton;
+    bool8 m_bMsSecondXButton;
+    float m_fWheelMoved;
+    RwV2d m_AmountMoved;
+};
+
+class CControllerState
+{
+public:
+    int16 LeftStickX;
+    int16 LeftStickY;
+    int16 RightStickX;
+    int16 RightStickY;
+    int16 LeftShoulder1;
+    int16 LeftShoulder2;
+    int16 RightShoulder1;
+    int16 RightShoulder2;
+    int16 DPadUp;
+    int16 DPadDown;
+    int16 DPadLeft;
+    int16 DPadRight;
+    int16 Start;
+    int16 Select;
+    int16 ButtonSquare;
+    int16 ButtonTriangle;
+    int16 ButtonCross;  // 0x20
+    int16 ButtonCircle;
+    int16 ShockButtonL;
+    int16 ShockButtonR;
+    int16 m_bChatIndicated;
+    int16 m_bPedWalk;
+    int16 m_bVehicleMouseLook;
+    int16 m_bRadioTrackSkip;
+};
+
+// 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
+class CKeyboardState
+{
+public:
+    int16 kFunc[12];
+    int16 kAscii[256];  // 0x18
+    int16 kESC;
+    int16 kINS;
+    int16 kDEL;
+    int16 kHOME;
+    int16 kEND;
+    int16 kPGUP;
+    int16 kPGDN;
+    int16 kUP;
+    int16 kDOWN;
+    int16 kLEFT;
+    int16 kRIGHT;
+    int16 kSCROLL_LOCK;
+    int16 kPAUSE_BREAK;
+    int16 kNUMPAD_NUMLOCK;
+    int16 kNUMPAD_DIVIDE;
+    int16 kNUMPAD_TIMES;
+    int16 kNUMPAD_MINUS;
+    int16 kNUMPAD_PLUS;
+    int16 kNUMPAD_ENTER;  // 0x23c
+    int16 kNUMPAD_DOT;
+    int16 kNUMPAD_ONE;
+    int16 kNUMPAD_TWO;
+    int16 kNUMPAD_THREE;
+    int16 kNUMPAD_FOUR;
+    int16 kNUMPAD_FIVE;
+    int16 kNUMPAD_SIX;
+    int16 kNUMPAD_SEVEN;
+    int16 kNUMPAD_EIGHT;
+    int16 kNUMPAD_NINE;
+    int16 kNUMPAD_ZERO;
+    int16 kBACKSP;
+    int16 kTAB;
+    int16 kCAPSLK;
+    int16 kENTER;  // 0x25a
+    int16 kLSHIFT;
+    int16 kRSHIFT;
+    int16 k98_SHIFT;
+    int16 kLCTRL;
+    int16 kRCTRL;
+    int16 kLALT;
+    int16 kRALT;
+    int16 kLEFT_WINDOW_KEY;
+    int16 kRIGHT_WINDOW_KEY;
+    int16 kWINDOW_RIGHT_CLICK_KEY;
+};
+
+class CPad
+{
+public:
+    CControllerState NewState;  // 0x00
+    CControllerState OldState;  // 0x30
+    static CKeyboardState NewKeyState;
+    static CKeyboardState OldKeyState;
+    static CKeyboardState TempKeyState;
+    static CMouseControllerState PCTempMouseControllerState;
+    static CMouseControllerState NewMouseControllerState;
+    static CMouseControllerState OldMouseControllerState;
+    // Android's returns bool and reads its touch library: PC's returns a byte (mov al, 1) and reads both Enter keys
+    // from the keyboard state (CPad__isEnterJustPressed, 0x4d5980)
+    bool8 GetReturnJustDown()
+    {
+        return (NewKeyState.kNUMPAD_ENTER && !OldKeyState.kNUMPAD_ENTER) ||
+               (NewKeyState.kENTER && !OldKeyState.kENTER);
+    }
+    // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
+    bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
+    static CPad *GetPad(int32 nPadNumber);
+    bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
+    bool8 GetLeftMouseButtonJustDown()
+    {
+        return NewMouseControllerState.m_bLeftButton && !OldMouseControllerState.m_bLeftButton;
+    }
+};
