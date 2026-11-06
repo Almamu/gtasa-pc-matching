@@ -271,8 +271,7 @@ RxCluster *RxClusterSetData(RxCluster *cluster, void *data, RwInt32 stride, RwIn
     return cluster;
 }
 
-/* FAKEMATCH (#430): a plain function in Android; cl only inlines it into RxClusterLockWrite as __forceinline */
-__forceinline RxCluster *RxClusterInitializeData(RxCluster *cluster, RwUInt32 numElements, RwUInt16 stride)
+RxCluster *RxClusterInitializeData(RxCluster *cluster, RwUInt32 numElements, RwUInt16 stride)
 {
     void *allocResult;
     RwUInt32 size = numElements * stride;

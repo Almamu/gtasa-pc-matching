@@ -79,9 +79,7 @@ static RwStream *StreamFileInitialize(RwStream *stream, const void *pData)
     return stream;
 }
 
-/* FAKEMATCH (#438): static in Android; cl only inlines it into _rwStreamInitialize, as the original has it, with
-   __forceinline, and only in this shape */
-static __forceinline RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
+static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
     RwStream *result;
     void *fp;
@@ -119,9 +117,7 @@ static __forceinline RwStream *StreamFileNameInitialize(RwStream *stream, RwStre
     return result;
 }
 
-/* FAKEMATCH (#438): static in Android, with a result local; cl only inlines it into _rwStreamInitialize, as the
-   original has it, with __forceinline, and only in this shape */
-static __forceinline RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
+static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
     const RwMemory *mepMem = (const RwMemory *)pData;
 

@@ -1,0 +1,8 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5de340,src/Game/Peds/EmergencyPed.cpp,??0CEmergencyPed@@QAE@II@Z,matching,112,90,83d7c0,32,cc,83d7c0
+5de3b0,src/Game/Peds/EmergencyPed.cpp,??1CEmergencyPed@@UAE@XZ,matching,16,90,,,,
+5de3c0,src/Game/Peds/EmergencyPed.cpp,?MedicAI@CEmergencyPed@@QAEXXZ,matching,16,90,,,,
+5de3d0,src/Game/Peds/EmergencyPed.cpp,?FiremanAI@CEmergencyPed@@QAEXXZ,matching,16,90,,,,
+5de3e0,src/Game/Peds/EmergencyPed.cpp,??_GCEmergencyPed@@UAEPAXI@Z,matching,32,90,,,,
+5de400,src/Game/Peds/EmergencyPed.cpp,?ProcessControl@CEmergencyPed@@UAEXXZ,matching,112,90,,,,
+5de470,src/Game/Peds/EmergencyPed.cpp,?InRange@CEmergencyPed@@QAE_NPAVCPed@@@Z,matching,112,90,,,,

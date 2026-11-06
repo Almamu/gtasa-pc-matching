@@ -82,8 +82,7 @@ RwFreeList _rpWorldListFreeList;
  * two of it. Android has {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL}, and the asm {0x70, 0x70, 0, 0, NULL,
  * NULL}. */
 
-/* FAKEMATCH (#442): the SDK's compiler inlines this into RpWorldCreate, and cl 13 only does when it's __forceinline */
-__forceinline void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize)
+void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize)
 {
     RpListedWorld *listedWorld;
 
@@ -97,14 +96,10 @@ __forceinline void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize)
     }
 }
 
-/* FAKEMATCH (#442): the SDK's compiler inlines this into RpWorldDestroy, and cl 13 only does when it's __forceinline.
- * FAKEMATCH (#443): it's static in the matching build, as its own copy doesn't match and the asm's has to stay the one
- * that's linked: the SDK's object (baworld.obj, 48 build 9044) has the game's bytes, which save esi and edi on entry,
- * where cl saves them after the empty list's test. */
 #ifndef NONMATCHING
 static
 #endif
-__forceinline void _rpWorldUnregisterWorld(RpWorld *world)
+void _rpWorldUnregisterWorld(RpWorld *world)
 {
     RwLLLink *cur, *end;
 
@@ -123,8 +118,7 @@ __forceinline void _rpWorldUnregisterWorld(RpWorld *world)
     }
 }
 
-/* FAKEMATCH (#442): the SDK's compiler inlines this into RpWorldDestroy, and cl 13 only does when it's __forceinline */
-__forceinline RpWorld *RpWorldLock(RpWorld *world)
+RpWorld *RpWorldLock(RpWorld *world)
 {
     RpSector *sector;
     RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
@@ -165,8 +159,7 @@ __forceinline RpWorld *RpWorldLock(RpWorld *world)
     return world;
 }
 
-/* FAKEMATCH (#442): the SDK's compiler inlines this into RpWorldCreate, and cl 13 only does when it's __forceinline */
-__forceinline RwBool RpWorldDestroy(RpWorld *world)
+RwBool RpWorldDestroy(RpWorld *world)
 {
     _rpWorldUnregisterWorld(world);
 
@@ -416,8 +409,7 @@ RpWorld *RpWorldForAllLights(RpWorld *world, RpLightCallBack fpCallBack, void *p
 }
 #endif
 
-/* FAKEMATCH (#442): the SDK's compiler inlines this into RpWorldInstance, and cl 13 only does when it's __forceinline */
-__forceinline RpWorld *RpWorldForAllWorldSectors(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData)
+RpWorld *RpWorldForAllWorldSectors(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData)
 {
     RpSector *spSect;
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];

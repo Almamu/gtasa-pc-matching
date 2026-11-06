@@ -97,5 +97,11 @@ public:
     virtual void ProcessShift();  // vtable 12
     virtual bool TestCollision(bool bApplySpeed);  // vtable 13
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    void SetMass(float fMass) { m_fMass = fMass; }
+    void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
+    void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
+    void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
+    void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
+    void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
 };
