@@ -14,7 +14,7 @@ extern CCamera__transverse:near
 extern CGarages__FindIndexByName:near
 extern CHud__HelpMessageShown:near
 extern CObject__LockDoorObject:near
-extern CPed__ToggleVoice:near
+extern _ZN4CPed16DisablePedSpeechEs:near
 extern CPhysical__AttachEntityToEntity:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
 extern CVehicle__SetEngineState:near
@@ -1939,7 +1939,7 @@ mov ecx, dword ptr ds:[_ZN6CPools11ms_pPedPoolE]
 push edx
 call near ptr ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z
 mov ecx, eax
-call near ptr CPed__ToggleVoice
+call near ptr _ZN4CPed16DisablePedSpeechEs
 xor al, al
 pop edi
 pop esi

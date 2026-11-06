@@ -45,6 +45,7 @@ OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
+FRAME_SLOT = re.compile(r"^(\S+\$\S*)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
@@ -52,7 +53,8 @@ LABELS = os.path.join(ROOT, "config", "labels")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
-RENDERWARE_FLAGS = ["/G5"]
+# /d2inlS100: its compiler inlines further than cl does by default. It's a fit, as its objects are stamped with another tool
+RENDERWARE_FLAGS = ["/G5", "/d2inlS100"]
 RENDERWARE = "RenderWare"
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
@@ -192,14 +194,14 @@ def inputs_digest(source):
     return digest.digest()
 
 
-def compile_source(source, nonmatching=False):
-    """Compiles a file of src/ into build/src, with its drafts if nonmatching. Returns its object's path, or None if it
-    didn't compile."""
+def compile_source(source, nonmatching=False, extra=()):
+    """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags. Returns its object's
+    path, or None if it didn't compile."""
     output = DRAFT_OBJ if nonmatching else SRC_OBJ
     os.makedirs(output, exist_ok=True)
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     flags = CL_FLAGS + (RENDERWARE_FLAGS if RENDERWARE in source.replace(os.sep, "/").split("/") else [])
-    flags = flags + (["/DNONMATCHING"] if nonmatching else [])
+    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
     key = hashlib.sha256(" ".join(flags).encode() + b"\0" + stem.encode() + b"\0" + inputs_digest(source)).hexdigest()
@@ -224,6 +226,27 @@ def compile_source(source, nonmatching=False):
     shutil.copyfile(path, partial)
     os.replace(partial, cached)
     return path
+
+
+def frame_table(source, symbol, nonmatching=False, extra=()):
+    """A function's stack frame from cl's listing: (offset, name) lowest first, as locals are negative and arguments aren't."""
+    os.makedirs(SRC_OBJ, exist_ok=True)
+    flags = CL_FLAGS + (RENDERWARE_FLAGS if RENDERWARE in source.replace(os.sep, "/").split("/") else [])
+    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+    includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
+    vc7.run("CL.EXE", flags + includes + ["/FAs", "/Faframe.asm", "/Foframe.obj", vc7.winpath(source)], SRC_OBJ)
+    frame = []
+    with open(os.path.join(SRC_OBJ, "frame.asm"), errors="replace") as f:
+        for line in f:
+            slot = FRAME_SLOT.match(line)
+            if slot:
+                frame.append((int(slot[2]), slot[1]))
+            elif line.startswith(symbol + "\t") or line.startswith(symbol + " "):
+                if " PROC" in line or "\tPROC" in line:
+                    return sorted(frame)
+            elif line.strip():
+                frame = []
+    return []
 
 
 def compile_sources(jobs):
@@ -316,6 +339,12 @@ def placement(ready, name, size, fill):
     return lines
 
 
+def quoted(label):
+    """A label for the script, where a bare one can read as a number: aFx is hex af with a suffix, and gets no error."""
+    name, _, offset = label.partition(" + ")
+    return f'"{name}" + {offset}' if offset else f'"{name}"'
+
+
 def script_lines(files, placed, readies, fixed, padded):
     """The linker script: output sections with their contents in link order, and the names the two worlds call things."""
     funclet_starts = {int(row["funclets"], 16): row for row in placed.values() if row["funclets"]}
@@ -350,7 +379,7 @@ def script_lines(files, placed, readies, fixed, padded):
     contested = contested_aliases()
     for name, label in sorted({row["name"]: row["label"] for row in read_rows(ALIASES)}.items()):
         if name not in contested:
-            lines.append(f'"{name}" = {label};')
+            lines.append(f'"{name}" = {quoted(label)};')
     lines.append("__fltused = 0;")
     lines.append("__except_list = 0;")
     # labels of a draft are only there in the builds it's in

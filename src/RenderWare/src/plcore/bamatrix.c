@@ -332,7 +332,7 @@ RwMatrix *RwMatrixUpdate(RwMatrix *matrix)
  * other, where Android's always multiplies. FAKEMATCH (#457): __forceinline, as RwMatrixRotateOneMinusCosineSine and
  * RwMatrixTransform have it inlined in the original, which this cl only does with it; its own bytes are the same
  * either way. */
-__forceinline RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *src2)
+RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *src2)
 {
     const RwInt32 matrixIn1Flags = rwMatrixGetFlags(src1);
     const RwInt32 matrixIn2Flags = rwMatrixGetFlags(src2);

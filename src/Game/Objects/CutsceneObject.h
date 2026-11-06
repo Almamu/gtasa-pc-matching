@@ -7,5 +7,5 @@
 class CCutsceneObject : public CObject
 {
 public:
-    uint8 _pad38[0x164];  // 0x38: CPhysical's members and those of CObject and CCutsceneObject, not declared yet
+    uint8 _pad17c[0x20];  // 0x17c: CCutsceneObject's members, not declared yet
 };
