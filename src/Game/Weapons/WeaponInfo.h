@@ -173,8 +173,6 @@ public:
     int8 m_nCombosAvailable;
     static char *ms_aWeaponNames[];
     static tAnimAimOffsets ms_aWeaponAimOffsets[21];
-    CWeaponInfo() {}
-    ~CWeaponInfo() {}
     static void Initialise();
     static void Shutdown();
     static void LoadWeaponData();
@@ -182,7 +180,21 @@ public:
     static eFireType FindWeaponFireType(const char *pString);
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
+    float GetTargetHeadRange();
+    int32 GetWeaponReloadTime();
+    int32 GetModelId() { return m_modelId; }
+    int32 GetModelId2() { return m_modelId2; }
     int32 GetWeaponFlags() { return m_nFlags; }
+    uint16 GetReloadSampleTimeA(bool bDucking)
+    {
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedA
+                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleA;
+    }
+    uint16 GetReloadSampleTimeB(bool bDucking)
+    {
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedB
+                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleB;
+    }
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }

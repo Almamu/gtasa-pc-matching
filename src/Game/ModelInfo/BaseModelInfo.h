@@ -4,6 +4,7 @@
 #include <rpworld.h>
 #include "../Core/dma.h"
 
+class C2dEffect;
 class CAtomicModelInfo;
 class CColModel;
 class CDamageAtomicModelInfo;
@@ -24,21 +25,57 @@ enum ModelInfoType
     MI_TYPE_XTRACOMPS,
 };
 
+// m_flags bits, as Android has them
+#define MI_IS_BACKFACE_CULLED 0x40
+#define MI_OWNS_COLMODEL 0x80
+
 class CBaseModelInfo
 {
 protected:
-    char m_pad[0x0c];
+    uint32 m_hashKey;
+    int16 m_numRefs;
+    int16 m_txdIndex;
+    uint8 m_alpha;
+    uint8 m_num2dEffects;
+    int16 m_n2dEffects;
     int16 m_dynamicIndex;
     // at 0x12, where ClumpCollisionStreamRead sets 0x800 in it
     uint16 m_flags;
     CColModel *m_pColModel;
-    char m_pad2[0x08];
+    float m_lodDistance;
+    RwObject *m_pRwObject;
 public:
     CBaseModelInfo();
+    uint32 GetOwnsColModel() { return m_flags & MI_OWNS_COLMODEL; }
+    void SetOwnsColModel(uint32 coll)
+    {
+        if (coll)
+            m_flags |= MI_OWNS_COLMODEL;
+        else
+            m_flags &= ~MI_OWNS_COLMODEL;
+    }
+    uint32 GetIsBackFaceCulled() { return m_flags & MI_IS_BACKFACE_CULLED; }
+    void SetIsBackFaceCulled(uint32 coll)
+    {
+        if (coll)
+            m_flags |= MI_IS_BACKFACE_CULLED;
+        else
+            m_flags &= ~MI_IS_BACKFACE_CULLED;
+    }
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
+    void DeleteCollisionModel();
     CColModel &GetColModel() { return *m_pColModel; }
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
+    C2dEffect *Get2dEffect(int32 i);
+    void Add2dEffect(C2dEffect *pEffect);
+    void AddRef();
+    void RemoveRef();
+    void SetTexDictionary(const char *pName);
+    void ClearTexDictionary();
+    void AddTexDictionaryRef();
+    void RemoveTexDictionaryRef();
+    RwObject *GetRwObject() { return m_pRwObject; }
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
