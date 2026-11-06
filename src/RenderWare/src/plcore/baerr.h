@@ -24,3 +24,15 @@
         _rwErrorCode.errorCode = _rwerror ecode; \
         RwErrorSet(&_rwErrorCode); \
     } while (0)
+
+typedef struct rwErrorGlobals rwErrorGlobals;
+
+struct rwErrorGlobals
+{
+    RwError errorCode;
+};
+
+/* functions (defined in baerr.c) */
+void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size);
+
+void *_rwErrorClose(void *instance, RwInt32 offset, RwInt32 size);
