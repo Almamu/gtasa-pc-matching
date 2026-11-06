@@ -15,8 +15,7 @@ struct rpWorldObjGlobals
 /* RenderWare's (not in the DWARF) */
 #define RWWORLDOBJGLOBAL(var) (RWPLUGINOFFSET(rpWorldObjGlobals, RwEngineInstance, worldObjModule.globalsOffset)->var)
 
-/* FAKEMATCH (#404): worldObjModule is static in Android; the tools can't handle static here yet */
-RwModuleInfo worldObjModule;
+static RwModuleInfo worldObjModule;
 
 /* These are static in Android, and stay declared only: a C definition would have the asm label's own name and the build
  * would have two of it. Android's initial values are 256, 1, 32 and 1, which is what the asm's data holds. */
