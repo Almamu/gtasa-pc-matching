@@ -8,7 +8,7 @@ extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CEntity__SetOrientation:near
 extern CEntity__updateRwMatrix:near
 extern CPed__RemoveFromTurretMode:near
-extern CPed__ToggleVoice:near
+extern _ZN4CPed16DisablePedSpeechEs:near
 extern CPickup__GetPickupCoords:near
 extern CVector__Magnitude:near
 extern MI_PICKUP_REVENUE:byte
@@ -995,7 +995,7 @@ test eax, eax
 je near ptr loc_48b3a2
 push 0
 mov ecx, eax
-call near ptr CPed__ToggleVoice
+call near ptr _ZN4CPed16DisablePedSpeechEs
 xor al, al
 pop edi
 pop esi

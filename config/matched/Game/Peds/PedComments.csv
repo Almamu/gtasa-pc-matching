@@ -1,0 +1,9 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5eff50,src/Game/Peds/PedComments.cpp,?GetPedTalking@CPed@@QAEEXZ,matching,16,90,,,,
+5eff60,src/Game/Peds/PedComments.cpp,?DisablePedSpeech@CPed@@QAEXF@Z,matching,16,90,,,,
+5eff70,src/Game/Peds/PedComments.cpp,?EnablePedSpeech@CPed@@QAEXXZ,matching,16,90,,,,
+5eff80,src/Game/Peds/PedComments.cpp,?DisablePedSpeechForScriptSpeech@CPed@@QAEXF@Z,matching,16,90,,,,
+5eff90,src/Game/Peds/PedComments.cpp,?EnablePedSpeechForScriptSpeech@CPed@@QAEXXZ,matching,16,90,,,,
+5effa0,src/Game/Peds/PedComments.cpp,?CanPedHoldConversation@CPed@@QAEEXZ,matching,16,90,,,,
+5effb0,src/Game/Peds/PedComments.cpp,?SayScript@CPed@@QAEXHEEE@Z,matching,48,90,,,,
+5effe0,src/Game/Peds/PedComments.cpp,?Say@CPed@@QAEFGIMEEE@Z,matching,64,90,,,,
