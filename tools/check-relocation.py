@@ -102,8 +102,9 @@ def read_map(path):
     symbols = {}
     with open(path, errors="replace") as f:
         for line in f:
-            m = re.match(r"\s+0x([0-9a-f]{8,16})\s+(\S+)\s*$", line)
-            if m and not m[2].startswith("__placed_"):
+            # what's been compiled is only there as the linker script's definition of where it goes
+            m = re.match(r"\s+0x([0-9a-f]{8,16})\s+(\S+)(\s*$| = )", line)
+            if m and (m[3].strip() == "" or m[2].startswith("__placed_")):
                 symbols[m[2]] = int(m[1], 16)
     return symbols
 

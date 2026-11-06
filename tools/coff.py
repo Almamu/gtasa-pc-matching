@@ -21,6 +21,8 @@ UNUSED = ".unused"
 TABLE = ".xdata$x"
 FUNCLETS = ".text$x"
 NOP = b"\x90"
+# of a section header: its data, relocations and line numbers
+FILE_POINTERS = (20, 24, 28)
 
 
 class Object:
@@ -76,7 +78,7 @@ class Object:
         """Function symbols defined here, as {name: section index}."""
         return {
             s["name"]: s["section"] - 1 for s in self.symbols.values()
-            if s["section"] > 0 and s["storage"] == EXTERNAL and s["type"] & FUNCTION_TYPE
+            if s["section"] > 0 and s["storage"] in (EXTERNAL, STATIC) and s["type"] & FUNCTION_TYPE
             and self.sections[s["section"] - 1]["flags"] & EXECUTE
         }
 
@@ -113,8 +115,22 @@ class Object:
         self.data[offset : offset + 8] = b"\0\0\0\0" + struct.pack("<I", length + len(self.extra))
         struct.pack_into("<IhHBB", self.data, offset + 8, 0, 0, 0, EXTERNAL, 0)
         self.extra += name.encode() + b"\0"
+        self.symbols[index].update(name=name, section=0, storage=EXTERNAL)
+
+    def localise(self, index):
+        """Makes a symbol this object's own, so that others defining the same name don't clash with it."""
+        struct.pack_into("<B", self.data, self.table + index * SYMBOL_SIZE + 16, STATIC)
+        self.symbols[index]["storage"] = STATIC
 
     def save(self, path):
-        struct.pack_into("<I", self.data, self.strings, struct.unpack_from("<I", self.data, self.strings)[0] + len(self.extra))
+        length = struct.unpack_from("<I", self.data, self.strings)[0]
+        end = self.strings + length
+        # cl can leave sections after the string table, which only has room to grow at its end
+        for section in self.sections:
+            for field in FILE_POINTERS:
+                pointer = struct.unpack_from("<I", self.data, section["header"] + field)[0]
+                if pointer >= end:
+                    struct.pack_into("<I", self.data, section["header"] + field, pointer + len(self.extra))
+        struct.pack_into("<I", self.data, self.strings, length + len(self.extra))
         with open(path, "wb") as f:
-            f.write(self.data + self.extra)
+            f.write(self.data[:end] + self.extra + self.data[end:])
