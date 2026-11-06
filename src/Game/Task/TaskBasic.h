@@ -3,6 +3,9 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 
+class CPed;
+class CTask;
+
 class CTaskSimpleDie
 {
 public:
@@ -25,4 +28,10 @@ class CTaskSimpleTurn180
 {
 public:
     static void FinishAnimTurn180CB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CScriptedBrainTaskStore
+{
+public:
+    static CTask *GetTask(const CPed *pPed);
 };

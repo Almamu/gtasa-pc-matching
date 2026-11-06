@@ -1,0 +1,31 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "../Core/dma.h"
+#include "../Event/EventGroup.h"
+#include "../Task/TaskManager.h"
+
+class CPed;
+
+class CPedIntelligence
+{
+    CPed *m_pPed;
+    CTaskManager m_taskManager;
+    uint8 _pad34[0x34];  // 0x34: m_eventHandler, not declared yet
+    CEventGroup m_eventGroup;
+public:
+    bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
+    CTask *GetTaskEventResponse() const
+    {
+        CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
+        if (p == NULL)
+            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
+        if (p == NULL)
+            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
+        return p;
+    }
+    CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
+    CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
+    CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+};
