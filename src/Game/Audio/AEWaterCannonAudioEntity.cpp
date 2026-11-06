@@ -1,0 +1,102 @@
+#include "AEWaterCannonAudioEntity.h"
+#include "AEAudioHardware.h"
+#include "AESoundManager.h"
+#include "../Renderer/watercannon.h"
+
+// The sounds' settings: Android has them as constants, and this build as data
+extern "C" float unk_8cc278, unk_8cc27c, unk_8cc280, unk_8cc284, unk_8cc288, unk_8cc28c, unk_8cc290, unk_8cc294, unk_8cc298;
+
+void CAEWaterCannonAudioEntity::Initialise(CWaterCannon *pWaterCannon)
+{
+    m_pGameEntity = (CEntity *)pWaterCannon;
+
+    ClearSplashInfo();
+
+    m_bInitialised = true;
+}
+
+void CAEWaterCannonAudioEntity::Terminate()
+{
+    for (Int16 i = 0; i < 4; i++)
+        UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, -100.0f, m_vSplashPosition, 1.0f);
+}
+
+void CAEWaterCannonAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
+{
+    if (PlayTime == -1)
+    {
+        for (Int16 i = 0; i < 4; i++)
+        {
+            if (m_WaterCannonSounds[i].SoundPtr == pSound)
+                m_WaterCannonSounds[i].SoundPtr = NULL;
+        }
+    }
+}
+
+void CAEWaterCannonAudioEntity::Service()
+{
+    CWaterCannon *pWaterCannon = (CWaterCannon *)m_pGameEntity;
+    Bool8 bSquirt = false;
+
+    if (!m_bInitialised)
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(59, 0))
+        return;
+    if (!AEAudioHardware.IsSoundBankLoaded(39, 2))
+        return;
+
+    if (pWaterCannon->aPointsUsed[pWaterCannon->PointClosestToOrigin] && pWaterCannon->ID)
+        bSquirt = true;
+
+    UpdateGenericWaterCannonSound(bSquirt, 0, 0, 0, unk_8cc27c, unk_8cc278,
+                                  pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], unk_8cc280);
+    UpdateGenericWaterCannonSound(bSquirt, 1, 2, 3, unk_8cc288, unk_8cc284,
+                                  pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], unk_8cc28c);
+    UpdateGenericWaterCannonSound(m_bCurrentlySplashing, 2, 2, 3, unk_8cc294, unk_8cc290, m_vSplashPosition, unk_8cc298);
+    UpdateGenericWaterCannonSound(m_bCurrentlySplashing, 3, 2, 3, unk_8cc294 * 0.5f, unk_8cc290 - 6.0f, m_vSplashPosition,
+                                  unk_8cc298);
+}
+
+void CAEWaterCannonAudioEntity::ClearSplashInfo()
+{
+    m_bCurrentlySplashing = false;
+    m_vSplashPosition = CVector(0.0f, 0.0f, 0.0f);
+    m_fSplashStrength = 0.0f;
+}
+
+void CAEWaterCannonAudioEntity::SetSplashInfo(CVector vPosition, float fStrength)
+{
+    m_bCurrentlySplashing = true;
+    m_vSplashPosition = vPosition;
+    m_fSplashStrength = fStrength;
+}
+
+void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(Bool8 bPlaying, Int16 SoundType, Int16 SlotID,
+                                                              Int16 SoundID, float fFrequency, float fVolume,
+                                                              CVector vPosition, float fRollOff)
+{
+    if (bPlaying)
+    {
+        if (m_WaterCannonSounds[SoundType].SoundPtr == NULL)
+        {
+            ScratchSound.Initialise(SlotID, SoundID, this, vPosition, fVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            ScratchSound.SetRollOffFactor(fRollOff);
+            ScratchSound.SetEmittedVolume(fVolume);
+            ScratchSound.SetRelativeFrequency(fFrequency);
+            ScratchSound.SetEnvironment(4);
+            m_WaterCannonSounds[SoundType].SoundPtr = AESoundManager.RequestNewSound(&ScratchSound);
+        }
+        else
+        {
+            m_WaterCannonSounds[SoundType].SoundPtr->SetEmittedVolume(fVolume);
+            m_WaterCannonSounds[SoundType].SoundPtr->SetRelativeFrequency(fFrequency);
+            m_WaterCannonSounds[SoundType].SoundPtr->SetPosition(vPosition);
+        }
+    }
+    else
+    {
+        if (m_WaterCannonSounds[SoundType].SoundPtr)
+            m_WaterCannonSounds[SoundType].SoundPtr->StopSound();
+    }
+}

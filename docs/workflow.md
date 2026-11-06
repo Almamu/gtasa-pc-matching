@@ -84,11 +84,12 @@ stops matching reports nothing, and decompilati.onl only imports successful runs
 
 `.github/workflows/verify.yml` runs on every pull request and does the same checks. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
 `tools/ci-pr-files.py` takes as data, so anything else a pull request changes isn't what's being checked: changes to `tools/`
-or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request's head, not its
-merge with `main`, so `report` on `main` is what catches two that only break together.
+or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request merged into `main`, as that's what would land, so a branch that's behind doesn't need updating unless it
+conflicts. `report` on `main` is what catches two that only break together, as they're each tested without the other.
 
 Two builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
-for a while with nothing wrong. `report` has a slot of its own besides, as the site shouldn't wait behind the queue. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
+for a while with nothing wrong. `report` has a slot of its own besides, and `actions-runner-5` to itself through the `report` label, as the others have `verify`: on
+a shared runner each merge would replace it at the back of the queue, and it might never start. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
 assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. What `cl` compiles is kept the same
 way, in `compiled/` under that cache or in `build/compiled` without one, and a file only recompiles when it or a header it reaches
 changes. The cache

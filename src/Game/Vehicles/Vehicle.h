@@ -5,4 +5,51 @@
 
 class CVehicle : public CPhysical
 {
+public:
+    uint8 _pad138[0x2f0];  // 0x138: not declared yet
+    struct CVehicleFlags
+    {
+        UInt8 bIsLawEnforcer : 1;
+        UInt8 bIsAmbulanceOnDuty : 1;
+        UInt8 bIsFireTruckOnDuty : 1;
+        UInt8 bIsLocked : 1;
+        UInt8 bEngineOn : 1;
+        UInt8 bIsHandbrakeOn : 1;
+        UInt8 bLightsOn : 1;
+        UInt8 bFreebies : 1;
+        UInt8 bIsVan : 1;
+        UInt8 bIsBus : 1;
+        UInt8 bIsBig : 1;
+        UInt8 bLowVehicle : 1;
+        UInt8 bComedyControls : 1;
+        UInt8 bWarnedPeds : 1;
+        UInt8 bCraneMessageDone : 1;
+        UInt8 bTakeLessDamage : 1;
+        UInt8 bIsDamaged : 1;
+        UInt8 bHasBeenOwnedByPlayer : 1;
+        UInt8 bFadeOut : 1;
+        UInt8 bIsBeingCarJacked : 1;
+        UInt8 bCreateRoadBlockPeds : 1;
+        UInt8 bCanBeDamaged : 1;
+        UInt8 bOccupantsHaveBeenGenerated : 1;
+        UInt8 bGunSwitchedOff : 1;
+        UInt8 bVehicleColProcessed : 1;
+        UInt8 bIsCarParkVehicle : 1;
+        UInt8 bHasAlreadyBeenRecorded : 1;
+        UInt8 bPartOfConvoy : 1;
+        UInt8 bHeliMinimumTilt : 1;
+        UInt8 bAudioChangingGear : 1;
+        UInt8 bIsDrowning : 1;
+        UInt8 bTyresDontBurst : 1;
+        UInt8 bCreatedAsPoliceVehicle : 1;
+        UInt8 bRestingOnPhysical : 1;
+        UInt8 bParking : 1;
+        UInt8 bCanPark : 1;
+        UInt8 bFireGun : 1;
+        UInt8 bDriverLastFrame : 1;
+        UInt8 bNeverUseSmallerRemovalRange : 1;
+    };
+    CVehicleFlags m_nVehicleFlags;  // 0x428
+    uint8 _pad42d[0x79];  // 0x42d: not declared yet
+    Int16 ExtendedRemovalRange;  // 0x4a6
 };

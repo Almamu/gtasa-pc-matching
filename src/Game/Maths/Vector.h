@@ -21,6 +21,7 @@ public:
     void Normalise();
 
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
+    float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
 
     CVector &operator*=(float f)
@@ -48,6 +49,11 @@ public:
 inline float DotProduct(const CVector &v1, const CVector &v2)
 {
     return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
+inline bool operator==(const CVector &v1, const CVector &v2)
+{
+    return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
 }
 
 inline CVector operator+(const CVector &v1, const CVector &v2)

@@ -1,0 +1,19 @@
+#pragma once
+
+#include "dma.h"
+
+class CCheat
+{
+public:
+    static bool8 m_aCheatsActive[111];
+
+    static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
+
+    // Android's enum has cheats this build doesn't, so these are this build's values.
+    enum eCheat
+    {
+        FASTWEATHER_CHEAT = 11,
+        MIDNIGHT_CHEAT = 55,
+        DUSK_CHEAT = 56,
+    };
+};

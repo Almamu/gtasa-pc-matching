@@ -1,0 +1,4 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5a2cb0,src/Game/Objects/ObjectData.cpp,?SetCentreOfMass@CPhysical@@QAEXMMM@Z,matching,64,90,,,,
+5a2d00,src/Game/Objects/ObjectData.cpp,?SetObjectData@CObjectData@@SAXHAAVCObject@@@Z,matching,352,90,,,,
+5b5360,src/Game/Objects/ObjectData.cpp,?Initialise@CObjectData@@SAXPAD@Z,matching,1120,90,,,,

@@ -1,0 +1,6 @@
+name,label
+?GetAnimAssociation@CAnimManager@@SAPAVCAnimBlendStaticAssociation@@W4AssocGroupId@@W4AnimationId@@@Z,sub_4d3a60
+?GetGroup@CVehicleAnimGroup@@QAEHH@Z,_ZN17CVehicleAnimGroup8GetGroupEi
+?UncompressAnimation@CAnimManager@@SAXPAVCAnimBlendHierarchy@@@Z,sub_4d41c0
+__real@00000000,fZero
+__real@4000000000000000,unk_86f990

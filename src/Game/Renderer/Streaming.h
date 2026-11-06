@@ -1,0 +1,58 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "../Core/dma.h"
+
+// CStreamingInfo's flags
+enum
+{
+    STRFLAG_ONHARDDRIVE = 0x1,
+    STRFLAG_DONTDELETE = 0x2,
+    STRFLAG_MISSION_REQUIRED = 0x4,
+    STRFLAG_FORCE_LOAD = 0x8,
+    STRFLAG_PRIORITY_LOAD = 0x10,
+    STRFLAG_LOADSCENE = 0x20,
+    STRFLAG_READFROMHD = 0x40,
+    STRFLAG_CPU_TEXTURE = 0x80,
+};
+
+#define RESOURCE_ID_TXD 20000
+#define RESOURCE_ID_COL 25000
+#define RESOURCE_ID_IPL 25255
+#define RESOURCE_ID_DAT 25511
+#define RESOURCE_ID_IFP 25575
+#define RESOURCE_ID_RRR 25755
+#define RESOURCE_ID_SCM 26230
+#define RESOURCE_ID_LISTS 26312
+#define NUM_RESOURCE_IDS 26316
+
+// 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
+class CStreamingInfo
+{
+    int16 m_nextIndex;
+    int16 m_prevIndex;
+    int16 m_nextModelOnCd;
+    uint8 m_flags;  // 0x06
+    uint8 m_image;
+    uint32 m_cdPosn;
+    uint32 m_cdSize;
+    uint8 m_status;
+public:
+    uint8 GetFlags() { return m_flags; }
+};
+
+class CStreaming
+{
+public:
+    static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
+    static void RequestModel(int32 index, int32 flags);
+    static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
+    static void SetModelIsDeletable(int32 index);
+    static void SetModelTxdIsDeletable(int32 index);
+    static void SetMissionDoesntRequireModel(int32 index);
+    static void LoadInitialPeds();
+    static void RemoveCurrentZonesModels();
+    static bool RemoveLoadedVehicle();
+    static void LoadInitialWeapons();
+    static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
+};

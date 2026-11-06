@@ -22,14 +22,11 @@
 /* RenderWare's (not in the DWARF): a memory stream grows by at least this much */
 #define rwSTREAMSTACKSIZE 512
 
-/* FAKEMATCH (#404): these two are static in Android; the tools can't handle static here yet */
-RwModuleInfo streamModule;
-RwFreeList _rwStreamFreeList;
+static RwModuleInfo streamModule;
 
-/* FAKEMATCH (#404): static in Android, defined there as 16 and 1 (as is the asm's copy). Here they're only declared:
-   static runs into #404, and an external definition clashes at link time with the asm's label of the same name */
-extern RwInt32 _rwStreamFreeListBlockSize;
-extern RwInt32 _rwStreamFreeListPreallocBlocks;
+static RwInt32 _rwStreamFreeListBlockSize = 16;
+static RwInt32 _rwStreamFreeListPreallocBlocks = 1;
+static RwFreeList _rwStreamFreeList;
 
 void *_rwStreamModuleOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
@@ -79,9 +76,7 @@ static RwStream *StreamFileInitialize(RwStream *stream, const void *pData)
     return stream;
 }
 
-/* FAKEMATCH (#438): static in Android; cl only inlines it into _rwStreamInitialize, as the original has it, with
-   __forceinline, and only in this shape */
-static __forceinline RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
+static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
     RwStream *result;
     void *fp;
@@ -119,9 +114,7 @@ static __forceinline RwStream *StreamFileNameInitialize(RwStream *stream, RwStre
     return result;
 }
 
-/* FAKEMATCH (#438): static in Android, with a result local; cl only inlines it into _rwStreamInitialize, as the
-   original has it, with __forceinline, and only in this shape */
-static __forceinline RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
+static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType, const void *pData)
 {
     const RwMemory *mepMem = (const RwMemory *)pData;
 

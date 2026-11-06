@@ -5,6 +5,7 @@
 
 class CPed;
 class CPedGroup;
+class CTask;
 
 class CPedGroupMembership
 {
@@ -25,6 +26,13 @@ public:
     void SetLeader(CPed *pLeader);
 };
 
+class CPedGroupIntelligence
+{
+    uint8 _pad0[0x2a0];
+public:
+    const CTask *GetTaskScriptCommand(CPed *pPed) const;
+};
+
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups
 class CPedGroup
 {
@@ -34,10 +42,12 @@ public:
     bool8 m_followLeader;
 private:
     CPedGroupMembership m_membership;  // 0x08
-    uint8 _pad30[0x2a4];  // 0x30: m_intelligence and m_iGroupCreatedBy, not declared yet
+    CPedGroupIntelligence m_intelligence;  // 0x30
+    uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
 public:
     void Process();
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
+    CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
 };
 
 class CPedGroups
@@ -48,4 +58,5 @@ public:
         MAX_NUM_GROUPS = 8,
     };
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
+    static CPedGroup *GetPedsGroup(const CPed *pPed);
 };
