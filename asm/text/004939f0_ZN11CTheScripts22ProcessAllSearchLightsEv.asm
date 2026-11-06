@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN7CEntity13UpdateRwFrameEv:near
 extern _ZN7CMatrix10SetRotateXEf:near
 extern _ZN7CMatrix7RotateZEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
 extern _ZNK7CMatrix14UpdateRwMatrixEP11RwMatrixTag:near
 extern unk_a94d80:byte
@@ -225,7 +225,7 @@ mov dword ptr [esi + 028h], ebx
 jmp short loc_493c86
 loc_493c42:
 lea ecx, [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 028h]
 fld dword ptr [esp + 01Ch]
 fmul st(0), st(1)
@@ -272,7 +272,7 @@ mov dword ptr [esp + 020h], edx
 fstp dword ptr [esp + 06Ch]
 mov eax, dword ptr [esp + 06Ch]
 mov dword ptr [esp + 024h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fchs
 mov ecx, dword ptr [esi + 03Ch]

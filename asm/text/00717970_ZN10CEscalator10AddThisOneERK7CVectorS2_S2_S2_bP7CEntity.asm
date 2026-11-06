@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern MI_ESCALATORSTEP:byte
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern fOne:byte
 extern unk_858b8c:byte
@@ -158,7 +158,7 @@ mov edx, dword ptr [esp + 024h]
 mov dword ptr [esp + 018h], edx
 mov dword ptr [esp + 018h], 0
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fchs
 mov edx, dword ptr [esp + 014h]

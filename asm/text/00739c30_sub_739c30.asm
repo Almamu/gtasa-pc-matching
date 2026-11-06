@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _rand:near
 extern fZero:byte
@@ -125,7 +125,7 @@ fadd dword ptr [esi + unk_c896a8]
 fstp dword ptr [esi + unk_c896a8]
 loc_739d5f:
 mov ecx, edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 test dword ptr [ebx + 018h], 020000h
 je short loc_739d88
 call near ptr _rand

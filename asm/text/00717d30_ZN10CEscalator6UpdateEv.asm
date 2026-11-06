@@ -13,7 +13,7 @@ extern _ZN7CEntity13UpdateRwFrameEv:near
 extern _ZN7CMatrixaSERKS_:near
 extern _ZN7CObjectC2Eib:near
 extern _ZN7CObjectnwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical12RemoveAndAddEv:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
 extern _ZNK7CMatrix14UpdateRwMatrixEP11RwMatrixTag:near
@@ -310,7 +310,7 @@ fstp dword ptr [esp + 01Ch]
 fld dword ptr [esi + 020h]
 fsub dword ptr [esi + 014h]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 fmul dword ptr ds:[unk_863c00]
 mov al, byte ptr [esi + 07Ah]
@@ -438,7 +438,7 @@ fstp dword ptr [esp + 01Ch]
 fld dword ptr [esi + 014h]
 fsub dword ptr [esi + 8]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 fmul dword ptr ds:[unk_863c00]
 mov al, byte ptr [esi + 07Ah]
@@ -567,7 +567,7 @@ fstp dword ptr [esp + 01Ch]
 fld dword ptr [esi + 02Ch]
 fsub dword ptr [esi + 020h]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 018h]
 fmul dword ptr ds:[unk_863c00]
 mov al, byte ptr [esi + 07Ah]

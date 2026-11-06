@@ -21,7 +21,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CCamera13SetMotionBlurEiiiii:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK8CVehicle12IsUpsideDownEv:near
 extern __ftol2:near
@@ -422,7 +422,7 @@ mov eax, dword ptr [ebp + 4]
 mov dword ptr [ecx + 4], eax
 mov edx, dword ptr [ebp + 8]
 mov dword ptr [ecx + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 074h]
 add eax, 020h
 mov edx, dword ptr [eax]
@@ -433,7 +433,7 @@ mov edx, dword ptr [eax + 4]
 mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push ebp
 lea ecx, [esp + 064h]
 push ebx
@@ -447,7 +447,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 030h]
 mov dword ptr [esp + 038h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push ebx
 lea eax, [esp + 034h]
 push eax
@@ -463,7 +463,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov ecx, ebp
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [esi + 01A4h]
 mov eax, dword ptr [esi + 01A0h]
 push 0

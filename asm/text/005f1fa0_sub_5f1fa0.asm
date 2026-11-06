@@ -7,7 +7,7 @@ extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN17InteriorManager_c14GetBoundingBoxEP7CEntityP7CVecto:near
 extern _ZN7CVector12FromMultiplyERK7CMatrixRKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern fOne:byte
 extern fZero:byte
@@ -557,7 +557,7 @@ mov eax, dword ptr [esp + 018h]
 fstp st(0)
 mov dword ptr [esp + 03Ch], eax
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 040h]
 fmul dword ptr [edi + 010h]
 fld dword ptr [esp + 044h]
@@ -664,7 +664,7 @@ mov edx, dword ptr [esp + 018h]
 fstp st(0)
 mov dword ptr [esp + 03Ch], edx
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 044h]
 fmul dword ptr [edi + 4]
 fld dword ptr [esp + 040h]
@@ -747,7 +747,7 @@ mov dword ptr [esp + 03Ch], ecx
 fstp st(0)
 lea ecx, [esp + 040h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 044h]
 fmul dword ptr [edi + 4]
 fld dword ptr [esp + 040h]

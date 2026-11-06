@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPathNode__GetCoors:near
 extern CVector__Add:near
 extern CVector__Scale_0:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _radToDeg:byte
 extern unk_858620:byte
 extern unk_859aa8:byte
@@ -122,7 +122,7 @@ fld dword ptr [edi + 4]
 fsub dword ptr [eax + 4]
 lea ecx, [esp + 0Ch]
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 0Ch]
 movzx eax, byte ptr [esi + 016h]
 mov edx, dword ptr [esp + 010h]

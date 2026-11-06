@@ -23,7 +23,7 @@ extern _ZN6CPools14ms_pObjectPoolE:byte
 extern _ZN6CPools15ms_pVehiclePoolE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle13InflictDamageEP7CEntity11eWeaponTypef7CVector:near
 extern _ZNK4CPed7IsAliveEv:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -624,7 +624,7 @@ fld dword ptr [esp + 010h]
 db 0DCh,0C0h ; fadd st(0), st(0)
 fsub dword ptr ds:[fOne]
 fstp dword ptr [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 call near ptr _rand
 mov dword ptr [esp + 014h], eax
 fild dword ptr [esp + 014h]

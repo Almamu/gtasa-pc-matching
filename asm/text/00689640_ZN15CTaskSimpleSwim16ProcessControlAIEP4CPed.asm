@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CVector__Sub:near
 extern _ZN10CPedGroups12GetPedsGroupEPK4CPed:near
 extern _ZN6CTimer14m_FrameCounterE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CPedIntelligence11GetTaskSwimEv:near
 extern _ZNK19CPedGroupMembership9GetLeaderEv:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -87,7 +87,7 @@ lea ecx, [esp + 0Ch]
 fstp dword ptr [esp + 0Ch]
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 050h]
 fcomp dword ptr ds:[fZero]
 fnstsw ax

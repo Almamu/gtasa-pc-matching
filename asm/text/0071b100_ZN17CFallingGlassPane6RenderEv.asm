@@ -9,7 +9,7 @@ extern _ZN6CGlass18RenderHiLightPolysEv:near
 extern _ZN6CGlass19CalcAlphaWithNormalEP7CVector:near
 extern _ZN6CGlass20RenderShatteredPolysEv:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern __ftol2:near
 extern fOne:byte
@@ -112,7 +112,7 @@ fstp st(3)
 fstp st(0)
 fstp st(0)
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 038h]
 push ecx
 call near ptr _ZN6CGlass19CalcAlphaWithNormalEP7CVector

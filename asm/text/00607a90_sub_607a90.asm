@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z:near
 extern _ZN10CGameLogic17LaRiotsActiveHereEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CPedType10GetPedFlagEi:near
 extern _ZNK13CAcquaintance16GetAcquaintancesEi:near
 extern _ZNK4CPed7IsAliveEv:near
@@ -92,7 +92,7 @@ lea ecx, [esp + 01Ch]
 fstp dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 020h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [edi + 014h]
 fld dword ptr [esp + 024h]
 fmul dword ptr [eax + 018h]

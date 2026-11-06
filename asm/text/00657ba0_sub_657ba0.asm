@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern sub_63a040:near
 extern sub_654b80:near
@@ -132,7 +132,7 @@ fadd dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 01Ch]
 mov eax, dword ptr [esp + 01Ch]
 mov dword ptr [esp + 038h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr ds:[unk_858cb0]
 mov al, byte ptr [esi + 049h]

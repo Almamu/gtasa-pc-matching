@@ -11,7 +11,7 @@ extern _ZN20CPedGeometryAnalyser17ComputePedHitSideERK4CPedRK9CPhysical:near
 extern _ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb:near
 extern _ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern _ZNK12CEventDamage10AffectsPedEP4CPed:near
 extern _eh_handler_653f90:near
@@ -145,7 +145,7 @@ fld dword ptr [eax + 8]
 fsub dword ptr [ecx + 8]
 lea ecx, [esp + 0Ch]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [edi + 8]
 fld dword ptr [ecx + 08Ch]
 fmul dword ptr ds:[unk_864f98]

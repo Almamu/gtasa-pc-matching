@@ -14,7 +14,7 @@ extern _ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern _max_0:near
@@ -316,7 +316,7 @@ lea ecx, [esp + 030h]
 fstp dword ptr [esp + 058h]
 mov edx, dword ptr [esp + 058h]
 mov dword ptr [esp + 038h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fadd dword ptr [esp + 018h]
 fstp dword ptr [esp + 030h]
@@ -396,7 +396,7 @@ fstp dword ptr [esp + 034h]
 fld dword ptr [esp + 020h]
 fsub dword ptr ds:[unk_b70070]
 fstp dword ptr [esp + 038h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr ds:[unk_8ccd48]
 fld dword ptr [esp + 034h]

@@ -38,7 +38,7 @@ extern _ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15
 extern _ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb:near
 extern _ZN6CWorld3AddEP7CEntity:near
 extern _ZN7CEntity13GetIsOnScreenEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl11ChooseModelEPi:near
 extern _ZN8CCarCtrl12CreateConvoyEP8CVehiclei:near
 extern _ZN8CCarCtrl13NumRandomCarsE:byte
@@ -1127,7 +1127,7 @@ fmul dword ptr [esp + 03Ch]
 fstp dword ptr [esp + 03Ch]
 loc_430c1a:
 lea ecx, [esp + 0B8h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 038h]
 mov eax, dword ptr [esi + 014h]
 fchs

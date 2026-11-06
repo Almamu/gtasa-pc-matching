@@ -26,7 +26,7 @@ extern _ZN7CCamera18GetGameCamPositionEv:near
 extern _ZN7CEntity11GetColModelEv:near
 extern _ZN7CEntity13GetIsOnScreenEv:near
 extern _ZN7CVector15NormaliseAndMagEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern _ZN9CPhysical14ApplyTurnForceE7CVectorS0_:near
 extern _ZN9CPhysical18ApplySoftCollisionEP7CEntityR9CColPointRf:near
@@ -770,7 +770,7 @@ fstp dword ptr [esp + 0BCh]
 mov edx, dword ptr [esp + 0BCh]
 mov dword ptr [esp + 010h], eax
 mov dword ptr [esp + 018h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr ds:[unk_871db8]
 mov ecx, offset TheCamera

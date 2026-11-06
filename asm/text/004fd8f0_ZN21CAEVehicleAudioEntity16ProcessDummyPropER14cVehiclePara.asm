@@ -13,7 +13,7 @@ extern _ZN21CAEVehicleAudioEntity24CancelVehicleEngineSoundEs:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _eh_handler_4fd8f0:near
 extern fOne:byte
@@ -270,7 +270,7 @@ fstp dword ptr [esp + 044h]
 mov eax, dword ptr [esp + 044h]
 mov dword ptr [esp + 028h], edx
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 mov edi, dword ptr [esp + 0A4h]
 mov ecx, dword ptr [edi + 010h]

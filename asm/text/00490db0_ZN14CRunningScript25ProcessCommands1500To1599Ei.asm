@@ -96,7 +96,7 @@ extern _ZN6CWorld23ms_listMovingEntityPtrsE:byte
 extern _ZN6CWorld3AddEP7CEntity:near
 extern _ZN7CCopPedC2E8eCopType:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZN9CPathFind21ReleaseRequestedNodesEv:near
 extern _ZN9CPedGroup7ProcessEv:near
@@ -1347,7 +1347,7 @@ fchs
 fstp dword ptr [esp + 044h]
 fcos
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_a43c88]
 fmul dword ptr ds:[unk_8595ec]
 lea ecx, [esp + 068h]
@@ -1358,7 +1358,7 @@ fchs
 fstp dword ptr [esp + 068h]
 fcos
 fstp dword ptr [esp + 06Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 020h]
 mov eax, edi
 shl eax, 6

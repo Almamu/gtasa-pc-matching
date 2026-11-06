@@ -14,7 +14,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CWorld13pIgnoreEntityE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern __CIpow:near
 extern fZero:byte
@@ -187,7 +187,7 @@ lea ecx, [esp + 03Ch]
 fstp dword ptr [esp + 038h]
 mov eax, dword ptr [esp + 038h]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [ebp + 0958h]
 xor ebx, ebx
 push ebx
@@ -479,7 +479,7 @@ faddp st(1), st(0)
 fsqrt
 fsubr dword ptr [esp + 018h]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr ds:[unk_b9b268]
 mov edx, dword ptr ds:[unk_b9b260]
 mov eax, dword ptr ds:[unk_b9b264]
@@ -487,7 +487,7 @@ mov dword ptr [esp + 02Ch], ecx
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 024h], edx
 mov dword ptr [esp + 028h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr [esp + 014h]
 fld dword ptr [esp + 034h]

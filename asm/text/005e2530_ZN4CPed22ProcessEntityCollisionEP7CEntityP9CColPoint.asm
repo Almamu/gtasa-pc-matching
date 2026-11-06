@@ -23,7 +23,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CEntity11GetColModelEv:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CEventDamage10AffectsPedEP4CPed:near
 extern _ZNK16CPedIntelligence13GetTaskUseGunEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
@@ -1217,7 +1217,7 @@ fnstsw ax
 test ah, 5
 jp short loc_5e333f
 mov dword ptr [edi + 018h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_5e333f:
 mov eax, dword ptr [esp + 03Ch]
 mov ecx, dword ptr [esp + 020h]
@@ -1341,7 +1341,7 @@ loc_5e34b1:
 fstp st(0)
 loc_5e34b3:
 lea ecx, [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [esp + 028h]
 mov eax, dword ptr [esp + 02Ch]
 mov ecx, edi
@@ -1377,7 +1377,7 @@ mov dword ptr [ebp + 014h], ecx
 mov ecx, edi
 mov dword ptr [edi], eax
 mov dword ptr [ebp + 018h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 test eax, eax
 fld dword ptr [edi]

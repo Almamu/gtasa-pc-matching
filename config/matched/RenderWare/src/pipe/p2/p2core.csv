@@ -21,3 +21,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8056c0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineClusterSetCreationAttributes,matching,32,90,,,,
 8056e0,src/RenderWare/src/pipe/p2/p2core.c,_RxClusterGetAttributes,matching,16,90,,,,
 8056f0,src/RenderWare/src/pipe/p2/p2core.c,_RxClusterSetAttributes,matching,32,90,,,,
+805710,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineExecute,matching,160,90,,,,
+8057b0,src/RenderWare/src/pipe/p2/p2core.c,_RxPipelineCreate,matching,112,90,,,,
+805820,src/RenderWare/src/pipe/p2/p2core.c,__rxPipelineDestroy,matching,112,90,,,,

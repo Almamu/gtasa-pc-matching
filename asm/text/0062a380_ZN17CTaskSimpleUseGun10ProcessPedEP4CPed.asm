@@ -22,7 +22,7 @@ extern _ZN4CPed14GetWeaponSkillEv:near
 extern _ZN4CPed15GetBonePositionER5RwV3djb:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern __CIpow:near
@@ -1035,7 +1035,7 @@ push eax
 lea ecx, [esp + 024h]
 call near ptr dummy_406D70
 lea ecx, [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 fchs
 fld dword ptr [esp + 024h]

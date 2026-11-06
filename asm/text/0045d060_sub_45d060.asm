@@ -9,7 +9,7 @@ extern _Z12CrossProductRK7CVectorS1_:near
 extern _Z14RwMatrixUpdateP11RwMatrixTag:near
 extern _Z20RwFrameUpdateObjectsP7RwFrame:near
 extern _ZN7CCamera22CalculateDerivedValuesEbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern unk_858b48:byte
 extern unk_97f670:byte
 extern unk_97f674:byte
@@ -76,7 +76,7 @@ mov dword ptr [esp + 018h], edx
 fstp dword ptr [esp + 028h]
 mov eax, dword ptr [esp + 028h]
 mov dword ptr [esp + 01Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esp + 02Ch], 0
 mov ecx, dword ptr [esp + 02Ch]
 mov dword ptr [esp + 030h], 0
@@ -101,7 +101,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 020h]
 push ecx
 lea edx, [esp + 018h]
@@ -117,7 +117,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 8]
 mov dword ptr [esp + 010h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 014h]
 mov edx, dword ptr [esp + 018h]
 mov eax, dword ptr [esp + 01Ch]

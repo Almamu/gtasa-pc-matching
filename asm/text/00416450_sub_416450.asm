@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 public sub_416450
 public loc_4164bf
@@ -59,7 +59,7 @@ fnstsw ax
 test ah, 5
 jp near ptr loc_41659f
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr [esp + 038h]
 mov eax, dword ptr [esp + 040h]

@@ -46,7 +46,7 @@ extern _ZN4CPad6GetPadEi:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CCamera20m_bUseMouse3rdPersonE:byte
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
@@ -402,7 +402,7 @@ mov eax, dword ptr [ebp + 014h]
 mov ecx, dword ptr [eax + 014h]
 mov dword ptr [esp + 030h], ecx
 lea ecx, [esp + 02Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr [esp + 030h]
 fld dword ptr [esp + 02Ch]
@@ -1414,7 +1414,7 @@ mov dword ptr [edx + 4], eax
 fstp dword ptr [esp + 038h]
 mov eax, dword ptr [esp + 038h]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, esi
 call near ptr sub_509ce0
 mov byte ptr ds:[unk_b6fcb4], 0

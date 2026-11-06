@@ -9,7 +9,7 @@ extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN10CCollision23CalculateTrianglePlanesEP9CColModel:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern g_surfaceInfos:byte
 extern sub_506ee0:near
@@ -135,7 +135,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 018h
 lea ecx, [esp + 018h]
 mov dword ptr [esp + 020h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 add eax, 020h
 push eax
@@ -152,7 +152,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 movzx eax, word ptr [ebx]
 mov edx, dword ptr [edi + 014h]
 lea ecx, [eax + eax*2]

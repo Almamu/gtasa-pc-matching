@@ -10,7 +10,7 @@ extern TheCamera:byte
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN4CPed14GetWeaponSkillEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern sub_509ce0:near
 extern sub_514030:near
 public _ZN4CCam29Process_SpecialFixedForSyphonERK7CVectorfff
@@ -97,7 +97,7 @@ fstp dword ptr [edi + 4]
 fld dword ptr [esi + 0174h]
 fadd dword ptr [edi + 8]
 fstp dword ptr [edi + 8]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push ebx
 push edi
 lea ecx, [esp + 024h]
@@ -105,7 +105,7 @@ push ecx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea edx, [esp + 020h]
 push edx
@@ -120,7 +120,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esi + 0B4h], 0428C0000h
 mov esi, dword ptr [esi + 021Ch]
 test esi, esi

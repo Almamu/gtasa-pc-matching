@@ -18,7 +18,7 @@ extern _ZN4CPad6GetPadEi:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN7CCamera22CalculateDerivedValuesEbb:near
 extern _ZN7CReplay19bAllowLookAroundCamE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 extern unk_858b1c:byte
 extern unk_858b3c:byte
@@ -355,7 +355,7 @@ lea ecx, [esp + 024h]
 fstp dword ptr [esp + 010h]
 mov edx, dword ptr [esp + 010h]
 mov dword ptr [esp + 02Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 024h]
 fmul dword ptr ds:[unk_858c84]
 fld dword ptr [esp + 028h]
@@ -389,7 +389,7 @@ lea ecx, [esp + 044h]
 fstp dword ptr [esp + 010h]
 mov edx, dword ptr [esp + 010h]
 mov dword ptr [esp + 04Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esp + 8], 0
 mov eax, dword ptr [esp + 8]
 mov dword ptr [esp + 0Ch], 0
@@ -414,7 +414,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 050h]
 mov dword ptr [esp + 058h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 050h]
 push ecx
 lea edx, [esp + 048h]
@@ -430,7 +430,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 038h]
 mov dword ptr [esp + 040h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 044h]
 mov edx, dword ptr [esp + 048h]
 mov eax, dword ptr [esp + 04Ch]

@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 public sub_509ce0
 public loc_509d5b
@@ -28,7 +28,7 @@ mov dword ptr [eax + 4], edx
 mov dword ptr [eax + 8], ecx
 lea edi, [ebx + 0190h]
 mov ecx, edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [edi]
 fcomp dword ptr ds:[fZero]
 fnstsw ax
@@ -55,7 +55,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 014h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea ecx, [esp + 010h]
 push ecx

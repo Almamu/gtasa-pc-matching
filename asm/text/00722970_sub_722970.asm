@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern unk_8595ec:byte
 extern unk_c7f15c:byte
 extern unk_c7f174:byte
@@ -36,7 +36,7 @@ add ecx, offset unk_c7f174
 fstp dword ptr [ecx]
 fsin
 fstp dword ptr [ecx + 4]
-jmp near ptr _ZN7CVector9NormalizeEv
+jmp near ptr _ZN7CVector9NormaliseEv
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

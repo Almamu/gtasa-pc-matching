@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z15FindPlayerCoorsi:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _printf:near
 extern aDone:byte
 extern fMinusOne:byte
@@ -101,7 +101,7 @@ fstp dword ptr [esi - 4]
 fld dword ptr [esi + 010h]
 fadd dword ptr [esi]
 fstp dword ptr [esi]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_722a53:
 cmp word ptr [esi - 024h], 6
 jne short loc_722abd

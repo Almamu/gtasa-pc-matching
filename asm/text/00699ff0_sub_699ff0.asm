@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern fZero:byte
 extern unk_858f34:byte
@@ -194,7 +194,7 @@ mov dword ptr [esp + 024h], 0
 fld dword ptr [eax + 4]
 fsub dword ptr [esp + 014h]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fadd dword ptr [esp + 010h]
 fstp dword ptr [esp + 010h]
@@ -221,7 +221,7 @@ mov ecx, dword ptr [esp + 030h]
 mov dword ptr [esp + 024h], ecx
 lea ecx, [esp + 01Ch]
 mov dword ptr [esp + 024h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fmul dword ptr ds:[unk_858f34]
 mov eax, dword ptr [esi]

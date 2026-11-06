@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern fOne:byte
 extern fZero:byte
-public _ZN7CVector9NormalizeEv
+public _ZN7CVector9NormaliseEv
 public loc_59c944
 .text segment byte public use32 'CODE'
-_ZN7CVector9NormalizeEv:
+_ZN7CVector9NormaliseEv:
 fld dword ptr [ecx + 8]
 fld dword ptr [ecx + 4]
 fld dword ptr [ecx]

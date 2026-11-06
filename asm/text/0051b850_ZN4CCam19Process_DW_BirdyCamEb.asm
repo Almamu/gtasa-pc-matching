@@ -13,7 +13,7 @@ extern _ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern _eh_handler_51b850:near
@@ -454,7 +454,7 @@ mov dword ptr [esp + 028h], edx
 fstp dword ptr [esp + 038h]
 mov eax, dword ptr [esp + 038h]
 mov dword ptr [esp + 02Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 024h]
 fadd dword ptr [esp + 044h]
 fstp dword ptr [esp + 024h]
@@ -656,7 +656,7 @@ fstp dword ptr [esp + 0A0h]
 fld dword ptr ds:[unk_b70094]
 fsub dword ptr ds:[unk_b70088]
 fstp dword ptr [esp + 0A4h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 09Ch]
 fmul dword ptr ds:[unk_8ccd5c]
 mov al, byte ptr ds:[unk_b6ec72]

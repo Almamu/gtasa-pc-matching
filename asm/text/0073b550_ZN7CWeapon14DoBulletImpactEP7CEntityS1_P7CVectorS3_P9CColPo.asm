@@ -27,7 +27,7 @@ extern _ZN6CStats12GetStatValueEt:near
 extern _ZN6CStats13IncrementStatEtf:near
 extern _ZN6CStats24UpdateStatsWhenWeaponHitEi:near
 extern _ZN7CObject12ObjectDamageEfP7CVectorS1_P7CEntity11eWeaponType:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi:near
 extern _ZN8CVehicle13InflictDamageEP7CEntity11eWeaponTypef7CVector:near
 extern _ZN9CPhysical10ApplyForceE7CVectorS0_b:near
@@ -413,7 +413,7 @@ fstp dword ptr [esp + 030h]
 fld dword ptr [eax + 8]
 fsub dword ptr [ebp + 8]
 fstp dword ptr [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 034h]
 fmul dword ptr [edi + 018h]
 fld dword ptr [esp + 030h]
@@ -1024,7 +1024,7 @@ fld dword ptr [eax + 8]
 fsub dword ptr [ecx + 8]
 lea ecx, [esp + 02Ch]
 fstp dword ptr [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 034h]
 fmul dword ptr [edi + 018h]
 fld dword ptr [esp + 030h]

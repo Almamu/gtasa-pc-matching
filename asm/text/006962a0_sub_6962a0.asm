@@ -12,7 +12,7 @@ extern _ZN19CTaskSimpleCarDriveC2EP8CVehicleP28CTaskUtilityLineUpPedWithCarb:nea
 extern _ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb:near
 extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _ZN5CTasknwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern _ZNK19CPedGroupMembership9GetLeaderEv:near
@@ -291,7 +291,7 @@ push ecx
 call near ptr CVector__Sub
 add esp, 0Ch
 lea ecx, [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [esp + 01Ch]
 mov eax, dword ptr [esp + 018h]
 push 0

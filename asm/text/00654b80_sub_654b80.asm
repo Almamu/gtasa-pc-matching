@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 extern unk_86f360:byte
 public sub_654b80
@@ -79,7 +79,7 @@ mov eax, dword ptr [eax + 8]
 mov dword ptr [ecx + 8], eax
 ret 8
 loc_654c27:
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 ret 8
 db 090h
 .text ends

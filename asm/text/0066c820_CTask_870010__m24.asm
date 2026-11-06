@@ -9,7 +9,7 @@ extern _ZN35CTaskComplexTurnToFaceEntityOrCoordC2EP7CEntityff:near
 extern _ZN35CTaskComplexTurnToFaceEntityOrCoordC2ERK7CVectorff:near
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN5CTasknwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_66c820:near
 extern _rand:near
 extern aTaskinvdisturb:byte
@@ -120,7 +120,7 @@ fsub dword ptr [eax]
 fstp dword ptr [esp + 0Ch]
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 fld dword ptr [esp + 014h]
 fmul dword ptr [eax + 018h]

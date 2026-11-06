@@ -18,3 +18,10 @@ CMathsT::Cos(x) + m->GetRight(); }` (with `Sin` as `return sinf(x);`) lists `?Si
 That the link kept them because it had no `/OPT:REF` is still unconfirmed. Callers that are compiled without optimisation, like
 `CAutomobile::ProcessCarWheelPair` (frame pointer, every value reloaded), call these copies instead of inlining them, and are
 the best evidence for their names: there `fsin` and `fcos` are where Android has `CMaths::Sin` and `CMaths::Cos`.
+
+They can sit inside a file too. `ColSphere.cpp` (#15) has `DotProduct`, `CVector::FromAdd`, `FromSubtract`, `operator+`,
+`operator-`, both `operator*(float, CVector)` forms and `operator*=` at `40fdb0` to `40fef0`, between `CColDisk::Set` and
+`IntersectRay`, the first function to use any of them, though `FromAdd` and `operator*=` are only used by `IntersectEdge`, the
+file's last. All eight matched as `ColSphere.cpp`'s, with Android's `Vector.h` bodies, though the issues had seven of them
+under `Vector.cpp` (#9). `MagnitudeSqr`, `Magnitude` and `CMaths::Sqrt`, which the compile lists as well, aren't there, and
+why is unconfirmed.

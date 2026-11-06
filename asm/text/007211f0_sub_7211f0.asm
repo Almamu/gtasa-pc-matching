@@ -15,7 +15,7 @@ extern _ZN7CMatrix8SetUnityEv:near
 extern _ZN7CMatrixC2EP11RwMatrixTagb:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK7CMatrix8UpdateRWEv:near
 extern _ZmlRK7CMatrixS1_:near
 extern _eh_handler_7211f0:near
@@ -178,7 +178,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 020h]
 push ecx
 lea edx, [esp + 018h]
@@ -194,7 +194,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 02Ch]
 mov dword ptr [esp + 034h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 020h]
 mov edx, dword ptr [esp + 02Ch]
 mov eax, dword ptr [esp + 014h]

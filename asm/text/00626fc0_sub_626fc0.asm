@@ -20,7 +20,7 @@ extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN5CTasknwEj:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _eh_handler_626fc0:near
 extern nTime:byte
@@ -239,7 +239,7 @@ fsub dword ptr [ecx + 4]
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], 0
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 mov eax, dword ptr [esi + 0Ch]
 mov ecx, dword ptr [eax + 014h]

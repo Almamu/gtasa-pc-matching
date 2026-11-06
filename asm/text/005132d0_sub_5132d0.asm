@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CWorld7PlayersE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fOne:byte
 extern unk_858b1c:byte
 extern unk_858b8c:byte
@@ -59,7 +59,7 @@ mov eax, dword ptr [edi + 4]
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 010h], edx
 mov dword ptr [esp + 014h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ebx, dword ptr ds:[unk_b7cf28]
 mov ecx, dword ptr [ebx + 014h]
 test ecx, ecx
@@ -115,7 +115,7 @@ lea ecx, [esp + 01Ch]
 mov dword ptr [esp + 024h], 0
 fstp dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 020h]
 mov ecx, dword ptr ds:[unk_b7cf28]
 fmul dword ptr [esp + 014h]

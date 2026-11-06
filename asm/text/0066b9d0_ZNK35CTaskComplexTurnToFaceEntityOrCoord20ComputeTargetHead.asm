@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 public _ZNK35CTaskComplexTurnToFaceEntityOrCoord20ComputeTargetHeadingEP4CPed
 public loc_66b9e9
@@ -62,7 +62,7 @@ fstp dword ptr [esp + 010h]
 fld dword ptr [esp + 8]
 fsub dword ptr [eax + 8]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [esp + 010h]
 mov eax, dword ptr [esp + 0Ch]
 push 0

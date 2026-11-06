@@ -30,7 +30,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CCamera18ResetDuckingSystemEP4CPed:near
 extern _ZN7CCamera20m_bUseMouse3rdPersonE:byte
 extern _ZN7CCamera20m_fMouseAccelHorzntlE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CIdleCam7ProcessEv:near
 extern _ZNK12CTaskManager13GetActiveTaskEv:near
 extern _ZNK16CPedIntelligence11GetTaskSwimEv:near
@@ -806,7 +806,7 @@ mov dword ptr [ecx + 4], eax
 fstp dword ptr [esp + 070h]
 mov edx, dword ptr [esp + 070h]
 mov dword ptr [ecx + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 05Ch]
 fsub dword ptr [edi + 01E4h]
 mov ebx, dword ptr [esp + 048h]

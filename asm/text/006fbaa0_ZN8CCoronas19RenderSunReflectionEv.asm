@@ -15,7 +15,7 @@ extern _Z9RwIm3DEndv:near
 extern _ZN10CTimeCycle13m_VectorToSunE:byte
 extern _ZN10CTimeCycle20m_CurrentStoredValueE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather4WindE:byte
 extern _ZN8CWeather9FoggynessE:byte
 extern __ftol2:near
@@ -262,7 +262,7 @@ lea ecx, [esp + 034h]
 mov dword ptr [esp + 03Ch], 0
 fadd dword ptr ds:[unk_858b1c]
 fstp dword ptr [esp + 030h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 038h]
 mov edx, dword ptr [esp + 030h]
 fmul dword ptr ds:[unk_858ca4]

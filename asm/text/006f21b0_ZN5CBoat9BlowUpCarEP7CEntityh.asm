@@ -22,7 +22,7 @@ extern _ZN7CObject12RefModelInfoEi:near
 extern _ZN7CObject14nNoTempObjectsE:byte
 extern _ZN7CObjectC2Ev:near
 extern _ZN7CObjectnwEj:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle17KillPedsInVehicleEv:near
 extern _ZN8CVehicle22ChangeLawEnforcerStateEh:near
 extern _eh_handler_6f21b0:near
@@ -290,7 +290,7 @@ lea ecx, [esp + 010h]
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [ebx + 014h]
 fld dword ptr [ecx + 028h]
 fcomp dword ptr ds:[fZero]

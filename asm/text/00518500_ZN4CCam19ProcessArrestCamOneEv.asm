@@ -16,7 +16,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
 extern _ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CMessages13AddBigMessageEPtjt:near
 extern _ZNK12CTaskManager20FindActiveTaskByTypeEi:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -308,7 +308,7 @@ mov ecx, edi
 fstp dword ptr [esp + 044h]
 mov eax, dword ptr [esp + 044h]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea esi, [ebp + 01B4h]
 mov dword ptr [esp + 03Ch], 0
 mov edx, dword ptr [esp + 03Ch]
@@ -327,7 +327,7 @@ mov dword ptr [ecx + 8], edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 054h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea ecx, [esp + 058h]
 push ecx
@@ -739,7 +739,7 @@ fstp dword ptr [esp + 044h]
 mov edx, dword ptr [esp + 044h]
 mov dword ptr [ecx + 4], eax
 mov dword ptr [ecx + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [ebp + 01B4h]
 mov ecx, eax
 mov dword ptr [esp + 048h], 0
@@ -758,7 +758,7 @@ mov dword ptr [ecx + 8], edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr ds:[unk_b6ec58]
 cmp eax, 6
 je short loc_518d5b
@@ -891,7 +891,7 @@ mov ecx, dword ptr [esp + 050h]
 mov dword ptr [eax + 8], ecx
 mov ecx, esi
 mov dword ptr [ebp + 0198h], edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [ebp + 01B4h]
 mov ecx, edi
 mov edx, eax
@@ -909,7 +909,7 @@ mov dword ptr [esp + 058h], edi
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 03Ch]
 fmul dword ptr ds:[unk_8cc7fc]
 mov eax, esi
@@ -944,7 +944,7 @@ mov dword ptr [eax + 4], edx
 mov dword ptr [eax + 8], ecx
 mov ecx, esi
 mov dword ptr [ebp + 0198h], edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi]
 fmul dword ptr ds:[unk_858b8c]
 mov edx, dword ptr ds:[unk_b6f980]
@@ -1075,7 +1075,7 @@ mov ecx, edi
 fstp dword ptr [esp + 050h]
 mov eax, dword ptr [esp + 050h]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea esi, [ebp + 01B4h]
 mov dword ptr [esp + 048h], 0
 mov edx, dword ptr [esp + 048h]
@@ -1094,7 +1094,7 @@ mov dword ptr [ecx + 8], edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push edi
 lea ecx, [esp + 040h]
 push ecx

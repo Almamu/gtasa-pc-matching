@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "../../plcore/baerr.h"
+
 /* _rxHeapInitialSize (4096) and _rxPipelineMaxNodes (64) are only declared, in rwcore.h, as a C definition has the asm
  * label's own name and the build would have two of it. The asm has the same values. */
 
@@ -15,6 +17,8 @@ RxHeap *_rxHeapGlobal = NULL;
 extern RwInt32 _rxPipesFreeListBlockSize;
 extern RwInt32 _rxPipesFreeListPreallocBlocks;
 RwFreeList _rxPipesFreeList;
+
+RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);
 
 RwBool _rxPipelineClose(void)
 {
@@ -497,4 +501,102 @@ RxCluster *RxClusterSetAttributes(RxCluster *cluster, RwUInt32 attributes)
     }
 
     return result;
+}
+
+RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset)
+{
+    RxPipelineNode *node;
+
+    if (heapReset)
+    {
+        if (_rxHeapGlobal->dirty)
+        {
+            _rxHeapReset(_rxHeapGlobal);
+        }
+    }
+
+    _rxExecCtxGlobal.exitCode = TRUE;
+    _rxExecCtxGlobal.pipeline = pipeline;
+    _rxExecCtxGlobal.params.dataParam = data;
+    _rxExecCtxGlobal.params.heap = RxHeapGetGlobalHeap();
+
+    pipeline->embeddedPacketState = rxPKST_PACKETLESS;
+
+    node = &pipeline->nodes[0];
+
+    {
+        const RxNodeDefinition *nodeDef = node->nodeDef;
+        RwUInt32 exitCode = nodeDef->nodeMethods.nodeBody(node, &_rxExecCtxGlobal.params);
+
+        /* FAKEMATCH (#446): Android stores FALSE; the original compares the result with the edi that holds 0 and
+         * stores that, which cl does only when the store is the result itself */
+        if (!exitCode)
+        {
+            _rxExecCtxGlobal.exitCode = exitCode;
+        }
+
+        if (pipeline->embeddedPacketState > rxPKST_UNUSED)
+        {
+            pipeline->embeddedPacketState = rxPKST_INUSE;
+            _rxPacketDestroy(pipeline->embeddedPacket);
+        }
+    }
+
+    _rxExecCtxGlobal.pipeline = NULL;
+    _rxExecCtxGlobal.params.dataParam = NULL;
+    _rxExecCtxGlobal.params.heap = NULL;
+
+    if (!_rxExecCtxGlobal.exitCode)
+    {
+        return NULL;
+    }
+
+    return pipeline;
+}
+
+RxPipeline *RxPipelineCreate(void)
+{
+    RxPipeline *pipeline;
+
+    pipeline = (RxPipeline *)RwFreeListAlloc(RXPIPELINEGLOBAL(pipesFreeList), rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
+
+    if (pipeline != NULL)
+    {
+        memset(pipeline, 0, sizeof(RxPipeline));
+        pipeline->locked = FALSE;
+
+        return pipeline;
+    }
+
+    RWERRORCORE((E_RW_NOMEM, sizeof(RxPipeline)));
+    return NULL;
+}
+
+void _rxPipelineDestroy(RxPipeline *Pipeline)
+{
+    if (Pipeline != NULL)
+    {
+        RwUInt32 i, numNodes;
+        RxPipelineNode *Node;
+
+        Node = Pipeline->nodes;
+
+        numNodes = Pipeline->numNodes;
+        for (i = 0; i < numNodes; i++)
+        {
+            PipelineNodeDestroy(Node, Pipeline);
+            Node++;
+        }
+
+        Pipeline->nodes = NULL;
+
+        if (Pipeline->superBlock != NULL)
+        {
+            RwFree(Pipeline->superBlock);
+            Pipeline->superBlock = NULL;
+            Pipeline->superBlockSize = 0;
+        }
+
+        RwFreeListFree(RXPIPELINEGLOBAL(pipesFreeList), Pipeline);
+    }
 }

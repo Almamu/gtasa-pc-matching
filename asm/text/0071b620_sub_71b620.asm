@@ -7,7 +7,7 @@ extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN6CGlass11aGlassPanesE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _rand:near
 extern fOne:byte
@@ -260,7 +260,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 054h]
 mov dword ptr [esp + 05Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 fmul dword ptr [ebx*8 + unk_c71b30]
 mov eax, dword ptr [esp + 054h]
@@ -353,7 +353,7 @@ fstp dword ptr [esp + 080h]
 mov ecx, dword ptr [esp + 080h]
 mov dword ptr [esp + 068h], ecx
 lea ecx, [esp + 060h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 060h]
 fmul dword ptr [esp + 0F8h]
 fld dword ptr [esp + 064h]

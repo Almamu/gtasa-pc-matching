@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK10CColSphere12IntersectRayERK7CVectorS2_RS0_S3_:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern fMinusOne:byte
@@ -345,7 +345,7 @@ fstp dword ptr [esp + 028h]
 fld dword ptr [esp + 070h]
 fsub dword ptr [esp + 058h]
 fstp dword ptr [esp + 02Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 050h]
 mov edx, dword ptr [esp + 054h]
 mov eax, dword ptr [esp + 058h]
@@ -582,7 +582,7 @@ fnstsw ax
 test ah, 044h
 jnp near ptr loc_5f5a1f
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [ebp]
 mov edx, dword ptr [ebp + 4]
 mov eax, dword ptr [ebp + 8]
@@ -626,7 +626,7 @@ fstp dword ptr [esp + 018h]
 mov ecx, dword ptr [esp + 018h]
 mov dword ptr [esp + 02Ch], ecx
 lea ecx, [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 054h]
 fmul dword ptr [esp + 0A8h]
 fld dword ptr [esp + 058h]
@@ -1397,7 +1397,7 @@ fstp dword ptr [esp + 030h]
 fld dword ptr [edi]
 fsub dword ptr [esp + 014h]
 fstp dword ptr [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr ds:[unk_858b8c]
 mov eax, dword ptr [esp + 080h]
@@ -1598,7 +1598,7 @@ fstp dword ptr [esp + 030h]
 fld dword ptr [edi]
 fsub dword ptr [esp + 014h]
 fstp dword ptr [esp + 034h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 fmul dword ptr ds:[unk_858b8c]
 mov eax, dword ptr [esp + 080h]

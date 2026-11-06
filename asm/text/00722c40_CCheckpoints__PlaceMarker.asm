@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z15FindPlayerCoorsi:near
 extern _Z23FindPlayerCentreOfWorldi:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _raceCheckpoints:byte
 extern unk_858ca0:byte
 extern unk_c7f15c:byte
@@ -349,7 +349,7 @@ fstp dword ptr [ecx + 4]
 fld dword ptr [ecx + 8]
 fsub dword ptr [eax + 8]
 fstp dword ptr [ecx + 8]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_722fa9:
 pop edi
 mov eax, esi

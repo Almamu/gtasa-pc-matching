@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
 extern _Z13RwFrameGetLTMP7RwFrame:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern fOne:byte
 extern fZero:byte
@@ -163,9 +163,9 @@ mov dword ptr [esp + 044h], ecx
 lea ecx, [esp + 030h]
 mov dword ptr [esp + 03Ch], edx
 mov dword ptr [esp + 040h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 044h]
 fmul dword ptr [esp + 038h]
 fld dword ptr [esp + 030h]

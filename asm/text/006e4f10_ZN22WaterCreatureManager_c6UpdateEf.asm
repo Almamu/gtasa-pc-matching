@@ -13,7 +13,7 @@ extern _ZN6List_c10RemoveItemEP10ListItem_c:near
 extern _ZN6List_c11GetNumItemsEv:near
 extern _ZN6List_c7AddItemEP10ListItem_c:near
 extern _ZN7CObject14nNoTempObjectsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern fOne:byte
 extern random:near
@@ -91,7 +91,7 @@ fmul dword ptr ds:[unk_858c7c]
 db 0DCh,0C0h ; fadd st(0), st(0)
 fsub dword ptr ds:[fOne]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 call near ptr _rand
 mov dword ptr [esp + 014h], eax
 fild dword ptr [esp + 014h]

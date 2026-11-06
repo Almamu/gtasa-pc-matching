@@ -11,7 +11,7 @@ extern _ZN6CPools14ms_pObjectPoolE:byte
 extern _ZN6CStats13IncrementStatEtf:near
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon13ms_bTakePhotoE:byte
 extern _ZN7CWeapon26ms_bPhotographHasBeenTakenE:byte
 extern _ZN8CPickups12PictureTakenEv:near
@@ -215,7 +215,7 @@ fsub dword ptr [esp + 01Ch]
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr ds:[unk_858ce8]
 fstp dword ptr [esp + 010h]

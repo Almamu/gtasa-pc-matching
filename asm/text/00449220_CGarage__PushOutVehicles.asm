@@ -8,7 +8,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CEntity11GetColModelEv:near
 extern _ZN7CGarage18IsEntityTouching3DEP7CEntity:near
 extern _ZN7CGarage19IsPointInsideGarageE7CVectorf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern unk_858b38:byte
 extern unk_858b8c:byte
@@ -118,7 +118,7 @@ fmul dword ptr ds:[unk_858b8c]
 fsubr dword ptr [eax + 4]
 mov dword ptr [esp + 024h], 0
 fstp dword ptr [esp + 020h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fmul dword ptr ds:[unk_858b38]
 fld dword ptr [esp + 020h]

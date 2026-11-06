@@ -18,7 +18,7 @@ extern _ZN6CWorld13pIgnoreEntityE:byte
 extern _ZN7CEntity11GetColModelEv:near
 extern _ZN7CEntity13UpdateRpHAnimEv:near
 extern _ZN7CEntity13UpdateRwFrameEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK8CVehicle20GetVehicleAppearanceEv:near
@@ -203,7 +203,7 @@ mov dword ptr [esp + 030h], edx
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 02Ch]
 mov dword ptr [esp + 034h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 030h]
 mov edx, dword ptr [esp + 02Ch]
 push ecx
@@ -550,7 +550,7 @@ mov dword ptr [eax + 4], ecx
 mov edx, dword ptr [edx + 8]
 mov ecx, ebx
 mov dword ptr [eax + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ebp, dword ptr [esi + 021Ch]
 mov eax, dword ptr [ebp + 014h]
 test eax, eax
@@ -573,7 +573,7 @@ mov dword ptr [edx + 4], eax
 mov ecx, dword ptr [ecx + 8]
 mov dword ptr [edx + 8], ecx
 mov ecx, edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov al, byte ptr [esp + 048h]
 test al, al
 je short loc_521469
@@ -606,7 +606,7 @@ mov dword ptr [edx + 8], eax
 loc_521487:
 add esp, 0Ch
 mov ecx, edi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esi + 021Ch]
 call near ptr _ZNK8CVehicle20GetVehicleAppearanceEv
 cmp eax, 2

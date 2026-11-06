@@ -14,7 +14,7 @@ extern _ZN25CTaskComplexKillPedOnFoot18CreateFirstSubTaskEP4CPed:near
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN5CTasknwEj:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_62b840:near
 extern fZero:byte
 extern sub_5f1c40:near
@@ -119,7 +119,7 @@ fld dword ptr [eax + 8]
 fsub dword ptr [ecx + 8]
 lea ecx, [esp + 0Ch]
 fstp dword ptr [esp + 014h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [edi + 014h]
 fld dword ptr [esp + 014h]
 fmul dword ptr [eax + 018h]

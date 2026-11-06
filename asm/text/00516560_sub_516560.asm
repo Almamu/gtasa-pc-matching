@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z11Multiply3x3RK7CVectorRK7CMatrix:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN11CHandShaker7ProcessEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 extern gHandShaker:byte
 extern unk_b6ed40:byte
@@ -275,7 +275,7 @@ mov eax, dword ptr [esp + 03Ch]
 add esp, 0Ch
 mov ecx, esi
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 0Ch]
 fsin
 lea edi, [ebx + 01B4h]
@@ -298,7 +298,7 @@ mov dword ptr [ecx + 8], edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea ecx, [esp + 014h]
 push ecx
@@ -339,7 +339,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 014h]
 push eax

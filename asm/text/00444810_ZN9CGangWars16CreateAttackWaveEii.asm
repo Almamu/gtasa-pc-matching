@@ -41,7 +41,7 @@ extern _ZN6CRadar16ChangeBlipColourEij:near
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
 extern _ZN6CWorld3AddEP7CEntity:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl25GenerateCarCreationCoors2E7CVectorfffbffPS0_P12CNodeAddressS3_Pfbb:near
 extern _ZN8CCarCtrl31GenerateOneEmergencyServicesCarEj7CVector:near
 extern _ZN8CCarCtrl34SetUpDriverAndPassengersForVehicleEP8CVehicleiibbi:near
@@ -419,7 +419,7 @@ fstp dword ptr [esp + 038h]
 mov dword ptr [esp + 094h], edx
 mov dword ptr [esp + 040h], 0
 fstp dword ptr [esp + 03Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 038h]
 mov esi, dword ptr [esp + 0E0h]
 fmul dword ptr ds:[unk_858f08]

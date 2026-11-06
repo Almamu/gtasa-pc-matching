@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CVector__MagnitudeSqr:near
 extern CVector__Sub:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern fZero:byte
 extern unk_86d9c0:byte
 public CTask_86D994__m18
@@ -85,7 +85,7 @@ fnstsw ax
 test ah, 5
 jp short loc_621f14
 lea ecx, [esp + 0Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 010h]
 mov ecx, dword ptr [eax + 014h]
 test ecx, ecx

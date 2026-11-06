@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern dummy_699F00:near
 extern sub_699ff0:near
 extern unk_858ee8:byte
@@ -201,7 +201,7 @@ fsub dword ptr [eax]
 mov dword ptr [esp + 014h], 0
 fstp dword ptr [esp + 0Ch]
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 0Ch]
 mov eax, dword ptr [esi + 014h]
 test eax, eax

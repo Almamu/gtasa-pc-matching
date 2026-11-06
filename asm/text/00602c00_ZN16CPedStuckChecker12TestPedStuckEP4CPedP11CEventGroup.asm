@@ -15,7 +15,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly:near
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
@@ -440,7 +440,7 @@ lea ecx, [esp + 018h]
 fstp dword ptr [esp + 018h]
 mov dword ptr [esp + 01Ch], eax
 mov dword ptr [esp + 020h], 03F800000h
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esi + 014h]
 cmp eax, ebx
 je short loc_603077

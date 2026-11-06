@@ -8,7 +8,7 @@ extern TempBufferVerticesStored:byte
 extern _RwEngineInstance:byte
 extern _ZN13CBrightLights23RenderOutGeometryBufferEv:near
 extern _ZN7CClouds15SetUpOneSkyPolyE7CVectorS0_S0_S0_hhhhhh:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather9FoggynessE:byte
 extern __ftol2:near
 extern fOne:byte
@@ -69,7 +69,7 @@ fstp dword ptr [esp + 030h]
 loc_714695:
 lea ecx, [esp + 02Ch]
 mov dword ptr [esp + 034h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 02Ch]
 mov ecx, dword ptr [esp + 030h]
 fchs

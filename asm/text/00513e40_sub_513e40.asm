@@ -8,7 +8,7 @@ extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN4CPed14GetWeaponSkillEv:near
 extern _ZN5CDraw15ms_fAspectRatioE:byte
 extern _ZN6CWorld7PlayersE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon38FindNearestTargetEntityWithScreenCoorsEfff7CVectorPfS1_:near
 extern unk_8631d4:byte
 extern unk_b7cf28:byte
@@ -164,7 +164,7 @@ mov eax, dword ptr [esp + 018h]
 mov dword ptr [edx + 4], eax
 mov eax, dword ptr [esp + 01Ch]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 pop edi
 pop esi
 mov eax, ebp

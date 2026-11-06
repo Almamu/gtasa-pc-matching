@@ -1,7 +1,6 @@
 #include <rwcore.h>
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-void FrameSyncHierarchyLTMRecurse(RwFrame *frame, RwInt32 flags)
+static void FrameSyncHierarchyLTMRecurse(RwFrame *frame, RwInt32 flags)
 {
     while (frame)
     {

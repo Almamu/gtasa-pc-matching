@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _rand:near
 extern fVehicleLODDistance:byte
 extern fZero:byte
@@ -83,7 +83,7 @@ test ah, 5
 db 0Fh,08Ah,088h,01h,00h,00h ; jp 0x429508
 push edi
 lea ecx, [esp + 0Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 014h]
 mov ecx, dword ptr [ebx + 014h]
 fmul dword ptr [ecx + 018h]

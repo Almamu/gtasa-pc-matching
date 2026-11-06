@@ -8,7 +8,7 @@ extern TheCamera:byte
 extern _Z24RwCameraSetNearClipPlaneP8RwCameraf:near
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN6CWorld13pIgnoreEntityE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CPedIntelligence11GetTaskHoldEb:near
 extern _ZNK16CPedIntelligence11GetTaskSwimEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
@@ -311,7 +311,7 @@ mov dword ptr [eax + 4], ecx
 mov edx, dword ptr [edx + 8]
 mov ecx, ebp
 mov dword ptr [eax + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [edi + 021Ch]
 cmp dword ptr [ecx + 0590h], 5
 jne short loc_5209a0
@@ -492,7 +492,7 @@ faddp st(1), st(0)
 fsubr dword ptr [edi + 01A4h]
 fadd dword ptr ds:[unk_858c24]
 fstp dword ptr [edi + 01A4h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr ds:[unk_8cce4c]
 fadd dword ptr ds:[unk_b6f0fc]
 fld dword ptr ds:[unk_858cc8]

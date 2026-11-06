@@ -8,7 +8,7 @@ extern _ZN10CStreaming12RequestModelEii:near
 extern _ZN12CAnimManager15AddAnimBlockRefEi:near
 extern _ZN12CAnimManager18RemoveAnimBlockRefEi:near
 extern _ZN12CAnimManager22GetAnimationBlockIndexEPKc:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern aGangs:byte
@@ -54,7 +54,7 @@ fld dword ptr [eax + 4]
 fsub dword ptr [edi + 4]
 mov dword ptr [esp + 014h], 0
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 010h]
 mov ecx, dword ptr [esp + 0Ch]
 push 0

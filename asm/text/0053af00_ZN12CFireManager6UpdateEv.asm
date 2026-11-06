@@ -12,7 +12,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CTimer30m_snPreviousTimeInMillisecondsE:byte
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
 extern _ZN7CReplay4ModeE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern __ftol2:near
@@ -194,7 +194,7 @@ fsub dword ptr [eax]
 fstp dword ptr [esp + 040h]
 fstp dword ptr [esp + 044h]
 fstp dword ptr [esp + 048h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr ds:[unk_b6f03c]
 test eax, eax
 je short loc_53b08b
@@ -680,7 +680,7 @@ fsub dword ptr [esp + 018h]
 fstp dword ptr [esp + 050h]
 fstp dword ptr [esp + 054h]
 fstp dword ptr [esp + 058h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 050h]
 movzx eax, byte ptr ds:[unk_8ccff2]
 fmul dword ptr ds:[unk_859028]
@@ -792,7 +792,7 @@ lea ecx, [esp + 034h]
 mov dword ptr [esp + 034h], edx
 mov dword ptr [esp + 038h], eax
 mov dword ptr [esp + 03Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 034h]
 db 0DCh,0C0h ; fadd st(0), st(0)
 push 0

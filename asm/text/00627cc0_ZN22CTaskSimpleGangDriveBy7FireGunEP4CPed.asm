@@ -14,7 +14,7 @@ extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN4CPed10DoGunFlashEib:near
 extern _ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -247,7 +247,7 @@ mov dword ptr [esp + 02Ch], ecx
 mov dword ptr [esp + 030h], edx
 loc_627ef8:
 lea ecx, [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [ebp + 02Ch]
 test eax, eax
 je short loc_627f1a

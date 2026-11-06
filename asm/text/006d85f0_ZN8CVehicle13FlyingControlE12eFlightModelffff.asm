@@ -25,7 +25,7 @@ extern _ZN4CPad20GetSteeringLeftRightEv:near
 extern _ZN4CPad8GetBrakeEv:near
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CEntity11GetColModelEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle18HeightAboveCeilingEf12eFlightModel:near
 extern _ZN8CWeather7WindDirE:byte
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
@@ -1701,7 +1701,7 @@ push ecx
 call near ptr CVector__Sub
 add esp, 018h
 lea ecx, [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 fmul dword ptr [esp + 040h]
 mov eax, dword ptr [esi + 0590h]
@@ -2079,7 +2079,7 @@ push eax
 lea ecx, [esp + 02Ch]
 call near ptr _vectorOpPlus
 lea ecx, [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ebp, dword ptr [esi + 0388h]
 fld dword ptr [ebp + 028h]
 mov edi, dword ptr [esi + 014h]

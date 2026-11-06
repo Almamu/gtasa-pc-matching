@@ -8,7 +8,7 @@ extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector:near
 extern _ZN6CWorld13pIgnoreEntityE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern __ftol2:near
 extern a5:byte
@@ -188,7 +188,7 @@ mov edx, dword ptr [esp + 034h]
 mov dword ptr [ecx + 8], edx
 loc_512ca0:
 mov ecx, esi
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esp + 02Ch], 0
 mov eax, dword ptr [esp + 02Ch]
 mov dword ptr [esp + 014h], eax
@@ -212,7 +212,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 020h]
 mov dword ptr [esp + 028h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [esp + 024h]
 push eax
@@ -227,7 +227,7 @@ mov edx, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 014h]
 mov dword ptr [esp + 01Ch], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [ebx + 01A4h]
 mov edx, dword ptr [ebx + 01A0h]
 push 0

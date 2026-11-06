@@ -9,7 +9,7 @@ extern _RwEngineInstance:byte
 extern _Z15RwIm3DTransformP18RxObjSpace3DVertexjP11RwMatrixTagj:near
 extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern fOne:byte
 extern fZero:byte
@@ -370,7 +370,7 @@ fsub dword ptr [esp + 034h]
 fstp dword ptr [esp + 028h]
 fstp dword ptr [esp + 02Ch]
 fstp dword ptr [esp + 030h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 mov eax, dword ptr ds:[unk_b6f03c]
 test eax, eax
@@ -404,7 +404,7 @@ fstp dword ptr [esp + 060h]
 mov edx, dword ptr [esp + 060h]
 mov dword ptr [esp + 028h], eax
 mov dword ptr [esp + 030h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 fadd dword ptr [esp + 010h]
 mov eax, dword ptr ds:[unk_b6f03c]
@@ -438,7 +438,7 @@ fstp dword ptr [esp + 060h]
 mov edx, dword ptr [esp + 060h]
 mov dword ptr [esp + 028h], eax
 mov dword ptr [esp + 030h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 mov eax, dword ptr [esp + 034h]
 fadd dword ptr [esp + 01Ch]

@@ -80,7 +80,7 @@ extern _ZN6CWorld19FindGroundZForCoordEff:near
 extern _ZN6CWorld3AddEP7CEntity:near
 extern _ZN6CWorld6RemoveEP7CEntity:near
 extern _ZN6CWorld7PlayersE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical15AddToMovingListEv:near
 extern __CIacos:near
 extern __ftol2:near
@@ -488,7 +488,7 @@ fstp dword ptr [esp + 080h]
 fld dword ptr [esp + 038h]
 fsub dword ptr [esp + 024h]
 fstp dword ptr [esp + 084h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 0
 push 0
 push 0
@@ -1101,7 +1101,7 @@ mov dword ptr [esp + 074h], edx
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 070h]
 mov dword ptr [esp + 078h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 078h]
 fcomp qword ptr ds:[unk_85a310]
 mov eax, dword ptr [esp + 078h]
@@ -1137,7 +1137,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 0ACh]
 mov dword ptr [esp + 0B4h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 0B8h]
 push ecx
 lea edx, [esp + 0B0h]
@@ -1153,7 +1153,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 0A0h]
 mov dword ptr [esp + 0A8h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, edi
 mov edx, dword ptr [ecx]
 mov dword ptr [esp + 070h], edx

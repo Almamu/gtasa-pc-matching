@@ -2,11 +2,9 @@
 
 #define rwID_PIPELINEPLUGIN 0x0253F2F3
 
-// FAKEMATCH (#404): this and the four callbacks are static in Android, and aren't here only because the tools can't place
-// a static function, and break the link on a static global in a file that includes RenderWare's headers
-RwInt32 gPluginOffset = -1;
+static RwInt32 gPluginOffset = -1;
 
-void *PipelineConstructor(void *atomic, RwInt32 offset, RwInt32 size)
+static void *PipelineConstructor(void *atomic, RwInt32 offset, RwInt32 size)
 {
     if (gPluginOffset > 0)
     {
@@ -17,13 +15,13 @@ void *PipelineConstructor(void *atomic, RwInt32 offset, RwInt32 size)
     return atomic;
 }
 
-void *PipelineCopy(void *pDst, const void *pSrc, RwInt32 offset, RwInt32 size)
+static void *PipelineCopy(void *pDst, const void *pSrc, RwInt32 offset, RwInt32 size)
 {
     *(uint32 *)((RwUInt8 *)pDst + gPluginOffset) = *(const uint32 *)((const RwUInt8 *)pSrc + gPluginOffset);
     return pDst;
 }
 
-RwStream *PipelineStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset, RwInt32 size)
+static RwStream *PipelineStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset, RwInt32 size)
 {
     char *pipelineID = (char *)pData + gPluginOffset;
 
@@ -33,7 +31,7 @@ RwStream *PipelineStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt3
 }
 
 // unlike Android's, this build's gives the ID's size whatever it holds, and there's no write callback
-RwInt32 PipelineStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
+static RwInt32 PipelineStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
 {
     return sizeof(uint32);
 }

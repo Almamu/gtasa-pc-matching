@@ -10,7 +10,7 @@ extern _ZN7CMatrix10SetRotateYEf:near
 extern _ZN7CMatrix10SetRotateZEf:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9COccluder18ProcessLineSegmentEiiP15CActiveOccluder:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern _ZmlRK7CMatrixS1_:near
@@ -1069,7 +1069,7 @@ fstp dword ptr [esp + 01Ch]
 fld dword ptr [esp + 048h]
 fadd dword ptr [esp + 054h]
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 movsx eax, byte ptr [edi + 07Bh]
 fld dword ptr [esp + 010h]
 mov ecx, dword ptr [esp + 048h]
@@ -1371,7 +1371,7 @@ push eax
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 fmul dword ptr [esp + 054h]
 mov edx, dword ptr [esp + 010h]

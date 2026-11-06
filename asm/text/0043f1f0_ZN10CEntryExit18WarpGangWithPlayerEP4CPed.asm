@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CVector__Add:near
 extern _ZN16CPedIntelligence16FlushImmediatelyEb:near
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern _ZNK19CPedGroupMembership8IsLeaderEPK4CPed:near
@@ -211,7 +211,7 @@ fsub dword ptr [ecx + 4]
 lea ecx, [esp + 03Ch]
 mov dword ptr [esp + 044h], 0
 fstp dword ptr [esp + 040h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [esp + 040h]
 mov eax, dword ptr [esp + 03Ch]
 push 0

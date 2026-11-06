@@ -29,7 +29,7 @@ extern _ZN7CMatrix16SetTranslateOnlyEfff:near
 extern _ZN7CMatrix6AttachEP11RwMatrixTagb:near
 extern _ZN7CMatrix6UpdateEv:near
 extern _ZN7CMatrixD2Ev:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CShadows21StoreShadowForVehicleEP8CVehicle12VEH_SHD_TYPE:near
 extern _ZN8CVehicle14DoBoatSplashesEf:near
 extern _ZN8CVehicle20SetComponentRotationEP7RwFrameifb:near
@@ -398,7 +398,7 @@ fstp dword ptr [esp + 024h]
 fld dword ptr [esp + 028h]
 fsub dword ptr [esp + 0A8h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_6c97ab:
 fld dword ptr ds:[unk_871914]
 push ecx
@@ -507,7 +507,7 @@ fstp dword ptr [esp + 024h]
 fld dword ptr [esp + 028h]
 fsub dword ptr [esp + 0A8h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_6c9956:
 fld dword ptr ds:[unk_87191c]
 push ecx
@@ -682,7 +682,7 @@ fstp dword ptr [esp + 024h]
 fld dword ptr [esp + 028h]
 fsub dword ptr [esp + 0A8h]
 fstp dword ptr [esp + 028h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_6c9be3:
 fld dword ptr ds:[unk_871918]
 lea edx, [esp + 020h]

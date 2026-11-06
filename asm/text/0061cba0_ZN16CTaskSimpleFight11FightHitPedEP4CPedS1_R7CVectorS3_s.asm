@@ -12,7 +12,7 @@ extern _ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij:near
 extern _ZN23CAEPedWeaponAudioEntity13AddAudioEventEi:near
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN4Fx_c8AddBloodER7CVectorS1_if:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi:near
 extern _ZNK12CTaskManager13GetActiveTaskEv:near
 extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
@@ -410,7 +410,7 @@ fsub dword ptr [eax]
 fstp dword ptr [esp + 010h]
 fstp dword ptr [esp + 014h]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, ebx
 call near ptr _ZNK4CPed7IsAliveEv
 test al, al

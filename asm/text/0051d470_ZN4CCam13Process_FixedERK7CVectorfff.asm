@@ -8,7 +8,7 @@ extern _Z12CrossProductRK7CVectorS1_:near
 extern _Z17FindPlayerVehicleib:near
 extern _ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector:near
 extern _ZN6CWorld13pIgnoreEntityE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern a5:byte
 extern gAllowScriptedFixedCameraCollision:byte
@@ -74,7 +74,7 @@ mov dword ptr [edx + 4], eax
 fstp dword ptr [esp + 01Ch]
 mov eax, dword ptr [esp + 01Ch]
 mov dword ptr [edx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, ebp
 mov eax, dword ptr [edx]
 lea ecx, [edi + 0148h]
@@ -106,7 +106,7 @@ fstp dword ptr [esi + 4]
 fld dword ptr [edi + 0174h]
 fadd dword ptr [esi + 8]
 fstp dword ptr [esi + 8]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push esi
 lea eax, [edi + 0190h]
 push eax
@@ -115,7 +115,7 @@ push edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 02Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [edi + 0190h]
 push eax
 lea eax, [esp + 030h]

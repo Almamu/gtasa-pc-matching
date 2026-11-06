@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN17ProcSurfaceInfo_c9AddObjectE7CVectorS0_h:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern _rand:near
 extern _srand:near
@@ -261,7 +261,7 @@ fmul dword ptr [edi + 8]
 call near ptr __ftol2
 lea ecx, [esp + 02Ch]
 mov dword ptr [esp + 028h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fild dword ptr [esp + 014h]
 fstp dword ptr [esp + 010h]
 fild dword ptr [esp + 024h]
@@ -484,7 +484,7 @@ fstp dword ptr [esp + 060h]
 fld dword ptr [esp + 058h]
 fadd dword ptr [esp + 07Ch]
 fstp dword ptr [esp + 064h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 02Ch]
 xor ecx, ecx
 mov cl, byte ptr [esi + 047h]

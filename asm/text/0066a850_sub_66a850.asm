@@ -9,7 +9,7 @@ extern _Z13FindPlayerPedi:near
 extern _ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih:near
 extern _ZN4CPad6GetPadEi:near
 extern _ZN7CEntity13GetIsOnScreenEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager16GetTaskSecondaryEi:near
 extern aTaskavoidothped:byte
 extern g_ikChainMan:byte
@@ -99,7 +99,7 @@ fnstsw ax
 test ah, 041h
 jne near ptr loc_66aa0d
 lea ecx, [esp + 01Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 024h]
 mov ecx, dword ptr [edi + 014h]
 fmul dword ptr [ecx + 018h]

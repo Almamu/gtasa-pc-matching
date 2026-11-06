@@ -16,7 +16,7 @@ extern _ZN10CTimeCycle17GetAmbientRed_ObjEv:near
 extern _ZN10CTimeCycle18GetAmbientBlue_ObjEv:near
 extern _ZN10CTimeCycle19GetAmbientGreen_ObjEv:near
 extern _ZN10CTimeCycle19m_vecDirnLightToSunE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas10LightsMultE:byte
 extern _ZN8CWeather14LightningFlashE:byte
 extern pAmbient:byte
@@ -129,7 +129,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 014h
 lea ecx, [esp + 01Ch]
 mov dword ptr [esp + 024h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 010h]
 push ecx
 lea edx, [esp + 020h]

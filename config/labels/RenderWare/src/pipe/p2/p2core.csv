@@ -18,6 +18,9 @@ _RxPipelineNodeForAllConnectedOutputs,__placed_f8055f0,0
 _RxPipelineNodeGetPipelineCluster,__placed_f805680,0
 _RxPipelineNodeSendConfigMsg,__placed_f8055d0,0
 _RxPipelineSetFreeListCreateParams,__placed_f804fc0,0
+_Z16RxPipelineCreatev,__placed_f8057b0,0
+_Z17RxPipelineExecuteP10RxPipelinePvi,__placed_f805710,0
+_Z18_rxPipelineDestroyP10RxPipeline,__placed_f805820,0
 __rwPipelineCheckForTramplingOfNodePrivateSpace,__placed_f805670,0
 __rxPipelineClose,__placed_f804f60,0
 __rxPipelineOpen,__placed_f804fe0,0
@@ -61,3 +64,11 @@ loc_8056be,__placed_f8056b0,14
 loc_8056d2,__placed_f8056c0,18
 loc_8056ee,__placed_f8056e0,14
 loc_805702,__placed_f8056f0,18
+loc_80572f,__placed_f805710,31
+loc_805776,__placed_f805710,102
+loc_80578f,__placed_f805710,127
+loc_8057eb,__placed_f8057b0,59
+loc_805837,__placed_f805820,23
+loc_805848,__placed_f805820,40
+loc_805874,__placed_f805820,84
+loc_80588d,__placed_f805820,109

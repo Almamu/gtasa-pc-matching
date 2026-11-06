@@ -53,7 +53,7 @@ extern _ZN7CCamera13SetFadeColourEhhh:near
 extern _ZN7CCamera13SetMotionBlurEiiiii:near
 extern _ZN7CCamera4FadeEfs:near
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl22CountDownToCarsAtStartE:byte
 extern _ZN8CCarCtrl27ClearInterestingVehicleListEv:near
 extern _ZN8CGarages29CloseHideOutGaragesBeforeSaveEv:near
@@ -1268,7 +1268,7 @@ fstp dword ptr [esp + 040h]
 mov eax, dword ptr [esp + 040h]
 mov dword ptr [esp + 030h], edx
 mov dword ptr [esp + 034h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov edx, dword ptr [esp + 02Ch]
 mov eax, dword ptr [esp + 030h]
 sub esp, 0Ch

@@ -26,7 +26,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CTimer30m_snPreviousTimeInMillisecondsE:byte
 extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CVehicle14ProcessWeaponsEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern _rand:near
@@ -621,7 +621,7 @@ fstp dword ptr [esp + 060h]
 mov ecx, dword ptr [esp + 060h]
 mov dword ptr [esp + 054h], ecx
 lea ecx, [esp + 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 04Ch]
 fmul dword ptr ds:[unk_858b3c]
 mov edx, dword ptr [esp + 034h]

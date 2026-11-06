@@ -13,7 +13,7 @@ extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
 extern _ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
 extern __ftol2:near
@@ -87,7 +87,7 @@ lea ecx, [esp + 028h]
 fstp dword ptr [esp + 040h]
 mov edx, dword ptr [esp + 040h]
 mov dword ptr [esp + 030h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 028h]
 fmul dword ptr ds:[unk_858b3c]
 xor ebx, ebx
@@ -164,7 +164,7 @@ fsub dword ptr [esp + 0430h]
 fstp dword ptr [esp + 048h]
 fstp dword ptr [esp + 04Ch]
 fstp dword ptr [esp + 050h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 048h]
 fmul dword ptr [esp + 028h]
 fld dword ptr [esp + 04Ch]
@@ -237,7 +237,7 @@ mov dword ptr [esp + 0104h], 03F800000h
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 090h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 034h]
 push eax
 lea ecx, [esp + 094h]
@@ -247,7 +247,7 @@ push edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 0CCh]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fild dword ptr [esp + 010h]
 fmul dword ptr ds:[unk_8717b4]
 fld st(0)
@@ -424,7 +424,7 @@ mov edx, dword ptr [esp + 050h]
 mov dword ptr [esp + 07Ch], ecx
 lea ecx, [esp + 078h]
 mov dword ptr [esp + 080h], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 078h]
 fmul dword ptr ds:[unk_858628]
 fld dword ptr [esp + 07Ch]
@@ -479,7 +479,7 @@ fstp dword ptr [esp + 048h]
 fld dword ptr [esp + 01Ch]
 fsub dword ptr [esp + 0444h]
 fstp dword ptr [esp + 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 044h]
 fmul dword ptr [esp + 054h]
 fld dword ptr [esp + 04Ch]

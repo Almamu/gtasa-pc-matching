@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern pDirect:byte
 extern unk_c02cb0:byte
 extern unk_c02cb4:byte
@@ -45,7 +45,7 @@ mov dword ptr [esp + 8], edx
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 4]
 mov dword ptr [esp + 0Ch], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 4]
 mov edx, dword ptr [esp + 8]
 mov eax, dword ptr [esp + 0Ch]

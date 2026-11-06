@@ -7,7 +7,7 @@ extern _Pi:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CTimer30m_snPreviousTimeInMillisecondsE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _minusPi:byte
 extern _rand:near
@@ -114,7 +114,7 @@ fstp dword ptr [esp + 0Ch]
 fld dword ptr [esp + 070h]
 fsin
 fstp dword ptr [esp + 010h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 0Ch]
 fmul dword ptr ds:[unk_858b34]
 push 1

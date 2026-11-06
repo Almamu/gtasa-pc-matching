@@ -19,7 +19,7 @@ extern _ZN4Fx_c12GetFxQualityEv:near
 extern _ZN5CGame8currAreaE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN7CClouds5ms_vcE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather7WindDirE:byte
 extern __ftol2:near
 extern _vectorOpPlus:near
@@ -526,7 +526,7 @@ test ah, 044h
 jnp short loc_716944
 loc_71693b:
 lea ecx, [esp + 05Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_716944:
 mov ecx, esi
 mov edx, dword ptr [ecx]

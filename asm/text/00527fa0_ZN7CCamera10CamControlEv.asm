@@ -58,7 +58,7 @@ extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
 extern _ZN7CGarage19FindDoorsWithGarageEPP7CObjectS2_:near
 extern _ZN7CReplay4ModeE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZNK12CTaskManager16GetTaskSecondaryEi:near
 extern _ZNK12CTaskManager20FindActiveTaskByTypeEi:near
@@ -938,7 +938,7 @@ call near ptr CVector__Sub
 add esp, 0Ch
 lea ecx, [esp + 040h]
 mov dword ptr [esp + 048h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [esp + 04Ch]
 mov ax, word ptr [ecx + 4]
 test ax, ax
@@ -1216,7 +1216,7 @@ fstp st(0)
 add esp, 014h
 lea ecx, [esp + 07Ch]
 mov dword ptr [esp + 084h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr [esp + 074h]
 test eax, eax
 mov dword ptr [esp + 030h], 0
@@ -1348,7 +1348,7 @@ fstp dword ptr [esp + 01Ch]
 mov eax, dword ptr [esp + 01Ch]
 mov dword ptr [esp + 02Ch], eax
 mov dword ptr [esp + 02Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_5289e8:
 mov ecx, dword ptr ds:[unk_8ccf1c]
 push ecx
@@ -2078,7 +2078,7 @@ call near ptr CVector__Sub
 add esp, 0Ch
 lea ecx, [esp + 040h]
 mov dword ptr [esp + 048h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ax, word ptr [ebp + 4]
 test ax, ax
 movsx eax, ax
@@ -2369,7 +2369,7 @@ mov al, byte ptr [esp + 011h]
 test al, al
 je near ptr loc_5297d4
 lea ecx, [esp + 07Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 test edi, edi
 je near ptr loc_5297b5
 xor eax, eax
@@ -2479,7 +2479,7 @@ lea eax, [esp + 050h]
 jmp short loc_52983d
 loc_5297d4:
 lea ecx, [esp + 07Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 07Ch]
 push ecx
 lea edx, [esp + 028h]
@@ -2501,7 +2501,7 @@ mov dword ptr [esp + 050h], edx
 jmp short loc_529858
 loc_529817:
 lea ecx, [esp + 07Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 07Ch]
 push eax
 lea ecx, [esp + 028h]
@@ -2719,7 +2719,7 @@ fstp dword ptr [esp + 02Ch]
 mov eax, dword ptr [esp + 02Ch]
 mov dword ptr [esp + 01Ch], eax
 mov dword ptr [esp + 01Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 loc_529b26:
 mov ecx, dword ptr ds:[unk_8ccf10]
 push ecx
@@ -4075,7 +4075,7 @@ call near ptr CVector__Sub
 add esp, 0Ch
 lea ecx, [esp + 014h]
 mov dword ptr [esp + 01Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push 03F800000h
 push 03A83126Fh
 mov dword ptr [esp + 01Ch], 03A83126Fh

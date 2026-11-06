@@ -2,8 +2,7 @@
 
 #define RWERRORGLOBAL(var) (RWPLUGINOFFSET(rwErrorGlobals, RwEngineInstance, errorModule.globalsOffset)->var)
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwModuleInfo errorModule;
+static RwModuleInfo errorModule;
 
 void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size)
 {

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager20FindActiveTaskByTypeEi:near
 extern _ZNK4CPed7IsAliveEv:near
 extern _ZNK4CPed8IsPlayerEv:near
@@ -63,7 +63,7 @@ lea ecx, [esp + 8]
 mov dword ptr [esp + 8], edx
 mov dword ptr [esp + 0Ch], eax
 mov dword ptr [esp + 010h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 0Ch]
 mov eax, dword ptr [esi + 014h]
 fmul dword ptr [eax + 014h]

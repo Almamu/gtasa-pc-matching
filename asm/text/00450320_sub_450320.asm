@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _radToDeg:byte
 extern fZero:byte
 extern unk_858c48:byte
@@ -145,7 +145,7 @@ fstp dword ptr [esp + 01Ch]
 mov edx, dword ptr [esp + 01Ch]
 mov dword ptr [esp + 010h], edx
 mov dword ptr [esp + 010h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 8]
 fchs
 pop esi

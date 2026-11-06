@@ -37,7 +37,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CTimer30m_snPreviousTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle:near
 extern _ZN8CCarCtrl26SwitchVehicleToRealPhysicsEP8CVehicle:near
 extern _ZN8CGeneral11GetATanOfXYEff:near
@@ -3624,14 +3624,14 @@ mov dword ptr [esp + 040h], eax
 add esp, 8
 lea ecx, [esp + 030h]
 mov dword ptr [esp + 038h], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 024h]
 push ecx
 mov ecx, esi
 call near ptr CPlaceable__getTopVector
 lea ecx, [esp + 024h]
 mov dword ptr [esp + 02Ch], 0
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push -1
 call near ptr _Z15FindPlayerSpeedi
 add esp, 4

@@ -2,8 +2,7 @@
 
 #include <stdio.h>
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwBool rwfexist(const RwChar *name)
+static RwBool rwfexist(const RwChar *name)
 {
     void *handle;
     RwBool fileExists;

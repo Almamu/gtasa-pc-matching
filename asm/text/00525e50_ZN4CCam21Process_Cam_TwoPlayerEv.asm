@@ -21,7 +21,7 @@ extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb:near
 extern _ZN6CWorld7PlayersE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __CIpow:near
 extern _minusPi:byte
 extern _twoPi:byte
@@ -732,7 +732,7 @@ mov dword ptr [esp + 03Ch], 03F800000h
 mov edx, dword ptr [esp + 03Ch]
 mov dword ptr [ecx + 4], eax
 mov dword ptr [ecx + 8], edx
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 push ebp
 lea eax, [esp + 050h]
 push edi
@@ -740,7 +740,7 @@ push eax
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 04Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 04Ch]
 push ecx
 lea edx, [esp + 044h]
@@ -755,7 +755,7 @@ mov dword ptr [ecx + 4], edx
 mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 mov dword ptr [ecx + 8], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov dword ptr [esi + 0B4h], 0428C0000h
 mov byte ptr [esi + 0Ah], 0
 pop edi

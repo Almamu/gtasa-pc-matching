@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CTimeCycle16m_bExtraColourOnE:byte
 extern _ZN10CTimeCycle19m_vecDirnLightToSunE:byte
 extern _ZN11CFileLoader8LoadLineEi:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CFileMgr6SetDirEPKc:near
 extern _ZN8CFileMgr8OpenFileEPKcS1_:near
 extern _ZN8CFileMgr9CloseFileEi:near
@@ -401,7 +401,7 @@ fstp st(0)
 fld qword ptr ds:[unk_86a6d0]
 fsin
 fstp dword ptr ds:[unk_b7cb1c]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 pop edi
 pop esi
 xor eax, eax

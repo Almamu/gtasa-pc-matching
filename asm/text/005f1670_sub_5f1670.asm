@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 public sub_5f1670
 public loc_5f16a3
 .text segment byte public use32 'CODE'
@@ -38,7 +38,7 @@ fstp dword ptr [esp + 020h]
 fld dword ptr [esi]
 fsub dword ptr [esp + 018h]
 fstp dword ptr [esp + 024h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 01Ch]
 mov edx, dword ptr [esp + 020h]
 fchs

@@ -17,7 +17,7 @@ extern _ZN21CAEVehicleAudioEntity13AddAudioEventEif:near
 extern _ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb:near
 extern _ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern _ZNK12CEventDamage10AffectsPedEP4CPed:near
 extern _ZNK25CTaskSimpleKillPedWithCar15DamageCarBonnetEPK4CPed:near
@@ -334,7 +334,7 @@ lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], eax
 fstp dword ptr [esp + 020h]
 fstp st(0)
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 010h]
 lea ecx, [esi + 044h]
 fmul dword ptr [esp + 020h]
@@ -492,7 +492,7 @@ mov dword ptr [esp + 048h], ecx
 lea ecx, [esp + 040h]
 mov dword ptr [esp + 040h], edx
 mov dword ptr [esp + 044h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov ecx, dword ptr [ebp + 8]
 fld dword ptr [ecx + 08Ch]
 fmul dword ptr ds:[unk_864f98]

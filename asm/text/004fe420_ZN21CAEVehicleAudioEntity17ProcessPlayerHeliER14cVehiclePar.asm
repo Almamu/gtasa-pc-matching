@@ -11,7 +11,7 @@ extern _ZN16CAEAudioHardware17IsSoundBankLoadedEts:near
 extern _ZN21CAEVehicleAudioEntity16GetAccelAndBrakeER14cVehicleParams:near
 extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _eh_handler_4fe420:near
 extern fMinusOne:byte
 extern fOne:byte
@@ -171,7 +171,7 @@ fstp dword ptr [esp + 040h]
 mov eax, dword ptr [esp + 040h]
 mov dword ptr [esp + 030h], edx
 mov dword ptr [esp + 034h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 030h]
 mov ecx, dword ptr [ebx + 010h]
 mov eax, dword ptr [ecx + 014h]

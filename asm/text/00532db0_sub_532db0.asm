@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _Z20RwFrameUpdateObjectsP7RwFrame:near
 extern _ZN10CPlaceable14AllocateMatrixEv:near
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CWeather7WindDirE:byte
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag:near
@@ -55,7 +55,7 @@ fstp dword ptr [esp + 014h]
 mov ecx, dword ptr [esp + 014h]
 mov dword ptr [esp + 8], ecx
 lea ecx, [esp + 4]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 4]
 push eax
 lea ecx, [esp + 020h]
@@ -74,7 +74,7 @@ mov eax, dword ptr [eax + 8]
 add esp, 0Ch
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 018h], eax
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 010h]
 push ecx
 lea edx, [esp + 8]

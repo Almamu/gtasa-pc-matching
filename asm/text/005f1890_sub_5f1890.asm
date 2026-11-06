@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern _ZNK10CColSphere12IntersectRayERK7CVectorS2_RS0_S3_:near
 extern sub_410040:near
 public sub_5f1890
@@ -53,7 +53,7 @@ fstp dword ptr [esp + 014h]
 fld dword ptr [ebp + 8]
 fsub dword ptr [eax + 8]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea ecx, [esp + 034h]
 push ecx
 lea edx, [esp + 044h]
@@ -83,7 +83,7 @@ fstp dword ptr [esp + 014h]
 fld dword ptr [ebx + 8]
 fsub dword ptr [esi + 8]
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 034h]
 push eax
 lea ecx, [esp + 044h]
@@ -217,7 +217,7 @@ fstp dword ptr [esp + 02Ch]
 fld dword ptr [esp + 024h]
 fsub dword ptr [edi + 8]
 fstp dword ptr [esp + 030h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [edi + 0Ch]
 mov eax, dword ptr [esp + 064h]
 fld dword ptr [esp + 028h]

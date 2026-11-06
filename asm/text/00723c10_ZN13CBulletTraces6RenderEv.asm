@@ -9,7 +9,7 @@ extern _Z15RwIm3DTransformP18RxObjSpace3DVertexjP11RwMatrixTagj:near
 extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern _ZN7CVector9NormalizeEv:near
+extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
 extern fOne:byte
 extern unk_858c54:byte
@@ -94,7 +94,7 @@ fsub dword ptr [eax]
 fstp dword ptr [esp + 050h]
 fstp dword ptr [esp + 054h]
 fstp dword ptr [esp + 058h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esi + 4]
 lea ecx, [esp + 0Ch]
 fsub dword ptr [esi - 8]
@@ -114,7 +114,7 @@ fmul dword ptr [esp + 0Ch]
 faddp st(1), st(0)
 fsqrt
 fstp dword ptr [esp + 018h]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 lea eax, [esp + 0Ch]
 push eax
 lea ecx, [esp + 054h]
@@ -124,7 +124,7 @@ push edx
 call near ptr _Z12CrossProductRK7CVectorS1_
 add esp, 0Ch
 lea ecx, [esp + 05Ch]
-call near ptr _ZN7CVector9NormalizeEv
+call near ptr _ZN7CVector9NormaliseEv
 mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 sub eax, dword ptr [esi + 014h]
 test eax, eax
