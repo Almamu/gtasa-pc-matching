@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern MaxNumberOfPedsInUse:byte
+extern _ZN11CPopulation20MaxNumberOfPedsInUseE:byte
 extern _ZN10CCullZones9FewerPedsEv:near
 extern _ZN11CPopulation14ms_nNumCivMaleE:byte
 extern _ZN11CPopulation16ms_nNumCivFemaleE:byte
@@ -22,7 +22,7 @@ public loc_61229e
 .text segment byte public use32 'CODE'
 _sub_612240:
 push ecx
-fild dword ptr ds:[MaxNumberOfPedsInUse]
+fild dword ptr ds:[_ZN11CPopulation20MaxNumberOfPedsInUseE]
 fcom dword ptr ds:[unk_c0bc40]
 fnstsw ax
 test ah, 5

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _EntryInfoNodePool:byte
+extern _ZN6CPools21ms_pEntryInfoNodePoolE:byte
 extern _NodeRoutePool:byte
 extern _TaskAllocatorPool:byte
 extern _ZN6CPools11ms_pPedPoolE:byte
@@ -140,7 +140,7 @@ push esi
 call near ptr _ZdlPv
 add esp, 4
 loc_551a84:
-mov eax, dword ptr ds:[_EntryInfoNodePool]
+mov eax, dword ptr ds:[_ZN6CPools21ms_pEntryInfoNodePoolE]
 cmp eax, ebx
 mov esi, eax
 je short loc_551ac5

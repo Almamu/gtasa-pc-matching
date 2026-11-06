@@ -1,0 +1,12 @@
+label,base,offset
+_ZN8CGridRef11GetAreaNameEhh,__placed_f71d650,0
+_ZN8CGridRef18GetArtistBugstarIDEhh,__placed_f71d670,0
+_ZN8CGridRef19GetGridRefPositionsE7CVectorPhS1_,__placed_f71d5a0,0
+_ZN8CGridRef19GetGridRefPositionsEPhS0_,__placed_f71d5e0,0
+_ZN8CGridRef4InitEv,__placed_f71d4e0,0
+loc_71d520,__placed_f71d4e0,64
+loc_71d570,__placed_f71d4e0,144
+loc_71d57a,__placed_f71d4e0,154
+loc_71d587,__placed_f71d4e0,167
+loc_71d666,__placed_f71d650,22
+loc_71d6a0,__placed_f71d670,48

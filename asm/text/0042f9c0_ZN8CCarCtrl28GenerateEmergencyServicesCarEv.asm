@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern MaxNumberOfCarsInUse:byte
+extern _ZN8CCarCtrl20MaxNumberOfCarsInUseE:byte
 extern _Z13FindPlayerPedi:near
 extern _Z15FindPlayerCoorsi:near
 extern _ZN12CFireManager15FindNearestFireERK7CVectorbb:near
@@ -78,7 +78,7 @@ mov edx, dword ptr ds:[_ZN8CCarCtrl18NumLawEnforcerCarsE]
 add ecx, esi
 mov esi, dword ptr ds:[_ZN8CCarCtrl13NumRandomCarsE]
 add ecx, edx
-mov edx, dword ptr ds:[MaxNumberOfCarsInUse]
+mov edx, dword ptr ds:[_ZN8CCarCtrl20MaxNumberOfCarsInUseE]
 add ecx, esi
 cmp ecx, edx
 jg near ptr loc_42fbae

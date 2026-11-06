@@ -11,7 +11,7 @@ protected:
 
 public:
     virtual bool Initialise() = 0;
-    virtual long FillBuffer(void *, unsigned long, int *) = 0;
+    virtual long FillBuffer(void *, unsigned long) = 0;
     virtual long GetStreamLengthMs() = 0;
     virtual long GetStreamPlayTimeMs() = 0;
     virtual void SetCursor(unsigned long) = 0;

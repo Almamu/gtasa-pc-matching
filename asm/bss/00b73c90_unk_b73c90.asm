@@ -27,7 +27,7 @@ public unk_b7442c
 public unk_b74480
 public _ZN6CPools25ms_pPtrNodeSingleLinkPoolE
 public _ZN6CPools25ms_pPtrNodeDoubleLinkPoolE
-public _EntryInfoNodePool
+public _ZN6CPools21ms_pEntryInfoNodePoolE
 public _ZN6CPools11ms_pPedPoolE
 public _ZN6CPools15ms_pVehiclePoolE
 public _ZN6CPools16ms_pBuildingPoolE
@@ -409,7 +409,7 @@ _ZN6CPools25ms_pPtrNodeSingleLinkPoolE:
 db 4 dup (?)
 _ZN6CPools25ms_pPtrNodeDoubleLinkPoolE:
 db 4 dup (?)
-_EntryInfoNodePool:
+_ZN6CPools21ms_pEntryInfoNodePoolE:
 db 4 dup (?)
 _ZN6CPools11ms_pPedPoolE:
 db 4 dup (?)

@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern GangsControlTheStreets:byte
-extern MaxNumberOfPedsInUse:byte
+extern _ZN11CPopulation20MaxNumberOfPedsInUseE:byte
 extern _ZN11CPopulation10ms_nNumCopE:byte
 extern _ZN11CPopulation11ms_nNumGangE:byte
 extern _ZN11CPopulation13LoadCarGroupsEv:near
@@ -48,7 +48,7 @@ mov byte ptr ds:[_ZN11CPopulation24m_CountDownToPedsAtStartE], 5
 mov byte ptr ds:[_ZN11CPopulation13m_bIsHospitalE], dl
 mov dword ptr ds:[_ZN11CPopulation20PedDensityMultiplierE], 03F800000h
 mov dword ptr ds:[_ZN11CPopulation23m_AllRandomPedsThisTypeE], 0FFFFFFFFh
-mov dword ptr ds:[MaxNumberOfPedsInUse], 019h
+mov dword ptr ds:[_ZN11CPopulation20MaxNumberOfPedsInUseE], 019h
 mov dword ptr ds:[_ZN11CPopulation25NumberOfPedsInUseInteriorE], 028h
 mov byte ptr ds:[_ZN11CPopulation16bInPoliceStationE], dl
 mov byte ptr ds:[_ZN11CPopulation30m_bDontCreateRandomGangMembersE], dl

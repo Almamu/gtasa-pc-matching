@@ -14,8 +14,8 @@ extern CTask_870724__constructor:near
 extern CVector__Add:near
 extern CVector__Scale_0:near
 extern MI_TELLY:byte
-extern MaxNumberOfCarsInUse:byte
-extern MaxNumberOfPedsInUse:byte
+extern _ZN8CCarCtrl20MaxNumberOfCarsInUseE:byte
+extern _ZN11CPopulation20MaxNumberOfPedsInUseE:byte
 extern TheCamera:byte
 extern ThePaths:byte
 extern _CSurfaceData__isBeach:near
@@ -325,7 +325,7 @@ mov esi, dword ptr ds:[_ZN8CCarCtrl13NumRandomCarsE]
 add eax, edx
 add eax, esi
 add eax, ecx
-cmp eax, dword ptr ds:[MaxNumberOfCarsInUse]
+cmp eax, dword ptr ds:[_ZN8CCarCtrl20MaxNumberOfCarsInUseE]
 jl short loc_6148aa
 loc_614884:
 mov bl, 1
@@ -348,7 +348,7 @@ cmp dword ptr ds:[_ZN11CPopulation10ms_nNumCopE], 1
 jge short loc_6148d1
 mov bl, 1
 loc_6148d1:
-fild dword ptr ds:[MaxNumberOfPedsInUse]
+fild dword ptr ds:[_ZN11CPopulation20MaxNumberOfPedsInUseE]
 fstp dword ptr [esp + 01Ch]
 call near ptr _ZN7CDarkel13FrenzyOnGoingEv
 fld dword ptr ds:[unk_c0bc40]

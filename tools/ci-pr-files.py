@@ -26,6 +26,8 @@ PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 SOURCE = re.compile(r"src/[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\.(c|cpp)")
 NAME = re.compile(r"[A-Za-z0-9_?@$.]*")
 ADDRESSES = re.compile(r"[0-9a-f]*( [0-9a-f]+)*")
+# a global inside a bigger one can be an offset from its label
+LABEL = re.compile(r"[A-Za-z0-9_?@$.]+( \+ [0-9]+)?")
 
 
 def problems_in_tree(checkout, tree):
@@ -70,6 +72,8 @@ def problems_in_list(path, name, columns):
                     wrong = not SOURCE.fullmatch(value or "") or "/../" in value
                 elif column == "funclet_files":
                     wrong = not ADDRESSES.fullmatch(value or "")
+                elif column == "label" and name.startswith("config/aliases/"):
+                    wrong = not LABEL.fullmatch(value or "")
                 else:
                     wrong = not NAME.fullmatch(value or "")
                 if wrong:

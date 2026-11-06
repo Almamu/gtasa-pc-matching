@@ -1,0 +1,8 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "Ped.h"
+
+class CPlayerPed : public CPed
+{
+};

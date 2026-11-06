@@ -2653,7 +2653,7 @@ public unk_8a5b17
 public unk_8a5b18
 public unk_8a5b1c
 public _ZN8CCarCtrl20CarDensityMultiplierE
-public MaxNumberOfCarsInUse
+public _ZN8CCarCtrl20MaxNumberOfCarsInUseE
 public _ZN8CCarCtrl34bAllowEmergencyServicesToBeCreatedE
 public unk_8a5b2c
 public unk_8a5b44
@@ -4630,7 +4630,7 @@ unk_8a5b1c:
 db 01Eh,00h,00h,00h
 _ZN8CCarCtrl20CarDensityMultiplierE:
 db 00h,00h,080h,03Fh
-MaxNumberOfCarsInUse:
+_ZN8CCarCtrl20MaxNumberOfCarsInUseE:
 db 0Ch,00h,00h,00h
 _ZN8CCarCtrl34bAllowEmergencyServicesToBeCreatedE:
 db 01h,00h,00h,00h

@@ -1,0 +1,12 @@
+label,base,offset
+_RwTextureRegisterPluginStream,__placed_f804550,0
+_RwTextureSetStreamAlwaysCallBack,__placed_f804580,0
+_RwTextureStreamGetSize,__placed_f8045a0,0
+_RwTextureStreamWrite,__placed_f8045e0,0
+loc_804635,__placed_f8045e0,85
+loc_804655,__placed_f8045e0,117
+loc_804668,__placed_f8045e0,136
+loc_80466a,__placed_f8045e0,138
+loc_80469a,__placed_f8045e0,186
+loc_8046ad,__placed_f8045e0,205
+loc_8046c0,__placed_f8045e0,224
