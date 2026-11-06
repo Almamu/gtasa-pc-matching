@@ -1,4 +1,5 @@
 label,base,offset
+_Z16TestModelIndicesv,__placed_f53ed30,0
 _ZN7CKeyGen15GetUppercaseKeyEPKc,__placed_f53cf30,0
 _ZN7CKeyGen17AppendStringToKeyEjPKc,__placed_f53cf70,0
 _ZN7CKeyGen6GetKeyEPKc,__placed_f53cf00,0
