@@ -94,8 +94,10 @@ merge with `main`, so `report` on `main` is what catches two that only break tog
 available on this plan. A merge made with a workflow's token doesn't start `report` or act on `Closes #N`, so the tool does
 both. If a merge goes wrong, the job fails on the pull request and nothing else happens.
 
-Builds take turns through a lock on the runners' host, as they share 8 GB, so a run can sit in `Build and compare` for a
-while with nothing wrong.
+Two builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
+for a while with nothing wrong. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
+assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. The cache
+can be deleted at any time, and is only ever slower without it.
 
 The toolchain can't be in the repository, so the zip from `tools/package-deps.py` is downloaded with
 three secrets (`TOOLS_URL`, `TOOLS_USER`, `TOOLS_PASSWORD`) and kept only for the run. `verify.yml` needs them too, so it

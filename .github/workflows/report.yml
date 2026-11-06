@@ -43,12 +43,12 @@ jobs:
           nix-shell nix/ci-shell.nix --run 'unzip -qo build/gtasa-buildtools.zip'
           rm build/gtasa-buildtools.zip
 
-      # the runners share 8 GB and a full assemble takes about 2.6 GB of it, so builds take turns across all of them
+      # the runners share 8 GB and a full assemble takes about 2.6 GB of it, so only so many of these run at once
       - name: Build and compare
-        run: flock /tmp/gtasa-build.lock nix-shell nix/ci-shell.nix --run 'python3 tools/build.py'
+        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py'
 
       - name: Check the matched functions
-        run: flock /tmp/gtasa-build.lock nix-shell nix/ci-shell.nix --run 'python3 tools/try-func.py --all'
+        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/try-func.py --all'
 
       - name: Link the non-matching build
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link-only'
