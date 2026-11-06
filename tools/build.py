@@ -11,6 +11,7 @@ it's given is the same either way: the code generation is all ML's and cl's.
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
 to compare against.
 """
+import collections
 import csv
 import glob
 import hashlib
@@ -39,6 +40,8 @@ DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # one file per source file, so that work on different ones can't conflict
 # objects by what they were assembled from, shared between builds. Pipelines have one, as almost no file changes per run
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
+CONSTANTS = ("__real@", "??_C@")
+LINK_FAILED = os.path.join(BUILD, "link-failed")
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
 LABELS = os.path.join(ROOT, "config", "labels")
@@ -194,6 +197,14 @@ def funclet_name(address):
     return f".x{address & 0xffffff:06x}"
 
 
+def contested_aliases():
+    """Names with more than one label: a string the original has more than once, in the game and in RenderWare, say."""
+    labels = collections.defaultdict(set)
+    for row in read_rows(ALIASES):
+        labels[row["name"]].add(row["label"])
+    return {name for name, found in labels.items() if len(found) > 1}
+
+
 def ready_object(path, rows):
     """Compiles nothing: gives each of a compiled object's functions the section name the script places it by."""
     obj = coff.Object(path)
@@ -220,6 +231,24 @@ def ready_object(path, rows):
                 if home not in placed and obj.sections[home]["name"] not in (coff.TABLE, coff.FUNCLETS):
                     obj.externalise(index, obj.local_name(symbol["name"]))
                     symbol["storage"] = coff.EXTERNAL
+    # what isn't placed can be in other objects too, as strings and inline functions are, or be in the asm under the same name,
+    # as C's are. What's used is the asm's, but a draft's constants have nothing else to go to and stay the object's own
+    aliased = {row["name"] for row in read_rows(ALIASES)}
+    used = {index for section in placed for _, index, _ in obj.sections[section]["relocations"]}
+    for index, symbol in obj.symbols.items():
+        home = symbol["section"] - 1
+        if symbol["storage"] == coff.EXTERNAL and symbol["section"] > 0 and home not in placed:
+            if obj.sections[home]["name"] in coff.UNPLACED:
+                if symbol["name"] in aliased or (index in used and not symbol["name"].startswith(CONSTANTS)):
+                    obj.externalise(index, symbol["name"])
+                else:
+                    obj.localise(index)
+    # which one a contested name means depends on the file, so it can't be left for the script to say
+    contested = contested_aliases()
+    own = {row["name"]: row["label"] for row in read_file(list_file(ALIASES, rows[0]["source"]))}
+    for index, symbol in obj.symbols.items():
+        if symbol["name"] in contested and symbol["name"] in own and symbol["section"] == 0:
+            obj.externalise(index, own[symbol["name"]])
     for i, section in enumerate(obj.sections):
         if i in placed:
             obj.trim(i)
@@ -271,8 +300,10 @@ def script_lines(files, placed, readies, fixed, padded):
     lines.append("  /DISCARD/ : { " + " ".join(f"*({section})" for section in DISCARDED) + " }")
     lines.append("}")
     # two files can both use the same name
+    contested = contested_aliases()
     for name, label in sorted({row["name"]: row["label"] for row in read_rows(ALIASES)}.items()):
-        lines.append(f'"{name}" = {label};')
+        if name not in contested:
+            lines.append(f'"{name}" = {label};')
     lines.append("__fltused = 0;")
     lines.append("__except_list = 0;")
     # labels of a draft are only there in the builds it's in
@@ -304,6 +335,12 @@ def link_with_ld(files, output, placed, fixed, padded, extra=()):
         cwd=ROOT, capture_output=True, text=True,
     )
     print(result.stdout[-1500:] + result.stderr[-1500:], end="")
+    if fixed:
+        # the map is left as it was, which --accept can't go by
+        if result.returncode:
+            open(LINK_FAILED, "w").close()
+        elif os.path.exists(LINK_FAILED):
+            os.remove(LINK_FAILED)
     if result.returncode:
         sys.exit("link failed")
 
