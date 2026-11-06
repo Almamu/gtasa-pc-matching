@@ -23,6 +23,7 @@ public:
     static int32 AddTxdSlot(const char *pName);
     static void RemoveTxdSlot(int32 index);
     static void Create(int32 index);
+    static bool LoadTxd(int32 index, const char *pFilename);
     static void SetCurrentTxd(int32 index);
     static void PushCurrentTxd();
     static void PopCurrentTxd();
