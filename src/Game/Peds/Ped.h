@@ -93,7 +93,7 @@ enum
 class CPed : public CPhysical
 {
 public:
-    uint8 _pad38[0x25c];  // 0x38: CPhysical's members and m_PedAudioEntity, not declared yet
+    uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xec];  // 0x394: m_PedWeaponAudioEntity and m_pPedIntelligence, not declared yet
 protected:

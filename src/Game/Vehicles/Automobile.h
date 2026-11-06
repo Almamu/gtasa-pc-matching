@@ -7,7 +7,7 @@
 class CAutomobile : public CVehicle
 {
 public:
-    uint8 _pad38[0x568];  // 0x38: CPhysical's members and CVehicle's, not declared yet
+    uint8 _pad138[0x468];  // 0x138: CVehicle's members, not declared yet
     CDamageManager Damage;  // 0x5a0
 
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);

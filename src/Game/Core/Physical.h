@@ -1,13 +1,93 @@
 // Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV9CPhysical.
 #pragma once
 
+#include <rwcore.h>
+#include <rtquat.h>
 #include "Entity.h"
+#include "EntryInfoList.h"
+#include "dma.h"
+#include "../Maths/Vector.h"
 
 class CColPoint;
+class CPtrNodeDoubleLink;
+class CRealTimeShadow;
 
+// 0x138 bytes: the offsets are CPhysical::CPhysical's, which writes every member up to m_pRealTimeShadow at 0x134
 class CPhysical : public CEntity
 {
 public:
+    float m_fPrevDistFromCam;  // 0x38
+    UInt32 m_LastCollisionTime;  // 0x3c
+    struct CPhysicalFlags
+    {
+        uint32 bExtraHeavy : 1;
+        uint32 bDoGravity : 1;
+        uint32 bInfiniteMass : 1;
+        uint32 bInfiniteMassFixed : 1;
+        uint32 bPedPhysics : 1;
+        uint32 bDoorPhysics : 1;
+        uint32 bHangingPhysics : 1;
+        uint32 bPoolBallPhysics : 1;
+        uint32 bIsInWater : 1;
+        uint32 bCollidedThisFrame : 1;
+        uint32 bUnFreezable : 1;
+        uint32 bTrainForceCol : 1;
+        uint32 bSkipLineCol : 1;
+        uint32 bCoorsFrozenByScript : 1;
+        uint32 bDontLoadCollision : 1;
+        uint32 bHalfSpeedCollision : 1;
+        uint32 bForceHitReturnFalse : 1;
+        uint32 bDontProcessCollisionOurSelves : 1;
+        uint32 bNotDamagedByBullets : 1;
+        uint32 bNotDamagedByFlames : 1;
+        uint32 bNotDamagedByCollisions : 1;
+        uint32 bNotDamagedByMelee : 1;
+        uint32 bOnlyDamagedByPlayer : 1;
+        uint32 bIgnoresExplosions : 1;
+        uint32 bFlyer : 1;
+        uint32 bNeverGoStatic : 1;
+        uint32 bUsingSpecialColModel : 1;
+        uint32 bForceFullWaterCheck : 1;
+        uint32 bUsesCollisionRecords : 1;
+        uint32 bRenderScorched : 1;
+        uint32 bDoorHitEndStop : 1;
+        uint32 bCarriedByRope : 1;
+    };
+    CPhysical::CPhysicalFlags m_nPhysicalFlags;  // 0x40
+    CVector m_vecMoveSpeed;  // 0x44
+    CVector m_vecTurnSpeed;  // 0x50
+    CVector m_vecMoveFriction;  // 0x5c
+    CVector m_vecTurnFriction;  // 0x68
+    CVector m_vecAverageMoveSpeed;  // 0x74
+    CVector m_vecAverageTurnSpeed;  // 0x80
+    float m_fMass;  // 0x8c
+    float m_fTurnMass;  // 0x90
+    float m_fMassMultiplier;  // 0x94
+    float m_fAirResistance;  // 0x98
+    float m_fElasticity;  // 0x9c
+    float m_fBuoyancyConstant;  // 0xa0
+    CVector m_vecCOM;  // 0xa4
+    CEntryInfoList m_listEntryInfo;  // 0xb0
+    CPtrNodeDoubleLink *m_pMovingListNode;  // 0xb4
+    uint8 m_nNoOfStaticFrames;  // 0xb8
+    uint8 m_nNoOfCollisionRecords;  // 0xb9
+    UInt8 m_LastMaterialToHaveBeenStandingOn;  // 0xba
+    CEntity *m_aCollisionRecordPtrs[6];  // 0xbc
+    float m_fTrueDistanceTravelled;  // 0xd4
+    float m_fDamageImpulseMagnitude;  // 0xd8
+    CEntity *m_pDamageEntity;  // 0xdc
+    CVector m_vecDamageNormal;  // 0xe0
+    CVector m_vecDamagePos;  // 0xec
+    uint16 m_nDamagedPieceType;  // 0xf8
+    CEntity *m_pAttachToEntity;  // 0xfc
+    CVector m_vecAttachPosnOffset;  // 0x100
+    CVector m_vecAttachTiltOffset;  // 0x10c
+    RtQuat m_AttachQuat;  // 0x118
+    CEntity *m_pNOCollisionVehicle;  // 0x128
+    float m_lightingFromCollision;  // 0x12c
+    float m_lightingFromPointLights;  // 0x130
+    CRealTimeShadow *m_pRealTimeShadow;  // 0x134
+
     virtual ~CPhysical();  // vtable 0
     virtual void Add();  // vtable 2
     virtual void Remove();  // vtable 3
@@ -17,4 +97,5 @@ public:
     virtual void ProcessShift();  // vtable 12
     virtual bool TestCollision(bool bApplySpeed);  // vtable 13
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
 };

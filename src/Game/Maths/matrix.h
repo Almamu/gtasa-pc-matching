@@ -2,9 +2,16 @@
 #pragma once
 
 #include <rwplcore.h>
+#include "Vector.h"
 
 class CMatrix
 {
 public:
+    float xx, yx, zx, pad1;  // right
+    float xy, yy, zy, pad2;  // forward
+    float xz, yz, zz, pad3;  // up
+    float tx, ty, tz, pad4;  // translation
+
+    CVector &GetTranslate() { return *(CVector *)&tx; }
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
 };
