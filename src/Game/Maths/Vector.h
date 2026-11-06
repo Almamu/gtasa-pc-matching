@@ -23,6 +23,20 @@ public:
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
 
+    CVector &operator+=(const CVector &v)
+    {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+        return *this;
+    }
+    CVector &operator-=(const CVector &v)
+    {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+        return *this;
+    }
     CVector &operator*=(float f)
     {
         x *= f;

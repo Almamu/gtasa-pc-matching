@@ -8,7 +8,9 @@
 #include "../Core/Physical.h"
 #include "../Weapons/Weapon.h"
 
+class CPedIntelligence;
 class CPlayerPedData;
+class CVector2D;
 class CVehicle;
 
 enum ePedState
@@ -219,7 +221,7 @@ public:
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
     CPedFlags m_nPedFlags;  // 0x46c
-    uint8 _pad47c[0x4];  // 0x47c: m_pPedIntelligence, not declared yet
+    CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
@@ -271,6 +273,9 @@ public:
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
     bool IsPedInControl();
+    bool IsPointerValid();
+    int32 GetLocalDirection(const CVector2D &dir);
+    CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
