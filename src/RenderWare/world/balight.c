@@ -22,21 +22,18 @@ while (0)
 
 #define RWLIGHTGLOBAL(var) (RWPLUGINOFFSET(rpLightGlobals, RwEngineInstance, lightModule.globalsOffset)->var)
 
-/* FAKEMATCH (#404): lightModule, _rpLightFreeList, _rpLightFreeListBlockSize, _rpLightFreeListPreallocBlocks,
- * LightTidyDestroyLight and LightSync are static in Android; the tools can't handle static here yet */
-RwModuleInfo lightModule;
+static RwModuleInfo lightModule;
 
 /* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has
- * lightTKList = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL}, _rpLightFreeListBlockSize = 32 and
- * _rpLightFreeListPreallocBlocks = 1; the asm has {0x40, 0x40, 0, 0, NULL, NULL}, 32 and 1. */
+ * lightTKList = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL}; the asm has {0x40, 0x40, 0, 0, NULL, NULL}. */
 extern RwPluginRegistry lightTKList;
 
-void LightTidyDestroyLight(void *object, void *data)
+static void LightTidyDestroyLight(void *object, void *data)
 {
     RpLightDestroy((RpLight *)object);
 }
 
-RwObjectHasFrame *LightSync(RwObjectHasFrame *type)
+static RwObjectHasFrame *LightSync(RwObjectHasFrame *type)
 {
     return type;
 }
@@ -376,9 +373,9 @@ void *_rpLightClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-extern RwInt32 _rpLightFreeListBlockSize;
-extern RwInt32 _rpLightFreeListPreallocBlocks;
-RwFreeList _rpLightFreeList;
+static RwInt32 _rpLightFreeListBlockSize = 32;
+static RwInt32 _rpLightFreeListPreallocBlocks = 1;
+static RwFreeList _rpLightFreeList;
 
 void RpLightSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {

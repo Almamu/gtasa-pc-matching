@@ -1,0 +1,17 @@
+label,base,offset
+_ZN13CEmergencyPed14ProcessControlEv,__placed_f5de400,0
+_ZN13CEmergencyPed7InRangeEP4CPed,__placed_f5de470,0
+_ZN13CEmergencyPed7MedicAIEv,__placed_f5de3c0,0
+_ZN13CEmergencyPed9FiremanAIEv,__placed_f5de3d0,0
+_ZN13CEmergencyPedC2Ejj,__placed_f5de340,0
+_ZN13CEmergencyPedD0Ev,__placed_f5de3e0,0
+_ZN13CEmergencyPedD2Ev,__placed_f5de3b0,0
+_eh_handler_5de340,__placed_x5de340,8
+_eh_unwind_5de340_0,__placed_x5de340,0
+loc_5de3f8,__placed_f5de3e0,24
+loc_5de46a,__placed_f5de400,106
+loc_5de48a,__placed_f5de470,26
+loc_5de48d,__placed_f5de470,29
+loc_5de499,__placed_f5de470,41
+loc_5de49c,__placed_f5de470,44
+loc_5de4d6,__placed_f5de470,102

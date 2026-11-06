@@ -60,7 +60,9 @@ For each function:
 
 A failed compile is reported as a failure: never trust a result from one. When a function's close, the near-miss table in
 [docs/decompiling.md](../../../docs/decompiling.md#closing-a-near-miss) says which lever fits which kind of diff, and
-`--frame` and `--flags` help. After about 15 tries, make it a draft and move on.
+`--frame` and `--flags` help. If it comes down to inlining, [the logging compiler](../../../docs/decompiling.md#the-logging-compiler)
+(`tools/logging-cl.py`) shows the inliner's decision and scores. After about 15 tries,
+make it a draft and move on.
 
 If it won't match after real effort but you understand it, wrap it in `#ifdef NONMATCHING` and record it with `--draft`,
 with a comment saying what differs,

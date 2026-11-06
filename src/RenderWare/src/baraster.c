@@ -7,17 +7,14 @@
 #define RWRASTERGLOBAL(var) (RWPLUGINOFFSET(rwRasterGlobals, RwEngineInstance, rasterModule.globalsOffset)->var)
 
 /* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has
- * rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL}, _rwRasterFreeListBlockSize = 128 and
- * _rwRasterFreeListPreallocBlocks = 1; the asm has {0x34, 0x34, 0, 0, NULL, NULL}, 128 and 1. */
+ * rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL}; the asm has {0x34, 0x34, 0, 0, NULL, NULL}. */
 extern RwPluginRegistry rasterTKList;
 
-/* FAKEMATCH (#404): _rwRasterFreeListBlockSize, _rwRasterFreeListPreallocBlocks, _rwRasterFreeList and rasterModule are
- * static in Android; the tools can't handle static here yet */
-extern RwInt32 _rwRasterFreeListBlockSize;
-extern RwInt32 _rwRasterFreeListPreallocBlocks;
-RwFreeList _rwRasterFreeList;
+static RwInt32 _rwRasterFreeListBlockSize = 128;
+static RwInt32 _rwRasterFreeListPreallocBlocks = 1;
+static RwFreeList _rwRasterFreeList;
 
-RwModuleInfo rasterModule;
+static RwModuleInfo rasterModule;
 
 RwInt32 RwRasterGetPluginOffset(RwUInt32 pluginID)
 {

@@ -21,6 +21,7 @@ public:
     void Normalise();
 
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
+    float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
 
     CVector &operator*=(float f)

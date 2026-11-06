@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6List_c7AddItemEP10ListItem_c:near
 extern g_currSubGroupId:byte
-extern g_furnitureMan:byte
+extern g_subGroupStore:byte
 public sub_5910e0
 public loc_591129
 .text segment byte public use32 'CODE'
@@ -15,7 +15,7 @@ cmp dx, 080h
 jae short loc_591129
 movzx eax, dx
 imul eax, eax, 01Ch
-add eax, offset g_furnitureMan
+add eax, offset g_subGroupStore
 inc dx
 mov word ptr ds:[g_currSubGroupId], dx
 mov edx, dword ptr [esp + 4]
