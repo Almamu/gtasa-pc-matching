@@ -139,6 +139,15 @@ public:
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    Bool8 GetPedTalking();
+    void DisablePedSpeech(Int16 Curtail);
+    void EnablePedSpeech();
+    void DisablePedSpeechForScriptSpeech(Int16 Curtail);
+    void EnablePedSpeechForScriptSpeech();
+    Bool8 CanPedHoldConversation();
+    void SayScript(tAudioEvent ScriptID, Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
+    Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible,
+              Bool8 bFrontEnd);
 };
 
 // an out-of-line copy lands where its address is taken (NetMessages.cpp's CBArray)

@@ -316,6 +316,12 @@ def placement(ready, name, size, fill):
     return lines
 
 
+def quoted(label):
+    """A label for the script, where a bare one can read as a number: aFx is hex af with a suffix, and gets no error."""
+    name, _, offset = label.partition(" + ")
+    return f'"{name}" + {offset}' if offset else f'"{name}"'
+
+
 def script_lines(files, placed, readies, fixed, padded):
     """The linker script: output sections with their contents in link order, and the names the two worlds call things."""
     funclet_starts = {int(row["funclets"], 16): row for row in placed.values() if row["funclets"]}
@@ -350,7 +356,7 @@ def script_lines(files, placed, readies, fixed, padded):
     contested = contested_aliases()
     for name, label in sorted({row["name"]: row["label"] for row in read_rows(ALIASES)}.items()):
         if name not in contested:
-            lines.append(f'"{name}" = {label};')
+            lines.append(f'"{name}" = {quoted(label)};')
     lines.append("__fltused = 0;")
     lines.append("__except_list = 0;")
     # labels of a draft are only there in the builds it's in

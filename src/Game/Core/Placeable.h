@@ -10,6 +10,7 @@ class CSimpleTransform
     CVector m_translate;
     float m_heading;
 public:
+    CVector &GetTranslate() { return m_translate; }
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
 };
 
@@ -20,5 +21,6 @@ public:
     CSimpleTransform m_transform;  // 0x04
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
+    CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     virtual ~CPlaceable();  // vtable 0
 };

@@ -2487,7 +2487,7 @@ public aFx_info_emrate_
 public unk_86b2c0
 public aSFFFFFFFFFFFF
 public aFx_system_data
-public aFx
+public aFx_0
 public unk_86b300
 public unk_86b308
 public unk_86b310
@@ -5259,7 +5259,7 @@ db 066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,06
 db 020h,025h,066h,020h,025h,066h,00h,00h
 aFx_system_data:
 db 046h,058h,05Fh,053h,059h,053h,054h,045h,04Dh,05Fh,044h,041h,054h,041h,03Ah,00h
-aFx:
+aFx_0:
 db 066h,078h,00h,00h
 unk_86b300:
 db 00h,00h,00h,00h,00h,00h,020h,040h

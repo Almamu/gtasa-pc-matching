@@ -1,0 +1,125 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "../Core/dma.h"
+#include "../Maths/Vector.h"
+
+#include <string.h>
+
+class CVehicleAnimGroup
+{
+    int8 m_firstGroup;
+    int8 m_secondGroup;
+    int m_flags;
+    int m_specialFlags;
+    float m_criticalBlendTimes[5];
+    float m_processDoorStartTimes[4];
+    float m_processDoorStopTimes[4];
+    CVector m_offsets[7];
+
+public:
+    CVehicleAnimGroup()
+        : m_firstGroup(0),
+          m_secondGroup(0)
+    {
+        // The original zeroes 30 words from m_flags, which leaves the last two door offsets alone
+        memset(&m_flags, 0, 30 * sizeof(int));
+    }
+    ~CVehicleAnimGroup() {}
+    CVehicleAnimGroup &operator=(const CVehicleAnimGroup &other)
+    {
+        From(other);
+        return *this;
+    }
+    void From(const CVehicleAnimGroup &other)
+    {
+        int i;
+        m_firstGroup = other.m_firstGroup;
+        m_secondGroup = other.m_secondGroup;
+        m_flags = other.m_flags;
+        m_specialFlags = other.m_specialFlags;
+        for (i = 0; i < 5; i++)
+            m_criticalBlendTimes[i] = other.m_criticalBlendTimes[i];
+        for (i = 0; i < 4; i++)
+            m_processDoorStartTimes[i] = other.m_processDoorStartTimes[i];
+        for (i = 0; i < 4; i++)
+            m_processDoorStopTimes[i] = other.m_processDoorStopTimes[i];
+    }
+    int GetGroup(const int index);
+    void Set(const int8 firstGroup, const int8 secondGroup, const int flags, const int specialFlags,
+             const float *pCriticalBlendTimes, const float *pProcessDoorStartTimes, const float *pProcessDoorStopTimes)
+    {
+        int i;
+        m_firstGroup = firstGroup;
+        m_secondGroup = secondGroup;
+        m_flags = flags;
+        m_specialFlags = specialFlags;
+        for (i = 0; i < 5; i++)
+            m_criticalBlendTimes[i] = pCriticalBlendTimes[i];
+        for (i = 0; i < 4; i++)
+            m_processDoorStartTimes[i] = pProcessDoorStartTimes[i];
+        for (i = 0; i < 4; i++)
+            m_processDoorStopTimes[i] = pProcessDoorStopTimes[i];
+    }
+    float ComputeCriticalBlendTime(const int index);
+    CVector ComputeAnimDoorOffsets(const int offsetType);
+    void ComputeProcessDoorTimes(const int iProcessType, float &fStart, float &fStop)
+    {
+        fStart = m_processDoorStartTimes[iProcessType];
+        fStop = m_processDoorStopTimes[iProcessType];
+    }
+    // the flags these test are from their inlined copies (TaskCarAccessories.cpp); the polarity is unconfirmed
+    bool DoCloseDoorAfterGettingOut() const { return (m_specialFlags & 0x1) == 0; }
+    bool DoCloseDoorAfterGettingIn() const { return (m_specialFlags & 0x2) == 0; }
+    bool DoOpenDoorBeforeGettingIn() const { return (m_specialFlags & 0x40) == 0; }
+    bool RunSpecialLockedDoor() const { return (m_specialFlags & 0x20) != 0; }
+    // from ProcessDrivingAnims's inlined copy (CVehicle)
+    bool UseKartDriveAnims() const { return (m_specialFlags & 0x4) != 0; }
+    // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
+    bool UseTruckDriveAnims() const { return (m_specialFlags & 0x8) != 0; }
+};
+
+class CVehicleAnimGroupData
+{
+public:
+    static CVehicleAnimGroup m_vehicleAnimGroups[30];
+    static void Set(const int groupIndex, const CVehicleAnimGroup &group) { m_vehicleAnimGroups[groupIndex] = group; }
+    static int GetAnimGroup(const int groupIndex, const int animIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].GetGroup(animIndex);
+    }
+    static float ComputeCriticalBlendTime(const int groupIndex, const int animIndex)
+    {
+        GetAnimGroup(groupIndex, animIndex);
+        return m_vehicleAnimGroups[groupIndex].ComputeCriticalBlendTime(animIndex);
+    }
+    static CVector ComputeAnimDoorOffsets(const int groupIndex, const int offsetType)
+    {
+        return m_vehicleAnimGroups[groupIndex].ComputeAnimDoorOffsets(offsetType);
+    }
+    static void ComputeProcessDoorTimes(const int groupIndex, const int iProcessType, float &fStart, float &fStop)
+    {
+        m_vehicleAnimGroups[groupIndex].ComputeProcessDoorTimes(iProcessType, fStart, fStop);
+    }
+    static bool DoCloseDoorAfterGettingOut(const int groupIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].DoCloseDoorAfterGettingOut();
+    }
+    static bool DoCloseDoorAfterGettingIn(const int groupIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].DoCloseDoorAfterGettingIn();
+    }
+    static bool DoOpenDoorBeforeGettingIn(const int groupIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].DoOpenDoorBeforeGettingIn();
+    }
+    static bool RunSpecialLockedDoor(const int groupIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].RunSpecialLockedDoor();
+    }
+    static bool UseKartDriveAnims(const int groupIndex) { return m_vehicleAnimGroups[groupIndex].UseKartDriveAnims(); }
+    static bool UseTruckDriveAnims(const int groupIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].UseTruckDriveAnims();
+    }
+};
