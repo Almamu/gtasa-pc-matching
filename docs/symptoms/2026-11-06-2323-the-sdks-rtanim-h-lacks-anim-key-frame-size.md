@@ -10,4 +10,5 @@ and the game were built with it: `CreateDummyAnim` (`7cbe00`) reads it at `[edx 
 
 **Try:** `src/RenderWare/tool/anim/rtanim.h` is the SDK's header with the field back in and the same `RTANIM_H` guard.
 Include it after `rwcore.h` (and `rpworld.h`) and before any SDK header that includes `<rtanim.h>`, such as
-`rpuvanim.h` or `rphanim.h`, which then skips its own (#353).
+`rpuvanim.h` or `rphanim.h`, which then skips its own (#353). `RpAnimBlend.cpp` (#536) declares a struct of its own
+with the field instead.

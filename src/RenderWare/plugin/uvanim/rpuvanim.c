@@ -247,9 +247,7 @@ static RwStream *UVAnimWrite(RwStream *stream, RwInt32 binaryLength, const void 
 static RpUVAnimMaterialExtension *_rpUVAnimCreateConsistantMatrices(RpUVAnimMaterialExtension *matExt);
 static RpUVAnim *CreateDummyAnim(const RwChar *name);
 
-/* __forceinline for the draft UVAnimRead, its only caller: the game has it inlined there, and a draft can't call a
- * function the game doesn't have */
-static __forceinline RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVAnim **anim)
+static RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVAnim **anim)
 {
     RwChar name[RP_UVANIM_MAXNAME];
 
@@ -278,11 +276,9 @@ static __forceinline RwStream *_rwStreamReadSingleUVAnim(RwStream *stream, RpUVA
     return stream;
 }
 
-/* Draft (#353): the game has _rwStreamReadSingleUVAnim and RpUVAnimDestroy (with _rpUVAnimDestruct) inlined, which cl
- * keeps as calls. With _rwStreamReadSingleUVAnim __forceinline (and _rpUVAnimDestruct, tried), the rest matches but
- * for the still-called RpUVAnimDestroy and RenderWare's compiler's frame: it pushes esi and edi on entry where cl pushes them
- * after the two early returns, it gives those returns no epilogue of their own, and it lays out the dictionary lookup
- * with the AddRef arm first. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. Not in #ifdef NONMATCHING,
+/* Draft (#353): RenderWare's compiler's frame: the game pushes ebx and edi on entry where cl pushes them after the two
+ * early returns, it gives those returns no epilogue of their own, and it lays out the dictionary lookup with the
+ * AddRef arm first; cl inlines _rwStreamReadSingleUVAnim and RpUVAnimDestroy as the game does. The SDK's rpuvanim.obj (48 build 9044) has the game's bytes. Not in #ifdef NONMATCHING,
  * as RpUVAnimPluginAttach registers it and only it calls CreateDummyAnim. */
 static RwStream *UVAnimRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                             RwInt32 sizeInObject)
@@ -465,10 +461,7 @@ RwUInt32 _rpUVAnimCustomDataStreamGetSize(const _rpUVAnimCustomData *customData)
     return size;
 }
 
-/* FAKEMATCH (#522): __forceinline, as the game has it inlined in RpUVAnimCreate, and so in CreateDummyAnim, where cl
- * keeps the call */
-static __forceinline RpUVAnim *_rpUVAnimInit(RpUVAnim *anim, const RwChar *name, RwUInt32 numNodes,
-                                             RwUInt32 *nodeToUVChannelMap)
+static RpUVAnim *_rpUVAnimInit(RpUVAnim *anim, const RwChar *name, RwUInt32 numNodes, RwUInt32 *nodeToUVChannelMap)
 {
     _rpUVAnimCustomData *customData =
         (_rpUVAnimCustomData *)RwFreeListAlloc(_rpUVAnimCustomDataFreeList, rwMEMHINTDUR_EVENT | rwID_UVANIMPLUGIN);
