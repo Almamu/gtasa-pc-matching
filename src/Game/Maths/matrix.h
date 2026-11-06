@@ -11,9 +11,22 @@ public:
     float xy, yy, zy, pad2;  // forward
     float xz, yz, zz, pad3;  // up
     float tx, ty, tz, pad4;  // translation
+    RwMatrix *m_pRwMat;
+    uint32 m_owner;
 
+    CMatrix(const CMatrix &);
+    CMatrix(RwMatrix *, bool);
+    ~CMatrix();
+
+    const CVector &GetRight() const { return *(const CVector *)&xx; }
+    const CVector &GetForward() const { return *(const CVector *)&xy; }
+    const CVector &GetUp() const { return *(const CVector *)&xz; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
+    void UpdateRW() const;
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
 };
+
+CVector Multiply3x3(const CMatrix &m, const CVector &v);
+CVector Multiply3x3(const CVector &v, const CMatrix &m);

@@ -7,6 +7,8 @@
 class CCamera : public CPlaceable
 {
 public:
+    uint8 _pad18[0x25];  // 0x18: not declared yet
+    bool m_WideScreenOn;  // 0x3d
     Bool8 Get_Just_Switched_Status();
 };
 
