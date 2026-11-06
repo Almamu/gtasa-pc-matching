@@ -1,0 +1,7 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5719b0,src/Game/Core/references.cpp,?Init@CReferences@@SAXXZ,matching,48,90,,,,
+5719e0,src/Game/Core/references.cpp,?ListSize@CReferences@@SAHPAVCReference@@@Z,matching,32,90,,,,
+571a40,src/Game/Core/references.cpp,?ResolveReferences@CEntity@@QAEXXZ,matching,80,90,,,,
+571a90,src/Game/Core/references.cpp,?PruneReferences@CEntity@@QAEXXZ,matching,64,90,,,,
+571ad0,src/Game/Core/references.cpp,?RemoveReferencesToPlayer@CReferences@@SAXXZ,matching,160,90,,,,
+571cc0,src/Game/Core/references.cpp,?PruneAllReferencesInWorld@CReferences@@SAXXZ,matching,176,90,,,,
