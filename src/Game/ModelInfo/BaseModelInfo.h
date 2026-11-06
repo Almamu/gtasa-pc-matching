@@ -46,6 +46,7 @@ protected:
     RwObject *m_pRwObject;
 public:
     CBaseModelInfo();
+    uint32 GetHashKey() { return m_hashKey; }
     uint32 GetOwnsColModel() { return m_flags & MI_OWNS_COLMODEL; }
     void SetOwnsColModel(uint32 coll)
     {
@@ -76,6 +77,8 @@ public:
     void AddTexDictionaryRef();
     void RemoveTexDictionaryRef();
     RwObject *GetRwObject() { return m_pRwObject; }
+    void SetAlpha(uint8 alpha) { m_alpha = alpha; }
+    int32 GetTexDictionary() { return m_txdIndex; }
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }

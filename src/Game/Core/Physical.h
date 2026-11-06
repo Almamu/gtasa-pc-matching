@@ -89,6 +89,7 @@ public:
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     virtual ~CPhysical();  // vtable 0
+    void RemoveAndAdd();
     virtual void Add();  // vtable 2
     virtual void Remove();  // vtable 3
     virtual CRect GetBoundRect() const;  // vtable 9
