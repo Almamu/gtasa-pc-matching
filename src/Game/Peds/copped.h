@@ -7,5 +7,5 @@
 class CCopPed : public CPed
 {
 public:
-    uint8 _pad484[0x340];  // 0x484: the rest of CPed and CCopPed's own members, not declared yet
+    uint8 _pad79c[0x28];  // 0x79c: CCopPed's own members, not declared yet
 };

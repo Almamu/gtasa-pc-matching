@@ -6,14 +6,14 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPedSound__InitModelSound:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern sub_4c7300:near
-public _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity
+public _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity
 public loc_4e6970
 public loc_4e69b1
 public loc_4e69c8
 public loc_4e69cf
 public loc_4e69d5
 .text segment byte public use32 'CODE'
-_ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity:
+_ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity:
 mov eax, dword ptr [esp + 4]
 push ebx
 xor ebx, ebx

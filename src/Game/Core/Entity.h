@@ -13,7 +13,45 @@ class CReference;
 class CEntity : public CPlaceable
 {
 public:
-    uint8 _pad04[0x20];  // 0x04: CPlaceable's members and CEntity's first ones, not declared yet
+    struct CFlags
+    {
+        uint32 bUsesCollision : 1;
+        uint32 bCollisionProcessed : 1;
+        uint32 bIsStatic : 1;
+        uint32 bHasContacted : 1;
+        uint32 bIsStuck : 1;
+        uint32 bIsInSafePosition : 1;
+        uint32 bWasPostponed : 1;
+        uint32 bIsVisible : 1;
+        uint32 bIsBIGBuilding : 1;
+        uint32 bRenderDamaged : 1;
+        uint32 bStreamingDontDelete : 1;
+        uint32 bRemoveFromWorld : 1;
+        uint32 bHasHitWall : 1;
+        uint32 bImBeingRendered : 1;
+        uint32 bDrawLast : 1;
+        uint32 bDistanceFade : 1;
+        uint32 bDontCastShadowsOn : 1;
+        uint32 bOffscreen : 1;
+        uint32 bIsStaticWaitingForCollision : 1;
+        uint32 bDontStream : 1;
+        uint32 bUnderwater : 1;
+        uint32 bHasPreRenderEffects : 1;
+        uint32 bIsTempBuilding : 1;
+        uint32 bDontUpdateHierarchy : 1;
+        uint32 bHasRoadsignText : 1;
+        uint32 bDisplayedSuperLowLOD : 1;
+        uint32 bIsProcObject : 1;
+        uint32 bBackfaceCulled : 1;
+        uint32 bLightObject : 1;
+        uint32 bUnimportantStream : 1;
+        uint32 bTunnel : 1;
+        uint32 bTunnelTransition : 1;
+        // Android's 32-bit bdummy, which makes CFlags 64 bits there, isn't declared yet
+    };
+    uint8 _pad04[0x18];  // 0x04: CPlaceable's members and m_pRwObject, not declared yet
+    CEntity::CFlags m_nFlags;  // 0x1c: bWasPostponed is bit 6 (CCivilianPed::ProcessControl)
+    uint8 _pad20[0x4];  // 0x20: not declared yet
     CReference *pReferences;  // 0x24
     CEntity();
     virtual ~CEntity();  // vtable 0
@@ -40,6 +78,7 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
