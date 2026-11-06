@@ -58,7 +58,9 @@ For each function:
 5. `--accept` it, which takes its asm away and has the build link it in its place. Then `python3 tools/build.py --link-only`
    has to end in `matches`.
 
-A failed compile is reported as a failure: never trust a result from one.
+A failed compile is reported as a failure: never trust a result from one. When a function's close, the near-miss table in
+[docs/decompiling.md](../../../docs/decompiling.md#closing-a-near-miss) says which lever fits which kind of diff, and
+`--frame` and `--flags` help. After about 15 tries, make it a draft and move on.
 
 If it won't match after real effort but you understand it, wrap it in `#ifdef NONMATCHING` and record it with `--draft`,
 with a comment saying what differs,
@@ -106,5 +108,5 @@ what's next ([README](../../../docs/journal/README.md)).
 New commits, no amend, no force-push, and never commit to `main`. Start the title with the issue number (`#142: ...`). The body says which functions matched, which you left
 (one line on why each), the FAKEMATCH issues it opened and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
 it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. The `verify`
-pipeline checks the pull request and squashes it into `main` when it passes, so stop at the open pull request, and open it as
-a draft if it isn't finished. If `verify` fails or it conflicts with `main`, fix that with new commits.
+pipeline checks the pull request, and the maintainer merges it once that passes, so stop at the open pull request, and open it
+as a draft if it isn't finished. If `verify` fails or it conflicts with `main`, fix that with new commits.

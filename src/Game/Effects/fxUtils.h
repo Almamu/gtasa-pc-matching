@@ -5,7 +5,7 @@
 
 // Android's ids are u_native; here they're ints, as CFileMgr's are
 int32 OpenFile(const char *pFilename, const char *pReadString);
-bool ReadLine(int32 id, char *pLine, int32 maxLen);
+bool8 ReadLine(int32 id, char *pLine, int32 maxLen);
 int32 CloseFile(int32 id);
 
 class FxPrtMult_c

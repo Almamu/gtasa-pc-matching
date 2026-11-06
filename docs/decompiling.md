@@ -74,6 +74,24 @@ Moving code has broken things that a byte comparison can't see, so play a draft 
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
 to take for pointers in `build/false-pointers.txt`.
 
+## Closing a near miss
+
+Sort what's left of a diff before changing the source, as each kind has its own lever. After about 15 tries at one function
+leave it as a draft, saying what differs and what you tried, and move on.
+
+| What the diff shows | What it is | Lever |
+|---|---|---|
+| Instructions one side has and the other doesn't | Source structure | Find the missing statement, local, call or block |
+| Another frame size, or other `[esp+N]` slots | Frame layout | `try-func.py ... --frame` lists the slots, so you can see which is extra |
+| The same instructions with other registers | Register allocation | Definition order, what's used where, how blocks are split |
+| The same registers in another order | Scheduling | Usually leave it, and look for a missing or extra statement nearby |
+| One block where the other has two copies | Tail merging | Often a register difference: copies only merge when they came out the same |
+| A call where the other side inlines, or the reverse | Inlining | `--flags '/d2inlS100'` or `/d2inlT200` try other limits on one function |
+
+`--flags` tries any compiler flags on one function and records nothing. `/d2inlT<n>` and `/d2inlS<n>` are the inliner's cost
+limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
+`/d1reportAllClassLayout` doesn't exist in this version.
+
 ## Workarounds
 
 Code that matches but probably isn't what the original said is a FAKEMATCH: it's the right bytes for the wrong reason, and
@@ -102,6 +120,8 @@ VS.NET 2002: `cl` 13.00.9466, with `/O2 /Gy /GX /MT`, which `try-func.py` passes
 - The game's code matches at `/O2`. `/G5` matched only 4 of 15 test functions, against 14 of 15 without it.
 - RenderWare's C needs `/O2 /G5`: 0 of 4 matched with the default scheduling. `try-func.py` adds it for `src/RenderWare/`.
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
+- RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
+  `/Ox` or `/O2 /GF-` give that, and neither changes any code.
 - Most RenderWare objects in the SDK libraries are stamped with an unidentified tool, 48 build 9044, so some of it may
   never match with this compiler. Stop and say so rather than bending C around it.
 

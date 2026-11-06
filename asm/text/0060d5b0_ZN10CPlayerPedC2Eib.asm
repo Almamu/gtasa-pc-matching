@@ -10,7 +10,7 @@ extern _ZN12CAnimManager22GetAnimationBlockIndexEPKc:near
 extern _ZN14CPlayerPedData12AllocateDataEv:near
 extern _ZN19CPedGroupMembership9SetLeaderEP4CPed:near
 extern _ZN21CPedGroupIntelligence27SetDefaultTaskAllocatorTypeEi:near
-extern _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity:near
+extern _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity:near
 extern _ZN4CPed11SetPedStateE9ePedState:near
 extern _ZN4CPed13SetModelIndexEj:near
 extern _ZN4CPedC2Ej:near
@@ -117,7 +117,7 @@ mov byte ptr [esi + 072Dh], al
 mov byte ptr [esi + 072Eh], al
 mov dword ptr [esi + 079Ch], 0
 mov dword ptr [esi + 07A0h], 0
-call near ptr _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity
+call near ptr _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity
 mov eax, dword ptr [esi + 047Ch]
 mov ecx, dword ptr [esp + 010h]
 mov dword ptr [eax + 0C8h], 041F00000h

@@ -1,3 +1,14 @@
 name,label
+??_C@_0CC@GIKJNAKA@Invalid?5projection?5type?5specifie@,aInvalidProject
+_RwCameraCreate,_Z14RwCameraCreatev
+_RwErrorSet,_Z10RwErrorSetP7RwError
+_RwFrameUpdateObjects,_Z20RwFrameUpdateObjectsP7RwFrame
+__local_src_RenderWare_src_bacamera__CameraBeginUpdate,_CameraBeginUpdate
+__local_src_RenderWare_src_bacamera__CameraEndUpdate,_CameraEndUpdate
+__real@38d1b717,unk_858fc4
+__real@3f000000,unk_858b8c
+__real@3f800000,fOne
 __rwCameraFreeList,unk_c9793c
+__rwPluginRegistryAddPlugin,_Z26_rwPluginRegistryAddPluginP16RwPluginRegistryijPFPvS1_iiES3_PFS1_S1_PKviiE
+__rwerror,_Z8_rwerroriz
 _cameraModule,unk_c97960

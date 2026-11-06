@@ -1,4 +1,5 @@
 label,base,offset
+_?ReadLine@@YA_NHPADH@Z,__placed_f4ab250,0
 _Z8OpenFilePKcS0_,__placed_f4ab240,0
 _Z8ReadLineiPci,__placed_f4ab250,0
 _Z9CloseFilei,__placed_f4ab260,0

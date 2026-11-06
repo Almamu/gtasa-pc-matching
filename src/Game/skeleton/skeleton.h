@@ -4,6 +4,7 @@
 // RenderWare's basic types, until its headers are in src/.
 typedef int RwInt32;
 typedef RwInt32 RwBool;
+typedef unsigned int RwUInt32;
 
 enum RsInputDeviceType
 {
@@ -66,3 +67,4 @@ enum RsEvent
 typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void *);
 
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
+RwUInt32 RsTimer();

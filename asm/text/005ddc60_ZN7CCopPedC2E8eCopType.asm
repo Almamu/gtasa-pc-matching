@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CStreaming18GetDefaultCopModelEv:near
-extern _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity:near
+extern _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity:near
 extern _ZN4CPed10GiveWeaponE11eWeaponTypejb:near
 extern _ZN4CPed13SetModelIndexEj:near
 extern _ZN4CPed16SetCurrentWeaponE11eWeaponType:near
@@ -84,7 +84,7 @@ loc_5ddd1b:
 push esi
 lea ecx, [esi + 0294h]
 mov dword ptr [edi], ebx
-call near ptr _ZN23CAEPedSpeechAudioEntity10InitializeEP7CEntity
+call near ptr _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity
 mov eax, dword ptr [esi + 047Ch]
 mov ecx, dword ptr [esp + 010h]
 mov dword ptr [eax + 0C8h], 042700000h

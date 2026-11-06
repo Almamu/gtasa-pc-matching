@@ -6,7 +6,7 @@ int32 OpenFile(const char *pFilename, const char *pReadString)
     return CFileMgr::OpenFile(pFilename, pReadString);
 }
 
-bool ReadLine(int32 id, char *pLine, int32 maxLen)
+bool8 ReadLine(int32 id, char *pLine, int32 maxLen)
 {
     return CFileMgr::ReadLine(id, pLine, maxLen);
 }
