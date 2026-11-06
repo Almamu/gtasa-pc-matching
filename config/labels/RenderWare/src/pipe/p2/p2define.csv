@@ -1,5 +1,6 @@
 label,base,offset
 _PipelineCalcNumUniqueClusters,__placed_f805950,0
+_RxPipelineNodeCloneDefinition,__placed_f8059c0,0
 _RxPipelineNodeCreateInitData,__placed_f805ea0,0
 _RxPipelineNodeFindInput,__placed_f805da0,0
 _RxPipelineNodeFindOutputByIndex,__placed_f805d70,0
@@ -19,6 +20,10 @@ loc_805990,__placed_f805950,64
 loc_805996,__placed_f805950,70
 loc_8059b0,__placed_f805950,96
 loc_8059b4,__placed_f805950,100
+loc_8059e5,__placed_f8059c0,37
+loc_8059ff,__placed_f8059c0,63
+loc_805a04,__placed_f8059c0,68
+loc_805a0e,__placed_f8059c0,78
 loc_805a3e,__placed_f805a20,30
 loc_805a43,__placed_f805a20,35
 loc_805a93,__placed_f805a20,115
