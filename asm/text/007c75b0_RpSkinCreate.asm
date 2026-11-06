@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
-extern sub_7c70c0:near
+extern _SkinFindNumUsedBones:near
 extern unk_c978b8:byte
 public _RpSkinCreate
 public loc_7c75fd
@@ -76,7 +76,7 @@ push eax
 push ecx
 push edx
 push ebx
-call near ptr sub_7c70c0
+call near ptr _SkinFindNumUsedBones
 mov esi, dword ptr [esp + 0134h]
 mov ebp, dword ptr [esp + 028h]
 mov edx, dword ptr ds:[_RwEngineInstance]

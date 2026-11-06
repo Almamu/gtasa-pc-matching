@@ -12,7 +12,7 @@ extern __ftol2:near
 extern _rand:near
 extern fZero:byte
 extern g_blendDist_:byte
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 extern random:near
 extern sub_593120:near
 extern unk_858628:byte
@@ -82,7 +82,7 @@ dec edi
 push 7
 dec ebx
 push 4
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 mov dword ptr [esp + 030h], edi
 mov dword ptr [esp + 020h], ebx
 mov byte ptr [esp + 02Ah], 0
@@ -206,7 +206,7 @@ push eax
 push ecx
 push 0
 push 4
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 push 0
 lea edx, [esp + 030h]
@@ -229,7 +229,7 @@ push eax
 push ecx
 push 2
 push 4
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 push 0
 lea edx, [esp + 030h]
@@ -355,7 +355,7 @@ push ecx
 push edx
 push 1
 push 4
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 mov ebx, eax
 xor eax, eax
@@ -480,7 +480,7 @@ loc_596d70:
 mov ecx, dword ptr [esi + 014h]
 xor edx, edx
 mov dl, byte ptr [ecx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push edx
 push -1
 push 0Ah
@@ -654,7 +654,7 @@ push edx
 push -1
 push 4
 loc_596fd7:
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push 8
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 test eax, eax
@@ -682,7 +682,7 @@ je short loc_59705e
 mov edx, dword ptr [esi + 014h]
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push -1
 push 8
@@ -705,7 +705,7 @@ je short loc_5970a0
 mov edx, dword ptr [esi + 014h]
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push -1
 push 9

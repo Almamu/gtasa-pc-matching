@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _NodeRoutePool:byte
+extern _ZN6CPools17ms_pNodeRoutePoolE:byte
 public _NodeRoutePool__release
 public loc_41b89f
 .text segment byte public use32 'CODE'
 _NodeRoutePool__release:
 mov ecx, dword ptr [esp + 4]
 push esi
-mov esi, dword ptr ds:[_NodeRoutePool]
+mov esi, dword ptr ds:[_ZN6CPools17ms_pNodeRoutePoolE]
 sub ecx, dword ptr [esi]
 mov eax, 038E38E39h
 imul ecx

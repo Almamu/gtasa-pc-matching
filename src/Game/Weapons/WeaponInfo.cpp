@@ -1,0 +1,112 @@
+#include <string.h>
+#include "WeaponInfo.h"
+
+CWeaponInfo aWeaponInfo[80];
+
+tAnimAimOffsets CWeaponInfo::ms_aWeaponAimOffsets[21];
+
+char *CWeaponInfo::ms_aWeaponNames[] = {
+    "UNARMED",      "BRASSKNUCKLE", "GOLFCLUB",    "NIGHTSTICK",     "KNIFE",       "BASEBALLBAT",
+    "SHOVEL",       "POOLCUE",      "KATANA",      "CHAINSAW",       "DILDO1",      "DILDO2",
+    "VIBE1",        "VIBE2",        "FLOWERS",     "CANE",           "GRENADE",     "TEARGAS",
+    "MOLOTOV",      "ROCKET",       "ROCKET_HS",   "FREEFALL_BOMB",  "PISTOL",      "PISTOL_SILENCED",
+    "DESERT_EAGLE", "SHOTGUN",      "SAWNOFF",     "SPAS12",         "MICRO_UZI",   "MP5",
+    "AK47",         "M4",           "TEC9",        "COUNTRYRIFLE",   "SNIPERRIFLE", "RLAUNCHER",
+    "RLAUNCHER_HS", "FTHROWER",     "MINIGUN",     "SATCHEL_CHARGE", "DETONATOR",   "SPRAYCAN",
+    "EXTINGUISHER", "CAMERA",       "NIGHTVISION", "INFRARED",       "PARACHUTE",   "",
+    "ARMOUR",
+};
+
+void CWeaponInfo::Shutdown()
+{
+}
+
+CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel)
+{
+    // the skill levels' entries follow the standard ones: poor, pro and special for the 11 weapons from the pistol
+    int16 WeaponTypeSlot = WEAPONTYPE_LAST_WEAPONTYPE;
+
+    if (nSkillLevel == WEAPONSKILL_POOR)
+        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL;
+    else if (nSkillLevel == WEAPONSKILL_STD)
+        WeaponTypeSlot = WeaponType;
+    else if (nSkillLevel == WEAPONSKILL_PRO)
+        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 11;
+    else if (nSkillLevel == WEAPONSKILL_SPECIAL)
+        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 22;
+
+    return &aWeaponInfo[WeaponTypeSlot];
+}
+
+#ifdef NONMATCHING
+// The same but for the switch's default: the original switches in eax, with sub and dec, and reloads WeaponType from its
+// argument slot for a return of its own (mov eax, [esp + 4]; add eax, 45h; ret), which comes after the else. This keeps a copy
+// in ecx and shares the else's return. Tried: if/else chains, the switch outside the if, the test inverted around all of
+// it, the local set from WeaponType first, and switching on a cast or on WeaponType - WEAPONTYPE_TEC9
+int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
+{
+    if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)
+        return -1;
+
+    int32 nWeaponIndex;
+
+    if (WeaponType > WEAPONTYPE_M4)
+    {
+        switch (WeaponType)
+        {
+        case WEAPONTYPE_COUNTRYRIFLE:
+            nWeaponIndex = 12;
+            break;
+        case WEAPONTYPE_TEC9:
+            nWeaponIndex = 6;
+            break;
+        default:
+            nWeaponIndex = WeaponType;
+            break;
+        }
+    }
+    else
+        nWeaponIndex = WeaponType - WEAPONTYPE_PISTOL;
+
+    // 69: the pistol's skill stat
+    return nWeaponIndex + 69;
+}
+#endif
+
+eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
+{
+    for (int32 i = 0; i <= WEAPONTYPE_ARMOUR; i++)
+    {
+        if (!_stricmp(pString, ms_aWeaponNames[i]))
+            return (eWeaponType)i;
+    }
+
+    return WEAPONTYPE_UNARMED;
+}
+
+float CWeaponInfo::GetTargetHeadRange()
+{
+    return m_fWeaponRange * 0.04f * (m_SkillLevel + 2);
+}
+
+int32 CWeaponInfo::GetWeaponReloadTime()
+{
+    if (IsWeaponFlagSet(WEAPONINFO_RELOAD))
+        return IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) ? 2000 : 1000;
+
+    if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
+        return 1000;
+
+    Int32 Time = 400;
+
+    if (GetReloadSampleTimeA(false) + 100 > Time)
+        Time = GetReloadSampleTimeA(false) + 100;
+    else if (GetReloadSampleTimeA(true) + 100 > Time)
+        Time = GetReloadSampleTimeA(true) + 100;
+    else if (GetReloadSampleTimeB(false) + 100 > Time)
+        Time = GetReloadSampleTimeB(false) + 100;
+    else if (GetReloadSampleTimeB(true) + 100 > Time)
+        Time = GetReloadSampleTimeB(true) + 100;
+
+    return Time;
+}
