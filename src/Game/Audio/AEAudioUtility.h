@@ -7,4 +7,5 @@ class CAEAudioUtility
 {
 public:
     static Bool8 ResolveProbability(float Probability);
+    static float GetRandomNumberInRange(float Min, float Max);
 };
