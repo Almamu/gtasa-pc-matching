@@ -7,5 +7,5 @@
 class CHeli : public CAutomobile
 {
 public:
-    uint8 _pad28[0x9f0];  // 0x28: CPhysical's members and those of CVehicle, CAutomobile and CHeli, not declared yet
+    uint8 _pad5b8[0x460];  // 0x5b8: the rest of CAutomobile and CHeli's own members, not declared yet
 };
