@@ -1,9 +1,24 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <rwplcore.h>
+#include "../Maths/Vector.h"
+#include "../Maths/matrix.h"
+
+class CSimpleTransform
+{
+    CVector m_translate;
+    float m_heading;
+public:
+    void UpdateRwMatrix(RwMatrix *pMatrix) const;
+};
+
+// 0x18 bytes
 class CPlaceable
 {
 public:
+    CSimpleTransform m_transform;  // 0x04
+    CMatrix *m_pMat;  // 0x14
     CPlaceable();
     virtual ~CPlaceable();  // vtable 0
 };
