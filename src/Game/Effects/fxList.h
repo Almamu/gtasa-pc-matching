@@ -3,7 +3,14 @@
 
 #include "../Core/dma.h"
 
-class ListItem_c;
+class ListItem_c
+{
+    ListItem_c *m_prev;
+    ListItem_c *m_next;
+public:
+    ListItem_c();
+    ~ListItem_c();
+};
 
 class List_c
 {
