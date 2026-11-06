@@ -25,7 +25,7 @@ Run `python3 tools/build.py` once and check it ends in `matches`. It needs `deps
 gh issue view <N> --json title,body,comments
 ```
 
-The body lists the functions with their address and size. It's a snapshot: a function in `config/matched.csv` as `matching`
+The body lists the functions with their address and size. It's a snapshot: a function in `config/matched/` as `matching`
 is already done, so skip it. Read the comments, and leave alone anything someone else has claimed.
 
 ## 2. Claim it
@@ -64,7 +64,7 @@ If it won't match after real effort but you understand it, wrap it in `#ifdef NO
 with a comment saying what differs,
 and move on. It stays in `src/` next to the code that matches, as there's no separate folder for drafts. The asm stays too,
 and only `--nonmatching` builds use it, as nothing else defines that, so check it still links:
-`python3 tools/build.py --nonmatching --link-only` (what it says is missing goes in `config/aliases.csv`, as `name,label`). If
+`python3 tools/build.py --nonmatching --link-only` (what it says is missing goes in the source's file in `config/aliases/`, as `name,label`). If
 you don't understand what it does, leave it alone and say so.
 
 Code that matches but probably isn't what the original said is a FAKEMATCH. Big candidates are pointer arithmetic where
@@ -106,5 +106,5 @@ what's next ([README](../../../docs/journal/README.md)).
 New commits, no amend, no force-push, and never commit to `main`. Start the title with the issue number (`#142: ...`). The body says which functions matched, which you left
 (one line on why each), the FAKEMATCH issues it opened and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
 it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. The `verify`
-pipeline checks the pull request, and has to pass. Merging is the maintainer's job, with GitHub's Squash and merge button, so
-stop at the open pull request.
+pipeline checks the pull request and squashes it into `main` when it passes, so stop at the open pull request, and open it as
+a draft if it isn't finished. If `verify` fails or it conflicts with `main`, fix that with new commits.

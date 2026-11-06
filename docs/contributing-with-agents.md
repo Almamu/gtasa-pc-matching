@@ -25,7 +25,7 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
   `gh issue list --label cleanup --state open`
 - **A draft in `src/`**: a function under `#ifdef NONMATCHING` that works but doesn't match, with a comment saying what
   differs. The `#ifdef` goes when it matches.
-  `grep nonmatching config/matched.csv` lists them.
+  `grep -r nonmatching config/matched` lists them.
 - **An unclaimed chunk**: an open `decomp-chunk` issue with no claim in its comments. Small files are the best start, and
   the issue lists each function's size. Those labelled `renderware` are C, built with `/O2 /G5`.
 
@@ -64,9 +64,9 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
 ## 4. Verify and open the pull request
 
 - Run the [checks](workflow.md#before-a-pull-request). The `verify` pipeline runs them on the pull request too, and it has
-  to pass before merging.
+  to pass, and then it merges by itself.
 - Commit and push on the branch. New commits, no amend and no force-push.
 - The title starts with the issue number (`#142: ...`), and the body says which functions matched, which were left and why,
   which `cleanup` issues it opened and that the checks passed. `Refs #N` while functions remain and `Closes #N` when the
   chunk is done. GitHub closes an issue for a "close #N" in any sentence, even one saying the opposite, so don't write one.
-- The maintainer merges.
+- `verify` merges it once it passes ([how](workflow.md#taking-a-chunk)). Open it as a draft if it isn't finished.

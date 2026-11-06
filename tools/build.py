@@ -3,7 +3,7 @@
 
 usage: build.py [--link-only] [--nonmatching]
 
-asm/ is what's linked until a function is in config/matched.csv, and then it's what cl makes of src/. GNU ld does the
+asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
 it's given is the same either way: the code generation is all ML's and cl's.
 
@@ -36,9 +36,10 @@ SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
-MATCHED = os.path.join(ROOT, "config", "matched.csv")
-ALIASES = os.path.join(ROOT, "config", "aliases.csv")
-LABELS = os.path.join(ROOT, "config", "labels.csv")
+# one file per source file, so that work on different ones can't conflict
+MATCHED = os.path.join(ROOT, "config", "matched")
+ALIASES = os.path.join(ROOT, "config", "aliases")
+LABELS = os.path.join(ROOT, "config", "labels")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
@@ -100,11 +101,23 @@ def assemble(files):
         sys.exit(f"nothing was assembled for {len(stale)} files, the first {stale[0]}")
 
 
-def read_rows(path):
+def read_file(path):
     if not os.path.exists(path):
         return []
     with open(path) as f:
         return list(csv.DictReader(f))
+
+
+def read_rows(directory):
+    """Everything in one of the lists, from all of its files."""
+    paths = [os.path.join(folder, name) for folder, _, names in os.walk(directory) for name in names]
+    return [row for path in sorted(paths) for row in read_file(path)]
+
+
+def list_file(directory, source):
+    """A source's file in one of the lists: src/Game/Core/KeyGen.cpp has Game/Core/KeyGen.csv."""
+    relative = os.path.relpath(os.path.join(ROOT, source), os.path.join(ROOT, "src"))
+    return os.path.join(directory, os.path.splitext(relative)[0] + ".csv")
 
 
 def asm_files(files, placed):
@@ -229,8 +242,9 @@ def script_lines(files, placed, readies, fixed, padded):
         lines.append("  }")
     lines.append("  /DISCARD/ : { " + " ".join(f"*({section})" for section in DISCARDED) + " }")
     lines.append("}")
-    for row in read_rows(ALIASES):
-        lines.append(f'"{row["name"]}" = {row["label"]};')
+    # two files can both use the same name
+    for name, label in sorted({row["name"]: row["label"] for row in read_rows(ALIASES)}.items()):
+        lines.append(f'"{name}" = {label};')
     lines.append("__fltused = 0;")
     lines.append("__except_list = 0;")
     # labels of a draft are only there in the builds it's in

@@ -3,7 +3,7 @@
 
 usage: ci-pr-files.py PR_CHECKOUT
 
-That's src/, asm/ and the three lists try-func.py writes. Nothing else of a pull request is used, its tools and workflows
+That's src/, asm/ and the three lists try-func.py writes, a directory each. Nothing else of a pull request is used, its tools and workflows
 above all, and nothing changes if any of it looks wrong: no links or special files, plain names only, and rows that can't
 reach outside src/ or say anything but a name in the linker script, as their fields end up there.
 """
@@ -15,12 +15,12 @@ import stat
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TREES = ("src", "asm")
+TREES = ("src", "asm", "config/matched", "config/aliases", "config/labels")
 LISTS = {
-    "config/matched.csv": ["address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill",
+    "config/matched": ["address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill",
                            "funclet_files"],
-    "config/aliases.csv": ["name", "label"],
-    "config/labels.csv": ["label", "base", "offset"],
+    "config/aliases": ["name", "label"],
+    "config/labels": ["label", "base", "offset"],
 }
 PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 SOURCE = re.compile(r"src/[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\.(c|cpp)")
@@ -46,13 +46,18 @@ def problems_in_tree(checkout, tree):
                 yield f"a link or special file: {relative}"
 
 
-def problems_in_list(checkout, name, columns):
-    path = os.path.join(checkout, name)
-    if not os.path.lexists(path):
-        return
-    if not stat.S_ISREG(os.lstat(path).st_mode):
-        yield f"{name} isn't a regular file"
-        return
+def problems_in_lists(checkout, directory, columns):
+    for folder, _, names in os.walk(os.path.join(checkout, directory)):
+        for name in names:
+            path = os.path.join(folder, name)
+            relative = os.path.relpath(path, checkout).replace(os.sep, "/")
+            if not name.endswith(".csv"):
+                yield f"not a list: {relative}"
+            elif stat.S_ISREG(os.lstat(path).st_mode):
+                yield from problems_in_list(path, relative, columns)
+
+
+def problems_in_list(path, name, columns):
     with open(path, encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames != columns:
@@ -76,7 +81,9 @@ def main():
         sys.exit(__doc__)
     checkout = os.path.abspath(sys.argv[1])
     problems = [problem for tree in TREES for problem in problems_in_tree(checkout, tree)]
-    problems += [problem for name, columns in LISTS.items() for problem in problems_in_list(checkout, name, columns)]
+    problems += [problem for directory, columns in LISTS.items() for problem in problems_in_lists(checkout, directory, columns)]
+    if os.path.lexists(os.path.join(checkout, "config", "matched.csv")):
+        problems.append("config/matched.csv has become config/matched/: merge main into the branch")
     if not os.path.isdir(os.path.join(checkout, "asm")):
         problems.append("no asm/")
     if problems:
@@ -88,12 +95,6 @@ def main():
         shutil.rmtree(os.path.join(ROOT, tree), ignore_errors=True)
         if os.path.isdir(os.path.join(checkout, tree)):
             shutil.copytree(os.path.join(checkout, tree), os.path.join(ROOT, tree))
-    for name in LISTS:
-        target = os.path.join(ROOT, name)
-        if os.path.exists(target):
-            os.remove(target)
-        if os.path.exists(os.path.join(checkout, name)):
-            shutil.copyfile(os.path.join(checkout, name), target)
     print("took src/, asm/ and config's lists from the pull request")
 
 

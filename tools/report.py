@@ -3,7 +3,7 @@
 
 usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary]
 
-A function is matching once it's in config/matched.csv as such, which the pipeline only reports after the game built
+A function is matching once it's in config/matched/ as such, which the pipeline only reports after the game built
 byte-identical with it. config/functions.csv says what there is and where it belongs (tools/gen-units.py).
 
 Only the game and RenderWare get decompiled. Libraries are to be linked in where they can be found, so they're left out

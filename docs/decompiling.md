@@ -20,8 +20,9 @@ Everything lives in `src/`, matching or not. Files go by their unit in `config/f
 - **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file compiles.
   Put it under `#ifdef NONMATCHING` too, or the file has to compile with it.
 
-`config/matched.csv` says which is which. `config/aliases.csv` has what compiled code calls what's still in asm, and
-`config/labels.csv` what asm calls what's now compiled. `try-func.py` writes all three.
+`config/matched/` says which is which. `config/aliases/` has what compiled code calls what's still in asm, and
+`config/labels/` what asm calls what's now compiled. `try-func.py` writes all three, with one file per source file
+(`Game/Core/KeyGen.csv` for `src/Game/Core/KeyGen.cpp`), so that work on different ones can't conflict.
 
 ## The loop
 
@@ -67,7 +68,7 @@ python3 tools/playtest.py build/gta_sa_nonmatching.exe
 ```
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
-bytes that don't match, so the link stops at what's missing: add those to `config/aliases.csv` by hand, as `name,label`.
+bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
 
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
@@ -131,7 +132,7 @@ the compiler has to free the memory if the constructor throws.
 Define them in `src/` like any other code: `bool CStreaming::ms_bLoad = true;`, `static int count;`, or a plain `int g;` in
 C. What's linked is still the asm's, at its original address, so moving code around never moves data. The compiled copy is
 thrown away and the linker script gives its name to the asm's label, which is what `--accept` records in
-`config/aliases.csv`. A `static` works the same way, under a name of its own, `__local_<file>_<name>`.
+`config/aliases/`. A `static` works the same way, under a name of its own, `__local_<file>_<name>`.
 
 The definition isn't ignored: its initial value has to be what the original has, and references in data are followed
 like those in code, so each entry of a vtable has to go to the right function, by name.
