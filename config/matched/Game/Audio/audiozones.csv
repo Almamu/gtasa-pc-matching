@@ -1,0 +1,6 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5081a0,src/Game/Audio/audiozones.cpp,?Init@CAudioZones@@SAXXZ,matching,32,90,,,,
+5081c0,src/Game/Audio/audiozones.cpp,?RegisterAudioSphere@CAudioZones@@SAXPADH_NMMMM@Z,matching,128,90,,,,
+508240,src/Game/Audio/audiozones.cpp,?RegisterAudioBox@CAudioZones@@SAXPADH_NMMMMMM@Z,matching,224,90,,,,
+508320,src/Game/Audio/audiozones.cpp,?SwitchAudioZone@CAudioZones@@SAXPAD_N@Z,matching,160,90,,,,
+5083c0,src/Game/Audio/audiozones.cpp,?Update@CAudioZones@@SAX_NVCVector@@@Z,matching,1376,90,,,,
