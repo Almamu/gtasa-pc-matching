@@ -36,7 +36,7 @@ class CGangWarsSaveStructure
     Int32 m_RadarBlip;
     bool m_bPlayerIsCloseby;
     float m_TerritoryUnderControlPercentage;
-    float m_f54;  // 0x54: PctTerritoriesOwnedsBeforeWar, which Android's doesn't have
+    float m_f54;  // 0x54: CGangWars::Difficulty, absent from Android's save structure
 public:
     void Construct();
     void Extract();

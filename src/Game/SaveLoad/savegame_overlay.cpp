@@ -328,7 +328,6 @@ bool CStuntJumpManager::Load()
 }
 
 // not in Android: the asm's label for the float PC saves after the territory percentage
-extern float PctTerritoriesOwnedsBeforeWar;
 
 void CGangWarsSaveStructure::Construct()
 {
@@ -378,7 +377,7 @@ void CGangWarsSaveStructure::Construct()
     m_RadarBlip = CGangWars::RadarBlip;
     m_bPlayerIsCloseby = CGangWars::bPlayerIsCloseby;
     m_TerritoryUnderControlPercentage = CGangWars::TerritoryUnderControlPercentage;
-    m_f54 = PctTerritoriesOwnedsBeforeWar;
+    m_f54 = CGangWars::Difficulty;
 }
 
 void CGangWarsSaveStructure::Extract()
@@ -409,7 +408,7 @@ void CGangWarsSaveStructure::Extract()
     CGangWars::RadarBlip = m_RadarBlip;
     CGangWars::bPlayerIsCloseby = m_bPlayerIsCloseby;
     CGangWars::TerritoryUnderControlPercentage = m_TerritoryUnderControlPercentage;
-    PctTerritoriesOwnedsBeforeWar = m_f54;
+    CGangWars::Difficulty = m_f54;
 }
 
 bool CTheZones::Save()

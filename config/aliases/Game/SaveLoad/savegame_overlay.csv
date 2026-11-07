@@ -42,7 +42,7 @@ name,label
 ?NumberOfHospitalRestarts@CRestart@@2GA,_ZN8CRestart24NumberOfHospitalRestartsE
 ?NumberOfPoliceRestarts@CRestart@@2GA,_ZN8CRestart22NumberOfPoliceRestartsE
 ?OverridePosition@CRestart@@2VCVector@@A,_ZN8CRestart16OverridePositionE
-?PctTerritoriesOwnedsBeforeWar@@3MA,PctTerritoriesOwnedsBeforeWar
+?Difficulty@CGangWars@@2MA,_ZN9CGangWars10DifficultyE
 ?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
 ?PointOfAttack@CGangWars@@2VCVector@@A,_ZN9CGangWars13PointOfAttackE
 ?PoliceRestartHeadings@CRestart@@2PAMA,_ZN8CRestart21PoliceRestartHeadingsE
