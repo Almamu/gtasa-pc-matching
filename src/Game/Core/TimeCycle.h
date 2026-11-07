@@ -1,0 +1,30 @@
+#pragma once
+
+#include "dma.h"
+
+// Partial: declared as far as decompiled units need
+class CColourSet
+{
+public:
+    float m_fAmbientRed;  // 0x0
+    float m_fAmbientGreen;  // 0x4
+    float m_fAmbientBlue;  // 0x8
+    float m_fAmbientRed_Obj;  // 0xc
+    float m_fAmbientGreen_Obj;  // 0x10
+    float m_fAmbientBlue_Obj;  // 0x14
+    float m_fAmbientRed_BeforeBrightness;  // 0x18
+    float m_fAmbientGreen_BeforeBrightness;  // 0x1c
+    float m_fAmbientBlue_BeforeBrightness;  // 0x20
+    uint16 m_nSkyTopRed;  // 0x24
+    uint16 m_nSkyTopGreen;  // 0x26
+    uint16 m_nSkyTopBlue;  // 0x28
+    uint16 m_nSkyBottomRed;  // 0x2a
+    uint16 m_nSkyBottomGreen;  // 0x2c
+    uint16 m_nSkyBottomBlue;  // 0x2e
+};
+
+class CTimeCycle
+{
+public:
+    static CColourSet m_CurrentColours;
+};
