@@ -146,13 +146,8 @@ public:
 class CPathFind
 {
 public:
-    // pAdjacentNodesFlags' bits
-    enum
-    {
-        ANFLAG_CROSSESROAD = 1,
-        ANFLAG_TRAFFICLIGHT,
-    };
     void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
+    void AllocatePathFindInfoMem();
     UInt8 ColourGroups[2];
     CPathNode *apHashTable[512];
     CPathNode *pNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
@@ -160,6 +155,12 @@ public:
     CNodeAddress *pAdjacentNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
     UInt8 *pAdjacentNodesDist[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
     UInt8 *pAdjacentNodesFlags[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    // pAdjacentNodesFlags' bits
+    enum
+    {
+        ANFLAG_CROSSESROAD = 1,
+        ANFLAG_TRAFFICLIGHT,
+    };
     // PC: 0xda4 and 0xea4, 64 entries each where Android has 72 (Init's loop still clears 72 of each)
     CLinkAddress *pAdjacentLinks[NUM_PATH_MAP_AREAS];
     CTempPathNode *pTNodes[NUM_PATH_MAP_AREAS];
@@ -192,7 +193,6 @@ public:
     float FindNodeOrientationForCarPlacementFacingDestination(CNodeAddress CarNode, float DestX, float DestY,
                                                               bool bTowardsDest);
     Int16 FindHashValue(Int32 Dist) { return Dist & (PF_HASH_TABLE_SIZE - 1); }
-    void AllocatePathFindInfoMem();
     void StoreNodeInfoCar(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y, Int16 Z,
                           float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff, bool bBetweenLevels, UInt8 Speed,
                           bool bRoadBlock, bool bWaterNode, UInt8 Density, UInt8 SpecialFunction);
