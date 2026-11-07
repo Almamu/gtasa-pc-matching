@@ -23,7 +23,7 @@ extern unk_c97c54:byte
 extern unk_c9bef0:byte
 extern unk_c9c048:byte
 extern unk_c9c060:byte
-public __rwD3D9TestState
+public __rwD3D9BeginScene
 public loc_7f8385
 public loc_7f838c
 public loc_7f8393
@@ -39,7 +39,7 @@ public loc_7f84b6
 public loc_7f84bc
 public loc_7f84c8
 .text segment byte public use32 'CODE'
-__rwD3D9TestState:
+__rwD3D9BeginScene:
 mov eax, dword ptr ds:[__RwD3DDevice]
 sub esp, 010h
 mov ecx, dword ptr [eax]

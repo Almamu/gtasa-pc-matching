@@ -17,7 +17,8 @@ struct _rwD3D9RasterExt
         RwUInt32 globalindex; /* as IDirect3DDevice9_SetCurrentTexturePalette takes it */
     } *palette;
     RwUInt8 alpha; /* the pixels aren't all opaque */
-    RwUInt8 pad09;
+    RwUInt8 cube : 4; /* a cube texture, whose surface is the face below */
+    RwUInt8 face : 4; /* D3DCUBEMAP_FACES */
     RwUInt8 pad0a : 4;
     RwUInt8 compressed : 4; /* a DXT format, which d3d9convrt can't convert to or from */
     RwUInt8 unk0b; /* the palette is only copied while this is 0 */
