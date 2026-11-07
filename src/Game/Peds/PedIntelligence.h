@@ -157,5 +157,7 @@ public:
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
+    CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
 };
