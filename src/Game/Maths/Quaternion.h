@@ -35,6 +35,12 @@ public:
     void Get(float *pax, float *pay, float *paz) const;
     void Get(RwV3d *pVec, float *fRotation) const;
 
+    void Invert()
+    {
+        x = -x;
+        y = -y;
+        z = -z;
+    }
     void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
     void Copy(const CQuaternion &quat)
     {

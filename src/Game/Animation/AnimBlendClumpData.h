@@ -72,6 +72,7 @@ public:
     ~CAnimBlendClumpData();
     void SetNumberOfBones(int32 num);
     int32 GetNumberOfBones() { return m_numBones; }
+    ListLink *GetList() { return &m_list; }
     // inline (AnimBlendClumpData.h:93): RpAnimBlendClumpInit's copy calls SetNumberOfBones
     void SetNumberOfFrames(int32 num) { SetNumberOfBones(num); }
     int32 GetNumberOfFrames() { return m_numFrames; }
