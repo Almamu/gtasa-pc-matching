@@ -385,6 +385,11 @@ CWanted *FindPlayerWanted(Int32 Player)
     return CWorld::Players[Player].PlayerPedData.m_pWanted;
 }
 
+#ifdef NONMATCHING
+// The second inlined FindPlayerVehicle's result comes out in eax here, where the original has ecx: the vehicle's and
+// the ped's GetPosition then tail-merge into one copy, where the original keeps three. Tried else-if chains, a const
+// GetPosition for the vehicle and an inverted vehicle test. FindPlayerCentreOfWorld_NoSniperShift and
+// FindPlayerHeading, of the same shape, match.
 const CVector &FindPlayerCentreOfWorld(Int32 Player)
 {
     if (Player < 0)
@@ -398,6 +403,7 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
         return FindPlayerVehicle(-1, false)->GetPosition();
     return CWorld::Players[Player].pPed->GetPosition();
 }
+#endif
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
@@ -695,7 +701,12 @@ void CPlayerInfo::GivePlayerParachute()
     }
 }
 
-// PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360
+#ifdef NONMATCHING
+// PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360. Only scheduling differs: the original
+// stores TargetCoors.z before loading x for "*= 200", and pushes CWeapon's 5000 before the first multiply, two
+// instructions earlier than here. Tried an initialised TargetCoors, "TargetCoors = TargetCoors * 200.0f" (with and
+// without the translation in it) and declaring it before CamShakeNoPos. CCamera::FindCamFOV's label is still the
+// placeholder CCamera__GetZoomFactor (its callers, CPickups::PictureTaken and this, are Android's FindCamFOV's).
 void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
 {
     if (!bActivated)
@@ -738,6 +749,7 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
         CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = bTemp;
     }
 }
+#endif
 
 // Android's statics: declared, not defined, as Render writes them at several offsets, which the data check can't place
 extern float OldTargetX[2][5];
