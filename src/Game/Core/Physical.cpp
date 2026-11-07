@@ -16,6 +16,25 @@
 #include "ModelIndices.h"
 #include "SurfaceTable.h"
 #include "../Renderer/RealTimeShadow.h"
+#include "../Audio/AudioEngine.h"
+#include "../Collision/ColModel.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Objects/ObjectData.h"
+#include "../Peds/Ped.h"
+#include "../Renderer/zonecull.h"
+#include "Game.h"
+#include "TimeCycle.h"
+#include "player.h"
+
+float DAMPING_LIMIT_IN_FRAME = 0.25f;
+float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
+
+float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
 
 CPhysical::CPhysical()
 {
@@ -526,4 +545,373 @@ bool CPhysical::GetHasCollidedWithAnyObject()
     }
 
     return false;
+}
+
+bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
+{
+    if (m_nPhysicalFlags.bPedPhysics)
+    {
+        float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
+        if (fSpeedAlongNormal < 0.0f)
+        {
+            fImpulseMagnitude = -(fSpeedAlongNormal * m_fMass);
+            {
+                CVector vecForce = colPoint.GetNormal() * fImpulseMagnitude;
+                ApplyMoveForce(vecForce);
+            }
+
+            AudioEngine.ReportCollision(this, pEntity, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(),
+                                        colPoint.GetPosition(), &colPoint.GetNormal(), fImpulseMagnitude / m_fMass,
+                                        1.0f, false, false);
+            return true;
+        }
+        return false;
+    }
+    else
+    {
+        CVector vecOffset = colPoint.GetPosition() - GetMatrix().GetTranslate();
+        CVector vecSpeed = GetSpeed(vecOffset);
+        CVector vecCollisionNormal = colPoint.GetNormal();
+        float fSpeedAlongNormal = DotProduct(vecSpeed, vecCollisionNormal);
+        if (fSpeedAlongNormal < 0.0f)
+        {
+            CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+            float fMass = 1.0f / (1.0f / m_fMass +
+                                  CrossProduct(vecOffset - vecCOM, vecCollisionNormal).MagnitudeSqr() / m_fTurnMass);
+            fImpulseMagnitude = -(1.0f + m_fElasticity) * fSpeedAlongNormal * fMass;
+
+            CVector vecForce = vecCollisionNormal * fImpulseMagnitude;
+            if (GetIsTypeVehicle() && vecCollisionNormal.z < 0.7f)
+                vecForce.z *= 0.3f;
+
+            if (!m_nPhysicalFlags.bInfiniteMass)
+                ApplyForce(vecForce, vecOffset, !GetIsTypeVehicle() || !CWorld::bNoMoreCollisionTorque);
+
+            AudioEngine.ReportCollision(this, pEntity, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(),
+                                        colPoint.GetPosition(), &colPoint.GetNormal(), fImpulseMagnitude / fMass, 1.0f,
+                                        false, false);
+            return true;
+        }
+        return false;
+    }
+}
+
+bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                     float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
+{
+    float fCompression = 1.0f - fCompressionRatio;
+    if (fCompression <= 0.0f)
+        return true;
+
+    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    fImpulseMagnitude = timeStep * (fCompression * m_fMass * fSpringStrength * 0.016f) * fSuspensionBias;
+
+    CVector vecForce = vecDirection * -fImpulseMagnitude;
+    ApplyForce(vecForce, vecOffset, true);
+    return true;
+}
+
+bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                        float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
+                                        float &fImpulseMagnitude)
+{
+    float fCompression = 1.0f - fCompressionRatio;
+    if (fCompression <= 0.0f)
+        return true;
+
+    if (DotProduct(vecDirection, vecColNormal) > 0.0f)
+        vecColNormal *= -1.0f;
+
+    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    fImpulseMagnitude = timeStep * m_fMass * fCompression * fSpringStrength * fSuspensionBias * 0.016f;
+    if (m_nPhysicalFlags.bExtraHeavy)
+        fImpulseMagnitude *= 0.75f;
+
+    CVector vecForce = vecColNormal * fImpulseMagnitude;
+    ApplyForce(vecForce, vecOffset, true);
+    return true;
+}
+
+bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
+                                     CVector &vecOffset, CVector &vecSpeed)
+{
+    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
+    float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
+
+    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    float fImpulseMagnitude = fDampeningScalar * timeStep;
+
+    if (m_nPhysicalFlags.bExtraHeavy)
+        fImpulseMagnitude *= 2.0f;
+
+    if (fImpulseMagnitude > DAMPING_LIMIT_IN_FRAME)
+        fImpulseMagnitude = DAMPING_LIMIT_IN_FRAME;
+    else if (fImpulseMagnitude < -DAMPING_LIMIT_IN_FRAME)
+        fImpulseMagnitude = -DAMPING_LIMIT_IN_FRAME;
+
+    fImpulseMagnitude = -fSpeedAlongDirection * fImpulseMagnitude;
+
+    if (fImpulseMagnitude > 0.0f && trueSpeed + fImpulseMagnitude > 0.0f)
+    {
+        if (trueSpeed < 0.0f)
+            fImpulseMagnitude = -trueSpeed;
+        else
+            fImpulseMagnitude = 0.0f;
+    }
+    else if (fImpulseMagnitude < 0.0f && trueSpeed + fImpulseMagnitude < 0.0f)
+    {
+        if (trueSpeed > 0.0f)
+            fImpulseMagnitude = -trueSpeed;
+        else
+            fImpulseMagnitude = 0.0f;
+    }
+
+    CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+    float fMass = 1.0f / (1.0f / m_fMass + CrossProduct(vecOffset - vecCOM, vecDirection).MagnitudeSqr() / m_fTurnMass);
+
+    fImpulseMagnitude *= fMass;
+    float fLimit = CMaths::Abs(fSpringForce) * DAMPING_LIMIT_OF_SPRING_FORCE;
+    if (fImpulseMagnitude > fLimit)
+        fImpulseMagnitude = fLimit;
+
+    ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
+    return true;
+}
+
+void CPhysical::RemoveRefsToEntity(CEntity *pEntity)
+{
+    Int16 C = 0, RemoveLoop;
+
+    while (C < m_nNoOfCollisionRecords)
+    {
+        if (m_aCollisionRecordPtrs[C] == pEntity)
+        {
+            for (RemoveLoop = C; RemoveLoop < m_nNoOfCollisionRecords - 1; RemoveLoop++)
+                m_aCollisionRecordPtrs[RemoveLoop] = m_aCollisionRecordPtrs[RemoveLoop + 1];
+            m_nNoOfCollisionRecords--;
+        }
+        else
+            C++;
+    }
+}
+
+void CPhysical::DettachAutoAttachedEntity()
+{
+    SetIsStatic(false);
+    SetNeverGoStatic(false);
+    m_nNoOfStaticFrames = 0;
+
+    if (m_nPhysicalFlags.bInfiniteMass)
+    {
+        m_nPhysicalFlags.bInfiniteMassFixed = true;
+        m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+        m_vecMoveSpeed = m_vecTurnSpeed;
+    }
+    else if (m_pAttachToEntity->GetIsTypeVehicle())
+    {
+        m_vecMoveSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecMoveSpeed;
+        m_vecTurnSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecTurnSpeed;
+    }
+
+    m_pNOCollisionVehicle = NULL;
+    m_pAttachToEntity = NULL;
+    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_vecAttachPosnOffset = CVector(0.0f, 0.0f, 0.0f);
+
+    if (GetIsTypeObject())
+        SetElasticity(((CObject *)this)->m_pObjectInfo->m_fElasticity);
+}
+
+float CPhysical::GetLightingFromCol(bool bLightForRender) const
+{
+    float fLight = m_lightingFromCollision;
+    float fAmbientLight =
+        (CTimeCycle::GetAmbientRed_BeforeBrightness() + CTimeCycle::GetAmbientGreen_BeforeBrightness() +
+         CTimeCycle::GetAmbientBlue_BeforeBrightness()) *
+        0.333333f;
+    fLight += fAmbientLight;
+
+    if (!bLightForRender)
+    {
+        fAmbientLight =
+            (CTimeCycle::GetPostFx1Red() + CTimeCycle::GetPostFx1Green() + CTimeCycle::GetPostFx1Blue()) / 765.0f;
+        fLight *= (1.0f - TEST_ADD_AMBIENT_LIGHT_FRAC) + TEST_ADD_AMBIENT_LIGHT_FRAC * fAmbientLight;
+
+        fAmbientLight =
+            (CTimeCycle::GetPostFx2Red() + CTimeCycle::GetPostFx2Green() + CTimeCycle::GetPostFx2Blue()) / 765.0f;
+        fLight += TEST_ADD_AMBIENT_LIGHT_FRAC * fAmbientLight;
+    }
+
+    return fLight;
+}
+
+float CPhysical::GetLightingTotal() const
+{
+    bool bIgnorePostFxLights = false;
+    if (m_areaCode != AREA_MAIN_MAP)
+        bIgnorePostFxLights = true;
+    else if (GetIsTypePed() && ((CPed *)this)->GetPlayerData() &&
+             (CGame::currArea != AREA_MAIN_MAP || ((CPed *)this)->GetPlayerData()->m_bForceInteriorLighting))
+        bIgnorePostFxLights = true;
+
+    float fBaseLight = GetLightingFromCol(bIgnorePostFxLights);
+    return fBaseLight + m_lightingFromPointLights;
+}
+
+Bool8 CPhysical::CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8 *pBeingShotAt)
+{
+    if (pBeingShotAt)
+        *pBeingShotAt = false;
+
+    switch (WeaponUsed)
+    {
+    case WEAPONTYPE_UNARMED:
+    case WEAPONTYPE_BRASSKNUCKLE:
+    case WEAPONTYPE_GOLFCLUB:
+    case WEAPONTYPE_NIGHTSTICK:
+    case WEAPONTYPE_KNIFE:
+    case WEAPONTYPE_BASEBALLBAT:
+    case WEAPONTYPE_SHOVEL:
+    case WEAPONTYPE_POOL_CUE:
+    case WEAPONTYPE_KATANA:
+    case WEAPONTYPE_CHAINSAW:
+    case WEAPONTYPE_DILDO1:
+    case WEAPONTYPE_DILDO2:
+    case WEAPONTYPE_VIBE1:
+    case WEAPONTYPE_VIBE2:
+    case WEAPONTYPE_FLOWERS:
+    case WEAPONTYPE_CANE:
+        if (m_nPhysicalFlags.bNotDamagedByMelee)
+            return false;
+        break;
+    case WEAPONTYPE_PISTOL:
+    case WEAPONTYPE_PISTOL_SILENCED:
+    case WEAPONTYPE_DESERT_EAGLE:
+    case WEAPONTYPE_SHOTGUN:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN:
+    case WEAPONTYPE_SPAS12_SHOTGUN:
+    case WEAPONTYPE_MICRO_UZI:
+    case WEAPONTYPE_MP5:
+    case WEAPONTYPE_AK47:
+    case WEAPONTYPE_M4:
+    case WEAPONTYPE_TEC9:
+    case WEAPONTYPE_COUNTRYRIFLE:
+    case WEAPONTYPE_SNIPERRIFLE:
+    case WEAPONTYPE_MINIGUN:
+    case WEAPONTYPE_UZI_DRIVEBY:
+        if (m_nPhysicalFlags.bNotDamagedByBullets)
+            return false;
+        if (pBeingShotAt)
+            *pBeingShotAt = true;
+        break;
+    case WEAPONTYPE_FLAMETHROWER:
+        if (m_nPhysicalFlags.bNotDamagedByFlames)
+            return false;
+        break;
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_ROCKET:
+    case WEAPONTYPE_ROCKET_HS:
+    case WEAPONTYPE_FREEFALL_BOMB:
+    case WEAPONTYPE_ROCKETLAUNCHER:
+    case WEAPONTYPE_ROCKETLAUNCHER_HS:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+    case WEAPONTYPE_DETONATOR:
+    case WEAPONTYPE_EXPLOSION:
+        if (GetIgnoresExplosions())
+            return false;
+        if (pBeingShotAt)
+            *pBeingShotAt = true;
+        break;
+    case WEAPONTYPE_MOLOTOV:
+        if (GetIgnoresExplosions() || m_nPhysicalFlags.bNotDamagedByFlames)
+            return false;
+        if (pBeingShotAt)
+            *pBeingShotAt = true;
+        break;
+    case WEAPONTYPE_RAMMEDBYCAR:
+    case WEAPONTYPE_RUNOVERBYCAR:
+    case WEAPONTYPE_FALL:
+        if (m_nPhysicalFlags.bNotDamagedByCollisions)
+            return false;
+        break;
+    default:
+        break;
+    }
+
+    return true;
+}
+
+CRect CPhysical::GetBoundRect() const
+{
+    CVector vecCentre = GetBoundCentre();
+    float fRadius = GetBoundRadius();
+
+    CRect rect;
+    rect.left = vecCentre.x - fRadius;
+    rect.bottom = vecCentre.y - fRadius;
+    rect.right = vecCentre.x + fRadius;
+    rect.top = vecCentre.y + fRadius;
+    return rect;
+}
+
+void CPhysical::Add()
+{
+    if (m_nFlags.bIsBIGBuilding)
+    {
+        CEntity::Add();
+        return;
+    }
+
+    CRect rect = GetBoundRect();
+
+    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+
+            CPtrListDoubleLink *pList;
+            switch (m_info.nType)
+            {
+            case ENTITY_TYPE_VEHICLE:
+                pList = &rsector.GetOverlapVehiclePtrList();
+                break;
+            case ENTITY_TYPE_PED:
+                pList = &rsector.GetOverlapPedPtrList();
+                break;
+            case ENTITY_TYPE_OBJECT:
+                pList = &rsector.GetOverlapObjectPtrList();
+                break;
+            }
+
+            CEntryInfoNode *pInfoNode = new CEntryInfoNode(&rsector, pList, pList->Add(this));
+            pInfoNode->Add(m_listEntryInfo);
+        }
+    }
+}
+
+void CPhysical::ApplyAirResistance()
+{
+    if (m_fAirResistance > 0.1f && !GetIsTypeVehicle())
+    {
+        float fPow = CMaths::Pow(m_fAirResistance, CTimer::GetTimeStep());
+        m_vecMoveSpeed *= fPow;
+        m_vecTurnSpeed *= fPow;
+    }
+    else
+    {
+        float dragDv = m_fAirResistance * m_vecMoveSpeed.Magnitude();
+        if (CCullZones::DoExtraAirResistanceForPlayer() && GetIsTypeVehicle() &&
+            (((CVehicle *)this)->GetVehicleType() == VEHICLE_TYPE_CAR ||
+             ((CVehicle *)this)->GetVehicleType() == VEHICLE_TYPE_BIKE))
+            dragDv *= CVehicle::m_fAirResistanceMult;
+
+        m_vecMoveSpeed *= CMaths::Pow(1.0f - dragDv, CTimer::GetTimeStep());
+        m_vecTurnSpeed *= 0.99f;
+    }
 }
