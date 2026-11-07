@@ -74,7 +74,7 @@ public:
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
-    uint8 _pad388[0x4];  // 0x388: not declared yet
+    tFlyingHandlingData *pFlyingHandling;  // 0x388
     uint32 hFlagsLocal;  // 0x38c
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
@@ -292,4 +292,5 @@ public:
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void DoDriveByShootings();
+    int32 GetPlaneNumGuns();
 };
