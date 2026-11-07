@@ -119,6 +119,7 @@ public:
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
     }
+    void ProcessAfterPreRender();
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {
