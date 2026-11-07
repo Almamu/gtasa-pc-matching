@@ -148,6 +148,8 @@ public:
     RwCamera *m_pRwCamera;  // 0x954
     uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
+    uint8 _pad970[0x4];  // 0x970: not declared yet
+    CMatrix m_cameraMatrix;  // 0x974
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
     void Init();

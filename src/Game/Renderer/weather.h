@@ -3,6 +3,33 @@
 
 #include "../Core/dma.h"
 
+enum eWeatherType
+{
+    WEATHER_EXTRASUNNY_LA,
+    WEATHER_SUNNY_LA,
+    WEATHER_EXTRASUNNY_SMOG_LA,
+    WEATHER_SUNNY_SMOG_LA,
+    WEATHER_CLOUDY_LA,
+    WEATHER_SUNNY_SF,
+    WEATHER_EXTRASUNNY_SF,
+    WEATHER_CLOUDY_SF,
+    WEATHER_RAINY_SF,
+    WEATHER_FOGGY_SF,
+    WEATHER_SUNNY_VEGAS,
+    WEATHER_EXTRASUNNY_VEGAS,
+    WEATHER_CLOUDY_VEGAS,
+    WEATHER_EXTRASUNNY_COUNTRYSIDE,
+    WEATHER_SUNNY_COUNTRYSIDE,
+    WEATHER_CLOUDY_COUNTRYSIDE,
+    WEATHER_RAINY_COUNTRYSIDE,
+    WEATHER_EXTRASUNNY_DESERT,
+    WEATHER_SUNNY_DESERT,
+    WEATHER_SANDSTORM_DESERT,
+    WEATHER_UNDERWATER,
+    WEATHER_EXTRACOLOURS_1,
+    WEATHER_EXTRACOLOURS_2,
+};
+
 enum eWeatherRegion
 {
     WEATHER_REGION_DEFAULT,
@@ -16,6 +43,11 @@ class CWeather
 {
 public:
     static short WeatherRegion;
+    static Int16 OldWeatherType;
+    static Int16 NewWeatherType;
+    static float InterpolationValue;
+    static float InTunnelness;
+    static bool bScriptsForceRain;
     static float UnderWaterness;
     static bool LightningFlash;
     static float Rain;

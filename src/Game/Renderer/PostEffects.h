@@ -7,5 +7,7 @@ class CPostEffects
 {
 public:
     static RwRGBAReal m_fInfraredVisionHeatObjectCol;
+    static bool m_bNightVision;
+    static bool m_bInfraredVision;
     static bool IsVisionFXActive();
 };
