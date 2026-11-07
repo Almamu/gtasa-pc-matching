@@ -1,4 +1,9 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+74d7d0,src/RenderWare/world/bamateri.c,__rpReadMaterialRights,nonmatching,64,90,,,,
+74d810,src/RenderWare/world/bamateri.c,__rpWriteMaterialRights,matching,64,90,,,,
+74d850,src/RenderWare/world/bamateri.c,__rpSizeMaterialRights,matching,32,90,,,,
+74d870,src/RenderWare/world/bamateri.c,__rpMaterialSetDefaultSurfaceProperties,matching,80,90,,,,
+74d8c0,src/RenderWare/world/bamateri.c,_RpMaterialSetFreeListCreateParams,matching,32,90,,,,
 74d8e0,src/RenderWare/world/bamateri.c,__rpMaterialOpen,matching,112,90,,,,
 74d950,src/RenderWare/world/bamateri.c,__rpMaterialClose,matching,64,90,,,,
 74d990,src/RenderWare/world/bamateri.c,_RpMaterialCreate,matching,144,90,,,,

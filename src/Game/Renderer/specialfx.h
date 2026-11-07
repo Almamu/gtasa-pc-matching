@@ -6,6 +6,12 @@
 class C3dMarker;
 class CVector;
 
+class CBrightLights
+{
+public:
+    static void RenderOutGeometryBuffer();
+};
+
 class CSpecialFX
 {
 public:

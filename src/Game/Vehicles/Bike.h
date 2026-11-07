@@ -41,4 +41,5 @@ public:
     CRideAnimData RideAnimData;  // 0x640 (CShadows::StoreShadowForVehicle reads its lean angle at 0x648)
 
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);
+    void PlaceOnRoadProperly();
 };

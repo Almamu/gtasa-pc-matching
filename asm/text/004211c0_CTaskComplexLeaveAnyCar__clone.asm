@@ -7,10 +7,10 @@ extern ??_7CTaskComplexLeaveAnyCar@@6B@:byte
 extern _ZN12CTaskComplexC2Ev:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_4211c0:near
-public CTaskComplexLeaveAnyCar__clone
+public _ZNK23CTaskComplexLeaveAnyCar5CloneEv
 public loc_421221
 .text segment byte public use32 'CODE'
-CTaskComplexLeaveAnyCar__clone:
+_ZNK23CTaskComplexLeaveAnyCar5CloneEv:
 push -1
 push offset _eh_handler_4211c0
 mov eax, dword ptr fs:[0]

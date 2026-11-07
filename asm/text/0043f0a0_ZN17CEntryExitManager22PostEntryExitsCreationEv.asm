@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN17CEntryExitManager13LinkEntryExitEP10CEntryExit:near
+extern _ZN17CEntryExitManager17GetEntryExitIndexEPKctt:near
 extern _ZN17CEntryExitManager17mp_poolEntryExitsE:byte
 public _ZN17CEntryExitManager22PostEntryExitsCreationEv
 public loc_43f0b6
@@ -49,7 +49,7 @@ jne short loc_43f123
 push 4
 push 0
 push esi
-call near ptr _ZN17CEntryExitManager13LinkEntryExitEP10CEntryExit
+call near ptr _ZN17CEntryExitManager17GetEntryExitIndexEPKctt
 add esp, 0Ch
 cmp eax, -1
 je short loc_43f123

@@ -680,7 +680,8 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
 // term (as in StoreShadowForPedObject), and then the original still copies dir into the argument and works out
 // ShadowPos.x -= ShadowDisplacementX * 2.5f before the stack is popped after CalcPedShadowValues, where this does it
 // after. Moving the local, and writing the subtraction, the 2.5 product or dir another way changed nothing
-void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
+// The original returns nothing (it never sets al), but the header keeps Android's bool, which RealTimeShadow.cpp uses
+bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
     CRealTimeShadow *pRealTimeShadow = pPhysical->m_pRealTimeShadow;
@@ -732,9 +733,11 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                                         ShadowFrontY * SHADOW_SCALE_FACTOR, ShadowSideX * SHADOW_SCALE_FACTOR,
                                         ShadowSideY * SHADOW_SCALE_FACTOR, ShadowStrength, ShadowStrength,
                                         ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
+                return true;
             }
         }
     }
+    return false;
 }
 #endif
 

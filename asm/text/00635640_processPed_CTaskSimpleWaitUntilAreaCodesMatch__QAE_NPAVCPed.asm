@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern _ZN17CEntryExitManager17ms_exitEnterStateE:byte
 public ?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z
 public loc_635647
@@ -27,7 +27,7 @@ mov edx, dword ptr [eax + 046Ch]
 test dh, 1
 jne short loc_63568e
 mov dword ptr [esp + 4], eax
-jmp near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+jmp near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 loc_63566e:
 mov dl, byte ptr [eax + 02Fh]
 mov eax, dword ptr [esp + 4]
@@ -37,7 +37,7 @@ mov edx, dword ptr [eax + 046Ch]
 test dh, 1
 jne short loc_63568e
 mov dword ptr [esp + 4], eax
-jmp near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+jmp near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 loc_63568e:
 xor al, al
 ret 4

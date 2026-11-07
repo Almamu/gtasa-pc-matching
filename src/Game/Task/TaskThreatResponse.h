@@ -1,0 +1,91 @@
+#pragma once
+
+#include "../Core/dma.h"
+#include "../Maths/Vector.h"
+#include "Task.h"
+#include "TaskTimer.h"
+#include "TaskTypes.h"
+
+class CFire;
+class CPed;
+
+class CTaskComplexInvestigateDeadPed : public CTaskComplex
+{
+public:
+    static const int ms_iMaxSeekTime;
+    static const int ms_iMinLookTime;
+    static const int ms_iMaxLookTime;
+private:
+    CPed *m_pDeadPed;
+    CTaskTimer m_timer;
+    CVector m_vTargetPos;
+    float m_fTargetHeading;
+    CVector m_vStartPos;
+    int m_iLookTime;
+public:
+    CTaskComplexInvestigateDeadPed(CPed *pDeadPed);
+    virtual ~CTaskComplexInvestigateDeadPed();
+    virtual CTask *Clone() const { return new CTaskComplexInvestigateDeadPed(m_pDeadPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_INVESTIGATE_DEAD_PED; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+    void ComputeTargetPos(CPed *pPed, CVector &vTargetPos);
+};
+
+class CTaskComplexReactToGunAimedAt : public CTaskComplex
+{
+    CPed *m_pAggressorPed;
+    CTaskTimer m_timer;
+public:
+    CTaskComplexReactToGunAimedAt(CPed *pAggressorPed);
+    virtual ~CTaskComplexReactToGunAimedAt();
+    virtual CTask *Clone() const { return new CTaskComplexReactToGunAimedAt(m_pAggressorPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+class CTaskComplexWaitForBackup : public CTaskComplex
+{
+public:
+    static const int ms_iTimer;
+private:
+    const float m_fWaitDistance;
+    CPed *m_pAggressorPed;
+    CPed *m_pBackupPed;
+    CTaskTimer m_timer;
+public:
+    CTaskComplexWaitForBackup(CPed *pAggressorPed, CPed *pBackupPed, const float fWaitDistance);
+    virtual ~CTaskComplexWaitForBackup();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWaitForBackup(m_pAggressorPed, m_pBackupPed, m_fWaitDistance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WAIT_FOR_BACKUP; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+class CTaskComplexExtinguishFires : public CTaskComplex
+{
+    CFire *m_pFire;
+public:
+    CTaskComplexExtinguishFires();
+    virtual ~CTaskComplexExtinguishFires();
+    virtual CTask *Clone() const { return new CTaskComplexExtinguishFires(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_EXTINGUISH_FIRES; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    CFire *GetNearestFire(CPed *pPed) const;
+};

@@ -1,0 +1,17 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+71da00,src/Game/Renderer/occlusion.cpp,?CalcScreenCoors@@YA_NABVCVector@@PAV1@PAM2@Z,matching,176,90,,,,
+71dab0,src/Game/Renderer/occlusion.cpp,?CalcScreenCoors@@YA_NABVCVector@@PAV1@@Z,matching,128,90,,,,
+71db30,src/Game/Renderer/occlusion.cpp,?DoesInfiniteLineCrossFiniteLine@@YA_NMMMMMMMM@Z,matching,80,90,,,,
+71db80,src/Game/Renderer/occlusion.cpp,?DoesInfiniteLineTouchScreen@@YA_NMMMM@Z,matching,288,90,,,,
+71dca0,src/Game/Renderer/occlusion.cpp,?Init@COcclusion@@SAXXZ,matching,48,90,,,,
+71dcd0,src/Game/Renderer/occlusion.cpp,?AddOne@COcclusion@@SAXMMMMMMMMMI_N@Z,matching,896,90,,,,
+71e050,src/Game/Renderer/occlusion.cpp,?IsPointInsideLine@@YA_NMMMMMMM@Z,matching,48,90,,,,
+71e080,src/Game/Renderer/occlusion.cpp,?OccluderHidesBehind@COcclusion@@SA_NPAVCActiveOccluder@@0@Z,matching,176,90,,,,
+71e130,src/Game/Renderer/occlusion.cpp,?ProcessLineSegment@COccluder@@QAE_NHHPAVCActiveOccluder@@@Z,matching,1104,90,,,,
+71e580,src/Game/Renderer/occlusion.cpp,?IsPointWithinOcclusionArea@CActiveOccluder@@QAE_NMMM@Z,matching,80,90,,,,
+71e5d0,src/Game/Renderer/occlusion.cpp,?ProcessOneOccluder@COccluder@@QAE_NPAVCActiveOccluder@@@Z,nonmatching,5008,90,848c30,80,cc,848c30
+71f960,src/Game/Renderer/occlusion.cpp,?NearCamera@COccluder@@QAE_NXZ,matching,224,90,,,,
+71fa40,src/Game/Renderer/occlusion.cpp,?IsPointBehindOccluder@CActiveOccluder@@QAE_NVCVector@@M@Z,matching,160,90,,,,
+71fae0,src/Game/Renderer/occlusion.cpp,?IsEntityOccluded@CEntity@@QAE_NXZ,nonmatching,1488,90,,,,
+7200b0,src/Game/Renderer/occlusion.cpp,?IsPositionOccluded@COcclusion@@SA_NVCVector@@M@Z,matching,272,90,,,,
+7201c0,src/Game/Renderer/occlusion.cpp,?ProcessBeforeRendering@COcclusion@@SAXXZ,matching,768,90,,,,

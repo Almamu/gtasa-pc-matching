@@ -89,8 +89,10 @@ one out. Pull requests that change more than `src/`, `asm/`, `docs/` and `config
 the queue, as they need reviewing and testing by hand. As `main` doesn't move during a batch, a conflict is resolved once, and
 duplicates git merges silently fail the build at the pull request that brought them.
 
-When the queue's empty, run all of [the checks](#before-a-pull-request) on the branch, push it to `main` as one ordinary push, and
-close what landed, checking first that none moved after it was squashed. Pull requests show as closed rather than merged.
+Alongside it, `python3 tools/batch-publish.py <the batch's checkout>`, run from a second checkout, pushes each finished commit to
+`main` once a build and `try-func.py --all` pass there, and closes its pull request, so progress shows as it goes. Nothing landed
+can be amended, so a fix after that is a new commit. When the queue's empty, run all of [the checks](#before-a-pull-request) on the
+tip. Pull requests show as closed rather than merged.
 
 ## Pipelines
 

@@ -31,6 +31,12 @@ public:
                                            UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha);
     static void RenderBufferedOneXLUSprite2D(float ScreenX, float ScreenY, float SizeX, float SizeY,
                                              const RwRGBA &rgbaColor, int16 Intensity16, uint8 Alpha);
+    static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R,
+                                   UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha, bool8 FlipU,
+                                   bool8 FlipV);  // no uvPad1 and uvPad2 here: CClouds::Render pushes two arguments fewer
+    static void RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
+                                                            float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16,
+                                                            float RecipZ, float Rotation, UInt8 Alpha);
     static void InitSpriteBuffer();
     static void FlushSpriteBuffer();
 };

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN23CCustomBuildingPipeline17GetFxEnvShininessEP10RpMaterial:near
+extern _ZN24CCustomCarEnvMapPipeline37DuplicateCustomEnvMapPipeMaterialDataEPP28CustomEnvMapPipeMaterialData:near
 extern _ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE:byte
 extern unk_c9ab74:byte
 public _ZN25CCustomBuildingDNPipeline15SetFxEnvTextureEP10RpMaterialP9RwTexture
@@ -16,7 +16,7 @@ push esi
 mov esi, dword ptr [esp + 8]
 add eax, esi
 push eax
-call near ptr _ZN23CCustomBuildingPipeline17GetFxEnvShininessEP10RpMaterial
+call near ptr _ZN24CCustomCarEnvMapPipeline37DuplicateCustomEnvMapPipeMaterialDataEPP28CustomEnvMapPipeMaterialData
 add esp, 4
 test eax, eax
 je short loc_5d6f12

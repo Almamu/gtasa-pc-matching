@@ -30,6 +30,7 @@ extern sub_6513a0:near
 extern sub_6d13a0:near
 extern sub_6d14d0:near
 public CTaskSimpleCarSetPedInVehicle__m1C
+public _ZN33CTaskSimpleCarSetPedInAsPassenger10ProcessPedEP4CPed
 public loc_64b60d
 public loc_64b623
 public loc_64b667
@@ -52,6 +53,7 @@ public loc_64b8f6
 public loc_64b8f8
 .text segment byte public use32 'CODE'
 CTaskSimpleCarSetPedInVehicle__m1C:
+_ZN33CTaskSimpleCarSetPedInAsPassenger10ProcessPedEP4CPed:
 push -1
 mov eax, dword ptr fs:[0]
 push offset _eh_handler_64b5d0

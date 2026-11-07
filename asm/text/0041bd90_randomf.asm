@@ -6,8 +6,10 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _rand:near
 extern unk_858c7c:byte
 public randomf
+public _ZN8CGeneral22GetRandomNumberInRangeEff
 .text segment byte public use32 'CODE'
 randomf:
+_ZN8CGeneral22GetRandomNumberInRangeEff:
 push ecx
 call near ptr _rand
 db 089h,044h,024h,00h ; mov dword ptr [esp], eax

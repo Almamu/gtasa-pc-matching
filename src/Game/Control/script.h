@@ -7,6 +7,7 @@
 
 class CEntity;
 class CPedGenerator;
+class CVehicle;
 
 // cleanup_entity_struct::Type values: the DWARF's anonymous enum of script.h (line 125)
 enum
@@ -27,9 +28,17 @@ enum
     CLEANUP_TEXTURE_DICTIONARY,
 };
 
+struct cleanup_entity_struct
+{
+    UInt8 Type;
+    Int32 Id;
+};
+
 class CMissionCleanup
 {
+    cleanup_entity_struct cleanup_entities[75];
 public:
+    cleanup_entity_struct *GetMissionEntities() { return cleanup_entities; }
     void RemoveEntityFromList(Int32 Id, UInt8 Type);
 };
 
@@ -37,6 +46,7 @@ class CScriptsForBrains
 {
 public:
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
+    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
 };
 
 struct intro_text_line
@@ -72,8 +82,22 @@ public:
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
+    static Bool8 bDrawSubtitlesBeforeFade;
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();
     static CMissionCleanup MissionCleanUp;
+};
+
+struct upsidedown_car_data
+{
+    Int32 CarID;
+    UInt32 UpsideDownTimer;
+};
+
+class CUpsideDownCarCheck
+{
+    upsidedown_car_data Cars[6];
+public:
+    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
 };
