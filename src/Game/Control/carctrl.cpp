@@ -169,7 +169,7 @@ void CCarCtrl::InitSequence(Int32 NumElements)
 
     SequenceRandomOffset = CGeneral::GetRandomNumber() % SequenceElements;
 
-    // FAKEMATCH (#TODO-SEQ): only the byte cast gives the original's `shr al, 4` (Android: `(GetRandomNumber() & 16) != 0`)
+    // FAKEMATCH (#964): only the byte cast gives the original's `shr al, 4` (Android: `(GetRandomNumber() & 16) != 0`)
     bSequenceOtherWay = ((UInt8)CGeneral::GetRandomNumber() & 16) != 0;
 }
 
@@ -760,10 +760,10 @@ float CCarCtrl::FindMaxSteerAngle(CVehicle *pVehicle)
 }
 
 #ifdef NONMATCHING
-// The instructions are the original's, but its loop starts 4 bytes earlier (a 2-byte `lea ebx, [ebx]` aligns it where
-// cl pads with 6), it reads the flags as [ecx + esi - 1] where cl has [esi + ecx - 1], and its 0x55 bytes end in four
-// stray ones (eb 4c ec 49) before the padding: what cl makes of this is exactly 0x59 bytes, so the function looks
-// rewritten in place after linking. Its neighbour IsPoliceVehicleInPursuit, the same loop, matches
+// The instructions are the original's, but its loop is padded with the 2-byte `lea ebx, [ebx]` (8D 1B) where cl has the
+// 6-byte one, it reads the flags as [ecx + esi - 1] where cl has [esi + ecx - 1], and four stray bytes (eb 4c ec 49)
+// follow its `ret`: the marks of a function the protection moved and that was put back (docs/decompiling.md, "A
+// function right but for a swapped SIB byte"). IsPoliceVehicleInPursuit, the same loop, matches
 bool CCarCtrl::IsAnyoneParking()
 {
     CVehiclePool &pool = CPools::GetVehiclePool();
