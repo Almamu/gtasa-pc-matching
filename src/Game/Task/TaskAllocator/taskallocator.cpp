@@ -26,18 +26,6 @@ public:
     int GetGroupID() const { return m_iGroupID; }
 };
 
-class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
-{
-public:
-    CTaskSimpleLookAbout(const int iDuration)
-        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)9, 4.0f, -4.0f, iDuration,
-                                  CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
-    {
-    }
-    virtual CTask *Clone() const;
-    virtual bool IsInterruptable(const CPed *) const;
-};
-
 void *CTaskAllocator::operator new(size_t nSize)
 {
     return CPools::GetTaskAllocatorPool().New();

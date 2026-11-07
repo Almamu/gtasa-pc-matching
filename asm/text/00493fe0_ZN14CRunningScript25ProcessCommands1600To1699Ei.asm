@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskComplexEvasiveDiveAndGetUp@@QAE@PAVCEntity@@HPAURwV3D@@_N@Z:near
-extern ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z:near
+extern _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi:near
 extern ??0CTaskSimpleTogglePedThreatScanner@@QAE@_N_N_N@Z:near
 extern ??_7CTaskSimpleTogglePedThreatScanner@@6B@:byte
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
@@ -59,7 +59,7 @@ extern _ZN17CVehicleModelInfo21SetCustomCarPlateTextEPc:near
 extern _ZN20CTaskComplexSequence7AddTaskEP5CTask:near
 extern _ZN22CPedScriptedTaskRecord9GetStatusEPK4CPedi:near
 extern _ZN24CTaskComplexShuffleSeatsC2EP8CVehicle:near
-extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
+extern _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector:near
 extern _ZN29CDecisionMakerTypesFileLoader19UnloadDecisionMakerEi:near
 extern _ZN4Fx_c16CreateMatFromVecEP11RwMatrixTagP7CVectorS3_:near
 extern _ZN5CTasknwEj:near
@@ -965,7 +965,7 @@ lea edx, [esp + 020h]
 push edx
 push 0
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 jmp short loc_4948d3
 loc_4948d1:
 xor eax, eax
@@ -1017,7 +1017,7 @@ lea ecx, [esp + 024h]
 push ecx
 push 0
 mov ecx, eax
-call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
+call near ptr _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector
 jmp short loc_494984
 loc_494982:
 xor eax, eax
@@ -1042,7 +1042,7 @@ lea ecx, [esp + 034h]
 push ecx
 push 0
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 push ebp
 push eax
 push edi

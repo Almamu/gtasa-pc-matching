@@ -233,6 +233,18 @@ public:
     virtual CTask *Clone() const;
 };
 
+class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleLookAbout(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)9, 4.0f, -4.0f, iDuration,
+                                  CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
+    {
+    }
+    virtual CTask *Clone() const;
+    virtual bool IsInterruptable(const CPed *) const;
+};
+
 // 0x20 bytes
 class CTaskSimpleScratchHead : public CTaskSimple
 {

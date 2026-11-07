@@ -8,6 +8,7 @@ class CTaskComplexGangLeader
 {
 public:
     static bool8 ShouldLoadGangAnims();
+    static void DoGangAttackSpeech(CPed *pPed1, CPed *pPed2);
 };
 
 class CTaskSimpleDoHandSignal : public CTaskSimple

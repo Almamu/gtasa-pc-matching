@@ -98,7 +98,7 @@ extern aCommand_task_l:byte
 extern dummy_4633E0:near
 extern g_fx:byte
 extern g_ikChainMan:byte
-extern nTime:byte
+extern _ZN21CTaskSimpleStandStill18ms_iStandStillTimeE:byte
 extern strncmp:near
 extern strncpy:near
 extern sub_48e180:near
@@ -1561,7 +1561,7 @@ jne short loc_48fbf5
 test eax, eax
 mov dword ptr [esp + 0450h], 1
 je near ptr loc_48fc7c
-mov edx, dword ptr ds:[nTime]
+mov edx, dword ptr ds:[_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE]
 push 041000000h
 push 0
 push 0

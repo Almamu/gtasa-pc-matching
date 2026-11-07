@@ -291,7 +291,7 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
@@ -300,12 +300,18 @@ public:
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
     uint8 _pad72f;  // 0x72f: not declared yet
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x1c];  // 0x734: not declared yet
+    uint8 _pad734[0x4];  // 0x734: not declared yet
+    CEntity *m_pEntLookEntity;  // 0x738
+    float m_fLookHeading;  // 0x73c
+    uint8 _pad740[0x4];  // 0x740: not declared yet
+    uint32 m_nUnconsciousTimer;  // 0x744
+    uint32 m_nLookTimer;  // 0x748
+    uint8 _pad74c[0x4];  // 0x74c: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x2f];  // 0x755: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
-    uint8 _pad788[0x4];  // 0x788: not declared yet
+    class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
@@ -341,6 +347,9 @@ public:
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
     void ClearAimFlag();
+    void ReleaseCoverPoint();
+    bool DoGunFlash(int32 nDuration, bool bLHand);
+    void GiveWeaponAtStartOfFight();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
@@ -384,6 +393,7 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
@@ -399,6 +409,7 @@ public:
     }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
+    void AddWeaponModel(int32 weaponId);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void StopPlayingHandSignal();

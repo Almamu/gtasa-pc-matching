@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK4CPed8IsPlayerEv:near
 extern _max:near
-extern fDamage:byte
+extern _ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE:byte
 extern sub_5f7f40:near
 extern sub_601d10:near
 extern unk_858b1c:byte
@@ -26,7 +26,7 @@ push esi
 mov esi, ecx
 fld dword ptr [esi + 4]
 push edi
-fcomp dword ptr ds:[fDamage]
+fcomp dword ptr ds:[_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE]
 fnstsw ax
 test ah, 044h
 jp short loc_4ad449
