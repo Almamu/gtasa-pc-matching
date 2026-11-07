@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 public _Z32RpAnimBlendClumpGiveAssociationsP7RpClumpP21CAnimBlendAssociation
 public loc_4d6c45
 public loc_4d6c54
@@ -11,7 +11,7 @@ public loc_4d6c5b
 .text segment byte public use32 'CODE'
 _Z32RpAnimBlendClumpGiveAssociationsP7RpClumpP21CAnimBlendAssociation:
 mov eax, dword ptr [esp + 4]
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 push edi
 mov edi, dword ptr [ecx + eax*1]
 mov eax, dword ptr [edi]

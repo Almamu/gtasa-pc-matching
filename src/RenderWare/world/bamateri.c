@@ -119,8 +119,9 @@ RwBool RpMaterialDestroy(RpMaterial *material)
 
 #ifdef NONMATCHING
 /* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044), and two things are left
- * that are that compiler's. It inlines RpMaterialCreate and RpMaterialDestroy here, which cl 13 only does when they're
- * __forceinline (they match either way on their own). With that, it still saves ebx, esi and edi on entry and ebp only
+ * that are that compiler's. It inlines RpMaterialCreate and RpMaterialDestroy here: cl inlines RpMaterialDestroy by itself at
+ * /d2inlS100, and RpMaterialCreate only when it's __forceinline (early=130 against a limit of 105; it matches either way on
+ * its own). With that, it still saves ebx, esi and edi on entry and ebp only
  * around the texture's block, where cl saves esi on entry and the other three after the first return; and it puts the
  * failed surface properties' test out of line, where cl puts the copy out of line. */
 RpMaterial *RpMaterialClone(RpMaterial *material)
@@ -212,7 +213,8 @@ RwBool RpMaterialValidatePlugins(const RpMaterial *material)
  * gives size a slot of its own (push ecx), saves ebx on entry and esi and edi after the first return, and pops edi after
  * the size test rather than before it. It also stores the default surface properties as
  * ambient, diffuse, specular (+0x10, +0x18, +0x14), as its _rpMaterialSetDefaultSurfaceProperties does for the same
- * source, where cl keeps the source's order. Android's color save around RwMemNative32 compiles to nothing here. */
+ * source, where cl keeps the source's order. Android's color save around RwMemNative32 compiles to nothing here.
+ * Copying stream into a local, as RpLightStreamRead does, frees its slot for size and gets the frame, but esi still goes on after the first return. */
 RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkInfo *materialChunkInfo,
                                               RwInt32 *bytesRead)
 {
@@ -249,8 +251,9 @@ RpMaterialChunkInfo *_rpMaterialChunkInfoRead(RwStream *stream, RpMaterialChunkI
 
 #ifdef NONMATCHING
 /* The SDK's rpworld.lib has this function with the game's bytes (bamateri.obj, 48 build 9044). That compiler inlines
- * RpMaterialCreate and RpMaterialDestroy (three times), which cl 13 only does when they're __forceinline. With that, all
- * that differs is the frame: the original keeps the inlined RpMaterialCreate's color in stream's argument slot, as stream
+ * RpMaterialCreate and RpMaterialDestroy (three times): cl inlines RpMaterialDestroy by itself at /d2inlS100, and
+ * RpMaterialCreate only when it's __forceinline (early=130 against a limit of 105). With that, all that differs is the
+ * frame: the original keeps the inlined RpMaterialCreate's color in stream's argument slot, as stream
  * is in ebx, which puts version and size at esp+0 and +4 and the RwError at +8; cl gives the color the RwError's slot
  * and so has version and size at +8 and +0xc. */
 RpMaterial *RpMaterialStreamRead(RwStream *stream)

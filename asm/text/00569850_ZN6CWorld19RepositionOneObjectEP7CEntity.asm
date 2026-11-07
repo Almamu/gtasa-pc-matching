@@ -25,16 +25,16 @@ extern _ZmlRK7CMatrixRK7CVector:near
 extern _miBin1:byte
 extern _miBollardlight:byte
 extern _miBussign1:byte
-extern _miCjTrafficLight3:byte
-extern _miCjTrafficLight4:byte
-extern _miCjTrafficLight5:byte
+extern MI_TRAFFICLIGHTS_3:byte
+extern MI_TRAFFICLIGHTS_4:byte
+extern MI_TRAFFICLIGHTS_5:byte
 extern _miDump1:byte
 extern _miFireHydrant:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
 extern _miLamppost3:byte
 extern _miMlamppost:byte
-extern _miMtraffic2:byte
+extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _miNewsstand1:byte
 extern _miNoparkingsign:byte
 extern _miParkingmeterG:byte
@@ -173,16 +173,16 @@ je short loc_569a37
 movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_VEGAS]
 cmp edi, ecx
 je short loc_569a37
-movzx edx, word ptr ds:[_miMtraffic2]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_TWOVERTICAL]
 cmp edi, edx
 je short loc_569a37
-movzx eax, word ptr ds:[_miCjTrafficLight3]
+movzx eax, word ptr ds:[MI_TRAFFICLIGHTS_3]
 cmp edi, eax
 je short loc_569a37
-movzx ecx, word ptr ds:[_miCjTrafficLight4]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_4]
 cmp edi, ecx
 je short loc_569a37
-movzx edx, word ptr ds:[_miCjTrafficLight5]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_5]
 cmp edi, edx
 je short loc_569a37
 movzx eax, word ptr ds:[_miMlamppost]

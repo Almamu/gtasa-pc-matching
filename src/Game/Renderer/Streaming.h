@@ -26,6 +26,13 @@ enum
 #define RESOURCE_ID_LISTS 26312
 #define NUM_RESOURCE_IDS 26316
 
+// CStreamingInfo::m_status
+enum
+{
+    STREAMING_NOTLOADED,
+    STREAMING_LOADED,
+};
+
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
 class CStreamingInfo
 {
@@ -39,11 +46,14 @@ class CStreamingInfo
     uint8 m_status;
 public:
     uint8 GetFlags() { return m_flags; }
+    uint8 GetStatus() { return m_status; }
 };
 
 class CStreaming
 {
 public:
+    static void RemoveModel(int32 index);
+    static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
@@ -55,4 +65,6 @@ public:
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
+    static Int32 ms_NextPedToLoadFromGroup[18];
+    static Int32 ms_pedsLoaded[8];
 };

@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern fOne:byte
-public calculatePlanLocation_
+public _ZN14CGrassRenderer18GenPointInTriangleEP7CVectorPKS0_S3_S3_ff
 public loc_5dab27
 .text segment byte public use32 'CODE'
-calculatePlanLocation_:
+_ZN14CGrassRenderer18GenPointInTriangleEP7CVectorPKS0_S3_S3_ff:
 fld dword ptr [esp + 018h]
 fld dword ptr [esp + 014h]
 fld st(0)

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _CLList__add:near
+extern _ZN18CPtrListSingleLink3AddEPv:near
 extern _ZN6CWorld11ms_aSectorsE:byte
 extern _ZN6CWorld15ms_aLodPtrListsE:byte
 extern _ZN6CWorld17ms_aRepeatSectorsE:byte
@@ -133,7 +133,7 @@ loc_5348f4:
 mov edx, dword ptr [esp + 014h]
 push edx
 mov ecx, edi
-call near ptr _CLList__add
+call near ptr _ZN18CPtrListSingleLink3AddEPv
 add edi, 4
 dec esi
 jne short loc_5348f4
@@ -221,7 +221,7 @@ imul eax, eax, 078h
 add eax, ecx
 push ebp
 lea ecx, [eax*8 + _ZN6CWorld11ms_aSectorsE]
-call near ptr _CLList__add
+call near ptr _ZN18CPtrListSingleLink3AddEPv
 jmp near ptr loc_534aa7
 loc_534a1a:
 mov eax, edi

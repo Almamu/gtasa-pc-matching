@@ -11,8 +11,8 @@ extern _ZN4CBox3SetERK7CVectorS2_:near
 extern _ZN7CSphere3SetEfRK7CVector:near
 extern _ZN8CColLine3SetERK7CVectorS2_:near
 extern _ZN9CColModel12AllocateDataEiiiiib:near
-extern _cutsceneObjColModels:byte
-extern colModel:byte
+extern _ZN14CTempColModels17ms_colModelCutObjE:byte
+extern _ZN14CTempColModels16ms_colModelDoor1E:byte
 extern unk_968a18:byte
 extern unk_968a28:byte
 extern unk_968a48:byte
@@ -113,7 +113,7 @@ lea ecx, [esp + 014h]
 push ecx
 lea edx, [esp + 0Ch]
 push edx
-mov ecx, offset _cutsceneObjColModels
+mov ecx, offset _ZN14CTempColModels17ms_colModelCutObjE
 mov dword ptr [esp + 01Ch], 040000000h
 mov dword ptr [esp + 020h], 040000000h
 mov dword ptr [esp + 024h], 040000000h
@@ -465,7 +465,7 @@ push ebx
 push ebx
 push ebx
 push 3
-mov ecx, offset colModel
+mov ecx, offset _ZN14CTempColModels16ms_colModelDoor1E
 mov byte ptr ds:[unk_968e48], bl
 call near ptr _ZN9CColModel12AllocateDataEiiiiib
 mov esi, dword ptr ds:[unk_968e7c]
@@ -516,7 +516,7 @@ lea eax, [esp + 014h]
 push eax
 lea ecx, [esp + 0Ch]
 push ecx
-mov ecx, offset colModel
+mov ecx, offset _ZN14CTempColModels16ms_colModelDoor1E
 mov dword ptr [esp + 01Ch], 03E99999Ah
 mov dword ptr [esp + 020h], 0BF99999Ah
 mov dword ptr [esp + 024h], 03F19999Ah

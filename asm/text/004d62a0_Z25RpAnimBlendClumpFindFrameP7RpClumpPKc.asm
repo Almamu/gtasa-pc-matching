@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern RpSkinGeometryGetSkin:near
 extern _Z14GetFirstAtomicP7RpClump:near
 extern _ZN19CAnimBlendClumpData12ForAllFramesEPFvP18AnimBlendFrameDataPvES2_:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4d6240:near
 extern sub_4d6270:near
 extern unk_b5f87c:byte
@@ -15,7 +15,7 @@ public loc_4d62f2
 .text segment byte public use32 'CODE'
 _Z25RpAnimBlendClumpFindFrameP7RpClumpPKc:
 mov eax, dword ptr [esp + 4]
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 push esi
 mov esi, dword ptr [ecx + eax*1]
 push eax

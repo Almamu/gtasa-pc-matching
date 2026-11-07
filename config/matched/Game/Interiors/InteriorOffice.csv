@@ -1,0 +1,8 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+599210,src/Game/Interiors/InteriorOffice.cpp,?Office_PlaceEdgeFillers@Interior_c@@AAEHHHHHH@Z,matching,464,90,,,,
+5993e0,src/Game/Interiors/InteriorOffice.cpp,?Office_PlaceDesk@Interior_c@@AAEHHHHHEH@Z,matching,464,90,,,,
+5995b0,src/Game/Interiors/InteriorOffice.cpp,?Office_PlaceEdgeDesks@Interior_c@@AAEHHHHHH@Z,matching,448,90,,,,
+599770,src/Game/Interiors/InteriorOffice.cpp,?Office_FurnishEdges@Interior_c@@AAEXXZ,matching,496,90,,,,
+599960,src/Game/Interiors/InteriorOffice.cpp,?Office_PlaceDeskQuad@Interior_c@@AAEHHHHH@Z,matching,208,90,,,,
+599a30,src/Game/Interiors/InteriorOffice.cpp,?Office_FurnishCenter@Interior_c@@AAEXXZ,matching,192,90,,,,
+599af0,src/Game/Interiors/InteriorOffice.cpp,?FurnishOffice@Interior_c@@AAEXXZ,matching,192,90,,,,
