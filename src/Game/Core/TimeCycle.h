@@ -211,7 +211,7 @@ public:
     static float GetLODMultiplier() { return m_CurrentColours.m_fLODMultiplier; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
-    // FAKEMATCH (no issue yet): Green before Red. cl calls the three of a sum in the reverse of their declaration order,
+    // FAKEMATCH (#973): Green before Red. cl calls the three of a sum in the reverse of their declaration order,
     // whatever order the sum has, and CPhysical::GetLightingFromCol calls Blue, Red, then Green
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientRed_BeforeBrightness();

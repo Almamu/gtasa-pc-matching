@@ -1,4 +1,3 @@
-#include <string.h>
 #include "Physical.h"
 #include "EntryInfoList.h"
 #include "EntryInfoNode.h"
@@ -36,10 +35,11 @@ float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
 
 float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
-// locals in Android's ApplyFriction; here they're in .data, in this order
+// Android's TweakFloats: const, as the original loads 0.98 as a float for CMaths::Pow, where a literal folds to a double
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
 static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
 
+// locals in Android's ApplyFriction; here they're in .data, in this order
 static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
 static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
 static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
@@ -79,6 +79,7 @@ CPhysical::CPhysical()
         m_aCollisionRecordPtrs[loop] = NULL;
     }
 
+    // before the impulse here, where Android has it after the vectors: the original stores it right after the loop
     m_nDamagedPieceType = 0;
     m_fDamageImpulseMagnitude = 0.0f;
     m_pDamageEntity = NULL;
@@ -189,6 +190,7 @@ void CPhysical::RemoveAndAdd()
         {
             CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
 
+            // no default and no null test of pList, unlike Android
             switch (m_info.nType)
             {
             case ENTITY_TYPE_VEHICLE:
@@ -222,6 +224,7 @@ void CPhysical::RemoveAndAdd()
         }
     }
 
+    // FAKEMATCH (#972): Android walks pOldInfoNode itself, which keeps it in a register and spills this
     pInfoNode = pOldInfoNode;
     while (pInfoNode)
     {
