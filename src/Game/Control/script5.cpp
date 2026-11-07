@@ -945,3 +945,132 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// the original reads CurrCommand before it makes its frame and keeps Do3dCheck in a byte of it, and indexes the ped
+// pool's flags the other way round (esi + eax); after the two GetAt calls the register use drifts from there. The
+// same code as LocateCharCommand otherwise, and PC's has no desert5 check here either
+void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
+{
+    CPed *pFirstPed;
+    CVector FirstCharPos;
+    CPed *pTargetPed;
+    CVector TargetCharPos;
+    float WidthFromTarget, DepthFromTarget, HeightFromTarget;
+    Bool8 LatestCmpFlagResult = FALSE;
+    Bool8 Do3dCheck;
+    Bool8 IsWithinRange = FALSE;
+    Int32 HighlightArea;
+
+    switch (CurrCommand)
+    {
+    case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
+    case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
+    case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+        Do3dCheck = TRUE;
+        break;
+    default:
+        Do3dCheck = FALSE;
+        break;
+    }
+
+    if (Do3dCheck)
+        CollectParameters(6);
+    else
+        CollectParameters(5);
+
+    pFirstPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+    pTargetPed = CPools::GetPedPool().GetAt(ScriptParams[1]);
+
+    if (pFirstPed->m_nPedFlags.bInVehicle && pFirstPed->m_pMyVehicle)
+        FirstCharPos = pFirstPed->m_pMyVehicle->GetPosition();
+    else
+        FirstCharPos = pFirstPed->GetPosition();
+
+    if (pTargetPed->m_nPedFlags.bInVehicle && pTargetPed->m_pMyVehicle)
+        TargetCharPos = pTargetPed->m_pMyVehicle->GetPosition();
+    else
+        TargetCharPos = pTargetPed->GetPosition();
+
+    WidthFromTarget = *(float *)&ScriptParams[2];
+    DepthFromTarget = *(float *)&ScriptParams[3];
+
+    if (Do3dCheck)
+    {
+        HeightFromTarget = *(float *)&ScriptParams[4];
+        HighlightArea = ScriptParams[5];
+    }
+    else
+    {
+        HighlightArea = ScriptParams[4];
+    }
+
+    if (Do3dCheck)
+    {
+        if (FirstCharPos.x >= TargetCharPos.x - WidthFromTarget &&
+            FirstCharPos.x <= TargetCharPos.x + WidthFromTarget &&
+            FirstCharPos.y >= TargetCharPos.y - DepthFromTarget &&
+            FirstCharPos.y <= TargetCharPos.y + DepthFromTarget &&
+            FirstCharPos.z >= TargetCharPos.z - HeightFromTarget &&
+            FirstCharPos.z <= TargetCharPos.z + HeightFromTarget)
+        {
+            IsWithinRange = TRUE;
+        }
+    }
+    else
+    {
+        if (FirstCharPos.x >= TargetCharPos.x - WidthFromTarget &&
+            FirstCharPos.x <= TargetCharPos.x + WidthFromTarget &&
+            FirstCharPos.y >= TargetCharPos.y - DepthFromTarget && FirstCharPos.y <= TargetCharPos.y + DepthFromTarget)
+        {
+            IsWithinRange = TRUE;
+        }
+    }
+
+    if (IsWithinRange)
+    {
+        switch (CurrCommand)
+        {
+        case 242:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D
+        case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
+            LatestCmpFlagResult = TRUE;
+            break;
+        case 243:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D
+        case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
+            if (!pFirstPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        case 244:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D
+        case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+            if (pFirstPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        }
+    }
+
+    UpdateCompareFlag(LatestCmpFlagResult);
+
+    if (HighlightArea)
+    {
+        if (Do3dCheck)
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetCharPos.x - WidthFromTarget,
+                                                TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
+                                                TargetCharPos.y + DepthFromTarget, TargetCharPos.z);
+        else
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetCharPos.x - WidthFromTarget,
+                                                TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
+                                                TargetCharPos.y + DepthFromTarget, -100.0f);
+    }
+
+    if (CTheScripts::DbgFlag)
+    {
+        if (Do3dCheck)
+            CTheScripts::DrawDebugCube(TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
+                                       TargetCharPos.z - HeightFromTarget, TargetCharPos.x + WidthFromTarget,
+                                       TargetCharPos.y + DepthFromTarget, TargetCharPos.z + HeightFromTarget);
+        else
+            CTheScripts::DrawDebugSquare(TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
+                                         TargetCharPos.x + WidthFromTarget, TargetCharPos.y + DepthFromTarget);
+    }
+}
+#endif
