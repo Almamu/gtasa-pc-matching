@@ -41,12 +41,12 @@ public:
     void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
     void SetPosition(const CVector &vec) { m_vecPosition = vec; }
     void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }
+    void SetSurfaceTypeB(uint8 nSurfaceType) { m_dataB.m_nSurfaceType = nSurfaceType; }
     void SetNormal(const CVector &vec) { m_vecNormal = vec; }
     void SetDataA(const ColData &data) { m_dataA = data; }
     void SetDataB(const ColData &data) { m_dataB = data; }
     void SetSurfaceTypeA(uint8 nSurfaceType) { m_dataA.m_nSurfaceType = nSurfaceType; }
     void SetPieceTypeA(uint8 nPieceType) { m_dataA.m_nPieceType = nPieceType; }
-    void SetSurfaceTypeB(uint8 nSurfaceType) { m_dataB.m_nSurfaceType = nSurfaceType; }
     void SetPieceTypeB(uint8 nPieceType) { m_dataB.m_nPieceType = nPieceType; }
     void SetLightingB(uint8 light) { m_dataB.m_lighting = light; }
     void SetDepth(float fDepth) { m_fDepth = fDepth; }
