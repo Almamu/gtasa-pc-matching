@@ -104,6 +104,10 @@ public:
     CMatrix &GetMatrix() { return *m_pMat; }
     const CMatrix &GetMatrix() const { return *m_pMat; }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
+    void SkipPhysics();
+    void ApplyMoveSpeed();
+    void ApplyTurnSpeed();
+    bool CheckCollision();
     void ApplyMoveForce(CVector vecForce);
     float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);

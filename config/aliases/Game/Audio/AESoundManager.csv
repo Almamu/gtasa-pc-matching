@@ -21,3 +21,4 @@ __real@bf800000,fMinusOne
 ?SetChannelPosition@CAEAudioHardware@@QAEXFGPAVCVector@@E@Z,sub_4d8920
 ?GetVirtualChannelSoundLengths@CAEAudioHardware@@QAEXPAF@Z,dummy_4D8E90
 ?RequestVirtualChannelSoundInfo@CAEAudioHardware@@QAEXGGG@Z,_ZN16CAEAudioHardware30RequestVirtualChannelSoundInfoEttt
+?PlaySoundA@CAEAudioHardware@@QAEXFGGGFFM@Z,sub_4d86b0

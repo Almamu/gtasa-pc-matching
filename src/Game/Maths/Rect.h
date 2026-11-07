@@ -41,6 +41,18 @@ public:
             top = r.top;
         return *this;
     }
+    CRect &Add(float x, float y)
+    {
+        if (x < left)
+            left = x;
+        if (x > right)
+            right = x;
+        if (y < bottom)
+            bottom = y;
+        if (y > top)
+            top = y;
+        return *this;
+    }
     bool IsInvalid() const { return left > right || bottom > top; }
 
     // empty: any point grows it

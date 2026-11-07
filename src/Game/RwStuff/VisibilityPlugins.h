@@ -26,6 +26,7 @@ public:
     static void Initialise();
     static void Shutdown();
     static void InitAlphaAtomicList();
+    static void SetClumpForAllAtomicsFlag(RpClump *pClump, int32 id);
     static void InitAlphaEntityList();
     static void RenderEntity(void *pObj, float dist);
     static void RenderAtomic(void *pObj, float dist);
@@ -47,7 +48,6 @@ public:
     static CBaseModelInfo *GetModelInfo(RpAtomic *pAtomic);
     static void SetAtomicId(RpAtomic *pAtomic, int32 id);
     static void SetAtomicFlag(RpAtomic *pAtomic, uint16 flag);
-    static void SetClumpForAllAtomicsFlag(RpClump *pClump, int32 id);
     static void ClearAtomicFlag(RpAtomic *pAtomic, uint16 flag);
     static void ClearClumpForAllAtomicsFlag(RpClump *pClump, int32 id);
     static int32 GetAtomicId(RpAtomic *pAtomic);

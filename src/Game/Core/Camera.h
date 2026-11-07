@@ -138,6 +138,7 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    void CamShake(float Power, float xCoor, float yCoor, float zCoor);
     static float m_fMouseAccelHorzntl;
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
@@ -195,8 +196,16 @@ public:
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
+    uint8 _padadc[0xb24 - 0xadc];  // 0xadc: not declared yet
+    CVector m_vecFrustumNormals[4];  // 0xb24
+    CVector m_vecFrustumWorldNormals[4];  // 0xb54
+    CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
+    float m_fFrustumPlaneOffsets[4];  // 0xbb4
+    float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
     bool GetLookingLRBFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
+    // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
+    const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
     CVector *GetGameCamPosition();
     void Init();
     void Process();

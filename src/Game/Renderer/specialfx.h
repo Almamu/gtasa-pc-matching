@@ -2,9 +2,9 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 class C3dMarker;
-class CVector;
 
 class CBrightLights
 {
@@ -30,6 +30,12 @@ enum
     MARKER3D_CONE,
     MARKER3D_CONE_NO_COLLISION,
     MARKER3D_NUM,
+};
+
+class CMotionBlurStreaks
+{
+public:
+    static void RegisterStreak(int32 ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint, CVector SecondPoint);
 };
 
 class C3dMarkers

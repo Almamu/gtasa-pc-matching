@@ -32,8 +32,8 @@ public:
     static CVehicle *s_pPlayerAttachedForRadio;
     static void DisableHelicoptors();
     static void EnableHelicoptors();
+    void Initialise(CEntity *pVehicle);
     void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
     void Terminate();
-    void Initialise(CEntity *pVehicle);
     static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();
 };

@@ -79,6 +79,7 @@ public:
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
     static uint32 ms_iProcessLineNumCrossings;
     static CPtrListDoubleLink ms_listObjectsWithControlCode;
+    static CPtrListDoubleLink ms_listMovingEntityPtrs;
     static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
                                            bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
                                            bool bSeeThroughStuff);

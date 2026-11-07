@@ -3,6 +3,8 @@
 
 #include "../Core/dma.h"
 
+class CSprite2d;
+
 class CHud
 {
 public:
@@ -11,5 +13,9 @@ public:
     static void SetMessage(char *pMessage);
     static void SetBigMessage(char *pMessage, UInt16 Row);
 
+    static void Initialise();
+    static void ReInitialise();
+
     static char m_BigMessage[7][128];
+    static CSprite2d Sprites[6];
 };

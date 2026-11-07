@@ -255,8 +255,6 @@ void CSimpleTransform::Invert(const CSimpleTransform &orig)
 
 CPlaceable::CPlaceable()
 {
-    m_transform.SetTranslate(0.0f, 0.0f, 0.0f);
-    m_transform.SetHeading(0.0f);
     m_pMat = NULL;
 }
 
