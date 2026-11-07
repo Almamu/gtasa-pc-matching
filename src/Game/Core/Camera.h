@@ -16,7 +16,9 @@ public:
 class CCamera : public CPlaceable
 {
 public:
-    uint8 _pad18[0xd8];  // 0x18: not declared yet
+    uint8 _pad18[0x3d - 0x18];  // 0x18: not declared yet
+    bool8 m_WideScreenOn;  // 0x3d
+    uint8 _pad3e[0xf0 - 0x3e];  // 0x3e: not declared yet
     float LODDistMultiplier;  // 0xf0
     uint8 _padf4[0x790];  // 0xf4: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
@@ -27,6 +29,7 @@ public:
     void LoadPathSplines(int32 fid);
     void RestoreWithJumpCut();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
+    void DrawBordersForWideScreen();
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
 };
 
