@@ -1,0 +1,16 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6e51f0,src/Game/Vehicles/WaterLevel.cpp,??0CRenPar@@QAE@XZ,matching,16,90,,,,
+6e5250,src/Game/Vehicles/WaterLevel.cpp,??0CRenPar@@QAE@MMMCC@Z,matching,48,90,,,,
+6e5380,src/Game/Vehicles/WaterLevel.cpp,?SetOutSideWorldValues@CRenPar@@QAEXXZ,matching,32,90,,,,
+6e53a0,src/Game/Vehicles/WaterLevel.cpp,?GetBigWaves@CRenPar@@QAEMXZ,matching,16,90,,,,
+6e53b0,src/Game/Vehicles/WaterLevel.cpp,?GetSmallWaves@CRenPar@@QAEMXZ,matching,16,90,,,,
+6e5420,src/Game/Vehicles/WaterLevel.cpp,??0CWaterVertex@@QAE@XZ,matching,16,90,,,,
+6e5430,src/Game/Vehicles/WaterLevel.cpp,?FixVertexOnToLine@CWaterLevel@@SAXPAUCWaterVertex@@00PAM@Z,matching,800,90,,,,
+6e5750,src/Game/Vehicles/WaterLevel.cpp,?AddToQuadsAndTrianglesList@CWaterLevel@@SAXHHHI@Z,matching,192,90,,,,
+6e5810,src/Game/Vehicles/WaterLevel.cpp,?MarkQuadsAndPolysToBeRendered@CWaterLevel@@SAXHH_N@Z,matching,464,90,,,,
+6e59e0,src/Game/Vehicles/WaterLevel.cpp,?Shutdown@CWaterLevel@@SAXXZ,matching,96,90,,,,
+6e5a40,src/Game/Vehicles/WaterLevel.cpp,?AddWaterLevelVertex@CWaterLevel@@SAHHHVCRenPar@@@Z,matching,368,90,,,,
+6e5bb0,src/Game/Vehicles/WaterLevel.cpp,?TestQuadToGetWaterLevel@CWaterLevel@@SA_NPAUCWaterQuad@@MMMPAM11@Z,matching,736,90,,,,
+6e5e90,src/Game/Vehicles/WaterLevel.cpp,?TestTriangleToGetWaterLevel@CWaterLevel@@SA_NPAUCWaterTriangle@@MMMPAM11@Z,matching,800,90,,,,
+6e61b0,src/Game/Vehicles/WaterLevel.cpp,?TestLineAgainstWater@CWaterLevel@@SA_NVCVector@@0PAV2@@Z,matching,1520,90,,,,
+6e67a0,src/Game/Vehicles/WaterLevel.cpp,?IsOnScreen@@YA_NABVCVector@@M_N@Z,matching,208,90,8488b0,32,cc,8488b0
