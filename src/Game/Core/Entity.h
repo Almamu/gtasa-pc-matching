@@ -15,20 +15,20 @@ class CLink;
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 enum
 {
+    STATUS_PLAYER,
+    STATUS_PLAYER_PLAYBACKFROMBUFFER,
+    STATUS_SIMPLE,
+    STATUS_PHYSICS,
+};
+
+enum
+{
     ENTITY_TYPE_NOTHING,
     ENTITY_TYPE_BUILDING,
     ENTITY_TYPE_VEHICLE,
     ENTITY_TYPE_PED,
     ENTITY_TYPE_OBJECT,
     ENTITY_TYPE_DUMMY,
-};
-
-enum
-{
-    STATUS_PLAYER,
-    STATUS_PLAYER_PLAYBACKFROMBUFFER,
-    STATUS_SIMPLE,
-    STATUS_PHYSICS,
 };
 
 class CEntity : public CPlaceable

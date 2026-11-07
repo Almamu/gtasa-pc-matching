@@ -1,8 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <stddef.h>
 #include "../Core/Entity.h"
+#include <stddef.h>
 #include "../Core/dma.h"
 
 // 0x38 bytes, the building pool's stride (CPool<CBuilding>::New): no members of its own

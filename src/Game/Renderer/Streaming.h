@@ -52,10 +52,10 @@ public:
 class CStreaming
 {
 public:
+    static void RemoveModel(int32 index);
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
-    static void RemoveModel(int32 index);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
     static void SetModelIsDeletable(int32 index);
     static void SetModelTxdIsDeletable(int32 index);
