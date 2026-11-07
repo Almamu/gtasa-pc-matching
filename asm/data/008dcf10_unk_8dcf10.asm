@@ -445,7 +445,7 @@ public __rpUVAnimCustomDataFreeListBlockSize
 public __rpUVAnimCustomDataFreeListPreallocBlocks
 public __rpUVAnimDictSchema
 public __rpUVAnimLinearInterpolatorInfo
-public __rpUVAnimParamInterpolatorInf
+public __rpUVAnimParamInterpolatorInfo
 public aUvanim
 public __rtAnimAnimationFreeListBlockSize
 public __rtAnimAnimationFreeListPreallocBlocks
@@ -1934,7 +1934,7 @@ dd offset _RpUVAnimKeyFrameStreamRead
 dd offset _RpUVAnimKeyFrameStreamWrite
 dd offset _RpUVAnimKeyFrameStreamGetSize
 db 044h,00h,00h,00h
-__rpUVAnimParamInterpolatorInf:
+__rpUVAnimParamInterpolatorInfo:
 db 0C1h,01h,00h,00h,020h,00h,00h,00h,020h,00h,00h,00h
 dd offset _RpUVAnimParamKeyFrameApply
 dd offset _RpUVAnimParamKeyFrameBlend
