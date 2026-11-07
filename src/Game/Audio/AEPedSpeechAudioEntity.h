@@ -7,6 +7,7 @@
 
 class CAESound;
 class CEntity;
+class CPed;
 
 // 0x100 bytes: CPed has it at 0x294 and m_PedWeaponAudioEntity at 0x394 (CPed's constructor)
 class CAEPedSpeechAudioEntity : public CAEAudioEntity
@@ -16,6 +17,10 @@ public:
     static void Service();
     static void Reset();
     static void ReleasePlayerConversation();
+    static Bool8 RequestPedConversation(CPed *pPed1, CPed *pPed2);
+    static void ReleasePedConversation();
+    static Int16 s_Conversation[4][2];
+    static Int16 s_ConversationLength;
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,
                       Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0

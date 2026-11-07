@@ -20,7 +20,7 @@ extern aChat:byte
 extern unk_858b14:byte
 extern unk_86fc7c:byte
 extern unk_87069c:byte
-public CTask_87078C__m34
+public _ZN24CTaskComplexPartnerGreet18GetPartnerSequenceEv
 public loc_682677
 public loc_682679
 public loc_6826b3
@@ -61,7 +61,7 @@ public loc_682c33
 public loc_682c37
 public loc_682c3f
 .text segment byte public use32 'CODE'
-CTask_87078C__m34:
+_ZN24CTaskComplexPartnerGreet18GetPartnerSequenceEv:
 push -1
 push offset _eh_handler_682630
 mov eax, dword ptr fs:[0]

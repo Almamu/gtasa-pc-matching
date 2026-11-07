@@ -157,6 +157,9 @@ public:
         }
     }
     void SetMaximumMoveState(int m) { m_iMoveState = m; }
+    void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
+    void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
+    T *GetEntitySeekPosCalculator() { return &m_entitySeekPosCalculator; }
 protected:
     CEntity *m_pEntity;
     int m_iMaxSeekTime;

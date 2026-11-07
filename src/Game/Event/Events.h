@@ -71,6 +71,20 @@ public:
     bool TriggerLookAt(CPed *pPed) const;
 };
 
+class CEventDeadPed : public CEventEditableResponse
+{
+    CPed *m_pDeadPed;
+    bool m_bHasDrowned;
+    int m_iTimeOfDeath;
+public:
+    CEventDeadPed(CPed *, const bool, const int);
+    virtual ~CEventDeadPed();  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *CloneEditable() const;  // vtable 16
+};
+
 class CEventDamage : public CEventEditableResponse
 {
     uint8 _pad14[0x24 - 0x14];  // 0x14: m_pInflictor, m_nDamageTime, m_eWeaponUsed, m_eHitZone, not declared yet
