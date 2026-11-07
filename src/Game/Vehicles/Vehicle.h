@@ -74,6 +74,7 @@ public:
     static bool ms_forceVehicleLightsOff;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
+    static int m_nLastControlInput;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -187,7 +188,8 @@ public:
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0x10];  // 0x580: not declared yet
+    uint8 _pad580[0xc];  // 0x580: not declared yet
+    float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet

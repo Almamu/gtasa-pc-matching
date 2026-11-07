@@ -121,7 +121,8 @@ public:
     float MAP_OFFSET_Y;  // 0x6c
     uint8 _pad70[0x78 - 0x70];  // 0x70: not declared yet
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
-    uint8 _pad79[0x84 - 0x79];  // 0x79: not declared yet
+    uint8 _pad79[0x80 - 0x79];  // 0x79: not declared yet
+    int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     uint8 _pad85[0x8c - 0x85];  // 0x85: not declared yet
     bool8 LoadedLanguage;  // 0x8c
