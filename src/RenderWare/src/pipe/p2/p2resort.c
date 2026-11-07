@@ -159,11 +159,11 @@ static void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 ele
 }
 
 #ifdef NONMATCHING
-/* Draft: the SDK's p2resort.obj (48 build 9044, the game's bytes) pushes ebx, ebp, esi and edi on entry, where cl pushes
- * esi first for the elements test and the rest after it (docs/symptoms/*saves-registers-and-returns-differently*); and
- * it holds the 4 that caps minKeyIndex in a register and the index in other registers than cl's. PC's _msbitpos
- * returns -1 for 0, it sorts more than 5 elements (Android: 6 or more) and more than 1, and the pop reads the bit
- * first: those match. */
+/* Draft: the SDK's p2resort.obj (48 build 9044, the game's bytes) pushes ebx, ebp, esi and edi on entry, where cl
+ * pushes esi first for the elements test and the rest after it
+ * (docs/symptoms/*saves-registers-and-returns-differently*); and it holds the 4 that caps minKeyIndex in a register and
+ * the index in other registers than cl's. PC's _msbitpos returns -1 for 0, it sorts more than 5 elements (Android: 6 or
+ * more) and more than 1, and the pop reads the bit first: those match. */
 void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
                              RwUInt32 keyLo, RwUInt32 keyHi)
 {

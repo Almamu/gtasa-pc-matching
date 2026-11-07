@@ -281,7 +281,8 @@ static __forceinline RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline 
 
                 for (k = 0; k < outnode->topSortData->req->numused; k++)
                 {
-                    RwReqEntry *reqentry = (k < outnode->topSortData->req->numused) ? &outnode->topSortData->req->reqentries[k] : NULL;
+                    RwReqEntry *reqentry =
+                        (k < outnode->topSortData->req->numused) ? &outnode->topSortData->req->reqentries[k] : NULL;
                     RwUInt32 n = _IoSpecSearch4Cluster(iospec, reqentry->clusterDef);
                     RxClusterValid presinout =
                         (n == (RwUInt32)-1) ? outspec->allOtherClusters : outspec->outputClusters[n];
@@ -376,7 +377,8 @@ RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPipeline 
 
                 for (k = 0; k < outnode->topSortData->req->numused; k++)
                 {
-                    RwReqEntry *reqentry = (k < outnode->topSortData->req->numused) ? &outnode->topSortData->req->reqentries[k] : NULL;
+                    RwReqEntry *reqentry =
+                        (k < outnode->topSortData->req->numused) ? &outnode->topSortData->req->reqentries[k] : NULL;
                     RwUInt32 n = _IoSpecSearch4Cluster(iospec, reqentry->clusterDef);
                     RxClusterValid presinout =
                         (n == (RwUInt32)-1) ? outspec->allOtherClusters : outspec->outputClusters[n];
@@ -430,7 +432,8 @@ RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
     {
         for (k = 0; k < node->topSortData->req->numused; k++)
         {
-            RwReqEntry *reqentry = (k < node->topSortData->req->numused) ? &node->topSortData->req->reqentries[k] : NULL;
+            RwReqEntry *reqentry =
+                (k < node->topSortData->req->numused) ? &node->topSortData->req->reqentries[k] : NULL;
 
             if (reqentry->st == NULL)
             {
@@ -453,7 +456,8 @@ RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref)
 
                 for (k = 0; k < outnode->topSortData->req->numused; k++)
                 {
-                    RwReqEntry *reqentry = (k < outnode->topSortData->req->numused) ? &outnode->topSortData->req->reqentries[k] : NULL;
+                    RwReqEntry *reqentry =
+                        (k < outnode->topSortData->req->numused) ? &outnode->topSortData->req->reqentries[k] : NULL;
 
                     if (reqentry->required != rxCLREQ_DONTWANT)
                     {
