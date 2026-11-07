@@ -93,6 +93,43 @@ class CNodeRoute
     int m_iRouteSize;
     CNodeAddress m_routePoints[8];
 public:
+    CNodeRoute()
+        : m_iRouteSize(0)
+    {
+    }
+    // not in Android's header: PC has a scalar deleting destructor for it (6694c0)
+    ~CNodeRoute() {}
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    void Clear() { m_iRouteSize = 0; }
+    bool Add(const CNodeAddress &routeElement)
+    {
+        if (m_iRouteSize < 8)
+        {
+            m_routePoints[m_iRouteSize] = routeElement;
+            m_iRouteSize++;
+            return true;
+        }
+        return false;
+    }
+    const CNodeAddress &Get(const int i) const { return m_routePoints[i]; }
+    int GetSize() const { return m_iRouteSize; }
+    void SetSize(const int iSize)
+    {
+        if (iSize <= 8)
+            m_iRouteSize = iSize;
+    }
+    void Reverse()
+    {
+        int i0 = 0;
+        int i1 = m_iRouteSize - 1;
+        while (i0 < i1)
+        {
+            CNodeAddress a = m_routePoints[i0];
+            m_routePoints[i0] = m_routePoints[i1];
+            m_routePoints[i1] = a;
+            i0++;
+            i1--;
+        }
+    }
 };

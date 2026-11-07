@@ -10,10 +10,13 @@
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
 #include "../EventHandler/EventHandler.h"
+#include "../Interiors/Interior.h"
+#include "../Interiors/InteriorManager.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
@@ -1164,4 +1167,582 @@ void CTaskComplexFollowPointRoute::SetRoute(const CPointRoute &route, const floa
             m_bSpeedingUp = true;
         }
     }
+}
+
+const float CTaskComplexFollowNodeRoute::ms_fTargetRadius = 0.5f;
+const float CTaskComplexFollowNodeRoute::ms_fSlowDownDistance = 3.0f;
+const float CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange = 2.0f;
+const int CTaskComplexFollowNodeRoute::ms_iDefaultTime = 50000;
+
+CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(const int iMoveState, const CVector &vTarget,
+                                                         const float fTargetRadius, const float fSlowDownDistance,
+                                                         const float fFollowNodeThresholdHeightChange,
+                                                         const bool bKeepNodesHeadingAwayFromTarget, const int iTime,
+                                                         const bool bUseBlending)
+    : m_vTarget(vTarget),
+      m_iMoveState(iMoveState),
+      m_fTargetRadius(fTargetRadius),
+      m_fSlowDownDistance(fSlowDownDistance),
+      m_fFollowNodeThresholdHeightChange(fFollowNodeThresholdHeightChange),
+      m_iProgress(0),
+      m_iTime(iTime)
+{
+    m_bKeepNodesHeadingAwayFromTarget = bKeepNodesHeadingAwayFromTarget;
+    m_bUseBlending = bUseBlending;
+    if (m_bUseBlending)
+    {
+        m_bSlowingDown = false;
+        m_bSpeedingUp = false;
+        m_SpeedDecreaseDistance = 0.0f;
+        m_SpeedIncreaseDistance = 0.0f;
+        m_SpeedDecreaseAmt = 0.0f;
+        m_SpeedIncreaseAmt = 0.0f;
+    }
+    m_pPointRoute = new CPointRoute;
+    m_pNodeRoute = new CNodeRoute;
+    m_CurrentNode.SetEmpty();
+    m_startNode = EmptyNodeAddress;
+}
+
+CTaskComplexFollowNodeRoute::~CTaskComplexFollowNodeRoute()
+{
+    if (m_pPointRoute)
+        delete m_pPointRoute;
+    if (m_pNodeRoute)
+        delete m_pNodeRoute;
+}
+
+#ifdef NONMATCHING
+// CTaskTimer::Stop: the original computes now - start and subtracts it from the duration, where cl adds start - now
+// (docs/symptoms/2026-11-07-1318-tasktimer-stop-subtracts-the-elapsed-time.md)
+void CTaskComplexFollowNodeRoute::StopTimer(const CEvent *pEvent)
+{
+    if (!CEventHandler::IsTemporaryEvent(*pEvent))
+        m_timer.Stop();
+}
+#endif
+
+bool CTaskComplexFollowNodeRoute::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (pEvent && m_iProgress + 1 != m_pPointRoute->GetSize())
+    {
+        const CVehicle *pVehicle;
+        CTaskSimpleGoTo *gotoTask = NULL;
+        switch (pEvent->GetEventType())
+        {
+        case CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE:
+            pVehicle = ((const CEventPotentialWalkIntoVehicle *)pEvent)->GetThreatVehicle();
+            break;
+        case CEventTypes::EVENT_VEHICLE_COLLISION:
+            pVehicle = ((const CEventVehicleCollision *)pEvent)->GetVehicle();
+            break;
+        default:
+            pVehicle = NULL;
+            break;
+        }
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE:
+        case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+            gotoTask = (CTaskSimpleGoTo *)m_pSubTask;
+            break;
+        }
+        if (gotoTask && pVehicle && ((CVehicle *)pVehicle)->m_vecMoveSpeed.MagnitudeSqr() < g_VehicleAtRestSqr &&
+            CPedGeometryAnalyser::IsEntityBlockingTarget((CEntity *)pVehicle, gotoTask->GetTarget(),
+                                                         gotoTask->GetTargetRadius()))
+            gotoTask->SetTargetRadius((pPed->GetPosition() - pVehicle->GetPosition()).Magnitude2D());
+    }
+    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+}
+
+void CTaskComplexFollowNodeRoute::SetTarget(const CPed *pPed, const CVector &vTarget, const float fTargetRadius,
+                                            const float fSlowDownDistance, const float fFollowNodeThresholdHeightChange,
+                                            const bool bForce)
+{
+    if (bForce || m_vTarget != vTarget || m_fTargetRadius != fTargetRadius ||
+        m_fSlowDownDistance != fSlowDownDistance ||
+        m_fFollowNodeThresholdHeightChange != fFollowNodeThresholdHeightChange)
+    {
+        m_vTarget = vTarget;
+        m_fTargetRadius = fTargetRadius;
+        m_fSlowDownDistance = fSlowDownDistance;
+        m_fFollowNodeThresholdHeightChange = fFollowNodeThresholdHeightChange;
+        if (m_bUseBlending)
+        {
+            m_SpeedDecreaseDistance = 0.0f;
+            m_SpeedIncreaseDistance = 0.0f;
+            m_SpeedDecreaseAmt = 0.0f;
+            m_SpeedIncreaseAmt = 0.0f;
+            m_bSlowingDown = false;
+            m_bSpeedingUp = true;
+        }
+        ComputePathNodes(pPed);
+        ComputeRoute();
+        m_bNewTarget = true;
+    }
+}
+
+int CTaskComplexFollowNodeRoute::GetRouteSize()
+{
+    return m_pPointRoute ? m_pPointRoute->GetSize() : 0;
+}
+
+#ifdef NONMATCHING
+// One byte: vec_to_next's m_pPointRoute->Get(index) is lea edi, [edx + edi + 4] in the original (route, then index) and
+// lea edi, [edi + edx + 4] here, though CTaskComplexFollowPointRoute::CalcGoToTaskType, written the same, matches with
+// the latter. An assignment to a declared vector, as for vec_to_current, made it worse.
+int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
+{
+    if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
+        return iSubTaskType;
+    m_bWillSlowDown = false;
+    m_SpeedIncreaseAmt = m_SpeedDecreaseAmt;
+    if (m_iMoveState > PEDMOVE_WALK)
+    {
+        int index = m_iProgress;
+        if (index >= m_pPointRoute->GetSize())
+            index = m_pPointRoute->GetSize() - 1;
+        if (index < 0)
+            return iSubTaskType;
+        CVector vec_to_current;
+        vec_to_current = m_pPointRoute->Get(index) - GetLastWaypoint(pPed);
+        vec_to_current.z = 0.0f;
+        vec_to_current.Normalise();
+        CVector vec_to_next = GetNextWaypoint(pPed) - m_pPointRoute->Get(index);
+        vec_to_next.z = 0.0f;
+        vec_to_next.Normalise();
+        float dot = DotProduct(vec_to_current, vec_to_next);
+        if (dot < 0.707f)
+        {
+            float amt = (dot + 1.0f) / -1.707f + 1.0f;
+            if (amt < 0.0f)
+                amt = 0.0f;
+            else if (amt > 1.0f)
+                amt = 1.0f;
+            if (m_iMoveState == PEDMOVE_SPRINT)
+            {
+                amt *= 3.0f;
+                m_SpeedDecreaseDistance = 5.0f;
+                m_SpeedIncreaseDistance = 5.0f;
+            }
+            else
+            {
+                amt *= 1.5f;
+                m_SpeedDecreaseDistance = 4.0f;
+                m_SpeedIncreaseDistance = 4.0f;
+            }
+            m_SpeedDecreaseAmt = amt;
+            m_bWillSlowDown = true;
+        }
+        else
+            m_bWillSlowDown = false;
+    }
+    if (m_bSlowingDown)
+    {
+        iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE;
+        m_bSlowingDown = false;
+        m_bSpeedingUp = true;
+    }
+    else
+    {
+        m_bSlowingDown = false;
+        m_bSpeedingUp = false;
+    }
+    return iSubTaskType;
+}
+#endif
+
+int CTaskComplexFollowNodeRoute::GetSubTaskType(const int iProgress, const bool bLastRoutePointIsTarget,
+                                                const CPointRoute &route)
+{
+    int iSubTaskType = CTaskTypes::TASK_NONE;
+    if (bLastRoutePointIsTarget)
+    {
+        if (iProgress == route.GetSize())
+            iSubTaskType = CTaskTypes::TASK_FINISHED;
+        else if (iProgress + 1 == route.GetSize())
+            iSubTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL;
+        else
+            iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
+    }
+    else
+        iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
+    return iSubTaskType;
+}
+
+CTask *CTaskComplexFollowNodeRoute::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        pSubTask = new CTaskSimpleGoToPoint(m_iMoveState, m_pPointRoute->Get(m_iProgress),
+                                            CTaskSimpleGoTo::ms_fTargetRadius, false, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE:
+        pSubTask = new CTaskSimpleGoToPointFine(CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState),
+                                                m_pPointRoute->Get(m_iProgress), CTaskSimpleGoTo::ms_fTargetRadius,
+                                                NULL);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pSubTask = new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_pPointRoute->Get(m_iProgress),
+                                                          m_fTargetRadius, m_fSlowDownDistance, false, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pSubTask = new CTaskSimpleStandStill(0, false, false, 8.0f);
+        pPed->Teleport(m_vTarget, false);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexFollowNodeRoute::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_iTime >= 0)
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iTime);
+    if (m_bUseBlending)
+    {
+        m_SpeedDecreaseDistance = 0.0f;
+        m_SpeedIncreaseDistance = 0.0f;
+        m_SpeedDecreaseAmt = 0.0f;
+        m_SpeedIncreaseAmt = 0.0f;
+    }
+    if (pPed->m_nPedFlags.bInVehicle)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    else
+    {
+        SetTarget(pPed, m_vTarget, m_fTargetRadius, m_fSlowDownDistance, m_fFollowNodeThresholdHeightChange, true);
+        m_bNewTarget = false;
+        int iSubTask = GetSubTaskType(m_iProgress, m_bLastRoutePointIsTarget, *m_pPointRoute);
+        if (m_bUseBlending)
+            iSubTask = CalcGoToTaskType(pPed, iSubTask);
+        return CreateSubTask(iSubTask, pPed);
+    }
+}
+
+CTask *CTaskComplexFollowNodeRoute::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    if (m_timer.IsSet() && m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+    {
+        pPed->Teleport(m_vTarget, false);
+        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+    {
+        if (pPed->m_nPedFlags.bInVehicle)
+            pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        else
+            pSubTask = CreateFirstSubTask(pPed);
+    }
+    else if (m_bLastRoutePointIsTarget)
+    {
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE:
+        case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        {
+            m_iProgress++;
+            if (m_iProgress < m_pNodeRoute->GetSize())
+                m_CurrentNode = m_pNodeRoute->Get(m_iProgress);
+            int iSubTaskType = GetSubTaskType(m_iProgress, m_bLastRoutePointIsTarget, *m_pPointRoute);
+            if (m_bUseBlending)
+                iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
+            pSubTask = CreateSubTask(iSubTaskType, pPed);
+            break;
+        }
+        case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        {
+            m_iProgress++;
+            int iSubTaskType = GetSubTaskType(m_iProgress, m_bLastRoutePointIsTarget, *m_pPointRoute);
+            if (m_bUseBlending)
+                iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
+            pSubTask = CreateSubTask(iSubTaskType, pPed);
+            break;
+        }
+        }
+    }
+    else if (m_iProgress + 1 == m_pPointRoute->GetSize())
+    {
+        SetTarget(pPed, m_vTarget, m_fTargetRadius, m_fSlowDownDistance, m_fFollowNodeThresholdHeightChange, true);
+        pSubTask = CreateFirstSubTask(pPed);
+    }
+    else
+    {
+        m_iProgress++;
+        m_CurrentNode = m_pNodeRoute->Get(m_iProgress);
+        int iSubTaskType = GetSubTaskType(m_iProgress, m_bLastRoutePointIsTarget, *m_pPointRoute);
+        if (m_bUseBlending)
+            iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
+        pSubTask = CreateSubTask(iSubTaskType, pPed);
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexFollowNodeRoute::ControlSubTask(CPed *pPed)
+{
+    if (m_bNewTarget && m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+        return CreateFirstSubTask(pPed);
+    if (m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+        return m_pSubTask;
+    }
+    if (m_bUseBlending)
+    {
+        float r;
+        if (m_bSlowingDown && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+        {
+            r = CalcBlendRatio(pPed, true);
+            if (r < 0.0f)
+                r = CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState);
+            ((CTaskSimpleGoToPointFine *)m_pSubTask)->SetMoveRatio(r);
+        }
+        else if (m_bSpeedingUp && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+        {
+            r = CalcBlendRatio(pPed, false);
+            if (r >= 0.0f)
+                ((CTaskSimpleGoToPointFine *)m_pSubTask)->SetMoveRatio(r);
+            else
+            {
+                m_bSpeedingUp = false;
+                ((CTaskSimpleGoToPointFine *)m_pSubTask)
+                    ->SetMoveRatio(CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState));
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT, pPed);
+            }
+        }
+        if (m_bWillSlowDown && !m_bSlowingDown &&
+            m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
+        {
+            r = CalcBlendRatio(pPed, true);
+            if (r >= 0.0f)
+            {
+                m_bWillSlowDown = false;
+                m_bSlowingDown = true;
+                m_bSpeedingUp = false;
+                if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+                {
+                    CTask *gtpf = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE, pPed);
+                    ((CTaskSimpleGoToPointFine *)gtpf)->SetMoveRatio(r);
+                    return gtpf;
+                }
+                ((CTaskSimpleGoToPointFine *)m_pSubTask)->SetMoveRatio(r);
+            }
+        }
+    }
+    return m_pSubTask;
+}
+
+float CTaskComplexFollowNodeRoute::CalcBlendRatio(CPed *ped, bool slowing)
+{
+    float sd2, d2, s, m;
+    if (slowing)
+    {
+        d2 = (m_pPointRoute->Get(m_iProgress) - ped->GetPosition()).MagnitudeSqr();
+        sd2 = m_SpeedDecreaseDistance * m_SpeedDecreaseDistance;
+    }
+    else
+    {
+        d2 = (ped->GetPosition() - GetLastWaypoint(ped)).MagnitudeSqr();
+        sd2 = m_SpeedIncreaseDistance * m_SpeedIncreaseDistance;
+    }
+    if (d2 < sd2)
+    {
+        s = d2 / sd2;
+        if (s < 0.0f)
+            s = 0.0f;
+        else if (s > 1.0f)
+            s = 1.0f;
+        // FAKEMATCH (no issue yet): as in CTaskComplexFollowPointRoute::CalcBlendRatio
+        m = CMaths::Cos(s * PI) * 0.5f;
+        m += 0.5f;
+        if (slowing)
+            m *= m_SpeedDecreaseAmt;
+        else
+            m *= m_SpeedIncreaseAmt;
+        return CMaths::Max(CTaskSimpleGoToPointFine::BaseRatio(PEDMOVE_WALK) + 0.75f,
+                           CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState) - m);
+    }
+    return -1.0f;
+}
+
+CVector CTaskComplexFollowNodeRoute::GetLastWaypoint(CPed *ped)
+{
+    if (m_pPointRoute->GetSize() == 1)
+        return m_pPointRoute->Get(0);
+    if (m_iProgress == 0)
+        return ped->GetPosition();
+    return m_pPointRoute->Get(m_iProgress - 1);
+}
+
+CVector CTaskComplexFollowNodeRoute::GetNextWaypoint(CPed *ped)
+{
+    if (m_pPointRoute->GetSize() == 1)
+        return m_pPointRoute->Get(0);
+    if (m_iProgress + 1 >= m_pPointRoute->GetSize())
+        return m_pPointRoute->Get(m_iProgress - 1);
+    return m_pPointRoute->Get(m_iProgress + 1);
+}
+
+bool CTaskComplexFollowNodeRoute::CanGoStraightThere(const CPed &ped, const CVector &vStart, const CVector &vTarget,
+                                                     const float fFollowNodeThresholdDistance) const
+{
+    CVector vDiff;
+    vDiff.FromSubtract(vStart, vTarget);
+    const float fDist = vDiff.Magnitude();
+    if (fDist > fFollowNodeThresholdDistance)
+        return false;
+    if (ped.m_nPedFlags.bIgnoreHeightDifferenceFollowingNodes)
+        return true;
+    return CPedGeometryAnalyser::IsWanderPathClear(vStart, vTarget, m_fFollowNodeThresholdHeightChange, 4) ==
+           CPedGeometryAnalyser::WANDER_PATH_CLEAR;
+}
+
+void CTaskComplexFollowNodeRoute::ComputePathNodes(const CPed *pPed)
+{
+    int i;
+    m_pNodeRoute->Clear();
+    bool bFoundGround = false;
+    const float fGroundHeight =
+        CWorld::FindGroundZFor3DCoord(m_vTarget.x, m_vTarget.y, m_vTarget.z + 1.0f, &bFoundGround, NULL);
+    if (bFoundGround)
+        m_vTarget.z = fGroundHeight + 1.0f;
+    if (!CanGoStraightThere(*pPed, pPed->GetPosition(), m_vTarget,
+                            pPed->GetPedIntelligence()->GetFollowNodeThresholdDistance()))
+    {
+        ThePaths.ComputeRoute(PFGRAPH_PEDS, pPed->GetPosition(), m_vTarget, m_startNode, *m_pNodeRoute);
+        m_startNode = EmptyNodeAddress;
+    }
+    const float dz = CMaths::Abs(pPed->GetPosition().z - m_vTarget.z);
+    if (dz < m_fFollowNodeThresholdHeightChange && m_pNodeRoute->GetSize() > 0 && !m_bKeepNodesHeadingAwayFromTarget)
+    {
+        const CNodeAddress &Node = m_pNodeRoute->Get(0);
+        CVector vPos;
+        if (!Node.IsEmpty() && ThePaths.IsRegionLoaded(Node))
+        {
+            ThePaths.FindNodePointer(Node)->GetCoors(vPos);
+            CVector v1;
+            v1.FromSubtract(m_vTarget, vPos);
+            v1.z = 0.0f;
+            CVector v2;
+            v2.FromSubtract(m_vTarget, pPed->GetPosition());
+            v2.z = 0.0f;
+            const float f1 = v1.Magnitude();
+            const float f2 = v2.Magnitude();
+            if (f1 > f2 + 3.0f)
+                m_pNodeRoute->SetSize(0);
+        }
+    }
+    else if (m_pNodeRoute->GetSize() > 0 && !m_bKeepNodesHeadingAwayFromTarget)
+    {
+        const CNodeAddress &Node = m_pNodeRoute->Get(0);
+        CVector vPos;
+        if (!Node.IsEmpty() && ThePaths.IsRegionLoaded(Node))
+        {
+            ThePaths.FindNodePointer(Node)->GetCoors(vPos);
+            CVector v1;
+            v1.FromSubtract(m_vTarget, vPos);
+            v1.z = 0.0f;
+            CVector v2;
+            v2.FromSubtract(m_vTarget, pPed->GetPosition());
+            v2.z = 0.0f;
+            const float f1 = v1.Magnitude();
+            const float f2 = v2.Magnitude();
+            if (f1 > f2 + 50.0f)
+                m_pNodeRoute->SetSize(0);
+        }
+    }
+    if (!g_interiorMan.GetPedsInteriorGroup((CPed *)pPed))
+    {
+        for (i = 0; i < m_pNodeRoute->GetSize(); i++)
+        {
+            CNodeAddress Node = m_pNodeRoute->Get(i);
+            CVector vPos;
+            if (!Node.IsEmpty() && ThePaths.IsRegionLoaded(Node))
+                ThePaths.FindNodePointer(Node)->GetCoors(vPos);
+            vPos.z += 1.0f;
+            if (CanGoStraightThere(*pPed, vPos, m_vTarget,
+                                   pPed->GetPedIntelligence()->GetFollowNodeThresholdDistance()))
+            {
+                m_pNodeRoute->SetSize(i + 1);
+                break;
+            }
+        }
+    }
+    else if (m_pNodeRoute->GetSize() != 0)
+    {
+        const CNodeAddress &Node = m_pNodeRoute->Get(0);
+        if (!Node.IsEmpty() && ThePaths.IsRegionLoaded(Node))
+        {
+            Interior_c *pInterior1 = g_interiorMan.GetPedsInterior((CPed *)pPed);
+            CVector vPos;
+            ThePaths.FindNodePointer(Node)->GetCoors(vPos);
+            vPos.z += 1.0f;
+            Interior_c *pInterior2 = g_interiorMan.GetVectorsInterior(&vPos);
+            if (pInterior1 && pInterior1 != pInterior2)
+            {
+                if (!ThePaths.These2NodesAreAdjacent(Node, pInterior1->m_doorAddr))
+                {
+                    m_pNodeRoute->Clear();
+                    ThePaths.ComputeRoute(PFGRAPH_PEDS, pPed->GetPosition(), m_vTarget, pInterior1->m_doorAddr,
+                                          *m_pNodeRoute);
+                }
+            }
+            else if (!pInterior1 && pInterior2)
+            {
+                if (!ThePaths.These2NodesAreAdjacent(Node, pInterior2->m_doorAddr))
+                {
+                    m_pNodeRoute->Clear();
+                    ThePaths.ComputeRoute(PFGRAPH_PEDS, m_vTarget, pPed->GetPosition(), pInterior2->m_doorAddr,
+                                          *m_pNodeRoute);
+                    m_pNodeRoute->Reverse();
+                }
+            }
+        }
+    }
+    m_iProgress = 0;
+    const int N = m_pNodeRoute->GetSize();
+    if (m_CurrentNode.IsEmpty())
+        m_iProgress = 0;
+    else
+    {
+        for (i = 0; i < N; i++)
+        {
+            if (m_CurrentNode == m_pNodeRoute->Get(i))
+            {
+                m_iProgress = i;
+                break;
+            }
+        }
+    }
+    if (m_pNodeRoute->GetSize() > 0)
+        m_CurrentNode = m_pNodeRoute->Get(m_iProgress);
+}
+
+void CTaskComplexFollowNodeRoute::ComputeRoute()
+{
+    int i;
+    m_pPointRoute->Clear();
+    const int N = m_pNodeRoute->GetSize();
+    for (i = 0; i < N; i++)
+    {
+        const CNodeAddress p = m_pNodeRoute->Get(i);
+        CVector v;
+        if (ThePaths.IsRegionLoaded(p))
+        {
+            ThePaths.FindNodePointer(p)->GetCoors(v);
+            m_pPointRoute->Add(v);
+        }
+    }
+    m_bLastRoutePointIsTarget = m_pPointRoute->Add(m_vTarget);
 }

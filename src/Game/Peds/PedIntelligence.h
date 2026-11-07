@@ -68,7 +68,8 @@ class CPedIntelligence
     uint8 _padB4[0xC4 - 0xB4];  // 0xB4: not declared yet
     int m_iMaxNumFriendsToInform;  // 0xC4
     float m_fMaxInformFriendDistance;  // 0xC8
-    uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
+    float m_fFollowNodeThresholdDistance;  // 0xCC
+    uint8 _padD0[0xD4 - 0xD0];  // 0xD0: not declared yet
     CVehicleScanner m_vehicleScanner;  // 0xD4
     uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
@@ -82,6 +83,7 @@ public:
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
+    float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
