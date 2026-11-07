@@ -5,12 +5,16 @@ name,label
 ?Init@COnscreenTimer@@QAEXXZ,_ZN14COnscreenTimer4InitEv
 ?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
 ?PlaceName@CUserDisplay@@2VCPlaceName@@A,_ZN12CUserDisplay9PlaceNameE
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CCurrentVehicle@@QAEXXZ,_ZN15CCurrentVehicle7ProcessEv
 ?Process@COnscreenTimer@@QAEXXZ,_ZN14COnscreenTimer7ProcessEv
 ?Process@CPlaceName@@QAEXXZ,_ZN10CPlaceName7ProcessEv
 ?SetVehicleName@CHud@@SAXPAG@Z,_ZN4CHud14SetVehicleNameEPc
 ?SetZoneName@CHud@@SAXPAGE@Z,_ZN4CHud11SetZoneNameEPth
 ?TheText@@3VCText@@A,TheText
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?m_ZoneState@CHud@@2HA,_ZN4CHud11m_ZoneStateE
 ?m_pLastZoneName@CHud@@2PAGA,_ZN4CHud15m_pLastZoneNameE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_modelInfoPtrs@CModelInfo@@2PAPAVCVehicleModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

@@ -1,0 +1,17 @@
+label,base,offset
+_Z19IsVecIn2dAngledAreaR7CVectorfffff,__placed_f477da0,0
+_Z19IsVecIn3dAngledAreaR7CVectorfffffff,__placed_f477f90,0
+_ZN11CTheScripts26InitialiseSpecialAnimGroupEt,__placed_f474710,0
+_ZN11CTheScripts32ScriptAttachAnimGroupToCharModelEiPc,__placed_f474800,0
+loc_47482e,__placed_f474800,46
+loc_477de0,__placed_f477da0,64
+loc_477df3,__placed_f477da0,83
+loc_477e00,__placed_f477da0,96
+loc_477e13,__placed_f477da0,115
+loc_477ed9,__placed_f477da0,313
+loc_477eef,__placed_f477da0,335
+loc_477f50,__placed_f477da0,432
+loc_477f52,__placed_f477da0,434
+loc_477f7f,__placed_f477da0,479
+loc_477faf,__placed_f477f90,31
+loc_477ff2,__placed_f477f90,98
