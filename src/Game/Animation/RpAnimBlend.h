@@ -16,6 +16,7 @@ struct RpHAnimBlendInterpFrame
 // Defined in RpAnimBlendClump.cpp; which header declares it isn't in the DWARF (this one, unconfirmed)
 void RpAnimBlendClumpRemoveAllAssociations(RpClump *pClump);
 void RpAnimBlendClumpRemoveAssociations(RpClump *pClump, uint32 flag);
+struct AnimBlendFrameData *RpAnimBlendClumpFindFrame(RpClump *pClump, const char *pName);
 struct AnimBlendFrameData *RpAnimBlendClumpFindBone(RpClump *pClump, uint32 boneTag);
 struct AnimBlendFrameData *RpAnimBlendClumpFindFrameFromHashKey(RpClump *pClump, uint32 key);
 void RpAnimBlendAllocateData(RpClump *pClump);

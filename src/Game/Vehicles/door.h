@@ -73,6 +73,7 @@ public:
     static float BOUNCE_HANGING_RETURN_MULT;
     void ResetPanel();
     void SetPanel(int16 nIndex, int16 nAxis, float fMult);
+    int16 GetCompIndex() const { return m_nComponentIndex; }
     void ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed,
                       float fReturnMult, float fDampMult);
 };

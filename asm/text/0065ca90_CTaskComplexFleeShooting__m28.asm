@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CTaskComplexSmartFleeEntity__m28:near
+extern _ZN27CTaskComplexSmartFleeEntity14ControlSubTaskEP4CPed:near
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN12CTaskManager16SetTaskSecondaryEP5CTaski:near
 extern _ZN17CTaskSimpleUseGunC2EP7CEntity7CVectorash:near
@@ -13,7 +13,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZNK12CTaskManager16GetTaskSecondaryEi:near
 extern _eh_handler_65ca90:near
 extern sub_61e040:near
-public CTaskComplexFleeShooting__m28
+public _ZN24CTaskComplexFleeShooting14ControlSubTaskEP4CPed
 public loc_65caf0
 public loc_65cbb3
 public loc_65cbb5
@@ -23,7 +23,7 @@ public loc_65cc33
 public loc_65cc39
 public loc_65cc41
 .text segment byte public use32 'CODE'
-CTaskComplexFleeShooting__m28:
+_ZN24CTaskComplexFleeShooting14ControlSubTaskEP4CPed:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_65ca90
@@ -164,7 +164,7 @@ call near ptr sub_61e040
 loc_65cc41:
 push ebp
 mov ecx, esi
-call near ptr CTaskComplexSmartFleeEntity__m28
+call near ptr _ZN27CTaskComplexSmartFleeEntity14ControlSubTaskEP4CPed
 mov ecx, dword ptr [esp + 018h]
 pop edi
 pop esi

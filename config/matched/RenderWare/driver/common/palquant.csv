@@ -1,0 +1,6 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+80aa60,src/RenderWare/driver/common/palquant.c,_RwPalQuantSetMaxDepth,matching,16,90,,,,
+80aa70,src/RenderWare/driver/common/palquant.c,_RwPalQuantGetMaxDepth,matching,16,90,,,,
+80c470,src/RenderWare/driver/common/palquant.c,_RwPalQuantInit,matching,176,90,,,,
+80c520,src/RenderWare/driver/common/palquant.c,_RwPalQuantTerm,matching,128,90,,,,
+80c5a0,src/RenderWare/driver/common/palquant.c,_DeleteOctTree,matching,96,90,,,,

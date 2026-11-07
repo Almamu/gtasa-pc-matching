@@ -132,6 +132,7 @@ public:
     static UInt8 m_nWaterFogAlpha[8][23];
     static UInt8 m_nDirectionalMult[8][23];
     static CColourSet m_CurrentColours;
+    static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
     static CTimeCycleBox m_aBoxes[32];
     static Int32 m_NumBoxes;
     static Int32 m_FogReduction;
@@ -207,7 +208,6 @@ public:
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();
-    static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
     static Int16 GetLightShadowStrength() { return m_CurrentColours.m_nLightShadowStrength; }
     static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
 };

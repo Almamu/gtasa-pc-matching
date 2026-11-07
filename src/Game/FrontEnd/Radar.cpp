@@ -1,17 +1,27 @@
 #include "Radar.h"
 #include "Frontend.h"
 #include "hud_colour.h"
+#include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Game.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
+#include "../Control/entryexits.h"
+#include "../Control/gamelogic.h"
+#include "../Control/gangwars.h"
+#include "../Control/script.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
+#include "../RwStuff/handy.h"
 #include "../skeleton/skeleton.h"
+#include <rwcore.h>
 #include <stdio.h>
 
 // Slots in the txd store, where Android's has textures
@@ -32,6 +42,7 @@ CSprite2d CRadar::RadarBlipSprites[64];
 #define HUD_X(v) ((v) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(v) ((v) * (RsGlobal.screenHeight / 448.0f))
 
+static float gTransformHeading;
 static float gTransformSin;
 static float gTransformCos;
 
@@ -41,6 +52,15 @@ struct sFilename
     const char *pMaskFileName;
 };
 extern sFilename RadarBlipSpriteFilenames[64];
+
+struct sAirStripStruct
+{
+    float pos_x;
+    float pos_y;
+    float direction;
+    float length;
+};
+extern sAirStripStruct airstrip_table[4];
 
 void CRadar::LoadTextures()
 {
@@ -126,7 +146,8 @@ UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
     return FadeVal;
 }
 
-#ifdef NONMATCHING
+// Not under NONMATCHING, unlike the file's other drafts, so that cl sees its body: DrawRadarMask holds a loop counter in edx
+// across the call, which only works with the callee defined earlier in the file. It isn't linked, as it's still in asm.
 // The map's half matches. The radar's has the right operations and constants, but the original keeps the scale on the x87
 // stack for HUD_X(40.0f) after 0.5f * width, where this reloads or reorders it. Tried it in one expression and with locals.
 void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector2D &radarPt)
@@ -146,7 +167,6 @@ void CRadar::TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector
         screenPt.y = centreY - height * radarPt.y * 0.5f;
     }
 }
-#endif
 
 void CRadar::TransformRealWorldPointToRadarSpace(CVector2D &radarPt, const CVector2D &worldPt)
 {
@@ -587,6 +607,8 @@ bool IsPointInsideRadar(const CVector2D &pt)
     return true;
 }
 
+void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts);
+
 #ifdef NONMATCHING
 // The original does each int to float conversion through the same slot (the x argument), and this uses both arguments'.
 void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
@@ -699,4 +721,964 @@ void CRadar::InitFrontEndMap()
 
     for (uint8 c = 0; c < 6; c++)
         ArrowBlipColour[c] = CRGBA(0, 0, 0, 0);
+}
+
+#ifdef NONMATCHING
+// The first half matches. The original keeps Size on the x87 stack, stores each of the rectangle's four sides in a slot of
+// its own as it goes (`fst`, in the slots of Size, fXPos and fYPos and one more) and copies them into the second rectangle,
+// where this works each side out twice. Named locals, copies of fXPos and fYPos and assignments inside the arguments all
+// come out in another order: fXPos has its address taken, so nothing survives the calls in between.
+void CRadar::ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A)
+{
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
+        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        LimitToMap(&fXPos, &fYPos);
+    }
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    CSprite2d::DrawRect(CRect(fXPos - Size - 1.0f, fYPos - Size - 1.0f, fXPos + Size + 1.0f, fYPos + Size + 1.0f),
+                        CRGBA(0, 0, 0, A));
+    CSprite2d::DrawRect(CRect(fXPos - Size, fYPos - Size, fXPos + Size, fYPos + Size), CRGBA(R, G, B, A));
+}
+#endif
+
+void CRadar::DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPos, float angle, UInt32 Width,
+                                     UInt32 Height, CRGBA colour)
+{
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
+        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        LimitToMap(&fXPos, &fYPos);
+    }
+
+    CVector2D verts[4];
+    CVector2D temp(0.0f, 1.0f);
+
+    angle -= PI / 4.0f;
+    for (int32 i = 0; i < 4; i++)
+    {
+        verts[i].x =
+            fXPos + (CMaths::Cos(angle + i * HALFPI) * temp.x + CMaths::Sin(angle + i * HALFPI) * temp.y) * Width;
+        verts[i].y =
+            fYPos + (CMaths::Cos(angle + i * HALFPI) * temp.y - CMaths::Sin(angle + i * HALFPI) * temp.x) * Height;
+    }
+
+    pSprite->Draw(verts[3].x, verts[3].y, verts[2].x, verts[2].y, verts[0].x, verts[0].y, verts[1].x, verts[1].y,
+                  colour);
+}
+
+void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
+{
+    static UInt32 LastFlash;
+    static bool8 ToDisplayPlayer = true;
+
+    if (ToDisplayPlayer)
+    {
+        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 500)
+        {
+            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
+            ToDisplayPlayer = false;
+        }
+    }
+    else
+    {
+        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 200)
+        {
+            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
+            ToDisplayPlayer = true;
+        }
+    }
+
+    if (ToDisplayPlayer)
+    {
+        float new_dir2 = FindPlayerHeading(0) + PI;
+        float xa = fXPos + CMaths::Cos(new_dir2 + HALFPI) * 17.0f;
+        float ya = fYPos - CMaths::Sin(new_dir2 + HALFPI) * 17.0f;
+        DrawRotatingRadarSprite(&RadarBlipSprites[3], xa, ya, new_dir2, HUD_X(25.0f), HUD_Y(25.0f),
+                                CRGBA(255, 255, 255, 255));
+    }
+
+    MapLegendList[MapLegendCounter] = 3;
+    MapLegendCounter++;
+}
+
+void CRadar::AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex)
+{
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        int8 type_of_blip = BlipIndex;
+        if (ArrowBlip)
+        {
+            switch (ms_RadarTrace[BlipIndex].BlipType)
+            {
+            case BLIPTYPE_CAR:
+            case BLIPTYPE_CHAR:
+                type_of_blip = ms_RadarTrace[BlipIndex].bFriendly ? -3 : -4;
+                break;
+            case BLIPTYPE_COORDS:
+                type_of_blip = -1;
+                break;
+            case BLIPTYPE_OBJECT:
+                type_of_blip = -2;
+                break;
+            default:
+                type_of_blip = -5;
+                break;
+            }
+        }
+
+        {
+            bool8 IsFound = false;
+            for (UInt16 c = 0; c < NUM_RADAR_TRACES; c++)
+            {
+                if (type_of_blip == MapLegendList[c])
+                    IsFound = true;
+            }
+
+            if (!IsFound)
+            {
+                MapLegendList[MapLegendCounter] = type_of_blip;
+                MapLegendCounter++;
+
+                if (ArrowBlip)
+                {
+                    UInt32 BlipColour =
+                        GetRadarTraceColour(ms_RadarTrace[BlipIndex].nColour, ms_RadarTrace[BlipIndex].bBright,
+                                            ms_RadarTrace[BlipIndex].bFriendly);
+                    ArrowBlipColour[-type_of_blip] =
+                        CRGBA(BlipColour >> 24, (BlipColour >> 16) & 0xff, (BlipColour >> 8) & 0xff, 255);
+                }
+            }
+        }
+    }
+}
+
+void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha)
+{
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
+        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        LimitToMap(&fXPos, &fYPos);
+    }
+
+    UInt32 SizeX = HUD_X(8.0f);
+    UInt32 SizeY = HUD_Y(8.0f);
+
+    if (DisplayThisBlip(SpriteID, -99))
+    {
+        RadarBlipSprites[SpriteID].Draw(CRect(fXPos - SizeX, fYPos - SizeY, fXPos + SizeX, fYPos + SizeY),
+                                        CRGBA(255, 255, 255, Alpha));
+        AddBlipToLegendList(false, SpriteID);
+    }
+}
+
+int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVector2D &end)
+{
+    // FAKEMATCH (#915): one local for the point on the edge, x or y, where Android has one of each per block: two only
+    // match with the frame slots the other way round, which goes by how often each is used
+    float fCoord;
+    float fFinalRatio = 1.0f;
+    int32 rt = -1;
+
+    float fDistance1 = -1.0f - start.x;
+    float fDistance2 = -1.0f - end.x;
+    if (fDistance1 * fDistance2 < 0.0f)
+    {
+        float fRatio = fDistance1 / (fDistance1 - fDistance2);
+        fCoord = (end.y - start.y) * fRatio + start.y;
+        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        {
+            fFinalRatio = fRatio;
+            result.x = -1.0f;
+            result.y = fCoord;
+            rt = 3;
+        }
+    }
+    fDistance1 = start.x + -1.0f;
+    fDistance2 = end.x + -1.0f;
+    if (fDistance1 * fDistance2 < 0.0f)
+    {
+        float fRatio = fDistance1 / (fDistance1 - fDistance2);
+        fCoord = (end.y - start.y) * fRatio + start.y;
+        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        {
+            fFinalRatio = fRatio;
+            result.x = 1.0f;
+            result.y = fCoord;
+            rt = 1;
+        }
+    }
+    fDistance1 = -1.0f - start.y;
+    fDistance2 = -1.0f - end.y;
+    if (fDistance1 * fDistance2 < 0.0f)
+    {
+        float fRatio = fDistance1 / (fDistance1 - fDistance2);
+        fCoord = (end.x - start.x) * fRatio + start.x;
+        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        {
+            fFinalRatio = fRatio;
+            result.x = fCoord;
+            result.y = -1.0f;
+            rt = 0;
+        }
+    }
+    fDistance1 = start.y + -1.0f;
+    fDistance2 = end.y + -1.0f;
+    if (fDistance1 * fDistance2 < 0.0f)
+    {
+        float fRatio = fDistance1 / (fDistance1 - fDistance2);
+        fCoord = (end.x - start.x) * fRatio + start.x;
+        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        {
+            fFinalRatio = fRatio;
+            result.x = fCoord;
+            result.y = 1.0f;
+            rt = 2;
+        }
+    }
+
+    return rt;
+}
+
+#ifdef NONMATCHING
+// The same code as the original with other registers: it has pVerts in ebx, num in edi until the first clip and afterClip
+// spilled, where this has them in edi, edx and esi. The aligned frame comes from something 8-byte aligned: only an
+// alignment on radarCorners gave it here, so that's a guess. Both CVector2Ds are aligned in the original.
+int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
+{
+    int32 i, j;
+    int32 before, after;
+    int32 num = 0;
+    bool bInsideRadar[4];
+    int32 prevClip = -1, beforeClip, afterClip;
+    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(1.0f, -1.0f), CVector2D(1.0f, 1.0f), CVector2D(-1.0f, 1.0f),
+                                 CVector2D(-1.0f, -1.0f)};
+
+    for (i = 0; i < 4; i++)
+        bInsideRadar[i] = IsPointInsideRadar(pVerts[i]);
+
+    for (i = 0; i < 4; i++)
+    {
+        if (bInsideRadar[i])
+        {
+            pClipVerts[num++] = pVerts[i];
+        }
+        else
+        {
+            before = (i - 1) & 3;
+            after = (i + 1) & 3;
+            beforeClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[before]);
+            if (beforeClip != -1)
+            {
+                num++;
+                prevClip = beforeClip;
+            }
+            afterClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[after]);
+            if (afterClip != -1)
+            {
+                if (beforeClip == -1)
+                {
+                    if (prevClip == -1)
+                    {
+                        for (j = 3; j >= i; j--)
+                        {
+                            CVector2D temp;
+                            int32 clip;
+                            if (j == 0)
+                                clip = LineRadarBoxCollision(temp, pVerts[0], pVerts[3]);
+                            else
+                                clip = LineRadarBoxCollision(temp, pVerts[j], pVerts[j - 1]);
+                            if (clip != -1)
+                            {
+                                prevClip = clip;
+                                break;
+                            }
+                        }
+                    }
+                    float x = pClipVerts[num].x;
+                    float y = pClipVerts[num].y;
+                    for (j = prevClip; j != afterClip; j = (j + 1) & 3)
+                        pClipVerts[num++] = radarCorners[j];
+                    pClipVerts[num].x = x;
+                    pClipVerts[num].y = y;
+                }
+                num++;
+            }
+        }
+    }
+
+    if (num == 0)
+    {
+        float a1 = (pVerts[0].y - pVerts[1].y) / (pVerts[0].x - pVerts[1].x);
+        float a2 = (pVerts[0].y - pVerts[3].y) / (pVerts[0].x - pVerts[3].x);
+        if ((pVerts[0].x * a1 - pVerts[0].y) * (a1 * pVerts[3].x - pVerts[3].y) < 0.0f &&
+            (pVerts[0].x * a2 - pVerts[0].y) * (pVerts[1].x * a2 - pVerts[1].y) < 0.0f)
+        {
+            for (i = 0; i < 4; i++)
+                pClipVerts[i] = radarCorners[i];
+            num = 4;
+        }
+    }
+
+    return num;
+}
+#endif
+
+void CRadar::CalculateCachedSinCos()
+{
+    CVector OriginalFrontVect;
+
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        gTransformSin = 0.0f;
+        gTransformCos = 1.0f;
+    }
+    else if (TheCamera.GetLookDirection() != 3)
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16)
+        {
+            OriginalFrontVect = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetMatrix().GetForward();
+            OriginalFrontVect.Normalise();
+        }
+        else
+        {
+            OriginalFrontVect = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() -
+                                TheCamera.Cams[TheCamera.ActiveCam].SourceBeforeLookBehind;
+        }
+
+        if (TheCamera.GetLookDirection() == 0)
+        {
+            OriginalFrontVect = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetMatrix().GetForward();
+            OriginalFrontVect.Normalise();
+        }
+
+        float OriginalHeadingAngle = CMaths::ATan2(-OriginalFrontVect.x, OriginalFrontVect.y);
+        gTransformSin = CMaths::Sin(OriginalHeadingAngle);
+        gTransformCos = CMaths::Cos(OriginalHeadingAngle);
+        gTransformHeading = OriginalHeadingAngle;
+    }
+    else
+    {
+        gTransformHeading = TheCamera.GetHeading();
+        gTransformSin = CMaths::Sin(gTransformHeading);
+        gTransformCos = CMaths::Cos(gTransformHeading);
+    }
+}
+
+void CRadar::DrawRadarMask()
+{
+    // FAKEMATCH (#916): the original's frame is aligned to 8 bytes, and this is the only way found to get that
+    __declspec(align(8)) CVector2D radarCorners[4] = {CVector2D(-1.0f, 1.0f), CVector2D(1.0f, 1.0f),
+                                                      CVector2D(1.0f, -1.0f), CVector2D(-1.0f, -1.0f)};
+    CVector2D screenPt[8];
+    CVector2D radarPt;
+    int32 i, j;
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
+
+    for (i = 0; i < 4; i++)
+        TransformRadarPointToScreenSpace(screenPt[i], radarCorners[i]);
+
+    CSprite2d::SetMaskVertices(4, (float *)screenPt, RwIm2DGetFarScreenZ());
+    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
+
+    for (i = 0; i < 4; i++)
+    {
+        radarPt = radarCorners[i];
+        TransformRadarPointToScreenSpace(screenPt[0], radarPt);
+        for (j = 0; j < 7; j++)
+        {
+            radarPt.x = CMaths::Cos(j * (HALFPI / 6.0f)) * radarCorners[i].x;
+            radarPt.y = CMaths::Sin(j * (HALFPI / 6.0f)) * radarCorners[i].y;
+            TransformRadarPointToScreenSpace(screenPt[j + 1], radarPt);
+        }
+        CSprite2d::SetMaskVertices(8, (float *)screenPt, CSprite2d::NearScreenZ);
+        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 8);
+    }
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
+}
+
+void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
+{
+    CVector TempVec1, TempVec2;
+
+    TempVec1 = vecTargetPos + (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetUp();
+    TempVec2 = vecTargetPos + (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetUp();
+    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
+                                   nColour);
+
+    TempVec1 = vecTargetPos - (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetUp();
+    TempVec2 = vecTargetPos - (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetUp();
+    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
+                                   nColour);
+
+    TempVec1 = vecTargetPos + (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetRight();
+    TempVec2 = vecTargetPos + (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetRight();
+    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
+                                   nColour);
+
+    TempVec1 = vecTargetPos - (fScale * 1.4f) * TheCamera.m_cameraMatrix.GetRight();
+    TempVec2 = vecTargetPos - (fScale * 0.5f) * TheCamera.m_cameraMatrix.GetRight();
+    CTheScripts::ScriptDebugLine3D(TempVec1.x, TempVec1.y, TempVec1.z, TempVec2.x, TempVec2.y, TempVec2.z, nColour,
+                                   nColour);
+}
+
+void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos, float opacity)
+{
+    int32 tex;
+    RwTexDictionary *pTxd;
+    RwTexture *pTexture;
+
+    Int32 xTemp = x;
+    Int32 yTemp = y;
+    if (!ClipRadarTileCoords(xTemp, yTemp))
+    {
+        tex = x + y * 12;
+        if (gRadarTextures[tex] != -1)
+        {
+            pTxd = CTxdStore::GetTxd(gRadarTextures[tex]);
+            if (pTxd)
+            {
+                pTexture = GetFirstTexture(pTxd);
+                if (pTexture)
+                {
+                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+                    CSprite2d::SetVertices(Pos, CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255),
+                                           CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255));
+                    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
+                }
+            }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// The original's frame is 4 bytes bigger and the first two inlined TransformRealWorldPointToRadarSpace calls load and multiply
+// in another order, so everything from there on differs in slots. The calls, the constants and the loop agree. Next I'd try
+// the rectangle test written out, and pt[] set in another order.
+void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap)
+{
+    CVector2D pt[8];
+    CVector2D tc[8];
+    CVector2D sc[8];
+    CVector2D cliprd[8];
+    CVector2D rd[4];
+    int32 i, num;
+
+    if (!bFullMap && !rect.DoesIntersect(m_radarRect))
+        return;
+
+    pt[0].x = rect.left;
+    pt[0].y = rect.bottom;
+    pt[1].x = rect.right;
+    pt[1].y = rect.bottom;
+    pt[2].x = rect.right;
+    pt[2].y = rect.top;
+    pt[3].x = rect.left;
+    pt[3].y = rect.top;
+
+    for (i = 0; i < 4; i++)
+        TransformRealWorldPointToRadarSpace(rd[i], pt[i]);
+
+    num = ClipRadarPoly(cliprd, rd);
+    if (num == 0)
+        return;
+
+    for (i = 0; i < num; i++)
+    {
+        TransformRadarPointToRealWorldSpace(pt[i], cliprd[i]);
+        TransformRadarPointToScreenSpace(sc[i], cliprd[i]);
+        if (FrontEndMenuManager.DisplayingMap)
+        {
+            sc[i].x *= RsGlobal.screenWidth / 640.0f;
+            tc[i].x *= RsGlobal.screenWidth / 640.0f;
+            sc[i].y *= RsGlobal.screenHeight / 448.0f;
+            tc[i].y *= RsGlobal.screenHeight / 448.0f;
+        }
+    }
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    CSprite2d::SetVertices(num, (float *)sc, (float *)tc, rgba);
+    if (num >= 3)
+        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
+}
+#endif
+
+void CRadar::SetupAirstripBlips()
+{
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+        FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+    {
+        if (CTimer::m_FrameCounter & 4)
+        {
+            float Distance[4];
+            for (uint8 c = 0; c < 4; c++)
+            {
+                Distance[c] =
+                    CMaths::Sqrt((airstrip_table[c].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) *
+                                     (airstrip_table[c].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) +
+                                 (airstrip_table[c].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y) *
+                                     (airstrip_table[c].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y));
+            }
+
+            uint8 Nearest;
+            if (Distance[0] < Distance[1] && Distance[0] < Distance[2] && Distance[0] < Distance[3])
+                Nearest = 0;
+            else if (Distance[1] < Distance[0] && Distance[1] < Distance[2] && Distance[1] < Distance[3])
+                Nearest = 1;
+            else if (Distance[2] < Distance[0] && Distance[2] < Distance[1] && Distance[2] < Distance[3])
+                Nearest = 2;
+            else
+                Nearest = 3;
+
+            if (airstrip_location != Nearest)
+            {
+                if (airstrip_blip)
+                {
+                    ClearBlip(airstrip_blip);
+                    airstrip_location = Nearest;
+                }
+                goto create;  // FAKEMATCH (#917): the original goes to the call with no store to airstrip_blip
+            }
+        }
+
+        if (airstrip_blip == 0)
+        {
+        create:
+            airstrip_blip = SetCoordBlip(
+                BLIPTYPE_AIRSTRIP,
+                CVector(airstrip_table[airstrip_location].pos_x, airstrip_table[airstrip_location].pos_y, 0.0f), 0,
+                BLIPDISPLAY_BLIPONLY, "CODEAIR");
+        }
+    }
+    else if (airstrip_blip)
+    {
+        ClearBlip(airstrip_blip);
+        airstrip_blip = 0;
+    }
+}
+
+#ifdef NONMATCHING
+// The original keeps bOffMap in a stack byte, and tests x and y one after the other with a jump past the texture lookup,
+// where here it's in bl and the inlined ClipRadarTileCoords is shorter. The rest follows from that register, so nothing
+// past the first test lines up. Next I'd write the tests out instead of calling ClipRadarTileCoords.
+void CRadar::DrawRadarSection(int32 x, int32 y)
+{
+    CVector2D pt[8];
+    GetTextureCorners(x, y, pt);
+
+    Int32 xTemp = x;
+    Int32 yTemp = y;
+    bool bOffMap = ClipRadarTileCoords(xTemp, yTemp);
+
+    RwTexture *pTexture = NULL;
+    if (!bOffMap && !CTheScripts::bPlayerIsOffTheMap)
+    {
+        int32 tex = x + y * 12;
+        if (gRadarTextures[tex] == -1)
+            return;
+        RwTexDictionary *pTxd = CTxdStore::GetTxd(gRadarTextures[tex]);
+        if (pTxd == NULL)
+            return;
+        pTexture = GetFirstTexture(pTxd);
+    }
+
+    CVector2D rd[4];
+    for (int32 i = 0; i < 4; i++)
+        TransformRealWorldPointToRadarSpace(rd[i], pt[i]);
+
+    CVector2D cliprd[8];
+    int32 num = ClipRadarPoly(cliprd, rd);
+    if (num == 0)
+        return;
+
+    CVector2D tc[8];
+    CVector2D sc[8];
+    for (int32 i = 0; i < num; i++)
+    {
+        TransformRadarPointToRealWorldSpace(pt[i], cliprd[i]);
+        TransformRealWorldToTexCoordSpace(tc[i], pt[i], x, y);
+        TransformRadarPointToScreenSpace(sc[i], cliprd[i]);
+    }
+
+    if (bOffMap)
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(111, 137, 170, 255));
+    }
+    else if (CTheScripts::bPlayerIsOffTheMap)
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(204, 204, 204, 255));
+    }
+    else
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+        CSprite2d::SetVertices(num, (float *)sc, (float *)tc, CRGBA(255, 255, 255, 255));
+    }
+
+    if (num >= 3)
+        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
+}
+#endif
+
+void CRadar::DrawRadarMap()
+{
+    DrawRadarMask();
+
+    CVector2D posn;
+    posn.x = vec2DRadarOrigin.x + 3000.0f;
+    posn.y = vec2DRadarOrigin.y + 3000.0f;
+
+    int32 tileX = CMaths::Floor(posn.x / 500.0f);
+    int32 tileY = CMaths::Ceil(11.0f - posn.y / 500.0f);
+
+    SetupRadarRect(tileX, tileY);
+    StreamRadarSections(tileX, tileY);
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void *)FALSE);
+
+    DrawRadarSection(tileX - 1, tileY - 1);
+    DrawRadarSection(tileX, tileY - 1);
+    DrawRadarSection(tileX + 1, tileY - 1);
+    DrawRadarSection(tileX - 1, tileY);
+    DrawRadarSection(tileX, tileY);
+    DrawRadarSection(tileX + 1, tileY);
+    DrawRadarSection(tileX - 1, tileY + 1);
+    DrawRadarSection(tileX, tileY + 1);
+    DrawRadarSection(tileX + 1, tileY + 1);
+
+    DrawRadarGangOverlay(false);
+
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+        FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+    {
+        CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
+
+        float tempSin = gTransformSin;
+        float tempCos = gTransformCos;
+        gTransformSin = CMaths::Sin(PI);
+        gTransformCos = CMaths::Cos(PI);
+
+        float horizon = CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetForward().z,
+                                      FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) *
+                        RADTODEG;
+
+        DrawAreaOnRadar(CRect(vec2Pheight.x - 1000.0f, vec2Pheight.y - horizon * 2.0f, vec2Pheight.x + 1000.0f,
+                              vec2Pheight.y + 2000.0f),
+                        CRGBA(20, 175, 20, 200), false);
+
+        gTransformSin = tempSin;
+        gTransformCos = tempCos;
+    }
+
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+}
+
+void CRadar::DrawRadarGangOverlay(bool bFullMap)
+{
+    static CRect rect;
+
+    if (!CGangWars::bGangWarsActive)
+        return;
+
+    if (!FrontEndMenuManager.m_field49)
+        return;
+
+    for (Int32 C = 0; C < CTheZones::TotalNumberOfNavigationZones; C++)
+    {
+        UInt16 ZoneInfoI = CTheZones::NavigationZoneArray[C].ZoneInfoIndex;
+        if (ZoneInfoI)
+        {
+            if (CTheZones::ZoneInfoArray[ZoneInfoI].RadarMode &&
+                CGangWars::CanPlayerStartAGangWarHere(&CTheZones::ZoneInfoArray[ZoneInfoI]))
+            {
+                rect.left = CTheZones::NavigationZoneArray[C].x1;
+                rect.right = CTheZones::NavigationZoneArray[C].x2;
+                rect.top = CTheZones::NavigationZoneArray[C].y2;
+                rect.bottom = CTheZones::NavigationZoneArray[C].y1;
+
+                switch (CTheZones::ZoneInfoArray[ZoneInfoI].RadarMode)
+                {
+                case 1:
+                    DrawAreaOnRadar(rect,
+                                    CRGBA(CTheZones::ZoneInfoArray[ZoneInfoI].RadarRed,
+                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarGreen,
+                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarBlue,
+                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha),
+                                    bFullMap);
+                    break;
+                case 2:
+                {
+                    // FAKEMATCH (#918): fFlash is there to keep the 0.5f multiply, which a single expression loses
+                    UInt8 FlashingAlpha;
+                    if (!FrontEndMenuManager.DisplayingMap)
+                    {
+                        float fFlash = (CMaths::Sin((CTimer::m_snTimeInMilliseconds & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f;
+                        FlashingAlpha = fFlash * CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha;
+                    }
+                    else
+                    {
+                        float fFlash =
+                            (CMaths::Sin((CTimer::m_snTimeInMillisecondsPauseMode & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f;
+                        FlashingAlpha = fFlash * CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha;
+                    }
+                    DrawAreaOnRadar(rect,
+                                    CRGBA(CTheZones::ZoneInfoArray[ZoneInfoI].RadarRed,
+                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarGreen,
+                                          CTheZones::ZoneInfoArray[ZoneInfoI].RadarBlue, FlashingAlpha),
+                                    bFullMap);
+                    break;
+                }
+                }
+            }
+        }
+    }
+}
+
+void CRadar::DrawMap()
+{
+    CalculateCachedSinCos();
+
+    if (FindPlayerVehicle(-1, false) && !CWorld::Players[CWorld::PlayerInFocus].IsPlayerInRemoteMode())
+    {
+        float speed;
+
+        if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+            FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+        {
+            speed = FindPlayerVehicle(-1, false)->GetPosition().z / 200.0f;
+            if (speed < 0.3f)
+                m_radarRange = 340.0f;
+            else if (speed < 0.9f)
+                m_radarRange = (speed - 0.3f) * (10.0f / (0.9f - 0.3f)) + 340.0f;
+            else
+                m_radarRange = 350.0f;
+        }
+        else
+        {
+            speed = FindPlayerSpeed(-1).Magnitude();
+            if (speed < 0.3f)
+                m_radarRange = 180.0f;
+            else if (speed < 0.9f)
+                m_radarRange = (speed - 0.3f) * (170.0f / (0.9f - 0.3f)) + 180.0f;
+            else
+                m_radarRange = 350.0f;
+        }
+    }
+    else
+    {
+        if (CTheScripts::RadarZoomValue != 0)
+            m_radarRange = 180 - CTheScripts::RadarZoomValue;
+        else
+            m_radarRange = 180.0f;
+    }
+
+    if (!CGameLogic::IsCoopGameGoingOn())
+    {
+        vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(0));
+    }
+    else
+    {
+        switch (CGameLogic::n2PlayerPedInFocus)
+        {
+        case 0:
+            vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(0));
+            break;
+        case 1:
+            vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(1));
+            break;
+        default:
+            vec2DRadarOrigin =
+                CVector2D::ConvertTo2D((FindPlayerCentreOfWorldForMap(0) + FindPlayerCentreOfWorldForMap(1)) * 0.5f);
+            break;
+        }
+    }
+
+    if (CGame::currArea == 0 && FindPlayerPed(-1)->GetAreaCode() == 0 && FrontEndMenuManager.m_field24 != 1)
+        DrawRadarMap();
+}
+
+#ifdef NONMATCHING
+// The cases and calls are the original's. It keeps Size + 1 and Size + 3 in stack temporaries and the sides of the polygon on
+// the x87 stack, and needs ebx for A in the two polygon cases, where this reloads A and works each side out again.
+void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A,
+                                      uint8 h)
+{
+    if (FrontEndMenuManager.DisplayingMap)
+    {
+        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
+        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        LimitToMap(&fXPos, &fYPos);
+    }
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    switch (h)
+    {
+    case 0:
+        CSprite2d::Draw2DPolygon(fXPos + HUD_X(Size + 3), fYPos + HUD_Y(Size + 2), fXPos - HUD_X(Size + 3),
+                                 fYPos + HUD_Y(Size + 2), fXPos, fYPos - HUD_Y(Size + 3), fXPos,
+                                 fYPos - HUD_Y(Size + 3), CRGBA(0, 0, 0, A));
+        CSprite2d::Draw2DPolygon(fXPos + HUD_X(Size + 1), fYPos + HUD_Y(Size + 1), fXPos - HUD_X(Size + 1),
+                                 fYPos + HUD_Y(Size + 1), fXPos, fYPos - HUD_Y(Size + 1), fXPos,
+                                 fYPos - HUD_Y(Size + 1), CRGBA(R, G, B, A));
+        break;
+    case 1:
+        CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_Y(Size + 3), fXPos, fYPos + HUD_Y(Size + 3),
+                                 fXPos + HUD_X(Size + 3), fYPos - HUD_Y(Size + 2), fXPos - HUD_X(Size + 3),
+                                 fYPos - HUD_Y(Size + 2), CRGBA(0, 0, 0, A));
+        CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_Y(Size + 1), fXPos, fYPos + HUD_Y(Size + 1),
+                                 fXPos + HUD_X(Size + 1), fYPos - HUD_Y(Size + 1), fXPos - HUD_X(Size + 1),
+                                 fYPos - HUD_Y(Size + 1), CRGBA(R, G, B, A));
+        break;
+    case 2:
+        CSprite2d::DrawRect(CRect(fXPos - HUD_X(Size + 1), fYPos - HUD_Y(Size + 1), fXPos + HUD_X(Size + 1),
+                                  fYPos + HUD_Y(Size + 1)),
+                            CRGBA(0, 0, 0, A));
+        CSprite2d::DrawRect(CRect(fXPos - HUD_X(Size), fYPos - HUD_Y(Size), fXPos + HUD_X(Size), fYPos + HUD_Y(Size)),
+                            CRGBA(R, G, B, A));
+        break;
+    }
+}
+#endif
+
+void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
+{
+    sRadarTrace *p_RadarTrace = &ms_RadarTrace[BlipIndex];
+
+    if (p_RadarTrace->BlipType == BLIPTYPE_CONTACT && CTheScripts::IsPlayerOnAMission())
+        return;
+
+    UInt32 BlipColour;
+    if (p_RadarTrace->nCoordBlipAppearance == COORD_BLIP_APPEARANCE_NORMAL)
+        BlipColour = GetRadarTraceColour(p_RadarTrace->nColour, p_RadarTrace->bBright, false);
+    else if (p_RadarTrace->nCoordBlipAppearance == COORD_BLIP_APPEARANCE_FRIEND)
+        BlipColour = HudColour.GetIntColour(13);
+    else
+        BlipColour = HudColour.GetIntColour(0);
+
+    if (p_RadarTrace->nBlipDisplayFlag == BLIPDISPLAY_BOTH || p_RadarTrace->nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+    {
+        if (CTheScripts::DbgFlag)
+        {
+            ShowRadarMarker(p_RadarTrace->position, BlipColour, p_RadarTrace->fBlipMarkerScale);
+            p_RadarTrace->fBlipMarkerScale -= 0.1f;
+            if (p_RadarTrace->fBlipMarkerScale < 1.0f)
+                p_RadarTrace->fBlipMarkerScale = 5.0f;
+        }
+    }
+
+    if (bDrawSpriteBlip == (p_RadarTrace->nBlipSprite == 0))
+        return;
+
+    if (p_RadarTrace->nBlipDisplayFlag == BLIPDISPLAY_BOTH || p_RadarTrace->nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY)
+    {
+        CVector realPosition = p_RadarTrace->position;
+        if (p_RadarTrace->pEntryExit)
+            p_RadarTrace->pEntryExit->GetPositionRelativeToOutsideWorld(realPosition);
+
+        CVector2D radarPt;
+        TransformRealWorldPointToRadarSpace(radarPt, CVector2D(realPosition));
+        float AlphaMult = LimitRadarPoint(radarPt);
+        UInt8 BlipAlpha = CalculateBlipAlpha(AlphaMult);
+        if (CTheScripts::RadarZoomValue)
+            AlphaMult = 255.0f;
+        if (!p_RadarTrace->bBlipFade)
+            BlipAlpha = BlipColour;
+
+        CVector2D screenPt;
+        TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+        if (bDrawSpriteBlip)
+        {
+            if (p_RadarTrace->nBlipSprite)
+            {
+                if (!p_RadarTrace->bShortRange || AlphaMult <= 1.0f || FrontEndMenuManager.DisplayingMap)
+                {
+                    if (HasThisBlipBeenRevealed(BlipIndex))
+                        DrawRadarSprite(p_RadarTrace->nBlipSprite, screenPt.x, screenPt.y, 255);
+                }
+            }
+        }
+        else if (p_RadarTrace->nBlipSprite == 0)
+        {
+            uint8 newBlipHeight;
+            float bh = realPosition.z;
+            CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
+            float ph = vec2Pheight.z;
+
+            if (ph < bh - 2.0f)
+                newBlipHeight = 0;
+            else if (ph > bh + 4.0f)
+                newBlipHeight = 1;
+            else
+                newBlipHeight = 2;
+
+            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field47)
+            {
+                ShowRadarTraceWithHeight(screenPt.x, screenPt.y, p_RadarTrace->nBlipScale, BlipColour >> 24,
+                                         BlipColour >> 16, BlipColour >> 8, BlipAlpha, newBlipHeight);
+
+                AddBlipToLegendList(true, BlipIndex);
+            }
+        }
+    }
+}
+
+void CRadar::SetMapCentreToPlayerCoords()
+{
+    if (FindPlayerPed(-1))
+    {
+        float x, y;
+
+        FrontEndMenuManager.DisplayingMap = true;
+        InitFrontEndMap();
+
+        CVector2D screenPt;
+        CVector2D radarPt;
+
+        CVector playerPosn = FindPlayerCentreOfWorldForMap(0);
+
+        if (CTheScripts::HideAllFrontEndMapBlips || CTheScripts::bPlayerIsOffTheMap)
+        {
+            playerPosn.x = playerPosn.y = 0.0f;
+        }
+
+        TransformRealWorldPointToRadarSpace(radarPt, CVector2D(playerPosn));
+        LimitRadarPoint(radarPt);
+
+        x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
+        y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + 224.0f;
+
+        FrontEndMenuManager.m_field70 = playerPosn.x;
+        FrontEndMenuManager.m_field74 = playerPosn.y;
+        FrontEndMenuManager.DisplayingMap = false;
+        FrontEndMenuManager.MAP_OFFSET_X = x;
+        FrontEndMenuManager.MAP_OFFSET_Y = y;
+    }
 }

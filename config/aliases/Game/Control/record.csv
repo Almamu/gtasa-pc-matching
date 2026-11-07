@@ -1,9 +1,13 @@
 name,label
+??_C@_08BKBCBBKF@carrec?$CFd?$AA@,aCarrecD
+??_C@_08MIHHENMA@CARREC?$CFd?$AA@,aCarrecD_0
 ?Free@CMemoryMgr@@SAXPAX@Z,_ZN10CMemoryMgr4FreeEPv
 ?NumPlayBackFiles@CVehicleRecording@@2HA,_ZN17CVehicleRecording16NumPlayBackFilesE
 ?PlaybackBufferSize@CVehicleRecording@@2PAHA,_ZN17CVehicleRecording18PlaybackBufferSizeE
 ?PlaybackIndex@CVehicleRecording@@2PAHA,_ZN17CVehicleRecording13PlaybackIndexE
+?PlaybackSpeed@CVehicleRecording@@2PAMA,_ZN17CVehicleRecording13PlaybackSpeedE
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
+?StopPlaybackWithIndex@CVehicleRecording@@SAXH@Z,_ZN17CVehicleRecording21StopPlaybackWithIndexEi
 ?StreamingArray@CVehicleRecording@@2PAVCVehicleRecordingStreaming@@A,_ZN17CVehicleRecording14StreamingArrayE
 ?bPlaybackGoingOn@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording16bPlaybackGoingOnE
 ?bPlaybackPaused@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording15bPlaybackPausedE
@@ -11,5 +15,3 @@ name,label
 ?pVehicleForPlayback@CVehicleRecording@@2PAPAVCVehicle@@A,_ZN17CVehicleRecording19pVehicleForPlaybackE
 __real@3f000000,unk_858b8c
 __real@4f800000,unk_858c54
-?PlaybackSpeed@CVehicleRecording@@2PAMA,_ZN17CVehicleRecording13PlaybackSpeedE
-?StopPlaybackWithIndex@CVehicleRecording@@SAXH@Z,_ZN17CVehicleRecording21StopPlaybackWithIndexEi

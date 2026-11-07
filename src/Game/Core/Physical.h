@@ -104,6 +104,10 @@ public:
     CMatrix &GetMatrix() { return *m_pMat; }
     const CMatrix &GetMatrix() const { return *m_pMat; }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
+    void SkipPhysics();
+    void ApplyMoveSpeed();
+    void ApplyTurnSpeed();
+    bool CheckCollision();
     void ApplyMoveForce(CVector vecForce);
     float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);
@@ -118,6 +122,7 @@ public:
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
     void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
+    void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
     float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }

@@ -8,12 +8,12 @@ extern _ZN7CMatrixD2Ev:near
 extern _ZN7CMatrixaSERKS_:near
 extern _eh_handler_50b510:near
 extern sub_50b380:near
-public setCullMatrix
+public _ZN7CCamera39DealWithMirrorBeforeConstructRenderListEb7CVectorfP7CMatrix
 public loc_50b552
 public loc_50b582
 public loc_50b5b5
 .text segment byte public use32 'CODE'
-setCullMatrix:
+_ZN7CCamera39DealWithMirrorBeforeConstructRenderListEb7CVectorfP7CMatrix:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_50b510

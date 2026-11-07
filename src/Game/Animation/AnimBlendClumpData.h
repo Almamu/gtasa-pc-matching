@@ -11,6 +11,16 @@ struct AnimBlendFrameData;
 
 typedef void (*AnimBlendFrameCallback)(AnimBlendFrameData *, void *);
 
+// AnimBlendFrameData::Flags bits: not in the DWARF (macros?); names ours, not the original's (unconfirmed), as Android
+// has them. On frame 0, ANIMFRAME_COMPRESSED says the clump's animations run compressed (a cutscene's)
+#define ANIMFRAME_IGNORE_ROTATION 0x2
+#define ANIMFRAME_IGNORE_TRANSLATION 0x4
+#define ANIMFRAME_VELOCITY_EXTRACTION 0x8
+#define ANIMFRAME_VELOCITY_EXTRACTION_3D 0x10
+#define ANIMFRAME_UPDATED_OFFSCREEN 0x20
+#define ANIMFRAME_COMPRESSED 0x40
+#define ANIMFRAME_UPDATED 0x80
+
 struct AnimBlendFrameData
 {
     RwInt8 Flags;

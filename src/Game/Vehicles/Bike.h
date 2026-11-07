@@ -75,7 +75,7 @@ public:
     tWheelState m_aWheelState[2];  // 0x80c
 
     CBike(int, UInt8);
-    // none of these is inline here, as every one of them would come out in a file that uses CBike's vtable
+    // the virtuals are in the order of _ZTV5CBike: cl puts each overload pair the other way round
     virtual ~CBike();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void ProcessControl();  // vtable 10
@@ -87,35 +87,44 @@ public:
     virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
     virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
     virtual bool IsComponentPresent(int32 component) const;  // vtable 26
-    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId,
-                                 float fCurrTime);  // vtable 28
-    virtual bool IsDoorReady(eDoors DoorID) const;  // vtable 32
-    virtual bool IsDoorReady(uint32 iDoorID) const;  // vtable 31
-    virtual bool IsDoorFullyOpen(eDoors DoorID) const;  // vtable 34
-    virtual bool IsDoorFullyOpen(uint32 iDoorID) const;  // vtable 33
-    virtual bool IsDoorClosed(eDoors DoorID) const;  // vtable 36
-    virtual bool IsDoorClosed(uint32 DoorID) const;  // vtable 35
-    virtual bool IsDoorMissing(eDoors DoorID) const;  // vtable 38
-    virtual bool IsDoorMissing(uint32 iDoorID) const;  // vtable 37
+    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId, float fCurrTime) {
+    }  // vtable 28
+    virtual bool IsDoorReady(eDoors DoorID) const { return true; }  // vtable 32
+    virtual bool IsDoorReady(uint32 iDoorID) const { return true; }  // vtable 31
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }  // vtable 34
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
+    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }  // vtable 36
+    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
+    virtual bool IsDoorMissing(eDoors DoorID) const { return true; }  // vtable 38
+    virtual bool IsDoorMissing(uint32 iDoorID) const { return true; }  // vtable 37
     virtual void RemoveRefsToVehicle(CEntity *pEntity);  // vtable 40
     virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
     virtual bool SetUpWheelColModel(CColModel *pColModel);  // vtable 43
     virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);  // vtable 44
     virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);  // vtable 45
     virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
-    virtual CRideAnimData *GetRideAnimData();  // vtable 47
+    virtual CRideAnimData *GetRideAnimData() { return &RideAnimData; }  // vtable 47
     virtual void SetupSuspensionLines();  // vtable 48
     virtual void Fix();  // vtable 50
     virtual void SetupDamageAfterLoad();  // vtable 51
     virtual void DoBurstAndSoftGroundRatios();  // vtable 52
-    virtual float GetHeightAboveRoad() const;  // vtable 53
+    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }  // vtable 53
     virtual void PlayCarHorn();  // vtable 54
-    virtual int GetNumContactWheels();  // vtable 55
+    virtual int GetNumContactWheels() { return nNoOfContactWheels; }  // vtable 55
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
                                CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
     virtual float FindWheelWidth(bool bRear);  // vtable 63
     virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
 
+    void SetupModelNodes();
+    void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
+    CPed *KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, bool bBeingJacked);
+    void SetRemoveAnimFlags(CPed *pPed);
+    void ReduceHornCounter();
+    void ResetSuspension();
+    Bool8 GetAllWheelsOffGround();
+    void DebugCode();
+    void PlayHornIfNecessary();
     void CalculateLeanMatrix();
     static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
                                   tBikeHandlingData *pBikeHandData, int16 nFlags);

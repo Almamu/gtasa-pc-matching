@@ -1,16 +1,45 @@
 #include <new>
 #include "Heli.h"
 #include "../Audio/AEVehicleAudioEntity.h"
+#include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
+#include "../Control/carctrl.h"
+#include "../Control/darkel.h"
+#include "../Core/Camera.h"
+#include "../Core/Fire.h"
+#include "../Core/Game.h"
+#include "../Core/Clock.h"
 #include "../Core/General.h"
+#include "../Core/Pad.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Core/ropes.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/population.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/windmodifiers.h"
+#include "../Renderer/zonecull.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskEmergencyServices.h"
+#include "../Task/TaskGoTo.h"
+#include "../Weapons/explosion.h"
+#include "WaterLevel.h"
+
+// defined in Weapon.cpp (the DWARF declares it there)
+void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
 
 // FAKEMATCH (#791): this is CVector::Set, which can't go in Vector.h yet: one more member there changes the registers of
 // CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue (#693)
@@ -85,6 +114,258 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
     m_crashAndBurnTurnSpeed = CGeneral::GetRandomNumberInRange(2.0f, 8.0f);
 }
 
+#ifdef NONMATCHING
+// the original's zero stays in ebp only down to the choice of target, and the same register then holds the target: every
+// later test against NULL is `test r, r`, where here the zero stays in edi for the whole function, moving much of the rest.
+// Declaring the target with NULL at the top didn't help. The original's case 0 to 2 and no default are from its jump table.
+void CHeli::ProcessControl()
+{
+    CAutomobile::ProcessControl();
+
+    if (!m_nVehicleFlags.bEngineOn)
+    {
+        if (m_fxSysHeliDust)
+        {
+            m_fxSysHeliDust->Kill();
+            m_fxSysHeliDust = NULL;
+            m_heliDustRatio = 0.0f;
+        }
+    }
+
+    int32 playerId = 0;
+    if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
+        playerId = 1;
+
+    CPad *pPad = CPad::GetPad(playerId);
+
+    if (pPad->HornJustDown())
+        m_bSearchLightOn = !m_bSearchLightOn;
+
+    bool bDoSearchLight = false;
+    bool bFireSearchLightGun = false;
+    CPhysical *pSearchLightTarget;
+
+    if (!m_nPhysicalFlags.bRenderScorched && !CCullZones::PlayerNoRain())
+    {
+        if (AutoPilot.Mission == 40 &&
+            !(FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI ||
+                                               FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE)))
+        {
+            bDoSearchLight = true;
+            bFireSearchLightGun = true;
+            pSearchLightTarget = (CPhysical *)FindPlayerEntity(-1);
+        }
+        else if (AutoPilot.Mission == 39 && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
+        {
+            bDoSearchLight = true;
+            bFireSearchLightGun = false;
+            pSearchLightTarget = (CPhysical *)AutoPilot.pTargetEntity;
+        }
+        else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == 497 && m_bSearchLightOn)
+        {
+            bDoSearchLight = true;
+            bFireSearchLightGun = false;
+            pSearchLightTarget = NULL;
+        }
+
+        if (m_nPhysicalFlags.bIsInWater)
+            bFireSearchLightGun = bDoSearchLight = false;
+
+        m_bSearchLightOn = bDoSearchLight;
+
+        if (bDoSearchLight)
+        {
+            Int32 TimePassed, WaitBeforeOpeningFire;
+            float Interp, LightDist, XDiff, YDiff, DistSqr;
+            CVector TargetPos, TargetSpeed;
+
+            if (pSearchLightTarget)
+            {
+                TargetPos = pSearchLightTarget->GetPosition();
+                TargetSpeed = pSearchLightTarget->m_vecMoveSpeed;
+            }
+            else
+            {
+                TargetPos = GetPosition() + GetForward() * 10.0f + GetUp() * -30.0f;
+                TargetSpeed = m_vecMoveSpeed;
+            }
+
+            TimePassed = CTimer::GetTimeInMilliseconds() - m_LastSearchLightSample;
+            while (TimePassed > 1000)
+            {
+                for (int32 C = 4; C >= 0; C--)
+                {
+                    m_OldSearchLightX[C + 1] = m_OldSearchLightX[C];
+                    m_OldSearchLightY[C + 1] = m_OldSearchLightY[C];
+                }
+
+                m_OldSearchLightX[0] = TargetPos.x + TargetSpeed.x * 50.0f * 2.0f;
+                m_OldSearchLightY[0] = TargetPos.y + TargetSpeed.y * 50.0f * 2.0f;
+                TimePassed -= 1000;
+                m_LastSearchLightSample += 1000;
+            }
+
+            Interp = TimePassed / 1000.0f;
+            m_SearchLightX = Interp * m_OldSearchLightX[1] + (1.0f - Interp) * m_OldSearchLightX[2];
+            m_SearchLightY = Interp * m_OldSearchLightY[1] + (1.0f - Interp) * m_OldSearchLightY[2];
+            m_SearchLightZ = TargetPos.z;
+
+            LightDist = CMaths::Sqrt((m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y) +
+                                     (m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x));
+
+            if (LightDist > 60.0f)
+                m_LightBrightness = 0.0f;
+            else if (LightDist < 40.0f)
+                m_LightBrightness = 1.0f;
+            else
+                m_LightBrightness = 1.0f + (LightDist - 40.0f) / -20.0f;
+
+            XDiff = TargetPos.x - m_SearchLightX;
+            YDiff = TargetPos.y - m_SearchLightY;
+            DistSqr = XDiff * XDiff + YDiff * YDiff;
+
+            if (m_LightBrightness < 0.9f || DistSqr > 7.0f * 7.0f)
+            {
+                m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+            }
+            else if (CTimer::GetTimeInMilliseconds() > m_nNextTalkTimer)
+            {
+                m_nNextTalkTimer = CTimer::GetTimeInMilliseconds() + 4500 + (CGeneral::GetRandomNumber() & 4095);
+            }
+
+            if (bFireSearchLightGun)
+            {
+                switch (FindPlayerPed(-1)->GetWantedLevel())
+                {
+                case 0:
+                case 1:
+                case 2:
+                    WaitBeforeOpeningFire = 999999;
+                    break;
+                case 3:
+                    WaitBeforeOpeningFire = 10000;
+                    break;
+                case 4:
+                    WaitBeforeOpeningFire = 5000;
+                    break;
+                case 5:
+                    WaitBeforeOpeningFire = 3500;
+                    break;
+                case 6:
+                    WaitBeforeOpeningFire = 2000;
+                    break;
+                }
+
+                if (FindPlayerPed(-1)->GetWantedLevel())
+                    AudioEngine.SayPedless(52, 174, this, 0, 1.0f, 0, 0, 0);
+
+                if (CCullZones::NoPolice())
+                    WaitBeforeOpeningFire /= 2;
+
+                if (pSearchLightTarget != FindPlayerPed(-1))
+                    WaitBeforeOpeningFire = 5000;
+
+                if (!FindPlayerWanted(-1)->PoliceBackOff())
+                {
+                    CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
+
+                    if (CTimer::GetTimeInMilliseconds() >
+                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
+                        CTimer::GetPreviousTimeInMilliseconds() <=
+                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    {
+                        if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
+                                                           false, false))
+                        {
+                            m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                            m_LastTimeGunFired = CTimer::GetTimeInMilliseconds();
+                        }
+                    }
+
+                    if (CTimer::GetTimeInMilliseconds() >
+                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
+                        CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
+                    {
+                        CVector TargetCoors, ToExtendAWeeBit, Temp;
+
+                        TargetCoors = TargetPos;
+                        TargetCoors.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
+                        TargetCoors.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
+
+                        ToExtendAWeeBit = TargetPos - ShotOrigin;
+                        ToExtendAWeeBit.Normalise();
+
+                        TargetCoors += ToExtendAWeeBit * 3.0f;
+                        Temp = ShotOrigin;
+                        Temp += ToExtendAWeeBit * 3.0f;
+
+                        FireOneInstantHitRound(&Temp, &TargetCoors, 20);
+
+                        AudioEngine.ReportWeaponEvent(145, WEAPONTYPE_M4, this);
+
+                        if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.15f)
+                            m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
+                        else
+                            m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
+                    }
+                }
+                else
+                {
+                    m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                    m_LastTimeGunFired = CTimer::GetTimeInMilliseconds();
+                }
+            }
+        }
+    }
+    else
+    {
+        bFireSearchLightGun = false;
+        m_LightBrightness = 0.0f;
+    }
+
+    if (AutoPilot.Mission == 40)
+    {
+        if (m_nSwatOnBoard > 0)
+        {
+            SendDownSwat();
+            g_InterestingEvents.Add(CInterestingEvents::EType(26), this);
+        }
+    }
+
+    for (Int32 Rope = 0; Rope < 4; Rope++)
+    {
+        if (m_SwatRopeActive[Rope])
+        {
+            m_SwatRopeActive[Rope]--;
+            CRopes::RegisterRope((UInt32)this + Rope, 8, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
+                                 false, NULL, 20000);
+            if (!m_SwatRopeActive[Rope])
+            {
+                CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
+                Temp.z = 0.0f;
+                CRopes::SetSpeedOfTopNode((UInt32)this + Rope, Temp);
+            }
+        }
+    }
+
+    UpdateWinch();
+
+    ProcessWeapons();
+
+    if (g_InterestingEvents.IsActive())
+    {
+        float fTimeStep = CTimer::GetTimeStepInSeconds();
+        float fChance = fTimeStep / 10.0f;
+        if (bFireSearchLightGun)
+            fChance *= 2.0f;
+        float fRandVal = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+        if (fRandVal < fChance)
+            g_InterestingEvents.Add(CInterestingEvents::EType(21), this);
+    }
+}
+
+#endif
+
 CHeli::~CHeli()
 {
     if (m_GunflashFxPtrs)
@@ -103,6 +384,236 @@ CHeli::~CHeli()
     }
 
     m_VehicleAudioEntity.Terminate();
+}
+
+#ifdef NONMATCHING
+// 2 bytes short: the dot product's dead values go `fxch st(1); fstp st(0)` in the original and `fstp st(1)` here, the
+// symptom of CBirds::Render. Tried: a local for the dot product, `*= 1.0f / Max`, the division written out, operator/.
+void CHeli::ProcessFlyingCarStuff()
+{
+    bool bDoRotorWooop = false;
+
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == 8 || GetStatus() == STATUS_PHYSICS)
+    {
+        if (m_aWheelAngularVelocity[1] < 0.22f && !m_nPhysicalFlags.bIsInWater)
+        {
+            if (GetModelIndex() == 465 || GetModelIndex() == 501)
+                m_aWheelAngularVelocity[1] += 0.003f;
+            else
+                m_aWheelAngularVelocity[1] += 0.001f;
+        }
+
+        if (m_aWheelAngularVelocity[1] > 0.15f)
+        {
+            bool bSittingOnWater = false;
+            if (m_nPhysicalFlags.bForceFullWaterCheck && (GetModelIndex() == 447 || GetModelIndex() == 417))
+                bSittingOnWater = true;
+
+            if (m_nVehicleFlags.bIsRCVehicle)
+            {
+                FlyingControl(FLIGHTMODEL_RCHELI, m_fYawControl, m_fPitchControl, m_fRollControl, m_fThrottleControl);
+            }
+            else if (!(nNoOfContactWheels >= 4 || bSittingOnWater) || m_fThrottleControl > 0.0f ||
+                     CMaths::Abs(m_vecMoveSpeed.x) > 0.02f || CMaths::Abs(m_vecMoveSpeed.y) > 0.02f ||
+                     CMaths::Abs(m_vecMoveSpeed.z) > 0.02f)
+            {
+                FlyingControl(FLIGHTMODEL_HELI, m_fYawControl, m_fPitchControl, m_fRollControl, m_fThrottleControl);
+            }
+        }
+
+        if (m_aWheelAngularVelocity[1] > 0.15f * 0.1f && m_aCarNodes[12])
+        {
+            float fRotorRadius;
+            CMatrix matRotor;
+            matRotor.Attach(RwFrameGetMatrix(m_aCarNodes[12]), false);
+
+            RpAtomic *pRotorAtomic = NULL;
+            RpAtomic **ppAtomicData = &pRotorAtomic;
+            RwFrameForAllObjects(m_aCarNodes[12], GetCurrentAtomicObjectCB, ppAtomicData);
+            if (pRotorAtomic)
+            {
+                fRotorRadius = RpAtomicGetBoundingSphere(pRotorAtomic)->radius;
+
+                if (fRotorRadius > 0.1f)
+                {
+                    float fRotorImpactMult = 1.0f;
+                    if (GetModelIndex() == 465 || GetModelIndex() == 501)
+                        fRotorImpactMult = 0.9f;
+                    else if (GetModelIndex() == 469 || GetModelIndex() == 447)
+                        fRotorImpactMult = 0.8f;
+                    else if (GetModelIndex() == 425)
+                        fRotorImpactMult = 0.5f;
+
+                    if (GetStatus() == STATUS_PLAYER || GetStatus() == 8)
+                    {
+                        DoBladeCollision(matRotor.GetTranslate(), GetMatrix(), -3, fRotorRadius, fRotorImpactMult);
+                    }
+                }
+            }
+
+            if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) &&
+                m_aWheelAngularVelocity[1] > 0.15f * 0.05f)
+                CWindModifiers::RegisterOne(GetPosition(), 1, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / 0.15f));
+            else if (GetStatus() == STATUS_SIMPLE)
+                CWindModifiers::RegisterOne(GetPosition(), 1, 1.0f);
+        }
+
+        if (GetModelIndex() != 465 && GetModelIndex() != 501 && m_aWheelAngularVelocity[1] < 0.154f &&
+            m_aWheelAngularVelocity[1] > 0.0044f)
+            bDoRotorWooop = true;
+    }
+    else if (pHandling->mFlags & 0x2000000)
+    {
+        m_nVehicleFlags.bEngineOn = false;
+
+        if (m_aWheelAngularVelocity[1] > CTimer::GetTimeStep() * 0.00055f)
+        {
+            m_aWheelAngularVelocity[1] -= CTimer::GetTimeStep() * 0.00055f;
+            m_nNoOfStaticFrames = 0;
+        }
+        else
+        {
+            m_aWheelAngularVelocity[1] = 0.0f;
+        }
+
+        if (GetModelIndex() != 465 && GetModelIndex() != 501 && m_aWheelAngularVelocity[1] < 0.154f &&
+            m_aWheelAngularVelocity[1] > 0.0044f)
+            bDoRotorWooop = true;
+    }
+
+    if (bDoRotorWooop && m_aCarNodes[12])
+    {
+        float fMag;
+        CVector vecCameraOffset = TheCamera.GetPosition() - GetPosition();
+
+        if (vecCameraOffset.MagnitudeSqr() < 400.0f && CMaths::Abs(PropRotate - m_aWheelPitchAngles[1]) > 0.5235988f)
+        {
+            CMatrix rotorMat, tempMat;
+            rotorMat.Attach(RwFrameGetMatrix(m_aCarNodes[12]), false);
+
+            CVector vecRotorRight = rotorMat.GetRight();
+            vecRotorRight = Multiply3x3(GetMatrix(), vecRotorRight);
+
+            fMag = CMaths::Sqrt(vecCameraOffset.MagnitudeSqr());
+            vecCameraOffset /= CMaths::Max(0.01f, fMag);
+
+            if (CMaths::Abs(DotProduct(vecCameraOffset, vecRotorRight)) > 0.95f)
+            {
+                m_VehicleAudioEntity.AddAudioEvent(94, 0.0f);
+                PropRotate = m_aWheelPitchAngles[1];
+            }
+        }
+    }
+}
+
+#endif
+
+void CHeli::PreRender()
+{
+    CVehicle::PreRender();
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CMatrix matrix;
+    CVector posn;
+
+    if (m_bSearchLightOn && m_LightBrightness > 0.0f && CClock::GetIsTimeInRange(19, 6))
+    {
+        CVector offsetVec(0.0f, 3.5f, -0.3f);
+        AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f,
+                           m_LightBrightness, (UInt32)this + 11, true, true);
+    }
+
+    CColModel &colModel = GetColModel();
+
+    if (m_nVehicleFlags.bVehicleColProcessed)
+    {
+        DoBurstAndSoftGroundRatios();
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            float ratio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
+            ratio = (m_aWheelRatios[i] - ratio) / (1.0f - ratio);
+
+            pModelInfo->GetWheelPosn(i, posn, true);
+            float fHeight = posn.z + pHandling->fSuspensionUpperLimit;
+
+            if (ratio > 0.0f)
+                fHeight -= ratio * m_fSuspensionLength[i];
+
+            if (fHeight > m_aWheelSuspensionHeights[i] ||
+                (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & 0x20000)))
+                m_aWheelSuspensionHeights[i] = fHeight;
+            else
+                m_aWheelSuspensionHeights[i] += (fHeight - m_aWheelSuspensionHeights[i]) * 0.75f;
+        }
+    }
+
+    int nWheelOptions = 1;
+    UpdateWheelMatrix(4, nWheelOptions);
+    UpdateWheelMatrix(7, nWheelOptions);
+    UpdateWheelMatrix(2, nWheelOptions);
+    UpdateWheelMatrix(5, nWheelOptions);
+
+    if (GetModelIndex() != 465 && GetModelIndex() != 501)
+    {
+        DoHeliDustEffect(1.0f, 1.0f);
+    }
+
+    static float EXTRA_HELI_ROTOR_SPIN_SPEED_MULT = 1.66f;
+    if (GetModelIndex() == 469 || GetModelIndex() == 447 || GetModelIndex() == 487 || GetModelIndex() == 488 ||
+        GetModelIndex() == 497)
+        m_fMainRotorAngle -= m_aWheelAngularVelocity[1] * EXTRA_HELI_ROTOR_SPIN_SPEED_MULT * CTimer::GetTimeStep();
+    else
+        m_fMainRotorAngle -= m_aWheelAngularVelocity[1] * CTimer::GetTimeStep();
+    while (m_fMainRotorAngle < -2.0f * PI)
+        m_fMainRotorAngle += 2.0f * PI;
+
+    // FAKEMATCH (#871): Android has one statement with `?:`, which tests before it multiplies
+    float fRearRotorStep = CTimer::GetTimeStep() * m_aWheelAngularVelocity[1];
+    if (GetModelIndex() == 417)
+        m_fRearRotorAngle -= fRearRotorStep * 2.0f;
+    else
+        m_fRearRotorAngle -= fRearRotorStep * 2.3f;
+    while (m_fRearRotorAngle > 2.0f * PI)
+        m_fRearRotorAngle -= 2.0f * PI;
+
+    if (m_aCarNodes[12])
+    {
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[12]), false);
+        posn = matrix.GetTranslate();
+        matrix.SetRotateZ(m_fMainRotorAngle);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+
+    if (m_aCarNodes[13])
+    {
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[13]), false);
+        posn = matrix.GetTranslate();
+        matrix.SetRotateZ(m_fMainRotorAngle);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+
+    if (m_aCarNodes[14])
+    {
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[14]), false);
+        posn = matrix.GetTranslate();
+        matrix.SetRotateX(m_fRearRotorAngle);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+
+    if (m_aCarNodes[15])
+    {
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[15]), false);
+        posn = matrix.GetTranslate();
+        matrix.SetRotateX(m_fRearRotorAngle);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+
+    CShadows::StoreShadowForVehicle(this, VEHICLE_SHADOW_HELI);
 }
 
 void CHeli::Render()
@@ -185,6 +696,107 @@ void CHeli::InitHelis()
     bPoliceHelisAllowed = true;
 }
 
+void CHeli::UpdateHelis()
+{
+    Int32 NumRandomHelis = 0, ReqNumHelis, Allowed;
+    CHeli *pNewHeli;
+    bool bWeHaveAPoliceHeli = false;
+
+    NumberOfSearchLights = 0;
+
+    ReqNumHelis = FindPlayerWanted(-1)->NumOfHelisRequired();
+
+    for (Int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C])
+        {
+            NumRandomHelis++;
+            if (pHelis[C]->GetModelIndex() == 497 && !pHelis[C]->m_nPhysicalFlags.bRenderScorched &&
+                !pHelis[C]->m_nVehicleFlags.bIsDrowning)
+            {
+                bWeHaveAPoliceHeli = true;
+            }
+        }
+    }
+
+    if (CCullZones::PlayerNoRain() || CGame::currArea != AREA_MAIN_MAP)
+        ReqNumHelis = 0;
+
+    if (!bPoliceHelisAllowed)
+        ReqNumHelis = 0;
+
+    if (IsSandStorm(CWeather::OldWeatherType) || IsSandStorm(CWeather::NewWeatherType))
+        ReqNumHelis = 0;
+
+    bool bCreateNewsHeli = bWeHaveAPoliceHeli;
+    for (Int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C] && pHelis[C]->GetModelIndex() == 488)
+            bCreateNewsHeli = false;
+    }
+
+    if (!CWanted::bUseNewsHeliInAdditionToPolice)
+        bCreateNewsHeli = false;
+
+    if (((bCreateNewsHeli && CStreaming::HasModelLoaded(488)) || (!bCreateNewsHeli && CStreaming::HasModelLoaded(497))) &&
+        CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer)
+    {
+        TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
+
+        if (NumRandomHelis < ReqNumHelis)
+        {
+            pNewHeli = GenerateHeli(FindPlayerPed(-1), bCreateNewsHeli);
+
+            if (pHelis[0] == NULL)
+            {
+                pHelis[0] = pNewHeli;
+                pHelis[0]->RegisterReference((CEntity **)&pHelis[0]);
+            }
+            else if (pHelis[1] == NULL)
+            {
+                pHelis[1] = pNewHeli;
+                pHelis[1]->RegisterReference((CEntity **)&pHelis[1]);
+            }
+        }
+    }
+
+    for (int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C])
+        {
+            if (pHelis[C]->m_nPhysicalFlags.bRenderScorched || pHelis[C]->m_nVehicleFlags.bIsDrowning)
+            {
+                pHelis[C]->AutoPilot.Mission = 42;
+                pHelis[C] = NULL;
+            }
+            else if (pHelis[C]->AutoPilot.Mission == 42 &&
+                     CMaths::Abs((FindPlayerCoors(-1) - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
+            {
+                CWorld::Remove(pHelis[C]);
+                delete pHelis[C];
+                pHelis[C] = NULL;
+            }
+        }
+    }
+
+    Allowed = ReqNumHelis;
+    for (int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C] && pHelis[C]->AutoPilot.Mission != 42)
+        {
+            if (Allowed > 0)
+            {
+                Allowed--;
+            }
+            else
+            {
+                pHelis[C]->AutoPilot.Mission = 42;
+                pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = 100.0f;
+            }
+        }
+    }
+}
+
 void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest, const float radius,
                                const float brightness, UInt32 UniqueID, bool8 clipIfColliding, bool8 bRenderGroundLight)
 {
@@ -212,6 +824,87 @@ void CHeli::RenderAllHeliSearchLights()
                         &HeliSearchLights[loop].vecEllipseCentre, &HeliSearchLights[loop].vecEllipseForward,
                         &HeliSearchLights[loop].vecEllipseSide, false, 0.05f, 0.0f, 0.0f, 1.0f);
     }
+}
+
+CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
+{
+    CHeli *pNewHeli;
+    CVector Coors;
+    float Angle;
+    Int8 PotentialHeliNumber;  // unused
+
+    if (bNewsHeli)
+        pNewHeli = new CHeli(488, 4);
+    else
+        pNewHeli = new CHeli(497, 4);
+
+    Coors = pTargetPed->GetPosition();
+
+    Angle = (CGeneral::GetRandomNumber() & 255) * (6.28f / 256.0f);
+    Coors.x += CMaths::Cos(Angle) * 250.0f;
+    Coors.y += CMaths::Sin(Angle) * 250.0f;
+
+    if (Coors.x < -3000.0f || Coors.x > 3000.0f || Coors.y < -3000.0f || Coors.y > 3000.0f)
+    {
+        Angle += PI;
+        Coors = pTargetPed->GetPosition();
+        Coors.x += CMaths::Cos(Angle) * 250.0f;
+        Coors.y += CMaths::Sin(Angle) * 250.0f;
+    }
+
+    Coors.z += 50.0f;
+
+    if ((Coors - CVector(-2322.0f, -1653.0f, 0.0f)).Magnitude2D() < 350.0f)
+    {
+        Coors = pTargetPed->GetPosition();
+        // FAKEMATCH (#871): Android assigns Coors.z from the Max: only this local keeps one `fstp` for both arms
+        float t = CMaths::Max(Coors.z + 200.0f, 560.0f);
+        Coors.z = t;
+    }
+
+    // FAKEMATCH (#871): Android assigns Coors.z, and the original keeps this in a slot of its own
+    float z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f);
+    pNewHeli->m_pMat->SetTranslate(Coors.x, Coors.y, z);
+
+    pNewHeli->SetStatus(STATUS_PHYSICS);
+    pNewHeli->m_nVehicleFlags.bIsLocked = true;
+
+    for (PotentialHeliNumber = 0; PotentialHeliNumber < 2; PotentialHeliNumber++)
+    {
+        if (pHelis[PotentialHeliNumber] == NULL)
+            break;
+    }
+
+    if (bNewsHeli)
+    {
+        pNewHeli->AutoPilot.Mission = 41;
+        pNewHeli->AutoPilot.pTargetEntity = FindPlayerPed(-1);
+        pNewHeli->AutoPilot.CruiseSpeed = 35;
+    }
+    else
+    {
+        pNewHeli->AutoPilot.Mission = 40;
+        pNewHeli->AutoPilot.CruiseSpeed = 70;
+    }
+
+    pNewHeli->m_LowestFlightHeight = 20.0f;
+    pNewHeli->m_MinHeightAboveTerrain = 12.0f;
+    pNewHeli->AutoPilot.pTargetEntity = pTargetPed;
+
+    if (bNewsHeli)
+    {
+        pNewHeli->m_LowestFlightHeight = 30.0f;
+        pNewHeli->m_MinHeightAboveTerrain = 27.0f;
+    }
+
+    pNewHeli->m_aWheelAngularVelocity[1] = 0.165f;
+
+    pNewHeli->SetMatrixForOrientation(Angle + PI);
+
+    CWorld::Add(pNewHeli);
+    pNewHeli->SetUpDriver(-1, false, false);
+
+    return pNewHeli;
 }
 
 #ifdef NONMATCHING
@@ -279,6 +972,68 @@ void CHeli::Post_SearchLightCone()
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
 }
 
+bool CHeli::SendDownSwat()
+{
+    CVector TargetPedCoors = AutoPilot.pTargetEntity->GetPosition();
+
+    if (m_nSwatOnBoard == 0)
+        return false;
+
+    if (m_nPhysicalFlags.bIsInWater || !CStreaming::HasModelLoaded(285))
+        return false;
+
+    if (CGeneral::GetRandomNumber() & 127)
+        return false;
+
+    if ((GetPosition() - TargetPedCoors).Magnitude() > 50.0f)
+        return false;
+
+    if (m_vecMoveSpeed.Magnitude() > 0.1f)
+        return false;
+
+    CPed *pPed;
+    CVector vecHeliPosition;
+
+    CMatrix Matrix(*m_pMat);
+
+    vecHeliPosition = Multiply3x3(Matrix, FindSwatPositionRelativeToHeli(m_nSwatOnBoard - 1));
+    vecHeliPosition += GetPosition();
+
+    float TempZ = CWorld::FindGroundZFor3DCoord(vecHeliPosition.x, vecHeliPosition.y, vecHeliPosition.z, NULL, NULL);
+
+    if (ABS(TargetPedCoors.z - TempZ) < 2.5f)
+    {
+        float WaterZ;
+
+        if (!CWaterLevel::GetWaterLevelNoWaves(vecHeliPosition.x, vecHeliPosition.y, vecHeliPosition.z, &WaterZ, NULL,
+                                               NULL) ||
+            WaterZ < TempZ)
+        {
+            if (CRopes::RegisterRope((UInt32)this + m_nSwatOnBoard - 1, 8, vecHeliPosition, false, 0, false, NULL,
+                                     20000) >= 0)
+            {
+                pPed = CPopulation::AddPed(PEDTYPE_COP, 3, vecHeliPosition, true);
+
+                CTaskComplexSequence *pTask = new CTaskComplexSequence();
+                pTask->AddTask(new CTaskComplexUseSwatRope((UInt32)this + m_nSwatOnBoard - 1, this));
+                pTask->AddTask(new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8)));
+                pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
+
+                pPed->SetUsesCollision(false);
+
+                m_nSwatOnBoard--;
+                m_SwatRopeActive[m_nSwatOnBoard] = 170;
+
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)152, 4.0f);
+
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
 {
     switch (SwatNumber)
@@ -294,6 +1049,107 @@ CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
     }
 
     return CVector(0.0f, 0.0f, 0.0f);
+}
+
+void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
+{
+    if (!m_nVehicleFlags.bCanBeDamaged)
+        return;
+
+    if (GetStatus() != STATUS_PLAYER && AutoPilot.Mission != 58 && GetModelIndex() != 465 && GetModelIndex() != 501)
+    {
+        AutoPilot.Mission = 58;
+        m_nHealth = 0.0f;
+        return;
+    }
+
+    if (pCulprit == FindPlayerPed(-1) || pCulprit == FindPlayerVehicle(-1, false))
+    {
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
+        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
+        CStats::IncrementStat(125, CGeneral::GetRandomNumber() % 6000 + 4000);
+    }
+
+    if (GetModelIndex() == 488)
+    {
+        CWanted::bUseNewsHeliInAdditionToPolice = false;
+    }
+
+    if (GetStatus() == STATUS_PLAYER)
+    {
+        m_nFlags.bUsesCollision = false;
+        m_nFlags.bIsVisible = false;
+        m_vecMoveSpeed.x = m_vecMoveSpeed.y = m_vecMoveSpeed.z = 0.0f;
+        m_vecTurnSpeed.x = m_vecTurnSpeed.y = m_vecTurnSpeed.z = 0.0f;
+    }
+
+    SetStatus(STATUS_WRECKED);
+    m_nPhysicalFlags.bRenderScorched = true;
+    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
+
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, 0x4000);
+
+    Damage.FuckCarCompletely(false);
+
+    if (m_nModelIndex != 465 && m_nModelIndex != 501)
+    {
+        SetBumperDamage((ePanels)5, false);
+        SetBumperDamage((ePanels)6, false);
+
+        SetDoorDamage(BONNET, false);
+        SetDoorDamage(BOOT, false);
+
+        SetDoorDamage(FRONT_LEFT_DOOR, false);
+        SetDoorDamage(FRONT_RIGHT_DOOR, false);
+        SetDoorDamage(REAR_LEFT_DOOR, false);
+        SetDoorDamage(REAR_RIGHT_DOOR, false);
+
+        SpawnFlyingComponent(5, 1);
+
+        RpAtomic *pCurrentAtomic = NULL;
+        RpAtomic **ppAtomicData = &pCurrentAtomic;
+
+        RwFrameForAllObjects(m_aCarNodes[5], GetCurrentAtomicObjectCB, ppAtomicData);
+        if (pCurrentAtomic)
+            RpAtomicSetFlags(pCurrentAtomic, 0);
+    }
+
+    m_nHealth = 0.0f;
+    DelayedExplosion = 0;
+    BombOnBoard = 0;
+
+    TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
+
+    KillPedsInVehicle();
+
+    m_nVehicleFlags.bEngineOn = false;
+    OverrideLights = 0;
+    m_nVehicleFlags.bLightsOn = false;
+    m_nVehicleFlags.bSirenOrAlarm = false;
+    m_nAutomobileFlags.bTaxiLight = false;
+
+    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
+    {
+        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+        CCarCtrl::NumAmbulancesOnDuty--;
+    }
+
+    if (m_nVehicleFlags.bIsFireTruckOnDuty)
+    {
+        m_nVehicleFlags.bIsFireTruckOnDuty = false;
+        CCarCtrl::NumFireTrucksOnDuty--;
+    }
+
+    ChangeLawEnforcerState(false);
+
+    gFireManager.StartFire(this, pCulprit, 0.8f, true, 7000, 0);
+
+    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+
+    if (m_nModelIndex == 465 || m_nModelIndex == 501)
+        CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_TINY, GetPosition(), 0, true, -1.0f, false);
+    else
+        CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_HELI, GetPosition(), 0, true, -1.0f, false);
 }
 
 void CHeli::SwitchPoliceHelis(bool bSwitch)

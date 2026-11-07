@@ -1,0 +1,8 @@
+name,label
+__local_src_RenderWare_src_plcore_rwstring__nullString,_nullString
+_sprintf,sprintf
+_sscanf,sscanf
+_strcpy,_strcpy_0
+_strncmp,strncmp
+_strncpy,strncpy
+_strstr,strstr
