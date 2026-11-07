@@ -417,8 +417,11 @@ public:
     static CMissionCleanup MissionCleanUp;
     static void Process();
     static CRunningScript *StartNewScript(UInt8 *pStartPC);
+    static void DrawDebugSquare(float X1, float Y1, float X2, float Y2);
     static void DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2);
     static void DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4);
+    static void DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2, float X3, float Y3,
+                                    float X4, float Y4);
     static void ScriptDebugCircle2D(float x, float y, float radiusX, float radiusY, int32 color);
     static void RenderTheScriptDebugLines();
     static void Save();

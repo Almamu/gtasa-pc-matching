@@ -8,6 +8,7 @@ name,label
 ?OnAMissionFlag@CTheScripts@@2IA,_ZN11CTheScripts14OnAMissionFlagE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?RemoveDriver@CVehicle@@QAEX_N@Z,_ZN8CVehicle12RemoveDriverEb
 ?RemoveFromInterestingVehicleList@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl32RemoveFromInterestingVehicleListEP8CVehicle
 ?RemoveReferencesToDeletedObject@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld31RemoveReferencesToDeletedObjectEP7CEntity

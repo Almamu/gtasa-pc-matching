@@ -3,6 +3,7 @@
 #include "record.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -17,6 +18,9 @@
 #include "../RwStuff/handy.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
+
+// Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
+extern "C" UInt16 DbgLineColour;
 
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)
@@ -540,3 +544,126 @@ void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
         MultiScriptArray[loop].StartOfScriptIndex = ReadInt32FromScript(pCurrentProgramCounter);
 }
 #endif
+
+void CTheScripts::DrawDebugSquare(float X1, float Y1, float X2, float Y2)
+{
+    CVector LinePoint1;
+    CVector LinePoint2;
+    CVector LinePoint3;
+    CVector LinePoint4;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+
+    LinePoint1.x = X1;
+    LinePoint1.y = Y1;
+    LinePoint1.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint1, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint1.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint2.x = X2;
+    LinePoint2.y = Y1;
+    LinePoint2.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint2, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint2.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint3.x = X2;
+    LinePoint3.y = Y2;
+    LinePoint3.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint3, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint3.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint4.x = X1;
+    LinePoint4.y = Y2;
+    LinePoint4.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint4, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint4.z = TestColPoint.GetPosition().z + 2.0f;
+
+    ScriptDebugLine3D(LinePoint1.x, LinePoint1.y, LinePoint1.z, LinePoint2.x, LinePoint2.y, LinePoint2.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint2.x, LinePoint2.y, LinePoint2.z, LinePoint3.x, LinePoint3.y, LinePoint3.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint3.x, LinePoint3.y, LinePoint3.z, LinePoint4.x, LinePoint4.y, LinePoint4.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint4.x, LinePoint4.y, LinePoint4.z, LinePoint1.x, LinePoint1.y, LinePoint1.z, DbgLineColour,
+                      DbgLineColour);
+}
+
+void CTheScripts::DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4)
+{
+    CVector LinePoint1;
+    CVector LinePoint2;
+    CVector LinePoint3;
+    CVector LinePoint4;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+
+    LinePoint1.x = X1;
+    LinePoint1.y = Y1;
+    LinePoint1.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint1, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint1.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint2.x = X2;
+    LinePoint2.y = Y2;
+    LinePoint2.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint2, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint2.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint3.x = X3;
+    LinePoint3.y = Y3;
+    LinePoint3.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint3, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint3.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint4.x = X4;
+    LinePoint4.y = Y4;
+    LinePoint4.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint4, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint4.z = TestColPoint.GetPosition().z + 2.0f;
+
+    ScriptDebugLine3D(LinePoint1.x, LinePoint1.y, LinePoint1.z, LinePoint2.x, LinePoint2.y, LinePoint2.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint2.x, LinePoint2.y, LinePoint2.z, LinePoint3.x, LinePoint3.y, LinePoint3.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint3.x, LinePoint3.y, LinePoint3.z, LinePoint4.x, LinePoint4.y, LinePoint4.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint4.x, LinePoint4.y, LinePoint4.z, LinePoint1.x, LinePoint1.y, LinePoint1.z, DbgLineColour,
+                      DbgLineColour);
+}
+
+// the drawing code left no code, only its locals in the DWARF (nullsub_86)
+void CTheScripts::DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2)
+{
+    CVector LinePointTop1;
+    CVector LinePointTop2;
+    CVector LinePointTop3;
+    CVector LinePointTop4;
+
+    CVector LinePointBottom1;
+    CVector LinePointBottom2;
+    CVector LinePointBottom3;
+    CVector LinePointBottom4;
+}
+
+// the drawing code left no code, only its locals in the DWARF (nullsub_241)
+void CTheScripts::DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2, float X3, float Y3,
+                                      float X4, float Y4)
+{
+    CVector LinePointTop1;
+    CVector LinePointTop2;
+    CVector LinePointTop3;
+    CVector LinePointTop4;
+
+    CVector LinePointBottom1;
+    CVector LinePointBottom2;
+    CVector LinePointBottom3;
+    CVector LinePointBottom4;
+}
