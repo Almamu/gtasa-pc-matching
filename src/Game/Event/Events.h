@@ -59,6 +59,7 @@ public:
     virtual CEvent *Clone() const;  // vtable 4
     virtual bool HasEditableResponse() const { return true; }  // vtable 9
     virtual CEvent *CloneEditable() const = 0;  // vtable 16
+    void SetResponseTaskType(const int iTaskType) { m_iTaskType = iTaskType; }
     void ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker);
     bool ComputeResponseTaskOfType(CPed *pPed, const int iTaskTypeToSeek) const;
     bool WillRespond() const;
@@ -77,8 +78,11 @@ class CEventDamage : public CEventEditableResponse
     uint8 m_bAnimAdded : 1;
     uint8 m_bWitnessedInVehicle : 1;
     uint8 m_bStealthMode : 1;
+    uint8 _pad26[0x40 - 0x26];  // 0x26: m_nAnimGroup to m_fAnimPlaySpeed and the start of m_pedDamageResponse, not declared yet
+    bool m_bKilled;  // 0x40: m_pedDamageResponse's, not declared yet
 public:
     bool GetIsStealthMode() const { return m_bStealthMode; }
+    bool HasKilledPed() const { return m_bKilled && m_bWitnessedFirstHand; }
 };
 
 class CEventScriptCommand : public CEvent
@@ -145,5 +149,46 @@ public:
     virtual int GetEventType() const;  // vtable 1
     virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *CloneEditable() const;  // vtable 16
+};
+
+class CEventVehicleToSteal : public CEvent
+{
+    CVehicle *m_pVehicle;  // 0x0c
+public:
+    CEventVehicleToSteal(CVehicle *);
+    virtual ~CEventVehicleToSteal();  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *Clone() const;  // vtable 4
+    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+};
+
+class CEventAcquaintancePed : public CEventEditableResponse
+{
+protected:
+    CPed *m_pAcquaintancePed;  // 0x14
+public:
+    CEventAcquaintancePed(CPed *);
+    virtual ~CEventAcquaintancePed();  // vtable 0
+    virtual int GetEventType() const = 0;  // vtable 1
+    virtual int GetEventPriority() const = 0;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
+    virtual CEntity *GetSourceEntity() const;  // vtable 10
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual bool CanBeInterruptedBySameEvent() const;  // vtable 15
+    virtual CEvent *CloneEditable() const = 0;  // vtable 16
+};
+
+class CEventAcquaintancePedHate : public CEventAcquaintancePed
+{
+public:
+    CEventAcquaintancePedHate(CPed *pAcquaintancePed);
+    virtual ~CEventAcquaintancePedHate() {}  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
     virtual CEvent *CloneEditable() const;  // vtable 16
 };

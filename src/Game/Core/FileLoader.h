@@ -18,7 +18,15 @@ public:
     float quatz;
     float quatw;
     int32 instanceIndex;
-    int32 areaCodeAndFlags;
+    union
+    {
+        int32 areaCodeAndFlags;
+        struct
+        {
+            int32 areacode : 8;
+            int32 flags : 24;
+        } aaf;
+    };
     int32 lodIndex;
 };
 
@@ -42,6 +50,34 @@ public:
 class CBoundingBox;
 class CColModel;
 
+struct CIPLFileBinaryHeader
+{
+    int16 iNumObjectInstance;
+    int16 iNumMultiBuilding;
+    int16 iNumZone;
+    int16 iNumCullZone;
+    int16 iNumOcclusionVolume;
+    int16 iNumEntryExit;
+    int16 iNumGarage;
+    int16 iNumPickup;
+    int16 iNumCarGenerator;
+    int16 iNumStuntJump;
+    int16 iNumTimeCyclesMod;
+    int16 iNumPath;
+    CFileObjectInstance *pObjectInstances;
+    void *pMultiBuildings;
+    void *pZones;
+    void *pCullZones;
+    void *pOcclusionVolumes;
+    void *pEntryExits;
+    void *pGarages;
+    void *pPickups;
+    CFileCarGenerator *pCarGenerators;
+    void *pStuntJumps;
+    void *pTimeCyclesMods;
+    void *pPaths;
+};
+
 class CFileLoader
 {
 public:
@@ -52,6 +88,7 @@ public:
     static bool LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level);
     static void LoadCollisionFile(const char *pFilename, uint8 level);
     static bool LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 level);
+    static char *LoadLine(uint8 **ppData, int32 &size);
     static void LoadCollisionModel(uint8 *pBuffer, CColModel &colModel, const char *pModelName);
     static void LoadCollisionModelVer2(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
     static void LoadCollisionModelVer3(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);

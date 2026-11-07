@@ -59,6 +59,8 @@ class CAETrackLoader
     bool m_bStreamsOnDvd;
     char *m_pDvdGamePath;
 
+    friend class CAEAudioHardware;
+
 public:
     CAETrackLoader();
     ~CAETrackLoader();

@@ -34,7 +34,7 @@ name,label
 ?Read@CFileMgr@@SAHHPADH@Z,_ZN8CFileMgr4ReadEiPci
 ?Seek@CFileMgr@@SA_NHHH@Z,_ZN8CFileMgr4SeekEiii
 ?TheText@@3VCText@@A,TheText
-?TopLineEmptyFile@@3PADA,aThisFileIsNotV
+?TopLineEmptyFile@@3PADA,TopLineEmptyFile
 ?ms_SlotFileName@CGenericGameStorage@@0PAY0BAE@DA,_ZN19CGenericGameStorage15ms_SlotFileNameE
 ?ms_SlotSaveDate@CGenericGameStorage@@0PAY0EG@DA,_ZN19CGenericGameStorage15ms_SlotSaveDateE
 ?ms_Slots@CGenericGameStorage@@0PAHA,unk_c16ebc

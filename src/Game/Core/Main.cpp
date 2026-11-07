@@ -213,8 +213,8 @@ void sub_7113b0();
 extern uint16 version_number;
 extern CRGBA gColourTop;
 extern uint32 TimeToStayFadedBeforeFadeOut;
-extern bool StillToFadeOut;
 extern bool JustLoadedDontFadeInYet;
+extern bool StillToFadeOut;
 static uint32 TimeStartedCountingForFade;
 
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
@@ -697,17 +697,17 @@ void DoFade()
     if (CTimer::m_UserPause || CTimer::m_CodePause)
         return;
 
-    if (StillToFadeOut == true)
+    if (JustLoadedDontFadeInYet == true)
     {
         TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
-        StillToFadeOut = false;
+        JustLoadedDontFadeInYet = false;
     }
 
-    if (JustLoadedDontFadeInYet == true)
+    if (StillToFadeOut == true)
     {
         if (CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut)
         {
-            JustLoadedDontFadeInYet = false;
+            StillToFadeOut = false;
             TheCamera.Fade(3.0f, 1);
             TheCamera.ProcessFade();
             TheCamera.ProcessMusicFade();

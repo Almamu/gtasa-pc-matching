@@ -22,6 +22,11 @@ public:
     }
     float Magnitude() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y; }
+    void operator*=(float f)
+    {
+        x *= f;
+        y *= f;
+    }
 };
 
 inline CVector2D operator-(const CVector2D &v1, const CVector2D &v2)

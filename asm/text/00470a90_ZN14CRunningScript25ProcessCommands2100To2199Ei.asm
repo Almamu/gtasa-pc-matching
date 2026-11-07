@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?RpAnimBlendClumpIsInitialized:near
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPhysical__isCollidedWithEntity:near
 extern CPhysical__setSpeed:near
 extern CRunningScript__SetIP:near
@@ -503,7 +503,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr ds:[unk_a43c7c]
 fmul dword ptr ds:[unk_8595ec]
 fstp dword ptr [esp]
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 push esi
 call near ptr _ZN6CWorld3AddEP7CEntity
 add esp, 4

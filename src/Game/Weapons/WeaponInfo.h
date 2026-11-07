@@ -183,6 +183,7 @@ public:
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
     float GetTargetHeadRange();
     int32 GetWeaponReloadTime();
+    int32 GetWeaponAmmo() { return m_nAmmo; }
     int32 GetModelId() { return m_modelId; }
     int32 GetModelId2() { return m_modelId2; }
     int32 GetWeaponFlags() { return m_nFlags; }

@@ -13,6 +13,8 @@ class CFire;
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
 
+RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
+
 class CAutomobile : public CVehicle
 {
 public:

@@ -6,10 +6,12 @@
 
 class CPedClothesDesc;
 class CPlayerPed;
+struct RwTexture;
 class CTrain;
 class CVehicle;
 
 class CPedClothesDesc;
+class CCopPed;
 class CWanted;
 
 class CPlayerPedData
@@ -17,9 +19,11 @@ class CPlayerPedData
 public:
     CWanted *m_pWanted;  // 0x00
     CPedClothesDesc *m_pClothes;  // 0x04
-    uint8 _pad08[0xc];  // 0x08: not declared yet
+    CCopPed *m_ArrestingOfficer;  // 0x08
+    uint8 _pad0c[0x8];  // 0x0c: not declared yet
     float m_moveBlendRatio;  // 0x14
-    uint8 _pad18[0x8];  // 0x18: not declared yet
+    uint8 _pad18[0x4];  // 0x18: not declared yet
+    float m_fSprintControlCounter;  // 0x1c
     int8 m_nChosenWeapon;  // 0x20
     uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38
@@ -48,9 +52,14 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x3f];  // 0x151: not declared yet
+    uint8 _pad151[0x33];  // 0x151: not declared yet
+    RwTexture *m_pSkinTexture;  // 0x184
+    uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
     void DeletePlayerSkin();
+    void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    bool Save();
+    bool Load();
 };
 
 CVector FindPlayerCoors(Int32 Player);

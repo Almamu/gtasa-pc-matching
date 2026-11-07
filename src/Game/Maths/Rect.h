@@ -29,6 +29,20 @@ public:
         top = vecCentre.y + fSize;
     }
 
+    CRect &operator+=(const CRect &r)
+    {
+        if (r.left < left)
+            left = r.left;
+        if (r.right > right)
+            right = r.right;
+        if (r.bottom < bottom)
+            bottom = r.bottom;
+        if (r.top > top)
+            top = r.top;
+        return *this;
+    }
+    bool IsInvalid() const { return left > right || bottom > top; }
+
     // empty: any point grows it
     void Init()
     {

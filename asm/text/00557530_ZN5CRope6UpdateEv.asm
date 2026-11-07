@@ -34,17 +34,17 @@ extern __CIpow:near
 extern _controlledCraneNumber:byte
 extern _eh_handler_557530:near
 extern _max_0:near
-extern _miBarrel4:byte
-extern _miBlockpallet:byte
-extern _miDeadTiedCop:byte
-extern _miDynQuarryrock01:byte
-extern _miDynQuarryrock02:byte
-extern _miDynQuarryrock03:byte
-extern _miKmbContainerBlue:byte
-extern _miKmbContainerOpen:byte
-extern _miKmbContainerRed:byte
-extern _miKmbContainerYel:byte
-extern _miWongDish:byte
+extern MI_OBJECTFORMAGNOCRANE4:byte
+extern MI_OBJECTFORBUILDINGSITECRANE1:byte
+extern MI_DEAD_TIED_COP:byte
+extern MI_QUARY_ROCK1:byte
+extern MI_QUARY_ROCK2:byte
+extern MI_QUARY_ROCK3:byte
+extern MI_OBJECTFORMAGNOCRANE3:byte
+extern MI_OBJECTFORMAGNOCRANE5:byte
+extern MI_OBJECTFORMAGNOCRANE1:byte
+extern MI_OBJECTFORMAGNOCRANE2:byte
+extern MI_WONG_DISH:byte
 extern _rand:near
 extern fOne:byte
 extern fZero:byte
@@ -281,16 +281,16 @@ and cl, 7
 cmp cl, 2
 je short loc_557689
 movsx eax, word ptr [eax + 022h]
-movzx edx, word ptr ds:[_miKmbContainerRed]
+movzx edx, word ptr ds:[MI_OBJECTFORMAGNOCRANE1]
 cmp eax, edx
 je short loc_557689
-movzx ecx, word ptr ds:[_miKmbContainerYel]
+movzx ecx, word ptr ds:[MI_OBJECTFORMAGNOCRANE2]
 cmp eax, ecx
 je short loc_557689
-movzx edx, word ptr ds:[_miKmbContainerBlue]
+movzx edx, word ptr ds:[MI_OBJECTFORMAGNOCRANE3]
 cmp eax, edx
 je short loc_557689
-movzx ecx, word ptr ds:[_miKmbContainerOpen]
+movzx ecx, word ptr ds:[MI_OBJECTFORMAGNOCRANE5]
 cmp eax, ecx
 jne short loc_5576ad
 loc_557689:
@@ -1583,19 +1583,19 @@ mov al, byte ptr [esp + 03Dh]
 test al, al
 je short loc_55881f
 movsx eax, word ptr [esi + 022h]
-movzx edi, word ptr ds:[_miKmbContainerRed]
+movzx edi, word ptr ds:[MI_OBJECTFORMAGNOCRANE1]
 cmp eax, edi
 je near ptr loc_5588e0
-movzx edi, word ptr ds:[_miKmbContainerYel]
+movzx edi, word ptr ds:[MI_OBJECTFORMAGNOCRANE2]
 cmp eax, edi
 je near ptr loc_5588e0
-movzx edi, word ptr ds:[_miKmbContainerBlue]
+movzx edi, word ptr ds:[MI_OBJECTFORMAGNOCRANE3]
 cmp eax, edi
 je near ptr loc_5588e0
-movzx edi, word ptr ds:[_miBarrel4]
+movzx edi, word ptr ds:[MI_OBJECTFORMAGNOCRANE4]
 cmp eax, edi
 je near ptr loc_5588e0
-movzx edi, word ptr ds:[_miKmbContainerOpen]
+movzx edi, word ptr ds:[MI_OBJECTFORMAGNOCRANE5]
 cmp eax, edi
 je near ptr loc_5588e0
 loc_55881f:
@@ -1603,7 +1603,7 @@ mov al, byte ptr [esp + 04Eh]
 test al, al
 je short loc_55883a
 movsx eax, word ptr [esi + 022h]
-movzx edi, word ptr ds:[_miBlockpallet]
+movzx edi, word ptr ds:[MI_OBJECTFORBUILDINGSITECRANE1]
 cmp eax, edi
 je near ptr loc_5588e0
 loc_55883a:
@@ -1611,16 +1611,16 @@ mov al, byte ptr [esp + 03Eh]
 test al, al
 je short loc_55887c
 movsx eax, word ptr [esi + 022h]
-movzx edi, word ptr ds:[_miDynQuarryrock01]
+movzx edi, word ptr ds:[MI_QUARY_ROCK1]
 cmp eax, edi
 je short loc_558872
-movzx edi, word ptr ds:[_miDynQuarryrock02]
+movzx edi, word ptr ds:[MI_QUARY_ROCK2]
 cmp eax, edi
 je short loc_558872
-movzx edi, word ptr ds:[_miDynQuarryrock03]
+movzx edi, word ptr ds:[MI_QUARY_ROCK3]
 cmp eax, edi
 je short loc_558872
-movzx edi, word ptr ds:[_miDeadTiedCop]
+movzx edi, word ptr ds:[MI_DEAD_TIED_COP]
 cmp eax, edi
 jne short loc_55887c
 loc_558872:
@@ -1632,7 +1632,7 @@ mov al, byte ptr [esp + 03Bh]
 test al, al
 je short loc_558893
 movsx eax, word ptr [esi + 022h]
-movzx edi, word ptr ds:[_miWongDish]
+movzx edi, word ptr ds:[MI_WONG_DISH]
 cmp eax, edi
 je short loc_5588e0
 loc_558893:
@@ -1677,7 +1677,7 @@ mov ecx, dword ptr [eax]
 mov edx, dword ptr [eax + 4]
 mov eax, dword ptr [eax + 8]
 mov dword ptr [esp + 030h], ecx
-movzx ecx, word ptr ds:[_miKmbContainerRed]
+movzx ecx, word ptr ds:[MI_OBJECTFORMAGNOCRANE1]
 mov dword ptr [esp + 038h], eax
 movsx eax, word ptr [esi + 022h]
 add esp, 0Ch
@@ -1685,13 +1685,13 @@ xor edi, edi
 cmp eax, ecx
 mov dword ptr [esp + 028h], edx
 je short loc_558961
-movzx edx, word ptr ds:[_miKmbContainerYel]
+movzx edx, word ptr ds:[MI_OBJECTFORMAGNOCRANE2]
 cmp eax, edx
 je short loc_558961
-movzx ecx, word ptr ds:[_miKmbContainerBlue]
+movzx ecx, word ptr ds:[MI_OBJECTFORMAGNOCRANE3]
 cmp eax, ecx
 je short loc_558961
-movzx edx, word ptr ds:[_miKmbContainerOpen]
+movzx edx, word ptr ds:[MI_OBJECTFORMAGNOCRANE5]
 cmp eax, edx
 jne near ptr loc_558ae3
 loc_558961:

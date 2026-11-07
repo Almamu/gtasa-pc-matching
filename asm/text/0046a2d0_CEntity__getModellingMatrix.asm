@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CEntity__getModellingMatrix
+public _ZN7CEntity11GetRwMatrixEv
 public loc_46a2de
 .text segment byte public use32 'CODE'
-CEntity__getModellingMatrix:
+_ZN7CEntity11GetRwMatrixEv:
 mov eax, dword ptr [ecx + 018h]
 test eax, eax
 je short loc_46a2de

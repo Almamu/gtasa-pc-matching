@@ -21,8 +21,8 @@ extern _ZN19CGenericGameStorage13ms_WorkBufferE:byte
 extern _ZN19CGenericGameStorage14SaveWorkBufferEb:near
 extern _ZN19CGenericGameStorage15ms_BlockTagNameE:byte
 extern _ZN19CGenericGameStorage16ms_ValidSaveNameE:byte
+extern _ZN19CGenericGameStorage10ms_FilePosE:byte
 extern _ZN19CGenericGameStorage16ms_WorkBufferPosE:byte
-extern _ZN19CGenericGameStorage17ms_WorkBufferSizeE:byte
 extern _ZN19CGenericGameStorage18OpenFileForWritingEv:near
 extern _ZN19CGenericGameStorage20SaveDataToWorkBufferEPvi:near
 extern _ZN20CAERadioTrackManager4SaveEv:near
@@ -113,7 +113,7 @@ test al, al
 mov ebp, 5
 mov esi, offset _ZN19CGenericGameStorage15ms_BlockTagNameE
 db 0Fh,085h,01h,02h,00h,00h ; jne 0x5d1628
-mov eax, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
+mov eax, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
 lea ecx, [eax + 5]
 cmp ecx, 0C800h
 jbe short loc_5d146e
@@ -134,7 +134,7 @@ test al, al
 db 0Fh,084h,0BAh,01h,00h,00h ; je 0x5d1628
 loc_5d146e:
 mov edx, dword ptr ds:[_ZN19CGenericGameStorage13ms_WorkBufferE]
-mov eax, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
+mov eax, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
 mov ecx, ebp
 lea edi, [edx + eax*1]
 mov edx, ecx
@@ -143,10 +143,10 @@ rep movsd
 mov ecx, edx
 and ecx, 3
 rep movsb
-mov ecx, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
+mov ecx, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
 add ecx, ebp
 cmp ebx, 01Bh
-mov dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE], ecx
+mov dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE], ecx
 db 0Fh,087h,08h,01h,00h,00h ; ja 0x5d15ab
 db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x5d1734]
 dd offset loc_5d1734
@@ -245,8 +245,8 @@ jne near ptr loc_5d1660
 inc ebx
 cmp ebx, 01Ch
 db 0Fh,08Ch,04Eh,0FEh,0FFh,0FFh ; jl 0x5d1410
-mov ecx, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
-mov edx, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
+mov ecx, dword ptr ds:[_ZN19CGenericGameStorage10ms_FilePosE]
+mov edx, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
 lea eax, [edx + ecx*1]
 cmp eax, 0317FCh
 jae near ptr loc_5d16a0
@@ -259,13 +259,13 @@ lea ecx, [edx + eax*1]
 cmp ecx, 0C800h
 jb near ptr loc_5d1698
 push 0
-mov dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE], 0C800h
+mov dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE], 0C800h
 call near ptr _ZN19CGenericGameStorage14SaveWorkBufferEb
 add esp, 4
 test al, al
 je short loc_5d1628
-mov edx, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
-mov ecx, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
+mov edx, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
+mov ecx, dword ptr ds:[_ZN19CGenericGameStorage10ms_FilePosE]
 lea eax, [edx + ecx*1]
 cmp eax, 0317FCh
 jb short loc_5d15e0
@@ -314,7 +314,7 @@ add esp, 0138h
 ret
 loc_5d1698:
 add edx, eax
-mov dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE], edx
+mov dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE], edx
 loc_5d16a0:
 push 1
 call near ptr _ZN19CGenericGameStorage14SaveWorkBufferEb

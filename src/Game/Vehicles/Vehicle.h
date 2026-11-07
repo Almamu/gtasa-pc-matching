@@ -11,6 +11,7 @@
 #include "handlingMgr.h"
 
 class CColModel;
+class CColPoint;
 class CPed;
 class CRideAnimData;
 
@@ -71,10 +72,13 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static bool m_bEnableMouseSteering;
+    static bool m_bEnableMouseFlying;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
-    uint8 _pad388[0x8];  // 0x388: not declared yet
+    tFlyingHandlingData *pFlyingHandling;  // 0x388
+    uint32 hFlagsLocal;  // 0x38c
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
     {
@@ -139,7 +143,13 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0xa];  // 0x430: not declared yet
+    uint8 _pad430[0x4];  // 0x430: not declared yet
+    uint8 m_colour1;  // 0x434
+    uint8 m_colour2;  // 0x435
+    uint8 m_colour3;  // 0x436
+    uint8 m_colour4;  // 0x437
+    int8 m_comp1;  // 0x438
+    int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
     uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
@@ -149,7 +159,9 @@ public:
     uint8 m_nGettingInFlags;  // 0x486
     uint8 m_nGettingOutFlags;  // 0x487
     uint8 m_nMaxPassengers;  // 0x488
-    uint8 _pad489[0x3];  // 0x489: not declared yet
+    uint8 _pad489;  // 0x489: not declared yet
+    int8 m_nNitroBoosts;  // 0x48a
+    uint8 _pad48b;  // 0x48b: not declared yet
     CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
     class CFire *m_pFire;  // 0x490
     float m_fSteerAngle;  // 0x494
@@ -160,7 +172,12 @@ protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0x18];  // 0x4a8: not declared yet
+    UInt8 BombOnBoard : 3;  // 0x4a8
+    UInt8 OverrideLights : 2;
+    UInt8 WinchType : 2;
+    uint8 _pad4a9[0xb];  // 0x4a9: not declared yet
+    uint8 m_nCurrentGear;  // 0x4b4
+    uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
@@ -168,7 +185,9 @@ public:
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
     uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
-    uint8 _pad578[0x18];  // 0x578: not declared yet
+    uint8 _pad578[0x4];  // 0x578: not declared yet
+    class FxSystem_c *m_fxSysEngFire;  // 0x57c
+    uint8 _pad580[0x10];  // 0x580: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
@@ -239,14 +258,22 @@ public:
     virtual bool Load();  // vtable 65
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    void RenderDriverAndPassengers();
+    void SetupRender();
+    void ResetAfterRender();
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    int32 GetRemapIndex();
+    void SetRemap(int32 index);
+    int GetPlaneNumGuns();
+    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
+    bool8 CarHasRoof() const;
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
@@ -273,10 +300,19 @@ public:
     void ClearGettingInFlags(uint8 nGettingIn);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
+    bool IsDriver(const CPed *pPed) const;
+    Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
     void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
+    float GetGasPedal() const { return m_fGasPedal; }
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void DoDriveByShootings();
+    float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
+                               float fRadius);
+    uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
+                                   CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
+                                   uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
+    void ProcessWeapons();
 };

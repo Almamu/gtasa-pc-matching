@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern unk_b7341c:byte
 extern unk_b73430:byte
-public CPad__WheelDownJustDown
+public _ZN4CPad29GetMouseWheelBackwardJustDownEv
 public loc_57c435
 .text segment byte public use32 'CODE'
-CPad__WheelDownJustDown:
+_ZN4CPad29GetMouseWheelBackwardJustDownEv:
 mov al, byte ptr ds:[unk_b7341c]
 test al, al
 je short loc_57c435
