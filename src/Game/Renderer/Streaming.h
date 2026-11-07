@@ -59,6 +59,9 @@ public:
 class CStreaming
 {
 public:
+    static void MakeSpaceFor(int32 size);
+    static void ImGonnaUseStreamingMemory();
+    static void IHaveUsedStreamingMemory();
     static Bool8 IsVeryBusy();
     static void RemoveModel(int32 index);
     static bool ms_disableStreaming;

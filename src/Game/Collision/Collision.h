@@ -7,7 +7,9 @@
 class CColLine;
 class CColModel;
 class CColSphere;
+class CBox;
 class CCollisionData;
+class CSphere;
 class CColTriangle;
 class CColTrianglePlane;
 class CVector;
@@ -16,6 +18,7 @@ class CCollision
 {
 public:
     static void CalculateTrianglePlanes(CColModel *pModel);
+    static bool TestSphereBox(const CSphere &sphere, const CBox &box);
     static bool TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                    const CColTriangle &triangle, const CColTrianglePlane &plane);
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);

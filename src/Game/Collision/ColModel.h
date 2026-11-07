@@ -27,8 +27,16 @@ public:
     CBox &GetBoundBox() { return m_boxBound; }
     void SetBoundRadius(float r) { m_sphereBound.m_fRadius = r; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    const CVector &GetBoundOffset() const { return m_sphereBound.m_vecCentre; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+};
+
+struct CColModelSection
+{
+    CBox bb;
+    int16 startIndex;
+    int16 endIndex;
 };
 
 // 0x30 bytes (CColModel::AllocateData's new): Android's members, without m_modelSec
@@ -72,6 +80,12 @@ public:
     void RemoveCollisionVolumes();
     void GetTrianglePoint(CVector &pt, int32 index) const;
     void GetShadTrianglePoint(CVector &pt, int32 index) const;
+    // the count and the sections come right before the triangles here
+    int32 GetNoOfColModelSections() { return ((int32 *)m_pTriangleArray)[-1]; }
+    const CColModelSection &GetColModelSection(int32 i)
+    {
+        return ((const CColModelSection *)((int32 *)m_pTriangleArray - 1))[-1 - i];
+    }
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
     void SetLinkPtr(CLink<CCollisionData *> *pLink);

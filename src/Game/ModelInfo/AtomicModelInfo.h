@@ -17,6 +17,8 @@
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
+#define MI_PLANT_FRIENDLY 0x200
+
 class CAtomicModelInfo : public CBaseModelInfo
 {
 public:
@@ -50,6 +52,14 @@ public:
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
     uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
+    uint32 GetIsPlantFriendly() const { return m_flags & MI_PLANT_FRIENDLY; }
+    void SetIsPlantFriendly(uint32 isPFriendly)
+    {
+        if (isPFriendly)
+            m_flags |= MI_PLANT_FRIENDLY;
+        else
+            m_flags &= ~MI_PLANT_FRIENDLY;
+    }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsGarageDoor() const
     {
