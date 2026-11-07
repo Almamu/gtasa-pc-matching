@@ -35,6 +35,8 @@ public:
         }
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    const CVector &GetTarget() const { return m_vTarget; }
+    int GetMoveState() const { return m_iMoveState; }
 };
 
 class CTaskSimpleGoToPoint : public CTaskSimpleGoTo
@@ -179,6 +181,7 @@ public:
     void SetDir(const int iDir);
     void ContinueFrom(const CTaskComplexWander &taskWander);
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    static CTaskComplexWander *GetWanderTaskByPedType(const CPed &ped);
     virtual ~CTaskComplexWander();
     virtual CTask *Clone() const = 0;
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WANDER; }
