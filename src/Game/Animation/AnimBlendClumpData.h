@@ -43,6 +43,16 @@ public:
     CAnimBlendClumpData() throw();
     ~CAnimBlendClumpData();
     void SetNumberOfBones(int32 num);
+    AnimBlendFrameData *GetFrameDataArray() { return m_pFrameDataArray; }
+    void SetVelocityPtr(float *pVelocity) { m_pExtractedVelocity = pVelocity; }
+    // its one user (CCutsceneObject::SetModelIndex) sets the first frame's 0x10 flag; the clearing branch is unconfirmed
+    void SetExtract3dVelocity(bool extract)
+    {
+        if (extract)
+            m_pFrameDataArray[0].Flags |= 0x10;
+        else
+            m_pFrameDataArray[0].Flags &= ~0x10;
+    }
     void ForAllFrames(AnimBlendFrameCallback cb, void *pData);
     void LoadFramesIntoSPR();
     void ForAllFramesInSPR(AnimBlendFrameCallback cb, void *pData, uint32 addr);

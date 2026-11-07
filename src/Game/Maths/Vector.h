@@ -45,6 +45,14 @@ public:
         z *= f;
         return *this;
     }
+    CVector &operator/=(float f)
+    {
+        float oof = 1.0f / f;
+        x *= oof;
+        y *= oof;
+        z *= oof;
+        return *this;
+    }
 
     void FromAdd(const CVector &a, const CVector &b)
     {

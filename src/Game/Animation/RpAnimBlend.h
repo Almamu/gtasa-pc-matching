@@ -16,6 +16,7 @@ struct RpHAnimBlendInterpFrame
 // Defined in RpAnimBlendClump.cpp; which header declares it isn't in the DWARF (this one, unconfirmed)
 void RpAnimBlendClumpRemoveAllAssociations(RpClump *pClump);
 void RpAnimBlendAllocateData(RpClump *pClump);
+void RpAnimBlendClumpInit(RpClump *pClump);
 RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy);
 
 // Defined in RpAnimBlend.cpp; that this header declares it is unconfirmed

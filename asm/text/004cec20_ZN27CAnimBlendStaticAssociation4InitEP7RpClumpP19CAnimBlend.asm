@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern dummy_4CE960:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4d6370:near
 extern sub_4d6400:near
 public _ZN27CAnimBlendStaticAssociation4InitEP7RpClumpP19CAnimBlendHierarchy
@@ -31,7 +31,7 @@ pop esi
 pop ecx
 ret 8
 loc_4cec3c:
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 push ebx
 push ebp
 mov ebp, dword ptr [ecx + eax*1]

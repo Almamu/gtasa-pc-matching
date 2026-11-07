@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 public sub_4d6a70
 public loc_4d6a90
 public loc_4d6aa1
 public loc_4d6aa3
 .text segment byte public use32 'CODE'
 sub_4d6a70:
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 mov eax, dword ptr [esp + 4]
 mov eax, dword ptr [ecx + eax*1]
 mov ecx, dword ptr [eax]

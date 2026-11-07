@@ -7,6 +7,7 @@
 class CCarFXRenderer
 {
 public:
+    static RpAtomic *CustomCarPipeAtomicSetup(RpAtomic *pAtomic);
     static RwBool IsCCPCPipelineAttached(RpAtomic *pAtomic);
     static RpAtomic *SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic *pAtomic, void *pData);
 };

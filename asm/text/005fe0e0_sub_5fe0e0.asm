@@ -19,7 +19,7 @@ extern _ZNK7CMatrix8UpdateRWEv:near
 extern __CIasin:near
 extern _eh_handler_5fe0e0:near
 extern _radToDeg:byte
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern fOne:byte
 extern fZero:byte
 extern sub_411a80:near
@@ -91,7 +91,7 @@ push esi
 mov esi, ecx
 mov eax, dword ptr [esi]
 mov eax, dword ptr [eax + 018h]
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 mov ebp, dword ptr [eax + ecx*1]
 push edi
 push eax

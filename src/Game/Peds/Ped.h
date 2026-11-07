@@ -12,6 +12,7 @@ class CPedIntelligence;
 class CPlayerPedData;
 class CVector2D;
 class CVehicle;
+struct RpClump;
 
 enum ePedState
 {
@@ -220,6 +221,7 @@ class CPed : public CPhysical
 {
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
+    static void ShoulderBoneRotation(RpClump *pClump);
     uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
