@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CWaterManager__WaveLevel:byte
+extern _ZN8CWeather8WavynessE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN7CVector9NormaliseEv:near
 extern __ftol2:near
@@ -76,7 +76,7 @@ mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 sub eax, ecx
 mov ecx, 01388h
 div ecx
-fmul dword ptr ds:[CWaterManager__WaveLevel]
+fmul dword ptr ds:[_ZN8CWeather8WavynessE]
 fild dword ptr [esp + 018h]
 fild dword ptr [esp + 01Ch]
 test edx, edx
