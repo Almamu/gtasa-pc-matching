@@ -3116,6 +3116,11 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 // Android's, with pList left unset as in ProcessShiftSectorList; not worked on further. The original's frame is 4
 // bytes bigger (0x1d4) and it sets the two impulses to -1.0f after `count`, where ours does it first; it's 0x20
 // bytes longer overall
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 {
     static CColPoint aColPoints[32];
