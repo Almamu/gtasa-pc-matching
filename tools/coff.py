@@ -17,7 +17,7 @@ STATIC = 3
 ASSOCIATIVE = 5
 FUNCTION_TYPE = 0x20
 # what a compiled object has that isn't placed: data, tables and the functions nobody asked for are the asm's for now
-UNPLACED = (".text", ".rdata", ".data", ".bss", ".xdata$x", ".text$x", ".drectve")
+UNPLACED = (".text", ".rdata", ".data", ".bss", ".xdata$x", ".text$x", ".drectve", ".CRT$XCU", ".text$yc", ".text$yd")
 UNUSED = ".unused"
 TABLE = ".xdata$x"
 FUNCLETS = ".text$x"

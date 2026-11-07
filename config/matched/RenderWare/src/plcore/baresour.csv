@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+807c90,src/RenderWare/src/plcore/baresour.c,__rwResourcesOpen,matching,240,90,,,,
+807d80,src/RenderWare/src/plcore/baresour.c,__rwResourcesClose,matching,96,90,,,,
 807de0,src/RenderWare/src/plcore/baresour.c,_RwResourcesFreeResEntry,matching,112,90,,,,
 807e50,src/RenderWare/src/plcore/baresour.c,__rwResourcesPurge,nonmatching,128,90,,,,
 807ed0,src/RenderWare/src/plcore/baresour.c,_RwResourcesAllocateResEntry,matching,496,90,,,,

@@ -6,9 +6,9 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?CCarCtrl__JoinCarWithRoadSystemGotoCoors:near
 extern CCamera__IsSphereVisible:near
 extern CPlaceable__SetPositionVector:near
-extern GangColorsBlue:byte
-extern GangColorsGreen:byte
-extern GangColorsRed:byte
+extern gaGangColoursB:byte
+extern gaGangColoursG:byte
+extern gaGangColoursR:byte
 extern GangPedsGrp:byte
 extern GangVehicle:byte
 extern MI_PICKUP_BODYARMOUR:byte
@@ -610,12 +610,12 @@ or dword ptr [esi + 0474h], 03000h
 mov eax, 042F00000h
 mov dword ptr [esi + 0544h], eax
 mov dword ptr [esi + 0540h], eax
-movzx ecx, byte ptr [ebx + GangColorsBlue]
+movzx ecx, byte ptr [ebx + gaGangColoursB]
 xor eax, eax
-mov ah, byte ptr [ebx + GangColorsRed]
+mov ah, byte ptr [ebx + gaGangColoursR]
 push offset aCodegw2
 push 2
-mov al, byte ptr [ebx + GangColorsGreen]
+mov al, byte ptr [ebx + gaGangColoursG]
 shl eax, 8
 or eax, ecx
 mov ecx, dword ptr ds:[_ZN6CPools11ms_pPedPoolE]
@@ -893,11 +893,11 @@ cmp esi, 0484h
 jl near ptr loc_445230
 mov ecx, dword ptr [esp + 048h]
 xor edx, edx
-mov dh, byte ptr [ecx + GangColorsRed]
+mov dh, byte ptr [ecx + gaGangColoursR]
 push offset aCodegw3
 push 2
-mov dl, byte ptr [ecx + GangColorsGreen]
-movzx ecx, byte ptr [ecx + GangColorsBlue]
+mov dl, byte ptr [ecx + gaGangColoursG]
+movzx ecx, byte ptr [ecx + gaGangColoursB]
 shl edx, 8
 or edx, ecx
 mov ecx, dword ptr ds:[_ZN6CPools11ms_pPedPoolE]

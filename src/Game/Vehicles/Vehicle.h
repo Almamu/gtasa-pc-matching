@@ -4,7 +4,19 @@
 #include "../Control/autopilot.h"
 #include "../Core/Physical.h"
 
-enum VehicleType
+class CPed;
+
+enum eVehicleAppearance
+{
+    APR_UNKNOWN,
+    APR_CAR,
+    APR_BIKE,
+    APR_HELI,
+    APR_BOAT,
+    APR_PLANE,
+};
+
+enum eVehicleType
 {
     VEHICLE_TYPE_NONE = -1,
     VEHICLE_TYPE_CAR,
@@ -18,17 +30,6 @@ enum VehicleType
     VEHICLE_TYPE_FAKE_PLANE,
     VEHICLE_TYPE_BIKE,
     VEHICLE_TYPE_BMX,
-    VEHICLE_TYPE_TRAILER,
-};
-
-enum eVehicleAppearance
-{
-    APR_UNKNOWN,
-    APR_CAR,
-    APR_BIKE,
-    APR_HELI,
-    APR_BOAT,
-    APR_PLANE,
 };
 
 class CVehicle : public CPhysical
@@ -79,12 +80,20 @@ public:
         UInt8 bNeverUseSmallerRemovalRange : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428
-    uint8 _pad42d[0x79];  // 0x42d: not declared yet
+    uint8 _pad42d[0x33];  // 0x42d: not declared yet
+    CPed *pDriver;  // 0x460
+    uint8 _pad464[0x42];  // 0x464: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
     uint8 _pad4a8[0xe8];  // 0x4a8: not declared yet
     int32 m_baseVehicleType;  // 0x590
-    uint8 _pad594[0xc];  // 0x594: not declared yet
+    int32 m_vehicleType;  // 0x594
+    uint8 _pad598[0x8];  // 0x598: not declared yet
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    int32 GetVehicleType() const { return m_vehicleType; }
+    bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
+    Bool8 IsLawEnforcementVehicle() const;
     eVehicleAppearance GetVehicleAppearance() const;
+    // Android's PickRandomPassenger, which the label here calls this
+    CPed *GetRandomPassenger();
 };
