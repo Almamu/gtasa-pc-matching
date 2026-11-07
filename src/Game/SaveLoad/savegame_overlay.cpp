@@ -5,8 +5,11 @@
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/zones.h"
+#include "../FrontEnd/Radar.h"
 #include "../Buildings/IplStore.h"
+#include "../Control/entryexits.h"
 #include "../Control/pickups.h"
+#include "../Control/restart.h"
 #include "../Vehicles/cargen.h"
 #include "../Objects/Object.h"
 #include "../Core/player.h"
@@ -614,5 +617,189 @@ bool CPickups::Load()
     CGenericGameStorage::LoadDataFromWorkBuffer(&DisplayHelpMessage, 1);
     for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&aPickUpsCollected[loop], 4);
+    return true;
+}
+
+bool CRestart::Save()
+{
+    UInt16 loop;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfHospitalRestarts, 2);
+    for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&HospitalRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::SaveDataToWorkBuffer(&HospitalRestartHeadings[loop], 4);
+        CGenericGameStorage::SaveDataToWorkBuffer(&HospitalRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfPoliceRestarts, 2);
+    for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&PoliceRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::SaveDataToWorkBuffer(&PoliceRestartHeadings[loop], 4);
+        CGenericGameStorage::SaveDataToWorkBuffer(&PoliceRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&bOverrideRestart, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&OverridePosition, sizeof(CVector));
+    CGenericGameStorage::SaveDataToWorkBuffer(&bFadeInAfterNextDeath, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&bFadeInAfterNextArrest, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraHospitalRestartCoors, sizeof(CVector));
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraHospitalRestartRadius, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraHospitalRestartHeading, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraPoliceStationRestartCoors, sizeof(CVector));
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraPoliceStationRestartRadius, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ExtraPoliceStationRestartHeading, 4);
+    return true;
+}
+
+bool CRestart::Load()
+{
+    UInt16 loop;
+
+    Initialise();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfHospitalRestarts, 2);
+    for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartHeadings[loop], 4);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfPoliceRestarts, 2);
+    for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartPoints[loop], sizeof(CVector));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartHeadings[loop], 4);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartWhenToUse[loop], 4);
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bOverrideRestart, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&OverridePosition, sizeof(CVector));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bFadeInAfterNextDeath, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bFadeInAfterNextArrest, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraHospitalRestartCoors, sizeof(CVector));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraHospitalRestartRadius, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraHospitalRestartHeading, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraPoliceStationRestartCoors, sizeof(CVector));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraPoliceStationRestartRadius, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ExtraPoliceStationRestartHeading, 4);
+    return true;
+}
+
+
+bool CEntryExitManager::Save()
+{
+    int16 index;
+    int32 i;
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&ms_entryExitStackPosn, 4);
+    for (i = 0; i < ms_entryExitStackPosn; i++)
+    {
+        index = mp_poolEntryExits->GetJustIndex(ms_entryExitStack[i]);
+        CGenericGameStorage::SaveDataToWorkBuffer(&index, 2);
+    }
+
+    // the pool's size is a constant here: PC's has 400 entries, where Android's has 455
+    for (i = 0; i < 400; i++)
+    {
+        CEntryExit *pEE = GetEntryExit(i);
+        if (pEE)
+        {
+            int16 linkIndex;
+            index = i;
+            if (pEE->pLink && mp_poolEntryExits->IsValidPtr(pEE->pLink))
+                linkIndex = mp_poolEntryExits->GetJustIndex(pEE->pLink);
+            else
+                linkIndex = -1;
+            CGenericGameStorage::SaveDataToWorkBuffer(&index, 2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&pEE->flags, 2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&linkIndex, 2);
+        }
+    }
+
+    index = -1;
+    CGenericGameStorage::SaveDataToWorkBuffer(&index, 2);
+    return true;
+}
+
+bool CEntryExitManager::Load()
+{
+    int16 index;
+    int16 linkIndex;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_entryExitStackPosn, 4);
+    for (int32 i = 0; i < ms_entryExitStackPosn; i++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&index, 2);
+        ms_entryExitStack[i] = mp_poolEntryExits->GetSlot(index);
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&index, 2);
+    while (index != -1)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(index);
+        uint16 flags;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&flags, 2);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&linkIndex, 2);
+        if (pEE)
+        {
+            pEE->flags = flags;
+            if (linkIndex != -1)
+                pEE->pLink = mp_poolEntryExits->GetSlot(linkIndex);
+            else
+                pEE->pLink = NULL;
+        }
+        CGenericGameStorage::LoadDataFromWorkBuffer(&index, 2);
+    }
+    return true;
+}
+
+
+bool CRadar::Save()
+{
+    UInt16 loop;
+    CEntryExit *pEntryExit;
+    bool bRestoreTheTrackingFlag;
+
+    for (loop = 0; loop < NUM_RADAR_TRACES; loop++)
+    {
+        // an entry-exit pointer is saved as its pool index + 1
+        pEntryExit = NULL;
+        if (ms_RadarTrace[loop].pEntryExit &&
+            CEntryExitManager::GetEntryExitPool().IsValidPtr(ms_RadarTrace[loop].pEntryExit))
+        {
+            int32 index = CEntryExitManager::GetEntryExitPool().GetJustIndex_NoFreeAssert(ms_RadarTrace[loop].pEntryExit);
+            pEntryExit = ms_RadarTrace[loop].pEntryExit;
+            ms_RadarTrace[loop].pEntryExit = (CEntryExit *)(index + 1);
+        }
+        // PC drops tracking from every blip but coordinates and contacts, where Android does it only outside missions
+        bRestoreTheTrackingFlag = false;
+        if (ms_RadarTrace[loop].BlipType != BLIPTYPE_COORDS && ms_RadarTrace[loop].BlipType != BLIPTYPE_CONTACT)
+        {
+            if (ms_RadarTrace[loop].bTrackingBlip)
+            {
+                ms_RadarTrace[loop].bTrackingBlip = false;
+                bRestoreTheTrackingFlag = true;
+            }
+        }
+        CGenericGameStorage::SaveDataToWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+        if (pEntryExit)
+            ms_RadarTrace[loop].pEntryExit = pEntryExit;
+        if (bRestoreTheTrackingFlag)
+            ms_RadarTrace[loop].bTrackingBlip = true;
+    }
+    return true;
+}
+
+bool CRadar::Load()
+{
+    UInt16 loop;
+
+    // PC always has 175 traces, where Android has more and loads 175 from old saves
+    Initialise();
+    for (loop = 0; loop < NUM_RADAR_TRACES; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+        if (ms_RadarTrace[loop].pEntryExit)
+            ms_RadarTrace[loop].pEntryExit =
+                CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
+    }
     return true;
 }
