@@ -108,10 +108,3 @@ public:
     static void GotoNextEntryExit();
     static void GotoPreviousEntryExit();
 };
-
-class CEntryExitManager
-{
-public:
-    static bool Save();
-    static bool Load();
-};
