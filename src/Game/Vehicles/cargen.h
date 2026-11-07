@@ -14,6 +14,10 @@ typedef struct
 class CSpecialPlateHandler
 {
 public:
+    enum
+    {
+        MAX_SPECIAL_PLATES = 15,
+    };
     TSpecialPlate m_aSpecialPlates[15];
     int32 m_nSpecialPlates;
     void Init();
