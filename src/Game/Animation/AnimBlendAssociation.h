@@ -23,3 +23,10 @@ public:
     virtual ~CAnimBlendStaticAssociation();
     CAnimBlendHierarchy *GetAnimHierarchy() { return m_pAnimBlendHierarchy; }
 };
+
+// the flags as the DWARF names them: an anonymous enum (AnimBlendAssociation.h:49)
+enum
+{
+    ABA_FLAG_ISPLAYING = 0x1,
+    ABA_FLAG_ISLOOPED = 0x2,
+};

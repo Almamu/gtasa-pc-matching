@@ -14,8 +14,9 @@ extern RwInt32 g2dEffectPluginOffset;
 
 inline uint32 RpGeometryGetNum2dEffects(RpGeometry *pGeom)
 {
-    uint32 *pData = *RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset);
-    return pData ? *pData : 0;
+    if (*RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset))
+        return **RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset);
+    return 0;
 }
 
 inline C2dEffect *RpGeometryGet2dEffect(RpGeometry *pGeom, uint32 index)

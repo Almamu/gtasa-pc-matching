@@ -3,8 +3,10 @@
 
 #include "../Core/dma.h"
 
+class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
+struct RpClump;
 
 enum AssocGroupId
 {
@@ -55,9 +57,26 @@ enum AnimationId
     ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS,
 };
 
+// 0x20 bytes, the stride of CAnimManager::ms_aAnimBlocks
+class CAnimBlock
+{
+public:
+    char m_name[16];
+    bool m_loaded;
+    int16 m_numRefs;
+    int32 m_animIndex;
+    int32 m_numAnims;
+    AssocGroupId m_firstAssocGroup;
+};
+
 class CAnimManager
 {
 public:
+    static CAnimBlock ms_aAnimBlocks[];
+    static int32 GetAnimationBlockIndex(const char *pName);
+    static CAnimBlock *GetAnimationBlock(int32 index) { return &ms_aAnimBlocks[index]; }
+    static CAnimBlendHierarchy *GetAnimation(uint32 hashKey, const CAnimBlock *pAnimBlock);
+    static CAnimBlendAssociation *BlendAnimation(RpClump *pClump, CAnimBlendHierarchy *pHier, int32 flags, float delta);
     static void AddAnimBlockRef(int32 index);
     static void RemoveAnimBlockRef(int32 index);
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);
