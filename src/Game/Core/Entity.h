@@ -177,4 +177,5 @@ public:
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    uint8 GetNumLodChildren() { return numLodChildren; }
 };

@@ -54,6 +54,7 @@ public:
     uint8 m_deleteUncompressed : 1;
     CCollisionData *m_pColData;  // 0x2c
     CCollisionData *GetCollisionData() { return m_pColData; }
+    void SetLevel(uint8 level) { m_level = level; }
     CColModel();
     ~CColModel();
     static void *operator new(size_t nSize);
