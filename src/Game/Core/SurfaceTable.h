@@ -14,6 +14,7 @@ public:
 class CSurfaceData : public SurfaceInfos_c
 {
 public:
+    int32 getBulletFX(uint32 surfaceId);
     bool8 isAudConcrete(uint32 surfaceId);
     bool8 isAudGravel(uint32 surfaceId);
     bool8 isAudWood(uint32 surfaceId);

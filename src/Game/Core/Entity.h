@@ -124,6 +124,12 @@ public:
     int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
+    RwMatrix *GetRwMatrix()
+    {
+        if (m_pRwObject)
+            return &((RwFrame *)m_pRwObject->parent)->modelling;
+        return NULL;
+    }
     virtual void CreateRwObject();  // vtable 7
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
     void DetachFromRwObject();

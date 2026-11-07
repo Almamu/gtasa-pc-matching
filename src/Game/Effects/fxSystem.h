@@ -109,6 +109,11 @@ class FxSystem_c : public ListItem_c
 public:
     FxSystem_c();
     ~FxSystem_c();
+    void Play();
+    void PlayAndKill();
+    void Kill();
+    void EnablePrim(int32 primId, bool8 on);
+    void CopyParentMatrix();
     void AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
                      float lightMultLimit, bool8 createLocal);
     void SetRateMult(float rateMult);

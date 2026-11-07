@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 enum eWeatherRegion
 {
@@ -22,5 +23,7 @@ public:
     static float CloudCoverage;
     static float Foggyness;
     static float Sandstorm;
+    static float Wind;
+    static CVector WindDir;
     static UInt32 LightningDuration;
 };
