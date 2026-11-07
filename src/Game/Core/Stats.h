@@ -26,10 +26,22 @@ enum
     TIMES_SAVED,
 };
 
+enum eStatModAbilities
+{
+    STAT_MODIFIER_CLIMB_HEIGHT,
+    STAT_MODIFIER_CLIMB_SPEED,
+    STAT_MODIFIER_JUMP_SPEED,
+    STAT_MODIFIER_FIGHT_SPEED,
+    STAT_MODIFIER_FIGHT_DAMAGE,
+    STAT_MODIFIER_BMX_SPRINT_SPEED,
+    STAT_MODIFIER_BMX_BUNNYHOP,
+};
+
 class CStats
 {
 public:
     static float GetStatValue(UInt16 index);
+    static float GetFatAndMuscleModifier(eStatModAbilities ability);
     static void ModifyStat(UInt16 index, float amount);
     static Int32 PedsKilledOfThisType[32];
     static void IncrementStat(UInt16 index, float amount);

@@ -320,7 +320,7 @@ public:
     void SetPedState(const ePedState pedState);
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
-    void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
+    void SetMoveState(eMoveState MoveState);
     eMoveState GetMoveState() const { return m_eMoveState; }
     float GetCurrentHeading() const { return m_fCurrentHeading; }
     int8 GetWeaponSkill();

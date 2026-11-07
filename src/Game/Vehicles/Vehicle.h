@@ -11,6 +11,7 @@
 #include "handlingMgr.h"
 
 class CColModel;
+class CColPoint;
 class CPed;
 class CRideAnimData;
 
@@ -160,7 +161,9 @@ protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0x18];  // 0x4a8: not declared yet
+    uint8 _pad4a8[0xc];  // 0x4a8: not declared yet
+    uint8 m_nCurrentGear;  // 0x4b4
+    uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
@@ -276,7 +279,13 @@ public:
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
     void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
+    float GetGasPedal() const { return m_fGasPedal; }
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void DoDriveByShootings();
+    float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
+                               float fRadius);
+    uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
+                                   CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
+                                   uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
 };

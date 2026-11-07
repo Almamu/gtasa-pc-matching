@@ -19,7 +19,8 @@ public:
     CPedClothesDesc *m_pClothes;  // 0x04
     uint8 _pad08[0xc];  // 0x08: not declared yet
     float m_moveBlendRatio;  // 0x14
-    uint8 _pad18[0x8];  // 0x18: not declared yet
+    uint8 _pad18[0x4];  // 0x18: not declared yet
+    float m_fSprintControlCounter;  // 0x1c
     int8 m_nChosenWeapon;  // 0x20
     uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38

@@ -52,6 +52,7 @@ public:
 
     uint8 _pad20[0x3c - sizeof(CBaseModelInfo)];  // not declared yet
     int32 m_vehicleType;  // 0x3c
+    float GetSteerAngle() { return m_steerAngle; }
     float m_wheelScale;  // 0x40
     float m_wheelScaleRear;  // 0x44
     int16 m_wheelId;  // 0x48
@@ -59,7 +60,8 @@ public:
     int8 m_numDoors;  // 0x4c
     uint8 _pad4d[0x4f - 0x4d];  // not declared yet
     int8 m_wheelUpgradeClass;  // 0x4f
-    uint8 _pad50[0x5c - 0x50];  // not declared yet
+    uint8 _pad50[0x58 - 0x50];  // not declared yet
+    float m_steerAngle;  // 0x58
     CVehicleStructure *m_pStructure;  // 0x5c
     uint8 _pad60[0x230 - 0x60];  // not declared yet
     static RwRGBA ms_vehicleColourTable[128];
