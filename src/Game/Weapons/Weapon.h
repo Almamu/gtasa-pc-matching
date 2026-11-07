@@ -14,6 +14,10 @@ class CPed;
 enum eWeaponState
 {
     WEAPONSTATE_READY,
+    WEAPONSTATE_FIRING,
+    WEAPONSTATE_RELOADING,
+    WEAPONSTATE_OUT_OF_AMMO,
+    WEAPONSTATE_MELEE_MADECONTACT,
 };
 
 // 0x1c bytes, CPed's constructor builds its 13 m_WeaponSlots with that stride

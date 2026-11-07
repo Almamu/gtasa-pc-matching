@@ -291,7 +291,7 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
@@ -347,6 +347,7 @@ public:
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
     void ClearAimFlag();
+    void GiveWeaponAtStartOfFight();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }

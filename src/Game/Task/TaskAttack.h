@@ -5,6 +5,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEBasicDefinitions.h"
 #include "../Maths/Vector.h"
+#include "../Maths/Vector2D.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "Task.h"
@@ -29,13 +30,23 @@ class CTaskSimpleGunControl : public CTaskSimple
     bool m_bFirstTime;
     bool m_bBlockedLOS;
     bool8 m_bAimImmediate;
+    static uint32 DEFAULT_GUN_ATTACK_PERIOD;
 public:
     CTaskSimpleGunControl(CEntity *, const CVector *, const CVector *, int8, int16, int32);
-    virtual ~CTaskSimpleGunControl();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
+    virtual ~CTaskSimpleGunControl();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        CTaskSimpleGunControl *p = new CTaskSimpleGunControl(m_pTargetEntity, &m_vecTargetPos, &m_vecMoveTarget,
+                                                             m_nFiringTask, m_nBurstLength, m_nDuration);
+        p->m_bAimImmediate = m_bAimImmediate;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GUN_CTRL; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
+    bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
+    void ChangeFiringTask(int8 nFiringTask, CEntity *pTargetEntity, CVector *pTargetPos, CVector *pMoveTarget);
 };
 
 // 0x24 bytes
@@ -331,18 +342,23 @@ class CTaskSimpleFightingControl : public CTaskSimple
     float m_fAttackFreq;  // 0x18
     uint32 m_nNextAttackTime;  // 0x1c
     uint32 m_nBlockCounter;  // 0x20
+    static uint32 DEFAULT_FIGHT_ATTACK_PERIOD;
 public:
     CTaskSimpleFightingControl(CEntity *, float, float);
-    virtual ~CTaskSimpleFightingControl();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
+    virtual ~CTaskSimpleFightingControl();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        return new CTaskSimpleFightingControl(m_pTargetEntity, m_fAttackAngle, m_fAttackRange);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_FIGHT_CTRL; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
     void SetAttackOffset(float fAngle, float fRange)
     {
         m_fAttackAngle = fAngle;
         m_fAttackRange = fRange;
     }
+    int16 CalcMoveCommand(CPed *pPed);
 };
 
 enum eGunCommand
@@ -359,19 +375,55 @@ enum eGunCommand
 
 class CTaskSimpleUseGun : public CTaskSimple
 {
-    uint8 _pad08[0x10 - 8];
+public:
+    static float WEAPON_RE_AIM_RATE;
+private:
+    bool m_bIsFinished;  // 0x08
+    bool m_bIsInControl;  // 0x09
+    bool m_bMoveControl;  // 0x0a
+    bool m_bFiredGun;  // 0x0b
+    bool8 m_bBlockedLOS;  // 0x0c: a byte, as CTaskSimpleGunControl::ProcessPed converts it to bool
+    uint8 m_nFireGunThisFrame;  // 0x0d
+    bool8 m_bSkipAim;  // 0x0e
+    int8 m_nNextCommand;  // 0x0f
     int8 m_nLastCommand;  // 0x10
-    uint8 _pad11[0x3c - 0x11];
+    CVector2D m_vecMoveCommand;  // 0x14
+    CEntity *m_pTargetEntity;  // 0x1c
+    CVector m_vecCoords;  // 0x20
+    CAnimBlendAssociation *m_pAnim;  // 0x2c
+    CWeaponInfo *m_pWeaponInfo;  // 0x30
+    int16 m_nBurstLength;  // 0x34
+    int16 m_nBurstShots;  // 0x36
+    uint8 m_nCountDownFrames;  // 0x38
+    bool8 m_armIkInUse;  // 0x39
+    bool8 m_lookIkInUse;  // 0x3a
+    bool8 m_bAimImmediate;  // 0x3b
 public:
     CTaskSimpleUseGun(CEntity *, CVector, int8, int16, bool8);
     virtual ~CTaskSimpleUseGun();
+    void Reset(CPed *pPed, CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength);
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
-    void ClearAnim(CPed *pPed);
+    bool PlayerPassiveControlGun();
+    bool ControlGunMove(CVector2D *pMoveVec);
+    void SetBurstLength(int16 nBurstLength) { m_nBurstLength = nBurstLength; }
+    virtual bool SetPedPosition(CPed *pPed);
+    CWeaponInfo *GetWeaponInfo() { return m_pWeaponInfo; }
     int8 GetCurrentCommand() const { return m_nLastCommand; }
+    bool GetDoneFiring() const
+    {
+        return m_bFiredGun && m_nLastCommand != GCOMMAND_FIRE && m_nLastCommand != GCOMMAND_FIREBURST;
+    }
+    bool GetIsFiring() const { return m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST; }
+    bool GetIsFinished() const { return m_bIsFinished; }
+    bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
+    void StartCountDown(uint8 nNumIdleFrames, bool bMax);
+    void ClearAnim(CPed *pPed);
+    static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);
+    void AbortIK(CPed *pPed);
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 

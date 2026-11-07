@@ -9,8 +9,8 @@ extern ??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z:near
 extern ??_GCTaskComplexHandsignalAnim@@UAEPAXI@Z:near
 extern ??_GCTaskComplexJump@@UAEPAXI@Z:near
 extern ??_GCTaskComplexUseClosestFreeScriptedAttractor@@UAEPAXI@Z:near
-extern ??_GCTaskSimpleFightCtrl@@UAE@Z:near
-extern ??_GCTaskSimpleGunCtrl@@UAEPAXI@Z:near
+extern _ZN26CTaskSimpleFightingControlD0Ev:near
+extern _ZN21CTaskSimpleGunControlD0Ev:near
 extern ??_GCTaskSimpleRunAnim@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleRunNamedAnim@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleRunTimedAnim@@UAEPAXI@Z:near
@@ -23,8 +23,8 @@ extern ?clone@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@@Z:near
 extern _ZNK30CTaskComplexPlayHandSignalAnim5CloneEv:near
 extern ?clone@CTaskComplexJump@@UAEPAXCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleFightCtrl@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleGunCtrl@@UAEPAVCTask@@@Z:near
+extern _ZNK26CTaskSimpleFightingControl5CloneEv:near
+extern _ZNK21CTaskSimpleGunControl5CloneEv:near
 extern _ZNK18CTaskSimpleRunAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunTimedAnim5CloneEv:near
@@ -53,8 +53,8 @@ extern ?getId@CTaskComplexEvasiveDiveAndGetUp@@UAEI@Z:near
 extern _ZNK30CTaskComplexPlayHandSignalAnim11GetTaskTypeEv:near
 extern ?getId@CTaskComplexJump@@UAEI@Z:near
 extern ?getId@CTaskComplexUseClosestFreeScriptedAttractor@@UAEI@Z:near
-extern ?getId@CTaskSimpleFightCtrl@@UAEI@Z:near
-extern ?getId@CTaskSimpleGunCtrl@@UAEI@Z:near
+extern _ZNK26CTaskSimpleFightingControl11GetTaskTypeEv:near
+extern _ZNK21CTaskSimpleGunControl11GetTaskTypeEv:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleStandStill@@UAEI@Z:near
@@ -62,13 +62,13 @@ extern ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z:near
 extern ?getId@CTaskSimpleWaitUntilAreaCodesMatch@@UAEI@Z:near
 extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
-extern ?makeAbortable@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z:near
-extern ?makeAbortable@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z:near
+extern _ZN26CTaskSimpleFightingControl13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN21CTaskSimpleGunControl13MakeAbortableEP4CPediPK6CEvent:near
 extern ?makeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@I@PAVCEvent@@@Z:near
-extern ?processPed@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@@Z:near
-extern ?processPed@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@@Z:near
+extern _ZN26CTaskSimpleFightingControl10ProcessPedEP4CPed:near
+extern _ZN21CTaskSimpleGunControl10ProcessPedEP4CPed:near
 extern _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed:near
 extern _ZN23CTaskSimpleRunNamedAnim10ProcessPedEP4CPed:near
 extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
@@ -3121,12 +3121,12 @@ public aGolfclub
 public aKnife
 public aBballbat
 public aUnarmed
-public ??_7CTaskSimpleFightCtrl@@6B@
+public _ZTV26CTaskSimpleFightingControl
 public _ZTV17CTaskSimpleUseGun
 public unk_86d748
 public aCtasksimpleuseg
 public aTaskusegun
-public ??_7CTaskSimpleGunCtrl@@6B@
+public _ZTV21CTaskSimpleGunControl
 public _ZTV26CTaskSimpleThrowProjectile
 public _ZTV23CTaskSimpleThrowControl
 public __vt__CTask_86D7D8
@@ -7378,15 +7378,15 @@ aBballbat:
 db 042h,042h,041h,04Ch,04Ch,042h,041h,054h,00h,00h,00h,00h
 aUnarmed:
 db 055h,04Eh,041h,052h,04Dh,045h,044h,00h
-??_7CTaskSimpleFightCtrl@@6B@:
-dd offset ??_GCTaskSimpleFightCtrl@@UAE@Z
-dd offset ?clone@CTaskSimpleFightCtrl@@UAEPAVCTask@@@Z
+_ZTV26CTaskSimpleFightingControl:
+dd offset _ZN26CTaskSimpleFightingControlD0Ev
+dd offset _ZNK26CTaskSimpleFightingControl5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleFightCtrl@@UAEI@Z
+dd offset _ZNK26CTaskSimpleFightingControl11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z
-dd offset ?processPed@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@@Z
+dd offset _ZN26CTaskSimpleFightingControl13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN26CTaskSimpleFightingControl10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 _ZTV17CTaskSimpleUseGun:
 dd offset _ZN17CTaskSimpleUseGunD0Ev
@@ -7405,15 +7405,15 @@ db 043h,054h,061h,073h,06Bh,053h,069h,06Dh,070h,06Ch,065h,055h,073h,065h,047h,07
 db 06Eh,00h,00h,00h
 aTaskusegun:
 db 054h,061h,073h,06Bh,055h,073h,065h,047h,075h,06Eh,00h,00h
-??_7CTaskSimpleGunCtrl@@6B@:
-dd offset ??_GCTaskSimpleGunCtrl@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleGunCtrl@@UAEPAVCTask@@@Z
+_ZTV21CTaskSimpleGunControl:
+dd offset _ZN21CTaskSimpleGunControlD0Ev
+dd offset _ZNK21CTaskSimpleGunControl5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleGunCtrl@@UAEI@Z
+dd offset _ZNK21CTaskSimpleGunControl11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z
-dd offset ?processPed@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@@Z
+dd offset _ZN21CTaskSimpleGunControl13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN21CTaskSimpleGunControl10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 _ZTV26CTaskSimpleThrowProjectile:
 dd offset _ZN26CTaskSimpleThrowProjectileD0Ev

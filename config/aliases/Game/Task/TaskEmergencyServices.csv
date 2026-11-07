@@ -12,7 +12,7 @@ name,label
 ??0CTaskSimpleAchieveHeading@@QAE@MMM@Z,CTaskSimpleMoveAchieveHeading__ctor
 ??0CTaskSimpleCarDrive@@QAE@PAVCVehicle@@PAVCTaskUtilityLineUpPedWithCar@@_N@Z,_ZN19CTaskSimpleCarDriveC2EP8CVehicleP28CTaskUtilityLineUpPedWithCarb
 ??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z,_ZN24CTaskSimpleCarDriveTimedC2EP8CVehiclei
-??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,_ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 ??0CTaskSimpleRunTimedAnim@@QAE@W4AssocGroupId@@W4AnimationId@@MMHHPBD_N@Z,_ZN23CTaskSimpleRunTimedAnimC2E12AssocGroupId11AnimationIdffiiPKcb
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CEventRevived@@UAE@XZ,_CEvent_85B030__destructor
