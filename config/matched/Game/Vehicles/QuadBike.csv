@@ -1,0 +1,12 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6cdc30,src/Game/Vehicles/QuadBike.cpp,??1CQuadBike@@UAE@XZ,matching,96,90,848610,32,cc,848610
+6cdc90,src/Game/Vehicles/QuadBike.cpp,?GetRideAnimData@CQuadBike@@UAEPAVCRideAnimData@@XZ,matching,16,90,,,,
+6cdca0,src/Game/Vehicles/QuadBike.cpp,?SetupSuspensionLines@CQuadBike@@UAEXXZ,matching,16,90,,,,
+6cdcb0,src/Game/Vehicles/QuadBike.cpp,?ResetSuspension@CQuadBike@@UAEXXZ,matching,16,90,,,,
+6ce270,src/Game/Vehicles/QuadBike.cpp,?ProcessSuspension@CQuadBike@@UAEXXZ,matching,16,90,,,,
+6ce280,src/Game/Vehicles/QuadBike.cpp,?ProcessDrivingAnims@CQuadBike@@UAEXPAVCPed@@E@Z,matching,48,90,,,,
+6ce2b0,src/Game/Vehicles/QuadBike.cpp,?Fix@CQuadBike@@UAEXXZ,matching,144,90,,,,
+6ce340,src/Game/Vehicles/QuadBike.cpp,?SetupDamageAfterLoad@CQuadBike@@UAEXXZ,matching,48,90,,,,
+6ce370,src/Game/Vehicles/QuadBike.cpp,??0CQuadBike@@QAE@HE@Z,matching,208,90,848630,32,90,848630
+6ce440,src/Game/Vehicles/QuadBike.cpp,??_GCQuadBike@@UAEPAXI@Z,matching,32,90,,,,
+6cead0,src/Game/Vehicles/QuadBike.cpp,?PreRender@CQuadBike@@UAEXXZ,matching,576,90,848650,32,cc,848650

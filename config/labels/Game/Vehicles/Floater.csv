@@ -1,5 +1,6 @@
 label,base,offset
 CPlaceable__getTopVector,__placed_f41ccb0,0
+CVector__InvertVec,__placed_f420820,0
 _ZN9cBuoyancy12PreCalcSetupEP9CPhysicalf,__placed_f6c2b90,0
 _ZN9cBuoyancy15ProcessBuoyancyEP9CPhysicalfP7CVectorS3_,__placed_f6c3ef0,0
 _ZN9cBuoyancy17CalcBuoyancyForceEP9CPhysicalP7CVectorS3_,__placed_f6c2750,0

@@ -12,4 +12,5 @@ _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
 __real@358637bd,unk_858c18
 __real@38d1b717,unk_858fc4
+__real@3d23d70a,unk_858cec
 __real@3f800000,fOne

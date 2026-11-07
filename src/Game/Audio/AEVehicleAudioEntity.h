@@ -1,0 +1,33 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "AEAudioEntity.h"
+#include "AEBasicDefinitions.h"
+
+class CVehicle;
+struct tVehicleAudioSettings;
+
+// 0x24c bytes: what's between CPhysical and pHandling in CVehicle
+class CAEVehicleAudioEntity : public CAEAudioEntity
+{
+    uint8 _pad[0x86 - sizeof(CAEAudioEntity)];  // not declared yet
+
+public:
+    // m_VehicleAudioSetting's, as tVehicleAudioSettings isn't declared here yet
+    UInt8 BassSetting;  // 0x86
+private:
+    uint8 _pad87[0x13];  // 0x87: not declared yet
+
+public:
+    UInt8 RadioStation;  // 0x9a
+    UInt8 RadioType;  // 0x9b
+private:
+    uint8 _pad9c[0x24c - 0x9c];  // 0x9c: not declared yet
+
+public:
+    static CVehicle *s_pPlayerAttachedForRadio;
+    static void DisableHelicoptors();
+    static void EnableHelicoptors();
+    void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
+    static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();
+};

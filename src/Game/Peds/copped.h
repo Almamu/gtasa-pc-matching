@@ -4,6 +4,11 @@
 #include "Ped.h"
 
 // 0x7c4 bytes, the ped pool's stride: the ped pool's storage is sized by CCopPed (Pools.h)
+enum eCopType
+{
+    COPTYPE_NORMAL,
+};
+
 class CCopPed : public CPed
 {
 public:
@@ -19,6 +24,7 @@ protected:
     uint8 _pad7c1[0x3];
 
 public:
+    CCopPed(eCopType);
     virtual ~CCopPed();  // vtable 0
     virtual void ProcessControl();  // vtable 10
     void SetPartner(CCopPed *pPed);

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern _ZN13CCarEnterExit22IsPlayerToQuitCarEnterERK4CPedRK8CVehicleiP5CTask:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern unk_86f140:byte
@@ -74,7 +74,7 @@ call dword ptr [edx + 010h]
 cmp eax, 0389h
 jne short loc_6543fd
 lea ecx, [esi + 024h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_6543fd
 loc_6543f8:

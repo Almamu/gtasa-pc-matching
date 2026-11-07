@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??_7CTaskSimpleStandStill@@6B@:byte
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern TheCamera:byte
 extern _ZN10CPlayerPed17ClearWeaponTargetEv:near
 extern _ZN11CTaskSimpleC2Ev:near
@@ -84,7 +84,7 @@ mov dword ptr [esp + 024h], 041000000h
 push esi
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 034h], ebx
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 push 020h
 call near ptr _ZN5CTasknwEj
 add esp, 4

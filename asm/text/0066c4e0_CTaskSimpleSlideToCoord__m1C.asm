@@ -4,8 +4,8 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleRunNamedAnim@@UAE_NPAVCPed@@@Z:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN23CTaskSimpleRunNamedAnim10ProcessPedEP4CPed:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN8CGeneral16LimitRadianAngleEf:near
@@ -43,7 +43,7 @@ mov edi, dword ptr [esp + 048h]
 mov byte ptr [esp + 0Bh], 1
 je short loc_66c515
 push edi
-call near ptr ?processPed@CTaskSimpleRunNamedAnim@@UAE_NPAVCPed@@@Z
+call near ptr _ZN23CTaskSimpleRunNamedAnim10ProcessPedEP4CPed
 mov byte ptr [esp + 0Bh], al
 loc_66c515:
 cmp dword ptr [esi + 07Ch], -1
@@ -74,7 +74,7 @@ call near ptr _ZN21CTaskSimpleStandStillC2Eibbf
 push edi
 lea ecx, [esp + 01Ch]
 mov dword ptr [esp + 044h], 0
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 mov ecx, edi
 call near ptr _ZNK4CPed8IsPlayerEv
 test al, al

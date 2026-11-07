@@ -60,9 +60,17 @@ public:
     CObject::CObjectFlags m_nObjectFlags;  // 0x140
     Bool8 CanBeDeleted();
     uint8 m_nCollisionDamageEffect;  // 0x144
-    uint8 _pad145[0x1b];  // 0x145: not declared yet
+    UInt8 m_nStoredCollisionDamageEffect;  // 0x145
+    UInt8 KeepieUppyCounter;  // 0x146
+    Int8 m_Garage;  // 0x147
+    uint8 _pad148[0x8];  // 0x148: not declared yet
+    UInt32 m_nEndOfLifeTime;  // 0x150
+    uint8 _pad154[0xc];  // 0x154: not declared yet
     CObjectInfo *m_pObjectInfo;  // 0x160
-    uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
+    class CFire *m_pFire;  // 0x164
+    uint8 _pad168[0x8];  // 0x168: not declared yet
+    CDummyObject *m_pRelatedDummy;  // 0x170
+    uint8 _pad174[0x8];  // 0x174: not declared yet
 
     static int16 nNoTempObjects;
 
@@ -71,6 +79,7 @@ public:
     static void *operator new(size_t nSize);
     virtual ~CObject();  // vtable 0
     static CObject *Create(CDummyObject *pDummyObject);
+    void ProcessGarageDoorBehaviour();
     void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }
     static void operator delete(void *pVoid);
     virtual bool SetupLighting();  // vtable 19

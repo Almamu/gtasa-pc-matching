@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CVector__Add:near
 extern CVector__MagnitudeSqr:near
 extern CVector__Scale_0:near
@@ -216,7 +216,7 @@ mov ebp, eax
 test ebp, ebp
 je near ptr loc_672425
 lea ecx, [esi + 04Ch]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je near ptr loc_672425
 push ebp
@@ -285,7 +285,7 @@ test ah, 041h
 je near ptr loc_672306
 lea ebp, [esi + 040h]
 mov ecx, ebp
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je near ptr loc_672512
 mov edx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]

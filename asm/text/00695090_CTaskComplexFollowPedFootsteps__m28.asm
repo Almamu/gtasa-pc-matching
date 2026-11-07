@@ -23,7 +23,7 @@ extern unk_870c20:byte
 extern unk_870c24:byte
 extern unk_870c2c:byte
 extern unk_870c38:byte
-public CTaskComplexFollowPedFootsteps__m28
+public _ZN30CTaskComplexFollowPedFootsteps14ControlSubTaskEP4CPed
 public loc_6950e4
 public loc_6950f6
 public loc_695100
@@ -60,7 +60,7 @@ public loc_695599
 public loc_6955a2
 public loc_6955bf
 .text segment byte public use32 'CODE'
-CTaskComplexFollowPedFootsteps__m28:
+_ZN30CTaskComplexFollowPedFootsteps14ControlSubTaskEP4CPed:
 sub esp, 048h
 push ebx
 push ebp
