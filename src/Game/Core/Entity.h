@@ -108,6 +108,8 @@ public:
     virtual void Add();  // vtable 2
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
+    // Android has it in CPlaceable, as an inline that PC does not inline: the label here says CEntity
+    void SetOrientation(float ax, float ay, float az);
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
@@ -176,6 +178,8 @@ public:
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
+    void SetType(int32 nType) { m_info.nType = nType; }
+    bool IsVisible();
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
@@ -191,6 +195,8 @@ public:
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    int32 GetLodIndex() { return (int32)m_pLod; }
+    void AddLodChild() { numLodChildren++; }
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }

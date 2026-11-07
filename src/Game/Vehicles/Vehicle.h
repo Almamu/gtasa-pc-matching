@@ -178,7 +178,9 @@ public:
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
     uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
-    uint8 _pad578[0x18];  // 0x578: not declared yet
+    uint8 _pad578[0x4];  // 0x578: not declared yet
+    class FxSystem_c *m_fxSysEngFire;  // 0x57c
+    uint8 _pad580[0x10];  // 0x580: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
@@ -257,6 +259,8 @@ public:
     Bool8 IsLawEnforcementVehicle() const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
+    int GetPlaneNumGuns();
+    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
     bool8 CarHasRoof() const;

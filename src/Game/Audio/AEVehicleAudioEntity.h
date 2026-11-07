@@ -29,5 +29,6 @@ public:
     static void DisableHelicoptors();
     static void EnableHelicoptors();
     void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
+    void Terminate();
     static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();
 };

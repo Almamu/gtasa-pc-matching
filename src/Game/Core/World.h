@@ -8,6 +8,7 @@
 
 class CColPoint;
 class CEntity;
+class CPtrListDoubleLink;
 class CStoredCollPoly;
 
 class CWorld
@@ -75,6 +76,7 @@ public:
     static float FindGroundZForCoord(float x, float y);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
     static uint32 ms_iProcessLineNumCrossings;
+    static CPtrListDoubleLink ms_listObjectsWithControlCode;
     static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
                                            bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
                                            bool bSeeThroughStuff);

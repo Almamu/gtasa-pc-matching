@@ -7,10 +7,13 @@
 #define MI_IS_UPGRADE 0x8000
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
+#define MI_ATOMIC_TREE 1
+#define MI_ATOMIC_PALMTREE 2
 #define MI_ATOMIC_CODEGLASS 4
 #define MI_ATOMIC_ARTISTGLASS 5
 #define MI_ATOMIC_TAG 6
 #define MI_ATOMIC_GARAGEDOOR 7
+#define MI_ATOMIC_NO_COVER 11
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
@@ -35,6 +38,16 @@ public:
     uint32 GetIsArtistGlass() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetIsTree() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsPalmTree() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_PALMTREE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetIsAnyTree() const { return GetIsTree() || GetIsPalmTree(); }
+    uint32 GetDoesNotProvideCover() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsGarageDoor() const

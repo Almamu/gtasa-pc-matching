@@ -203,6 +203,10 @@ public:
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
 {
 public:
-    CTaskSimpleHandsUp(const int iDuration);
+    CTaskSimpleHandsUp(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)142, 4.0f, -4.0f, iDuration,
+                                  CTaskTypes::TASK_SIMPLE_HANDS_UP, "HandsUp", false)
+    {
+    }
     virtual CTask *Clone() const;
 };

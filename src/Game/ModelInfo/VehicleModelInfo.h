@@ -69,6 +69,7 @@ public:
     int16 m_upgradeModels[18];  // 0x2d6
 
     int16 GetHandlingId() const { return m_handlingId; }
+    void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }

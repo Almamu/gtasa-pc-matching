@@ -8,6 +8,7 @@ class CTaskTypes
 public:
     enum
     {
+        TASK_COMPLEX_PRESENT_ID_TO_COP = 106,
         TASK_NONE = 200,
         TASK_SIMPLE_UNINTERRUPTABLE = 201,
         TASK_SIMPLE_PAUSE = 202,
