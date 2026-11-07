@@ -1,6 +1,6 @@
 # 2026-11-07: FileLoader_overlay.cpp (#152)
 
-**Done:** 50 of the chunk's 64 functions match and one is a draft. The 5b3660-5b9390 range is its own unit, as Android
+**Done:** 47 of the chunk's 64 functions match and one is a draft. The 5b3660-5b9390 range is its own unit, as Android
 has `FileLoader_overlay.cpp` beside `FileLoader.cpp`: it's `src/Game/Core/FileLoader_overlay.cpp`. The four functions in
 536f80-538090 (both `LoadLine`s, `LoadAtomicFile2Return` and `LoadObjectInstance(CFileObjectInstance *, const char *)`)
 are FileLoader.cpp's, and went there. `LinkLods` is Android's static `AddBuildingInstancesToWorld` (`LoadScene` is its
