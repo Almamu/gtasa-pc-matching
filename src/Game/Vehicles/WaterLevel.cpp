@@ -1,14 +1,18 @@
 #include "WaterLevel.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
+#include "../Peds/PlayerPed.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/worldscan.h"
@@ -37,6 +41,10 @@ Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldX[70];
 Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldY[70];
 Int32 CWaterLevel::m_nWaterConfiguration;
 UInt32 CWaterLevel::m_nWaterTimeOffset;
+bool CWaterLevel::m_bWaterFog = true;
+bool CWaterLevel::m_bWaterFogScript = true;
+float CWaterLevel::m_fWaterFogHeight = 12.0f;
+CWaterLevel::waterFog CWaterLevel::ms_WaterFog;
 
 extern "C"
 {
@@ -1163,4 +1171,140 @@ bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ
     }
 
     return false;
+}
+
+bool CWaterLevel::GetGroundLevel(const CVector &pos, float *groundZ, ColData *pColData, float H)
+{
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+
+    if (CWorld::ProcessVerticalLine(pos + CVector(0.0f, 0.0f, H), -H, TestColPoint, TestEntity, true, false, false,
+                                    false, true, false, NULL))
+    {
+        *groundZ = TestColPoint.GetPosition().z;
+
+        if (pColData)
+        {
+            pColData->m_nSurfaceType = TestColPoint.GetSurfaceTypeB();
+            pColData->m_nPieceType = TestColPoint.GetPieceTypeB();
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+bool CWaterLevel::GetGroundLevel_WS(const CVector &pos, float *groundZ, ColData *pColData, float H)
+{
+    if (IsLocationOutOfWorldBounds_WS(pos, 0))
+    {
+        return false;
+    }
+
+    return GetGroundLevel(pos, groundZ, pColData, H);
+}
+
+bool CWaterLevel::GetWaterDepth(const CVector &pos, float *pWaterDepth, float *pWaterZ, float *pGroundZ)
+{
+    float waterZ, groundZ;
+
+    if (GetWaterLevelNoWaves(pos.x, pos.y, pos.z, &waterZ, NULL, NULL))
+    {
+        if (!GetGroundLevel(pos, &groundZ, NULL, 30.0f))
+        {
+            groundZ = -100.0f;
+        }
+
+        if (pWaterDepth)
+        {
+            *pWaterDepth = waterZ - groundZ;
+        }
+
+        if (pWaterZ)
+        {
+            *pWaterZ = waterZ;
+        }
+
+        if (pGroundZ)
+        {
+            *pGroundZ = groundZ;
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+static Int32 gWaterFogIndex;
+static bool gbPlayerIsInsideWaterFog;
+static float fWaterFogInsideFader;
+static float fWaterFogVolumeLeaveFadeWaitTimer;
+
+void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
+{
+    if (!m_bWaterFog)
+        return;
+
+    if (gWaterFogIndex >= 70)
+        return;
+
+    CVector posPlayer = FindPlayerCoors(-1);
+
+    float z;
+    float bigWaves, smallWaves;
+    bool ok = GetWaterLevelNoWaves(minX, minY, 0.0f, &z, &bigWaves, &smallWaves);
+
+    if (!ok)
+    {
+        z = 0.0f;
+    }
+    else if (bigWaves == 0.0f && smallWaves == 0.0f)
+    {
+        return;
+    }
+
+    Int32 case3 = 0;
+    Int32 case1 = 0;
+    Int32 case2 = 0;
+
+    if (posPlayer.z < z + m_fWaterFogHeight)
+        case3 = 1;
+    if (posPlayer.x >= minX && posPlayer.x <= maxX)
+        case1 = 1;
+    if (posPlayer.y >= minY && posPlayer.y <= maxY)
+        case2 = 1;
+
+    if (case2 + case1 + case3 == 3)
+    {
+        gbPlayerIsInsideWaterFog = true;
+    }
+
+    ms_WaterFog.minX[gWaterFogIndex] = minX;
+    ms_WaterFog.minY[gWaterFogIndex] = minY;
+    ms_WaterFog.maxX[gWaterFogIndex] = maxX;
+    ms_WaterFog.maxY[gWaterFogIndex] = maxY;
+    ms_WaterFog.z[gWaterFogIndex] = z;
+    gWaterFogIndex++;
+}
+
+void CWaterLevel::RenderShipsOnHorizon()
+{
+}
+
+void CWaterLevel::HandleBeachToysStuff()
+{
+    CVector PlayerPos = FindPlayerPed(-1)->GetPosition();
+
+    static CVector prevBeachBallCreatedPos = PlayerPos;
+}
+
+void CWaterLevel::RenderTransparentWater()
+{
+    if (!CGame::CanSeeWaterFromCurrArea())
+    {
+        return;
+    }
+
 }

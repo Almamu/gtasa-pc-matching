@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Collision/ColData.h"
 
 class CVector;
 class CVector2D;
@@ -235,7 +236,10 @@ public:
     static void RenderShipsOnHorizon();
     static void HandleBeachToysStuff();
     static CObject *CreateBeachToy(const CVector &pos, eBeachToy beachToy);
+    static bool GetGroundLevel(const CVector &pos, float *groundZ, ColData *pColData, float H);
+    static bool GetGroundLevel_WS(const CVector &pos, float *groundZ, ColData *pColData, float H);
     static bool IsLocationOutOfWorldBounds_WS(const CVector &pos, int32 nBorderValue);
+    static bool GetWaterDepth(const CVector &pos, float *pWaterDepth, float *pWaterZ, float *pGroundZ);
     static void SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY);
     static void RenderWaterFog();
 };
