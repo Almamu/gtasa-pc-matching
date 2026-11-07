@@ -15,7 +15,7 @@ extern CTheZones__FindZoneByLabelAndReturnIndex:near
 extern CVector__Magnitude:near
 extern CVehicle__GetExtraPartsAngle:near
 extern CVehicle__GetRandomPassenger:near
-extern GangsControlTheStreets:byte
+extern _ZN11CPopulation30m_bOnlyCreateRandomGangMembersE:byte
 extern ScriptParams:byte
 extern TheCamera:byte
 extern ThePaths:byte
@@ -1078,7 +1078,7 @@ call near ptr _ZN14CRunningScript17CollectParametersEs
 mov eax, dword ptr ds:[ScriptParams]
 test eax, eax
 sete al
-mov byte ptr ds:[GangsControlTheStreets], al
+mov byte ptr ds:[_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE], al
 xor al, al
 jmp near ptr loc_479ade
 @@opcode_0984:

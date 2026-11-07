@@ -77,6 +77,15 @@ public:
     int32 GetNumberOfFrames() { return m_numFrames; }
     // The inline body isn't in the DWARF; from its users (IKChain_c::Init)
     AnimBlendFrameData *GetFrameDataArray() { return m_pFrameDataArray; }
+    void SetVelocityPtr(float *pVelocity) { m_pExtractedVelocity = pVelocity; }
+    // its one user (CCutsceneObject::SetModelIndex) sets the first frame's 0x10 flag; the clearing branch is unconfirmed
+    void SetExtract3dVelocity(bool extract)
+    {
+        if (extract)
+            m_pFrameDataArray[0].Flags |= 0x10;
+        else
+            m_pFrameDataArray[0].Flags &= ~0x10;
+    }
     void ForAllFrames(AnimBlendFrameCallback cb, void *pData);
     void LoadFramesIntoSPR();
     void ForAllFramesInSPR(AnimBlendFrameCallback cb, void *pData, uint32 addr);

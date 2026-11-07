@@ -9,4 +9,12 @@ public:
     float top;
     float right;
     float bottom;
+
+    // the body is from its inlined copy in CQuadTreeNode::InSector
+    bool DoesIntersect(const CRect &r) const
+    {
+        if (left > r.right || right < r.left || bottom > r.top || top < r.bottom)
+            return false;
+        return true;
+    }
 };

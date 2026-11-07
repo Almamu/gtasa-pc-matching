@@ -12,12 +12,16 @@ class CStoredCollPoly;
 class CWorld
 {
 public:
+    static void FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
+                                            CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                            bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                     bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);
+    static void Remove(CEntity *pEntity);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static int SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp);

@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?removeSearchlight@CTheScripts@@QAEXI@Z:near
 extern AudioEngine:byte
 extern CScriptEngine__cleanUpThisObject:near
-extern GangsControlTheStreets:byte
+extern _ZN11CPopulation30m_bOnlyCreateRandomGangMembersE:byte
 extern TheCamera:byte
 extern ThePaths:byte
 extern _Z13FindPlayerPedi:near
@@ -238,7 +238,7 @@ mov byte ptr ds:[_ZN9CGangWars32bCanTriggerGangWarWhenOnAMissionE], bl
 call near ptr _ZN9CGangWars34ClearSpecificZonesToTriggerGangWarEv
 push 1
 mov byte ptr ds:[_ZN11CPopulation30m_bDontCreateRandomGangMembersE], bl
-mov byte ptr ds:[GangsControlTheStreets], bl
+mov byte ptr ds:[_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE], bl
 mov byte ptr ds:[_ZN11CPopulation23m_bDontCreateRandomCopsE], bl
 mov byte ptr ds:[_ZN8CGarages10NoRespraysE], bl
 call near ptr _ZN8CGarages22AllRespraysCloseOrOpenEb
