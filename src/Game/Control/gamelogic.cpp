@@ -449,9 +449,7 @@ bool CGameLogic::IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVec
     return DotPr > 0.0f;
 }
 
-#ifdef NONMATCHING
-// the original ends in cmp ecx, [Players]; setne al, where this has xor ecx, ecx; setne cl; mov al, cl
-bool CGameLogic::IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed)
+Bool8 CGameLogic::IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed)
 {
     if (IsCoopGameGoingOn())
     {
@@ -463,7 +461,6 @@ bool CGameLogic::IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed)
 
     return false;
 }
-#endif
 
 void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
                            bool bScriptToFinish)

@@ -33,7 +33,7 @@ public:
     static void ForceDeathRestart();
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);
-    static bool IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed);
+    static Bool8 IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed);
     static Bool IsCoopGameGoingOn();
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();
