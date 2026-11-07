@@ -48,6 +48,9 @@ public:
     public:
         CVector m_positions[15];
         UpgradePosnDesc m_upgrades[18];
+        RpAtomic *m_pXtraAtomic[6];  // 0x2f4
+        int8 m_numXtraAtomics;  // 0x30c
+        uint32 m_nFlagDamageModelsAvailable;  // 0x310
     };
 
     uint8 _pad20[0x24 - sizeof(CBaseModelInfo)];  // not declared yet
@@ -104,6 +107,12 @@ public:
         return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
+    bool IsCompDamageModelAvailable(uint32 nCompIndex)
+    {
+        return (m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex)) != 0;
+    }
+    static RwObject *SetAtomicFlagCB(RwObject *pObj, void *pData);
+    static RwObject *ClearAtomicFlagCB(RwObject *pObj, void *pData);
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }

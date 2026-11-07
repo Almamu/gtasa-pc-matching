@@ -97,6 +97,7 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static float ms_fRailTrackResistance;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
@@ -401,4 +402,6 @@ public:
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
     }
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
+    void RemoveUpgrade(int32 nUpgrade);
+    Bool8 CanDoorsBeDamaged() const;
 };
