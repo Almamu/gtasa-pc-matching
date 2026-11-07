@@ -93,6 +93,10 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
         m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
 }
 
+#ifdef NONMATCHING
+// Only register allocation differs: the original keeps iPriority in ebp, this in edi, pPed in ebx and pEvent in esi
+// (pushing ebp and edi on entry), where this picks ebx, ebp, edi and esi. The negated dot product, testing the fighting
+// task before the secondary one and an else-if chain for the priorities don't change it.
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_LEISURE)
@@ -125,6 +129,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
         return pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(pPed, iPriority, pEvent);
     return true;
 }
+#endif
 
 bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 {
@@ -3262,6 +3267,263 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
         pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
     return pFirstSubTask;
 }
+
+#ifdef NONMATCHING
+// 36 bytes short (0xb2c against 0xb50), the compare tree and cases otherwise in the original's order: the original
+// threads bNeedToMoveInCloser into each case, so every case that leaves it false ends with its own
+// `mov [esi + 58h], 0` and jumps to the shared return (and the seek-after-a-blocked-line case tests and sets the time
+// itself), where this joins them all at one test of the flag. The TASK_FINISHED case and the untested cover
+// coordinates (as in CreateFirstSubTask) got it this far.
+CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pTargetPed == NULL)
+        return NULL;
+    CTask *p = NULL;
+    bool bPlayerHasRangeWeapon = !m_pTargetPed->GetWeapon()->IsTypeMelee();
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+    float WeaponRange = pWeaponInfo->GetTargetRange();
+    float CurrentDist = (m_pTargetPed->GetPosition() - pPed->GetPosition()).Magnitude();
+    bool bLOSBlocked = false;
+    bool bNeedToMoveInCloser = false;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING:
+    case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
+    case CTaskTypes::TASK_SIMPLE_THROW_CTRL:
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+        {
+            float SeekDist;
+            if (CurrentDist < 3.0f)
+                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+            else if (CurrentDist > MIN(WeaponRange * 0.8f, 23.0f))
+            {
+                if (!pPed->m_nPedFlags.bKindaStayInSamePlace)
+                {
+                    SeekDist = MIN(WeaponRange * 0.6f, 20.0f);
+                    p = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, SeekDist,
+                                                       TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                       TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                       true, true);
+                }
+            }
+            else
+            {
+                if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GUN_CTRL &&
+                    ((CTaskSimpleGunControl *)m_pSubTask)->IsLineOfSightBlocked() &&
+                    !pPed->m_nPedFlags.bStayInSamePlace && !pPed->m_nPedFlags.bKindaStayInSamePlace)
+                {
+                    pPed->Say(CONTEXT_GLOBAL_MOVE_IN, 0, 1.0f, false, false, false);
+                    p = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, 2.0f, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance, TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
+                }
+                else if (bPlayerHasRangeWeapon)
+                {
+                    if (pPed->m_pCoverPoint && CCover::DoesCoverPointStillProvideCover(
+                                                   pPed->m_pCoverPoint, m_pTargetPed->GetPosition()))
+                    {
+                        CVector CoverCoors;
+                        if (CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed, m_pTargetPed->GetPosition(),
+                                                              CoverCoors))
+                        {
+                            if ((pPed->GetPosition() - CoverCoors).Magnitude2D() < 0.75f)
+                            {
+                                if (pPed->m_pCoverPoint->m_Usage == CCoverPoint::COVUSE_LOWCOVER)
+                                {
+                                    if (CurrentDist < 12.0f && !pPed->m_nPedFlags.bNotAllowedToDuck)
+                                    {
+                                        if ((CGeneral::GetRandomNumber() & 3) == 0 &&
+                                            pPed->GetPedIntelligence()->GetTaskSecondaryDuck() == NULL)
+                                        {
+                                            pPed->Say(CONTEXT_GLOBAL_DUCK, 0, 1.0f, false, false, false);
+                                            p = new CTaskSimpleDuck(DUCK_STANDALONE, 2500, -1);
+                                        }
+                                    }
+                                }
+                                else if ((CGeneral::GetRandomNumber() & 1) == 0)
+                                {
+                                    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_THROW))
+                                    {
+                                        p = new CTaskSimpleGunControl(m_pTargetPed, NULL, NULL,
+                                                                      FTASK_FIRE_RANDOM_BURSTS, 5, -1);
+                                        ((CTaskSimpleGunControl *)p)->SetAimImmediate(m_bAimImmediate);
+                                        m_bAimImmediate = false;
+                                        m_nShootTimer = CTimer::GetTimeInMilliseconds() + 5000;
+                                        m_nLastAttackTime = CTimer::GetTimeInMilliseconds();
+                                        m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + 2500;
+                                        m_StrafeDirection = STRAFEDIR_RIGHT;
+                                        m_bStrafeBack = true;
+                                        if (pPed->m_pCoverPoint->m_Usage == CCoverPoint::COVUSE_WALLTOLEFT)
+                                            m_StrafeDirection = STRAFEDIR_LEFT;
+                                        pPed->GetPedIntelligence()->ClearTaskDuckSecondary();
+                                    }
+                                }
+                            }
+                            if (p == NULL)
+                                pPed->ReleaseCoverPoint();
+                        }
+                    }
+                }
+                if (p == NULL && m_nCompetence > CTaskComplexKillPedOnFoot::COMPETENCE_CRAP && CurrentDist > 6.0f &&
+                    bPlayerHasRangeWeapon)
+                {
+                    if (CGeneral::GetRandomNumber() & 1)
+                    {
+                        pPed->ReleaseCoverPoint();
+                        pPed->m_pCoverPoint = CCover::FindAndReserveCoverPoint(
+                            pPed, m_pTargetPed->GetPosition(),
+                            m_nCompetence == CTaskComplexKillPedOnFoot::COMPETENCE_GOOD);
+                        if (pPed->m_pCoverPoint)
+                        {
+                            CVector CoverCoors;
+                            // unlike Android, the original doesn't test whether the cover point gave coordinates
+                            CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed, m_pTargetPed->GetPosition(),
+                                                              CoverCoors);
+                            CoverCoors.z += 1.0f;
+                            if ((CoverCoors - m_pTargetPed->GetPosition()).Magnitude2D() < WeaponRange * 0.75f &&
+                                CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false,
+                                                              false, false, false))
+                            {
+                                if (CPedGroups::GetPedsGroup(pPed))
+                                    pPed->Say(CONTEXT_GLOBAL_COVER_ME, 0, 1.0f, false, false, false);
+                                pPed->GetPedIntelligence()->SetTaskDuckSecondary(6000);
+                                p = new CTaskSimpleGoToPoint(PEDMOVE_RUN, CoverCoors, 0.5f, true, false);
+                            }
+                            else
+                                pPed->ReleaseCoverPoint();
+                        }
+                    }
+                }
+                if (p == NULL)
+                {
+                    if (CurrentDist > 10.0f)
+                    {
+                        switch (CGeneral::GetRandomNumber() & 3)
+                        {
+                        case 0:
+                            if (!pPed->m_nPedFlags.bKindaStayInSamePlace)
+                            {
+                                SeekDist = CurrentDist - 4.0f;
+                                pPed->Say(CONTEXT_GLOBAL_MOVE_IN, 0, 1.0f, false, false, false);
+                                p = new TTaskComplexSeekEntityStandard(
+                                    m_pTargetPed, 50000, 1000, SeekDist, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance, TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
+                            }
+                            break;
+                        case 1:
+                            if (!pPed->m_nPedFlags.bKindaStayInSamePlace)
+                            {
+                                m_StrafeDirection = STRAFEDIR_FORWARD;
+                                m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + 2000;
+                                m_bStrafeBack = false;
+                            }
+                            break;
+                        }
+                    }
+                    if (CurrentDist > 5.0f && (CGeneral::GetRandomNumber() & 3) == 0)
+                    {
+                        m_StrafeDirection = STRAFEDIR_LEFT;
+                        if (CGeneral::GetRandomNumber() & 1)
+                            m_StrafeDirection = STRAFEDIR_RIGHT;
+                        CVector VecStart = pPed->GetPosition();
+                        CVector VecEnd = pPed->GetMatrix().GetRight() * 2.5f;
+                        if (m_StrafeDirection == STRAFEDIR_RIGHT)
+                        {
+                            VecEnd = VecStart + VecEnd;
+                            if (!CWorld::GetIsLineOfSightClear(VecStart, VecEnd, true, true, false, true, false, false,
+                                                               false))
+                                m_StrafeDirection = STRAFEDIR_LEFT;
+                        }
+                        else
+                        {
+                            VecEnd = VecStart - VecEnd;
+                            if (!CWorld::GetIsLineOfSightClear(VecStart, VecEnd, true, true, false, true, false, false,
+                                                               false))
+                                m_StrafeDirection = STRAFEDIR_RIGHT;
+                        }
+                        m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + 2000;
+                        m_bStrafeBack = false;
+                    }
+                    if (p == NULL)
+                    {
+                        if (LineOfSightClearForAttack(pPed))
+                            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+                        else if ((CGeneral::GetRandomNumber() & 3) == 0)
+                        {
+                            m_StrafeDirection = CGeneral::GetRandomNumber() < RAND_MAX / 2;  // GetRandomTrueFalse, which cl calls here: STRAFEDIR_LEFT or _RIGHT
+                            m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + 2000;
+                            m_bStrafeBack = false;
+                        }
+                    }
+                }
+            }
+        }
+        if (p == NULL)
+        {
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+            m_nLastAttackTime = CTimer::GetTimeInMilliseconds();
+        }
+        if ((CGeneral::GetRandomNumber() & 1) && m_nCompetence > CTaskComplexKillPedOnFoot::COMPETENCE_CRAP &&
+            !pPed->m_nPedFlags.bNotAllowedToDuck &&
+            !(pPed->m_pCoverPoint && (pPed->m_pCoverPoint->m_Usage == CCoverPoint::COVUSE_WALLTOLEFT ||
+                                      pPed->m_pCoverPoint->m_Usage == CCoverPoint::COVUSE_WALLTORIGHT)))
+            pPed->GetPedIntelligence()->SetTaskDuckSecondary(6000);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        if (!pPed->m_nPedFlags.bStayInSamePlace && !pPed->m_nPedFlags.bKindaStayInSamePlace)
+        {
+            pPed->Say(CONTEXT_GLOBAL_MOVE_IN, 0, 1.0f, false, false, false);
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+            bNeedToMoveInCloser = true;
+        }
+        else
+        {
+            CWeaponInfo *pWeaponInfo =
+                CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+            CVector vecToTarget = m_pTargetPed->GetPosition() - pPed->GetPosition();
+            if (vecToTarget.MagnitudeSqr() < pWeaponInfo->GetTargetRange() * pWeaponInfo->GetTargetRange() &&
+                LineOfSightClearForAttack(pPed))
+                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+            else
+                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        if (LineOfSightClearForAttack(pPed))
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        else
+        {
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+            bNeedToMoveInCloser = true;
+        }
+        break;
+    case CTaskTypes::TASK_SIMPLE_DUCK:
+        if (LineOfSightClearForAttack(pPed))
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        pPed->m_nPedFlags.bIsDucking = false;
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        if (LineOfSightClearForAttack(pPed))
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    // not in Android: the original's compare tree has a TASK_FINISHED case above TASK_SIMPLE_THROW_CTRL
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    if (bNeedToMoveInCloser)
+    {
+        if (m_iNeedToMoveInCloserTime == 0)
+            m_iNeedToMoveInCloserTime = CTimer::GetTimeInMilliseconds();
+    }
+    else
+        m_iNeedToMoveInCloserTime = 0;
+    return p;
+}
+#endif
 
 CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
 {
