@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN19CPedGroupMembership12RemoveMemberEi:near
-extern g_pedGroups:byte
+extern _ZN10CPedGroups20ScriptReferenceIndexE:byte
 extern sub_5f7350:near
 extern unk_c098e0:byte
 extern unk_c09928:byte
@@ -46,7 +46,7 @@ lea ecx, [edi + 028h]
 call near ptr sub_5f7350
 mov byte ptr [edi + 02C8h], 0
 loc_5fb90c:
-mov word ptr [ebx*2 + g_pedGroups], 1
+mov word ptr [ebx*2 + _ZN10CPedGroups20ScriptReferenceIndexE], 1
 add edi, 02D4h
 inc ebx
 cmp edi, offset unk_c0afc8

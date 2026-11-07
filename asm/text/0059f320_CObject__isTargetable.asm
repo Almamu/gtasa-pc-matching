@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CObject__isTargetable
+public _ZN7CObject14CanBeTargettedEv
 .text segment byte public use32 'CODE'
-CObject__isTargetable:
+_ZN7CObject14CanBeTargettedEv:
 mov eax, dword ptr [ecx + 0140h]
 shr eax, 9
 and al, 1

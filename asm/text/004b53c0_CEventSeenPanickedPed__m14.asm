@@ -9,6 +9,7 @@ extern _ZNK4CPed8IsPlayerEv:near
 extern dummy_4B8CA0:near
 extern unk_858628:byte
 public CEventSeenPanickedPed__m14
+public _ZNK21CEventSeenPanickedPed10AffectsPedEv
 public loc_4b5411
 public loc_4b5414
 public loc_4b5420
@@ -17,6 +18,7 @@ public loc_4b5451
 public loc_4b545b
 .text segment byte public use32 'CODE'
 CEventSeenPanickedPed__m14:
+_ZNK21CEventSeenPanickedPed10AffectsPedEv:
 sub esp, 0Ch
 push esi
 push edi

@@ -11,6 +11,7 @@ extern sub_6181d0:near
 extern unk_85ab08:byte
 extern unk_85ab0c:byte
 public CEventDeadPed__m14
+public _ZNK13CEventDeadPed10AffectsPedEv
 public loc_4b4840
 public loc_4b487f
 public loc_4b489b
@@ -22,6 +23,7 @@ public loc_4b491b
 public loc_4b493c
 .text segment byte public use32 'CODE'
 CEventDeadPed__m14:
+_ZNK13CEventDeadPed10AffectsPedEv:
 push edi
 mov edi, ecx
 mov eax, dword ptr [edi + 014h]

@@ -87,11 +87,6 @@ static float gfLodZShift = -100.0f;
 // a const in .rdata, as 1.0f minus it isn't folded (the name is ours)
 static const float gfMinLighting = 0.05f;
 
-inline bool CEntity::IsInCurrentArea()
-{
-    return m_areaCode == CGame::currArea || m_areaCode == 13;
-}
-
 void CRenderer::Init()
 {
 }

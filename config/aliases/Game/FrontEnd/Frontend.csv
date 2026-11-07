@@ -69,7 +69,6 @@ name,label
 ?ms_Slots@CGenericGameStorage@@0PAHA,unk_c16ebc
 ?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
 ?setGamma@CGamma@@QAEXM_N@Z,_CGamma__setGamma
-?sub_585b20@@YAXXZ,sub_585b20
 ?sub_7305e0@@YAXH@Z,sub_7305e0
 ?sub_730740@@YAXH@Z,sub_730740
 _AudioEngine,AudioEngine
@@ -136,3 +135,12 @@ __local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?BP@??ProcessFileActions@CM
 __local_src_Game_FrontEnd_Frontend_?CurrentlyDeleting@?3??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8285
 __local_src_Game_FrontEnd_Frontend_?CurrentlySaving@?M@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8286
 ??_C@_02JDPG@rb?$AA@,mode
+__real@3b924925,unk_865398
+__real@3b4ccccd,unk_865394
+??_C@_07BCBCDLGI@FES_NIM?$AA@,aFes_nim
+??_C@_07BIBNCHHF@FES_CMP?$AA@,a4
+??_C@_06JFOCMEMJ@FET_SG?$AA@,aFet_sg
+??_C@_07LMGMKIGA@FES_DEE?$AA@,aFes_dee
+??_C@_07GNKOBDCJ@FES_DEL?$AA@,aFes_del
+??_C@_07HNFFPMDN@FES_LCE?$AA@,aFes_lce
+??_C@_06ICJICAIE@FET_LG?$AA@,aFet_lg

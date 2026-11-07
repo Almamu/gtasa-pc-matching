@@ -5,6 +5,7 @@
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
 
+class CColPoint;
 class CPad;
 
 inline CWanted *CPed::GetPlayerWanted() const
@@ -12,9 +13,64 @@ inline CWanted *CPed::GetPlayerWanted() const
     return m_pPlayerData ? m_pPlayerData->m_pWanted : NULL;
 }
 
+enum eSprintType
+{
+    SPRINT_ON_FOOT,
+    SPRINT_ON_BMX,
+    SPRINT_ON_WATER,
+    SPRINT_UNDER_WATER,
+};
+
 class CPlayerPed : public CPed
 {
 public:
+    CPed *m_pMouseLockOnRecruitPed;  // 0x79c
+    int m_iMouseLockOnRecruitTimer;  // 0x7a0
+    CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay);
+    virtual ~CPlayerPed();  // vtable 0
+    virtual void ProcessControl();  // vtable 10
+    virtual void SetMoveAnim() {}  // vtable 23
+    virtual bool Save();  // vtable 24
+    virtual bool Load();  // vtable 25
+    static void RemovePlayerPed(int32 nPlayerNum);
+    static void DeactivatePlayerPed(int32 nPlayerNum);
+    static void ReactivatePlayerPed(int32 nPlayerNum);
+    bool IsHidden() const;
+    void MakeChangesForNewWeapon(int32 weaponSlot);
+    static bool PedCanBeTargettedVehicleWise(CPed *pPed);
+    void Clear3rdPersonMouseTarget();
+    void Busted();
+    void CheatWantedLevel(Int32 NewLevel);
+    bool CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw);
+    CPlayerInfo *GetPlayerInfoForThisPlayerPed();
+    void DoStuffToGoOnFire();
+    void AnnoyPlayerPed(bool bUsingVees);
+    void ClearAdrenaline();
+    void DisbandPlayerGroup();
+    void MakePlayerGroupReappear();
+    bool HandleSprintEnergy(bool bSprint, float fRate);
+    float GetButtonSprintResults(eSprintType nSprintType);
+    void ResetPlayerBreath();
+    void HandlePlayerBreath(bool bUnderwater, float fRate);
+    void SetRealMoveAnim();
+    void SetPlayerMoveBlendRatio(CVector *pvecTarget);
+    void ForceGroupToAlwaysFollow(bool bOn);
+    void ForceGroupToNeverFollow(bool bOn);
+    void TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty);
+    void PlayerHasJustAttackedSomeone();
+    void PlayerWantsToAttack();
+    CPed *FindPedToAttack();
+    float FindTargetPriority(CEntity *pTarget);
+    bool DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon);
+    void EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
+                        float fLookOrientation, bool bTargetMustBeOnScreen);
+    void EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
+                                    float OrientationToTarget, bool bDirection);
+    void ReApplyMoveAnims();
+    bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
+    void ProcessPlayerWeapon(CPad *pPad);
+    void UpdateCameraWeaponModes(CPad *pPad);
+    float GetWeaponRadiusOnScreen();
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();

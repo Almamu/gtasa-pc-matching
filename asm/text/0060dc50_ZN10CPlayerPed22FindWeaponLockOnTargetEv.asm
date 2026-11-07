@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CObject__isTargetable:near
+extern _ZN7CObject14CanBeTargettedEv:near
 extern CVector__Magnitude:near
 extern CVector__Scale_0:near
 extern CVector__Sub:near
@@ -738,7 +738,7 @@ mov esi, dword ptr [eax]
 add esi, ebx
 je short loc_60e3d0
 mov ecx, esi
-call near ptr CObject__isTargetable
+call near ptr _ZN7CObject14CanBeTargettedEv
 test al, al
 je short loc_60e3d0
 test byte ptr [esi + 0140h], 040h

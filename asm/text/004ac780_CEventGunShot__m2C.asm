@@ -5,6 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK4CPed8IsPlayerEv:near
 public CEventGunShot__m2C
+public _ZNK13CEventGunShot17TakesPriorityOverEv
 public loc_4ac7b6
 public loc_4ac7b8
 public loc_4ac7d1
@@ -13,6 +14,7 @@ public loc_4ac7e2
 public loc_4ac7ea
 .text segment byte public use32 'CODE'
 CEventGunShot__m2C:
+_ZNK13CEventGunShot17TakesPriorityOverEv:
 push ebx
 push esi
 push edi

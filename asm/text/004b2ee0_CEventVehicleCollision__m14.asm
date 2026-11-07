@@ -17,6 +17,7 @@ extern sub_654290:near
 extern unk_858f9c:byte
 extern vector_constructor_403D60:near
 public CEventVehicleCollision__m14
+public _ZNK22CEventVehicleCollision10AffectsPedEv
 public loc_4b2f07
 public loc_4b2f44
 public loc_4b2f4e
@@ -36,6 +37,7 @@ public loc_4b30ee
 public loc_4b3108
 .text segment byte public use32 'CODE'
 CEventVehicleCollision__m14:
+_ZNK22CEventVehicleCollision10AffectsPedEv:
 sub esp, 048h
 push ebx
 mov ebx, dword ptr [esp + 050h]

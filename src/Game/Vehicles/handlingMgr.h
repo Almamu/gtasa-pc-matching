@@ -275,6 +275,11 @@ enum VehHandlingFlags
 enum VehModelFlags
 {
     MF_IS_BIG = 8,
+    MF_CONVERTIBLE = 2048,
+    MF_IS_BIKE = 16777216,
+    MF_IS_HELI = 33554432,
+    MF_IS_PLANE = 67108864,
+    MF_IS_BOAT = 134217728,
 };
 
 // Sizes and offsets checked against the PC code: 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8.

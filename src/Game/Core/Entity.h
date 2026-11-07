@@ -2,10 +2,12 @@
 #pragma once
 
 #include <rwcore.h>
+#include "Game.h"
 #include "Placeable.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+class C2dEffect;
 class CColModel;
 class CPhysical;
 class CRect;
@@ -22,6 +24,7 @@ enum
     ENTITY_TYPE_PED,
     ENTITY_TYPE_OBJECT,
     ENTITY_TYPE_DUMMY,
+    ENTITY_TYPE_NOTINPOOLS,
 };
 
 enum
@@ -118,6 +121,7 @@ public:
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
+    friend class CStreaming;  // DeleteLeastUsedEntityRwObject walks m_pLod directly
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
@@ -171,6 +175,7 @@ public:
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
+    void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
@@ -179,6 +184,8 @@ public:
     void UpdateRpHAnim();
     void SetType(int32 nType) { m_info.nType = nType; }
     bool IsVisible();
+    bool GetIsVisible() const { return m_nFlags.bIsVisible; }
+    void SetIsVisible(bool bIsVisible) { m_nFlags.bIsVisible = bIsVisible; }
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
@@ -187,6 +194,10 @@ public:
     void SetScanCode(uint16 code) { m_nScanCode = code; }
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
+    // 13: AREA_CODE_ALL
+    bool IsInArea(int32 area) { return GetAreaCode() == area || GetAreaCode() == 13; }
+    bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
+    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();
@@ -198,7 +209,9 @@ public:
     CEntity *GetLod() { return m_pLod; }
     int32 GetLodIndex() { return (int32)m_pLod; }
     void AddLodChild() { numLodChildren++; }
+    void RemoveLodChild() { numLodChildren--; }
     void GetBoundCentre(CVector &centre) const;
+    CVector GetBoundCentre() const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }
     int8 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
@@ -207,5 +220,23 @@ public:
     bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
     void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
     bool CanLodChildRender() { return numLodChildrenRendered != -128; }
-    bool IsInCurrentArea();  // defined where it's used: needs CGame
+    bool HasPreRenderEffects();
+    void CreateEffects();
+    void DestroyEffects();
+    void UpdateAnim();
+    void RenderEffects();
+    bool GetIsTouching(CEntity *pEntity) const;
+    bool GetIsTouching(const CVector &centre, float radius) const;
+    bool GetIsBoundingBoxOnScreen();
+    void ModifyMatrixForTreeInWind();
+    void ModifyMatrixForBannerInWind();
+    void CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector *pPoint3, CVector *pPoint4);
+    bool DoesNotCollideWithFlyers();
+    void BuildWindSockMatrix();
+    void SetupBigBuilding();
+    void ModifyMatrixForCrane();
+    void PreRenderForGlassWindow();
+    void SetRwObjectAlpha(int32 nAlpha);
+    CVector FindTriggerPointCoors(Int32 ArgIndex);
+    C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };

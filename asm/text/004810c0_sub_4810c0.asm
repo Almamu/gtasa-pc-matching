@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern g_pedGroups:byte
+extern _ZN10CPedGroups20ScriptReferenceIndexE:byte
 public sub_4810c0
 public loc_4810dd
 .text segment byte public use32 'CODE'
@@ -13,7 +13,7 @@ or eax, 0FFFFFFFFh
 cmp cl, 8
 jne short loc_4810dd
 mov ecx, dword ptr [esp + 4]
-movzx eax, word ptr [ecx*2 + g_pedGroups]
+movzx eax, word ptr [ecx*2 + _ZN10CPedGroups20ScriptReferenceIndexE]
 shl eax, 010h
 or eax, ecx
 loc_4810dd:

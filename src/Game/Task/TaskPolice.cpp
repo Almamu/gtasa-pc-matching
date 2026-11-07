@@ -60,19 +60,6 @@ public:
 
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
 
-// CInterestingEvents isn't declared yet: this is only what's used here
-class CInterestingEvents
-{
-public:
-    enum EType
-    {
-        ECopKillingCriminal = 25,
-    };
-    void Add(EType eType, CEntity *pEntity);
-};
-
-extern CInterestingEvents g_InterestingEvents;
-
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pPed)
     : CTaskSimple(),
       m_pArrestedPed(pPed),

@@ -3,10 +3,12 @@
 #include <rwcore.h>
 #include <rpworld.h>
 #include "../Core/Camera.h"
+#include "../Core/KeyGen.h"
 #include "../Core/dma.h"
 
 class C2dEffect;
 class CAtomicModelInfo;
+class CBoundingBox;
 class CColModel;
 class CDamageAtomicModelInfo;
 class CLodAtomicModelInfo;
@@ -28,6 +30,7 @@ enum ModelInfoType
 
 // m_flags bits, as Android has them
 #define MI_HAS_BEEN_PRERENDERED 0x1
+#define MI_DRAW_LAST 0x2
 #define MI_DRAW_ADDITIVE 0x4
 #define MI_DONT_WRITE_ZBUFFER 0x8
 #define MI_IS_LOD 0x20
@@ -52,13 +55,16 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
+    uint32 GetDrawLast() { return m_flags & MI_DRAW_LAST; }
     uint32 GetDrawAdditive() { return m_flags & MI_DRAW_ADDITIVE; }
     uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
+    // PC keeps no model name, only its key (CCutsceneMgr::LoadCutsceneData_preload's inlined copy)
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
     {
@@ -66,6 +72,13 @@ public:
             m_flags |= MI_IS_LOD;
         else
             m_flags &= ~MI_IS_LOD;
+    }
+    void IncreaseAlpha()
+    {
+        if (m_alpha < 239)
+            m_alpha += 16;
+        else
+            m_alpha = 255;
     }
     uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
     void SetHasBeenPreRendered(uint32 preRender)
@@ -96,6 +109,7 @@ public:
     void DeleteCollisionModel();
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
+    CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     int32 GetNum2dEffects() { return m_num2dEffects; }

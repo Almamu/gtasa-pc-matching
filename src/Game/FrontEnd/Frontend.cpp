@@ -36,9 +36,6 @@
 void sub_7305e0(int32);
 void sub_730740(int32);
 
-// defined in Main.cpp
-RwCamera *RsCameraBeginUpdate(RwCamera *pCamera);
-
 // PC only, not in Android: the names are the asm's labels
 class CGamma
 {
@@ -47,8 +44,6 @@ public:
 };
 extern CGamma gamma;
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
-// in Radar.cpp's range, likely Android's CRadar::SetMapCentreToPlayerCoords
-void sub_585b20();
 
 #define strcasecmp _stricmp
 
@@ -670,7 +665,7 @@ CMenuManager::CMenuManager()
     m_field5b = false;
     bFrontEnd_ReloadObrTxtGxt = false;
     m_PrefsLanguage = LANGUAGE_ENGLISH;
-    m_field80 = 0;
+    m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
     m_previousLanguage = LANGUAGE_ENGLISH;
     m_SystemLanguage = LANGUAGE_ENGLISH;
     m_field31 = false;
@@ -683,7 +678,7 @@ CMenuManager::CMenuManager()
     m_field4 = 150.0f;
     m_field0 = true;
     m_KeyPressedCode = -1;
-    m_field20 = true;
+    m_PrefsUseVibration = true;
     NEW_MAP_SCALE = 300.0f;
     MAP_OFFSET_X = 320.0f;
     MAP_OFFSET_Y = 224.0f;
@@ -716,7 +711,7 @@ void CMenuManager::Initialise()
         MAP_OFFSET_Y -= map_limit_top;
     if (map_limit_bottom < 448.0f)
         MAP_OFFSET_Y += 448.0f - map_limit_bottom;
-    sub_585b20();
+    CRadar::SetMapCentreToPlayerCoords();
 
     CPad::StopPadsShaking();
     if (!m_fieldf4)

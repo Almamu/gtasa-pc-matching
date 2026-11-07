@@ -101,6 +101,8 @@ public:
     static void Shutdown();
     static void InitPerFrame();
     static void RenderFontBuffer();
+    static void PrintChar(float x, float y, uint8 Character);
+    static char *ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token);
     static void PrintStringFromBottom(float x, float Bottomy, char *pCharacters);
     static void PrintString(float x, float y, char *pCharacters);
     static Int16 GetNumberLines(float x, float y, char *pCharacters);
@@ -124,6 +126,7 @@ public:
     static void SetProportional(bool8 prop);
     static void SetBackground(bool8 bground, bool8 outline);
     // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
+    static void Initialise();
     static void SetScale(float fWidth, float fHeight);
     static void SetScaleLang(float fWidth, float fHeight);
     static void SetSlant(float angle);

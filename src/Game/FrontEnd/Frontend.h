@@ -110,12 +110,12 @@ enum
 class CMenuManager
 {
 public:
-    bool8 m_field0;  // 0x00: the constructor sets it
+    bool8 m_field0;  // 0x00: the stats' scroll direction (ProcessMenuOptions)
     uint8 _pad01[0x04 - 0x01];  // 0x01: not declared yet
-    float m_field4;  // 0x04: the constructor sets it to 150
+    float m_field4;  // 0x04: the stats' scroll speed: 150, 20 faster, 0 stopped
     uint8 m_field8;  // 0x08: Initialise sets it to 3, as Android's sets BriefDisplay
     uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
-    bool8 m_field20;  // 0x20: the constructor sets it
+    bool8 m_PrefsUseVibration;  // 0x20
     int8 m_field21;  // 0x21: saved with the settings
     uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
@@ -132,8 +132,9 @@ public:
                       // the gamma to it / 512
     float m_PrefsLOD;  // 0x40
     bool8 m_PrefsShowSubtitles;  // 0x44
-    bool8 m_field45[5];  // 0x45: CRadar::DisplayThisBlip's legend groups are 0, 1 and 3; SetDefaultPreferences sets
-                         // all five in a loop (one dword and one byte store)
+    bool8 m_field45[5];  // 0x45: the legend's groups, which SetDefaultPreferences sets in a loop (one dword and one
+                         // byte store): CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
+                         // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     bool8 m_field4a;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
     bool8 m_PrefsFrameLimiter;  // 0x4c
@@ -151,18 +152,19 @@ public:
     bool8 m_field5b;  // 0x5b: what Process passes ProcessStreaming
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
-    uint8 _pad5e;  // 0x5e: not declared yet
+    int8 m_field5e;  // 0x5e: WinMain's game state after a restart, 1 for the menu
     bool8 m_field5f;  // 0x5f
     bool8 WantsToLoad;  // 0x60
     uint8 _pad61[0x64 - 0x61];  // 0x61: not declared yet
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
     float MAP_OFFSET_X;  // 0x68
     float MAP_OFFSET_Y;  // 0x6c
-    uint8 _pad70[0x78 - 0x70];  // 0x70: not declared yet
+    float m_field70;  // 0x70: the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
+    float m_field74;  // 0x74
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
     uint8 _pad79[0x7c - 0x79];  // 0x79: not declared yet
-    int32 m_field7c;  // 0x7c: the constructor sets it to 9
-    int32 m_field80;  // 0x80
+    int32 m_field7c;  // 0x7c: InitialiseLanguage's system language; the constructor sets it to 9
+    int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     int8 m_previousLanguage;  // 0x85
     uint8 _pad86[0x88 - 0x86];  // 0x86: not declared yet

@@ -75,6 +75,11 @@ public:
     CPathNode *apHashTable[512];
     CPathNode *pNodes[72];
     CCarPathLink *pLinks[72];
+    void LoadPathFindData(Int32 Region);
+    void LoadPathFindData(RwStream *pStream, Int32 Region);
+    void UnLoadPathFindData(Int32 Region);
+    void LoadSceneForPathNodes(CVector CenterCoors);
+    bool IsWaterNodeNearby(CVector Coors, float Range);
     void ReInit();
     void Shutdown();
     void UpdateStreaming(bool bForce);
@@ -89,6 +94,7 @@ public:
     void RemoveInterior(UInt32 ID);
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
     bool IsRegionLoaded(CLinkAddress Link) { return pNodes[Link.GetRegion()] != NULL; }
+    CPathNode *FindNodePointer(CNodeAddress Node) { return &pNodes[Node.GetRegion()][Node.GetIndex()]; }
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }
     bool Save();
     bool Load();
