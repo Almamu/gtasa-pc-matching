@@ -19,8 +19,11 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
+#include "../Task/TaskGoTo.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
@@ -2213,3 +2216,559 @@ void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
     TestWhetherToFirePlaneGuns(pVeh, pTargetPhys);
     PossiblyFireHSMissile(pVeh, pTargetPhys);
 }
+
+#ifdef NONMATCHING
+// Register allocation around the heli's matrix: from the copy of its right vector to the first side test the original
+// keeps the matrix in eax and the position in ecx (ours the other way round, 2 bytes shorter), and in the cruise
+// speed's dot product it addresses the forward row from the matrix ([ecx + 0x18]...) where ours keeps a pointer to the
+// row.
+// Unlike Android's: the whole move speed's 2D magnitude, the scan length and the throttle added to in each arm, the
+// distances to the sides starting at 1000 with no final else, !(Dist2 < 0) (test ah, 5; jnp), and the speed cheat
+// multiplied by the time step before 0.001
+void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, float Distance, bool bSlowDownAtTarget)
+{
+    bool bNewsHeliIsClose = false;
+
+    // a news heli hovering within reach of its target flies sideways (circles it), lower than usual
+    if (pHeli->AutoPilot.Mission == CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR &&
+        pHeli->AutoPilot.TargetReachedDist > Distance && pHeli->m_vecMoveSpeed.Magnitude2D() < 0.01f)
+    {
+        Orientation += HALFPI;
+        bNewsHeliIsClose = true;
+    }
+
+    // twice a second (each heli at its own moment, from its random seed): the height to fly at, from a line down and
+    // ahead of where we'll be, then a look straight ahead; with something in the way, stop flying forward and roll
+    // toward the side with more room
+    UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pHeli->RandomSeed) % 500;
+    UInt32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pHeli->RandomSeed) % 500;
+    if (TimeThingNew < TimeThingOld)
+    {
+        CColPoint colPoint;
+        CEntity *pHitEntity;
+
+        pHeli->m_DesiredHeight = pHeli->m_LowestFlightHeight;
+        CVector Pos = pHeli->GetPosition() + pHeli->m_vecMoveSpeed * 50.0f;
+        CVector Forward(CMaths::Cos(Orientation), CMaths::Sin(Orientation), -1.0f);
+        Forward.Normalise();
+        CVector TargetPos = Pos + 60.0f * Forward;
+        if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false, false,
+                                       false, true))
+        {
+            if (bNewsHeliIsClose)
+            {
+                pHeli->m_DesiredHeight = CMaths::Max(pHeli->m_DesiredHeight,
+                                                     colPoint.GetPosition().z + pHeli->m_MinHeightAboveTerrain * 0.5f);
+            }
+            else
+            {
+                pHeli->m_DesiredHeight =
+                    CMaths::Max(pHeli->m_DesiredHeight, colPoint.GetPosition().z + pHeli->m_MinHeightAboveTerrain);
+            }
+        }
+
+        Forward = CVector(CMaths::Cos(Orientation), CMaths::Sin(Orientation), 0.0f);
+        CVector MoveVec = pHeli->m_vecMoveSpeed;
+
+        float MSpeed = MoveVec.Magnitude2D();
+
+        float ScanLength = MSpeed * 100.0f;
+        if (pHeli->m_nVehicleFlags.bIsRCVehicle)
+            ScanLength += 5.0f;
+        else
+            ScanLength += 30.0f;
+
+        pHeli->m_bStopFlyingForAWhile = true;
+        TargetPos = Pos + ScanLength * Forward;
+        if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false, false,
+                                       false, true))
+        {
+            CVector HeliRight = pHeli->m_pMat->GetRight();
+            float RightDist, LeftDist;
+            RightDist = LeftDist = 1000.0f;
+            HeliRight.z = 0.0f;
+            HeliRight.Normalise();
+
+            Pos = pHeli->GetPosition() + 10.0f * HeliRight;
+            TargetPos = Pos + ScanLength * Forward;
+            if (CWorld::ProcessLineOfSight(pHeli->GetPosition(), Pos, colPoint, pHitEntity, true, false, false, false,
+                                           false, false, false, true))
+            {
+                RightDist = 0.0f;
+            }
+            else if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false,
+                                                false, false, true))
+            {
+                RightDist = (colPoint.GetPosition() - Pos).Magnitude();
+            }
+
+            Pos = pHeli->GetPosition() - 10.0f * HeliRight;
+            TargetPos = Pos + ScanLength * Forward;
+            if (CWorld::ProcessLineOfSight(pHeli->GetPosition(), Pos, colPoint, pHitEntity, true, false, false, false,
+                                           false, false, false, true))
+            {
+                LeftDist = 0.0f;
+            }
+            else if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false,
+                                                false, false, true))
+            {
+                LeftDist = (colPoint.GetPosition() - Pos).Magnitude();
+            }
+
+            if (LeftDist > RightDist)
+            {
+                pHeli->m_fRollControl = 0.5f;
+            }
+            else
+            {
+                pHeli->m_fRollControl = -0.5f;
+            }
+        }
+        else
+        {
+            pHeli->m_bStopFlyingForAWhile = false;
+            pHeli->m_fRollControl = 0.0f;
+        }
+    }
+
+    if (pHeli->AutoPilot.Mission == CAutoPilot::MISSION_HELI_LAND_TOUCHING_DOWN)
+    {
+        pHeli->m_bStopFlyingForAWhile = false;
+        pHeli->m_fRollControl = 0.0f;
+    }
+
+    float HeliOrientation = CGeneral::GetATanOfXY(pHeli->m_pMat->GetForward().x, pHeli->m_pMat->GetForward().y);
+    float PredictedHeight = pHeli->GetPosition().z + pHeli->m_vecMoveSpeed.z * 100.0f;
+    float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
+
+    pHeli->m_fThrottleControl = 0.0f;
+    if (HeightDiff > 0.0f)
+        pHeli->m_fThrottleControl += HeightDiff / 10.0f;
+    else
+        pHeli->m_fThrottleControl += HeightDiff / 5.0f;
+
+    pHeli->m_fThrottleControl += ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+
+    float ThrottleExtra = pHeli->m_fThrottleControl - 0.5f;
+
+    pHeli->m_fThrottleControl = CMaths::Max(-0.3f, CMaths::Min(pHeli->m_fThrottleControl, 1.0f));
+
+    float OrientationDiff = Orientation - HeliOrientation;
+
+    while (OrientationDiff > PI)
+        OrientationDiff -= TWOPI;
+    while (OrientationDiff < -PI)
+        OrientationDiff += TWOPI;
+    pHeli->m_fYawControl = OrientationDiff * -2.0f;
+    pHeli->m_fYawControl = MAX(-1.0f, MIN(pHeli->m_fYawControl, 1.0f));
+
+    if (Distance > 60.0f || !bSlowDownAtTarget)
+    {
+        pHeli->m_fPitchControl = -0.8f;
+    }
+    else
+    {
+        CVector FutureCoors = pHeli->GetPosition() + 50.0f * pHeli->m_vecMoveSpeed;
+        CVector FutureDiff = FutureCoors - pHeli->AutoPilot.TargetCoors;
+        FutureDiff.z = 0.0f;
+
+        float FutureDist = FutureDiff.Magnitude();
+
+        float Dist2 = FutureDist - pHeli->AutoPilot.TargetReachedDist;
+
+        if (!(Dist2 < 0.0f))
+        {
+            pHeli->m_fPitchControl = Dist2 * -0.8f / (30.0f - pHeli->AutoPilot.TargetReachedDist);
+        }
+    }
+
+    if (pHeli->m_fPitchControl < 0.0f)
+    {
+        float AngleDiff = HeliOrientation - Orientation;
+        while (AngleDiff < -PI)
+            AngleDiff += TWOPI;
+        while (AngleDiff > PI)
+            AngleDiff -= TWOPI;
+        AngleDiff = ABS(AngleDiff);
+        pHeli->m_fPitchControl *= MAX(0.0f, 1.0f - AngleDiff / (PI * 0.15f));
+        if (AngleDiff > HALFPI && DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward()) > 0.0f)
+        {
+            pHeli->m_fPitchControl = 0.3f;
+        }
+    }
+
+    if (ThrottleExtra > 0.0f)
+    {
+        pHeli->m_fPitchControl *= 1.0f - MIN(ThrottleExtra, 1.0f);
+    }
+
+    if (pHeli->m_fPitchControl < 0.0f)
+    {
+        float OurCruiseSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward()) * 60.0f;
+        float CruiseSpeedDiff = pHeli->AutoPilot.CruiseSpeed - OurCruiseSpeed;
+        float MaxPitch = MAX(0.0f, MIN(1.0f, CruiseSpeedDiff / 10.0f));
+        pHeli->m_fPitchControl = MAX(pHeli->m_fPitchControl, -MaxPitch);
+
+        if (pHeli->AutoPilot.SpeedCheat && pHeli->m_fPitchControl < -0.2f && !pHeli->m_bStopFlyingForAWhile)
+        {
+            CVector SpeedCheat = pHeli->m_pMat->GetForward();
+            SpeedCheat.z = 0.0f;
+            SpeedCheat *= pHeli->AutoPilot.SpeedCheat * CTimer::GetTimeStep() * 0.001f;
+            pHeli->SetMoveSpeed(pHeli->GetMoveSpeed() + SpeedCheat);
+        }
+    }
+
+    if (pHeli->m_bStopFlyingForAWhile)
+    {
+        CVector Forward = pHeli->m_pMat->GetForward();
+        Forward.z = 0.0f;
+        Forward.Normalise();
+        float Vel = DotProduct(Forward, pHeli->m_vecMoveSpeed);
+
+        pHeli->m_fPitchControl = Vel * 2.0f;
+    }
+
+    pHeli->m_fPitchControl = MAX(-1.0f, MIN(pHeli->m_fPitchControl, 1.0f));
+}
+#endif
+
+// PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
+void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    if (pVeh->HeliRequestedOrientation >= 0.0f)
+    {
+        FlyAIHeliToTarget_FixedOrientation(pHeli, pVeh->HeliRequestedOrientation, pVeh->AutoPilot.TargetCoors, true);
+    }
+    else
+    {
+        float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
+                                                      pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+        float Distance = CMaths::Sqrt((pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) *
+                                          (pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) +
+                                      (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y) *
+                                          (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y));
+
+        FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
+    }
+}
+
+void CCarCtrl::GetAIHeliToFlyInDirection(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    FlyAIHeliInCertainDirection(pHeli, pHeli->m_FlightDirection, 1000.0f, false);
+}
+
+// PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
+void CCarCtrl::SteerAIHeliToFollowEntity(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    pVeh->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
+    if (pVeh->AutoPilot.AimAheadOfTarget)
+    {
+        CVector Forw = pVeh->AutoPilot.pTargetEntity->GetMatrix().GetForward();
+        Forw.z = 0.0f;
+        pVeh->AutoPilot.TargetCoors += Forw * pVeh->AutoPilot.AimAheadOfTarget;
+    }
+
+    float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
+                                                  pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+    float Distance = CMaths::Sqrt((pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) *
+                                      (pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) +
+                                  (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y) *
+                                      (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
+
+    pHeli->m_LowestFlightHeight = CMaths::Max(pVeh->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
+    if (Distance > 50.0f)
+        pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
+
+    if (pVeh->HeliRequestedOrientation >= 0.0f)
+    {
+        FlyAIHeliToTarget_FixedOrientation(pHeli, pVeh->HeliRequestedOrientation,
+                                           pVeh->AutoPilot.pTargetEntity->GetPosition(), true);
+    }
+    else
+    {
+        FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
+    }
+
+    // The target notices the heli once it's within 25 m: a car drives off fast, a wandering ped sprints
+    if (pVeh->AutoPilot.bWarnTargetEntity)
+    {
+        float Dist = (pVeh->GetPosition() - pVeh->AutoPilot.pTargetEntity->GetPosition()).Magnitude2D();
+
+        if (Dist < 25.0f)
+        {
+            if (pVeh->AutoPilot.pTargetEntity->GetIsTypeVehicle())
+            {
+                CVehicle *pTargetVeh = (CVehicle *)pVeh->AutoPilot.pTargetEntity;
+                if (pTargetVeh->GetStatus() == STATUS_SIMPLE || pTargetVeh->GetStatus() == STATUS_PHYSICS)
+                {
+                    // the line table's order (arm64 keeps it)
+                    pTargetVeh->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+                    pTargetVeh->AutoPilot.CruiseSpeed = 100;
+                    pTargetVeh->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                    pTargetVeh->SetStatus(STATUS_PHYSICS);
+                }
+            }
+            else if (pVeh->AutoPilot.pTargetEntity->GetIsTypePed())
+            {
+                CPed *pPed = (CPed *)pVeh->AutoPilot.pTargetEntity;
+
+                CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+                if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
+                {
+                    CTaskComplexWander *pTaskWander = (CTaskComplexWander *)pTaskActive;
+                    pTaskWander->SetMoveState(PEDMOVE_SPRINT);
+                }
+            }
+
+            pVeh->AutoPilot.bWarnTargetEntity = false;
+        }
+    }
+
+    if (pVeh->AutoPilot.bLeaveAfterAWhile && CTimer::GetTimeInMilliseconds() > pVeh->m_TimeOfCreation + 50000)
+    {
+        pVeh->AutoPilot.bLeaveAfterAWhile = false;
+        pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
+    }
+
+    if (pVeh->AutoPilot.Mission == CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR && pVeh->m_nHealth < 300.0f)
+    {
+        pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
+    }
+}
+
+void CCarCtrl::SteerAIHeliAsPoliceHeli(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    float FlightDirection =
+        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
+                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y);
+    float Distance = CMaths::Sqrt((pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) *
+                                      (pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) +
+                                  (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y) *
+                                      (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
+
+    pHeli->m_LowestFlightHeight = CMaths::Max(pVeh->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
+    if (Distance > 50.0f)
+        pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
+    pVeh->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
+    FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
+
+    if (pVeh->m_nHealth < 230.0f)
+    {
+        pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
+    }
+}
+
+void CCarCtrl::SteerAIHeliFlyingAwayFromPlayer(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors(-1).x - pVeh->GetPosition().x,
+                                                  FindPlayerCoors(-1).y - pVeh->GetPosition().y);
+    FlightDirection += PI;
+
+    FlyAIHeliInCertainDirection(pHeli, FlightDirection, 1000.0f, false);
+}
+
+// Unlike Android's: the throttle cut first
+void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
+                                                  pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+    float Distance = CMaths::Sqrt((pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) *
+                                      (pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) +
+                                  (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y) *
+                                      (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y));
+
+    FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
+
+    // hovering over the spot: come down, and cut the controls once a wheel touches the ground
+    if (Distance < 10.0f && pVeh->m_vecMoveSpeed.Magnitude2D() < 0.05f)
+    {
+        pHeli->m_MinHeightAboveTerrain = 0.0f;
+        pHeli->m_LowestFlightHeight = 0.0f;
+
+        if (pVeh->m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+            pVeh->m_aWheelRatios[REAR_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+            pVeh->m_aWheelRatios[FRONT_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+            pVeh->m_aWheelRatios[REAR_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT)
+        {
+            pHeli->m_fThrottleControl = 0.0f;
+            pHeli->m_fYawControl = 0.0f;
+            pHeli->m_fPitchControl = 0.0f;
+            pHeli->m_fRollControl = 0.0f;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// 4 bytes: in the side speed's dot product the original loads the right vector's x before the move speed's
+// (fld [eax]; fmul [esi + 0x44]) and the move speed first for y and z; swapping the arguments swaps all three, and
+// neither the other dot product's order, GetMoveSpeed() nor the products written out moved it.
+// Unlike Android's: the yaw multiplied by -1, and the throttle set to 0.3 and then added to in each arm of the height
+// test
+void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    float FlightDirection =
+        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
+                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y);
+    float Distance = CMaths::Sqrt((pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) *
+                                      (pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) +
+                                  (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y) *
+                                      (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
+
+    if (Distance > pVeh->AutoPilot.HooverDistFromTarget * 2.0f)
+    {
+        SteerAIHeliToFollowEntity(pVeh);
+        return;
+    }
+
+    float DesiredOrientation = FlightDirection + HALFPI;
+    float HeliOrientation = CGeneral::GetATanOfXY(pVeh->m_pMat->GetForward().x, pVeh->m_pMat->GetForward().y);
+
+    float OrientationDiff = DesiredOrientation - HeliOrientation;
+
+    while (OrientationDiff > PI)
+        OrientationDiff -= TWOPI;
+    while (OrientationDiff < -PI)
+        OrientationDiff += TWOPI;
+    pHeli->m_fYawControl = OrientationDiff * -1.0f;
+    pHeli->m_fYawControl = MAX(-1.0f, MIN(pHeli->m_fYawControl, 1.0f));
+
+    pHeli->m_LowestFlightHeight = pVeh->AutoPilot.pTargetEntity->GetPosition().z + 15.0f;
+    pVeh->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
+
+    pHeli->m_DesiredHeight = pHeli->m_LowestFlightHeight;
+    float PredictedHeight = pVeh->GetPosition().z + pVeh->m_vecMoveSpeed.z * 100.0f;
+    float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
+
+    pHeli->m_fThrottleControl = 0.3f;
+    if (HeightDiff > 0.0f)
+        pHeli->m_fThrottleControl += HeightDiff / 10.0f;
+    else
+        pHeli->m_fThrottleControl += HeightDiff / 5.0f;
+
+    pHeli->m_fThrottleControl += ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+
+    pHeli->m_fThrottleControl = MAX(0.0f, MIN(pHeli->m_fThrottleControl, 1.0f));
+
+    if (Distance < pVeh->AutoPilot.HooverDistFromTarget * 0.5f)
+    {
+        pHeli->m_fRollControl = 0.5f;
+    }
+    else if (Distance > pVeh->AutoPilot.HooverDistFromTarget)
+    {
+        pHeli->m_fRollControl = -0.5f;
+    }
+    else
+    {
+        float SideSpeed = DotProduct(pVeh->m_vecMoveSpeed, pVeh->m_pMat->GetRight());
+        pHeli->m_fRollControl = SideSpeed;
+    }
+
+    pHeli->m_fPitchControl = 0.0f;
+    if (Distance < pVeh->AutoPilot.HooverDistFromTarget * 1.5f)
+    {
+        float ForwardSpeed = DotProduct(pVeh->m_vecMoveSpeed, pVeh->m_pMat->GetForward());
+        pHeli->m_fPitchControl = ForwardSpeed;
+    }
+}
+#endif
+
+// Four times a second, a rocket from alternate sides at a target within 80 m and 7 m of the line straight ahead.
+// The weapon tests in the other order from Android's, and T the forward vector plus the position
+void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
+{
+    if (pVeh->m_SelectedWeapon == SELECTEDWEAPON_MISSILES || pVeh->m_SelectedWeapon == SELECTEDWEAPON_NONE)
+    {
+        if (CTimer::GetTimeInMilliseconds() / 250 != CTimer::GetPreviousTimeInMilliseconds() / 250)
+        {
+            if ((pVeh->GetPosition() - pTarget->GetPosition()).Magnitude() < 80.0f)
+            {
+                CVector T = pVeh->m_pMat->GetForward() + pVeh->GetPosition();
+                if (CCollision::DistToMathematicalLine(&pVeh->GetPosition(), &T, &pTarget->GetPosition()) < 7.0f)
+                {
+                    bool bLeftRight = (CTimer::GetTimeInMilliseconds() / 250) & 1;
+
+                    CVector Origin = pVeh->GetPosition() + pVeh->m_pMat->GetForward() * 4.0f;
+                    CVector Offset = pVeh->m_pMat->GetRight() * 1.5f;
+                    if (bLeftRight)
+                    {
+                        Offset = -Offset;
+                    }
+                    Origin += Offset;
+
+                    CProjectileInfo::AddProjectile(pVeh, WEAPONTYPE_ROCKET, Origin, 1.0f, &pVeh->m_pMat->GetForward(),
+                                                   NULL);
+                }
+            }
+        }
+    }
+}
+
+void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
+{
+    if (FindPlayerVehicle(-1, false))
+    {
+        pVeh->AutoPilot.pTargetEntity = FindPlayerVehicle(-1, false);
+    }
+    else
+    {
+        pVeh->AutoPilot.pTargetEntity = FindPlayerPed(-1);
+    }
+
+    GetAIPlaneToDoDogFight(pVeh);
+}
+
+#ifdef NONMATCHING
+// 4 bytes: the distance's first two position pointers are spilled to each other's stack slots ([esp + 0x14] and
+// [esp + 0x18] swapped); the rest is the same
+void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors(-1).x - pVeh->GetPosition().x,
+                                                  FindPlayerCoors(-1).y - pVeh->GetPosition().y);
+    float Distance =
+        CMaths::Sqrt((FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
+                     (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y));
+    pHeli->m_LowestFlightHeight = FindPlayerCoors(-1).z;
+    pVeh->AutoPilot.TargetCoors = FindPlayerCoors(-1);
+
+    // Strafing runs: fly at (and past) the player, turn away once within 15 m and come back once 18 m away
+    switch (pVeh->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
+        if (Distance < 15.0f)
+        {
+            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
+        }
+        Distance += 50.0f;
+        break;
+    case CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY:
+        if (Distance > 18.0f)
+        {
+            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
+        }
+        FlightDirection += PI;
+        break;
+    }
+
+    FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, false);
+
+    TestWhetherToFirePlaneGuns(pVeh, FindPlayerEntity(-1));
+
+    FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
+}
+#endif

@@ -148,7 +148,10 @@ public:
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
     Int8 SpeedFromNodes;  // 0x41
-    uint8 _pad42[0x9];  // 0x42: not declared yet
+    uint8 _pad42[0x6];  // 0x42: not declared yet
+    UInt8 HooverDistFromTarget;  // 0x48
+    Int8 SpeedCheat;  // 0x49
+    Int8 AimAheadOfTarget;  // 0x4a
     UInt8 SlowingDownForCar : 1;  // 0x4b
     UInt8 SlowingDownForPed : 1;
     UInt8 AvoidLevelTransitions : 1;

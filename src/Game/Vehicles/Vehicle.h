@@ -185,7 +185,7 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0x4];  // 0x430: not declared yet
+    UInt32 m_TimeOfCreation;  // 0x430
     uint8 m_colour1;  // 0x434
     uint8 m_colour2;  // 0x435
     uint8 m_colour3;  // 0x436
