@@ -7,12 +7,17 @@
 #include "../Core/player.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../Core/Camera.h"
+#include "../Control/script.h"
+#include "../Vehicles/Vehicle.h"
+#include "Frontend.h"
 #include "../Peds/PlayerPed.h"
 #include "hud_colour.h"
 #include "../Renderer/font.h"
 #include "../RwStuff/TxdStore.h"
 #include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
+#include "../Text/text.h"
 #include "../Renderer/sprite2d.h"
 #include "../Maths/Maths.h"
 #include "../Weapons/WeaponInfo.h"
@@ -33,6 +38,11 @@ public:
 };
 
 extern char gGxtString[];
+
+// a size on a 640x448 screen scaled to this one: the names are ours, and the original's code reads like this (the
+// constant first, then the scale, which keeps cl from folding them)
+#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
+#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
 
 char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
@@ -517,4 +527,158 @@ void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     }
 
     CFont::SetEdge(0);
+}
+
+void CHud::DrawAfterFade()
+{
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+
+    if (CTimer::m_UserPause || CReplay::Mode == 1 || CWeapon::ms_bTakePhoto)
+        return;
+
+    if ((!FindPlayerVehicle(-1, false) || (FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE &&
+                                           FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_HELI)) &&
+        !CCutsceneMgr::IsCutsceneProcessing() && !FrontEndMenuManager.m_field5c && !TheCamera.m_WideScreenOn &&
+        !bScriptDontDisplayAreaName)
+        DrawAreaName();
+
+    if (!m_BigMessage[0][0])
+        DrawScriptText(false);
+
+    if (!CTheScripts::bDrawSubtitlesBeforeFade)
+        DrawSubtitles();
+
+    DrawMissionTitle();
+
+    DrawOddJobMessage(false);
+}
+
+// the label's name: Android has no such function
+void drawTripSkipText()
+{
+    CHud::Sprites[HUD_SKIP_TRIP].Draw(CRect(HUD_X(54.0f), RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(85.0f),
+                                            HUD_X(54.0f) + HUD_X(64.0f),
+                                            RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(85.0f) + HUD_Y(64.0f)),
+                                      CRGBA(255, 255, 255, 255));
+
+    CFont::SetBackground(false, false);
+    CFont::SetScale(HUD_X(0.3f), HUD_Y(0.7f));
+    CFont::SetOrientation(FO_CENTRE);
+    CFont::SetCentreSize(RsGlobal.screenWidth);
+    CFont::SetProportional(true);
+    CFont::SetEdge(1);
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+    CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+    CFont::PrintString(HUD_X(54.0f) + HUD_X(64.0f) * 0.5f,
+                       RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(85.0f) + HUD_Y(64.0f) - HUD_Y(2.0f),
+                       TheText.Get("FEC_TSK"));
+}
+
+void CHud::DrawScriptText(Bool8 bBeforeFade)
+{
+    char TempString[400];
+
+    CTheScripts::DrawScriptSpritesAndRectangles(bBeforeFade);
+
+    for (uint16 loop = 0; loop < 96; loop++)
+    {
+        if (CTheScripts::IntroTextLines[loop].ScriptTextLabel[0])
+        {
+            if (CTheScripts::IntroTextLines[loop].ScriptTextBeforeFade == bBeforeFade)
+            {
+                CFont::SetScale(CTheScripts::IntroTextLines[loop].ScriptTextXScale * (RsGlobal.screenWidth / 640.0f),
+                                CTheScripts::IntroTextLines[loop].ScriptTextYScale * (RsGlobal.screenHeight / 448.0f) *
+                                    0.5f);
+                CFont::SetColor(CTheScripts::IntroTextLines[loop].ScriptTextColor);
+
+                CFont::SetJustify(CTheScripts::IntroTextLines[loop].ScriptTextJustify);
+
+                if (CTheScripts::IntroTextLines[loop].ScriptTextRightJustify)
+                    CFont::SetOrientation(FO_RIGHT);
+                else if (CTheScripts::IntroTextLines[loop].ScriptTextCentre)
+                    CFont::SetOrientation(FO_CENTRE);
+                else
+                    CFont::SetOrientation(FO_LEFT);
+
+                CFont::SetWrapx(CTheScripts::IntroTextLines[loop].ScriptTextWrapX * (RsGlobal.screenWidth / 640.0f));
+                CFont::SetCentreSize(CTheScripts::IntroTextLines[loop].ScriptTextCentreSize *
+                                     (RsGlobal.screenWidth / 640.0f));
+                CFont::SetBackground(CTheScripts::IntroTextLines[loop].ScriptTextBackgrnd, false);
+                CFont::SetBackgroundColor(CTheScripts::IntroTextLines[loop].ScriptTextBackgrndColor);
+                CFont::SetProportional(CTheScripts::IntroTextLines[loop].ScriptTextProportional);
+                CFont::SetDropColor(CTheScripts::IntroTextLines[loop].ScriptTextDropShadowColour);
+
+                if (CTheScripts::IntroTextLines[loop].ScriptTextEdge)
+                    CFont::SetEdge(CTheScripts::IntroTextLines[loop].ScriptTextEdge);
+                else
+                    CFont::SetDropShadowPosition(CTheScripts::IntroTextLines[loop].ScriptTextDropShadow);
+
+                CFont::SetFontStyle(CTheScripts::IntroTextLines[loop].ScriptTextFontStyle);
+
+                char *pString = TheText.Get(CTheScripts::IntroTextLines[loop].ScriptTextLabel);
+
+                CMessages::InsertNumberInString(pString, CTheScripts::IntroTextLines[loop].NumberToInsert1,
+                                                CTheScripts::IntroTextLines[loop].NumberToInsert2, -1, -1, -1, -1,
+                                                TempString);
+                CMessages::InsertPlayerControlKeysInString(TempString);
+
+                CFont::PrintString(RsGlobal.screenWidth - (640.0f - CTheScripts::IntroTextLines[loop].ScriptTextAtX) *
+                                                              (RsGlobal.screenWidth / 640.0f),
+                                   RsGlobal.screenHeight - (448.0f - CTheScripts::IntroTextLines[loop].ScriptTextAtY) *
+                                                               (RsGlobal.screenHeight / 448.0f),
+                                   TempString);
+
+                CFont::SetEdge(0);
+            }
+        }
+    }
+}
+
+void CHud::DrawBustedWastedMessage()
+{
+    if (m_BigMessage[2][0])
+    {
+        static float wasted_y_position = RsGlobal.screenHeight / 2 - HUD_Y(30.0f);
+
+        if (BigMessageInUse[2] == 0.0f)
+        {
+            BigMessageInUse[2] = 1.0f;
+            BigMessageAlpha[2] = 0.0f;
+
+            if (m_VehicleState != ZONE_OFF)
+                m_VehicleState = ZONE_OFF;
+            if (m_ZoneState != ZONE_OFF)
+                m_ZoneState = ZONE_OFF;
+
+            // the original tests the mission-complete message and does the same either way
+            if (m_BigMessage[0][0])
+                wasted_y_position = RsGlobal.screenHeight / 2 - HUD_Y(30.0f);
+            else
+                wasted_y_position = RsGlobal.screenHeight / 2 - HUD_Y(30.0f);
+        }
+        else
+        {
+            BigMessageAlpha[2] += CTimer::GetTimeElapsedInMilliseconds() * 0.4f;
+            if (BigMessageAlpha[2] > 255.0f)
+                BigMessageAlpha[2] = 255.0f;
+
+            CFont::SetBackground(false, false);
+            CFont::SetScale(HUD_X(2.1f), HUD_Y(2.1f));
+            CFont::SetProportional(true);
+            CFont::SetJustify(false);
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+            CFont::SetEdge(3);
+            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[2]));
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_WHITE, BigMessageAlpha[2]));
+
+            CFont::PrintStringFromBottom(RsGlobal.screenWidth / 2, wasted_y_position, m_BigMessage[2]);
+        }
+    }
+    else
+        BigMessageInUse[2] = 0.0f;
 }

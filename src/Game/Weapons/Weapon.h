@@ -26,6 +26,7 @@ public:
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();
+    static bool ms_bTakePhoto;
     static void UpdateWeapons();
     static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
                                      ePedPieceTypes PieceType, Int32 dir);

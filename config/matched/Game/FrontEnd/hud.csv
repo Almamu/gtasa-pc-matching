@@ -15,3 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 589190,src/Game/FrontEnd/hud.cpp,?PrintBreathForPlayer@CHud@@SAXHHH@Z,matching,208,90,,,,
 589270,src/Game/FrontEnd/hud.cpp,?PrintHealthForPlayer@CHud@@SAXHHH@Z,matching,320,90,,,,
 5893b0,src/Game/FrontEnd/hud.cpp,?DrawWeaponAmmo@CHud@@SAXPAVCPed@@HHM@Z,matching,672,90,,,,
+58a160,src/Game/FrontEnd/hud.cpp,?drawTripSkipText@@YAXXZ,matching,464,90,,,,
+58c080,src/Game/FrontEnd/hud.cpp,?DrawScriptText@CHud@@SAXE@Z,matching,464,90,,,,
+58ca50,src/Game/FrontEnd/hud.cpp,?DrawBustedWastedMessage@CHud@@SAXXZ,matching,560,90,,,,
+58d490,src/Game/FrontEnd/hud.cpp,?DrawAfterFade@CHud@@SAXXZ,matching,240,90,,,,

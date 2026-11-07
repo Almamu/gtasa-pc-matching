@@ -58,6 +58,25 @@ public:
     static void PrintHealthForPlayer(Int32 player, Int32 x, Int32 y);
     static void DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha);
 
+    static void Draw();
+    static void DrawAfterFade();
+    static void DrawCrossHairs();
+    static void DrawAreaName();
+    static void DrawVehicleName();
+    static void DrawMissionTimers();
+    static void DrawVitalStats();
+    static void DrawRadar();
+    static void DrawHelpText();
+    static void DrawScriptText(Bool8 bBeforeFade);
+    static void DrawSubtitles();
+    static void DrawSuccessFailedMessage();
+    static void DrawBustedWastedMessage();
+    static void DrawOddJobMessage(Bool8 bBeforeFade);
+    static void DrawMissionTitle();
+    static void DrawPlayerInfo();
+    static void DrawWanted();
+    static void DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha);
+
     static char *m_pZoneName;  // labelled ZoneToPrint
     static char *m_pLastZoneName;
     static char *m_ZoneToPrint;

@@ -86,6 +86,7 @@ public:
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();
+    static void DrawScriptSpritesAndRectangles(Bool8 bBeforeFade);
     static CMissionCleanup MissionCleanUp;
 };
 
