@@ -208,6 +208,9 @@ public:
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
     bool IsSphereVisible(const CVector &Centre, float Radius);
+    bool IsSphereVisible2d(const CVector &posn, float radius) { return IsSphereVisible(posn, radius, &m_matInverse); }
+    void SetCameraUpForMirror();
+    void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();

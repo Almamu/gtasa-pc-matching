@@ -12,6 +12,9 @@
 #include "../FrontEnd/hud_colour.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/lights.h"
+#include "../RwStuff/TxdStore.h"
+#include "../Core/FileMgr.h"
+#include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Effects/fx.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -39,8 +42,18 @@ static RwIm3DVertex StreakVertices[4];
 
 RwTexture *gpFinishFlagTex;
 
+bool CSpecialFX::bVideoCam;
+bool CSpecialFX::bLiftCam;
+UInt32 CSpecialFX::SnapShotFrames;
+bool CSpecialFX::bSnapShotActive;
+
 // defined in Pad.cpp
 void LittleTest();
+// defined in Main.cpp
+void RenderScene();
+RwCamera *RsCameraBeginUpdate(RwCamera *pCamera);
+// PC only, with no name (in Sprite.cpp's range): whether the camera's raster can take a stencil
+bool sub_70f9b0();
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[5];
 RwRGBA C3dMarkers::m_user3dMarkerColor;
@@ -1322,4 +1335,213 @@ void CSpecialFX::Render()
     CShinyTexts::Render();
     C3dMarkers::Render();
     CCheckpoints::Render();
+}
+
+void C3dMarkers::Render()
+{
+    NumActiveMarkers = 0;
+
+    ActivateDirectional();
+
+    static RwRGBAReal AmbientL;
+    static RwRGBAReal DirectL;
+
+    SetAmbientColours(&AmbientL);
+    SetDirectionalColours(&DirectL);
+
+    User3dMarkersDraw();
+
+    for (int32 i = 0; i < 32; i++)
+    {
+        C3dMarker *pMarker = &m_aMarkerArray[i];
+
+        if (pMarker->m_bIsActive)
+        {
+            if ((pMarker->m_fCameraRange < 150.0f || IgnoreRenderLimit || pMarker->m_nType == MARKER3D_TORUS) &&
+                TheCamera.IsSphereVisible2d(pMarker->m_mat.GetTranslate(), 2.0f))
+            {
+                pMarker->Render();
+            }
+
+            pMarker->m_bIsUsed = false;
+            pMarker->m_bIsActive = false;
+            NumActiveMarkers++;
+        }
+        else if (pMarker->m_pRwObject)
+        {
+            pMarker->DeleteMarkerObject();
+        }
+    }
+
+    DirectionArrowsDraw();
+}
+
+void C3dMarkers::PlaceMarkerCone(uint32 nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
+                                 uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, bool8 useCollision)
+{
+    float minMarkerDistance = 1.6f;
+
+    float distMarker = (vecPosition - TheCamera.GetPosition()).Magnitude();
+    if (distMarker < minMarkerDistance)
+        return;
+
+    a = m_colDiamond.alpha;
+
+    if (useCollision)
+    {
+        PlaceMarker(nIdentifier, MARKER3D_CONE, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 0, 0.0f, 0.0f,
+                    0.0f, false);
+    }
+    else
+    {
+        PlaceMarker(nIdentifier, MARKER3D_CONE_NO_COLLISION, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 0,
+                    0.0f, 0.0f, 0.0f, false);
+    }
+}
+
+void CMirrors::BeforeMainRender()
+{
+    if (TypeOfMirror)
+    {
+        RwRaster *OldRaster = RwCameraGetRaster(Scene.camera);
+        RwRaster *OldZRaster = RwCameraGetZRaster(Scene.camera);
+        RwCameraSetRaster(Scene.camera, pBuffer);
+        RwCameraSetZRaster(Scene.camera, pZBuffer);
+
+        TheCamera.SetCameraUpForMirror();
+
+        RwRGBA ClearColor = {0, 0, 0, 255};
+
+        if (sub_70f9b0())
+            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+        else
+            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+
+        if (!RsCameraBeginUpdate(Scene.camera))
+            return;
+        {
+            bRenderingReflection = true;
+            DefinedState();
+
+            RenderScene();
+
+            CVisibilityPlugins::RenderWeaponPedsForPC();
+            CVisibilityPlugins::ResetWeaponPedsForPC();
+
+            bRenderingReflection = false;
+
+            RwCameraEndUpdate(Scene.camera);
+
+            RwCameraSetRaster(Scene.camera, OldRaster);
+            RwCameraSetZRaster(Scene.camera, OldZRaster);
+
+            TheCamera.RestoreCameraAfterMirror();
+        }
+    }
+}
+
+void C3dMarkers::Init()
+{
+    for (int32 i = 0; i < 32; i++)
+    {
+        m_aMarkerArray[i].m_pRwObject = NULL;
+        m_aMarkerArray[i].m_nType = 257;
+        m_aMarkerArray[i].m_bIsUsed = false;
+        m_aMarkerArray[i].m_bIsActive = false;
+        m_aMarkerArray[i].m_nIdentifier = 0;
+        m_aMarkerArray[i].rwColour.red = 255;
+        m_aMarkerArray[i].rwColour.green = 255;
+        m_aMarkerArray[i].rwColour.blue = 255;
+        m_aMarkerArray[i].rwColour.alpha = 255;
+        m_aMarkerArray[i].m_nPulsePeriod = 1024;
+        m_aMarkerArray[i].m_nRotateRate = 5;
+        m_aMarkerArray[i].m_nStartTime = 0;
+        m_aMarkerArray[i].m_fPulseFraction = 0.25f;
+        m_aMarkerArray[i].m_fStdSize = 1.0f;
+        m_aMarkerArray[i].m_fSize = 1.0f;
+        m_aMarkerArray[i].m_fBrightness = 1.0f;
+        m_aMarkerArray[i].m_fCameraRange = 0.0f;
+        m_aMarkerArray[i].m_normal.x = 0.0f;
+        m_aMarkerArray[i].m_normal.y = 0.0f;
+        m_aMarkerArray[i].m_normal.z = 1.0f;
+        m_aMarkerArray[i].m_LastMapReadX = 30000;
+        m_aMarkerArray[i].m_roofHeight = 65535.0f;
+        m_aMarkerArray[i].m_lastPosition = CVector(0.0f, 0.0f, 0.0f);
+    }
+
+    for (int32 i = 0; i < MARKER3D_NUM; i++)
+        m_pRpClumpArray[i] = NULL;
+
+    NumActiveMarkers = 0;
+
+    m_angleDiamond = 0.0f;
+
+    int32 txdSlot = CTxdStore::FindTxdSlot("particle");
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(txdSlot);
+
+    CFileMgr::ChangeDir("\\");
+
+    m_pRpClumpArray[MARKER3D_CYLINDER2] = LoadMarker("cylinder");
+
+    m_pRpClumpArray[MARKER3D_TORUS] = LoadMarker("hoop");
+
+    m_pRpClumpArray[MARKER3D_CONE] = m_pRpClumpArray[MARKER3D_CONE_NO_COLLISION] = m_pRpClumpArray[MARKER3D_ARROW] =
+        LoadMarker("diamond_3");
+
+    CTxdStore::PopCurrentTxd();
+}
+
+void CSpecialFX::Init()
+{
+    CBulletTraces::Init();
+
+    C3dMarkers::User3dMarkerDeleteAll();
+    C3dMarkers::DirectionArrowsInit();
+
+    StreakIndexList[0] = 0;
+    StreakIndexList[1] = 1;
+    StreakIndexList[2] = 2;
+    StreakIndexList[3] = 1;
+    StreakIndexList[4] = 3;
+    StreakIndexList[5] = 2;
+    StreakIndexList[6] = 0;
+    StreakIndexList[7] = 2;
+    StreakIndexList[8] = 1;
+    StreakIndexList[9] = 1;
+    StreakIndexList[10] = 2;
+    StreakIndexList[11] = 3;
+
+    RwIm3DVertexSetU(&StreakVertices[0], 0.0f);
+    RwIm3DVertexSetV(&StreakVertices[0], 0.0f);
+    RwIm3DVertexSetU(&StreakVertices[1], 1.0f);
+    RwIm3DVertexSetV(&StreakVertices[1], 0.0f);
+    RwIm3DVertexSetU(&StreakVertices[2], 0.0f);
+    RwIm3DVertexSetV(&StreakVertices[2], 0.0f);
+    RwIm3DVertexSetU(&StreakVertices[3], 1.0f);
+    RwIm3DVertexSetV(&StreakVertices[3], 0.0f);
+
+    CMotionBlurStreaks::Init();
+    CBrightLights::Init();
+    CShinyTexts::Init();
+
+    C3dMarkers::Init();
+    CCheckpoints::Init();
+
+    bVideoCam = false;
+    bLiftCam = false;
+    SnapShotFrames = 0;
+    bSnapShotActive = false;
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
+
+    if (gpFinishFlagTex == NULL)
+    {
+        gpFinishFlagTex = RwTextureRead("finishFlag", NULL);
+    }
+    CTxdStore::PopCurrentTxd();
+
+    CMirrors::Init();
 }
