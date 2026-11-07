@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CTheZones__FindZoneForPoint:near
+extern _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb:near
 extern _ZN17CEntryExitManager33GetPositionRelativeToOutsideWorldER7CVector:near
 extern _ZN4CHud11SetZoneNameEPth:near
 extern _ZN5CGame8currAreaE:byte
@@ -74,7 +74,7 @@ loc_571f9f:
 lea edx, [esp + 8]
 push 0
 push edx
-call near ptr CTheZones__FindZoneForPoint
+call near ptr _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb
 add esp, 8
 test eax, eax
 jne short loc_571fb8

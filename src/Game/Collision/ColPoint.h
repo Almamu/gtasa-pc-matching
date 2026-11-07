@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "ColData.h"
 
 // 0x2c bytes
 class CColPoint
@@ -11,10 +12,11 @@ class CColPoint
     float pad;
     CVector m_vecNormal;
     float pad2;
-    uint32 m_dataA;
-    uint32 m_dataB;
+    ColData m_dataA;
+    ColData m_dataB;
     float m_fDepth;
 public:
     CVector &GetPosition() { return m_vecPosition; }
     CVector &GetNormal() { return m_vecNormal; }
+    uint8 GetLightingB() { return m_dataB.m_lighting; }
 };
