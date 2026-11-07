@@ -9,6 +9,7 @@
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 
+class CAnimBlendAssociation;
 class CEntity;
 class CEvent;
 class CPed;
@@ -172,6 +173,87 @@ public:
     virtual ~CTaskComplexSignalAtPed();
     virtual CTask *Clone() const { return new CTaskComplexSignalAtPed(m_pPed, m_initialPause, m_playAnimAtEnd); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_SIGNAL_AT_PED; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x24 bytes
+class CTaskGoToVehicleAndLean : public CTaskComplex
+{
+    CVehicle *m_pVehicle;  // 0xc
+    int32 m_time;  // 0x10
+    bool8 m_animsReferenced;  // 0x14
+    bool8 m_onRHS;  // 0x15
+    CVector m_targetPos;  // 0x18
+public:
+    CTaskGoToVehicleAndLean(CVehicle *, int32);
+    virtual ~CTaskGoToVehicleAndLean();
+    virtual CTask *Clone() const { return new CTaskGoToVehicleAndLean(m_pVehicle, m_time); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GOTO_VEHICLE_AND_LEAN; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CVector CalcTargetPos(CPed *pPed);
+    void DoTidyUp(CPed *pPed);
+};
+
+// 0x2c bytes
+class CTaskLeanOnVehicle : public CTaskSimple
+{
+    CEntity *m_pEntity;  // 0x8
+    int32 m_duration;  // 0xc
+    bool8 m_doInstantly;  // 0x10
+    CAnimBlendAssociation *m_pAnim;  // 0x14
+    AnimationId m_prevAnimId;  // 0x18
+    CTaskTimer m_taskTimer;  // 0x1c
+    bool8 m_taskFinished;  // 0x28
+    bool8 m_taskAborting;  // 0x29
+    bool8 m_taskAborted;  // 0x2a
+public:
+    CTaskLeanOnVehicle(CEntity *, int32, bool8);
+    virtual ~CTaskLeanOnVehicle();
+    virtual CTask *Clone() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_LEAN_ON_VEHICLE; }
+    virtual bool ProcessPed(CPed *pPed);
+private:
+    static void FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x30 bytes
+class CTaskComplexPassObject : public CTaskComplex
+{
+    CPed *m_pPed;  // 0xc
+    bool8 m_isPasser;  // 0x10
+    CVector m_targetPos;  // 0x14
+    CTaskTimer m_timer;  // 0x20
+    CEntity *m_pEntity;  // 0x2c
+public:
+    CTaskComplexPassObject(CPed *, bool8);
+    virtual ~CTaskComplexPassObject();
+    virtual CTask *Clone() const { return new CTaskComplexPassObject(m_pPed, m_isPasser); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_PASS_OBJECT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void AbortIK(CPed *pPed);
+};
+
+// 0x14 bytes
+class CTaskComplexGangJoinRespond : public CTaskComplex
+{
+    bool8 m_response;  // 0xc
+    bool8 m_animsReferenced;  // 0xd
+    int32 m_attempts;  // 0x10
+public:
+    CTaskComplexGangJoinRespond(bool8);
+    virtual ~CTaskComplexGangJoinRespond();
+    virtual CTask *Clone() const { return new CTaskComplexGangJoinRespond(m_response); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GANG_JOIN_RESPOND; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);

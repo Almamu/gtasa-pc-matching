@@ -1,5 +1,7 @@
 #include "TaskGangs.h"
+#include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
@@ -20,6 +22,7 @@
 #include "TaskCar.h"
 #include "TaskFlee.h"
 #include "TaskGoTo.h"
+#include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
 
 // defined in Entity.cpp
@@ -32,6 +35,11 @@ const AnimationId ANIM_GANG_DRINK = (AnimationId)299;
 const AnimationId ANIM_GANG_SMOKE = (AnimationId)300;
 const AnimationId ANIM_GANG_DRINK_FAT = (AnimationId)301;
 const AnimationId ANIM_GANG_SMOKE_FAT = (AnimationId)302;
+const AnimationId ANIM_GANG_CARLEAN_IN = (AnimationId)303;
+const AnimationId ANIM_GANG_CARLEAN_LOOP = (AnimationId)304;
+const AnimationId ANIM_GANG_CARLEAN_OUT = (AnimationId)305;
+const AnimationId ANIM_GANG_JOIN_YES = (AnimationId)306;
+const AnimationId ANIM_GANG_JOIN_NO = (AnimationId)307;
 
 // Android's MI_GANG_DRINK and MI_GANG_SMOKE: these are the binary's names for them
 #define MI_GANG_DRINK miCjBearBottle
@@ -841,4 +849,334 @@ CTask *CTaskComplexSignalAtPed::ControlSubTask(CPed *pPed)
         pPed->SetDesiredHeading(heading);
     }
     return m_pSubTask;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskGoToVehicleAndLean
+
+CTaskGoToVehicleAndLean::CTaskGoToVehicleAndLean(CVehicle *pVehicle, int32 time)
+    : CTaskComplex()
+{
+    m_pVehicle = pVehicle;
+    m_time = time;
+    m_animsReferenced = false;
+    if (m_pVehicle)
+        m_pVehicle->RegisterReference((CEntity **)&m_pVehicle);
+}
+
+CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean()
+{
+    if (m_animsReferenced)
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+    if (m_pVehicle)
+        m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+}
+
+void CTaskGoToVehicleAndLean::DoTidyUp(CPed *pPed)
+{
+    if (m_pVehicle)
+        m_pVehicle->m_nVehicleFlags.bHasGangLeaningOn = false;
+    if (m_pSubTask)
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL);
+}
+
+bool CTaskGoToVehicleAndLean::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        DoTidyUp(pPed);
+        return true;
+    }
+    else
+    {
+        if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
+        {
+            DoTidyUp(pPed);
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+}
+
+CTask *CTaskGoToVehicleAndLean::CreateNextSubTask(CPed *pPed)
+{
+    if (!m_pVehicle)
+    {
+        DoTidyUp(pPed);
+        return NULL;
+    }
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
+    {
+        CVector dirVec = m_pVehicle->GetMatrix().GetRight();
+        if (!m_onRHS)
+            dirVec = -dirVec;
+        float heading = CGeneral::GetRadianAngleBetweenPoints(dirVec.x, dirVec.y, 0.0f, 0.0f);
+        CGeneral::LimitRadianAngle(heading);  // original bug: the limited angle is thrown away
+        return new CTaskSimpleAchieveHeading(heading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                             CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+    }
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING ||
+        m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+    {
+        if (m_animsReferenced)
+            return new CTaskLeanOnVehicle(m_pVehicle, m_time, false);
+        return new CTaskSimpleStandStill(500, false, false, 8.0f);
+    }
+
+    DoTidyUp(pPed);
+    return NULL;
+}
+
+CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed *pPed)
+{
+    CColModel *colModel = &CModelInfo::GetColModel(m_pVehicle->GetModelIndex());
+    CVector bBoxMin = colModel->GetBoundBox().m_vecMin;
+    CVector bBoxMax = colModel->GetBoundBox().m_vecMax;
+    CVector targetPos(0.0f, 0.0f, 0.0f);
+    CVector carToPed = pPed->GetPosition() - m_pVehicle->GetPosition();
+    float dot = DotProduct(carToPed, m_pVehicle->GetRight());
+    if (dot > 0.0f)
+    {
+        targetPos.x = bBoxMax.x + 0.5f;
+        m_onRHS = true;
+    }
+    else
+    {
+        targetPos.x = bBoxMin.x - 0.5f;
+        m_onRHS = false;
+    }
+    return m_pVehicle->GetMatrix() * targetPos;
+}
+
+CTask *CTaskGoToVehicleAndLean::CreateFirstSubTask(CPed *pPed)
+{
+    if (!m_pVehicle || m_pVehicle->m_nVehicleFlags.bHasGangLeaningOn)
+    {
+        DoTidyUp(pPed);
+        return NULL;
+    }
+    m_pVehicle->m_nVehicleFlags.bHasGangLeaningOn = true;
+    m_targetPos = CalcTargetPos(pPed);
+    if ((m_targetPos - pPed->GetPosition()).MagnitudeSqr() < 1.0f)
+        return NULL;
+    return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, m_targetPos, 0.05f, 2.0f, false, true);
+}
+
+CTask *CTaskGoToVehicleAndLean::ControlSubTask(CPed *pPed)
+{
+    if (!m_pVehicle)
+    {
+        DoTidyUp(pPed);
+        return NULL;
+    }
+    if (pPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount)
+    {
+        DoTidyUp(pPed);
+        return NULL;
+    }
+
+    float speed = m_pVehicle->GetSpeed(pPed->GetPosition() - m_pVehicle->GetPosition()).Magnitude();
+    if (m_pVehicle->pDriver || speed > 0.01f)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        {
+            DoTidyUp(pPed);
+            return NULL;
+        }
+    }
+
+    CVector targetPos = CalcTargetPos(pPed);
+    CVector diffVec = targetPos - m_targetPos;
+    float diffLenSqr = diffVec.MagnitudeSqr();
+    if (diffLenSqr > 0.1f * 0.1f && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    {
+        DoTidyUp(pPed);
+        return NULL;
+    }
+
+    if (!m_animsReferenced)
+    {
+        if (CTaskComplexGangLeader::ShouldLoadGangAnims())
+        {
+            int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+            CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+            if (pAnimBlock->m_loaded != true)
+            {
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+            }
+            else
+            {
+                CAnimManager::AddAnimBlockRef(blockIndex);
+                m_animsReferenced = true;
+            }
+        }
+    }
+    else if (!CTaskComplexGangLeader::ShouldLoadGangAnims())
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+    return m_pSubTask;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskLeanOnVehicle
+
+CTaskLeanOnVehicle::CTaskLeanOnVehicle(CEntity *pEntity, int32 duration, bool8 doInstantly)
+    : CTaskSimple()
+{
+    m_pEntity = pEntity;
+    m_duration = duration;
+    m_doInstantly = doInstantly;
+    m_pAnim = NULL;
+    m_prevAnimId = (AnimationId)-1;
+    m_taskFinished = false;
+    m_taskAborting = false;
+    m_taskAborted = false;
+    if (m_pEntity)
+        m_pEntity->RegisterReference(&m_pEntity);
+}
+
+CTaskLeanOnVehicle::~CTaskLeanOnVehicle()
+{
+    if (m_pEntity)
+        m_pEntity->CleanUpOldReference(&m_pEntity);
+    if (m_pAnim)
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+}
+
+CTask *CTaskLeanOnVehicle::Clone() const
+{
+    return new CTaskLeanOnVehicle(m_pEntity, m_duration, m_doInstantly);
+}
+
+bool CTaskLeanOnVehicle::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        if (m_pAnim)
+        {
+            m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = NULL;
+        }
+        m_taskAborted = true;
+        pPed->m_pNOCollisionVehicle = NULL;
+        return true;
+    }
+    m_taskAborting = true;
+    return false;
+}
+
+void CTaskLeanOnVehicle::FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskLeanOnVehicle *pTask = (CTaskLeanOnVehicle *)pData;
+    pTask->m_prevAnimId = (AnimationId)pAnim->GetAnimId();
+    if (pTask->m_prevAnimId == ANIM_GANG_CARLEAN_OUT)
+    {
+        pAnim->SetBlendDelta(-1000.0f);
+        pTask->m_taskFinished = true;
+    }
+    if (pTask->m_taskAborting && pTask->m_prevAnimId == ANIM_GANG_CARLEAN_IN)
+    {
+        pAnim->SetBlendDelta(-1000.0f);
+        pTask->m_taskFinished = true;
+    }
+    pTask->m_pAnim = NULL;
+}
+
+bool CTaskLeanOnVehicle::ProcessPed(CPed *pPed)
+{
+    if (!m_pEntity)
+        m_taskAborted = true;
+    pPed->m_pNOCollisionVehicle = m_pEntity;
+
+    int32 currAnimId = -1;
+    if (m_pAnim)
+        currAnimId = m_pAnim->GetAnimId();
+    if (m_taskAborted)
+    {
+        pPed->m_pNOCollisionVehicle = NULL;
+        return true;
+    }
+
+    pPed->SetMoveState(PEDMOVE_STILL);
+
+    if (m_taskFinished)
+    {
+        CAnimBlendAssociation *pAnim =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_CARLEAN_OUT);
+        if (!pAnim)
+        {
+            pPed->m_pNOCollisionVehicle = NULL;
+            return true;
+        }
+    }
+
+    if (m_taskAborting)
+    {
+        if (currAnimId == ANIM_GANG_CARLEAN_IN)
+            m_pAnim->SetBlendDelta(-8.0f);
+        else if (currAnimId == ANIM_GANG_CARLEAN_LOOP)
+        {
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_OUT,
+                                                   1000.0f);
+            m_pAnim->SetFinishCallback(FinishAnimCB, this);
+            return false;
+        }
+        else if (currAnimId == ANIM_GANG_CARLEAN_OUT)
+            m_pAnim->SetSpeed(3.0f);
+    }
+
+    if (!m_pAnim)
+    {
+        if (m_prevAnimId == -1)
+        {
+            if (m_doInstantly)
+            {
+                if (m_duration >= 0)
+                    m_taskTimer.Set(CTimer::GetTimeInMilliseconds(), m_duration);
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_GANG_PED,
+                                                       ANIM_GANG_CARLEAN_LOOP, 1000.0f);
+                m_pAnim->SetFinishCallback(FinishAnimCB, this);
+            }
+            else
+            {
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_GANG_PED,
+                                                       ANIM_GANG_CARLEAN_IN, 4.0f);
+                m_pAnim->SetFinishCallback(FinishAnimCB, this);
+            }
+        }
+        else if (m_prevAnimId == ANIM_GANG_CARLEAN_IN)
+        {
+            if (m_duration >= 0)
+                m_taskTimer.Set(CTimer::GetTimeInMilliseconds(), m_duration);
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_LOOP,
+                                                   1000.0f);
+            m_pAnim->SetFinishCallback(FinishAnimCB, this);
+        }
+    }
+    else if (m_taskTimer.IsSet() && m_taskTimer.IsOutOfTime())
+    {
+        if (m_pAnim->GetAnimId() != ANIM_GANG_CARLEAN_OUT)
+        {
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_OUT,
+                                                   1000.0f);
+            m_pAnim->SetFinishCallback(FinishAnimCB, this);
+        }
+    }
+    return false;
 }
