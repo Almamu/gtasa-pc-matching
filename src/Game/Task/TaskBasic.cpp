@@ -1,5 +1,11 @@
 #include <new>
 #include "TaskBasic.h"
+#include "../Weapons/WeaponInfo.h"
+#include "../Maths/Maths.h"
+#include "TaskCarUtils.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Renderer/Shadows.h"
+#include "../Core/Accident.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskCar.h"
@@ -8,6 +14,7 @@
 #include "TaskSecondary.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Clothes/clothes.h"
@@ -25,6 +32,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 
@@ -562,6 +570,13 @@ void CTaskComplexDie::SayDeathSample(CPed *pPed) const
     }
 }
 
+#ifdef NONMATCHING
+// Android's form. The original returns NULL straight from the first case (`xor eax, eax`, shared with the failed
+// `new`) and each LEAVE_CAR result straight from its own branch, while the end still returns pNextSubTask from edi,
+// zeroed before the GetTaskType call. Returning in the cases lets cl fold pNextSubTask to 0 and drop edi; keeping an
+// assignment (`pNextSubTask = CreateFirstSubTask(pPed); break;`, with `return NULL` in the first case and `return new`
+// for the drown task) gives everything but CreateFirstSubTask's own epilogue, which goes through `mov edi, eax` to the
+// shared one. Eleven other arrangements of returns, breaks and assignments were tried.
 CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -575,12 +590,14 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
         if (pPed->m_nPedFlags.bInVehicle)
-            return new CTaskSimpleDrownInCar();
+            pNextSubTask = new CTaskSimpleDrownInCar();
         else
-            return CreateFirstSubTask(pPed);
+            pNextSubTask = CreateFirstSubTask(pPed);
+        break;
     }
     return pNextSubTask;
 }
+#endif
 
 CTask *CTaskComplexDie::CreateFirstSubTask(CPed *pPed)
 {
@@ -642,6 +659,157 @@ CTaskSimpleDead::CTaskSimpleDead(const int iTimeOfDeath, const bool bHasDrowned)
 CTaskSimpleDead::~CTaskSimpleDead()
 {
 }
+
+#ifdef NONMATCHING
+// The code is the original's, but for register allocation: the original keeps `this` in ebp and SetUsesCollision's
+// 0xfffffffe mask in edi, where cl here keeps `this` in edi and a zero in ebp, so the original's `push 0`s become
+// `push ebp`. In the blood loop (unrolled by 8 on both sides) the original has 200 in ebp, kept for the shadows' red,
+// and the footprint flag in ebx; here they're swapped, so the shadows push 200 as an immediate and TimeSinceDeath - 2000
+// lives in ebp, where the original keeps it in the pPed argument's slot. Swapping the two stores in the loop or making
+// the two flags bool8 didn't help. The clamps match as MIN(1.0f, MAX(-1.0f, x)): Android's MIN(MAX(x, -1.0f), 1.0f)
+// and CMaths::Clamp test x first.
+bool CTaskSimpleDead::ProcessPed(CPed *pPed)
+{
+    bool bSetSlopeAngles = false;
+    bool bTargetedByPlayer = false;
+    if (m_bFirstTime)
+    {
+        if (pPed->m_nPedFlags.bInVehicle)
+        {
+            const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*pPed->m_pMyVehicle, *pPed);
+            if (iTargetDoor == CAR_DOOR_LF || iTargetDoor == CAR_DOOR_LR)
+            {
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_DEAD_IN_CAR_LHS,
+                                             4.0f);
+            }
+            else
+            {
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_DEAD_IN_CAR_RHS,
+                                             4.0f);
+            }
+        }
+        pPed->SetPedState(PED_DEAD);
+        m_bFirstTime = false;
+        if (pPed->GetIsStanding() || pPed->GetWasStanding())
+            bSetSlopeAngles = true;
+        if (FindPlayerPed(0)->GetWeaponLockOnTarget() == pPed ||
+            (FindPlayerPed(1) && FindPlayerPed(1)->GetWeaponLockOnTarget() == pPed))
+            bTargetedByPlayer = true;
+        if (!this->m_bHasDrowned && !pPed->m_pGroundPhysical && !bTargetedByPlayer)
+            pPed->SetUsesCollision(false);
+        pPed->m_nHealth = 0.0f;
+        pPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), 1)->GetModelId());
+        pPed->m_nCurrentWeapon = 0;
+        if (!pPed->IsPlayer())
+        {
+            pPed->RemoveWeaponAnims(0, -1000.0f);
+            pPed->CreateDeadPedWeaponPickups();
+            pPed->CreateDeadPedMoney();
+        }
+        CEventDeadPed event(pPed, m_bHasDrowned, m_iTimeOfDeath);
+        GetEventGlobalGroup()->Add(event, false);
+        GetAccidentManager()->ReportAccident(pPed);
+    }
+    if (!m_bFirstTime && m_bHasDrowned && pPed->GetIsStanding())
+    {
+        pPed->SetUsesCollision(false);
+        m_bHasDrowned = false;
+        CAnimBlendAssociation *pAnim =
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+        pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+        bSetSlopeAngles = true;
+    }
+    else if (pPed->GetUsesCollision() && !m_bHasDrowned && pPed->GetIsStanding() && pPed->m_pGroundPhysical == NULL)
+    {
+        if (FindPlayerPed(0)->GetWeaponLockOnTarget() == pPed ||
+            (FindPlayerPed(1) && FindPlayerPed(1)->GetWeaponLockOnTarget() == pPed))
+            bTargetedByPlayer = true;
+        if (!bTargetedByPlayer)
+        {
+            pPed->SetUsesCollision(false);
+            bSetSlopeAngles = true;
+        }
+    }
+    if (bSetSlopeAngles)
+    {
+        float fGroundNormalFwd = DotProduct(pPed->m_vecGroundNormal, pPed->GetMatrix().GetForward());
+        float fGroundNormalRight = DotProduct(pPed->m_vecGroundNormal, pPed->GetMatrix().GetRight());
+        pPed->m_ik.SetSlopeRollAngle(CMaths::ASin(MIN(1.0f, MAX(-1.0f, fGroundNormalRight))));
+        pPed->m_ik.SetSlopeAngle(CMaths::ASin(MIN(1.0f, MAX(-1.0f, fGroundNormalFwd))));
+    }
+    pPed->DeadPedMakesTyresBloody();
+    if (CLocalisation::Blood() && !m_bHasDrowned)
+    {
+        UInt32 TimeSinceDeath = CTimer::GetTimeInMilliseconds() - m_iTimeOfDeath;
+        float fBloodRadius;
+        if (TimeSinceDeath < 2000)
+            fBloodRadius = 0.0f;
+        else if (TimeSinceDeath > 7000)
+            fBloodRadius = 5000 * 0.00015f;
+        else
+            fBloodRadius = (TimeSinceDeath - 2000) * 0.00015f;
+        int i;
+        const int N = 16;  // CEntityScanner::MAX_NUM_ENTITIES, not declared yet
+        CEntity **ppNearbyEntities = pPed->GetPedIntelligence()->GetNearbyPeds();
+        for (i = 0; i < N; i++)
+        {
+            CEntity *pNearbyEntity = ppNearbyEntities[i];
+            if (pNearbyEntity)
+            {
+                CPed *pNearbyPed = (CPed *)pNearbyEntity;
+                CVector vDiff;
+                vDiff.FromSubtract(pNearbyPed->GetPosition(), pPed->GetPosition());
+                if (vDiff.MagnitudeSqr() < fBloodRadius * fBloodRadius)
+                {
+                    // a living ped's m_nTimeOfDeath counts its bloody footprints down (CPed's footprint code in
+                    // Ped.cpp): standing in the pool starts 200 of them
+                    pNearbyPed->m_nTimeOfDeath = 200;
+                    pNearbyPed->m_nPedFlags.bDoBloodyFootprints = true;
+                }
+            }
+        }
+        if (TimeSinceDeath > 2000 && !m_bBloodPuddleCreated)
+        {
+            CVector TempVec = pPed->GetPosition();
+            if (TimeSinceDeath - 2000 <= CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds())
+            {
+                float WaterZ;
+                if (CWaterLevel::GetWaterLevelNoWaves(pPed->GetPosition().x, pPed->GetPosition().y,
+                                                      pPed->GetPosition().z, &WaterZ, NULL, NULL))
+                {
+                    if (pPed->GetPosition().z <= WaterZ)
+                        m_bBloodPuddleCreated = true;
+                }
+            }
+            if (!m_bBloodPuddleCreated && CLocalisation::Blood())
+            {
+                if (TimeSinceDeath - 2000 < 5000)
+                    CShadows::StoreStaticShadow((UInt32)this + 17, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
+                                                0.00015f * (TimeSinceDeath - 2000), 0.0f, 0.0f,
+                                                -0.00015f * (TimeSinceDeath - 2000), 255, 200, 0, 0, 4.0f, 1.0f, 40.0f,
+                                                false, 0.0f);
+                else
+                {
+                    CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec, 5000 * 0.00015f, 0.0f, 0.0f,
+                                                 -5000 * 0.00015f, 255, 200, 0, 0, 4.0f, 40000, 1.0f);
+                    m_bBloodPuddleCreated = true;
+                }
+            }
+        }
+    }
+    if (m_bHasDrowned)
+    {
+        pPed->SetIsStanding(false);
+        pPed->SetWasStanding(false);
+    }
+    else
+    {
+        pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+    }
+    return false;
+}
+#endif
 
 CTaskSimpleTired::CTaskSimpleTired(const int iDuration)
     : m_iDuration(iDuration),
@@ -786,6 +954,49 @@ bool CTaskSimpleSitIdle::MakeAbortable(CPed *pPed, const int iPriority, const CE
         return true;
     }
     SetTimer(-1);
+    return false;
+}
+
+bool CTaskSimpleSitIdle::ProcessPed(CPed *pPed)
+{
+    if (!m_pAnim)
+        StartAnim(pPed);
+
+    if (!g_ikChainMan.IsLooking(pPed))
+    {
+        if (CGeneral::GetRandomNumberInRange(0, 100) < 5)
+        {
+            CPed *pClosestPed = pPed->GetPedIntelligence()->GetClosestPedInRange();
+            bool8 triggeredLookAt = false;
+            float timeToLook = CGeneral::GetRandomNumberInRange(3000, 8000);
+            if (pClosestPed)
+            {
+                CVector pedToPed = pClosestPed->GetPosition() - pPed->GetPosition();
+                float dot = DotProduct(pedToPed, pPed->GetForward());
+                if (dot > 0.2f && CGeneral::GetRandomNumberInRange(0, 100) < 25)
+                {
+                    g_ikChainMan.LookAt("TaskSitIdle", pPed, pClosestPed, (int32)timeToLook, BONETAG_HEAD, NULL, false,
+                                        0.25f, 750, 3, false);
+                    triggeredLookAt = true;
+                }
+            }
+            if (!triggeredLookAt)
+            {
+                CVector lookAtPos = pPed->GetPosition();
+                lookAtPos += pPed->GetForward() * CGeneral::GetRandomNumberInRange(1.0f, 5.0f);
+                lookAtPos += pPed->GetRight() * CGeneral::GetRandomNumberInRange(-4.0f, 4.0f);
+                g_ikChainMan.LookAt("TaskSitIdle", pPed, NULL, (int32)timeToLook, -1, &lookAtPos, false, 0.25f, 750, 3,
+                                    false);
+            }
+        }
+    }
+
+    if (m_timer.IsOutOfTime())
+    {
+        if (g_ikChainMan.IsLooking(pPed))
+            g_ikChainMan.AbortLookAt(pPed, 750);
+        return true;
+    }
     return false;
 }
 
