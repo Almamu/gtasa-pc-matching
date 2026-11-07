@@ -56,6 +56,8 @@ float SOFTCOL_CARLINE_SPEED_MULT = 0.4f;
 float DAMPING_LIMIT_IN_FRAME = 0.25f;
 float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
 
+float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
+
 float PHYSICAL_CAR_FRICTION_MULT = 150.0f;
 float PHYSICAL_CARCAR_FRICTION_MULT = 1.0f;
 float PHYSICAL_CAR_FRICTION_SPEED_LIMSQR = 0.02f;
@@ -4178,6 +4180,99 @@ bool CPhysical::CheckCollision_SimpleCar()
 
     return false;
 }
+
+void CPhysical::ProcessShift()
+{
+    CRect rect = GetBoundRect();
+    m_fTrueDistanceTravelled = 0.0f;
+    int32 nLeft, nBottom, nRight, nTop;
+
+    if (GetStatus() == STATUS_SIMPLE || m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics ||
+        m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics || m_nPhysicalFlags.bPoolBallPhysics)
+            m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+        SetIsInSafePosition(true);
+        SetIsStuck(false);
+        RemoveAndAdd();
+        return;
+    }
+
+    if (GetHasHitWall())
+    {
+        if ((GetIsTypePed() &&
+             !(((CPed *)this)->m_pGroundPhysical && ((CPed *)this)->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass &&
+               !((CPed *)this)->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed)) ||
+            CWorld::bSecondShift)
+        {
+            m_vecMoveSpeed *= CMaths::Pow(PHYSICAL_SHIFT_SPEED_DAMP, CTimer::GetTimeStep());
+            m_vecTurnSpeed *= CMaths::Pow(PHYSICAL_SHIFT_SPEED_DAMP, CTimer::GetTimeStep());
+        }
+    }
+
+    CMatrix matOld(GetMatrix());
+    ApplySpeed();
+    GetMatrix().Reorthogonalise();
+
+    CWorld::AdvanceCurrentScanCode();
+    bool bShifted = false;
+    if (GetIsTypeVehicle())
+        m_nPhysicalFlags.bHalfSpeedCollision = true;
+
+    nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+    nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+    nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+    nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            if (ProcessShiftSectorList(x, y))
+                bShifted = true;
+        }
+    }
+
+    m_nPhysicalFlags.bHalfSpeedCollision = false;
+
+    if (bShifted || GetIsTypeVehicle())
+    {
+        CWorld::AdvanceCurrentScanCode();
+        bool bReturnLater = false;
+        int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+        int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+        int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+        int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+        for (int32 y = nBottom; y <= nTop; y++)
+        {
+            for (int32 x = nLeft; x <= nRight; x++)
+            {
+                if (ProcessCollisionSectorList(x, y))
+                {
+                    if (!CWorld::bSecondShift)
+                    {
+                        GetMatrix() = matOld;
+                        return;
+                    }
+                    bReturnLater = true;
+                }
+            }
+        }
+
+        if (bReturnLater)
+        {
+            GetMatrix() = matOld;
+            return;
+        }
+    }
+
+    SetIsStuck(false);
+    SetIsInSafePosition(true);
+    m_fTrueDistanceTravelled = (GetMatrix().GetTranslate() - matOld.GetTranslate()).Magnitude();
+    RemoveAndAdd();
+}
+
 
 bool CPhysical::TestCollision(bool bApplySpeed)
 {

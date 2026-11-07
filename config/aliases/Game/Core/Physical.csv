@@ -11,6 +11,7 @@ name,label
 ?Add@CPhysical@@UAEXXZ,_ZN9CPhysical3AddEv
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddSparks@Fx_c@@QAEXAAVCVector@@0MHV2@EMM@Z,_ZN4Fx_c9AddSparksER7CVectorS1_fiS0_hff
+?AdvanceCurrentScanCode@CWorld@@SAXXZ,sub_4072e0
 ?ApplyCollision@CPhysical@@QAE_NPAV1@AAVCColPoint@@AAM2@Z,_ZN9CPhysical14ApplyCollisionEPS_R9CColPointRfS3_
 ?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,_ZN9CPhysical14ApplyCollisionEP7CEntityR9CColPointRf
 ?ApplyFriction@CPhysical@@QAEXXZ,_ZN9CPhysical13ApplyFrictionEv
@@ -30,6 +31,7 @@ name,label
 ?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?MI_POOL_CUE_BALL@@3GA,MI_POOL_CUE_BALL
+?PHYSICAL_SHIFT_SPEED_DAMP@@3MA,PHYSICAL_SHIFT_SPEED_DAMP
 ?PositionAttachedEntity@CPhysical@@QAEXXZ,sub_546ff0
 ?PreRender@CEntity@@UAEXXZ,_ZN7CEntity9PreRenderEv
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
@@ -56,6 +58,7 @@ name,label
 ?TEST_ADD_AMBIENT_LIGHT_FRAC@@3MA,TEST_ADD_AMBIENT_LIGHT_FRAC
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?bNoMoreCollisionTorque@CWorld@@2EA,_ZN6CWorld22bNoMoreCollisionTorqueE
+?bSecondShift@CWorld@@2EA,_ZN6CWorld12bSecondShiftE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
