@@ -3,7 +3,9 @@
 #include "record.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
+#include "../Collision/Collision.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -21,6 +23,11 @@
 
 // Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
 extern "C" UInt16 DbgLineColour;
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
 
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)
@@ -666,4 +673,118 @@ void CTheScripts::DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, fl
     CVector LinePointBottom2;
     CVector LinePointBottom3;
     CVector LinePointBottom4;
+}
+
+void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt)
+{
+    static CColPoint aTempColPoints[32];
+
+    float Range;
+    Int16 NumberOfCollisions;
+    Int32 NumOfCollisionsForCurrentEnt;
+    CEntity *pCollidingEnts[16];
+    CEntity *pCurrentEnt;
+
+    CPed *pPed;
+    CVehicle *pVehicle;
+    UInt16 loop;
+
+    CBaseModelInfo *pModelInfo;  // unused
+
+    Range = pEnt->GetBoundRadius();
+
+    NumberOfCollisions = 0;
+
+    CWorld::FindObjectsKindaColliding(Coors, Range, false, &NumberOfCollisions, 16, pCollidingEnts, false, true, true,
+                                      false, false);
+
+    if (NumberOfCollisions > 0)
+    {
+        for (loop = 0; loop < NumberOfCollisions; loop++)
+        {
+            pCurrentEnt = pCollidingEnts[loop];
+
+            if (pCurrentEnt != pEnt)
+            {
+                // 3 is ENTITY_TYPE_PED: the original spelled the entity types as numbers here (the unit's DWARF has
+                // no entity type enum)
+                if (pCurrentEnt->GetType() == 3)
+                {
+                    pPed = (CPed *)pCurrentEnt;
+
+                    if (pPed->m_nPedFlags.bInVehicle)
+                        pCollidingEnts[loop] = NULL;
+                }
+            }
+        }
+
+        for (loop = 0; loop < NumberOfCollisions; loop++)
+        {
+            pCurrentEnt = pCollidingEnts[loop];
+
+            if (pCurrentEnt != pEnt && pCurrentEnt != NULL)
+            {
+                CColModel &colModel = pEnt->GetColModel();
+                CCollisionData *pColData = colModel.GetCollisionData();
+
+                if (pColData)
+                {
+                    float nStoreLines = pColData->m_nNoOfLines;
+                    if (pColData->m_nNoOfLines > 0)
+                        pColData->m_nNoOfLines = 0;
+
+                    NumOfCollisionsForCurrentEnt =
+                        CCollision::ProcessColModels(pEnt->GetMatrix(), colModel, pCurrentEnt->GetMatrix(),
+                                                     pCurrentEnt->GetColModel(), aTempColPoints, NULL, NULL, false);
+
+                    if (nStoreLines > 0)
+                        pColData->m_nNoOfLines = nStoreLines;
+
+                    if (NumOfCollisionsForCurrentEnt > 0)
+                    {
+                        switch (pCurrentEnt->GetType())
+                        {
+                        case 2:  // ENTITY_TYPE_VEHICLE
+                            pVehicle = (CVehicle *)pCurrentEnt;
+
+                            if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                            {
+                                if (pVehicle->pDriver)
+                                {
+                                    CPopulation::RemovePed(pVehicle->pDriver);
+                                    if (pVehicle->pDriver)
+                                        pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                                    pVehicle->pDriver = NULL;
+                                }
+
+                                for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                                {
+                                    if (pVehicle->pPassengers[i])
+                                    {
+                                        CPed *pTempPed = pVehicle->pPassengers[i];
+
+                                        pVehicle->RemovePassenger(pTempPed);
+                                        CPopulation::RemovePed(pTempPed);
+                                    }
+                                }
+
+                                CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                                CWorld::Remove(pVehicle);
+                                delete pVehicle;
+                            }
+                            break;
+
+                        case 3:  // ENTITY_TYPE_PED
+                            pPed = (CPed *)pCurrentEnt;
+
+                            if (!pPed->IsPlayer() && pPed->CanBeDeleted())
+                                CPopulation::RemovePed(pPed);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
