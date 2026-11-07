@@ -80,9 +80,7 @@ void CPed::SetMoveState(eMoveState MoveState)
     m_eMoveState = MoveState;
 }
 
-#ifdef NONMATCHING
-// the original multiplies RandomSeed by 0.4 and then by 1/32767, as two fmuls; every way of writing it here either folds
-// the two constants into one (0.4f * RandomSeed / 32767.0f) or multiplies by 1/32767 first (this one)
+// PC divides by 32767 where Android has 65535. Without the brackets, cl folds 0.4 and 1/32767 into one constant
 void CPed::SetMoveAnimSpeed(CAnimBlendAssociation *pAnim)
 {
     if (CharCreatedBy == MISSION_CHAR)
@@ -91,10 +89,9 @@ void CPed::SetMoveAnimSpeed(CAnimBlendAssociation *pAnim)
     }
     else
     {
-        pAnim->SetSpeed(1.2f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())) - 0.4f * (RandomSeed / 32767.0f));
+        pAnim->SetSpeed(1.2f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())) - (0.4f * RandomSeed) / 32767.0f);
     }
 }
-#endif
 
 void CPed::StopNonPartialAnims()
 {

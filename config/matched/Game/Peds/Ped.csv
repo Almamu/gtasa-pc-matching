@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5debe0,src/Game/Peds/Ped.cpp,?Update@CPed@@SAXXZ,matching,16,90,,,,
 5debf0,src/Game/Peds/Ped.cpp,?DeleteRwObject@CPed@@UAEXXZ,matching,16,90,,,,
 5dec00,src/Game/Peds/Ped.cpp,?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,matching,16,90,,,,
-5dec10,src/Game/Peds/Ped.cpp,?SetMoveAnimSpeed@CPed@@QAEXPAVCAnimBlendAssociation@@@Z,nonmatching,256,90,,,,
+5dec10,src/Game/Peds/Ped.cpp,?SetMoveAnimSpeed@CPed@@QAEXPAVCAnimBlendAssociation@@@Z,matching,256,90,,,,
 5ded10,src/Game/Peds/Ped.cpp,?StopNonPartialAnims@CPed@@QAEXXZ,matching,64,90,,,,
 5ded50,src/Game/Peds/Ped.cpp,?RestartNonPartialAnims@CPed@@QAEXXZ,matching,64,90,,,,
 5ded90,src/Game/Peds/Ped.cpp,?CanUseTorsoWhenLooking@CPed@@QAE_NXZ,matching,48,90,,,,
