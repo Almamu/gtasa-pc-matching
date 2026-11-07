@@ -1,7 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "PedType.h"
 #include "../Core/dma.h"
+
+class CPed;
+class CVector;
 
 class CPopulation
 {
@@ -21,6 +25,8 @@ public:
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
+    static CPed *AddPed(ePedType PedType, UInt32 PedModelIndex, const CVector &CreationCoors, bool bGiveWeapon);
+    static void RemovePed(CPed *pPed);
     static Int32 ChoosePolicePedOccupation();
     static Int32 ChooseGangOccupation(Int32 gang);
     static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,

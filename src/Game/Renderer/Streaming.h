@@ -60,6 +60,9 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
+    static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
+    static void StreamPedsForInterior(Int32 InteriorType);
+    static Int32 FindMIPedSlotForInterior(Int32 Slot);
     static void SetModelIsDeletable(int32 index);
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);

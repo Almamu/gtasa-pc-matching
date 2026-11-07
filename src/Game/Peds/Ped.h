@@ -299,6 +299,7 @@ public:
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
+    void SetCharCreatedBy(const UInt8 a);
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
