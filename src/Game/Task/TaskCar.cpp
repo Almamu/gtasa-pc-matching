@@ -41,6 +41,17 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Audio/AudioEngine.h"
+#include "../Control/cheat.h"
+#include "../Core/Camera.h"
+#include "../Core/ModelIndices.h"
+#include "../Animation/AnimBlendClumpData.h"
+#include "../Animation/RpAnimBlend.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Renderer/weather.h"
+#include "../Vehicles/VehicleAnimGroupData.h"
+#include "TaskAnims.h"
+#include "TaskAttack.h"
 
 inline float CEntity::GetBoundRadius() const
 {
@@ -2795,6 +2806,706 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, C
         break;
     }
     return pSubTask;
+}
+
+// AbortIK, GetPedsBopInfo and UpdateBopping are inline: their callers here inline them, and their out-of-line copies
+// (63c640, 63c8b0, 63c900) are what cl emits for an inline the file uses
+inline void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
+{
+    if (g_ikChainMan.IsLooking(pPed))
+        g_ikChainMan.AbortLookAt(pPed);
+}
+
+inline void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
+{
+    CTaskSimpleCarDrive *pTaskDrive =
+        (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
+    if (pTaskDrive)
+    {
+        *bopPhase = pTaskDrive->m_bopPhase;
+        *startTime = pTaskDrive->m_bopStartTime;
+    }
+}
+
+// m_currBop: how far into the beat we are (0 to 1); m_currBopSide: odd or even beat
+inline void CTaskSimpleCarDrive::UpdateBopping()
+{
+    int32 currTime = CTimer::GetTimeInMilliseconds() - m_bopStartTime;
+    int32 timeDiff = m_bopPhase;
+    int32 distIntoCycle = currTime % timeDiff;
+    m_currBop = (float)distIntoCycle / (float)timeDiff;
+    m_currBopSide = (currTime / timeDiff) % 2;
+}
+
+CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility,
+                                         const bool bDriveAnyCar)
+    : CTaskSimple(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_pAnimCloseDoor(NULL),
+      m_pUtility(NULL),
+      m_passengerTimer(),
+      m_bDriveAnyCar(bDriveAnyCar),
+      m_bFirstTime(true),
+      m_bAddedPassengerAnim(false),
+      m_bSetGettingInFlag(false),
+      m_nUpsideDownCounter(0),
+      m_broadcastStolenCarTimer()
+{
+    if (m_pTargetVehicle)
+    {
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+    }
+
+    if (pUtility)
+    {
+        m_pUtility = new CTaskUtilityLineUpPedWithCar(CVector(0.0f, 0.0f, 0.0f), 0, pUtility->GetZFlag(),
+                                                      pUtility->GetTargetDoor());
+    }
+
+    m_isHeadBopActive = false;
+    m_isArmBopActive = false;
+    m_bopStartTime = -1;
+    m_headBopBlend = 0.0f;
+    m_currHeadBop = 0.0f;
+    m_headBopDepth = 0.0f;
+}
+
+CTaskSimpleCarDrive::~CTaskSimpleCarDrive()
+{
+    if (m_pTargetVehicle)
+    {
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+    }
+
+    if (m_pUtility)
+    {
+        delete m_pUtility;
+        m_pUtility = NULL;
+    }
+
+    if (m_bSetGettingInFlag)
+    {
+        m_pAnimCloseDoor->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        if (m_pTargetVehicle)
+        {
+            m_pTargetVehicle->ClearGettingOutFlags(1);
+        }
+    }
+}
+
+// Drivers on an attacking mission now and then look at their target
+void CTaskSimpleCarDrive::TriggerIK(CPed *pPed)
+{
+    if (m_pTargetVehicle)
+    {
+        if (m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY ||
+            m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
+            m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY ||
+            m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE ||
+            m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP)
+        {
+            if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) < 5)
+                g_ikChainMan.LookAt("DriveCar", pPed, FindPlayerPed(0), 3000, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
+                                    false);
+        }
+        else if (m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMCAR_FARAWAY ||
+                 m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMCAR_CLOSE)
+        {
+            if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) < 5)
+            {
+                if (m_pTargetVehicle->AutoPilot.pTargetEntity &&
+                    m_pTargetVehicle->AutoPilot.pTargetEntity->GetIsTypeVehicle())
+                {
+                    if (((CVehicle *)m_pTargetVehicle->AutoPilot.pTargetEntity)->pDriver)
+                        g_ikChainMan.LookAt("DriveCar", pPed,
+                                            ((CVehicle *)m_pTargetVehicle->AutoPilot.pTargetEntity)->pDriver, 3000,
+                                            BONETAG_HEAD, NULL, false, 0.25f, 500, 3, false);
+                    else
+                        g_ikChainMan.LookAt("DriveCar", pPed, m_pTargetVehicle->AutoPilot.pTargetEntity, 3000, -1, NULL,
+                                            false, 0.25f, 500, 3, false);
+                }
+            }
+        }
+    }
+}
+
+bool CTaskSimpleCarDrive::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        {
+            const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*pPed->m_pMyVehicle, *pPed);
+            CTaskSimpleCarSetPedOut task(m_pTargetVehicle, iTargetDoor, false);
+            if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && pEvent)
+                task.SetIsFallingOutOfCar();
+            task.ProcessPed(pPed);
+        }
+        AbortIK(pPed);
+        return true;
+    }
+    m_bFirstTime = true;
+    return !m_bSetGettingInFlag;
+}
+
+bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
+{
+    bool8 playRadioAnim = AudioEngine.HasRadioRetuneJustStarted();
+
+    if (m_bDriveAnyCar && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle != m_pTargetVehicle)
+    {
+        if (m_pTargetVehicle)
+            m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        m_pTargetVehicle = pPed->m_pMyVehicle;
+        if (m_pTargetVehicle)
+            m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+    }
+
+    if (!m_pTargetVehicle || !pPed->m_nPedFlags.bInVehicle)
+    {
+        pPed->m_nPedFlags.bInVehicle = false;
+        AbortIK(pPed);
+        return true;
+    }
+
+    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    if (CTheScripts::UpsideDownCars.IsCarUpsideDown(m_pTargetVehicle))
+    {
+        if (pPed != FindPlayerPed(-1) && FindPlayerPed(-1)->m_nPedFlags.bInVehicle &&
+            FindPlayerPed(-1)->m_pMyVehicle == m_pTargetVehicle)
+            pPed->Say(CONTEXT_GLOBAL_CAR_FLIPPED, 0, 1.0f, false, false, false);
+
+        if (!pPedGroup || pPedGroup->GetGroupMembership()->IsLeader(pPed))
+        {
+            m_nUpsideDownCounter += CTimer::GetTimeElapsedInMilliseconds();
+            if (m_nUpsideDownCounter > 2000)
+            {
+                CEventCarUpsideDown event(m_pTargetVehicle);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+    else
+        m_nUpsideDownCounter = 0;
+
+    if (pPed->IsPlayer() && m_pTargetVehicle->IsLawEnforcementVehicle())
+    {
+        if (!m_broadcastStolenCarTimer.IsSet() || m_broadcastStolenCarTimer.IsOutOfTime())
+        {
+            m_broadcastStolenCarTimer.Set(CTimer::GetTimeInMilliseconds(), 2000);
+            CEventCopCarBeingStolen event(pPed, m_pTargetVehicle);
+            GetEventGlobalGroup()->Add(event, false);
+        }
+    }
+
+    // 531: the tractor
+    if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+        m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE || m_pTargetVehicle->GetModelIndex() == 531)
+    {
+        pPed->m_nPedFlags.bTestForShotInVehicle = true;
+    }
+
+    if (pPed->IsPlayer() && m_pTargetVehicle->pDriver == pPed)
+    {
+        CPad *pPad = ((CPlayerPed *)pPed)->GetPadFromPlayer();
+
+        if (CCheat::IsCheatActive(CCheat::DRIVEBY_CHEAT) &&
+            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType != WEAPONTYPE_UNARMED &&
+            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0 && m_pTargetVehicle->CanPedLeanOut(pPed))
+        {
+            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, 8, false);  // 8: DRIVEBY_AI_ALL_DIRN
+            CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTask, false);
+            pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
+        }
+
+        // 570: the Streak's carriage
+        if (pPed->m_pMyVehicle->GetModelIndex() != 570 &&
+            pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN &&
+            !((CTrain *)pPed->m_pMyVehicle)->Door[FRONT_LEFT_DOOR].IsClosed())
+        {
+            if (!pPad ||
+                (pPad->GetAccelerate() == 0.0f && pPad->GetSteeringLeftRight() == 0.0f && pPad->GetBrake() == 0.0f))
+            {
+                const int animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup,
+                                                                          ANIM_VEH_CLOSE_DOOR_ROLLING);
+                pPed->m_pMyVehicle->ProcessOpenDoor(pPed, CAR_DOOR_LF, animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING, 1.0f);
+            }
+        }
+        else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+                 ((CAutomobile *)pPed->m_pMyVehicle)->Damage.GetDoorStatus(FRONT_LEFT_DOOR) == DT_DOOR_SWINGING_FREE)
+        {
+            if (!pPed->m_pMyVehicle->IsDoorMissing(FRONT_LEFT_DOOR))
+            {
+                CAnimBlendAssociation *pAnim =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_VEH_CLOSE_DOOR_ROLLING);
+                if (!(pPed->m_pMyVehicle->m_nGettingOutFlags & 1) && !(pPed->m_pMyVehicle->m_nGettingInFlags & 1) &&
+                    !pAnim)
+                {
+                    if (!pPad || (pPad->GetAccelerate() == 0.0f && pPad->GetSteeringLeftRight() == 0.0f &&
+                                  pPad->GetBrake() == 0.0f))
+                    {
+                        pPed->m_pMyVehicle->SetGettingOutFlags(1);  // 1: CAR_DOOR_LF's bit
+                        m_bSetGettingInFlag = true;
+                        StartAnimDoorCloseRolling(pPed);
+                        return false;
+                    }
+                }
+                if (pAnim)
+                {
+                    const int animGroup =
+                        CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+                    pPed->m_pMyVehicle->ProcessOpenDoor(pPed, CAR_DOOR_LF, animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING,
+                                                        pAnim->GetCurrentTime());
+                }
+                ProcessBopping(pPed, false);
+            }
+        }
+        else
+        {
+            m_pTargetVehicle->ProcessDrivingAnims(pPed, playRadioAnim);
+            ProcessBopping(pPed, true);
+        }
+    }
+    else if (m_pTargetVehicle->pDriver == pPed)
+    {
+        m_pTargetVehicle->ProcessDrivingAnims(pPed, playRadioAnim);
+        ProcessBopping(pPed, true);
+    }
+    else if (m_pTargetVehicle->IsPassenger(pPed))
+    {
+        if (!m_bFirstTime && !m_bAddedPassengerAnim)
+        {
+            if (m_pTargetVehicle->GetRideAnimData())
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
+                                             m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE_P, 8.0f);
+            m_bAddedPassengerAnim = true;
+        }
+        ProcessBopping(pPed, true);
+
+        if (pPed->IsPlayer() && CGameLogic::IsCoopGameGoingOn() &&
+            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType != WEAPONTYPE_UNARMED &&
+            pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0 && m_pTargetVehicle->CanPedLeanOut(pPed) &&
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+        {
+            bool bRhsSeat = true;
+            if (m_pTargetVehicle->pPassengers[1] == pPed)
+                bRhsSeat = false;
+            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, 8, bRhsSeat);  // 8: DRIVEBY_AI_ALL_DIRN
+            CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTask, false);
+            pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
+        }
+    }
+
+    CEntity *pHoldingEntity = pPed->GetEntityThatThisPedIsHolding();
+    if (pHoldingEntity && pHoldingEntity->m_nModelIndex == miCjCiggy && !g_ikChainMan.IsLooking(pPed) &&
+        CGeneral::GetRandomNumberInRange(0, 60) == 15)
+    {
+        CTaskSimpleHoldEntity *pTask = (CTaskSimpleHoldEntity *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+            CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+        if (pTask)
+        {
+            if (m_pTargetVehicle->IsPassenger(pPed))
+                pTask->PlayAnim(ANIM_STD_CAR_SMOKING_PASS, ANIM_STD_PED);
+            else
+                pTask->PlayAnim(ANIM_STD_CAR_SMOKING, ANIM_STD_PED);
+        }
+    }
+
+    CAnimBlendAssociation *pAnimSmoke =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_SMOKING);
+    if (pAnimSmoke)
+    {
+        AbortIK(pPed);
+        if (IsBopping())
+            StopBopping();
+    }
+    else
+        TriggerIK(pPed);
+
+    if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !CPedGroups::GetPedsGroup(pPed))
+    {
+        if (!m_pTargetVehicle->pDriver && m_pTargetVehicle->pPassengers[0] == pPed)
+        {
+            if (!m_passengerTimer.IsSet())
+                m_passengerTimer.Set(CTimer::GetTimeInMilliseconds(), 4000);
+            if (m_passengerTimer.IsOutOfTime())
+            {
+                CTaskComplexSequence *pSeq = new CTaskComplexSequence();
+                pSeq->AddTask(new CTaskComplexLeaveCar(m_pTargetVehicle, 0, 0, true, false));
+                pSeq->AddTask(new CTaskComplexCarDriveWander(m_pTargetVehicle, 0, 10.0f));
+                CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pSeq, false);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+        else
+            m_passengerTimer.Unset();
+    }
+
+    // a passenger of the player's remarks on the driving, every 16384 frames (staggered by ped)
+    if ((CTimer::m_FrameCounter + pPed->RandomSeed) % 16384 == 0)
+    {
+        if (m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver != pPed && m_pTargetVehicle->pDriver->IsPlayer())
+        {
+            if (m_pTargetVehicle->m_vecMoveSpeed.Magnitude2D() > 0.7f)
+                pPed->Say(CONTEXT_GLOBAL_CAR_FAST, 0, 1.0f, false, false, false);
+            if (m_pTargetVehicle->m_vecMoveSpeed.Magnitude2D() < 0.1f)
+                pPed->Say(CONTEXT_GLOBAL_CAR_SLOW, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_CAR_SINGALONG, 0, 1.0f, false, false, false);
+        }
+    }
+    return false;
+}
+
+AnimationId aTestAnimList[12] = {
+    ANIM_VEH_GETIN_FRONT_LHS,
+    ANIM_VEH_GETIN_FRONT_RHS,
+    ANIM_VEH_GETIN_REAR_LHS,
+    ANIM_VEH_GETIN_REAR_RHS,
+    ANIM_VEH_GETIN_WINDOW,
+    ANIM_VEH_CLOSE_INSIDE_FRONT_LHS,
+    ANIM_VEH_CLOSE_INSIDE_FRONT_RHS,
+    ANIM_VEH_CLOSE_INSIDE_REAR_LHS,
+    ANIM_VEH_CLOSE_INSIDE_REAR_RHS,
+    ANIM_VEH_SHUFFLE_LHS,
+    ANIM_VEH_SHUFFLE_RHS,
+    ANIM_VEH_CLOSE_DOOR_ROLLING,
+};
+
+bool CTaskSimpleCarDrive::SetPedPosition(CPed *pPed)
+{
+    if (m_bFirstTime)
+    {
+        CTaskSimpleCarDrive *pDefault = (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->GetTaskManager().FindTaskByType(
+            TASK_PRIMARY_DEFAULT, CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
+        if (pDefault && pDefault != this)
+        {
+            if (pDefault->m_pUtility)
+            {
+                m_pUtility = pDefault->m_pUtility;
+                pDefault->m_pUtility = NULL;
+            }
+        }
+        m_bFirstTime = false;
+    }
+
+    if (m_pUtility)
+    {
+        CAnimBlendAssociation *pAnim = NULL;
+        for (int i = 0; i < 12; i++)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, aTestAnimList[i]);
+            if (pAnim)
+                break;
+        }
+        m_pUtility->ProcessPed(pPed, m_pTargetVehicle, pAnim);
+        delete m_pUtility;
+        m_pUtility = NULL;
+    }
+    else if (m_pTargetVehicle && pPed->m_pMyVehicle == m_pTargetVehicle && pPed->m_nPedFlags.bInVehicle)
+    {
+        pPed->SetPedPositionInCar();
+    }
+    return true;
+}
+
+void CTaskSimpleCarDrive::StartAnimDoorCloseRolling(const CPed *pPed)
+{
+    const int animGroup =
+        CVehicleAnimGroupData::GetAnimGroup(pPed->m_pMyVehicle->pHandling->AnimGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
+    m_pAnimCloseDoor =
+        CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)animGroup, ANIM_VEH_CLOSE_DOOR_ROLLING);
+    m_pAnimCloseDoor->SetFinishCallback(FinishAnimCloseDoorRollingCB, this);
+}
+
+void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleCarDrive *pTask = (CTaskSimpleCarDrive *)pData;
+    pTask->m_pAnimCloseDoor = NULL;
+    pTask->m_bSetGettingInFlag = false;
+    if (pTask->m_pTargetVehicle)
+    {
+        pTask->m_pTargetVehicle->ClearGettingOutFlags(1);
+        if (pTask->m_pTargetVehicle->pDriver)
+        {
+            const int animGroup = CVehicleAnimGroupData::GetAnimGroup(pTask->m_pTargetVehicle->pHandling->AnimGroup,
+                                                                      ANIM_VEH_CLOSE_DOOR_ROLLING);
+            pTask->m_pTargetVehicle->ProcessOpenDoor(pTask->m_pTargetVehicle->pDriver, CAR_DOOR_LF, animGroup,
+                                                     ANIM_VEH_CLOSE_DOOR_ROLLING, 1.0f);
+        }
+    }
+}
+
+void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
+{
+    int32 startTime = -1;
+    int32 bopPhase;
+    // keep time with whoever in the car is already bopping
+    if (pPed->m_pMyVehicle->pDriver && pPed->m_pMyVehicle->pDriver != pPed)
+        GetPedsBopInfo(pPed->m_pMyVehicle->pDriver, &startTime, &bopPhase);
+
+    if (startTime == -1)
+    {
+        for (int32 i = 0; i < 3; i++)
+        {
+            if (pPed->m_pMyVehicle->pPassengers[i] && pPed->m_pMyVehicle->pPassengers[i] != pPed)
+            {
+                GetPedsBopInfo(pPed->m_pMyVehicle->pPassengers[i], &startTime, &bopPhase);
+                if (startTime != -1)
+                    break;
+            }
+        }
+    }
+
+    if (startTime != -1)
+    {
+        m_bopStartTime = startTime;
+        m_bopPhase = bopPhase;
+        UpdateBopping();
+    }
+    else
+    {
+        m_bopStartTime = CTimer::GetTimeInMilliseconds();
+        // a beat's length in milliseconds, at 60 to 120 beats a minute
+        m_bopPhase = (int32)((1.0f / (CGeneral::GetRandomNumberInRange(60, 120) / 60.0f)) * 1000.0f);
+        m_currBop = 0.0f;
+    }
+}
+
+// Nods the head to the beat: starts at random, runs at least 5 seconds, and blends in and out
+void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float distSqr)
+{
+    float targetHeadBop = 0.0f;
+
+    if (active)
+    {
+        if (!m_isHeadBopActive)
+        {
+            if (m_headBopBlend == 0.0f && CGeneral::GetRandomNumberInRange(0, 1000) > 995)
+            {
+                if (!IsBopping())
+                {
+                    StartBopping(pPed);
+                    m_headBopStartTime = m_bopStartTime;
+                }
+                else
+                    m_headBopStartTime = CTimer::GetTimeInMilliseconds();
+                m_headBopType = CGeneral::GetRandomNumberInRange(1, 3);
+                m_headBopDepth = CGeneral::GetRandomNumberInRange(3.0f, 8.0f);
+                m_headBopBlend = 0.0f;
+                m_currHeadBop = 0.0f;
+                targetHeadBop = 0.0f;
+            }
+            else
+                active = false;
+        }
+        else
+        {
+            targetHeadBop = CMaths::Sin(m_currBop * PI);
+            if (CTimer::GetTimeInMilliseconds() - m_headBopStartTime > 5000)
+            {
+                if (CGeneral::GetRandomNumberInRange(0, 1000) > 995)
+                    active = false;
+            }
+        }
+    }
+
+    m_isHeadBopActive = active;
+
+    if (m_isHeadBopActive)
+    {
+        if (m_headBopBlend < 1.0f)
+            m_headBopBlend += 0.05f;
+        if (m_headBopBlend > 1.0f)
+            m_headBopBlend = 1.0f;
+        m_currHeadBop += (targetHeadBop - m_currHeadBop) * m_headBopBlend;
+    }
+    else
+    {
+        if (m_headBopBlend > 0.0f)
+            m_headBopBlend -= 0.05f;
+        if (m_headBopBlend < 0.0f)
+            m_headBopBlend = 0.0f;
+        m_currHeadBop += (targetHeadBop - m_currHeadBop) * (1.0f - m_headBopBlend);
+    }
+
+    if (distSqr < 64.0f && m_currHeadBop > 0.0f)
+    {
+        float angleHead = m_currHeadBop * m_headBopDepth;
+        static const RwV3d xAxis = {1.0f, 0.0f, 0.0f};
+        static const RwV3d zAxis = {0.0f, 0.0f, 1.0f};
+        // frame 2: the head (the frame enum isn't in the DWARF)
+        AnimBlendFrameData *pFrameData = pPed->m_aPedFrames[2];
+        RpHAnimBlendInterpFrame *iFrame = pFrameData->pStdKeyFrame;
+        if (m_headBopType >= 1)
+        {
+            if (m_currBopSide == 0)
+                RtQuatRotate(&iFrame->q, &xAxis, angleHead, rwCOMBINEPRECONCAT);
+            else
+                RtQuatRotate(&iFrame->q, &xAxis, -angleHead, rwCOMBINEPRECONCAT);
+        }
+        if (m_headBopType == 2)
+            RtQuatRotate(&iFrame->q, &zAxis, angleHead, rwCOMBINEPRECONCAT);
+        else
+            RtQuatRotate(&iFrame->q, &zAxis, -angleHead, rwCOMBINEPRECONCAT);
+        pPed->m_nPedFlags.bUpdateMatricesRequired = true;
+    }
+}
+
+#ifdef NONMATCHING
+// Draft: same size and instructions, but tapAnimId and pArmAnim come out in each other's registers (ebx and ebp), which
+// moves the reload of tapAnimId for BlendAnimation. Tried: int32/uint32/int16 tapAnimId, a ternary or if/else for it,
+// bool for canDoArmBop, declaring pArmAnim first, and three forms of the frame selection
+// Taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
+void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float distSqr)
+{
+    if (pPed->IsPlayer())
+        return;
+
+    if (CWeather::Rain > 0.0f)
+    {
+        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_LF);
+        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_RF);
+        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_LR);
+        pPed->m_pMyVehicle->ClearWindowOpenFlag(CAR_DOOR_RR);
+        active = false;
+    }
+    else
+    {
+        if (pPed->m_pMyVehicle->pDriver == pPed)
+            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_LF);
+        else if (pPed->m_pMyVehicle->pPassengers[0] == pPed)
+            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_RF);
+        else if (pPed->m_pMyVehicle->pPassengers[1] == pPed)
+            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_LR);
+        else if (pPed->m_pMyVehicle->pPassengers[2] == pPed)
+            pPed->m_pMyVehicle->SetWindowOpenFlag(CAR_DOOR_RR);
+    }
+
+    AnimationId tapAnimId = ANIM_DRIVE_RELAXED_TAP_L;
+    if (pPed->m_pMyVehicle->pPassengers[0] == pPed || pPed->m_pMyVehicle->pPassengers[2] == pPed)
+        tapAnimId = ANIM_DRIVE_RELAXED_TAP_R;
+
+    CAnimBlendAssociation *pArmAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, tapAnimId);
+
+    if (active)
+    {
+        if (!m_isArmBopActive)
+        {
+            if (CGeneral::GetRandomNumberInRange(0, 1000) > 995)
+            {
+                bool8 canDoArmBop = true;
+                if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
+                {
+                    const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *pPed);
+                    if (((CAutomobile *)m_pTargetVehicle)->Damage.GetDoorStatus(iTargetDoor) > DT_DOOR_INTACT ||
+                        CCarEnterExit::CarHasDoorToClose(*m_pTargetVehicle, iTargetDoor) ||
+                        !m_pTargetVehicle->CanPedLeanOut(pPed))
+                        canDoArmBop = false;
+
+                    CVector armPos = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex()))
+                                         ->GetPosnOnVehicle(VEHICLE_PEDARM_POSN);
+                    if (armPos.x == 0.0f && armPos.y == 0.0f && armPos.z == 0.0f)
+                        canDoArmBop = false;
+                    else
+                    {
+                        CVector seatPos =
+                            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex()))
+                                ->GetPosnOnVehicle(VEHICLE_FRONTSEAT_POSN);
+                        float zDiff = armPos.z - seatPos.z;
+                        if (m_pTargetVehicle->m_nVehicleFlags.bLowVehicle)
+                            canDoArmBop = false;
+                        else if (CVehicleAnimGroupData::UseTruckDriveAnims(m_pTargetVehicle->pHandling->AnimGroup))
+                        {
+                            if (zDiff < 0.4f || zDiff > 0.44f)
+                                canDoArmBop = false;
+                        }
+                        else
+                        {
+                            if (zDiff < 0.39f || zDiff > 0.46f)
+                                canDoArmBop = false;
+                        }
+                    }
+                }
+
+                if (canDoArmBop)
+                {
+                    CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, tapAnimId, 4.0f);
+                    if (!IsBopping())
+                    {
+                        StartBopping(pPed);
+                        m_armBopStartTime = m_bopStartTime;
+                    }
+                    else
+                        m_armBopStartTime = CTimer::GetTimeInMilliseconds();
+                    m_isArmBopActive = true;
+                }
+            }
+        }
+        else if (pArmAnim)
+        {
+            if (distSqr < 64.0f)
+            {
+                float angleWrist = 0.0f;
+                if (m_currBop >= 0.75f)
+                    angleWrist = (m_currBop - 0.75f) * 45.0f;
+                static const RwV3d xAxis = {1.0f, 0.0f, 0.0f};
+                static const RwV3d zAxis = {0.0f, 0.0f, 1.0f};
+                // frames 5 and 6: the hands (the frame enum isn't in the DWARF)
+                AnimBlendFrameData *pFrameData =
+                    tapAnimId == ANIM_DRIVE_RELAXED_TAP_L ? pPed->m_aPedFrames[5] : pPed->m_aPedFrames[6];
+                RpHAnimBlendInterpFrame *iFrame = pFrameData->pStdKeyFrame;
+                RtQuatRotate(&iFrame->q, &zAxis, -angleWrist, rwCOMBINEPRECONCAT);
+                pPed->m_nPedFlags.bUpdateMatricesRequired = true;
+            }
+            if (CTimer::GetTimeInMilliseconds() - m_armBopStartTime > 5000)
+            {
+                if (CGeneral::GetRandomNumberInRange(0, 1000) > 995)
+                {
+                    pArmAnim->SetBlendDelta(-4.0f);
+                    m_isArmBopActive = false;
+                }
+            }
+        }
+        else
+            m_isArmBopActive = false;
+    }
+    else
+    {
+        if (pArmAnim)
+            pArmAnim->SetBlendDelta(-4.0f);
+        m_isArmBopActive = false;
+    }
+}
+#endif
+
+void CTaskSimpleCarDrive::ProcessBopping(CPed *pPed, bool8 active)
+{
+    if (pPed->m_pMyVehicle->pDriver == FindPlayerPed(0) || pPed->GetPedType() == PEDTYPE_COP ||
+        pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT_AND_STAND_UP))
+        return;
+
+    if (pPed->m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_CAR ||
+        pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        return;
+
+    if (pPed->GetCharCreatedBy() == MISSION_CHAR)
+        return;
+
+    if (IsBopping())
+        UpdateBopping();
+
+    {
+        CVector camToPed = pPed->GetPosition() - TheCamera.GetPosition();
+        float distSqr = camToPed.MagnitudeSqr();
+        ProcessHeadBopping(pPed, active, distSqr);
+        ProcessArmBopping(pPed, active, distSqr);
+    }
+
+    if (IsBopping())
+    {
+        if (!m_isHeadBopActive && !m_isArmBopActive)
+            StopBopping();
+    }
 }
 
 CTaskComplexCarDrive::CTaskComplexCarDrive(CVehicle *pVehicle, const float fCruiseSpeed, const int iDesiredCarModel,

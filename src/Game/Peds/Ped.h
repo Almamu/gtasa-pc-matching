@@ -406,6 +406,13 @@ public:
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
+    void UpdateStatEnteringVehicle();
+    void UpdateStatLeavingVehicle();
+    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void ReplaceWeaponWhenExitingVehicle();
+    void CalculateNewOrientation();
+    bool PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes);
+    void SetPedPositionInCar();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);

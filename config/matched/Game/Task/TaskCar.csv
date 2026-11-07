@@ -80,6 +80,18 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 63c2b0,src/Game/Task/TaskCar.cpp,?GetTaskType@CTaskComplexScreamInCarThenLeave@@UBEHXZ,matching,16,90,,,,
 63c2c0,src/Game/Task/TaskCar.cpp,??1CTaskComplexScreamInCarThenLeave@@UAE@XZ,matching,96,90,8417f0,32,cc,8417f0
 63c320,src/Game/Task/TaskCar.cpp,?MakeAbortable@CTaskComplexScreamInCarThenLeave@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
+63c340,src/Game/Task/TaskCar.cpp,??0CTaskSimpleCarDrive@@QAE@PAVCVehicle@@PAVCTaskUtilityLineUpPedWithCar@@_N@Z,matching,272,90,841810,32,cc,841810
+63c450,src/Game/Task/TaskCar.cpp,?GetTaskType@CTaskSimpleCarDrive@@UBEHXZ,matching,16,90,,,,
+63c460,src/Game/Task/TaskCar.cpp,??1CTaskSimpleCarDrive@@UAE@XZ,matching,160,90,841830,32,cc,841830
+63c500,src/Game/Task/TaskCar.cpp,?TriggerIK@CTaskSimpleCarDrive@@QAEXPAVCPed@@@Z,matching,320,90,,,,
+63c640,src/Game/Task/TaskCar.cpp,?AbortIK@CTaskSimpleCarDrive@@QAEXPAVCPed@@@Z,matching,48,90,,,,
+63c670,src/Game/Task/TaskCar.cpp,?MakeAbortable@CTaskSimpleCarDrive@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,256,90,841850,32,cc,841850
+63c770,src/Game/Task/TaskCar.cpp,?SetPedPosition@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,matching,208,90,,,,
+63c840,src/Game/Task/TaskCar.cpp,?FinishAnimCloseDoorRollingCB@CTaskSimpleCarDrive@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,112,90,,,,
+63c8b0,src/Game/Task/TaskCar.cpp,?GetPedsBopInfo@CTaskSimpleCarDrive@@AAEXPAVCPed@@PAH1@Z,matching,48,90,,,,
+63c8e0,src/Game/Task/TaskCar.cpp,?IsBopping@CTaskSimpleCarDrive@@AAEEXZ,matching,16,90,,,,
+63c8f0,src/Game/Task/TaskCar.cpp,?StopBopping@CTaskSimpleCarDrive@@AAEXXZ,matching,16,90,,,,
+63c900,src/Game/Task/TaskCar.cpp,?UpdateBopping@CTaskSimpleCarDrive@@AAEXXZ,matching,64,90,,,,
 63c940,src/Game/Task/TaskCar.cpp,??0CTaskComplexCarDrive@@IAE@PAVCVehicle@@MHH@Z,matching,128,90,841870,32,cc,841870
 63c9c0,src/Game/Task/TaskCar.cpp,?GetTaskType@CTaskComplexCarDrive@@UBEHXZ,matching,16,90,,,,
 63c9d0,src/Game/Task/TaskCar.cpp,??0CTaskComplexCarDrive@@QAE@PAVCVehicle@@@Z,matching,112,90,841890,32,cc,841890
@@ -131,6 +143,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 63dad0,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexLeaveCarAndWander@@UBEPAVCTask@@XZ,matching,112,90,841b10,32,cc,841b10
 63db40,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexLeaveCarAndFlee@@UBEPAVCTask@@XZ,matching,112,90,841b30,32,cc,841b30
 63dbb0,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexScreamInCarThenLeave@@UBEPAVCTask@@XZ,matching,112,90,841b50,32,cc,841b50
+63dc20,src/Game/Task/TaskCar.cpp,?Clone@CTaskSimpleCarDrive@@UBEPAVCTask@@XZ,matching,112,90,841b70,32,cc,841b70
 63dc90,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexCarDrive@@UBEPAVCTask@@XZ,matching,112,90,841b90,32,cc,841b90
 63dd00,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexCarDriveWander@@UBEPAVCTask@@XZ,matching,112,90,841bb0,32,cc,841bb0
 63dd70,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexCarDriveMission@@UBEPAVCTask@@XZ,matching,112,90,841bd0,32,cc,841bd0
@@ -189,6 +202,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6424c0,src/Game/Task/TaskCar.cpp,?CreateFirstSubTask@CTaskComplexLeaveCarAndFlee@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
 6424f0,src/Game/Task/TaskCar.cpp,??_GCTaskComplexScreamInCarThenLeave@@UAEPAXI@Z,matching,32,90,,,,
 642510,src/Game/Task/TaskCar.cpp,?CreateSubTask@CTaskComplexScreamInCarThenLeave@@AAEPAVCTask@@HPAVCPed@@@Z,matching,464,90,842140,64,cc,842140
+6426e0,src/Game/Task/TaskCar.cpp,??_GCTaskSimpleCarDrive@@UAEPAXI@Z,matching,32,90,,,,
+642700,src/Game/Task/TaskCar.cpp,?StartAnimDoorCloseRolling@CTaskSimpleCarDrive@@QAEXPBVCPed@@@Z,matching,96,90,,,,
+642760,src/Game/Task/TaskCar.cpp,?StartBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@@Z,matching,352,90,,,,
+6428c0,src/Game/Task/TaskCar.cpp,?ProcessHeadBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z,matching,544,90,,,,
+642ae0,src/Game/Task/TaskCar.cpp,?ProcessArmBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z,nonmatching,912,00,,,,
+642e70,src/Game/Task/TaskCar.cpp,?ProcessBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@E@Z,matching,272,90,,,,
 642f80,src/Game/Task/TaskCar.cpp,??_GCTaskComplexCarDrive@@UAEPAXI@Z,matching,32,90,,,,
 642fa0,src/Game/Task/TaskCar.cpp,?CreateSubTask@CTaskComplexCarDrive@@IBEPAVCTask@@HPAVCPed@@@Z,matching,608,90,842180,80,cc,842180
 643200,src/Game/Task/TaskCar.cpp,?CreateSubTaskCannotGetInCar@CTaskComplexCarDrive@@MBEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
@@ -230,6 +249,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6442d0,src/Game/Task/TaskCar.cpp,?CreateNextSubTask@CTaskComplexScreamInCarThenLeave@@UAEPAVCTask@@PAVCPed@@@Z,matching,80,90,,,,
 644320,src/Game/Task/TaskCar.cpp,?CreateFirstSubTask@CTaskComplexScreamInCarThenLeave@@UAEPAVCTask@@PAVCPed@@@Z,matching,64,90,,,,
 644360,src/Game/Task/TaskCar.cpp,?ControlSubTask@CTaskComplexScreamInCarThenLeave@@UAEPAVCTask@@PAVCPed@@@Z,matching,272,90,,,,
+644470,src/Game/Task/TaskCar.cpp,?ProcessPed@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,matching,2480,90,842320,112,cc,842320
 644e20,src/Game/Task/TaskCar.cpp,?CreateNextSubTask@CTaskComplexCarDrive@@UAEPAVCTask@@PAVCPed@@@Z,matching,736,90,,,,
 645100,src/Game/Task/TaskCar.cpp,?CreateFirstSubTask@CTaskComplexCarDrive@@UAEPAVCTask@@PAVCPed@@@Z,matching,320,90,,,,
 645240,src/Game/Task/TaskCar.cpp,?ControlSubTask@CTaskComplexCarDrive@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
