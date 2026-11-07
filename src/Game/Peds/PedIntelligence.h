@@ -22,7 +22,10 @@ class CPedIntelligence
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
     CEventGroup m_eventGroup;
-    uint8 _padB4[0xE0 - 0xB4];  // 0xB4: not declared yet
+    uint8 _padB4[0xC4 - 0xB4];  // 0xB4: not declared yet
+    int m_iMaxNumFriendsToInform;  // 0xC4
+    float m_fMaxInformFriendDistance;  // 0xC8
+    uint8 _padCC[0xE0 - 0xCC];  // 0xCC: not declared yet
     class CEntity *m_nearbyVehicles[16];  // 0xE0: m_vehicleScanner's m_entities, and CVehicleScanner isn't declared yet
     uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
@@ -31,6 +34,8 @@ class CPedIntelligence
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
     static const int ms_iStaticCounterStuckCount;
+    int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
+    float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
