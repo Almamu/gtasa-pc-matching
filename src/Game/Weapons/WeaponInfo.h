@@ -157,6 +157,8 @@ public:
             uint32 bAimWithArm : 1;  // WEAPONINFO_AIMWITHARM
             uint32 bFirstPerson : 1;  // WEAPONINFO_FIRSTPERSON
             uint32 bOnlyFreeAim : 1;  // WEAPONINFO_ONLYFREEAIM
+            uint32 : 9;
+            uint32 bCrouchFire : 1;  // WEAPONINFO_CROUCHFIRE
         };
     };
     AssocGroupId m_animGroup;

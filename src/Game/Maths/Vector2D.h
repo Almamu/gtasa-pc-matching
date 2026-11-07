@@ -38,13 +38,15 @@ public:
     }
 };
 
+// the zero case first, as CVector::Normalise has it here (Android tests MagSqr > 0.0f): the branch layout of its copies
+// (sub_44e480 and the one inlined in IsVecIn2dAngledArea) needs it
 inline void CVector2D::Normalise()
 {
     float MagSqr = MagnitudeSqr();
-    if (MagSqr > 0.0f)
-        *this *= CMaths::RecipSqrt(MagSqr);
-    else
+    if (MagSqr <= 0.0f)
         x = 1.0f;
+    else
+        *this *= CMaths::RecipSqrt(MagSqr);
 }
 
 inline float DotProduct(const CVector2D &v1, const CVector2D &v2)

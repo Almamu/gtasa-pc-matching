@@ -125,6 +125,7 @@ public:
     static void StreamRadarSections(int32 x, int32 y);
     static void StreamRadarSections(const CVector &posn);
     static void RemoveRadarSections();
+    static void Draw3dMarkers();
     static void InitFrontEndMap();
     static void CalculateCachedSinCos();
     static void ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A);
