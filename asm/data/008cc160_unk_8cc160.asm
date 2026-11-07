@@ -1091,12 +1091,12 @@ public _miTraincross1
 public _miMagnoCrane03
 public _miTwrCraneM02
 public _miQuarryCranearm
-public _miKmbContainerRed
-public _miKmbContainerYel
-public _miKmbContainerBlue
-public _miBarrel4
-public _miKmbContainerOpen
-public _miBlockpallet
+public MI_OBJECTFORMAGNOCRANE1
+public MI_OBJECTFORMAGNOCRANE2
+public MI_OBJECTFORMAGNOCRANE3
+public MI_OBJECTFORMAGNOCRANE4
+public MI_OBJECTFORMAGNOCRANE5
+public MI_OBJECTFORBUILDINGSITECRANE1
 public _miMagnocrane5SFS
 public _miKmbDeadarm
 public _miKmbDeadleg
@@ -1106,15 +1106,15 @@ public MI_GRASSHOUSE
 public _miGrassplant
 public MI_CRANE_HARNESS
 public MI_CRANE_MAGNET
-public _miDynQuarryrock01
-public _miDynQuarryrock02
-public _miDynQuarryrock03
+public MI_QUARY_ROCK1
+public MI_QUARY_ROCK2
+public MI_QUARY_ROCK3
 public _miKmbAtm3
-public _miDeadTiedCop
+public MI_DEAD_TIED_COP
 public _miBonyrdwindsock
 public MI_WRECKING_BALL
 public _miBomb
-public _miWongDish
+public MI_WONG_DISH
 public _miCjBearBottle
 public _miCjCiggy
 public unk_8cd734
@@ -3254,17 +3254,17 @@ _miTwrCraneM02:
 db 0FFh,0FFh,00h,00h
 _miQuarryCranearm:
 db 0FFh,0FFh,00h,00h
-_miKmbContainerRed:
+MI_OBJECTFORMAGNOCRANE1:
 db 0FFh,0FFh,00h,00h
-_miKmbContainerYel:
+MI_OBJECTFORMAGNOCRANE2:
 db 0FFh,0FFh,00h,00h
-_miKmbContainerBlue:
+MI_OBJECTFORMAGNOCRANE3:
 db 0FFh,0FFh,00h,00h
-_miBarrel4:
+MI_OBJECTFORMAGNOCRANE4:
 db 0FFh,0FFh,00h,00h
-_miKmbContainerOpen:
+MI_OBJECTFORMAGNOCRANE5:
 db 0FFh,0FFh,00h,00h
-_miBlockpallet:
+MI_OBJECTFORBUILDINGSITECRANE1:
 db 0FFh,0FFh,00h,00h
 _miMagnocrane5SFS:
 db 0FFh,0FFh,00h,00h
@@ -3284,15 +3284,15 @@ MI_CRANE_HARNESS:
 db 0FFh,0FFh,00h,00h
 MI_CRANE_MAGNET:
 db 0FFh,0FFh,00h,00h
-_miDynQuarryrock01:
+MI_QUARY_ROCK1:
 db 0FFh,0FFh,00h,00h
-_miDynQuarryrock02:
+MI_QUARY_ROCK2:
 db 0FFh,0FFh,00h,00h
-_miDynQuarryrock03:
+MI_QUARY_ROCK3:
 db 0FFh,0FFh,00h,00h
 _miKmbAtm3:
 db 0FFh,0FFh,00h,00h
-_miDeadTiedCop:
+MI_DEAD_TIED_COP:
 db 0FFh,0FFh,00h,00h
 _miBonyrdwindsock:
 db 0FFh,0FFh,00h,00h
@@ -3300,7 +3300,7 @@ MI_WRECKING_BALL:
 db 0FFh,0FFh,00h,00h
 _miBomb:
 db 0FFh,0FFh,00h,00h
-_miWongDish:
+MI_WONG_DISH:
 db 0FFh,0FFh,00h,00h
 _miCjBearBottle:
 db 0FFh,0FFh,00h,00h

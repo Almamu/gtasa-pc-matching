@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix:near
 extern CQuadTreeNode___unkFunc:near
 extern TheCamera:byte
 extern _Z13FindPlayerPedi:near
@@ -167,7 +167,7 @@ fld dword ptr [esi + 014h]
 fadd dword ptr [esi + 0Ch]
 fmul dword ptr ds:[unk_858b8c]
 fstp dword ptr [esp + 02Ch]
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
 test al, al
 jne short loc_440eb9
 mov al, byte ptr ds:[unk_b6f998]
@@ -178,7 +178,7 @@ push 03F800000h
 lea eax, [esp + 024h]
 push eax
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
 test al, al
 je near ptr loc_440f56
 loc_440eb9:

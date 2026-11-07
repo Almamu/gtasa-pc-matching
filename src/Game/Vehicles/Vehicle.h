@@ -124,7 +124,10 @@ protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0xe8];  // 0x4a8: not declared yet
+    UInt8 BombOnBoard : 3;  // 0x4a8
+    UInt8 OverrideLights : 2;
+    UInt8 WinchType : 2;
+    uint8 _pad4a9[0xe7];  // 0x4a9: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet

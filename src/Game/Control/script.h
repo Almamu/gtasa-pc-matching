@@ -74,6 +74,9 @@ public:
     static CScriptsForBrains ScriptsForBrains;
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
+    static Bool8 bEnableCraneRaise;
+    static Bool8 bEnableCraneLower;
+    static Bool8 bEnableCraneRelease;
     static bool IsPlayerOnAMission();
     static CMissionCleanup MissionCleanUp;
 };

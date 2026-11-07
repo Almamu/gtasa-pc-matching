@@ -64,14 +64,14 @@ extern _miAbCarcass:byte
 extern _miApRadar101:byte
 extern _miBarBarrier10:byte
 extern _miBarBarrier12:byte
-extern _miBarrel4:byte
+extern MI_OBJECTFORMAGNOCRANE4:byte
 extern _miBballCol:byte
 extern _miBeachtowel02:byte
 extern _miBeachtowel03:byte
 extern _miBin1:byte
 extern _miBlimpDay:byte
 extern _miBlimpNight:byte
-extern _miBlockpallet:byte
+extern MI_OBJECTFORBUILDINGSITECRANE1:byte
 extern _miBoatcraneleg0:byte
 extern _miBollardlight:byte
 extern _miBomb:byte
@@ -82,7 +82,7 @@ extern _miCjCiggy:byte
 extern MI_TRAFFICLIGHTS_3:byte
 extern MI_TRAFFICLIGHTS_4:byte
 extern MI_TRAFFICLIGHTS_5:byte
-extern _miDeadTiedCop:byte
+extern MI_DEAD_TIED_COP:byte
 extern _miDocCraneCab0:byte
 extern _miDocCraneCab01:byte
 extern _miDocCraneCab02:byte
@@ -90,9 +90,9 @@ extern _miDocCraneCab03:byte
 extern _miDolphin:byte
 extern _miDoublestreetlight1:byte
 extern _miDump1:byte
-extern _miDynQuarryrock01:byte
-extern _miDynQuarryrock02:byte
-extern _miDynQuarryrock03:byte
+extern MI_QUARY_ROCK1:byte
+extern MI_QUARY_ROCK2:byte
+extern MI_QUARY_ROCK3:byte
 extern _miFireHydrant:byte
 extern _miFish1s:byte
 extern _miFish1single:byte
@@ -112,10 +112,10 @@ extern _miImySmashWall:byte
 extern _miKPoolballcue:byte
 extern _miKillfrenzy2plyr:byte
 extern _miKmbAtm3:byte
-extern _miKmbContainerBlue:byte
-extern _miKmbContainerOpen:byte
-extern _miKmbContainerRed:byte
-extern _miKmbContainerYel:byte
+extern MI_OBJECTFORMAGNOCRANE3:byte
+extern MI_OBJECTFORMAGNOCRANE5:byte
+extern MI_OBJECTFORMAGNOCRANE1:byte
+extern MI_OBJECTFORMAGNOCRANE2:byte
 extern _miKmbDeadarm:byte
 extern _miKmbDeadhead:byte
 extern _miKmbDeadleg:byte
@@ -160,7 +160,7 @@ extern _miTraincross1:byte
 extern _miTurtle:byte
 extern _miTwrCraneM02:byte
 extern _miWastebin:byte
-extern _miWongDish:byte
+extern MI_WONG_DISH:byte
 extern _miYtMainBody:byte
 extern _miYtMainBody2:byte
 extern a2player:byte
@@ -698,22 +698,22 @@ push offset _miQuarryCranearm
 push offset aQuarry_cranear
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 add esp, 040h
-push offset _miKmbContainerRed
+push offset MI_OBJECTFORMAGNOCRANE1
 push offset aKmb_container_
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miKmbContainerYel
+push offset MI_OBJECTFORMAGNOCRANE2
 push offset aKmb_containe_0
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miKmbContainerBlue
+push offset MI_OBJECTFORMAGNOCRANE3
 push offset aKmb_containe_1
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miBarrel4
+push offset MI_OBJECTFORMAGNOCRANE4
 push offset aBarrel4
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miKmbContainerOpen
+push offset MI_OBJECTFORMAGNOCRANE5
 push offset aKmb_containe_2
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miBlockpallet
+push offset MI_OBJECTFORBUILDINGSITECRANE1
 push offset aBlockpallet
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miMagnocrane5SFS
@@ -744,20 +744,20 @@ call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset MI_CRANE_HARNESS
 push offset aCj_player_harness
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miDynQuarryrock01
+push offset MI_QUARY_ROCK1
 push offset aDyn_quarryrock01
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 add esp, 040h
-push offset _miDynQuarryrock02
+push offset MI_QUARY_ROCK2
 push offset aDyn_quarryro_0
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miDynQuarryrock03
+push offset MI_QUARY_ROCK3
 push offset aDyn_quarryro_1
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miKmbAtm3
 push offset aKmb_atm3
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miDeadTiedCop
+push offset MI_DEAD_TIED_COP
 push offset aDead_tied_cop
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miBonyrdwindsock
@@ -776,7 +776,7 @@ add esp, 040h
 push offset _miAbCarcass
 push offset aAb_carcass
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miWongDish
+push offset MI_WONG_DISH
 push offset aWong_dish
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miCjBearBottle

@@ -46,6 +46,7 @@ public:
         }
         return *m_pMat;
     }
+    void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
     virtual ~CPlaceable();  // vtable 0
     void SetPosition(float x, float y, float z)
     {
