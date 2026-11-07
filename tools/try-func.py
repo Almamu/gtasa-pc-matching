@@ -10,6 +10,7 @@ usage: try-func.py SOURCE                                  what it compiled to, 
 
        --flags '/d2inlS100'   try extra compiler flags, which records nothing
        --frame                print the function's stack slots from cl's listing, lowest first
+       --diff                 show the whole function side by side, not just where it first differs
 
 Run build.py first, as the original's bytes and labels come from its output.
 
@@ -51,6 +52,7 @@ REL32 = 20
 # what pads a function up to the next one
 PADDING = (0xcc, 0x90, 0x00)
 STRING_PREFIX = "??_C@"
+FULL_DIFF = False
 CONTEXT = 3
 MATCHING = "matching"
 NONMATCHING = "nonmatching"
@@ -210,7 +212,8 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
         ours = show(code, address)
         theirs = show(want, address)
         at = next((i for i, line in enumerate(ours) if int(line[:8], 16) - address >= different[0]), 0)
-        for line in range(max(0, at - CONTEXT), min(max(len(ours), len(theirs)), at + CONTEXT + 1)):
+        start, end = (0, max(len(ours), len(theirs))) if FULL_DIFF else (max(0, at - CONTEXT), at + CONTEXT + 1)
+        for line in range(start, min(max(len(ours), len(theirs)), end)):
             a = ours[line] if line < len(ours) else ""
             b = theirs[line] if line < len(theirs) else ""
             problems.append(f"  {'>' if a != b else ' '} {a:58} | {b}")
@@ -307,8 +310,8 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     aliases = {r["name"]: r["label"] for r in build.read_file(aliases_file)}
     for name, target in targets.items():
         label = original.label(target)
-        # a function compiled in another file goes by its own name already
-        compiled = any(int(r["address"], 16) <= target < int(r["address"], 16) + int(r["size"]) for r in matched)
+        # a function compiled in another file goes by its own name already, but a draft is still its asm's
+        compiled = any(r["status"] == MATCHING and int(r["address"], 16) <= target < int(r["address"], 16) + int(r["size"]) for r in matched)
         if not compiled and name not in BUILT_IN and label not in (name, f"_{name}") and name not in {x for _, x, _ in labels}:
             aliases[name] = label
     rewrite(aliases_file, ["name", "label"], [{"name": k, "label": v} for k, v in sorted(aliases.items())])
@@ -334,12 +337,19 @@ def main():
     parser.add_argument("--draft", action="store_true")
     parser.add_argument("--flags", default="", help="extra compiler flags to try, as in '/d2inlS100 /Oy-'; nothing is recorded")
     parser.add_argument("--frame", action="store_true", help="also print the function's stack slots from cl's listing")
+    parser.add_argument("--diff", action="store_true", help="show the whole function side by side, not just where it first differs")
     options = parser.parse_args()
     extra = shlex.split(options.flags)
+    global FULL_DIFF
+    FULL_DIFF = options.diff
     if extra and (options.accept or options.draft):
         sys.exit("--flags is for trying things, and what it compiles isn't what the build compiles")
     if options.accept and os.path.exists(build.LINK_FAILED):
         sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
+    if os.path.exists(build.DOESNT_MATCH):
+        if options.accept:
+            sys.exit("the last build didn't match, and comparing against it says nothing: get build.py to \"matches\" first")
+        print("the last build didn't match, so this compares against that, not the original", file=sys.stderr)
     original = Original()
     matched = build.read_rows(build.MATCHED)
     targets = {}
@@ -411,4 +421,5 @@ def main():
     sys.exit(1 if failed and not options.draft else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()

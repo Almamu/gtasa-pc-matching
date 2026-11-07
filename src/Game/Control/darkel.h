@@ -9,7 +9,7 @@ class CVehicle;
 class CDarkel
 {
 public:
-    static uint16 Status;
+    static UInt16 Status;
     static eWeaponType WeaponType;
     static int32 ModelToKill;
     static int32 ModelToKill2;

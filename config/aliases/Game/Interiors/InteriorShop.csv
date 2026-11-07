@@ -1,0 +1,15 @@
+name,label
+?AddGotoPt@Interior_c@@AAEXHHMM@Z,_ZN10Interior_c9AddGotoPtEiiff
+?AddInteriorInfo@Interior_c@@AAEEHMMHPAVCEntity@@@Z,_ZN10Interior_c15AddInteriorInfoEiffiP7CEntity
+?GetFurniture@FurnitureManager_c@@QAEPAVFurniture_c@@HHFE@Z,_ZN18FurnitureManager_c12GetFurnitureEiish
+?GetNumEmptyTiles@Interior_c@@AAEHHHHH@Z,sub_591920
+?GetTileStatus@Interior_c@@AAEHHH@Z,sub_5918e0
+?PlaceFurniture@Interior_c@@AAEPAVCEntity@@PAVFurniture_c@@HHMHHPAH1E@Z,_ZN10Interior_c14PlaceFurnitureEP11Furniture_ciifiiPiS2_h
+?SetTilesStatus@Interior_c@@AAEXHHHHHE@Z,_ZN10Interior_c14SetTilesStatusEiiiiih
+?g_furnitureMan@@3VFurnitureManager_c@@A,g_furnitureMan
+__local_src_Game_Interiors_InteriorShop_?lastPlacement@?1??Shop_AddShelfInfo@Interior_c@@AAEXHHH@Z@4HA,unk_8d0948
+__local_src_Game_Interiors_InteriorShop_?unitId@?BH@??Shop_PlaceEdgeUnits@Interior_c@@AAEHHHHH@Z@4HA,unk_bb3de4
+__real@38000000,unk_858b14
+__real@40800000,unk_858b90
+__real@42c80000,unk_858628
+__real@c0400000,unk_859024

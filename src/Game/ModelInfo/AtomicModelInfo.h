@@ -2,6 +2,13 @@
 
 #include "BaseModelInfo.h"
 
+#define MI_ATOMIC_SPECIAL_MASK 0x7800
+#define MI_ATOMIC_SPECIAL_SHIFT 11
+#define MI_IS_UPGRADE 0x8000
+#define MI_REPLACEMENT_UPGRADE 0x100
+#define MI_UPGRADE_ID_SHIFT 10
+#define MI_ATOMIC_TAG 6
+
 class CAtomicModelInfo : public CBaseModelInfo
 {
 public:
@@ -14,4 +21,23 @@ public:
     virtual uint8 GetModelType() { return MI_TYPE_ATOMIC; }
     virtual int32 GetRwModelType() { return rpATOMIC; }
     virtual void SetAtomic(RpAtomic *pAtomic);
+    RpAtomic *GetAtomicFromDistance(float dist);
+    uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsUpgrade() const { return (m_flags & MI_IS_UPGRADE) != 0; }
+    void SetupVehicleUpgradeFlags(const char *pName);
+};
+
+class CDamageAtomicModelInfo : public CAtomicModelInfo
+{
+protected:
+    RpAtomic *m_pDamageAtomic;
+    static bool m_bCreateDamagedVersion;
+public:
+    CDamageAtomicModelInfo() {}
+    virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return this; }
+    virtual void Init();
+    void SetDamagedAtomic(RpAtomic *pAtomic);
+    virtual RwObject *CreateInstance();
+    virtual RwObject *CreateInstance(RwMatrix *pMatrix);
+    virtual void DeleteRwObject();
 };

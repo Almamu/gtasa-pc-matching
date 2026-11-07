@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern UVAnimOffset:byte
+extern _RpUVAnimMaterialGlobals:byte
 public _UVAnimCopy
 public loc_7cbb56
 public loc_7cbb64
 .text segment byte public use32 'CODE'
 _UVAnimCopy:
-mov ecx, dword ptr ds:[UVAnimOffset]
+mov ecx, dword ptr ds:[_RpUVAnimMaterialGlobals]
 mov eax, dword ptr [esp + 4]
 push esi
 mov esi, dword ptr [esp + 0Ch]

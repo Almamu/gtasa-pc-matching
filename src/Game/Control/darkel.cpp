@@ -509,7 +509,7 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
     ModelToKill4 = Arg4thModelToKill;
     pStartMessage = pArgStartMessage;
 
-    if (pStartMessage == TheText.Get("PAGE_00"))
+    if (pStartMessage == (GxtChar *)TheText.Get("PAGE_00"))
     {
         pStartMessage = NULL;
         bProperKillFrenzy = true;

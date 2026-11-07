@@ -34,4 +34,6 @@ public:
     static void IncrementStat(UInt16 index, float amount);
     static void DecrementStat(UInt16 index, float amount);
     static void DisplayScriptStatUpdateMessage(UInt8 type, UInt32 index, float amount);
+    static void SetNewRecordStat(UInt16 index, float NewLevel);
+    static void SetStatValue(UInt16 index, float NewValue);
 };
