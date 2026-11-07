@@ -27,10 +27,10 @@ enum eBlipDisplay
 class CRadar
 {
 public:
+    static void ClearBlipForEntity(eBlipType BlipType, Int32 EntityHandle);
     static void RemoveRadarSections();
     static int32 SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour, eBlipDisplay DispFlag,
                                Char *pScriptName);
-    static void ClearBlipForEntity(eBlipType BlpType, Int32 IndexInPool);
     static void ChangeBlipColour(int32 nIndex, UInt32 nNewColour);
     static void ChangeBlipScale(int32 nIndex, int32 NewScale);
 };

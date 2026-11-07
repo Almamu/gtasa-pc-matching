@@ -35,7 +35,6 @@ public:
     CSimpleTransform m_transform;  // 0x04
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
-    void SetMatrix(const CMatrix &mat);
     const CVector &GetPosition() const { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     // an if and two returns: CProjectileInfo::AddProjectile stores each arm into its local
@@ -95,6 +94,7 @@ public:
             TransformPoint(result, m_transform, vec);
     }
     virtual ~CPlaceable();  // vtable 0
+    void SetMatrix(const CMatrix &mat);
     void SetPosition(float x, float y, float z)
     {
         if (m_pMat)
