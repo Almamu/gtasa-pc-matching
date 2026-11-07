@@ -31,3 +31,28 @@ enum
     CAR_MISC_E,
     MAX_CAR_NODES,
 };
+
+// the peds' frames, CPed::m_aPedFrames' indices (in the same anonymous enum as the cars' in the DWARF, from PED_NULL = 0)
+enum
+{
+    PED_NULL,
+    PED_TORSO,
+    PED_HEAD,
+    PED_UPPERARML,
+    PED_UPPERARMR,
+    PED_HANDL,
+    PED_HANDR,
+    PED_UPPERLEGL,
+    PED_UPPERLEGR,
+    PED_FOOTL,
+    PED_FOOTR,
+    PED_KNEER,
+    PED_KNEEL,
+    PED_LOWERARML,
+    PED_LOWERARMR,
+    PED_UPPERCLAVICLEL,
+    PED_UPPERCLAVICLER,
+    PED_NECK,
+    PED_JAW,
+    MAX_PED_NODES,
+};

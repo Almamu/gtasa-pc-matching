@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "../Weapons/WeaponInfo.h"
 
 class CEntity;
 class CPed;
@@ -68,17 +69,44 @@ public:
     bool TriggerLookAt(CPed *pPed) const;
 };
 
+// Partial: of Android's eEventPriorityList, only what's been needed
+enum eEventPriorityList
+{
+    E_PRIORITY_IN_AIR = 61,
+    E_PRIORITY_KNOCK_OFF_BIKE = 70,
+    E_PRIORITY_SCRIPT_COMMAND_SP,
+};
+
+class CPedDamageResponse
+{
+public:
+    float m_fHealthLost;
+    float m_fArmourLost;
+    bool m_bKilled;
+    bool m_bInstantKill;
+    bool m_bDamageCalculated;
+    bool m_bAffectsPed;
+};
+
 class CEventDamage : public CEventEditableResponse
 {
-    uint8 _pad14[0x24 - 0x14];  // 0x14: m_pInflictor, m_nDamageTime, m_eWeaponUsed, m_eHitZone, not declared yet
+    CEntity *m_pInflictor;  // 0x14
+    uint32 m_nDamageTime;  // 0x18
+    eWeaponType m_eWeaponUsed;  // 0x1c
+    int32 m_eHitZone;  // 0x20: ePedPieceTypes, not declared yet
     uint8 m_iPedHitDir;  // 0x24
     uint8 m_bJumpedOutOfMovingCar : 1;  // 0x25
     uint8 m_bFallDown : 1;
     uint8 m_bAnimAdded : 1;
     uint8 m_bWitnessedInVehicle : 1;
     uint8 m_bStealthMode : 1;
+    uint8 _pad26[0x38 - 0x26];  // 0x26: m_nAnimGroup to m_fAnimPlaySpeed, not declared yet
+    CPedDamageResponse m_pedDamageResponse;  // 0x38
 public:
     bool GetIsStealthMode() const { return m_bStealthMode; }
+    bool HasKilledPed() const { return m_pedDamageResponse.m_bKilled && m_bWitnessedFirstHand; }
+    eWeaponType GetWeaponUsed() const { return m_eWeaponUsed; }
+    bool GetFallDown() { return m_bFallDown; }
 };
 
 class CEventScriptCommand : public CEvent

@@ -231,6 +231,7 @@ public:
     unsigned int bJustGotOffTrain : 1;
     unsigned int bDeathPickupsPersist : 1;
     unsigned int bTestForShotInVehicle : 1;
+    unsigned int bUnknown117 : 1;  // PC only: ~CPlayerPed keeps the group when it's set
 };
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
@@ -264,7 +265,8 @@ private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
-    uint8 _pad538[0x8];  // 0x538: not declared yet
+    eMoveState m_eMoveStateAnim;  // 0x538
+    uint8 _pad53c[0x4];  // 0x53c: not declared yet
     float m_nHealth;  // 0x540
     uint8 _pad544[0x4];  // 0x544: not declared yet
     float m_nArmour;  // 0x548
@@ -281,7 +283,9 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x17];  // 0x719: not declared yet
+    uint8 _pad719[0x3];  // 0x719: not declared yet
+    CEntity *m_pEntLockOnTarget;  // 0x71c
+    uint8 _pad720[0x10];  // 0x720: not declared yet
     class CFire *m_pFire;  // 0x730
     uint8 _pad734[0x20];  // 0x734: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754
@@ -349,10 +353,20 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void RestoreHeadingRate();
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);
+    void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
+    {
+        if (m_pEntLockOnTarget)
+            m_pEntLockOnTarget->CleanUpOldReference(&m_pEntLockOnTarget);
+        m_pEntLockOnTarget = pEntLockOnTarget;
+        if (m_pEntLockOnTarget)
+            m_pEntLockOnTarget->RegisterReference(&m_pEntLockOnTarget);
+    }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);

@@ -136,6 +136,7 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
     bool m_bcutsceneFinished;  // 0x1d
     uint8 _pad1e[0x15];  // 0x1e: not declared yet
@@ -211,9 +212,12 @@ public:
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
     bool IsSphereVisible(const CVector &Centre, float Radius);
+    bool Using1stPersonWeaponMode();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
+    void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
+    void ClearPlayerWeaponMode();
 };
 
 extern CCamera TheCamera;
