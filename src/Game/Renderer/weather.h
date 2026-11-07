@@ -20,5 +20,6 @@ public:
     static bool LightningFlash;
     static float Rain;
     static float Sandstorm;
+    static float WetRoads;
     static UInt32 LightningDuration;
 };

@@ -314,7 +314,7 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
             SoundID = CAEAudioUtility::GetRandomNumberInRange(7, 9);
         while (SoundID == m_nLastBulletHitSoundID);
     }
-    else if (g_surfaceInfos.isAudWater(HitSurface))
+    else if (g_surfaceInfos.IsAudioWater(HitSurface))
     {
         do
             SoundID = CAEAudioUtility::GetRandomNumberInRange(16, 18);
@@ -322,13 +322,13 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
         fVolume += 6.0f;
         fRolloff = 2.0f;
     }
-    else if (g_surfaceInfos.isAudWood(HitSurface))
+    else if (g_surfaceInfos.IsAudioWood(HitSurface))
     {
         do
             SoundID = CAEAudioUtility::GetRandomNumberInRange(19, 21);
         while (SoundID == m_nLastBulletHitSoundID);
     }
-    else if (g_surfaceInfos.isAudMetal(HitSurface))
+    else if (g_surfaceInfos.IsAudioMetal(HitSurface))
     {
         if (CAEAudioUtility::ResolveProbability((90.0f - fAngleOfIncidence) / 180.0f))
         {
@@ -343,8 +343,8 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
             while (SoundID == m_nLastBulletHitSoundID);
         }
     }
-    else if (g_surfaceInfos.isAudConcrete(HitSurface) || g_surfaceInfos.isAudGravel(HitSurface) ||
-             g_surfaceInfos.isAudTile(HitSurface))
+    else if (g_surfaceInfos.IsAudioConcrete(HitSurface) || g_surfaceInfos.IsAudioGravel(HitSurface) ||
+             g_surfaceInfos.IsAudioTile(HitSurface))
     {
         do
             SoundID = CAEAudioUtility::GetRandomNumberInRange(13, 15);
