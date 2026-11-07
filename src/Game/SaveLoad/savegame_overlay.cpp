@@ -4,6 +4,8 @@
 #include "../Control/stuntjump.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
+#include "../Core/zones.h"
+#include "../Objects/Object.h"
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
 #include "../Control/gamelogic.h"
@@ -316,5 +318,169 @@ bool CStuntJumpManager::Load()
         CGenericGameStorage::LoadDataFromWorkBuffer(pStuntJump, sizeof(CStuntJump));
     }
     m_iNumJumps = numJumps;
+    return true;
+}
+
+// not in Android: the asm's label for the float PC saves after the territory percentage
+extern float PctTerritoriesOwnedsBeforeWar;
+
+void CGangWarsSaveStructure::Construct()
+{
+    int32 i;
+
+    m_bGangWarsActive = CGangWars::bGangWarsActive;
+    m_State = CGangWars::State;
+    m_TimeStarted = CGangWars::TimeStarted;
+
+    m_ZoneInfoToFightOver = -1;
+
+    if (CGangWars::pZoneInfoToFightOver)
+    {
+        for (i = 0; i < CTheZones::TotalNumberOfZoneInfos; i++)
+        {
+            if (CGangWars::pZoneInfoToFightOver == &CTheZones::ZoneInfoArray[i])
+            {
+                m_ZoneInfoToFightOver = i;
+                break;
+            }
+        }
+    }
+
+    m_ZoneToFightOver = -1;
+
+    if (CGangWars::pZoneToFightOver)
+    {
+        for (i = 0; i < CTheZones::TotalNumberOfNavigationZones; i++)
+        {
+            if (CGangWars::pZoneToFightOver == &CTheZones::NavigationZoneArray[i])
+            {
+                m_ZoneToFightOver = i;
+                break;
+            }
+        }
+    }
+
+    m_CoorsOfPlayerAtStartOfWar = CGangWars::CoorsOfPlayerAtStartOfWar;
+    m_Gang1 = CGangWars::Gang1;
+    m_Gang2 = CGangWars::Gang2;
+    m_WarFerocity = CGangWars::WarFerocity;
+    m_LastTimeInArea = CGangWars::LastTimeInArea;
+    m_State2 = CGangWars::State2;
+    m_TimeTillNextAttack = CGangWars::TimeTillNextAttack;
+    m_PointOfAttack = CGangWars::PointOfAttack;
+    m_FightTimer = CGangWars::FightTimer;
+    m_RadarBlip = CGangWars::RadarBlip;
+    m_bPlayerIsCloseby = CGangWars::bPlayerIsCloseby;
+    m_TerritoryUnderControlPercentage = CGangWars::TerritoryUnderControlPercentage;
+    m_f54 = PctTerritoriesOwnedsBeforeWar;
+}
+
+void CGangWarsSaveStructure::Extract()
+{
+    CGangWars::bGangWarsActive = m_bGangWarsActive;
+    CGangWars::State = m_State;
+    CGangWars::TimeStarted = m_TimeStarted;
+
+    if (m_ZoneInfoToFightOver == -1)
+        CGangWars::pZoneInfoToFightOver = NULL;
+    else
+        CGangWars::pZoneInfoToFightOver = &CTheZones::ZoneInfoArray[m_ZoneInfoToFightOver];
+
+    if (m_ZoneToFightOver == -1)
+        CGangWars::pZoneToFightOver = NULL;
+    else
+        CGangWars::pZoneToFightOver = &CTheZones::NavigationZoneArray[m_ZoneToFightOver];
+
+    CGangWars::CoorsOfPlayerAtStartOfWar = m_CoorsOfPlayerAtStartOfWar;
+    CGangWars::Gang1 = m_Gang1;
+    CGangWars::Gang2 = m_Gang2;
+    CGangWars::WarFerocity = m_WarFerocity;
+    CGangWars::LastTimeInArea = m_LastTimeInArea;
+    CGangWars::State2 = m_State2;
+    CGangWars::TimeTillNextAttack = m_TimeTillNextAttack;
+    CGangWars::PointOfAttack = m_PointOfAttack;
+    CGangWars::FightTimer = m_FightTimer;
+    CGangWars::RadarBlip = m_RadarBlip;
+    CGangWars::bPlayerIsCloseby = m_bPlayerIsCloseby;
+    CGangWars::TerritoryUnderControlPercentage = m_TerritoryUnderControlPercentage;
+    PctTerritoriesOwnedsBeforeWar = m_f54;
+}
+
+bool CTheZones::Save()
+{
+    UInt16 loop;
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_CurrLevel, sizeof(m_CurrLevel));
+    CGenericGameStorage::SaveDataToWorkBuffer(&TotalNumberOfNavigationZones, sizeof(TotalNumberOfNavigationZones));
+    CGenericGameStorage::SaveDataToWorkBuffer(&TotalNumberOfZoneInfos, sizeof(TotalNumberOfZoneInfos));
+    CGenericGameStorage::SaveDataToWorkBuffer(&TotalNumberOfMapZones, sizeof(TotalNumberOfMapZones));
+
+    for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&NavigationZoneArray[loop], sizeof(CZone));
+    }
+
+    for (loop = 0; loop < TotalNumberOfZoneInfos; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&ZoneInfoArray[loop], sizeof(CZoneInfo));
+    }
+
+    for (loop = 0; loop < TotalNumberOfMapZones; loop++)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&MapZoneArray[loop], sizeof(CZone));
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&ZonesVisited[0][0], sizeof(ZonesVisited));
+    CGenericGameStorage::SaveDataToWorkBuffer(&ZonesRevealed, sizeof(ZonesRevealed));
+    return true;
+}
+
+bool CTheZones::Load()
+{
+    UInt16 loop;
+    Init();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_CurrLevel, sizeof(m_CurrLevel));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfNavigationZones, sizeof(TotalNumberOfNavigationZones));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfZoneInfos, sizeof(TotalNumberOfZoneInfos));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfMapZones, sizeof(TotalNumberOfMapZones));
+
+    for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&NavigationZoneArray[loop], sizeof(CZone));
+    }
+
+    for (loop = 0; loop < TotalNumberOfZoneInfos; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ZoneInfoArray[loop], sizeof(CZoneInfo));
+    }
+
+    for (loop = 0; loop < TotalNumberOfMapZones; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&MapZoneArray[loop], sizeof(CZone));
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ZonesVisited[0][0], sizeof(ZonesVisited));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ZonesRevealed, sizeof(ZonesRevealed));
+    return true;
+}
+
+bool CObject::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CObjectSaveStructure);
+    CObjectSaveStructure ObjectSaveStructure;
+
+    ObjectSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ObjectSaveStructure, sizeof(CObjectSaveStructure));
+    return true;
+}
+
+bool CObject::Load()
+{
+    int32 SizeOfSaveStructure;
+    CObjectSaveStructure ObjectSaveStructure;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ObjectSaveStructure, sizeof(CObjectSaveStructure));
+    ObjectSaveStructure.Extract(this);
     return true;
 }

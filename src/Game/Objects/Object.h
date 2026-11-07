@@ -43,6 +43,8 @@ enum
 class CObject : public CPhysical
 {
 public:
+    bool Save();
+    bool Load();
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
     UInt8 ObjectMessage;  // 0x13d
