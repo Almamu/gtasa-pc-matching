@@ -4,6 +4,9 @@
 #include "dma.h"
 #include <rwcore.h>
 
+class CPed;
+class CPlayerPed;
+
 class CMouseControllerState
 {
 public:
@@ -16,6 +19,8 @@ public:
     bool8 m_bMsSecondXButton;
     float m_fWheelMoved;
     RwV2d m_AmountMoved;
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // MousePointerStateHelper is at 0xba6744: PC's code reads and writes m_bUpAndDownInverted (labelled _mouseInvertY) directly
@@ -24,6 +29,7 @@ class CMousePointerStateHelper
 public:
     bool m_bLeftAndRightInverted;
     bool m_bUpAndDownInverted;
+    uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
     CMouseControllerState GetMouseSetUp();
 };
 
@@ -56,6 +62,8 @@ public:
     int16 m_bPedWalk;
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
@@ -126,7 +134,10 @@ public:
     Int16 ShakeDur;  // 0x10c
     UInt16 DisablePlayerControls;  // 0x10e
     UInt8 ShakeFreq;  // 0x110
-    uint8 _pad111[0x119 - 0x111];  // 0x111: not declared yet
+    UInt8 field_111[5];  // 0x111: whether the horn was on, a frame each
+    UInt8 field_116;  // 0x116: where in it this frame goes
+    UInt8 JustOutOfFrontEnd;  // 0x117
+    Bool8 bApplyBrakes;  // 0x118
     Bool8 bDisablePlayerEnterCar;  // 0x119
     Bool8 bDisablePlayerDuck;  // 0x11a
     Bool8 bDisablePlayerFireWeapon;  // 0x11b
@@ -197,7 +208,16 @@ public:
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
-    void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
+    void Update(Int16 PadNum);
+    void UpdateMouse();
+    CControllerState ReconcileTwoControllersInput(const CControllerState &From1rstController,
+                                                  const CControllerState &From2ndController);
+    void StartShake_Train(float X, float Y);
+    Int32 GetWeapon(CPlayerPed *pPed);
+    Bool8 WeaponJustDown(CPlayerPed *pPed);
+    Int16 GetDisplayVitalStats(CPed *pPed);
+    bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
+    void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
