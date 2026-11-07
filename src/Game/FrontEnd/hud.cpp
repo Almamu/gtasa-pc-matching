@@ -17,6 +17,7 @@
 #include "../Control/gamelogic.h"
 #include "../Control/entryexits.h"
 #include "../Control/gangwars.h"
+#include "../Core/user.h"
 #include "../Peds/PopCycle.h"
 #include "../Core/zones.h"
 #include "../Peds/PlayerPed.h"
@@ -34,6 +35,7 @@
 #include "../Maths/Maths.h"
 #include "../Weapons/WeaponInfo.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 class CReplay
@@ -123,9 +125,8 @@ Int16 unk_baa46c;
 float unk_baa468;
 float textBoxWidth = 200.0f;
 float textBoxYOffset = 150.0f;
-float CounterFlashTimer;
-float unk_baa390;
-Int32 CounterOnLastFrame;
+Int16 CounterFlashTimer[4];
+bool8 CounterOnLastFrame[4];
 bool8 TimerOnLastFrame;
 Int16 TimerFlashTimer;
 
@@ -140,6 +141,11 @@ void CHud::Shutdown()
     CTxdStore::RemoveTxdSlot(hudTxdId);
 }
 
+#ifdef NONMATCHING
+// The same instructions as the original, but cl stores unk_baa468 and the odd-job offsets (0.0f) from edx where they
+// are stored with eax right after the rep stosd blocks, and puts xor edx, edx ahead of push edi. With the counters
+// declared float the stores went to eax and only the prologue differed, but the counters are 16-bit and bytes
+// (DrawMissionTimers). Tried: the statement order, memsets first, a memset for CounterFlashTimer, one loop or two
 void CHud::ReInitialise()
 {
     Int32 Counter;
@@ -181,11 +187,13 @@ void CHud::ReInitialise()
     for (Counter = 0; Counter < 7; Counter++)
         BigMessageInUse[Counter] = 0.0f;
 
-    CounterOnLastFrame = 0;
-    CounterFlashTimer = 0.0f;
+    for (Counter = 0; Counter < 4; Counter++)
+    {
+        CounterOnLastFrame[Counter] = false;
+        CounterFlashTimer[Counter] = 0;
+    }
     TimerOnLastFrame = false;
     TimerFlashTimer = 0;
-    unk_baa390 = 0.0f;
 
     bScriptDontDisplayRadar = false;
     bScriptForceDisplayWithCounters = false;
@@ -219,6 +227,7 @@ void CHud::ReInitialise()
     m_ClockState = 1;
     m_LastBreathTime = 0;
 }
+#endif
 
 void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
 {
@@ -1256,6 +1265,10 @@ void CHud::DrawAreaName()
     }
 }
 
+#ifdef NONMATCHING
+// The instructions are the original's but some are scheduled differently: push ecx before or after the fild of the
+// screen width for SetScale's second argument, the cdq and the push of m_Message in the widescreen PrintString, and the
+// vital-stats branch's x
 void CHud::DrawSubtitles()
 {
     if (m_Message[0] && (!m_BigMessage[2][0] || CGameLogic::IsCoopGameGoingOn()))
@@ -1327,6 +1340,7 @@ void CHud::DrawSubtitles()
         CFont::SetDropShadowPosition(0);
     }
 }
+#endif
 
 void CHud::DrawSuccessFailedMessage()
 {
@@ -1514,3 +1528,127 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
         }
     }
 }
+
+#ifdef NONMATCHING
+// Close but not matching: the original has a 0xf0 frame where this has 0xec, pushes ebp only before the counter loop
+// (cl here pushes it first and keeps 1 in it), and its loop clearing CounterOnLastFrame walks pointers without the
+// lea padding
+void CHud::DrawMissionTimers()
+{
+    char string[200];
+
+    if (m_BigMessage[4][0] && !bScriptForceDisplayWithCounters)
+        return;
+
+    if (CGarages::MessageIDString[0])
+        return;
+
+    float TimerY = GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f), 12), 12);
+    float CounterY =
+        GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f) + HUD_Y(20.0f), 12), 12);
+
+    if (CWorld::Players[1].pPed)
+    {
+        TimerY += HUD_Y(72.0f);
+        CounterY += HUD_Y(72.0f);
+    }
+
+    CFont::SetProportional(true);
+    CFont::SetBackground(false, false);
+    CFont::SetScale(HUD_X(0.5f), RsGlobal.screenHeight / 448.0f);
+    CFont::SetOrientation(FO_RIGHT);
+    CFont::SetRightJustifyWrap(0.0f);
+    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+    CFont::SetWrapx(HUD_X(640.0f));
+    CFont::SetEdge(2);
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+    if (CWorld::Players[1].pPed && !CUserDisplay::OnscnTimer.TimerEntry[0].Clock)
+        TimerOnLastFrame = false;
+
+    for (UInt16 i = 0; i < 4; i++)
+    {
+        if (!CUserDisplay::OnscnTimer.CounterEntry[i].Counter)
+            CounterOnLastFrame[i] = false;
+    }
+
+    if (CUserDisplay::OnscnTimer.ClockOrCountersToDisplay == true)
+    {
+        if (CUserDisplay::OnscnTimer.TimerEntry[0].Clock == true)
+        {
+            if (!TimerOnLastFrame)
+                TimerFlashTimer = 1;
+
+            TimerOnLastFrame = true;
+
+            if (TimerFlashTimer != 0)
+            {
+                if (++TimerFlashTimer > 50)
+                    TimerFlashTimer = 0;
+            }
+
+            CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+
+            if (CTimer::m_FrameCounter & 4 || TimerFlashTimer == 0)
+            {
+                AsciiToGxtChar(CUserDisplay::OnscnTimer.TimerEntry[0].ClockString, string);
+                CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), TimerY, string);
+
+                if (CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey[0])
+                    CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(90.0f), TimerY,
+                                       TheText.Get(CUserDisplay::OnscnTimer.TimerEntry[0].ClockTextKey));
+            }
+        }
+        else
+        {
+            CounterY = GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f), 12), 12);
+
+            if (CWorld::Players[1].pPed)
+                CounterY += HUD_Y(72.0f);
+        }
+
+        for (Int32 i = 0; i < 4; i++)
+        {
+            if (CUserDisplay::OnscnTimer.CounterEntry[i].Counter == true)
+            {
+                if (!CounterOnLastFrame[i] && CUserDisplay::OnscnTimer.CounterEntry[i].bFlashWhenFirstDisplayed == true)
+                    CounterFlashTimer[i] = 1;
+
+                CounterOnLastFrame[i] = true;
+
+                if (CounterFlashTimer[i] != 0)
+                {
+                    if (++CounterFlashTimer[i] > 50)
+                        CounterFlashTimer[i] = 0;
+                }
+
+                if (CTimer::m_FrameCounter & 4 || CounterFlashTimer[i] == 0)
+                {
+                    CFont::SetColor(HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()));
+
+                    float y = CounterY + HUD_Y(HUD_Y(20.0f) * i);
+
+                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterDisplayMethod == 1)
+                    {
+                        Int16 value = atoi(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString);
+
+                        CSprite2d::DrawBarChart(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(61.0f), y + HUD_Y(6.0f),
+                                                HUD_X(61.0f), HUD_Y(9.0f), 100.0f * (value / 100.0f), 0, false, true,
+                                                HudColour.GetRGBA(CUserDisplay::OnscnTimer.CounterEntry[i].GetColourID()),
+                                                CRGBA(0, 0, 0, 0));
+                    }
+                    else
+                    {
+                        AsciiToGxtChar(CUserDisplay::OnscnTimer.CounterEntry[i].CounterString, string);
+                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
+                    }
+
+                    if (CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey[0])
+                        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f) - HUD_X(90.0f), y,
+                                           TheText.Get(CUserDisplay::OnscnTimer.CounterEntry[i].CounterTextKey));
+                }
+            }
+        }
+    }
+}
+#endif

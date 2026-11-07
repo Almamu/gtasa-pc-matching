@@ -4,6 +4,8 @@
 #include "dma.h"
 #include <rwcore.h>
 
+class CPed;
+
 class CMouseControllerState
 {
 public:
