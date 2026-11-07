@@ -1,12 +1,22 @@
 #include "script.h"
+#include "carctrl.h"
+#include "record.h"
+#include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Objects/Object.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedType.h"
+#include "../Peds/population.h"
 #include "../Renderer/Shadows.h"
 #include "../RwStuff/handy.h"
 #include "../Text/messages.h"
+#include "../Vehicles/Vehicle.h"
 
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)
@@ -185,29 +195,348 @@ void CTheScripts::HighlightImportantArea(UInt32 AreaID, float X1, float Y1, floa
     float MinX, MaxX, MinY, MaxY;
     CVector Temp;
 
-    MinX = X1;
-    MaxX = X2;
     if (X1 > X2)
     {
         MinX = X2;
         MaxX = X1;
     }
+    else
+    {
+        MinX = X1;
+        MaxX = X2;
+    }
 
-    MinY = Y1;
-    MaxY = Y2;
     if (Y1 > Y2)
     {
         MinY = Y2;
         MaxY = Y1;
+    }
+    else
+    {
+        MinY = Y1;
+        MaxY = Y2;
     }
 
     Temp.x = (MinX + MaxX) * 0.5f;
     Temp.y = (MinY + MaxY) * 0.5f;
 
     if (CentreZ <= -100.0f)
-        CentreZ = CWorld::FindGroundZForCoord(Temp.x, Temp.y) + 2.0f;
-    Temp.z = CentreZ;
+        Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y) + 2.0f;
+    else
+        Temp.z = CentreZ;
 
     CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY,
                                     0);
 }
+
+void CTheScripts::HighlightImportantAngledArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float X3,
+                                               float Y3, float X4, float Y4, float CentreZ)
+{
+    float MinX, MaxX, MinY, MaxY;
+    CVector Temp;
+
+    float Centre1X, Centre1Y;
+    float Centre2X, Centre2Y;
+    float Centre3X, Centre3Y;
+    float Centre4X, Centre4Y;
+
+    Centre1X = (X1 + X2) * 0.5f;
+    Centre1Y = (Y1 + Y2) * 0.5f;
+
+    MinX = Centre1X;
+    MaxX = Centre1X;
+    MinY = Centre1Y;
+    MaxY = Centre1Y;
+
+    Centre2X = (X2 + X3) * 0.5f;
+    Centre2Y = (Y2 + Y3) * 0.5f;
+
+    if (Centre2X < MinX)
+    {
+        MinX = Centre2X;
+    }
+    else
+    {
+        if (Centre2X > MaxX)
+            MaxX = Centre2X;
+    }
+
+    if (Centre2Y < MinY)
+    {
+        MinY = Centre2Y;
+    }
+    else
+    {
+        if (Centre2Y > MaxY)
+            MaxY = Centre2Y;
+    }
+
+    Centre3X = (X3 + X4) * 0.5f;
+    Centre3Y = (Y3 + Y4) * 0.5f;
+
+    if (Centre3X < MinX)
+    {
+        MinX = Centre3X;
+    }
+    else
+    {
+        if (Centre3X > MaxX)
+            MaxX = Centre3X;
+    }
+
+    if (Centre3Y < MinY)
+    {
+        MinY = Centre3Y;
+    }
+    else
+    {
+        if (Centre3Y > MaxY)
+            MaxY = Centre3Y;
+    }
+
+    Centre4X = (X1 + X4) * 0.5f;
+    Centre4Y = (Y1 + Y4) * 0.5f;
+
+    if (Centre4X < MinX)
+    {
+        MinX = Centre4X;
+    }
+    else
+    {
+        if (Centre4X > MaxX)
+            MaxX = Centre4X;
+    }
+
+    if (Centre4Y < MinY)
+    {
+        MinY = Centre4Y;
+    }
+    else
+    {
+        if (Centre4Y > MaxY)
+            MaxY = Centre4Y;
+    }
+
+    Temp.x = (MinX + MaxX) * 0.5f;
+    Temp.y = (MinY + MaxY) * 0.5f;
+
+    if (CentreZ <= -100.0f)
+        Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y);
+    else
+        Temp.z = CentreZ;
+
+    CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY,
+                                    0);
+}
+
+Bool8 CTheScripts::IsPedStopped(CPed *pPedToCheck)
+{
+    eMoveState PedMoveState;
+
+    if (pPedToCheck->m_nPedFlags.bInVehicle && pPedToCheck->m_pMyVehicle)
+    {
+        if (pPedToCheck->m_pMyVehicle->GetDistanceTravelled() <= 0.01f * CTimer::GetTimeStep())
+            return TRUE;
+    }
+    else
+    {
+        if (pPedToCheck->IsPlayer())
+        {
+            CAnimBlendAssociation *pTempAnim;
+
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            if (pTempAnim)
+                return FALSE;
+        }
+
+        PedMoveState = pPedToCheck->GetMoveState();
+
+        if (PedMoveState >= PEDMOVE_WALK)
+            return FALSE;
+
+        if (!pPedToCheck->m_nPedFlags.bIsInTheAir && !pPedToCheck->m_nPedFlags.bIsLanding &&
+            pPedToCheck->m_nPedFlags.bIsStanding)
+        {
+            if (pPedToCheck->m_extractedVelocity.x == 0.0f && pPedToCheck->m_extractedVelocity.y == 0.0f)
+                return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+Bool8 CTheScripts::IsVehicleStopped(CVehicle *pVehicleToCheck)
+{
+    if (pVehicleToCheck->GetDistanceTravelled() <= 0.01f * CMaths::Min(CTimer::GetTimeStep(), CTimer::GetOldTimeStep()))
+        return TRUE;
+    return FALSE;
+}
+
+// PC's has no loop over ScriptEffectSystemArray
+void CTheScripts::RemoveThisPed(CPed *pPed)
+{
+    if (pPed)
+    {
+        bool bIsMissionPed = (pPed->GetCharCreatedBy() == MISSION_CHAR);
+
+        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        {
+            if (pPed->m_pMyVehicle->pDriver == pPed)
+            {
+                pPed->m_pMyVehicle->RemoveDriver(false);
+                pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
+                    pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+                if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+                    pPed->m_pMyVehicle->ChangeLawEnforcerState(FALSE);
+            }
+            else
+            {
+                pPed->m_pMyVehicle->RemovePassenger(pPed);
+            }
+        }
+
+        CWorld::RemoveReferencesToDeletedObject(pPed);
+
+        delete pPed;
+
+        if (bIsMissionPed)
+            CPopulation::ms_nTotalMissionPeds--;
+    }
+}
+
+void CTheScripts::CleanUpThisVehicle(CVehicle *pVehicle)
+{
+    if (pVehicle)
+    {
+        if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            pVehicle->m_nVehicleFlags.bIsLocked = FALSE;
+            pVehicle->m_nPhysicalFlags.bInfiniteMass = FALSE;
+            pVehicle->m_nPhysicalFlags.bCoorsFrozenByScript = FALSE;
+            CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+            CVehicleRecording::StopPlaybackRecordedCar(pVehicle);
+
+            pVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+        }
+    }
+}
+
+void CTheScripts::CleanUpThisObject(CObject *pObj)
+{
+    if (pObj)
+    {
+        if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+        {
+            pObj->ObjectCreatedBy = TEMP_OBJECT;
+            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000;  // about five and a half hours
+            pObj->m_nParentModelIndex = -1;
+            pObj->m_nObjectFlags.bParentIsACar = FALSE;
+            CObject::nNoTempObjects++;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// the original loads NumberOfUsedObjects through [JumpTo + ScriptSpace + 8] in ax before it makes the pointer in ecx,
+// where cl makes the pointer first and reads through it (JumpTo in eax): direct reads, pointer steps and a single
+// lea didn't change that. Its padding also has a stray 0xee after the ret
+void CTheScripts::ReadObjectNamesFromScript()
+{
+    UInt8 *pCurrentProgramCounter;
+    Int16 CurrentCommand;
+    Int8 CurrentInt8;
+    Int16 CurrentInt16;
+    Int32 JumpTo;
+    UInt16 ObjectLoop, CharLoop;
+
+    // the main script opens with a GOTO (command, argument type, address) over each header segment: past the global
+    // variables to the object names, which follow the second GOTO and a segment byte
+    pCurrentProgramCounter = ScriptSpace;
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+
+    pCurrentProgramCounter = &ScriptSpace[JumpTo];
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+
+    NumberOfUsedObjects = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt16 = ReadInt16FromScript(pCurrentProgramCounter);
+
+    for (ObjectLoop = 0; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
+    {
+        for (CharLoop = 0; CharLoop < 24; CharLoop++)
+            UsedObjectArray[ObjectLoop].Name[CharLoop] = ReadInt8FromScript(pCurrentProgramCounter);
+
+        UsedObjectArray[ObjectLoop].Index = 0;
+    }
+}
+#endif
+
+void CTheScripts::UpdateObjectIndices()
+{
+    UInt16 ObjectLoop;
+
+    for (ObjectLoop = 1; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
+    {
+        UsedObjectArray[ObjectLoop].Index = -1;
+        CModelInfo::GetModelInfo(UsedObjectArray[ObjectLoop].Name, &UsedObjectArray[ObjectLoop].Index);
+    }
+}
+
+#ifdef NONMATCHING
+// the code matches: only the loop's padding differs, three nops in the original where cl puts lea ecx, [ecx]
+// (protection-rewritten, as in CStreamedScripts::ReadStreamedScriptData)
+void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
+{
+    UInt8 *pCurrentProgramCounter;
+    Int16 CurrentCommand;
+    Int8 CurrentInt8;
+    Int32 JumpTo;
+    UInt16 loop;
+
+    // follow the header's GOTOs past the global variables and the object names to the mission scripts' segment
+    pCurrentProgramCounter = ScriptSpace;
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+
+    pCurrentProgramCounter = &ScriptSpace[JumpTo];
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+
+    pCurrentProgramCounter = &ScriptSpace[JumpTo];
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+
+    MainScriptSize = ReadInt32FromScript(pCurrentProgramCounter);
+    LargestMissionScriptSize = ReadInt32FromScript(pCurrentProgramCounter);
+    NumberOfMissionScripts = ReadInt16FromScript(pCurrentProgramCounter);
+    NumberOfExclusiveMissionScripts = ReadInt16FromScript(pCurrentProgramCounter);
+    LargestNumberOfMissionScriptLocalVariables = ReadInt32FromScript(pCurrentProgramCounter);
+
+    for (loop = 0; loop < NumberOfMissionScripts; loop++)
+        MultiScriptArray[loop].StartOfScriptIndex = ReadInt32FromScript(pCurrentProgramCounter);
+}
+#endif
