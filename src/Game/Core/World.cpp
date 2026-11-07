@@ -1,6 +1,7 @@
 #include "World.h"
 #include <stdio.h>
 #include "Debug.h"
+#include "Dummy.h"
 #include "Entity.h"
 #include "Physical.h"
 #include "Pools.h"
@@ -25,6 +26,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/ProjectileInfo.h"
 
@@ -1307,5 +1309,210 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
                 }
             }
         }
+    }
+}
+
+float CWorld::FindGroundZForCoord(float x, float y)
+{
+    CVector TestCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    bool ReturnValue = false;
+
+    TestCoors.x = x;
+    TestCoors.y = y;
+    TestCoors.z = 1000.0f;
+
+    ReturnValue = ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
+                                      false, NULL);
+
+    if (ReturnValue == false)
+        return 20.0f;
+
+    return TestColPoint.GetPosition().z;
+}
+
+float CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt)
+{
+    CVector TestCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    bool ReturnValue = false;
+
+    TestCoors.x = x;
+    TestCoors.y = y;
+    TestCoors.z = z;
+
+    ReturnValue = ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, false,
+                                      false, NULL);
+
+    if (ReturnValue == false)
+    {
+        if (pBool)
+            *pBool = false;
+        if (ppEnt)
+            *ppEnt = NULL;
+        return 0.0f;
+    }
+    else
+    {
+        if (pBool)
+            *pBool = true;
+        if (ppEnt)
+            *ppEnt = TestEntity;
+        return TestColPoint.GetPosition().z;
+    }
+}
+
+// Up from the point: the first surface above it. PC prints when there's nowhere to put the answer
+float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *pBool)
+{
+    CVector TestCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    bool ReturnValue = false;
+
+    TestCoors.x = x;
+    TestCoors.y = y;
+    TestCoors.z = z;
+
+    ReturnValue =
+        ProcessVerticalLine(TestCoors, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
+
+    if (ReturnValue == false)
+    {
+        if (pBool == NULL)
+            printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", TestCoors.x,
+                   TestCoors.y, TestCoors.z);
+        else
+            *pBool = false;
+        return 20.0f;
+    }
+    else
+    {
+        if (pBool)
+            *pBool = true;
+        return TestColPoint.GetPosition().z;
+    }
+}
+
+// Up from below the world: the lowest surface at x, y
+float CWorld::FindLowestZForCoord(float x, float y)
+{
+    CVector TestCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    bool ReturnValue = false;
+
+    TestCoors.x = x;
+    TestCoors.y = y;
+    TestCoors.z = -1000.0f;
+
+    ReturnValue =
+        ProcessVerticalLine(TestCoors, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
+
+    if (ReturnValue == false)
+        return 20.0f;
+
+    return TestColPoint.GetPosition().z;
+}
+
+void CWorld::TriggerExplosion(const CVector &vecPosition, float fEffectRadius, float fImpulseMagnitude,
+                              CEntity *pExplodingEntity, CEntity *pExplosionOwner, bool BlowUpQuick,
+                              float DamagePercentage)
+{
+    int32 nLeft = CMaths::Floor((vecPosition.x - fEffectRadius) / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor((vecPosition.y - fEffectRadius) / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor((vecPosition.x + fEffectRadius) / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor((vecPosition.y + fEffectRadius) / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CRepeatSector &rsector = GetRepeatSector(x, y);
+
+            TriggerExplosionSectorList(rsector.GetOverlapVehiclePtrList(), vecPosition, fEffectRadius,
+                                       fImpulseMagnitude, pExplodingEntity, pExplosionOwner, BlowUpQuick,
+                                       DamagePercentage);
+            TriggerExplosionSectorList(rsector.GetOverlapPedPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude,
+                                       pExplodingEntity, pExplosionOwner, BlowUpQuick, DamagePercentage);
+            TriggerExplosionSectorList(rsector.GetOverlapObjectPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude,
+                                       pExplodingEntity, pExplosionOwner, BlowUpQuick, DamagePercentage);
+        }
+    }
+}
+
+void CWorld::RepositionCertainDynamicObjects()
+{
+    CDummyPool &DummyPool = CPools::GetDummyPool();
+    CDummy *pDummy;
+    Int32 i = DummyPool.GetSize();
+    while (i--)
+    {
+        pDummy = DummyPool.GetSlot(i);
+
+        if (pDummy)
+            RepositionOneObject(pDummy);
+    }
+}
+
+void CWorld::SetAllCarsCanBeDamaged(bool DmgeFlag)
+{
+    int32 nPoolSize;
+    int32 loop;
+    CVehicle *pVehicle;
+    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+
+    nPoolSize = pVehPool.GetSize();
+
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pVehicle = pVehPool.GetSlot(loop);
+
+        if (pVehicle)
+            pVehicle->SetCanBeDamaged(DmgeFlag);
+    }
+}
+
+void CWorld::ExtinguishAllCarFiresInArea(CVector Centre, float Radius)
+{
+    int32 nPoolSize;
+    int32 loop;
+    CVehicle *pVehicle;
+    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+    float DistSqr;
+
+    nPoolSize = pVehPool.GetSize();
+
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pVehicle = pVehPool.GetSlot(loop);
+
+        if (pVehicle)
+        {
+            DistSqr = (Centre.x - pVehicle->GetPosition().x) * (Centre.x - pVehicle->GetPosition().x) +
+                      (Centre.y - pVehicle->GetPosition().y) * (Centre.y - pVehicle->GetPosition().y) +
+                      (Centre.z - pVehicle->GetPosition().z) * (Centre.z - pVehicle->GetPosition().z);
+
+            if (DistSqr < Radius * Radius)
+            {
+                pVehicle->ExtinguishCarFire();
+            }
+        }
+    }
+}
+
+void CWorld::StopAllLawEnforcersInTheirTracks()
+{
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    Int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+
+        if (pVehicle && pVehicle->GetIsLawEnforcer())
+            pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
     }
 }

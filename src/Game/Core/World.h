@@ -78,6 +78,17 @@ public:
                                             bool bCheckObjects, bool bCheckDummies);
     static void FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list, const CVector &Coors, float Range,
                                                   bool Dist2D, CEntity **ppResult, float *pNearestDist);
+    static void TriggerExplosion(const CVector &vecPosition, float fEffectRadius, float fImpulseMagnitude,
+                                 CEntity *pExplodingEntity, CEntity *pExplosionOwner, bool BlowUpQuick,
+                                 float DamagePercentage);
+    static void TriggerExplosionSectorList(CPtrList &list, const CVector &vecPosition, float fEffectRadius,
+                                           float fImpulseMagnitude, CEntity *pExplodingEntity, CEntity *pExplosionOwner,
+                                           bool BlowUpQuick, float DamagePercentage);
+    static void RepositionCertainDynamicObjects();
+    static void RepositionOneObject(CEntity *pEntity);
+    static void SetAllCarsCanBeDamaged(bool DmgeFlag);
+    static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
+    static void StopAllLawEnforcersInTheirTracks();
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
@@ -135,6 +146,8 @@ public:
     static void Add(CEntity *pEntity);
     static float FindGroundZForCoord(float x, float y);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
+    static float FindRoofZFor3DCoord(float x, float y, float z, bool *pBool);
+    static float FindLowestZForCoord(float x, float y);
     static uint32 ms_iProcessLineNumCrossings;
     static CPtrListDoubleLink ms_listObjectsWithControlCode;
     static CPtrListDoubleLink ms_listMovingEntityPtrs;
