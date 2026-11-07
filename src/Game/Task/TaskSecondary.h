@@ -162,6 +162,19 @@ private:
 class CTaskSimpleFacial : public CTaskSimple
 {
 public:
+    // m_type's values, from TaskSecondary.h's anonymous enum.
+    enum
+    {
+        FACIAL_SURPRISEPANIC,
+        FACIAL_SURPRISEMILD,
+        FACIAL_CURIOSITY,
+        FACIAL_ANGER,
+        FACIAL_HAPPINESS,
+        FACIAL_SADNESS,
+        MAX_NUM_EMOTIONS,
+        FACIAL_TALKING,
+        FACIAL_CHEWING,
+    };
     CTaskTimer m_timer;
 private:
     int32 m_type;

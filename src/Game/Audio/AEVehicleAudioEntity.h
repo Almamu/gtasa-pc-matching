@@ -4,8 +4,15 @@
 #include "AEAudioEntity.h"
 #include "AEBasicDefinitions.h"
 
+class CPlayerPed;
 class CVehicle;
 struct tVehicleAudioSettings;
+
+typedef struct
+{
+    Int16 BankId;
+    Int16 NumberOfUsers;
+} tDummyEngineSlot;
 
 // 0x24c bytes: what's between CPhysical and pHandling in CVehicle
 class CAEVehicleAudioEntity : public CAEAudioEntity
@@ -29,7 +36,13 @@ private:
     uint8 _pad9c[0x24c - 0x9c];  // 0x9c: not declared yet
 
 public:
+    static CPlayerPed *s_pPlayerDriver;
     static CVehicle *s_pPlayerAttachedForRadio;
+    static tDummyEngineSlot s_DummyEngineSlots[10];
+    static tVehicleAudioSettings *s_pVehicleAudioSettingsForRadio;
+    static Int16 s_NextDummyEngineSlot;
+    static Bool8 s_HelicoptorsDisabled;
+    static void StaticInitialise();
     static void DisableHelicoptors();
     static void EnableHelicoptors();
     void Initialise(CEntity *pVehicle);
