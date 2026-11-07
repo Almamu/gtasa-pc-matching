@@ -97,3 +97,9 @@ public:
     virtual Int16 GetPedType();  // vtable 6
     virtual Bool8 IsPedFemaleForAudio();  // vtable 7
 };
+
+class CAEPedlessSpeechAudioEntity : public CAEPedSpeechAudioEntity
+{
+public:
+    void Initialise();
+};

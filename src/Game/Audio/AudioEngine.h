@@ -2,10 +2,16 @@
 #pragma once
 
 #include "AEBasicDefinitions.h"
+#include "AECollisionAudioEntity.h"
+#include "AEFrontendAudioEntity.h"
+#include "AEPedSpeechAudioEntity.h"
+#include "AEScriptAudioEntity.h"
 #include "../Core/dma.h"
 #include "../Weapons/WeaponInfo.h"
 
 struct tVehicleAudioSettings;
+
+class CAEGlobalWeaponAudioEntity;
 
 class CPed;
 class CPhysical;
@@ -13,7 +19,24 @@ class CVector;
 
 class CAudioEngine
 {
+#ifdef NONMATCHING
+    // the members' offsets are PC's (Initialise, a draft). Only the drafts see them for now: declaring these members
+    // reorders two loads and the stores in CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue, which matches
+    // with the class empty (docs/symptoms/2026-11-07-0421-...)
+    Bool8 m_bPlayingMissionCompleteTrack;
+    Bool8 m_bStoppingMissionCompleteTrack;
+    Int8 m_nActiveRadioStationBeforeCutscene;
+    int m_nAudioStreamClientHandle;
+    uint8 _pad008[0xac];  // 0x008: m_BeatInfo, not declared yet
+    CAEFrontendAudioEntity m_FrontendAudioEntity;  // 0x0b4
+    CAEScriptAudioEntity m_ScriptAudioEntity;  // 0x2a0
+    CAECollisionAudioEntity m_CollisionAudioEntity;  // 0x4bc
+    CAEGlobalWeaponAudioEntity *m_pGlobalWeaponAudioEntity;  // 0x1e34
+    CAEPedlessSpeechAudioEntity m_PedlessSpeechAudioEntity;  // 0x1e38
+#endif
 public:
+    Bool8 Initialise();
+    void SetEffectsFaderScalingFactor(float fScalingFactor);
     Bool8 IsLoadingTuneActive();
     void ResetStatistics();
     void ResetSoundEffects();

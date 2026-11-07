@@ -5,4 +5,6 @@ class CLoadingScreen
 {
 public:
     static void RenderSplash();
+    static void Pause();
+    static void Continue();
 };

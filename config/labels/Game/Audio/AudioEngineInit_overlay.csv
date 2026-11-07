@@ -1,4 +1,6 @@
 label,base,offset
+_?Initialise@CAESoundManager@@QAEEXZ,__placed_f5b9690,0
+_ZN12CAudioEngine10InitialiseEv,__placed_f5b9c60,0
 _ZN15CAEAudioUtility16StaticInitialiseEv,__placed_f5b97f0,0
 _ZN15CAESoundManager10InitialiseEv,__placed_f5b9690,0
 _ZN17CAEPedAudioEntity16StaticInitialiseEv,__placed_f5b98a0,0
@@ -42,5 +44,13 @@ loc_5b9a00,__placed_f5b99f0,16
 loc_5b9b9d,__placed_f5b9b60,61
 loc_5b9ba0,__placed_f5b9b60,64
 loc_5b9bf0,__placed_f5b9bd0,32
+loc_5b9c78,__placed_f5b9c60,24
+loc_5b9c90,__placed_f5b9c60,48
+loc_5b9caa,__placed_f5b9c60,74
+loc_5b9cbb,__placed_f5b9c60,91
+loc_5b9cbe,__placed_f5b9c60,94
+loc_5b9cc1,__placed_f5b9c60,97
+loc_5b9da5,__placed_f5b9c60,325
+loc_5b9dab,__placed_f5b9c60,331
 nullsub_352,__placed_f5b9aa0,0
 sub_5b9340,__placed_f5b9340,0

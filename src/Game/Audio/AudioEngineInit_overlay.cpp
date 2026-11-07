@@ -1,5 +1,6 @@
 #include <windows.h>
 
+#include <new>
 #include <stdio.h>
 #include <string.h>
 
@@ -28,7 +29,9 @@
 #include "PC/GlobalSpeechContexts.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
+#include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
+#include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 
 Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
@@ -429,3 +432,77 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
     s_nCJFat = -1;
     s_nCJWellDressed = -1;
 }
+
+#define AUDIO_EVENT_VOLUMES_SIZE 45401
+
+signed char *CAEAudioEntity::m_pAudioEventVolumes;
+
+#ifdef NONMATCHING
+// the inlined AllocateChannels(1) puts its found-a-slot block (the store and the dec of m_nAvailableChannels) at the
+// end of the function, where the original has it right after the loop; 213 bytes differ from there on
+Bool8 CAudioEngine::Initialise()
+{
+    int32 hFile;
+    int BytesRead;
+
+    CLoadingScreen::Pause();
+
+    if (!AEAudioHardware.Initialise())
+        return false;
+
+    m_nAudioStreamClientHandle = AEAudioHardware.AllocateChannels(1);
+
+    // PC stops if the radio doesn't start
+    if (!AERadioTrackManager.Initialise(m_nAudioStreamClientHandle))
+        return false;
+
+    if (!AECutsceneTrackManager.Initialise(m_nAudioStreamClientHandle))
+        return false;
+
+    if (!AEAmbienceTrackManager.Initialise(m_nAudioStreamClientHandle))
+        return false;
+
+    if (!AESoundManager.Initialise())
+        return false;
+
+    CAEAudioEntity::m_pAudioEventVolumes = new signed char[AUDIO_EVENT_VOLUMES_SIZE];
+
+    hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\EVENTVOL.DAT", "r");
+    if (!hFile)
+        return false;
+
+    BytesRead = CFileMgr::Read(hFile, (char *)CAEAudioEntity::m_pAudioEventVolumes, AUDIO_EVENT_VOLUMES_SIZE);
+    if (BytesRead != AUDIO_EVENT_VOLUMES_SIZE)
+    {
+        CFileMgr::CloseFile(hFile);
+        return false;
+    }
+    CFileMgr::CloseFile(hFile);
+
+    m_FrontendAudioEntity.Initialise();
+
+    SetEffectsFaderScalingFactor(0.0f);
+
+    CAEAudioUtility::StaticInitialise();
+    CAEPedAudioEntity::StaticInitialise();
+    CAEPedSpeechAudioEntity::StaticInitialise();
+    CAEVehicleAudioEntity::StaticInitialise();
+    CAEExplosionAudioEntity::StaticInitialise();
+    CAEWeatherAudioEntity::StaticInitialise();
+    CAEDoorAudioEntity::StaticInitialise();
+    CAEFireAudioEntity::StaticInitialise();
+    CAEWaterCannonAudioEntity::StaticInitialise();
+    CAEPoliceScannerAudioEntity::StaticInitialise();
+    m_ScriptAudioEntity.Initialise();
+    m_PedlessSpeechAudioEntity.Initialise();
+    m_CollisionAudioEntity.Initialise();
+
+    m_nActiveRadioStationBeforeCutscene = -1;
+    m_bPlayingMissionCompleteTrack = false;
+    m_bStoppingMissionCompleteTrack = false;
+
+    CLoadingScreen::Continue();
+
+    return true;
+}
+#endif

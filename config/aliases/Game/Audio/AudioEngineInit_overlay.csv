@@ -1,14 +1,16 @@
 name,label
 ??0CAEPhysicallyPlayingSound@@QAE@XZ,dummy_5B9330
 ??1CAEPhysicallyPlayingSound@@QAE@XZ,nullsub_23
-??2@YAPAXI@Z,_Znaj
-??3@YAXPAX@Z,_ZdaPv
 ??_C@_0BK@MKMKGOJF@Initialised?5SoundManager?6?$AA@,aInitialisedSou
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_U@YAPAXI@Z,_Znaj
+??_V@YAXPAX@Z,_ZdaPv
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
+?Continue@CLoadingScreen@@SAXXZ,_ZN14CLoadingScreen8ContinueEv
 ?Frequency@@3T_LARGE_INTEGER@@A,Frequency
 ?GetFullFavoriteRadioStationList@CStats@@SAPAHXZ,_ZN6CStats31GetFullFavoriteRadioStationListEv
 ?GetNumAvailableChannels@CAEAudioHardware@@QAEGXZ,dummy_4D8810
+?Initialise@CAEPedlessSpeechAudioEntity@@QAEXXZ,_ZN27CAEPedlessSpeechAudioEntity10InitialiseEv
 ?LoadSound@CAEAudioHardware@@QAEXGGF@Z,_ZN16CAEAudioHardware9LoadSoundEtts
 ?LoadSoundBank@CAEAudioHardware@@QAEXGF@Z,_ZN16CAEAudioHardware13LoadSoundBankEts
 ?Reset@CAEPedSpeechAudioEntity@@SAXXZ,_ZN23CAEPedSpeechAudioEntity5ResetEv
@@ -83,3 +85,8 @@ name,label
 ?userTracksStuff@@3Uunk_b6b970@@A,userTracksStuff
 __real@3ff3333340000000,unk_86a438
 __real@41200000,unk_85862c
+?AECutsceneTrackManager@@3VCAECutsceneTrackManager@@A,CAECutsceneTrackManager
+?SetEffectsFaderScalingFactor@CAudioEngine@@QAEXM@Z,_ZN12CAudioEngine28SetEffectsFaderScalingFactorEf
+?AERadioTrackManager@@3VCAERadioTrackManager@@A,AERadioTrackManager
+?Initialise@CAEAudioHardware@@QAEEXZ,_ZN16CAEAudioHardware10InitialiseEv
+?Pause@CLoadingScreen@@SAXXZ,_ZN14CLoadingScreen5PauseEv
