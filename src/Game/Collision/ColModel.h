@@ -2,21 +2,96 @@
 #pragma once
 
 #include <stddef.h>
+#include "ColBox.h"
+#include "ColLine.h"
+#include "ColSphere.h"
+#include "CompressedFloat.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-class CColModel
-{
-    // what new CColModel asks for: 0x30 bytes, starting with the bounding box
-    CVector m_vecMin;
-    char m_pad[0x24];
+class CColTriangle;
+class CColTrianglePlane;
+template <class T>
+class CLink;
 
+// 0x28 bytes: the box, then the sphere
+class CBoundingBox
+{
+    CBox m_boxBound;  // 0x0
+    CSphere m_sphereBound;  // 0x18
 public:
+    CBoundingBox();
+    const CSphere &GetBoundSphere() const { return m_sphereBound; }
+    CSphere &GetBoundSphere() { return m_sphereBound; }
+    const CBox &GetBoundBox() const { return m_boxBound; }
+    CBox &GetBoundBox() { return m_boxBound; }
+    const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
+    const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+};
+
+// 0x30 bytes (CColModel::AllocateData's new): Android's members, without m_modelSec
+class CCollisionData
+{
+public:
+    int16 m_nNoOfSpheres;  // 0x0
+    int16 m_nNoOfBoxes;  // 0x2
+    int16 m_nNoOfTriangles;  // 0x4
+    union
+    {
+        int8 m_nNoOfLines;  // 0x6
+        int8 m_nNoOfDisks;
+    };
+    uint8 m_useDisksNotLines : 1;  // 0x7
+    uint8 m_useColModelSections : 1;
+    uint8 m_hasShadowTris : 1;
+    CColSphere *m_pSphereArray;  // 0x8
+    CColBox *m_pBoxArray;  // 0xc
+    union
+    {
+        CColLine *m_pLineArray;  // 0x10
+        CColDisk *m_pDiskArray;
+    };
+    CollisionVector *m_pTriCompressedVectorArray;  // 0x14
+    CColTriangle *m_pTriangleArray;  // 0x18
+    CColTrianglePlane *m_pTrianglePlaneArray;  // 0x1c
+    int32 m_nNoOfShadTriangles;  // 0x20
+    int32 m_nNoOfShadTriangleVerts;  // 0x24
+    CollisionVector *m_pTriCompressedShadVectorArray;  // 0x28
+    CColTriangle *m_pShadTriangleArray;  // 0x2c
+    CCollisionData();
+    CCollisionData &Copy(const CCollisionData &cCol);
+    void RemoveCollisionVolumes();
+    void GetTrianglePoint(CVector &pt, int32 index) const;
+    void GetShadTrianglePoint(CVector &pt, int32 index) const;
+    void CalculateTrianglePlanes();
+    void RemoveTrianglePlanes();
+    void SetLinkPtr(CLink<CCollisionData *> *pLink);
+    CLink<CCollisionData *> *GetLinkPtr();
+};
+
+// 0x30 bytes, the col model pool's stride
+class CColModel : public CBoundingBox
+{
+public:
+    uint8 m_level;  // 0x28
+    uint8 m_hasCollisionVolumes : 1;  // 0x29
+    uint8 m_useSingleAlloc : 1;
+    // Android's third bit, by its place. Here the constructor sets it and the destructor frees the data only when
+    // it's set, and nothing frees uncompressed data, so what it means here is unconfirmed
+    uint8 m_deleteUncompressed : 1;
+    CCollisionData *m_pColData;  // 0x2c
     CColModel();
     ~CColModel();
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
-    void MakeMultipleAlloc();
+    CColModel &operator=(const CColModel &cCol);
+    void AllocateData();
+    void AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles,
+                      bool bUseDisksNotLines);
+    void AllocateData(int32 size);
     void RemoveCollisionVolumes();
-    const CVector &GetBoundBoxMin() const { return m_vecMin; }
+    CCollisionData *GetCollisionData() { return m_pColData; }
+    void CalculateTrianglePlanes();
+    void RemoveTrianglePlanes();
+    void MakeMultipleAlloc();
 };

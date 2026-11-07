@@ -4,6 +4,11 @@
 #include <string.h>
 #include "dma.h"
 
+inline int32 align4bytes(int32 value)
+{
+    return (value + 3) & ~3;
+}
+
 class CGeneral
 {
 public:
