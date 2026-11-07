@@ -34,10 +34,14 @@ name,label
 ?AddWeaponPedForPC@CVisibilityPlugins@@SAXPAVCPed@@@Z,sub_5e46d0
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
+?ApplyRollAndPitch@CTaskSimpleInAir@@QAEXPAVCPed@@@Z,nullsub_100
+?ApplyRollAndPitch@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,_ZN18CTaskSimpleJetPack17ApplyRollAndPitchEP4CPed
+?ApplyRollAndPitch@CTaskSimpleSwim@@QAEXPAVCPed@@@Z,sub_68a8e0
 ?CanThrowEntity@CTaskSimpleHoldEntity@@QAE_NXZ,dummy_691700
 ?CloneEditable@CEventAcquaintancePedHate@@UBEPAVCEvent@@XZ,ZNK25CEventAcquaintancePedHate13CloneEditableEv
 ?ClumpOffset@@3HA,ClumpOffset
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
+?Earthquake@CWeather@@2MA,unk_c81340
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
 ?FlushImmediately@CPedIntelligence@@QAEX_N@Z,_ZN16CPedIntelligence16FlushImmediatelyEb
@@ -49,6 +53,7 @@ name,label
 ?GetSpeed@CPhysical@@QAE?AVCVector@@V2@@Z,_ZN9CPhysical8GetSpeedE7CVector
 ?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
 ?GetTaskHold@CPedIntelligence@@QBEPAVCTaskSimpleHoldEntity@@_N@Z,_ZNK16CPedIntelligence11GetTaskHoldEb
+?GetTaskInAir@CPedIntelligence@@QBEPAVCTaskSimpleInAir@@XZ,sub_601150
 ?GetTaskJetPack@CPedIntelligence@@QBEPAVCTaskSimpleJetPack@@XZ,_ZNK16CPedIntelligence14GetTaskJetPackEv
 ?GetTaskSwim@CPedIntelligence@@QBEPAVCTaskSimpleSwim@@XZ,_ZNK16CPedIntelligence11GetTaskSwimEv
 ?GetWaterLevel@CWaterLevel@@SA_NMMMPAM_NPAVCVector@@@Z,_ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector
@@ -184,8 +189,5 @@ __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
 __real@c0800000,unk_859c3c
 _g_bUsingAnimViewer,unk_b72c70
-?ApplyRollAndPitch@CTaskSimpleInAir@@QAEXPAVCPed@@@Z,nullsub_100
-?Earthquake@CWeather@@2MA,unk_c81340
-?GetTaskInAir@CPedIntelligence@@QBEPAVCTaskSimpleInAir@@XZ,sub_601150
-?ApplyRollAndPitch@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,_ZN18CTaskSimpleJetPack17ApplyRollAndPitchEP4CPed
-?ApplyRollAndPitch@CTaskSimpleSwim@@QAEXPAVCPed@@@Z,sub_68a8e0
+??0CEventInWater@@QAE@M@Z,CEvent_85B4C8__ctor
+_mod_Buoyancy,mod_Buoyancy

@@ -2261,6 +2261,12 @@ void CPed::CalculateNewVelocity()
 // PC's GRAVITY is a global (ObjectData.cpp declares it the same way)
 extern float gravity;
 
+#ifdef NONMATCHING
+// 3 bytes differ: the original multiplies by gravity before the second argument's push (lea ecx; fmul gravity; push
+// ecx) and this after it. The brackets keep the original's factor order (fB, mass, gravity): without them cl
+// reassociates to gravity, mass, fB whatever the order written. Tried: the three orders with and without brackets,
+// GetMass(), the product in a local or folded into fBuoyancyConstant, the vectors and the constant declared in other
+// orders, and the call's result in a local.
 void CPed::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -2397,6 +2403,7 @@ void CPed::ProcessBuoyancy()
             ((CTaskSimpleSwim *)GetPedIntelligence()->GetTaskActiveSimplest())->SetStopTimer(1000.0f);
     }
 }
+#endif
 
 // PC has no sphere-map mirror test at the start and no GetDriverViewMult
 void CPed::Render()
