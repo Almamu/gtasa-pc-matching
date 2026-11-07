@@ -743,9 +743,9 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 }
 
 #ifdef NONMATCHING
-// PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original
-// interleaves the copy of the position differently, and adds the displacements to ShadowPos before 2 * ShadowStrength / 3
-// where this does it after. Initialising ShadowPos where it's declared and 1 to 7 unused locals changed nothing
+// PC starts with sub_70f9b0, which Android doesn't have. 45 bytes from the original, all scheduling: the original adds
+// the displacements to ShadowPos before working out 2 * ShadowStrength / 3, where this does it after. Initialising
+// ShadowPos where it's declared and 1 to 7 unused locals changed nothing
 void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                   float Width, UInt32 Number)
 {
