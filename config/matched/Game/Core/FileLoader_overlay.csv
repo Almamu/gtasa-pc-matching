@@ -23,3 +23,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b45d0,src/Game/Core/FileLoader_overlay.cpp,?LoadStuntJump@CFileLoader@@SAXPBD@Z,matching,368,90,,,,
 5b4740,src/Game/Core/FileLoader_overlay.cpp,?LoadCarGenerator@CFileLoader@@SAXPBDH@Z,matching,112,90,,,,
 5b4ab0,src/Game/Core/FileLoader_overlay.cpp,?LoadZone@CFileLoader@@SAXPBD@Z,matching,144,90,,,,
+5b4b40,src/Game/Core/FileLoader_overlay.cpp,?LoadCullZone@CFileLoader@@CAXPBD@Z,matching,320,90,,,,
+5b4c80,src/Game/Core/FileLoader_overlay.cpp,?LoadOcclusionVolume@CFileLoader@@CAXPBD0@Z,matching,240,90,,,,
+5b4d70,src/Game/Core/FileLoader_overlay.cpp,?LoadAudioZone@CFileLoader@@CAXPBD@Z,matching,240,90,,,,

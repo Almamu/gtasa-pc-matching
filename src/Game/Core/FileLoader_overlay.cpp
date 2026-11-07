@@ -1,5 +1,6 @@
 #include "FileLoader.h"
 #include "Debug.h"
+#include "../Audio/audiozones.h"
 #include "zones.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/garages.h"
@@ -9,6 +10,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Renderer/occlusion.h"
+#include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include <stdio.h>
 #include <string.h>
@@ -425,4 +428,68 @@ void CFileLoader::LoadZone(const char *pLine)
                &level, text_label) == 10)
         CTheZones::CreateZone(name, (eZoneType)type, min.x, min.y, min.z, max.x, max.y, max.z, (eLevelName)level,
                               text_label);
+}
+
+void CFileLoader::LoadCullZone(const char *pLine)
+{
+    CVector posn;
+    float Vec1X, Vec1Y, MinZ, Vec2X, Vec2Y, MaxZ;
+    int32 Flags;
+    int32 wantedLevelDrop = 0;
+    float MirrorNormalX, MirrorNormalY, MirrorNormalZ, MirrorV;
+
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d %f %f %f %f", &posn.x, &posn.y, &posn.z, &Vec1X, &Vec1Y, &MinZ,
+               &Vec2X, &Vec2Y, &MaxZ, &Flags, &MirrorNormalX, &MirrorNormalY, &MirrorNormalZ, &MirrorV) == 14)
+    {
+        CCullZones::AddMirrorAttributeZone(posn, Vec1X, Vec1Y, MinZ, Vec2X, Vec2Y, MaxZ, Flags, MirrorV, MirrorNormalX,
+                                           MirrorNormalY, MirrorNormalZ);
+    }
+    else
+    {
+        sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d %d", &posn.x, &posn.y, &posn.z, &Vec1X, &Vec1Y, &MinZ, &Vec2X,
+               &Vec2Y, &MaxZ, &Flags, &wantedLevelDrop);
+        CCullZones::AddCullZone(posn, Vec1X, Vec1Y, MinZ, Vec2X, Vec2Y, MaxZ, Flags, wantedLevelDrop);
+    }
+}
+
+void CFileLoader::LoadOcclusionVolume(const char *pLine, const char *pFilename)
+{
+    CVector posn;
+    float width, length, height;
+    float zRot, yRot = 0.0f, xRot = 0.0f;
+    Int32 flags = 0;
+
+    sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d ", &posn.x, &posn.y, &posn.z, &width, &length, &height, &zRot, &yRot,
+           &xRot, &flags);
+
+    posn.z += height * 0.5f;
+
+    bool bInterior = false;
+
+    Int32 StrLength = strlen(pFilename);
+    if (pFilename[StrLength - 7] == 'i' && pFilename[StrLength - 6] == 'n' && pFilename[StrLength - 5] == 't')
+        bInterior = true;
+
+    COcclusion::AddOne(posn.x, posn.y, posn.z, width, length, height, zRot, yRot, xRot, flags, bInterior);
+}
+
+void CFileLoader::LoadAudioZone(const char *pLine)
+{
+    char Name[16];
+    Int32 Sound, Active;
+    float MinCoorsX, MinCoorsY, MinCoorsZ;
+    float MaxCoorsX, MaxCoorsY, MaxCoorsZ;
+    float Range;
+
+    if (sscanf(pLine, "%s %d %d %f %f %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ,
+               &MaxCoorsX, &MaxCoorsY, &MaxCoorsZ) == 9)
+    {
+        CAudioZones::RegisterAudioBox(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, MaxCoorsX, MaxCoorsY,
+                                      MaxCoorsZ);
+    }
+    else
+    {
+        sscanf(pLine, "%s %d %d %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &Range);
+        CAudioZones::RegisterAudioSphere(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, Range);
+    }
 }
