@@ -14,6 +14,11 @@ public:
     RwMatrix *m_pRwMat;  // 0x40
     uint32 m_owner;  // 0x44
 
+    CMatrix()
+    {
+        m_pRwMat = NULL;
+        m_owner = false;
+    }
     CMatrix(RwMatrix *, bool);
     ~CMatrix();
     CMatrix &operator=(const CMatrix &m);
@@ -23,4 +28,10 @@ public:
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
+    void SetRotateX(float Angle);
+    void SetRotateY(float Angle);
+    void SetRotateZ(float Angle);
 };
+
+CMatrix operator*(const CMatrix &m1, const CMatrix &m2);
+CVector operator*(const CMatrix &m, const CVector &v);

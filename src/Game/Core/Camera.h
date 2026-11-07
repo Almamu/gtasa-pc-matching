@@ -22,6 +22,9 @@ public:
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xd0];  // 0x890: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
+    uint8 _pad970[0x94];  // 0x970: not declared yet
+    // occlusion.cpp's CalcScreenCoors and COccluder::ProcessLineSegment read it
+    CMatrix m_viewMatrix;  // 0xa04
     Bool8 Get_Just_Switched_Status();
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);

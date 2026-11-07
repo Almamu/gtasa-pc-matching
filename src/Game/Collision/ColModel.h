@@ -3,13 +3,25 @@
 
 #include <stddef.h>
 #include "../Core/dma.h"
+#include "ColBox.h"
+#include "ColSphere.h"
 #include "../Maths/Vector.h"
 
-class CColModel
+class CBoundingBox
+{
+    CBox m_boxBound;
+    CSphere m_sphereBound;
+
+public:
+    float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
+    const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+};
+
+class CColModel : public CBoundingBox
 {
     // what new CColModel asks for: 0x30 bytes, starting with the bounding box
-    CVector m_vecMin;
-    char m_pad[0x24];
+    char m_pad[0x8];
 
 public:
     CColModel();
@@ -18,5 +30,4 @@ public:
     static void operator delete(void *pVoid);
     void MakeMultipleAlloc();
     void RemoveCollisionVolumes();
-    const CVector &GetBoundBoxMin() const { return m_vecMin; }
 };
