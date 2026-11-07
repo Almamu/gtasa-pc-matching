@@ -6,7 +6,10 @@
 /* The D3D9 driver's device (the SDK's driver/d3d9/d3d9device.obj in rwcore.lib, stamped 48 build 9044, which has the
    game's bytes from 7f5ef0 to 7fae3f). Android's driver is OpenGL, so only RenderWare's names carry over: the names of
    functions and globals here are the SDK object's symbols, and the bodies come from the asm. The SDK's headers don't
-   have the device's own structures, so their names are ours */
+   have the device's own structures, so their names are ours.
+
+   The game has the SDK's _rwD3D9IndexBuffer32bitsCreate (7faa00) but not its RwD3D9IndexBufferCreate, as the game has its
+   own (4c9970). _rwD3D9CameraClear (7f7730) and _rwD3D9CameraBeginUpdate (7f8f20) are still in asm */
 
 #define MAX_RENDER_TARGETS 4 /* CurrentRenderSurface's entries */
 #define MAX_VERTEX_STREAMS 4 /* LastVertexStreamUsed's entries, of which RWD3D9_MAX_VERTEX_STREAMS are set */
@@ -136,6 +139,7 @@ RwBool _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags);
 RwBool _rwD3D9RasterShowRaster(void *raster, void *inOut, RwInt32 flags);
 RwBool _rwD3D9LightsEqual(const D3DLIGHT9 *light0, const D3DLIGHT9 *light1);
 RwDevice *_rwDeviceGetHandle(void);
+void D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat);
 
 RwBool _rwD3D9RasterPluginAttach(void);
 RwBool _rwD3D9RWSetRenderState(RwRenderState nState, void *pParam);
@@ -170,6 +174,8 @@ extern RwBool _rwD3D9CPUSupports3DNow;
 extern D3DPRESENT_PARAMETERS Present;
 extern RwUInt32 _RwD3D9ZBufferDepth;
 
+/* FAKEMATCH (#993): static in the SDK's object (initial values in comments). As file statics, cl moves their loads and
+   stores where the 9044 compiler keeps them in order, as it does an extern's */
 extern RwUInt32 MaxMultisamplingLevels; /* = 1 */
 extern RwUInt32 SelectedMultisamplingLevels; /* = 1 */
 extern RwUInt32 MaxMultisamplingLevelsNonMask; /* = 1 */
@@ -286,6 +292,7 @@ D3D9ClearCacheMatrix(void)
     memcpy(LastMatrixUsed[D3DTS_WORLD], &IdentityMatrix, sizeof(D3DMATRIX));
 }
 
+/* The lights' part of the cache (inlined everywhere: the SDK's object has no copy of it, so its name is ours) */
 static void
 D3D9ClearCacheLights(void)
 {
@@ -356,7 +363,7 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
     {
         RwUInt32 mxcsr;
 
-        /* Flush to zero off. FAKEMATCH (no issue yet): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), but cl
+        /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), but cl
            makes the and a byte one (and ch, 7Fh) where the original's is a dword one */
         __asm
         {
@@ -507,7 +514,9 @@ D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStanda
         standardFunctions[i] = D3D9NullStandard;
     }
 
-    /* Fill in all of the standards */
+    /* Fill in all of the standards. FAKEMATCH (#993): the original tests numStandardsFunctions > 1 each time round, which
+       is this with the first entry's standard folded in, where the natural rwStandards[numDriverFunctions].nStandard reads
+       the table */
     while (numDriverFunctions--)
     {
         if (rwStandards[0].nStandard < numStandardsFunctions)
@@ -524,21 +533,28 @@ D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStanda
 static RwInt32
 D3D9FormatDepth(D3DFORMAT format)
 {
+    RwInt32 depth;
+
     switch (format)
     {
     case D3DFMT_A8R8G8B8:
     case D3DFMT_X8R8G8B8:
     case D3DFMT_A2R10G10B10:
-        return 32;
+        depth = 32;
+        break;
 
     case D3DFMT_R5G6B5:
     case D3DFMT_X1R5G5B5:
     case D3DFMT_A1R5G5B5:
-        return 16;
+        depth = 16;
+        break;
 
     default:
-        return 0;
+        depth = 0;
+        break;
     }
+
+    return depth;
 }
 
 /* The raster format of a back buffer format (likewise inlined, and its name ours) */
@@ -568,6 +584,9 @@ D3D9FormatRasterFormat(D3DFORMAT format)
     }
 }
 
+#ifdef NONMATCHING
+/* the original loads FullScreenRefreshRateInHz first and compares the refresh rate it already has in a register, where
+   cl reads mode->RefreshRate again; the rest is register allocation */
 /* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
    a static function registers for them */
 void
@@ -741,6 +760,7 @@ D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT a
         }
     }
 }
+#endif
 
 static void
 D3D9CreateDisplayModesList(void)
@@ -800,17 +820,14 @@ D3D9CreateDisplayModesList(void)
                 }
             }
 
-            if (n < NumDisplayModes)
-            {
-                if (DisplayModes[n].mode.RefreshRate < DisplayModes[NumDisplayModes].mode.RefreshRate)
-                {
-                    DisplayModes[n].mode.RefreshRate = DisplayModes[NumDisplayModes].mode.RefreshRate;
-                }
-            }
-            else
+            if (n >= NumDisplayModes)
             {
                 DisplayModes[NumDisplayModes].flags = rwVIDEOMODEEXCLUSIVE;
                 NumDisplayModes++;
+            }
+            else if (DisplayModes[n].mode.RefreshRate < DisplayModes[NumDisplayModes].mode.RefreshRate)
+            {
+                DisplayModes[n].mode.RefreshRate = DisplayModes[NumDisplayModes].mode.RefreshRate;
             }
         }
     }
@@ -823,6 +840,8 @@ D3D9CreateDisplayModesList(void)
     }
 }
 
+#ifdef NONMATCHING
+/* the original inlines D3D9ClearCacheMatrix here, where cl calls it, and keeps 0 in ebx */
 static RwBool
 D3D9DeviceReleaseVideoMemory(void)
 {
@@ -864,10 +883,11 @@ D3D9DeviceReleaseVideoMemory(void)
 
     return TRUE;
 }
+#endif
 
 /* What a reset device needs back after D3D9DeviceReleaseVideoMemory (inlined everywhere: the SDK's object has no copy of
-   it, so its name is ours) */
-static RwBool
+   it, so its name is ours). Only drafts use it, and __forceinline because cl calls it otherwise */
+static __forceinline RwBool
 D3D9RestoreVideoMemory(void)
 {
     RwBool result;
@@ -906,6 +926,8 @@ D3D9RestoreVideoMemory(void)
     return result;
 }
 
+#ifdef NONMATCHING
+/* only where esi is saved: the original pushes it before the render target calls, cl just before the light loop */
 RwBool
 _rwD3D9TestState(void)
 {
@@ -945,7 +967,10 @@ _rwD3D9TestState(void)
 
     return SUCCEEDED(hr);
 }
+#endif
 
+#ifdef NONMATCHING
+/* the original inlines _rwD3D9TestState, where cl calls it */
 RwBool
 _rwD3D9BeginScene(void)
 {
@@ -966,7 +991,13 @@ _rwD3D9BeginScene(void)
 
     return InsideScene;
 }
+#endif
 
+/* A draft, but not in NONMATCHING: _rwDeviceGetHandle's device (which matches) points to it, and the static helpers it calls
+   (which match) are only emitted for it. What differs: the original inlines D3D9CalculateMaxMultisamplingLevels for
+   rwDEVICESYSTEMUSEMODE and rwDEVICESYSTEMSETSUBSYSTEM but calls it for rwDEVICESYSTEMOPEN, where cl calls it every time,
+   and it calls D3D9ClearCacheShaders and D3D9ClearCacheMatrix for rwDEVICESYSTEMSTART, where cl inlines them; registers
+   differ throughout */
 static RwBool
 D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 {
@@ -1379,6 +1410,9 @@ RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels)
     }
 }
 
+#ifdef NONMATCHING
+/* only the prologue and epilogue: the original saves ebx before the first test and pops edi before esi, where cl saves
+   ebx after it and esi last */
 void
 RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate)
 {
@@ -1422,6 +1456,7 @@ RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate)
         }
     }
 }
+#endif
 
 void
 RwD3D9EngineSetMultiThreadSafe(RwBool enable)
@@ -1435,6 +1470,9 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
     EnableSoftwareVertexProcessing = enable;
 }
 
+#ifdef NONMATCHING
+/* block order: the original puts the way back to the old mode right after the new one's restore, and the window changes
+   last, where cl puts the window changes first; it also keeps 0 in edi from the first Reset on */
 RwBool
 RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 {
@@ -1514,7 +1552,10 @@ RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* the original inlines RwD3D9EngineSetMultiSamplingLevels, where cl calls it */
 RwBool
 RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 {
@@ -1558,6 +1599,7 @@ RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
 
     return TRUE;
 }
+#endif
 
 RwBool
 RwD3D9CameraAttachWindow(void *camera, void *hwnd)
@@ -1641,6 +1683,9 @@ RwD3D9CameraAttachWindow(void *camera, void *hwnd)
     return result;
 }
 
+#ifdef NONMATCHING
+/* the original passes StretchRect's filter from a branch (push 1 or push edi), where cl computes it without one
+   (neg/sbb) */
 RwBool
 _rwD3D9CameraEndUpdate(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
 {
@@ -1684,7 +1729,10 @@ _rwD3D9CameraEndUpdate(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* the original keeps both vsync branches' reset in one copy, where cl keeps two, and registers differ */
 RwBool
 _rwD3D9RasterShowRaster(void *raster, void *inOut __RWUNUSED__, RwInt32 flags)
 {
@@ -1746,6 +1794,7 @@ _rwD3D9RasterShowRaster(void *raster, void *inOut __RWUNUSED__, RwInt32 flags)
 
     return SUCCEEDED(hr);
 }
+#endif
 
 RwDevice *
 _rwDeviceGetHandle(void)
@@ -1809,6 +1858,9 @@ RwD3D9GetStencilClear(void)
     return StencilClearValue;
 }
 
+#ifdef NONMATCHING
+/* the original inlines D3D9ClearCacheMatrix, where cl calls it, and clears CurrentRenderSurface with eax, the zero the
+   stream loop then counts from */
 void *
 RwD3D9GetCurrentD3DDevice(void)
 {
@@ -1824,6 +1876,7 @@ RwD3D9GetCurrentD3DDevice(void)
 
     return _RwD3DDevice;
 }
+#endif
 
 void *
 RwD3D9GetCurrentD3DRenderTarget(RwUInt32 index)
@@ -1944,6 +1997,9 @@ RwD3D9SetStreamSource(RwUInt32 streamNumber, void *streamData, RwUInt32 offset, 
     }
 }
 
+#ifdef NONMATCHING
+/* the original walks LastVertexStreamUsed and the streams with one pointer each and their difference, cl with three
+   induction variables */
 void
 _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
 {
@@ -2004,6 +2060,7 @@ _rwD3D9SetStreams(const RxD3D9VertexStream *streams, RwBool useOffsets)
         }
     }
 }
+#endif
 
 void
 _rwD3D9SetIndices(void *indexBuffer)
@@ -2055,6 +2112,9 @@ _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 prim
     IDirect3DDevice9_DrawPrimitive(_RwD3DDevice, primitiveType, startVertex, primitiveCount);
 }
 
+#ifdef NONMATCHING
+/* the original has an ebp frame and compares the matrices with a dword loop and a counter on the stack, where cl has no
+   frame and uses repe cmpsb */
 RwBool
 RwD3D9SetTransform(RwUInt32 state, const void *matrix)
 {
@@ -2108,7 +2168,11 @@ RwD3D9SetTransform(RwUInt32 state, const void *matrix)
 
     return SUCCEEDED(hr);
 }
+#endif
 
+#ifdef NONMATCHING
+/* the original has an ebp frame, which cl only gives it with #pragma optimize("y", off), and then saves esi later than
+   the original */
 void
 RwD3D9GetTransform(RwUInt32 state, void *matrix)
 {
@@ -2124,7 +2188,11 @@ RwD3D9GetTransform(RwUInt32 state, void *matrix)
         }
     }
 }
+#endif
 
+#ifdef NONMATCHING
+/* the original has an ebp frame and compares the matrices with a dword loop, where cl has no frame and uses repe cmpsb
+   */
 RwBool
 RwD3D9SetTransformWorld(const RwMatrix *matrix)
 {
@@ -2177,11 +2245,21 @@ RwD3D9SetTransformWorld(const RwMatrix *matrix)
 
     return SUCCEEDED(hr);
 }
+#endif
 
+#ifdef NONMATCHING
+/* block order: the original puts the cache compare between the growing and the copy, cl puts it after the return */
 RwBool
 RwD3D9SetLight(RwInt32 index, const void *light)
 {
-    if (index >= MaxNumLights)
+    if (index < MaxNumLights)
+    {
+        if (_rwD3D9LightsEqual((const D3DLIGHT9 *)light, &LightsCache[index].light))
+        {
+            return TRUE;
+        }
+    }
+    else
     {
         RwInt32 n = MaxNumLights;
 
@@ -2206,15 +2284,12 @@ RwD3D9SetLight(RwInt32 index, const void *light)
             LightsCache[n].enabled = FALSE;
         }
     }
-    else if (_rwD3D9LightsEqual((const D3DLIGHT9 *)light, &LightsCache[index].light))
-    {
-        return TRUE;
-    }
 
     memcpy(&LightsCache[index].light, light, sizeof(D3DLIGHT9));
 
     return SUCCEEDED(IDirect3DDevice9_SetLight(_RwD3DDevice, index, (const D3DLIGHT9 *)light));
 }
+#endif
 
 RwBool
 _rwD3D9ForceLight(RwInt32 index, const void *light)
@@ -2357,6 +2432,8 @@ _rwD3D9IndexBuffer32bitsCreate(RwUInt32 numIndices, void **indexBuffer)
                                                         (LPDIRECT3DINDEXBUFFER9 *)indexBuffer, NULL));
 }
 
+#ifdef NONMATCHING
+/* the original compares the elements with a dword loop, where cl uses repe cmpsb, and registers differ from there on */
 RwBool
 RwD3D9CreateVertexDeclaration(const void *elements, void **vertexdeclaration)
 {
@@ -2435,7 +2512,10 @@ RwD3D9CreateVertexDeclaration(const void *elements, void **vertexdeclaration)
 
     return (*vertexdeclaration != NULL);
 }
+#endif
 
+#ifdef NONMATCHING
+/* only where esi and edi are saved: the original pushes them before the first test, cl after it */
 void
 RwD3D9DeleteVertexDeclaration(void *vertexdeclaration)
 {
@@ -2454,6 +2534,7 @@ RwD3D9DeleteVertexDeclaration(void *vertexdeclaration)
         }
     }
 }
+#endif
 
 RwBool
 RwD3D9CreateVertexShader(const RwUInt32 *function, void **shader)
@@ -2510,6 +2591,9 @@ RwD3D9GetCaps(void)
     return &_RwD3D9DeviceCaps;
 }
 
+#ifdef NONMATCHING
+/* scheduling: the original loads camera into eax and computes the first plane after negating the radius, cl in ecx
+   before it */
 RwBool
 RwD3D9CameraIsSphereFullyInsideFrustum(const void *camera, const void *sphere)
 {
@@ -2530,7 +2614,10 @@ RwD3D9CameraIsSphereFullyInsideFrustum(const void *camera, const void *sphere)
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* scheduling: the original loads camera into eax and takes the planes with lea, cl loads it into ecx and adds */
 RwBool
 RwD3D9CameraIsBBoxFullyInsideFrustum(const void *camera, const void *boundingBox)
 {
@@ -2556,6 +2643,7 @@ RwD3D9CameraIsBBoxFullyInsideFrustum(const void *camera, const void *boundingBox
 
     return TRUE;
 }
+#endif
 
 void
 _rwD3D9DeviceSetRestoreCallback(rwD3D9DeviceRestoreCallBack callback)
