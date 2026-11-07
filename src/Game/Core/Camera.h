@@ -7,6 +7,9 @@
 class CCamera : public CPlaceable
 {
 public:
+    uint8 _pad18[0xcc];  // 0x18: the members before DistanceToWater, not declared yet
+    float DistanceToWater;  // 0xe4
+    float HeightOfNearestWater;  // 0xe8
     Bool8 Get_Just_Switched_Status();
 };
 

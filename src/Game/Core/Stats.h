@@ -31,4 +31,5 @@ class CStats
 public:
     static float GetStatValue(UInt16 index);
     static void IncrementStat(UInt16 index, float amount);
+    static Int32 FindMostFavoriteRadioStation();
 };
