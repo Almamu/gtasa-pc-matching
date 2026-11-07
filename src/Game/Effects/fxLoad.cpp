@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "fxEmitter.h"
+#include "fxInfo.h"
 #include "fxInterp.h"
 #include "fxManager.h"
 #include "fxUtils.h"
@@ -417,4 +418,381 @@ void FxInterpInfo255_c::Load(int32 fileId)
             m_keys[i][j] = floatVar * 128.0f;
         }
     }
+}
+
+void FxInfoManager_c::Load(int32 fileId, int32 version)
+{
+    char lineBuff[256];
+    char charBuff[128];
+    int32 i;
+
+    ReadLine(fileId, lineBuff, 256);
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %d", charBuff, &m_numFxInfos);
+
+    m_movementOffset = -1;
+    m_renderOffset = -1;
+
+    m_fxInfoPtrs = (FxInfo_c **)g_fxMan.m_fxMemPool.GetMem(m_numFxInfos * sizeof(FxInfo_c *), 4);
+
+    for (i = 0; i < m_numFxInfos; i++)
+    {
+        int32 timeMode = 1;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        if (strcmp(charBuff, "FX_INFO_EMRATE_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMRATE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMSIZE_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMSIZE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMSPEED_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMSPEED_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMDIR_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMDIR_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMANGLE_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMANGLE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMLIFE_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMLIFE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMPOS_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMPOS_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMWEATHER_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMWEATHER_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_EMROTATION_DATA:") == 0)
+        {
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMROTATION_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_NOISE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_NOISE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_FORCE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FORCE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_FRICTION_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FRICTION_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_ATTRACTPT_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ATTRACTPT_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_ATTRACTLINE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ATTRACTLINE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_GROUNDCOLLIDE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_GROUNDCOLLIDE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_WIND_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_WIND_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_JITTER_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_JITTER_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_ROTSPEED_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ROTSPEED_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_FLOAT_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FLOAT_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_UNDERWATER_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_UNDERWATER_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_COLOUR_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_COLOUR_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_SIZE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SIZE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_SPRITERECT_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SPRITERECT_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_HEATHAZE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_HEATHAZE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_TRAIL_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_TRAIL_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_FLAT_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FLAT_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_DIR_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_DIR_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_ANIMTEX_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ANIMTEX_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_COLOURRANGE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_COLOURRANGE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_SELFLIT_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SELFLIT_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_COLOURBRIGHT_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_COLOURBRIGHT_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+        else if (strcmp(charBuff, "FX_INFO_SMOKE_DATA:") == 0)
+        {
+            if (version >= 0.7)
+            {
+                ReadLine(fileId, lineBuff, 256);
+                sscanf(lineBuff, "%s %d", charBuff, &timeMode);
+            }
+
+            m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SMOKE_DATA);
+            m_fxInfoPtrs[i]->Load(fileId, version);
+            ReadLine(fileId, lineBuff, 256);
+        }
+
+        m_fxInfoPtrs[i]->m_timeModeParticle = timeMode;
+
+        if (m_fxInfoPtrs[i]->m_type & 0x1000)
+        {
+        }
+        else if (m_fxInfoPtrs[i]->m_type & 0x2000)
+        {
+            if (m_movementOffset == -1)
+                m_movementOffset = i;
+        }
+        else if (m_fxInfoPtrs[i]->m_type & 0xc000)
+        {
+            if (m_renderOffset == -1)
+                m_renderOffset = i;
+        }
+    }
+
+    if (m_renderOffset == -1)
+        m_renderOffset = m_numFxInfos;
+
+    if (m_movementOffset == -1)
+        m_movementOffset = m_renderOffset;
 }

@@ -73,7 +73,8 @@ public:
     bool bCreateRemoteVehicleExplosion;  // 0xde
     bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
     UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
-    uint8 _pad0e4[0x60];  // 0xe4: the members up to HavocCaused, not declared yet
+    uint8 _pad0e4[0x5c];  // 0xe4: the members up to HavocCaused, not declared yet
+    Int32 HavocCaused;  // 0x140
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
     bool DoesNotGetTired;  // 0x14c
@@ -97,4 +98,5 @@ const CVector &FindPlayerSpeed(Int32 Player);
 CTrain *FindPlayerTrain(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
+class CEntity *FindPlayerEntity(Int32 Player);
 CWanted *FindPlayerWanted(Int32 Player);

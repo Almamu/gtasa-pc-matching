@@ -8,11 +8,11 @@ extern _ZN16FxInterpInfo32_c6GetValEPff:near
 extern _rand:near
 extern fOne:byte
 extern unk_85a7d0:byte
-public _85A89C__m8
+public _ZN14FxInfoJitter_c8GetValueEffffhPv
 public loc_4a5bc4
 public loc_4a5bd0
 .text segment byte public use32 'CODE'
-_85A89C__m8:
+_ZN14FxInfoJitter_c8GetValueEffffhPv:
 mov al, byte ptr [ecx + 6]
 sub esp, 04Ch
 test al, al

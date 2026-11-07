@@ -68,6 +68,19 @@ enum eVehicleType
     VEHICLE_TYPE_TRAILER,
 };
 
+enum eFlightModel
+{
+    FLIGHTMODEL_DODO,
+    FLIGHTMODEL_RCPLANE,
+    FLIGHTMODEL_RCHELI,
+    FLIGHTMODEL_PLANE,
+    FLIGHTMODEL_PLANE_LOWPOWER,
+    FLIGHTMODEL_PLANE_GLIDER,
+    FLIGHTMODEL_HELI,
+    FLIGHTMODEL_HELI2,
+    FLIGHTMODEL_AUTOGYRO,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -190,7 +203,9 @@ public:
     uint32 m_nTimeOfDeath;  // 0x4d8
     UInt16 GetOutOfCarTimer;  // 0x4dc
     UInt16 DelayedExplosion;  // 0x4de
-    uint8 _pad4e0[0x34];  // 0x4e0: not declared yet
+    uint8 _pad4e0[0x24];  // 0x4e0: not declared yet
+    UInt32 m_LastTimeGunFired;  // 0x504
+    uint8 _pad508[0xc];  // 0x508: not declared yet
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
@@ -198,7 +213,7 @@ public:
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0x4];  // 0x580: not declared yet
+    class FxSystem_c *m_fxSysHeliDust;  // 0x580
     uint8 m_bLightOnFR : 1;  // 0x584
     uint8 m_bLightOnFL : 1;
     uint8 m_bLightOnRR : 1;
@@ -285,6 +300,7 @@ public:
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    bool IsPassenger(const CPed *pPed) const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
     int GetPlaneNumGuns();
@@ -295,6 +311,26 @@ public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
+    void KillPedsInVehicle();
+    void UpdateWinch();
+    void ProcessWeapons();
+    void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
+                       float fThrottleControl);
+    bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
+    CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    void SetMatrixForOrientation(float Orientation)
+    {
+        CMatrix &mat = *m_pMat;
+        mat.xx = CMaths::Sin(Orientation);
+        mat.yx = -CMaths::Cos(Orientation);
+        mat.zx = 0.0f;
+        mat.xy = CMaths::Cos(Orientation);
+        mat.yy = CMaths::Sin(Orientation);
+        mat.zy = 0.0f;
+        mat.xz = 0.0f;
+        mat.yz = 0.0f;
+        mat.zz = 1.0f;
+    }
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)
@@ -332,12 +368,10 @@ public:
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
-    void ProcessWeapons();
     void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
     bool IsAlarmActivated() const
     {
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
     }
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
-    void KillPedsInVehicle();
 };

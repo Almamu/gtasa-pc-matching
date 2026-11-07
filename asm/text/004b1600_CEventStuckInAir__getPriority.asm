@@ -5,10 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern sub_4b8cc0:near
 public CEventStuckInAir__getPriority
+public _ZNK16CEventStuckInAir16GetEventPriorityEv
 public loc_4b1631
 public loc_4b1636
 .text segment byte public use32 'CODE'
 CEventStuckInAir__getPriority:
+_ZNK16CEventStuckInAir16GetEventPriorityEv:
 push esi
 mov esi, ecx
 mov eax, dword ptr [esi + 0Ch]

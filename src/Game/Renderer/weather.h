@@ -107,6 +107,11 @@ public:
     static bool IsRaining() { return Rain >= 0.2f; }
 };
 
+inline bool IsSandStorm(Int16 WeatherType)
+{
+    return WeatherType == WEATHER_SANDSTORM_DESERT;
+}
+
 // PC tests the types in another order than Android's for IsSunny, IsExtraSunny and IsCloudy (from the inlined copies
 // in CWeather::Update and IsCloudy's own copy, 0x72a410)
 inline bool IsSunny(Int16 WeatherType)
