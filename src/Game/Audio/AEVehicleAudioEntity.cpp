@@ -17,6 +17,7 @@
 #include "../Core/Pad.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Boat.h"
+#include "../Vehicles/Planes.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
@@ -364,6 +365,7 @@ static float AE_WATER_SKIM_ROLL_OFF = 2.5f;
 static float AE_UNDER_WATER_FREQ_SCALING = 0.185f;
 static float AE_UNDER_WATER_VOLUME_INCREASE = 6.0f;
 static float AE_RAIN_ON_CAR_OFFSET = 0.0f;
+static float AE_RC_AIRCRAFT_MAX_VOL = 0.0f;
 static float AE_TRAIN_DISTANT_ROLL_OFF = 4.5f;
 static float AE_TRAIN_BRAKE_ROLL_OFF = 3.5f;
 static float AE_TRAIN_ENGINE_ROLL_OFF = 4.5f;
@@ -379,6 +381,8 @@ static float AE_TRAM_TRACK_MIN_FREQ = 0.8f;
 static float AE_TRAM_TRACK_FREQ_RANGE = AE_TRAM_TRACK_MAX_FREQ - AE_TRAM_TRACK_MIN_FREQ;
 static float AE_TRAM_TRACK_VOLUME = 10.0f;
 float gfCarriageFrequencyVariations[5] = {1.08f, 0.96f, 1.04f, 0.92f, 1.0f};
+static float AE_RC_HELI_MAX_VOL = -6.0f;
+static float AE_MAX_RC_ANGLE = 0.07f;
 static float AE_MIN_STEAM_VOL = -24.0f;
 static float AE_MAX_STEAM_VOL = -21.0f;
 static float AE_STEAM_VOL_RANGE = AE_MAX_STEAM_VOL - AE_MIN_STEAM_VOL;
@@ -2977,4 +2981,171 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
                  gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
 
     UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, 2, fFrequency, fVolume);  // AE_TRAIN_TRACK
+}
+
+void CAEVehicleAudioEntity::ProcessDummyRCPlane(cVehicleParams &vp)
+{
+    float fFrequency;
+    float fVolume, fLinearVolume;
+    float fClimb, fRoll;
+    float FreqAdd = 0.0f;
+    Int16 i;
+    float fSpinNorm;
+    CAutomobile *pAutomobile;
+
+    if (m_DummySlot == -1)
+    {
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+    {
+        if (!DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+            m_State = AE_STATE_CAR_OFF;
+        }
+        return;
+    }
+
+    if (m_bWreckedVehicle)
+    {
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            CancelVehicleEngineSound(i);
+        return;
+    }
+
+    pAutomobile = (CAutomobile *)vp.pVehicle;
+    fSpinNorm = ((CPlane *)pAutomobile)->m_fEngineSpeed / 0.34f;
+
+    if (s_pPlayerDriver && m_bPlayerDriven)
+    {
+        GetAccelAndBrake(vp);
+    }
+    else
+    {
+        vp.ThisAccel = 0;
+        vp.ThisBrake = 0;
+    }
+
+    if (vp.ThisAccel > 0)
+        FreqAdd = 0.1f;
+    if (vp.ThisBrake > 0)
+        FreqAdd = -0.05f;
+
+    fClimb = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f)) * -1.0;
+    fRoll = DotProduct(vp.pVehicle->GetMatrix().GetRight(), CVector(0.0f, 0.0f, 1.0f));
+
+    if (fRoll < 0.0f)
+        fRoll *= -1.0;
+
+    if (fSpinNorm > 1.0f)
+        fSpinNorm = 1.0f;
+
+    if (fSpinNorm < 0.2f)
+        fLinearVolume = 0.0f;
+    else
+        fLinearVolume = (fSpinNorm - 0.2f) / 0.8f;
+
+    fLinearVolume = MAX(fLinearVolume, 0.2);
+
+    fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_RC_AIRCRAFT_MAX_VOL;
+
+    fFrequency = fRoll * 0.1f + fClimb * 0.15f + FreqAdd + 1.0f;
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = fFrequency;
+
+    if (fFrequency >= m_CurrentRotorFrequency)
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+    else
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+
+    m_CurrentRotorFrequency = fFrequency;
+
+    PlayAircraftSound(AE_SOUND_CAR_ID, m_DummySlot, 0, fVolume, fFrequency);  // SND_GENRL_RC_PLANE_D_RC_PLANE_REV
+}
+
+void CAEVehicleAudioEntity::ProcessDummyRCHeli(cVehicleParams &vp)
+{
+    float fFrequency;
+    float fVolume, fLinearVolume;
+    float fAngle;
+    float FreqAdd = 0.0f;
+    Int16 i;
+    float fSpinNorm;
+    CAutomobile *pAutomobile;
+
+    if (m_DummySlot == -1)
+    {
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+    {
+        if (!DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+            m_State = AE_STATE_CAR_OFF;
+        }
+        return;
+    }
+
+    if (m_bWreckedVehicle)
+    {
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            CancelVehicleEngineSound(i);
+        return;
+    }
+
+    pAutomobile = (CAutomobile *)vp.pVehicle;
+    fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
+
+    if (s_pPlayerDriver && m_bPlayerDriven)
+    {
+        GetAccelAndBrake(vp);
+    }
+    else
+    {
+        vp.ThisAccel = 0;
+        vp.ThisBrake = 0;
+    }
+
+    if (vp.ThisAccel > 0)
+        FreqAdd = 0.1f;
+    if (vp.ThisBrake > 0)
+        FreqAdd = -0.05f;
+
+    fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
+    fAngle = MIN(fAngle / AE_MAX_RC_ANGLE, 1.0f);
+
+    if (fSpinNorm > 1.0f)
+        fSpinNorm = 1.0f;
+
+    if (fSpinNorm < 0.2f)
+        fLinearVolume = 0.0f;
+    else
+        fLinearVolume = (fSpinNorm - 0.2f) / 0.8f;
+
+    fLinearVolume = MAX(fLinearVolume, 0.2);
+
+    fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_RC_HELI_MAX_VOL;
+
+    fFrequency = fLinearVolume * (1.0f - 0.8f) + fAngle * 0.2f + FreqAdd + 0.8f;
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = fFrequency;
+
+    if (fFrequency >= m_CurrentRotorFrequency)
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+    else
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+
+    m_CurrentRotorFrequency = fFrequency;
+
+    PlayAircraftSound(AE_SOUND_CAR_ID, m_DummySlot, 0, fVolume, fFrequency);  // SND_GENRL_RC_HELI_D_RC_HELI_REV
 }
