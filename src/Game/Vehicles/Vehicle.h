@@ -4,6 +4,8 @@
 #include "../Control/autopilot.h"
 #include "../Core/Physical.h"
 
+class CPed;
+
 enum eVehicleAppearance
 {
     APR_UNKNOWN,
@@ -62,7 +64,12 @@ public:
         UInt8 bNeverUseSmallerRemovalRange : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428
-    uint8 _pad42d[0x79];  // 0x42d: not declared yet
+    uint8 _pad42d[0x33];  // 0x42d: not declared yet
+    CPed *pDriver;  // 0x460
+    uint8 _pad464[0x42];  // 0x464: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
+
     eVehicleAppearance GetVehicleAppearance() const;
+    // Android's PickRandomPassenger, which the label here calls this
+    CPed *GetRandomPassenger();
 };
