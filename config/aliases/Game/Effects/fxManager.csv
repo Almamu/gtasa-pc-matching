@@ -30,7 +30,7 @@ name,label
 ?Update@FxSystem_c@@AAEEPAURwCamera@@M@Z,_ZN10FxSystem_c6UpdateEP8RwCameraf
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?m_fDNBalanceParam@CCustomBuildingDNPipeline@@2MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
+?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 __real@3ecccccd,unk_858ee8
 __real@3f19999a,unk_858cc8
 __real@3f800000,fOne

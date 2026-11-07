@@ -80,6 +80,7 @@ protected:
     Int16 field_66c[1];
 
 public:
+    Bool8 Initialise();
     void readAudioStreams();
     char *sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes);
     float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
@@ -90,5 +91,6 @@ protected:
     Bool8 LoadBankSlotFile();
     Bool8 LoadBankLookupFile();
     Bool8 LoadSFXPakLookupFile();
+    void sub_4dfb60();
     void sub_4dfba0();
 };

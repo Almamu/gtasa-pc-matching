@@ -314,9 +314,9 @@ public _ZN10CTimeCycle18m_ExtraColourInterE
 public _ZN10CTimeCycle24m_ExtraColourWeatherTypeE
 public _ZN10CTimeCycle13m_ExtraColourE
 public unk_b79e48
-public a9
-public a8
-public a7
+public _ZN10CTimeCycle22m_fShadowDisplacementYE
+public _ZN10CTimeCycle22m_fShadowDisplacementXE
+public _ZN10CTimeCycle14m_fShadowSideYE
 public unk_b79f10
 public unk_b79f50
 public unk_b79f90
@@ -983,11 +983,11 @@ _ZN10CTimeCycle13m_ExtraColourE:
 db 4 dup (?)
 unk_b79e48:
 db 8 dup (?)
-a9:
+_ZN10CTimeCycle22m_fShadowDisplacementYE:
 db 64 dup (?)
-a8:
+_ZN10CTimeCycle22m_fShadowDisplacementXE:
 db 64 dup (?)
-a7:
+_ZN10CTimeCycle14m_fShadowSideYE:
 db 64 dup (?)
 unk_b79f10:
 db 64 dup (?)

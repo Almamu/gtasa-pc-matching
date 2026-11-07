@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ArePopulationCheatsUsed:near
+extern _ZN6CCheat23IsPopulationCheatActiveEv:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CStreaming11RemoveModelEi:near
 extern unk_8e4c00:byte
@@ -19,7 +19,7 @@ public loc_40b391
 sub_40b340:
 cmp dword ptr ds:[unk_8e4c20], -1
 je short loc_40b38e
-call near ptr ArePopulationCheatsUsed
+call near ptr _ZN6CCheat23IsPopulationCheatActiveEv
 test al, al
 jne short loc_40b38e
 mov edx, offset unk_8e4c00
