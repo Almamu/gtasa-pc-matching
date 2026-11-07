@@ -40,6 +40,7 @@ class CGame
 {
 public:
     static int32 currArea;
+    static bool CanSeeOutSideFromCurrArea();
     static void TidyUpMemory(bool bMoveTextures, bool bWait);
     static void DrasticTidyUpMemory(bool bWait);
 };

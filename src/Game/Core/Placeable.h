@@ -27,6 +27,18 @@ public:
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;
+    float GetRoll() const
+    {
+        // the original's copies record fRoll in a block and an inlined Magnitude2D (CClouds::Render, Placeable.h:149-153)
+        if (m_pMat)
+        {
+            float fRoll = m_pMat->GetRight().Magnitude2D();
+            if (m_pMat->GetUp().z < 0.0f)
+                fRoll *= -1.0f;  // Android negates; this build multiplies by -1 (CClouds::Render)
+            return CMaths::ATan2(m_pMat->zx, fRoll);
+        }
+        return 0.0f;
+    }
     CMatrix &GetMatrix()
     {
         if (!m_pMat)

@@ -78,6 +78,11 @@ inline bool operator==(const CVector &v1, const CVector &v2)
     return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
 }
 
+inline bool operator!=(const CVector &v1, const CVector &v2)
+{
+    return !(v1 == v2);
+}
+
 inline CVector operator+(const CVector &v1, const CVector &v2)
 {
     return CVector(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);

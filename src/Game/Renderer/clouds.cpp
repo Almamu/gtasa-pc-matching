@@ -1,18 +1,41 @@
 #include "clouds.h"
+#include <rpworld.h>
+#include <string.h>
+#include "Coronas.h"
+#include "Draw.h"
 #include "PostEffects.h"
 #include "Sprite.h"
 #include "weather.h"
 #include "zonecull.h"
 #include "../Core/Camera.h"
+#include "../Core/Clock.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/TimeCycle.h"
+#include "../Effects/fx.h"
 #include "../Core/player.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../RwStuff/TxdStore.h"
+#include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+#include "../Vehicles/Vehicle.h"
+
+float CClouds::m_fVolumetricCloudDensity = 1.0f;
+bool CClouds::m_bVolumetricCloudHeightSwitch = true;
+float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
+
+static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
+static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
+static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
+
+static float RandomArray[80] = {
+    0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
+    0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
+    0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
+    0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
+    0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
 
 static float fgMovingFogAlphaFader = 1.0f;
 
@@ -45,6 +68,238 @@ void CClouds::Update()
     float AngleDiff = CMaths::Sin(TheCamera.Orientation - 0.85f);
     CloudRotation += AngleDiff * CWeather::Wind * 0.001f;
     IndividualRotation += (CTimer::GetTimeStep() * CWeather::Wind * 0.5f + 0.3f) * 60.0f;
+}
+
+static float StarCoorsX[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
+static float StarCoorsY[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
+static float StarSizes[9] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
+static UInt8 BowRed[6] = {30, 30, 30, 10, 0, 15};
+static UInt8 BowGreen[6] = {0, 15, 30, 30, 0, 0};
+static UInt8 BowBlue[6] = {0, 0, 0, 10, 30, 30};
+
+void CClouds::Render()
+{
+    static RwImVertexIndex LTrailIndices[2] = {0, 1};
+
+    Int32 MoonBrightNess;
+    RwV3d ScreenCoors;
+    float ScaleX, ScaleY;
+
+    if (!CGame::CanSeeOutSideFromCurrArea())
+        return;
+
+    CCoronas::SunBlockedByClouds = false;
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    CSprite::InitSpriteBuffer();
+
+    MoonBrightNess = ABS(CClock::GetMinutesSinceMidnight() - 220.0f);
+    if (MoonBrightNess < 220)
+    {
+        MoonBrightNess = 220 - MoonBrightNess;
+        MoonBrightNess *= (1.0f - MAX(CWeather::CloudCoverage, CWeather::Foggyness));
+
+        if (MoonBrightNess > 0)
+        {
+            CVector Coors(0.0f, -100.0f, 15.0f);
+            Coors += TheCamera.GetPosition();
+
+            if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+            {
+                const float RecipZ = 1.0f / CDraw::GetFarClipZ();
+                float LunarCycle = CClock::GetGameClockDays() / 31.0f;
+
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(),
+                                            (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
+                                            (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, 0, 0, 0, 255,
+                                            1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpMoonMask));
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+                float ShadowTravelX = ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 2.7f * 2.0f;
+                LunarCycle = (LunarCycle - 0.5f) * ShadowTravelX;
+                float ShadowTravelY = ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 0.70000005f;
+
+                CSprite::RenderOneXLUSprite(ScreenCoors.x + LunarCycle, ScreenCoors.y + ShadowTravelY,
+                                            CDraw::GetFarClipZ(), ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f,
+                                            ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f, 0, 0, 0, 0,
+                                            1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDDESTALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
+                                 RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_MOON]));
+
+                CSprite::RenderOneXLUSprite(
+                    ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(), (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
+                    (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, MoonBrightNess, MoonBrightNess, MoonBrightNess * 0.85f,
+                    255, 1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+            }
+        }
+    }
+
+    Int32 StarsBrightNess, ThisStarsBrightNess;
+    if (CClock::ms_nGameClockHours >= 22 || CClock::ms_nGameClockHours <= 5)
+    {
+        if (CClock::ms_nGameClockHours > 22 || CClock::ms_nGameClockHours < 5)
+            StarsBrightNess = 255;
+        else if (CClock::ms_nGameClockHours == 22)
+            StarsBrightNess = 255 * CClock::ms_nGameClockMinutes / 60;
+        else
+            StarsBrightNess = 255 * (60 - CClock::ms_nGameClockMinutes) / 60;
+
+        if (StarsBrightNess)
+        {
+            StarsBrightNess *= (1.0f - MAX(CWeather::CloudCoverage, CWeather::Foggyness));
+
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
+                             RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
+
+            // eleven stars from nine positions: the last two mirror the first two to the other side
+            for (Int32 Stars = 0; Stars < 11; Stars++)
+            {
+                CVector Coors(100.0f, 0.0f, 10.0f);
+                if (Stars >= 9)
+                    Coors.x = -100.0f;
+                Coors += TheCamera.GetPosition();
+
+                Coors.y += StarCoorsX[Stars % 9] * -90.0f;
+                Coors.z += StarCoorsY[Stars % 9] * 80.0f;
+
+                if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+                {
+                    const float RecipZ = 1.0f / ScreenCoors.z;
+                    ThisStarsBrightNess = StarsBrightNess * (1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f);
+                    CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
+                                                        StarSizes[Stars % 9] * 0.8f * ScaleX,
+                                                        StarSizes[Stars % 9] * 0.8f * ScaleY, ThisStarsBrightNess,
+                                                        ThisStarsBrightNess, ThisStarsBrightNess, 255, RecipZ, 255);
+                }
+            }
+
+            // y is -0.0f in the original: the DWARF gives the inlined constructor's y (line 517) the constant 0x80000000,
+            // where the loop's (line 485) has 0x0, so -0.0f + the camera's y folds away (#454). Whether it was written
+            // -0.0f or as an expression that folds to it can't be told from the binary
+            CVector Coors(100.0f, -0.0f, 10.0f);
+            Coors += TheCamera.GetPosition();
+            Coors.y += -90.0f;
+            Coors.z += 0.0f;
+
+            ThisStarsBrightNess = StarsBrightNess * ((CGeneral::GetRandomNumber() & 127) * 0.0015625f + 0.5f);
+
+            if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+            {
+                const float RecipZ = 1.0f / ScreenCoors.z;
+                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 5.0f, ScaleY * 5.0f,
+                                            ThisStarsBrightNess, ThisStarsBrightNess, ThisStarsBrightNess, 255, RecipZ,
+                                            255, 0, 0);
+            }
+
+            CSprite::FlushSpriteBuffer();
+        }
+    }
+
+    const float Cloudness = 1.0f - MAX(CWeather::ExtraSunnyness, MAX(CWeather::Foggyness, CWeather::CloudCoverage));
+    const UInt8 CloudRed = CTimeCycle::GetLowCloudsRed() * Cloudness;
+    const UInt8 CloudGreen = CTimeCycle::GetLowCloudsGreen() * Cloudness;
+    const UInt8 CloudBlue = CTimeCycle::GetLowCloudsBlue() * Cloudness;
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[0]));
+
+    ms_cameraRoll = TheCamera.GetRoll();
+
+    for (Int32 C = 0; C < 12; C++)
+    {
+        CVector Coors = TheCamera.GetPosition();
+        Coors.x += LowCloudsX[C] * 800.0f;
+        Coors.y += LowCloudsY[C] * 800.0f;
+        Coors.z = LowCloudsZ[C] * 60.0f + 40.0f;
+
+        if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+        {
+            const float RecipZ = 1.0f / ScreenCoors.z;
+            CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
+                                                                 ScaleX * 320.0f, ScaleY * 40.0f, CloudRed, CloudGreen,
+                                                                 CloudBlue, 255, RecipZ, ms_cameraRoll, 255);
+        }
+    }
+    CSprite::FlushSpriteBuffer();
+
+    if (CWeather::Rainbow != 0.0f)
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
+                         RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
+
+        for (Int32 Bit = 0; Bit < 6; Bit++)
+        {
+            CVector Coors(Bit * 1.5f, 100.0f, 5.0f);
+            Coors += TheCamera.GetPosition();
+
+            if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+            {
+                const float RecipZ = 1.0f / ScreenCoors.z;
+                CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 2.0f,
+                                                    ScaleY * 50.0f, BowRed[Bit] * CWeather::Rainbow,
+                                                    BowGreen[Bit] * CWeather::Rainbow, BowBlue[Bit] * CWeather::Rainbow,
+                                                    255, RecipZ, 255);
+            }
+        }
+        CSprite::FlushSpriteBuffer();
+    }
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+
+    if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) &&
+        IsExtraSunny(CWeather::NewWeatherType))
+    {
+        // a shooting star for 800 ms of every 8.192 s, its path picked by which period it is
+        Int32 StarTime = CTimer::GetTimeInMilliseconds() & 8191;
+        Int32 StarType = (CTimer::GetTimeInMilliseconds() >> 13) & 63;
+
+        if (StarTime < 800)
+        {
+            CVector Coors = TheCamera.GetPosition();
+            CVector Dir((StarType % 7 - 3) * 0.1f, (StarType % 8 - 4) * 0.1f, 1.0f);
+            Dir.Normalise();
+            CVector CoorsOffset(StarType % 9 - 5, StarType % 10 - 5, 0.1f);
+            CoorsOffset.Normalise();
+            Coors += CoorsOffset * 1000.0f;
+
+            float AlongLine1 = (400 - StarTime) * 2.0f;
+            float AlongLine2 = (400 - StarTime) * 2.0f + 50.0f;
+            CVector Coors1 = Coors + AlongLine1 * Dir;
+            CVector Coors2 = Coors + AlongLine2 * Dir;
+
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 255, 255, 255, 225);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], Coors1.x, Coors1.y, Coors1.z);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 0);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], Coors2.x, Coors2.y, Coors2.z);
+
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, 2, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPEPOLYLINE, LTrailIndices, 2);
+                RwIm3DEnd();
+            }
+        }
+    }
 }
 
 void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2,
@@ -367,6 +622,255 @@ float CClouds::VolumetricCloudsGetMaxDistance()
     return maxDistance;
 }
 
+void CClouds::VolumetricCloudsRender()
+{
+    if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
+        return;
+
+    FxQuality_e fxq = g_fx.GetFxQuality();
+
+    m_fVolumetricCloudDensity = 1.0f;
+    if (fxq == FX_QUALITY_MEDIUM)
+        m_fVolumetricCloudDensity = 0.66f;
+    if (fxq == FX_QUALITY_LOW)
+        m_fVolumetricCloudDensity = 0.5f;
+
+    m_VolumetricCloudsUsedNum = m_fVolumetricCloudDensity * NUM_VOLUMETRIC_CLOUDS;
+    if (m_VolumetricCloudsUsedNum <= 0)
+        return;
+    if (m_VolumetricCloudsUsedNum > NUM_VOLUMETRIC_CLOUDS)
+        m_VolumetricCloudsUsedNum = NUM_VOLUMETRIC_CLOUDS;
+
+    m_fVolumetricCloudMaxDistance = VolumetricCloudsGetMaxDistance();
+
+    CVector posCamera = TheCamera.GetPosition();
+    static CVector gPosLastCamera;
+
+    static float gfVolumetricCloudFader = 0.0f;
+
+    if (m_bVolumetricCloudHeightSwitch)
+    {
+        if (posCamera.z < 220.0f)
+        {
+            gfVolumetricCloudFader += CTimer::GetTimeStep() * 4.0f;
+            if (gfVolumetricCloudFader >= 255.0f)
+            {
+                gfVolumetricCloudFader = 255.0f;
+                return;
+            }
+        }
+        else
+        {
+            gfVolumetricCloudFader -= CTimer::GetTimeStep() * 4.0f;
+            if (gfVolumetricCloudFader < 0.0f)
+                gfVolumetricCloudFader = 0.0f;
+        }
+    }
+    else
+    {
+        gfVolumetricCloudFader = 0.0f;
+    }
+
+    CPostEffects::ImmediateModeRenderStatesStore();
+    CPostEffects::ImmediateModeRenderStatesSet();
+
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+
+    RwTexture *pTexture = ms_vc.pTexture[V_CLOUD_TEXTURE_1];
+    RwRaster *pRaster = RwTextureGetRaster(pTexture);
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    RwUInt32 transformFlags = rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ;
+
+    RwReal x, y, z;
+    RwReal sx, sy, sz;
+
+    CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+
+    CVector posPlayer = FindPlayerCoors(-1);
+    static CVector gPosLastPlayer;
+
+    bool bCreateCloud = false;
+
+    if (posCamera != gPosLastCamera)
+        bCreateCloud = true;
+    if (posPlayer != gPosLastPlayer)
+        bCreateCloud = true;
+
+    gPosLastCamera = posCamera;
+    gPosLastPlayer = posPlayer;
+
+    if (bCreateCloud)
+    {
+        CVector posCreate;
+
+        if (pVehicle)
+        {
+            posCreate = pVehicle->m_pMat->GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
+            if (pVehicle->m_pMat)
+                posCreate += pVehicle->m_pMat->GetTranslate();
+            else
+                posCreate += pVehicle->m_transform.GetTranslate();
+        }
+        else
+        {
+            posCreate = TheCamera.m_cameraMatrix.GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
+            posCreate += posCamera;
+        }
+
+        float createRandomX = 200.0f;
+        float createRandomY = 200.0f;
+        float createRandomZ = 50.0f;
+
+        posCreate.x += CGeneral::GetRandomNumberInRange(-createRandomX, createRandomX);
+        posCreate.y += CGeneral::GetRandomNumberInRange(-createRandomY, createRandomY);
+        posCreate.z += CGeneral::GetRandomNumberInRange(-createRandomZ, createRandomZ);
+
+        VolumetricClouds_Create(&posCreate);
+    }
+
+    Int32 intensity =
+        (CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() + CTimeCycle::GetSkyTopBlue() +
+         CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue()) /
+        6;
+
+    Int32 rgb = intensity + 64;
+    if (rgb > 255)
+        rgb = 255;
+
+    const Int32 r = rgb;
+    const Int32 g = rgb;
+    const Int32 b = rgb;
+
+    Int32 n = 0;
+
+    Int32 maxImmediateModeVerticesAvailable = 2034;
+
+    for (Int32 c = 0; c < m_VolumetricCloudsUsedNum; c++)
+    {
+        if (ms_vc.bUsed[c])
+        {
+            float fCloudDistance = (ms_vc.pos[c] - posCamera).Magnitude();
+
+            ms_vc.pos[c].x += CWeather::WindDir.x * m_fVolumetricCloudWindMoveFactor;
+            ms_vc.pos[c].y += CWeather::WindDir.y * m_fVolumetricCloudWindMoveFactor;
+
+            if (!ms_vc.bJustCreated[c] && fCloudDistance > m_fVolumetricCloudMaxDistance)
+            {
+                VolumetricClouds_Delete(c);
+                continue;
+            }
+
+            if (fCloudDistance < m_fVolumetricCloudMaxDistance ||
+                fCloudDistance > m_fVolumetricCloudMaxDistance + 200.0f)
+                ms_vc.bJustCreated[c] = false;
+
+            Int32 alphaCloud = ms_vc.alpha[c];
+            alphaCloud -= (Int32)gfVolumetricCloudFader;
+            if (alphaCloud < 0)
+                alphaCloud = 0;
+
+            if (fCloudDistance > m_fVolumetricCloudMaxDistance - 100.0f)
+            {
+                Int32 iAlphaOriginal = alphaCloud;
+                float fAlpha = alphaCloud;
+                float fDist = m_fVolumetricCloudMaxDistance - 100.0f;
+
+                if (fCloudDistance <= m_fVolumetricCloudMaxDistance && alphaCloud > 0)
+                {
+                    float fTemp = fCloudDistance - fDist;
+                    fTemp = (m_fVolumetricCloudMaxDistance - fDist) - fTemp;
+                    fAlpha = (Int32)(fTemp * fAlpha / (m_fVolumetricCloudMaxDistance - fDist));
+
+                    alphaCloud = fAlpha;
+                    if (alphaCloud < 0)
+                        alphaCloud = 0;
+                    if (alphaCloud > iAlphaOriginal)
+                        alphaCloud = iAlphaOriginal;
+                }
+                else
+                {
+                    alphaCloud = 0;
+                }
+
+                if (alphaCloud == 0)
+                    continue;
+            }
+
+            sx = ms_vc.size[c].x;
+            sy = ms_vc.size[c].y;
+            sz = ms_vc.size[c].z;
+            x = ms_vc.pos[c].x;
+            y = ms_vc.pos[c].y;
+            z = ms_vc.pos[c].z;
+
+            CVector cloudPos(x, y, z);
+
+            Int32 colorIndex = 0;
+            Int32 colorIndexCount = 0;
+
+            Int32 alpha[3];
+
+            for (Int32 a = 0; a < 3; a++)
+            {
+                CVector vect = cloudPos - posCamera;
+                if (vect.x != 0.0f || vect.y != 0.0f || vect.z != 0.0f)
+                    vect.Normalise();
+                CVector norm = ms_vc.quadNormal[a];
+                float dot = DotProduct(vect, norm);
+
+                alpha[a] = CMaths::Abs(dot) * alphaCloud;
+            }
+
+            // an aggregate here: the asm stores the bytes, where Android calls CRGBA(r, g, b, a)
+            RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
+
+            for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
+            {
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], x + sx * ms_vc.modelX[i], y + sy * ms_vc.modelY[i],
+                                   z + sz * ms_vc.modelZ[i]);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], color[colorIndex].red, color[colorIndex].green,
+                                    color[colorIndex].blue, color[colorIndex].alpha);
+
+                colorIndexCount++;
+                if (colorIndexCount == 6)
+                {
+                    colorIndex++;
+                    colorIndexCount = 0;
+                }
+
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[n], ms_vc.modelU[i]);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[n], ms_vc.modelV[i]);
+
+                n++;
+
+                if (n > 0 && n == maxImmediateModeVerticesAvailable)
+                {
+                    if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+                    {
+                        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                        RwIm3DEnd();
+                    }
+                    n = 0;
+                }
+            }
+        }
+    }
+
+    if (n <= 0)
+    {
+    }
+    else if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+    {
+        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+        RwIm3DEnd();
+    }
+
+    CPostEffects::ImmediateModeRenderStatesReStore();
+}
+
 void CClouds::MovingFogInit()
 {
     ms_mf.quadVT[0] = 0;
@@ -638,4 +1142,86 @@ void CClouds::MovingFogRender()
     CPostEffects::ImmediateModeRenderStatesReStore();
 
     MovingFog_Update();
+}
+
+// RenderHorizon and IsEnvirinmentMappingSupprted sit among CCustomCarEnvMapPipeline's functions (5d8870, 5d8980), so they're
+// probably that file's; config/functions.csv files them here
+
+// the D3D9 SDK's, which isn't on the include path: as much of it as is used
+typedef struct _D3DCOLORVALUE
+{
+    float r, g, b, a;
+} D3DCOLORVALUE;
+
+typedef struct _D3DLIGHT9
+{
+    Int32 Type;
+    D3DCOLORVALUE Diffuse;
+    D3DCOLORVALUE Specular;
+    D3DCOLORVALUE Ambient;
+    RwV3d Position;
+    RwV3d Direction;
+    float Range;
+    float Falloff;
+    float Attenuation0;
+    float Attenuation1;
+    float Attenuation2;
+    float Theta;
+    float Phi;
+} D3DLIGHT9;
+
+typedef struct _D3DCAPS9
+{
+    UInt8 pad0[0x38];
+    UInt32 ShadeCaps;  // 0x38
+    UInt8 pad3c[0x54];
+    UInt32 TextureOpCaps;  // 0x90
+    Int32 MaxTextureBlendStages;  // 0x94: compared signed
+    UInt32 MaxSimultaneousTextures;  // 0x98
+} D3DCAPS9;
+
+// no name in Android: the light CCustomCarEnvMapPipeline sets for the car's specular pass
+extern D3DLIGHT9 unk_c02cb0;
+
+void CClouds::RenderHorizon()
+{
+    memset(&unk_c02cb0, 0, sizeof(unk_c02cb0));
+
+    CVector dir = *(CVector *)RwMatrixGetAt(RwFrameGetMatrix(RpLightGetFrame(pDirect)));
+    dir.Normalise();
+    unk_c02cb0.Direction = dir;
+
+    unk_c02cb0.Type = 3;  // D3DLIGHT_DIRECTIONAL
+    unk_c02cb0.Diffuse.r = 0.25f;
+    unk_c02cb0.Diffuse.g = 0.25f;
+    unk_c02cb0.Diffuse.b = 0.25f;
+    unk_c02cb0.Diffuse.a = 1.0f;
+    unk_c02cb0.Ambient.r = 0.75f;
+    unk_c02cb0.Ambient.g = 0.75f;
+    unk_c02cb0.Ambient.b = 0.75f;
+    unk_c02cb0.Ambient.a = 1.0f;
+    unk_c02cb0.Specular.r = 0.65f;
+    unk_c02cb0.Specular.g = 0.65f;
+    unk_c02cb0.Specular.b = 0.65f;
+    unk_c02cb0.Specular.a = 1.0f;
+    unk_c02cb0.Range = 1000.0f;
+    unk_c02cb0.Falloff = 0.0f;
+    unk_c02cb0.Attenuation0 = 1.0f;
+    unk_c02cb0.Attenuation1 = 0.0f;
+    unk_c02cb0.Attenuation2 = 0.0f;
+}
+
+RwBool IsEnvirinmentMappingSupprted()
+{
+    const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
+
+    if (pCaps->MaxTextureBlendStages <= 1)
+        return FALSE;
+
+    bool8 bTextures = pCaps->MaxSimultaneousTextures >= 2;
+    bool8 bMultiplyAdd = (pCaps->TextureOpCaps >> 24) & 1;  // D3DTEXOPCAPS_MULTIPLYADD
+    bool8 bBlendFactorAlpha = (pCaps->TextureOpCaps >> 13) & 1;  // D3DTEXOPCAPS_BLENDFACTORALPHA
+    bool8 bSpecular = (pCaps->ShadeCaps >> 9) & 1;  // D3DPSHADECAPS_SPECULARGOURAUDRGB
+
+    return bTextures && bBlendFactorAlpha && bMultiplyAdd && bSpecular;
 }

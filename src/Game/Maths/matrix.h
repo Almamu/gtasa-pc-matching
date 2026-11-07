@@ -18,7 +18,9 @@ public:
     ~CMatrix();
     CMatrix &operator=(const CMatrix &m);
 
+    CVector &GetRight() { return *(CVector *)&xx; }
     CVector &GetForward() { return *(CVector *)&xy; }
+    CVector &GetUp() { return *(CVector *)&xz; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
