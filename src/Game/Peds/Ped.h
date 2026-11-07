@@ -303,7 +303,9 @@ public:
     uint8 _pad734[0x1c];  // 0x734: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x2f];  // 0x755: not declared yet
+    uint8 _pad755[0x1];  // 0x755: not declared yet
+    UInt16 m_MoneyCarried;  // 0x756
+    uint8 _pad758[0x784 - 0x758];  // 0x758: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
     uint8 _pad788[0x4];  // 0x788: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -388,6 +390,8 @@ public:
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();
+    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
+    void CreateDeadPedMoney();
     void SetCurrentWeapon(eWeaponType Type);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {

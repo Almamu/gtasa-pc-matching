@@ -42,6 +42,8 @@ public:
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
+    // the shotgun, SMG and rifle slots: three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
+    static bool WeaponGroupSharesAmmo(Int32 nSlot) { return nSlot == 3 || nSlot == 4 || nSlot == 5; }
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
     static void InitialiseWeapons();
