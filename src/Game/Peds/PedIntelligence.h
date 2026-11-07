@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <stddef.h>
+
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
 #include "../EventHandler/EventHandler.h"
@@ -78,6 +80,12 @@ class CPedIntelligence
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
+    CPedIntelligence(CPed *pPed);
+    ~CPedIntelligence();
+    static void *operator new(size_t nSize);
+    static void *operator new(size_t nSize, int32 index);
+    static void operator delete(void *pVoid);
+    static void operator delete(void *pVoid, int32 index);
     static const int ms_iStaticCounterStuckCount;
     static const float ms_fSenseRangeOfMissionPeds;
     void FlushIntelligence();

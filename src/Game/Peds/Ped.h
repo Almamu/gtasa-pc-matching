@@ -116,6 +116,15 @@ enum
     REPLAY_CHAR,
 };
 
+// CantBeKnockedOffBike values: the DWARF's anonymous enum of Ped.h
+enum
+{
+    KNOCKOFFBIKE_DEFAULT,
+    KNOCKOFFBIKE_NEVER,
+    KNOCKOFFBIKE_ALWAYSNORMAL,
+    KNOCKOFFBIKE_EASY,
+};
+
 class CPedFlags
 {
 public:
@@ -275,7 +284,7 @@ public:
     static uint16 m_sGunFlashBlendStart;
     static uint16 m_sGunFlashBlendOutRate;
     CPedIK m_ik;  // 0x50c
-    uint8 _pad52c[0x4];  // 0x52c: not declared yet
+    uint32 m_nAntiSpazTimer;  // 0x52c
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
@@ -295,10 +304,10 @@ public:
     CVector m_vecGroundOffset;  // 0x56c
     CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
-    uint8 _pad588[0x4];  // 0x588: not declared yet
+    float m_fHitHeadHeight;  // 0x588
     CVehicle *m_pMyVehicle;  // 0x58c
     CVehicle *m_pMyAccidentVehicle;  // 0x590
-    uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
+    class CAccident *m_pAccident;  // 0x594
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
@@ -306,7 +315,7 @@ public:
     eWeaponType m_eDelayedWeapon;  // 0x710
     uint32 m_delayedAmmo;  // 0x714
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
@@ -314,22 +323,24 @@ public:
     uint8 m_nWeaponSkill;  // 0x72c
     uint8 m_nExtraMeleeCombo;  // 0x72d
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
-    uint8 _pad72f;  // 0x72f: not declared yet
+    UInt8 BleedingFrames;  // 0x72f
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x4];  // 0x734: not declared yet
+    float FireDamageMultiplier;  // 0x734
     CEntity *m_pEntLookEntity;  // 0x738
     float m_fLookHeading;  // 0x73c
     Int32 WeaponModelInHand;  // 0x740
-    uint8 _pad744[0x4];  // 0x744: not declared yet
+    uint32 m_nUnconsciousTimer;  // 0x744
     uint32 m_nLookTimer;  // 0x748
-    uint8 _pad74c[0x4];  // 0x74c: not declared yet
+    uint32 m_nAttackTimer;  // 0x74c
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755;  // 0x755: not declared yet
     UInt16 m_MoneyCarried;  // 0x756
     float m_wobble;  // 0x758
     float m_wobbleSpeed;  // 0x75c
-    uint8 _pad760[0xc];  // 0x760: not declared yet
+    int8 LastDamagedWeaponType;  // 0x760
+    CEntity *pLastDamageEntity;  // 0x764
+    UInt32 LastDamagedTime;  // 0x768
     CVector m_vecAttachOffset;  // 0x76c
     uint16 m_nAttachLookDirn;  // 0x778
     uint8 _pad77a[0x2];  // 0x77a: not declared yet
@@ -340,7 +351,7 @@ public:
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     Int16 StreamedScriptBrainToLoad;  // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
-    uint8 _pad796[0x6];  // 0x796: the rest of CPed's members, not declared yet
+    UInt32 LastTalkSfx;  // 0x798
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);

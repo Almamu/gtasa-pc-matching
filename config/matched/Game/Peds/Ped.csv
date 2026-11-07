@@ -116,6 +116,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e7cb0,src/Game/Peds/Ped.cpp,?AttachPedToEntity@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMW4eWeaponType@@@Z,matching,432,90,,,,
 5e7e60,src/Game/Peds/Ped.cpp,?AttachPedToBike@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMMW4eWeaponType@@@Z,matching,96,90,,,,
 5e7ec0,src/Game/Peds/Ped.cpp,?DettachPedFromEntity@CPed@@QAEXXZ,matching,368,90,,,,
+5e8030,src/Game/Peds/Ped.cpp,??0CPed@@QAE@I@Z,matching,1520,90,83d990,128,cc,83d990
 5e8620,src/Game/Peds/Ped.cpp,??1CPed@@UAE@XZ,matching,528,90,83da10,96,cc,83da10
 5e8830,src/Game/Peds/Ped.cpp,?SetAimFlag@CPed@@QAEXM@Z,matching,176,90,,,,
 5e88e0,src/Game/Peds/Ped.cpp,?CanWeRunAndFireWithWeapon@CPed@@QAE_NXZ,matching,48,90,,,,
