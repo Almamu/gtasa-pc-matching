@@ -8,6 +8,7 @@
 class CPopCycle
 {
 public:
+    static void Initialise();
     static uint8 m_nMaxNumPeds[12][2][20];
     static uint8 m_nMaxNumCars[12][2][20];
     static uint8 m_nPercDealers[12][2][20];
