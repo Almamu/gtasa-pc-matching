@@ -32,11 +32,23 @@ public:
     {
         MAX_NUM_ENTITIES = 16
     };
+    static const int ms_iScanPeriod;
 protected:
     CTickCounter m_timer;  // 0x04
     CEntity *m_entities[MAX_NUM_ENTITIES];  // 0x0c
     CEntity *m_pClosestEntity;  // 0x4c
 public:
+    // inline on PC: there's no out-of-line copy, and the derived scanners' constructors (605F70) have it inlined
+    CEntityScanner()
+    {
+        int i;
+        for (i = 0; i < MAX_NUM_ENTITIES; i++)
+        {
+            m_entities[i] = NULL;
+        }
+        m_pClosestEntity = NULL;
+        m_timer.SetPeriod(ms_iScanPeriod);
+    }
     ~CEntityScanner();
     CEntity **GetEntitiesInRange() { return m_entities; }
 protected:
@@ -49,6 +61,8 @@ public:
 class CVehicleScanner : public CEntityScanner
 {
 public:
+    CVehicleScanner() {}
+    ~CVehicleScanner() {}
     void ScanForVehiclesInRange(const CPed &ped);
     CVehicle *GetClosestVehicleInRange() const;
 };
@@ -56,6 +70,8 @@ public:
 class CPedScanner : public CEntityScanner
 {
 public:
+    CPedScanner() {}
+    ~CPedScanner() {}
     void ScanForPedsInRange(const CPed &ped);
     CPed *GetClosestPedInRange() const;
 };
@@ -63,6 +79,8 @@ public:
 class CObjectScanner : public CEntityScanner
 {
 public:
+    CObjectScanner() {}
+    ~CObjectScanner() {}
     void ScanForObjectsInRange(const CPed &ped);
     CObject *GetClosestObjectInRange() const;
 };
@@ -106,6 +124,13 @@ protected:
     bool m_bActivatedInVehicle;  // 0x0d
     bool m_bActivatedDuringScriptCommands;  // 0x0e
 public:
+    CPedAcquaintanceScanner(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                            const bool bActivatedDuringScriptCommands)
+    {
+        m_bActivatedEverywhere = bActivatedEverywhere;
+        m_bActivatedInVehicle = bActivatedInVehicle;
+        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
+    }
     void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                             const bool bActivatedDuringScriptCommands)
     {
@@ -164,16 +189,81 @@ public:
                                     const int iMaxNumVehicles, CEventGroup *pEventGroup) const;
 };
 
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+    CPedPotentialCollisionScanner() {}
+    ~CPedPotentialCollisionScanner() {}
+    void ScanForPedPotentialCollisionEvents(const CPed &ped, CPed *pClosestPed) const;
+};
+
+class CObjectPotentialCollisionScanner
+{
+    friend class CPedIntelligence;
+public:
+    static const float ms_fObjectAvoidDistance;
+    static const float ms_fMinIntersectionLength;
+    static const int ms_iPeriod;
+private:
+    CTaskTimer m_timer;
+public:
+    void ScanForObjectPotentialCollisionEvents(const CPed &ped);
+};
+
+// 0x18 bytes, from 0x174 of CPedIntelligence. PC keeps the healths in bytes, where Android's are uint16
+class CMentalState
+{
+public:
+    enum
+    {
+        ANGER_LOW = 3,
+        ANGER_HIGH = 6,
+    };
+    enum
+    {
+        HEALTH_LOW = 50,
+        HEALTH_REALLY_LOW = 10,
+        CAR_HEALTH_LOW = 600,
+        CAR_HEALTH_REALLY_LOW = 300,
+    };
+    enum
+    {
+        ANGER_RECOVERY_TIME = 3000,
+    };
+private:
+    uint8 m_iAngerAtPlayer;  // 0x00
+    uint8 m_iLastAngerAtPlayer;  // 0x01
+    CTaskTimer m_angerTimer;  // 0x04
+    uint8 m_iHealth;  // 0x10
+    uint8 m_iLastHealth;  // 0x11
+    uint8 m_iCarHealth;  // 0x12
+    uint8 m_iLastCarHealth;  // 0x13
+    uint8 m_bInCarLastTime;  // 0x14
+public:
+    // inline on PC (Android's is `inline` in PedIntelligence.cpp): CPedIntelligence's constructor has it inlined
+    CMentalState()
+        : m_iAngerAtPlayer(0),
+          m_bInCarLastTime(false)
+    {
+        m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
+    }
+    void Process(const CPed &ped);
+};
+
 // 0xd4 bytes, from 0x18c of CPedIntelligence
 class CEventScanner
 {
     friend class CPedIntelligence;
     int32 m_startTime;  // 0x00
-    uint8 _pad04[0x18];  // 0x04: m_vehicleCollisionScanner and m_objectCollisionScanner, not declared yet
+    CVehiclePotentialCollisionScanner m_vehicleCollisionScanner;  // 0x04
+    CObjectPotentialCollisionScanner m_objectCollisionScanner;  // 0x10
     CAttractorScanner m_attractorScanner;  // 0x1c
     CPedAcquaintanceScanner m_acquaintanceScanner;  // 0xac
-    uint8 _padBC[0x18];  // 0xbc: m_sexyPedScanner and m_fireScanner, not declared yet
+    CSexyPedScanner m_sexyPedScanner;  // 0xbc
+    CNearbyFireScanner m_fireScanner;  // 0xc8
 public:
+    CEventScanner();
     ~CEventScanner();
     void Clear();
 };
@@ -184,6 +274,12 @@ class CPedStuckChecker
     uint16 m_nStuckCounter;  // 0x0c
     uint16 m_nStuck;  // 0x0e
 public:
+    // inline on PC (CPedIntelligence's constructor has it, and there's no out-of-line copy)
+    CPedStuckChecker()
+    {
+        m_nStuckCounter = 0;
+        m_nStuck = 0;
+    }
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
 };
 
@@ -191,6 +287,7 @@ class CCollisionEventScanner
 {
 public:
     bool m_bAlreadyHitByCar;  // 0x00
+    CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
 
@@ -286,7 +383,7 @@ class CPedIntelligence
     uint8 m_iHighestPriorityEventPriority;  // 0xD2
     CVehicleScanner m_vehicleScanner;  // 0xD4
     CPedScanner m_pedScanner;  // 0x124
-    uint8 _pad174[0x18C - 0x174];  // 0x174: m_mentalState, not declared yet
+    CMentalState m_mentalState;  // 0x174
     CEventScanner m_eventScanner;  // 0x18C
     CCollisionEventScanner m_collisionEventScanner;  // 0x260
     CPedStuckChecker m_stuckChecker;  // 0x264
@@ -296,6 +393,10 @@ class CPedIntelligence
     CEntity *m_pInterestingEntities[3];  // 0x288
 public:
     static const int ms_iStaticCounterStuckCount;
+    static const float ms_fSenseRange;
+    static const float ms_fSenseRangeOfMissionPeds;
+    static const float ms_fSenseRangeOfGangPeds;
+    static const float ms_fFollowNodeThresholdDistance;
     void FlushIntelligence();
     void SetInformRespectedFriends(const float f, const int N)
     {
@@ -423,4 +524,10 @@ public:
     void RemoveAllInterestingEntities();
     bool IsPedGoingForCarDoor();
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
+    CPedIntelligence(CPed *pPed);
+    ~CPedIntelligence();
+    static void *operator new(size_t nSize);
+    static void *operator new(size_t nSize, int32 index);
+    static void operator delete(void *pVoid);
+    static void operator delete(void *pVoid, int32 index);
 };

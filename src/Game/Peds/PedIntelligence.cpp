@@ -33,6 +33,7 @@
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskPlayer.h"
+#include "../Task/PlayerRelationships.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Bike.h"
@@ -183,6 +184,8 @@ public:
     static void GetPedDMName(const int index, char *pName);
     static void GetGrpDMName(const int index, char *pName);
 };
+
+const int CEntityScanner::ms_iScanPeriod = 16;
 
 void CEntityScanner::Clear()
 {
@@ -2051,4 +2054,70 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
             }
         }
     }
+}
+
+CEventScanner::CEventScanner()
+    : m_acquaintanceScanner(true, false, false)
+{
+    m_startTime = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(0, 3000);
+}
+
+const float CPedIntelligence::ms_fSenseRange = 15.0f;
+const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
+const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
+const float CPedIntelligence::ms_fFollowNodeThresholdDistance = 30.0f;
+
+// PC sets m_fMaxInformFriendDistance to a literal 15.0f (an immediate), where Android's uses ms_fSenseRange, and a gang
+// ped's seeing range before its hearing range
+CPedIntelligence::CPedIntelligence(CPed *pPed)
+    : m_pPed(pPed),
+      m_taskManager(pPed),
+      m_eventHandler(pPed),
+      m_eventGroup(pPed),
+      m_iDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER),
+      m_iDecisionMakerTypeInGroup(CDecisionMakerTypes::DEFAULT_DECISION_MAKER),
+      m_fHearingRange(ms_fSenseRange),
+      m_fSeeingRange(ms_fSenseRange),
+      m_iMaxNumFriendsToInform(3),
+      m_fMaxInformFriendDistance(15.0f),
+      m_fFollowNodeThresholdDistance(ms_fFollowNodeThresholdDistance),
+      m_iNextEventResponseSequence(-1),
+      m_iHighestPriorityEventType(CEventTypes::EVENT_NONE),
+      m_iHighestPriorityEventPriority(0),
+      m_iStaticCounter(0),
+      m_iNumFramesWithoutCollision(0)
+{
+    if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG10)
+    {
+        m_fSeeingRange = ms_fSenseRangeOfGangPeds;
+        m_fHearingRange = ms_fSenseRangeOfGangPeds;
+    }
+
+    for (int32 i = 0; i < 3; i++)
+        m_pInterestingEntities[i] = NULL;
+}
+
+CPedIntelligence::~CPedIntelligence()
+{
+    GetPlayerRelationshipRecorder()->ClearRelationshipWithPlayer(m_pPed);
+}
+
+void *CPedIntelligence::operator new(size_t nSize)
+{
+    return CPools::GetPedIntelligencePool().New();
+}
+
+void *CPedIntelligence::operator new(size_t nSize, int32 index)
+{
+    return CPools::GetPedIntelligencePool().New(index);
+}
+
+void CPedIntelligence::operator delete(void *pVoid)
+{
+    CPools::GetPedIntelligencePool().Delete((CPedIntelligence *)pVoid);
+}
+
+void CPedIntelligence::operator delete(void *pVoid, int32 index)
+{
+    CPools::GetPedIntelligencePool().Delete((CPedIntelligence *)pVoid);
 }
