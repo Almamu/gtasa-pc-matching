@@ -3,6 +3,7 @@
 
 #include "CompressedFloat.h"
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
 // 8 bytes here (CCollisionData::Copy's stride): Android's has int32 indices, and this build's is its CSerializedColTriangle
@@ -44,4 +45,10 @@ public:
     CompressedFloat m_compressedNormalOffset;
     uint8 m_nPrincipalAxis;  // ePrincipalAxis
     void Set(const CollisionVector *aVectors, CColTriangle &tri);
+    void GetNormal(CVector &normal) const
+    {
+        normal.x = DecompressNormalFloat(m_compressedNormal.x);
+        normal.y = DecompressNormalFloat(m_compressedNormal.y);
+        normal.z = DecompressNormalFloat(m_compressedNormal.z);
+    }
 };

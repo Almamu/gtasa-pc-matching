@@ -125,16 +125,16 @@ public:
     float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
-    virtual void CreateRwObject();  // vtable 7
-    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
-    void DetachFromRwObject();
-    virtual void DeleteRwObject();  // vtable 8
     RwMatrix *GetRwMatrix()
     {
         if (m_pRwObject)
             return &((RwFrame *)m_pRwObject->parent)->modelling;
         return NULL;
     }
+    virtual void CreateRwObject();  // vtable 7
+    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
+    void DetachFromRwObject();
+    virtual void DeleteRwObject();  // vtable 8
     void UpdateRwMatrix()
     {
         if (m_pRwObject)
@@ -179,6 +179,9 @@ public:
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
+    uint16 GetScanCode() const { return m_nScanCode; }
+    void SetScanCode(uint16 code) { m_nScanCode = code; }
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);

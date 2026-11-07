@@ -51,5 +51,5 @@ name,label
 ?aWeaponInfo@@3PAVCWeaponInfo@@A,aWeaponInfo
 ?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE
 ?ms_aWeaponNames@CWeaponInfo@@2PAPADA,_ZN11CWeaponInfo15ms_aWeaponNamesE
-__real@3d23d70a,unk_872ce8
+?unk_872ce8@@3MB,unk_872ce8
 __stricmp,strcasecmp

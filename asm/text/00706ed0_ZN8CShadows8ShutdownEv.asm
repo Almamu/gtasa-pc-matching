@@ -6,11 +6,11 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z16RwTextureDestroyP9RwTexture:near
 extern _texHandman:byte
 extern _texShadBike:byte
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern _texShadHeli:byte
 extern _texShadPed:byte
 extern _texShadRCBaron:byte
-extern _texWincrack32:byte
+extern gpCrackedGlassTex:byte
 extern gpBloodPoolTex:byte
 extern gpPostShadowTex:byte
 extern gpShadowCarTex:byte
@@ -34,7 +34,7 @@ call near ptr _Z16RwTextureDestroyP9RwTexture
 mov ecx, dword ptr ds:[_texShadRCBaron]
 push ecx
 call near ptr _Z16RwTextureDestroyP9RwTexture
-mov edx, dword ptr ds:[_texShadExp]
+mov edx, dword ptr ds:[gpShadowExplosionTex]
 push edx
 call near ptr _Z16RwTextureDestroyP9RwTexture
 mov eax, dword ptr ds:[gpShadowHeadLightsTex]
@@ -49,7 +49,7 @@ call near ptr _Z16RwTextureDestroyP9RwTexture
 mov eax, dword ptr ds:[_texHandman]
 push eax
 call near ptr _Z16RwTextureDestroyP9RwTexture
-mov ecx, dword ptr ds:[_texWincrack32]
+mov ecx, dword ptr ds:[gpCrackedGlassTex]
 push ecx
 call near ptr _Z16RwTextureDestroyP9RwTexture
 mov edx, dword ptr ds:[gpPostShadowTex]
