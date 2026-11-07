@@ -1,11 +1,13 @@
 label,base,offset
 _Z11GetFilenamePKc,__placed_f5b3660,0
 _Z21SetBaseModelInfoFlagsP14CBaseModelInfoj,__placed_f5b3ad0,0
+_Z22MatchModelStringUint16Pct,__placed_f5b6160,0
 _Z22SetClumpModelInfoFlagsP15CClumpModelInfoj,__placed_f5b3c30,0
 _Z23SetAtomicModelInfoFlagsP16CAtomicModelInfoj,__placed_f5b3b20,0
 _Z24LoadingScreenLoadingFilePKc,__placed_f5b3680,0
 _Z25PrintGapsInModelInfoArrayv,__placed_f5b36c0,0
 _ZL27AddBuildingInstancesToWorldj,__placed_f5b51e0,0
+_ZN10CStreaming4InitEv,__placed_f5b9020,0
 _ZN11CFileLoader10LoadGarageEPKc,__placed_f5b4530,0
 _ZN11CFileLoader10LoadObjectEPKc,__placed_f5b3c60,0
 _ZN11CFileLoader10LoadPickupEPKc,__placed_f5b47b0,0
@@ -13,6 +15,7 @@ _ZN11CFileLoader12LoadCullZoneEPKc,__placed_f5b4b40,0
 _ZN11CFileLoader13LoadAudioZoneEPKc,__placed_f5b4d70,0
 _ZN11CFileLoader13LoadClumpFileEPKc,__placed_f5b3a30,0
 _ZN11CFileLoader13LoadStuntJumpEPKc,__placed_f5b45d0,0
+_ZN11CFileLoader13LoadTXDParentEPKc,__placed_f5b75e0,0
 _ZN11CFileLoader14LoadAtomicFileEPKc,__placed_f5b39d0,0
 _ZN11CFileLoader14LoadPathHeaderEPKcRi,__placed_f5b41c0,0
 _ZN11CFileLoader14LoadTimeObjectEPKc,__placed_f5b3de0,0
@@ -26,6 +29,7 @@ _ZN11CFileLoader17SaveTexDictionaryEP15RwTexDictionaryPKc,__placed_f5b38c0,0
 _ZN11CFileLoader18AddTexDictionariesEP15RwTexDictionaryS1_,__placed_f5b3910,0
 _ZN11CFileLoader19LoadOcclusionVolumeEPKcS1_,__placed_f5b4c80,0
 _ZN11CFileLoader22FindRelatedModelInfoCBEP8RpAtomicPv,__placed_f5b3930,0
+_ZN11CFileLoader22LoadTimeCyclesModifierEPKc,__placed_f5b81d0,0
 _ZN11CFileLoader23LoadAnimatedClumpObjectEPKc,__placed_f5b40c0,0
 _ZN11CFileLoader26LoadCollisionFileFirstTimeEPhjh,__placed_f5b5000,0
 _ZN11CFileLoader8LoadZoneEPKc,__placed_f5b4ab0,0
@@ -34,6 +38,7 @@ _eh_handler_5b4e60,__placed_x5b4e60,11
 _eh_handler_5b5000,__placed_x5b5000,11
 _eh_unwind_5b4e60_0,__placed_x5b4e60,0
 _eh_unwind_5b5000_0,__placed_x5b5000,0
+_sub_5B6DD0,__placed_f5b6dd0,0
 loc_5b3677,__placed_f5b3660,23
 loc_5b3697,__placed_f5b3680,23
 loc_5b3699,__placed_f5b3680,25
@@ -220,6 +225,11 @@ loc_5b52ff,__placed_f5b51e0,287
 loc_5b531b,__placed_f5b51e0,315
 loc_5b5340,__placed_f5b51e0,352
 loc_5b535a,__placed_f5b51e0,378
+loc_5b6def,__placed_f5b6dd0,31
+loc_5b7620,__placed_f5b75e0,64
+loc_5b763f,__placed_f5b75e0,95
+loc_5b7659,__placed_f5b75e0,121
+loc_5b8249,__placed_f5b81d0,121
 loc_5b8734,__placed_f5b8700,52
 loc_5b876b,__placed_f5b8700,107
 loc_5b878c,__placed_f5b8700,140

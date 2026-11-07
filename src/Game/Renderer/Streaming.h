@@ -113,4 +113,8 @@ public:
     static bool Load();
     static Int32 ms_numModelsRequested;
     static void StartRenderEntities();
+    static void Init();
+    static void Init2();
+    static void LoadCdDirectory();
+    static void LoadCdDirectory(const char *pDirName, int32 imgIndex);
 };

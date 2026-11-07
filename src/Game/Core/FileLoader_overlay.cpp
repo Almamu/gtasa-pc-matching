@@ -1,6 +1,7 @@
 #include "FileLoader.h"
 #include "Debug.h"
 #include "Entity.h"
+#include "TimeCycle.h"
 #include "FileMgr.h"
 #include "KeyGen.h"
 #include "World.h"
@@ -19,7 +20,9 @@
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Renderer/occlusion.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/zonecull.h"
+#include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include <stdio.h>
 #include <string.h>
@@ -1055,4 +1058,51 @@ void CFileLoader::LoadScene(const char *pFilename)
         AddBuildingInstancesToWorld(num);
         CIplStore::RemoveRelatedIpls(iplIndex);
     }
+}
+
+void MatchModelStringUint16(char *pName, UInt16 ModelIndex)
+{
+}
+
+void CFileLoader::LoadTXDParent(const char *pLine)
+{
+    char txdName[32];
+    char txdParentName[32];
+
+    sscanf(pLine, "%s %s", txdName, txdParentName);
+
+    int32 txdSlot = CTxdStore::FindTxdSlot(txdName);
+    if (txdSlot == -1)
+        txdSlot = CTxdStore::AddTxdSlot(txdName);
+
+    int32 txdParentSlot = CTxdStore::FindTxdSlot(txdParentName);
+    if (txdParentSlot == -1)
+        txdParentSlot = CTxdStore::AddTxdSlot(txdParentName);
+
+    CTxdStore::SetParentTxdSlot(txdSlot, txdParentSlot);
+}
+
+void CFileLoader::LoadTimeCyclesModifier(const char *pLine)
+{
+    CBox bBox;
+    Int32 farClip;
+    Int32 index;
+    float fPercentage;
+    float fRange = 100.0f, fDirLightMult = 1.0f, fLODMult = 1.0f;
+    float fMinX, fMinY, fMinZ, fMaxX, fMaxY, fMaxZ;
+
+    Int32 NumArgs = sscanf(pLine, "%f %f %f %f %f %f %d %d %f %f %f %f", &fMinX, &fMinY, &fMinZ, &fMaxX, &fMaxY, &fMaxZ,
+                           &farClip, &index, &fPercentage, &fRange, &fDirLightMult, &fLODMult);
+
+    if (NumArgs < 12)
+        fLODMult = fDirLightMult;
+
+    bBox.Set(CVector(fMinX, fMinY, fMinZ), CVector(fMaxX, fMaxY, fMaxZ));
+
+    CTimeCycle::AddOne(bBox, farClip, index, fPercentage, fRange, fLODMult);
+}
+
+void CStreaming::Init()
+{
+    Init2();
 }
