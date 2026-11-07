@@ -60,6 +60,10 @@ public:
     int32 GetAnimGrp() { return m_animGrp; }
     bool IsValid() { return m_pAnimBlendSequences != NULL; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
+    // the names are ours; Android has IsFlagSet
+    bool IsMovement() { return (m_bitsFlag & ASSOC_MOVEMENT) != 0; }
+    bool IsPartial() { return (m_bitsFlag & ASSOC_PARTIAL) != 0; }
+    bool IsFacial() { return (m_bitsFlag & ASSOC_FACIAL) != 0; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) != 0; }
 
 private:
@@ -67,6 +71,12 @@ private:
     void SetAnimGrp(int32 grp) { m_animGrp = grp; }
 };
 
+// the flags as the DWARF names them: an anonymous enum (AnimBlendAssociation.h:49)
+enum
+{
+    ABA_FLAG_ISPLAYING = 0x1,
+    ABA_FLAG_ISLOOPED = 0x2,
+};
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
@@ -140,6 +150,14 @@ public:
     bool IsRunning() { return m_bRunning; }
     bool IsRepeating() { return m_bRepeat; }
     bool IsPartial() { return m_bPartial; }
+    bool IsDeleteFadedOut() { return m_bDeleteFadedOut; }
+    bool IsFadeOutWhenDone() { return m_bFadeOutWhenDone; }
+    bool IsMovement() { return m_bMovement; }
+    bool IsUnknown40() { return m_bUnknown40; }
+    bool IsUnknown80() { return m_bUnknown80; }
+    bool IsUnknown400() { return m_bUnknown400; }
+    bool IsUnknown2000() { return m_bUnknown2000; }
+    bool IsFacial() { return m_bFacial; }
     bool HasReferencedAnimBlock() { return m_bReferencedAnimBlock; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }

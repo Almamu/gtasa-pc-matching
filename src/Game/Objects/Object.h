@@ -58,12 +58,17 @@ public:
         uint32 bDoPreRenderButDontRender : 1;
     };
     CObject::CObjectFlags m_nObjectFlags;  // 0x140
+    Bool8 CanBeDeleted();
     uint8 m_nCollisionDamageEffect;  // 0x144
     uint8 _pad145[0x1b];  // 0x145: not declared yet
     CObjectInfo *m_pObjectInfo;  // 0x160
     uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
 
+    static int16 nNoTempObjects;
+
     CObject();
+    CObject(int32 nModelIndex, bool bCreate);
+    static void *operator new(size_t nSize);
     virtual ~CObject();  // vtable 0
     static CObject *Create(CDummyObject *pDummyObject);
     void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }

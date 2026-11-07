@@ -8,12 +8,23 @@
 #include "fxList.h"
 #include "fxSystem.h"
 
+// FxPrimBP_c::m_type, the kind of primitive (and of particle FxManager_c::GetParticle hands out): only emitters exist
+// (name ours, not the original's (unconfirmed))
+#define FX_PRIM_EMITTER 0
+
 class FxPrim_c;
 class FxPrtMult_c;
 class FxSystem_c;
 
+class Particle_c : public ListItem_c
+{
+};
+
 class FxPrimBP_c
 {
+    // FxManager_c::DestroyFxSystem takes the particles out of m_particleList
+    friend class FxManager_c;
+
 protected:
     int8 m_type;
     int8 m_srcBlendId;

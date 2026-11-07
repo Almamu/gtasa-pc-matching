@@ -49,6 +49,7 @@ class CAnimBlendClumpData
     friend CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation_N(RpClump *pClump, int32 N);
     friend CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump, uint32 flag);
     friend CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);
+    friend void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float timeStep, bool bOnScreen);
     friend void RpAnimBlendClumpPauseAllAnimations(RpClump *pClump);
     friend void RpAnimBlendClumpUnPauseAllAnimations(RpClump *pClump);
     friend int32 RpAnimBlendClumpGetNumAssociations(RpClump *pClump);
@@ -72,9 +73,11 @@ public:
     ~CAnimBlendClumpData();
     void SetNumberOfBones(int32 num);
     int32 GetNumberOfBones() { return m_numBones; }
+    ListLink *GetList() { return &m_list; }
     // inline (AnimBlendClumpData.h:93): RpAnimBlendClumpInit's copy calls SetNumberOfBones
     void SetNumberOfFrames(int32 num) { SetNumberOfBones(num); }
     int32 GetNumberOfFrames() { return m_numFrames; }
+    float *GetVelocityPtr() { return m_pExtractedVelocity; }
     // The inline body isn't in the DWARF; from its users (IKChain_c::Init)
     AnimBlendFrameData *GetFrameDataArray() { return m_pFrameDataArray; }
     void SetVelocityPtr(float *pVelocity) { m_pExtractedVelocity = pVelocity; }

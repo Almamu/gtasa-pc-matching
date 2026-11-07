@@ -1,21 +1,63 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <rwcore.h>
+
 #include "../Core/dma.h"
+#include "fxList.h"
 #include "fxMem.h"
+#include "fxSystem.h"
 
-class FxSystemBP_c;
+// names ours, not the original's (unconfirmed)
+#define FX_NUM_TEMP_MATRICES 8  // FxRwMatrixCreate's matrices
+#define FX_NUM_EMITTER_PARTICLES 1000  // the particles all emitters share
 
+class FxEmitterPrt_c;
+class Particle_c;
+
+// 0xbc bytes: FxSphere_c::operator new takes g_fxMan.m_fxMemPool at 0xac
 class FxManager_c
 {
-    uint8 pad[0x28];
+    List_c m_fxSystemBPList;
+    List_c m_fxSystemList;
+    FxEmitterPrt_c *m_emitterParticles;
+    List_c m_emitterParticleList;
     int32 m_txdIndex;
-    uint8 pad2[0x80];
+    RwV3d *m_windDir;
+    float *m_windStrength;
+    FxFrustumInfo_c m_frustumInfo;
+    int32 m_currTempMatrix;
+    // a stack: FxRwMatrixCreate takes the next, FxRwMatrixDestroy gives back the last
+    RwMatrix *m_pFxMatrices[FX_NUM_TEMP_MATRICES];
 public:
     FxMemoryPool_c m_fxMemPool;
+    bool8 m_foundHeatHazeInfo;
+    FxManager_c();
+    ~FxManager_c();
+    bool8 Init();
+    void Exit();
+    void Update(RwCamera *camPtr, float deltaTime);
+    void Render(RwCamera *camPtr, bool8 doHeatHaze);
     bool8 LoadFxProject(char *filename);
-    class FxSystemBP_c *LoadFxSystemBP(char *filename, int32 fileId);
-    FxSystemBP_c *FindFxSystemBP(char *pName);
+    void UnloadFxProject();
+    FxSystem_c *CreateFxSystem(char *bpName, RwMatrix *offsetMat, RwMatrix *parentMat, bool8 forceCreation);
+    FxSystem_c *CreateFxSystem(char *bpName, RwV3d *offsetPos, RwMatrix *parentMat, bool8 forceCreation);
+    FxSystem_c *CreateFxSystem(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat, bool8 forceCreation);
+    FxSystem_c *CreateFxSystem(FxSystemBP_c *fxSysBPPtr, RwV3d *offsetPos, RwMatrix *parentMat, bool8 forceCreation);
+    void DestroyFxSystem(FxSystem_c *fxSysPtr);
+    void DestroyAllFxSystems();
+    FxSystemBP_c *FindFxSystemBP(char *name);
+    void SetWindData(RwV3d *dir, float *strength);
+    FxFrustumInfo_c *GetFrustumInfo();
+    RwMatrix *FxRwMatrixCreate();
+    void FxRwMatrixDestroy(RwMatrix *pTempMatrix);
+private:
+    bool8 ShouldCreate(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat, bool8 forceCreation);
+    FxSystemBP_c *LoadFxSystemBP(char *filename, int32 fileId);
+    Particle_c *GetParticle(int8 primType);
+    void ReturnParticle(FxEmitterPrt_c *prtPtr);
+    void CalcFrustumInfo(RwCamera *camPtr);
+    void FreeUpParticle();
 };
 
 extern FxManager_c g_fxMan;

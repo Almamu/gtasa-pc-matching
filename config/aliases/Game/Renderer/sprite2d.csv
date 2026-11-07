@@ -1,0 +1,15 @@
+name,label
+?NearScreenZ@CSprite2d@@2MA,_ZN9CSprite2d11NearScreenZE
+?RecipNearClip@CSprite2d@@2MA,_ZN9CSprite2d13RecipNearClipE
+?RenderVertexBuffer@CSprite2d@@SAXXZ,_ZN9CSprite2d18RenderVertexBufferEv
+?Scene@@3UGlobalSceneTag@@A,Scene
+?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
+?maVertices@CSprite2d@@2PAURwD3D9Vertex@@A,_ZN9CSprite2d10maVerticesE
+?nextBufferIndex@CSprite2d@@2HA,_ZN9CSprite2d15nextBufferIndexE
+?nextBufferVertex@CSprite2d@@2HA,_ZN9CSprite2d16nextBufferVertexE
+?radiosityVertexBuffer@@3PAURwD3D9Vertex@@A,radiosityVertexBuffer
+_RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
+_RwTextureRead,_Z13RwTextureReadPKcS0_
+__real@358637bd,unk_858c18
+__real@38d1b717,unk_858fc4
+__real@3f800000,fOne

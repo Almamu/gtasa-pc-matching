@@ -11,5 +11,6 @@ extern UInt16 MI_TRAFFICLIGHTS_3;
 extern UInt16 MI_TRAFFICLIGHTS_4;
 extern UInt16 MI_TRAFFICLIGHTS_5;
 extern UInt16 MI_TRAFFICLIGHTS_GAY;
+extern UInt16 MI_PHONEBOOTH1;
 
 void TestModelIndices();

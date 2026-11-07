@@ -11,7 +11,7 @@ extern _ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE:byte
 extern _ZN4Fx_c12GetFxQualityEv:near
 extern _ZN9CPlantMgr22PC_PlantSlotTextureTabE:byte
 extern __ftol2:near
-extern _getSurfacePtr:near
+extern _ZN17CPlantSurfPropMgr17GetSurfPropertiesEt:near
 extern fOne:byte
 extern g_fx:byte
 extern pushTriPlant_:near
@@ -112,7 +112,7 @@ test byte ptr [edi + 048h], 1
 je near ptr loc_5dbdce
 movzx ax, byte ptr [edi + 046h]
 push eax
-call near ptr _getSurfacePtr
+call near ptr _ZN17CPlantSurfPropMgr17GetSurfPropertiesEt
 lea ecx, [edi + 034h]
 add esp, 4
 lea ebp, [edi + 024h]

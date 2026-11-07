@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwplcore.h>
+#include "../Core/dma.h"
 #include "Vector.h"
 
 class CMatrix
@@ -19,19 +20,27 @@ public:
         m_pRwMat = NULL;
         m_owner = false;
     }
+    CMatrix(const CMatrix &);
     CMatrix(RwMatrix *, bool);
     ~CMatrix();
     CMatrix &operator=(const CMatrix &m);
 
+    const CVector &GetRight() const { return *(const CVector *)&xx; }
+    const CVector &GetForward() const { return *(const CVector *)&xy; }
+    const CVector &GetUp() const { return *(const CVector *)&xz; }
     CVector &GetForward() { return *(CVector *)&xy; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
+    void UpdateRW() const;
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
     void SetRotateX(float Angle);
     void SetRotateY(float Angle);
     void SetRotateZ(float Angle);
+    void SetRotateZOnly(float a);
 };
 
 CMatrix operator*(const CMatrix &m1, const CMatrix &m2);
+CVector Multiply3x3(const CMatrix &m, const CVector &v);
+CVector Multiply3x3(const CVector &v, const CMatrix &m);
 CVector operator*(const CMatrix &m, const CVector &v);

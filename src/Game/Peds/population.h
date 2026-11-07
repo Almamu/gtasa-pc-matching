@@ -11,6 +11,7 @@ public:
     static Int16 m_nNumPedsInGroup[57];
     static UInt32 m_TranslationArray[33][3];
     static Int32 CurrentWorldZone;
+    static Int32 m_AllRandomPedsThisType;
     static Int32 ms_nNumGang[10];
     static Int32 ms_nNumDealers;
     static Int32 ms_nNumCop;

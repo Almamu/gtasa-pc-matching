@@ -68,6 +68,8 @@ struct RsGlobalType
     const RwChar *appName;  // 0x0
     RwInt32 screenWidth;  // 0x4
     RwInt32 screenHeight;  // 0x8
+    RwInt32 maxFPS;  // 0xc
+    RwBool quit;  // 0x10
 };
 
 extern RsGlobalType RsGlobal;

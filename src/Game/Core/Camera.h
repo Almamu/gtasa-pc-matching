@@ -1,36 +1,171 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <rwcore.h>
 #include "Placeable.h"
 #include "dma.h"
 
+struct RwCamera;
 class CEntity;
 class CVector;
 
+// One of the cutscene camera's splines: its number of points, then each point's floats (cutscenecamera.cpp)
 class CCamPathSplines
 {
 public:
     float *m_arr_PathData;
+    CCamPathSplines() { m_arr_PathData = NULL; }
+    ~CCamPathSplines() {}
+};
+
+// SetZoomValueCamStringScript's ZoomVal: the DWARF's anonymous enum (camera.h:48)
+enum
+{
+    SCRIPT_ZOOM_ONE,
+    SCRIPT_ZOOM_TWO,
+    SCRIPT_ZOOM_THREE,
+};
+
+class CCam
+{
+public:
+    // the camera modes (an anonymous enum in the DWARF, Camera.h:101)
+    enum
+    {
+        MODE_NONE,
+        MODE_TOPDOWN,
+        MODE_GTACLASSIC,
+        MODE_BEHINDCAR,
+        MODE_FOLLOWPED,
+        MODE_AIMING,
+        MODE_DEBUG,
+        MODE_SNIPER,
+        MODE_ROCKETLAUNCHER,
+        MODE_MODELVIEW,
+        MODE_BILL,
+        MODE_SYPHON,
+        MODE_CIRCLE,
+        MODE_CHEESYZOOM,
+        MODE_WHEELCAM,
+        MODE_FIXED,
+        MODE_1STPERSON,
+        MODE_FLYBY,
+        MODE_CAM_ON_A_STRING,
+        MODE_REACTION,
+        MODE_FOLLOW_PED_WITH_BIND,
+        MODE_CHRIS,
+        MODE_BEHINDBOAT,
+        MODE_PLAYER_FALLEN_WATER,
+        MODE_CAM_ON_TRAIN_ROOF,
+        MODE_CAM_RUNNING_SIDE_TRAIN,
+        MODE_BLOOD_ON_THE_TRACKS,
+        MODE_IM_THE_PASSENGER_WOOWOO,
+        MODE_SYPHON_CRIM_IN_FRONT,
+        MODE_PED_DEAD_BABY,
+        MODE_PILLOWS_PAPS,
+        MODE_LOOK_AT_CARS,
+        MODE_ARRESTCAM_ONE,
+        MODE_ARRESTCAM_TWO,
+        MODE_M16_1STPERSON,
+        MODE_SPECIAL_FIXED_FOR_SYPHON,
+        MODE_FIGHT_CAM,
+        MODE_TOP_DOWN_PED,
+        MODE_LIGHTHOUSE,
+        MODE_SNIPER_RUNABOUT,
+        MODE_ROCKETLAUNCHER_RUNABOUT,
+        MODE_1STPERSON_RUNABOUT,
+        MODE_M16_1STPERSON_RUNABOUT,
+        MODE_FIGHT_CAM_RUNABOUT,
+        MODE_EDITOR,
+        MODE_HELICANNON_1STPERSON,
+        MODE_CAMERA,
+        MODE_ATTACHCAM,
+        MODE_TWOPLAYER,
+        MODE_TWOPLAYER_IN_CAR_AND_SHOOTING,
+        MODE_TWOPLAYER_SEPARATE_CARS,
+        MODE_ROCKETLAUNCHER_HS,
+        MODE_ROCKETLAUNCHER_RUNABOUT_HS,
+        MODE_AIMWEAPON,
+        MODE_TWOPLAYER_SEPARATE_CARS_TOPDOWN,
+        MODE_AIMWEAPON_FROMCAR,
+        MODE_DW_HELI_CHASE,
+        MODE_DW_CAM_MAN,
+        MODE_DW_BIRDY,
+        MODE_DW_PLANE_SPOTTER,
+        MODE_DW_DOG_FIGHT,
+        MODE_DW_FISH,
+        MODE_DW_PLANECAM1,
+        MODE_DW_PLANECAM2,
+        MODE_DW_PLANECAM3,
+        MODE_AIMWEAPON_ATTACHED,
+    };
+    uint8 _pad0[0x10];  // 0x00: not declared yet
+    UInt32 m_uiFinishTime;  // 0x10
+    uint8 _pad14[0x7c];  // 0x14: not declared yet
+    float m_fTimeElapsedFloat;  // 0x90
+    uint8 _pad94[0x20];  // 0x94: not declared yet
+    float FOV;  // 0xb4
+    uint8 _padb8[0x90];  // 0xb8: not declared yet
+    CVector m_cvecTargetCoorsForFudgeInter;  // 0x148
+    uint8 _pad154[0x3c];  // 0x154: not declared yet
+    CVector Front;  // 0x190
+    CVector Source;  // 0x19c
+    CVector SourceBeforeLookBehind;  // 0x1a8
+    CVector Up;  // 0x1b4
+
+    void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
 
 class CCamera : public CPlaceable
 {
 public:
-    uint8 _pad18[0xd8];  // 0x18: not declared yet
+    uint8 _pad18[0x5];  // 0x18: not declared yet
+    bool m_bcutsceneFinished;  // 0x1d
+    uint8 _pad1e[0x15];  // 0x1e: not declared yet
+    bool8 m_bStartingSpline;  // 0x33
+    uint8 _pad34[0x9];  // 0x34: not declared yet
+    bool m_WideScreenOn;  // 0x3d
+    uint8 _pad3e[0x13];  // 0x3e: not declared yet
+    bool m_bFading;  // 0x51
+    uint8 _pad52[0x92];  // 0x52: not declared yet
+    float DistanceToWater;  // 0xe4
+    float HeightOfNearestWater;  // 0xe8
+    uint8 _padec[0x4];  // 0xec: not declared yet
     float LODDistMultiplier;  // 0xf0
-    uint8 _padf4[0x790];  // 0xf4: not declared yet
+    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 455), TakeControl's CamSwitchStyle
+    enum
+    {
+        TRANS_NONE,
+        TRANS_INTERPOLATION,
+        TRANS_JUMP_CUT,
+    };
+    float GenerationDistMultiplier;  // 0xf4
+    uint8 _padf8[0x48];  // 0xf8: not declared yet
+    float m_fPositionAlongSpline;  // 0x140
+    uint8 _pad144[0x740];  // 0x144: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
-    uint8 _pad890[0xd0];  // 0x890: not declared yet
+    uint8 _pad890[0xc4];  // 0x890: not declared yet
+    RwCamera *m_pRwCamera;  // 0x954
+    uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
-    uint8 _pad970[0x94];  // 0x970: not declared yet
-    // occlusion.cpp's CalcScreenCoors and COccluder::ProcessLineSegment read it
+    uint8 _pad970[0xa04 - 0x970];  // 0x970: not declared yet
     CMatrix m_viewMatrix;  // 0xa04
+    operator RwCamera *() { return m_pRwCamera; }
+    CVector *GetGameCamPosition();
+    void Init();
+    void Process();
+    void ProcessFade();
+    void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
+    void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
+    void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
     void RestoreWithJumpCut();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    bool IsSphereVisible(const CVector &Centre, float Radius);
+    void SetZoomValueCamStringScript(Int16 ZoomVal);
 };
 
 extern CCamera TheCamera;

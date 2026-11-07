@@ -2,11 +2,55 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
+
+class CPed;
+class CPlayerPed;
+class CVehicle;
+class CWeapon;
 
 class CGameLogic
 {
 public:
+    static UInt8 ActivePlayers;
+    static UInt8 GameState;
+    static UInt32 TimeOfLastEvent;
+    static bool bScriptCoopGameGoingOn;
+    static CVector SkipDestination;
+    static float SkipDestinationOrientation;
+    static Int32 SkipState;
+    static UInt32 SkipTimer;
+    static CVehicle *SkipVehicle;
+    static bool SkipToBeFinishedByScript;
+    static Int32 NumAfterDeathStartPoints;
+    static bool bLimitPlayerDistance;
+    static float MaxPlayerDistance;
+    static uint32 n2PlayerPedInFocus;
+    static uint32 nPrintFocusHelpTimer;
+    static uint32 nPrintFocusHelpCounter;
+    static CWeapon SavedWeaponSlots[13];
+    static void InitAtStartOfGame();
+    static void ForceDeathRestart();
+    static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
+    static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);
+    static Bool8 IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed);
+    static bool IsCoopGameGoingOn();
+    static bool IsScriptCoopGameGoingOn();
+    static void Remove2ndPlayerIfPresent();
+    static void SortOutStreamingAndMemory(const CVector &posn, float heading);
     static void PassTime(UInt32 GameMinutes);
-    static bool LaRiotsActiveHere();
+    static void SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
+                          bool bScriptToFinish);
+    static void ClearSkip(bool bLeaveAfterMission);
+    static bool SkipCanBeActivated();
+    static bool IsSkipWaitingForScriptToFadeIn();
+    static bool IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CVector TestPoint);
     static void SetPlayerWantedLevelForForbiddenTerritories(bool bAlways);
+    static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
+                                                      CVector *pVecToBarrier);
+    static Int32 FindCityClosestToPoint(CVector Point);
+    static bool LaRiotsActiveHere();
+    static void DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons);
+    static void StorePedsWeapons(CPed *pPed);
+    static void RestorePedsWeapons(CPed *pPed);
 };
