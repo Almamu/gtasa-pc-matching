@@ -1238,7 +1238,7 @@ public _ZN8CIniFile19CarNumberMultiplierE
 public unk_8cdf1c
 public unk_8cdf20
 public unk_8cdf21
-public frontend1TexNames
+public FrontEndFilenames
 public frontend2TexNames
 public frontend3TexNames
 public fronendpcTexNames
@@ -3641,7 +3641,7 @@ unk_8cdf20:
 db 01h
 unk_8cdf21:
 db 01h,00h,00h,00h,00h,00h,00h
-frontend1TexNames:
+FrontEndFilenames:
 dd offset aArrow
 dd offset aArrowa
 dd offset aRadio_playback

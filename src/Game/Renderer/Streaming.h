@@ -112,4 +112,7 @@ public:
     static bool Load();
     static Int32 ms_numModelsRequested;
     static void StartRenderEntities();
+    static void MakeSpaceFor(int32 size);
+    static void ImGonnaUseStreamingMemory();
+    static void IHaveUsedStreamingMemory();
 };

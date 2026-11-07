@@ -5,6 +5,7 @@
 #include "../Renderer/color.h"
 #include "../Core/controllerconfig.h"
 #include "../Core/Timer.h"
+#include "../Renderer/sprite2d.h"
 #include <rwcore.h>
 
 class CRect;
@@ -72,6 +73,38 @@ enum
     REDEFINE_ERROR_UNBOUND_GENERAL,
 };
 
+// FrontEndSprites's indices (Android's): PC loads them from four TXDs, frontend1 (to SPRITEI_MENU_BACKGROUND2),
+// frontend2 (to SPRITEI_MENU_BACKGROUND8_A), frontend3 (to SPRITEI_MOUSE_POINTER) and frontend_pc
+enum
+{
+    SPRITEI_MENU_ARROW,
+    SPRITEI_FE_RADIO_1,
+    SPRITEI_FE_RADIO_2,
+    SPRITEI_FE_RADIO_3,
+    SPRITEI_FE_RADIO_4,
+    SPRITEI_FE_RADIO_5,
+    SPRITEI_FE_RADIO_6,
+    SPRITEI_FE_RADIO_7,
+    SPRITEI_FE_RADIO_8,
+    SPRITEI_FE_RADIO_9,
+    SPRITEI_FE_RADIO_10,
+    SPRITEI_FE_RADIO_11,
+    SPRITEI_FE_RADIO_MP3,
+    SPRITEI_MENU_BACKGROUND2,
+    SPRITEI_MENU_BACKGROUND3,
+    SPRITEI_MENU_BACKGROUND4,
+    SPRITEI_MENU_BACKGROUND5,
+    SPRITEI_MENU_BACKGROUND6,
+    SPRITEI_MENU_BACKGROUND7,
+    SPRITEI_MENU_BACKGROUND8,
+    SPRITEI_MAP,
+    SPRITEI_MENU_BACKGROUND8_A,
+    SPRITEI_MENU_BACKGROUND8_B,
+    SPRITEI_MOUSE_POINTER,
+    SPRITEI_MOUSE_POINTER_CROSSHAIR,
+    SPRITEI_MAX_NUM,
+};
+
 // Android's members in Android's order, at the offsets PC's code uses (Frontend_PC.cpp). PC has members Android
 // doesn't (m_fieldNN) and lacks some of Android's mobile ones.
 class CMenuManager
@@ -110,7 +143,8 @@ public:
     Int32 CurrentOption;  // 0x54
     bool8 ExitToOS;  // 0x58
     bool8 DisplayingMap;  // 0x59: Android's name
-    uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
+    bool8 m_field5a;  // 0x5a
+    bool8 m_field5b;  // 0x5b: what Process passes ProcessStreaming
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
     uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
@@ -123,7 +157,9 @@ public:
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
     uint8 _pad79[0x84 - 0x79];  // 0x79: not declared yet
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
-    uint8 _pad85[0x8c - 0x85];  // 0x85: not declared yet
+    int8 m_previousLanguage;  // 0x85
+    uint8 _pad86[0x88 - 0x86];  // 0x86: not declared yet
+    LANGUAGE m_SystemLanguage;  // 0x88
     bool8 LoadedLanguage;  // 0x8c
     uint8 _pad8d[0x90 - 0x8d];  // 0x8d: not declared yet
     Int32 ListSelection;  // 0x90
@@ -154,13 +190,17 @@ public:
     Int32 WinMousePosY;  // 0xe4
     bool m_PrefsSavePhotosToGallery;  // 0xe8
     bool8 m_MainMenu;  // 0xe9
-    uint8 _padea;  // 0xea: not declared yet
+    uint8 CurrentPadInUse;  // 0xea
     bool8 bFrontEnd_ReloadObrTxtGxt;  // 0xeb
     void *m_fieldec;  // 0xec: CheckRedefineControlInput tests it with pControlEdit
     RwInt32 *pControlEdit;  // 0xf0
-    uint8 _padf4[0x15d - 0xf4];  // 0xf4: not declared yet
+    bool8 m_fieldf4;  // 0xf4: Initialise only goes back to the first screen when it's clear
+    CSprite2d FrontEndSprites[SPRITEI_MAX_NUM];  // 0xf8
+    bool8 TexturesLoaded;  // 0x15c
     Int8 CurrentScreen;  // 0x15d
-    uint8 _pad15e[0x161 - 0x15e];  // 0x15e: not declared yet
+    Int8 PreviousScreen;  // 0x15e
+    uint8 CurrentSelectedMissionPack;  // 0x15f
+    uint8 _pad160;  // 0x160: not declared yet
 
     struct MissionPackStruct
     {
@@ -193,6 +233,30 @@ public:
     bool8 JustExitedRedefine;  // 0x1b15
     int CurrentHelperMessage;  // 0x1b18
 
+    CMenuManager();
+    ~CMenuManager();
+    void Initialise();
+    void LoadAllTextures();
+    void SwapTexturesRound(bool8 loadMap);
+    void ScrollRadioStations(Int8 direction);
+    void SetFrontEndRenderStates();
+    bool8 HasLanguageChanged();
+    void ProcessStreaming(bool8 bLoadAllModels);
+    void SmallMessageScreen(const char *pMsg);
+    void PrintRadioIcons();
+    void PrintStats();
+    void PrintMap();
+    void PrintBrief();
+    Int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value,
+                        int seg_size);
+    void JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText);
+    void SwitchMenuOnAndOff();
+    void ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption);
+    void ProcessFileActions();
+    void DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align);
+    void DrawStandardMenus(bool8 DrawingCurrentScreen);
+    void DrawBackground();
+    void CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight);
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                     uint8 background);
     void DrawFrontEnd();
