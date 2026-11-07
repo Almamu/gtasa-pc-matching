@@ -3,7 +3,11 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/Camera.h"
+#include "../Core/General.h"
+#include "../Core/Pad.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
@@ -13,6 +17,9 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Maths/matrix.h"
 #include "../Renderer/HierarchyIds.h"
+#include "../Renderer/Streaming.h"
+#include "../Peds/PlayerPed.h"
+#include "TaskAttack.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../Weapons/WeaponInfo.h"
 
@@ -200,3 +207,240 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     DestroyFxSystem();
     return true;
 }
+
+#ifdef NONMATCHING
+// cl inlines CGeneral::GetRandomNumberInRange(0, 4) (weighted 49 against inlT 74, the same with the loop written as a
+// while or a goto, or the condition split into nested ifs), where the original calls its copy at 407180 (random). With
+// the call kept out of line everything else matches.
+void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
+{
+    CAnimBlendAssociation *pAnim;
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+
+    if (CWorld::Players[0].pPed && CWorld::Players[1].pPed)
+        return;
+
+    if (TheCamera.m_WideScreenOn || pPlayerPed->m_nPedFlags.bIsDucking || pPlayerPed->m_nPedFlags.bUsingMobilePhone ||
+        pPlayerPed->GetPedIntelligence()->GetTaskHold(false) || pPad->IsDisabled() ||
+        pPlayerPed->GetMoveState() > PEDMOVE_STILL ||
+        (pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_PED && pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_FAT_PED &&
+         pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
+        pPad->SetInputOccured();
+
+    int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};
+    static int32 timeLastIdlePlayed = 0;
+    static int32 lastIdlePlayed = -1;
+    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[m_nPlayerIdlesAnimBlock];
+    bool bFoundAnim;
+    int32 howLongAgo = pPad->InputHowLongAgo();
+
+    if (howLongAgo > 10000)
+    {
+        CStreaming::RequestAnimations(m_nPlayerIdlesAnimBlock, STRFLAG_DONTDELETE);
+        if (pAnimBlock->m_loaded)
+        {
+            bFoundAnim = false;
+            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
+                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            {
+                CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
+                int32 index = pHier - CAnimManager::ms_aAnimations;
+                if (index >= pAnimBlock->m_animIndex && index < pAnimBlock->m_animIndex + pAnimBlock->m_numAnims)
+                {
+                    bFoundAnim = true;
+                    break;
+                }
+            }
+            if (!bFoundAnim)
+            {
+                if (!pPlayerPed->m_nPedFlags.bIsLooking && !pPlayerPed->m_nPedFlags.bIsRestoringLook &&
+                    howLongAgo - timeLastIdlePlayed > 20000)
+                {
+                int32 anim;
+                do
+                {
+                    anim = CGeneral::GetRandomNumberInRange(0, 4);
+                } while (lastIdlePlayed == anim);
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
+                                                     (AssocGroupId)aIdleAnims[anim][1],
+                                                     (AnimationId)aIdleAnims[anim][0], 8.0f);
+                pAnim->SetFlag(ASSOC_IDLE);
+                timeLastIdlePlayed = howLongAgo;
+                lastIdlePlayed = anim;
+                // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
+                if (CStats::GetStatValue(303) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
+                    pPlayerPed->Say(336, 0, 0.2f, 0, 0, 0);
+                }
+            }
+        }
+    }
+    else
+    {
+        if (pAnimBlock->m_loaded)
+        {
+            CStreaming::SetAnimationsAreDeletable(m_nPlayerIdlesAnimBlock);
+            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
+                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            {
+                if (pAnim->IsFlagSet(ASSOC_IDLE))
+                    pAnim->SetBlendDelta(-8.0f);
+            }
+        }
+        timeLastIdlePlayed = 0;
+    }
+}
+#endif
+
+bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
+{
+    CPlayerPed *pPlayerPed = (CPlayerPed *)pPed;
+    if (pPlayerPed->GetPadFromPlayer())
+    {
+        bool bWasMoving = pPlayerPed->GetMoveState() >= PEDMOVE_WALK;
+        if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW &&
+            pPlayerPed->GetPedIntelligence()->GetTaskFighting() &&
+            pPlayerPed->GetPedIntelligence()->GetTaskFighting()->GetCurrentMove() == MATTACK_MOVING)
+            bWasMoving = true;
+
+        pPlayerPed->SetMoveState(PEDMOVE_STILL);
+
+        if (pPlayerPed->m_nPedFlags.bIsDucking)
+            PlayerControlDucked(pPlayerPed);
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskFighting() && !bWasMoving)
+            PlayerControlFighter(pPlayerPed);
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
+                 pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() &&
+                 !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+            PlayerControlZeldaWeapon(pPlayerPed);
+        else
+            PlayerControlZelda(pPlayerPed, false);
+
+        ProcessPlayerWeapon(pPlayerPed);
+    }
+    m_nLastFrameProcessed = CTimer::m_FrameCounter;
+    return false;
+}
+
+#ifdef NONMATCHING
+// The original keeps 0 in ebp from the top (`xor ebp, ebp; cmp eax, ebp` for m_pClimbEnt, and `push ebp` for the
+// damage event's NULLs and falses), where cl uses immediates; the rest is the same code. Android returns from each
+// branch: the original shares the inlined DestroyFxSystem and its `mov al, bl` between the first two, as here.
+bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
+{
+    if (m_pClimbEnt)
+    {
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+    }
+    else if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
+    {
+        CAnimBlendAssociation *pAnim = NULL;
+        if (m_nSwimAnim != ANIM_STD_NUM)
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        AnimationId nAddAnimId = ANIM_STD_IDLE;
+        if (pAnim)
+        {
+            if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
+                pAnim->SetFlag(ASSOC_FADEOUTWHENDONE);
+            else
+                pAnim->SetBlendDelta(-4.0f);
+
+            if (m_nSwimAnim == ANIM_SWIM_BREAST)
+            {
+                pPed->m_eMoveStateAnim = PEDMOVE_WALK;
+                pPed->m_eMoveState = PEDMOVE_WALK;
+                nAddAnimId = ANIM_STD_WALK;
+            }
+            else if (m_nSwimAnim == ANIM_SWIM_CRAWL)
+            {
+                pPed->m_eMoveStateAnim = PEDMOVE_RUN;
+                pPed->m_eMoveState = PEDMOVE_RUN;
+                nAddAnimId = ANIM_STD_RUN;
+            }
+        }
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
+        pPed->RestoreHeadingRate();
+    }
+    else
+    {
+    pPed->m_nPedFlags.bIsInTheAir = false;
+
+    if (pPed->IsPlayer())
+    {
+        if (m_nSwimTimer > 0 && m_nSwimState != SWIM_UNDERWATER)
+        {
+            ProcessControlAI(pPed);
+            if (m_nSwimTimer > CTimer::GetTimeElapsedInMilliseconds())
+                m_nSwimTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            else
+                m_nSwimTimer = 0;
+            pPed->GetPlayerData()->m_moveBlendRatio = (m_vecTargetPos - pPed->GetPosition()).Magnitude2D();
+            if (pPed->GetPlayerData()->m_moveBlendRatio < 0.5f)
+            {
+                pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                             4.0f);
+                pPed->RestoreHeadingRate();
+                DestroyFxSystem();
+                return true;
+            }
+            if (pPed->GetPlayerData()->m_moveBlendRatio > 1.0)
+                pPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
+        }
+        else
+        {
+            ProcessControlInput((CPlayerPed *)pPed);
+            m_nSwimTimer = 0;
+        }
+
+        bool bUnderWater = false;
+        float fUseBreathRate = 1.0f;
+        if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            bUnderWater = true;
+            CAnimBlendAssociation *pAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_UWATER);
+            if (pAnim)
+                fUseBreathRate = 1.0f + pAnim->GetSpeed() * pAnim->GetBlendAmount();
+        }
+        ((CPlayerPed *)pPed)->HandlePlayerBreath(bUnderWater, fUseBreathRate);
+
+        // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
+        if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
+            pPed->GetPlayerData()->m_fBreath < CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f)
+            pPed->Say(356, 0, 1.0f, 0, 0, 0);
+
+        pPed->SetMoveState(PEDMOVE_NONE);
+    }
+    else
+    {
+        ProcessControlAI(pPed);
+        if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            CPedDamageResponseCalculator damageResponseCalculator(NULL, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING,
+                                                                  PED_SPHERE_CHEST, false);
+            CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, 0, false,
+                               pPed->m_nPedFlags.bInVehicle);
+            if (event.AffectsPed(pPed))
+                damageResponseCalculator.ComputeDamageResponse(pPed, event.GetDamageResponseData(), true);
+            else
+                event.GetDamageResponseData().SetDamageCalculated();
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+
+    ProcessSwimAnims(pPed);
+    ProcessSwimmingResistance(pPed);
+    ProcessEffects(pPed);
+    return false;
+    }
+    DestroyFxSystem();
+    return true;
+}
+#endif

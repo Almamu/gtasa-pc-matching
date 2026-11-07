@@ -115,12 +115,29 @@ class CPad
 public:
     CControllerState NewState;  // 0x00
     CControllerState OldState;  // 0x30
-    uint8 _pad60[0x78 - 0x60];  // 0x60: not declared yet
+    int16 SteeringLeftRightBuffer[10];  // 0x60
+    Int32 DrunkDrivingBufferUsed;  // 0x74
     CControllerState PCTempKeyState;  // 0x78
     CControllerState PCTempJoyState;  // 0xa8
     CControllerState PCTempMouseState;  // 0xd8
-    uint8 _pad108[6];  // 0x108: not declared yet
+    UInt8 Phase;  // 0x108
+    UInt16 Mode;  // 0x10a
+    Int16 ShakeDur;  // 0x10c
     UInt16 DisablePlayerControls;  // 0x10e
+    UInt8 ShakeFreq;  // 0x110
+    uint8 _pad111[0x119 - 0x111];  // 0x111: not declared yet
+    Bool8 bDisablePlayerEnterCar;  // 0x119
+    Bool8 bDisablePlayerDuck;  // 0x11a
+    Bool8 bDisablePlayerFireWeapon;  // 0x11b
+    Bool8 bDisablePlayerFireWeaponWithL1;  // 0x11c
+    Bool8 bDisablePlayerCycleWeapon;  // 0x11d
+    Bool8 bDisablePlayerJump;  // 0x11e
+    Bool8 bDisablePlayerDisplayVitalStats;  // 0x11f
+    UInt32 LastTimeTouched;  // 0x120
+    int32 AverageWeapon;  // 0x124
+    int32 AverageEntries;  // 0x128
+    UInt32 NoShakeBeforeThis;  // 0x12c
+    UInt8 NoShakeFreq;  // 0x130
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
     static CKeyboardState TempKeyState;
@@ -156,6 +173,10 @@ public:
     static void UpdatePads();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
+    // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
+    // calls)
+    UInt32 InputHowLongAgo();
+    void SetInputOccured();
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }

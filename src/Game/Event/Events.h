@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 
 class CEntity;
@@ -89,6 +90,20 @@ public:
     bool m_bInstantKill;
     bool m_bDamageCalculated;
     bool m_bAffectsPed;
+    void SetDamageCalculated() { m_bDamageCalculated = true; }
+};
+
+class CPedDamageResponseCalculator
+{
+    const CEntity *m_pInflictor;
+    float m_fRawDamage;
+    ePedPieceTypes m_eHitZone;
+    eWeaponType m_eWeaponUsed;
+    bool m_bJumpedOutOfMovingCar;
+public:
+    CPedDamageResponseCalculator(const CEntity *, const float, const eWeaponType, const ePedPieceTypes, const bool);
+    ~CPedDamageResponseCalculator();
+    void ComputeDamageResponse(CPed *pVictim, CPedDamageResponse &damageResponse, const bool bTriggerPainAudio);
 };
 
 class CEventDamage : public CEventEditableResponse
@@ -106,6 +121,14 @@ class CEventDamage : public CEventEditableResponse
     uint8 _pad26[0x38 - 0x26];  // 0x26: m_nAnimGroup to m_fAnimPlaySpeed, not declared yet
     CPedDamageResponse m_pedDamageResponse;  // 0x38
 public:
+    CEventDamage(CEntity *, const uint32, const eWeaponType, const ePedPieceTypes, const uint8, const bool, const bool);
+    virtual ~CEventDamage();  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual CEvent *CloneEditable() const;  // vtable 16
+    CPedDamageResponse &GetDamageResponseData() { return m_pedDamageResponse; }
     bool GetIsStealthMode() const { return m_bStealthMode; }
     bool HasKilledPed() const { return m_pedDamageResponse.m_bKilled && m_bWitnessedFirstHand; }
     eWeaponType GetWeaponUsed() const { return m_eWeaponUsed; }
