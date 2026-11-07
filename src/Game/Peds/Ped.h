@@ -268,7 +268,8 @@ private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
-    uint8 _pad538[0x8];  // 0x538: not declared yet
+    eMoveState m_eMoveStateAnim;  // 0x538
+    uint8 _pad53c[0x4];  // 0x53c: not declared yet
     float m_nHealth;  // 0x540
     uint8 _pad544[0x4];  // 0x544: not declared yet
     float m_nArmour;  // 0x548
@@ -331,6 +332,7 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void ClearAll();
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);
