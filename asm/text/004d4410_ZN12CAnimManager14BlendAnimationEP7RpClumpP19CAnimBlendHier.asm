@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Znwj:near
 extern _eh_handler_4d4410:near
 extern dummy_4CEB70:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern fOne:byte
 extern fZero:byte
 extern sub_4cea50:near
@@ -38,7 +38,7 @@ mov eax, dword ptr fs:[0]
 push eax
 mov dword ptr fs:[0], esp
 sub esp, 0Ch
-mov eax, dword ptr ds:[dwClumpAnimExtOffset]
+mov eax, dword ptr ds:[ClumpOffset]
 mov ecx, dword ptr [esp + 01Ch]
 push ebx
 mov ebx, dword ptr [esp + 028h]

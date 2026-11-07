@@ -1,0 +1,13 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6f4f30,src/Game/Vehicles/handlingMgr.cpp,?FindExactWord@cHandlingDataMgr@@AAEHPAD0HH@Z,nonmatching,112,90,,,,
+6f4fa0,src/Game/Vehicles/handlingMgr.cpp,??0tHandlingData@@QAE@XZ,matching,16,90,,,,
+6f4fb0,src/Game/Vehicles/handlingMgr.cpp,??0tFlyingHandlingData@@QAE@XZ,matching,16,90,,,,
+6f4fc0,src/Game/Vehicles/handlingMgr.cpp,??0tBoatHandlingData@@QAE@XZ,matching,16,90,,,,
+6f4fd0,src/Game/Vehicles/handlingMgr.cpp,?GetHandlingId@cHandlingDataMgr@@QAEHPBD@Z,matching,64,90,,,,
+6f5010,src/Game/Vehicles/handlingMgr.cpp,?ConvertDataToWorldUnits@cHandlingDataMgr@@AAEXPAUtHandlingData@@@Z,matching,112,90,,,,
+6f5080,src/Game/Vehicles/handlingMgr.cpp,?ConvertDataToGameUnits@cHandlingDataMgr@@AAEXPAUtHandlingData@@@Z,matching,448,90,,,,
+6f5240,src/Game/Vehicles/handlingMgr.cpp,?ConvertBikeDataToWorldUnits@cHandlingDataMgr@@QAEXPAUtBikeHandlingData@@@Z,matching,80,90,,,,
+6f5290,src/Game/Vehicles/handlingMgr.cpp,?ConvertBikeDataToGameUnits@cHandlingDataMgr@@QAEXPAUtBikeHandlingData@@@Z,matching,64,90,,,,
+6f52d0,src/Game/Vehicles/handlingMgr.cpp,?GetFlyingPointer@cHandlingDataMgr@@QAEPAUtFlyingHandlingData@@E@Z,nonmatching,48,90,,,,
+6f5300,src/Game/Vehicles/handlingMgr.cpp,?GetBoatPointer@cHandlingDataMgr@@QAEPAUtBoatHandlingData@@E@Z,matching,48,90,,,,
+6f5330,src/Game/Vehicles/handlingMgr.cpp,??0cHandlingDataMgr@@QAE@XZ,matching,64,90,,,,
