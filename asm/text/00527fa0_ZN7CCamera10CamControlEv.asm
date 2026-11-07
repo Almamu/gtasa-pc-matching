@@ -8,7 +8,7 @@ extern CCullZone__getCenterPoint:near
 extern CGarage__IsPointInAGarageCameraZone:near
 extern CGarages__CameraShouldBeOutside:near
 extern CPlaceable__GetMatrix:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CVector__Add:near
 extern CVector__Magnitude:near
 extern CVector__Scale:near
@@ -3700,7 +3700,7 @@ fpatan
 jmp short loc_52a892
 loc_52a88b:
 mov ecx, edi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 loc_52a892:
 fsub dword ptr ds:[unk_858fe4]
 fld dword ptr [ebp + 0230h]
@@ -3909,7 +3909,7 @@ mov edi, dword ptr [esi + 0958h]
 test dword ptr [edi + 046Ch], 04000000h
 jne near ptr loc_52abc5
 mov ecx, edi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[unk_858fe4]
 movzx ecx, byte ptr [esi + 059h]
 imul ecx, ecx, 0238h

@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern AudioEngine:byte
 extern CAudio__playEventAudioAtObject:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern _Pi:byte
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
@@ -610,7 +610,7 @@ add esp, 4
 test ah, 040h
 je near ptr loc_5480dd
 mov ecx, esi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fld dword ptr ds:[_Pi]
 fadd st(0), st(1)
 fcomp dword ptr [esp + 0Ch]

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CVector__Add:near
 extern CVector__Scale_0:near
 extern CVector__Scale_1:near
@@ -972,7 +972,7 @@ fld dword ptr [esp + 038h]
 mov ecx, ebx
 fpatan
 fstp dword ptr [esp + 038h]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsubr dword ptr [esp + 038h]
 fcom dword ptr ds:[_Pi]
 fnstsw ax

@@ -7,7 +7,7 @@ extern AudioEngine:byte
 extern CEntity__updateRwMatrix:near
 extern CHud__HelpMessageShown:near
 extern CPad__GetLastTouched:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CPlaceable__SetPositionVector:near
 extern CVector__Add:near
 extern CVector__Scale_0:near
@@ -1512,7 +1512,7 @@ mov dword ptr ds:[unk_96a9b4], eax
 call near ptr _Z13FindPlayerPedi
 add esp, 01Ch
 mov ecx, eax
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fstp dword ptr ds:[_ZN10CGameLogic20f2PlayerStartHeadingE]
 db 0E9h,06Bh,04h,00h,00h ; jmp 0x4586fd
 loc_458292:
