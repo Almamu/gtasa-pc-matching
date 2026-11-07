@@ -232,7 +232,9 @@ public:
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
+    void Restore();
     void RestoreWithJumpCut();
+    Bool8 GetFading();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void DrawBordersForWideScreen();
     Int32 GetFadeStage();

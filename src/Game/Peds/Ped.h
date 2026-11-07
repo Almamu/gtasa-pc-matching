@@ -336,6 +336,7 @@ public:
     virtual bool Save();  // vtable 24
     virtual bool Load();  // vtable 25
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
+    void SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
