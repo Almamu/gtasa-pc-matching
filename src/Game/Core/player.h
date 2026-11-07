@@ -56,6 +56,12 @@ public:
     AssocGroupId m_MeleeWeaponAnimReferencedExtra;  // 0x4c
     uint8 _pad50[0x34];  // 0x50: not declared yet
     bool m_bPlayerSprintDisabled;  // 0x84
+    bool m_bDontAllowWeaponChange;  // 0x85
+    bool m_bForceInteriorLighting;  // 0x86
+    UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
+    UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
+    int8 m_wetness;  // 0x8c
+    bool8 m_playersGangActive;  // 0x8d
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors

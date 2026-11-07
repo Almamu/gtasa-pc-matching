@@ -389,6 +389,9 @@ public:
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
+    void UpdateStatEnteringVehicle();
+    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void SetPedPositionInCar();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
