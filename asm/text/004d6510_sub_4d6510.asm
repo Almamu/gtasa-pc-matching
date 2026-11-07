@@ -9,7 +9,7 @@ extern _Z14GetFirstAtomicP7RpClump:near
 extern _Z29GetAnimHierarchyFromSkinClumpP7RpClump:near
 extern _ZN19CAnimBlendClumpData12ForAllFramesEPFvP18AnimBlendFrameDataPvES2_:near
 extern dummy_4D6500:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4cf140:near
 extern sub_4d5f50:near
 extern sub_735360:near
@@ -28,7 +28,7 @@ mov ebx, eax
 push edi
 push ebx
 call near ptr sub_4d5f50
-mov eax, dword ptr ds:[dwClumpAnimExtOffset]
+mov eax, dword ptr ds:[ClumpOffset]
 mov esi, dword ptr [eax + ebx*1]
 push ebx
 mov dword ptr [esp + 024h], esi

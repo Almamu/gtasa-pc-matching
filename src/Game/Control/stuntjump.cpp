@@ -1,0 +1,291 @@
+#include <new>
+#include "stuntjump.h"
+#include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Core/Camera.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+
+class CAudioEngine
+{
+public:
+    void ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
+};
+
+extern CAudioEngine AudioEngine;
+
+class CHud
+{
+public:
+    // PC's has no label argument or delay, as the label here shows
+    static void SetHelpMessage(GxtChar *pHelpMsg, bool bQuick, bool bDisplayForever, bool bAddToBrief);
+};
+
+class CMessages
+{
+public:
+    static void AddBigMessageQ(GxtChar *pText, UInt32 Duration, UInt16 Row);
+    static void AddBigMessageWithNumber(GxtChar *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert, Int32 NumToInsert2,
+                                        Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6);
+};
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+class CText
+{
+public:
+    GxtChar *Get(const char *key);
+};
+
+extern CText TheText;
+
+CStuntJumpPool *CStuntJumpManager::mp_poolStuntJumps;
+CStuntJump *CStuntJumpManager::mp_Active;
+bool CStuntJumpManager::m_bActive;
+bool CStuntJumpManager::m_bHitReward;
+int32 CStuntJumpManager::m_iTimer;
+CStuntJumpManager::JumpState CStuntJumpManager::m_jumpState;
+int32 CStuntJumpManager::m_iNumJumps;
+int32 CStuntJumpManager::m_iNumCompleted;
+
+bool CBoundBox::IsPointWithin(const CVector &vecTest)
+{
+    if (vecTest.x >= m_vecMin.x && vecTest.y >= m_vecMin.y && vecTest.z >= m_vecMin.z && vecTest.x <= m_vecMax.x &&
+        vecTest.y <= m_vecMax.y && vecTest.z <= m_vecMax.z)
+    {
+        return true;
+    }
+
+    return false;
+}
+
+#ifdef NONMATCHING
+// Only one encoding differs: the original stores new's result with mov [esp], eax (89 04 24), with no displacement, and this
+// compiles to the four-byte 89 44 24 00. Android's form otherwise. CColStore::Initialise, CPools::Initialise and
+// CQuadTreeNode::InitPool have the same store.
+void CStuntJumpManager::Init()
+{
+    mp_poolStuntJumps = new CStuntJumpPool(NUM_STUNT_JUMPS, "Stunt Jumps");
+    m_bActive = true;
+}
+#endif
+
+void CStuntJumpManager::Shutdown()
+{
+    delete mp_poolStuntJumps;
+    mp_poolStuntJumps = NULL;
+}
+
+void CStuntJumpManager::ShutdownForRestart()
+{
+    mp_poolStuntJumps->Empty();
+
+    mp_Active = NULL;
+    m_bHitReward = false;
+    m_iTimer = 0;
+    m_jumpState = JUMP_INACTIVE;
+    m_iNumJumps = 0;
+    m_iNumCompleted = 0;
+}
+
+void CStuntJumpManager::Update()
+{
+    if (mp_poolStuntJumps == NULL || CReplay::Mode == 1)
+        return;
+
+    CPed *pPlayerPed = FindPlayerPed(-1);
+    CVehicle *pVehicle = pPlayerPed->m_pMyVehicle;
+    CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
+
+    switch (m_jumpState)
+    {
+    case JUMP_INACTIVE:
+    {
+        if (!m_bActive)
+            return;
+
+        if (pPlayerInfo->PlayerState != 0)
+            return;
+
+        if (!pPlayerPed->m_nPedFlags.bInVehicle || pVehicle == NULL)
+            return;
+
+        if (pVehicle->GetVehicleAppearance() == APR_BOAT)
+            return;
+
+        if (pVehicle->pDriver != pPlayerPed)
+            return;
+
+        if (pVehicle->GetVehicleAppearance() == APR_PLANE || pVehicle->GetVehicleAppearance() == APR_HELI)
+            return;
+
+        if (pVehicle->m_nNoOfCollisionRecords != 0)
+            return;
+
+        float fCarSpeed = pVehicle->m_vecMoveSpeed.Magnitude() * 50.0f;
+
+        if (fCarSpeed < 20.0f)
+            return;
+
+        for (int32 i = 0; i < NUM_STUNT_JUMPS; i++)
+        {
+            if (!mp_poolStuntJumps->GetIsFree(i))
+            {
+                CStuntJump *p_stuntJump = mp_poolStuntJumps->GetSlot(i);
+
+                if (p_stuntJump->m_bbStart.IsPointWithin(pVehicle->GetPosition()))
+                {
+                    m_jumpState = JUMP_JUMPING;
+                    mp_Active = p_stuntJump;
+                    m_iTimer = 0;
+                    m_bHitReward = false;
+
+                    if (!p_stuntJump->m_bFound)
+                    {
+                        p_stuntJump->m_bFound = true;
+                        CStats::IncrementStat(144, 1.0f);
+                    }
+
+                    CTimer::SetTimeScale(0.3f);
+                    TheCamera.SetCamPositionForFixedMode(mp_Active->m_vecCamera, CVector(0.0f, 0.0f, 0.0f));
+                    TheCamera.TakeControl(pVehicle, 15, 2, 1);
+                }
+            }
+        }
+        break;
+    }
+    case JUMP_JUMPING:
+    {
+        if (mp_Active == NULL)
+        {
+            m_jumpState = JUMP_INACTIVE;
+            return;
+        }
+
+        bool bRestore = false;
+
+        if (pVehicle->m_nNoOfCollisionRecords != 0 && m_iTimer >= 100)
+        {
+            bRestore = true;
+        }
+        else
+        {
+            if (pPlayerInfo->PlayerState != 0)
+                bRestore = true;
+
+            if (!pPlayerPed->m_nPedFlags.bInVehicle)
+                bRestore = true;
+
+            if (pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_nVehicleFlags.bIsDrowning ||
+                pVehicle->m_nPhysicalFlags.bIsInWater)
+                bRestore = true;
+
+            if (mp_Active->m_bbEnd.IsPointWithin(pVehicle->GetPosition()))
+                m_bHitReward = true;
+        }
+
+        if (bRestore)
+        {
+            m_jumpState = JUMP_LANDED;
+            m_iTimer = 0;
+        }
+
+        Int32 OldTimer = m_iTimer;
+        m_iTimer += CTimer::GetTimeElapsedInMilliseconds();
+
+        if (m_iTimer > 1000 && OldTimer <= 1000 && FindPlayerVehicle(-1, false))
+        {
+            CPed *pPassenger = FindPlayerVehicle(-1, false)->GetRandomPassenger();
+            if (pPassenger)
+                pPassenger->Say(37, 0, 1.0f, false, false, false);
+        }
+        break;
+    }
+    case JUMP_LANDED:
+    {
+        m_iTimer += CTimer::GetTimeElapsedInMilliseconds();
+
+        if (m_iTimer < 300)
+            return;
+
+        CTimer::SetTimeScale(1.0f);
+        TheCamera.RestoreWithJumpCut();
+
+        if (m_bHitReward && !mp_Active->m_bPassed)
+        {
+            mp_Active->m_bPassed = true;
+            m_iNumCompleted++;
+
+            int32 iScore;
+            CStats::IncrementStat(145, 1.0f);
+
+            if (m_iNumCompleted == m_iNumJumps)
+                iScore = 10000;
+            else
+                iScore = mp_Active->m_iScore;
+
+            pPlayerInfo->Score += iScore;
+
+            AudioEngine.ReportFrontendAudioEvent((tAudioEvent)43, 0.0f, 1.0f);
+
+            GxtChar *pString = TheText.Get("USJ");
+            if (pString)
+                CMessages::AddBigMessageQ(pString, 5000, 4);
+
+            if (m_iNumCompleted == m_iNumJumps)
+            {
+                pString = TheText.Get("USJ_ALL");
+                if (pString)
+                    CHud::SetHelpMessage(pString, false, false, false);
+            }
+
+            pString = TheText.Get("REWARD");
+            if (pString)
+                CMessages::AddBigMessageWithNumber(pString, 6000, 5, iScore, -1, -1, -1, -1, -1);
+        }
+
+        m_jumpState = JUMP_INACTIVE;
+        mp_Active = NULL;
+        break;
+    }
+    }
+}
+
+void CStuntJumpManager::Render()
+{
+}
+
+int32 CStuntJumpManager::AddOne(const CBoundBox &r_bbStart, const CBoundBox &r_bbEnd, const CVector &r_vecCamera,
+                                int32 iScore)
+{
+    CStuntJump *p_newStuntJump = NULL;
+
+    if (mp_poolStuntJumps)
+        p_newStuntJump = mp_poolStuntJumps->New();
+
+    if (p_newStuntJump == NULL)
+        return -1;
+
+    p_newStuntJump->m_bbStart = r_bbStart;
+    p_newStuntJump->m_bbEnd = r_bbEnd;
+    p_newStuntJump->m_vecCamera = r_vecCamera;
+    p_newStuntJump->m_iScore = iScore;
+    p_newStuntJump->m_bPassed = false;
+    p_newStuntJump->m_bFound = false;
+
+    m_iNumJumps++;
+
+    return mp_poolStuntJumps->GetJustIndex(p_newStuntJump);
+}
+
+void CStuntJumpManager::SetActive(bool bNewState)
+{
+    m_bActive = bNewState;
+}

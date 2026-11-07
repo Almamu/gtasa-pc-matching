@@ -23,7 +23,7 @@ extern _eh_handler_5b1e00:near
 extern a7:byte
 extern a8:byte
 extern a9:byte
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern fOne:byte
 extern g_realTimeShadowMan:byte
 extern unk_858b1c:byte
@@ -116,7 +116,7 @@ test al, al
 je short loc_5b1f26
 push edi
 call near ptr _Z14GetFirstAtomicP7RpClump
-mov edx, dword ptr ds:[dwClumpAnimExtOffset]
+mov edx, dword ptr ds:[ClumpOffset]
 mov ecx, dword ptr [edx + edi*1]
 mov edx, dword ptr [ecx + 010h]
 mov ecx, dword ptr [edx + 010h]

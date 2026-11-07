@@ -8,7 +8,9 @@
 #include "../Core/Physical.h"
 #include "../Weapons/Weapon.h"
 
+class CPedIntelligence;
 class CPlayerPedData;
+class CVector2D;
 class CVehicle;
 
 enum ePedState
@@ -274,6 +276,8 @@ public:
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
     bool IsPedInControl();
+    bool IsPointerValid();
+    int32 GetLocalDirection(const CVector2D &dir);
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }

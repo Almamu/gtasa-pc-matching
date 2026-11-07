@@ -9,6 +9,7 @@ class CGeneral
 public:
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
+    static bool GetRandomTrueFalse() { return GetRandomNumber() < RAND_MAX / 2; }
     // from this binary: its callers subtract from min, and multiply by min - max, where Android adds
     static float GetRandomNumberInRange(float min, float max)
     {
