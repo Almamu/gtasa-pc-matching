@@ -25,6 +25,7 @@ name,label
 ??1CEventLeanOnVehicle@@UAE@XZ,_CEvent_86F878__destructor
 ??1CEventPassObject@@UAE@XZ,_CEvent_86F8B8__destructor
 ??1CTaskSimpleGoTo@@UAE@XZ,CTask_86FD1C__destructor
+??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@6B@,__vt__CTask_86FBB4
 ??_7CEntitySeekPosCalculatorXYOffset@@6B@,unk_86f8f8
 ??_7CEventLeanOnVehicle@@6B@,_vmt_CEvent_86F878
@@ -52,6 +53,7 @@ name,label
 ??_C@_07MEBFENHN@PROS_06?$AA@,aPros_06
 ??_C@_07PGCDCPPP@PROS_04?$AA@,aPros_04
 ??_C@_0BA@FALKIJOH@TaskSignalAtPed?$AA@,aTasksignalatped
+??_C@_0BB@CHIOJDIM@TaskGangFollower?$AA@,aTaskgangfollowe
 ??_C@_0BH@FMKPHABD@CTaskComplexPassObject?$AA@,aCtaskcomplexpas
 ??_C@_0L@PLNBAGCG@TaskProzzy?$AA@,aTaskprozzy
 ??_C@_0P@ENCOACNJ@TaskStareAtPed?$AA@,aTaskstareatped
@@ -154,6 +156,7 @@ name,label
 ?GetEventType@CEventPassObject@@UBEHXZ,dummy_65DD50
 ?GetLifeTime@CEventLeanOnVehicle@@UBEHXZ,dummy_65DB60
 ?GetLifeTime@CEventPassObject@@UBEHXZ,dummy_65DD60
+?GetMoveStateFromGoToTask@CPedIntelligence@@QBEHXZ,sub_601d70
 ?GetPositionToOpenCarDoor@CCarEnterExit@@SA?AVCVector@@ABVCVehicle@@H@Z,sub_64e740
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSpareHasslePosId@CVehicle@@QAEHXZ,sub_6d3ae0
@@ -196,6 +199,7 @@ name,label
 ?MakeAbortable@CTaskSimpleCarDrive@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN19CTaskSimpleCarDrive13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleDoHandSignal@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86FA68__m18
 ?MakeAbortable@CTaskSimpleGoToPointFine@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86F964__m18
+?Max@CMaths@@SAMMM@Z,_max_0
 ?PlayAnim@CTaskSimpleHoldEntity@@QAEXW4AnimationId@@W4AssocGroupId@@@Z,dummy_691720
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
@@ -210,8 +214,10 @@ name,label
 ?ScanForStuff@CTaskComplexGangLeader@@UAEXPAVCPed@@@Z,CTask_86F8FC__m2C
 ?SetDefaultTaskAllocatorType@CPedGroupIntelligence@@QAEXH@Z,_ZN21CPedGroupIntelligence27SetDefaultTaskAllocatorTypeEi
 ?SetHasslePosId@CVehicle@@QAEXH_N@Z,dummy_6D3B30
+?SetMoveAnimSpeed@CPed@@QAEXPAVCAnimBlendAssociation@@@Z,sub_5dec10
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetPedPosition@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,_ZN19CTaskSimpleCarDrive14SetPedPositionEP4CPed
+?SetTarget@CTaskSimpleGoTo@@QAEXABVCVector@@M_N@Z,sub_645700
 ?SetUpIK@CTaskSimpleGoTo@@IAEXPAVCPed@@@Z,sub_667ad0
 ?ShouldLoadGangAnims@CTaskComplexGangLeader@@SAEXZ,sub_65e7f0
 ?StopPlayingHandSignal@CPed@@QAEXXZ,sub_5e0480
@@ -223,6 +229,7 @@ name,label
 ?miCjBearBottle@@3GA,_miCjBearBottle
 ?miCjCiggy@@3GA,_miCjCiggy
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
+?ms_fDistFromLeaderCanStopSqr@CTaskComplexGangFollower@@2MB,unk_86f82c
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,unk_86fc30
 ?ms_fFollowNodeThresholdHeightChange@CTaskComplexFollowNodeRoute@@2MB,unk_86fca8
@@ -260,6 +267,7 @@ __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3c23d70a,unk_858c58
 __real@3c23d70b,unk_86cd7c
+__real@3c4ccccd,unk_85a5c4
 __real@3ca3d70a,unk_858b38
 __real@3d23d70b,unk_863244
 __real@3d888889,unk_863e0c
