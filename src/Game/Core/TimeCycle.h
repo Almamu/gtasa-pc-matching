@@ -1,8 +1,9 @@
+// Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Maths/Vector.h"
 #include "dma.h"
 
-// Partial: declared as far as decompiled units need
 class CColourSet
 {
 public:
@@ -21,10 +22,23 @@ public:
     uint16 m_nSkyBottomRed;  // 0x2a
     uint16 m_nSkyBottomGreen;  // 0x2c
     uint16 m_nSkyBottomBlue;  // 0x2e
+    char pad30[0x74];
+    float m_fDirectionalLightMultiplier;  // 0xa4
 };
 
 class CTimeCycle
 {
 public:
     static CColourSet m_CurrentColours;
+    static CVector m_vecDirnLightToSun;
+    static float m_BrightnessAddedToAmbientRed;
+    static float m_BrightnessAddedToAmbientGreen;
+    static float m_BrightnessAddedToAmbientBlue;
+
+    static float GetAmbientRed();
+    static float GetAmbientGreen();
+    static float GetAmbientBlue();
+    static float GetAmbientRed_Obj();
+    static float GetAmbientGreen_Obj();
+    static float GetAmbientBlue_Obj();
 };

@@ -15,6 +15,16 @@ class CLink;
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 enum
 {
+    ENTITY_TYPE_NOTHING,
+    ENTITY_TYPE_BUILDING,
+    ENTITY_TYPE_VEHICLE,
+    ENTITY_TYPE_PED,
+    ENTITY_TYPE_OBJECT,
+    ENTITY_TYPE_DUMMY,
+};
+
+enum
+{
     STATUS_PLAYER,
     STATUS_PLAYER_PLAYBACKFROMBUFFER,
     STATUS_SIMPLE,
@@ -98,6 +108,7 @@ public:
     friend class CIplStore;
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
+    int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7
