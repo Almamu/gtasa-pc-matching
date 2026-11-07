@@ -34,6 +34,19 @@
 #include "../Renderer/weather.h"
 #include "../Renderer/glass.h"
 #include <rpmatfx.h>
+#include "../Collision/ColLine.h"
+#include "../Control/darkel.h"
+#include "../Core/Camera.h"
+#include "../Core/Fire.h"
+#include "../Core/Wanted.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxUtils.h"
+#include "../RwStuff/MemoryMgr.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
+#include "../Weapons/explosion.h"
+
+#define VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES 16384
 
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
@@ -1479,7 +1492,7 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
 }
 
 uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;
-uint16 TOWTRUCK_HOIST_UP_LIMIT = 10000;
+uint32 TOWTRUCK_HOIST_UP_LIMIT = 10000;
 static const float CAR_TOWBAR_OFFSET_Y = -0.5f;
 static const float TOWTRUCK_OFFSET_Y = -1.05f;
 static const float TRACTOR_OFFSET_Y = -0.6f;
@@ -2236,3 +2249,663 @@ void CAutomobile::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRat
     matrix.Translate(posn);
     matrix.UpdateRW();
 }
+
+void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
+{
+    if (!m_nVehicleFlags.bCanBeDamaged)
+    {
+        return;
+    }
+
+    if (pCulprit == FindPlayerPed(-1) || pCulprit == FindPlayerVehicle(-1, false))
+    {
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
+        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
+        CStats::IncrementStat(125, CGeneral::GetRandomNumber() % 6000 + 4000);
+    }
+
+    if (GetModelIndex() == 488)
+    {
+        CWanted::bUseNewsHeliInAdditionToPolice = false;
+    }
+
+    m_vecMoveSpeed.z += 0.13f;
+
+    SetStatus(STATUS_WRECKED);
+    m_nPhysicalFlags.bRenderScorched = true;
+    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
+
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+
+    Damage.FuckCarCompletely(false);
+
+    if (m_nModelIndex != 564 && m_nModelIndex != 441)
+    {
+        SetBumperDamage(FRONT_BUMPER, false);
+        SetBumperDamage(REAR_BUMPER, false);
+
+        SetDoorDamage(BONNET, false);
+        SetDoorDamage(BOOT, false);
+
+        SetDoorDamage(FRONT_LEFT_DOOR, false);
+        SetDoorDamage(FRONT_RIGHT_DOOR, false);
+        SetDoorDamage(REAR_LEFT_DOOR, false);
+        SetDoorDamage(REAR_RIGHT_DOOR, false);
+
+        SpawnFlyingComponent(CAR_WHEEL_LF, 1);
+
+        RpAtomic *pCurrentAtomic = NULL;
+
+        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, &pCurrentAtomic);
+        if (pCurrentAtomic)
+        {
+            RpAtomicSetFlags(pCurrentAtomic, 0);
+        }
+    }
+
+    m_nHealth = 0.0f;
+    DelayedExplosion = 0;
+    BombOnBoard = 0;
+
+    TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
+
+    KillPedsInVehicle();
+    KillPedsGettingInVehicle();
+
+    m_nVehicleFlags.bEngineOn = false;
+    OverrideLights = 0;
+    m_nVehicleFlags.bLightsOn = false;
+    m_nVehicleFlags.bSirenOrAlarm = false;
+    m_nAutomobileFlags.bTaxiLight = false;
+
+    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
+    {
+        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+        CCarCtrl::NumAmbulancesOnDuty--;
+    }
+
+    if (m_nVehicleFlags.bIsFireTruckOnDuty)
+    {
+        m_nVehicleFlags.bIsFireTruckOnDuty = false;
+        CCarCtrl::NumFireTrucksOnDuty--;
+    }
+
+    ChangeLawEnforcerState(false);
+
+    gFireManager.StartFire(this, pCulprit, 0.8f, true, 7000, 0);
+
+    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+
+    CVector vecExplosionPos = GetPosition();
+    float fOffsetRange = 0.1f;
+    if (GetVehicleType() == VEHICLE_TYPE_CAR || GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        fOffsetRange = 0.75f;
+
+    vecExplosionPos += CGeneral::GetRandomNumberInRange(-fOffsetRange, fOffsetRange) *
+                       GetColModel().GetBoundBoxMax().x * GetMatrix().GetRight();
+    vecExplosionPos += CGeneral::GetRandomNumberInRange(-fOffsetRange, fOffsetRange) *
+                       GetColModel().GetBoundBoxMax().y * GetMatrix().GetForward();
+    vecExplosionPos.z -= CGeneral::GetRandomNumberInRange(0.5f, 1.5f) * GetColModel().GetBoundBoxMax().z;
+
+    if (m_nModelIndex == 564 || m_nModelIndex == 441)
+    {
+        CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_CAR_QUICK, vecExplosionPos, 0, true, -1.0f, bInACutscene);
+    }
+    else
+    {
+        CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_CAR, vecExplosionPos, 0, true, -1.0f, bInACutscene);
+    }
+}
+
+void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion,
+                                            bool bMakeSound)
+{
+    if (!m_nVehicleFlags.bCanBeDamaged)
+    {
+        return;
+    }
+
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE && GetStatus() != STATUS_PLAYER)
+    {
+        switch (AutoPilot.Mission)
+        {
+        case 22:  // MISSION_PLANE_FLYTOCOORS
+        case 35:  // MISSION_PLANE_ATTACK_PLAYER
+        case 36:  // MISSION_PLANE_FLYINDIRECTION
+        case 37:  // MISSION_PLANE_FOLLOW_ENTITY
+        case 59:  // MISSION_PLANE_ATTACK_PLAYER_POLICE
+        case 62:  // MISSION_PLANE_DOG_FIGHT_ENTITY
+        case 63:  // MISSION_PLANE_DOG_FIGHT_PLAYER
+            AutoPilot.Mission = 57;  // MISSION_PLANE_CRASH_AND_BURN
+            return;
+        }
+    }
+
+    if (GetModelIndex() == 488)
+    {
+        CWanted::bUseNewsHeliInAdditionToPolice = false;
+    }
+
+    if (!bNoExplosion)
+    {
+        m_vecMoveSpeed.z += 0.13f;
+    }
+
+    SetStatus(STATUS_WRECKED);
+    m_nPhysicalFlags.bRenderScorched = true;
+    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
+
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+
+    if (bNoExplosion)
+    {
+        Damage.FuckCarCompletely(true);
+    }
+    else
+    {
+        Damage.FuckCarCompletely(false);
+    }
+
+    if (GetModelIndex() != 441)
+    {
+        SetBumperDamage(FRONT_BUMPER, bDontSpawnStuff);
+        SetBumperDamage(REAR_BUMPER, bDontSpawnStuff);
+
+        SetDoorDamage(BONNET, bDontSpawnStuff);
+        SetDoorDamage(BOOT, bDontSpawnStuff);
+
+        SetDoorDamage(FRONT_LEFT_DOOR, bDontSpawnStuff);
+        SetDoorDamage(FRONT_RIGHT_DOOR, bDontSpawnStuff);
+        SetDoorDamage(REAR_LEFT_DOOR, bDontSpawnStuff);
+        SetDoorDamage(REAR_RIGHT_DOOR, bDontSpawnStuff);
+
+        if (!bDontSpawnStuff)
+        {
+            SpawnFlyingComponent(CAR_WHEEL_LF, 1);
+        }
+
+        RpAtomic *pCurrentAtomic = NULL;
+
+        if (!bNoExplosion)
+        {
+            RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, &pCurrentAtomic);
+            if (pCurrentAtomic)
+            {
+                RpAtomicSetFlags(pCurrentAtomic, 0);
+            }
+        }
+    }
+
+    m_nHealth = 0.0f;
+    DelayedExplosion = 0;
+    BombOnBoard = 0;
+
+    if (!bDontShakeCam)
+    {
+        TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
+    }
+
+    KillPedsInVehicle();
+
+    m_nVehicleFlags.bEngineOn = false;
+    OverrideLights = 0;
+    m_nVehicleFlags.bLightsOn = false;
+    m_nVehicleFlags.bSirenOrAlarm = false;
+    m_nAutomobileFlags.bTaxiLight = false;
+
+    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
+    {
+        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+        CCarCtrl::NumAmbulancesOnDuty--;
+    }
+
+    if (m_nVehicleFlags.bIsFireTruckOnDuty)
+    {
+        m_nVehicleFlags.bIsFireTruckOnDuty = false;
+        CCarCtrl::NumFireTrucksOnDuty--;
+    }
+
+    ChangeLawEnforcerState(false);
+
+    if (!bNoExplosion)
+    {
+        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+
+        gFireManager.StartFire(this, NULL, 0.8f, true, 7000, 0);
+        CExplosion::AddExplosion(this, NULL, EXP_TYPE_MOLOTOV, GetPosition(), 0, bMakeSound, -1.0f, false);
+    }
+}
+
+static const float TOWTRUCK_HOIST_SPEED_DOWN = 6.0f;
+static const float TOWTRUCK_HOIST_SPEED_UP = 2.0f;
+static const float TOWTRUCK_PICKUP_LIMIT_XY = 0.5f;
+static const float TOWTRUCK_PICKUP_LIMIT_Z = 1.0f;
+
+void CAutomobile::TowTruckControl()
+{
+    if (GetStatus() != STATUS_PLAYER)
+        return;
+
+    CPad *pPad;
+    if (pDriver && pDriver->IsPlayer() && (pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer()) != NULL)
+    {
+        if (CMaths::Abs(pPad->GetCarGunUpDown()) > 10.0f)
+        {
+            uint16 nMinHeight = 0;
+            if (m_pVehicleBeingTowed)
+                nMinHeight = TOWTRUCK_HOIST_UP_LIMIT;
+
+            if (pPad->GetCarGunUpDown() > 0.0f)
+            {
+                m_nSuspensionHydraulics =
+                    MAX(nMinHeight, m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() *
+                                                                                               TOWTRUCK_HOIST_SPEED_UP)));
+            }
+            else if (m_nSuspensionHydraulics < TOWTRUCK_HOIST_DOWN_LIMIT)
+            {
+                m_nSuspensionHydraulics =
+                    MIN(TOWTRUCK_HOIST_DOWN_LIMIT,
+                        m_nSuspensionHydraulics -
+                            (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_DOWN)));
+            }
+        }
+
+        if (m_nSuspensionHydraulics == TOWTRUCK_HOIST_DOWN_LIMIT && m_pVehicleBeingTowed == NULL)
+        {
+            CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+
+            if (GetTowBarPos(vecTowBarPos, false, this))
+            {
+                CEntity *ppResults[16];
+                int16 nNum, i;
+                CWorld::FindObjectsInRange(vecTowBarPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false,
+                                           false);
+
+                CVehicle *pVehicle;
+                for (i = 0; i < nNum; i++)
+                {
+                    pVehicle = (CVehicle *)ppResults[i];
+                    if (pVehicle != this && pVehicle->GetTowHitchPos(vecTowHitchPos, true, this) &&
+                        !pVehicle->m_nVehicleFlags.bIsLocked)
+                    {
+                        CVector vecDiff = vecTowHitchPos - vecTowBarPos;
+                        if (vecDiff.Magnitude2D() < TOWTRUCK_PICKUP_LIMIT_XY && CMaths::Abs(vecDiff.z) < TOWTRUCK_PICKUP_LIMIT_Z)
+                        {
+                            pVehicle->SetTowLink(this, false);
+                            m_nSuspensionHydraulics -= 100;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CAutomobile::SetupSuspensionLines()
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CColModel &colModel = GetColModel();
+    CCollisionData *pColData = colModel.GetCollisionData();
+
+    bool bFirstTime = false;
+    if (pColData->m_pLineArray == NULL)
+    {
+        if (GetModelIndex() == 432)
+            pColData->m_nNoOfLines = 12;
+        else
+            pColData->m_nNoOfLines = 4;
+
+        pColData->m_pLineArray = (CColLine *)CMemoryMgr::Malloc(pColData->m_nNoOfLines * sizeof(CColLine), 0);
+        bFirstTime = true;
+    }
+
+    int16 i;
+    for (i = 0; i < 4; i++)
+    {
+        CVector posn;
+
+        pModelInfo->GetWheelPosn(i, posn, false);
+
+        if (GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        {
+            posn.x = posn.x > 0.0f ? posn.x + 0.15f : posn.x - 0.15f;
+        }
+
+        m_aWheelSuspensionHeights[i] = posn.z;
+
+        posn.z += pHandling->fSuspensionUpperLimit;
+        pColData->m_pLineArray[i].m_vecStart = posn;
+        posn.z += pHandling->fSuspensionLowerLimit - pHandling->fSuspensionUpperLimit -
+                  pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f;
+        pColData->m_pLineArray[i].m_vecEnd = posn;
+
+        m_fSuspensionLength[i] = pHandling->fSuspensionUpperLimit - pHandling->fSuspensionLowerLimit;
+        m_fLineLength[i] = pColData->m_pLineArray[i].m_vecStart.z - pColData->m_pLineArray[i].m_vecEnd.z;
+    }
+
+    if (GetVehicleAppearance() == APR_PLANE || GetVehicleAppearance() == APR_HELI)
+    {
+    }
+
+    float fStart = pColData->m_pLineArray[0].m_vecStart.z;
+    float fLength = m_fSuspensionLength[0];
+    fLength *= 1.0f - 1.0f / (pHandling->fSuspensionForce * 4.0f);
+    m_fHeightAboveRoad = fLength + (pModelInfo->m_wheelScale * 0.5f - fStart);
+    fStart = pColData->m_pLineArray[3].m_vecStart.z;
+    fLength = m_fSuspensionLength[3];
+    fLength *= 1.0f - 1.0f / (pHandling->fSuspensionForce * 4.0f);
+    m_fRearHeightAboveRoad = fLength + (pModelInfo->m_wheelScaleRear * 0.5f - fStart);
+
+    for (i = 0; i < 4; i++)
+        m_aWheelSuspensionHeights[i] = pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f - m_fHeightAboveRoad;
+
+    if (pColData->m_pLineArray[0].m_vecEnd.z < colModel.GetBoundBox().m_vecMin.z)
+        colModel.GetBoundBox().m_vecMin.z = pColData->m_pLineArray[0].m_vecEnd.z;
+
+    float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
+    if (colModel.GetBoundRadius() < fMaxDist)
+        colModel.SetBoundRadius(fMaxDist);
+
+    if (GetModelIndex() == 441)
+    {
+        colModel.SetBoundRadius(2.0f);
+        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
+            pColData->m_pSphereArray[i].m_fRadius = 0.3f;
+    }
+
+    if ((pHandling->mFlags & MF_FORCE_GRND_CLEARANCE) && bFirstTime)
+    {
+        float MIN_CLEARANCE_ON_MODEL = 0.25f;
+        if (GetModelIndex() == 571)
+            MIN_CLEARANCE_ON_MODEL = 0.12f;
+
+        float fMinPos = MIN_CLEARANCE_ON_MODEL - m_fHeightAboveRoad;
+        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+        {
+            if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius < fMinPos)
+            {
+                if (pColData->m_pSphereArray[i].m_fRadius > 0.4f)
+                    pColData->m_pSphereArray[i].m_fRadius =
+                        CMaths::Max(0.4f, pColData->m_pSphereArray[i].m_vecCentre.z - fMinPos);
+
+                pColData->m_pSphereArray[i].m_vecCentre.z = fMinPos + pColData->m_pSphereArray[i].m_fRadius;
+            }
+        }
+    }
+
+    if (GetModelIndex() == 432)
+    {
+        for (int nSide = 0; nSide < 2; nSide++)
+        {
+            for (int16 nLine = 0; nLine < 4; nLine++)
+            {
+                // FAKEMATCH (#930): Android has fMinMult first and fMaxMult = 1.0f - fMinMult; this order gets the fxch
+                float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
+                float fMinMult = (nLine + 1) * 0.2f;
+                pColData->m_pLineArray[4 + nSide * 4 + nLine].m_vecStart =
+                    fMaxMult * pColData->m_pLineArray[nSide * 2].m_vecStart +
+                    fMinMult * pColData->m_pLineArray[nSide * 2 + 1].m_vecStart;
+                pColData->m_pLineArray[4 + nSide * 4 + nLine].m_vecEnd =
+                    fMaxMult * pColData->m_pLineArray[nSide * 2].m_vecEnd +
+                    fMinMult * pColData->m_pLineArray[nSide * 2 + 1].m_vecEnd;
+            }
+        }
+    }
+}
+
+void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType)
+{
+    if (GetIsOnScreen())
+    {
+        int32 iImpulse = (int32)fImpulse;
+
+        if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_FLOWERS)
+        {
+            CVector sparkDir = m_vecMoveSpeed;
+            float sparkSpeed = sparkDir.NormaliseAndMag();
+            sparkSpeed *= -10.0f;
+            CVector pos = DamagePosition;
+            g_fx.AddSparks(pos, sparkDir, sparkSpeed, (iImpulse / 10 + 4) & 63, m_vecMoveSpeed, true, 0.3f, 1.0f);
+        }
+
+        FxPrtMult_c fxMults(0.4f, 0.4f, 0.4f, 0.6f, 0.4f, 1.0f, 0.1f);
+
+        CVector vel(0.0f, 0.0f, 0.0f);
+
+        CVector carToDamage = DamagePosition - GetPosition();
+        CVector pos = GetPosition() + carToDamage * 0.7f;
+
+        CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+        float vehSpeed = moveVec.Magnitude();
+        int32 numParticles = (int32)(vehSpeed * 4.0f);
+        if (numParticles < 1)
+        {
+            numParticles = 1;
+        }
+
+        for (int32 i = 0; i < numParticles; i++)
+        {
+            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+        }
+
+        if (m_vecMoveSpeed.MagnitudeSqr() > 0.25f * 0.25f)
+        {
+            RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[m_colour1];
+            col.red = m_lightingFromCollision * col.red;
+            col.green = m_lightingFromCollision * col.green;
+            col.blue = m_lightingFromCollision * col.blue;
+            g_fx.AddDebris(pos, col, 0.06f, iImpulse / 100 + 1);
+        }
+    }
+}
+
+void CAutomobile::Render()
+{
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+
+    UInt32 alphaTestRef = 1;
+    RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)1);
+
+    if (CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
+    {
+        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RR]));
+        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LR]));
+
+        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RF]));
+        RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]));
+
+        if (m_aCarNodes[CAR_WHEEL_RM])
+            RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]));
+        if (m_aCarNodes[CAR_WHEEL_LM])
+            RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]));
+    }
+    else
+    {
+        CVehicle::Render();
+    }
+
+    if (GetModelIndex() == 432)
+    {
+        CColModel &rhinoCol = GetColModel();
+        CCollisionData *pRhinoColData = rhinoCol.GetCollisionData();
+
+        float aLineRatios[12];
+        Door[4].GetExtraWheelPositions(aLineRatios[4], aLineRatios[5], aLineRatios[6], aLineRatios[7]);
+        Door[5].GetExtraWheelPositions(aLineRatios[8], aLineRatios[9], aLineRatios[10], aLineRatios[11]);
+
+        for (int nExtraWheel = 4; nExtraWheel < 12; nExtraWheel++)
+        {
+            float ratio = CMaths::Max(
+                0.0f, aLineRatios[nExtraWheel] - (m_fLineLength[0] - m_fSuspensionLength[0]) / m_fLineLength[0]);
+            CVector vecTempWheelOffset = ratio * pRhinoColData->m_pLineArray[nExtraWheel].m_vecEnd +
+                                         (1.0f - ratio) * pRhinoColData->m_pLineArray[nExtraWheel].m_vecStart;
+
+            if (nExtraWheel < 8)
+            {
+                vecTempWheelOffset -= CVector(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR])->pos);
+                RwMatrixTranslate(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR]), &vecTempWheelOffset,
+                                  rwCOMBINEPOSTCONCAT);
+                RwFrameUpdateObjects(m_aCarNodes[CAR_WHEEL_LR]);
+                RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_LR]));
+                vecTempWheelOffset *= -1.0f;
+                RwMatrixTranslate(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR]), &vecTempWheelOffset,
+                                  rwCOMBINEPOSTCONCAT);
+            }
+            else
+            {
+                vecTempWheelOffset -= CVector(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR])->pos);
+                RwMatrixTranslate(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR]), &vecTempWheelOffset,
+                                  rwCOMBINEPOSTCONCAT);
+                RwFrameUpdateObjects(m_aCarNodes[CAR_WHEEL_RR]);
+                RpAtomicRender((RpAtomic *)GetFirstObject(m_aCarNodes[CAR_WHEEL_RR]));
+                vecTempWheelOffset *= -1.0f;
+                RwMatrixTranslate(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR]), &vecTempWheelOffset,
+                                  rwCOMBINEPOSTCONCAT);
+            }
+        }
+    }
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
+
+    if (m_nModelIndex != 441 && m_nModelIndex != -2 && m_nModelIndex != 432 && !m_nVehicleFlags.bIsRCVehicle &&
+        GetVehicleAppearance() != APR_HELI)
+    {
+        if (m_bLightOnFR)
+        {
+            DoHeadLightBeam(0, GetMatrix(), true);
+        }
+
+        if (m_bLightOnFL)
+        {
+            DoHeadLightBeam(0, GetMatrix(), false);
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
+// from it, where ours copies it through memory as for the front wheels. A separate local for the rear doesn't change it
+void CAutomobile::PlaceOnRoadProperly()
+{
+    CVector FrontPoint, RearPoint;
+    CVector VecAlongLength, ResultCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CVector Up;
+    bool bHeightFound;
+    float HeightFound;
+    CColModel &colModel = GetColModel();
+    CCollisionData *pColData = colModel.GetCollisionData();
+
+    float CarLengthFront = pColData->m_pLineArray[0].m_vecStart.y;
+    float CarLengthRear = -pColData->m_pLineArray[3].m_vecStart.y;
+
+    // front wheels
+    VecAlongLength = GetMatrix().GetForward();
+
+    RearPoint.x = GetPosition().x - CarLengthRear * VecAlongLength.x;
+    RearPoint.y = GetPosition().y - CarLengthRear * VecAlongLength.y;
+
+    FrontPoint.x = GetPosition().x + CarLengthFront * VecAlongLength.x;
+    FrontPoint.y = GetPosition().y + CarLengthFront * VecAlongLength.y;
+
+    FrontPoint.z = GetPosition().z;
+
+    bHeightFound = false;
+    if (CWorld::ProcessVerticalLine(FrontPoint, FrontPoint.z + 5.0f, TestColPoint, TestEntity, true, false, false,
+                                    false, false, false, NULL))
+    {
+        bHeightFound = true;
+        HeightFound = TestColPoint.GetPosition().z;
+        pEntityWeAreOnForVisibilityCheck = TestEntity;
+
+        m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+        m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+    }
+    if (CWorld::ProcessVerticalLine(FrontPoint, FrontPoint.z - 5.0f, TestColPoint, TestEntity, true, false, false,
+                                    false, false, false, NULL))
+    {
+        if (!bHeightFound ||
+            CMaths::Abs(FrontPoint.z - HeightFound) > CMaths::Abs(FrontPoint.z - TestColPoint.GetPosition().z))
+        {
+            HeightFound = TestColPoint.GetPosition().z;
+            pEntityWeAreOnForVisibilityCheck = TestEntity;
+
+            m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+            m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+        }
+        bHeightFound = true;
+    }
+
+    if (bHeightFound)
+    {
+        FrontPoint.z = HeightFound;
+        StoredCollPolys[0].lighting = TestColPoint.GetLightingB();
+    }
+
+    // rear wheels
+    RearPoint.z = GetPosition().z;
+
+    bHeightFound = false;
+    if (CWorld::ProcessVerticalLine(RearPoint, RearPoint.z + 5.0f, TestColPoint, TestEntity, true, false, false, false,
+                                    false, false, NULL))
+    {
+        bHeightFound = true;
+        HeightFound = TestColPoint.GetPosition().z;
+        pEntityWeAreOnForVisibilityCheck = TestEntity;
+
+        m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+        m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+    }
+    if (CWorld::ProcessVerticalLine(RearPoint, RearPoint.z - 5.0f, TestColPoint, TestEntity, true, false, false, false,
+                                    false, false, NULL))
+    {
+        if (!bHeightFound ||
+            CMaths::Abs(RearPoint.z - HeightFound) > CMaths::Abs(RearPoint.z - TestColPoint.GetPosition().z))
+        {
+            HeightFound = TestColPoint.GetPosition().z;
+            pEntityWeAreOnForVisibilityCheck = TestEntity;
+
+            m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+            m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+        }
+        bHeightFound = true;
+    }
+
+    if (bHeightFound)
+    {
+        RearPoint.z = HeightFound;
+        StoredCollPolys[1].lighting = TestColPoint.GetLightingB();
+    }
+
+    FrontPoint.z += GetHeightAboveRoad();
+    RearPoint.z += GetRearHeightAboveRoad();
+
+    // set the matrix
+    GetMatrix().GetRight().x = (FrontPoint.y - RearPoint.y) / (CarLengthFront + CarLengthRear);
+    GetMatrix().GetRight().y = -(FrontPoint.x - RearPoint.x) / (CarLengthFront + CarLengthRear);
+    GetMatrix().GetRight().z = 0.0f;
+
+    CVector FrontVec = FrontPoint - RearPoint;
+    FrontVec.Normalise();
+    GetMatrix().GetForward().x = FrontVec.x;
+    GetMatrix().GetForward().y = FrontVec.y;
+    GetMatrix().GetForward().z = FrontVec.z;
+
+    Up = CrossProduct(GetMatrix().GetRight(), GetMatrix().GetForward());
+    GetMatrix().GetUp().x = Up.x;
+    GetMatrix().GetUp().y = Up.y;
+    GetMatrix().GetUp().z = Up.z;
+
+    ResultCoors = (FrontPoint * CarLengthRear + RearPoint * CarLengthFront) / (CarLengthFront + CarLengthRear);
+    SetPosition(ResultCoors);
+
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+    {
+        ((CPlane *)this)->m_TakeOffDirection =
+            CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
+    }
+}
+#endif

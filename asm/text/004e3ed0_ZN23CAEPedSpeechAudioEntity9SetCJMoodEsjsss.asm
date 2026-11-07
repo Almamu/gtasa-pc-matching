@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN23CAEPedSpeechAudioEntity21s_nCJMoodOverrideTimeE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern wForceFatDialogue:byte
-extern wForceGangsterDialogue:byte
-extern wForceMood:byte
-extern wForceWellDressedDialogue:byte
+extern _ZN23CAEPedSpeechAudioEntity7s_nCJFatE:byte
+extern _ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE:byte
+extern _ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE:byte
+extern _ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE:byte
 public _ZN23CAEPedSpeechAudioEntity9SetCJMoodEsjsss
 public loc_4e3efe
 public loc_4e3f07
@@ -31,17 +31,17 @@ dd offset loc_4e3f3c
 db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4e3f34]
 dd offset loc_4e3f34
 loc_4e3efe:
-mov word ptr ds:[wForceMood], cx
+mov word ptr ds:[_ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE], cx
 jmp short loc_4e3f10
 loc_4e3f07:
-mov word ptr ds:[wForceMood], 0FFFFh
+mov word ptr ds:[_ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE], 0FFFFh
 loc_4e3f10:
 mov ax, word ptr [esp + 0Ch]
 mov cx, word ptr [esp + 010h]
 mov dx, word ptr [esp + 014h]
-mov word ptr ds:[wForceGangsterDialogue], ax
-mov word ptr ds:[wForceFatDialogue], cx
-mov word ptr ds:[wForceWellDressedDialogue], dx
+mov word ptr ds:[_ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE], ax
+mov word ptr ds:[_ZN23CAEPedSpeechAudioEntity7s_nCJFatE], cx
+mov word ptr ds:[_ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE], dx
 ret
 loc_4e3f34:
 dd offset loc_4e3efe
