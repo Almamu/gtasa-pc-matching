@@ -229,8 +229,8 @@ public:
     virtual CTask *Clone() const { return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, m_iSlowType); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN; }  // vtable 4
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
-    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
 };
 
 // 0x14 bytes
@@ -252,8 +252,8 @@ public:
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }  // vtable 6
-    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void CheckDoorsFreeOfPeds(const CVehicle &vehicle, const int iTargetDoor, bool &bQuit, bool &bWait);
     static bool IsValidTargetDoor(const int iTargetDoor);
     CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
