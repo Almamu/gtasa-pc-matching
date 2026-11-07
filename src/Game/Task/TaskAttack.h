@@ -94,13 +94,48 @@ public:
 // 0x38 bytes
 class CTaskComplexKillPedOnFoot : public CTaskComplex
 {
-    uint8 _pad0c[0x38 - 0xc];
+    uint8 _pad0c[0x10 - 0xc];
+    CPed *m_pTargetPed;  // 0x10
+    uint8 _pad14[0x38 - 0x14];
 public:
     CTaskComplexKillPedOnFoot(CPed *, int32, uint32, uint32, uint32, int32);
     virtual ~CTaskComplexKillPedOnFoot();
+    CPed *GetTargetPed() { return m_pTargetPed; }
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x14 bytes
+class CTaskComplexKillPedGroupOnFoot : public CTaskComplex
+{
+    int m_iGroupID;
+    CPed *m_pCurrentPed;
+public:
+    CTaskComplexKillPedGroupOnFoot(const int, CPed *);
+    virtual ~CTaskComplexKillPedGroupOnFoot();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x18 bytes
+class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex
+{
+    int m_iGroupId;
+    CPed *m_pTargetPed;
+    CPed *m_pCoverPed;
+public:
+    CTaskComplexSeekCoverUntilTargetDead(const int);
+    CTaskComplexSeekCoverUntilTargetDead(CPed *);
+    virtual ~CTaskComplexSeekCoverUntilTargetDead();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
