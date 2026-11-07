@@ -464,6 +464,69 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
+#ifdef NONMATCHING
+// the original works out GetSlot's NULL into ecx (jns / xor ecx, ecx / jmp) and then tests it (cmp ecx, esi) before the
+// switch, where cl jumps from the flag test straight to the loop's end and tests the pointer with add's flags; tried the
+// pointer declared in the loop. CEntryExitManager::Shutdown's original has cl's form, so something else here keeps it
+void CPedAttractorManager::RestoreStuffFromMem()
+{
+    m_seats.clear();
+    m_atms.clear();
+    m_stops.clear();
+    m_pizzas.clear();
+    m_shelters.clear();
+    m_triggerScripts.clear();
+    m_lookAts.clear();
+    m_scripted.clear();
+    m_parks.clear();
+    m_steps.clear();
+
+    CPedAttractorPool &PedAttractorPool = CPools::GetPedAttractorPool();
+    CPedAttractor *pPedAttractor;
+    int i = PedAttractorPool.GetSize();
+    while (i--)
+    {
+        pPedAttractor = PedAttractorPool.GetSlot(i);
+        if (pPedAttractor)
+        {
+            switch (pPedAttractor->GetType())
+            {
+            case QT_ATM:
+                m_atms.push_back(pPedAttractor);
+                break;
+            case QT_SEAT:
+                m_seats.push_back(pPedAttractor);
+                break;
+            case QT_BUS_STOP:
+                m_stops.push_back(pPedAttractor);
+                break;
+            case QT_PIZZA:
+                m_pizzas.push_back(pPedAttractor);
+                break;
+            case QT_SHELTER:
+                m_shelters.push_back(pPedAttractor);
+                break;
+            case QT_TRIGGER_SCRIPT:
+                m_triggerScripts.push_back(pPedAttractor);
+                break;
+            case QT_LOOK_AT:
+                m_lookAts.push_back(pPedAttractor);
+                break;
+            case QT_SCRIPTED:
+                m_scripted.push_back(pPedAttractor);
+                break;
+            case QT_PARK:
+                m_parks.push_back(pPedAttractor);
+                break;
+            case QT_STEP:
+                m_steps.push_back(pPedAttractor);
+                break;
+            }
+        }
+    }
+}
+#endif
+
 CPedAttractor *CPedAttractorManager::RegisterPed(CPed *pPed, C2dEffect *pEffect, CEntity *pEntity, const int iMoveState,
                                                  std::vector<CPedAttractor *> &attractors)
 {
