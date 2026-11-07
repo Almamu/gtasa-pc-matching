@@ -14,5 +14,6 @@ class CWeather
 {
 public:
     static short WeatherRegion;
+    static float UnderWaterness;
     static bool LightningFlash;
 };

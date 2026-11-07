@@ -104,6 +104,8 @@ class CPad
 public:
     CControllerState NewState;  // 0x00
     CControllerState OldState;  // 0x30
+    uint8 _pad60[0xae];  // 0x60: not declared yet
+    UInt16 DisablePlayerControls;  // 0x10e
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
     static CKeyboardState TempKeyState;
@@ -123,6 +125,7 @@ public:
     static void Initialise();
     static void UpdatePads();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
+    void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
     bool8 GetLeftMouseButtonJustDown()
     {

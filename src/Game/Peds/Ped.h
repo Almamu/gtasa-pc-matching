@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
 #include "../Weapons/Weapon.h"
@@ -84,6 +85,12 @@ enum ePedState
     PED_ARRESTED,
     PED_DEPLOY_STINGER,
     PED_NUM_STATES,
+};
+
+enum eMoveState
+{
+    PEDMOVE_NONE,
+    PEDMOVE_STILL,
 };
 
 // CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
@@ -235,11 +242,13 @@ protected:
     uint8 _pad485[0x3];  // 0x485: not declared yet
 public:
     AnimBlendFrameData *m_aPedFrames[19];  // 0x488
-    uint8 _pad4d4[0x5c];  // 0x4d4: m_motionAnimGroup and others, not declared yet
+    AssocGroupId m_motionAnimGroup;  // 0x4d4
+    uint8 _pad4d8[0x58];  // 0x4d8: not declared yet
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
-    uint8 _pad534[0xc];  // 0x534: m_eMoveState and others, not declared yet
+    eMoveState m_eMoveState;  // 0x534
+    uint8 _pad538[0x8];  // 0x538: not declared yet
     float m_nHealth;  // 0x540
     uint8 _pad544[0x8];  // 0x544: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
@@ -284,7 +293,10 @@ public:
     virtual bool Load();  // vtable 25
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
+    void SetPedState(const ePedState pedState);
+    void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
     bool IsPedInControl();
+    bool CanBeDeleted();
     bool IsPointerValid();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();

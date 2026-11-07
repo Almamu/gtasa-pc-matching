@@ -16,7 +16,7 @@ extern CTask_86DD74__destructor:near
 extern CTask_86DD74__m1C:near
 extern CTask_8706CC__constructor:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
-extern CTheZones__FindZoneForPoint:near
+extern _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb:near
 extern CVector__Magnitude:near
 extern RpAnimBlendClumpGetAssociation:near
 extern ScriptParams:byte
@@ -581,7 +581,7 @@ mov dword ptr [esp + 024h], ecx
 mov dword ptr [esp + 028h], edx
 mov dword ptr [esp + 04Ch], ecx
 mov dword ptr [esp + 050h], edx
-call near ptr CTheZones__FindZoneForPoint
+call near ptr _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb
 add esp, 8
 push 2
 mov ecx, ebp

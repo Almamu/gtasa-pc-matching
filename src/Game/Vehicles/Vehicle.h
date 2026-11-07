@@ -93,6 +93,7 @@ public:
     int32 GetVehicleType() const { return m_vehicleType; }
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    bool CanBeDeleted() const;
     eVehicleAppearance GetVehicleAppearance() const;
     // Android's PickRandomPassenger, which the label here calls this
     CPed *GetRandomPassenger();
