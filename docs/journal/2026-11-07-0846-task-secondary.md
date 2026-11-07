@@ -4,8 +4,8 @@
 are drafts, most not yet worked through against the asm, as the chunk came second in a session and it was better to land what matched.
 
 **Left in asm, no draft:** `dummy_691720`; `nullsub_102` (`69259d`), which is `DeleteDuckAnimCB`'s tail and tables, split off by
-`functions.csv`; and `694690` to `694850`, seven functions from `nullsub_420` on, which aren't this file's: `6946f0` is a seek
-calculator's process function. Two of them have more references to check before they're placed.
+`functions.csv`; and `694690` to `694850`, seven functions from `nullsub_420` on, which weren't looked at beyond `6946f0`, labelled as a
+seek calculator's function, so probably not this file's.
 
 **Learned:** PC's `CanPedDuck` has no touch checks, and starts with a run test on the player. Android's carried-item drop on
 `DropItemJustDown` is `ExitVehicleJustDown` here, and Android's `m_nPutDownTimer` isn't in this binary. `CTaskSimplePickUpEntity` and
