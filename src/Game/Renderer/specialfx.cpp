@@ -1,15 +1,20 @@
 #include "specialfx.h"
 #include "PostEffects.h"
 #include "Sprite.h"
+#include "Shadows.h"
 #include "../Core/Timer.h"
+#include "../Core/General.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Collision/ColStore.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../FrontEnd/hud_colour.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/TxdStore.h"
@@ -1545,3 +1550,432 @@ void CSpecialFX::Init()
 
     CMirrors::Init();
 }
+
+void CShinyTexts::Render()
+{
+    RwTexture *pLastTexture = NULL;
+
+    if (NumShinyTexts == 0)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    for (Int32 i = 0; i < NumShinyTexts; i++)
+    {
+        if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 64)
+            RenderOutGeometryBuffer();
+
+        UInt8 Red = aShinyTexts[i].Red;
+        UInt8 Green = aShinyTexts[i].Green;
+        UInt8 Blue = aShinyTexts[i].Blue;
+
+        switch (aShinyTexts[i].Type)
+        {
+        case 1:  // CShinyText::HANDMAN (a number here: this unit's DWARF lacks the enum)
+            if (pLastTexture != gpHandManTex)
+            {
+                RenderOutGeometryBuffer();
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpHandManTex));
+                pLastTexture = gpHandManTex;
+            }
+
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Red, Green, Blue, 255);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[i].Coors1.x,
+                               aShinyTexts[i].Coors1.y, aShinyTexts[i].Coors1.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[i].Tex1U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[i].Tex1V);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Red, Green, Blue, 255);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[i].Coors2.x,
+                               aShinyTexts[i].Coors2.y, aShinyTexts[i].Coors2.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[i].Tex2U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[i].Tex2V);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Red, Green, Blue, 255);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[i].Coors3.x,
+                               aShinyTexts[i].Coors3.y, aShinyTexts[i].Coors3.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[i].Tex3U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[i].Tex3V);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Red, Green, Blue, 255);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[i].Coors4.x,
+                               aShinyTexts[i].Coors4.y, aShinyTexts[i].Coors4.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[i].Tex4U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[i].Tex4V);
+
+            TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored + 2;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 1;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 3;
+
+            TempBufferIndicesStored += 6;
+            TempBufferVerticesStored += 4;
+            break;
+        }
+    }
+
+    RenderOutGeometryBuffer();
+
+    NumShinyTexts = 0;
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+
+void CBulletTraces::Render()
+{
+    RwImVertexIndex traceIndices[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
+    RwIm3DVertex traceVertices[6];
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    for (int32 i = 0; i < 16; i++)
+    {
+        if (aTraces[i].bIsUsed)
+        {
+            CVector camToStart = aTraces[i].Start - TheCamera.GetPosition();
+            camToStart.Normalise();
+            CVector traceVec = aTraces[i].End - aTraces[i].Start;
+            float traceLength = traceVec.Magnitude();
+            traceVec.Normalise();
+
+            CVector offsetVec = CrossProduct(camToStart, traceVec);
+            offsetVec.Normalise();
+
+            uint32 lifeTime = CTimer::GetTimeInMilliseconds() - aTraces[i].TimeCreated;
+            float lifeRatio = (float)lifeTime / (float)aTraces[i].LifeTime;
+            float invLifeRatio = 1.0f - lifeRatio;
+
+            float traceAlpha = invLifeRatio * aTraces[i].Opaqueness;
+            RwIm3DVertexSetRGBA(&traceVertices[0], 255, 255, 128, 0);
+            RwIm3DVertexSetRGBA(&traceVertices[1], 255, 255, 128, 0);
+            RwIm3DVertexSetRGBA(&traceVertices[2], 255, 255, 128, 0);
+            // A direct float-to-byte conversion: arm64 converts it signed (fcvtzs), armv7 unsigned (vcvt.u32), as the
+            // original does; the macro's own conversion through RwUInt32 is unsigned on both (the cast's spelling is ours)
+            RwIm3DVertexSetRGBA(&traceVertices[3], 255, 255, 128, (RwUInt8)traceAlpha);
+            RwIm3DVertexSetRGBA(&traceVertices[4], 255, 255, 128, 0);
+            RwIm3DVertexSetRGBA(&traceVertices[5], 255, 255, 128, 0);
+
+            float traceSize = invLifeRatio * aTraces[i].Size;
+            CVector scaledOffsetVec = offsetVec * traceSize;
+
+            CVector newStartPos = aTraces[i].End - traceVec * traceLength * invLifeRatio;
+
+            RwIm3DVertexSetPos(&traceVertices[0], newStartPos.x, newStartPos.y, newStartPos.z);
+            RwIm3DVertexSetPos(&traceVertices[1], newStartPos.x + scaledOffsetVec.x, newStartPos.y + scaledOffsetVec.y,
+                               newStartPos.z + scaledOffsetVec.z);
+            RwIm3DVertexSetPos(&traceVertices[2], newStartPos.x - scaledOffsetVec.x, newStartPos.y - scaledOffsetVec.y,
+                               newStartPos.z - scaledOffsetVec.z);
+            RwIm3DVertexSetPos(&traceVertices[3], aTraces[i].End.x, aTraces[i].End.y, aTraces[i].End.z);
+            RwIm3DVertexSetPos(&traceVertices[4], aTraces[i].End.x + scaledOffsetVec.x,
+                               aTraces[i].End.y + scaledOffsetVec.y, aTraces[i].End.z + scaledOffsetVec.z);
+            RwIm3DVertexSetPos(&traceVertices[5], aTraces[i].End.x - scaledOffsetVec.x,
+                               aTraces[i].End.y - scaledOffsetVec.y, aTraces[i].End.z - scaledOffsetVec.z);
+
+            if (RwIm3DTransform(traceVertices, 6, NULL, rwIM3D_VERTEXRGBA))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, traceIndices, 12);
+                RwIm3DEnd();
+            }
+        }
+    }
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+}
+
+
+float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
+float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
+UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
+
+#ifdef NONMATCHING
+// Two bytes differ: in the unrolled traffic-light loop, vertex 2's y is worked out as Side * Side.y + Up * Up.y where
+// the original takes Up's product first (its other components alternate the same way, and match). Swapping the two
+// terms in the source moves the difference to other vertices
+void CBrightLights::Render()
+{
+    UInt8 CurrentType;
+    UInt8 Red, Green, Blue, Alpha;
+    Int32 CurrentLight, Vertex, Index;
+    float FlickerMin;
+
+    if (NumBrightLights == 0)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    for (CurrentLight = 0; CurrentLight < NumBrightLights; CurrentLight++)
+    {
+        if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 40)
+            RenderOutGeometryBuffer();
+
+        FlickerMin = (CGeneral::GetRandomNumber() & 255) * 0.2f;
+        CurrentType = aBrightLights[CurrentLight].Type;
+
+        switch (CurrentType)
+        {
+        case CBrightLight::TRAFFICLIGHT_RED:
+        case CBrightLight::TRAFFICLIGHT_RED_SMALL:
+            Red = 255;
+            Green = FlickerMin;
+            Blue = FlickerMin;
+            break;
+        case CBrightLight::TRAFFICLIGHT_GREEN:
+        case CBrightLight::TRAFFICLIGHT_GREEN_SMALL:
+            Red = FlickerMin;
+            Green = 255;
+            Blue = FlickerMin;
+            break;
+        case CBrightLight::TRAFFICLIGHT_ORANGE:
+        case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
+            Red = 255;
+            Green = 128;
+            Blue = FlickerMin;
+            break;
+        }
+
+        if (aBrightLights[CurrentLight].DistToCam < 45.0f)
+            Alpha = 255;
+        else
+            Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f)) * 255.0f;
+
+        switch (CurrentType)
+        {
+        case CBrightLight::TRAFFICLIGHT_GREEN:
+        case CBrightLight::TRAFFICLIGHT_ORANGE:
+        case CBrightLight::TRAFFICLIGHT_RED:
+            Alpha *= 0.5f;
+
+            for (Vertex = 0; Vertex < 6; Vertex++)
+            {
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
+                RwIm3DVertexSetPos(
+                    &TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
+                    aBrightLights[CurrentLight].Coors.x + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
+                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x,
+                    aBrightLights[CurrentLight].Coors.y + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
+                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y,
+                    aBrightLights[CurrentLight].Coors.z + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
+                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z);
+            }
+
+            for (Index = 0; Index < 12; Index++)
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index] =
+                    TempBufferVerticesStored + TrafficLightIndices[Index];
+
+            // the index count first: then both cases end alike and SimplifyCFG sinks their last index store into
+            // the shared tail, as in the original
+            TempBufferIndicesStored += 12;
+            TempBufferVerticesStored += 6;
+            break;
+        case CBrightLight::TRAFFICLIGHT_GREEN_SMALL:
+        case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
+        case CBrightLight::TRAFFICLIGHT_RED_SMALL:
+        {
+            float Size = 0.1f;
+
+            for (Vertex = 0; Vertex < 8; Vertex++)
+            {
+                float X = CMaths::Sin(Vertex * (PI / 4.0f)) * Size;
+                float Z = CMaths::Cos(Vertex * (PI / 4.0f)) * Size;
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
+                                   aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +
+                                       X * aBrightLights[CurrentLight].Side.x,
+                                   aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y +
+                                       X * aBrightLights[CurrentLight].Side.y,
+                                   aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z +
+                                       X * aBrightLights[CurrentLight].Side.z);
+            }
+
+            for (Index = 0; Index < 6; Index++)
+            {
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 0] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 1] =
+                    TempBufferVerticesStored + Index + 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 2] =
+                    TempBufferVerticesStored + Index + 2;
+            }
+
+            TempBufferIndicesStored += 18;
+            TempBufferVerticesStored += 8;
+            break;
+        }
+        }
+    }
+
+    RenderOutGeometryBuffer();
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    NumBrightLights = 0;
+}
+#endif
+
+
+#ifdef NONMATCHING
+// The original works out each point's camera-space x, z and y in that order, as here (Android's order is x, y, z).
+// What still differs: some of the camera-space values get other stack slots, the product order in Point1's forward
+// dot product, and Dist, which the original keeps in a stack slot after the 2.0f test where this keeps it on the x87
+// stack. The traces part (the counting, the lifetime scaling and the slot search) matches
+void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
+{
+    Int32 C;
+    Int32 NumUsed;
+
+    NumUsed = 0;
+    for (C = 0; C < 16; C++)
+    {
+        if (aTraces[C].bIsUsed)
+            NumUsed++;
+    }
+
+    if (NumUsed >= 10)
+        LifeTimeArg *= 0.25f;
+    else if (NumUsed >= 5)
+        LifeTimeArg *= 0.5f;
+
+    C = 0;
+    while (C < 16 && aTraces[C].bIsUsed)
+        C++;
+
+    if (C < 16)
+    {
+        aTraces[C].Start = *pStart;
+        aTraces[C].End = *pEnd;
+        aTraces[C].bIsUsed = true;
+        aTraces[C].TimeCreated = CTimer::GetTimeInMilliseconds();
+        aTraces[C].Opaqueness = OpaquenessArg;
+        aTraces[C].Size = SizeArg;
+        aTraces[C].LifeTime = LifeTimeArg;
+    }
+
+    {
+        CVector Point1InCamSpace, Point2InCamSpace, IntersectionPoint;
+        float Inter, Dist;
+        float fLinearVolumeScalingFactor, fVolumeScalingFactorDB;
+
+        Point1InCamSpace.x = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetRight());
+        Point1InCamSpace.z = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetUp());
+        Point1InCamSpace.y = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetForward());
+        Point2InCamSpace.x = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetRight());
+        Point2InCamSpace.z = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetUp());
+        Point2InCamSpace.y = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetForward());
+
+        if (Point1InCamSpace.y * Point2InCamSpace.y < 0.0f)
+        {
+            Inter = ABS(Point1InCamSpace.y) / (ABS(Point1InCamSpace.y) + ABS(Point2InCamSpace.y));
+            IntersectionPoint = Point1InCamSpace + Inter * (Point2InCamSpace - Point1InCamSpace);
+
+            Dist = CMaths::Sqrt(IntersectionPoint.x * IntersectionPoint.x + IntersectionPoint.z * IntersectionPoint.z);
+
+            if (Dist < 2.0f)
+            {
+                fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
+
+                if (IntersectionPoint.x < 0.0f)
+                {
+                    if (fLinearVolumeScalingFactor == 0.0f)
+                        fVolumeScalingFactorDB = -100.0f;
+                    else
+                        fVolumeScalingFactorDB = CMaths::Log10(fLinearVolumeScalingFactor) * 20.0f;
+
+                    if (Point1InCamSpace.y > 0.0f)
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                    else
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_REAR,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                }
+                else
+                {
+                    if (fLinearVolumeScalingFactor == 0.0f)
+                        fVolumeScalingFactorDB = -100.0f;
+                    else
+                        fVolumeScalingFactorDB = CMaths::Log10(fLinearVolumeScalingFactor) * 20.0f;
+
+                    if (Point1InCamSpace.y > 0.0f)
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                    else
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_REAR,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                }
+            }
+        }
+    }
+}
+#endif
+
+
+#ifdef NONMATCHING
+// sub_726af0, Android's first AddTrace: its callers fire bullets (FireOneInstantHitRound) and it calls the other
+// AddTrace, as Android's does. Only stack slots differ: the original puts newStart in Speed's slot (0x14) and the
+// shotVec * startDist temporary at 0x34, where this has the temporary at 0x1c and newStart at 0x20. Tried writing
+// the product first and a blank line in Speed's block
+void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity)
+{
+    if (pFiredByEntity == FindPlayerPed(-1) ||
+        (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false) == pFiredByEntity))
+    {
+        // the first-person aiming camera modes, in this build's order
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
+        {
+            CVector Speed;
+            if (FindPlayerVehicle(-1, false))
+                Speed = FindPlayerVehicle(-1, false)->m_vecMoveSpeed;
+            else
+                Speed = FindPlayerPed(-1)->m_vecMoveSpeed;
+
+            if (Speed.Magnitude() < 0.05f)
+                return;
+        }
+    }
+
+    CVector shotVec = *pEnd - *pStart;
+    float shotLength = shotVec.Magnitude();
+    shotVec.Normalise();
+    float startDist = CGeneral::GetRandomNumberInRange(0.0f, shotLength);
+    CVector newStart = *pStart + shotVec * startDist;
+    float traceLength = CGeneral::GetRandomNumberInRange(2.0f, 5.0f) < shotLength - startDist
+                            ? CGeneral::GetRandomNumberInRange(2.0f, 5.0f)
+                            : shotLength - startDist;
+    CVector newEnd = newStart + shotVec * traceLength;
+    float fShotSize = 0.01f;
+    UInt8 iShotOpacity = 70;
+
+    AddTrace(&newStart, &newEnd, fShotSize, 300, iShotOpacity);
+}
+#endif

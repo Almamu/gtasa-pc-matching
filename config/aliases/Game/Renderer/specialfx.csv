@@ -55,6 +55,7 @@ name,label
 ?bVideoCam@CSpecialFX@@2_NA,_ZN10CSpecialFX9bVideoCamE
 ?g_fx@@3VFx_c@@A,g_fx
 ?gpFinishFlagTex@@3PAURwTexture@@A,gpFinishFlagTex
+?gpHandManTex@@3PAURwTexture@@A,gpHandManTex
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_aCheckPtArray@CCheckpoints@@2PAVCCheckpoint@@A,_raceCheckpoints
 ?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A,_ZN10C3dMarkers14m_aMarkerArrayE
@@ -105,3 +106,4 @@ __real@40a00000,unk_858c80
 __real@42700000,unk_858b34
 __real@43160000,fTrainPlaneLODDistance
 __real@461c4000,unk_859aa4
+__real@4f800000,unk_858c54

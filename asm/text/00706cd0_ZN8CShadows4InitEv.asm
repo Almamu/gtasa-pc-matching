@@ -8,7 +8,7 @@ extern _ZN9CTxdStore11FindTxdSlotEPKc:near
 extern _ZN9CTxdStore13PopCurrentTxdEv:near
 extern _ZN9CTxdStore13SetCurrentTxdEiPKc:near
 extern _ZN9CTxdStore14PushCurrentTxdEv:near
-extern _texHandman:byte
+extern gpHandManTex:byte
 extern _texShadBike:byte
 extern gpShadowExplosionTex:byte
 extern _texShadHeli:byte
@@ -120,7 +120,7 @@ mov dword ptr ds:[gpBloodPoolTex], eax
 call near ptr _Z13RwTextureReadPKcS0_
 push ebx
 push offset aWincrack_32
-mov dword ptr ds:[_texHandman], eax
+mov dword ptr ds:[gpHandManTex], eax
 call near ptr _Z13RwTextureReadPKcS0_
 push ebx
 push offset aLamp_shad_64

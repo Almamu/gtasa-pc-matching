@@ -23,3 +23,4 @@ public:
 };
 
 extern RwTexture *gpShadowExplosionTex;
+extern RwTexture *gpHandManTex;
