@@ -223,6 +223,8 @@ class CPed : public CPhysical
 {
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
+    void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
+    void SetWasStanding(bool bWasStanding) { m_nPedFlags.bWasStanding = bWasStanding; }
     static void ShoulderBoneRotation(RpClump *pClump);
     uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294

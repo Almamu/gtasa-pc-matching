@@ -7,5 +7,7 @@
 class CHeli : public CAutomobile
 {
 public:
-    uint8 _pad86c[0x1ac];  // 0x86c: the rest of CAutomobile and CHeli's own members, not declared yet
+    uint8 _pad988[0x90];  // 0x988: CHeli's own members, not declared yet
+
+    CHeli(int, UInt8);
 };

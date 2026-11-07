@@ -120,6 +120,10 @@ public:
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     static CPad *GetPad(int32 nPadNumber);
+    // PC's take no arguments, where Android's take two to four
+    Int16 GetCarGunLeftRight();
+    Int16 GetCarGunUpDown();
+    Int16 GetCarGunFired();
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
     bool8 GetLeftMouseButtonJustDown()
     {

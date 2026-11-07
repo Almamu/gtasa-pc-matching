@@ -97,6 +97,10 @@ public:
     virtual void ProcessShift();  // vtable 12
     virtual bool TestCollision(bool bApplySpeed);  // vtable 13
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    CMatrix &GetMatrix() { return *m_pMat; }
+    const CMatrix &GetMatrix() const { return *m_pMat; }
+    void ApplyMoveForce(CVector vecForce);
+    CVector GetSpeed(CVector vecOffset);
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }

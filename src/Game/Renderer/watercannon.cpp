@@ -1,14 +1,44 @@
 #include <rwcore.h>
 
 #include "watercannon.h"
+#include "../Core/Camera.h"
 #include "../Core/Fire.h"
+#include "../Core/General.h"
+#include "../Core/Pad.h"
+#include "../Core/player.h"
+#include "../Core/Pools.h"
 #include "../Core/Timer.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
+#include "../Event/Events.h"
+#include "../Maths/Maths.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/copped.h"
+#include "../Vehicles/Automobile.h"
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 
 // Android's statics; written at several offsets, so declared here and left in the asm (c80550 and c80700)
 extern RwIm3DVertex WaterCannonVertices[12];
 extern RwImVertexIndex WaterCannonIndexList[18];
+
+// In the file's read-only data, so they aren't folded into the expressions that use them; no names on Android
+extern "C" const float unk_872a28;  // 0.1f
+extern "C" const float unk_872a2c;  // 0.1f
+extern "C" const float unk_872a30;  // 20 degrees in radians
+extern "C" const float unk_872a34;  // -20 degrees
+extern "C" const float unk_872a38;  // 15 degrees
+extern "C" const float unk_872a3c;  // 35 degrees
+extern "C" const float unk_872a40;  // -10 degrees
+extern "C" const float unk_872a44;  // 22 degrees
+extern "C" const float unk_872a48;  // 0.05f
+extern "C" const float unk_872a4c;  // 0.02f
+extern "C" const float unk_872a50;  // 1.2f
+extern "C" const float unk_872a54;  // 2.0f
+extern "C" const float unk_872a58;  // 0.5f
+extern "C" const float unk_872a5c;  // 0.4f
 
 void CWaterCannon::Init()
 {
@@ -85,6 +115,82 @@ void CWaterCannon::Update_NewInput(CVector *pCoors, CVector *pSpeed)
     aPointsUsed[PointClosestToOrigin] = true;
 }
 
+void CWaterCannon::PushPeds()
+{
+    Int32 i, Point;
+    float MinX = 10000.0f, MaxX = -10000.0f, MinY = 10000.0f, MaxY = -10000.0f, MinZ = 10000.0f, MaxZ = -10000.0f;
+    float DistSqr;
+
+    for (i = 0; i < NUM_WATERCANNON_POINTS; i++)
+    {
+        if (aPointsUsed[i])
+        {
+            MinX = MIN(MinX, aPoints[i].x);
+            MaxX = MAX(MaxX, aPoints[i].x);
+            MinY = MIN(MinY, aPoints[i].y);
+            MaxY = MAX(MaxY, aPoints[i].y);
+            MinZ = MIN(MinZ, aPoints[i].z);
+            MaxZ = MAX(MaxZ, aPoints[i].z);
+        }
+    }
+
+    CPedPool &PedPool = CPools::GetPedPool();
+    CPed *pPed;
+
+    i = PedPool.GetSize();
+    while (i--)
+    {
+        pPed = PedPool.GetSlot(i);
+        if (pPed && pPed->GetUsesCollision())
+        {
+            if (pPed->GetPosition().x > MinX && pPed->GetPosition().x < MaxX && pPed->GetPosition().y > MinY &&
+                pPed->GetPosition().y < MaxY && pPed->GetPosition().z > MinZ && pPed->GetPosition().z < MaxZ)
+            {
+                for (Point = 0; Point < NUM_WATERCANNON_POINTS; Point++)
+                {
+                    if (aPointsUsed[Point])
+                    {
+                        DistSqr =
+                            (aPoints[Point].x - pPed->GetPosition().x) * (aPoints[Point].x - pPed->GetPosition().x) +
+                            (aPoints[Point].y - pPed->GetPosition().y) * (aPoints[Point].y - pPed->GetPosition().y) +
+                            (aPoints[Point].z - pPed->GetPosition().z) * (aPoints[Point].z - pPed->GetPosition().z);
+
+                        if (DistSqr < 5.0f)
+                        {
+                            CEventHitByWaterCannon event(aPoints[Point], aSpeed[Point]);
+                            pPed->GetPedIntelligence()->AddEvent(event, false);
+
+                            pPed->SetIsStanding(false);
+                            pPed->SetWasStanding(false);
+
+                            pPed->ApplyMoveForce(CVector(0.0f, 0.0f, CTimer::GetTimeStep()));
+
+                            float fPush = (aSpeed[Point].x * unk_872a28 - pPed->m_vecMoveSpeed.x) * unk_872a2c;
+                            if (aSpeed[Point].x * fPush > 0.0f)
+                                pPed->m_vecMoveSpeed.x += fPush;
+
+                            fPush = (aSpeed[Point].y * unk_872a28 - pPed->m_vecMoveSpeed.y) * unk_872a2c;
+                            if (aSpeed[Point].y * fPush > 0.0f)
+                                pPed->m_vecMoveSpeed.y += fPush;
+
+                            RwV3d pos = pPed->GetPosition();
+                            RwV3d vel1 = 0.3f * pPed->m_vecMoveSpeed;
+                            RwV3d vel2 = CVector(0.0f, 0.0f, 0.5f) + -0.3f * pPed->m_vecMoveSpeed;
+
+                            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.2f);
+
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+                            Point = NUM_WATERCANNON_POINTS;  // pushed once: stop
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 void CWaterCannons::Init()
 {
     for (Int16 i = 0; i < NUM_WATERCANNONS; i++)
@@ -139,5 +245,147 @@ void CWaterCannons::Render()
         {
             aCannons[i].Render();
         }
+    }
+}
+
+void CAutomobile::FireTruckControl(CFire *pFire)
+{
+    bool bFireWaterCannon = false;
+
+    if (this == FindPlayerVehicle(-1, false))
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+        {
+            CVector vecForward = TheCamera.Cams[TheCamera.ActiveCam].Front;
+            vecForward = Multiply3x3(vecForward, GetMatrix());
+
+            float fDesGunOrientation = CMaths::ATan2(-vecForward.x, vecForward.y);
+            float fDesGunElevation = CMaths::ATan2(vecForward.z, vecForward.Magnitude2D());
+
+            fDesGunElevation += (GetModelIndex() == 601) ? unk_872a44 : unk_872a38;
+
+            if (fDesGunOrientation > GunOrientation + PI)
+                fDesGunOrientation -= TWOPI;
+            else if (fDesGunOrientation < GunOrientation - PI)
+                fDesGunOrientation += TWOPI;
+
+            float fMove = fDesGunOrientation - GunOrientation;
+            float fMaxMove = CTimer::GetTimeStep() * unk_872a48;
+            if (fMove > fMaxMove)
+                GunOrientation += fMaxMove;
+            else if (fMove < -fMaxMove)
+                GunOrientation -= fMaxMove;
+            else
+                GunOrientation = fDesGunOrientation;
+
+            fMove = fDesGunElevation - GunElevation;
+            fMaxMove = CTimer::GetTimeStep() * unk_872a4c;
+            if (fMove > fMaxMove)
+                GunElevation += fMaxMove;
+            else if (fMove < -fMaxMove)
+                GunElevation -= fMaxMove;
+            else
+                GunElevation = fDesGunElevation;
+        }
+        else
+        {
+            // the global, not GetTimeStep(): through the inline, cl reads it before the call
+            GunOrientation -= CPad::GetPad(0)->GetCarGunLeftRight() * CTimer::ms_fTimeStep * unk_872a48 / 128.0f;
+            GunElevation += CPad::GetPad(0)->GetCarGunUpDown() * CTimer::ms_fTimeStep * unk_872a4c / 128.0f;
+        }
+
+        if (GunOrientation < -PI)
+            GunOrientation += TWOPI;
+        else if (GunOrientation > PI)
+            GunOrientation -= TWOPI;
+
+        float fMin = unk_872a34;
+        float fMax = unk_872a30;
+        if (GetModelIndex() == 601)
+        {
+            fMin = unk_872a40;
+            fMax = unk_872a3c;
+        }
+
+        if (GunElevation < fMin)
+            GunElevation = fMin;
+        else if (GunElevation > fMax)
+            GunElevation = fMax;
+
+        if (CPad::GetPad(0)->GetCarGunFired())
+            bFireWaterCannon = true;
+    }
+    else if (GetStatus() == STATUS_PHYSICS && pFire)
+    {
+
+        float fHeadingToFire =
+            CMaths::ATan2(-(pFire->m_vLocation.x - GetPosition().x), pFire->m_vLocation.y - GetPosition().y);
+        float fHeadingOfTruck = GetHeading();
+
+        if (fHeadingToFire > fHeadingOfTruck + PI)
+            fHeadingToFire -= TWOPI;
+        else if (fHeadingToFire < fHeadingOfTruck - PI)
+            fHeadingToFire += TWOPI;
+
+        float fDesiredOrientation = fHeadingToFire - fHeadingOfTruck;
+
+        if (fDesiredOrientation > GunOrientation + PI)
+            fDesiredOrientation -= TWOPI;
+        else if (fDesiredOrientation < GunOrientation - PI)
+            fDesiredOrientation += TWOPI;
+
+        float fDiff = fDesiredOrientation - GunOrientation;
+        float fMaxChange = CTimer::GetTimeStep() * 0.01f;
+
+        if (CMaths::Abs(fDiff) < fMaxChange)
+            GunOrientation = fDesiredOrientation;
+        else if (fDiff > 0.0f)
+            GunOrientation += fMaxChange;
+        else
+            GunOrientation -= fMaxChange;
+
+        GunElevation = CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * 6.28f / 4096.0f) * 0.15f + 0.0f;
+
+        bFireWaterCannon = true;
+    }
+
+    if (bFireWaterCannon)
+    {
+        CVector Offset, XFormed, Speed;
+
+        if (m_aCarNodes[CAR_MISC_A])
+        {
+            XFormed = RwFrameGetLTM(m_aCarNodes[CAR_MISC_A])->pos;
+        }
+        else
+        {
+            Offset = CVector(0.0f, 1.5f, 1.8f);
+            XFormed = GetMatrix() * Offset;
+        }
+
+        Offset = CVector(-CMaths::Sin(GunOrientation) * CMaths::Cos(GunElevation),
+                         CMaths::Cos(GunOrientation) * CMaths::Cos(GunElevation), CMaths::Sin(GunElevation));
+        Speed = Multiply3x3(GetMatrix(), Offset);
+
+        if (m_aCarNodes[CAR_MISC_A])
+        {
+            if (GetModelIndex() == 601)
+                XFormed += unk_872a54 * Speed;
+            else
+                XFormed += unk_872a50 * Speed;
+
+            Offset = XFormed - GetPosition();
+            Offset = GetSpeed(Offset);
+            XFormed += Offset * CTimer::GetTimeStep();
+        }
+
+        Speed.z += (CGeneral::GetRandomNumber() & 15) * 0.001f;
+        Speed *= (GetModelIndex() == 601) ? unk_872a5c : unk_872a58;
+
+        CVector vehSpeed = m_vecMoveSpeed;
+        vehSpeed.z *= 0.3f;
+        Speed += vehSpeed;
+
+        CWaterCannons::UpdateOne((UInt32)this, &XFormed, &Speed);
     }
 }
