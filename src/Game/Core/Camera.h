@@ -18,7 +18,9 @@ class CCamera : public CPlaceable
 public:
     uint8 _pad18[0xd8];  // 0x18: not declared yet
     float LODDistMultiplier;  // 0xf0
-    uint8 _padf4[0x790];  // 0xf4: not declared yet
+    uint8 _padf4[0x5c];  // 0xf4: not declared yet
+    float Orientation;  // 0x150
+    uint8 _pad154[0x730];  // 0x154: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xd0];  // 0x890: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960

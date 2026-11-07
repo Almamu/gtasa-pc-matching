@@ -16,4 +16,6 @@ public:
     static short WeatherRegion;
     static float UnderWaterness;
     static bool LightningFlash;
+    static float Wind;
+    static float Foggyness_SF;
 };
