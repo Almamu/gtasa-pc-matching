@@ -15,11 +15,14 @@ name,label
 ?CheckCollision@CPhysical@@QAE_NXZ,_ZN9CPhysical14CheckCollisionEv
 ?ClearScanCodes@CWorld@@SAXXZ,_ZN6CWorld14ClearScanCodesEv
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
+?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
+?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?MI_POOL_CUE_BALL@@3GA,MI_POOL_CUE_BALL
 ?PositionAttachedEntity@CPhysical@@QAEXXZ,sub_546ff0
 ?PreRender@CEntity@@UAEXXZ,_ZN7CEntity9PreRenderEv
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
+?ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z,_ZN9CPhysical26ProcessCollisionSectorListEii
 ?ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z,_ZN9CPhysical36ProcessCollisionSectorList_SimpleCarEP13CRepeatSector
 ?ProcessControl@CPhysical@@UAEXXZ,_ZN9CPhysical14ProcessControlEv
 ?ProcessEntityCollision@CPhysical@@UAEHPAVCEntity@@PAVCColPoint@@@Z,_ZN9CPhysical22ProcessEntityCollisionEP7CEntityP9CColPoint

@@ -22,6 +22,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Task/TaskJumpFall.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Vehicles/Automobile.h"
 #include "../Renderer/zonecull.h"
@@ -1137,4 +1139,43 @@ bool CPhysical::TestCollision(bool bApplySpeed)
         ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = true;
 
     return bResult;
+}
+
+bool CPhysical::CheckCollision()
+{
+    SetCollisionProcessed(false);
+
+    if (GetIsTypePed() && !m_pAttachToEntity && !m_nPhysicalFlags.bSkipLineCol &&
+        !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse)
+    {
+        ((CPed *)this)->m_pGroundPhysical = NULL;
+        if (((CPed *)this)->GetIsStanding())
+        {
+            ((CPed *)this)->m_nPedFlags.bIsStanding = false;
+            ((CPed *)this)->SetWasStanding(true);
+        }
+    }
+
+    if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && ((CPed *)this)->GetPedIntelligence()->GetTaskClimb() &&
+        ((CPed *)this)->GetPedIntelligence()->GetTaskClimb()->GetSkipLegCollision())
+        m_nPhysicalFlags.bSkipLineCol = true;
+
+    CWorld::AdvanceCurrentScanCode();
+
+    CRect rect = GetBoundRect();
+    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            if (ProcessCollisionSectorList(x, y))
+                return true;
+        }
+    }
+
+    return false;
 }

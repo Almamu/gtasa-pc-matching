@@ -8,6 +8,7 @@ _ZN9CPhysical12RemoveAndAddEv,__placed_f542560,0
 _ZN9CPhysical13TestCollisionEb,__placed_f54dec0,0
 _ZN9CPhysical14ApplyMoveForceE7CVector,__placed_f5429f0,0
 _ZN9CPhysical14ApplyTurnForceE7CVectorS0_,__placed_f542a50,0
+_ZN9CPhysical14CheckCollisionEv,__placed_f54d920,0
 _ZN9CPhysical14ProcessControlEv,__placed_f5485e0,0
 _ZN9CPhysical15AddToMovingListEv,__placed_f542800,0
 _ZN9CPhysical18ApplyAirResistanceEv,__placed_f544c40,0
@@ -231,6 +232,16 @@ loc_54d8c5,__placed_f54d690,565
 loc_54d8c8,__placed_f54d690,568
 loc_54d8de,__placed_f54d690,590
 loc_54d905,__placed_f54d690,629
+loc_54d973,__placed_f54d920,83
+loc_54d9af,__placed_f54d920,143
+loc_54d9b6,__placed_f54d920,150
+loc_54d9ca,__placed_f54d920,170
+loc_54d9d8,__placed_f54d920,184
+loc_54da70,__placed_f54d920,336
+loc_54da80,__placed_f54d920,352
+loc_54da96,__placed_f54d920,374
+loc_54da9b,__placed_f54d920,379
+loc_54daa5,__placed_f54d920,389
 loc_54dacc,__placed_f54dab0,28
 loc_54dada,__placed_f54dab0,42
 loc_54dae4,__placed_f54dab0,52
