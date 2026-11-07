@@ -1,0 +1,8 @@
+label,base,offset
+_ZN11CBulletInfo10InitialiseEv,__placed_f735fd0,0
+_ZN11CBulletInfo8ShutdownEv,__placed_f736000,0
+loc_735fe0,__placed_f735fd0,16
+loc_736022,__placed_f736010,18
+loc_736034,__placed_f736010,36
+loc_73603e,__placed_f736010,46
+sub_736010,__placed_f736010,0

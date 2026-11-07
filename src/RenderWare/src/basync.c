@@ -69,8 +69,8 @@ static void FrameSyncHierarchyRecurseNoLTM(RwFrame *frame)
     }
 }
 
-/* __forceinline: the original compiler inlines it into _rwFrameSyncDirty, which cl only does with it (only the draft
- * uses it, so there's no FAKEMATCH) */
+/* __forceinline: the original compiler inlines it into _rwFrameSyncDirty, and cl scores it early=118 against a limit of 105
+ * at /d2inlS100 (only the draft uses it, so there's no FAKEMATCH) */
 static __forceinline void FrameSyncHierarchy(RwFrame *frame)
 {
     RwInt32 oldFlags = rwObjectGetPrivateFlags(frame);
@@ -96,44 +96,7 @@ static __forceinline void FrameSyncHierarchy(RwFrame *frame)
             }
         }
 
-        /* FAKEMATCH (#418): Android calls FrameSyncHierarchyRecurse(frame->child, oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM)
-           here. The original compiler inlined one level of it, which cl 13 won't do for a recursive function, so that
-           level is written out */
-        {
-            RwFrame *child = frame->child;
-            RwInt32 flags = oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM;
-
-            while (child)
-            {
-                RwInt32 accumflags = flags | rwObjectGetPrivateFlags(child);
-
-                if (accumflags & rwFRAMEPRIVATESUBTREESYNCLTM)
-                {
-                    RwMatrixMultiply(&child->ltm, &child->modelling, &RwFrameGetParent(child)->ltm);
-                }
-
-                {
-                    RwLLLink *current, *end;
-
-                    current = rwLinkListGetFirstLLLink(&child->objectList);
-                    end = rwLinkListGetTerminator(&child->objectList);
-                    while (current != end)
-                    {
-                        RwObjectHasFrame *object = rwLLLinkGetData(current, RwObjectHasFrame, lFrame);
-
-                        object->sync(object);
-                        current = rwLLLinkGetNext(current);
-                    }
-                }
-
-                rwObjectSetPrivateFlags(child, rwObjectGetPrivateFlags(child) &
-                                                   ~(rwFRAMEPRIVATESUBTREESYNCLTM | rwFRAMEPRIVATESUBTREESYNCOBJ));
-
-                FrameSyncHierarchyRecurse(child->child, accumflags);
-
-                child = child->next;
-            }
-        }
+        FrameSyncHierarchyRecurse(frame->child, oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM);
     }
     else
     {
@@ -151,40 +114,15 @@ static __forceinline void FrameSyncHierarchy(RwFrame *frame)
             }
         }
 
-        /* FAKEMATCH (#418): Android calls FrameSyncHierarchyRecurseNoLTM(frame->child) here; one level of it is written
-           out, as above */
-        {
-            RwFrame *child = frame->child;
-
-            while (child)
-            {
-                RwLLLink *current, *end;
-
-                current = rwLinkListGetFirstLLLink(&child->objectList);
-                end = rwLinkListGetTerminator(&child->objectList);
-                while (current != end)
-                {
-                    RwObjectHasFrame *object = rwLLLinkGetData(current, RwObjectHasFrame, lFrame);
-
-                    object->sync(object);
-                    current = rwLLLinkGetNext(current);
-                }
-
-                rwObjectSetPrivateFlags(child, rwObjectGetPrivateFlags(child) & ~rwFRAMEPRIVATESUBTREESYNCOBJ);
-
-                FrameSyncHierarchyRecurseNoLTM(child->child);
-
-                child = child->next;
-            }
-        }
+        FrameSyncHierarchyRecurseNoLTM(frame->child);
     }
 
     rwObjectSetPrivateFlags(frame, oldFlags & ~(rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ |
                                                 rwFRAMEPRIVATESUBTREESYNCLTM | rwFRAMEPRIVATESUBTREESYNCOBJ));
 }
 
-/* The SDK's basync.obj has the game's bytes. With FrameSyncHierarchy and one level of each recursion inlined, only
- * registers differ: the original takes ecx for the parent's LTM and eax for the frame's in the inlined
+/* The SDK's basync.obj has the game's bytes. With FrameSyncHierarchy inlined and Android's two calls in it, which
+ * /d2inlS100 inlines by one level as the original has them, only registers differ (0x18 bytes): the original takes ecx for the parent's LTM and eax for the frame's in the inlined
  * FrameSyncHierarchyRecurse's RwMatrixMultiply call (cl: eax and edx), loads the child before storing the flags, and uses
  * edx where cl uses ecx for two later values. A local for the child didn't change that */
 RwBool _rwFrameSyncDirty(void)

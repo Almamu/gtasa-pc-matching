@@ -45,17 +45,17 @@ extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15
 extern __ftol2:near
 extern _max_0:near
 extern _miBonyrdwindsock:byte
-extern _miCjTrafficLight3:byte
-extern _miCjTrafficLight4:byte
-extern _miCjTrafficLight5:byte
+extern MI_TRAFFICLIGHTS_3:byte
+extern MI_TRAFFICLIGHTS_4:byte
+extern MI_TRAFFICLIGHTS_5:byte
 extern _miDoublestreetlight1:byte
 extern _miFlare:byte
-extern _miGayTrafficLight:byte
+extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
 extern _miLamppost3:byte
 extern _miMagnocrane5SFS:byte
-extern _miMtraffic2:byte
+extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _rand:near
 extern _texShadExp:byte
 extern _texShadPed:byte
@@ -1047,7 +1047,7 @@ pop ebx
 add esp, 09Ch
 ret
 loc_536a01:
-movzx edx, word ptr ds:[_miMtraffic2]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_TWOVERTICAL]
 cmp eax, edx
 jne short loc_536a3b
 push esi
@@ -1068,16 +1068,16 @@ pop ebx
 add esp, 09Ch
 ret
 loc_536a3b:
-movzx ecx, word ptr ds:[_miCjTrafficLight3]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_3]
 cmp eax, ecx
 je short loc_536a67
-movzx edx, word ptr ds:[_miCjTrafficLight4]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_4]
 cmp eax, edx
 je short loc_536a67
-movzx ecx, word ptr ds:[_miGayTrafficLight]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_GAY]
 cmp eax, ecx
 je short loc_536a67
-movzx edx, word ptr ds:[_miCjTrafficLight5]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_5]
 cmp eax, edx
 jne short loc_536a7b
 loc_536a67:

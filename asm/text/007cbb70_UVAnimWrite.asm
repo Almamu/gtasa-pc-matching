@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern UVAnimOffset:byte
+extern _RpUVAnimMaterialGlobals:byte
 extern _RwStreamWriteInt32:near
 extern _Z13RwStreamWriteP8RwStreamPKvj:near
 extern __rwStreamWriteVersionedChunkHeader:near
@@ -20,7 +20,7 @@ push ecx
 mov eax, dword ptr [esp + 010h]
 push ebx
 push esi
-mov esi, dword ptr ds:[UVAnimOffset]
+mov esi, dword ptr ds:[_RpUVAnimMaterialGlobals]
 push edi
 mov dword ptr [esp + 0Ch], 0
 lea esi, [esi + eax*1 + 8]
