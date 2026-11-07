@@ -1,0 +1,14 @@
+label,base,offset
+_D3D9WorldSectorAllInOneNode,__placed_f75e3f0,0
+_D3D9WorldSectorAllInOnePipelineInit,__placed_f75e540,0
+_D3D9WorldSectorDefaultLightingCallback,__placed_f75e570,0
+_RxNodeDefinitionGetD3D9WorldSectorAllInOne,__placed_f75e9f0,0
+loc_75e461,__placed_f75e3f0,113
+loc_75e48d,__placed_f75e3f0,157
+loc_75e4eb,__placed_f75e3f0,251
+loc_75e504,__placed_f75e3f0,276
+loc_75e532,__placed_f75e3f0,322
+loc_75e5a3,__placed_f75e570,51
+loc_75e5bb,__placed_f75e570,75
+loc_75e5c1,__placed_f75e570,81
+loc_75e5d0,__placed_f75e570,96
