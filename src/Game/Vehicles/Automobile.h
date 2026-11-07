@@ -26,7 +26,9 @@ public:
     CDoor Door[MAX_DOORS];  // 0x5b8
     uint8 _pad648[0x220];  // 0x648: not declared yet
     CAutomobileFlags m_nAutomobileFlags;  // 0x868
-    uint8 _pad869[0x11f];  // 0x869: not declared yet
+    uint8 _pad869[0xf7];  // 0x869: not declared yet
+    UInt8 nNoOfContactWheels;  // 0x960
+    uint8 _pad961[0x27];  // 0x961: not declared yet
 
     CAutomobile(int, UInt8, UInt8);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);

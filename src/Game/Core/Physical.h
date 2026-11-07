@@ -89,8 +89,6 @@ public:
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     virtual ~CPhysical();  // vtable 0
-    CMatrix &GetMatrix() { return *m_pMat; }
-    const CMatrix &GetMatrix() const { return *m_pMat; }
     virtual void Add();  // vtable 2
     virtual void Remove();  // vtable 3
     virtual CRect GetBoundRect() const;  // vtable 9
@@ -99,6 +97,8 @@ public:
     virtual void ProcessShift();  // vtable 12
     virtual bool TestCollision(bool bApplySpeed);  // vtable 13
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    CMatrix &GetMatrix() { return *m_pMat; }
+    const CMatrix &GetMatrix() const { return *m_pMat; }
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
