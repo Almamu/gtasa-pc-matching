@@ -50,6 +50,15 @@ public:
 
 extern CInterestingEvents g_InterestingEvents;
 
+// Only what's used yet of CPedIntelligence's m_pedScanner (0x124)
+class CPedScanner
+{
+    uint8 _pad00[0xc];
+public:
+    class CEntity *m_entities[16];  // 0x0c
+    class CEntity **GetEntitiesInRange() { return m_entities; }
+};
+
 // Only what's used yet of the 0x4c bytes up to CPedIntelligence's next member
 class CVehicleScanner
 {
@@ -70,8 +79,8 @@ class CPedIntelligence
     float m_fMaxInformFriendDistance;  // 0xC8
     uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
     CVehicleScanner m_vehicleScanner;  // 0xD4
-    uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
-    class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
+    uint8 _pad120[0x124 - 0x120];  // 0x120: not declared yet
+    CPedScanner m_pedScanner;  // 0x124
     uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
     CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
     uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
@@ -88,7 +97,9 @@ public:
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
-    class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    // Nested, as Android has it: called inside a loop, cl then calls it out of line, once before the loop, as the
+    // original does (its copy is at 4893e0)
+    class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
