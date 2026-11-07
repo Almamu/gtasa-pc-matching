@@ -3,20 +3,13 @@
 
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
+#include "../EventHandler/EventHandler.h"
 #include "../Task/TaskManager.h"
 
 class CEntity;
 class CPed;
 class CTaskSimpleSwim;
 class CVehicle;
-
-// 0x34 bytes: the members aren't declared yet
-class CEventHandler
-{
-    uint8 _pad00[0x34];
-public:
-    int GetCurrentEventType() const;
-};
 
 // from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
 class CPedAcquaintanceScanner
