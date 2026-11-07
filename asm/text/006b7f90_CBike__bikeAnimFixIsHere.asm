@@ -36,6 +36,7 @@ extern unk_8d3274:byte
 extern unk_8d3278:byte
 extern unk_8d327c:byte
 public CBike__bikeAnimFixIsHere
+public _ZN5CBike14FixHandsToBarsEP4CPed
 public loc_6b7fc6
 public loc_6b80d4
 public loc_6b80fd
@@ -47,6 +48,7 @@ public loc_6b88f1
 public loc_6b8919
 .text segment byte public use32 'CODE'
 CBike__bikeAnimFixIsHere:
+_ZN5CBike14FixHandsToBarsEP4CPed:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_6b7f90
