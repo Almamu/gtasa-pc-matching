@@ -13,6 +13,7 @@ class CModelInfo
 
 public:
     static CBaseModelInfo *GetModelInfo(int32 nModelIndex) { return ms_modelInfoPtrs[nModelIndex]; }
+    static class CColModel &GetColModel(int32 i);  // needs CBaseModelInfo: see PedGeometryAnalyser.cpp
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 *pIndex);
     static CStore<C2dEffect, 100> &Get2dEffectStore();
     static Bool8 IsHeliModel(int32 index);

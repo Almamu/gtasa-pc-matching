@@ -92,6 +92,12 @@ enum eMoveState
 {
     PEDMOVE_NONE,
     PEDMOVE_STILL,
+    PEDMOVE_TURN_L,
+    PEDMOVE_TURN_R,
+    PEDMOVE_WALK,
+    PEDMOVE_JOG,
+    PEDMOVE_RUN,
+    PEDMOVE_SPRINT,
 };
 
 // CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
@@ -253,7 +259,9 @@ public:
     float m_nHealth;  // 0x540
     uint8 _pad544[0x8];  // 0x544: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x3c];  // 0x550: not declared yet
+    uint8 _pad550[0x8];  // 0x550: not declared yet
+    float m_fCurrentHeading;  // 0x558
+    uint8 _pad55c[0x30];  // 0x55c: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
     uint8 _pad590[0x8];  // 0x590: not declared yet
     int32 m_nPedType;  // 0x598
@@ -296,6 +304,9 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     void SetPedState(const ePedState pedState);
     void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
+    eMoveState GetMoveState() const { return m_eMoveState; }
+    float GetCurrentHeading() const { return m_fCurrentHeading; }
+    int8 GetWeaponSkill();
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();

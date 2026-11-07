@@ -34,6 +34,14 @@ public:
     static int SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp);
     static void Add(CEntity *pEntity);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
+    static uint32 ms_iProcessLineNumCrossings;
+    static bool ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
+                                   CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                   bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                   bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
+    static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
+                                           bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
+                                           bool bSeeThroughStuff);
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);

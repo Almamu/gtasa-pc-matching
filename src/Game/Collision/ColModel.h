@@ -42,6 +42,8 @@ public:
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+    CBox &GetBoundBox() { return m_boxBound; }
+    CSphere &GetBoundSphere() { return m_sphereBound; }
 };
 
 class CColModel : public CBoundingBox

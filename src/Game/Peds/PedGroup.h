@@ -62,4 +62,5 @@ public:
     };
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     static CPedGroup *GetPedsGroup(const CPed *pPed);
+    static bool IsInPlayersGroup(const CPed *pPed);
 };

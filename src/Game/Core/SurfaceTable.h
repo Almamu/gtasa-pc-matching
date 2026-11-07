@@ -9,6 +9,7 @@ class SurfaceInfos_c
 {
 public:
     uint32 GetSurfaceIdFromName(char *pName);
+    bool8 IsShallowWater(uint32 surfaceId);
 };
 
 class CSurfaceData : public SurfaceInfos_c

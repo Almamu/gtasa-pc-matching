@@ -13,6 +13,25 @@ class CPointRoute
 public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    void Clear() { m_iRouteSize = 0; }
+    bool Add(const CVector &routeElement)
+    {
+        if (m_iRouteSize < 8)
+        {
+            m_routePoints[m_iRouteSize] = routeElement;
+            m_iRouteSize++;
+            return true;
+        }
+        return false;
+    }
+    const CVector &Get(const int i) const { return m_routePoints[i]; }
+    int GetSize() const { return m_iRouteSize; }
+    void Remove(const int index)
+    {
+        for (int i = index; i < m_iRouteSize - 1; i++)
+            m_routePoints[i] = m_routePoints[i + 1];
+        m_iRouteSize--;
+    }
 };
 
 class CPatrolRoute
