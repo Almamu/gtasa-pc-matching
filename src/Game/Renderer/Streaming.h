@@ -67,6 +67,7 @@ public:
     static void RemoveEntity(CLink<CEntity *> *pLink);
     static void RenderEntity(CLink<CEntity *> *pLink);
     static void MakeSpaceFor(int32 size);
+    static void SetMissionDoesntRequireSpecialChar(int32 index);
     static void ImGonnaUseStreamingMemory();
     static void IHaveUsedStreamingMemory();
     static Bool8 IsVeryBusy();
