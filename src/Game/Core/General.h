@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include <string.h>
 #include "dma.h"
 
 class CGeneral
@@ -14,6 +15,11 @@ public:
         return (num * (max - min)) + min;
     }
     // from this binary: its callers subtract from min, and multiply by min - max, where Android adds
+    static float GetRandomNumberInRange(float min, float max)
+    {
+        float num = GetRandomNumber() / 32767.0f;
+        return (num * (max - min)) + min;
+    }
     static int32 GetRandomNumberInRange(int32 min, int32 max)
     {
         float num = GetRandomNumber16() * (1.0f / 32768.0f);
@@ -25,5 +31,6 @@ public:
     static float LimitRadianAngle(float fLimitAngle);
     static float GetATanOfXY(float X, float Y);
     static uint16 GetNodeHeadingFromVector(float x, float y);
+    static int faststrcmp(const char *pString1, const char *pString2) { return strcmp(pString1, pString2); }
     static bool SolveQuadratic(const float a, const float b, const float c, float &xminus, float &xplus);
 };

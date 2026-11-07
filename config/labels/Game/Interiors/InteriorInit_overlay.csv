@@ -1,0 +1,16 @@
+label,base,offset
+_ZN17InteriorManager_c4InitEv,__placed_f5c0500,0
+_ZN18FurnitureManager_c13LoadFurnitureEv,__placed_f5c0280,0
+_ZN18FurnitureManager_c4InitEv,__placed_f5c04a0,0
+loc_5c02c0,__placed_f5c0280,64
+loc_5c032c,__placed_f5c0280,172
+loc_5c03ce,__placed_f5c0280,334
+loc_5c0458,__placed_f5c0280,472
+loc_5c0472,__placed_f5c0280,498
+loc_5c048a,__placed_f5c0280,522
+loc_5c04c2,__placed_f5c04a0,34
+loc_5c04d7,__placed_f5c04a0,55
+loc_5c0522,__placed_f5c0500,34
+loc_5c0544,__placed_f5c0500,68
+loc_5c0570,__placed_f5c0500,112
+loc_5c0590,__placed_f5c0500,144
