@@ -1,31 +1,13 @@
-/* Direct3D 9 first, so that rwcore.h gives the driver's state-caching macros */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
-#include "d3d9rendst.h"
-#include <rpworld.h>
+#include "D3D9pipe.h"
 
 /* The D3D9 driver's world sector all-in-one pipeline node (the SDK's world/pipe/p2/d3d9/nodeD3D9WorldSectorAllInOne.c,
    rpworld.lib's nodeD3D9WorldSectorAllInOne.obj, which has the game's bytes). Android's driver is OpenGL, and its
    nodeOpenGLWorldSectorAllInOne.cpp has the same shape, so the names of functions and globals here are the SDK
    object's symbols, and the bodies come from the asm */
 
-/* What the all-in-one nodes keep in their private data (as D3D9pipe.c has it) */
-typedef struct _rxD3D9InstanceNodeData _rxD3D9InstanceNodeData;
-
-struct _rxD3D9InstanceNodeData
-{
-    RxD3D9AllInOneInstanceCallBack instanceCallback;
-    RxD3D9AllInOneReinstanceCallBack reinstanceCallback;
-    RxD3D9AllInOneLightingCallBack lightingCallback;
-    RxD3D9AllInOneRenderCallBack renderCallback;
-};
-
 /* A world sector's object type, as the pipelines pass it */
 #define D3D9WORLDSECTORTYPE ((RwUInt8)-1)
 
-RwResEntry *_rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry **resEntryPoint,
-                            RpMeshHeader *meshHeader, RxD3D9AllInOneInstanceCallBack instanceCallback,
-                            RwBool allocateNative);
-void _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags);
 
 /* Static in the SDK's object; still in asm, so declared here as an extern until it's written */
 RwBool D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);

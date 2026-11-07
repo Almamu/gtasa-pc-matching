@@ -1,7 +1,4 @@
-/* Direct3D 9 first, so that rwcore.h gives the driver's state-caching macros (RwD3D9SetIndices and the rest) */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
-#include "d3d9rendst.h"
-#include <rpworld.h>
+#include "D3D9pipe.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -9,19 +6,7 @@
 /* The D3D9 driver's instancing and default rendering of world pipelines (the SDK's world/pipe/p2/d3d9/D3D9pipe.c,
    rpworld.lib's D3D9pipe.obj, which has the game's bytes but for _rwD3D9ResourceEntryInstanceDataDestroy, whose game
    version is at 4c9990). Android's driver is OpenGL, so only RenderWare's names carry over: the names of functions and
-   globals here are the SDK object's symbols, and the bodies come from the asm. The SDK's headers don't have the
-   all-in-one node's private data, so its name is ours */
-
-/* What the all-in-one nodes keep in their private data */
-typedef struct _rxD3D9InstanceNodeData _rxD3D9InstanceNodeData;
-
-struct _rxD3D9InstanceNodeData
-{
-    RxD3D9AllInOneInstanceCallBack instanceCallback;
-    RxD3D9AllInOneReinstanceCallBack reinstanceCallback;
-    RxD3D9AllInOneLightingCallBack lightingCallback;
-    RxD3D9AllInOneRenderCallBack renderCallback;
-};
+   globals here are the SDK object's symbols, and the bodies come from the asm */
 
 /* RenderWare's primitive types (RwPrimitiveType) as D3D's */
 static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
