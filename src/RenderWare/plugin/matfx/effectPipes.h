@@ -83,8 +83,33 @@ extern "C"
 {
 #endif
 
+/* Android's matfx.h: the plugin's engine globals */
+typedef struct RwMatFXInfo RwMatFXInfo;
+
+struct RwMatFXInfo
+{
+    RwModuleInfo Module;
+    RwFreeList *MaterialData;
+};
+
 /* defined in rpmatfx.c (0xC9AB74) */
 extern RwInt32 MatFXMaterialDataOffset;
+/* defined in rpmatfx.c (0xC9AB78) */
+extern RwMatFXInfo MatFXInfo;
+
+/* rpmatfx.c */
+extern RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture);
+extern RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture);
+extern RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture);
+extern RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTexture *maskTexture);
+
+/* the platform's pipelines (Android's effectPipesMBR.h; effectPipesD3D9 on PC) */
+extern RwBool _rpMatFXPipelinesCreate(void);
+extern RwBool _rpMatFXPipelinesDestroy(void);
+extern RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic);
+extern RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *worldSector);
+extern RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture, const RwTexture *effectTexture);
+extern RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwRenderState nState);
 
 #ifdef __cplusplus
 }
