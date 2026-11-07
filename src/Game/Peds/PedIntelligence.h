@@ -8,6 +8,7 @@
 
 class CEntity;
 class CPed;
+class CTaskSimpleDuck;
 class CTaskSimpleSwim;
 class CVehicle;
 
@@ -144,6 +145,7 @@ public:
     }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
+    CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };
