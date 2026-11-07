@@ -1,0 +1,15 @@
+name,label
+??1CAEAudioEntity@@QAE@XZ,sub_447000
+??1CAESound@@QAE@XZ,_ZN8CAESoundD2Ev
+??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
+??_7CAEWaterCannonAudioEntity@@6B@,_ZTV25CAEWaterCannonAudioEntity
+?ExtinguishPointWithWater@CFireManager@@QAE_NVCVector@@MM@Z,_ZN12CFireManager24ExtinguishPointWithWaterE7CVectorff
+?PushPeds@CWaterCannon@@QAEXXZ,_ZN12CWaterCannon8PushPedsEv
+?Render@CWaterCannon@@QAEXXZ,_ZN12CWaterCannon6RenderEv
+?WaterCannonIndexList@@3PAGA,unk_c80700
+?aCannons@CWaterCannons@@2PAVCWaterCannon@@A,_ZN13CWaterCannons8aCannonsE
+?gFireManager@@3VCFireManager@@A,gFireManager
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+__real@3b83126f,unk_859ce0
