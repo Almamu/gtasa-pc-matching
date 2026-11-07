@@ -22,6 +22,7 @@ name,label
 ?DAMPING_LIMIT_OF_SPRING_FORCE@@3MA,DAMPING_LIMIT_OF_SPRING_FORCE
 ?DoesNotCollideWithFlyers@CEntity@@QAE_NXZ,sub_532d40
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
+?GetHeading@CPlaceable@@QBEMXZ,CPlaceable__GetRotation
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
@@ -39,12 +40,16 @@ name,label
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CPhysical@@UAEXXZ,_ZN9CPhysical6RemoveEv
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?ReportMissionAudioEvent@CAudioEngine@@QAEXGPAVCObject@@@Z,CAudio__playEventAudioAtObject
 ?Rotate@CMatrix@@QAEXABVCVector@@@Z,sub_541e90
 ?SOFTCOL_CARLINE_SPEED_MULT@@3MA,SOFTCOL_CARLINE_SPEED_MULT
 ?SOFTCOL_DEPTH_MIN@@3MA,SOFTCOL_DEPTH_MIN
 ?SOFTCOL_DEPTH_MULT@@3MA,SOFTCOL_DEPTH_MULT
 ?SOFTCOL_SPEED_MULT2@@3MA,SOFTCOL_SPEED_MULT2
 ?SOFTCOL_SPEED_MULT@@3MA,SOFTCOL_SPEED_MULT
+?SetTimeStep@CTimer@@SAXM@Z,sub_541f40
+?SnookerTableMax@CWorld@@2VCVector@@A,_ZN6CWorld15SnookerTableMaxE
+?SnookerTableMin@CWorld@@2VCVector@@A,_ZN6CWorld15SnookerTableMinE
 ?TEST_ADD_AMBIENT_LIGHT_FRAC@@3MA,TEST_ADD_AMBIENT_LIGHT_FRAC
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?bNoMoreCollisionTorque@CWorld@@2EA,_ZN6CWorld22bNoMoreCollisionTorqueE
@@ -63,13 +68,15 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _AudioEngine,AudioEngine
+__local_src_Game_Core_Physical_?DOOR_LIMIT_ANGLE@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,unk_8cd7e8
+__local_src_Game_Core_Physical_?DOOR_LIMIT_BOUNCE_MULT@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,unk_8cd7e4
 __local_src_Game_Core_Physical_?HANGING_ATTACH_APPLY_TURNSPEED_CAP@?FG@??PositionAttachedEntity@CPhysical@@QAEXXZ@4MA,unk_8cd7e0
 __local_src_Game_Core_Physical_?HANGING_ATTACH_APPLY_TURNSPEED_MULT@?FG@??PositionAttachedEntity@CPhysical@@QAEXXZ@4MA,unk_8cd7dc
 __local_src_Game_Core_Physical_?SHIFT_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d4
 __local_src_Game_Core_Physical_?SHIFT_DOWN_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d8
-__local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_DOTPROD@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c8
 __local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c4
-__local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_SPEED@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7cc
+__local_src_Game_Core_Physical_?unk_8cd7c8@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c8
+__local_src_Game_Core_Physical_?unk_8cd7cc@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7cc
 __local_src_Game_Core_Physical_?unk_8cd7d0@?1??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d0
 __local_src_Game_Core_Physical__BIKE_IMPULSE_MULT,unk_863b84
 __local_src_Game_Core_Physical__BIKE_SPEED_LIMIT_MULT,unk_863b80
@@ -80,6 +87,9 @@ __local_src_Game_Core_Physical__DUMPTRUCK_DETATCH_MAXSPEED,unk_863b94
 __local_src_Game_Core_Physical__FORKLIFT_DETACH_OBJECT_IMPULSE,unk_863b98
 __local_src_Game_Core_Physical__OBJECT_IMPULSE_MULT,unk_863b74
 __local_src_Game_Core_Physical__OBJECT_SPEED_LIMIT,unk_863b70
+__local_src_Game_Core_Physical__POOL_BALL_CUSHION_ADHESIVE_LIMIT,unk_863b60
+__local_src_Game_Core_Physical__POOL_BALL_MAX_POT_SPEED,unk_863b6c
+__local_src_Game_Core_Physical__POOL_BALL_POCKET_WIDTH,unk_863b64
 __local_src_Game_Core_Physical__POOL_BALL_TABLE_ADHESIVE_LIMIT,unk_863b5c
 __local_src_Game_Core_Physical__POOL_BALL_VERTICAL_SPIN_RES,unk_863b68
 __local_src_Game_Core_Physical__TEST_BIKE_FRICTION_SPEED_LIMIT,unk_8cd7f4
@@ -88,7 +98,9 @@ __local_src_Game_Core_Physical__TEST_BIKE_FRICTION_TURN_LIMIT,unk_8cd7f0
 __local_src_Game_Core_Physical__UPSIDEDOWN_IMPULSE_MULT,unk_863b7c
 __local_src_Game_Core_Physical__UPSIDEDOWN_SPEED_LIMIT,unk_863b78
 __real@00000000,fZero
+__real@3727c5ac,unk_858c14
 __real@38000100,unk_858c7c
+__real@3a83126f,unk_858cdc
 __real@3aab5601,unk_863c0c
 __real@3ba3d70a,unk_858b4c
 __real@3c03126f,gravity
@@ -119,6 +131,7 @@ __real@40800000,unk_858b90
 __real@40c90fdb,_twoPi
 __real@41480000,unk_86321c
 __real@42700000,unk_858b34
+__real@447a0000,unk_858c4c
 __real@47c34f00,unk_863c08
 __real@bc03126f,unk_863bfc
 __real@be99999a,unk_858ee4
@@ -127,3 +140,4 @@ __real@bf07ae14,unk_863c04
 __real@bf666666,unk_858cac
 __real@bf800000,fMinusOne
 __real@c0490fdb,_minusPi
+__real@c47a0000,unk_859948

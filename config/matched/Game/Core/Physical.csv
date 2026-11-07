@@ -44,6 +44,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 546db0,src/Game/Core/Physical.cpp,?PlacePhysicalRelativeToOtherPhysical@CPhysical@@SAXPAV1@0VCVector@@@Z,matching,288,90,,,,
 546ed0,src/Game/Core/Physical.cpp,?ApplyScriptCollision@CPhysical@@QAEMVCVector@@MMPAV2@@Z,matching,288,90,,,,
 546ff0,src/Game/Core/Physical.cpp,?PositionAttachedEntity@CPhysical@@QAEXXZ,matching,2960,90,83c9e0,64,cc,83c9e0
+547b80,src/Game/Core/Physical.cpp,?ApplySpeed@CPhysical@@QAEXXZ,nonmatching,1952,90,,,,
 548320,src/Game/Core/Physical.cpp,?UnsetIsInSafePosition@CPhysical@@QAEXXZ,matching,176,90,,,,
 5483d0,src/Game/Core/Physical.cpp,?ApplyFriction@CPhysical@@QAEXXZ,matching,528,90,,,,
 5485e0,src/Game/Core/Physical.cpp,?ProcessControl@CPhysical@@UAEXXZ,matching,160,90,,,,

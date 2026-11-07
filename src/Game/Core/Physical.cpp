@@ -16,6 +16,7 @@
 #include "SurfaceTable.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/ScriptAudioEvents.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/Collision.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -53,7 +54,10 @@ float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
 // Android's TweakFloats: const, as the original loads 0.98 as a float for CMaths::Pow, where a literal folds to a double
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
+static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
+static const float POOL_BALL_POCKET_WIDTH = 0.06f;
 static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
+static const float POOL_BALL_MAX_POT_SPEED = 0.03f;
 
 // locals in Android's ApplyFriction; here they're in .data, in this order
 static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
@@ -1565,13 +1569,13 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
         float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
-        // static here, in .data in this order (8cd7c4, 8cd7c8, 8cd7cc), and the bound is worked out at run time. The
-        // names follow Android's order of declaration, which MULT's 0.05 agrees with; DOTPROD and SPEED are unconfirmed
-        // (Android folds the product to 0.1414)
+        // static here, and the bound is worked out at run time from two of them, which Android folds into
+        // TEST_FRICTION_SIDE_LIMIT_DOTPROD (0.1414). MULT's value is Android's; the other two keep their labels, as
+        // which of them is DOTPROD isn't known
         static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
-        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
-        static float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;
-        if (CMaths::Abs(fSpeedAlongNormalA) < TEST_FRICTION_SIDE_LIMIT_DOTPROD * TEST_FRICTION_SIDE_LIMIT_SPEED)
+        static float unk_8cd7c8 = 0.707f;
+        static float unk_8cd7cc = 0.2f;
+        if (CMaths::Abs(fSpeedAlongNormalA) < unk_8cd7c8 * unk_8cd7cc)
             fAdhesiveLimit *= TEST_FRICTION_SIDE_LIMIT_MULT;
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
@@ -2027,6 +2031,197 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
 
     return fTempImpulseMag;
 }
+
+#ifdef NONMATCHING
+// The last CTimer::SetTimeStep(fTimeStep), inlined: the original loads fTimeStep twice and picks it or 0.00001f on the
+// x87 stack before one fstp, where ours stores either with an integer mov, the constant's arm moved to the end. Writing
+// the store out as MAX(fTimeStep, 0.00001f) gave the same code. The rest matches
+void CPhysical::ApplySpeed()
+{
+    float fTimeStep = CTimer::GetTimeStep();
+
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        if (m_nPhysicalFlags.bDoGravity)
+        {
+            if (GetMatrix().tz + m_vecMoveSpeed.z * CTimer::GetTimeStep() < CWorld::SnookerTableMin.z)
+            {
+                GetMatrix().tz = CWorld::SnookerTableMin.z;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+            }
+        }
+        else
+        {
+            float fCrossTimeX = 1000.0f;
+            float fCrossTimeY = 1000.0f;
+
+            if (GetMatrix().tx + m_vecMoveSpeed.x * CTimer::GetTimeStep() > CWorld::SnookerTableMax.x &&
+                m_vecMoveSpeed.x > 0.0f)
+                fCrossTimeX = (CWorld::SnookerTableMax.x - GetMatrix().tx) / m_vecMoveSpeed.x;
+            else if (GetMatrix().tx + m_vecMoveSpeed.x * CTimer::GetTimeStep() < CWorld::SnookerTableMin.x &&
+                     m_vecMoveSpeed.x < 0.0f)
+                fCrossTimeX = (CWorld::SnookerTableMin.x - GetMatrix().tx) / m_vecMoveSpeed.x;
+
+            if (GetMatrix().ty + m_vecMoveSpeed.y * CTimer::GetTimeStep() > CWorld::SnookerTableMax.y &&
+                m_vecMoveSpeed.y > 0.0f)
+                fCrossTimeY = (CWorld::SnookerTableMax.y - GetMatrix().ty) / m_vecMoveSpeed.y;
+            else if (GetMatrix().ty + m_vecMoveSpeed.y * CTimer::GetTimeStep() < CWorld::SnookerTableMin.y &&
+                     m_vecMoveSpeed.y < 0.0f)
+                fCrossTimeY = (CWorld::SnookerTableMin.y - GetMatrix().ty) / m_vecMoveSpeed.y;
+
+            bool bXLongEdge = true;
+            if (CWorld::SnookerTableMax.y - CWorld::SnookerTableMin.y >
+                CWorld::SnookerTableMax.x - CWorld::SnookerTableMin.x)
+                bXLongEdge = false;
+
+            float fHitSpeed = 0.0f;
+            CVector vecHitNormal(0.0f, 0.0f, 0.0f);
+
+            if (fCrossTimeX < fCrossTimeY && fCrossTimeX < 1000.0f)
+            {
+                fHitSpeed = CMaths::Abs(m_vecMoveSpeed.x);
+                if (m_vecMoveSpeed.x > 0.0f)
+                    vecHitNormal.x = -1.0f;
+                else
+                    vecHitNormal.x = 1.0f;
+
+                CTimer::SetTimeStep(fCrossTimeX);
+                ApplyMoveSpeed();
+                ApplyTurnSpeed();
+
+                if (GetMatrix().ty > CWorld::SnookerTableMax.y - POOL_BALL_POCKET_WIDTH ||
+                    GetMatrix().ty < CWorld::SnookerTableMin.y + POOL_BALL_POCKET_WIDTH ||
+                    (!bXLongEdge &&
+                     GetMatrix().ty >
+                         0.5f * (CWorld::SnookerTableMax.y + CWorld::SnookerTableMin.y) - POOL_BALL_POCKET_WIDTH &&
+                     GetMatrix().ty <
+                         0.5f * (CWorld::SnookerTableMax.y + CWorld::SnookerTableMin.y) + POOL_BALL_POCKET_WIDTH))
+                {
+                    m_nPhysicalFlags.bDoGravity = true;
+                    if (m_vecMoveSpeed.x * fTimeStep > POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.x = POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                    else if (m_vecMoveSpeed.x * fTimeStep < -POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.x = -POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                }
+                else
+                    m_vecMoveSpeed.x *= -1.0f;
+
+                CTimer::SetTimeStep(fTimeStep - fCrossTimeX);
+            }
+            else if (fCrossTimeY < 1000.0f)
+            {
+                fHitSpeed = CMaths::Abs(m_vecMoveSpeed.y);
+                if (m_vecMoveSpeed.y > 0.0f)
+                    vecHitNormal.y = -1.0f;
+                else
+                    vecHitNormal.y = 1.0f;
+
+                CTimer::SetTimeStep(fCrossTimeY);
+                ApplyMoveSpeed();
+                ApplyTurnSpeed();
+
+                if (GetMatrix().tx > CWorld::SnookerTableMax.x - POOL_BALL_POCKET_WIDTH ||
+                    GetMatrix().tx < CWorld::SnookerTableMin.x + POOL_BALL_POCKET_WIDTH ||
+                    (bXLongEdge &&
+                     GetMatrix().tx >
+                         0.5f * (CWorld::SnookerTableMax.x + CWorld::SnookerTableMin.x) - POOL_BALL_POCKET_WIDTH &&
+                     GetMatrix().tx <
+                         0.5f * (CWorld::SnookerTableMax.x + CWorld::SnookerTableMin.x) + POOL_BALL_POCKET_WIDTH))
+                {
+                    m_nPhysicalFlags.bDoGravity = true;
+                    if (m_vecMoveSpeed.y * fTimeStep > POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.y = POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                    else if (m_vecMoveSpeed.y * fTimeStep < -POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.y = -POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                }
+                else
+                    m_vecMoveSpeed.y *= -1.0f;
+
+                CTimer::SetTimeStep(fTimeStep - fCrossTimeY);
+            }
+
+            if (fHitSpeed > 0.0f)
+            {
+                CColPoint colPoint;
+                colPoint.SetPosition(GetPosition() - GetBoundRadius() * vecHitNormal);
+                colPoint.SetNormal(vecHitNormal);
+                ApplyFriction(POOL_BALL_CUSHION_ADHESIVE_LIMIT * fHitSpeed, colPoint);
+
+                if (GetIsTypeObject())
+                {
+                    // the cushion as the ball's first touch for the pool script (see SetDamagedPieceRecord)
+                    AudioEngine.ReportMissionAudioEvent(SOUND_POOL_HIT_CUSHION, (CObject *)this);
+                    ((CObject *)this)->LastDamagedWeaponType =
+                        ((CObject *)this)->LastDamagedWeaponType == -1 ? WEAPONTYPE_FALL : WEAPONTYPE_RUNOVERBYCAR;
+                }
+            }
+        }
+    }
+    else if (m_nPhysicalFlags.bDoorPhysics && GetIsTypeObject() && ((CObject *)this)->m_fOriginalAngle > -1000.0f)
+    {
+        static float DOOR_LIMIT_ANGLE = 1.88495576f;
+        static float DOOR_LIMIT_BOUNCE_MULT = -0.2f;
+
+        float fOriginalHeading = ((CObject *)this)->m_fOriginalAngle;
+        float fAfterHeading;
+        float fCurrentHeading = GetHeading();
+
+        if (fCurrentHeading > fOriginalHeading + PI)
+            fCurrentHeading -= (2.0f * PI);
+        else if (fCurrentHeading < fOriginalHeading - PI)
+            fCurrentHeading += (2.0f * PI);
+
+        float fCrossTimeZ = -1000.0f;
+        if (m_vecTurnSpeed.z > 0.0f &&
+            fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() > fOriginalHeading + DOOR_LIMIT_ANGLE)
+            fCrossTimeZ = (fOriginalHeading + DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
+        else if (m_vecTurnSpeed.z < 0.0f &&
+                 fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() < fOriginalHeading - DOOR_LIMIT_ANGLE)
+            fCrossTimeZ = (fOriginalHeading - DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
+
+        if (fCrossTimeZ >= -fTimeStep)
+        {
+            CTimer::SetTimeStep(fCrossTimeZ);
+            ApplyTurnSpeed();
+            m_vecTurnSpeed.z *= DOOR_LIMIT_BOUNCE_MULT;
+            CTimer::SetTimeStep(fTimeStep - fCrossTimeZ);
+            m_nPhysicalFlags.bDoorHitEndStop = true;
+        }
+
+        ApplyMoveSpeed();
+        ApplyTurnSpeed();
+        CTimer::SetTimeStep(fTimeStep);
+
+        if (((CObject *)this)->m_nObjectFlags.bWasDoorLocked)
+        {
+            fAfterHeading = GetHeading();
+
+            if (fOriginalHeading > fAfterHeading + PI)
+                fAfterHeading += (2.0f * PI);
+            else if (fOriginalHeading < fAfterHeading - PI)
+                fAfterHeading -= (2.0f * PI);
+
+            fCurrentHeading -= fOriginalHeading;
+            fAfterHeading -= fOriginalHeading;
+
+            if (CMaths::Abs(fCurrentHeading) < 0.001f)
+                fCurrentHeading = 0.0f;
+            if (CMaths::Abs(fAfterHeading) < 0.001f)
+                fAfterHeading = 0.0f;
+
+            if (fCurrentHeading * fAfterHeading < 0.0f)
+                m_vecTurnSpeed.z = 0.0f;
+        }
+        return;
+    }
+
+    ApplyMoveSpeed();
+    ApplyTurnSpeed();
+
+    CTimer::SetTimeStep(fTimeStep);
+}
+#endif
 
 void CPhysical::UnsetIsInSafePosition()
 {
