@@ -163,7 +163,8 @@ public:
     void CopyBackFromMem(UInt8 **, UInt8 **);
     void RemoveTempMem(UInt8 **, UInt8 **);
     T *GetSlot(int32 index) { return (m_aFlags[index] & 0x80) ? NULL : (T *)&m_aStorage[index]; }
-    bool GetIsFree(int32 index) { return (m_aFlags[index] & 0x80) != 0; }
+    // the original has mov al, [flags + index]; shr al, 7 in every pool
+    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
     int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
     UInt8 GetFlags(int32);
     bool IsValidPtr(T *pPtr)
@@ -171,7 +172,11 @@ public:
         int32 index = (StorageType *)pPtr - m_aStorage;
         if (index < 0 || index >= m_nSize)
             return false;
-        return !GetIsFree(index);
+        // an if, where Android returns !GetIsFree(index): CPool<CBuilding>'s copy (404050) is shr al, 7; not al; and al, 1,
+        // which only this gives (the ! folds into (~flags) >> 7), and IsBuildingPointerValid's test is then a js on the flags
+        if (GetIsFree(index))
+            return false;
+        return true;
     }
     void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
 protected:
