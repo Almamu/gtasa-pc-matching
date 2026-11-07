@@ -1,11 +1,14 @@
-// Partial: declarations are added as decompiled units need them.
+// PC's layout, which is 0x308 bytes here and differs from Android's from m_aDirtMaterials on.
 #pragma once
 
+#include <rwcore.h>
 #include <rpworld.h>
+#include <string.h>
 
-#include "BaseModelInfo.h"
+#include "ClumpModelInfo.h"
 #include "../Maths/Quaternion.h"
 #include "../Maths/Vector.h"
+#include "../Templates/Pool.h"
 
 struct UpgradePosnDesc
 {
@@ -14,7 +17,31 @@ struct UpgradePosnDesc
     int32 parentCompId;
 };
 
-// the positions of a vehicle's upgrades, as Android has them up to the last one used
+// the atomic ids of a vehicle's parts, as Android has them
+enum VehicleAtomicType
+{
+    VEHICLE_ATOMIC_NONE,
+    VEHICLE_ATOMIC_OK,
+    VEHICLE_ATOMIC_DAMAGED,
+    VEHICLE_ATOMIC_MASK,
+    VEHICLE_ATOMIC_LEFT,
+    VEHICLE_ATOMIC_RIGHT = 8,
+    VEHICLE_ATOMIC_FRONT = 16,
+    VEHICLE_ATOMIC_REAR = 32,
+    VEHICLE_ATOMIC_ALPHA = 64,
+    VEHICLE_ATOMIC_FLAT = 128,
+    VEHICLE_ATOMIC_REARDOOR = 256,
+    VEHICLE_ATOMIC_FRONTDOOR = 512,
+    VEHICLE_ATOMIC_DONTCULL = 1024,
+    VEHICLE_ATOMIC_UPGRADE = 2048,
+    VEHICLE_ATOMIC_DONTRENDERALPHA = 4096,
+    VEHICLE_ATOMIC_UNIQUE_MATERIALS = 8192,
+    VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD = 8192,
+    VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES = 16384,
+    VEHICLE_ATOMIC_TOP = 32768,
+};
+
+// the positions of a vehicle's upgrades, as Android has them
 enum VehicleUpgradePosn
 {
     VEH_UPGRADE_BONNET,
@@ -38,17 +65,9 @@ enum VehicleUpgradePosn
     VEH_UPGRADE_MAX,
 };
 
-// the flags of a vehicle's atomics, in CVisibilityPlugins' atomic id
-enum
+struct VehicleDesc
 {
-    VEHICLE_ATOMIC_NONE,
-    VEHICLE_ATOMIC_OK,
-    VEHICLE_ATOMIC_DAMAGED,
-    VEHICLE_ATOMIC_MASK,
-    VEHICLE_ATOMIC_ALPHA = 64,
-    VEHICLE_ATOMIC_DONTCULL = 1024,
-    VEHICLE_ATOMIC_UPGRADE = 2048,
-    VEHICLE_ATOMIC_DONTRENDERALPHA = 4096,
+    RwObjectNameIdAssocation *pAssocArray;
 };
 
 enum VehiclePartPosn
@@ -71,42 +90,76 @@ enum VehiclePartPosn
     VEHICLE_MAX_POSNS,
 };
 
-class CVehicleModelInfo : public CBaseModelInfo
+class CVehicle;
+
+void sub_4c9360(const char *pName, int32 txdIndex);
+
+class CVehicleModelInfo : public CClumpModelInfo
 {
 public:
-    class CVehicleStructure
-    {
-    public:
-        CVector m_positions[15];
-        UpgradePosnDesc m_upgrades[18];
-        RpAtomic *m_pXtraAtomic[6];  // 0x2f4
-        int8 m_numXtraAtomics;  // 0x30c
-        uint32 m_nFlagDamageModelsAvailable;  // 0x310
-    };
-
-    uint8 _pad20[0x24 - sizeof(CBaseModelInfo)];  // not declared yet
     RpMaterial *pCustomPlateMaterial;  // 0x24
-    RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
-    uint8 _pad28[0x31 - 0x28];  // not declared yet
+    char tabCustomPlateText[9];  // 0x28
     uint8 nCarplateDesign;  // 0x31
-    char m_gameName[0x3c - 0x32];  // 0x32
-    const char *GetGameName() { return m_gameName; }
+    char m_gameName[8];  // 0x32
     int32 m_vehicleType;  // 0x3c
-    float GetSteerAngle() { return m_steerAngle; }
     float m_wheelScale;  // 0x40
     float m_wheelScaleRear;  // 0x44
     int16 m_wheelId;  // 0x48
     int16 m_handlingId;  // 0x4a
     int8 m_numDoors;  // 0x4c
-    uint8 _pad4d[0x4e - 0x4d];  // not declared yet
+    int8 m_inList;  // 0x4d
     int8 m_flags;  // 0x4e
     int8 m_wheelUpgradeClass;  // 0x4f
-    Int8 m_NumTimesUsed;  // 0x50
-    uint8 _pad51[0x58 - 0x51];  // not declared yet
+    int8 m_NumTimesUsed;  // 0x50
+    int16 m_freq;  // 0x52
+    uint32 m_compRules;  // 0x54
     float m_steerAngle;  // 0x58
+
+    // no LOD atomics here, where Android has an array of them after m_pXtraAtomic
+    class CVehicleStructure
+    {
+    public:
+        CVector m_positions[15];  // 0x0
+        UpgradePosnDesc m_upgrades[18];  // 0xb4
+        RpAtomic *m_pXtraAtomic[6];  // 0x2f4
+        int8 m_numXtraAtomics;  // 0x30c
+        uint32 m_nFlagDamageModelsAvailable;  // 0x310
+        static CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure> *m_pInfoPool;
+        CVehicleStructure();
+        ~CVehicleStructure();
+        static void *operator new(size_t nSize) { return m_pInfoPool->New(); }
+        static void operator delete(void *pVoid) { m_pInfoPool->Delete((CVehicleModelInfo::CVehicleStructure *)pVoid); }
+    };
+
     CVehicleStructure *m_pStructure;  // 0x5c
-    uint8 _pad60[0x230 - 0x60];  // not declared yet
+    RpMaterial *m_firstColour[49];  // 0x60
+    RpMaterial *m_secondColour[33];  // 0x124
+    RpMaterial *m_thirdColour[17];  // 0x1a8
+    RpMaterial *m_fourthColour[17];  // 0x1ec
+    // 32 here by what's left for it, where Android has 64. CCarFXRenderer::RemapDirt's loop goes through 16 of them
+    RpMaterial *m_aDirtMaterials[32];  // 0x230
+    uint8 m_possibleColours[4][8];  // 0x2b0
+    uint8 m_numPossibleColours;  // 0x2d0
+    uint8 m_lastColUsed;  // 0x2d1
+    uint8 m_lastCol[4];  // 0x2d2
+    int16 m_upgradeModels[18];  // 0x2d6
+    // texture dictionary slots here, where Android has the textures' names
+    int16 m_remaps[4];  // 0x2fa
+    // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
+    char *m_animFileIndex;  // 0x304
+
     static RwRGBA ms_vehicleColourTable[128];
+    static VehicleDesc ms_vehicleDescs[];
+    static RwTexture *ms_pLightsTexture;
+    static RwTexture *ms_pLightsOnTexture;
+    static int16 ms_numWheelUpgrades[4];
+    static int16 ms_upgradeWheels[4][15];
+    static uint8 ms_currentCol[4];
+    static RwTexture *ms_pRemapTexture;
+    static int8 ms_compsUsed[2];
+    static int8 ms_compsToUse[2];
+    static bool ms_lightsOn[4];
+
     class CLinkedUpgradeList
     {
     public:
@@ -117,26 +170,28 @@ public:
         void AddUpgradeLink(int16 m1, int16 m2);
         int16 FindOtherUpgrade(int16 modelId) const;
     };
-    static CVehicleModelInfo::CLinkedUpgradeList ms_linkedUpgrades;
-    // 16 here (CCarFXRenderer::RemapDirt's loop), where Android has 64
-    RpMaterial *m_aDirtMaterials[16];  // 0x230
-    uint8 _pad270[0x2d6 - 0x270];  // not declared yet
-    int16 m_upgradeModels[18];  // 0x2d6
 
-    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) != 0; }
-    void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
+    static CLinkedUpgradeList ms_linkedUpgrades;
+
+    CVehicleModelInfo();
+    static void SetupCommonData();
+    static void ShutdownLightTexture();
+    virtual void Init();
+    virtual uint8 GetModelType();
+    virtual void SetClump(RpClump *pClump);
+    virtual void DeleteRwObject();
+    virtual RwObject *CreateInstance();
+    using CClumpModelInfo::CreateInstance;
+    virtual void SetAnimFile(const char *pName);
+    virtual void ConvertAnimFileIndex();
+    virtual int32 GetAnimFileIndex();
+
     int16 GetHandlingId() const { return m_handlingId; }
-    void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
-    void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
-    static RpAtomic *SetRenderPipelinesCB(RpAtomic *pAtomic, void *pData);
-    static RwObject *SetAtomicFlagCB(RwObject *pObj, void *pData);
-    static RwObject *ClearAtomicFlagCB(RwObject *pObj, void *pData);
-    static RpMaterial *HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData);
-    RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     int32 GetVehicleClass() const { return m_vehicleType; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
+    static void AddWheelUpgrade(int32 wheelClass, int32 model);
     static int32 GetNumWheelUpgrades(int32 wheelClass);
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
@@ -146,16 +201,71 @@ public:
         return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
+    const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
+    RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
+    void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
+    bool GetOriginalCompPosition(CVector &posn, int32 nId);
+    const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
+    void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
+    static void UseCommonVehicleTexDicationary();
+    static void StopUsingCommonVehicleTexDicationary();
+    int32 ChooseComponent();
+    int32 ChooseSecondComponent();
+    static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
+    static void DeleteVehicleColourTextures();
+    void FindEditableMaterialList();
+    void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
+    void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
+    void DisableEnvMap();
+    void SetEnvMapCoeff(float coeff);
+    int32 GetNumRemaps();
+    void AddRemap(int16 txdIndex);
+    static void LoadEnvironmentMaps();
+    void SetRenderPipelines();
+    void SetCarCustomPlate();
+    static void ShutdownEnvironmentMaps();
+    static RpAtomic *SetRenderPipelinesCB(RpAtomic *pAtomic, void *pData);
+    bool IsUpgradeAvailable(VehicleUpgradePosn upgrade);
+    static RwObject *SetAtomicFlagCB(RwObject *pObj, void *pData);
+    static RwObject *ClearAtomicFlagCB(RwObject *pObj, void *pData);
+    static void SetupLightFlags(CVehicle *pVehicle);
+    void SetCustomCarPlateText(char *pText);
+    char *GetCustomCarPlateText();
+    void SetCustomCarPlateDesign(uint8 carplateDesign) { nCarplateDesign = carplateDesign; }
+    uint8 GetCustomCarPlateDesign() { return nCarplateDesign; }
+    static RpMaterial *HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData);
+    static void SetEditableMaterials(RpClump *pClump);
+    static RpAtomic *SetEditableMaterialsCB(RpAtomic *pAtomic, void *pData);
+    void SetAtomicRenderCallbacks();
+    void SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags);
+    void PreprocessHierarchy();
+    void ReduceMaterialsInVehicle();
+    static void ResetEditableMaterials(RpClump *pClump);
+    static RwFrame *CollapseFramesCB(RwFrame *pFrame, void *pData);
+    static RwObject *MoveObjectsCB(RwObject *pObj, void *pData);
+    static RpAtomic *SetAtomicRendererCB(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *SetAtomicRendererCB_RealHeli(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *SetAtomicRendererCB_Heli(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *SetAtomicRendererCB_Boat(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *SetAtomicRendererCB_Train(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *SetAtomicRendererCB_BigVehicle(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *HideDamagedAtomicCB(RpAtomic *pAtomic, void *pData);
+    static RpMaterial *SetEditableMaterialsCB(RpMaterial *pMat, void *pData);
+    static RpMaterial *SetEnvironmentMapCB(RpMaterial *pMaterial, void *pData);
+    static RpAtomic *SetEnvironmentMapAtomicCB(RpAtomic *pAtomic, void *pData);
+    static RpMaterial *GetMatFXEffectMaterialCB(RpMaterial *pMaterial, void *pData);
+    static RpAtomic *SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pData);
+    static RpMaterial *SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData);
+    static RwTexture *FindTextureCB(const char *pTexname);
+    RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
+    const char *GetGameName() { return m_gameName; }
+    float GetSteerAngle() { return m_steerAngle; }
+    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) != 0; }
+    void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
+    RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     bool IsCompDamageModelAvailable(uint32 nCompIndex)
     {
         return (m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex)) != 0;
     }
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
-    const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
-    RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
-    void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
-    const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
-    void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
-    static void UseCommonVehicleTexDicationary();
-    static void StopUsingCommonVehicleTexDicationary();
 };

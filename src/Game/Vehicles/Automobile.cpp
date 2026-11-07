@@ -46,8 +46,6 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 
-#define VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES 16384
-
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 Bool8 CAutomobile::m_sAllTaxiLights;
