@@ -88,6 +88,7 @@ public:
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
+    void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
     const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
     void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
     static void UseCommonVehicleTexDicationary();

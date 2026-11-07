@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <string.h>
+
 #include <rwcore.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
@@ -40,6 +42,8 @@ public:
     float m_fPrevAngle;
     float m_fAngVel;
     static float DOOR_SPEED_MAX_CAPPED;
+    // a `rep stosd` of 6 words in CBoat's constructor
+    CDoor() { memset(this, 0, sizeof(CDoor)); }
     void Init(float fOpen, float fClosed, uint8 nDirn, uint8 nAxis, uint16 nExtraFlags)
     {
         m_fOpenAngle = fOpen;

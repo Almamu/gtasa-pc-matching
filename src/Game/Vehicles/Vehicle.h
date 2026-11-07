@@ -175,7 +175,9 @@ public:
     UInt8 BombOnBoard : 3;  // 0x4a8
     UInt8 OverrideLights : 2;
     UInt8 WinchType : 2;
-    uint8 _pad4a9[0xb];  // 0x4a9: not declared yet
+    uint8 _pad4a9[0x2];  // 0x4a9: not declared yet
+    UInt8 AmmoInClip;  // 0x4ab
+    uint8 _pad4ac[0x8];  // 0x4ac: not declared yet
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
@@ -183,16 +185,22 @@ public:
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
     uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
-    uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
+    UInt32 TimeOfLastShotFired;  // 0x4d4
+    uint32 m_nTimeOfDeath;  // 0x4d8
+    UInt16 GetOutOfCarTimer;  // 0x4dc
+    UInt16 DelayedExplosion;  // 0x4de
+    uint8 _pad4e0[0x94];  // 0x4e0: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0x10];  // 0x580: not declared yet
+    uint8 _pad580[0xc];  // 0x580: not declared yet
+    float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
 
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
+    CVehicle(UInt8 CreatedBy);
     virtual ~CVehicle();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void DeleteRwObject();  // vtable 8
@@ -277,6 +285,8 @@ public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
+    void KillPedsInVehicle();
+    void DoBoatSplashes(float fBuoyancy);
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)
