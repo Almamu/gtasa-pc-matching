@@ -5,6 +5,7 @@
 #include "../Event/EventGroup.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Task/TaskManager.h"
+#include "../Task/TaskTimer.h"
 
 class CEntity;
 class CPed;
@@ -14,12 +15,20 @@ class CVehicle;
 // from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
 class CPedAcquaintanceScanner
 {
-    uint8 _pad00[0xc];
+    friend class CPedIntelligence;
+protected:
+    CTaskTimer m_timer;  // 0x00
     bool m_bActivatedEverywhere;  // 0x0c
     bool m_bActivatedInVehicle;  // 0x0d
     bool m_bActivatedDuringScriptCommands;  // 0x0e
-    uint8 _pad0f[0x1];
 public:
+    CPedAcquaintanceScanner(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                            const bool bActivatedDuringScriptCommands)
+    {
+        m_bActivatedEverywhere = bActivatedEverywhere;
+        m_bActivatedInVehicle = bActivatedInVehicle;
+        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
+    }
     void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                             const bool bActivatedDuringScriptCommands)
     {
@@ -27,6 +36,8 @@ public:
         m_bActivatedInVehicle = bActivatedInVehicle;
         m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
     }
+    void FindClosestAcquaintance(CPed &ped, const int iAcquaintanceScanTypeExclusive, CEntity **ppNearbyPeds,
+                                 const int iMaxNumPeds, CPed *&pAcquaintancePed, int &iAcquaintancePedScanType);
 };
 
 class CInterestingEvents
@@ -38,6 +49,7 @@ public:
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
+        ERoadRage = 18,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,
@@ -139,11 +151,12 @@ public:
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
-    class CTask *GetTaskFighting() const;
+    class CTaskSimpleFight *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
     class CTaskSimpleUseGun *GetTaskUseGun() const;
+    class CTaskSimpleThrowProjectile *GetTaskThrow() const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
