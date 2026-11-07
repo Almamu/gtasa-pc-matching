@@ -1,0 +1,13 @@
+name,label
+??_C@_0N@KPLPDBB@PedEvent?4txt?$AA@,aPedevent_txt
+?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?ScanForEntitiesInRange@CEntityScanner@@MAEXHABVCPed@@@Z,_ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_fSearchDistance@CPedAttractorManager@@2MB,unk_86c52c
+?ms_grp_DM_Names@CDecisionMakerTypesFileLoader@@2PAPADA,unk_8d2378
+?ms_ped_DM_Names@CDecisionMakerTypesFileLoader@@2PAPADA,_ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE
+__real@00000000,fZero
+__real@38000100,unk_858c7c
+__real@3f800000,fOne
+_sprintf,sprintf
