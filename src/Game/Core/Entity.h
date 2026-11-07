@@ -12,15 +12,28 @@ class CReference;
 template <class T>
 class CLink;
 
-// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
+// statuses (m_info.nStatus), up to the last one used
+enum
+{
+    ENTITY_TYPE_NOTHING,
+    ENTITY_TYPE_BUILDING,
+    ENTITY_TYPE_VEHICLE,
+    ENTITY_TYPE_PED,
+    ENTITY_TYPE_OBJECT,
+    ENTITY_TYPE_DUMMY,
+};
+
 enum
 {
     STATUS_PLAYER,
     STATUS_PLAYER_PLAYBACKFROMBUFFER,
     STATUS_SIMPLE,
     STATUS_PHYSICS,
+    STATUS_ABANDONED,
+    STATUS_WRECKED,
 };
 
+// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 class CEntity : public CPlaceable
 {
 public:
@@ -92,11 +105,13 @@ public:
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
+    bool GetIsTypeVehicle() const { return m_info.nType == 2; }  // ENTITY_TYPE_VEHICLE
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
+    int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7
@@ -129,8 +144,12 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
+    void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
+    void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
-    bool GetIsTypeVehicle() const { return m_info.nType == 2; }
+    void UpdateRpHAnim();
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();

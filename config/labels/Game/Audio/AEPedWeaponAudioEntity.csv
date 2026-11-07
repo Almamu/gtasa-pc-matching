@@ -1,0 +1,14 @@
+label,base,offset
+_ZN23CAEPedWeaponAudioEntity10InitialiseEP7CEntity,__placed_f4e6aa0,0
+_ZN23CAEPedWeaponAudioEntity13AddAudioEventEi,__placed_f4e69f0,0
+_ZN23CAEPedWeaponAudioEntity9TerminateEv,__placed_f4e6ac0,0
+loc_4e6a38,__placed_f4e69f0,72
+loc_4e6a47,__placed_f4e69f0,87
+loc_4e6a56,__placed_f4e69f0,102
+loc_4e6a65,__placed_f4e69f0,117
+loc_4e6a6c,__placed_f4e69f0,124
+loc_4e6a6d,__placed_f4e69f0,125
+loc_4e6a74,__placed_f4e69f0,132
+loc_4e6a88,__placed_f4e69f0,152
+loc_4e6b31,__placed_f4e6ae0,81
+sub_4e6ae0,__placed_f4e6ae0,0

@@ -55,9 +55,23 @@ enum AnimationId
     ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS,
 };
 
+// 0x20 bytes, the stride of CAnimManager::ms_aAnimBlocks
+class CAnimBlock
+{
+public:
+    char m_name[16];
+    bool m_loaded;
+    int16 m_numRefs;
+    int32 m_animIndex;
+    int32 m_numAnims;
+    AssocGroupId m_firstAssocGroup;
+};
+
 class CAnimManager
 {
 public:
+    static CAnimBlock ms_aAnimBlocks[];
+    static int32 GetAnimationBlockIndex(const char *pName);
     static void AddAnimBlockRef(int32 index);
     static void RemoveAnimBlockRef(int32 index);
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);

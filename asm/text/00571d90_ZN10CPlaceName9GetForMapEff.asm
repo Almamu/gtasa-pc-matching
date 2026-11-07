@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CTheZones__FindZoneForPoint:near
+extern _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb:near
 extern _ZN17CEntryExitManager33GetPositionRelativeToOutsideWorldER7CVector:near
 extern _ZN5CZone17GetTranslatedNameEv:near
 extern _ZN6CWorld13PlayerInFocusE:byte
@@ -69,7 +69,7 @@ push 0
 push edx
 mov dword ptr [esp + 018h], eax
 mov dword ptr [esp + 01Ch], ecx
-call near ptr CTheZones__FindZoneForPoint
+call near ptr _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb
 add esp, 8
 mov ecx, eax
 call near ptr _ZN5CZone17GetTranslatedNameEv

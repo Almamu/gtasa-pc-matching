@@ -14,7 +14,7 @@ extern _ZN7CEntity13UpdateRpHAnimEv:near
 extern _ZN9CPedStats13ms_apPedStatsE:byte
 extern __ftol2:near
 extern _rand:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_610210:near
 extern unk_858628:byte
 extern unk_858b14:byte
@@ -133,7 +133,7 @@ loc_5e49bf:
 or dword ptr [esi + 0528h], 2
 loc_5e49c6:
 mov ecx, dword ptr [esi + 018h]
-mov edx, dword ptr ds:[dwClumpAnimExtOffset]
+mov edx, dword ptr ds:[ClumpOffset]
 mov ecx, dword ptr [edx + ecx*1]
 lea eax, [esi + 04D8h]
 mov dword ptr [ecx + 0Ch], eax
