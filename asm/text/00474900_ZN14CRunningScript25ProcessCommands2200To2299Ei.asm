@@ -10,7 +10,7 @@ extern CEventAttractor__dtor:near
 extern CPed__SaveGroup:near
 extern CTaskComplexUseEffect__ctor:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
-extern CTheZones__FindZoneForPoint:near
+extern _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb:near
 extern CVector__Magnitude:near
 extern ScriptParams:byte
 extern _CExternalScripts__findByScmIndex:near
@@ -1937,7 +1937,7 @@ push 1
 push eax
 mov dword ptr [esp + 048h], ecx
 mov dword ptr [esp + 04Ch], edx
-call near ptr CTheZones__FindZoneForPoint
+call near ptr _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb
 add esp, 8
 push 2
 mov ecx, esi

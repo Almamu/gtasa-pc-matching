@@ -57,9 +57,9 @@ extern _miBlimpNight:byte
 extern _miBoatcraneleg0:byte
 extern _miBollardlight:byte
 extern _miBussign1:byte
-extern _miCjTrafficLight3:byte
-extern _miCjTrafficLight4:byte
-extern _miCjTrafficLight5:byte
+extern MI_TRAFFICLIGHTS_3:byte
+extern MI_TRAFFICLIGHTS_4:byte
+extern MI_TRAFFICLIGHTS_5:byte
 extern _miDocCraneCab0:byte
 extern _miDocCraneCab01:byte
 extern _miDocCraneCab02:byte
@@ -74,7 +74,7 @@ extern _miFish2s:byte
 extern _miFish2single:byte
 extern _miFish3s:byte
 extern _miFish3single:byte
-extern _miGayTrafficLight:byte
+extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miGunPara:byte
 extern _miHotroomfan:byte
 extern _miHtlFanRotateDy:byte
@@ -95,7 +95,7 @@ extern _miLoungeWoodDn:byte
 extern _miLoungeWoodUp:byte
 extern _miMallFans:byte
 extern _miMlamppost:byte
-extern _miMtraffic2:byte
+extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _miNewsstand1:byte
 extern _miNoparkingsign:byte
 extern _miOdLightbeam:byte
@@ -127,7 +127,7 @@ mov word ptr ds:[MI_TRAFFICLIGHTS], ax
 mov word ptr ds:[MI_TRAFFICLIGHTS_VERTICAL], ax
 mov word ptr ds:[MI_TRAFFICLIGHTS_MIAMI], ax
 mov word ptr ds:[MI_TRAFFICLIGHTS_VEGAS], ax
-mov word ptr ds:[_miMtraffic2], ax
+mov word ptr ds:[MI_TRAFFICLIGHTS_TWOVERTICAL], ax
 mov word ptr ds:[_miLamppost1], ax
 mov word ptr ds:[_miLamppost2], ax
 mov word ptr ds:[_miLamppost3], ax
@@ -228,10 +228,10 @@ mov word ptr ds:[_miBlimpNight], ax
 mov word ptr ds:[_miBlimpDay], ax
 mov word ptr ds:[_miYtMainBody], ax
 mov word ptr ds:[_miYtMainBody2], ax
-mov word ptr ds:[_miCjTrafficLight3], ax
-mov word ptr ds:[_miCjTrafficLight4], ax
-mov word ptr ds:[_miCjTrafficLight5], ax
-mov word ptr ds:[_miGayTrafficLight], ax
+mov word ptr ds:[MI_TRAFFICLIGHTS_3], ax
+mov word ptr ds:[MI_TRAFFICLIGHTS_4], ax
+mov word ptr ds:[MI_TRAFFICLIGHTS_5], ax
+mov word ptr ds:[MI_TRAFFICLIGHTS_GAY], ax
 mov word ptr ds:[_miImySmashWall], ax
 mov word ptr ds:[MI_HYDRAULICS], ax
 mov word ptr ds:[MI_STEREO_UPGRADE], ax

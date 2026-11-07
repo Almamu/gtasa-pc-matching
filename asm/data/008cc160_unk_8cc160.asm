@@ -978,11 +978,11 @@ public MI_TRAFFICLIGHTS
 public MI_TRAFFICLIGHTS_VERTICAL
 public MI_TRAFFICLIGHTS_MIAMI
 public MI_TRAFFICLIGHTS_VEGAS
-public _miMtraffic2
-public _miCjTrafficLight3
-public _miCjTrafficLight4
-public _miCjTrafficLight5
-public _miGayTrafficLight
+public MI_TRAFFICLIGHTS_TWOVERTICAL
+public MI_TRAFFICLIGHTS_3
+public MI_TRAFFICLIGHTS_4
+public MI_TRAFFICLIGHTS_5
+public MI_TRAFFICLIGHTS_GAY
 public _miLamppost1
 public _miLamppost2
 public _miLamppost3
@@ -1355,13 +1355,13 @@ public surfaceProps
 public unk_8d1328
 public _ZN14CGrassRenderer9m_farDistE
 public unk_8d1330
-public GangColorsRed
+public gaGangColoursR
 public unk_8d1345
 public unk_8d1346
-public GangColorsGreen
+public gaGangColoursG
 public unk_8d1351
 public unk_8d1352
-public GangColorsBlue
+public gaGangColoursB
 public unk_8d135d
 public unk_8d135e
 public _ZN4CPed21m_sGunFlashBlendStartE
@@ -3028,15 +3028,15 @@ MI_TRAFFICLIGHTS_MIAMI:
 db 0FFh,0FFh,00h,00h
 MI_TRAFFICLIGHTS_VEGAS:
 db 0FFh,0FFh,00h,00h
-_miMtraffic2:
+MI_TRAFFICLIGHTS_TWOVERTICAL:
 db 0FFh,0FFh,00h,00h
-_miCjTrafficLight3:
+MI_TRAFFICLIGHTS_3:
 db 0FFh,0FFh,00h,00h
-_miCjTrafficLight4:
+MI_TRAFFICLIGHTS_4:
 db 0FFh,0FFh,00h,00h
-_miCjTrafficLight5:
+MI_TRAFFICLIGHTS_5:
 db 0FFh,0FFh,00h,00h
-_miGayTrafficLight:
+MI_TRAFFICLIGHTS_GAY:
 db 0FFh,0FFh,00h,00h
 _miLamppost1:
 db 0FFh,0FFh,00h,00h
@@ -5221,19 +5221,19 @@ db 00h,00h,020h,041h
 unk_8d1330:
 db 0FFh,0FFh,00h,00h,00h,00h,0F0h,041h,00h,00h,0Ch,042h,00h,00h,020h,042h
 db 00h,00h,020h,042h
-GangColorsRed:
+gaGangColoursR:
 db 0C8h
 unk_8d1345:
 db 046h
 unk_8d1346:
 db 0FFh,00h,0FFh,0C8h,0F0h,00h,0FFh,0FFh,00h,00h
-GangColorsGreen:
+gaGangColoursG:
 db 00h
 unk_8d1351:
 db 0C8h
 unk_8d1352:
 db 0C8h,00h,0DCh,0C8h,08Ch,0C8h,0FFh,0FFh,00h,00h
-GangColorsBlue:
+gaGangColoursB:
 db 0C8h
 unk_8d135d:
 db 00h

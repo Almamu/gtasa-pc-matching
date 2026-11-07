@@ -7,7 +7,7 @@ extern _ZN9CColModelC2Ev:near
 extern _ZN9CColModelD2Ev:near
 extern __vector_constructor:near
 extern _atexit:near
-extern _cutsceneObjColModels:byte
+extern _ZN14CTempColModels17ms_colModelCutObjE:byte
 extern sub_856040:near
 public cutsceneObjColModels_init
 .text segment byte public use32 'CODE'
@@ -16,7 +16,7 @@ push offset _ZN9CColModelD2Ev
 push offset _ZN9CColModelC2Ev
 push 014h
 push 030h
-push offset _cutsceneObjColModels
+push offset _ZN14CTempColModels17ms_colModelCutObjE
 call near ptr __vector_constructor
 push offset sub_856040
 call near ptr _atexit
