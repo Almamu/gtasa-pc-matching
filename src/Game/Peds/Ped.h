@@ -232,7 +232,8 @@ protected:
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
-    uint8 _pad534[0xc];  // 0x534: m_eMoveState and others, not declared yet
+    Int32 m_eMoveState;  // 0x534
+    uint8 _pad538[0x8];  // 0x538: not declared yet
     float m_nHealth;  // 0x540
     uint8 _pad544[0x8];  // 0x544: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
@@ -281,6 +282,8 @@ public:
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    Bool8 PedIsInvolvedInConversation();
+    bool PedIsReadyForConversation(bool bRandomConversation);
     bool IsPlayer() const;
     int32 GetPedType() const { return m_nPedType; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
