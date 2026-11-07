@@ -11,9 +11,9 @@ extern _ZN7CEntity11GetColModelEv:near
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
 extern __ftol2:near
-extern _texShadBike:byte
-extern _texShadHeli:byte
-extern _texShadRCBaron:byte
+extern gpShadowBikeTex:byte
+extern gpShadowHeliTex:byte
+extern gpShadowBaronTex:byte
 extern fOne:byte
 extern fZero:byte
 extern gpShadowCarTex:byte
@@ -330,7 +330,7 @@ fnstsw ax
 test ah, 041h
 jne short loc_70c0c1
 fmul dword ptr ds:[unk_858b90]
-mov ebp, dword ptr ds:[_texShadBike]
+mov ebp, dword ptr ds:[gpShadowBikeTex]
 faddp st(1), st(0)
 fmul dword ptr [esp + 014h]
 fstp dword ptr [esp + 014h]
@@ -339,11 +339,11 @@ loc_70c0c1:
 fstp st(0)
 loc_70c0c3:
 fmul dword ptr [esp + 014h]
-mov ebp, dword ptr ds:[_texShadBike]
+mov ebp, dword ptr ds:[gpShadowBikeTex]
 fstp dword ptr [esp + 014h]
 jmp short loc_70c143
 loc_70c0d3:
-mov ebp, dword ptr ds:[_texShadHeli]
+mov ebp, dword ptr ds:[gpShadowHeliTex]
 push 0
 push -1
 call near ptr _Z17FindPlayerVehicleib
@@ -353,7 +353,7 @@ jne short loc_70c143
 mov dword ptr [esp + 01Ch], 042480000h
 jmp short loc_70c143
 loc_70c0f3:
-mov ebp, dword ptr ds:[_texShadRCBaron]
+mov ebp, dword ptr ds:[gpShadowBaronTex]
 mov esi, dword ptr ds:[unk_b7c4e8]
 push 0
 push -1
@@ -365,7 +365,7 @@ mov dword ptr [esp + 01Ch], 042480000h
 jmp short loc_70c143
 loc_70c119:
 fld dword ptr [esp + 010h]
-mov ebp, dword ptr ds:[_texShadRCBaron]
+mov ebp, dword ptr ds:[gpShadowBaronTex]
 fmul dword ptr ds:[unk_858ce8]
 fstp dword ptr [esp + 010h]
 fld dword ptr [esp + 014h]

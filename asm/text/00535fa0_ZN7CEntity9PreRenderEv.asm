@@ -57,8 +57,8 @@ extern _miLamppost3:byte
 extern _miMagnocrane5SFS:byte
 extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _rand:near
-extern _texShadExp:byte
-extern _texShadPed:byte
+extern gpShadowExplosionTex:byte
+extern gpShadowPedTex:byte
 extern gpCoronaTexture:byte
 extern nvc:near
 extern sniperZoomValue:byte
@@ -419,7 +419,7 @@ fld dword ptr [esp + 028h]
 fmul dword ptr ds:[unk_858a48]
 push eax
 call near ptr __ftol2
-mov edx, dword ptr ds:[_texShadExp]
+mov edx, dword ptr ds:[gpShadowExplosionTex]
 lea ecx, [esp + 040h]
 push eax
 push 0FFh
@@ -538,7 +538,7 @@ call near ptr __ftol2
 push 0
 push 0
 push 03F800000h
-mov ecx, dword ptr ds:[_texShadExp]
+mov ecx, dword ptr ds:[gpShadowExplosionTex]
 push 0
 push 041A00000h
 push eax
@@ -897,7 +897,7 @@ mov cl, al
 lea edx, [esp + 030h]
 push ecx
 push eax
-mov eax, dword ptr ds:[_texShadPed]
+mov eax, dword ptr ds:[gpShadowPedTex]
 push 0BECCCCCDh
 push 0
 push 0
@@ -979,7 +979,7 @@ mov edx, dword ptr [eax + 4]
 push 0
 push 040000000h
 mov dword ptr [esp + 04Ch], edx
-mov edx, dword ptr ds:[_texShadPed]
+mov edx, dword ptr ds:[gpShadowPedTex]
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 048h]
 push ecx

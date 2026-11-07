@@ -24,7 +24,7 @@ extern MI_TRAFFICLIGHTS_3:byte
 extern MI_TRAFFICLIGHTS_4:byte
 extern MI_TRAFFICLIGHTS_5:byte
 extern MI_TRAFFICLIGHTS_GAY:byte
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern fOne:byte
 extern fZero:byte
 extern g_blendDistInv_:byte
@@ -506,7 +506,7 @@ fmul dword ptr ds:[unk_b7c4f8]
 fmul dword ptr ds:[unk_c812a8]
 fmul dword ptr ds:[unk_85a5c4]
 call near ptr __ftol2
-mov ecx, dword ptr ds:[_texShadExp]
+mov ecx, dword ptr ds:[gpShadowExplosionTex]
 push eax
 push 080h
 push 0C1000000h

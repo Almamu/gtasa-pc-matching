@@ -11,7 +11,7 @@ extern _Z13FindPlayerPedi:near
 extern _ZN4CPed15GetBonePositionER5RwV3djb:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
 extern __ftol2:near
-extern _texShadPed:byte
+extern gpShadowPedTex:byte
 extern fOne:byte
 extern unk_858b8c:byte
 extern unk_b6f02c:byte
@@ -137,7 +137,7 @@ push edx
 mov edx, dword ptr [esp + 054h]
 push eax
 push ecx
-mov ecx, dword ptr ds:[_texShadPed]
+mov ecx, dword ptr ds:[gpShadowPedTex]
 push edx
 lea eax, [esp + 044h]
 push eax

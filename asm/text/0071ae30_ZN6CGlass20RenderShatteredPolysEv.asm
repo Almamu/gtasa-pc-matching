@@ -7,7 +7,7 @@ extern _RwEngineInstance:byte
 extern _Z15RwIm3DTransformP18RxObjSpace3DVertexjP11RwMatrixTagj:near
 extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
-extern _texWincrack32:byte
+extern gpCrackedGlassTex:byte
 extern unk_c4c958:byte
 extern unk_c56958:byte
 extern unk_c71b20:byte
@@ -19,7 +19,7 @@ public loc_71aec1
 _ZN6CGlass20RenderShatteredPolysEv:
 cmp dword ptr ds:[unk_c71b20], 0400h
 je near ptr loc_71aec1
-mov eax, dword ptr ds:[_texWincrack32]
+mov eax, dword ptr ds:[gpCrackedGlassTex]
 mov ecx, dword ptr [eax]
 mov edx, dword ptr ds:[_RwEngineInstance]
 push ecx

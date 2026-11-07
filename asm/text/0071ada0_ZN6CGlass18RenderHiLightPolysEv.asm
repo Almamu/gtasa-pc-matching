@@ -9,7 +9,7 @@ extern _RwEngineInstance:byte
 extern _Z15RwIm3DTransformP18RxObjSpace3DVertexjP11RwMatrixTagj:near
 extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern unk_c71b28:byte
 extern unk_c71b2c:byte
 public _ZN6CGlass18RenderHiLightPolysEv
@@ -28,7 +28,7 @@ mov ecx, dword ptr ds:[_RwEngineInstance]
 push 2
 push 0Bh
 call dword ptr [ecx + 020h]
-mov edx, dword ptr ds:[_texShadExp]
+mov edx, dword ptr ds:[gpShadowExplosionTex]
 mov eax, dword ptr [edx]
 mov ecx, dword ptr ds:[_RwEngineInstance]
 push eax

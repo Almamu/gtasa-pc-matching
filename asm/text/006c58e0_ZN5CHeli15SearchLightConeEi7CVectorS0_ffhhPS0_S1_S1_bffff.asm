@@ -17,7 +17,7 @@ extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
 extern __ftol2:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern fOne:byte
 extern fZero:byte
 extern g_blendDist_:byte
@@ -807,7 +807,7 @@ push eax
 mov eax, dword ptr [esp + 030h]
 push ecx
 push edx
-mov edx, dword ptr ds:[_texShadExp]
+mov edx, dword ptr ds:[gpShadowExplosionTex]
 push eax
 lea ecx, [esp + 0E8h]
 push ecx
