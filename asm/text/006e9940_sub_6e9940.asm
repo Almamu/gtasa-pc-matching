@@ -9,7 +9,7 @@ extern TempBufferVerticesStored:byte
 extern TempVertexBuffer:byte
 extern __ftol2:near
 extern _floor:near
-extern sub_6e7680:near
+extern _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv:near
 extern unk_858cec:byte
 extern unk_858f48:byte
 extern unk_859018:byte
@@ -72,7 +72,7 @@ mov edi, dword ptr ds:[TempBufferVerticesStored]
 cmp edi, 07FCh
 jl short loc_6e9974
 loc_6e9963:
-call near ptr sub_6e7680
+call near ptr _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv
 mov ebp, dword ptr ds:[TempBufferIndicesStored]
 mov edi, dword ptr ds:[TempBufferVerticesStored]
 loc_6e9974:

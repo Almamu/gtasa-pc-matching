@@ -89,6 +89,7 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
     bool ControlGunMove(CVector2D *pMoveVec);
+    void ClearAnim(CPed *pPed);
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };

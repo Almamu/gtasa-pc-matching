@@ -122,6 +122,7 @@ protected:
     uint8 m_bTrackingEntity : 1;
     uint8 m_bWasSuccessful : 1;
 public:
+    const CVector &GetTarget() const { return m_vTarget; }
     CTaskComplexGoToPointAndStandStill(const int, const CVector &, const float, const float, const bool, const bool);
     virtual ~CTaskComplexGoToPointAndStandStill();
     virtual CTask *Clone() const
@@ -149,6 +150,8 @@ public:
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     int GetMoveState() const { return m_iMoveState; }
+    void SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
+    bool WasTaskSuccessful() { return m_bWasSuccessful; }
     void SelectMoveState(CTaskSimpleGoToPoint *pGoToPoint, CPed *pPed, float fRunDistance, float fSprintDistance) const;
 protected:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;

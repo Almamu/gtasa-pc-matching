@@ -88,11 +88,18 @@ class CPedIntelligence
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
     static const int ms_iStaticCounterStuckCount;
+    void FlushIntelligence();
+    void SetInformRespectedFriends(const float f, const int N)
+    {
+        m_fMaxInformFriendDistance = f;
+        m_iMaxNumFriendsToInform = N;
+    }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
     float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     class CEntity **GetNearbyPeds() { return m_pedScanner.m_entities; }
+    CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
@@ -119,6 +126,10 @@ public:
         return p;
     }
     void SetPedDecisionMakerType(const int iType);
+    void AddTaskSecondaryFacialComplex(CTask *pTask)
+    {
+        m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
+    }
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {
@@ -131,6 +142,8 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    void AddTaskSecondaryPartialAnim(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_PARTIAL_ANIM); }
+    CTask *GetTaskSecondaryPartialAnim() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM); }
     void AddTaskSecondaryIK(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_IK); }
     CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
     CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
@@ -142,6 +155,7 @@ public:
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
+    class CTaskSimpleUseGun *GetTaskUseGun() const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }

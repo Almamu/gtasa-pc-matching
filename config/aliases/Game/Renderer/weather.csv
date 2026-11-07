@@ -56,7 +56,7 @@ name,label
 ?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
 ?UpdateParameters@CAEWeatherAudioEntity@@UAEXPAVCAESound@@F@Z,sub_505a00
 ?WaterFogFXControl@CWeather@@2MA,unk_c81338
-?Wavyness@CWeather@@2MA,CWaterManager__WaveLevel
+?Wavyness@CWeather@@2MA,_ZN8CWeather8WavynessE
 ?WeatherRegion@CWeather@@2FA,_ZN8CWeather13WeatherRegionE
 ?WeatherTypeInList@CWeather@@2HA,_ZN8CWeather17WeatherTypeInListE
 ?WeatherTypesListDefault@@3PACA,WeatherTypesListDefault
