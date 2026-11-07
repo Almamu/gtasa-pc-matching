@@ -10,6 +10,7 @@ class CVector;
 class CShadows
 {
 public:
+    static void RenderExtraPlayerShadows();
     static void StoreShadowForPedObject(CEntity *pPed, float fDisplacementX, float fDisplacementY, float fFrontX,
                                         float fFrontY, float fSideX, float fSideY);
     static bool StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,

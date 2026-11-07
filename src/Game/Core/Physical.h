@@ -87,6 +87,7 @@ public:
     CEntity *m_pNOCollisionVehicle;  // 0x128
     float m_lightingFromCollision;  // 0x12c
     float m_lightingFromPointLights;  // 0x130
+    float GetLightingFromCol(bool bUseRealCol) const;
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     virtual ~CPhysical();  // vtable 0

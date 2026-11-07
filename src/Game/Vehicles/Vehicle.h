@@ -239,6 +239,9 @@ public:
     virtual bool Load();  // vtable 65
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    void RenderDriverAndPassengers();
+    void SetupRender();
+    void ResetAfterRender();
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);

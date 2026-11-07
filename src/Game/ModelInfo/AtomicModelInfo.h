@@ -25,6 +25,9 @@ public:
     virtual void SetAtomic(RpAtomic *pAtomic);
     RpAtomic *GetAtomic() { return (RpAtomic *)m_pRwObject; }
     RpAtomic *GetAtomicFromDistance(float dist);
+    uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
+    uint32 GetIsCodeGlass() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == 4 << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsArtistGlass() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == 5 << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
     uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }

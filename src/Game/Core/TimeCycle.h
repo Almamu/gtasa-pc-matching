@@ -36,6 +36,7 @@ public:
     float m_fFogStart;  // 0x54
     char pad58[0x4c];
     float m_fDirectionalLightMultiplier;  // 0xa4
+    float m_fLODMultiplier;  // 0xa8
 };
 
 class CTimeCycle
@@ -75,6 +76,7 @@ public:
     // PC divides here, where Android returns m_fSunSize: the out-of-line copy before CCoronas' functions (6fa9f0)
     // multiplies by 0.1, and DoSunAndMoon's sizes are m_fSunSize times 2.7335 and 6
     static float GetSunSize() { return m_CurrentColours.m_fSunSize / 10.0f; }
+    static float GetLODMultiplier() { return m_CurrentColours.m_fLODMultiplier; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
 };

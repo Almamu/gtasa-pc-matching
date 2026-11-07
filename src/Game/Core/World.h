@@ -2,6 +2,7 @@
 #pragma once
 
 #include "dma.h"
+#include "Sector.h"
 #include "player.h"
 #include "../Maths/Vector.h"
 
@@ -51,4 +52,22 @@ public:
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
+    static uint16 ms_nCurrentScanCode;
+    static void ClearScanCodes();
+    static void AdvanceCurrentScanCode()
+    {
+        if (ms_nCurrentScanCode < 0xffff)
+            ms_nCurrentScanCode++;
+        else
+        {
+            ClearScanCodes();
+            ms_nCurrentScanCode = 1;
+        }
+    }
+    static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
+    static CSector *GetSector(Int32 x, Int32 y);  // out of line: 407260, which clamps both to the map
+    static CRepeatSector ms_aRepeatSectors[16 * 16];
+    static CRepeatSector &GetRepeatSector(Int32 x, Int32 y) { return ms_aRepeatSectors[(y & 15) * 16 + (x & 15)]; }
+    static CPtrListSingleLink ms_aLodPtrLists[30 * 30];
+    static CPtrListSingleLink &GetLodPtrList(Int32 x, Int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
 };
