@@ -83,6 +83,7 @@ name,label
 ?AffectsPed@CEventLeanOnVehicle@@UBE_NPAVCPed@@@Z,dummy_65DBE0
 ?AffectsPed@CEventPassObject@@UBE_NPAVCPed@@@Z,dummy_65DDE0
 ?ApplyTurnForce@CPhysical@@QAEXMMMMMM@Z,sub_65da70
+?AttachPedToEntity@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMW4eWeaponType@@@Z,_ZN4CPed17AttachPedToEntityEP7CEntity7CVectortf11eWeaponType
 ?CalcTargetPos@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z,sub_65f780
 ?CanJoinGang@CTaskComplexWanderGang@@QAEEXZ,sub_669fb0
 ?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@UBEPAVCTask@@XZ,CTask_86FBB4__clone
@@ -142,6 +143,7 @@ name,label
 ?CreateNextSubTask@CTaskGangHasslePed@@UAEPAVCTask@@PAVCPed@@@Z,_ZN18CTaskGangHasslePed17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskGangHassleVehicle@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F9D4__m20
 ?CreateNextSubTask@CTaskGoToVehicleAndLean@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86FAC8__m20
+?DettachPedFromEntity@CPed@@QAEXXZ,CPed__RemoveFromTurretMode
 ?DoGangAbuseSpeech@CTaskComplexGangLeader@@SAXPAVCPed@@0@Z,sub_65e860
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
 ?DropEntityThatThisPedIsHolding@CPed@@QAEXE@Z,sub_5e0360
@@ -217,6 +219,7 @@ name,label
 ?SetMoveAnimSpeed@CPed@@QAEXPAVCAnimBlendAssociation@@@Z,sub_5dec10
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetPedPosition@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,_ZN19CTaskSimpleCarDrive14SetPedPositionEP4CPed
+?SetTarget@CTaskComplexFollowNodeRoute@@QAEXPBVCPed@@ABVCVector@@MMM_N@Z,sub_671750
 ?SetTarget@CTaskSimpleGoTo@@QAEXABVCVector@@M_N@Z,sub_645700
 ?SetUpIK@CTaskSimpleGoTo@@IAEXPAVCPed@@@Z,sub_667ad0
 ?ShouldLoadGangAnims@CTaskComplexGangLeader@@SAEXZ,sub_65e7f0

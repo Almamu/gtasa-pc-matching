@@ -141,6 +141,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual void StopTimer(const CEvent *pEvent);
+    void SetTarget(const CPed *pPed, const CVector &vTarget, const float fTargetRadius, const float fSlowDownDistance,
+                   const float fFollowNodeThresholdHeightChange, const bool bForce);
     void SetStartNode(const CNodeAddress &startNode) { m_startNode = startNode; }
 };
 
