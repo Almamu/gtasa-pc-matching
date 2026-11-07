@@ -5,14 +5,14 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN8CGarages17IsModelIndexADoorEi:near
 extern unk_8ccb80:byte
-public CameraToIgnoreThisObject
+public _ZN6CWorld24CameraToIgnoreThisObjectEP7CEntity
 public loc_563f76
 public loc_563f81
 public loc_563f85
 public loc_563f87
 public loc_563f8c
 .text segment byte public use32 'CODE'
-CameraToIgnoreThisObject:
+_ZN6CWorld24CameraToIgnoreThisObjectEP7CEntity:
 push esi
 mov esi, dword ptr [esp + 8]
 movsx eax, word ptr [esi + 022h]

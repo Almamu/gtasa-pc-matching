@@ -61,5 +61,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 417fd0,src/Game/Collision/Collision.cpp,?ClosestPointOnLine@CCollision@@SAXPAVCVector@@000@Z,matching,304,90,,,,
 418100,src/Game/Collision/Collision.cpp,?ClosestPointsOnPoly@CCollision@@SAXPAVCColTriangle@@PAVCVector@@11@Z,matching,80,90,,,,
 418150,src/Game/Collision/Collision.cpp,?ClosestPointOnPoly@CCollision@@SAXPAVCColTriangle@@PAVCVector@@1@Z,matching,96,90,,,,
+4181b0,src/Game/Collision/Collision.cpp,?SphereCastVsCaches@CCollision@@SA_NPAVCColSphere@@PAVCVector@@HPAVCColCacheEntry@@PAH2@Z,nonmatching,976,90,8371d0,32,cc,8371d0
 418580,src/Game/Collision/Collision.cpp,?CalculateTrianglePlanes@CCollision@@SAXPAVCColModel@@@Z,matching,32,90,,,,
 4185a0,src/Game/Collision/Collision.cpp,?RemoveTrianglePlanes@CCollision@@SAXPAVCColModel@@@Z,matching,32,90,,,,
+419f00,src/Game/Collision/Collision.cpp,?SphereCastVsEntity@CCollision@@SA_NPAVCColSphere@@0PAVCEntity@@@Z,matching,1696,90,8371f0,32,cc,8371f0
+41a5a0,src/Game/Collision/Collision.cpp,?SphereVsEntity@CCollision@@SA_NPAVCColSphere@@PAVCEntity@@@Z,matching,640,90,837210,32,cc,837210
+41a820,src/Game/Collision/Collision.cpp,?CheckCameraCollisionBuildings@CCollision@@SA_NHHPAVCColBox@@PAVCColSphere@@11@Z,matching,368,90,,,,
+41a990,src/Game/Collision/Collision.cpp,?CheckCameraCollisionVehicles@CCollision@@SA_NHHPAVCColBox@@PAVCColSphere@@11PAVCVector@@@Z,matching,400,90,,,,
+41ab20,src/Game/Collision/Collision.cpp,?CheckCameraCollisionObjects@CCollision@@SA_NHHPAVCColBox@@PAVCColSphere@@11@Z,matching,288,90,,,,
+41ac40,src/Game/Collision/Collision.cpp,?BuildCacheOfCameraCollision@CCollision@@SA_NPAVCColSphere@@0@Z,matching,960,90,,,,
+41b000,src/Game/Collision/Collision.cpp,?CameraConeCastVsWorldCollision@CCollision@@SA_NPAVCColSphere@@0PAMM@Z,matching,384,90,,,,
