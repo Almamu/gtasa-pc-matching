@@ -18,10 +18,16 @@ class CCamera : public CPlaceable
 public:
     uint8 _pad18[0xd8];  // 0x18: not declared yet
     float LODDistMultiplier;  // 0xf0
-    uint8 _padf4[0x790];  // 0xf4: not declared yet
+    uint8 _padf4[0x150 - 0xf4];  // 0xf4: not declared yet
+    float Orientation;  // 0x150
+    uint8 _pad154[0x884 - 0x154];  // 0x154: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xd0];  // 0x890: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
+    uint8 _pad970[0x4];  // 0x970: not declared yet
+    CMatrix m_cameraMatrix;  // 0x974
+    CMatrix &GetMatrix() { return m_cameraMatrix; }
+    bool GetLookingLRBFirstPerson();
     Bool8 Get_Just_Switched_Status();
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);

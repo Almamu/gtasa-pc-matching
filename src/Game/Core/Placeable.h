@@ -11,6 +11,7 @@ class CSimpleTransform
     float m_heading;
 public:
     CVector &GetTranslate() { return m_translate; }
+    CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
 };
@@ -23,6 +24,13 @@ public:
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
+    // an if, not Android's ?:, which cl wouldn't inline (CWeather::UpdateInTunnelness)
+    CVector GetForward() const
+    {
+        if (m_pMat)
+            return m_pMat->GetForward();
+        return m_transform.GetForward();
+    }
     void AllocateMatrix();
     CMatrix &GetMatrix()
     {

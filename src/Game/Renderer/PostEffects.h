@@ -3,8 +3,14 @@
 
 #include <rwcore.h>
 
+#include "../Core/dma.h"
+
 class CPostEffects
 {
 public:
     static RwRGBAReal m_fInfraredVisionHeatObjectCol;
+    static int32 m_HeatHazeFXHourOfDayStart;
+    static int32 m_HeatHazeFXHourOfDayEnd;
+    static float m_fHeatHazeFXFadeSpeed;
+    static float m_fHeatHazeFXInsideBuildingFadeSpeed;
 };

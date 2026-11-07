@@ -5,6 +5,8 @@
 
 #include "../Core/dma.h"
 
+class FxPrtMult_c;
+
 typedef struct
 {
     char txt[32];
@@ -15,4 +17,6 @@ class FxSystem_c
 public:
     void GetCompositeMatrix(RwMatrix *compMat);
     int32 GetPlayStatus();
+    void AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
+                     float lightMultLimit, bool8 createLocal);
 };

@@ -31,6 +31,7 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
     CTaskSimpleSwim *GetTaskSwim() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

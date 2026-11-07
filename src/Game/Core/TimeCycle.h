@@ -22,7 +22,12 @@ public:
     uint16 m_nSkyBottomRed;  // 0x2a
     uint16 m_nSkyBottomGreen;  // 0x2c
     uint16 m_nSkyBottomBlue;  // 0x2e
-    char pad30[0x74];
+    char pad30[0x20];
+    float m_fFarClip;  // 0x50
+    float m_fFogStart;  // 0x54
+    char pad58[0x48];
+    uint16 m_nWaterFogAlpha;  // 0xa0
+    char pada2[0x2];
     float m_fDirectionalLightMultiplier;  // 0xa4
 };
 
@@ -35,6 +40,8 @@ public:
     static float m_BrightnessAddedToAmbientGreen;
     static float m_BrightnessAddedToAmbientBlue;
     static int32 m_CurrentStoredValue;
+    static CVector m_VectorToSun[16];
+    static int32 m_FogReduction;
     static float m_fShadowFrontX[16];
     static float m_fShadowFrontY[16];
     static float m_fShadowSideX[16];
@@ -48,4 +55,5 @@ public:
     static float GetAmbientRed_Obj();
     static float GetAmbientGreen_Obj();
     static float GetAmbientBlue_Obj();
+    static uint16 GetWaterFogIntensityPercent() { return m_CurrentColours.m_nWaterFogAlpha; }
 };
