@@ -39,6 +39,8 @@ class CBoundingBox
     CSphere m_sphereBound;
 
 public:
+    CSphere &GetBoundSphere() { return m_sphereBound; }
+    CBox &GetBoundBox() { return m_boxBound; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
@@ -58,6 +60,8 @@ public:
     ~CColModel();
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    void AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles,
+                      bool bUseDisksNotLines);
     void MakeMultipleAlloc();
     void RemoveCollisionVolumes();
 };

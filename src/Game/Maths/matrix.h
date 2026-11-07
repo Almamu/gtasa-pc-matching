@@ -31,6 +31,7 @@ public:
     CVector &GetForward() { return *(CVector *)&xy; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
     void UpdateRW() const;
+    void Update();
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);

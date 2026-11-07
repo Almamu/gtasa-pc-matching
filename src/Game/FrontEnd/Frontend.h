@@ -11,7 +11,9 @@ class CMenuManager
 public:
     uint8 _pad00[0x33];  // 0x00: not declared yet
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
-    uint8 _pad34[0x4d - 0x34];  // 0x34: not declared yet
+    uint8 _pad34[0x4b - 0x34];  // 0x34: not declared yet
+    bool8 m_PrefsUseWideScreen;  // 0x4b
+    uint8 _pad4c;  // 0x4c: not declared yet
     bool8 m_PrefsAutoRetune;  // 0x4d
     Int8 m_PrefsAudioOutputMode;  // 0x4e
     int8 m_PrefsSfxVolume;  // 0x4f
@@ -20,7 +22,8 @@ public:
     Int8 m_PrefsRadioStation;  // 0x52
     uint8 _pad53[0x5c - 0x53];  // 0x53: not declared yet
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
-    uint8 _pad5d[0x60 - 0x5d];  // 0x5d: not declared yet
+    bool8 m_WantsToRestartGame;  // 0x5d
+    uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
     bool8 WantsToLoad;  // 0x60
     uint8 _pad61[0x84 - 0x61];  // 0x61: not declared yet
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
@@ -31,6 +34,7 @@ public:
 
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                     uint8 background);
+    void DrawFrontEnd();
     void Process();
     void UnloadTextures();
     void MessageScreen(const char *pText, bool bFullScreen, bool bPushBack);

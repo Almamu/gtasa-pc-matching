@@ -17,7 +17,9 @@ public:
     Bool8 IsLoadingTuneActive();
     void ResetStatistics();
     void ResetSoundEffects();
+    void DisplayRadioStationName();
     void Restart();
+    void Service();
     void SetMusicMasterVolume(int8 nVolume);
     void SetEffectsMasterVolume(int8 nVolume);
     void SetBassEnhanceOnOff(uint8 bOn);

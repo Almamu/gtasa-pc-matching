@@ -4,6 +4,7 @@
 #include "../Maths/Vector.h"
 
 typedef int16 CompressedFloat;
+typedef int8 CompressedFloat8;
 
 struct CompressedVector
 {
@@ -28,6 +29,16 @@ inline CompressedFloat CompressNormalFloat(const float f)
 inline float DecompressNormalFloat(const CompressedFloat i)
 {
     return i / 4096.0f;
+}
+
+inline CompressedFloat8 CompressTranslationFloat8(const float f)
+{
+    return f * 8.0f;
+}
+
+inline float DecompressTranslationFloat8(const CompressedFloat8 i)
+{
+    return i / 8.0f;
 }
 
 // Android doesn't compress collision vectors, and has CollisionVector as a CVector and this as an inline copy. Here

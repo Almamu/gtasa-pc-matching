@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN23CCustomBuildingPipeline17GetFxEnvShininessEP10RpMaterial:near
+extern _ZN24CCustomCarEnvMapPipeline37DuplicateCustomEnvMapPipeMaterialDataEPP28CustomEnvMapPipeMaterialData:near
 extern _ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE:byte
 extern __ftol2:near
 extern sniperZoomValue:byte
@@ -16,7 +16,7 @@ mov ecx, dword ptr ds:[_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE]
 add ecx, eax
 push esi
 push ecx
-call near ptr _ZN23CCustomBuildingPipeline17GetFxEnvShininessEP10RpMaterial
+call near ptr _ZN24CCustomCarEnvMapPipeline37DuplicateCustomEnvMapPipeMaterialDataEPP28CustomEnvMapPipeMaterialData
 mov esi, eax
 add esp, 4
 test esi, esi
