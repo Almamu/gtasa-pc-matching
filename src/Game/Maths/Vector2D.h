@@ -20,6 +20,13 @@ public:
         x = v.x;
         y = v.y;
     }
+    static CVector2D ConvertTo2D(const CVector &v) { return CVector2D(v.x, v.y); }
+    CVector2D &operator=(const CVector2D &v)
+    {
+        x = v.x;
+        y = v.y;
+        return *this;
+    }
     float Magnitude() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y; }
     void operator*=(float f)

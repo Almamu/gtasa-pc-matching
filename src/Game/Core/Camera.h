@@ -121,7 +121,9 @@ public:
     CVector Source;  // 0x19c
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
-    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
+    uint8 _pad1c0[0x21c - 0x1c0];  // 0x1c0: not declared yet
+    CEntity *CamTargetEntity;  // 0x21c
+    uint8 _pad220[0x238 - 0x220];  // 0x220: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
 
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
