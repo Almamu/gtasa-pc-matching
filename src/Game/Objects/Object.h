@@ -62,7 +62,10 @@ public:
     uint8 m_nCollisionDamageEffect;  // 0x144
     uint8 _pad145[0x1b];  // 0x145: not declared yet
     CObjectInfo *m_pObjectInfo;  // 0x160
-    uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
+    uint8 _pad164[0xc];  // 0x164: CObject's other members, not declared yet
+    CDummyObject *m_pRelatedDummy;  // 0x170
+    CDummyObject *GetRelatedDummy() { return m_pRelatedDummy; }
+    uint8 _pad174[0x8];  // 0x174: not declared yet
 
     static int16 nNoTempObjects;
 

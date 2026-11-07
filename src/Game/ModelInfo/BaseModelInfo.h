@@ -52,6 +52,7 @@ public:
     uint32 GetHashKey() { return m_hashKey; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
+    float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)

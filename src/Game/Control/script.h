@@ -28,9 +28,17 @@ enum
     CLEANUP_TEXTURE_DICTIONARY,
 };
 
+struct cleanup_entity_struct
+{
+    UInt8 Type;
+    Int32 Id;
+};
+
 class CMissionCleanup
 {
+    cleanup_entity_struct cleanup_entities[75];
 public:
+    cleanup_entity_struct *GetMissionEntities() { return cleanup_entities; }
     void RemoveEntityFromList(Int32 Id, UInt8 Type);
 };
 

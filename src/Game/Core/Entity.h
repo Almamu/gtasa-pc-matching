@@ -172,6 +172,7 @@ public:
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);
     bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
@@ -181,6 +182,8 @@ public:
     float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    int32 GetLodIndex() { return (int32)m_pLod; }
+    void AddLodChild() { numLodChildren++; }
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }
