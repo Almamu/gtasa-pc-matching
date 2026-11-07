@@ -1,11 +1,28 @@
 #include "carctrl.h"
+#include "gamelogic.h"
+#include "gangwars.h"
+#include "roadblocks.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Collision/ColStore.h"
+#include "../Core/Camera.h"
+#include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Maths/Maths.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/cargen.h"
+#include "../Vehicles/cranes.h"
+#include "../Vehicles/train.h"
 
 float CCarCtrl::CarDensityMultiplier = 1.0f;
 int32 CCarCtrl::NumRandomCars;
@@ -165,6 +182,209 @@ int32 CCarCtrl::ChoosePoliceCarModel(Bool bNoBikes)
 int32 CCarCtrl::ChooseGangCarModel(int32 gang)
 {
     return CPopulation::PickGangCar(gang);
+}
+
+bool CCarCtrl::ThisVehicleShouldTryNotToTurn(CVehicle *pVehicle)
+{
+    switch (pVehicle->GetModelIndex())
+    {
+    case 403:  // linerun
+    case 406:  // dumper
+    case 431:  // bus
+    case 437:  // coach
+    case 443:  // packer
+    case 455:  // flatbed
+    case 514:  // petro
+    case 515:  // rdtrain
+    case 524:  // cement
+        return true;
+    }
+    return false;
+}
+
+UInt8 CCarCtrl::FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode,
+                                  bool *pSharpTurn)
+{
+    float Length, DeltaOldY, DeltaOldX, DeltaNewY, DeltaNewX, DotProduct, CrossProduct;
+    *pSharpTurn = false;
+
+    if (OldNode.IsEmpty())
+        return PATHDIR_UNKNOWN;
+    if (CurrentNode.IsEmpty())
+        return PATHDIR_UNKNOWN;
+    if (NewNode.IsEmpty())
+        return PATHDIR_UNKNOWN;
+
+    if (!ThePaths.IsRegionLoaded(OldNode))
+        return PATHDIR_UNKNOWN;
+    if (!ThePaths.IsRegionLoaded(CurrentNode))
+        return PATHDIR_UNKNOWN;
+    if (!ThePaths.IsRegionLoaded(NewNode))
+        return PATHDIR_UNKNOWN;
+
+    DeltaOldX = ThePaths.FindNodePointer(CurrentNode)->GetCoors().x - ThePaths.FindNodePointer(OldNode)->GetCoors().x;
+    DeltaOldY = ThePaths.FindNodePointer(CurrentNode)->GetCoors().y - ThePaths.FindNodePointer(OldNode)->GetCoors().y;
+
+    DeltaNewX = ThePaths.FindNodePointer(NewNode)->GetCoors().x - ThePaths.FindNodePointer(CurrentNode)->GetCoors().x;
+    DeltaNewY = ThePaths.FindNodePointer(NewNode)->GetCoors().y - ThePaths.FindNodePointer(CurrentNode)->GetCoors().y;
+
+    Length = CMaths::Sqrt(DeltaOldX * DeltaOldX + DeltaOldY * DeltaOldY);
+    if (Length == 0.0f)
+        return PATHDIR_UNKNOWN;
+
+    DeltaOldX /= Length;
+    DeltaOldY /= Length;
+
+    Length = CMaths::Sqrt(DeltaNewX * DeltaNewX + DeltaNewY * DeltaNewY);
+    if (Length == 0.0f)
+        return PATHDIR_UNKNOWN;
+
+    DeltaNewX /= Length;
+    DeltaNewY /= Length;
+
+    CrossProduct = DeltaOldX * DeltaNewY - DeltaOldY * DeltaNewX;
+    DotProduct = DeltaOldX * DeltaNewX + DeltaOldY * DeltaNewY;
+
+    if (DotProduct > 0.4f)
+        return PATHDIR_STRAIGHT;
+
+    if (DotProduct < -0.3f)
+        *pSharpTurn = true;
+
+    if (CrossProduct > 0.0f)
+        return PATHDIR_LEFT;
+    else
+        return PATHDIR_RIGHT;
+}
+
+void CCarCtrl::SwitchBetweenPhysicsAndGhost(CVehicle *pVehicle)
+{
+    if (!pVehicle->m_nPhysicalFlags.bDontLoadCollision || pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
+        return;
+
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+        pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+        return;
+
+    if (pVehicle->GetStatus() == STATUS_PHYSICS)
+    {
+        if (!CColStore::HasCollisionLoaded(pVehicle->GetPosition(), 0))
+        {
+            pVehicle->SetStatus(STATUS_GHOST);
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
+            {
+                for (Int32 C = 0; C <= 3; C++)
+                    ((CAutomobile *)pVehicle)->Damage.SetWheelStatus(C, DT_WHEEL_INTACT);
+            }
+        }
+    }
+    else if (pVehicle->GetStatus() == STATUS_GHOST)
+    {
+        if (CColStore::HasCollisionLoaded(pVehicle->GetPosition(), 0))
+        {
+            pVehicle->SetStatus(STATUS_PHYSICS);
+            switch (pVehicle->GetBaseVehicleType())
+            {
+            case VEHICLE_TYPE_BIKE:
+                ((CBike *)pVehicle)->PlaceOnRoadProperly();
+                break;
+            case VEHICLE_TYPE_CAR:
+                ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
+                break;
+            }
+        }
+    }
+}
+
+float CCarCtrl::FindGhostRoadHeight(CVehicle *pVehicle)
+{
+    float OldNodeDist, NewNodeDist, NewNodeHeight, OldNodeHeight, ReqHeight;
+
+    if (pVehicle->AutoPilot.OldNode.IsEmpty())
+        return 0.0f;
+    if (pVehicle->AutoPilot.NewNode.IsEmpty())
+        return 0.0f;
+
+    if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldNode))
+        return 0.0f;
+    if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
+        return 0.0f;
+
+    OldNodeHeight = ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().z;
+    NewNodeHeight = ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().z;
+
+    OldNodeDist =
+        (ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors() - pVehicle->GetPosition()).Magnitude2D();
+    NewNodeDist =
+        (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors() - pVehicle->GetPosition()).Magnitude2D();
+
+    ReqHeight = (OldNodeHeight * NewNodeDist + NewNodeHeight * OldNodeDist) / (NewNodeDist + OldNodeDist);
+
+    return ReqHeight;
+}
+
+float CCarCtrl::FindSpeedMultiplier(float Angle, float MaxAngle, float MinAngle, float MinSpeed)
+{
+    float Result;
+
+    while (Angle < -PI)
+        Angle += TWOPI;
+    while (Angle > PI)
+        Angle -= TWOPI;
+
+    Angle = ABS(Angle);
+    Angle = MAX(0.0f, Angle - MaxAngle);
+    Result = 1.0f - (Angle / (MinAngle - MaxAngle)) * (1.0f - MinSpeed);
+    if (Angle > MinAngle - MaxAngle)
+        Result = MinSpeed;
+
+    return Result;
+}
+
+bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
+{
+    if (pVehicle->AutoPilot.OldLink.IsEmpty() || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldLink) ||
+        pVehicle->AutoPilot.NewLink.IsEmpty() || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewLink) ||
+        pVehicle->AutoPilot.OldNode.IsEmpty() || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.OldNode) ||
+        pVehicle->AutoPilot.NewNode.IsEmpty() || !ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
+    {
+        pVehicle->AutoPilot.bWaitForValidNodes = true;
+        return true;
+    }
+    return false;
+}
+
+float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
+{
+    CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
+    float Distance = CMaths::Sqrt(
+        (pLink->GetCoorsX() - pVehicle->GetPosition().x) * (pLink->GetCoorsX() - pVehicle->GetPosition().x) +
+        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y));
+
+    if (Distance < 5.0f)
+        return 0.5f;
+    else if (Distance < 15.0f)
+        return (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
+    else
+        return 1.0f;
+}
+
+// Where the line through Center1 along Dir1 crosses the one through Center2 along Dir2 (Center1 when they're parallel)
+void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
+                                      float Center2Y, float Dir2X, float Dir2Y, float *pResultX, float *pResultY)
+{
+    float Change, Dist, AlongLine;
+
+    Dist = (Center2X - Center1X) * Dir2Y - (Center2Y - Center1Y) * Dir2X;
+    Change = Dir1X * Dir2Y - Dir1Y * Dir2X;
+
+    if (Change != 0.0f)
+        AlongLine = Dist / Change;
+    else
+        AlongLine = 0.0f;
+
+    *pResultX = Center1X + AlongLine * Dir1X;
+    *pResultY = Center1Y + AlongLine * Dir1Y;
 }
 
 void CCarCtrl::RegisterVehicleOfInterest(CVehicle *pVeh)
@@ -412,4 +632,319 @@ float CCarCtrl::FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes)
         break;
     }
     return ReturnVal;
+}
+
+float CCarCtrl::FindMaxSteerAngle(CVehicle *pVehicle)
+{
+    float Speed = pVehicle->GetMoveSpeed().Magnitude();
+    float MaxForSpeed, BaseVal;
+
+    if (Speed > 0.7f)
+        MaxForSpeed = 0.2f;
+    else
+        MaxForSpeed = 0.9f - Speed;
+
+    BaseVal = 0.7f;
+    return MIN(BaseVal, MaxForSpeed);
+}
+
+bool CCarCtrl::IsAnyoneParking()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle)
+        {
+            if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PERPENDICULAR ||
+                pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PARALLEL ||
+                pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PERPENDICULAR_2 ||
+                pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PARALLEL_2)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool CCarCtrl::IsPoliceVehicleInPursuit(Int32 Range)
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && pVehicle->GetIsLawEnforcer())
+        {
+            switch (pVehicle->AutoPilot.Mission)
+            {
+            case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+            case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
+            case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+            case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
+            case CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+            case CAutoPilot::MISSION_BOAT_ATTACKPLAYER:
+            case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
+            case CAutoPilot::MISSION_BLOCKPLAYER_FORWARDANDBACK:
+            case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
+            case CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR:
+            case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+            case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
+            case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
+            case CAutoPilot::MISSION_BOAT_CIRCLEPLAYER:
+                if ((FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude() <= Range)
+                    return true;
+                break;
+            }
+        }
+    }
+    return false;
+}
+
+void CCarCtrl::RemoveDistantCars()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i;
+
+    for (i = pool.GetSize(); i--;)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle)
+        {
+            PossiblyRemoveVehicle(pVehicle);
+            if (pVehicle->m_nVehicleFlags.bCreateRoadBlockPeds)
+            {
+                CVector vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+                if (CMaths::Sqrt((pVehicle->GetPosition().x - vecCentre.x) * (pVehicle->GetPosition().x - vecCentre.x) +
+                                 (pVehicle->GetPosition().y - vecCentre.y) *
+                                     (pVehicle->GetPosition().y - vecCentre.y)) < 54.5f)
+                {
+                    if (pVehicle->IsLawEnforcementVehicle())
+                    {
+                        CRoadBlocks::GenerateRoadBlockPedsForCar(pVehicle, pVehicle->PedsPositionForRoadBlock,
+                                                                 PEDTYPE_COP);
+                    }
+                    else
+                    {
+                        CRoadBlocks::GenerateRoadBlockPedsForCar(pVehicle, pVehicle->PedsPositionForRoadBlock,
+                                                                 PEDTYPE_GANG1);
+                    }
+
+                    pVehicle->m_nVehicleFlags.bCreateRoadBlockPeds = false;
+                }
+            }
+        }
+    }
+}
+
+void CCarCtrl::RemoveCarsIfThePoolGetsFull()
+{
+    if ((CTimer::m_FrameCounter & 7) == 3)
+    {
+        CVehiclePool &pool = CPools::GetVehiclePool();
+
+        if (pool.GetNoOfFreeSpaces() < 8)
+        {
+            int32 i;
+            CVehicle *pVehicle;
+            float NearestDist = 10000000.0f, Dist;
+            CVehicle *pNearestVehicle = NULL;
+
+            for (i = pool.GetSize(); i--;)
+            {
+                pVehicle = pool.GetSlot(i);
+                if (pVehicle)
+                {
+                    if (!IsThisVehicleInteresting(pVehicle) && !pVehicle->m_nVehicleFlags.bIsLocked &&
+                        pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle))
+                    {
+                        Dist = (TheCamera.GetPosition() - pVehicle->GetPosition()).Magnitude();
+                        if (Dist < NearestDist)
+                        {
+                            NearestDist = Dist;
+                            pNearestVehicle = pVehicle;
+                        }
+                    }
+                }
+            }
+
+            if (pNearestVehicle)
+            {
+                CWorld::Remove(pNearestVehicle);
+                delete pNearestVehicle;
+            }
+        }
+    }
+}
+
+bool CCarCtrl::PickNextNodeAccordingStrategy(CVehicle *pVehicle)
+{
+    pVehicle->AutoPilot.SpeedFromNodes = ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->Speed;
+    switch (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->SpecialFunction)
+    {
+    case CPathNode::SPECIAL_DRIVE_THROUGH:
+    case CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW:
+        pVehicle->AutoPilot.SpeedFromNodes = -1;
+        break;
+    }
+
+    switch (pVehicle->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+        return PickNextNodeToChaseCar(pVehicle, FindPlayerCoors(-1).x, FindPlayerCoors(-1).y, FindPlayerCoors(-1).z,
+                                      FindPlayerVehicle(-1, false));
+    case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+    case CAutoPilot::MISSION_FOLLOWCAR_FARAWAY:
+    case CAutoPilot::MISSION_KILLPED_FARAWAY:
+    case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_LEFT_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_RIGHT_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_REAR_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_FRONT_FARAWAY:
+        return PickNextNodeToChaseCar(pVehicle, pVehicle->AutoPilot.pTargetEntity->GetPosition().x,
+                                      pVehicle->AutoPilot.pTargetEntity->GetPosition().y,
+                                      pVehicle->AutoPilot.pTargetEntity->GetPosition().z,
+                                      (CVehicle *)pVehicle->AutoPilot.pTargetEntity);
+    case CAutoPilot::MISSION_GOTOCOORDINATES:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE:
+        return PickNextNodeToFollowPath(pVehicle);
+    default:
+        PickNextNodeRandomly(pVehicle);
+        return false;
+    }
+}
+
+void CCarCtrl::JoinCarWithRoadAccordingToMission(CVehicle *pVehicle)
+{
+    switch (pVehicle->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_NONE:
+    case CAutoPilot::MISSION_CRUISE:
+    case CAutoPilot::MISSION_WAITFORDELETION:
+    case CAutoPilot::MISSION_EMERGENCYVEHICLE_STOP:
+    case CAutoPilot::MISSION_STOP_FOREVER:
+    case CAutoPilot::MISSION_FOLLOW_RECORDED_PATH:
+    case CAutoPilot::MISSION_PARK_PERPENDICULAR:
+    case CAutoPilot::MISSION_PARK_PARALLEL:
+    case CAutoPilot::MISSION_PARK_PERPENDICULAR_2:
+    case CAutoPilot::MISSION_PARK_PARALLEL_2:
+        CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+        break;
+    case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
+    case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
+    case CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+    case CAutoPilot::MISSION_BOAT_ATTACKPLAYER:
+    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
+    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2:
+    case CAutoPilot::MISSION_BLOCKPLAYER_FORWARDANDBACK:
+    case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
+    case CAutoPilot::MISSION_BOAT_CIRCLEPLAYER:
+        CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(-1), true,
+                                                 pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT);
+        break;
+    case CAutoPilot::MISSION_GOTOCOORDINATES:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_ASTHECROWSWIMS:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_RACING:
+        CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.TargetCoors, true,
+                                                 pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT);
+        break;
+    case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+    case CAutoPilot::MISSION_RAMCAR_CLOSE:
+    case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKCAR_CLOSE:
+    case CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP:
+    case CAutoPilot::MISSION_PROTECTION_REAR:
+    case CAutoPilot::MISSION_PROTECTION_FRONT:
+    case CAutoPilot::MISSION_ESCORT_LEFT:
+    case CAutoPilot::MISSION_ESCORT_RIGHT:
+    case CAutoPilot::MISSION_ESCORT_REAR:
+    case CAutoPilot::MISSION_ESCORT_FRONT:
+    case CAutoPilot::MISSION_FOLLOWCAR_FARAWAY:
+    case CAutoPilot::MISSION_FOLLOWCAR_CLOSE:
+    case CAutoPilot::MISSION_KILLPED_FARAWAY:
+    case CAutoPilot::MISSION_KILLPED_CLOSE:
+    case CAutoPilot::MISSION_DO_DRIVEBY_CLOSE:
+    case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_LEFT_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_RIGHT_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_REAR_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_FRONT_FARAWAY:
+        if (pVehicle->AutoPilot.pTargetEntity)
+            CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.pTargetEntity->GetPosition(), true,
+                                                     pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT);
+        break;
+    }
+}
+
+void CCarCtrl::GenerateRandomCars()
+{
+    Int16 Tries;
+
+    if (CCutsceneMgr::IsCutsceneRunning())
+    {
+        CountDownToCarsAtStart = 2;
+        return;
+    }
+
+    if (CGangWars::DontCreateCivilians())
+    {
+        return;
+    }
+
+    if (CGame::currArea != AREA_MAIN_MAP)
+    {
+        return;
+    }
+
+    if (CGameLogic::LaRiotsActiveHere() && TimeNextMadDriverChaseCreated > 480.0f)
+    {
+        TimeNextMadDriverChaseCreated = CGeneral::GetRandomNumberInRange(240.0f, 480.0f);
+    }
+    TimeNextMadDriverChaseCreated -= CTimer::GetTimeStepInSeconds();
+
+    if (NumRandomCars < 45)
+    {
+        if (CountDownToCarsAtStart)
+        {
+            CountDownToCarsAtStart--;
+            if (CountDownToCarsAtStart == 0)
+            {
+                for (Tries = 0; Tries < 100; Tries++)
+                {
+                    GenerateOneRandomCar();
+                }
+
+                CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter = 20;
+            }
+        }
+        else
+        {
+            GenerateOneRandomCar();
+            GenerateOneRandomCar();
+        }
+    }
+
+    CTrain::DoTrainGenerationAndRemoval();
+    CPlane::DoPlaneGenerationAndRemoval();
+
+    if (CTimer::GetTimeInMilliseconds() / 4096 != CTimer::GetPreviousTimeInMilliseconds() / 4096)
+    {
+        GenerateEmergencyServicesCar();
+    }
 }

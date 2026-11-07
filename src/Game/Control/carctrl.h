@@ -2,6 +2,12 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "pathfind.h"
+
+#define PATHDIR_UNKNOWN 0  // a node missing, not loaded, or a zero-length link
+#define PATHDIR_STRAIGHT 1  // straight on (the links' directions within about 66 degrees)
+#define PATHDIR_RIGHT 2
+#define PATHDIR_LEFT 4
 
 class CVehicle;
 
@@ -45,4 +51,30 @@ public:
     static bool MapCouldMoveInThisArea(float TestX, float TestY);
     static bool BoatWithTallMast(UInt32 MI);
     static float FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes);
+    static bool ThisVehicleShouldTryNotToTurn(CVehicle *pVehicle);
+    static UInt8 FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode,
+                                   bool *pSharpTurn);
+    static void SwitchBetweenPhysicsAndGhost(CVehicle *pVehicle);
+    static float FindGhostRoadHeight(CVehicle *pVehicle);
+    static float FindSpeedMultiplier(float Angle, float MaxAngle, float MinAngle, float MinSpeed);
+    static bool StopCarIfNodesAreInvalid(CVehicle *pVehicle);
+    static float FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link);
+    static void FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
+                                       float Center2Y, float Dir2X, float Dir2Y, float *pResultX, float *pResultY);
+    static float FindMaxSteerAngle(CVehicle *pVehicle);
+    static bool IsAnyoneParking();
+    static bool IsPoliceVehicleInPursuit(Int32 Range);
+    static void RemoveDistantCars();
+    static void PossiblyRemoveVehicle(CVehicle *pVehicle);
+    static void RemoveCarsIfThePoolGetsFull();
+    static bool PickNextNodeAccordingStrategy(CVehicle *pVehicle);
+    static bool PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase);
+    static bool PickNextNodeToFollowPath(CVehicle *pVehicle);
+    static void PickNextNodeRandomly(CVehicle *pVehicle);
+    static void JoinCarWithRoadAccordingToMission(CVehicle *pVehicle);
+    static UInt8 JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector &TargetCoors, bool bUseClosestLane,
+                                                bool bIsBoat);
+    static void GenerateRandomCars();
+    static void GenerateOneRandomCar();
+    static void GenerateEmergencyServicesCar();
 };
