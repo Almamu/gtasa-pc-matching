@@ -1,9 +1,14 @@
 name,label
+??2@YAPAXI@Z,_Znaj
+??3@YAXPAX@Z,_ZdaPv
 ??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ??K@YA?AVCVector@@ABV0@M@Z,_scaleVector
 ?CalculateColPointInsideBox@@YAXABVCBox@@ABVCVector@@AAVCColPoint@@@Z,sub_411ec0
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
+?Shutdown@CColStore@@SAXXZ,_ZN9CColStore8ShutdownEv
 ?TheCamera@@3VCCamera@@A,TheCamera
+?ms_colModelCache@CCollision@@1V?$CLinkList@PAVCCollisionData@@@@A,unk_96592c
+?ms_collisionInMemory@CCollision@@1W4eLevelName@@A,unk_9655d4
 ?ms_iProcessLineNumCrossings@CCollision@@2IA,unk_9655d0
 __real@00000000,fZero
 __real@3f451eb8,unk_858c10

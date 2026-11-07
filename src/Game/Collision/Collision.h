@@ -3,6 +3,8 @@
 
 #include "../Core/dma.h"
 #include "CompressedFloat.h"
+#include "../Core/Game.h"
+#include "../Templates/LinkList.h"
 
 class CColLine;
 class CColModel;
@@ -22,8 +24,18 @@ class CCollision
 public:
     static uint32 ms_iProcessLineNumCrossings;
 
+protected:
+    // its constructor makes it a global with an initialiser, so it's only declared here (unk_96592c)
+    static CLinkList<CCollisionData *> ms_colModelCache;
+    static eLevelName ms_collisionInMemory;
+
+public:
+    static void Init();
+    static void Shutdown();
     static void Update();
     static void CalculateTrianglePlanes(CColModel *pModel);
+    static void RemoveTrianglePlanes(CColModel *pModel);
+    static void CalculateTrianglePlanes(CCollisionData *pColData);
     static bool TestSphereSphere(const CColSphere &sphereA, const CColSphere &sphereB);
     static bool TestSphereBox(const CSphere &sphere, const CBox &box);
     static bool ProcessSphereBox(const CColSphere &sphere, const CColBox &box, CColPoint &colPoint,

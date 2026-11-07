@@ -12,7 +12,28 @@
 #include "../Maths/matrix.h"
 #include "../Renderer/Streaming.h"
 
+eLevelName CCollision::ms_collisionInMemory;
 uint32 CCollision::ms_iProcessLineNumCrossings;
+
+void CCollision::Init()
+{
+    ms_colModelCache.Init(50);
+    ms_collisionInMemory = LEVEL_GENERIC;
+    CColStore::Initialise();
+}
+
+void CCollision::Shutdown()
+{
+    CLink<CCollisionData *> *pLink = ms_colModelCache.GetLast()->GetPrevious();
+    while (pLink != ms_colModelCache.GetFirst())
+    {
+        if (pLink->item)
+            pLink->item->RemoveTrianglePlanes();
+        pLink = pLink->GetPrevious();
+    }
+    ms_colModelCache.Shutdown();
+    CColStore::Shutdown();
+}
 
 void CCollision::Update()
 {
@@ -1117,4 +1138,53 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
         }
     }
     return false;
+}
+
+void CCollision::CalculateTrianglePlanes(CColModel *pModel)
+{
+    CCollisionData *pColData = pModel->GetCollisionData();
+    if (pColData)
+        CalculateTrianglePlanes(pColData);
+}
+
+void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
+{
+    if (pColData->m_nNoOfTriangles == 0)
+        return;
+
+    if (pColData->m_pTrianglePlaneArray)
+    {
+        CLink<CCollisionData *> *pLink = pColData->GetLinkPtr();
+        pLink->Remove();
+        ms_colModelCache.GetFirst()->Insert(pLink);
+    }
+    else
+    {
+        CLink<CCollisionData *> *pLink = ms_colModelCache.Insert(pColData);
+        if (pLink == NULL)
+        {
+            CLink<CCollisionData *> *pTail = ms_colModelCache.GetLast()->GetPrevious();
+            pTail->item->RemoveTrianglePlanes();
+            ms_colModelCache.Remove(pTail);
+            pLink = ms_colModelCache.Insert(pColData);
+        }
+        pColData->CalculateTrianglePlanes();
+        pColData->SetLinkPtr(pLink);
+    }
+}
+
+void CCollision::RemoveTrianglePlanes(CColModel *pModel)
+{
+    CCollisionData *pColData = pModel->GetCollisionData();
+    if (pColData)
+        RemoveTrianglePlanes(pColData);
+}
+
+void CCollision::RemoveTrianglePlanes(CCollisionData *pColData)
+{
+    if (pColData->m_pTrianglePlaneArray == NULL)
+        return;
+    CLink<CCollisionData *> *pLink = pColData->GetLinkPtr();
+    ms_colModelCache.Remove(pLink);
+    pColData->RemoveTrianglePlanes();
 }
