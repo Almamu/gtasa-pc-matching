@@ -1,0 +1,4 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5c0280,src/Game/Interiors/InteriorInit_overlay.cpp,?LoadFurniture@FurnitureManager_c@@QAEXXZ,matching,544,90,,,,
+5c04a0,src/Game/Interiors/InteriorInit_overlay.cpp,?Init@FurnitureManager_c@@QAEHXZ,matching,96,90,,,,
+5c0500,src/Game/Interiors/InteriorInit_overlay.cpp,?Init@InteriorManager_c@@QAEEXZ,matching,240,90,,,,

@@ -1,8 +1,7 @@
+// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
-
-class ListItem_c;
 
 class ListItem_c
 {
@@ -28,9 +27,9 @@ public:
     int32 RemoveItem(ListItem_c *item);
     ListItem_c *RemoveHead();
     int32 RemoveAll();
-    int32 GetNumItems();
     ListItem_c *GetHead() { return m_head; }
     ListItem_c *GetNext(ListItem_c *item) { return item->m_next; }
+    int32 GetNumItems();
     int32 AppendItem(ListItem_c *item);
     int32 InsertAfterItem(ListItem_c *item, ListItem_c *here);
     int32 InsertBeforeItem(ListItem_c *item, ListItem_c *here);

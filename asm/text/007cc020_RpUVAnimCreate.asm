@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RtAnimAnimationCreate:near
 extern _RwEngineInstance:byte
 extern __rpUVAnimLinearInterpolatorInfo:byte
-extern __rpUVAnimParamInterpolatorInf:byte
+extern __rpUVAnimParamInterpolatorInfo:byte
 extern strncpy:near
 extern unk_c978f4:byte
 public _RpUVAnimCreate
@@ -22,7 +22,7 @@ sub eax, 0
 je short loc_7cc039
 dec eax
 jne near ptr loc_7cc0b2
-mov edx, dword ptr ds:[__rpUVAnimParamInterpolatorInf]
+mov edx, dword ptr ds:[__rpUVAnimParamInterpolatorInfo]
 jmp short loc_7cc03f
 loc_7cc039:
 mov edx, dword ptr ds:[__rpUVAnimLinearInterpolatorInfo]

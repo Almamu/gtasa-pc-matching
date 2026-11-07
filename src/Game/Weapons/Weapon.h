@@ -1,9 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Core/dma.h"
 #include "WeaponInfo.h"
+#include "../Core/dma.h"
+#include "../ModelInfo/PedModelInfo.h"
 
+class CEntity;
 class CPed;
 
 // 0x1c bytes, CPed's constructor builds its 13 m_WeaponSlots with that stride
@@ -16,4 +18,6 @@ public:
     int32 m_nAmmoTotal;  // 0x0c
     uint8 _pad10[0xc];  // 0x10: m_nTimer to m_pWeaponFxSys, not declared yet
     void Update(CPed *pOwnerPed);
+    static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
+                                     ePedPieceTypes PieceType, Int32 dir);
 };

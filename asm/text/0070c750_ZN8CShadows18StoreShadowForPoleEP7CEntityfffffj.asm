@@ -9,7 +9,7 @@ extern _ZN10CTimeCycle20m_CurrentStoredValueE:byte
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern __ftol2:near
-extern a7:byte
+extern _ZN10CTimeCycle14m_fShadowSideYE:byte
 extern gpPostShadowTex:byte
 extern sub_70f9b0:near
 extern unk_858b8c:byte
@@ -171,7 +171,7 @@ sub esp, 8
 lea eax, [esp + 040h]
 fstp st(0)
 fld dword ptr [esp + 064h]
-fmul dword ptr [ecx*4 + a7]
+fmul dword ptr [ecx*4 + _ZN10CTimeCycle14m_fShadowSideYE]
 fstp dword ptr [esp + 4]
 fld dword ptr [esp + 064h]
 fmul dword ptr [ecx*4 + unk_b79f10]

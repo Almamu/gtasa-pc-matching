@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Znwj:near
 extern _eh_handler_4d4330:near
 extern dummy_4CEB70:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4cea50:near
 extern sub_4ceb40:near
 extern sub_4cefc0:near
@@ -56,7 +56,7 @@ call near ptr sub_4cea50
 push edi
 call near ptr sub_4d41c0
 mov dl, byte ptr [esi + 02Eh]
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 mov edi, dword ptr [ecx + ebx*1]
 shr dl, 5
 add esp, 4

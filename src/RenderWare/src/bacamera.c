@@ -162,8 +162,8 @@ void CameraBuildPerspClipPlanes(RwCamera *camera)
     rwFrustumPlaneSetClosest(&camera->frustumPlanes[5]);
 }
 
-/* Not in the SDK's object, which has it inlined into CameraSync: cl only does that with __forceinline */
-static __forceinline RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
+/* Not in the SDK's object, which has it inlined into CameraSync, as cl now does (early=101 at /d2inlS100) */
+static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 {
     RwReal scale;
     RwV3d vVector;

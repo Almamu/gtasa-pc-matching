@@ -1,0 +1,9 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5b19d0,src/Game/Objects/CutsceneObject.cpp,??0CCutsceneObject@@QAE@XZ,matching,176,90,83d470,32,cc,83d470
+5b1a80,src/Game/Objects/CutsceneObject.cpp,??1CCutsceneObject@@UAE@XZ,matching,16,90,,,,
+5b1a90,src/Game/Objects/CutsceneObject.cpp,?ForceVehiclePipeOnAtomicCB@@YAPAURpAtomic@@PAU1@PAX@Z,matching,32,90,,,,
+5b1ab0,src/Game/Objects/CutsceneObject.cpp,?FixCutsceneVehiclePipe@@YAXHPAURpClump@@@Z,matching,112,90,,,,
+5b1b20,src/Game/Objects/CutsceneObject.cpp,?SetModelIndex@CCutsceneObject@@UAEXI@Z,matching,112,90,,,,
+5b1b90,src/Game/Objects/CutsceneObject.cpp,?ProcessControl@CCutsceneObject@@UAEXXZ,matching,592,90,83d490,32,cc,83d490
+5b1de0,src/Game/Objects/CutsceneObject.cpp,??_GCCutsceneObject@@UAEPAXI@Z,matching,32,90,,,,
+5b1e00,src/Game/Objects/CutsceneObject.cpp,?PreRender@CCutsceneObject@@UAEXXZ,matching,656,90,83d4b0,32,cc,83d4b0
