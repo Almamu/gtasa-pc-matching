@@ -1,6 +1,6 @@
 # 2026-11-07: CGrassRenderer from source, but for DrawTriPlants
 
-**Done:** #227. 14 functions of `PC_GrassRenderer.cpp` match, from Android's source. `DrawTriPlants` is a draft.
+**Done:** #227. 15 functions of `PC_GrassRenderer.cpp` match, from Android's source. `DrawTriPlants` is a draft.
 
 **Learned:** `GenPointInTriangle` is a real call here, at 5dab00, though Android's is inline in the header and `functions.csv`
 gives that address to `CustomCarEnvMapPipeline.cpp`. `SetCurrentScanCode` stores to a global, where Android's is empty, and
