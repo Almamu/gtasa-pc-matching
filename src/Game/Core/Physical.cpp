@@ -11,6 +11,7 @@
 #include "../Maths/matrix.h"
 #include "../Collision/ColPoint.h"
 #include "../Objects/Object.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "ModelIndices.h"
 #include "SurfaceTable.h"
@@ -367,4 +368,162 @@ void CPhysical::ApplyTurnSpeed()
             GetMatrix().tz += vec.z;
         }
     }
+}
+
+void CPhysical::ApplyGravity()
+{
+    if (m_nPhysicalFlags.bDoGravity && !m_nPhysicalFlags.bDoorPhysics)
+    {
+        if (m_nPhysicalFlags.bHangingPhysics)
+        {
+            CVector vecGrav(0.0f, 0.0f, CTimer::GetTimeStep() * m_fMass * -0.008f);
+            CVector vecPos = Multiply3x3(GetMatrix(), m_vecCOM);
+            ApplyForce(vecGrav, vecPos, true);
+        }
+        else if (GetUsesCollision())
+            m_vecMoveSpeed.z -= CTimer::GetTimeStep() * 0.008f;
+    }
+}
+
+void CPhysical::ApplyFrictionMoveForce(CVector vecForce)
+{
+    if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics)
+        return;
+
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+        vecForce.z = 0.0f;
+
+    vecForce /= m_fMass;
+    m_vecMoveFriction += vecForce;
+}
+
+void CPhysical::ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset)
+{
+    if (m_nPhysicalFlags.bPedPhysics)
+        return;
+
+    CVector vecCOM(0.0f, 0.0f, 0.0f);
+    float fTurnMass = m_fTurnMass;
+    if (m_nPhysicalFlags.bHangingPhysics)
+        fTurnMass += m_vecCOM.z * m_fMass * m_vecCOM.z * 0.5f;
+    else
+        vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+    if (m_nPhysicalFlags.bDoorPhysics)
+    {
+        vecForce.z = 0.0f;
+        vecOffset.z = 0.0f;
+    }
+
+    vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / fTurnMass;
+    m_vecTurnFriction += vecForce;
+}
+
+void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
+{
+    CVector vecTempForce = vecForce;
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+        vecTempForce.z = 0.0f;
+
+    if (!m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics)
+    {
+        vecTempForce /= m_fMass;
+        m_vecMoveFriction += vecTempForce;
+    }
+
+    if (!m_nPhysicalFlags.bPedPhysics)
+    {
+        CVector vecCOM(0.0f, 0.0f, 0.0f);
+        float fTurnMass = m_fTurnMass;
+        if (m_nPhysicalFlags.bHangingPhysics)
+            fTurnMass += m_vecCOM.z * m_fMass * m_vecCOM.z * 0.5f;
+        else
+            vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+        if (m_nPhysicalFlags.bDoorPhysics)
+        {
+            vecForce.z = 0.0f;
+            vecOffset.z = 0.0f;
+        }
+
+        vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / fTurnMass;
+        m_vecTurnFriction += vecForce;
+    }
+}
+
+void CPhysical::SkipPhysics()
+{
+    if (!GetIsTypePed() && m_info.nType != ENTITY_TYPE_VEHICLE)
+        m_nPhysicalFlags.bIsInWater = false;
+    SetHasContacted(false);
+    m_nFlags.bIsInSafePosition = false;
+    m_nFlags.bWasPostponed = false;
+    SetHasHitWall(false);
+
+    if (m_info.nStatus != STATUS_SIMPLE)
+    {
+        m_nPhysicalFlags.bCollidedThisFrame = false;
+        FlushCollisionRecords();
+        FlushDamagedPieceRecord();
+        m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+        m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+    }
+}
+
+void CPhysical::AddCollisionRecord(CEntity *pEntity)
+{
+    m_nPhysicalFlags.bCollidedThisFrame = true;
+    m_LastCollisionTime = CTimer::GetTimeInMilliseconds();
+
+    // a car crash sets off an armed car alarm (0xffff: armed, not sounding) for 15 seconds
+    if (GetType() == ENTITY_TYPE_VEHICLE && pEntity->GetType() == ENTITY_TYPE_VEHICLE)
+    {
+        if (((CVehicle *)this)->CarAlarmState == 0xffff)
+            ((CVehicle *)this)->CarAlarmState = 15000;
+        if (((CVehicle *)pEntity)->CarAlarmState == 0xffff)
+            ((CVehicle *)pEntity)->CarAlarmState = 15000;
+    }
+
+    if (GetUsesCollisionRecords())
+    {
+        for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+        {
+            if (m_aCollisionRecordPtrs[i] == pEntity)
+                return;
+        }
+
+        if (m_nNoOfCollisionRecords < 6)
+        {
+            m_aCollisionRecordPtrs[m_nNoOfCollisionRecords] = pEntity;
+            m_nNoOfCollisionRecords++;
+        }
+    }
+}
+
+bool CPhysical::GetHasCollidedWith(CEntity *pEntity)
+{
+    if (!GetUsesCollisionRecords())
+        return false;
+
+    for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+    {
+        if (m_aCollisionRecordPtrs[i] == pEntity)
+            return true;
+    }
+
+    return false;
+}
+
+bool CPhysical::GetHasCollidedWithAnyObject()
+{
+    if (!GetUsesCollisionRecords())
+        return false;
+
+    for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+    {
+        if (m_aCollisionRecordPtrs[i] && m_aCollisionRecordPtrs[i]->GetIsTypeObject())
+            return true;
+    }
+
+    return false;
 }

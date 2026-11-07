@@ -16,11 +16,14 @@ name,label
 ?Remove@CPhysical@@UAEXXZ,_ZN9CPhysical6RemoveEv
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_listMovingEntityPtrs@CWorld@@2VCPtrListDoubleLink@@A,_ZN6CWorld23ms_listMovingEntityPtrsE
 __real@00000000,fZero
+__real@3c03126f,gravity
 __real@3ca3d70a,unk_858b38
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@42700000,unk_858b34
+__real@bc03126f,unk_863bfc

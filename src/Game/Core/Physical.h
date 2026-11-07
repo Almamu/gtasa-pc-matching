@@ -55,6 +55,7 @@ public:
     };
     CPhysical::CPhysicalFlags m_nPhysicalFlags;  // 0x40
     CVector m_vecMoveSpeed;  // 0x44
+    bool GetHasCollidedWith(CEntity *pEntity);
     CVector &GetMoveSpeed() { return m_vecMoveSpeed; }
     CVector m_vecTurnSpeed;  // 0x50
     CVector m_vecMoveFriction;  // 0x5c
@@ -124,6 +125,8 @@ public:
     void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
     void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
+    // inline here (declared only in Android's header): the original reads the bit through a bool, shr then test
+    bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
     float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
@@ -139,4 +142,18 @@ public:
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
                               CVector &vecSpeed);
     void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
+    void ApplyGravity();
+    void ApplyFrictionMoveForce(CVector vecForce);
+    void ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset);
+    void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
+    void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
+    bool GetHasCollidedWithAnyObject();
+    void FlushDamagedPieceRecord()
+    {
+        m_nDamagedPieceType = 0;
+        m_fDamageImpulseMagnitude = 0.0f;
+        if (m_pDamageEntity)
+            m_pDamageEntity->CleanUpOldReference(&m_pDamageEntity);
+        m_pDamageEntity = NULL;
+    }
 };
