@@ -13,6 +13,16 @@ template <class T>
 class CLink;
 
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
+enum
+{
+    ENTITY_TYPE_NOTHING,
+    ENTITY_TYPE_BUILDING,
+    ENTITY_TYPE_VEHICLE,
+    ENTITY_TYPE_PED,
+    ENTITY_TYPE_OBJECT,
+    ENTITY_TYPE_DUMMY,
+};
+
 class CEntity : public CPlaceable
 {
 public:
@@ -121,6 +131,7 @@ public:
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
