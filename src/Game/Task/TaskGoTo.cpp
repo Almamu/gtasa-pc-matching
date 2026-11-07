@@ -21,6 +21,7 @@
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedAttractor.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -2091,6 +2092,78 @@ float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
     return MIN(distSqLast, distSqNext);
 }
 #endif
+
+CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor *pAttractor, const CVector &vAttractPos,
+                                                     const float fAttractHeading, const float fAttractTime,
+                                                     const int iSlot, const int iMoveState)
+    : CTaskComplex(),
+      m_pAttractor(pAttractor),
+      m_vAttractPos(vAttractPos),
+      m_fAttractHeading(fAttractHeading),
+      m_fAttractTime(fAttractTime),
+      m_iSlot(iSlot),
+      m_iMoveState(iMoveState)
+{
+}
+
+int CTaskComplexGoToAttractor::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR;
+}
+
+CTaskComplexGoToAttractor::~CTaskComplexGoToAttractor()
+{
+}
+
+bool CTaskComplexGoToAttractor::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return b;
+}
+
+CTask *CTaskComplexGoToAttractor::CreateNextSubTask(CPed *pPed)
+{
+    GetPedAttractorManager()->BroadcastArrival(pPed, m_pAttractor);
+    if (pPed->m_nPedFlags.bUseAttractorInstantly)
+    {
+        if (m_pAttractor->GetHeadOfQueue() != pPed)
+            pPed->m_nPedFlags.bUseAttractorInstantly = false;
+    }
+    return NULL;
+}
+
+CTask *CTaskComplexGoToAttractor::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTask *CTaskComplexGoToAttractor::Clone() const
+{
+    return new CTaskComplexGoToAttractor(m_pAttractor, m_vAttractPos, m_fAttractHeading, m_fAttractTime, m_iSlot,
+                                         m_iMoveState);
+}
+
+CTask *CTaskComplexGoToAttractor::CreateFirstSubTask(CPed *pPed)
+{
+    // peds run to a shelter (it's raining)
+    eMoveState moveState = (eMoveState)m_iMoveState;
+    if (m_pAttractor->GetType() == QT_SHELTER)
+        moveState = PEDMOVE_RUN;
+    if (pPed->m_nPedFlags.bUseAttractorInstantly)
+    {
+        CPedPlacement::FindZCoorForPed(&m_vAttractPos);
+        pPed->SetPosition(m_vAttractPos);
+        pPed->SetDesiredHeading(m_fAttractHeading);
+        pPed->SetCurrentHeading(m_fAttractHeading);
+        return new CTaskSimpleStandStill(0, false, false, 8.0f);
+    }
+    CTaskComplexSequence *pSeq = new CTaskComplexSequence;
+    pSeq->AddTask(new CTaskComplexGoToPointAndStandStill(
+        moveState, m_vAttractPos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+        CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
+    pSeq->AddTask(new CTaskSimpleSlideToCoord(m_vAttractPos, m_fAttractHeading, 0.5f));
+    return pSeq;
+}
 
 CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity *pEntity,
                                                                          const float fHeadingChangeRateFrac,

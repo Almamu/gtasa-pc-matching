@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Task.h"
+#include "TaskAnims.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 #include "../Control/pathfind.h"
@@ -9,6 +10,7 @@
 
 class CEntity;
 class CObject;
+class CVehicle;
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -497,6 +499,37 @@ public:
     virtual void ScanForStuff(CPed *pPed) {}
 };
 
+// 0x34 bytes
+class CTaskComplexGoToPointAnyMeans : public CTaskComplex
+{
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fOnFootDistance;
+private:
+    CVector m_vTarget;  // 0x0c
+    int m_iMoveState;  // 0x18
+    float m_fTargetRadius;  // 0x1c
+    CVehicle *m_pTargetVehicle;  // 0x20
+    int m_iDesiredCarModel;  // 0x24
+    CTaskTimer m_forceMakeCarTimer;  // 0x28
+public:
+    CTaskComplexGoToPointAnyMeans(const int, const CVector &, const float, const int);
+    CTaskComplexGoToPointAnyMeans(const int, const CVector &, CVehicle *, const float, const int);
+    virtual ~CTaskComplexGoToPointAnyMeans();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointAnyMeans(m_iMoveState, m_vTarget, m_pTargetVehicle, m_fTargetRadius,
+                                                 m_iDesiredCarModel);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_ANY_MEANS; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetTarget(const CVector &);
+private:
+    CTask *CreateSubTask(const int iTaskType, CPed *pPed) const;
+};
+
 // 0x28 bytes
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
 {
@@ -605,4 +638,50 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CPedAttractor;
+
+// 0x2c bytes (its constructor, 66b640)
+class CTaskComplexGoToAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pAttractor;
+    CVector m_vAttractPos;
+    float m_fAttractHeading;
+    float m_fAttractTime;
+    int m_iSlot;
+    int m_iMoveState;
+public:
+    CTaskComplexGoToAttractor(CPedAttractor *, const CVector &, const float, const float, const int, const int);
+    virtual ~CTaskComplexGoToAttractor();
+    virtual CTask *Clone() const;  // inline in Android's
+    virtual int GetTaskType() const;  // inline in Android's
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x80 bytes (CTaskComplexGoToAttractor::CreateFirstSubTask's new)
+class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
+{
+public:
+    static const float ms_fPosAccuracy;
+    static const float ms_fHeadingAccuracy;
+private:
+    CVector m_vPos;  // 0x64
+    float m_fHeading;  // 0x70
+    float m_fSpeed;  // 0x74
+    uint8 m_bFirstTime : 1;  // 0x78
+    uint8 m_bRunningAnim : 1;
+    int m_iTimer;  // 0x7c
+public:
+    CTaskSimpleSlideToCoord(const CVector &, const float, const float);
+    CTaskSimpleSlideToCoord(const CVector &, const float, const float, const char *, const char *, const int32,
+                            const float, const bool, const int);
+    virtual ~CTaskSimpleSlideToCoord();
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *Clone() const;  // inline in Android's
+    virtual int GetTaskType() const;  // inline in Android's
+    virtual bool ProcessPed(CPed *pPed);
 };
