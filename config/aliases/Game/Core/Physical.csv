@@ -20,6 +20,7 @@ name,label
 ?ClearScanCodes@CWorld@@SAXXZ,_ZN6CWorld14ClearScanCodesEv
 ?DAMPING_LIMIT_IN_FRAME@@3MA,DAMPING_LIMIT_IN_FRAME
 ?DAMPING_LIMIT_OF_SPRING_FORCE@@3MA,DAMPING_LIMIT_OF_SPRING_FORCE
+?DoesNotCollideWithFlyers@CEntity@@QAE_NXZ,sub_532d40
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
@@ -54,14 +55,18 @@ name,label
 ?m_fAirResistanceMult@CVehicle@@2MA,unk_8d34a8
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
+?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_listMovingEntityPtrs@CWorld@@2VCPtrListDoubleLink@@A,_ZN6CWorld23ms_listMovingEntityPtrsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _AudioEngine,AudioEngine
+__local_src_Game_Core_Physical_?SHIFT_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d4
+__local_src_Game_Core_Physical_?SHIFT_DOWN_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d8
 __local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_DOTPROD@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c8
 __local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c4
 __local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_SPEED@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7cc
+__local_src_Game_Core_Physical_?unk_8cd7d0@?1??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d0
 __local_src_Game_Core_Physical__BIKE_IMPULSE_MULT,unk_863b84
 __local_src_Game_Core_Physical__BIKE_SPEED_LIMIT_MULT,unk_863b80
 __local_src_Game_Core_Physical__BOAT_IMPULSE_MULT,unk_863b8c
@@ -78,6 +83,7 @@ __local_src_Game_Core_Physical__UPSIDEDOWN_SPEED_LIMIT,unk_863b78
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3aab5601,unk_863c0c
+__real@3ba3d70a,unk_858b4c
 __real@3c03126f,gravity
 __real@3c83126f,unk_863c00
 __real@3ca3d70a,unk_858b38
@@ -103,6 +109,7 @@ __real@42700000,unk_858b34
 __real@47c34f00,unk_863c08
 __real@bc03126f,unk_863bfc
 __real@be99999a,unk_858ee4
+__real@bf000000,unk_858f40
 __real@bf07ae14,unk_863c04
 __real@bf666666,unk_858cac
 __real@bf800000,fMinusOne

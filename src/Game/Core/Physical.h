@@ -176,6 +176,7 @@ public:
     void PositionAttachedEntity();
     bool CheckCollision_SimpleCar();
     bool ProcessCollisionSectorList(Int32 x, Int32 y);
+    bool ProcessShiftSectorList(Int32 x, Int32 y);
     bool ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList);
     void FlushDamagedPieceRecord()
     {

@@ -32,6 +32,13 @@
 #include "../Effects/fx.h"
 #include "General.h"
 
+// Android's, from Vector.h. Here rather than there: one more inline in Vector.h swaps the operands of
+// `CTimer::GetTimeInMilliseconds() + unk_8c8148` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
+inline CVector operator*(const CVector &v1, const CVector &v2)
+{
+    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+}
+
 float SOFTCOL_DEPTH_MIN = 0.5f;
 float SOFTCOL_DEPTH_MULT = 2.0f;
 float SOFTCOL_SPEED_MULT = 0.95f;
@@ -1610,6 +1617,172 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
     return false;
 }
 #endif
+
+bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
+{
+    // first of this function's statics in .data (8cd7d0)
+    static float unk_8cd7d0 = 1.5f;
+    CColPoint aColPoints[32];
+    int32 count = 4;
+    CVector vecShiftIncrement;
+    CPtrList *pList;  // not set to NULL here, unlike Android: the original stores nothing to it before the switch
+    bool bApplyShift = false;
+    bool bSkipTest = false;
+    bool bSwitchOffCol = false;
+    bool bTreatAsBuilding = false;
+
+    bool bForceSoftCollision = false;
+    bool bForceBuildingCol = false;
+
+    CVector vecAveNormal(0.0f, 0.0f, 0.0f);
+    uint32 nNumNormals = 0;
+    float fDeepestCol = 0.0f;
+
+    CEntity *pBoatToRedoProcessEntityCol = NULL;
+
+    CVector centre;
+
+    float radius = GetBoundRadius();
+
+    GetBoundCentre(centre);
+
+    CSector &sector = CWorld::GetSector(x, y);
+    CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+
+    while (count--)
+    {
+        switch (count)
+        {
+        case 0:
+            pList = &sector.GetOverlapBuildingPtrList();
+            break;
+        case 1:
+            pList = &rsector.GetOverlapVehiclePtrList();
+            break;
+        case 2:
+            pList = &rsector.GetOverlapPedPtrList();
+            break;
+        case 3:
+            pList = &rsector.GetOverlapObjectPtrList();
+            break;
+        }
+
+        CPtrNode *pNode = pList->GetHeadPtr();
+        while (pNode)
+        {
+            CEntity *pEntity = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            bSwitchOffCol = false;
+            bSkipTest = false;
+
+            if (pEntity->GetIsTypeBuilding() ||
+                (pEntity->GetIsTypeObject() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bInfiniteMass) ||
+                (GetIsTypePed() && pEntity->GetIsTypeObject() && pEntity->GetIsStatic() &&
+                 !((CObject *)pEntity)->m_nObjectFlags.bHasExploded))
+                bTreatAsBuilding = true;
+            else
+                bTreatAsBuilding = false;
+
+            if (pEntity != this && pEntity->GetScanCode() != CWorld::GetCurrentScanCode() &&
+                pEntity->GetUsesCollision() && (!GetHasHitWall() || bTreatAsBuilding) &&
+                pEntity->GetIsTouching(centre, radius))
+            {
+                if (pEntity->GetIsTypeBuilding())
+                {
+                    bSwitchOffCol = false;
+
+                    if (m_nPhysicalFlags.bInfiniteMass &&
+                        (!GetIsTypeVehicle() || ((CVehicle *)this)->GetVehicleType() == VEHICLE_TYPE_TRAIN))
+                        bSkipTest = true;
+                    else if (m_pAttachToEntity && m_pAttachToEntity->GetIsPhysical() &&
+                             ((CPhysical *)m_pAttachToEntity)->m_nPhysicalFlags.bInfiniteMass)
+                        bSkipTest = true;
+                    else if (m_pNOCollisionVehicle == pEntity)
+                        bSkipTest = true;
+                    else if (m_nPhysicalFlags.bPoolBallPhysics && !m_nPhysicalFlags.bDoGravity)
+                        bSkipTest = true;
+                    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER &&
+                             GetStatus() != STATUS_PLAYER_REMOTE && pEntity->DoesNotCollideWithFlyers())
+                        bSkipTest = true;
+                }
+                else
+                    SpecialEntityPreCollisionStuff((CPhysical *)pEntity, true, bSkipTest, bSwitchOffCol,
+                                                   bForceBuildingCol, bForceSoftCollision);
+
+                if (GetIsTypePed())
+                    m_nPhysicalFlags.bSkipLineCol = true;
+
+                if (!bSwitchOffCol && !bSkipTest)
+                {
+                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                    int32 nNoOfCollisions = ProcessEntityCollision(pEntity, aColPoints);
+
+                    if (nNoOfCollisions > 0)
+                    {
+                        for (int32 i = 0; i < nNoOfCollisions; i++)
+                        {
+                            if (aColPoints[i].GetDepth() > 0.0f &&
+                                !(aColPoints[i].GetPieceTypeB() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
+                                  aColPoints[i].GetPieceTypeB() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL))
+                            {
+                                nNumNormals++;
+
+                                if (GetIsTypeVehicle() && pEntity->GetIsTypePed() && aColPoints[i].GetNormal().z < 0.0f)
+                                    vecAveNormal += aColPoints[i].GetNormal() * CVector(1.0f, 1.0f, 0.0f);
+                                else if (GetIsTypePed() && pEntity->GetIsTypeObject() &&
+                                         ((CPhysical *)pEntity)->m_nPhysicalFlags.bDoorPhysics &&
+                                         CMaths::Abs(aColPoints[i].GetNormal().z) > 0.1f)
+                                    continue;
+                                else
+                                    vecAveNormal += aColPoints[i].GetNormal();
+
+                                if (aColPoints[i].GetDepth() > fDeepestCol)
+                                    fDeepestCol = aColPoints[i].GetDepth();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        pList++;  // dead: the switch above sets pList again for the next list
+    }
+
+    if (nNumNormals > 0)
+    {
+        float fMagnitudeOfAverage = vecAveNormal.Magnitude();
+        if (fMagnitudeOfAverage > 1.0f)
+            vecAveNormal /= fMagnitudeOfAverage;
+
+        static float SHIFT_DEPTH_MULT = 1.5f;
+        static float SHIFT_DOWN_DEPTH_MULT = 0.75f;
+
+        if (vecAveNormal.z < -0.5f)
+            vecShiftIncrement = vecAveNormal * fDeepestCol * SHIFT_DOWN_DEPTH_MULT;
+        else if (GetIsTypePed())
+            vecShiftIncrement = vecAveNormal * CMaths::Min(0.3f, CMaths::Max(0.005f, fDeepestCol * SHIFT_DEPTH_MULT));
+        else
+            vecShiftIncrement = vecAveNormal * fDeepestCol * SHIFT_DEPTH_MULT;
+
+        CVector vec = GetPosition() + vecShiftIncrement;
+        SetPosition(vec);
+
+        // PC tests a tweak of its own (unk_8cd7d0, 1.5f, no name in Android) and multiplies by a literal, where
+        // Android multiplies by TEST_ADD_SPEED_IN_DIRN_SHIFT (0.008f)
+        if (GetIsTypeVehicle() && unk_8cd7d0 > 0.0f)
+        {
+            if (vecAveNormal.z < 0.0f)
+                vecAveNormal.z = 0.0f;
+            m_vecMoveSpeed += vecAveNormal * 0.008f * CTimer::GetTimeStep();
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
 
 int32 CPhysical::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
