@@ -18,6 +18,10 @@ public:
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                     bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);
+    static bool ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
+                                   CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                   bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                   bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static void Remove(CEntity *pEntity);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);

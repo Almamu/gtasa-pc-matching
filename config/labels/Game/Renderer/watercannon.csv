@@ -3,6 +3,7 @@ _ZN11CAutomobile16FireTruckControlEP5CFire,__placed_f729b60,0
 _ZN12CWaterCannon15Update_NewInputEP7CVectorS1_,__placed_f728c20,0
 _ZN12CWaterCannon19Update_OncePerFrameEs,__placed_f72a280,0
 _ZN12CWaterCannon4InitEv,__placed_f728b40,0
+_ZN12CWaterCannon6RenderEv,__placed_f728da0,0
 _ZN12CWaterCannon8PushPedsEv,__placed_f7295e0,0
 _ZN12CWaterCannonC2Ev,__placed_f728b10,0
 _ZN12CWaterCannonD2Ev,__placed_f728b30,0
@@ -23,6 +24,18 @@ loc_728ce0,__placed_f728cb0,48
 loc_728cfd,__placed_f728cb0,77
 loc_728d60,__placed_f728cb0,176
 loc_728d8f,__placed_f728cb0,223
+loc_728e3e,__placed_f728da0,158
+loc_728e51,__placed_f728da0,177
+loc_728e70,__placed_f728da0,208
+loc_7290c2,__placed_f728da0,802
+loc_729110,__placed_f728da0,880
+loc_729440,__placed_f728da0,1696
+loc_729469,__placed_f728da0,1737
+loc_729546,__placed_f728da0,1958
+loc_729573,__placed_f728da0,2003
+loc_72957b,__placed_f728da0,2011
+loc_729597,__placed_f728da0,2039
+loc_7295a3,__placed_f728da0,2051
 loc_729640,__placed_f7295e0,96
 loc_729660,__placed_f7295e0,128
 loc_729675,__placed_f7295e0,149

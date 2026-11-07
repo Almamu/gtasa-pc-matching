@@ -8,6 +8,8 @@
 #include "../Core/player.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Collision/ColPoint.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
@@ -113,6 +115,141 @@ void CWaterCannon::Update_NewInput(CVector *pCoors, CVector *pSpeed)
     aPoints[PointClosestToOrigin] = *pCoors;
     aSpeed[PointClosestToOrigin] = *pSpeed;
     aPointsUsed[PointClosestToOrigin] = true;
+}
+
+void CWaterCannon::Render()
+{
+    Int16 i, Index, NextIndex;
+    float Wider, TextCo;
+    CVector Offset[3];
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
+
+    TextCo = (CGeneral::GetRandomNumber() & 255) / 256.0f;
+
+    Index = PointClosestToOrigin % NUM_WATERCANNON_POINTS;
+    NextIndex = Index - 1;
+    if (NextIndex < 0)
+        NextIndex += NUM_WATERCANNON_POINTS;
+
+    bool bOffsetCalculated = false;
+    bool8 bFinished = false;
+
+    m_AEWaterCannonAudioEntity.ClearSplashInfo();
+
+    i = 0;
+    while (i < NUM_WATERCANNON_POINTS - 1 && !bFinished)
+    {
+        if (aPointsUsed[Index] && aPointsUsed[NextIndex])
+        {
+            CVector Diff;
+            Diff = aPoints[NextIndex] - aPoints[Index];
+            if (Diff.MagnitudeSqr() < 25.0f)
+            {
+                if (!bOffsetCalculated)
+                {
+                    float Length;
+
+                    Diff = aPoints[NextIndex] - aPoints[Index];
+                    Offset[0] = CrossProduct(Diff, TheCamera.GetMatrix().GetForward());
+                    bOffsetCalculated = true;
+                    Length = Offset[0].Magnitude();
+                    Offset[0] *= 0.05f / Length;
+
+                    Offset[1].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    Offset[1].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    Offset[1].z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    Offset[1].Normalise();
+                    Offset[1] *= 0.05f;
+
+                    Offset[2].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    Offset[2].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    Offset[2].z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    Offset[2].Normalise();
+                    Offset[2] *= 0.05f;
+                }
+
+                Wider = i * i / 32.0f + 3.0f;
+
+                int32 alpha = 64.0f - 64.0f * (i / 32.0f);
+
+                for (int32 vtx = 0; vtx < 12; vtx++)
+                {
+                    RwIm3DVertexSetRGBA(&WaterCannonVertices[vtx], 200, 200, 255, alpha);
+                }
+
+                for (int32 offId = 0; offId < 3; offId++)
+                {
+                    RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 0], aPoints[Index].x - Wider * Offset[offId].x,
+                                       aPoints[Index].y - Wider * Offset[offId].y,
+                                       aPoints[Index].z - Wider * Offset[offId].z);
+                    RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 1], aPoints[Index].x + Wider * Offset[offId].x,
+                                       aPoints[Index].y + Wider * Offset[offId].y,
+                                       aPoints[Index].z + Wider * Offset[offId].z);
+                    RwIm3DVertexSetPos(
+                        &WaterCannonVertices[offId * 4 + 2], aPoints[NextIndex].x - Wider * Offset[offId].x,
+                        aPoints[NextIndex].y - Wider * Offset[offId].y, aPoints[NextIndex].z - Wider * Offset[offId].z);
+                    RwIm3DVertexSetPos(
+                        &WaterCannonVertices[offId * 4 + 3], aPoints[NextIndex].x + Wider * Offset[offId].x,
+                        aPoints[NextIndex].y + Wider * Offset[offId].y, aPoints[NextIndex].z + Wider * Offset[offId].z);
+                }
+
+                CColPoint testColPoint;
+                CEntity *testEntity;
+                if (CWorld::ProcessLineOfSight(aPoints[NextIndex], aPoints[Index], testColPoint, testEntity, true, true,
+                                               false, false, false, false, false, false))
+                {
+                    FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.15f, 0.75f, 1.0f, 0.2f);
+
+                    CVector vel = testColPoint.GetNormal() * 3.0f;
+                    vel.x *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
+                    vel.y *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
+                    vel.z *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
+
+                    CVector vel2 = vel * 0.6f;
+
+                    for (int32 k = 0; k < 2; k++)
+                    {
+                        float timeSince = CTimer::GetTimeElapsedInMilliseconds();
+                        g_fx.m_fxSysWaterSplash->AddParticle(&testColPoint.GetPosition(), &vel, k / timeSince, &fxMults,
+                                                             -1.0f, 1.2f, 0.6f, false);
+                        g_fx.m_fxSysSmoke2->AddParticle(&testColPoint.GetPosition(), &vel2, k / timeSince, &fxMults,
+                                                        -1.0f, 1.2f, 0.6f, false);
+                    }
+
+                    m_AEWaterCannonAudioEntity.SetSplashInfo(testColPoint.GetPosition(), vel.Magnitude());
+
+                    bFinished = true;
+                }
+
+                if (RwIm3DTransform(WaterCannonVertices, 12, NULL, rwIM3D_VERTEXRGBA))
+                {
+                    RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, 18);
+                    RwIm3DEnd();
+                }
+            }
+        }
+
+        i++;
+
+        Index = NextIndex;
+        NextIndex = Index - 1;
+        if (NextIndex < 0)
+            NextIndex += NUM_WATERCANNON_POINTS;
+    }
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
 void CWaterCannon::PushPeds()
