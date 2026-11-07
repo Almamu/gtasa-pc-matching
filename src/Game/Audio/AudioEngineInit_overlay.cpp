@@ -6,10 +6,14 @@
 #include "AudioEngine.h"
 #include "AEAudioHardware.h"
 #include "AECutsceneTrackManager.h"
+#include "AERadioTrackManager.h"
+#include "RadioStations.h"
+#include "../Core/Stats.h"
 #include "AEAmbienceTrackManager.h"
 #include "AESoundManager.h"
 #include "AEAudioUtility.h"
 #include "AEPedAudioEntity.h"
+#include "AEPedSpeechAudioEntity.h"
 #include "AEVehicleAudioEntity.h"
 #include "AEExplosionAudioEntity.h"
 #include "AEWeatherAudioEntity.h"
@@ -21,6 +25,7 @@
 #include "AEScriptAudioEntity.h"
 #include "AECollisionAudioEntity.h"
 #include "AudioCollisionTypes.h"
+#include "PC/GlobalSpeechContexts.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "../Core/Timer.h"
@@ -176,6 +181,9 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 
     if (NumChannels <= m_nAvailableChannels && NumChannels >= 1)
     {
+        // PC has 64 channels, where Android has 30
+        // FAKEMATCH (#744): Android tests and steps by the array element itself, and only a local gives the original's
+        // single movzx and its jle
         for (int Channel = 0; Channel < 64;)
         {
             int ChannelsInUse = m_ClientChannelAllocationList[Channel];
@@ -254,4 +262,170 @@ void CAEAudioUtility::StaticInitialise()
         GetLastError();
     unk_b610f8 = 0;
     unk_b610f8 = GetCurrentTimeInMilliseconds();
+}
+
+// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff) and its function at
+// 4f3330, which returns a byte of FrontEndMenuManager
+struct unk_b6b970
+{
+    int8 sub_4F3330();
+};
+extern unk_b6b970 userTracksStuff;
+
+Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
+{
+    int i, i2;
+
+    m_nHardwareClientHandle = HardwareClientHandle;
+    m_nRadioStatus = RADIO_STOPPED;
+    m_bStationChangePending = false;
+    m_bDisplayNewStationName = false;
+
+    memcpy(m_nStationListenTimes, CStats::GetFullFavoriteRadioStationList(), sizeof(m_nStationListenTimes));
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+            m_nMusicTrackIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 8; i2++)
+            m_nIdentIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 40; i2++)
+            m_nAdvertIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 15; i2++)
+            m_nDJBanterIndexHistory[i][i2] = -1;
+
+        m_StationTrackingList[i].GameTimeWhenStartedMs = -1;
+        m_StationTrackingList[i].GameTimeWhenStoppedMs = -1;
+        m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
+        m_StationTrackingList[i].GameClockHoursWhenStopped = -1;
+        m_StationTrackingList[i].OldPlayTimeMs = -1;
+        for (i2 = 0; i2 < 3; i2++)
+        {
+            m_StationTrackingList[i].TrackingPeriodsMs[i2] = 0;
+            m_StationTrackingList[i].OldTrackIDs[i2] = -1;
+            m_StationTrackingList[i].OldTrackTypes[i2] = RADIO_TRACK_TYPE_NONE;
+        }
+
+        m_nTracksSinceLastAdvertOrDJList[i] = 0;
+    }
+
+    m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
+    m_RequestedSettings.BassSetting = BASS_NORMAL;
+    m_RequestedSettings.TrackFlags = 2;  // not looped (STREAM_FLAG_LOOP); bit 1 isn't tested by the streaming code
+    for (i2 = 0; i2 < 5; i2++)
+    {
+        m_RequestedSettings.MusicTrackIndices[i2] = -1;
+        m_RequestedSettings.TrackIDs[i2] = -1;
+        m_RequestedSettings.TrackTypes[i2] = RADIO_TRACK_TYPE_NONE;
+    }
+    m_RequestedSettings.PlayingTrackID = -1;
+    m_RequestedSettings.PreviousTrackID = -1;
+    m_RequestedSettings.PlayingTrackType = RADIO_TRACK_TYPE_NONE;
+    m_RequestedSettings.PlayingTrackMusicTrackIndex = -1;
+    m_RequestedSettings.PreviousTrackType = RADIO_TRACK_TYPE_NONE;
+    m_RequestedSettings.PreviousMusicTrackIndex = -1;
+    m_RequestedSettings.PlayTime = 0;
+    m_RequestedSettings.TrackLengthMs = 0;
+
+    m_ActiveSettings = m_RequestedSettings;
+
+    m_nRetunesPending = 0;
+    m_nPreviousRetunesPending = 0;
+    m_nLastRetuneTimeMs = 0;
+    m_nStationNameDisplayEndTimeMs = 0;
+    m_nLastVehicleExitTimeMs = 0;
+    m_nLastVehicleExitGameClockDays = -1;
+    m_nLastVehicleExitGameClockHours = -1;
+    m_nLastVehicleStationID = -1;
+    m_bReadyToRetune = false;
+    m_nLastPlayStartTimeMs = 0;
+    m_nRetuneTimeMs = 0;
+    m_nRetuneStationID = -1;
+    m_bPlayRadioDuringPause = false;
+    m_nScriptRetuneStationID = -1;
+    m_bUseRadioAutoRetune = true;
+    m_bUseBassEnhance = true;
+    m_nSpecialDJBanterPending = DJ_BANTER_TYPE_NONE;
+    m_nSpecialDJBanterIndex = -1;
+    m_bPausedLastFrame = false;
+    m_bRetuneStartedThisFrame = false;
+    m_fDialogueRadioDuckingVolume = 0.0f;
+    m_fDialogueRadioDuckingReleaseStep = 0.0f;
+
+    m_nStatsCitiesPassed = 0;
+    m_nStatsLastHitGameClockDays = -1;
+    m_nStatsLastHitGameClockHours = -1;
+    m_nStatsLastHitTimeOutHours = -1;
+    m_nStatsPassedCasino3 = 0;
+    m_nStatsPassedCasino6 = 0;
+    m_nStatsPassedCasino10 = 0;
+    m_nStatsPassedCat1 = 0;
+    m_nStatsPassedDesert1 = 0;
+    m_nStatsPassedDesert3 = 0;
+    m_nStatsPassedDesert5 = 0;
+    m_nStatsPassedDesert8 = 0;
+    m_nStatsPassedDesert10 = 0;
+    m_nStatsPassedFarlie3 = 0;
+    m_nStatsPassedLAFin2 = 0;
+    m_nStatsPassedMansion2 = 0;
+    m_nStatsPassedRyder2 = 0;
+    m_nStatsPassedRiot1 = 0;
+    m_nStatsPassedSCrash1 = 0;
+    m_nStatsPassedStrap4 = 0;
+    m_nStatsPassedSweet2 = 0;
+    m_nStatsPassedTruth2 = 0;
+    m_nStatsPassedVCrash2 = 0;
+    m_nStatsStartedBadlands = 0;
+    m_nStatsStartedCat2 = 0;
+    m_nStatsStartedCrash1 = 0;
+
+    m_numInvalidTracks = 0;
+    m_lastRadioMode = userTracksStuff.sub_4F3330();
+
+    return true;
+}
+
+extern UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
+
+void CAEPedSpeechAudioEntity::StaticInitialise()
+{
+    Int16 i;
+
+    for (i = 0; i < 6; i++)
+        s_PedSpeechSlots[i].Initialise();
+
+    for (i = 0; i < 150; i++)
+    {
+        s_PhraseMemory[i][0] = -1;
+        s_PhraseMemory[i][1] = -1;
+    }
+
+    s_NextSpeechSlot = 0;
+    Reset();
+
+    for (i = 0; i < CONTEXT_GLOBAL_END; i++)
+        gGlobalSpeechContextNextPlayTime[i] =
+            CTimer::GetTimeInMilliseconds() + CAEAudioUtility::GetRandomNumberInRange(3000, 7000);
+
+    s_pConversationPed1 = NULL;
+    s_pConversationPed2 = NULL;
+    s_pConversationPedSlot1 = -1;
+    s_pConversationPedSlot2 = -1;
+    s_pPlayerConversationPed = NULL;
+    s_bPedConversationHappening = false;
+    s_bPlayerConversationHappening = false;
+    for (i = 0; i < 4; i++)
+    {
+        s_Conversation[i][0] = -1;
+        s_Conversation[i][1] = -1;
+    }
+    s_NextSpeechSlot = 0;
+    s_bAllSpeechDisabled = false;
+    s_bAPlayerSpeaking = false;
+    s_bForceAudible = false;
+    s_nCJMoodOverrideTime = 0;
+    s_nCJBasicMood = -1;
+    s_nCJGangBanging = -1;
+    s_nCJFat = -1;
+    s_nCJWellDressed = -1;
 }

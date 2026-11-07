@@ -16,10 +16,10 @@ extern unk_8c80fc:byte
 extern unk_8c8100:byte
 extern unk_8c8104:byte
 extern unk_c09928:byte
-extern wForceFatDialogue:byte
-extern wForceGangsterDialogue:byte
-extern wForceMood:byte
-extern wForceWellDressedDialogue:byte
+extern _ZN23CAEPedSpeechAudioEntity7s_nCJFatE:byte
+extern _ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE:byte
+extern _ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE:byte
+extern _ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE:byte
 public _ZN23CAEPedSpeechAudioEntity16GetCurrentCJMoodEv
 public loc_4e53dd
 public loc_4e5410
@@ -223,22 +223,22 @@ mov eax, 5
 loc_4e557e:
 cmp dword ptr ds:[_ZN23CAEPedSpeechAudioEntity21s_nCJMoodOverrideTimeE], edi
 jbe short loc_4e55bf
-mov ecx, dword ptr ds:[wForceMood]
+mov ecx, dword ptr ds:[_ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE]
 cmp cx, -1
 je short loc_4e5594
 mov eax, ecx
 loc_4e5594:
-mov cx, word ptr ds:[wForceGangsterDialogue]
+mov cx, word ptr ds:[_ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE]
 cmp cx, -1
 je short loc_4e55a3
 mov bl, cl
 loc_4e55a3:
-mov cx, word ptr ds:[wForceFatDialogue]
+mov cx, word ptr ds:[_ZN23CAEPedSpeechAudioEntity7s_nCJFatE]
 cmp cx, -1
 je short loc_4e55b2
 mov dl, cl
 loc_4e55b2:
-mov cx, word ptr ds:[wForceWellDressedDialogue]
+mov cx, word ptr ds:[_ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE]
 cmp cx, -1
 jne short loc_4e55c3
 loc_4e55bf:
