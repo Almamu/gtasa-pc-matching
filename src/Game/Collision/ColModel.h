@@ -17,5 +17,6 @@ public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     void MakeMultipleAlloc();
+    void RemoveCollisionVolumes();
     const CVector &GetBoundBoxMin() const { return m_vecMin; }
 };

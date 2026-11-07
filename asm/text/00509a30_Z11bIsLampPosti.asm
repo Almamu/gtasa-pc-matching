@@ -5,15 +5,15 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern MI_TRAFFICLIGHTS_MIAMI:byte
 extern _miBollardlight:byte
-extern _miCjTrafficLight3:byte
-extern _miCjTrafficLight4:byte
-extern _miCjTrafficLight5:byte
-extern _miGayTrafficLight:byte
+extern MI_TRAFFICLIGHTS_3:byte
+extern MI_TRAFFICLIGHTS_4:byte
+extern MI_TRAFFICLIGHTS_5:byte
+extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
 extern _miLamppost3:byte
 extern _miMlamppost:byte
-extern _miMtraffic2:byte
+extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _miStreetlamp1:byte
 extern _miStreetlamp2:byte
 extern _miTelgrphpole02:byte
@@ -49,19 +49,19 @@ je short loc_509ad9
 movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_MIAMI]
 cmp eax, ecx
 je short loc_509ad9
-movzx edx, word ptr ds:[_miMtraffic2]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_TWOVERTICAL]
 cmp eax, edx
 je short loc_509ad9
-movzx ecx, word ptr ds:[_miCjTrafficLight3]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_3]
 cmp eax, ecx
 je short loc_509ad9
-movzx edx, word ptr ds:[_miCjTrafficLight4]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_4]
 cmp eax, edx
 je short loc_509ad9
-movzx ecx, word ptr ds:[_miGayTrafficLight]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_GAY]
 cmp eax, ecx
 je short loc_509ad9
-movzx edx, word ptr ds:[_miCjTrafficLight5]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_5]
 cmp eax, edx
 je short loc_509ad9
 xor eax, eax

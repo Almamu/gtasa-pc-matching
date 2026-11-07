@@ -20,7 +20,7 @@ extern _miLamppost2:byte
 extern _miLamppost3:byte
 extern _miMagnoCrane03:byte
 extern _miMlamppost:byte
-extern _miMtraffic2:byte
+extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _miQuarryCranearm:byte
 extern _miTraincross1:byte
 extern _miTwrCraneM02:byte
@@ -168,7 +168,7 @@ je short loc_59fa77
 movzx edx, word ptr ds:[_miDoublestreetlight1]
 cmp eax, edx
 je short loc_59fa77
-movzx edx, word ptr ds:[_miMtraffic2]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_TWOVERTICAL]
 cmp eax, edx
 je short loc_59fa77
 movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_VEGAS]

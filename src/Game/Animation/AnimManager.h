@@ -58,6 +58,9 @@ enum AnimationId
 class CAnimManager
 {
 public:
+    static void AddAnimBlockRef(int32 index);
+    static void RemoveAnimBlockRef(int32 index);
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);
     static void UncompressAnimation(CAnimBlendHierarchy *pAnim);
+    static void RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim);
 };
