@@ -21,7 +21,7 @@ extern sub_6544f0:near
 extern sub_656bb0:near
 extern unk_858b90:byte
 extern unk_86f424:byte
-public CTaskComplexWalkRoundCarWhileWandering__m24
+public _ZN24CTaskComplexWalkRoundCar18CreateFirstSubTaskEP4CPed
 public loc_658241
 public loc_658246
 public loc_658267
@@ -40,7 +40,7 @@ public loc_65843e
 public loc_6584ad
 public loc_6584af
 .text segment byte public use32 'CODE'
-CTaskComplexWalkRoundCarWhileWandering__m24:
+_ZN24CTaskComplexWalkRoundCar18CreateFirstSubTaskEP4CPed:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_658200

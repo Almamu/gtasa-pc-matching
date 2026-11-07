@@ -9,6 +9,7 @@
 
 class CEntity;
 class CObject;
+class CPointRoute;
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -285,6 +286,42 @@ public:
     virtual ~CTaskComplexGotoDoorAndOpen();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GOTO_DOOR_AND_OPEN; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexFollowPointRoute : public CTaskComplex
+{
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+private:
+    int m_iMode;
+    int m_iRouteTraversals;
+    int m_iMoveState;
+    float m_fTargetRadius;
+    float m_fSlowDownDistance;
+    CPointRoute *m_pRoute;
+    int m_iProgress;
+    uint32 m_bMustOvershootTarget : 1;
+    uint32 m_bNewRoute : 1;
+    uint32 m_bStandStillAfterMove : 1;
+    uint32 m_bUseBlending : 1;
+    uint32 m_bWillSlowDown : 1;
+    uint32 m_bSlowingDown : 1;
+    uint32 m_bSpeedingUp : 1;
+    float m_SpeedDecreaseDistance;
+    float m_SpeedIncreaseDistance;
+    float m_SpeedDecreaseAmt;
+    float m_SpeedIncreaseAmt;
+public:
+    CTaskComplexFollowPointRoute(const int, const CPointRoute &, const int, const float, const float, const bool,
+                                 const bool, const bool);
+    virtual ~CTaskComplexFollowPointRoute();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);

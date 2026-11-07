@@ -207,7 +207,10 @@ public:
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleCower();
+    CTaskSimpleCower()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)143, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false)
+    {
+    }
     virtual CTask *Clone() const;
 };
 
@@ -228,6 +231,38 @@ public:
     CTaskSimpleChat(const int iDuration)
         : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)12, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_CHAT,
                                   "Chat", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
+class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromBehind()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_BEHIND, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BEHIND,
+                             "HitFromBehind", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
+class CTaskSimpleHitWall : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitWall()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_WALL, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_WALL, "HitWall", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
+class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleLookAbout(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_IDLE_HBHB, 4.0f, -4.0f, iDuration,
+                                  CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
     {
     }
     virtual CTask *Clone() const;

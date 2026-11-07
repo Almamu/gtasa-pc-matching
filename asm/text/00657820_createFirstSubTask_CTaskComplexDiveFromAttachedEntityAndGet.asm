@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?createEvasiveDiveSubTask@CTaskComplexEvasiveDiveAndGetUp@@QAEPAVCTask@@I@Z:near
+extern _ZNK31CTaskComplexEvasiveDiveAndGetUp13CreateSubTaskEi:near
 extern _ZN20CPedGeometryAnalyser17ComputeEntityDirsERK7CEntityP7CVector:near
 extern dummy_404350:near
 extern fZero:byte
 extern sub_5f3660:near
 extern sub_5f3bc0:near
 extern vector_constructor_403D60:near
-public ?createFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z
+public _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp18CreateFirstSubTaskEP4CPed
 public loc_657899
 public loc_6578de
 public loc_6578e1
@@ -23,7 +23,7 @@ public loc_6579a5
 public loc_6579b9
 public loc_6579d6
 .text segment byte public use32 'CODE'
-?createFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:
+_ZN42CTaskComplexDiveFromAttachedEntityAndGetUp18CreateFirstSubTaskEP4CPed:
 sub esp, 070h
 push ebx
 push ebp
@@ -175,7 +175,7 @@ test al, al
 mov ecx, ebp
 je short loc_6579d6
 push 0386h
-call near ptr ?createEvasiveDiveSubTask@CTaskComplexEvasiveDiveAndGetUp@@QAEPAVCTask@@I@Z
+call near ptr _ZNK31CTaskComplexEvasiveDiveAndGetUp13CreateSubTaskEi
 pop edi
 pop esi
 pop ebp
@@ -184,7 +184,7 @@ add esp, 070h
 ret 4
 loc_6579d6:
 push 01F7h
-call near ptr ?createEvasiveDiveSubTask@CTaskComplexEvasiveDiveAndGetUp@@QAEPAVCTask@@I@Z
+call near ptr _ZNK31CTaskComplexEvasiveDiveAndGetUp13CreateSubTaskEi
 pop edi
 pop esi
 pop ebp

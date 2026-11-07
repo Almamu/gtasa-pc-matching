@@ -11,7 +11,7 @@ extern _ZN5CTasknwEj:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern _eh_handler_653820:near
 extern unk_86fc80:byte
-public ?createEvasiveDiveSubTask@CTaskComplexEvasiveDiveAndGetUp@@QAEPAVCTask@@I@Z
+public _ZNK31CTaskComplexEvasiveDiveAndGetUp13CreateSubTaskEi
 public loc_653895
 public loc_6538cc
 public loc_653903
@@ -20,7 +20,7 @@ public loc_653927
 public loc_653987
 public loc_65398a
 .text segment byte public use32 'CODE'
-?createEvasiveDiveSubTask@CTaskComplexEvasiveDiveAndGetUp@@QAEPAVCTask@@I@Z:
+_ZNK31CTaskComplexEvasiveDiveAndGetUp13CreateSubTaskEi:
 push -1
 push offset _eh_handler_653820
 mov eax, dword ptr fs:[0]

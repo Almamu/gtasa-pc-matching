@@ -42,18 +42,18 @@ extern ?clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleTogglePedThreatScanner@@UAEPAVCTask@@@Z:near
 extern _ZNK26CTaskSimpleUninterruptable5CloneEv:near
 extern ?clone@CTaskSimpleUseAtm@@UAEPAVCTask@@@Z:near
-extern ?controlSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp14ControlSubTaskEP4CPed:near
 extern ?controlSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN23CTaskComplexLeaveAnyCar14ControlSubTaskEP4CPed:near
 extern ?controlVehicle@CTaskComplexCarDriveMission@@UAEX@Z:near
-extern ?createFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp18CreateFirstSubTaskEP4CPed:near
 extern ?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createFirstSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN23CTaskComplexLeaveAnyCar18CreateFirstSubTaskEP4CPed:near
 extern ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern ?createNextSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp17CreateNextSubTaskEP4CPed:near
 extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
@@ -72,7 +72,7 @@ extern ?getId@CTaskSimpleSetCharDecisionMaker@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z:near
 extern ?getId@CTaskSimpleTogglePedThreatScanner@@UAEI@Z:near
 extern _ZNK26CTaskSimpleUninterruptable11GetTaskTypeEv:near
-extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
+extern _ZN31CTaskComplexEvasiveDiveAndGetUp13MakeAbortableEP4CPediPK6CEvent:near
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z:near
 extern ?makeAbortable@CTaskSimplePause@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
@@ -4690,11 +4690,11 @@ dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
 dd offset CTask_85A358__getId
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z
+dd offset _ZN31CTaskComplexEvasiveDiveAndGetUp13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset ?createNextSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?createFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?controlSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z
+dd offset _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp17CreateNextSubTaskEP4CPed
+dd offset _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp18CreateFirstSubTaskEP4CPed
+dd offset _ZN42CTaskComplexDiveFromAttachedEntityAndGetUp14ControlSubTaskEP4CPed
 ??_7CEntitySeekPosCalculatorRadiusAngleOffset@@6B@:
 dd offset ?process@CEntitySeekPosCalculatorRadiusAngleOffset@@UAEXPAVCPed@@PAVCEntity@@PAURwV3D@@@Z
 __vt__CTask_85A388:

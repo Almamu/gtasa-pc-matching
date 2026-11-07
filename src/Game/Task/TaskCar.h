@@ -160,10 +160,12 @@ protected:
     uint8 m_bQuitAfterOpeningDoor : 1;
     uint8 m_bQuitAfterDraggingPedOut : 1;
     uint8 m_bCarryOnAfterFallingOff : 1;
-    uint8 _pad14[0x50 - 0x14];  // 0x14: not declared yet
+    uint8 _pad14[0x4c - 0x14];  // 0x14: not declared yet
+    int m_iEnterCarStartTime;  // 0x4c
 public:
     CTaskComplexEnterCar(CVehicle *, const bool, const bool, const bool, const bool);
     virtual ~CTaskComplexEnterCar();
+    int GetEnterCarStartTime() const { return m_iEnterCarStartTime; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);

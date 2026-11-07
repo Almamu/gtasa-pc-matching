@@ -139,6 +139,7 @@ public:
     CVehicle *IsInACarOrEnteringOne();
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
+    CTask *FindTaskPrimaryByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_PRIMARY, iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
     void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                                             const bool bActivatedDuringScriptCommands)

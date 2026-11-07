@@ -297,7 +297,9 @@ public:
     uint8 _pad734[0x1c];  // 0x734: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x37];  // 0x755: not declared yet
+    uint8 _pad755[0x27];  // 0x755: not declared yet
+    float m_fAttachHeadingLimit;  // 0x77c
+    uint8 _pad780[0xc];  // 0x780: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
@@ -368,6 +370,7 @@ public:
     uint8 DoesLOSBulletHitPed(CColPoint &colPoint);
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
+    void DettachPedFromEntity();
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
