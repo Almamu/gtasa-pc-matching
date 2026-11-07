@@ -96,6 +96,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    int GetMoveState() const { return m_iMoveState; }
     // out of line in the original (sub_46fe60)
     void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
@@ -149,7 +151,7 @@ public:
     CTaskComplexWander(const int, const UINT8, const bool, float);
     virtual ~CTaskComplexWander();
     virtual CTask *Clone() const = 0;
-    virtual int GetTaskType() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WANDER; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -159,6 +161,22 @@ protected:
     virtual void UpdateDir(const CPed *pPed);
     virtual void UpdatePathNodes(const CPed *pPed, const uint8 iDir, CNodeAddress &lastNode, CNodeAddress &nextNode,
                                  uint8 &iNewDir);
+};
+
+class CTaskComplexWanderMedic : public CTaskComplexWander
+{
+public:
+    CTaskComplexWanderMedic(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true)
+        : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius)
+    {
+    }
+    virtual ~CTaskComplexWanderMedic() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderMedic(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return 2; }
+    virtual void ScanForStuff(CPed *pPed) {}
 };
 
 class CTaskComplexWanderStandard : public CTaskComplex

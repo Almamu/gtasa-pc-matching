@@ -11,12 +11,12 @@ extern _rand:near
 extern fOne:byte
 extern unk_858c80:byte
 extern unk_85a7d0:byte
-public _85A884__m8
+public _ZN21FxInfoGroundCollide_c8GetValueEffffhPv
 public loc_4a711e
 public loc_4a7130
 public loc_4a737b
 .text segment byte public use32 'CODE'
-_85A884__m8:
+_ZN21FxInfoGroundCollide_c8GetValueEffffhPv:
 sub esp, 0ACh
 push esi
 push edi

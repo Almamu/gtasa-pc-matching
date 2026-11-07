@@ -18,6 +18,7 @@ extern g_ikChainMan:byte
 extern random:near
 extern sub_4af460:near
 public CEventAttractor__m14
+public _ZNK15CEventAttractor10AffectsPedEv
 public loc_4af4e1
 public loc_4af505
 public loc_4af56d
@@ -27,6 +28,7 @@ public loc_4af654
 public loc_4af65e
 .text segment byte public use32 'CODE'
 CEventAttractor__m14:
+_ZNK15CEventAttractor10AffectsPedEv:
 sub esp, 0Ch
 push ebx
 mov ebx, dword ptr [esp + 014h]

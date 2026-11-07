@@ -21,6 +21,8 @@ class FxManager_c
     // the particles come from, and go back to, the manager
     friend class FxEmitterBP_c;
     friend class FxEmitter_c;
+    // the wind's direction and strength are the manager's
+    friend class FxInfoWind_c;
 
     List_c m_fxSystemBPList;
     List_c m_fxSystemList;

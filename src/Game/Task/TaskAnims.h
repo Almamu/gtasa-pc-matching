@@ -62,6 +62,17 @@ protected:
     void StartAnim(CPed *pPed);
 };
 
+class CTaskSimpleAbseil : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleAbseil()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ABSEIL, 4.0f, CTaskTypes::TASK_SIMPLE_ABSEIL, "Abseil", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleAbseil(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
 class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim
 {
 protected:

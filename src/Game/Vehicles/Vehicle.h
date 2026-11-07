@@ -285,6 +285,7 @@ public:
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    bool IsPassenger(const CPed *pPed) const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
     int GetPlaneNumGuns();

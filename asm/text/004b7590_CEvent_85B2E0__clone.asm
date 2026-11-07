@@ -8,9 +8,11 @@ extern _ZN6CPools13ms_pEventPoolE:byte
 extern _eh_handler_4b7590:near
 extern sub_4afcf0:near
 public CEvent_85B2E0__clone
+public _ZNK18CEventKnockOffBike5CloneEv
 public loc_4b7618
 .text segment byte public use32 'CODE'
 CEvent_85B2E0__clone:
+_ZNK18CEventKnockOffBike5CloneEv:
 push -1
 push offset _eh_handler_4b7590
 mov eax, dword ptr fs:[0]
