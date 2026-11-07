@@ -50,6 +50,7 @@ public:
         EEmergencyServicesArrived,
         EPanickedPed,
         ERoadRage = 18,
+        EFistFight,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,

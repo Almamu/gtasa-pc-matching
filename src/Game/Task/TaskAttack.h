@@ -8,6 +8,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "Task.h"
+#include "TaskTimer.h"
 #include "TaskTypes.h"
 
 class CEntity;
@@ -308,7 +309,12 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlFight(CEntity *pTargetEntity, int8 nCommand);
+    float GetRange() const;
     int8 GetCurrentCombo() const { return m_nComboSet; }
+    float GetAttackRange() const
+    {
+        return m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].fGroupRange;
+    }
     int8 GetCurrentMove() const { return m_nCurrentMove; }
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     static void FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -388,20 +394,125 @@ public:
         COMPETENCE_AVERAGE,
         COMPETENCE_GOOD,
     };
-private:
-    uint8 _pad0c[0x10 - 0xc];
+    static const uint32 ms_iCheckRoomToLeaveCarFreq;
+protected:
+    uint8 m_bShotFiredByPlayerFlag : 1;  // 0x0c
+    uint8 m_bNewTarget : 1;
+    uint8 m_bRoomToDragPedOutOfCar : 1;
+    uint8 m_bTargetKilled : 1;
+    uint8 m_bAimImmediate : 1;
+    uint8 m_bWaitForPlayerToBeSafe : 1;
+    uint8 m_bWaitingForPlayerToBeSafe : 1;
     CPed *m_pTargetPed;  // 0x10
-    uint8 _pad14[0x38 - 0x14];
+    uint32 m_nDuckingConditions;  // 0x14
+    uint32 m_nTimeToDuck;  // 0x18
+    uint32 m_nPercentageDuckChance;  // 0x1c
+    int8 m_nCompetence;  // 0x20
+    uint32 m_nStartTime;  // 0x24
+    int32 m_nDuration;  // 0x28
+    CTaskTimer m_RoomToLeaveCarTimer;  // 0x2c
 public:
     CTaskComplexKillPedOnFoot(CPed *, int32, uint32, uint32, uint32, int32);
-    virtual ~CTaskComplexKillPedOnFoot();
+    virtual ~CTaskComplexKillPedOnFoot();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        CTaskComplexKillPedOnFoot *p = new CTaskComplexKillPedOnFoot(
+            m_pTargetPed, m_nDuration, m_nDuckingConditions, m_nTimeToDuck, m_nPercentageDuckChance, m_nCompetence);
+        p->m_bAimImmediate = m_bAimImmediate;
+        p->m_bWaitForPlayerToBeSafe = m_bWaitForPlayerToBeSafe;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
     CPed *GetTargetPed() { return m_pTargetPed; }
+    void SetShotFiredByPlayerFlag(bool bValue) { m_bShotFiredByPlayerFlag = bValue; }
+    void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
+    void SetWaitForPlayerToBeSafe(const bool b) { m_bWaitForPlayerToBeSafe = b; }
+    void AbortIK(CPed *pPed);
+protected:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x48 bytes
+class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot
+{
+    CVector m_vecLastPositionSeen;
+    int m_iCantSeePedStartTime;
+public:
+    CTaskComplexKillPedOnFootStealth(CPed *);
+    virtual ~CTaskComplexKillPedOnFootStealth();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexKillPedOnFootStealth(m_pTargetPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_STEALTH; }  // vtable 5
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+};
+
+// 0x38 bytes
+class CTaskComplexKillPedOnFootMelee : public CTaskComplex
+{
+    CPed *m_pTargetPed;
+    CVector m_vecTargetPos;
+    float m_fArriveRange;
+    float m_fAttackRange;
+    float m_fAttackAngle;
+    int m_nAttackPointIndex;
+    uint32 m_nLastAttackTime;
+    bool m_bShotFiredByPlayerFlag;
+    bool m_bNewTarget;
+    int32 m_pauseTimer;
+public:
+    CTaskComplexKillPedOnFootMelee(CPed *);
+    virtual ~CTaskComplexKillPedOnFootMelee();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexKillPedOnFootMelee(m_pTargetPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    void CalculateSearchPositionAndRanges(CPed *pPed);
+    void SetShotFiredByPlayerFlag(bool bValue) { m_bShotFiredByPlayerFlag = bValue; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x5c bytes
+class CTaskComplexKillPedOnFootArmed : public CTaskComplex
+{
+    CPed *m_pTargetPed;
+    uint32 m_nShootTimer;
+    uint32 m_nLastAttackTime;
+    uint32 m_nTimeOfLastRoll;
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
+    uint32 m_nDuckTimer;
+    uint32 m_nStrafeTimer;
+    int8 m_nCompetence;
+    uint8 m_StrafeDirection;
+    bool m_bStrafeBack;
+    bool m_bShotFiredByPlayerFlag;
+    bool m_bNewTarget;
+    bool8 m_bAimImmediate;
+    CVector m_vecLosBlockedOurPos;
+    CVector m_vecLosBlockedTargetPos;
+    uint32 m_nLosBlockedTime;
+    uint32 m_nLosClearTime;
+    int32 m_iNeedToMoveInCloserTime;
+public:
+    CTaskComplexKillPedOnFootArmed(CPed *, uint32, uint32, uint32, int32);
+    virtual ~CTaskComplexKillPedOnFootArmed();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
+    void SetShotFiredByPlayerFlag(bool bValue) { m_bShotFiredByPlayerFlag = bValue; }
 };
 
 // 0x18 bytes

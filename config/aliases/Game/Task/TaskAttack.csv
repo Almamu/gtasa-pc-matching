@@ -27,6 +27,9 @@ name,label
 ??_7CTaskComplexKillAllThreats@@6B@,__vt__CTask_86DA1C
 ??_7CTaskComplexKillPedFromBoat@@6B@,__vt__CTask_86DA98
 ??_7CTaskComplexKillPedGroupOnFoot@@6B@,__vt__CTask_86DA48
+??_7CTaskComplexKillPedOnFoot@@6B@,_ZTV25CTaskComplexKillPedOnFoot
+??_7CTaskComplexKillPedOnFootMelee@@6B@,__vt__CTask_86D8EC
+??_7CTaskComplexKillPedOnFootStealth@@6B@,_ZTV32CTaskComplexKillPedOnFootStealth
 ??_7CTaskComplexReactToAttack@@6B@,_vmt_CTask_86D868
 ??_7CTaskComplexRoadRage@@6B@,__vt__CTask_86D9F0
 ??_7CTaskComplexSeekCoverUntilTargetDead@@6B@,__vt__CTask_86DAC4
@@ -44,6 +47,9 @@ name,label
 ??_ECTaskComplexKillAllThreats@@UAEPAXI@Z,CTask_86DA1C__scalar_destructor
 ??_ECTaskComplexKillPedFromBoat@@UAEPAXI@Z,CTask_86DA98__scalar_destructor
 ??_ECTaskComplexKillPedGroupOnFoot@@UAEPAXI@Z,CTask_86DA48__scalar_destructor
+??_ECTaskComplexKillPedOnFoot@@UAEPAXI@Z,_ZN25CTaskComplexKillPedOnFootD0Ev
+??_ECTaskComplexKillPedOnFootMelee@@UAEPAXI@Z,CTask_86D8EC__scalar_destructor
+??_ECTaskComplexKillPedOnFootStealth@@UAEPAXI@Z,_ZN32CTaskComplexKillPedOnFootStealthD0Ev
 ??_ECTaskComplexReactToAttack@@UAEPAXI@Z,_CTask_86D868__scalar_destructor
 ??_ECTaskComplexRoadRage@@UAEPAXI@Z,CTask_86D9F0__scalar_destructor
 ??_ECTaskComplexSeekCoverUntilTargetDead@@UAEPAXI@Z,CTask_86DAC4__scalar_destructor
@@ -67,6 +73,9 @@ name,label
 ?Clone@CTaskComplexKillAllThreats@@UBEPAVCTask@@XZ,CTask_86DA1C__clone
 ?Clone@CTaskComplexKillPedFromBoat@@UBEPAVCTask@@XZ,CTask_86DA98__clone
 ?Clone@CTaskComplexKillPedGroupOnFoot@@UBEPAVCTask@@XZ,CTask_86DA48__clone
+?Clone@CTaskComplexKillPedOnFoot@@UBEPAVCTask@@XZ,_ZNK25CTaskComplexKillPedOnFoot5CloneEv
+?Clone@CTaskComplexKillPedOnFootMelee@@UBEPAVCTask@@XZ,CTask_86D8EC__clone
+?Clone@CTaskComplexKillPedOnFootStealth@@UBEPAVCTask@@XZ,_ZNK32CTaskComplexKillPedOnFootStealth5CloneEv
 ?Clone@CTaskComplexReactToAttack@@UBEPAVCTask@@XZ,_CTask_86D868__clone
 ?Clone@CTaskComplexRoadRage@@UBEPAVCTask@@XZ,CTask_86D9F0__clone
 ?Clone@CTaskComplexSeekCoverUntilTargetDead@@UBEPAVCTask@@XZ,CTask_86DAC4__clone
@@ -85,6 +94,9 @@ name,label
 ?ControlSubTask@CTaskComplexKillAllThreats@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA1C__m28
 ?ControlSubTask@CTaskComplexKillPedFromBoat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA98__m28
 ?ControlSubTask@CTaskComplexKillPedGroupOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA48__m28
+?ControlSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexKillPedOnFoot14ControlSubTaskEP4CPed
+?ControlSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D8EC__m28
+?ControlSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,_ZN32CTaskComplexKillPedOnFootStealth14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m28
 ?ControlSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D9F0__m28
 ?ControlSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DAC4__m28
@@ -94,6 +106,9 @@ name,label
 ?CreateFirstSubTask@CTaskComplexKillAllThreats@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA1C__m24
 ?CreateFirstSubTask@CTaskComplexKillPedFromBoat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA98__m24
 ?CreateFirstSubTask@CTaskComplexKillPedGroupOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA48__m24
+?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexKillPedOnFoot18CreateFirstSubTaskEP4CPed
+?CreateFirstSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D8EC__m24
+?CreateFirstSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,_ZN32CTaskComplexKillPedOnFootStealth18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m24
 ?CreateFirstSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,_ZN20CTaskComplexRoadRage18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DAC4__m24
@@ -103,6 +118,9 @@ name,label
 ?CreateNextSubTask@CTaskComplexKillAllThreats@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA1C__m20
 ?CreateNextSubTask@CTaskComplexKillPedFromBoat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA98__m20
 ?CreateNextSubTask@CTaskComplexKillPedGroupOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA48__m20
+?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexKillPedOnFoot17CreateNextSubTaskEP4CPed
+?CreateNextSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D8EC__m20
+?CreateNextSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,_ZN32CTaskComplexKillPedOnFootStealth17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m20
 ?CreateNextSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D9F0__m20
 ?CreateNextSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DAC4__m20
@@ -119,6 +137,9 @@ name,label
 ?GetTaskType@CTaskComplexKillAllThreats@@UBEHXZ,CTask_86DA1C__getId
 ?GetTaskType@CTaskComplexKillPedFromBoat@@UBEHXZ,CTask_86DA98__getId
 ?GetTaskType@CTaskComplexKillPedGroupOnFoot@@UBEHXZ,CTask_86DA48__getId
+?GetTaskType@CTaskComplexKillPedOnFoot@@UBEHXZ,_ZNK25CTaskComplexKillPedOnFoot11GetTaskTypeEv
+?GetTaskType@CTaskComplexKillPedOnFootMelee@@UBEHXZ,CTask_86D8EC__getId
+?GetTaskType@CTaskComplexKillPedOnFootStealth@@UBEHXZ,_ZNK32CTaskComplexKillPedOnFootStealth11GetTaskTypeEv
 ?GetTaskType@CTaskComplexRoadRage@@UBEHXZ,CTask_86D9F0__getId
 ?GetTaskType@CTaskComplexSeekCoverUntilTargetDead@@UBEHXZ,CTask_86DAC4__getId
 ?GetTaskType@CTaskSimpleBeHit@@UBEHXZ,_ZNK16CTaskSimpleBeHit11GetTaskTypeEv
@@ -133,6 +154,8 @@ name,label
 ?MakeAbortable@CTaskComplexDestroyCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D968__m18
 ?MakeAbortable@CTaskComplexDestroyCarArmed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexDestroyCarArmed__m18
 ?MakeAbortable@CTaskComplexDestroyCarMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D994__m18
+?MakeAbortable@CTaskComplexKillPedOnFoot@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN25CTaskComplexKillPedOnFoot13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskComplexKillPedOnFootMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D8EC__m18
 ?MakeAbortable@CTaskComplexReactToAttack@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D868__m18
 ?MakeAbortable@CTaskComplexRoadRage@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D9F0__m18
 ?MakeAbortable@CTaskSimpleBeHit@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleBeHit__m18
