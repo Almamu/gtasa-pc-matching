@@ -480,9 +480,11 @@ CTask *CTaskGangHasslePed::CreateNextSubTask(CPed *pPed)
     float distMult = CGeneral::GetRandomNumberInRange(3.0f, 5.0f);
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT)
         return NULL;
-    return new TTaskComplexSeekEntityStandard(m_pPed, 999999, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius * distMult,
-                                              TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                              TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+    // the radii are the three constants at 86fc28..86fc30, which TaskPartner.cpp's XYOffset seeks read too, not the ones
+    // the Standard seeks of TaskSeekEntity.cpp and TaskPolice.cpp read
+    return new TTaskComplexSeekEntityStandard(m_pPed, 999999, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius * distMult,
+                                              TTaskComplexSeekEntityXYOffset::ms_fSlowDownDistance,
+                                              TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange,
                                               false, true);
 }
 
@@ -492,9 +494,11 @@ CTask *CTaskGangHasslePed::CreateFirstSubTask(CPed *pPed)
         return NULL;
     float distMult = CGeneral::GetRandomNumberInRange(3.0f, 5.0f);
     m_timer.Set(CTimer::GetTimeInMilliseconds(), CGeneral::GetRandomNumberInRange(m_hassleTimeMin, m_hassleTimeMax));
-    return new TTaskComplexSeekEntityStandard(m_pPed, 999999, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius * distMult,
-                                              TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                              TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+    // the radii are the three constants at 86fc28..86fc30, which TaskPartner.cpp's XYOffset seeks read too, not the ones
+    // the Standard seeks of TaskSeekEntity.cpp and TaskPolice.cpp read
+    return new TTaskComplexSeekEntityStandard(m_pPed, 999999, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius * distMult,
+                                              TTaskComplexSeekEntityXYOffset::ms_fSlowDownDistance,
+                                              TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange,
                                               false, true);
 }
 
