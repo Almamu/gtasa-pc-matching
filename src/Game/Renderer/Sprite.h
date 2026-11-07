@@ -3,6 +3,8 @@
 
 #include <rwcore.h>
 #include "../Core/dma.h"
+#include "../Maths/Rect.h"
+#include "color.h"
 
 // The shared immediate-mode buffers' sizes. Names ours, not the original's (unconfirmed)
 #define TEMPBUFFERVERTSIZE 2048
@@ -22,21 +24,63 @@ extern Int32 TempBufferVerticesStored;
 class CSprite
 {
 public:
+    static float m_f2DNearScreenZ;
+    static float m_f2DFarScreenZ;
+private:
+    static float m_fRecipNearClipPlane;
+    static bool32 m_bFlushSpriteBufferSwitchZTest;
+public:
+    static void Initialise();
+    static void Draw3DSprite(float x, float y, float z, float sizeX, float sizeY, float r, float g, float b, float a);
     static bool CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, float *pScaleY, bool ClipFarPlane,
                                 bool ClipNearPlane);
-    static void RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,
-                                                 UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ,
-                                                 float Rotation, UInt8 Alpha);
-    static void RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,
-                                           UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha);
-    static void RenderBufferedOneXLUSprite2D(float ScreenX, float ScreenY, float SizeX, float SizeY,
-                                             const RwRGBA &rgbaColor, int16 Intensity16, uint8 Alpha);
+    static float CalcHorizonCoors();
     static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R,
                                    UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha, bool8 FlipU,
                                    bool8 FlipV);  // no uvPad1 and uvPad2 here: CClouds::Render pushes two arguments fewer
+    static void RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float ScreenX2, float ScreenY2,
+                                            float ScreenX3, float ScreenY3, float ScreenZ, UInt8 R, UInt8 G, UInt8 B,
+                                            Int16 Intensity16, float RecipZ, UInt8 Alpha);
+    static void RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,
+                                                 UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ,
+                                                 float Rotation, UInt8 Alpha);
+    static void RenderOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
+                                                    float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16,
+                                                    float RecipZ, float Rotation, UInt8 Alpha);
+    static void RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
+                                                   float SizeY, UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2, UInt8 G2,
+                                                   UInt8 B2, float ToColour1X, float ToColour1Y, float RecipZ,
+                                                   float Rotation, UInt8 Alpha);
+    static void RenderOneXLUSprite2D(float ScreenX, float ScreenY, float SizeX, float SizeY, const RwRGBA &rgbaColor,
+                                     int16 Intensity16, uint8 Alpha);
+    static void RenderOneXLUSprite2D_Rotate_Dimension(float ScreenX, float ScreenY, float SizeX, float SizeY,
+                                                      const RwRGBA &rgbaColor, int16 Intensity16, float Rotation,
+                                                      uint8 Alpha);
+    static void Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
+                               const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba);
+    static void Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
+                               float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
+                               const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba);
+    static void RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,
+                                           UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha);
+    static void RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
+                                                         float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16,
+                                                         float RecipZ, float Rotation, UInt8 Alpha);
     static void RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
                                                             float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16,
                                                             float RecipZ, float Rotation, UInt8 Alpha);
+    static void RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
+                                                           float SizeY, UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2,
+                                                           UInt8 G2, UInt8 B2, float ToColour1X, float ToColour1Y,
+                                                           float RecipZ, float Rotation, UInt8 Alpha);
+    static void RenderBufferedOneXLUSprite2D(float ScreenX, float ScreenY, float SizeX, float SizeY,
+                                             const RwRGBA &rgbaColor, int16 Intensity16, uint8 Alpha);
+    static void RenderBufferedOneXLUSprite2D_Rotate_Dimension(float ScreenX, float ScreenY, float SizeX, float SizeY,
+                                                              const RwRGBA &rgbaColor, int16 Intensity16,
+                                                              float Rotation, uint8 Alpha);
+    static void InitSpriteBuffer2D();
     static void InitSpriteBuffer();
     static void FlushSpriteBuffer();
+private:
+    static void CheckSpriteBufferLoad();
 };

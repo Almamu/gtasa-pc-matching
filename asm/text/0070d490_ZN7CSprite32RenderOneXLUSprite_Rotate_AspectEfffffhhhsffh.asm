@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
 extern _ZN5CDraw12ms_fFarClipZE:byte
 extern __ftol2:near
-extern _cameraMinVisibleCoord:byte
+extern _ZN5CDraw13ms_fNearClipZE:byte
 extern _im2DRenderPrimitive:near
 extern fZero:byte
 extern sniperZoomValue:byte
@@ -242,13 +242,13 @@ movzx ecx, cl
 fsub dword ptr [eax + 018h]
 fld dword ptr [esp + 040h]
 imul ecx, esi
-fsub dword ptr ds:[_cameraMinVisibleCoord]
+fsub dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 movzx edx, dl
 fmulp st(1), st(0)
 imul edx, esi
 fmul dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]
 fld dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]
-fsub dword ptr ds:[_cameraMinVisibleCoord]
+fsub dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 sar ecx, 8
 fmul dword ptr [esp + 040h]
 movzx ecx, cl

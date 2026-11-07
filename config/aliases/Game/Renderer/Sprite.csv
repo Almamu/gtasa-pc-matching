@@ -1,0 +1,16 @@
+name,label
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
+?Scene@@3UGlobalSceneTag@@A,Scene
+?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
+?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
+?TheCamera@@3VCCamera@@A,TheCamera
+?m_bFlushSpriteBufferSwitchZTest@CSprite@@0IA,_ZN7CSprite31m_bFlushSpriteBufferSwitchZTestE
+?m_f2DFarScreenZ@CSprite@@2MA,_ZN7CSprite15m_f2DFarScreenZE
+?m_f2DNearScreenZ@CSprite@@2MA,_ZN7CSprite16m_f2DNearScreenZE
+?m_fRecipNearClipPlane@CSprite@@0MA,_ZN7CSprite21m_fRecipNearClipPlaneE
+?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
+?ms_fFarClipZ@CDraw@@1MA,_ZN5CDraw12ms_fFarClipZE
+?ms_fNearClipZ@CDraw@@1MA,_ZN5CDraw13ms_fNearClipZE
+__local_src_Game_Renderer_Sprite__nSpriteBufferIndex,unk_c6a158
+__real@3f800000,fOne
+__real@428c0000,fVehicleLODDistance

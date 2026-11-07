@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
 extern _ZN5CDraw12ms_fFarClipZE:byte
-extern _cameraMinVisibleCoord:byte
+extern _ZN5CDraw13ms_fNearClipZE:byte
 extern _im2DRenderPrimitive:near
 extern fZero:byte
 extern unk_c17044:byte
@@ -199,7 +199,7 @@ fld dword ptr [eax + 01Ch]
 fsub dword ptr [eax + 018h]
 fld dword ptr [esp + 02Ch]
 mov edx, dword ptr [esp + 048h]
-fsub dword ptr ds:[_cameraMinVisibleCoord]
+fsub dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 push ebx
 push esi
 fmulp st(1), st(0)
@@ -209,7 +209,7 @@ fmul dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]
 xor ebx, ebx
 fld dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]
 mov bh, byte ptr [esp + 058h]
-fsub dword ptr ds:[_cameraMinVisibleCoord]
+fsub dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 push 4
 push offset vertices
 fmul dword ptr [esp + 03Ch]

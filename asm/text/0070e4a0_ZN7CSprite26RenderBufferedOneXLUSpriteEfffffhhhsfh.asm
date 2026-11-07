@@ -9,7 +9,7 @@ extern _ZN7CSprite15m_f2DFarScreenZE:byte
 extern _ZN7CSprite16m_f2DNearScreenZE:byte
 extern _ZN7CSprite17FlushSpriteBufferEv:near
 extern _ZN7CSprite31m_bFlushSpriteBufferSwitchZTestE:byte
-extern _cameraMinVisibleCoord:byte
+extern _ZN5CDraw13ms_fNearClipZE:byte
 extern fOne:byte
 extern fZero:byte
 extern radiosityVertexBuffer:byte
@@ -120,7 +120,7 @@ fsub dword ptr ds:[_ZN7CSprite16m_f2DNearScreenZE]
 push esi
 mov esi, dword ptr ds:[unk_c6a158]
 fld dword ptr [esp + 054h]
-fsub dword ptr ds:[_cameraMinVisibleCoord]
+fsub dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 movzx ebx, byte ptr [esp + 068h]
 mov eax, esi
 imul eax, eax, 070h
@@ -148,7 +148,7 @@ imul ecx, edi
 imul edx, edi
 fmul dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]
 fld dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]
-fsub dword ptr ds:[_cameraMinVisibleCoord]
+fsub dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 movsx edi, word ptr [esp + 070h]
 imul ebx, edi
 sar ebx, 8

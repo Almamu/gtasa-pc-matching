@@ -1,0 +1,13 @@
+label,base,offset
+_ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb,__placed_f70ce30,0
+_ZN7CSprite16InitSpriteBufferEv,__placed_f70cfb0,0
+_ZN7CSprite17FlushSpriteBufferEv,__placed_f70cf20,0
+_ZN7CSprite18InitSpriteBuffer2DEv,__placed_f70cfd0,0
+_sub_70CDD0,__placed_f70cdd0,0
+loc_70ce91,__placed_f70ce30,97
+loc_70cea7,__placed_f70ce30,119
+loc_70cead,__placed_f70ce30,125
+loc_70cf81,__placed_f70cf20,97
+loc_70cfad,__placed_f70cf20,141
+nullsub_447,__placed_f70ce10,0
+nullsub_448,__placed_f70ce20,0
