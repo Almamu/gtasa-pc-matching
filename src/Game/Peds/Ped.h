@@ -5,6 +5,7 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
 #include "../Weapons/Weapon.h"
@@ -231,7 +232,7 @@ class CPed : public CPhysical
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     static void ShoulderBoneRotation(RpClump *pClump);
-    uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
+    CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
     CPedFlags m_nPedFlags;  // 0x46c
@@ -299,9 +300,15 @@ public:
     bool CanBeDeleted();
     bool IsPointerValid();
     int32 GetLocalDirection(const CVector2D &dir);
+    static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    void Dress();
+    bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
+    Bool8 PedIsInvolvedInConversation();
+    bool PedIsReadyForConversation(bool bRandomConversation);
     void RemoveBodyPart(int32 index, int8 dirn);
     void SpawnFlyingComponent(int32 index, int8 dirn);
     uint8 DoesLOSBulletHitPed(CColPoint &colPoint);
@@ -311,6 +318,9 @@ public:
     int32 GetPedType() const { return m_nPedType; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
+    void SetCurrentWeapon(eWeaponType Type);
+    void SetCurrentWeapon(int32 Slot);
+    void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);

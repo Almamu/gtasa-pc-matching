@@ -1,0 +1,7 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+59ec40,src/Game/Objects/HandObject.cpp,?ProcessControl@CHandObject@@UAEXXZ,matching,144,90,83d1c0,32,cc,83d1c0
+59ecd0,src/Game/Objects/HandObject.cpp,?PreRender@CHandObject@@UAEXXZ,matching,432,90,83d1e0,32,cc,83d1e0
+59ee80,src/Game/Objects/HandObject.cpp,?Render@CHandObject@@UAEXXZ,matching,48,90,,,,
+59eeb0,src/Game/Objects/HandObject.cpp,??0CHandObject@@QAE@HPAVCPed@@_N@Z,matching,304,90,83d200,32,cc,83d200
+59efe0,src/Game/Objects/HandObject.cpp,??_GCHandObject@@UAEPAXI@Z,matching,32,90,,,,
+59f000,src/Game/Objects/HandObject.cpp,??1CHandObject@@UAE@XZ,matching,16,90,,,,

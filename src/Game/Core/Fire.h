@@ -10,6 +10,9 @@ class CFire;
 class CFireManager
 {
 public:
+    void Init();
+    void Shutdown();
+    void Update();
     CFire *StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEntity, float fFireSize, bool8 bExtinguishEnabled,
                      UInt32 ArgBurnTime, Int8 NumGenerationsAllowed);
     bool ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength);

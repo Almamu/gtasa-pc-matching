@@ -19,6 +19,7 @@ class CAnimBlendSequence
 {
     friend class CAnimBlendHierarchy;
     friend class CAnimBlendNode;
+    friend class CAnimManager;
 
 protected:
     union

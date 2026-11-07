@@ -1,0 +1,6 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5dd370,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?AllocSurfProperties@CPlantSurfPropMgr@@SAPAUCPlantSurfProp@@GE@Z,matching,64,90,,,,
+5dd3b0,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?LoadPlantsDat@CPlantSurfPropMgr@@CAEPBD@Z,matching,768,90,,,,
+5dd6b0,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?Initialise@CGrassRenderer@@SA_NXZ,matching,16,90,,,,
+5dd6c0,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?Initialise@CPlantSurfPropMgr@@SAEXZ,matching,192,90,,,,
+5dd780,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,?ReloadConfig@CPlantMgr@@SAEXZ,matching,400,90,,,,

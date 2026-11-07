@@ -2673,8 +2673,8 @@ public _ZN10CGameLogic24bPenaltyForArrestAppliesE
 public _ZN10CGameLogic20bLimitPlayerDistanceE
 public _ZN10CGameLogic17MaxPlayerDistanceE
 public _ZN10CGameLogic18n2PlayerPedInFocusE
-public town2ShapeVertices
-public town1ShapeVertices
+public AreaSanFran
+public AreaLasVegas
 public _ZN9CGangWars19ZoneInfoForTrainingE
 public EmptyNodeAddress
 public _ZN8CPickups18DisplayHelpMessageE
@@ -4770,7 +4770,7 @@ _ZN10CGameLogic17MaxPlayerDistanceE:
 db 00h,00h,0A0h,041h
 _ZN10CGameLogic18n2PlayerPedInFocusE:
 db 02h,00h,00h,00h,00h,00h,00h,00h
-town2ShapeVertices:
+AreaSanFran:
 db 00h,00h,0E0h,041h,00h,080h,03Bh,0C5h,00h,00h,00h,00h,00h,00h,0F0h,0C1h
 db 00h,00h,0A0h,0C4h,00h,00h,00h,00h,00h,00h,014h,0C3h,00h,0C0h,063h,0C4h
 db 00h,00h,00h,00h,00h,080h,0F3h,0C3h,00h,00h,0BAh,0C3h,00h,00h,00h,00h
@@ -4778,7 +4778,7 @@ db 00h,080h,080h,0C4h,00h,00h,0D4h,0C3h,00h,00h,00h,00h,00h,020h,08Fh,0C4h
 db 00h,080h,0EFh,043h,00h,00h,00h,00h,00h,0A0h,0B6h,0C4h,00h,00h,0BAh,044h
 db 00h,00h,00h,00h,00h,080h,03Bh,0C5h,00h,080h,0D0h,044h,00h,00h,00h,00h
 db 00h,080h,03Bh,0C5h,00h,080h,03Bh,0C5h,00h,00h,00h,00h,00h,00h,00h,00h
-town1ShapeVertices:
+AreaLasVegas:
 db 00h,080h,03Bh,045h,00h,0C0h,05h,044h,00h,00h,00h,00h,00h,0E0h,0DBh,044h
 db 00h,00h,010h,044h,00h,00h,00h,00h,00h,040h,077h,044h,00h,040h,02Dh,044h
 db 00h,00h,00h,00h,00h,00h,00h,0C3h,00h,00h,0F5h,043h,00h,00h,00h,00h

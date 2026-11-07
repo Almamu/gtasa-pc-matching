@@ -12,20 +12,9 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
-
-// CPedModelInfo: only the members used here. m_defaultPedType at 0x28 and m_Race at 0x3a are this binary's.
-class CPedModelInfo : public CClumpModelInfo
-{
-    uint8 _pad[0x28 - sizeof(CClumpModelInfo)];
-    ePedType m_defaultPedType;
-    uint8 _pad2c[0x3a - 0x2c];
-    UInt8 m_Race;
-public:
-    ePedType GetDefaultPedType() { return m_defaultPedType; }
-    UInt8 GetRace() { return m_Race; }
-};
 
 class CDarkel
 {

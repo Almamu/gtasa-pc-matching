@@ -25,23 +25,134 @@ enum
     FO_RIGHT,
 };
 
-// PC's text is 8-bit: PrintString and AsciiToGxtChar take a char pointer (asm labels ...PrintStringEffPc and
-// AsciiToGxtCharPKcPc), and the strings handed to them are char arrays.
-class CFont
+class CFontSize
 {
 public:
+    uint8 x[209];
+    uint8 NonProportionalWidth;
+};
+
+struct CFontDetails
+{
+    CRGBA Color;  // 0x0
+    float ScaleX;  // 0x4
+    float ScaleY;  // 0x8
+    float Slope;  // 0xc
+    float SlopeRefX;  // 0x10
+    float SlopeRefY;  // 0x14
+    bool8 Justify;  // 0x18
+    bool8 Centre;  // 0x19
+    bool8 RightJustify;  // 0x1a
+    bool8 Background;  // 0x1b
+    bool8 BackgroundOutline;  // 0x1c
+    bool8 Proportional;  // 0x1d
+    bool8 Shadow;  // 0x1e
+    float AlphaFade;  // 0x20
+    CRGBA BGColor;  // 0x24
+    float WrapEnd;  // 0x28
+    float Centrex;  // 0x2c
+    float RightJustifyWrap;  // 0x30
+    uint8 Style;  // 0x34
+    uint8 ExtraFont;  // 0x35
+    Int8 DropAmount;  // 0x36
+    CRGBA DropColor;  // 0x37
+    Int8 EdgeAmount;  // 0x3b
+    Int8 EdgeSpace;  // 0x3c
+};
+
+struct CFontRenderState
+{
+    int32 id;  // 0x0
+    float x;  // 0x4
+    float y;  // 0x8
+    float ScaleX;  // 0xc
+    float ScaleY;  // 0x10
+    CRGBA Colour;  // 0x14
+    float PixelsToAdd;  // 0x18
+    float Slope;  // 0x1c
+    float SlopeRefX;  // 0x20
+    float SlopeRefY;  // 0x24
+    bool8 Shadow;  // 0x28
+    uint8 ExtraFont;  // 0x29
+    bool8 Proportional;  // 0x2a
+    int16 Style;  // 0x2c
+    Int8 EdgeAmount;  // 0x2e
+};
+
+class CRect;
+class CSprite2d;
+
+// PC's text is 8-bit: PrintString and AsciiToGxtChar take a char pointer (asm labels ...PrintStringEffPc and
+// AsciiToGxtCharPKcPc), and the strings handed to them are char arrays. The characters compare unsigned.
+class CFont
+{
+protected:
+    static CFontSize Size[2];
+    static CSprite2d Sprite[3];
+    static CSprite2d PS2Sprite[15];
+    static CFontDetails Details;
+    static bool8 NewLine;
+    static uint8 PS2Symbol;
+
+public:
+    static CFontRenderState RenderState;
+
+    static void LoadFontValues();
+    static void Shutdown();
+    static void InitPerFrame();
+    static void RenderFontBuffer();
+    static void PrintStringFromBottom(float x, float Bottomy, char *pCharacters);
     static void PrintString(float x, float y, char *pCharacters);
+    static Int16 GetNumberLines(float x, float y, char *pCharacters);
+    static void ProcessStringToDisplay(float x, float y, char *pCharacters);
+    static Int16 ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars);
+    static void GetTextRect(CRect *pRect, float x, float y, char *pCharacters);
+    static float GetRenderedCharacterWidth(uint8 Character);
+    static float GetCharacterSizeFromScript(uint8 Character);
+    static float GetCharacterSize(uint8 Character);
+    static float GetStringWidth(char *pCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues);
+    static float GetHeight()
+    {
+        // FAKEMATCH (#658): without this local cl folds the multiplies, which the original keeps apart
+        float fSize = Details.ScaleY * 32.0f;
+        return fSize * 0.5f + Details.ScaleY * 2.0f;
+    }
+    static char *GetNextSpace(char *pCharacters);
+    static void FilterOutTokensFromString(char *String);
+    static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
+    static uint8 character_code(UInt8 a);
     static void SetProportional(bool8 prop);
+    static void SetBackground(bool8 bground, bool8 outline);
     // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
     static void SetScale(float fWidth, float fHeight);
+    static void SetScaleLang(float fWidth, float fHeight);
+    static void SetSlant(float angle);
+    static void SetSlantRefPoint(float x, float y);
     static void SetColor(CRGBA Color);
     static void SetRightJustifyWrap(float Wrap);
     static void SetWrapx(float x);
+    static void SetCentreSize(float x);
     static void SetFontStyle(uint8 NewStyle);
+    static void SetAlphaFade(float Alpha);
+    static void SetDropShadowPosition(int8 Amount);
     static void SetDropColor(CRGBA Color);
     static void SetEdge(int8 Amount);
+    static void SetBackgroundColor(CRGBA Color);
+    static void SetJustify(bool8 justify);
     static void SetOrientation(uint8 orientation);
+    static uint8 RemapCharacterWithoutGraphic(uint8 Character);
 };
+
+// the thunk at 0x71a210 (labelled RenderFontBuffer, no name in Android) that jumps to CFont::RenderFontBuffer: PC's
+// callers call it where Android's call CFont::RenderFontBuffer
+void RenderFontBuffer();
 
 // defined in font.cpp
 void AsciiToGxtChar(const Char *aStr, char *pOutput);
+char *GxtCharStrcat(char *Base, char *Tail);
+uint32 GxtCharStrlen(const char *str);
+char *GxtCharStrcpy(char *Dest, const char *Src);
+char *GxtCharOvrStr(char *Base, char *Tail, int place);
+char *GxtCharMakeUpperCase(char *Dest, const char *Src);
+void MakeUpperCase(char *pString);
+void MakeLowerCase(char *pString);
