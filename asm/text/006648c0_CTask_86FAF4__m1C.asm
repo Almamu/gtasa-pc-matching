@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
 extern _ZN12CAnimManager14BlendAnimationEP7RpClump12AssocGroupId11AnimationIdf:near
 extern _ZN20CDefaultAnimCallback13DefaultAnimCBEP21CAnimBlendAssociationPv:near
@@ -132,7 +132,7 @@ mov al, byte ptr [esi + 024h]
 test al, al
 je short loc_664a23
 lea ecx, [esi + 01Ch]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_664a23
 mov ecx, dword ptr [esi + 014h]

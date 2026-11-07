@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CVector__MagnitudeSqr:near
 extern CVector__OperatorMinus:near
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
@@ -107,7 +107,7 @@ call near ptr _ZNK4CPed7IsAliveEv
 test al, al
 je near ptr loc_69809b
 lea ecx, [esi + 018h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 jne near ptr loc_69809b
 mov eax, dword ptr [esi + 014h]

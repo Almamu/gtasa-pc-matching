@@ -7,6 +7,7 @@ class CEvent;
 class CPed;
 
 // MakeAbortable's priorities: not in the DWARF (defines?)
+#define ABORT_PRIORITY_LEISURE 0
 #define ABORT_PRIORITY_URGENT 1
 #define ABORT_PRIORITY_IMMEDIATE 2
 

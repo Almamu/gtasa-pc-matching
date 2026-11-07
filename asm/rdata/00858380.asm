@@ -66,7 +66,7 @@ extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEI@Z:near
 extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEI@Z:near
 extern ?getId@CTaskSimpleOnEscalator@@UAEI@Z:near
 extern ?getId@CTaskSimplePause@@UAEI@Z:near
-extern ?getId@CTaskSimpleRunAnim@@UAEI@Z:near
+extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleSay@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharDecisionMaker@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z:near
@@ -87,7 +87,7 @@ extern ?process@CEntitySeekPosCalculatorRadiusAngleOffset@@UAEXPAVCPed@@PAVCEnti
 extern ?process@CEntitySeekPosCalculatorStandard@@UAEXIPAVCEntity@@PAURwV3D@@@Z:near
 extern ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z:near
-extern ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z:near
+extern _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed:near
 extern ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z:near
@@ -4525,10 +4525,10 @@ dd offset ??_GCTaskSimpleCower@@UAEPAXI@Z
 dd offset ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleRunAnim@@UAEI@Z
+dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent
-dd offset ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z
+dd offset _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTaskSimpleCower__m24
 aCower:
@@ -4538,10 +4538,10 @@ dd offset ??_GCTaskSimpleScratchHead@@UAEPAXI@Z
 dd offset ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleRunAnim@@UAEI@Z
+dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent
-dd offset ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z
+dd offset _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTaskSimpleScratchHead__m24
 aScratchhead:
@@ -4551,10 +4551,10 @@ dd offset ??_GCTaskSimpleUseAtm@@UAEPAXI@Z
 dd offset ?clone@CTaskSimpleUseAtm@@UAEPAVCTask@@@Z
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleRunAnim@@UAEI@Z
+dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent
-dd offset ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z
+dd offset _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTaskSimpleUseAtm__m24
 aUseatm:

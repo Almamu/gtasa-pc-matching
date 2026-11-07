@@ -316,6 +316,8 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    void GetBonePosition(RwV3d &vec, uint32 iBone, bool bCalledFromCamera);
+    CEntity *GetEntityThatThisPedIsHolding();
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);

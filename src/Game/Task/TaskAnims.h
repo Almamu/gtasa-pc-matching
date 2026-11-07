@@ -2,6 +2,13 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Maths/Vector.h"
+#include "Task.h"
+#include "TaskTimer.h"
+#include "TaskTypes.h"
+
+class CHandObject;
 
 class CAnimNameDescriptor
 {
@@ -15,8 +22,187 @@ public:
     static void DefaultAnimCB(CAnimBlendAssociation *pAnim, void *pData) {}
 };
 
-class CTaskSimpleAnim
+class CTaskSimpleAnim : public CTaskSimple
+{
+protected:
+    CAnimBlendAssociation *m_pAnim;
+    // Signed, as a plain char bit field reads `and cl, 4 / shr cl, 2` into a bool and `shl / sar` into a uint8, which is
+    // what Clone and CreateSubTask do here. A uint8 or bool one gives `shr cl, 2`
+    int8 m_bIsFinished : 1;
+    int8 m_bDontInterrupt : 1;
+    int8 m_bHoldLastFrame : 1;
+    int8 m_bDontBlendOut : 1;
+    int8 m_bRunInSequence : 1;
+    int8 m_bOffsetAtEnd : 1;
+    int8 m_bOffsetAvailable : 1;
+public:
+    CTaskSimpleAnim(const bool);
+    virtual ~CTaskSimpleAnim();
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    static void FinishRunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CTaskSimpleRunAnim : public CTaskSimpleAnim
+{
+protected:
+    AssocGroupId m_animGroup;
+    AnimationId m_animID;
+    float m_fBlendDelta;
+    uint16 m_iTaskType;
+public:
+    CTaskSimpleRunAnim(const AssocGroupId, const AnimationId, const float, const bool);
+    CTaskSimpleRunAnim(const AssocGroupId, const AnimationId, const float, const int, const char *, const bool);
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleRunAnim(m_animGroup, m_animID, m_fBlendDelta, m_bHoldLastFrame);
+    }
+    virtual int GetTaskType() const { return m_iTaskType; }
+    virtual bool ProcessPed(CPed *pPed);
+protected:
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim
+{
+protected:
+    char m_animName[24];
+    char m_animGroupName[16];
+    float m_fBlendDelta;
+    CAnimBlendHierarchy *m_pAnimHierarchy;
+    int m_iTime;
+    CTaskTimer m_timer;
+    CVector m_offsetAtEnd;
+    int32 m_flags;
+    int16 m_animID;
+public:
+    CTaskSimpleRunNamedAnim(const char *, const char *, const int32, const float, const int, const bool, const bool,
+                            const bool, const bool);
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleRunNamedAnim(m_animName, m_animGroupName, m_flags, m_fBlendDelta, m_iTime,
+                                           m_bDontInterrupt, m_bRunInSequence, m_bOffsetAtEnd, m_bHoldLastFrame);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_NAMED_ANIM; }
+    virtual bool ProcessPed(CPed *pPed);
+protected:
+    void StartAnim(CPed *pPed);
+    void OffsetPedPosition(CPed *pPed);
+    static void FinishRunAnimMovePedCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CTaskSimpleRunTimedAnim : public CTaskSimpleAnim
+{
+protected:
+    AssocGroupId m_animGroup;
+    AnimationId m_animID;
+    float m_fBlendDelta;
+    float m_fBlendOutDelta;
+    int m_iDuration;
+    CTaskTimer m_timer;
+    uint16 m_iTaskType;
+public:
+    CTaskSimpleRunTimedAnim(const AssocGroupId, const AnimationId, const float, const float, const int, const bool);
+    CTaskSimpleRunTimedAnim(const AssocGroupId, const AnimationId, const float, const float, const int, const int,
+                            const char *, const bool);
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleRunTimedAnim(m_animGroup, m_animID, m_fBlendDelta, m_fBlendOutDelta, m_iDuration,
+                                           m_bHoldLastFrame);
+    }
+    virtual int GetTaskType() const { return m_iTaskType; }
+    virtual bool ProcessPed(CPed *pPed);
+protected:
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskSimpleRunAnimLoopedMiddle : public CTaskSimpleAnim
+{
+protected:
+    AssocGroupId m_animGroup;
+    AnimationId m_animID;
+    int32 m_flags;
+    char m_animName[24];
+    char m_animGroupName[16];
+    CAnimBlendHierarchy *m_pAnimHierarchy;
+    float m_fBlendDelta;
+    float m_loopStartRatio;
+    float m_loopEndRatio;
+    float m_loopStartTime;
+    float m_loopEndTime;
+    int32 m_loopTime;
+    CTaskTimer m_timer;
+    uint16 m_iTaskType;
+public:
+    CTaskSimpleRunAnimLoopedMiddle(const AssocGroupId, const AnimationId, const float, float, float, int32, const bool);
+    CTaskSimpleRunAnimLoopedMiddle(const char *, const char *, const int32, const float, float, float, int32,
+                                   const bool);
+    virtual CTask *Clone() const
+    {
+        if (m_pAnimHierarchy)
+            return new CTaskSimpleRunAnimLoopedMiddle(m_animName, m_animGroupName, m_flags, m_fBlendDelta,
+                                                      m_loopStartRatio, m_loopEndRatio, m_loopTime, m_bHoldLastFrame);
+        else
+            return new CTaskSimpleRunAnimLoopedMiddle(m_animGroup, m_animID, m_fBlendDelta, m_loopStartRatio,
+                                                      m_loopEndRatio, m_loopTime, m_bHoldLastFrame);
+    }
+    virtual int GetTaskType() const { return m_iTaskType; }
+    virtual bool ProcessPed(CPed *pPed);
+protected:
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskSimplePlayHandSignalAnim : public CTaskSimpleAnim
+{
+    AnimationId m_animId;
+    float m_fBlendDelta;
+    bool m_useFatHands;
+    CHandObject *m_pLeftHand;
+    CHandObject *m_pRightHand;
+public:
+    CTaskSimplePlayHandSignalAnim(const AnimationId, const float, bool8, const bool);
+    virtual ~CTaskSimplePlayHandSignalAnim();
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimplePlayHandSignalAnim(m_animId, m_fBlendDelta, m_useFatHands, m_bHoldLastFrame);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_HANDSIGNAL_ANIM; }
+    virtual bool ProcessPed(CPed *pPed);
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskComplexPlayHandSignalAnim : public CTaskComplex
+{
+    AnimationId m_animId;
+    float m_fBlendDelta;
+    int8 m_referencedLeft : 1;
+    int8 m_referencedRight : 1;
+    int8 m_referencedAnims : 1;
+    int8 m_useFatHands : 1;
+    static int32 ms_animBlock;
+public:
+    CTaskComplexPlayHandSignalAnim(const AnimationId, const float);
+    virtual ~CTaskComplexPlayHandSignalAnim();
+    virtual CTask *Clone() const { return new CTaskComplexPlayHandSignalAnim(m_animId, m_fBlendDelta); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateSubTask(const int iSubTaskType);
+    AnimationId GetAnimIdForPed(CPed *pPed);
+    bool8 UseFatHands(CPed *pPed);
+};
+
+class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
-    static void FinishRunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskSimpleCower();
+    virtual CTask *Clone() const;
+};
+
+class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleHandsUp(const int iDuration);
+    virtual CTask *Clone() const;
 };

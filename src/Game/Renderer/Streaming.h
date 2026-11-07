@@ -17,6 +17,7 @@ enum
 };
 
 #define STREAMING_GAME_REQUIRED 0x2
+#define STREAMING_KEEP_IN_MEMORY 0x8
 #define STREAMING_PRIORITY_REQUEST 0x10
 
 #define RESOURCE_ID_TXD 20000
@@ -66,6 +67,7 @@ public:
     static void SetModelIsDeletable(int32 index);
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
+    static void RemoveAnimations(int32 index) { RemoveModel(index + RESOURCE_ID_IFP); }
     static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
