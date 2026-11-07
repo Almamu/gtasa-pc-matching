@@ -2,6 +2,7 @@
 
 #include <rwcore.h>
 #include <rpworld.h>
+#include "../Core/Camera.h"
 #include "../Core/dma.h"
 
 class C2dEffect;
@@ -26,6 +27,7 @@ enum ModelInfoType
 };
 
 // m_flags bits, as Android has them
+#define MI_HAS_BEEN_PRERENDERED 0x1
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
 
@@ -46,6 +48,16 @@ protected:
     RwObject *m_pRwObject;
 public:
     CBaseModelInfo();
+    uint32 GetHashKey() { return m_hashKey; }
+    float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
+    uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
+    void SetHasBeenPreRendered(uint32 preRender)
+    {
+        if (preRender)
+            m_flags |= MI_HAS_BEEN_PRERENDERED;
+        else
+            m_flags &= ~MI_HAS_BEEN_PRERENDERED;
+    }
     uint32 GetOwnsColModel() { return m_flags & MI_OWNS_COLMODEL; }
     void SetOwnsColModel(uint32 coll)
     {

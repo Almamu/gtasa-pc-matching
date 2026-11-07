@@ -1,0 +1,11 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+736840,src/Game/Weapons/Explosion.cpp,?ClearAllExplosions@CExplosion@@SAXXZ,matching,176,90,,,,
+7368f0,src/Game/Weapons/Explosion.cpp,?Shutdown@CExplosion@@SAXXZ,matching,16,90,,,,
+736900,src/Game/Weapons/Explosion.cpp,?GetExplosionActiveCounter@CExplosion@@SAEE@Z,matching,16,90,,,,
+736910,src/Game/Weapons/Explosion.cpp,?ResetExplosionActiveCounter@CExplosion@@SAXE@Z,matching,16,90,,,,
+736920,src/Game/Weapons/Explosion.cpp,?DoesExplosionMakeSound@CExplosion@@SAEE@Z,matching,16,90,,,,
+736930,src/Game/Weapons/Explosion.cpp,?GetExplosionType@CExplosion@@SA?AW4eExplosionType@@E@Z,matching,16,90,,,,
+736940,src/Game/Weapons/Explosion.cpp,?GetExplosionPosition@CExplosion@@SAAAVCVector@@E@Z,matching,16,90,,,,
+736950,src/Game/Weapons/Explosion.cpp,?TestForExplosionInArea@CExplosion@@SA_NHMMMMMM@Z,matching,144,90,,,,
+7369e0,src/Game/Weapons/Explosion.cpp,?RemoveAllExplosionsInArea@CExplosion@@SAXVCVector@@M@Z,matching,96,90,,,,
+736a40,src/Game/Weapons/Explosion.cpp,?Initialise@CExplosion@@SAXXZ,matching,16,90,,,,
