@@ -133,7 +133,7 @@ bool CTaskComplexGoToCarDoorAndStandStill::IsVehicleInRange(const CPed &ped) con
     // the vehicle's position is read first, so it's taken before the subtraction (Android has it inline)
     const CVector &vVeh = m_pTargetVehicle->GetPosition();
     CVector vDiff = vVeh - ped.GetPosition();
-    // FAKEMATCH (#FM1): Android's vDiff.MagnitudeSqr(); the original sums the squares z, x, y, which only the terms
+    // FAKEMATCH (#1037): Android's vDiff.MagnitudeSqr(); the original sums the squares z, x, y, which only the terms
     // written y, x, z give (as in #454)
     return vDiff.y * vDiff.y + vDiff.x * vDiff.x + vDiff.z * vDiff.z < m_fMaxSeekDistance * m_fMaxSeekDistance;
 }
@@ -2732,7 +2732,9 @@ CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask(const int iSubTa
 // a `return NULL` of its own and jumps from the default to the shared `return pNextSubTask` at the end, while cl gives
 // the default its own copy of that return and sends TASK_COMPLEX_LEAVE_CAR to the tail of the GET_UP case. The order of
 // the cases, `return` in place of `break`, `return NULL` in place of CreateSubTask(TASK_FINISHED) and a `default:`
-// changed nothing.
+// changed nothing, nor did (part 5) every order of the three cases with each returning directly, the death branch
+// breaking out on its own with the alive one returning, `pPed->IsPlayer(); return NULL;` for GET_UP, or an `if` with
+// a return in each arm there.
 CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed *pPed)
 {
     // PC asks CreateSubTask for TASK_FINISHED where Android leaves NULL (its inlined copies give the getup task's EH
