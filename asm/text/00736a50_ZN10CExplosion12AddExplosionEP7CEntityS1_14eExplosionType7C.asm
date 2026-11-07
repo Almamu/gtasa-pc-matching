@@ -28,7 +28,7 @@ extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
 extern _ZN8CShadows18AddPermanentShadowEhP9RwTextureP7CVectorffffshhhfjf:near
 extern __ftol2:near
 extern _rand:near
-extern _texShadHeli:byte
+extern gpShadowHeliTex:byte
 extern aExplosion_larg:byte
 extern aExplosion_medi:byte
 extern aExplosion_molo:byte
@@ -996,7 +996,7 @@ mov dword ptr [esp + 048h], ecx
 push 041000000h
 lea ecx, [esp + 04Ch]
 mov dword ptr [esp + 050h], edx
-mov edx, dword ptr ds:[_texShadHeli]
+mov edx, dword ptr ds:[gpShadowHeliTex]
 push ecx
 push edx
 mov dword ptr [esp + 05Ch], eax

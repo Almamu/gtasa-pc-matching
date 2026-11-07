@@ -31,7 +31,7 @@ extern ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleHandsUp@@UAEPAVCTask@@@Z:near
+extern _ZNK18CTaskSimpleHandsUp5CloneEv:near
 extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimplePause@@UAEPAVCTask@@@Z:near
@@ -66,7 +66,7 @@ extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEI@Z:near
 extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEI@Z:near
 extern ?getId@CTaskSimpleOnEscalator@@UAEI@Z:near
 extern ?getId@CTaskSimplePause@@UAEI@Z:near
-extern ?getId@CTaskSimpleRunAnim@@UAEI@Z:near
+extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleSay@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharDecisionMaker@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z:near
@@ -87,7 +87,7 @@ extern ?process@CEntitySeekPosCalculatorRadiusAngleOffset@@UAEXPAVCPed@@PAVCEnti
 extern ?process@CEntitySeekPosCalculatorStandard@@UAEXIPAVCEntity@@PAURwV3D@@@Z:near
 extern ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z:near
-extern ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z:near
+extern _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed:near
 extern ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z:near
@@ -354,7 +354,7 @@ extern _85A830__m8:near
 extern _85A830__scalar_destructor:near
 extern _85A83C__m8:near
 extern _85A83C__scalar_destructor:near
-extern _85A848__m8:near
+extern _ZN13FxInfoNoise_c8GetValueEffffhPv:near
 extern _85A848__scalar_destructor:near
 extern _85A854__m8:near
 extern _85A854__scalar_destructor:near
@@ -367,13 +367,13 @@ extern _85A878__m4:near
 extern _85A878__m8:near
 extern _85A878__scalar_destructor:near
 extern _85A884__m4:near
-extern _85A884__m8:near
+extern _ZN21FxInfoGroundCollide_c8GetValueEffffhPv:near
 extern _85A884__scalar_destructor:near
 extern _85A890__m4:near
 extern _85A890__m8:near
 extern _85A890__scalar_destructor:near
 extern _85A89C__m4:near
-extern _85A89C__m8:near
+extern _ZN14FxInfoJitter_c8GetValueEffffhPv:near
 extern _85A89C__scalar_destructor:near
 extern _85A8A8__m4:near
 extern _85A8A8__m8:near
@@ -4525,10 +4525,10 @@ dd offset ??_GCTaskSimpleCower@@UAEPAXI@Z
 dd offset ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleRunAnim@@UAEI@Z
+dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent
-dd offset ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z
+dd offset _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTaskSimpleCower__m24
 aCower:
@@ -4538,10 +4538,10 @@ dd offset ??_GCTaskSimpleScratchHead@@UAEPAXI@Z
 dd offset ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleRunAnim@@UAEI@Z
+dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent
-dd offset ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z
+dd offset _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTaskSimpleScratchHead__m24
 aScratchhead:
@@ -4551,10 +4551,10 @@ dd offset ??_GCTaskSimpleUseAtm@@UAEPAXI@Z
 dd offset ?clone@CTaskSimpleUseAtm@@UAEPAVCTask@@@Z
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleRunAnim@@UAEI@Z
+dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent
-dd offset ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z
+dd offset _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTaskSimpleUseAtm__m24
 aUseatm:
@@ -4644,7 +4644,7 @@ dd offset ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 ??_7CTaskSimpleHandsUp@@6B@:
 dd offset ??_GCTaskSimpleHandsUp@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleHandsUp@@UAEPAVCTask@@@Z
+dd offset _ZNK18CTaskSimpleHandsUp5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK23CTaskSimpleRunTimedAnim11GetTaskTypeEv
@@ -5013,7 +5013,7 @@ dd offset _85A83C__m8
 _vmt_85A848:
 dd offset _85A848__scalar_destructor
 dd offset dummy_4A52E0
-dd offset _85A848__m8
+dd offset _ZN13FxInfoNoise_c8GetValueEffffhPv
 _vmt_85A854:
 dd offset _85A854__scalar_destructor
 dd offset dummy_4A54C0
@@ -5033,7 +5033,7 @@ dd offset _85A878__m8
 _vmt_85A884:
 dd offset _85A884__scalar_destructor
 dd offset _85A884__m4
-dd offset _85A884__m8
+dd offset _ZN21FxInfoGroundCollide_c8GetValueEffffhPv
 _vmt_85A890:
 dd offset _85A890__scalar_destructor
 dd offset _85A890__m4
@@ -5041,7 +5041,7 @@ dd offset _85A890__m8
 _vmt_85A89C:
 dd offset _85A89C__scalar_destructor
 dd offset _85A89C__m4
-dd offset _85A89C__m8
+dd offset _ZN14FxInfoJitter_c8GetValueEffffhPv
 _vmt_85A8A8:
 dd offset _85A8A8__scalar_destructor
 dd offset _85A8A8__m4

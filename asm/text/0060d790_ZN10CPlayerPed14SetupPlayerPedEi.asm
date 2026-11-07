@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern _ZN10CPlayerPedC2Eib:near
 extern _ZN4CPednwEj:near
 extern _ZN6CWorld3AddEP7CEntity:near
@@ -53,7 +53,7 @@ mov ecx, dword ptr [esi + _ZN6CWorld7PlayersE]
 push 0
 push 0
 push 0
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 mov eax, dword ptr [esi + _ZN6CWorld7PlayersE]
 push eax
 call near ptr _ZN6CWorld3AddEP7CEntity

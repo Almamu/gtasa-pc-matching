@@ -9,7 +9,7 @@ extern __ftol2:near
 extern fOne:byte
 extern fZero:byte
 extern g_blendDistInv_:byte
-extern staticShadows:byte
+extern _ZN8CShadows14aStaticShadowsE:byte
 extern sub_707670:near
 extern unk_858b90:byte
 extern unk_858ca0:byte
@@ -160,7 +160,7 @@ xor edi, edi
 loc_70bb20:
 movsx eax, di
 shl eax, 6
-cmp ebx, dword ptr [eax + staticShadows]
+cmp ebx, dword ptr [eax + _ZN8CShadows14aStaticShadowsE]
 jne short loc_70bb3c
 mov ecx, dword ptr [eax + unk_c4a034]
 test ecx, ecx
@@ -205,7 +205,7 @@ mov eax, dword ptr [esp + 048h]
 mov byte ptr [esi + unk_c4a069], cl
 mov dword ptr [esi + unk_c4a058], edx
 mov dword ptr [esi + unk_c4a05c], eax
-mov dword ptr [esi + staticShadows], ebx
+mov dword ptr [esi + _ZN8CShadows14aStaticShadowsE], ebx
 mov edx, dword ptr [ebp]
 lea ecx, [esi + unk_c4a03c]
 mov dword ptr [ecx], edx
@@ -297,7 +297,7 @@ fnstsw ax
 test ah, 044h
 jnp short loc_70bd1c
 loc_70bd0a:
-lea ecx, [ecx + staticShadows]
+lea ecx, [ecx + _ZN8CShadows14aStaticShadowsE]
 call near ptr sub_707670
 jmp near ptr loc_70bb71
 loc_70bd1a:

@@ -150,7 +150,7 @@ void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, U
     *pResult += TheCamera.m_vecCutSceneOffset;
 }
 
-#ifdef NONMATCHING
+// A draft, and out of the #ifdef as Process_FlyBy, which matches, calls it.
 // the Horner form of the blend starts `fld st(5); fmul pPath[ArrayMarker + 1]`, where the original has `fld
 // pPath[ArrayMarker + 1]; fmul st(6)`. Twelve bytes in all. Reordering the terms changes nothing, as cl reassociates them;
 // a copy of TimerFraction, more locals and other declaration orders didn't help
@@ -214,8 +214,6 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
     }
 }
 
-#endif
-
 void CCamera::DeleteCutSceneCamDataMemory()
 {
     int SplineType;
@@ -244,13 +242,6 @@ enum
     SPLINE_FRONT,
 };
 
-#ifdef NONMATCHING
-// Only two stack slots differ (6 bytes): the original keeps the Front - Source temporary in TempRight's slot ([esp+1c]
-// at the tail, with the CVector(0, 0, 1) temporary), and the two CrossProduct results in the slot above it. Here the
-// subtraction's temporary goes in the CrossProduct results' slot. Declaring TempRight in each branch, just before its
-// use or at the branch's start, puts the subtraction right but swaps TempRight with the CrossProduct results; the
-// declaration order, TempUp, a TempUp between the second CrossProduct and Up, one tail after an else (which changes
-// the registers) and an inverted condition didn't help either.
 void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
     CVector TempRight, TempUp;
@@ -391,7 +382,6 @@ void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation,
         FOV = PsuedoFOV;
     }
 }
-#endif
 
 // sub_5B2AA0 (a getter of bit 0x20 of the byte at +0x12) and sub_5B2AB0 (a constructor that only constructs a
 // CBoundingBox at the object's start) have no callers and nothing in Android's cutscenecamera.cpp: they're left in asm,

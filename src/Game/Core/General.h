@@ -34,6 +34,10 @@ public:
     static float GetATanOfXY(float X, float Y);
     static uint16 GetNodeHeadingFromVector(float x, float y);
     static int faststrcmp(const char *pString1, const char *pString2) { return strcmp(pString1, pString2); }
+    static int faststrncmp(const char *pString1, const char *pString2, UInt32 Num)
+    {
+        return strncmp(pString1, pString2, Num);
+    }
     // Android's calls strcasecmp
     static int faststricmp(const char *pString1, const char *pString2) { return _stricmp(pString1, pString2); }
     static bool SolveQuadratic(const float a, const float b, const float c, float &xminus, float &xplus);

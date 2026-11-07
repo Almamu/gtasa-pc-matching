@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public staticShadows
+public _ZN8CShadows14aStaticShadowsE
 public unk_c4a034
 public unk_c4a038
 public unk_c4a03c
@@ -195,7 +195,7 @@ public unk_c5b158
 public radiosityVertexBuffer
 public unk_c5f95c
 _BSS segment para public use32 'BSS'
-staticShadows:
+_ZN8CShadows14aStaticShadowsE:
 db 4 dup (?)
 unk_c4a034:
 db 4 dup (?)

@@ -27,6 +27,7 @@ public:
     CBox &GetBoundBox() { return m_boxBound; }
     void SetBoundRadius(float r) { m_sphereBound.m_fRadius = r; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    const CVector &GetBoundOffset() const { return m_sphereBound.m_vecCentre; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
 };
@@ -78,6 +79,8 @@ public:
     CLink<CCollisionData *> *GetLinkPtr();
     // a static function taking the data in Android (GetNumOfShadTriangleVerts); here it takes it in ecx
     uint32 GetNumOfShadTriangleVerts() const;
+    int16 GetNoOfSpheres() const { return m_nNoOfSpheres; }
+    CColSphere &GetSphere(int32 i) { return m_pSphereArray[i]; }
 };
 
 // 0x30 bytes, the col model pool's stride
@@ -92,6 +95,7 @@ public:
     uint8 m_deleteUncompressed : 1;
     CCollisionData *m_pColData;  // 0x2c
     void SetLevel(uint8 level) { m_level = level; }
+    uint8 GetLevel() { return m_level; }
     CColModel();
     ~CColModel();
     static void *operator new(size_t nSize);

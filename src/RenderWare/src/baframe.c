@@ -98,7 +98,6 @@ void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size)
 
 /* FAKEMATCH (#418): the pragma stops cl 13 inlining a level of this into the loops that call it, which the SDK's compiler
  * doesn't do */
-#ifdef NONMATCHING
 #pragma auto_inline(off)
 static void rwSetHierarchyRoot(RwFrame *frame, RwFrame *root)
 {
@@ -113,6 +112,7 @@ static void rwSetHierarchyRoot(RwFrame *frame, RwFrame *root)
 }
 #pragma auto_inline(on)
 
+#ifdef NONMATCHING
 /* The SDK's own baframe.obj has the game's bytes. Its compiler inlines RwFrameDestroyHierarchy here, and with it the
  * first level of the recursive rwFrameDestroyRecurse (#418), which cl 13 doesn't. With that level written out by hand
  * the code is the same but for where ebp, esi and edi are saved and restored: that compiler pushes ebp and esi before the
@@ -196,6 +196,9 @@ RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root)
     return newFrame;
 }
 
+#endif
+
+/* A draft, and out of the #ifdef for the rwSetHierarchyRoot it brings, which is static and matches */
 /* The SDK's own baframe.obj has the game's bytes. Its compiler inlines the first level of the recursive
  * rwSetHierarchyRoot here (#418), which cl 13 doesn't. Written out by hand, cl 13 inlines the next level too, at the
  * calls in the loops, and kept from that (`#pragma auto_inline(off)` on rwSetHierarchyRoot) it keeps the child and the
@@ -218,6 +221,7 @@ RwFrame *_rwFramePurgeClone(RwFrame *root)
     return root;
 }
 
+#ifdef NONMATCHING
 /* The SDK's own baframe.obj has the game's bytes. It inlines _rwFrameCloneAndLinkClones and _rwFramePurgeClone, and
  * so differs as they do */
 RwFrame *RwFrameCloneHierarchy(RwFrame *root)

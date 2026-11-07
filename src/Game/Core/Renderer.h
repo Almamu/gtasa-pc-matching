@@ -1,0 +1,84 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include <rwplcore.h>
+#include "dma.h"
+#include "../Maths/Vector.h"
+
+class CBaseModelInfo;
+class CEntity;
+class CPhysical;
+class CPtrList;
+struct EntityInfo;
+
+class CRenderer
+{
+public:
+    static CVector ms_vecCameraPosition;
+    static float ms_fCameraHeading;
+    static float ms_fFarClipPlane;
+    static bool ms_bRenderOutsideTunnels;
+    static bool ms_bRenderTunnels;
+protected:
+    static int32 ms_nNoOfVisibleEntities;
+    static int32 ms_nNoOfVisibleLods;
+    static int32 ms_nNoOfVisibleSuperLods;
+    static int32 ms_nNoOfInVisibleEntities;
+    static CEntity *ms_aVisibleEntityPtrs[1000];
+    static CEntity *ms_aVisibleLodPtrs[1000];
+    static CEntity *ms_aVisibleSuperLodPtrs[50];
+    static CEntity *ms_aInVisibleEntityPtrs[150];
+public:
+    static bool m_loadingPriority;
+protected:
+    static bool ms_bInTheSky;
+    static CEntity *m_pFirstPersonVehicle;
+    static float ms_lowLodDistScale;
+    static EntityInfo *ms_pLodRenderList;
+    static EntityInfo *ms_pLodDontRenderList;
+public:
+    static void Init();
+    static void Shutdown();
+    static void ConstructRenderList();
+    static void PreRender();
+    static void RenderRoads();
+    static void RenderEverythingBarRoads();
+    static void RenderFadingInEntities();
+    static void RenderFadingInUnderwaterEntities();
+    static void RenderFirstPersonVehicle();
+    static void RenderOneRoad(CEntity *pEntity);
+    static void RenderOneNonRoad(CEntity *pEntity);
+    static bool SetupVehiclePedLights(CPhysical *pEntity);
+    static void RemoveVehiclePedLights(CPhysical *pEntity, bool ResetColours);
+    static void RequestObjectsInDirection(const CVector &posn, float heading, int32 flags);
+    static void RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags);
+    static int32 GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix);
+    enum VisibilityState
+    {
+        ENTITY_INVISIBLE,
+        ENTITY_VISIBLE,
+        ENTITY_OFFSCREEN,
+        ENTITY_STREAM_MODEL,
+    };
+    static CRenderer::VisibilityState SetupEntityVisibility(CEntity *pEntity, float &dist);
+    static CRenderer::VisibilityState SetupBigBuildingVisibility(CEntity *pEntity, float &dist);
+    static CRenderer::VisibilityState SetupMapEntityVisibility(CEntity *pEntity, CBaseModelInfo *pModelInfo, float dist,
+                                                               bool doStream);
+    static bool ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, float farPlane);
+protected:
+    static void AddEntityToRenderList(CEntity *pEntity, float dist);
+    static void ScanWorld();
+    static void ConstructPtrList(Int32 BlockX, Int32 BlockY);
+    static void ScanSectorList(Int32 BlockX, Int32 BlockY);
+    static void ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY);
+    static void ScanPtrList_RequestModels(CPtrList &ptrList);
+    static void ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY);
+    static void ScanSectorList_ListModelsVisible(Int32 BlockX, Int32 BlockY);
+    static void ScanBigBuildingList(Int32 BlockX, Int32 BlockY);
+    static EntityInfo *GetLodRenderListBase();
+    static EntityInfo *GetLodDontRenderListBase();
+    static void ResetLodRenderLists();
+    static void AddToLodRenderList(CEntity *pEntity, float dist);
+    static void AddToLodDontRenderList(CEntity *pEntity, float dist);
+    static void ProcessLodRenderLists();
+};

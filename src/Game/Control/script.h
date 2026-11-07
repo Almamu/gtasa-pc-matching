@@ -28,16 +28,34 @@ enum
     CLEANUP_TEXTURE_DICTIONARY,
 };
 
+struct cleanup_entity_struct
+{
+    UInt8 Type;
+    Int32 Id;
+};
+
 class CMissionCleanup
 {
+    cleanup_entity_struct cleanup_entities[75];
 public:
+    cleanup_entity_struct *GetMissionEntities() { return cleanup_entities; }
     void RemoveEntityFromList(Int32 Id, UInt8 Type);
+};
+
+// 0x14 bytes: ~CObject's stride
+struct script_brain_struct
+{
+    Int16 StreamedScriptIndex;
+    uint8 _pad2[0x12];
 };
 
 class CScriptsForBrains
 {
 public:
+    script_brain_struct ScriptBrainArray[70];
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
+    void RequestAttractorScriptBrainWithThisName(const Char *pScriptName);
+    void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName);
     void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
 };
 
@@ -77,8 +95,16 @@ public:
     static Bool8 bDrawSubtitlesBeforeFade;
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
+    static Bool8 bEnableCraneRaise;
+    static Bool8 bEnableCraneLower;
+    static Bool8 bEnableCraneRelease;
     static bool IsPlayerOnAMission();
+    static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 BrainIndex);
     static CMissionCleanup MissionCleanUp;
+    static void Process();
+    static void Save();
+    static void Load();
+    static void DoScriptSetupAfterPoolsHaveLoaded();
 };
 
 struct upsidedown_car_data

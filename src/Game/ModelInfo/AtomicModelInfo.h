@@ -7,9 +7,15 @@
 #define MI_IS_UPGRADE 0x8000
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
+#define MI_ATOMIC_TREE 1
+#define MI_ATOMIC_PALMTREE 2
 #define MI_ATOMIC_CODEGLASS 4
 #define MI_ATOMIC_ARTISTGLASS 5
 #define MI_ATOMIC_TAG 6
+#define MI_ATOMIC_GARAGEDOOR 7
+#define MI_ATOMIC_CRANE 9
+#define MI_ATOMIC_NO_COVER 11
+#define MI_DONT_COLLIDE_WITH_FLYER 0x400
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
@@ -35,7 +41,27 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    uint32 GetIsTree() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsPalmTree() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_PALMTREE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetDontCollideWithFlyer() const { return m_flags & MI_DONT_COLLIDE_WITH_FLYER; }
+    uint32 GetIsAnyTree() const { return GetIsTree() || GetIsPalmTree(); }
+    uint32 GetIsCrane() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetDoesNotProvideCover() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsGarageDoor() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
     uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }
     uint32 GetIsUpgrade() const { return (m_flags & MI_IS_UPGRADE) != 0; }
@@ -48,6 +74,7 @@ protected:
     RpAtomic *m_pDamageAtomic;
     static bool m_bCreateDamagedVersion;
 public:
+    static void SetCreateDamagedVersion(bool bDamaged) { m_bCreateDamagedVersion = bDamaged; }
     CDamageAtomicModelInfo() {}
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return this; }
     virtual void Init();

@@ -491,10 +491,9 @@ void *CColModel::operator new(size_t nSize)
     return CPools::ms_pColModelPool->New();
 }
 
-#ifdef NONMATCHING
+// A draft, and out of the #ifdef for the CPool::Delete it brings, which matches and is at 40fbf0.
 // One byte: lea eax, [ecx + edx] for the original's [edx + ecx] (symptoms/*pool-delete-lea-operands*)
 void CColModel::operator delete(void *pVoid)
 {
     CPools::ms_pColModelPool->Delete((CColModel *)pVoid);
 }
-#endif

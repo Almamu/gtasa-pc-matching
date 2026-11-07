@@ -8,10 +8,10 @@ extern _ZN23CTaskSimpleRunTimedAnimC2E12AssocGroupId11AnimationIdffiiPKcb:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_48e9c0:near
 extern aHandsup:byte
-public ?clone@CTaskSimpleHandsUp@@UAEPAVCTask@@@Z
+public _ZNK18CTaskSimpleHandsUp5CloneEv
 public loc_48ea22
 .text segment byte public use32 'CODE'
-?clone@CTaskSimpleHandsUp@@UAEPAVCTask@@@Z:
+_ZNK18CTaskSimpleHandsUp5CloneEv:
 push -1
 push offset _eh_handler_48e9c0
 mov eax, dword ptr fs:[0]

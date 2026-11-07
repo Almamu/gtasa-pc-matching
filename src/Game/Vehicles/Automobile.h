@@ -13,6 +13,8 @@ class CFire;
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
 
+RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
+
 class CAutomobile : public CVehicle
 {
 public:
@@ -156,4 +158,7 @@ public:
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
     void FireTruckControl(CFire *pFire);
+    void SpawnFlyingComponent(int32 nComponent, uint32 nCollisionType);
+    void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
+    void DoHeliDustEffect(float power, float radiusMult);
 };

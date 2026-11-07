@@ -157,8 +157,8 @@ public:
                             UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
 };
 
-// C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots): the DWARF's anonymous enum. A free marker
-// has type 257
+// C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots): the DWARF's anonymous enum (specialfx.h:183).
+// A free marker has type 257
 enum
 {
     MARKER3D_ARROW,
@@ -229,6 +229,8 @@ public:
     static void User3dMarkerDeleteAll();
     static void User3dMarkersDraw();
     static RpAtomic *User3dMarkerAtomicCB(RpAtomic *pAtomic, void *pData);
+    static bool LoadUser3dMarkers();
+    static bool SaveUser3dMarkers();
     struct directionArrows
     {
         bool bActive;

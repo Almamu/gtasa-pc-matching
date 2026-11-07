@@ -108,7 +108,9 @@ public:
     Int16 Mode;  // 0x0c
     uint8 _pad0e[0x10 - 0xe];  // 0x0e: not declared yet
     UInt32 m_uiFinishTime;  // 0x10
-    uint8 _pad14[0x7c];  // 0x14: not declared yet
+    uint8 _pad14[0x14];  // 0x14: not declared yet
+    Int32 DirectionWasLooking;  // 0x28
+    uint8 _pad2c[0x64];  // 0x2c: not declared yet
     float m_fTimeElapsedFloat;  // 0x90
     uint8 _pad94[0x1c];  // 0x94: not declared yet
     float AlphaSpeed;  // 0xb0
@@ -139,9 +141,14 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    void CamShake(float Power, float xCoor, float yCoor, float zCoor);
+    static float m_fMouseAccelHorzntl;
+    static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
     bool m_bcutsceneFinished;  // 0x1d
-    uint8 _pad1e[0x15];  // 0x1e: not declared yet
+    uint8 _pad1e[0x4];  // 0x1e: not declared yet
+    bool m_bInATunnelAndABigVehicle;  // 0x22
+    uint8 _pad23[0x10];  // 0x23: not declared yet
     bool8 m_bStartingSpline;  // 0x33
     uint8 _pad34[0x9];  // 0x34: not declared yet
     bool m_WideScreenOn;  // 0x3d
@@ -153,7 +160,9 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x90 - 0x5a];  // 0x5a: not declared yet
     int32 m_BlurType;  // 0x90
-    uint8 _pad94[0xe4 - 0x94];  // 0x94: not declared yet
+    uint8 _pad94[0xdc - 0x94];  // 0x94: not declared yet
+    float CamFrontXNorm;  // 0xdc
+    float CamFrontYNorm;  // 0xe0
     float DistanceToWater;  // 0xe4
     float HeightOfNearestWater;  // 0xe8
     uint8 _padec[0x4];  // 0xec: not declared yet
@@ -173,7 +182,9 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
     CCam Cams[3];  // 0x174
-    uint8 _pad81c[0x830 - 0x81c];  // 0x81c: not declared yet
+    class CGarage *pToGarageWeAreIn;  // 0x81c
+    class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
+    uint8 _pad824[0x830 - 0x824];  // 0x824: not declared yet
     CQueuedMode PlayerWeaponMode;  // 0x830
     uint8 _pad83c[0x884 - 0x83c];  // 0x83c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
@@ -188,6 +199,13 @@ public:
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
+    uint8 _padadc[0xb24 - 0xadc];  // 0xadc: not declared yet
+    CVector m_vecFrustumNormals[4];  // 0xb24
+    CVector m_vecFrustumWorldNormals[4];  // 0xb54
+    CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
+    float m_fFrustumPlaneOffsets[4];  // 0xbb4
+    float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
+    bool GetLookingLRBFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
     void Init();
@@ -219,6 +237,9 @@ public:
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
+    float CalculateGroundHeight(uint32 nBoundBoxPos);
+    void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
+    void ClearPlayerWeaponMode();
 };
 
 extern CCamera TheCamera;

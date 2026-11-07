@@ -9,6 +9,7 @@ extern _ZNK4CPed7IsAliveEv:near
 extern g_ikChainMan:byte
 extern sub_6181d0:near
 public CEventSexyPed__m14
+public _ZNK13CEventSexyPed10AffectsPedEv
 public loc_4aef53
 public loc_4aef9e
 public loc_4aefec
@@ -16,6 +17,7 @@ public loc_4af000
 public loc_4af008
 .text segment byte public use32 'CODE'
 CEventSexyPed__m14:
+_ZNK13CEventSexyPed10AffectsPedEv:
 push ebx
 push esi
 push edi

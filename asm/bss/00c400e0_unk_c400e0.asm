@@ -183,10 +183,10 @@ public unk_c403d6
 public unk_c403d8
 public unk_c403dc
 public gpShadowCarTex
-public _texShadPed
-public _texShadHeli
-public _texShadBike
-public _texShadRCBaron
+public gpShadowPedTex
+public gpShadowHeliTex
+public gpShadowBikeTex
+public gpShadowBaronTex
 public gpShadowExplosionTex
 public gpShadowHeadLightsTex
 public gpShadowHeadLightsTex2
@@ -573,13 +573,13 @@ unk_c403dc:
 db 4 dup (?)
 gpShadowCarTex:
 db 4 dup (?)
-_texShadPed:
+gpShadowPedTex:
 db 4 dup (?)
-_texShadHeli:
+gpShadowHeliTex:
 db 4 dup (?)
-_texShadBike:
+gpShadowBikeTex:
 db 4 dup (?)
-_texShadRCBaron:
+gpShadowBaronTex:
 db 4 dup (?)
 gpShadowExplosionTex:
 db 4 dup (?)

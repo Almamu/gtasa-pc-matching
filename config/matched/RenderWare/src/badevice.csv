@@ -23,4 +23,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f3130,src/RenderWare/src/badevice.c,_RwEngineTerm,matching,64,90,,,,
 7f3170,src/RenderWare/src/badevice.c,_RwEngineInit,nonmatching,800,90,,,,
 7f3490,src/RenderWare/src/badevice.c,_MallocWrapper,nonmatching,32,90,,,,
-7f34b0,src/RenderWare/src/badevice.c,_FreeWrapper,nonmatching,32,90,,,,
+7f34b0,src/RenderWare/src/badevice.c,_FreeWrapper,matching,32,90,,,,

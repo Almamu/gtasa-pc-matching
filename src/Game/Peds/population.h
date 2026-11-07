@@ -5,12 +5,74 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+class C2dEffect;
+class CObject;
 class CPed;
 class CVector;
+
+class CLoadedCarGroup
+{
+public:
+    Int16 aMembers[23];
+    void Clear();
+    void AddMember(Int32 NewMember);
+    void RemoveMember(Int32 OldMember);
+    Int32 GetMember(Int32 Member);
+    Int32 CountMembers();
+    Int32 PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars);
+};
 
 class CPopulation
 {
 public:
+    static Int32 ms_nNumEmergency;
+    static Int32 ms_nTotalCarPassengerPeds;
+    static Int32 ms_nTotalCivPeds;
+    static Int32 ms_nTotalGangPeds;
+    static Int32 ms_nTotalPeds;
+    static Int32 ms_nTotalMissionPeds;
+    static UInt8 m_CountDownToPedsAtStart;
+    static bool m_bIsHospital;
+    static bool m_bMoreCarsAndFewerPeds;
+    static float PedDensityMultiplier;
+    static CLoadedCarGroup m_LoadedGangCars[11];
+    static void Initialise();
+    static void LoadPedGroups();
+    static void LoadCarGroups();
+    static float FindDummyDistForModel(Int32 ModelIndex);
+    static float FindPedDensityMultiplierCullZone();
+    static bool PedMICanBeCreatedAtAttractor(Int32 MI);
+    static bool PedMICanBeCreatedInInterior(Int32 MI);
+    static bool IsMale(const Int32 iOccupation);
+    static bool IsFemale(const Int32 iOccupation);
+    static bool IsSecurityGuard(const ePedType pedType);
+    static bool IsSkateable(const CVector &vPos);
+    static float PedCreationDistMultiplier();
+    static bool IsSunbather(const Int32 iModelID);
+    static bool CanSolicitPlayerOnFoot(const Int32 iModelID);
+    static bool CanSolicitPlayerInCar(const Int32 iModelID);
+    static bool CanJeerAtStripper(const Int32 iModelID);
+    static void PlaceGangMembers(const ePedType eGangPedType, const int iNoOfGangMembers, const CVector &vCentrePos);
+    static void PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup);
+    static void LoadSpecificDriverModelsForCar(Int32 CarMI);
+    static Int32 FindSpecificDriverModelForCar_ToUse(Int32 CarMI);
+    static void RemoveSpecificDriverModelsForCar(Int32 CarMI);
+    static bool IsCorrectTimeOfDayForEffect(const C2dEffect *pEffect);
+    static float FindCarMultiplierMotorway();
+    static float FindPedMultiplierMotorway();
+    static Int32 FindNumberOfPedsWeCanPlaceOnBenches();
+    static void RemoveAllRandomPeds();
+    static void ConvertAllObjectsToDummyObjects();
+    static void ConvertToDummyObject(CObject *pObject);
+    static void ConvertToRealObject(class CDummyObject *pDummyObject);
+    static bool TestRoomForDummyObject(CObject *pObject);
+    static void RemovePedsIfThePoolGetsFull();
+    static void ManageDummy(class CDummy *pDummy, const CVector &vecCentre);
+    static void ManagePed(CPed *pPed, const CVector &vecCentre);
+    static void ManageObject(CObject *pObj, const CVector &vecCentre);
+    static void UpdatePedCount(CPed *pPed, UInt8 AddOrSub);
+    static bool TestSafeForRealObject(class CDummyObject *pDummy);
+    static Int32 PickGangCar(Int32 Gang);
     static Int32 MaxNumberOfPedsInUse;
     static UInt16 m_PedGroups[57][21];
     static Int16 m_nNumPedsInGroup[57];

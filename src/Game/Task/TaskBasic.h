@@ -15,6 +15,31 @@ class CPed;
 class CTask;
 class IKChain_c;
 
+class CTaskSimpleNone : public CTaskSimple
+{
+public:
+    CTaskSimpleNone() {}
+    virtual ~CTaskSimpleNone() {}
+    virtual CTask *Clone() const { return new CTaskSimpleNone(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_NONE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed) { return true; }
+};
+
+class CTaskSimpleTired : public CTaskSimple
+{
+    int m_iDuration;
+    CTaskTimer m_timer;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    CTaskSimpleTired(const int);
+    virtual ~CTaskSimpleTired();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};
+
 class CTaskSimplePause : public CTaskSimple
 {
     CTaskTimer m_timer;
@@ -57,6 +82,27 @@ public:
         return iPriority == ABORT_PRIORITY_IMMEDIATE ? true : false;
     }
     virtual bool ProcessPed(CPed *pPed) { return false; }
+};
+
+// 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
+class CTaskComplexSequence : public CTaskComplex
+{
+    int m_iProgress;
+    CTask *m_tasks[8];
+    int m_iRepeatMode;
+    int m_iRepeatProgress;
+    bool m_bCanBeEmptied;
+    int m_iRefCount;
+public:
+    CTaskComplexSequence();
+    virtual ~CTaskComplexSequence();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    bool AddTask(CTask *pTask);
 };
 
 class CTaskSimpleDie

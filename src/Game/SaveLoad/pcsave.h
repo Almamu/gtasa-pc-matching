@@ -41,3 +41,4 @@ public:
 // defined in PCSave.cpp
 extern C_PcSave PcSaveHelper;
 extern char DefaultPCSaveFileName[260];
+extern char TopLineEmptyFile[27];

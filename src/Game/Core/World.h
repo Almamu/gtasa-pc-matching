@@ -8,11 +8,13 @@
 
 class CColPoint;
 class CEntity;
+class CPtrListDoubleLink;
 class CStoredCollPoly;
 
 class CWorld
 {
 public:
+    static CEntity *pIgnoreEntity;
     static void FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
                                             CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                             bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
@@ -70,11 +72,14 @@ public:
     static void Remove(CEntity *pEntity);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
+    static void SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static int SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp);
     static void Add(CEntity *pEntity);
     static float FindGroundZForCoord(float x, float y);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
     static uint32 ms_iProcessLineNumCrossings;
+    static CPtrListDoubleLink ms_listObjectsWithControlCode;
+    static CPtrListDoubleLink ms_listMovingEntityPtrs;
     static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
                                            bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
                                            bool bSeeThroughStuff);
@@ -82,4 +87,8 @@ public:
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
+    // the out-of-line copy at 407260, which the renderer calls: the same clamp as GetSector, which glass.cpp inlines
+    static CSector *GetSectorOutOfLine(Int32 x, Int32 y);
+    static CPtrListSingleLink ms_aLodPtrLists[30 * 30];
+    static CPtrListSingleLink &GetLodPtrList(Int32 x, Int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
 };
