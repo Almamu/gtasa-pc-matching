@@ -4,6 +4,8 @@
 #include "dma.h"
 #include <rwcore.h>
 
+class CPed;
+
 class CMouseControllerState
 {
 public:
@@ -16,6 +18,9 @@ public:
     bool8 m_bMsSecondXButton;
     float m_fWheelMoved;
     RwV2d m_AmountMoved;
+    CMouseControllerState();
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // MousePointerStateHelper is at 0xba6744: PC's code reads and writes m_bUpAndDownInverted (labelled _mouseInvertY) directly
@@ -56,6 +61,8 @@ public:
     int16 m_bPedWalk;
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
@@ -197,6 +204,21 @@ public:
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
+    static void ClearMouseHistory();
+    bool8 GetConversationYes();
+    bool8 GetConversationNo();
+    bool8 GetGroupControlForward();
+    bool8 GetGroupControlBack();
+    bool ConversationYesJustDown();
+    bool ConversationNoJustDown();
+    bool GroupControlForwardJustDown();
+    bool GroupControlBackJustDown();
+    // PC's take the ped and return the stick, where Android's return a float
+    Int16 AimWeaponLeftRight(CPed *pPed);
+    Int16 AimWeaponUpDown(CPed *pPed);
+    Int16 LookAroundLeftRight();
+    Int16 LookAroundUpDown();
+    static bool8 bInvertLook4Pad;
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
