@@ -122,6 +122,10 @@ public:
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     static CPad *GetPad(int32 nPadNumber);
+    int16 GetPedWalkLeftRight();
+    int16 GetPedWalkUpDown();
+    // PC's takes an argument (Android's takes none); what it does isn't known yet
+    Int8 MeleeAttackJustDown(bool b = false);
     static void Initialise();
     static void UpdatePads();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);

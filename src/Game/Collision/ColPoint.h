@@ -16,6 +16,7 @@ class CColPoint
     ColData m_dataB;
     float m_fDepth;
 public:
+    void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
     CVector &GetPosition() { return m_vecPosition; }
     CVector &GetNormal() { return m_vecNormal; }
     uint8 GetLightingB() { return m_dataB.m_lighting; }

@@ -23,7 +23,8 @@ public:
 
     CDamageManager Damage;  // 0x5a0
     CDoor Door[MAX_DOORS];  // 0x5b8
-    uint8 _pad648[0x220];  // 0x648: not declared yet
+    RwFrame *m_aCarNodes[25];  // 0x648
+    uint8 _pad6ac[0x1bc];  // 0x6ac: not declared yet
     CAutomobileFlags m_nAutomobileFlags;  // 0x868
     uint8 _pad869[0xf7];  // 0x869: not declared yet
     UInt8 nNoOfContactWheels;  // 0x960

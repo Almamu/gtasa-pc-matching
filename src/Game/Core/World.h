@@ -37,5 +37,12 @@ public:
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
+    static bool ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
+                                   CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                   bool bCheckObjects, bool bCheckDummies, bool bSeeThroughCheck,
+                                   bool bIgnoreSomeObjectsForCamera, bool bShootThroughCheck);
+    static CEntity *TestSphereAgainstWorld(CVector vecCentre, float fRadius, CEntity *pIgnoreEntity,
+                                           bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                           bool bCheckObjects, bool bCheckDummies, bool bSeeThroughCheck);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
 };

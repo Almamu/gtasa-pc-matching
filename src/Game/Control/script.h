@@ -7,6 +7,7 @@
 
 class CEntity;
 class CPedGenerator;
+class CVehicle;
 
 // cleanup_entity_struct::Type values: the DWARF's anonymous enum of script.h (line 125)
 enum
@@ -76,4 +77,17 @@ public:
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();
     static CMissionCleanup MissionCleanUp;
+};
+
+struct upsidedown_car_data
+{
+    Int32 CarID;
+    UInt32 UpsideDownTimer;
+};
+
+class CUpsideDownCarCheck
+{
+    upsidedown_car_data Cars[6];
+public:
+    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
 };

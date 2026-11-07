@@ -29,6 +29,7 @@ public:
     const CVector &GetForward() const { return *(const CVector *)&xy; }
     const CVector &GetUp() const { return *(const CVector *)&xz; }
     CVector &GetForward() { return *(CVector *)&xy; }
+    const CVector &GetTranslate() const { return *(const CVector *)&tx; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
     void UpdateRW() const;
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
@@ -37,6 +38,7 @@ public:
     void SetRotateZOnly(float a);
 };
 
+CMatrix &Invert(const CMatrix &src, CMatrix &dst);
 CVector Multiply3x3(const CMatrix &m, const CVector &v);
 CVector Multiply3x3(const CVector &v, const CMatrix &m);
 CVector operator*(const CMatrix &m, const CVector &v);

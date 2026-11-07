@@ -142,7 +142,9 @@ public:
     float GenerationDistMultiplier;  // 0xf4
     uint8 _padf8[0x48];  // 0xf8: not declared yet
     float m_fPositionAlongSpline;  // 0x140
-    uint8 _pad144[0x740];  // 0x144: not declared yet
+    uint8 _pad144[0xc];  // 0x144: not declared yet
+    float Orientation;  // 0x150
+    uint8 _pad154[0x730];  // 0x154: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xc4];  // 0x890: not declared yet
     RwCamera *m_pRwCamera;  // 0x954

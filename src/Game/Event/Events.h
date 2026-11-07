@@ -9,6 +9,7 @@ class CPed;
 class CPedGroup;
 class CTask;
 class CVector;
+class CVehicle;
 
 class CEvent
 {
@@ -87,4 +88,32 @@ protected:
     bool m_bAcceptWhenDead;  // 0x14
 public:
     CTask *GetTask() const { return m_pTask; }
+};
+
+class CEventDraggedOutCar : public CEventEditableResponse
+{
+    CPed *m_pDraggingPed;  // 0x14
+    CVehicle *m_pVehicle;  // 0x18
+    bool m_bWasDriver;  // 0x1c
+public:
+    CEventDraggedOutCar(const CVehicle *, const CPed *, const bool);
+    virtual ~CEventDraggedOutCar();  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *CloneEditable() const;  // vtable 16
+};
+
+class CEventPedEnteredMyVehicle : public CEventEditableResponse
+{
+    CPed *m_pPedThatEnteredVehicle;  // 0x14
+    CVehicle *m_pVehicle;  // 0x18
+    int m_iTargetDoor;  // 0x1c
+public:
+    CEventPedEnteredMyVehicle(const CPed *, const CVehicle *, const int);
+    virtual ~CEventPedEnteredMyVehicle();  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *CloneEditable() const;  // vtable 16
 };
