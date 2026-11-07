@@ -184,7 +184,9 @@ extern RwUInt32 FullScreenRefreshRateInHz; /* = 0xffffffff */
 
 extern const D3DFORMAT BackBufferFormats[]; /* = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10} */
 
-static const D3DMATRIX IdentityMatrix = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+/* 16-byte aligned, as at 8847a0 (a D3DXMATRIXA16 in the SDK, probably): cl gives the functions that use it an ebp frame,
+   as the original has */
+static const __declspec(align(16)) D3DMATRIX IdentityMatrix = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                                          0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 extern D3DDISPLAYMODE DesktopDisplayMode;
@@ -2113,8 +2115,8 @@ _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 prim
 }
 
 #ifdef NONMATCHING
-/* the original has an ebp frame and compares the matrices with a dword loop and a counter on the stack, where cl has no
-   frame and uses repe cmpsb */
+/* the original compares the matrices with a dword loop and a counter on the stack, where cl uses repe cmpsd (the ebp
+   frame both have comes from IdentityMatrix's 16-byte alignment) */
 RwBool
 RwD3D9SetTransform(RwUInt32 state, const void *matrix)
 {
@@ -2171,8 +2173,8 @@ RwD3D9SetTransform(RwUInt32 state, const void *matrix)
 #endif
 
 #ifdef NONMATCHING
-/* the original has an ebp frame, which cl only gives it with #pragma optimize("y", off), and then saves esi later than
-   the original */
+/* the original saves esi after edi, only around the copy, where cl saves it first (the ebp frame both have comes from
+   IdentityMatrix's 16-byte alignment) */
 void
 RwD3D9GetTransform(RwUInt32 state, void *matrix)
 {
@@ -2191,12 +2193,12 @@ RwD3D9GetTransform(RwUInt32 state, void *matrix)
 #endif
 
 #ifdef NONMATCHING
-/* the original has an ebp frame and compares the matrices with a dword loop, where cl has no frame and uses repe cmpsb
-   */
+/* the original compares the matrices with a dword loop, where cl uses repe cmpsd, and keeps the last matrix used in edi
+   (the ebp frame both have comes from d3dMatrix's 16-byte alignment) */
 RwBool
 RwD3D9SetTransformWorld(const RwMatrix *matrix)
 {
-    static D3DMATRIX d3dMatrix = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    static __declspec(align(16)) D3DMATRIX d3dMatrix = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                                   0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
     HRESULT hr;
 
