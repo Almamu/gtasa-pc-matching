@@ -1,0 +1,1466 @@
+#include "Renderer.h"
+#include "Camera.h"
+#include "Clock.h"
+#include "Entity.h"
+#include "Game.h"
+#include "General.h"
+#include "Physical.h"
+#include "PtrList.h"
+#include "Sector.h"
+#include "TimeCycle.h"
+#include "World.h"
+#include "player.h"
+#include <rwcore.h>
+#include <rpworld.h>
+#include "../Maths/Maths.h"
+#include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
+#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
+#include "../Pipes/CarFXRenderer.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/Streaming.h"
+#include "../Renderer/occlusion.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/worldscan.h"
+#include "../Renderer/zonecull.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/lights.h"
+#include "../RwStuff/setup.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Vehicle.h"
+
+// Renderer.cpp.h
+struct EntityInfo
+{
+    CEntity *pEntity;
+    float dist;
+};
+
+// osw.cpp
+extern int32 PC_Scratch[16384];
+// the first person camera (camera code)
+extern bool gbFirstPersonRunThisFrame;
+class CGlass { public: static bool IsObjectGlass(CEntity *pEntity); };
+class CHeli { public: static void SpecialHeliPreRender(); };
+class CMirrors { public: static int32 TypeOfMirror; static void BeforeConstructRenderList(); };
+class CReplay { public: static uint8 Mode; };
+
+// PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
+#define LOD_RENDER_LIST_START 3
+#define LOD_DONT_RENDER_LIST_START 1024
+// PC's model fades over a fixed distance, where Android's has a setting. The name is ours.
+#define LOD_FADE_LENGTH 20.0f
+
+CVector CRenderer::ms_vecCameraPosition;
+float CRenderer::ms_fCameraHeading;
+float CRenderer::ms_fFarClipPlane;
+int32 CRenderer::ms_nNoOfVisibleEntities;
+int32 CRenderer::ms_nNoOfVisibleLods;
+int32 CRenderer::ms_nNoOfInVisibleEntities;
+int32 CRenderer::ms_nNoOfVisibleSuperLods;
+CEntity *CRenderer::ms_aVisibleEntityPtrs[1000];
+CEntity *CRenderer::ms_aVisibleLodPtrs[1000];
+CEntity *CRenderer::ms_aVisibleSuperLodPtrs[50];
+CEntity *CRenderer::ms_aInVisibleEntityPtrs[150];
+bool CRenderer::m_loadingPriority;
+bool CRenderer::ms_bInTheSky;
+CEntity *CRenderer::m_pFirstPersonVehicle;
+EntityInfo *CRenderer::ms_pLodRenderList;
+EntityInfo *CRenderer::ms_pLodDontRenderList;
+bool CRenderer::ms_bRenderOutsideTunnels;
+bool CRenderer::ms_bRenderTunnels;
+static int32 gStreamingFlags;
+static CEntity **gpEntityList;
+float CRenderer::ms_lowLodDistScale = 1.0f;
+// Set when the camera hardly moved since the last ScanWorld, and read by nothing here (the name is ours)
+static bool gbCameraStill;
+// the low LOD scale's range, as heights and a scale, which aren't folded so are variables
+static float gfLowLodScaleMinHeight = 80.0f;
+static float gfLowLodScaleMaxHeight = 250.0f;
+static float gfLowLodScaleMax = 2.2f;
+static float gfLodZShift = -100.0f;
+// a const in .rdata, as 1.0f minus it isn't folded (the name is ours)
+static const float gfMinLighting = 0.05f;
+
+inline bool CEntity::IsInCurrentArea()
+{
+    return m_areaCode == CGame::currArea || m_areaCode == 13;
+}
+
+void CRenderer::Init()
+{
+}
+
+void CRenderer::Shutdown()
+{
+}
+
+void CRenderer::RenderFadingInEntities()
+{
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+
+    DeActivateDirectional();
+    SetAmbientColours();
+
+    CVisibilityPlugins::RenderFadingEntities();
+}
+
+void CRenderer::RenderFadingInUnderwaterEntities()
+{
+    DeActivateDirectional();
+    SetAmbientColours();
+
+    CVisibilityPlugins::RenderFadingUnderwaterEntities();
+}
+
+void CRenderer::RenderOneRoad(CEntity *pEntity)
+{
+    if (CPostEffects::IsVisionFXActive())
+    {
+        CPostEffects::FilterFX_StoreAndSetDayNightBalance();
+        pEntity->Render();
+        CPostEffects::FilterFX_RestoreDayNightBalance();
+    }
+    else
+    {
+        pEntity->Render();
+    }
+}
+
+void CRenderer::RenderOneNonRoad(CEntity *pEntity)
+{
+    bool ResetColours;
+
+    if (pEntity->GetIsTypePed() && ((CPed *)pEntity)->GetPedState() == PED_DRIVING)
+        return;
+
+    ResetColours = pEntity->SetupLighting();
+
+    if (pEntity->GetIsTypeVehicle())
+    {
+        CVisibilityPlugins::SetupVehicleVariables((RpClump *)pEntity->GetRwObject());
+        CVisibilityPlugins::InitAlphaAtomicList();
+        CVehicle *pVehicle = (CVehicle *)pEntity;
+        pVehicle->RenderDriverAndPassengers();
+        pVehicle->SetupRender();
+    }
+    else if (!pEntity->m_nFlags.bBackfaceCulled)
+    {
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    }
+
+    if (CPostEffects::IsVisionFXActive())
+    {
+        if (CPostEffects::m_bNightVision)
+            CPostEffects::NightVisionSetLights();
+        if (CPostEffects::m_bInfraredVision)
+            CPostEffects::InfraredVisionSetLightsForDefaultObjects();
+        CPostEffects::FilterFX_StoreAndSetDayNightBalance();
+        pEntity->Render();
+        CPostEffects::FilterFX_RestoreDayNightBalance();
+    }
+    else
+    {
+        pEntity->Render();
+    }
+
+    if (pEntity->GetIsTypeVehicle())
+    {
+        pEntity->m_nFlags.bImBeingRendered = true;
+        CVisibilityPlugins::RenderAlphaAtomics();
+        pEntity->m_nFlags.bImBeingRendered = false;
+        ((CVehicle *)pEntity)->ResetAfterRender();
+    }
+    else if (!pEntity->m_nFlags.bBackfaceCulled)
+    {
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    }
+
+    pEntity->RemoveLighting(ResetColours);
+}
+
+void CEntity::RemoveLighting(bool reset)
+{
+    if (reset)
+    {
+        SetAmbientColours();
+        DeActivateDirectional();
+        CPointLights::RemoveLightsAffectingObject();
+    }
+}
+
+void CRenderer::RemoveVehiclePedLights(CPhysical *pEntity, bool ResetColours)
+{
+    if (!pEntity->m_nPhysicalFlags.bRenderScorched)
+        CPointLights::RemoveLightsAffectingObject();
+}
+
+void CPed::RemoveLighting(bool reset)
+{
+    CRenderer::RemoveVehiclePedLights(this, reset);
+    SetAmbientColours();
+    DeActivateDirectional();
+}
+
+void CVehicle::RemoveLighting(bool reset)
+{
+    CRenderer::RemoveVehiclePedLights(this, reset);
+    SetAmbientColours();
+    DeActivateDirectional();
+}
+
+void CCutsceneObject::RemoveLighting(bool reset)
+{
+    CRenderer::RemoveVehiclePedLights(this, reset);
+    SetAmbientColours();
+    DeActivateDirectional();
+}
+
+float CalcNewDelta(RwV2d *pStartPoint, RwV2d *pEndPoint)
+{
+    return (pEndPoint->x - pStartPoint->x) / (pEndPoint->y - pStartPoint->y);
+}
+
+void LimitFrustumVector(CVector &vec, const CVector &origin, float minZ)
+{
+    float ratio = (minZ - origin.z) / (vec.z - origin.z);
+
+    vec = origin + (vec - origin) * ratio;
+}
+
+void CRenderer::AddEntityToRenderList(CEntity *pEntity, float dist)
+{
+    CModelInfo::GetModelInfo(pEntity->GetModelIndex())->SetHasBeenPreRendered(false);
+
+    if (pEntity->m_nFlags.bDistanceFade)
+    {
+        if (CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, dist))
+            return;
+    }
+    else if (pEntity->m_nFlags.bDrawLast && CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, dist))
+    {
+        pEntity->m_nFlags.bDistanceFade = false;
+        return;
+    }
+
+    if (pEntity->GetNumLodChildren() > 0 && !pEntity->m_nFlags.bUnderwater)
+    {
+        ms_aVisibleLodPtrs[ms_nNoOfVisibleLods] = pEntity;
+        ms_nNoOfVisibleLods++;
+    }
+    else
+    {
+        ms_aVisibleEntityPtrs[ms_nNoOfVisibleEntities] = pEntity;
+        ms_nNoOfVisibleEntities++;
+    }
+}
+
+void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
+{
+    CRepeatSector *pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
+    CPtrList **ppPtrList = (CPtrList **)PC_Scratch;
+
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
+    {
+        CSector *pSector = CWorld::GetSectorOutOfLine(BlockX, BlockY);
+        ppPtrList[0] = &pSector->GetOverlapBuildingPtrList();
+        ppPtrList[1] = &pRSector->GetOverlapObjectPtrList();
+        ppPtrList[2] = &pRSector->GetOverlapVehiclePtrList();
+        ppPtrList[3] = &pRSector->GetOverlapPedPtrList();
+        ppPtrList[4] = &pSector->GetOverlapDummyPtrList();
+    }
+    else
+    {
+        ppPtrList[0] = NULL;
+        ppPtrList[1] = &pRSector->GetOverlapObjectPtrList();
+        ppPtrList[2] = &pRSector->GetOverlapVehiclePtrList();
+        ppPtrList[3] = &pRSector->GetOverlapPedPtrList();
+        ppPtrList[4] = NULL;
+    }
+}
+
+void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
+{
+    int32 i;
+    CPtrNode *pNode;
+
+    ConstructPtrList(BlockX, BlockY);
+
+    CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
+
+    for (i = 0; i < 5; i++)
+    {
+        if (*ppPtrListArray)
+        {
+            for (pNode = (*ppPtrListArray)->GetHeadPtr(); pNode;)
+            {
+                CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+                if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+                {
+                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                    if (pEntity->IsInCurrentArea())
+                    {
+                        *gpEntityList = pEntity;
+                        gpEntityList++;
+                    }
+                }
+            }
+        }
+        ppPtrListArray++;
+    }
+}
+
+void CRenderer::ScanSectorList_ListModelsVisible(Int32 BlockX, Int32 BlockY)
+{
+    int32 i = 5;
+    CPtrNode *pNode;
+
+    ConstructPtrList(BlockX, BlockY);
+
+    CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
+
+    while (i--)
+    {
+        if (*ppPtrListArray)
+        {
+            pNode = (*ppPtrListArray)->GetHeadPtr();
+            ppPtrListArray++;
+
+            while (pNode)
+            {
+                CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+                {
+                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                    if (pEntity->IsInCurrentArea() && pEntity->IsVisible())
+                    {
+                        *gpEntityList = pEntity;
+                        gpEntityList++;
+                    }
+                }
+            }
+        }
+    }
+}
+
+EntityInfo *CRenderer::GetLodRenderListBase()
+{
+    return (EntityInfo *)PC_Scratch + LOD_RENDER_LIST_START;
+}
+
+EntityInfo *CRenderer::GetLodDontRenderListBase()
+{
+    return (EntityInfo *)PC_Scratch + LOD_DONT_RENDER_LIST_START;
+}
+
+void CRenderer::ResetLodRenderLists()
+{
+    ms_pLodRenderList = GetLodRenderListBase();
+    ms_pLodDontRenderList = GetLodDontRenderListBase();
+}
+
+void CRenderer::AddToLodRenderList(CEntity *pEntity, float dist)
+{
+    ms_pLodRenderList->pEntity = pEntity;
+    ms_pLodRenderList->dist = dist;
+    ms_pLodRenderList++;
+}
+
+void CRenderer::AddToLodDontRenderList(CEntity *pEntity, float dist)
+{
+    ms_pLodDontRenderList->pEntity = pEntity;
+    ms_pLodDontRenderList->dist = dist;
+    ms_pLodDontRenderList++;
+}
+
+void CRenderer::ProcessLodRenderLists()
+{
+    EntityInfo *pDoRenderList;
+    CEntity *pEntity;
+    CEntity *pLod;
+    bool bAction;
+
+    pDoRenderList = GetLodRenderListBase();
+    while (pDoRenderList != ms_pLodRenderList)
+    {
+        pEntity = pDoRenderList->pEntity;
+        if (pEntity)
+        {
+            if (!pEntity->m_nFlags.bIsVisible)
+            {
+                pEntity->ResetLodRenderedCounter();
+                pDoRenderList->pEntity = NULL;
+            }
+        }
+        pDoRenderList++;
+    }
+
+    do
+    {
+        bAction = false;
+        pDoRenderList = GetLodRenderListBase();
+        while (pDoRenderList != ms_pLodRenderList)
+        {
+            pEntity = pDoRenderList->pEntity;
+            if (pEntity)
+            {
+                if (pEntity->GetNumLodChildren() > 0 &&
+                    pEntity->GetNumLodChildrenRendered() == pEntity->GetNumLodChildren())
+                {
+                    pEntity->ResetLodRenderedCounter();
+                    pDoRenderList->pEntity = NULL;
+                    bAction = true;
+                    pDoRenderList++;
+                    continue;
+                }
+
+                pLod = pEntity->GetLod();
+                if (pLod)
+                {
+                    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+                    if (pModelInfo->GetAlpha() < 255 && pLod->CanLodChildRender() &&
+                        pLod->m_nFlags.bDisplayedSuperLowLOD)
+                        pLod->ResetLodRenderedCounter();
+                    if (pEntity->GetRwObject() == NULL)
+                    {
+                        if (pLod->m_nFlags.bDisplayedSuperLowLOD)
+                            pLod->SetLodChildCannotRender();
+                        pDoRenderList->pEntity = NULL;
+                        pEntity->ResetLodRenderedCounter();
+                        CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
+                    }
+                }
+            }
+            pDoRenderList++;
+        }
+    } while (bAction);
+
+    pDoRenderList = GetLodRenderListBase();
+    while (pDoRenderList != ms_pLodRenderList)
+    {
+        pEntity = pDoRenderList->pEntity;
+        if (pEntity)
+        {
+            if (pEntity->GetNumLodChildrenRendered() > 0)
+            {
+                pEntity->m_nFlags.bDisplayedSuperLowLOD = false;
+                pEntity->ResetLodRenderedCounter();
+                pDoRenderList->pEntity = NULL;
+            }
+        }
+        pDoRenderList++;
+    }
+
+    pDoRenderList = GetLodRenderListBase();
+    while (pDoRenderList != ms_pLodRenderList)
+    {
+        pEntity = pDoRenderList->pEntity;
+        if (pEntity)
+        {
+            if (!pEntity->CanLodChildRender() || pEntity->GetNumLodChildrenRendered() == 0)
+            {
+                CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+                pEntity->m_nFlags.bDisplayedSuperLowLOD = true;
+                if (pModelInfo->GetAlpha() != 255)
+                    pEntity->m_nFlags.bDistanceFade = true;
+                AddEntityToRenderList(pEntity, pDoRenderList->dist);
+            }
+            pEntity->ResetLodRenderedCounter();
+        }
+        pDoRenderList++;
+    }
+}
+
+void CRenderer::PreRender()
+{
+    for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
+        ms_aVisibleLodPtrs[i]->PreRender();
+
+    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
+        ms_aVisibleEntityPtrs[i]->PreRender();
+
+    for (int32 i = 0; i < ms_nNoOfVisibleSuperLods; i++)
+        ms_aVisibleSuperLodPtrs[i]->PreRender();
+
+    for (int32 i = 0; i < ms_nNoOfInVisibleEntities; i++)
+        ms_aInVisibleEntityPtrs[i]->PreRender();
+
+    CLink<CVisibilityPlugins::AlphaObjectInfo> *pLink;
+
+    for (pLink = CVisibilityPlugins::m_alphaEntityList.GetFirst()->GetNext();
+         pLink != CVisibilityPlugins::m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    {
+        if (pLink->item.RenderFn == CVisibilityPlugins::RenderEntity)
+        {
+            ((CEntity *)pLink->item.pObj)->m_nFlags.bOffscreen = false;
+            ((CEntity *)pLink->item.pObj)->PreRender();
+        }
+    }
+
+    for (pLink = CVisibilityPlugins::m_alphaUnderwaterEntityList.GetFirst()->GetNext();
+         pLink != CVisibilityPlugins::m_alphaUnderwaterEntityList.GetLast(); pLink = pLink->GetNext())
+    {
+        if (pLink->item.RenderFn == CVisibilityPlugins::RenderEntity)
+        {
+            ((CEntity *)pLink->item.pObj)->m_nFlags.bOffscreen = false;
+            ((CEntity *)pLink->item.pObj)->PreRender();
+        }
+    }
+
+    CHeli::SpecialHeliPreRender();
+    CShadows::RenderExtraPlayerShadows();
+}
+
+void CRenderer::RenderRoads()
+{
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+
+    DeActivateDirectional();
+    SetAmbientColours();
+
+    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
+    {
+        CEntity *pEntity = ms_aVisibleEntityPtrs[i];
+        if (pEntity->GetIsTypeBuilding() &&
+            ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
+            RenderOneRoad(pEntity);
+    }
+}
+
+void CRenderer::RenderEverythingBarRoads()
+{
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+
+    if (CGame::currArea == 0)
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)140);
+
+    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
+    {
+        CEntity *pEntity = ms_aVisibleEntityPtrs[i];
+        if (pEntity->GetIsTypeBuilding() &&
+            ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
+            continue;
+
+        if (pEntity->GetIsTypeVehicle() ||
+            (pEntity->GetIsTypePed() &&
+             CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) != 255))
+        {
+            // FAKEMATCH (#808): Android assigns bUnderwater from the flag, which keeps it in a stack slot the original hasn't
+            bool bUnderwater = false;
+            if (pEntity->GetIsTypeVehicle())
+            {
+                if (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                {
+                    Int16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+                    if (camMode != 14 &&
+                        (camMode != 16 || TheCamera.GetLookDirection() == 3 || TheCamera.GetLookDirection() == 0) &&
+                        CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) == 255)
+                        bUnderwater = true;
+                }
+                else if (((CPhysical *)pEntity)->m_nPhysicalFlags.bForceFullWaterCheck)
+                    bUnderwater = true;
+            }
+
+            if (bUnderwater)
+            {
+                if (CVisibilityPlugins::InsertEntityIntoUnderwaterList(
+                        pEntity, (ms_vecCameraPosition - pEntity->GetPosition()).Magnitude()))
+                    continue;
+            }
+            else
+            {
+                if (CVisibilityPlugins::InsertEntityIntoSortedList(
+                        pEntity, (ms_vecCameraPosition - pEntity->GetPosition()).Magnitude()))
+                    continue;
+            }
+        }
+
+        RenderOneNonRoad(pEntity);
+    }
+
+    float oldZShift = Scene.camera->zShift;
+    RwCameraEndUpdate(Scene.camera);
+    Scene.camera->zShift += gfLodZShift;
+    RwCameraBeginUpdate(Scene.camera);
+
+    for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
+        RenderOneNonRoad(ms_aVisibleLodPtrs[i]);
+
+    RwCameraEndUpdate(Scene.camera);
+    Scene.camera->zShift = oldZShift;
+    RwCameraBeginUpdate(Scene.camera);
+}
+
+void CRenderer::RenderFirstPersonVehicle()
+{
+    if (m_pFirstPersonVehicle == NULL)
+        return;
+
+    bool bDontDrawWindows = false;
+    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
+    if (pPlayer->m_WeaponSlots[pPlayer->m_nCurrentWeapon].GetWeaponType() == 28)
+    {
+        bDontDrawWindows = true;
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)80);
+    }
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+
+    RenderOneNonRoad(m_pFirstPersonVehicle);
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+    if (bDontDrawWindows == true)
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
+}
+
+bool CEntity::SetupLighting()
+{
+    if (m_nFlags.bLightObject)
+    {
+        ActivateDirectional();
+        SetLightColoursForPedsCarsAndObjects(CPointLights::GenerateLightsAffectingObject(&GetPosition(), NULL, this) * 0.5f);
+        return true;
+    }
+    return false;
+}
+
+void CObject::RemoveLighting(bool reset)
+{
+    if (reset)
+    {
+        CRenderer::RemoveVehiclePedLights(this, reset);
+        SetAmbientColours();
+        DeActivateDirectional();
+    }
+}
+
+inline bool CRenderer::SetupVehiclePedLights(CPhysical *pEntity)
+{
+    float LightMult;
+
+    CCarFXRenderer::SetFxEnvMapLightMult(1.0f);
+    if (pEntity->m_nPhysicalFlags.bRenderScorched)
+    {
+        WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
+        return false;
+    }
+    else
+    {
+        CVector Temp = pEntity->GetPosition();
+        pEntity->m_lightingFromPointLights = 0.0f;
+        LightMult = CPointLights::GenerateLightsAffectingObject(&Temp, &pEntity->m_lightingFromPointLights, pEntity);
+        float Range = 1.0f - gfMinLighting;
+        LightMult = (Range * pEntity->GetLightingFromCol(true) + gfMinLighting) * LightMult;
+    }
+
+    CCarFXRenderer::SetFxEnvMapLightMult(LightMult);
+    SetLightColoursForPedsCarsAndObjects(LightMult);
+    return true;
+}
+
+bool CPed::SetupLighting()
+{
+    ActivateDirectional();
+    return CRenderer::SetupVehiclePedLights(this);
+}
+
+bool CVehicle::SetupLighting()
+{
+    ActivateDirectional();
+    return CRenderer::SetupVehiclePedLights(this);
+}
+
+bool CCutsceneObject::SetupLighting()
+{
+    ActivateDirectional();
+    return CRenderer::SetupVehiclePedLights(this);
+}
+
+bool CObject::SetupLighting()
+{
+    if (m_nPhysicalFlags.bRenderScorched)
+    {
+        WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
+        return true;
+    }
+    if (m_nFlags.bLightObject)
+    {
+        ActivateDirectional();
+        return CRenderer::SetupVehiclePedLights(this);
+    }
+    return false;
+}
+
+CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity *pEntity, CBaseModelInfo *pModelInfo, float dist,
+                                                               bool doStream)
+{
+    RwObject *pRwObject = pModelInfo->GetRwObject();
+    CEntity *pLod = pEntity->GetLod();
+    float fadeDist = LOD_FADE_LENGTH;
+    float lodDist =
+        CMaths::Min(pModelInfo->GetLodDistance(), ms_fFarClipPlane + pModelInfo->GetColModel().GetBoundRadius());
+
+    if (!pEntity->m_nFlags.bTunnelTransition)
+    {
+        if (!ms_bRenderTunnels && pEntity->m_nFlags.bTunnel)
+            return ENTITY_INVISIBLE;
+        if (!ms_bRenderOutsideTunnels && !pEntity->m_nFlags.bTunnel)
+            return ENTITY_INVISIBLE;
+    }
+
+    if (pLod == NULL)
+    {
+        float lodDistUnscaled = CMaths::Min(pModelInfo->GetLodDistanceUnscaled(), lodDist);
+        if (lodDistUnscaled > 150.0f)
+            fadeDist = (lodDistUnscaled / 15.0f) + 10.0f;
+        if (pEntity->m_nFlags.bIsBIGBuilding)
+            lodDist *= ms_lowLodDistScale;
+    }
+
+    if (pRwObject == NULL)
+    {
+        if (pLod && pLod->GetNumLodChildren() > 1 && dist + fadeDist - LOD_FADE_LENGTH < lodDist)
+        {
+            AddToLodRenderList(pEntity, dist);
+            return ENTITY_STREAM_MODEL;
+        }
+    }
+    else if (dist + fadeDist - LOD_FADE_LENGTH < lodDist)
+    {
+        if (pEntity->GetRwObject() == NULL)
+        {
+            pEntity->CreateRwObject();
+            if (pEntity->GetRwObject() == NULL)
+                return ENTITY_INVISIBLE;
+        }
+        if (!pEntity->m_nFlags.bIsVisible)
+            return ENTITY_INVISIBLE;
+        if (pEntity->GetIsOnScreen() && !pEntity->IsEntityOccluded())
+        {
+            if (pModelInfo->GetAlpha() != 255)
+                pEntity->m_nFlags.bDistanceFade = true;
+            else
+                pEntity->m_nFlags.bDistanceFade = false;
+            if (pLod)
+            {
+                if (pModelInfo->GetAlpha() == 255)
+                    pLod->AddLodChildRendered();
+                if (pLod->GetNumLodChildren() > 1)
+                {
+                    AddToLodRenderList(pEntity, dist);
+                    return ENTITY_INVISIBLE;
+                }
+            }
+            return ENTITY_VISIBLE;
+        }
+        else
+        {
+            if (!pModelInfo->GetHasBeenPreRendered())
+                pModelInfo->SetAlpha(255);
+            pModelInfo->SetHasBeenPreRendered(false);
+            return ENTITY_OFFSCREEN;
+        }
+    }
+
+    if (pEntity->m_nFlags.bDontStream)
+        return ENTITY_INVISIBLE;
+
+    if (pRwObject && dist - LOD_FADE_LENGTH < lodDist)
+    {
+        if (pEntity->GetRwObject() == NULL)
+        {
+            pEntity->CreateRwObject();
+            if (pEntity->GetRwObject() == NULL)
+                return ENTITY_INVISIBLE;
+        }
+        if (!pEntity->m_nFlags.bIsVisible)
+            return ENTITY_INVISIBLE;
+        else if (pEntity->GetIsOnScreen() && !pEntity->IsEntityOccluded())
+        {
+            pEntity->m_nFlags.bDistanceFade = true;
+            if (pEntity->GetLod() && pEntity->GetLod()->GetNumLodChildren() > 1)
+            {
+                AddToLodRenderList(pEntity, dist);
+                return ENTITY_INVISIBLE;
+            }
+            AddEntityToRenderList(pEntity, dist);
+            return ENTITY_INVISIBLE;
+        }
+        else
+        {
+            if (!pModelInfo->GetHasBeenPreRendered())
+                pModelInfo->SetAlpha(255);
+            pModelInfo->SetHasBeenPreRendered(false);
+            return ENTITY_INVISIBLE;
+        }
+    }
+
+    if (dist - (LOD_FADE_LENGTH + (LOD_FADE_LENGTH + 10.0f)) < lodDist && doStream && pEntity->m_nFlags.bIsVisible)
+    {
+        if (pEntity->GetRwObject() == NULL)
+            pEntity->CreateRwObject();
+        return ENTITY_STREAM_MODEL;
+    }
+
+    return ENTITY_INVISIBLE;
+}
+
+CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, float &dist)
+{
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
+    int32 otherModel;
+    bool doStream = true;
+
+    if (pEntity->GetIsTypeVehicle() && !pEntity->m_nFlags.bTunnelTransition)
+    {
+        if (!ms_bRenderTunnels && pEntity->m_nFlags.bTunnel)
+            return ENTITY_INVISIBLE;
+        if (!ms_bRenderOutsideTunnels && !pEntity->m_nFlags.bTunnel)
+            return ENTITY_INVISIBLE;
+    }
+
+    if (pAtomicModelInfo == NULL)
+    {
+        if (pModelInfo->GetModelType() != MI_TYPE_CLUMP && pModelInfo->GetModelType() != MI_TYPE_WEAPON)
+        {
+            if (FindPlayerVehicle(-1, false) == pEntity)
+            {
+                if (gbFirstPersonRunThisFrame && CReplay::Mode != 1)
+                {
+                    int32 lastCam = TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking;
+                    if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() != VEHICLE_TYPE_BIKE ||
+                        !((CBike *)FindPlayerVehicle(-1, false))->m_nBikeFlags.bWheelieForCamera)
+                    {
+                        if (lastCam == 3)
+                            return ENTITY_OFFSCREEN;
+                        if (pEntity->GetModelIndex() == 432 || pEntity->GetModelIndex() == 437 ||
+                            TheCamera.m_bInATunnelAndABigVehicle)
+                            return ENTITY_OFFSCREEN;
+                        if (lastCam == 0 && (((CVehicle *)pEntity)->pHandling->mFlags & 0x4000))
+                            return ENTITY_OFFSCREEN;
+                        if (lastCam != 0 || ((CVehicle *)pEntity)->GetBaseVehicleType() != VEHICLE_TYPE_BOAT ||
+                            pEntity->GetModelIndex() == 453 || pEntity->GetModelIndex() == 454 ||
+                            pEntity->GetModelIndex() == 430 || pEntity->GetModelIndex() == 460)
+                        {
+                            m_pFirstPersonVehicle = pEntity;
+                            return ENTITY_OFFSCREEN;
+                        }
+                    }
+                }
+            }
+
+            if (pEntity->GetRwObject() == NULL)
+                return ENTITY_INVISIBLE;
+            if (!pEntity->m_nFlags.bIsVisible && !(CMirrors::TypeOfMirror && pEntity->GetModelIndex() == 0))
+                return ENTITY_INVISIBLE;
+            if (!pEntity->IsInCurrentArea() && pEntity->GetIsTypeVehicle())
+                return ENTITY_INVISIBLE;
+            if (!pEntity->GetIsOnScreen() || pEntity->IsEntityOccluded())
+                return ENTITY_OFFSCREEN;
+            if (pEntity->m_nFlags.bDrawLast)
+            {
+                pEntity->m_nFlags.bDistanceFade = false;
+                AddEntityToRenderList(pEntity, (pEntity->GetPosition() - ms_vecCameraPosition).Magnitude());
+                return ENTITY_INVISIBLE;
+            }
+            return ENTITY_VISIBLE;
+        }
+    }
+    else if (pModelInfo->GetModelType() == MI_TYPE_TIME)
+    {
+        CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
+        otherModel = pTimeInfo->GetOtherTimeModel();
+        if (!CClock::GetIsTimeInRange(pTimeInfo->GetTimeOn(), pTimeInfo->GetTimeOff()))
+        {
+            if (otherModel == -1 || CModelInfo::GetModelInfo(otherModel)->GetRwObject())
+            {
+                pEntity->DeleteRwObject();
+                return ENTITY_INVISIBLE;
+            }
+            doStream = false;
+        }
+        else
+        {
+            if (otherModel != -1 && CModelInfo::GetModelInfo(otherModel)->GetRwObject())
+                pModelInfo->SetAlpha(255);
+        }
+    }
+    else if (pEntity->m_nFlags.bDontStream)
+    {
+        if (pEntity->GetRwObject() == NULL)
+            return ENTITY_INVISIBLE;
+        if (!pEntity->m_nFlags.bIsVisible && !(CMirrors::TypeOfMirror && pEntity->GetModelIndex() == 0))
+            return ENTITY_INVISIBLE;
+        if (!pEntity->GetIsOnScreen() || pEntity->IsEntityOccluded())
+            return ENTITY_OFFSCREEN;
+        if (pEntity->m_nFlags.bDrawLast)
+        {
+            CVisibilityPlugins::InsertEntityIntoSortedList(pEntity,
+                                                           (pEntity->GetPosition() - ms_vecCameraPosition).Magnitude());
+            pEntity->m_nFlags.bDistanceFade = false;
+            return ENTITY_INVISIBLE;
+        }
+        return ENTITY_VISIBLE;
+    }
+
+    if (!pEntity->IsInCurrentArea())
+        return ENTITY_INVISIBLE;
+
+    CVector distV;
+    CEntity *pLod = pEntity->GetLod();
+    distV = pLod ? pLod->GetPosition() : pEntity->GetPosition();
+    distV -= ms_vecCameraPosition;
+    dist = distV.Magnitude();
+
+    if (dist > 300.0f)
+    {
+        float lodDist = pModelInfo->GetLodDistance();
+        if (300.0f < lodDist && lodDist + LOD_FADE_LENGTH > dist)
+            dist += lodDist - 300.0f;
+    }
+
+    return SetupMapEntityVisibility(pEntity, pModelInfo, dist, doStream);
+}
+
+CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntity, float &dist)
+{
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    int32 otherModel;
+    bool doStream = true;
+
+    if (!pEntity->IsInCurrentArea())
+        return ENTITY_INVISIBLE;
+
+    if (pModelInfo->GetModelType() == MI_TYPE_TIME)
+    {
+        CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
+        otherModel = pTimeInfo->GetOtherTimeModel();
+        if (!CClock::GetIsTimeInRange(pTimeInfo->GetTimeOn(), pTimeInfo->GetTimeOff()))
+        {
+            if (otherModel == -1 || CModelInfo::GetModelInfo(otherModel)->GetRwObject())
+            {
+                pEntity->DeleteRwObject();
+                return ENTITY_INVISIBLE;
+            }
+            doStream = false;
+        }
+        else
+        {
+            if (otherModel != -1 && CModelInfo::GetModelInfo(otherModel)->GetRwObject())
+                pModelInfo->SetAlpha(255);
+        }
+    }
+    else if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    {
+        if (pEntity->IsVisible() && !pEntity->IsEntityOccluded())
+            return ENTITY_VISIBLE;
+        return ENTITY_INVISIBLE;
+    }
+
+    CVector distV;
+    CEntity *pLod = pEntity->GetLod();
+    distV = pLod ? pLod->GetPosition() : pEntity->GetPosition();
+    distV -= ms_vecCameraPosition;
+    dist = distV.Magnitude();
+
+    if (pEntity->HasLodChildBeenRendered())
+    {
+        if (pLod)
+            pLod->AddLodChildRendered();
+        if (pEntity->GetNumLodChildren() > 1)
+            AddToLodRenderList(pEntity, dist);
+        else
+            pEntity->ResetLodRenderedCounter();
+        if (pEntity->GetRwObject() == NULL)
+            pEntity->CreateRwObject();
+        return ENTITY_STREAM_MODEL;
+    }
+
+    VisibilityState rt = SetupMapEntityVisibility(pEntity, pModelInfo, dist, doStream);
+    if (rt == ENTITY_VISIBLE && pEntity->GetNumLodChildren() > 1)
+    {
+        if (pLod && pModelInfo->GetAlpha() == 255)
+            pLod->AddLodChildRendered();
+        AddToLodRenderList(pEntity, dist);
+        return ENTITY_INVISIBLE;
+    }
+    return rt;
+}
+
+inline bool CGlass::IsObjectGlass(CEntity *pEntity)
+{
+    if (!pEntity->GetIsTypeObject())
+        return false;
+    CAtomicModelInfo *pModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->AsAtomicModelInfoPtr();
+    if (!pModel)
+        return false;
+    return pModel->GetIsCodeGlass() || pModel->GetIsArtistGlass();
+}
+
+void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
+{
+    int32 i;
+    float DiffX, DiffY;
+    VisibilityState visState;
+    CPtrNode *pNode;
+    float distance;
+    bool bPrioritySector = false;
+
+    float sectorCentreX = (BlockX - 60) * 50.0f + 25.0f;
+    float sectorCentreY = (BlockY - 60) * 50.0f + 25.0f;
+    float diffX = sectorCentreX - ms_vecCameraPosition.x;
+    float diffY = sectorCentreY - ms_vecCameraPosition.y;
+    float distSqr = diffX * diffX + diffY * diffY;
+
+    if (distSqr < 10000.0f)
+        bPrioritySector = true;
+    else
+    {
+        float angle = CMaths::ATan2(-diffX, diffY) - ms_fCameraHeading;
+        if (CMaths::Abs(CGeneral::LimitRadianAngle(angle)) < 0.36f)
+            bPrioritySector = true;
+    }
+
+    ConstructPtrList(BlockX, BlockY);
+
+    CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
+    i = 5;
+    while (i--)
+    {
+        if (*ppPtrListArray != NULL)
+        {
+            pNode = (*ppPtrListArray)->GetHeadPtr();
+            while (pNode)
+            {
+                CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+                    continue;
+                pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                pEntity->m_nFlags.bOffscreen = false;
+
+                visState = SetupEntityVisibility(pEntity, distance);
+                switch (visState)
+                {
+                case ENTITY_STREAM_MODEL:
+                    if (!CStreaming::ms_disableStreaming && pEntity->GetIsOnScreen() && !ms_bInTheSky)
+                    {
+                        bool bPriorityEntity = false;
+                        if (CStreaming::HasModelLoaded(pEntity->GetModelIndex()))
+                            bPriorityEntity = bPrioritySector;
+                        else
+                        {
+                            // FAKEMATCH (#808): Android assigns true, which jumps past the original's second test of bl
+                            if (!pEntity->IsEntityOccluded())
+                            {
+                                bPriorityEntity = bPrioritySector;
+                                if (bPriorityEntity)
+                                    m_loadingPriority = true;
+                            }
+                        }
+                        if (bPriorityEntity || !m_loadingPriority || CStreaming::ms_numModelsRequested < 1)
+                            CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
+                    }
+                    break;
+                case ENTITY_VISIBLE:
+                    AddEntityToRenderList(pEntity, distance);
+                    break;
+                case ENTITY_INVISIBLE:
+                    if (!CGlass::IsObjectGlass(pEntity))
+                        break;
+                case ENTITY_OFFSCREEN:
+                    pEntity->m_nFlags.bOffscreen = true;
+                    if (pEntity->m_nFlags.bHasPreRenderEffects)
+                    {
+                        float DistNotVisible;
+                        DiffX = ms_vecCameraPosition.x - pEntity->GetPosition().x;
+                        DistNotVisible = 30.0f;
+                        if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->m_nVehicleFlags.bAlwaysSkidMarks)
+                            DistNotVisible = 200.0f;
+                        if (DiffX > -DistNotVisible && DiffX < DistNotVisible)
+                        {
+                            DiffY = ms_vecCameraPosition.y - pEntity->GetPosition().y;
+                            if (DiffY > -DistNotVisible && DiffY < DistNotVisible)
+                            {
+                                if (ms_nNoOfInVisibleEntities < 149)
+                                {
+                                    ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities] = pEntity;
+                                    ms_nNoOfInVisibleEntities++;
+                                }
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        ppPtrListArray++;
+    }
+}
+
+#ifdef NONMATCHING
+// One instruction is out of place: the original loads pNode after the first fadd of sectorCentreX, and this loads it
+// before. Moving the load down in the source does that, but then pList goes in esi where the original has edx: any
+// other definition between pList and pNode does it. Tried pList in each position, and CPtrList and CPtrListSingleLink.
+void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
+{
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
+    {
+        CPtrListSingleLink *pList = &CWorld::GetLodPtrList(BlockX, BlockY);
+        VisibilityState visState;
+        CPtrNode *pNode = pList->GetHeadPtr();
+        float distance;
+        bool bPrioritySector = false;
+
+        float sectorCentreX = (BlockX - 15) * 200.0f + 100.0f;
+        float sectorCentreY = (BlockY - 15) * 200.0f + 100.0f;
+        float diffX = sectorCentreX - ms_vecCameraPosition.x;
+        float diffY = sectorCentreY - ms_vecCameraPosition.y;
+        float distSqr = diffX * diffX + diffY * diffY;
+
+        if (distSqr < 80000.0f)
+            bPrioritySector = true;
+        else
+        {
+            float angle = CMaths::ATan2(-diffX, diffY) - ms_fCameraHeading;
+            if (CMaths::Abs(CGeneral::LimitRadianAngle(angle)) <= 0.7f)
+                bPrioritySector = true;
+        }
+
+        for (; pNode; pNode = pNode->GetNextPtr())
+        {
+            CEntity *pEntity = (CEntity *)pNode->GetPtr();
+            if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+                continue;
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+            visState = SetupBigBuildingVisibility(pEntity, distance);
+
+            switch (visState)
+            {
+            case ENTITY_STREAM_MODEL:
+                if (!CStreaming::ms_disableStreaming && bPrioritySector)
+                    CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
+                break;
+            case ENTITY_VISIBLE:
+                AddEntityToRenderList(pEntity, distance + 0.01f);
+                pEntity->m_nFlags.bOffscreen = false;
+                break;
+            }
+        }
+    }
+}
+#endif
+
+int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix)
+{
+    const RwV2d *pVw = &((RwCamera *)TheCamera)->viewWindow;
+    RwV3d frustumPoints[13] = {
+        {0.0f, 0.0f, 0.0f},
+        {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
+        {pVw->x * farPlane, pVw->y * farPlane, farPlane},
+        {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+        {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+    };
+    RwV2d frustumTri[4];
+
+    CWorld::AdvanceCurrentScanCode();
+
+    RwMatrix *pCamMatrix = pMatrix == NULL ? RwFrameGetMatrix(RwCameraGetFrame((RwCamera *)TheCamera)) : pMatrix;
+
+    ms_vecCameraPosition = TheCamera.GetPosition();
+    ms_fFarClipPlane = 300.0f;
+
+    if (pCamMatrix->at.z > 0.0f)
+    {
+        frustumPoints[1] = frustumPoints[4];
+        frustumPoints[2] = frustumPoints[3];
+    }
+
+    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pCamMatrix);
+
+    frustumTri[0].x = frustumPoints[0].x / 50.0f + 60.0f;
+    frustumTri[0].y = frustumPoints[0].y / 50.0f + 60.0f;
+    frustumTri[1].x = frustumPoints[1].x / 50.0f + 60.0f;
+    frustumTri[1].y = frustumPoints[1].y / 50.0f + 60.0f;
+    frustumTri[2].x = frustumPoints[2].x / 50.0f + 60.0f;
+    frustumTri[2].y = frustumPoints[2].y / 50.0f + 60.0f;
+
+    gpEntityList = pEntityList;
+
+    if (pMatrix)
+        CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_ListModels);
+    else
+        CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_ListModelsVisible);
+
+    return gpEntityList - pEntityList;
+}
+
+bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, float farPlane)
+{
+    if (!pEntity->IsInCurrentArea())
+        return false;
+
+    CAtomicModelInfo *pModelInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
+    if (pTimeInfo && !CClock::GetIsTimeInRange(pTimeInfo->GetTimeOn(), pTimeInfo->GetTimeOff()))
+        return false;
+
+    CVector pos = pEntity->GetPosition();
+    float dist = (pos - posn).Magnitude();
+    if (dist > CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundRadius() + farPlane)
+        return false;
+    if (pModelInfo->GetLodDistance() > dist)
+        return true;
+    return false;
+}
+
+#ifdef NONMATCHING
+// Everything matches up to the second CWorldScan::ScanWorld, whose three pushes the original schedules among the first
+// few frustumTri stores, as it does before the first one. Here they stay after all ten, for the same statements.
+void CRenderer::ScanWorld()
+{
+    static CVector oldCameraPosn;
+    static CVector oldCameraView;
+    const RwV2d *pVw = &((RwCamera *)TheCamera)->viewWindow;
+    float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
+    RwV3d frustumPoints[13] = {
+        {0.0f, 0.0f, 0.0f},
+        {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
+        {pVw->x * farPlane, pVw->y * farPlane, farPlane},
+        {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+        {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+    };
+    RwV2d frustumTri[5];
+    RwFrame *pFrame = RwCameraGetFrame((RwCamera *)TheCamera);
+    RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+
+    m_pFirstPersonVehicle = NULL;
+
+    CVisibilityPlugins::InitAlphaEntityList();
+
+    CWorld::AdvanceCurrentScanCode();
+
+    if ((TheCamera.GetPosition() - oldCameraPosn).MagnitudeSqr() < 16.0f &&
+        DotProduct(TheCamera.m_cameraMatrix.GetForward(), oldCameraView) > 0.98f)
+        gbCameraStill = true;
+    else
+        gbCameraStill = false;
+
+    oldCameraPosn = TheCamera.GetPosition();
+    oldCameraView = TheCamera.m_cameraMatrix.GetForward();
+
+    *(CVector *)&frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
+    *(CVector *)&frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
+    frustumPoints[7] = frustumPoints[5];
+    frustumPoints[8] = frustumPoints[6];
+    frustumPoints[7].x *= 0.2f;
+    frustumPoints[8].x *= 0.2f;
+    frustumPoints[7].y *= 0.2f;
+    frustumPoints[8].y *= 0.2f;
+    *(CVector *)&frustumPoints[9] = CVector(frustumPoints[3]) * 300.0f / farPlane;
+    *(CVector *)&frustumPoints[10] = CVector(frustumPoints[4]) * 300.0f / farPlane;
+    frustumPoints[11] = frustumPoints[9];
+    frustumPoints[12] = frustumPoints[10];
+    frustumPoints[11].x *= 0.2f;
+    frustumPoints[12].x *= 0.2f;
+    frustumPoints[11].y *= 0.2f;
+    frustumPoints[12].y *= 0.2f;
+
+    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
+
+    m_loadingPriority = false;
+
+    frustumTri[0].x = frustumPoints[0].x / 50.0f + 60.0f;
+    frustumTri[0].y = frustumPoints[0].y / 50.0f + 60.0f;
+    frustumTri[1].x = frustumPoints[5].x / 50.0f + 60.0f;
+    frustumTri[1].y = frustumPoints[5].y / 50.0f + 60.0f;
+    frustumTri[2].x = frustumPoints[6].x / 50.0f + 60.0f;
+    frustumTri[2].y = frustumPoints[6].y / 50.0f + 60.0f;
+    frustumTri[3].x = frustumPoints[9].x / 50.0f + 60.0f;
+    frustumTri[3].y = frustumPoints[9].y / 50.0f + 60.0f;
+    frustumTri[4].x = frustumPoints[10].x / 50.0f + 60.0f;
+    frustumTri[4].y = frustumPoints[10].y / 50.0f + 60.0f;
+
+    CWorldScan::ScanWorld(frustumTri, 5, ScanSectorList);
+
+    frustumTri[0].x = frustumPoints[0].x / 200.0f + 15.0f;
+    frustumTri[0].y = frustumPoints[0].y / 200.0f + 15.0f;
+    frustumTri[1].x = frustumPoints[1].x / 200.0f + 15.0f;
+    frustumTri[1].y = frustumPoints[1].y / 200.0f + 15.0f;
+    frustumTri[2].x = frustumPoints[2].x / 200.0f + 15.0f;
+    frustumTri[2].y = frustumPoints[2].y / 200.0f + 15.0f;
+    frustumTri[3].x = frustumPoints[3].x / 200.0f + 15.0f;
+    frustumTri[3].y = frustumPoints[3].y / 200.0f + 15.0f;
+    frustumTri[4].x = frustumPoints[4].x / 200.0f + 15.0f;
+    frustumTri[4].y = frustumPoints[4].y / 200.0f + 15.0f;
+
+    CWorldScan::ScanWorld(frustumTri, 5, ScanBigBuildingList);
+}
+#endif
+
+void CRenderer::ScanPtrList_RequestModels(CPtrList &ptrList)
+{
+    CPtrNode *pNode = ptrList.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+            if (ShouldModelBeStreamed(pEntity, ms_vecCameraPosition, ms_fFarClipPlane))
+                CStreaming::RequestModel(pEntity->GetModelIndex(), gStreamingFlags);
+        }
+    }
+}
+
+void CRenderer::ConstructRenderList()
+{
+    Int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
+
+    ms_bRenderTunnels = (TunnelAttrFlags & 0x880) != 0;
+    ms_bRenderOutsideTunnels = (TunnelAttrFlags & 0x80) || !(TunnelAttrFlags & 0x800);
+
+    ms_lowLodDistScale = 1.0f;
+    ms_bInTheSky = false;
+
+    CPed *pPlayer = FindPlayerPed(-1);
+    if (pPlayer && pPlayer->GetAreaCode() == 0)
+    {
+        float groundHeight = TheCamera.CalculateGroundHeight(0);
+        float buildingHeight = TheCamera.CalculateGroundHeight(2);
+        if (pPlayer->GetPosition().z - groundHeight > 50.0f && pPlayer->GetPosition().z - buildingHeight > 10.0f &&
+            FindPlayerVehicle(-1, false))
+            ms_bInTheSky = true;
+
+        float height = TheCamera.GetPosition().z;
+
+        if (height > gfLowLodScaleMinHeight)
+        {
+            float ratio = (height - gfLowLodScaleMinHeight) / (gfLowLodScaleMaxHeight - gfLowLodScaleMinHeight);
+            if (ratio > 1.0f)
+                ratio = 1.0f;
+
+            ms_lowLodDistScale = ratio * (gfLowLodScaleMax - 1.0f) + 1.0f;
+        }
+    }
+
+    ms_lowLodDistScale = CTimeCycle::GetLODMultiplier() * ms_lowLodDistScale;
+
+    CMirrors::BeforeConstructRenderList();
+
+    COcclusion::ProcessBeforeRendering();
+
+    ms_nNoOfVisibleEntities = 0;
+    ms_nNoOfVisibleLods = 0;
+    ms_nNoOfInVisibleEntities = 0;
+
+    ms_vecCameraPosition = TheCamera.GetPosition();
+    ms_fCameraHeading = TheCamera.GetHeading();
+    ms_fFarClipPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
+
+    ResetLodRenderLists();
+
+    ScanWorld();
+
+    ProcessLodRenderLists();
+
+    CStreaming::StartRenderEntities();
+}
+
+void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
+{
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
+    {
+        CSector *pSector = CWorld::GetSectorOutOfLine(BlockX, BlockY);
+        CRepeatSector *pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
+        ScanPtrList_RequestModels(pSector->GetOverlapBuildingPtrList());
+        ScanPtrList_RequestModels(pSector->GetOverlapDummyPtrList());
+        ScanPtrList_RequestModels(pRSector->GetOverlapObjectPtrList());
+    }
+}
+
+void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
+{
+    float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
+    const RwV2d *pVw = &((RwCamera *)TheCamera)->viewWindow;
+    RwV3d frustumPoints[13] = {
+        {0.0f, 0.0f, 0.0f},
+        {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
+        {pVw->x * farPlane, pVw->y * farPlane, farPlane},
+        {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+        {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+    };
+    RwV2d frustumTri[4];
+
+    CWorld::AdvanceCurrentScanCode();
+
+    if (pMatrix == NULL)
+    {
+        RwFrame *pFrame = RwCameraGetFrame((RwCamera *)TheCamera);
+        pMatrix = RwFrameGetMatrix(pFrame);
+    }
+
+    ms_vecCameraPosition = *(CVector *)&pMatrix->pos;
+    ms_fFarClipPlane = 300.0f;
+    gStreamingFlags = flags;
+
+    if (pMatrix->at.z <= 0.0f)
+    {
+        *(CVector *)&frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
+        *(CVector *)&frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
+    }
+    else
+    {
+        *(CVector *)&frustumPoints[5] = CVector(frustumPoints[4]) * 300.0f / farPlane;
+        *(CVector *)&frustumPoints[6] = CVector(frustumPoints[3]) * 300.0f / farPlane;
+    }
+
+    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
+
+    frustumTri[0].x = frustumPoints[0].x / 50.0f + 60.0f;
+    frustumTri[0].y = frustumPoints[0].y / 50.0f + 60.0f;
+    frustumTri[1].x = frustumPoints[5].x / 50.0f + 60.0f;
+    frustumTri[1].y = frustumPoints[5].y / 50.0f + 60.0f;
+    frustumTri[2].x = frustumPoints[6].x / 50.0f + 60.0f;
+    frustumTri[2].y = frustumPoints[6].y / 50.0f + 60.0f;
+
+    CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_RequestModels);
+}
+
+void CRenderer::RequestObjectsInDirection(const CVector &posn, float heading, int32 flags)
+{
+    RwMatrix matrix;
+    RwV3d xAxis = {1.0f, 0.0f, 0.0f};
+    RwV3d zAxis = {0.0f, 0.0f, 1.0f};
+
+    RwMatrixSetIdentityMacro(&matrix);
+    RwMatrixRotate(&matrix, &xAxis, 90.0f, rwCOMBINEREPLACE);
+    RwMatrixRotate(&matrix, &zAxis, heading * 180.0f / PI + 180.0f, rwCOMBINEPOSTCONCAT);
+    RwMatrixTranslate(&matrix, &posn, rwCOMBINEPOSTCONCAT);
+
+    RequestObjectsInFrustum(&matrix, 0x20);
+}

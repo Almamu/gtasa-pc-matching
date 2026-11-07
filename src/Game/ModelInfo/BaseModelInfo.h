@@ -50,6 +50,7 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }

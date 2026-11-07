@@ -90,6 +90,8 @@ public:
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
     bool IsRegionLoaded(CLinkAddress Link) { return pNodes[Link.GetRegion()] != NULL; }
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }
+    bool Save();
+    bool Load();
 };
 
 extern CPathFind ThePaths;

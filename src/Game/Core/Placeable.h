@@ -59,11 +59,19 @@ public:
     void AllocateStaticMatrix();
     void FreeStaticMatrix();
     void RemoveMatrix();
-    float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
+    // an if and two returns: CProjectileInfo::AddProjectile stores each arm into its local
+    float GetHeading() const
+    {
+        if (m_pMat)
+            return CMaths::ATan2(-m_pMat->xy, m_pMat->yy);
+        return m_transform.GetHeading();
+    }
     void AllocateMatrix();
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;
+    // an inline in Android that PC does not inline
+    void SetOrientation(float ax, float ay, float az);
     CVector GetForward() const
     {
         if (m_pMat)

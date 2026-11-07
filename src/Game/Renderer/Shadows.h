@@ -17,6 +17,7 @@ public:
                                    float ShadowDepth, UInt32 Duration, float TextureScale);
     static bool StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                     float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY);
+    static void RenderExtraPlayerShadows();
     static void StoreShadowForPedObject(CEntity *pPed, float fDisplacementX, float fDisplacementY, float fFrontX,
                                         float fFrontY, float fSideX, float fSideY);
     static bool StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,

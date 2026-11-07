@@ -9,7 +9,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern AudioEngine:byte
 extern CAutomobile__GetCarPitch:near
-extern CEntity__getModellingMatrix:near
+extern _ZN7CEntity11GetRwMatrixEv:near
 extern CPedAcquaintance__clear:near
 extern CPedAcquaintance__reset:near
 extern CPlaceable__SetPositionVector:near
@@ -1713,7 +1713,7 @@ push ecx
 mov ecx, dword ptr ds:[_ZN6CPools14ms_pObjectPoolE]
 call near ptr _CPool_CObject__atHandle
 mov ecx, eax
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 push eax
 lea ecx, [esp + 02Ch]
 call near ptr _ZN11CQuaternion3SetERK11RwMatrixTag
@@ -1786,7 +1786,7 @@ push ecx
 mov ecx, dword ptr ds:[_ZN6CPools15ms_pVehiclePoolE]
 call near ptr ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z
 mov ecx, eax
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 push eax
 lea ecx, [esp + 02Ch]
 call near ptr _ZN11CQuaternion3SetERK11RwMatrixTag

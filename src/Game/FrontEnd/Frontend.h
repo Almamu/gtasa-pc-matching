@@ -3,36 +3,184 @@
 
 #include "../Core/dma.h"
 #include "../Renderer/color.h"
+#include "../Core/controllerconfig.h"
+#include "../Core/Timer.h"
+#include <rwcore.h>
 
 class CRect;
 
+inline UInt32 GETTIMEINMILLISECONDS()
+{
+    return CTimer::GetCurrentTimeInPauseMode();
+}
+
+// m_PrefsLanguage: PC's languages, Android's first five
+enum LANGUAGE
+{
+    LANGUAGE_ENGLISH,
+    LANGUAGE_FRENCH,
+    LANGUAGE_GERMAN,
+    LANGUAGE_ITALIAN,
+    LANGUAGE_SPANISH,
+};
+
+// CurrentHelperMessage: the helper texts (Android's)
+enum
+{
+    HELPER_NONE,
+    HELPER_APPLY,
+    HELPER_DEFAULTS,
+    HELPER_ORIGINAL,
+    HELPER_SCAN_FAILED,
+    HELPER_SCAN_SUCCESS,
+    HELPER_SAVED_STATS,
+};
+
+// RedefiningControls: which controls the redefine screen edits (Android's)
+enum
+{
+    REDEFINE_FOOT,
+    REDEFINE_CAR,
+};
+
+// MouseInBounds: what the mouse is over (Android's)
+enum
+{
+    STANDARD_MENU_ITEM = 2,
+    BACK_MENU_ITEM,
+    GAME_SELECTION,
+    GAME_CLICK_SELECTION,
+    BRIGHTNESS_UP_MENU_ITEM,
+    BRIGHTNESS_DN_MENU_ITEM,
+    LOD_UP_MENU_ITEM,
+    LOD_DN_MENU_ITEM,
+    MUSVOL_UP_MENU_ITEM,
+    MUSVOL_DN_MENU_ITEM,
+    SFXVOL_UP_MENU_ITEM,
+    SFXVOL_DN_MENU_ITEM,
+    MS_SPD_UP_MENU_ITEM,
+    MS_SPD_DN_MENU_ITEM,
+    NO_SELECTION,
+};
+
+// DisplayWarningScreenForUnboundControls (Android's)
+enum
+{
+    REDEFINE_ERROR_UNBOUND_OK,
+    REDEFINE_ERROR_UNBOUND_FOOT,
+    REDEFINE_ERROR_UNBOUND_VEHICLE,
+    REDEFINE_ERROR_UNBOUND_GENERAL,
+};
+
+// Android's members in Android's order, at the offsets PC's code uses (Frontend_PC.cpp). PC has members Android
+// doesn't (m_fieldNN) and lacks some of Android's mobile ones.
 class CMenuManager
 {
 public:
-    uint8 _pad00[0x33];  // 0x00: not declared yet
+    uint8 _pad00[0x21];  // 0x00: not declared yet
+    int8 m_field21;  // 0x21: saved with the settings
+    uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
+    int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
+    uint8 _pad28[0x30 - 0x28];  // 0x28: not declared yet
+    Int8 m_field30;  // 0x30: a CMenuSystem menu, -99 for none (SwitchMenuOnAndOff)
+    uint8 _pad31;  // 0x31: not declared yet
+    bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
-    uint8 _pad34[0x3c - 0x34];  // 0x34: not declared yet
-    int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784
-    uint8 _pad40[0x4b - 0x40];  // 0x40: not declared yet
+    uint8 _pad34[0x38 - 0x34];  // 0x34: not declared yet
+    RwInt32 m_KeyPressedCode;  // 0x38
+    int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
+                      // the gamma to it / 512
+    float m_PrefsLOD;  // 0x40
+    bool8 m_PrefsShowSubtitles;  // 0x44
+    uint8 _pad45[0x4a - 0x45];  // 0x45: not declared yet
+    bool8 m_field4a;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
-    uint8 _pad4c;  // 0x4c: not declared yet
+    bool8 m_PrefsFrameLimiter;  // 0x4c
     bool8 m_PrefsAutoRetune;  // 0x4d
     Int8 m_PrefsAudioOutputMode;  // 0x4e
     int8 m_PrefsSfxVolume;  // 0x4f
     int8 m_PrefsMusicVolume;  // 0x50
     bool8 m_PrefsUseBass;  // 0x51
     Int8 m_PrefsRadioStation;  // 0x52
-    uint8 _pad53[0x5c - 0x53];  // 0x53: not declared yet
+    uint8 _pad53;  // 0x53: not declared yet
+    Int32 CurrentOption;  // 0x54
+    bool8 ExitToOS;  // 0x58
+    uint8 _pad59[0x5c - 0x59];  // 0x59: not declared yet
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
     uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
     bool8 WantsToLoad;  // 0x60
     uint8 _pad61[0x84 - 0x61];  // 0x61: not declared yet
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
-    uint8 _pad85[0x98 - 0x85];  // 0x85: the members before gallery_image_buffer, not declared yet
+    uint8 _pad85[0x8c - 0x85];  // 0x85: not declared yet
+    bool8 LoadedLanguage;  // 0x8c
+    uint8 _pad8d[0x90 - 0x8d];  // 0x8d: not declared yet
+    Int32 ListSelection;  // 0x90
+    uint8 _pad94[0x98 - 0x94];  // 0x94: not declared yet
     char *gallery_image_buffer;  // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
-    uint8 _pad9c[0xe9 - 0x9c];  // 0x9c: the members before m_MainMenu, not declared yet
+    uint8 _pad9c[0xac - 0x9c];  // 0x9c: not declared yet
+    uint32 m_PrefsLastUserTrackID;  // 0xac
+    int8 m_PrefsPlayMode;  // 0xb0
+    bool m_PrefsJoyLeftXInvert;  // 0xb1
+    bool m_PrefsJoyLeftYInvert;  // 0xb2
+    bool m_PrefsJoyRightXInvert;  // 0xb3
+    bool m_PrefsJoyRightYInvert;  // 0xb4
+    bool m_PrefsJoyLeftAxisInvert;  // 0xb5
+    bool m_PrefsJoyRightAxisInvert;  // 0xb6
+    uint8 RedefiningControls;  // 0xb7
+    bool8 DisplayTheMouse;  // 0xb8
+    Int32 MousePosX;  // 0xbc
+    Int32 MousePosY;  // 0xc0
+    bool m_PrefsMipMap;  // 0xc4
+    bool m_PrefsAutoMediaScan;  // 0xc5
+    RwInt32 m_PrefsAntiAliasing;  // 0xc8
+    RwInt32 m_PrefsAntiAliasingDisp;  // 0xcc
+    Int8 m_ControlMethod;  // 0xd0: 0 mouse and keyboard, 1 joypad
+    RwInt32 m_PrefsResolution;  // 0xd4
+    RwInt32 m_PrefsResolutionDisp;  // 0xd8
+    int32 m_PrefsSubSystem;  // 0xdc
+    Int32 WinMousePosX;  // 0xe0
+    Int32 WinMousePosY;  // 0xe4
+    bool m_PrefsSavePhotosToGallery;  // 0xe8
     bool8 m_MainMenu;  // 0xe9
+    uint8 _padea;  // 0xea: not declared yet
+    bool8 bFrontEnd_ReloadObrTxtGxt;  // 0xeb
+    void *m_fieldec;  // 0xec: CheckRedefineControlInput tests it with pControlEdit
+    RwInt32 *pControlEdit;  // 0xf0
+    uint8 _padf4[0x15d - 0xf4];  // 0xf4: not declared yet
+    Int8 CurrentScreen;  // 0x15d
+    uint8 _pad15e[0x161 - 0x15e];  // 0x15e: not declared yet
+
+    struct MissionPackStruct
+    {
+        uint8 id;
+        char name[260];
+    };
+
+    MissionPackStruct MissionPack[25];  // 0x161
+    bool8 m_field1ade;  // 0x1ade: LoadSettings sets it
+    uint8 _pad1adf;  // 0x1adf: not declared yet
+    eMouseButtons MouseButtonJustClicked;  // 0x1ae0
+    eJOY_BUTTONS JoyButtonJustClicked;  // 0x1ae4
+    bool8 m_field1ae8;  // 0x1ae8: set when the action being defined is a button combination
+    bool8 MenuIsAbleToQuit;  // 0x1ae9
+    int8 DisplayWarningScreenForUnboundControls;  // 0x1aea
+    bool DisplayWarningScreenForUserTrackScanning;  // 0x1aeb
+    Int32 DefaultsFadeCounter;  // 0x1aec
+    bool8 key_pressed[5];  // 0x1af0
+    Int32 oldMousePosX;  // 0x1af8
+    Int32 oldMousePosY;  // 0x1afc
+    Int32 MouseInBounds;  // 0x1b00
+    Int32 CurrentMouseOption;  // 0x1b04
+    bool m_bJustEnteredOption;  // 0x1b08
+    bool8 m_EditingControlOptions;  // 0x1b09
+    bool8 m_DeleteAllBoundControls;  // 0x1b0a
+    bool8 m_DeleteAllNextDefine;  // 0x1b0b
+    Int32 OptionToChange;  // 0x1b0c
+    Int32 OptionProcessing;  // 0x1b10
+    bool8 CanBeDefined;  // 0x1b14
+    bool8 JustExitedRedefine;  // 0x1b15
+    int CurrentHelperMessage;  // 0x1b18
 
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                     uint8 background);
@@ -41,6 +189,40 @@ public:
     void UnloadTextures();
     void MessageScreen(const char *pText, bool bFullScreen, bool bPushBack);
     bool8 CheckMissionPackValidMenu();
+    void ProcessMissionPackNewGame();
+    void UserInput();
+    void DoSettingsBeforeStartingAGame();
+    void AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu);
+    void ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 EnterMenuOption, bool8 GoBackOneMenu, Int8 LeftRight);
+    float StretchX(float x);
+    float StretchY(float y);
+    void SwitchToNewScreen(int8 newCurrentScreen);
+    void CheckSliderMovement(int8 LeftRight);
+    void InitialiseChangedLanguageSettings(bool ReInitControls);
+    uint8 GetNumberOfMenuOptions();
+    void SaveSettings();
+    void LoadSettings();
+    void SetDefaultPreferences(int8 ScreenToDefault);
+    bool8 CheckFrontEndUpInput();
+    bool8 CheckFrontEndDownInput();
+    bool8 CheckFrontEndLeftInput();
+    bool8 CheckFrontEndRightInput();
+    bool8 CheckRedefineControlInput();
+    bool8 ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption);
+    void DrawControllerSetupScreen();
+    void DrawContollerScreenExtraText(int StartingYPos);
+    void DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen);
+    void CheckCodesForControls(int WhereInputHasCameFrom);
+    void RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBackOneMenu);
+    void SaveLoadFileError_SetUpErrorScreen();
+    void CentreMousePointer();
+    void sub_57C5E0();
+    void SetHelperText(int helper_type);
+    void ResetHelperText();
+    void DisplayHelperText(char *passedHelper);
+    bool8 CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom);
+    void SaveStatsToFile();
+    void DrawQuitGameScreen();
 };
 
 extern CMenuManager FrontEndMenuManager;

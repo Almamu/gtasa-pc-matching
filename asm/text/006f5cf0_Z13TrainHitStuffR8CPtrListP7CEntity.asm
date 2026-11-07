@@ -4,9 +4,9 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN9CPhysical15AddToMovingListEv:near
-extern _miKmbContainerBlue:byte
-extern _miKmbContainerRed:byte
-extern _miKmbContainerYel:byte
+extern MI_OBJECTFORMAGNOCRANE3:byte
+extern MI_OBJECTFORMAGNOCRANE1:byte
+extern MI_OBJECTFORMAGNOCRANE2:byte
 public _Z13TrainHitStuffR8CPtrListP7CEntity
 public loc_6f5d01
 public loc_6f5d2e
@@ -42,13 +42,13 @@ test eax, 040000h
 je short loc_6f5d6a
 loc_6f5d2e:
 movsx eax, word ptr [esi + 022h]
-movzx edx, word ptr ds:[_miKmbContainerRed]
+movzx edx, word ptr ds:[MI_OBJECTFORMAGNOCRANE1]
 cmp eax, edx
 je short loc_6f5d53
-movzx ecx, word ptr ds:[_miKmbContainerYel]
+movzx ecx, word ptr ds:[MI_OBJECTFORMAGNOCRANE2]
 cmp eax, ecx
 je short loc_6f5d53
-movzx edx, word ptr ds:[_miKmbContainerBlue]
+movzx edx, word ptr ds:[MI_OBJECTFORMAGNOCRANE3]
 cmp eax, edx
 jne short loc_6f5d6a
 loc_6f5d53:

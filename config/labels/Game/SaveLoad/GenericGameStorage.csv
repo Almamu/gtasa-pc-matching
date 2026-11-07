@@ -5,6 +5,7 @@ _ZN19CGenericGameStorage24InitNewSettingsAfterLoadEv,__placed_f618ff0,0
 _ZN19CGenericGameStorage28GetSavedRadioStationPositionEi,__placed_f618e80,0
 _ZN19CGenericGameStorage28InitRadioStationPositionListEv,__placed_f618e70,0
 _ZN19CGenericGameStorage29DoGameSpecificStuffBeforeSaveEv,__placed_f618f50,0
+_ZN19CGenericGameStorage34DoGameSpecificStuffAfterSucessLoadEv,__placed_f618e90,0
 _ZN5CDate18PopulateDateFieldsERKcS1_S1_S1_S1_s,__placed_f618e30,0
 _ZN5CDateC2Ev,__placed_f618d10,0
 _ZNK5CDateeqERKS_,__placed_f618df0,0
@@ -15,5 +16,9 @@ loc_618d7d,__placed_f618d30,77
 loc_618dd7,__placed_f618d90,71
 loc_618ddd,__placed_f618d90,77
 loc_618e27,__placed_f618df0,55
+loc_618eaf,__placed_f618e90,31
+loc_618eb4,__placed_f618e90,36
+loc_618ecb,__placed_f618e90,59
+loc_618ed0,__placed_f618e90,64
 loc_618f6d,__placed_f618f50,29
 loc_618f75,__placed_f618f50,37

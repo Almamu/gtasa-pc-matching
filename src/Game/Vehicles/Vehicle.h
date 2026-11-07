@@ -71,6 +71,8 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static bool m_bEnableMouseSteering;
+    static bool m_bEnableMouseFlying;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -170,6 +172,8 @@ protected:
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
     UInt8 BombOnBoard : 3;  // 0x4a8
+    UInt8 OverrideLights : 2;
+    UInt8 WinchType : 2;
     uint8 _pad4a9[0x17];  // 0x4a9: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
@@ -251,6 +255,9 @@ public:
     virtual bool Load();  // vtable 65
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    void RenderDriverAndPassengers();
+    void SetupRender();
+    void ResetAfterRender();
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);
@@ -290,6 +297,8 @@ public:
     void ClearGettingInFlags(uint8 nGettingIn);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
+    bool IsDriver(const CPed *pPed) const;
+    Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
     void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }

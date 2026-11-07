@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CEventStuckInAir__ctor:near
 extern CEventStuckInAir__dtor:near
 extern CPlaceable__SetPositionVector:near
@@ -772,7 +772,7 @@ push ecx
 push ebx
 push ebx
 mov ecx, esi
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 loc_603418:
 mov word ptr [ebp + 0Eh], 2
 jmp near ptr loc_602f76

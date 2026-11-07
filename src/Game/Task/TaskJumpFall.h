@@ -2,6 +2,8 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "Task.h"
 
 class CTaskSimpleGetUp
 {
@@ -31,4 +33,22 @@ class CTaskSimpleLand
 {
 public:
     static void FinishAnimLandCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CTaskComplexFallAndGetUp : public CTaskComplex
+{
+    AnimationId m_animID;  // 0x0c
+    AssocGroupId m_animGroup;  // 0x10
+    int m_iDownTime;  // 0x14
+public:
+    CTaskComplexFallAndGetUp(const int, const int);
+    virtual ~CTaskComplexFallAndGetUp();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetDownTime(const int iDownTime);
+    bool IsFalling() const;
 };

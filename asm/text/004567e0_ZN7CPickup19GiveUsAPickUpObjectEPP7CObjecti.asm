@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPickup__GetPickupCoords:near
 extern MI_OYSTER:byte
 extern MI_PICKUP_BONUS:byte
@@ -132,7 +132,7 @@ mov ecx, dword ptr [esi]
 push 0BFC90FDBh
 push 0
 push 0
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 mov edx, dword ptr [esi]
 mov eax, dword ptr [edx + 018h]
 test eax, eax

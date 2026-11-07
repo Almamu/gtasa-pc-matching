@@ -108,7 +108,9 @@ public:
     Int16 Mode;  // 0x0c
     uint8 _pad0e[0x10 - 0xe];  // 0x0e: not declared yet
     UInt32 m_uiFinishTime;  // 0x10
-    uint8 _pad14[0x7c];  // 0x14: not declared yet
+    uint8 _pad14[0x14];  // 0x14: not declared yet
+    Int32 DirectionWasLooking;  // 0x28
+    uint8 _pad2c[0x64];  // 0x2c: not declared yet
     float m_fTimeElapsedFloat;  // 0x90
     uint8 _pad94[0x20];  // 0x94: not declared yet
     float FOV;  // 0xb4
@@ -136,9 +138,13 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    static float m_fMouseAccelHorzntl;
+    static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
     bool m_bcutsceneFinished;  // 0x1d
-    uint8 _pad1e[0x15];  // 0x1e: not declared yet
+    uint8 _pad1e[0x4];  // 0x1e: not declared yet
+    bool m_bInATunnelAndABigVehicle;  // 0x22
+    uint8 _pad23[0x10];  // 0x23: not declared yet
     bool8 m_bStartingSpline;  // 0x33
     uint8 _pad34[0x9];  // 0x34: not declared yet
     bool m_WideScreenOn;  // 0x3d
@@ -214,6 +220,7 @@ public:
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
+    float CalculateGroundHeight(uint32 nBoundBoxPos);
 };
 
 extern CCamera TheCamera;

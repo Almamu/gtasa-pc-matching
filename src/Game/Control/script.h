@@ -93,9 +93,16 @@ public:
     static Bool8 bDrawSubtitlesBeforeFade;
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
+    static Bool8 bEnableCraneRaise;
+    static Bool8 bEnableCraneLower;
+    static Bool8 bEnableCraneRelease;
     static bool IsPlayerOnAMission();
     static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 BrainIndex);
     static CMissionCleanup MissionCleanUp;
+    static void Process();
+    static void Save();
+    static void Load();
+    static void DoScriptSetupAfterPoolsHaveLoaded();
 };
 
 struct upsidedown_car_data

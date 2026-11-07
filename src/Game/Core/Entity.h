@@ -108,8 +108,6 @@ public:
     virtual void Add();  // vtable 2
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
-    // Android has it in CPlaceable, as an inline that PC does not inline: the label here says CEntity
-    void SetOrientation(float ax, float ay, float az);
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
@@ -170,6 +168,7 @@ public:
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
+    bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
@@ -186,6 +185,8 @@ public:
     bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
     uint16 GetScanCode() const { return m_nScanCode; }
     void SetScanCode(uint16 code) { m_nScanCode = code; }
+    // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
+    bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();
@@ -200,4 +201,11 @@ public:
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }
+    int8 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
+    void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
+    void AddLodChildRendered() { numLodChildrenRendered++; }
+    bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
+    void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
+    bool CanLodChildRender() { return numLodChildrenRendered != -128; }
+    bool IsInCurrentArea();  // defined where it's used: needs CGame
 };
