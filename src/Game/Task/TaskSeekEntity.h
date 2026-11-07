@@ -129,7 +129,9 @@ public:
 };
 
 
-// declared only: the original's copies are outside this file, and nothing here needs their bodies
+// declared only: the original's copies are outside this file, and nothing here needs their bodies. Android defines
+// the members below in this header; script9.cpp, whose copies of the CEntitySeekPosCalculatorRadiusAngleOffset
+// instance are the original's, defines them for itself, as this file's callers call the constructor
 template <typename T>
 class CTaskComplexSeekEntity : public CTaskComplex
 {
@@ -156,6 +158,7 @@ public:
             m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
         }
     }
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     void SetMaximumMoveState(int m) { m_iMoveState = m; }
     void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
     void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
@@ -176,10 +179,13 @@ protected:
     uint8 m_bFaceEntityWhenDone : 1;
     uint8 m_bAchievedSeekEntity : 1;
     uint8 m_bTrackingEntity : 1;
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+    CVector ComputeSeekPos(const CPed *pPed) const;
 };
 
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> TTaskComplexSeekEntityXYOffset;
+typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> TTaskComplexSeekEntityRadiusAngleOffset;
 
 class CFollowLeaderOffSets
 {
