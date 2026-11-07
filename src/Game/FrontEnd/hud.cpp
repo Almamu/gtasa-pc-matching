@@ -15,6 +15,10 @@
 #include "menusystem.h"
 #include "../Core/Pad.h"
 #include "../Control/gamelogic.h"
+#include "../Control/entryexits.h"
+#include "../Control/gangwars.h"
+#include "../Peds/PopCycle.h"
+#include "../Core/zones.h"
 #include "../Peds/PlayerPed.h"
 #include "hud_colour.h"
 #include "../Renderer/font.h"
@@ -993,5 +997,261 @@ void CHud::DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     else
     {
         Sprites[HUD_FIST].Draw(CRect(x, y, x + HUD_X(47.0f), y + HUD_Y(58.0f)), CRGBA(255, 255, 255, fAlpha));
+    }
+}
+
+void CHud::DrawVehicleName()
+{
+    float VehicleNameTextAlpha;
+
+    if (m_pVehicleName == NULL)
+    {
+        m_VehicleState = ZONE_OFF;
+        m_VehicleNameTimer = 0;
+        m_VehicleFadeTimer = 0;
+        m_pLastVehicleName = NULL;
+    }
+    else
+    {
+        // a vehicle name coming up fades the zone name out
+        if (m_pVehicleName != m_pLastVehicleName)
+        {
+            switch (m_VehicleState)
+            {
+            case ZONE_OFF:
+                m_VehicleState = ZONE_FADEIN;
+                m_VehicleNameTimer = 0;
+                m_VehicleFadeTimer = 0;
+                m_pVehicleNameToPrint = m_pVehicleName;
+
+                if (m_ZoneState == ZONE_ON || m_ZoneState == ZONE_FADEIN)
+                    m_ZoneState = ZONE_FADEOUT;
+                break;
+            case ZONE_ON:
+            case ZONE_FADEIN:
+            case ZONE_FADEOUT:
+            case ZONE_FADEOUT_NEW_WAITING:
+                m_VehicleState = ZONE_FADEOUT_NEW_WAITING;
+                m_VehicleNameTimer = 0;
+                break;
+            }
+
+            m_pLastVehicleName = m_pVehicleName;
+        }
+
+        if (m_VehicleState != ZONE_OFF)
+        {
+            switch (m_VehicleState)
+            {
+            case ZONE_FADEIN:
+                m_VehicleFadeTimer += CTimer::GetTimeElapsedInMilliseconds();
+
+                if (m_VehicleFadeTimer > 1000.0f)
+                {
+                    m_VehicleFadeTimer = 1000;
+                    m_VehicleState = ZONE_ON;
+                }
+
+                VehicleNameTextAlpha = 255.0f * (m_VehicleFadeTimer / 1000.0f);
+                break;
+            case ZONE_FADEOUT:
+                m_VehicleFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
+
+                if (m_VehicleFadeTimer < 0)
+                {
+                    m_VehicleFadeTimer = 0;
+                    m_VehicleState = ZONE_OFF;
+                }
+
+                VehicleNameTextAlpha = 255.0f * (m_VehicleFadeTimer / 1000.0f);
+                break;
+            case ZONE_FADEOUT_NEW_WAITING:
+                m_VehicleFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
+
+                if (m_VehicleFadeTimer < 0)
+                {
+                    m_VehicleFadeTimer = 0;
+                    m_VehicleNameTimer = 0;
+                    m_VehicleState = ZONE_FADEIN;
+                    m_pVehicleNameToPrint = m_pLastVehicleName;
+                }
+
+                VehicleNameTextAlpha = 255.0f * (m_VehicleFadeTimer / 1000.0f);
+                break;
+            case ZONE_ON:
+                if (m_VehicleNameTimer > 3000.0f)
+                {
+                    m_VehicleState = ZONE_FADEOUT;
+                    m_VehicleFadeTimer = 1000;
+                }
+
+                VehicleNameTextAlpha = 255.0f;
+                break;
+            }
+
+            if (!m_Message[0])
+            {
+                m_VehicleNameTimer += CTimer::GetTimeElapsedInMilliseconds();
+
+                CFont::SetProportional(true);
+                CFont::SetBackground(false, false);
+                CFont::SetScaleLang(RsGlobal.screenWidth / 640.0f, HUD_Y(1.5f));
+                CFont::SetOrientation(FO_RIGHT);
+                CFont::SetRightJustifyWrap(0.0f);
+                CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+                CFont::SetEdge(2);
+                CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, VehicleNameTextAlpha));
+                CFont::SetDropColor(CRGBA(0, 0, 0, VehicleNameTextAlpha));
+
+                if (CTheScripts::bDisplayHud)
+                    CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), RsGlobal.screenHeight - HUD_Y(104.0f),
+                                       m_pVehicleNameToPrint);
+
+                CFont::SetSlant(0.0f);
+            }
+        }
+    }
+}
+
+void CHud::DrawAreaName()
+{
+    if (m_pZoneName)
+    {
+        // A new name: fade it in, or first fade out the one on screen (ZONE_FADEOUT_NEW_WAITING, which then shows
+        // m_pLastZoneName, the new one). A zone name coming up fades the vehicle name out.
+        if (m_pZoneName != m_pLastZoneName)
+        {
+            switch (m_ZoneState)
+            {
+            case ZONE_OFF:
+                if ((!CTheScripts::bPlayerIsOffTheMap && CTheScripts::bDisplayHud) ||
+                    CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
+                {
+                    m_ZoneState = ZONE_FADEIN;
+                    m_ZoneNameTimer = 0;
+                    m_ZoneFadeTimer = 0;
+                    m_ZoneToPrint = m_pZoneName;
+
+                    if (m_VehicleState == ZONE_ON || m_VehicleState == ZONE_FADEIN)
+                        m_VehicleState = ZONE_FADEOUT;
+                }
+                break;
+            case ZONE_ON:
+                m_ZoneState = ZONE_FADEOUT_NEW_WAITING;
+                m_ZoneNameTimer = 0;
+                break;
+            case ZONE_FADEIN:
+                m_ZoneState = ZONE_FADEOUT_NEW_WAITING;
+                m_ZoneNameTimer = 0;
+                break;
+            case ZONE_FADEOUT:
+                m_ZoneState = ZONE_FADEOUT_NEW_WAITING;
+                m_ZoneNameTimer = 0;
+                break;
+            case ZONE_FADEOUT_NEW_WAITING:
+                m_ZoneNameTimer = 0;
+                break;
+            }
+
+            m_pLastZoneName = m_pZoneName;
+        }
+
+        float ZoneTextAlpha = 255.0f;
+
+        // One second to fade in, three seconds shown (m_ZoneNameTimer only runs while the name is drawn), one second to
+        // fade out. The fades wait while the camera fades, a black screen hides the name, and a message or a big
+        // title or wasted message on screen fades it out.
+        if (m_ZoneState != ZONE_OFF)
+        {
+            switch (m_ZoneState)
+            {
+            case ZONE_FADEIN:
+                if (!TheCamera.GetFading() && TheCamera.GetFadeStage() != 2)
+                    m_ZoneFadeTimer += CTimer::GetTimeElapsedInMilliseconds();
+
+                if (m_ZoneFadeTimer > 1000.0f)
+                {
+                    m_ZoneFadeTimer = 1000;
+                    m_ZoneState = ZONE_ON;
+                }
+
+                if (TheCamera.GetFadeStage() == 2)
+                {
+                    ZoneTextAlpha = 255.0f;
+                    m_ZoneState = ZONE_FADEOUT;
+                    m_ZoneFadeTimer = 1000;
+                }
+                else
+                    ZoneTextAlpha = 255.0f * (m_ZoneFadeTimer / 1000.0f);
+                break;
+            case ZONE_FADEOUT:
+                if (!TheCamera.GetFading() && TheCamera.GetFadeStage() != 2)
+                    m_ZoneFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
+
+                if (m_ZoneFadeTimer < 0.0f)
+                {
+                    m_ZoneFadeTimer = 0;
+                    m_ZoneState = ZONE_OFF;
+                }
+
+                if (TheCamera.GetFadeStage() == 2)
+                {
+                    m_ZoneFadeTimer = 1000;
+                    ZoneTextAlpha = 255.0f;
+                }
+                else
+                    ZoneTextAlpha = 255.0f * (m_ZoneFadeTimer / 1000.0f);
+                break;
+            case ZONE_FADEOUT_NEW_WAITING:
+                m_ZoneFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
+
+                if (m_ZoneFadeTimer < 0.0f)
+                {
+                    m_ZoneFadeTimer = 0;
+                    m_ZoneState = ZONE_FADEIN;
+                    m_ZoneToPrint = m_pLastZoneName;
+                }
+
+                ZoneTextAlpha = 255.0f * (m_ZoneFadeTimer / 1000.0f);
+                break;
+            case ZONE_ON:
+                ZoneTextAlpha = 255.0f;
+                m_ZoneFadeTimer = 1000;
+
+                if (m_ZoneNameTimer > 3000.0f)
+                {
+                    m_ZoneState = ZONE_FADEOUT;
+                    m_ZoneFadeTimer = 1000;
+                }
+                break;
+            }
+
+            if (!m_Message[0] && BigMessageInUse[1] == 0.0f && BigMessageInUse[2] == 0.0f)
+            {
+                m_ZoneNameTimer += CTimer::GetTimeElapsedInMilliseconds();
+
+                CFont::SetProportional(true);
+                CFont::SetBackground(false, false);
+                CFont::SetScaleLang(HUD_X(1.2f), HUD_Y(1.9f));
+                CFont::SetEdge(2);
+                CFont::SetOrientation(FO_RIGHT);
+                CFont::SetRightJustifyWrap(HUD_X(180.0f));
+                CFont::SetDropColor(CRGBA(0, 0, 0, ZoneTextAlpha));
+                CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+
+                if (CGangWars::bGangWarsActive && CPopCycle::m_pCurrZoneInfo && CPopCycle::m_pCurrZoneInfo->RadarRed &&
+                    CPopCycle::m_pCurrZoneInfo->RadarGreen && CPopCycle::m_pCurrZoneInfo->RadarBlue)
+                    CFont::SetColor(CRGBA(CPopCycle::m_pCurrZoneInfo->RadarRed, CPopCycle::m_pCurrZoneInfo->RadarGreen,
+                                          CPopCycle::m_pCurrZoneInfo->RadarBlue, ZoneTextAlpha));
+                else
+                    CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_LIGHTBLUE, ZoneTextAlpha));
+
+                CFont::PrintStringFromBottom(RsGlobal.screenWidth - HUD_X(32.0f),
+                                             RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f), m_ZoneToPrint);
+                CFont::SetSlant(0.0f);
+            }
+            else
+                m_ZoneState = ZONE_FADEOUT;
+        }
     }
 }

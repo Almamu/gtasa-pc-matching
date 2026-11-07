@@ -204,6 +204,7 @@ public:
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void DrawBordersForWideScreen();
     Int32 GetFadeStage();
+    bool GetFading();
     void ProcessMusicFade();
     void RenderMotionBlur();
     void SetMotionBlurAlpha(Int32 Alpha);
