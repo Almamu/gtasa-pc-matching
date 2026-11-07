@@ -245,6 +245,7 @@ public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
     void SetWasStanding(bool bWasStanding) { m_nPedFlags.bWasStanding = bWasStanding; }
+    void KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims);
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
