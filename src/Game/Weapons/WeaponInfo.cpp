@@ -1,6 +1,8 @@
 #include <string.h>
 #include "WeaponInfo.h"
 
+// The original's class has an inline destructor too, as WeaponInfo_Init hands one to __vector_constructor. Declaring it here
+// makes a destructor call at exit of this definition, and that fails the link, so 743c40 stays in asm
 CWeaponInfo aWeaponInfo[80];
 
 tAnimAimOffsets CWeaponInfo::ms_aWeaponAimOffsets[21];

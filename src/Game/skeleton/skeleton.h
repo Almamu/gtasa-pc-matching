@@ -1,10 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-// RenderWare's basic types, until its headers are in src/.
-typedef int RwInt32;
-typedef RwInt32 RwBool;
-typedef unsigned int RwUInt32;
+#include <rwcore.h>
 
 enum RsInputDeviceType
 {
@@ -65,6 +62,69 @@ enum RsEvent
 };
 
 typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void *);
+
+enum RsKeyCodes
+{
+    rsESC = 1000,
+    rsF1,
+    rsF2,
+    rsF3,
+    rsF4,
+    rsF5,
+    rsF6,
+    rsF7,
+    rsF8,
+    rsF9,
+    rsF10,
+    rsF11,
+    rsF12,
+    rsINS,
+    rsDEL,
+    rsHOME,
+    rsEND,
+    rsPGUP,
+    rsPGDN,
+    rsUP,
+    rsDOWN,
+    rsLEFT,
+    rsRIGHT,
+    rsNUMPAD_FRW_SLASH,
+    rsNUMPAD_STAR,
+    rsNUMPAD_PLUS_SIGN,
+    rsNUMPAD_MINUS,
+    rsNUMPAD_DOT,
+    rsNUMPAD_ONE,
+    rsNUMPAD_TWO,
+    rsNUMPAD_THREE,
+    rsNUMPAD_FOUR,
+    rsNUMPAD_FIVE,
+    rsNUMLOCK,
+    rsNUMPAD_SIX,
+    rsNUMPAD_SEVEN,
+    rsNUMPAD_EIGHT,
+    rsNUMPAD_NINE,
+    rsNUMPAD_ZERO,
+    rsNUMPAD_ENTER,
+    rsSCROLL_LOCK,
+    rsPAUSE_BREAK,
+    rsBACKSP,
+    rsTAB,
+    rsCAPSLK,
+    rsENTER,
+    rsLSHIFT,
+    rsRSHIFT,
+    rsSHIFT,
+    rsLCTRL,
+    rsRCTRL,
+    rsLALT,
+    rsRALT,
+    rsLEFT_WINDOW_KEY,
+    rsRIGHT_WINDOW_KEY,
+    rsRIGHT_CLICK_MENU,
+    rsNULL,
+};
+
+RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown);
 
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RwUInt32 RsTimer();

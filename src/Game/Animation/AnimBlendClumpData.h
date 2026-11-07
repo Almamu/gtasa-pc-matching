@@ -3,6 +3,7 @@
 
 #include <rwcore.h>
 #include <rpworld.h>
+#include "List.h"
 #include "../Core/dma.h"
 
 struct RpHAnimBlendInterpFrame;
@@ -28,10 +29,21 @@ struct AnimBlendFrameData
 
 class CAnimBlendClumpData
 {
-    char pad0[0x14];
+    ListLink m_list;
+    union
+    {
+        int32 m_numFrames;
+        int32 m_numBones;
+    };
+    float *m_pExtractedVelocity;
+    AnimBlendFrameData *m_pFrameDataArray;
 
 public:
     // FAKEMATCH (#533): no exception handling around the new in RpAnimBlendAllocateData, which also matches with /GX-
     CAnimBlendClumpData() throw();
     ~CAnimBlendClumpData();
+    void SetNumberOfBones(int32 num);
+    void ForAllFrames(AnimBlendFrameCallback cb, void *pData);
+    void LoadFramesIntoSPR();
+    void ForAllFramesInSPR(AnimBlendFrameCallback cb, void *pData, uint32 addr);
 };
