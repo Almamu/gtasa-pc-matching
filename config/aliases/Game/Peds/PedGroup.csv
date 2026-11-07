@@ -1,0 +1,7 @@
+name,label
+?Flush@CPedGroup@@QAEXXZ,sub_5fb790
+?RemoveMember@CPedGroupMembership@@QAEXH@Z,_ZN19CPedGroupMembership12RemoveMemberEi
+?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_bIsPlayerOnAMission@CPedGroups@@2_NA,_ZN10CPedGroups22ms_bIsPlayerOnAMissionE
+?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
+?ms_iNoOfPlayerKills@CPedGroups@@2HA,_ZN10CPedGroups19ms_iNoOfPlayerKillsE

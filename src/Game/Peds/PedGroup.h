@@ -25,6 +25,10 @@ private:
     CPed *m_pMembers[MAX_NUM_MEMBERS];
     float m_fMaxSeparation;
 public:
+    void Flush();
+    void RemoveMember(const int iSlot);
+    bool IsFollower(const CPed *pFollower) const;
+    int CountMembersExcludingLeader() const;
     void SetLeader(CPed *pLeader);
     CPed *GetLeader() const;
     CPed *GetMember(const int iMember) const;
@@ -54,6 +58,7 @@ private:
     uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
 public:
     void Process();
+    void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
@@ -68,6 +73,14 @@ public:
     };
     static bool8 ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
+    static bool ms_bIsPlayerOnAMission;
+    static int ms_iNoOfPlayerKills;
+    static int32 AddGroup();
+    static void RemoveGroup(const int iGroupID);
+    static void RegisterKillByPlayer();
+    static void CleanUpForShutDown();
+    static bool IsGroupLeader(CPed *pPed);
+    static int32 GetGroupId(CPedGroup *pPedGroup);
     static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
     static bool IsInPlayersGroup(const CPed *pPed);
