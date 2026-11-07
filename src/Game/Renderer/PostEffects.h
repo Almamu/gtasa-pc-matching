@@ -8,4 +8,5 @@ class CPostEffects
 public:
     static RwRGBAReal m_fInfraredVisionHeatObjectCol;
     static bool IsVisionFXActive();
+    static void DoScreenModeDependentInitializations();
 };

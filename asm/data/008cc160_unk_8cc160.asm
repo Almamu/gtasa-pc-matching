@@ -1441,7 +1441,7 @@ public unk_8d2bd2
 public unk_8d2bd4
 public _ZN19CGenericGameStorage15ms_BlockTagNameE
 public _ZN19CGenericGameStorage10ms_FilePosE
-public aThisFileIsNotV
+public TopLineEmptyFile
 public _KeysNormal
 public _KeysShifted
 public _Xaxis
@@ -5784,7 +5784,7 @@ _ZN19CGenericGameStorage15ms_BlockTagNameE:
 db 042h,04Ch,04Fh,043h,04Bh,00h,00h,00h
 _ZN19CGenericGameStorage10ms_FilePosE:
 db 00h,0C8h,00h,00h
-aThisFileIsNotV:
+TopLineEmptyFile:
 db 054h,048h,049h,053h,020h,046h,049h,04Ch,045h,020h,049h,053h,020h,04Eh,04Fh,054h
 db 020h,056h,041h,04Ch,049h,044h,020h,059h,045h,054h,00h,00h
 _KeysNormal:

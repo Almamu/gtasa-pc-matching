@@ -49,6 +49,8 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static bool m_bEnableMouseSteering;
+    static bool m_bEnableMouseFlying;
     static void Shutdown();
     uint8 _pad138[0x24c];  // 0x138: not declared yet
     tHandlingData *pHandling;  // 0x384

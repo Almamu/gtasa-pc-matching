@@ -18,6 +18,17 @@ public:
     RwV2d m_AmountMoved;
 };
 
+// MousePointerStateHelper is at 0xba6744: PC's code reads and writes m_bUpAndDownInverted (labelled _mouseInvertY) directly
+class CMousePointerStateHelper
+{
+public:
+    bool m_bLeftAndRightInverted;
+    bool m_bUpAndDownInverted;
+    CMouseControllerState GetMouseSetUp();
+};
+
+extern CMousePointerStateHelper MousePointerStateHelper;
+
 class CControllerState
 {
 public:

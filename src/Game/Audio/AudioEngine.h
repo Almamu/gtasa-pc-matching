@@ -25,6 +25,7 @@ public:
     void SetBassEnhanceOnOff(uint8 bOn);
     void SetRadioAutoRetuneOnOff(uint8 bOn);
     void InitialiseRadioStationID(int8 nStationID);
+    void RetuneRadio(Int8 Station);
     void ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
     void StartRadio(Int8 Station, Int8 BassSetting);
     void StopRadio(tVehicleAudioSettings *pSettings, Bool8 bForceStop);

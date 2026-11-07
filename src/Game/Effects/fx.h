@@ -37,6 +37,7 @@ public:
     void AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity,
                    float sparkSpread, float lifeMult);
     FxQuality_e GetFxQuality();
+    void SetFxQuality(FxQuality_e fxQuality);
 };
 
 extern Fx_c g_fx;
