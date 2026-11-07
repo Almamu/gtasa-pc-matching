@@ -1,8 +1,12 @@
+#include <float.h>
 #include "TaskGoTo.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"
+#include "TaskCollisionResponse.h"
+#include "TaskGangs.h"
 #include "TaskManager.h"
+#include "../Control/Route.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
@@ -11,10 +15,12 @@
 #include "../Event/Events.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
 // CTaskSimpleGunControl's firing tasks (Android's eFiringTasks)
@@ -25,6 +31,9 @@ enum
 };
 
 const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
+
+// the squared speed below which a vehicle counts as stopped
+const float g_VehicleAtRestSqr = 0.015625f;
 
 // = CMaths::Cos(PI / 8.0f), the cosine of 22.5 degrees: set by a static initializer, so it can't be defined here yet
 extern const float g_PedIkDiffDot;
@@ -648,4 +657,511 @@ CTask *CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed 
         p->SetMoveState(m_iMoveState);
     }
     return m_pSubTask;
+}
+
+const float CTaskComplexFollowPointRoute::ms_fTargetRadius = 0.5f;
+const float CTaskComplexFollowPointRoute::ms_fSlowDownDistance = 5.0f;
+
+CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(const int iMoveState, const CPointRoute &route,
+                                                           const int iMode, const float fTargetRadius,
+                                                           const float fSlowDownDistance,
+                                                           const bool bMustOvershootTarget, const bool bUseBlending,
+                                                           const bool bStandStillAfterMove)
+    : m_iMode(iMode),
+      m_iMoveState(iMoveState)
+{
+    m_bMustOvershootTarget = bMustOvershootTarget;
+    m_bStandStillAfterMove = bStandStillAfterMove;
+    m_bUseBlending = bUseBlending;
+    if (m_bUseBlending)
+    {
+        m_bSlowingDown = false;
+        m_bSpeedingUp = false;
+        m_SpeedDecreaseDistance = 0.0f;
+        m_SpeedIncreaseDistance = 0.0f;
+        m_SpeedDecreaseAmt = 0.0f;
+        m_SpeedIncreaseAmt = 0.0f;
+    }
+    m_pRoute = new CPointRoute;
+    SetRoute(route, fTargetRadius, fSlowDownDistance, true);
+}
+
+CTaskComplexFollowPointRoute::~CTaskComplexFollowPointRoute()
+{
+    if (m_pRoute)
+        delete m_pRoute;
+}
+
+bool CTaskComplexFollowPointRoute::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (pEvent && m_iProgress + 1 < m_pRoute->GetSize())
+    {
+        const CVehicle *pVehicle;
+        CTaskSimpleGoTo *gotoTask = NULL;
+        switch (pEvent->GetEventType())
+        {
+        case CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE:
+            pVehicle = ((const CEventPotentialWalkIntoVehicle *)pEvent)->GetThreatVehicle();
+            break;
+        case CEventTypes::EVENT_VEHICLE_COLLISION:
+            pVehicle = ((const CEventVehicleCollision *)pEvent)->GetVehicle();
+            break;
+        default:
+            pVehicle = NULL;
+            break;
+        }
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE:
+        case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+            gotoTask = (CTaskSimpleGoTo *)m_pSubTask;
+            break;
+        }
+        if (gotoTask && pVehicle && ((CVehicle *)pVehicle)->m_vecMoveSpeed.MagnitudeSqr() < g_VehicleAtRestSqr &&
+            CPedGeometryAnalyser::IsEntityBlockingTarget((CEntity *)pVehicle, gotoTask->GetTarget(),
+                                                         gotoTask->GetTargetRadius()))
+            gotoTask->SetTargetRadius((pPed->GetPosition() - pVehicle->GetPosition()).Magnitude2D());
+    }
+    if (iPriority == ABORT_PRIORITY_LEISURE)
+        m_pRoute->Clear();
+    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+}
+
+int CTaskComplexFollowPointRoute::GetSubTaskType()
+{
+    int iSubTaskType = CTaskTypes::TASK_NONE;
+    if (m_pRoute->GetSize() == 0)
+        iSubTaskType = CTaskTypes::TASK_FINISHED;
+    else if (m_iProgress + 1 < m_pRoute->GetSize())
+        iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
+    else if (m_iProgress + 1 == m_pRoute->GetSize())
+    {
+        if (m_bStandStillAfterMove)
+            iSubTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL;
+        else
+            iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
+    }
+    else if (m_iProgress == m_pRoute->GetSize())
+    {
+        m_iRouteTraversals++;
+        switch (m_iMode)
+        {
+        case TICKET_SINGLE:
+            iSubTaskType = CTaskTypes::TASK_FINISHED;
+            if (m_bUseBlending)
+            {
+                m_bWillSlowDown = false;
+                m_bSlowingDown = false;
+                m_bSpeedingUp = false;
+            }
+            break;
+        case TICKET_RETURN:
+            if (m_iRouteTraversals == 1)
+            {
+                m_pRoute->Reverse();
+                m_iProgress = 0;
+                iSubTaskType = GetSubTaskType();
+            }
+            else
+                iSubTaskType = CTaskTypes::TASK_FINISHED;
+            break;
+        case TICKET_SEASON:
+            m_pRoute->Reverse();
+            m_iProgress = 0;
+            iSubTaskType = GetSubTaskType();
+            break;
+        case TICKET_LOOP:
+            m_iProgress = 0;
+            iSubTaskType = GetSubTaskType();
+            break;
+        }
+    }
+    return iSubTaskType;
+}
+
+CTask *CTaskComplexFollowPointRoute::CreateSubTask(const int iTaskType, CPed *pPed)
+{
+    CTask *p = NULL;
+    switch (iTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        p = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        p = new CTaskSimpleGoToPoint(m_iMoveState, m_pRoute->Get(m_iProgress), CTaskSimpleGoTo::ms_fTargetRadius, false,
+                                     m_bMustOvershootTarget);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE:
+        p = new CTaskSimpleGoToPointFine(CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState),
+                                         m_pRoute->Get(m_iProgress), CTaskSimpleGoTo::ms_fTargetRadius, NULL);
+        if (m_bSlowingDown && m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
+            ((CTaskSimpleGoTo *)p)->SetTargetSideFlags(((CTaskSimpleGoTo *)m_pSubTask)->GetTargetSideFlags());
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+    {
+        float fSlowDownDistance = m_fSlowDownDistance;
+        switch (m_iMode)
+        {
+        case TICKET_RETURN:
+            if (m_iRouteTraversals == 0)
+                fSlowDownDistance = 0.0f;
+            break;
+        case TICKET_SEASON:
+            fSlowDownDistance = 0.0f;
+            break;
+        case TICKET_LOOP:
+            fSlowDownDistance = 0.0f;
+            break;
+        }
+        bool bStopExactly = false;
+        if (GetParent() && GetParent()->GetTaskType() == CTaskTypes::TASK_COMPLEX_WALK_ROUND_CAR &&
+            ((CTaskComplexWalkRoundCar *)GetParent())->GoingForDoor())
+            bStopExactly = true;
+        p = new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_pRoute->Get(m_iProgress), m_fTargetRadius,
+                                                   fSlowDownDistance, false, bStopExactly);
+        break;
+    }
+    case CTaskTypes::TASK_NONE:
+        p = new CTaskSimpleNone();
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        p = new CTaskSimpleStandStill(CTaskSimpleStandStill::ms_iStandStillTime, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
+}
+
+#ifdef NONMATCHING
+// The original places the shared `return NULL` right after the TASK_FINISHED test, where cl puts it after the
+// bInVehicle test (38 bytes of layout, the code is otherwise the same). Early returns, nested ifs, an else-if chain with
+// one exit and a ternary all gave this layout.
+CTask *CTaskComplexFollowPointRoute::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_FINISHED)
+        return NULL;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+    {
+        if (pPed->m_nPedFlags.bInVehicle)
+            return NULL;
+        return CreateFirstSubTask(pPed);
+    }
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_NONE)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && m_iProgress + 1 == m_pRoute->GetSize() &&
+        !m_bStandStillAfterMove)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    m_iProgress++;
+    int iSubTaskType = GetSubTaskType();
+    if (m_bUseBlending)
+        iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
+    return CreateSubTask(iSubTaskType, pPed);
+}
+#endif
+
+int CTaskComplexFollowPointRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
+{
+    m_bWillSlowDown = false;
+    m_SpeedIncreaseAmt = m_SpeedDecreaseAmt;
+    if (m_iMoveState > PEDMOVE_WALK)
+    {
+        int index = m_iProgress;
+        if (index >= m_pRoute->GetSize())
+            index = m_pRoute->GetSize() - 1;
+        if (index < 0)
+            return iSubTaskType;
+        CVector vec_to_current;
+        vec_to_current = m_pRoute->Get(index) - GetLastWaypoint(pPed);
+        vec_to_current.z = 0.0f;
+        vec_to_current.Normalise();
+        CVector vec_to_next = GetNextWaypoint(pPed) - m_pRoute->Get(index);
+        vec_to_next.z = 0.0f;
+        vec_to_next.Normalise();
+        float dot = DotProduct(vec_to_current, vec_to_next);
+        if (dot < 0.707f)
+        {
+            float amt = (dot + 1.0f) / -1.707f + 1.0f;
+            if (amt < 0.0f)
+                amt = 0.0f;
+            else if (amt > 1.0f)
+                amt = 1.0f;
+            if (m_iMoveState == PEDMOVE_SPRINT)
+            {
+                amt *= 3.0f;
+                m_SpeedDecreaseDistance = 5.0f;
+                m_SpeedIncreaseDistance = 5.0f;
+            }
+            else
+            {
+                amt *= 1.5f;
+                m_SpeedDecreaseDistance = 4.0f;
+                m_SpeedIncreaseDistance = 4.0f;
+            }
+            m_SpeedDecreaseAmt = amt;
+            m_bWillSlowDown = true;
+        }
+        else
+            m_bWillSlowDown = false;
+    }
+    if (m_bSlowingDown && (iSubTaskType == CTaskTypes::TASK_SIMPLE_GO_TO_POINT ||
+                           iSubTaskType == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL))
+    {
+        m_bSlowingDown = false;
+        m_bSpeedingUp = true;
+        iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE;
+    }
+    else
+    {
+        m_bSlowingDown = false;
+        m_bSpeedingUp = false;
+    }
+    return iSubTaskType;
+}
+
+#ifdef NONMATCHING
+// The first loop's dot product sums its products z, x, y where the original sums z, y, x (547 bytes from there on,
+// as the frame differs too). Written out as w.x * vDiff.x + w.y * vDiff.y + w.z * vDiff.z the dot product matches,
+// but then w.Magnitude()'s squares come out x and y swapped (4 bytes); no order of them written out fixed both.
+CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
+{
+    m_bNewRoute = false;
+    if (m_bUseBlending)
+    {
+        m_SpeedDecreaseDistance = 0.0f;
+        m_SpeedIncreaseDistance = 0.0f;
+        m_SpeedDecreaseAmt = 0.0f;
+        m_SpeedIncreaseAmt = 0.0f;
+    }
+    if (m_pRoute->GetSize() == 0)
+        return CreateSubTask(CTaskTypes::TASK_NONE, pPed);
+    else if (pPed->m_nPedFlags.bInVehicle)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    else
+    {
+        if (m_iMode != TICKET_SINGLE)
+        {
+            int iBestProgress = -1;
+            float fMinDist = FLT_MAX;
+            int i;
+            const CVector &vPos = pPed->GetPosition();
+            const int N = m_pRoute->GetSize();
+            for (i = 0; i < N; i++)
+            {
+                const int i0 = i % N;
+                const int i1 = (i + 1) % N;
+                const CVector &v0 = m_pRoute->Get(i0);
+                const CVector &v1 = m_pRoute->Get(i1);
+                CVector w;
+                w.FromSubtract(v1, v0);
+                const float l = w.Magnitude();
+                w.Normalise();
+                CVector vDiff;
+                vDiff.FromSubtract(vPos, v0);
+                const float t = DotProduct(vDiff, w);
+                if (t > 0.0f && t < l)
+                {
+                    CVector p = w;
+                    p *= t;
+                    p += v0;
+                    vDiff.FromSubtract(vPos, p);
+                    const float f2 = vDiff.MagnitudeSqr();
+                    if (f2 < fMinDist * fMinDist)
+                    {
+                        fMinDist = f2;
+                        iBestProgress = i1;
+                    }
+                }
+            }
+            fMinDist = FLT_MAX;
+            if (iBestProgress == -1)
+            {
+                for (i = 0; i < N; i++)
+                {
+                    CVector vDiff;
+                    vDiff.FromSubtract(vPos, m_pRoute->Get(i));
+                    const float f2 = vDiff.MagnitudeSqr();
+                    if (f2 < fMinDist * fMinDist)
+                    {
+                        fMinDist = f2;
+                        iBestProgress = i;
+                    }
+                }
+            }
+            m_iProgress = iBestProgress;
+        }
+        int iSubTaskType = GetSubTaskType();
+        if (m_bUseBlending)
+            iSubTaskType = CalcGoToTaskType(pPed, iSubTaskType);
+        return CreateSubTask(iSubTaskType, pPed);
+    }
+}
+
+#endif
+
+float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
+{
+    float sd2, d2, s, m;
+    if (slowing)
+    {
+        d2 = (m_pRoute->Get(m_iProgress) - ped->GetPosition()).MagnitudeSqr();
+        sd2 = m_SpeedDecreaseDistance * m_SpeedDecreaseDistance;
+    }
+    else
+    {
+        d2 = (ped->GetPosition() - GetLastWaypoint(ped)).MagnitudeSqr();
+        sd2 = m_SpeedIncreaseDistance * m_SpeedIncreaseDistance;
+    }
+    if (d2 < sd2)
+    {
+        s = d2 / sd2;
+        if (s < 0.0f)
+            s = 0.0f;
+        else if (s > 1.0f)
+            s = 1.0f;
+        // FAKEMATCH (no issue yet): two statements, as in one expression cl factors Cos(s * PI) * 0.5f + 0.5f into
+        // (Cos(s * PI) + 1.0f) * 0.5f, where the original multiplies and then adds
+        m = CMaths::Cos(s * PI) * 0.5f;
+        m += 0.5f;
+        if (slowing)
+            m *= m_SpeedDecreaseAmt;
+        else
+            m *= m_SpeedIncreaseAmt;
+        return CMaths::Max(CTaskSimpleGoToPointFine::BaseRatio(PEDMOVE_WALK),
+                           CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState) - m);
+    }
+    return -1.0f;
+}
+
+CVector CTaskComplexFollowPointRoute::GetLastWaypoint(CPed *ped)
+{
+    if (m_pRoute->GetSize() == 1)
+        return m_pRoute->Get(0);
+    switch (m_iMode)
+    {
+    case TICKET_SINGLE:
+    case TICKET_RETURN:
+    case TICKET_SEASON:
+    case TICKET_LOOP:
+        if (m_iProgress == 0)
+        {
+            if (m_iRouteTraversals > 0)
+                return m_pRoute->Get(m_pRoute->GetSize() - 1);
+            return ped->GetPosition();
+        }
+        return m_pRoute->Get(m_iProgress - 1);
+    }
+    return CVector(0.0f, 0.0f, 0.0f);
+}
+
+#ifdef NONMATCHING
+// Block layout: the original's TICKET_LOOP case joins its Get(0) to the size-1 return and its Get(m_iProgress + 1) to
+// the other modes' copy, where cl joins both of its returns to the size-1 copy (83 bytes with the != form, 98 as
+// here). Either order of the TICKET_LOOP test, >= in the other modes and either case first didn't change it.
+CVector CTaskComplexFollowPointRoute::GetNextWaypoint(CPed *ped)
+{
+    if (m_pRoute->GetSize() == 1)
+        return m_pRoute->Get(0);
+    switch (m_iMode)
+    {
+    case TICKET_SINGLE:
+    case TICKET_RETURN:
+    case TICKET_SEASON:
+        if (m_iProgress + 1 < m_pRoute->GetSize())
+            return m_pRoute->Get(m_iProgress + 1);
+        return m_pRoute->Get(m_iProgress - 1);
+    case TICKET_LOOP:
+        if (m_iProgress + 1 == m_pRoute->GetSize())
+            return m_pRoute->Get(0);
+        return m_pRoute->Get(m_iProgress + 1);
+    }
+    return CVector(0.0f, 0.0f, 0.0f);
+}
+#endif
+
+CTask *CTaskComplexFollowPointRoute::ControlSubTask(CPed *pPed)
+{
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+        return m_pSubTask;
+    if (pPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount)
+        return NULL;
+    if (m_pRoute->GetSize() <= 0)
+        return NULL;
+    if (m_bNewRoute)
+        return CreateFirstSubTask(pPed);
+    if (m_bUseBlending && m_pSubTask->GetTaskType() == CTaskTypes::TASK_NONE)
+    {
+        m_bWillSlowDown = false;
+        m_bSlowingDown = false;
+        m_bSpeedingUp = false;
+        return m_pSubTask;
+    }
+    if (m_bUseBlending)
+    {
+        float r;
+        if (m_bSlowingDown && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+        {
+            r = CalcBlendRatio(pPed, true);
+            if (r < 0.0f)
+                r = CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState);
+            ((CTaskSimpleGoToPointFine *)m_pSubTask)->SetMoveRatio(r);
+        }
+        else if (m_bSpeedingUp && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+        {
+            r = CalcBlendRatio(pPed, false);
+            if (r >= 0.0f)
+                ((CTaskSimpleGoToPointFine *)m_pSubTask)->SetMoveRatio(r);
+            else
+            {
+                m_bSpeedingUp = false;
+                ((CTaskSimpleGoToPointFine *)m_pSubTask)
+                    ->SetMoveRatio(CTaskSimpleGoToPointFine::BaseRatio((eMoveState)m_iMoveState));
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT, pPed);
+            }
+        }
+        if (m_bWillSlowDown && !m_bSlowingDown)
+        {
+            r = CalcBlendRatio(pPed, true);
+            if (r >= 0.0f)
+            {
+                m_bWillSlowDown = false;
+                m_bSlowingDown = true;
+                m_bSpeedingUp = false;
+                if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+                {
+                    CTask *gtpf = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE, pPed);
+                    ((CTaskSimpleGoToPointFine *)gtpf)->SetMoveRatio(r);
+                    return gtpf;
+                }
+                ((CTaskSimpleGoToPointFine *)m_pSubTask)->SetMoveRatio(r);
+            }
+        }
+    }
+    return m_pSubTask;
+}
+
+void CTaskComplexFollowPointRoute::SetRoute(const CPointRoute &route, const float fTargetRadius,
+                                            const float fSlowDownDistance, const bool bForce)
+{
+    if (bForce || *m_pRoute != route || m_fTargetRadius != fTargetRadius || m_fSlowDownDistance != fSlowDownDistance)
+    {
+        *m_pRoute = route;
+        m_fTargetRadius = fTargetRadius;
+        m_fSlowDownDistance = fSlowDownDistance;
+        m_iProgress = 0;
+        m_iRouteTraversals = 0;
+        m_bNewRoute = true;
+        if (m_bUseBlending)
+        {
+            m_SpeedDecreaseDistance = 0.0f;
+            m_SpeedIncreaseDistance = 0.0f;
+            m_SpeedDecreaseAmt = 0.0f;
+            m_SpeedIncreaseAmt = 0.0f;
+            m_bSlowingDown = false;
+            m_bSpeedingUp = true;
+        }
+    }
 }

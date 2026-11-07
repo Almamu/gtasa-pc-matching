@@ -9,7 +9,7 @@ extern sub_668fe0:near
 extern sub_669090:near
 extern sub_66e150:near
 extern unk_863a3c:byte
-public CTaskComplexMoveFollowPointRoute__m24
+public _ZN28CTaskComplexFollowPointRoute18CreateFirstSubTaskEP4CPed
 public loc_66e348
 public loc_66e36a
 public loc_66e390
@@ -31,7 +31,7 @@ public loc_66e6cb
 public loc_66e6d9
 public loc_66e6ef
 .text segment byte public use32 'CODE'
-CTaskComplexMoveFollowPointRoute__m24:
+_ZN28CTaskComplexFollowPointRoute18CreateFirstSubTaskEP4CPed:
 sub esp, 03Ch
 push ebx
 mov ebx, ecx

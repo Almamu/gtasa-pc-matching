@@ -29,3 +29,9 @@ class CTaskSimpleEvasiveDive
 public:
     static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
 };
+
+class CTaskComplexWalkRoundCar : public CTaskComplex
+{
+public:
+    const bool GoingForDoor() const;
+};
