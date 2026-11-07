@@ -18,6 +18,16 @@ public:
     float quatz;
     float quatw;
     int32 instanceIndex;
+    // aaf.flags
+    enum
+    {
+        FLAG_NONE,
+        FLAG_LOWPRIORITY,
+        FLAG_FULLMATRIX,
+        FLAG_UNDERWATER = 4,
+        FLAG_TUNNEL = 8,
+        FLAG_TUNNELTRANSITION = 16,
+    };
     union
     {
         int32 areaCodeAndFlags;
@@ -81,6 +91,9 @@ struct CIPLFileBinaryHeader
 class CFileLoader
 {
 public:
+    static char ms_line[512];
+
+    static RpClump *LoadAtomicFile2Return(const char *pFilename);
     static bool LoadAtomicFile(RwStream *pStream, uint32 index);
     static bool LoadClumpFile(RwStream *pStream, uint32 index);
     static bool StartLoadClumpFile(RwStream *pStream, uint32 index);

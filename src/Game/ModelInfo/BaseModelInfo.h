@@ -7,6 +7,7 @@
 
 class C2dEffect;
 class CAtomicModelInfo;
+class CBoundingBox;
 class CColModel;
 class CDamageAtomicModelInfo;
 class CLodAtomicModelInfo;
@@ -30,6 +31,7 @@ enum ModelInfoType
 #define MI_HAS_BEEN_PRERENDERED 0x1
 #define MI_DRAW_ADDITIVE 0x4
 #define MI_DONT_WRITE_ZBUFFER 0x8
+#define MI_DONT_CAST_SHADOWS 0x10
 #define MI_IS_LOD 0x20
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
@@ -59,6 +61,7 @@ public:
     void SetLodDistance(float dist) { m_lodDistance = dist; }
     uint32 GetDrawAdditive() { return m_flags & MI_DRAW_ADDITIVE; }
     uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
+    uint32 GetDontCastShadowsOn() { return m_flags & MI_DONT_CAST_SHADOWS; }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
     {
@@ -96,8 +99,10 @@ public:
     void DeleteCollisionModel();
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
+    CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
+    bool IsDynamic() { return m_dynamicIndex != -1; }
     int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
