@@ -21,4 +21,5 @@ public:
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
     static void RemoveTrianglePlanes(CCollisionData *pColData);
     static float DistToLine(const CVector *pLineStart, const CVector *pLineEnd, const CVector *pPoint);
+    static void SortOutCollisionAfterLoad();
 };

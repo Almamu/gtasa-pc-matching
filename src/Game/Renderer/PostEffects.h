@@ -24,6 +24,11 @@ public:
     static float m_fHeatHazeFXFadeSpeed;
     static float m_fHeatHazeFXInsideBuildingFadeSpeed;
     static bool IsVisionFXActive();
+    static void FilterFX_StoreAndSetDayNightBalance();
+    static void FilterFX_RestoreDayNightBalance();
+    static void NightVisionSetLights();
+    static void InfraredVisionSetLightsForDefaultObjects();
+    static void DoScreenModeDependentInitializations();
 
     static void Initialise();
     static void Close();
@@ -38,12 +43,10 @@ public:
     static void Render();
     static void ColourFilter(RwRGBA col1, RwRGBA col2);
     static void NightVision(RwRGBA colour);
-    static void NightVisionSetLights();
     static void InfraredVision(RwRGBA colour, RwRGBA colourMain);
     static void InfraredVisionSetLightsForHeatObjects();
     static void InfraredVisionStoreAndSetLightsForHeatObjects(CPed *pPed);
     static void InfraredVisionRestoreLightsForHeatObjects();
-    static void InfraredVisionSetLightsForDefaultObjects();
     static void HeatHazeFXInit();
     static void HeatHazeFX(float fIntensity, bool bAlphaMaskMode);
     static void Radiosity(Int32 intensityLimit, Int32 filterPasses, Int32 renderPasses, Int32 intensity);
@@ -51,14 +54,11 @@ public:
     static void CCTV();
     static void Fog();
     static void SpeedFX(float speed);
-    static void FilterFX_StoreAndSetDayNightBalance();
-    static void FilterFX_RestoreDayNightBalance();
     static void SetFilterMainColour(RwRaster *pRaster, RwRGBA colour);
     static void Grain(int32 strengthMask, bool update);
     static void UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
     static void UnderWaterRippleFadeToFX();
     static void Update();
-    static void DoScreenModeDependentInitializations();
     static void ImmediateModeFilterStuffInitialize();
     static void DrawQuad(RwReal xPos, RwReal yPos, RwReal xSize, RwReal ySize, RwUInt8 r, RwUInt8 g, RwUInt8 b,
                          RwUInt8 a, RwRaster *pRaster);

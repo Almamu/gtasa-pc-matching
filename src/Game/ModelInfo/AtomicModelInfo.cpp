@@ -11,10 +11,6 @@
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
-#ifdef NONMATCHING
-// One byte short and with the registers of two loads swapped: the original reads the geometry into eax and the plugin offset
-// into edx for the second count, and has eax then edx for the two vtable loads, where this has edx then eax. Tried without
-// change: no pGeom, two pGeom locals, the geometry through m_pRwObject, a plain + and the test of the anim file reversed.
 void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
 {
     RpGeometry *pGeom;
@@ -50,7 +46,6 @@ void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
 
     SetHasBeenPreRendered(true);
 }
-#endif
 
 void CAtomicModelInfo::Init()
 {

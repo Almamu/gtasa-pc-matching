@@ -101,6 +101,34 @@ public:
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
 };
 
+// 0x60 bytes
+class CTaskComplexFollowNodeRoute : public CTaskComplex
+{
+public:
+    static const float ms_fSlowDownDistance;
+    static const float ms_fFollowNodeThresholdHeightChange;
+protected:
+    CVector m_vTarget;  // 0xc
+    int m_iMoveState;  // 0x18
+    float m_fTargetRadius;  // 0x1c
+    float m_fSlowDownDistance;  // 0x20
+    float m_fFollowNodeThresholdHeightChange;  // 0x24
+    CNodeAddress m_startNode;  // 0x28
+    uint8 _pad2c[0x60 - 0x2c];  // 0x2c: not declared yet
+public:
+    CTaskComplexFollowNodeRoute(const int, const CVector &, const float, const float, const float, const bool,
+                                const int, const bool);
+    virtual ~CTaskComplexFollowNodeRoute();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual void StopTimer(const CEvent *pEvent);
+    void SetStartNode(const CNodeAddress &startNode) { m_startNode = startNode; }
+};
+
 class CTaskComplexWander : public CTaskComplex
 {
 public:

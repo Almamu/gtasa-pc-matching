@@ -5,7 +5,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7effb0,src/RenderWare/src/baframe.c,__rwFrameCloneAndLinkClones,nonmatching,160,c1,,,,
 7f0050,src/RenderWare/src/baframe.c,_rwFrameCloneRecurse,nonmatching,336,00,,,,
 7f01a0,src/RenderWare/src/baframe.c,__rwFramePurgeClone,nonmatching,112,8b,,,,
-7f0210,src/RenderWare/src/baframe.c,_rwSetHierarchyRoot,nonmatching,64,90,,,,
+7f0210,src/RenderWare/src/baframe.c,_rwSetHierarchyRoot,matching,64,90,,,,
 7f0250,src/RenderWare/src/baframe.c,_RwFrameCloneHierarchy,nonmatching,240,24,,,,
 7f0340,src/RenderWare/src/baframe.c,_RwFrameDirty,matching,32,90,,,,
 7f0360,src/RenderWare/src/baframe.c,__rwFrameInit,matching,176,90,,,,

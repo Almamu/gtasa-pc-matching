@@ -10,7 +10,7 @@ extern ??_7CTaskSimpleTogglePedThreatScanner@@6B@:byte
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern ?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z:near
-extern CEntity__getModellingMatrix:near
+extern _ZN7CEntity11GetRwMatrixEv:near
 extern CPhysical__AttachEntityToEntity:near
 extern CPickup__GetPickupCoords:near
 extern CTaskComplexDestroyCar__ctor:near
@@ -1165,7 +1165,7 @@ mov ecx, edi
 call dword ptr [eax + 01Ch]
 loc_494b3e:
 mov ecx, edi
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 test eax, eax
 je near ptr loc_494a54
 mov ecx, dword ptr ds:[unk_a43c94]
@@ -1268,7 +1268,7 @@ mov ecx, edi
 call dword ptr [edx + 01Ch]
 loc_494c7f:
 mov ecx, edi
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 test eax, eax
 je near ptr loc_494a54
 mov ecx, dword ptr ds:[unk_a43c88]

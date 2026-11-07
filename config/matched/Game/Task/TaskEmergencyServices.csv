@@ -1,0 +1,11 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6591d0,src/Game/Task/TaskEmergencyServices.cpp,??0CTaskComplexPresentIDToCop@@QAE@PAVCPed@@@Z,matching,96,90,843c00,32,cc,843c00
+659230,src/Game/Task/TaskEmergencyServices.cpp,?GetTaskType@CTaskComplexPresentIDToCop@@UBEHXZ,matching,16,90,,,,
+659240,src/Game/Task/TaskEmergencyServices.cpp,??1CTaskComplexPresentIDToCop@@UAE@XZ,matching,96,90,843c20,32,cc,843c20
+6592a0,src/Game/Task/TaskEmergencyServices.cpp,?ComputeTargetHeading@CTaskComplexPresentIDToCop@@ABEMABVCPed@@@Z,matching,112,90,,,,
+659b60,src/Game/Task/TaskEmergencyServices.cpp,?Clone@CTaskComplexPresentIDToCop@@UBEPAVCTask@@XZ,matching,96,90,843d90,32,cc,843d90
+65a0f0,src/Game/Task/TaskEmergencyServices.cpp,??_GCTaskComplexPresentIDToCop@@UAEPAXI@Z,matching,32,90,,,,
+65a110,src/Game/Task/TaskEmergencyServices.cpp,?CreateSubTask@CTaskComplexPresentIDToCop@@ABEPAVCTask@@HPBVCPed@@@Z,matching,272,90,843e60,32,90,843e60
+65afe0,src/Game/Task/TaskEmergencyServices.cpp,?CreateNextSubTask@CTaskComplexPresentIDToCop@@UAEPAVCTask@@PAVCPed@@@Z,matching,112,90,,,,
+65b050,src/Game/Task/TaskEmergencyServices.cpp,?CreateFirstSubTask@CTaskComplexPresentIDToCop@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
+65b070,src/Game/Task/TaskEmergencyServices.cpp,?ControlSubTask@CTaskComplexPresentIDToCop@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,

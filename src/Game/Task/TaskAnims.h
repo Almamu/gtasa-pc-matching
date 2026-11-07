@@ -203,6 +203,23 @@ public:
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
 {
 public:
-    CTaskSimpleHandsUp(const int iDuration);
+    CTaskSimpleHandsUp(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)142, 4.0f, -4.0f, iDuration,
+                                  CTaskTypes::TASK_SIMPLE_HANDS_UP, "HandsUp", false)
+    {
+    }
     virtual CTask *Clone() const;
+};
+
+// 0x20 bytes
+class CTaskSimpleScratchHead : public CTaskSimple
+{
+    uint8 _pad08[0x20 - 8];
+public:
+    CTaskSimpleScratchHead();
+    virtual ~CTaskSimpleScratchHead();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
 };

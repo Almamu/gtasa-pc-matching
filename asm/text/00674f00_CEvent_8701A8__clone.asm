@@ -7,10 +7,10 @@ extern _ZN6CEventC2Ev:near
 extern _ZN6CEventnwEj:near
 extern _eh_handler_674f00:near
 extern _vmt_CEvent_8701A8:byte
-public _CEvent_8701A8__clone
+public _ZNK21CEventInteriorUseInfo5CloneEv
 public loc_674f69
 .text segment byte public use32 'CODE'
-_CEvent_8701A8__clone:
+_ZNK21CEventInteriorUseInfo5CloneEv:
 push -1
 push offset _eh_handler_674f00
 mov eax, dword ptr fs:[0]

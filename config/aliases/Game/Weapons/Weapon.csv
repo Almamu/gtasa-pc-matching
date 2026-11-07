@@ -1,0 +1,12 @@
+name,label
+?GetWeaponSkill@CPed@@QAECW4eWeaponType@@@Z,_ZN4CPed14GetWeaponSkillE11eWeaponType
+?Initialise@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo10InitialiseEv
+?Initialise@CWeaponInfo@@SAXXZ,_ZN11CWeaponInfo10InitialiseEv
+?Shutdown@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo8ShutdownEv
+?Update@CBulletInfo@@SAXXZ,_ZN11CBulletInfo6UpdateEv
+?Update@CExplosion@@SAXXZ,_ZN10CExplosion6UpdateEv
+?Update@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo6UpdateEv
+?ms_PelletTestCol@CWeapon@@2VCColModel@@A,_ZN7CWeapon16ms_PelletTestColE
+?ms_bPhotographHasBeenTaken@CWeapon@@2_NA,_ZN7CWeapon26ms_bPhotographHasBeenTakenE
+?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

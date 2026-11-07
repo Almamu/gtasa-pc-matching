@@ -101,5 +101,7 @@ public:
 extern CText TheText;
 extern "C" char GxtErrorString[25];
 char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift);
+extern "C" char gGxtString[550];
+extern "C" char gGxtString2[550];
 char *GxtCharToAsciiForSaveLoad(char *pInString);
 void TextCopy(char *pOutStr, const char *pInStr);

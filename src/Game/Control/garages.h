@@ -243,4 +243,6 @@ public:
     static Int32 FindGarageForObject(CObject *pObject);
     static void StoreCarInNearestImpoundingGarage(CVehicle *pVeh);
     static void AllRespraysCloseOrOpen(bool bOpen);
+    static bool Save();
+    static bool Load();
 };
