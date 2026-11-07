@@ -1,3 +1,9 @@
+// FAKEMATCH (#802): declared ahead of the includes to fix the number the compiler gives it, as the registers of
+// FinishedPlayingScannerDialogue depend on that number modulo 64, by
+// docs/symptoms/2026-11-07-0510-a-global-address-and-a-constant-share-a-64-slot-order.md. The original would just have
+// included AudioEngine.h, and with this gone any header change can swap them again.
+extern "C" class CAudioEngine AudioEngine;
+
 #include "AEPoliceScannerAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
