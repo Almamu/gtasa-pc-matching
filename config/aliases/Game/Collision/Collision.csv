@@ -1,0 +1,10 @@
+name,label
+??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
+??K@YA?AVCVector@@ABV0@M@Z,_scaleVector
+?CalculateColPointInsideBox@@YAXABVCBox@@ABVCVector@@AAVCColPoint@@@Z,sub_411ec0
+?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
+?TheCamera@@3VCCamera@@A,TheCamera
+?ms_iProcessLineNumCrossings@CCollision@@2IA,unk_9655d0
+__real@00000000,fZero
+__real@3f451eb8,unk_858c10
+__real@3f800000,fOne
