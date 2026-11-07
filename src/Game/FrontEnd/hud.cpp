@@ -19,6 +19,10 @@
 #include "hud_colour.h"
 #include "../Renderer/font.h"
 #include "../RwStuff/TxdStore.h"
+#include "../RwStuff/handy.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Core/KeyGen.h"
+#include "../Renderer/Sprite.h"
 #include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -777,4 +781,217 @@ void CHud::Draw()
     DrawOddJobMessage(true);
     DrawSuccessFailedMessage();
     DrawBustedWastedMessage();
+}
+
+void CHud::DrawMissionTitle()
+{
+    if (m_BigMessage[1][0])
+    {
+        if (BigMessageInUse[1] == 0.0f)
+        {
+            BigMessageX[1] = -60.0f;
+            BigMessageInUse[1] = 1.0f;
+
+            m_ZoneState = ZONE_OFF;
+            m_ZoneFadeTimer = 0;
+
+            SetHelpMessage(NULL, true, false, false);
+        }
+        else
+        {
+            CFont::SetBackground(false, false);
+
+            CFont::SetProportional(true);
+
+            CFont::SetRightJustifyWrap(0.0f);
+            CFont::SetOrientation(FO_RIGHT);
+            CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+
+            CFont::SetScale(RsGlobal.screenWidth / 640.0f, HUD_Y(1.3f));
+
+            if (RsGlobal.screenWidth - 20 > BigMessageX[1])
+            {
+                BigMessageX[1] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                BigMessageAlpha[1] = 255.0f;
+            }
+            else
+            {
+                BigMessageInUse[1] += CTimer::ms_fTimeStep;
+
+                if (BigMessageInUse[1] >= 120.0f)
+                {
+                    BigMessageInUse[1] = 120.0f;
+                    BigMessageAlpha[1] -= CTimer::GetTimeElapsedInMilliseconds();
+                }
+
+                if (BigMessageAlpha[1] <= 0.0f)
+                {
+                    BigMessageAlpha[1] = 0.0f;
+                    m_BigMessage[1][0] = 0;
+                    BigMessageInUse[1] = 0.0f;
+                }
+            }
+
+            CFont::SetEdge(2);
+            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[1]));
+
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[1]));
+
+            CFont::PrintStringFromBottom(RsGlobal.screenWidth - HUD_X(20.0f), RsGlobal.screenHeight - HUD_Y(115.0f),
+                                         m_BigMessage[1]);
+            CFont::SetEdge(0);
+        }
+    }
+    else
+        BigMessageInUse[1] = 0.0f;
+}
+
+// The HUD items that fade (the wanted level, health lost, the money, the weapon), each with its own state and timers
+// (ZONE_* states): a change fades the item in over a second, it stays ten seconds, then fades out. ZONE_FORCE_ON keeps
+// the item on, untimed.
+float CHud::DrawFadeState(DRAW_FADE_STATE flag, int32 change)
+{
+    int32 state;
+    int32 timer, fadeTimer;
+    float alpha = 255.0f;
+
+    switch (flag)
+    {
+    case DS_WANTED:
+        state = m_WantedState;
+        timer = m_WantedTimer;
+        fadeTimer = m_WantedFadeTimer;
+        break;
+    case DS_ENERGY_LOST:
+        state = m_EnergyLostState;
+        timer = m_EnergyLostTimer;
+        fadeTimer = m_EnergyLostFadeTimer;
+        break;
+    case DS_DISPLAY_SCORE:
+        state = m_DisplayScoreState;
+        timer = m_DisplayScoreTimer;
+        fadeTimer = m_DisplayScoreFadeTimer;
+        break;
+    case DS_WEAPON:
+        state = m_WeaponState;
+        timer = m_WeaponTimer;
+        fadeTimer = m_WeaponFadeTimer;
+        break;
+    }
+
+    if (change)
+    {
+        switch (state)
+        {
+        case ZONE_OFF:
+            fadeTimer = 0;
+            // fall through
+        case ZONE_ON:
+        case ZONE_FADEOUT:
+            state = ZONE_FADEIN;
+            timer = 5;
+            break;
+        }
+    }
+
+    switch (state)
+    {
+    case ZONE_OFF:
+    case ZONE_FORCE_ON:
+        break;
+    default:
+        switch (state)
+        {
+        case ZONE_FADEIN:
+            fadeTimer += CTimer::GetTimeElapsedInMilliseconds();
+            if (fadeTimer > 1000.0f)
+            {
+                fadeTimer = 1000;
+                state = ZONE_ON;
+            }
+            alpha = 255.0f * (fadeTimer / 1000.0f);
+            break;
+        case ZONE_FADEOUT:
+            fadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            if (fadeTimer < 0.0f)
+            {
+                fadeTimer = 0;
+                state = ZONE_OFF;
+            }
+            alpha = 255.0f * (fadeTimer / 1000.0f);
+            break;
+        case ZONE_ON:
+            fadeTimer = 1000;
+            alpha = 255.0f;
+            if (timer > 10000.0f)
+            {
+                state = ZONE_FADEOUT;
+                fadeTimer = 3000;
+            }
+            break;
+        }
+        timer += CTimer::GetTimeElapsedInMilliseconds();
+        break;
+    }
+
+    switch (flag)
+    {
+    case DS_WANTED:
+        m_WantedState = state;
+        m_WantedTimer = timer;
+        m_WantedFadeTimer = fadeTimer;
+        break;
+    case DS_ENERGY_LOST:
+        m_EnergyLostState = state;
+        m_EnergyLostTimer = timer;
+        m_EnergyLostFadeTimer = fadeTimer;
+        break;
+    case DS_DISPLAY_SCORE:
+        m_DisplayScoreState = state;
+        m_DisplayScoreTimer = timer;
+        m_DisplayScoreFadeTimer = fadeTimer;
+        break;
+    case DS_WEAPON:
+        m_WeaponState = state;
+        m_WeaponTimer = timer;
+        m_WeaponFadeTimer = fadeTimer;
+        break;
+    }
+
+    return CMaths::Clamp(alpha, 0.0f, 255.0f);
+}
+
+void CHud::DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha)
+{
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
+
+    if (pWeaponInfo->m_modelId > 0)
+    {
+        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pWeaponInfo->m_modelId);
+        RwTexDictionary *pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
+
+        if (pTxd)
+        {
+            RwTexture *pTexture = RwTexDictionaryFindHashNamedTexture(
+                pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "ICON"));
+
+            if (pTexture)
+            {
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+
+                CSprite::RenderOneXLUSprite(x + HUD_X(47.0f) * 0.5f, y + HUD_Y(58.0f) * 0.5f, 1.0f,
+                                            HUD_X(47.0f) * 0.5f, HUD_Y(58.0f) * 0.5f, 255, 255, 255, 255, 1.0f, 255, 0,
+                                            0);
+
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+            }
+        }
+    }
+    else
+    {
+        Sprites[HUD_FIST].Draw(CRect(x, y, x + HUD_X(47.0f), y + HUD_Y(58.0f)), CRGBA(255, 255, 255, fAlpha));
+    }
 }

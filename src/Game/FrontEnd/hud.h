@@ -18,6 +18,14 @@ enum
     HUD_END,
 };
 
+typedef enum
+{
+    DS_WANTED,
+    DS_ENERGY_LOST,
+    DS_DISPLAY_SCORE,
+    DS_WEAPON,
+} DRAW_FADE_STATE;
+
 // CHud::m_ItemToFlash's items: names Android's, which says they're ours, not the original's (the DWARF has none)
 #define HUD_FLASH_ARMOUR 3
 #define HUD_FLASH_HEALTH 4
@@ -59,6 +67,7 @@ public:
     static void DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha);
 
     static void Draw();
+    static float DrawFadeState(DRAW_FADE_STATE flag, int32 change);
     static void DrawAfterFade();
     static void DrawCrossHairs();
     static void DrawAreaName();
