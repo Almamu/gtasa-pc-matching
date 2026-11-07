@@ -24,6 +24,7 @@ private:
     float m_fMaxSeparation;
 public:
     void SetLeader(CPed *pLeader);
+    bool IsMember(const CPed *pPed) const;
 };
 
 class CPedGroupIntelligence

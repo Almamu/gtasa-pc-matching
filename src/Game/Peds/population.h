@@ -11,6 +11,7 @@ public:
     static Int16 m_nNumPedsInGroup[57];
     static UInt32 m_TranslationArray[33][3];
     static Int32 CurrentWorldZone;
+    static Int32 m_AllRandomPedsThisType;
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
     static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone);
 };

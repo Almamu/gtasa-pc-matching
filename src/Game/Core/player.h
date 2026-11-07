@@ -12,7 +12,9 @@ class CWanted;
 class CPlayerPedData
 {
 public:
-    uint8 _pad00[0x38];  // 0x00: the members before m_PlayerGroup, not declared yet
+    uint8 _pad00[0x20];  // 0x00: not declared yet
+    int8 m_nChosenWeapon;  // 0x20
+    uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38
 };
 

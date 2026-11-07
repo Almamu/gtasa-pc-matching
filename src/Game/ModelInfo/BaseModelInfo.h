@@ -69,6 +69,7 @@ public:
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
+    int16 GetNumRefs() { return m_numRefs; }
     void AddRef();
     void RemoveRef();
     void SetTexDictionary(const char *pName);

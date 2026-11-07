@@ -52,4 +52,8 @@ public:
     CVehicleFlags m_nVehicleFlags;  // 0x428
     uint8 _pad42d[0x79];  // 0x42d: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
+    uint8 _pad4a8[0xec];  // 0x4a8: not declared yet
+    int32 m_vehicleType;  // 0x594
+    int32 GetVehicleAppearance() const;
+    bool IsLawEnforcementVehicle() const;
 };
