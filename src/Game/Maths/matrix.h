@@ -35,6 +35,11 @@ public:
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
     void SetRotateZOnly(float a);
+    void Attach(RwMatrix *pMat, bool bOwnMatrix);
+    void SetTranslate(float x, float y, float z);
+    void SetRotateY(float a);
+    void SetRotateZ(float a);
+    void Translate(const CVector &vec) { GetTranslate() += vec; }
 };
 
 CVector Multiply3x3(const CMatrix &m, const CVector &v);

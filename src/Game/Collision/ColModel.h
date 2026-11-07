@@ -9,6 +9,7 @@
 #include "CompressedFloat.h"
 
 class CColBox;
+class CColDisk;
 class CColLine;
 class CColSphere;
 class CColTriangle;
@@ -22,11 +23,23 @@ public:
     int16 m_nNoOfSpheres;  // 0x00
     int16 m_nNoOfBoxes;  // 0x02
     int16 m_nNoOfTriangles;  // 0x04
-    int8 m_nNoOfLines;  // 0x06
-    uint8 m_flags;  // 0x07
+    union
+    {
+        int8 m_nNoOfLines;  // 0x06
+        int8 m_nNoOfDisks;
+    };
+    union
+    {
+        uint8 m_flags;  // 0x07
+        uint8 m_useDisksNotLines : 1;
+    };
     CColSphere *m_pSphereArray;  // 0x08
     CColBox *m_pBoxArray;  // 0x0c
-    CColLine *m_pLineArray;  // 0x10
+    union
+    {
+        CColLine *m_pLineArray;  // 0x10
+        CColDisk *m_pDiskArray;
+    };
     CollisionVector *m_pTriCompressedVectorArray;  // 0x14
     CColTriangle *m_pTriangleArray;  // 0x18
     CColTrianglePlane *m_pTrianglePlaneArray;  // 0x1c
@@ -39,6 +52,8 @@ class CBoundingBox
     CSphere m_sphereBound;
 
 public:
+    CBox &GetBoundBox() { return m_boxBound; }
+    void SetBoundRadius(float r) { m_sphereBound.m_fRadius = r; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
