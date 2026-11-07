@@ -494,6 +494,8 @@ inline Int8 CTheScripts::ReadInt8FromScript(UInt8 *&PC)
     return OneByte;
 }
 
+extern Int32 ScriptParams[32];
+
 struct upsidedown_car_data
 {
     Int32 CarID;

@@ -7,6 +7,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Core/Pad.h"
+#include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -15,6 +16,7 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedType.h"
+#include "../Peds/copped.h"
 #include "../Peds/population.h"
 #include "../Renderer/Shadows.h"
 #include "../RwStuff/handy.h"
@@ -788,3 +790,158 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
         }
     }
 }
+
+#ifdef NONMATCHING
+// PC's has neither of Android's desert5 checks, and highlights the area with the script's address plus its program
+// counter. Up to the range checks it matches (with LatestCmpFlagResult cleared on each path, as the original stores it
+// there); then cl merges the 3D check's last compare with the 2D check's, where the original ends the 3D one with its
+// own je to the switch and a jmp to the failure
+void CRunningScript::LocateCharCommand(Int32 CurrCommand)
+{
+    CPed *pPed;
+    CVector CharPos;
+    float TargetX, TargetY, TargetZ;
+    float TargetWidth, TargetDepth, TargetHeight;
+    Bool8 LatestCmpFlagResult;
+    Bool8 Do3dCheck;
+    Bool8 IsWithinRange = FALSE;
+    Bool8 SkipRestOfCheck = FALSE;
+    Int32 HighlightArea;
+
+    switch (CurrCommand)
+    {
+    case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
+    case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
+    case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
+    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+        Do3dCheck = TRUE;
+        break;
+    default:
+        Do3dCheck = FALSE;
+        break;
+    }
+
+    if (Do3dCheck)
+        CollectParameters(8);
+    else
+        CollectParameters(6);
+
+    pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        CharPos = pPed->m_pMyVehicle->GetPosition();
+    else
+        CharPos = pPed->GetPosition();
+
+    switch (CurrCommand)
+    {
+    case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
+    case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
+    case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
+    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+        if (CTheScripts::IsPedStopped(pPed) == FALSE)
+        {
+            LatestCmpFlagResult = FALSE;
+            SkipRestOfCheck = TRUE;
+        }
+        break;
+    }
+
+    TargetX = *(float *)&ScriptParams[1];
+    TargetY = *(float *)&ScriptParams[2];
+
+    if (Do3dCheck)
+    {
+        TargetZ = *(float *)&ScriptParams[3];
+        TargetWidth = *(float *)&ScriptParams[4];
+        TargetDepth = *(float *)&ScriptParams[5];
+        TargetHeight = *(float *)&ScriptParams[6];
+        HighlightArea = ScriptParams[7];
+    }
+    else
+    {
+        TargetWidth = *(float *)&ScriptParams[3];
+        TargetDepth = *(float *)&ScriptParams[4];
+        HighlightArea = ScriptParams[5];
+    }
+
+    if (SkipRestOfCheck == FALSE)
+    {
+        LatestCmpFlagResult = FALSE;
+
+        if (Do3dCheck)
+        {
+            if (CharPos.x >= TargetX - TargetWidth && CharPos.x <= TargetX + TargetWidth &&
+                CharPos.y >= TargetY - TargetDepth && CharPos.y <= TargetY + TargetDepth &&
+                CharPos.z >= TargetZ - TargetHeight && CharPos.z <= TargetZ + TargetHeight)
+            {
+                IsWithinRange = TRUE;
+            }
+        }
+        else
+        {
+            if (CharPos.x >= TargetX - TargetWidth && CharPos.x <= TargetX + TargetWidth &&
+                CharPos.y >= TargetY - TargetDepth && CharPos.y <= TargetY + TargetDepth)
+            {
+                IsWithinRange = TRUE;
+            }
+        }
+    }
+
+    if (IsWithinRange)
+    {
+        switch (CurrCommand)
+        {
+        case 236:  // COMMAND_LOCATE_CHAR_ANY_MEANS_2D
+        case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
+        case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
+        case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+            LatestCmpFlagResult = TRUE;
+            break;
+        case 237:  // COMMAND_LOCATE_CHAR_ON_FOOT_2D
+        case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
+        case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
+        case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+            if (!pPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        case 238:  // COMMAND_LOCATE_CHAR_IN_CAR_2D
+        case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
+        case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
+        case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+            if (pPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        }
+    }
+
+    UpdateCompareFlag(LatestCmpFlagResult);
+
+    // the script and its program counter give each highlighted area a unique id
+    if (HighlightArea)
+    {
+        if (Do3dCheck)
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                TargetZ);
+        else
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                -100.0f);
+    }
+
+    if (CTheScripts::DbgFlag)
+    {
+        if (Do3dCheck)
+            CTheScripts::DrawDebugCube(TargetX - TargetWidth, TargetY - TargetDepth, TargetZ - TargetHeight,
+                                       TargetX + TargetWidth, TargetY + TargetDepth, TargetZ + TargetHeight);
+        else
+            CTheScripts::DrawDebugSquare(TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
+                                         TargetY + TargetDepth);
+    }
+}
+#endif
