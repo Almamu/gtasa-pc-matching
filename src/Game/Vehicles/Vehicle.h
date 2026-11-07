@@ -1,6 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Control/autopilot.h"
 #include "../Core/Physical.h"
 
 enum VehicleType
@@ -20,10 +21,21 @@ enum VehicleType
     VEHICLE_TYPE_TRAILER,
 };
 
+enum eVehicleAppearance
+{
+    APR_UNKNOWN,
+    APR_CAR,
+    APR_BIKE,
+    APR_HELI,
+    APR_BOAT,
+    APR_PLANE,
+};
+
 class CVehicle : public CPhysical
 {
 public:
-    uint8 _pad138[0x2f0];  // 0x138: not declared yet
+    uint8 _pad138[0x258];  // 0x138: not declared yet
+    CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
     {
         UInt8 bIsLawEnforcer : 1;
@@ -74,4 +86,5 @@ public:
     uint8 _pad594[0xc];  // 0x594: not declared yet
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    eVehicleAppearance GetVehicleAppearance() const;
 };

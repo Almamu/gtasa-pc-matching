@@ -7,4 +7,5 @@ class CGameLogic
 {
 public:
     static void PassTime(UInt32 GameMinutes);
+    static bool LaRiotsActiveHere();
 };

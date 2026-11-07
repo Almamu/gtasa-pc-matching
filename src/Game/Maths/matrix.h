@@ -21,6 +21,7 @@ public:
     const CVector &GetRight() const { return *(const CVector *)&xx; }
     const CVector &GetForward() const { return *(const CVector *)&xy; }
     const CVector &GetUp() const { return *(const CVector *)&xz; }
+    CVector &GetForward() { return *(CVector *)&xy; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
     void UpdateRW() const;
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;

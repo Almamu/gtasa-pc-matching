@@ -414,7 +414,7 @@ RwBool RwStreamClose(RwStream *stream, void *pData)
 
 #ifdef NONMATCHING
 /* The original has all of _rwStreamInitialize inlined, in a 0x20 frame with four RwError slots, where cl 13 keeps the
-   call. __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
+   call (early=434 against a limit of 105 at /d2inlS100). __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
    keeps the result in esi, clearing it again at the start of each case, and 1 in ebp, where cl swaps the roles of
    eax/ecx, edi/ebp and esi. Testing the call's result the other way round made it worse. That's the 9044 tool's
    inlining and register allocation (#438) */
