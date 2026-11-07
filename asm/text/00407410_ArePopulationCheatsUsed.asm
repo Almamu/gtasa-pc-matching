@@ -11,10 +11,10 @@ extern unk_96915c:byte
 extern unk_96915d:byte
 extern unk_969176:byte
 extern unk_96917b:byte
-public ArePopulationCheatsUsed
+public _ZN6CCheat23IsPopulationCheatActiveEv
 public loc_40745b
 .text segment byte public use32 'CODE'
-ArePopulationCheatsUsed:
+_ZN6CCheat23IsPopulationCheatActiveEv:
 mov al, byte ptr ds:[unk_969157]
 test al, al
 jne short loc_40745b

@@ -7,9 +7,9 @@ extern _ZN10CTimeCycle20m_CurrentStoredValueE:byte
 extern _ZN15CRealTimeShadow6UpdateEv:near
 extern _ZN22CRealTimeShadowManager6ReInitEv:near
 extern _ZN8CShadows19StoreRealTimeShadowEP9CPhysicalffffff:near
-extern a7:byte
-extern a8:byte
-extern a9:byte
+extern _ZN10CTimeCycle14m_fShadowSideYE:byte
+extern _ZN10CTimeCycle22m_fShadowDisplacementXE:byte
+extern _ZN10CTimeCycle22m_fShadowDisplacementYE:byte
 extern unk_b79f10:byte
 extern unk_b79f50:byte
 extern unk_b79f90:byte
@@ -76,16 +76,16 @@ jmp short loc_706b70
 loc_706b29:
 call near ptr _ZN15CRealTimeShadow6UpdateEv
 mov eax, dword ptr ds:[_ZN10CTimeCycle20m_CurrentStoredValueE]
-mov ecx, dword ptr [eax*4 + a7]
+mov ecx, dword ptr [eax*4 + _ZN10CTimeCycle14m_fShadowSideYE]
 mov edx, dword ptr [eax*4 + unk_b79f10]
 push ecx
 mov ecx, dword ptr [eax*4 + unk_b79f50]
 push edx
 mov edx, dword ptr [eax*4 + unk_b79f90]
 push ecx
-mov ecx, dword ptr [eax*4 + a9]
+mov ecx, dword ptr [eax*4 + _ZN10CTimeCycle22m_fShadowDisplacementYE]
 push edx
-mov edx, dword ptr [eax*4 + a8]
+mov edx, dword ptr [eax*4 + _ZN10CTimeCycle22m_fShadowDisplacementXE]
 mov eax, dword ptr [esi]
 push ecx
 mov ecx, dword ptr [eax]
