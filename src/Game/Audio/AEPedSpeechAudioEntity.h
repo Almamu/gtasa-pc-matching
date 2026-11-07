@@ -14,6 +14,8 @@ class CAEPedSpeechAudioEntity : public CAEAudioEntity
 public:
     uint8 _pad7c[0x84];  // 0x7c: not declared yet
     static void Service();
+    static void SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat,
+                          Int16 nMuscle);
     static void Reset();
     static void ReleasePlayerConversation();
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,

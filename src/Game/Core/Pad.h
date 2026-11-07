@@ -227,6 +227,8 @@ public:
     Bool8 GetJump();
     bool JumpJustDown();
     Bool8 GetSprint();
+    bool GetGroupControlForward();
+    bool GetGroupControlBack();
     bool SprintJustDown();
     bool ShiftTargetLeftJustDown();
     bool ShiftTargetRightJustDown();
