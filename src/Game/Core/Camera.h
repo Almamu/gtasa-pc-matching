@@ -26,10 +26,20 @@ enum
     SCRIPT_ZOOM_THREE,
 };
 
+// CCamera::GetLookDirection()'s directions
+enum
+{
+    LOOKING_BEHIND,
+    LOOKING_LEFT,
+    LOOKING_RIGHT,
+    LOOKING_FORWARD,
+};
+
 // 0x238 bytes: Render2dStuff and RenderScene index Cams with that stride
 class CCam
 {
 public:
+    bool Using3rdPersonMouseCam();
     // the camera modes (an anonymous enum in the DWARF, Camera.h:101)
     enum
     {
@@ -112,16 +122,21 @@ public:
     Int32 DirectionWasLooking;  // 0x28
     uint8 _pad2c[0x64];  // 0x2c: not declared yet
     float m_fTimeElapsedFloat;  // 0x90
-    uint8 _pad94[0x20];  // 0x94: not declared yet
+    uint8 _pad94[0x1c];  // 0x94: not declared yet
+    float AlphaSpeed;  // 0xb0
     float FOV;  // 0xb4
-    uint8 _padb8[0x90];  // 0xb8: not declared yet
+    uint8 _padb8[0x8];  // 0xb8: not declared yet
+    float BetaSpeed;  // 0xc0
+    uint8 _padc4[0x84];  // 0xc4: not declared yet
     CVector m_cvecTargetCoorsForFudgeInter;  // 0x148
     uint8 _pad154[0x3c];  // 0x154: not declared yet
     CVector Front;  // 0x190
     CVector Source;  // 0x19c
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
-    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
+    uint8 _pad1c0[0x21c - 0x1c0];  // 0x1c0: not declared yet
+    CEntity *CamTargetEntity;  // 0x21c
+    uint8 _pad220[0x238 - 0x220];  // 0x220: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
 
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
@@ -229,12 +244,31 @@ public:
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
     bool IsSphereVisible(const CVector &Centre, float Radius);
+    bool IsSphereVisible2d(const CVector &posn, float radius) { return IsSphereVisible(posn, radius, &m_matInverse); }
+    void SetCameraUpForMirror();
+    void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
+                                                 CMatrix *pMat);
+    void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
     float CalculateGroundHeight(uint32 nBoundBoxPos);
     void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
     void ClearPlayerWeaponMode();
+    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 457), Fade's OutOrIn
+    enum
+    {
+        FADE_OUT,
+        FADE_IN,
+    };
+    UInt32 GetCutSceneFinishTime();
+    float GetPositionAlongSpline();
+    void SetNearClipScript(float NearClipValue);
+    void FinishCutscene();
+    void SetWideScreenOn();
+    void SetWideScreenOff();
+    void SetCamCutSceneOffSet(const CVector &CamCutSceneOffset);
+    void TakeControlWithSpline(Int16 CamSwitchStyle);
 };
 
 extern CCamera TheCamera;

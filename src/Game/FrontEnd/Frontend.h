@@ -95,9 +95,9 @@ public:
     bool8 m_PrefsShowSubtitles;  // 0x44
     bool8 m_field45;  // 0x45: CRadar::DisplayThisBlip's first legend group
     bool8 m_field46;  // 0x46: its second
-    uint8 _pad47;  // 0x47: not declared yet
+    bool8 m_field47;  // 0x47: CRadar::DrawCoordBlip's normal blips on the frontend map
     bool8 m_field48;  // 0x48: its third
-    uint8 _pad49;  // 0x49: not declared yet
+    bool8 m_field49;  // 0x49: CRadar::DrawRadarGangOverlay draws only with it set
     bool8 m_field4a;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
     bool8 m_PrefsFrameLimiter;  // 0x4c
@@ -114,15 +114,18 @@ public:
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
-    uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
+    int8 m_field5e;  // 0x5e: WinMain's game state after a restart, 1 for the menu
+    uint8 _pad5f;  // 0x5f: not declared yet
     bool8 WantsToLoad;  // 0x60
     uint8 _pad61[0x64 - 0x61];  // 0x61: not declared yet
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
     float MAP_OFFSET_X;  // 0x68
     float MAP_OFFSET_Y;  // 0x6c
-    uint8 _pad70[0x78 - 0x70];  // 0x70: not declared yet
+    float m_field70;  // 0x70: the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
+    float m_field74;  // 0x74
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
-    uint8 _pad79[0x80 - 0x79];  // 0x79: not declared yet
+    uint8 _pad79[0x7c - 0x79];  // 0x79: not declared yet
+    int32 m_field7c;  // 0x7c: InitialiseLanguage's system language
     int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     uint8 _pad85[0x8c - 0x85];  // 0x85: not declared yet

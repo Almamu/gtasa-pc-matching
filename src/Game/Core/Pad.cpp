@@ -6,6 +6,7 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
+#include "../Peds/Ped.h"
 #include "../Vehicles/Vehicle.h"
 
 CPad Pads[2];
@@ -903,3 +904,285 @@ bool CPad::RightStickJustMoved()
 {
     return NewState.RightStickY && !OldState.RightStickY;
 }
+
+void CControllerState::Clear()
+{
+    RightStickY = 0;
+    RightStickX = 0;
+    LeftStickY = 0;
+    LeftStickX = 0;
+    RightShoulder2 = 0;
+    RightShoulder1 = 0;
+    LeftShoulder2 = 0;
+    LeftShoulder1 = 0;
+    DPadRight = 0;
+    DPadLeft = 0;
+    DPadDown = 0;
+    DPadUp = 0;
+    Select = 0;
+    Start = 0;
+    ButtonCircle = 0;
+    ButtonCross = 0;
+    ButtonTriangle = 0;
+    ButtonSquare = 0;
+    ShockButtonR = 0;
+    ShockButtonL = 0;
+    m_bChatIndicated = 0;
+    m_bPedWalk = 0;
+    m_bVehicleMouseLook = 0;
+    m_bRadioTrackSkip = 0;
+}
+
+bool8 CControllerState::CheckForInput()
+{
+    return RightStickX || RightStickY || LeftStickX || LeftStickY || DPadUp || DPadDown || DPadLeft || DPadRight ||
+           ButtonTriangle || ButtonCross || ButtonCircle || ButtonSquare || Start || Select || LeftShoulder1 ||
+           LeftShoulder2 || RightShoulder1 || RightShoulder2 || ShockButtonL || ShockButtonR;
+}
+
+void CKeyboardState::Clear()
+{
+    for (Int32 C = 0; C < 12; C++)
+        kFunc[C] = 0;
+    for (Int32 C = 0; C < 256; C++)
+        kAscii[C] = 0;
+    kPGDN = 0;
+    kPGUP = 0;
+    kEND = 0;
+    kHOME = 0;
+    kDEL = 0;
+    kINS = 0;
+    kESC = 0;
+    kRIGHT = 0;
+    kLEFT = 0;
+    kDOWN = 0;
+    kUP = 0;
+    kNUMPAD_NUMLOCK = 0;
+    kNUMPAD_PLUS = 0;
+    kNUMPAD_MINUS = 0;
+    kNUMPAD_TIMES = 0;
+    kNUMPAD_DIVIDE = 0;
+    kNUMPAD_FOUR = 0;
+    kNUMPAD_THREE = 0;
+    kNUMPAD_TWO = 0;
+    kNUMPAD_ONE = 0;
+    kNUMPAD_DOT = 0;
+    kNUMPAD_EIGHT = 0;
+    kNUMPAD_SEVEN = 0;
+    kNUMPAD_SIX = 0;
+    kNUMPAD_FIVE = 0;
+    kPAUSE_BREAK = 0;
+    kSCROLL_LOCK = 0;
+    kNUMPAD_ZERO = 0;
+    kNUMPAD_NINE = 0;
+    kENTER = 0;
+    kCAPSLK = 0;
+    kTAB = 0;
+    kBACKSP = 0;
+    kRALT = 0;
+    kLALT = 0;
+    kRCTRL = 0;
+    kLCTRL = 0;
+    kRSHIFT = 0;
+    k98_SHIFT = 0;
+    kLSHIFT = 0;
+    kWINDOW_RIGHT_CLICK_KEY = 0;
+    kRIGHT_WINDOW_KEY = 0;
+    kLEFT_WINDOW_KEY = 0;
+}
+
+CMouseControllerState::CMouseControllerState()
+{
+    m_bLeftButton = false;
+    m_bRightButton = false;
+    m_bMiddleButton = false;
+    m_bWheelMovedUp = false;
+    m_bWheelMovedDown = false;
+    m_fWheelMoved = 0.0f;
+    m_AmountMoved.x = 0.0f;
+    m_AmountMoved.y = 0.0f;
+    m_bMsFirstXButton = false;
+    m_bMsSecondXButton = false;
+}
+
+void CMouseControllerState::Clear()
+{
+    m_bLeftButton = false;
+    m_bRightButton = false;
+    m_bMiddleButton = false;
+    m_bWheelMovedUp = false;
+    m_bWheelMovedDown = false;
+    m_bMsFirstXButton = false;
+    m_bMsSecondXButton = false;
+}
+
+bool8 CMouseControllerState::CheckForInput()
+{
+    return m_bLeftButton || m_bRightButton || m_bMiddleButton || m_bWheelMovedUp || m_bWheelMovedDown ||
+           m_bMsFirstXButton || m_bMsSecondXButton || m_AmountMoved.x != 0.0f || m_AmountMoved.y != 0.0f;
+}
+
+void CPad::ClearMouseHistory()
+{
+    PCTempMouseControllerState.Clear();
+    NewMouseControllerState.Clear();
+    OldMouseControllerState.Clear();
+}
+
+bool8 CPad::GetConversationYes()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadRight != 0;
+}
+
+bool8 CPad::GetConversationNo()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadLeft != 0;
+}
+
+bool8 CPad::GetGroupControlForward()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadUp != 0;
+}
+
+bool8 CPad::GetGroupControlBack()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadDown != 0;
+}
+
+bool CPad::ConversationYesJustDown()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadRight && !OldState.DPadRight;
+}
+
+bool CPad::ConversationNoJustDown()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadLeft && !OldState.DPadLeft;
+}
+
+bool CPad::GroupControlForwardJustDown()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadUp && !OldState.DPadUp;
+}
+
+bool CPad::GroupControlBackJustDown()
+{
+    if (DisablePlayerControls)
+        return false;
+
+    return NewState.DPadDown && !OldState.DPadDown;
+}
+
+#ifdef NONMATCHING
+// AimWeaponLeftRight and AimWeaponUpDown: the original has fxch st(1) twice before fcompp, which is 4 bytes more and does
+// nothing, and neither order of the comparison gives it. LookAroundLeftRight: the original reads the float back from the
+// stack for each comparison, and repeats its tests. LookAroundUpDown: the original keeps the axis on the stack and in
+// di, which needs one register fewer than this
+Int16 CPad::AimWeaponLeftRight(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+
+    Int16 RightStick = NewState.RightStickX;
+    Int16 LeftStick = NewState.LeftStickX;
+
+    if (!CCamera::m_bUseMouse3rdPerson && pPed &&
+        (pPed->m_pAttachToEntity ||
+         (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)))
+    {
+        if (fabs((float)LeftStick) > fabs((float)RightStick))
+            RightStick = LeftStick;
+    }
+
+    return RightStick;
+}
+
+Int16 CPad::AimWeaponUpDown(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+
+    Int16 RightStick = NewState.RightStickY;
+    Int16 LeftStick = NewState.LeftStickY;
+
+    if (!CCamera::m_bUseMouse3rdPerson && pPed &&
+        (pPed->m_pAttachToEntity ||
+         (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)))
+    {
+        if (fabs((float)LeftStick) > fabs((float)RightStick))
+            RightStick = LeftStick;
+    }
+
+    if (bInvertLook4Pad)
+        RightStick = -RightStick;
+
+    return RightStick;
+}
+
+Int16 CPad::LookAroundLeftRight()
+{
+    float StickX = Pads[0].NewState.RightStickX;
+
+    if (fabs(StickX) > 100.0f && !GetLookBehindForPed())
+    {
+        if (StickX > 0.0f)
+            return (Int16)(StickX - 100.0f + 50.0f);
+        return (Int16)(StickX + 100.0f - 50.0f);
+    }
+
+    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && fabs(StickX) > 50.0f)
+    {
+        if (StickX > 0.0f)
+            return (Int16)((StickX - 50.0f) * 0.5f);
+        return (Int16)((StickX + 50.0f) * 0.5f);
+    }
+
+    return 0;
+}
+
+Int16 CPad::LookAroundUpDown()
+{
+    Int16 nAxis = Pads[0].NewState.RightStickY;
+
+    if (bInvertLook4Pad)
+        nAxis = -nAxis;
+
+    Int32 nAbsAxis = ABS(nAxis);
+
+    if (nAbsAxis > 100 && !GetLookBehindForPed())
+    {
+        if (nAxis > 0)
+            return nAxis - 50;
+        return nAxis + 50;
+    }
+
+    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && nAbsAxis > 50)
+    {
+        if (nAxis > 0)
+            return (Int16)((nAxis - 50) * 0.5f);
+        return (Int16)((nAxis + 50) * 0.5f);
+    }
+
+    return 0;
+}
+#endif

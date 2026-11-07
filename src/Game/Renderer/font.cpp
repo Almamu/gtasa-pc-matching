@@ -6,6 +6,7 @@
 
 #include "sprite2d.h"
 #include "../Control/script.h"
+#include "../FrontEnd/hud_colour.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
@@ -17,6 +18,7 @@ class CSprite
 {
 public:
     static void InitSpriteBuffer();
+    static void FlushSpriteBuffer();
 };
 
 bool8 CFont::NewLine;
@@ -674,3 +676,253 @@ uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
         c = 0;
     return c;
 }
+
+// Draft, though it isn't under NONMATCHING: it's the only user of CFontRenderState's generated operator=, which matches and
+// wouldn't be emitted without it. 4 bytes off: the original loads EdgeAmount before ScaleY in the PS2 symbol's advance, and
+// this after it, with the operands either way round, a cast or a local for it.
+void CFont::RenderFontBuffer()
+{
+    uint8 ThisChar;
+    CRGBA rgba;
+    CRGBA temp_rgba;
+
+    if (pFontBufferPosn == fontBuffer)
+        return;
+
+    Sprite[RenderState.Style].SetRenderState();
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+    char *pBufferPosn = fontBuffer;
+    RenderState = *(CFontRenderState *)pBufferPosn;
+
+    float x = RenderState.x;
+    float y = RenderState.y;
+
+    rgba = RenderState.Colour;
+
+    pBufferPosn += sizeof(CFontRenderState);
+
+    while (pBufferPosn < pFontBufferPosn)
+    {
+        if (*pBufferPosn == '\0')
+        {
+            pBufferPosn++;
+            while ((int32)pBufferPosn & 3)
+                pBufferPosn++;
+
+            if (pBufferPosn >= pFontBufferPosn)
+                break;
+
+            RenderState = *(CFontRenderState *)pBufferPosn;
+
+            x = RenderState.x;
+            y = RenderState.y;
+
+            temp_rgba = RenderState.Colour;
+            rgba = temp_rgba;
+
+            pBufferPosn += sizeof(CFontRenderState);
+        }
+
+        PS2Symbol = 0;
+
+        while (*pBufferPosn == '~' && !PS2Symbol)
+        {
+            pBufferPosn = ParseToken(pBufferPosn, rgba, RenderState.Shadow, NULL);
+
+            if (!RenderState.Shadow)
+                RenderState.Colour = rgba;
+        }
+
+        ThisChar = *pBufferPosn - ' ';
+
+        if (RenderState.ExtraFont)
+            ThisChar = FindSubFontCharacter(ThisChar, RenderState.ExtraFont);
+        else
+            ThisChar = RemapCharacterWithoutGraphic(ThisChar);
+
+        if (RenderState.Slope != 0.0f)
+            y = RenderState.Slope * (RenderState.SlopeRefX - x) + RenderState.SlopeRefY;
+
+        if (!PS2Symbol || !RenderState.Shadow)
+            PrintChar(x, y, ThisChar);
+
+        if (PS2Symbol)
+        {
+            int32 edge = RenderState.EdgeAmount;
+            x += edge + RenderState.ScaleY * 17.0f;
+        }
+        else
+            x += (GetRenderedCharacterWidth(ThisChar) + RenderState.EdgeAmount) * RenderState.ScaleX;
+
+        if (ThisChar == 0)
+            x += RenderState.PixelsToAdd;
+
+        if (*pBufferPosn != '\0' && !PS2Symbol)
+            pBufferPosn++;
+
+        if (PS2Symbol)
+        {
+            PS2Symbol = 0;
+            Sprite[RenderState.Style].SetRenderState();
+        }
+    }
+
+    CSprite::FlushSpriteBuffer();
+
+    CSprite2d::RenderVertexBuffer();
+
+    pFontBufferPosn = fontBuffer;
+}
+
+void RenderFontBuffer()
+{
+    CFont::RenderFontBuffer();
+}
+
+#ifdef NONMATCHING
+// 10 bytes off, all in the 'H' case: the original stores the red for its fild before `push ebx`, and this after it. Declaring
+// r, g and b apart from their assignments doesn't move it.
+char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token)
+{
+    pCharacters++;
+
+    switch ((uint8)*pCharacters)
+    {
+    case 'R':
+    case 'r':
+        if (!shadow)
+            color = HudColour.GetRGB(0, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'G':
+    case 'g':
+        if (!shadow)
+            color = HudColour.GetRGB(1, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'B':
+    case 'b':
+        if (!shadow)
+            color = HudColour.GetRGB(2, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'W':
+    case 'w':
+        if (!shadow)
+            color = HudColour.GetRGB(4, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'H':
+    case 'h':
+        if (!shadow)
+        {
+            uint32 r, g, b;
+            r = CMaths::Min(color.red * 1.5f, 255.0f);
+            g = CMaths::Min(color.green * 1.5f, 255.0f);
+            b = CMaths::Min(color.blue * 1.5f, 255.0f);
+            color = CRGBA(r, g, b, color.alpha);
+        }
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'Y':
+    case 'y':
+        if (!shadow)
+            color = HudColour.GetRGB(11, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'P':
+    case 'p':
+        if (!shadow)
+            color = HudColour.GetRGB(7, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'l':
+        if (!shadow)
+            color = HudColour.GetRGB(5, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'S':
+    case 's':
+        if (!shadow)
+            color = HudColour.GetRGB(4, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'Q':
+    case 'q':
+        PS2Symbol = 7;
+        break;
+    case 'T':
+    case 't':
+        PS2Symbol = 8;
+        break;
+    case 'O':
+    case 'o':
+        PS2Symbol = 6;
+        break;
+    case 'X':
+    case 'x':
+        PS2Symbol = 5;
+        break;
+    case '<':
+        PS2Symbol = 3;
+        break;
+    case '>':
+        PS2Symbol = 4;
+        break;
+    case 'U':
+    case 'u':
+        PS2Symbol = 1;
+        break;
+    case 'D':
+    case 'd':
+        PS2Symbol = 2;
+        break;
+    case 'K':
+    case 'k':
+        PS2Symbol = 9;
+        break;
+    case 'M':
+    case 'm':
+        PS2Symbol = 10;
+        break;
+    case 'A':
+    case 'a':
+        PS2Symbol = 11;
+        break;
+    case 'J':
+    case 'j':
+        PS2Symbol = 12;
+        break;
+    case 'V':
+    case 'v':
+        PS2Symbol = 13;
+        break;
+    case 'C':
+    case 'c':
+        PS2Symbol = 14;
+        break;
+    case 'N':
+    case 'n':
+        NewLine = true;
+        break;
+    }
+
+    while (*pCharacters != '~')
+        pCharacters++;
+
+    if (*pCharacters == '\0')
+        return pCharacters + 2;
+    return pCharacters + 1;
+}
+#endif

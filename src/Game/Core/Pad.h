@@ -18,6 +18,9 @@ public:
     bool8 m_bMsSecondXButton;
     float m_fWheelMoved;
     RwV2d m_AmountMoved;
+    CMouseControllerState();
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // MousePointerStateHelper is at 0xba6744: PC's code reads and writes m_bUpAndDownInverted (labelled _mouseInvertY) directly
@@ -58,6 +61,8 @@ public:
     int16 m_bPedWalk;
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
@@ -157,6 +162,9 @@ public:
     }
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
+    // PC only: the names are the asm's labels
+    int32 isMenuKeyJustPressed();
+    int32 IsTabJustPressed();
     static CPad *GetPad(int32 nPadNumber);
     int16 GetDisplayVitalStats(CPed *pPed);
     CPad();
@@ -200,10 +208,27 @@ public:
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
+    static void ClearMouseHistory();
+    bool8 GetConversationYes();
+    bool8 GetConversationNo();
+    bool8 GetGroupControlForward();
+    bool8 GetGroupControlBack();
+    bool ConversationYesJustDown();
+    bool ConversationNoJustDown();
+    bool GroupControlForwardJustDown();
+    bool GroupControlBackJustDown();
+    // PC's take the ped and return the stick, where Android's return a float
+    Int16 AimWeaponLeftRight(CPed *pPed);
+    Int16 AimWeaponUpDown(CPed *pPed);
+    Int16 LookAroundLeftRight();
+    Int16 LookAroundUpDown();
+    static bool8 bInvertLook4Pad;
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
+    void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
+    void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }

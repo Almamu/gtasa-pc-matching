@@ -84,6 +84,7 @@ public:
     static void SetRenderWareCamera(RwCamera *pCamera);
     static float GetDistanceSquaredFromCamera(RwV3d *pVec);
     static void RenderWeaponPedsForPC();
+    static void ResetWeaponPedsForPC() { ms_weaponPedsForPC.Clear(); }
 private:
     static void *AtomicConstructor(void *atom, RwInt32 offset, RwInt32 size);
     static void *AtomicCopyConstructor(void *pDestAtom, const void *pSrcAtom, RwInt32 offset, RwInt32 size);

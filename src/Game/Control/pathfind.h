@@ -75,6 +75,11 @@ public:
     CPathNode *apHashTable[512];
     CPathNode *pNodes[72];
     CCarPathLink *pLinks[72];
+    void LoadPathFindData(Int32 Region);
+    void LoadPathFindData(RwStream *pStream, Int32 Region);
+    void UnLoadPathFindData(Int32 Region);
+    void LoadSceneForPathNodes(CVector CenterCoors);
+    bool IsWaterNodeNearby(CVector Coors, float Range);
     void ReInit();
     void Shutdown();
     void UpdateStreaming(bool bForce);

@@ -1188,7 +1188,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
 
         float randX, randY, randZ;
 
-        if (fabs(emissionInfo->radius) >= 0.001)
+        if (fabs(emissionInfo->radius) >= (double)0.001f)
         {
             float scale;
 

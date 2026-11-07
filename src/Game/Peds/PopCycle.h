@@ -35,6 +35,7 @@ public:
     static float m_NumGangs_Cars;
     static float m_NumCops_Cars;
     static float m_NumOther_Cars;
+    static bool ShouldDealerBeStreamedIn() { return m_NumDealers_Peds > 0.03f; }
     static void Update();
     static void Display();
     static ePedType PickGangToCreateMembersOf();

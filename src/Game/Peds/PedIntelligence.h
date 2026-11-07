@@ -3,20 +3,13 @@
 
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
+#include "../EventHandler/EventHandler.h"
 #include "../Task/TaskManager.h"
 
 class CEntity;
 class CPed;
 class CTaskSimpleSwim;
 class CVehicle;
-
-// 0x34 bytes: the members aren't declared yet
-class CEventHandler
-{
-    uint8 _pad00[0x34];
-public:
-    int GetCurrentEventType() const;
-};
 
 // from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
 class CPedAcquaintanceScanner
@@ -41,10 +34,13 @@ class CInterestingEvents
 public:
     enum EType
     {
+        EPedsChatting = 1,
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
-        ECopKillingCriminal = 25,
+        EGangAttackingPed = 23,
+        EGangFight,
+        ECopKillingCriminal,
     };
     uint8 _pad000[0x12c];  // 0x000: not declared yet
     uint8 m_bIsActive : 1;  // 0x12c
@@ -132,6 +128,8 @@ public:
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
+    int GetMoveStateFromGoToTask() const;
+    CVehicle *IsInACarOrEnteringOne();
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }

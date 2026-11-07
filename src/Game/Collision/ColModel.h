@@ -30,6 +30,8 @@ public:
     const CVector &GetBoundOffset() const { return m_sphereBound.m_vecCentre; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+    void SetBoundBoxMin(const CVector &vec) { m_boxBound.m_vecMin = vec; }
+    void SetBoundBoxMax(const CVector &vec) { m_boxBound.m_vecMax = vec; }
 };
 
 struct CColModelSection

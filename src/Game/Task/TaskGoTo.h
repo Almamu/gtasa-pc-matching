@@ -7,6 +7,7 @@
 #include "../Control/pathfind.h"
 #include "../Maths/Vector.h"
 
+class CEntity;
 class CObject;
 
 class CTaskSimpleGoTo : public CTaskSimple
@@ -205,10 +206,30 @@ public:
     virtual void ScanForStuff(CPed *pPed) {}
 };
 
+// 0x28 bytes
+class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
+{
+    CEntity *m_pEntity;
+    bool m_bFacingEntity;
+    CVector m_vTarget;
+    float m_fHeadingChangeRateFrac;
+    float m_fHeadingTolerance;
+public:
+    CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
+    virtual ~CTaskComplexTurnToFaceEntityOrCoord();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CTaskComplexWanderStandard : public CTaskComplex
 {
     uint8 _pad0c[0x2c];
 public:
+    static const int ms_iScanFreeTime;
+    void SetNextScanTime(int32 time);
     CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
     virtual ~CTaskComplexWanderStandard();
     virtual CTask *Clone() const;

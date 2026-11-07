@@ -1,5 +1,6 @@
 #include <rwcore.h>
 #include "Lines.h"
+#include "Sprite.h"
 #include "../Maths/Maths.h"
 
 // defined in Pad.cpp (no header of its own is known)
@@ -7,15 +8,6 @@ void LittleTest();
 
 // defined in handy.cpp (734ec0): a tail call through the open device's Im2DRenderLine
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
-
-// defined in Sprite.cpp; only m_3d is used here, at offset 0. The array sizes are Android's, not checked on PC.
-#define TEMPBUFFERVERTSIZE 2048
-typedef struct
-{
-    RwIm3DVertex m_3d[TEMPBUFFERVERTSIZE];
-    RwIm2DVertex m_2d[TEMPBUFFERVERTSIZE];
-} VertexBuffer;
-extern VertexBuffer TempVertexBuffer;
 
 RwIm3DVertex v[2];
 
@@ -44,6 +36,7 @@ static RwImVertexIndex LIndices[21] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
 // (add esi, 0x48; dec edi) before storing the second vertex's y, at [esi - 0x20], where this stores it first, at
 // [esi + 0x28]. Everything else matches. Tried without effect: Int32 Segment or NumSegments, statement and declaration
 // orders, colours or positions inline in the macros, Interp casts, a vertex pointer, deltas hoisted into locals.
+// More, with /G6, /G7 and /GB, in docs/journal/2026-11-07-0702-lines-clipping.md.
 // PC differs from Android in two places that do match: Length * 0.4f rather than / 2.5f (the constant is 0.4f), and
 // UInt8 interpolated colours (each is packed a byte at a time)
 void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ,

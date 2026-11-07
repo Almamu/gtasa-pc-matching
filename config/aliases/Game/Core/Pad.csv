@@ -4,12 +4,17 @@ name,label
 ?LeftShockJustDown@CPad@@QAE_NXZ,CPad__LeftShockJustDown
 ?LeftShoulder1JustDown@CPad@@QAE_NXZ,CPad__LeftShoulder1JustDown
 ?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
+?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
+?OldMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23OldMouseControllerStateE
+?PCTempMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad26PCTempMouseControllerStateE
 ?Pads@@3PAVCPad@@A,Pads
 ?RightShoulder1JustDown@CPad@@QAE_NXZ,CPad__RightShoulder1JustDown
 ?TempKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad12TempKeyStateE
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdatePads@CPad@@SAXXZ,_ZN4CPad10UpdatePadsEv
+?Using3rdPersonMouseCam@CCam@@QAE_NXZ,_ZN4CCam22Using3rdPersonMouseCamEv
+?bInvertLook4Pad@CPad@@2EA,_ZN4CPad15bInvertLook4PadE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 __local_src_Game_Core_Pad_?oldfStickX@?1??GetAnaloguePadLeft@CPad@@QAE_NXZ@4FA,unk_b736f8
@@ -18,4 +23,5 @@ __local_src_Game_Core_Pad_?oldfStickX@?1??GetAnaloguePadRight@CPad@@QAE_NXZ@4FA,
 __local_src_Game_Core_Pad_?oldfStickX@?1??GetAnaloguePadRightJustUp@CPad@@QAE_NXZ@4FA,unk_b73704
 __local_src_Game_Core_Pad_?oldfStickY@?1??GetAnaloguePadDown@CPad@@QAE_NXZ@4FA,unk_b736f4
 __local_src_Game_Core_Pad_?oldfStickY@?1??GetAnaloguePadUp@CPad@@QAE_NXZ@4FA,?savedUpDownKeyState
+__real@00000000,fZero
 __real@428c0000,fVehicleLODDistance

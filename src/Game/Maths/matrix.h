@@ -61,6 +61,19 @@ public:
     void SetRotate(float ax, float ay, float az);
     void SetRotate(const CQuaternion &q);
 
+    // Loops over the three axes (right, forward, up), scaling each one's x, y and z. The inner loop is what keeps the
+    // outer one from unrolling, as in the original's out-of-line copy (459350) and C3dMarkers::DirectionArrowsDraw.
+    // How the original indexed the axes is unconfirmed
+    void Scale(float s)
+    {
+        for (int32 i = 0; i < 3; i++)
+        {
+            for (int32 j = 0; j < 3; j++)
+                (&xx)[i * 4 + j] *= s;
+        }
+    }
+    void Scale(float sx, float sy, float sz);
+
     void Translate(float tx, float ty, float tz)
     {
         this->tx += tx;
@@ -95,6 +108,13 @@ CMatrix operator+(const CMatrix &m1, const CMatrix &m2);
 CVector Multiply3x3(const CMatrix &m, const CVector &v);
 CVector Multiply3x3(const CVector &v, const CMatrix &m);
 CVector operator*(const CMatrix &m, const CVector &v);
+
+// inline: C3dMarkers::DirectionArrowsDraw calls operator* and operator= in its place
+inline CMatrix &CMatrix::operator*=(const CMatrix &m)
+{
+    *this = *this * m;
+    return *this;
+}
 
 class CCompressedMatrixNotAligned
 {
