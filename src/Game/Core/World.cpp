@@ -58,6 +58,7 @@ CEntity *CWorld::pIgnoreEntity;
 float CWorld::fWeaponSpreadRate;
 uint32 CWorld::ms_iProcessLineNumCrossings;
 uint16 CWorld::ms_nCurrentScanCode;
+CSector CWorld::ms_aSectors[14400];
 
 int FilledColPointIndex;
 
@@ -66,6 +67,10 @@ extern uint8 gCurCamColVars;
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
+void CWorld::CheckBlockListIntegrity()
+{
 }
 
 void CWorld::ResetLineTestOptions()

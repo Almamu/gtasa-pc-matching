@@ -147,6 +147,7 @@ public:
     }
     static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static void ClearScanCodes();
+    static void CheckBlockListIntegrity();
     static void ClearForRestart();
     static void Process();
     static void ShutDown();
