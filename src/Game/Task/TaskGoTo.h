@@ -101,6 +101,29 @@ public:
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
 };
 
+class CEntity;
+
+class CTaskComplexGoToPointAiming : public CTaskComplex
+{
+    uint8 _pad0c[0x38 - 0xc];
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+    CTaskComplexGoToPointAiming(const int, const CVector &, CEntity *, CVector, const float, const float);
+    virtual ~CTaskComplexGoToPointAiming();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming
+{
+public:
+    CTaskComplexGoToPointShooting(const int, const CVector &, CEntity *, CVector, const float, const float);
+};
+
 class CTaskComplexWander : public CTaskComplex
 {
 public:
@@ -119,6 +142,9 @@ private:
     uint8 m_bAllNodesBlocked : 1;
 public:
     CTaskComplexWander(const int, const UINT8, const bool, float);
+    void SetDir(const int iDir);
+    void ContinueFrom(const CTaskComplexWander &taskWander);
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     virtual ~CTaskComplexWander();
     virtual CTask *Clone() const = 0;
     virtual int GetTaskType() const;

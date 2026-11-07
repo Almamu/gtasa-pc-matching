@@ -5,8 +5,10 @@
 #include "../Event/EventGroup.h"
 #include "../Task/TaskManager.h"
 
+class CEntity;
 class CPed;
 class CTaskSimpleSwim;
+class CVehicle;
 
 // 0x34 bytes: the members aren't declared yet
 class CEventHandler
@@ -16,14 +18,38 @@ public:
     int GetCurrentEventType() const;
 };
 
+// Only what's used yet of the 0x4c bytes up to CPedIntelligence's next member
+class CInterestingEvents
+{
+public:
+    enum EType
+    {
+        EPedRevived = 11,
+        EEmergencyServicesArrived,
+        EPanickedPed,
+        ECopKillingCriminal = 25,
+    };
+    void Add(CInterestingEvents::EType eType, CEntity *pEntity);
+};
+
+extern CInterestingEvents g_InterestingEvents;
+
+class CVehicleScanner
+{
+    uint8 _pad00[0xc];
+public:
+    class CEntity *m_entities[16];  // 0x0c
+    CVehicle *GetClosestVehicleInRange() const;
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
     CEventGroup m_eventGroup;
-    uint8 _padB4[0xE0 - 0xB4];  // 0xB4: not declared yet
-    class CEntity *m_nearbyVehicles[16];  // 0xE0: m_vehicleScanner's m_entities, and CVehicleScanner isn't declared yet
+    uint8 _padB4[0xD4 - 0xB4];  // 0xB4: not declared yet
+    CVehicleScanner m_vehicleScanner;  // 0xD4
     uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
     uint8 _pad170[0x274 - 0x170];  // 0x170: not declared yet
@@ -37,7 +63,8 @@ public:
     {
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
     }
-    class CEntity **GetNearbyVehicles() { return m_nearbyVehicles; }
+    class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
+    CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);

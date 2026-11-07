@@ -10,13 +10,13 @@ extern aTasksmartfleeen:byte
 extern g_InterestingEvents:byte
 extern g_ikChainMan:byte
 extern sub_65c530:near
-public CTaskComplexSmartFleeEntity__m24
+public _ZN27CTaskComplexSmartFleeEntity18CreateFirstSubTaskEP4CPed
 public loc_65c700
 public loc_65c755
 public loc_65c757
 public loc_65c768
 .text segment byte public use32 'CODE'
-CTaskComplexSmartFleeEntity__m24:
+_ZN27CTaskComplexSmartFleeEntity18CreateFirstSubTaskEP4CPed:
 push edi
 mov edi, ecx
 mov eax, dword ptr [edi + 0Ch]

@@ -69,6 +69,39 @@ public:
     bool TriggerLookAt(CPed *pPed) const;
 };
 
+class CEventSeenPanickedPed : public CEventEditableResponse
+{
+    CPed *m_pPanickedPed;
+public:
+    CEventSeenPanickedPed(CPed *);
+    virtual ~CEventSeenPanickedPed();
+    virtual int GetEventType() const;
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const;
+    virtual CEvent *CloneEditable() const;
+    virtual bool AffectsPed(CPed *pPed) const;
+};
+
+class CEventVehicleDamage : public CEventEditableResponse
+{
+protected:
+    CVehicle *m_pVehicle;
+    CEntity *m_pInflictor;
+    int m_eWeaponUsed;
+public:
+    virtual ~CEventVehicleDamage();
+    virtual int GetEventPriority() const;
+    virtual int GetLifeTime() const;
+};
+
+class CEventVehicleDamageWeapon : public CEventVehicleDamage
+{
+public:
+    CEventVehicleDamageWeapon(CVehicle *pVehicle, CEntity *pInflictor, const int weaponUsed);
+    virtual int GetEventType() const;
+    virtual CEvent *CloneEditable() const;
+};
+
 class CEventDamage : public CEventEditableResponse
 {
     uint8 _pad14[0x24 - 0x14];  // 0x14: m_pInflictor, m_nDamageTime, m_eWeaponUsed, m_eHitZone, not declared yet
