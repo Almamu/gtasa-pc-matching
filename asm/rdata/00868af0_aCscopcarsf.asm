@@ -158,15 +158,15 @@ extern CTaskComplexAvoidEntity__m20:near
 extern CTaskComplexAvoidEntity__m24:near
 extern CTaskComplexAvoidEntity__m28:near
 extern CTaskComplexCarDriveMission__scalar_dtor:near
-extern CTaskComplexDestroyCarArmed__clone:near
-extern CTaskComplexDestroyCarArmed__getId:near
+extern _ZNK27CTaskComplexDestroyCarArmed5CloneEv:near
+extern _ZNK27CTaskComplexDestroyCarArmed11GetTaskTypeEv:near
 extern CTaskComplexDestroyCarArmed__m18:near
 extern CTaskComplexDestroyCarArmed__m20:near
 extern CTaskComplexDestroyCarArmed__m24:near
 extern CTaskComplexDestroyCarArmed__m28:near
 extern CTaskComplexDestroyCarArmed__scalar_dtor:near
-extern CTaskComplexDestroyCar__clone:near
-extern CTaskComplexDestroyCar__getId:near
+extern _ZNK22CTaskComplexDestroyCar5CloneEv:near
+extern _ZNK22CTaskComplexDestroyCar11GetTaskTypeEv:near
 extern CTaskComplexDestroyCar__m20:near
 extern CTaskComplexDestroyCar__m24:near
 extern CTaskComplexDestroyCar__m28:near
@@ -453,10 +453,10 @@ extern _ZNK20CTaskSimpleArrestPed11GetTaskTypeEv:near
 extern _ZN20CTaskSimpleArrestPed13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN20CTaskSimpleArrestPed10ProcessPedEP4CPed:near
 extern CTaskSimpleArrestPed__scalar_dtor:near
-extern CTaskSimpleBeHit__getId:near
+extern _ZNK16CTaskSimpleBeHit11GetTaskTypeEv:near
 extern CTaskSimpleBeHit__m18:near
 extern CTaskSimpleBeHit__m1C:near
-extern CTaskSimpleBeHit__scalar_dtor:near
+extern _ZN16CTaskSimpleBeHitD0Ev:near
 extern CTaskSimpleCarAlign__clone:near
 extern CTaskSimpleCarAlign__getId:near
 extern CTaskSimpleCarAlign__m18:near
@@ -619,10 +619,10 @@ extern CTaskSimpleStandUp__m18:near
 extern CTaskSimpleStandUp__m1C:near
 extern CTaskSimpleStandUp__scalar_dtor:near
 extern CTaskSimpleStealthKill__ProcessPed:near
-extern CTaskSimpleThrowProjectile__clone:near
-extern CTaskSimpleThrowProjectile__getId:near
+extern _ZNK26CTaskSimpleThrowProjectile5CloneEv:near
+extern _ZNK26CTaskSimpleThrowProjectile11GetTaskTypeEv:near
 extern CTaskSimpleThrowProjectile__m18:near
-extern CTaskSimpleThrowProjectile__scalar_dtor:near
+extern _ZN26CTaskSimpleThrowProjectileD0Ev:near
 extern CTaskSimpleTired__clone:near
 extern CTaskSimpleTired__getId:near
 extern CTaskSimpleTired__m18:near
@@ -1494,7 +1494,7 @@ extern _ZN26CTaskComplexUseWaterCannon17CreateNextSubTaskEP4CPed:near
 extern _ZN26CTaskComplexUseWaterCannon18CreateFirstSubTaskEP4CPed:near
 extern _ZN26CTaskComplexUseWaterCannonD0Ev:near
 extern _ZN26CTaskSimpleThrowProjectile10ProcessPedEP4CPed:near
-extern _ZN26CTaskSimpleThrowProjectileD0Ev:near
+extern _ZN23CTaskSimpleThrowControlD0Ev:near
 extern _ZN27CTaskComplexGotoDoorAndOpen13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN27CTaskComplexGotoDoorAndOpen14ControlSubTaskEP4CPed:near
 extern _ZN27CTaskComplexGotoDoorAndOpen17CreateNextSubTaskEP4CPed:near
@@ -1702,7 +1702,7 @@ extern _ZNK26CTaskComplexLeaveCarAndDie11GetTaskTypeEv:near
 extern _ZNK26CTaskComplexLeaveCarAndDie5CloneEv:near
 extern _ZNK26CTaskComplexUseWaterCannon11GetTaskTypeEv:near
 extern _ZNK26CTaskComplexUseWaterCannon5CloneEv:near
-extern _ZNK26CTaskSimpleThrowProjectile5CloneEv:near
+extern _ZNK23CTaskSimpleThrowControl5CloneEv:near
 extern _ZNK27CTaskComplexGotoDoorAndOpen11GetTaskTypeEv:near
 extern _ZNK27CTaskComplexGotoDoorAndOpen5CloneEv:near
 extern _ZNK27CTaskSimpleCarSetTempAction11GetTaskTypeEv:near
@@ -3127,12 +3127,12 @@ public unk_86d748
 public aCtasksimpleuseg
 public aTaskusegun
 public ??_7CTaskSimpleGunCtrl@@6B@
-public __vt__CTaskSimpleThrowProjectile
 public _ZTV26CTaskSimpleThrowProjectile
+public _ZTV23CTaskSimpleThrowControl
 public __vt__CTask_86D7D8
 public __vt__CTask_86D7FC
 public __vt__CTask_86D820
-public __vt__CTaskSimpleBeHit
+public _ZTV16CTaskSimpleBeHit
 public _vmt_CTask_86D868
 public _ZTV25CTaskComplexKillPedOnFoot
 public _ZTV32CTaskComplexKillPedOnFootStealth
@@ -7415,19 +7415,19 @@ dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset ?makeAbortable@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z
 dd offset ?processPed@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@@Z
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
-__vt__CTaskSimpleThrowProjectile:
-dd offset CTaskSimpleThrowProjectile__scalar_dtor
-dd offset CTaskSimpleThrowProjectile__clone
+_ZTV26CTaskSimpleThrowProjectile:
+dd offset _ZN26CTaskSimpleThrowProjectileD0Ev
+dd offset _ZNK26CTaskSimpleThrowProjectile5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleThrowProjectile__getId
+dd offset _ZNK26CTaskSimpleThrowProjectile11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleThrowProjectile__m18
 dd offset _ZN26CTaskSimpleThrowProjectile10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
-_ZTV26CTaskSimpleThrowProjectile:
-dd offset _ZN26CTaskSimpleThrowProjectileD0Ev
-dd offset _ZNK26CTaskSimpleThrowProjectile5CloneEv
+_ZTV23CTaskSimpleThrowControl:
+dd offset _ZN23CTaskSimpleThrowControlD0Ev
+dd offset _ZNK23CTaskSimpleThrowControl5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK23CTaskSimpleThrowControl11GetTaskTypeEv
@@ -7465,12 +7465,12 @@ dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTask_86D820__m18
 dd offset CTask_86D820__m1C
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
-__vt__CTaskSimpleBeHit:
-dd offset CTaskSimpleBeHit__scalar_dtor
+_ZTV16CTaskSimpleBeHit:
+dd offset _ZN16CTaskSimpleBeHitD0Ev
 dd offset CTask_86D844__clone
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleBeHit__getId
+dd offset _ZNK16CTaskSimpleBeHit11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleBeHit__m18
 dd offset CTaskSimpleBeHit__m1C
@@ -7547,10 +7547,10 @@ dd offset _ZN22CTaskSimpleGangDriveBy10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskComplexDestroyCar:
 dd offset CTaskComplexDestroyCar__scalar_dtor
-dd offset CTaskComplexDestroyCar__clone
+dd offset _ZNK22CTaskComplexDestroyCar5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexDestroyCar__getId
+dd offset _ZNK22CTaskComplexDestroyCar11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTask_86D968__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -7573,10 +7573,10 @@ unk_86d9c0:
 db 0ECh,051h,0B8h,03Ch
 __vt__CTaskComplexDestroyCarArmed:
 dd offset CTaskComplexDestroyCarArmed__scalar_dtor
-dd offset CTaskComplexDestroyCarArmed__clone
+dd offset _ZNK27CTaskComplexDestroyCarArmed5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexDestroyCarArmed__getId
+dd offset _ZNK27CTaskComplexDestroyCarArmed11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexDestroyCarArmed__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask

@@ -19,7 +19,7 @@ extern dummy_4B8CA0:near
 extern fOne:byte
 extern fZero:byte
 extern g_blendDist_:byte
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern random:near
 extern sub_44e480:near
 extern sub_4abda0:near
@@ -417,7 +417,7 @@ test eax, eax
 je short loc_4b4366
 cmp byte ptr [eax + 010h], 5
 jne short loc_4b4366
-mov edx, dword ptr ds:[meleeData]
+mov edx, dword ptr ds:[_ZN16CTaskSimpleFight12m_aComboDataE]
 mov dword ptr [esi + 028h], edx
 mov dword ptr [esi + 02Ch], 0DCh
 mov dword ptr [esi + 030h], 041800000h
