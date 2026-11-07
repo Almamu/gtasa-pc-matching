@@ -6,7 +6,8 @@
 class CWeather
 {
 public:
+    static float UnderWaterness;
     static float Rain;
-    static float WindClipped;
+    static float Sandstorm;
     static UInt32 LightningDuration;
 };

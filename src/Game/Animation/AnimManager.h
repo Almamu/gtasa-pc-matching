@@ -60,4 +60,5 @@ class CAnimManager
 public:
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);
     static void UncompressAnimation(CAnimBlendHierarchy *pAnim);
+    static void RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim);
 };
