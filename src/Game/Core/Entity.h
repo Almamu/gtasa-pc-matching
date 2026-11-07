@@ -178,6 +178,7 @@ public:
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }

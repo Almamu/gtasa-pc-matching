@@ -165,3 +165,10 @@ __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
 __real@c0800000,unk_859c3c
 _g_bUsingAnimViewer,unk_b72c70
+?bForceProcessControl@CWorld@@2EA,_ZN6CWorld20bForceProcessControlE
+?PlayFootSteps@CPed@@QAEXXZ,_ZN4CPed13PlayFootStepsEv
+?ProcessBuoyancy@CPed@@QAEXXZ,_ZN4CPed15ProcessBuoyancyEv
+?Process@CPedIntelligence@@QAEXXZ,_ZN16CPedIntelligence7ProcessEv
+?ProcessFirst@CPedIntelligence@@QAEXXZ,_ZN16CPedIntelligence12ProcessFirstEv
+__local_src_Game_Peds_Ped__aTempPedColPts,unk_c092a8
+?Service@CAEPedAudioEntity@@QAEXXZ,sub_4e2ee0

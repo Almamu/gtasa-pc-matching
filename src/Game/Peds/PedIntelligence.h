@@ -81,6 +81,8 @@ class CPedIntelligence
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
     CPedIntelligence(CPed *pPed);
+    void ProcessFirst();
+    void Process();
     ~CPedIntelligence();
     static void *operator new(size_t nSize);
     static void *operator new(size_t nSize, int32 index);

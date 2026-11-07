@@ -50,6 +50,7 @@
 #include "PopCycle.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Task/TaskPlayer.h"
 #include "../Vehicles/Floater.h"
@@ -59,6 +60,7 @@
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Control/cheat.h"
+#include "../Collision/Collision.h"
 #include "../Task/TaskBasic.h"
 #include "../Control/script.h"
 #include "population.h"
@@ -3136,3 +3138,251 @@ CPed::CPed(uint32 pedType)
         GetPedIntelligence()->AddEvent(event, false);
     }
 }
+
+#ifdef NONMATCHING
+static CColPoint aTempPedColPts[32];
+
+// PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
+// Pow and gun flash timers are the PC ones. 6 bytes differ: the original's !bIsStanding block clears only
+// bHeadStuckInCollision (and eax, 0xffdfffff on the copy of the flags it kept), where this also clears bIsDrowning
+// (0xffd7ffff); leaving that out changes the gun flash code's registers all through (over 1000 bytes), and with it the
+// second gun flash block has bx and bp the other way round. bIsInWater's clear after bFiringWeapon is the only place
+// that gives the original's register for each flag word.
+void CPed::ProcessControl()
+{
+    m_PedAudioEntity.Service();
+
+    if (IsPlayer())
+    {
+        CWeapon *pWeapon = GetWeapon();
+        if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV)
+        {
+            if (!m_nPedFlags.bDontRender && m_nFlags.bIsVisible &&
+                (!m_nPhysicalFlags.bIsInWater || !GetPedIntelligence()->GetTaskSwim()) && m_pWeaponClump)
+            {
+                if (pWeapon->m_pWeaponFxSys == NULL)
+                {
+                    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)GetRwObject());
+                    int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+                    RwMatrix *pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+
+                    CVector offsetPos(0.0f, 0.0f, 0.0f);
+
+                    pWeapon->m_pWeaponFxSys = g_fxMan.CreateFxSystem("molotov_flame", &offsetPos, pPedHandMat, false);
+
+                    if (pWeapon->m_pWeaponFxSys)
+                    {
+                        pWeapon->m_pWeaponFxSys->SetLocalParticles(true);
+                        pWeapon->m_pWeaponFxSys->CopyParentMatrix();
+                        pWeapon->m_pWeaponFxSys->Play();
+                    }
+                }
+            }
+            else if (pWeapon->m_pWeaponFxSys)
+            {
+                g_fxMan.DestroyFxSystem(pWeapon->m_pWeaponFxSys);
+                pWeapon->m_pWeaponFxSys = NULL;
+            }
+        }
+    }
+
+    if (m_nPedFlags.bUnknown117)
+        return;
+
+    if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors(-1).z > 950.0f))
+        return;
+
+    if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)
+        PruneReferences();
+
+    int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
+
+    if (m_nPedFlags.bFadeOut)
+    {
+        alpha -= 8;
+        if (alpha < 0)
+            alpha = 0;
+    }
+    else if (alpha < 255)
+    {
+        alpha += 16;
+        if (alpha > 255)
+            alpha = 255;
+    }
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
+
+    if (m_nPedFlags.bKnockedOffBike)
+    {
+        if ((GetIsStanding() || m_nPedFlags.bIsDrowning) && !m_pGroundPhysical && !m_nPedFlags.bHeadStuckInCollision &&
+            m_fHitHeadHeight == 99999.99f && m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
+        {
+            if (m_pMyVehicle)
+            {
+                if (!CCollision::ProcessColModels(
+                        GetMatrix(), CModelInfo::GetColModel(GetModelIndex()), m_pMyVehicle->GetMatrix(),
+                        CModelInfo::GetColModel(m_pMyVehicle->GetModelIndex()), aTempPedColPts, NULL, NULL, false))
+                {
+                    m_nPedFlags.bKnockedOffBike = false;
+                    m_pNOCollisionVehicle = NULL;
+                }
+            }
+            else
+                m_nPedFlags.bKnockedOffBike = false;
+        }
+    }
+
+    if (m_nPedFlags.bHeadStuckInCollision && m_nPedFlags.bCheckColAboveHead &&
+        m_fHitHeadHeight > GetPosition().z + 1.5f)
+        m_nPedFlags.bHeadStuckInCollision = false;
+
+    m_nPedFlags.bWasStanding = false;
+    m_nPedFlags.bFiringWeapon = false;
+    m_nPhysicalFlags.bIsInWater = false;
+    m_nPedFlags.bIsDrowning = false;
+    m_nPedFlags.bDonePositionOutOfCollision = false;
+    m_nPedFlags.bPushOtherPeds = false;
+    m_nPedFlags.bCheckColAboveHead = false;
+    m_nPedFlags.bPedHitWallLastFrame = false;
+    m_nPedFlags.bTestForShotInVehicle = false;
+
+    m_fHitHeadHeight = 99999.99f;
+
+    if (m_nGunFlashBlendAmount > 0)
+    {
+        if (m_nGunFlashBlendAmount > m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds())
+            m_nGunFlashBlendAmount -= m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds();
+        else
+            m_nGunFlashBlendAmount = 0;
+    }
+
+    if (m_nGunFlashBlendAmount2 > 0)
+    {
+        if (m_nGunFlashBlendAmount2 > m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds())
+            m_nGunFlashBlendAmount2 -= m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds();
+        else
+            m_nGunFlashBlendAmount2 = 0;
+    }
+
+    if (!m_nPedFlags.bIsStanding)
+    {
+        m_nPedFlags.bHeadStuckInCollision = false;
+        m_nPedFlags.bIsDrowning = false;
+    }
+
+    if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed(-1) != this &&
+        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
+        m_nPedFlags.bCheckColAboveHead = false;
+
+    ProcessBuoyancy();
+
+    if (GetPlayerData())
+    {
+        if (m_nPhysicalFlags.bIsInWater && GetPlayerData()->m_waterCoverPerc > 50)
+        {
+            if (GetPlayerData()->m_wetness < 100)
+                GetPlayerData()->m_wetness++;
+        }
+        else
+        {
+            if (GetPlayerData()->m_wetness > 0)
+                GetPlayerData()->m_wetness--;
+        }
+    }
+
+    if (GetIsStanding() && !CWorld::bForceProcessControl && m_pGroundPhysical)
+    {
+        if (m_pGroundPhysical->GetIsInSafePosition() ||
+            (m_pGroundPhysical->GetIsTypeVehicle() &&
+             ((CVehicle *)m_pGroundPhysical)->GetVehicleType() == VEHICLE_TYPE_TRAIN))
+        {
+            SetWasPostponed(true);
+            return;
+        }
+    }
+
+    GetPedIntelligence()->ProcessFirst();
+
+    if (!GetIsStanding() && m_vecMoveSpeed.z > 0.25)
+    {
+        if (GetPlayerData())
+            m_vecMoveSpeed.z = 0.25f;
+        else
+            m_vecMoveSpeed = m_vecMoveSpeed * CMaths::Pow(0.95f, CTimer::GetTimeStep());
+    }
+
+    if (!IsPlayer() && GetIsStanding() && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f &&
+        m_vecMoveSpeed.z == 0.0f && (GetMoveState() == PEDMOVE_STILL || GetMoveState() == PEDMOVE_NONE) &&
+        m_extractedVelocity.x == 0.0f && m_extractedVelocity.y == 0.0f && GetPedState() != PED_JUMP &&
+        !m_nPedFlags.bIsInTheAir && m_pGroundPhysical == NULL)
+    {
+        CPhysical::SkipPhysics();
+    }
+    else
+        CPhysical::ProcessControl();
+
+    RequestDelayedWeapon();
+
+    PlayFootSteps();
+
+    m_nPedFlags.bTestForBlockedPositions = false;
+    m_nPedFlags.bFallenDown = false;
+
+    GetPedIntelligence()->Process();
+
+    if (m_nPedState != PED_DEAD)
+        CalculateNewVelocity();
+
+    UpdatePosition();
+
+    SetMoveAnim();
+
+    m_nPedFlags.bRightArmBlocked = false;
+    m_nPedFlags.bLeftArmBlocked = false;
+    m_nPedFlags.bDuckRightArmBlocked = false;
+    m_nPedFlags.bMidriffBlockedForJump = false;
+
+    if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && CLocalisation::Blood() && !m_nPedFlags.bInVehicle)
+    {
+        if (BleedingFrames)
+            BleedingFrames--;
+
+        if ((CTimer::m_FrameCounter & 3) == 0 && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
+        {
+            CVector vecTemp;
+            float fSize = (CGeneral::GetRandomNumber() & 127) * 0.0015f + 0.15f;
+            vecTemp.x = GetMatrix().tx + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+            vecTemp.y = GetMatrix().ty + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+            vecTemp.z = GetMatrix().tz + 1.0f;
+            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vecTemp, fSize, 0.0f, 0.0f, -fSize, 255, 200,
+                                         0, 0, 4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
+        }
+    }
+
+    if (m_nPedFlags.bInVehicle)
+    {
+        if (m_pMyVehicle == NULL)
+        {
+            m_nPedFlags.bInVehicle = false;
+        }
+        else
+        {
+            CPopulation::UpdatePedCount(this, 1);
+        }
+    }
+    else
+        CPopulation::UpdatePedCount(this, 0);
+
+    if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
+    {
+        if (m_nPedFlags.bDruggedUp)
+            Say(CONTEXT_GLOBAL_DRUGGED_CHAT, 0, 1.0f, false, false, false);
+    }
+
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK && !m_nPedFlags.bInVehicle &&
+        !GetPedIntelligence()->GetTaskSwim())
+        m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_IDLE);
+
+    m_PedWeaponAudioEntity.Service();
+}
+#endif

@@ -522,6 +522,7 @@ public:
     void DettachPedFromEntity();
     void PositionAttachedPed();
     void GiveWeaponAtStartOfFight();
+    void PlayFootSteps();
 };
 
 RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data);
