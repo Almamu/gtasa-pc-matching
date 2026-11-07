@@ -66,6 +66,7 @@ public:
     {
         MAX_NUM_GROUPS = 8,
     };
+    static UInt16 ScriptReferenceIndex[MAX_NUM_GROUPS];
     static bool8 ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
