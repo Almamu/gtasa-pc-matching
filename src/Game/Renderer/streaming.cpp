@@ -119,10 +119,12 @@ bool bLoadingScene;
 static bool bLoadVehiclesWhenLoadingScene = true;
 static RwStream gStreamingStream;
 static int32 gGta3ImageIndex;
+static int32 gGtaIntImageIndex;  // not in Android's
 static bool gGenerateCopsOnBikes;
 static bool gDisableCopsOnBikes;
 static int32 gTimeBeforeChangeVehicles;
 static bool gbForceLayerRead;
+static int32 gForcedLayer;  // not in Android's
 static CLink<CEntity *> *pCurrentRenderLink;
 static int32 gCopCarList[5] = {599, 596, 597, 598, 523};
 static int32 gCopList[5] = {283, 280, 281, 282, 284};
@@ -235,10 +237,11 @@ void CStreaming::InitImageList()
         ms_files[i].m_lsn = 0;
     }
 
-    gGta3ImageIndex = AddImageToList("TEXDB\\GTA3.IMG", true);
-    AddImageToList("TEXDB\\GTA_INT.IMG", true);
+    gGta3ImageIndex = AddImageToList("MODELS\\GTA3.IMG", true);
+    gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
 }
 
+// not recorded, but InitImageList inlines it: its inlined strcpy addresses [eax + edx] in the original and [edx + eax] here
 int32 CStreaming::AddImageToList(const char *pImageName, bool bRegisterFiles)
 {
     for (int32 i = 0; i < 8; i++)
@@ -258,10 +261,10 @@ void CStreaming::Shutdown()
 {
     CMemoryMgr::FreeAlign(ms_pStreamingBuffer[0]);
     ms_streamingBufferSize = 0;
-    if (ms_pExtraObjectsDir)
-        delete ms_pExtraObjectsDir;
+    delete ms_pExtraObjectsDir;
 }
 
+// not recorded, as only the padding differs (three nops in the original), but RemoveScript's copy comes from here
 void CStreaming::ReInit()
 {
     CTheScripts::StreamedScripts.ReInitialise();
@@ -307,6 +310,8 @@ void CStreaming::UpdateMemoryUsed()
 {
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::Update()
 {
     bool bOnSubway;
@@ -374,6 +379,7 @@ void CStreaming::Update()
     if (ms_bEnableRequestListPurge)
         PurgeRequestList();
 }
+#endif
 
 void CStreaming::PurgeRequestList()
 {
@@ -393,10 +399,13 @@ void CStreaming::PurgeRequestList()
     }
 }
 
+#ifdef NONMATCHING
+// the original returns with xor eax, eax and mov eax, 1, and this with al
 Bool8 CStreaming::IsVeryBusy()
 {
     return CRenderer::IsLoadingPriority() || ms_numModelsRequested > 5;
 }
+#endif
 
 void CStreaming::UpdateForAnimViewer()
 {
@@ -470,6 +479,8 @@ int32 CStreaming::GetDiscInDrive()
     return 0;
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
@@ -477,7 +488,9 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
     Int32 LoopX, LoopY;
     float radius;
 
-    radius = CGame::currArea != 0 ? 40.0f : 80.0f;
+    radius = 80.0f;
+    if (CGame::currArea != 0)
+        radius = 40.0f;
 
     MinX = posn.x - radius;
     MaxX = posn.x + radius;
@@ -526,6 +539,7 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
         nDistY++;
     }
 }
+#endif
 
 void CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float CenterX, float CenterY, float MinX, float MinY,
                                              float MaxX, float MaxY, float radius, uint32 reqFlag)
@@ -555,7 +569,8 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float CenterX, floa
             if (pTimeInfo && !CClock::GetIsTimeInRange(pTimeInfo->GetTimeOn(), pTimeInfo->GetTimeOff()))
                 continue;
 
-            maxDist = CMaths::Min(radiusSqr, pModelInfo->GetLodDistance() * pModelInfo->GetLodDistance());
+            maxDist = pModelInfo->GetLodDistance();
+            maxDist = CMaths::Min(radiusSqr, maxDist * maxDist);
 
             if (pEntity->GetPosition().x > MinX && pEntity->GetPosition().x < MaxX && pEntity->GetPosition().y > MinY &&
                 pEntity->GetPosition().y < MaxY)
@@ -608,6 +623,8 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList &list, uint32 reqFlag)
     }
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
@@ -642,7 +659,10 @@ void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
         }
     }
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::InstanceLoadedModels(const CVector &posn)
 {
     float MinX, MinY, MaxX, MaxY;
@@ -650,7 +670,9 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     Int32 LoopX, LoopY;
     float radius;
 
-    radius = CGame::currArea != 0 ? 40.0f : 80.0f;
+    radius = 80.0f;
+    if (CGame::currArea != 0)
+        radius = 40.0f;
 
     MinX = posn.x - radius;
     MaxX = posn.x + radius;
@@ -678,6 +700,7 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
         }
     }
 }
+#endif
 
 void CStreaming::InstanceLoadedModelsInSectorList(CPtrList &list)
 {
@@ -854,6 +877,8 @@ void CStreaming::RequestVehicleUpgrade(int32 modelId, int32 flags)
         RequestModel(otherModelId, flags);
 }
 
+#ifdef NONMATCHING
+// the second status is compared in memory in the original, 2 bytes shorter
 bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 {
     bool bLoaded = HasModelLoaded(modelId);
@@ -866,7 +891,10 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     }
     return bLoaded;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
@@ -1052,7 +1080,10 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 
     return true;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 {
     CStreamingInfo *pHasLoaded = &ms_aInfoForModel[index];
@@ -1107,7 +1138,10 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 
     return true;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::ProcessLoadingChannel(int32 ch)
 {
     int32 status = CdStreamGetStatus(ch);
@@ -1185,7 +1219,10 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
 
     return true;
 }
+#endif
 
+#ifdef NONMATCHING
+// the tail call is a jmp in the original, and cl makes a loop of it here
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
@@ -1207,7 +1244,13 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         if (index < RESOURCE_ID_TXD)
         {
             CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(index);
-            int32 status;
+            int32 txd = pModelInfo->GetTexDictionary();
+            int32 status = ms_aInfoForModel[txd + RESOURCE_ID_TXD].GetStatus();
+            if (status != STREAMING_LOADED && status != STREAMING_READING)
+            {
+                RequestModel(txd + RESOURCE_ID_TXD, ms_aInfoForModel[index].GetFlags());
+                continue;
+            }
             int32 animIndex = pModelInfo->GetAnimFileIndex();
             if (animIndex != -1)
             {
@@ -1263,7 +1306,10 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 
     return nextOnCdIndex;
 }
+#endif
 
+#ifdef NONMATCHING
+// one register pair differs in the second loop, 50 bytes
 int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 {
     int32 nearestImg = -1;
@@ -1321,12 +1367,16 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
     ms_lastImageRead = nearestImg;
     return ms_imageOffsets[nearestImg];
 }
+#endif
 
 void CStreaming::ForceLayerToRead(int32 layer)
 {
     gbForceLayerRead = true;
+    gForcedLayer = layer;
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::RequestModelStream(int32 ch)
 {
     CStreamingInfo *pToLoad;
@@ -1467,6 +1517,7 @@ void CStreaming::RequestModelStream(int32 ch)
             gbForceLayerRead = false;
     }
 }
+#endif
 
 void CStreaming::LoadRequestedModels()
 {
@@ -1570,6 +1621,7 @@ void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 
     FlushChannels();
 
+    // FAKEMATCH (#899): Android has one ternary, and the original's mov ebx, 0Ah before the jl needs this local
     int32 requests = 2 * ms_numModelsRequested;
     numRequests = requests < 10 ? 10 : requests;
 
@@ -1675,6 +1727,8 @@ void CStreaming::FlushRequestList()
     FlushChannels();
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::LoadScene(const CVector &posn)
 {
     eLevelName level = CTheZones::GetLevelFromPosition(&posn);
@@ -1727,12 +1781,16 @@ void CStreaming::LoadScene(const CVector &posn)
     if (CWorld::Players[0].pPed)
         CPopulation::ManageAllPopulation();
 }
+#endif
 
+#ifdef NONMATCHING
+// only the padding differs: the original has a jmp over three nops, which no source gives
 void CStreaming::ClearFlagForAll(uint32 flag)
 {
     for (int32 i = 0; i < 26316; i++)
         ms_aInfoForModel[i].ClearFlag(flag);
 }
+#endif
 
 void CStreaming::LoadSceneCollision(const CVector &posn)
 {
@@ -1745,6 +1803,8 @@ void CStreaming::DeleteFarAwayRwObjects(const CVector &posn)
 {
 }
 
+#ifdef NONMATCHING
+// after the second floor the original has add esp, 8 before fstp st(0), and this the other way round
 void CStreaming::DeleteAllRwObjects()
 {
     CVector cameraPosn;
@@ -1765,6 +1825,7 @@ void CStreaming::DeleteAllRwObjects()
         }
     }
 }
+#endif
 
 void CStreaming::DeleteRwObjectsAfterDeath(const CVector &posn)
 {
@@ -1925,6 +1986,8 @@ void CStreaming::RequestAllModels()
     }
 }
 
+#ifdef NONMATCHING
+// only the padding differs, and the original has junk after its ret, which no source gives
 void CStreaming::RemoveAllUnusedModels()
 {
     int32 i;
@@ -1941,11 +2004,14 @@ void CStreaming::RemoveAllUnusedModels()
         }
     }
 }
+#endif
 
 void CStreaming::RemoveUnusedModelsInLoadedList()
 {
 }
 
+#ifdef NONMATCHING
+// written from the asm: it follows the original closely, and bytes still differ
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo *pToDelete;
@@ -2025,6 +2091,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 
     return false;
 }
+#endif
 
 void CStreaming::MakeSpaceFor(int32 bytes)
 {
@@ -2089,6 +2156,8 @@ void CStreaming::RemoveEntity(CLink<CEntity *> *pLink)
     }
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreFlags)
 {
     CLink<CEntity *> *pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
@@ -2144,7 +2213,10 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
 
     return false;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 {
     float dirY, dirX;
@@ -2325,6 +2397,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     while (ms_memoryUsed >= memory && RemoveLeastUsedModel(0))
         ;
 }
+#endif
 
 bool CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, int32 memory)
 {
@@ -2391,6 +2464,8 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 m
     return false;
 }
 
+#ifdef NONMATCHING
+// written from the asm, 265 bytes differ: where the original keeps ms_pArrayBase in a register
 // also tests the loop's counter, not the model, for a txd in the channels: the original compares i with both ends of the
 // txd range, which its loop has turned into pointers
 bool CStreaming::sub_409a90(int32 txd)
@@ -2448,7 +2523,10 @@ bool CStreaming::sub_409a90(int32 txd)
 
     return false;
 }
+#endif
 
+#ifdef NONMATCHING
+// lea eax, [edi + edx] and a test in the original, add eax, edi here
 bool CStreaming::sub_40D270(int32 memory)
 {
     for (int32 i = 0; i < 5000; i++)
@@ -2464,6 +2542,7 @@ bool CStreaming::sub_40D270(int32 memory)
 
     return false;
 }
+#endif
 
 bool CStreaming::sub_40d2f0(int32 memory)
 {
@@ -2687,6 +2766,8 @@ void CStreaming::RequestSpecialModel(int32 index, const char *pName, int32 flags
     RequestModel(index, flags);
 }
 
+#ifdef NONMATCHING
+// the original has index in esi and pModelInfo in edi, and this swaps them
 void CStreaming::RequestPlayerSection(int32 index, const char *pName, int32 flags)
 {
     CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
@@ -2704,6 +2785,7 @@ void CStreaming::RequestPlayerSection(int32 index, const char *pName, int32 flag
     }
     RequestModel(index, flags);
 }
+#endif
 
 void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags)
 {
@@ -2739,6 +2821,8 @@ void CStreaming::LoadInitialWeapons()
     RequestModel(345, STREAMING_GAME_REQUIRED);
 }
 
+#ifdef NONMATCHING
+// only an encoding differs: cmp bl, dl is 38 d3 in the original, where cl writes 3a da
 int32 CStreaming::GetDefaultCopModel()
 {
     int32 desiredCop = gCopList[CTheZones::GetLevelPlayerIsIn()];
@@ -2753,7 +2837,10 @@ int32 CStreaming::GetDefaultCopModel()
     }
     return -1;
 }
+#endif
 
+#ifdef NONMATCHING
+// the original keeps bNoBikes in esi and the level in ecx, and this has them in ecx and edx
 int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
 {
     int32 level = CTheZones::GetLevelPlayerIsIn();
@@ -2778,7 +2865,10 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     }
     return -1;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamCopModels(int32 level)
 {
     if (CGame::currArea != 0)
@@ -2818,6 +2908,7 @@ void CStreaming::StreamCopModels(int32 level)
     RequestModel(gCopList[level], STREAMING_GAME_REQUIRED);
     RequestModel(gCopCarList[level], STREAMING_GAME_REQUIRED);
 }
+#endif
 
 void CStreaming::DisableCopBikes(bool disable)
 {
@@ -2849,7 +2940,7 @@ int32 CStreaming::GetDefaultCabDriverModel()
 
     int32 level = CTheZones::GetLevelPlayerIsIn();
     if (level != LEVEL_GENERIC)
-        lastCabbie = level * 2 - CGeneral::GetRandomNumberInRange(0, 2) - 2;
+        lastCabbie = level * 2 + CGeneral::GetRandomNumberInRange(0, 2) - 2;
 
     return gCabDriverList[lastCabbie];
 }
@@ -2887,6 +2978,8 @@ bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
     return false;
 }
 
+#ifdef NONMATCHING
+// only an encoding differs, near the end, 2 bytes
 bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
 {
     int32 level;
@@ -2914,11 +3007,14 @@ bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
         return true;
     return false;
 }
+#endif
 
 Int32 timeBeforeNextLoad;
 Int32 timeBeforeNextGangLoad;
 Int32 CurrentGangMemberToLoad;
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamZoneModels(const CVector &posn)
 {
     int32 IndexToBeRemoved, index, i, index2;
@@ -3043,7 +3139,10 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     else
         timeBeforeNextGangLoad--;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
 {
     Int32 i;
@@ -3148,6 +3247,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
         ms_loadedGangCars = requiredGangCars;
     }
 }
+#endif
 
 void CStreaming::ReclassifyLoadedCars()
 {
@@ -3176,6 +3276,8 @@ void CStreaming::ReclassifyLoadedCars()
     }
 }
 
+#ifdef NONMATCHING
+// only the padding differs: a 2-byte lea ebx, [ebx] in the original, which no source gives
 bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 {
     if (!CPopCycle::m_pCurrZoneInfo)
@@ -3210,7 +3312,10 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 
     return false;
 }
+#endif
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::RemoveCurrentZonesModels()
 {
     int32 i;
@@ -3244,6 +3349,7 @@ void CStreaming::RemoveCurrentZonesModels()
     ms_loadedGangs = 0;
     ms_loadedGangCars = 0;
 }
+#endif
 
 bool CStreaming::RemoveLoadedZoneModel()
 {
@@ -3338,6 +3444,8 @@ void CStreaming::LoadZoneVehicle(const CVector &posn)
     }
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamOneNewCar()
 {
     Int32 MI;
@@ -3414,6 +3522,7 @@ void CStreaming::StreamOneNewCar()
         CPopulation::LoadSpecificDriverModelsForCar(MI);
     }
 }
+#endif
 
 bool CStreaming::PlayerIsFlyingFast()
 {
@@ -3449,6 +3558,8 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector &posn)
     }
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamVehiclesAndPeds()
 {
     static int32 timeBeforeNextLoad;
@@ -3585,6 +3696,7 @@ void CStreaming::StreamVehiclesAndPeds()
     }
     m_bStreamHarvesterModelsThisFrame = false;
 }
+#endif
 
 void CStreaming::PossiblyStreamCarOutAfterCreation(Int32 MI)
 {
@@ -3616,6 +3728,8 @@ void CStreaming::ClearSlots(Int32 SlotsToClear)
     }
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamPedsForInterior(Int32 InteriorType)
 {
     // ped groups 29 to 32: the shop keepers, office workers, husbands and wives (unnamed)
@@ -3672,6 +3786,7 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     }
     }
 }
+#endif
 
 Int32 CStreaming::FindMIPedSlotForInterior(Int32 Slot)
 {
@@ -3706,6 +3821,8 @@ bool CStreaming::AddToLoadedVehiclesList(int32 MI)
     return true;
 }
 
+#ifdef NONMATCHING
+// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
 {
     for (Int32 C = 0; C < 8; C++)
@@ -3735,6 +3852,7 @@ void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
         }
     }
 }
+#endif
 
 void CStreaming::RemoveDodgyPedsFromRandomSlots()
 {
@@ -3807,6 +3925,8 @@ bool CStreaming::RemoveLoadedVehicle()
     return false;
 }
 
+#ifdef NONMATCHING
+// only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
 void CStreaming::RemoveCarModel(Int32 modelId)
 {
     CPopulation::m_AppropriateLoadedCars.RemoveMember(modelId);
@@ -3817,6 +3937,7 @@ void CStreaming::RemoveCarModel(Int32 modelId)
     ms_vehiclesLoaded.RemoveMember(modelId);
     CPopulation::RemoveSpecificDriverModelsForCar(modelId);
 }
+#endif
 
 int32 CStreaming::GetGta3ImageIndex()
 {
