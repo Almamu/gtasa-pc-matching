@@ -331,3 +331,5 @@ public:
     bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
     static void FixPadsAfterSave();
 };
+
+extern CPad Pads[];

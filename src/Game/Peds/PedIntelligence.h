@@ -95,6 +95,7 @@ public:
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
+    void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
@@ -156,5 +157,6 @@ public:
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

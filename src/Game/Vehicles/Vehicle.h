@@ -394,13 +394,16 @@ public:
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
+    void SetGettingInFlags(uint8 nGettingIn);
     void ClearGettingInFlags(uint8 nGettingIn);
     bool UsesSiren() const;
     bool ShufflePassengersToMakeSpace();
     void ExtinguishCarFire();
     void UpdatePassengerList();
+    void SetGettingOutFlags(uint8 nGettingOut);
     void ClearGettingOutFlags(uint8 nGettingOut);
     void RemovePassenger(CPed *pPed);
+    void RemoveDriver(bool bDontTurnOffEngine);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
