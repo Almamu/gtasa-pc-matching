@@ -70,5 +70,6 @@ extern UInt16 MI_KMB_ROCK;
 extern UInt16 MI_KMB_PLANK;
 extern UInt16 MI_KMB_BOMB;
 extern UInt16 MI_MINI_MAGNET;
+extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

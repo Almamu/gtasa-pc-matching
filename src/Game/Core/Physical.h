@@ -138,4 +138,5 @@ public:
                                  float &fImpulseMagnitude);
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
                               CVector &vecSpeed);
+    void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
 };

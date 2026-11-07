@@ -1,0 +1,14 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+542260,src/Game/Core/Physical.cpp,??0CPhysical@@QAE@XZ,matching,496,90,83c960,32,90,83c960
+542450,src/Game/Core/Physical.cpp,??1CPhysical@@UAE@XZ,matching,112,90,83c980,32,90,83c980
+5424c0,src/Game/Core/Physical.cpp,?Remove@CPhysical@@UAEXXZ,matching,160,90,,,,
+542560,src/Game/Core/Physical.cpp,?RemoveAndAdd@CPhysical@@QAEXXZ,matching,672,90,,,,
+542800,src/Game/Core/Physical.cpp,?AddToMovingList@CPhysical@@QAEXXZ,matching,96,90,,,,
+542860,src/Game/Core/Physical.cpp,?RemoveFromMovingList@CPhysical@@QAEXXZ,matching,96,90,,,,
+5428c0,src/Game/Core/Physical.cpp,?SetDamagedPieceRecord@CPhysical@@QAEXMPAVCEntity@@AAVCColPoint@@M@Z,matching,304,90,,,,
+5429f0,src/Game/Core/Physical.cpp,?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,matching,96,90,,,,
+542a50,src/Game/Core/Physical.cpp,?ApplyTurnForce@CPhysical@@QAEXVCVector@@0@Z,matching,256,90,,,,
+542b50,src/Game/Core/Physical.cpp,?ApplyForce@CPhysical@@QAEXVCVector@@0_N@Z,matching,400,90,,,,
+542ce0,src/Game/Core/Physical.cpp,?GetSpeed@CPhysical@@QAE?AVCVector@@V2@@Z,matching,240,90,,,,
+542dd0,src/Game/Core/Physical.cpp,?ApplyMoveSpeed@CPhysical@@QAEXXZ,matching,80,90,,,,
+542e20,src/Game/Core/Physical.cpp,?ApplyTurnSpeed@CPhysical@@QAEXXZ,matching,448,90,,,,
