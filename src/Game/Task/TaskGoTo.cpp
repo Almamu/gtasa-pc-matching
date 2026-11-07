@@ -2091,3 +2091,82 @@ float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
     return MIN(distSqLast, distSqNext);
 }
 #endif
+
+CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity *pEntity,
+                                                                         const float fHeadingChangeRateFrac,
+                                                                         const float fHeadingTolerance)
+    : CTaskComplex(),
+      m_pEntity(pEntity),
+      m_bFacingEntity(true)
+{
+    if (m_pEntity)
+        m_pEntity->RegisterReference(&m_pEntity);
+    m_fHeadingChangeRateFrac = fHeadingChangeRateFrac;
+    m_fHeadingTolerance = fHeadingTolerance;
+}
+
+CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(const CVector &vTarget,
+                                                                         const float fHeadingChangeRateFrac,
+                                                                         const float fHeadingTolerance)
+    : CTaskComplex(),
+      m_pEntity(NULL),
+      m_bFacingEntity(false),
+      m_vTarget(vTarget),
+      m_fHeadingChangeRateFrac(fHeadingChangeRateFrac),
+      m_fHeadingTolerance(fHeadingTolerance)
+{
+}
+
+CTaskComplexTurnToFaceEntityOrCoord::~CTaskComplexTurnToFaceEntityOrCoord()
+{
+    if (m_pEntity)
+        m_pEntity->CleanUpOldReference(&m_pEntity);
+}
+
+CTask *CTaskComplexTurnToFaceEntityOrCoord::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexTurnToFaceEntityOrCoord::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_bFacingEntity && !m_pEntity)
+        return NULL;
+    const float fTargetHeading = ComputeTargetHeading(pPed);
+    return new CTaskSimpleAchieveHeading(fTargetHeading, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+}
+
+CTask *CTaskComplexTurnToFaceEntityOrCoord::ControlSubTask(CPed *pPed)
+{
+    if (m_bFacingEntity)
+    {
+        if (m_pEntity)
+        {
+            const float fTargetHeading = ComputeTargetHeading(pPed);
+            ((CTaskSimpleAchieveHeading *)m_pSubTask)
+                ->SetHeading(fTargetHeading, m_fHeadingChangeRateFrac, m_fHeadingTolerance, false);
+        }
+        else
+        {
+            // the entity is gone: stop turning
+            ((CTaskSimpleAchieveHeading *)m_pSubTask)
+                ->SetHeading(pPed->GetCurrentHeading(), m_fHeadingChangeRateFrac, m_fHeadingTolerance, false);
+        }
+    }
+    return m_pSubTask;
+}
+
+float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed *pPed) const
+{
+    CVector vTarget;
+    if (m_bFacingEntity)
+        vTarget = m_pEntity->GetPosition();
+    else
+        vTarget = m_vTarget;
+
+    CVector vDir;
+    vDir.FromSubtract(vTarget, pPed->GetPosition());
+    vDir.Normalise();
+    const float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+    return fTargetHeading;
+}

@@ -507,12 +507,20 @@ class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
     float m_fHeadingTolerance;
 public:
     CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
+    CTaskComplexTurnToFaceEntityOrCoord(const CVector &, const float, const float);
     virtual ~CTaskComplexTurnToFaceEntityOrCoord();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        if (m_bFacingEntity)
+            return new CTaskComplexTurnToFaceEntityOrCoord(m_pEntity, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+        return new CTaskComplexTurnToFaceEntityOrCoord(m_vTarget, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    float ComputeTargetHeading(CPed *pPed) const;
 };
 
 class CTaskComplexWanderStandard : public CTaskComplex
