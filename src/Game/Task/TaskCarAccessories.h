@@ -2,6 +2,8 @@
 #pragma once
 
 #include "Task.h"
+#include "TaskTimer.h"
+#include "TaskTypes.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Maths/Vector.h"
 
@@ -50,10 +52,25 @@ public:
     static void FinishAnimCarGetInCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleCarShuffle
+// 0x1c bytes
+class CTaskSimpleCarShuffle : public CTaskSimple
 {
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    int m_iTargetDoor;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x18
 public:
+    CTaskSimpleCarShuffle(CVehicle *pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarShuffle();
+    virtual CTask *Clone() const { return new CTaskSimpleCarShuffle(m_pTargetVehicle, m_iTargetDoor, m_pUtility); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    virtual bool SetPedPosition(CPed *pPed);
     static void FinishAnimCarShuffleCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(const CPed *pPed);
 };
 
 class CTaskSimpleCarGetOut
@@ -145,6 +162,23 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+};
+
+// 0x34 bytes
+class CTaskSimpleCreateCarAndGetIn : public CTaskSimple
+{
+    CVector m_vPedPos;  // 0x08
+    int m_iDesiredCarModel;  // 0x14
+    CVehicle *m_pVehicle;  // 0x18
+    CVector m_vPos;  // 0x1c
+    CTaskTimer m_timer;  // 0x28
+public:
+    CTaskSimpleCreateCarAndGetIn(const CVector &vPedPos, const int iDesiredCarModel);
+    virtual ~CTaskSimpleCreateCarAndGetIn();
+    virtual CTask *Clone() const { return new CTaskSimpleCreateCarAndGetIn(m_vPedPos, m_iDesiredCarModel); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CREATE_CAR_AND_GET_IN; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 // 0x1c bytes
