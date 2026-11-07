@@ -130,6 +130,7 @@ public:
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    bool GetIsTypeVehicle() const { return m_info.nType == 2; }
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
