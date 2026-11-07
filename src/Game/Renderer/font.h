@@ -30,6 +30,8 @@ enum
 class CFont
 {
 public:
+    static void InitPerFrame();
+    static void RenderFontBuffer();
     static void PrintString(float x, float y, char *pCharacters);
     static void SetProportional(bool8 prop);
     // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
@@ -41,7 +43,12 @@ public:
     static void SetDropColor(CRGBA Color);
     static void SetEdge(int8 Amount);
     static void SetOrientation(uint8 orientation);
+    static void SetBackground(bool8 bground, bool8 outline);
 };
+
+// the thunk at 0x71a210 (labelled RenderFontBuffer, no name in Android) that jumps to CFont::RenderFontBuffer: PC's
+// callers call it where Android's call CFont::RenderFontBuffer
+void RenderFontBuffer();
 
 // defined in font.cpp
 void AsciiToGxtChar(const Char *aStr, char *pOutput);

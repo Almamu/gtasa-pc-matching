@@ -9,4 +9,12 @@ public:
     float top;
     float right;
     float bottom;
+
+    CRect(float leftArg, float bottomArg, float rightArg, float topArg)
+    {
+        left = leftArg;
+        bottom = bottomArg;
+        right = rightArg;
+        top = topArg;
+    }
 };
