@@ -1,9 +1,11 @@
+#include <float.h>
 #include <stdio.h>
 
 #include "PedIntelligence.h"
 #include "Ped.h"
 #include "PedAttractor.h"
 #include "copped.h"
+#include "PedGeometryAnalyser.h"
 #include "PedGroup.h"
 #include "PedTaskRecord.h"
 #include "PedType.h"
@@ -13,6 +15,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
 #include "../Core/Camera.h"
+#include "../Core/Fire.h"
 #include "../Core/LoadMonitor.h"
 #include "../Core/Pools.h"
 #include "../Core/PtrList.h"
@@ -1828,4 +1831,224 @@ void CDecisionMakerTypes::AddEventResponse(const int iDecisionMakerIndex, const 
     CDecisionMaker &decisionMaker = m_decisionMakers[iDecisionMakerIndex];
     const int index = m_eventIndices[iEventType];
     decisionMaker.AddEventResponse(index, iTaskType, pProbs, pBools);
+}
+
+const int32 CSexyPedScanner::ms_iScanPeriod = 500;
+const int32 CSexyPedScanner::ms_iSexyPedLatencyPeriod = 3000;
+const int32 CSexyPedScanner::ms_fSexyPedRange = 100;
+
+void CSexyPedScanner::ScanForSexyPedEvents(const CPed &ped, CEntity **ppNearbyPeds, const int iMaxNumPeds)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+
+    if (m_timer.IsOutOfTime())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+
+        if (IsScanPermitted(ped))
+        {
+            CPed *closestSexyPed = NULL;
+            float closestDistSq = 1.0e10f;
+
+            CVector vPedPos = ped.GetPosition();
+
+            for (int32 i = 0; i < iMaxNumPeds; i++)
+            {
+                CEntity *pEntity = ppNearbyPeds[i];
+                if (pEntity)
+                {
+                    CPed *pOtherPed = (CPed *)pEntity;
+
+                    if (pOtherPed->GetPedType() == PEDTYPE_CIVFEMALE)
+                    {
+                        if (pOtherPed->m_pPedStats->m_nSexiness > ped.m_pPedStats->m_nSexiness)
+                        {
+                            if (!pOtherPed->m_nPedFlags.bInVehicle)
+                            {
+                                CVector vOtherPedPos = pOtherPed->GetPosition();
+                                CVector vDiff;
+                                vDiff.FromSubtract(vOtherPedPos, vPedPos);
+                                float distSq = vDiff.MagnitudeSqr();
+
+                                if (distSq < ms_fSexyPedRange * ms_fSexyPedRange)
+                                {
+                                    if (ped.GetPlayerData())
+                                        g_InterestingEvents.Add(CInterestingEvents::ESexyPed, pOtherPed);
+
+                                    if (distSq < closestDistSq)
+                                    {
+                                        if (DotProduct(vDiff, ped.GetMatrix().GetForward()) > 0.0f)
+                                        {
+                                            if (CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false,
+                                                                              true, false, false, false))
+                                            {
+                                                closestSexyPed = pOtherPed;
+                                                closestDistSq = distSq;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (closestSexyPed)
+            {
+                CEventSexyPed event(closestSexyPed);
+                ped.GetPedIntelligence()->AddEvent(event, false);
+                m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iSexyPedLatencyPeriod);
+            }
+        }
+    }
+}
+
+const int CNearbyFireScanner::ms_iLatencyPeriod = 100;
+
+void CNearbyFireScanner::ScanForNearbyFires(const CPed &ped)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), 0);
+
+    if (m_timer.IsOutOfTime())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iLatencyPeriod);
+
+        const int iMoveState = ped.GetPedIntelligence()->GetMoveStateFromGoToTask();
+
+        CTask *pTask = ped.GetPedIntelligence()->GetTaskActive();
+
+        CFire *pNearestFire = gFireManager.FindNearestFire(ped.GetPosition(), false, false);
+        CVector vDiff;
+        float f2;
+
+        if (pNearestFire)
+        {
+            vDiff.FromSubtract(pNearestFire->m_vLocation, ped.GetPosition());
+            f2 = vDiff.MagnitudeSqr();
+            if (f2 < ms_fNearbyFireRange * ms_fNearbyFireRange && CMaths::Abs(vDiff.z) < 2.0f)
+            {
+                CEventFireNearby event(pNearestFire->m_vLocation);
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+
+        if (pTask && pTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE)
+        {
+            pTask = ped.GetPedIntelligence()->GetTaskActiveSimplest();
+            if (pTask && CTask::IsGoToTask(pTask) && pNearestFire &&
+                f2 < ms_fPotentialWalkIntoFireRange * ms_fPotentialWalkIntoFireRange && CMaths::Abs(vDiff.z) < 2.0f)
+            {
+                CEventPotentialWalkIntoFire event(pNearestFire->m_vLocation, pNearestFire->m_Strength, iMoveState);
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+}
+
+// static on PC (a plain ret), where Android's is a member
+CPed *CAttractorScanner::GetNearestPedNotUsingAttractor(const C2dEffect &effect)
+{
+    CPed *pNearestPed = NULL;
+    float fNearestDist2 = FLT_MAX;
+    CPedPool &pool = CPools::GetPedPool();
+    int32 i = pool.GetSize();
+
+    while (i--)
+    {
+        CPed *pPed = pool.GetSlot(i);
+        if (pPed)
+        {
+            CTask *pTask = pPed->GetPedIntelligence()->GetTaskActive();
+            if (!pTask || pTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_USE_EFFECT)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(effect.m_posn, pPed->GetPosition());
+                const float fDist2 = vDiff.MagnitudeSqr();
+                if (fDist2 < fNearestDist2)
+                {
+                    const int iEffectIndex = CScripted2dEffects::GetIndex(&effect);
+                    if (CScripted2dEffects::ms_userLists[iEffectIndex].IsUserModel(pPed->GetModelIndex()) ||
+                        CScripted2dEffects::ms_userLists[iEffectIndex].IsUserType(pPed->GetPedType()))
+                    {
+                        CMatrix identity;
+                        identity.SetScale(1.0f);
+                        if (CPedAttractorManager::IsApproachable((C2dEffect *)&effect, identity, 0, pPed))
+                        {
+                            // the original stores fNearestDist2 first
+                            fNearestDist2 = fDist2;
+                            pNearestPed = pPed;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return pNearestPed;
+}
+
+// The DWARF's file-scope constant (PedIntelligence.cpp:1158, right before this function); PC reads it from memory
+extern const float g_HalfPedHeight;
+const int CVehiclePotentialCollisionScanner::ms_iPeriod = 500;
+
+void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(const CPed &ped,
+                                                                               CEntity **ppNearbyVehicles,
+                                                                               const int iMaxNumVehicles)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPeriod);
+
+    if (m_timer.IsOutOfTime())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPeriod);
+
+        const CTask *pTaskActiveSimplest = ped.GetPedIntelligence()->GetTaskActiveSimplest();
+        if (pTaskActiveSimplest && CTask::IsGoToTask(pTaskActiveSimplest))
+        {
+            CVehicle *pVehicle = ped.GetPedIntelligence()->GetClosestVehicleInRange();
+            if (pVehicle)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(ped.GetPosition(), pVehicle->GetPosition());
+
+                CColModel &cm = pVehicle->GetColModel();
+                CMatrix &mat = pVehicle->GetMatrix();
+                CVector wldmin;
+                wldmin.FromMultiply(mat, cm.GetBoundBoxMin());
+                CVector wldmax;
+                wldmax.FromMultiply(mat, cm.GetBoundBoxMax());
+
+                // PC's planes keep -distance and add it, where Android's subtracts the distance; down_vec comes
+                // from the matrix, not from up_vec
+                CVector up_vec = mat.GetUp();
+                float up_planedist = -DotProduct(wldmax, up_vec);
+                CVector down_vec = mat.GetUp() * -1.0f;
+                float down_planedist = -DotProduct(wldmin, down_vec);
+
+                bool isZThreat = DotProduct(up_vec, ped.GetPosition()) + up_planedist < g_HalfPedHeight &&
+                                 DotProduct(down_vec, ped.GetPosition()) + down_planedist < g_HalfPedHeight;
+
+                float fVehicleAvoidDistance = pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN
+                                                  ? 2.0f * ms_fVehicleAvoidDistance
+                                                  : ms_fVehicleAvoidDistance;
+
+                if (isZThreat && (ped.m_nPedFlags.bHasJustLeftCar ||
+                                  vDiff.MagnitudeSqr() < fVehicleAvoidDistance * fVehicleAvoidDistance))
+                {
+                    const CVector &vTarget = ((CTaskSimpleGoTo *)pTaskActiveSimplest)->GetTarget();
+                    float fIntersectionLength = 0.0f;
+                    if (!CPedGeometryAnalyser::GetIsLineOfSightClear(ped, vTarget, *pVehicle, fIntersectionLength) &&
+                        fIntersectionLength > ms_fMinIntersectionLength)
+                    {
+                        CEventPotentialWalkIntoVehicle event(pVehicle,
+                                                             ped.GetPedIntelligence()->GetMoveStateFromGoToTask());
+                        ped.GetPedIntelligence()->AddEvent(event, false);
+                    }
+                }
+            }
+        }
+    }
 }

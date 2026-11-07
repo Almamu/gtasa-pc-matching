@@ -86,8 +86,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 603480,src/Game/Peds/PedIntelligence.cpp,??1CEntityScanner@@QAE@XZ,matching,16,90,,,,
 603490,src/Game/Peds/PedIntelligence.cpp,??0CAttractorScanner@@QAE@XZ,matching,32,90,,,,
 6034b0,src/Game/Peds/PedIntelligence.cpp,?ScanForAttractorsInPtrList@CAttractorScanner@@QAEXAAVCPtrList@@ABVCPed@@@Z,matching,192,90,,,,
+603570,src/Game/Peds/PedIntelligence.cpp,?GetNearestPedNotUsingAttractor@CAttractorScanner@@SAPAVCPed@@ABVC2dEffect@@@Z,matching,432,90,83e870,32,cc,83e870
+603720,src/Game/Peds/PedIntelligence.cpp,?ScanForVehiclePotentialCollisionEvents@CVehiclePotentialCollisionScanner@@QAEXABVCPed@@PAPAVCEntity@@H@Z,matching,784,90,83e890,32,cc,83e890
 603a30,src/Game/Peds/PedIntelligence.cpp,?IsScanPermitted@CPedAcquaintanceScanner@@QBE_NABVCPed@@@Z,matching,192,90,,,,
 603af0,src/Game/Peds/PedIntelligence.cpp,?CanJoinLARiot@CPedAcquaintanceScanner@@SA_NABVCPed@@0@Z,matching,256,90,,,,
+603bf0,src/Game/Peds/PedIntelligence.cpp,?ScanForSexyPedEvents@CSexyPedScanner@@QAEXABVCPed@@PAPAVCEntity@@H@Z,matching,640,90,83e8b0,32,cc,83e8b0
+603e70,src/Game/Peds/PedIntelligence.cpp,?ScanForNearbyFires@CNearbyFireScanner@@QAEXABVCPed@@@Z,matching,592,90,83e8d0,32,cc,83e8d0
 6040c0,src/Game/Peds/PedIntelligence.cpp,??0CDecision@@QAE@XZ,matching,16,90,,,,
 6040d0,src/Game/Peds/PedIntelligence.cpp,?MakeDecision@CDecision@@ABEXH_NHHHHAAF1@Z,matching,336,90,,,,
 604220,src/Game/Peds/PedIntelligence.cpp,?SetDefault@CDecisionSimple@@QAEXXZ,matching,144,90,,,,

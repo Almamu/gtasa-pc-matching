@@ -87,7 +87,7 @@ public:
     void ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed &ped);
     void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
     void GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity *&pEntity) const;
-    CPed *GetNearestPedNotUsingAttractor(const C2dEffect &effect);
+    static CPed *GetNearestPedNotUsingAttractor(const C2dEffect &effect);
 };
 
 class CBuildingPotentialCollisionScanner
@@ -124,6 +124,35 @@ class CSexyPedScanner
     CTaskTimer m_timer;
 private:
     bool IsScanPermitted(const CPed &ped) const;
+public:
+    static const int32 ms_iScanPeriod;
+    static const int32 ms_iSexyPedLatencyPeriod;
+    static const int32 ms_fSexyPedRange;
+    void ScanForSexyPedEvents(const CPed &ped, CEntity **ppNearbyPeds, const int iMaxNumPeds);
+};
+
+class CVehiclePotentialCollisionScanner
+{
+    friend class CPedIntelligence;
+public:
+    static const float ms_fVehicleAvoidDistance;
+    static const float ms_fMinIntersectionLength;
+    static const int ms_iPeriod;
+private:
+    CTaskTimer m_timer;
+public:
+    void ScanForVehiclePotentialCollisionEvents(const CPed &ped, CEntity **ppNearbyVehicles, const int iMaxNumVehicles);
+};
+
+class CNearbyFireScanner
+{
+    friend class CPedIntelligence;
+    CTaskTimer m_timer;
+public:
+    static const int ms_iLatencyPeriod;
+    static const float ms_fNearbyFireRange;
+    static const float ms_fPotentialWalkIntoFireRange;
+    void ScanForNearbyFires(const CPed &ped);
 };
 
 class CVehicleThreats;

@@ -155,6 +155,8 @@ public:
         TASK_SIMPLE_IN_AIR = 241,
         TASK_SIMPLE_JETPACK = 1303,
         TASK_SIMPLE_FIGHT = 1016,
+        TASK_COMPLEX_USE_EFFECT = 233,
+        TASK_COMPLEX_WALK_ROUND_FIRE = 514,
     };
 };
 
