@@ -34,9 +34,9 @@
 #define EMPTY_NODE_REGION 0xffff
 #define EMPTY_LINK_ADDRESS 0xffff
 
-class CTempPathNode;
-class CNodeRoute;
 class CMatrix;
+class CNodeRoute;
+class CTempPathNode;
 
 struct CNodesSwitchedOnOrOff
 {
@@ -235,6 +235,9 @@ public:
     void MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node);
     bool TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2);
     bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
+    void FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
+                               CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound);
+    CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed);
     Int32 FindRegionForCoors(float X, float Y);
     Int32 FindXRegionForCoors(float X);
     Int32 FindYRegionForCoors(float Y);
@@ -247,9 +250,9 @@ public:
     void ReleaseRequestedNodes();
     void AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode);
     void ReInit();
-    void RemoveBadStartNode(CVector StartCoors, CNodeAddress *pNodeList, Int16 *pNumNodes);
     void ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, const CVector &TargetCoors,
                       const CNodeAddress &StartNode, CNodeRoute &route);
+    void RemoveBadStartNode(CVector StartCoors, CNodeAddress *pNodeList, Int16 *pNumNodes);
     void DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors,
                       CNodeAddress *pNodeList, Int16 *pNumNodesGiven, Int32 NumNodesRequested, float *pDistance,
                       float CutoffDistForNodeSearch, CNodeAddress *pGivenTargetNode, float MaxSearchDistance,
@@ -278,8 +281,6 @@ public:
                                     float *pOrientation, float MinDistApart, float CutoffDistForNodeSearch,
                                     bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bWaterNode);
     float FindNodeOrientationForCarPlacement(CNodeAddress CarNode);
-    void FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
-                               CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound);
     UInt8 GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose,
                                    float MaxRadClose, CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
                                    float *pFraction, bool bIncludeSwitchedOffs, CMatrix *pInvCam);
@@ -299,7 +300,6 @@ public:
     void MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ);
     CVector FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess);
     CVector FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float *pOrientation, bool *pSuccess);
-    CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed);
     void MakeRequestForNodesToBeLoaded(float MinX, float MaxX, float MinY, float MaxY);
     bool HaveRequestedNodesBeenLoaded();
     void AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2);
