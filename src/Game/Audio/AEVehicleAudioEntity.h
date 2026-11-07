@@ -180,6 +180,11 @@ private:
 public:
     static Bool8 s_HelicoptorsDisabled;
     CAEVehicleAudioEntity();
+    ~CAEVehicleAudioEntity()
+    {
+        if (m_bInitialised)
+            Terminate();
+    }
     void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
     void AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEntity);
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
@@ -190,6 +195,7 @@ public:
     static void EnableHelicoptors();
     void Initialise(CEntity *pVehicle);
     void Terminate();
+    void Service();
     Int16 GetVehicleTypeForAudio();
     void PlayerAboutToExitVehicleAsDriver();
     void DisableHelicoptor();
@@ -197,18 +203,35 @@ public:
     void TurnOnRadioForVehicle();
     void TurnOffRadioForVehicle();
 private:
+    void ProcessVehicle(CPhysical *pObject);
+    void ProcessDummyVehicleEngine(cVehicleParams &VehicleParams);
+    void ProcessPlayerVehicleEngine(cVehicleParams &vp);
+    void ProcessDummyStateTransition(Int16 NewState, float fRatio, cVehicleParams &vp);
+    void ProcessVehicleSkidding(cVehicleParams &VehicleParams);
+    void ProcessVehicleRoadNoise(cVehicleParams &VehicleParams);
+    void ProcessVehicleFlatTyre(cVehicleParams &VehicleParams);
+    void ProcessReverseGear(cVehicleParams &VehicleParams);
     void CancelVehicleEngineSound(Int16 SoundType);
     void UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume);
+    void StartVehicleEngineSound(Int16 SoundType, float Frequency, float Volume);
     float GetVolumeForDummyIdle(float fRatio, float fFadeRatio);
     float GetFrequencyForDummyIdle(float fRatio, float fFadeRatio);
     float GetVolumeForDummyRev(float fRatio, float fFadeRatio);
     float GetFrequencyForDummyRev(float fRatio, float fFadeRatio);
+    void PlaySkidSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume);
+    void PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Frequency, float VehicleRelativeVolume);
+    void PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequency, float VehicleRelativeVolume);
+    void PlayReverseSound(Int16 ReverseSoundID, float Frequency, float VehicleRelativeVolume);
     void UpdateGasPedalAudio(CVehicle *pVehicle, Int32 nVehicleType);
+    Int16 RequestNewPlayerCarEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume);
     void JustGotInVehicleAsDriver();
+    void JustGotOutOfVehicleAsDriver();
+    void JustWreckedVehicle();
     Bool8 CopHeli();
     void GetAccelAndBrake(cVehicleParams &vp);
     Bool8 JustFinishedAccelerationLoop();
     tVehicleAudioSettings GetVehicleAudioSettings(Int16 ModelId);
+    float GetFreqForPlayerEngineSound(cVehicleParams &vp, Int16 SoundType);
     float GetFreqForIdle(float fRatio);
     float GetVolForPlayerEngineSound(cVehicleParams &vp, Int16 SoundType);
     float GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, int32 WheelState, float fGasPedalAudioRevs,
@@ -222,17 +245,58 @@ private:
     void InhibitAccForTime(UInt32 Time);
     Bool8 IsCrzInhibitedForTime();
     void InhibitCrzForTime(UInt32 Time);
+    void ProcessRainOnVehicle(cVehicleParams &VehicleParams);
+    void ProcessNitro(cVehicleParams &vp);
+    void ProcessAircraft(cVehicleParams &vp);
+    CVector GetAircraftNearPosition();
+    void PlayAircraftSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Volume, float Frequency);
+    void ProcessPlayerJet(cVehicleParams &vp);
+    void ProcessPlayerProp(cVehicleParams &vp);
+    void ProcessPlayerHeli(cVehicleParams &vp);
+    void ProcessPlayerSeaPlane(cVehicleParams &vp);
+    void ProcessDummyJet(cVehicleParams &vp);
+    void ProcessDummyProp(cVehicleParams &vp);
+    void ProcessAIProp(cVehicleParams &vp);
+    void ProcessDummyHeli(cVehicleParams &vp);
+    void ProcessAIHeli(cVehicleParams &vp);
+    void ProcessDummySeaPlane(cVehicleParams &vp);
+    void ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &vp, float fEngineSpeed, float fAccelRatio,
+                           float fBrakeRatio, float fStalledVolume, float fStalledFrequency);
+    void ProcessPlayerBicycle(cVehicleParams &vp);
+    void ProcessDummyBicycle(cVehicleParams &vp);
+    void PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Volume, float Frequency);
     float GetBaseVolumeForBicycleTyre(float fRatio);
     float GetFlyingMetalVolume(CPhysical *pPhysical);
+    void ProcessVehicleSirenAlarmHorn(cVehicleParams &VehicleParams);
     void GetHornState(Bool8 *pbHornOn, cVehicleParams &VehicleParams);
     void GetSirenState(Bool8 *pbSirenOn, Bool8 *pbFastSirenOn, cVehicleParams &VehicleParams);
+    void PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn, cVehicleParams &VehicleParams);
+    void ProcessBoatEngine(cVehicleParams &VehicleParams);
+    void UpdateBoatSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume);
     void StopGenericEngineSound(Int16 SoundType);
+    void ProcessBoatMovingOverWater(cVehicleParams &VehicleParams);
+    void ProcessDummyTrainEngine(cVehicleParams &VehicleParams);
     void ProcessPlayerTrainEngine(cVehicleParams &VehicleParams);
+    void UpdateTrainSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume);
+    void ProcessTrainTrackSound(cVehicleParams &VehicleParams);
+    void ProcessPlayerTrainBrakes(cVehicleParams &VehicleParams);
+    void PlayTrainBrakeSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume);
+    void ProcessSpecialVehicle(cVehicleParams &VehicleParams);
+    void ProcessDummyRCPlane(cVehicleParams &vp);
     void ProcessPlayerRCPlane(cVehicleParams &vp);
+    void ProcessDummyRCHeli(cVehicleParams &vp);
     void ProcessPlayerRCHeli(cVehicleParams &vp);
+    void ProcessDummyRCCar(cVehicleParams &vp);
     void ProcessPlayerRCCar(cVehicleParams &vp);
+    void ProcessDummyHovercraft(cVehicleParams &vp);
     void ProcessPlayerHovercraft(cVehicleParams &vp);
+    void ProcessDummyGolfCart(cVehicleParams &vp);
     void ProcessPlayerGolfCart(cVehicleParams &vp);
+    void ProcessPlayerCombine(cVehicleParams &vp);
+    void ProcessEngineDamage(cVehicleParams &vp);
+    void UpdateGenericVehicleSound(Int16 SoundType, Int16 SlotID, Int16 BankID, Int16 SoundID, float fFrequency,
+                                   float fVolume, float fRollOff);
+    void ProcessMovingParts(cVehicleParams &vp);
 public:
     static Int16 RequestBankSlot(Int16 BankId);
     static void StoppedUsingBankSlot(Int16 AbsoluteBankSlotId);
