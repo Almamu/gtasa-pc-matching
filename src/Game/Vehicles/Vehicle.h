@@ -35,6 +35,8 @@ enum eVehicleType
 class CVehicle : public CPhysical
 {
 public:
+    static bool ms_forceVehicleLightsOff;
+    static void Shutdown();
     uint8 _pad138[0x258];  // 0x138: not declared yet
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags

@@ -7,6 +7,7 @@
 class CMemoryMgr
 {
 public:
+    static void Init();
     // This build's Malloc and Realloc take one more argument than Android's, which callers mostly pass as 0 and
     // neither function reads. Its name and type are unknown.
     static void *Malloc(size_t size, uint32);

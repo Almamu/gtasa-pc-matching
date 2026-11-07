@@ -4,6 +4,7 @@
 #include "Placeable.h"
 #include "dma.h"
 
+struct RwCamera;
 class CEntity;
 class CVector;
 
@@ -20,8 +21,15 @@ public:
     float LODDistMultiplier;  // 0xf0
     uint8 _padf4[0x790];  // 0xf4: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
-    uint8 _pad890[0xd0];  // 0x890: not declared yet
+    uint8 _pad890[0xc4];  // 0x890: not declared yet
+    RwCamera *m_pRwCamera;  // 0x954
+    uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
+    void Init();
+    void Process();
+    void ProcessFade();
+    void SetFadeColour(UInt8 r, UInt8 g, UInt8 b);
+    void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);

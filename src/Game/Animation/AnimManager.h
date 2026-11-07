@@ -71,6 +71,7 @@ class CAnimManager
 {
 public:
     static CAnimBlock ms_aAnimBlocks[];
+    static void Shutdown();
     static int32 GetAnimationBlockIndex(const char *pName);
     static void AddAnimBlockRef(int32 index);
     static void RemoveAnimBlockRef(int32 index);

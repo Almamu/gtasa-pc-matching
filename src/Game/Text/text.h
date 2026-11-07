@@ -8,6 +8,7 @@ class CText
 {
 public:
     char *Get(const char *Ident);
+    void Unload(uint8 bKeepMissionPack);
 };
 
 // defined in text.cpp

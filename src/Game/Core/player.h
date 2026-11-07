@@ -33,6 +33,8 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     uint8 _pad150[0x40];  // 0x150: MaxArmour and the rest, not declared yet
+    void Clear();
+    void DeletePlayerSkin();
 };
 
 CVector FindPlayerCoors(Int32 Player);
