@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPathNode__GetCoors:near
-extern CPlaceable__getRightVector:near
+extern _ZNK10CPlaceable8GetRightEv:near
 extern CVector__Sub:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
@@ -233,7 +233,7 @@ push eax
 lea edx, [esp + 078h]
 push edx
 mov ecx, edi
-call near ptr CPlaceable__getRightVector
+call near ptr _ZNK10CPlaceable8GetRightEv
 push eax
 call near ptr dotProduct
 fcomp dword ptr ds:[fZero]

@@ -24,6 +24,9 @@ public:
     CPlaceable();
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     void AllocateMatrix();
+    // out of line here (41cc70, 50e420), inline in Android's header
+    CVector GetRight() const;
+    CVector GetUp() const;
     CMatrix &GetMatrix()
     {
         if (!m_pMat)

@@ -7,4 +7,9 @@ class CPostEffects
 {
 public:
     static RwRGBAReal m_fInfraredVisionHeatObjectCol;
+    static float m_fWaterFXStartUnderWaterness;
+    static void ImmediateModeRenderStatesStore();
+    static void ImmediateModeRenderStatesSet();
+    static void ImmediateModeRenderStatesReStore();
+    static float GetWaterFXStartUnderWaterness() { return m_fWaterFXStartUnderWaterness; }
 };
