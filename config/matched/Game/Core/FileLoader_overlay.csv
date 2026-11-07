@@ -40,5 +40,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b8030,src/Game/Core/FileLoader_overlay.cpp,?LoadEntryExit@CFileLoader@@CAXPBD@Z,matching,416,90,,,,
 5b81d0,src/Game/Core/FileLoader_overlay.cpp,?LoadTimeCyclesModifier@CFileLoader@@SAXPBD@Z,matching,240,90,,,,
 5b82c0,src/Game/Core/FileLoader_overlay.cpp,?LoadCdDirectory@CStreaming@@SAXXZ,matching,128,90,,,,
+5b8400,src/Game/Core/FileLoader_overlay.cpp,?LoadObjectTypes@CFileLoader@@SAXPBD@Z,nonmatching,768,90,,,,
 5b8700,src/Game/Core/FileLoader_overlay.cpp,?LoadScene@CFileLoader@@SAXPBD@Z,matching,976,90,,,,
 5b9020,src/Game/Core/FileLoader_overlay.cpp,?Init@CStreaming@@SAXXZ,matching,16,90,,,,

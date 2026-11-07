@@ -1381,3 +1381,149 @@ int32 CFileLoader::LoadPedObject(const char *pLine)
 
     return id;
 }
+
+#ifdef NONMATCHING
+// The same code but for block layout: the original puts the shared index-tracking tail (after LoadObject's call) and
+// then the loop's latch and the epilogue right after the first case, with the other cases after the epilogue; this
+// puts every case first and the tail after them. Android's form (index = -1 before the switch and the tracking after
+// it, unconditionally) keeps index in a register and comes out further off; tracking in every case is worse still.
+void CFileLoader::LoadObjectTypes(const char *pFilename)
+{
+    enum IDELoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_OBJECTS,
+        LOADING_MLO,
+        LOADING_TIMEOBJS,
+        LOADING_WEAPONS,
+        LOADING_CLUMP,
+        LOADING_ANIMATED_CLUMP,
+        LOADING_VEHICLES,
+        LOADING_PEDS,
+        LOADING_PATHS,
+        LOADING_2DEFFECTS,
+        LOADING_TXDPARENTS,
+    };
+
+    char *pLine;
+    int32 lineNum = 0;
+    IDELoadingStatus status = LOADING_NOTHING;
+    int32 currentMlo = 0;
+    int32 pathNode = -1, pathId;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+    int32 maxIndex = -1;
+    int32 minIndex = 0x7ffffff;
+    int32 index;
+
+    int32 id = CFileMgr::OpenFile(pFilename, "rb");
+
+    char strFilename[255];
+    strcpy(strFilename, pFilename);
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (pLine[0] == 'o' && pLine[1] == 'b' && pLine[2] == 'j' && pLine[3] == 's')
+                status = LOADING_OBJECTS;
+            else if (pLine[0] == 't' && pLine[1] == 'o' && pLine[2] == 'b' && pLine[3] == 'j')
+                status = LOADING_TIMEOBJS;
+            else if (pLine[0] == 'w' && pLine[1] == 'e' && pLine[2] == 'a' && pLine[3] == 'p')
+                status = LOADING_WEAPONS;
+            else if (pLine[0] == 'h' && pLine[1] == 'i' && pLine[2] == 'e' && pLine[3] == 'r')
+                status = LOADING_CLUMP;
+            else if (pLine[0] == 'a' && pLine[1] == 'n' && pLine[2] == 'i' && pLine[3] == 'm')
+                status = LOADING_ANIMATED_CLUMP;
+            else if (pLine[0] == 'c' && pLine[1] == 'a' && pLine[2] == 'r' && pLine[3] == 's')
+                status = LOADING_VEHICLES;
+            else if (pLine[0] == 'p' && pLine[1] == 'e' && pLine[2] == 'd' && pLine[3] == 's')
+                status = LOADING_PEDS;
+            else if (pLine[0] == 'p' && pLine[1] == 'a' && pLine[2] == 't' && pLine[3] == 'h')
+                status = LOADING_PATHS;
+            else if (pLine[0] == '2' && pLine[1] == 'd' && pLine[2] == 'f' && pLine[3] == 'x')
+                status = LOADING_2DEFFECTS;
+            else if (pLine[0] == 't' && pLine[1] == 'x' && pLine[2] == 'd' && pLine[3] == 'p')
+                status = LOADING_TXDPARENTS;
+        }
+        else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
+        {
+            status = LOADING_NOTHING;
+        }
+        else
+        {
+            switch (status)
+            {
+            case LOADING_OBJECTS:
+                index = LoadObject(pLine);
+                break;
+            case LOADING_TIMEOBJS:
+                index = LoadTimeObject(pLine);
+                break;
+            case LOADING_WEAPONS:
+                index = LoadWeaponObject(pLine);
+                break;
+            case LOADING_CLUMP:
+                index = LoadClumpObject(pLine);
+                break;
+            case LOADING_ANIMATED_CLUMP:
+                index = LoadAnimatedClumpObject(pLine);
+                break;
+            case LOADING_VEHICLES:
+                index = LoadVehicleObject(pLine);
+                break;
+            case LOADING_PEDS:
+                index = LoadPedObject(pLine);
+                break;
+            case LOADING_PATHS:
+                if (pathNode == -1)
+                {
+                    pathId = LoadPathHeader(pLine, pathType);
+                    pathNode = 0;
+                }
+                else
+                {
+                    if (pathType == LOADING_PED_PATH)
+                        LoadPedPathNode(pLine, pathId, pathNode);
+                    else if (pathType == LOADING_CAR_PATH)
+                        LoadCarPathNode(pLine, pathId, pathNode, false);
+                    else if (pathType == LOADING_WATER_PATH)
+                        LoadCarPathNode(pLine, pathId, pathNode, true);
+                    pathNode++;
+                    // a path is its header line and 12 node lines
+                    if (pathNode == 12)
+                        pathNode = -1;
+                }
+                continue;
+            case LOADING_2DEFFECTS:
+                Load2dEffect(pLine);
+                continue;
+            case LOADING_TXDPARENTS:
+                LoadTXDParent(pLine);
+                continue;
+            default:
+                continue;
+            }
+
+            // nothing reads maxIndex or minIndex
+            if (index != -1)
+            {
+                if (index > maxIndex)
+                    maxIndex = index;
+                if (index < minIndex)
+                    minIndex = index;
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+}
+#endif
