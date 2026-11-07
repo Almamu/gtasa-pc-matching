@@ -1,0 +1,13 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+588850,src/Game/FrontEnd/hud.cpp,?Shutdown@CHud@@SAXXZ,matching,48,90,,,,
+588a50,src/Game/FrontEnd/hud.cpp,?GetRidOfAllHudMessages@CHud@@SAXE@Z,matching,256,90,,,,
+588b50,src/Game/FrontEnd/hud.cpp,?HelpMessageShown@CHud@@SAEXZ,matching,16,90,,,,
+588b60,src/Game/FrontEnd/hud.cpp,?GetYPosBasedOnHealth@CHud@@SAMEMC@Z,matching,80,90,,,,
+588bb0,src/Game/FrontEnd/hud.cpp,?SetZoneName@CHud@@SAXPADE@Z,matching,48,90,,,,
+588be0,src/Game/FrontEnd/hud.cpp,?SetHelpMessage@CHud@@SAXPBD_N11@Z,matching,352,90,,,,
+588d40,src/Game/FrontEnd/hud.cpp,?SetHelpMessageStatUpdate@CHud@@SAXEGMM@Z,matching,240,90,,,,
+588e30,src/Game/FrontEnd/hud.cpp,?sub_588e30@@YAXPADH_N1@Z,matching,288,90,,,,
+588f50,src/Game/FrontEnd/hud.cpp,?SetVehicleName@CHud@@SAXPAD@Z,matching,16,90,,,,
+588f60,src/Game/FrontEnd/hud.cpp,?SetMessage@CHud@@SAXPAD@Z,matching,96,90,,,,
+588fc0,src/Game/FrontEnd/hud.cpp,?SetBigMessage@CHud@@SAXPADG@Z,matching,176,90,,,,
+589070,src/Game/FrontEnd/hud.cpp,?ResetWastedText@CHud@@SAXXZ,matching,48,90,,,,

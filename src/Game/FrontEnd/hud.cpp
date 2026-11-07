@@ -1,0 +1,409 @@
+#include "hud.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Control/garages.h"
+#include "../Core/Debug.h"
+#include "../Core/Game.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Renderer/font.h"
+#include "../RwStuff/TxdStore.h"
+#include "../skeleton/skeleton.h"
+#include "../Text/messages.h"
+#include "../Renderer/sprite2d.h"
+#include <string.h>
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+char *CHud::m_pZoneName;
+char *CHud::m_pLastZoneName;
+char *CHud::m_ZoneToPrint;
+char CHud::m_Message[400];
+char CHud::m_BigMessage[7][128];
+char LastBigMessage[7][128];
+Int32 CHud::m_ZoneNameTimer;
+Int32 CHud::m_ZoneFadeTimer;
+Int32 CHud::m_ZoneState;
+bool CHud::m_Wants_To_Draw_Hud;
+bool CHud::m_Wants_To_Draw_3dMarkers;
+bool8 CHud::bDrawingVitalStats;
+Int16 CHud::m_ItemToFlash;
+char *CHud::m_pVehicleName;
+char *CHud::m_pLastVehicleName;
+Int32 CHud::m_VehicleNameTimer;
+Int32 CHud::m_VehicleFadeTimer;
+Int32 CHud::m_VehicleState;
+char *CHud::m_pVehicleNameToPrint;
+Int32 CHud::m_LastTimeEnergyLost;
+Int32 CHud::m_EnergyLostTimer;
+Int32 CHud::m_EnergyLostFadeTimer;
+Int32 CHud::m_EnergyLostState;
+Int32 CHud::m_LastDisplayScore;
+Int32 CHud::m_DisplayScoreTimer;
+Int32 CHud::m_DisplayScoreFadeTimer;
+Int32 CHud::m_DisplayScoreState;
+Int32 CHud::m_LastWanted;
+Int32 CHud::m_WantedTimer;
+Int32 CHud::m_WantedFadeTimer;
+Int32 CHud::m_WantedState;
+Int32 CHud::m_LastWeapon;
+Int32 CHud::m_WeaponTimer;
+Int32 CHud::m_WeaponFadeTimer;
+Int32 CHud::m_WeaponState;
+Int32 CHud::m_ClockState;
+UInt32 CHud::m_LastBreathTime;
+bool8 CHud::bScriptDontDisplayRadar;
+bool8 CHud::bScriptForceDisplayWithCounters;
+bool8 CHud::bScriptDontDisplayVehicleName;
+bool8 CHud::bScriptDontDisplayAreaName;
+char CHud::m_HelpMessage[400];
+char CHud::m_LastHelpMessage[400];
+char CHud::m_HelpMessageToPrint[400];
+Int32 CHud::m_HelpMessageState;
+Int32 CHud::m_HelpMessageTimer;
+Int32 CHud::m_HelpMessageQuick;
+float BigMessageInUse[7];
+float BigMessageX[7];
+float BigMessageAlpha[7];
+Int16 OddJob2On;
+Int16 OddJob2Timer;
+float OddJob2XOffset;
+float OddJob2OffTimer;
+
+// PC only, with no names on Android: the labels' names
+float CHud__HelpMessageDisplayTime;
+bool8 CHud__HelpMessagePermanence;
+bool8 CHud__HelpMessageSound;
+Int16 statid;
+Int16 unk_baa46c;
+float unk_baa468;
+float textBoxWidth = 200.0f;
+float textBoxYOffset = 150.0f;
+float CounterFlashTimer;
+float unk_baa390;
+Int32 CounterOnLastFrame;
+bool8 TimerOnLastFrame;
+Int16 TimerFlashTimer;
+
+void CHud::Shutdown()
+{
+    int32 hudTxdId;
+
+    for (int32 i = 0; i < HUD_END; i++)
+        Sprites[i].Delete();
+
+    hudTxdId = CTxdStore::FindTxdSlot("hud");
+    CTxdStore::RemoveTxdSlot(hudTxdId);
+}
+
+void CHud::ReInitialise()
+{
+    Int32 Counter;
+
+    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
+
+    m_Wants_To_Draw_Hud = true;
+    m_Wants_To_Draw_3dMarkers = true;
+
+    m_ZoneNameTimer = 0;
+    m_pZoneName = NULL;
+    m_pLastZoneName = NULL;
+    m_ZoneState = ZONE_OFF;
+
+    m_HelpMessageQuick = 0;
+    m_HelpMessageTimer = 0;
+    m_HelpMessageState = 0;
+    CHud__HelpMessageSound = false;
+    statid = 0;
+    unk_baa46c = 1000;
+    unk_baa468 = 0.0f;
+    CHud__HelpMessagePermanence = false;
+    CHud__HelpMessageDisplayTime = 1.0f;
+    textBoxWidth = 200.0f;
+
+    m_pVehicleName = NULL;
+    m_pLastVehicleName = NULL;
+    m_pVehicleNameToPrint = NULL;
+
+    m_VehicleNameTimer = 0;
+    m_VehicleFadeTimer = 0;
+    m_VehicleState = ZONE_OFF;
+
+    memset(m_Message, 0, sizeof(m_Message));
+    memset(m_BigMessage, 0, sizeof(m_BigMessage));
+
+    for (Counter = 0; Counter < 7; Counter++)
+        BigMessageInUse[Counter] = 0.0f;
+
+    CounterOnLastFrame = 0;
+    CounterFlashTimer = 0.0f;
+    TimerOnLastFrame = false;
+    TimerFlashTimer = 0;
+    unk_baa390 = 0.0f;
+
+    bScriptDontDisplayRadar = false;
+    bScriptForceDisplayWithCounters = false;
+    bScriptDontDisplayVehicleName = false;
+    bScriptDontDisplayAreaName = false;
+    m_ItemToFlash = -1;
+
+    textBoxYOffset = 150.0f;
+
+    OddJob2On = 0;
+    OddJob2Timer = 0;
+    OddJob2XOffset = 0.0f;
+    OddJob2OffTimer = 0.0f;
+
+    m_LastTimeEnergyLost = CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost;
+    m_EnergyLostTimer = 0;
+    m_EnergyLostFadeTimer = 0;
+    m_EnergyLostState = ZONE_FORCE_ON;
+    m_LastDisplayScore = CWorld::Players[CWorld::PlayerInFocus].DisplayScore;
+    m_DisplayScoreTimer = 0;
+    m_DisplayScoreFadeTimer = 0;
+    m_DisplayScoreState = ZONE_FORCE_ON;
+    m_LastWanted = 0;
+    m_WantedTimer = 0;
+    m_WantedFadeTimer = 0;
+    m_WantedState = ZONE_FORCE_ON;
+    m_LastWeapon = 0;
+    m_WeaponTimer = 0;
+    m_WeaponFadeTimer = 0;
+    m_WeaponState = ZONE_FORCE_ON;
+    m_ClockState = 1;
+    m_LastBreathTime = 0;
+}
+
+void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
+{
+    Int32 Counter, Counter2;
+
+    m_ZoneNameTimer = 0;
+    m_pZoneName = NULL;
+    m_ZoneState = ZONE_OFF;
+
+    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
+    m_HelpMessageQuick = 0;
+    m_HelpMessageTimer = 0;
+    m_HelpMessageState = 0;
+    CHud__HelpMessageSound = false;
+    statid = 0;
+    unk_baa46c = 1000;
+    unk_baa468 = 0.0f;
+    CHud__HelpMessagePermanence = false;
+    CHud__HelpMessageDisplayTime = 1.0f;
+
+    m_pVehicleName = NULL;
+    m_pVehicleNameToPrint = NULL;
+
+    m_VehicleNameTimer = 0;
+    m_VehicleFadeTimer = 0;
+    m_VehicleState = ZONE_OFF;
+
+    for (Counter = 0; Counter < 400; Counter++)
+        m_Message[Counter] = 0;
+
+    for (Counter = 0; Counter < 7; Counter++)
+    {
+        if (BigMessageInUse[Counter] == 0.0f && (!bIgnoreMissionTitle || (Counter != 1 && Counter != 4)))
+        {
+            for (Counter2 = 0; Counter2 < 128; Counter2++)
+                m_BigMessage[Counter][Counter2] = 0;
+        }
+    }
+}
+
+bool8 CHud::HelpMessageShown()
+{
+    return m_HelpMessageState != 0;
+}
+
+float CHud::GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster)
+{
+    float y_position = initial_pos;
+
+    if (CWorld::Players[player].MaxHealth < 101.0f)
+        y_position -= adjuster * (RsGlobal.screenHeight / 448.0f);
+
+    return y_position;
+}
+
+void CHud::SetZoneName(char *pZoneName, bool8 forced)
+{
+    if (forced || (CGame::currArea == 0 && m_ZoneState == ZONE_OFF))
+        m_pZoneName = pZoneName;
+}
+
+void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief)
+{
+    if (m_BigMessage[4][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 || CCutsceneMgr::IsCutsceneRunning())
+        return;
+
+    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
+    CMessages::GxtStringCopy(m_HelpMessage, (char *)pString, 400);
+    CMessages::InsertPlayerControlKeysInString(m_HelpMessage);
+
+    if (m_HelpMessageState != 0 && CMessages::GxtStringCompare(m_HelpMessage, m_HelpMessageToPrint, 400))
+        return;
+
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    if (pString == NULL)
+    {
+        m_HelpMessage[0] = 0;
+        m_HelpMessageToPrint[0] = 0;
+    }
+
+    if (bPermanent)
+    {
+        m_HelpMessageState = 1;
+        CMessages::GxtStringCopy(m_HelpMessageToPrint, m_HelpMessage, 400);
+        CMessages::GxtStringCopy(m_LastHelpMessage, m_HelpMessage, 400);
+    }
+    else
+        m_HelpMessageState = 0;
+
+    if (bBrief)
+        CMessages::AddToPreviousBriefArray((char *)pString, -1, -1, -1, -1, -1, -1, NULL);
+
+    CHud__HelpMessagePermanence = bPermanent;
+    CHud__HelpMessageSound = bQuick;
+    statid = 0;
+    unk_baa46c = 1000;
+    unk_baa468 = 0.0f;
+}
+
+void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
+{
+    if (m_BigMessage[4][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+        CCutsceneMgr::IsCutsceneProcessing())
+        return;
+
+    memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
+
+    if (m_HelpMessageState != 0 && CMessages::GxtStringCompare(m_HelpMessage, m_HelpMessageToPrint, 400))
+        return;
+
+    memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
+    m_HelpMessageState = 0;
+    CHud__HelpMessageSound = false;
+    CHud__HelpMessagePermanence = false;
+    statid = nStatID;
+    unk_baa468 = fValue;
+    unk_baa46c = fMaxValue;
+    if (bIncrement)
+        strcpy(gString, "+");
+    if (!bIncrement)
+        strcpy(gString, "-");
+    AsciiToGxtChar(gString, m_HelpMessage);
+}
+
+void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent)
+{
+    char String[800];
+
+    if (CHud::m_BigMessage[4][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+        CCutsceneMgr::IsCutsceneProcessing())
+        return;
+
+    CMessages::InsertNumberInString(pText, Number, -1, -1, -1, -1, -1, String);
+    CMessages::GetGxtStringLength(String);
+    CMessages::GxtStringCopy(CHud::m_HelpMessage, String, 400);
+    CMessages::InsertPlayerControlKeysInString(CHud::m_HelpMessage);
+
+    memset(CHud::m_LastHelpMessage, 0, sizeof(CHud::m_LastHelpMessage));
+    if (bPermanent)
+    {
+        CHud::m_HelpMessageState = 1;
+        CMessages::GxtStringCopy(CHud::m_HelpMessageToPrint, CHud::m_HelpMessage, 400);
+        CMessages::GxtStringCopy(CHud::m_LastHelpMessage, CHud::m_HelpMessage, 400);
+    }
+    else
+        CHud::m_HelpMessageState = 0;
+
+    CHud__HelpMessagePermanence = bPermanent;
+    CHud__HelpMessageSound = bQuick;
+    statid = 0;
+    unk_baa46c = 1000;
+    unk_baa468 = 0.0f;
+}
+
+void CHud::SetVehicleName(char *pVehName)
+{
+    m_pVehicleName = pVehName;
+}
+
+void CHud::SetMessage(char *pMessage)
+{
+    UInt16 loop = 0;
+
+    if (pMessage)
+    {
+        while (loop < 400 && pMessage[loop] != 0)
+        {
+            m_Message[loop] = pMessage[loop];
+            loop++;
+        }
+    }
+    else
+        m_Message[0] = 0;
+
+    m_Message[loop] = 0;
+}
+
+void CHud::SetBigMessage(char *pMessage, UInt16 Row)
+{
+    if (BigMessageInUse[Row] == 0.0f)
+    {
+        UInt16 loop = 0;
+
+        // a changed odd-job message restarts its slide-in
+        if (Row == 5)
+        {
+            while (loop < 128 && pMessage[loop] != 0)
+            {
+                if (pMessage[loop] != LastBigMessage[Row][loop])
+                {
+                    OddJob2OffTimer = 0.0f;
+                    OddJob2On = 0;
+                }
+
+                m_BigMessage[Row][loop] = pMessage[loop];
+                LastBigMessage[Row][loop] = pMessage[loop];
+                loop++;
+            }
+        }
+        else
+        {
+            while (loop < 128 && pMessage[loop] != 0)
+            {
+                m_BigMessage[Row][loop] = pMessage[loop];
+                loop++;
+            }
+
+            pMessage[0] = 0;
+        }
+
+        m_BigMessage[Row][loop] = 0;
+        LastBigMessage[Row][loop] = 0;
+    }
+}
+
+void CHud::ResetWastedText()
+{
+    BigMessageInUse[2] = 0.0f;
+    m_BigMessage[2][0] = 0;
+
+    BigMessageInUse[0] = 0.0f;
+    m_BigMessage[0][0] = 0;
+}
