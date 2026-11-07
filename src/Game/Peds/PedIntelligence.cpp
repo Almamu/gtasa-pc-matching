@@ -11,7 +11,12 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
+#include "../Core/Camera.h"
 #include "../Core/LoadMonitor.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Event/EventTypes.h"
+#include "../Ragdoll/IKChain.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
 #include "../Objects/Object.h"
@@ -1025,4 +1030,483 @@ void CPedIntelligence::FlushIntelligence()
     m_vehicleScanner.Clear();
     m_pedScanner.Clear();
     m_eventScanner.Clear();
+}
+
+float STEALTH_KILL_RANGE = 2.5f;
+
+bool CPedIntelligence::TestForStealthKill(CPed *pTargetPed, bool bAboutToDoKill)
+{
+    if (pTargetPed->m_nPedFlags.bInVehicle)
+        return false;
+
+    CVector vecHeadPos(0.0f, 0.0f, 0.0f);
+    pTargetPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);
+    if (pTargetPed->m_nPedFlags.bIsDucking || pTargetPed->m_nHealth < 1.0f ||
+        vecHeadPos.z < pTargetPed->GetPosition().z)
+        return false;
+
+    if (bAboutToDoKill)
+        return true;
+
+    // PC compares with PEDMOVE_RUN, where Android's has > PEDMOVE_JOG
+    if (pTargetPed->GetMoveState() >= PEDMOVE_RUN)
+        return false;
+
+    CVector vecDelta = pTargetPed->GetPosition() - m_pPed->GetPosition();
+    if (vecDelta.MagnitudeSqr() > STEALTH_KILL_RANGE * STEALTH_KILL_RANGE)
+        return false;
+
+    if (DotProduct(vecDelta, pTargetPed->GetMatrix().GetForward()) <= 0.0f)
+        return false;
+
+    const CTask *pTaskActive = pTargetPed->GetPedIntelligence()->GetTaskActive();
+    if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT &&
+        ((CTaskComplexKillPedOnFoot *)pTaskActive)->GetTargetPed() == m_pPed)
+        return false;
+
+    if (pTargetPed->GetPedIntelligence()->GetCurrentEvent() &&
+        pTargetPed->GetPedIntelligence()->GetCurrentEvent()->GetSourceEntity() == m_pPed)
+    {
+        int32 nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
+        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
+            return false;
+
+        nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_DISLIKE);
+        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
+            return false;
+    }
+
+    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pTargetPed);
+    if (pPedGroup && pPedGroup->GetGroupIntelligence()->GetCurrentEvent() &&
+        pPedGroup->GetGroupIntelligence()->GetCurrentEvent()->GetSourceEntity() == m_pPed)
+    {
+        int32 nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
+        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
+            return false;
+
+        nAcquaintanceBitField = pTargetPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_DISLIKE);
+        if (CPedType::GetPedFlag(m_pPed->GetPedType()) & nAcquaintanceBitField)
+            return false;
+    }
+
+    return true;
+}
+
+void CPedIntelligence::RecordEventForScript(const int iEventType, const int iEventPriority)
+{
+    if (iEventType != CEventTypes::EVENT_SCRIPT_COMMAND)
+    {
+        if (iEventType == CEventTypes::EVENT_NONE || iEventPriority > m_iHighestPriorityEventPriority)
+        {
+            m_iHighestPriorityEventType = iEventType;
+            m_iHighestPriorityEventPriority = iEventPriority;
+        }
+    }
+}
+
+bool8 CPedIntelligence::HasInterestingEntites()
+{
+    for (int32 i = 0; i < 3; i++)
+    {
+        if (m_pInterestingEntities[i])
+            return true;
+    }
+    return false;
+}
+
+bool8 CPedIntelligence::IsInterestingEntity(CEntity *pEntity)
+{
+    for (int32 i = 0; i < 3; i++)
+    {
+        if (m_pInterestingEntities[i] == pEntity)
+            return true;
+    }
+    return false;
+}
+
+void CPedIntelligence::LookAtInterestingEntities()
+{
+    if (!m_pPed->m_nPedFlags.bDontAcceptIKLookAts && HasInterestingEntites() && !g_ikChainMan.IsLooking(m_pPed) &&
+        m_pPed->GetIsOnScreen())
+    {
+        if (CGeneral::GetRandomNumberInRange(0, 100) == 50)
+        {
+            int16 numNearEntities = -1;
+            CEntity *pNearEntities[1024];
+
+            int32 numValidEntities = 0;
+            CEntity *validEntities[3];
+
+            CWorld::FindObjectsInRange(m_pPed->GetPosition(), 15.0f, false, &numNearEntities, 1024, pNearEntities,
+                                       false, true, true, true, false);
+
+            for (int32 i = 0; i < numNearEntities; i++)
+            {
+                if (IsInterestingEntity(pNearEntities[i]))
+                {
+                    validEntities[numValidEntities] = pNearEntities[i];
+                    numValidEntities++;
+                }
+            }
+
+            if (numValidEntities)
+            {
+                int32 id = CGeneral::GetRandomNumberInRange(0, numValidEntities);
+                int32 time = CGeneral::GetRandomNumberInRange(3000, 5000);
+                CVector offsetPos(0.0f, 0.0f, 0.0f);
+                g_ikChainMan.LookAt("InterestingEntities", m_pPed, validEntities[id], time, -1, &offsetPos, false,
+                                    0.25f, 500, 3, false);
+            }
+        }
+    }
+}
+
+// m_pInterestingEntities is newest first: the others shift down and the oldest drops out.
+void CPedIntelligence::AddInterestingEntity(CEntity *pEntity)
+{
+    for (int32 i = 2; i > 0; i--)
+    {
+        if (m_pInterestingEntities[i])
+            m_pInterestingEntities[i]->CleanUpOldReference(&m_pInterestingEntities[i]);
+        m_pInterestingEntities[i] = m_pInterestingEntities[i - 1];
+        if (m_pInterestingEntities[i])
+            m_pInterestingEntities[i]->RegisterReference(&m_pInterestingEntities[i]);
+    }
+
+    if (m_pInterestingEntities[0])
+        m_pInterestingEntities[0]->CleanUpOldReference(&m_pInterestingEntities[0]);
+    m_pInterestingEntities[0] = pEntity;
+    if (pEntity)
+        pEntity->RegisterReference(&m_pInterestingEntities[0]);
+}
+
+bool8 CPedIntelligence::RemoveInterestingEntity(CEntity *pEntity)
+{
+    int32 shift_loop;
+    for (int32 i = 0; i < 3; i++)
+    {
+        if (m_pInterestingEntities[i] == pEntity)
+        {
+            for (shift_loop = i; shift_loop < 2; shift_loop++)
+            {
+                if (m_pInterestingEntities[shift_loop])
+                    m_pInterestingEntities[shift_loop]->CleanUpOldReference(&m_pInterestingEntities[shift_loop]);
+                m_pInterestingEntities[shift_loop] = m_pInterestingEntities[shift_loop + 1];
+                if (m_pInterestingEntities[shift_loop])
+                    m_pInterestingEntities[shift_loop]->RegisterReference(&m_pInterestingEntities[shift_loop]);
+            }
+            if (m_pInterestingEntities[2])
+                m_pInterestingEntities[2]->CleanUpOldReference(&m_pInterestingEntities[2]);
+            m_pInterestingEntities[2] = NULL;
+            return true;
+        }
+    }
+    return false;
+}
+
+void CPedIntelligence::RemoveAllInterestingEntities()
+{
+    for (int32 i = 0; i < 3; i++)
+    {
+        if (m_pInterestingEntities[i])
+            m_pInterestingEntities[i]->CleanUpOldReference(&m_pInterestingEntities[i]);
+        m_pInterestingEntities[i] = NULL;
+    }
+}
+
+bool CPedIntelligence::IsPedGoingForCarDoor()
+{
+    CTask *pTaskActiveSimplest = GetTaskActiveSimplest();
+    if (!pTaskActiveSimplest)
+        return false;
+
+    if (pTaskActiveSimplest->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
+        return true;
+
+    CTask *pParent = pTaskActiveSimplest->GetParent();
+    if (!pParent)
+        return false;
+
+    if (pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
+        return true;
+
+    {
+        CTask *pGrandParent = pParent->GetParent();
+        if (pGrandParent && pGrandParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
+            return true;
+    }
+    return false;
+}
+
+CInterestingEvents g_InterestingEvents;
+
+CInterestingEvents::CInterestingEvents()
+{
+    m_bIsActive = false;
+    m_bIgnoreEventsBehindPlayer = true;
+    m_bWaitForEventDurationToComplete = true;
+    m_bUseTimeDelayBeforeAddingSimilarEvent = true;
+    m_iLookingAtEvent = -1;
+    m_iLastScanTime = 0;
+    m_fEventRadius = 30.0f;
+    m_iCurrentFrameCounter = CTimer::m_FrameCounter - 1;
+
+    for (int e = 0; e < 8; e++)
+    {
+        m_Events[e].m_eType = ENone;
+        m_Events[e].m_iStartTime = 0;
+        m_Events[e].m_pEntity = NULL;
+    }
+
+    for (int i = 0; i < ENumCategories; i++)
+    {
+        m_NextTimeToAcceptEvents[i] = 0;
+
+        m_EventDurations[i] = 2000;
+        m_EventPriorities[i] = 5;
+    }
+
+    // priorities
+    m_EventPriorities[EPedGotKilled] = 10;
+    m_EventPriorities[EExplosion] = 10;
+    m_EventPriorities[ESwatTeamAbseiling] = 9;
+    m_EventPriorities[ECopKillingCriminal] = 9;
+    m_EventPriorities[EGangFight] = 9;
+    m_EventPriorities[EGangAttackingPed] = 9;
+    m_EventPriorities[EGunshotFired] = 9;
+    m_EventPriorities[EHelicopterOverhead] = 8;
+    m_EventPriorities[ECarJacking] = 7;
+    m_EventPriorities[ERoadRage] = 7;
+    m_EventPriorities[EFistFight] = 6;
+    m_EventPriorities[ECarCrash] = 8;
+    m_EventPriorities[EPedKnockedOffBike] = 9;
+    m_EventPriorities[EPedRunOver] = 9;
+    m_EventPriorities[EMadDriver] = 5;
+    m_EventPriorities[EEmergencyServicesArrived] = 6;
+    m_EventPriorities[EPanickedPed] = 6;
+    m_EventPriorities[EPedRevived] = 6;
+    m_EventPriorities[EPlaneFlyby] = 5;
+    m_EventPriorities[ESexyPed] = 4;
+    m_EventPriorities[ESexyCar] = 4;
+    m_EventPriorities[EGangMemberNearby] = 2;
+    m_EventPriorities[ECriminalNearby] = 2;
+    m_EventPriorities[ECopNearby] = 2;
+    m_EventPriorities[EProzzyNearby] = 2;
+    m_EventPriorities[EPedUsingAttractor] = 1;
+    m_EventPriorities[EPedSunbathing] = 1;
+    m_EventPriorities[EPedsChatting] = 1;
+
+    // durations
+    m_EventDurations[EPedGotKilled] = 4000;
+    m_EventDurations[EExplosion] = 4000;
+    m_EventDurations[ESwatTeamAbseiling] = 8000;
+    m_EventDurations[ECopKillingCriminal] = 6000;
+    m_EventDurations[EGangFight] = 6000;
+    m_EventDurations[EGangAttackingPed] = 6000;
+    m_EventDurations[EGunshotFired] = 5000;
+    m_EventDurations[EHelicopterOverhead] = 8000;
+    m_EventDurations[ECarJacking] = 6000;
+    m_EventDurations[EFistFight] = 5000;
+    m_EventDurations[ERoadRage] = 6000;
+    m_EventDurations[ECarCrash] = 6000;
+    m_EventDurations[EPedKnockedOffBike] = 6000;
+    m_EventDurations[EPedRunOver] = 6000;
+    m_EventDurations[EMadDriver] = 6000;
+    m_EventDurations[EPanickedPed] = 5000;
+    m_EventDurations[EEmergencyServicesArrived] = 8000;
+    m_EventDurations[EPedRevived] = 6000;
+    m_EventDurations[EPlaneFlyby] = 6000;
+    m_EventDurations[ESexyPed] = 3000;
+    m_EventDurations[ESexyCar] = 3000;
+    m_EventDurations[EGangMemberNearby] = 3000;
+    m_EventDurations[ECriminalNearby] = 3000;
+    m_EventDurations[ECopNearby] = 3000;
+    m_EventDurations[EProzzyNearby] = 3000;
+    m_EventDurations[EPedUsingAttractor] = 5000;
+    m_EventDurations[EPedSunbathing] = 5000;
+    m_EventDurations[EPedsChatting] = 5000;
+}
+
+CInterestingEvents::~CInterestingEvents()
+{
+    for (int e = 0; e < 8; e++)
+    {
+        TInterestingEvent &pEvent = m_Events[e];
+        if (pEvent.m_pEntity)
+        {
+            pEvent.m_pEntity->CleanUpOldReference(&pEvent.m_pEntity);
+            pEvent.m_pEntity = NULL;
+        }
+    }
+}
+
+// Puts an event near the view and in sight of the camera in the first free slot, or the first it can replace: one
+// of no higher priority or past its duration, that isn't being looked at.
+void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
+{
+    if (!m_bIsActive || !pEntity)
+        return;
+
+    CVector vCameraOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
+
+    if (m_iCurrentFrameCounter != CTimer::m_FrameCounter)
+    {
+        m_iCurrentFrameCounter = CTimer::m_FrameCounter;
+        CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+        m_ViewVec = pPlayerPed->GetPosition() - vCameraOrigin;
+        m_ViewVec.z = 0.0f;
+        if (m_ViewVec.NormaliseAndMag() == 0.0f)
+        {
+            m_ViewVec = pPlayerPed->GetMatrix().GetForward();
+        }
+        m_ScanOrigin = pPlayerPed->GetPosition() + m_ViewVec * m_fEventRadius;
+    }
+
+    const float fRadiusSqr = m_fEventRadius * m_fEventRadius;
+
+    CVector vDiff = m_ScanOrigin - pEntity->GetPosition();
+    float fRadialDistSqr = vDiff.x * vDiff.x + vDiff.y * vDiff.y;
+
+    if (fRadialDistSqr > fRadiusSqr)
+        return;
+
+    // PC's is a plane equation, where Android's subtracts the camera's distance along the view
+    if (m_bIgnoreEventsBehindPlayer)
+    {
+        float fPlaneDist = -DotProduct(m_ViewVec, vCameraOrigin);
+        const CVector &vPos = pEntity->GetPosition();
+        float fPlanarDist = DotProduct(m_ViewVec, vPos) + fPlaneDist;
+        if (fPlanarDist < 0.0f)
+            return;
+    }
+
+    bool bLOS = CWorld::GetIsLineOfSightClear(vCameraOrigin, pEntity->GetPosition(), true, false, false, false, false,
+                                              true, false);
+
+    if (!bLOS)
+        return;
+
+    uint32 iTimeMs = CTimer::GetTimeInMilliseconds();
+    int iPriority = m_EventPriorities[eType];
+    bool bCanAddNewEventOfType = iTimeMs > m_NextTimeToAcceptEvents[eType];
+
+    for (int e = 0; e < 8; e++)
+    {
+        TInterestingEvent &pEvent = m_Events[e];
+
+        bool bLookingAtThisEvent = (m_iLookingAtEvent == e);
+
+        bool bDurationExpired = iTimeMs > pEvent.m_iStartTime + m_EventDurations[pEvent.m_eType];
+
+        if (pEvent.m_pEntity == NULL)
+        {
+            pEvent.m_eType = ENone;
+            pEvent.m_pEntity = NULL;
+        }
+
+        // PC reads m_eType again where Android's has eExistingType and iExistingPriority locals
+        if (pEvent.m_eType == ENone ||
+            ((iPriority >= m_EventPriorities[pEvent.m_eType] || bDurationExpired) && bCanAddNewEventOfType &&
+             !bLookingAtThisEvent))
+        {
+            if (pEvent.m_pEntity)
+                pEvent.m_pEntity->CleanUpOldReference(&pEvent.m_pEntity);
+
+            pEvent.m_eType = eType;
+            pEvent.m_pEntity = pEntity;
+            pEvent.m_iStartTime = iTimeMs;
+
+            pEntity->RegisterReference(&pEvent.m_pEntity);
+
+            // PC stores in each arm, where Android's adds to iTimeMs first
+            if (m_bUseTimeDelayBeforeAddingSimilarEvent)
+                m_NextTimeToAcceptEvents[eType] = iTimeMs + m_EventDurations[eType] / 2;
+            else
+                m_NextTimeToAcceptEvents[eType] = iTimeMs;
+            return;
+        }
+    }
+}
+
+const TInterestingEvent *CInterestingEvents::GetInterestingEvent()
+{
+    uint32 iTimeMs = CTimer::GetTimeInMilliseconds();
+
+    if (m_bWaitForEventDurationToComplete && m_iLookingAtEvent != -1)
+    {
+        TInterestingEvent *pLookingAtEvent = &m_Events[m_iLookingAtEvent];
+        if (pLookingAtEvent->m_pEntity &&
+            iTimeMs < pLookingAtEvent->m_iStartTime + m_EventDurations[pLookingAtEvent->m_eType])
+            return pLookingAtEvent;
+    }
+
+    int iBestEventPriority = 0;
+    int iBestEventIndex = -1;
+    for (int e = 0; e < 8; e++)
+    {
+        TInterestingEvent *pEvent = &m_Events[e];
+        if (pEvent->m_pEntity && iTimeMs < pEvent->m_iStartTime + m_EventDurations[pEvent->m_eType])
+        {
+            if (m_EventPriorities[pEvent->m_eType] > iBestEventPriority || (CGeneral::GetRandomNumber() & 0xffff) < 128)
+            {
+                iBestEventPriority = m_EventPriorities[pEvent->m_eType];
+                iBestEventIndex = e;
+            }
+        }
+    }
+
+    m_iLookingAtEvent = iBestEventIndex;
+
+    if (iBestEventIndex != -1)
+        return &m_Events[iBestEventIndex];
+
+    return NULL;
+}
+
+void CInterestingEvents::InvalidateEvent(const TInterestingEvent *pInvalidEvent)
+{
+    for (int i = 0; i < 8; i++)
+    {
+        TInterestingEvent *pEvent = &m_Events[i];
+        if (pEvent == pInvalidEvent)
+        {
+            pEvent->m_iStartTime = 0;
+
+            if (pEvent->m_pEntity)
+            {
+                pEvent->m_pEntity->CleanUpOldReference(&pEvent->m_pEntity);
+                pEvent->m_pEntity = NULL;
+            }
+
+            if (m_iLookingAtEvent == i)
+                m_iLookingAtEvent = -1;
+
+            return;
+        }
+    }
+}
+
+void CInterestingEvents::InvalidateNonVisibleEvents()
+{
+    CVector vCameraOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
+
+    for (int i = 0; i < 8; i++)
+    {
+        TInterestingEvent *pEvent = &m_Events[i];
+        if (pEvent->m_pEntity)
+        {
+            bool bLOS = CWorld::GetIsLineOfSightClear(vCameraOrigin, pEvent->m_pEntity->GetPosition(), true, false,
+                                                      false, false, false, true, false);
+            if (!bLOS)
+            {
+                pEvent->m_iStartTime = 0;
+                if (pEvent->m_pEntity)
+                    pEvent->m_pEntity->CleanUpOldReference(&pEvent->m_pEntity);
+                pEvent->m_pEntity = NULL;
+
+                if (m_iLookingAtEvent == i)
+                    m_iLookingAtEvent = -1;
+            }
+        }
+    }
 }
