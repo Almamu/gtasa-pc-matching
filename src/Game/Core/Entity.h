@@ -128,6 +128,12 @@ public:
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
     void DetachFromRwObject();
     virtual void DeleteRwObject();  // vtable 8
+    RwMatrix *GetRwMatrix()
+    {
+        if (m_pRwObject)
+            return &((RwFrame *)m_pRwObject->parent)->modelling;
+        return NULL;
+    }
     void UpdateRwMatrix()
     {
         if (m_pRwObject)
