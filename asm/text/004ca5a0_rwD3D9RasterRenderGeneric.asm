@@ -19,7 +19,7 @@ extern __rwD3D9RenderStateSrcBlend:near
 extern __rwD3D9RenderStateVertexAlphaEnable:near
 extern __rwD3D9SetDepthStencilSurface:near
 extern __rwD3D9SetRenderTarget:near
-extern __rwD3D9TestState:near
+extern __rwD3D9BeginScene:near
 extern unk_b4e774:byte
 extern unk_b4e778:byte
 extern unk_b4e77c:byte
@@ -119,7 +119,7 @@ mov dword ptr [esp + 070h], 03F800000h
 mov ecx, dword ptr [eax]
 push eax
 call dword ptr [ecx + 0BCh]
-call near ptr __rwD3D9TestState
+call near ptr __rwD3D9BeginScene
 test eax, eax
 je near ptr loc_4ca9c8
 test ebx, ebx
