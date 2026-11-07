@@ -78,6 +78,8 @@ public:
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
+    void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void ComputeDefaultTasks(CPed *pPed);
 };
 
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups
