@@ -115,6 +115,8 @@ void CFallingGlassPane::Update()
 
             if (!bWindScreen)
             {
+                // Android's CRGBA(255, 255, 255, 32): this binary stores the four bytes here, and its CRGBA
+                // constructor is out of line (color.cpp, 7170c0)
                 RwRGBA colGlass = {255, 255, 255, 32};
                 float size;
 
@@ -153,6 +155,11 @@ void CGlass::AskForObjectToBeRenderedInGlass(CEntity *pEntity)
     }
 }
 
+#ifdef NONMATCHING
+// The original keeps LookDir.z on the x87 stack while it subtracts LookDir.z * 0.57f from the rest of the dot product
+// (fld st(1)) and drops it after; this consumes it in place (fxch), so 16 bytes differ near the end. Tried: LightDir set
+// first, the dot product's operands swapped or written out, locals initialised where they're declared, the sixth power
+// in a variable of its own.
 UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
 {
     float DotProductOnNormal, DotProductToSun;
@@ -168,6 +175,7 @@ UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
                235.0f +
            20.0f;
 }
+#endif
 
 void CGlass::RenderHiLightPolys()
 {
@@ -240,6 +248,10 @@ void CGlass::WindowRespondsToSoftCollision(CEntity *pEntity, float ImpulsMagnitu
     }
 }
 
+// A draft, but outside NONMATCHING: HasGlassBeenShatteredAtCoors only matches with this defined above it in the file.
+// Only the last factor pair swaps registers: the original subtracts the first GetPosition().x of the x term (ebp)
+// before the second (ebx), where the y and z terms, and all three here, take the second first. 8 bytes differ. Tried:
+// a while loop, x + (y + z), and every other order of the three terms (all further off).
 void CGlass::FindWindowSectorList(CPtrList &list, float *pClosestDist, CEntity **ppNearestGlassEnt, float CoorsX,
                                   float CoorsY, float CoorsZ)
 {
@@ -600,6 +612,8 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
     }
 
     CVector Diff = pEntity->GetPosition() - CoorsOfExplosion;
+    // FAKEMATCH (#719): the original copies Diff right away and scales the copy in place, where Android passes
+    // Diff * (0.3f / Dist)
     CVector Speed = Diff;
     float Dist = Diff.Magnitude();
 
@@ -614,6 +628,10 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
     }
 }
 
+#ifdef NONMATCHING
+// Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
+// products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
+// Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];
@@ -724,6 +742,7 @@ void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
                                vecSide * (fMaxSideDotProd * 0.5f),
                            0.1f, false, false, 2, true);
 }
+#endif
 
 bool CGlass::HasGlassBeenShatteredAtCoors(float CoorsX, float CoorsY, float CoorsZ)
 {
@@ -806,6 +825,10 @@ void CGlass::Render()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
+#ifdef NONMATCHING
+// Scheduling only, 10 bytes: in the sphere's centre the original loads RelCoors.z (fld st(0)) before it adds 0x10 to
+// m_pMat for the forward vector, and multiplies by the up vector's z through m_pMat + 0x28 before adding 0x20; this
+// adds first. Tried: the dot products' operands swapped, RelCoors declared where it's set, non-const GetRight/GetUp.
 void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 {
     static UInt32 LastTimeGlassBroken;
@@ -912,3 +935,4 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
         }
     }
 }
+#endif
