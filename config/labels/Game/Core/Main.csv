@@ -78,6 +78,8 @@ loc_53e7a0,__placed_f53e770,48
 loc_53e832,__placed_f53e770,194
 loc_53e867,__placed_f53e770,247
 loc_53e890,__placed_f53e770,288
+loc_53e8e0,__placed_f53e8d0,16
+loc_53e90d,__placed_f53e8d0,61
 loc_53e930,__placed_f53e920,16
 loc_53ea3f,__placed_f53e920,287
 loc_53ea7d,__placed_f53e920,349
@@ -93,3 +95,4 @@ loc_53ecd6,__placed_f53ec10,198
 loc_53ecdc,__placed_f53ec10,204
 nullsub_329,__placed_f53e160,0
 psEvent_xlat_table,__placed_f53ec10,248
+sub_53e8d0,__placed_f53e8d0,0

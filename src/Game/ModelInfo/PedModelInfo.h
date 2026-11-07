@@ -62,6 +62,14 @@ public:
     ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
+    void SetAudioPedType(Int16 apt) { m_AudioPedType = apt; }
+    Int16 GetAudioPedType() { return m_AudioPedType; }
+    void SetFirstVoice(Int16 fv) { m_FirstVoice = fv; }
+    Int16 GetFirstVoice() { return m_FirstVoice; }
+    void SetLastVoice(Int16 lv) { m_LastVoice = lv; }
+    Int16 GetLastVoice() { return m_LastVoice; }
+    void SetNextVoice(Int16 nv) { m_NextVoice = nv; }
+    Int16 GetNextVoice() { return m_NextVoice; }
     void AddXtraAtomics(RpClump *pClump);
     void SetFaceTexture(RwTexture *pTexture);
     void CreateHitColModelSkinned(RpClump *pClump);

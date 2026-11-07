@@ -90,6 +90,7 @@ protected:
     uint8 m_bTrackingEntity : 1;
     uint8 m_bWasSuccessful : 1;
 public:
+    const CVector &GetTarget() const { return m_vTarget; }
     CTaskComplexGoToPointAndStandStill(const int, const CVector &, const float, const float, const bool, const bool);
     virtual ~CTaskComplexGoToPointAndStandStill();
     virtual CTask *Clone() const;

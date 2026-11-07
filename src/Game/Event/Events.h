@@ -1759,6 +1759,7 @@ public:
         : CEventPlayerCommandToGroup(0, pPed)
     {
     }
+    virtual ~CEventPlayerCommandToGroupAttack() {}  // vtable 0
     virtual int GetEventType() const { return 71; }  // vtable 1
     virtual int GetEventPriority() const { return 44; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupAttack(m_pPed); }  // vtable 16

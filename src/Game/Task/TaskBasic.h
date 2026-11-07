@@ -26,6 +26,15 @@ public:
     virtual bool ProcessPed(CPed *pPed) { return true; }
 };
 
+class CTaskSimpleFinishBrain : public CTaskSimpleNone
+{
+public:
+    CTaskSimpleFinishBrain() {}
+    virtual ~CTaskSimpleFinishBrain() {}
+    virtual CTask *Clone() const { return new CTaskSimpleFinishBrain(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_FINISH_BRAIN; }
+};
+
 class CTaskSimpleTired : public CTaskSimple
 {
     int m_iDuration;
@@ -133,6 +142,7 @@ class CScriptedBrainTaskStore
 {
 public:
     static CTask *GetTask(const CPed *pPed);
+    static CTask *SetTask(CPed *pPed, CTask *pTask);
 };
 
 class CTaskSimpleIKChain : public CTaskSimple

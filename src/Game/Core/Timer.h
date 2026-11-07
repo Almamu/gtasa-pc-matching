@@ -41,7 +41,7 @@ public:
     // FAKEMATCH (#578): the constant is on the left, or cl folds the two into one, where the original multiplies by each
     static uint32 GetTimeElapsedInMilliseconds() { return 1000.0f * (ms_fTimeStep / 50.0f); }
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
-    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return ms_fTimeStepNonClipped / 50.0f * 1000.0f; }
+    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return 1000.0f * (ms_fTimeStepNonClipped / 50.0f); }
     static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
     static float GetTimeScale() { return ms_fTimeScale; }
     static float GetTimeStep() { return ms_fTimeStep; }

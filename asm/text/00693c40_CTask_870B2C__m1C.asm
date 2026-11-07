@@ -26,6 +26,7 @@ extern sub_6930f0:near
 extern sub_693440:near
 extern unk_870a64:byte
 public CTask_870B2C__m1C
+public ?ProcessPed@CTaskSimpleHoldEntity@@UAE_NPAVCPed@@@Z
 public loc_693d37
 public loc_693d3b
 public loc_693d3c
@@ -54,6 +55,7 @@ public loc_694041
 public loc_694080
 .text segment byte public use32 'CODE'
 CTask_870B2C__m1C:
+?ProcessPed@CTaskSimpleHoldEntity@@UAE_NPAVCPed@@@Z:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_693c40
