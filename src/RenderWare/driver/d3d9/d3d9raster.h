@@ -10,7 +10,12 @@ typedef struct _rwD3D9RasterExt _rwD3D9RasterExt;
 
 struct _rwD3D9RasterExt
 {
-    RwUInt8 pad00[0x8];
+    void *texture; /* the IDirect3DTexture9 */
+    struct
+    {
+        RwUInt8 entries[0x400];
+        RwUInt32 globalindex; /* as IDirect3DDevice9_SetCurrentTexturePalette takes it */
+    } *palette;
     RwUInt8 alpha; /* the pixels aren't all opaque */
     RwUInt8 pad09;
     RwUInt8 pad0a : 4;
