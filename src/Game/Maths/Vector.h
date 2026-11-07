@@ -77,6 +77,13 @@ public:
         y = a.y * f;
         z = a.z * f;
     }
+
+    void Set(const float xx, const float yy, const float zz)
+    {
+        x = xx;
+        y = yy;
+        z = zz;
+    }
 };
 
 inline float DotProduct(const CVector &v1, const CVector &v2)
