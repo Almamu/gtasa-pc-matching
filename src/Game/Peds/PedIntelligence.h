@@ -95,7 +95,6 @@ public:
     }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
     void FlushImmediately(const bool bLocked);
-    void ProcessAfterPreRender();
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
     void RecordEventForScript(const int iEventType, const int iEventPriority);
@@ -109,6 +108,7 @@ public:
         return p;
     }
     void SetPedDecisionMakerType(const int iType);
+    void ProcessAfterPreRender();
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {

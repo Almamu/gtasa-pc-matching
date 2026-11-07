@@ -86,9 +86,25 @@ public:
                                            bool BlowUpQuick, float DamagePercentage);
     static void RepositionCertainDynamicObjects();
     static void RepositionOneObject(CEntity *pEntity);
-    static void SetAllCarsCanBeDamaged(bool DmgeFlag);
-    static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
-    static void StopAllLawEnforcersInTheirTracks();
+    static bool ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
+                                          CColPoint &colPoint, CEntity *&refEntityPtr, bool bCheckBuildings,
+                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                          bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, float zEnd, CEntity *&refEntityPtr,
+                                                       bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                       bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                                       CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepeatSector &rsector,
+                                                             const CColLine &Line, CEntity *&refEntityPtr,
+                                                             bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                             bool bCheckObjects, bool bCheckDummies,
+                                                             bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
+                                                                 CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                                                 CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line, CColPoint &colPoint,
+                                              float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                              CStoredCollPoly *pStoredPoly);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
@@ -157,25 +173,9 @@ public:
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
-    static bool ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
-                                          CColPoint &colPoint, CEntity *&refEntityPtr, bool bCheckBuildings,
-                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                          bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
-    static bool ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, float zEnd, CEntity *&refEntityPtr,
-                                                       bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                                       bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
-                                                       CStoredCollPoly *pStoredPoly);
-    static bool ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepeatSector &rsector,
-                                                             const CColLine &Line, CEntity *&refEntityPtr,
-                                                             bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                                             bool bCheckObjects, bool bCheckDummies,
-                                                             bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
-    static bool ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
-                                                                 CEntity *&refEntityPtr, bool bSeeThroughStuff,
-                                                                 CStoredCollPoly *pStoredPoly);
-    static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line, CColPoint &colPoint,
-                                              float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
-                                              CStoredCollPoly *pStoredPoly);
+    static void SetAllCarsCanBeDamaged(bool DmgeFlag);
+    static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
+    static void StopAllLawEnforcersInTheirTracks();
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
     // the out-of-line copy at 407260, which the renderer calls: the same clamp as GetSector, which glass.cpp inlines
     static CSector *GetSectorOutOfLine(Int32 x, Int32 y);
