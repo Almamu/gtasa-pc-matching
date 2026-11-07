@@ -1502,7 +1502,8 @@ static RwBool _rpTriStripTunnelValid(_rpTriStripTunnel *tunnel, RpTriStripTunnel
 }
 
 /* inlined into drafts only, in the SDK's object as here */
-static RwBool _rpTriStripTunnelFind(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData,
+/* __forceinline: the SDK's object has it inlined, so a call left by cl has nowhere to go in a non-matching build */
+static __forceinline RwBool _rpTriStripTunnelFind(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData,
                                     _rpTriStripTunnelStack *stack)
 {
     _rpTriStripTunnelStack *top;
@@ -2171,7 +2172,8 @@ RpMeshHeader *RpBuildMeshGeneratePreprocessIgnoreWindingTriStrip(RpBuildMesh *bu
 
 #ifdef NONMATCHING
 /* inlined into drafts only, in the SDK's object as here */
-static RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList)
+/* __forceinline: the SDK's object has it inlined, so a call left by cl has nowhere to go in a non-matching build */
+static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList)
 {
     Edge *edgelist = NULL;
     TriStripListEntry *newStrip, *buildStrip, *revBuildStrip;
