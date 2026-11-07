@@ -13,6 +13,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZNK4CPed7IsAliveEv:near
 extern _eh_handler_690fc0:near
 public CTask_870ADC__m28
+public ?ControlSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z
 public loc_69105a
 public loc_691072
 public loc_6910ad
@@ -24,6 +25,7 @@ public loc_6911f8
 public loc_69120e
 .text segment byte public use32 'CODE'
 CTask_870ADC__m28:
+?ControlSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_690fc0

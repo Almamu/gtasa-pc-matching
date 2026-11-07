@@ -17,6 +17,7 @@ public:
 
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
     static bool IsPopulationCheatActive();
+    static bool8 IsRecruitCheatActive();
 
     // Android's enum has cheats this build doesn't, so these are this build's values.
     enum eCheat
@@ -48,6 +49,9 @@ public:
         DRIVEBY_CHEAT = 73,
         COUNTRYSIDEINVASION_CHEAT = 75,
         NUM_CHEATS = 92,
+        RECRUITME_CHEAT = 76,
+        RECRUITME_AK47_CHEAT = 77,
+        RECRUITME_ROCKET_CHEAT = 78,
     };
     static void ActivateCheat(uint32 ch);
     static void DoCheats();
@@ -138,3 +142,9 @@ public:
             CountrysideInvasionCheat();
     }
 };
+
+inline bool8 CCheat::IsRecruitCheatActive()
+{
+    return m_aCheatsActive[RECRUITME_CHEAT] || m_aCheatsActive[RECRUITME_AK47_CHEAT] ||
+           m_aCheatsActive[RECRUITME_ROCKET_CHEAT];
+}
