@@ -36,6 +36,13 @@ public:
         y *= f;
         return *this;
     }
+    CVector2D &operator/=(float f)
+    {
+        float oof = 1.0f / f;
+        x *= oof;
+        y *= oof;
+        return *this;
+    }
 };
 
 inline void CVector2D::Normalise()

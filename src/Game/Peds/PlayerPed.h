@@ -49,6 +49,7 @@ public:
     void DisbandPlayerGroup();
     void MakePlayerGroupReappear();
     bool HandleSprintEnergy(bool bSprint, float fRate);
+    float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
