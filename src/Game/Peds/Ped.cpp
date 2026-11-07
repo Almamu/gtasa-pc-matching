@@ -47,6 +47,8 @@
 #include "../Effects/fxManager.h"
 #include "../Objects/ObjectData.h"
 #include "../Renderer/HierarchyIds.h"
+#include "PopCycle.h"
+#include "../Animation/AnimBlendClumpData.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Animation/AnimManagerData.h"
 
@@ -64,6 +66,13 @@ public:
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
+
+// PC's replay, which Android doesn't have (Ropes.cpp declares it the same way)
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
 
 // a CVector array has a static initialiser, which the build can't place yet: it's defined with Android's values there
 extern CVector aStdBonePosisions[];
@@ -1512,4 +1521,175 @@ void CPed::operator delete(void *pVoid)
 void CPed::operator delete(void *pVoid, int32 index)
 {
     CPools::GetPedPool().Delete((CPed *)pVoid);
+}
+
+// matches, but not accepted yet: the labels of SetHearingRange and SetSeeingRange (CPedIntelligence__setMeleeAccuracyA
+// and B) fail the name check until #55 compiles them
+void CPed::SetCharCreatedBy(const UInt8 a)
+{
+    CharCreatedBy = a;
+    SetPedDefaultDecisionMaker();
+    if (CharCreatedBy == MISSION_CHAR)
+    {
+        GetPedIntelligence()->SetSeeingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
+        GetPedIntelligence()->SetHearingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
+        if (!IsPlayer())
+            GetPedIntelligence()->SetInformRespectedFriends(0.0f, 0);
+    }
+}
+
+void CPed::SetModelIndex(uint32 index)
+{
+    m_nFlags.bIsVisible = true;
+
+    CEntity::SetModelIndex(index);
+
+    RpAnimBlendClumpInit((RpClump *)m_pRwObject);
+
+    RpAnimBlendClumpFillFrameArray((RpClump *)m_pRwObject, m_aPedFrames);
+
+    CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    SetPedStats(pModelInfo->GetDefaultPedStats());
+    m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
+
+    SetPedDefaultDecisionMaker();
+
+    if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) ||
+        CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
+        m_MoneyCarried = CGeneral::GetRandomNumber() % 50 + 20;
+    else
+        m_MoneyCarried = CGeneral::GetRandomNumber() % 25;
+
+    if (CGeneral::GetRandomNumberInRange(0, 100) < 3)
+        m_MoneyCarried = 400;
+
+    m_motionAnimGroup = pModelInfo->GetMotionAnimGroup();
+    CAnimManager::AddAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE);
+
+    if (!CanUseTorsoWhenLooking())
+        m_ik.SetFlag(PEDIK_TORSO_USED);
+
+    (*RPANIMBLENDCLUMPDATA(m_pRwObject))->SetVelocityPtr(&m_extractedVelocity.x);
+
+    if (pModelInfo->GetHitColModel() == NULL)
+        pModelInfo->CreateHitColModelSkinned((RpClump *)m_pRwObject);
+
+    UpdateRpHAnim();
+}
+
+void CPed::SetMoveAnim()
+{
+    CAnimBlendAssociation *pAnim = NULL;
+
+    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD)
+        return;
+
+    if (m_nPedFlags.bIsDucking || m_pAttachToEntity)
+        return;
+
+    if (m_eMoveStateAnim == m_eMoveState)
+    {
+        if (m_eMoveState >= PEDMOVE_WALK && (m_ik.GetSlopeAngle() > 0.01f || m_ik.GetSlopeAngle() < -0.01f))
+        {
+            AnimationId nAnim = ANIM_STD_WALK;
+            if (m_eMoveState == PEDMOVE_RUN)
+                nAnim = ANIM_STD_RUN;
+            else if (m_eMoveState == PEDMOVE_SPRINT)
+                nAnim = ANIM_STD_RUNFAST;
+
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, nAnim);
+            if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
+                SetMoveAnimSpeed(pAnim);
+        }
+        return;
+    }
+
+    if (m_eMoveState == PEDMOVE_NONE)
+    {
+        m_eMoveStateAnim = PEDMOVE_NONE;
+        return;
+    }
+
+    AssocGroupId MotionAnimGroup = m_motionAnimGroup;
+
+    m_eMoveStateAnim = m_eMoveState;
+
+    if (m_eMoveState == PEDMOVE_WALK || m_eMoveState == PEDMOVE_RUN || m_eMoveState == PEDMOVE_SPRINT)
+    {
+        CAnimBlendAssociation *pTempAnim =
+            RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject, ABA_FLAG_ISPARTIAL);
+        while (pTempAnim)
+        {
+            // the DWARF's one inlined IsFlagSet has flag = const 8; SetBlendDelta is line 1736, SetFlag 1737
+            if (!pTempAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) && !pTempAnim->IsFlagSet(ABA_FLAG_USER3))
+            {
+                pTempAnim->SetBlendDelta(-2.0f);
+                pTempAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            }
+            pTempAnim = RpAnimBlendGetNextAssociation(pTempAnim, ABA_FLAG_ISPARTIAL);
+        }
+
+        ClearAimFlag();
+        ClearLookFlag();
+    }
+
+    switch (m_eMoveState)
+    {
+    case PEDMOVE_STILL:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_IDLE, 4.0f);
+        break;
+    case PEDMOVE_TURN_L:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, (AnimationId)137 /* ANIM_STD_TURN_L */, 16.0f);
+        break;
+    case PEDMOVE_TURN_R:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, (AnimationId)138 /* ANIM_STD_TURN_R */, 16.0f);
+        break;
+    case PEDMOVE_WALK:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_WALK, 1.0f);
+        break;
+    case PEDMOVE_RUN:
+        if (m_nPedState == PED_FLEE_ENTITY)
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 3.0f);
+        else
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 1.0f);
+        break;
+    case PEDMOVE_SPRINT:
+        if (CPedGroups::IsInPlayersGroup(this) &&
+            CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader() &&
+            CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader()->GetMoveState() >= PEDMOVE_RUN)
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_PLAYER_PED, ANIM_STD_RUNFAST, 1.0f);
+        else
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
+        break;
+    default:
+        break;
+    }
+
+    if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
+        SetMoveAnimSpeed(pAnim);
+}
+
+// PC returns during a replay's playback (Mode 1), which Android doesn't have
+void CPed::CalculateNewOrientation()
+{
+    if (CReplay::Mode == 1)
+        return;
+
+    if (!IsPedInControl())
+        return;
+
+    SetOrientation(0.0f, 0.0f, m_fCurrentHeading);
+}
+
+void CPed::ClearAll()
+{
+    if (!IsPedInControl() && m_nPedState != PED_DEAD)
+        return;
+
+    SetPedState(PED_NONE);
+    m_eMoveState = PEDMOVE_NONE;
+    m_nPedFlags.bRenderPedInCar = true;
+    m_nPedFlags.bKnockedUpIntoAir = false;
+    m_nPedFlags.bKnockedOffBike = false;
+    m_pNOCollisionVehicle = NULL;
 }

@@ -315,7 +315,8 @@ public:
     uint8 _pad74c[0x4];  // 0x74c: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x3];  // 0x755: not declared yet
+    uint8 _pad755;  // 0x755: not declared yet
+    UInt16 m_MoneyCarried;  // 0x756
     float m_wobble;  // 0x758
     float m_wobbleSpeed;  // 0x75c
     uint8 _pad760[0x28];  // 0x760: not declared yet
@@ -449,6 +450,8 @@ public:
     void PutOnGoggles();
     void SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
+    void CalculateNewOrientation();
+    void ClearAll();
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);

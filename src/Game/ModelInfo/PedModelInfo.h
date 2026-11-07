@@ -60,6 +60,8 @@ public:
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
     ePedType GetDefaultPedType() { return m_defaultPedType; }
     ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
+    AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
+    CColModel *GetHitColModel() { return m_pHitColModel; }
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
     void AddXtraAtomics(RpClump *pClump);

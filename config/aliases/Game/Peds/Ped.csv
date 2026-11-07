@@ -3,6 +3,7 @@ name,label
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?CanThrowEntity@CTaskSimpleHoldEntity@@QAE_NXZ,dummy_691700
+?ClumpOffset@@3HA,ClumpOffset
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
@@ -11,10 +12,12 @@ name,label
 ?GetSkillStatIndex@CWeaponInfo@@SAHW4eWeaponType@@@Z,_ZN11CWeaponInfo17GetSkillStatIndexE11eWeaponType
 ?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
 ?GetWaterLevel@CWaterLevel@@SA_NMMMPAM_NPAVCVector@@@Z,_ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector
+?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?SetOrientation@CPlaceable@@QAEXMMM@Z,_ZN10CPlaceable14SetOrientationEfff
 ?SetPedDecisionMakerType@CPedIntelligence@@QAEXH@Z,_ZN16CPedIntelligence23SetPedDecisionMakerTypeEi
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
 ?TheCamera@@3VCCamera@@A,TheCamera
@@ -44,8 +47,10 @@ __local_src_Game_Peds_Ped_?yOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d
 __local_src_Game_Peds_Ped_?zOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21ec
 __local_src_Game_Peds_Ped__BIKE_RIDING_SKILL_LIMIT,unk_86c2a4
 __real@00000000,fZero
+__real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3a83126f,unk_858cdc
+__real@3c23d70a,unk_858c58
 __real@3c8efa35,unk_8595ec
 __real@3d4ccccd,g_blendDistInv_
 __real@3db851ec,unk_85b324
@@ -78,6 +83,7 @@ __real@42c80000,unk_858628
 __real@437f0000,sniperZoomValue
 __real@43b40000,unk_859e2c
 __real@44340000,unk_86c2f8
+__real@bc23d70a,unk_86c310
 __real@bdcccccd,unk_858ef4
 __real@be851eb8,unk_86c334
 __real@be99999a,unk_858ee4
