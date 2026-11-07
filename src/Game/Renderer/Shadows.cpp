@@ -676,11 +676,12 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
 }
 
 #ifdef NONMATCHING
-// 45 bytes from the original, all scheduling: one unused local at the top fixes the operand order of the distance's x
-// term (as in StoreShadowForPedObject), and then the original still copies dir into the argument and works out
-// ShadowPos.x -= ShadowDisplacementX * 2.5f before the stack is popped after CalcPedShadowValues, where this does it
-// after. Moving the local, and writing the subtraction, the 2.5 product or dir another way changed nothing
-// The original returns nothing (it never sets al), but the header keeps Android's bool, which RealTimeShadow.cpp uses
+// 66 bytes from the original. The original returns nothing (it never sets al), but the header keeps Android's bool,
+// which RealTimeShadow.cpp's accepted code is declared with. Written as void it was 45 bytes away, all scheduling: one
+// unused local at the top fixes the operand order of the distance's x term (as in StoreShadowForPedObject), and then
+// the original still copies dir into the argument and works out ShadowPos.x -= ShadowDisplacementX * 2.5f before the
+// stack is popped after CalcPedShadowValues, where this does it after. Moving the local, and writing the subtraction,
+// the 2.5 product or dir another way changed nothing
 bool CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {

@@ -2,23 +2,7 @@
 #pragma once
 
 #include "Vehicle.h"
-#include "../Animation/AnimManager.h"
 #include "../Maths/matrix.h"
-
-// in Android's Vehicle.h
-class CRideAnimData
-{
-public:
-    AssocGroupId m_animGroup;  // 0x00
-    float m_fBarSteerAngle;  // 0x04
-    float m_fLeanAngle;  // 0x08
-    float m_fDesiredLeanAngle;  // 0x0c
-    float m_fLeanFwd;  // 0x10
-    float m_fAnimLeanLeft;  // 0x14
-    float m_fAnimLeanFwd;  // 0x18
-    CRideAnimData();
-    ~CRideAnimData();
-};
 
 class CBike : public CVehicle
 {
