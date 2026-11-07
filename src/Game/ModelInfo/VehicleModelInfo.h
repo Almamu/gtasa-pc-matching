@@ -53,7 +53,9 @@ public:
     uint8 _pad20[0x24 - sizeof(CBaseModelInfo)];  // not declared yet
     RpMaterial *pCustomPlateMaterial;  // 0x24
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
-    uint8 _pad28[0x3c - 0x28];  // not declared yet
+    uint8 _pad28[0x32 - 0x28];  // not declared yet
+    char m_gameName[0x3c - 0x32];  // 0x32
+    const char *GetGameName() { return m_gameName; }
     int32 m_vehicleType;  // 0x3c
     float GetSteerAngle() { return m_steerAngle; }
     float m_wheelScale;  // 0x40
