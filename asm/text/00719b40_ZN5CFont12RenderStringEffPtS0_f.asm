@@ -7,7 +7,7 @@ extern _ZN5CFont10ParseTokenEPcR5CRGBAhPc:near
 extern _ZN5CFont16RenderFontBufferEv:near
 extern _ZN5CFont9PS2SymbolE:byte
 extern fZero:byte
-extern textDrawBoxColor:byte
+extern _ZN5CFont7DetailsE:byte
 extern unk_859520:byte
 extern unk_859524:byte
 extern unk_c17044:byte
@@ -58,12 +58,12 @@ _ZN5CFont12RenderStringEffPtS0_f:
 sub esp, 8
 movzx eax, byte ptr ds:[unk_c71a94]
 cmp word ptr ds:[unk_c71acc], ax
-mov edx, dword ptr ds:[textDrawBoxColor]
+mov edx, dword ptr ds:[_ZN5CFont7DetailsE]
 db 089h,054h,024h,00h ; mov dword ptr [esp], edx
 je short loc_719b77
 call near ptr _ZN5CFont16RenderFontBufferEv
 movzx cx, byte ptr ds:[unk_c71a94]
-mov edx, dword ptr ds:[textDrawBoxColor]
+mov edx, dword ptr ds:[_ZN5CFont7DetailsE]
 mov word ptr ds:[unk_c71acc], cx
 loc_719b77:
 mov cl, byte ptr ds:[unk_c71a96]
@@ -90,7 +90,7 @@ mov dword ptr [esp + 028h], edx
 mov dl, byte ptr ds:[unk_c71a98]
 fnstsw ax
 test ah, 044h
-mov byte ptr ds:[textDrawBoxColor], cl
+mov byte ptr ds:[_ZN5CFont7DetailsE], cl
 mov cl, byte ptr ds:[unk_c71a9a]
 mov byte ptr ds:[unk_c71a7e], 1
 mov byte ptr ds:[unk_c71a61], dl
@@ -133,7 +133,7 @@ fstp dword ptr [esp]
 fstp st(0)
 call near ptr _ZN5CFont12RenderStringEffPtS0_f
 mov eax, dword ptr [esp + 03Ch]
-mov byte ptr ds:[textDrawBoxColor], al
+mov byte ptr ds:[_ZN5CFont7DetailsE], al
 mov byte ptr ds:[unk_c71a61], ah
 mov ax, word ptr [esp + 03Eh]
 mov byte ptr ds:[unk_c71a96], bl
@@ -157,7 +157,7 @@ mov dword ptr [esp + 024h], edx
 mov dl, byte ptr ds:[unk_c71a98]
 fnstsw ax
 test ah, 044h
-mov byte ptr ds:[textDrawBoxColor], cl
+mov byte ptr ds:[_ZN5CFont7DetailsE], cl
 mov cl, byte ptr ds:[unk_c71a9a]
 mov byte ptr ds:[unk_c71a7e], 1
 mov byte ptr ds:[unk_c71a61], dl
@@ -300,7 +300,7 @@ fstp dword ptr [esp]
 push ecx
 call near ptr _ZN5CFont12RenderStringEffPtS0_f
 mov eax, dword ptr [esp + 038h]
-mov byte ptr ds:[textDrawBoxColor], al
+mov byte ptr ds:[_ZN5CFont7DetailsE], al
 mov byte ptr ds:[unk_c71a61], ah
 mov ax, word ptr [esp + 03Ah]
 mov byte ptr ds:[unk_c71a9b], bl
@@ -327,7 +327,7 @@ mov eax, dword ptr ds:[unk_c71a64]
 mov dword ptr [ecx + 0Ch], eax
 mov edx, dword ptr ds:[unk_c71a68]
 mov dword ptr [ecx + 010h], edx
-mov al, byte ptr ds:[textDrawBoxColor]
+mov al, byte ptr ds:[_ZN5CFont7DetailsE]
 mov byte ptr [ecx + 014h], al
 mov dl, byte ptr ds:[unk_c71a61]
 mov byte ptr [ecx + 015h], dl
@@ -362,7 +362,7 @@ loc_719ff3:
 mov al, byte ptr [esi]
 cmp al, 07Eh
 jne near ptr loc_71a07d
-mov ecx, dword ptr ds:[textDrawBoxColor]
+mov ecx, dword ptr ds:[_ZN5CFont7DetailsE]
 xor edx, edx
 mov dl, byte ptr ds:[unk_c71ac8]
 push 0
@@ -383,7 +383,7 @@ jne short loc_71a060
 mov ecx, dword ptr [esp + 01Ch]
 mov dl, byte ptr [esp + 01Eh]
 mov bl, byte ptr ds:[unk_c71a63]
-mov byte ptr ds:[textDrawBoxColor], cl
+mov byte ptr ds:[_ZN5CFont7DetailsE], cl
 mov byte ptr ds:[unk_c71a61], ch
 mov byte ptr ds:[unk_c71a62], dl
 mov byte ptr [esp + 010h], cl
@@ -430,7 +430,7 @@ jne short loc_71a0d8
 mov al, byte ptr [esp + 010h]
 mov cl, byte ptr [esp + 011h]
 mov dl, byte ptr [esp + 012h]
-mov byte ptr ds:[textDrawBoxColor], al
+mov byte ptr ds:[_ZN5CFont7DetailsE], al
 mov byte ptr ds:[unk_c71a61], cl
 mov byte ptr ds:[unk_c71a62], dl
 mov byte ptr ds:[unk_c71a63], bl

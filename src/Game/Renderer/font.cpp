@@ -1,0 +1,676 @@
+#include "font.h"
+
+#include <rwcore.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "sprite2d.h"
+#include "../Control/script.h"
+#include "../Core/FileLoader.h"
+#include "../Core/FileMgr.h"
+#include "../FrontEnd/Frontend.h"
+#include "../Maths/Rect.h"
+#include "../RwStuff/TxdStore.h"
+#include "../Text/messages.h"
+
+class CSprite
+{
+public:
+    static void InitSpriteBuffer();
+};
+
+bool8 CFont::NewLine;
+uint8 CFont::PS2Symbol;
+
+extern "C" UInt16 foreign_table[128];
+
+static char fontBuffer[512];
+static char *pFontBufferPosn;
+
+void AsciiToGxtChar(const Char *aStr, char *pOutput)
+{
+    while (*aStr)
+        *pOutput++ = *aStr++;
+    *pOutput = 0;
+}
+
+char *GxtCharStrcat(char *Base, char *Tail)
+{
+    char *base = Base;
+    char *tail = Tail;
+    char *ptr = base;
+    while (*ptr)
+        ptr++;
+    while (*tail)
+        *ptr++ = *tail++;
+    *ptr = 0;
+    return Base;
+}
+
+char *GxtCharStrcpy(char *Dest, const char *Src)
+{
+    char *dest = Dest;
+    const char *src = Src;
+    while (*src)
+        *dest++ = *src++;
+    *dest = 0;
+    return Dest;
+}
+
+uint32 GxtCharStrlen(const char *str)
+{
+    uint32 i = 0;
+    while (*str)
+    {
+        i++;
+        str++;
+    }
+    return i;
+}
+
+char *GxtCharOvrStr(char *Base, char *Tail, int place)
+{
+    char *base = Base;
+    char *tail = Tail;
+    char *ptr = base;
+    for (int count = 0; count < place; count++)
+        ptr++;
+    while (*tail)
+        *ptr++ = *tail++;
+    *ptr = 0;
+    return Base;
+}
+
+char *GxtCharMakeUpperCase(char *Dest, const char *Src)
+{
+    char *dest = Dest;
+    const UInt8 *src = (const UInt8 *)Src;
+    while (*src)
+    {
+        if (*src >= 'a' && *src <= 'z')
+            *dest = *src - 32;
+        else
+            *dest = *src;
+        dest++;
+        src++;
+    }
+    *dest = 0;
+    return Dest;
+}
+
+void MakeUpperCase(char *pString)
+{
+    UInt8 *pStr = (UInt8 *)pString;
+    while (*pStr)
+    {
+        if (*pStr >= 'a' && *pStr <= 'z')
+            *pStr -= 'a' - 'A';
+        pStr++;
+    }
+}
+
+void MakeLowerCase(char *pString)
+{
+    UInt8 *pStr = (UInt8 *)pString;
+    while (*pStr)
+    {
+        if (*pStr >= 'A' && *pStr <= 'Z')
+            *pStr += 'a' - 'A';
+        pStr++;
+    }
+}
+
+float CFont::GetRenderedCharacterWidth(uint8 Character)
+{
+    if (Character == 63)
+        Character = 0;
+
+    if (RenderState.Proportional == true)
+        return Size[RenderState.Style].x[Character];
+
+    return Size[RenderState.Style].NonProportionalWidth;
+}
+
+#ifdef NONMATCHING
+// Only the last block's scheduling differs: the original sign-extends the edge before storing the width and pops ebx before
+// the fild, so its slots are 4 lower
+float CFont::GetCharacterSizeFromScript(uint8 Character)
+{
+    if (Character == 63)
+        Character = 0;
+
+    uint8 new_font;
+    uint8 extrafont;
+    float scale;
+    int8 edge;
+    bool8 proportional;
+
+    proportional = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextProportional;
+    scale = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextXScale;
+    edge = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
+    switch (CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
+    {
+    case 3:
+        new_font = 1;
+        extrafont = 1;
+        break;
+    case 2:
+        new_font = 0;
+        extrafont = 2;
+        break;
+    default:
+        new_font = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
+        extrafont = 0;
+        break;
+    }
+
+    if (extrafont)
+        Character = FindSubFontCharacter(Character, extrafont);
+    else
+        Character = RemapCharacterWithoutGraphic(Character);
+
+    if (proportional)
+        return ((float)Size[new_font].x[Character] + edge) * scale;
+    return ((float)Size[new_font].NonProportionalWidth + edge) * scale;
+}
+#endif
+
+float CFont::GetCharacterSize(uint8 Character)
+{
+    if (Character == 63)
+        Character = 0;
+
+    if (Details.ExtraFont)
+        Character = FindSubFontCharacter(Character, Details.ExtraFont);
+    else
+        Character = RemapCharacterWithoutGraphic(Character);
+
+    if (Details.Proportional)
+        return ((float)Size[Details.Style].x[Character] + Details.EdgeAmount) * Details.ScaleX;
+    return ((float)Size[Details.Style].NonProportionalWidth + Details.EdgeAmount) * Details.ScaleX;
+}
+
+void CFont::LoadFontValues()
+{
+    char title[32];
+    uint8 font_number_in_use = 0;
+    int32 num[8];
+    char *pLine;
+
+    CFileMgr::SetDir("");
+    int32 fid = CFileMgr::OpenFile("DATA\\FONTS.DAT", "rb");
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == 0)
+            continue;
+
+        sscanf(pLine, "%s", title);
+
+        if (strcmp(title, "[TOTAL_FONTS]") == 0)
+        {
+            pLine = CFileLoader::LoadLine(fid);
+            sscanf(pLine, "%d", &num[0]);
+        }
+        else if (strcmp(title, "[FONT_ID]") == 0)
+        {
+            pLine = CFileLoader::LoadLine(fid);
+            sscanf(pLine, "%d", &num[0]);
+            font_number_in_use = num[0];
+        }
+        else if (strcmp(title, "[REPLACEMENT_SPACE_CHAR]") == 0)
+        {
+            pLine = CFileLoader::LoadLine(fid);
+            sscanf(pLine, "%d", &num[0]);
+            Size[font_number_in_use].x[208] = num[0];
+        }
+        else if (strcmp(title, "[PROP]") == 0)
+        {
+            for (uint16 char_num = 0; char_num < 208; char_num += 8)
+            {
+                pLine = CFileLoader::LoadLine(fid);
+                sscanf(pLine, "%d  %d  %d  %d  %d  %d  %d  %d", &num[0], &num[1], &num[2], &num[3], &num[4], &num[5],
+                       &num[6], &num[7]);
+                for (uint8 c = 0; c < 8; c++)
+                    Size[font_number_in_use].x[char_num + c] = num[c];
+            }
+        }
+        else if (strcmp(title, "[UNPROP]") == 0)
+        {
+            pLine = CFileLoader::LoadLine(fid);
+            sscanf(pLine, "%d", &num[0]);
+            Size[font_number_in_use].NonProportionalWidth = num[0];
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+void CFont::Shutdown()
+{
+    Sprite[0].Delete();
+    Sprite[1].Delete();
+
+    int32 fontTxdId = CTxdStore::FindTxdSlot("fonts");
+
+    CTxdStore::RemoveTxdSlot(fontTxdId);
+
+    for (uint8 c = 1; c < 5; c++)
+        PS2Sprite[c].Delete();
+
+    fontTxdId = CTxdStore::FindTxdSlot("ps2btns");
+    CTxdStore::RemoveTxdSlot(fontTxdId);
+}
+
+void CFont::InitPerFrame()
+{
+    SetDropShadowPosition(0);
+    NewLine = false;
+    PS2Symbol = 0;
+    RenderState.Style = -1;
+    pFontBufferPosn = fontBuffer;
+    CSprite::InitSpriteBuffer();
+}
+
+void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
+{
+    Int16 NumberLines = GetNumberLines(x, Bottomy, pCharacters);
+
+    Bottomy -= GetHeight() * NumberLines;
+
+    if (Details.Slope != 0.0f)
+        Bottomy -= Details.Slope * (Details.SlopeRefX - x) + Details.SlopeRefY;
+
+    PrintString(x, Bottomy, pCharacters);
+}
+
+void CFont::PrintString(float x, float y, char *pCharacters)
+{
+    if (*pCharacters != '*' && *pCharacters != '\0')
+    {
+        if (Details.Background)
+        {
+            RenderState.Colour.red = Details.Color.red;
+            RenderState.Colour.green = Details.Color.green;
+            RenderState.Colour.blue = Details.Color.blue;
+
+            CRect TextBox;
+            GetTextRect(&TextBox, x, y, pCharacters);
+
+            if (Details.BackgroundOutline)
+            {
+                TextBox.top -= 1.0f;
+                TextBox.bottom += 1.0f;
+                TextBox.left -= 1.0f;
+                TextBox.right += 1.0f;
+
+                FrontEndMenuManager.DrawWindow(TextBox, NULL, 0, Details.BGColor, false, true);
+            }
+            else
+                CSprite2d::DrawRect(TextBox, Details.BGColor);
+
+            Details.Background = false;
+        }
+
+        ProcessStringToDisplay(x, y, pCharacters);
+    }
+}
+
+Int16 CFont::GetNumberLines(float x, float y, char *pCharacters)
+{
+    return ProcessCurrentString(false, x, y, pCharacters);
+}
+
+void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
+{
+    ProcessCurrentString(true, x, y, pCharacters);
+}
+
+void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
+{
+    UInt8 NumberLines = GetNumberLines(x, y, pCharacters);
+
+    if (Details.Centre)
+    {
+        pRect->left = x - (Details.Centrex * 0.5f + 4.0f);
+        pRect->right = x + (Details.Centrex * 0.5f + 4.0f);
+    }
+    else if (Details.RightJustify)
+    {
+        pRect->left = Details.RightJustifyWrap - 4.0f;
+        pRect->right = x + 4.0f;
+    }
+    else
+    {
+        pRect->left = x - 4.0f;
+        pRect->right = Details.WrapEnd + 4.0f;
+    }
+
+    pRect->top = y - 4.0f;
+    pRect->bottom = y + GetHeight() * NumberLines + 4.0f;
+}
+
+float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
+{
+    char *pCharacters = pInCharacters;
+
+    float Width = 0.0f;
+    bool8 FoundTilda = false;
+    bool8 FoundWord = false;
+    char TempString[400];
+    Int32 NewCharLoop;
+
+    Int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
+
+    for (NewCharLoop = 0; NewCharLoop < (TotalLength > 399 ? 399 : TotalLength); NewCharLoop++)
+        TempString[NewCharLoop] = pCharacters[NewCharLoop];
+    TempString[NewCharLoop] = 0;
+
+    CMessages::InsertPlayerControlKeysInString(TempString);
+
+    pCharacters = TempString;
+
+    while ((*pCharacters != ' ' || bIncludeSpaces) && *pCharacters != '\0')
+    {
+        if (*pCharacters == '~')
+        {
+            if (!bIncludeSpaces && (FoundTilda || FoundWord))
+                return Width;
+
+            pCharacters++;
+            while (*pCharacters != '~')
+                pCharacters++;
+            pCharacters++;
+
+            if (FoundWord || *pCharacters == '~')
+                FoundTilda = true;
+        }
+        else
+        {
+            if (!bIncludeSpaces && *pCharacters == ' ' && FoundTilda)
+                return Width;
+
+            if (!bUsingWithScriptValues)
+                Width += GetCharacterSize(*pCharacters - ' ');
+            else
+                Width += GetCharacterSizeFromScript(*pCharacters - ' ');
+
+            pCharacters++;
+            FoundWord = true;
+        }
+    }
+
+    return Width;
+}
+
+char *CFont::GetNextSpace(char *pCharacters)
+{
+    while (*pCharacters != ' ' && *pCharacters != '\0' && *pCharacters != '~')
+        pCharacters++;
+
+    return pCharacters;
+}
+
+void CFont::FilterOutTokensFromString(char *String)
+{
+    char buf[256];
+    GxtCharStrcpy(buf, String);
+
+    char *pCharacters = buf;
+
+    int32 i = 0;
+
+    while (*pCharacters != '\0')
+    {
+        if (*pCharacters == '~')
+        {
+            pCharacters++;
+            while (*pCharacters != '~')
+                pCharacters++;
+        }
+        else
+            String[i++] = *pCharacters;
+
+        pCharacters++;
+    }
+
+    String[i] = 0;
+}
+
+uint8 CFont::FindSubFontCharacter(uint8 Character, uint8 subfont_type)
+{
+    if (subfont_type == 1)
+    {
+        if (Character == 26)
+            return 154;
+
+        if (Character >= 8 && Character <= 9)
+        {
+            Character += 86;
+            return Character;
+        }
+
+        if (Character == 4)
+            return 93;
+        if (Character == 7)
+            return 206;
+        if (Character == 14)
+            return 207;
+        if (Character == 1)
+            return 208;
+    }
+
+    if (Character == 143)
+        return 205;
+    if (Character == 31)
+        return 91;
+    if (Character == 6)
+        return 10;
+    if (Character == 62)
+        return 32;
+
+    if (Character >= 16 && Character <= 25)
+    {
+        Character += 128;
+        return Character;
+    }
+    if (Character >= 33 && Character <= 58)
+    {
+        Character += 122;
+        return Character;
+    }
+    if (Character >= 65 && Character <= 90)
+    {
+        Character += 90;
+        return Character;
+    }
+    if (Character >= 96 && Character <= 118)
+    {
+        Character += 85;
+        return Character;
+    }
+    if (Character >= 119 && Character <= 140)
+    {
+        Character += 62;
+        return Character;
+    }
+    if (Character >= 141 && Character <= 142)
+        return 204;
+
+    return Character;
+}
+
+uint8 CFont::character_code(UInt8 a)
+{
+    if (a >= 128)
+        return foreign_table[a - 128];
+    return a;
+}
+
+void CFont::SetScale(float fWidth, float fHeight)
+{
+    Details.ScaleX = fWidth;
+    Details.ScaleY = fHeight;
+}
+
+#ifdef NONMATCHING
+// The original has a jump table with all four entries going to one case, and an fld and fstp for the plain width; this
+// compiles the cases to a range check
+void CFont::SetScaleLang(float fWidth, float fHeight)
+{
+    switch ((Int32)FrontEndMenuManager.m_PrefsLanguage)
+    {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        Details.ScaleX = fWidth * 0.8f;
+        Details.ScaleY = fHeight;
+        break;
+    default:
+        Details.ScaleX = fWidth;
+        Details.ScaleY = fHeight;
+        break;
+    }
+}
+#endif
+
+void CFont::SetSlantRefPoint(float x, float y)
+{
+    Details.SlopeRefX = x;
+    Details.SlopeRefY = y;
+}
+
+void CFont::SetSlant(float angle)
+{
+    Details.Slope = angle;
+}
+
+void CFont::SetColor(CRGBA Color)
+{
+    Details.Color = Color;
+
+    if (Details.AlphaFade < 255.0f)
+    {
+        float Temp = Details.Color.alpha;
+        Temp = Details.AlphaFade * Temp;
+        Temp /= 255.0f;
+        Details.Color.alpha = Temp;
+    }
+}
+
+void CFont::SetFontStyle(uint8 NewStyle)
+{
+    switch (NewStyle)
+    {
+    case 2:
+        Details.Style = 0;
+        Details.ExtraFont = 2;
+        break;
+    case 3:
+        Details.Style = 1;
+        Details.ExtraFont = 1;
+        break;
+    default:
+        Details.Style = NewStyle;
+        Details.ExtraFont = 0;
+        break;
+    }
+}
+
+void CFont::SetWrapx(float x)
+{
+    Details.WrapEnd = x;
+}
+
+void CFont::SetCentreSize(float x)
+{
+    Details.Centrex = x;
+}
+
+void CFont::SetRightJustifyWrap(float Wrap)
+{
+    Details.RightJustifyWrap = Wrap;
+}
+
+void CFont::SetAlphaFade(float Alpha)
+{
+    Details.AlphaFade = Alpha;
+}
+
+void CFont::SetDropColor(CRGBA Color)
+{
+    Details.DropColor = Color;
+
+    if (Details.AlphaFade < 255.0f)
+    {
+        float Temp = Details.Color.alpha;
+        Temp = Details.AlphaFade * Temp;
+        Temp /= 255.0f;
+        Details.DropColor.alpha = Temp;
+    }
+}
+
+void CFont::SetDropShadowPosition(int8 Amount)
+{
+    Details.EdgeAmount = 0;
+    Details.EdgeSpace = 0;
+    Details.DropAmount = Amount;
+}
+
+void CFont::SetEdge(int8 Amount)
+{
+    Details.DropAmount = 0;
+    Details.EdgeAmount = Amount;
+    Details.EdgeSpace = Amount;
+}
+
+void CFont::SetProportional(bool8 prop)
+{
+    Details.Proportional = prop;
+}
+
+void CFont::SetBackground(bool8 bground, bool8 outline)
+{
+    Details.Background = bground;
+    Details.BackgroundOutline = outline;
+}
+
+void CFont::SetBackgroundColor(CRGBA Color)
+{
+    Details.BGColor = Color;
+}
+
+void CFont::SetJustify(bool8 justify)
+{
+    Details.Justify = justify;
+}
+
+void CFont::SetOrientation(uint8 orientation)
+{
+    switch (orientation)
+    {
+    case 0:
+        Details.Centre = true;
+        Details.RightJustify = false;
+        break;
+    case 1:
+        Details.Centre = false;
+        Details.RightJustify = false;
+        break;
+    case 2:
+        Details.Centre = false;
+        Details.RightJustify = true;
+        break;
+    }
+}
+
+uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
+{
+    uint8 c = Character;
+    if (Character == 145)
+        c = 64;
+    else if (Character > 155)
+        c = 0;
+    return c;
+}

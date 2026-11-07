@@ -13,7 +13,7 @@ extern aC_0:byte
 extern gString:byte
 extern sprintf:near
 extern sub_719750:near
-extern textDrawBoxColor:byte
+extern _ZN5CFont7DetailsE:byte
 extern unk_858b8c:byte
 extern unk_85950c:byte
 extern unk_c71a68:byte
@@ -74,7 +74,7 @@ xor eax, eax
 push ebx
 mov dword ptr [esp + 018h], eax
 mov dword ptr [esp + 010h], eax
-mov eax, dword ptr ds:[textDrawBoxColor]
+mov eax, dword ptr ds:[_ZN5CFont7DetailsE]
 push ebp
 mov dword ptr [esp + 02Ch], eax
 mov al, byte ptr ds:[unk_c71a79]
