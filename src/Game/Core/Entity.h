@@ -200,6 +200,7 @@ public:
     int32 GetLodIndex() { return (int32)m_pLod; }
     void AddLodChild() { numLodChildren++; }
     void GetBoundCentre(CVector &centre) const;
+    CVector GetBoundCentre() const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }
 };

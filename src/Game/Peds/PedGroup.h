@@ -1,12 +1,15 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Core/General.h"
 #include "../Core/dma.h"
+#include "PedType.h"
 
 class CEvent;
 class CPed;
 class CPedGroup;
 class CTask;
+class CVector;
 class CVehicle;
 
 class CPedGroupMembership
@@ -57,6 +60,24 @@ public:
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
+};
+
+class CPedGroupPlacer
+{
+public:
+    CPedGroupPlacer() {}
+    ~CPedGroupPlacer() {}
+    bool PlaceGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
+                    const int iDefaultTaskAllocatorType) const;
+    static const int ms_minGangSize;
+    static const int ms_maxGangSize;
+    // FAKEMATCH (#849): CGeneral's int32 overload subtracts, and the original adds
+    static int RandomInRange(int min, int max)
+    {
+        float num = CGeneral::GetRandomNumber16() * (1.0f / 32768.0f);
+        return (int32)(num * (max - min)) + min;
+    }
+    static int ComputeRandomisedGangSize() { return RandomInRange(ms_minGangSize, ms_maxGangSize); }
 };
 
 class CPedGroups

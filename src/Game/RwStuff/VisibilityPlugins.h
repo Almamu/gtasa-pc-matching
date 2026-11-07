@@ -10,6 +10,7 @@ class CClumpModelInfo;
 class CVisibilityPlugins
 {
 public:
+    static int32 GetClumpAlpha(RpClump *pClump);
     static void SetFrameHierarchyId(RwFrame *pFrame, int32 value);
     static int32 GetFrameHierarchyId(RwFrame *pFrame);
     static void SetClumpModelInfo(RpClump *pClump, CClumpModelInfo *pModelInfo);

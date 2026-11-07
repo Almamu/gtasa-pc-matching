@@ -274,7 +274,8 @@ public:
     float m_fDesiredHeading;  // 0x55c
     uint8 _pad560[0x2c];  // 0x560: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
-    uint8 _pad590[0x8];  // 0x590: not declared yet
+    CVehicle *m_pMyAccidentVehicle;  // 0x590
+    uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
@@ -283,7 +284,8 @@ public:
     int8 m_nCurrentWeapon;  // 0x718
     uint8 _pad719[0x17];  // 0x719: not declared yet
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x20];  // 0x734: not declared yet
+    uint8 _pad734[0x1c];  // 0x734: not declared yet
+    UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x37];  // 0x755: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
