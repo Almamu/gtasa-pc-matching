@@ -15,13 +15,13 @@ extern __ftol2:near
 extern _floor:near
 extern _rand:near
 extern _srand:near
-extern calculatePlanLocation_:near
+extern _ZN14CGrassRenderer18GenPointInTriangleEP7CVectorPKS0_S3_S3_ff:near
 extern fOne:byte
 extern fZero:byte
 extern g_blendDistInv_:byte
 extern g_blendDist_:byte
 extern g_fx:byte
-extern setTextureAndColor_:near
+extern _Z24setMatColourAndTextureCBP10RpMaterialPv:near
 extern sniperZoomValue:byte
 extern tmptexture_:byte
 extern unk_858b8c:byte
@@ -182,7 +182,7 @@ lea ecx, [esp + 028h]
 push ecx
 mov dword ptr [esp + 02Ch], edx
 mov edx, dword ptr [ebx + 018h]
-push offset setTextureAndColor_
+push offset _Z24setMatColourAndTextureCBP10RpMaterialPv
 push edx
 mov dword ptr ds:[tmptexture_], eax
 call near ptr _Z25RpGeometryForAllMaterialsP10RpGeometryPFP10RpMaterialS2_PvES3_
@@ -214,7 +214,7 @@ push eax
 lea ecx, [esp + 04Ch]
 push esi
 push ecx
-call near ptr calculatePlanLocation_
+call near ptr _ZN14CGrassRenderer18GenPointInTriangleEP7CVectorPKS0_S3_S3_ff
 fld dword ptr [esp + 054h]
 fsub dword ptr ds:[_ZN14CGrassRenderer14m_vecCameraPosE]
 add esp, 018h

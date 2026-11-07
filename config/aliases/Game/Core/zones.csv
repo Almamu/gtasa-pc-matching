@@ -14,7 +14,7 @@ name,label
 ?ZonesRevealed@CTheZones@@2IA,_ZN9CTheZones13ZonesRevealedE
 ?ZonesVisited@CTheZones@@2PAY09EA,_ZN9CTheZones12ZonesVisitedE
 ?bPlayerIsOffTheMap@CTheScripts@@2EA,_ZN11CTheScripts18bPlayerIsOffTheMapE
-?currArea@CGame@@2W4eVisibleArea@@A,_ZN5CGame8currAreaE
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gaGangColoursB@@3PAEA,gaGangColoursB
 ?gaGangColoursG@@3PAEA,gaGangColoursG
 ?gaGangColoursR@@3PAEA,gaGangColoursR

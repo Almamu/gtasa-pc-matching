@@ -417,4 +417,5 @@ def main():
     sys.exit(1 if failed and not options.draft else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
