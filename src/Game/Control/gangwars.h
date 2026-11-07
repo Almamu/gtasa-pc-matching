@@ -4,5 +4,6 @@
 class CGangWars
 {
 public:
+    static bool GangWarFightingGoingOn();
     static void EndGangWar(const bool bMakePedsWanderAway);
 };

@@ -16,6 +16,22 @@ enum eVehicleAppearance
     APR_PLANE,
 };
 
+enum eVehicleType
+{
+    VEHICLE_TYPE_NONE = -1,
+    VEHICLE_TYPE_CAR,
+    VEHICLE_TYPE_MONSTERTRUCK,
+    VEHICLE_TYPE_QUADBIKE,
+    VEHICLE_TYPE_HELI,
+    VEHICLE_TYPE_PLANE,
+    VEHICLE_TYPE_BOAT,
+    VEHICLE_TYPE_TRAIN,
+    VEHICLE_TYPE_NOT_USED,
+    VEHICLE_TYPE_FAKE_PLANE,
+    VEHICLE_TYPE_BIKE,
+    VEHICLE_TYPE_BMX,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -68,7 +84,13 @@ public:
     CPed *pDriver;  // 0x460
     uint8 _pad464[0x42];  // 0x464: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
+    uint8 _pad4a8[0xec];  // 0x4a8: not declared yet
+    int32 m_vehicleType;  // 0x594
+    uint8 _pad598[0x8];  // 0x598: not declared yet
 
+    int32 GetVehicleType() const { return m_vehicleType; }
+    bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
+    Bool8 IsLawEnforcementVehicle() const;
     eVehicleAppearance GetVehicleAppearance() const;
     // Android's PickRandomPassenger, which the label here calls this
     CPed *GetRandomPassenger();
