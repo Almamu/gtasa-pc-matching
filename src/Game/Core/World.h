@@ -6,8 +6,10 @@
 #include "Sector.h"
 #include "../Maths/Vector.h"
 
+class CColLine;
 class CColPoint;
 class CEntity;
+class CPtrList;
 class CPtrListDoubleLink;
 class CStoredCollPoly;
 
@@ -15,6 +17,15 @@ class CWorld
 {
 public:
     static CEntity *pIgnoreEntity;
+    static bool8 bNoMoreCollisionTorque;
+    static bool8 bForceProcessControl;
+    static bool8 bSecondShift;
+    static bool8 bIncludeDeadPeds;
+    static bool8 bIncludeCarTyres;
+    static bool8 bIncludeBikers;
+    static float fWeaponSpreadRate;
+    static void ResetLineTestOptions();
+    static void Initialise();
     static void FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
                                             CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                             bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
@@ -24,6 +35,12 @@ public:
     static void FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
                                          Int16 MaxNum, CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                          bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
+    static void FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, float Range, bool Dist2D,
+                                             Int16 *pNum, Int16 MaxNum, CEntity **ppResults);
+    static void FindLodOfTypeInRange(uint32 ModelIndx, const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
+                                     Int16 MaxNum, CEntity **ppResults);
+    static void FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list, const CVector &Coors, float Range,
+                                                   bool Dist2D, Int16 *pNum, Int16 MaxNum, CEntity **ppResults);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
@@ -90,6 +107,13 @@ public:
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
+    static bool ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
+                                          CColPoint &colPoint, CEntity *&refEntityPtr, bool bCheckBuildings,
+                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                          bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line, CColPoint &colPoint,
+                                              float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                              CStoredCollPoly *pStoredPoly);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
     // the out-of-line copy at 407260, which the renderer calls: the same clamp as GetSector, which glass.cpp inlines
     static CSector *GetSectorOutOfLine(Int32 x, Int32 y);

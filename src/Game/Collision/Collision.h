@@ -13,6 +13,9 @@ class CCollisionData;
 class CSphere;
 class CColTriangle;
 class CColTrianglePlane;
+class CColPoint;
+class CMatrix;
+class CStoredCollPoly;
 class CVector;
 
 class CCollision
@@ -28,4 +31,8 @@ public:
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
                                               CColSphere *pB);
     static void SortOutCollisionAfterLoad();
+    static uint32 ms_iProcessLineNumCrossings;
+    static bool ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
+                                    float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff,
+                                    CStoredCollPoly *pStoredPoly);
 };

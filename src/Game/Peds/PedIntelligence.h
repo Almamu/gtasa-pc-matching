@@ -95,6 +95,7 @@ public:
     }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
     void FlushImmediately(const bool bLocked);
+    void ProcessAfterPreRender();
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
     void RecordEventForScript(const int iEventType, const int iEventPriority);
