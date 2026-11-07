@@ -106,6 +106,24 @@ public:
     virtual ~CTaskSimpleCarDriveTimed();
 };
 
+// 0x10 bytes
+class CTaskComplexEnterBoatAsDriver : public CTaskComplex
+{
+    friend class CTaskComplexEnterCar;
+    CVehicle *m_pTargetVehicle;  // 0x0c
+public:
+    virtual ~CTaskComplexEnterBoatAsDriver();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexEnterBoatAsDriver(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+    CTaskComplexEnterBoatAsDriver(CVehicle *);
+private:
+    CTask *CreateSubTask(const int iSubTaskType) const;
+};
+
 class CTaskComplexStealCar : public CTaskComplex
 {
     uint8 _pad0c[0x20 - 0xc];

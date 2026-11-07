@@ -28,6 +28,13 @@
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
+#include "../Core/Pad.h"
+#include "../Core/player.h"
+#include "../Event/EventGroup.h"
+#include "../FrontEnd/hud.h"
+#include "../Peds/PlayerPed.h"
+#include "../Text/text.h"
+#include "../Vehicles/train.h"
 
 inline float CEntity::GetBoundRadius() const
 {
@@ -91,6 +98,107 @@ CVector CTaskComplexEnterCar::GetTargetPos()
     return CVector(0.0f, 0.0f, 0.0f);
 }
 
+// Android's TweakFloats, const on PC too: they are in .rdata
+static const float MOVEMENT_RATES[3] = {0.1f, 0.2f, 0.2f};
+static const float MOVEMENT_CAPS[3] = {0.1f, 0.2f, 0.2f};
+static const float MOVEMENT_EXTRA_BETA_MULT = 0.7f;
+static const float MOVEMENT_EXTRA_BETA_BIGVEH = 0.13962634f;
+
+void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, float &fAlpha, float &fBeta,
+                                                  float &fStickAlpha, float &fStickBeta)
+{
+    if (m_pTargetVehicle == NULL)
+        return;
+
+    if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+        return;
+
+    CPad *pPad = CPad::GetPad(0);
+
+    if (pPed->GetPedType() == PEDTYPE_PLAYER2)
+        pPad = CPad::GetPad(1);
+
+    // original bug: TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE is tested twice
+    if (GetSubTask() && (GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE ||
+                         GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE ||
+                         GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP ||
+                         GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT ||
+                         GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_GET_IN ||
+                         GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE))
+    {
+        if (CMaths::Abs(pPad->AimWeaponLeftRight(pPed)) > 20.0f || CMaths::Abs(pPad->AimWeaponUpDown(pPed)) > 20.0f)
+            m_nCamMovementChoice = GETIN_ROT_STILL;
+        else if (pPad->GetAccelerate())
+            m_nCamMovementChoice = GETIN_ROT_BEHIND;
+        else if (pPad->GetBrake())
+            m_nCamMovementChoice = GETIN_ROT_INFRONT;
+
+        if (m_nCamMovementChoice != GETIN_ROT_STILL)
+        {
+            float fTargetBeta = m_pTargetVehicle->GetHeading() - HALFPI;
+            float fSideOffset = DotProduct(pPed->GetPosition() - m_pTargetVehicle->GetPosition(),
+                                           m_pTargetVehicle->GetMatrix().GetRight());
+            float fExtraBeta = CMaths::ATan2(fSideOffset, fCamDist) * MOVEMENT_EXTRA_BETA_MULT;
+
+            if (-m_pTargetVehicle->GetColModel().GetBoundBoxMin().y > fCamDist)
+            {
+                if (fExtraBeta > 0.0f)
+                    fExtraBeta = -MOVEMENT_EXTRA_BETA_BIGVEH;
+                else
+                    fExtraBeta = MOVEMENT_EXTRA_BETA_BIGVEH;
+            }
+
+            if (m_nCamMovementChoice == GETIN_ROT_INFRONT)
+            {
+                fTargetBeta += PI;
+                fTargetBeta += fExtraBeta;
+            }
+            else
+                fTargetBeta -= fExtraBeta;
+
+            if (fTargetBeta > fBeta + PI)
+                fTargetBeta -= TWOPI;
+            else if (fTargetBeta < fBeta - PI)
+                fTargetBeta += TWOPI;
+
+            fTargetBeta -= fBeta;
+            if (fSideOffset > 0.0f)
+            {
+                if (m_nCamMovementChoice == GETIN_ROT_INFRONT)
+                {
+                    if (fTargetBeta <= -HALFPI)
+                        fTargetBeta *= -1.0f;
+                }
+                else if (fTargetBeta >= HALFPI)
+                    fTargetBeta *= -1.0f;
+            }
+            else
+            {
+                if (m_nCamMovementChoice == GETIN_ROT_INFRONT)
+                {
+                    if (fTargetBeta >= HALFPI)
+                        fTargetBeta *= -1.0f;
+                }
+                else if (fTargetBeta <= -HALFPI)
+                    fTargetBeta *= -1.0f;
+            }
+
+            if (fTargetBeta > MOVEMENT_CAPS[m_nCamMovementChoice])
+                fTargetBeta = MOVEMENT_CAPS[m_nCamMovementChoice];
+            else if (fTargetBeta < -MOVEMENT_CAPS[m_nCamMovementChoice])
+                fTargetBeta = -MOVEMENT_CAPS[m_nCamMovementChoice];
+            fStickBeta += fTargetBeta * MOVEMENT_RATES[m_nCamMovementChoice];
+
+            // in .data on PC, not a constant: -10 degrees
+            static float BASE_GETIN_ALPHA = -0.17453294f;
+            // PC takes rate times cap, where Android has the rate squared
+            if (fAlpha > BASE_GETIN_ALPHA)
+                fStickAlpha -= MOVEMENT_RATES[m_nCamMovementChoice] * MOVEMENT_CAPS[m_nCamMovementChoice];
+        }
+    }
+    // PC has no branch for TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE, where Android reads the pad and does nothing
+}
+
 // The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
 // order, where Android has a switch
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
@@ -116,6 +224,339 @@ CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
             return m_pTargetVehicle;
     }
     return NULL;
+}
+
+bool CTaskComplexEnterCar::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (m_pTargetVehicle == NULL)
+        return true;
+
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+        {
+            CTaskSimpleStandStill taskStandStill(-1, false, false, 8.0f);
+            taskStandStill.ProcessPed(pPed);
+            if (m_iTargetDoor)
+            {
+                CTaskSimpleCarSetPedOut taskSetPedOut(m_pTargetVehicle, m_iTargetDoor, false);
+                taskSetPedOut.ProcessPed(pPed);
+            }
+            if (m_iTargetDoor && CCarEnterExit::CarHasDoorToClose(*m_pTargetVehicle, m_iTargetDoor))
+            {
+                CTaskSimpleCarCloseDoorFromOutside taskCloseDoor(m_pTargetVehicle, m_iTargetDoor, NULL);
+                taskCloseDoor.MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+            }
+        }
+        return true;
+    }
+
+    bool bIsAbortable = false;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
+        bIsAbortable = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return bIsAbortable;
+}
+
+CTask *CTaskComplexEnterCar::CreateFirstSubTask(CPed *pPed)
+{
+    m_iEnterCarStartTime = CTimer::GetTimeInMilliseconds();
+
+    if (m_pTargetVehicle == NULL || m_pTargetVehicle->m_pFire || !CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) ||
+        !CCarEnterExit::IsPedHealthy(*pPed))
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+
+    if (!m_bAsDriver && m_pTargetVehicle->m_nMaxPassengers == 0)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+
+    if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN &&
+        ((CTrain *)m_pTargetVehicle)->m_nTrainFlags.bDerailed)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+
+    {
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+        if (m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut && pPedGroup &&
+            pPedGroup->GetGroupMembership()->IsLeader(pPed))
+        {
+            CEventLeaderEnteredCarAsDriver *pEventLeaderEnteredCarAsDriver =
+                new CEventLeaderEnteredCarAsDriver(m_pTargetVehicle);
+            CEventGroupEvent eventGroupEvent(pPed, pEventLeaderEnteredCarAsDriver);
+            const bool b = pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+        }
+
+        if (pPed->m_nPedFlags.bInVehicle)
+        {
+            if (pPed->m_pMyVehicle == m_pTargetVehicle)
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED, pPed);
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+        }
+
+        if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER, pPed);
+        else
+        {
+            CTask *pNewTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL, pPed);
+            // four model indices that seem to be what a swimming ped can board (unconfirmed: nothing here names
+            // them); PC tests them in another order than Android
+            if (pNewTask && pPed->m_nPhysicalFlags.bIsInWater && !pPed->GetIsStanding() &&
+                (m_pTargetVehicle->GetModelIndex() == 460 || m_pTargetVehicle->GetModelIndex() == 539 ||
+                 m_pTargetVehicle->GetModelIndex() == 447 || m_pTargetVehicle->GetModelIndex() == 417))
+            {
+                if (CCarEnterExit::GetNearestCarDoor(*pPed, *m_pTargetVehicle, m_vTargetDoorPos, m_iTargetDoor))
+                {
+                    ((CTaskComplexGoToCarDoorAndStandStill *)pNewTask)->SetTargetDoor(m_iTargetDoor);
+                    ((CTaskComplexGoToCarDoorAndStandStill *)pNewTask)->SetTargetDoorPos(m_vTargetDoorPos);
+                    ((CTaskComplexGoToCarDoorAndStandStill *)pNewTask)->SetTryingToEnterInWater();
+                }
+            }
+            return pNewTask;
+        }
+    }
+}
+
+CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        pSubTask = new CTaskSimpleCarDriveTimed(m_pTargetVehicle, -1);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL:
+        pSubTask = new CTaskComplexGoToCarDoorAndStandStill(m_pTargetVehicle, m_iMoveState, m_bAsDriver, m_iTargetSeat,
+                                                            CTaskComplexGoToCarDoorAndStandStill::ms_fTargetRadius,
+                                                            CTaskComplexGoToCarDoorAndStandStill::ms_fSlowDownDistance,
+                                                            CTaskComplexGoToCarDoorAndStandStill::ms_fMaxSeekDistance,
+                                                            CTaskComplexGoToCarDoorAndStandStill::ms_iMaxSeekTime);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pSubTask = new CTaskSimpleStandStill(0, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE:
+        pSubTask =
+            new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOppositeToFlag);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_ALIGN:
+        pSubTask =
+            new CTaskSimpleCarAlign(m_pTargetVehicle, m_vTargetDoorPos, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
+        pSubTask = new CTaskSimpleCarOpenDoorFromOutside(m_pTargetVehicle, m_iTargetDoor,
+                                                         m_pTaskUtilityLineUpPedWithCar, m_bQuitAfterOpeningDoor);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE:
+        pSubTask = new CTaskSimpleCarOpenLockedDoorFromOutside(m_pTargetVehicle, m_iTargetDoor,
+                                                               m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP:
+        pSubTask = new CTaskSimplePickUpBike(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT:
+        if (pPed && pPed->IsPlayer() && !CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText)
+        {
+            CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = true;
+            CHud::SetHelpMessage(TheText.Get("JCK_HLP"), false, false, false);
+        }
+        pSubTask = new CTaskSimpleCarSlowDragPedOut(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar,
+                                                    m_bQuitAfterDraggingPedOut);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_GET_IN:
+        pSubTask = new CTaskSimpleCarGetIn(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE:
+        pSubTask =
+            new CTaskSimpleCarCloseDoorFromInside(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE:
+        pSubTask = new CTaskSimpleCarShuffle(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+        pSubTask = new CTaskSimpleCarSetPedInAsDriver(m_pTargetVehicle, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
+        pSubTask =
+            new CTaskSimpleCarSetPedInAsPassenger(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+        pSubTask = new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_iTargetDoor, true);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
+        pSubTask = new CTaskComplexEnterBoatAsDriver(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+        if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_LR)
+            pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_RIGHT, ANIM_STD_PED, 2000);
+        else
+            pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_LEFT, ANIM_STD_PED, 2000);
+
+        if (FindPlayerPed(-1) == pPed)
+            CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(m_pTargetVehicle);
+
+        if (pPed && !pPed->m_nPedFlags.bInVehicle)
+            pPed->SetUsesCollision(true);
+
+        if (m_pTargetVehicle)
+            CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(pPed, m_pTargetVehicle, m_iTargetDoor);
+
+        if (m_pTargetVehicle)
+        {
+            m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
+            m_nNumGettingInSet = 0;
+            m_pTargetVehicle->ClearGettingInFlags(m_nDoorFlagsSet);
+            m_nDoorFlagsSet = 0;
+            if (!m_pTargetVehicle->IsDoorMissing(m_iTargetDoor))
+            {
+                if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+                    (((CAutomobile *)m_pTargetVehicle)->Damage.GetDoorStatus(m_iTargetDoor) == DT_DOOR_INTACT ||
+                     ((CAutomobile *)m_pTargetVehicle)->Damage.GetDoorStatus(m_iTargetDoor) == DT_DOOR_BASHED))
+                {
+                    uint32 nStatus = ((CAutomobile *)m_pTargetVehicle)->Damage.GetDoorStatus(m_iTargetDoor) + 1;
+                    ((CAutomobile *)m_pTargetVehicle)->Damage.SetDoorStatus(m_iTargetDoor, nStatus);
+                }
+            }
+        }
+        break;
+    case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
+    {
+        CVector vDir = m_pTargetVehicle->GetMatrix().GetRight();
+        if (m_iTargetDoor >= CAR_DOOR_LF && m_iTargetDoor <= CAR_DOOR_LR)
+            vDir *= -1.0f;
+        pSubTask = new CTaskSimpleWaitUntilPedIsOutCar(m_pDraggedPed, vDir);
+        break;
+    }
+    case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
+        pSubTask =
+            new CTaskSimpleCarCloseDoorFromOutside(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        if (pPed)
+        {
+            if (!pPed->m_nPedFlags.bInVehicle)
+            {
+                if (!pPed->GetUsesCollision())
+                {
+                    pPed->SetUsesCollision(true);
+                    if (m_pTargetVehicle && m_iTargetDoor)
+                        CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(pPed, m_pTargetVehicle, m_iTargetDoor);
+                }
+            }
+
+            if (pPed->IsPlayer() && m_pTargetVehicle && m_pTargetVehicle->IsLawEnforcementVehicle() &&
+                m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut && m_nDoorFlagsSet)
+            {
+                CEventCopCarBeingStolen event(pPed, m_pTargetVehicle);
+                GetEventGlobalGroup()->Add(event, false);
+            }
+
+            if (!pPed->m_nPedFlags.bInVehicle && m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut)
+            {
+                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+                if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
+                {
+                    CEventLeaderQuitEnteringCarAsDriver *pEventLeaderQuitEnteringCarAsDriver =
+                        new CEventLeaderQuitEnteringCarAsDriver;
+                    CEventGroupEvent eventGroupEvent(pPed, pEventLeaderQuitEnteringCarAsDriver);
+                    pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+                }
+            }
+
+            if (pPed->IsPlayer() && !pPed->m_nPedFlags.bInVehicle && m_pTargetVehicle &&
+                m_pTargetVehicle->pDriver && !m_bQuitAfterOpeningDoor)
+            {
+                if (m_fCruiseSpeed >= 0.0f)
+                    m_pTargetVehicle->AutoPilot.CruiseSpeed = m_fCruiseSpeed;
+            }
+            else if (!pPed->IsPlayer() && pPed->m_nPedFlags.bInVehicle && m_pTargetVehicle)
+            {
+                if (m_fCruiseSpeed >= 0.0f)
+                    m_pTargetVehicle->AutoPilot.CruiseSpeed = m_fCruiseSpeed;
+            }
+        }
+        break;
+    case CTaskTypes::TASK_NONE:
+        pSubTask = new CTaskSimpleNone;
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexEnterCar::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnSubTask = m_pSubTask;
+
+    if (pPed->IsPlayer() && !m_bQuitAfterDraggingPedOut && m_pTargetVehicle &&
+        CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
+    {
+        if (m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut && CPedGroups::IsGroupLeader(pPed) &&
+            m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_CAR_GET_IN)
+        {
+            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+            if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
+            {
+                CEventLeaderQuitEnteringCarAsDriver *pEventLeaderQuitEnteringCarAsDriver =
+                    new CEventLeaderQuitEnteringCarAsDriver();
+                CEventGroupEvent eventGroupEvent(pPed, pEventLeaderQuitEnteringCarAsDriver);
+                pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+            }
+        }
+
+        CPed *pTempDraggedPed = NULL;
+        if (m_iTargetDoor > 0)
+            pTempDraggedPed = CCarEnterExit::ComputeSlowJackedPed(*m_pTargetVehicle, m_iTargetDoor);
+        if (pTempDraggedPed && pTempDraggedPed->m_nPedFlags.bDontDragMeOutCar)
+            m_bQuitAfterOpeningDoor = true;
+        else
+            m_bQuitAfterDraggingPedOut = true;
+    }
+
+    if (!m_pTargetVehicle || !CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) || !CCarEnterExit::IsPedHealthy(*pPed))
+    {
+        m_bIsAborting = true;
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+    }
+    else
+    {
+        if (m_bAsDriver || pPed->IsPlayer())
+        {
+            switch (m_pSubTask->GetTaskType())
+            {
+            case CTaskTypes::TASK_NONE:
+            case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
+            case CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL:
+            case CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE:
+                if (pPed->IsPlayer() &&
+                    CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iEnterCarStartTime, m_pSubTask))
+                {
+                    if (m_bAsDriver && !m_bQuitAfterOpeningDoor && !m_bQuitAfterDraggingPedOut &&
+                        CPedGroups::IsGroupLeader(pPed))
+                    {
+                        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+                        if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
+                        {
+                            CEventLeaderQuitEnteringCarAsDriver *pEventLeaderQuitEnteringCarAsDriver =
+                                new CEventLeaderQuitEnteringCarAsDriver();
+                            CEventGroupEvent eventGroupEvent(pPed, pEventLeaderQuitEnteringCarAsDriver);
+                            pPedGroup->GetGroupIntelligence()->AddEvent(eventGroupEvent);
+                        }
+                    }
+                    pReturnSubTask = NULL;
+                }
+                break;
+            }
+        }
+    }
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL)
+    {
+        CTaskComplexGoToCarDoorAndStandStill *p = (CTaskComplexGoToCarDoorAndStandStill *)m_pSubTask;
+        if (p->GetTargetDoor())
+            m_vTargetDoorPos = p->GetTargetDoorPos();
+    }
+
+    return pReturnSubTask;
 }
 
 // A driver getting in through the passenger's door also takes the driver's door

@@ -96,6 +96,7 @@ public:
     bool IsPlayerInRemoteMode();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    void SetLastTargetVehicle(CVehicle *pTargetVehicle);
     bool Save();
     bool Load();
 };
