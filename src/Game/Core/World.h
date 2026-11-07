@@ -6,9 +6,11 @@
 #include "Sector.h"
 #include "../Maths/Vector.h"
 
+class CBox;
 class CColLine;
 class CColPoint;
 class CEntity;
+class CMatrix;
 class CPtrList;
 class CPtrListDoubleLink;
 class CStoredCollPoly;
@@ -51,6 +53,31 @@ public:
                                             bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
                                                 bool bIgnoreSomeObjectsForCamera);
+    static void FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &Coors, float Range, bool Dist2D,
+                                                    Int16 *pNum, Int16 MaxNum, CEntity **ppResults);
+    static void FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin, const CVector &CoorsMax,
+                                                      Int16 *pNum, Int16 MaxNum, CEntity **ppResults);
+    static void FindObjectsIntersectingAngledCollisionBox(const CBox &Box, const CMatrix &RotationOfBoxMatrix,
+                                                          const CVector &BoxCentre, float MinX, float MinY, float MaxX,
+                                                          float MaxY, Int16 *pNum, Int16 MaxNum, CEntity **ppResults,
+                                                          bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                          bool bCheckObjects, bool bCheckDummies);
+    static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, const CBox &Box,
+                                                                    const CMatrix &RotationOfBoxMatrix,
+                                                                    const CVector &BoxCentre, Int16 *pNum, Int16 MaxNum,
+                                                                    CEntity **ppResults);
+    static void FindMissionEntitiesIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum,
+                                                    Int16 MaxNum, CEntity **ppResults, bool bCheckVehicles,
+                                                    bool bCheckPeds, bool bCheckObjects);
+    static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin,
+                                                              const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
+                                                              CEntity **ppResults, bool EntitiesAreVehicles,
+                                                              bool EntitiesArePeds, bool EntitiesAreObjects);
+    static CEntity *FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors, float Range, bool Dist2D,
+                                            bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                            bool bCheckObjects, bool bCheckDummies);
+    static void FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list, const CVector &Coors, float Range,
+                                                  bool Dist2D, CEntity **ppResult, float *pNearestDist);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
