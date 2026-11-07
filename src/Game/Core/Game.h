@@ -46,6 +46,9 @@ public:
     static RwMatrix *m_pWorkingMatrix1;
     static RwMatrix *m_pWorkingMatrix2;
     static bool InitialiseOnceBeforeRW();
+    static bool InitialiseRenderWare();
+    static bool InitialiseEssentialsAfterRW();
+    static bool InitialiseCoreDataAfterRW();
     static void ShutdownRenderWare();
     static void FinalShutdown();
     static void InitAfterLostFocus();

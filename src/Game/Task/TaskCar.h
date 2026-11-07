@@ -61,6 +61,19 @@ public:
     virtual ~CTaskSimpleCarDriveTimed();
 };
 
+class CTaskComplexStealCar : public CTaskComplex
+{
+    uint8 _pad0c[0x20 - 0xc];
+public:
+    CTaskComplexStealCar(CVehicle *);
+    virtual ~CTaskComplexStealCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CTaskComplexLeaveAnyCar : public CTaskComplex
 {
     int m_iDelayTime;

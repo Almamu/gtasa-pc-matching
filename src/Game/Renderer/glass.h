@@ -50,6 +50,7 @@ public:
                                        CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
                                        bool bShattered, bool bExplosion, Int32 NumberMultiplier, bool bArgWindScreen);
     static void AskForObjectToBeRenderedInGlass(CEntity *pEntity);
+    static bool GlassObjectKeepsOwnModel(CEntity *pEntity);
     static UInt8 CalcAlphaWithNormal(CVector *pNormal);
     static void RenderHiLightPolys();
     static void RenderShatteredPolys();
@@ -79,4 +80,9 @@ inline bool CGlass::IsObjectGlass(CEntity *pEntity)
     if (!pModel)
         return false;
     return pModel->GetIsCodeGlass() || pModel->GetIsArtistGlass();
+}
+
+inline bool CGlass::GlassObjectKeepsOwnModel(CEntity *pEntity)
+{
+    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetIsArtistGlass();
 }

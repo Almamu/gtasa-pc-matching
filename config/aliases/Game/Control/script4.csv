@@ -1,0 +1,17 @@
+name,label
+?BuildingSwapArray@CTheScripts@@2PAUbuilding_swap_struct@@A,_ZN11CTheScripts17BuildingSwapArrayE
+?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
+?InvisibilitySettingArray@CTheScripts@@2PAUinvisibility_setting_struct@@A,_ZN11CTheScripts24InvisibilitySettingArrayE
+?PlaceMarkerSet@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMF@Z,_ZN10C3dMarkers14PlaceMarkerSetEjtR7CVectorfhhhhtfs
+?ScriptCheckpointArray@CTheScripts@@2PAUscript_checkpoint_struct@@A,_ZN11CTheScripts21ScriptCheckpointArrayE
+?ScriptEffectSystemArray@CTheScripts@@2PAUscript_effect_struct@@A,_ZN11CTheScripts23ScriptEffectSystemArrayE
+?ScriptReferenceIndex@CDecisionMakerTypes@@2PAGA,unk_c0aff4
+?ScriptReferenceIndex@CPedGroups@@2PAGA,_ZN10CPedGroups20ScriptReferenceIndexE
+?ScriptReferenceIndex@CScripted2dEffects@@2PAGA,unk_c3a120
+?ScriptSearchLightArray@CTheScripts@@2PAUscript_searchlight_struct@@A,unk_a94d68
+?ScriptSequenceTaskArray@CTheScripts@@2PAUscript_unique_thing_struct@@A,_ZN11CTheScripts23ScriptSequenceTaskArrayE
+?ScriptSphereArray@CTheScripts@@2PAUscript_sphere_struct@@A,_ZN11CTheScripts17ScriptSphereArrayE
+?gFireManager@@3VCFireManager@@A,gFireManager
+?m_bIsActive@CDecisionMakerTypes@@2PA_NA,unk_c0b01c
+?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
+?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0

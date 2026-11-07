@@ -9,9 +9,11 @@ extern _ZN5CTasknwEj:near
 extern _eh_handler_48e0f0:near
 extern aLookabout:byte
 public ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z
+public ?Clone@CTaskSimpleLookAbout@@UBEPAVCTask@@XZ
 public loc_48e14f
 .text segment byte public use32 'CODE'
 ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:
+?Clone@CTaskSimpleLookAbout@@UBEPAVCTask@@XZ:
 push -1
 push offset _eh_handler_48e0f0
 mov eax, dword ptr fs:[0]

@@ -8,6 +8,11 @@
 #include <mmsystem.h>
 #include <prerelease/dsound.h>
 
+// windows.h defines this as a macro, which would rename PlaySound below
+#ifdef PlaySound
+#undef PlaySound
+#endif
+
 class CAEAudioChannel;
 class CAEMP3BankLoader;
 class CAEStreamingChannel;

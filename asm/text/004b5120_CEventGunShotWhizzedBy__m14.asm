@@ -9,6 +9,7 @@ extern _ZNK4CPed8IsPlayerEv:near
 extern fZero:byte
 extern unk_8a6264:byte
 public CEventGunShotWhizzedBy__m14
+public _ZNK22CEventGunShotWhizzedBy10AffectsPedEv
 public loc_4b517d
 public loc_4b51eb
 public loc_4b5224
@@ -16,6 +17,7 @@ public loc_4b522e
 public loc_4b5230
 .text segment byte public use32 'CODE'
 CEventGunShotWhizzedBy__m14:
+_ZNK22CEventGunShotWhizzedBy10AffectsPedEv:
 sub esp, 018h
 push esi
 push edi

@@ -5,10 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK4CPed7IsAliveEv:near
 public CEventPotentialGetRunOver__m14
+public _ZNK25CEventPotentialGetRunOver10AffectsPedEv
 public loc_4ae2e3
 public loc_4ae2ea
 .text segment byte public use32 'CODE'
 CEventPotentialGetRunOver__m14:
+_ZNK25CEventPotentialGetRunOver10AffectsPedEv:
 push esi
 mov esi, dword ptr [esp + 8]
 push edi

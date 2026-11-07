@@ -59,6 +59,7 @@ public:
     virtual void DeleteRwObject();  // vtable 8
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
     ePedType GetDefaultPedType() { return m_defaultPedType; }
+    ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
     void AddXtraAtomics(RpClump *pClump);

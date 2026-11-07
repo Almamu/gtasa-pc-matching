@@ -2,14 +2,34 @@
 
 #include "dma.h"
 
+extern UInt16 MI_HARVESTERBODYPART1;
+extern UInt16 MI_HARVESTERBODYPART2;
+extern UInt16 MI_HARVESTERBODYPART3;
+extern UInt16 MI_HARVESTERBODYPART4;
 extern UInt16 MI_MONEY;
+extern UInt16 MI_PICKUP_ADRENALINE;
+extern UInt16 MI_JELLYFISH;
+extern UInt16 MI_JELLYFISH01;
+extern UInt16 MI_COLLECTABLE1;
+extern UInt16 MI_CARMINE;
+extern UInt16 MI_NAUTICALMINE;
+extern UInt16 MI_BRIEFCASE;
+extern UInt16 MI_BEACHBALL;
 extern UInt16 MI_BUOY;
+extern UInt16 MI_ROADWORKBARRIER1;
+extern UInt16 MI_ROADBLOCKFUCKEDCAR1;
+extern UInt16 MI_ROADBLOCKFUCKEDCAR2;
+extern UInt16 MI_BEACHBALL;
+extern UInt16 MI_BEACHTOWEL01;
+extern UInt16 MI_BEACHTOWEL04;
 extern UInt16 MI_SAMSITE;
 extern UInt16 MI_SAMSITE2;
 extern UInt16 MI_TRAINCROSSING;
 // Android calls these MI_FIRE_HYDRANT, MI_MLAMPPOST, MI_SINGLESTREETLIGHTS1 to 3, MI_DOUBLESTREETLIGHTS, MI_TRAINCROSSING1, MI_MAGNOCRANE,
 // MI_CRANETROLLEY and MI_QUARRYCRANE_ARM: these are the binary's names for them
 extern UInt16 miFireHydrant;
+extern UInt16 miMagnocrane5SFS;
+extern UInt16 miBonyrdwindsock;
 extern UInt16 miMlamppost;
 extern UInt16 miLamppost1;
 extern UInt16 miLamppost2;

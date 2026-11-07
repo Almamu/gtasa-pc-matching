@@ -14,5 +14,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c4760,src/Game/Vehicles/Heli.cpp,?FindSwatPositionRelativeToHeli@CHeli@@QAE?AVCVector@@H@Z,matching,160,90,,,,
 6c4800,src/Game/Vehicles/Heli.cpp,?SwitchPoliceHelis@CHeli@@SAX_N@Z,matching,16,90,,,,
 6c4810,src/Game/Vehicles/Heli.cpp,??_GCHeli@@UAEPAXI@Z,matching,32,90,,,,
+6c4e60,src/Game/Vehicles/Heli.cpp,?ProcessFlyingCarStuff@CHeli@@UAEXXZ,nonmatching,1472,00,848450,48,cc,848450
+6c5420,src/Game/Vehicles/Heli.cpp,?PreRender@CHeli@@UAEXXZ,matching,1216,90,848480,32,cc,848480
+6c6520,src/Game/Vehicles/Heli.cpp,?GenerateHeli@CHeli@@SAPAV1@PAVCPed@@_N@Z,matching,880,90,8484a0,32,90,8484a0
 6c6890,src/Game/Vehicles/Heli.cpp,?TestSniperCollision@CHeli@@SA_NPAVCVector@@0@Z,nonmatching,304,90,,,,
+6c69c0,src/Game/Vehicles/Heli.cpp,?SendDownSwat@CHeli@@QAE_NXZ,matching,880,90,8484c0,64,cc,8484c0
+6c6d30,src/Game/Vehicles/Heli.cpp,?BlowUpCar@CHeli@@UAEXPAVCEntity@@E@Z,matching,800,90,,,,
+6c7050,src/Game/Vehicles/Heli.cpp,?ProcessControl@CHeli@@UAEXXZ,nonmatching,2384,90,,,,
+6c79a0,src/Game/Vehicles/Heli.cpp,?UpdateHelis@CHeli@@SAXXZ,matching,688,90,,,,
 6c7c50,src/Game/Vehicles/Heli.cpp,?RenderAllHeliSearchLights@CHeli@@SAXXZ,matching,192,90,,,,

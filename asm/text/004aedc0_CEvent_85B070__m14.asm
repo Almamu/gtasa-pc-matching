@@ -5,9 +5,11 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK4CPed7IsAliveEv:near
 public _CEvent_85B070__m14
+public _ZNK17CEventChatPartner10AffectsPedEv
 public loc_4aeddd
 .text segment byte public use32 'CODE'
 _CEvent_85B070__m14:
+_ZNK17CEventChatPartner10AffectsPedEv:
 push esi
 mov esi, ecx
 mov ecx, dword ptr [esp + 8]

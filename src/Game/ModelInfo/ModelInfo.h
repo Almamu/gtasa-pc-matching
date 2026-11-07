@@ -6,6 +6,7 @@
 
 class C2dEffect;
 class CBaseModelInfo;
+class CBoundingBox;
 class CColModel;
 
 class CModelInfo
@@ -34,6 +35,7 @@ public:
     static int32 IsVehicleModelType(int32 index);
     static void ShutDown();
     static CColModel &GetColModel(int32 i);  // defined after the class: needs CBaseModelInfo
+    static CBoundingBox &GetBoundingBox(int32 i);  // defined after the class: needs CBaseModelInfo
 };
 
 #include "BaseModelInfo.h"
@@ -41,4 +43,9 @@ public:
 inline CColModel &CModelInfo::GetColModel(int32 i)
 {
     return GetModelInfo(i)->GetColModel();
+}
+
+inline CBoundingBox &CModelInfo::GetBoundingBox(int32 i)
+{
+    return GetModelInfo(i)->GetBoundingBox();
 }

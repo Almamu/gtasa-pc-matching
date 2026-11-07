@@ -15,7 +15,7 @@ extern g_ikChainMan:byte
 extern random:near
 extern sub_65be40:near
 extern sub_65be80:near
-public CTaskComplexSmartFleePoint__m28
+public _ZN26CTaskComplexSmartFleePoint14ControlSubTaskEP4CPed
 public loc_65c21e
 public loc_65c251
 public loc_65c26c
@@ -28,7 +28,7 @@ public loc_65c346
 public loc_65c390
 public loc_65c3b3
 .text segment byte public use32 'CODE'
-CTaskComplexSmartFleePoint__m28:
+_ZN26CTaskComplexSmartFleePoint14ControlSubTaskEP4CPed:
 push esi
 mov esi, ecx
 push edi

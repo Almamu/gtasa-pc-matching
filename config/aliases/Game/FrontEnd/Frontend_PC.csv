@@ -207,7 +207,6 @@ _AudioEngine,AudioEngine
 _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode
 _GetVideoModeStringArray_,GetVideoModeStringArray_
 _HudColour,HudColour
-_RwEngineGetNumVideoModes,j__RwEngineGetNumVideoModes
 _RwTextureSetMipmapping,_Z22RwTextureSetMipmappingi
 __local_src_Game_FrontEnd_Frontend_PC_?$S1@?BB@??UserInput@CMenuManager@@QAEXXZ@4IA,unk_ba82bc
 __local_src_Game_FrontEnd_Frontend_PC_?ColourSwitch@?BJ@??DrawContollerScreenExtraText@CMenuManager@@QAEXH@Z@4_NA,unk_ba8299
