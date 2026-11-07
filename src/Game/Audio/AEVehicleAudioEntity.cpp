@@ -369,9 +369,9 @@ Int16 CAEVehicleAudioEntity::RequestBankSlot(Int16 BankId)
         Slot = (s_NextDummyEngineSlot + i) % 10;
         if (s_DummyEngineSlots[Slot].NumberOfUsers <= 0)
         {
-            FreeSlot = Slot;
             s_DummyEngineSlots[Slot].NumberOfUsers++;
             s_NextDummyEngineSlot = (Slot + 1) % 10;
+            FreeSlot = Slot;
             break;
         }
     }
@@ -438,7 +438,7 @@ Int16 CAEVehicleAudioEntity::DemandBankSlot(Int16 BankId)
         }
 
         s_DummyEngineSlots[MinUsersSlot].NumberOfUsers = 0;
-        FreeSlot = RequestBankSlot(BankId);
+        return RequestBankSlot(BankId);
     }
 
     return FreeSlot;
@@ -711,6 +711,12 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
     return fFrequency;
 }
 
+#ifdef NONMATCHING
+// 4 bytes longer, and only the clamp of the play proportion to [0, 1] differs. The original compares 0 with the
+// proportion straight from the x87 stack (fld 0; fcomp st(1)), where this copies it first (fld st(0) ... fstp st(0)),
+// as GetVolumeForDummyIdle's original does for the same macros. Android's MIN statement and ternary, a local for the
+// proportion, MIN then MAX in two statements, CMaths::Min/Max and Clamp, the product written the other way round, explicit
+// casts and 1 to 7 dead locals were all as far off or further
 void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 {
     Int16 SoundLength = -1;
@@ -750,6 +756,7 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
         }
     }
 }
+#endif
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
