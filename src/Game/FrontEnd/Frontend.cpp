@@ -5,6 +5,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Control/cheat.h"
 #include "../Core/Camera.h"
+#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/Pad.h"
@@ -22,15 +23,21 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+#include "../RwStuff/setup.h"
+#include "../SaveLoad/GenericGameStorage.h"
 #include "../SaveLoad/pcsave.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
+#include <stdio.h>
 #include <string.h>
 
 // defined in Game.cpp (PC only: no names)
 void sub_7305e0(int32);
 void sub_730740(int32);
+
+// defined in Main.cpp
+RwCamera *RsCameraBeginUpdate(RwCamera *pCamera);
 
 // PC only, not in Android: the names are the asm's labels
 class CGamma
@@ -746,6 +753,54 @@ void CMenuManager::UnloadTextures()
     TexturesLoaded = false;
 }
 
+// Android's PrintRadioStationList
+void CMenuManager::PrintRadioIcons()
+{
+    for (uint8 c = 1; c < 13; c++)
+    {
+        if (m_PrefsRadioStation != c)
+            FrontEndSprites[c].Draw(StretchX(47 * c - 3), StretchY(300.0f), StretchX(35.0f), StretchY(35.0f),
+                                    CRGBA(255, 255, 255, 30));
+    }
+    if (m_PrefsRadioStation > 0 && m_PrefsRadioStation < 13)
+        FrontEndSprites[m_PrefsRadioStation].Draw(StretchX(47 * m_PrefsRadioStation - 15), StretchY(290.0f),
+                                                  StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
+}
+
+Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length,
+                                  float Value, int seg_size)
+{
+    int32 SEGMENTS_IN_SLIDER = 16;
+    float SLIDER_BAR_WIDTH = seg_size;
+
+    Int32 Segment;
+    float BarX;
+    float BarHeight;
+    CRGBA Colour;
+
+    Int32 xpos_value = 0;
+    for (Segment = 0; Segment < SEGMENTS_IN_SLIDER; Segment++)
+    {
+        BarX = Segment * Length / SEGMENTS_IN_SLIDER + ScreenX;
+        BarHeight = (Segment * EndHeight + (SEGMENTS_IN_SLIDER - Segment) * StartHeight) / SEGMENTS_IN_SLIDER;
+        if (Segment / (float)SEGMENTS_IN_SLIDER + 1.0f / (SEGMENTS_IN_SLIDER * 2) < Value)
+        {
+            Colour = CRGBA(172, 203, 241, 255);
+            xpos_value = BarX;
+        }
+        else
+            Colour = CRGBA(74, 90, 107, 255);
+        CSprite2d::DrawRect(
+            CRect(BarX + StretchX(2.0f), (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight + StretchY(2.0f),
+                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), (MAX(StartHeight, EndHeight) + ScreenY) + StretchY(2.0f)),
+            CRGBA(0, 0, 0, 200));
+        CSprite2d::DrawRect(CRect(BarX, (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight, BarX + SLIDER_BAR_WIDTH,
+                                  (MAX(StartHeight, EndHeight) + ScreenY)),
+                            Colour);
+    }
+    return xpos_value;
+}
+
 void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText)
 {
     SwitchToNewScreen(NewScreen);
@@ -799,4 +854,228 @@ void CMenuManager::DrawFrontEnd()
     if (CurrentOption == 0 && aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
         CurrentOption = 1;
     DrawBackground();
+}
+
+void CMenuManager::ProcessFileActions()
+{
+    // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts
+    switch (CurrentScreen)
+    {
+    case SCR_DELETE_WARNING:
+        static bool8 CurrentlyDeleting;
+        if (!CurrentlyDeleting)
+            CurrentlyDeleting = true;
+        else
+        {
+            if (PcSaveHelper.DeleteSlot(m_field15f))
+            {
+                PcSaveHelper.PopulateSlotInfo();
+                SwitchToNewScreen(SCR_DELETE_SUCCESS);
+                CurrentOption = 1;
+            }
+            else
+                JumpToGenericMessageScreen(SCR_LOAD_INFO, "FES_DEL", "FES_DEE");
+            CurrentlyDeleting = false;
+        }
+        break;
+    case SCR_SAVE_WARNING_SCR:
+        static bool8 CurrentlySaving;
+        if (!CurrentlySaving)
+            CurrentlySaving = true;
+        else
+        {
+            bool8 found_pack = true;
+            Int8 SaveSucessFull = 0;
+            if (CGame::bMissionPackGame > 0)
+            {
+                CFileMgr::SetDirMyDocuments();
+                sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
+                int32 fid = CFileMgr::OpenFile(gString, "rb");
+                if (fid > 0)
+                    CFileMgr::CloseFile(fid);
+                else
+                    found_pack = false;
+            }
+            if (found_pack || CGame::bMissionPackGame == 0)
+            {
+                SaveSucessFull = PcSaveHelper.SaveSlot(m_field15f);
+                PcSaveHelper.PopulateSlotInfo();
+            }
+            if (SaveSucessFull == NO_ERR_SUCCESS && (found_pack || CGame::bMissionPackGame == 0))
+                SwitchToNewScreen(SCR_SAVE_SUCCESS);
+            else if (CGame::bMissionPackGame > 0 && !found_pack)
+                JumpToGenericMessageScreen(SCR_SAVE_INFO, "FET_SG", "FES_NIM");
+            else
+                JumpToGenericMessageScreen(SCR_SAVE_INFO, "FET_SG", "FES_CMP");
+            CurrentlySaving = false;
+        }
+        break;
+    case SCR_LOAD_WARNING:
+        static bool8 CurrentlyLoading;
+        if (!CurrentlyLoading)
+            CurrentlyLoading = true;
+        else
+        {
+            if (CGenericGameStorage::CheckSlotDataValid(m_field15f))
+            {
+                if (!m_MainMenu)
+                    DoSettingsBeforeStartingAGame();
+                m_field32 = true;
+                CGame::bMissionPackGame = 0;
+                WantsToLoad = true;
+            }
+            else
+                JumpToGenericMessageScreen(SCR_LOAD_INFO, "FET_LG", "FES_LCE");
+            CurrentlyLoading = false;
+        }
+        break;
+    }
+}
+
+void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align)
+{
+    CRect TextBox;
+
+    CFont::SetWrapx(x + width - 10.0f * (RsGlobal.screenWidth / 640.0f));
+    CFont::SetRightJustifyWrap(x - width + 10.0f * (RsGlobal.screenWidth / 640.0f));
+    CFont::SetCentreSize(width - 2.0f * (10.0f * (RsGlobal.screenWidth / 640.0f)));
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    CFont::SetOrientation(align);
+    CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+    CFont::GetTextRect(&TextBox, x, y, TheText.Get(Body));
+    TextBox.left -= 4.0f;
+    TextBox.bottom += StretchY(22.0f);
+    CSprite2d::DrawRect(TextBox, CRGBA(0, 0, 0, 190));
+
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetEdge(2);
+    CFont::SetOrientation(FO_LEFT);
+    CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+    CFont::SetScaleLang(1.1f * (RsGlobal.screenWidth / 640.0f), 1.4f * (RsGlobal.screenHeight / 448.0f));
+    CFont::SetWrapx(TextBox.right);
+    if (Header && Header[0])
+        CFont::PrintString(TextBox.left + 20.0f * (RsGlobal.screenWidth / 640.0f),
+                           TextBox.top - 16.0f * (RsGlobal.screenHeight / 448.0f), TheText.Get(Header));
+
+    if (Body && Body[0])
+    {
+        CFont::SetWrapx(x + width - 10.0f * (RsGlobal.screenWidth / 640.0f));
+        CFont::SetRightJustifyWrap(x - width + 10.0f * (RsGlobal.screenWidth / 640.0f));
+        CFont::SetCentreSize(width - 2.0f * (10.0f * (RsGlobal.screenWidth / 640.0f)));
+        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+        CFont::SetOrientation(align);
+        CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
+        CFont::SetDropShadowPosition(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+        CFont::PrintString(x, 15.0f * (RsGlobal.screenHeight / 448.0f) + y, TheText.Get(Body));
+    }
+}
+
+void CMenuManager::MessageScreen(const char *pMsg, bool bClearScreen, bool bLoadingScreen)
+{
+    if (!bLoadingScreen)
+    {
+        if (!RsCameraBeginUpdate(Scene.camera))
+            return;
+        if (bClearScreen)
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(0, 0, 0, 255));
+    }
+    CSprite2d::SetRecipNearClip();
+    CSprite2d::InitPerFrame();
+    CFont::InitPerFrame();
+    DefinedState2d();
+    CRect ScreenRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight);
+    CRGBA ScreenColor(255, 255, 255, 255);
+    if (bClearScreen)
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(0, 0, 0, 255));
+    SmallMessageScreen(pMsg);
+    RenderFontBuffer();
+}
+
+void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 EnterMenuOption, bool8 GoBackOneMenu,
+                                    Int8 LeftRight)
+{
+    if (CurrentScreen == SCR_QUITTING_TO_OS)
+        return;
+    if (CheckRedefineControlInput())
+        return;
+
+    if (GetNumberOfMenuOptions() > 1 && GoDownMenu)
+    {
+        if (CurrentScreen != SCR_MAP)
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
+        CurrentOption++;
+        while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
+            CurrentOption++;
+        if (CurrentOption >= 12 || aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_NONE)
+            CurrentOption = aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE ? 1 : 0;
+    }
+
+    if (GetNumberOfMenuOptions() > 1 && GoUpMenu)
+    {
+        if (CurrentScreen != SCR_MAP)
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
+        Int32 starting_option;
+        if (aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
+            starting_option = 1;
+        else
+            starting_option = 0;
+        if (CurrentOption > starting_option)
+        {
+            CurrentOption--;
+            while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
+                CurrentOption--;
+        }
+        else
+        {
+            while (CurrentOption < 11 &&
+                   aScreens[CurrentScreen].m_aEntries[CurrentOption + 1].m_nAction != MENUOPT_NONE)
+                CurrentOption++;
+            while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
+                CurrentOption--;
+        }
+    }
+
+    if (EnterMenuOption)
+    {
+        if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
+        {
+            m_EditingControlOptions = true;
+            m_bJustEnteredOption = true;
+            pControlEdit = &m_KeyPressedCode;
+            MouseInBounds = NO_SELECTION;
+        }
+        ProcessMenuOptions(0, &GoBackOneMenu, EnterMenuOption);
+        if (!GoBackOneMenu)
+        {
+            if (!m_fieldf4 && aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
+                aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8 &&
+                CGenericGameStorage::GetSlot(CurrentOption) != SLOT_FILLED)
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
+            else
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+        }
+    }
+
+    if (LeftRight)
+    {
+        if (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType == TI_OPTION)
+        {
+            ProcessMenuOptions(LeftRight, &GoBackOneMenu, false);
+            CheckSliderMovement(LeftRight);
+        }
+    }
+
+    if (GoBackOneMenu)
+    {
+        if (MenuIsAbleToQuit)
+        {
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
+            SwitchToNewScreen(-2);
+        }
+        else
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
+    }
 }

@@ -270,7 +270,7 @@ public:
     void DrawFrontEnd();
     void Process();
     void UnloadTextures();
-    void MessageScreen(const char *pText, bool bFullScreen, bool bPushBack);
+    void MessageScreen(const char *pMsg, bool bClearScreen, bool bLoadingScreen);
     bool8 CheckMissionPackValidMenu();
     void ProcessMissionPackNewGame();
     void UserInput();

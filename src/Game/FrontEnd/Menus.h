@@ -57,7 +57,7 @@ struct sMenuEntry
 {
     uint8 m_nAction;  // what selecting it does
     char m_szName[8];  // GXT key of its text
-    uint8 m_nTextType;
+    int8 m_nTextType;  // signed on PC: ProcessUserInput's slot test is a signed compare
     int8 m_nTargetMenu;  // the screen it leads to
     uint8 m_Unknown11;
     int16 m_nX;
@@ -143,6 +143,22 @@ enum
     MENUOPT_PLAY_MODE,
     MENUOPT_ONOFF_MP3_MEDIA_SCAN,
     MENUOPT_ONOFF_GALLERY,
+};
+
+// what a menu entry shows (sMenuEntry's m_nTextType): Android's up to the slots. PC has no SLOTAUTO and CP slots,
+// so its TI_OPTION is 12 (ProcessUserInput)
+enum
+{
+    TI_STRING,
+    TI_SLOT1,
+    TI_SLOT2,
+    TI_SLOT3,
+    TI_SLOT4,
+    TI_SLOT5,
+    TI_SLOT6,
+    TI_SLOT7,
+    TI_SLOT8,
+    TI_OPTION = 12,
 };
 
 extern "C" sMenuScreen aScreens[];
