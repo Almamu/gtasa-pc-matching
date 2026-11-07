@@ -8,6 +8,7 @@
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
+#include "PedIK.h"
 #include "../Weapons/Weapon.h"
 
 class CPedIntelligence;
@@ -244,7 +245,9 @@ protected:
 public:
     AnimBlendFrameData *m_aPedFrames[19];  // 0x488
     AssocGroupId m_motionAnimGroup;  // 0x4d4
-    uint8 _pad4d8[0x58];  // 0x4d8: not declared yet
+    uint8 _pad4d8[0x34];  // 0x4d8: not declared yet
+    CPedIK m_ik;  // 0x50c
+    uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
@@ -306,6 +309,7 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
     bool PedIsReadyForConversation(bool bRandomConversation);

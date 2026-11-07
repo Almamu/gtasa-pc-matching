@@ -120,6 +120,15 @@ public:
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
 
+class CQueuedMode
+{
+public:
+    Int16 Mode;
+    float Duration;
+    Int16 MinZoom;
+    Int16 MaxZoom;
+};
+
 class CCamera : public CPlaceable
 {
 public:
@@ -155,7 +164,9 @@ public:
     float m_ScreenReductionPercentage;  // 0x144
     uint8 _pad148[0x174 - 0x148];  // 0x148: not declared yet
     CCam Cams[3];  // 0x174
-    uint8 _pad81c[0x884 - 0x81c];  // 0x81c: not declared yet
+    uint8 _pad81c[0x830 - 0x81c];  // 0x81c: not declared yet
+    CQueuedMode PlayerWeaponMode;  // 0x830
+    uint8 _pad83c[0x884 - 0x83c];  // 0x83c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xc4];  // 0x890: not declared yet
     RwCamera *m_pRwCamera;  // 0x954

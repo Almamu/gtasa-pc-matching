@@ -122,12 +122,20 @@ public:
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
+    void SetScanCode(uint16 nScanCode) { m_nScanCode = nScanCode; }
+    uint16 GetScanCode() const { return m_nScanCode; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
     void DetachFromRwObject();
     virtual void DeleteRwObject();  // vtable 8
+    RwMatrix *GetRwMatrix()
+    {
+        if (m_pRwObject)
+            return &((RwFrame *)m_pRwObject->parent)->modelling;
+        return NULL;
+    }
     void UpdateRwMatrix()
     {
         if (m_pRwObject)

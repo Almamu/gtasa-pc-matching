@@ -36,6 +36,19 @@ public:
     static void Add(CEntity *pEntity);
     static float FindGroundZForCoord(float x, float y);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
+    static uint16 ms_nCurrentScanCode;
+    static void ClearScanCodes();
+    static void AdvanceCurrentScanCode()
+    {
+        if (ms_nCurrentScanCode < 0xffff)
+            ms_nCurrentScanCode++;
+        else
+        {
+            ClearScanCodes();
+            ms_nCurrentScanCode = 1;
+        }
+    }
+    static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
