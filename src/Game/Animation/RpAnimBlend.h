@@ -24,6 +24,7 @@ void RpAnimBlendClumpInit(RpClump *pClump);
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
 class CAnimBlendAssociation;
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);
+CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *pAssociation);
 CAnimBlendAssociation *RpAnimBlendClumpExtractAssociations(RpClump *pClump);
 void RpAnimBlendClumpGiveAssociations(RpClump *pClump, CAnimBlendAssociation *pAnims);
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump, uint32 flag);

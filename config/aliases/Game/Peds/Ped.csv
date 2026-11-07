@@ -1,0 +1,10 @@
+name,label
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
+?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
+__real@00000000,fZero
+__real@3f22f983,unk_858fb8
+__real@3f490fdb,unk_859ab0
+__real@40c90fdb,_twoPi
