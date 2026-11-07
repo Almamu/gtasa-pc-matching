@@ -16,9 +16,34 @@
 #include "../Core/Stats.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Task/TaskSecondary.h"
+#include "../Task/TaskAnims.h"
+#include "../Task/TaskTypes.h"
+#include "../Task/cover.h"
+#include "../Core/World.h"
+#include "../Objects/Object.h"
+#include "../Renderer/Streaming.h"
+#include "../FrontEnd/Radar.h"
+#include "../Core/Pools.h"
+#include "copped.h"
+#include <rphanim.h>
 #include "../RwStuff/VisibilityPlugins.h"
 
+// Android's PedIntelligence.h declares it; no header here does yet
+class CDecisionMakerTypes
+{
+public:
+    enum
+    {
+        DEFAULT_DECISION_MAKER = -1,
+        PLAYER_DECISION_MAKER = -2
+    };
+};
+
 uint16 CPed::m_sGunFlashBlendStart = 10000;
+
+// a CVector array has a static initialiser, which the build can't place yet: it's defined with Android's values there
+extern CVector aStdBonePosisions[];
 
 // CPedIK::m_flags (the DWARF's anonymous enum, PedIK.h:22): PedIK.cpp keeps its own copy
 enum
@@ -448,4 +473,257 @@ void CPed::SetRadioStation()
         else
             m_pMyVehicle->m_VehicleAudioEntity.RadioStation = pModelInfo->GetSecondRadioStation();
     }
+}
+
+void CPed::Undress(char *ModelFilename)
+{
+    int32 modelId = GetModelIndex();
+
+    DeleteRwObject();
+
+    if (IsPlayer())
+        modelId = 0;
+
+    CStreaming::RequestSpecialModel(modelId, ModelFilename, STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+
+    CWorld::Remove(this);
+}
+
+void CPed::Dress()
+{
+    int32 modelId;
+
+    modelId = m_nModelIndex;
+    m_nModelIndex = -1;
+    SetModelIndex(modelId);
+
+    if (m_nPedState != PED_DRIVING)
+        SetPedState(PED_IDLE);
+
+    CWorld::Add(this);
+
+    RestoreHeadingRate();
+}
+
+bool CPed::IsAlive() const
+{
+    return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
+}
+
+void CPed::UpdateStatEnteringVehicle()
+{
+}
+
+void CPed::UpdateStatLeavingVehicle()
+{
+}
+
+void CPed::GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
+{
+    RpHAnimHierarchy *pHierarchy;
+    int32 bone;
+    RwMatrix *pMatrix;
+
+    if (bCalledFromCamera)
+    {
+        if (!m_nPedFlags.bCalledPreRender)
+        {
+            UpdateRpHAnim();
+            m_nPedFlags.bCalledPreRender = true;
+        }
+    }
+    else if (!m_nPedFlags.bCalledPreRender)
+    {
+        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
+        return;
+    }
+
+    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+
+    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
+
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
+
+    RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
+}
+
+void CPed::ReleaseCoverPoint()
+{
+    if (m_pCoverPoint)
+    {
+        m_pCoverPoint->ReleaseCoverPointForPed(this);
+        m_pCoverPoint = NULL;
+    }
+}
+
+CTaskSimpleHoldEntity *CPed::GetHoldingTask()
+{
+    CTaskSimpleHoldEntity *pTask =
+        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+    if (pTask == NULL)
+    {
+        pTask =
+            (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY);
+        if (pTask == NULL)
+            pTask = (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY);
+    }
+    return pTask;
+}
+
+CEntity *CPed::GetEntityThatThisPedIsHolding()
+{
+    CTask *pTask = GetHoldingTask();
+    CEntity *pEntityBeingHeld = NULL;
+
+    if (pTask)
+    {
+        pEntityBeingHeld = ((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld();
+    }
+    else
+    {
+        pTask = GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY);
+        if (pTask)
+            pEntityBeingHeld = ((CTaskComplexGoPickUpEntity *)pTask)->GetEntityBeingHeld();
+    }
+
+    return pEntityBeingHeld;
+}
+
+void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
+{
+    CTaskSimpleHoldEntity *pTaskHold = GetHoldingTask();
+    CEntity *pEntityBeingHeld;
+
+    if (pTaskHold)
+    {
+        pEntityBeingHeld = pTaskHold->GetEntityBeingHeld();
+        pTaskHold->DropEntity(this, true);
+
+        if (pEntityBeingHeld && deleteObj)
+        {
+            if (!(pEntityBeingHeld->GetIsTypeObject() &&
+                  ((CObject *)pEntityBeingHeld)->ObjectCreatedBy == MISSION_OBJECT))
+            {
+                pEntityBeingHeld->DeleteRwObject();
+                CWorld::Remove(pEntityBeingHeld);
+                delete pEntityBeingHeld;
+            }
+        }
+    }
+}
+
+bool8 CPed::CanThrowEntityThatThisPedIsHolding()
+{
+    CTaskSimpleHoldEntity *pTask = GetHoldingTask();
+
+    if (pTask)
+        return pTask->CanThrowEntity();
+
+    return false;
+}
+
+bool8 CPed::IsPlayingHandSignal()
+{
+    CTaskComplexPlayHandSignalAnim *pTask =
+        (CTaskComplexPlayHandSignalAnim *)GetPedIntelligence()->FindTaskActiveByType(
+            CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
+    if (pTask)
+        return true;
+
+    return false;
+}
+
+void CPed::StopPlayingHandSignal()
+{
+    CTaskComplexPlayHandSignalAnim *pTask =
+        (CTaskComplexPlayHandSignalAnim *)GetPedIntelligence()->FindTaskActiveByType(
+            CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
+    if (pTask)
+        pTask->MakeAbortable(this, ABORT_PRIORITY_URGENT, NULL);
+}
+
+// not matched yet (5e4500 is free in #23): Dress inlines it
+void CPed::SetPedState(const ePedState pedState)
+{
+    if (pedState == PED_DEAD || pedState == PED_DIE)
+    {
+        ReleaseCoverPoint();
+
+        if (m_nPedFlags.bClearRadarBlipOnDeath)
+            CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
+    }
+
+    m_nPedState = pedState;
+}
+
+float CPed::GetWalkAnimSpeed()
+{
+    CAnimBlendStaticAssociation *pAnim = CAnimManager::GetAnimAssociation(m_motionAnimGroup, ANIM_STD_WALK);
+    CAnimBlendHierarchy *pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    CAnimBlendSequence *pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequence(0);
+    CAnimBlendKeyFrame *pKF;
+
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
+
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
+    {
+        float dist, time;
+
+        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
+        dist = pKF->m_vecTranslation.y;
+
+        pKF = &pAnimBlendSequence->GetKeyFrame(0);
+        dist -= pKF->m_vecTranslation.y;
+
+        time = pAnimBlendHierarchy->GetTotalTime();
+
+        return dist / time;
+    }
+
+    return 0.0f;
+}
+
+void CPed::SetPedDefaultDecisionMaker()
+{
+    // the DWARF records an inlined GetPedIntelligence only for the last call
+    if (IsPlayer())
+        m_pPedIntelligence->SetPedDecisionMakerType(CDecisionMakerTypes::PLAYER_DECISION_MAKER);
+    else if (CharCreatedBy != MISSION_CHAR)
+        m_pPedIntelligence->SetPedDecisionMakerType(m_pPedStats->m_iDefaultDecisionMaker);
+    else
+        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
+}
+
+bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
+{
+    float fViewAngle, fHeadingAngle, AngleDiff;
+
+    fViewAngle = CGeneral::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y, GetPosition().x,
+                                                 GetPosition().y) *
+                 PI / 180.0f;
+    if (fViewAngle > TWOPI)
+    {
+        fViewAngle -= TWOPI;
+    }
+    else if (fViewAngle < 0.0f)
+    {
+        fViewAngle += TWOPI;
+    }
+
+    fHeadingAngle = m_fCurrentHeading;
+    if (fHeadingAngle > TWOPI)
+    {
+        fHeadingAngle -= TWOPI;
+    }
+    else if (fHeadingAngle < 0.0f)
+    {
+        fHeadingAngle += TWOPI;
+    }
+
+    AngleDiff = ABS(fViewAngle - fHeadingAngle);
+
+    if (AngleDiff < viewAngle || AngleDiff > TWOPI - viewAngle)
+        return true;
+    return false;
 }
