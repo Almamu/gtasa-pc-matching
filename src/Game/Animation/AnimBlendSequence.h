@@ -4,6 +4,11 @@
 #include "AnimBlendKeyFrame.h"
 #include "../Core/dma.h"
 
+// windows.h defines this as a macro, and a file can include it before this header
+#ifdef MoveMemory
+#undef MoveMemory
+#endif
+
 #define SEQ_KEYFRAMES_HAVE_ROTATION 1
 #define SEQ_KEYFRAMES_HAVE_TRANSLATION 2
 #define SEQ_KEYFRAMES_COMPRESSED 4
