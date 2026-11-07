@@ -1,9 +1,7 @@
 #include "AEMP3BankLoader.h"
-#include "AEDataStream.h"
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
-
-#include <windows.h>
+#include "AEDataStream.h"
 
 char *getDvdGamePath();
 
