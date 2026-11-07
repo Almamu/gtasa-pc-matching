@@ -6,6 +6,7 @@ _ZN12CMenuManager13SetHelperTextEi,__placed_f57cd10,0
 _ZN12CMenuManager15ResetHelperTextEv,__placed_f57cd30,0
 _ZN12CMenuManager15SaveStatsToFileEv,__placed_f57dde0,0
 _ZN12CMenuManager17DisplayHelperTextEPc,__placed_f57e240,0
+_ZN12CMenuManager18CentreMousePointerEv,__placed_f57c520,0
 _ZN12CMenuManager18DrawQuitGameScreenEv,__placed_f57d860,0
 _ZN12CMenuManager19DrawControllerBoundEtb,__placed_f57e6e0,0
 _ZN12CMenuManager20ProcessPCMenuOptionsEah,__placed_f57cd50,0
@@ -26,6 +27,7 @@ loc_57c4c8,__placed_f57c490,56
 loc_57c4cc,__placed_f57c490,60
 loc_57c4dc,__placed_f57c490,76
 loc_57c519,__placed_f57c4f0,41
+loc_57c5d6,__placed_f57c520,182
 loc_57c654,__placed_f57c5e0,116
 loc_57c8d9,__placed_f57c660,633
 loc_57ccab,__placed_f57c8f0,955

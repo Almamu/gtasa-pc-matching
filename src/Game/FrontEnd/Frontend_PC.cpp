@@ -143,9 +143,13 @@ bool8 CMenuManager::CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbot
     return false;
 }
 
+#ifdef NONMATCHING
+// The code is the same, but the frame isn't: the original keeps Point at [esp] and [esp + 4], and CenterOfScreen at
+// [esp + 8] and [esp + 0xc], and converts the last two halves through CenterOfScreen's slots, interleaving them
+// (0x10 bytes). This puts CenterOfScreen.y over Point.y and converts both halves through one slot (0xc bytes). Tried:
+// Point at the top, assigning through Point, and through CenterOfScreen with a struct copy
 void CMenuManager::CentreMousePointer()
 {
-    POINT Point;
     RwV2d CenterOfScreen;
 
     CenterOfScreen.x = RsGlobal.screenWidth * 0.5f;
@@ -153,6 +157,8 @@ void CMenuManager::CentreMousePointer()
 
     if (CenterOfScreen.x != 0.0f && CenterOfScreen.y != 0.0f)
     {
+        POINT Point;
+
         Point.x = RsGlobal.screenWidth / 2;
         Point.y = RsGlobal.screenHeight / 2;
         ClientToScreen((HWND)PSGLOBAL(m_field0), &Point);
@@ -162,6 +168,7 @@ void CMenuManager::CentreMousePointer()
         PSGLOBAL(lastMousePos).y = RsGlobal.screenHeight / 2;
     }
 }
+#endif
 
 // PC only: MainWndProc calls it on FrontEndMenuManager while it waits for the CD, until Esc quits the game
 void CMenuManager::sub_57C5E0()
@@ -2176,8 +2183,10 @@ void CMenuManager::UserInput()
             GoBackOneMenu = false;
     }
 
-    // the original calls GetPad(0) twice for the walk input, as calling the static GetPad through a pad does
-    if (CPad::GetPad(0)->GetLeftArrow() || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 ||
+    // the original calls GetPad(0) twice for the walk input, as calling the static GetPad through a pad does.
+    // FAKEMATCH (#811): the arrow keys are read through GetPad(0), standing in for an inline CPad method with no name
+    // (Android calls LIB_KeyboardIsDown here)
+    if (CPad::GetPad(0)->NewKeyState.kLEFT || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 ||
         CPad::GetPad(0)->DPadLeftDown())
     {
         static UInt32 LastKeyPress;
@@ -2198,7 +2207,7 @@ void CMenuManager::UserInput()
             LastKeyPress = GETTIMEINMILLISECONDS();
         }
     }
-    else if (CPad::GetPad(0)->GetRightArrow() || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() > 0 ||
+    else if (CPad::GetPad(0)->NewKeyState.kRIGHT || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() > 0 ||
              CPad::GetPad(0)->DPadRightDown())
     {
         static UInt32 LastKeyPress;

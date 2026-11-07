@@ -171,7 +171,7 @@ public:
     {
         return NewMouseControllerState.m_bMiddleButton && !OldMouseControllerState.m_bMiddleButton;
     }
-    // the four below have out-of-line copies at 0x57c400-0x57c460 (CPad__WheelUpJustDown, ...), which Frontend_PC.cpp's
+    // the four below have out-of-line copies at 0x57c400-0x57c460, which Frontend_PC.cpp's
     // functions call
     bool8 GetMouseWheelForwardJustDown()
     {
@@ -200,31 +200,11 @@ public:
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
     }
-    bool GetLeftArrow()
-    {
-        if (NewKeyState.kLEFT)
-            return true;
-        return false;
-    }
-    bool GetRightArrow()
-    {
-        if (NewKeyState.kRIGHT)
-            return true;
-        return false;
-    }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
-    bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
-    bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
-    bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
-    bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
     bool DPadLeftDown() { return NewState.DPadLeft != 0; }
     bool DPadRightDown() { return NewState.DPadRight != 0; }
-    bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
     bool ButtonCrossJustUp() { return !NewState.ButtonCross && OldState.ButtonCross; }
-    bool GetAnaloguePadLeft();
-    bool GetAnaloguePadRight();
-    int16 GetPedWalkLeftRight();
     // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
     bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
 };
