@@ -7,8 +7,10 @@ extern __ftol2:near
 extern _rand:near
 extern unk_858b14:byte
 public random
+public _ZN8CGeneral22GetRandomNumberInRangeEii
 .text segment byte public use32 'CODE'
 random:
+_ZN8CGeneral22GetRandomNumberInRangeEii:
 push ecx
 push esi
 call near ptr _rand

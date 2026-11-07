@@ -3,13 +3,30 @@
 
 #include "DamageMgr.h"
 #include "Vehicle.h"
+#include "door.h"
 
 class CAutomobile : public CVehicle
 {
 public:
+    struct CAutomobileFlags
+    {
+        UInt8 bTaxiLight : 1;
+        UInt8 bShouldNotChangeColour : 1;
+        UInt8 bWaterTight : 1;
+        UInt8 bDoesNotGetDamagedUpsideDown : 1;
+        UInt8 bCanBeVisiblyDamaged : 1;
+        UInt8 bTankExplodesCars : 1;
+        UInt8 bIsBoggedDownInSand : 1;
+        UInt8 bIsMonsterTruck : 1;
+    };
+
     uint8 _pad4a8[0xf8];  // 0x4a8: the rest of CVehicle's members, not declared yet
     CDamageManager Damage;  // 0x5a0
+    CDoor Door[MAX_DOORS];  // 0x5b8
+    uint8 _pad648[0x220];  // 0x648: not declared yet
+    CAutomobileFlags m_nAutomobileFlags;  // 0x868
 
+    void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
 };

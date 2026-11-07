@@ -8,7 +8,7 @@ extern _ZN10Interior_c19Office_FurnishEdgesEv:near
 extern _ZN10Interior_c19Shop_FurnishCeilingE:near
 extern _ZN10Interior_c20Office_FurnishCenterEv:near
 extern _ZN18FurnitureManager_c11GetRandomIdEiih:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 public _ZN10Interior_c13FurnishOfficeEv
 .text segment byte public use32 'CODE'
 _ZN10Interior_c13FurnishOfficeEv:
@@ -62,13 +62,13 @@ mov cl, byte ptr [eax + 01Fh]
 push ecx
 push 0
 push 1
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c11GetRandomIdEiih
 mov edx, dword ptr [esi + 014h]
 mov byte ptr [esi + 0791h], al
 xor eax, eax
 mov al, byte ptr [edx + 01Fh]
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 push eax
 push 1
 push 1

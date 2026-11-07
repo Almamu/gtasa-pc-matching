@@ -19,7 +19,9 @@ extern uint64 unk_b610f8;
 
 Int32 CAEAudioUtility::GetRandomNumberInRange(Int32 Min, Int32 Max)
 {
-    return CGeneral::GetRandomNumberInRange(Min, Max + 1);
+    // FAKEMATCH (#589): the binary has two forms of this, and CGeneral's is the other one
+    float num = CGeneral::GetRandomNumber16() / 32768.0f;
+    return Min + (Int32)(num * (Max + 1 - Min));
 }
 
 float CAEAudioUtility::GetRandomNumberInRange(float Min, float Max)

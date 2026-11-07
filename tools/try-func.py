@@ -106,6 +106,9 @@ class Original:
         if address in self.labels:
             return self.labels[address][0]
         i = bisect.bisect_right(self.addresses, address) - 1
+        # code that differs can make a reference look like any number
+        if i < 0:
+            return f"{address:x}, which isn't anything"
         start = self.addresses[i]
         return f"{self.labels[start][0]} + {address - start}"
 
@@ -185,8 +188,8 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
     section = obj.sections[index]
     code = section["data"][:obj.code_size(index)]
     if len(code) > size:
+        # still worth seeing where it goes wrong
         problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
-        return
     want = original.bytes_at(address, len(code))
     masked = set()
     for offset, symbol_index, kind in section["relocations"]:
@@ -212,7 +215,7 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
             b = theirs[line] if line < len(theirs) else ""
             problems.append(f"  {'>' if a != b else ' '} {a:58} | {b}")
     # the script pads with one value
-    rest = set(original.bytes_at(address + len(code), size - len(code)))
+    rest = set(original.bytes_at(address + len(code), max(size - len(code), 0)))
     if len(rest) > 1 or not rest <= set(PADDING):
         problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
 
@@ -245,7 +248,9 @@ def compare(obj, symbol, address, original, targets):
 
 
 def fill_after(original, address, used, size):
-    return f"{original.bytes_at(address + used, 1)[0] if used < size else 0x90:02x}"
+    # a draft of another size can land in the middle of the code, where the byte there isn't padding
+    byte = original.bytes_at(address + used, 1)[0] if used < size else 0x90
+    return f"{byte if byte in PADDING else 0x90:02x}"
 
 
 def rewrite(path, fields, rows):
