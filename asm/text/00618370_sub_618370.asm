@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi:near
 extern _Z29GetAnimHierarchyFromSkinClumpP7RpClump:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern fZero:byte
 extern sub_617ca0:near
 public sub_618370
@@ -22,7 +22,7 @@ push esi
 mov esi, ecx
 mov dword ptr [esi + 8], edx
 mov eax, dword ptr [edx + 018h]
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 mov ecx, dword ptr [eax + ecx*1]
 mov ebx, dword ptr [ecx + 010h]
 mov cl, byte ptr [ebx]

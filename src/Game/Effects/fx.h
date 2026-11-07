@@ -6,6 +6,14 @@
 
 class FxSystem_c;
 
+enum FxQuality_e
+{
+    FX_QUALITY_LOW,
+    FX_QUALITY_MEDIUM,
+    FX_QUALITY_HIGH,
+    FX_QUALITY_VERY_HIGH,
+};
+
 class Fx_c
 {
 public:
@@ -28,6 +36,7 @@ public:
     FxSystem_c *m_fxSysGlass;
     void AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity,
                    float sparkSpread, float lifeMult);
+    FxQuality_e GetFxQuality();
 };
 
 extern Fx_c g_fx;
