@@ -124,6 +124,7 @@ public:
     static void SetProportional(bool8 prop);
     static void SetBackground(bool8 bground, bool8 outline);
     // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
+    static void Initialise();
     static void SetScale(float fWidth, float fHeight);
     static void SetScaleLang(float fWidth, float fHeight);
     static void SetSlant(float angle);

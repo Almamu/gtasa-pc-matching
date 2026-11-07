@@ -49,4 +49,7 @@ public:
     static void UpdateWeapons();
     static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
                                      ePedPieceTypes PieceType, Int32 dir);
+    static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
+                                                     CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
+                                                     CEntity *pPreferredExistingTarget);
 };

@@ -1,6 +1,6 @@
 label,base,offset
 CObject__LockDoorObject,__placed_f59f5c0,0
-CObject__isTargetable,__placed_f59f320,0
+_ZN7CObject14CanBeTargettedEv,__placed_f59f320,0
 CObject__setTargetable,__placed_f59f300,0
 _CPool_CObject__allocate,__placed_f5a1c20,0
 _CPool_CObject__allocateAtHandle,__placed_f59f610,0

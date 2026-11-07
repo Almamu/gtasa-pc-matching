@@ -159,7 +159,7 @@ void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
 
 #endif
 
-#ifdef NONMATCHING
+// A draft, and out of the #ifdef as the code of Limit, which matches, depends on seeing this.
 // the last few lines: the original holds oneOverMag in a stack slot and pops the magnitude, and this keeps it in a register
 void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
 {
@@ -203,7 +203,6 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     quat->imag.z = qz * oneOverMag;
     quat->real = qw * oneOverMag;
 }
-#endif
 
 BoneNodeManager_c::BoneNodeManager_c()
 {
@@ -294,9 +293,6 @@ void BoneNode_c::ClampLimitsCurrent(bool8 xAxis, bool8 yAxis, bool8 zAxis)
     }
 }
 
-#ifdef NONMATCHING
-// five bytes, scheduling: the last call's push ebx comes before lea ecx, [esp + 0x10] in the original, and after lea ecx,
-// [esp + 0xc] here. It compares clean in --draft, with QuatToEuler and EulerToQuat in the file: it matches once they do
 void BoneNode_c::Limit(float blend)
 {
     RwV3d angles;
@@ -336,7 +332,6 @@ void BoneNode_c::Limit(float blend)
 
     EulerToQuat(&angles, &m_keyFrameQuat);
 }
-#endif
 
 bool8 BoneNode_c::Init(int32 boneTag, RpHAnimBlendInterpFrame *pAnimKeyFrame)
 {

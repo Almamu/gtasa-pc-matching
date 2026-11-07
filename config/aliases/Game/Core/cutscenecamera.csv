@@ -4,9 +4,11 @@ name,label
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
 ??_C@_03NNNAMNMM@?0?5?7?$AA@,unk_868b10
 ?CrossProduct@@YA?AVCVector@@ABV1@0@Z,_Z12CrossProductRK7CVectorS1_
+?FindSplinePathPositionFloat@@YAXPAM0MAAI@Z,sub_5b2330
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
 ?MAX_CUTJUMP_TIME@@3MA,unk_8d0f80
 ?TheCamera@@3VCCamera@@A,TheCamera
+?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
 __local_src_Game_Core_cutscenecamera_?ArrayMarkerFOV@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc4084
 __local_src_Game_Core_cutscenecamera_?ArrayMarkerFront@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc407c
 __local_src_Game_Core_cutscenecamera_?ArrayMarkerSource@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc4080
@@ -14,7 +16,11 @@ __local_src_Game_Core_cutscenecamera_?ArrayMarkerUp@?1??Process_FlyBy@CCam@@QAEX
 __local_src_Game_Core_cutscenecamera_?FirstFOVValue@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_bc4078
 __local_src_Game_Core_cutscenecamera_?PsuedoFOV@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_bc4074
 __real@00000000,fZero
+__real@3c8efa35,unk_8595ec
+__real@3ca3d70a,unk_858b38
 __real@3f800000,fOne
+__real@3fc90fdb,unk_858fe4
 __real@40400000,unk_858b3c
 __real@447a0000,unk_858c4c
+__real@4f800000,unk_858c54
 _sscanf,sscanf

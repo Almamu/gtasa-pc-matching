@@ -49,6 +49,7 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsGarageDoor() const
     {

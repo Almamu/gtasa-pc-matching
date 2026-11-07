@@ -23,6 +23,21 @@ enum
     MISSION_BRAIN_OBJECT
 };
 
+// CObjectInfo::m_nCollisionSpecial values: an anonymous enum in the DWARF (Object.h:57)
+enum
+{
+    OB_COL_DEFAULT,
+    OB_COL_LPOST,
+    OB_COL_SMALLBOX,
+    OB_COL_BIGBOX,
+    OB_COL_FENCE,
+    OB_COL_GRENADE,
+    OB_COL_SWINGDOOR,
+    OB_COL_LOCKDOOR,
+    OB_COL_HANGING,
+    OB_COL_POOLBALL,
+};
+
 // 0x17c bytes: CObject::Init writes m_pControlListNode at 0x138 and ObjectCreatedBy at 0x13c, and CCutsceneObject's
 // own members start at 0x17c (CCutsceneObject::CCutsceneObject)
 class CObject : public CPhysical

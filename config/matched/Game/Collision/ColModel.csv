@@ -24,6 +24,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 40faf0,src/Game/Collision/ColModel.cpp,??0CBoundingBox@@QAE@XZ,nonmatching,112,90,,,,
 40fb60,src/Game/Collision/ColModel.cpp,??0CColModel@@QAE@XZ,matching,32,90,,,,
 40fb80,src/Game/Collision/ColModel.cpp,?New@?$CPool@VCColModel@@V1@@@QAEPAVCColModel@@XZ,matching,112,90,,,,
-40fbf0,src/Game/Collision/ColModel.cpp,?Delete@?$CPool@VCColModel@@V1@@@QAEXPAVCColModel@@@Z,nonmatching,64,90,,,,
+40fbf0,src/Game/Collision/ColModel.cpp,?Delete@?$CPool@VCColModel@@V1@@@QAEXPAVCColModel@@@Z,matching,64,90,,,,
 40fc30,src/Game/Collision/ColModel.cpp,??2CColModel@@SAPAXI@Z,matching,16,90,,,,
 40fc40,src/Game/Collision/ColModel.cpp,??3CColModel@@SAXPAX@Z,nonmatching,64,90,,,,

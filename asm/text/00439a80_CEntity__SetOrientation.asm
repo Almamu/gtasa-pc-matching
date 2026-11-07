@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN7CMatrix9SetRotateEfff:near
-public CEntity__SetOrientation
+public _ZN10CPlaceable14SetOrientationEfff
 public loc_439ade
 .text segment byte public use32 'CODE'
-CEntity__SetOrientation:
+_ZN10CPlaceable14SetOrientationEfff:
 sub esp, 0Ch
 push esi
 mov esi, ecx

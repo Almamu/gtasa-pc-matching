@@ -55,6 +55,7 @@ public:
     static void RenderShatteredPolys();
     static void RenderReflectionPolys();
     static bool IsObjectGlass(CEntity *pEntity);
+    static bool GlassObjectKeepsOwnModel(CEntity *pEntity);
     static void WindowRespondsToCollision(CEntity *pEntity, float ImpulsMagnitude, CVector OtherGuysSpeed,
                                           CVector CollisionCoors, bool bExplosion);
     static void WindowRespondsToSoftCollision(CEntity *pEntity, float ImpulsMagnitude);
@@ -79,4 +80,9 @@ inline bool CGlass::IsObjectGlass(CEntity *pEntity)
     if (!pModel)
         return false;
     return pModel->GetIsCodeGlass() || pModel->GetIsArtistGlass();
+}
+
+inline bool CGlass::GlassObjectKeepsOwnModel(CEntity *pEntity)
+{
+    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetIsArtistGlass();
 }

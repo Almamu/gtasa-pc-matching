@@ -5,11 +5,13 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 public CEntity__isBreakable?
+public _ZN6CGlass13IsObjectGlassEP7CEntity
 public loc_46a783
 public loc_46a786
 public loc_46a79d
 .text segment byte public use32 'CODE'
 CEntity__isBreakable?:
+_ZN6CGlass13IsObjectGlassEP7CEntity:
 mov eax, dword ptr [esp + 4]
 mov cl, byte ptr [eax + 036h]
 and cl, 7

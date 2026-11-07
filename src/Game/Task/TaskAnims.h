@@ -210,3 +210,16 @@ public:
     }
     virtual CTask *Clone() const;
 };
+
+// 0x20 bytes
+class CTaskSimpleScratchHead : public CTaskSimple
+{
+    uint8 _pad08[0x20 - 8];
+public:
+    CTaskSimpleScratchHead();
+    virtual ~CTaskSimpleScratchHead();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};

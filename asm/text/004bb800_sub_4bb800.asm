@@ -11,7 +11,7 @@ extern CTaskComplexLeaveCarAndFlee__ctor:near
 extern CTaskComplexLeaveCarAndWander__ctor:near
 extern CTaskComplexSmartFleeEntity__ctor:near
 extern CTaskComplexSmartFleePoint__ctor:near
-extern CTask_8709A8__constructor:near
+extern _ZN21CTaskComplexArrestPedC2EP4CPed:near
 extern _Z13FindPlayerPedi:near
 extern _ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb:near
 extern _ZN25CTaskComplexKillPedOnFootC2EP4CPedijjji:near
@@ -300,7 +300,7 @@ call near ptr _Z13FindPlayerPedi
 add esp, 4
 push eax
 mov ecx, esi
-call near ptr CTask_8709A8__constructor
+call near ptr _ZN21CTaskComplexArrestPedC2EP4CPed
 jmp short loc_4bbb6e
 loc_4bbb6c:
 xor eax, eax

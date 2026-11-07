@@ -18,6 +18,7 @@ public:
         GANGLAND_CHEAT = 43,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
+        SCUBA_CHEAT = 62,
         NOTWANTED_CHEAT = 65,
         RIOT_CHEAT = 69,
     };

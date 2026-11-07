@@ -2,6 +2,11 @@
 
 #include <stdio.h>
 
+RwFileFunctions *RwOsGetFileInterface(void)
+{
+    return &RWSRCGLOBAL(fileFuncs);
+}
+
 static RwBool rwfexist(const RwChar *name)
 {
     void *handle;
