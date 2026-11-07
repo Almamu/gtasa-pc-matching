@@ -38,6 +38,7 @@ public:
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void AllocateMatrix();
+    void SetOrientation(float ax, float ay, float az);
     CVector GetForward() const
     {
         if (m_pMat)

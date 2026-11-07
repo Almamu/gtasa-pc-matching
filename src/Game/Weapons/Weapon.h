@@ -24,6 +24,7 @@ public:
     uint8 _pad10[0xc];  // 0x10: m_nTimer to m_pWeaponFxSys, not declared yet
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
+    bool IsTypeMelee() const;
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();

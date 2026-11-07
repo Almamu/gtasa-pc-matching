@@ -273,6 +273,8 @@ public:
     void ClearGettingInFlags(uint8 nGettingIn);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
+    bool IsDriver(const CPed *pPed) const;
+    Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
     void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }

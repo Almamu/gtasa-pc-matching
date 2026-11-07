@@ -8,11 +8,19 @@
 class CPed;
 class CTaskSimpleSwim;
 
+// 0x34 bytes: the members aren't declared yet
+class CEventHandler
+{
+    uint8 _pad00[0x34];
+public:
+    int GetCurrentEventType() const;
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;
     CTaskManager m_taskManager;
-    uint8 _pad34[0x34];  // 0x34: m_eventHandler, not declared yet
+    CEventHandler m_eventHandler;  // 0x34
     CEventGroup m_eventGroup;
     uint8 _padB4[0x130 - 0xB4];  // 0xB4: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
@@ -46,6 +54,9 @@ public:
     CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
+    CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
+    void SetPedDecisionMakerType(const int iType);
+    int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;

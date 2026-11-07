@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern _ZN7CReplay4ModeE:byte
 public sub_5e52e0
 public loc_5e5319
@@ -25,7 +25,7 @@ mov eax, dword ptr [ecx + 0558h]
 push eax
 push 0
 push 0
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 loc_5e5319:
 ret
 db 090h,090h,090h,090h,090h,090h
