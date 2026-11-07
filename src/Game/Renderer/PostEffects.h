@@ -66,6 +66,7 @@ public:
     static void DrawQuadSetPixelUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, RwReal u3, RwReal v3, RwReal u4,
                                     RwReal v4);
     static void DrawQuadSetDefaultUVs();
+    static RwRaster *RasterCreatePostEffects(RwRect rect);
 
     struct imf
     {
@@ -120,4 +121,5 @@ public:
     static Int32 m_HeatHazeFXRenderSizeX;
     static Int32 m_HeatHazeFXRenderSizeY;
     static CRGBA m_CCTVcol;
+    static float m_fInfraredVisionFilterRadius;
 };

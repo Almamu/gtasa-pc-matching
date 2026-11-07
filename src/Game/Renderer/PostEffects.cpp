@@ -11,6 +11,8 @@
 #include "color.h"
 #include <stdlib.h>
 #include <time.h>
+#include <math.h>
+#include <stdio.h>
 #include "../Core/General.h"
 
 #define SCREEN_SCALE_X(a) ((a) * (RsGlobal.screenWidth * (1.0f / 640.0f)))
@@ -533,3 +535,229 @@ void CPostEffects::DoScreenModeDependentInitializations()
     ImmediateModeFilterStuffInitialize();
     HeatHazeFXInit();
 }
+
+void CPostEffects::ImmediateModeFilterStuffInitialize()
+{
+    RwUInt8 r, g, b, a;
+
+    ms_imf.screenZ = RwIm2DGetNearScreenZ();
+    ms_imf.recipCameraZ = 1.0f / RwCameraGetNearClipPlane(Scene.camera);
+    ms_imf.uMinTri = 0.0f;
+    ms_imf.uMaxTri = 2.0f;
+    ms_imf.vMinTri = 0.0f;
+    ms_imf.vMaxTri = 2.0f;
+    ms_imf.pRasterDrawBuffer = pRasterFrontBuffer;
+    ms_imf.sizeDrawBufferX = RwRasterGetWidth(ms_imf.pRasterDrawBuffer);
+    ms_imf.sizeDrawBufferY = RwRasterGetHeight(ms_imf.pRasterDrawBuffer);
+
+    RwReal fScreenSizeX = (RwReal)ms_imf.sizeDrawBufferX;
+    RwReal fScreenSizeY = (RwReal)ms_imf.sizeDrawBufferY;
+    Int32 iScreenSizeX;
+    Int32 iScreenSizeY;
+
+    RwIm2DVertexSetScreenX(&ms_imf.triangle[0], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.triangle[0], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.triangle[0], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.triangle[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.triangle[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[0], ms_imf.recipCameraZ);
+
+    RwIm2DVertexSetScreenX(&ms_imf.triangle[1], 2.0f * fScreenSizeX);
+    RwIm2DVertexSetScreenY(&ms_imf.triangle[1], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.triangle[1], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.triangle[1], 2.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.triangle[1], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[1], ms_imf.recipCameraZ);
+
+    RwIm2DVertexSetScreenX(&ms_imf.triangle[2], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.triangle[2], 2.0f * fScreenSizeY);
+    RwIm2DVertexSetScreenZ(&ms_imf.triangle[2], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.triangle[2], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.triangle[2], 2.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[2], ms_imf.recipCameraZ);
+
+    r = 0;
+    g = 200;
+    b = 0;
+    a = 255;
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[0], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[0], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[0], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[0], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[0], r, g, b, a);
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[1], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[1], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[1], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[1], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[1], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[1], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[1], r, g, b, a);
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[2], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[2], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[2], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[2], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[2], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[2], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[2], r, g, b, a);
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[3], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[3], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[3], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[3], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[3], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[3], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[3], r, g, b, a);
+
+    DrawQuadSetDefaultUVs();
+
+    RwRaster *pRaster = RwCameraGetRaster(Scene.camera);
+    iScreenSizeX = RwRasterGetWidth(pRaster);
+    iScreenSizeY = RwRasterGetHeight(pRaster);
+    RwInt32 logWidth, logHeight;
+    RwInt32 w;
+    RwInt32 h;
+    logWidth = (RwUInt32)(log((float)iScreenSizeX) / log(2.0f));
+    logHeight = (RwUInt32)(log((float)iScreenSizeY) / log(2.0f));
+    w = (RwUInt32)pow(2.0f, (float)(logWidth + 1));
+    h = (RwUInt32)pow(2.0f, (float)(logHeight + 1));
+
+    ms_imf.fFrontBufferU1 = 0.0f;
+    ms_imf.fFrontBufferV1 = 0.0f;
+    ms_imf.fFrontBufferU2 = (float)RsGlobal.screenWidth / (float)w;
+    ms_imf.fFrontBufferV2 = (float)RsGlobal.screenHeight / (float)h;
+}
+
+void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
+{
+    RwRaster *pDrawBuffer = ms_imf.pRasterDrawBuffer;
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+
+    RwUInt8 r, g, b, a;
+    RwReal shift = m_fInfraredVisionFilterRadius;
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    r = colour.red;
+    g = colour.green;
+    b = colour.blue;
+    a = 255;
+
+    for (Int32 i = 0; i < 4; i++)
+    {
+        DrawQuadSetUVs(ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV1, ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV1,
+                       ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV2, ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV2);
+        float n = i + 1;
+        float m = shift * 100.0f;
+        DrawQuad(-m * n, -m * n, m * n * 2.0f + RsGlobal.screenWidth, m * n * 2.0f + RsGlobal.screenHeight, r, g, b, a,
+                 ms_imf.pRasterDrawBuffer);
+    }
+
+    r = 255;
+    g = 64;
+    b = 255;
+
+    DrawQuadSetDefaultUVs();
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDSRCCOLOR);
+    DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, r, g, b, a, NULL);
+    ImmediateModeRenderStatesReStore();
+
+    SetFilterMainColour(pDrawBuffer, colourMain);
+}
+
+#ifdef NONMATCHING
+// inlined into SetupBackBufferVertex, its one caller: there's no copy of its own
+RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)
+{
+    return RwRasterCreate(rect.w, rect.h, RwRasterGetDepth(RwCameraGetRaster(Scene.camera)), rwRASTERTYPECAMERATEXTURE);
+}
+
+// PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64.
+// Everything up to the vertices matches. The original keeps w and h in stack slots and divides by them there, four
+// fdivs; here cl takes one reciprocal of each and multiplies (or, dividing by rect.w and rect.h directly, divides by
+// registers). Tried: the four quotients in either order, (0.5f + h) and (h + 0.5f), w and h declared before u..V, and
+// rect.w and rect.h in place of w and h.
+void CPostEffects::SetupBackBufferVertex()
+{
+    RwRect rect;
+    RwInt32 logWidth, logHeight;
+
+    rect.w = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
+    rect.h = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+    logWidth = (RwUInt32)(log((float)rect.w) / log(2.0f));
+    rect.w = (RwUInt32)pow(2.0f, (float)(logWidth + 1));
+    logHeight = (RwUInt32)(log((float)rect.h) / log(2.0f));
+    rect.h = (RwUInt32)pow(2.0f, (float)(logHeight + 1));
+
+    if (pRasterFrontBuffer &&
+        (rect.w != RwRasterGetWidth(pRasterFrontBuffer) || rect.h != RwRasterGetHeight(pRasterFrontBuffer)))
+    {
+        RwRasterDestroy(pRasterFrontBuffer);
+        pRasterFrontBuffer = NULL;
+    }
+
+    if (!pRasterFrontBuffer)
+    {
+        rect.x = 0;
+        rect.y = 0;
+        pRasterFrontBuffer = RasterCreatePostEffects(rect);
+        if (!pRasterFrontBuffer)
+        {
+            printf("Error subrastering\n");
+            RwRasterDestroy(pRasterFrontBuffer);
+            pRasterFrontBuffer = NULL;
+        }
+    }
+
+    RwReal w = rect.w;
+    RwReal h = rect.h;
+    RwReal u, v, U, V;
+    u = 0.5f / w;
+    v = 0.5f / h;
+    U = (w + 0.5f) / w;
+    V = (0.5f + h) / h;
+    RwReal zero = 0.0f;
+
+    RwIm2DVertexSetScreenX(&pe_vertex[0], zero);
+    RwIm2DVertexSetScreenY(&pe_vertex[0], zero);
+    RwIm2DVertexSetScreenZ(&pe_vertex[0], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[0], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[0], u, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[0], v, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetScreenX(&pe_vertex[1], zero);
+    RwIm2DVertexSetScreenY(&pe_vertex[1], h);
+    RwIm2DVertexSetScreenZ(&pe_vertex[1], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[1], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[1], u, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[1], V, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetScreenX(&pe_vertex[2], w);
+    RwIm2DVertexSetScreenY(&pe_vertex[2], h);
+    RwIm2DVertexSetScreenZ(&pe_vertex[2], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[2], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[2], U, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[2], V, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetScreenX(&pe_vertex[3], w);
+    RwIm2DVertexSetScreenY(&pe_vertex[3], zero);
+    RwIm2DVertexSetScreenZ(&pe_vertex[3], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[3], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[3], U, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[3], v, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    if (pRasterFrontBuffer)
+    {
+        ImmediateModeFilterStuffInitialize();
+        HeatHazeFXInit();
+    }
+}
+#endif
