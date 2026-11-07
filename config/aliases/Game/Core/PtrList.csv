@@ -1,0 +1,3 @@
+name,label
+?ms_pPtrNodeDoubleLinkPool@CPools@@2PAV?$CPool@VCPtrNodeDoubleLink@@V1@@@A,_ZN6CPools25ms_pPtrNodeDoubleLinkPoolE
+?ms_pPtrNodeSingleLinkPool@CPools@@2PAV?$CPool@VCPtrNodeSingleLink@@V1@@@A,_ZN6CPools25ms_pPtrNodeSingleLinkPoolE

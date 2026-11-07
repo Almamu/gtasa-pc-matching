@@ -1,4 +1,5 @@
 label,base,offset
+CWeaponInfo_ctor,__placed_f743c30,0
 _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea,__placed_f743c60,0
 _ZN11CWeaponInfo14FindWeaponTypeEPKc,__placed_f743d10,0
 _ZN11CWeaponInfo17GetSkillStatIndexE11eWeaponType,__placed_f743cd0,0

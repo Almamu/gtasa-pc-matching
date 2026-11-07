@@ -7,7 +7,7 @@
 
 static P2MemoryLimits gMemoryLimits;
 
-/* FAKEMATCH (#458): static in Android and the SDK's p2define.obj. cl gives a static function that's only called directly a
+/* FAKEMATCH (#475): static in Android and the SDK's p2define.obj. cl gives a static function that's only called directly a
  * register convention of its own, where the original and the asm still calling it pass everything on the stack */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
@@ -156,7 +156,7 @@ RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 #ifdef NONMATCHING
 /* The SDK's p2define.obj (48 build 9044) has the game's bytes. The only difference is in the address operands' order:
  * the original writes dstPipe->nodes[i]'s fields through [nodes + offset] (mov [eax + ebx + 0xc], esi) where cl gives
- * [offset + nodes], five times in the first loop and twice after it. */
+ * [offset + nodes], five times in the first loop and twice after it. Writing i[nodes] changes nothing. */
 RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
 {
     RwInt32 i;
@@ -218,9 +218,8 @@ RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe)
 #endif
 
 #ifdef NONMATCHING
-/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl keeps a call to it, and a
- * static that isn't in the original has nowhere to go */
-static __forceinline RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
+/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
+static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline)
 {
     RwUInt32 i, size;
 
@@ -236,9 +235,8 @@ static __forceinline RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipel
 #endif
 
 #ifdef NONMATCHING
-/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl keeps a call to it, and a
- * static that isn't in the original has nowhere to go */
-static __forceinline RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters)
+/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
+static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters)
 {
     RwUInt32 i;
     RwUInt32 blockSize;
@@ -480,9 +478,8 @@ RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition 
 #endif
 
 #ifdef NONMATCHING
-/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl keeps a call to it, and a
- * static that isn't in the original has nowhere to go */
-static __forceinline void PipelineTallyInputs(RxPipeline *pipeline)
+/* Inlined into PipelineUnlockTopSort, so it goes with it */
+static void PipelineTallyInputs(RxPipeline *pipeline)
 {
     RxPipelineNode *nodes;
     RwUInt32 i;
@@ -628,8 +625,8 @@ static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
 }
 
 #ifdef NONMATCHING
-/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl keeps a call to it, and a
- * static that isn't in the original has nowhere to go */
+/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl scores it early=106 against a
+ * limit of 105 at /d2inlS100 and keeps a call, and a static that isn't in the original has nowhere to go */
 static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
 {
     RwUInt32 i;
@@ -1248,8 +1245,8 @@ RxPipelineNode *RxPipelineFindNodeByIndex(RxPipeline *pipeline, RwUInt32 nodeind
 }
 
 #ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The original inlines RxLockedPipeAddPath, which cl 13
- * only does with __forceinline on it; with that, the register allocation still differs (the original keeps pipeline in
+/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The original inlines RxLockedPipeAddPath, as cl does at
+ * /d2inlS100, but the register allocation differs (the original keeps pipeline in
  * ebp throughout and n in a stack slot), and the NULL pipeline's error has its own epilogue where cl jumps into the
  * other error's. */
 RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex, RxNodeDefinition *nodeDef0, ...)
@@ -1468,14 +1465,13 @@ RxPipeline *RxLockedPipeDeletePath(RxPipeline *pipeline, RwUInt32 *out, RxPipeli
     return NULL;
 }
 
-#ifdef NONMATCHING
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. The original inlines RxPipelineNodeRequestCluster, which
- * cl 13 only does with __forceinline on it. With that, everything matches but the frame: the original keeps lpipe in
- * debugNodeDef's argument slot once RxLockedPipeAddFragment has it ([esp + 0x40] at the call's return), and cl gives
- * it a slot of its own, so the frame is 0x14 bytes against 0x10 and every stack offset moves by 4. */
+/* FAKEMATCH (#563): debugNodeDef is copied for nothing but to free its argument slot for lpipe, which is where the
+ * original (and the SDK's p2define.obj, 48 build 9044) keeps it ([esp + 0x40] at RxLockedPipeAddFragment's return), and cl
+ * gives it a slot of its own otherwise (a 0x14 frame against 0x10) */
 RxPipeline *RxPipelineInsertDebugNode(RxPipeline *pipeline, RxPipelineNode *before, RxPipelineNode *after,
-                                      RxNodeDefinition *debugNodeDef)
+                                      RxNodeDefinition *debugNodeDefArg)
 {
+    RxNodeDefinition *debugNodeDef = debugNodeDefArg;
     if (pipeline != NULL && (before != NULL || after != NULL) && debugNodeDef != NULL)
     {
         RxLockedPipe *lpipe;
@@ -1631,4 +1627,3 @@ RxPipeline *RxPipelineInsertDebugNode(RxPipeline *pipeline, RxPipelineNode *befo
 
     return NULL;
 }
-#endif

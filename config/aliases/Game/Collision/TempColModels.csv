@@ -1,0 +1,15 @@
+name,label
+?RemoveCollisionVolumes@CColModel@@QAEXXZ,_ZN9CColModel22RemoveCollisionVolumesEv
+?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
+?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A,unk_968f70
+?ms_colModelBodyPart2@CTempColModels@@2VCColModel@@A,unk_968fa0
+?ms_colModelBonnet1@CTempColModels@@2VCColModel@@A,unk_968ee0
+?ms_colModelBoot1@CTempColModels@@2VCColModel@@A,unk_968f10
+?ms_colModelBumper1@CTempColModels@@2VCColModel@@A,unk_968e80
+?ms_colModelCutObj@CTempColModels@@2PAVCColModel@@A,_ZN14CTempColModels17ms_colModelCutObjE
+?ms_colModelDoor1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels16ms_colModelDoor1E
+?ms_colModelPanel1@CTempColModels@@2VCColModel@@A,unk_968eb0
+?ms_colModelPed1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelPed1E
+?ms_colModelPed2@CTempColModels@@2VCColModel@@A,unk_968e20
+?ms_colModelWeapon@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels17ms_colModelWeaponE
+?ms_colModelWheel1@CTempColModels@@2VCColModel@@A,unk_968f40

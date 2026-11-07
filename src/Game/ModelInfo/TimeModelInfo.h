@@ -11,4 +11,5 @@ protected:
     int16 m_otherModel;
 public:
     int32 GetOtherTimeModel() { return m_otherModel; }
+    CTimeInfo *FindOtherTimeModel(const char *pName);
 };
