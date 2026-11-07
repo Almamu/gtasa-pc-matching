@@ -9,7 +9,9 @@ class CRect;
 class CMenuManager
 {
 public:
-    uint8 _pad00[0x33];  // 0x00: not declared yet
+    uint8 _pad00[0x21];  // 0x00: not declared yet
+    bool8 m_field21;  // 0x21: CHud::Draw draws the player's info only when it's set
+    uint8 _pad22[0x33 - 0x22];  // 0x22: not declared yet
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
     uint8 _pad34[0x3c - 0x34];  // 0x34: not declared yet
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784

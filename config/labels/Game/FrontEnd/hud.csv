@@ -16,6 +16,7 @@ _ZN4CHud20GetYPosBasedOnHealthEhfa,__placed_f588b60,0
 _ZN4CHud22GetRidOfAllHudMessagesEh,__placed_f588a50,0
 _ZN4CHud23DrawBustedWastedMessageEv,__placed_f58ca50,0
 _ZN4CHud24SetHelpMessageStatUpdateEhtff,__placed_f588d40,0
+_ZN4CHud4DrawEv,__placed_f58fae0,0
 _ZN4CHud8ShutdownEv,__placed_f588850,0
 drawTripSkipText,__placed_f58a160,0
 loc_588856,__placed_f588850,6
@@ -86,4 +87,16 @@ loc_58d547,__placed_f58d490,183
 loc_58d55a,__placed_f58d490,202
 loc_58d568,__placed_f58d490,216
 loc_58d575,__placed_f58d490,229
+loc_58fbe0,__placed_f58fae0,256
+loc_58fbee,__placed_f58fae0,270
+loc_58fbf3,__placed_f58fae0,275
+loc_58fc4c,__placed_f58fae0,364
+loc_58fc58,__placed_f58fae0,376
+loc_58fc9f,__placed_f58fae0,447
+loc_58fca6,__placed_f58fae0,454
+loc_58fcbd,__placed_f58fae0,477
+loc_58fce2,__placed_f58fae0,514
+loc_58fcec,__placed_f58fae0,524
+loc_58fcfa,__placed_f58fae0,538
+loc_58fd13,__placed_f58fae0,563
 sub_588e30,__placed_f588e30,0

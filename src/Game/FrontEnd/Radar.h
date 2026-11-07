@@ -5,4 +5,5 @@ class CRadar
 {
 public:
     static void RemoveRadarSections();
+    static void Draw3dMarkers();
 };

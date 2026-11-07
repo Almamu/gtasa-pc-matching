@@ -11,6 +11,10 @@
 #include "../Control/script.h"
 #include "../Vehicles/Vehicle.h"
 #include "Frontend.h"
+#include "Radar.h"
+#include "menusystem.h"
+#include "../Core/Pad.h"
+#include "../Control/gamelogic.h"
 #include "../Peds/PlayerPed.h"
 #include "hud_colour.h"
 #include "../Renderer/font.h"
@@ -38,6 +42,9 @@ public:
 };
 
 extern char gGxtString[];
+
+// defined in Camera.cpp
+extern "C" int32 gbCineyCamProcessedOnFrame;
 
 // a size on a 640x448 screen scaled to this one: the names are ours, and the original's code reads like this (the
 // constant first, then the scale, which keeps cl from folding them)
@@ -681,4 +688,93 @@ void CHud::DrawBustedWastedMessage()
     }
     else
         BigMessageInUse[2] = 0.0f;
+}
+
+void CHud::Draw()
+{
+    if (CReplay::Mode == 1 || CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
+        gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
+
+    if (!TheCamera.m_WideScreenOn)
+    {
+        DrawCrossHairs();
+
+        if (FrontEndMenuManager.m_field21 && CTheScripts::bDisplayHud)
+        {
+            DrawPlayerInfo();
+            DrawWanted();
+        }
+
+        if (!bScriptDontDisplayVehicleName)
+            DrawVehicleName();
+
+        DrawMissionTimers();
+    }
+
+    if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn)
+    {
+        if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed(-1)) && !FindPlayerVehicle(-1, false))
+        {
+            bDrawingVitalStats = true;
+            DrawVitalStats();
+        }
+        else
+        {
+            bDrawingVitalStats = false;
+            DrawRadar();
+        }
+
+        static bool DisplayedHelperTextForTripSkip = false;
+
+        if (CGameLogic::SkipCanBeActivated() && !bDrawingVitalStats)
+        {
+            drawTripSkipText();
+
+            if (!DisplayedHelperTextForTripSkip)
+            {
+                SetHelpMessage(TheText.Get("SKIP_1"), true, false, false);
+                DisplayedHelperTextForTripSkip = true;
+            }
+        }
+        else
+            DisplayedHelperTextForTripSkip = false;
+    }
+
+    if (m_Wants_To_Draw_3dMarkers == true && !TheCamera.m_WideScreenOn)
+        CRadar::Draw3dMarkers();
+
+    if (CTimer::m_UserPause)
+        return;
+
+    if (!m_BigMessage[0][0])
+    {
+        if (CMenuSystem::NumMenusInUse())
+            CMenuSystem::Process(-99);
+
+        DrawScriptText(true);
+    }
+
+    if (CTheScripts::bDrawSubtitlesBeforeFade)
+        DrawSubtitles();
+
+    DrawHelpText();
+    DrawOddJobMessage(true);
+    DrawSuccessFailedMessage();
+    DrawBustedWastedMessage();
 }

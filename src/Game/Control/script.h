@@ -83,6 +83,7 @@ public:
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
     static Bool8 bDrawSubtitlesBeforeFade;
+    static Bool8 bDisplayHud;
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();
