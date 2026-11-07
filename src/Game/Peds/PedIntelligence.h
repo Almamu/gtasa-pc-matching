@@ -12,6 +12,7 @@ class C2dEffect;
 class CEntity;
 class CObject;
 class CPed;
+class CPtrList;
 class CTaskSimpleSwim;
 class CVector;
 class CVehicle;
@@ -81,6 +82,12 @@ public:
     void Clear();
     void SetEffectInUse(C2dEffect *pEffect) { m_pPreviousEffect = pEffect; }
     C2dEffect *GetEffectInUse() const { return m_pPreviousEffect; }
+    CAttractorScanner();
+    void ScanForAttractorsInRange(const CPed &ped);
+    void ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed &ped);
+    void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
+    void GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity *&pEntity) const;
+    CPed *GetNearestPedNotUsingAttractor(const C2dEffect &effect);
 };
 
 class CBuildingPotentialCollisionScanner
@@ -107,6 +114,8 @@ public:
         m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
     }
     void SetTimer(int32 msTime);
+    bool IsScanPermitted(const CPed &ped) const;
+    static bool CanJoinLARiot(const CPed &ped, const CPed &otherPed);
 };
 
 class CSexyPedScanner
@@ -384,4 +393,5 @@ public:
     bool8 RemoveInterestingEntity(CEntity *pEntity);
     void RemoveAllInterestingEntities();
     bool IsPedGoingForCarDoor();
+    int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
 };

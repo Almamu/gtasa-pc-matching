@@ -3,6 +3,7 @@
 #include "PedIntelligence.h"
 #include "Ped.h"
 #include "PedAttractor.h"
+#include "copped.h"
 #include "PedGroup.h"
 #include "PedTaskRecord.h"
 #include "PedType.h"
@@ -13,13 +14,17 @@
 #include "../Core/General.h"
 #include "../Core/Camera.h"
 #include "../Core/LoadMonitor.h"
+#include "../Core/Pools.h"
+#include "../Core/PtrList.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Event/EventTypes.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
+#include "../Renderer/2DEffect.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
@@ -55,10 +60,19 @@ private:
 public:
     void Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*facialProbs)[6]);
     void Add(const int iTaskType, float *pProbs, int *pBools);
+    CDecision();
+    CDecision &operator=(const CDecision &src)
+    {
+        From(src);
+        return *this;
+    }
     void SetDefault();
     bool HasResponse() const;
 private:
     void From(const CDecision &src);
+    void MakeDecision(const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1,
+                      const int iTaskTypeToReject2, const int iTaskTypeToReject3, const int iTaskTypeToSeek,
+                      int16 &iTask, int16 &iFacialTask) const;
 };
 
 class CDecisionSimple
@@ -67,7 +81,16 @@ class CDecisionSimple
     float m_probs[6];  // 0x18
     int m_iSize;  // 0x30
 public:
+    CDecisionSimple()
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            m_tasks[i] = CTaskTypes::TASK_NONE;
+            m_probs[i] = 0;
+        }
+    }
     void Set(int *pTasks, uint8 *pProbs, const int iSize);
+    void SetDefault();
     void MakeDecision(const int iTaskTypeToSeek, int16 &iTaskType, int &index) const;
 };
 
@@ -83,6 +106,18 @@ public:
     };
 private:
     CDecision m_decisions[MAX_NUM_DECISIONS];
+public:
+    void AddDecision(const int index, const CDecision &decision) { m_decisions[index] = decision; }
+    void FlushDecision(const int index) { m_decisions[index].SetDefault(); }
+    void AddEventResponse(const int index, const int iTaskType, float *pProbs, int *pBools)
+    {
+        m_decisions[index].Add(iTaskType, pProbs, pBools);
+    }
+    bool HasResponse(const int index) const
+    {
+        const CDecision &decision = m_decisions[index];
+        return decision.HasResponse();
+    }
 };
 
 class CDecisionMakerTypes
@@ -114,9 +149,24 @@ public:
     };
     int m_iNoOfDecisionMakers;  // 0x0000
     CDecisionMaker m_decisionMakers[MAX_NUM_DECISION_MAKER_TYPES];  // 0x0004
+    enum
+    {
+        DEFAULT_DECISION_MAKER = -1,
+        PLAYER_DECISION_MAKER = -2
+    };
+    static bool m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
+    static uint8 m_types[MAX_NUM_DECISION_MAKER_TYPES];
 private:
     int m_eventIndices[96];  // 0xc034
+    CDecisionMaker m_defaultRandomPedDecisionMaker;  // 0xc1b4
+    CDecisionMaker m_defaultMissionPedDecisionMaker;  // 0xcb50
+    CDecisionMaker m_defaultPlayerPedDecisionMaker;  // 0xd4ec
 public:
+    void RemoveDecisionMaker(const int iDecisionMakerIndex);
+    void FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType);
+    void AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float *pProbs,
+                          int *pBools);
+    bool HasResponse(const CPed &ped, const int *pEventTypes, const int iNoOfEventTypes) const;
     void LoadEventIndices();
     // public, as Init_overlay.cpp (which defines it) declares it
     void LoadEventIndices(int *pMap, const char *pName);
@@ -1509,4 +1559,273 @@ void CInterestingEvents::InvalidateNonVisibleEvents()
             }
         }
     }
+}
+
+CEntityScanner::~CEntityScanner()
+{
+    Clear();
+}
+
+CAttractorScanner::CAttractorScanner()
+    : m_bActivated(true),
+      m_pPreviousEffect(NULL),
+      m_pPreviousEntity(NULL)
+{
+    Clear();
+}
+
+void CAttractorScanner::ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed &ped)
+{
+    CPtrNode *pNode = ptrList.GetHeadPtr();
+    bool bEnable = false;
+
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetIsTypeObject())
+        {
+            bEnable = ((CObject *)pEntity)->m_nObjectFlags.bEnableDisabledAttractors;
+            if (!pEntity->GetIsStatic() || ((CObject *)pEntity)->m_nObjectFlags.bHasExploded)
+                continue;
+        }
+
+        CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+        int k;
+        for (k = 0; k < pBaseModel->GetNum2dEffects(); k++)
+        {
+            C2dEffect *pEffect = pBaseModel->Get2dEffect(k);
+            if (pEffect->m_type == ET_PEDQUEUE)
+            {
+                // flag 1 keeps the attractor off unless its object has bEnableDisabledAttractors
+                if (!(pEffect->attr.q.m_flags & 1) || bEnable)
+                    AddEffect(pEffect, pEntity, ped);
+            }
+        }
+    }
+}
+
+// PC tests IsAlive first and sets bIsPermitted in an else, where Android's starts it true, and goes on to its return
+// after FindRespectedFriendInInformRange
+bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
+{
+    if (!ped.IsAlive())
+        return false;
+
+    bool bIsPermitted;
+
+    if (ped.GetCharCreatedBy() == MISSION_CHAR && !m_bActivatedEverywhere)
+    {
+        bIsPermitted = false;
+
+        if (ped.m_nPedFlags.bInVehicle && m_bActivatedInVehicle)
+            bIsPermitted = true;
+
+        if (CPedScriptedTaskRecord::GetStatus(&ped) && m_bActivatedDuringScriptCommands)
+            bIsPermitted = true;
+    }
+    else
+        bIsPermitted = true;
+
+    if (bIsPermitted)
+    {
+        CEvent *pEvent = ped.GetPedIntelligence()->GetCurrentEvent();
+        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
+        {
+            CEventAcquaintancePedHate *pEventHate = (CEventAcquaintancePedHate *)pEvent;
+            if (ped.GetPedIntelligence()->GetMaxNumRespectedFriendsToInform() == 0 ||
+                !pEventHate->ComputeResponseTaskOfType((CPed *)&ped, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS) ||
+                !ped.GetPedIntelligence()->FindRespectedFriendInInformRange())
+                return false;
+        }
+    }
+
+    return bIsPermitted;
+}
+
+bool CPedAcquaintanceScanner::CanJoinLARiot(const CPed &ped, const CPed &otherPed)
+{
+    const int pedType = ped.GetPedType();
+    if (pedType == PEDTYPE_COP || pedType == PEDTYPE_MEDIC || pedType == PEDTYPE_FIRE || ped.IsPlayer() ||
+        ped.GetCharCreatedBy() == MISSION_CHAR)
+        return false;
+
+    if (otherPed.IsPlayer())
+        return !ped.GetPedIntelligence()->Respects(otherPed);
+    else
+    {
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(&otherPed);
+        if (pPedGroup && pPedGroup->GetGroupMembership()->GetLeader() &&
+            pPedGroup->GetGroupMembership()->GetLeader()->IsPlayer())
+            return !ped.GetPedIntelligence()->Respects(*pPedGroup->GetGroupMembership()->GetLeader());
+        else
+        {
+            const bool bIsGangType = CPedType::IsGangType(pedType);
+            const bool bIsOtherGangType = CPedType::IsGangType(otherPed.GetPedType());
+            const bool bAreBothGangTypes = bIsGangType && bIsOtherGangType;
+            return !bAreBothGangTypes || pedType != otherPed.GetPedType();
+        }
+    }
+}
+
+CDecision::CDecision()
+{
+    SetDefault();
+}
+
+void CDecision::MakeDecision(const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1,
+                             const int iTaskTypeToReject2, const int iTaskTypeToReject3, const int iTaskTypeToSeek,
+                             int16 &iTask, int16 &iFacialTask) const
+{
+    CDecisionSimple decision;
+
+    int tasks[MAX_NUM_CHOICES];
+    uint8 probs[MAX_NUM_CHOICES];
+    uint8 indices[MAX_NUM_CHOICES];
+    int i;
+    for (i = 0; i < MAX_NUM_CHOICES; i++)
+    {
+        tasks[i] = CTaskTypes::TASK_NONE;
+        probs[i] = 0;
+    }
+
+    int iApplicable = 0;
+    const int iCarIndex = bInVehicle ? 1 : 0;
+    for (i = 0; i < MAX_NUM_CHOICES; i++)
+    {
+        const uint8 iProb = m_probs[i][iEventSourceType];
+        // iProb > 0: PC tests it with jbe
+        if (iProb > 0 && m_tasks[i] != -1 && m_tasks[i] != iTaskTypeToReject1 && m_tasks[i] != iTaskTypeToReject2 &&
+            m_tasks[i] != iTaskTypeToReject3)
+        {
+            if (m_bools[i][iCarIndex])
+            {
+                tasks[iApplicable] = m_tasks[i];
+                probs[iApplicable] = iProb;
+                indices[iApplicable] = i;
+                iApplicable++;
+            }
+        }
+    }
+
+    iTask = CTaskTypes::TASK_NONE;
+    int index = -1;
+    if (iApplicable > 0)
+    {
+        decision.Set(tasks, probs, MAX_NUM_CHOICES);
+        decision.MakeDecision(iTaskTypeToSeek, iTask, index);
+    }
+
+    iFacialTask = -1;
+}
+
+void CDecisionSimple::SetDefault()
+{
+    int tasks[CDecision::MAX_NUM_CHOICES];
+    uint8 probs[CDecision::MAX_NUM_CHOICES];
+    int i;
+    for (i = 0; i < CDecision::MAX_NUM_CHOICES; i++)
+    {
+        tasks[i] = CTaskTypes::TASK_NONE;
+        probs[i] = 0;
+    }
+    probs[0] = 1;
+    Set(tasks, probs, CDecision::MAX_NUM_CHOICES);
+}
+
+bool CDecisionMakerTypes::HasResponse(const CPed &ped, const int *pEventTypes, const int iNoOfEventTypes) const
+{
+    const int iDecisionMakerType = ped.GetPedIntelligence()->GetPedDecisionMakerType();
+
+    bool bHasResponse = false;
+    int i = 0;
+    while (i < iNoOfEventTypes && !bHasResponse)
+    {
+        const int iEventType = pEventTypes[i];
+        const int index = m_eventIndices[iEventType];
+        i++;
+
+        if (iDecisionMakerType == PLAYER_DECISION_MAKER)
+        {
+            const CDecisionMaker &decisionMaker = m_defaultPlayerPedDecisionMaker;
+            bHasResponse = decisionMaker.HasResponse(index);
+        }
+        else if (iDecisionMakerType == DEFAULT_DECISION_MAKER)
+        {
+            if (ped.GetCharCreatedBy() == MISSION_CHAR)
+            {
+                const CDecisionMaker &decisionMaker = m_defaultMissionPedDecisionMaker;
+                bHasResponse = decisionMaker.HasResponse(index);
+            }
+            else
+            {
+                const CDecisionMaker &decisionMaker = m_defaultRandomPedDecisionMaker;
+                bHasResponse = decisionMaker.HasResponse(index);
+            }
+        }
+        else
+        {
+            bHasResponse = m_decisionMakers[iDecisionMakerType].HasResponse(index);
+        }
+    }
+    return bHasResponse;
+}
+
+// A ped decision maker (m_types 0): its peds go back to their stats' default; a group one: its groups to
+// DEFAULT_DECISION_MAKER. PC has the reset in both arms (two copies, each with its own epilogue), where Android's
+// shares it after the if.
+void CDecisionMakerTypes::RemoveDecisionMaker(const int iDecisionMakerIndex)
+{
+    if (m_bIsActive[iDecisionMakerIndex])
+    {
+        if (m_types[iDecisionMakerIndex] == 0)
+        {
+            CPedPool &pool = CPools::GetPedPool();
+            CPed *pPed;
+            int32 i = pool.GetSize();
+            while (i--)
+            {
+                pPed = pool.GetSlot(i);
+                if (pPed && pPed->GetPedIntelligence()->GetPedDecisionMakerType() == iDecisionMakerIndex)
+                {
+                    pPed->GetPedIntelligence()->SetPedDecisionMakerType(pPed->m_pPedStats->m_iDefaultDecisionMaker);
+                }
+            }
+            m_bIsActive[iDecisionMakerIndex] = false;
+            m_types[iDecisionMakerIndex] = 0;
+            m_iNoOfDecisionMakers--;
+        }
+        else
+        {
+            for (int i = 0; i < CPedGroups::MAX_NUM_GROUPS; i++)
+            {
+                if (CPedGroups::ms_activeGroups[i])
+                {
+                    CPedGroup &group = CPedGroups::ms_groups[i];
+                    const int iGroupDecisionMakerIndex = group.GetGroupIntelligence()->GetGroupDecisionMakerType();
+                    if (iDecisionMakerIndex == iGroupDecisionMakerIndex)
+                        group.GetGroupIntelligence()->SetGroupDecisionMakerType(DEFAULT_DECISION_MAKER);
+                }
+            }
+            m_bIsActive[iDecisionMakerIndex] = false;
+            m_types[iDecisionMakerIndex] = 0;
+            m_iNoOfDecisionMakers--;
+        }
+    }
+}
+
+void CDecisionMakerTypes::FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType)
+{
+    CDecisionMaker &decisionMaker = m_decisionMakers[iDecisionMakerIndex];
+    const int index = m_eventIndices[iEventType];
+    decisionMaker.FlushDecision(index);
+}
+
+void CDecisionMakerTypes::AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType,
+                                           float *pProbs, int *pBools)
+{
+    CDecisionMaker &decisionMaker = m_decisionMakers[iDecisionMakerIndex];
+    const int index = m_eventIndices[iEventType];
+    decisionMaker.AddEventResponse(index, iTaskType, pProbs, pBools);
 }
