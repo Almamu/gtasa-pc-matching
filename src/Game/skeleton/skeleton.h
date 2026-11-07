@@ -63,6 +63,17 @@ enum RsEvent
 
 typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void *);
 
+struct RsGlobalType
+{
+    const RwChar *appName;  // 0x0
+    RwInt32 screenWidth;  // 0x4
+    RwInt32 screenHeight;  // 0x8
+    RwInt32 maxFPS;  // 0xc
+    RwBool quit;  // 0x10
+};
+
+extern RsGlobalType RsGlobal;
+
 enum RsKeyCodes
 {
     rsESC = 1000,
@@ -129,31 +140,3 @@ RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown);
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RwUInt32 RsTimer();
 RwImage *RsGrabScreen(RwCamera *camera);
-
-typedef struct RsInputDevice RsInputDevice;
-
-struct RsInputDevice
-{
-    RsInputDeviceType inputDeviceType;
-    RwBool used;
-    RsInputEventHandler inputEventHandler;
-};
-
-typedef struct RsGlobalType RsGlobalType;
-
-// at 0xc17040: ConvertingTexturesScreen reads screenWidth at 0xc17044 and screenHeight at 0xc17048, and
-// DealWithTxdWriteError quit at 0xc17050
-struct RsGlobalType
-{
-    const RwChar *appName;
-    RwInt32 screenWidth;
-    RwInt32 screenHeight;
-    RwInt32 maxFPS;
-    RwBool quit;
-    void *ps;
-    RsInputDevice keyboard;
-    RsInputDevice mouse;
-    RsInputDevice pad;
-};
-
-extern RsGlobalType RsGlobal;
