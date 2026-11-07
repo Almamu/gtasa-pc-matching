@@ -277,7 +277,8 @@ public:
     uint8 _pad550[0x8];  // 0x550: not declared yet
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
-    uint8 _pad560[0x8];  // 0x560: not declared yet
+    float m_fHeadingChangeRate;  // 0x560
+    uint8 _pad564[0x4];  // 0x564: not declared yet
     CPhysical *m_pGroundPhysical;  // 0x568
     CVector m_vecGroundOffset;  // 0x56c
     CVector m_vecGroundNormal;  // 0x578
@@ -388,6 +389,7 @@ public:
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     void RestoreHeadingRate();
+    void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
