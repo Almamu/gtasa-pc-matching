@@ -1255,3 +1255,262 @@ void CHud::DrawAreaName()
         }
     }
 }
+
+void CHud::DrawSubtitles()
+{
+    if (m_Message[0] && (!m_BigMessage[2][0] || CGameLogic::IsCoopGameGoingOn()))
+    {
+        if (m_VehicleState != ZONE_OFF)
+            m_VehicleState = ZONE_FADEOUT;
+        if (m_ZoneState != ZONE_OFF)
+            m_ZoneState = ZONE_FADEOUT;
+
+        CFont::SetBackground(false, false);
+        CFont::SetBackgroundColor(CRGBA(0, 0, 0, 128));
+        CFont::SetOrientation(FO_CENTRE);
+        CFont::SetProportional(true);
+        CFont::SetDropShadowPosition(0);
+        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+        CFont::SetColor(CRGBA(225, 225, 225, 255));
+        CFont::SetDropShadowPosition(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+        static bool8 AreWeInCutScene = false;
+
+        if (TheCamera.m_WideScreenOn)
+        {
+            AreWeInCutScene = true;
+
+            if (FrontEndMenuManager.m_field44 || !CCutsceneMgr::IsCutsceneRunning())
+            {
+                CFont::SetCentreSize(RsGlobal.screenWidth - HUD_X(60.0f));
+                CFont::SetScale(HUD_X(0.58f), HUD_Y(1.2f));
+                CFont::PrintString(RsGlobal.screenWidth / 2, RsGlobal.screenHeight - HUD_Y(80.0f), m_Message);
+            }
+        }
+        else
+        {
+            if (AreWeInCutScene)
+                m_Message[0] = 0;
+
+            AreWeInCutScene = false;
+
+            CFont::SetScaleLang(HUD_X(0.58f), HUD_Y(1.22f));
+
+            if (CTheScripts::bUseMessageFormatting)
+            {
+                CFont::SetCentreSize(HUD_X(CTheScripts::MessageWidth));
+                CFont::PrintString(HUD_X(CTheScripts::MessageCentre),
+                                   RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
+            }
+            else if (bDrawingVitalStats)
+            {
+                CFont::SetScaleLang(HUD_X(0.58f) * 0.8f, HUD_Y(1.22f));
+                CFont::SetCentreSize(
+                    (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.8f);
+                CFont::PrintString(
+                    (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
+                        (HUD_X(140.0f) + HUD_X(8.0f)) + HUD_X(40.0f),
+                    RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
+            }
+            else
+            {
+                CFont::SetCentreSize(RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) -
+                                     (HUD_X(140.0f) + HUD_X(8.0f)));
+                CFont::PrintString(
+                    (RsGlobal.screenWidth - HUD_X(20.0f) - HUD_X(8.0f) - (HUD_X(140.0f) + HUD_X(8.0f))) * 0.5f +
+                        (HUD_X(140.0f) + HUD_X(8.0f)),
+                    RsGlobal.screenHeight - HUD_Y(105.0f) - HUD_Y(2.0f), m_Message);
+            }
+        }
+
+        CFont::SetDropShadowPosition(0);
+    }
+}
+
+void CHud::DrawSuccessFailedMessage()
+{
+    static float complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f);
+
+    // BigMessageInUse is 0 until the message starts, then counts frames: the message fades in while BigMessageX
+    // runs to the right edge, stays 120 frames, then fades out and clears itself
+    if (m_BigMessage[0][0])
+    {
+        if (BigMessageInUse[0] == 0.0f)
+        {
+            BigMessageX[0] = -60.0f;
+            BigMessageInUse[0] = 1.0f;
+            BigMessageAlpha[0] = 0.0f;
+
+            if (m_BigMessage[3][0] || m_BigMessage[5][0])
+                complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f) + HUD_Y(25.0f);
+            else if (!m_BigMessage[2][0] &&
+                     CFont::GetNumberLines(RsGlobal.screenWidth / 2, RsGlobal.screenHeight / 2 - HUD_Y(10.0f),
+                                           m_BigMessage[0]) > 1)
+                complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f) - HUD_Y(15.0f);
+            else
+                complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f);
+        }
+        else
+        {
+            CFont::SetBackground(false, false);
+            CFont::SetScale(HUD_X(1.3), HUD_Y(1.8));
+            CFont::SetProportional(true);
+            CFont::SetJustify(false);
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetCentreSize(HUD_X(590.0f));
+            CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+            CFont::SetEdge(2);
+            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[0]));
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[0]));
+
+            if (RsGlobal.screenWidth - 20 > BigMessageX[0])
+            {
+                BigMessageX[0] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                BigMessageAlpha[0] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+
+                if (BigMessageAlpha[0] > 255.0f)
+                    BigMessageAlpha[0] = 255.0f;
+            }
+            else
+            {
+                BigMessageInUse[0] += CTimer::ms_fTimeStep;
+
+                if (BigMessageInUse[0] >= 120.0f)
+                {
+                    BigMessageInUse[0] = 120.0f;
+                    BigMessageAlpha[0] -= CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                }
+
+                if (BigMessageAlpha[0] <= 0.0f)
+                {
+                    BigMessageAlpha[0] = 0.0f;
+                    m_BigMessage[0][0] = 0;
+                }
+            }
+
+            CFont::PrintString(RsGlobal.screenWidth / 2, complete_y_position, m_BigMessage[0]);
+        }
+    }
+    else
+        BigMessageInUse[0] = 0.0f;
+}
+
+void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
+{
+    if (bBeforeFade == CTheScripts::bDrawOddJobTitleBeforeFade)
+    {
+        if (!m_BigMessage[1][0] && m_BigMessage[4][0])
+        {
+            CFont::SetBackground(false, false);
+            CFont::SetJustify(false);
+            CFont::SetScaleLang(HUD_X(0.6f), HUD_Y(1.35f));
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetProportional(true);
+            CFont::SetCentreSize(HUD_X(350.0f));
+            CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+            CFont::SetEdge(2);
+            CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+            CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_YELLOW));
+            CFont::PrintStringFromBottom(RsGlobal.screenWidth / 2, HUD_Y(140.0f), m_BigMessage[4]);
+        }
+    }
+
+    if (bBeforeFade)
+    {
+        if (m_BigMessage[6][0])
+        {
+            CFont::SetBackground(false, false);
+            CFont::SetJustify(false);
+            CFont::SetScaleLang(RsGlobal.screenWidth / 640.0f, HUD_Y(1.8f));
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetProportional(true);
+            CFont::SetCentreSize(HUD_X(500.0f));
+            CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+            CFont::SetEdge(2);
+            CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+            CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
+            CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(60.0f), m_BigMessage[6]);
+        }
+
+        if (m_BigMessage[3][0])
+        {
+            CFont::SetBackground(false, false);
+            CFont::SetJustify(false);
+            CFont::SetScaleLang(HUD_X(0.6f), HUD_Y(1.35f));
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetProportional(true);
+            CFont::SetCentreSize(HUD_X(500.0f));
+            CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+            CFont::SetEdge(2);
+            CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+            CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_YELLOW));
+            CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(155.0f), m_BigMessage[3]);
+        }
+
+        if (OddJob2OffTimer > 0.0f)
+            OddJob2OffTimer -= CTimer::GetTimeElapsedInMilliseconds();
+
+        if (m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f)
+        {
+            // the message slides in from the right, stays 1.5 s, slides out to the left and then rests 5 s
+            switch (OddJob2On)
+            {
+            case 0:
+                OddJob2XOffset = 380.0f;
+                OddJob2On = 1;
+                break;
+            case 1:
+                if (OddJob2XOffset > 2.0f)
+                {
+                    float MoveAmount = OddJob2XOffset / 6.0f;
+                    if (MoveAmount > 40.0f)
+                        MoveAmount = 40.0f;
+                    OddJob2XOffset -= MoveAmount;
+                }
+                else
+                {
+                    OddJob2On = 2;
+                    OddJob2Timer = 0;
+                }
+                break;
+            case 2:
+                OddJob2Timer += CTimer::GetTimeElapsedInMilliseconds();
+
+                if (OddJob2Timer > 1500)
+                    OddJob2On = 3;
+                break;
+            case 3:
+            {
+                float MoveAmount = OddJob2XOffset / 5.0f;
+                if (MoveAmount < 30.0f)
+                    MoveAmount = 30.0f;
+                OddJob2XOffset -= MoveAmount;
+
+                if (OddJob2XOffset < -380.0f)
+                {
+                    OddJob2On = 0;
+                    OddJob2OffTimer = 5000.0f;
+                }
+                break;
+            }
+            }
+
+            if (!m_BigMessage[1][0])
+            {
+                CFont::SetBackground(false, false);
+                CFont::SetScaleLang(HUD_X(0.6f), HUD_Y(1.35f));
+                CFont::SetOrientation(FO_CENTRE);
+                CFont::SetProportional(true);
+                CFont::SetCentreSize(HUD_X(500.0f));
+
+                CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+                CFont::SetEdge(2);
+                CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+                CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+                CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(217.0f), m_BigMessage[5]);
+            }
+        }
+    }
+}

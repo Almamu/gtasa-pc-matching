@@ -84,6 +84,10 @@ public:
     static CScriptsForBrains ScriptsForBrains;
     static Bool8 bDrawSubtitlesBeforeFade;
     static Bool8 bDisplayHud;
+    static Bool8 bDrawOddJobTitleBeforeFade;
+    static Bool8 bUseMessageFormatting;
+    static UInt16 MessageWidth;
+    static UInt16 MessageCentre;
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();

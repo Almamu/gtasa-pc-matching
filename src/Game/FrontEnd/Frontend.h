@@ -15,7 +15,9 @@ public:
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
     uint8 _pad34[0x3c - 0x34];  // 0x34: not declared yet
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784
-    uint8 _pad40[0x4b - 0x40];  // 0x40: not declared yet
+    uint8 _pad40[0x44 - 0x40];  // 0x40: not declared yet
+    bool8 m_field44;  // 0x44: CHud::DrawSubtitles shows subtitles in a cutscene only when it's set
+    uint8 _pad45[0x4b - 0x45];  // 0x45: not declared yet
     bool8 m_PrefsUseWideScreen;  // 0x4b
     uint8 _pad4c;  // 0x4c: not declared yet
     bool8 m_PrefsAutoRetune;  // 0x4d
