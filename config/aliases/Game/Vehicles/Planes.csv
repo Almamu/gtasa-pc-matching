@@ -1,6 +1,6 @@
 name,label
 ??1CAutomobile@@UAE@XZ,_ZN11CAutomobileD2Ev
-??3@YAXPAX@Z,_ZdaPv
+??_V@YAXPAX@Z,_ZdaPv
 ??3CVehicle@@SAXPAX@Z,_ZN8CVehicledlEPv
 ??_7CPlane@@6B@,_ZTV6CPlane
 ??_ECPlane@@UAEPAXI@Z,_ZN6CPlaneD0Ev
@@ -28,6 +28,7 @@ name,label
 ?GetDooorAngleOpenRatio@CAutomobile@@UBEMW4eDoors@@@Z,_ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
 ?GetHeightAboveRoad@CAutomobile@@UBEMXZ,_ZNK11CAutomobile18GetHeightAboveRoadEv
 ?GetNumContactWheels@CAutomobile@@UAEHXZ,_ZN11CAutomobile19GetNumContactWheelsEv
+?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?GetPlaneNumGuns@CVehicle@@QAEHXZ,_ZN8CVehicle15GetPlaneNumGunsEv
 ?GetRideAnimData@CVehicle@@UAEPAVCRideAnimData@@XZ,_ZN8CVehicle15GetRideAnimDataEv
 ?GetTowBarPos@CAutomobile@@UAE_NAAVCVector@@_NPAVCVehicle@@@Z,_ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle
@@ -50,6 +51,7 @@ name,label
 ?PreRender@CPlane@@UAEXXZ,_ZN6CPlane9PreRenderEv
 ?ProcessAI@CAutomobile@@UAE_NAAI@Z,_ZN11CAutomobile9ProcessAIERj
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
+?ProcessControl@CAutomobile@@UAEXXZ,_ZN11CAutomobile14ProcessControlEv
 ?ProcessControl@CPlane@@UAEXXZ,_ZN6CPlane14ProcessControlEv
 ?ProcessControlCollisionCheck@CAutomobile@@UAEX_N@Z,_ZN11CAutomobile28ProcessControlCollisionCheckEb
 ?ProcessControlInputs@CPlane@@UAEXE@Z,_ZN6CPlane20ProcessControlInputsEh
@@ -59,6 +61,7 @@ name,label
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
 ?ProcessShift@CPhysical@@UAEXXZ,_ZN9CPhysical12ProcessShiftEv
 ?ProcessSuspension@CAutomobile@@UAEXXZ,_ZN11CAutomobile17ProcessSuspensionEv
+?ProcessWeapons@CVehicle@@QAEXXZ,_ZN8CVehicle14ProcessWeaponsEv
 ?Remove@CPhysical@@UAEXXZ,_ZN9CPhysical6RemoveEv
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RemoveLighting@CVehicle@@UAEX_N@Z,_ZN8CVehicle14RemoveLightingEb
@@ -80,8 +83,10 @@ name,label
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?VehicleDamage@CPlane@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN6CPlane13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 __local_src_Game_Vehicles_Planes__unk_871900,unk_871900
 __local_src_Game_Vehicles_Planes__unk_871a78,unk_871a78
@@ -99,7 +104,10 @@ __local_src_Game_Vehicles_Planes__unk_871aa4,unk_871aa4
 __local_src_Game_Vehicles_Planes__unk_871aa8,unk_871aa8
 __local_src_Game_Vehicles_Planes__unk_871aac,unk_871aac
 __local_src_Game_Vehicles_Planes__unk_c1cafc,unk_c1cafc
+__real@3ca3d70a,unk_858b38
 __real@3f000000,unk_858b8c
+__real@40a00000,unk_858c80
 __real@42480000,unk_858b40
 __real@43480000,unk_858a48
 __real@44480000,fAircraftMaxHeight
+__real@c47a0000,unk_859948

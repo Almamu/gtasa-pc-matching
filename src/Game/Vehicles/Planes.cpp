@@ -1,12 +1,17 @@
+#include <new>
 #include "Planes.h"
 #include "Heli.h"
 #include "../Core/Camera.h"
+#include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
+#include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
 #include "../Maths/Vector2D.h"
+#include "../Peds/Ped.h"
 
 bool CPlane::GenPlane_Active = true;
 
@@ -64,6 +69,71 @@ CPlane::~CPlane()
     }
 
     m_VehicleAudioEntity.Terminate();
+}
+
+void CPlane::ProcessControl()
+{
+    if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == 512 || GetModelIndex() == 513))
+    {
+        int32 playerId = 0;
+        if (pDriver && pDriver->GetPedType() == 1)
+            playerId = 1;
+        CPad *pPad = CPad::GetPad(playerId);
+
+        if (pPad->ShockButtonRJustDown())
+            m_fxActive = !m_fxActive;
+    }
+
+    if (m_fxActive)
+    {
+        if (!m_nVehicleFlags.bEngineOn || m_nVehicleFlags.bIsDrowning || pDriver == NULL)
+            m_fxActive = false;
+    }
+
+    if (GetModelIndex() == 460)
+    {
+        for (int i = 0; i < 4; i++)
+            Damage.SetWheelStatus(i, 2);
+    }
+
+    CAutomobile::ProcessControl();
+
+    if (m_nStallCounter > 0)
+    {
+        m_VehicleAudioEntity.m_nStallCounter = m_nStallCounter;
+        m_nStallCounter = 0;
+    }
+    else
+        m_VehicleAudioEntity.m_nStallCounter = m_nStallCounter;
+
+    ProcessWeapons();
+
+    if (GetModelIndex() == 539)
+    {
+        for (int i = 0; i < 4; i++)
+            m_aWheelState[i] = 0;
+    }
+
+    if (m_fxSysFire)
+    {
+        m_fireTime += (int32)(-1000.0f * (CTimer::GetTimeStep() * 0.02f));
+
+        RwMatrix fireMat;
+        m_fxSysFire->GetCompositeMatrix(&fireMat);
+        RwV3d *pFirePos = &fireMat.pos;
+
+        CVector vel = -m_vecMoveSpeed * 5.0f;
+
+        FxPrtMult_c fxMults(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, 0.1f);
+        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.05f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+        if (m_fireTime <= 0 || m_nVehicleFlags.bIsDrowning)
+        {
+            m_fxSysFire->Kill();
+            m_fxSysFire = NULL;
+        }
+    }
 }
 
 void CPlane::Render()

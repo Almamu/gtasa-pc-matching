@@ -293,4 +293,5 @@ public:
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void DoDriveByShootings();
     int32 GetPlaneNumGuns();
+    void ProcessWeapons();
 };

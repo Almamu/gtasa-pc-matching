@@ -1,5 +1,6 @@
 label,base,offset
 _ZN6CPlane11SetGearDownEv,__placed_f6cac70,0
+_ZN6CPlane14ProcessControlEv,__placed_f6c9260,0
 _ZN6CPlane15IsAlreadyFlyingEv,__placed_f6cab90,0
 _ZN6CPlane18AreWeInNoPlaneZoneEv,__placed_f6ccaa0,0
 _ZN6CPlane18SetUpWheelColModelEP9CColModel,__placed_f6c9140,0
@@ -26,6 +27,18 @@ loc_6c91ec,__placed_f6c9160,140
 loc_6c91f8,__placed_f6c9160,152
 loc_6c9209,__placed_f6c9160,169
 loc_6c9229,__placed_f6c9160,201
+loc_6c927d,__placed_f6c9260,29
+loc_6c9297,__placed_f6c9260,55
+loc_6c92bf,__placed_f6c9260,95
+loc_6c92e5,__placed_f6c9260,133
+loc_6c92ec,__placed_f6c9260,140
+loc_6c9300,__placed_f6c9260,160
+loc_6c9311,__placed_f6c9260,177
+loc_6c9338,__placed_f6c9260,216
+loc_6c9346,__placed_f6c9260,230
+loc_6c936f,__placed_f6c9260,271
+loc_6c9476,__placed_f6c9260,534
+loc_6c948b,__placed_f6c9260,555
 loc_6cabfe,__placed_f6cabb0,78
 loc_6cad74,__placed_f6cacb0,196
 loc_6cadc8,__placed_f6cadb0,24
