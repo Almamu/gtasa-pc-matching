@@ -12,10 +12,10 @@ extern unk_858c7c:byte
 extern unk_86fc28:byte
 extern unk_86fc2c:byte
 extern unk_86fc30:byte
-public CTaskComplexGangHasslePed__m20
+public _ZN18CTaskGangHasslePed17CreateNextSubTaskEP4CPed
 public loc_66436a
 .text segment byte public use32 'CODE'
-CTaskComplexGangHasslePed__m20:
+_ZN18CTaskGangHasslePed17CreateNextSubTaskEP4CPed:
 push -1
 push offset _eh_handler_6642c0
 mov eax, dword ptr fs:[0]

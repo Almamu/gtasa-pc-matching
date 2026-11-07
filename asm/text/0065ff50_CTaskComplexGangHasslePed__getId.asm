@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CTaskComplexGangHasslePed__getId
+public _ZNK18CTaskGangHasslePed11GetTaskTypeEv
 .text segment byte public use32 'CODE'
-CTaskComplexGangHasslePed__getId:
+_ZNK18CTaskGangHasslePed11GetTaskTypeEv:
 mov eax, 04BCh
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

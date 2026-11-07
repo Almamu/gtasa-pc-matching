@@ -26,7 +26,7 @@ extern sub_65e7f0:near
 extern sub_65e860:near
 extern unk_858b14:byte
 extern unk_859000:byte
-public CTaskComplexGangHasslePed__m28
+public _ZN18CTaskGangHasslePed14ControlSubTaskEP4CPed
 public loc_660014
 public loc_660034
 public loc_6600a6
@@ -44,7 +44,7 @@ public loc_660239
 public loc_660243
 public loc_660250
 .text segment byte public use32 'CODE'
-CTaskComplexGangHasslePed__m28:
+_ZN18CTaskGangHasslePed14ControlSubTaskEP4CPed:
 push -1
 push offset _eh_handler_65ffe0
 mov eax, dword ptr fs:[0]

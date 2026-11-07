@@ -6,10 +6,10 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CTaskComplexGangHasslePed__ctor:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_6620d0:near
-public CTaskComplexGangHasslePed__clone
+public _ZNK18CTaskGangHasslePed5CloneEv
 public loc_66212a
 .text segment byte public use32 'CODE'
-CTaskComplexGangHasslePed__clone:
+_ZNK18CTaskGangHasslePed5CloneEv:
 push -1
 push offset _eh_handler_6620d0
 mov eax, dword ptr fs:[0]

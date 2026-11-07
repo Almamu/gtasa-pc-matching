@@ -1,0 +1,16 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+65f330,src/Game/Task/TaskGangs.cpp,?SetTargetPos@CTaskSimpleGoToPointFine@@QAEXVCVector@@@Z,matching,112,90,,,,
+65f3a0,src/Game/Task/TaskGangs.cpp,?SetMoveRatio@CTaskSimpleGoToPointFine@@QAEXM@Z,matching,16,90,,,,
+65f3b0,src/Game/Task/TaskGangs.cpp,??0CTaskComplexTrackEntity@@QAE@PAVCEntity@@VCVector@@EHMME@Z,matching,160,90,844440,32,cc,844440
+65f450,src/Game/Task/TaskGangs.cpp,?GetTaskType@CTaskComplexTrackEntity@@UBEHXZ,matching,16,90,,,,
+65f460,src/Game/Task/TaskGangs.cpp,??1CTaskComplexTrackEntity@@UAE@XZ,matching,96,90,844460,32,cc,844460
+65f4c0,src/Game/Task/TaskGangs.cpp,?MakeAbortable@CTaskComplexTrackEntity@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
+65f4e0,src/Game/Task/TaskGangs.cpp,?Clone@CTaskComplexTrackEntity@@UBEPAVCTask@@XZ,matching,176,90,844480,32,cc,844480
+65f590,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@CTaskComplexTrackEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,8444a0,48,cc,8444a0
+65f700,src/Game/Task/TaskGangs.cpp,?CreateFirstSubTask@CTaskComplexTrackEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,96,90,,,,
+65f760,src/Game/Task/TaskGangs.cpp,?SetOffsetPos@CTaskComplexTrackEntity@@QAEXVCVector@@@Z,matching,32,90,,,,
+65f780,src/Game/Task/TaskGangs.cpp,?CalcTargetPos@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z,nonmatching,432,90,,,,
+65f930,src/Game/Task/TaskGangs.cpp,?CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z,matching,384,90,,,,
+65fab0,src/Game/Task/TaskGangs.cpp,?GetDistToTargetSq@CTaskComplexTrackEntity@@QAEMXZ,matching,16,90,,,,
+663620,src/Game/Task/TaskGangs.cpp,??_GCTaskComplexTrackEntity@@UAEPAXI@Z,matching,32,90,,,,
+663640,src/Game/Task/TaskGangs.cpp,?ControlSubTask@CTaskComplexTrackEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
