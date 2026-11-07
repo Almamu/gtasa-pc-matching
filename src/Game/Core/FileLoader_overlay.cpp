@@ -1,9 +1,16 @@
 #include "FileLoader.h"
 #include "Debug.h"
-#include "../Audio/audiozones.h"
+#include "Entity.h"
+#include "FileMgr.h"
+#include "KeyGen.h"
+#include "World.h"
 #include "zones.h"
+#include "../Audio/audiozones.h"
+#include "../Collision/ColAccel.h"
+#include "../Collision/ColStore.h"
 #include "../Collision/TempColModels.h"
 #include "../Control/garages.h"
+#include "../Control/pickups.h"
 #include "../Control/stuntjump.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
@@ -15,6 +22,12 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include <stdio.h>
 #include <string.h>
+
+typedef struct
+{
+    char tag[4];
+    int32 size;
+} ColTag;
 
 // defined in FileLoader.cpp
 void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
@@ -416,6 +429,171 @@ void CFileLoader::LoadCarGenerator(const char *pLine, int32 level)
         LoadCarGenerator(&carGen, level);
 }
 
+void CFileLoader::LoadPickup(const char *pLine)
+{
+    float x, y, z;
+    int32 type;
+
+    if (sscanf(pLine, "%d %f %f %f", &type, &x, &y, &z) != 4)
+        return;
+
+    CVector vecSetPos(x, y, z);
+    int32 iModeID = -1;
+
+    switch (type)
+    {
+    case 0:
+        break;
+    case 4:
+        iModeID = 331;
+        break;
+    case 5:
+        iModeID = 334;
+        break;
+    case 6:
+        iModeID = 335;
+        break;
+    case 9:
+        iModeID = 333;
+        break;
+    case 10:
+        iModeID = 336;
+        break;
+    case 11:
+        iModeID = 337;
+        break;
+    case 12:
+        iModeID = 338;
+        break;
+    case 13:
+        iModeID = 339;
+        break;
+    case 14:
+        iModeID = 341;
+        break;
+    case 15:
+        iModeID = 344;
+        break;
+    case 16:
+        iModeID = 342;
+        break;
+    case 17:
+        iModeID = 363;
+        break;
+    case 18:
+        iModeID = 346;
+        break;
+    case 19:
+        iModeID = 347;
+        break;
+    case 20:
+        iModeID = 348;
+        break;
+    case 21:
+        iModeID = 349;
+        break;
+    case 22:
+        iModeID = 351;
+        break;
+    case 23:
+        iModeID = 372;
+        break;
+    case 24:
+        iModeID = 352;
+        break;
+    case 25:
+        iModeID = 353;
+        break;
+    case 26:
+        iModeID = 355;
+        break;
+    case 27:
+        iModeID = 356;
+        break;
+    case 28:
+        iModeID = 357;
+        break;
+    case 29:
+        iModeID = 358;
+        break;
+    case 31:
+        iModeID = 361;
+        break;
+    case 32:
+        iModeID = 362;
+        break;
+    case 33:
+        iModeID = 321;
+        break;
+    case 34:
+        iModeID = 322;
+        break;
+    case 35:
+        iModeID = 323;
+        break;
+    case 36:
+        iModeID = 324;
+        break;
+    case 37:
+        iModeID = 325;
+        break;
+    case 38:
+        iModeID = 326;
+        break;
+    case 39:
+        iModeID = 327;
+        break;
+    case 40:
+        iModeID = 328;
+        break;
+    case 41:
+        iModeID = 330;
+        break;
+    case 43:
+        iModeID = 343;
+        break;
+    case 44:
+        iModeID = 362;
+        break;
+    case 45:
+        iModeID = 351;
+        break;
+    case 46:
+        iModeID = 359;
+        break;
+    case 47:
+        iModeID = 360;
+        break;
+    case 48:
+        iModeID = 364;
+        break;
+    case 49:
+        iModeID = 365;
+        break;
+    case 50:
+        iModeID = 366;
+        break;
+    case 51:
+        iModeID = 367;
+        break;
+    case 52:
+        iModeID = 368;
+        break;
+    case 53:
+        iModeID = 369;
+        break;
+    case 54:
+        iModeID = 370;
+        break;
+    case 55:
+        iModeID = 371;
+        break;
+    }
+
+    if (iModeID != -1)
+        CPickups::GenerateNewOne(vecSetPos, iModeID, PICKUP_ON_STREET, 0, 0, false, NULL);
+}
+
 void CFileLoader::LoadZone(const char *pLine)
 {
     char name[21];
@@ -491,5 +669,225 @@ void CFileLoader::LoadAudioZone(const char *pLine)
     {
         sscanf(pLine, "%s %d %d %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &Range);
         CAudioZones::RegisterAudioSphere(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, Range);
+    }
+}
+
+// iCollType below: the version of a collision file's record, from its tag
+enum
+{
+    COLLTYPE1,
+    COLLTYPE2,
+    COLLTYPE3,
+};
+
+void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
+{
+    static uint8 tempBuffer[32768];
+    ColTag tag;
+    int32 fileId;
+    CBaseModelInfo *pModel;
+    char colModelName[24];
+    int32 iCollType;
+    CColModel *pColModel;
+
+    fileId = CFileMgr::OpenFile(pFilename, "rb");
+
+    while (CFileMgr::Read(fileId, (char *)&tag, sizeof(ColTag)))
+    {
+        switch (*(uint32 *)tag.tag)
+        {
+        case 0x4c4c4f43:  // "COLL"
+            iCollType = COLLTYPE1;
+            break;
+        case 0x324c4f43:  // "COL2"
+            iCollType = COLLTYPE2;
+            break;
+        case 0x334c4f43:  // "COL3"
+            iCollType = COLLTYPE3;
+            break;
+        }
+
+        CFileMgr::Read(fileId, colModelName, 24);
+        CFileMgr::Read(fileId, (char *)tempBuffer, tag.size - 24);
+
+        pModel = CModelInfo::GetModelInfo(colModelName, NULL);
+        if (pModel && pModel->DoesItOwnTheColModel())
+        {
+            // the new CColModel goes into an inner pColModel, so the outer one keeps what it had (as in Android)
+            if (pModel->HasColModel())
+                pColModel = &pModel->GetColModel();
+            else
+            {
+                CColModel *pColModel = new CColModel;
+                pModel->SetColModel(pColModel, true);
+            }
+
+            switch (iCollType)
+            {
+            case COLLTYPE1:
+                LoadCollisionModel(tempBuffer, *pColModel, colModelName);
+                break;
+            case COLLTYPE2:
+                LoadCollisionModelVer2(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                break;
+            case COLLTYPE3:
+                LoadCollisionModelVer3(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                break;
+            }
+
+            pColModel->SetLevel(level);
+        }
+    }
+
+    CFileMgr::CloseFile(fileId);
+}
+
+bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 level)
+{
+    ColTag tag;
+    CBaseModelInfo *pModel = NULL;
+    char colModelName[24];
+    int32 index;
+    int32 iCollType;
+
+    while (size > 8)
+    {
+        tag = *(ColTag *)pBuffer;
+        pBuffer += sizeof(ColTag);
+        size -= sizeof(ColTag);
+
+        switch (*(uint32 *)tag.tag)
+        {
+        case 0x4c4c4f43:  // "COLL"
+            iCollType = COLLTYPE1;
+            break;
+        case 0x324c4f43:  // "COL2"
+            iCollType = COLLTYPE2;
+            break;
+        case 0x334c4f43:  // "COL3"
+            iCollType = COLLTYPE3;
+            break;
+        default:
+            return true;
+        }
+
+        memcpy(colModelName, pBuffer, 22);
+        pBuffer += 22;
+        index = *(uint16 *)pBuffer;
+        pBuffer += 2;
+        size -= 24;
+
+        if (index < NUM_MODEL_INFOS)
+            pModel = CModelInfo::GetModelInfo(index);
+
+        if (pModel == NULL || pModel->GetHashKey() != CKeyGen::GetUppercaseKey(colModelName))
+            pModel = CModelInfo::GetModelInfo(colModelName, &index);
+
+        if (pModel)
+        {
+            CColStore::IncludeModelIndex(level, index);
+
+            if (pModel->DoesItOwnTheColModel())
+            {
+                CColModel *pColModel = new CColModel;
+
+                switch (iCollType)
+                {
+                case COLLTYPE1:
+                    LoadCollisionModel(pBuffer, *pColModel, colModelName);
+                    break;
+                case COLLTYPE2:
+                    LoadCollisionModelVer2(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                case COLLTYPE3:
+                    LoadCollisionModelVer3(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                }
+
+                pColModel->SetLevel(level);
+                pModel->SetColModel(pColModel, true);
+                CColAccel::addCacheCol(index, *pColModel);
+            }
+        }
+
+        pBuffer += tag.size - 24;
+        size -= tag.size - 24;
+    }
+
+    return true;
+}
+
+static int32 gNumLoadedBuildings;
+static CEntity *gpLoadedBuildings[4096];
+
+static void AddBuildingInstancesToWorld(uint32 extra)
+{
+    int32 i;
+    CEntity *pEntity;
+    CEntity *pLod;
+
+    // an instance's LOD index counts this file's instances
+    for (i = 0; i < gNumLoadedBuildings; i++)
+    {
+        pEntity = gpLoadedBuildings[i];
+        if (pEntity->GetLodIndex() != -1)
+        {
+            pEntity->SetLod(gpLoadedBuildings[pEntity->GetLodIndex()]);
+            pEntity->GetLod()->AddLodChild();
+        }
+        else
+            pEntity->SetLod(NULL);
+    }
+
+    // extra: the related IPLs' instances SetupRelatedIpls put after this file's
+    for (i = 0; i < gNumLoadedBuildings + extra; i++)
+    {
+        if (!CColAccel::isCacheLoading() || i < gNumLoadedBuildings)
+        {
+            if (i >= gNumLoadedBuildings)
+                CColAccel::addIPLEntity(gpLoadedBuildings, gNumLoadedBuildings, i);
+
+            pEntity = gpLoadedBuildings[i];
+
+            if (pEntity->GetNumLodChildren() > 0 ||
+                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
+                pEntity->SetupBigBuilding();
+
+            pLod = pEntity->GetLod();
+            if (pLod)
+            {
+                CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+                CBaseModelInfo *pLodModelInfo = CModelInfo::GetModelInfo(pLod->GetModelIndex());
+
+                // a LOD standing for one building takes on its water flag and its collision
+                if (pLod->GetNumLodChildren() == 1)
+                {
+                    if (pEntity->m_nFlags.bUnderwater)
+                        pLod->m_nFlags.bUnderwater = true;
+
+                    if (pModelInfo->HasColModel() &&
+                        (!pLodModelInfo->HasColModel() || &pLodModelInfo->GetColModel() != &pModelInfo->GetColModel()))
+                    {
+                        pLodModelInfo->DeleteCollisionModel();
+                        pLodModelInfo->SetColModel(&pModelInfo->GetColModel(), false);
+                    }
+                }
+                else if (pModelInfo->GetIsLod())
+                    pModelInfo->SetLodDistance(400.0f);
+                else
+                {
+                    pLod->RemoveLodChild();
+                    pEntity->SetLod(NULL);
+                }
+            }
+        }
+    }
+
+    CColAccel::cacheIPLSection(gpLoadedBuildings, gNumLoadedBuildings);
+
+    for (i = 0; i < gNumLoadedBuildings; i++)
+    {
+        pEntity = gpLoadedBuildings[i];
+        CWorld::Add(pEntity);
     }
 }

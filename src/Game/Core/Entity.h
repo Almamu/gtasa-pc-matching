@@ -206,6 +206,7 @@ public:
     int32 GetLodIndex() { return (int32)m_pLod; }
     void SetLodIndex(int32 index) { m_pLod = (CEntity *)index; }
     void AddLodChild() { numLodChildren++; }
+    void RemoveLodChild() { numLodChildren--; }
     void GetBoundCentre(CVector &centre) const;
     CVector GetBoundCentre() const;
     bool IsEntityOccluded();
@@ -216,4 +217,5 @@ public:
     bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
     void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
     bool CanLodChildRender() { return numLodChildrenRendered != -128; }
+    void SetupBigBuilding();
 };

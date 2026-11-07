@@ -1,4 +1,6 @@
 name,label
+??3CColModel@@SAXPAX@Z,_ZN9CColModeldlEPv
+??_C@_02JDPG@rb?$AA@,mode
 ??_C@_04MLLLIHIP@null?$AA@,aNull
 ??_C@_08DJDJLEPK@?$CFd?5?$CFs?5?$CFs?$AA@,aDSS
 ??_C@_08OLPJPPGI@?$CFd?5?$CFd?5?$CFs?$AA@,aDDS_0
@@ -22,6 +24,7 @@ name,label
 ??_C@_0CK@NNGGBDDM@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFf@,aFFFFFFFFFDFFFF
 ??_C@_0DA@BEKBPING@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,aFFFFFFFFFFFFFF
 ??_C@_0L@OKBLGMCB@Loading?5?$CFs?$AA@,aLoadingS
+??_C@_0M@FGLHNFCC@?$CFd?5?$CFf?5?$CFf?5?$CFf?$AA@,aDFFF
 ??_C@_0M@PINKJABN@?$CFd?5?$CFs?5?$CFs?5?$CFd?$AA@,aDSSD
 ??_C@_0P@OGFMFHPN@?$CFd?5?$CFs?5?$CFs?5?$CFf?5?$CFd?$AA@,aDSSFD
 ?AddAtomicModel@CModelInfo@@SAPAVCAtomicModelInfo@@H@Z,_ZN10CModelInfo14AddAtomicModelEi
@@ -29,7 +32,9 @@ name,label
 ?AddDamageAtomicModel@CModelInfo@@SAPAVCDamageAtomicModelInfo@@H@Z,_ZN10CModelInfo20AddDamageAtomicModelEi
 ?AddTimeModel@CModelInfo@@SAPAVCTimeModelInfo@@H@Z,_ZN10CModelInfo12AddTimeModelEi
 ?AddWeaponModel@CModelInfo@@SAPAVCWeaponModelInfo@@H@Z,_ZN10CModelInfo14AddWeaponModelEi
+?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
 ?GetFrameNodeName@@YAPBDPAURwFrame@@@Z,_Z16GetFrameNodeNameP7RwFrame
+?IncludeModelIndex@CColStore@@SAXHH@Z,_ZN9CColStore17IncludeModelIndexEii
 ?LoadCarGenerator@CFileLoader@@SAXPAVCFileCarGenerator@@H@Z,_ZN11CFileLoader16LoadCarGeneratorEP17CFileCarGeneratori
 ?gString@@3PADA,gString
 ?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
@@ -41,6 +46,7 @@ _RpClumpStreamRead,_Z17RpClumpStreamReadP8RwStream
 _RwStreamFindChunk,_Z17RwStreamFindChunkP8RwStreamjPjS1_
 _RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
 _RwTexDictionaryStreamWrite,_Z26RwTexDictionaryStreamWritePK15RwTexDictionaryP8RwStream
+__local_src_Game_Core_FileLoader_overlay_?tempBuffer@?1??LoadCollisionFile@CFileLoader@@SAXPBDE@Z@4PAEA,_colfileReadBuffer
 __real@3f000000,unk_858b8c
 __real@40800000,unk_858b90
 _sprintf,sprintf
