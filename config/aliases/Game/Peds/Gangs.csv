@@ -1,0 +1,10 @@
+name,label
+?CurrentWorldZone@CPopulation@@2HA,CPopulation__CurrentWorldZone
+?FindSequenceElement@CCarCtrl@@SAHH@Z,_ZN8CCarCtrl19FindSequenceElementEi
+?Gang@CGangs@@2PAVCGangInfo@@A,_ZN6CGangs4GangE
+?GangAttackWithCops@CGangs@@2PA_NA,_ZN6CGangs18GangAttackWithCopsE
+?InitSequence@CCarCtrl@@SAXH@Z,_ZN8CCarCtrl12InitSequenceEi
+?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
+?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
+?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
+?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE

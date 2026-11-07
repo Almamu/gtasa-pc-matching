@@ -2,13 +2,33 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Event/EventGroup.h"
+#include "../Task/TaskManager.h"
 
-class CEntity;
+class CPed;
 
 class CPedIntelligence
 {
-    uint8 _pad00[0x130];  // 0x00: not declared yet
-    CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
+    CPed *m_pPed;
+    CTaskManager m_taskManager;
+    uint8 _pad34[0x34];  // 0x34: m_eventHandler, not declared yet
+    CEventGroup m_eventGroup;
+    uint8 _pad69[0x130 - 0x69];  // 0x69: not declared yet
+    class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
 public:
-    CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
+    CTask *GetTaskEventResponse() const
+    {
+        CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
+        if (p == NULL)
+            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
+        if (p == NULL)
+            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
+        return p;
+    }
+    CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
+    CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
+    CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

@@ -1,0 +1,4 @@
+name,label
+?GetWeaponInfo@CWeaponInfo@@SAPAV1@W4eWeaponType@@C@Z,_ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+__local_src_Game_Weapons_BulletInfo__gaBulletInfo,unk_c88740

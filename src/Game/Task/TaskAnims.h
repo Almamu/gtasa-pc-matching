@@ -3,6 +3,12 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 
+class CAnimNameDescriptor
+{
+    char m_animName[24];
+    char m_animGroupName[16];
+};
+
 class CDefaultAnimCallback
 {
 public:

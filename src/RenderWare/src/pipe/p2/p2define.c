@@ -5,10 +5,10 @@
 
 #include "../../plcore/baerr.h"
 
-/* FAKEMATCH (#404): gMemoryLimits and _NodeClone are static in Android (and in the SDK's p2define.obj); the tools can't
- * handle static here yet */
-P2MemoryLimits gMemoryLimits;
+static P2MemoryLimits gMemoryLimits;
 
+/* FAKEMATCH (#458): static in Android and the SDK's p2define.obj. cl gives a static function that's only called directly a
+ * register convention of its own, where the original and the asm still calling it pass everything on the stack */
 RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);
 
 #ifdef NONMATCHING

@@ -1,0 +1,10 @@
+name,label
+?Get_Just_Switched_Status@CCamera@@QAEEXZ,dummy_50AE10
+?TheCamera@@3VCCamera@@A,TheCamera
+__real@00000000,fZero
+__real@3f800000,fOne
+__real@408f400000000000,unk_85a318
+__real@420c0000,unk_85f070
+__real@43aa0000,unk_85f074
+__real@4f800000,unk_858c54
+__real@c20c0000,unk_85f06c
