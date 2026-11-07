@@ -1,0 +1,159 @@
+#include "pcsave.h"
+#include "GenericGameStorage.h"
+#include "../Core/FileMgr.h"
+#include "../Renderer/font.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
+#include <stdio.h>
+#include <string.h>
+
+// not in Android: PC calls it where Android calls CFileMgr::SetDirMyDocuments (asm label InitUserDirectories)
+char *InitUserDirectories();
+
+C_PcSave PcSaveHelper;
+// in .bss here, where Android initialises it to "GTASAsf"
+char DefaultPCSaveFileName[260];
+char TopLineEmptyFile[27] = "THIS FILE IS NOT VALID YET";
+
+void C_PcSave::SetSaveDirectory(const char *pDirName)
+{
+    sprintf(DefaultPCSaveFileName, "%s\\%s", pDirName, "GTASAsf");
+}
+
+Int8 C_PcSave::SaveSlot(int8 SlotNum)
+{
+    CGenericGameStorage::MakeValidSaveName(SlotNum);
+    PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
+    InitUserDirectories();
+    CGenericGameStorage::DoGameSpecificStuffBeforeSave();
+
+    if (CGenericGameStorage::GenericSave(0))
+        return NO_ERR_SUCCESS;
+
+    return SAVE_NOT_SUCCESS_WRITE_ERR;
+}
+
+void C_PcSave::GenerateGameFilename(int SlotIndex, char *pString)
+{
+    sprintf(pString, "%s%i%s", DefaultPCSaveFileName, SlotIndex + 1, ".b");
+}
+
+bool C_PcSave::DeleteSlot(int8 SlotNumber)
+{
+    PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
+
+    char FileToUse[260];
+    int32 FileHandle;
+
+    sprintf(FileToUse, "%s%i.b", DefaultPCSaveFileName, SlotNumber + 1);
+
+    DeleteFileA(FileToUse);
+
+    FileHandle = CFileMgr::OpenFile(FileToUse, "rb");
+    if (FileHandle)
+    {
+        CFileMgr::CloseFile(FileHandle);
+        return false;
+    }
+
+    return true;
+}
+
+// the file's out-of-line copies of GetSlot and GetSlotFileNamePC (619020, 619030) show it used both, but not where:
+// they're used here for every ms_Slots and ms_SlotFileName access, which compiles the same as the arrays
+void C_PcSave::PopulateSlotInfo()
+{
+    char FileToOpen[260];
+    char SaveDateTime[70];
+    int SlotIndex;
+    int32 FileHandle;
+    char *MonthName = NULL;
+    CSimpleVariablesSaveStructure slotData;
+
+    PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
+
+    for (SlotIndex = 0; SlotIndex < 8; SlotIndex++)
+    {
+        CGenericGameStorage::GetSlot(SlotIndex) = SLOT_FREE;
+        CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[0] = 0;
+        CGenericGameStorage::ms_SlotSaveDate[SlotIndex][0] = 0;
+    }
+
+    for (SlotIndex = 0; SlotIndex < 8; SlotIndex++)
+    {
+        GenerateGameFilename(SlotIndex, FileToOpen);
+
+        FileHandle = CFileMgr::OpenFile(FileToOpen, "rb");
+
+        if (FileHandle)
+        {
+            // past the first block's tag ("BLOCK")
+            CFileMgr::Seek(FileHandle, 5, 0);
+            CFileMgr::Read(FileHandle, (char *)&slotData, sizeof(slotData));
+            if (strncmp((char *)slotData.m_MissionName, TopLineEmptyFile, 26) != 0)
+            {
+                CGenericGameStorage::GetSlot(SlotIndex) = SLOT_FILLED;
+                memcpy(CGenericGameStorage::GetSlotFileNamePC(SlotIndex), slotData.m_MissionName, 24 * sizeof(GxtChar));
+                CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[24] = 0;
+            }
+            CFileMgr::CloseFile(FileHandle);
+        }
+
+        if (CGenericGameStorage::GetSlot(SlotIndex) == SLOT_FILLED)
+        {
+            if (!CGenericGameStorage::CheckDataNotCorrupt(SlotIndex, FileToOpen))
+            {
+                // FAKEMATCH (#568): the original calls Get before pushing any argument, which Android's nested call doesn't
+                char *pCorruptText = TheText.Get("FEC_SLC");
+                CMessages::InsertNumberInString(pCorruptText, SlotIndex + 1, -1, -1, -1, -1, -1,
+                                                CGenericGameStorage::GetSlotFileNamePC(SlotIndex));
+            }
+            else
+            {
+                SYSTEMTIME SaveTime = slotData.unk11E;
+                switch (SaveTime.wMonth)
+                {
+                case 1:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH1"));
+                    break;
+                case 2:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH2"));
+                    break;
+                case 3:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH3"));
+                    break;
+                case 4:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH4"));
+                    break;
+                case 5:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH5"));
+                    break;
+                case 6:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH6"));
+                    break;
+                case 7:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH7"));
+                    break;
+                case 8:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH8"));
+                    break;
+                case 9:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH9"));
+                    break;
+                case 10:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH10"));
+                    break;
+                case 11:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH11"));
+                    break;
+                case 12:
+                    MonthName = GxtCharToAsciiForSaveLoad(TheText.Get("MONTH12"));
+                    break;
+                }
+                sprintf(SaveDateTime, "%02d %s %04d %02d:%02d:%02d", SaveTime.wDay, MonthName, SaveTime.wYear,
+                        SaveTime.wHour, SaveTime.wMinute, SaveTime.wSecond);
+                AsciiToGxtChar(SaveDateTime, CGenericGameStorage::ms_SlotSaveDate[SlotIndex]);
+            }
+        }
+    }
+}
