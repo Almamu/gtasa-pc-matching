@@ -43,11 +43,12 @@ public:
     static void Add(CEntity *pEntity);
     static float FindGroundZForCoord(float x, float y);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
+    static uint32 ms_iProcessLineNumCrossings;
+    static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
+                                           bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
+                                           bool bSeeThroughStuff);
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
-    static CEntity *TestSphereAgainstWorld(CVector vecCentre, float fRadius, CEntity *pIgnoreEntity,
-                                           bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                           bool bCheckObjects, bool bCheckDummies, bool bSeeThroughCheck);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
 };

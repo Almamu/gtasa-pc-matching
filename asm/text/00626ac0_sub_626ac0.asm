@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskSimpleFightCtrl@@QAE@PAVCEntity@@II@Z:near
 extern ??0CTaskSimplePause@@QAE@H@Z:near
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern CTaskComplexMoveSeekEntity__ctor:near
 extern CTaskSimpleShakeFist__ctor:near
 extern _ZN20CTaskComplexSequence7AddTaskEP5CTask:near
@@ -163,7 +163,7 @@ mov edx, dword ptr [esp + 03Ch]
 push edx
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 034h], 1
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 or ebx, 0FFFFFFFFh
 lea ecx, [esp + 8]
 mov dword ptr [esp + 030h], ebx

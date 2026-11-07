@@ -38,6 +38,7 @@ class CScriptsForBrains
 {
 public:
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
+    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
 };
 
 struct intro_text_line

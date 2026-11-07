@@ -63,9 +63,11 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
+    static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
+    static void StreamPedsForInterior(Int32 InteriorType);
+    static Int32 FindMIPedSlotForInterior(Int32 Slot);
     static void SetModelIsDeletable(int32 index);
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
-    static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
     static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
@@ -80,6 +82,8 @@ public:
     static void RemoveCurrentZonesModels();
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();
+    static void StreamPedsIntoRandomSlots(Int32 *pMI);
+    static void RemoveDodgyPedsFromRandomSlots();
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
     static Int32 ms_NextPedToLoadFromGroup[18];
     static Int32 ms_pedsLoaded[8];

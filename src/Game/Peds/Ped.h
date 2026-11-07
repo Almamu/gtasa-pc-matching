@@ -281,7 +281,8 @@ public:
     class CFire *m_pFire;  // 0x730
     uint8 _pad734[0x20];  // 0x734: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x3b];  // 0x755: not declared yet
+    uint8 _pad755[0x37];  // 0x755: not declared yet
+    class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
 
@@ -323,6 +324,8 @@ public:
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
+    void SetCharCreatedBy(const UInt8 a);
+    CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);

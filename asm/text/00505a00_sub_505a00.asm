@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPlaceable__getRightVector:near
+extern _ZNK10CPlaceable8GetRightEv:near
 extern CPlaceable__getTopVector:near
 extern CVector__Magnitude:near
 extern CVector__Scale:near
@@ -324,7 +324,7 @@ loc_505c5e:
 lea edx, [esp + 050h]
 push edx
 mov ecx, offset TheCamera
-call near ptr CPlaceable__getRightVector
+call near ptr _ZNK10CPlaceable8GetRightEv
 lea ecx, [esp + 050h]
 call near ptr _ZN7CVector9NormaliseEv
 fld dword ptr [esp + 050h]

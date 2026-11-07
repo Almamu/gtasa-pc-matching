@@ -122,6 +122,7 @@ public:
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
+    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7
@@ -185,7 +186,6 @@ public:
     void ResolveReferences();
     void PruneReferences();
     float GetDistanceFromCentreOfMassToBaseOfModel();
-    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
     void GetBoundCentre(CVector &centre) const;

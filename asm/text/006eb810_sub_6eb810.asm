@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern TheCamera:byte
 extern _ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_:near
 extern sub_6e5280:near
@@ -69,7 +69,7 @@ mov ecx, dword ptr [esp + 03Ch]
 push ecx
 push edx
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 jne short loc_6eb8dc
 mov al, byte ptr ds:[unk_b6f998]
@@ -81,7 +81,7 @@ push eax
 lea ecx, [esp + 01Ch]
 push ecx
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je near ptr loc_6ebeb3
 loc_6eb8dc:

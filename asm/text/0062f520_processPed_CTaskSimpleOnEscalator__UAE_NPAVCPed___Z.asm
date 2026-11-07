@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern MI_ESCALATORSTEP:byte
 extern MI_ESCALATORSTEP8:byte
 extern _ZN8CGeneral16LimitRadianAngleEf:near
@@ -16,7 +16,7 @@ public loc_62f57d
 push esi
 mov esi, dword ptr [esp + 8]
 push esi
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 mov eax, dword ptr [esi + 0584h]
 test eax, eax
 je short loc_62f57d

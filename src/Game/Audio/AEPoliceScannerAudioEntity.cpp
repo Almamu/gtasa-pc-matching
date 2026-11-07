@@ -1,6 +1,3 @@
-// FAKEMATCH (#693): Timer.h first and AEVehicleAudioEntity.h last, for the registers of FinishedPlayingScannerDialogue, which
-// follow the declarations before it
-#include "../Core/Timer.h"
 #include "AEPoliceScannerAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
@@ -8,6 +5,7 @@
 #include "AEVehicleAudioEntity.h"
 #include "AudioEngine.h"
 #include "../Core/Camera.h"
+#include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"

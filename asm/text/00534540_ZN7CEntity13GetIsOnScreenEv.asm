@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:near
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern TheCamera:byte
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern unk_b6f998:byte
@@ -38,7 +38,7 @@ lea edx, [esp + 010h]
 mov dword ptr [esp + 0Ch], ecx
 push edx
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je short loc_53459b
 mov al, 1
@@ -54,7 +54,7 @@ push esi
 lea eax, [esp + 010h]
 push eax
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 pop esi
 add esp, 010h
 ret

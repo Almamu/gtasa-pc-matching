@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _eh_handler_672e80:near
 extern fZero:byte
@@ -67,7 +67,7 @@ mov dword ptr [esp + 03Ch], edi
 mov edi, dword ptr [esp + 044h]
 push edi
 lea ecx, [esp + 018h]
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 lea ecx, [esp + 014h]
 mov dword ptr [esp + 03Ch], 0FFFFFFFFh
 call near ptr ??1CTaskSimpleStandStill@@UAE@XZ

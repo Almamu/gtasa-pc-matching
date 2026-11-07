@@ -60,8 +60,28 @@ public:
     static void FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleUseGun
+enum eGunCommand
 {
+    GCOMMAND_NONE,
+    GCOMMAND_AIM,
+    GCOMMAND_FIRE,
+    GCOMMAND_FIREBURST,
+    GCOMMAND_RELOAD,
+    GCOMMAND_PISTOLWHIP,
+    GCOMMAND_END_LEISURE,
+    GCOMMAND_END_NOW,
+};
+
+class CTaskSimpleUseGun : public CTaskSimple
+{
+    uint8 _pad08[0x3c - 8];
 public:
+    CTaskSimpleUseGun(CEntity *, CVector, int8, int16, bool8);
+    virtual ~CTaskSimpleUseGun();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
