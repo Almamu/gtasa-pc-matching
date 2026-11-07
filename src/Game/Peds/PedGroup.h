@@ -45,7 +45,7 @@ public:
     bool IsLeader(const CPed *pPed) const;
 };
 
-// 0x14 bytes, the stride of CPedGroupIntelligence's arrays
+// 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's (Android has it in PedAttractor.h)
 class CPedTaskPair
 {
 public:
@@ -54,6 +54,23 @@ public:
     int m_iSlot;
     int m_matchID;
     bool m_bUsedTask;
+    CPedTaskPair()
+        : m_pPed(NULL),
+          m_pTask(NULL),
+          m_iSlot(-1),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    CPedTaskPair(CPed *pPed, CTask *pTask, const int iSlot)
+        : m_pPed(pPed),
+          m_pTask(pTask),
+          m_iSlot(iSlot),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    void Flush();
 };
 
 class CPedGroupIntelligence

@@ -36,6 +36,13 @@ public:
         y *= f;
         return *this;
     }
+    CVector2D &operator/=(float f)
+    {
+        float oof = 1.0f / f;
+        x *= oof;
+        y *= oof;
+        return *this;
+    }
 };
 
 // the zero case first, as CVector::Normalise has it here (Android tests MagSqr > 0.0f): the branch layout of its copies

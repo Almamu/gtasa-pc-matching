@@ -59,6 +59,26 @@ public:
     CVehicle *GetClosestVehicleInRange() const;
 };
 
+class CPedScanner
+{
+    uint8 _pad00[0xc];
+public:
+    class CEntity *m_entities[16];  // 0x0c
+    CPed *GetClosestPedInRange() const;
+};
+
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+};
+
+class CObjectPotentialCollisionScanner
+{
+public:
+    static const float ms_fObjectAvoidDistance;
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;
@@ -68,10 +88,11 @@ class CPedIntelligence
     uint8 _padB4[0xC4 - 0xB4];  // 0xB4: not declared yet
     int m_iMaxNumFriendsToInform;  // 0xC4
     float m_fMaxInformFriendDistance;  // 0xC8
-    uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
+    float m_fFollowNodeThresholdDistance;  // 0xCC
+    uint8 _padD0[0xD4 - 0xD0];  // 0xD0: not declared yet
     CVehicleScanner m_vehicleScanner;  // 0xD4
-    uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
-    class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
+    uint8 _pad120[0x124 - 0x120];  // 0x120: not declared yet
+    CPedScanner m_pedScanner;  // 0x124
     uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
     CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
     uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
@@ -88,7 +109,8 @@ public:
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
-    class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
+    class CEntity **GetNearbyPeds() { return m_pedScanner.m_entities; }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
@@ -96,6 +118,7 @@ public:
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
+    CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
