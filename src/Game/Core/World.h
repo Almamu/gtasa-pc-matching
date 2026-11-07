@@ -18,5 +18,8 @@ public:
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                     bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);
+    static void FindObjectsKindaColliding(const CVector &Centre, float Radius, bool bCheck2DOnly, int16 *pNumObjects,
+                                          int16 MaxObjects, CEntity **ppObjects, bool bBuildings, bool bVehicles,
+                                          bool bPeds, bool bObjects, bool bDummies);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
 };

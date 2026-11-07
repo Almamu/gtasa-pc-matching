@@ -76,6 +76,7 @@ public:
     }
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
     void DeleteCollisionModel();
+    bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
