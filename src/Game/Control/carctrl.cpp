@@ -2,23 +2,33 @@
 #include "gamelogic.h"
 #include "gangwars.h"
 #include "roadblocks.h"
+#include "../Animation/AnimManager.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/ModelIndices.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Ped.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
+#include "../Vehicles/Boat.h"
 #include "../Vehicles/Heli.h"
+#include "../Vehicles/MonsterTruck.h"
 #include "../Vehicles/Planes.h"
+#include "../Vehicles/QuadBike.h"
+#include "../Vehicles/Trailer.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/cargen.h"
 #include "../Vehicles/cranes.h"
@@ -111,6 +121,48 @@ void CCarCtrl::ReInit()
     CPopulation::m_LoadedBoats.Clear();
 }
 
+CVehicle *CCarCtrl::GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy)
+{
+    CVehicle *pNewVehicle;
+
+    switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(CarModel))->GetVehicleClass())
+    {
+    case VEHICLE_TYPE_BOAT:
+        pNewVehicle = new CBoat(CarModel, CreatedBy);
+        break;
+    case VEHICLE_TYPE_TRAIN:
+        pNewVehicle = new CTrain(CarModel, CreatedBy);
+        break;
+    case VEHICLE_TYPE_BIKE:
+        pNewVehicle = new CBike(CarModel, CreatedBy);
+        ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+        break;
+    case VEHICLE_TYPE_BMX:
+        pNewVehicle = new CBmx(CarModel, CreatedBy);
+        ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+        break;
+    case VEHICLE_TYPE_MONSTERTRUCK:
+        pNewVehicle = new CMonsterTruck(CarModel, CreatedBy);
+        break;
+    case VEHICLE_TYPE_QUADBIKE:
+        pNewVehicle = new CQuadBike(CarModel, CreatedBy);
+        break;
+    case VEHICLE_TYPE_HELI:
+        pNewVehicle = new CHeli(CarModel, CreatedBy);
+        break;
+    case VEHICLE_TYPE_PLANE:
+        pNewVehicle = new CPlane(CarModel, CreatedBy);
+        break;
+    case VEHICLE_TYPE_TRAILER:
+        pNewVehicle = new CTrailer(CarModel, CreatedBy);
+        break;
+    default:
+        pNewVehicle = new CAutomobile(CarModel, CreatedBy, true);
+        break;
+    }
+    return pNewVehicle;
+}
+
 void CCarCtrl::InitSequence(Int32 NumElements)
 {
     SequenceElements = NumElements;
@@ -130,6 +182,60 @@ Int32 CCarCtrl::FindSequenceElement(Int32 Element)
     else
     {
         return (SequenceRandomOffset - Element + SequenceElements) % SequenceElements;
+    }
+}
+
+void CCarCtrl::SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 CarRating, Int32 MinPassengers,
+                                                  bool bMustBeMale, bool bCriminal, Int32 MaxPassengers)
+{
+    pNewVehicle->SetUpDriver(CarRating, bMustBeMale, bCriminal);
+
+    if (CarRating >= CARRATING_GANG1 && CarRating <= CARRATING_GANG10)
+    {
+        if (CGeneral::GetRandomTrueFalse())
+        {
+            pNewVehicle->pDriver->GiveObjectToPedToHold(miCjCiggy, true);
+        }
+    }
+
+    const int nMaxPassengers = MIN(pNewVehicle->m_nMaxPassengers, MaxPassengers);
+
+    int iRandom;
+    int nPassengers = MinPassengers;
+    for (iRandom = MinPassengers; iRandom < nMaxPassengers; iRandom++)
+    {
+        nPassengers += CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.125f;
+    }
+    nPassengers = MIN(nPassengers, nMaxPassengers);
+
+    const int iModelID = pNewVehicle->GetModelIndex();
+    if (CModelInfo::IsCarModel(iModelID))
+    {
+        const int iVanAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("van");
+        CBaseModelInfo *pVehicleModelInfo = CModelInfo::GetModelInfo(iModelID);
+        const int iAnimBlockIndex = pVehicleModelInfo->GetAnimFileIndex();
+        if (iAnimBlockIndex == iVanAnimBlockIndex)
+        {
+            nPassengers = MIN(nPassengers, 1);
+        }
+    }
+
+    int k;
+    for (k = 0; k < nPassengers; k++)
+    {
+        CPed *pNewPassenger = pNewVehicle->SetupPassenger(k, CarRating, bMustBeMale, bCriminal);
+        if (pNewPassenger)
+        {
+            pNewPassenger->UpdateStatEnteringVehicle();
+
+            if (CarRating >= CARRATING_GANG1 && CarRating <= CARRATING_GANG10)
+            {
+                if (CGeneral::GetRandomTrueFalse())
+                {
+                    pNewPassenger->GiveObjectToPedToHold(miCjCiggy, true);
+                }
+            }
+        }
     }
 }
 
@@ -354,6 +460,10 @@ bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
     return false;
 }
 
+#ifdef NONMATCHING
+// Only the x87 scheduling differs: in the x term the original subtracts the first GetPosition()'s x from the copy on top
+// of the stack (`fld st(0); fsub [ebx]; fxch; fsub [edi]`), where this subtracts the second one first. Writing the y
+// term first, or the terms the other way round (position minus link), moved more
 float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
 {
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
@@ -368,6 +478,7 @@ float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress L
     else
         return 1.0f;
 }
+#endif
 
 // Where the line through Center1 along Dir1 crosses the one through Center2 along Dir2 (Center1 when they're parallel)
 void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
@@ -648,6 +759,11 @@ float CCarCtrl::FindMaxSteerAngle(CVehicle *pVehicle)
     return MIN(BaseVal, MaxForSpeed);
 }
 
+#ifdef NONMATCHING
+// The instructions are the original's, but its loop starts 4 bytes earlier (a 2-byte `lea ebx, [ebx]` aligns it where
+// cl pads with 6), it reads the flags as [ecx + esi - 1] where cl has [esi + ecx - 1], and its 0x55 bytes end in four
+// stray ones (eb 4c ec 49) before the padding: what cl makes of this is exactly 0x59 bytes, so the function looks
+// rewritten in place after linking. Its neighbour IsPoliceVehicleInPursuit, the same loop, matches
 bool CCarCtrl::IsAnyoneParking()
 {
     CVehiclePool &pool = CPools::GetVehiclePool();
@@ -670,6 +786,7 @@ bool CCarCtrl::IsAnyoneParking()
     }
     return false;
 }
+#endif
 
 bool CCarCtrl::IsPoliceVehicleInPursuit(Int32 Range)
 {

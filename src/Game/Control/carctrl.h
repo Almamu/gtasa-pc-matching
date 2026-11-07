@@ -9,6 +9,10 @@
 #define PATHDIR_RIGHT 2
 #define PATHDIR_LEFT 4
 
+// A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
+#define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
+#define CARRATING_GANG10 23
+
 class CVehicle;
 
 class CCarCtrl
@@ -32,6 +36,7 @@ public:
     static bool bAllowEmergencyServicesToBeCreated;
     static void Init();
     static void ReInit();
+    static CVehicle *GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
@@ -62,6 +67,8 @@ public:
     static void FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
                                        float Center2Y, float Dir2X, float Dir2Y, float *pResultX, float *pResultY);
     static float FindMaxSteerAngle(CVehicle *pVehicle);
+    static void SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 CarRating, Int32 MinPassengers,
+                                                   bool bMustBeMale, bool bCriminal, Int32 MaxPassengers);
     static bool IsAnyoneParking();
     static bool IsPoliceVehicleInPursuit(Int32 Range);
     static void RemoveDistantCars();

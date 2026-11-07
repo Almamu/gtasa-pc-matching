@@ -339,6 +339,7 @@ public:
                        float fThrottleControl);
     bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
     CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
     void SetMatrixForOrientation(float Orientation)
     {
         CMatrix &mat = *m_pMat;
