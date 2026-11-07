@@ -38,6 +38,7 @@ name,label
 ??_7CTaskSimpleCarWaitForDoorNotToBeInUse@@6B@,__vt__CTask_86EDBC
 ??_7CTaskSimpleCarWaitToSlowDown@@6B@,__vt__CTask_86ED98
 ??_7CTaskSimplePickUpBike@@6B@,__vt__CTask_86ECE4
+??_7CTaskSimpleSetPedAsAutoDriver@@6B@,__vt__CTaskSimpleSetPedAsAutoDriver
 ??_ECTaskComplexCarSlowBeDraggedOut@@UAEPAXI@Z,_ZN31CTaskComplexCarSlowBeDraggedOutD0Ev
 ??_ECTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAXI@Z,CTask_86EF80__scalar_destructor
 ??_ECTaskSimpleBikeJacked@@UAEPAXI@Z,CTask_86EFAC__scalar_destructor
@@ -62,6 +63,7 @@ name,label
 ??_ECTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z,CTask_86EDBC__scalar_destructor
 ??_ECTaskSimpleCarWaitToSlowDown@@UAEPAXI@Z,CTask_86ED98__scalar_destructor
 ??_ECTaskSimplePickUpBike@@UAEPAXI@Z,CTask_86ECE4__scalar_destructor
+??_ECTaskSimpleSetPedAsAutoDriver@@UAEPAXI@Z,CTaskSimpleSetPedAsAutoDriver__scalar_dtor
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AddPassenger@CVehicle@@QAE_NPAVCPed@@@Z,sub_6d13a0
@@ -95,6 +97,7 @@ name,label
 ?Clone@CTaskSimpleCarWaitForDoorNotToBeInUse@@UBEPAVCTask@@XZ,CTask_86EDBC__clone
 ?Clone@CTaskSimpleCarWaitToSlowDown@@UBEPAVCTask@@XZ,CTask_86ED98__clone
 ?Clone@CTaskSimplePickUpBike@@UBEPAVCTask@@XZ,CTask_86ECE4__clone
+?Clone@CTaskSimpleSetPedAsAutoDriver@@UBEPAVCTask@@XZ,_ZNK29CTaskSimpleSetPedAsAutoDriver5CloneEv
 ?ComputeAnimID@CTaskSimpleCarGetOut@@AAEXAAH0@Z,sub_647330
 ?ComputeDoorFlag@CCarEnterExit@@SAHABVCVehicle@@H_N@Z,sub_64e550
 ?ComputeOppositeDoorFlag@CCarEnterExit@@SAHABVCVehicle@@H_N@Z,sub_64e610
@@ -134,6 +137,7 @@ name,label
 ?GetTaskType@CTaskSimpleCarWaitForDoorNotToBeInUse@@UBEHXZ,CTask_86EDBC__getId
 ?GetTaskType@CTaskSimpleCarWaitToSlowDown@@UBEHXZ,CTask_86ED98__getId
 ?GetTaskType@CTaskSimplePickUpBike@@UBEHXZ,CTask_86ECE4__getId
+?GetTaskType@CTaskSimpleSetPedAsAutoDriver@@UBEHXZ,_ZNK29CTaskSimpleSetPedAsAutoDriver11GetTaskTypeEv
 ?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,sub_673d00
 ?IsCarDoorInUse@CCarEnterExit@@SA_NABVCVehicle@@HH@Z,sub_64ec90
 ?IsCarUpsideDown@CUpsideDownCarCheck@@QAEEPBVCVehicle@@@Z,_ZN19CUpsideDownCarCheck15IsCarUpsideDownEPK8CVehicle
@@ -141,6 +145,7 @@ name,label
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsPointWithinAnyGarage@CGarages@@SA_NAAVCVector@@@Z,_ZN8CGarages22IsPointWithinAnyGarageER7CVector
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
+?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
 ?MakeAbortable@CTaskComplexCarSlowBeDraggedOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EF80__m18
 ?MakeAbortable@CTaskSimpleBikeJacked@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EFAC__m18
@@ -165,6 +170,7 @@ name,label
 ?MakeAbortable@CTaskSimpleCarWaitForDoorNotToBeInUse@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EDBC__m18
 ?MakeAbortable@CTaskSimpleCarWaitToSlowDown@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86ED98__m18
 ?MakeAbortable@CTaskSimplePickUpBike@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86ECE4__m18
+?MakeAbortable@CTaskSimpleSetPedAsAutoDriver@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleSetPedAsAutoDriver__m18
 ?PlayerAboutToExitVehicleAsDriver@CAEVehicleAudioEntity@@QAEXXZ,sub_4f5ba0
 ?PositionPedOutOfCollision@CPed@@QAE_NHPAVCVehicle@@_N@Z,sub_5e0820
 ?ProcessPed@CTaskSimpleBikeJacked@@UAE_NPAVCPed@@@Z,CTask_86EFAC__m1C
@@ -189,6 +195,7 @@ name,label
 ?ProcessPed@CTaskSimpleCarWaitForDoorNotToBeInUse@@UAE_NPAVCPed@@@Z,CTask_86EDBC__m1C
 ?ProcessPed@CTaskSimpleCarWaitToSlowDown@@UAE_NPAVCPed@@@Z,CTask_86ED98__m1C
 ?ProcessPed@CTaskSimplePickUpBike@@UAE_NPAVCPed@@@Z,CTask_86ECE4__m1C
+?ProcessPed@CTaskSimpleSetPedAsAutoDriver@@UAE_NPAVCPed@@@Z,CTaskSimpleSetPedAsAutoDriver__m1C
 ?ProcessPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 ?ProcessPed@CTaskUtilityLineUpPedWithCar@@QAE_NPAVCPed@@PAVCVehicle@@PAVCAnimBlendAssociation@@@Z,sub_6513a0
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_

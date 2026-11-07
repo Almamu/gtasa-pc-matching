@@ -2691,3 +2691,26 @@ void CTaskSimpleCarFallOut::FinishAnimFallOutCB(CAnimBlendAssociation *pAnim, vo
         }
     }
 }
+
+CTaskSimpleSetPedAsAutoDriver::CTaskSimpleSetPedAsAutoDriver(CVehicle *pTargetVehicle)
+    : m_pTargetVehicle(pTargetVehicle)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskSimpleSetPedAsAutoDriver::~CTaskSimpleSetPedAsAutoDriver()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed *pPed)
+{
+    CCarCtrl::JoinCarWithRoadSystem(m_pTargetVehicle);
+    m_pTargetVehicle->SetStatus(STATUS_PHYSICS);
+    m_pTargetVehicle->AutoPilot.Mission = 1;
+    m_pTargetVehicle->AutoPilot.CruiseSpeed = 10;
+    m_pTargetVehicle->SetEngineOn(true);
+    return true;
+}
