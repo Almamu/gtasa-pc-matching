@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CTheZones__FindZoneForPoint:near
+extern _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb:near
 extern _Z13FindPlayerPedi:near
 extern _Z16FindPlayerWantedi:near
 extern _ZN15CAEAudioUtility22GetRandomNumberInRangeEii:near
@@ -97,7 +97,7 @@ push edi
 mov word ptr [esp + 03Eh], ax
 mov word ptr [esp + 040h], 097h
 mov word ptr [esp + 042h], cx
-call near ptr CTheZones__FindZoneForPoint
+call near ptr _ZN9CTheZones27FindSmallestZoneForPositionEPK7CVectorb
 add esp, 010h
 test eax, eax
 je near ptr loc_4e757e

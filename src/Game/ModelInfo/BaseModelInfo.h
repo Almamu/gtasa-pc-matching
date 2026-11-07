@@ -49,6 +49,7 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
     void SetHasBeenPreRendered(uint32 preRender)
@@ -80,6 +81,7 @@ public:
     CColModel &GetColModel() { return *m_pColModel; }
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
+    int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
     void AddRef();

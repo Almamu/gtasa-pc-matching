@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "dma.h"
+
 enum eLevelName
 {
     LEVEL_GENERIC,
@@ -37,7 +39,7 @@ enum eVisibleArea
 class CGame
 {
 public:
-    static eVisibleArea currArea;
+    static int32 currArea;
     static void TidyUpMemory(bool bMoveTextures, bool bWait);
     static void DrasticTidyUpMemory(bool bWait);
 };

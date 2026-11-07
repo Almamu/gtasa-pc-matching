@@ -86,10 +86,14 @@ struct SkinMatrixCache
 
 typedef struct SkinGlobalPlatform SkinGlobalPlatform;
 
-/* D3D9's is 0x2c bytes here (Android's OpenGL one has its four pipelines and two more fields); its fields aren't known yet */
+/* D3D9's is 0x2c bytes here (Android's OpenGL one has its four pipelines and two more fields); its fields past the
+   pipelines aren't known yet */
 struct SkinGlobalPlatform
 {
-    RwUInt8 pad[0x2c];
+    /* indexed by RpSkinD3D9Pipeline - 1, as Android's are by its OpenGL one: _rpSkinPipelinesDestroy (7c86f0) clears
+       all four, c978c4-c978d3 */
+    RxPipeline *pipelines[rpSKIND3D9PIPELINEMAX - 1];
+    RwUInt8 pad[0x1c];
 };
 
 typedef struct SkinGlobals SkinGlobals;

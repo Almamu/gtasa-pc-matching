@@ -21,5 +21,9 @@ public:
     static void FindObjectsKindaColliding(const CVector &Centre, float Radius, bool bCheck2DOnly, int16 *pNumObjects,
                                           int16 MaxObjects, CEntity **ppObjects, bool bBuildings, bool bVehicles,
                                           bool bPeds, bool bObjects, bool bDummies);
+    static void Remove(CEntity *pEntity);
+    static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
+    static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
+    static int SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
 };
