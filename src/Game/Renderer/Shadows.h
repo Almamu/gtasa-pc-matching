@@ -3,6 +3,7 @@
 
 #include <rwcore.h>
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 class CEntity;
 class CVector;
@@ -16,6 +17,9 @@ public:
                                   float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green,
                                   UInt8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree,
                                   float Margin);
+    static void CalcPedShadowValues(CVector UnitVecToLight, float *pShadowFrontX, float *pShadowFrontY,
+                                    float *pShadowSideX, float *pShadowSideY, float *pShadowDisplacementX,
+                                    float *pShadowDisplacementY);
 };
 
 extern RwTexture *gpShadowExplosionTex;

@@ -1,9 +1,22 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Collision/ColBox.h"
 #include "../Maths/Vector.h"
+#include "../Renderer/color.h"
 #include "dma.h"
 #include "../Renderer/color.h"
+
+class CTimeCycleBox
+{
+public:
+    CBox m_bBox;  // 0x0
+    Int16 m_farClip;  // 0x18
+    UInt8 m_lodMult;  // 0x1a
+    Int32 m_index;  // 0x1c
+    float m_percentage;  // 0x20
+    float m_range;  // 0x24
+};
 
 class CColourSet
 {
@@ -32,7 +45,9 @@ public:
     float m_fSunSize;  // 0x3c
     float m_fSpriteSize;  // 0x40
     float m_fSpriteBrightness;  // 0x44
-    char pad48[0x8];
+    Int16 m_nShadowStrength;  // 0x48
+    Int16 m_nLightShadowStrength;  // 0x4a
+    Int16 m_nPoleShadowStrength;  // 0x4c
     float m_fFarClip;  // 0x50
     float m_fFogStart;  // 0x54
     float m_fLightsOnGroundBrightness;  // 0x58
@@ -42,16 +57,88 @@ public:
     uint16 m_nFluffyCloudsBottomRed;  // 0x62
     uint16 m_nFluffyCloudsBottomGreen;  // 0x64
     uint16 m_nFluffyCloudsBottomBlue;  // 0x66
-    char pad68[0x30];
+    float m_fWaterRed;  // 0x68
+    float m_fWaterGreen;  // 0x6c
+    float m_fWaterBlue;  // 0x70
+    float m_fWaterAlpha;  // 0x74
+    float m_fPostFx1Red;  // 0x78
+    float m_fPostFx1Green;  // 0x7c
+    float m_fPostFx1Blue;  // 0x80
+    float m_fPostFx1Alpha;  // 0x84
+    float m_fPostFx2Red;  // 0x88
+    float m_fPostFx2Green;  // 0x8c
+    float m_fPostFx2Blue;  // 0x90
+    float m_fPostFx2Alpha;  // 0x94
     float m_fCloudAlpha;  // 0x98
-    char pad9c[0x8];
+    int32 m_nHighLightMinIntensity;  // 0x9c
+    uint16 m_nWaterFogAlpha;  // 0xa0
     float m_fDirectionalLightMultiplier;  // 0xa4
+    float m_fLODMultiplier;  // 0xa8
+    CColourSet();
+    CColourSet(Int32 Time, Int32 Weather);
+    void Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, float Mult2, bool bSkipSky);
 };
 
 class CTimeCycle
 {
 public:
+    static uint8 m_nAmbientRed[8][23];
+    static uint8 m_nAmbientGreen[8][23];
+    static uint8 m_nAmbientBlue[8][23];
+    static uint8 m_nAmbientRed_Obj[8][23];
+    static uint8 m_nAmbientGreen_Obj[8][23];
+    static uint8 m_nAmbientBlue_Obj[8][23];
+    static uint8 m_nSkyTopRed[8][23];
+    static uint8 m_nSkyTopGreen[8][23];
+    static uint8 m_nSkyTopBlue[8][23];
+    static uint8 m_nSkyBottomRed[8][23];
+    static uint8 m_nSkyBottomGreen[8][23];
+    static uint8 m_nSkyBottomBlue[8][23];
+    static uint8 m_nSunCoreRed[8][23];
+    static uint8 m_nSunCoreGreen[8][23];
+    static uint8 m_nSunCoreBlue[8][23];
+    static uint8 m_nSunCoronaRed[8][23];
+    static uint8 m_nSunCoronaGreen[8][23];
+    static uint8 m_nSunCoronaBlue[8][23];
+    static Int8 m_fSunSize[8][23];
+    static Int8 m_fSpriteSize[8][23];
+    static Int8 m_fSpriteBrightness[8][23];
+    static UInt8 m_nShadowStrength[8][23];
+    static UInt8 m_nLightShadowStrength[8][23];
+    static UInt8 m_nPoleShadowStrength[8][23];
+    static Int16 m_fFarClip[8][23];
+    static Int16 m_fFogStart[8][23];
+    static UInt8 m_fLightsOnGroundBrightness[8][23];
+    static uint8 m_nLowCloudsRed[8][23];
+    static uint8 m_nLowCloudsGreen[8][23];
+    static uint8 m_nLowCloudsBlue[8][23];
+    static uint8 m_nFluffyCloudsBottomRed[8][23];
+    static uint8 m_nFluffyCloudsBottomGreen[8][23];
+    static uint8 m_nFluffyCloudsBottomBlue[8][23];
+    static UInt8 m_fWaterRed[8][23];
+    static UInt8 m_fWaterGreen[8][23];
+    static UInt8 m_fWaterBlue[8][23];
+    static UInt8 m_fWaterAlpha[8][23];
+    static UInt8 m_fPostFx1Red[8][23];
+    static UInt8 m_fPostFx1Green[8][23];
+    static UInt8 m_fPostFx1Blue[8][23];
+    static UInt8 m_fPostFx1Alpha[8][23];
+    static UInt8 m_fPostFx2Red[8][23];
+    static UInt8 m_fPostFx2Green[8][23];
+    static UInt8 m_fPostFx2Blue[8][23];
+    static UInt8 m_fPostFx2Alpha[8][23];
+    static UInt8 m_fCloudAlpha[8][23];
+    static UInt8 m_nHighLightMinIntensity[8][23];
+    static UInt8 m_nWaterFogAlpha[8][23];
+    static UInt8 m_nDirectionalMult[8][23];
     static CColourSet m_CurrentColours;
+    static CTimeCycleBox m_aBoxes[32];
+    static Int32 m_NumBoxes;
+    static Int32 m_FogReduction;
+    static Int32 m_ExtraColour;
+    static Int32 m_ExtraColourWeatherType;
+    static bool32 m_bExtraColourOn;
+    static float m_ExtraColourInter;
     static CVector m_vecDirnLightToSun;
     static CRGBA m_BelowHorizonGrey;
     static float m_BrightnessAddedToAmbientRed;
@@ -89,6 +176,14 @@ public:
     static void InitForRestart();
     static void Shutdown();
     static void Update();
+    static void CalcColoursForPoint(CVector Coors, CColourSet *pResult);
+    static float FindFarClipForCoors(CVector Coors);
+    static void StartExtraColour(Int32 ExtraColour, bool bFade);
+    static void StopExtraColour(bool bFade);
+    static void AddOne(CBox &bBox, Int16 farClip, Int32 index, float percentage, float range, float LODMult);
+    static void FindTimeCycleBox(CVector vec, CTimeCycleBox **ppCurrentTCB, float *pBoxStrength, bool bLOD,
+                                 bool bFarClip, CTimeCycleBox *pAlreadyFoundBox);
+    static void SetConstantParametersForPostFX();
 
     static float GetAmbientRed();
     static float GetAmbientGreen();
@@ -107,4 +202,7 @@ public:
     static float GetSunSize() { return m_CurrentColours.m_fSunSize / 10.0f; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
+    static float GetAmbientRed_BeforeBrightness();
+    static float GetAmbientGreen_BeforeBrightness();
+    static float GetAmbientBlue_BeforeBrightness();
 };

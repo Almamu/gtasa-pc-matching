@@ -1,18 +1,68 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "AEStreamThread.h"
 #include "IOPAudioRPC.h"
 #include "../Core/dma.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <prerelease/dsound.h>
 
+class CAEAudioChannel;
+class CAEMP3BankLoader;
+class CAEStreamingChannel;
+class CAETrackLoader;
+class CVector;
+
+// Android's members, with this build's 64 channels where Android has 30, and DirectSound's in place of OpenAL's
 class CAEAudioHardware
 {
 public:
-    uint8 _pad000[0xda8];  // 0x000: not declared yet
+    Bool8 m_bInitialised;  // 0x000
+    Bool8 m_bEffectsLoadingDisabled;  // 0x001
+    Bool8 m_bLoudestFrontendSoundWasSmoothDucking;  // 0x002
+    Bool8 m_bLoudestOverallSoundWasSmoothDucking;  // 0x003
+    Bool8 m_bHardwareMixing;  // 0x004
+    Int8 m_nReverbEnvironment;  // 0x005
+    Int16 m_nRequestedChannelSoundFlagsList[64];  // 0x006
+    Int32 m_nReverbDepth;  // 0x088
+    UInt16 m_nAvailableChannels;  // 0x08c
+    UInt16 m_nNumAudioChannels;  // 0x08e
+    UInt16 m_ClientChannelAllocationList[64];  // 0x090
+    float m_fRequestedChannelVolumeList[64];  // 0x110
+    float m_fLinearChannelVolumeList[64];  // 0x210
+    float m_fRequestedChannelFrequencyScalingFactors[64];  // 0x310
+    float m_fMusicMasterScalingFactor;  // 0x410
+    float m_fEffectsMasterScalingFactor;  // 0x414
+    float m_fMusicFaderScalingFactor;  // 0x418
+    float m_fEffectsFaderScalingFactor;  // 0x41c
+    float m_fStreamFaderScalingFactor;  // 0x420
+    float m_fNonStreamFaderScalingFactor;  // 0x424
+    float m_fLoudestFrontendSoundVolumeLastFrame;  // 0x428
+    float m_fLoudestOverallSoundVolumeLastFrame;  // 0x42c
+    tVirtualChannelSettings m_VirtualChannelSettings;  // 0x430
+    Int16 m_VirtualChannelLoopTimes[300];  // 0x8e0
+    Int16 m_VirtualChannelSoundLengths[300];  // 0xb38
+    int m_nBassSetting;  // 0xd90
+    float m_fBassFactor;  // 0xd94
+    CAEMP3BankLoader *m_pBankLoader;  // 0xd98
+    CAETrackLoader *m_pTrackLoader;  // 0xd9c
+    IDirectSound *field_DA0;  // 0xda0: where Android has OpenAL's device and context
+    uint8 _padDA4[4];  // 0xda4: not declared yet
     UInt8 m_nDA8;  // 0xda8: tested for 1 before anything from IKsPropertySet
-    Bool8 IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
-    void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
+    uint8 _padDA9[0xe0c - 0xda9];  // 0xda9: not declared yet
+    IDirectSound3DListener *field_E0C;  // 0xe0c
+    CAEStreamingChannel *m_pStreamingChannel;  // 0xe10
+    CAEStreamThread m_streamThread;  // 0xe14
+    CAEAudioChannel *m_pPhysicalAudioChannels[64];  // 0xe64
+    tBeatInfo gBeatInfo;  // 0xf64
+    Int8 m_cTrackFlags;  // 0x1010
+
+    Bool8 Initialise();
     void Service();
     void Terminate();
+    UInt16 GetNumAvailableChannels();
+    Int16 AllocateChannels(UInt16 NumChannels);
     void SetMusicMasterScalingFactor(float fScalingFactor);
     void SetEffectsMasterScalingFactor(float fScalingFactor);
     void SetMusicFaderScalingFactor(float fScalingFactor);
@@ -26,22 +76,43 @@ public:
     void GetBeatInfo(tBeatInfo *pBeatInfo);
     void PauseAllSounds();
     void ResumeAllSounds();
+    float GetEffectsMasterScalingFactor();
+    float GetMusicMasterScalingFactor();
+    float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
+    void GetVirtualChannelSoundLengths(Int16 *pSoundLengths);
+    void GetVirtualChannelSoundLoopStartTimes(Int16 *pSoundLoopStartTimes);
     long int GetTrackPlayTime();
     long int GetTrackLengthMs();
+    int GetActiveTrackID();
     int GetPlayingTrackID();
-    void StopSound(Int16 ClientHandle, UInt16 Channel);
-    void SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, Bool8 bInvertPhase);
-    void SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt16 Channel, float fScalingFactor);
-    void PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack,
-                   bool bUserNextTrack);
-    void StopTrack();
-    void StartTrackPlayback();
-    void SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags);
-    void DisableBassEq();
+    void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
+    Bool8 IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
     UInt8 GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID);
     void LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
     Bool8 IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
     UInt8 GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
+    void PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID, Int16 StartOffsetMs,
+                   Int16 SoundFlags, float FrequencyFac);
+    void StopSound(Int16 ClientHandle, UInt16 Channel);
+    void SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, Bool8 bInvertPhase);
+    void SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector *pPosition, Bool8 bForceFront);
+    void SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt16 Channel, float fScalingFactor);
+    void RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UInt16 SoundID, UInt16 BankSlotID);
+    void PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack,
+                   bool bUserNextTrack);
+    void StopTrack();
+    void StartTrackPlayback();
+    void SetBassSetting(Int8 bassSetting, float fScalingFactor);
+    void SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags);
+    void DisableBassEq();
+    void EnableBassEq();
+    Bool8 IsInitialised();
+    Bool8 IsStreamingFromDVD();
+    char GetDVDDriveLetter();
+    Bool8 CheckDVD();
+private:
+    void RescaleChannelVolumes();
+    void UpdateReverbEnvironment();
 };
 
 extern CAEAudioHardware AEAudioHardware;

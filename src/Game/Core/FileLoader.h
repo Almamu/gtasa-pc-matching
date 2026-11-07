@@ -50,6 +50,8 @@ public:
     static bool StartLoadClumpFile(RwStream *pStream, uint32 index);
     static bool FinishLoadClumpFile(RwStream *pStream, uint32 index);
     static bool LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level);
+    static void LoadCollisionFile(const char *pFilename, uint8 level);
+    static bool LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 level);
     static void LoadCollisionModel(uint8 *pBuffer, CColModel &colModel, const char *pModelName);
     static void LoadCollisionModelVer2(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
     static void LoadCollisionModelVer3(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);

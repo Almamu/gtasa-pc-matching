@@ -88,7 +88,8 @@ public:
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
     uint8 _pad34[0x38 - 0x34];  // 0x34: not declared yet
     RwInt32 m_KeyPressedCode;  // 0x38
-    int32 m_field3c;  // 0x3c: saved with the settings; LoadSettings sets the gamma to it / 512
+    int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
+                      // the gamma to it / 512
     float m_PrefsLOD;  // 0x40
     bool8 m_PrefsShowSubtitles;  // 0x44
     uint8 _pad45[0x4a - 0x45];  // 0x45: not declared yet

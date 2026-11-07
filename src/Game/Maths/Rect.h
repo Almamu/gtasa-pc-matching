@@ -51,6 +51,21 @@ public:
         y = (top + bottom) * 0.5f;
     }
 
+    void Grow(float x, float y)
+    {
+        left -= x;
+        right += x;
+        bottom -= y;
+        top += y;
+    }
+
+    bool DoesIntersect(const CVector2D &v, float radius) const
+    {
+        if (v.x < left - radius || v.x > right + radius || v.y < bottom - radius || v.y > top + radius)
+            return false;
+        return true;
+    }
+
     // the body is from its inlined copy in CQuadTreeNode::InSector
     bool DoesIntersect(const CRect &r) const
     {

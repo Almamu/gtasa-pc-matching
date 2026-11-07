@@ -51,6 +51,9 @@ public:
     static float Foggyness;
     static float ExtraSunnyness;
     static float Rainbow;
+    static float InterpolationValue;
+    static float InTunnelness;
+    static bool bScriptsForceRain;
     static float UnderWaterness;
     static float Wind;
     static float SunGlare;
