@@ -9,12 +9,6 @@ class CGeneral
 public:
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
-    // from this binary: the multiplier is 0x38000100, 1 / 32767, where Android divides by 2^31
-    static float GetRandomNumberInRange(float min, float max)
-    {
-        float num = GetRandomNumber() * (1.0f / RAND_MAX);
-        return (num * (max - min)) + min;
-    }
     // from this binary: its callers subtract from min, and multiply by min - max, where Android adds
     static float GetRandomNumberInRange(float min, float max)
     {
