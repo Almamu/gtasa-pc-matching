@@ -23,7 +23,9 @@
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Collision/ColSphere.h"
 #include "../Peds/PedAttractor.h"
+#include "../Peds/PedGroup.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -2094,6 +2096,504 @@ float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
     return MIN(distSqLast, distSqNext);
 }
 #endif
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
+// 16 is CEntityScanner::MAX_NUM_ENTITIES: CEntityScanner isn't declared yet
+const float CTaskComplexAvoidOtherPedWhileWandering::ms_fPedAvoidRadius = 1.05f;
+const int CTaskComplexAvoidOtherPedWhileWandering::ms_iPeriod = 200;
+
+CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering(CPed *pOtherPed,
+                                                                                 const CVector &vTarget,
+                                                                                 const int iMoveState)
+    : CTaskComplex(),
+      m_pOtherPed(pOtherPed),
+      m_vTarget(vTarget),
+      m_vDetourTarget(vTarget),
+      m_iMoveState(iMoveState)
+{
+    m_bDoingIK = false;
+    m_bWantsToQuit = false;
+    m_bMovingTarget = false;
+    if (m_pOtherPed)
+        m_pOtherPed->RegisterReference((CEntity **)&m_pOtherPed);
+}
+
+CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWandering()
+{
+    if (m_pOtherPed)
+        m_pOtherPed->CleanUpOldReference((CEntity **)&m_pOtherPed);
+}
+
+void CTaskComplexAvoidOtherPedWhileWandering::QuitIK(CPed *pPed)
+{
+    if (m_bDoingIK)
+    {
+        if (g_ikChainMan.IsLooking(pPed))
+            g_ikChainMan.AbortLookAt(pPed);
+    }
+}
+
+bool CTaskComplexAvoidOtherPedWhileWandering::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
+    {
+        QuitIK(pPed);
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return true;
+    }
+    return false;
+}
+
+CTask *CTaskComplexAvoidOtherPedWhileWandering::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+        return CreateFirstSubTask(pPed);
+    QuitIK(pPed);
+    pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+    return NULL;
+}
+
+CTask *CTaskComplexAvoidOtherPedWhileWandering::CreateFirstSubTask(CPed *pPed)
+{
+    if (!m_pOtherPed)
+    {
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    m_vStartPoint = pPed->GetPosition();
+    bool must_avoid = ComputeDetourTarget(*pPed);
+    if (!must_avoid)
+    {
+        QuitIK(pPed);
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = true;
+    CTask *p = new CTaskSimpleGoToPoint(m_iMoveState, m_vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false);
+    m_DontQuitYetTimer.Set(CTimer::GetTimeInMilliseconds(), 2000);
+    return p;
+}
+
+bool CTaskComplexAvoidOtherPedWhileWandering::NearbyPedsInSphere(const CPed &ped, const CColSphere &sphere,
+                                                                 CPed **nearbyPeds, CPed **accountedPeds)
+{
+    int i;
+    bool bNearbyPedInSphere = false;
+    for (i = 0; i < 16; i++)
+    {
+        CPed *pPed = nearbyPeds[i];
+        if (pPed)
+        {
+            CColSphere otherSphere;
+            otherSphere.Set(ms_fPedAvoidRadius, pPed->GetPosition(), 0, 0, 255);
+            if (sphere.IntersectSphere(otherSphere))
+            {
+                for (int j = 0; j < 16; j++)
+                {
+                    if (!accountedPeds[j])
+                    {
+                        nearbyPeds[i] = NULL;
+                        bNearbyPedInSphere = true;
+                        accountedPeds[j] = pPed;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return bNearbyPedInSphere;
+}
+
+// a sphere at the accounted peds' centre that holds them all, each with its avoid radius
+void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, CPed **accountedPeds)
+{
+    CVector vCentre(0.0f, 0.0f, 0.0f);
+    int iNoOfAccountedPeds = 0;
+    int i;
+    for (i = 0; i < 16; i++)
+    {
+        if (accountedPeds[i])
+        {
+            iNoOfAccountedPeds++;
+            vCentre += accountedPeds[i]->GetPosition();
+        }
+    }
+    vCentre *= 1.0f / iNoOfAccountedPeds;
+    float fMaxRadius2 = 0.0f;
+    for (i = 0; i < 16; i++)
+    {
+        if (accountedPeds[i])
+        {
+            CVector vDiff;
+            vDiff.FromSubtract(accountedPeds[i]->GetPosition(), vCentre);
+            vDiff.z = 0.0f;
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 > fMaxRadius2)
+                fMaxRadius2 = f2;
+        }
+    }
+    float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
+    sphere.Set(fMaxRadius + ms_fPedAvoidRadius, vCentre, 0, 0, 255);
+}
+
+#ifdef NONMATCHING
+// The first loop's induction: the original keeps i in edi as a byte offset (lea esi, [esp + edi + 0x50] for
+// &nearbyPeds[i], cmp edi, 0x40) and reloads sphere from its argument after the loop, where cl walks ppNearbyPeds with
+// a pointer, counts down in a stack slot (4 more bytes of frame) and keeps sphere in ebp. An if/else, a local for the
+// ped, separate loops for accountedPeds before or after, the stores in either order and the Set after the pointer
+// didn't change it.
+void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
+{
+    CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
+    sphere.Set(ms_fPedAvoidRadius, m_pOtherPed->GetPosition(), 0, 0, 255);
+    CPed *nearbyPeds[16];
+    CPed *accountedPeds[16];
+    int i;
+    for (i = 0; i < 16; i++)
+    {
+        if (ppNearbyPeds[i] != m_pOtherPed && !CPedGroups::AreInSameGroup(&ped, (CPed *)ppNearbyPeds[i]))
+            nearbyPeds[i] = (CPed *)ppNearbyPeds[i];
+        else
+            nearbyPeds[i] = NULL;
+        accountedPeds[i] = NULL;
+    }
+    // start with a sphere round the other ped and grow it over every nearby ped (outside the ped's own group) it
+    // touches, until it takes in no more
+    accountedPeds[0] = m_pOtherPed;
+    while (NearbyPedsInSphere(ped, sphere, nearbyPeds, accountedPeds))
+        ComputeSphere(sphere, accountedPeds);
+}
+#endif
+
+bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &ped, CColSphere &sphere)
+{
+    CVector vStart = m_vStartPoint;
+    CVector vTarget = m_vTarget;
+    vStart.z = ped.GetPosition().z;
+    vTarget.z = ped.GetPosition().z;
+    sphere.m_vecCentre.z = ped.GetPosition().z;
+    bool must_avoid =
+        CPedGeometryAnalyser::ComputeRouteRoundSphere(ped, sphere, vStart, vTarget, m_vNewTarget, m_vDetourTarget);
+    return must_avoid;
+}
+
+bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &ped)
+{
+    CColSphere sphere;
+    ComputeAvoidSphere(ped, sphere);
+    bool must_avoid = ComputeDetourTarget(ped, sphere);
+    return must_avoid;
+}
+
+void CTaskComplexAvoidOtherPedWhileWandering::SetUpIK(CPed *pPed)
+{
+    CPad *pPad = CPad::GetPad(0);
+    if (pPed == FindPlayerPed(-1) && !pPad->DisablePlayerControls)
+        return;
+    if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
+        pPed->GetPedIntelligence()->GetTaskSecondaryIK())
+        return;
+    if (m_pParent && (m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING ||
+                      m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY))
+        return;
+    CVector vecToTarget = m_vTarget - pPed->GetPosition();
+    float distToTargetSqr = vecToTarget.MagnitudeSqr();
+    if (distToTargetSqr > 9.0f)
+    {
+        vecToTarget.Normalise();
+        CMatrix &mat = pPed->GetMatrix();
+        float dot = DotProduct(vecToTarget, mat.GetForward());
+        if (dot < g_PedIkDiffDot)
+        {
+            // look 2 units past the target, at the ped's head height
+            CVector lookAtPos = m_vTarget;
+            lookAtPos.z = pPed->GetPosition().z;
+            lookAtPos += vecToTarget * 2.0f;
+            lookAtPos.z += 0.61f;
+            RwV3d offsetPos = lookAtPos;
+            g_ikChainMan.LookAt("TaskAvoidOthPed", pPed, NULL, 5000, -1, &offsetPos, false, 0.25f, 500, 3, false);
+            m_bDoingIK = true;
+        }
+    }
+}
+
+CTask *CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed *pPed)
+{
+    if (!m_pOtherPed)
+    {
+        QuitIK(pPed);
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    if (m_bWantsToQuit && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    {
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    if (!m_Timer.IsSet())
+        m_Timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPeriod);
+    SetUpIK(pPed);
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+        return m_pSubTask;
+    if (pPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount)
+    {
+        QuitIK(pPed);
+        return new CTaskSimpleStandStill(CGeneral::GetRandomNumberInRange(0, 2000) + 500, false, false, 8.0f);
+    }
+    const float zDiff = CMaths::Abs(pPed->GetPosition().z - m_pOtherPed->GetPosition().z);
+    if (zDiff > 3.0f)
+    {
+        QuitIK(pPed);
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    CVector vDiff;
+    vDiff.FromSubtract(pPed->GetPosition(), m_pOtherPed->GetPosition());
+    vDiff.z = 0.0f;
+    const float fDiffSqr = vDiff.MagnitudeSqr();
+    const CTask *pOtherPedTaskActiveSimplest = m_pOtherPed->GetPedIntelligence()->GetTaskActiveSimplest();
+    if (pOtherPedTaskActiveSimplest && m_DontQuitYetTimer.IsOutOfTime() &&
+        CTask::IsGoToTask(pOtherPedTaskActiveSimplest))
+    {
+        const float fDot = DotProduct(pPed->GetMatrix().GetForward(), m_pOtherPed->GetMatrix().GetForward());
+        if (fDot >= 0.923f)
+        {
+            CVector vPedVel = pPed->m_vecMoveSpeed * 50.0f;
+            CVector vOtherPedVel = m_pOtherPed->m_vecMoveSpeed * 50.0f;
+            vPedVel.z = 0.0f;
+            vOtherPedVel.z = 0.0f;
+            static const float fSmallVelAmountSqr = 0.5f * 0.5f;
+            static const float fTooCloseToQuitDistSqr = 1.0f;
+            const float fPedVelSqr = vPedVel.MagnitudeSqr();
+            const float fOtherPedVelSqr = vOtherPedVel.MagnitudeSqr();
+            if (fOtherPedVelSqr + fSmallVelAmountSqr >= fPedVelSqr && fDiffSqr > fTooCloseToQuitDistSqr)
+            {
+                QuitIK(pPed);
+                pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+                return NULL;
+            }
+        }
+    }
+    static const float fMinAvoidDistAndABit =
+        CPedPotentialCollisionScanner::ms_fPedAvoidDistance * CPedPotentialCollisionScanner::ms_fPedAvoidDistance +
+        1.0f;
+    if (fDiffSqr > fMinAvoidDistAndABit)
+    {
+        QuitIK(pPed);
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    if (m_Timer.IsOutOfTime())
+    {
+        m_Timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPeriod);
+        if (m_bMovingTarget)
+        {
+            CTaskComplexGangFollower *pTaskGangFollower =
+                (CTaskComplexGangFollower *)pPed->GetPedIntelligence()->FindTaskByType(
+                    CTaskTypes::TASK_COMPLEX_GANG_FOLLOWER);
+            if (pTaskGangFollower)
+            {
+                CPed *pLeader = pTaskGangFollower->GetLeader();
+                if (pLeader)
+                {
+                    CVector vOffset;
+                    pTaskGangFollower->CalculateOffsetPosition(vOffset);
+                    m_vTarget = pLeader->GetPosition() + vOffset;
+                }
+            }
+        }
+        bool must_avoid = ComputeDetourTarget(*pPed);
+        if (must_avoid)
+        {
+            ((CTaskSimpleGoToPoint *)m_pSubTask)->SetTarget(m_vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false);
+            return m_pSubTask;
+        }
+        QuitIK(pPed);
+        pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+        return NULL;
+    }
+    return m_pSubTask;
+}
+
+const float CTaskComplexAvoidEntity::ms_fEntityAvoidRadius = 0.7f;
+const int CTaskComplexAvoidEntity::ms_iPeriod = 500;
+
+CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *pEntity, const CVector &vTarget)
+    : CTaskComplex(),
+      m_pEntity(pEntity),
+      m_iMoveState(iMoveState),
+      m_vTarget(vTarget),
+      m_vDetourTarget(vTarget)
+{
+    m_bDoingIK = false;
+    if (m_pEntity)
+        m_pEntity->RegisterReference(&m_pEntity);
+}
+
+CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity()
+{
+    if (m_pEntity)
+        m_pEntity->CleanUpOldReference(&m_pEntity);
+}
+
+void CTaskComplexAvoidEntity::SetUpIK(CPed *pPed)
+{
+    CPad *pPad = CPad::GetPad(0);
+    if (pPed == FindPlayerPed(-1) && !pPad->DisablePlayerControls)
+        return;
+    if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
+        pPed->GetPedIntelligence()->GetTaskSecondaryIK())
+        return;
+    if (m_pParent && (m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING ||
+                      m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY))
+        return;
+    CVector vecToTarget = m_vTarget - pPed->GetPosition();
+    float distToTargetSqr = vecToTarget.MagnitudeSqr();
+    if (distToTargetSqr > 9.0f)
+    {
+        vecToTarget.Normalise();
+        CMatrix &mat = pPed->GetMatrix();
+        float dot = DotProduct(vecToTarget, mat.GetForward());
+        if (dot < g_PedIkDiffDot)
+        {
+            // look 2 units past the target, at the ped's head height
+            CVector lookAtPos = m_vTarget;
+            lookAtPos.z = pPed->GetPosition().z;
+            lookAtPos += vecToTarget * 2.0f;
+            lookAtPos.z += 0.61f;
+            RwV3d offsetPos = lookAtPos;
+            g_ikChainMan.LookAt("TaskAvoidEntity", pPed, NULL, 5000, -1, &offsetPos, false, 0.25f, 500, 3, false);
+            m_bDoingIK = true;
+        }
+    }
+}
+
+void CTaskComplexAvoidEntity::QuitIK(CPed *pPed)
+{
+    if (m_bDoingIK && g_ikChainMan.IsLooking(pPed))
+        g_ikChainMan.AbortLookAt(pPed);
+}
+
+bool CTaskComplexAvoidEntity::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    QuitIK(pPed);
+    return true;
+}
+
+CTask *CTaskComplexAvoidEntity::CreateNextSubTask(CPed *pPed)
+{
+    QuitIK(pPed);
+    return NULL;
+}
+
+CTask *CTaskComplexAvoidEntity::CreateFirstSubTask(CPed *pPed)
+{
+    m_vStartPoint = pPed->GetPosition();
+    bool must_avoid = ComputeDetourTarget(*pPed);
+    if (!must_avoid)
+    {
+        QuitIK(pPed);
+        return NULL;
+    }
+    CTask *p = new CTaskSimpleGoToPoint(m_iMoveState, m_vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false);
+    return p;
+}
+
+bool CTaskComplexAvoidEntity::NearbyEntitiesInSphere(const CPed &ped, const CColSphere &sphere,
+                                                     CEntity **nearbyEntities, CEntity **accountedEntities)
+{
+    // the original's body (lines 4199-4229) leaves no code: only its result, always false
+    bool bNearbyEntityInSphere = false;
+    return bNearbyEntityInSphere;
+}
+
+void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accountedEntities)
+{
+    CVector vCentre(0.0f, 0.0f, 0.0f);
+    int iNoOfAccountedEntities = 0;
+    int i;
+    for (i = 0; i < 16; i++)
+    {
+        if (accountedEntities[i])
+        {
+            iNoOfAccountedEntities++;
+            vCentre += accountedEntities[i]->GetPosition();
+        }
+    }
+    vCentre *= 1.0f / iNoOfAccountedEntities;
+    vCentre.z = 0.0f;
+    float fMaxRadius2 = 0.0f;
+    for (i = 0; i < 16; i++)
+    {
+        if (accountedEntities[i])
+        {
+            CVector vDiff;
+            CVector entity_pos = accountedEntities[i]->GetPosition();
+            entity_pos.z = 0.0f;
+            vDiff.FromSubtract(entity_pos, vCentre);
+            const float r = accountedEntities[i]->GetBoundRadius();
+            const float f2 = vDiff.MagnitudeSqr() + r * r;
+            if (f2 > fMaxRadius2)
+                fMaxRadius2 = f2;
+        }
+    }
+    float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
+    sphere.Set(fMaxRadius + ms_fEntityAvoidRadius, vCentre, 0, 0, 255);
+}
+
+void CTaskComplexAvoidEntity::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
+{
+    CEntity *accountedEntities[16];
+    accountedEntities[0] = m_pEntity;
+    int i;
+    for (i = 1; i < 16; i++)
+        accountedEntities[i] = NULL;
+    ComputeSphere(sphere, accountedEntities);
+    sphere.m_vecCentre.z = ped.GetPosition().z;
+}
+
+bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped, const CColSphere &sphere)
+{
+    bool must_avoid = CPedGeometryAnalyser::ComputeRouteRoundSphere(ped, sphere, m_vStartPoint, m_vTarget, m_vNewTarget,
+                                                                    m_vDetourTarget);
+    return must_avoid;
+}
+
+bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped)
+{
+    CColSphere sphere;
+    ComputeAvoidSphere(ped, sphere);
+    bool must_avoid = ComputeDetourTarget(ped, sphere);
+    return must_avoid;
+}
+
+CTask *CTaskComplexAvoidEntity::ControlSubTask(CPed *pPed)
+{
+    if (!m_pEntity)
+    {
+        QuitIK(pPed);
+        return NULL;
+    }
+    SetUpIK(pPed);
+    if (pPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount)
+    {
+        QuitIK(pPed);
+        return NULL;
+    }
+    CVector vDiff;
+    vDiff.FromSubtract(pPed->GetPosition(), m_pEntity->GetPosition());
+    if (vDiff.MagnitudeSqr() > 2.0f * CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance * 2.0f *
+                                   CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance)
+    {
+        QuitIK(pPed);
+        return NULL;
+    }
+    return m_pSubTask;
+}
 
 CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor *pAttractor, const CVector &vAttractPos,
                                                      const float fAttractHeading, const float fAttractTime,

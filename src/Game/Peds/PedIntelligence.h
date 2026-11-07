@@ -67,6 +67,18 @@ public:
     CPed *GetClosestPedInRange() const;
 };
 
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+};
+
+class CObjectPotentialCollisionScanner
+{
+public:
+    static const float ms_fObjectAvoidDistance;
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;

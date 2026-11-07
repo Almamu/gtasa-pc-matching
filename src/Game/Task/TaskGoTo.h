@@ -483,6 +483,90 @@ private:
     CTask *CreateSubTask(const CPed *pPed, const int iSubTaskType);
 };
 
+class CColSphere;
+
+// 0x60 bytes (Clone's new); its asm labels say CTaskComplexMoveAvoidOtherPedWhileWandering
+class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex
+{
+public:
+    static const float ms_fPedAvoidRadius;
+    static const int ms_iPeriod;
+private:
+    CPed *m_pOtherPed;  // 0x0c
+    CVector m_vStartPoint;  // 0x10
+    CVector m_vTarget;  // 0x1c
+    CVector m_vDetourTarget;  // 0x28
+    CVector m_vNewTarget;  // 0x34
+    CTaskTimer m_Timer;  // 0x40
+    CTaskTimer m_DontQuitYetTimer;  // 0x4c
+    int m_iMoveState;  // 0x58
+    uint8 m_bDoingIK : 1;  // 0x5c
+    uint8 m_bWantsToQuit : 1;
+    uint8 m_bMovingTarget : 1;
+public:
+    CTaskComplexAvoidOtherPedWhileWandering(CPed *, const CVector &, const int);
+    virtual ~CTaskComplexAvoidOtherPedWhileWandering();
+    virtual CTask *Clone() const
+    {
+        CTask *p = new CTaskComplexAvoidOtherPedWhileWandering(m_pOtherPed, m_vTarget, m_iMoveState);
+        if (m_bMovingTarget)
+            ((CTaskComplexAvoidOtherPedWhileWandering *)p)->SetMovingTarget();
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetOtherPed() const { return m_pOtherPed; }
+    void SetMovingTarget() { m_bMovingTarget = true; }
+    void SetQuitFlag() { m_bWantsToQuit = true; }
+private:
+    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
+    bool ComputeDetourTarget(const CPed &ped);
+    bool ComputeDetourTarget(const CPed &ped, CColSphere &sphere);
+    bool NearbyPedsInSphere(const CPed &ped, const CColSphere &sphere, CPed **nearbyPeds, CPed **accountedPeds);
+    void ComputeSphere(CColSphere &sphere, CPed **accountedPeds);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
+};
+
+// 0x5c bytes (Clone's new)
+class CTaskComplexAvoidEntity : public CTaskComplex
+{
+public:
+    static const float ms_fEntityAvoidRadius;
+    static const int ms_iPeriod;
+private:
+    CEntity *m_pEntity;  // 0x0c
+    int m_iMoveState;  // 0x10
+    CVector m_vStartPoint;  // 0x14
+    CVector m_vTarget;  // 0x20
+    CVector m_vDetourTarget;  // 0x2c
+    CVector m_vNewTarget;  // 0x38
+    CTaskTimer m_Timer;  // 0x44
+    uint8 m_bDoingIK : 1;  // 0x50
+public:
+    CTaskComplexAvoidEntity(const int, CEntity *, const CVector &);
+    virtual ~CTaskComplexAvoidEntity();
+    virtual CTask *Clone() const { return new CTaskComplexAvoidEntity(m_iMoveState, m_pEntity, m_vTarget); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_ENTITY; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CEntity *GetEntity() const { return m_pEntity; }
+private:
+    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
+    bool ComputeDetourTarget(const CPed &ped);
+    bool ComputeDetourTarget(const CPed &ped, const CColSphere &sphere);
+    bool NearbyEntitiesInSphere(const CPed &ped, const CColSphere &sphere, CEntity **nearbyEntities,
+                                CEntity **accountedEntities);
+    void ComputeSphere(CColSphere &sphere, CEntity **accountedEntities);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
+};
+
 class CTaskComplexWanderMedic : public CTaskComplexWander
 {
 public:
