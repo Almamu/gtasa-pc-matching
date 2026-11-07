@@ -189,12 +189,12 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_vecPedGetUpAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c3c
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
+?unk_86ec48@@3MB,unk_86ec48
 __real@00000000,fZero
 __real@3a83126f,unk_858cdc
 __real@3d088889,unk_858f10
 __real@3d8f5c29,unk_858ca8
 __real@3dcccccd,unk_858b1c
-__real@3e19999a,unk_86ec48
 __real@3e4ccccd,unk_858cc4
 __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c

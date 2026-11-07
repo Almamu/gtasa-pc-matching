@@ -1509,6 +1509,10 @@ bool CTaskSimpleCarJumpOut::MakeAbortable(CPed *pPed, const int iPriority, const
     return false;
 }
 
+// a constant of this file's own (86ec48, after ms_fMinHeightForJump) where Android has the literal 0.15f; everything
+// else shares 858fcc. Declared here and defined after its use, or cl folds it back into a literal
+extern const float unk_86ec48;
+
 bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || !m_pTargetVehicle)
@@ -1543,7 +1547,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
         m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
         fDetachTime = 0.35f;
     else if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
-        fDetachTime = 0.15f;
+        fDetachTime = unk_86ec48;
     if (m_pAnim->GetCurrentTime() > fDetachTime)
     {
         CTaskSimpleCarSetPedOut taskSetPedOut(m_pTargetVehicle, m_iTargetDoor, true);
@@ -1578,6 +1582,8 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
     }
     return false;
 }
+
+const float unk_86ec48 = 0.15f;
 
 bool CTaskSimpleCarJumpOut::SetPedPosition(CPed *pPed)
 {
