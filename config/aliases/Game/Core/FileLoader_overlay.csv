@@ -46,12 +46,14 @@ name,label
 ?GetVoice@CAEPedSpeechAudioEntity@@SAFPADF@Z,_ZN23CAEPedSpeechAudioEntity8GetVoiceEPcs
 ?IncludeModelIndex@CColStore@@SAXHH@Z,_ZN9CColStore17IncludeModelIndexEii
 ?Init2@CStreaming@@SAXXZ,_ZN10CStreaming5Init2Ev
+?Load2dEffect@CFileLoader@@CAXPBD@Z,_ZN11CFileLoader12Load2dEffectEPKc
 ?LoadCarGenerator@CFileLoader@@SAXPAVCFileCarGenerator@@H@Z,_ZN11CFileLoader16LoadCarGeneratorEP17CFileCarGeneratori
 ?LoadCarPathNode@CFileLoader@@CAXPBDHH_N@Z,_ZN11CFileLoader15LoadCarPathNodeEPKciib
 ?LoadCdDirectory@CStreaming@@SAXPBDH@Z,_ZN10CStreaming15LoadCdDirectoryEPKci
 ?LoadEntryExit@CFileLoader@@CAXPBD@Z,_ZN11CFileLoader13LoadEntryExitEPKc
 ?LoadPedPathNode@CFileLoader@@CAXPBDHH@Z,_ZN11CFileLoader15LoadPedPathNodeEPKcii
 ?LoadTimeCyclesModifier@CFileLoader@@SAXPBD@Z,_ZN11CFileLoader22LoadTimeCyclesModifierEPKc
+?LoadVehicleObject@CFileLoader@@CAHPBD@Z,_ZN11CFileLoader17LoadVehicleObjectEPKc
 ?SetupBigBuilding@CEntity@@QAEXXZ,_ZN7CEntity16SetupBigBuildingEv
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
