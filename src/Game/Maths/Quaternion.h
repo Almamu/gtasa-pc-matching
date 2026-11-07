@@ -18,6 +18,7 @@ public:
     float w;
 
     CQuaternion() {}
+    CQuaternion(float ax, float ay, float az, float aw) { Set(ax, ay, az, aw); }
     CQuaternion(const QuaternionData &q) { Set(q.v[0], q.v[1], q.v[2], q.v[3]); }
 
     void Set(const RwMatrix &mat);
@@ -42,9 +43,22 @@ public:
         z = quat.z;
         w = quat.w;
     }
+    void Scale(float f)
+    {
+        x *= f;
+        y *= f;
+        z *= f;
+        w *= f;
+    }
     void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fInterpValue);
     void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
                float fInterpValue);
+
+    CQuaternion &operator=(const CQuaternion &q)
+    {
+        Copy(q);
+        return *this;
+    }
 };
 
 inline float DotProduct(const CQuaternion &quat1, const CQuaternion &quat2)

@@ -47,4 +47,5 @@ public:
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
+    static bool IsPlayerOnAMission();
 };
