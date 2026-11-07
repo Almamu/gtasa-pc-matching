@@ -180,6 +180,8 @@ public:
     void UpdateRpHAnim();
     void SetType(int32 nType) { m_info.nType = nType; }
     bool IsVisible();
+    bool GetIsVisible() const { return m_nFlags.bIsVisible; }
+    void SetIsVisible(bool bIsVisible) { m_nFlags.bIsVisible = bIsVisible; }
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }

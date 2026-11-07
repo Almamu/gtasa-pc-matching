@@ -104,6 +104,7 @@ public:
     const CMatrix &GetMatrix() const { return *m_pMat; }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
     void ApplyMoveForce(CVector vecForce);
+    float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }

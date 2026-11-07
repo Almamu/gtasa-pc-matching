@@ -148,7 +148,17 @@ public:
     int32 m_modelId;
     int32 m_modelId2;
     int32 m_nWeaponSlot;
-    int32 m_nFlags;
+    union
+    {
+        int32 m_nFlags;
+        struct
+        {
+            uint32 bCanAim : 1;  // WEAPONINFO_CANAIM
+            uint32 bAimWithArm : 1;  // WEAPONINFO_AIMWITHARM
+            uint32 bFirstPerson : 1;  // WEAPONINFO_FIRSTPERSON
+            uint32 bOnlyFreeAim : 1;  // WEAPONINFO_ONLYFREEAIM
+        };
+    };
     AssocGroupId m_animGroup;
     int16 m_nAmmo;
     int16 m_nDamage;
@@ -181,6 +191,10 @@ public:
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
     eFireType GetWeaponFireType() { return m_eFireType; }
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
+    float GetTargetRange() { return m_fTargetRange; }
+    float GetWeaponRange() { return m_fWeaponRange; }
+    float GetAccuracy() { return m_fAccuracy; }
+    int16 GetWeaponAmmo() { return m_nAmmo; }
     float GetTargetHeadRange();
     int32 GetWeaponReloadTime();
     int32 GetModelId() { return m_modelId; }
@@ -206,6 +220,10 @@ public:
         return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedB
                         : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleB;
     }
+    // the body is from its copies in CPlayerPed, which read the bit-fields through a bool
+    bool GetCanAim() { return bCanAim; }
+    bool GetAimWithArm() { return bAimWithArm; }
+    bool GetOnlyFreeAim() { return bOnlyFreeAim; }
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }

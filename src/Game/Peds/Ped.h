@@ -231,6 +231,7 @@ public:
     unsigned int bJustGotOffTrain : 1;
     unsigned int bDeathPickupsPersist : 1;
     unsigned int bTestForShotInVehicle : 1;
+    unsigned int bUnknown117 : 1;  // PC only: ~CPlayerPed keeps the group when it's set
 };
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
@@ -281,7 +282,9 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x17];  // 0x719: not declared yet
+    uint8 _pad719[0x3];  // 0x719: not declared yet
+    CEntity *m_pEntLockOnTarget;  // 0x71c
+    uint8 _pad720[0x10];  // 0x720: not declared yet
     class CFire *m_pFire;  // 0x730
     uint8 _pad734[0x20];  // 0x734: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754
@@ -352,6 +355,15 @@ public:
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);
+    int8 GetWeaponSkill(eWeaponType Type);
+    void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
+    {
+        if (m_pEntLockOnTarget)
+            m_pEntLockOnTarget->CleanUpOldReference(&m_pEntLockOnTarget);
+        m_pEntLockOnTarget = pEntLockOnTarget;
+        if (m_pEntLockOnTarget)
+            m_pEntLockOnTarget->RegisterReference(&m_pEntLockOnTarget);
+    }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);

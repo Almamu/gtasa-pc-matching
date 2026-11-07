@@ -29,6 +29,8 @@ public:
     CPed *GetLeader() const;
     CPed *GetMember(const int iMember) const;
     int CountMembers() const;
+    int CountMembersExcludingLeader() const;
+    void RemoveAllFollowers(bool bCreatedByMissionOnly);
     bool IsMember(const CPed *pPed) const;
     bool IsLeader(const CPed *pPed) const;
 };
@@ -38,6 +40,7 @@ class CPedGroupIntelligence
     uint8 _pad0[0x2a0];
 public:
     bool AddEvent(CEvent &rEvent);
+    void ReportAllBarScriptTasksFinished();
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
 };
 
@@ -54,6 +57,7 @@ private:
     uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
 public:
     void Process();
+    void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
@@ -68,6 +72,7 @@ public:
     };
     static bool8 ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
+    static void RemoveGroup(const int iGroupID);
     static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
     static bool IsInPlayersGroup(const CPed *pPed);

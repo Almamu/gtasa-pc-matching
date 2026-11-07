@@ -33,8 +33,12 @@ enum AssocGroupId
 // From Android's list, where these come after 351 others
 enum AnimationId
 {
-    ANIM_STD_IDLE = 3,
-    ANIM_STD_ROADCROSS = 4,
+    ANIM_STD_WALK,
+    ANIM_STD_RUN,
+    ANIM_STD_RUNFAST,
+    ANIM_STD_IDLE,
+    ANIM_STD_ROADCROSS,
+    ANIM_STD_STARTWALK,
     ANIM_STD_CAR_SIT = 60,
     ANIM_STD_CAR_SIT_LO,
     ANIM_STD_CAR_SIT_P = 64,
@@ -45,6 +49,7 @@ enum AnimationId
     ANIM_STD_GET_UP = 112,
     ANIM_STD_PHONE_TALK = 147,
     ANIM_BIKE_RIDE = 194,
+    ANIM_WEAPON_ATTACK = 224,
     ANIM_INT_OFFICE_DESK_IN = 328,
     ANIM_INT_BEDRM_BED_IN_L = 337,
     ANIM_INT_BEDRM_BED_IN_R = 340,

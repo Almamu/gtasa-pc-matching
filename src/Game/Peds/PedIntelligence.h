@@ -50,6 +50,14 @@ public:
     }
     void SetPedDecisionMakerType(const int iType);
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
+    CTask *GetNonTempTaskEventResponse() const
+    {
+        CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
+        if (p == NULL)
+            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
+        return p;
+    }
+    CEvent *GetEventOfType(const int iEventType) const { return m_eventGroup.GetEventOfType(iEventType); }
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
@@ -62,6 +70,7 @@ public:
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
+    CTask *FindTaskActiveByType(const int iTaskType) const { return m_taskManager.FindActiveTaskByType(iTaskType); }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
