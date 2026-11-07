@@ -197,6 +197,8 @@ public:
     void Terminate();
     void Service();
     Int16 GetVehicleTypeForAudio();
+    UInt32 GetTimeACStopped() { return m_TimeACStopped; }
+    Int16 GetACPlayPercentWhenStopped() { return m_ACPlayPercentWhenStopped; }
     void PlayerAboutToExitVehicleAsDriver();
     void DisableHelicoptor();
     void EnableHelicoptor();
