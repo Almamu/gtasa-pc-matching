@@ -1,0 +1,10 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4810e0,src/Game/Control/script4.cpp,?DrawScriptSpheres@CTheScripts@@SAXXZ,matching,96,90,,,,
+481140,src/Game/Control/script4.cpp,?AddToBuildingSwapArray@CTheScripts@@SAXPAVCBuilding@@HH@Z,nonmatching,192,90,,,,
+481200,src/Game/Control/script4.cpp,?AddToInvisibilitySwapArray@CTheScripts@@SAXPAVCEntity@@_N@Z,matching,144,90,,,,
+481290,src/Game/Control/script4.cpp,?UndoBuildingSwaps@CTheScripts@@SAXXZ,matching,64,90,,,,
+4812d0,src/Game/Control/script4.cpp,?UndoEntityInvisibilitySettings@CTheScripts@@SAXXZ,matching,48,90,,,,
+483720,src/Game/Control/script4.cpp,?GetNewUniqueScriptThingIndex@CTheScripts@@SAHHE@Z,matching,640,90,,,,
+4839a0,src/Game/Control/script4.cpp,?GetActualScriptThingIndex@CTheScripts@@SAHHE@Z,matching,400,90,,,,
+483b30,src/Game/Control/script4.cpp,?AddScriptSphere@CTheScripts@@SAHIVCVector@@M@Z,nonmatching,112,90,,,,
+483ba0,src/Game/Control/script4.cpp,?RemoveScriptSphere@CTheScripts@@SAXH@Z,matching,48,90,,,,

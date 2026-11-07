@@ -222,6 +222,17 @@ public:
     virtual CTask *Clone() const;
 };
 
+class CTaskSimpleChat : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleChat(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)12, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_CHAT,
+                                  "Chat", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
 // 0x20 bytes
 class CTaskSimpleScratchHead : public CTaskSimple
 {

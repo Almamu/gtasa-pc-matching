@@ -32,6 +32,10 @@ public:
     static int32 ReadCd(uint32 sector, char *pData, uint32 size);
     static bool SyncCd();
 
+    static int32 IsDVDDualLayer() { return ms_dualLayer; }
+    static int32 ms_dualLayer;
+    static uint32 ms_layerStart;
+
 private:
     static char ms_rootDirName[128];
     static char ms_dirName[128];

@@ -127,6 +127,26 @@ public:
     static void RemoveRadarSections();
     static void InitFrontEndMap();
     static void CalculateCachedSinCos();
+    static void ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A);
+    static void DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPos, float angle, UInt32 Width,
+                                        UInt32 Height, CRGBA colour);
+    static void DrawYouAreHereSprite(float fXPos, float fYPos);
+    static void AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex);
+    static void DrawRadarMask();
+    static void SetMapCentreToPlayerCoords();
+    static void DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
+    static void ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A,
+                                         uint8 h);
+    static void DrawMap();
+    static void DrawRadarSection(int32 x, int32 y);
+    static void DrawRadarMap();
+    static void DrawRadarGangOverlay(bool bFullMap);
+    static void ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale);
+    static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos, float opacity);
+    static void DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap);
+    static void SetupAirstripBlips();
+    static void DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha);
+    static int32 ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts);
     static bool Save();
     static bool Load();
 };

@@ -20,6 +20,7 @@ public:
     Int32 GetMember(Int32 Member);
     Int32 CountMembers();
     Int32 PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars);
+    void SortBasedOnUsage();
 };
 
 class CPopulation
@@ -37,6 +38,7 @@ public:
     static float PedDensityMultiplier;
     static CLoadedCarGroup m_LoadedGangCars[11];
     static void Initialise();
+    static void ManageAllPopulation();
     static void LoadPedGroups();
     static void LoadCarGroups();
     static float FindDummyDistForModel(Int32 ModelIndex);
@@ -99,6 +101,30 @@ public:
                                           Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
                                           bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
+    static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
+    static Int32 GetNumCarsInGroup(Int32 CarGroup) { return m_nNumCarsInGroup[CarGroup]; }
+    static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
+    {
+        return m_CarGroups[CarGroup][CarWithinGroup] == 2000;
+    }
+    static bool GetPedGroupPedIsEmpty(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
+    {
+        return m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup] == 2000;
+    }
+    static bool IsCarInCarGroup(Int32 CarGroup, Int32 MI)
+    {
+        for (Int32 C = 0; C < m_nNumCarsInGroup[CarGroup]; C++)
+        {
+            if (m_CarGroups[CarGroup][C] == MI)
+                return true;
+        }
+        return false;
+    }
+    static UInt16 m_CarGroups[34][23];
+    static Int16 m_nNumCarsInGroup[34];
+    static CLoadedCarGroup m_AppropriateLoadedCars;
+    static CLoadedCarGroup m_InAppropriateLoadedCars;
+    static CLoadedCarGroup m_LoadedBoats;
     static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone);
 };
 

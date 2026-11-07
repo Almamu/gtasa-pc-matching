@@ -581,6 +581,10 @@ void RenderEffects()
 // layout of the two weapons' branches can't be judged until they don't.
 void Render2dStuff()
 {
+    // volatile as the constant cl would fold them into isn't in the binary, and a draft has no constants of its own
+    volatile float fScaleY = 1.0f / 448.0f;
+    volatile float fScaleX = 1.0f / 640.0f;
+
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
@@ -621,15 +625,15 @@ void Render2dStuff()
         rect.left = 0.0f;
         if (weaponType == 19)
         {
-            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight / 448.0f * 180.0f;
+            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight * fScaleY * 180.0f;
             CSprite2d::DrawRect(rect, black);
-            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight / 448.0f * 170.0f;
+            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight * fScaleY * 170.0f;
         }
         else
         {
-            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight / 448.0f * 210.0f;
+            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight * fScaleY * 210.0f;
             CSprite2d::DrawRect(rect, black);
-            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight / 448.0f * 210.0f;
+            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight * fScaleY * 210.0f;
         }
         rect.left = 0.0f;
         rect.right = RsGlobal.screenWidth;
@@ -638,12 +642,12 @@ void Render2dStuff()
 
         rect.left = 0.0f;
         rect.bottom = 0.0f;
-        rect.right = RsGlobal.screenWidth / 2 - RsGlobal.screenWidth / 640.0f * 210.0f;
+        rect.right = RsGlobal.screenWidth / 2 - RsGlobal.screenWidth * fScaleX * 210.0f;
         rect.top = RsGlobal.screenHeight;
         CSprite2d::DrawRect(rect, black);
 
         rect.bottom = 0.0f;
-        rect.left = RsGlobal.screenWidth / 2 + RsGlobal.screenWidth / 640.0f * 210.0f;
+        rect.left = RsGlobal.screenWidth / 2 + RsGlobal.screenWidth * fScaleX * 210.0f;
         rect.right = RsGlobal.screenWidth;
         rect.top = RsGlobal.screenHeight;
         CSprite2d::DrawRect(rect, black);

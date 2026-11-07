@@ -3,19 +3,13 @@
 
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
+#include "../EventHandler/EventHandler.h"
 #include "../Task/TaskManager.h"
 
 class CEntity;
 class CPed;
 class CTaskSimpleSwim;
-
-// 0x34 bytes: the members aren't declared yet
-class CEventHandler
-{
-    uint8 _pad00[0x34];
-public:
-    int GetCurrentEventType() const;
-};
+class CVehicle;
 
 // from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
 class CPedAcquaintanceScanner
@@ -40,9 +34,13 @@ class CInterestingEvents
 public:
     enum EType
     {
+        EPedsChatting = 1,
         EPedRevived = 11,
         EEmergencyServicesArrived,
-        ECopKillingCriminal = 25,
+        EPanickedPed,
+        EGangAttackingPed = 23,
+        EGangFight,
+        ECopKillingCriminal,
     };
     uint8 _pad000[0x12c];  // 0x000: not declared yet
     uint8 m_bIsActive : 1;  // 0x12c
@@ -51,6 +49,15 @@ public:
 };
 
 extern CInterestingEvents g_InterestingEvents;
+
+// Only what's used yet of the 0x4c bytes up to CPedIntelligence's next member
+class CVehicleScanner
+{
+    uint8 _pad00[0xc];
+public:
+    class CEntity *m_entities[16];  // 0x0c
+    CVehicle *GetClosestVehicleInRange() const;
+};
 
 class CPedIntelligence
 {
@@ -61,8 +68,8 @@ class CPedIntelligence
     uint8 _padB4[0xC4 - 0xB4];  // 0xB4: not declared yet
     int m_iMaxNumFriendsToInform;  // 0xC4
     float m_fMaxInformFriendDistance;  // 0xC8
-    uint8 _padCC[0xE0 - 0xCC];  // 0xCC: not declared yet
-    class CEntity *m_nearbyVehicles[16];  // 0xE0: m_vehicleScanner's m_entities, and CVehicleScanner isn't declared yet
+    uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
+    CVehicleScanner m_vehicleScanner;  // 0xD4
     uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
     uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
@@ -80,7 +87,8 @@ public:
     {
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
     }
-    class CEntity **GetNearbyVehicles() { return m_nearbyVehicles; }
+    class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
+    CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
@@ -120,6 +128,8 @@ public:
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
+    int GetMoveStateFromGoToTask() const;
+    CVehicle *IsInACarOrEnteringOne();
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }

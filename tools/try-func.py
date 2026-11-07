@@ -58,7 +58,9 @@ MATCHING = "matching"
 NONMATCHING = "nonmatching"
 FUNCLET = re.compile(r"eh_(?:unwind|handler)_([0-9a-f]+)")
 DECORATED = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
-PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy)_")
+PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy|C(Task|Event)_[0-9A-Fa-f]+_)_")
+# a virtual known by its class and vtable slot, whose class can be checked even if its name can't
+SLOT = re.compile(r"__m[0-9A-Fa-f]+$")
 MAP_LINE = re.compile(r"\s+0x([0-9a-f]{8,16})\s+(\S+)\s*$")
 BUILT_IN = ("__fltused", "__except_list")
 
@@ -147,7 +149,8 @@ def follow(obj, symbol, target, where, original, targets, homes, problems):
     decorated = DECORATED.match(name)
     parts = [part for part in decorated.groups() if part] if decorated else [name.lstrip("_")]
     if not name.startswith(build.CONSTANTS) and labels and "@" not in parts[-1] and target not in original.libraries:
-        if not any(PLACEHOLDER.match(label) or all(part in label for part in parts) for label in labels):
+        if not any(PLACEHOLDER.match(label) or all(part in label for part in parts[SLOT.search(label) is not None:])
+                   for label in labels):
             problems.append(f"{where}: {name} went to {labels[0]}")
 
 

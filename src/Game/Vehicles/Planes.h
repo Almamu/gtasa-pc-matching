@@ -47,6 +47,7 @@ public:
     static Int32 GenPlane_ModelIndex;
     static UInt32 GenPlane_LastTimeGenerated;
     static bool GenPlane_Active;
+    static int16 HARRIER_NOZZLE_ROTATE_LIMIT;
 
     CPlane(int, UInt8);
     virtual ~CPlane();  // vtable 0
@@ -67,6 +68,8 @@ public:
     virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
     virtual void Fix();  // vtable 50
     virtual void SetupDamageAfterLoad();  // vtable 51
+    static void FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, float *pPlaneOrientation,
+                                       float *pFlightHeight, bool bBigPlane);
     static Int32 CountPlanesAndHelis();
     static bool AreWeInNoPlaneZone();
     static bool AreWeInNoBigPlaneZone();

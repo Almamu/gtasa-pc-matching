@@ -12,6 +12,9 @@ class CFire;
 
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
+class CVehicleModelInfo;
+
+static const float BILLS_EXTENSION_LIMIT = 1.0f;
 
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
 
@@ -33,7 +36,7 @@ public:
     CDamageManager Damage;  // 0x5a0
     CDoor Door[MAX_DOORS];  // 0x5b8
     RwFrame *m_aCarNodes[25];  // 0x648
-    uint8 BouncingPanels[3][0x20];  // 0x6ac: CBouncingPanel, not declared yet
+    CBouncingPanel BouncingPanels[3];  // 0x6ac
     CDoor ChassisDoor;  // 0x70c
     CColPoint m_aWheelColPoints[4];  // 0x724
     float m_aWheelRatios[4];  // 0x7d4
@@ -158,7 +161,41 @@ public:
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
     void FireTruckControl(CFire *pFire);
-    void SpawnFlyingComponent(int32 nComponent, uint32 nCollisionType);
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
+    void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
+    static Bool8 m_sAllTaxiLights;
+    void SetupModelNodes();
+    float GetRearHeightAboveRoad() const;
+    void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
+                             float LowestFlightHeight);
+    void TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
+                              float LowestFlightHeight);
+    void SetHeliOrientation(float Orientation);
+    void ClearHeliOrientation();
+    void HideAllComps();
+    void ShowAllComps();
+    void ReduceHornCounter();
+    void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo *pModelInfo);
+    void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo *pModelInfo);
+    Bool8 GetAllWheelsOffGround() const;
+    void DebugCode();
+    void SetTaxiLight(bool State);
+    static void SetAllTaxiLights(bool State);
+    void StopNitroEffect();
+    void PopBootUsingPhysics();
+    void CloseAllDoors();
+    CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
+    CPhysical *RemoveBonnetInPedCollision();
+    void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);
+    void PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff);
+    void ScanForCrimes();
+    void BlowUpCarsInPath();
+    void PlayHornIfNecessary();
+    bool HasCarStoppedBecauseOfLight() const;
+    void SetBusDoorTimer(uint32 nTime, uint8 nStatus);
+    CPed *KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed);
+    float GetCarRoll();
+    float GetCarPitch();
+    bool8 IsInAir();
 };
