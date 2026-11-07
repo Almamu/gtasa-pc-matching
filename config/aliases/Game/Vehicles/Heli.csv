@@ -148,8 +148,14 @@ _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 __local_src_Game_Vehicles_Heli_?EXTRA_HELI_ROTOR_SPIN_SPEED_MULT@?BC@??PreRender@CHeli@@UAEXXZ@4MA,unk_8d33a0
 __real@00000000,fZero
 __real@38000100,unk_858c7c
+__real@3a102de0,unk_8717b0
+__real@3b449ba6,unk_859cd8
+__real@3b902de0,unk_87179c
+__real@3bf5c290,unk_8717a4
+__real@3c75c290,unk_8717a8
 __real@3cc8f5c3,unk_859c44
 __real@3dcccccd,unk_858b1c
+__real@3e1db22d,unk_8717a0
 __real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@40000000,unk_858ca0
@@ -158,8 +164,10 @@ __real@40200000,unk_858fa0
 __real@40490fdb,_Pi
 __real@40c00000,unk_858b44
 __real@40c90fdb,_twoPi
+__real@40d55555,unk_866fbc
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
+__real@42440000,unk_8717c4
 __real@42480000,unk_858b40
 __real@432a0000,unk_858f98
 __real@43480000,unk_858a48

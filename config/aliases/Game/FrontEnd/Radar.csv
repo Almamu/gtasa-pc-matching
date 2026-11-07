@@ -28,6 +28,9 @@ __real@3e2aaaab,unk_85f0a0
 __real@3f800000,fOne
 __real@41300000,unk_858fbc
 __real@428c0000,fVehicleLODDistance
+__real@42980000,unk_866b74
+__real@42bc0000,unk_866b78
+__real@42d00000,unk_866b70
 __real@437f0000,sniperZoomValue
 __real@453b8000,unk_859a94
 __real@4f800000,unk_858c54

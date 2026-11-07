@@ -106,6 +106,7 @@ __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
 __real@437f0000,sniperZoomValue
+__real@45c80000,unk_859aec
 __real@bf800000,fMinusOne
 _mod_HandlingManager,mod_HandlingManager
 _sprintf,sprintf

@@ -1,4 +1,6 @@
 name,label
+??0CEventSeenPanickedPed@@QAE@PAVCPed@@@Z,CEventSeenPanickedPed__ctor
+??0CEventVehicleDamageWeapon@@QAE@PAVCVehicle@@PAVCEntity@@W4eWeaponType@@@Z,CEventVehicleDamageWeapon__ctor
 ??0CTaskComplexCarDriveMission@@QAE@PAVCVehicle@@PAVCEntity@@HHM@Z,??0CTaskComplexCarDriveMission@@QAE@PAVCVehicle@@PAV2@IIM@Z
 ??0CTaskComplexGoToPointAndStandStill@@QAE@HABVCVector@@MM_N1@Z,CTaskComplexMoveGoToPointAndStandStill__ctor
 ??0CTaskComplexGoToPointShooting@@QAE@HABVCVector@@PAVCEntity@@V1@MM@Z,CTaskComplexGoToPointShooting__ctor
@@ -9,6 +11,9 @@ name,label
 ??0CTaskSimpleGoToPoint@@QAE@HABVCVector@@M_N1@Z,_ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??0CTaskSimpleTired@@QAE@H@Z,CTaskSimpleTired__ctor
+??1CEventSeenPanickedPed@@UAE@XZ,CEventSeenPanickedPed__dtor
+??1CEventVehicleDamage@@UAE@XZ,CEventVehicleDamage__dtor
+??1CEventVehicleDamageWeapon@@UAE@XZ,CEventVehicleDamageWeapon__dtor
 ??1CTaskComplexWander@@UAE@XZ,_ZN18CTaskComplexWanderD2Ev
 ??_7CEventVehicleDamageWeapon@@6B@,__vt__CEventVehicleDamageWeapon
 ??_7CTaskComplexFleeAnyMeans@@6B@,__vt__CTaskComplexFleeAnyMeans
@@ -18,6 +23,8 @@ name,label
 ??_7CTaskComplexSmartFleeEntity@@6B@,__vt__CTaskComplexSmartFleeEntity
 ??_7CTaskComplexSmartFleePoint@@6B@,__vt__CTaskComplexSmartFleePoint
 ??_7CTaskComplexWanderFlee@@6B@,__vt__CTask_86F690
+??_C@_0BD@PHKCPCE@TaskSmartFleePoint?$AA@,aTasksmartfleepo
+??_C@_0BE@DJOMFHAH@TaskSmartFleeEntity?$AA@,aTasksmartfleeen
 ??_C@_0O@NDAJEBON@TaskFleePoint?$AA@,aTaskfleepoint
 ??_C@_0P@NLIIFOHN@TaskFleeEntity?$AA@,aTaskfleeentity
 ??_ECTaskComplexFleeAnyMeans@@UAEPAXI@Z,CTaskComplexFleeAnyMeans__scalar_dtor
@@ -65,6 +72,7 @@ name,label
 ?CreateNextSubTask@CTaskComplexSmartFleeEntity@@UAEPAVCTask@@PAVCPed@@@Z,_ZN27CTaskComplexSmartFleeEntity17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,_ZN26CTaskComplexSmartFleePoint17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexWander@@UAEPAVCTask@@PAVCPed@@@Z,_ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed
+?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexFleeAnyMeans@@UBEHXZ,_ZNK24CTaskComplexFleeAnyMeans11GetTaskTypeEv
@@ -83,6 +91,7 @@ name,label
 ?MakeAbortable@CTaskComplexSmartFleePoint@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN26CTaskComplexSmartFleePoint13MakeAbortableEP4CPediPK6CEvent
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ScanForStuff@CTaskComplexWanderFlee@@UAEXPAVCPed@@@Z,_ZN22CTaskComplexWanderFlee12ScanForStuffEP4CPed
+?SetDir@CTaskComplexWander@@QAEXH@Z,dummy_669D30
 ?UpdateDir@CTaskComplexWander@@MAEXPBVCPed@@@Z,_ZN18CTaskComplexWander9UpdateDirEPK4CPed
 ?UpdatePathNodes@CTaskComplexWander@@MAEXPBVCPed@@EAAVCNodeAddress@@1AAE@Z,_ZN18CTaskComplexWander15UpdatePathNodesEPK4CPedhR12CNodeAddressS4_Rh
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
@@ -102,10 +111,3 @@ __real@38000100,unk_858c7c
 __real@3eb33333,unk_858f9c
 __real@42480000,unk_858b40
 __real@42c80000,unk_858628
-??0CEventVehicleDamageWeapon@@QAE@PAVCVehicle@@PAVCEntity@@W4eWeaponType@@@Z,CEventVehicleDamageWeapon__ctor
-??1CEventVehicleDamage@@UAE@XZ,CEventVehicleDamage__dtor
-??1CEventVehicleDamageWeapon@@UAE@XZ,CEventVehicleDamageWeapon__dtor
-??0CEventSeenPanickedPed@@QAE@PAVCPed@@@Z,CEventSeenPanickedPed__ctor
-??1CEventSeenPanickedPed@@UAE@XZ,CEventSeenPanickedPed__dtor
-?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
-?SetDir@CTaskComplexWander@@QAEXH@Z,dummy_669D30

@@ -72,6 +72,7 @@ name,label
 ?GetValue@FxInfoNoise_c@@EAEXMMMMEPAX@Z,_ZN13FxInfoNoise_c8GetValueEffffhPv
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 __real@00000000,fZero
+__real@3951b717,unk_85a7d0
 __real@3a83126f,unk_858cdc
 __real@3dcccccd,unk_858b1c
 __real@41200000,unk_85862c

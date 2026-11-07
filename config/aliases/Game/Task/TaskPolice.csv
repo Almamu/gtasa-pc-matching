@@ -103,6 +103,7 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 __real@00000000,fZero
+__real@3df5c28f,unk_85a6f0
 __real@3f800000,fOne
 __real@40000000,unk_858ca0
 __real@41200000,unk_85862c
@@ -111,5 +112,6 @@ __real@41c80000,unk_858fe8
 __real@42480000,unk_858b40
 __real@42580000,unk_858c94
 __real@42c80000,unk_858628
+__real@43610000,unk_8599d4
 __real@441c4000,unk_85a6e8
 __real@7f7fffff,unk_863a3c
