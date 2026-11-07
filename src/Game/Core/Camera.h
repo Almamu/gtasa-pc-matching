@@ -136,6 +136,7 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
     bool m_bcutsceneFinished;  // 0x1d
     uint8 _pad1e[0x15];  // 0x1e: not declared yet
