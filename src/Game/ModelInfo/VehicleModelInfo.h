@@ -89,7 +89,8 @@ public:
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     uint8 _pad28[0x31 - 0x28];  // not declared yet
     uint8 nCarplateDesign;  // 0x31
-    uint8 _pad32[0x3c - 0x32];  // not declared yet
+    char m_gameName[0x3c - 0x32];  // 0x32
+    const char *GetGameName() { return m_gameName; }
     int32 m_vehicleType;  // 0x3c
     float GetSteerAngle() { return m_steerAngle; }
     float m_wheelScale;  // 0x40
