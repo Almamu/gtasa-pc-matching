@@ -304,6 +304,7 @@ public:
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();

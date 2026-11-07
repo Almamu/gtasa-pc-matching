@@ -19,6 +19,9 @@ struct RpClump;
 enum AssocGroupId
 {
     ANIM_STD_PED,
+    ANIM_PLAYER_PED = 54,
+    ANIM_PLAYER_FAT_PED,
+    ANIM_PLAYER_MUSCLE_PED,
 };
 
 // From Android's list, where these come after 351 others

@@ -8,13 +8,15 @@ class CPlayerPed;
 class CTrain;
 class CVehicle;
 
+class CPedClothesDesc;
 class CWanted;
 
 class CPlayerPedData
 {
 public:
     CWanted *m_pWanted;  // 0x00
-    uint8 _pad04[0x1c];  // 0x04: not declared yet
+    CPedClothesDesc *m_pClothes;  // 0x04
+    uint8 _pad08[0x18];  // 0x08: not declared yet
     int8 m_nChosenWeapon;  // 0x20
     uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38
