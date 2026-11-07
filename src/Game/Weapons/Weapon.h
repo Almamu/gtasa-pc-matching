@@ -3,9 +3,12 @@
 
 #include "WeaponInfo.h"
 #include "../Core/dma.h"
+#include "../Collision/ColModel.h"
 #include "../ModelInfo/PedModelInfo.h"
 
+class CColModel;
 class CEntity;
+class FxSystem_c;
 class CPed;
 
 enum eWeaponState
@@ -21,7 +24,24 @@ public:
     eWeaponState m_eState;  // 0x04
     int32 m_nAmmoInClip;  // 0x08
     int32 m_nAmmoTotal;  // 0x0c
-    uint8 _pad10[0xc];  // 0x10: m_nTimer to m_pWeaponFxSys, not declared yet
+    uint32 m_nTimer;  // 0x10
+    bool m_bFirstPersonWeaponModeSelected;  // 0x14
+    bool m_bDontPlaceInHand;  // 0x15
+    FxSystem_c *m_pWeaponFxSys;  // 0x18
+    static bool ms_bPhotographHasBeenTaken;
+    static bool ms_bTakePhoto;
+    static CColModel ms_PelletTestCol;
+    void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerPed);
+    void Shutdown();
+    void Reload(CPed *pOwnerPed);
+    bool IsTypeMelee() const;
+    bool IsType2Handed();
+    bool IsTypeProjectile();
+    bool CanBeUsedFor2Player();
+    static bool CanBeUsedFor2Player(eWeaponType WeaponType);
+    bool HasWeaponAmmoToBeUsed();
+    void StopWeaponEffect();
+    static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
     static void InitialiseWeapons();

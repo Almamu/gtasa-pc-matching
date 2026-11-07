@@ -321,6 +321,7 @@ public:
     eMoveState GetMoveState() const { return m_eMoveState; }
     float GetCurrentHeading() const { return m_fCurrentHeading; }
     int8 GetWeaponSkill();
+    int8 GetWeaponSkill(eWeaponType WeaponType);
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
