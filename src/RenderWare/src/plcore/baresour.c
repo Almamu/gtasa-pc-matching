@@ -9,8 +9,75 @@
 
 RwModuleInfo resourcesModule;
 
-/* rwResourcesOpen (807c90), rwResourcesClose (807d80) and this, from Android's baresour.cpp, are in #374's chunk. This
-   one is here as the functions below inline it */
+/* PC's makes the arena's heap here, at the size it's given, where Android's only sets the lists up */
+static rwResources *ResourcesInit(rwResources *res, RwUInt32 size)
+{
+    if (size > 0)
+    {
+        res->memHeap = RwMalloc(size, rwID_RESOURCESMODULE | rwMEMHINTDUR_GLOBAL);
+        if (!res->memHeap)
+        {
+            RWERRORCORE((E_RW_NOMEM, size));
+            return NULL;
+        }
+
+        if (!_rwResHeapInit(res->memHeap, size))
+        {
+            RwFree(res->memHeap);
+            RWERRORCORE((E_RW_INSUFFICIENTRESOURCES, 0));
+            return NULL;
+        }
+    }
+    else
+    {
+        res->memHeap = NULL;
+    }
+
+    rwLinkListInitialize(&res->entriesA);
+    rwLinkListInitialize(&res->entriesB);
+    res->usedEntries = &res->entriesA;
+    res->freeEntries = &res->entriesB;
+    res->maxSize = size;
+    res->currentSize = 0;
+    res->reusageSize = 0;
+
+    return res;
+}
+
+/* _rwResourcesOpen (807c90), _rwResourcesClose (807d80) and RwResourcesFreeResEntry, from Android's baresour.cpp, are
+   filed under #374's chunk (babinfrm.cpp). RwResourcesFreeResEntry is here as the functions below inline it */
+
+void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    RwUInt32 arenaSize;
+
+    resourcesModule.globalsOffset = offset;
+
+    arenaSize = RWSRCGLOBAL(resArenaInitSize);
+
+    if (!ResourcesInit(&RWRESOURCESGLOBAL(res), arenaSize))
+    {
+        return NULL;
+    }
+
+    resourcesModule.numInstances++;
+
+    return instance;
+}
+
+void *_rwResourcesClose(void *instance, RwInt32 offset, RwInt32 size)
+{
+    RwResourcesEmptyArena();
+
+    _rwResHeapClose(RWRESOURCESGLOBAL(res.memHeap));
+    RwFree(RWRESOURCESGLOBAL(res.memHeap));
+    RWRESOURCESGLOBAL(res.memHeap) = NULL;
+
+    resourcesModule.numInstances--;
+
+    return instance;
+}
+
 RwBool RwResourcesFreeResEntry(RwResEntry *entry)
 {
     if (entry->destroyNotify)

@@ -6,14 +6,14 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern RpSkinGeometryGetSkin:near
 extern _Z14GetFirstAtomicP7RpClump:near
 extern _ZN19CAnimBlendClumpData12ForAllFramesEPFvP18AnimBlendFrameDataPvES2_:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4d6430:near
 extern sub_4d6450:near
 public ?RpAnimBlendClumpFillFrameArray
 public loc_4d64e2
 .text segment byte public use32 'CODE'
 ?RpAnimBlendClumpFillFrameArray:
-mov eax, dword ptr ds:[dwClumpAnimExtOffset]
+mov eax, dword ptr ds:[ClumpOffset]
 push esi
 mov esi, dword ptr [esp + 8]
 push edi
