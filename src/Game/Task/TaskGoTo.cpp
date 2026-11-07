@@ -392,10 +392,6 @@ CTaskComplexGoToPointAndStandStillTimed::~CTaskComplexGoToPointAndStandStillTime
 {
 }
 
-#ifdef NONMATCHING
-// CTaskTimer::Stop's inlined copy differs (here and in StopTimer): the original computes now - start and subtracts that
-// from m_iDuration (sub eax, edx / sub ecx, eax), where cl turns every form tried into m_iDuration + (start - now):
-// `x = x - GetTimeElapsed()`, `-=`, a local, casts, and unsigned members
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
@@ -403,7 +399,6 @@ bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed *pPed, const in
         m_timer.Stop();
     return b;
 }
-#endif
 
 CTask *CTaskComplexGoToPointAndStandStillTimed::CreateFirstSubTask(CPed *pPed)
 {
@@ -420,15 +415,11 @@ CTask *CTaskComplexGoToPointAndStandStillTimed::ControlSubTask(CPed *pPed)
     return CTaskComplexGoToPointAndStandStill::ControlSubTask(pPed);
 }
 
-#ifdef NONMATCHING
-// CTaskTimer::Stop's inlined copy computes m_iDuration + (start - now), where the original has
-// m_iDuration - (now - start), as in MakeAbortable
 void CTaskComplexGoToPointAndStandStillTimed::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
 }
-#endif
 
 bool CTaskComplexGoToPointUntilCollisionAndStandStill::MakeAbortable(CPed *pPed, const int iPriority,
                                                                      const CEvent *pEvent)
@@ -1220,15 +1211,11 @@ CTaskComplexFollowNodeRoute::~CTaskComplexFollowNodeRoute()
         delete m_pNodeRoute;
 }
 
-#ifdef NONMATCHING
-// CTaskTimer::Stop: the original computes now - start and subtracts it from the duration, where cl adds start - now
-// (docs/symptoms/2026-11-07-1318-tasktimer-stop-subtracts-the-elapsed-time.md)
 void CTaskComplexFollowNodeRoute::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
 }
-#endif
 
 bool CTaskComplexFollowNodeRoute::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
