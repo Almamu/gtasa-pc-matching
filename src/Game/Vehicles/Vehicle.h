@@ -358,6 +358,12 @@ public:
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
     void ClearGettingInFlags(uint8 nGettingIn);
+    bool UsesSiren() const;
+    bool ShufflePassengersToMakeSpace();
+    void ExtinguishCarFire();
+    void UpdatePassengerList();
+    void ClearGettingOutFlags(uint8 nGettingOut);
+    void RemovePassenger(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
