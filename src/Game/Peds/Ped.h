@@ -278,7 +278,9 @@ public:
     float m_fDesiredHeading;  // 0x55c
     uint8 _pad560[0x8];  // 0x560: not declared yet
     CPhysical *m_pGroundPhysical;  // 0x568
-    uint8 _pad56c[0x20];  // 0x56c: not declared yet
+    uint8 _pad56c[0x18];  // 0x56c: not declared yet
+    CEntity *m_pEntityStandingOn;  // 0x584
+    uint8 _pad588[0x4];  // 0x588: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
     CVehicle *m_pMyAccidentVehicle;  // 0x590
     uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
@@ -347,6 +349,7 @@ public:
     CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
     void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     bool CanBeDeleted();
+    Bool8 CanBeDeletedEvenInVehicle();
     bool IsPointerValid();
     void SetCharCreatedBy(const UInt8 a);
     CEntity *GetEntityThatThisPedIsHolding();

@@ -12,4 +12,5 @@ public:
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
     static void InitSequence(Int32 Size);
     static Int32 FindSequenceElement(Int32 Index);
+    static int32 ChooseCarModelToLoad(int32 CarGroup);
 };

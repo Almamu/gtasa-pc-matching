@@ -3,6 +3,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 #include "../Core/Camera.h"
+#include "../Core/KeyGen.h"
 #include "../Core/dma.h"
 
 class C2dEffect;
@@ -52,6 +53,7 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }

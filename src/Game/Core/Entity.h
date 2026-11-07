@@ -119,6 +119,7 @@ public:
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
+    friend class CStreaming;  // DeleteLeastUsedEntityRwObject walks m_pLod directly
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
@@ -191,6 +192,8 @@ public:
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     // 13: AREA_CODE_ALL
+    bool IsInArea(int32 area) { return GetAreaCode() == area || GetAreaCode() == 13; }
+    bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
     bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();

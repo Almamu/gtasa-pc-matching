@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN9CTxdStore11ms_pTxdPoolE:byte
-public _getTXDEntryParentIndex
+public _ZN9CTxdStore16GetParentTxdSlotEi
 public loc_40838a
 .text segment byte public use32 'CODE'
-_getTXDEntryParentIndex:
+_ZN9CTxdStore16GetParentTxdSlotEi:
 mov ecx, dword ptr ds:[_ZN9CTxdStore11ms_pTxdPoolE]
 mov edx, dword ptr [ecx + 4]
 mov eax, dword ptr [esp + 4]

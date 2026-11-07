@@ -3,9 +3,11 @@
 
 #include "../Renderer/color.h"
 
+#include <rwplcore.h>
 #include "../Core/dma.h"
 
 class CEntity;
+class CPed;
 class CPedGenerator;
 class CVehicle;
 
@@ -84,9 +86,35 @@ struct intro_text_line
     Int32 NumberToInsert2;  // 0x40
 };
 
+struct streamed_script_struct
+{
+    UInt8 *pStreamedScriptMemory;
+    UInt8 NumberOfUsers;
+    Int16 IndexUsedByScriptFile;
+    Char Filename[20];
+    Int32 SizeInBytes;
+};
+
+class CStreamedScripts
+{
+    streamed_script_struct ScriptStructures[82];
+    UInt32 SizeOfLargestStreamedScript;
+    UInt16 NumberOfStreamedScripts;
+public:
+    void ReInitialise();
+    bool LoadStreamedScript(RwStream *pStream, int32 StreamedScriptIndex);
+    void RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex);
+    UInt8 GetNumUsersOfStreamedScript(int32 StreamedScriptIndex)
+    {
+        return ScriptStructures[StreamedScriptIndex].NumberOfUsers;
+    }
+};
+
 class CTheScripts
 {
 public:
+    static CStreamedScripts StreamedScripts;
+    static void RemoveThisPed(CPed *pPed);
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;

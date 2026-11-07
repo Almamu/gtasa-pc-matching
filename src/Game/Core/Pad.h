@@ -221,4 +221,5 @@ public:
     // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
     bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
     static void FixPadsAfterSave();
+    static void StopPadsShaking();
 };
