@@ -223,9 +223,6 @@ Bool8 CAEPoliceScannerAudioEntity::CanWePlayNewScannerDialogue()
     return true;
 }
 
-#ifdef NONMATCHING
-// 2 bytes differ: the original adds the abort delay to the time in edx, and this adds them in ecx. The two assignments in either
-// order, the sum either way round and a local for the delay were tried, and the rest is the same.
 void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
 {
     Int16 i;
@@ -282,7 +279,6 @@ void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
             FinishedPlayingScannerDialogue();
     }
 }
-#endif
 
 void CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue()
 {

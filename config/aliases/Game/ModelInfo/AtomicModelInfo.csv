@@ -1,10 +1,12 @@
 name,label
 ??_C@_03EEMPGFMP@_nt?$AA@,a_nt
 ??_C@_03PMPGJOFE@_dy?$AA@,SubStr_
+?AddAnimBlockRef@CAnimManager@@SAXH@Z,_ZN12CAnimManager15AddAnimBlockRefEi
 ?IsCBPCPipelineAttached@CCustomBuildingRenderer@@SAHPAURpAtomic@@@Z,_ZN23CCustomBuildingRenderer22IsCBPCPipelineAttachedEP8RpAtomic
 ?IsCCPCPipelineAttached@CCarFXRenderer@@SAHPAURpAtomic@@@Z,_ZN14CCarFXRenderer22IsCCPCPipelineAttachedEP8RpAtomic
 ?RemoveAnimBlockRef@CAnimManager@@SAXH@Z,_ZN12CAnimManager18RemoveAnimBlockRefEi
 ?SetCustomFXAtomicRenderPipelinesVMICB@CCarFXRenderer@@SAPAURpAtomic@@PAU2@PAX@Z,_ZN14CCarFXRenderer37SetCustomFXAtomicRenderPipelinesVMICBEP8RpAtomicPv
+?SetupAtomic@CTagManager@@SAXPAURpAtomic@@@Z,_ZN11CTagManager11SetupAtomicEP8RpAtomic
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?g2dEffectPluginOffset@@3HA,g2dEffectPluginOffset
 ?m_bCreateDamagedVersion@CDamageAtomicModelInfo@@1_NA,_ZN22CDamageAtomicModelInfo23m_bCreateDamagedVersionE
@@ -16,5 +18,3 @@ _RwFrameCreate,_Z13RwFrameCreatev
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _strncpy,strncpy
 _strstr,strstr
-?AddAnimBlockRef@CAnimManager@@SAXH@Z,_ZN12CAnimManager15AddAnimBlockRefEi
-?SetupAtomic@CTagManager@@SAXPAURpAtomic@@@Z,_ZN11CTagManager11SetupAtomicEP8RpAtomic
