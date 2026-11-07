@@ -18,3 +18,5 @@ public:
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
 };
+
+CVector operator*(const CMatrix &m, const CVector &v);

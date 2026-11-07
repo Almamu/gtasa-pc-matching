@@ -16,4 +16,5 @@ class CColPoint
     float m_fDepth;
 public:
     CVector &GetPosition() { return m_vecPosition; }
+    CVector &GetNormal() { return m_vecNormal; }
 };
