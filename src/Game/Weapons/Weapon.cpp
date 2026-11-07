@@ -102,8 +102,8 @@ void CWeapon::Reload(CPed *pOwnerPed)
         return;
 
     uint32 nClipSize =
-        pOwnerPed ? CWeaponInfo::GetWeaponInfo(m_eWeaponType, pOwnerPed->GetWeaponSkill(m_eWeaponType))->GetWeaponAmmo()
-                  : CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetWeaponAmmo();
+        pOwnerPed ? (int32)CWeaponInfo::GetWeaponInfo(m_eWeaponType, pOwnerPed->GetWeaponSkill(m_eWeaponType))->GetWeaponAmmo()
+                  : (int32)CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetWeaponAmmo();
 
     if ((uint32)m_nAmmoTotal < nClipSize)
         m_nAmmoInClip = m_nAmmoTotal;

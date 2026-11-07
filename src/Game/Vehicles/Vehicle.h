@@ -74,6 +74,7 @@ public:
     static bool ms_forceVehicleLightsOff;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
+    static int m_nLastControlInput;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -187,11 +188,13 @@ public:
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0x10];  // 0x580: not declared yet
+    uint8 _pad580[0xc];  // 0x580: not declared yet
+    float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
 
+    CVehicle(UInt8 CreatedBy);
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
     virtual ~CVehicle();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
@@ -315,4 +318,5 @@ public:
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
     void ProcessWeapons();
+    void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
 };

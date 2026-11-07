@@ -186,6 +186,25 @@ bool8 FxSystemBP_c::Load(char *filename, int32 fileId, int32 version)
     return false;
 }
 
+bool8 FxEmitterBP_c::Load(int32 fileId, int32 version, FxName32_t *textureInfo)
+{
+    char lineBuff[256];
+    char charBuff[128];
+    float floatVar;
+
+    FxPrimBP_c::Load(fileId, version, textureInfo);
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+    m_lodStart_ui16 = floatVar * 64.0f;
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+    m_lodEnd_ui16 = floatVar * 64.0f;
+
+    return true;
+}
+
 bool8 FxEmitterBP_c::LoadTextures(FxName32_t *textureInfo, int32 version)
 {
     char maskName[64];

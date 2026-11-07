@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 
+class C3dMarker;
 class CVector;
 
 class CBrightLights
@@ -30,8 +31,6 @@ enum
     MARKER3D_CONE_NO_COLLISION,
     MARKER3D_NUM,
 };
-
-class C3dMarker;
 
 class C3dMarkers
 {

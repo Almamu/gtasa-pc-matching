@@ -67,6 +67,7 @@ public:
         return m_transform.GetHeading();
     }
     void AllocateMatrix();
+    bool HasFullTransform() { return m_pMat != NULL; }
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;

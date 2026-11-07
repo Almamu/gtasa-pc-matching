@@ -8,6 +8,7 @@
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
+#include "../Maths/Vector2D.h"
 #include "PedIK.h"
 #include "../Weapons/Weapon.h"
 #include "PedIK.h"
@@ -19,7 +20,6 @@ class CPedStats;
 class CWanted;
 class CColPoint;
 struct AnimBlendFrameData;
-class CVector2D;
 class CVehicle;
 struct RpClump;
 
@@ -233,6 +233,7 @@ public:
     unsigned int bJustGotOffTrain : 1;
     unsigned int bDeathPickupsPersist : 1;
     unsigned int bTestForShotInVehicle : 1;
+    unsigned int bUnknown117 : 1;  // PC only: ~CPlayerPed keeps the group when it's set
 };
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
@@ -257,7 +258,7 @@ protected:
 public:
     AnimBlendFrameData *m_aPedFrames[19];  // 0x488
     AssocGroupId m_motionAnimGroup;  // 0x4d4
-    uint8 _pad4d8[0x8];  // 0x4d8: not declared yet
+    CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
     RpClump *m_pWeaponClump;  // 0x4f4
     uint8 _pad4f8[0x14];  // 0x4f8: not declared yet
@@ -279,16 +280,20 @@ public:
     CPhysical *m_pGroundPhysical;  // 0x568
     uint8 _pad56c[0x20];  // 0x56c: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
-    uint8 _pad590[0x8];  // 0x590: not declared yet
+    CVehicle *m_pMyAccidentVehicle;  // 0x590
+    uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x17];  // 0x719: not declared yet
+    uint8 _pad719[0x3];  // 0x719: not declared yet
+    CEntity *m_pEntLockOnTarget;  // 0x71c
+    uint8 _pad720[0x10];  // 0x720: not declared yet
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x20];  // 0x734: not declared yet
+    uint8 _pad734[0x1c];  // 0x734: not declared yet
+    UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x37];  // 0x755: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -329,6 +334,7 @@ public:
     void SetMoveState(eMoveState MoveState);
     eMoveState GetMoveState() const { return m_eMoveState; }
     float GetCurrentHeading() const { return m_fCurrentHeading; }
+    void SetCurrentHeading(const float fCurrentHeading) { m_fCurrentHeading = fCurrentHeading; }
     int8 GetWeaponSkill();
     int8 GetWeaponSkill(eWeaponType WeaponType);
     void SetGunFlashAlpha(bool bLeftHand);
@@ -365,6 +371,14 @@ public:
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);
+    void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
+    {
+        if (m_pEntLockOnTarget)
+            m_pEntLockOnTarget->CleanUpOldReference(&m_pEntLockOnTarget);
+        m_pEntLockOnTarget = pEntLockOnTarget;
+        if (m_pEntLockOnTarget)
+            m_pEntLockOnTarget->RegisterReference(&m_pEntLockOnTarget);
+    }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);

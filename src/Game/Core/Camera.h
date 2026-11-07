@@ -156,7 +156,9 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x90 - 0x5a];  // 0x5a: not declared yet
     int32 m_BlurType;  // 0x90
-    uint8 _pad94[0xe4 - 0x94];  // 0x94: not declared yet
+    uint8 _pad94[0xdc - 0x94];  // 0x94: not declared yet
+    float CamFrontXNorm;  // 0xdc
+    float CamFrontYNorm;  // 0xe0
     float DistanceToWater;  // 0xe4
     float HeightOfNearestWater;  // 0xe8
     uint8 _padec[0x4];  // 0xec: not declared yet
@@ -221,6 +223,8 @@ public:
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
     float CalculateGroundHeight(uint32 nBoundBoxPos);
+    void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
+    void ClearPlayerWeaponMode();
 };
 
 extern CCamera TheCamera;

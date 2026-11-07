@@ -92,6 +92,7 @@ public:
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
     static int32 GetDefaultCopCarModel(Bool bNoBikes);
+    static int32 GetDefaultCabDriverModel();
     static void RequestVehicleUpgrade(int32 modelId, int32 flags);
     static void FlushRequestList();
     static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);

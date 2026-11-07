@@ -207,4 +207,7 @@ public:
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();
+    static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
+    static Int16 GetLightShadowStrength() { return m_CurrentColours.m_nLightShadowStrength; }
+    static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
 };

@@ -9,6 +9,8 @@ class CEntity;
 class CPed;
 class CPedGroup;
 class CTask;
+struct InteriorInfo_t;
+class Interior_c;
 class CVector;
 class CVehicle;
 
@@ -191,4 +193,21 @@ public:
     virtual int GetEventType() const;  // vtable 1
     virtual int GetEventPriority() const;  // vtable 2
     virtual CEvent *CloneEditable() const;  // vtable 16
+};
+
+class CEventInteriorUseInfo : public CEvent
+{
+public:
+    InteriorInfo_t *m_pInteriorInfo;  // 0x0c
+    Interior_c *m_pInterior;  // 0x10
+    int32 m_duration;  // 0x14
+    bool8 m_doInstantly;  // 0x18
+    CEventInteriorUseInfo(InteriorInfo_t *pInteriorInfo, Interior_c *pInterior, int32 duration, bool8 doInstantly);
+    virtual ~CEventInteriorUseInfo() {}  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *Clone() const;  // vtable 4
+    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual bool IsValid(CPed *pPed) const;  // vtable 14
 };
