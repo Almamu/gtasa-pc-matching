@@ -37,6 +37,8 @@ public:
     static void RemoveTrianglePlanes(CColModel *pModel);
     static void CalculateTrianglePlanes(CCollisionData *pColData);
     static bool TestSphereSphere(const CColSphere &sphereA, const CColSphere &sphereB);
+    static bool ProcessSphereSphere(const CColSphere &sphereA, const CColSphere &sphereB, CColPoint &colPoint,
+                                    float &fDistanceSqr);
     static bool TestSphereBox(const CSphere &sphere, const CBox &box);
     static bool ProcessSphereBox(const CColSphere &sphere, const CColBox &box, CColPoint &colPoint,
                                  float &fDistanceSqr);
@@ -58,6 +60,9 @@ public:
     static bool ProcessVerticalLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                             const CColTriangle &triangle, const CColTrianglePlane &plane,
                                             CColPoint &colPoint, float &fCollisionRatio, CStoredCollPoly *pStoredPoly);
+    static bool ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
+                                      const CColTriangle &triangle, const CColTrianglePlane &plane, CColPoint &colPoint,
+                                      float &fDistanceSqr);
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
     static void RemoveTrianglePlanes(CCollisionData *pColData);
     static float DistToLine(const CVector *pLineStart, const CVector *pLineEnd, const CVector *pPoint);
