@@ -49,6 +49,8 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
+    // the body is from its inlined copy (CTaskComplexWaitForBus::CreateNextSubTask)
+    void CollectBusFare() { m_pPlayerData->m_busFaresCollected += 5; }
     void DisbandPlayerGroup();
     void ProcessGroupBehaviour(CPad *pPad);
     void MakeThisPedJoinOurGroup(CPed *pCandidate);

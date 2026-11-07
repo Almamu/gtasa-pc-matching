@@ -277,9 +277,11 @@ public:
     uint8 _pad550[0x8];  // 0x550: not declared yet
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
-    uint8 _pad560[0x8];  // 0x560: not declared yet
+    float m_fHeadingChangeRate;  // 0x560
+    uint8 _pad564[0x4];  // 0x564: not declared yet
     CPhysical *m_pGroundPhysical;  // 0x568
-    uint8 _pad56c[0x18];  // 0x56c: not declared yet
+    CVector m_vecGroundOffset;  // 0x56c
+    CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
     uint8 _pad588[0x4];  // 0x588: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
@@ -303,7 +305,9 @@ public:
     uint8 _pad734[0x1c];  // 0x734: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x2f];  // 0x755: not declared yet
+    uint8 _pad755;  // 0x755: not declared yet
+    UInt16 m_MoneyCarried;  // 0x756
+    uint8 _pad758[0x2c];  // 0x758: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
     uint8 _pad788[0x4];  // 0x788: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -340,6 +344,7 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void ClearAll();
     void ClearAimFlag();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
@@ -374,6 +379,7 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    bool GetWasStanding() const { return m_nPedFlags.bWasStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
     bool PedIsReadyForConversation(bool bRandomConversation);
@@ -384,6 +390,9 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void RestoreHeadingRate();
+    void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
@@ -401,6 +410,9 @@ public:
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    void CreateDeadPedMoney();
+    void CreateDeadPedWeaponPickups();
+    void DeadPedMakesTyresBloody();
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
