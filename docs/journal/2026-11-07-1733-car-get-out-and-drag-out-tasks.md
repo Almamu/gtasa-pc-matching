@@ -13,6 +13,8 @@ return false;`; `CTaskSimpleCarJumpOut::ProcessPed` sets the detach time to 0.07
 passes the heading assignment to `SetHeading`; `PositionPedOutOfCollision` subtracts `CVector(0, 0, 0.2f)` from the
 position and multiplies `0.3f * GetForward()`; `CTaskSimpleCarSetPedOut::ProcessPed` drops Android's `== true`; and
 `CTaskSimpleCarSlowDragPedOut::ProcessPed` has five separate early returns. Three findings are in `docs/symptoms/`.
+`CTaskSimpleCarJumpOut::ProcessPed`'s 0.15 is a constant of the file's own (`unk_86ec48`, after `ms_fMinHeightForJump`),
+which only `try-func.py --all` caught: every other 0.15f in the game shares `858fcc`.
 
 PC compares `pHandling->AnimGroup + ANIM_VEH_STD` with `AssocGroupId`s (as `TaskCarUtils.cpp` already does), and the
 two set-out tasks store `m_nPedState` directly, made possible with `friend` declarations in `CPed` as #31's part-2
