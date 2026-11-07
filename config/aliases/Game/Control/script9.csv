@@ -18,6 +18,7 @@ name,label
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_85A388__m18
 ?NumberOfScriptCheckpoints@CTheScripts@@2GA,_ZN11CTheScripts25NumberOfScriptCheckpointsE
+?PlaceMarker@CCheckpoints@@SAPAVCCheckpoint@@IGAAVCVector@@0MEEEEGMF@Z,CCheckpoints__PlaceMarker
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ScriptCheckpointArray@CTheScripts@@2PAUscript_checkpoint_struct@@A,_ZN11CTheScripts21ScriptCheckpointArrayE
 ?ScriptSearchLightArray@CTheScripts@@2PAUscript_searchlight_struct@@A,unk_a94d68
@@ -25,3 +26,4 @@ name,label
 ?UpdateRwFrame@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRwFrameEv
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 __real@00000000,fZero
+?IsPointWithinSearchLight@CTheScripts@@SAEAAVCVector@@H@Z,sub_493280

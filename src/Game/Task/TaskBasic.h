@@ -84,21 +84,6 @@ public:
     virtual bool ProcessPed(CPed *pPed) { return false; }
 };
 
-// 0x1c bytes: CTaskComplexSeekEntity::CreateSubTask allocates it
-class CTaskSimpleTired : public CTaskSimple
-{
-    int m_iDuration;
-    CTaskTimer m_timer;
-    CAnimBlendAssociation *m_pAnim;
-public:
-    CTaskSimpleTired(const int);
-    virtual ~CTaskSimpleTired();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
-};
-
 // 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
 class CTaskComplexSequence : public CTaskComplex
 {

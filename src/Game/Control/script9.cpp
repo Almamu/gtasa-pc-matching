@@ -82,6 +82,10 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, c
     return bAbort;
 }
 
+#ifdef NONMATCHING
+// cl inlines CreateSubTask at the calls whose constant type folds its switch (the logging compiler scores them -76 to
+// 9), and the original calls it at each; the original inlines ComputeSeekPos here, which cl's default limits refuse
+// (weighted 102). The rest is the original's: PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
 {
@@ -103,8 +107,9 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
         case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
         case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
         {
+            CVector vSeekPos = ComputeSeekPos(pPed);
             CVector vDiff;
-            vDiff.FromSubtract(pPed->GetPosition(), ComputeSeekPos(pPed));
+            vDiff.FromSubtract(pPed->GetPosition(), vSeekPos);
             vDiff.z = 0.0f;
             const float fDistSqr = vDiff.MagnitudeSqr();
             if (fDistSqr > m_fTargetRadius * m_fTargetRadius)
@@ -156,6 +161,7 @@ CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
+#endif
 
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
@@ -198,12 +204,9 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-template <typename T>
-CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
-{
-    return m_pSubTask;
-}
-
+#ifdef NONMATCHING
+// matches with /d2inlS100: the original inlines CTaskSimpleCarDriveTimed's constructor and ComputeSeekPos, which the
+// default limits refuse (weighted 80 and 393 against 74); it then needs ebx for 0 and a bigger frame
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
@@ -254,6 +257,7 @@ CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pP
     }
     return pSubTask;
 }
+#endif
 
 template <typename T>
 CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
@@ -263,8 +267,26 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
-template class CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>;
+// stand-ins for ProcessCommands1700To1799's uses, while that's in asm: its new instantiates the vtable's members, and
+// it calls these two inlines
+template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexSeekEntity(
+    CEntity *, const int, const int, const float, const float, const float, const bool8, const bool8);
+template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::~CTaskComplexSeekEntity();
+template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Clone() const;
+template int CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::GetTaskType() const;
+template bool CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::MakeAbortable(CPed *, const int,
+                                                                                                const CEvent *);
+#ifdef NONMATCHING
+template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(CPed *);
+#endif
+template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed *);
+template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveState(const int);
+template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetEntitySeekPosCalculator(
+    const CEntitySeekPosCalculatorRadiusAngleOffset &);
 
+#ifdef NONMATCHING
+// the original loads x, y and z of the position before storing them, and encodes [esp] without a displacement
+// byte; cl stores y before loading z, and writes [esp + 0]. The rest is the same
 Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
 {
     int32 ActualIndex;
@@ -283,7 +305,11 @@ Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnti
 
     return FALSE;
 }
+#endif
 
+#ifdef NONMATCHING
+// the original loads x, y and z of the position before storing any (into the variable whose address goes to
+// IsPointWithinSearchLight); cl stores each as it loads it. The rest is the same
 Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex)
 {
     Int32 ArrayIndex;
@@ -306,6 +332,7 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
 
     return FALSE;
 }
+#endif
 
 void CTheScripts::ProcessAllSearchLights()
 {
@@ -416,6 +443,9 @@ void CTheScripts::ProcessAllSearchLights()
     }
 }
 
+#ifdef NONMATCHING
+// the original stores the source's x, y and z before reading pLightSource's matrix pointer; cl stores z, reads
+// it and then stores x and y. The rest is the same
 void CTheScripts::RenderAllSearchLights()
 {
     UInt8 loop;
@@ -443,8 +473,7 @@ void CTheScripts::RenderAllSearchLights()
             }
             else
             {
-                CVector vecSearchLightSource;
-                vecSearchLightSource = ScriptSearchLightArray[loop].SearchLightSource;
+                CVector vecSearchLightSource = ScriptSearchLightArray[loop].SearchLightSource;
                 vecSearchLightSource = Multiply3x3(pLightSource->GetMatrix(), vecSearchLightSource);
                 vecSearchLightSource += pLightSource->GetPosition();
 
@@ -458,6 +487,7 @@ void CTheScripts::RenderAllSearchLights()
         }
     }
 }
+#endif
 
 int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY,
                                        float PointAtZ, float Size, int32 CheckpointType)
