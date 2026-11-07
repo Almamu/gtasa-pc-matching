@@ -41,6 +41,16 @@ public:
                                      Int16 MaxNum, CEntity **ppResults);
     static void FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list, const CVector &Coors, float Range,
                                                    bool Dist2D, Int16 *pNum, Int16 MaxNum, CEntity **ppResults);
+    static bool CameraToIgnoreThisObject(CEntity *pObject);
+    static Int32 FindPlayerSlotWithPedPointer(void *pPlayersPed);
+    static Int32 FindPlayerSlotWithRemoteVehiclePointer(void *pRemote);
+    static Int32 FindPlayerSlotWithVehiclePointer(CEntity *pVehicle);
+    static bool GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector, const CColLine &line,
+                                            bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                            bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                            bool bIgnoreSomeObjectsForCamera);
+    static bool GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
+                                                bool bIgnoreSomeObjectsForCamera);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
@@ -111,6 +121,18 @@ public:
                                           CColPoint &colPoint, CEntity *&refEntityPtr, bool bCheckBuildings,
                                           bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                           bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, float zEnd, CEntity *&refEntityPtr,
+                                                       bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                       bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                                       CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepeatSector &rsector,
+                                                             const CColLine &Line, CEntity *&refEntityPtr,
+                                                             bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                             bool bCheckObjects, bool bCheckDummies,
+                                                             bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
+    static bool ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
+                                                                 CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                                                 CStoredCollPoly *pStoredPoly);
     static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line, CColPoint &colPoint,
                                               float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                               CStoredCollPoly *pStoredPoly);
@@ -120,3 +142,6 @@ public:
     static CPtrListSingleLink ms_aLodPtrLists[30 * 30];
     static CPtrListSingleLink &GetLodPtrList(Int32 x, Int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
 };
+
+// World.cpp (C linkage, unmangled in the original)
+extern "C" CColPoint gaTempSphereColPoints[32];

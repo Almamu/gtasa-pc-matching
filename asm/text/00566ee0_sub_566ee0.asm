@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CameraToIgnoreThisObject:near
+extern _ZN6CWorld24CameraToIgnoreThisObjectEP7CEntity:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN13CPedModelInfo25AnimatePedColModelSkinnedEP7RpClump:near
@@ -156,7 +156,7 @@ mov al, byte ptr [esp + 0154h]
 test al, al
 je short loc_56703c
 push edi
-call near ptr CameraToIgnoreThisObject
+call near ptr _ZN6CWorld24CameraToIgnoreThisObjectEP7CEntity
 add esp, 4
 test al, al
 jne near ptr loc_567477

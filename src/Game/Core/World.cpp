@@ -8,8 +8,13 @@
 #include "../Collision/ColLine.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
+#include "../Control/garages.h"
+#include "../Objects/Object.h"
+#include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 
 bool8 CWorld::bDoingCarCollisions;
 bool8 CWorld::bNoMoreCollisionTorque;
@@ -23,6 +28,10 @@ CEntity *CWorld::pIgnoreEntity;
 float CWorld::fWeaponSpreadRate;
 uint32 CWorld::ms_iProcessLineNumCrossings;
 uint16 CWorld::ms_nCurrentScanCode;
+
+int FilledColPointIndex;
+
+extern uint8 gCurCamColVars;
 
 void CWorld::ResetLineTestOptions()
 {
@@ -100,6 +109,59 @@ bool CWorld::ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line,
     }
 
     return false;
+}
+
+bool CWorld::ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
+                                                          CEntity *&refEntityPtr, bool bCheckBuildings,
+                                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                                          bool bCheckDummies, bool bSeeThroughStuff,
+                                                          CStoredCollPoly *pStoredPoly)
+{
+    float fRatio = 1.0f;
+    bool result = false;
+    bool collided = false;
+
+    if (bCheckBuildings)
+    {
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapBuildingPtrList(), Line,
+                                                                  refEntityPtr, bSeeThroughStuff, pStoredPoly);
+        if (result)
+            collided = true;
+    }
+
+    if (bCheckVehicles)
+    {
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapVehiclePtrList(), Line,
+                                                                  refEntityPtr, bSeeThroughStuff, pStoredPoly);
+        if (result)
+            collided = true;
+    }
+
+    if (bCheckPeds)
+    {
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapPedPtrList(), Line, refEntityPtr,
+                                                                  bSeeThroughStuff, pStoredPoly);
+        if (result)
+            collided = true;
+    }
+
+    if (bCheckObjects)
+    {
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapObjectPtrList(), Line, refEntityPtr,
+                                                                  bSeeThroughStuff, pStoredPoly);
+        if (result)
+            collided = true;
+    }
+
+    if (bCheckDummies)
+    {
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapDummyPtrList(), Line, refEntityPtr,
+                                                                  bSeeThroughStuff, pStoredPoly);
+        if (result)
+            collided = true;
+    }
+
+    return collided;
 }
 
 bool CWorld::ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
@@ -408,4 +470,249 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
             }
         }
     }
+}
+
+#ifdef NONMATCHING
+// 33 bytes off, all x87 scheduling: the original puts other work between each of its two `fcomp [fZero]` and their
+// `fnstsw ax` (the prologue's `xor bl, bl` and stores, and `mov eax, Sign` before the second), where this keeps them
+// together. Tried a ternary or if/else for Sign, `!(dz < 0)`, and the locals in other orders
+bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
+                                                              CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                                              CStoredCollPoly *pStoredPoly)
+{
+    float fCollisionRatio = 1.0f;
+    CColPoint colPoint;
+    CPtrNode *pNode = list.GetHeadPtr();
+    CColLine LocalLine = Line;
+    bool KeepUsingThisEntity = false;
+    CEntity *pEntity9 = NULL;
+    int Sign = -1;
+
+    if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z >= 0.0f)
+        Sign = 1;
+
+    while (pNode || KeepUsingThisEntity == true)
+    {
+        if (!KeepUsingThisEntity)
+        {
+            pEntity9 = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            LocalLine = Line;
+        }
+
+        KeepUsingThisEntity = false;
+        if (pEntity9->GetScanCode() != GetCurrentScanCode() && pEntity9->GetUsesCollision())
+        {
+            pEntity9->SetScanCode(GetCurrentScanCode());
+
+            fCollisionRatio = 1.0f;
+            if (CCollision::ProcessVerticalLine(LocalLine, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint,
+                                                fCollisionRatio, bSeeThroughStuff, false, NULL))
+            {
+                if (FilledColPointIndex < 32)
+                {
+                    LocalLine.m_vecStart = colPoint.GetPosition();
+                    if (Sign == 1)
+                    {
+                        if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z > 0.0f)
+                        {
+                            pEntity9->SetScanCode(GetCurrentScanCode() - 1);
+                            KeepUsingThisEntity = true;
+                            gaTempSphereColPoints[FilledColPointIndex] = colPoint;
+                            FilledColPointIndex++;
+                        }
+                        else
+                            KeepUsingThisEntity = false;
+                    }
+                    else
+                    {
+                        if (LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z < 0.0f)
+                        {
+                            pEntity9->SetScanCode(GetCurrentScanCode() - 1);
+                            KeepUsingThisEntity = true;
+                            gaTempSphereColPoints[FilledColPointIndex] = colPoint;
+                            FilledColPointIndex++;
+                        }
+                        else
+                            KeepUsingThisEntity = false;
+                    }
+
+                    LocalLine.m_vecStart.z += Sign * 0.1f;
+                }
+            }
+        }
+    }
+
+    if (FilledColPointIndex > 0)
+        return true;
+    return false;
+}
+#endif
+
+#ifdef NONMATCHING
+// The original's scan-code test is `nop` and the 8-byte `cmp word ptr [ms_nCurrentScanCode], -1` (66 83 3D ... FF),
+// where cl emits the 9-byte `66 81 3D ... FF FF` that every other copy has: rewritten bytes, which nothing in the source
+// gives (docs/decompiling.md, `some-of-the-original-isnt-what-cl-emits`)
+bool CWorld::ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
+                                 bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                 bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly)
+{
+    AdvanceCurrentScanCode();
+
+    ms_iProcessLineNumCrossings = 0;
+
+    int32 nStartX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+    int32 nStartY = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+
+    bool ret = ProcessVerticalLineSector(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY),
+                                         CColLine(vecStart, CVector(vecStart.x, vecStart.y, zEnd)), colPoint,
+                                         refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                         bCheckDummies, bSeeThroughStuff, pStoredPoly);
+
+    return ret;
+}
+#endif
+
+bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, float zEnd, CEntity *&refEntityPtr,
+                                                    bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                    bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                                    CStoredCollPoly *pStoredPoly)
+{
+    AdvanceCurrentScanCode();
+
+    int32 nStartX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+    int32 nStartY = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+    FilledColPointIndex = 0;
+
+    return ProcessVerticalLineSector_FillGlobeColPoints(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY),
+                                                        CColLine(vecStart, CVector(vecStart.x, vecStart.y, zEnd)),
+                                                        refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                                        bCheckObjects, bCheckDummies, bSeeThroughStuff, pStoredPoly);
+}
+
+bool CWorld::GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector, const CColLine &line,
+                                         bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                         bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+{
+    if (bCheckBuildings)
+    {
+        if (!GetIsLineOfSightSectorListClear(sector.GetOverlapBuildingPtrList(), line, bSeeThroughStuff, false))
+            return false;
+    }
+
+    if (bCheckVehicles)
+    {
+        if (!GetIsLineOfSightSectorListClear(rsector.GetOverlapVehiclePtrList(), line, bSeeThroughStuff, false))
+            return false;
+    }
+
+    if (bCheckPeds)
+    {
+        if (!GetIsLineOfSightSectorListClear(rsector.GetOverlapPedPtrList(), line, bSeeThroughStuff, false))
+            return false;
+    }
+
+    if (bCheckObjects)
+    {
+        if (!GetIsLineOfSightSectorListClear(rsector.GetOverlapObjectPtrList(), line, bSeeThroughStuff,
+                                             bIgnoreSomeObjectsForCamera))
+            return false;
+    }
+
+    if (bCheckDummies)
+    {
+        if (!GetIsLineOfSightSectorListClear(sector.GetOverlapDummyPtrList(), line, bSeeThroughStuff, false))
+            return false;
+    }
+
+    return true;
+}
+
+bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
+                                             bool bIgnoreSomeObjectsForCamera)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    while (pNode)
+    {
+        CEntity *pEntity7 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
+        {
+            pEntity7->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity7 != pIgnoreEntity)
+            {
+                if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
+                {
+                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(),
+                                                    bSeeThroughStuff, false))
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
+{
+    if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
+        return false;
+
+    uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
+
+    bool bPedMode = gCurCamColVars < 10;  // CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE, Camera.h's enum
+
+    switch (flagCollide)
+    {
+    case CAMERA_DISALLOW_COLLISION:
+        return true;
+    case CAMERA_ALLOW_COLLISION_PED_ONLY:
+        return !bPedMode;
+    case CAMERA_ALLOW_COLLISION:
+        return false;
+    case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
+        return bPedMode;
+    }
+    return true;
+}
+
+Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
+{
+    Int32 C;
+
+    for (C = 0; C < 2; C++)
+    {
+        if (Players[C].pPed == pPlayersPed)
+            return C;
+    }
+    return -1;
+}
+
+Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void *pRemote)
+{
+    Int32 C;
+
+    for (C = 0; C < 2; C++)
+    {
+        if (Players[C].pRemoteVehicle == pRemote)
+            return C;
+    }
+    return -1;
+}
+
+Int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity *pVehicle)
+{
+    Int32 C;
+
+    for (C = 0; C < 2; C++)
+    {
+        if (Players[C].pPed && Players[C].pPed->m_pMyVehicle == pVehicle)
+            return C;
+    }
+    return 0;  // the first player, not the other two's -1
 }

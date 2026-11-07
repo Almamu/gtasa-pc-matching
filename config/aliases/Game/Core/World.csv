@@ -1,8 +1,13 @@
 name,label
+??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ?AddToMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical15AddToMovingListEv
+?FilledColPointIndex@@3HA,unk_b7cd7c
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessAfterPreRender@CPedIntelligence@@QAEXXZ,_ZN16CPedIntelligence21ProcessAfterPreRenderEv
 ?ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z,_ZN10CCollision19ProcessVerticalLineERK8CColLineRK7CMatrixR9CColModelR9CColPointRfbbP15CStoredCollPoly
+?ProcessVerticalLineSectorList_FillGlobeColPoints@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAPAVCEntity@@_NPAVCStoredCollPoly@@@Z,_sub_5636A0
 ?RemoveFromMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical20RemoveFromMovingListEv
+?TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z,sub_417730
 ?bDoingCarCollisions@CWorld@@2EA,_ZN6CWorld19bDoingCarCollisionsE
 ?bForceProcessControl@CWorld@@2EA,_ZN6CWorld20bForceProcessControlE
 ?bIncludeBikers@CWorld@@2EA,_ZN6CWorld14bIncludeBikersE
@@ -13,6 +18,7 @@ name,label
 ?bSecondShift@CWorld@@2EA,_ZN6CWorld12bSecondShiftE
 ?bSkipProcessThisFrame@CTimer@@2EA,_ZN6CTimer21bSkipProcessThisFrameE
 ?fWeaponSpreadRate@CWorld@@2MA,_ZN6CWorld17fWeaponSpreadRateE
+?gCurCamColVars@@3EA,unk_8ccb80
 ?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
@@ -21,8 +27,11 @@ name,label
 ?ms_listMovingEntityPtrs@CWorld@@2VCPtrListDoubleLink@@A,_ZN6CWorld23ms_listMovingEntityPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
+__real@00000000,fZero
 __real@3ba3d70a,unk_858b4c
 __real@3ca3d70a,unk_858b38
+__real@3dcccccd,unk_858b1c
 __real@3f800000,fOne
 __real@41700000,unk_858b48
 __real@42700000,unk_858b34
+_gaTempSphereColPoints,unk_b9b250
