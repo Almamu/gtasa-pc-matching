@@ -17,6 +17,8 @@ enum
 };
 
 #define STREAMING_GAME_REQUIRED 0x2
+#define STREAMING_MISSION_REQUIRED 0x4
+#define STREAMING_KEEP_IN_MEMORY 0x8
 #define STREAMING_PRIORITY_REQUEST 0x10
 
 #define RESOURCE_ID_TXD 20000
@@ -59,7 +61,12 @@ class CStreaming
 public:
     static Bool8 IsVeryBusy();
     static void RemoveModel(int32 index);
+    static bool ms_disableStreaming;
+    static bool IsStreamingDisabled() { return ms_disableStreaming; }
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
+    static void RequestCollisionModels(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_COL, flags); }
+    static void RemoveCollisionModels(int32 index) { RemoveModel(index + RESOURCE_ID_COL); }
+    static uint32 GetCollisionFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_COL); }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);

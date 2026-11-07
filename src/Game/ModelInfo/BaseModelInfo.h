@@ -89,6 +89,7 @@ public:
     void DeleteCollisionModel();
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
+    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) != 0; }
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     int32 GetNum2dEffects() { return m_num2dEffects; }

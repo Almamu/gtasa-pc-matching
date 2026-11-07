@@ -189,6 +189,7 @@ public:
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool IsSphereVisible(const CVector &Centre, float Radius);
     void SetZoomValueCamStringScript(Int16 ZoomVal);
+    int GetScreenFadeStatus();
 };
 
 extern CCamera TheCamera;
