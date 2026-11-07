@@ -173,6 +173,7 @@ public:
         UInt8 bHasBeenResprayed : 1;
         UInt8 bUseCarCheats : 1;
         UInt8 bDontSetColourWhenRemapping : 1;
+        UInt8 bUnknown59 : 1;  // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
     uint8 _pad430[0x4];  // 0x430: not declared yet
