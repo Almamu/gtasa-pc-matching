@@ -10,6 +10,7 @@ class FxEmitterPrt_c : public Particle_c
 {
     // FxManager_c::DestroyFxSystem checks which system a particle belongs to
     friend class FxManager_c;
+    friend class FxSystem_c;
 
     float m_life;
     float m_currLife;
@@ -36,8 +37,24 @@ public:
 
 class FxEmitterBP_c : public FxPrimBP_c
 {
+    // FxSystemBP_c::Load sets the flat and heat haze flags
+    friend class FxSystemBP_c;
+
+    uint16 m_lodStart_ui16;
+    uint16 m_lodEnd_ui16;
+    bool8 m_hasFlatFxInfo;
+    bool8 m_hasHeatHazeFxInfo;
 public:
+    FxEmitterBP_c();
+    virtual ~FxEmitterBP_c();
+    static void *operator new(size_t nSize);
+    virtual bool8 Load(int32 fileId, int32 version, FxName32_t *textureInfo);
     virtual bool8 LoadTextures(FxName32_t *textureInfo, int32 version);
+    virtual FxPrim_c *CreateInstance();
+    virtual int32 Update(float deltaTime);
+    virtual void Render(RwCamera *camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze);
+    virtual bool8 FreePrtFromPrim(FxSystem_c *pFxSys);
+    bool8 IsFxInfoPresent(int32 type);
 };
 
 // defined in fxEmitter.cpp; that this header declares them is unconfirmed

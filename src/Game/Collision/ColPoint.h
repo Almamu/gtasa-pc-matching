@@ -20,6 +20,7 @@ public:
     CVector &GetPosition() { return m_vecPosition; }
     CVector &GetNormal() { return m_vecNormal; }
     uint8 GetPieceTypeB() { return m_dataB.m_nPieceType; }
+    uint8 GetSurfaceTypeA() { return m_dataA.m_nSurfaceType; }
     uint8 GetSurfaceTypeB() { return m_dataB.m_nSurfaceType; }
     uint8 GetLightingB() { return m_dataB.m_lighting; }
     CColPoint &operator=(const CColPoint &p);

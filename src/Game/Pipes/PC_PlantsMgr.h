@@ -8,6 +8,7 @@
 #include "../Maths/Vector.h"
 #include "../Renderer/color.h"
 
+class CAtomicModelInfo;
 class CEntity;
 class CPlantLocTri;
 
@@ -64,6 +65,7 @@ class CPlantMgr
 public:
     static bool8 Initialise();
     static bool8 ReloadConfig();
+    static bool8 SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo);
 };
 
 struct PPTriPlant

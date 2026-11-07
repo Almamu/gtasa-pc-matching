@@ -6,6 +6,8 @@
 #include "../Core/dma.h"
 
 class CDummyObject;
+class CFire;
+class CMatrix;
 class CObjectInfo;
 class CPtrNodeDoubleLink;
 
@@ -21,6 +23,21 @@ enum
     MISSION_BRAIN_OBJECT
 };
 
+// CObjectInfo::m_nCollisionSpecial values: an anonymous enum in the DWARF (Object.h:57)
+enum
+{
+    OB_COL_DEFAULT,
+    OB_COL_LPOST,
+    OB_COL_SMALLBOX,
+    OB_COL_BIGBOX,
+    OB_COL_FENCE,
+    OB_COL_GRENADE,
+    OB_COL_SWINGDOOR,
+    OB_COL_LOCKDOOR,
+    OB_COL_HANGING,
+    OB_COL_POOLBALL,
+};
+
 // 0x17c bytes: CObject::Init writes m_pControlListNode at 0x138 and ObjectCreatedBy at 0x13c, and CCutsceneObject's
 // own members start at 0x17c (CCutsceneObject::CCutsceneObject)
 class CObject : public CPhysical
@@ -28,7 +45,8 @@ class CObject : public CPhysical
 public:
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
-    uint8 _pad13d[0x3];  // 0x13d: not declared yet
+    UInt8 ObjectMessage;  // 0x13d
+    UInt16 ObjectMessageAmount;  // 0x13e
     struct CObjectFlags
     {
         uint32 bIsPickUp : 1;
@@ -58,19 +76,83 @@ public:
         uint32 bDoPreRenderButDontRender : 1;
     };
     CObject::CObjectFlags m_nObjectFlags;  // 0x140
-    Bool8 CanBeDeleted();
     uint8 m_nCollisionDamageEffect;  // 0x144
-    uint8 _pad145[0x1b];  // 0x145: not declared yet
+    UInt8 m_nStoredCollisionDamageEffect;  // 0x145
+    UInt8 KeepieUppyCounter;  // 0x146
+    Int8 m_Garage;  // 0x147
+    int8 LastDamagedWeaponType;  // 0x148
+    uint8 m_storedCollisionLighting;  // 0x149
+    int16 m_nParentModelIndex;  // 0x14a
+    uint8 m_colour1;  // 0x14c
+    uint8 m_colour2;  // 0x14d
+    uint8 m_colour3;  // 0x14e
+    uint8 m_colour4;  // 0x14f
+    UInt32 m_nEndOfLifeTime;  // 0x150
+    float m_fHealth;  // 0x154
+    float m_fOriginalAngle;  // 0x158
+    float m_fScale;  // 0x15c
     CObjectInfo *m_pObjectInfo;  // 0x160
-    uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
+    CFire *m_pFire;  // 0x164
+    Int16 StreamedScriptBrainToLoad;  // 0x168
+    int16 m_remapTxdIndex;  // 0x16a: a name in Android's, an index here (SetRemapTexture)
+    RwTexture *m_pRemapTexture;  // 0x16c
+    CDummyObject *m_pRelatedDummy;  // 0x170
+    int32 m_burnTimer;  // 0x174
+    float m_burnMult;  // 0x178
+    CDummyObject *GetRelatedDummy() { return m_pRelatedDummy; }
+    void SetRelatedDummy(CDummyObject *pDummy);
 
-    static int16 nNoTempObjects;
+    Bool8 CanBeDeleted();
+
+    static uint16 nNoTempObjects;
+    static int16 nBodyCastHealth;
+    static float fDistToNearestTree;
+    static bool bArea51SamSiteDisabled;
+    static bool bAircraftCarrierSamSiteDisabled;
 
     CObject();
     CObject(int32 nModelIndex, bool bCreate);
+    CObject(CDummyObject *pDummy);
     static void *operator new(size_t nSize);
+    static void *operator new(size_t nSize, int32 index);
     virtual ~CObject();  // vtable 0
+    static CObject *Create(int32 nModelIndex, bool CreateRWObject);
     static CObject *Create(CDummyObject *pDummyObject);
+    void ProcessGarageDoorBehaviour();
+    void Init();
+    void ProcessControlLogic();
+    static void SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle);
+    void ProcessTrainCrossingBehaviour();
+    void ObjectFireDamage(float Amount, CEntity *pEntityResponsible);
+    void GetLightingFromCollisionBelow();
+    bool8 TryToExplode();
+    void Explode();
+    bool8 IsObjectDamaged()
+    {
+        if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)
+            return TRUE;
+        return FALSE;
+    }
+    void SetObjectTargettable(Bool8 bTargettable);
+    Bool8 CanBeTargetted();
+    void RefModelInfo(int32 nModelIdx);
+    static void TryToFreeUpTempObjects(int32 num);
+    static void DeleteAllTempObjects();
+    static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
+    static void DeleteAllMissionObjects();
+    void SetRemapTexture(RwTexture *pTexture, int32 txdIndex);
+    void AddToControlCodeList();
+    void RemoveFromControlCodeList();
+    void SetObjectScale(float scale) { m_fScale = scale; }
+    float GetRopeHeight();
+    void SetRopeHeight(float Val);
+    CPhysical *GetObjectCarriedWithRope();
+    void ReleaseObjectCarriedWithRope();
+    void GrabObjectToCarryWithRope(CPhysical *pTarget);
+    bool CanBeUsedToTakeCoverBehind();
+    void ResetDoorAngle();
+    void LockDoor();
+    void DoBurnEffect();
     void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }
     static void operator delete(void *pVoid);
     virtual bool SetupLighting();  // vtable 19
@@ -87,3 +169,6 @@ public:
     virtual void SetIsStatic(bool bIsStatic);  // vtable 4
     virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
 };
+
+bool IsObjectPointerValid(CObject *pObject);
+bool IsObjectPointerValid_NotInWorld(CObject *pObject);

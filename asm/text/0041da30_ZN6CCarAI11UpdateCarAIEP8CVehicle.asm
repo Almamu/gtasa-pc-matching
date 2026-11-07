@@ -7,7 +7,7 @@ extern ?CCarCtrl__JoinCarWithRoadSystemGotoCoors:near
 extern ?setCopVehicleSpeedForPersuit:near
 extern CPed__GetWantedLevel:near
 extern CPhysical__isCollidedWithEntity:near
-extern CPlaceable__getRightVector:near
+extern _ZNK10CPlaceable8GetRightEv:near
 extern CPlaceable__getTopVector:near
 extern CTask_86EAAC__constructor:near
 extern CVector__Add:near
@@ -3984,7 +3984,7 @@ loc_420309:
 lea edx, [esp + 078h]
 push edx
 mov ecx, esi
-call near ptr CPlaceable__getRightVector
+call near ptr _ZNK10CPlaceable8GetRightEv
 push eax
 push edi
 lea eax, [esp + 050h]

@@ -80,6 +80,7 @@ protected:
     Int16 field_66c[1];
 
 public:
+    ~CAEBankLoader();
     Bool8 Initialise();
     void readAudioStreams();
     char *sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes);

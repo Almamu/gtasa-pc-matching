@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CPlaceable__getRightVector
+public _ZNK10CPlaceable8GetRightEv
 public loc_41cc92
 .text segment byte public use32 'CODE'
-CPlaceable__getRightVector:
+_ZNK10CPlaceable8GetRightEv:
 mov edx, dword ptr [ecx + 014h]
 test edx, edx
 mov eax, dword ptr [esp + 4]

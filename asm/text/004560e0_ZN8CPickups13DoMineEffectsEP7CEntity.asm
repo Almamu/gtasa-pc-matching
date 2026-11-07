@@ -9,7 +9,7 @@ extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern __ftol2:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern fOne:byte
 extern g_blendDistInv_:byte
 extern g_blendDist_:byte
@@ -119,7 +119,7 @@ push edi
 push edi
 xor ebx, ebx
 mov bl, al
-mov eax, dword ptr ds:[_texShadExp]
+mov eax, dword ptr ds:[gpShadowExplosionTex]
 lea edx, [esp + 02Ch]
 push ebx
 push edi

@@ -87,8 +87,10 @@ public:
     CEntity *m_pNOCollisionVehicle;  // 0x128
     float m_lightingFromCollision;  // 0x12c
     float m_lightingFromPointLights;  // 0x130
+    float GetLightingFromCol(bool bUseRealCol) const;
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
+    CPhysical();
     virtual ~CPhysical();  // vtable 0
     void RemoveAndAdd();
     virtual void Add();  // vtable 2
@@ -110,10 +112,17 @@ public:
     void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
+    void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
+    void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
+    void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
+    float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
+    CEntity *GetDamageEntity() const { return m_pDamageEntity; }
+    CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
+    float GetMass() { return m_fMass; }
     void RemoveFromMovingList();
     void AddCollisionRecord(CEntity *pEntity);
     void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }

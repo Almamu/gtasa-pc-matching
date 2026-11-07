@@ -34,6 +34,7 @@ enum AssocGroupId
 enum AnimationId
 {
     ANIM_STD_IDLE = 3,
+    ANIM_STD_ROADCROSS = 4,
     ANIM_STD_CAR_SIT = 60,
     ANIM_STD_CAR_SIT_LO,
     ANIM_STD_CAR_SIT_P = 64,
@@ -42,6 +43,7 @@ enum AnimationId
     ANIM_STD_CRAWLOUT_LHS = 108,
     ANIM_STD_CRAWLOUT_RHS,
     ANIM_STD_GET_UP = 112,
+    ANIM_STD_ARREST = 139,
     ANIM_STD_PHONE_TALK = 147,
     ANIM_BIKE_RIDE = 194,
     ANIM_INT_OFFICE_DESK_IN = 328,

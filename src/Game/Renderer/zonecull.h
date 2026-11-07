@@ -3,6 +3,8 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+#define ATTRZONE_INTUNNELNESS 0x2000  // CWeather::UpdateInTunnelness darkens the camera's view
+
 class CZoneDef
 {
 public:

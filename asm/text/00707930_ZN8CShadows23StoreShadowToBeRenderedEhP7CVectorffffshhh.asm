@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern _texShadHeli:byte
 extern _texShadPed:byte
 extern gpBloodPoolTex:byte
@@ -108,7 +108,7 @@ mov eax, dword ptr [esp + 034h]
 push ecx
 mov ecx, dword ptr [esp + 034h]
 push edx
-mov edx, dword ptr ds:[_texShadExp]
+mov edx, dword ptr ds:[gpShadowExplosionTex]
 push eax
 push ecx
 push edx

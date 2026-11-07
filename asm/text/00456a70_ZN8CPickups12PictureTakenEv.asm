@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern AudioEngine:byte
 extern CCamera__GetZoomFactor:near
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern TheCamera:byte
 extern _ZN12CAudioEngine24ReportFrontendAudioEventEiff:near
 extern _ZN6CRadar18ClearBlipForEntityE9eBlipTypei:near
@@ -122,7 +122,7 @@ fstp dword ptr [esp + 028h]
 fild dword ptr [esp + 020h]
 fmul dword ptr ds:[unk_858c48]
 fstp dword ptr [esp + 02Ch]
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 jne short loc_456bbf
 mov al, byte ptr ds:[unk_b6f998]
@@ -133,7 +133,7 @@ push 03E4CCCCDh
 lea eax, [esp + 020h]
 push eax
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je short loc_456bd8
 loc_456bbf:

@@ -8,11 +8,15 @@
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
+#include "PedIK.h"
 #include "../Weapons/Weapon.h"
+#include "PedIK.h"
 #include "PedType.h"
 
 class CPedIntelligence;
 class CPlayerPedData;
+class CPedStats;
+class CWanted;
 class CColPoint;
 struct AnimBlendFrameData;
 class CVector2D;
@@ -98,6 +102,7 @@ enum eMoveState
     PEDMOVE_WALK,
     PEDMOVE_JOG,
     PEDMOVE_RUN,
+    PEDMOVE_SPRINT,
 };
 
 // CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
@@ -254,7 +259,9 @@ public:
     AssocGroupId m_motionAnimGroup;  // 0x4d4
     uint8 _pad4d8[0x8];  // 0x4d8: not declared yet
     CAcquaintance m_acquaintances;  // 0x4e0
-    uint8 _pad4f4[0x3c];  // 0x4f4: not declared yet
+    uint8 _pad4f4[0x18];  // 0x4f4: not declared yet
+    CPedIK m_ik;  // 0x50c
+    uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
@@ -267,17 +274,23 @@ public:
     uint8 _pad550[0x8];  // 0x550: not declared yet
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
-    uint8 _pad560[0x2c];  // 0x560: not declared yet
+    uint8 _pad560[0x8];  // 0x560: not declared yet
+    CPhysical *m_pGroundPhysical;  // 0x568
+    uint8 _pad56c[0x20];  // 0x56c: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
     uint8 _pad590[0x8];  // 0x590: not declared yet
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
-    uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
+    eWeaponType m_eStoredWeapon;  // 0x70c
+    uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x3b];  // 0x719: not declared yet
+    uint8 _pad719[0x17];  // 0x719: not declared yet
+    class CFire *m_pFire;  // 0x730
+    uint8 _pad734[0x20];  // 0x734: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x3b];  // 0x755: not declared yet
+    uint8 _pad755[0x37];  // 0x755: not declared yet
+    class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
 
@@ -308,14 +321,26 @@ public:
     virtual bool Load();  // vtable 25
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
+    Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
     eMoveState GetMoveState() const { return m_eMoveState; }
+    float GetCurrentHeading() const { return m_fCurrentHeading; }
+    int8 GetWeaponSkill();
+    int8 GetWeaponSkill(eWeaponType WeaponType);
     bool IsPedInControl();
+    bool CanSetPedState();
+    void SetPedDefaultDecisionMaker();
+    void SetStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bStayInSamePlace = bValue; }
+    bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
+    CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
+    void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     bool CanBeDeleted();
     bool IsPointerValid();
+    void SetCharCreatedBy(const UInt8 a);
+    CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -333,6 +358,7 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);

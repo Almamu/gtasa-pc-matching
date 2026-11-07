@@ -1,5 +1,7 @@
 name,label
+??0FxEmitterBP_c@@QAE@XZ,_ZN13FxEmitterBP_cC2Ev
 ??0FxSystemBP_c@@QAE@XZ,_ZN12FxSystemBP_cC2Ev
+??2FxEmitterBP_c@@SAPAXI@Z,_ZN13FxEmitterBP_cnwEj
 ??2FxSystemBP_c@@SAPAXI@Z,_ZN12FxSystemBP_cnwEj
 ??3@YAXPAX@Z,_ZdlPv
 ??_C@_01KDCPPGHE@r?$AA@,aR
@@ -9,12 +11,16 @@ name,label
 ??_C@_03MPLDLMAM@?$CFsm?$AA@,aSm
 ??_C@_04HIBGFPH@NULL?$AA@,aNull_0
 ??_C@_05DIALNFFA@?$CFs?5?$CFd?$AA@,aSD_0
+??_C@_05DNIIFBMG@?$CFs?5?$CFs?$AA@,aSS_1
 ??_C@_05KDNLHNC@?$CFs?5?$CFf?$AA@,aSF
 ??_C@_0BA@INBEKIN@FX_SYSTEM_DATA?3?$AA@,aFx_system_data
+??_C@_0BG@IPOMCGDE@FX_PRIM_EMITTER_DATA?3?$AA@,aFx_prim_emitte
+??_C@_0P@DMOPPEBF@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?$AA@,aSFFFF
 ?AddItem@List_c@@QAEHPAVListItem_c@@@Z,_ZN6List_c7AddItemEP10ListItem_c
 ?AddRef@CTxdStore@@SAXH@Z,_ZN9CTxdStore6AddRefEi
 ?AddTxdSlot@CTxdStore@@SAHPBD@Z,_ZN9CTxdStore10AddTxdSlotEPKcS1_b
 ?CloseFile@@YAHH@Z,_Z9CloseFilei
+?IsFxInfoPresent@FxEmitterBP_c@@QAEEH@Z,_ZN13FxEmitterBP_c15IsFxInfoPresentEi
 ?Load@FxSystemBP_c@@AAEEPADHH@Z,_ZN12FxSystemBP_c4LoadEPcii
 ?LoadFxSystemBP@FxManager_c@@AAEPAVFxSystemBP_c@@PADH@Z,_ZN11FxManager_c14LoadFxSystemBPEPci
 ?LoadTxd@CTxdStore@@SA_NHPBD@Z,_ZN9CTxdStore7LoadTxdEiPKc

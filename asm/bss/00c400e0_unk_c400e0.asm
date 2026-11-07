@@ -187,12 +187,12 @@ public _texShadPed
 public _texShadHeli
 public _texShadBike
 public _texShadRCBaron
-public _texShadExp
+public gpShadowExplosionTex
 public gpShadowHeadLightsTex
 public gpShadowHeadLightsTex2
 public gpBloodPoolTex
 public _texHandman
-public _texWincrack32
+public gpCrackedGlassTex
 public gpPostShadowTex
 public _ZN12RenderBuffer17IndicesToBeStoredE
 public _ZN12RenderBuffer18VerticesToBeStoredE
@@ -581,7 +581,7 @@ _texShadBike:
 db 4 dup (?)
 _texShadRCBaron:
 db 4 dup (?)
-_texShadExp:
+gpShadowExplosionTex:
 db 4 dup (?)
 gpShadowHeadLightsTex:
 db 4 dup (?)
@@ -591,7 +591,7 @@ gpBloodPoolTex:
 db 4 dup (?)
 _texHandman:
 db 4 dup (?)
-_texWincrack32:
+gpCrackedGlassTex:
 db 4 dup (?)
 gpPostShadowTex:
 db 4 dup (?)

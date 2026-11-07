@@ -49,7 +49,7 @@ extern MI_TRAFFICLIGHTS_3:byte
 extern MI_TRAFFICLIGHTS_4:byte
 extern MI_TRAFFICLIGHTS_5:byte
 extern _miDoublestreetlight1:byte
-extern _miFlare:byte
+extern MI_FLARE:byte
 extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
@@ -57,7 +57,7 @@ extern _miLamppost3:byte
 extern _miMagnocrane5SFS:byte
 extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _rand:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern _texShadPed:byte
 extern gpCoronaTexture:byte
 extern nvc:near
@@ -419,7 +419,7 @@ fld dword ptr [esp + 028h]
 fmul dword ptr ds:[unk_858a48]
 push eax
 call near ptr __ftol2
-mov edx, dword ptr ds:[_texShadExp]
+mov edx, dword ptr ds:[gpShadowExplosionTex]
 lea ecx, [esp + 040h]
 push eax
 push 0FFh
@@ -506,7 +506,7 @@ call near ptr _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffP9RwTexture
 add esp, 054h
 jmp near ptr loc_536977
 loc_5363b5:
-movzx ecx, word ptr ds:[_miFlare]
+movzx ecx, word ptr ds:[MI_FLARE]
 cmp eax, ecx
 jne near ptr loc_53651e
 mov eax, dword ptr [esi + 014h]
@@ -538,7 +538,7 @@ call near ptr __ftol2
 push 0
 push 0
 push 03F800000h
-mov ecx, dword ptr ds:[_texShadExp]
+mov ecx, dword ptr ds:[gpShadowExplosionTex]
 push 0
 push 041A00000h
 push eax

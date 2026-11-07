@@ -54,18 +54,23 @@ public:
     int32 m_vehicleType;  // 0x3c
     float m_wheelScale;  // 0x40
     float m_wheelScaleRear;  // 0x44
-    uint8 _pad48[0x4c - 0x48];  // not declared yet
+    int16 m_wheelId;  // 0x48
+    int16 m_handlingId;  // 0x4a
     int8 m_numDoors;  // 0x4c
     uint8 _pad4d[0x4f - 0x4d];  // not declared yet
     int8 m_wheelUpgradeClass;  // 0x4f
     uint8 _pad50[0x5c - 0x50];  // not declared yet
     CVehicleStructure *m_pStructure;  // 0x5c
     uint8 _pad60[0x230 - 0x60];  // not declared yet
+    static RwRGBA ms_vehicleColourTable[128];
     // 16 here (CCarFXRenderer::RemapDirt's loop), where Android has 64
     RpMaterial *m_aDirtMaterials[16];  // 0x230
     uint8 _pad270[0x2d6 - 0x270];  // not declared yet
     int16 m_upgradeModels[18];  // 0x2d6
 
+    int16 GetHandlingId() const { return m_handlingId; }
+    void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
+    static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
@@ -82,4 +87,7 @@ public:
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
     const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
+    void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
+    static void UseCommonVehicleTexDicationary();
+    static void StopUsingCommonVehicleTexDicationary();
 };

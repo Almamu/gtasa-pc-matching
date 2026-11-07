@@ -50,8 +50,10 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
+    float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
@@ -77,6 +79,7 @@ public:
         else
             m_flags &= ~MI_OWNS_COLMODEL;
     }
+    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) != 0; }
     uint32 GetIsBackFaceCulled() { return m_flags & MI_IS_BACKFACE_CULLED; }
     void SetIsBackFaceCulled(uint32 coll)
     {

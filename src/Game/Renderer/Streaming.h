@@ -17,6 +17,8 @@ enum
 };
 
 #define STREAMING_GAME_REQUIRED 0x2
+#define STREAMING_MISSION_REQUIRED 0x4
+#define STREAMING_KEEP_IN_MEMORY 0x8
 #define STREAMING_PRIORITY_REQUEST 0x10
 
 #define RESOURCE_ID_TXD 20000
@@ -59,13 +61,30 @@ class CStreaming
 public:
     static Bool8 IsVeryBusy();
     static void RemoveModel(int32 index);
+    static bool ms_disableStreaming;
+    static bool IsStreamingDisabled() { return ms_disableStreaming; }
+    static void RequestIpl(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IPL, flags); }
+    static void RemoveIpl(int32 index) { RemoveModel(index + RESOURCE_ID_IPL); }
+    static uint32 GetIplFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_IPL); }
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
+    static void RequestCollisionModels(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_COL, flags); }
+    static void RemoveCollisionModels(int32 index) { RemoveModel(index + RESOURCE_ID_COL); }
+    static uint32 GetCollisionFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_COL); }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
-    static void SetModelIsDeletable(int32 index);
-    static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
+    static void StreamPedsForInterior(Int32 InteriorType);
+    static Int32 FindMIPedSlotForInterior(Int32 Slot);
+    static void LoadRequestedModels();
+    static void RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags);
+    static void FlushChannels();
+    static void *ms_pStreamingBuffer;
+    static uint32 ms_streamingBufferSize;
+    static void SetModelIsDeletable(int32 index);
+    static void SetMissionDoesntRequireScript(int32 index) { SetMissionDoesntRequireModel(index + RESOURCE_ID_SCM); }
+    static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
+    static void RemoveAnimations(int32 index) { RemoveModel(index + RESOURCE_ID_IFP); }
     static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
@@ -80,7 +99,15 @@ public:
     static void RemoveCurrentZonesModels();
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();
+    static void StreamPedsIntoRandomSlots(Int32 *pMI);
+    static void RemoveDodgyPedsFromRandomSlots();
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
     static Int32 ms_NextPedToLoadFromGroup[18];
     static Int32 ms_pedsLoaded[8];
+    static void DeleteAllRwObjects();
+    static void RemoveInappropriatePedModels();
+    static bool Save();
+    static bool Load();
+    static Int32 ms_numModelsRequested;
+    static void StartRenderEntities();
 };

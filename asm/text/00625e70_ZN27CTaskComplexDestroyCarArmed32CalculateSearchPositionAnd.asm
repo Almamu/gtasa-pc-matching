@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskSimplePause@@QAE@H@Z:near
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern CTaskComplexDestroyCar__ctor:near
 extern CTask_86D8EC__constructor:near
 extern CTask_86EB6C__constructor:near
@@ -81,7 +81,7 @@ mov eax, dword ptr [esp + 03Ch]
 push eax
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 034h], 8
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 mov al, byte ptr [esi + 0Ch]
 test al, 020h
 je short loc_625f20

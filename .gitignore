@@ -7,7 +7,7 @@ devenv.local.nix
 *.dll
 *.idb
 *.i64
-deps/
+deps
 /data/
 /lib/
 

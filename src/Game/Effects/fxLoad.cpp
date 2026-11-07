@@ -5,6 +5,7 @@
 #include "fxInterp.h"
 #include "fxManager.h"
 #include "fxUtils.h"
+#include "../Core/KeyGen.h"
 #include "../RwStuff/TxdStore.h"
 
 int32 OpenFile(const char *pFilename, const char *pReadString);
@@ -77,6 +78,112 @@ FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, int32 fileId)
     m_fxSystemBPList.AddItem(fxSysBPPtr);
 
     return fxSysBPPtr;
+}
+
+bool8 FxSystemBP_c::Load(char *filename, int32 fileId, int32 version)
+{
+    char lineBuff[256];
+    char charBuff[32];
+    char nameBuff[128];
+    char nameBuff2[32];
+    int32 intVar;
+    float floatVar;
+
+    ReadLine(fileId, lineBuff, 256);
+
+    if (version > 100)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %s", charBuff, nameBuff);
+    }
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %s", charBuff, nameBuff2);
+    m_hashName = CKeyGen::GetUppercaseKey(nameBuff2);
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %f", charBuff, &m_length);
+
+    if (version >= 106)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %f", charBuff, &m_loopIntervalMin);
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %f", charBuff, &m_loopIntervalMax);
+    }
+    else
+    {
+        m_loopIntervalMin = 0.0f;
+        m_loopIntervalMax = 0.0f;
+    }
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %d", charBuff, &intVar);
+    m_playMode = intVar;
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+    m_cullDist_ui16 = floatVar * 256.0f;
+
+    if (version > 103)
+    {
+        RwV3d center;
+        float radius;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %f %f %f %f", charBuff, &center.x, &center.y, &center.z, &radius);
+
+        m_boundingSphere = NULL;
+        SetBoundingSphere(&center, radius);
+    }
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%s %d", charBuff, &intVar);
+    m_numFxPrimBPs = intVar;
+
+    m_fxPrimBPPtrs = (FxPrimBP_c **)g_fxMan.m_fxMemPool.GetMem(m_numFxPrimBPs * sizeof(FxPrimBP_c *), 4);
+
+    FxName32_t textureInfo[8][4];
+
+    for (int32 i = 0; i < m_numFxPrimBPs; i++)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        if (strcmp(charBuff, "FX_PRIM_EMITTER_DATA:") == 0)
+        {
+            m_fxPrimBPPtrs[i] = new FxEmitterBP_c;
+            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo = false;
+            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = false;
+
+            ReadLine(fileId, lineBuff, 256);
+            m_fxPrimBPPtrs[i]->Load(fileId, version, textureInfo[i]);
+
+            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo =
+                ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_FLAT_DATA);
+            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo =
+                ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
+        }
+    }
+
+    if (version >= 108)
+    {
+        int32 omit;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &omit);
+    }
+
+    if (version >= 109)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %s", charBuff, nameBuff);
+    }
+
+    for (int32 i = 0; i < m_numFxPrimBPs; i++)
+        m_fxPrimBPPtrs[i]->LoadTextures(textureInfo[i], version);
+
+    return false;
 }
 
 bool8 FxEmitterBP_c::LoadTextures(FxName32_t *textureInfo, int32 version)

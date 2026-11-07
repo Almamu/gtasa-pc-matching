@@ -21,4 +21,5 @@ public:
         NOTWANTED_CHEAT = 65,
         RIOT_CHEAT = 69,
     };
+    static void ResetCheats();
 };
