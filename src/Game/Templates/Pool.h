@@ -163,7 +163,7 @@ public:
     void CopyBackFromMem(UInt8 **, UInt8 **);
     void RemoveTempMem(UInt8 **, UInt8 **);
     T *GetSlot(int32 index) { return (m_aFlags[index] & 0x80) ? NULL : (T *)&m_aStorage[index]; }
-    bool GetIsFree(int32 index) { return (m_aFlags[index] & 0x80) != 0; }
+    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
     int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
     UInt8 GetFlags(int32);
     bool IsValidPtr(T *pPtr)
