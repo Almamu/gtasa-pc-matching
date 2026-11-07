@@ -171,6 +171,7 @@ public:
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
+    void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();

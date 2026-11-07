@@ -150,7 +150,9 @@ public:
     int8 m_comp1;  // 0x438
     int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
-    uint8 _pad458[0x8];  // 0x458: not declared yet
+    uint8 _pad458[0x4];  // 0x458: not declared yet
+    UInt16 CarAlarmState;  // 0x45c
+    uint8 _pad45e[0x2];  // 0x45e: not declared yet
     CPed *pDriver;  // 0x460
     CPed *pPassengers[8];  // 0x464
     uint8 m_nNumPassengers;  // 0x484
@@ -180,11 +182,24 @@ public:
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
     uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
-    uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
+    UInt32 TimeOfLastShotFired;  // 0x4d4
+    uint32 m_nTimeOfDeath;  // 0x4d8
+    UInt16 GetOutOfCarTimer;  // 0x4dc
+    UInt16 DelayedExplosion;  // 0x4de
+    uint8 _pad4e0[0x34];  // 0x4e0: not declared yet
+    UInt32 m_cHorn;  // 0x514
+    UInt8 m_nHornPattern;  // 0x518
+    UInt8 m_NoHornCount;  // 0x519
+    uint8 _pad51a[0x5a];  // 0x51a: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0x10];  // 0x580: not declared yet
+    uint8 _pad580[0x4];  // 0x580: not declared yet
+    uint8 m_bLightOnFR : 1;  // 0x584
+    uint8 m_bLightOnFL : 1;
+    uint8 m_bLightOnRR : 1;
+    uint8 m_bLightOnRL : 1;
+    uint8 _pad585[0xb];  // 0x585: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
@@ -305,4 +320,10 @@ public:
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void DoDriveByShootings();
+    bool IsAlarmActivated() const
+    {
+        return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
+    }
+    void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
+    void KillPedsInVehicle();
 };

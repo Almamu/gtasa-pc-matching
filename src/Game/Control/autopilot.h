@@ -54,7 +54,10 @@ public:
     float ActualSpeed;  // 0x38
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
-    uint8 _pad41[0xe];  // 0x41: not declared yet
+    uint8 _pad41[0xa];  // 0x41: not declared yet
+    UInt8 SlowingDownForCar : 1;  // 0x4b
+    UInt8 SlowingDownForPed : 1;
+    uint8 _pad4c[0x3];  // 0x4c: not declared yet
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c

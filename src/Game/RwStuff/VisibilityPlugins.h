@@ -22,6 +22,7 @@ public:
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaEntityList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaUnderwaterEntityList;
     static void InitAlphaAtomicList();
+    static void SetClumpForAllAtomicsFlag(RpClump *pClump, int32 id);
     static void InitAlphaEntityList();
     static void RenderEntity(void *pObj, float dist);
     static void RenderAlphaAtomics();

@@ -138,6 +138,7 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    void CamShake(float Power, float xCoor, float yCoor, float zCoor);
     static float m_fMouseAccelHorzntl;
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
