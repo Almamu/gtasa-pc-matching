@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GangsControlTheStreets:byte
+extern _ZN11CPopulation30m_bOnlyCreateRandomGangMembersE:byte
 extern _ZN11CPopulation20MaxNumberOfPedsInUseE:byte
 extern _ZN11CPopulation10ms_nNumCopE:byte
 extern _ZN11CPopulation11ms_nNumGangE:byte
@@ -52,7 +52,7 @@ mov dword ptr ds:[_ZN11CPopulation20MaxNumberOfPedsInUseE], 019h
 mov dword ptr ds:[_ZN11CPopulation25NumberOfPedsInUseInteriorE], 028h
 mov byte ptr ds:[_ZN11CPopulation16bInPoliceStationE], dl
 mov byte ptr ds:[_ZN11CPopulation30m_bDontCreateRandomGangMembersE], dl
-mov byte ptr ds:[GangsControlTheStreets], dl
+mov byte ptr ds:[_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE], dl
 mov byte ptr ds:[_ZN11CPopulation23m_bDontCreateRandomCopsE], dl
 mov byte ptr ds:[unk_c0fcb5], dl
 call near ptr _ZN11CPopulation13LoadPedGroupsEv
