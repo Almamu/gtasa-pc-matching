@@ -12,6 +12,7 @@
 class CColPoint;
 class CPtrNodeDoubleLink;
 class CRealTimeShadow;
+class CRepeatSector;
 
 // 0x138 bytes: the offsets are CPhysical::CPhysical's, which writes every member up to m_pRealTimeShadow at 0x134
 class CPhysical : public CEntity
@@ -164,6 +165,11 @@ public:
     void ApplySpeed();
     void ApplyFriction();
     bool ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint);
+    CEntity *AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt);
+    void PositionAttachedEntity();
+    bool CheckCollision_SimpleCar();
+    bool ProcessCollisionSectorList(Int32 x, Int32 y);
+    bool ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList);
     void FlushDamagedPieceRecord()
     {
         m_nDamagedPieceType = 0;

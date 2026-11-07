@@ -22,6 +22,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Vehicles/Automobile.h"
 #include "../Renderer/zonecull.h"
 #include "Game.h"
 #include "TimeCycle.h"
@@ -1009,4 +1011,130 @@ void CPhysical::ProcessControl()
             ApplyAirResistance();
         }
     }
+}
+
+CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt)
+{
+    if (!pEnt)
+        return NULL;
+
+    m_pAttachToEntity = pEnt;
+    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+    m_vecAttachPosnOffset = vecPos;
+    if (m_nPhysicalFlags.bHangingPhysics)
+        m_vecAttachTiltOffset = GetPosition();
+    else
+        m_vecAttachTiltOffset = vecTilt;
+    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_pNOCollisionVehicle = m_pAttachToEntity;
+
+    if (m_nPhysicalFlags.bInfiniteMass)
+        m_nPhysicalFlags.bInfiniteMassFixed = false;
+    else if (pEnt->GetIsPhysical() && ((CPhysical *)pEnt)->m_nPhysicalFlags.bInfiniteMass && GetIsTypeObject() &&
+             !m_nPhysicalFlags.bHangingPhysics)
+    {
+        m_nPhysicalFlags.bInfiniteMass = true;
+        m_fMass = 99999.9f;
+        m_fTurnMass = 99999.9f;
+    }
+
+    PositionAttachedEntity();
+    return pEnt;
+}
+
+CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat)
+{
+    if (!pEnt)
+        return NULL;
+
+    m_pAttachToEntity = pEnt;
+    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+
+    CMatrix sourceMatrix(pEnt->GetMatrix());
+    if (GetIsTypeObject() && pEnt->GetModelIndex() == 530 && ((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A])
+        sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A]));
+
+    if (pVecPos)
+        m_vecAttachPosnOffset = *pVecPos;
+    else
+    {
+        CVector vecOffset = GetPosition() - sourceMatrix.GetTranslate();
+        m_vecAttachPosnOffset.x = DotProduct(vecOffset, sourceMatrix.GetRight());
+        m_vecAttachPosnOffset.y = DotProduct(vecOffset, sourceMatrix.GetForward());
+        m_vecAttachPosnOffset.z = DotProduct(vecOffset, sourceMatrix.GetUp());
+    }
+
+    if (pQuat)
+        m_AttachQuat = *pQuat;
+    else
+    {
+        CMatrix matAB;
+        RwMatrix rwMatrixAB;
+        Invert(sourceMatrix, matAB);
+        matAB *= GetMatrix();
+        matAB.CopyToRwMatrix(&rwMatrixAB);
+        RtQuatConvertFromMatrix(&m_AttachQuat, &rwMatrixAB);
+    }
+
+    if (m_nPhysicalFlags.bInfiniteMass)
+        m_nPhysicalFlags.bInfiniteMassFixed = false;
+    else if (pEnt->GetIsPhysical() && ((CPhysical *)pEnt)->m_nPhysicalFlags.bInfiniteMass && GetIsTypeObject() &&
+             !m_nPhysicalFlags.bHangingPhysics)
+    {
+        m_nPhysicalFlags.bInfiniteMass = true;
+        m_fMass = 99999.9f;
+        m_fTurnMass = 99999.9f;
+    }
+
+    if (m_nPhysicalFlags.bHangingPhysics)
+        m_vecAttachTiltOffset = GetPosition();
+
+    m_pNOCollisionVehicle = m_pAttachToEntity;
+    PositionAttachedEntity();
+    return pEnt;
+}
+
+bool CPhysical::CheckCollision_SimpleCar()
+{
+    SetCollisionProcessed(false);
+    CWorld::AdvanceCurrentScanCode();
+
+    for (CEntryInfoNode *pInfoNode = m_listEntryInfo.GetHeadPtr(); pInfoNode; pInfoNode = pInfoNode->GetNextPtr())
+    {
+        if (ProcessCollisionSectorList_SimpleCar(pInfoNode->GetRepeatSectorPtr()))
+            return true;
+    }
+
+    return false;
+}
+
+bool CPhysical::TestCollision(bool bApplySpeed)
+{
+    CMatrix matOld(GetMatrix());
+    bool bUsesCollision = GetUsesCollision();
+    SetUsesCollision(false);
+    m_nPhysicalFlags.bSkipLineCol = true;
+    m_nPhysicalFlags.bForceHitReturnFalse = true;
+
+    bool bTestForBlockedPositions = false;
+    if (GetIsTypePed() && ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)
+    {
+        bTestForBlockedPositions = true;
+        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = false;
+    }
+
+    if (bApplySpeed)
+        ApplySpeed();
+
+    bool bResult = CheckCollision();
+
+    SetUsesCollision(bUsesCollision);
+    m_nPhysicalFlags.bSkipLineCol = false;
+    m_nPhysicalFlags.bForceHitReturnFalse = false;
+    GetMatrix() = matOld;
+
+    if (bTestForBlockedPositions)
+        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = true;
+
+    return bResult;
 }
