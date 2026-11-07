@@ -155,5 +155,6 @@ public:
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };
