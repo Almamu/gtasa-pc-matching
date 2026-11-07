@@ -1912,11 +1912,6 @@ CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
-#ifdef NONMATCHING
-// Matches but for CTaskTimer::Stop's inlined copy: the original computes now - start and subtracts it from
-// m_iDuration (`sub eax, edx / sub ecx, eax`), where cl turns every form tried into m_iDuration + (start - now)
-// (`sub eax, [now] / add ecx, eax`): locals for the start and the duration, unsigned arithmetic, `-=` and
-// GetTimeLeft. CTaskComplexGoToPointAndStandStillTimed (#52) has the same difference.
 CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
 {
     if (m_bAborted)
@@ -1959,7 +1954,6 @@ CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-#endif
 
 CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
 {

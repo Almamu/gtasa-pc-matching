@@ -228,7 +228,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 638040,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexHitResponse@@UAEPAVCTask@@PAVCPed@@@Z,matching,288,90,8410b0,64,cc,8410b0
 638160,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexHitByGunResponse@@UAEPAXI@Z,matching,32,90,,,,
 638180,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexSunbathe@@UAEPAXI@Z,matching,32,90,,,,
-6381a0,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexSunbathe@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,240,00,,,,
+6381a0,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexSunbathe@@UAEPAVCTask@@PAVCPed@@@Z,matching,240,90,,,,
 638290,src/Game/Task/TaskBasic.cpp,?CreateSubTask@CTaskComplexSunbathe@@QAEPAVCTask@@HPAVCPed@@@Z,matching,736,90,8410f0,80,cc,8410f0
 638570,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseEffect@@UAEPAXI@Z,matching,32,90,,,,
 638590,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexWaitAtAttractor@@UAEPAXI@Z,matching,32,90,,,,
