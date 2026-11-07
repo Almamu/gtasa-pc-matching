@@ -23,3 +23,16 @@ public:
     virtual ~CAnimBlendStaticAssociation();
     CAnimBlendHierarchy *GetAnimHierarchy() { return m_pAnimBlendHierarchy; }
 };
+
+class CAnimBlendAssociation
+{
+public:
+    uint8 _pad00[0x18];  // 0x00: not declared yet
+    float m_fBlendAmount;  // 0x18
+    float m_fBlendDelta;  // 0x1c
+    uint8 _pad20[0xe];  // 0x20: not declared yet
+    uint16 m_bitsFlag;  // 0x2e
+    void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
+    float GetBlendAmount() { return m_fBlendAmount; }
+    void SetBlendDelta(float fDelta) { m_fBlendDelta = fDelta; }
+};
