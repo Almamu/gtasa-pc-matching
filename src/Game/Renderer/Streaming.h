@@ -101,7 +101,7 @@ public:
     static void LoadScene(const CVector &vecPosition);
     static void EnableStreaming() { ms_disableStreaming = false; }
     static void RequestSpecialModel(int32 index, const char *pName, int32 flags);
-    static void MakeSpaceFor(int32 bytes);
+    static void MakeSpaceFor(int32 size);
     static void ImGonnaUseStreamingMemory();
     static void IHaveUsedStreamingMemory();
     static void StreamZoneModels(const CVector &posn);
