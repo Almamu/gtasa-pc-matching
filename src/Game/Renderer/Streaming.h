@@ -63,6 +63,11 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
+    static void LoadRequestedModels();
+    static void RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags);
+    static void FlushChannels();
+    static void *ms_pStreamingBuffer;
+    static uint32 ms_streamingBufferSize;
     static void SetModelIsDeletable(int32 index);
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
