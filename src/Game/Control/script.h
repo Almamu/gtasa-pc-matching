@@ -16,4 +16,5 @@ class CTheScripts
 {
 public:
     static CScriptsForBrains ScriptsForBrains;
+    static bool IsPlayerOnAMission();
 };

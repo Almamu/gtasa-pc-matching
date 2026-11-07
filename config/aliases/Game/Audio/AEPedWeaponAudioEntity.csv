@@ -1,0 +1,10 @@
+name,label
+?GetTaskSwim@CPedIntelligence@@QBEPAVCTaskSimpleSwim@@XZ,_ZNK16CPedIntelligence11GetTaskSwimEv
+?Initialise@CAEWeaponAudioEntity@@QAEXXZ,_ZN20CAEWeaponAudioEntity10InitialiseEv
+?PlayFlameThrowerIdleGasLoop@CAEWeaponAudioEntity@@IAEXPAVCPhysical@@@Z,sub_503870
+?ReportChainsawEvent@CAEWeaponAudioEntity@@IAEXPAVCPhysical@@H@Z,sub_503910
+?ReportStealthKill@CAEWeaponAudioEntity@@IAEXW4eWeaponType@@PAVCPhysical@@H@Z,sub_503b20
+?StopFlameThrowerIdleGasLoop@CAEWeaponAudioEntity@@IAEXXZ,sub_5034e0
+?Terminate@CAEWeaponAudioEntity@@QAEXXZ,_ZN20CAEWeaponAudioEntity9TerminateEv
+?WeaponFire@CAEWeaponAudioEntity@@IAEXW4eWeaponType@@PAVCPhysical@@H@Z,_ZN20CAEWeaponAudioEntity10WeaponFireE11eWeaponTypeP9CPhysicali
+?WeaponReload@CAEWeaponAudioEntity@@IAEXW4eWeaponType@@PAVCPhysical@@H@Z,_ZN20CAEWeaponAudioEntity12WeaponReloadE11eWeaponTypeP9CPhysicali

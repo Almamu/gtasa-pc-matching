@@ -6,6 +6,7 @@
 #include "../Task/TaskManager.h"
 
 class CPed;
+class CTaskSimpleSwim;
 
 class CPedIntelligence
 {
@@ -13,7 +14,10 @@ class CPedIntelligence
     CTaskManager m_taskManager;
     uint8 _pad34[0x34];  // 0x34: m_eventHandler, not declared yet
     CEventGroup m_eventGroup;
+    uint8 _pad69[0x130 - 0x69];  // 0x69: not declared yet
+    class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
 public:
+    class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
     CTask *GetTaskEventResponse() const
     {
@@ -27,5 +31,6 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    CTaskSimpleSwim *GetTaskSwim() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

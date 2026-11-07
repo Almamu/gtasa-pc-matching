@@ -1,0 +1,16 @@
+name,label
+??_C@_08OFPMJACF@int_shop?$AA@,aInt_shop
+??_C@_09LFLIJANP@int_house?$AA@,aInt_house
+??_C@_0L@PAJCKBGK@int_office?$AA@,aInt_office
+?AddItem@List_c@@QAEHPAVListItem_c@@@Z,_ZN6List_c7AddItemEP10ListItem_c
+?Exit@FurnitureManager_c@@QAEXXZ,_ZN18FurnitureManager_c4ExitEv
+?Exit@InteriorGroup_c@@QAEXXZ,_ZN15InteriorGroup_c4ExitEv
+?GetAnimationBlockIndex@CAnimManager@@SAHPBD@Z,_ZN12CAnimManager22GetAnimationBlockIndexEPKc
+?GetBoundingBox@Interior_c@@QAEEPAVFurnitureEntity_c@@PAVCVector@@@Z,_ZN10Interior_c14GetBoundingBoxEP17FurnitureEntity_cP7CVector
+?GetFurnitureEntity@Interior_c@@QAEPAVFurnitureEntity_c@@PAVCEntity@@@Z,_ZN10Interior_c18GetFurnitureEntityEP7CEntity
+?IsPtInside@Interior_c@@QAEEPAURwV3d@@MMM@Z,_ZN10Interior_c10IsPtInsideEP5RwV3dfff
+?RemoveAll@List_c@@QAEHXZ,_ZN6List_c9RemoveAllEv
+?RemoveHead@List_c@@QAEPAVListItem_c@@XZ,_ZN6List_c10RemoveHeadEv
+?g_furnitureMan@@3VFurnitureManager_c@@A,g_furnitureMan
+?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

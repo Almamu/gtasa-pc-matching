@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _CLList__add:near
+extern _ZN18CPtrListSingleLink3AddEPv:near
 extern sub_552640:near
 public CQuadTreeNode___unkFunc
 public loc_552940
@@ -28,7 +28,7 @@ loc_552947:
 mov eax, dword ptr [esi]
 push eax
 mov ecx, ebx
-call near ptr _CLList__add
+call near ptr _ZN18CPtrListSingleLink3AddEPv
 mov esi, dword ptr [esi + 4]
 test esi, esi
 jne short loc_552947

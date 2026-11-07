@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_:near
 extern _Z31CalculateBoundingSphereRadiusCBP8RpAtomicPv:near
-extern _cutsceneObjColModels:byte
+extern _ZN14CTempColModels17ms_colModelCutObjE:byte
 extern g_blendDist_:byte
 extern unk_968a3c:byte
 extern unk_968a54:byte
@@ -45,7 +45,7 @@ fstp st(0)
 fld dword ptr [esp + 01Ch]
 loc_5b0245:
 fst dword ptr [esi + unk_968a54]
-lea edx, [esi + _cutsceneObjColModels]
+lea edx, [esi + _ZN14CTempColModels17ms_colModelCutObjE]
 fld st(0)
 fchs
 fst dword ptr [esp + 8]

@@ -1,0 +1,6 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+739b60,src/Game/Weapons/ShotInfo.cpp,?Initialise@CShotInfo@@SAXXZ,matching,192,90,,,,
+739c20,src/Game/Weapons/ShotInfo.cpp,?Shutdown@CShotInfo@@SAXXZ,matching,16,90,,,,
+739c30,src/Game/Weapons/ShotInfo.cpp,?AddShot@CShotInfo@@SA_NPAVCEntity@@W4eWeaponType@@VCVector@@2@Z,matching,432,90,,,,
+739de0,src/Game/Weapons/ShotInfo.cpp,?GetPositionOfPossibleFlame@CShotInfo@@SAEEAAVCVector@@@Z,matching,128,90,,,,
+739e60,src/Game/Weapons/ShotInfo.cpp,?Update@CShotInfo@@SAXXZ,matching,1024,90,,,,

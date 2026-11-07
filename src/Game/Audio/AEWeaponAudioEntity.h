@@ -1,0 +1,38 @@
+// Partial: declarations are added as decompiled units need them.
+#pragma once
+
+#include "AEAudioEntity.h"
+#include "AEBasicDefinitions.h"
+#include "../Core/dma.h"
+#include "../Weapons/WeaponInfo.h"
+
+class CAESound;
+class CPhysical;
+
+class CAEWeaponAudioEntity : public CAEAudioEntity
+{
+    Bool8 m_bMiniGunSpinActive;  // 0x7c
+    Bool8 m_bMiniGunFireActive;  // 0x7d
+    Int8 m_nLastWeaponPlaneFrequencyIndex;  // 0x7e
+    Int8 m_nMiniGunState;  // 0x7f
+    Int8 m_nChainsawState;  // 0x80
+    UInt32 m_nLastFlameThrowerFireTimeMs;  // 0x84
+    UInt32 m_nLastSprayCanFireTimeMs;  // 0x88
+    UInt32 m_nLastFireExtFireTimeMs;  // 0x8c
+    UInt32 m_nLastMiniGunFireTimeMs;  // 0x90
+    UInt32 m_nLastChainsawEventTimeMs;  // 0x94
+    UInt32 m_nLastGunFireTimeMs;  // 0x98
+    CAESound *m_pFlameThrowerIdleGasLoopSound;  // 0x9c
+public:
+    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
+    void Initialise();
+    void Terminate();
+    void Reset();
+protected:
+    void WeaponFire(eWeaponType WeaponType, CPhysical *pParentPhysical, tAudioEvent AudioEvent);
+    void WeaponReload(eWeaponType WeaponType, CPhysical *pParentPhysical, tAudioEvent AudioEvent);
+    void PlayFlameThrowerIdleGasLoop(CPhysical *pParentPhysical);
+    void StopFlameThrowerIdleGasLoop();
+    void ReportChainsawEvent(CPhysical *pParentPhysical, tAudioEvent AudioEvent);
+    void ReportStealthKill(eWeaponType WeaponType, CPhysical *pParentPhysical, tAudioEvent AudioEvent);
+};
