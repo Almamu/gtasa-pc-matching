@@ -16,4 +16,5 @@ class CTheScripts
 {
 public:
     static CScriptsForBrains ScriptsForBrains;
+    static uint8 ScriptSpace[];
 };
