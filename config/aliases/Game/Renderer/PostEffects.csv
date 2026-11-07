@@ -28,6 +28,10 @@ name,label
 ?m_HeatHazeFXSpeedMin@CPostEffects@@2HA,_ZN12CPostEffects20m_HeatHazeFXSpeedMinE
 ?m_HeatHazeFXType@CPostEffects@@2HA,_ZN12CPostEffects16m_HeatHazeFXTypeE
 ?m_HeatHazeFXTypeLast@CPostEffects@@2HA,_ZN12CPostEffects20m_HeatHazeFXTypeLastE
+?m_RadiosityFilterUCorrection@CPostEffects@@2HA,_ZN12CPostEffects28m_RadiosityFilterUCorrectionE
+?m_RadiosityFilterVCorrection@CPostEffects@@2HA,_ZN12CPostEffects28m_RadiosityFilterVCorrectionE
+?m_RadiosityPixelsX@CPostEffects@@2HA,_ZN12CPostEffects18m_RadiosityPixelsXE
+?m_RadiosityPixelsY@CPostEffects@@2HA,_ZN12CPostEffects18m_RadiosityPixelsYE
 ?m_SpeedFXAlpha@CPostEffects@@2HA,_ZN12CPostEffects14m_SpeedFXAlphaE
 ?m_VisionFXDayNightBalance@CPostEffects@@2MA,_ZN12CPostEffects25m_VisionFXDayNightBalanceE
 ?m_bCCTV@CPostEffects@@2_NA,_ZN12CPostEffects7m_bCCTVE
@@ -37,6 +41,9 @@ name,label
 ?m_bInCutscene@CPostEffects@@2_NA,_ZN12CPostEffects13m_bInCutsceneE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
+?m_bRadiosityDebug@CPostEffects@@2_NA,_ZN12CPostEffects17m_bRadiosityDebugE
+?m_bRadiosityLinearFilter@CPostEffects@@2_NA,_ZN12CPostEffects24m_bRadiosityLinearFilterE
+?m_bRadiosityStripCopyMode@CPostEffects@@2_NA,_ZN12CPostEffects25m_bRadiosityStripCopyModeE
 ?m_bRainEnable@CPostEffects@@2_NA,_ZN12CPostEffects13m_bRainEnableE
 ?m_bWaterFogScript@CWaterLevel@@2_NA,_ZN11CWaterLevel17m_bWaterFogScriptE
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE

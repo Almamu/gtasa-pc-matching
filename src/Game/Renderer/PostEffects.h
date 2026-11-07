@@ -124,4 +124,11 @@ public:
     static float m_fInfraredVisionFilterRadius;
     static Int32 m_SpeedFXAlpha;
     static bool m_bHeatHazeMaskModeTest;
+    static bool m_bRadiosityLinearFilter;
+    static bool m_bRadiosityStripCopyMode;
+    static Int32 m_RadiosityPixelsX;
+    static Int32 m_RadiosityPixelsY;
+    static Int32 m_RadiosityFilterUCorrection;
+    static Int32 m_RadiosityFilterVCorrection;
+    static bool m_bRadiosityDebug;
 };

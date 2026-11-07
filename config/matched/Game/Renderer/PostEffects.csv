@@ -21,6 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 701430,src/Game/Renderer/PostEffects.cpp,?InfraredVisionSetLightsForDefaultObjects@CPostEffects@@SAXXZ,matching,32,90,,,,
 701450,src/Game/Renderer/PostEffects.cpp,?HeatHazeFXInit@CPostEffects@@SAXXZ,matching,816,90,,,,
 701780,src/Game/Renderer/PostEffects.cpp,?HeatHazeFX@CPostEffects@@SAXM_N@Z,matching,2304,90,,,,
+702080,src/Game/Renderer/PostEffects.cpp,?Radiosity@CPostEffects@@SAXHHHH@Z,matching,3712,90,,,,
 702f00,src/Game/Renderer/PostEffects.cpp,?DarknessFilter@CPostEffects@@SAXH@Z,matching,64,90,,,,
 702f40,src/Game/Renderer/PostEffects.cpp,?CCTV@CPostEffects@@SAXXZ,matching,352,90,,,,
 7030a0,src/Game/Renderer/PostEffects.cpp,?SpeedFX@CPostEffects@@SAXM@Z,matching,1040,90,,,,
