@@ -4,6 +4,7 @@
 #include "../Core/dma.h"
 #include "CompressedFloat.h"
 
+class CColLine;
 class CColModel;
 class CColSphere;
 class CColTriangle;
@@ -15,4 +16,5 @@ public:
     static void CalculateTrianglePlanes(CColModel *pModel);
     static bool TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                    const CColTriangle &triangle, const CColTrianglePlane &plane);
+    static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
 };

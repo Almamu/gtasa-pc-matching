@@ -12,6 +12,8 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
+// FAKEMATCH (#693): after AudioEngine.h at least, for the registers of FinishedPlayingScannerDialogue
+#include "AEVehicleAudioEntity.h"
 
 // the delays and volumes, from this binary: Android has them as constants
 int unk_8c8140 = 10000;
@@ -23,12 +25,6 @@ int unk_8c8154 = 300;
 float unk_8c8158 = -6.0f;
 float unk_8c815c = -8.0f;
 float unk_b61d54;
-
-class CAEVehicleAudioEntity
-{
-public:
-    static CVehicle *s_pPlayerAttachedForRadio;
-};
 
 enum ePoliceScannerPlaybackState
 {

@@ -16,6 +16,9 @@ enum
     STRFLAG_CPU_TEXTURE = 0x80,
 };
 
+#define STREAMING_GAME_REQUIRED 0x2
+#define STREAMING_PRIORITY_REQUEST 0x10
+
 #define RESOURCE_ID_TXD 20000
 #define RESOURCE_ID_COL 25000
 #define RESOURCE_ID_IPL 25255
@@ -61,9 +64,13 @@ public:
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
     static void SetModelIsDeletable(int32 index);
+    static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
+    static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
+    static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
+    static int32 GetDefaultCopCarModel(Bool bNoBikes);
     static void FlushRequestList();
     static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);
     static void RemoveUnusedModelsInLoadedList();

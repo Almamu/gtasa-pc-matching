@@ -38,7 +38,9 @@ public:
     }
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
+    void AddTaskPrimary(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForce); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     CEventGroup &GetEventGroup() { return m_eventGroup; }

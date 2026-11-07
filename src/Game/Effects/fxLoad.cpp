@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "fxEmitter.h"
+#include "fxInterp.h"
 #include "fxManager.h"
 #include "fxUtils.h"
 #include "../RwStuff/TxdStore.h"
@@ -115,4 +116,179 @@ bool8 FxEmitterBP_c::LoadTextures(FxName32_t *textureInfo, int32 version)
     }
 
     return true;
+}
+
+void FxInterpInfoFloat_c::Load(int32 fileId)
+{
+    char lineBuff[256];
+    char charBuff[128];
+    int32 intVar;
+    float floatVar;
+
+    for (int32 i = 0; i < m_numAttribs; i++)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_looped = intVar;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_numKeys = intVar;
+
+        if (i == 0)
+            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+
+        m_keys[i] = (float *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(float), 4);
+
+        for (int32 j = 0; j < m_numKeys; j++)
+        {
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s", charBuff);
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_times[j] = floatVar * 256.0f;
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &m_keys[i][j]);
+        }
+    }
+}
+
+void FxInterpInfoU255_c::Load(int32 fileId)
+{
+    char lineBuff[256];
+    char charBuff[128];
+    int32 intVar;
+    float floatVar;
+
+    for (int32 i = 0; i < m_numAttribs; i++)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_looped = intVar;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_numKeys = intVar;
+
+        if (i == 0)
+            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+
+        m_keys[i] = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+
+        for (int32 j = 0; j < m_numKeys; j++)
+        {
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s", charBuff);
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_times[j] = floatVar * 256.0f;
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_keys[i][j] = floatVar * 256.0f;
+        }
+    }
+}
+
+void FxInterpInfo32_c::Load(int32 fileId)
+{
+    char lineBuff[256];
+    char charBuff[128];
+    int32 intVar;
+    float floatVar;
+
+    for (int32 i = 0; i < m_numAttribs; i++)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_looped = intVar;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_numKeys = intVar;
+
+        if (i == 0)
+            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+
+        m_keys[i] = (int16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(int16), 2);
+
+        for (int32 j = 0; j < m_numKeys; j++)
+        {
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s", charBuff);
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_times[j] = floatVar * 256.0f;
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_keys[i][j] = floatVar * 1000.0f;
+        }
+    }
+}
+
+void FxInterpInfo255_c::Load(int32 fileId)
+{
+    char lineBuff[256];
+    char charBuff[128];
+    int32 intVar;
+    float floatVar;
+
+    for (int32 i = 0; i < m_numAttribs; i++)
+    {
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s", charBuff);
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_looped = intVar;
+
+        ReadLine(fileId, lineBuff, 256);
+        sscanf(lineBuff, "%s %d", charBuff, &intVar);
+        m_numKeys = intVar;
+
+        if (i == 0)
+            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+
+        m_keys[i] = (int16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(int16), 2);
+
+        for (int32 j = 0; j < m_numKeys; j++)
+        {
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s", charBuff);
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_times[j] = floatVar * 256.0f;
+
+            ReadLine(fileId, lineBuff, 256);
+            sscanf(lineBuff, "%s %f", charBuff, &floatVar);
+            m_keys[i][j] = floatVar * 128.0f;
+        }
+    }
 }

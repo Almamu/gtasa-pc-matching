@@ -165,9 +165,11 @@ public:
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
+    void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
+    bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
@@ -179,6 +181,9 @@ public:
     void ResolveReferences();
     void PruneReferences();
     float GetDistanceFromCentreOfMassToBaseOfModel();
+    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    void GetBoundCentre(CVector &centre) const;
+    bool IsEntityOccluded();
 };

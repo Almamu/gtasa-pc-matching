@@ -20,6 +20,7 @@ public:
     static Bool8 IsHeliModel(int32 index);
     static Bool8 IsPlaneModel(int32 index);
     static void ShutDown();
+    static CColModel &GetColModel(int32 i);  // defined after the class: needs CBaseModelInfo
 };
 
 #include "BaseModelInfo.h"

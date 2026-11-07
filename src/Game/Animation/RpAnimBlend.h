@@ -23,6 +23,8 @@ void RpAnimBlendClumpInit(RpClump *pClump);
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
 class CAnimBlendAssociation;
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);
+CAnimBlendAssociation *RpAnimBlendClumpExtractAssociations(RpClump *pClump);
+void RpAnimBlendClumpGiveAssociations(RpClump *pClump, CAnimBlendAssociation *pAnims);
 // Defined in AnimBlendUpdate.cpp; that this header declares it is unconfirmed
 void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float timeStep, bool bOnScreen);
 RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy);
