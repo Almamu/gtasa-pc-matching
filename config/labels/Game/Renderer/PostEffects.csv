@@ -30,6 +30,7 @@ _ZN12CPostEffects4CCTVEv,__placed_f702f40,0
 _ZN12CPostEffects5CloseEv,__placed_f7010c0,0
 _ZN12CPostEffects5GrainEib,__placed_f7037c0,0
 _ZN12CPostEffects6UpdateEv,__placed_f7046a0,0
+_ZN12CPostEffects7SpeedFXEf,__placed_f7030a0,0
 _ZN12CPostEffects8DrawQuadEffffhhhhP8RwRaster,__placed_f700ec0,0
 _enableThermalVision,__placed_f701140,0
 _setHeatVisuals,__placed_f701160,0
@@ -66,6 +67,19 @@ loc_701761,__placed_f701450,785
 loc_701768,__placed_f701450,792
 loc_703043,__placed_f702f40,259
 loc_70308f,__placed_f702f40,335
+loc_7030c9,__placed_f7030a0,41
+loc_7030d0,__placed_f7030a0,48
+loc_7030f0,__placed_f7030a0,80
+loc_70310b,__placed_f7030a0,107
+loc_703128,__placed_f7030a0,136
+loc_703134,__placed_f7030a0,148
+loc_703145,__placed_f7030a0,165
+loc_7031e6,__placed_f7030a0,326
+loc_703250,__placed_f7030a0,432
+loc_7032a8,__placed_f7030a0,520
+loc_7032fc,__placed_f7030a0,604
+loc_703444,__placed_f7030a0,932
+loc_70349f,__placed_f7030a0,1023
 loc_7034cf,__placed_f7034b0,31
 loc_7034e3,__placed_f7034d0,19
 loc_70350b,__placed_f7034f0,27

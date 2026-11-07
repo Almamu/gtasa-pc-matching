@@ -1,4 +1,5 @@
 name,label
+?FX_SPEED_VARS@@3PAUfxSpeedSettings@@A,FX_SPEED_VARS
 ?FindPlayerSpeed@@YAABVCVector@@H@Z,_Z15FindPlayerSpeedi
 ?ImmediateModeFilterStuffInitialize@CPostEffects@@SAXXZ,_ZN12CPostEffects34ImmediateModeFilterStuffInitializeEv
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
@@ -9,6 +10,7 @@ name,label
 ?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
 ?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
+?TheCamera@@3VCCamera@@A,TheCamera
 ?m_CCTVcol@CPostEffects@@2VCRGBA@@A,_ZN12CPostEffects9m_CCTVcolE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_DarknessFilterAlpha@CPostEffects@@2HA,_ZN12CPostEffects21m_DarknessFilterAlphaE
@@ -23,6 +25,7 @@ name,label
 ?m_HeatHazeFXSpeedMin@CPostEffects@@2HA,_ZN12CPostEffects20m_HeatHazeFXSpeedMinE
 ?m_HeatHazeFXType@CPostEffects@@2HA,_ZN12CPostEffects16m_HeatHazeFXTypeE
 ?m_HeatHazeFXTypeLast@CPostEffects@@2HA,_ZN12CPostEffects20m_HeatHazeFXTypeLastE
+?m_SpeedFXAlpha@CPostEffects@@2HA,_ZN12CPostEffects14m_SpeedFXAlphaE
 ?m_VisionFXDayNightBalance@CPostEffects@@2MA,_ZN12CPostEffects25m_VisionFXDayNightBalanceE
 ?m_bCCTV@CPostEffects@@2_NA,_ZN12CPostEffects7m_bCCTVE
 ?m_bDarknessFilter@CPostEffects@@2_NA,_ZN12CPostEffects17m_bDarknessFilterE
@@ -53,9 +56,12 @@ __local_src_Game_Renderer_PostEffects__pe_index,unk_8d5174
 __local_src_Game_Renderer_PostEffects__pe_vertex,unk_c400d8
 __real@00000000,fZero
 __real@38000000,unk_858b14
+__real@38000100,unk_858c7c
 __real@38d1b717,unk_858fc4
 __real@3acccccd,unk_859520
 __real@3b124925,unk_859524
+__real@3b23d70a,unk_86c340
+__real@3b83126f,unk_859ce0
 __real@3c8efa35,unk_8595ec
 __real@3d75c28f,unk_859934
 __real@3e2aaaab,unk_85f0a0

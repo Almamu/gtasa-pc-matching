@@ -13,6 +13,7 @@
 #include "Sprite.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/player.h"
+#include "../Core/Camera.h"
 #include "../Maths/Maths.h"
 #include <stdlib.h>
 #include <time.h>
@@ -908,5 +909,129 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
     if (TempBufferVerticesStored > 2)
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, TempVertexBuffer.m_2d, TempBufferVerticesStored);
 
+    ImmediateModeRenderStatesReStore();
+}
+
+struct fxSpeedSettings
+{
+    float fSpeedThreshHold;
+    int nLoops;
+    int nShift;
+    int nShake;
+};
+
+fxSpeedSettings FX_SPEED_VARS[7] = {
+    {0.6f, 1, 4, 0},  {0.7f, 2, 4, 0},  {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
+    {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
+};
+
+void CPostEffects::SpeedFX(float speed)
+{
+    bool bLeftView = false;
+    bool bRightView = false;
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+        bLeftView = true;
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
+        bRightView = true;
+    // PC has no early return when no threshold is reached: the counts stay 0, which returns below
+    Int32 fxLoop = 0, shift = 0, speedFXShake = 0;
+
+    for (int i = 6; i >= 0; i--)
+    {
+        if (speed >= FX_SPEED_VARS[i].fSpeedThreshHold)
+        {
+            fxLoop = FX_SPEED_VARS[i].nLoops;
+            shift = FX_SPEED_VARS[i].nShift;
+            speedFXShake = FX_SPEED_VARS[i].nShake;
+            break;
+        }
+    }
+
+    if (bLeftView || bRightView)
+    {
+        shift = shift / 2;
+        speedFXShake = 0;
+    }
+
+    if (fxLoop <= 0)
+        return;
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+
+    float fU1Rand = 0.0f;
+    float fV1Rand = 0.0f;
+    float fU2Rand = 0.0f;
+    float fV2Rand = 0.0f;
+    if (speedFXShake > 0)
+    {
+        float fShakeTweak = 250.0f;
+        float fShakeRange = speedFXShake / fShakeTweak;
+        float fShakeRangeU = fShakeRange * ms_imf.fFrontBufferU2;
+        float fShakeRangeV = fShakeRange * ms_imf.fFrontBufferV2;
+        fU1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeU);
+        fV1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeV);
+        fU2Rand = fU1Rand;
+        fV2Rand = fV1Rand;
+    }
+
+    float fShiftU = ms_imf.fFrontBufferU2 * shift / 400.0f;
+    float fShiftV = ms_imf.fFrontBufferV2 * shift / 400.0f;
+    float fv1uShift = fShiftU;
+    float fv1vShift = fShiftV;
+    float fv2uShift = -fShiftU;
+    float fv2vShift = fShiftV;
+    float fv3uShift = -fShiftU;
+    float fv3vShift = -fShiftV;
+    float fv4uShift = fShiftU;
+    float fv4vShift = -fShiftV;
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        if (bLeftView)
+        {
+            fU1Rand = 0.0f;
+            fU2Rand = 0.0f;
+            fV1Rand = 0.0f;
+            fV2Rand = 0.0f;
+            fv1vShift = 0.0f;
+            fv2uShift = 0.0f;
+            fv2vShift = 0.0f;
+            fv3uShift = 0.0f;
+            fv3vShift = 0.0f;
+            fv4vShift = 0.0f;
+        }
+        if (bRightView)
+        {
+            fU1Rand = 0.0f;
+            fU2Rand = 0.0f;
+            fV1Rand = 0.0f;
+            fV2Rand = 0.0f;
+            fv1uShift = 0.0f;
+            fv1vShift = 0.0f;
+            fv2vShift = 0.0f;
+            fv3vShift = 0.0f;
+            fv4uShift = 0.0f;
+            fv4vShift = 0.0f;
+        }
+
+        // the last v takes the u shake, as in the original
+        DrawQuadSetUVs(ms_imf.fFrontBufferU1 + fv1uShift + fU1Rand, ms_imf.fFrontBufferV1 + fv1vShift + fV1Rand,
+                       ms_imf.fFrontBufferU2 + fv2uShift - fU2Rand, ms_imf.fFrontBufferV1 + fv2vShift + fV1Rand,
+                       ms_imf.fFrontBufferU2 + fv3uShift - fU2Rand, ms_imf.fFrontBufferV2 + fv3vShift - fV2Rand,
+                       ms_imf.fFrontBufferU1 + fv4uShift + fU1Rand, ms_imf.fFrontBufferV2 + fv4vShift - fU2Rand);
+        DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 255, 255, 255, m_SpeedFXAlpha,
+                 pRasterFrontBuffer);
+        fv1uShift += fShiftU;
+        fv1vShift += fShiftV;
+        fv2uShift -= fShiftU;
+        fv2vShift += fShiftV;
+        fv3uShift -= fShiftU;
+        fv3vShift -= fShiftV;
+        fv4uShift += fShiftU;
+        fv4vShift -= fShiftV;
+    }
+
+    DrawQuadSetDefaultUVs();
     ImmediateModeRenderStatesReStore();
 }

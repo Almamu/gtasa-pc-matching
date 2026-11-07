@@ -26,6 +26,15 @@ enum
     SCRIPT_ZOOM_THREE,
 };
 
+// CCamera::GetLookDirection()'s directions
+enum
+{
+    LOOKING_BEHIND,
+    LOOKING_LEFT,
+    LOOKING_RIGHT,
+    LOOKING_FORWARD,
+};
+
 // 0x238 bytes: Render2dStuff and RenderScene index Cams with that stride
 class CCam
 {
@@ -108,7 +117,9 @@ public:
     Int16 Mode;  // 0x0c
     uint8 _pad0e[0x10 - 0xe];  // 0x0e: not declared yet
     UInt32 m_uiFinishTime;  // 0x10
-    uint8 _pad14[0x7c];  // 0x14: not declared yet
+    uint8 _pad14[0x14];  // 0x14: not declared yet
+    int DirectionWasLooking;  // 0x28 (CPostEffects::SpeedFX)
+    uint8 _pad2c[0x64];  // 0x2c: not declared yet
     float m_fTimeElapsedFloat;  // 0x90
     uint8 _pad94[0x20];  // 0x94: not declared yet
     float FOV;  // 0xb4

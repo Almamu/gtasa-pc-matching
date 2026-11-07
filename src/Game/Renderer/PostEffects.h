@@ -122,4 +122,5 @@ public:
     static Int32 m_HeatHazeFXRenderSizeY;
     static CRGBA m_CCTVcol;
     static float m_fInfraredVisionFilterRadius;
+    static Int32 m_SpeedFXAlpha;
 };
