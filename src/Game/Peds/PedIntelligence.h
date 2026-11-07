@@ -180,4 +180,5 @@ public:
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    static bool8 AreFriends(const CPed &ped1, const CPed &ped2);
 };

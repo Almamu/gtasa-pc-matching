@@ -75,8 +75,8 @@ extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern ?processPed@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z:near
 extern CCTaskComplexUseScriptedAttractor__getId:near
-extern CEventAcquaintancePedDislike__getId:near
-extern CEventAcquaintancePedDislike__getPriority:near
+extern _ZNK28CEventAcquaintancePedDislike12GetEventTypeEv:near
+extern _ZNK28CEventAcquaintancePedDislike16GetEventPriorityEv:near
 extern CEventAcquaintancePedDislike__m40:near
 extern CEventAcquaintancePedDislike__scalar_dtor:near
 extern CEventAcquaintancePedHateBadlyLit__getId:near
@@ -6608,8 +6608,8 @@ dd offset CEventAcquaintancePedLike__m40
 db 00h,00h,00h,00h
 __vt__CEventAcquaintancePedDislike:
 dd offset CEventAcquaintancePedDislike__scalar_dtor
-dd offset CEventAcquaintancePedDislike__getId
-dd offset CEventAcquaintancePedDislike__getPriority
+dd offset _ZNK28CEventAcquaintancePedDislike12GetEventTypeEv
+dd offset _ZNK28CEventAcquaintancePedDislike16GetEventPriorityEv
 dd offset _ZNK21CEventAcquaintancePed11GetLifeTimeEv
 dd offset _ZNK22CEventEditableResponse5CloneEv
 dd offset _ZNK21CEventAcquaintancePed10AffectsPedEP4CPed

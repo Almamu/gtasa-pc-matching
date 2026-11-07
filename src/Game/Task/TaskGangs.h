@@ -219,3 +219,11 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 };
+
+// only what CTaskComplexWanderProstitute::ScanForStuff needs so far
+class CTaskComplexProstituteSolicit : public CTaskComplex
+{
+public:
+    static const float ms_fMaxSolicitSpeedSqr;
+    static bool IsTaskValid(CPed *pProzzyPed, CPed *pPunterPed);
+};

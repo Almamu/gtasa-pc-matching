@@ -640,24 +640,50 @@ private:
     float ComputeTargetHeading(CPed *pPed) const;
 };
 
-class CTaskComplexWanderStandard : public CTaskComplex
+// 0x38 bytes (its constructor's copy in Events.cpp, 48e4f0)
+class CTaskComplexWanderStandard : public CTaskComplexWander
 {
-    uint8 _pad0c[0x2c];
 public:
+    static const int ms_iScanPeriod;
+    static const float ms_fChatRange;
+    static const float ms_fSexyVehicleRange;
     static const int ms_iScanFreeTime;
+private:
+    CTaskTimer m_timer;  // 0x28
+    int m_iMinNextScanTime;  // 0x34
+public:
+    CTaskComplexWanderStandard(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true)
+        : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius),
+          m_iMinNextScanTime(0)
+    {
+    }
+    virtual ~CTaskComplexWanderStandard() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderStandard(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_STANDARD; }
+    virtual void ScanForStuff(CPed *pPed);
     void SetNextScanTime(int32 time);
-    CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
-    virtual ~CTaskComplexWanderStandard();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    void ScanForEffects(CPed *pPed);
+    bool LookForChatPartners(CPed *pPed);
+    bool LookForSexyCars(CPed *pPed);
+    bool LookForGangMembers(CPed *pPed);
+    bool WillChat(const CPed &ped, const CPed &otherPed) const;
+    void SetNextMinScanTime(CPed *pPed);
 };
 
 // 0x50 bytes with CTaskComplexBeCop, which adds nothing
 class CTaskComplexWanderCop : public CTaskComplexWander
 {
+public:
+    static const int ms_iScanPeriod;
+    static const float ms_fCriminalRange;
+    static const float ms_fHasslePedRange;
+    static const float ms_fCrimeDetectionRange;
+    static const int ms_iCriminalScanFreeTime;
+    static const int ms_iHasslePedFreeTime;
 protected:
     CTask *m_pTaskToPerform;  // 0x28
 private:
@@ -680,12 +706,62 @@ public:
         if (m_pTaskToPerform)
             delete m_pTaskToPerform;
     }
-    virtual CTask *Clone() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *Clone() const { return new CTaskComplexWanderCop(m_iMoveState, m_iDir); }
     virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    virtual int GetWanderType() const { return 1; }
+    virtual int GetWanderType() const { return WANDER_TYPE_COP; }
     virtual void ScanForStuff(CPed *pPed);
+private:
+    void LookForCarAlarms(CPed *pPed);
+    void LookForStolenCopCars(CPed *pPed);
+    bool LookForCriminals(CPed *pPed);
+    bool ShouldPursuePlayer(CPed *pPed) const;
+};
+
+// 0x38 bytes (its constructor's copy in Events.cpp, 48e610)
+class CTaskComplexWanderCriminal : public CTaskComplexWander
+{
+public:
+    static const int ms_iScanPeriod;
+    static const int ms_iStealCarScanFreeTime;
+private:
+    CTaskTimer m_timer;  // 0x28
+    int m_iMinNextStealCarScanTime;  // 0x34
+public:
+    CTaskComplexWanderCriminal(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true)
+        : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius),
+          m_iMinNextStealCarScanTime(0)
+    {
+    }
+    virtual ~CTaskComplexWanderCriminal() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderCriminal(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_CRIMINAL; }
+    virtual void ScanForStuff(CPed *pPed);
+private:
+    void LookForCarsToSteal(CPed *pPed);
+};
+
+// 0x3c bytes (Clone's new)
+class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard
+{
+public:
+    static const uint32 ms_iPunterScanFreq;
+private:
+    uint32 m_iTimeToNextScanForPunters;  // 0x38
+public:
+    CTaskComplexWanderProstitute(const int, const UINT8, const bool);
+    virtual ~CTaskComplexWanderProstitute() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderProstitute(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_PROSTITUTE; }
+    virtual void ScanForStuff(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
 };
 
 class CTaskComplexWanderGang : public CTaskComplexWander
