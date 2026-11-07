@@ -6,6 +6,7 @@
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
 #include "AEWeatherAudioEntity.h"
+#include "RadioStations.h"
 #include "AudioEngine.h"
 #include "../Core/Camera.h"
 #include "../Core/Physical.h"
@@ -319,22 +320,42 @@ static float AE_TOWING_VOLUME_INCREASE = 6.0f;
 static float AE_DROWNING_VOLUME_DECREASE = 6.0f;
 static float AE_DROWNING_FREQ_FACTOR = 0.7f;
 static float AE_NITRO_VOLUME_BOOST = 3.0f;
+static float AE_NITRO_FREQ_BOOST = 0.12f;
+static float AE_PLAYER_AC_BASE_FREQ = 1.0f;
 static float AE_PLAYER_AC_BASE_VOL = -2.0f;
 static float AE_PLAYER_AC_MAX_VOL = 0.0f;
 static float AE_PLAYER_AC_VOL_RANGE = AE_PLAYER_AC_MAX_VOL - AE_PLAYER_AC_BASE_VOL;
 static float AE_PLAYER_AC_GEAR_VOL_OFFSET = AE_PLAYER_AC_VOL_RANGE * 0.2f;
 static float AE_PLAYER_AC_SINGLE_GEAR_VOL = AE_PLAYER_AC_BASE_VOL;
+static float AE_PLAYER_AC_SINGLE_GEAR_FREQ = 1.0f;
+static float AE_PLAYER_ID_BASE_FREQ = 0.85f;
+static float AE_PLAYER_ID_MAX_FREQ = 1.5f;
+static float AE_PLAYER_ID_FREQ_RANGE = AE_PLAYER_ID_MAX_FREQ - AE_PLAYER_ID_BASE_FREQ;
 static float AE_PLAYER_ID_BASE_VOL = -3.0f;
 static float AE_PLAYER_ID_MAX_VOL = -1.5f;
 static float AE_PLAYER_ID_VOL_RANGE = AE_PLAYER_ID_MAX_VOL - AE_PLAYER_ID_BASE_VOL;
+static float AE_PLAYER_CRZ_BASE_FREQ = 0.925f;
+static float AE_PLAYER_CRZ_MAX_FREQ = 1.25f;
+static float AE_PLAYER_CRZ_FREQ_RANGE = AE_PLAYER_CRZ_MAX_FREQ - AE_PLAYER_CRZ_BASE_FREQ;
 static float AE_PLAYER_CRZ_BASE_VOL = 0.0f;
 static float AE_PLAYER_CRZ_MAX_VOL = 2.0f;
 static float AE_PLAYER_CRZ_VOL_RANGE = AE_PLAYER_CRZ_MAX_VOL - AE_PLAYER_CRZ_BASE_VOL;
 static Int16 AE_CRZ_MODE_FRAMES_TO_MAX_OUT = 150;
 static float AE_CRZ_MODE_VOL_INCREMENT = AE_PLAYER_CRZ_VOL_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
+static float AE_CRZ_MODE_FREQ_INCREMENT = AE_PLAYER_CRZ_FREQ_RANGE / 150.0f;
+static float AE_PLAYER_CRZ_SINGLE_GEAR_FREQ = AE_PLAYER_AC_SINGLE_GEAR_FREQ;
+static float AE_PLAYER_OFF_BASE_FREQ = 0.75f;
+static float AE_PLAYER_OFF_MAX_FREQ = 1.25f;
+static float AE_PLAYER_OFF_FREQ_RANGE = AE_PLAYER_OFF_MAX_FREQ - AE_PLAYER_OFF_BASE_FREQ;
+static float AE_PLAYER_REV_BASE_FREQ = 1.0f;
 static float AE_PLAYER_REV_BASE_VOL = -4.0f;
 static float AE_PLAYER_REV_MAX_VOL = 0.0f;
 static float AE_PLAYER_REV_VOL_RANGE = AE_PLAYER_REV_MAX_VOL - AE_PLAYER_REV_BASE_VOL;
+static float AE_MAX_SLIDE_FREQ = 0.2f;
+static float AE_WHEELSPIN_MIN_FREQ = 0.2f;
+static float AE_WHEELSPIN_MAX_FREQ = 0.4f;
+static float AE_WHEELSPIN_FREQ_RANGE = AE_WHEELSPIN_MAX_FREQ - AE_WHEELSPIN_MIN_FREQ;
+static float AE_MAX_ACC_SLIDE_FREQ = 0.25f;
 static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
 static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
 static float AE_MIN_ACC_SPEED = 0.1f;
@@ -352,7 +373,13 @@ static float AE_FLAT_TYRE_ROLL_OFF = 2.0f;
 static float AE_PLAYER_ENGINE_BASE_REVERSE_FREQ = 0.75f;
 static float AE_PLAYER_ENGINE_REVERSE_FREQ_RANGE = 0.2f;
 static float AE_VEHICLE_REVERSE_MAX_VOL = -6.0f;
+static float AE_Z_OVER_SPEED_FREQ_RANGE = 0.15f;
+static float AE_MAX_Z_OVER_SPEED = 0.2f;
+static float AE_MIN_Z_OVER_SPEED = -0.2f;
 static Int16 TailRotorID = 14;
+static float AE_DUMMY_VEHICLE_VOLUME_REDUCTION = 1.5f;
+static float AE_BIKE_ENGINE_MAX_FREQ_LEAN_INCREASE = 0.12f;
+static float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
 static float AE_HORN_DOPPLER = 0.17f;
 static float AE_SIREN_DOPPLER = 0.25f;
@@ -3148,4 +3175,254 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(cVehicleParams &vp)
     m_CurrentRotorFrequency = fFrequency;
 
     PlayAircraftSound(AE_SOUND_CAR_ID, m_DummySlot, 0, fVolume, fFrequency);  // SND_GENRL_RC_HELI_D_RC_HELI_REV
+}
+
+void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
+{
+    Int16 i;
+
+    m_TimeLastServiced = 0;
+    m_pGameEntity = pVehicle;
+    m_bPlayerDriven = FALSE;
+    m_bPlayerOnlyAttached = FALSE;
+    m_bPlayerDriverAboutToExit = FALSE;
+    m_bWreckedVehicle = FALSE;
+    m_State = AE_STATE_CAR_OFF;
+    m_AudioGear = 0;
+    m_CrzCount = 0.0f;
+    m_DummySlot = -1;
+    m_nRainHitCount = 0;
+    m_nStallCounter = 0;
+    m_nStalledCount = 0;
+    m_nSwapStalledTime = 0;
+    m_bSilentStalled = FALSE;
+    m_TimeSplashLastTriggered = 0;
+    m_TimeBeforeAllowAccelerate = 0;
+    m_TimeBeforeAllowCruise = 0;
+    m_bNitroOnLastFrame = FALSE;
+    m_bHelicoptorDisabled = FALSE;
+
+    m_ACPlayPositionThisFrame = -1;
+    m_ACPlayPositionLastFrame = -1;
+    m_ACPlayPositionWhenStopped = 0;
+    m_ACPlayPercentWhenStopped = 0;
+    m_FramesAgoACLooped = 0;
+
+    for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+    {
+        m_EngineSounds[i].EngineSoundType = i;
+        m_EngineSounds[i].SoundPtr = NULL;
+    }
+
+    m_SurfaceSoundID = -1;
+    m_SurfaceSoundPtr = NULL;
+    m_RoadNoiseSoundID = -1;
+    m_RoadNoiseSoundPtr = NULL;
+    m_FlatTyreSoundID = -1;
+    m_FlatTyreSoundPtr = NULL;
+    m_ReverseSoundID = -1;
+    m_ReverseSoundPtr = NULL;
+    m_HornSoundPtr = NULL;
+    m_HornVolume = -100.0f;
+    m_SirenSoundPtr = NULL;
+    m_FastSirenSoundPtr = NULL;
+
+    m_CurrentDummyEngineVolume = -100.0f;
+    m_CurrentDummyEngineFrequency = -1.0f;
+    m_CurrentRotorFrequency = -1.0f;
+    m_CurrentNitroRatio = -1.0f;
+    m_fMovingPartSmoothedSpeed = 0.0f;
+    m_fFadeIn = 1.0f;
+    m_fFadeOut = 0.0f;
+
+    m_VehicleAudioSetting = GetVehicleAudioSettings(pVehicle->GetModelIndex());
+    m_bUsesSiren = ((CVehicle *)pVehicle)->UsesSiren();
+
+    switch (m_VehicleAudioSetting.RadioType)
+    {
+    case AE_RADIO_OFF:
+        m_VehicleAudioSetting.RadioStation = RS_OFF;
+        break;
+    }
+
+    m_fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_VEHICLE_SOUND];
+
+    switch (pVehicle->GetModelIndex())
+    {
+    case 448:
+    case 457:
+    case 462:
+    case 485:
+    case 530:
+    case 539:
+    case 571:
+    case 572:
+    case 574:
+    case 583:
+        m_bSingleGear = TRUE;
+        break;
+    default:
+        m_bSingleGear = FALSE;
+        break;
+    }
+
+    switch (m_VehicleAudioSetting.VehicleAudioType)
+    {
+    case AE_CAR:
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    case AE_BIKE:
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        if (!m_bInitialised && m_DummyEngineBank != -1)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    case AE_BMX:
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        if (!m_bInitialised && m_DummyEngineBank != -1)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    case AE_BOAT:
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    case AE_AIRCRAFT_HELICOPTOR:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        break;
+    case AE_AIRCRAFT_PLANE:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        if (m_DummyEngineBank != -1 && !m_bInitialised)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    case AE_AIRCRAFT_SEAPLANE:
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        break;
+    case AE_ONE_GEAR:
+        return;
+    case AE_TRAIN:
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        if (!m_bInitialised && m_DummyEngineBank != -1 && m_DummyEngineBank != SND_BANK_GENRL_TEMP_D)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    case AE_SPECIAL:
+        m_PlayerEngineBank = m_VehicleAudioSetting.PlayerBank;
+        m_fEventVolume -= AE_DUMMY_VEHICLE_VOLUME_REDUCTION;
+        m_DummyEngineBank = m_VehicleAudioSetting.DummyBank;
+        if (!m_bInitialised && m_DummyEngineBank != -1)
+        {
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        }
+        break;
+    default:
+        return;
+    }
+
+    m_bInitialised = TRUE;
+}
+
+float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int16 SoundType)
+{
+    static float GearFreqAdj[6] = {0.4f, 0.22f, 0.13f, 0.075f, 0.0f, -0.075f};
+    float Freq;
+    float PitchWithHeightAdj;
+    float BikePitchAdj = 0.0f;
+    Bool8 bBackwards;
+    float LeanAngle;
+
+    bBackwards = vp.fSpeed < -0.001f;
+
+    if (vp.fZOverSpeed > 0.0f)
+        PitchWithHeightAdj =
+            -(MIN(vp.fZOverSpeed, AE_MAX_Z_OVER_SPEED) / AE_MAX_Z_OVER_SPEED * AE_Z_OVER_SPEED_FREQ_RANGE);
+    else
+        PitchWithHeightAdj = MAX(vp.fZOverSpeed, AE_MIN_Z_OVER_SPEED) / AE_MIN_Z_OVER_SPEED * AE_Z_OVER_SPEED_FREQ_RANGE;
+
+    if (bBackwards)
+        PitchWithHeightAdj = -PitchWithHeightAdj;
+
+    PitchWithHeightAdj *= MIN(1.0, vp.fAbsSpeed / vp.pTransmission->GetGearChangeUpVel(1));
+
+    if (m_VehicleAudioSetting.VehicleAudioType == AE_BIKE)
+    {
+        LeanAngle = ((CBike *)vp.pVehicle)->RideAnimData.m_fLeanAngle;
+        BikePitchAdj = ABS(CMaths::Sin(LeanAngle)) * AE_BIKE_ENGINE_MAX_FREQ_LEAN_INCREASE;
+        if (((CBike *)vp.pVehicle)->m_nBikeFlags.bPlayerBoost)
+            BikePitchAdj += AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE;
+        BikePitchAdj *= MIN(1.0, vp.fAbsSpeed / vp.pTransmission->GetGearChangeUpVel(1));
+    }
+
+    switch (SoundType)
+    {
+    case AE_SOUND_CAR_REV:
+        if (vp.fWheelSpin > 5.0f)
+            Freq = AE_PLAYER_REV_BASE_FREQ +
+                   (AE_WHEELSPIN_MIN_FREQ + AE_WHEELSPIN_FREQ_RANGE * ((vp.fWheelSpin - 5.0f) * 0.2f));
+        else
+            Freq = AE_MAX_SLIDE_FREQ * (vp.fWheelSpin * 0.2f) + AE_PLAYER_REV_BASE_FREQ;
+        Freq *= 1.0f + PitchWithHeightAdj;
+        Freq *= 1.0f + BikePitchAdj;
+        break;
+    case AE_SOUND_CAR_ID:
+        Freq = AE_PLAYER_ID_BASE_FREQ + GetFreqForIdle(vp.fSpeedRatio) * AE_PLAYER_ID_FREQ_RANGE;
+        Freq *= 1.0f + PitchWithHeightAdj;
+        Freq *= 1.0f + BikePitchAdj;
+        if (vp.pVehicle->GetModelIndex() == 457)
+            Freq = 1.0f;
+        break;
+    case AE_SOUND_PLAYER_CRZ:
+        if (m_bSingleGear)
+            Freq = AE_MAX_ACC_SLIDE_FREQ * (vp.fWheelSpin * 0.2f) + AE_CRZ_MODE_FREQ_INCREMENT * m_CrzCount +
+                   AE_PLAYER_CRZ_SINGLE_GEAR_FREQ;
+        else
+            Freq = AE_MAX_ACC_SLIDE_FREQ * (vp.fWheelSpin * 0.2f) + AE_CRZ_MODE_FREQ_INCREMENT * m_CrzCount +
+                   AE_PLAYER_CRZ_BASE_FREQ;
+        Freq *= 1.0f + PitchWithHeightAdj;
+        Freq *= 1.0f + BikePitchAdj;
+        break;
+    case AE_SOUND_PLAYER_AC:
+        if (m_bSingleGear)
+            Freq = AE_MAX_ACC_SLIDE_FREQ * (vp.fWheelSpin * 0.2f) + AE_PLAYER_AC_SINGLE_GEAR_FREQ;
+        else
+            Freq = AE_MAX_ACC_SLIDE_FREQ * (vp.fWheelSpin * 0.2f) + GearFreqAdj[m_AudioGear] + AE_PLAYER_AC_BASE_FREQ;
+        Freq *= 1.0f + PitchWithHeightAdj;
+        Freq *= 1.0f + BikePitchAdj;
+        break;
+    case AE_SOUND_PLAYER_OFF:
+        Freq = AE_PLAYER_OFF_FREQ_RANGE * vp.fSpeedRatio + AE_PLAYER_OFF_BASE_FREQ;
+        Freq *= 1.0f + PitchWithHeightAdj;
+        Freq *= 1.0f + BikePitchAdj;
+        break;
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+        Freq *= AE_DROWNING_FREQ_FACTOR;
+
+    if (m_bNitroOnLastFrame && m_CurrentNitroRatio <= 1.0f && m_CurrentNitroRatio >= 0.0f)
+        Freq *= 1.0f + m_CurrentNitroRatio * AE_NITRO_FREQ_BOOST;
+
+    return Freq;
 }
