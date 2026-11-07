@@ -3,6 +3,8 @@
 #include <rwplcore.h>
 #include "Maths.h"
 
+class CMatrix;
+
 class CVector : public RwV3d
 {
 public:
@@ -19,6 +21,7 @@ public:
     }
 
     void Normalise();
+    void FromMultiply(const CMatrix &m, const CVector &v);
 
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }

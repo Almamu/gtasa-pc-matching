@@ -3,15 +3,86 @@
 
 #include "../Core/dma.h"
 
+// PC's strings are char * (the label's Pc), where Android's are GxtChar *, and messages have no labels, whatever the
+// labels of the functions here say
+class CQueuedMessage
+{
+public:
+    char *pMessage;
+    UInt16 Colour;
+    UInt32 Duration;
+    UInt32 WhenStarted;
+    Int32 NumberToInsert;
+    Int32 NumberToInsert2;
+    Int32 NumberToInsert3;
+    Int32 NumberToInsert4;
+    Int32 NumberToInsert5;
+    Int32 NumberToInsert6;
+    char *pShortMessage;
+    Bool8 bAddToPreviousBriefs;
+};
+
+class CPreviousMessage
+{
+public:
+    char *pMessage;
+    Int32 NumberToInsert;
+    Int32 NumberToInsert2;
+    Int32 NumberToInsert3;
+    Int32 NumberToInsert4;
+    Int32 NumberToInsert5;
+    Int32 NumberToInsert6;
+    char *pShortMessage;
+};
+
 class CMessages
 {
 public:
-    static void ClearAllMessagesDisplayedByGame(bool8 bIgnoreMissionTitle);
-    static UInt16 GetGxtStringLength(char *pString);
-    static void InsertPlayerControlKeysInString(char *pString);
+    static CQueuedMessage BIGMessages[7][4];
+    static CQueuedMessage BriefMessages[8];
+    static CPreviousMessage PreviousBriefs[20];
+
+    static void Init();
+    static UInt16 GetGxtStringLength(char *pGxtString);
+    static void GxtStringCopy(char *pDest, char *pSource, UInt16 MaxLength);
+    static Bool8 GxtStringCompare(char *pGxtString1, char *pGxtString2, UInt16 NumOfCharsToCompare);
+    static void Process();
+    static void Display(Bool8 bBeforeFade);
+    static Int16 CutString(Int16 CharNum, char *pInString, char **ppCutStrings);
+    static void AddMessage(char *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);
+    // phones.cpp's strings are still GxtChar *
     static void AddMessage(GxtChar *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);
-    // PC's strings are char * (the label's Pc), where Android's are GxtChar *
+    static void AddMessageJumpQ(char *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);
+    static void ClearMessages(bool8 bIgnoreMissionTitle);
+    static void ClearSmallMessagesOnly();
+    static void AddBigMessage(char *pText, UInt32 Duration, UInt16 Row);
+    static void AddBigMessageQ(char *pText, UInt32 Duration, UInt16 Row);
+    static void AddToPreviousBriefArray(char *pText, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3,
+                                        Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6, char *pShortText);
+    static void ClearPreviousBriefArray();
     static void InsertNumberInString(char *pOriginalString, Int32 NumberToInsert, Int32 NumberToInsert2,
                                      Int32 NumberToInsert3, Int32 NumberToInsert4, Int32 NumberToInsert5,
                                      Int32 NumberToInsert6, char *pNewString);
+    static void InsertStringInString(char *pBigString, char *pSmallString);
+    static void InsertPlayerControlKeysInString(char *pString);
+    static void AddMessageWithNumber(char *pText, UInt32 Duration, UInt16 Colour, Int32 NumToInsert,
+                                     Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
+                                     Int32 NumToInsert6, bool bAddToPrevBriefs);
+    static void AddMessageJumpQWithNumber(char *pText, UInt32 Duration, UInt16 Colour, Int32 NumToInsert,
+                                          Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4,
+                                          Int32 NumToInsert5, Int32 NumToInsert6, bool bAddToPrevBriefs);
+    static void AddBigMessageWithNumber(char *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert,
+                                        Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
+                                        Int32 NumToInsert6);
+    static void AddBigMessageWithNumberQ(char *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert,
+                                         Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
+                                         Int32 NumToInsert6);
+    static void AddMessageWithString(char *pText, UInt32 Duration, UInt16 Colour, char *pShortText,
+                                     bool bAddToPrevBriefs);
+    static void AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 Colour, char *pShortText,
+                                          bool bAddToPrevBriefs);
+    static void ClearThisPrint(char *pText);
+    static void ClearThisBigPrint(char *pText);
+    static void ClearThisBigPrintNow(UInt32 Row);
+    static void ClearAllMessagesDisplayedByGame(bool8 bIgnoreMissionTitle);
 };

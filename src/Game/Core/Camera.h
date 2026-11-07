@@ -153,7 +153,9 @@ public:
     uint8 _padf8[0x48];  // 0xf8: not declared yet
     float m_fPositionAlongSpline;  // 0x140
     float m_ScreenReductionPercentage;  // 0x144
-    uint8 _pad148[0x174 - 0x148];  // 0x148: not declared yet
+    uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
+    float Orientation;  // 0x150
+    uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
     CCam Cams[3];  // 0x174
     uint8 _pad81c[0x884 - 0x81c];  // 0x81c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884

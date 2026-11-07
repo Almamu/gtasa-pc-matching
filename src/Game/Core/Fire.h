@@ -5,7 +5,18 @@
 #include "../Maths/Vector.h"
 
 class CEntity;
-class CFire;
+
+class CFire
+{
+public:
+    UInt8 m_bActive : 1;
+    UInt8 m_bCreatedByScript : 1;
+    UInt8 m_bMakesNoise : 1;
+    UInt8 m_bBeingExtinguished : 1;
+    UInt8 m_bFirstGeneration : 1;
+    UInt16 ScriptReferenceIndex;  // 0x02
+    CVector m_vLocation;  // 0x04
+};
 
 class CFireManager
 {

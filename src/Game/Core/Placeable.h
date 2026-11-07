@@ -16,7 +16,10 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
+    const CVector &GetTranslate() const { return m_translate; }
     CVector &GetTranslate() { return m_translate; }
+    float GetHeading() const { return m_heading; }
+    void SetHeading(float heading) { m_heading = heading; }
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
@@ -29,7 +32,9 @@ public:
     CSimpleTransform m_transform;  // 0x04
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
+    const CVector &GetPosition() const { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
+    float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void AllocateMatrix();
     CVector GetForward() const
     {
@@ -46,6 +51,16 @@ public:
         }
         return *m_pMat;
     }
+    void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
+    void SetHeading(float new_heading)
+    {
+        if (m_pMat)
+            m_pMat->SetRotateZOnly(new_heading);
+        else
+            m_transform.SetHeading(new_heading);
+    }
+    // const callers read the matrix without allocating one (CCarEnterExit::IsPlayerToQuitCarEnter)
+    const CMatrix &GetMatrix() const { return *m_pMat; }
     virtual ~CPlaceable();  // vtable 0
     void SetPosition(float x, float y, float z)
     {

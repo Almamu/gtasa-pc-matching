@@ -19,6 +19,9 @@ public:
     static float UnderWaterness;
     static bool LightningFlash;
     static float Rain;
+    static float CloudCoverage;
+    static float Foggyness;
     static float Sandstorm;
+    static float WetRoads;
     static UInt32 LightningDuration;
 };

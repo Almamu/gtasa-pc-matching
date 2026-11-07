@@ -25,6 +25,7 @@ public:
     CSphere &GetBoundSphere() { return m_sphereBound; }
     const CBox &GetBoundBox() const { return m_boxBound; }
     CBox &GetBoundBox() { return m_boxBound; }
+    void SetBoundRadius(float r) { m_sphereBound.m_fRadius = r; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
@@ -92,6 +93,7 @@ public:
     void AllocateData(int32 size);
     void RemoveCollisionVolumes();
     CCollisionData *GetCollisionData() { return m_pColData; }
+    void SetLevel(uint8 level) { m_level = level; }
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
     void MakeMultipleAlloc();

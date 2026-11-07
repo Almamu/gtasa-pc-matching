@@ -16,19 +16,38 @@ class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
 struct RpClump;
 
+// From Android's list, of which only these have been needed
 enum AssocGroupId
 {
     ANIM_STD_PED,
     ANIM_PLAYER_PED = 54,
     ANIM_PLAYER_FAT_PED,
     ANIM_PLAYER_MUSCLE_PED,
+    ANIM_INT_HOUSE_PED = 84,
+    ANIM_INT_OFFICE_PED,
+    ANIM_VEH_STD = 88,
+    ANIM_VEH_COACH = 103,
+    ANIM_VEH_BUS,
 };
 
 // From Android's list, where these come after 351 others
 enum AnimationId
 {
     ANIM_STD_IDLE = 3,
+    ANIM_STD_CAR_SIT = 60,
+    ANIM_STD_CAR_SIT_LO,
+    ANIM_STD_CAR_SIT_P = 64,
+    ANIM_STD_CAR_SIT_P_LO,
+    ANIM_STD_BOAT_DRIVE = 81,
+    ANIM_STD_CRAWLOUT_LHS = 108,
+    ANIM_STD_CRAWLOUT_RHS,
+    ANIM_STD_GET_UP = 112,
     ANIM_STD_PHONE_TALK = 147,
+    ANIM_BIKE_RIDE = 194,
+    ANIM_INT_OFFICE_DESK_IN = 328,
+    ANIM_INT_BEDRM_BED_IN_L = 337,
+    ANIM_INT_BEDRM_BED_IN_R = 340,
+    ANIM_INT_LOUNGE_CHAIR_IN = 343,
     ANIM_VEH_ALIGN_LHS = 351,
     ANIM_VEH_ALIGN_RHS,
     ANIM_VEH_ALIGNHI_LHS,
