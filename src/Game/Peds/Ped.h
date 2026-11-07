@@ -302,12 +302,15 @@ public:
     int8 m_nCurrentWeapon;  // 0x718
     uint8 _pad719[0x3];  // 0x719: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
-    uint8 _pad720[0x10];  // 0x720: not declared yet
+    uint8 _pad720[0xc];  // 0x720: not declared yet
+    uint8 m_nWeaponSkill;  // 0x72c
+    uint8 _pad72d[0x3];  // 0x72d: not declared yet
     class CFire *m_pFire;  // 0x730
     uint8 _pad734[0x4];  // 0x734: not declared yet
     CEntity *m_pEntLookEntity;  // 0x738
     float m_fLookHeading;  // 0x73c
-    uint8 _pad740[0x8];  // 0x740: not declared yet
+    Int32 WeaponModelInHand;  // 0x740
+    uint8 _pad744[0x4];  // 0x744: not declared yet
     uint32 m_nLookTimer;  // 0x748
     uint8 _pad74c[0x4];  // 0x74c: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
@@ -442,6 +445,10 @@ public:
     void ClearLook();
     bool TurnBody();
     void DoFootLanded(bool left, bool8 doWobble);
+    void AddGogglesModel(int32 weaponId, bool *pbEffectFlag);
+    void PutOnGoggles();
+    void SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill);
+    CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
