@@ -241,6 +241,8 @@ class CPedIntelligence;
 
 class CPed : public CPhysical
 {
+    // CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores m_nPedState without SetPedState
+    friend class CTaskComplexLeaveCarAndDie;
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
@@ -265,8 +267,6 @@ public:
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
-    // PC's CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores it without SetPedState
-    friend class CTaskComplexLeaveCarAndDie;
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
