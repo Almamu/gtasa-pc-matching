@@ -59,6 +59,10 @@
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Control/cheat.h"
+#include "../Control/script.h"
+#include "population.h"
+#include "../Core/Fire.h"
+#include "../Control/conversations.h"
 
 // Android's PedIntelligence.h declares it; no header here does yet
 class CDecisionMakerTypes
@@ -80,6 +84,7 @@ class CReplay
 {
 public:
     static uint8 Mode;
+    static void RecordPedDeleted(CPed *pPed);
 };
 
 // a CVector array has a static initialiser, which the build can't place yet: it's defined with Android's values there
@@ -2837,4 +2842,51 @@ void CPed::GiveWeaponWhenJoiningGang()
             SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
         }
     }
+}
+
+// PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
+CPed::~CPed()
+{
+    CReplay::RecordPedDeleted(this);
+
+    if (m_nPedFlags.bWaitingForScriptBrainToLoad)
+    {
+        CStreaming::SetMissionDoesntRequireScript(
+            CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
+        m_nPedFlags.bWaitingForScriptBrainToLoad = false;
+        CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
+        StreamedScriptBrainToLoad = -1;
+    }
+
+    CWorld::Remove(this);
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
+
+    CConversations::RemoveConversationForPed(this);
+
+    if (m_pMyVehicle)
+        m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
+    m_pMyVehicle = NULL;
+
+    if (m_pFire)
+        m_pFire->Extinguish();
+
+    ReleaseCoverPoint();
+
+    ClearWeapons();
+
+    if (m_nPedFlags.bMiamiViceCop)
+        CPopulation::NumMiamiViceCops--;
+
+    CPopulation::UpdatePedCount(this, true);
+
+    m_PedSpeechAudioEntity.Terminate();
+    m_PedWeaponAudioEntity.Terminate();
+    m_PedAudioEntity.Terminate();
+
+    if (m_pPedIntelligence)
+        delete m_pPedIntelligence;
+
+    if (m_pEntLookEntity)
+        m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
 }

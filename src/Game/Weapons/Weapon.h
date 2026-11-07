@@ -35,6 +35,8 @@ public:
     static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
+    CWeapon();
+    ~CWeapon();
     void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerPed);
     void Shutdown();
     void Reload(CPed *pOwnerPed);

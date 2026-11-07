@@ -7,6 +7,8 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/AEPedWeaponAudioEntity.h"
+#include "../Collision/StoredCollPoly.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
 #include "PedIK.h"
@@ -248,7 +250,9 @@ public:
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
-    uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
+    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity;  // 0x394
+    CStoredCollPoly m_storedCollPoly;  // 0x43c
+    float m_distTravelledSinceLastHeightCheck;  // 0x468
     CPedFlags m_nPedFlags;  // 0x46c
     CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
@@ -335,7 +339,8 @@ public:
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
-    uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
+    Int16 StreamedScriptBrainToLoad;  // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
+    uint8 _pad796[0x6];  // 0x796: the rest of CPed's members, not declared yet
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);

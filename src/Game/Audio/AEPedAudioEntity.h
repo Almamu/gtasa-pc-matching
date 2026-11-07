@@ -4,6 +4,7 @@
 #include "AEBasicDefinitions.h"
 #include "../Core/dma.h"
 
+class CEntity;
 class CPhysical;
 
 // 0x15c bytes: CPed has it at 0x138 and m_PedSpeechAudioEntity at 0x294
@@ -11,7 +12,10 @@ class CAEPedAudioEntity
 {
     uint8 _pad000[0x15c];  // 0x000: not declared yet
 public:
+    ~CAEPedAudioEntity();
     static void StaticInitialise();
+    void Initialise(CEntity *pEntity);
+    void Terminate();
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical *pPhysical,
                        UInt8 SurfaceType, int ClientVariable, UInt32 Delay);
 };
