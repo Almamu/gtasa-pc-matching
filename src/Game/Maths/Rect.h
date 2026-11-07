@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "Vector2D.h"
+
 // the order is CRect::Add's (CRect__includePoint): x against 0x0 and 0x8, y against 0xc and 0x4
 class CRect
 {
@@ -19,6 +21,14 @@ public:
         top = topArg;
     }
 
+    CRect(const CVector2D vecCentre, float fSize)
+    {
+        left = vecCentre.x - fSize;
+        bottom = vecCentre.y - fSize;
+        right = vecCentre.x + fSize;
+        top = vecCentre.y + fSize;
+    }
+
     // empty: any point grows it
     void Init()
     {
@@ -26,6 +36,19 @@ public:
         bottom = 1000000.0f;
         right = -1000000.0f;
         top = -1000000.0f;
+    }
+
+    bool IsInside(const CVector2D &v) const
+    {
+        if (v.x < left || v.x > right || v.y < bottom || v.y > top)
+            return false;
+        return true;
+    }
+
+    void GetCentre(float &x, float &y) const
+    {
+        x = (left + right) * 0.5f;
+        y = (top + bottom) * 0.5f;
     }
 
     // the body is from its inlined copy in CQuadTreeNode::InSector

@@ -1,0 +1,1075 @@
+#include <new>
+#include <string.h>
+#include "entryexits.h"
+#include "gamelogic.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Core/Entity.h"
+#include "../Core/Camera.h"
+#include "../Core/Clock.h"
+#include "../Core/Game.h"
+#include "../Core/General.h"
+#include "../Core/Pad.h"
+#include "../Core/PtrList.h"
+#include "../Core/QuadTree.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Event/Events.h"
+#include "../Interiors/InteriorManager.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Rect.h"
+#include "../Maths/matrix.h"
+#include "../Objects/Object.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/population.h"
+#include "../Renderer/Streaming.h"
+#include "../Task/Task.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskSeekEntity.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/handlingMgr.h"
+
+// osw.cpp
+extern "C" int PC_Scratch[16384];
+
+class C3dMarkers
+{
+public:
+    static void PlaceMarkerCone(uint32 id, CVector &posn, float size, uint8 r, uint8 g, uint8 b, uint8 a,
+                                uint16 pulsePeriod, float pulseFraction, int16 rotateRate, bool bCheckZ);
+};
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+class CRenderer
+{
+public:
+    static void RequestObjectsInDirection(const CVector &posn, float heading, int32 flags);
+    static int32 GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix);
+};
+
+CEntryExit *CEntryExit::ms_spawnPoint;
+CEntity *CEntryExit::ms_pDoor;
+bool CEntryExit::ms_bWarping;
+CQuadTreeNode *CEntryExitManager::mp_QuadTree;
+CEntryExit *CEntryExitManager::mp_Active;
+CEntryExitPool *CEntryExitManager::mp_poolEntryExits;
+CEntity *CEntryExitManager::ms_visibleEntityList[32];
+int32 CEntryExitManager::ms_numVisibleEntities;
+int32 CEntryExitManager::ms_oldAreaCode;
+int32 CEntryExitManager::ms_exitEnterState;
+bool CEntryExitManager::ms_bDisabled;
+bool CEntryExitManager::ms_bBurglaryHousesEnabled;
+CEntryExit *CEntryExitManager::ms_entryExitStack[4];
+int32 CEntryExitManager::ms_entryExitStackPosn;
+
+static CEntryExit *gpEntryExitCycle;
+
+void CEntryExitManager::Init()
+{
+    CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
+
+    mp_QuadTree = new CQuadTreeNode(worldBB, 4);
+
+    ms_exitEnterState = 0;
+    ms_bDisabled = false;
+    ms_entryExitStackPosn = 0;
+    ms_bBurglaryHousesEnabled = false;
+
+    mp_poolEntryExits = new CEntryExitPool(400, "Entry Exits");
+    mp_poolEntryExits->SetCanDealWithNoMemory(true);
+}
+
+// Draft, out of the #ifdef as CPool's destructors and Flush only come out with it: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+void CEntryExitManager::Shutdown()
+{
+    int32 i = mp_poolEntryExits->GetSize();
+    while (i--)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
+        if (pEE)
+        {
+            mp_QuadTree->DeleteItem(pEE);
+        }
+    }
+
+    delete mp_poolEntryExits;
+    mp_poolEntryExits = NULL;
+
+    delete mp_QuadTree;
+    mp_QuadTree = NULL;
+
+    ms_entryExitStackPosn = 0;
+}
+
+#ifdef NONMATCHING
+// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
+void CEntryExitManager::ShutdownForRestart()
+{
+    int32 i = mp_poolEntryExits->GetSize();
+    while (i--)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
+        if (pEE)
+        {
+            pEE->flags |= 0x4000;
+            if (pEE->flags & 0x8000)
+                DeleteOne(i);
+        }
+    }
+
+    EnableBurglaryHouses(false);
+
+    if (mp_Active)
+    {
+        ResetAreaCodeForVisibleObjects();
+        ms_exitEnterState = 0;
+        mp_Active = NULL;
+    }
+    ms_bDisabled = false;
+
+    ms_entryExitStackPosn = 0;
+}
+#endif
+
+void CEntryExitManager::SetEnabledByName(const char *p_cName, bool enabled)
+{
+    SetEntryExitFlag(p_cName, 0x4000, enabled);
+}
+
+#ifdef NONMATCHING
+// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only (docs/symptoms/2026-11-06-2348-pool-flag-reads-have-two-register-orders.md)
+void CEntryExitManager::SetEntryExitFlag(const char *pName, uint32 flag, bool bSet)
+{
+    int32 iSize = mp_poolEntryExits->GetSize();
+
+    for (int32 i = 0; i < iSize; i++)
+    {
+        if (!mp_poolEntryExits->GetIsFree(i))
+        {
+            CEntryExit *p_newEntryExit = mp_poolEntryExits->GetSlot(i);
+
+            if (_strnicmp(p_newEntryExit->cTitle, pName, 8) == 0)
+            {
+                if (bSet)
+                    p_newEntryExit->flags |= flag;
+                else
+                    p_newEntryExit->flags &= ~flag;
+            }
+        }
+    }
+}
+#endif
+
+void CEntryExitManager::SetEnabled(int32 index, bool enabled)
+{
+    SetEntryExitFlagWithIndex(index, 0x4000, enabled);
+}
+
+// Draft, out of the #ifdef as SetEnabled inlines it: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
+{
+    CEntryExit *pEE = mp_poolEntryExits->GetSlot(index);
+
+    if (bSet)
+        pEE->flags |= flag;
+    else
+        pEE->flags &= ~flag;
+}
+
+int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float wx, float wy, float wz, float spawnx,
+                                float spawny, float spawnz, float spawnrot, int32 areacode, int32 flags, int32 extracol,
+                                int32 openTime, int32 shutTime, Int32 ArgNumRandomPedsToCreate, const char *p_cTitle)
+{
+    int i;
+
+    CEntryExit *p_newEntryExit = mp_poolEntryExits->New();
+
+    if (p_newEntryExit == NULL)
+        return 0;
+
+    if (flags & 0x1000)
+    {
+        openTime = 0;
+        shutTime = 24;
+    }
+
+    if (flags & 0x400)
+    {
+        if (CGeneral::GetRandomTrueFalse())
+        {
+            openTime = 0;
+            shutTime = 0;
+        }
+    }
+
+    if (ms_bBurglaryHousesEnabled || !(flags & 0x1000))
+        flags |= 0x4000;
+
+    p_newEntryExit->rect.left = px - wx * 0.5f;
+    p_newEntryExit->rect.bottom = py - wy * 0.5f;
+    p_newEntryExit->rect.right = px + wx * 0.5f;
+    p_newEntryExit->rect.top = py + wy * 0.5f;
+    p_newEntryExit->pz = pz + 1.0f;
+    p_newEntryExit->prot = prot * 3.1415927f / 180.0f;
+    p_newEntryExit->spawnx = spawnx;
+    p_newEntryExit->spawny = spawny;
+    p_newEntryExit->spawnz = spawnz + 1.0f;
+    p_newEntryExit->spawnrot = spawnrot;
+    p_newEntryExit->areacode = areacode;
+    p_newEntryExit->extracol = extracol;
+    p_newEntryExit->openTime = openTime;
+    p_newEntryExit->shutTime = shutTime;
+    p_newEntryExit->flags = flags;
+    p_newEntryExit->pLink = NULL;
+
+    p_newEntryExit->NumRandomPedsToCreate = ArgNumRandomPedsToCreate;
+
+    if (p_cTitle)
+    {
+        strncpy(p_newEntryExit->cTitle, p_cTitle, 8);
+    }
+    else
+    {
+        p_newEntryExit->cTitle[0] = '\0';
+    }
+
+    CVector vecRotated[2];
+    vecRotated[0].x = wx * -0.5f;
+    vecRotated[0].y = wy * -0.5f;
+    vecRotated[0].z = 0.0f;
+    vecRotated[1].x = wx * 0.5f;
+    vecRotated[1].y = wy * 0.5f;
+    vecRotated[1].z = 0.0f;
+
+    CMatrix mat;
+    mat.SetRotateZ(prot);
+
+    for (i = 0; i < 2; i++)
+    {
+        vecRotated[i] = mat * vecRotated[i];
+        vecRotated[i].x += px;
+        vecRotated[i].y += py;
+    }
+
+    CRect actualDim;
+
+    if (vecRotated[0].x < vecRotated[1].x)
+    {
+        actualDim.left = vecRotated[0].x;
+        actualDim.right = vecRotated[1].x;
+    }
+    else
+    {
+        actualDim.left = vecRotated[1].x;
+        actualDim.right = vecRotated[0].x;
+    }
+
+    if (vecRotated[0].y < vecRotated[1].y)
+    {
+        actualDim.bottom = vecRotated[0].y;
+        actualDim.top = vecRotated[1].y;
+    }
+    else
+    {
+        actualDim.bottom = vecRotated[1].y;
+        actualDim.top = vecRotated[0].y;
+    }
+
+    mp_QuadTree->AddItem(p_newEntryExit, actualDim);
+
+    if (p_newEntryExit->flags & 4)
+        LinkEntryExit(p_newEntryExit);
+
+    return mp_poolEntryExits->GetJustIndex(p_newEntryExit);
+}
+
+// Draft, out of the #ifdef as CPool::Delete only comes out with it: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+void CEntryExitManager::DeleteOne(int32 index)
+{
+    if (!mp_poolEntryExits->GetIsFree(index))
+    {
+        CEntryExit *pEntryExit = mp_poolEntryExits->GetSlot(index);
+
+        mp_QuadTree->DeleteItem(pEntryExit);
+        mp_poolEntryExits->Delete(pEntryExit);
+    }
+}
+
+int32 CEntryExitManager::GetEntryExitIndex(const char *pName, uint8 flagsSet, uint8 flagsClear)
+{
+    int32 i = mp_poolEntryExits->GetSize();
+
+    while (i--)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
+        if (pEE && (pEE->flags & flagsSet) == flagsSet && (pEE->flags & flagsClear) == 0 &&
+            _strnicmp(pEE->cTitle, pName, 8) == 0)
+            return i;
+    }
+
+    return -1;
+}
+
+void CEntryExitManager::LinkEntryExit(CEntryExit *pEntryExit)
+{
+    int32 index = GetEntryExitIndex(pEntryExit->cTitle, 0x4000, 4);
+
+    if (index != -1)
+    {
+        CEntryExit *pOtherEE = mp_poolEntryExits->GetSlot(index);
+        pEntryExit->pLink = pOtherEE;
+
+        if (pOtherEE->pLink == NULL)
+            pOtherEE->pLink = pEntryExit;
+
+        pOtherEE->openTime = 0;
+        pOtherEE->shutTime = 24;
+    }
+}
+
+#ifdef NONMATCHING
+// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
+void CEntryExitManager::PostEntryExitsCreation()
+{
+    int32 i = mp_poolEntryExits->GetSize();
+
+    while (i--)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
+        if (pEE && (pEE->flags & 4) && pEE->pLink == NULL)
+            LinkEntryExit(pEE);
+    }
+}
+#endif
+
+void CEntryExitManager::GotoEntryExit(CEntryExit *pEE)
+{
+    static CEntryExit gDummyEE;
+
+    if (mp_Active == NULL)
+    {
+        ms_entryExitStackPosn = 0;
+
+        CVector posn = FindPlayerCoors(0);
+        CEntryExit::ms_spawnPoint = pEE;
+        CEntryExit::ms_pDoor = NULL;
+        CEntryExit::ms_bWarping = true;
+
+        gDummyEE.areacode = CGame::currArea;
+        gDummyEE.spawnx = posn.x;
+        gDummyEE.spawny = posn.y;
+        gDummyEE.spawnz = posn.z;
+
+        gDummyEE.extracol = 0;
+        strncpy(gDummyEE.cTitle, pEE->cTitle, 7);
+        gDummyEE.flags = 0x4002;
+        if (pEE->flags & 8)
+            gDummyEE.flags |= 0x10;
+
+        pEE->pLink = &gDummyEE;
+        gDummyEE.pLink = pEE;
+
+        mp_Active = &gDummyEE;
+    }
+}
+
+void CEntryExitManager::GotoEntryExitVC(const char *pName)
+{
+    int32 index = GetEntryExitIndex(pName, 0, 4);
+
+    if (index != -1)
+    {
+        GotoEntryExit(mp_poolEntryExits->GetSlot(index));
+    }
+}
+
+void CEntryExitManager::GotoNextEntryExit()
+{
+    CEntryExit *pNext = gpEntryExitCycle;
+    int32 index;
+
+    if (pNext == NULL)
+        index = 0;
+    else
+        index = mp_poolEntryExits->GetJustIndex(pNext);
+
+    do
+    {
+        index++;
+        if (index == mp_poolEntryExits->GetSize())
+            index = 0;
+        pNext = mp_poolEntryExits->GetSlot(index);
+    } while (pNext == NULL || !(pNext->flags & 4) || pNext->pLink == NULL);
+
+    GotoEntryExit(pNext->pLink);
+
+    gpEntryExitCycle = pNext;
+}
+
+void CEntryExitManager::GotoPreviousEntryExit()
+{
+    CEntryExit *pNext = gpEntryExitCycle;
+    int32 index;
+
+    if (pNext == NULL)
+        index = 0;
+    else
+        index = mp_poolEntryExits->GetJustIndex(pNext);
+
+    do
+    {
+        index--;
+        if (index == -1)
+            index = mp_poolEntryExits->GetSize() - 1;
+        pNext = mp_poolEntryExits->GetSlot(index);
+    } while (pNext == NULL || !(pNext->flags & 4) || pNext->pLink == NULL);
+
+    GotoEntryExit(pNext->pLink);
+
+    gpEntryExitCycle = pNext;
+}
+
+bool CEntryExitManager::WeAreInInteriorTransition()
+{
+    return ms_exitEnterState != 0 ? true : false;
+}
+
+void CEntryExitManager::AddEntryExitToStack(CEntryExit *pEE)
+{
+    CEntryExit *pOutside = pEE;
+    if (pEE->pLink)
+        pOutside = pEE->pLink;
+
+    if (ms_entryExitStackPosn > 0 && ms_entryExitStack[ms_entryExitStackPosn - 1] == pOutside)
+    {
+        ms_entryExitStackPosn--;
+    }
+    else if (pOutside->areacode == 0)
+    {
+        ms_entryExitStackPosn = 0;
+    }
+    else
+    {
+        ms_entryExitStack[ms_entryExitStackPosn++] = pEE;
+    }
+}
+
+void CEntryExitManager::GetPositionRelativeToOutsideWorld(CVector &posn)
+{
+    int32 i = ms_entryExitStackPosn;
+    while (i--)
+        ms_entryExitStack[i]->GetPositionRelativeToOutsideWorld(posn);
+}
+
+#ifdef NONMATCHING
+// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+void CEntryExitManager::EnableBurglaryHouses(bool bEnable)
+{
+    ms_bBurglaryHousesEnabled = bEnable;
+
+    int32 i = mp_poolEntryExits->GetSize();
+    while (i--)
+    {
+        CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
+        if (pEE && (pEE->flags & 0x1000))
+        {
+            if (bEnable)
+                pEE->flags |= 0x4000;
+            else
+                pEE->flags &= ~0x4000;
+        }
+    }
+}
+#endif
+
+bool CEntryExit::IsInArea(const CVector &posn)
+{
+    if (prot == 0.0f)
+    {
+        if (rect.IsInside(CVector2D(posn)) && CMaths::Abs(posn.z - pz) < 1.0f)
+            return true;
+    }
+    else
+    {
+        CVector centre(rect.left + (rect.right - rect.left) * 0.5f, rect.bottom + (rect.top - rect.bottom) * 0.5f,
+                       0.0f);
+        CVector relpos = posn - centre;
+        CMatrix mat;
+
+        mat.SetRotateZ(prot);
+
+        relpos = mat * relpos;
+        relpos += centre;
+
+        if (rect.IsInside(CVector2D(relpos)) && CMaths::Abs(posn.z - pz) < 1.0f)
+            return true;
+    }
+
+    return false;
+}
+
+bool CEntryExit::TransitionStarted(CPed *pPed)
+{
+    if (!(flags & 0x4000) || CEntryExitManager::ms_exitEnterState != 0 ||
+        !CClock::GetIsTimeInRange(openTime, shutTime))
+        return false;
+
+    if (pPed->m_nPedFlags.bInVehicle)
+    {
+        CVehicle *pVehicle = pPed->m_pMyVehicle;
+
+        if ((pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_CAR &&
+             pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE) ||
+            (pVehicle->pHandling->mFlags & MF_IS_BIG))
+            return false;
+
+        if (!(flags & 0x20) && pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            return false;
+
+        if (!(flags & 0x40) && pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            return false;
+    }
+    else if (flags & 0x800)
+        return false;
+
+    if (pLink)
+    {
+        ms_spawnPoint = pLink;
+        pLink->pLink = this;
+    }
+    else
+        ms_spawnPoint = this;
+
+    const CVector posn((rect.left + rect.right) * 0.5f, (rect.bottom + rect.top) * 0.5f, pz);
+    const CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
+    CVector vec = spawn - posn;
+
+    if (!((CPlayerPed *)pPed)->CanPlayerStartMission())
+        return false;
+
+    flags |= 0x2000;
+    ms_pDoor = NULL;
+    pPed->m_nPedFlags.bCanExitCar = false;
+
+    if (!(flags & 0x202) && !pPed->m_nPedFlags.bInVehicle)
+    {
+        if (vec.Magnitude() > 10.0f)
+            ms_bWarping = true;
+        else
+            ms_bWarping = false;
+
+        vec.Normalise();
+
+        static float fUp = 1.0f;
+        static float fInfront = 1.0f;
+        static float fBehind = 3.0f;
+        CVector Source;
+        CVector LookAt;
+
+        CEntity *pDoor = CEntryExitManager::FindNearestDoor(*this, 10.0f);
+
+        if (pDoor)
+        {
+            CTask *pTask = new CTaskComplexGotoDoorAndOpen((CObject *)pDoor);
+            CEventScriptCommand event(3, pTask, false);
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+            ms_pDoor = pDoor;
+
+            vec = pDoor->GetPosition() - posn;
+            vec.z = 0.0f;
+            vec.Normalise();
+        }
+        else if (!ms_bWarping)
+        {
+            CTask *pTask = new CTaskComplexGotoDoorAndOpen(posn, vec * 4.0f + posn);
+            CEventScriptCommand event(3, pTask, false);
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+        }
+        else
+        {
+            flags |= 0x2;
+            return true;
+        }
+
+        Source = posn - vec * fBehind;
+        Source.z += fUp;
+        LookAt = posn + vec * fInfront;
+
+        TheCamera.SetCamPositionForFixedMode(Source, CVector(0.0f, 0.0f, 0.0f));
+        TheCamera.TakeControlNoEntity(LookAt, 2, 1);
+    }
+    else
+    {
+        if (vec.Magnitude() > 10.0f)
+            ms_bWarping = true;
+    }
+
+    CPad::GetPad(0)->DisableControlsPedCode();
+
+    if (!pPed->m_nPedFlags.bInVehicle)
+    {
+        CTask *pTask = new CTaskSimpleUninterruptable();
+        CEventScriptCommand event(3, pTask, false);
+        pPed->GetPedIntelligence()->AddEvent(event, false);
+    }
+
+    return true;
+}
+
+CEntryExit *CEntryExit::GetEntryExitToDisplayNameOf()
+{
+    if (ms_spawnPoint->areacode && cTitle[0])
+    {
+        if (areacode == 0)
+            return this;
+
+        if (CEntryExitManager::ms_entryExitStackPosn > 1 &&
+            CEntryExitManager::ms_entryExitStack[CEntryExitManager::ms_entryExitStackPosn - 1] == ms_spawnPoint)
+            return CEntryExitManager::ms_entryExitStack[CEntryExitManager::ms_entryExitStackPosn - 2];
+
+        return this;
+    }
+
+    return NULL;
+}
+
+void CEntryExit::RequestObjectsInFrustum()
+{
+    CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
+    CRenderer::RequestObjectsInDirection(spawn, spawnrot, 0x20);
+}
+
+void CEntryExit::RequestAmbientPeds()
+{
+    if (CGame::currArea == 0)
+    {
+        CStreaming::RemoveDodgyPedsFromRandomSlots();
+        return;
+    }
+
+    if (!_stricmp("bar1", cTitle))
+    {
+        Int32 Array[8] = {12, 56, 93, 101, 20, 22, 58, 60};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+
+    if (!_stricmp("strip2", cTitle))
+    {
+        Int32 Array[8] = {256, 257, -1, -1, -1, -1, -1, -1};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+
+    if (!_stricmp("LAstrip", cTitle))
+    {
+        Int32 Array[8] = {87, 244, 246, -1, -1, -1, -1, -1};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+
+    if (!_stricmp("MAFCAS", cTitle))
+    {
+        Int32 Array[8] = {9, 40, 59, 98, 56, 82, 95, 14};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+
+    if (!_stricmp("TRICAS", cTitle))
+    {
+        Int32 Array[8] = {12, 20, 38, 43, 94, 91, 58, 83};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+}
+
+#ifdef NONMATCHING
+// the original has fld, mov eax, [ecx], fmul for the heading, where this has the mov after the fmul
+void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
+{
+    CPopulation::bInPoliceStation = false;
+    if (CGame::currArea == 0)
+    {
+        CPopulation::NumberOfPedsInUseInterior = 0;
+        CPopulation::CreateWaitingCoppers(spawn, ms_spawnPoint->spawnrot * PI / 180.0f);
+    }
+    else
+    {
+        if (!_stricmp("POLICE1", cTitle) || !_stricmp("POLICE2", cTitle) || !_stricmp("POLICE3", cTitle) ||
+            !_stricmp("POLICE4", cTitle))
+            CPopulation::bInPoliceStation = true;
+
+        Int32 PedsToSpawn;
+
+        if (pLink)
+            PedsToSpawn = pLink->NumRandomPedsToCreate;
+        else
+            PedsToSpawn = NumRandomPedsToCreate;
+
+        CPopulation::NumberOfPedsInUseInterior = PedsToSpawn;
+        CPopulation::PopulateInterior(PedsToSpawn, spawn);
+    }
+}
+#endif
+
+void CEntryExit::ProcessStealableObjects(CPed *pPed)
+{
+    CEntity *pHoldEntity = pPed->GetEntityThatThisPedIsHolding();
+    if (pHoldEntity && pHoldEntity->GetIsTypeObject())
+    {
+        if (((CObject *)pHoldEntity)->m_nObjectFlags.bIsStealable)
+        {
+            if (((CObject *)pHoldEntity)->ObjectCreatedBy != MISSION_OBJECT &&
+                ((CObject *)pHoldEntity)->ObjectCreatedBy != 6)
+            {
+                if (ms_spawnPoint->areacode == 0)
+                {
+                    g_interiorMan.SetStealableObjectStolen(pHoldEntity, true);
+                }
+                else if (g_interiorMan.FindStealableObjectId(pHoldEntity) != -1)
+                {
+                    g_interiorMan.SetStealableObjectStolen(pHoldEntity, false);
+                }
+            }
+
+            pHoldEntity->SetAreaCode(ms_spawnPoint->areacode);
+        }
+    }
+}
+
+void CEntryExit::GetPositionRelativeToOutsideWorld(CVector &posn)
+{
+    CEntryExit *pSpawnEE = this;
+    CVector centre;
+    GetCentre(centre);
+    if (pLink)
+        pSpawnEE = pLink;
+
+    if (pSpawnEE->areacode)
+    {
+        posn += centre;
+        posn -= CVector(pSpawnEE->spawnx, pSpawnEE->spawny, pSpawnEE->spawnz);
+    }
+}
+
+bool IsTeleportPointValid(const CVector &initPosn, const CVector &posn)
+{
+    if (!CWorld::TestSphereAgainstWorld(posn, 0.35f, NULL, true, true, true, true, true, false) &&
+        CWorld::GetIsLineOfSightClear(initPosn, posn, true, true, false, true, true, false, false))
+        return true;
+    return false;
+}
+
+void CEntryExit::FindValidTeleportPoint(CVector &posn)
+{
+    posn = CVector(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
+
+    if (!CWorld::TestSphereAgainstWorld(posn, 0.35f, NULL, true, true, true, true, true, false))
+        return;
+
+    for (int32 i = 0; i < 8; i++)
+    {
+        // FAKEMATCH (#746): Android has the expression in each call, which cl folds into PI / 4 here
+        float angle = i * TWOPI;
+        angle /= 8.0f;
+        float x = CMaths::Cos(angle) * 1.25f;
+        float y = CMaths::Sin(angle) * 1.25f;
+        CVector newPosn = posn;
+
+        newPosn.x += x;
+        newPosn.y += y;
+        if (IsTeleportPointValid(posn, newPosn))
+        {
+            posn = newPosn;
+            return;
+        }
+    }
+
+    for (int32 i = 0; i < 8; i++)
+    {
+        // FAKEMATCH (#746): Android has the expression in each call, which cl folds into PI / 4 here
+        float angle = i * TWOPI;
+        angle /= 8.0f;
+        float x = CMaths::Cos(angle) * 2.0f;
+        float y = CMaths::Sin(angle) * 2.0f;
+        CVector newPosn = posn;
+
+        newPosn.x += x;
+        newPosn.y += y;
+        if (IsTeleportPointValid(posn, newPosn) == true)
+        {
+            posn = newPosn;
+            return;
+        }
+    }
+}
+
+void CEntryExit::WarpGangWithPlayer(CPed *pPed)
+{
+    CPlayerPedData *pPlayerData = pPed->GetPlayerData();
+    CPedGroup *pGroup = &CPedGroups::ms_groups[pPlayerData->m_PlayerGroup];
+    CPedGroupMembership *pGroupMembership = pGroup->GetGroupMembership();
+
+    if (CPedGroups::ms_activeGroups[pPlayerData->m_PlayerGroup])
+    {
+        if (pGroupMembership->IsLeader(pPed))
+        {
+            CVector posn;
+            int iOffset = 0;
+
+            for (int32 i = 0; i < 7; i++)
+            {
+                CPed *pMember = pGroupMembership->GetMember(i);
+
+                if (pMember && pMember != pPed && iOffset < 8)
+                {
+                    bool bCanWarp = false;
+
+                    const CVector2D &vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
+                    posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
+                    iOffset++;
+                    if (IsTeleportPointValid(pPed->GetPosition(), posn))
+                    {
+                        bCanWarp = true;
+                    }
+                    else if (iOffset < 8)
+                    {
+                        const CVector2D &vOffset2 = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
+                        posn = pPed->GetPosition() + CVector(vOffset2.x, vOffset2.y, 0.0f);
+                        iOffset++;
+                        if (IsTeleportPointValid(pPed->GetPosition(), posn))
+                        {
+                            bCanWarp = true;
+                        }
+                        else if (iOffset < 8)
+                        {
+                            const CVector2D &vOffset3 =
+                                CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
+                            posn = pPed->GetPosition() + CVector(vOffset3.x, vOffset3.y, 0.0f);
+                            iOffset++;
+                            if (IsTeleportPointValid(pPed->GetPosition(), posn))
+                                bCanWarp = true;
+                        }
+                    }
+
+                    if (!bCanWarp)
+                        break;
+
+                    CVector vDir;
+                    vDir.FromSubtract(pPed->GetPosition(), pMember->GetPosition());
+                    vDir.z = 0.0f;
+                    vDir.Normalise();
+                    float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+                    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+
+                    pMember->Teleport(posn, false);
+                    pMember->GetPedIntelligence()->FlushImmediately(false);
+                    pMember->m_fCurrentHeading = fDesiredHeading;
+                    pMember->m_fDesiredHeading = fDesiredHeading;
+                    pMember->SetHeading(fDesiredHeading);
+                    pMember->SetAreaCode(pPed->GetAreaCode());
+                    pMember->m_pLastEntryExit = pPed->m_pLastEntryExit;
+                }
+            }
+        }
+    }
+}
+
+int32 CEntryExitManager::FindNearestEntryExit(const CVector2D &pos, float range, int32 areaLeaving)
+{
+    CPtrListSingleLink Found;
+    const CRect bb(pos, range);
+    CVector2D diff, enexpos;
+    float fDistance = range * 2.0f;
+    float fNewDist;
+
+    mp_QuadTree->GetAllMatching(bb, Found);
+
+    CPtrNode *pLinkNode = Found.GetHeadPtr();
+    CEntryExit *pEntryExit;
+    CEntryExit *pClosest = NULL;
+
+    while (pLinkNode)
+    {
+        pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
+        pLinkNode = pLinkNode->GetNextPtr();
+
+        int32 areaCode = pEntryExit->areacode;
+        if (pEntryExit->pLink)
+            areaCode = pEntryExit->pLink->areacode;
+
+        if (areaCode == areaLeaving)
+            continue;
+
+        pEntryExit->rect.GetCentre(enexpos.x, enexpos.y);
+        diff = pos - enexpos;
+        fNewDist = diff.Magnitude();
+
+        if (fNewDist < fDistance)
+        {
+            pClosest = pEntryExit;
+            fDistance = fNewDist;
+        }
+    }
+
+    if (pClosest)
+        return mp_poolEntryExits->GetJustIndex(pClosest);
+    return -1;
+}
+
+CEntity *CEntryExitManager::FindNearestDoor(const CEntryExit &entryExit, float range)
+{
+    CEntity *pNearEntities[100];
+    CEntity *pResult = NULL;
+    int16 numNearEntities;
+    float nearestDist = range;
+
+    CVector centre;
+    entryExit.rect.GetCentre(centre.x, centre.y);
+    centre.z = entryExit.pz;
+
+    CWorld::FindObjectsInRange(centre, range, false, &numNearEntities, 100, pNearEntities, false, false, false, true,
+                               false);
+
+    while (numNearEntities--)
+    {
+        CEntity *pEntity = pNearEntities[numNearEntities];
+
+        if (((CPhysical *)pEntity)->m_nPhysicalFlags.bDoorPhysics)
+        {
+            CVector diff = centre - pEntity->GetPosition();
+            float distance = diff.Magnitude();
+
+            if (distance < nearestDist)
+            {
+                pResult = pEntity;
+                nearestDist = distance;
+            }
+        }
+    }
+
+    return pResult;
+}
+
+void CEntryExitManager::SetAreaCodeForVisibleObjects()
+{
+    CEntity **pSprEntities = (CEntity **)&PC_Scratch[256];
+    int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, 6.0f, NULL);
+    CEntity *pPlayer = FindPlayerPed(-1);
+
+    ms_numVisibleEntities = 0;
+    while (num-- && ms_numVisibleEntities < 32)
+    {
+        if ((*pSprEntities)->GetAreaCode() == CGame::currArea && *pSprEntities != pPlayer)
+        {
+            ms_visibleEntityList[ms_numVisibleEntities++] = *pSprEntities;
+            (*pSprEntities)->SetAreaCode(13);
+        }
+        pSprEntities++;
+    }
+
+    ms_oldAreaCode = CGame::currArea;
+}
+
+#ifdef NONMATCHING
+// the original's loop padding is a 3-byte lea esp, [esp] where cl has 7 bytes, and it has junk after its ret
+void CEntryExitManager::ResetAreaCodeForVisibleObjects()
+{
+    while (ms_numVisibleEntities--)
+        ms_visibleEntityList[ms_numVisibleEntities]->SetAreaCode(ms_oldAreaCode);
+}
+#endif
+
+void CEntryExitManager::Update()
+{
+    bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||
+                     CGameLogic::IsCoopGameGoingOn() || CReplay::Mode == 1 || ms_bDisabled;
+
+    if (ms_exitEnterState == 0)
+    {
+        CPtrListSingleLink Found;
+        CRect rect(TheCamera.GetPosition() + 30.0f * TheCamera.GetMatrix().GetForward(), 30.0f);
+
+        mp_QuadTree->GetAllMatching(rect, Found);
+
+        CPtrNode *pLinkNode = Found.GetHeadPtr();
+        CEntryExit *pEntryExit;
+        bool bInEntryExit;
+
+        while (pLinkNode)
+        {
+            pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
+            if ((pEntryExit->flags & 0x4000) && ((pEntryExit->pLink && pEntryExit->areacode == CGame::currArea) ||
+                                                 (pEntryExit->pLink == NULL && pEntryExit->areacode != CGame::currArea)))
+            {
+                CVector posn;
+                pEntryExit->rect.GetCentre(posn.x, posn.y);
+                posn.z = pEntryExit->pz;
+
+                // FAKEMATCH (#745): the original inlines CCamera::IsSphereVisible(posn, 1.0f), the body of 420d40, here, yet
+                // CSkidmarks::RegisterOne and CCarGenerator's call it, so it can't be inline in the header
+                if ((TheCamera.IsSphereVisible(posn, 1.0f, &TheCamera.m_matInverse) ||
+                     (TheCamera.m_bMirrorActive &&
+                      TheCamera.IsSphereVisible(posn, 1.0f, &TheCamera.m_matMirrorInverse))) &&
+                    !bDisabled &&
+                    CClock::GetIsTimeInRange(pEntryExit->openTime, pEntryExit->shutTime))
+                {
+                    CVector camToEE = posn - TheCamera.GetPosition();
+                    camToEE.z = 0.0f;
+                    if (camToEE.MagnitudeSqr() < 40.0f * 40.0f)
+                    {
+                        posn.z += 1.0f;
+                        C3dMarkers::PlaceMarkerCone((uint32)pEntryExit, posn, 2.0f, 255, 255, 0, 255, 1024, 1.0f, 5, 0);
+                    }
+                }
+            }
+            pLinkNode = pLinkNode->GetNextPtr();
+        }
+    }
+
+    CPed *pPlayerPed = FindPlayerPed(-1);
+
+    if (mp_Active)
+    {
+        if (mp_Active->TransitionFinished(pPlayerPed))
+            mp_Active = NULL;
+    }
+    else
+    {
+        CPtrListSingleLink Found;
+        CVector Pos3D;
+
+        if (pPlayerPed->m_nPedFlags.bInVehicle)
+            Pos3D = pPlayerPed->m_pMyVehicle->GetPosition();
+        else
+            Pos3D = pPlayerPed->GetPosition();
+
+        mp_QuadTree->GetAllMatching(CVector2D(Pos3D), Found);
+
+        CPtrNode *pLinkNode = Found.GetHeadPtr();
+        CEntryExit *pEntryExit;
+        bool bInEntryExit = false;
+
+        while (pLinkNode)
+        {
+            pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
+            if (pEntryExit->IsInArea(Pos3D) && (pEntryExit->flags & 0x4000))
+            {
+                bInEntryExit = true;
+                if (!bDisabled && pEntryExit->TransitionStarted(pPlayerPed))
+                {
+                    mp_Active = pEntryExit;
+                    break;
+                }
+            }
+            pLinkNode = pLinkNode->GetNextPtr();
+        }
+
+        if (!bInEntryExit)
+            ms_exitEnterState = ms_exitEnterState == 3 ? 4 : 0;
+    }
+}
+

@@ -327,7 +327,7 @@ public unk_c8a894
 public unk_c8a898
 public unk_c8a89c
 public unk_c8a8a0
-public aimoffsets
+public _ZN11CWeaponInfo20ms_aWeaponAimOffsetsE
 public unk_c8a8ac
 public unk_c8a8b0
 public unk_c8a8b4
@@ -1069,7 +1069,7 @@ unk_c8a89c:
 db 4 dup (?)
 unk_c8a8a0:
 db 8 dup (?)
-aimoffsets:
+_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE:
 db 4 dup (?)
 unk_c8a8ac:
 db 4 dup (?)

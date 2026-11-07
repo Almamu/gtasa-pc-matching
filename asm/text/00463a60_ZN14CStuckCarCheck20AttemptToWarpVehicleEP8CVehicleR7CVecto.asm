@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern TheCamera:byte
 extern _ZN6CWorld35FindMissionEntitiesIntersectingCubeERK7CVectorS2_PssPP7CEntitybbb:near
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
@@ -26,7 +26,7 @@ push offset unk_b6fa74
 push 040800000h
 push esi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 jne near ptr loc_463b74
 mov al, byte ptr ds:[unk_b6f998]
@@ -36,7 +36,7 @@ push offset unk_b6fabc
 push 040800000h
 push esi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 jne near ptr loc_463b74
 loc_463aab:

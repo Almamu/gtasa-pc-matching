@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z:near
+extern _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:near
 extern _Z22GetPedAttractorManagerv:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN14CBaseModelInfo11Get2dEffectEi:near
@@ -118,7 +118,7 @@ push esi
 lea ecx, [esp + 024h]
 push ecx
 mov ecx, dword ptr [edi]
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov eax, dword ptr [esp + 01030h]
 fld dword ptr [eax]
 fsub dword ptr [esp + 020h]

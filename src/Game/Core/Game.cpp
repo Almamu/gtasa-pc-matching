@@ -54,7 +54,6 @@ public:
     static void CleanUpForShutdown() { m_ListOfProcessedBuildings.Flush(); }
 };
 class CCranes { public: static void InitCranes(); static void UpdateCranes(); };
-class CCreepingFire { public: static void Update(); };
 class CCullZones { public: static void Update(); };
 class CCustomBuildingRenderer { public: static void Shutdown(); static void Update(); };
 class CCustomCarPlateMgr { public: static void Shutdown(); };
@@ -135,9 +134,7 @@ public:
     static void Shutdown() { ms_tasks.Clear(); }
 };
 class CPedGroups { public: static void CleanUpForShutDown(); };
-class CPedStats { public: static void Shutdown(); };
 class CPedToPlayerConversations { public: static void Clear(); static void Update(); };
-class CPedType { public: static void Shutdown(); };
 class CPickups { public: static void Update(); };
 class CPlane { public: static void InitPlaneGenerationAndRemoval(); };
 class CPlantMgr { public: static void Shutdown(); static void Update(const CVector &CamPos); };

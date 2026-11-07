@@ -5,10 +5,15 @@
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
 
+class CPad;
+
 class CPlayerPed : public CPed
 {
 public:
+    void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
+    CPad *GetPadFromPlayer();
+    bool CanPlayerStartMission();
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();

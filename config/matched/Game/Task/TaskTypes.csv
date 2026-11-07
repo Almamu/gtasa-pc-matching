@@ -1,0 +1,5 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6985e0,src/Game/Task/TaskTypes.cpp,?IsKillPedTask@CTaskCategories@@CAXPBVCTask@@AA_N1@Z,matching,48,90,,,,
+698610,src/Game/Task/TaskTypes.cpp,?IsFollowPedTask@CTaskCategories@@CAXPBVCTask@@AA_N1@Z,matching,16,90,,,,
+698620,src/Game/Task/TaskTypes.cpp,?IsFleePedTask@CTaskCategories@@CAXPBVCTask@@AA_N1@Z,matching,96,90,,,,
+698680,src/Game/Task/TaskTypes.cpp,?ComputeTaskCategory@CTaskCategories@@SAEPBVCTask@@@Z,matching,96,90,,,,

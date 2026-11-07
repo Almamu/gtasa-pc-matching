@@ -10,7 +10,7 @@ extern _ZN4CPed12SetMoveStateE10eMoveState:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZNK16CPedIntelligence11GetTaskDuckEb:near
 extern unk_862cd0:byte
-public ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+public _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 public loc_62f410
 public loc_62f429
 public loc_62f43a
@@ -20,7 +20,7 @@ public loc_62f4c3
 public loc_62f4e5
 public loc_62f50a
 .text segment byte public use32 'CODE'
-?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:
+_ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:
 sub esp, 8
 push esi
 mov esi, dword ptr [esp + 010h]

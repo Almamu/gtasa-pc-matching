@@ -122,14 +122,19 @@ public:
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
+    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
-    // out of line, where Android's is inline: CProjectileInfo::AddProjectile calls it (46a2d0)
-    RwMatrix *GetRwMatrix();
     virtual void CreateRwObject();  // vtable 7
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
     void DetachFromRwObject();
     virtual void DeleteRwObject();  // vtable 8
+    RwMatrix *GetRwMatrix()
+    {
+        if (m_pRwObject)
+            return &((RwFrame *)m_pRwObject->parent)->modelling;
+        return NULL;
+    }
     void UpdateRwMatrix()
     {
         if (m_pRwObject)
@@ -162,18 +167,22 @@ public:
     virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
+    void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
+    bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);
+    void ProcessLightsForEntity();
     bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
@@ -181,4 +190,7 @@ public:
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    void GetBoundCentre(CVector &centre) const;
+    bool IsEntityOccluded();
+    uint8 GetNumLodChildren() { return numLodChildren; }
 };

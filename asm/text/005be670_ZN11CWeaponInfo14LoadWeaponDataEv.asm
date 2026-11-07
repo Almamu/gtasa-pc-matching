@@ -20,7 +20,7 @@ extern aSSFFFFDDDD:byte
 extern aSSSFFDDDSDDFFF:byte
 extern aSSSFFDDDSDXS:byte
 extern aWeaponInfo:byte
-extern aimoffsets:byte
+extern _ZN11CWeaponInfo20ms_aWeaponAimOffsetsE:byte
 extern mode:byte
 extern sscanf:near
 extern strncmp:near
@@ -601,7 +601,7 @@ mov edx, dword ptr [esp + 038h]
 sub edi, 0Bh
 lea eax, [edi + edi*2]
 shl eax, 3
-mov dword ptr [eax + aimoffsets], ecx
+mov dword ptr [eax + _ZN11CWeaponInfo20ms_aWeaponAimOffsetsE], ecx
 mov ecx, dword ptr [esp + 010h]
 mov dword ptr [eax + unk_c8a8ac], edx
 mov edx, dword ptr [esp + 014h]

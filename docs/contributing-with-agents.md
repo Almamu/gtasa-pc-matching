@@ -65,12 +65,12 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
 
 ## 4. Verify and open the pull request
 
-- Run the [checks](workflow.md#before-a-pull-request). The `verify` pipeline runs them on the pull request too, and it has
-  to pass before it can merge.
+- Run the [checks](workflow.md#before-a-pull-request), and read each result: nothing runs on the pull request, so they're what
+  it's trusted on.
 - Commit and push on the branch. New commits, no amend and no force-push.
 - The title starts with the issue number (`#142: ...`), and the body says which functions matched, which were left and why,
   which `cleanup` issues it opened and that the checks passed. `Refs #N` while functions remain and `Closes #N` when the
   chunk is done. GitHub closes an issue for a "close #N" in any sentence, even one saying the opposite, so don't write one.
-- The maintainer merges it once `verify` passes, and resolves any conflicts with `main` ([how](workflow.md#taking-a-chunk)).
-  Open it as a draft if it isn't finished. Once it has passed, stop watching it and move on: don't spend an agent keeping it
+- The maintainer lands it in a batch and resolves any conflicts with `main` ([how](workflow.md#landing-a-batch)).
+  Open it as a draft if it isn't finished. Once it's open, stop watching it and move on: don't spend an agent keeping it
   up to date. The maintainer only comments if they need something from you.

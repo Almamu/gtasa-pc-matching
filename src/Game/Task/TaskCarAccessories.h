@@ -1,7 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "Task.h"
 #include "../Animation/AnimBlendAssociation.h"
+
+class CTaskUtilityLineUpPedWithCar;
+class CVehicle;
 
 class CTaskSimpleCarAlign
 {
@@ -79,4 +83,44 @@ class CTaskSimpleBikeJacked
 {
 public:
     static void FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    int m_iTargetDoor;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x18
+    bool m_bWarpingInToCar;  // 0x1c
+    uint8 m_nDoorFlagsToClear;  // 0x1d
+    uint8 m_nNumGettingInToClear;  // 0x1e
+public:
+    CTaskSimpleCarSetPedInAsPassenger(CVehicle *pTargetVehicle, const int iTargetDoor,
+                                      CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarSetPedInAsPassenger();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+};
+
+class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x14
+    bool m_bWarpingInToCar;  // 0x18
+    uint8 m_nDoorFlagsToClear;  // 0x19
+    uint8 m_nNumGettingInToClear;  // 0x1a
+public:
+    CTaskSimpleCarSetPedInAsDriver(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarSetPedInAsDriver();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
 };

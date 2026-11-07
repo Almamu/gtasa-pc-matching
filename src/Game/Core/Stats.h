@@ -30,6 +30,7 @@ class CStats
 {
 public:
     static float GetStatValue(UInt16 index);
+    static void ModifyStat(UInt16 index, float amount);
     static Int32 PedsKilledOfThisType[32];
     static void IncrementStat(UInt16 index, float amount);
     static void DecrementStat(UInt16 index, float amount);
