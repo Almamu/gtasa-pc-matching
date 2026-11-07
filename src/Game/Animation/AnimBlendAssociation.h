@@ -140,6 +140,13 @@ public:
     bool IsRunning() { return m_bRunning; }
     bool IsRepeating() { return m_bRepeat; }
     bool IsPartial() { return m_bPartial; }
+    bool IsDeleteFadedOut() { return m_bDeleteFadedOut; }
+    bool IsFadeOutWhenDone() { return m_bFadeOutWhenDone; }
+    bool IsMovement() { return m_bMovement; }
+    bool IsUnknown40() { return m_bUnknown40; }
+    bool IsUnknown80() { return m_bUnknown80; }
+    bool IsUnknown400() { return m_bUnknown400; }
+    bool IsUnknown2000() { return m_bUnknown2000; }
     bool HasReferencedAnimBlock() { return m_bReferencedAnimBlock; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }

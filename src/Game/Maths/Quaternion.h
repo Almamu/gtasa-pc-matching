@@ -18,6 +18,7 @@ public:
     float w;
 
     CQuaternion() {}
+    CQuaternion(float ax, float ay, float az, float aw) { Set(ax, ay, az, aw); }
     CQuaternion(const QuaternionData &q) { Set(q.v[0], q.v[1], q.v[2], q.v[3]); }
 
     void Set(const RwMatrix &mat);
@@ -34,6 +35,7 @@ public:
     void Get(float *pax, float *pay, float *paz) const;
     void Get(RwV3d *pVec, float *fRotation) const;
 
+    float GetLengthSquared() { return x * x + y * y + z * z + w * w; }
     void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
     void Copy(const CQuaternion &quat)
     {
@@ -42,9 +44,42 @@ public:
         z = quat.z;
         w = quat.w;
     }
+    // The original's copies record the locals lenSqr and det, both at the body's top level (no block), and no
+    // Scale: an early return (FrameUpdateCallBackWithVelocityExtractionSkinned, quaternion.h:343-356)
+    void Normalise()
+    {
+        float lenSqr = GetLengthSquared();
+        if (lenSqr == 0.0f)
+        {
+            w = 1.0f;
+            return;
+        }
+        float det = CMaths::RecipSqrt(lenSqr);
+        x *= det;
+        y *= det;
+        z *= det;
+        w *= det;
+    }
     void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fInterpValue);
     void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
                float fInterpValue);
+
+    CQuaternion &operator+=(const CQuaternion &q)
+    {
+        x += q.x;
+        y += q.y;
+        z += q.z;
+        w += q.w;
+        return *this;
+    }
+    CQuaternion &operator-=(const CQuaternion &q)
+    {
+        x -= q.x;
+        y -= q.y;
+        z -= q.z;
+        w -= q.w;
+        return *this;
+    }
 };
 
 inline float DotProduct(const CQuaternion &quat1, const CQuaternion &quat2)
