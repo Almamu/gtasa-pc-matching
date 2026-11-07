@@ -198,6 +198,7 @@ public:
     void BoostJumpControl();
     void NitrousControl(int8 nGiveBoosts);
     void DoNitroEffect(float keyframeTime);
+    void TowTruckControl();
     CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
     CPhysical *RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);

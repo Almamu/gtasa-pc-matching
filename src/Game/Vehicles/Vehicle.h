@@ -4,6 +4,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/AEVehicleAudioEntity.h"
+#include "../Collision/StoredCollPoly.h"
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
@@ -230,7 +231,8 @@ public:
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
-    uint8 _pad51a[0x5a];  // 0x51a: not declared yet
+    uint8 _pad51a[0x2];  // 0x51a: not declared yet
+    CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
@@ -349,6 +351,7 @@ public:
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
     void KillPedsInVehicle();
+    void KillPedsGettingInVehicle();
     void UpdateWinch();
     void ProcessWeapons();
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
