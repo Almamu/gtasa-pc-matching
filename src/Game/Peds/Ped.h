@@ -299,7 +299,8 @@ public:
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
     eWeaponType m_eStoredWeapon;  // 0x70c
-    uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
+    eWeaponType m_eDelayedWeapon;  // 0x710
+    uint32 m_delayedAmmo;  // 0x714
     int8 m_nCurrentWeapon;  // 0x718
     uint8 _pad719;  // 0x719: not declared yet
     uint8 m_nShootingAccuracy;  // 0x71a
@@ -484,9 +485,20 @@ public:
     bool8 CanThrowEntityThatThisPedIsHolding();
     bool8 IsPlayingHandSignal();
     float GetWalkAnimSpeed();
+    void ProcessBuoyancy();
+    void SetIdle();
+    void SetLook(float fLookHeading);
+    void SetLook(CEntity *pLookEntity);
+    void Look();
+    bool CanWeRunAndFireWithWeapon();
+    void RequestDelayedWeapon();
+    void PreRenderAfterTest();
+    bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
 };
 
 RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data);
+bool IsPedPointerValid(CPed *pPed);
+bool IsPedPointerValid_NotInWorld(CPed *pPed);
 void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock);
 void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims);
 

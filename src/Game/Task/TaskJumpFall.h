@@ -52,3 +52,9 @@ public:
     void SetDownTime(const int iDownTime);
     bool IsFalling() const;
 };
+
+class CTaskSimpleJetPack
+{
+public:
+    void RenderJetPack(CPed *pPed);
+};

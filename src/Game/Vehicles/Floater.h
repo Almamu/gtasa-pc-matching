@@ -62,4 +62,7 @@ public:
     bool ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce);
     bool ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce,
                              bool bCollidingWithMap);
+    float GetWaterLevel() { return fWaterLevel; }
 };
+
+extern "C" cBuoyancy mod_Buoyancy;
