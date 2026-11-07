@@ -1,6 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5b9330,src/Game/Audio/AudioEngineInit_overlay.cpp,??0CAEPhysicallyPlayingSound@@QAE@XZ,matching,16,90,,,,
+5b9340,src/Game/Audio/AudioEngineInit_overlay.cpp,?AllocateChannels@CAEAudioHardware@@QAEFG@Z,matching,80,90,,,,
 5b9630,src/Game/Audio/AudioEngineInit_overlay.cpp,?Initialise@CAECutsceneTrackManager@@QAEEH@Z,matching,48,90,,,,
 5b9660,src/Game/Audio/AudioEngineInit_overlay.cpp,?Initialise@CAEAmbienceTrackManager@@QAEEH@Z,matching,48,90,,,,
+5b9690,src/Game/Audio/AudioEngineInit_overlay.cpp,?Initialise@CAESoundManager@@QAEEXZ,matching,352,90,83d570,32,cc,83d570
+5b97f0,src/Game/Audio/AudioEngineInit_overlay.cpp,?StaticInitialise@CAEAudioUtility@@SAXXZ,matching,176,90,,,,
 5b98a0,src/Game/Audio/AudioEngineInit_overlay.cpp,?StaticInitialise@CAEPedAudioEntity@@SAXXZ,matching,32,90,,,,
 5b99f0,src/Game/Audio/AudioEngineInit_overlay.cpp,?StaticInitialise@CAEVehicleAudioEntity@@SAXXZ,matching,112,90,,,,
 5b9a60,src/Game/Audio/AudioEngineInit_overlay.cpp,?StaticInitialise@CAEExplosionAudioEntity@@SAXXZ,matching,16,90,,,,

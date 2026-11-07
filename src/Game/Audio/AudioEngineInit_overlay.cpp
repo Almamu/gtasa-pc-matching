@@ -1,3 +1,6 @@
+#include <windows.h>
+
+#include <stdio.h>
 #include <string.h>
 
 #include "AudioEngine.h"
@@ -20,6 +23,8 @@
 #include "AudioCollisionTypes.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
+#include "../Core/Timer.h"
+#include "../Maths/Maths.h"
 
 Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
 {
@@ -163,4 +168,90 @@ void CAEPoliceScannerAudioEntity::StaticInitialise()
     s_pPSControlling = NULL;
     s_pCurrentSlots = NULL;
     s_fVolumeOffset = 0.0f;
+}
+
+Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
+{
+    int ChannelsAllocated = -1;
+
+    if (NumChannels <= m_nAvailableChannels && NumChannels >= 1)
+    {
+        for (int Channel = 0; Channel < 64;)
+        {
+            int ChannelsInUse = m_ClientChannelAllocationList[Channel];
+            if (ChannelsInUse <= 0)
+            {
+                m_ClientChannelAllocationList[Channel] = NumChannels;
+                m_nAvailableChannels -= NumChannels;
+                return Channel;
+            }
+            Channel += ChannelsInUse;
+        }
+    }
+
+    return ChannelsAllocated;
+}
+
+Bool8 CAESoundManager::Initialise()
+{
+    UInt16 AvailableChannels;
+    Int16 i;
+
+    AvailableChannels = AEAudioHardware.GetNumAvailableChannels();
+    if (AvailableChannels <= 10)
+        return false;
+
+    m_AllocatedPhysicalChannels = AvailableChannels < MAX_VIRTUAL_SOUNDS ? AvailableChannels : MAX_VIRTUAL_SOUNDS;
+    m_AudioHardwareHandle = AEAudioHardware.AllocateChannels(m_AllocatedPhysicalChannels);
+    if (m_AudioHardwareHandle == -1)
+        return false;
+
+    m_PhysicallyPlayingSoundList = new CAEPhysicallyPlayingSound[m_AllocatedPhysicalChannels];
+    m_ChannelPosition = new Int16[m_AllocatedPhysicalChannels];
+    m_PrioritisedSoundList = new tSoundReference[m_AllocatedPhysicalChannels];
+
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    {
+        m_VirtuallyPlayingSoundList[i].SetCurrentlyInUse(false);
+        m_VirtuallyPlayingSoundList[i].SetPhysicallyPlaying(false);
+    }
+
+    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+        m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
+
+    m_TimeLastCalled = CTimer::GetTimeInMilliseconds();
+    m_GamePausedLastFrame = false;
+    m_TimeLastCalledUnpaused = 0;
+    m_bManualPause = false;
+
+    printf("Initialised SoundManager\n");
+
+    return true;
+}
+
+// Placeholders, as in AEAudioUtility.cpp: Android asks its OS layer for the time
+extern LARGE_INTEGER Frequency;
+extern uint64 unk_b610f8;
+
+void CAEAudioUtility::StaticInitialise()
+{
+    Int16 i;
+
+    m_sfLogLookup[0][0] = 0.0f;
+    m_sfLogLookup[0][1] = -100.0f;
+    m_sfLogLookup[1][0] = 0.00001f;
+    m_sfLogLookup[1][1] = -100.0f;
+
+    for (i = 2; i < 50; i++)
+    {
+        float fRatio = 10.0f / CMaths::Pow(1.2f, 49 - i);
+        m_sfLogLookup[i][0] = fRatio;
+        m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
+    }
+
+    // PC times the audio with the performance counter
+    if (!QueryPerformanceFrequency(&Frequency))
+        GetLastError();
+    unk_b610f8 = 0;
+    unk_b610f8 = GetCurrentTimeInMilliseconds();
 }

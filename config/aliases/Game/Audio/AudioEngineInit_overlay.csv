@@ -1,7 +1,17 @@
 name,label
+??0CAEPhysicallyPlayingSound@@QAE@XZ,dummy_5B9330
+??1CAEPhysicallyPlayingSound@@QAE@XZ,nullsub_23
+??2@YAPAXI@Z,_Znaj
+??3@YAXPAX@Z,_ZdaPv
+??_C@_0BK@MKMKGOJF@Initialised?5SoundManager?6?$AA@,aInitialisedSou
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
+?Frequency@@3T_LARGE_INTEGER@@A,Frequency
+?GetNumAvailableChannels@CAEAudioHardware@@QAEGXZ,dummy_4D8810
 ?LoadSound@CAEAudioHardware@@QAEXGGF@Z,_ZN16CAEAudioHardware9LoadSoundEtts
 ?LoadSoundBank@CAEAudioHardware@@QAEXGF@Z,_ZN16CAEAudioHardware13LoadSoundBankEts
+?m_sfLogLookup@CAEAudioUtility@@0PAY01MA,unk_b61100
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?s_DummyEngineSlots@CAEVehicleAudioEntity@@2PAUtDummyEngineSlot@@A,unk_b6b9a0
 ?s_HelicoptorsDisabled@CAEVehicleAudioEntity@@2EA,_ZN21CAEVehicleAudioEntity21s_HelicoptorsDisabledE
 ?s_NextDummyEngineSlot@CAEVehicleAudioEntity@@2FA,unk_b6b998
@@ -14,3 +24,6 @@ name,label
 ?s_pPlayerAttachedForRadio@CAEVehicleAudioEntity@@2PAVCPlayerPed@@A,_ZN21CAEVehicleAudioEntity25s_pPlayerAttachedForRadioE
 ?s_pPlayerDriver@CAEVehicleAudioEntity@@2PAVCPlayerPed@@A,_ZN21CAEVehicleAudioEntity15s_pPlayerDriverE
 ?s_pVehicleAudioSettingsForRadio@CAEVehicleAudioEntity@@2PAUtVehicleAudioSettings@@A,_ZN21CAEVehicleAudioEntity31s_pVehicleAudioSettingsForRadioE
+?unk_b610f8@@3_KA,unk_b610f8
+__real@3ff3333340000000,unk_86a438
+__real@41200000,unk_85862c
