@@ -4,6 +4,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/AEVehicleAudioEntity.h"
+#include "../Collision/StoredCollPoly.h"
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
@@ -14,6 +15,8 @@ class CColModel;
 class CColPoint;
 class CPed;
 class CRideAnimData;
+class CBaseModelInfo;
+struct UpgradePosnDesc;
 
 class CRideAnimData
 {
@@ -97,10 +100,12 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static float ms_fRailTrackResistance;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
+    static CVehicle *m_aSpecialColVehicle[4];
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -178,7 +183,7 @@ public:
     int8 m_comp1;  // 0x438
     int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
-    uint8 _pad458[0x4];  // 0x458: not declared yet
+    float m_wheelScale;  // 0x458
     UInt16 CarAlarmState;  // 0x45c
     uint8 _pad45e[0x2];  // 0x45e: not declared yet
     CPed *pDriver;  // 0x460
@@ -226,7 +231,8 @@ public:
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
-    uint8 _pad51a[0x5a];  // 0x51a: not declared yet
+    uint8 _pad51a[0x2];  // 0x51a: not declared yet
+    CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
@@ -315,6 +321,21 @@ public:
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);
+    bool SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32 &replacing);
+    bool ClearVehicleUpgradeFlags(int32 modelId, int32 upgrade);
+    RpAtomic *CreateUpgradeAtomic(CBaseModelInfo *pUpgradeModel, const UpgradePosnDesc *pUpgradeDesc,
+                                  RwFrame *pParentFrame, bool bDamaged);
+    void AddUpgrade(int32 modelId, int32 upgrade);
+    void RemoveUpgrade(int32 upgrade);
+    int32 GetUpgrade(int32 upgrade);
+    RpAtomic *CreateReplacementAtomic(CBaseModelInfo *pUpgradeModel, RwFrame *pParentFrame, int32 flags, bool bDamaged,
+                                      bool bCreateFrame);
+    void AddReplacementUpgrade(int32 modelId, int32 component);
+    void RemoveReplacementUpgrade(int32 component);
+    int32 GetReplacementUpgrade(int32 component);
+    void RemoveAllUpgrades();
+    void SetWindowOpenFlag(uint8 nDoor);
+    void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
@@ -330,6 +351,7 @@ public:
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
     void KillPedsInVehicle();
+    void KillPedsGettingInVehicle();
     void UpdateWinch();
     void ProcessWeapons();
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
@@ -401,4 +423,5 @@ public:
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
     }
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
+    Bool8 CanDoorsBeDamaged() const;
 };

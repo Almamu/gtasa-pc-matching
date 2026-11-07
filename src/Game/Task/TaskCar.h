@@ -49,6 +49,7 @@ public:
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    virtual bool SetPedPosition(CPed *pPed);
     static void FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
@@ -57,8 +58,16 @@ class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive
     int m_iTime;
     CTaskTimer m_timer;
 public:
-    CTaskSimpleCarDriveTimed(CVehicle *pTargetVehicle, const int iTime);
+    // inline: CTaskComplexSeekEntity::CreateSubTask (script9.cpp) inlines it, and others call a copy (5ff940)
+    CTaskSimpleCarDriveTimed(CVehicle *pTargetVehicle, const int iTime)
+        : CTaskSimpleCarDrive(pTargetVehicle, NULL, false),
+          m_iTime(iTime)
+    {
+    }
     virtual ~CTaskSimpleCarDriveTimed();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 class CTaskComplexStealCar : public CTaskComplex
