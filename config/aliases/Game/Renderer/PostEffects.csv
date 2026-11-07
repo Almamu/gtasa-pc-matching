@@ -6,6 +6,9 @@ name,label
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetupBackBufferVertex@CPostEffects@@SAXXZ,_ZN12CPostEffects21SetupBackBufferVertexEv
+?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
+?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
+?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?m_CCTVcol@CPostEffects@@2VCRGBA@@A,_ZN12CPostEffects9m_CCTVcolE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_DarknessFilterAlpha@CPostEffects@@2HA,_ZN12CPostEffects21m_DarknessFilterAlphaE
@@ -74,3 +77,4 @@ __real@428c0000,fVehicleLODDistance
 __real@42a00000,unk_858a14
 __real@42c80000,unk_858628
 __real@43200000,unk_858970
+__real@4f800000,unk_858c54

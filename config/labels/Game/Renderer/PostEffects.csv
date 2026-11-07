@@ -7,6 +7,7 @@ _ZN12CPostEffects14HeatHazeFXInitEv,__placed_f701450,0
 _ZN12CPostEffects14InfraredVisionE6RwRGBAS0_,__placed_f703f80,0
 _ZN12CPostEffects16IsVisionFXActiveEv,__placed_f7034f0,0
 _ZN12CPostEffects16ScriptCCTVSwitchEb,__placed_f7011b0,0
+_ZN12CPostEffects16UnderWaterRippleE6RwRGBAffiff,__placed_f7039c0,0
 _ZN12CPostEffects19SetFilterMainColourEP8RwRaster6RwRGBA,__placed_f703520,0
 _ZN12CPostEffects20NightVisionSetLightsEv,__placed_f7012e0,0
 _ZN12CPostEffects21ScriptResetForEffectsEv,__placed_f7010f0,0
@@ -73,6 +74,12 @@ loc_703820,__placed_f7037c0,96
 loc_703852,__placed_f7037c0,146
 loc_70387b,__placed_f7037c0,187
 loc_7038c7,__placed_f7037c0,263
+loc_703a56,__placed_f7039c0,150
+loc_703a80,__placed_f7039c0,192
+loc_703b81,__placed_f7039c0,449
+loc_703b87,__placed_f7039c0,455
+loc_703ba0,__placed_f7039c0,480
+loc_703c9e,__placed_f7039c0,734
 loc_703fe0,__placed_f703f80,96
 loc_704217,__placed_f704150,199
 loc_70423a,__placed_f704150,234
