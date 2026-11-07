@@ -217,13 +217,14 @@ public:
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
-    uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
+    CEntity *pBombOwner;  // 0x4cc
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
     UInt32 TimeOfLastShotFired;  // 0x4d4
     uint32 m_nTimeOfDeath;  // 0x4d8
     UInt16 GetOutOfCarTimer;  // 0x4dc
     UInt16 DelayedExplosion;  // 0x4de
-    uint8 _pad4e0[0x18];  // 0x4e0: not declared yet
+    CEntity *pDelayedExplosionInflictor;  // 0x4e0
+    uint8 _pad4e4[0x14];  // 0x4e4: not declared yet
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504

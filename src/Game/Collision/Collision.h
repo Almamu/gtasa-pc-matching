@@ -37,4 +37,7 @@ public:
     static bool ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
                                     float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff,
                                     CStoredCollPoly *pStoredPoly);
+    static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
+                                  CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
+                                  bool bReturnAllCollisions);
 };

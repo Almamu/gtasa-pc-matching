@@ -12,7 +12,9 @@ class CColLine;
 class CColPoint;
 class CEntity;
 class CMatrix;
+class CPed;
 class CPhysical;
+class CVehicle;
 class CPtrList;
 class CPtrListDoubleLink;
 class CStoredCollPoly;
@@ -173,6 +175,8 @@ public:
     static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
                                            bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
                                            bool bSeeThroughStuff);
+    static CEntity *TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
+                                                bool bCamIgnoreCertainObjects);
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
@@ -180,12 +184,22 @@ public:
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
     static void StopAllLawEnforcersInTheirTracks();
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
+    static void ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
+    static void ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
+    static CVehicle *FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors);
+    static CPed *FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors);
     static void CastShadowSectorList(CPtrList &list, float xmin, float ymin, float xmax, float ymax);
     static void ProcessForAnimViewer();
     static void CastShadow(float xmin, float ymin, float xmax, float ymax);
     static void ProcessAttachedEntities();
+    static void RemoveFallenPeds();
+    static void RemoveFallenCars();
+    static void UseDetonator(CEntity *pUser);
     static void RemoveStaticObjects();
+    static void PrintCarChanges();
+    static void TestForBuildingsOnTopOfEachOther();
     static void TestForBuildingsOnTopOfEachOther(CPtrList &list);
+    static void TestForUnusedModels();
     static void TestForUnusedModels(CPtrList &list, int32 *modelCounts);
     static void RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove);
     static void CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY);

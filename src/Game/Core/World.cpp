@@ -21,8 +21,10 @@
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
 #include "../Event/Events.h"
+#include "../Control/carctrl.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
+#include "../Control/tag.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
@@ -2035,4 +2037,533 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
             gFireManager.StartFire(pos, 0.8f, true, NULL, 7000, 100, true);
         }
     }
+}
+
+// What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax
+int16 unk_8cdef0 = 8;
+
+// Paints the tags in reach, handing back the last one's facing in vecHitNormal: 0 if there was none, 1 if one was
+// painted, 2 if one finished this frame.
+int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp)
+{
+    CEntity *ppResults[16];
+    int16 nOldAlpha, nAlpha;
+    int16 nNum, i;
+    bool bHitSomething = false, bFinishedTaggingThisFrame = false;
+
+    FindObjectsInRange(vecPos, fRadius, false, &nNum, 15, ppResults, true, false, false, false, false);
+
+    for (i = 0; i < nNum; i++)
+    {
+        if (CTagManager::IsTag(ppResults[i]))
+        {
+            // set first here, where Android sets it after SetAlpha: only this order keeps the original's registers
+            bHitSomething = true;
+
+            vecHitNormal = ppResults[i]->GetMatrix().GetForward();
+
+            nOldAlpha = CTagManager::GetAlpha(ppResults[i]);
+            // original bug: nAlpha is never set when bFadeUp is false (ShotInfo.cpp, the only caller here, passes true)
+            if (bFadeUp)
+                nAlpha = MIN(255, nOldAlpha + unk_8cdef0);
+
+            if (nOldAlpha < 255 && nAlpha == 255)
+                bFinishedTaggingThisFrame = true;
+
+            CTagManager::SetAlpha(ppResults[i], nAlpha);
+        }
+    }
+
+    if (bFinishedTaggingThisFrame)
+        return 2;
+    if (bHitSomething)
+        return 1;
+    return 0;
+}
+
+#ifdef NONMATCHING
+// Two instructions apart, in building the node's position for Teleport: the original stores the copied x into the
+// argument after `fstp` of y to its temporary, this has it before. Tried: a CVector local for the node's coordinates,
+// a z += 2 on it, a CPathNode pointer local, and per-axis getters, which are all further off. RemoveFallenCars has the
+// same difference at the same place.
+void CWorld::RemoveFallenPeds()
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+
+        if (pPed)
+        {
+            // Fell through the world: random peds go, the others are put back
+            if (pPed->GetPosition().z < -100.0f)
+            {
+                if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->IsPlayer())
+                {
+                    CPopulation::RemovePed(pPed);
+                }
+                else
+                {
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, 999999.9f, false,
+                                                                               false, false, false, false);
+                    if (NearestNode.IsEmpty())
+                    {
+                        pPed->GetMatrix().tz = -95.0f;
+                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                    }
+                    else
+                    {
+                        pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
+                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 2.0f),
+                                       false);
+                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// As RemoveFallenPeds: the same two instructions around building the node's position for Teleport
+void CWorld::RemoveFallenCars()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+
+        if (pVehicle)
+        {
+            // Fell through the world: the cars that matter are put back, random and parked ones go
+            if (pVehicle->GetPosition().z < -100.0f)
+            {
+                if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
+                     !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
+                    pVehicle == FindPlayerVehicle(-1, false) || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
+                {
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, 999999.9f,
+                                                                               false, false, false, false, false);
+                    if (NearestNode.IsEmpty())
+                    {
+                        pVehicle->Teleport(CVector(pVehicle->GetPosition().x, pVehicle->GetPosition().y, 0.0f), true);
+                    }
+                    else
+                    {
+                        pVehicle->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
+                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 3.0f),
+                                           true);
+                    }
+                    pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                }
+                else if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE ||
+                         pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE)
+                {
+                    Remove(pVehicle);
+                    delete pVehicle;
+                }
+            }
+        }
+    }
+}
+#endif
+
+void CWorld::UseDetonator(CEntity *pUser)
+{
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVeh;
+    Int32 i = VehiclePool.GetSize();
+    while (i--)
+    {
+        pVeh = VehiclePool.GetSlot(i);
+
+        if (pVeh)
+        {
+            if (pVeh->BombOnBoard == 3 /* remote */ && pVeh->pBombOwner == pUser)
+            {
+                pVeh->BombOnBoard = 0;
+                pVeh->DelayedExplosion = 500;
+                // the owner where Android has pUser: the same entity, and the original reads it back from the car
+                pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
+                if (pVeh->pDelayedExplosionInflictor)
+                    pVeh->pDelayedExplosionInflictor->RegisterReference(&pVeh->pDelayedExplosionInflictor);
+            }
+        }
+    }
+
+    CProjectileInfo::RemoveDetonatorProjectiles();
+}
+
+CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pException, bool bCheckBuildings,
+                                        bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                        bool bCamIgnoreCertainObjects)
+{
+    CEntity *pColEnt = NULL;
+    int32 nLeft = CMaths::Floor((Coors.x - Radius) / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor((Coors.y - Radius) / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor((Coors.x + Radius) / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor((Coors.y + Radius) / 50.0f + 60.0f);
+
+    AdvanceCurrentScanCode();
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CSector &sector = GetSector(x, y);
+            CRepeatSector &rsector = GetRepeatSector(x, y);
+
+            if (bCheckBuildings)
+            {
+                pColEnt =
+                    TestSphereAgainstSectorList(sector.GetOverlapBuildingPtrList(), Coors, Radius, pException, false);
+                if (pColEnt)
+                    return pColEnt;
+            }
+            if (bCheckVehicles)
+            {
+                pColEnt =
+                    TestSphereAgainstSectorList(rsector.GetOverlapVehiclePtrList(), Coors, Radius, pException, false);
+                if (pColEnt)
+                    return pColEnt;
+            }
+            if (bCheckPeds)
+            {
+                pColEnt = TestSphereAgainstSectorList(rsector.GetOverlapPedPtrList(), Coors, Radius, pException, false);
+                if (pColEnt)
+                    return pColEnt;
+            }
+            if (bCheckObjects)
+            {
+                pColEnt = TestSphereAgainstSectorList(rsector.GetOverlapObjectPtrList(), Coors, Radius, pException,
+                                                      bCamIgnoreCertainObjects);
+                if (pColEnt)
+                    return pColEnt;
+            }
+            if (bCheckDummies)
+            {
+                pColEnt =
+                    TestSphereAgainstSectorList(sector.GetOverlapDummyPtrList(), Coors, Radius, pException, false);
+                if (pColEnt)
+                    return pColEnt;
+            }
+        }
+    }
+
+    return pColEnt;
+}
+
+#ifdef NONMATCHING
+// Frame layout only: the original has OurColData at esp+0x64 and OurMat at 0x94, this has them the other way round, so
+// every reference to either is a disp32 where the original has a disp8 (or the reverse), 0x21 bytes in all. The code
+// is otherwise the same instruction for instruction. Changing the declaration order moves nothing.
+CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
+                                             bool bCamIgnoreCertainObjects)
+{
+    float Distance;
+    CVector Diff;
+    int32 NumCols;
+    CMatrix OurMat;
+    CColModel OurColModel;
+    CCollisionData OurColData;
+    CColSphere OurColSphere;
+
+    // The sphere as a col model of one sphere at Coors, for ProcessColModels
+    OurColModel.GetBoundSphere().m_vecCentre.x = 0.0f;
+    OurColModel.GetBoundSphere().m_vecCentre.y = 0.0f;
+    OurColModel.GetBoundSphere().m_vecCentre.z = 0.0f;
+    OurColModel.GetBoundSphere().m_fRadius = Radius;
+
+    OurColModel.m_pColData = &OurColData;
+
+    OurColModel.GetBoundBox().m_vecMin.x = -Radius;
+    OurColModel.GetBoundBox().m_vecMin.y = -Radius;
+    OurColModel.GetBoundBox().m_vecMin.z = -Radius;
+    OurColModel.GetBoundBox().m_vecMax.x = Radius;
+    OurColModel.GetBoundBox().m_vecMax.y = Radius;
+    OurColModel.GetBoundBox().m_vecMax.z = Radius;
+
+    OurColSphere.m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
+    OurColSphere.m_fRadius = Radius;
+
+    OurColData.m_nNoOfSpheres = 1;
+    OurColData.m_pSphereArray = &OurColSphere;
+
+    OurMat.SetTranslate(Coors);
+
+    CPtrNode *pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity != pException && pEntity->GetUsesCollision() &&
+                !(bCamIgnoreCertainObjects && CameraToIgnoreThisObject(pEntity)))
+            {
+                Diff = Coors - pEntity->GetBoundCentre();
+                Distance = Diff.Magnitude();
+
+                if (Distance < pEntity->GetBoundRadius() + Radius)
+                {
+                    NumCols =
+                        CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(),
+                                                     gaTempSphereColPoints, NULL, NULL, false);
+                    if (NumCols)
+                    {
+                        OurColModel.m_pColData = NULL;
+                        return pEntity;
+                    }
+
+                    // PC only: never true, as one member can't be both
+                    if (pEntity->GetIsTypeVehicle() &&
+                        ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+                        ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE &&
+                        Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance)
+                    {
+                        OurColModel.m_pColData = NULL;
+                        return pEntity;
+                    }
+                }
+            }
+        }
+    }
+
+    OurColModel.m_pColData = NULL;
+    return NULL;
+}
+#endif
+
+static UInt32 MIs[110];
+
+void CWorld::PrintCarChanges()
+{
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVeh;
+    Int32 i = VehiclePool.GetSize();
+    UInt32 MINow;
+    while (i--)
+    {
+        pVeh = VehiclePool.GetSlot(i);
+
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            MINow = pVeh->GetModelIndex();
+        else
+            MINow = 0;
+
+        if (MINow != MIs[i])
+        {
+            printf("Car ModelIndex (slot:%d) has changed from %d into %d\n", i, MIs[i], MINow);
+            MIs[i] = MINow;
+        }
+    }
+}
+
+// Empty in Android; here it walks every sector's lists
+void CWorld::TestForBuildingsOnTopOfEachOther()
+{
+    for (int32 y = 0; y < 120; y++)
+    {
+        for (int32 x = 0; x < 120; x++)
+        {
+            CSector &sector = GetSector(x, y);
+            TestForBuildingsOnTopOfEachOther(sector.GetOverlapBuildingPtrList());
+            TestForBuildingsOnTopOfEachOther(sector.GetOverlapDummyPtrList());
+        }
+    }
+}
+
+// A debug check: nothing reads the counts
+void CWorld::TestForUnusedModels()
+{
+    int32 modelCounts[20000];
+
+    for (int32 i = 0; i < 20000; i++)
+        modelCounts[i] = 0;
+
+    AdvanceCurrentScanCode();
+
+    for (int32 y = 0; y < 120; y++)
+    {
+        for (int32 x = 0; x < 120; x++)
+        {
+            CSector &sector = GetSector(x, y);
+            TestForUnusedModels(sector.GetOverlapBuildingPtrList(), modelCounts);
+            TestForUnusedModels(sector.GetOverlapDummyPtrList(), modelCounts);
+        }
+    }
+}
+
+void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int32 nPoolSize;
+    int32 loop;
+    CVector vecPos;
+    CVehicle *pVehicle;
+    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+
+    nPoolSize = pVehPool.GetSize();
+
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pVehicle = pVehPool.GetSlot(loop);
+
+        if (pVehicle)
+        {
+            // A boat the player's standing on stays
+            if (pVehicle != FindPlayerPed(-1)->m_pEntityStandingOn ||
+                pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+            {
+                vecPos = pVehicle->GetPosition();
+
+                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ &&
+                    vecPos.z <= MaxZ)
+                {
+                    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                    {
+                        if (pVehicle->pDriver)
+                        {
+                            CPopulation::RemovePed(pVehicle->pDriver);
+                            if (pVehicle->pDriver)
+                                pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                            pVehicle->pDriver = NULL;
+                        }
+
+                        for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                        {
+                            if (pVehicle->pPassengers[i])
+                            {
+                                CPed *pTempPed = pVehicle->pPassengers[i];
+                                pVehicle->RemovePassenger(pTempPed);
+                                CPopulation::RemovePed(pTempPed);
+                            }
+                        }
+
+                        if (CCarCtrl::IsThisVehicleInteresting(pVehicle))
+                            CGarages::StoreCarInNearestImpoundingGarage(pVehicle);
+
+                        CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                        Remove(pVehicle);
+                        delete pVehicle;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CWorld::ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int32 nPoolSize;
+    int32 loop;
+    CVector vecPos;
+    CPed *pPed;
+    CPedPool &pPedPool = CPools::GetPedPool();
+
+    nPoolSize = pPedPool.GetSize();
+
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pPed = pPedPool.GetSlot(loop);
+
+        if (pPed)
+        {
+            if (!pPed->IsPlayer() && pPed->CanBeDeleted())
+            {
+                vecPos = pPed->GetPosition();
+
+                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ &&
+                    vecPos.z <= MaxZ)
+                {
+                    CPopulation::RemovePed(pPed);
+                }
+            }
+        }
+    }
+}
+
+CVehicle *CWorld::FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors)
+{
+    CVehicle *pCar = NULL;
+    float ClosestDist = 9999.9f;
+
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR &&
+            pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
+            (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS))
+        {
+            float Dist = (Coors - pVehicle->GetPosition()).Magnitude2D();
+
+            if (Dist < ClosestDist)
+            {
+                float DotPr = DotProduct(AimTowardsCoors - pVehicle->GetPosition(), pVehicle->GetMatrix().GetForward());
+
+                if (DotPr > 0.0f)
+                {
+                    ClosestDist = Dist;
+                    pCar = pVehicle;
+                }
+            }
+        }
+    }
+
+    return pCar;
+}
+
+// The nearest random civilian or gang member facing AimTowardsCoors, not wandering
+CPed *CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
+{
+    CPed *pClosestPed = NULL;
+    float ClosestDist = 9999.9f;
+
+    CPedPool &PedPool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = PedPool.GetSize();
+    while (i--)
+    {
+        pPed = PedPool.GetSlot(i);
+
+        if (pPed && pPed->GetCharCreatedBy() == RANDOM_CHAR && pPed->IsAlive())
+        {
+            Int32 PedType = pPed->GetPedType();
+
+            if ((PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CIVMALE)
+            {
+                CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+
+                if (!pTaskActive || pTaskActive->GetTaskType() != CTaskTypes::TASK_COMPLEX_WANDER)
+                {
+                    float Dist = (Coors - pPed->GetPosition()).Magnitude2D();
+
+                    if (Dist < ClosestDist)
+                    {
+                        float DotPr = DotProduct(AimTowardsCoors - pPed->GetPosition(), pPed->GetMatrix().GetForward());
+
+                        if (DotPr > 0.0f)
+                        {
+                            ClosestDist = Dist;
+                            pClosestPed = pPed;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return pClosestPed;
 }
