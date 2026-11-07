@@ -1,0 +1,8 @@
+name,label
+?LinesVertexBuffer@@3PAURwD3D9Vertex@@A,unk_c3efb8
+?LittleTest@@YAXXZ,_Z10LittleTestv
+?RwIm2DRenderLine_BUGFIX@@YAHPAURwD3D9Vertex@@HHH@Z,_Z23RwIm2DRenderLine_BUGFIXP14RwOpenGLVertexiii
+?v@@3PAURxObjSpace3DVertex@@A,g_objSpace3DVertices
+_RwIm3DEnd,_Z9RwIm3DEndv
+_RwIm3DRenderLine,_Z16RwIm3DRenderLineii
+_RwIm3DTransform,_Z15RwIm3DTransformP18RxObjSpace3DVertexjP11RwMatrixTagj
