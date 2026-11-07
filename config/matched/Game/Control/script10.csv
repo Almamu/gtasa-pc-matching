@@ -1,2 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-46abc0,src/Game/Control/script10.cpp,?RemoveFromWaitingForScriptBrainArray@CTheScripts@@SAXPAVCEntity@@F@Z,matching,80,90,,,,
