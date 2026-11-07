@@ -59,7 +59,9 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
     RwRGBARealScale(_rrpCol, _rrpCol, nScale);
 }
 
-static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, RwFixed _nXEnd, RwFixed _nYStart,
+/* the original inlines this into RwImageResample, and it has no address of its own, so the draft has to as well (cl 13
+   doesn't on its own) */
+static __forceinline void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, RwFixed _nXEnd, RwFixed _nYStart,
                                      RwFixed __nYEnd, RwRGBAReal *_rrpCol)
 {
     RwReal nArea;
