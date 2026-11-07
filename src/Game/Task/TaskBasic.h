@@ -15,6 +15,17 @@ class CPed;
 class CTask;
 class IKChain_c;
 
+class CTaskSimpleNone : public CTaskSimple
+{
+public:
+    CTaskSimpleNone() {}
+    virtual ~CTaskSimpleNone() {}
+    virtual CTask *Clone() const { return new CTaskSimpleNone(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_NONE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed) { return true; }
+};
+
 class CTaskSimplePause : public CTaskSimple
 {
     CTaskTimer m_timer;

@@ -5,6 +5,7 @@
 #include "../Event/EventGroup.h"
 #include "../Task/TaskManager.h"
 
+class CEntity;
 class CPed;
 class CTaskSimpleSwim;
 
@@ -15,6 +16,20 @@ class CEventHandler
 public:
     int GetCurrentEventType() const;
 };
+
+class CInterestingEvents
+{
+public:
+    enum EType
+    {
+        EPedRevived = 11,
+        EEmergencyServicesArrived,
+        ECopKillingCriminal = 25,
+    };
+    void Add(CInterestingEvents::EType eType, CEntity *pEntity);
+};
+
+extern CInterestingEvents g_InterestingEvents;
 
 class CPedIntelligence
 {

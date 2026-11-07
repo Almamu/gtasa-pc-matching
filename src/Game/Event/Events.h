@@ -46,6 +46,18 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return false; }  // vtable 15
 };
 
+class CEventRevived : public CEvent
+{
+public:
+    CEventRevived();
+    virtual ~CEventRevived();
+    virtual int GetEventType() const { return 18; }
+    virtual int GetEventPriority() const { return 74; }
+    virtual int GetLifeTime() const { return 0; }
+    virtual CEvent *Clone() const { return new CEventRevived(); }
+    virtual bool AffectsPed(CPed *pPed) const;
+};
+
 class CEventEditableResponse : public CEvent
 {
 public:

@@ -288,7 +288,8 @@ public:
     int8 m_nCurrentWeapon;  // 0x718
     uint8 _pad719[0x17];  // 0x719: not declared yet
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x20];  // 0x734: not declared yet
+    uint8 _pad734[0x1c];  // 0x734: not declared yet
+    uint32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x37];  // 0x755: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -362,6 +363,7 @@ public:
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
+    void SetCurrentHeading(const float fCurrentHeading) { m_fCurrentHeading = fCurrentHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);
