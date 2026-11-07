@@ -1,4 +1,11 @@
 #include "GenericGameStorage.h"
+#include "SaveStructures.h"
+#include "../Control/gangwars.h"
+#include "../Control/stuntjump.h"
+#include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/player.h"
+#include "../Renderer/Streaming.h"
 #include "../Control/gamelogic.h"
 #include "../Control/setpieces.h"
 #include "../Control/shopping.h"
@@ -161,5 +168,153 @@ bool C3dMarkers::SaveUser3dMarkers()
 {
     for (int32 i = 0; i < 5; i++)
         CGenericGameStorage::SaveDataToWorkBuffer(&ms_user3dMarkers[i], sizeof(user3dMarkers));
+    return true;
+}
+
+bool CPools::Save()
+{
+    // PC saves only the ped and object pools here, and stops if the peds fail
+    if (!SavePedPool())
+        return false;
+    return SaveObjectPool();
+}
+
+bool CPools::Load()
+{
+    if (!LoadPedPool())
+        return false;
+    return LoadObjectPool();
+}
+
+bool CPlayerInfo::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CPlayerInfoSaveStructure);
+    CPlayerInfoSaveStructure PlayerInfoSaveStructure;
+
+    PlayerInfoSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&PlayerInfoSaveStructure, sizeof(CPlayerInfoSaveStructure));
+    return true;
+}
+
+bool CPlayerInfo::Load()
+{
+    int32 SizeOfSaveStructure;
+    CPlayerInfoSaveStructure PlayerInfoSaveStructure;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PlayerInfoSaveStructure, sizeof(CPlayerInfoSaveStructure));
+    PlayerInfoSaveStructure.Extract(this);
+    return true;
+}
+
+bool CStats::Save()
+{
+    // bank the kills since the last checkpoint
+    IncrementStat(TOTAL_LEGITIMATE_KILLS, GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
+    SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
+    CGenericGameStorage::SaveDataToWorkBuffer(StatTypesFloat, sizeof(StatTypesFloat));
+    CGenericGameStorage::SaveDataToWorkBuffer(StatTypesInt, sizeof(StatTypesInt));
+    CGenericGameStorage::SaveDataToWorkBuffer(PedsKilledOfThisType, sizeof(PedsKilledOfThisType));
+    CGenericGameStorage::SaveDataToWorkBuffer(LastMissionPassedName, sizeof(LastMissionPassedName));
+    PopulateFavoriteRadioStationList();
+    CGenericGameStorage::SaveDataToWorkBuffer(FavoriteRadioStationList, sizeof(FavoriteRadioStationList));
+    CGenericGameStorage::SaveDataToWorkBuffer(TimesMissionAttempted, sizeof(TimesMissionAttempted));
+    for (uint32 c = 0; c < 128; c++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&StatMessage[c].processed, 1);
+    return true;
+}
+
+bool CStats::Load()
+{
+    CGenericGameStorage::LoadDataFromWorkBuffer(StatTypesFloat, sizeof(StatTypesFloat));
+    CGenericGameStorage::LoadDataFromWorkBuffer(StatTypesInt, sizeof(StatTypesInt));
+    CGenericGameStorage::LoadDataFromWorkBuffer(PedsKilledOfThisType, sizeof(PedsKilledOfThisType));
+    CGenericGameStorage::LoadDataFromWorkBuffer(LastMissionPassedName, sizeof(LastMissionPassedName));
+    CGenericGameStorage::LoadDataFromWorkBuffer(FavoriteRadioStationList, sizeof(FavoriteRadioStationList));
+    CGenericGameStorage::LoadDataFromWorkBuffer(TimesMissionAttempted, sizeof(TimesMissionAttempted));
+    for (uint32 c = 0; c < 128; c++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&StatMessage[c].processed, 1);
+    return true;
+}
+
+bool CStreaming::Save()
+{
+    uint8 flags;
+
+    // each resource's streaming flags if it's loaded, else 0xff
+    for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
+    {
+        flags = 0xff;
+
+        if (ms_aInfoForModel[i].GetStatus() == STREAMING_LOADED)
+            flags = ms_aInfoForModel[i].GetFlags();
+        CGenericGameStorage::SaveDataToWorkBuffer(&flags, sizeof(flags));
+    }
+    return true;
+}
+
+bool CStreaming::Load()
+{
+    uint8 flags;
+
+    for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&flags, sizeof(flags));
+
+        if (ms_aInfoForModel[i].GetStatus() == STREAMING_LOADED && flags != 0xff)
+            ms_aInfoForModel[i].SetFlag(flags);
+    }
+    return true;
+}
+
+bool CGangWars::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CGangWarsSaveStructure);
+    CGangWarsSaveStructure GangWarsSaveStructure;
+
+    GangWarsSaveStructure.Construct();
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&GangWarsSaveStructure, sizeof(CGangWarsSaveStructure));
+    return true;
+}
+
+bool CGangWars::Load()
+{
+    int32 SizeOfSaveStructure;
+    CGangWarsSaveStructure GangWarsSaveStructure;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&GangWarsSaveStructure, sizeof(CGangWarsSaveStructure));
+    GangWarsSaveStructure.Extract();
+    return true;
+}
+
+bool CStuntJumpManager::Save()
+{
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_iNumJumps, 4);
+
+    for (int32 i = 0; i < 256; i++)
+    {
+        if (!mp_poolStuntJumps->GetIsFree(i))
+        {
+            CStuntJump *pStuntJump = mp_poolStuntJumps->GetSlot(i);
+            CGenericGameStorage::SaveDataToWorkBuffer(pStuntJump, sizeof(CStuntJump));
+        }
+    }
+    return true;
+}
+
+bool CStuntJumpManager::Load()
+{
+    int32 numJumps;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&numJumps, 4);
+    for (int32 i = 0; i < numJumps; i++)
+    {
+        CStuntJump *pStuntJump = mp_poolStuntJumps->New();
+        CGenericGameStorage::LoadDataFromWorkBuffer(pStuntJump, sizeof(CStuntJump));
+    }
+    m_iNumJumps = numJumps;
     return true;
 }
