@@ -6,6 +6,16 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+enum
+{
+    ENTITY_TYPE_NOTHING,
+    ENTITY_TYPE_BUILDING,
+    ENTITY_TYPE_VEHICLE,
+    ENTITY_TYPE_PED,
+    ENTITY_TYPE_OBJECT,
+    ENTITY_TYPE_DUMMY,
+};
+
 class CPhysical;
 class CRect;
 class CReference;
@@ -98,6 +108,7 @@ public:
     friend class CIplStore;
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
+    int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7

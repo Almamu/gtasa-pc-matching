@@ -28,6 +28,7 @@ class CObject : public CPhysical
 public:
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
+    static uint16 nNoTempObjects;
     uint8 _pad13d[0x3];  // 0x13d: not declared yet
     struct CObjectFlags
     {
