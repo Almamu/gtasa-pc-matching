@@ -31,6 +31,7 @@ public:
     CPlaceable();
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     void AllocateMatrix();
+    bool HasFullTransform() { return m_pMat != NULL; }
     CVector GetForward() const
     {
         if (m_pMat)

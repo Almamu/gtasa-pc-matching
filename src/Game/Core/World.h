@@ -3,6 +3,7 @@
 
 #include "dma.h"
 #include "player.h"
+#include "Sector.h"
 #include "../Maths/Vector.h"
 
 class CColPoint;
@@ -16,17 +17,27 @@ public:
                                             CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                             bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static CPlayerInfo Players[2];
+    static CSector ms_aSectors[14400];
+    static CSector &GetSector(int32 x, int32 y)
+    {
+        x = x > 0 ? x : 0;
+        x = x < 119 ? x : 119;
+        y = y > 0 ? y : 0;
+        y = y < 119 ? y : 119;
+        return ms_aSectors[x + y * 120];
+    }
     static uint16 ms_nCurrentScanCode;
     static void ClearScanCodes();
     static void AdvanceCurrentScanCode()
     {
-        if (ms_nCurrentScanCode == 0xffff)
+        // PC tests < (jae to the reset, as in the out-of-line copy at 4072e0), where Android tests ==
+        if (ms_nCurrentScanCode < 0xffff)
+            ms_nCurrentScanCode++;
+        else
         {
             ClearScanCodes();
             ms_nCurrentScanCode = 1;
         }
-        else
-            ms_nCurrentScanCode++;
     }
     static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static uint8 PlayerInFocus;
