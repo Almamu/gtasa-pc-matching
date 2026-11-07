@@ -52,6 +52,7 @@ public:
 class CStreaming
 {
 public:
+    static void RemoveModel(int32 index);
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);

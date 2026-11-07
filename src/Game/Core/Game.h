@@ -15,7 +15,7 @@ enum eLevelName
 class CGame
 {
 public:
-    static Int32 currArea;
+    static int32 currArea;
     static void TidyUpMemory(bool bMoveTextures, bool bWait);
     static void DrasticTidyUpMemory(bool bWait);
 };
