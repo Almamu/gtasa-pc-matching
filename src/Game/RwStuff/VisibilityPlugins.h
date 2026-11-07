@@ -5,6 +5,7 @@
 #include <rpworld.h>
 #include "../Core/dma.h"
 
+class CBaseModelInfo;
 class CClumpModelInfo;
 
 class CVisibilityPlugins
@@ -15,4 +16,5 @@ public:
     static void SetClumpModelInfo(RpClump *pClump, CClumpModelInfo *pModelInfo);
     static void SetAtomicRenderCallback(RpAtomic *pAtomic, RpAtomicCallBackRender renderCB);
     static void SetModelInfoIndex(RpAtomic *pAtomic, int32 index);
+    static CBaseModelInfo *GetModelInfo(RpAtomic *pAtomic);
 };

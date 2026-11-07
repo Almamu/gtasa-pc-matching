@@ -257,7 +257,8 @@ public:
     AssocGroupId m_motionAnimGroup;  // 0x4d4
     uint8 _pad4d8[0x8];  // 0x4d8: not declared yet
     CAcquaintance m_acquaintances;  // 0x4e0
-    uint8 _pad4f4[0x18];  // 0x4f4: not declared yet
+    RpClump *m_pWeaponClump;  // 0x4f4
+    uint8 _pad4f8[0x14];  // 0x4f8: not declared yet
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
