@@ -56,6 +56,7 @@ public:
     int16 m_bPedWalk;
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
+    bool8 CheckForInput();
 };
 
 // 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
@@ -137,6 +138,9 @@ public:
     }
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
+    // PC only: the names are the asm's labels
+    int32 isMenuKeyJustPressed();
+    int32 IsTabJustPressed();
     static CPad *GetPad(int32 nPadNumber);
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
     // PC's take no arguments, where Android's take two to four
@@ -154,6 +158,7 @@ public:
     Int8 MeleeAttackJustDown(bool b = false);
     static void Initialise();
     static void UpdatePads();
+    static void StopPadsShaking();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
