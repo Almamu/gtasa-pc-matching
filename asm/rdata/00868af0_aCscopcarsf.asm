@@ -158,15 +158,15 @@ extern CTaskComplexAvoidEntity__m20:near
 extern CTaskComplexAvoidEntity__m24:near
 extern CTaskComplexAvoidEntity__m28:near
 extern CTaskComplexCarDriveMission__scalar_dtor:near
-extern CTaskComplexDestroyCarArmed__clone:near
-extern CTaskComplexDestroyCarArmed__getId:near
+extern _ZNK27CTaskComplexDestroyCarArmed5CloneEv:near
+extern _ZNK27CTaskComplexDestroyCarArmed11GetTaskTypeEv:near
 extern CTaskComplexDestroyCarArmed__m18:near
 extern CTaskComplexDestroyCarArmed__m20:near
 extern CTaskComplexDestroyCarArmed__m24:near
 extern CTaskComplexDestroyCarArmed__m28:near
 extern CTaskComplexDestroyCarArmed__scalar_dtor:near
-extern CTaskComplexDestroyCar__clone:near
-extern CTaskComplexDestroyCar__getId:near
+extern _ZNK22CTaskComplexDestroyCar5CloneEv:near
+extern _ZNK22CTaskComplexDestroyCar11GetTaskTypeEv:near
 extern CTaskComplexDestroyCar__m20:near
 extern CTaskComplexDestroyCar__m24:near
 extern CTaskComplexDestroyCar__m28:near
@@ -7547,10 +7547,10 @@ dd offset _ZN22CTaskSimpleGangDriveBy10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskComplexDestroyCar:
 dd offset CTaskComplexDestroyCar__scalar_dtor
-dd offset CTaskComplexDestroyCar__clone
+dd offset _ZNK22CTaskComplexDestroyCar5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexDestroyCar__getId
+dd offset _ZNK22CTaskComplexDestroyCar11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTask_86D968__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -7573,10 +7573,10 @@ unk_86d9c0:
 db 0ECh,051h,0B8h,03Ch
 __vt__CTaskComplexDestroyCarArmed:
 dd offset CTaskComplexDestroyCarArmed__scalar_dtor
-dd offset CTaskComplexDestroyCarArmed__clone
+dd offset _ZNK27CTaskComplexDestroyCarArmed5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexDestroyCarArmed__getId
+dd offset _ZNK27CTaskComplexDestroyCarArmed11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexDestroyCarArmed__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask

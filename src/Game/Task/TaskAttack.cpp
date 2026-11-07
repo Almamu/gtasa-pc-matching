@@ -34,6 +34,19 @@
 #include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
 
+// CTaskSimpleGunControl's firing tasks (Android's eFiringTasks of TaskAttack.h): here rather than in the header while
+// TaskGoTo.cpp has a copy of its own
+enum eFiringTasks
+{
+    FTASK_AIM,
+    FTASK_FIRE_1_BURST,
+    FTASK_FIRE_1_THEN_AIM,
+    FTASK_FIRE_RANDOM_BURSTS,
+    FTASK_FIRE_CLIP,
+    FTASK_FIRE_CONTINUOUS,
+    FTASK_END,
+};
+
 CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity *pTargetEntity, CVector vecTargetPos)
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -908,6 +921,133 @@ CTask *CTaskComplexReactToAttack::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// @@A_BEGIN
+CTaskComplexDestroyCar::CTaskComplexDestroyCar(CVehicle *pTargetVehicle, uint32 nDuckingConditions, uint32 nTimeToDuck,
+                                               uint32 nPercentageDuckChance)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+bool CTaskComplexDestroyCar::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return false;
+}
+
+CTaskComplexDestroyCar::~CTaskComplexDestroyCar()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicle)
+    : CTaskComplex(),
+      m_bAbortAtLeisure(false),
+      m_bNewTarget(false),
+      m_pTargetVehicle(pTargetVehicle),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_fAttackRange(0.0f),
+      m_fArriveRange(0.0f),
+      m_nLastAttackTime(0),
+      m_pauseTimer(-1)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+    else if (iPriority == ABORT_PRIORITY_URGENT)
+    {
+        // don't stop for the target car bumping into the ped, unless it's moving slowly towards it
+        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION)
+        {
+            CEventVehicleCollision *pEventVehCol = (CEventVehicleCollision *)pEvent;
+            if (m_pTargetVehicle && pEventVehCol->GetVehicle() == m_pTargetVehicle)
+            {
+                const float minSpeed = 0.15f;
+                CVector moveSpeed = m_pTargetVehicle->m_vecMoveSpeed;
+                float m2 = moveSpeed.MagnitudeSqr();
+                if (m2 == 0.0f)
+                    return false;
+                if (m2 < minSpeed * minSpeed)
+                {
+                    moveSpeed.Normalise();
+                    CVector vDiff = pPed->GetPosition() - m_pTargetVehicle->GetPosition();
+                    if (DotProduct(moveSpeed, vDiff) > 0.0f)
+                        return false;
+                }
+            }
+        }
+        // nor for walking into it
+        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_POTENTIAL_WALK_INTO_VEHICLE)
+        {
+            CEventPotentialWalkIntoVehicle *pEventPotVehCol = (CEventPotentialWalkIntoVehicle *)pEvent;
+            if (m_pTargetVehicle && pEventPotVehCol->GetThreatVehicle() == m_pTargetVehicle)
+                return false;
+        }
+        return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, pEvent);
+    }
+    else
+    {
+        m_bAbortAtLeisure = true;
+        return false;
+    }
+}
+
+CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicle, uint32 nDuckingConditions,
+                                                         uint32 nTimeToDuck, uint32 nPercentageDuckChance)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_vecAttackerPos(0.0f, 0.0f, 0.0f),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_vecToTarget(0.0f, 0.0f, 0.0f),
+      m_fAttackRange(0.0f),
+      m_nShootTimer(0),
+      m_fArriveRange(0.0f),
+      m_nLastAttackTime(0),
+      m_fDistanceToTarget(0.0f),
+      m_fDistanceToAttackPoint(0.0f),
+      m_bUsingAttackPoint(false),
+      m_nAttackPointIndex(-1),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance)
+{
+    // the original registers the argument's address, not the member's
+    if (pTargetVehicle)
+        pTargetVehicle->RegisterReference((CEntity **)&pTargetVehicle);
+}
+
+CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+bool CTaskComplexDestroyCarArmed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return false;
+}
+
+// @@A_END
 CTaskComplexRoadRage::CTaskComplexRoadRage(CPed *pTargetPed)
     : CTaskComplex(),
       m_pTargetPed(pTargetPed)
@@ -1256,6 +1396,184 @@ CPed *CTaskComplexSeekCoverUntilTargetDead::GetCoverPed(CPed *pPed) const
     return pCoverPed;
 }
 
+// @@B_BEGIN
+CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
+{
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        return new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE:
+        return new CTaskComplexDestroyCarMelee(m_pTargetVehicle);
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
+        return new CTaskComplexDestroyCarArmed(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
+                                               m_nPercentageDuckChance);
+    case CTaskTypes::TASK_FINISHED:
+        return NULL;
+    }
+    return NULL;
+}
+
+CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
+{
+    CTask *pNewSubTask;
+    if (m_pTargetVehicle == NULL || m_pTargetVehicle->m_nHealth <= 0.0f)
+        return NULL;
+    int newTaskType = CTaskTypes::TASK_NONE;
+    if (m_bNewTarget)
+        return CreateFirstSubTask(pPed);
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE:
+        if (!pPed->GetWeapon()->IsTypeMelee())
+            newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED;
+        break;
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
+        if (pPed->GetWeapon()->m_nAmmoTotal == 0 && !pPed->IsPlayer())
+        {
+            int i;
+            for (i = 0; i < 13; i++)  // every weapon slot (CPed::m_WeaponSlots)
+            {
+                if (pPed->m_WeaponSlots[i].m_nAmmoTotal > 0)
+                {
+                    pPed->SetCurrentWeapon(i);
+                    break;
+                }
+            }
+            if (i == 13)
+            {
+                pPed->SetCurrentWeapon(0);
+                newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE;
+            }
+        }
+        break;
+    }
+    if (newTaskType != CTaskTypes::TASK_NONE && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    {
+        pNewSubTask = CreateSubTask(newTaskType, pPed);
+        return pNewSubTask;
+    }
+    return m_pSubTask;
+}
+
+void CTaskComplexDestroyCarMelee::CalculateSearchPositionAndRanges(CPed *pPed)
+{
+    m_vecTargetPos = m_pTargetVehicle->GetPosition();
+    CVector vecToTarget = pPed->GetPosition() - m_vecTargetPos;
+    m_fAttackRange = CModelInfo::GetColModel(m_pTargetVehicle->GetModelIndex()).GetBoundRadius() + 0.35f;
+    m_fArriveRange = m_fAttackRange;
+    m_fAttackAngle = CMaths::ATan2(vecToTarget.x, -vecToTarget.y);
+}
+
+CTask *CTaskComplexDestroyCarMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
+{
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
+        m_pauseTimer = -1;
+        return new CTaskSimpleFightingControl(m_pTargetVehicle, m_fAttackAngle, m_fAttackRange);
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+    {
+        {
+            CTaskSimpleStandStill task(0, false, false, 8.0f);
+            task.ProcessPed(pPed);
+        }
+        if (m_pauseTimer == -1)
+            m_pauseTimer = CTimer::GetTimeInMilliseconds();
+        return new CTaskSimplePause(100);
+    }
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        m_pauseTimer = -1;
+        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vecTargetPos, 0.25f, 0.5f, false, false);
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        m_pauseTimer = -1;
+        return new TTaskComplexSeekEntityStandard(m_pTargetVehicle, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+                                                  TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                  TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                  true, true);
+    case CTaskTypes::TASK_FINISHED:
+        m_pauseTimer = -1;
+        return NULL;
+    }
+    return NULL;
+}
+
+void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed *pPed)
+{
+    m_vecAttackerPos = pPed->GetPosition();
+    m_vecTargetPos = m_pTargetVehicle->GetPosition();
+    m_vecToTarget = m_vecTargetPos - m_vecAttackerPos;
+    m_fDistanceToTarget = m_vecToTarget.Magnitude();
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+    m_fAttackRange = pWeaponInfo->GetWeaponRange() * 0.5f;
+    m_fArriveRange = MAX(0.8f, m_fAttackRange * 0.9f);
+    m_fAttackRange *= 1.1f;
+}
+
+CTask *CTaskComplexDestroyCarArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
+{
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
+    {
+        CWeaponInfo *pWeaponInfo =
+            CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+        if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_THROW))
+            return new CTaskSimpleThrowControl(m_pTargetVehicle, NULL);
+        return new CTaskSimpleGunControl(m_pTargetVehicle, NULL, NULL, FTASK_FIRE_RANDOM_BURSTS, 5, 5000);
+    }
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        return new CTaskSimplePause(100);
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vecTargetPos,
+                                                      CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                                                      CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false,
+                                                      false);
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        return new TTaskComplexSeekEntityStandard(m_pTargetVehicle, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+                                                  TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                  TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                  true, true);
+    }
+    return NULL;
+}
+
+CTask *CTaskComplexDestroyCarArmed::ControlSubTask(CPed *pPed)
+{
+    if (m_pTargetVehicle == NULL)
+        return NULL;
+    CTask *pNewSubtask = m_pSubTask;
+    if (m_bNewTarget)
+        return CreateFirstSubTask(pPed);
+    if (m_pTargetVehicle->m_nHealth <= 0.0f)
+        pNewSubtask = NULL;
+    else
+    {
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+            CalculateSearchPositionAndRanges(pPed);
+            if (m_fDistanceToTarget < m_fDistanceToAttackPoint || m_fDistanceToTarget < m_fAttackRange ||
+                pPed->m_nPedFlags.bStayInSamePlace)
+            {
+                pPed->SetMoveState(PEDMOVE_STILL);
+                pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+            }
+            break;
+        case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+            CalculateSearchPositionAndRanges(pPed);
+            if (m_fDistanceToTarget < m_fAttackRange || pPed->m_nPedFlags.bStayInSamePlace)
+            {
+                pPed->SetMoveState(PEDMOVE_STILL);
+                pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+            }
+            break;
+        }
+    }
+    return pNewSubtask;
+}
+
+// @@B_END
 CTask *CTaskComplexRoadRage::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
     if (m_pTargetPed == NULL)
@@ -1413,6 +1731,217 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
     m_bAnimAdded = true;
 }
 
+// @@C_BEGIN
+CTask *CTaskComplexDestroyCar::CreateNextSubTask(CPed *pPed)
+{
+    CTask *p = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
+        if (pPed->GetWeapon()->IsTypeMelee())
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE, NULL);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED, NULL);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        if (pPed->m_WeaponSlots[pPed->m_nCurrentWeapon].IsTypeMelee())
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE, NULL);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED, NULL);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+        p = CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+        break;
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE:
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
+    case CTaskTypes::TASK_SIMPLE_BE_HIT:
+        p = CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+        break;
+    }
+    return p;
+}
+
+CTask *CTaskComplexDestroyCar::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask;
+    m_bNewTarget = false;
+    if (m_pTargetVehicle == NULL)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    else if (pPed->m_WeaponSlots[pPed->m_nCurrentWeapon].IsTypeMelee())
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE, NULL);
+    else
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED, NULL);
+    return pFirstSubTask;
+}
+
+CTask *CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask;
+    m_bNewTarget = false;
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
+    CalculateSearchPositionAndRanges(pPed);
+    if ((m_pTargetVehicle->GetPosition() - pPed->GetPosition()).MagnitudeSqr() > m_fArriveRange * m_fArriveRange)
+    {
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        else
+            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+    }
+    else
+    {
+        pPed->m_fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(m_vecTargetPos.x, m_vecTargetPos.y,
+                                                                        pPed->GetPosition().x, pPed->GetPosition().y);
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
+    }
+    return pFirstSubTask;
+}
+
+CTask *CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed *pPed)
+{
+    CTask *p = NULL;
+    if (m_bAbortAtLeisure)
+        return NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+    case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+        {
+            CalculateSearchPositionAndRanges(pPed);
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        }
+        else if (m_pauseTimer != -1 && CTimer::GetTimeInMilliseconds() - m_pauseTimer > 3000)
+            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);  // paused 3 s: finish
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        CalculateSearchPositionAndRanges(pPed);
+        if ((m_pTargetVehicle->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < m_fAttackRange * m_fAttackRange)
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
+        else if (!pPed->m_nPedFlags.bStayInSamePlace)
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
+}
+
+CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
+{
+    CTask *pNewSubtask = m_pSubTask;
+    if (m_bNewTarget)
+        return CreateFirstSubTask(pPed);
+    if (m_pTargetVehicle->m_nHealth <= 0.0f)
+        pNewSubtask = NULL;
+    else
+    {
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
+            CalculateSearchPositionAndRanges(pPed);
+            if ((m_pTargetVehicle->GetPosition() - pPed->GetPosition()).Magnitude() > m_fAttackRange + 0.6f)
+                pNewSubtask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+            else
+                ((CTaskSimpleFightingControl *)m_pSubTask)->SetAttackOffset(m_fAttackAngle, m_fAttackRange);
+            break;
+        case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+            CalculateSearchPositionAndRanges(pPed);
+            if ((m_pTargetVehicle->GetPosition() - pPed->GetPosition()).MagnitudeSqr() <
+                m_fAttackRange * m_fAttackRange)
+                pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
+            break;
+        }
+    }
+    return pNewSubtask;
+}
+
+CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pTargetVehicle == NULL)
+        return NULL;
+    CTask *p = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
+    case CTaskTypes::TASK_SIMPLE_THROW_CTRL:
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+        {
+            CalculateSearchPositionAndRanges(pPed);
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        }
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+        {
+            CalculateSearchPositionAndRanges(pPed);
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        }
+        else
+        {
+            CWeaponInfo *pWeaponInfo =
+                CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+            // staying put: shoot when the car is in range, else keep waiting
+            CVector vecToTarget = m_pTargetVehicle->GetPosition() - pPed->GetPosition();
+            if (vecToTarget.MagnitudeSqr() < pWeaponInfo->GetTargetRange() * pWeaponInfo->GetTargetRange())
+                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+            else
+                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
+}
+
+CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask;
+    if (m_pTargetVehicle == NULL)
+        return NULL;
+    m_bNewTarget = false;
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+    CalculateSearchPositionAndRanges(pPed);
+    if (m_fDistanceToTarget > m_fArriveRange)
+    {
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+        {
+            if (m_bUsingAttackPoint)
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+            else
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        }
+        else
+            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+    }
+    else
+    {
+        pPed->m_fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(m_vecTargetPos.x, m_vecTargetPos.y,
+                                                                        m_vecAttackerPos.x, m_vecAttackerPos.y);
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+    }
+    return pFirstSubTask;
+}
+
+// @@C_END
 CTask *CTaskComplexRoadRage::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pTargetPed == NULL)
