@@ -16,6 +16,7 @@ struct RpHAnimBlendInterpFrame
 // Defined in RpAnimBlendClump.cpp; which header declares it isn't in the DWARF (this one, unconfirmed)
 void RpAnimBlendClumpRemoveAllAssociations(RpClump *pClump);
 void RpAnimBlendClumpRemoveAssociations(RpClump *pClump, uint32 flag);
+struct AnimBlendFrameData *RpAnimBlendClumpFindFrame(RpClump *pClump, const char *pName);
 struct AnimBlendFrameData *RpAnimBlendClumpFindBone(RpClump *pClump, uint32 boneTag);
 struct AnimBlendFrameData *RpAnimBlendClumpFindFrameFromHashKey(RpClump *pClump, uint32 key);
 void RpAnimBlendAllocateData(RpClump *pClump);
@@ -23,6 +24,11 @@ void RpAnimBlendClumpInit(RpClump *pClump);
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
 class CAnimBlendAssociation;
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);
+CAnimBlendAssociation *RpAnimBlendClumpExtractAssociations(RpClump *pClump);
+void RpAnimBlendClumpGiveAssociations(RpClump *pClump, CAnimBlendAssociation *pAnims);
+CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump, uint32 flag);
+CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *pAssociation, uint32 flag);
+CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, uint32 id);
 // Defined in AnimBlendUpdate.cpp; that this header declares it is unconfirmed
 void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float timeStep, bool bOnScreen);
 RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy);

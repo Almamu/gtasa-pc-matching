@@ -26,10 +26,9 @@ which `CAESoundManager::Initialise`'s `new[]` emits. `CAudioEngine::Initialise` 
 - The asm's `wForceMood`, `wForceGangsterDialogue`, `wForceFatDialogue` and `wForceWellDressedDialogue` are
   `CAEPedSpeechAudioEntity`'s `s_nCJBasicMood`, `s_nCJGangBanging`, `s_nCJFat` and `s_nCJWellDressed`, so they were
   renamed.
-- `CAEFrontendAudioEntity`, `CAEScriptAudioEntity` and `CAECollisionAudioEntity` as declared in `src/` already have PC's
-  sizes, so `CAudioEngine` can declare its members as Android has them. It does so only under `NONMATCHING`, as with the
-  members `CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue` stops matching
-  (`docs/symptoms/2026-11-07-0421-...`).
+- A partial `CAudioEngine` layout (a pad for `m_BeatInfo`, nothing after `m_PedlessSpeechAudioEntity`) made
+  `CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue` load two globals the other way round. `main`'s complete
+  layout, which arrived in the meantime, doesn't, and that's what this uses. Why the partial one does is untested.
 - The original's `new[]` calls in this file go to `_Znaj`, where other files' `new T[n]` go to `_Znwj`. With `<new>`
   included, cl calls `operator new[]` and `delete[]` (`??_U`, `??_V`). Without it, this file's `??2` would need aliasing
   to `_Znaj` while other files alias it to `_Znwj`, and the link took one of the two and stopped matching.

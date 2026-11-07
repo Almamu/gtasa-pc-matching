@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CPlaceable__SetPositionVector:near
 extern _Pi:byte
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
@@ -24,7 +24,7 @@ extern sub_675fc0:near
 extern unk_858b38:byte
 extern unk_c18c54:byte
 extern unk_c18c60:byte
-public CTask_870338__m1C
+public _ZN21CTaskInteriorLieInBed10ProcessPedEP4CPed
 public loc_6772f9
 public loc_677322
 public loc_67733a
@@ -52,7 +52,7 @@ public loc_67767f
 public loc_677685
 public loc_67774f
 .text segment byte public use32 'CODE'
-CTask_870338__m1C:
+_ZN21CTaskInteriorLieInBed10ProcessPedEP4CPed:
 sub esp, 018h
 push ebx
 push ebp
@@ -307,7 +307,7 @@ loc_67759b:
 cmp byte ptr [esi + 024h], bl
 je short loc_6775f6
 lea ecx, [esi + 01Ch]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_6775f6
 mov ecx, dword ptr [esi + 014h]

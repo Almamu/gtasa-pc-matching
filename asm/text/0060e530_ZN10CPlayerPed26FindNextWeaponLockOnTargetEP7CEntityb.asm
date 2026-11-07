@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CObject__isTargetable:near
+extern _ZN7CObject14CanBeTargettedEv:near
 extern _ZN10CGameLogic17IsCoopGameGoingOnEv:near
 extern _ZN10CGameLogic29bPlayersCannotTargetEachotherE:byte
 extern _ZN10CPedGroups12GetPedsGroupEPK4CPed:near
@@ -285,7 +285,7 @@ mov edi, dword ptr [ecx]
 add edi, eax
 je near ptr loc_60e848
 mov ecx, edi
-call near ptr CObject__isTargetable
+call near ptr _ZN7CObject14CanBeTargettedEv
 test al, al
 je near ptr loc_60e840
 test byte ptr [edi + 0140h], 040h

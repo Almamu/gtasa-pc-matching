@@ -1,0 +1,637 @@
+#include "Object.h"
+#include "BreakObject.h"
+#include "CutsceneObject.h"
+#include "DummyObject.h"
+#include "ObjectData.h"
+#include "../Audio/AudioEngine.h"
+#include "../Collision/ColModel.h"
+#include "../Collision/ColStore.h"
+#include "../Control/pathfind.h"
+#include "../Control/script.h"
+#include "../Collision/ColPoint.h"
+#include "../Collision/ColTriangle.h"
+#include "../Core/Camera.h"
+#include "../Core/Fire.h"
+#include "../Core/TimeCycle.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Renderer/Shadows.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../Core/General.h"
+#include "../Core/ModelIndices.h"
+#include "../Core/Pools.h"
+#include "../Core/player.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Weapons/explosion.h"
+#include "../Core/PtrList.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/ropes.h"
+#include "../FrontEnd/Radar.h"
+#include "../Maths/Maths.h"
+#include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Pipes/CustomBuildingRenderer.h"
+#include "../Renderer/Streaming.h"
+#include "../Renderer/specialfx.h"
+#include "../RwStuff/TxdStore.h"
+#include "../RwStuff/handy.h"
+#include "../Vehicles/Floater.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/WaterCreatures.h"
+
+class CGarages
+{
+public:
+    static bool IsModelIndexADoor(int32 nModelIndex);
+};
+
+uint16 CObject::nNoTempObjects;
+int16 CObject::nBodyCastHealth = 1000;
+float CObject::fDistToNearestTree = 999999.9f;
+bool CObject::bArea51SamSiteDisabled;
+bool CObject::bAircraftCarrierSamSiteDisabled = true;
+
+CObject::CObject()
+{
+    m_pRelatedDummy = NULL;
+    Init();
+
+    ObjectCreatedBy = 0;
+}
+
+CObject::CObject(int32 nModelIndex, bool bCreateRW)
+{
+    m_pRelatedDummy = NULL;
+    if (bCreateRW)
+        SetModelIndex(nModelIndex);
+    else
+        SetModelIndexNoCreate(nModelIndex);
+
+    Init();
+}
+
+CObject::CObject(CDummyObject *pDummy)
+{
+    SetModelIndexNoCreate(pDummy->GetModelIndex());
+
+    if (pDummy->GetRwObject())
+        AttachToRwObject(pDummy->GetRwObject(), true);
+    else
+        SetMatrix(pDummy->GetMatrix());
+
+    pDummy->DetachFromRwObject();
+
+    Init();
+
+    SetIplIndex(pDummy->GetIplIndex());
+    SetAreaCode(pDummy->GetAreaCode());
+    m_nFlags.bRenderDamaged = pDummy->m_nFlags.bRenderDamaged;
+
+    if (m_pRwObject)
+    {
+        RpAtomic *pAtomic;
+        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
+            pAtomic = (RpAtomic *)m_pRwObject;
+        else
+            pAtomic = GetFirstAtomic((RpClump *)m_pRwObject);
+
+        if (!CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
+            m_nFlags.bLightObject = true;
+    }
+}
+
+CObject::~CObject()
+{
+    if (m_nObjectFlags.ScriptBrainStatus != 0)
+    {
+        CStreaming::SetMissionDoesntRequireScript(
+            CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
+        m_nObjectFlags.ScriptBrainStatus = 0;
+        CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
+        StreamedScriptBrainToLoad = -1;
+    }
+
+    if (m_nObjectFlags.bReferencedCollision)
+    {
+        CColModel &colModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+        CColStore::RemoveRef(colModel.GetLevel());
+    }
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_OBJECT, CPools::GetObjectPool().GetIndex(this));
+
+    if (m_nParentModelIndex != -1)
+        CModelInfo::GetModelInfo(m_nParentModelIndex)->RemoveRef();
+
+    if (m_remapTxdIndex != -1)
+        CTxdStore::RemoveRef(m_remapTxdIndex);
+
+    if (ObjectCreatedBy == TEMP_OBJECT && nNoTempObjects > 0)
+        nNoTempObjects--;
+
+    RemoveFromControlCodeList();
+
+    if (GetModelIndex() == miTraincross1)
+    {
+        CVector Pos = m_pRelatedDummy->GetPosition();
+        ThePaths.SetLinksBridgeLights(Pos.x - 12.0f, Pos.x + 12.0f, Pos.y - 12.0f, Pos.y + 12.0f, false);
+    }
+
+    if (m_pFire)
+        m_pFire->Extinguish();
+}
+
+void *CObject::operator new(size_t nSize)
+{
+    return CPools::GetObjectPool().New();
+}
+
+void *CObject::operator new(size_t nSize, int32 index)
+{
+    return CPools::GetObjectPool().New(index);
+}
+
+void CObject::operator delete(void *pVoid)
+{
+    CPools::GetObjectPool().Delete((CObject *)pVoid);
+}
+
+CObject *CObject::Create(int32 nModelIndex, bool CreateRWObject)
+{
+    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
+    CObject *pObject = new CObject(nModelIndex, false);
+    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
+
+    if (pObject == NULL)
+    {
+        TryToFreeUpTempObjects(5);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
+        pObject = new CObject(nModelIndex, false);
+    }
+
+    return pObject;
+}
+
+CObject *CObject::Create(CDummyObject *pDummy)
+{
+    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
+    CObject *pObject = new CObject(pDummy);
+    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
+
+    if (pObject == NULL)
+    {
+        TryToFreeUpTempObjects(5);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
+        pObject = new CObject(pDummy);
+    }
+
+    return pObject;
+}
+
+#ifdef NONMATCHING
+// the constant 1 is in ebx up to the end of the collision block, and the zeroes from there on (test bl, al for
+// m_hasCollisionVolumes, a xor ebx, ebx on the path that skips the block). This keeps zero in ebx all the way through
+void CObject::Init()
+{
+    m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
+    SetType(ENTITY_TYPE_OBJECT);
+    m_nCollisionDamageEffect = 0;
+    m_nStoredCollisionDamageEffect = 0;
+
+    ObjectCreatedBy = RANDOM_OBJECT;
+
+    SetIsStatic(true);
+
+    m_nObjectFlags.bIsPickUp = false;
+    m_nObjectFlags.bNoPickUpEffects = false;
+    m_nObjectFlags.bPickUpCostsMoney = false;
+    m_nObjectFlags.bPickUpOutOfStock = false;
+    m_nObjectFlags.bGlassShattered = false;
+    m_nObjectFlags.bGlassBrokenAltogether = false;
+    m_nObjectFlags.bHasExploded = false;
+    m_nObjectFlags.bParentIsACar = false;
+    m_nObjectFlags.bLampPostCollision = false;
+    m_nObjectFlags.bCanBeTargettedByPlayer = false;
+    m_nObjectFlags.bHasBeenShattered = false;
+    m_nObjectFlags.bTrainNearby = false;
+    m_nObjectFlags.bHasBeenPhotographed = false;
+    m_nObjectFlags.bIsStealable = false;
+    m_nObjectFlags.bWasDoorLocked = false;
+    m_nObjectFlags.bDoorOpenedEnough = false;
+    m_nObjectFlags.bReferencedCollision = false;
+    m_nObjectFlags.bScaled = false;
+    m_nObjectFlags.bWinchCanPickMeUp = true;
+    m_nObjectFlags.bLandedOnMovingCol = false;
+    m_nObjectFlags.ScriptBrainStatus = 0;
+    m_nObjectFlags.bFadeOut = false;
+    m_nObjectFlags.bCalculateLighting = false;
+    m_nObjectFlags.bEnableDisabledAttractors = false;
+    m_nObjectFlags.bDoPreRenderButDontRender = false;
+
+    if (m_nModelIndex != -1)
+    {
+        CObjectData::SetObjectData(m_nModelIndex, *this);
+
+        CColModel &colModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+        if (colModel.m_hasCollisionVolumes)
+        {
+            CColStore::AddRef(colModel.GetLevel());
+            m_nObjectFlags.bReferencedCollision = true;
+        }
+
+        CAtomicModelInfo *pAtomicModelInfo = CModelInfo::GetModelInfo(m_nModelIndex)->AsAtomicModelInfoPtr();
+        if (pAtomicModelInfo && pAtomicModelInfo->GetIsAnyTree() && !m_nPhysicalFlags.bInfiniteMass)
+        {
+            m_vecCOM.z =
+                colModel.GetBoundBoxMin().z + (colModel.GetBoundBoxMax().z - colModel.GetBoundBoxMin().z) * 0.2f;
+        }
+    }
+    else
+    {
+        m_nObjectFlags.bReferencedCollision = false;
+    }
+
+    if (m_nPhysicalFlags.bDoorPhysics)
+    {
+        CColModel &colModel = GetColModel();
+        if (colModel.m_pColData)
+            colModel.m_pColData->m_nNoOfSpheres = 0;
+    }
+
+    m_fHealth = 1000.0f;
+    m_fOriginalAngle = -1001.0f;
+    m_nEndOfLifeTime = 0;
+
+    ObjectMessage = 0;
+    ObjectMessageAmount = 0;
+    m_colour1 = m_colour2 = 0;
+    m_nParentModelIndex = -1;
+    m_Garage = -1;
+    LastDamagedWeaponType = -1;
+
+    m_pFire = NULL;
+
+    if (m_nModelIndex == MI_BUOY)
+        m_nPhysicalFlags.bForceFullWaterCheck = true;
+
+    if (m_nModelIndex != -1 && CModelInfo::GetModelInfo(m_nModelIndex)->GetModelType() == MI_TYPE_WEAPON)
+        m_nFlags.bLightObject = true;
+
+    if (m_nModelIndex == MI_TRAFFICLIGHTS_MIAMI || m_nModelIndex == miMlamppost ||
+        m_nModelIndex == miLamppost1 || m_nModelIndex == miLamppost2 ||
+        m_nModelIndex == miLamppost3 || m_nModelIndex == miDoublestreetlight1 ||
+        m_nModelIndex == MI_TRAFFICLIGHTS_TWOVERTICAL || m_nModelIndex == MI_TRAFFICLIGHTS_VEGAS)
+    {
+        m_nObjectFlags.bLampPostCollision = true;
+    }
+    else if (m_nModelIndex != -1 && CModelInfo::GetModelInfo(m_nModelIndex)->AsAtomicModelInfoPtr() &&
+             CModelInfo::GetModelInfo(m_nModelIndex)->AsAtomicModelInfoPtr()->GetIsAnyTree())
+    {
+        m_nObjectFlags.bLampPostCollision = true;
+    }
+    else
+    {
+        m_nObjectFlags.bLampPostCollision = false;
+    }
+
+    SetAreaCode(13);
+    m_nObjectFlags.bCanBeTargettedByPlayer = false;
+    SetNeverGoStatic(false);
+
+    m_remapTxdIndex = -1;
+    m_pRemapTexture = NULL;
+
+    m_pControlListNode = NULL;
+    if (m_nModelIndex == MI_SAMSITE || m_nModelIndex == MI_SAMSITE2 || m_nModelIndex == MI_TRAINCROSSING ||
+        m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 || m_nModelIndex == miTwrCraneM02 ||
+        m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex) == true)
+    {
+        AddToControlCodeList();
+    }
+
+    m_burnTimer = 0;
+    m_fScale = 1.0f;
+
+    m_storedCollisionLighting = 0x48;
+
+    StreamedScriptBrainToLoad = -1;
+}
+#endif
+
+void CObject::CreateRwObject()
+{
+    CEntity::CreateRwObject();
+}
+
+Bool8 CObject::CanBeDeleted()
+{
+    switch (ObjectCreatedBy)
+    {
+    case RANDOM_OBJECT:
+        return true;
+    case MISSION_OBJECT:
+        return false;
+    case TEMP_OBJECT:
+        return true;
+    case CUTSCENE_OBJECT:
+        return false;
+    case GAME_OBJECT:
+        return false;
+    case MISSION_BRAIN_OBJECT:
+        return false;
+    }
+
+    return true;
+}
+
+void CObject::SetRelatedDummy(CDummyObject *pDummy)
+{
+    m_pRelatedDummy = pDummy;
+    pDummy->RegisterReference((CEntity **)&m_pRelatedDummy);
+}
+
+void CObject::GetLightingFromCollisionBelow()
+{
+    CColPoint TestColPoint;
+    CEntity *pTestEntity;
+
+    if (CWorld::ProcessVerticalLine(GetPosition(), -1000.0f, TestColPoint, pTestEntity, true, false, false, false, true,
+                                    false, NULL))
+    {
+        m_storedCollisionLighting = TestColPoint.GetLightingB();
+    }
+}
+
+void CObject::SetIsStatic(bool bIsStatic)
+{
+    CEntity::SetIsStatic(bIsStatic);
+
+    if (!bIsStatic && m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle < -1000.0f)
+        m_fOriginalAngle = GetHeading();
+
+    m_nPhysicalFlags.bDoorHitEndStop = false;
+}
+
+
+void CObject::SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle)
+{
+    CVector TempForward = CrossProduct(CVector(0.0f, 0.0f, 1.0f), pMatr->GetRight());
+    CVector Forward = CVector(0.0f, 0.0f, 1.0f) * CMaths::Sin(Angle) + TempForward * CMaths::Cos(Angle);
+    CVector TempUp = CrossProduct(pMatr->GetRight(), Forward);
+
+    pMatr->xz = TempUp.x;
+    pMatr->yz = TempUp.y;
+    pMatr->zz = TempUp.z;
+    pMatr->xy = Forward.x;
+    pMatr->yy = Forward.y;
+    pMatr->zy = Forward.z;
+}
+
+bool8 CObject::TryToExplode()
+{
+    if (m_pObjectInfo->m_causesExplosion && !m_nObjectFlags.bHasExploded)
+    {
+        m_nObjectFlags.bHasExploded = true;
+        Explode();
+        return true;
+    }
+
+    return false;
+}
+
+void CObject::SetObjectTargettable(Bool8 bTargettable)
+{
+    m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
+}
+
+#ifdef NONMATCHING
+// the original ends in shr eax, 9; and al, 1, and this has and eax, 1. bool, char and Bool8 all give and eax, 1
+Bool8 CObject::CanBeTargetted()
+{
+    return m_nObjectFlags.bCanBeTargettedByPlayer;
+}
+#endif
+
+void CObject::RefModelInfo(int32 nModelIdx)
+{
+    m_nParentModelIndex = nModelIdx;
+    CModelInfo::GetModelInfo(nModelIdx)->AddRef();
+}
+
+void CObject::SetRemapTexture(RwTexture *pTexture, int32 txdIndex)
+{
+    m_pRemapTexture = pTexture;
+    m_remapTxdIndex = txdIndex;
+    if (txdIndex != -1)
+        CTxdStore::AddRef(txdIndex);
+}
+
+void CObject::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+{
+    CWorld::Remove(this);
+    SetPosition(NewCoors);
+    UpdateRwMatrix();
+    UpdateRwFrame();
+    CWorld::Add(this);
+}
+
+void CObject::TryToFreeUpTempObjects(int32 num)
+{
+    CObject *pObj;
+    CObjectPool &pObjPool = CPools::GetObjectPool();
+    int32 i = pObjPool.GetSize();
+
+    while (i)
+    {
+        i--;
+        if (num <= 0)
+            return;
+
+        pObj = pObjPool.GetSlot(i);
+        if (pObj && pObj->ObjectCreatedBy == TEMP_OBJECT && !pObj->IsVisible())
+        {
+            CWorld::Remove(pObj);
+            delete pObj;
+            num--;
+        }
+    }
+}
+
+void CObject::DeleteAllTempObjects()
+{
+    CObjectPool &pool = CPools::GetObjectPool();
+    int32 size = pool.GetSize();
+
+    for (int32 i = 0; i < size; i++)
+    {
+        CObject *pObject = pool.GetSlot(i);
+        if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT)
+        {
+            CWorld::Remove(pObject);
+            delete pObject;
+        }
+    }
+}
+
+void CObject::DeleteAllMissionObjects()
+{
+    CObjectPool &pool = CPools::GetObjectPool();
+    int32 size = pool.GetSize();
+
+    for (int32 i = 0; i < size; i++)
+    {
+        CObject *pObject = pool.GetSlot(i);
+        if (pObject && (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == 6))
+        {
+            CWorld::Remove(pObject);
+            delete pObject;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// the x term's two GetPosition()s are in ebp and ebx, the other way round from the original's, and nothing else differs
+void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
+{
+    CObjectPool &pool = CPools::GetObjectPool();
+    int32 size = pool.GetSize();
+
+    for (int32 i = 0; i < size; i++)
+    {
+        CObject *pObject = pool.GetSlot(i);
+        if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT)
+        {
+            float fDistSqr = (Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
+                             (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
+                             (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z);
+
+            if (fDistSqr < Radius * Radius)
+            {
+                CWorld::Remove(pObject);
+                delete pObject;
+            }
+        }
+    }
+}
+#endif
+
+float CObject::GetRopeHeight()
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    return CRopes::aRopes[RopeIndex].m_fWinchHeight;
+}
+
+void CObject::SetRopeHeight(float Val)
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
+}
+
+CPhysical *CObject::GetObjectCarriedWithRope()
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
+}
+
+void CObject::ReleaseObjectCarriedWithRope()
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
+}
+
+void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
+    CRopes::aRopes[RopeIndex].m_pWinchCarriedObject = pTarget;
+    pTarget->RegisterReference((CEntity **)&CRopes::aRopes[RopeIndex].m_pWinchCarriedObject);
+
+    CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetPosition(
+        CRopes::aRopes[RopeIndex].m_pWinchCarriedObject->GetMatrix() *
+        CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pTarget)));
+    CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetUsesCollision(false);
+}
+
+void CObject::AddToControlCodeList()
+{
+    m_pControlListNode = new CPtrNodeDoubleLink(this);
+    m_pControlListNode->Add(CWorld::ms_listObjectsWithControlCode);
+}
+
+void CObject::RemoveFromControlCodeList()
+{
+    if (m_pControlListNode)
+    {
+        m_pControlListNode->Remove(CWorld::ms_listObjectsWithControlCode);
+        delete m_pControlListNode;
+        m_pControlListNode = NULL;
+    }
+}
+
+bool CObject::CanBeUsedToTakeCoverBehind()
+{
+    if (ObjectCreatedBy == MISSION_OBJECT)
+        return false;
+
+    if (GetModelIndex() == miFireHydrant)
+        return true;
+
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(GetModelIndex());
+    if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetDoesNotProvideCover())
+        return false;
+
+    float fHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z -
+                    CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z;
+
+    if (fHeight < 1.25f && fHeight > 0.75f && GetMatrix().zz > 0.9f)
+        return true;
+
+    return false;
+}
+
+void CObject::ResetDoorAngle()
+{
+    if (!m_nPhysicalFlags.bDoorPhysics || m_fOriginalAngle <= -1000.0f)
+        return;
+
+    SetHeading(m_fOriginalAngle);
+    SetIsStatic(true);
+    m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+    UpdateRwMatrix();
+    UpdateRwFrame();
+}
+
+void CObject::LockDoor()
+{
+    m_nPhysicalFlags.bInfiniteMass = true;
+    m_nPhysicalFlags.bInfiniteMassFixed = true;
+    m_nObjectFlags.bDoorOpenedEnough = false;
+    ResetDoorAngle();
+}
+
+bool IsObjectPointerValid(CObject *pObject)
+{
+    if (!CPools::GetObjectPool().IsValidPtr(pObject))
+        return false;
+
+    if (!pObject->m_nFlags.bIsBIGBuilding)
+        return pObject->m_listEntryInfo.GetHeadPtr();
+
+    return true;
+}
+
+bool IsObjectPointerValid_NotInWorld(CObject *pObject)
+{
+    return CPools::GetObjectPool().IsValidPtr(pObject);
+}

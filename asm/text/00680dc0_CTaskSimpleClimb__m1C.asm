@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPlaceable__SetPositionVector:near
 extern CVector__Magnitude:near
 extern CVector__Scale:near
@@ -828,7 +828,7 @@ mov dword ptr [edi + 055Ch], ecx
 push 0
 mov ecx, edi
 mov dword ptr [edi + 0558h], edx
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 xor al, al
 jmp short loc_68164e
 loc_681639:

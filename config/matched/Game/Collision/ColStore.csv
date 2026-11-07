@@ -1,0 +1,11 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+410390,src/Game/Collision/ColStore.cpp,?FindColSlot@CColStore@@SAHPBD@Z,matching,16,90,,,,
+4103a0,src/Game/Collision/ColStore.cpp,?AddCollisionNeededAtPosn@CColStore@@SAXABVCVector@@@Z,matching,48,90,,,,
+4103d0,src/Game/Collision/ColStore.cpp,?SetIfCollisionIsRequired@@YAXABVCVector2D@@PAX@Z,matching,80,90,,,,
+410420,src/Game/Collision/ColStore.cpp,?SetIfInteriorCollisionIsRequired@@YAXABVCVector2D@@PAX@Z,matching,80,90,,,,
+410690,src/Game/Collision/ColStore.cpp,?LoadCol@CColStore@@SAXHPBD@Z,matching,64,90,,,,
+410c00,src/Game/Collision/ColStore.cpp,?RequestCollision@CColStore@@SAXABVCVector@@H@Z,matching,224,90,,,,
+410e00,src/Game/Collision/ColStore.cpp,?RemoveAllCollision@CColStore@@SAXXZ,matching,96,90,,,,
+410ec0,src/Game/Collision/ColStore.cpp,?BoundingBoxesPostProcess@CColStore@@SAXXZ,matching,192,90,,,,
+4113d0,src/Game/Collision/ColStore.cpp,?LoadAllBoundingBoxes@CColStore@@SAXXZ,matching,32,90,,,,
+4113f0,src/Game/Collision/ColStore.cpp,?Initialise@CColStore@@SAXXZ,matching,224,90,837190,32,90,837190

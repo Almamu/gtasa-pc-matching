@@ -1,4 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5b1980,src/Game/Objects/CutsceneObject.cpp,?SetVelocityPtr@CAnimBlendClumpData@@QAEXPAM@Z,matching,16,90,,,,
+5b1990,src/Game/Objects/CutsceneObject.cpp,?SetExtract3dVelocity@CAnimBlendClumpData@@QAEX_N@Z,matching,32,90,,,,
+5b19b0,src/Game/Objects/CutsceneObject.cpp,?SetIsBackfaceCulled@CEntity@@QAEX_N@Z,matching,32,90,,,,
 5b19d0,src/Game/Objects/CutsceneObject.cpp,??0CCutsceneObject@@QAE@XZ,matching,176,90,83d470,32,cc,83d470
 5b1a80,src/Game/Objects/CutsceneObject.cpp,??1CCutsceneObject@@UAE@XZ,matching,16,90,,,,
 5b1a90,src/Game/Objects/CutsceneObject.cpp,?ForceVehiclePipeOnAtomicCB@@YAPAURpAtomic@@PAU1@PAX@Z,matching,32,90,,,,

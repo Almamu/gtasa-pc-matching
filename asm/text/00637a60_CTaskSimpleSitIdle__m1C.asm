@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPlaceable__getRightVector:near
+extern _ZNK10CPlaceable8GetRightEv:near
 extern CPlaceable__getTopVector:near
 extern _ZN16IKChainManager_c11AbortLookAtEP4CPedi:near
 extern _ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih:near
@@ -193,7 +193,7 @@ fmul dword ptr ds:[unk_858c7c]
 fmul dword ptr ds:[unk_859000]
 fsub dword ptr ds:[unk_858b90]
 fstp dword ptr [esp + 030h]
-call near ptr CPlaceable__getRightVector
+call near ptr _ZNK10CPlaceable8GetRightEv
 fld dword ptr [esp + 02Ch]
 push 0
 fmul dword ptr [eax]

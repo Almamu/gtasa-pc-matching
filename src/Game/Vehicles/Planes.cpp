@@ -1,0 +1,743 @@
+#include <new>
+#include "Planes.h"
+#include "Heli.h"
+#include "../Collision/ColBox.h"
+#include "../Collision/ColSphere.h"
+#include "../Collision/Collision.h"
+#include "../Control/carctrl.h"
+#include "../Control/darkel.h"
+#include "../Core/Camera.h"
+#include "../Core/Fire.h"
+#include "../Core/General.h"
+#include "../Core/Pad.h"
+#include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
+#include "../Maths/Vector2D.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
+#include "../Weapons/explosion.h"
+
+bool CPlane::GenPlane_Active = true;
+int16 CPlane::HARRIER_NOZZLE_ROTATE_LIMIT = 5000;
+
+Int32 CPlane::GenPlane_Status;
+Int32 CPlane::GenPlane_ModelIndex;
+UInt32 CPlane::GenPlane_LastTimeGenerated;
+
+// this file's constants, in .rdata in the order they're read: literals in Android, and cl doesn't fold these
+static const float unk_871900 = 1000.0f;
+static const float unk_871a78 = 1118.0f;
+static const float unk_871a7c = 541.0f;
+static const float unk_871a80 = -1122.0f;
+static const float unk_871a84 = -1668.0f;
+static const float unk_871a88 = 2200.0f;
+static const float unk_871a8c = 1300.0f;
+static const float unk_871a90 = -2626.0f;
+static const float unk_871a94 = -2743.0f;
+static const float unk_871a98 = -675.0f;
+static const float unk_871a9c = -1073.0f;
+static const float unk_871aa0 = 659.0f;
+static const float unk_871aa4 = -1836.0f;
+static const float unk_871aa8 = -1237.0f;
+static const float unk_871aac = 1522.0f;
+
+CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
+    : CAutomobile(nModelIndex, CreatedBy, true)
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+
+    m_vehicleType = VEHICLE_TYPE_PLANE;
+
+    m_fYawControl = 0.0f;
+    m_fPitchControl = 0.0f;
+    m_fRollControl = 0.0f;
+    m_fThrottleControl = 0.0f;
+    m_fScriptThrottleControl = 1.0f;
+
+    m_fEngineSpeed = 0.0f;
+    m_fPropellerAngle = 0.0f;
+    m_fLGearAngle = 0.0f;
+    m_nStallCounter = 0;
+
+    m_TakeOffDirection = 0.0f;
+    m_FlightDirection = 0.0f;
+    m_FlightDirectionAvoidingTerrain = 0.0f;
+    m_LowestFlightHeight = 15.0f;
+    m_DesiredHeight = 25.0f;
+    m_MinHeightAboveTerrain = 20.0f;
+
+    m_OldTilt = 0.0f;
+    m_OnGroundTimer = 0;
+    m_fPreviousRoll = 0.0f;
+
+    if (GetModelIndex() != 539)
+        m_nPhysicalFlags.bFlyer = true;
+
+    ExtendedRemovalRange = 255;
+    m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+    m_nVehicleFlags.bIsBig = true;
+
+    if (nModelIndex == 520 || nModelIndex == 476 || nModelIndex == 512)
+    {
+        Damage.SetDoorStatus((eDoors)2, 0);
+        Door[2].Init(PI * 0.6f, 0.0f, 3, 1, 16);
+    }
+    else if (nModelIndex == 519)
+    {
+        Damage.SetDoorStatus((eDoors)2, 0);
+        Door[2].Init(-PI * 0.75f, 0.0f, 2, 1, 16);
+        RwObject *pRwObject = GetFirstObject(m_aCarNodes[5]);
+        pRwObject->flags = 0;
+    }
+    else if (nModelIndex == 553)
+    {
+        Damage.SetDoorStatus((eDoors)2, 0);
+        Door[2].Init(-PI * 0.4f, 0.0f, 4, 2, 16);
+    }
+    else if (nModelIndex == 539)
+    {
+        if (BouncingPanels[0].GetCompIndex() == -1)
+            BouncingPanels[0].SetPanel(21, 1, -0.25f);
+    }
+    else if (nModelIndex == 513)
+    {
+        Damage.SetDoorStatus((eDoors)2, 0);
+        Door[2].Init(PI * 0.6f, 0.0f, 3, 1, 16);
+        RwObject *pRwObject = GetFirstObject(m_aCarNodes[7]);
+        pRwObject->flags = 0;
+        pRwObject = GetFirstObject(m_aCarNodes[4]);
+        pRwObject->flags = 0;
+    }
+
+    for (int i = 0; i < 4; i++)
+    {
+        CVector posn1, posn2;
+        pModelInfo->GetWheelPosn(i, posn1, false);
+        pModelInfo->GetWheelPosn(i, posn2, true);
+        m_aWheelSuspensionHeights[i] = m_aWheelSuspensionHeights[i] - posn1.z + posn2.z;
+    }
+
+    m_nDamageControlWaveCounter = 0;
+    m_GunflashFxPtrs = NULL;
+    m_FiringRateMultiplier = 16;
+    m_FireMissilePressedTime = 0;
+    m_pLastMissileTarget = NULL;
+
+    for (int32 i = 0; i < 4; i++)
+        m_fxSysNozzle[i] = NULL;
+    m_fxSysFire = NULL;
+
+    if (GetModelIndex() == 520)
+        m_nSuspensionHydraulics = HARRIER_NOZZLE_ROTATE_LIMIT;
+
+    m_fxActive = false;
+}
+
+CPlane::~CPlane()
+{
+    if (m_GunflashFxPtrs)
+    {
+        for (int i = 0; i < GetPlaneNumGuns(); i++)
+        {
+            if (m_GunflashFxPtrs[i])
+            {
+                m_GunflashFxPtrs[i]->Kill();
+                g_fxMan.DestroyFxSystem(m_GunflashFxPtrs[i]);
+            }
+        }
+
+        delete[] m_GunflashFxPtrs;
+        m_GunflashFxPtrs = NULL;
+    }
+
+    for (int32 i = 0; i < 4; i++)
+    {
+        if (m_fxSysNozzle[i])
+        {
+            m_fxSysNozzle[i]->Kill();
+            m_fxSysNozzle[i] = NULL;
+        }
+    }
+
+    if (m_fxSysFire)
+    {
+        m_fxSysFire->Kill();
+        m_fxSysFire = NULL;
+    }
+
+    m_VehicleAudioEntity.Terminate();
+}
+
+void CPlane::ProcessControl()
+{
+    if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == 512 || GetModelIndex() == 513))
+    {
+        int32 playerId = 0;
+        if (pDriver && pDriver->GetPedType() == 1)
+            playerId = 1;
+        CPad *pPad = CPad::GetPad(playerId);
+
+        if (pPad->ShockButtonRJustDown())
+            m_fxActive = !m_fxActive;
+    }
+
+    if (m_fxActive)
+    {
+        if (!m_nVehicleFlags.bEngineOn || m_nVehicleFlags.bIsDrowning || pDriver == NULL)
+            m_fxActive = false;
+    }
+
+    if (GetModelIndex() == 460)
+    {
+        for (int i = 0; i < 4; i++)
+            Damage.SetWheelStatus(i, 2);
+    }
+
+    CAutomobile::ProcessControl();
+
+    if (m_nStallCounter > 0)
+    {
+        m_VehicleAudioEntity.m_nStallCounter = m_nStallCounter;
+        m_nStallCounter = 0;
+    }
+    else
+        m_VehicleAudioEntity.m_nStallCounter = m_nStallCounter;
+
+    ProcessWeapons();
+
+    if (GetModelIndex() == 539)
+    {
+        for (int i = 0; i < 4; i++)
+            m_aWheelState[i] = 0;
+    }
+
+    if (m_fxSysFire)
+    {
+        m_fireTime += (int32)(-1000.0f * (CTimer::GetTimeStep() * 0.02f));
+
+        RwMatrix fireMat;
+        m_fxSysFire->GetCompositeMatrix(&fireMat);
+        RwV3d *pFirePos = &fireMat.pos;
+
+        CVector vel = -m_vecMoveSpeed * 5.0f;
+
+        FxPrtMult_c fxMults(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, 0.1f);
+        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.05f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+        if (m_fireTime <= 0 || m_nVehicleFlags.bIsDrowning)
+        {
+            m_fxSysFire->Kill();
+            m_fxSysFire = NULL;
+        }
+    }
+}
+
+float PLANE_DAMAGE_THRESHHOLD = 500.0f;
+float PLANE_DAMAGE_SCALE_MASS = 10000.0f;
+float PLANE_DAMAGE_DESTROY_THRESHHOLD = 5000.0f;
+
+void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
+                           CVector *pVecDamageNormal, eWeaponType weaponType)
+{
+    bool bDamageDone;
+    bool bExplosion = false;
+    float fAffectHealthMult = 0.333f;
+    float fDamageThreshhold = PLANE_DAMAGE_THRESHHOLD;
+    float fDestroyThreshhold = PLANE_DAMAGE_DESTROY_THRESHHOLD;
+
+    if (GetModelIndex() == 539)
+    {
+        CAutomobile::VehicleDamage(fImpulse, nPieceType, pDamageEntity, pVecDamagePos, pVecDamageNormal, weaponType);
+        return;
+    }
+
+    if (!m_nVehicleFlags.bCanBeDamaged)
+        return;
+
+    if (GetStatus() != STATUS_PLAYER && m_nPhysicalFlags.bOnlyDamagedByPlayer &&
+        GetDamageEntity() != FindPlayerPed(-1) && GetDamageEntity() != FindPlayerVehicle(-1, false))
+        return;
+
+    if (fImpulse == 0.0f)
+    {
+        fImpulse = GetDamageImpulseMagnitude();
+        fAffectHealthMult = 1.0f;
+        fDamageThreshhold *= CMaths::Max(1.0f, m_fMass / PLANE_DAMAGE_SCALE_MASS);
+        fDestroyThreshhold *= m_fMass / PLANE_DAMAGE_SCALE_MASS;
+
+        pVecDamagePos = &m_vecDamagePos;
+        // FAKEMATCH (#885): Android reads it twice at the test, and this keeps bExplosion in a register
+        CEntity *pEntity = GetDamageEntity();
+
+        if (fImpulse <= 0.0f)
+            return;
+
+        if (m_nPhysicalFlags.bNotDamagedByCollisions)
+            return;
+
+        if (pEntity && pEntity->GetIsTypePed())
+            return;
+    }
+    else
+    {
+        bool8 bIgnore = false;
+        if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
+            return;
+
+        if (weaponType == 19 || weaponType == 20 || weaponType == 21 || weaponType == 51)
+        {
+            bExplosion = true;
+            fImpulse = 0.0f;
+        }
+        else
+        {
+            return;
+        }
+    }
+
+    float fOldHealth = m_nHealth;
+    float fHealthImpulse = fImpulse * pHandling->fCollisionDamageMultiplier;
+
+    if (this == FindPlayerVehicle(-1, false))
+    {
+        if (!m_nVehicleFlags.bTakeLessDamage)
+            m_nHealth -= fHealthImpulse / 2.0f;
+        else
+            m_nHealth -= fHealthImpulse / 6.0f;
+    }
+    else if (!m_nVehicleFlags.bTakeLessDamage)
+    {
+        if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+            m_nHealth -= fHealthImpulse / 1.5f;
+        else
+            m_nHealth -= fHealthImpulse / 4.0f;
+    }
+    else
+    {
+        m_nHealth -= fHealthImpulse / 12.0f;
+    }
+
+    if (m_nHealth <= 0.0f && fOldHealth > 0.0f)
+        m_nHealth = 1.0f;
+
+    if (fImpulse > fDestroyThreshhold || (m_nHealth <= 1.0f && fOldHealth > 0.0f))
+    {
+        BlowUpCar(this, false);
+        return;
+    }
+
+    if ((fImpulse > fDamageThreshhold || bExplosion) && GetStatus() != STATUS_WRECKED && m_fMass > 1000.0f)
+    {
+        CVector vecDamageLocal = *pVecDamagePos - GetPosition();
+        vecDamageLocal = Multiply3x3(vecDamageLocal, GetMatrix());
+        CVector vecComponentPos;
+        float fComponentDist;
+        float fClosestDist = 1000.0f;
+        int nClosestComponent = -1;
+        for (int i = 12; i < 25; i++)
+        {
+            if (m_aCarNodes[i])
+            {
+                vecComponentPos = CVector(RwFrameGetMatrix(m_aCarNodes[i])->pos);
+                fComponentDist = (vecComponentPos - vecDamageLocal).MagnitudeSqr();
+                if (fComponentDist < fClosestDist * fClosestDist)
+                {
+                    fClosestDist = CMaths::Sqrt(fComponentDist);
+                    nClosestComponent = i;
+                }
+            }
+        }
+
+        if (nClosestComponent > -1)
+        {
+            if (nClosestComponent == 16 && CGeneral::GetRandomNumber() & 1)
+            {
+                if (m_aCarNodes[17] && CGeneral::GetRandomNumber() & 1)
+                    nClosestComponent = 17;
+                else if (m_aCarNodes[18])
+                    nClosestComponent = 18;
+            }
+
+            if (Damage.ProgressAeroplaneDamage(nClosestComponent))
+            {
+                if (Damage.GetAeroplaneCompStatus(nClosestComponent) == 1 && nClosestComponent >= 16 &&
+                    nClosestComponent <= 22)
+                {
+                    // the original walks four panels: the fourth reads past BouncingPanels into ChassisDoor
+                    for (int i = 0; i <= 3; i++)
+                    {
+                        if (BouncingPanels[i].GetCompIndex() == -1)
+                        {
+                            BouncingPanels[i].SetPanel(nClosestComponent, 0, -0.02f);
+                            break;
+                        }
+                        else if (BouncingPanels[i].GetCompIndex() == nClosestComponent)
+                        {
+                            break;
+                        }
+                    }
+                }
+                else if (Damage.GetAeroplaneCompStatus(nClosestComponent) == 2)
+                {
+                    SetComponentVisibility(m_aCarNodes[nClosestComponent], 2);
+                }
+            }
+
+            dmgDrawCarCollidingParticles(*pVecDamagePos, fAffectHealthMult * fImpulse, weaponType);
+
+            vecComponentPos = CVector(RwFrameGetMatrix(m_aCarNodes[nClosestComponent])->pos);
+
+            if (m_fxSysFire)
+            {
+                m_fxSysFire->Kill();
+                m_fxSysFire = NULL;
+            }
+
+            RwMatrix *pParentMat = GetRwMatrix();
+            if (pParentMat)
+            {
+                m_fxSysFire = g_fxMan.CreateFxSystem("fire_med", &vecComponentPos, pParentMat, false);
+
+                if (m_fxSysFire)
+                {
+                    m_fxSysFire->Play();
+                    RwV3d velAdd = -m_vecMoveSpeed * 5.0f;
+                    m_fxSysFire->SetVelAdd(&velAdd);
+                    m_fxSysFire->SetLocalParticles(true);
+                    m_fireTime = CGeneral::GetRandomNumberInRange(2000, 4000);
+                }
+            }
+        }
+    }
+}
+
+void CPlane::Render()
+{
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+
+    CVehicle::Render();
+}
+
+void CPlane::IsAlreadyFlying()
+{
+    m_OnGroundTimer = CTimer::GetTimeInMilliseconds() - 20000;
+}
+
+void CPlane::Fix()
+{
+    Damage.ResetDamageStatus();
+
+    if (pHandling->mFlags & 0x100)
+    {
+        Damage.SetDoorStatus((eDoors)2, 4);
+        Damage.SetDoorStatus((eDoors)3, 4);
+        Damage.SetDoorStatus((eDoors)4, 4);
+        Damage.SetDoorStatus((eDoors)5, 4);
+    }
+
+    m_nVehicleFlags.bIsDamaged = false;
+}
+
+void CPlane::SetupDamageAfterLoad()
+{
+    m_nVehicleFlags.bIsDamaged = false;
+}
+
+void CPlane::SetGearUp()
+{
+    m_fLGearAngle = 1.0f;
+    m_fAirResistance = pFlyingHandling->fGearUpResMult * (pHandling->fDragCoeff / unk_871900 * 0.5f);
+
+    Damage.m_Wheel[0] = 2;
+    Damage.m_Wheel[1] = 2;
+    Damage.m_Wheel[2] = 2;
+    Damage.m_Wheel[3] = 2;
+}
+
+void CPlane::SetGearDown()
+{
+    m_fLGearAngle = 0.0f;
+    m_fAirResistance = pHandling->fDragCoeff / unk_871900 * 0.5f;
+
+    Damage.m_Wheel[0] = 0;
+    Damage.m_Wheel[1] = 0;
+    Damage.m_Wheel[2] = 0;
+    Damage.m_Wheel[3] = 0;
+}
+
+// nothing here writes it, as with CBmx's: the name is lost
+static bool unk_c1cafc;
+
+void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
+{
+    CAutomobile::OpenDoor(pPed, index, DoorID, timeRatio, bPlaySoundSample);
+
+    if (GetModelIndex() == 513 && unk_c1cafc)
+    {
+        CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
+        CVector posn = matrix.GetTranslate();
+        posn.y += Door[DoorID].m_fAngle - Door[DoorID].m_fPrevAngle;
+        matrix.SetTranslate(posn);
+        matrix.UpdateRW();
+    }
+}
+
+#ifdef NONMATCHING
+// the same instructions, but for one: the `add esp, 8` after FindPlayerCoors comes right after the `fild` here, and just
+// before the arguments to GetATanOfXY in the original. Tried: the vector first, a local for the distance, one expression
+// for the target (which gives other code).
+void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, float *pPlaneOrientation,
+                                    float *pFlightHeight, bool bBigPlane)
+{
+    Int32 IncreasedHeight = 0;
+    float CreateDist, BaseHeight;
+
+    if (bBigPlane)
+    {
+        CreateDist = 340.0f;
+        BaseHeight = 200.0f;
+    }
+    else
+    {
+        CreateDist = 140.0f;
+        BaseHeight = 25.0f;
+    }
+
+    bool bClearRun = false;
+    while (!bClearRun && IncreasedHeight < 500)
+    {
+        float RandomAngle;
+        RandomAngle = (CGeneral::GetRandomNumber() % 360) * PI / 180.0f;
+        *pCoors = FindPlayerCoors(-1);
+        *pFlightHeight = BaseHeight + (CGeneral::GetRandomNumber() & 15) + IncreasedHeight;
+        pCoors->x += CreateDist * CMaths::Cos(RandomAngle);
+        pCoors->y += CreateDist * CMaths::Sin(RandomAngle);
+        pCoors->z = *pFlightHeight + pCoors->z;
+        *pTargetCoors = FindPlayerCoors(-1);
+        *pTargetCoors += ((CGeneral::GetRandomNumber() & 31) + 20.0f) * TheCamera.m_cameraMatrix.GetForward();
+        pTargetCoors->z += *pFlightHeight;
+        *pPlaneOrientation = CGeneral::GetATanOfXY(pTargetCoors->x - pCoors->x, pTargetCoors->y - pCoors->y);
+
+        CVector VecEnd = *pTargetCoors + (*pTargetCoors - *pCoors);
+        CWorld::AdvanceCurrentScanCode();
+        CColBox NotUsed;
+        CColSphere Sphere;
+        Sphere.Set(15.0f, *pCoors, 0, 0, 255);
+        if (CWorld::GetIsLineOfSightClear(*pCoors, VecEnd, true, false, false, false, false, false, false) &&
+            !CCollision::CheckCameraCollisionBuildings(pCoors->x, pCoors->y, &NotUsed, &Sphere, &Sphere, &Sphere))
+            bClearRun = true;
+        else
+            IncreasedHeight += 10;
+    }
+
+    *pFlightHeight += 20.0f;
+    pTargetCoors->z += 20.0f;
+}
+
+#endif
+
+Int32 CPlane::CountPlanesAndHelis()
+{
+    Int32 Number = 0;
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        CVehicle *pVehicle = VehPool.GetSlot(i);
+        if (pVehicle)
+        {
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+                Number++;
+        }
+    }
+    return Number;
+}
+
+bool CPlane::AreWeInNoPlaneZone()
+{
+    CVector TestCoors = TheCamera.GetPosition();
+
+    if (CVector(TestCoors.x - unk_871a9c, TestCoors.y - unk_871a98, TestCoors.z - 50.0f).Magnitude() < 200.0f)
+        return true;
+
+    if (TestCoors.x > unk_871a94 && TestCoors.x < unk_871a90 && TestCoors.y > unk_871a8c && TestCoors.y < unk_871a88)
+        return true;
+
+    if (TestCoors.x > unk_871a84 && TestCoors.x < unk_871a80 && TestCoors.y > unk_871a7c && TestCoors.y < unk_871a78)
+        return true;
+
+    return false;
+}
+
+bool CPlane::AreWeInNoBigPlaneZone()
+{
+    CVector TestCoors = TheCamera.GetPosition();
+
+    if (CVector2D(TestCoors.x - unk_871aac, TestCoors.y - unk_871aa8).Magnitude() < 800.0f)
+        return true;
+
+    if (CVector2D(TestCoors.x - unk_871aa4, TestCoors.y - unk_871aa0).Magnitude() < 800.0f)
+        return true;
+
+    return false;
+}
+
+void CPlane::InitPlaneGenerationAndRemoval()
+{
+    GenPlane_Status = 0;
+    GenPlane_LastTimeGenerated = 0;
+    GenPlane_Active = true;
+}
+
+void CPlane::SwitchAmbientPlanes(bool bActive)
+{
+    if (GenPlane_Active && !bActive)
+    {
+        CVehiclePool &VehPool = CPools::GetVehiclePool();
+        CVehicle *pVehicle;
+        int32 i = VehPool.GetSize();
+        while (i--)
+        {
+            pVehicle = VehPool.GetSlot(i);
+            if (pVehicle)
+            {
+                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+                {
+                    if (pVehicle->GetVehicleCreatedBy() == 1)
+                    {
+                        CWorld::Remove(pVehicle);
+                        delete pVehicle;
+                    }
+                }
+            }
+        }
+    }
+
+    GenPlane_Active = bActive;
+}
+
+void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
+{
+    if (!m_nVehicleFlags.bCanBeDamaged)
+        return;
+
+    if (GetStatus() != STATUS_PLAYER)
+    {
+        if (AutoPilot.Mission != 57 && GetModelIndex() != 464)
+        {
+            AutoPilot.Mission = 57;
+            m_nHealth = 0.0f;
+            return;
+        }
+    }
+
+    if (pCulprit == FindPlayerPed(-1) || pCulprit == FindPlayerVehicle(-1, false))
+    {
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
+        CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
+        CStats::IncrementStat(125, CGeneral::GetRandomNumber() % 6000 + 4000);
+    }
+
+    if (GetStatus() == STATUS_PLAYER)
+    {
+        if (pDriver)
+            pDriver->m_nPedFlags.bDontRender = true;
+
+        for (int32 i = 0; i < 8; i++)
+        {
+            if (pPassengers[i])
+                pPassengers[i]->m_nPedFlags.bDontRender = true;
+        }
+
+        m_nFlags.bUsesCollision = false;
+        m_nFlags.bIsVisible = false;
+        m_vecMoveSpeed.x = m_vecMoveSpeed.y = m_vecMoveSpeed.z = 0.0f;
+        m_vecTurnSpeed.x = m_vecTurnSpeed.y = m_vecTurnSpeed.z = 0.0f;
+    }
+
+    SetStatus(STATUS_WRECKED);
+
+    m_nPhysicalFlags.bRenderScorched = true;
+    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
+
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, 0x4000);
+
+    Damage.FuckCarCompletely(false);
+
+    if (GetModelIndex() != 464)
+    {
+        SetBumperDamage((ePanels)5, false);
+        SetBumperDamage((ePanels)6, false);
+
+        SetDoorDamage((eDoors)0, false);
+        SetDoorDamage((eDoors)1, false);
+
+        SetDoorDamage((eDoors)2, false);
+        SetDoorDamage((eDoors)3, false);
+        SetDoorDamage((eDoors)4, false);
+        SetDoorDamage((eDoors)5, false);
+
+        SpawnFlyingComponent(5, 1);
+
+        if (m_aCarNodes[5])
+        {
+            RpAtomic *pCurrentAtomic = NULL;
+            RpAtomic **ppAtomicData = &pCurrentAtomic;
+
+            RwFrameForAllObjects(m_aCarNodes[5], GetCurrentAtomicObjectCB, ppAtomicData);
+            if (pCurrentAtomic)
+                RpAtomicSetFlags(pCurrentAtomic, 0);
+        }
+    }
+
+    m_nHealth = 0.0f;
+    DelayedExplosion = 0;
+    BombOnBoard = 0;
+
+    TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
+
+    CVector Temp;
+    KillPedsInVehicle();
+
+    m_nVehicleFlags.bEngineOn = false;
+    OverrideLights = 0;
+    m_nVehicleFlags.bLightsOn = false;
+    m_fxActive = false;
+    m_nVehicleFlags.bSirenOrAlarm = false;
+    m_nAutomobileFlags.bTaxiLight = false;
+
+    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
+    {
+        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+        CCarCtrl::NumAmbulancesOnDuty--;
+    }
+
+    if (m_nVehicleFlags.bIsFireTruckOnDuty)
+    {
+        m_nVehicleFlags.bIsFireTruckOnDuty = false;
+        CCarCtrl::NumFireTrucksOnDuty--;
+    }
+
+    ChangeLawEnforcerState(false);
+
+    gFireManager.StartFire(this, pCulprit, 0.8f, true, 7000, 0);
+
+    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+
+    if (GetModelIndex() == 464)
+        CExplosion::AddExplosion(this, pCulprit, (eExplosionType)12, GetPosition(), 0, true, -1.0f, false);
+    else
+        CExplosion::AddExplosion(this, pCulprit, (eExplosionType)7, GetPosition(), 0, true, -1.0f, false);
+}

@@ -18,7 +18,7 @@ extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern __ftol2:near
 extern _ceil:near
 extern _rand:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern _twoPi:byte
 extern aRiot_smoke:byte
 extern fMinusOne:byte
@@ -636,7 +636,7 @@ fld dword ptr [esp + 05Ch]
 push 0
 fmul dword ptr ds:[unk_858f08]
 push ecx
-mov ecx, dword ptr ds:[_texShadExp]
+mov ecx, dword ptr ds:[gpShadowExplosionTex]
 lea eax, [esp + 0A8h]
 fstp dword ptr [esp]
 push eax

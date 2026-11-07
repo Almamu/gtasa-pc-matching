@@ -13,6 +13,7 @@ extern unk_858f40:byte
 extern unk_85ad28:byte
 extern unk_86c8f4:byte
 public CEventBuildingCollision__m14
+public _ZNK23CEventBuildingCollision10AffectsPedEv
 public loc_4ad086
 public loc_4ad090
 public loc_4ad0be
@@ -20,6 +21,7 @@ public loc_4ad161
 public loc_4ad19f
 .text segment byte public use32 'CODE'
 CEventBuildingCollision__m14:
+_ZNK23CEventBuildingCollision10AffectsPedEv:
 sub esp, 0Ch
 push esi
 mov esi, dword ptr [esp + 014h]

@@ -344,10 +344,12 @@ def main():
     FULL_DIFF = options.diff
     if extra and (options.accept or options.draft):
         sys.exit("--flags is for trying things, and what it compiles isn't what the build compiles")
+    if options.draft and options.source and not options.address:
+        sys.exit("--draft takes an address, or it records every function in the file as a draft")
     if options.accept and os.path.exists(build.LINK_FAILED):
         sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
     if os.path.exists(build.DOESNT_MATCH):
-        if options.accept:
+        if options.accept or options.all:
             sys.exit("the last build didn't match, and comparing against it says nothing: get build.py to \"matches\" first")
         print("the last build didn't match, so this compares against that, not the original", file=sys.stderr)
     original = Original()

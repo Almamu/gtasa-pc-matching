@@ -251,7 +251,7 @@ public unk_c098c0
 public unk_c098c4
 public unk_c098c8
 public unk_c098cc
-public g_pedGroups
+public _ZN10CPedGroups20ScriptReferenceIndexE
 public unk_c098e0
 public unk_c098e1
 public unk_c098e2
@@ -789,7 +789,7 @@ unk_c098c8:
 db 4 dup (?)
 unk_c098cc:
 db 4 dup (?)
-g_pedGroups:
+_ZN10CPedGroups20ScriptReferenceIndexE:
 db 16 dup (?)
 unk_c098e0:
 db 1 dup (?)

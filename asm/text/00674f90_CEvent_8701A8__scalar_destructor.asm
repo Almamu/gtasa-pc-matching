@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _CEvent_8701A8__destructor:near
+extern _ZN21CEventInteriorUseInfoD2Ev:near
 extern _ZN6CEventdlEPv:near
 public _CEvent_8701A8__scalar_destructor
 public loc_674fa8
@@ -11,7 +11,7 @@ public loc_674fa8
 _CEvent_8701A8__scalar_destructor:
 push esi
 mov esi, ecx
-call near ptr _CEvent_8701A8__destructor
+call near ptr _ZN21CEventInteriorUseInfoD2Ev
 test byte ptr [esp + 8], 1
 je short loc_674fa8
 push esi

@@ -10,10 +10,144 @@
 
 static RwModuleInfo matrixModule;
 
-/* MatrixMultiply, _rwMatrixSetMultFn, _rwMatrixSetOptimizations, the four error functions, _rwMatrixClose,
- * RwMatrixSetFreeListCreateParams, _rwMatrixOpen, RwEngineGetMatrixTolerances, RwEngineSetMatrixTolerances and
- * RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, but config/functions.csv lists them under baframe.cpp
- * (#361), so they're left to that chunk. */
+static RwInt32 _rwMatrixFreeListBlockSize = 256;
+static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
+
+/* _rwMatrixSetMultFn to RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, though config/functions.csv lists them
+ * under baframe.cpp (#361). */
+
+/* MatrixMultiply's still in asm, so this is its label */
+void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
+
+RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat)
+{
+    if (!multMat)
+    {
+        multMat = MatrixMultiply;
+    }
+
+    RWMATRIXGLOBAL(multMatrix) = multMat;
+
+    return TRUE;
+}
+
+RwBool _rwMatrixSetOptimizations(RwInt32 optimizeFlags)
+{
+    RWMATRIXGLOBAL(matrixOptimizations) = optimizeFlags;
+
+    return TRUE;
+}
+
+void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size)
+{
+    if (RWMATRIXGLOBAL(matrixFreeList))
+    {
+        RwFreeListDestroy(RWMATRIXGLOBAL(matrixFreeList));
+        RWMATRIXGLOBAL(matrixFreeList) = NULL;
+    }
+
+    matrixModule.numInstances--;
+
+    return instance;
+}
+
+void RwMatrixSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
+{
+    _rwMatrixFreeListBlockSize = blockSize;
+    _rwMatrixFreeListPreallocBlocks = numBlocksToPrealloc;
+}
+
+void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    static RwFreeList matrixFreeList;
+    RwMatrixTolerance tolerance;
+
+    matrixModule.globalsOffset = offset;
+
+    RWMATRIXGLOBAL(matrixFreeList) =
+        RwFreeListCreateAndPreallocateSpace(sizeof(RwMatrix), _rwMatrixFreeListBlockSize, rwMATRIXALIGNMENT,
+                                            _rwMatrixFreeListPreallocBlocks, &matrixFreeList,
+                                            rwMEMHINTDUR_GLOBAL | rwID_MATRIX);
+    if (!RWMATRIXGLOBAL(matrixFreeList))
+    {
+        return NULL;
+    }
+
+    RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXINTERNALIDENTITY;
+
+    tolerance.Normal = 0.01f;
+    tolerance.Orthogonal = 0.01f;
+    tolerance.Identity = 0.01f;
+
+    RWMATRIXGLOBAL(multMatrix) = MatrixMultiply;
+    RWMATRIXGLOBAL(tolerance) = tolerance;
+
+    matrixModule.numInstances++;
+
+    return instance;
+}
+
+RwBool RwEngineGetMatrixTolerances(RwMatrixTolerance *const tolerance)
+{
+    *tolerance = RWMATRIXGLOBAL(tolerance);
+
+    return TRUE;
+}
+
+RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *const tolerance)
+{
+    RWMATRIXGLOBAL(tolerance) = *tolerance;
+
+    return TRUE;
+}
+
+RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
+{
+    RwBool normal, orthogonal, identity;
+    RwUInt32 flags;
+
+    if (!tolerance)
+    {
+        tolerance = &RWMATRIXGLOBAL(tolerance);
+    }
+
+    normal = tolerance->Normal >= _rwMatrixNormalError(matrix);
+    orthogonal = tolerance->Orthogonal >= _rwMatrixOrthogonalError(matrix);
+    identity = normal && orthogonal && tolerance->Identity >= _rwMatrixIdentityError(matrix);
+
+    flags = rwMatrixGetFlags(matrix);
+
+    if (normal)
+    {
+        flags |= rwMATRIXTYPENORMAL;
+    }
+    else
+    {
+        flags &= ~rwMATRIXTYPENORMAL;
+    }
+
+    if (orthogonal)
+    {
+        flags |= rwMATRIXTYPEORTHOGONAL;
+    }
+    else
+    {
+        flags &= ~rwMATRIXTYPEORTHOGONAL;
+    }
+
+    if (identity)
+    {
+        flags |= rwMATRIXINTERNALIDENTITY;
+    }
+    else
+    {
+        flags &= ~rwMATRIXINTERNALIDENTITY;
+    }
+
+    rwMatrixSetFlags(matrix, flags);
+
+    return matrix;
+}
 
 #ifdef NONMATCHING
 /* Not recorded, as there's nowhere to put it: config/functions.csv has RwMatrixOrthoNormalize at 7f1920 as one 0x3e0-byte

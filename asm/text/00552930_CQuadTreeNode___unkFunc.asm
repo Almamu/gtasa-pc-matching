@@ -5,13 +5,13 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN18CPtrListSingleLink3AddEPv:near
 extern sub_552640:near
-public CQuadTreeNode___unkFunc
+public _ZN13CQuadTreeNode14GetAllMatchingERK9CVector2DR18CPtrListSingleLink
 public loc_552940
 public loc_552947
 public loc_552958
 public loc_552971
 .text segment byte public use32 'CODE'
-CQuadTreeNode___unkFunc:
+_ZN13CQuadTreeNode14GetAllMatchingERK9CVector2DR18CPtrListSingleLink:
 push ebx
 mov ebx, dword ptr [esp + 0Ch]
 push ebp

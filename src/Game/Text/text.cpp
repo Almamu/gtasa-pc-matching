@@ -1,0 +1,699 @@
+#include "text.h"
+#include "messages.h"
+#include "../Core/FileMgr.h"
+#include "../Core/Game.h"
+#include "../Core/KeyGen.h"
+#include "../Core/Timer.h"
+#include "../FrontEnd/Frontend.h"
+#include <new>
+#include <stdio.h>
+#include <string.h>
+
+CText TheText;
+char GxtErrorString[25];
+
+static unsigned char FrenchUpperCaseTable[128] = {
+    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
+    150, 65,  65,  65,  65,  132, 133, 69,  69,  69,  69,  73,  73,  73,  73,  79,  79,  79,  79,  85,  85,  85,
+    85,  173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
+    194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215,
+    216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237,
+    238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
+};
+
+static unsigned char UpperCaseTable[128] = {
+    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
+    150, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
+    149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
+    194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215,
+    216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237,
+    238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
+};
+
+bool8 CKeyArray::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+{
+    Int32 SizeRead;
+    char c;
+
+    Count = Bytes / sizeof(CKeyEntry);
+
+    pBuffer = new CKeyEntry[Count];
+
+    for (UInt32 I = 0; I < Bytes; I++)
+    {
+        if (!LoadFromMemoryCard)
+            SizeRead = CFileMgr::Read(FileId, &c, 1);
+
+        if (SizeRead != 1)
+            return false;
+
+        ((char *)pBuffer)[I] = c;
+        (*pNumCharsRead)++;
+    }
+
+    return true;
+}
+
+void CKeyArray::Unload()
+{
+    if (pBuffer)
+    {
+        delete[] pBuffer;
+        pBuffer = NULL;
+    }
+
+    Count = 0;
+}
+
+void CKeyArray::Update(char *pDataBuffer)
+{
+    CKeyEntry *p = pBuffer;
+    for (UInt32 I = 0; I < Count; I++, p++)
+    {
+        p->pData = (char *)((UInt32)p->pData + (UInt32)pDataBuffer);
+    }
+}
+
+char *CKeyArray::Search(const Char *pSearchKey, Bool8 *bFoundTheText)
+{
+    UInt32 hash_key = CKeyGen::GetUppercaseKey(pSearchKey);
+    CKeyEntry *pFound = BinarySearch(hash_key, pBuffer, 0, Count - 1);
+
+    if (pFound == NULL)
+    {
+        *bFoundTheText = false;
+        return NULL;
+    }
+
+    *bFoundTheText = true;
+    return pFound->pData;
+}
+
+CKeyEntry *CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry *pBuffer, Int16 StartIndex, Int16 EndIndex)
+{
+    UInt16 MiddleIndex;
+
+    while (StartIndex <= EndIndex)
+    {
+        MiddleIndex = (StartIndex + EndIndex) / 2;
+
+        if (pBuffer[MiddleIndex].TextHashKey == hash_key)
+        {
+            return &pBuffer[MiddleIndex];
+        }
+        else if (hash_key <= pBuffer[MiddleIndex].TextHashKey)
+        {
+            EndIndex = MiddleIndex - 1;
+        }
+        else
+        {
+            StartIndex = MiddleIndex + 1;
+        }
+    }
+
+    return NULL;
+}
+
+bool8 CData::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+{
+    Int32 SizeRead;
+    char c;
+
+    Count = Bytes;
+
+    pBuffer = new char[Bytes];
+
+    for (UInt32 I = 0; I < Bytes; I++)
+    {
+        if (!LoadFromMemoryCard)
+            SizeRead = CFileMgr::Read(FileId, &c, 1);
+
+        if (SizeRead != 1)
+            return false;
+
+        pBuffer[I] = c;
+        (*pNumCharsRead)++;
+    }
+
+    return true;
+}
+
+void CData::Unload()
+{
+    if (pBuffer)
+    {
+        delete[] pBuffer;
+        pBuffer = NULL;
+    }
+
+    Count = 0;
+}
+
+void CMissionTextOffsets::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, int32 ActualFileSize)
+{
+    UInt32 NumOfEntries = Bytes / sizeof(MissionTextOffset);
+    char c;
+    UInt32 Offset;
+
+    for (UInt16 loop = 0; loop < NumOfEntries; loop++)
+    {
+        MissionTextOffset *pEntry = &OffsetEntries[loop];
+        char *pDest = pEntry->KeyStem;
+        for (Int32 j = 0; j < 8; j++)
+        {
+            CFileMgr::Read(FileId, &c, 1);
+            *pDest = c;
+            (*pNumCharsRead)++;
+            pDest++;
+        }
+
+        pDest = (char *)&Offset;
+        for (Int32 k = 0; k < 4; k++)
+        {
+            CFileMgr::Read(FileId, pDest, 1);
+            (*pNumCharsRead)++;
+            pDest++;
+        }
+
+        pEntry->Offset = Offset;
+    }
+
+    NumberOfEntries = NumOfEntries;
+}
+
+char CText::GetUpperCase(const char C)
+{
+    unsigned char U = C;
+
+    switch (LanguageCode)
+    {
+    case 'e':
+        if (U >= 'a' && U <= 'z')
+            return U - 32;
+        break;
+    case 'f':
+        if (U >= 'a' && U <= 'z')
+            return U - 32;
+        if (U >= 128 && U <= 255)
+            return FrenchUpperCaseTable[U - 128];
+        break;
+    case 'g':
+    case 'i':
+    case 's':
+        if (U >= 'a' && U <= 'z')
+            return U - 32;
+        if (U >= 128 && U <= 255)
+            return UpperCaseTable[U - 128];
+        break;
+    }
+
+    return C;
+}
+
+char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift)
+{
+    unsigned char *pU = (unsigned char *)pInString;
+    static char aStr[256];
+    Int32 I = 0;
+
+    if (amount_to_shift > 0)
+        pU += amount_to_shift;
+
+    while (pU && I < 255 && *pU != 0)
+    {
+        if (*pU >= 0x80)
+        {
+            if (*pU <= 0x83)
+                aStr[I] = *pU + 0x40;
+            else if (*pU >= 0x84 && *pU <= 0x8d)
+                aStr[I] = *pU + 0x42;
+            else if (*pU >= 0x8e && *pU <= 0x91)
+                aStr[I] = *pU + 0x44;
+            else if (*pU >= 0x92 && *pU <= 0x95)
+                aStr[I] = *pU + 0x47;
+            else if (*pU >= 0x96 && *pU <= 0x9a)
+                aStr[I] = *pU + 0x49;
+            else if (*pU >= 0x9b && *pU <= 0xa4)
+                aStr[I] = *pU + 0x4b;
+            else if (*pU >= 0xa5 && *pU <= 0xa8)
+                aStr[I] = *pU + 0x4d;
+            else if (*pU >= 0xa9 && *pU <= 0xcc)
+                aStr[I] = *pU + 0x50;
+            else if (*pU == 0xcd)
+                aStr[I] = 0xd1;
+            else if (*pU == 0xce)
+                aStr[I] = 0xf1;
+            else if (*pU == 0xcf)
+                aStr[I] = 0xbf;
+            else
+                aStr[I] = '#';
+        }
+        else
+            aStr[I] = *pU;
+
+        pU++;
+        I++;
+    }
+
+    aStr[I] = 0;
+    return aStr;
+}
+
+char *GxtCharToAsciiForSaveLoad(char *pInString)
+{
+    unsigned char *pU = (unsigned char *)pInString;
+    static char aStr[256];
+    Int32 I = 0;
+
+    while (pU && I <= 255 && *pU != 0)
+    {
+        if (*pU >= 127 || *pU == '/' || *pU == '*' || *pU == '?')
+            aStr[I] = ' ';
+        else
+            aStr[I] = *pU;
+
+        pU++;
+        I++;
+    }
+
+    aStr[I] = 0;
+    return aStr;
+}
+
+void TextCopy(char *pOutStr, const char *pInStr)
+{
+    while (*pInStr)
+    {
+        *pOutStr = *pInStr;
+        pInStr++;
+        pOutStr++;
+    }
+
+    *pOutStr = 0;
+}
+
+bool8 CText::ReadChunkHeader(ChunkHeader *pHead, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+{
+    Int32 SizeRead;
+    char c;
+
+    for (UInt16 I = 0; I < sizeof(ChunkHeader); I++)
+    {
+        if (!LoadFromMemoryCard)
+            SizeRead = CFileMgr::Read(FileId, &c, 1);
+
+        if (SizeRead != 1)
+            return false;
+
+        ((char *)pHead)[I] = c;
+        (*pNumCharsRead)++;
+    }
+
+    return true;
+}
+
+void CText::Load(bool8 bKeepMissionText)
+{
+    ChunkHeader Head;
+    Char Filename[18];
+    Bool8 bReadKeyChunk, bReadTextChunk;
+    UInt16 IgnoreLoop;
+    UInt32 NumOfCharactersRead;
+    Char CharacterFromFile;
+    UInt16 TempUInt16;
+
+    bReadKeyChunk = false;
+    bReadTextChunk = false;
+    bUsesMultipleTextChunks = false;
+
+    Unload(bKeepMissionText);
+
+    CFileMgr::SetDir("TEXT");
+
+    switch (FrontEndMenuManager.m_PrefsLanguage)
+    {
+    case 0:
+        sprintf(Filename, "AMERICAN.GXT");
+        break;
+    case 1:
+        sprintf(Filename, "FRENCH.GXT");
+        break;
+    case 2:
+        sprintf(Filename, "GERMAN.GXT");
+        break;
+    case 3:
+        sprintf(Filename, "ITALIAN.GXT");
+        break;
+    case 4:
+        sprintf(Filename, "SPANISH.GXT");
+        break;
+    }
+
+    int32 FileId = CFileMgr::OpenFile(Filename, "rb");
+
+    CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
+    CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
+
+    NumOfCharactersRead = 4;
+
+    while (!bReadKeyChunk || !bReadTextChunk)
+    {
+        ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false);
+
+        if (Head.Size != 0)
+        {
+            if (strncmp(Head.Type, "TABL", 4) == 0)
+            {
+                MissionTextOffsets.Load(Head.Size, FileId, &NumOfCharactersRead, 0x58000);
+                bUsesMultipleTextChunks = true;
+            }
+            else if (strncmp(Head.Type, "TKEY", 4) == 0)
+            {
+                KeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
+                bReadKeyChunk = true;
+            }
+            else if (strncmp(Head.Type, "TDAT", 4) == 0)
+            {
+                Data.Load(Head.Size, FileId, &NumOfCharactersRead, false);
+                bReadTextChunk = true;
+            }
+            else
+            {
+                for (IgnoreLoop = 0; IgnoreLoop < Head.Size; IgnoreLoop++)
+                {
+                    CFileMgr::Read(FileId, &CharacterFromFile, 1);
+                    NumOfCharactersRead++;
+                }
+            }
+        }
+    }
+
+    KeyArray.Update(Data.pBuffer);
+
+    CFileMgr::CloseFile(FileId);
+
+    strcpy(LoadedCDErrorText, GxtCharToAscii(TheText.Get("CDERROR"), 0));
+    bTextIsLoaded = true;
+
+    CFileMgr::SetDir("");
+
+    if (!bKeepMissionText && CGame::bMissionPackGame)
+    {
+        while (!bMissionTextIsLoaded && CGame::bMissionPackGame > 0)
+        {
+            if (FrontEndMenuManager.CheckMissionPackValidMenu())
+            {
+                CTimer::Suspend();
+                LoadMissionPackText();
+                CFileMgr::SetDir("");
+                CTimer::Resume();
+            }
+        }
+    }
+}
+
+void CText::LoadMissionPackText()
+{
+    ChunkHeader Head;
+    Bool8 bReadKeyChunk, bReadTextChunk;
+    Char Filename[50];
+    UInt16 IgnoreLoop;
+    UInt32 NumOfCharactersRead;
+    Char CharacterFromFile;
+    UInt16 TempUInt16;
+
+    CMessages::ClearAllMessagesDisplayedByGame(true);
+
+    CFileMgr::SetDir("");
+
+    MissionTextKeyArray.Unload();
+    MissionTextData.Unload();
+
+    bMissionTextIsLoaded = false;
+    bReadKeyChunk = false;
+    bReadTextChunk = false;
+    memset(LoadedMissionTextName, 0, 8);
+
+    CFileMgr::SetDirMyDocuments();
+    sprintf(Filename, "MPACK//MPACK%d//TEXT.GXT", CGame::bMissionPackGame);
+    int32 FileId = CFileMgr::OpenFile(Filename, "rb");
+
+    if (FileId <= 0)
+    {
+        bMissionTextIsLoaded = false;
+        return;
+    }
+
+    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != 2)
+    {
+        bMissionTextIsLoaded = false;
+        return;
+    }
+
+    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != 2)
+    {
+        bMissionTextIsLoaded = false;
+        return;
+    }
+
+    NumOfCharactersRead = 4;
+
+    while (!bReadKeyChunk || !bReadTextChunk)
+    {
+        if (!ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false))
+        {
+            bMissionTextIsLoaded = false;
+            return;
+        }
+
+        if (Head.Size != 0)
+        {
+            if (strncmp(Head.Type, "TKEY", 4) == 0)
+            {
+                MissionTextKeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
+                bReadKeyChunk = true;
+            }
+            else if (strncmp(Head.Type, "TDAT", 4) == 0)
+            {
+                MissionTextData.Load(Head.Size, FileId, &NumOfCharactersRead, false);
+                bReadTextChunk = true;
+            }
+            else
+            {
+                for (IgnoreLoop = 0; IgnoreLoop < Head.Size; IgnoreLoop++)
+                {
+                    if (CFileMgr::Read(FileId, &CharacterFromFile, 1) != 1)
+                    {
+                        bMissionTextIsLoaded = false;
+                        return;
+                    }
+                    NumOfCharactersRead++;
+                }
+            }
+        }
+    }
+
+    MissionTextKeyArray.Update(MissionTextData.pBuffer);
+
+    strcpy(LoadedMissionTextName, "MPNAME");
+
+    bMissionTextIsLoaded = true;
+}
+
+void CText::GetNameOfLoadedMissionText(char *pStringToFill)
+{
+    strcpy(pStringToFill, LoadedMissionTextName);
+}
+
+void CText::LoadMissionText(char *pMissionTextStem)
+{
+    if (CGame::bMissionPackGame)
+        return;
+
+    ChunkHeader Head;
+    UInt16 loop;
+    Bool8 Found;
+    Bool8 bReadKeyChunk, bReadTextChunk;
+    Char Filename[18];
+    UInt16 string_length1, string_length2;
+    Int16 MissionTextIndexToLoad;
+    UInt16 IgnoreLoop;
+    UInt32 NumOfCharactersRead;
+    Char CharacterFromFile;
+    Char CheckName[10];
+
+    CMessages::ClearAllMessagesDisplayedByGame(true);
+
+    MissionTextKeyArray.Unload();
+    MissionTextData.Unload();
+
+    bMissionTextIsLoaded = false;
+    bReadKeyChunk = false;
+    bReadTextChunk = false;
+    for (loop = 0; loop < 8; loop++)
+        LoadedMissionTextName[loop] = 0;
+
+    Found = false;
+    loop = 0;
+    string_length1 = strlen(pMissionTextStem);
+    while (loop < MissionTextOffsets.NumberOfEntries && Found == false)
+    {
+        string_length2 = strlen(MissionTextOffsets.OffsetEntries[loop].KeyStem);
+        if (string_length1 == string_length2 &&
+            strncmp(MissionTextOffsets.OffsetEntries[loop].KeyStem, pMissionTextStem, string_length1) == 0)
+        {
+            Found = true;
+        }
+        else
+        {
+            loop++;
+        }
+    }
+
+    if (Found)
+    {
+        CFileMgr::SetDir("TEXT");
+
+        switch (FrontEndMenuManager.m_PrefsLanguage)
+        {
+        case 0:
+            sprintf(Filename, "AMERICAN.GXT");
+            break;
+        case 1:
+            sprintf(Filename, "FRENCH.GXT");
+            break;
+        case 2:
+            sprintf(Filename, "GERMAN.GXT");
+            break;
+        case 3:
+            sprintf(Filename, "ITALIAN.GXT");
+            break;
+        case 4:
+            sprintf(Filename, "SPANISH.GXT");
+            break;
+        }
+
+        MissionTextIndexToLoad = loop;
+
+        CTimer::Suspend();
+
+        Int32 SeekPosition = MissionTextOffsets.OffsetEntries[MissionTextIndexToLoad].Offset;
+
+        int32 FileId = CFileMgr::OpenFile(Filename, "rb");
+
+        CFileMgr::Seek(FileId, SeekPosition, 0);
+
+        NumOfCharactersRead = 0;
+
+        for (IgnoreLoop = 0; IgnoreLoop < 8; IgnoreLoop++)
+        {
+            CFileMgr::Read(FileId, &CheckName[IgnoreLoop], 1);
+            NumOfCharactersRead++;
+        }
+
+        strncmp(CheckName, pMissionTextStem, 8);
+
+        while (!bReadKeyChunk || !bReadTextChunk)
+        {
+            ReadChunkHeader(&Head, FileId, &NumOfCharactersRead, false);
+
+            if (Head.Size != 0)
+            {
+                if (strncmp(Head.Type, "TKEY", 4) == 0)
+                {
+                    MissionTextKeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
+                    bReadKeyChunk = true;
+                }
+                else if (strncmp(Head.Type, "TDAT", 4) == 0)
+                {
+                    MissionTextData.Load(Head.Size, FileId, &NumOfCharactersRead, false);
+                    bReadTextChunk = true;
+                }
+                else
+                {
+                    for (IgnoreLoop = 0; IgnoreLoop < Head.Size; IgnoreLoop++)
+                    {
+                        CFileMgr::Read(FileId, &CharacterFromFile, 1);
+                        NumOfCharactersRead++;
+                    }
+                }
+            }
+        }
+
+        MissionTextKeyArray.Update(MissionTextData.pBuffer);
+
+        CFileMgr::CloseFile(FileId);
+        CTimer::Resume();
+        CFileMgr::SetDir("");
+
+        strcpy(LoadedMissionTextName, pMissionTextStem);
+
+        bMissionTextIsLoaded = true;
+    }
+}
+
+void CText::Unload(bool8 bKeepMissionText)
+{
+    CMessages::ClearAllMessagesDisplayedByGame(false);
+
+    KeyArray.Unload();
+    Data.Unload();
+
+    bTextIsLoaded = false;
+
+    if (!bKeepMissionText)
+    {
+        MissionTextKeyArray.Unload();
+        MissionTextData.Unload();
+
+        bMissionTextIsLoaded = false;
+        for (Int32 loop = 0; loop < 8; loop++)
+            LoadedMissionTextName[loop] = 0;
+    }
+}
+
+char *CText::Get(const char *Ident)
+{
+    char *pReturnText;
+    Bool8 Found = false;
+    char ErrorString[25];
+
+    if (Ident[0] == ' ' || Ident[0] == 0)
+    {
+        sprintf(ErrorString, "");
+        memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
+        return GxtErrorString;
+    }
+
+    pReturnText = KeyArray.Search(Ident, &Found);
+
+    if (Found)
+        return pReturnText;
+
+    if ((CGame::bMissionPackGame && bMissionTextIsLoaded) || (bUsesMultipleTextChunks && bMissionTextIsLoaded))
+    {
+        pReturnText = MissionTextKeyArray.Search(Ident, &Found);
+        if (Found)
+            return pReturnText;
+    }
+
+    sprintf(ErrorString, "");
+    memcpy(GxtErrorString, ErrorString, sizeof(GxtErrorString));
+    return GxtErrorString;
+}
+
+CText::CText()
+{
+    bMissionTextIsLoaded = false;
+    bUsesMultipleTextChunks = false;
+    LanguageCode = 'e';
+    for (UInt16 loop = 0; loop < 8; loop++)
+        LoadedMissionTextName[loop] = 0;
+
+    for (Int32 i = 0; i < 25; i++)
+        GxtErrorString[i] = 0;
+}
+
+CText::~CText()
+{
+}

@@ -40,6 +40,13 @@ public:
     float m_fPrevAngle;
     float m_fAngVel;
     static float DOOR_SPEED_MAX_CAPPED;
+    void Init(float fOpen, float fClosed, uint8 nDirn, uint8 nAxis, uint16 nExtraFlags)
+    {
+        m_fOpenAngle = fOpen;
+        m_fClosedAngle = fClosed;
+        m_nAxis = nAxis;
+        m_nDirn = nDirn | nExtraFlags;
+    }
     bool Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
     bool ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
     void Open(float fAngRatio);
@@ -66,6 +73,7 @@ public:
     static float BOUNCE_HANGING_RETURN_MULT;
     void ResetPanel();
     void SetPanel(int16 nIndex, int16 nAxis, float fMult);
+    int16 GetCompIndex() const { return m_nComponentIndex; }
     void ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed,
                       float fReturnMult, float fDampMult);
 };

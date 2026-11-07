@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 41ccb0,src/Game/Vehicles/Floater.cpp,?GetForward@CPlaceable@@QBE?AVCVector@@XZ,matching,80,90,,,,
+420820,src/Game/Vehicles/Floater.cpp,??G@YA?AVCVector@@ABV0@@Z,matching,32,90,,,,
 6c2740,src/Game/Vehicles/Floater.cpp,??0cBuoyancy@@QAE@XZ,matching,16,90,,,,
 6c2750,src/Game/Vehicles/Floater.cpp,?CalcBuoyancyForce@cBuoyancy@@AAE_NPAVCPhysical@@PAVCVector@@1@Z,matching,192,90,,,,
 6c2810,src/Game/Vehicles/Floater.cpp,?FindWaterLevel@cBuoyancy@@AAEXABVCVector@@PAV2@PAW4tWaterLevel@@@Z,matching,176,90,,,,

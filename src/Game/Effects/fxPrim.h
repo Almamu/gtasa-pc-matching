@@ -16,6 +16,8 @@ class FxPrim_c;
 class FxPrtMult_c;
 class FxSystem_c;
 
+extern RwBlendFunction g_blendFunctions[11];
+
 class Particle_c : public ListItem_c
 {
 };
@@ -24,6 +26,11 @@ class FxPrimBP_c
 {
     // FxManager_c::DestroyFxSystem takes the particles out of m_particleList
     friend class FxManager_c;
+    // FxSystem_c::Init instances it, and the bounding box goes through its particles
+    friend class FxSystemBP_c;
+    friend class FxSystem_c;
+    // an emitter makes its particles from its blueprint
+    friend class FxEmitter_c;
 
 protected:
     int8 m_type;
@@ -51,6 +58,8 @@ protected:
 
 class FxPrim_c
 {
+    friend class FxSystem_c;
+
 protected:
     FxPrimBP_c *m_bpPtr;
     FxSystem_c *m_fxSysPtr;

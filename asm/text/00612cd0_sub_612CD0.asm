@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern CTaskComplexDie__ctor:near
 extern TheCamera:byte
 extern _Z13FindPlayerPedi:near
@@ -62,7 +62,7 @@ push offset unk_b6fa74
 push 040000000h
 push edi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 xor ebx, ebx
 test al, al
 jne short loc_612d30
@@ -72,7 +72,7 @@ push offset unk_b6fabc
 push 040000000h
 push edi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 db 03Ah,0C3h ; cmp al, bl
 je short loc_612d7d
 loc_612d30:

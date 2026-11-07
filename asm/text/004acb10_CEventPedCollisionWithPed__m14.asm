@@ -13,6 +13,7 @@ extern sub_601c30:near
 extern unk_858f40:byte
 extern unk_86c938:byte
 public CEventPedCollisionWithPed__m14
+public _ZNK25CEventPedCollisionWithPed10AffectsPedEv
 public loc_4acbbb
 public loc_4acc11
 public loc_4acc45
@@ -22,6 +23,7 @@ public loc_4accd9
 public loc_4acce1
 .text segment byte public use32 'CODE'
 CEventPedCollisionWithPed__m14:
+_ZNK25CEventPedCollisionWithPed10AffectsPedEv:
 push ebx
 push esi
 mov esi, dword ptr [esp + 0Ch]

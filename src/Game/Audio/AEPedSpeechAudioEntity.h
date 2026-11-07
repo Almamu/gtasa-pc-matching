@@ -1,13 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "AEAudioEntity.h"
+#include "AEBasicDefinitions.h"
 #include "../Core/dma.h"
 
 class CAESound;
 class CEntity;
 class CPed;
-
-typedef int tAudioEvent;
 
 class CAEPedSpeechAudioEntity;
 
@@ -52,9 +52,19 @@ public:
 };
 
 // 0x100 bytes: CPed has it at 0x294 and m_PedWeaponAudioEntity at 0x394 (CPed's constructor)
-class CAEPedSpeechAudioEntity
+class CAEPedSpeechAudioEntity : public CAEAudioEntity
 {
+public:
+    uint8 _pad7c[0x84];  // 0x7c: not declared yet
+    static void Service();
+    static void Reset();
+    static void ReleasePlayerConversation();
+    static Bool8 RequestPedConversation(CPed *pPed1, CPed *pPed2);
+    static void ReleasePedConversation();
     static Int16 s_Conversation[4][2];
+    static Int16 s_ConversationLength;
+    static void StaticInitialise();
+private:
     static Bool8 s_bForceAudible;
     static Int16 s_PhraseMemory[150][2];
     static CAEPedSpeechSlot s_PedSpeechSlots[6];
@@ -74,16 +84,14 @@ class CAEPedSpeechAudioEntity
     static Int16 s_nCJFat;
     static Int16 s_nCJWellDressed;
 public:
-    uint8 _pad04[0xfc];  // 0x04: CAEAudioEntity's members and its own, not declared yet
-    static void ReleasePlayerConversation();
+    static void DisableAllPedSpeech();
+    static void EnableAllPedSpeech();
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,
                       Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
     virtual void AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, Bool8 OverideSilence,
                                    Bool8 bForceAudible, Bool8 bFrontEnd);  // vtable 1
     void Initialise(CEntity *pPed);
-    static void StaticInitialise();
-    static void Reset();
     virtual void Terminate();  // vtable 2
     virtual void PlayLoadedSound();  // vtable 3
     Bool8 GetPedTalking();
@@ -98,8 +106,16 @@ public:
     virtual Bool8 IsPedFemaleForAudio();  // vtable 7
 };
 
+// 0x118 bytes: CAudioEngine has it at 0x1e38 and m_GlobalDoorAudioEntity at 0x1f50
 class CAEPedlessSpeechAudioEntity : public CAEPedSpeechAudioEntity
 {
+    CAESound *SoundPtrs[5];
+    CEntity *m_pEntityAttachedTo;
 public:
+    CAEPedlessSpeechAudioEntity();
+    ~CAEPedlessSpeechAudioEntity() {}
     void Initialise();
+    Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity *pEntityAttachedTo,
+                      UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence, Bool8 bForceAudible,
+                      Bool8 bFrontEnd);
 };

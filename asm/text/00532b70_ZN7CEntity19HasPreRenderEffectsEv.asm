@@ -19,7 +19,7 @@ extern _ZN14CBaseModelInfo11Get2dEffectEi:near
 extern _ZN14CTrafficLights16IsMITrafficLightEi:near
 extern _miBonyrdwindsock:byte
 extern _miDoublestreetlight1:byte
-extern _miFlare:byte
+extern MI_FLARE:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
 extern _miLamppost3:byte
@@ -90,7 +90,7 @@ je near ptr loc_532d2e
 movzx ecx, word ptr ds:[_miBonyrdwindsock]
 cmp eax, ecx
 je near ptr loc_532d2e
-movzx edx, word ptr ds:[_miFlare]
+movzx edx, word ptr ds:[MI_FLARE]
 cmp eax, edx
 je near ptr loc_532d2e
 push edi

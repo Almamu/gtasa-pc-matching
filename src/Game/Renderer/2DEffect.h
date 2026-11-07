@@ -9,6 +9,8 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
+#define QT_TRIGGER_SCRIPT 5
+
 enum e2dEffectType
 {
     ET_LIGHT,
@@ -21,6 +23,24 @@ enum e2dEffectType
     ET_TRIGGERPOINT,
     ET_COVERPOINT,
     ET_ESCALATOR,
+};
+
+enum eFlashiness
+{
+    FL_CONSTANT,
+    FL_RANDOM,
+    FL_RANDOM_OVERRIDE_IF_WET,
+    FL_ONCE_SECOND,
+    FL_TWICE_SECOND,
+    FL_FIVE_SECOND,
+    FL_RANDOM_FLASHINESS,
+    FL_OFF,
+    FL_RED_LIGHTS_FOR_BRIDGE,
+    FL_ALARM,
+    FL_ON_WHEN_RAINING,
+    FL_CYCLE_1,
+    FL_CYCLE_2,
+    FL_CYCLE_3,
 };
 
 // The attributes' offsets below are from C2dEffect::Shutdown, the plugin's destructor and its stream reader: each union

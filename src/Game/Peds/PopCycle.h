@@ -8,6 +8,7 @@
 class CPopCycle
 {
 public:
+    static void Initialise();
     static uint8 m_nMaxNumPeds[12][2][20];
     static uint8 m_nMaxNumCars[12][2][20];
     static uint8 m_nPercDealers[12][2][20];
@@ -34,6 +35,7 @@ public:
     static float m_NumGangs_Cars;
     static float m_NumCops_Cars;
     static float m_NumOther_Cars;
+    static bool ShouldDealerBeStreamedIn() { return m_NumDealers_Peds > 0.03f; }
     static void Update();
     static void Display();
     static ePedType PickGangToCreateMembersOf();

@@ -24,7 +24,14 @@ def view(n):
     return json.loads(sh("gh", "pr", "view", str(n), "--json", "title,body,headRefOid,headRefName,commits,author").stdout)
 def build():
     r = sh("python3", "tools/build.py", check=False)
-    return (r.stdout + r.stderr).strip().split("\n")[-1] == "matches", (r.stdout + r.stderr)[-1500:]
+    if (r.stdout + r.stderr).strip().split("\n")[-1] != "matches":
+        return False, (r.stdout + r.stderr)[-1500:]
+    # a constant going to the wrong copy can match and still fail here
+    r = sh("python3", "tools/try-func.py", "--all", check=False)
+    if (r.stdout + r.stderr).strip().split("\n")[-1] != "0 failed":
+        return False, (r.stdout + r.stderr)[-1500:]
+    r = sh("python3", "tools/build.py", "--nonmatching", "--link-only", check=False)
+    return r.returncode == 0, (r.stdout + r.stderr)[-1500:]
 def commit(n, p):
     last = p["commits"][-1]["authors"][0]
     links = sorted(set(re.findall(r"\b(?:Closes|Refs) #\d+", p["body"] or "", re.I)))
@@ -51,12 +58,13 @@ if cmd == "start":
     queue, skipped = [], {}
     for p in sorted(prs, key=lambda p: p["number"]):
         n = p["number"]
-        files = sh("gh", "pr", "diff", str(n), "--name-only").stdout.split()
+        # gh refuses diffs of more than 300 files
+        files = sh("git", "diff", "--name-only", f"origin/main...refs/remotes/pr/{n}").stdout.split()
         bad = [f for f in files if not f.startswith(ALLOWED)]
         if p["isDraft"]: skipped[n] = "draft"
         elif bad: skipped[n] = "changes " + bad[0]
         else: queue.append(n)
-    save({"queue": queue, "done": [], "skipped": skipped, "stopped": None}); print(len(queue), "queued; left out:", skipped)
+    save({"branch": sys.argv[2], "queue": queue, "done": [], "skipped": skipped, "stopped": None}); print(len(queue), "queued; left out:", skipped)
 elif cmd == "next":
     s = load()
     if s["stopped"]: sys.exit(f"#{s['stopped']} is stopped: `continue` or `skip`")

@@ -1,12 +1,16 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Core/General.h"
 #include "../Core/dma.h"
+#include "PedType.h"
 
 class CEvent;
 class CPed;
 class CPedGroup;
 class CTask;
+class CVector;
+class CVehicle;
 
 class CPedGroupMembership
 {
@@ -24,8 +28,17 @@ private:
     CPed *m_pMembers[MAX_NUM_MEMBERS];
     float m_fMaxSeparation;
 public:
+    void Flush();
+    void RemoveMember(const int iSlot);
+    bool IsFollower(const CPed *pFollower) const;
+    int CountMembersExcludingLeader() const;
     void SetLeader(CPed *pLeader);
+    CPed *GetLeader() const;
+    CPed *GetMember(const int iMember) const;
+    int CountMembers() const;
+    void RemoveAllFollowers(bool bCreatedByMissionOnly);
     bool IsMember(const CPed *pPed) const;
+    bool IsLeader(const CPed *pPed) const;
 };
 
 class CPedGroupIntelligence
@@ -33,6 +46,7 @@ class CPedGroupIntelligence
     uint8 _pad0[0x2a0];
 public:
     bool AddEvent(CEvent &rEvent);
+    void ReportAllBarScriptTasksFinished();
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
 };
 
@@ -49,8 +63,29 @@ private:
     uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
 public:
     void Process();
+    void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
+    void Flush();
+    bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
+};
+
+class CPedGroupPlacer
+{
+public:
+    CPedGroupPlacer() {}
+    ~CPedGroupPlacer() {}
+    bool PlaceGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
+                    const int iDefaultTaskAllocatorType) const;
+    static const int ms_minGangSize;
+    static const int ms_maxGangSize;
+    // FAKEMATCH (#849): CGeneral's int32 overload subtracts, and the original adds
+    static int RandomInRange(int min, int max)
+    {
+        float num = CGeneral::GetRandomNumber16() * (1.0f / 32768.0f);
+        return (int32)(num * (max - min)) + min;
+    }
+    static int ComputeRandomisedGangSize() { return RandomInRange(ms_minGangSize, ms_maxGangSize); }
 };
 
 class CPedGroups
@@ -60,6 +95,18 @@ public:
     {
         MAX_NUM_GROUPS = 8,
     };
+    static UInt16 ScriptReferenceIndex[MAX_NUM_GROUPS];
+    static bool8 ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
+    static bool ms_bIsPlayerOnAMission;
+    static int ms_iNoOfPlayerKills;
+    static int32 AddGroup();
+    static void RemoveGroup(const int iGroupID);
+    static void RegisterKillByPlayer();
+    static void CleanUpForShutDown();
+    static bool IsGroupLeader(CPed *pPed);
+    static int32 GetGroupId(CPedGroup *pPedGroup);
+    static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
+    static bool IsInPlayersGroup(const CPed *pPed);
 };
