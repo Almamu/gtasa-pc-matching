@@ -1,14 +1,13 @@
-// Partial: declarations are added as decompiled units need them.
+// CRunningScript, CTheScripts and their helpers, from Android's script.h, with this binary's offsets and array sizes.
 #pragma once
-
-#include "../Renderer/color.h"
-
-#include <rwplcore.h>
-#include "../Core/dma.h"
-#include "../Maths/Vector.h"
 
 #include <rwcore.h>
 #include <string.h>
+
+#include "../Renderer/color.h"
+
+#include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 class CBuilding;
 class CCheckpoint;
@@ -17,8 +16,22 @@ class CObject;
 class CPed;
 class CPedGenerator;
 class CRunningScript;
+class CSprite2d;
+class CTask;
 class CVehicle;
 class FxSystem_c;
+struct RwStream;
+
+enum eSaveTypes
+{
+    eCheckpointSave,
+    eAutoSave,
+    eTeminateSave,
+    eExitSave,
+    eOddjobSave,
+    eStartmissionSave,
+    eNormalSave,
+};
 
 // cleanup_entity_struct::Type values: the DWARF's anonymous enum of script.h (line 125)
 enum
@@ -45,50 +58,229 @@ struct cleanup_entity_struct
     Int32 Id;
 };
 
+enum EScriptCrossHair
+{
+    SCRIPT_CROSSHAIR_OFF,
+    SCRIPT_CROSSHAIR_NORMAL,
+    SCRIPT_CROSSHAIR_CAMERA,
+};
+
+// 0x25c bytes: 75 entries and Count, with StuckCars next in .bss
 class CMissionCleanup
 {
     cleanup_entity_struct cleanup_entities[75];
+    UInt8 Count;  // 0x258
+    cleanup_entity_struct *FindFree();
 public:
-    cleanup_entity_struct *GetMissionEntities() { return cleanup_entities; }
+    CMissionCleanup();
+    void Init();
+    void Process();
+    void CheckIfCollisionHasLoadedForMissionObjects();
+    void AddEntityToList(Int32 Id, UInt8 Type);
     void RemoveEntityFromList(Int32 Id, UInt8 Type);
+    cleanup_entity_struct *GetMissionEntities() { return cleanup_entities; }
+    void DoFadeScrewUpCheck();
 };
 
 // 0x14 bytes: ~CObject's stride
 struct script_brain_struct
 {
-    Int16 StreamedScriptIndex;
-    uint8 _pad2[0x12];
+    Int16 StreamedScriptIndex;  // 0x0
+    Int8 TypeOfBrain;  // 0x2
+    Int8 ObjectGroupingID;  // 0x3
+    Bool8 bBrainActive;  // 0x4
+    float ObjectBrainActivationRange;  // 0x8
+    union
+    {
+        struct
+        {
+            int16 PedModelOrPedGeneratorIndex;
+            UInt16 PercentageChance;
+            UInt32 Pad;
+        } RandomPedData;
+        Char ScriptName[8];
+    };  // 0xc
 };
 
 class CScriptsForBrains
 {
 public:
     script_brain_struct ScriptBrainArray[70];
+    CScriptsForBrains();
+    void Init();
+    void SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id, bool bBrainOn);
+    void AddNewScriptBrain(Int16 StreamedScriptIndex, Int16 PedModelOrPedGeneratorIndex, UInt16 Percentage,
+                           Int8 BrainType, Int8 object_grouping_id, float ObjectActivationRange);
+    void AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScriptIndex, Char *pScriptName, Int8 BrainType);
+    void StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Int8 BrainType,
+                                              Bool8 bFirstTime);
+    void StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Bool8 bPedCreatedAtAttractor);
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
+    Int16 GetIndexOfScriptBrainWithThisName(const Char *pScriptName, const Int8 BrainType);
+    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
     void RequestAttractorScriptBrainWithThisName(const Char *pScriptName);
     void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName);
-    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
+    Bool8 HasAttractorScriptBrainWithThisNameLoaded(const Char *pScriptName);
+    void StartAttractorScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity, Bool8 bPedCreatedAtAttractor);
+    Bool8 IsObjectWithinBrainActivationRange(CObject *pObject, const CVector &vecCentrePoint);
 };
 
-// PC has 34 locals (32 and two timers) where Android has 42: bIsThisAStreamedScript is at 0xc7
-// (CStreamedScripts::StartNewStreamedScript)
+struct upsidedown_car_data
+{
+    Int32 CarID;
+    UInt32 UpsideDownTimer;
+};
+
+class CUpsideDownCarCheck
+{
+    upsidedown_car_data Cars[6];
+    Bool8 IsCarUpsideDown(Int32 CarToCheckID);
+public:
+    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
+    void Init();
+    void UpdateTimers();
+    Bool8 AreAnyCarsUpsideDown();
+    void AddCarToCheck(Int32 NewCarID);
+    void RemoveCarFromCheck(Int32 RemoveCarID);
+    Bool8 HasCarBeenUpsideDownForAWhile(Int32 CheckCarID);
+};
+
+// 0x24 bytes: CTheScripts::StuckCars is 0x240
+struct stuck_car_data
+{
+    Int32 CarID;  // 0x0
+    CVector LastPos;  // 0x4
+    Int32 LastChecked;  // 0x10
+    float StuckRadius;  // 0x14
+    Int32 CheckTime;  // 0x18
+    Bool8 bStuck;  // 0x1c
+    Bool8 bWarpCar;  // 0x1d
+    Bool8 bWarpIfStuckFlag;  // 0x1e
+    Bool8 bWarpIfUpsideDownFlag;  // 0x1f
+    Bool8 bWarpIfInWaterFlag;  // 0x20
+    Int8 NumberOfNodesToCheck;  // 0x21
+};
+
+class CStuckCarCheck
+{
+    stuck_car_data Cars[16];
+    void ResetArrayElement(UInt16 Index);
+    bool AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords, float NewHeading);
+public:
+    void Init();
+    void Process();
+    void AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckEvery, Bool8 bWarpCar, Bool8 bStuckFlag,
+                       Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck);
+    void RemoveCarFromCheck(Int32 RemoveCarID);
+    Bool8 HasCarBeenStuckForAWhile(Int32 CheckCarID);
+    void ClearStuckFlagForCar(Int32 CheckCarID);
+    Bool8 IsCarInStuckCarArray(Int32 CheckCarID);
+};
+
+// 0xe0 bytes: StartNewScript's stride. Android has 42 locals, and this binary has 34.
 class CRunningScript
 {
 public:
-    CRunningScript *pNext;
-    CRunningScript *pPrevious;
-    Char ScriptName[8];
-    UInt8 *BaseAddressOfThisScript;
-    UInt8 *PCPointer;
-    UInt8 *PCStack[8];
-    UInt16 StackDepth;
-    Int32 Locals[34];
-    Bool8 bActive;
-    Bool8 CmpFlag;
-    Bool8 IsThisAMissionScript;
-    Bool8 bIsThisAStreamedScript;
+    CRunningScript *pNext;  // 0x0
+    CRunningScript *pPrevious;  // 0x4
+    Char ScriptName[8];  // 0x8
+    UInt8 *BaseAddressOfThisScript;  // 0x10
+    UInt8 *PCPointer;  // 0x14
+    UInt8 *PCStack[8];  // 0x18
+    UInt16 StackDepth;  // 0x38
+    Int32 Locals[34];  // 0x3c
+    Bool8 bActive;  // 0xc4
+    Bool8 CmpFlag;  // 0xc5
+    Bool8 IsThisAMissionScript;  // 0xc6
+    Bool8 bIsThisAStreamedScript;  // 0xc7
+    Bool8 bIsThisAMiniGameScript;  // 0xc8
+    Int8 ScriptBrainType;  // 0xc9
+    UInt32 ActivateTime;  // 0xcc
+    UInt16 AndOrState;  // 0xd0
+    Bool8 NotForLatestExpression;  // 0xd2
+    Bool8 DeatharrestCheckEnabled;  // 0xd3
+    Bool8 DoneDeatharrest;  // 0xd4
+    Int32 EndOfScriptedCutscenePC;  // 0xd8
+    Bool8 ThisMustBeTheOnlyMissionRunning;  // 0xdc
+    UInt16 GetIndexOfGlobalVariable();
+    Int32 *GetPointerToScriptVariable(UInt8 VariableScope);
+    void UpdatePC(Int32 NewPCValue);
+    void Init();
+    Bool8 Process();
+    Int8 ProcessOneCommand();
+    Int8 ProcessCommands0To99(Int32 CurrCommand);
+    Int8 ProcessCommands100To199(Int32 CurrCommand);
+    Int8 ProcessCommands200To299(Int32 CurrCommand);
+    Int8 ProcessCommands300To399(Int32 CurrCommand);
+    Int8 ProcessCommands400To499(Int32 CurrCommand);
+    Int8 ProcessCommands500To599(Int32 CurrCommand);
+    Int8 ProcessCommands600To699(Int32 CurrCommand);
+    Int8 ProcessCommands700To799(Int32 CurrCommand);
+    Int8 ProcessCommands800To899(Int32 CurrCommand);
+    Int8 ProcessCommands900To999(Int32 CurrCommand);
+    Int8 ProcessCommands1000To1099(Int32 CurrCommand);
+    Int8 ProcessCommands1100To1199(Int32 CurrCommand);
+    Int8 ProcessCommands1200To1299(Int32 CurrCommand);
+    Int8 ProcessCommands1300To1399(Int32 CurrCommand);
+    Int8 ProcessCommands1400To1499(Int32 CurrCommand);
+    Int8 ProcessCommands1500To1599(Int32 CurrCommand);
+    Int8 ProcessCommands1600To1699(Int32 CurrCommand);
+    Int8 ProcessCommands1700To1799(Int32 CurrCommand);
+    Int8 ProcessCommands1800To1899(Int32 CurrCommand);
+    Int8 ProcessCommands1900To1999(Int32 CurrCommand);
+    Int8 ProcessCommands2000To2099(Int32 CurrCommand);
+    Int8 ProcessCommands2100To2199(Int32 CurrCommand);
+    Int8 ProcessCommands2200To2299(Int32 CurrCommand);
+    Int8 ProcessCommands2300To2399(Int32 CurrCommand);
+    Int8 ProcessCommands2400To2499(Int32 CurrCommand);
+    Int8 ProcessCommands2500To2599(Int32 CurrCommand);
+    Int8 ProcessCommands2600To2699(Int32 CurrCommand);
+    void ShutdownThisScript();
+    void RemoveScriptFromList(CRunningScript **ppList);
+    void AddScriptToList(CRunningScript **ppList);
+    Int32 *GetPointerToLocalVariable(UInt32 VarIndex);
+    Int32 *GetPointerToLocalArrayElement(UInt32 BaseAddress, UInt16 ElementNumber, UInt8 SizeOfEachElement);
+    void ReadArrayInformation(Int32 bUpdatePC, UInt16 *pReturnArrayBaseAddress, Int32 *pReturnArrayIndex);
+    void ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStringLength);
+    void CollectParameters(Int16 Number);
+    Int32 CollectNextParameterWithoutIncreasingPC();
+    void StoreParameters(Int16 Number);
+    void ReadParametersForNewlyStartedScript(CRunningScript *pNewScript);
+    void UpdateCompareFlag(Bool8 LatestResult);
+    void LocateCharCommand(Int32 CurrCommand);
+    void LocateCharCharCommand(Int32 CurrCommand);
+    void LocateCharCarCommand(Int32 CurrCommand);
+    void LocateCharObjectCommand(Int32 CurrCommand);
+    void LocateCarCommand(Int32 CurrCommand);
+    void LocateObjectCommand(Int32 CurrCommand);
+    void LocateSniperBulletCommand(Int32);
+    void CharInAreaCheckCommand(Int32 CurrCommand);
+    void CarInAreaCheckCommand(Int32 CurrCommand);
+    void ObjectInAreaCheckCommand(Int32 CurrCommand);
+    void CharInAngledAreaCheckCommand(Int32 CurrCommand);
+    void ObjectInAngledAreaCheckCommand(Int32 CurrCommand);
+    void FlameInAngledAreaCheckCommand(Int32 CurrCommand);
+    void DoDeatharrestCheck();
+    Int16 GetPadState(UInt16 PadNumber, UInt16 ButtonNumber);
+    bool ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, Int32 SwatFlag, Int32 FBIFlag, Int32 ArmyFlag,
+                               Int32 MiamiViceFlag);
+    bool ThisIsAValidRandomPed(uint32 PedType, Int32 CivilianFlag, Int32 GangFlag, Int32 CriminalFlag);
+    Bool8 IsPedDead(CPed *pPed);
+    void GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand);
+    void PlayAnimScriptCommand(Int32 CurrCommand);
+    void SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset);
+    void GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedType, Int32 *pPedModelIndex);
+    void ScriptTaskPickUpObject(Int32 CurrCommand);
 };
 
+// 0x1c bytes: UsedObjectArray runs for 395 of them
+struct UsedObjects
+{
+    char Name[24];
+    int32 Index;
+};
+
+// 0x44 bytes: IntroTextLines runs for 96 of them
 struct intro_text_line
 {
     float ScriptTextXScale;  // 0x0
@@ -127,6 +319,34 @@ struct script_sphere_struct
     float Radius;  // 0x14
 };
 
+enum EScriptWindowType
+{
+    WINDOW_NONE,
+    WINDOW_HEADER_AND_TEXT,
+    WINDOW_HEADER_NO_TEXT,
+    WINDOW_SOLID_COLOUR,
+    WINDOW_SPRITE_NO_ROTATION,
+    WINDOW_SPRITE_WITH_ROTATION,
+};
+
+// 0x3c bytes: IntroRectangles runs for 128 of them
+struct intro_script_rectangle
+{
+    EScriptWindowType eWindowType;  // 0x0
+    Bool8 ScriptRectBeforeFade;  // 0x4
+    Int16 ScriptSpriteIndex;  // 0x6
+    float ScriptRectMinX;  // 0x8
+    float ScriptRectMinY;  // 0xc
+    float ScriptRectMaxX;  // 0x10
+    float ScriptRectMaxY;  // 0x14
+    float ScriptRectRotation;  // 0x18
+    CRGBA ScriptRectColour;  // 0x1c
+    char pTitle[10];  // 0x20
+    char pMessage[10];  // 0x2a
+    int32 nAlignment;  // 0x34
+    int32 nSwirl;  // 0x38
+};
+
 // 0xc bytes: UndoBuildingSwaps' stride
 struct building_swap_struct
 {
@@ -138,6 +358,11 @@ struct building_swap_struct
 struct invisibility_setting_struct
 {
     CEntity *pEntity;
+};
+
+struct multi_script_struct
+{
+    Int32 StartOfScriptIndex;
 };
 
 // 8 bytes: GetActualScriptThingIndex's stride
@@ -182,6 +407,12 @@ struct script_checkpoint_struct
     CCheckpoint *pCheckpoint;  // 0x4
 };
 
+struct jump_table_entry
+{
+    Int32 Value;
+    Int32 Address;
+};
+
 // 4 bytes: GetActualScriptThingIndex's stride
 struct script_unique_thing_struct
 {
@@ -200,24 +431,18 @@ struct script_unique_thing_struct
 #define SCRIPT_THING_DECISION_MAKER 7  // CDecisionMakerTypes
 #define SCRIPT_THING_PED_GROUP 8  // CPedGroups
 
-struct jump_table_entry
-{
-    Int32 Value;
-    Int32 Address;
-};
+// script_resource_struct resource types already used by the accepted resource-manager functions.
+#define SCRIPT_RESOURCE_NONE 0
+#define SCRIPT_RESOURCE_ANIMATION 1
+#define SCRIPT_RESOURCE_MODEL 2
+#define SCRIPT_RESOURCE_DECISION_MAKER 3
 
-// script_resource_struct's ResourceType: what ResourceIndex counts (names ours, not the original's (unconfirmed);
-// defines, as the units' DWARF has no enum for them)
-#define SCRIPT_RESOURCE_NONE 0  // a free slot
-#define SCRIPT_RESOURCE_ANIMATION 1  // an animation block (CStreaming::RequestAnimations)
-#define SCRIPT_RESOURCE_MODEL 2  // a model index (special characters as their model, 290 + slot)
-#define SCRIPT_RESOURCE_DECISION_MAKER 3  // a decision maker's unique script id
-
+// 0xc bytes: CTheScripts::ScriptResourceManager is 900
 struct script_resource_struct
 {
-    Int32 ResourceIndex;
-    CRunningScript *pUsedBy;
-    UInt16 ResourceType;
+    Int32 ResourceIndex;  // 0x0
+    CRunningScript *pUsedBy;  // 0x4
+    UInt16 ResourceType;  // 0x8
 };
 
 class CScriptResourceManager
@@ -225,24 +450,21 @@ class CScriptResourceManager
     script_resource_struct ScriptResources[75];
 public:
     void Initialise();
+    void Save();
+    void Load();
     void AddToResourceManager(Int32 Index, UInt32 Type, CRunningScript *pScriptUsingThisResource);
     Bool8 RemoveFromResourceManager(Int32 Index, UInt32 Type, CRunningScript *pScriptFreeingThisResource);
     Bool8 HasResourceBeenRequested(Int32 Index, UInt32 Type);
 };
 
-struct anim_group_attached_to_char
-{
-    Int32 CharModelIndex;
-    Char AnimGroupName[16];
-};
-
+// 0x20 bytes: CTheScripts::StreamedScripts is 0xa48 with the two members after its 82
 struct streamed_script_struct
 {
-    UInt8 *pStreamedScriptMemory;
-    UInt8 NumberOfUsers;
-    Int16 IndexUsedByScriptFile;
-    Char Filename[20];
-    Int32 SizeInBytes;
+    UInt8 *pStreamedScriptMemory;  // 0x0
+    UInt8 NumberOfUsers;  // 0x4
+    Int16 IndexUsedByScriptFile;  // 0x6
+    Char Filename[20];  // 0x8
+    Int32 SizeInBytes;  // 0x1c
 };
 
 class CStreamedScripts
@@ -251,6 +473,7 @@ class CStreamedScripts
     UInt32 SizeOfLargestStreamedScript;
     UInt16 NumberOfStreamedScripts;
 public:
+    UInt16 GetNumberOfStreamedScripts();
     void Initialise();
     void ReInitialise();
     int32 RegisterScript(const char *pName);
@@ -277,79 +500,212 @@ public:
     Int32 GetStreamedScriptWithThisStartAddress(UInt8 *pStartAddress);
 };
 
+struct entity_waiting_for_script_brain
+{
+    CEntity *pEntity;
+    Int16 ScriptBrainIndex;
+};
+
+struct anim_group_attached_to_char
+{
+    Int32 CharModelIndex;
+    Char AnimGroupName[16];
+};
+
 struct connect_lods_objects
 {
     Int32 Object1ID;
     Int32 Object2ID;
 };
 
+// Android's debug line store and its menu index aren't in this binary, so they're left out. The array sizes are the
+// distance from each label to the next one in .bss. ScriptSpace is the main script's 200000 bytes and a mission's 69000.
 class CTheScripts
 {
 public:
-    static anim_group_attached_to_char ScriptAttachedAnimGroups[8];
-    static void DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4);
-    static void InitialiseSpecialAnimGroup(UInt16 ArrayIndex);
-    static Bool8 ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *pAnimGroupName);
-    static script_sphere_struct ScriptSphereArray[16];
-    static building_swap_struct BuildingSwapArray[25];
-    static invisibility_setting_struct InvisibilitySettingArray[20];
-    static script_effect_struct ScriptEffectSystemArray[32];
-    static script_searchlight_struct ScriptSearchLightArray[8];
-    static script_checkpoint_struct ScriptCheckpointArray[20];
-    static script_unique_thing_struct ScriptSequenceTaskArray[];
+    static CRunningScript ScriptsArray[96];
+    static CRunningScript *pActiveScripts;
+    static CRunningScript *pIdleScripts;
+    static UInt8 ScriptSpace[269000];
+    static Int32 LocalVariablesForCurrentMission[1024];
+    static CMissionCleanup MissionCleanUp;
+    static CUpsideDownCarCheck UpsideDownCars;
+    static CStuckCarCheck StuckCars;
+    static CScriptsForBrains ScriptsForBrains;
     static CScriptResourceManager ScriptResourceManager;
     static CStreamedScripts StreamedScripts;
-    static void RemoveThisPed(CPed *pPed);
-    static void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
-                                  UInt32 Colour2);
-    static intro_text_line IntroTextLines[];
+    static entity_waiting_for_script_brain EntitiesWaitingForScriptBrain[150];
+    static UInt32 OnAMissionFlag;
+    static UInt32 LastMissionPassedTime;
+    static Int32 LastRandomPedId;
+    static UsedObjects UsedObjectArray[395];
+    static UInt16 NumberOfUsedObjects;
+    static script_sphere_struct ScriptSphereArray[16];
+    static intro_text_line IntroTextLines[96];
     static UInt16 NumberOfIntroTextLinesThisFrame;
-    static CScriptsForBrains ScriptsForBrains;
-    static Bool8 bDrawSubtitlesBeforeFade;
-    static uint8 ScriptSpace[];
+    static UInt8 UseTextCommands;
+    static Bool8 bUseMessageFormatting;
+    static UInt16 MessageCentre;
+    static UInt16 MessageWidth;
+    static intro_script_rectangle IntroRectangles[128];
+    static UInt16 NumberOfIntroRectanglesThisFrame;
+    static CSprite2d ScriptSprites[128];
+    static building_swap_struct BuildingSwapArray[25];
+    static invisibility_setting_struct InvisibilitySettingArray[20];
+    static Int32 SuppressedVehicleModels[40];
+    static Int32 VehicleModelsBlockedByScript[20];
     static connect_lods_objects ScriptConnectLodsObjects[10];
-    static Bool8 bPlayerIsOffTheMap;
-    static Bool8 HideAllFrontEndMapBlips;
+    static anim_group_attached_to_char ScriptAttachedAnimGroups[8];
+    static Int16 ScriptsUpdated;
+    static Int16 CommandsExecuted;
+    static Bool8 StoreVehicleWasRandom;
+    static Int32 StoreVehicleIndex;
+    static Bool8 bUsingAMultiScriptFile;
+    static Bool8 bPlayerHasMetDebbieHarry;
+    static UInt8 RiotIntensity;
     static Bool8 DbgFlag;
+    static Bool8 bPlayerIsOffTheMap;
     static UInt8 RadarZoomValue;
+    static bool8 RadarShowBlipOnAllLevels;
+    static bool8 HideAllFrontEndMapBlips;
+    static Bool8 bDisplayHud;
+    static float fCameraHeadingWhenPlayerIsAttached;
+    static float fCameraHeadingStepWhenPlayerIsAttached;
     static Bool8 bEnableCraneRaise;
     static Bool8 bEnableCraneLower;
     static Bool8 bEnableCraneRelease;
+    static EScriptCrossHair bDrawCrossHair;
+    static Int32 ForceRandomCarModel;
+    static Bool8 bAddNextMessageToPreviousBriefs;
+    static Bool8 bScriptHasFadedOut;
+    static Bool8 bDrawOddJobTitleBeforeFade;
+    static Bool8 bDrawSubtitlesBeforeFade;
+    static multi_script_struct MultiScriptArray[200];
+    static UInt32 MainScriptSize;
+    static UInt32 LargestMissionScriptSize;
+    static Int16 NumberOfMissionScripts;
+    static Int16 NumberOfExclusiveMissionScripts;
+    static UInt32 LargestNumberOfMissionScriptLocalVariables;
+    static Bool8 bAlreadyRunningAMissionScript;
+    static UInt8 FailCurrentMission;
+    static UInt32 ScriptPickupCycleIndex;
+    static Bool8 bMiniGameInProgress;
+    static Bool8 bDisplayNonMiniGameHelpMessages;
+    static Int16 CardStack[312];
+    static Int16 CardStackPosition;
+    static script_effect_struct ScriptEffectSystemArray[32];
+    static script_searchlight_struct ScriptSearchLightArray[8];
+    static UInt16 NumberOfScriptSearchLights;
+    static script_checkpoint_struct ScriptCheckpointArray[20];
+    static UInt16 NumberOfScriptCheckpoints;
+    static script_unique_thing_struct ScriptSequenceTaskArray[64];
     static UInt16 NumberOfEntriesStillToReadForSwitch;
     static Int32 ValueToCheckInSwitchStatement;
     static Bool8 SwitchDefaultExists;
     static Int32 SwitchDefaultAddress;
     static UInt16 NumberOfEntriesInSwitchTable;
     static jump_table_entry SwitchJumpTable[75];
-    static bool IsPlayerOnAMission();
-    static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 BrainIndex);
-    static CMissionCleanup MissionCleanUp;
+    static void PrintListSizes();
+    static void RemoveScriptTextureDictionary();
+    static void DrawScriptSpritesAndRectangles(Bool8 bBeforeFade);
+    static void Init();
+    static void Shutdown() { RemoveScriptTextureDictionary(); }
+    static void WipeLocalVariableMemoryForMissionScript();
     static void Process();
     static CRunningScript *StartNewScript(UInt8 *pStartPC);
+    static CRunningScript *StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex);
+    static UInt16 GetScriptIndexFromPointer(CRunningScript *pScript);
+    static void StartTestScript();
+    static bool IsPlayerOnAMission();
+    static void DrawDebugSquare(float X1, float Y1, float X2, float Y2);
+    static void DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2);
+    static void DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4);
+    static void DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2, float X3, float Y3,
+                                    float X4, float Y4);
+    static void ScriptDebugCircle2D(float x, float y, float radiusX, float radiusY, int32 color);
+    static void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
+                                  UInt32 Colour2);
+    static void RenderTheScriptDebugLines();
     static void Save();
+    static void SaveAfter();
     static void Load();
+    static void LoadAfter();
     static void DoScriptSetupAfterPoolsHaveLoaded();
+    static void ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt);
+    static void HighlightImportantArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
+    static void HighlightImportantAngledArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float X3,
+                                             float Y3, float X4, float Y4, float CentreZ);
+    static Bool8 IsPedStopped(CPed *pPedToCheck);
+    static Bool8 IsVehicleStopped(CVehicle *pVehicleToCheck);
+    static void RemoveThisPed(CPed *pPed);
+    static void CleanUpThisPed(CPed *pPed);
+    static void CleanUpThisVehicle(CVehicle *pVehicle);
+    static void CleanUpThisObject(CObject *pObj);
+    static void ReadObjectNamesFromScript();
+    static void UpdateObjectIndices();
+    static void ReadMultiScriptFileOffsetsFromScript();
+    static int32 GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse);
     static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse);
     static int32 GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse);
     static void DrawScriptSpheres();
     static int32 AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float Radius);
     static void RemoveScriptSphere(int32 ScriptSphereIndex);
+    static int32 AddScriptEffectSystem(FxSystem_c *pNewFXSystem);
+    static void RemoveScriptEffectSystem(int32 ScriptEffectSystemIndex);
+    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
+                                      float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
+                                      float NewSourceRadius);
+    static void RemoveScriptSearchLight(int32 ScriptSearchLightIndex);
+    static Bool8 IsPointWithinSearchLight(CVector &Position, Int32 ActualSearchlightIndex);
+    static Bool8 IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck);
+    static Bool8 IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex);
+    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
+                                                float Y2, float Z2, float Speed);
+    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
+                                        float Speed);
+    static void MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed);
+    static void ProcessAllSearchLights();
+    static void RenderAllSearchLights();
+    static UInt16 GetNumberOfSearchLights() { return NumberOfScriptSearchLights; }
+    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject *pBaseObject,
+                                                     CObject *pHousingObject, CObject *pBulbObject, float OffsetX,
+                                                     float OffsetY, float OffsetZ);
+    static int32 AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY, float PointAtZ,
+                                     float Size, int32 CheckpointType);
+    static void RemoveScriptCheckpoint(int32 ScriptCheckpointIndex);
     static void AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, Int32 NewModIndx);
     static void AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible);
     static void UndoBuildingSwaps();
     static void UndoEntityInvisibilitySettings();
-    static void ClearSpaceForMissionEntity(const CVector &vecPos, CEntity *pEntity);
+    static void ClearAllSuppressedCarModels();
+    static void AddToSuppressedCarModelArray(Int32 NewCarModel);
+    static void RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove);
+    static Bool8 HasCarModelBeenSuppressed(Int32 CarModel);
+    static void ClearAllVehicleModelsBlockedByScript();
+    static void AddToVehicleModelsBlockedByScript(Int32 NewVehicleModel);
+    static void RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRemove);
+    static Bool8 HasVehicleModelBeenBlockedByScript(Int32 VehicleModel);
     static void InitialiseConnectLodObjects(UInt16 ArrayIndex);
     static void InitialiseAllConnectLodObjects();
     static void AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2);
     static void ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2);
+    static void InitialiseSpecialAnimGroup(UInt16 ArrayIndex);
+    static void InitialiseSpecialAnimGroupsAttachedToCharModels();
+    static void AddToListOfSpecialAnimGroupsAttachedToCharModels(Int32 modelId, Char *pAnimGroupName);
+    static Bool8 ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *pAnimGroupName);
     static Int32 ReadInt32FromScript(UInt8 *&PC);
+    static UInt16 ReadUInt16FromScript(UInt8 *&PC);
     static Int16 ReadInt16FromScript(UInt8 *&PC);
     static Int8 ReadInt8FromScript(UInt8 *&PC);
     static void ReinitialiseSwitchStatementData();
     static void AddToSwitchJumpTable(Int32 NewValue, Int32 NewAddress);
     static void UseSwitchJumpTable(Int32 *pJumpAddress);
+    static bool CheckScriptVersion(int32 nFileID, char *strFileName);
     static bool CheckStreamedScriptVersion(RwStream *pStream, char *strFileName);
+    static void AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad);
+    static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad);
+    static void ProcessWaitingForScriptBrainArray();
+    static char *CurrentMissionName();
 };
 
 inline void CopyUnalignedInt32(void *pDest, void *pSrc)
@@ -385,15 +741,14 @@ inline Int8 CTheScripts::ReadInt8FromScript(UInt8 *&PC)
     return OneByte;
 }
 
-struct upsidedown_car_data
+inline UInt16 CTheScripts::ReadUInt16FromScript(UInt8 *&PC)
 {
-    Int32 CarID;
-    UInt32 UpsideDownTimer;
-};
+    UInt16 NewVar = *(UInt16 *)PC;
+    PC += 2;
+    return NewVar;
+}
 
-class CUpsideDownCarCheck
-{
-    upsidedown_car_data Cars[6];
-public:
-    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
-};
+extern Int32 ScriptParams[32];
+
+extern int SkipToMissionPage;
+extern int SkipToMissionNumber;
