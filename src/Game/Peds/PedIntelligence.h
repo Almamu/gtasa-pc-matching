@@ -8,6 +8,24 @@
 class CPed;
 class CTaskSimpleSwim;
 
+// from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
+class CPedAcquaintanceScanner
+{
+    uint8 _pad00[0xc];
+    bool m_bActivatedEverywhere;  // 0x0c
+    bool m_bActivatedInVehicle;  // 0x0d
+    bool m_bActivatedDuringScriptCommands;  // 0x0e
+    uint8 _pad0f[0x1];
+public:
+    void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                            const bool bActivatedDuringScriptCommands)
+    {
+        m_bActivatedEverywhere = bActivatedEverywhere;
+        m_bActivatedInVehicle = bActivatedInVehicle;
+        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
+    }
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;
@@ -18,7 +36,9 @@ class CPedIntelligence
     class CEntity *m_nearbyVehicles[16];  // 0xE0: m_vehicleScanner's m_entities, and CVehicleScanner isn't declared yet
     uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
-    uint8 _pad170[0x274 - 0x170];  // 0x170: not declared yet
+    uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
+    CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
+    uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
@@ -62,6 +82,12 @@ public:
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
+    void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                                            const bool bActivatedDuringScriptCommands)
+    {
+        m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle,
+                                                 bActivatedDuringScriptCommands);
+    }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;

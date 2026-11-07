@@ -8,6 +8,7 @@
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
+#include "../Maths/Vector2D.h"
 #include "PedIK.h"
 #include "../Weapons/Weapon.h"
 #include "PedType.h"
@@ -17,7 +18,6 @@ class CPlayerPedData;
 class CPedStats;
 class CColPoint;
 struct AnimBlendFrameData;
-class CVector2D;
 class CVehicle;
 struct RpClump;
 
@@ -255,7 +255,7 @@ protected:
 public:
     AnimBlendFrameData *m_aPedFrames[19];  // 0x488
     AssocGroupId m_motionAnimGroup;  // 0x4d4
-    uint8 _pad4d8[0x8];  // 0x4d8: not declared yet
+    CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
     uint8 _pad4f4[0x18];  // 0x4f4: not declared yet
     CPedIK m_ik;  // 0x50c
@@ -321,9 +321,10 @@ public:
     void SetPedState(const ePedState pedState);
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
-    void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
+    void SetMoveState(eMoveState MoveState);  // out of line: 39 calls to it in the original
     eMoveState GetMoveState() const { return m_eMoveState; }
     float GetCurrentHeading() const { return m_fCurrentHeading; }
+    void SetCurrentHeading(const float fCurrentHeading) { m_fCurrentHeading = fCurrentHeading; }
     int8 GetWeaponSkill();
     bool IsPedInControl();
     bool CanBeDeleted();

@@ -44,7 +44,7 @@ void PhonePickUpCB(CAnimBlendAssociation *pAnim, void *pData)
         pPhone->TimeStuffHappened = CTimer::m_snTimeInMilliseconds;
     }
 
-    pCallBackPed->SetMoveState(PEDMOVE_STILL);
+    pCallBackPed->m_eMoveState = PEDMOVE_STILL;
     CAnimManager::BlendAnimation((RpClump *)pCallBackPed->GetRwObject(), pCallBackPed->m_motionAnimGroup, ANIM_STD_IDLE,
                                  8.0f);
 
