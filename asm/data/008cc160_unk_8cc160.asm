@@ -1134,7 +1134,7 @@ public MI_NITRO_BOTTLE_DOUBLE
 public MI_HYDRAULICS
 public MI_STEREO_UPGRADE
 public _miBballCol
-public _miKPoolballcue
+public MI_POOL_CUE_BALL
 public _miPunchbagnu
 public _miImyBbox
 public _ZN4CPad24bSniperAimWithRightStickE
@@ -3340,7 +3340,7 @@ MI_STEREO_UPGRADE:
 db 0FFh,0FFh,00h,00h
 _miBballCol:
 db 0FFh,0FFh,00h,00h
-_miKPoolballcue:
+MI_POOL_CUE_BALL:
 db 0FFh,0FFh,00h,00h
 _miPunchbagnu:
 db 0FFh,0FFh,00h,00h
