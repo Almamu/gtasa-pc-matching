@@ -231,7 +231,9 @@ public:
             return true;
         for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
         {
-            if (m_userTypes[i] == iModelIndex)
+            // the model index first: CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect
+            // compares `cmp ecx, [esi + eax*4]`
+            if (iModelIndex == m_userTypes[i])
                 return true;
         }
         return false;

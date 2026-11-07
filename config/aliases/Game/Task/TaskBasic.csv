@@ -54,8 +54,10 @@ name,label
 ??_7CTaskSimpleTurn180@@6B@,__vt__CTask_86E01C
 ??_7CTaskSimpleWaitForBus@@6B@,__vt__CTaskSimpleWaitForBus
 ??_C@_05DOPMAMIA@beach?$AA@,aBeach
+??_C@_07CAMPFCCG@PhoneIn?$AA@,aPhonein
 ??_C@_08KMGGOFBA@PhoneOut?$AA@,aPhoneout
 ??_C@_08LEJMHOBA@sunbathe?$AA@,aSunbathe
+??_C@_09CLCGMJKL@PhoneChat?$AA@,aPhonechat
 ??_C@_09KACAKKFG@GogglesOn?$AA@,aGoggleson
 ??_C@_0BA@FKGCIADK@stop?5sunbathing?$AA@,aStopSunbathing
 ??_C@_0BA@NJNNKLNF@idle?5sunbathing?$AA@,aIdleSunbathing
@@ -109,6 +111,7 @@ name,label
 ?Clear@CScriptedBrainTaskStore@@SAXPAVCPed@@@Z,_ZN23CScriptedBrainTaskStore5ClearEP4CPed
 ?ClearAll@CPed@@QAEXXZ,sub_5e5320
 ?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,_ZN17CTaskSimpleUseGun9ClearAnimEP4CPed
+?ClearPlayerWeaponMode@CCamera@@QAEXXZ,_ZN7CCamera21ClearPlayerWeaponModeEv
 ?ClearTasks@CPedIntelligence@@QAEX_N0@Z,_ZN16CPedIntelligence10ClearTasksEbb
 ?Clone@CTaskComplexCrossRoadLookAndAchieveHeading@@UBEPAVCTask@@XZ,_ZNK42CTaskComplexCrossRoadLookAndAchieveHeading5CloneEv
 ?Clone@CTaskComplexDie@@UBEPAVCTask@@XZ,_ZNK15CTaskComplexDie5CloneEv
@@ -265,6 +268,7 @@ name,label
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
 ?GetTimeLeft@CTaskTimer@@QBEHXZ,dummy_62EB80
 ?HasAttractorScriptBrainWithThisNameLoaded@CScriptsForBrains@@QAEEPBD@Z,_ZN17CScriptsForBrains41HasAttractorScriptBrainWithThisNameLoadedEPKc
+?HasEmptySlot@CPedAttractorManager@@QAE_NPBVC2dEffect@@PBVCEntity@@@Z,sub_5ebb00
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?IsExtraSunny@@YA_NF@Z,dummy_62F2D0
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
@@ -337,15 +341,19 @@ name,label
 ?StopNonPartialAnims@CPed@@QAEXXZ,sub_5ded10
 ?SwitchVehicleToRealPhysics@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl26SwitchVehicleToRealPhysicsEP8CVehicle
 ?TakeOffGoggles@CPed@@QAEXXZ,_ZN4CPed14TakeOffGogglesEv
+?TheCamera@@3VCCamera@@A,TheCamera
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
+?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
+?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
 ?ms_fBoardBusThresholdSpeed@CTaskSimpleWaitForBus@@2MB,unk_86db2c
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
+?ms_userLists@CScripted2dEffects@@2PAVCEffectUserList@@A,unk_c3a200
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

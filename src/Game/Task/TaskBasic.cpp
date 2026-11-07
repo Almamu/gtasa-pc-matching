@@ -2179,10 +2179,9 @@ CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateNextSubTask(CPed *pPed
 
 C2dEffect *CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect(const CPed &ped) const
 {
-    int i = 0;
     C2dEffect *pClosest = NULL;
     float fMin2 = FLT_MAX;
-    for (; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
+    for (int i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
     {
         if (CScripted2dEffects::ms_activated[i] &&
             (CScripted2dEffects::ms_userLists[i].IsUserModel(ped.GetModelIndex()) ||
@@ -2198,8 +2197,9 @@ C2dEffect *CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScript
                 identity.SetScale(1.0f);
                 if (GetPedAttractorManager()->HasEmptySlot(pEffect, NULL))
                 {
-                    pClosest = pEffect;
+                    // the original stores fMin2 first, and zeroes i after pClosest and fMin2
                     fMin2 = f2;
+                    pClosest = pEffect;
                 }
             }
         }
@@ -2235,23 +2235,25 @@ void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
 
 bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    bool rt = false;
+    // returns from each branch, where Android keeps a result in rt: the original passes the priority as the constant
+    // and loads iPriority before `this`; it also clears bUsingMobilePhone (0x478) before bDontAcceptIKLookAts (0x474)
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        rt = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        bool rt = m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
         if (rt)
         {
-            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
             pPed->m_nPedFlags.bUsingMobilePhone = false;
+            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
             if (pPed->m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
                 RemovePhoneModel(pPed);
         }
+        return rt;
     }
     else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PAUSE)
     {
-        pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
         pPed->m_nPedFlags.bUsingMobilePhone = false;
-        rt = true;
+        pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+        return true;
     }
     else
     {
@@ -2264,8 +2266,8 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, 
         m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
         if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PHONE_OUT)
             m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        return false;
     }
-    return rt;
 }
 
 void CTaskComplexUseMobilePhone::Stop(CPed *pPed)
@@ -2292,21 +2294,22 @@ CTask *CTaskComplexUseMobilePhone::CreateNextSubTask(CPed *pPed)
                                               "PhoneOut", false);
         break;
     case CTaskTypes::TASK_SIMPLE_PHONE_OUT:
+        // the original returns straight from here, and keeps pNextSubTask in edi for the other cases
         if (!m_bQuit && m_bIsAborting)
-            pNextSubTask = new CTaskSimplePause(1000);
-        else
-        {
-            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
-            pPed->m_nPedFlags.bUsingMobilePhone = false;
-        }
+            return new CTaskSimplePause(1000);
+        pPed->m_nPedFlags.bUsingMobilePhone = false;
+        pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+        // FAKEMATCH (#1029): pNextSubTask is NULL already; the original zeroes edi again after the two flags
+        pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
         m_bIsAborting = false;
         m_timer.Unset();
         if (m_bQuit)
         {
-            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
             pPed->m_nPedFlags.bUsingMobilePhone = false;
+            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+            pNextSubTask = NULL;  // FAKEMATCH (#1029): as above, where this block joins it
         }
         else
             pNextSubTask = CreateFirstSubTask(pPed);
@@ -2317,8 +2320,8 @@ CTask *CTaskComplexUseMobilePhone::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexUseMobilePhone::CreateFirstSubTask(CPed *pPed)
 {
-    pPed->m_nPedFlags.bDontAcceptIKLookAts = true;
     pPed->m_nPedFlags.bUsingMobilePhone = true;
+    pPed->m_nPedFlags.bDontAcceptIKLookAts = true;
     if (pPed->IsPlayer())
         ((CPlayerPed *)pPed)->ClearWeaponTarget();
     if (pPed->m_eStoredWeapon == WEAPONTYPE_UNIDENTIFIED)
@@ -2547,6 +2550,11 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
         m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
 
+#ifdef NONMATCHING
+// The original doesn't merge the two `if (!bInVehicle) return CTaskSimpleStandStill::ProcessPed(pPed); return
+// false;` blocks into one, and puts `return true` straight after the m_pTargetPed test (0x60 bytes against 0x41).
+// Tried: an early `return true`, inverted bInVehicle tests, ternaries, else-if chains, a result local, and both
+// conditions joined with `||`.
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
 {
     if (m_pTargetPed)
@@ -2567,7 +2575,12 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
     }
     return true;
 }
+#endif
 
+// Draft, but outside #ifdef NONMATCHING: cl only emits CTaskComplexUseEffectRunning/Sprinting's out-of-line copies
+// (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
+// the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and
+// this has them the other way round; a result local with breaks and a CEntity local for NULL changed nothing.
 CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPed)
 {
     C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);

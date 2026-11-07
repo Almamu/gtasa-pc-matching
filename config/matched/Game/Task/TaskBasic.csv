@@ -172,12 +172,16 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 634710,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractor@@UBEHXZ,matching,16,90,,,,
 634720,src/Game/Task/TaskBasic.cpp,??1CTaskComplexUseClosestFreeScriptedAttractor@@UAE@XZ,matching,16,90,,,,
 634730,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
+634740,src/Game/Task/TaskBasic.cpp,?ComputeClosestFreeScriptedEffect@CTaskComplexUseClosestFreeScriptedAttractor@@QBEPAVC2dEffect@@ABVCPed@@@Z,matching,336,90,8408b0,32,cc,8408b0
 634890,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 6348a0,src/Game/Task/TaskBasic.cpp,??0CTaskComplexUseMobilePhone@@QAE@H@Z,matching,48,90,,,,
 6348d0,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexUseMobilePhone@@UBEHXZ,matching,16,90,,,,
 6348e0,src/Game/Task/TaskBasic.cpp,??1CTaskComplexUseMobilePhone@@UAE@XZ,matching,16,90,,,,
 6348f0,src/Game/Task/TaskBasic.cpp,?RemovePhoneModel@CTaskComplexUseMobilePhone@@QAEXPAVCPed@@@Z,matching,64,90,,,,
+634930,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskComplexUseMobilePhone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,272,90,,,,
 634a40,src/Game/Task/TaskBasic.cpp,?Stop@CTaskComplexUseMobilePhone@@QAEXPAVCPed@@@Z,matching,32,90,,,,
+634a60,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexUseMobilePhone@@UAEPAVCTask@@PAVCPed@@@Z,matching,432,90,8408d0,48,cc,8408d0
+634c10,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUseMobilePhone@@UAEPAVCTask@@PAVCPed@@@Z,matching,336,90,840900,32,cc,840900
 634d60,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexUseMobilePhone@@UAEPAVCTask@@PAVCPed@@@Z,matching,400,90,840920,32,cc,840920
 634ef0,src/Game/Task/TaskBasic.cpp,??0CTaskComplexUseGoggles@@QAE@XZ,matching,32,90,,,,
 634f10,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexUseGoggles@@UBEHXZ,matching,16,90,,,,
@@ -201,6 +205,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6355c0,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskSimpleWaitUntilAreaCodesMatch@@UBEHXZ,matching,16,90,,,,
 6355d0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 6355e0,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleWaitUntilAreaCodesMatch@@UAE@XZ,matching,96,90,8409f0,32,cc,8409f0
+635640,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@@Z,nonmatching,96,90,,,,
 635bd0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleSetStayInSamePlace@@UBEPAVCTask@@XZ,matching,96,90,840a70,32,cc,840a70
 635c30,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleSetKindaStayInSamePlace@@UBEPAVCTask@@XZ,matching,96,90,840a90,32,cc,840a90
 635c90,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleDuckToggle@@UBEPAVCTask@@XZ,matching,96,90,840ab0,32,cc,840ab0
@@ -288,6 +293,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 638940,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,matching,112,90,8411b0,32,cc,8411b0
 6389b0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleWaitForBus@@UAEPAXI@Z,matching,32,90,,,,
 639510,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseClosestFreeScriptedAttractor@@UAEPAXI@Z,matching,32,90,,,,
+639530,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,304,90,8412c0,64,cc,8412c0
 639660,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseMobilePhone@@UAEPAXI@Z,matching,32,90,,,,
 639680,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseGoggles@@UAEPAXI@Z,matching,32,90,,,,
 6396a0,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexInWater@@UAEPAXI@Z,matching,32,90,,,,
