@@ -22,15 +22,3 @@ struct _rwD3D9AdapterInformation
 extern D3DCAPS9 _RwD3D9DeviceCaps;
 
 extern _rwD3D9AdapterInformation _RwD3D9AdapterInformation;
-
-/* The Direct3D device (rwcore.h only declares it when d3d9.h comes before it) */
-extern LPDIRECT3DDEVICE9 _RwD3DDevice;
-
-/* The driver's globals (dgGGlobals, unk_c9bcc0, 8 bytes in the SDK's d3d9device.obj): only the first field is known, the
-   camera between rwD3D9CameraBeginUpdate and rwD3D9CameraEndUpdate, named as RwGlobals names the same thing. The SDK's
-   headers don't have its type, so it has none here */
-extern struct
-{
-    RwCamera *curCamera;
-    RwUInt32 unk04;
-} dgGGlobals;

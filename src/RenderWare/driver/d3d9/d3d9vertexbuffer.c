@@ -1,4 +1,4 @@
-#include "d3d9device.h"
+#include "d3d9rendst.h"
 
 /* The D3D9 driver's vertex buffer manager (the SDK's driver/d3d9/d3d9vertexbuffer.obj in rwcore.lib, stamped 48 build
    9044, which has the game's bytes). Android's driver is OpenGL, so only RenderWare's names carry over: the names of
