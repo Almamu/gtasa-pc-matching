@@ -19,6 +19,7 @@
 #include "../Renderer/pointlights.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+#include "../Templates/LinkList.h"
 
 // What Main.cpp only calls, for classes whose own headers don't have these yet
 class C2dEffect { public: static bool PluginAttach(); };
@@ -116,11 +117,10 @@ public:
 class CTxdStore { public: static bool PluginAttach(); };
 class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
 class CVehicleRecording { public: static void Render(); };
-class CVisibilityPluginsLinkList { public: void Clear(); };
 class CVisibilityPlugins
 {
 public:
-    static CVisibilityPluginsLinkList ms_weaponPedsForPC;
+    static CLinkList<CPed *> ms_weaponPedsForPC;
     static RwBool PluginAttach();
     static void RenderReallyDrawLastObjects();
     static void RenderWeaponPedsForPC();
