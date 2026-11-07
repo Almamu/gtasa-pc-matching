@@ -71,6 +71,8 @@ public:
     ~CColModel();
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    void AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles,
+                      bool bUseDisksNotLines);
     void MakeMultipleAlloc();
     void RemoveCollisionVolumes();
 };

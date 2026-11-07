@@ -1,6 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "ClumpModelInfo.h"
+#include "../Animation/AnimManager.h"
+#include "../Collision/ColModel.h"
+#include "../Peds/PedType.h"
+
 enum ePedPieceTypes
 {
     PED_COL_SPHERE_LEG,
@@ -13,4 +18,53 @@ enum ePedPieceTypes
     PED_SPHERE_LEG_L,
     PED_SPHERE_LEG_R,
     PED_SPHERE_HEAD,
+};
+
+typedef struct
+{
+    char *pName;
+    uint32 boneId;
+    int32 nPieceType;
+    float xOffset;
+    float yOffset;
+    float zOffset;
+    float fRadius;
+} colModelNodeInfo;
+
+#define NUM_PED_COL_SPHERES 12
+
+class CPedModelInfo : public CClumpModelInfo
+{
+protected:
+    static RwObjectNameIdAssocation m_pPedIds[];
+    static colModelNodeInfo m_pColNodeInfos[];
+    AssocGroupId m_motionAnimGroup;
+    ePedType m_defaultPedType;
+    ePedStats m_defaultPedStats;
+    uint16 m_drivesWhichCars;
+    uint16 m_flags;
+    CColModel *m_pHitColModel;
+    int8 m_radio1;
+    int8 m_radio2;
+    UInt8 m_Race;
+    Int16 m_AudioPedType;
+    Int16 m_FirstVoice;
+    Int16 m_LastVoice;
+    Int16 m_NextVoice;
+public:
+    CPedModelInfo() { m_pHitColModel = NULL; }
+    virtual ~CPedModelInfo() { delete m_pHitColModel; }  // vtable 0
+    virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
+    virtual void SetClump(RpClump *pClump);  // vtable 16
+    virtual void DeleteRwObject();  // vtable 8
+    void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
+    ePedType GetDefaultPedType() { return m_defaultPedType; }
+    void SetRace(UInt8 Race) { m_Race = Race; }
+    UInt8 GetRace() { return m_Race; }
+    void AddXtraAtomics(RpClump *pClump);
+    void SetFaceTexture(RwTexture *pTexture);
+    void CreateHitColModelSkinned(RpClump *pClump);
+    CColModel *AnimatePedColModelSkinned(RpClump *pClump);
+    CColModel *AnimatePedColModelSkinnedWorld(RpClump *pClump);
+    void IncrementVoice();
 };

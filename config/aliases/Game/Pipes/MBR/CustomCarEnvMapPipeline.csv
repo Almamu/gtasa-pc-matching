@@ -1,0 +1,4 @@
+name,label
+?New@?$CPool@UCustomEnvMapPipeMaterialData@@U1@@@QAEPAUCustomEnvMapPipeMaterialData@@XZ,_ZN5CPoolI28CustomEnvMapPipeMaterialDataS0_E3NewEv
+?fakeEnvMapPipeMatData@CCustomCarEnvMapPipeline@@2UCustomEnvMapPipeMaterialData@@A,_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE
+?m_gEnvMapPipeMatDataPool@CCustomCarEnvMapPipeline@@2PAV?$CPool@UCustomEnvMapPipeMaterialData@@U1@@@A,_ZN24CCustomCarEnvMapPipeline24m_gEnvMapPipeMatDataPoolE
