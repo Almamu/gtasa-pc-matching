@@ -782,6 +782,46 @@ public:
     float GetDistanceSqToNode(CPed *pPed);
 };
 
+class CPatrolRoute;
+
+// 0x30 bytes
+class CTaskComplexFollowPatrolRoute : public CTaskComplex
+{
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+    static CPatrolRoute ms_patrolRoute;
+private:
+    int16 m_iMode;  // 0x0c
+    int16 m_iRouteTraversals;  // 0x0e
+    int16 m_iMoveState;  // 0x10
+    int16 m_iProgress;  // 0x12
+    float m_fTargetRadius;  // 0x14
+    float m_fSlowDownDistance;  // 0x18
+    CPatrolRoute *m_pRoute;  // 0x1c
+    uint32 m_bNewRoute : 1;  // 0x20
+    uint32 m_bIsAborting : 1;
+    CVector m_PedPositionWhenAborted;  // 0x24
+public:
+    CTaskComplexFollowPatrolRoute(const int, const CPatrolRoute &, const int, const float, const float);
+    virtual ~CTaskComplexFollowPatrolRoute();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexFollowPatrolRoute(m_iMoveState, *m_pRoute, m_iMode, m_fTargetRadius,
+                                                 m_fSlowDownDistance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_PATROL_ROUTE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetRoute(const CPatrolRoute &route, const float fTargetRadius, const float fSlowDownDistance,
+                  const bool bForce);
+private:
+    int GetSubTaskType();
+    CTask *CreateSubTask(const int iTaskType);
+};
+
 // 0x38 bytes, what CEntryExit::TransitionStarted allocates
 class CTaskComplexGotoDoorAndOpen : public CTaskComplex
 {

@@ -3407,3 +3407,277 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed *pPed) cons
     const float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
     return fTargetHeading;
 }
+
+const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
+const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
+
+CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
+                                                             const int iMode, const float fTargetRadius,
+                                                             const float fSlowDownDistance)
+    : m_iMode(iMode),
+      m_iMoveState(iMoveState),
+      m_bIsAborting(false)
+{
+    m_pRoute = new CPatrolRoute;
+    SetRoute(route, fTargetRadius, fSlowDownDistance, true);
+}
+
+CTaskComplexFollowPatrolRoute::~CTaskComplexFollowPatrolRoute()
+{
+    if (m_pRoute)
+        delete m_pRoute;
+}
+
+bool CTaskComplexFollowPatrolRoute::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (ABORT_PRIORITY_LEISURE == iPriority)
+        m_pRoute->Clear();
+
+    m_PedPositionWhenAborted = pPed->GetPosition();
+
+    m_bIsAborting = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return m_bIsAborting;
+}
+
+void CTaskComplexFollowPatrolRoute::SetRoute(const CPatrolRoute &route, const float fTargetRadius,
+                                             const float fSlowDownDistance, const bool bForce)
+{
+    if (bForce || *m_pRoute != route || m_fTargetRadius != fTargetRadius || m_fSlowDownDistance != fSlowDownDistance)
+    {
+        *m_pRoute = route;
+        m_fTargetRadius = fTargetRadius;
+        m_fSlowDownDistance = fSlowDownDistance;
+        m_iProgress = 0;
+        m_iRouteTraversals = 0;
+        m_bNewRoute = true;
+    }
+}
+
+int CTaskComplexFollowPatrolRoute::GetSubTaskType()
+{
+    int iSubTaskType = CTaskTypes::TASK_NONE;
+    if (0 == m_pRoute->GetSize())
+    {
+        iSubTaskType = CTaskTypes::TASK_FINISHED;
+    }
+    else if (m_iProgress + 1 < m_pRoute->GetSize())
+    {
+        iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
+    }
+    else if (m_iProgress + 1 == m_pRoute->GetSize())
+    {
+        iSubTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL;
+    }
+    else if (m_iProgress == m_pRoute->GetSize())
+    {
+        m_iRouteTraversals++;
+        switch (m_iMode)
+        {
+        case CTaskComplexFollowPointRoute::TICKET_SINGLE:
+            iSubTaskType = CTaskTypes::TASK_FINISHED;
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_RETURN:
+            if (1 == m_iRouteTraversals)
+            {
+                m_pRoute->Reverse();
+                m_iProgress = 0;
+                iSubTaskType = GetSubTaskType();
+            }
+            else
+            {
+                iSubTaskType = CTaskTypes::TASK_FINISHED;
+            }
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_SEASON:
+            m_pRoute->Reverse();
+            m_iProgress = 0;
+            iSubTaskType = GetSubTaskType();
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_LOOP:
+            m_iProgress = 0;
+            iSubTaskType = GetSubTaskType();
+            break;
+        }
+    }
+    return iSubTaskType;
+}
+
+CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
+{
+    CTask *p = NULL;
+    switch (iTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_NAMED_ANIM:
+    {
+        const CAnimNameDescriptor &d = m_pRoute->GetAnim(m_iProgress);
+        Int32 flags = ABA_FLAG_ISFINISHAUTOREMOVE | ABA_FLAG_ISPARTIAL | ABA_FLAG_CANEXTRACTVELOCITY;
+        p = new CTaskSimpleRunNamedAnim(d.GetName(), d.GetGroupName(), flags, 4.0f, -1, false, false, false, false);
+        break;
+    }
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        p = new CTaskSimpleGoToPoint(m_iMoveState, m_pRoute->Get(m_iProgress), m_fTargetRadius, false, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+    {
+        // no slowing down at the last point when the route goes on from it (back, or round again)
+        float fSlowDownDistance = m_fSlowDownDistance;
+        switch (m_iMode)
+        {
+        case CTaskComplexFollowPointRoute::TICKET_SINGLE:
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_RETURN:
+            if (0 == m_iRouteTraversals)
+                fSlowDownDistance = 0.0f;
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_SEASON:
+            fSlowDownDistance = 0.0f;
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_LOOP:
+            fSlowDownDistance = 0.0f;
+            break;
+        }
+        p = new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_pRoute->Get(m_iProgress), m_fTargetRadius,
+                                                   fSlowDownDistance, false, false);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        if (m_pRoute->GetSize() == 0)
+            return NULL;
+        else
+        {
+            if (m_iProgress == m_pRoute->GetSize())
+                m_iProgress--;
+            CVector pos = m_pRoute->Get(m_iProgress);
+            p = new CTaskComplexFollowNodeRoute(m_iMoveState, pos, CTaskComplexFollowNodeRoute::ms_fTargetRadius,
+                                                CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
+                                                CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange,
+                                                false, -1, true);
+        }
+        break;
+    case CTaskTypes::TASK_NONE:
+        p = new CTaskSimpleNone();
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
+}
+
+#ifdef NONMATCHING
+// The anim name test: the original keeps the inlined strcmp's int (sbb eax, eax / sbb eax, -1) and tests it, where cl
+// folds IsEmpty's compare into the flags of repe cmpsb (25 bytes short). `== 0`, `!strcmp` and a bool8 IsEmpty all
+// fold the same way.
+CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
+{
+    if (CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE == m_pSubTask->GetTaskType())
+    {
+        const int iSubTaskType = GetSubTaskType();
+        return CreateSubTask(iSubTaskType);
+    }
+    else if (CTaskTypes::TASK_NONE == m_pSubTask->GetTaskType())
+    {
+        return CreateSubTask(CTaskTypes::TASK_FINISHED);
+    }
+    else if (CTaskTypes::TASK_SIMPLE_NAMED_ANIM == m_pSubTask->GetTaskType() ||
+             m_pRoute->GetAnim(m_iProgress).IsEmpty())
+    {
+        m_iProgress++;
+        const int iSubTaskType = GetSubTaskType();
+        return CreateSubTask(iSubTaskType);
+    }
+    else
+    {
+        const int iSubTaskType = CTaskTypes::TASK_SIMPLE_NAMED_ANIM;
+        return CreateSubTask(iSubTaskType);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
+// stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
+// epilogues' pops follow from that. The code is otherwise the same.
+CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
+{
+    m_bNewRoute = false;
+
+    if (0 == m_pRoute->GetSize())
+        return CreateSubTask(CTaskTypes::TASK_NONE);
+    else
+    {
+        int iBestProgress = -1;
+        float fMinDist = FLT_MAX;
+        int i;
+        const CVector &vPos = pPed->GetPosition();
+        const int N = m_pRoute->GetSize();
+        for (i = 0; i < N; i++)
+        {
+            const int i0 = i % N;
+            const int i1 = (i + 1) % N;
+            const CVector &v0 = m_pRoute->Get(i0);
+            const CVector &v1 = m_pRoute->Get(i1);
+            CVector w;
+            w.FromSubtract(v1, v0);
+            const float l = w.Magnitude();
+            w.Normalise();
+            CVector vDiff;
+            vDiff.FromSubtract(vPos, v0);
+            const float t = DotProduct(vDiff, w);
+            if (t > 0.0f && t < l)
+            {
+                CVector p = w;
+                p *= t;
+                p += v0;
+                vDiff.FromSubtract(vPos, p);
+                const float f2 = vDiff.MagnitudeSqr();
+                if (f2 < fMinDist * fMinDist)
+                {
+                    fMinDist = f2;
+                    iBestProgress = i1;
+                }
+            }
+        }
+
+        if (-1 == iBestProgress)
+        {
+            fMinDist = FLT_MAX;
+            for (i = 0; i < N; i++)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(vPos, m_pRoute->Get(i));
+                const float f2 = vDiff.MagnitudeSqr();
+                if (f2 < fMinDist * fMinDist)
+                {
+                    fMinDist = f2;
+                    iBestProgress = i;
+                }
+            }
+        }
+
+        m_iProgress = iBestProgress;
+
+        if (m_bIsAborting)
+        {
+            m_bIsAborting = false;
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE);
+        }
+        else
+        {
+            m_bIsAborting = false;
+            const int iSubTaskType = GetSubTaskType();
+            return CreateSubTask(iSubTaskType);
+        }
+    }
+}
+#endif
+
+CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
+{
+    if (m_bNewRoute || m_bIsAborting)
+    {
+        m_iProgress = 0;
+        return CreateFirstSubTask(pPed);
+    }
+    return m_pSubTask;
+}

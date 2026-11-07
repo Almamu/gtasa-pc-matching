@@ -1,5 +1,6 @@
 name,label
 ??0CEventChatPartner@@QAE@_NPAVCPed@@@Z,_CEvent_85B070__constructor
+??0CPatrolRoute@@QAE@XZ,_ZN12CPatrolRouteC2Ev
 ??0CTaskComplexCrossRoadLookAndAchieveHeading@@QAE@HM@Z,_ZN42CTaskComplexCrossRoadLookAndAchieveHeadingC2Eif
 ??0CTaskComplexDriveToPoint@@QAE@PAVCVehicle@@ABVCVector@@MHHMH@Z,_ZN24CTaskComplexDriveToPointC2EP8CVehicleRK7CVectorfiifi
 ??0CTaskComplexEnterCarAsDriver@@QAE@PAVCVehicle@@@Z,CTask_86EAAC__constructor
@@ -17,13 +18,17 @@ name,label
 ??0CTaskSimpleSlideToCoord@@QAE@ABVCVector@@MM@Z,CTaskSimpleSlideToCoord__ctor
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??0CTaskSimpleUseGun@@QAE@PAVCEntity@@VCVector@@CFE@Z,_ZN17CTaskSimpleUseGunC2EP7CEntity7CVectorash
+??1CAnimNameDescriptor@@QAE@XZ,nullsub_85
 ??1CEventAcquaintancePedDislike@@UAE@XZ,CEventAcquaintancePedDislike__dtor
 ??1CEventAcquaintancePedRespect@@UAE@XZ,CEventAcquaintancePedRespect__dtor
 ??1CTaskComplexGoToPointShooting@@UAE@XZ,_CTask_86FE2C__destructor
 ??1CTaskComplexWanderGang@@UAE@XZ,CTask_8700D4__destructor
 ??1CTaskComplexWanderProstitute@@UAE@XZ,CTask_870148__destructor
 ??3CNodeRoute@@SAXPAX@Z,_NodeRoutePool__release
+??3CPatrolRoute@@SAXPAX@Z,_ZN12CPatrolRoutedlEPv
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
+??8CAnimNameDescriptor@@QBE_NABV0@@Z,sub_6673b0
+??8CPatrolRoute@@QBE_NABV0@@Z,sub_6677c0
 ??8CPointRoute@@QBE_NABV0@@Z,_sub_667690
 ??9@YA_NABVCVector@@0@Z,sub_509760
 ??_7CEventAcquaintancePedDislike@@6B@,__vt__CEventAcquaintancePedDislike
@@ -31,6 +36,7 @@ name,label
 ??_7CTaskComplexAvoidEntity@@6B@,__vt__CTaskComplexAvoidEntity
 ??_7CTaskComplexAvoidOtherPedWhileWandering@@6B@,__vt__CTaskComplexMoveAvoidOtherPedWhileWandering
 ??_7CTaskComplexFollowNodeRoute@@6B@,__vt__CTask_8700A8
+??_7CTaskComplexFollowPatrolRoute@@6B@,_ZTV29CTaskComplexFollowPatrolRoute
 ??_7CTaskComplexFollowPointRoute@@6B@,_ZTV28CTaskComplexFollowPointRoute
 ??_7CTaskComplexGoToAttractor@@6B@,_ZTV25CTaskComplexGoToAttractor
 ??_7CTaskComplexGoToPointAiming@@6B@,__vt__CTaskComplexGoToPointAiming
@@ -46,6 +52,8 @@ name,label
 ??_7CTaskSimpleAchieveHeading@@6B@,__vt__CTaskSimpleMoveAchieveHeading
 ??_7CTaskSimpleGoTo@@6B@,_ZTV15CTaskSimpleGoTo
 ??_7CTaskSimpleGoToPoint@@6B@,_ZTV20CTaskSimpleGoToPoint
+??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
+??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_08JFPMPMCJ@TaskGoTo?$AA@,aTaskgoto
 ??_C@_0BA@HBLFDAAM@TaskAvoidEntity?$AA@,aTaskavoidentity
 ??_C@_0BA@KJDLMPH@TaskAchvHeading?$AA@,aTaskachvheading
@@ -54,6 +62,7 @@ name,label
 ??_ECTaskComplexAvoidEntity@@UAEPAXI@Z,CTask_86FF00__scalar_destructor
 ??_ECTaskComplexAvoidOtherPedWhileWandering@@UAEPAXI@Z,_ZN39CTaskComplexAvoidOtherPedWhileWanderingD0Ev
 ??_ECTaskComplexFollowNodeRoute@@UAEPAXI@Z,CTask_8700A8__scalar_destructor
+??_ECTaskComplexFollowPatrolRoute@@UAEPAXI@Z,_ZN29CTaskComplexFollowPatrolRouteD0Ev
 ??_ECTaskComplexFollowPointRoute@@UAEPAXI@Z,_ZN28CTaskComplexFollowPointRouteD0Ev
 ??_ECTaskComplexGoToAttractor@@UAEPAXI@Z,_ZN25CTaskComplexGoToAttractorD0Ev
 ??_ECTaskComplexGoToPointAiming@@UAEPAXI@Z,CTaskComplexGoToPointAiming__scalar_dtor
@@ -69,6 +78,8 @@ name,label
 ??_ECTaskSimpleAchieveHeading@@UAEPAXI@Z,CTaskSimpleMoveAchieveHeading__scalar_dtor
 ??_ECTaskSimpleGoTo@@UAEPAXI@Z,CTask_86FD1C__scalar_destructor
 ??_ECTaskSimpleGoToPoint@@UAEPAXI@Z,CTask_86FD50__scalar_destructor
+??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
 ?AreFriends@CPedIntelligence@@SAEABVCPed@@0@Z,sub_601d10
@@ -79,6 +90,7 @@ name,label
 ?Clone@CTaskComplexAvoidEntity@@UBEPAVCTask@@XZ,_ZNK23CTaskComplexAvoidEntity5CloneEv
 ?Clone@CTaskComplexAvoidOtherPedWhileWandering@@UBEPAVCTask@@XZ,_ZNK39CTaskComplexAvoidOtherPedWhileWandering5CloneEv
 ?Clone@CTaskComplexFollowNodeRoute@@UBEPAVCTask@@XZ,CTask_8700A8__clone
+?Clone@CTaskComplexFollowPatrolRoute@@UBEPAVCTask@@XZ,_ZNK29CTaskComplexFollowPatrolRoute5CloneEv
 ?Clone@CTaskComplexFollowPointRoute@@UBEPAVCTask@@XZ,_ZNK28CTaskComplexFollowPointRoute5CloneEv
 ?Clone@CTaskComplexGoToAttractor@@UBEPAVCTask@@XZ,_ZNK25CTaskComplexGoToAttractor5CloneEv
 ?Clone@CTaskComplexGoToPointAiming@@UBEPAVCTask@@XZ,_ZNK27CTaskComplexGoToPointAiming5CloneEv
@@ -92,6 +104,7 @@ name,label
 ?Clone@CTaskComplexWanderProstitute@@UBEPAVCTask@@XZ,CTask_870148__clone
 ?Clone@CTaskSimpleAchieveHeading@@UBEPAVCTask@@XZ,_ZNK25CTaskSimpleAchieveHeading5CloneEv
 ?Clone@CTaskSimpleGoToPoint@@UBEPAVCTask@@XZ,CTask_86FD50__clone
+?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?CloneEditable@CEventAcquaintancePedDislike@@UBEPAVCEvent@@XZ,CEventAcquaintancePedDislike__m40
 ?ComputeAvoidSphere@CTaskComplexAvoidOtherPedWhileWandering@@AAEXABVCPed@@AAVCColSphere@@@Z,sub_672080
 ?ComputeDetourTarget@CTaskComplexAvoidEntity@@AAE_NABVCPed@@@Z,_sub_66FD30
@@ -101,6 +114,7 @@ name,label
 ?ControlSubTask@CTaskComplexAvoidEntity@@UAEPAVCTask@@PAVCPed@@@Z,_ZN23CTaskComplexAvoidEntity14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z,_ZN39CTaskComplexAvoidOtherPedWhileWandering14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexFollowNodeRoute@@UAEPAVCTask@@PAVCPed@@@Z,CTask_8700A8__m28
+?ControlSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexFollowPatrolRoute__m28
 ?ControlSubTask@CTaskComplexGoToAttractor@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexGoToAttractor14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexGoToPointAiming@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexGoToPointAiming__m28
 ?ControlSubTask@CTaskComplexGoToPointAndStandStill@@UAEPAVCTask@@PAVCPed@@@Z,_ZN34CTaskComplexGoToPointAndStandStill14ControlSubTaskEP4CPed
@@ -112,6 +126,7 @@ name,label
 ?CreateFirstSubTask@CTaskComplexAvoidEntity@@UAEPAVCTask@@PAVCPed@@@Z,_ZN23CTaskComplexAvoidEntity18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z,_ZN39CTaskComplexAvoidOtherPedWhileWandering18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexFollowNodeRoute@@UAEPAVCTask@@PAVCPed@@@Z,CTask_8700A8__m24
+?CreateFirstSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexFollowPatrolRoute__m24
 ?CreateFirstSubTask@CTaskComplexFollowPointRoute@@UAEPAVCTask@@PAVCPed@@@Z,_ZN28CTaskComplexFollowPointRoute18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexGoToAttractor@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexGoToAttractor18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexGoToPointAiming@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexGoToPointAiming__m24
@@ -125,6 +140,7 @@ name,label
 ?CreateNextSubTask@CTaskComplexAvoidEntity@@UAEPAVCTask@@PAVCPed@@@Z,_ZN23CTaskComplexAvoidEntity17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z,_ZN39CTaskComplexAvoidOtherPedWhileWandering17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexFollowNodeRoute@@UAEPAVCTask@@PAVCPed@@@Z,CTask_8700A8__m20
+?CreateNextSubTask@CTaskComplexFollowPatrolRoute@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexFollowPatrolRoute__m20
 ?CreateNextSubTask@CTaskComplexFollowPointRoute@@UAEPAVCTask@@PAVCPed@@@Z,_ZN28CTaskComplexFollowPointRoute17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexGoToAttractor@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexGoToAttractor17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexGoToPointAiming@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexGoToPointAiming__m20
@@ -142,6 +158,7 @@ name,label
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?FindTaskByType@CPedIntelligence@@QBEPAVCTask@@H@Z,_ZNK16CPedIntelligence14FindTaskByTypeEi
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
+?From@CPatrolRoute@@QAEXABV1@@Z,_ZN12CPatrolRoute4FromERKS_
 ?From@CPointRoute@@QAEXABV1@@Z,sub_63a040
 ?GetClosestPedInRange@CPedScanner@@QBEPAVCPed@@XZ,_ZNK11CPedScanner20GetClosestPedInRangeEv
 ?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
@@ -157,6 +174,7 @@ name,label
 ?GetTaskType@CTaskComplexAvoidEntity@@UBEHXZ,_ZNK23CTaskComplexAvoidEntity11GetTaskTypeEv
 ?GetTaskType@CTaskComplexAvoidOtherPedWhileWandering@@UBEHXZ,_ZNK39CTaskComplexAvoidOtherPedWhileWandering11GetTaskTypeEv
 ?GetTaskType@CTaskComplexFollowNodeRoute@@UBEHXZ,CTask_8700A8__getId
+?GetTaskType@CTaskComplexFollowPatrolRoute@@UBEHXZ,_ZNK29CTaskComplexFollowPatrolRoute11GetTaskTypeEv
 ?GetTaskType@CTaskComplexFollowPointRoute@@UBEHXZ,_ZNK28CTaskComplexFollowPointRoute11GetTaskTypeEv
 ?GetTaskType@CTaskComplexGoToAttractor@@UBEHXZ,_ZNK25CTaskComplexGoToAttractor11GetTaskTypeEv
 ?GetTaskType@CTaskComplexGoToPointAiming@@UBEHXZ,_ZNK27CTaskComplexGoToPointAiming11GetTaskTypeEv
@@ -167,6 +185,7 @@ name,label
 ?GetTaskType@CTaskComplexTurnToFaceEntityOrCoord@@UBEHXZ,_ZNK35CTaskComplexTurnToFaceEntityOrCoord11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleAchieveHeading@@UBEHXZ,_ZNK25CTaskSimpleAchieveHeading11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleGoToPoint@@UBEHXZ,CTask_86FD50__getId
+?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
 ?GetWanderType@CTaskComplexWanderGang@@UBEHXZ,CTask_8700D4__m2C
 ?GetWanderType@CTaskComplexWanderProstitute@@UBEHXZ,CTask_870148__m2C
@@ -182,18 +201,22 @@ name,label
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
 ?MakeAbortable@CTaskComplexAvoidEntity@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN23CTaskComplexAvoidEntity13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskComplexAvoidOtherPedWhileWandering@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN39CTaskComplexAvoidOtherPedWhileWandering13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskComplexFollowPatrolRoute@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexFollowPatrolRoute__m18
 ?MakeAbortable@CTaskComplexGoToAttractor@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN25CTaskComplexGoToAttractor13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskComplexGoToPointAndStandStillTimed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexGoToPointAndStandStillTimed__m18
 ?MakeAbortable@CTaskSimpleAchieveHeading@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN25CTaskSimpleAchieveHeading13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleGoToPoint@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86FD50__m18
+?MakeAbortable@CTaskSimpleNone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleNone13MakeAbortableEP4CPediPK6CEvent
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessPed@CTaskSimpleAchieveHeading@@UAE_NPAVCPed@@@Z,_ZN25CTaskSimpleAchieveHeading10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleGoToPoint@@UAE_NPAVCPed@@@Z,CTask_86FD50__m1C
+?ProcessPed@CTaskSimpleNone@@UAE_NPAVCPed@@@Z,_ZN15CTaskSimpleNone10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RestoreHeadingRate@CPed@@QAEXXZ,_ZN4CPed18RestoreHeadingRateEv
 ?Reverse@CNodeRoute@@QAEXXZ,sub_667900
+?Reverse@CPatrolRoute@@QAEXXZ,sub_66d550
 ?Reverse@CPointRoute@@QAEXXZ,sub_667720
 ?ScanForBlockedNodes@CTaskComplexWander@@AAEXPAVCPed@@@Z,sub_674560
 ?ScanForStuff@CTaskComplexWanderGang@@UAEXPAVCPed@@@Z,CTask_8700D4__m30
@@ -234,6 +257,7 @@ name,label
 ?ms_fSexyVehicleRange@CTaskComplexWanderStandard@@2MB,unk_86fcd8
 ?ms_fSlowDownDistance@CTaskComplexFollowNodeRoute@@2MB,unk_86fca4
 ?ms_fSlowDownDistance@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc88
+?ms_fTargetRadius@CTaskComplexFollowNodeRoute@@2MB,unk_86fca0
 ?ms_fTargetRadius@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc84
 ?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
