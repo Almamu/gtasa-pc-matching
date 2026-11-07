@@ -128,6 +128,7 @@ RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown);
 
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RwUInt32 RsTimer();
+RwImage *RsGrabScreen(RwCamera *camera);
 
 typedef struct RsInputDevice RsInputDevice;
 
