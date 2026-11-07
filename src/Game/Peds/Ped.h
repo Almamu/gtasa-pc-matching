@@ -286,9 +286,10 @@ public:
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
     float m_fHeadingChangeRate;  // 0x560
-    uint8 _pad564[0x4];  // 0x564: not declared yet
+    float m_fHeadingChangeRateAccel;  // 0x564
     CPhysical *m_pGroundPhysical;  // 0x568
-    uint8 _pad56c[0x18];  // 0x56c: not declared yet
+    CVector m_vecGroundOffset;  // 0x56c
+    CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
     uint8 _pad588[0x4];  // 0x588: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
@@ -452,6 +453,7 @@ public:
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
     void CalculateNewOrientation();
     void ClearAll();
+    void UpdatePosition();
     void AddWeaponModel(int32 weaponId);
     void TakeOffGoggles();
     void ClearWeapon(eWeaponType weaponType);

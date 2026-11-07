@@ -1,5 +1,7 @@
 name,label
 ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PBVCVector@@EEW4AnimationId@@W4AssocGroupId@@_N@Z,_ZN21CTaskSimpleHoldEntityC2EP7CEntityPK7CVectorhhPKcS6_i
+??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
+??ZCVector@@QAEAAV0@ABV0@@Z,dummy_406D70
 ??_C@_08OEKLHOLL@gunflash?$AA@,aGunflash
 ??_C@_0O@EIDOHOHE@molotov_flame?$AA@,aMolotov_flame
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
@@ -12,9 +14,13 @@ name,label
 ?FlushImmediately@CPedIntelligence@@QAEX_N@Z,_ZN16CPedIntelligence16FlushImmediatelyEb
 ?GetBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed15GetBonePositionER5RwV3djb
 ?GetSkillStatIndex@CWeaponInfo@@SAHW4eWeaponType@@@Z,_ZN11CWeaponInfo17GetSkillStatIndexE11eWeaponType
+?GetSpeed@CPhysical@@QAE?AVCVector@@V2@@Z,_ZN9CPhysical8GetSpeedE7CVector
 ?GetTaskClimb@CPedIntelligence@@QBEPAVCTaskSimpleClimb@@XZ,sub_601180
+?GetTaskJetPack@CPedIntelligence@@QBEPAVCTaskSimpleJetPack@@XZ,_ZNK16CPedIntelligence14GetTaskJetPackEv
+?GetTaskSwim@CPedIntelligence@@QBEPAVCTaskSimpleSwim@@XZ,_ZNK16CPedIntelligence11GetTaskSwimEv
 ?GetWaterLevel@CWaterLevel@@SA_NMMMPAM_NPAVCVector@@@Z,_ZN11CWaterLevel13GetWaterLevelEfffPfbP7CVector
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
+?Normalise@CVector2D@@QAEXXZ,sub_44e480
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
@@ -48,12 +54,17 @@ __local_src_Game_Peds_Ped_?FLASH_BLEND_MULT@?7??SetGunFlashAlpha@CPed@@QAEX_N@Z@
 __local_src_Game_Peds_Ped_?yOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21e8
 __local_src_Game_Peds_Ped_?zOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21ec
 __local_src_Game_Peds_Ped__BIKE_RIDING_SKILL_LIMIT,unk_86c2a4
+__local_src_Game_Peds_Ped__PED_MAXFALLINGSPEEDCHANGE,unk_86c28c
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@3951b718,unk_86c304
 __real@3a83126f,unk_858cdc
+__real@3b03126f,unk_858f44
 __real@3c23d70a,unk_858c58
 __real@3c8efa35,unk_8595ec
+__real@3ca3d70a,unk_858b38
+__real@3d23d70b,unk_863244
 __real@3d4ccccd,g_blendDistInv_
 __real@3db851ec,unk_85b324
 __real@3dcccccd,unk_858b1c
@@ -89,4 +100,5 @@ __real@bc23d70a,unk_86c310
 __real@bdcccccd,unk_858ef4
 __real@be851eb8,unk_86c334
 __real@be99999a,unk_858ee4
+__real@bf800000,fMinusOne
 _g_bUsingAnimViewer,unk_b72c70

@@ -1957,3 +1957,129 @@ void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
         RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
     }
 }
+
+// the DWARF's tweak value (Android's TweakFloat): PC keeps it in this file's .rdata and reads it there
+static const float PED_MAXFALLINGSPEEDCHANGE = 0.01f;
+
+// PC returns during a replay's playback, which Android doesn't
+void CPed::UpdatePosition()
+{
+    CVector2D vecChange;
+
+    if (CReplay::Mode == 1)
+        return;
+
+    if (!GetIsStanding())
+    {
+        if (GetPedIntelligence()->GetTaskSwim() || GetPedIntelligence()->GetTaskJetPack() ||
+            (GetPedIntelligence()->GetTaskPrimary() &&
+             GetPedIntelligence()->GetTaskPrimary()->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SWAT_ROPE))
+        {
+            SetHeading(m_fCurrentHeading);
+        }
+        return;
+    }
+
+    if (m_pAttachToEntity)
+        return;
+
+    SetHeading(m_fCurrentHeading);
+
+    if (m_pGroundPhysical)
+    {
+        CVector vecGroundVelocity;
+
+        if (!IsPlayer() && m_pGroundPhysical->GetIsTypeVehicle() &&
+            ((CVehicle *)m_pGroundPhysical)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        {
+            CVector vecBoatOffset = GetPosition();
+            vecBoatOffset.z += -1.0f;
+            vecBoatOffset -= m_pGroundPhysical->GetPosition();
+
+            vecGroundVelocity =
+                CrossProduct(m_pGroundPhysical->m_vecTurnSpeed, vecBoatOffset) + m_pGroundPhysical->m_vecMoveSpeed;
+            // the DWARF has an inlined operator+= on this line (2517), no -=
+            vecGroundVelocity +=
+                m_pGroundPhysical->m_vecTurnSpeed.MagnitudeSqr() * -1.0f * vecBoatOffset * CTimer::GetTimeStep();
+
+            m_vecMoveSpeed.z = vecGroundVelocity.z;
+        }
+        else
+        {
+            vecGroundVelocity = m_pGroundPhysical->GetSpeed(m_vecGroundOffset);
+        }
+
+        vecChange.x = vecGroundVelocity.x + m_vecCurrentVelocity.x - m_vecMoveSpeed.x;
+        vecChange.y = vecGroundVelocity.y + m_vecCurrentVelocity.y - m_vecMoveSpeed.y;
+
+        m_fCurrentHeading += m_pGroundPhysical->m_vecTurnSpeed.z * CTimer::GetTimeStep();
+        m_fDesiredHeading += m_pGroundPhysical->m_vecTurnSpeed.z * CTimer::GetTimeStep();
+    }
+    else if (g_surfaceInfos.IsSteepSlope(m_LastMaterialToHaveBeenStandingOn) &&
+             (m_vecGroundNormal.x != 0.0f || m_vecGroundNormal.y != 0.0f))
+    {
+        CVector2D vecPush(m_vecGroundNormal.x, m_vecGroundNormal.y);
+        vecPush.Normalise();
+
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+        m_vecMoveSpeed.z = -0.001f;
+
+        vecChange.x = vecPush.x * 0.02f + m_vecCurrentVelocity.x;
+        vecChange.y = vecPush.y * 0.02f + m_vecCurrentVelocity.y;
+
+        float fStopMove = DotProduct(vecChange, vecPush);
+        if (fStopMove < 0.0f)
+        {
+            vecChange.x -= fStopMove * vecPush.x;
+            vecChange.y -= fStopMove * vecPush.y;
+        }
+    }
+    else
+    {
+        vecChange.x = m_vecCurrentVelocity.x - m_vecMoveSpeed.x;
+        vecChange.y = m_vecCurrentVelocity.y - m_vecMoveSpeed.y;
+    }
+
+    float fChangeMagnitude;
+    float fMaxChangeMagnitude;
+
+    if (m_pGroundPhysical && !m_pGroundPhysical->m_pAttachToEntity &&
+        !(m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass && !m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed))
+    {
+        fChangeMagnitude = vecChange.Magnitude();
+        fMaxChangeMagnitude = fChangeMagnitude;
+
+        // PC starts from the change itself and gives cars and everything else a literal 0.01f, where Android has an
+        // `else` for each and the tweak value
+        if (m_pGroundPhysical->GetIsTypeVehicle())
+        {
+            if (m_nPedState == PED_DIE)
+            {
+                fMaxChangeMagnitude = 0.002f * CTimer::GetTimeStep();
+            }
+            // 0.2f*0.2f and the 0.0002 below are float products: 0x3d23d70b and 0x3951b718, not 0.04f or 0.0002f
+            else if (((CVehicle *)m_pGroundPhysical)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
+                     m_pGroundPhysical->m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
+                fMaxChangeMagnitude = 0.1f * 0.002f * CTimer::GetTimeStep();
+            else if (((CVehicle *)m_pGroundPhysical)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                fMaxChangeMagnitude = 0.01f * CTimer::GetTimeStep();
+        }
+        else
+            fMaxChangeMagnitude = 0.01f * CTimer::GetTimeStep();
+
+        if (fChangeMagnitude > fMaxChangeMagnitude)
+            vecChange *= fMaxChangeMagnitude / fChangeMagnitude;
+    }
+    else if (m_nPedFlags.bFallenDown && !m_pGroundPhysical)
+    {
+        fChangeMagnitude = vecChange.Magnitude();
+        fMaxChangeMagnitude = PED_MAXFALLINGSPEEDCHANGE * CTimer::GetTimeStep();
+
+        if (fChangeMagnitude > fMaxChangeMagnitude)
+            vecChange *= fMaxChangeMagnitude / fChangeMagnitude;
+    }
+
+    m_vecMoveSpeed.x += vecChange.x;
+    m_vecMoveSpeed.y += vecChange.y;
+}
