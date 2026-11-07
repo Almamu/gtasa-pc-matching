@@ -144,7 +144,12 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
+    void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
+    void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    void UpdateRpHAnim();
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
