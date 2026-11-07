@@ -1,6 +1,6 @@
 # 2026-11-07: TaskPlayer.cpp, the small and medium functions
 
-**Done:** #264. 18 of the chunk's 37 functions match: CTaskSimplePlayerOnFoot's constructor, destructors, GetTaskType,
+**Done:** #264. 17 of the chunk's 37 functions match: CTaskSimplePlayerOnFoot's constructor, destructors, GetTaskType,
 Clone, MakeAbortable and ProcessPed, and CTaskSimpleSwim's constructor, destructors, GetTaskType, Clone, MakeAbortable,
 ProcessControlAI, CreateFxSystem, DestroyFxSystem and ApplyRollAndPitch (sub_68a8e0, called on GetTaskSwim()'s result in
 CPed::PreRenderAfterTest as Android's is). PlayIdleAnimations, PlayerControlZeldaWeapon and CTaskSimpleSwim::ProcessPed are
