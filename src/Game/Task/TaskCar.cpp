@@ -16,6 +16,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PedGeometryAnalyser.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
@@ -39,6 +40,7 @@
 #include "../Control/gamelogic.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Animation/AnimManagerData.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 
 inline float CEntity::GetBoundRadius() const
 {
@@ -1485,6 +1487,500 @@ void CTaskComplexEnterCarAsPassengerTimed::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
+}
+
+CTaskComplexEnterCarAsPassengerWait::CTaskComplexEnterCarAsPassengerWait(CVehicle *pTargetVehicle, CPed *pWaitForPed,
+                                                                         const bool bForceFrontSeat,
+                                                                         const int iMoveState)
+    : m_pTargetVehicle(pTargetVehicle),
+      m_pWaitForPed(pWaitForPed),
+      m_iEnterCarFails(0),
+      m_bForceFrontSeat(bForceFrontSeat),
+      m_iMoveState(iMoveState),
+      m_bPlayedSample(false)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+    if (m_pWaitForPed)
+        m_pWaitForPed->RegisterReference((CEntity **)&m_pWaitForPed);
+}
+
+CTaskComplexEnterCarAsPassengerWait::~CTaskComplexEnterCarAsPassengerWait()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+    if (m_pWaitForPed)
+        m_pWaitForPed->CleanUpOldReference((CEntity **)&m_pWaitForPed);
+}
+
+CTask *CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    if (NULL == m_pTargetVehicle)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        if (m_pWaitForPed)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_IN_CAR, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    // Android has these as two cases with the same body; the original has one block for both (643ec5), and two cases
+    // come out as two blocks in another order
+    case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_IN_CAR:
+    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+        if (m_pTargetVehicle)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED:
+        if (pPed->m_nPedFlags.bInVehicle)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        else
+        {
+            m_iEnterCarFails++;
+            if (m_iEnterCarFails > 15)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            else if (m_pTargetVehicle)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEQUENCE, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(CPed *pPed)
+{
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle == m_pTargetVehicle &&
+        m_pTargetVehicle->IsPassenger(pPed))
+    {
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED, pPed);
+    }
+    else if (NULL == m_pWaitForPed)
+    {
+        if (m_pTargetVehicle)
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED, pPed);
+    }
+    else if (m_pTargetVehicle)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+    return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+}
+
+CTask *CTaskComplexEnterCarAsPassengerWait::ControlSubTask(CPed *pPed)
+{
+    if (!m_bPlayedSample && m_pWaitForPed && m_pWaitForPed->IsPlayer())
+    {
+        CTask *pGetIn = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_GET_IN);
+        if (pGetIn)
+        {
+            m_bPlayedSample = true;
+            pPed->Say(CONTEXT_GLOBAL_CAR_GET_IN, 0, 1.0f, false, false, false);
+        }
+    }
+    else if (!m_bPlayedSample && !m_pWaitForPed)
+    {
+        CPedGroup *pGroup = CPedGroups::GetPedsGroup(pPed);
+        if (pGroup)
+        {
+            CPed *pLeader = pGroup->GetGroupMembership()->GetLeader();
+            if (pLeader && pLeader->IsPlayer())
+            {
+                CTask *pGetIn = pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_GET_IN);
+                if (pGetIn)
+                {
+                    m_bPlayedSample = true;
+                    pPed->Say(CONTEXT_GLOBAL_CAR_WAIT_FOR_ME, 0, 1.0f, false, false, false);
+                }
+            }
+        }
+    }
+
+    // keep heading for the point of the vehicle that's closest now
+    if (m_pTargetVehicle && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
+    {
+        CVector vClosestPoint;
+        if (CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pTargetVehicle, vClosestPoint))
+        {
+            const CVector &vCurrTarget = ((CTaskComplexGoToPointAndStandStill *)m_pSubTask)->GetTarget();
+            CVector vDiff;
+            vDiff.FromSubtract(vClosestPoint, vCurrTarget);
+            if (vDiff.MagnitudeSqr() > 0.025f)
+                ((CTaskComplexGoToPointAndStandStill *)m_pSubTask)
+                    ->SetTarget(vClosestPoint, 1.5f, CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance);
+        }
+        else
+        {
+            const CVector &vCurrTarget = ((CTaskComplexGoToPointAndStandStill *)m_pSubTask)->GetTarget();
+            CVector vDiff;
+            vDiff.FromSubtract(vClosestPoint, vCurrTarget);
+            if (vDiff.MagnitudeSqr() > 0.025f)
+            {
+                const float fRadius =
+                    CModelInfo::GetColModel(m_pTargetVehicle->GetModelIndex()).GetBoundRadius() + 1.5f;
+                ((CTaskComplexGoToPointAndStandStill *)m_pSubTask)
+                    ->SetTarget(m_pTargetVehicle->GetPosition(), fRadius,
+                                CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance);
+            }
+        }
+    }
+    return m_pSubTask;
+}
+
+CTask *CTaskComplexEnterCarAsPassengerWait::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        pSubTask = new CTaskSimpleCarDriveTimed(m_pTargetVehicle, 0);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+    {
+        CVector vClosestPoint;
+        if (CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pTargetVehicle, vClosestPoint))
+            pSubTask = new CTaskComplexGoToPointAndStandStill(m_iMoveState, vClosestPoint, 1.5f,
+                                                              CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance,
+                                                              false, false);
+        else
+        {
+            const float fRadius = CModelInfo::GetColModel(m_pTargetVehicle->GetModelIndex()).GetBoundRadius() + 1.5f;
+            pSubTask = new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_pTargetVehicle->GetPosition(), fRadius,
+                                                              CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance,
+                                                              false, false);
+        }
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED:
+        if (m_bForceFrontSeat)
+        {
+            const int iTargetSeat = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*m_pTargetVehicle, 0);
+            pSubTask = new CTaskComplexEnterCarAsPassengerTimed(m_pTargetVehicle, iTargetSeat, -1, true);
+            ((CTaskComplexEnterCarAsPassengerTimed *)pSubTask)->SetMoveState(m_iMoveState);
+        }
+        else
+        {
+            pSubTask = new CTaskComplexEnterCarAsPassengerTimed(m_pTargetVehicle, 0, -1, true);
+            ((CTaskComplexEnterCarAsPassengerTimed *)pSubTask)->SetMoveState(m_iMoveState);
+        }
+        break;
+    case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_IN_CAR:
+        pSubTask = new CTaskSimpleWaitUntilPedIsInCar(m_pWaitForPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+        pSubTask = new CTaskComplexSequence();
+        ((CTaskComplexSequence *)pSubTask)
+            ->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(m_pTargetVehicle,
+                                                              CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                              CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+        ((CTaskComplexSequence *)pSubTask)->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+CTaskComplexLeaveCarAsPassengerWait::CTaskComplexLeaveCarAsPassengerWait(CVehicle *pTargetVehicle)
+    : m_pTargetVehicle(pTargetVehicle)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexLeaveCarAsPassengerWait::~CTaskComplexLeaveCarAsPassengerWait()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTask *CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(CPed *pPed)
+{
+    CTask *p = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
+        p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        if (m_pTargetVehicle)
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT, pPed);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    }
+    return p;
+}
+
+CTask *CTaskComplexLeaveCarAsPassengerWait::CreateFirstSubTask(CPed *pPed)
+{
+    if (!m_pTargetVehicle)
+        return NULL;
+    CPed *pFirstPassenger = GetNextPassengerToLeave();
+    if (pFirstPassenger == pPed)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
+}
+
+CTask *CTaskComplexLeaveCarAsPassengerWait::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
+    {
+        CPed *pFirstPassenger = GetNextPassengerToLeave();
+        if (pFirstPassenger == pPed && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    }
+    return pReturnTask;
+}
+
+CTask *CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(const int iTaskType, CPed *pPed) const
+{
+    CTask *p = NULL;
+    switch (iTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        SetPedInZerothPassengerSeat(pPed);
+        p = new CTaskComplexLeaveCar(m_pTargetVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
+        p = new CTaskSimpleCarDrive(m_pTargetVehicle, NULL, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+    {
+        CVector vForward = m_pTargetVehicle->m_pMat->GetForward();
+        CVector vRight = m_pTargetVehicle->m_pMat->GetRight();
+        float fForward = CGeneral::GetRandomNumberInRange(1.0f, 2.0f);
+        fForward *= CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f ? 1.0f : -1.0f;
+        float fRight = CGeneral::GetRandomNumberInRange(1.0f, 2.0f);
+        vForward *= fForward;
+        vRight *= fRight;
+        CVector vTarget;
+        vTarget.FromAdd(vRight, vForward);
+        vTarget.FromAdd(pPed->GetPosition(), vTarget);
+        p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, vTarget, 1.5f, false, false);
+        break;
+    }
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
+}
+
+CPed *CTaskComplexLeaveCarAsPassengerWait::GetNextPassengerToLeave() const
+{
+    CPed *pFirstPassenger = NULL;
+    const int N = m_pTargetVehicle->m_nMaxPassengers;
+    int i;
+    for (i = 0; i < N; i++)
+    {
+        if (m_pTargetVehicle->pPassengers[i])
+        {
+            pFirstPassenger = m_pTargetVehicle->pPassengers[i];
+            break;
+        }
+    }
+    return pFirstPassenger;
+}
+
+// Warps the ped into the front passenger's seat, the one it gets out of
+void CTaskComplexLeaveCarAsPassengerWait::SetPedInZerothPassengerSeat(CPed *pPed) const
+{
+    CTaskSimpleCarSetPedOut task(m_pTargetVehicle, CAR_DOOR_RF, true);
+    task.SetIsWarpingPedOutOfCar();
+    task.ProcessPed(pPed);
+    CTaskSimpleCarSetPedInAsPassenger task2(m_pTargetVehicle, CAR_DOOR_RF, NULL);
+    task2.SetIsWarpingPedIntoCar();
+    task2.ProcessPed(pPed);
+}
+
+CTaskComplexEnterBoatAsDriver::CTaskComplexEnterBoatAsDriver(CVehicle *pTargetVehicle)
+    : m_pTargetVehicle(pTargetVehicle)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexEnterBoatAsDriver::~CTaskComplexEnterBoatAsDriver()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTask *CTaskComplexEnterBoatAsDriver::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GET_ON_BOAT_SEAT:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_BOAT_STEERING_WHEEL:
+        if (!((CTaskComplexGoToBoatSteeringWheel *)m_pSubTask)->GetAchievedSteeringWheel())
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GET_ON_BOAT_SEAT);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(CPed *pPed)
+{
+    if (pPed->m_pEntityStandingOn == m_pTargetVehicle || pPed->m_pGroundPhysical == m_pTargetVehicle)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_BOAT_STEERING_WHEEL);
+    return CreateSubTask(CTaskTypes::TASK_FINISHED);
+}
+
+CTask *CTaskComplexEnterBoatAsDriver::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTask *CTaskComplexEnterBoatAsDriver::CreateSubTask(const int iSubTaskType) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+        pSubTask = new CTaskSimpleCarSetPedInAsDriver(m_pTargetVehicle, NULL);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_BOAT_STEERING_WHEEL:
+        pSubTask = new CTaskComplexGoToBoatSteeringWheel(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GET_ON_BOAT_SEAT:
+        pSubTask = new CTaskComplexGetOnBoatSeat(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+const int CTaskComplexStealCar::ms_iStealCarTime = 10000;
+
+CTaskComplexStealCar::CTaskComplexStealCar(CVehicle *pTargetVehicle)
+    : m_pTargetVehicle(pTargetVehicle),
+      m_timer(),
+      m_pOriginalDriver(NULL)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexStealCar::~CTaskComplexStealCar()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+    if (m_pOriginalDriver)
+        m_pOriginalDriver->CleanUpOldReference((CEntity **)&m_pOriginalDriver);
+}
+
+CTask *CTaskComplexStealCar::CreateNextSubTask(CPed *pPed)
+{
+    if (!m_pTargetVehicle)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+        {
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SET_PED_AS_AUTO_DRIVER, NULL);
+            if (pPed->GetPedType() == PEDTYPE_CRIMINAL)
+                pPed->Say(CONTEXT_GLOBAL_MUGGING, 0, 1.0f, false, false, false);
+            if (m_pOriginalDriver && !m_pOriginalDriver->IsPlayer())
+                m_pOriginalDriver->Say(CONTEXT_GLOBAL_MUGGED, 0, 1.0f, false, false, false);
+        }
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+        break;
+    case CTaskTypes::TASK_SIMPLE_SET_PED_AS_AUTO_DRIVER:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE, NULL);
+        if (pPed->GetPedType() == PEDTYPE_CRIMINAL)
+        {
+            pPed->m_pMyVehicle->m_nVehicleFlags.bMadDriver = true;
+            pPed->m_nPedFlags.bWantedByPolice = true;
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE:
+        if (pPed->m_nPedFlags.bInVehicle)
+        {
+            pPed->m_pMyVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+            pPed->m_pMyVehicle->AutoPilot.CruiseSpeed = 10;
+        }
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexStealCar::CreateFirstSubTask(CPed *pPed)
+{
+    if (!m_pTargetVehicle)
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, NULL);
+    m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iStealCarTime);
+    return CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, NULL);
+}
+
+CTask *CTaskComplexStealCar::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER && m_timer.IsOutOfTime() &&
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+    return pReturnTask;
+}
+
+CTask *CTaskComplexStealCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+        if (m_pOriginalDriver)
+            m_pOriginalDriver->CleanUpOldReference((CEntity **)&m_pOriginalDriver);
+        if (m_pTargetVehicle && m_pTargetVehicle->pDriver)
+        {
+            m_pOriginalDriver = m_pTargetVehicle->pDriver;
+            m_pOriginalDriver->RegisterReference((CEntity **)&m_pOriginalDriver);
+        }
+        pSubTask = new CTaskComplexEnterCarAsDriver(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_SIMPLE_SET_PED_AS_AUTO_DRIVER:
+        pSubTask = new CTaskSimpleSetPedAsAutoDriver(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        pSubTask = new CTaskSimplePause(0);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_FLEE_SCENE:
+        pSubTask = new CTaskComplexCarDriveMissionFleeScene(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        if (pPed && !pPed->m_nPedFlags.bInVehicle)
+            pPed->SetUsesCollision(true);
+        break;
+    }
+    return pSubTask;
 }
 
 CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime,

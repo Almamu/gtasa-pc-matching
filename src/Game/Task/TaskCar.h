@@ -114,6 +114,51 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+// 0x24 bytes
+class CTaskComplexEnterCarAsPassengerWait : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    CPed *m_pWaitForPed;  // 0x10
+    int m_iEnterCarFails;  // 0x14
+    bool m_bForceFrontSeat;  // 0x18
+    int m_iMoveState;  // 0x1c
+    bool m_bPlayedSample;  // 0x20
+public:
+    CTaskComplexEnterCarAsPassengerWait(CVehicle *, CPed *, const bool, const int);
+    virtual ~CTaskComplexEnterCarAsPassengerWait();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskComplexEnterCarAsPassengerWait(m_pTargetVehicle, m_pWaitForPed, m_bForceFrontSeat,
+                                                       m_iMoveState);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_WAIT; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+};
+
+// 0x10 bytes
+class CTaskComplexLeaveCarAsPassengerWait : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+public:
+    CTaskComplexLeaveCarAsPassengerWait(CVehicle *);
+    virtual ~CTaskComplexLeaveCarAsPassengerWait();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexLeaveCarAsPassengerWait(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AS_PASSENGER_WAIT; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CVehicle *GetTargetVehicle() const;
+private:
+    CTask *CreateSubTask(const int iTaskType, CPed *pPed) const;
+    CPed *GetNextPassengerToLeave() const;
+    void SetPedInZerothPassengerSeat(CPed *pPed) const;
+};
+
 // 0x10 bytes
 class CTaskComplexEnterBoatAsDriver : public CTaskComplex
 {
@@ -132,17 +177,26 @@ private:
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
 
+// 0x20 bytes
 class CTaskComplexStealCar : public CTaskComplex
 {
-    uint8 _pad0c[0x20 - 0xc];
+public:
+    static const int ms_iStealCarTime;
+private:
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    CTaskTimer m_timer;  // 0x10
+    CPed *m_pOriginalDriver;  // 0x1c
 public:
     CTaskComplexStealCar(CVehicle *);
-    virtual ~CTaskComplexStealCar();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual ~CTaskComplexStealCar();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexStealCar(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_STEAL_CAR; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
 };
 
 class CTaskComplexLeaveAnyCar : public CTaskComplex
@@ -302,6 +356,17 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION; }  // vtable 4
 protected:
     virtual void SetUpCar() const;  // vtable 11
+};
+
+// 0x2c bytes
+class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission
+{
+public:
+    // out of line: CTaskComplexStealCar::CreateSubTask calls it
+    CTaskComplexCarDriveMissionFleeScene(CVehicle *pVehicle);
+    virtual ~CTaskComplexCarDriveMissionFleeScene();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
 };
 
 // 0x3c bytes

@@ -537,6 +537,52 @@ public:
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
 };
 
+// 0x0c bytes
+class CTaskSimpleSetPedAsAutoDriver : public CTaskSimple
+{
+    CVehicle *m_pTargetVehicle;  // 0x08
+public:
+    CTaskSimpleSetPedAsAutoDriver(CVehicle *pTargetVehicle);
+    virtual ~CTaskSimpleSetPedAsAutoDriver();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+};
+
+// 0x24 bytes
+class CTaskComplexGoToBoatSteeringWheel : public CTaskComplex
+{
+    CVector m_vTargetPos;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x18
+    bool m_bAchievedPoint;  // 0x1c
+    int m_iStartTime;  // 0x20
+public:
+    CTaskComplexGoToBoatSteeringWheel(CVehicle *pTargetVehicle);
+    virtual ~CTaskComplexGoToBoatSteeringWheel();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    bool GetAchievedSteeringWheel() const { return m_bAchievedPoint; }
+};
+
+// 0x10 bytes
+class CTaskComplexGetOnBoatSeat : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+public:
+    CTaskComplexGetOnBoatSeat(CVehicle *pTargetVehicle);
+    virtual ~CTaskComplexGetOnBoatSeat();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+};
+
 // 0x34 bytes
 class CTaskSimpleCreateCarAndGetIn : public CTaskSimple
 {
@@ -567,4 +613,18 @@ public:
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+};
+
+// 0x10 bytes
+class CTaskSimpleWaitUntilPedIsInCar : public CTaskSimple
+{
+    CPed *m_pTargetPed;  // 0x08
+    bool m_bIsWalkingToDoor;  // 0x0c
+public:
+    CTaskSimpleWaitUntilPedIsInCar(CPed *pTargetPed);
+    virtual ~CTaskSimpleWaitUntilPedIsInCar();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
 };
