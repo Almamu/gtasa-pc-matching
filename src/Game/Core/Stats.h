@@ -31,4 +31,6 @@ class CStats
 public:
     static float GetStatValue(UInt16 index);
     static void IncrementStat(UInt16 index, float amount);
+    static void SetNewRecordStat(UInt16 index, float NewLevel);
+    static void SetStatValue(UInt16 index, float NewValue);
 };

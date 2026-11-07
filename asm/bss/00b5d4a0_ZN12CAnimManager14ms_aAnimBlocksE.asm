@@ -39,7 +39,7 @@ public unk_b5f868
 public unk_b5f86c
 public unk_b5f870
 public unk_b5f874
-public dwClumpAnimExtOffset
+public ClumpOffset
 public unk_b5f87c
 public unk_b5f880
 public unk_b5f884
@@ -351,7 +351,7 @@ unk_b5f870:
 db 4 dup (?)
 unk_b5f874:
 db 4 dup (?)
-dwClumpAnimExtOffset:
+ClumpOffset:
 db 4 dup (?)
 unk_b5f87c:
 db 4 dup (?)

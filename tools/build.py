@@ -44,6 +44,7 @@ DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
+DOESNT_MATCH = os.path.join(BUILD, "doesnt-match")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
 FRAME_SLOT = re.compile(r"^(\S+\$\S*)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
@@ -468,8 +469,12 @@ def compare():
     with open(OUTPUT, "rb") as f:
         got = f.read()
     if hashlib.sha256(got).hexdigest() == want:
+        if os.path.exists(DOESNT_MATCH):
+            os.remove(DOESNT_MATCH)
         print("matches")
         return
+    # try-func.py takes the original's bytes from this executable
+    open(DOESNT_MATCH, "w").close()
     print(f"doesn't match, sha256 {hashlib.sha256(got).hexdigest()}")
     # the original isn't needed to build, it only tells where the difference is
     if os.path.exists(ORIGINAL):
