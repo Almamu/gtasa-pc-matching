@@ -170,6 +170,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 626fa0,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexKillPedOnFootArmed@@UAEPAXI@Z,matching,32,90,,,,
 626fc0,src/Game/Task/TaskAttack.cpp,?CreateSubTask@CTaskComplexKillPedOnFootArmed@@AAEPAVCTask@@HPAVCPed@@@Z,matching,1568,90,83fe60,128,90,83fe60
 6275e0,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleGangDriveBy@@UAEPAXI@Z,matching,32,90,,,,
+627b20,src/Game/Task/TaskAttack.cpp,?ManageAnim@CTaskSimpleGangDriveBy@@AAE_NPAVCPed@@@Z,matching,416,90,,,,
+628350,src/Game/Task/TaskAttack.cpp,?AimGun@CTaskSimpleGangDriveBy@@AAEXPAVCPed@@@Z,matching,1072,90,,,,
 628780,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexDestroyCar@@UAEPAXI@Z,matching,32,90,,,,
 6287a0,src/Game/Task/TaskAttack.cpp,?CreateSubTask@CTaskComplexDestroyCar@@AAEPAVCTask@@HPAVCPed@@@Z,matching,288,90,83fee0,48,cc,83fee0
 6288c0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexDestroyCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,272,90,,,,
@@ -203,6 +205,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62be30,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62bf00,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,matching,656,90,840100,32,cc,840100
 62cce0,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1456,90,,,,
+62d290,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,288,90,,,,
 62d9e0,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,176,90,,,,
 62da90,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,144,90,,,,
 62db20,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexDestroyCarMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,256,90,,,,

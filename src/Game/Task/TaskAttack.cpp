@@ -30,8 +30,10 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"
 #include "../Renderer/HierarchyIds.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/handy.h"
+#include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "TaskAnims.h"
@@ -3576,6 +3578,162 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPe
         break;
     }
     return pSubTask;
+}
+
+bool CTaskSimpleGangDriveBy::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE &&
+            (!((const CEventDamage *)pEvent)->HasKilledPed() || !((const CEventDamage *)pEvent)->m_bWitnessedFirstHand))
+            return false;
+        m_nNextCommand = GCOMMAND_END_NOW;
+        if (ManageAnim(pPed))
+        {
+            m_nLastCommand = m_nNextCommand;
+            if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+                m_pAnim->SetBlendDelta(-1000.0f);
+            else if (!m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
+                m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
+        }
+        if (pPed->GetPlayerData())
+            pPed->GetPlayerData()->m_bFreeAiming = true;
+        if (pPed->IsPlayer())
+            ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = true;
+        if (m_pAnim)
+        {
+            if (!m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) &&
+                (m_pAnim->GetBlendDelta() > 0.0f ||
+                 (m_pAnim->GetBlendAmount() > 0.0f && m_pAnim->GetBlendDelta() >= 0.0f)))
+                m_pAnim->SetBlendDelta(-8.0f);
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = NULL;
+        }
+        m_bIsFinished = true;
+        return true;
+    }
+    m_nNextCommand = GCOMMAND_END_LEISURE;
+    return false;
+}
+
+bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)
+{
+    CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
+    if (pAnimBlock == NULL)
+        pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
+    int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+    if (pAnimBlock->m_loaded != true)
+    {
+        CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+        return false;
+    }
+    if (!m_bAnimsReferenced)
+    {
+        CAnimManager::AddAnimBlockRef(blockIndex);
+        m_bAnimsReferenced = true;
+    }
+    if (m_nRequiredAnim == ANIM_STD_NUM && m_pAnim == NULL)
+        return false;
+    if ((m_pAnim == NULL && m_nAttackTimer <= 0 && m_bInWeaponRange) ||
+        (m_pAnim && m_pAnim->GetAnimId() != m_nRequiredAnim &&
+         (m_nNextCommand == GCOMMAND_AIM || m_nNextCommand == GCOMMAND_FIRE || m_nNextCommand == GCOMMAND_FIREBURST) &&
+         m_nLastCommand < GCOMMAND_RELOAD))
+    {
+        bool bStraightToStart = false;
+        if (m_pAnim)
+        {
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+            bStraightToStart = true;
+        }
+        m_pAnim =
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_nRequiredAnimGroup, m_nRequiredAnim, 4.0f);
+        m_pAnim->SetDeleteCallback(FinishAnimGangDriveByCB, this);
+        if (m_nNextCommand == GCOMMAND_FIREBURST && m_nBurstShots <= 1)
+            m_nBurstShots = CGeneral::GetRandomNumberInRange(2, m_pWeaponInfo->m_nAmmo);
+        if (bStraightToStart)
+        {
+            m_pAnim->SetCurrentTime(ANIM_LOOP_START);
+            m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+            m_nLastCommand = GCOMMAND_AIM;
+            m_nNextCommand = GCOMMAND_NONE;
+            if (!pPed->IsPlayer())
+                m_nAttackTimer = 100;
+        }
+        else
+        {
+            m_nLastCommand = m_nNextCommand;
+            m_nNextCommand = GCOMMAND_NONE;
+        }
+    }
+    if (m_pAnim && m_pAnim->GetBlendAmount() > 0.9f && m_pAnim->GetBlendDelta() >= 0.0f)
+        return true;
+    return false;
+}
+
+void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)
+{
+    pPed->m_ik.ClearFlag(PEDIK_USE_ARM);
+    CVector vecAimAt(0.0f, 0.0f, 0.0f);
+    if (pPed->IsPlayer())
+    {
+        float fRange = 20.0f;
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+            fRange += (pPed->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source).Magnitude();
+        else if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+            return;
+        CVector vecStart;
+        TheCamera.Find3rdPersonCamTargetVector(fRange, pPed->GetPosition() + CVector(0.0f, 0.0f, 0.7f), vecStart,
+                                               vecAimAt);
+    }
+    else if (m_pTargetEntity)
+    {
+        if (m_vecCoords.x != 0.0f || m_vecCoords.y != 0.0f || m_vecCoords.z != 0.0f)
+            vecAimAt = m_pTargetEntity->GetMatrix() * m_vecCoords;
+        else if (m_pTargetEntity->GetIsTypePed())
+            ((CPed *)m_pTargetEntity)->GetBonePosition(vecAimAt, BONETAG_SPINE1, false);
+        else
+            vecAimAt = m_pTargetEntity->GetPosition();
+    }
+    else if (m_vecCoords.x != 0.0f || m_vecCoords.y != 0.0f || m_vecCoords.z != 0.0f)
+        vecAimAt = m_vecCoords;
+    CVector vecAimFrom(0.0f, 0.0f, 0.0f);
+    pPed->GetBonePosition(vecAimFrom, BONETAG_R_UPPERARM, false);
+    vecAimFrom.x = pPed->GetPosition().x;
+    vecAimFrom.y = pPed->GetPosition().y;
+    float desiredYaw = CGeneral::GetRadianAngleBetweenPoints(vecAimAt.x, vecAimAt.y, vecAimFrom.x, vecAimFrom.y);
+    float desiredPitch = 0.0f;
+    if (pPed->m_pMyVehicle && pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        float xD = vecAimFrom.x - vecAimAt.x;
+        float yD = vecAimFrom.y - vecAimAt.y;
+        float xyMag = CMaths::Sqrt(xD * xD + yD * yD);
+        desiredPitch = CGeneral::GetRadianAngleBetweenPoints(vecAimAt.z, xyMag, vecAimFrom.z, 0.0f);
+        float fSideAngle = CMaths::Sin(desiredYaw - pPed->m_pMyVehicle->GetHeading()) *
+                           ((CBike *)pPed->m_pMyVehicle)->RideAnimData.m_fLeanAngle;
+        desiredPitch += fSideAngle;
+        // computed before the arcsine, as the original does
+        float fFrontAngle = CMaths::Cos(desiredYaw - pPed->m_pMyVehicle->GetHeading());
+        desiredPitch += fFrontAngle * CMaths::ASin(MIN(1.0f, MAX(-1.0f, pPed->m_pMyVehicle->GetMatrix().GetForward().z)));
+    }
+    bool bApplyPitchToRoll = false;
+    if (m_pAnim->GetAnimId() == ANIM_GANGDB_WINDOW_LHS || m_pAnim->GetAnimId() == ANIM_GANGDB_ROOF_RHS)
+    {
+        desiredYaw -= HALFPI;
+        desiredPitch *= -1.0f;
+        bApplyPitchToRoll = true;
+    }
+    else if (m_pAnim->GetAnimId() == ANIM_GANGDB_WINDOW_RHS || m_pAnim->GetAnimId() == ANIM_GANGDB_ROOF_LHS)
+    {
+        desiredYaw += HALFPI;
+        bApplyPitchToRoll = true;
+    }
+    else if (m_pAnim->GetAnimId() == ANIM_GANGDB_BAK_LHS || m_pAnim->GetAnimId() == ANIM_GANGDB_BAK_RHS)
+    {
+        desiredYaw -= PI;
+        desiredPitch *= -1.0f;
+    }
+    pPed->m_ik.PointGunInDirection(desiredYaw, desiredPitch, bApplyPitchToRoll, -1.0f);
 }
 
 CTask *CTaskComplexDestroyCar::CreateNextSubTask(CPed *pPed)
