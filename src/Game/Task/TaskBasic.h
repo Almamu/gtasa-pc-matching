@@ -125,6 +125,36 @@ public:
     static void FinishAnimStandUpCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
+class CTaskComplexObserveTrafficLightsAndAchieveHeading : public CTaskComplex
+{
+    int m_iDuration;
+    float m_fTargetHeading;
+public:
+    CTaskComplexObserveTrafficLightsAndAchieveHeading(const int, const float);
+    virtual ~CTaskComplexObserveTrafficLightsAndAchieveHeading();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexCrossRoadLookAndAchieveHeading : public CTaskComplex
+{
+    int m_iDuration;
+    float m_fTargetHeading;
+public:
+    CTaskComplexCrossRoadLookAndAchieveHeading(const int, const float);
+    virtual ~CTaskComplexCrossRoadLookAndAchieveHeading();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CTaskSimpleTurn180
 {
 public:

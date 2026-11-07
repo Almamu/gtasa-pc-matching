@@ -219,6 +219,9 @@ public:
     void MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node);
     bool TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2);
     bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
+    void FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
+                               CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound);
+    CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed);
     Int32 FindRegionForCoors(float X, float Y);
     Int32 FindXRegionForCoors(float X);
     Int32 FindYRegionForCoors(float Y);

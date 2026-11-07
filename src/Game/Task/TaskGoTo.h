@@ -422,7 +422,22 @@ public:
 class CTaskComplexWander : public CTaskComplex
 {
 public:
+    // GetWanderType's values
+    enum
+    {
+        WANDER_TYPE_STANDARD,
+        WANDER_TYPE_COP,
+        WANDER_TYPE_MEDIC,
+        WANDER_TYPE_CRIMINAL,
+        WANDER_TYPE_GANG,
+        WANDER_TYPE_SHOP,
+        WANDER_TYPE_FLEE,
+        WANDER_TYPE_PROSTITUTE,
+    };
     static const float ms_fTargetRadius;
+    static const int ms_iTrafficLightWaitTime;
+    static const int ms_iCrossRoadLookTime;
+    static const float ms_fBlockedNodeDistance;
 protected:
     int m_iMoveState;  // 0xc
     UINT8 m_iDir;  // 0x10
@@ -440,6 +455,7 @@ public:
     void SetDir(const int iDir);
     void ContinueFrom(const CTaskComplexWander &taskWander);
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    static CTaskComplexWander *GetWanderTaskByPedType(const CPed &ped);
     virtual ~CTaskComplexWander();
     virtual CTask *Clone() const = 0;
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WANDER; }
@@ -452,6 +468,14 @@ protected:
     virtual void UpdateDir(const CPed *pPed);
     virtual void UpdatePathNodes(const CPed *pPed, const uint8 iDir, CNodeAddress &lastNode, CNodeAddress &nextNode,
                                  uint8 &iNewDir);
+    void ComputeTargetPos(const CPed *pPed, CVector &vTargetPos, const CNodeAddress &nextNode) const;
+private:
+    bool ValidNodes() const;
+    float ComputeTargetHeading(const CPed *pPed) const;
+    void ScanForBlockedNodes(CPed *pPed);
+    bool ScanForBlockedNode(CPed *pPed, const CNodeAddress &nextNode) const;
+    bool ScanForBlockedNode(const CVector &vTarget, const CEntity *pBlockEntity) const;
+    CTask *CreateSubTask(const CPed *pPed, const int iSubTaskType);
 };
 
 class CTaskComplexWanderMedic : public CTaskComplexWander
@@ -534,6 +558,23 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual int GetWanderType() const { return 1; }
     virtual void ScanForStuff(CPed *pPed);
+};
+
+class CTaskComplexWanderGang : public CTaskComplexWander
+{
+public:
+    CTaskTimer m_timer;  // 0x28
+    int32 m_minWanderTime;  // 0x34
+    CTaskComplexWanderGang(const int, const UINT8, int32, const bool = true, float = ms_fTargetRadius);
+    virtual ~CTaskComplexWanderGang() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderGang(m_iMoveState, m_iDir, m_minWanderTime, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_GANG; }
+    virtual void ScanForStuff(CPed *pPed) {}
+    bool8 CanJoinGang();
+    float GetDistanceSqToNode(CPed *pPed);
 };
 
 // 0x38 bytes, what CEntryExit::TransitionStarted allocates

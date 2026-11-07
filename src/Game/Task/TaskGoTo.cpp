@@ -1,11 +1,13 @@
 #include <float.h>
 #include "TaskGoTo.h"
+#include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"
 #include "TaskCollisionResponse.h"
 #include "TaskGangs.h"
 #include "TaskManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/Route.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -17,6 +19,7 @@
 #include "../EventHandler/EventHandler.h"
 #include "../Interiors/Interior.h"
 #include "../Interiors/InteriorManager.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
@@ -1746,3 +1749,345 @@ void CTaskComplexFollowNodeRoute::ComputeRoute()
     }
     m_bLastRoutePointIsTarget = m_pPointRoute->Add(m_vTarget);
 }
+
+const float CTaskComplexWander::ms_fTargetRadius = 0.5f;
+const int CTaskComplexWander::ms_iTrafficLightWaitTime = 2000;
+const int CTaskComplexWander::ms_iCrossRoadLookTime = 2000;
+const float CTaskComplexWander::ms_fBlockedNodeDistance = 3.0f;
+
+CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly,
+                                       float fTargetRadius)
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
+      m_iDir(iDir),
+      m_targetRadius(fTargetRadius),
+      m_lastUpdateDirFrameCount(0)
+{
+    m_bWanderSensibly = bWanderSensibly;
+    m_bNewDir = false;
+    m_bNewNodes = false;
+    m_bAllNodesBlocked = false;
+}
+
+CTaskComplexWander::~CTaskComplexWander()
+{
+}
+
+void CTaskComplexWander::SetDir(const int iDir)
+{
+    if (m_iDir != iDir)
+    {
+        m_iDir = iDir;
+        m_bNewDir = true;
+    }
+}
+
+void CTaskComplexWander::ContinueFrom(const CTaskComplexWander &taskWander)
+{
+    if (m_LastNode != taskWander.m_LastNode || m_NextNode != taskWander.m_NextNode)
+    {
+        m_LastNode = taskWander.m_LastNode;
+        m_NextNode = taskWander.m_NextNode;
+        m_iDir = taskWander.m_iDir;
+        m_bNewNodes = true;
+    }
+}
+
+CTask *CTaskComplexWander::CreateFirstSubTask(CPed *pPed)
+{
+    if (pPed->m_nPedFlags.bInVehicle)
+        return CreateSubTask(pPed, CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
+    UpdateDir(pPed);
+    UpdatePathNodes(pPed, m_iDir, m_LastNode, m_NextNode, m_iDir);
+    return CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+}
+
+CTask *CTaskComplexWander::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        if (pPed->m_nPedFlags.bInVehicle)
+            pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED);
+        else
+            pSubTask = CreateFirstSubTask(pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        pSubTask = CreateFirstSubTask(pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        if (m_bAllNodesBlocked)
+        {
+            m_bAllNodesBlocked = false;
+            pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD);
+        }
+        else
+        {
+            UpdateDir(pPed);
+            CNodeAddress lastNode = m_LastNode;
+            UpdatePathNodes(pPed, m_iDir, m_LastNode, m_NextNode, m_iDir);
+            if (m_NextNode == lastNode)
+            {
+                CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
+                pTaskSeq->AddTask(new CTaskSimpleStandStill(500, false, false, 8.0f));
+                pTaskSeq->AddTask(new CTaskSimpleRunAnim(pPed->m_motionAnimGroup, ANIM_STD_ROADCROSS, 4.0f, false));
+                pTaskSeq->AddTask(new CTaskSimpleScratchHead());
+                CVector vTargetPos;
+                ComputeTargetPos(pPed, vTargetPos, m_NextNode);
+                CTask *pTaskGoTo = new CTaskSimpleGoToPoint(m_iMoveState, vTargetPos, m_targetRadius, false, false);
+                pTaskSeq->AddTask(pTaskGoTo);
+                return pTaskSeq;
+            }
+            else if (!ValidNodes())
+            {
+                pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD);
+            }
+            else if (m_bWanderSensibly && ThePaths.TestForPedTrafficLight(m_LastNode, m_NextNode))
+            {
+                pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING);
+            }
+            else if (m_bWanderSensibly && ThePaths.TestCrossesRoad(m_LastNode, m_NextNode))
+            {
+                pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING);
+            }
+            else
+            {
+                pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+            }
+        }
+        break;
+    case CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD:
+        m_iDir++;
+        UpdatePathNodes(pPed, m_iDir, m_LastNode, m_NextNode, m_iDir);
+        if (ValidNodes())
+            pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+        else
+            pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD);
+        break;
+    case CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING:
+        pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING:
+        pSubTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexWander::CreateSubTask(const CPed *pPed, const int iSubTaskType)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        pSubTask = new CTaskSimpleCarDriveTimed(pPed->m_pMyVehicle, 2000);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+    {
+        CVector vTargetPos;
+        ComputeTargetPos(pPed, vTargetPos, m_NextNode);
+        pSubTask = new CTaskSimpleGoToPoint(m_iMoveState, vTargetPos, m_targetRadius, false, false);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING:
+        pSubTask =
+            new CTaskComplexObserveTrafficLightsAndAchieveHeading(ms_iTrafficLightWaitTime, ComputeTargetHeading(pPed));
+        break;
+    case CTaskTypes::TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING:
+        pSubTask = new CTaskComplexCrossRoadLookAndAchieveHeading(ms_iCrossRoadLookTime, ComputeTargetHeading(pPed));
+        break;
+    case CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD:
+        pSubTask = new CTaskSimpleScratchHead();
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexWander::ControlSubTask(CPed *pPed)
+{
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_LEAVE_CAR ||
+        m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED)
+        return m_pSubTask;
+    CTask *pReturnTask = m_pSubTask;
+    if (m_bNewDir && pReturnTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
+    {
+        m_bNewDir = false;
+        m_NextNode.SetEmpty();
+        m_LastNode.SetEmpty();
+        return CreateFirstSubTask(pPed);
+    }
+    if (m_bNewNodes && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
+    {
+        m_bNewNodes = false;
+        CVector vTargetPos;
+        ComputeTargetPos(pPed, vTargetPos, m_NextNode);
+        CTaskSimpleGoToPoint *pTaskSimpleGoToPoint = (CTaskSimpleGoToPoint *)m_pSubTask;
+        pTaskSimpleGoToPoint->SetTarget(vTargetPos, CTaskSimpleGoTo::ms_fTargetRadius, false);
+        pReturnTask = m_pSubTask;
+    }
+    else
+    {
+        ScanForBlockedNodes(pPed);
+        ScanForStuff(pPed);
+    }
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
+    {
+        CTaskSimpleGoToPoint *pTaskSimpleGoToPoint = (CTaskSimpleGoToPoint *)m_pSubTask;
+        pTaskSimpleGoToPoint->SetMoveState(m_iMoveState);
+        if (m_iMoveState <= PEDMOVE_WALK)
+            pPed->Say(CONTEXT_GLOBAL_CHAT, 0, 0.1f, false, false, false);
+    }
+    if (pPed->GetPedIntelligence()->GetStaticCounter() > CPedIntelligence::ms_iStaticCounterStuckCount &&
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        pReturnTask = CreateSubTask(pPed, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD);
+    return pReturnTask;
+}
+
+#ifdef NONMATCHING
+// Stack slots: the original keeps nextNode in pPed's argument slot (pPed lives in edi) and lastNode and iDir in its 8
+// bytes of locals; here iDir gets the argument slot (83 bytes). No order of the three declarations gave the original's.
+void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
+{
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && !m_NextNode.IsEmpty() &&
+        ScanForBlockedNode(pPed, m_NextNode))
+    {
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+        CNodeAddress lastNode = m_LastNode;
+        CNodeAddress nextNode = m_NextNode;
+        uint8 iDir = m_iDir;
+        UpdatePathNodes(pPed, m_iDir, lastNode, nextNode, iDir);
+        if (ScanForBlockedNode(pPed, nextNode) || nextNode == m_LastNode)
+            m_bAllNodesBlocked = true;
+    }
+}
+#endif
+
+bool CTaskComplexWander::ScanForBlockedNode(CPed *pPed, const CNodeAddress &nextNode) const
+{
+    CVector vTarget;
+    ComputeTargetPos(pPed, vTarget, nextNode);
+    CVector vDiff;
+    vDiff.FromSubtract(vTarget, pPed->GetPosition());
+    vDiff.z = 0.0f;
+    if (vDiff.MagnitudeSqr() > ms_fBlockedNodeDistance * ms_fBlockedNodeDistance)
+        return false;
+    if (ScanForBlockedNode(vTarget, pPed->GetPedIntelligence()->GetClosestPedInRange()) ||
+        ScanForBlockedNode(vTarget, pPed->GetPedIntelligence()->GetClosestVehicleInRange()))
+        return true;
+    return false;
+}
+
+bool CTaskComplexWander::ScanForBlockedNode(const CVector &vTarget, const CEntity *pBlockEntity) const
+{
+    if (!pBlockEntity)
+        return false;
+    const float fBoundRadius = CModelInfo::GetColModel(pBlockEntity->GetModelIndex()).GetBoundRadius() + 1.0f;
+    CVector vDiff;
+    vDiff.FromSubtract(vTarget, pBlockEntity->GetPosition());
+    vDiff.z = 0.0f;
+    return vDiff.MagnitudeSqr() < fBoundRadius * fBoundRadius;
+}
+
+float CTaskComplexWander::ComputeTargetHeading(const CPed *pPed) const
+{
+    CVector vTargetPos;
+    ComputeTargetPos(pPed, vTargetPos, m_NextNode);
+    CVector w;
+    w.FromSubtract(vTargetPos, pPed->GetPosition());
+    float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(w.x, w.y, 0.0f, 0.0f);
+    fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
+    return fTargetHeading;
+}
+
+void CTaskComplexWander::UpdateDir(const CPed *pPed)
+{
+    uint8 iDir = m_iDir;
+    if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
+    {
+        CPathNode *pNextNode = ThePaths.FindNodePointer(m_NextNode);
+        if (pNextNode && pNextNode->NumberAdjNodes >= 3 && CTimer::m_FrameCounter != m_lastUpdateDirFrameCount &&
+            m_bWanderSensibly)
+        {
+            m_lastUpdateDirFrameCount = CTimer::m_FrameCounter;
+            UINT8 iRand = (CTimer::m_FrameCounter * 3 + pPed->RandomSeed) % 100;
+            if (iRand > 90)
+            {
+                iDir += 6;
+                iDir %= 8;
+            }
+            else if (iRand > 80)
+            {
+                iDir += 10;
+                iDir %= 8;
+            }
+        }
+    }
+    if (iDir != m_iDir)
+    {
+        uint8 iNewDir;
+        CNodeAddress lastNode = m_LastNode;
+        CNodeAddress nextNode = m_NextNode;
+        UpdatePathNodes(pPed, iDir, lastNode, nextNode, iNewDir);
+        const uint8 iMax = (iNewDir > m_iDir) ? iNewDir : m_iDir;
+        const uint8 iMin = (iMax == m_iDir) ? iNewDir : m_iDir;
+        const uint8 iDiff = (8 - iMin + iMax) % 8;
+        if (iDiff <= 3)
+            m_iDir = iDir;
+    }
+}
+
+void CTaskComplexWander::UpdatePathNodes(const CPed *pPed, const uint8 iDir, CNodeAddress &lastNode,
+                                         CNodeAddress &nextNode, uint8 &iNewDir)
+{
+    lastNode = nextNode;
+    nextNode.SetEmpty();
+    ThePaths.FindNextNodeWandering(PFGRAPH_PEDS, pPed->GetPosition(), &lastNode, &nextNode, iDir, &iNewDir);
+}
+
+bool CTaskComplexWander::ValidNodes() const
+{
+    return !m_NextNode.IsEmpty() && !m_LastNode.IsEmpty() && m_NextNode != m_LastNode;
+}
+
+void CTaskComplexWander::ComputeTargetPos(const CPed *pPed, CVector &vTargetPos, const CNodeAddress &nextNode) const
+{
+    vTargetPos = ThePaths.TakeWidthIntoAccountForWandering(nextNode, pPed->RandomSeed);
+    vTargetPos.z += 1.0f;
+}
+
+bool8 CTaskComplexWanderGang::CanJoinGang()
+{
+    if (m_timer.IsOutOfTime())
+        return true;
+    return false;
+}
+
+#ifdef NONMATCHING
+// 4 bytes: the first MagnitudeSqr sums its squares z, x, y where the original sums z, y, x; the second, written the
+// same, matches. The node's GetCoors is the out-of-line copy (420a10) in both.
+float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
+{
+    float distSqNext, distSqLast;
+    if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
+        distSqNext =
+            (ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition())
+                .MagnitudeSqr();
+    else
+        distSqNext = 999999.0f;
+    if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
+        distSqLast =
+            (ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition())
+                .MagnitudeSqr();
+    else
+        distSqLast = 999999.0f;
+    return MIN(distSqLast, distSqNext);
+}
+#endif
