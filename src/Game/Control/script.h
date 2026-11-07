@@ -6,6 +6,7 @@
 #include <rwplcore.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include <string.h>
 
 class CBuilding;
 class CCheckpoint;
@@ -210,6 +211,20 @@ public:
     }
 };
 
+struct upsidedown_car_data
+{
+    Int32 CarID;
+    UInt32 UpsideDownTimer;
+};
+
+class CUpsideDownCarCheck
+{
+    upsidedown_car_data Cars[6];
+public:
+    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
+    Bool8 HasCarBeenUpsideDownForAWhile(Int32 CheckCarID);
+};
+
 class CTheScripts
 {
 public:
@@ -249,17 +264,67 @@ public:
     static void UndoBuildingSwaps();
     static void UndoEntityInvisibilitySettings();
     static void ClearSpaceForMissionEntity(const CVector &vecPos, CEntity *pEntity);
+    static CUpsideDownCarCheck UpsideDownCars;
+    static UInt32 OnAMissionFlag;
+    static Bool8 bScriptHasFadedOut;
+    static UInt16 ReadUInt16FromScript(UInt8 *&PC);
+    static Int8 ReadInt8FromScript(UInt8 *&PC);
 };
 
-struct upsidedown_car_data
-{
-    Int32 CarID;
-    UInt32 UpsideDownTimer;
-};
 
-class CUpsideDownCarCheck
+// CRunningScript's members as Android's, but for 34 locals where Android's has 42 (IsThisAMissionScript at 0xc6)
+class CRunningScript
 {
-    upsidedown_car_data Cars[6];
 public:
-    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
+    CRunningScript *pNext;  // 0x0
+    CRunningScript *pPrevious;  // 0x4
+    Char ScriptName[8];  // 0x8
+    UInt8 *BaseAddressOfThisScript;  // 0x10
+    UInt8 *PCPointer;  // 0x14
+    UInt8 *PCStack[8];  // 0x18
+    UInt16 StackDepth;  // 0x38
+    Int32 Locals[34];  // 0x3c
+    Bool8 bActive;  // 0xc4
+    Bool8 CmpFlag;  // 0xc5
+    Bool8 IsThisAMissionScript;  // 0xc6
+    Bool8 bIsThisAStreamedScript;
+    Bool8 bIsThisAMiniGameScript;
+    Int8 ScriptBrainType;
+    UInt32 ActivateTime;
+    UInt16 AndOrState;
+    Bool8 NotForLatestExpression;
+    Bool8 DeatharrestCheckEnabled;
+    Bool8 DoneDeatharrest;
+    Int32 EndOfScriptedCutscenePC;
+    Bool8 ThisMustBeTheOnlyMissionRunning;
+    UInt16 GetIndexOfGlobalVariable();
+    Int8 ProcessCommands300To399(Int32 CurrCommand);
+    Int8 ProcessCommands400To499(Int32 CurrCommand);
+    void ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStringLength);
+    void CollectParameters(Int16 Number);
+    Int32 CollectNextParameterWithoutIncreasingPC();
+    void StoreParameters(Int16 Number);
+    void UpdateCompareFlag(Bool8 LatestResult);
 };
+
+inline void CopyUnalignedInt16(void *pDest, void *pSrc)
+{
+    memcpy(pDest, pSrc, 2);
+}
+
+inline UInt16 CTheScripts::ReadUInt16FromScript(UInt8 *&PC)
+{
+    UInt16 NewVar;
+    CopyUnalignedInt16(&NewVar, PC);
+    PC += 2;
+    return NewVar;
+}
+
+inline Int8 CTheScripts::ReadInt8FromScript(UInt8 *&PC)
+{
+    Int8 OneByte = *(Int8 *)PC;
+    PC += 1;
+    return OneByte;
+}
+
+extern Int32 ScriptParams[32];
