@@ -8,6 +8,10 @@
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Vehicles/WaterLevel.h"
 #include "weather.h"
+#include "../Core/General.h"
+
+#define SCREEN_SCALE_X(a) ((a) * (RsGlobal.screenWidth * (1.0f / 640.0f)))
+#define SCREEN_SCALE_Y(a) ((a) * (RsGlobal.screenHeight * (1.0f / 448.0f)))
 
 void CPostEffects::ImmediateModeRenderStatesStore()
 {
@@ -170,4 +174,158 @@ void CPostEffects::ScriptDarknessFilterSwitch(bool n, Int32 alpha)
 void CPostEffects::ScriptCCTVSwitch(bool n)
 {
     m_bCCTV = n;
+}
+
+void CPostEffects::NightVision(RwRGBA colour)
+{
+    RwRaster *pDrawBuffer = ms_imf.pRasterDrawBuffer;
+
+    if (m_fNightVisionSwitchOnFXCount > 0.0f)
+    {
+        m_fNightVisionSwitchOnFXCount -= CTimer::GetTimeStep();
+        if (m_fNightVisionSwitchOnFXCount <= 0.0f)
+            m_fNightVisionSwitchOnFXCount = 0.0f;
+
+        ImmediateModeRenderStatesStore();
+        ImmediateModeRenderStatesSet();
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+        Int32 fxLoop = m_fNightVisionSwitchOnFXCount;
+        for (Int32 i = 0; i < fxLoop; i++)
+            DrawQuad(0.0f, 0.0f, ms_imf.sizeDrawBufferX, ms_imf.sizeDrawBufferY, 8, 8, 8, 255, pDrawBuffer);
+
+        ImmediateModeRenderStatesReStore();
+    }
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDSRCCOLOR);
+    DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 32, 255, 32, 255, NULL);
+    ImmediateModeRenderStatesReStore();
+}
+
+void CPostEffects::NightVisionSetLights()
+{
+    if (m_bNightVision && !m_bInCutscene)
+        SetLightsForNightVision();
+}
+
+void CPostEffects::InfraredVisionSetLightsForHeatObjects()
+{
+    if (m_bInfraredVision && !m_bInCutscene)
+        SetLightsForInfraredVisionHeatObjects();
+}
+
+void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed *pPed)
+{
+    if (m_bInfraredVision && !m_bInCutscene)
+    {
+        RwRGBAReal fOriginalColor = m_fInfraredVisionHeatObjectCol;
+
+        if (pPed->GetPedState() == PED_DEAD)
+        {
+            Int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
+            if (deathTime < 0)
+                deathTime = -deathTime;
+            // PC multiplies where Android divides by 10000
+            float fColorChanger = deathTime * 0.0001f;
+            m_fInfraredVisionHeatObjectCol.red -= fColorChanger;
+            if (m_fInfraredVisionHeatObjectCol.red < 0.0f)
+                m_fInfraredVisionHeatObjectCol.red = 0.0f;
+            m_fInfraredVisionHeatObjectCol.green = 0.0f;
+            m_fInfraredVisionHeatObjectCol.blue += fColorChanger;
+            if (m_fInfraredVisionHeatObjectCol.blue > 1.0f)
+                m_fInfraredVisionHeatObjectCol.blue = 1.0f;
+        }
+
+        StoreAndSetLightsForInfraredVisionHeatObjects();
+        m_fInfraredVisionHeatObjectCol = fOriginalColor;
+    }
+}
+
+void CPostEffects::InfraredVisionRestoreLightsForHeatObjects()
+{
+    if (m_bInfraredVision && !m_bInCutscene)
+        RestoreLightsForInfraredVisionHeatObjects();
+}
+
+void CPostEffects::InfraredVisionSetLightsForDefaultObjects()
+{
+    if (m_bInfraredVision && !m_bInCutscene)
+        SetLightsForInfraredVisionDefaultObjects();
+}
+
+static Int32 hpX[180];
+static Int32 hpY[180];
+static Int32 hpS[180];
+
+void CPostEffects::HeatHazeFXInit()
+{
+    if (m_HeatHazeFXType == m_HeatHazeFXTypeLast)
+        return;
+
+    switch (m_HeatHazeFXType)
+    {
+    case 0:
+        m_HeatHazeFXIntensity = 80;
+        m_HeatHazeFXRandomShift = 0;
+        m_HeatHazeFXSpeedMin = 12;
+        m_HeatHazeFXSpeedMax = 18;
+        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(47.0f);
+        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(47.0f);
+        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(50.0f);
+        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(50.0f);
+        break;
+    case 1:
+        m_HeatHazeFXIntensity = 32;
+        m_HeatHazeFXRandomShift = 0;
+        m_HeatHazeFXSpeedMin = 6;
+        m_HeatHazeFXSpeedMax = 10;
+        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(100.0f);
+        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(52.0f);
+        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(100.0f);
+        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(60.0f);
+        break;
+    case 2:
+        m_HeatHazeFXIntensity = 32;
+        m_HeatHazeFXRandomShift = 0;
+        m_HeatHazeFXSpeedMin = 4;
+        m_HeatHazeFXSpeedMax = 8;
+        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(70.0f);
+        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(70.0f);
+        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(80.0f);
+        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(80.0f);
+        break;
+    case 3:
+        m_HeatHazeFXIntensity = 150;
+        m_HeatHazeFXRandomShift = 0;
+        m_HeatHazeFXSpeedMin = 5;
+        m_HeatHazeFXSpeedMax = 8;
+        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(60.0f);
+        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
+        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(62.0f);
+        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+        break;
+    case 4:
+        m_HeatHazeFXIntensity = 150;
+        m_HeatHazeFXRandomShift = 1;
+        m_HeatHazeFXSpeedMin = 5;
+        m_HeatHazeFXSpeedMax = 8;
+        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(60.0f);
+        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
+        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(62.0f);
+        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+        break;
+    }
+
+    m_HeatHazeFXTypeLast = m_HeatHazeFXType;
+
+    for (Int32 i = 0; i < 180; i++)
+    {
+        hpX[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetWidth(pRasterFrontBuffer) - m_HeatHazeFXScanSizeX);
+        hpY[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetHeight(pRasterFrontBuffer) - m_HeatHazeFXScanSizeY);
+        hpS[i] = CGeneral::GetRandomNumberInRange(m_HeatHazeFXSpeedMin, m_HeatHazeFXSpeedMax);
+    }
 }

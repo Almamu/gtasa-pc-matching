@@ -108,4 +108,14 @@ public:
     // PC only: the grain texture Initialise makes and Close destroys
     static RwRaster *m_pGrainRaster;
     static bool m_bRainEnable;
+    static Int32 m_HeatHazeFXType;
+    static Int32 m_HeatHazeFXTypeLast;
+    static Int32 m_HeatHazeFXIntensity;
+    static Int32 m_HeatHazeFXRandomShift;
+    static Int32 m_HeatHazeFXSpeedMin;
+    static Int32 m_HeatHazeFXSpeedMax;
+    static Int32 m_HeatHazeFXScanSizeX;
+    static Int32 m_HeatHazeFXScanSizeY;
+    static Int32 m_HeatHazeFXRenderSizeX;
+    static Int32 m_HeatHazeFXRenderSizeY;
 };
