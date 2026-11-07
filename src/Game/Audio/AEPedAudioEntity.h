@@ -44,6 +44,7 @@ public:
     void Initialise(CEntity *pEntity);
     void Terminate();
     void Service();
+    Bool8 IsInitialised() { return m_bInitialised; }
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical *pPhysical,
                        UInt8 SurfaceType, int ClientVariable, UInt32 Delay);
 };

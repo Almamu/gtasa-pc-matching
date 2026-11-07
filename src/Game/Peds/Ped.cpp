@@ -60,6 +60,8 @@
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Control/cheat.h"
+#include "../Event/EventGroup.h"
+#include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Task/TaskBasic.h"
 #include "../Control/script.h"
@@ -3136,6 +3138,257 @@ CPed::CPed(uint32 pedType)
         CEventAcquaintancePedHate event(FindPlayerPed(-1));
         event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
         GetPedIntelligence()->AddEvent(event, false);
+    }
+}
+
+// PC tests pWalk before the walk cycle's blend and has no colSand (no CRGBA constructor call). The asm decides the rest:
+// the skate sounds' second test also needs fVolume > 0.2f, the loose surface sets its volume after the slow-down, the
+// default surface volume and the frequency are stored in a default arm and before their test, and the footstep volume
+// offset starts at 0.0f (the sprint case leaves it)
+void CPed::PlayFootSteps()
+{
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
+    CAnimBlendAssociation *pWalk = NULL;
+    CAnimBlendAssociation *pSkid = NULL;
+    float partialBlend = 0.0f;
+    float walkcycleBlend = 0.0f;
+
+    bool8 doWobble = false;
+    int32 animId = pAnim->GetAnimId();
+    if (animId == ANIM_STD_WALK || animId == ANIM_STD_RUN || animId == ANIM_STD_RUNFAST)
+        doWobble = true;
+
+    bool bThisPedIsSkater = (m_pPedStats == CPedStats::GetPedStatInfo(PEDSTAT_SKATER));
+
+    if (m_nPedFlags.bDoBloodyFootprints && m_nTimeOfDeath > 0 && m_nTimeOfDeath < 300)
+    {
+        if (--m_nTimeOfDeath == 0)
+            m_nPedFlags.bDoBloodyFootprints = false;
+    }
+
+    if (!m_nPedFlags.bIsStanding)
+        return;
+
+    while (pAnim)
+    {
+        // the user flags: USER1 marks a walk cycle, USER3 an animation not counted as a partial
+        if (pAnim->IsFlagSet(ABA_FLAG_USER1))
+        {
+            pWalk = pAnim;
+            walkcycleBlend += pAnim->GetBlendAmount();
+        }
+        else if (!pAnim->IsFlagSet(ABA_FLAG_USER3) && pAnim->GetAnimId() != ANIM_MELEE_IDLE &&
+                 (pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL) || !m_nPedFlags.bIsDucking))
+        {
+            partialBlend += pAnim->GetBlendAmount();
+        }
+
+        pAnim = RpAnimBlendGetNextAssociation(pAnim);
+    }
+
+    if (pWalk != NULL && walkcycleBlend > 0.5f && partialBlend < 1.0f)
+    {
+        float leftFootLanded = pWalk->GetTotalTime() * (1.0f / 15.0f);
+        float rightFootLanded = pWalk->GetTotalTime() * 0.5f + leftFootLanded;
+
+        if (m_nPedFlags.bIsDucking)
+        {
+            leftFootLanded += 0.2f;
+            rightFootLanded += 0.2f;
+        }
+
+        float rightFootDown;
+
+        if (bThisPedIsSkater)
+        {
+            float fVolume;
+            float leftFootDown;
+            // unused: the DWARF lists them (lines 4880 and 4881, static locals at the function's scope, LLVM 5's
+            // place for a block's statics) with no location and no value
+            static float fWalkLeft;
+            static float fWalkRight;
+
+            if (pWalk->GetAnimId() == ANIM_STD_WALK)
+                leftFootDown = 8.0f / 15.0f;
+            else
+                leftFootDown = 5.0f / 15.0f;
+
+            switch (g_surfaceInfos.GetAdhesionGroup(m_LastMaterialToHaveBeenStandingOn))
+            {
+            case ADHESION_GROUP_LOOSE:
+                if (CGeneral::GetRandomNumber() & 127)
+                    m_extractedVelocity *= 0.5f;
+                fVolume = 0.5f;
+                break;
+            case ADHESION_GROUP_SAND:
+                fVolume = 0.0f;
+                if (CGeneral::GetRandomNumber() & 63)
+                    m_extractedVelocity *= 0.2f;
+                break;
+            case ADHESION_GROUP_WET:
+                fVolume = 0.0f;
+                m_extractedVelocity *= 0.3f;
+                break;
+            default:
+                fVolume = 1.0f;
+                break;
+            }
+
+            if (fVolume > 0.0f)
+            {
+                if (pWalk->GetCurrentTime() > 0.0f && pWalk->GetCurrentTime() - pWalk->GetTimeStep() <= 0.0f)
+                {
+                    if (m_PedAudioEntity.IsInitialised())
+                    {
+                        float fFrequencyScaling = 1.0f;
+                        if (pWalk->GetAnimId() == ANIM_STD_WALK)
+                            fFrequencyScaling = 0.75f;
+                        m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SKATE_LEFT, 20.0f * CMaths::Log10(fVolume),
+                                                       fFrequencyScaling, NULL, 0, 0, 0);
+                    }
+                }
+                else if (fVolume > 0.2f && pWalk->GetCurrentTime() > leftFootDown &&
+                         pWalk->GetCurrentTime() - pWalk->GetTimeStep() <= leftFootDown)
+                {
+                    if (m_PedAudioEntity.IsInitialised())
+                    {
+                        float fFrequencyScaling = 1.0f;
+                        if (pWalk->GetAnimId() == ANIM_STD_WALK)
+                            fFrequencyScaling = 0.75f;
+                        m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SKATE_RIGHT, 20.0f * CMaths::Log10(fVolume),
+                                                       fFrequencyScaling, NULL, 0, 0, 0);
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (pWalk->GetCurrentTime() >= leftFootLanded &&
+                pWalk->GetCurrentTime() - pWalk->GetTimeStep() < leftFootLanded)
+            {
+                if (IsPlayer() && GetPlayerData())
+                {
+                    float vol = 0.0f;
+                    bool bDoingRobbery = false;
+                    if (GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
+                        bDoingRobbery = true;
+
+                    switch (m_eMoveState)
+                    {
+                    case PEDMOVE_SPRINT:
+                        vol = 55.0f;
+                        if (bDoingRobbery)
+                            vol = 65.0f;
+                        break;
+                    case PEDMOVE_JOG:
+                    case PEDMOVE_RUN:
+                        if (GetPlayerData()->m_moveBlendRatio < 2.0f)
+                        {
+                            if (bDoingRobbery && GetPlayerData()->m_moveBlendRatio > 1.1f)
+                                vol = (GetPlayerData()->m_moveBlendRatio - 1.0f) * 20.0f + 30.0f;
+                            else if (GetPlayerData()->m_moveBlendRatio > 1.5f)
+                                vol = (GetPlayerData()->m_moveBlendRatio - 1.0f) * 15.0f + 30.0f;
+                        }
+                        else
+                            vol = bDoingRobbery ? 55.0f : 45.0f;
+                        break;
+                    }
+
+                    if (vol > 0.0f)
+                    {
+                        CEventSoundQuiet eventFootstepNoise(this, vol, -1, CVector(0.0f, 0.0f, 0.0f));
+                        GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+                    }
+                }
+
+                float fVolumeOffsetdB = 0.0f, fRelativeFrequency;
+                if (m_nPedFlags.bIsDucking)
+                {
+                    fVolumeOffsetdB = -18.0f;
+                    fRelativeFrequency = 0.8f;
+                }
+                else
+                {
+                    switch (m_eMoveState)
+                    {
+                    case PEDMOVE_RUN:
+                        fVolumeOffsetdB = -6.0f;
+                        fRelativeFrequency = 1.1f;
+                        break;
+                    case PEDMOVE_SPRINT:
+                        fRelativeFrequency = 1.2f;
+                        break;
+                    default:
+                        fVolumeOffsetdB = -12.0f;
+                        fRelativeFrequency = 0.9f;
+                        break;
+                    }
+
+                    if (m_motionAnimGroup == ANIM_PLAYER_SNEAK_PED)
+                    {
+                        fVolumeOffsetdB -= 6.0f;
+                        fRelativeFrequency -= 0.1f;
+                    }
+                }
+
+                if (m_PedAudioEntity.IsInitialised())
+                    m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_FOOTSTEP_LEFT, fVolumeOffsetdB, fRelativeFrequency,
+                                                   NULL, 0, 0, 0);
+
+                DoFootLanded(true, doWobble);
+            }
+            else if (pWalk->GetCurrentTime() >= rightFootLanded &&
+                     pWalk->GetCurrentTime() - pWalk->GetTimeStep() < rightFootLanded)
+            {
+                float fVolumeOffsetdB = 0.0f, fRelativeFrequency;
+                if (m_nPedFlags.bIsDucking)
+                {
+                    fVolumeOffsetdB = -18.0f;
+                    fRelativeFrequency = 0.8f;
+                }
+                else
+                {
+                    switch (m_eMoveState)
+                    {
+                    case PEDMOVE_RUN:
+                        fVolumeOffsetdB = -6.0f;
+                        fRelativeFrequency = 1.1f;
+                        break;
+                    case PEDMOVE_SPRINT:
+                        fRelativeFrequency = 1.2f;
+                        break;
+                    default:
+                        fVolumeOffsetdB = -12.0f;
+                        fRelativeFrequency = 0.9f;
+                        break;
+                    }
+
+                    if (m_motionAnimGroup == ANIM_PLAYER_SNEAK_PED)
+                    {
+                        fVolumeOffsetdB -= 6.0f;
+                        fRelativeFrequency -= 0.1f;
+                    }
+                }
+
+                if (m_PedAudioEntity.IsInitialised())
+                    m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_FOOTSTEP_RIGHT, fVolumeOffsetdB, fRelativeFrequency,
+                                                   NULL, 0, 0, 0);
+
+                DoFootLanded(false, doWobble);
+            }
+        }
+    }
+
+    if (m_nPedFlags.bIsLanding)
+    {
+        CTask *taskPtr = GetPedIntelligence()->GetTaskActiveSimplest();
+        if (taskPtr->GetTaskType() == CTaskTypes::TASK_SIMPLE_LAND)
+        {
+            if (((CTaskSimpleLand *)taskPtr)->RightFootLanded())
+                DoFootLanded(false, true);
+            else if (((CTaskSimpleLand *)taskPtr)->LeftFootLanded())
+                DoFootLanded(true, true);
+        }
     }
 }
 

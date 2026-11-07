@@ -33,6 +33,8 @@ class CTaskSimpleLand
 {
 public:
     static void FinishAnimLandCB(CAnimBlendAssociation *pAnim, void *pData);
+    bool8 LeftFootLanded();
+    bool8 RightFootLanded();
 };
 
 class CTaskComplexFallAndGetUp : public CTaskComplex
