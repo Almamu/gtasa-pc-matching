@@ -33,7 +33,7 @@ be imported, so they have no issues.
 ## Pull requests
 
 Work on a branch from `main`, with one pull request per chunk or part of one. The `verify` pipeline checks each one, and the
-maintainer merges it once that passes. Say which functions matched, which you
+maintainer takes it from there, including any conflicts with `main`, so once it passes you can move on. Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
 
 Anything new you learn goes in a new dated file in [docs/symptoms/](docs/symptoms/README.md), not in `docs/decompiling.md`,

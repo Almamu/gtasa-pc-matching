@@ -4,6 +4,11 @@
 #include "AnimBlendKeyFrame.h"
 #include "../Core/dma.h"
 
+// windows.h defines this as a macro, and a file can include it before this header
+#ifdef MoveMemory
+#undef MoveMemory
+#endif
+
 #define SEQ_KEYFRAMES_HAVE_ROTATION 1
 #define SEQ_KEYFRAMES_HAVE_TRANSLATION 2
 #define SEQ_KEYFRAMES_COMPRESSED 4
@@ -12,6 +17,9 @@
 
 class CAnimBlendSequence
 {
+    friend class CAnimBlendHierarchy;
+    friend class CAnimBlendNode;
+
 protected:
     union
     {
@@ -28,6 +36,7 @@ protected:
             uint16 m_bKeyFramesHaveTranslation : 1;
             uint16 m_bKeyFramesCompressed : 1;
             uint16 m_bKeyFramesInBlock : 1;
+            uint16 m_bHasBoneTag : 1;
         };
     };
     int16 m_iNumKeyFrames;
@@ -39,15 +48,24 @@ public:
     uint32 GetDataSize(bool bAsCompressed);
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
+    // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION)
+    bool KeyFramesHaveRotation() { return m_bKeyFramesHaveRotation; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION)
     bool KeyFramesHaveTranslation() { return m_bKeyFramesHaveTranslation; }
+    // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_COMPRESSED)
+    bool KeyFramesCompressed() { return m_bKeyFramesCompressed; }
     // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK)
     bool KeyFramesInBlock() { return m_bKeyFramesInBlock; }
     void SetName(const char *pName);
     void SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8 *pKeyMem);
+    uint32 GetNameHashKey() { return m_nameHashKey; }
+    // the name is ours; Android has IsFlagSet(SEQ_HAS_BONETAG)
+    bool HasBoneTag() { return m_bHasBoneTag; }
+    int32 GetBoneTag() { return m_boneTag; }
     void SetBoneTag(int32 tag);
     int32 GetNumKeyFrames() const { return m_iNumKeyFrames; }
     CAnimBlendKeyFrame &GetKeyFrame(int32 i);
+    CCompressedAnimBlendKeyFrame &GetCompressedKeyFrame(int32 i);
     void RemoveQuaternionFlips();
     void Uncompress(uint8 *pDataBlock);
     void RemoveUncompressedData(uint8 *pDataBlock);
@@ -62,6 +80,14 @@ inline CAnimBlendKeyFrame &CAnimBlendSequence::GetKeyFrame(int32 i)
         return *(CAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CAnimBlendKeyFrame));
     else
         return *(CAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CAnimBlendKeyFrameNoTrans));
+}
+
+inline CCompressedAnimBlendKeyFrame &CAnimBlendSequence::GetCompressedKeyFrame(int32 i)
+{
+    if (KeyFramesHaveTranslation())
+        return *(CCompressedAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CCompressedAnimBlendKeyFrame));
+    else
+        return *(CCompressedAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CCompressedAnimBlendKeyFrameNoTrans));
 }
 
 inline CompressedFloat CompressKeyframeTimeFloat(const float f)
