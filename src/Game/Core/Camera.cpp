@@ -1,5 +1,6 @@
 #include "Camera.h"
 #include "General.h"
+#include "Timer.h"
 #include "player.h"
 #include "../Control/gamelogic.h"
 #include "../Peds/PlayerPed.h"
@@ -231,4 +232,113 @@ void CCamera::SetZoomValueFollowPedScript(Int16 ZoomVal)
         m_fPedZoomValueScript = 2.9f;
 
     m_bUseScriptZoomValuePed = true;
+}
+
+void CCamera::InitialiseScriptableComponents()
+{
+    m_vectorTrackStartTime = -1.0f;
+    m_vectorTrackEndTime = -1.0f;
+
+    m_shakeStartTime = -1.0f;
+    m_shakeEndTime = -1.0f;
+
+    // the end before the start, where Android's sets the start first
+    m_FOVLerpEndTime = -1.0f;
+    m_FOVLerpStartTime = -1.0f;
+    m_FOVLerpStart = 0.0f;
+    m_FOVLerpEnd = 0.0f;
+
+    m_bVectorTrackSmoothEnds = true;
+    m_bFOVLerpSmoothEnds = true;
+    m_bVectorMoveSmoothEnds = true;
+
+    m_vectorMoveStartTime = -1.0f;
+    m_vectorMoveEndTime = -1.0f;
+
+    m_bPersistFOV = false;
+    m_bPersistCamPos = false;
+    m_bPersistCamLookAt = false;
+
+    m_bVectorTrackScript = false;
+    m_bVectorMoveScript = false;
+    m_bFOVScript = false;
+}
+
+void CCamera::SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
+                                                  UInt32 TimeForInterPolation)
+{
+    m_fScriptPercentageInterToStopMoving = PercentageInterToStopMoving / 100.0f;
+    m_fScriptPercentageInterToCatchUp = PercentageInterToCatchUp / 100.0f;
+    m_fScriptTimeForInterPolation = TimeForInterPolation;
+    m_bScriptParametersSetForInterPol = true;
+}
+
+void CCamera::ProcessWideScreenOn()
+{
+    if (!m_bWantsToSwitchWidescreenOff)
+    {
+        // Android's sets these the other way round, the percentage first
+        m_fFOV_Wide_Screen = 0.3f * Cams[ActiveCam].FOV;
+        m_fWideScreenReductionAmount = 1.0f;
+        m_ScreenReductionPercentage = 30.0f;
+    }
+    else
+    {
+        m_bWantsToSwitchWidescreenOff = false;
+        m_WideScreenOn = false;
+        m_ScreenReductionPercentage = 0.0f;
+        m_fFOV_Wide_Screen = 0.0f;
+        m_fWideScreenReductionAmount = 0.0f;
+    }
+}
+
+void CCamera::RenderMotionBlur()
+{
+    if (m_BlurType != 0)
+    {
+        CMBlur::MotionBlurRender(m_pRwCamera, m_BlurRed, m_BlurGreen, m_BlurBlue, m_motionBlur, m_BlurType,
+                                 m_imotionBlurAddAlpha);
+    }
+}
+
+void CCamera::ProcessVectorTrackLinear()
+{
+    float curTime = CTimer::GetTimeInMilliseconds();
+    if (curTime <= m_vectorTrackEndTime)
+    {
+        float t = (curTime - m_vectorTrackStartTime) / (m_vectorTrackEndTime - m_vectorTrackStartTime);
+        ProcessVectorTrackLinear(t);
+    }
+    else if (m_bPersistCamLookAt)
+    {
+        m_bVectorTrackScript = true;
+    }
+}
+
+void CCamera::ProcessVectorMoveLinear()
+{
+    float curTime = CTimer::GetTimeInMilliseconds();
+    if (curTime <= m_vectorMoveEndTime)
+    {
+        float t = (curTime - m_vectorMoveStartTime) / (m_vectorMoveEndTime - m_vectorMoveStartTime);
+        ProcessVectorMoveLinear(t);
+    }
+    else if (m_bPersistCamPos)
+    {
+        m_bVectorMoveScript = true;
+    }
+}
+
+void CCamera::ProcessFOVLerp()
+{
+    float curTime = CTimer::GetTimeInMilliseconds();
+    if (curTime <= m_FOVLerpEndTime)
+    {
+        float t = (curTime - m_FOVLerpStartTime) / (m_FOVLerpEndTime - m_FOVLerpStartTime);
+        ProcessFOVLerp(t);
+    }
+    else if (m_bPersistFOV)
+    {
+        m_bFOVScript = true;
+    }
 }

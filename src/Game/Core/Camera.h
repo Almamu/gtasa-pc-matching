@@ -197,7 +197,8 @@ public:
     bool m_bAllowShootingWith2PlayersInCar;  // 0x44
     uint8 _pad45[0x4e - 0x45];  // 0x45: not declared yet
     bool m_bGarageFixedCamPositionSet;  // 0x4e
-    uint8 _pad4f[0x51 - 0x4f];  // 0x4f: not declared yet
+    uint8 _pad4f[0x50 - 0x4f];  // 0x4f: not declared yet
+    bool m_bScriptParametersSetForInterPol;  // 0x50
     bool m_bFading;  // 0x51
     uint8 _pad52[0x55 - 0x52];  // 0x52: not declared yet
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
@@ -229,14 +230,17 @@ public:
     float GenerationDistMultiplier;  // 0xf4
     uint8 _padf8[0x120 - 0xf8];  // 0xf8: not declared yet
     float m_PedOrientForBehindOrInFront;  // 0x120
-    uint8 _pad124[0x138 - 0x124];  // 0x124: not declared yet
+    uint8 _pad124[0x134 - 0x124];  // 0x124: not declared yet
+    float m_fFOV_Wide_Screen;  // 0x134
     float m_fNearClipScript;  // 0x138
     uint8 _pad13c[0x140 - 0x13c];  // 0x13c: not declared yet
     float m_fPositionAlongSpline;  // 0x140
     float m_ScreenReductionPercentage;  // 0x144
     uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
     float Orientation;  // 0x150
-    uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
+    uint8 _pad154[0x16c - 0x154];  // 0x154: not declared yet
+    float m_fWideScreenReductionAmount;  // 0x16c
+    uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
     CCam Cams[3];  // 0x174
     class CGarage *pToGarageWeAreIn;  // 0x81c
     class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
@@ -269,12 +273,42 @@ public:
     float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
     uint8 _padbd4[0xbfc - 0xbd4];  // 0xbd4: not declared yet
     float m_fFloatingFade;  // 0xbfc
-    uint8 _padc00[0xc30 - 0xc00];  // 0xc00: not declared yet
+    uint8 _padc00[0xc24 - 0xc00];  // 0xc00: not declared yet
+    float m_fScriptPercentageInterToStopMoving;  // 0xc24
+    float m_fScriptPercentageInterToCatchUp;  // 0xc28
+    UInt32 m_fScriptTimeForInterPolation;  // 0xc2c
     Int16 m_iFadingDirection;  // 0xc30
     uint8 _padc32[0xc38 - 0xc32];  // 0xc32: not declared yet
     Int16 m_iModeToGoTo;  // 0xc38
     uint8 _padc3a[0xc3c - 0xc3a];  // 0xc3a: not declared yet
     Int16 m_iTypeOfSwitch;  // 0xc3c
+    uint8 _padc3e[0xc5c - 0xc3e];  // 0xc3e: not declared yet
+    float m_vectorTrackStartTime;  // 0xc5c
+    float m_vectorTrackEndTime;  // 0xc60
+    uint8 _padc64[0xc7c - 0xc64];  // 0xc64: not declared yet
+    bool m_bVectorTrackSmoothEnds;  // 0xc7c
+    uint8 _padc7d[0xc8c - 0xc7d];  // 0xc7d: not declared yet
+    bool m_bVectorTrackScript;  // 0xc8c
+    uint8 _padc8d[0xc94 - 0xc8d];  // 0xc8d: not declared yet
+    float m_shakeStartTime;  // 0xc94
+    float m_shakeEndTime;  // 0xc98
+    uint8 _padc9c[0xca4 - 0xc9c];  // 0xc9c: not declared yet
+    float m_FOVLerpStartTime;  // 0xca4
+    float m_FOVLerpEndTime;  // 0xca8
+    float m_FOVLerpStart;  // 0xcac
+    float m_FOVLerpEnd;  // 0xcb0
+    bool m_bFOVLerpSmoothEnds;  // 0xcb4
+    bool m_bFOVScript;  // 0xcb5
+    uint8 _padcb6[0xcbc - 0xcb6];  // 0xcb6: not declared yet
+    float m_vectorMoveStartTime;  // 0xcbc
+    float m_vectorMoveEndTime;  // 0xcc0
+    uint8 _padcc4[0xcdc - 0xcc4];  // 0xcc4: not declared yet
+    bool m_bVectorMoveSmoothEnds;  // 0xcdc
+    uint8 _padcdd[0xcec - 0xcdd];  // 0xcdd: not declared yet
+    bool m_bVectorMoveScript;  // 0xcec
+    bool m_bPersistFOV;  // 0xced
+    bool m_bPersistCamPos;  // 0xcee
+    bool m_bPersistCamLookAt;  // 0xcef
     bool GetLookingLRBFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
     // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
@@ -296,6 +330,16 @@ public:
     void ProcessMusicFade();
     void RenderMotionBlur();
     void SetMotionBlurAlpha(int blur);
+    void InitialiseScriptableComponents();
+    void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
+                                             UInt32 TimeForInterPolation);
+    void ProcessWideScreenOn();
+    void ProcessVectorTrackLinear();
+    void ProcessVectorTrackLinear(float t);
+    void ProcessVectorMoveLinear();
+    void ProcessVectorMoveLinear(float t);
+    void ProcessFOVLerp();
+    void ProcessFOVLerp(float t);
     void SetMotionBlur(int Red, int Green, int Blue, int blur, int Type);
     bool Using1stPersonWeaponMode();
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
