@@ -117,7 +117,10 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x33];  // 0x151: not declared yet
+    bool bGetOutOfJailFree;  // 0x151
+    bool bFreeHealthCare;  // 0x152
+    bool bCanDoDriveBy;  // 0x153
+    uint8 _pad154[0x30];  // 0x154: not declared yet
     RwTexture *m_pSkinTexture;  // 0x184
     uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();

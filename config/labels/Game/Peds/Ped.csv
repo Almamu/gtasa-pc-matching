@@ -48,6 +48,7 @@ _ZN4CPed26GetTransformedBonePositionER5RwV3djb,__placed_f5e01c0,0
 _ZN4CPed26SetPedDefaultDecisionMakerEv,__placed_f5e06e0,0
 _ZN4CPed29GetEntityThatThisPedIsHoldingEv,__placed_f5e02e0,0
 _ZN4CPed30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_,__placed_f5e3c30,0
+_ZN4CPed31RemoveWeaponWhenEnteringVehicleEi,__placed_f5e6370,0
 _ZN4CPed31ReplaceWeaponWhenExitingVehicleEv,__placed_f5e6490,0
 _ZN4CPed31SpecialEntityCalcCollisionStepsERbS0_,__placed_f5e3e90,0
 _ZN4CPed5DressEv,__placed_f5e0130,0
@@ -414,6 +415,17 @@ loc_5e630f,__placed_f5e62b0,95
 loc_5e6316,__placed_f5e62b0,102
 loc_5e6317,__placed_f5e62b0,103
 loc_5e6340,__placed_f5e6320,32
+loc_5e6384,__placed_f5e6370,20
+loc_5e63a4,__placed_f5e6370,52
+loc_5e63d7,__placed_f5e6370,103
+loc_5e63e8,__placed_f5e6370,120
+loc_5e63ed,__placed_f5e6370,125
+loc_5e6400,__placed_f5e6370,144
+loc_5e6418,__placed_f5e6370,168
+loc_5e641d,__placed_f5e6370,173
+loc_5e643d,__placed_f5e6370,205
+loc_5e6461,__placed_f5e6370,241
+loc_5e6488,__placed_f5e6370,280
 loc_5e64a4,__placed_f5e6490,20
 loc_5e64b3,__placed_f5e6490,35
 loc_5e64e0,__placed_f5e6490,80

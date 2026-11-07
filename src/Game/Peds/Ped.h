@@ -456,6 +456,7 @@ public:
     void TakeOffGoggles();
     void ClearWeapon(eWeaponType weaponType);
     void ReplaceWeaponWhenExitingVehicle();
+    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
     void RemoveWeaponForScriptedCutscene();
     void ReplaceWeaponForScriptedCutscene();
     bool CanStrafeOrMouseControl();

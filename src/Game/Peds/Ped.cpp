@@ -1908,3 +1908,52 @@ void CPed::ReplaceWeaponForScriptedCutscene()
         m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
     }
 }
+
+// nVehicleType: 1 from the jet pack (CTaskSimpleJetPack), 0 from cars and the scripts
+void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
+{
+    if (GetPlayerData())
+        GetPlayerData()->m_bInVehicleDontAllowWeaponChange = true;
+
+    if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+        return;
+
+    // The DWARF's first value is 55 (WEAPONTYPE_UNIDENTIFIED), not -1
+    int32 nDoDrivebySlot = WEAPONTYPE_UNIDENTIFIED;
+
+    if (IsPlayer())
+    {
+        CPlayerInfo *pPlayer = ((CPlayerPed *)this)->GetPlayerInfoForThisPlayerPed();
+
+        if (pPlayer->bCanDoDriveBy)
+        {
+            if ((m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_MICRO_UZI ||
+                 m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_TEC9 ||
+                 (nVehicleType != 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_MP5)) &&
+                m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0)
+            {
+                nDoDrivebySlot = WEAPONSLOT_TYPE_SMG;
+            }
+            // original bug: a sawn-off in the shotgun slot picks the handgun slot. PC tests the vehicle type in each
+            // test, where Android has one `if` around both
+            else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_eWeaponType == WEAPONTYPE_SAWNOFF_SHOTGUN &&
+                     m_WeaponSlots[WEAPONSLOT_TYPE_SHOTGUN].m_nAmmoTotal > 0)
+                nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
+            else if (nVehicleType == 1 && m_WeaponSlots[WEAPONSLOT_TYPE_HANDGUN].m_eWeaponType == WEAPONTYPE_PISTOL &&
+                     m_WeaponSlots[WEAPONSLOT_TYPE_HANDGUN].m_nAmmoTotal > 0)
+                nDoDrivebySlot = WEAPONSLOT_TYPE_HANDGUN;
+        }
+    }
+
+    if (nDoDrivebySlot != WEAPONTYPE_UNIDENTIFIED)
+    {
+        if (m_eStoredWeapon == WEAPONTYPE_UNIDENTIFIED)
+            m_eStoredWeapon = GetWeapon()->GetWeaponType();
+
+        SetCurrentWeapon(m_WeaponSlots[nDoDrivebySlot].m_eWeaponType);
+    }
+    else
+    {
+        RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+    }
+}
