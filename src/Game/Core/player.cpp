@@ -1,30 +1,124 @@
 #include "player.h"
 #include <string.h>
 #include "Camera.h"
+#include "Clock.h"
 #include "General.h"
 #include "Stats.h"
 #include "Timer.h"
+#include "Fire.h"
+#include "Pad.h"
 #include "World.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/carctrl.h"
+#include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/gangwars.h"
 #include "../Control/remote.h"
 #include "../Clothes/clothes.h"
+#include "../FrontEnd/hud.h"
+#include "../FrontEnd/menusystem.h"
 #include "../Maths/Maths.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Draw.h"
+#include "../Renderer/Sprite.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/PlayerSkin.h"
 #include "../Renderer/Streaming.h"
+#include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Weapons/ProjectileInfo.h"
+#include "../Weapons/explosion.h"
+
+// Replay.cpp has no header yet
+class CReplay
+{
+public:
+    static void DisableReplays();
+    static void EnableReplays();
+};
 
 CPlayerInfo::CPlayerInfo()
 {
     m_pSkinTexture = NULL;
     m_bParachuteReferenced = false;
     m_nRequireParachuteTimer = 0;
+}
+
+void CPlayerInfo::Clear()
+{
+    pPed = NULL;
+    pRemoteVehicle = NULL;
+    if (pSpecCar)
+    {
+        pSpecCar->m_nPhysicalFlags.bUsingSpecialColModel = false;
+        pSpecCar = NULL;
+    }
+
+    Score = DisplayScore = 0;
+    PlayerState = PLAYERSTATE_PLAYING;
+    CarDensityForCurrentZone = 0;
+    RoadDensityAroundPlayer = 1.0f;
+    bAfterRemoteVehicleExplosion = false;
+    bCreateRemoteVehicleExplosion = false;
+    bFadeAfterRemoteVehicleExplosion = false;
+
+    bTaxiTimerScore = m_bTryingToExitCar = false;
+    TaxiTimer = 0;
+    vehicle_time_counter = CTimer::GetTimeInMilliseconds();
+
+    CollectablesPickedUp = 0;
+    TotalNumCollectables = 3;
+
+    LastTimeEnergyLost = 0;
+    LastTimeArmourLost = 0;
+    LastTimeBigGunFired = 0;
+    TimesUpsideDownInARow = TimesStuckInARow = 0;
+    nCarTwoWheelCounter = 0;
+    fCarTwoWheelDist = 0.0f;
+    nCarLess3WheelCounter = 0;
+    nBikeRearWheelCounter = 0;
+    fBikeRearWheelDist = 0.0f;
+    nBikeFrontWheelCounter = 0;
+    fBikeFrontWheelDist = 0.0f;
+    nTempBufferCounter = 0;
+    nBestCarTwoWheelsTimeMs = 0;
+    fBestCarTwoWheelsDistM = 0.0f;
+    nBestBikeWheelieTimeMs = 0;
+    fBestBikeWheelieDistM = 0.0f;
+    nBestBikeStoppieTimeMs = 0;
+    fBestBikeStoppieDistM = 0.0f;
+
+    DoesNotGetTired = false;
+    FastReload = false;
+    FireProof = false;
+    MaxHealth = MaxArmour = 100;
+    bGetOutOfJailFree = false;
+    bFreeHealthCare = false;
+    bCanDoDriveBy = true;
+
+    TimeOfLastCarExplosionCaused = 0;
+    ExplosionMultiplier = 0;
+    HavocCaused = 0;
+
+    // the player in focus's, not this one's
+    CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
+
+    CurrentChaseValue = 0.0f;
+
+    m_nLastBustMessageNumber = 1;
+    m_nBustedAudioStatus = 0;
+
+    CrossHair.SwitchCrossHairOff();
+
+    m_nRequireParachuteTimer = 0;
+    if (m_bParachuteReferenced)
+        StreamParachuteWeapon(false);
 }
 
 bool CPlayerInfo::IsPlayerInRemoteMode()
@@ -244,6 +338,72 @@ void CPlayerInfo::ArrestPlayer()
     CGangWars::EndGangWar(false);
 }
 
+// PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health
+void CPlayerInfo::WorkOutEnergyFromHunger()
+{
+    if (CCheat::IsCheatActive(CCheat::NOFOOD_CHEAT))
+        return;
+
+    static bool8 message_displayed = false;
+    static uint8 lastGameClockHours = CClock::GetGameClockHours();
+    static uint8 time_start_muscle_dec = 0;
+
+    if (CPad::GetPad(0)->IsDisabled() || CMenuSystem::NumMenusInUse() || TheCamera.m_WideScreenOn ||
+        CCutsceneMgr::IsCutsceneRunning() || CGameLogic::IsCoopGameGoingOn() || pRemoteVehicle || pPed == NULL ||
+        pPed->m_pAttachToEntity)
+        return;
+
+    // TimeLastEaten counts game hours since the player last ate
+    if (CClock::GetGameClockHours() != lastGameClockHours)
+    {
+        if (TimeLastEaten == 0)
+            time_start_muscle_dec = 0;
+        TimeLastEaten++;
+    }
+
+    if (TimeLastEaten > 48)
+    {
+        if (CClock::GetGameClockHours() != lastGameClockHours)
+        {
+            pPed->Say(CONTEXT_GLOBAL_STOMACH_RUMBLE, 0, 1.0f, false, false, false);
+            CPad::GetPad(0)->StartShake(400, 110, 0);
+
+            if (!message_displayed)
+            {
+                CHud::SetHelpMessage(TheText.Get("NOTEAT"), true, false, true);
+                message_displayed = true;
+            }
+            else
+            {
+                bool8 stat_changed = false;
+                if (CStats::GetStatValue(FAT) > 0.0f)
+                {
+                    CStats::DecrementStat(FAT, 25.0f);
+                    CStats::DisplayScriptStatUpdateMessage(false, FAT, 25.0f);
+                    stat_changed = true;
+                    if (!time_start_muscle_dec)
+                        time_start_muscle_dec = TimeLastEaten + 24;
+                }
+
+                if (CStats::GetStatValue(BODY_MUSCLE) > 0 &&
+                    (TimeLastEaten > time_start_muscle_dec || time_start_muscle_dec == 0))
+                {
+                    CStats::DecrementStat(BODY_MUSCLE, 25.0f);
+                    CStats::DisplayScriptStatUpdateMessage(false, BODY_MUSCLE, 25.0f);
+                    stat_changed = true;
+                }
+                if (!stat_changed)
+                    pPed->m_nHealth -= 2.0f;
+            }
+        }
+    }
+    else
+        message_displayed = false;
+
+    if (CClock::GetGameClockHours() != lastGameClockHours)
+        lastGameClockHours = CClock::GetGameClockHours();
+}
+
 void CPlayerInfo::PlayerFailedCriticalMission()
 {
     if (PlayerState != PLAYERSTATE_PLAYING)
@@ -257,6 +417,58 @@ void CPlayerInfo::PlayerFailedCriticalMission()
 
 void CPlayerInfo::CancelPlayerEnteringCars(CVehicle *pSpecificCar)
 {
+}
+
+// PC turns replays off while the player is safe, and has no m_bFreeAiming reset
+void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
+{
+    CPad *pPad = pPed->GetPadFromPlayer();
+
+    if (bSafeState)
+    {
+        PlayerPedData.m_pWanted->m_EverybodyBackOff = true;
+        CWorld::StopAllLawEnforcersInTheirTracks();
+        pPad->DisableControlsScript();
+        CPad::StopPadsShaking();
+
+        pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer = true;
+        pPed->m_nPhysicalFlags.bNotDamagedByBullets = true;
+        pPed->m_nPhysicalFlags.bNotDamagedByFlames = true;
+        pPed->m_nPhysicalFlags.bIgnoresExplosions = true;
+        pPed->m_nPhysicalFlags.bNotDamagedByCollisions = true;
+        pPed->m_nPhysicalFlags.bNotDamagedByMelee = true;
+        pPed->SetPlayerCanBeDamaged(false);
+
+        pPed->ClearAdrenaline();
+        if (PlayerPedData.m_fSprintEnergy < 0.0f)
+            PlayerPedData.m_fSprintEnergy = 0.0f;
+
+        pPed->GetPedIntelligence()->ClearTasks(true, false);
+
+        gFireManager.ExtinguishPoint(GetPos(), ExtinguishRange);
+        CExplosion::RemoveAllExplosionsInArea(GetPos(), 4000.0f);
+        CProjectileInfo::RemoveAllProjectiles();
+        CWorld::SetAllCarsCanBeDamaged(false);
+        CWorld::ExtinguishAllCarFiresInArea(GetPos(), ExtinguishRange);
+        CReplay::DisableReplays();
+        pPed->ClearWeaponTarget();
+    }
+    else
+    {
+        PlayerPedData.m_pWanted->m_EverybodyBackOff = false;
+        pPad->EnableControlsScript();
+
+        pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer = false;
+        pPed->m_nPhysicalFlags.bNotDamagedByBullets = false;
+        pPed->m_nPhysicalFlags.bNotDamagedByFlames = false;
+        pPed->m_nPhysicalFlags.bIgnoresExplosions = false;
+        pPed->m_nPhysicalFlags.bNotDamagedByCollisions = false;
+        pPed->m_nPhysicalFlags.bNotDamagedByMelee = false;
+        pPed->SetPlayerCanBeDamaged(true);
+
+        CWorld::SetAllCarsCanBeDamaged(true);
+        CReplay::EnableReplays();
+    }
 }
 
 void CPlayerInfo::BlowUpRCBuggy(bool bCauseExplosion)
@@ -341,6 +553,123 @@ void CPlayerInfo::GivePlayerParachute()
     {
         pPed->GiveWeapon(WEAPONTYPE_PARACHUTE, 1, true);
         pPed->m_eStoredWeapon = WEAPONTYPE_PARACHUTE;
+    }
+}
+
+// PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360
+void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
+{
+    if (!bActivated)
+        return;
+
+    TargetX += CTimer::GetTimeStep() * pPad->GetSteeringLeftRight() / 3000.0f;
+    if (CPad::bInvertLook4Pad)
+        TargetY += CTimer::GetTimeStep() * pPad->GetSteeringUpDown() / 3000.0f;
+    else
+        TargetY -= CTimer::GetTimeStep() * pPad->GetSteeringUpDown() / 3000.0f;
+
+    if (TargetX > 0.9f)
+        TargetX = 0.9f;
+    if (TargetX < -0.9f)
+        TargetX = -0.9f;
+    if (TargetY > 0.9f)
+        TargetY = 0.9f;
+    if (TargetY < -0.9f)
+        TargetY = -0.9f;
+
+    if (pPad->GetCarGunFired())
+    {
+        CamShakeNoPos(&TheCamera, 0.2f);
+
+        CVector TargetCoors;
+        TargetCoors = TheCamera.m_cameraMatrix.GetForward() -
+                      TheCamera.m_cameraMatrix.GetRight() * TargetX *
+                          CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) -
+                      TheCamera.m_cameraMatrix.GetUp() *
+                          (TargetY * (CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio()));
+        TargetCoors *= 200.0f;
+        TargetCoors += TheCamera.m_cameraMatrix.GetTranslate();
+
+        CWeapon tempWeapon(WEAPONTYPE_M4, 5000);
+        CVector vecFirePos = TheCamera.GetPosition();
+        bool bTemp = CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim;
+        CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = false;
+        tempWeapon.FireInstantHit(CWorld::Players[PlayerIndex].pPed, &vecFirePos, &vecFirePos, NULL, &TargetCoors, NULL,
+                                  true, true);
+        CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = bTemp;
+    }
+}
+
+// Android's statics: declared, not defined, as Render writes them at several offsets, which the data check can't place
+extern float OldTargetX[2][5];
+extern float OldTargetY[2][5];
+extern UInt32 OldTime[2][5];
+
+// which corona texture the crosshair is drawn with: Android draws gpCoronaTexture[8] (name unknown)
+Int32 unk_8cdf1c = 8;
+
+// PC draws the sprites at a depth of 100, not 10
+void CPlayerCrossHair::Render(Int32 PlayerIndex)
+{
+    Int32 Cor;  // unused, but in the DWARF
+
+    if (bActivated)
+    {
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVDESTALPHA);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[unk_8cdf1c]));
+
+        UInt32 R, G, B;
+        if (PlayerIndex != 0)
+        {
+            R = 50;
+            G = 0;
+            B = 255;
+        }
+        else
+        {
+            R = 0;
+            G = 255;
+            B = 50;
+        }
+
+        for (Int32 C = 4; C >= 1; C--)
+        {
+            OldTargetX[PlayerIndex][C] = OldTargetX[PlayerIndex][C - 1];
+            OldTargetY[PlayerIndex][C] = OldTargetY[PlayerIndex][C - 1];
+            // original bug: reads row 2, past the end of OldTime (into the next static), not PlayerIndex's
+            OldTime[PlayerIndex][C] = OldTime[2][C - 1];
+        }
+        OldTargetX[PlayerIndex][0] = TargetX;
+        OldTargetY[PlayerIndex][0] = TargetY;
+        OldTime[PlayerIndex][0] = CTimer::GetTimeInMilliseconds();
+
+        for (Int32 C = 0; C < 5; C++)
+        {
+            float Rotation = PI / 4.0f;
+            float Scale = CMaths::Sin((OldTime[PlayerIndex][0] & 1023) * (TWOPI / 1024.0f)) * 0.2f + 1.0f;
+            for (Int32 Bla = 0; Bla < 3; Bla++)
+            {
+                for (Int32 Four = 0; Four < 4; Four++)
+                {
+                    float X = (1.0f + OldTargetX[PlayerIndex][C]) * RsGlobal.screenWidth * 0.5f +
+                              Scale * (Bla * 10.0f + 20.0f) * CMaths::Sin(Rotation + Four * (PI / 2.0f));
+                    float Y = (1.0f + OldTargetY[PlayerIndex][C]) * RsGlobal.screenHeight * 0.5f +
+                              Scale * (Bla * 10.0f + 20.0f) * CMaths::Cos(Rotation + Four * (PI / 2.0f));
+                    CSprite::RenderOneXLUSprite_Rotate_Aspect(X, Y, 100.0f, 15.0f, 15.0f, R, G, B, 255, 0.01f, 0.0f,
+                                                              255);
+                }
+            }
+            R /= 2;
+            G /= 2;
+            B /= 2;
+        }
+
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     }
 }
 
