@@ -277,7 +277,8 @@ public:
     uint8 _pad550[0x8];  // 0x550: not declared yet
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
-    uint8 _pad560[0x8];  // 0x560: not declared yet
+    float m_fHeadingChangeRate;  // 0x560
+    uint8 _pad564[0x4];  // 0x564: not declared yet
     CPhysical *m_pGroundPhysical;  // 0x568
     uint8 _pad56c[0x18];  // 0x56c: not declared yet
     CEntity *m_pEntityStandingOn;  // 0x584
@@ -384,6 +385,8 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void RestoreHeadingRate();
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
@@ -404,6 +407,8 @@ public:
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
+    void SetHeadingChangeRate(const float fRate) { m_fHeadingChangeRate = fRate; }
+    float GetHeadingChangeRate() const { return m_fHeadingChangeRate; }
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
