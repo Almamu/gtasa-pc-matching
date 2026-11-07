@@ -10,7 +10,11 @@ struct tVehicleAudioSettings;
 // 0x24c bytes: what's between CPhysical and pHandling in CVehicle
 class CAEVehicleAudioEntity : public CAEAudioEntity
 {
-    uint8 _pad[0x86 - sizeof(CAEAudioEntity)];  // not declared yet
+public:
+    Int16 m_nStallCounter;  // 0x7c
+
+private:
+    uint8 _pad7e[0x86 - 0x7e];  // 0x7e: not declared yet
 
 public:
     // m_VehicleAudioSetting's, as tVehicleAudioSettings isn't declared here yet

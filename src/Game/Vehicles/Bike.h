@@ -1,9 +1,18 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "Vehicle.h"
+#include "../Collision/ColPoint.h"
 #include "../Maths/matrix.h"
+#include "../Renderer/skidmarks.h"
+#include "Vehicle.h"
+#include "handlingMgr.h"
 
+class CColModel;
+class CEntity;
+class CPed;
+class CPhysical;
+
+// 0x814 bytes: CBmx's members start there
 class CBike : public CVehicle
 {
 public:
@@ -18,10 +27,98 @@ public:
         UInt8 bEngineOnFire : 1;
         UInt8 bWheelieForCamera : 1;
     };
-    uint8 _pad5a0[0x2c];  // 0x5a0: not declared yet
+    RwFrame *m_aBikeNodes[10];  // 0x5a0
+    bool m_bLeanMatrix;  // 0x5c8
     CMatrix m_LeanMatrix;  // 0x5cc
     CBikeFlags m_nBikeFlags;  // 0x614
+    CVector m_vecAveGroundNormal;  // 0x618
+    CVector m_vecGroundRight;  // 0x624
+    CVector m_vecOldSpeedForPlayback;  // 0x630
+    tBikeHandlingData *pBikeHandling;  // 0x63c
+    CRideAnimData RideAnimData;  // 0x640
+    uint8 m_nWheelStatus[2];  // 0x65c
+    CColPoint m_aWheelColPoints[4];  // 0x660
+    float m_aWheelRatios[4];  // 0x710
+    float m_aRatioHistory[4];  // 0x720
+    float m_aWheelCounts[4];  // 0x730
+    float fBrakeCount;  // 0x740
+    eSkidmarkType aWheelSkidmarkType[2];  // 0x744
+    bool bWheelBloody[2];  // 0x74c
+    bool bMoreSkidMarks[2];  // 0x74e
+    float m_aWheelPitchAngles[2];  // 0x750
+    float m_aWheelAngularVelocity[2];  // 0x758
+    float m_aWheelSuspensionHeights[2];  // 0x760
+    float m_aWheelOrigHeights[2];  // 0x768
+    float m_fSuspensionLength[4];  // 0x770
+    float m_fLineLength[4];  // 0x780
+    float m_fHeightAboveRoad;  // 0x790
+    float m_fExtraTractionMult;  // 0x794
+    float m_fSwingArmLength;  // 0x798
+    float m_fForkYOffset;  // 0x79c
+    float m_fForkZOffset;  // 0x7a0
+    float m_fSteerAngleTan;  // 0x7a4
+    UInt16 nBrakesOn;  // 0x7a8
+    float m_fTyreTemp;  // 0x7ac
+    float m_fBrakingSlide;  // 0x7b0
+    uint8 m_nFixLeftHand;  // 0x7b4
+    uint8 m_nFixRightHand;  // 0x7b5
+    uint8 m_nTestPedCollision;  // 0x7b6
+    float fPrevSpeed;  // 0x7b8
+    float m_BlowUpTimer;  // 0x7bc
+    CPhysical *m_aGroundPhysicalPtrs[4];  // 0x7c0
+    CVector m_aGroundOffsets[4];  // 0x7d0
+    CEntity *pEntityThatSetUsOnFire;  // 0x800
+    UInt8 nNoOfContactWheels;  // 0x804
+    UInt8 m_nDriveWheelsOnGround;  // 0x805
+    UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x806
+    float m_fGasPedalAudioRevs;  // 0x808
+    tWheelState m_aWheelState[2];  // 0x80c
 
+    CBike(int, UInt8);
+    // none of these is inline here, as every one of them would come out in a file that uses CBike's vtable
+    virtual ~CBike();  // vtable 0
+    virtual void SetModelIndex(uint32 index);  // vtable 5
+    virtual void ProcessControl();  // vtable 10
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
+    virtual void PreRender();  // vtable 17
+    virtual void Render();  // vtable 18
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    virtual void ProcessControlCollisionCheck(bool bDoMovement);  // vtable 23
+    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
+    virtual bool IsComponentPresent(int32 component) const;  // vtable 26
+    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId,
+                                 float fCurrTime);  // vtable 28
+    virtual bool IsDoorReady(eDoors DoorID) const;  // vtable 32
+    virtual bool IsDoorReady(uint32 iDoorID) const;  // vtable 31
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const;  // vtable 34
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const;  // vtable 33
+    virtual bool IsDoorClosed(eDoors DoorID) const;  // vtable 36
+    virtual bool IsDoorClosed(uint32 DoorID) const;  // vtable 35
+    virtual bool IsDoorMissing(eDoors DoorID) const;  // vtable 38
+    virtual bool IsDoorMissing(uint32 iDoorID) const;  // vtable 37
+    virtual void RemoveRefsToVehicle(CEntity *pEntity);  // vtable 40
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
+    virtual bool SetUpWheelColModel(CColModel *pColModel);  // vtable 43
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);  // vtable 44
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);  // vtable 45
+    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
+    virtual CRideAnimData *GetRideAnimData();  // vtable 47
+    virtual void SetupSuspensionLines();  // vtable 48
+    virtual void Fix();  // vtable 50
+    virtual void SetupDamageAfterLoad();  // vtable 51
+    virtual void DoBurstAndSoftGroundRatios();  // vtable 52
+    virtual float GetHeightAboveRoad() const;  // vtable 53
+    virtual void PlayCarHorn();  // vtable 54
+    virtual int GetNumContactWheels();  // vtable 55
+    virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
+                               CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
+    virtual float FindWheelWidth(bool bRear);  // vtable 63
+    virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
+
+    void CalculateLeanMatrix();
+    static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
+                                  tBikeHandlingData *pBikeHandData, int16 nFlags);
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);
     void PlaceOnRoadProperly();
 };

@@ -18,7 +18,7 @@ extern CTaskComplexMoveSeekEntity__ctor:near
 extern CTaskComplexSitDownThenIdleThenStandUp__ctor:near
 extern CTaskSimpleTriggerLookAt__ctor:near
 extern CTask_85A388__constructor:near
-extern CTask_8709A8__constructor:near
+extern _ZN21CTaskComplexArrestPedC2EP4CPed:near
 extern CVector__Magnitude:near
 extern CVector__MagnitudeSqr:near
 extern CVehicle__SetEngineState:near
@@ -1935,7 +1935,7 @@ mov dword ptr [esp + 01D4h], 0Fh
 je near ptr loc_496e9d
 push edi
 mov ecx, eax
-call near ptr CTask_8709A8__constructor
+call near ptr _ZN21CTaskComplexArrestPedC2EP4CPed
 jmp near ptr loc_496e9f
 @@opcode_06E5:
 push 2

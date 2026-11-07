@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ec100,src/Game/Audio/AEScriptAudioEntity.cpp,?AttachMissionAudioToPhysical@CAEScriptAudioEntity@@QAEXEPAVCPhysical@@@Z,matching,80,90,,,,
 4ec150,src/Game/Audio/AEScriptAudioEntity.cpp,?Reset@CAEScriptAudioEntity@@QAEXXZ,matching,64,90,,,,
 4ec190,src/Game/Audio/AEScriptAudioEntity.cpp,?PreloadMissionAudio@CAEScriptAudioEntity@@QAEXEH@Z,matching,224,90,,,,
-4ec270,src/Game/Audio/AEScriptAudioEntity.cpp,?PlayLoadedMissionAudio@CAEScriptAudioEntity@@QAEXE@Z,nonmatching,608,90,83c0b0,32,cc,83c0b0
+4ec270,src/Game/Audio/AEScriptAudioEntity.cpp,?PlayLoadedMissionAudio@CAEScriptAudioEntity@@QAEXE@Z,matching,608,90,83c0b0,32,cc,83c0b0
 4ec4d0,src/Game/Audio/AEScriptAudioEntity.cpp,?GetMissionAudioPosition@CAEScriptAudioEntity@@QAEPAVCVector@@E@Z,matching,128,90,,,,
 4ec550,src/Game/Audio/AEScriptAudioEntity.cpp,?PlayResidentSoundEvent@CAEScriptAudioEntity@@AAEXFFFGAAVCVector@@PAVCPhysical@@MMFM@Z,matching,384,90,,,,
 4ec6d0,src/Game/Audio/AEScriptAudioEntity.cpp,?PlayMissionBankSound@CAEScriptAudioEntity@@AAEXGAAVCVector@@PAVCPhysical@@FEEMMM@Z,matching,560,90,,,,

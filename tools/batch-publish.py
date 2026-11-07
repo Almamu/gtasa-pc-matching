@@ -34,6 +34,9 @@ while True:
         out = sh("python3", "tools/try-func.py", "--all", check=False)
         if (out.stdout + out.stderr).strip().split("\n")[-1] != "0 failed":
             log("STOP " + pick[:8] + " try-func --all\n" + (out.stdout + out.stderr)[-600:]); sys.exit(1)
+        out = sh("python3", "tools/build.py", "--nonmatching", "--link-only", check=False)
+        if out.returncode:
+            log("STOP " + pick[:8] + " the non-matching link\n" + (out.stdout + out.stderr)[-600:]); sys.exit(1)
         subjects = sh("git", "log", "origin/main.." + pick, "--format=%s").stdout
         sh("git", "fetch", "-q", "origin", "main")
         if sh("git", "merge-base", "--is-ancestor", "origin/main", pick, check=False).returncode:

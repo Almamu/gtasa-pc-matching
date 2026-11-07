@@ -87,6 +87,7 @@ public:
     CEntity *m_pNOCollisionVehicle;  // 0x128
     float m_lightingFromCollision;  // 0x12c
     float m_lightingFromPointLights;  // 0x130
+    float GetLightingFromCol(bool bUseRealCol) const;
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     CPhysical();
@@ -104,6 +105,7 @@ public:
     const CMatrix &GetMatrix() const { return *m_pMat; }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
     void ApplyMoveForce(CVector vecForce);
+    float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
@@ -121,6 +123,7 @@ public:
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
+    float GetMass() { return m_fMass; }
     void RemoveFromMovingList();
     void AddCollisionRecord(CEntity *pEntity);
     void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }

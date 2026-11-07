@@ -3,6 +3,7 @@
 
 #include "Task.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Maths/Vector.h"
 
 class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
@@ -123,4 +124,19 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+};
+
+// 0x1c bytes
+class CTaskSimpleWaitUntilPedIsOutCar : public CTaskSimple
+{
+    CPed *m_pTargetPed;  // 0x08
+    bool m_bFirstTime;  // 0x0c
+    CVector m_vDir;  // 0x10
+public:
+    CTaskSimpleWaitUntilPedIsOutCar(CPed *pTargetPed, const CVector &vDir);
+    virtual ~CTaskSimpleWaitUntilPedIsOutCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
 };

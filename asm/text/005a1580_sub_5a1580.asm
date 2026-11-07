@@ -11,7 +11,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN8CShadows18AddPermanentShadowEhP9RwTextureP7CVectorffffshhhfjf:near
 extern _ZN9CPhysical20RemoveFromMovingListEv:near
 extern _miGrassplant:byte
-extern _texShadHeli:byte
+extern gpShadowHeliTex:byte
 extern fOne:byte
 extern fZero:byte
 extern g_breakMan:byte
@@ -188,7 +188,7 @@ mov edx, dword ptr [eax + 4]
 push ebx
 push 040400000h
 mov dword ptr [esp + 03Ch], edx
-mov edx, dword ptr ds:[_texShadHeli]
+mov edx, dword ptr ds:[gpShadowHeliTex]
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 038h]
 push ecx

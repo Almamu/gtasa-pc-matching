@@ -73,6 +73,8 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
+    static void RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
+    static void RemoveTxd(int32 index) { RemoveModel(index + RESOURCE_ID_TXD); }
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
     static void StreamPedsForInterior(Int32 InteriorType);
     static Int32 FindMIPedSlotForInterior(Int32 Slot);
@@ -108,4 +110,6 @@ public:
     static void RemoveInappropriatePedModels();
     static bool Save();
     static bool Load();
+    static Int32 ms_numModelsRequested;
+    static void StartRenderEntities();
 };

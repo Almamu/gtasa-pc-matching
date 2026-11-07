@@ -58,5 +58,7 @@ public:
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c
-    uint8 _pad68[0x30];  // 0x68: not declared yet
+    uint8 _pad68[0x24];  // 0x68: not declared yet
+    CEntity *pTargetEntity;  // 0x8c
+    uint8 _pad90[0x8];  // 0x90: not declared yet
 };

@@ -17,7 +17,7 @@ extern _ZN5CGame8currAreaE:byte
 extern _ZN6CTimer12ms_fTimeStepE:byte
 extern _ZN8CShadows18AddPermanentShadowEhP9RwTextureP7CVectorffffshhhfjf:near
 extern _ZN8CWeather4RainE:byte
-extern _texShadPed:byte
+extern gpShadowPedTex:byte
 extern g_blendDist_:byte
 extern g_fx:byte
 extern g_surfaceInfos:byte
@@ -208,7 +208,7 @@ fld dword ptr [esp + 020h]
 neg al
 fmul dword ptr ds:[unk_858ef4]
 push 03F800000h
-mov edx, dword ptr ds:[_texShadPed]
+mov edx, dword ptr ds:[gpShadowPedTex]
 lea ecx, [esp + 8]
 sbb eax, eax
 and eax, 0BB8h

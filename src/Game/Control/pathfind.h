@@ -89,6 +89,7 @@ public:
     void RemoveInterior(UInt32 ID);
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
     bool IsRegionLoaded(CLinkAddress Link) { return pNodes[Link.GetRegion()] != NULL; }
+    CPathNode *FindNodePointer(CNodeAddress Node) { return &pNodes[Node.GetRegion()][Node.GetIndex()]; }
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }
     bool Save();
     bool Load();

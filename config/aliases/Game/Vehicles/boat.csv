@@ -49,7 +49,7 @@ name,label
 ?MIN_WAKE_INTERVAL@CBoat@@2MA,unk_8d393c
 ?SetModelIndex@CVehicle@@UAEXI@Z,_ZN8CVehicle13SetModelIndexEj
 ?SetModelIndexNoCreate@CEntity@@UAEXI@Z,_ZN7CEntity21SetModelIndexNoCreateEj
-?SetOrientation@CEntity@@QAEXMMM@Z,CEntity__SetOrientation
+?SetOrientation@CPlaceable@@QAEXMMM@Z,_ZN10CPlaceable14SetOrientationEfff
 ?SetTowLink@CVehicle@@UAE_NPAV1@_N@Z,_ZN8CVehicle10SetTowLinkEPS_b
 ?SetupLighting@CVehicle@@UAE_NXZ,_ZN8CVehicle13SetupLightingEv
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_

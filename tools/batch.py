@@ -28,7 +28,10 @@ def build():
         return False, (r.stdout + r.stderr)[-1500:]
     # a constant going to the wrong copy can match and still fail here
     r = sh("python3", "tools/try-func.py", "--all", check=False)
-    return (r.stdout + r.stderr).strip().split("\n")[-1] == "0 failed", (r.stdout + r.stderr)[-1500:]
+    if (r.stdout + r.stderr).strip().split("\n")[-1] != "0 failed":
+        return False, (r.stdout + r.stderr)[-1500:]
+    r = sh("python3", "tools/build.py", "--nonmatching", "--link-only", check=False)
+    return r.returncode == 0, (r.stdout + r.stderr)[-1500:]
 def commit(n, p):
     last = p["commits"][-1]["authors"][0]
     links = sorted(set(re.findall(r"\b(?:Closes|Refs) #\d+", p["body"] or "", re.I)))

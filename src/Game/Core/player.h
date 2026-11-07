@@ -8,10 +8,12 @@
 
 class CPedClothesDesc;
 class CPlayerPed;
+struct RwTexture;
 class CTrain;
 class CVehicle;
 
 class CPedClothesDesc;
+class CCopPed;
 class CWanted;
 
 class CPlayerPedData
@@ -19,7 +21,7 @@ class CPlayerPedData
 public:
     CWanted *m_pWanted;  // 0x00
     CPedClothesDesc *m_pClothes;  // 0x04
-    class CCopPed *m_ArrestingOfficer;  // 0x08
+    CCopPed *m_ArrestingOfficer;  // 0x08
     CVector2D m_vecFightMovement;  // 0x0c
     float m_moveBlendRatio;  // 0x14
     float m_fSprintEnergy;  // 0x18
@@ -79,7 +81,9 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x3f];  // 0x151: not declared yet
+    uint8 _pad151[0x33];  // 0x151: not declared yet
+    RwTexture *m_pSkinTexture;  // 0x184
+    uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);

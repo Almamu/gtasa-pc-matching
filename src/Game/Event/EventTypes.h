@@ -7,7 +7,12 @@ public:
     enum eEventType
     {
         EVENT_DAMAGE = 9,
+        EVENT_SHOT_FIRED = 15,
+        EVENT_GUN_AIMED_AT = 31,
         EVENT_SCRIPT_COMMAND = 32,
+        EVENT_ACQUAINTANCE_PED_HATE = 36,
+        EVENT_VEHICLE_DAMAGE_WEAPON = 41,
         EVENT_IN_WATER = 66,
+        EVENT_VEHICLE_DAMAGE_COLLISION = 73,
     };
 };

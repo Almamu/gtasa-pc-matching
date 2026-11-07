@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern _ZN31CTaskComplexCarSlowBeDraggedOut24PrepareVehicleForPedExitEP4CPed:near
 extern _ZN4CPed11SetPedStateE9ePedState:near
 extern sub_648520:near
@@ -30,7 +30,7 @@ push eax
 push 0
 push 0
 mov ecx, esi
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 push 0
 mov ecx, esi
 call near ptr _ZN4CPed11SetPedStateE9ePedState

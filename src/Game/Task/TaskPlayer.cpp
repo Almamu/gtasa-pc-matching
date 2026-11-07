@@ -172,7 +172,8 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
-        pPed->SetMoveState(PEDMOVE_STILL);
+        // Android calls SetMoveState, which is out of line on PC (CPed::SetMoveState): this stores it directly
+        pPed->m_eMoveState = PEDMOVE_STILL;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         if (m_nSwimAnim != ANIM_STD_NUM)
         {

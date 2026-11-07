@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CPad__DPadRightJustDown
+public _ZN4CPad17DPadRightJustDownEv
 public loc_4410f4
 .text segment byte public use32 'CODE'
-CPad__DPadRightJustDown:
+_ZN4CPad17DPadRightJustDownEv:
 cmp word ptr [ecx + 016h], 0
 je short loc_4410f4
 cmp word ptr [ecx + 046h], 0

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern _ZN7CEntity11GetRwMatrixEv:near
 extern CPhysical__setSpeed:near
 extern CPlaceable__SetPositionVector:near
@@ -352,7 +352,7 @@ mov ecx, dword ptr [esi + 8]
 push eax
 push ebx
 push ebx
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 mov byte ptr [esi + 010h], bl
 loc_5a3722:
 mov cl, byte ptr ds:[_ZN5CGame8currAreaE]
