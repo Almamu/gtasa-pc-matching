@@ -178,6 +178,7 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual CTask *CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed);
+    CVehicle *GetCameraAvoidVehicle();
 };
 
 class CTaskComplexEnterCarAsDriver : public CTaskComplexEnterCar
