@@ -13,6 +13,7 @@
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/font.h"
+#include "hud_colour.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/sprite2d.h"
 #include "../SaveLoad/pcsave.h"
@@ -51,6 +52,62 @@ public:
 
 // the settings file's version (6), a const in .rdata with no name
 extern "C" const int32 unk_865588;
+
+// the actions the redefine screens list, in order (CONT_*: rows of the controls list)
+static const int ControllerActionsAvailableOnFoot[28] = {CONT_FIRE,
+                                                         CONT_NEXT_WEP,
+                                                         CONT_PREV_WEP,
+                                                         CONT_GROUP_CONTROL_FWD,
+                                                         CONT_GROUP_CONTROL_BWD,
+                                                         CONT_CONVERSATION_NO,
+                                                         CONT_CONVERSATION_YES,
+                                                         CONT_FORWARD,
+                                                         CONT_BACKWARD,
+                                                         CONT_LEFT,
+                                                         CONT_RIGHT,
+                                                         CONT_ZOOM_IN,
+                                                         CONT_ZOOM_OUT,
+                                                         CONT_VEHICLE_ENTER_EXIT,
+                                                         CONT_CAMERA,
+                                                         CONT_JUMPING,
+                                                         CONT_SPRINT,
+                                                         CONT_TARGET,
+                                                         CONT_DUCK,
+                                                         CONT_ANSWER_PHONE,
+                                                         CONT_WALK,
+                                                         CONT_LOOKBEHIND,
+                                                         CONT_LOOKLEFT,
+                                                         CONT_LOOKRIGHT,
+                                                         CONT_1RST_PERSON_LOOK_UP,
+                                                         CONT_1RST_PERSON_LOOK_DN,
+                                                         CONT_CAM_CENTRE,
+                                                         CONT_FIRE_ALT};
+
+static const int ControllerActionsAvailableInCar[25] = {CONT_FIRE,
+                                                        CONT_FIRE_ALT,
+                                                        CONT_FORWARD,
+                                                        CONT_BACKWARD,
+                                                        CONT_LEFT,
+                                                        CONT_RIGHT,
+                                                        CONT_UP,
+                                                        CONT_DOWN,
+                                                        CONT_VEHICLE_ENTER_EXIT,
+                                                        CONT_CONVERSATION_YES,
+                                                        CONT_CHANGE_RADIO_STATION_UP,
+                                                        CONT_CHANGE_RADIO_STATION_DN,
+                                                        CONT_RADIO_TRACK_SKIP,
+                                                        CONT_HORN,
+                                                        CONT_SUBMISSIONS,
+                                                        CONT_CAMERA,
+                                                        CONT_HANDBRAKE,
+                                                        CONT_LOOKBEHIND,
+                                                        CONT_MOUSELOOK,
+                                                        CONT_LOOKLEFT,
+                                                        CONT_LOOKRIGHT,
+                                                        CONT_TURRETLEFT,
+                                                        CONT_TURRETRIGHT,
+                                                        CONT_TURRETUP,
+                                                        CONT_TURRETDOWN};
 
 // PcSaveHelper's error codes come in groups, each with its own error screen
 void CMenuManager::SaveLoadFileError_SetUpErrorScreen()
@@ -1301,4 +1358,614 @@ bool8 CMenuManager::CheckRedefineControlInput()
     }
 
     return m_fieldec || pControlEdit;
+}
+
+void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen)
+{
+    uint8 NewLineSize;
+
+    switch (RedefiningControls)
+    {
+    case REDEFINE_FOOT:
+        if (m_ControlMethod == 0)
+            NewLineSize = 15;
+        else
+            NewLineSize = 11;
+        break;
+    case REDEFINE_CAR:
+        NewLineSize = 13;
+        break;
+    }
+
+    int x_pos;
+    int OptionToDisplay = 0;
+    int OptionProcessing = 0;
+    int CurrentYPos = StretchY(StartingYPos);
+    char *ControllerActionText;
+    uint8 NumOptions;
+
+    // rows of ControllerActionsAvailableOnFoot/InCar to list: with mouse and keyboard (m_ControlMethod 0) the
+    // on-foot screen stops before the last six (the look actions, CONT_CAM_CENTRE and CONT_FIRE_ALT: the mouse does those)
+    switch (RedefiningControls)
+    {
+    case REDEFINE_FOOT:
+        if (m_ControlMethod == 0)
+            NumOptions = 22;
+        else
+            NumOptions = 28;
+        break;
+    case REDEFINE_CAR:
+        NumOptions = 25;
+        break;
+    }
+
+    OptionProcessing = 0;
+
+    StretchY(StartingYPos);
+
+    while (OptionProcessing < NumOptions)
+    {
+        x_pos = StretchX(270.0f);
+        char *NoOptionSetText;
+        int OptionOrderToDisplay = FIRST;
+        int NumOfOptionsFoundWithOrder = 0;
+
+        CFont::SetColor(CRGBA(255, 255, 255, 255));
+
+        switch (RedefiningControls)
+        {
+        case REDEFINE_FOOT:
+            switch (ControllerActionsAvailableOnFoot[OptionProcessing])
+            {
+            case CONT_FIRE:
+                OptionToDisplay = PED_FIREWEAPON;
+                break;
+            case CONT_FIRE_ALT:
+                OptionToDisplay = PED_FIREWEAPON_ALT;
+                break;
+            case CONT_NEXT_WEP:
+                OptionToDisplay = PED_CYCLE_WEAPON_RIGHT;
+                break;
+            case CONT_PREV_WEP:
+                OptionToDisplay = PED_CYCLE_WEAPON_LEFT;
+                break;
+            case CONT_CONVERSATION_YES:
+                OptionToDisplay = CONVERSATION_YES;
+                break;
+            case CONT_GROUP_CONTROL_FWD:
+                OptionToDisplay = GROUP_CONTROL_FWD;
+                break;
+            case CONT_GROUP_CONTROL_BWD:
+                OptionToDisplay = GROUP_CONTROL_BWD;
+                break;
+            case CONT_CONVERSATION_NO:
+                OptionToDisplay = CONVERSATION_NO;
+                break;
+            case CONT_FORWARD:
+                OptionToDisplay = GO_FORWARD;
+                break;
+            case CONT_BACKWARD:
+                OptionToDisplay = GO_BACK;
+                break;
+            case CONT_LEFT:
+                OptionToDisplay = GO_LEFT;
+                break;
+            case CONT_RIGHT:
+                OptionToDisplay = GO_RIGHT;
+                break;
+            case CONT_ZOOM_IN:
+                OptionToDisplay = PED_SNIPER_ZOOM_IN;
+                break;
+            case CONT_ZOOM_OUT:
+                OptionToDisplay = PED_SNIPER_ZOOM_OUT;
+                break;
+            case CONT_VEHICLE_ENTER_EXIT:
+                OptionToDisplay = VEHICLE_ENTER_EXIT;
+                break;
+            case CONT_CHANGE_RADIO_STATION_UP:
+                OptionToDisplay = -1;
+                break;
+            case CONT_CHANGE_RADIO_STATION_DN:
+                OptionToDisplay = -1;
+                break;
+            case CONT_RADIO_TRACK_SKIP:
+                OptionToDisplay = -1;
+                break;
+            case CONT_HORN:
+                OptionToDisplay = -1;
+                break;
+            case CONT_SUBMISSIONS:
+                OptionToDisplay = -1;
+                break;
+            case CONT_CAMERA:
+                OptionToDisplay = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
+                break;
+            case CONT_JUMPING:
+                OptionToDisplay = PED_JUMPING;
+                break;
+            case CONT_SPRINT:
+                OptionToDisplay = PED_SPRINT;
+                break;
+            case CONT_HANDBRAKE:
+                OptionToDisplay = -1;
+                break;
+            case CONT_TARGET:
+                OptionToDisplay = PED_LOCK_TARGET;
+                break;
+            case CONT_DUCK:
+                OptionToDisplay = PED_DUCK;
+                break;
+            case CONT_ANSWER_PHONE:
+                OptionToDisplay = PED_ANSWER_PHONE;
+                break;
+            case CONT_WALK:
+                OptionToDisplay = PED_WALK;
+                break;
+            case CONT_LOOKBEHIND:
+                OptionToDisplay = PED_LOOKBEHIND;
+                break;
+            case CONT_MOUSELOOK:
+                OptionToDisplay = -1;
+                break;
+            case CONT_LOOKLEFT:
+                if (m_ControlMethod == 0)
+                    OptionToDisplay = -1;
+                else
+                    OptionToDisplay = PED_1RST_PERSON_LOOK_LEFT;
+                break;
+            case CONT_LOOKRIGHT:
+                if (m_ControlMethod == 0)
+                    OptionToDisplay = -1;
+                else
+                    OptionToDisplay = PED_1RST_PERSON_LOOK_RIGHT;
+                break;
+            case CONT_TURRETLEFT:
+                OptionToDisplay = -1;
+                break;
+            case CONT_TURRETRIGHT:
+                OptionToDisplay = -1;
+                break;
+            case CONT_TURRETUP:
+                OptionToDisplay = -1;
+                break;
+            case CONT_TURRETDOWN:
+                OptionToDisplay = -1;
+                break;
+            case CONT_1RST_PERSON_LOOK_UP:
+                OptionToDisplay = PED_1RST_PERSON_LOOK_UP;
+                break;
+            case CONT_1RST_PERSON_LOOK_DN:
+                OptionToDisplay = PED_1RST_PERSON_LOOK_DOWN;
+                break;
+            case CONT_CAM_CENTRE:
+                OptionToDisplay = PED_CENTER_CAMERA_BEHIND_PLAYER;
+                break;
+            }
+            break;
+        case REDEFINE_CAR:
+            switch (ControllerActionsAvailableInCar[OptionProcessing])
+            {
+            case CONT_FIRE:
+                OptionToDisplay = VEHICLE_FIREWEAPON;
+                break;
+            case CONT_FIRE_ALT:
+                OptionToDisplay = VEHICLE_FIREWEAPON_ALT;
+                break;
+            case CONT_NEXT_WEP:
+                OptionToDisplay = -1;
+                break;
+            case CONT_PREV_WEP:
+                OptionToDisplay = -1;
+                break;
+            case CONT_CONVERSATION_YES:
+                OptionToDisplay = CONVERSATION_YES;
+                break;
+            case CONT_GROUP_CONTROL_FWD:
+                OptionToDisplay = -1;
+                break;
+            case CONT_GROUP_CONTROL_BWD:
+                OptionToDisplay = -1;
+                break;
+            case CONT_CONVERSATION_NO:
+                OptionToDisplay = -1;
+                break;
+            case CONT_FORWARD:
+                OptionToDisplay = VEHICLE_ACCELERATE;
+                break;
+            case CONT_BACKWARD:
+                OptionToDisplay = VEHICLE_BRAKE;
+                break;
+            case CONT_LEFT:
+                OptionToDisplay = VEHICLE_STEER_LEFT;
+                break;
+            case CONT_RIGHT:
+                OptionToDisplay = VEHICLE_STEER_RIGHT;
+                break;
+            case CONT_UP:
+                OptionToDisplay = VEHICLE_STEER_UP;
+                break;
+            case CONT_DOWN:
+                OptionToDisplay = VEHICLE_STEER_DOWN;
+                break;
+            case CONT_ZOOM_IN:
+                OptionToDisplay = -1;
+                break;
+            case CONT_ZOOM_OUT:
+                OptionToDisplay = -1;
+                break;
+            case CONT_VEHICLE_ENTER_EXIT:
+                OptionToDisplay = VEHICLE_ENTER_EXIT;
+                break;
+            case CONT_CHANGE_RADIO_STATION_UP:
+                OptionToDisplay = VEHICLE_RADIO_STATION_UP;
+                break;
+            case CONT_CHANGE_RADIO_STATION_DN:
+                OptionToDisplay = VEHICLE_RADIO_STATION_DOWN;
+                break;
+            case CONT_RADIO_TRACK_SKIP:
+                OptionToDisplay = VEHICLE_RADIO_TRACK_SKIP;
+                break;
+            case CONT_HORN:
+                OptionToDisplay = VEHICLE_HORN;
+                break;
+            case CONT_SUBMISSIONS:
+                OptionToDisplay = TOGGLE_SUBMISSIONS;
+                break;
+            case CONT_CAMERA:
+                OptionToDisplay = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
+                break;
+            case CONT_JUMPING:
+                OptionToDisplay = -1;
+                break;
+            case CONT_SPRINT:
+                OptionToDisplay = -1;
+                break;
+            case CONT_HANDBRAKE:
+                OptionToDisplay = VEHICLE_HANDBRAKE;
+                break;
+            case CONT_TARGET:
+                OptionToDisplay = -1;
+                break;
+            case CONT_DUCK:
+                OptionToDisplay = -1;
+                break;
+            case CONT_ANSWER_PHONE:
+                OptionToDisplay = -1;
+                break;
+            case CONT_WALK:
+                OptionToDisplay = -1;
+                break;
+            case CONT_LOOKBEHIND:
+                OptionToDisplay = VEHICLE_LOOKBEHIND;
+                break;
+            case CONT_MOUSELOOK:
+                OptionToDisplay = VEHICLE_MOUSELOOK;
+                break;
+            case CONT_LOOKLEFT:
+                OptionToDisplay = VEHICLE_LOOKLEFT;
+                break;
+            case CONT_LOOKRIGHT:
+                OptionToDisplay = VEHICLE_LOOKRIGHT;
+                break;
+            case CONT_TURRETLEFT:
+                OptionToDisplay = VEHICLE_TURRETLEFT;
+                break;
+            case CONT_TURRETRIGHT:
+                OptionToDisplay = VEHICLE_TURRETRIGHT;
+                break;
+            case CONT_TURRETUP:
+                OptionToDisplay = VEHICLE_TURRETDOWN;
+                break;
+            case CONT_TURRETDOWN:
+                OptionToDisplay = VEHICLE_TURRETUP;
+                break;
+            case CONT_1RST_PERSON_LOOK_UP:
+                OptionToDisplay = -1;
+                break;
+            case CONT_1RST_PERSON_LOOK_DN:
+                OptionToDisplay = -1;
+                break;
+            case CONT_CAM_CENTRE:
+                OptionToDisplay = -1;
+                break;
+            }
+            break;
+        }
+
+        if (ListSelection == OptionProcessing && !bOppositeScreen)
+        {
+            Int16 TopBox = StartingYPos + ListSelection * NewLineSize + 1;
+
+            CSprite2d::DrawRect(CRect(StretchX(260.0f), StretchY(TopBox), RsGlobal.screenWidth - StretchX(20.0f),
+                                      StretchY(TopBox + 10)),
+                                CRGBA(172, 203, 241, 255));
+            CFont::SetColor(CRGBA(255, 255, 255, 255));
+        }
+
+        CFont::SetOrientation(FO_LEFT);
+        CFont::SetScale(StretchX(0.3f), StretchY(0.6f));
+        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+        CFont::SetWrapx(RsGlobal.screenWidth + StretchX(100.0f));
+
+        for (; OptionOrderToDisplay < NUM_OR_ORDER_STATES && OptionToDisplay != -1 &&
+                                           !(m_DeleteAllNextDefine && ListSelection == OptionProcessing);
+             OptionOrderToDisplay++)
+        {
+            ControllerActionText = ControlsManager.GetControllerSettingTextWithOrderNumber(
+                (e_ControllerAction)OptionToDisplay, (eContSetOrder)OptionOrderToDisplay);
+
+            if (ControllerActionText)
+                NumOfOptionsFoundWithOrder++;
+
+            if (ControllerActionText)
+            {
+                if (!bOppositeScreen)
+                    CFont::PrintString(x_pos, CurrentYPos, ControllerActionText);
+
+                x_pos += StretchX(75.0f);
+            }
+        }
+
+        // OptionToDisplay -1: an action this screen lists without bindings; -2 is never set here, so FEC_CMP's branch
+        // is dead
+        if (OptionToDisplay != -1)
+        {
+            if (OptionToDisplay == -2)
+            {
+                CFont::SetColor(CRGBA(0, 0, 0, 255));
+
+                if (!bOppositeScreen)
+                    CFont::PrintString(x_pos, CurrentYPos, TheText.Get("FEC_CMP"));
+            }
+            else if (NumOfOptionsFoundWithOrder == 0)
+            {
+                MenuIsAbleToQuit = false;
+
+                if (ListSelection != OptionProcessing)
+                {
+                    CFont::SetColor(CRGBA(200, 50, 50, 255));
+
+                    if (!bOppositeScreen)
+                        CFont::PrintString(x_pos, CurrentYPos, TheText.Get("FEC_UNB"));
+                }
+                else if (!m_EditingControlOptions)
+                {
+                    CFont::SetColor(CRGBA(200, 50, 50, 255));
+
+                    if (!bOppositeScreen)
+                        CFont::PrintString(x_pos, CurrentYPos, TheText.Get("FEC_UNB"));
+                }
+            }
+        }
+
+        if (OptionProcessing == ListSelection && OptionToDisplay != -1 && OptionToDisplay != -2)
+        {
+            OptionToChange = OptionToDisplay;
+
+            if (m_EditingControlOptions)
+            {
+                static bool8 ColourSwitch = false;
+                static UInt32 LastFlash = 0;
+
+                if (GETTIMEINMILLISECONDS() - LastFlash > 150)
+                {
+                    ColourSwitch = !ColourSwitch;
+                    LastFlash = GETTIMEINMILLISECONDS();
+                }
+
+                if (ColourSwitch)
+                {
+                    CFont::SetColor(CRGBA(0, 0, 0, 255));
+                    NoOptionSetText = TheText.Get("FEC_QUE");
+
+                    if (!bOppositeScreen)
+                        CFont::PrintString(x_pos, CurrentYPos, NoOptionSetText);
+                }
+
+                if (!m_DeleteAllBoundControls)
+                    DisplayHelperText((char *)"FET_RIG");
+                else
+                    DisplayHelperText((char *)"FET_CIG");
+
+                CanBeDefined = true;
+            }
+            else
+            {
+                DisplayHelperText((char *)"FET_CIG");
+                CanBeDefined = false;
+                m_DeleteAllBoundControls = false;
+            }
+        }
+        else if (OptionProcessing == ListSelection)
+            DisplayHelperText((char *)"FET_EIG");
+
+        OptionProcessing++;
+
+        CurrentYPos = StretchY(StartingYPos + OptionProcessing * NewLineSize);
+    }
+}
+
+void CMenuManager::DrawControllerSetupScreen()
+{
+    char *ControllerList[44];
+
+    ControllerList[CONT_FIRE] = TheText.Get("FEC_FIR");
+    ControllerList[CONT_FIRE_ALT] = TheText.Get("FEC_FIA");
+    ControllerList[CONT_NEXT_WEP] = TheText.Get("FEC_NWE");
+    ControllerList[CONT_PREV_WEP] = TheText.Get("FEC_PWE");
+
+    if (RedefiningControls == REDEFINE_FOOT)
+    {
+        ControllerList[CONT_FORWARD] = TheText.Get("FEC_FOR");
+        ControllerList[CONT_BACKWARD] = TheText.Get("FEC_BAC");
+        ControllerList[CONT_CONVERSATION_YES] = TheText.Get("FEC_COY");
+    }
+    else
+    {
+        ControllerList[CONT_FORWARD] = TheText.Get("FEC_ACC");
+        ControllerList[CONT_BACKWARD] = TheText.Get("FEC_BRA");
+        ControllerList[CONT_CONVERSATION_YES] = TheText.Get("FEC_TSK");
+    }
+
+    ControllerList[CONT_LEFT] = TheText.Get("FEC_LEF");
+    ControllerList[CONT_RIGHT] = TheText.Get("FEC_RIG");
+    ControllerList[CONT_UP] = TheText.Get("FEC_PLU");
+    ControllerList[CONT_DOWN] = TheText.Get("FEC_PLD");
+    ControllerList[CONT_CONVERSATION_NO] = TheText.Get("FEC_CON");
+    ControllerList[CONT_GROUP_CONTROL_FWD] = TheText.Get("FEC_GPF");
+    ControllerList[CONT_GROUP_CONTROL_BWD] = TheText.Get("FEC_GPB");
+    ControllerList[CONT_ZOOM_IN] = TheText.Get("FEC_ZIN");
+    ControllerList[CONT_ZOOM_OUT] = TheText.Get("FEC_ZOT");
+    ControllerList[CONT_VEHICLE_ENTER_EXIT] = TheText.Get("FEC_EEX");
+    ControllerList[CONT_CHANGE_RADIO_STATION_UP] = TheText.Get("FEC_RSC");
+    ControllerList[CONT_CHANGE_RADIO_STATION_DN] = TheText.Get("FEC_RSP");
+    ControllerList[CONT_RADIO_TRACK_SKIP] = TheText.Get("FEC_RTS");
+    ControllerList[CONT_HORN] = TheText.Get("FEC_HRN");
+    ControllerList[CONT_SUBMISSIONS] = TheText.Get("FEC_SUB");
+    ControllerList[CONT_CAMERA] = TheText.Get("FEC_CMR");
+    ControllerList[CONT_JUMPING] = TheText.Get("FEC_JMP");
+    ControllerList[CONT_SPRINT] = TheText.Get("FEC_SPN");
+    ControllerList[CONT_HANDBRAKE] = TheText.Get("FEC_HND");
+    ControllerList[CONT_TARGET] = TheText.Get("FEC_TAR");
+    ControllerList[CONT_DUCK] = TheText.Get("FEC_CRO");
+    ControllerList[CONT_ANSWER_PHONE] = TheText.Get("FEC_ANS");
+    ControllerList[CONT_WALK] = TheText.Get("FEC_PDW");
+    ControllerList[CONT_TURRETLEFT] = TheText.Get("FEC_TFL");
+    ControllerList[CONT_TURRETRIGHT] = TheText.Get("FEC_TFR");
+    ControllerList[CONT_TURRETUP] = TheText.Get("FEC_TFU");
+    ControllerList[CONT_TURRETDOWN] = TheText.Get("FEC_TFD");
+    ControllerList[CONT_LOOKBEHIND] = TheText.Get("FEC_LBA");
+    ControllerList[CONT_MOUSELOOK] = TheText.Get("FEC_VML");
+    ControllerList[CONT_LOOKLEFT] = TheText.Get("FEC_LOL");
+    ControllerList[CONT_LOOKRIGHT] = TheText.Get("FEC_LOR");
+    ControllerList[CONT_1RST_PERSON_LOOK_DN] = TheText.Get("FEC_LUD");
+    ControllerList[CONT_1RST_PERSON_LOOK_UP] = TheText.Get("FEC_LDU");
+    ControllerList[CONT_CAM_CENTRE] = TheText.Get("FEC_CEN");
+    ControllerList[NUM_OF_CLASSIC_ACTIONS] = NULL;
+
+    CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+    CFont::SetScale(StretchX(0.9f), StretchY(1.7f));
+    CFont::SetEdge(0);
+    CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
+    CFont::SetOrientation(FO_RIGHT);
+
+    if (m_ControlMethod == 0)
+        CFont::PrintString(RsGlobal.screenWidth - StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_SCN"));
+    else
+        CFont::PrintString(RsGlobal.screenWidth - StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_CCN"));
+
+    CFont::SetOrientation(FO_LEFT);
+
+    uint8 NewLineSize;
+
+    switch (RedefiningControls)
+    {
+    case REDEFINE_FOOT:
+        CFont::PrintString(StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_CFT"));
+
+        if (m_ControlMethod == 0)
+            NewLineSize = 15;
+        else
+            NewLineSize = 11;
+        break;
+    case REDEFINE_CAR:
+        CFont::PrintString(StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_CCR"));
+        NewLineSize = 13;
+        break;
+    }
+
+    CSprite2d::DrawRect(CRect(StretchX(20.0f), StretchY(50.0f), RsGlobal.screenWidth - StretchX(20.0f),
+                              RsGlobal.screenHeight - StretchY(50.0f)),
+                        CRGBA(49, 101, 148, 100));
+
+    uint8 ypos = 0;
+
+    int max_action;
+
+    switch (RedefiningControls)
+    {
+    case REDEFINE_FOOT:
+        if (m_ControlMethod == 0)
+            max_action = 22;
+        else
+            max_action = 28;
+        break;
+    case REDEFINE_CAR:
+        max_action = 25;
+        break;
+    }
+
+    for (uint8 i = 0; i < max_action; i++)
+    {
+        if (!m_EditingControlOptions && MousePosX > StretchX(20.0f) && MousePosX < StretchX(600.0f) &&
+            MousePosY > StretchY(ypos * NewLineSize + 69) &&
+            MousePosY < StretchY(ypos * NewLineSize + NewLineSize + 69))
+        {
+            CurrentMouseOption = i;
+
+            if (oldMousePosX != MousePosX || oldMousePosY != MousePosY)
+                ListSelection = i;
+
+            if (MouseInBounds == GAME_CLICK_SELECTION)
+            {
+                if (i == ListSelection)
+                {
+                    m_EditingControlOptions = true;
+                    m_bJustEnteredOption = true;
+                    pControlEdit = &m_KeyPressedCode;
+                    MouseInBounds = NO_SELECTION;
+                }
+            }
+            else
+                MouseInBounds = NO_SELECTION;
+        }
+
+        // the same colour either way, as in the original
+        if (ypos != ListSelection)
+            CFont::SetColor(CRGBA(74, 90, 107, 255));
+        else
+            CFont::SetColor(CRGBA(74, 90, 107, 255));
+
+        CFont::SetScale(StretchX(0.4f), StretchY(0.6f));
+        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+        CFont::SetWrapx(RsGlobal.screenWidth + StretchX(100.0f));
+
+        switch (RedefiningControls)
+        {
+        case REDEFINE_FOOT:
+            CFont::PrintString(StretchX(40.0f), StretchY(ypos * NewLineSize + 69),
+                               ControllerList[ControllerActionsAvailableOnFoot[i]]);
+            break;
+        case REDEFINE_CAR:
+            CFont::PrintString(StretchX(40.0f), StretchY(ypos * NewLineSize + 69),
+                               ControllerList[ControllerActionsAvailableInCar[i]]);
+            break;
+        }
+
+        ypos++;
+    }
+
+    DrawControllerBound(69, false);
+
+    if (!m_EditingControlOptions)
+    {
+        CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+
+        if (MousePosX < StretchX(35.0f) + StretchX(CFont::GetStringWidth(TheText.Get("FEDS_TB"), true, false)) &&
+            MousePosX > StretchX(15.0f) && MousePosY > RsGlobal.screenHeight - StretchY(33.0f) &&
+            MousePosY < RsGlobal.screenHeight - StretchY(10.0f))
+            MouseInBounds = BACK_MENU_ITEM;
+        else if (MousePosX > StretchX(20.0f) && MousePosX < StretchX(600.0f) && MousePosY > StretchY(48.0f) &&
+                 MousePosY < RsGlobal.screenHeight - StretchY(33.0f))
+            MouseInBounds = GAME_SELECTION;
+        else
+            MouseInBounds = NO_SELECTION;
+    }
+
+    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+    CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+    CFont::SetOrientation(FO_LEFT);
+    CFont::SetEdge(0);
+    CFont::SetColor(CRGBA(74, 90, 107, 255));
+    CFont::PrintString(StretchX(33.0f), RsGlobal.screenHeight - StretchY(38.0f), TheText.Get("FEDS_TB"));
 }
