@@ -32,7 +32,11 @@ public:
     static UInt32 SkipTimer;
     static CVehicle *SkipVehicle;
     static bool SkipToBeFinishedByScript;
+    static bool bPenaltyForDeathApplies;
+    static bool bPenaltyForArrestApplies;
     static Int32 NumAfterDeathStartPoints;
+    static CVector AfterDeathStartPoints[16];
+    static float AfterDeathStartPointOrientations[16];
     static bool bLimitPlayerDistance;
     static float MaxPlayerDistance;
     static uint32 n2PlayerPedInFocus;
