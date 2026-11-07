@@ -1,11 +1,15 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Collision/ColPoint.h"
+#include "../Renderer/skidmarks.h"
 #include "DamageMgr.h"
 #include "Vehicle.h"
 #include "door.h"
 
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
+class FxSystem_c;
+
 class CAutomobile : public CVehicle
 {
 public:
@@ -23,13 +27,125 @@ public:
 
     CDamageManager Damage;  // 0x5a0
     CDoor Door[MAX_DOORS];  // 0x5b8
-    uint8 _pad648[0x220];  // 0x648: not declared yet
+    RwFrame *m_aCarNodes[25];  // 0x648
+    uint8 BouncingPanels[3][0x20];  // 0x6ac: CBouncingPanel, not declared yet
+    CDoor ChassisDoor;  // 0x70c
+    CColPoint m_aWheelColPoints[4];  // 0x724
+    float m_aWheelRatios[4];  // 0x7d4
+    float m_aRatioHistory[4];  // 0x7e4
+    float m_aWheelCounts[4];  // 0x7f4
+    float fBrakeCount;  // 0x804
+    float m_fEngineRevs;  // 0x808
+    float m_fEngineForce;  // 0x80c
+    eSkidmarkType aWheelSkidmarkType[4];  // 0x810
+    bool bWheelBloody[4];  // 0x820
+    bool bMoreSkidMarks[4];  // 0x824
+    float m_aWheelPitchAngles[4];  // 0x828
+    float m_aWheelSuspensionHeights[4];  // 0x838
+    float m_aWheelAngularVelocity[4];  // 0x848
+    float m_aWheelLongitudinalSlip[4];  // 0x858
     CAutomobileFlags m_nAutomobileFlags;  // 0x868
-    uint8 _pad869[0xf7];  // 0x869: not declared yet
+    UInt16 nBrakesOn;  // 0x86a
+    UInt16 m_nSuspensionHydraulics;  // 0x86c
+    UInt16 m_nOldSuspensionHydraulics;  // 0x86e
+    UInt32 m_nBusDoorTimer;  // 0x870
+    UInt32 m_nBusDoorStart;  // 0x874
+    float m_fSuspensionLength[4];  // 0x878
+    float m_fLineLength[4];  // 0x888
+    float m_fHeightAboveRoad;  // 0x898
+    float m_fRearHeightAboveRoad;  // 0x89c
+    float m_fExtraTractionMult;  // 0x8a0
+    float m_fTyreTemp;  // 0x8a4
+    float ZRot;  // 0x8a8
+    float ZRotSpeed;  // 0x8ac
+    float fPrevSpeed;  // 0x8b0
+    CVector m_vecOldMoveSpeed;  // 0x8b4
+    CVector m_vecOldTurnSpeed;  // 0x8c0
+    float DoorRotation[6];  // 0x8cc
+    float m_BlowUpTimer;  // 0x8e4
+    CPhysical *m_aGroundPhysicalPtrs[4];  // 0x8e8
+    CVector m_aGroundOffsets[4];  // 0x8f8
+    CEntity *pEntityThatSetUsOnFire;  // 0x928
+    float m_fTransformPosition;  // 0x92c
+    int16 m_nTransformState;  // 0x930
+    float m_fBasePositions[4];  // 0x934
+    float LeftDoorOpenForDriveBys;  // 0x944
+    float RightDoorOpenForDriveBys;  // 0x948
+    float GunOrientation;  // 0x94c
+    float GunElevation;  // 0x950
+    float HeliRequestedOrientation;  // 0x954
+    float PropRotate;  // 0x958
+    float CumulativeDamage;  // 0x95c
     UInt8 nNoOfContactWheels;  // 0x960
-    uint8 _pad961[0x27];  // 0x961: not declared yet
-
+    UInt8 m_nDriveWheelsOnGround;  // 0x961
+    UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x962
+    float m_fGasPedalAudioRevs;  // 0x964
+    uint32 m_aWheelState[4];  // 0x968: tWheelState, not declared yet
+    FxSystem_c *m_pFxSysNitro1;  // 0x978
+    FxSystem_c *m_pFxSysNitro2;  // 0x97c
+    UInt8 m_HarvesterTimer;  // 0x980
+    uint8 m_statusWhenEngineBlown;  // 0x981
+protected:
+    float m_heliDustRatio;  // 0x984
+public:
     CAutomobile(int, UInt8, UInt8);
+    // the virtuals are in the order of _ZTV11CAutomobile
+    virtual ~CAutomobile();  // vtable 0
+    virtual void SetModelIndex(uint32 index);  // vtable 5
+    virtual void ProcessControl();  // vtable 10
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
+    virtual void PreRender();  // vtable 17
+    virtual void Render();  // vtable 18
+    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    virtual void ProcessControlCollisionCheck(bool bDoMovement);  // vtable 23
+    virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
+    virtual bool IsComponentPresent(int32 component) const;  // vtable 26
+    virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);  // vtable 27
+    virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;  // vtable 30
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;  // vtable 29
+    virtual bool IsDoorReady(eDoors DoorID) const;  // vtable 32
+    virtual bool IsDoorReady(uint32 iDoorIndex) const;  // vtable 31
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const;  // vtable 34
+    virtual bool IsDoorFullyOpen(uint32 iDoorIndex) const;  // vtable 33
+    virtual bool IsDoorClosed(eDoors DoorID) const;  // vtable 36
+    virtual bool IsDoorClosed(uint32 iDoorIndex) const;  // vtable 35
+    virtual bool IsDoorMissing(eDoors DoorID) const;  // vtable 38
+    virtual bool IsDoorMissing(uint32 iDoorIndex) const;  // vtable 37
+    virtual bool IsOpenTopCar() const;  // vtable 39
+    virtual void RemoveRefsToVehicle(CEntity *pEntity);  // vtable 40
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
+    virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion,
+                                           bool bMakeSound);  // vtable 42
+    virtual bool SetUpWheelColModel(CColModel *pColModel);  // vtable 43
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);  // vtable 44
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);  // vtable 45
+    virtual void SetupSuspensionLines();  // vtable 48
+    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset);  // vtable 49
+    virtual void Fix();  // vtable 50
+    virtual void SetupDamageAfterLoad();  // vtable 51
+    virtual void DoBurstAndSoftGroundRatios();  // vtable 52
+    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }  // vtable 53
+    virtual void PlayCarHorn();  // vtable 54
+    virtual int GetNumContactWheels() { return nNoOfContactWheels; }  // vtable 55
+    virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
+                               CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
+    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
+    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
+    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);  // vtable 61
+    virtual bool BreakTowLink();  // vtable 62
+    virtual float FindWheelWidth(bool bRear);  // vtable 63
+    virtual bool Save();  // vtable 64
+    virtual bool Load();  // vtable 65
+    virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
+    virtual void ResetSuspension();  // vtable 67
+    virtual void ProcessFlyingCarStuff();  // vtable 68
+    virtual void DoHoverSuspensionRatios();  // vtable 69
+    virtual void ProcessSuspension();  // vtable 70
+    void PlaceOnRoadProperly();
+    void ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
+                             CVector *aWheelOffsets, float fAdhesiveScalar, float fDriveForce, float fFrictionForce,
+                             bool bFrontWheels);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);

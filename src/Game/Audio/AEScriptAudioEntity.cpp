@@ -1,6 +1,7 @@
 #include "AEScriptAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AEVehicleAudioEntity.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "../Core/Physical.h"
@@ -17,13 +18,6 @@ public:
 };
 
 extern CAEAmbienceTrackManager AEAmbienceTrackManager;
-
-class CAEVehicleAudioEntity
-{
-public:
-    static void DisableHelicoptors();
-    static void EnableHelicoptors();
-};
 
 void CAEScriptAudioEntity::Reset()
 {
