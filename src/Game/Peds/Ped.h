@@ -282,7 +282,7 @@ public:
     uint8 _pad544[0x4];  // 0x544: not declared yet
     float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x8];  // 0x550: not declared yet
+    CVector2D m_vecCurrentVelocity;  // 0x550
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
     float m_fHeadingChangeRate;  // 0x560
@@ -312,7 +312,10 @@ public:
     uint8 _pad74c[0x4];  // 0x74c: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x33];  // 0x755: not declared yet
+    uint8 _pad755[0x3];  // 0x755: not declared yet
+    float m_wobble;  // 0x758
+    float m_wobbleSpeed;  // 0x75c
+    uint8 _pad760[0x28];  // 0x760: not declared yet
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
@@ -432,6 +435,13 @@ public:
     bool IsPedShootable();
     bool UseGroundColModel();
     bool CanBeArrested();
+    bool PositionAnyPedOutOfCollision();
+    bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);
+    void SortPeds(CPed **apPeds, int32 nStartIndex, int32 nEndIndex);
+    float WorkOutHeadingForMovingFirstPerson(float CurrentHeading);
+    void ClearLook();
+    bool TurnBody();
+    void DoFootLanded(bool left, bool8 doWobble);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
