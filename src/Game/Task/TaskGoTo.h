@@ -7,6 +7,7 @@
 #include "../Control/pathfind.h"
 #include "../Maths/Vector.h"
 
+class CEntity;
 class CObject;
 
 class CTaskSimpleGoTo : public CTaskSimple
@@ -99,6 +100,8 @@ public:
     // out of line in the original (sub_46fe60)
     void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
+    void SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
+    bool WasTaskSuccessful() { return m_bWasSuccessful; }
 };
 
 // 0x60 bytes
@@ -127,6 +130,25 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual void StopTimer(const CEvent *pEvent);
     void SetStartNode(const CNodeAddress &startNode) { m_startNode = startNode; }
+};
+
+// 0x28 bytes: CTaskComplexSeekEntity::CreateSubTask allocates it
+class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
+{
+    CEntity *m_pEntity;
+    bool m_bFacingEntity;
+    CVector m_vTarget;
+    float m_fHeadingChangeRateFrac;
+    float m_fHeadingTolerance;
+public:
+    CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
+    CTaskComplexTurnToFaceEntityOrCoord(const CVector &, const float, const float);
+    virtual ~CTaskComplexTurnToFaceEntityOrCoord();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
 
 class CTaskComplexWander : public CTaskComplex

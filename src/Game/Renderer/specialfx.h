@@ -2,9 +2,9 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 class C3dMarker;
-class CVector;
 
 class CBrightLights
 {
@@ -39,4 +39,31 @@ public:
                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     static bool SaveUser3dMarkers();
     static bool LoadUser3dMarkers();
+};
+
+class CCheckpoint
+{
+public:
+    uint16 m_nType;
+    bool m_bIsUsed;
+    bool m_rotFlag;
+    uint32 m_nIdentifier;
+    RwRGBA rwColour;
+    uint16 m_nPulsePeriod;
+    int16 m_nRotateRate;
+    CVector m_pos;
+    CVector m_pointDir;
+    float m_fPulseFraction;
+    float m_fSize;
+    float m_fCameraRange;
+    float m_multiSize;
+};
+
+class CCheckpoints
+{
+public:
+    static CCheckpoint *PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, CVector &pointDir,
+                                    float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+                                    int16 nRotRate);
+    static void DeleteCP(uint32 nIdentifier, uint16 nType);
 };
