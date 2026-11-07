@@ -107,6 +107,8 @@ class FxSystem_c : public ListItem_c
     FxPrim_c **m_fxPrimPtrs;
     CAEFireAudioEntity m_FireAudioEntity;
 public:
+    void Play();
+    void Kill();
     FxSystem_c();
     ~FxSystem_c();
     void AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,

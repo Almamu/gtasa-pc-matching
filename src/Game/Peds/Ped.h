@@ -261,7 +261,9 @@ public:
     CWeapon m_WeaponSlots[13];  // 0x5a0
     uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x3b];  // 0x719: not declared yet
+    uint8 _pad719[0x17];  // 0x719: not declared yet
+    class CFire *m_pFire;  // 0x730
+    uint8 _pad734[0x20];  // 0x734: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x3b];  // 0x755: not declared yet
     float fRemoveRangeMultiplier;  // 0x790
