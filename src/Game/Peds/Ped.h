@@ -295,6 +295,7 @@ public:
     uint8 DoesLOSBulletHitPed(CColPoint &colPoint);
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
+    bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();

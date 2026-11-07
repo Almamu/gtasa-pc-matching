@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GangColorsBlue:byte
-extern GangColorsGreen:byte
-extern GangColorsRed:byte
+extern gaGangColoursB:byte
+extern gaGangColoursG:byte
+extern gaGangColoursR:byte
 extern PctTerritoriesOwnedsBeforeWar:byte
 extern TheText:byte
 extern _Z15FindPlayerCoorsi:near
@@ -85,11 +85,11 @@ call near ptr __ftol2
 xor edx, edx
 mov dword ptr ds:[_ZN9CGangWars10FightTimerE], eax
 mov eax, dword ptr ds:[_ZN9CGangWars5Gang1E]
-mov dh, byte ptr [eax + GangColorsRed]
+mov dh, byte ptr [eax + gaGangColoursR]
 push offset aCodegw1
 push 2
-mov dl, byte ptr [eax + GangColorsGreen]
-movzx eax, byte ptr [eax + GangColorsBlue]
+mov dl, byte ptr [eax + gaGangColoursG]
+movzx eax, byte ptr [eax + gaGangColoursB]
 shl edx, 8
 or edx, eax
 mov eax, dword ptr ds:[unk_96abcc]
