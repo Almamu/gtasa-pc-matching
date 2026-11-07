@@ -1,4 +1,5 @@
 name,label
+?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ??0CWeapon@@QAE@XZ,_ZN7CWeaponC2Ev
 ??1CPedSaveStructure@@QAE@XZ,sub_5d28b0
 ??1CVehicleSaveStructure@@QAE@XZ,j_dummy_59ACD0_0
@@ -119,6 +120,7 @@ name,label
 ?ms_numBuyableItems@CShopping@@0IA,_ZN9CShopping18ms_numBuyableItemsE
 ?ms_numPriceModifiers@CShopping@@0HA,_ZN9CShopping20ms_numPriceModifiersE
 ?ms_numTags@CTagManager@@0IA,_ZN11CTagManager10ms_numTagsE
+?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPool@CIplStore@@2PAV?$CPool@UIplDef@@U1@@@A,_ZN9CIplStore8ms_pPoolE
 ?ms_priceModifiers@CShopping@@0PAUPriceModifier@1@A,_ZN9CShopping17ms_priceModifiersE
 ?ms_tagDesc@CTagManager@@0PAUTagDesc@1@A,_ZN11CTagManager10ms_tagDescE

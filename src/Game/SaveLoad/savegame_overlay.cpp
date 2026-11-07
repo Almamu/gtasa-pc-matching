@@ -15,6 +15,9 @@
 #include "../Control/restart.h"
 #include "../Vehicles/cargen.h"
 #include "../Objects/Object.h"
+#include "../Objects/CutsceneObject.h"
+#include "../Peds/population.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
 #include "../Control/gamelogic.h"
@@ -804,6 +807,46 @@ bool CRadar::Load()
         if (ms_RadarTrace[loop].pEntryExit)
             ms_RadarTrace[loop].pEntryExit =
                 CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
+    }
+    return true;
+}
+
+bool CPools::SaveObjectPool()
+{
+    int NumObjects = 0;
+    const UInt32 NoOfSlots = ms_pObjectPool->GetSize();
+    for (UInt32 SlotNo = 0; SlotNo < NoOfSlots; SlotNo++) {
+        CObject* pObject = ms_pObjectPool->GetSlot(SlotNo);
+        if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT)
+            NumObjects++;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumObjects, sizeof(NumObjects));
+    for (UInt32 SlotNo = 0; SlotNo < NoOfSlots; SlotNo++) {
+        CObject* pObject = ms_pObjectPool->GetSlot(SlotNo);
+        if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT) {
+            Int32 PoolIndex = GetObjectRef(pObject);
+            Int32 ModelIndex = pObject->GetModelIndex();
+            CGenericGameStorage::SaveDataToWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+            pObject->Save();
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadObjectPool()
+{
+    Int32 PoolIndex, ModelIndex;
+    int NumOfObjectsToLoad = 0;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfObjectsToLoad, sizeof(NumOfObjectsToLoad));
+    for (int NumOfObjectsLoaded = 0; NumOfObjectsLoaded < NumOfObjectsToLoad; NumOfObjectsLoaded++) {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+        if (ms_pObjectPool->GetSlot(PoolIndex >> 8) != NULL)
+            CPopulation::ConvertToDummyObject(ms_pObjectPool->GetSlot(PoolIndex >> 8));
+        CObject* pNewObject = new (PoolIndex) CObject(ModelIndex, false);
+        pNewObject->Load();
+        CWorld::Add(pNewObject);
     }
     return true;
 }
