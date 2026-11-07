@@ -359,6 +359,17 @@ static float AE_MAX_ACC_SLIDE_FREQ = 0.25f;
 static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
 static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
 static float AE_MIN_ACC_SPEED = 0.1f;
+static float AE_CAR_SKID_MAX_VOL = 0.0f;
+static float AE_CAR_SKID_GRAVEL_BASE_FREQ = 0.9f;
+static float AE_CAR_SKID_GRAVEL_FREQ_RANGE = 0.2f;
+static float AE_CAR_SKID_GRASS_BASE_FREQ = 0.9f;
+static float AE_CAR_SKID_GRASS_FREQ_RANGE = 0.2f;
+static float AE_CAR_SKID_BASE_FREQ = 0.8f;
+static float AE_CAR_SKID_FREQ_RANGE = 0.125f;
+static float AE_CAR_SKID_BIKE_BASE_FREQ = 0.9f;
+static float AE_CAR_SKID_BIKE_FREQ_RANGE = 0.25f;
+static float AE_AIRCRAFT_SKID_VOLUME_ADJUSTMENT = 12.0f;
+static float AE_BMX_SKID_VOLUME_ADJUSTMENT = -12.0f;
 static float AE_SKID_ROLL_OFF = 2.5f;
 static float AE_CAR_ROAD_NOISE_MAX_VOL = -12.0f;
 static float AE_CAR_ROAD_NOISE_GRASS_VOL_OFFSET = 0.0f;
@@ -3425,4 +3436,147 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
         Freq *= 1.0f + m_CurrentNitroRatio * AE_NITRO_FREQ_BOOST;
 
     return Freq;
+}
+
+void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams)
+{
+    float fRatio = 0.0f;
+    float fMaxRatio = 0.0f;
+    UInt8 i;
+    UInt8 NumContactWheels;
+    tWheelState *pWheelState;
+    UInt8 TotalWheels;
+    UInt8 IgnoreFrontWheelSkid = TRUE;
+    float fGasPedalAudioRevs;
+    Int16 SurfaceSoundID = -1;
+    float Frequency = 1.0f;
+    float Volume;
+    float VolumeAdjustment = 0.0f;
+    float *pWheelCounts;
+
+    switch (VehicleParams.nBaseVehicleType)
+    {
+    case VEHICLE_TYPE_CAR:
+        NumContactWheels = ((CAutomobile *)VehicleParams.pVehicle)->nNoOfContactWheels;
+        // CAutomobile's wheel states are still declared as plain numbers
+        pWheelState = (tWheelState *)((CAutomobile *)VehicleParams.pVehicle)->m_aWheelState;
+        fGasPedalAudioRevs = ((CAutomobile *)VehicleParams.pVehicle)->m_fGasPedalAudioRevs;
+        TotalWheels = 4;
+        pWheelCounts = ((CAutomobile *)VehicleParams.pVehicle)->m_aWheelCounts;
+        // the front wheels' skid is ignored unless a rear wheel skids
+        if (pWheelState[1] == WS_SKIDDING || pWheelState[3] == WS_SKIDDING)
+            IgnoreFrontWheelSkid = FALSE;
+        break;
+    case VEHICLE_TYPE_BIKE:
+        NumContactWheels = ((CBike *)VehicleParams.pVehicle)->nNoOfContactWheels;
+        pWheelState = ((CBike *)VehicleParams.pVehicle)->m_aWheelState;
+        fGasPedalAudioRevs = ((CBike *)VehicleParams.pVehicle)->m_fGasPedalAudioRevs;
+        TotalWheels = 2;
+        pWheelCounts = ((CBike *)VehicleParams.pVehicle)->m_aWheelCounts;
+        if (pWheelState[1] == WS_SKIDDING)
+            IgnoreFrontWheelSkid = FALSE;
+        break;
+    default:
+        return;
+    }
+
+    if (NumContactWheels > 0 && CTimer::GetTimeScale() != 0.0f)
+    {
+        for (i = 0; i < TotalWheels; i++)
+        {
+            if (pWheelState[i] == WS_ROLLING || pWheelCounts[i] <= 0.0f)
+                continue;
+
+            if (IgnoreFrontWheelSkid && (i == 0 || i == 2) && pWheelState[i] == WS_SKIDDING)
+                continue;
+
+            switch (VehicleParams.pTransmission->m_nDriveType)
+            {
+            case 'R':
+                if (i == 1 || i == 3)
+                    fRatio =
+                        GetVehicleDriveWheelSkidValue(VehicleParams.pVehicle, pWheelState[i], fGasPedalAudioRevs,
+                                                      VehicleParams.pTransmission, VehicleParams.fSpeed);
+                else
+                    fRatio = GetVehicleNonDriveWheelSkidValue(VehicleParams.pVehicle, pWheelState[i],
+                                                              VehicleParams.pTransmission, VehicleParams.fSpeed);
+                break;
+            case 'F':
+                if (i == 0 || i == 2)
+                    fRatio =
+                        GetVehicleDriveWheelSkidValue(VehicleParams.pVehicle, pWheelState[i], fGasPedalAudioRevs,
+                                                      VehicleParams.pTransmission, VehicleParams.fSpeed);
+                else
+                    fRatio = GetVehicleNonDriveWheelSkidValue(VehicleParams.pVehicle, pWheelState[i],
+                                                              VehicleParams.pTransmission, VehicleParams.fSpeed);
+                break;
+            case '4':
+                fRatio = GetVehicleDriveWheelSkidValue(VehicleParams.pVehicle, pWheelState[i], fGasPedalAudioRevs,
+                                                       VehicleParams.pTransmission, VehicleParams.fSpeed);
+                break;
+            }
+
+            fMaxRatio += fRatio;
+        }
+
+        if (fMaxRatio > 0.0f)
+        {
+            if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
+            {
+                SurfaceSoundID = 0;  // SND_GENRL_VEHICLE_GEN_BIKE_SKID_A
+                Frequency = fMaxRatio * AE_CAR_SKID_BIKE_FREQ_RANGE + AE_CAR_SKID_BIKE_BASE_FREQ;
+                VolumeAdjustment = AE_BMX_SKID_VOLUME_ADJUSTMENT;
+            }
+            else
+            {
+                if (g_surfaceInfos.IsAudioGrass(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
+                    g_surfaceInfos.IsAudioLongGrass(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn))
+                {
+                    SurfaceSoundID = 6;  // SND_GENRL_VEHICLE_GEN_GRASS_SKID_A
+                    Frequency = fMaxRatio * AE_CAR_SKID_GRASS_FREQ_RANGE + AE_CAR_SKID_GRASS_BASE_FREQ;
+                    VolumeAdjustment = -12.0f;
+                }
+                else if (g_surfaceInfos.IsAudioGravel(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
+                         g_surfaceInfos.IsAudioSand(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
+                         g_surfaceInfos.IsAudioWater(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn))
+                {
+                    SurfaceSoundID = 8;  // SND_GENRL_VEHICLE_GEN_GRAVEL_SKID_A
+                    Frequency = fMaxRatio * AE_CAR_SKID_GRAVEL_FREQ_RANGE + AE_CAR_SKID_GRAVEL_BASE_FREQ;
+                    VolumeAdjustment = -9.0f;
+                }
+                else
+                {
+                    SurfaceSoundID = 24;  // SND_GENRL_VEHICLE_GEN_TARSKIDTWIN1
+                    Frequency = fMaxRatio * AE_CAR_SKID_FREQ_RANGE + AE_CAR_SKID_BASE_FREQ;
+                    if (m_VehicleAudioSetting.VehicleAudioType == AE_BIKE)
+                        Frequency *= 1.2f;
+                }
+
+                if (m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_PLANE ||
+                    m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_HELICOPTOR)
+                    VolumeAdjustment = AE_AIRCRAFT_SKID_VOLUME_ADJUSTMENT + VolumeAdjustment;
+            }
+        }
+    }
+
+    fMaxRatio = fMaxRatio / TotalWheels;
+
+    if (fMaxRatio > 0.00001f)
+    {
+        Volume = CAEAudioUtility::AudioLog10(fMaxRatio) * 20.0f;
+        VolumeAdjustment += AE_CAR_SKID_MAX_VOL;
+        Volume = VolumeAdjustment + Volume;
+        if (Volume < -100.0f)
+        {
+            SurfaceSoundID = -1;
+            Volume = -100.0f;
+        }
+    }
+    else
+    {
+        SurfaceSoundID = -1;
+        Volume = -100.0f;
+    }
+
+    PlaySkidSound(SurfaceSoundID, Frequency, Volume);
 }
