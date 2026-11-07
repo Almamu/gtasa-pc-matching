@@ -326,11 +326,25 @@ public:
     static jump_table_entry SwitchJumpTable[75];
     static bool IsPlayerOnAMission();
     static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 BrainIndex);
+    static int32 AddScriptEffectSystem(FxSystem_c *pNewFXSystem);
+    static void RemoveScriptEffectSystem(int32 ScriptEffectSystemIndex);
+    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
+                                      float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
+                                      float NewSourceRadius);
+    static void RemoveScriptSearchLight(int32 ScriptSearchLightIndex);
     static Bool8 IsPointWithinSearchLight(CVector &Position, Int32 ActualSearchlightIndex);
     static Bool8 IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck);
     static Bool8 IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex);
+    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
+                                                float Y2, float Z2, float Speed);
+    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
+                                        float Speed);
+    static void MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed);
     static void ProcessAllSearchLights();
     static void RenderAllSearchLights();
+    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject *pBaseObject,
+                                                     CObject *pHousingObject, CObject *pBulbObject, float OffsetX,
+                                                     float OffsetY, float OffsetZ);
     static int32 AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY, float PointAtZ,
                                      float Size, int32 CheckpointType);
     static void RemoveScriptCheckpoint(int32 ScriptCheckpointIndex);
