@@ -34,6 +34,13 @@ public:
     static float m_BrightnessAddedToAmbientRed;
     static float m_BrightnessAddedToAmbientGreen;
     static float m_BrightnessAddedToAmbientBlue;
+    static int32 m_CurrentStoredValue;
+    static float m_fShadowFrontX[16];
+    static float m_fShadowFrontY[16];
+    static float m_fShadowSideX[16];
+    static float m_fShadowSideY[16];
+    static float m_fShadowDisplacementX[16];
+    static float m_fShadowDisplacementY[16];
 
     static float GetAmbientRed();
     static float GetAmbientGreen();

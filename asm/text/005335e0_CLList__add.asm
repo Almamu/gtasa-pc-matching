@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN18CPtrNodeSingleLinknwEj:near
-public _CLList__add
+public _ZN18CPtrListSingleLink3AddEPv
 public loc_533602
 .text segment byte public use32 'CODE'
-_CLList__add:
+_ZN18CPtrListSingleLink3AddEPv:
 push esi
 push 8
 mov esi, ecx

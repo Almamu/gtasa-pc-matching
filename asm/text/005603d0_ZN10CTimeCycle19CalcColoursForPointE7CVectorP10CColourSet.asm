@@ -31,9 +31,9 @@ extern _ZN8CWeather14OldWeatherTypeE:byte
 extern _ZN8CWeather14UnderWaternessE:byte
 extern _ZN8CWeather18InterpolationValueE:byte
 extern __ftol2:near
-extern a7:byte
-extern a8:byte
-extern a9:byte
+extern _ZN10CTimeCycle14m_fShadowSideYE:byte
+extern _ZN10CTimeCycle22m_fShadowDisplacementXE:byte
+extern _ZN10CTimeCycle22m_fShadowDisplacementYE:byte
 extern fOne:byte
 extern fZero:byte
 extern g_blendDist_:byte
@@ -1276,11 +1276,11 @@ fild dword ptr [esp + 014h]
 fmul dword ptr ds:[unk_859a3c]
 fstp dword ptr [esi + 014h]
 mov eax, dword ptr ds:[_ZN10CTimeCycle20m_CurrentStoredValueE]
-lea ecx, [eax*4 + a9]
+lea ecx, [eax*4 + _ZN10CTimeCycle22m_fShadowDisplacementYE]
 push ecx
-lea edx, [eax*4 + a8]
+lea edx, [eax*4 + _ZN10CTimeCycle22m_fShadowDisplacementXE]
 push edx
-lea ecx, [eax*4 + a7]
+lea ecx, [eax*4 + _ZN10CTimeCycle14m_fShadowSideYE]
 push ecx
 lea edx, [eax*4 + unk_b79f10]
 push edx

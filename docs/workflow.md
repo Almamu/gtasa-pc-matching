@@ -30,7 +30,12 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
    pull request into `main`, the only merge the repository allows. So stop at the open pull request, and open it as a draft if
    it isn't finished. `verify` runs `main`'s tools and workflows whatever a pull request does to them, so anything that changes
    more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/` needs reviewing and testing by hand as well
-   ([Pipelines](#pipelines)). If it conflicts with `main`, merge `main` into the branch and push, which runs `verify` again.
+   ([Pipelines](#pipelines)).
+
+   Getting a pull request in is the maintainer's job too, conflicts included. Once it's open and `verify` has passed, you're
+   done: don't keep it up to date with `main` or watch it, as the maintainer merges `main` into the branch, with new commits,
+   whenever it's needed. They'll only comment if they need something only you can answer. If `verify` fails on your own changes
+   while you're still on it, fix that with new commits.
 
    A branch stacked on a squashed one has to be rebased onto `main`, as it still carries commits that are already there.
 
@@ -86,7 +91,7 @@ stops matching reports nothing, and decompilati.onl only imports successful runs
 `tools/ci-pr-files.py` takes as data, so anything else a pull request changes isn't what's being checked: changes to `tools/`
 or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request merged into `main`, as that's what would land, so a branch that's behind doesn't need updating unless it
 conflicts. `report` on `main` is what catches two that only break together, as they're each tested without the other.
-A run that fails at checkout with a `404` means the pull request conflicts with `main`, as there's no merge to test: merge `main` into it.
+A run that fails at checkout with a `404` means the pull request conflicts with `main`, as there's no merge to test, and the maintainer merges `main` into it.
 
 Three builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
 for a while with nothing wrong. `report` has a slot of its own besides, and `actions-runner-5` to itself through the `report` label, as the others have `verify`: on
