@@ -3,16 +3,21 @@
 
 #include "../Core/dma.h"
 
+class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
+struct RpClump;
 
 enum AssocGroupId
 {
+    ANIM_STD_PED,
 };
 
 // From Android's list, where these come after 351 others
 enum AnimationId
 {
+    ANIM_STD_IDLE = 3,
+    ANIM_STD_PHONE_TALK = 147,
     ANIM_VEH_ALIGN_LHS = 351,
     ANIM_VEH_ALIGN_RHS,
     ANIM_VEH_ALIGNHI_LHS,
@@ -75,6 +80,8 @@ public:
     static void AddAnimBlockRef(int32 index);
     static void RemoveAnimBlockRef(int32 index);
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);
+    static CAnimBlendAssociation *BlendAnimation(RpClump *pClump, AssocGroupId groupId, AnimationId animId,
+                                                 float fBlendDelta);
     static void UncompressAnimation(CAnimBlendHierarchy *pAnim);
     static void RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim);
 };

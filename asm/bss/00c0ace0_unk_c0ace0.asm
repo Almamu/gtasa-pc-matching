@@ -159,7 +159,7 @@ public unk_c0f240
 public unk_c0f26e
 public unk_c0f358
 public _ZN11CPopulation30m_bDontCreateRandomGangMembersE
-public GangsControlTheStreets
+public _ZN11CPopulation30m_bOnlyCreateRandomGangMembersE
 public _ZN11CPopulation23m_bDontCreateRandomCopsE
 public unk_c0fcb5
 public _ZN11CPopulation16bInPoliceStationE
@@ -495,7 +495,7 @@ unk_c0f358:
 db 2394 dup (?)
 _ZN11CPopulation30m_bDontCreateRandomGangMembersE:
 db 1 dup (?)
-GangsControlTheStreets:
+_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE:
 db 1 dup (?)
 _ZN11CPopulation23m_bDontCreateRandomCopsE:
 db 1 dup (?)

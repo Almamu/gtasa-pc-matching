@@ -61,3 +61,14 @@ inline RpHAnimHierarchy *GETANIMHIERARCHYFROMSKINCLUMP(RpClump *pClump)
 {
     return GetAnimHierarchyFromSkinClump(pClump);
 }
+
+inline bool IsClumpSkinned(RpClump *pClump)
+{
+    RpAtomic *pAtomic = GetFirstAtomic(pClump);
+    if (pAtomic)
+    {
+        RpSkin *pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
+        return pSkin != NULL;
+    }
+    return false;
+}
