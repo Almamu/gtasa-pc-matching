@@ -3,6 +3,7 @@
 #include "Debug.h"
 #include "Dummy.h"
 #include "Entity.h"
+#include "Fire.h"
 #include "Physical.h"
 #include "Pools.h"
 #include "player.h"
@@ -22,6 +23,7 @@
 #include "../Event/Events.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
+#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/copped.h"
@@ -36,6 +38,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/ProjectileInfo.h"
+#include "../Weapons/Weapon.h"
 
 bool8 CWorld::bDoingCarCollisions;
 bool8 CWorld::bNoMoreCollisionTorque;
@@ -1835,6 +1838,201 @@ void CWorld::CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY)
                                                   BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
             CallOffChaseForAreaSectorListPeds(rsector.GetOverlapPedPtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX,
                                               BiggerMinY, BiggerMaxX, BiggerMaxY);
+        }
+    }
+}
+
+void CWorld::CastShadow(float xmin, float ymin, float xmax, float ymax)
+{
+    int32 nLeft = MAX((int32)CMaths::Floor(xmin / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((int32)CMaths::Floor(ymin / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((int32)CMaths::Floor(xmax / 50.0f + 60.0f), 120);
+    int32 nTop = MIN((int32)CMaths::Floor(ymax / 50.0f + 60.0f), 120);
+
+    AdvanceCurrentScanCode();
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CSector &sector = GetSector(x, y);
+
+            CastShadowSectorList(sector.GetOverlapBuildingPtrList(), xmin, ymin, xmax, ymax);
+        }
+    }
+}
+
+void CWorld::ProcessAttachedEntities()
+{
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+
+        if (pVehicle && pVehicle->m_pAttachToEntity)
+        {
+            pVehicle->m_pNOCollisionVehicle = pVehicle->m_pAttachToEntity;
+            pVehicle->PositionAttachedEntity();
+            pVehicle->UpdateRwMatrix();
+            pVehicle->UpdateRwFrame();
+        }
+    }
+
+    CObjectPool &ObjPool = CPools::GetObjectPool();
+    CObject *pObject;
+    i = ObjPool.GetSize();
+    while (i--)
+    {
+        pObject = ObjPool.GetSlot(i);
+
+        if (pObject && pObject->m_pAttachToEntity)
+        {
+            // Out of the world while it moves, to land in the lists of the sectors it ends up in
+            Remove(pObject);
+
+            pObject->PositionAttachedEntity();
+            pObject->UpdateRwMatrix();
+            pObject->UpdateRwFrame();
+
+            Add(pObject);
+        }
+    }
+}
+
+void CWorld::RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity)
+{
+    CPedPool &PedPool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = PedPool.GetSize();
+    while (i--)
+    {
+        pPed = PedPool.GetSlot(i);
+
+        if (pPed && pPed != pToBeDeletedEntity)
+        {
+            pPed->RemoveRefsToEntity(pToBeDeletedEntity);
+
+            if (pPed->m_pGroundPhysical == pToBeDeletedEntity)
+                pPed->m_pGroundPhysical = NULL;
+        }
+    }
+
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+
+        if (pVehicle && pVehicle != pToBeDeletedEntity)
+        {
+            pVehicle->RemoveRefsToEntity(pToBeDeletedEntity);
+            pVehicle->RemoveRefsToVehicle(pToBeDeletedEntity);
+        }
+    }
+
+    CObjectPool &ObjPool = CPools::GetObjectPool();
+    CObject *pObject;
+    i = ObjPool.GetSize();
+    while (i--)
+    {
+        pObject = ObjPool.GetSlot(i);
+
+        if (pObject && pObject != pToBeDeletedEntity)
+        {
+            pObject->RemoveRefsToEntity(pToBeDeletedEntity);
+        }
+    }
+}
+
+void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+
+        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire &&
+            !pPed->m_nPhysicalFlags.bNotDamagedByFlames)
+        {
+            if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f)
+            {
+                float RadiusMultiplier = 1.0f;
+                if (pPed == pCulprit)
+                    RadiusMultiplier = 0.5f;
+
+                if (ABS(pPed->GetPosition().x - CenterX) < Radius * RadiusMultiplier &&
+                    ABS(pPed->GetPosition().y - CenterY) < Radius * RadiusMultiplier)
+                {
+                    if (!pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer || !pCulprit ||
+                        (pCulprit->GetIsTypePed() && ((CPed *)pCulprit)->IsPlayer()))
+                    {
+                        gFireManager.StartFire(pPed, pCulprit, 0.8f, true, 7000, 2);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+
+        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire &&
+            !pPed->m_nPhysicalFlags.bNotDamagedByFlames && pPed->GetCharCreatedBy() != MISSION_CHAR)
+        {
+            if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f && ABS(pPed->GetPosition().x - CenterX) < Radius &&
+                ABS(pPed->GetPosition().y - CenterY) < Radius)
+            {
+                int32 dir = pPed->GetLocalDirection(CVector2D(pPed->GetPosition() - CVector(CenterX, CenterY, CenterZ)));
+                CWeapon::GenerateDamageEvent(pPed, pCulprit, WEAPONTYPE_TEARGAS, 1, PED_SPHERE_CHEST, dir);
+            }
+        }
+    }
+}
+
+void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+
+        if (pVehicle && pVehicle->GetStatus() != STATUS_WRECKED && !pVehicle->m_pFire &&
+            !pVehicle->m_nPhysicalFlags.bNotDamagedByFlames)
+        {
+            if (ABS(pVehicle->GetPosition().z - CenterZ) < 5.0f && ABS(pVehicle->GetPosition().x - CenterX) < Radius &&
+                ABS(pVehicle->GetPosition().y - CenterY) < Radius)
+            {
+                gFireManager.StartFire(pVehicle, pCulprit, 0.8f, true, 7000, 100);
+            }
+        }
+    }
+}
+
+void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+{
+    CVector pos(CenterX, CenterY, CenterZ);
+
+    CEntity *colEntity = TestSphereAgainstWorld(pos, Radius, NULL, true, false, false, true, false, false);
+
+    if (colEntity)
+    {
+        if (gFireManager.GetNumFiresInRange(&pos, 2.0f) == 0)
+        {
+            gFireManager.StartFire(pos, 0.8f, true, NULL, 7000, 100, true);
         }
     }
 }

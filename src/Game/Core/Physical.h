@@ -139,4 +139,6 @@ public:
                                  float &fImpulseMagnitude);
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
                               CVector &vecSpeed);
+    void RemoveRefsToEntity(CEntity *pEntity);
+    void PositionAttachedEntity();
 };

@@ -157,6 +157,7 @@ public:
                                           bool bPeds, bool bObjects, bool bDummies);
     static void ProcessPedsAfterPreRender();
     static void Remove(CEntity *pEntity);
+    static void SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
@@ -181,6 +182,8 @@ public:
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
     static void CastShadowSectorList(CPtrList &list, float xmin, float ymin, float xmax, float ymax);
     static void ProcessForAnimViewer();
+    static void CastShadow(float xmin, float ymin, float xmax, float ymax);
+    static void ProcessAttachedEntities();
     static void RemoveStaticObjects();
     static void TestForBuildingsOnTopOfEachOther(CPtrList &list);
     static void TestForUnusedModels(CPtrList &list, int32 *modelCounts);
