@@ -1,4 +1,8 @@
 label,base,offset
+_?CloseFile@CGenericGameStorage@@CA_NXZ,__placed_f5d0e30,0
+_?OpenFileForReading@CGenericGameStorage@@CA_NPADI@Z,__placed_f5d0d20,0
+_?OpenFileForWriting@CGenericGameStorage@@CA_NXZ,__placed_f5d0dd0,0
+_?SaveWorkBuffer@CGenericGameStorage@@CA_N_N@Z,__placed_f5d0f80,0
 _Z16MakeSaveNameSavePc,__placed_f5d0e70,0
 _ZN19CGenericGameStorage11GenericLoadERb,__placed_f5d17b0,0
 _ZN19CGenericGameStorage11GenericSaveEi,__placed_f5d13e0,0
@@ -15,6 +19,7 @@ _ZN19CGenericGameStorage20SaveDataToWorkBufferEPvi,__placed_f5d1270,0
 _ZN19CGenericGameStorage23GetCurrentVersionNumberEv,__placed_f5d0f50,0
 _ZN19CGenericGameStorage23_LoadDataFromWorkBufferEPvi,__placed_f5d1300,0
 _ZN19CGenericGameStorage9CloseFileEv,__placed_f5d0e30,0
+_sub_5D08A0,__placed_f5d08a0,0
 loc_5d08da,__placed_f5d08c0,26
 loc_5d090b,__placed_f5d08c0,75
 loc_5d0923,__placed_f5d08c0,99

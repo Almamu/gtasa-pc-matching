@@ -1,3 +1,4 @@
+#include <new>
 #include "GenericGameStorage.h"
 #include "pcsave.h"
 #include "../Audio/AERadioTrackManager.h"
