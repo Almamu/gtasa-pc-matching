@@ -8359,7 +8359,7 @@ address,size,name,unit
 5d00c0,80,jpeg_has_multiple_scans_D3DX__YGHPAUjpeg_decompress_struct,Libraries/libjpeg
 5d0110,192,Z22jpeg_finish_decompressP22jpeg_decompress_struct,Libraries/libjpeg
 5d01d0,112,Z16jpeg_read_headerP22jpeg_decompress_structh,Libraries/libjpeg
-5d0240,16,Z10InitSourceP22jpeg_decompress_struct,Game/jpeg/jpeg.cpp
+5d0240,16,Z10InitSourceP22jpeg_decompress_struct,Libraries/libjpeg
 5d0250,16,Z10TermSourceP22jpeg_decompress_struct,Game/jpeg/jpeg.cpp
 5d0260,32,Z21BufferInitDestinationP20jpeg_compress_struct,Game/jpeg/jpeg.cpp
 5d0280,80,Z23BufferEmptyOutputBufferP20jpeg_compress_struct,Game/jpeg/jpeg.cpp
