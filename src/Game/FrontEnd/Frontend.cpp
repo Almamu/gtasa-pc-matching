@@ -2,23 +2,52 @@
 #include "Menus.h"
 #include "../Audio/AEAudioUtility.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Control/cheat.h"
 #include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/Pad.h"
+#include "../Core/Renderer.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
+#include "../Core/localisation.h"
+#include "../Effects/fx.h"
+#include "../Maths/Maths.h"
+#include "Radar.h"
+#include "hud.h"
+#include "hud_colour.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../SaveLoad/pcsave.h"
+#include "../Text/text.h"
+#include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include <string.h>
 
 // defined in Game.cpp (PC only: no names)
 void sub_7305e0(int32);
 void sub_730740(int32);
+
+// PC only, not in Android: the names are the asm's labels
+class CGamma
+{
+public:
+    void setGamma(float fGamma, bool bApply);
+};
+extern CGamma gamma;
+extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
+// in Radar.cpp's range, likely Android's CRadar::SetMapCentreToPlayerCoords
+void sub_585b20();
+
+#define strcasecmp _stricmp
+
+// Android's MIN_HORIZONTAL_ACCEL is a constant (Camera.h): PC works it out when the game starts
+// (MAX_HORIZ_MOUSE_ACCEL / 16, at 0x84ed80), so it's a global here
+extern float MIN_HORIZONTAL_ACCEL;
 
 // the sprites' texture and mask names (0x8cdf28)
 extern char *FrontEndFilenames[SPRITEI_MAX_NUM][2];
@@ -145,6 +174,73 @@ void CMenuManager::SwapTexturesRound(bool8 loadMap)
     CStreaming::IHaveUsedStreamingMemory();
 }
 
+void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
+{
+    if (bFrontEnd_ReloadObrTxtGxt)
+    {
+        bFrontEnd_ReloadObrTxtGxt = false;
+        CTimer::Stop();
+        char MissionTextToReload[8];
+        TheText.GetNameOfLoadedMissionText(MissionTextToReload);
+        if (CGame::bMissionPackGame > 0)
+            TheText.Load(true);
+        else
+            TheText.Load(false);
+        if (MissionTextToReload[0])
+            TheText.LoadMissionText(MissionTextToReload);
+        CTimer::Update();
+
+        if (m_SystemLanguage != LANGUAGE_FRENCH && m_SystemLanguage != LANGUAGE_GERMAN)
+        {
+            switch (m_PrefsLanguage)
+            {
+            case LANGUAGE_ENGLISH:
+                CLocalisation::SetNormalGame();
+                break;
+            case LANGUAGE_FRENCH:
+                CLocalisation::SetFrenchGame();
+                break;
+            case LANGUAGE_GERMAN:
+                CLocalisation::SetNormalGame();
+                break;
+            case LANGUAGE_ITALIAN:
+                CLocalisation::SetNormalGame();
+                break;
+            case LANGUAGE_SPANISH:
+                CLocalisation::SetNormalGame();
+                break;
+            }
+        }
+        if (m_SystemLanguage == LANGUAGE_FRENCH)
+            CLocalisation::SetFrenchGame();
+        if (ReInitControls)
+            ControlsManager.ReinitControls();
+    }
+}
+
+void CMenuManager::DoSettingsBeforeStartingAGame()
+{
+    for (int32 i = 0; i < 14; i++)
+        CStats::FavoriteRadioStationList[i] = 0;
+    if (m_field5c)
+        AudioEngine.Reset();
+    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(1, 13);
+    m_field32 = true;
+    m_WantsToRestartGame = true;
+    if (m_field2c)
+    {
+        CRadar::ClearBlip(m_field2c);
+        m_field2c = 0;
+    }
+    CStats::UpdateRespectStat(true);
+    CCheat::m_bHasPlayerCheated = false;
+    CHud::SetZoneName(NULL, true);
+    TheCamera.SetFadeColour(0, 0, 0);
+    TheCamera.Fade(0.0f, 0);
+    TheCamera.ProcessFade();
+    TheCamera.Fade(2.0f, 1);
+}
+
 float CMenuManager::StretchX(float x)
 {
     if (RsGlobal.screenWidth == 640)
@@ -159,6 +255,131 @@ float CMenuManager::StretchY(float y)
         return y;
     else
         return RsGlobal.screenHeight * y / 448.0f;
+}
+
+void CMenuManager::CheckSliderMovement(int8 LeftRight)
+{
+    switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+    {
+    case MENUOPT_SLIDER_BRIGHTNESS:
+        m_field3c += LeftRight * 24.19f;
+        m_field3c = MAX(0, m_field3c);
+        m_field3c = MIN(m_field3c, 384.0f);
+        gamma.setGamma(m_field3c / 512.0f, false);
+        SaveSettings();
+        break;
+    case MENUOPT_SLIDER_MUSICVOLUME:
+        m_PrefsMusicVolume += LeftRight * 4;
+        m_PrefsMusicVolume = MAX(0, m_PrefsMusicVolume);
+        m_PrefsMusicVolume = MIN(m_PrefsMusicVolume, 64);
+        AudioEngine.SetMusicMasterVolume(m_PrefsMusicVolume);
+        SaveSettings();
+        break;
+    case MENUOPT_SLIDER_SFXVOLUME:
+        m_PrefsSfxVolume += LeftRight * 4;
+        m_PrefsSfxVolume = MAX(0, m_PrefsSfxVolume);
+        m_PrefsSfxVolume = MIN(m_PrefsSfxVolume, 64);
+        AudioEngine.SetEffectsMasterVolume(m_PrefsSfxVolume);
+        SaveSettings();
+        break;
+    case MENUOPT_SLIDER_LOD:
+        if (LeftRight > 0)
+            m_PrefsLOD += (1.8f - 0.925f) / 16.0f;
+        else
+            m_PrefsLOD -= (1.8f - 0.925f) / 16.0f;
+        if (m_PrefsLOD > 1.8f)
+            m_PrefsLOD = 1.8f;
+        if (m_PrefsLOD < 0.925f)
+            m_PrefsLOD = 0.925f;
+        CRenderer::SetLodDistanceScale(m_PrefsLOD);
+        SaveSettings();
+        break;
+    case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+        CCamera::m_fMouseAccelHorzntl += LeftRight * MAX_HORIZ_MOUSE_ACCEL / 15.0f;
+        CCamera::m_fMouseAccelHorzntl = MAX(MIN_HORIZONTAL_ACCEL, CCamera::m_fMouseAccelHorzntl);
+        CCamera::m_fMouseAccelHorzntl = MIN(CCamera::m_fMouseAccelHorzntl, MAX_HORIZ_MOUSE_ACCEL);
+        SaveSettings();
+        break;
+    }
+}
+
+void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
+{
+    PreviousScreen = CurrentScreen;
+    DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_OK;
+    ResetHelperText();
+    if (CurrentScreen == SCR_DISPLAY)
+    {
+        m_PrefsAntiAliasingDisp = m_PrefsAntiAliasing;
+        m_PrefsResolutionDisp = m_PrefsResolution;
+    }
+
+    if (newCurrentScreen && newCurrentScreen != -2)
+    {
+        CurrentOption = 0;
+        CurrentScreen = newCurrentScreen;
+    }
+
+    if (newCurrentScreen == -2)
+    {
+        if (m_MainMenu)
+        {
+            switch (CurrentScreen)
+            {
+            case SCR_GAME:
+                CurrentOption = 0;
+                break;
+            case SCR_OPTIONS:
+                CurrentOption = 1;
+                break;
+            case SCR_QUIT:
+                CurrentOption = 2;
+                break;
+            default:
+                CurrentOption = aScreens[CurrentScreen].m_nParentOption;
+                break;
+            }
+        }
+        else
+            CurrentOption = aScreens[CurrentScreen].m_nParentOption;
+        CurrentScreen = aScreens[CurrentScreen].m_nParentScreen;
+    }
+    else if (!newCurrentScreen)
+    {
+        CurrentScreen = aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTargetMenu;
+        CurrentOption = 0;
+    }
+
+    if (CurrentScreen == SCR_SAVEGAMELIST)
+        CurrentOption = 9;
+
+    if (PreviousScreen == SCR_AUDIO)
+    {
+        AudioEngine.StopRadio(NULL, false);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+    }
+    if (CurrentScreen == SCR_AUDIO)
+        AudioEngine.StartRadio(m_PrefsRadioStation, 0);
+
+    if (m_MainMenu)
+    {
+        switch (CurrentScreen)
+        {
+        case SCR_NEWGAME:
+            CGame::bMissionPackGame = 0;
+            DoSettingsBeforeStartingAGame();
+            m_field32 = true;
+            break;
+        case SCR_LOADMISSION:
+            CGame::bMissionPackGame = CurrentSelectedMissionPack;
+            DoSettingsBeforeStartingAGame();
+            m_field32 = true;
+            break;
+        case SCR_SURETOLOAD:
+            CurrentScreen = SCR_LOAD_WARNING;
+            break;
+        }
+    }
 }
 
 bool8 CMenuManager::CheckFrontEndUpInput()
@@ -212,6 +433,70 @@ void CMenuManager::SetFrontEndRenderStates()
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 }
 
+void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
+{
+    switch (ScreenToDefault)
+    {
+    case SCR_AUDIO:
+        m_PrefsSfxVolume = 64;
+        m_PrefsMusicVolume = 64;
+        m_PrefsAudioOutputMode = 1;
+        m_PrefsUseBass = true;
+        m_PrefsAutoRetune = true;
+        m_PrefsAutoMediaScan = false;
+        m_PrefsPlayMode = 0;
+        AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
+        AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
+        AudioEngine.SetBassEnhanceOnOff(FrontEndMenuManager.m_PrefsUseBass);
+        AudioEngine.SetRadioAutoRetuneOnOff(FrontEndMenuManager.m_PrefsAutoRetune);
+        break;
+    case SCR_DISPLAY:
+    case SCR_DISPLAY_ADVANCED:
+        g_fx.SetFxQuality(FX_QUALITY_HIGH);
+        m_field3c = 256;
+        gamma.setGamma(0.5f, true);
+        m_PrefsLOD = 1.2f;
+        CRenderer::SetLodDistanceScale(m_PrefsLOD);
+        m_PrefsFrameLimiter = true;
+        m_field21 = true;
+        m_PrefsSavePhotosToGallery = true;
+        m_PrefsMipMap = true;
+        m_PrefsAntiAliasing = 1;
+        m_PrefsAntiAliasingDisp = 1;
+        m_PrefsUseWideScreen = false;
+        m_field4a = false;
+        m_field24 = 0;
+        m_PrefsResolutionDisp = m_PrefsResolution;
+        for (int32 i = 0; i < 5; i++)
+            m_field45[i] = true;
+        m_PrefsShowSubtitles = false;
+        break;
+    case SCR_CONTROLLER_CONFIG_PC:
+        m_ControlMethod = 0;
+        MousePointerStateHelper.m_bUpAndDownInverted = false;
+        CVehicle::m_bEnableMouseSteering = false;
+        CCamera::m_fMouseAccelHorzntl = 0.0025f;
+        CCamera::m_bUseMouse3rdPerson = true;
+        CVehicle::m_bEnableMouseFlying = true;
+        m_PrefsJoyLeftXInvert = false;
+        m_PrefsJoyLeftYInvert = false;
+        m_PrefsJoyRightXInvert = false;
+        m_PrefsJoyRightYInvert = false;
+        m_PrefsJoyLeftAxisInvert = false;
+        m_PrefsJoyRightAxisInvert = false;
+        break;
+    }
+}
+
+// Android's CalculateMapLimits (MobileMenuMap.cpp), there a function of its own without the widescreen test
+void CMenuManager::CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight)
+{
+    *pTop = MAP_OFFSET_Y - NEW_MAP_SCALE;
+    *pBottom = NEW_MAP_SCALE + MAP_OFFSET_Y;
+    *pLeft = MAP_OFFSET_X - NEW_MAP_SCALE;
+    *pRight = NEW_MAP_SCALE + MAP_OFFSET_X;
+}
+
 bool8 CMenuManager::HasLanguageChanged()
 {
     if (m_previousLanguage != m_PrefsLanguage)
@@ -220,6 +505,41 @@ bool8 CMenuManager::HasLanguageChanged()
         return true;
     }
     return false;
+}
+
+void CMenuManager::ProcessStreaming(bool8 bLoadAllModels)
+{
+    if (m_field5c && CurrentScreen == SCR_MAP && m_field78 && !m_field5a)
+    {
+        float SECTION_SCALE = NEW_MAP_SCALE / 6.0f;
+
+        float xxx = MAP_OFFSET_X - NEW_MAP_SCALE;
+        float yyy = MAP_OFFSET_Y - NEW_MAP_SCALE;
+
+        // stream in the map's sections (12x12) on screen or within three sections of it, and drop the others (as
+        // Android's Menu_MapUpdate, with PC's screen edges)
+        for (uint8 i = 0; i < 12; i++)
+        {
+            for (uint8 j = 0; j < 12; j++)
+            {
+                if (xxx + i * SECTION_SCALE > 60.0f - SECTION_SCALE * 3.0f &&
+                    yyy + j * SECTION_SCALE > 60.0f - SECTION_SCALE * 3.0f &&
+                    xxx + (i + 1) * SECTION_SCALE < 580.0f + SECTION_SCALE * 3.0f &&
+                    yyy + (j + 1) * SECTION_SCALE < 388.0f + SECTION_SCALE * 3.0f)
+                    CRadar::RequestMapSection(i, j);
+                else
+                    CRadar::RemoveMapSection(i, j);
+            }
+        }
+
+        if (!bLoadAllModels)
+            CStreaming::LoadRequestedModels();
+        else
+        {
+            CStreaming::LoadAllRequestedModels(false);
+            m_field5b = false;
+        }
+    }
 }
 
 uint8 CMenuManager::GetNumberOfMenuOptions()
@@ -245,6 +565,185 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
         return num_options;
     }
     return 2;
+}
+
+void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
+                              uint8 background)
+{
+    float pos;
+
+    if (background)
+        CSprite2d::DrawRect(Rectangle, colour);
+    if (Header && Header[0])
+    {
+        CFont::SetWrapx(Rectangle.right);
+        CFont::SetColor(CRGBA(225 - FadedAmount, 225 - FadedAmount, 225 - FadedAmount, 255));
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+        CFont::SetEdge(2);
+        CFont::SetOrientation(FO_LEFT);
+        CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+        CFont::SetScaleLang(RsGlobal.screenWidth / 640.0f, 1.4f * (RsGlobal.screenHeight / 448.0f));
+        if (Rectangle.bottom < Rectangle.top)
+            pos = Rectangle.bottom;
+        else
+            pos = Rectangle.top;
+        CFont::PrintString(Rectangle.left + 10.0f * (RsGlobal.screenWidth / 640.0f),
+                           pos - 16.0f * (RsGlobal.screenHeight / 448.0f), TheText.Get(Header));
+    }
+}
+
+void CMenuManager::SmallMessageScreen(const char *pMsg)
+{
+    CFont::SetBackground(false, false);
+    CFont::SetProportional(true);
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    CFont::SetCentreSize(430.0f * (RsGlobal.screenWidth / 640.0f));
+    CFont::SetOrientation(FO_CENTRE);
+    CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+    CFont::SetDropShadowPosition(0);
+    CFont::SetScale(StretchX(0.56f), StretchY(1.0f));
+    DrawWindow(CRect(StretchX(95.0f), StretchY(125.0f), RsGlobal.screenWidth - StretchX(95.0f),
+                     RsGlobal.screenHeight - StretchY(165.0f)),
+               NULL, 0, CRGBA(0, 0, 0, 255), 0, true);
+
+    Int32 num_lines = CFont::GetNumberLines(StretchX(320.0f), StretchY(135.0f), TheText.Get(pMsg));
+    Int32 y_position;
+    if (num_lines > 1)
+        y_position = StretchY(200.0f) - num_lines * StretchY(9.0f);
+    else
+        y_position = StretchY(190.0f);
+
+    char *pMessageString = TheText.Get(pMsg);
+    if (!TheText.IsBasicTextLoaded())
+    {
+        if (strcasecmp("NOCD", pMsg) || strcasecmp("OPENCD", pMsg) || strcasecmp("WRONGCD", pMsg) ||
+            strcasecmp("CDERROR", pMsg))
+            AsciiToGxtChar(TheText.GetLoadedCDErrorText(), pMessageString);
+    }
+    CFont::PrintString(StretchX(320.0f), y_position, pMessageString);
+}
+
+CMenuManager::CMenuManager()
+{
+    CurrentPadInUse = 0;
+    m_field1ade = false;
+    m_DeleteAllNextDefine = false;
+    m_DeleteAllBoundControls = false;
+    m_PrefsSubSystem = 0;
+    SetDefaultPreferences(SCR_DISPLAY_ADVANCED);
+    SetDefaultPreferences(SCR_CONTROLLER_CONFIG_PC);
+    m_fieldec = NULL;
+    pControlEdit = NULL;
+    m_field1ae8 = false;
+    m_field7c = 9;
+    m_PrefsLastUserTrackID = 0;
+    m_ControlMethod = 0;
+    CCamera::m_bUseMouse3rdPerson = true;
+    ListSelection = 0;
+    m_MainMenu = true;
+    MousePosX = WinMousePosX;
+    MousePosY = WinMousePosY;
+    oldMousePosX = 0;
+    oldMousePosY = 0;
+    DisplayTheMouse = false;
+    MouseInBounds = NO_SELECTION;
+    m_field2c = 0;
+    m_field34 = false;
+    SetDefaultPreferences(SCR_AUDIO);
+    SetDefaultPreferences(SCR_DISPLAY);
+    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(1, 13);
+    m_field5a = false;
+    m_field5b = false;
+    bFrontEnd_ReloadObrTxtGxt = false;
+    m_PrefsLanguage = LANGUAGE_ENGLISH;
+    m_field80 = 0;
+    m_previousLanguage = LANGUAGE_ENGLISH;
+    m_SystemLanguage = LANGUAGE_ENGLISH;
+    m_field31 = false;
+    m_field32 = false;
+    m_field33 = false;
+    m_field5c = false;
+    m_field5f = false;
+    WantsToLoad = false;
+    m_fieldf4 = false;
+    m_field4 = 150.0f;
+    m_field0 = true;
+    m_KeyPressedCode = -1;
+    m_field20 = true;
+    NEW_MAP_SCALE = 300.0f;
+    MAP_OFFSET_X = 320.0f;
+    MAP_OFFSET_Y = 224.0f;
+}
+
+void CMenuManager::Initialise()
+{
+    CurrentPadInUse = 0;
+    TimeToStopPadShaking = 0;
+    CurrentOption = 0;
+    m_field15f = 0;
+    if (m_field1ade)
+    {
+        RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
+        CSettings__SetCurrentVideoMode(m_PrefsResolution);
+        m_field1ade = false;
+    }
+    CentreMousePointer();
+    DisplayTheMouse = false;
+    m_field8 = 3;
+    NEW_MAP_SCALE = 1100.0f;
+
+    float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
+    CalculateMapLimits(&map_limit_top, &map_limit_bottom, &map_limit_left, &map_limit_right);
+    if (map_limit_left > 0.0f)
+        MAP_OFFSET_X -= map_limit_left;
+    if (map_limit_right < 640.0f)
+        MAP_OFFSET_X += 640.0f - map_limit_right;
+    if (map_limit_top > 0.0f)
+        MAP_OFFSET_Y -= map_limit_top;
+    if (map_limit_bottom < 448.0f)
+        MAP_OFFSET_Y += 448.0f - map_limit_bottom;
+    sub_585b20();
+
+    CPad::StopPadsShaking();
+    if (!m_fieldf4)
+    {
+        CurrentScreen = SCR_MAIN;
+        m_field78 = true;
+        oldMousePosX = 0;
+        oldMousePosY = 0;
+        DisplayTheMouse = false;
+    }
+    m_PrefsRadioStation = AudioEngine.GetCurrentRadioStationID();
+    m_field30 = -99;
+    CFileMgr::SetDir("");
+    PcSaveHelper.PopulateSlotInfo();
+    CTimer::StartUserPause();
+}
+
+void CMenuManager::UnloadTextures()
+{
+    int32 FrontEndTxdId;
+
+    if (!TexturesLoaded)
+        return;
+
+    SwapTexturesRound(false);
+    FrontEndTxdId = CTxdStore::FindTxdSlot("frontend1");
+    for (int32 Counter = SPRITEI_MENU_ARROW; Counter < SPRITEI_MENU_BACKGROUND2; Counter++)
+        FrontEndSprites[Counter].Delete();
+    CTxdStore::RemoveTxd(FrontEndTxdId);
+
+    FrontEndTxdId = CTxdStore::FindTxdSlot("frontend_pc");
+    for (int32 Counter = SPRITEI_MOUSE_POINTER; Counter < SPRITEI_MAX_NUM; Counter++)
+        FrontEndSprites[Counter].Delete();
+    CTxdStore::RemoveTxd(FrontEndTxdId);
+
+    FrontEndTxdId = CTxdStore::FindTxdSlot("frontend2");
+    for (int32 Counter = SPRITEI_MENU_BACKGROUND2; Counter < SPRITEI_MENU_BACKGROUND8_A; Counter++)
+        FrontEndSprites[Counter].Delete();
+    CTxdStore::RemoveTxd(FrontEndTxdId);
+
+    TexturesLoaded = false;
 }
 
 void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText)

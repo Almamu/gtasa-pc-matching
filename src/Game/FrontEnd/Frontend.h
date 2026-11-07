@@ -110,26 +110,30 @@ enum
 class CMenuManager
 {
 public:
-    uint8 _pad00[0x21];  // 0x00: not declared yet
+    bool8 m_field0;  // 0x00: the constructor sets it
+    uint8 _pad01[0x04 - 0x01];  // 0x01: not declared yet
+    float m_field4;  // 0x04: the constructor sets it to 150
+    uint8 m_field8;  // 0x08: Initialise sets it to 3, as Android's sets BriefDisplay
+    uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
+    bool8 m_field20;  // 0x20: the constructor sets it
     int8 m_field21;  // 0x21: saved with the settings
     uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
-    uint8 _pad28[0x30 - 0x28];  // 0x28: not declared yet
+    uint8 _pad28[0x2c - 0x28];  // 0x28: not declared yet
+    int32 m_field2c;  // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (Android's gMobileMenu.waypoint_blip)
     Int8 m_field30;  // 0x30: a CMenuSystem menu, -99 for none (SwitchMenuOnAndOff)
-    uint8 _pad31;  // 0x31: not declared yet
+    bool8 m_field31;  // 0x31
     bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
-    uint8 _pad34[0x38 - 0x34];  // 0x34: not declared yet
+    bool8 m_field34;  // 0x34
+    uint8 _pad35[0x38 - 0x35];  // 0x35: not declared yet
     RwInt32 m_KeyPressedCode;  // 0x38
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
                       // the gamma to it / 512
     float m_PrefsLOD;  // 0x40
     bool8 m_PrefsShowSubtitles;  // 0x44
-    bool8 m_field45;  // 0x45: CRadar::DisplayThisBlip's first legend group
-    bool8 m_field46;  // 0x46: its second
-    uint8 _pad47;  // 0x47: not declared yet
-    bool8 m_field48;  // 0x48: its third
-    uint8 _pad49;  // 0x49: not declared yet
+    bool8 m_field45[5];  // 0x45: CRadar::DisplayThisBlip's legend groups are 0, 1 and 3; SetDefaultPreferences sets
+                         // all five in a loop (one dword and one byte store)
     bool8 m_field4a;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
     bool8 m_PrefsFrameLimiter;  // 0x4c
@@ -147,7 +151,8 @@ public:
     bool8 m_field5b;  // 0x5b: what Process passes ProcessStreaming
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
-    uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
+    uint8 _pad5e;  // 0x5e: not declared yet
+    bool8 m_field5f;  // 0x5f
     bool8 WantsToLoad;  // 0x60
     uint8 _pad61[0x64 - 0x61];  // 0x61: not declared yet
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
@@ -155,7 +160,9 @@ public:
     float MAP_OFFSET_Y;  // 0x6c
     uint8 _pad70[0x78 - 0x70];  // 0x70: not declared yet
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
-    uint8 _pad79[0x84 - 0x79];  // 0x79: not declared yet
+    uint8 _pad79[0x7c - 0x79];  // 0x79: not declared yet
+    int32 m_field7c;  // 0x7c: the constructor sets it to 9
+    int32 m_field80;  // 0x80
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     int8 m_previousLanguage;  // 0x85
     uint8 _pad86[0x88 - 0x86];  // 0x86: not declared yet
@@ -199,8 +206,8 @@ public:
     bool8 TexturesLoaded;  // 0x15c
     Int8 CurrentScreen;  // 0x15d
     Int8 PreviousScreen;  // 0x15e
-    uint8 CurrentSelectedMissionPack;  // 0x15f
-    uint8 _pad160;  // 0x160: not declared yet
+    int8 m_field15f;  // 0x15f: the save slot chosen (Android's gMobileMenu.SelectedSlot)
+    uint8 CurrentSelectedMissionPack;  // 0x160
 
     struct MissionPackStruct
     {
@@ -232,6 +239,7 @@ public:
     bool8 CanBeDefined;  // 0x1b14
     bool8 JustExitedRedefine;  // 0x1b15
     int CurrentHelperMessage;  // 0x1b18
+    uint32 TimeToStopPadShaking;  // 0x1b1c
 
     CMenuManager();
     ~CMenuManager();

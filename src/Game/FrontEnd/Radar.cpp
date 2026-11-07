@@ -314,7 +314,7 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 54:
         case 55:
         case 63:
-            if (FrontEndMenuManager.m_field45 && force < 0)
+            if (FrontEndMenuManager.m_field45[0] && force < 0)
                 return true;
             if (force == 1)
                 return true;
@@ -345,13 +345,13 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 60:
         case 61:
         case 62:
-            if (FrontEndMenuManager.m_field46 && force < 0)
+            if (FrontEndMenuManager.m_field45[1] && force < 0)
                 return true;
             if (force == 3)
                 return true;
             break;
         default:
-            if (FrontEndMenuManager.m_field48 && force < 0)
+            if (FrontEndMenuManager.m_field45[3] && force < 0)
                 return true;
             if (force == 2)
                 return true;

@@ -10,6 +10,7 @@ public:
     static void GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle);
     static void SetMessage(char *pMessage);
     static void SetBigMessage(char *pMessage, UInt16 Row);
+    static void SetZoneName(char *pName, bool8 bQuick);
 
     static char m_BigMessage[7][128];
 };

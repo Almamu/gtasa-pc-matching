@@ -6,6 +6,7 @@ class CCheat
 {
 public:
     static bool8 m_aCheatsActive[111];
+    static bool8 m_bHasPlayerCheated;
 
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
     static bool IsPopulationCheatActive();

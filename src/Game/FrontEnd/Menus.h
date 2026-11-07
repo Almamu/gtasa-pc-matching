@@ -4,8 +4,8 @@
 
 #include "../Core/dma.h"
 
-// the menu screens, aScreens's indices. PC's follow Android's up to SCR_ERROR_LOAD_CORRUPT; after it PC has one
-// screen fewer before SCR_CONTROLLER_CONFIG_PC, so only the values Frontend_PC.cpp shows are given
+// the menu screens, aScreens's indices. PC's follow Android's up to SCR_ERROR_LOAD_CORRUPT; after it PC has no
+// SCR_GAMEOPT, so only the values Frontend.cpp and Frontend_PC.cpp show are given
 enum
 {
     SCR_STATS,
@@ -41,8 +41,10 @@ enum
     SCR_ERRORSAVE_PC,
     SCR_ERRORLOAD_PC,
     SCR_ERROR_LOAD_CORRUPT,
-    SCR_MAINMENU = 34,
-    SCR_CONTROLLER_CONFIG_PC = 36,
+    SCR_OPTIONS,
+    SCR_MAINMENU,
+    SCR_QUIT,
+    SCR_CONTROLLER_CONFIG_PC,
     SCR_CONTROLLER_REDEFINE = 38,
     SCR_CONTROLLER_MOUSESETTINGS,
     SCR_CONTROLLER_JOYPADSETTINGS,

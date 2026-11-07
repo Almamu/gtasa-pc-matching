@@ -147,6 +147,7 @@ public:
     Int8 MeleeAttackJustDown(bool b = false);
     static void Initialise();
     static void UpdatePads();
+    static void StopPadsShaking();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
