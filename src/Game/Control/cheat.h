@@ -8,12 +8,14 @@ public:
     static bool8 m_aCheatsActive[111];
 
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
+    static bool IsPopulationCheatActive();
 
     // Android's enum has cheats this build doesn't, so these are this build's values.
     enum eCheat
     {
         FASTWEATHER_CHEAT = 11,
         TRAFFICLIGHTS_CHEAT = 30,
+        GANGLAND_CHEAT = 43,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
     };

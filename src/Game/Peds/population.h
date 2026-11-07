@@ -11,6 +11,20 @@ public:
     static Int16 m_nNumPedsInGroup[57];
     static UInt32 m_TranslationArray[33][3];
     static Int32 CurrentWorldZone;
+    static Int32 ms_nNumGang[10];
+    static Int32 ms_nNumDealers;
+    static Int32 ms_nNumCop;
+    static Int32 ms_nNumCivMale;
+    static Int32 ms_nNumCivFemale;
+    static bool bInPoliceStation;
+    static bool m_bOnlyCreateRandomGangMembers;
+    static bool m_bDontCreateRandomGangMembers;
+    static bool m_bDontCreateRandomCops;
+    static Int32 ChoosePolicePedOccupation();
+    static Int32 ChooseGangOccupation(Int32 gang);
+    static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
+                                          Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
+                                          bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
     static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone);
 };
