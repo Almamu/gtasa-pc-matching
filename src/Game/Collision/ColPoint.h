@@ -17,6 +17,10 @@ class CColPoint
     float m_fDepth;
 public:
     void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
+    void SetPosition(const CVector &vec) { m_vecPosition = vec; }
+    void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }
+    void SetSurfaceTypeB(uint8 nSurfaceType) { m_dataB.m_nSurfaceType = nSurfaceType; }
+    void SetNormal(const CVector &vec) { m_vecNormal = vec; }
     CVector &GetPosition() { return m_vecPosition; }
     CVector &GetNormal() { return m_vecNormal; }
     uint8 GetPieceTypeB() { return m_dataB.m_nPieceType; }

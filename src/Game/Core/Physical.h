@@ -157,6 +157,13 @@ public:
     void DettachAutoAttachedEntity();
     Bool8 CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
     void ApplyAirResistance();
+    static void PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
+                                                     CVector Offset);
+    float ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector *pVecColPos);
+    void UnsetIsInSafePosition();
+    void ApplySpeed();
+    void ApplyFriction();
+    bool ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint);
     void FlushDamagedPieceRecord()
     {
         m_nDamagedPieceType = 0;

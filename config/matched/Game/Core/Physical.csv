@@ -30,3 +30,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5449b0,src/Game/Core/Physical.cpp,?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,matching,128,90,,,,
 544a30,src/Game/Core/Physical.cpp,?Add@CPhysical@@UAEXXZ,matching,528,90,83c9c0,32,cc,83c9c0
 544c40,src/Game/Core/Physical.cpp,?ApplyAirResistance@CPhysical@@QAEXXZ,matching,272,90,,,,
+546d00,src/Game/Core/Physical.cpp,?ProcessEntityCollision@CPhysical@@UAEHPAVCEntity@@PAVCColPoint@@@Z,matching,176,90,,,,
+546db0,src/Game/Core/Physical.cpp,?PlacePhysicalRelativeToOtherPhysical@CPhysical@@SAXPAV1@0VCVector@@@Z,matching,288,90,,,,
+546ed0,src/Game/Core/Physical.cpp,?ApplyScriptCollision@CPhysical@@QAEMVCVector@@MMPAV2@@Z,matching,288,90,,,,
+548320,src/Game/Core/Physical.cpp,?UnsetIsInSafePosition@CPhysical@@QAEXXZ,matching,176,90,,,,
+5485e0,src/Game/Core/Physical.cpp,?ProcessControl@CPhysical@@UAEXXZ,matching,160,90,,,,

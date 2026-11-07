@@ -18,6 +18,7 @@
 #include "../Renderer/RealTimeShadow.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/Collision.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -913,5 +914,99 @@ void CPhysical::ApplyAirResistance()
 
         m_vecMoveSpeed *= CMaths::Pow(1.0f - dragDv, CTimer::GetTimeStep());
         m_vecTurnSpeed *= 0.99f;
+    }
+}
+
+int32 CPhysical::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+{
+    int32 nNoOfCollisions =
+        CCollision::ProcessColModels(GetMatrix(), CModelInfo::GetColModel(m_nModelIndex), pEntity->GetMatrix(),
+                                     pEntity->GetColModel(), aColPoints, NULL, NULL, false);
+    if (nNoOfCollisions > 0)
+    {
+        AddCollisionRecord(pEntity);
+        if (!pEntity->GetIsTypeBuilding())
+            ((CPhysical *)pEntity)->AddCollisionRecord(this);
+        if (pEntity->GetIsTypeBuilding() || pEntity->GetIsStatic())
+            SetHasHitWall(true);
+    }
+
+    return nNoOfCollisions;
+}
+
+void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
+                                                     CVector Offset)
+{
+    CVector NewCoors;
+    NewCoors = pBasePhysical->GetMatrix() * Offset;
+    NewCoors += pBasePhysical->GetMoveSpeed() * (CTimer::GetTimeStep() * 0.9f);
+
+    CWorld::Remove(pToBePlacedPhysical);
+    pToBePlacedPhysical->GetMatrix() = pBasePhysical->GetMatrix();
+    pToBePlacedPhysical->SetPosition(NewCoors);
+    pToBePlacedPhysical->SetMoveSpeed(pBasePhysical->GetMoveSpeed());
+    pToBePlacedPhysical->UpdateRwMatrix();
+    pToBePlacedPhysical->UpdateRwFrame();
+    CWorld::Add(pToBePlacedPhysical);
+}
+
+float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit,
+                                      CVector *pVecColPos)
+{
+    float fTempImpulseMag = 0.0f;
+    float fStoreElasticity = m_fElasticity;
+
+    CColPoint tempColPt;
+    tempColPt.SetNormal(vecColNormal);
+
+    if (pVecColPos)
+        tempColPt.SetPosition(*pVecColPos);
+    else
+    {
+        CVector vecColPt = GetPosition();
+        vecColPt -= vecColNormal * GetColModel().GetBoundRadius();
+        tempColPt.SetPosition(vecColPt);
+    }
+
+    m_fElasticity = fElasticity;
+    if (ApplyCollision(this, tempColPt, fTempImpulseMag) && fAdhesiveLimit > 0.0f)
+        ApplyFriction(fAdhesiveLimit, tempColPt);
+    m_fElasticity = fStoreElasticity;
+
+    return fTempImpulseMag;
+}
+
+void CPhysical::UnsetIsInSafePosition()
+{
+    m_vecMoveSpeed *= -1.0f;
+    m_vecTurnSpeed *= -1.0f;
+    ApplySpeed();
+    m_vecMoveSpeed *= -1.0f;
+    m_vecTurnSpeed *= -1.0f;
+    SetIsInSafePosition(false);
+}
+
+void CPhysical::ProcessControl()
+{
+    if (!GetIsTypePed())
+        m_nPhysicalFlags.bIsInWater = false;
+    SetHasContacted(false);
+    m_nFlags.bIsInSafePosition = false;
+    m_nFlags.bWasPostponed = false;
+    SetHasHitWall(false);
+
+    if (m_info.nStatus != STATUS_SIMPLE)
+    {
+        m_nPhysicalFlags.bCollidedThisFrame = false;
+        m_nPhysicalFlags.bDoorHitEndStop = false;
+        FlushCollisionRecords();
+        FlushDamagedPieceRecord();
+
+        ApplyFriction();
+        if (!m_pAttachToEntity || m_nPhysicalFlags.bHangingPhysics)
+        {
+            ApplyGravity();
+            ApplyAirResistance();
+        }
     }
 }
