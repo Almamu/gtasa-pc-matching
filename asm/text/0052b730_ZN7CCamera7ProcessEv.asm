@@ -40,7 +40,7 @@ extern _ZN8CGeneral11GetATanOfXYEff:near
 extern _ZN8CWeather14UnderWaternessE:byte
 extern _ZN9CRenderer15ms_lodDistScaleE:byte
 extern __ftol2:near
-extern _cameraMinVisibleCoord:byte
+extern _ZN5CDraw13ms_fNearClipZE:byte
 extern _minusPi:byte
 extern _rand:near
 extern _twoPi:byte
@@ -1519,7 +1519,7 @@ call near ptr _Z23RwCameraSetFarClipPlaneP8RwCameraf
 mov ecx, dword ptr [esi + 0954h]
 fld dword ptr [ecx + 080h]
 add esp, 8
-fstp dword ptr ds:[_cameraMinVisibleCoord]
+fstp dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 mov edx, dword ptr [esi + 0954h]
 fld dword ptr [edx + 084h]
 fstp dword ptr ds:[_ZN5CDraw12ms_fFarClipZE]

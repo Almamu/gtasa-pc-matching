@@ -66,6 +66,7 @@ public:
     static void PrintHealthForPlayer(Int32 player, Int32 x, Int32 y);
     static void DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha);
 
+    static void Initialise();
     static void Draw();
     static float DrawFadeState(DRAW_FADE_STATE flag, int32 change);
     static void DrawAfterFade();

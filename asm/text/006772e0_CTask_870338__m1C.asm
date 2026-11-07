@@ -24,7 +24,7 @@ extern sub_675fc0:near
 extern unk_858b38:byte
 extern unk_c18c54:byte
 extern unk_c18c60:byte
-public CTask_870338__m1C
+public _ZN21CTaskInteriorLieInBed10ProcessPedEP4CPed
 public loc_6772f9
 public loc_677322
 public loc_67733a
@@ -52,7 +52,7 @@ public loc_67767f
 public loc_677685
 public loc_67774f
 .text segment byte public use32 'CODE'
-CTask_870338__m1C:
+_ZN21CTaskInteriorLieInBed10ProcessPedEP4CPed:
 sub esp, 018h
 push ebx
 push ebp

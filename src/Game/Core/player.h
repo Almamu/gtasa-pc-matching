@@ -2,14 +2,18 @@
 #pragma once
 
 #include "dma.h"
+#include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
+#include "../Maths/Vector2D.h"
 
 class CPedClothesDesc;
 class CPlayerPed;
+struct RwTexture;
 class CTrain;
 class CVehicle;
 
 class CPedClothesDesc;
+class CCopPed;
 class CWanted;
 
 class CPlayerPedData
@@ -17,11 +21,30 @@ class CPlayerPedData
 public:
     CWanted *m_pWanted;  // 0x00
     CPedClothesDesc *m_pClothes;  // 0x04
-    uint8 _pad08[0xc];  // 0x08: not declared yet
+    CCopPed *m_ArrestingOfficer;  // 0x08
+    CVector2D m_vecFightMovement;  // 0x0c
     float m_moveBlendRatio;  // 0x14
-    uint8 _pad18[0x8];  // 0x18: not declared yet
+    float m_fSprintEnergy;  // 0x18
+    float m_fSprintControlCounter;  // 0x1c
     int8 m_nChosenWeapon;  // 0x20
-    uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
+    uint8 m_nCarDangerCounter;  // 0x21
+    int32 m_nStandStillTimer;  // 0x24
+    uint32 m_nHitAnimDelayTimer;  // 0x28
+    float m_fAttackButtonCounter;  // 0x2c
+    class CAutomobile *m_pDangerCar;  // 0x30
+    uint32 m_bStoppedMoving : 1;  // 0x34
+    uint32 m_bAdrenaline : 1;
+    uint32 m_bHaveTargetSelected : 1;
+    uint32 m_bFreeAiming : 1;
+    uint32 bCanBeDamaged : 1;
+    uint32 bAllMeleeAttackPtsBlocked : 1;
+    uint32 m_JustBeenSnacking : 1;
+    uint32 m_bRequireHandleBreath : 1;
+    uint32 m_GroupStuffDisabled : 1;
+    uint32 m_GroupAlwaysFollow : 1;
+    uint32 m_GroupNeverFollow : 1;
+    uint32 m_bInVehicleDontAllowWeaponChange : 1;
+    uint32 m_bRenderWeapon : 1;
     Int32 m_PlayerGroup;  // 0x38
     UInt32 m_AdrenalineEndTime;  // 0x3c
     UInt8 m_nDrunkenness;  // 0x40
@@ -29,6 +52,10 @@ public:
     UInt8 m_nDrugLevel;  // 0x42
     UInt8 m_nScriptLimitToGangSize;  // 0x43
     float m_fBreath;  // 0x44
+    AssocGroupId m_MeleeWeaponAnimReferenced;  // 0x48
+    AssocGroupId m_MeleeWeaponAnimReferencedExtra;  // 0x4c
+    uint8 _pad50[0x34];  // 0x50: not declared yet
+    bool m_bPlayerSprintDisabled;  // 0x84
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors
@@ -48,7 +75,8 @@ public:
     bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
     UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
     UInt32 LastTimeEnergyLost;  // 0xe4
-    uint8 _pad0e8[0x5c];  // 0xe8: the members up to HavocCaused, not declared yet
+    uint8 _pad0e8[0x58];  // 0xe8: the members up to HavocCaused, not declared yet
+    Int32 HavocCaused;  // 0x140
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
     bool DoesNotGetTired;  // 0x14c
@@ -56,10 +84,14 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x3f];  // 0x151: not declared yet
+    uint8 _pad151[0x33];  // 0x151: not declared yet
+    RwTexture *m_pSkinTexture;  // 0x184
+    uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    bool Save();
+    bool Load();
 };
 
 CVector FindPlayerCoors(Int32 Player);
@@ -68,4 +100,5 @@ const CVector &FindPlayerSpeed(Int32 Player);
 CTrain *FindPlayerTrain(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
+class CEntity *FindPlayerEntity(Int32 Player);
 CWanted *FindPlayerWanted(Int32 Player);

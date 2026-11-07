@@ -53,4 +53,6 @@ public:
     static void DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons);
     static void StorePedsWeapons(CPed *pPed);
     static void RestorePedsWeapons(CPed *pPed);
+    static bool Save();
+    static bool Load();
 };

@@ -1294,7 +1294,7 @@ void CHud::DrawSubtitles()
         {
             AreWeInCutScene = true;
 
-            if (FrontEndMenuManager.m_field44 || !CCutsceneMgr::IsCutsceneRunning())
+            if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
             {
                 CFont::SetCentreSize(RsGlobal.screenWidth - HUD_X(60.0f));
                 CFont::SetScale(HUD_X(0.58f), HUD_Y(1.2f));

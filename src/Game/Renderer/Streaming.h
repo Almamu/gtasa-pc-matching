@@ -41,6 +41,10 @@ enum
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
 class CVector;
 
+class CEntity;
+template <class T>
+class CLink;
+
 class CStreamingInfo
 {
     int16 m_nextIndex;
@@ -59,6 +63,12 @@ public:
 class CStreaming
 {
 public:
+    static CLink<CEntity *> *AddEntity(CEntity *pEntity);
+    static void RemoveEntity(CLink<CEntity *> *pLink);
+    static void RenderEntity(CLink<CEntity *> *pLink);
+    static void MakeSpaceFor(int32 size);
+    static void ImGonnaUseStreamingMemory();
+    static void IHaveUsedStreamingMemory();
     static Bool8 IsVeryBusy();
     static void RemoveModel(int32 index);
     static bool ms_disableStreaming;
@@ -73,6 +83,8 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static void RequestModel(int32 index, int32 flags);
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
+    static void RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
+    static void RemoveTxd(int32 index) { RemoveModel(index + RESOURCE_ID_TXD); }
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
     static void StreamPedsForInterior(Int32 InteriorType);
     static Int32 FindMIPedSlotForInterior(Int32 Slot);
@@ -82,6 +94,7 @@ public:
     static void *ms_pStreamingBuffer;
     static uint32 ms_streamingBufferSize;
     static void SetModelIsDeletable(int32 index);
+    static void SetMissionDoesntRequireScript(int32 index) { SetMissionDoesntRequireModel(index + RESOURCE_ID_SCM); }
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void RemoveAnimations(int32 index) { RemoveModel(index + RESOURCE_ID_IFP); }
     static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
@@ -89,6 +102,7 @@ public:
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
     static int32 GetDefaultCopCarModel(Bool bNoBikes);
+    static int32 GetDefaultCabDriverModel();
     static void RequestVehicleUpgrade(int32 modelId, int32 flags);
     static void FlushRequestList();
     static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);
@@ -103,4 +117,10 @@ public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
     static Int32 ms_NextPedToLoadFromGroup[18];
     static Int32 ms_pedsLoaded[8];
+    static void DeleteAllRwObjects();
+    static void RemoveInappropriatePedModels();
+    static bool Save();
+    static bool Load();
+    static Int32 ms_numModelsRequested;
+    static void StartRenderEntities();
 };

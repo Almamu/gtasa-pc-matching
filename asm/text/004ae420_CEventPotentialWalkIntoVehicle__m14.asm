@@ -13,6 +13,7 @@ extern sub_5f3b70:near
 extern sub_63a300:near
 extern sub_654290:near
 public CEventPotentialWalkIntoVehicle__m14
+public _ZNK30CEventPotentialWalkIntoVehicle10AffectsPedEv
 public loc_4ae472
 public loc_4ae4bd
 public loc_4ae4cb
@@ -25,6 +26,7 @@ public loc_4ae57a
 public loc_4ae5b2
 .text segment byte public use32 'CODE'
 CEventPotentialWalkIntoVehicle__m14:
+_ZNK30CEventPotentialWalkIntoVehicle10AffectsPedEv:
 sub esp, 018h
 push ebx
 push ebp

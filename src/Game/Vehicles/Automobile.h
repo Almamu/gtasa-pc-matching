@@ -158,4 +158,7 @@ public:
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
     void FireTruckControl(CFire *pFire);
+    void SpawnFlyingComponent(int32 nComponent, uint32 nCollisionType);
+    void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
+    void DoHeliDustEffect(float power, float radiusMult);
 };

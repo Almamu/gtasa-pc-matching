@@ -6,6 +6,7 @@ name,label
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddItem@List_c@@QAEHPAVListItem_c@@@Z,_ZN6List_c7AddItemEP10ListItem_c
+?EulerToQuat@BoneNode_c@@CAXPAURwV3d@@PAURtQuat@@@Z,sub_6171f0
 ?GetNumItems@List_c@@QAEHXZ,_ZN6List_c11GetNumItemsEv
 ?QuatToEuler@BoneNode_c@@CAXPAURtQuat@@PAURwV3d@@@Z,sub_617080
 ?RemoveAll@List_c@@QAEHXZ,_ZN6List_c9RemoveAllEv
@@ -20,6 +21,7 @@ __real@32d72f34,unk_86d2ac
 __real@3638ef1b,unk_86d2a8
 __real@39500d01,unk_86d2a4
 __real@3c088889,unk_864e0c
+__real@3cb60b61,unk_86d2b8
 __real@3e2aaaab,unk_85f0a0
 __real@3f800000,fOne
 __real@3ff0000000000000,unk_85a310

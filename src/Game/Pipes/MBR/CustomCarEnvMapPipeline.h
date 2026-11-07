@@ -4,12 +4,24 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
+#include <string.h>
+
 #include "../../Core/dma.h"
 #include "../../Collision/CompressedFloat.h"
 #include "../../Templates/Pool.h"
 
 // the pipeline's ID (GetPipelineID) (name ours, not the original's (unconfirmed))
 #define CUSTOM_CAR_ENVMAP_PIPE_ID 0x53F2009A
+
+struct CustomEnvMapPipeMaterialDiskData
+{
+    float fEnvScaleX;
+    float fEnvScaleY;
+    float fEnvTransSclX;
+    float fEnvTransSclY;
+    float fShininess;
+    RwTexture *pEnvTexture;
+};
 
 struct CustomEnvMapPipeMaterialData
 {
@@ -35,21 +47,100 @@ struct CustomEnvMapPipeMaterialData
     void SetfShininess(float s) { cfShininess = s * 255.0f; }
 };
 
+struct CustomEnvMapPipeAtomicData
+{
+    float fOffsetU;
+    float fPrevMapPosX;
+    float fPrevMapPosY;
+};
+
+struct CustomSpecMapPipeMaterialDiskData
+{
+    float fSpecularity;
+    char cName[24];
+};
+
+struct CustomSpecMapPipeMaterialData
+{
+    float fSpecularity;
+    RwTexture *pSpecularTexture;
+};
+
 typedef class CPool<CustomEnvMapPipeMaterialData, CustomEnvMapPipeMaterialData> CustomEnvMapPipeMaterialDataPool;
+
+typedef class CPool<CustomEnvMapPipeAtomicData, CustomEnvMapPipeAtomicData> CustomEnvMapPipeAtomicDataPool;
+
+typedef class CPool<CustomSpecMapPipeMaterialData, CustomSpecMapPipeMaterialData> CustomSpecMapPipeMaterialDataPool;
 
 class CCustomCarEnvMapPipeline
 {
+    static RxPipeline *ObjPipeline;
 public:
     static int32 ms_envMapPluginOffset;
     static CustomEnvMapPipeMaterialDataPool *m_gEnvMapPipeMatDataPool;
     static CustomEnvMapPipeMaterialData fakeEnvMapPipeMatData;
     static float m_EnvMapLightingMult;
+    static int32 ms_envMapAtmPluginOffset;
+    static CustomEnvMapPipeAtomicDataPool *m_gEnvMapPipeAtmDataPool;
+    static int32 ms_specularMapPluginOffset;
+    static CustomSpecMapPipeMaterialDataPool *m_gSpecMapPipeMatDataPool;
+private:
+    static void *pluginEnvMatDestructorCB(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static void *pluginEnvMatConstructorCB(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static void *pluginEnvMatCopyConstructorCB(void *dstObject, const void *srcObject, RwInt32 offsetInObject,
+                                               RwInt32 sizeInObject);
+    static RwStream *pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength, const void *object,
+                                               RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static RwStream *pluginEnvMatStreamReadCB(RwStream *stream, RwInt32 binaryLength, void *object,
+                                              RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static RwInt32 pluginEnvMatStreamGetSizeCB(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static void *pluginEnvAtmDestructorCB(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static void *pluginEnvAtmConstructorCB(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static void *pluginEnvAtmCopyConstructorCB(void *dstObject, const void *srcObject, RwInt32 offsetInObject,
+                                               RwInt32 sizeInObject);
+    static void *pluginSpecMatConstructorCB(void *object, int offsetInObject, int sizeInObject);
+    static void *pluginSpecMatDestructorCB(void *object, int offsetInObject, int sizeInObject);
+    static void *pluginSpecMatCopyConstructorCB(void *dstObject, const void *srcObject, int offsetInObject,
+                                                int sizeInObject);
+    static RwStream *pluginSpecMatStreamWriteCB(RwStream *pStream, RwInt32 len, const void *pData, RwInt32 offset,
+                                                RwInt32 size);
+    static RwStream *pluginSpecMatStreamReadCB(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset,
+                                               RwInt32 size);
+    static RwInt32 pluginSpecMatStreamGetSizeCB(const void *pData, RwInt32 offset, RwInt32 size);
+    static RwBool IsTextureUsingEnvMap2FX(RwTexture *pTexture) { return pTexture->name[0] == 'x'; }
+    static RwBool IsCustomEnvMapPipeMaterialDataDefault(CustomEnvMapPipeMaterialData *pData)
+    {
+        return memcmp(pData, &fakeEnvMapPipeMatData, sizeof(CustomEnvMapPipeMaterialData)) == 0;
+    }
+    static void SetCustomEnvMapPipeMaterialDataDefaults(CustomEnvMapPipeMaterialData *pData);
+    static RpMaterial *CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__);
+    static RxPipeline *CreateCustomD3D9ObjPipe();
+    static void CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags);
+    static RwBool CustomPipeInstanceCB(void *object, RwResEntry *resEntry,
+                                       RxD3D9AllInOneInstanceCallBack instanceCallback);
+public:
     static RwBool CreatePipe();
     static void DestroyPipe();
     static RwBool RegisterPlugin();
+    static CustomEnvMapPipeAtomicData *AllocEnvMapPipeAtomicData(RpAtomic *pAtomic);
+    static void SetCustomEnvMapPipeAtomicDataDefaults(CustomEnvMapPipeAtomicData *pData);
+    static void SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture);
+    static RwTexture *GetFxEnvTexture(RpMaterial *pMaterial);
+    static void SetFxEnvShininess(RpMaterial *pMaterial, float envShininess);
+    static float GetFxEnvShininess(RpMaterial *pMaterial);
+    static void SetFxEnvScale(RpMaterial *pMaterial, float envScaleX, float envScaleY);
+    static float GetFxEnvScaleX(RpMaterial *pMaterial);
+    static float GetFxEnvScaleY(RpMaterial *pMaterial);
+    static void SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY);
+    static float GetFxEnvTransSclX(RpMaterial *pMaterial);
+    static float GetFxEnvTransSclY(RpMaterial *pMaterial);
     static float GetEnvMapLightingMult() { return m_EnvMapLightingMult; }
     static void SetEnvMapLightingMult(float m) { m_EnvMapLightingMult = m; }
     static CustomEnvMapPipeMaterialData *DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData **ppData);
+    static void SetFxSpecTexture(RpMaterial *pMaterial, RwTexture *customTexture);
+    static RwTexture *GetFxSpecTexture(RpMaterial *pMaterial);
+    static void SetFxSpecSpecularity(RpMaterial *pMaterial, float specularity);
+    static float GetFxSpecSpecularity(RpMaterial *pMaterial);
     static RpAtomic *CustomPipeAtomicSetup(RpAtomic *pAtomic);
 };
 

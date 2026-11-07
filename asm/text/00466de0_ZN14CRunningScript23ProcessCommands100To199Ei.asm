@@ -7,7 +7,7 @@ extern ?CCarCtrl__JoinCarWithRoadSystemGotoCoors:near
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CCamera__IsSphereVisible:near
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPlaceable__SetPositionVector:near
 extern CVehicle__SetEngineState:near
 extern ScriptParams:byte
@@ -1072,7 +1072,7 @@ push 0
 push 0
 push 0
 mov ecx, edi
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 lea eax, [esp + 01Ch]
 push edi
 push eax

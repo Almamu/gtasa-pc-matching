@@ -49,7 +49,7 @@ extern MI_TRAFFICLIGHTS_3:byte
 extern MI_TRAFFICLIGHTS_4:byte
 extern MI_TRAFFICLIGHTS_5:byte
 extern _miDoublestreetlight1:byte
-extern _miFlare:byte
+extern MI_FLARE:byte
 extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
@@ -58,7 +58,7 @@ extern _miMagnocrane5SFS:byte
 extern MI_TRAFFICLIGHTS_TWOVERTICAL:byte
 extern _rand:near
 extern gpShadowExplosionTex:byte
-extern _texShadPed:byte
+extern gpShadowPedTex:byte
 extern gpCoronaTexture:byte
 extern nvc:near
 extern sniperZoomValue:byte
@@ -506,7 +506,7 @@ call near ptr _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffP9RwTexture
 add esp, 054h
 jmp near ptr loc_536977
 loc_5363b5:
-movzx ecx, word ptr ds:[_miFlare]
+movzx ecx, word ptr ds:[MI_FLARE]
 cmp eax, ecx
 jne near ptr loc_53651e
 mov eax, dword ptr [esi + 014h]
@@ -897,7 +897,7 @@ mov cl, al
 lea edx, [esp + 030h]
 push ecx
 push eax
-mov eax, dword ptr ds:[_texShadPed]
+mov eax, dword ptr ds:[gpShadowPedTex]
 push 0BECCCCCDh
 push 0
 push 0
@@ -979,7 +979,7 @@ mov edx, dword ptr [eax + 4]
 push 0
 push 040000000h
 mov dword ptr [esp + 04Ch], edx
-mov edx, dword ptr ds:[_texShadPed]
+mov edx, dword ptr ds:[gpShadowPedTex]
 mov eax, dword ptr [eax + 8]
 lea ecx, [esp + 048h]
 push ecx

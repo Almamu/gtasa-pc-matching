@@ -37,4 +37,6 @@ public:
     static void CancelOverrideRestart();
     static void SetRespawnPointForDurationOfMission(CVector Coors);
     static void ClearRespawnPointForDurationOfMission();
+    static bool Save();
+    static bool Load();
 };
