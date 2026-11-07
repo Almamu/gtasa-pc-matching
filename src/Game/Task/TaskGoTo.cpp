@@ -1028,7 +1028,7 @@ float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (no issue yet): two statements, as in one expression cl factors Cos(s * PI) * 0.5f + 0.5f into
+        // FAKEMATCH (#998): two statements, as in one expression cl factors Cos(s * PI) * 0.5f + 0.5f into
         // (Cos(s * PI) + 1.0f) * 0.5f, where the original multiplies and then adds
         m = CMaths::Cos(s * PI) * 0.5f;
         m += 0.5f;
@@ -1566,7 +1566,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(CPed *ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        // FAKEMATCH (no issue yet): as in CTaskComplexFollowPointRoute::CalcBlendRatio
+        // FAKEMATCH (#998): as in CTaskComplexFollowPointRoute::CalcBlendRatio
         m = CMaths::Cos(s * PI) * 0.5f;
         m += 0.5f;
         if (slowing)
