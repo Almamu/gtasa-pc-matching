@@ -1,0 +1,12 @@
+#ifndef BACLUMP_H
+#define BACLUMP_H
+
+#include <rwcore.h>
+#include <rpworld.h>
+
+/* Android's baclump.h: not in the SDK's headers */
+RwStream *_rpReadAtomicRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size);
+RwStream *_rpWriteAtomicRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size);
+RwInt32 _rpSizeAtomicRights(const void *obj, RwInt32 off, RwInt32 size);
+
+#endif

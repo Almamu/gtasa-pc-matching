@@ -88,9 +88,45 @@ leave it as a draft, saying what differs and what you tried, and move on.
 | One block where the other has two copies | Tail merging | Often a register difference: copies only merge when they came out the same |
 | A call where the other side inlines, or the reverse | Inlining | `--flags '/d2inlS100'` or `/d2inlT200` try other limits on one function |
 
-`--flags` tries any compiler flags on one function and records nothing. `/d2inlT<n>` and `/d2inlS<n>` are the inliner's cost
+When a call inlines on one side only, [the logging compiler](#the-logging-compiler) says why. `--flags` tries any compiler flags on one function and records nothing. `/d2inlT<n>` and `/d2inlS<n>` are the inliner's cost
 limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
 `/d1reportAllClassLayout` doesn't exist in this version.
+
+## The logging compiler
+
+`cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
+environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
+with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
+on first use and runs it. Its output for ordinary compiles was the same as the stock compiler's in 32 test builds without debug
+info, but it's only for finding things out: the build never uses it, and a result has to come from `try-func.py`.
+
+Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
+
+```sh
+python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
+```
+
+For RenderWare, use `/O2 /G5 /d2inlS100`. Each decision is a line:
+
+```
+C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
+C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 early=153 weighted=268 inlS=9 inlT=74
+```
+
+- At `/O2` a callee inlines if `early < inlS + 5`, or else if `weighted < inlT`. `/O1` compares `final < inlS` instead.
+- `weighted` depends on the call site, so one function can inline in one place and not in another. That's what to look at when
+  two callers disagree.
+- `__forceinline` skips the scoring, so its scores stay `-1`.
+- `/d2inlS<n>` and `/d2inlT<n>` move the limits, so a `C2LOG:` line says how far a call is from the other outcome.
+- No line at all means it was turned down before scoring, as with SEH, classes passed by value and varargs.
+- `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
+- A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
+
+It doesn't cover register allocation or block layout, which have no trace to turn on. It hasn't been tried on game code yet, so
+say what you find in `docs/symptoms/`.
+
+The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
+written up like anything else that's been seen.
 
 ## Workarounds
 
@@ -118,7 +154,8 @@ match: that's a [draft](#non-matching-builds).
 VS.NET 2002: `cl` 13.00.9466, with `/O2 /Gy /GX /MT`, which `try-func.py` passes for you.
 
 - The game's code matches at `/O2`. `/G5` matched only 4 of 15 test functions, against 14 of 15 without it.
-- RenderWare's C needs `/O2 /G5`: 0 of 4 matched with the default scheduling. `try-func.py` adds it for `src/RenderWare/`.
+- RenderWare's C needs `/O2 /G5 /d2inlS100`: 0 of 4 matched with the default scheduling, and its compiler inlines further than
+  `cl` does by default. `try-func.py` adds them for `src/RenderWare/`.
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
 - RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
   `/Ox` or `/O2 /GF-` give that, and neither changes any code.

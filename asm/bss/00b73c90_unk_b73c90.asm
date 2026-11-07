@@ -38,7 +38,7 @@ public _ZN6CPools12ms_pTaskPoolE
 public _ZN6CPools13ms_pEventPoolE
 public _ZN6CPools18ms_pPointRoutePoolE
 public _ZN6CPools19ms_pPatrolRoutePoolE
-public _NodeRoutePool
+public _ZN6CPools17ms_pNodeRoutePoolE
 public _TaskAllocatorPool
 public _ZN6CPools23ms_pPedIntelligencePoolE
 public _ZN6CPools20ms_pPedAttractorPoolE
@@ -314,9 +314,9 @@ public _ZN10CTimeCycle18m_ExtraColourInterE
 public _ZN10CTimeCycle24m_ExtraColourWeatherTypeE
 public _ZN10CTimeCycle13m_ExtraColourE
 public unk_b79e48
-public a9
-public a8
-public a7
+public _ZN10CTimeCycle22m_fShadowDisplacementYE
+public _ZN10CTimeCycle22m_fShadowDisplacementXE
+public _ZN10CTimeCycle14m_fShadowSideYE
 public unk_b79f10
 public unk_b79f50
 public unk_b79f90
@@ -431,7 +431,7 @@ _ZN6CPools18ms_pPointRoutePoolE:
 db 4 dup (?)
 _ZN6CPools19ms_pPatrolRoutePoolE:
 db 4 dup (?)
-_NodeRoutePool:
+_ZN6CPools17ms_pNodeRoutePoolE:
 db 4 dup (?)
 _TaskAllocatorPool:
 db 4 dup (?)
@@ -983,11 +983,11 @@ _ZN10CTimeCycle13m_ExtraColourE:
 db 4 dup (?)
 unk_b79e48:
 db 8 dup (?)
-a9:
+_ZN10CTimeCycle22m_fShadowDisplacementYE:
 db 64 dup (?)
-a8:
+_ZN10CTimeCycle22m_fShadowDisplacementXE:
 db 64 dup (?)
-a7:
+_ZN10CTimeCycle14m_fShadowSideYE:
 db 64 dup (?)
 unk_b79f10:
 db 64 dup (?)

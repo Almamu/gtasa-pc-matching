@@ -4,12 +4,18 @@
 #include <stddef.h>
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
 #include "../Weapons/Weapon.h"
 
+class CPedIntelligence;
 class CPlayerPedData;
+class CColPoint;
+struct AnimBlendFrameData;
+class CVector2D;
 class CVehicle;
+struct RpClump;
 
 enum ePedState
 {
@@ -79,6 +85,12 @@ enum ePedState
     PED_ARRESTED,
     PED_DEPLOY_STINGER,
     PED_NUM_STATES,
+};
+
+enum eMoveState
+{
+    PEDMOVE_NONE,
+    PEDMOVE_STILL,
 };
 
 // CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
@@ -212,22 +224,31 @@ public:
 };
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
+class CPedIntelligence;
+
 class CPed : public CPhysical
 {
 public:
+    CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
+    static void ShoulderBoneRotation(RpClump *pClump);
     uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
     CPedFlags m_nPedFlags;  // 0x46c
-    uint8 _pad47c[0x4];  // 0x47c: m_pPedIntelligence, not declared yet
+    CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
-    uint8 _pad485[0xab];  // 0x485: not declared yet
+    uint8 _pad485[0x3];  // 0x485: not declared yet
+public:
+    AnimBlendFrameData *m_aPedFrames[19];  // 0x488
+    AssocGroupId m_motionAnimGroup;  // 0x4d4
+    uint8 _pad4d8[0x58];  // 0x4d8: not declared yet
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
-    uint8 _pad534[0xc];  // 0x534: m_eMoveState and others, not declared yet
+    eMoveState m_eMoveState;  // 0x534
+    uint8 _pad538[0x8];  // 0x538: not declared yet
     float m_nHealth;  // 0x540
     uint8 _pad544[0x8];  // 0x544: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
@@ -239,7 +260,9 @@ public:
     CWeapon m_WeaponSlots[13];  // 0x5a0
     uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x77];  // 0x719: not declared yet
+    uint8 _pad719[0x3b];  // 0x719: not declared yet
+    int8 m_nLimbRemoveIndex;  // 0x754
+    uint8 _pad755[0x3b];  // 0x755: not declared yet
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
 
@@ -270,11 +293,25 @@ public:
     virtual bool Load();  // vtable 25
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     int32 GetPedState() const { return m_nPedState; }
+    void SetPedState(const ePedState pedState);
+    void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
+    bool IsPedInControl();
+    bool CanBeDeleted();
+    bool IsPointerValid();
+    int32 GetLocalDirection(const CVector2D &dir);
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    void RemoveBodyPart(int32 index, int8 dirn);
+    void SpawnFlyingComponent(int32 index, int8 dirn);
+    uint8 DoesLOSBulletHitPed(CColPoint &colPoint);
+    uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
+    bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
+    void ClearWeapons();
+    void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();

@@ -44,6 +44,7 @@ DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
+DOESNT_MATCH = os.path.join(BUILD, "doesnt-match")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
 FRAME_SLOT = re.compile(r"^(\S+\$\S*)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
@@ -53,7 +54,8 @@ LABELS = os.path.join(ROOT, "config", "labels")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
-RENDERWARE_FLAGS = ["/G5"]
+# /d2inlS100: its compiler inlines further than cl does by default. It's a fit, as its objects are stamped with another tool
+RENDERWARE_FLAGS = ["/G5", "/d2inlS100"]
 RENDERWARE = "RenderWare"
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
@@ -280,6 +282,8 @@ def ready_object(path, rows):
     functions = obj.functions()
     placed = {}
     for row in rows:
+        if row["symbol"] not in functions:
+            sys.exit(f"{row['symbol']} isn't in {row['source']}: cl drops a static function nothing here calls")
         section = functions[row["symbol"]]
         address = int(row["address"], 16)
         placed[section] = section_name(address)
@@ -465,8 +469,12 @@ def compare():
     with open(OUTPUT, "rb") as f:
         got = f.read()
     if hashlib.sha256(got).hexdigest() == want:
+        if os.path.exists(DOESNT_MATCH):
+            os.remove(DOESNT_MATCH)
         print("matches")
         return
+    # try-func.py takes the original's bytes from this executable
+    open(DOESNT_MATCH, "w").close()
     print(f"doesn't match, sha256 {hashlib.sha256(got).hexdigest()}")
     # the original isn't needed to build, it only tells where the difference is
     if os.path.exists(ORIGINAL):

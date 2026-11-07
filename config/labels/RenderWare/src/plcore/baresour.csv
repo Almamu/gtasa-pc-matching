@@ -6,6 +6,11 @@ _RwResourcesGetArenaSize,__placed_f8081b0,0
 _RwResourcesGetArenaUsage,__placed_f8081c0,0
 _RwResourcesSetArenaSize,__placed_f8080c0,0
 _Z17_rwResourcesPurgev,__placed_f807e50,0
+__rwResourcesClose,__placed_f807d80,0
+__rwResourcesOpen,__placed_f807c90,0
+loc_807cf7,__placed_f807c90,103
+loc_807d3e,__placed_f807c90,174
+loc_807d45,__placed_f807c90,181
 loc_807df2,__placed_f807de0,18
 loc_807dff,__placed_f807de0,31
 loc_807e34,__placed_f807de0,84

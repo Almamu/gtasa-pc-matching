@@ -1,0 +1,7 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+802240,src/RenderWare/src/baimage.c,_RwImageSetFreeListCreateParams,matching,32,90,,,,
+802260,src/RenderWare/src/baimage.c,_RwImageFormatSetFreeListCreateParams,matching,32,90,,,,
+802280,src/RenderWare/src/baimage.c,__rwImageOpen,nonmatching,608,90,,,,
+8024e0,src/RenderWare/src/baimage.c,__rwImageClose,matching,320,90,,,,
+802620,src/RenderWare/src/baimage.c,__rwImageGammaUnCorrectArrayOfRGBA,matching,96,90,,,,
+802680,src/RenderWare/src/baimage.c,__rwImageGammaCorrectArrayOfRGBA,matching,96,90,,,,

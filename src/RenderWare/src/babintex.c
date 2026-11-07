@@ -23,10 +23,21 @@ struct _rwStreamTexture
     RwUInt32 filterAndAddress;
 };
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwTexture *addNativeTextureSize(RwTexture *texture, void *data);
+/* All four are static in Android. writeNativeTexture is a draft, so its caller needs the asm's in the matching build;
+ * countTexturesInDictionary and destroyTexture are only called by drafts, and there the matching build would drop a
+ * static. */
+static RwTexture *addNativeTextureSize(RwTexture *texture, void *data);
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *countTexturesInDictionary(RwTexture *texture, void *data);
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *writeNativeTexture(RwTexture *texture, void *data);
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *destroyTexture(RwTexture *texture, void *data);
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
@@ -281,12 +292,11 @@ RwInt32 RwTexDictionarySetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataCh
     return plug;
 }
 
-#ifdef NONMATCHING
-/* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot,
- * once texture is in edi, where cl pushes ecx for a slot of its own. */
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwTexture *addNativeTextureSize(RwTexture *texture, void *data)
+/* FAKEMATCH (#563): texture is copied for nothing but to free its argument slot for length, which is where the
+ * original (and the SDK's babintex.obj, 48 build 9044) keeps it, and cl pushes ecx for one otherwise */
+static RwTexture *addNativeTextureSize(RwTexture *textureArg, void *data)
 {
+    RwTexture *texture = textureArg;
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
 
@@ -302,7 +312,6 @@ RwTexture *addNativeTextureSize(RwTexture *texture, void *data)
 
     return texture;
 }
-#endif
 
 RwUInt32 RwTexDictionaryStreamGetSize(const RwTexDictionary *texDict)
 {
@@ -323,7 +332,9 @@ RwUInt32 RwTexDictionaryStreamGetSize(const RwTexDictionary *texDict)
     return info.u.size;
 }
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 {
     RwInt32 *countPtr = (RwInt32 *)data;
@@ -338,8 +349,7 @@ RwTexture *countTexturesInDictionary(RwTexture *texture, void *data)
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps length in texture's argument slot
  * (cl pushes ecx for one), pushes esi on entry where cl pushes it after the first failure, and gives each failure its
  * own epilogue, returning the 0 left in eax; cl jumps back to one with an xor eax, eax. */
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
-RwTexture *writeNativeTexture(RwTexture *texture, void *data)
+static RwTexture *writeNativeTexture(RwTexture *texture, void *data)
 {
     nativeTextureWriteInfo *info = (nativeTextureWriteInfo *)data;
     RwUInt32 length;
@@ -442,7 +452,9 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 }
 #endif
 
-/* FAKEMATCH (#404): static in Android; the tools can't handle static here yet */
+#ifdef NONMATCHING
+static
+#endif
 RwTexture *destroyTexture(RwTexture *texture, void *data)
 {
     RwTextureDestroy(texture);
@@ -453,7 +465,8 @@ RwTexture *destroyTexture(RwTexture *texture, void *data)
 #ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps binTexDict in stream's argument slot
  * (a 0x18 frame, where cl's is 0x1c) and loads RWSRCGLOBAL(dOpenDevice)'s address into esi before RwStreamRead, where cl
- * loads it after. The rest is the same code. */
+ * loads it after. The rest is the same code.
+ * Copying stream into a local, as RwCameraStreamRead does, gets the frame (44 bytes differ then), and only the load's place is left. */
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 {
     RwUInt32 size, version;
@@ -556,7 +569,8 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream)
 #ifdef NONMATCHING
 /* The SDK's babintex.obj (48 build 9044) has the game's bytes. That compiler keeps texFiltAddr in stream's argument slot,
  * with a push ecx for size where cl subtracts 8, and returns the failed RwStreamFindChunk's 0 through an epilogue of its
- * own. The rest is the same code. */
+ * own. The rest is the same code.
+ * Copying stream into a local, as RwCameraStreamRead does, gets the frame (89 bytes differ then), and only the epilogue is left. */
 RwTextureChunkInfo *_rwTextureChunkInfoRead(RwStream *stream, RwTextureChunkInfo *textureChunkInfo, RwInt32 *bytesRead)
 {
     RwUInt32 size, readSize;

@@ -7,7 +7,7 @@ extern _ZN18FurnitureManager_cC2Ev:near
 extern _ZN18FurnitureManager_cD2Ev:near
 extern __vector_constructor:near
 extern _atexit:near
-extern g_furnitureMan:byte
+extern g_subGroupStore:byte
 extern sub_856600:near
 public FurnitureManager_c_init
 .text segment byte public use32 'CODE'
@@ -16,7 +16,7 @@ push offset _ZN18FurnitureManager_cD2Ev
 push offset _ZN18FurnitureManager_cC2Ev
 push 080h
 push 01Ch
-push offset g_furnitureMan
+push offset g_subGroupStore
 call near ptr __vector_constructor
 push offset sub_856600
 call near ptr _atexit

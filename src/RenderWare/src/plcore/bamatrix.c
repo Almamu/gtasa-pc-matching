@@ -129,9 +129,7 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
     return dst;
 }
 
-/* FAKEMATCH (#457): static in Android and in the SDK's object; RwMatrixInvert has it inlined, and this cl only does
- * with __forceinline */
-static __forceinline RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
+static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
 {
     dst->right.x = src->right.x;
     dst->right.y = src->up.x;
@@ -329,10 +327,8 @@ RwMatrix *RwMatrixUpdate(RwMatrix *matrix)
 }
 
 /* PC's skips the multiply when either matrix is flagged as the identity (and the engine optimises for it), copying the
- * other, where Android's always multiplies. FAKEMATCH (#457): __forceinline, as RwMatrixRotateOneMinusCosineSine and
- * RwMatrixTransform have it inlined in the original, which this cl only does with it; its own bytes are the same
- * either way. */
-__forceinline RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *src2)
+ * other, where Android's always multiplies. */
+RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *src2)
 {
     const RwInt32 matrixIn1Flags = rwMatrixGetFlags(src1);
     const RwInt32 matrixIn2Flags = rwMatrixGetFlags(src2);

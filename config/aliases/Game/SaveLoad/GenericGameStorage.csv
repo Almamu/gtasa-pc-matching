@@ -1,0 +1,13 @@
+name,label
+?EndGangWar@CGangWars@@SAX_N@Z,_ZN9CGangWars10EndGangWarEb
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
+?PassTime@CGameLogic@@SAXI@Z,_ZN10CGameLogic8PassTimeEj
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?RemovePickupObjects@CPickups@@SAXXZ,_ZN8CPickups19RemovePickupObjectsEv
+?ResetSprintEnergy@CPlayerPed@@QAEXXZ,_ZN10CPlayerPed17ResetSprintEnergyEv
+?SetWantedLevel@CPlayerPed@@QAEXH@Z,_ZN10CPlayerPed14SetWantedLevelEi
+?Shutdown@CRopes@@SAXXZ,_ZN6CRopes8ShutdownEv
+?TidyUpMemory@CGame@@SAX_N0@Z,_ZN5CGame12TidyUpMemoryEbb
+?ms_SlotSaveDate@CGenericGameStorage@@0PAY0EG@DA,_ZN19CGenericGameStorage15ms_SlotSaveDateE

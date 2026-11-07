@@ -60,7 +60,9 @@ For each function:
 
 A failed compile is reported as a failure: never trust a result from one. When a function's close, the near-miss table in
 [docs/decompiling.md](../../../docs/decompiling.md#closing-a-near-miss) says which lever fits which kind of diff, and
-`--frame` and `--flags` help. After about 15 tries, make it a draft and move on.
+`--frame` and `--flags` help. If it comes down to inlining, [the logging compiler](../../../docs/decompiling.md#the-logging-compiler)
+(`tools/logging-cl.py`) shows the inliner's decision and scores. After about 15 tries,
+make it a draft and move on.
 
 If it won't match after real effort but you understand it, wrap it in `#ifdef NONMATCHING` and record it with `--draft`,
 with a comment saying what differs,
@@ -109,4 +111,5 @@ New commits, no amend, no force-push, and never commit to `main`. Start the titl
 (one line on why each), the FAKEMATCH issues it opened and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
 it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. The `verify`
 pipeline checks the pull request, and the maintainer merges it once that passes, so stop at the open pull request, and open it
-as a draft if it isn't finished. If `verify` fails or it conflicts with `main`, fix that with new commits.
+as a draft if it isn't finished. If `verify` fails on your changes, fix that with new commits. Conflicts with `main` are the
+maintainer's to resolve, so once it has passed, leave the pull request alone and move on.

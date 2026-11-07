@@ -7,17 +7,14 @@
 #define RWRASTERGLOBAL(var) (RWPLUGINOFFSET(rwRasterGlobals, RwEngineInstance, rasterModule.globalsOffset)->var)
 
 /* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has
- * rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL}, _rwRasterFreeListBlockSize = 128 and
- * _rwRasterFreeListPreallocBlocks = 1; the asm has {0x34, 0x34, 0, 0, NULL, NULL}, 128 and 1. */
+ * rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL}; the asm has {0x34, 0x34, 0, 0, NULL, NULL}. */
 extern RwPluginRegistry rasterTKList;
 
-/* FAKEMATCH (#404): _rwRasterFreeListBlockSize, _rwRasterFreeListPreallocBlocks, _rwRasterFreeList and rasterModule are
- * static in Android; the tools can't handle static here yet */
-extern RwInt32 _rwRasterFreeListBlockSize;
-extern RwInt32 _rwRasterFreeListPreallocBlocks;
-RwFreeList _rwRasterFreeList;
+static RwInt32 _rwRasterFreeListBlockSize = 128;
+static RwInt32 _rwRasterFreeListPreallocBlocks = 1;
+static RwFreeList _rwRasterFreeList;
 
-RwModuleInfo rasterModule;
+static RwModuleInfo rasterModule;
 
 RwInt32 RwRasterGetPluginOffset(RwUInt32 pluginID)
 {
@@ -164,11 +161,11 @@ RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectCo
     return plug;
 }
 
-#ifdef NONMATCHING
-/* The original keeps palettePtr in lockMode's argument slot, where cl gives it a slot of its own (a push ecx). The SDK's
- * baraster.obj (stamped 48 build 9044) has the game's bytes, so this is that compiler's frame layout. */
-RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode)
+/* FAKEMATCH (#563): lockMode is copied for nothing but to free its argument slot for palettePtr, which is where the
+ * original (and the SDK's baraster.obj, stamped 48 build 9044) keeps it, and cl gives it a slot of its own otherwise */
+RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockModeArg)
 {
+    RwInt32 lockMode = lockModeArg;
     RwUInt8 *palettePtr;
 
     if (RWSRCGLOBAL(stdFunc[rwSTANDARDRASTERLOCKPALETTE])(&palettePtr, raster, lockMode))
@@ -178,7 +175,6 @@ RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode)
 
     return NULL;
 }
-#endif
 
 RwRaster *RwRasterPopContext(void)
 {
