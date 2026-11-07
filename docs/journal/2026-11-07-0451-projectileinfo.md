@@ -15,7 +15,7 @@ the file (739b00 to 739b50) are `CWeaponInfo` getters (flags at 0x18, the floats
 the next file's (ShotInfo.cpp's) inline copies, unreferenced.
 
 **Decided**: `_miFlare` was renamed `MI_FLARE` and `CEntity__getModellingMatrix` `_ZN7CEntity11GetRwMatrixEv` across `asm/`,
-as the name check needs Android's names; `GetRwMatrix` is out of line here, as `AddProjectile` calls it. `Update` stays a draft
+as the name check needs Android's names; `GetRwMatrix` stays main's inline, and `cl` still calls its out-of-line copy in `AddProjectile`, as the original does. `Update` stays a draft
 after about 15 tries: it's close, but its register allocation differs all through.
 
 **Next**: `Update`'s loop header (the original scales `i * 9` in each address and spills `pProjInfo`), then its rocket
