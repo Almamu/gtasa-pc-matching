@@ -2458,3 +2458,125 @@ CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::ControlSubTask(CPed *pPed)
 {
     return m_pSubTask;
 }
+
+CTaskSimpleBikeJacked::CTaskSimpleBikeJacked(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDownTime,
+                                             CPed *pDraggingPed, const bool bWasDriver)
+    : m_bIsFinished(false),
+      m_pAnim(NULL),
+      m_nFinishAnim(ANIM_STD_NUM),
+      m_pTargetVehicle(pTargetVehicle),
+      m_iTargetDoor(iTargetDoor),
+      m_iDownTime(iDownTime),
+      m_pDraggingPed(pDraggingPed),
+      m_bWasDriver(bWasDriver),
+      m_pUtility(NULL)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+    if (m_pDraggingPed)
+        m_pDraggingPed->RegisterReference((CEntity **)&m_pDraggingPed);
+}
+
+CTaskSimpleBikeJacked::~CTaskSimpleBikeJacked()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+    if (m_pDraggingPed)
+        m_pDraggingPed->CleanUpOldReference((CEntity **)&m_pDraggingPed);
+    if (m_pUtility)
+        delete m_pUtility;
+    if (m_pAnim)
+        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+}
+
+bool CTaskSimpleBikeJacked::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        if (m_pAnim)
+            m_pAnim->SetBlendDelta(-1000.0f);
+        return true;
+    }
+    return false;
+}
+
+bool CTaskSimpleBikeJacked::ProcessPed(CPed *pPed)
+{
+    if (!m_pTargetVehicle)
+        return true;
+    if (!pPed->m_nPedFlags.bInVehicle && !m_pAnim)
+        return true;
+    if (m_bIsFinished)
+    {
+        if (m_nFinishAnim == ANIM_STD_NUM)
+            return true;
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, m_nFinishAnim, 100.0f);
+        CEventKnockOffBike event(m_pTargetVehicle, m_pTargetVehicle->m_vecMoveSpeed,
+                                 m_pTargetVehicle->m_vecDamageNormal, 0.0f, 0.0f, WEAPONTYPE_UNIDENTIFIED, 0,
+                                 m_iDownTime, m_pDraggingPed, m_bWasDriver, true);
+        event.ForceKnockOffBike();
+        CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, true);
+        m_nFinishAnim = ANIM_STD_NUM;
+        return false;
+    }
+    if (!pPed->IsPlayer() && m_pTargetVehicle->IsDriver(pPed))
+        pPed->SetRadioStation();
+    if (pPed->IsPlayer() && pPed->m_pMyVehicle)
+        pPed->m_pMyVehicle->m_VehicleAudioEntity.PlayerAboutToExitVehicleAsDriver();
+    if (!m_pAnim)
+    {
+        CAnimBlendAssociation *pAnim = NULL;
+        if (m_pDraggingPed)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pDraggingPed->m_pRwObject, ANIM_VEH_PULLOUT_RHS);
+            if (!pAnim)
+            {
+                pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pDraggingPed->m_pRwObject, ANIM_VEH_PULLOUT_LHS);
+                if (!pAnim)
+                    pAnim =
+                        RpAnimBlendClumpGetAssociation((RpClump *)m_pDraggingPed->m_pRwObject, ANIM_VEH_GETIN_WINDOW);
+            }
+        }
+        if (!m_pDraggingPed || !pAnim || pAnim->GetCurrentTime() > 0.3f)
+        {
+            if (m_pDraggingPed)
+            {
+                if ((CGeneral::GetRandomNumber() & 1023) > 512)
+                {
+                    if (!SayJacked(pPed, m_pTargetVehicle, 0))
+                        SayJacking(m_pDraggingPed, pPed, m_pTargetVehicle, 0);
+                }
+                else
+                {
+                    if (!SayJacking(m_pDraggingPed, pPed, m_pTargetVehicle, 0))
+                        SayJacked(pPed, m_pTargetVehicle, 0);
+                }
+            }
+            m_pAnim = CAnimManager::BlendAnimation(
+                (RpClump *)pPed->m_pRwObject, m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_HIT, 8.0f);
+            m_pAnim->SetFinishCallback(FinishAnimBikeHitCB, this);
+            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_JACKED_BIKE, 0.0f, 1.0f, NULL, 0, 0, 0);
+        }
+    }
+    if (!m_pUtility)
+        m_pUtility = new CTaskUtilityLineUpPedWithCar(CVector(0.0f, 0.0f, 0.0f), 0, 0, m_iTargetDoor);
+    return false;
+}
+
+bool CTaskSimpleBikeJacked::SetPedPosition(CPed *pPed)
+{
+    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+        pPed->SetPedPositionInCar();
+    return true;
+}
+
+void CTaskSimpleBikeJacked::FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleBikeJacked *pTask = (CTaskSimpleBikeJacked *)pData;
+    pTask->m_pAnim = NULL;
+    pTask->m_bIsFinished = true;
+    if (pTask->m_iTargetDoor == CAR_DOOR_LF || pTask->m_iTargetDoor == CAR_DOOR_RF)
+        pTask->m_nFinishAnim = ANIM_STD_BIKE_FALLOFF;
+    else
+        pTask->m_nFinishAnim = ANIM_STD_BIKE_FALLBACK;
+}
