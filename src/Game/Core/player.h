@@ -23,6 +23,12 @@ public:
     int8 m_nChosenWeapon;  // 0x20
     uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38
+    UInt32 m_AdrenalineEndTime;  // 0x3c
+    UInt8 m_nDrunkenness;  // 0x40
+    Bool8 m_bFadeDrunkenness;  // 0x41
+    UInt8 m_nDrugLevel;  // 0x42
+    UInt8 m_nScriptLimitToGangSize;  // 0x43
+    float m_fBreath;  // 0x44
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors

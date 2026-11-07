@@ -5,11 +5,18 @@
 #include "../Core/Game.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Peds/PlayerPed.h"
+#include "hud_colour.h"
 #include "../Renderer/font.h"
 #include "../RwStuff/TxdStore.h"
 #include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
 #include "../Renderer/sprite2d.h"
+#include "../Maths/Maths.h"
+#include "../Weapons/WeaponInfo.h"
+#include <stdio.h>
 #include <string.h>
 
 class CReplay
@@ -17,6 +24,15 @@ class CReplay
 public:
     static uint8 Mode;
 };
+
+// a bool here, as its callers test al (darkel.h's returns int32, for its draft)
+class CDarkel
+{
+public:
+    static bool FrenzyOnGoing();
+};
+
+extern char gGxtString[];
 
 char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
@@ -406,4 +422,99 @@ void CHud::ResetWastedText()
 
     BigMessageInUse[0] = 0.0f;
     m_BigMessage[0][0] = 0;
+}
+
+// the labels' names (CHud__PrintArmourForPlayer...): Android draws these with its widgets
+void CHud::PrintArmourForPlayer(Int32 player, Int32 x, Int32 y)
+{
+    if (m_ItemToFlash != HUD_FLASH_ARMOUR || CTimer::m_FrameCounter & 8)
+    {
+        if (CWorld::Players[player].pPed->m_nArmour > 1.0f)
+        {
+            CSprite2d::DrawBarChart(x, y, 62.0f * (RsGlobal.screenWidth / 640.0f), 9.0f * (RsGlobal.screenHeight / 448.0f),
+                                    CWorld::Players[player].pPed->m_nArmour / CWorld::Players[player].MaxArmour *
+                                        100.0f,
+                                    0, false, true, HudColour.GetRGBA(HUD_COLOUR_WHITE), CRGBA(0, 0, 0, 0));
+        }
+    }
+}
+
+void CHud::PrintBreathForPlayer(Int32 player, Int32 x, Int32 y)
+{
+    if (m_ItemToFlash != HUD_FLASH_BREATH || CTimer::m_FrameCounter & 8)
+    {
+        float breath = CWorld::Players[player].pPed->GetPlayerData()->m_fBreath /
+                       CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
+
+        CSprite2d::DrawBarChart(x, y, 62.0f * (RsGlobal.screenWidth / 640.0f), 9.0f * (RsGlobal.screenHeight / 448.0f),
+                                breath * 100.0f, 0, false, true, HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE),
+                                CRGBA(0, 0, 0, 0));
+    }
+}
+
+void CHud::PrintHealthForPlayer(Int32 player, Int32 x, Int32 y)
+{
+    if (m_ItemToFlash != HUD_FLASH_HEALTH || CTimer::m_FrameCounter & 8)
+    {
+        if ((Int16)CWorld::Players[player].pPed->m_nHealth >= 10 || CTimer::m_FrameCounter & 8)
+        {
+            UInt16 width = CWorld::Players[player].MaxHealth * (RsGlobal.screenWidth / 640.0f) * 109.0f /
+                           CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH_LIMIT);
+            float health = CWorld::Players[player].pPed->m_nHealth * 100.0f / CWorld::Players[player].MaxHealth;
+
+            CSprite2d::DrawBarChart(109.0f * (RsGlobal.screenWidth / 640.0f) - width + x, y, width,
+                                    9.0f * (RsGlobal.screenHeight / 448.0f), health,
+                                    0, false, true, HudColour.GetRGBA(HUD_COLOUR_RED), CRGBA(0, 0, 0, 0));
+        }
+    }
+}
+
+void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
+{
+    Int32 nAmmo = pPed->GetWeapon()->m_nAmmoTotal;
+    Int32 nClipSize =
+        CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->m_nAmmo;
+
+    // "spare-clip" for weapons with a real clip (the flamethrower's in tenths), else the total
+    if (nClipSize > 1 && nClipSize < 1000)
+    {
+        if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+            sprintf(gString, "%d-%d", MIN(9999, (nAmmo - pPed->GetWeapon()->m_nAmmoInClip) / 10),
+                    pPed->GetWeapon()->m_nAmmoInClip / 10);
+        else
+            sprintf(gString, "%d-%d", MIN(9999, nAmmo - pPed->GetWeapon()->m_nAmmoInClip),
+                    pPed->GetWeapon()->m_nAmmoInClip);
+    }
+    else
+    {
+        sprintf(gString, "%d", nAmmo);
+    }
+
+    AsciiToGxtChar(gString, gGxtString);
+
+    CFont::SetBackground(false, false);
+    CFont::SetScale(0.3f * (RsGlobal.screenWidth / 640.0f), 0.7f * (RsGlobal.screenHeight / 448.0f));
+    CFont::SetOrientation(FO_CENTRE);
+    CFont::SetCentreSize(640.0f * (RsGlobal.screenWidth / 640.0f));
+    CFont::SetProportional(true);
+    CFont::SetEdge(1);
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+
+    // no count for infinite ammo (9999 or more), in a frenzy, or for weapons without ammo
+    if (CMaths::Min(9999.0f, nAmmo - pPed->GetWeapon()->m_nAmmoInClip) != 9999.0f && !CDarkel::FrenzyOnGoing() &&
+        pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED &&
+        pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_DETONATOR &&
+        (pPed->GetWeapon()->m_eWeaponType < WEAPONTYPE_DILDO1 ||
+         pPed->GetWeapon()->m_eWeaponType >= WEAPONTYPE_GRENADE) &&
+        pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_PARACHUTE &&
+        CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->m_eWeaponType, WEAPONSKILL_STD)->GetWeaponFireType() !=
+            FIRETYPE_USE &&
+        CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->m_eWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot > 1)
+    {
+        CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_LIGHTBLUE, fAlpha));
+        CFont::PrintString(x, y, gGxtString);
+    }
+
+    CFont::SetEdge(0);
 }

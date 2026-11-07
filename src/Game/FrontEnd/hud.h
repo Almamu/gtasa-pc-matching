@@ -18,6 +18,12 @@ enum
     HUD_END,
 };
 
+// CHud::m_ItemToFlash's items: names Android's, which says they're ours, not the original's (the DWARF has none)
+#define HUD_FLASH_ARMOUR 3
+#define HUD_FLASH_HEALTH 4
+#define HUD_FLASH_RADAR 8
+#define HUD_FLASH_BREATH 10
+
 class CHud
 {
 public:
@@ -46,6 +52,11 @@ public:
     static void SetMessage(char *pMessage);
     static void SetBigMessage(char *pMessage, UInt16 Row);
     static void ResetWastedText();
+    // the labels' names, not Android's (PC only)
+    static void PrintArmourForPlayer(Int32 player, Int32 x, Int32 y);
+    static void PrintBreathForPlayer(Int32 player, Int32 x, Int32 y);
+    static void PrintHealthForPlayer(Int32 player, Int32 x, Int32 y);
+    static void DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha);
 
     static char *m_pZoneName;  // labelled ZoneToPrint
     static char *m_pLastZoneName;
