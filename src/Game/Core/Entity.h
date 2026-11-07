@@ -124,6 +124,8 @@ public:
     int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
+    // out of line, where Android's is inline: CProjectileInfo::AddProjectile calls it (46a2d0)
+    RwMatrix *GetRwMatrix();
     virtual void CreateRwObject();  // vtable 7
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
     void DetachFromRwObject();
@@ -169,6 +171,11 @@ public:
     void UpdateRpHAnim();
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsPhysical() const
+    {
+        return m_info.nType == ENTITY_TYPE_VEHICLE || m_info.nType == ENTITY_TYPE_PED ||
+               m_info.nType == ENTITY_TYPE_OBJECT;
+    }
     void RegisterReference(CEntity **ppAddress);
     bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);

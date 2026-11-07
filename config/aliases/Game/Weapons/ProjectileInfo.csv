@@ -1,0 +1,13 @@
+name,label
+?AddExplosion@CExplosion@@SA_NPAVCEntity@@0W4eExplosionType@@VCVector@@IEME@Z,_ZN10CExplosion12AddExplosionEP7CEntityS1_14eExplosionType7CVectorjhfh
+?ClearBlipForEntity@CRadar@@SAXW4eBlipType@@H@Z,_ZN6CRadar18ClearBlipForEntityE9eBlipTypei
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?GetIndex@?$CPool@VCObject@@VCCutsceneObject@@@@QAEHPAVCObject@@@Z,_CPool_CObject__handleOf
+?Kill@FxSystem_c@@QAEXXZ,_ZN10FxSystem_c4KillEv
+?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?ReportObjectDestruction@CAudioEngine@@QAEXPAVCEntity@@@Z,sub_506ed0
+?g_fxMan@@3VFxManager_c@@A,g_fxMan
+?gaProjectileInfo@@3PAVCProjectileInfo@@A,gaProjectileInfo
+?ms_apProjectile@CProjectileInfo@@2PAPAVCProjectile@@A,_ZN15CProjectileInfo15ms_apProjectileE
+?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
+_AudioEngine,AudioEngine

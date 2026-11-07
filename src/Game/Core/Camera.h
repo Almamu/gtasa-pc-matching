@@ -26,6 +26,7 @@ enum
     SCRIPT_ZOOM_THREE,
 };
 
+// 0x238 bytes: CProjectileInfo::AddProjectile indexes TheCamera.Cams with that stride
 class CCam
 {
 public:
@@ -112,6 +113,7 @@ public:
     CVector Source;  // 0x19c
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
+    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet
 
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
@@ -127,7 +129,9 @@ public:
     bool m_WideScreenOn;  // 0x3d
     uint8 _pad3e[0x13];  // 0x3e: not declared yet
     bool m_bFading;  // 0x51
-    uint8 _pad52[0x92];  // 0x52: not declared yet
+    uint8 _pad52[0x59 - 0x52];  // 0x52: not declared yet
+    UInt8 ActiveCam;  // 0x59
+    uint8 _pad5a[0xe4 - 0x5a];  // 0x5a: not declared yet
     float DistanceToWater;  // 0xe4
     float HeightOfNearestWater;  // 0xe8
     uint8 _padec[0x4];  // 0xec: not declared yet
@@ -142,7 +146,9 @@ public:
     float GenerationDistMultiplier;  // 0xf4
     uint8 _padf8[0x48];  // 0xf8: not declared yet
     float m_fPositionAlongSpline;  // 0x140
-    uint8 _pad144[0x740];  // 0x144: not declared yet
+    uint8 _pad144[0x174 - 0x144];  // 0x144: not declared yet
+    CCam Cams[3];  // 0x174
+    uint8 _pad81c[0x884 - 0x81c];  // 0x81c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xc4];  // 0x890: not declared yet
     RwCamera *m_pRwCamera;  // 0x954

@@ -17,6 +17,7 @@ public:
         m_translate.z = z;
     }
     CVector &GetTranslate() { return m_translate; }
+    float GetHeading() const { return m_heading; }
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
@@ -29,6 +30,7 @@ public:
     CSimpleTransform m_transform;  // 0x04
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
+    void SetMatrix(const CMatrix &mat);
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     void AllocateMatrix();
     CVector GetForward() const
@@ -58,4 +60,6 @@ public:
         else
             m_transform.SetTranslate(x, y, z);
     }
+    void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
+    float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
 };
