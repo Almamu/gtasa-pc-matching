@@ -931,7 +931,6 @@ CTask *CTaskComplexReactToAttack::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-// @@A_BEGIN
 CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed *pTargetPed, int32 nDuration, uint32 nDuckingConditions,
                                                      uint32 nTimeToDuck, uint32 nPercentageDuckChance,
                                                      int32 nCompetence)
@@ -1141,7 +1140,6 @@ bool CTaskComplexDestroyCarArmed::MakeAbortable(CPed *pPed, const int iPriority,
     return false;
 }
 
-// @@A_END
 CTaskComplexRoadRage::CTaskComplexRoadRage(CPed *pTargetPed)
     : CTaskComplex(),
       m_pTargetPed(pTargetPed)
@@ -1490,7 +1488,6 @@ CPed *CTaskComplexSeekCoverUntilTargetDead::GetCoverPed(CPed *pPed) const
     return pCoverPed;
 }
 
-// @@B_BEGIN
 bool CTaskComplexKillPedOnFoot::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     AbortIK(pPed);
@@ -2070,7 +2067,6 @@ CTask *CTaskComplexDestroyCarArmed::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
-// @@B_END
 CTask *CTaskComplexRoadRage::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
     if (m_pTargetPed == NULL)
@@ -2228,7 +2224,11 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
     m_bAnimAdded = true;
 }
 
-// @@C_BEGIN
+#ifdef NONMATCHING
+// Only register allocation differs: the original keeps `this` in ecx for the TASK_FINISHED call of a target-less task
+// (no `mov ecx, esi`) and picks edx where this picks ecx in the drag case and the ground test (and ecx/eax for the
+// ped argument and the player data). A local for the drag task, the switch in the `then` arm, and the case order
+// don't change it.
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -2316,7 +2316,12 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
+#endif
 
+#ifdef NONMATCHING
+// Only CPedType::IsGangType differs: the original calls its out-of-line copy (dummy_5FE9C0), and this inlines it.
+// The logging compiler scores the call at weighted=71 against inlT=74, just inside the limit. Testing the cop type
+// first (Android's order) does keep the call, but then the tests come in the wrong order.
 CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pFirstSubTask;
@@ -2380,6 +2385,7 @@ CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
     pPed->DropEntityThatThisPedIsHolding(true);
     return pFirstSubTask;
 }
+#endif
 
 CTask *CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed *pPed)
 {
@@ -2663,6 +2669,10 @@ CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
+#ifdef NONMATCHING
+// Only register allocation differs: the original loads the ped into ecx for the TASK_SIMPLE_GUN_CTRL case and uses
+// edx for the weapon slot and eax for the vector temporary, where this uses eax, ecx and edx. Moving that case
+// first, swapping the arms of the pause case's `if` and inlining the vector into the test don't change it.
 CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 {
     if (m_pTargetVehicle == NULL)
@@ -2708,6 +2718,7 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
     }
     return p;
 }
+#endif
 
 CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
 {
@@ -2738,7 +2749,6 @@ CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// @@C_END
 CTask *CTaskComplexRoadRage::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pTargetPed == NULL)

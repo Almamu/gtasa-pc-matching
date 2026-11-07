@@ -159,6 +159,7 @@ name,label
 ?GetWeaponSkill@CPed@@QAECXZ,_ZN4CPed14GetWeaponSkillEv
 ?GiveDelayedWeapon@CPed@@QAEXW4eWeaponType@@I@Z,_ZN4CPed17GiveDelayedWeaponE11eWeaponTypej
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
+?IsGangType@CPedType@@SA_NH@Z,dummy_5FE9C0
 ?IsPassenger@CVehicle@@QBE_NPBVCPed@@@Z,sub_6d1bd0
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
