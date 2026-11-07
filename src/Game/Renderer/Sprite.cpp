@@ -440,6 +440,9 @@ void CSprite::RenderOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+#ifdef NONMATCHING
+// Only scheduling differs: from the second vertex on, the original puts the next Colour1's fadd 1.0f between the
+// shifts that pack the previous colour, and stores that colour one instruction later
 void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY,
                                                  UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2, UInt8 G2, UInt8 B2,
                                                  float ToColour1X, float ToColour1Y, float RecipZ, float Rotation,
@@ -549,7 +552,12 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
+#endif
 
+// Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
+// differently.
+// Only scheduling differs: the original keeps each vertex's stores in statement order, where this interleaves the
+// colour packing with the next vertex's stores (statement orders tried: XYZRCUV, XYZRUVC, XYCZRUV, XYZURVC)
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                              const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
 {
@@ -589,6 +597,10 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
+// differently.
+// Only scheduling differs: the original stores the first vertex's y before its x and keeps each vertex's stores in
+// statement order, where this interleaves the colour packing with the next vertex's stores
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                              float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                              const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
@@ -934,6 +946,9 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float S
     CheckSpriteBufferLoad();
 }
 
+#ifdef NONMATCHING
+// Only scheduling differs, as in RenderOneXLUSprite_Rotate_2Colours: from the second vertex on, the original puts the
+// next Colour1's fadd 1.0f between the shifts that pack the previous colour
 void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, float ScreenZ, float SizeX,
                                                          float SizeY, UInt8 R1, UInt8 G1, UInt8 B1, UInt8 R2, UInt8 G2,
                                                          UInt8 B2, float ToColour1X, float ToColour1Y, float RecipZ,
@@ -1050,6 +1065,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float ScreenX, float Sc
 
     CheckSpriteBufferLoad();
 }
+#endif
 
 void CSprite::RenderBufferedOneXLUSprite2D(float ScreenX, float ScreenY, float SizeX, float SizeY,
                                            const RwRGBA &rgbaColor, int16 Intensity16, uint8 Alpha)
