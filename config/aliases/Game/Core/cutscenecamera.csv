@@ -1,0 +1,13 @@
+name,label
+??2@YAPAXI@Z,_Znwj
+??3@YAXPAX@Z,_ZdlPv
+??_C@_02DPKJAMEF@?$CFd?$AA@,aD
+??_C@_03NNNAMNMM@?0?5?7?$AA@,unk_868b10
+?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
+?MAX_CUTJUMP_TIME@@3MA,unk_8d0f80
+?TheCamera@@3VCCamera@@A,TheCamera
+__real@00000000,fZero
+__real@3f800000,fOne
+__real@40400000,unk_858b3c
+__real@447a0000,unk_858c4c
+_sscanf,sscanf

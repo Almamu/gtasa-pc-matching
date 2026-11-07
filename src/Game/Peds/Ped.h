@@ -14,6 +14,7 @@ class CColPoint;
 struct AnimBlendFrameData;
 class CVector2D;
 class CVehicle;
+struct RpClump;
 
 enum ePedState
 {
@@ -222,6 +223,7 @@ class CPed : public CPhysical
 {
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
+    static void ShoulderBoneRotation(RpClump *pClump);
     uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
@@ -295,6 +297,7 @@ public:
     uint8 DoesLOSBulletHitPed(CColPoint &colPoint);
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
+    bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
