@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8048e0,src/RenderWare/src/babintex.c,_RwTexDictionaryRegisterPluginStream,matching,48,90,,,,
 804910,src/RenderWare/src/babintex.c,_RwTexDictionarySetStreamAlwaysCallBack,matching,32,90,,,,
 804930,src/RenderWare/src/babintex.c,_RwTexDictionaryStreamGetSize,matching,96,90,,,,
-804990,src/RenderWare/src/babintex.c,_addNativeTextureSize,nonmatching,96,90,,,,
+804990,src/RenderWare/src/babintex.c,_addNativeTextureSize,matching,96,90,,,,
 8049f0,src/RenderWare/src/babintex.c,_RwTexDictionaryStreamWrite,nonmatching,368,85,,,,
 804b60,src/RenderWare/src/babintex.c,_countTexturesInDictionary,matching,16,90,,,,
 804b70,src/RenderWare/src/babintex.c,_writeNativeTexture,nonmatching,192,5e,,,,

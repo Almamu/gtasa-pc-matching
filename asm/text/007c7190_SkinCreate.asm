@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
-public _SkinCreate
+public _SkinCreateSkinData
 public loc_7c722c
 public loc_7c723f
 public loc_7c7258
@@ -12,7 +12,7 @@ public loc_7c7273
 public loc_7c7293
 public loc_7c7298
 .text segment byte public use32 'CODE'
-_SkinCreate:
+_SkinCreateSkinData:
 mov eax, dword ptr [esp + 010h]
 push ebx
 mov ebx, dword ptr [esp + 010h]

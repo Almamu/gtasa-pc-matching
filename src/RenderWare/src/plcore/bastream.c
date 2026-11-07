@@ -22,14 +22,11 @@
 /* RenderWare's (not in the DWARF): a memory stream grows by at least this much */
 #define rwSTREAMSTACKSIZE 512
 
-/* FAKEMATCH (#404): these two are static in Android; the tools can't handle static here yet */
-RwModuleInfo streamModule;
-RwFreeList _rwStreamFreeList;
+static RwModuleInfo streamModule;
 
-/* FAKEMATCH (#404): static in Android, defined there as 16 and 1 (as is the asm's copy). Here they're only declared:
-   static runs into #404, and an external definition clashes at link time with the asm's label of the same name */
-extern RwInt32 _rwStreamFreeListBlockSize;
-extern RwInt32 _rwStreamFreeListPreallocBlocks;
+static RwInt32 _rwStreamFreeListBlockSize = 16;
+static RwInt32 _rwStreamFreeListPreallocBlocks = 1;
+static RwFreeList _rwStreamFreeList;
 
 void *_rwStreamModuleOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
@@ -417,7 +414,7 @@ RwBool RwStreamClose(RwStream *stream, void *pData)
 
 #ifdef NONMATCHING
 /* The original has all of _rwStreamInitialize inlined, in a 0x20 frame with four RwError slots, where cl 13 keeps the
-   call. __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
+   call (early=434 against a limit of 105 at /d2inlS100). __forceinline on _rwStreamInitialize gets the inlining and the frame, but not the registers: the original
    keeps the result in esi, clearing it again at the start of each case, and 1 in ebp, where cl swaps the roles of
    eax/ecx, edi/ebp and esi. Testing the call's result the other way round made it worse. That's the 9044 tool's
    inlining and register allocation (#438) */

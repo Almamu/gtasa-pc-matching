@@ -99,7 +99,7 @@ RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin)
 
 #ifdef NONMATCHING
 /* The SDK's bsplit.obj in rpskin.lib (stamped 48 build 9044) has the game's bytes, and it inlines _rpSkinSplitDataCreate
-   here, which cl 13 doesn't. __forceinline on it gets the body, but that compiler pushes all four registers on entry and gives
+   here, which cl 13 doesn't (early=147 against a limit of 105 at /d2inlS100). __forceinline on it gets the body, but that compiler pushes all four registers on entry and gives
    each failed read its own epilogue, while cl pushes ebx and edi only after the third read and shares one, which also
    moves the loads around the RwMalloc call */
 RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin)

@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN15InteriorGroup_c4ExitEv:near
 extern _ZN18FurnitureManager_c4ExitEv:near
 extern _ZN6List_c9RemoveAllEv:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 public _ZN17InteriorManager_c4ExitEv
 public loc_598025
 public loc_598033
@@ -35,7 +35,7 @@ lea ecx, [edi + 04298h]
 call near ptr _ZN6List_c9RemoveAllEv
 pop edi
 pop esi
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 pop ebx
 jmp near ptr _ZN18FurnitureManager_c4ExitEv
 db 090h,090h,090h

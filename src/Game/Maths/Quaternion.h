@@ -4,6 +4,11 @@
 #include <rwplcore.h>
 #include "Maths.h"
 
+typedef struct
+{
+    float v[4];
+} QuaternionData;
+
 class CQuaternion
 {
 public:
@@ -12,8 +17,18 @@ public:
     float z;
     float w;
 
+    CQuaternion() {}
+    CQuaternion(const QuaternionData &q) { Set(q.v[0], q.v[1], q.v[2], q.v[3]); }
+
     void Set(const RwMatrix &mat);
     void Set(float ax, float ay, float az);
+    void Set(float ax, float ay, float az, float aw)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+        w = aw;
+    }
     void Set(RwV3d *pVec, float fRotation);
     void Get(RwMatrix *pmat) const;
     void Get(float *pax, float *pay, float *paz) const;

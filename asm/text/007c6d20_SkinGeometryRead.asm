@@ -6,14 +6,14 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
 extern _RwStreamReadInt32:near
 extern _RwStreamReadReal:near
-extern _SkinCreate:near
+extern _SkinCreateSkinData:near
 extern _Z12RwStreamReadP8RwStreamPvj:near
 extern _Z12RwStreamSkipP8RwStreamj:near
 extern __rpSkinDeinitialize:near
 extern __rpSkinGeometryNativeRead:near
 extern __rpSkinInitialize:near
 extern __rpSkinSplitDataStreamRead:near
-extern sub_7c70c0:near
+extern _SkinFindNumUsedBones:near
 extern unk_c978a8:byte
 extern unk_c978b8:byte
 public _SkinGeometryRead
@@ -106,7 +106,7 @@ push edx
 push 0
 push 0
 push esi
-call near ptr sub_7c70c0
+call near ptr _SkinFindNumUsedBones
 add esp, 018h
 loc_7c6dde:
 mov ecx, dword ptr [esp + 014h]
@@ -119,7 +119,7 @@ push ebp
 push ecx
 push ebx
 push esi
-call near ptr _SkinCreate
+call near ptr _SkinCreateSkinData
 add esp, 020h
 test eax, eax
 jne short loc_7c6e20
@@ -170,7 +170,7 @@ push edx
 push 0
 push 0
 push esi
-call near ptr sub_7c70c0
+call near ptr _SkinFindNumUsedBones
 add esp, 018h
 loc_7c6e83:
 mov ecx, dword ptr [esp + 010h]
@@ -184,7 +184,7 @@ push ecx
 push edx
 push ebx
 push esi
-call near ptr _SkinCreate
+call near ptr _SkinCreateSkinData
 add esp, 020h
 test eax, eax
 jne short loc_7c6ecc
@@ -335,7 +335,7 @@ push eax
 push edi
 push ecx
 push esi
-call near ptr sub_7c70c0
+call near ptr _SkinFindNumUsedBones
 mov edi, dword ptr [esp + 0240h]
 add esp, 018h
 loc_7c7006:
