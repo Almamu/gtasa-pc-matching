@@ -1,3 +1,4 @@
+#include <new>
 #include "Collision.h"
 #include "ColBox.h"
 #include "ColLine.h"

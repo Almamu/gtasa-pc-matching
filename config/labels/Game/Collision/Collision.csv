@@ -1,4 +1,7 @@
 label,base,offset
+_?Init@?$CLinkList@PAVCCollisionData@@@@QAEXH@Z,__placed_f416170,0
+_?Init@CCollision@@SAXXZ,__placed_f416260,0
+_?Shutdown@?$CLinkList@PAVCCollisionData@@@@QAEXXZ,__placed_f4161d0,0
 _ZN10CCollision10DistToLineEPK7CVectorS2_S2_,__placed_f417610,0
 _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox,__placed_f413070,0
 _ZN10CCollision13TestSphereBoxERK7CSphereRK4CBox,__placed_f4120c0,0

@@ -1,8 +1,8 @@
 name,label
-??2@YAPAXI@Z,_Znaj
-??3@YAXPAX@Z,_ZdaPv
 ??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ??K@YA?AVCVector@@ABV0@M@Z,_scaleVector
+??_U@YAPAXI@Z,_Znaj
+??_V@YAXPAX@Z,_ZdaPv
 ?CalculateColPointInsideBox@@YAXABVCBox@@ABVCVector@@AAVCColPoint@@@Z,sub_411ec0
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
 ?Shutdown@CColStore@@SAXXZ,_ZN9CColStore8ShutdownEv
