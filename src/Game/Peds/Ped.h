@@ -256,7 +256,8 @@ public:
     AssocGroupId m_motionAnimGroup;  // 0x4d4
     uint8 _pad4d8[0x8];  // 0x4d8: not declared yet
     CAcquaintance m_acquaintances;  // 0x4e0
-    uint8 _pad4f4[0x3c];  // 0x4f4: not declared yet
+    RpClump *m_pWeaponClump;  // 0x4f4
+    uint8 _pad4f8[0x38];  // 0x4f8: not declared yet
 private:
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
@@ -321,6 +322,8 @@ public:
     eMoveState GetMoveState() const { return m_eMoveState; }
     float GetCurrentHeading() const { return m_fCurrentHeading; }
     int8 GetWeaponSkill();
+    void SetGunFlashAlpha(bool bLeftHand);
+    void ResetGunFlashAlpha();
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();

@@ -6,6 +6,7 @@
 
 class CPedClothesDesc;
 class CPlayerPed;
+struct RwTexture;
 class CTrain;
 class CVehicle;
 
@@ -48,7 +49,9 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x3f];  // 0x151: not declared yet
+    uint8 _pad151[0x33];  // 0x151: not declared yet
+    RwTexture *m_pSkinTexture;  // 0x184
+    uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
     void DeletePlayerSkin();
 };
