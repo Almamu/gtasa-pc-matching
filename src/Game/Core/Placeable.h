@@ -74,8 +74,15 @@ public:
     }
     void AllocateMatrix();
     bool HasFullTransform() { return m_pMat != NULL; }
-    // out of line here (41cc70, 50e420), inline in Android's header
-    CVector GetRight() const;
+    // inline as in Android's header; cl doesn't inline it in CClouds::Render (41cc70 is its copy), and does in
+    // CTaskGoToVehicleAndLean::CalcTargetPos
+    CVector GetRight() const
+    {
+        if (m_pMat)
+            return m_pMat->GetRight();
+        return m_transform.GetRight();
+    }
+    // out of line here (50e420), inline in Android's header
     CVector GetUp() const;
     // an inline in Android that PC does not inline
     void SetOrientation(float ax, float ay, float az);
