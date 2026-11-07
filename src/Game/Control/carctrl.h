@@ -13,6 +13,7 @@ public:
     static int32 NumAmbulancesOnDuty;
     static int32 NumFireTrucksOnDuty;
     static float CarDensityMultiplier;
+    static bool bCarsGeneratedAroundCamera;
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
     static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
