@@ -10,6 +10,9 @@ class ListItem_c
 public:
     ListItem_c();
     ~ListItem_c();
+
+    // List_c's inline accessors read m_next
+    friend class List_c;
 };
 
 class List_c
@@ -21,4 +24,9 @@ public:
     List_c();
     ~List_c();
     int32 AddItem(ListItem_c *item);
+    int32 RemoveItem(ListItem_c *item);
+    ListItem_c *RemoveHead();
+    int32 RemoveAll();
+    ListItem_c *GetHead() { return m_head; }
+    ListItem_c *GetNext(ListItem_c *item) { return item->m_next; }
 };
