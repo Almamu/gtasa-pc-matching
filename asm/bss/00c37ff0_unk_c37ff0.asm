@@ -85,14 +85,14 @@ public unk_c3e08d
 public unk_c3e08e
 public unk_c3e090
 public unk_c3ef58
-public _texPlatecharset
-public _texPlateback1
+public _ZN18CCustomCarPlateMgr11pCharsetTexE
+public _ZN18CCustomCarPlateMgr16pPlatebackTexTabE
 public _texPlateback2
 public _texPlateback3
-public _ZN18CCustomCarPlateMgr11pCharsetTexE
-public _rasterPlatecharset
-public _materialLicenseplate
-public unk_c3ef80
+public _ZN18CCustomCarPlateMgr15pPalette1555TabE
+public _ZL20pLockedCharsetRaster
+public _ZL14pPlateMaterial
+public _ZL21currentCarPlateDesign
 public _ZN18CCustomRoadsignMgr11pCharsetTexE
 public _rasterRoadsignfont
 public unk_c3ef8c
@@ -317,21 +317,21 @@ unk_c3e090:
 db 3784 dup (?)
 unk_c3ef58:
 db 4 dup (?)
-_texPlatecharset:
+_ZN18CCustomCarPlateMgr11pCharsetTexE:
 db 4 dup (?)
-_texPlateback1:
+_ZN18CCustomCarPlateMgr16pPlatebackTexTabE:
 db 4 dup (?)
 _texPlateback2:
 db 4 dup (?)
 _texPlateback3:
 db 4 dup (?)
-_ZN18CCustomCarPlateMgr11pCharsetTexE:
+_ZN18CCustomCarPlateMgr15pPalette1555TabE:
 db 12 dup (?)
-_rasterPlatecharset:
+_ZL20pLockedCharsetRaster:
 db 4 dup (?)
-_materialLicenseplate:
+_ZL14pPlateMaterial:
 db 4 dup (?)
-unk_c3ef80:
+_ZL21currentCarPlateDesign:
 db 4 dup (?)
 _ZN18CCustomRoadsignMgr11pCharsetTexE:
 db 4 dup (?)
