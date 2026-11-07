@@ -5,6 +5,7 @@
 #include "AEBasicDefinitions.h"
 
 class CVehicle;
+struct tVehicleAudioSettings;
 
 // 0x24c bytes: what's between CPhysical and pHandling in CVehicle
 class CAEVehicleAudioEntity : public CAEAudioEntity
@@ -27,4 +28,5 @@ public:
     static void DisableHelicoptors();
     static void EnableHelicoptors();
     void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
+    static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();
 };

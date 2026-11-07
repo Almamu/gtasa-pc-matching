@@ -8,14 +8,30 @@
 #include "../Audio/AEFireAudioEntity.h"
 #include "../Core/dma.h"
 
+class CEntity;
+class CVector;
 class FxPrimBP_c;
 class FxPrim_c;
 class FxPrtMult_c;
+class Particle_c;
+
+typedef void (*particleCB)(Particle_c *, int32, void **);
 
 typedef struct
 {
     char txt[32];
 } FxName32_t;
+
+class FxBox_c
+{
+public:
+    float minX;
+    float maxX;
+    float minY;
+    float maxY;
+    float minZ;
+    float maxZ;
+};
 
 class FxPlane_c
 {
@@ -109,13 +125,41 @@ class FxSystem_c : public ListItem_c
 public:
     FxSystem_c();
     ~FxSystem_c();
+    void Play();
+    void Pause();
+    void Stop();
+    void PlayAndKill();
+    void Kill();
+    void AttachToBone(CEntity *pEntity, int32 boneTag);
     void AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
                      float lightMultLimit, bool8 createLocal);
+    void AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
+                     float lightMultLimit, bool8 createLocal);
+    void EnablePrim(int32 primId, bool8 on);
+    void SetMatrix(RwMatrix *mat);
+    void SetOffsetPos(RwV3d *pos);
+    void AddOffsetPos(RwV3d *pos);
+    void SetConstTime(bool8 on, float time);
     void SetRateMult(float rateMult);
+    void SetTimeMult(float timeMult);
+    void SetVelAdd(RwV3d *vel);
+    void CopyParentMatrix();
     void GetCompositeMatrix(RwMatrix *compMat);
     int32 GetPlayStatus();
+    void SetLocalParticles(bool8 on);
+    int32 ForAllParticles(particleCB particleCB, void *userPtr);
+    static void UpdateBoundingBoxCB(Particle_c *prtPtr, int32 type, void **userPtr);
+    void GetBoundingBox(FxBox_c *bBox);
+    bool8 GetBoundingSphereWld(FxSphere_c *bSphere);
+    bool8 GetBoundingSphereLcl(FxSphere_c *bSphere);
+    void SetBoundingSphere(FxSphere_c *bSphere);
+    void ResetBoundingSphere();
+    void SetZTestEnable(bool8 on);
+    void SetMustCreatePrts(bool8 on);
 private:
     bool8 Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat);
     void Exit();
     bool8 Update(RwCamera *camPtr, float deltaTime);
+    bool8 IsVisible();
+    void DoFxAudio(CVector fxPos);
 };

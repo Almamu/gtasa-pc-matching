@@ -7,7 +7,7 @@ extern _Z12CdStreamReadiPvjj:near
 extern _Z17CdStreamGetStatusi:near
 extern _ZN10CMemoryMgr4FreeEPv:near
 extern _ZN10CMemoryMgr6MallocEj:near
-public _readAudioStreams
+public _ZN13CAEBankLoader16readAudioStreamsEv
 public loc_4dfe42
 public loc_4dff50
 public loc_4e001b
@@ -18,7 +18,7 @@ public loc_4e013b
 public loc_4e0140
 public loc_4e0191
 .text segment byte public use32 'CODE'
-_readAudioStreams:
+_ZN13CAEBankLoader16readAudioStreamsEv:
 push ecx
 push ebx
 push ebp

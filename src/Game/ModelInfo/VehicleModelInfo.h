@@ -62,6 +62,7 @@ public:
     uint8 _pad50[0x5c - 0x50];  // not declared yet
     CVehicleStructure *m_pStructure;  // 0x5c
     uint8 _pad60[0x230 - 0x60];  // not declared yet
+    static RwRGBA ms_vehicleColourTable[128];
     // 16 here (CCarFXRenderer::RemapDirt's loop), where Android has 64
     RpMaterial *m_aDirtMaterials[16];  // 0x230
     uint8 _pad270[0x2d6 - 0x270];  // not declared yet
@@ -85,4 +86,7 @@ public:
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
     const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
+    void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
+    static void UseCommonVehicleTexDicationary();
+    static void StopUsingCommonVehicleTexDicationary();
 };

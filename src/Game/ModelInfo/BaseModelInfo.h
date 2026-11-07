@@ -77,6 +77,7 @@ public:
         else
             m_flags &= ~MI_OWNS_COLMODEL;
     }
+    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) != 0; }
     uint32 GetIsBackFaceCulled() { return m_flags & MI_IS_BACKFACE_CULLED; }
     void SetIsBackFaceCulled(uint32 coll)
     {

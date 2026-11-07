@@ -3,6 +3,7 @@
 #include "AEAudioUtility.h"
 #include "AEVehicleAudioEntity.h"
 #include "AESoundManager.h"
+#include "AEVehicleAudioEntity.h"
 #include "AudioEngine.h"
 #include "../Core/Physical.h"
 #include "../Maths/Maths.h"

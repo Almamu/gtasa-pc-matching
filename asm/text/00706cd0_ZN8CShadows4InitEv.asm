@@ -10,11 +10,11 @@ extern _ZN9CTxdStore13SetCurrentTxdEiPKc:near
 extern _ZN9CTxdStore14PushCurrentTxdEv:near
 extern _texHandman:byte
 extern _texShadBike:byte
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern _texShadHeli:byte
 extern _texShadPed:byte
 extern _texShadRCBaron:byte
-extern _texWincrack32:byte
+extern gpCrackedGlassTex:byte
 extern aBloodpool_64:byte
 extern aHandman:byte
 extern aHeadlight:byte
@@ -103,7 +103,7 @@ mov dword ptr ds:[_texShadRCBaron], eax
 call near ptr _Z13RwTextureReadPKcS0_
 push ebx
 push offset aHeadlight
-mov dword ptr ds:[_texShadExp], eax
+mov dword ptr ds:[gpShadowExplosionTex], eax
 call near ptr _Z13RwTextureReadPKcS0_
 add esp, 040h
 push ebx
@@ -124,7 +124,7 @@ mov dword ptr ds:[_texHandman], eax
 call near ptr _Z13RwTextureReadPKcS0_
 push ebx
 push offset aLamp_shad_64
-mov dword ptr ds:[_texWincrack32], eax
+mov dword ptr ds:[gpCrackedGlassTex], eax
 call near ptr _Z13RwTextureReadPKcS0_
 add esp, 028h
 mov dword ptr ds:[gpPostShadowTex], eax

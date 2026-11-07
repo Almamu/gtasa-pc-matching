@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CPed__RemoveFromTurretMode:near
 extern CTaskSimpleTired__ctor:near
 extern CTask_8700A8__constructor:near
@@ -407,7 +407,7 @@ jmp near ptr loc_496d0e
 loc_496b6d:
 lea ebp, [esi + 028h]
 mov ecx, ebp
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je near ptr loc_496d12
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]

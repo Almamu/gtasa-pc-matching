@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern TheCamera:byte
 extern _Z14RwFrameDestroyP7RwFrame:near
 extern _Z15RpAtomicDestroyP8RpAtomic:near
@@ -59,7 +59,7 @@ push offset unk_b6fa74
 push 040000000h
 push esi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je short loc_7250b6
 lea ecx, [esi - 030h]

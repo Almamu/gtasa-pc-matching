@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwplcore.h>
+#include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 
@@ -10,20 +11,37 @@ class CSimpleTransform
     CVector m_translate;
     float m_heading;
 public:
+    explicit CSimpleTransform(const CMatrix &m)
+        : m_translate(m.tx, m.ty, m.tz)
+    {
+        m_heading = CMaths::ATan2(-m.xy, m.yy);
+    }
+    CSimpleTransform() {}
+    const CVector &GetTranslate() const { return m_translate; }
     void SetTranslate(float x, float y, float z)
     {
         m_translate.x = x;
         m_translate.y = y;
         m_translate.z = z;
     }
-    const CVector &GetTranslate() const { return m_translate; }
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
     void SetHeading(float heading) { m_heading = heading; }
+    CVector GetRight() const { return CVector(CMaths::Cos(m_heading), CMaths::Sin(m_heading), 0.0f); }
+    void Invert(const CSimpleTransform &orig);
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
 };
+
+RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v);
+void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v);
+void TransformPoints(RwV3d *pResult, int32 num, const CSimpleTransform &t, const RwV3d *pSource);
+void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource);
+RwV3d TransformVector(const CSimpleTransform &t, const RwV3d &v);
+void TransformVector(RwV3d &result, const CSimpleTransform &t, const RwV3d &v);
+void TransformVectors(RwV3d *pResult, int32 num, const CSimpleTransform &t, const RwV3d *pSource);
+void TransformVectors(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource);
 
 // 0x18 bytes
 class CPlaceable
@@ -34,13 +52,35 @@ public:
     CPlaceable();
     const CVector &GetPosition() const { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
+    Bool8 IsWithinArea(float x1, float y1, float x2, float y2) const;
+    Bool8 IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const;
+    static void InitMatrixArray();
+    static void ShutdownMatrixArray();
+    void AllocateStaticMatrix();
+    void FreeStaticMatrix();
+    void RemoveMatrix();
     float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void AllocateMatrix();
+    // out of line here (41cc70, 50e420), inline in Android's header
+    CVector GetRight() const;
+    CVector GetUp() const;
     CVector GetForward() const
     {
         if (m_pMat)
             return m_pMat->GetForward();
         return m_transform.GetForward();
+    }
+    float GetRoll() const
+    {
+        // the original's copies record fRoll in a block and an inlined Magnitude2D (CClouds::Render, Placeable.h:149-153)
+        if (m_pMat)
+        {
+            float fRoll = m_pMat->GetRight().Magnitude2D();
+            if (m_pMat->GetUp().z < 0.0f)
+                fRoll *= -1.0f;  // Android negates; this build multiplies by -1 (CClouds::Render)
+            return CMaths::ATan2(m_pMat->zx, fRoll);
+        }
+        return 0.0f;
     }
     CMatrix &GetMatrix()
     {
@@ -61,7 +101,16 @@ public:
     }
     // const callers read the matrix without allocating one (CCarEnterExit::IsPlayerToQuitCarEnter)
     const CMatrix &GetMatrix() const { return *m_pMat; }
+    // inline, though PC calls an out-of-line copy (5334f0, among Entity.cpp's)
+    void TransformIntoWorldSpace(RwV3d &result, const RwV3d &vec) const
+    {
+        if (m_pMat)
+            result = *m_pMat * vec;
+        else
+            TransformPoint(result, m_transform, vec);
+    }
     virtual ~CPlaceable();  // vtable 0
+    void SetMatrix(const CMatrix &mat);
     void SetPosition(float x, float y, float z)
     {
         if (m_pMat)
@@ -73,4 +122,43 @@ public:
         else
             m_transform.SetTranslate(x, y, z);
     }
+};
+
+// 0x54 bytes
+class CMatrixLink
+{
+public:
+    CMatrix matrix;  // 0x0
+    CPlaceable *pPlaceable;  // 0x48
+private:
+    CMatrixLink *m_pPrev;  // 0x4c
+    CMatrixLink *m_pNext;  // 0x50
+    friend class CMatrixLinkList;
+public:
+    void Insert(CMatrixLink *pLink);
+    void Remove();
+    CMatrixLink *GetPrevious() const { return m_pPrev; }
+};
+
+class CMatrixLinkList
+{
+public:
+    CMatrixLink m_firstLink1;  // 0x0
+    CMatrixLink m_lastLink1;  // 0x54
+    CMatrixLink m_firstLink2;  // 0xa8
+    CMatrixLink m_lastLink2;  // 0xfc
+    CMatrixLink m_firstFreeLink;  // 0x150
+    CMatrixLink m_lastFreeLink;  // 0x1a4
+    CMatrixLink *m_pStore;  // 0x1f8
+    CMatrixLinkList() { m_pStore = NULL; }
+    void Init(int32 size);
+    void Shutdown();
+    CMatrixLink *AddToList1();
+    CMatrixLink *AddToList2();
+    void MoveToFreeList(CMatrixLink *pLink);
+    void MoveToList1(CMatrixLink *pLink);
+    void MoveToList2(CMatrixLink *pLink);
+    int32 GetNumFree();
+    int32 GetNumUsed1();
+    int32 GetNumUsed2();
 };

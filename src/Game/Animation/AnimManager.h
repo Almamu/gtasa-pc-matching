@@ -34,6 +34,7 @@ enum AssocGroupId
 enum AnimationId
 {
     ANIM_STD_IDLE = 3,
+    ANIM_STD_ROADCROSS = 4,
     ANIM_STD_CAR_SIT = 60,
     ANIM_STD_CAR_SIT_LO,
     ANIM_STD_CAR_SIT_P = 64,
