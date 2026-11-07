@@ -9,6 +9,7 @@
 #include "../Renderer/HierarchyIds.h"
 
 class CFire;
+class CPtrList;
 
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
@@ -185,6 +186,18 @@ public:
     void StopNitroEffect();
     void PopBootUsingPhysics();
     void CloseAllDoors();
+    void ProcessSwingingDoor(int32 index, eDoors DoorID);
+    void DoSoftGroundResistance(uint32 &nProcContFlags);
+    bool16 RcbanditCheckHitWheels() const;
+    bool16 RcbanditCheck1CarWheels(CPtrList &list) const;
+    void SetRandomDamage(bool bLotsOfDamage);
+    void SetTotalDamage(bool bRemoveStuff);
+    void PopBoot();
+    void CloseBoot();
+    void ProcessAutoBusDoors();
+    void BoostJumpControl();
+    void NitrousControl(int8 nGiveBoosts);
+    void DoNitroEffect(float keyframeTime);
     CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
     CPhysical *RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);

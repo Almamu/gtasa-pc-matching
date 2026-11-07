@@ -188,6 +188,10 @@ public:
     int32 GetButtonSquare() { return NewState.ButtonSquare; }
     int32 GetButtonCross() { return NewState.ButtonCross; }
     Int16 GetCarGunFired();
+    bool HornJustDown();
+    bool GetLookLeft();
+    bool GetLookRight();
+    bool GetLookBehindForCar();
     int16 GetSteeringLeftRight();
     int16 GetSteeringUpDown();
     int16 GetPedWalkLeftRight();
