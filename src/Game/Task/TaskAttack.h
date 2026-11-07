@@ -145,10 +145,15 @@ public:
 // 0x20 bytes
 class CTaskComplexDestroyCar : public CTaskComplex
 {
-    uint8 _pad0c[0x20 - 0xc];
+    bool m_bNewTarget;
+    CVehicle *m_pTargetVehicle;
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
 public:
     CTaskComplexDestroyCar(CVehicle *, uint32, uint32, uint32);
     virtual ~CTaskComplexDestroyCar();
+    CVehicle *GetTargetVehicle() { return m_pTargetVehicle; }
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);

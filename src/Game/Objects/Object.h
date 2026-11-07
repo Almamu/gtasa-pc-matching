@@ -23,6 +23,16 @@ enum
     MISSION_BRAIN_OBJECT
 };
 
+// CObjectInfo::m_CamAvoidThis (object.dat's camera column): whether the camera collides with the object, the DWARF's
+// anonymous enum (Object.h:70)
+enum
+{
+    CAMERA_DISALLOW_COLLISION,
+    CAMERA_ALLOW_COLLISION_PED_ONLY,
+    CAMERA_ALLOW_COLLISION,
+    CAMERA_ALLOW_COLLISION_VEHICLE_ONLY,
+};
+
 // CObjectInfo::m_nCollisionSpecial values: an anonymous enum in the DWARF (Object.h:57)
 enum
 {
