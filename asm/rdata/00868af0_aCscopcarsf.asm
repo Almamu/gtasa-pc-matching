@@ -171,8 +171,8 @@ extern CTaskComplexDestroyCar__m20:near
 extern CTaskComplexDestroyCar__m24:near
 extern CTaskComplexDestroyCar__m28:near
 extern CTaskComplexDestroyCar__scalar_dtor:near
-extern CTaskComplexDie__clone:near
-extern CTaskComplexDie__getId:near
+extern _ZNK15CTaskComplexDie5CloneEv:near
+extern _ZNK15CTaskComplexDie11GetTaskTypeEv:near
 extern CTaskComplexDie__m18:near
 extern CTaskComplexDie__m20:near
 extern CTaskComplexDie__m24:near
@@ -337,8 +337,8 @@ extern CTaskComplexScreamInCarThenLeave__m20:near
 extern CTaskComplexScreamInCarThenLeave__m24:near
 extern CTaskComplexScreamInCarThenLeave__m28:near
 extern CTaskComplexScreamInCarThenLeave__scalar_dtor:near
-extern CTaskComplexSitDownThenIdleThenStandUp__clone:near
-extern CTaskComplexSitDownThenIdleThenStandUp__getId:near
+extern _ZNK38CTaskComplexSitDownThenIdleThenStandUp5CloneEv:near
+extern _ZNK38CTaskComplexSitDownThenIdleThenStandUp11GetTaskTypeEv:near
 extern CTaskComplexSitDownThenIdleThenStandUp__m18:near
 extern CTaskComplexSitDownThenIdleThenStandUp__m20:near
 extern CTaskComplexSitDownThenIdleThenStandUp__m24:near
@@ -599,12 +599,12 @@ extern CTaskSimpleShakeFist__getId:near
 extern CTaskSimpleShakeFist__m18:near
 extern CTaskSimpleShakeFist__m1C:near
 extern CTaskSimpleShakeFist__scalar_dtor:near
-extern CTaskSimpleSitDown__clone:near
+extern _ZNK18CTaskSimpleSitDown5CloneEv:near
 extern CTaskSimpleSitDown__m18:near
 extern CTaskSimpleSitDown__m1C:near
 extern CTaskSimpleSitDown__scalar_dtor:near
-extern CTaskSimpleSitIdle__clone:near
-extern CTaskSimpleSitIdle__getId:near
+extern _ZNK18CTaskSimpleSitIdle5CloneEv:near
+extern _ZNK18CTaskSimpleSitIdle11GetTaskTypeEv:near
 extern CTaskSimpleSitIdle__m18:near
 extern CTaskSimpleSitIdle__m1C:near
 extern CTaskSimpleSitIdle__scalar_dtor:near
@@ -613,8 +613,8 @@ extern CTaskSimpleSlideToCoord__getId:near
 extern CTaskSimpleSlideToCoord__m18:near
 extern CTaskSimpleSlideToCoord__m1C:near
 extern CTaskSimpleSlideToCoord__scalar_dtor:near
-extern CTaskSimpleStandUp__clone:near
-extern CTaskSimpleStandUp__getId:near
+extern _ZNK18CTaskSimpleStandUp5CloneEv:near
+extern _ZNK18CTaskSimpleStandUp11GetTaskTypeEv:near
 extern CTaskSimpleStandUp__m18:near
 extern CTaskSimpleStandUp__m1C:near
 extern CTaskSimpleStandUp__scalar_dtor:near
@@ -623,8 +623,8 @@ extern CTaskSimpleThrowProjectile__clone:near
 extern CTaskSimpleThrowProjectile__getId:near
 extern CTaskSimpleThrowProjectile__m18:near
 extern CTaskSimpleThrowProjectile__scalar_dtor:near
-extern CTaskSimpleTired__clone:near
-extern CTaskSimpleTired__getId:near
+extern _ZNK16CTaskSimpleTired5CloneEv:near
+extern _ZNK16CTaskSimpleTired11GetTaskTypeEv:near
 extern CTaskSimpleTired__m18:near
 extern CTaskSimpleTired__m1C:near
 extern CTaskSimpleTired__scalar_dtor:near
@@ -1332,7 +1332,7 @@ extern _ZN13CPedAttractor18BroadcastDepartureEP4CPed:near
 extern _ZN13CPedAttractorD0Ev:near
 extern _ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed:near
 extern _ZN15CEventEscalatorD0Ev:near
-extern _ZN15CTaskComplexDie13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN15CTaskSimpleDead13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN15CTaskSimpleAnim13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZN15CTaskSimpleAnimD0Ev:near
 extern _ZN15CTaskSimpleChatD0Ev:near
@@ -7901,10 +7901,10 @@ dd offset CTask_86DE54__m1C
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskComplexDie:
 dd offset CTaskComplexDie__scalar_dtor
-dd offset CTaskComplexDie__clone
+dd offset _ZNK15CTaskComplexDie5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexDie__getId
+dd offset _ZNK15CTaskComplexDie11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexDie__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -7918,7 +7918,7 @@ dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK15CTaskSimpleDead11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset _ZN15CTaskComplexDie13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN15CTaskSimpleDead13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN15CTaskSimpleDead10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 unk_86dec8:
@@ -7927,17 +7927,17 @@ unk_86decc:
 db 052h,049h,01Dh,039h
 __vt__CTaskSimpleTired:
 dd offset CTaskSimpleTired__scalar_dtor
-dd offset CTaskSimpleTired__clone
+dd offset _ZNK16CTaskSimpleTired5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleTired__getId
+dd offset _ZNK16CTaskSimpleTired11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleTired__m18
 dd offset CTaskSimpleTired__m1C
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskSimpleSitDown:
 dd offset CTaskSimpleSitDown__scalar_dtor
-dd offset CTaskSimpleSitDown__clone
+dd offset _ZNK18CTaskSimpleSitDown5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset CTask_86DEF4__getId
@@ -7947,30 +7947,30 @@ dd offset CTaskSimpleSitDown__m1C
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskSimpleSitIdle:
 dd offset CTaskSimpleSitIdle__scalar_dtor
-dd offset CTaskSimpleSitIdle__clone
+dd offset _ZNK18CTaskSimpleSitIdle5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleSitIdle__getId
+dd offset _ZNK18CTaskSimpleSitIdle11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleSitIdle__m18
 dd offset CTaskSimpleSitIdle__m1C
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskSimpleStandUp:
 dd offset CTaskSimpleStandUp__scalar_dtor
-dd offset CTaskSimpleStandUp__clone
+dd offset _ZNK18CTaskSimpleStandUp5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleStandUp__getId
+dd offset _ZNK18CTaskSimpleStandUp11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleStandUp__m18
 dd offset CTaskSimpleStandUp__m1C
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskComplexSitDownThenIdleThenStandUp:
 dd offset CTaskComplexSitDownThenIdleThenStandUp__scalar_dtor
-dd offset CTaskComplexSitDownThenIdleThenStandUp__clone
+dd offset _ZNK38CTaskComplexSitDownThenIdleThenStandUp5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexSitDownThenIdleThenStandUp__getId
+dd offset _ZNK38CTaskComplexSitDownThenIdleThenStandUp11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexSitDownThenIdleThenStandUp__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask

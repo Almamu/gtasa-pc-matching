@@ -37,10 +37,11 @@ class CTaskSimpleTired : public CTaskSimple
 public:
     CTaskSimpleTired(const int);
     virtual ~CTaskSimpleTired();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const { return new CTaskSimpleTired(m_iDuration); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TIRED; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    void StartAnim(CPed *pPed);
 };
 
 class CTaskSimplePause : public CTaskSimple
@@ -273,16 +274,122 @@ public:
     CTaskSimpleDrownInCar();
 };
 
-class CTaskSimpleSitDown
+class CTaskComplexDie : public CTaskComplex
 {
+    eWeaponType m_eMeansOfDeath;
+    AssocGroupId m_animGroup;
+    AnimationId m_animID;
+    float m_fBlendDelta;
+    float m_fAnimSpeed;
+    uint32 m_bBeingKilledByStealth : 1;
+    uint32 m_bFallingToDeath : 1;
+    uint32 m_bFallToDeathOverRailing : 1;
+    int m_iFallToDeathDir;
 public:
-    static void FinishAnimSitDownCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskComplexDie(const eWeaponType, const AssocGroupId, const AnimationId, const float, const float, const bool,
+                    const bool, const int, const bool);
+    virtual ~CTaskComplexDie();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexDie(m_eMeansOfDeath, m_animGroup, m_animID, m_fBlendDelta, m_fAnimSpeed,
+                                   m_bBeingKilledByStealth, m_bFallingToDeath, m_iFallToDeathDir,
+                                   m_bFallToDeathOverRailing);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_DIE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SayDeathSample(CPed *pPed) const;
 };
 
-class CTaskSimpleStandUp
+class CTaskSimpleDead : public CTaskSimple
+{
+    int m_iTimeOfDeath;
+    uint8 m_bFirstTime : 1;
+    uint8 m_bHasDrowned : 1;
+    uint8 m_bBloodPuddleCreated : 1;
+public:
+    CTaskSimpleDead(const int, const bool);
+    virtual ~CTaskSimpleDead();
+    virtual CTask *Clone() const { return new CTaskSimpleDead(m_iTimeOfDeath, m_bHasDrowned); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DEAD; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleSitDown : public CTaskSimple
+{
+    bool8 m_sitOnStep;
+    bool m_bIsFinished;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    virtual CTask *Clone() const { return new CTaskSimpleSitDown(m_sitOnStep); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SIT_DOWN; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    void StartAnim(CPed *pPed);
+    static void FinishAnimSitDownCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskSimpleSitDown(bool8);
+    virtual ~CTaskSimpleSitDown();
+};
+
+class CTaskSimpleSitIdle : public CTaskSimple
+{
+    bool8 m_sitOnStep;
+    bool m_bIsFinished;
+    int m_iDuration;
+    CAnimBlendAssociation *m_pAnim;
+    CTaskTimer m_timer;
+public:
+    virtual CTask *Clone() const { return new CTaskSimpleSitIdle(m_iDuration, m_sitOnStep); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SIT_IDLE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    void SetTimer(const int iDuration);
+    CTaskSimpleSitIdle(const int, bool8);
+    virtual ~CTaskSimpleSitIdle();
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskSimpleStandUp : public CTaskSimple
+{
+    bool8 m_sitOnStep;
+    bool m_bIsFinished;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    virtual CTask *Clone() const { return new CTaskSimpleStandUp(m_sitOnStep); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_STAND_UP; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    void StartAnim(CPed *pPed);
+    static void FinishAnimStandUpCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskSimpleStandUp(bool8);
+    virtual ~CTaskSimpleStandUp();
+};
+
+class CTaskComplexSitDownThenIdleThenStandUp : public CTaskComplex
 {
 public:
-    static void FinishAnimStandUpCB(CAnimBlendAssociation *pAnim, void *pData);
+    static const int ms_iDuration;
+private:
+    int m_iDuration;
+    bool8 m_sitOnStep;
+    bool8 m_doInstantly;
+    bool8 m_animsReferenced;
+public:
+    CTaskComplexSitDownThenIdleThenStandUp(const int, bool8, bool8);
+    virtual ~CTaskComplexSitDownThenIdleThenStandUp();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexSitDownThenIdleThenStandUp(m_iDuration, m_sitOnStep, m_doInstantly);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_SIT_DOWN_THEN_IDLE_THEN_STAND_UP; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateSubTask(const int iSubTaskType);
 };
 
 class CTaskSimpleTurn180
