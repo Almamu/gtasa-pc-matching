@@ -1,5 +1,7 @@
 #include "GenericGameStorage.h"
 #include "SaveStructures.h"
+#include "../Audio/AERadioTrackManager.h"
+#include "../Audio/RadioStations.h"
 #include "../Control/gangwars.h"
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
@@ -1050,3 +1052,171 @@ bool CPed::Load()
     PedSaveStructure.Extract(this);
     return true;
 }
+
+bool CAERadioTrackManager::Save()
+{
+    int i, i2;
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nMusicTrackIndexHistory[i][i2], 1);
+        }
+
+        for (i2 = 0; i2 < 8; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nIdentIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 40; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nAdvertIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 15; i2++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&m_nDJBanterIndexHistory[i][i2], 4);
+        }
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsCitiesPassed, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCasino3, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCasino6, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCasino10, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedCat1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert3, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert5, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert8, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedDesert10, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedFarlie3, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedLAFin2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedMansion2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedRyder2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedRiot1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedSCrash1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedStrap4, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedSweet2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedTruth2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsPassedVCrash2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsStartedBadlands, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsStartedCat2, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsStartedCrash1, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsLastHitGameClockDays, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsLastHitGameClockHours, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nStatsLastHitTimeOutHours, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nSpecialDJBanterPending, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_nSpecialDJBanterIndex, 1);
+    return true;
+}
+
+bool CAERadioTrackManager::Load()
+{
+    int i, i2;
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nMusicTrackIndexHistory[i][i2], 1);
+        }
+
+        for (i2 = 0; i2 < 8; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nIdentIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 40; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nAdvertIndexHistory[i][i2], 4);
+        }
+
+        for (i2 = 0; i2 < 15; i2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&m_nDJBanterIndexHistory[i][i2], 4);
+        }
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsCitiesPassed, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCasino3, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCasino6, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCasino10, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedCat1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert3, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert5, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert8, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedDesert10, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedFarlie3, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedLAFin2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedMansion2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedRyder2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedRiot1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedSCrash1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedStrap4, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedSweet2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedTruth2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsPassedVCrash2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsStartedBadlands, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsStartedCat2, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsStartedCrash1, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsLastHitGameClockDays, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsLastHitGameClockHours, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nStatsLastHitTimeOutHours, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nSpecialDJBanterPending, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_nSpecialDJBanterIndex, 1);
+    return true;
+}
+
+
+void CPlayerInfoSaveStructure::Construct(CPlayerInfo *pPlayerInfo)
+{
+    m_Score = pPlayerInfo->Score;
+
+    m_CarDensityForCurrentZone = pPlayerInfo->CarDensityForCurrentZone;
+    m_PlayerState = pPlayerInfo->PlayerState;
+    m_RoadDensityAroundPlayer = pPlayerInfo->RoadDensityAroundPlayer;
+    m_DisplayScore = pPlayerInfo->DisplayScore;
+    m_TimeLastEaten = pPlayerInfo->TimeLastEaten;
+    m_CollectablesPickedUp = pPlayerInfo->CollectablesPickedUp;
+    m_TotalNumCollectables = pPlayerInfo->TotalNumCollectables;
+    m_DoesNotGetTired = pPlayerInfo->DoesNotGetTired;
+    m_FastReload = pPlayerInfo->FastReload;
+    m_FireProof = pPlayerInfo->FireProof;
+    m_MaxHealth = pPlayerInfo->MaxHealth;
+    m_MaxArmour = pPlayerInfo->MaxArmour;
+    m_bGetOutOfJailFree = pPlayerInfo->bGetOutOfJailFree;
+    m_bFreeHealthCare = pPlayerInfo->bFreeHealthCare;
+    m_bCanDoDriveBy = pPlayerInfo->bCanDoDriveBy;
+
+    m_nBustedAudioStatus = pPlayerInfo->m_nBustedAudioStatus;
+    m_nLastBustMessageNumber = pPlayerInfo->m_nLastBustMessageNumber;
+}
+
+void CPlayerInfoSaveStructure::Extract(CPlayerInfo *pPlayerInfo)
+{
+    pPlayerInfo->Score = m_Score;
+
+    pPlayerInfo->CarDensityForCurrentZone = m_CarDensityForCurrentZone;
+    pPlayerInfo->PlayerState = m_PlayerState;
+    pPlayerInfo->CarDensityForCurrentZone = m_CarDensityForCurrentZone;
+    pPlayerInfo->RoadDensityAroundPlayer = m_RoadDensityAroundPlayer;
+    pPlayerInfo->DisplayScore = m_DisplayScore;
+    pPlayerInfo->TimeLastEaten = m_TimeLastEaten;
+
+    pPlayerInfo->CollectablesPickedUp = m_CollectablesPickedUp;
+    pPlayerInfo->TotalNumCollectables = m_TotalNumCollectables;
+    pPlayerInfo->DoesNotGetTired = m_DoesNotGetTired;
+    pPlayerInfo->FastReload = m_FastReload;
+    pPlayerInfo->FireProof = m_FireProof;
+    pPlayerInfo->MaxHealth = m_MaxHealth;
+    pPlayerInfo->MaxArmour = m_MaxArmour;
+    pPlayerInfo->bGetOutOfJailFree = m_bGetOutOfJailFree;
+    pPlayerInfo->bFreeHealthCare = m_bFreeHealthCare;
+    pPlayerInfo->bCanDoDriveBy = m_bCanDoDriveBy;
+
+    pPlayerInfo->m_nBustedAudioStatus = m_nBustedAudioStatus;
+    pPlayerInfo->m_nLastBustMessageNumber = m_nLastBustMessageNumber;
+}
+

@@ -205,3 +205,17 @@ loc_5d59e0,__placed_f5d5970,112
 loc_5d5a27,__placed_f5d5970,183
 loc_5d5a2f,__placed_f5d5970,191
 loc_5d5a5b,__placed_f5d5970,235
+_ZN20CAERadioTrackManager4LoadEv,__placed_f5d40e0,0
+_ZN20CAERadioTrackManager4SaveEv,__placed_f5d3ee0,0
+_ZN24CPlayerInfoSaveStructure7ExtractEP11CPlayerInfo,__placed_f5d2560,0
+_ZN24CPlayerInfoSaveStructure9ConstructEP11CPlayerInfo,__placed_f5d24b0,0
+loc_5d3f00,__placed_f5d3ee0,32
+loc_5d3f02,__placed_f5d3ee0,34
+loc_5d3f20,__placed_f5d3ee0,64
+loc_5d3f36,__placed_f5d3ee0,86
+loc_5d3f53,__placed_f5d3ee0,115
+loc_5d4100,__placed_f5d40e0,32
+loc_5d4102,__placed_f5d40e0,34
+loc_5d4120,__placed_f5d40e0,64
+loc_5d4136,__placed_f5d40e0,86
+loc_5d4153,__placed_f5d40e0,115
