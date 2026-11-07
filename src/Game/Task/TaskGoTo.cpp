@@ -4,6 +4,8 @@
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"
+#include "TaskCarAccessories.h"
+#include "TaskCarUtils.h"
 #include "TaskCollisionResponse.h"
 #include "TaskGangs.h"
 #include "TaskManager.h"
@@ -2163,6 +2165,163 @@ CTask *CTaskComplexGoToAttractor::CreateFirstSubTask(CPed *pPed)
         CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
     pSeq->AddTask(new CTaskSimpleSlideToCoord(m_vAttractPos, m_fAttractHeading, 0.5f));
     return pSeq;
+}
+
+const float CTaskComplexGoToPointAnyMeans::ms_fTargetRadius = 0.5f;
+const float CTaskComplexGoToPointAnyMeans::ms_fOnFootDistance = 50.0f;
+
+CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveState, const CVector &vTarget,
+                                                             const float fTargetRadius, const int iDesiredCarModel)
+    : CTaskComplex(),
+      m_vTarget(vTarget),
+      m_iMoveState(iMoveState),
+      m_fTargetRadius(fTargetRadius),
+      m_pTargetVehicle(NULL),
+      m_iDesiredCarModel(iDesiredCarModel),
+      m_forceMakeCarTimer()
+{
+}
+
+CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveState, const CVector &vTarget,
+                                                             CVehicle *pTargetVehicle, const float fTargetRadius,
+                                                             const int iDesiredCarModel)
+    : CTaskComplex(),
+      m_vTarget(vTarget),
+      m_iMoveState(iMoveState),
+      m_fTargetRadius(fTargetRadius),
+      m_pTargetVehicle(pTargetVehicle),
+      m_iDesiredCarModel(iDesiredCarModel),
+      m_forceMakeCarTimer()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTask *CTaskComplexGoToPointAnyMeans::CreateSubTask(const int iTaskType, CPed *pPed) const
+{
+    CTask *pSubTask = NULL;
+    switch (iTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        pSubTask = new CTaskComplexFollowNodeRoute(
+            m_iMoveState, m_vTarget, m_fTargetRadius, CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
+            CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange, false, -1, true);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+        pSubTask = new CTaskComplexEnterCarAsDriver(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT:
+        pSubTask = new CTaskComplexDriveToPoint(m_pTargetVehicle, m_vTarget, -1.0f, 0, -1, -1.0f, 0);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pSubTask = new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_vTarget, m_fTargetRadius,
+                                                          CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance,
+                                                          false, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CREATE_CAR_AND_GET_IN:
+        pSubTask = new CTaskSimpleCreateCarAndGetIn(pPed->GetPosition(), m_iDesiredCarModel);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexGoToPointAnyMeans::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pNextSubTask = NULL;
+        break;
+    case CTaskTypes::TASK_SIMPLE_CREATE_CAR_AND_GET_IN:
+        if (pPed->m_nPedFlags.bInVehicle)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+        break;
+    }
+    return pNextSubTask;
+}
+
+// a target vehicle: drive it there (getting in first); else drive the car the ped is driving, or walk
+CTask *CTaskComplexGoToPointAnyMeans::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_pTargetVehicle)
+    {
+        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+    }
+    else if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle->IsDriver(pPed))
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
+    else
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+}
+
+CTask *CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
+    {
+        // a ped told to use a car model gets one made for it after 3 seconds on foot
+        if (m_iDesiredCarModel != -1 && !m_forceMakeCarTimer.IsSet())
+            m_forceMakeCarTimer.Set(CTimer::GetTimeInMilliseconds(), 3000);
+        // the original tests m_bIsActive twice here (test al, al / je twice), where Android has IsOutOfTime alone
+        if (m_forceMakeCarTimer.IsSet() && m_forceMakeCarTimer.IsOutOfTime())
+        {
+            pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CREATE_CAR_AND_GET_IN, pPed);
+            m_forceMakeCarTimer.Set(CTimer::GetTimeInMilliseconds(), 3000);
+        }
+        else
+        {
+            // too far to walk: steal the nearest car
+            CVector vDiff;
+            vDiff.FromSubtract(pPed->GetPosition(), m_vTarget);
+            const float fDistSqr = vDiff.MagnitudeSqr();
+            if (fDistSqr > ms_fOnFootDistance * ms_fOnFootDistance)
+            {
+                CVehicle *pNearestVehicle = pPed->GetPedIntelligence()->GetClosestVehicleInRange();
+                if (pNearestVehicle && pNearestVehicle != m_pTargetVehicle &&
+                    CCarEnterExit::IsVehicleStealable(*pNearestVehicle, *pPed))
+                {
+                    m_pTargetVehicle = pNearestVehicle;
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+                    m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+                }
+            }
+        }
+    }
+    return pReturnTask;
 }
 
 CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity *pEntity,

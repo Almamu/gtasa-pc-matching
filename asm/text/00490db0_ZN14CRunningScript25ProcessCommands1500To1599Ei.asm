@@ -10,7 +10,7 @@ extern CEventLeaderEnteredCarAsDriver__ctor:near
 extern CEventLeaderEnteredCarAsDriver__dtor:near
 extern CPedIntelligence__setMeleeAccuracyA:near
 extern CPedIntelligence__setMeleeAccuracyB:near
-extern CTaskComplexGoToPointAnyMeans__ctor_0:near
+extern _ZN29CTaskComplexGoToPointAnyMeansC2EiRK7CVectorP8CVehiclefi:near
 extern CTaskComplexGoToPointShooting__ctor:near
 extern CTaskComplexSmartFleeEntity__ctor:near
 extern CTaskComplexSmartFleePoint__ctor:near
@@ -737,7 +737,7 @@ lea ecx, [esp + 02Ch]
 push ecx
 push ebp
 mov ecx, eax
-call near ptr CTaskComplexGoToPointAnyMeans__ctor_0
+call near ptr _ZN29CTaskComplexGoToPointAnyMeansC2EiRK7CVectorP8CVehiclefi
 jmp near ptr loc_490ed4
 @@opcode_0604:
 push 2

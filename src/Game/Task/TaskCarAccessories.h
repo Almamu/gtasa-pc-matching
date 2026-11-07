@@ -2,6 +2,8 @@
 #pragma once
 
 #include "Task.h"
+#include "TaskTimer.h"
+#include "TaskTypes.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Maths/Vector.h"
 
@@ -145,6 +147,23 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+};
+
+// 0x34 bytes
+class CTaskSimpleCreateCarAndGetIn : public CTaskSimple
+{
+    CVector m_vPedPos;  // 0x08
+    int m_iDesiredCarModel;  // 0x14
+    CVehicle *m_pVehicle;  // 0x18
+    CVector m_vPos;  // 0x1c
+    CTaskTimer m_timer;  // 0x28
+public:
+    CTaskSimpleCreateCarAndGetIn(const CVector &vPedPos, const int iDesiredCarModel);
+    virtual ~CTaskSimpleCreateCarAndGetIn();
+    virtual CTask *Clone() const { return new CTaskSimpleCreateCarAndGetIn(m_vPedPos, m_iDesiredCarModel); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CREATE_CAR_AND_GET_IN; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 // 0x1c bytes
