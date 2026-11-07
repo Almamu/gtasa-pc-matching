@@ -21,6 +21,8 @@
 #include "../Peds/PlayerPed.h"
 #include "TaskAttack.h"
 #include "TaskJumpFall.h"
+#include "TaskSecondary.h"
+#include "../Control/gamelogic.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PedGroup.h"
 #include "../Weapons/WeaponEffects.h"
@@ -294,6 +296,76 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
         }
         timeLastIdlePlayed = 0;
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// Two differences: the original reads bFirstPerson with a shift (`shr ecx, 2; test cl, 1`, as through a bool), where
+// cl tests the bit (`test byte ptr [eax + 0x18], 4`); and it keeps the stick in the FPU, sharing one fxch and the two
+// multiplies by 1/128 between the three ways the stick is read, where cl stores a CVector2D in each. The rest is the
+// same.
+void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
+{
+    CTaskSimpleUseGun *pGunTask = pPlayerPed->GetPedIntelligence()->GetTaskUseGun();
+    if (pGunTask == NULL)
+        return;
+    if (pPlayerPed->m_pAttachToEntity)
+        return;
+
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    CVector2D vec2dStickVector(0.0f, 0.0f);
+    if (pGunTask->GetWeaponInfo()->bFirstPerson && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    {
+        // Android leaves the stick at 0 here
+        if (TheCamera.Using1stPersonWeaponMode())
+            vec2dStickVector = CVector2D(pPad->sub_540dc0(pPlayerPed), pPad->sub_540e20(pPlayerPed));
+    }
+    else
+        vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
+    vec2dStickVector /= 128.0f;
+
+    if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    {
+        float moveBlendRatio = vec2dStickVector.Magnitude();
+        if (moveBlendRatio > 0.0f)
+        {
+            float fStickAngle =
+                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
+                TheCamera.Orientation;
+            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            if (pPlayerPed->GetWeaponLockOnTarget())
+            {
+                if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
+                    moveBlendRatio = 0.0f;
+                vec2dStickVector.x =
+                    moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
+                vec2dStickVector.y =
+                    -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
+            }
+            else
+            {
+                pPlayerPed->m_fDesiredHeading = fStickAngle;
+                if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
+                    moveBlendRatio = 0.0f;
+                vec2dStickVector.x = 0.0f;
+                vec2dStickVector.y = -moveBlendRatio;
+            }
+        }
+        if (pPlayerPed->GetWeaponLockOnTarget())
+        {
+            CVector vecToTarget = pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition();
+            pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-vecToTarget.x, vecToTarget.y);
+        }
+    }
+
+    float fTempMag = vec2dStickVector.Magnitude();
+    if (fTempMag > 1.0f)
+        vec2dStickVector /= fTempMag;
+    pGunTask->ControlGunMove(&vec2dStickVector);
+
+    if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
+        pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 }
 #endif
 

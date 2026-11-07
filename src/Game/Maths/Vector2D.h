@@ -27,6 +27,13 @@ public:
         x *= f;
         y *= f;
     }
+    CVector2D &operator/=(float f)
+    {
+        float oof = 1.0f / f;
+        x *= oof;
+        y *= oof;
+        return *this;
+    }
 };
 
 inline CVector2D operator-(const CVector2D &v1, const CVector2D &v2)

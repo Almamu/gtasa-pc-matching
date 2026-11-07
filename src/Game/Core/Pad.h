@@ -4,6 +4,8 @@
 #include "dma.h"
 #include <rwcore.h>
 
+class CPed;
+
 class CMouseControllerState
 {
 public:
@@ -177,6 +179,11 @@ public:
     // calls)
     UInt32 InputHowLongAgo();
     void SetInputOccured();
+    bool DuckJustDown();
+    // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
+    // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
+    Int16 sub_540dc0(CPed *pPed);
+    Int16 sub_540e20(CPed *pPed);
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }

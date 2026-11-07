@@ -3,10 +3,18 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 
+class CPed;
+
 class CTaskSimpleShakeFist
 {
 public:
     static void FinishAnimShakeFistCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CTaskSimpleDuck
+{
+public:
+    static bool CanPedDuck(CPed *pPed);
 };
 
 class CTaskSimpleHoldEntity
