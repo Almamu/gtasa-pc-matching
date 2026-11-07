@@ -19,15 +19,37 @@ class CTxdStore
 {
 public:
     static CPool<TxdDef, TxdDef> *ms_pTxdPool;
-    static RwTexDictionary *GetTxd(int32 index) { return ms_pTxdPool->GetSlot(index)->pTxd; }
-    static int32 FindTxdSlot(const char *pName);
+    static RwTexDictionary *ms_pStoredTxd;
+    static int32 ms_lastSlotFound;
+
+    static void Initialise();
+    static void Shutdown();
+    static void GameShutdown();
+    static bool PluginAttach();
     static int32 AddTxdSlot(const char *pName);
     static void RemoveTxdSlot(int32 index);
+    static bool IsValidSlot(int32 index) { return ms_pTxdPool->GetSlot(index) != NULL; }
+    static RwTexDictionary *GetTxd(int32 index) { return ms_pTxdPool->GetSlot(index)->pTxd; }
+    static int32 FindTxdSlot(const char *pName);
+    static int32 FindTxdSlotFromHashKey(const int32 hashKey);
     static void Create(int32 index);
     static bool LoadTxd(int32 index, const char *pFilename);
+    static bool LoadTxd(int32 index, RwStream *pStream);
+    static bool StartLoadTxd(int32 index, RwStream *pStream);
+    static bool FinishLoadTxd(int32 index, RwStream *pStream);
+    static void RemoveTxd(int32 index);
     static void SetCurrentTxd(int32 index);
     static void PushCurrentTxd();
     static void PopCurrentTxd();
     static void AddRef(int32 index);
     static void RemoveRef(int32 index);
+    static void RemoveRefWithoutDelete(int32 index);
+    static int32 GetNumRefs(int32 index);
+    static int32 GetSpecialTxdSlot(int32 index);
+    static RwTexture *TxdStoreFindCB(const char *pTexname);
+
+private:
+    static void SetTxdParent(RwTexDictionary *pTxd, RwTexDictionary *pParent);
+    static RwTexDictionary *GetTxdParent(RwTexDictionary *pTxd);
+    static void SetupTxdParent(int32 index);
 };

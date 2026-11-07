@@ -4,6 +4,9 @@
 #include "Placeable.h"
 #include "dma.h"
 
+class CEntity;
+class CVector;
+
 class CCamPathSplines
 {
 public:
@@ -22,6 +25,9 @@ public:
     Bool8 Get_Just_Switched_Status();
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
+    void RestoreWithJumpCut();
+    void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
+    void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
 };
 
 extern CCamera TheCamera;
