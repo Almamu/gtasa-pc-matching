@@ -42,6 +42,8 @@ public:
 };
 extern CGamma gamma;
 extern "C" char **GetVideoModeStringArray_();
+// Game/win/osw.cpp's: it only jumps to RwEngineGetNumVideoModes, and this file goes through it
+RwInt32 j__RwEngineGetNumVideoModes();
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
 
 class CRenderer
@@ -475,7 +477,7 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
                 while (!VideoModes[m_PrefsResolutionDisp])
                     m_PrefsResolutionDisp++;
 
-                if (m_PrefsResolutionDisp >= RwEngineGetNumVideoModes())
+                if (m_PrefsResolutionDisp >= j__RwEngineGetNumVideoModes())
                 {
                     m_PrefsResolutionDisp = 0;
 
@@ -492,7 +494,7 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
 
                 if (m_PrefsResolutionDisp < 0)
                 {
-                    m_PrefsResolutionDisp = RwEngineGetNumVideoModes() - 1;
+                    m_PrefsResolutionDisp = j__RwEngineGetNumVideoModes() - 1;
 
                     while (!VideoModes[m_PrefsResolutionDisp])
                         m_PrefsResolutionDisp--;

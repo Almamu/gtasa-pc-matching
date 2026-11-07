@@ -21,7 +21,22 @@ public:
     virtual ~CCutsceneObject();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void ProcessControl();  // vtable 10
+    // the bodies are from their inlined copies (CCutsceneMgr::AttachObjectToFrame, AttachObjectToBone,
+    // SetupCutsceneToStart)
+    // PC clears m_pObj first, where Android sets m_pFrame first
+    void AttachToFrame(RwFrame *pFrame)
+    {
+        m_pObj = NULL;
+        m_pFrame = pFrame;
+    }
+    void AttachToBone(CCutsceneObject *pObj, uint32 boneIndex)
+    {
+        m_pObj = pObj;
+        m_boneIndex = boneIndex;
+    }
+    bool IsAttachedToMatrix() { return m_pFrame != NULL; }
     virtual void PreRender();  // vtable 17
+    void SetInitialPos(CVector &r_vecPos) { m_vecInitialPos = r_vecPos; }
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
 };

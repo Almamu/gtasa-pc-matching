@@ -76,9 +76,13 @@ name,label
 __local_src_Game_Core_TimeCycle_?GreyValuesDuringDay@?GB@??CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z@4PAEA,timeCycleStartMinutes
 __local_src_Game_Core_TimeCycle__aTimeSamples,timeCycleStartHours
 __real@00000000,fZero
+__real@3991a2b4,unk_864e20
+__real@3b8efa35,unk_864e14
 __real@3c23d70a,unk_858c58
 __real@3eaaaaab,unk_859040
 __real@3f800000,fOne
 __real@40400000,unk_858b3c
 __real@40800000,unk_858b90
+__real@41228000,unk_864e18
+__real@41bffdf4,unk_864e1c
 __real@42000000,unk_85950c

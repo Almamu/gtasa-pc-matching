@@ -18,6 +18,9 @@ public:
     bool8 m_bMsSecondXButton;
     float m_fWheelMoved;
     RwV2d m_AmountMoved;
+    CMouseControllerState();
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // MousePointerStateHelper is at 0xba6744: PC's code reads and writes m_bUpAndDownInverted (labelled _mouseInvertY) directly
@@ -58,6 +61,8 @@ public:
     int16 m_bPedWalk;
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
+    void Clear();
+    bool8 CheckForInput();
 };
 
 // 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
@@ -110,6 +115,7 @@ public:
     int16 kLEFT_WINDOW_KEY;
     int16 kRIGHT_WINDOW_KEY;
     int16 kWINDOW_RIGHT_CLICK_KEY;
+    void Clear();
 };
 
 class CPad
@@ -156,7 +162,34 @@ public:
     }
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
+    // PC only: the names are the asm's labels
+    int32 isMenuKeyJustPressed();
+    int32 IsTabJustPressed();
     static CPad *GetPad(int32 nPadNumber);
+    CPad();
+    void SetDrunkInputDelay(Int32 Delay);
+    void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
+    void StopShaking(Int16 Id);
+    static void StopPadsShaking();
+    static void ClearKeyBoardHistory();
+    Int16 GetAnalogueLeftRight();
+    Int16 GetAnalogueUpDown();
+    bool GetLookLeft();
+    bool GetLookRight();
+    Int16 GetLookLeftRight();
+    bool GetLookBehindForCar();
+    Bool8 GetLookBehindForPed();
+    Bool8 GetHorn();
+    bool HornJustDown();
+    Bool8 GetHydraulicsJump();
+    Int16 GetHandBrake();
+    Int16 GetBrake();
+    Bool8 GetExitVehicle();
+    bool ExitVehicleJustDown();
+    bool RightStickJustMoved();
+    bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
+    bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
+    bool LeftShockJustDown() { return NewState.ShockButtonL && !OldState.ShockButtonL; }
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
     // PC's take no arguments, where Android's take two to four
     Int16 GetCarGunLeftRight();
@@ -170,22 +203,39 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
-    Int8 MeleeAttackJustDown(bool b = false);
+    Int8 MeleeAttackJustDown(bool bAllAttacks = false);
+    Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
+    static void ClearMouseHistory();
+    bool8 GetConversationYes();
+    bool8 GetConversationNo();
+    bool8 GetGroupControlForward();
+    bool8 GetGroupControlBack();
+    bool ConversationYesJustDown();
+    bool ConversationNoJustDown();
+    bool GroupControlForwardJustDown();
+    bool GroupControlBackJustDown();
+    // PC's take the ped and return the stick, where Android's return a float
+    Int16 AimWeaponLeftRight(CPed *pPed);
+    Int16 AimWeaponUpDown(CPed *pPed);
+    Int16 LookAroundLeftRight();
+    Int16 LookAroundUpDown();
+    static bool8 bInvertLook4Pad;
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
     // calls)
     UInt32 InputHowLongAgo();
     void SetInputOccured();
-    bool DuckJustDown();
     // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
     Int16 sub_540dc0(CPed *pPed);
     Int16 sub_540e20(CPed *pPed);
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
+    void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
+    void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
@@ -196,6 +246,31 @@ public:
     bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
     bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
+    Int16 GetAccelerate();
+    bool GetAccelerateJustDown();
+    bool CycleCameraModeUpJustDown();
+    bool CycleCameraModeDownJustDown();
+    bool CycleCameraModeJustDown();
+    bool ChangeStationUpJustUp();
+    bool ChangeStationDownJustUp();
+    bool CycleWeaponLeftJustDown();
+    bool CycleWeaponRightJustDown();
+    Bool8 GetTarget();
+    bool TargetJustDown();
+    Bool8 GetDuck();
+    bool DuckJustDown();
+    Bool8 GetJump();
+    bool JumpJustDown();
+    Bool8 GetSprint();
+    bool SprintJustDown();
+    bool ShiftTargetLeftJustDown();
+    bool ShiftTargetRightJustDown();
+    bool GetAnaloguePadLeftJustUp();
+    bool GetAnaloguePadRightJustUp();
+    bool CollectPickupJustDown();
+    Bool8 ForceCameraBehindPlayer();
+    Bool8 SniperZoomIn();
+    Bool8 SniperZoomOut();
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();

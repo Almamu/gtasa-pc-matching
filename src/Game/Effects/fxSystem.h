@@ -68,6 +68,9 @@ class FxSystemBP_c : public ListItem_c
     // FxManager_c updates, renders and frees the blueprints; FxSystem_c reads its blueprint
     friend class FxManager_c;
     friend class FxSystem_c;
+    // the particles' lifetimes go by the blueprint's length
+    friend class FxEmitterBP_c;
+    friend class FxEmitter_c;
 
     uint32 m_hashName;
     float m_length;
@@ -99,6 +102,9 @@ class FxSystem_c : public ListItem_c
 {
     // FxManager_c creates, updates and destroys the systems
     friend class FxManager_c;
+    // particles are created from, and timed by, their system
+    friend class FxEmitterBP_c;
+    friend class FxEmitter_c;
 
     FxSystemBP_c *m_bpPtr;
     RwMatrix *m_parentMat;

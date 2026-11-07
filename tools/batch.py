@@ -58,7 +58,8 @@ if cmd == "start":
     queue, skipped = [], {}
     for p in sorted(prs, key=lambda p: p["number"]):
         n = p["number"]
-        files = sh("gh", "pr", "diff", str(n), "--name-only").stdout.split()
+        # gh refuses diffs of more than 300 files
+        files = sh("git", "diff", "--name-only", f"origin/main...refs/remotes/pr/{n}").stdout.split()
         bad = [f for f in files if not f.startswith(ALLOWED)]
         if p["isDraft"]: skipped[n] = "draft"
         elif bad: skipped[n] = "changes " + bad[0]

@@ -24,7 +24,7 @@ extern unk_858b90:byte
 extern unk_858ca0:byte
 extern unk_85a5c4:byte
 extern unk_86fc78:byte
-public CTask_8706CC__m28
+public _ZN28CTaskComplexWalkAlongsidePed14ControlSubTaskEP4CPed
 public loc_68519e
 public loc_6851a9
 public loc_6851f1
@@ -46,7 +46,7 @@ public loc_685575
 public loc_68558b
 public loc_6855e1
 .text segment byte public use32 'CODE'
-CTask_8706CC__m28:
+_ZN28CTaskComplexWalkAlongsidePed14ControlSubTaskEP4CPed:
 sub esp, 03Ch
 push ebx
 push esi

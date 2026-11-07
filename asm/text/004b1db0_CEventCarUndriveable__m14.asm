@@ -6,10 +6,12 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK4CPed7IsAliveEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 public CEventCarUndriveable__m14
+public _ZNK19CEventCarUpsideDown10AffectsPedEv
 public loc_4b1df3
 public loc_4b1e19
 .text segment byte public use32 'CODE'
 CEventCarUndriveable__m14:
+_ZNK19CEventCarUpsideDown10AffectsPedEv:
 push esi
 mov esi, dword ptr [esp + 8]
 mov ecx, esi

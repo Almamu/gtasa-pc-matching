@@ -42,11 +42,7 @@ protected:
     unsigned int m_buff_size;
 
 public:
-    CBug()
-    {
-        m_buff = NULL;
-        m_buff_size = 0;
-    }
+    CBug();
     ~CBug() { ClearBugBuffer(); }
     void SetField(int id, void *data, unsigned int size);
     void AppendData(void *data, unsigned int size);
