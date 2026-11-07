@@ -3,6 +3,7 @@
 
 #include "dma.h"
 #include "player.h"
+#include "Sector.h"
 #include "../Maths/Vector.h"
 
 class CColPoint;
@@ -26,6 +27,36 @@ public:
                                    bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
                                    bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool8 bDoingCarCollisions;
+    static CSector ms_aSectors[14400];
+    static CRepeatSector ms_aRepeatSectors[256];
+    static uint16 ms_nCurrentScanCode;
+    static CSector &GetSector(int32 x, int32 y)
+    {
+        x = x > 0 ? x : 0;
+        x = x < 119 ? x : 119;
+        y = y > 0 ? y : 0;
+        y = y < 119 ? y : 119;
+        return ms_aSectors[x + y * 120];
+    }
+    static CRepeatSector &GetRepeatSector(int32 x, int32 y)
+    {
+        x = x & 15;
+        y = y & 15;
+        return ms_aRepeatSectors[x + y * 16];
+    }
+    // the increment first, as every copy in this binary has it (cmp 0xffff; jae to the clear)
+    static void AdvanceCurrentScanCode()
+    {
+        if (ms_nCurrentScanCode < 0xffff)
+            ms_nCurrentScanCode++;
+        else
+        {
+            ClearScanCodes();
+            ms_nCurrentScanCode = 1;
+        }
+    }
+    static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
+    static void ClearScanCodes();
     static void ClearForRestart();
     static void Process();
     static void ShutDown();

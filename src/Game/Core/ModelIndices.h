@@ -2,6 +2,7 @@
 
 #include "dma.h"
 
+extern UInt16 MI_MONEY;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
 extern UInt16 MI_ESCALATORSTEP8;

@@ -88,6 +88,7 @@ public:
             TransformPoint(result, m_transform, vec);
     }
     virtual ~CPlaceable();  // vtable 0
+    void SetMatrix(const CMatrix &mat);
     void SetPosition(float x, float y, float z)
     {
         if (m_pMat)

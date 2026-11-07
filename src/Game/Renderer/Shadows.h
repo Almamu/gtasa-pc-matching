@@ -17,3 +17,5 @@ public:
                                   UInt8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree,
                                   float Margin);
 };
+
+extern RwTexture *gpShadowExplosionTex;

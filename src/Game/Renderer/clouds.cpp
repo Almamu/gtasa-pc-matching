@@ -620,7 +620,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
             ms_vc.size[i].y = CGeneral::GetRandomNumberInRange(minRandomSizeY, maxRandomSizeY);
             ms_vc.size[i].z = CGeneral::GetRandomNumberInRange(minRandomSizeZ, maxRandomSizeZ);
 
-            // FAKEMATCH (no issue yet: opening it was refused): the original calls
+            // FAKEMATCH (#798): the original calls
             // CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift) with Android's body for it
             // (min + (int32)(num * (max - min)), as its out-of-line copy at 407180 has), where General.h has the form the
             // alpha line above needs; a plain expression folds max - min to 2 * shift, and only these blocks match
@@ -643,7 +643,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
                 ms_vc.pos[i].z = pos.z + (min + (Int32)(num * (max - min)));
             }
 
-            // FAKEMATCH (no issue yet: opening it was refused): Android copies the whole vector, which here keeps
+            // FAKEMATCH (#798): Android copies the whole vector, which here keeps
             // &ms_vc.pos[i] in a register and spills n
             pos.x = ms_vc.pos[i].x;
             pos.y = ms_vc.pos[i].y;

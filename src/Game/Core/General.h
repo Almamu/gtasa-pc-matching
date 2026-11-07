@@ -12,6 +12,7 @@ inline int32 align4bytes(int32 value)
 class CGeneral
 {
 public:
+    static void SetRandomSeed(uint32 seed) { srand(seed); }
     static int32 GetRandomNumber16() { return rand() & 0xffff; }
     static int32 GetRandomNumber() { return rand(); }
     static bool GetRandomTrueFalse() { return GetRandomNumber() < RAND_MAX / 2; }
