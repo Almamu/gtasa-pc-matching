@@ -1,0 +1,13 @@
+name,label
+??_C@_0BB@BIEJAEKF@Loading?5the?5Game?$AA@,aLoadingTheGame
+??_C@_0L@OKBLGMCB@Loading?5?$CFs?$AA@,aLoadingS
+?GetFrameNodeName@@YAPBDPAURwFrame@@@Z,_Z16GetFrameNodeNameP7RwFrame
+?gString@@3PADA,gString
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+_RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
+_RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
+_RpClumpStreamRead,_Z17RpClumpStreamReadP8RwStream
+_RwStreamFindChunk,_Z17RwStreamFindChunkP8RwStreamjPjS1_
+_RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
+_RwTexDictionaryStreamWrite,_Z26RwTexDictionaryStreamWritePK15RwTexDictionaryP8RwStream
+_sprintf,sprintf

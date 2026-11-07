@@ -93,7 +93,17 @@ class CFileLoader
 public:
     static char ms_line[512];
 
+    static void LoadObjectTypes(const char *pFilename);
+    static void ReloadObjectTypes(const char *pFilename);
+    static void ReloadPaths(const char *pFilename);
+    static void LoadScene(const char *pFilename);
+    static void LoadLevel(const char *pDatFilename);
+    static void LoadAtomicFile(const char *pFilename);
     static RpClump *LoadAtomicFile2Return(const char *pFilename);
+    static void LoadClumpFile(const char *pFilename);
+    static RwTexDictionary *LoadTexDictionary(const char *pFilename);
+    static void AddTexDictionaries(RwTexDictionary *pMasterTxd, RwTexDictionary *pTxd);
+    static void SaveTexDictionary(RwTexDictionary *pTxd, const char *pFilename);
     static bool LoadAtomicFile(RwStream *pStream, uint32 index);
     static bool LoadClumpFile(RwStream *pStream, uint32 index);
     static bool StartLoadClumpFile(RwStream *pStream, uint32 index);
@@ -108,6 +118,7 @@ public:
     static void LoadCollisionModelVer4(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
     static char *LoadLine(int32 fid);
 private:
+    static RpAtomic *FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data);
     static RpAtomic *SetRelatedModelInfoCB(RpAtomic *pAtomic, void *data);
     static void LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox);
 public:

@@ -29,6 +29,7 @@ enum ModelInfoType
 
 // m_flags bits, as Android has them
 #define MI_HAS_BEEN_PRERENDERED 0x1
+#define MI_DRAW_LAST 0x2
 #define MI_DRAW_ADDITIVE 0x4
 #define MI_DONT_WRITE_ZBUFFER 0x8
 #define MI_DONT_CAST_SHADOWS 0x10
@@ -59,9 +60,38 @@ public:
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
+    uint32 GetDrawLast() { return m_flags & MI_DRAW_LAST; }
+    void SetDrawLast(uint32 drawLast)
+    {
+        if (drawLast)
+            m_flags |= MI_DRAW_LAST;
+        else
+            m_flags &= ~MI_DRAW_LAST;
+    }
     uint32 GetDrawAdditive() { return m_flags & MI_DRAW_ADDITIVE; }
+    void SetDrawAdditive(uint32 additive)
+    {
+        if (additive)
+            m_flags |= MI_DRAW_ADDITIVE;
+        else
+            m_flags &= ~MI_DRAW_ADDITIVE;
+    }
     uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
+    void SetDontWriteZBuffer(uint32 dontWrite)
+    {
+        if (dontWrite)
+            m_flags |= MI_DONT_WRITE_ZBUFFER;
+        else
+            m_flags &= ~MI_DONT_WRITE_ZBUFFER;
+    }
     uint32 GetDontCastShadowsOn() { return m_flags & MI_DONT_CAST_SHADOWS; }
+    void SetDontCastShadowsOn(uint32 dontWrite)
+    {
+        if (dontWrite)
+            m_flags |= MI_DONT_CAST_SHADOWS;
+        else
+            m_flags &= ~MI_DONT_CAST_SHADOWS;
+    }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
     {

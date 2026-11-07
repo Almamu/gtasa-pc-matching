@@ -8,9 +8,11 @@ class C2dEffect;
 class CBaseModelInfo;
 class CColModel;
 
+#define NUM_MODEL_INFOS 20000
+
 class CModelInfo
 {
-    static CBaseModelInfo *ms_modelInfoPtrs[20000];
+    static CBaseModelInfo *ms_modelInfoPtrs[NUM_MODEL_INFOS];
     static int32 ms_lastPositionSearched;
 
 public:
