@@ -84,9 +84,19 @@ struct intro_text_line
     Int32 NumberToInsert2;  // 0x40
 };
 
+// Partial: declarations are added as decompiled units need them
+#define SCRIPT_RESOURCE_MODEL 2  // a model index
+
+class CScriptResourceManager
+{
+public:
+    Bool8 HasResourceBeenRequested(Int32 Index, UInt32 Type);
+};
+
 class CTheScripts
 {
 public:
+    static CScriptResourceManager ScriptResourceManager;
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;

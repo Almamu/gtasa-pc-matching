@@ -16,6 +16,8 @@ public:
     static void Service();
     static void Reset();
     static void ReleasePlayerConversation();
+    static void DisableAllPedSpeech();
+    static void EnableAllPedSpeech();
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,
                       Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0

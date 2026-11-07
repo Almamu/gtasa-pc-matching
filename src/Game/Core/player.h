@@ -50,6 +50,7 @@ public:
     UInt8 MaxArmour;  // 0x150
     uint8 _pad151[0x3f];  // 0x151: not declared yet
     void Clear();
+    void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
     bool Save();

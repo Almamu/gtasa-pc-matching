@@ -35,6 +35,14 @@ public:
     char *pShortMessage;
 };
 
+// the rows CHud draws big messages in (CMessages's Row), the first of Android's: PC has seven rows where Android has
+// eight, and which one it lacks isn't known yet
+enum
+{
+    BIG_MESSAGE_COMPLETE,
+    BIG_MESSAGE_TITLE,
+};
+
 class CMessages
 {
 public:

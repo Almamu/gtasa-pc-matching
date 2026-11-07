@@ -29,6 +29,8 @@ public:
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+    void SetBoundBoxMin(const CVector &vec) { m_boxBound.m_vecMin = vec; }
+    void SetBoundBoxMax(const CVector &vec) { m_boxBound.m_vecMax = vec; }
 };
 
 // 0x30 bytes (CColModel::AllocateData's new): Android's members, without m_modelSec

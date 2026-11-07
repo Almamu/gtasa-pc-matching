@@ -27,6 +27,7 @@ public:
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
+    static float PedDensityMultiplier;
     static CPed *AddPed(ePedType PedType, UInt32 PedModelIndex, const CVector &CreationCoors, bool bGiveWeapon);
     static void RemovePed(CPed *pPed);
     static void CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientation);

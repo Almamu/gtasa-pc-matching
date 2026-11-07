@@ -137,6 +137,8 @@ public:
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
+    void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
+    void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }

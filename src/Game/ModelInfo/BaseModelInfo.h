@@ -3,6 +3,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 #include "../Core/Camera.h"
+#include "../Core/KeyGen.h"
 #include "../Core/dma.h"
 
 class C2dEffect;
@@ -54,6 +55,8 @@ public:
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
+    // PC keeps no model name, only its key (CCutsceneMgr::LoadCutsceneData_preload's inlined copy)
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
     {

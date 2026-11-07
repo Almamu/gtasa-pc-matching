@@ -66,6 +66,7 @@ public:
     static bool8 Initialise();
     static bool8 ReloadConfig();
     static bool8 SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo);
+    static bool8 PreUpdateOnceForNewCameraPos(const CVector &newCameraPos);
 };
 
 struct PPTriPlant
