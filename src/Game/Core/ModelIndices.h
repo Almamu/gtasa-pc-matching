@@ -39,6 +39,9 @@ extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
 extern UInt16 miTwrCraneM02;
 extern UInt16 miQuarryCranearm;
+// Android calls these MI_GANG_DRINK and MI_GANG_SMOKE
+extern UInt16 miCjBearBottle;
+extern UInt16 miCjCiggy;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
 extern UInt16 MI_ESCALATORSTEP8;
