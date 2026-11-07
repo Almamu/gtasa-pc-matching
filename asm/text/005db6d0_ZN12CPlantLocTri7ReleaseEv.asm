@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN15ProcObjectMan_c22ProcessTriangleRemovedEP12CPlantLocTri:near
-extern _getSurfacePtr:near
+extern _ZN17CPlantSurfPropMgr17GetSurfPropertiesEt:near
 extern g_procObjMan:byte
 extern unk_c03984:byte
 extern unk_c03988:byte
@@ -78,7 +78,7 @@ ret
 loc_5db754:
 movzx dx, byte ptr [esi + 046h]
 push edx
-call near ptr _getSurfacePtr
+call near ptr _ZN17CPlantSurfPropMgr17GetSurfPropertiesEt
 movzx ecx, word ptr [eax]
 mov eax, dword ptr [esi + 050h]
 xor edx, edx
