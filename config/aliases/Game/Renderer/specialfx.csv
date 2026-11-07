@@ -144,3 +144,6 @@ __real@461c4000,unk_859aa4
 __real@4f800000,unk_858c54
 __real@c2280000,unk_8729f0
 _sprintf,sprintf
+?TrafficLightsSide@@3PAMA,unk_8d5d8c
+?TrafficLightsUp@@3PAMA,unk_8d5da4
+?TrafficLightIndices@@3PAGA,unk_8d5dbc

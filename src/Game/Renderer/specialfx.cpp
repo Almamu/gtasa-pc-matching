@@ -66,7 +66,6 @@ void LittleTest();
 extern char gGxtString[];
 // defined in Main.cpp
 void RenderScene();
-RwCamera *RsCameraBeginUpdate(RwCamera *pCamera);
 // PC only, with no name (in Sprite.cpp's range): whether the camera's raster can take a stencil
 bool sub_70f9b0();
 
@@ -1237,7 +1236,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
         if (nWeaponType == WEAPONTYPE_BASEBALLBAT)
         {
-            // FAKEMATCH (#FM1): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
+            // FAKEMATCH (#908): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
             // operator= where the original passes the slot; a named local in a block gives the slot, as in #551
             {
                 CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
@@ -1250,7 +1249,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
         }
         else if (nWeaponType == WEAPONTYPE_GOLFCLUB)
         {
-            // FAKEMATCH (#FM1): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
+            // FAKEMATCH (#908): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
             // operator= where the original passes the slot; a named local in a block gives the slot, as in #551
             {
                 CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
@@ -1263,7 +1262,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
         }
         else if (nWeaponType == WEAPONTYPE_KATANA)
         {
-            // FAKEMATCH (#FM1): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
+            // FAKEMATCH (#908): Android's MatLTM = CMatrix(...), whose temporary passes the constructor's eax to
             // operator= where the original passes the slot; a named local in a block gives the slot, as in #551
             {
                 CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
@@ -2187,8 +2186,8 @@ void CMirrors::BeforeConstructRenderList()
                                    0.25f,
                                (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
                                    0.25f);
-                // FAKEMATCH (#745): the original inlines CCamera::IsSphereVisible(centre, 8.0f), the body of 420d40,
-                // here, as CEntryExitManager::Update does, but other files call it out of line
+                // FAKEMATCH (#909): the original inlines CCamera::IsSphereVisible(centre, 8.0f), the body of 420d40,
+                // here, as CEntryExitManager::Update does (#745), but other files call it out of line
                 bool bVisible;
                 if (TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matInverse))
                     bVisible = true;
