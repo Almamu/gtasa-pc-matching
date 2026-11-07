@@ -72,3 +72,5 @@ inline CVector operator*(const CVector &v, float f)
 {
     return f * v;
 }
+
+CVector CrossProduct(const CVector &v1, const CVector &v2);
