@@ -5,6 +5,7 @@
 #include "Vehicle.h"
 #include "door.h"
 
+// 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class CAutomobile : public CVehicle
 {
 public:
@@ -25,7 +26,9 @@ public:
     CDoor Door[MAX_DOORS];  // 0x5b8
     uint8 _pad648[0x220];  // 0x648: not declared yet
     CAutomobileFlags m_nAutomobileFlags;  // 0x868
+    uint8 _pad869[0x11f];  // 0x869: not declared yet
 
+    CAutomobile(int, UInt8, UInt8);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);

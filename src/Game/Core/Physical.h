@@ -89,6 +89,8 @@ public:
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     virtual ~CPhysical();  // vtable 0
+    CMatrix &GetMatrix() { return *m_pMat; }
+    const CMatrix &GetMatrix() const { return *m_pMat; }
     virtual void Add();  // vtable 2
     virtual void Remove();  // vtable 3
     virtual CRect GetBoundRect() const;  // vtable 9

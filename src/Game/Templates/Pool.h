@@ -143,10 +143,13 @@ public:
         for (m_nFreeIndex = 0; !GetIsFree(m_nFreeIndex); m_nFreeIndex++)
             ;
     }
+    // `+` where Android has `|`: every inlined copy of the vehicle pool's adds (`add eax, edx`), and CPools::GetVehicleRef
+    // matches with it. The out-of-line copy (424160) and CRemote's have the flags' address as [index + flags], which
+    // nothing here gives yet
     int32 GetIndex(T *pT)
     {
         int32 index = (StorageType *)pT - m_aStorage;
-        return (index << 8) | m_aFlags[index];
+        return (index << 8) + m_aFlags[index];
     }
     int32 GetJustIndex(T *pT)
     {

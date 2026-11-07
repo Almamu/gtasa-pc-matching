@@ -21,7 +21,15 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0x140];  // 0x04: the members up to HavocCaused, not declared yet
+    uint8 _pad004[0xac];  // 0x04: PlayerPedData, not declared here yet
+    CVehicle *pRemoteVehicle;  // 0xb0
+    uint8 _pad0b4[0x28];  // 0xb4: the members up to PlayerState, not declared yet
+    UInt8 PlayerState;  // 0xdc
+    bool bAfterRemoteVehicleExplosion;  // 0xdd
+    bool bCreateRemoteVehicleExplosion;  // 0xde
+    bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
+    UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
+    uint8 _pad0e4[0x60];  // 0xe4: the members up to HavocCaused, not declared yet
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
     bool DoesNotGetTired;  // 0x14c
