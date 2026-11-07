@@ -6,6 +6,7 @@
 
 class CColLine;
 class CColModel;
+class CColBox;
 class CColSphere;
 class CCollisionData;
 class CColTriangle;
@@ -21,5 +22,7 @@ public:
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
     static void RemoveTrianglePlanes(CCollisionData *pColData);
     static float DistToLine(const CVector *pLineStart, const CVector *pLineEnd, const CVector *pPoint);
+    static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
+                                              CColSphere *pB);
     static void SortOutCollisionAfterLoad();
 };

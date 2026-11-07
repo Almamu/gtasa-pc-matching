@@ -184,7 +184,11 @@ public:
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
     uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
-    uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
+    UInt32 TimeOfLastShotFired;  // 0x4d4
+    uint32 m_nTimeOfDeath;  // 0x4d8
+    UInt16 GetOutOfCarTimer;  // 0x4dc
+    UInt16 DelayedExplosion;  // 0x4de
+    uint8 _pad4e0[0x94];  // 0x4e0: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
@@ -279,6 +283,9 @@ public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
+    void KillPedsInVehicle();
+    Bool8 CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
+    void SetComponentVisibility(RwFrame *pFrame, uint32 flag);
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)
