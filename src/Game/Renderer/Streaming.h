@@ -64,6 +64,7 @@ public:
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
+    static int32 GetDefaultCopCarModel(Bool bNoBikes);
     static void FlushRequestList();
     static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);
     static void RemoveUnusedModelsInLoadedList();

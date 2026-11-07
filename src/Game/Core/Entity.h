@@ -175,6 +175,7 @@ public:
     void ResolveReferences();
     void PruneReferences();
     float GetDistanceFromCentreOfMassToBaseOfModel();
+    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
 };
