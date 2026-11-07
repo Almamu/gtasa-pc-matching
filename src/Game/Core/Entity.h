@@ -164,6 +164,7 @@ public:
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
+    void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
