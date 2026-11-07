@@ -362,6 +362,12 @@ public:
     Int32 GetStreamedScriptWithThisStartAddress(UInt8 *pStartAddress);
 };
 
+struct entity_waiting_for_script_brain
+{
+    CEntity *pEntity;
+    Int16 ScriptBrainIndex;
+};
+
 struct connect_lods_objects
 {
     Int32 Object1ID;
@@ -384,6 +390,7 @@ public:
     static script_unique_thing_struct ScriptSequenceTaskArray[];
     static CScriptResourceManager ScriptResourceManager;
     static CStreamedScripts StreamedScripts;
+    static entity_waiting_for_script_brain EntitiesWaitingForScriptBrain[150];
     static void RemoveThisPed(CPed *pPed);
     static void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
                                   UInt32 Colour2);
