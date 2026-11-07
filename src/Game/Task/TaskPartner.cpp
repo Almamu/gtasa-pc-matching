@@ -85,6 +85,9 @@ CTaskComplexPartner::~CTaskComplexPartner()
     RemoveStreamedAnims();
 }
 
+#ifdef NONMATCHING
+// Only 12 bytes differ, in one place: after the second dot product the original schedules `fld`, `push 0x20`, `fmul`,
+// and this gives `push 0x20`, `fld`, `mov`, `fmul`. Writing the dot products out, or swapping their arguments, doesn't help
 CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
 {
     if (!m_pPartner || !IsPartnerStillValid(pPed))
@@ -123,13 +126,16 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 }
                 m_state = PS_DOING_PARTNER_SEQ;
             }
+            return new CTaskSimpleStandStill(50, false, false, 8.0f);
         }
         else if (m_firstToTarget == 1)
         {
             if (GetPartnerState() == PS_DOING_PARTNER_SEQ)
             {
                 m_state = PS_DOING_PARTNER_SEQ;
+                return new CTaskSimpleStandStill(50, false, false, 8.0f);
             }
+            return new CTaskSimpleStandStill(50, false, false, 8.0f);
         }
         else
         {
@@ -141,25 +147,24 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
             if (dist > 0.99f && dist < 1.01f)
             {
                 m_state = PS_DOING_PARTNER_SEQ;
+                return new CTaskSimpleStandStill(50, false, false, 8.0f);
             }
-            else
+
+            vec.Normalise();
+            CVector2D target = partnerPos + vec;
+            vec = target - ourPos;
+            if (vec.Magnitude() > 0.02f)
             {
                 vec.Normalise();
-                CVector2D target = partnerPos + vec;
-                vec = target - ourPos;
-                if (vec.Magnitude() > 0.02f)
-                {
-                    vec.Normalise();
-                    vec *= 0.02f;
-                }
-
-                CVector pedRight = pPed->m_pMat->GetRight();
-                CVector pedForward = pPed->m_pMat->GetForward();
-                pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
-                pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
+                vec *= 0.02f;
             }
+
+            CVector pedRight = pPed->m_pMat->GetRight();
+            CVector pedForward = pPed->m_pMat->GetForward();
+            pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
+            pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
+            return new CTaskSimpleStandStill(50, false, false, 8.0f);
         }
-        return new CTaskSimpleStandStill(50, false, false, 8.0f);
     }
     else if (m_state == PS_AT_TARGET)
     {
@@ -171,6 +176,7 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
             pTaskPartner->SetFirstToTargetFlag(true);
             m_state = PS_FINE_TUNING;
+            return new CTaskSimpleStandStill(50, false, false, 8.0f);
         }
         else
         {
@@ -179,8 +185,8 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
             pTaskPartner->SetFirstToTargetFlag(false);
             pTaskPartner->SetTargetPos(&m_targetPosOther);
+            return new CTaskSimpleStandStill(50, false, false, 8.0f);
         }
-        return new CTaskSimpleStandStill(50, false, false, 8.0f);
     }
     else if (m_state == PS_GOING_TO_TARGET)
     {
@@ -222,6 +228,8 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 CTaskComplexPartner *pTaskPartner =
                     (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
                 pTaskPartner->SetTargetPos(&m_targetPosOther);
+                m_state = PS_WAITING_FOR_TARGET_PT;
+                return new CTaskSimpleStandStill(50, false, false, 8.0f);
             }
             m_state = PS_WAITING_FOR_TARGET_PT;
             return new CTaskSimpleStandStill(50, false, false, 8.0f);
@@ -231,6 +239,7 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
 
     return NULL;
 }
+#endif
 
 CTask *CTaskComplexPartner::CreateFirstSubTask(CPed *pPed)
 {
@@ -314,7 +323,6 @@ void CTaskComplexPartner::CalcTargetPositions(CPed *pPed, CVector *target1, CVec
                 m_abortTask = true;
                 return;
             }
-            tries++;
 
             bool errorFound = false;
 
@@ -338,6 +346,7 @@ void CTaskComplexPartner::CalcTargetPositions(CPed *pPed, CVector *target1, CVec
             {
                 foundPt = true;
             }
+            tries++;
         }
     }
 
@@ -404,6 +413,8 @@ void CTaskComplexPartner::StreamRequiredAnims()
     m_animsReferenced = true;
 }
 
+// A draft with no #ifdef, as ~CTaskComplexPartner, which matches, inlines it. The original has ebp where this has ebx,
+// though StreamRequiredAnims, which has the same start, gets ebp. Early returns and locals don't change it
 void CTaskComplexPartner::RemoveStreamedAnims()
 {
     if (m_animsReferenced)
@@ -538,15 +549,16 @@ CTask *CTaskComplexPartnerGreet::GetPartnerSequence()
     pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
         m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, 0.001f));
 
-    switch (m_subType)
+    if (m_subType == 0)
     {
-    case 0:
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_A, 4.0f, false));
-        break;
-    case 1:
+    }
+    else if (m_subType == 1)
+    {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_B, 4.0f, false));
-        break;
-    case 2:
+    }
+    else if (m_subType == 2)
+    {
         if (m_isLeader)
         {
             pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_CA, 4.0f, false));
@@ -555,16 +567,18 @@ CTask *CTaskComplexPartnerGreet::GetPartnerSequence()
         {
             pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_CB, 4.0f, false));
         }
-        break;
-    case 3:
+    }
+    else if (m_subType == 3)
+    {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_D, 4.0f, false));
-        break;
-    case 4:
+    }
+    else if (m_subType == 4)
+    {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_E, 4.0f, false));
-        break;
-    case 5:
+    }
+    else if (m_subType == 5)
+    {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_F, 4.0f, false));
-        break;
     }
 
     int32 time1 = CGeneral::GetRandomNumberInRange(3000, 7000);
@@ -966,6 +980,9 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
     return pSubTask;
 }
 
+#ifdef NONMATCHING
+// 60 bytes differ, all scheduling: the original stores pAnim after pushing the second clump, in a register other than
+// eax, and copies vDiff's y before its x. The assignment to vDiff is what gets the temporary the original has
 CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 {
     if (!m_pTargetPed)
@@ -985,7 +1002,8 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
     bool bTargetIsMoving =
         eTargetMoveState == PEDMOVE_WALK || eTargetMoveState == PEDMOVE_RUN || eTargetMoveState == PEDMOVE_SPRINT;
 
-    CVector vDiff = m_pTargetPed->GetPosition() - pPed->GetPosition();
+    CVector vDiff;
+    vDiff = m_pTargetPed->GetPosition() - pPed->GetPosition();
     vDiff.z = 0.0f;
 
     float fDistSqr = vDiff.MagnitudeSqr();
@@ -1012,7 +1030,7 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
         CTaskSimpleGoToPoint *pTaskGoToPoint = (CTaskSimpleGoToPoint *)pPed->GetPedIntelligence()->FindTaskActiveByType(
             CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
 
-        if (!pTaskNodeRoute && pTaskGoToPoint)
+        if (pTaskGoToPoint && !pTaskNodeRoute)
         {
             CVector vTarget = m_pTargetPed->GetMatrix() * m_Offset;
             CVector vGotoTargetDiff = vTarget - pPed->GetPosition();
@@ -1029,8 +1047,8 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 
             if (bTargetIsMoving)
             {
-                float plane_d = DotProduct(vTarget, m_pTargetPed->GetMatrix().GetForward());
-                float fDistInFront = DotProduct(pPed->GetPosition(), m_pTargetPed->GetMatrix().GetForward()) - plane_d;
+                float plane_d = -DotProduct(vTarget, m_pTargetPed->GetMatrix().GetForward());
+                float fDistInFront = DotProduct(pPed->GetPosition(), m_pTargetPed->GetMatrix().GetForward()) + plane_d;
                 float fSpeed, fDesiredSpeed;
 
                 if (fDistInFront < 0.0f)
@@ -1044,21 +1062,21 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 
                     if (pAnim && fGotoTargetDistSqr < fDistToSlowDownSqr)
                     {
-                        pAnim->SetSpeed(CMaths::Max(pAnim->GetSpeed() - fSpeedInc, fMinSpeed));
+                        pAnim->SetSpeed(CMaths::Max(fMinSpeed, pAnim->GetSpeed() - fSpeedInc));
                         bFiddledWithAnimSpeed = true;
                         if (pTargetAnim)
                         {
-                            pTargetAnim->SetSpeed(CMaths::Min(pTargetAnim->GetSpeed() + fSpeedInc, fMaxSpeed));
+                            pTargetAnim->SetSpeed(CMaths::Min(fMaxSpeed, pTargetAnim->GetSpeed() + fSpeedInc));
                             bFiddledWithTargetPedAnimSpeed = true;
                         }
                     }
                     else if (pAnim && fGotoTargetDistSqr > fDistToSpeedUpSqr)
                     {
-                        pAnim->SetSpeed(CMaths::Min(pAnim->GetSpeed() + fSpeedInc, fMaxSpeed));
+                        pAnim->SetSpeed(CMaths::Min(fMaxSpeed, pAnim->GetSpeed() + fSpeedInc));
                         bFiddledWithAnimSpeed = true;
                         if (pTargetAnim)
                         {
-                            pTargetAnim->SetSpeed(CMaths::Max(pTargetAnim->GetSpeed() - fSpeedInc, fMinSpeed));
+                            pTargetAnim->SetSpeed(CMaths::Max(fMinSpeed, pTargetAnim->GetSpeed() - fSpeedInc));
                             bFiddledWithTargetPedAnimSpeed = true;
                         }
                     }
@@ -1107,9 +1125,9 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
             pTaskGoToPoint->SetTarget(vTarget, CTaskSimpleGoTo::ms_fTargetRadius, false);
         }
 
-        if (fDistSqr < 4.0f && bStuck)
+        if (bStuck && fDistSqr < 4.0f)
         {
-            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL) == true)
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
                 m_Offset = vDiff;
                 return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
@@ -1122,6 +1140,7 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 
     return m_pSubTask;
 }
+#endif
 
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed *pPed, float targetDist, int32 timeout, bool8 lookAtPed)
 {
@@ -1289,6 +1308,10 @@ CTask *CTaskComplexBeInCouple::CreateFirstSubTask(CPed *pPed)
     return CreateNextSubTask(pPed);
 }
 
+// A draft with no #ifdef, as the only call of SetTargetOffset, which matches, is in here.
+// The frame is 4 bytes bigger: the original keeps pedPedDistSqr in pPed's argument slot and pedToTarget.x where the
+// CVector temporaries go, and this puts pedToTarget.x in the argument slot and gives pedPedDistSqr a slot of its own.
+// Declaring pedPedDistSqr earlier didn't change it
 CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
 {
     if (!m_pPed || !m_pPed->IsAlive())
