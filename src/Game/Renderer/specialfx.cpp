@@ -2,6 +2,10 @@
 #include "PostEffects.h"
 #include "Sprite.h"
 #include "../Core/Timer.h"
+#include "../Core/TimeCycle.h"
+#include "../Core/Camera.h"
+#include "../Core/World.h"
+#include "../Collision/ColStore.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Weapons/WeaponInfo.h"
@@ -18,7 +22,9 @@
 CBulletTrace CBulletTraces::aTraces[16];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[4];
 Int32 CBrightLights::NumBrightLights;
+CBrightLight CBrightLights::aBrightLights[MAX_NUM_BRIGHTLIGHTS];
 Int32 CShinyTexts::NumShinyTexts;
+CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 RpClump *C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
 // C3dMarkers::m_aMarkerArray isn't defined here: C3dMarker's constructor and destructor give it a static
 // initialiser and an atexit destructor, which the build can't place yet
@@ -1120,4 +1126,200 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
             CMotionBlurStreaks::RegisterStreak((uint32)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
         }
     }
+}
+
+void CBulletTraces::Update()
+{
+    for (Int32 i = 0; i < 16; i++)
+    {
+        if (aTraces[i].bIsUsed)
+            aTraces[i].Update();
+    }
+}
+
+void CMotionBlurStreaks::Update()
+{
+    Int32 i;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (aStreaks[i].ID)
+            aStreaks[i].Update();
+    }
+}
+
+void CMotionBlurStreaks::Render()
+{
+    Int32 i;
+    bool bModeSetAllready = false;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (aStreaks[i].ID)
+        {
+            if (!bModeSetAllready)
+            {
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+                RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+                RwRenderStateSet(rwRENDERSTATEFOGCOLOR,
+                                 (void *)RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed,
+                                                    CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
+                                                    CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+                bModeSetAllready = true;
+            }
+
+            aStreaks[i].Render();
+        }
+    }
+
+    if (bModeSetAllready)
+    {
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    }
+}
+
+void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, UInt8 Type, UInt8 Red,
+                                UInt8 Green, UInt8 Blue)
+{
+    if (Type == CBrightLight::NONE)
+        return;
+
+    if (NumBrightLights >= MAX_NUM_BRIGHTLIGHTS)
+        return;
+
+    aBrightLights[NumBrightLights].DistToCam = (Coors - TheCamera.GetPosition()).Magnitude();
+
+    aBrightLights[NumBrightLights].DistToCam /= TheCamera.LODDistMultiplier;
+
+    if (aBrightLights[NumBrightLights].DistToCam <= 60.0f)
+    {
+        aBrightLights[NumBrightLights].Coors = Coors;
+        aBrightLights[NumBrightLights].Up = Up;
+        aBrightLights[NumBrightLights].Side = Side;
+        aBrightLights[NumBrightLights].Front = Front;
+        aBrightLights[NumBrightLights].Type = Type;
+        aBrightLights[NumBrightLights].Red = Red;
+        aBrightLights[NumBrightLights].Green = Green;
+        aBrightLights[NumBrightLights].Blue = Blue;
+        NumBrightLights++;
+    }
+}
+
+
+void CShinyTexts::RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, float Tex1U, float Tex1V,
+                              float Tex2U, float Tex2V, float Tex3U, float Tex3V, float Tex4U, float Tex4V, UInt8 Type,
+                              UInt8 Red, UInt8 Green, UInt8 Blue, float Range)
+{
+    float Multiplier;
+
+    if (NumShinyTexts >= MAX_NUM_SHINYTEXTS)
+        return;
+
+    aShinyTexts[NumShinyTexts].DistToCam = (Coors1 - TheCamera.GetPosition()).Magnitude();
+
+    if (aShinyTexts[NumShinyTexts].DistToCam <= Range)
+    {
+        aShinyTexts[NumShinyTexts].Coors1 = Coors1;
+        aShinyTexts[NumShinyTexts].Coors2 = Coors2;
+        aShinyTexts[NumShinyTexts].Coors3 = Coors3;
+        aShinyTexts[NumShinyTexts].Coors4 = Coors4;
+        aShinyTexts[NumShinyTexts].Tex1U = Tex1U;
+        aShinyTexts[NumShinyTexts].Tex1V = Tex1V;
+        aShinyTexts[NumShinyTexts].Tex2U = Tex2U;
+        aShinyTexts[NumShinyTexts].Tex2V = Tex2V;
+        aShinyTexts[NumShinyTexts].Tex3U = Tex3U;
+        aShinyTexts[NumShinyTexts].Tex3V = Tex3V;
+        aShinyTexts[NumShinyTexts].Tex4U = Tex4U;
+        aShinyTexts[NumShinyTexts].Tex4V = Tex4V;
+        aShinyTexts[NumShinyTexts].Type = Type;
+        aShinyTexts[NumShinyTexts].Red = Red;
+        aShinyTexts[NumShinyTexts].Green = Green;
+        aShinyTexts[NumShinyTexts].Blue = Blue;
+        if (aShinyTexts[NumShinyTexts].DistToCam > Range * 0.5f)
+        {
+            Multiplier = 1.0f - (aShinyTexts[NumShinyTexts].DistToCam - Range * 0.5f) / (Range * 0.5f);
+            aShinyTexts[NumShinyTexts].Red = Multiplier * aShinyTexts[NumShinyTexts].Red;
+            aShinyTexts[NumShinyTexts].Green = Multiplier * aShinyTexts[NumShinyTexts].Green;
+            aShinyTexts[NumShinyTexts].Blue = Multiplier * aShinyTexts[NumShinyTexts].Blue;
+        }
+
+        NumShinyTexts++;
+    }
+}
+
+void C3dMarker::UpdateZCoordinate(CVector vecTempPlayerPos, float fSize)
+{
+    if (IsZCoordinateUpToDate())
+        return;
+
+    if ((vecTempPlayerPos.x - m_mat.tx) * (vecTempPlayerPos.x - m_mat.tx) +
+                (vecTempPlayerPos.y - m_mat.ty) * (vecTempPlayerPos.y - m_mat.ty) <
+            10000.0f &&
+        CColStore::HasCollisionLoaded(m_mat.GetTranslate(), 0))
+    {
+        bool bFoundGround;
+        float GroundZ = CWorld::FindGroundZFor3DCoord(m_mat.tx, m_mat.ty, m_mat.tz + 1.0f, &bFoundGround, NULL);
+
+        if (bFoundGround)
+            m_mat.tz = GroundZ - fSize * 0.05f;
+
+        m_LastMapReadX = m_mat.tx;
+        m_LastMapReadY = m_mat.ty;
+    }
+}
+
+void C3dMarker::SetZCoordinateIfNotUpToDate(float NewZ)
+{
+    if (!IsZCoordinateUpToDate())
+    {
+        m_mat.tz = NewZ;
+    }
+}
+
+C3dMarker *C3dMarkers::PlaceMarkerSet(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
+                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
+{
+    a = a / 3.0f;
+
+    C3dMarker *pMarker = PlaceMarker(nIdentifier, nType, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 1, 0.0f,
+                                     0.0f, 0.0f, false);
+
+    return pMarker;
+}
+
+void CCheckpoints::Render()
+{
+    for (int32 i = 0; i < 32; i++)
+    {
+        if (m_aCheckPtArray[i].m_bIsUsed)
+        {
+            m_aCheckPtArray[i].Render();
+        }
+    }
+
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+}
+
+void CSpecialFX::Update()
+{
+    CMotionBlurStreaks::Update();
+    CBulletTraces::Update();
+    CCheckpoints::Update();
+    C3dMarkers::Update();
+}
+
+void CSpecialFX::Render()
+{
+    CMotionBlurStreaks::Render();
+    CBulletTraces::Render();
+    CBrightLights::Render();
+    CShinyTexts::Render();
+    C3dMarkers::Render();
+    CCheckpoints::Render();
 }
