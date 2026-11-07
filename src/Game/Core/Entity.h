@@ -108,6 +108,8 @@ public:
     virtual void Add();  // vtable 2
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
+    // Android has it in CPlaceable, as an inline that PC does not inline: the label here says CEntity
+    void SetOrientation(float ax, float ay, float az);
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
