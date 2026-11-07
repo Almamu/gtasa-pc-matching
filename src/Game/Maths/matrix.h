@@ -41,6 +41,15 @@ public:
     void SetRotateY(float Angle);
     void SetRotateZ(float Angle);
     void SetRotateZOnly(float a);
+    void SetUnity();
+    void RotateZ(float a);
+    // the DWARF names the parameters tx, ty, tz (matrix.h:242, its copies in CPlaceable::SetOrientation)
+    void Translate(float tx, float ty, float tz)
+    {
+        this->tx += tx;
+        this->ty += ty;
+        this->tz += tz;
+    }
 };
 
 CMatrix operator*(const CMatrix &m1, const CMatrix &m2);

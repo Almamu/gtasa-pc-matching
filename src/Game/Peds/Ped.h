@@ -299,6 +299,7 @@ public:
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
+    CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
