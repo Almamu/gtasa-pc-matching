@@ -73,7 +73,7 @@ void CShadows::Init()
 
     CTxdStore::PopCurrentTxd();
 
-    // FAKEMATCH (#FM1): Android fills this in a loop of 8, which the original has unrolled into these stores; cl keeps
+    // FAKEMATCH (#830): Android fills this in a loop of 8, which the original has unrolled into these stores; cl keeps
     // the loop, whether a for or a do-while, over Int32, Int16 or UInt16
     Int32 C;
     ShadowIndexList[0] = 0;
@@ -641,7 +641,7 @@ float MAX_DISTANCE_PED_SHADOWS = 15.0f;
 void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX, float ShadowDisplacementY,
                                        float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
-    // FAKEMATCH (#FM2): three unused locals, for the operand order of the distance's x term; the original has some
+    // FAKEMATCH (#831): three unused locals, for the operand order of the distance's x term; the original has some
     // locals Android doesn't
     Int32 Unused1 = 0;
     Int32 Unused2 = 0;
