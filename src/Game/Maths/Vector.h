@@ -24,6 +24,20 @@ public:
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
 
+    CVector &operator+=(const CVector &v)
+    {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+        return *this;
+    }
+    CVector &operator-=(const CVector &v)
+    {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+        return *this;
+    }
     CVector &operator*=(float f)
     {
         x *= f;
