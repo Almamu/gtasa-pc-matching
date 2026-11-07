@@ -567,8 +567,8 @@ extern CTaskSimpleHitFromLeft__scalar_dtor:near
 extern CTaskSimpleHitFromRight__clone:near
 extern CTaskSimpleHitFromRight__m24:near
 extern CTaskSimpleHitFromRight__scalar_dtor:near
-extern CTaskSimpleHitHead__clone:near
-extern CTaskSimpleHitHead__getId:near
+extern _ZNK18CTaskSimpleHitHead5CloneEv:near
+extern _ZNK18CTaskSimpleHitHead11GetTaskTypeEv:near
 extern CTaskSimpleHitHead__m18:near
 extern CTaskSimpleHitHead__m1C:near
 extern CTaskSimpleHitHead__scalar_dtor:near
@@ -9248,10 +9248,10 @@ aHitwall:
 db 048h,069h,074h,057h,061h,06Ch,06Ch,00h
 __vt__CTaskSimpleHitHead:
 dd offset CTaskSimpleHitHead__scalar_dtor
-dd offset CTaskSimpleHitHead__clone
+dd offset _ZNK18CTaskSimpleHitHead5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleHitHead__getId
+dd offset _ZNK18CTaskSimpleHitHead11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleHitHead__m18
 dd offset CTaskSimpleHitHead__m1C

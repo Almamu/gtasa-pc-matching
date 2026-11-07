@@ -1,0 +1,7 @@
+name,label
+??_7CTaskSimpleHitHead@@6B@,__vt__CTaskSimpleHitHead
+??_ECTaskSimpleHitHead@@UAEPAXI@Z,CTaskSimpleHitHead__scalar_dtor
+?Clone@CTaskSimpleHitHead@@UBEPAVCTask@@XZ,_ZNK18CTaskSimpleHitHead5CloneEv
+?GetTaskType@CTaskSimpleHitHead@@UBEHXZ,_ZNK18CTaskSimpleHitHead11GetTaskTypeEv
+?MakeAbortable@CTaskSimpleHitHead@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleHitHead__m18
+?ProcessPed@CTaskSimpleHitHead@@UAE_NPAVCPed@@@Z,CTaskSimpleHitHead__m1C

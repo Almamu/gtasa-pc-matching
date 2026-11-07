@@ -3,6 +3,7 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "Task.h"
+#include "TaskTypes.h"
 
 class CTaskSimpleHitHead : public CTaskSimple
 {
@@ -11,11 +12,13 @@ class CTaskSimpleHitHead : public CTaskSimple
 public:
     CTaskSimpleHitHead();
     virtual ~CTaskSimpleHitHead();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const { return new CTaskSimpleHitHead(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_HIT_HEAD; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimHitHeadCB(CAnimBlendAssociation *pAnim, void *pData);
+    // inline on PC: ProcessPed has it in place
+    void StartAnim(CPed *pPed);
 };
 
 class CTaskSimpleEvasiveStep

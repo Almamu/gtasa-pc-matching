@@ -1,0 +1,9 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+653060,src/Game/Task/TaskCollisionResponse.cpp,??0CTaskSimpleHitHead@@QAE@XZ,matching,32,90,,,,
+653080,src/Game/Task/TaskCollisionResponse.cpp,?GetTaskType@CTaskSimpleHitHead@@UBEHXZ,matching,16,90,,,,
+653090,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHitHead@@UAE@XZ,matching,96,90,843350,32,cc,843350
+6530f0,src/Game/Task/TaskCollisionResponse.cpp,?MakeAbortable@CTaskSimpleHitHead@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,96,90,,,,
+653150,src/Game/Task/TaskCollisionResponse.cpp,?FinishAnimHitHeadCB@CTaskSimpleHitHead@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,16,90,,,,
+6557a0,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskSimpleHitHead@@UBEPAVCTask@@XZ,matching,112,90,8437e0,32,cc,8437e0
+655e30,src/Game/Task/TaskCollisionResponse.cpp,??_GCTaskSimpleHitHead@@UAEPAXI@Z,matching,32,90,,,,
+657a10,src/Game/Task/TaskCollisionResponse.cpp,?ProcessPed@CTaskSimpleHitHead@@UAE_NPAVCPed@@@Z,matching,80,90,,,,
