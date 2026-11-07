@@ -20,12 +20,5 @@ public:
     static float LimitRadianAngle(float fLimitAngle);
     static float GetATanOfXY(float X, float Y);
     static uint16 GetNodeHeadingFromVector(float x, float y);
-    static int32 GetRandomNumber16() { return rand() & 0xffff; }
-    static int32 GetRandomNumber() { return rand(); }
-    static int32 GetRandomNumberInRange(int32 min, int32 max)
-    {
-        float num = GetRandomNumber16() / 32768.0f;
-        return min + (int32)(num * (max - min));
-    }
     static bool SolveQuadratic(const float a, const float b, const float c, float &xminus, float &xplus);
 };

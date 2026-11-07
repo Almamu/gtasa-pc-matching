@@ -92,6 +92,8 @@ public:
 class CCamera : public CPlaceable
 {
 public:
+    uint8 _pad18[0xd8];  // 0x18: not declared yet
+    float LODDistMultiplier;  // 0xf0
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 455), TakeControl's CamSwitchStyle
     enum
     {
