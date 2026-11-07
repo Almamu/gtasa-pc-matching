@@ -19,6 +19,9 @@ public:
     }
 
     void Normalise();
+    float NormaliseAndMag();
+    void FromMultiply(const class CMatrix &m, const CVector &v);
+    void FromMultiply3X3(const class CMatrix &m, const CVector &v);
 
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
