@@ -171,11 +171,8 @@ public:
     void UpdateRpHAnim();
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
-    bool GetIsPhysical() const
-    {
-        return m_info.nType == ENTITY_TYPE_VEHICLE || m_info.nType == ENTITY_TYPE_PED ||
-               m_info.nType == ENTITY_TYPE_OBJECT;
-    }
+    // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
+    bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);
     bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);

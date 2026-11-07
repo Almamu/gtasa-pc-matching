@@ -61,5 +61,10 @@ public:
             m_transform.SetTranslate(x, y, z);
     }
     void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
-    float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
+    float GetHeading() const
+    {
+        if (m_pMat)
+            return CMaths::ATan2(-m_pMat->xy, m_pMat->yy);
+        return m_transform.GetHeading();
+    }
 };

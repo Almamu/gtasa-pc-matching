@@ -123,9 +123,9 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         mat.Translate(vecInitialPosition);
 
         vecMoveSpeed = CVector(CMaths::Sin(fHeading) * fSpeed * -1.0f, CMaths::Cos(fHeading) * fSpeed,
-                               (ThrowForce + 1.0f) * 0.4f * fSpeed);
-        Elasticity = 0.5f;
+                               fSpeed * ((ThrowForce + 1.0f) * 0.4f));
         CollisionSpecial = OB_COL_GRENADE;
+        Elasticity = 0.5f;
         break;
     case WEAPONTYPE_GRENADE:
     case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
@@ -148,14 +148,14 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         mat.Translate(vecInitialPosition);
 
         vecMoveSpeed = CVector(CMaths::Sin(fHeading) * fSpeed * -1.0f, CMaths::Cos(fHeading) * fSpeed,
-                               (ThrowForce + 1.0f) * 0.4f * fSpeed);
+                               fSpeed * ((ThrowForce + 1.0f) * 0.4f));
         if (pEntProjOwner->GetModelIndex() == 405)
             vecMoveSpeed += ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed;
 
+        CollisionSpecial = OB_COL_GRENADE;
         Elasticity = 0.5f;
         if (ProjType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
             Elasticity = 0.03f;
-        CollisionSpecial = OB_COL_GRENADE;
         break;
     case WEAPONTYPE_MOLOTOV:
         TimeExpires = CTimer::GetTimeInMilliseconds() + 2000;
@@ -192,7 +192,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
             mat.GetTranslate() = vecInitialPosition;
             fSpeed += ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed.Magnitude();
         }
-        else if (pEntProjOwner->GetIsTypePed() && ((CPed *)pEntProjOwner)->IsPlayer() == true)
+        else if (pEntProjOwner->GetIsTypePed() && ((CPed *)pEntProjOwner)->IsPlayer())
         {
             int TempActiveCam = TheCamera.ActiveCam;
             CVector Right;
@@ -226,7 +226,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         if (pEntProjOwner->GetIsPhysical())
             vecMoveSpeed = ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed;
         else
-            vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            vecMoveSpeed.x = vecMoveSpeed.y = vecMoveSpeed.z = 0.0f;
         mat = pEntProjOwner->GetMatrix();
         mat.GetTranslate() = vecInitialPosition;
         break;
@@ -236,7 +236,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         if (pEntProjOwner->GetIsPhysical())
             vecMoveSpeed = ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed;
         else
-            vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            vecMoveSpeed.x = vecMoveSpeed.y = vecMoveSpeed.z = 0.0f;
         mat = pEntProjOwner->GetMatrix();
         mat.GetTranslate() = vecInitialPosition;
         break;
@@ -293,8 +293,6 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         ms_apProjectile[i] = new CProjectile(MI_FLARE);
         if (ms_apProjectile[i])
             ms_apProjectile[i]->SetAirResistance(0.9f);
-        break;
-    default:
         break;
     }
 
@@ -447,6 +445,15 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
     delete pProj;
 }
 
+#ifdef NONMATCHING
+// Draft: the same logic and calls as the original, 0xd2f bytes against its 0xd40, but
+// - the loop computes &gaProjectileInfo[i] with a shl and keeps it in ebx, where the original scales i * 9 in each
+//   address and keeps pProjInfo in [esp + 0x30] (reloading it in the heat seeker's part, where ebx is the target);
+// - CGeneral::GetRandomNumberInRange(0, 100) is inlined here, and called (407180) in the original;
+// - the rockets' collision test is one block that tests the type again, where the original has it once and both rocket
+//   cases jump straight to it (Android repeats it in both cases, and two copies here come out apart and don't merge);
+// - in the heat seeker's part ebx and ebp hold the target and its matrix the other way round, bSuperMissiles is a
+//   jne/mov where the original has a sete, and the flare's stop and SetPosition schedule their loads differently.
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == 1)
@@ -455,13 +462,14 @@ void CProjectileInfo::Update()
     for (int32 i = 0; i < 32; i++)
     {
         CProjectile *pProj = ms_apProjectile[i];
-        CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
 
-        if (!pProjInfo->m_bProjectileActive)
+        if (!gaProjectileInfo[i].m_bProjectileActive)
             continue;
 
+        CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
+
         if (pProj->m_nPhysicalFlags.bIsInWater)
-            pProjInfo->RemoveFXSystem(false);
+            gaProjectileInfo[i].RemoveFXSystem(false);
 
         if (pProjInfo->m_pEntProjectileOwner && pProjInfo->m_pEntProjectileOwner->GetType() == ENTITY_TYPE_PED &&
             !((CPed *)pProjInfo->m_pEntProjectileOwner)->IsPointerValid())
@@ -489,9 +497,7 @@ void CProjectileInfo::Update()
             FxPrtMult_c fxMults(0.3f, 0.3f, 0.3f, 0.3f, 0.5f, 1.0f, 0.08f);
             CVector moveVec = pProj->m_vecMoveSpeed * CTimer::GetTimeStep();
             float rocketSpeed = moveVec.Magnitude();
-            int32 numParticles = rocketSpeed;
-            if (numParticles < 1)
-                numParticles = 1;
+            int32 numParticles = MAX(1, (int32)rocketSpeed);
 
             for (int32 i = 0; i < numParticles; i++)
             {
@@ -516,14 +522,14 @@ void CProjectileInfo::Update()
             }
         }
 
-        if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires && pProjInfo->m_fTimeExpires)
+        if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires && pProjInfo->m_fTimeExpires > 0)
         {
             // a satchel charge never goes off by itself: past its time it waits for the detonator, and when the
             // player has no detonator left its time is cleared, so it's updated as a plain projectile again
             if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
             {
                 if (pProjInfo->m_pEntProjectileOwner->GetIsTypePed() &&
-                    ((CPed *)pProjInfo->m_pEntProjectileOwner)->IsPlayer() == true)
+                    ((CPed *)pProjInfo->m_pEntProjectileOwner)->IsPlayer())
                 {
                     CPed *pDetonatorPed = (CPed *)pProjInfo->m_pEntProjectileOwner;
 
@@ -539,9 +545,8 @@ void CProjectileInfo::Update()
         }
         else
         {
-            switch (pProjInfo->m_eProjectileType)
-            {
-            case WEAPONTYPE_ROCKET:
+            // an if chain, where Android has a switch: the original tests rocket, flare, molotov and bomb, heat seeker, satchel
+            if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET)
             {
                 pProj->m_vecMoveSpeed += CTimer::GetTimeStep() * 0.008f * pProj->GetMatrix().GetForward();
 
@@ -549,32 +554,8 @@ void CProjectileInfo::Update()
                 if (Speed > 9.9f)
                     pProj->m_vecMoveSpeed *= 9.9f / Speed;
 
-                bool bCollided;
-                if (!pProj->m_nPhysicalFlags.bCollidedThisFrame)
-                {
-                    CWorld::pIgnoreEntity = pProjInfo->m_pEntProjectileOwner;
-                    pProj->SetUsesCollision(false);
-
-                    bCollided = !CWorld::GetIsLineOfSightClear(pProjInfo->OldCoors, pProj->GetPosition(), true, true,
-                                                               true, true, false, false, false);
-
-                    CWorld::pIgnoreEntity = NULL;
-                    pProj->SetUsesCollision(true);
-                    pProj->m_pNOCollisionVehicle = pProjInfo->m_pEntProjectileOwner;
-                }
-                else
-                    bCollided = true;
-
-                if (bCollided)
-                {
-                    if (!pProj->m_nNoOfCollisionRecords || !pProj->m_aCollisionRecordPtrs[0] ||
-                        (pProj->m_aCollisionRecordPtrs[0] != pProjInfo->m_pEntProjectileOwner &&
-                         pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != 345))
-                        RemoveProjectile(pProjInfo, pProj);
-                }
-                break;
             }
-            case WEAPONTYPE_FLARE:
+            else if (pProjInfo->m_eProjectileType == WEAPONTYPE_FLARE)
             {
                 pProj->SetUsesCollision(false);
                 CWorld::pIgnoreEntity = pProjInfo->m_pEntProjectileOwner;
@@ -590,10 +571,9 @@ void CProjectileInfo::Update()
                     pProj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                     pProj->SetPosition(pProjInfo->OldCoors);
                 }
-                break;
             }
-            case WEAPONTYPE_MOLOTOV:
-            case WEAPONTYPE_FREEFALL_BOMB:
+            else if (pProjInfo->m_eProjectileType == WEAPONTYPE_MOLOTOV ||
+                     pProjInfo->m_eProjectileType == WEAPONTYPE_FREEFALL_BOMB)
             {
                 CVector Temp = pProj->GetPosition();
 
@@ -611,9 +591,8 @@ void CProjectileInfo::Update()
 
                 CWorld::pIgnoreEntity = NULL;
                 pProj->SetUsesCollision(true);
-                break;
             }
-            case WEAPONTYPE_ROCKET_HS:
+            else if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS)
             {
                 if (pProjInfo->m_pTargetEntity)
                 {
@@ -693,10 +672,11 @@ void CProjectileInfo::Update()
                         Accel *= 1.2f;
                     if (bSuperMissiles)
                     {
-                        static float A = 0.95f;
-                        static float D = 0.15f;
-                        Friction = CMaths::Pow(A, CTimer::GetTimeStep());
-                        Accel = D;
+                        // statics in .data (unk_8d6108 and unk_8d6104, last declared first), Android's unused A and D
+                        static float A = 0.15f;
+                        static float D = 0.95f;
+                        Friction = CMaths::Pow(D, CTimer::GetTimeStep());
+                        Accel = A;
                     }
 
                     pProj->m_vecMoveSpeed *= Friction;
@@ -711,8 +691,21 @@ void CProjectileInfo::Update()
                     pProj->GetMatrix().zy = VisualForward.z;
                 }
 
-                bool bCollided;
-                if (!pProj->m_nPhysicalFlags.bCollidedThisFrame)
+            }
+            else if (pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+            {
+                if (pProj->GetDamageImpulseMagnitude() > 0.0f && pProj->GetDamageEntity() && !pProj->m_pAttachToEntity)
+                {
+                    pProj->AttachEntityToEntity(pProj->GetDamageEntity(), NULL, NULL);
+                    pProj->SetUsesCollision(false);
+                }
+            }
+
+            // the rockets' collision test, which Android repeats in both cases
+            if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET || pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS)
+            {
+                bool bCollided = pProj->m_nPhysicalFlags.bCollidedThisFrame;
+                if (!bCollided)
                 {
                     CWorld::pIgnoreEntity = pProjInfo->m_pEntProjectileOwner;
                     pProj->SetUsesCollision(false);
@@ -724,8 +717,6 @@ void CProjectileInfo::Update()
                     pProj->SetUsesCollision(true);
                     pProj->m_pNOCollisionVehicle = pProjInfo->m_pEntProjectileOwner;
                 }
-                else
-                    bCollided = true;
 
                 if (bCollided)
                 {
@@ -734,23 +725,13 @@ void CProjectileInfo::Update()
                          pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != 345))
                         RemoveProjectile(pProjInfo, pProj);
                 }
-                break;
-            }
-            case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
-                if (pProj->GetDamageImpulseMagnitude() > 0.0f && pProj->GetDamageEntity() && !pProj->m_pAttachToEntity)
-                {
-                    pProj->AttachEntityToEntity(pProj->GetDamageEntity(), NULL, NULL);
-                    pProj->SetUsesCollision(false);
-                }
-                break;
-            default:
-                break;
             }
         }
 
         pProjInfo->OldCoors = pProj->GetPosition();
     }
 }
+#endif
 
 bool CProjectileInfo::IsProjectileInRange(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
                                           bool bRemoveThem)

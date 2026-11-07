@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CEntity__SetOrientation:near
-extern CEntity__getModellingMatrix:near
+extern _ZN7CEntity11GetRwMatrixEv:near
 extern CPhysical__setSpeed:near
 extern CPlaceable__SetPositionVector:near
 extern _Z12CrossProductRK7CVectorS1_:near
@@ -413,7 +413,7 @@ add eax, 010h
 cmp eax, ebx
 je short loc_5a3848
 push ebx
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 push eax
 lea ecx, [esp + 0B8h]
 call near ptr _ZN7CMatrixC2EP11RwMatrixTagb

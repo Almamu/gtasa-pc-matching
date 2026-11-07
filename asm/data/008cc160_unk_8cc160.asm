@@ -1127,7 +1127,7 @@ public _miParaPack
 public MI_OYSTER
 public MI_HORSESHOE
 public MI_OFFROAD_WHEEL
-public _miFlare
+public MI_FLARE
 public MI_NITRO_BOTTLE_SMALL
 public MI_NITRO_BOTTLE_LARGE
 public MI_NITRO_BOTTLE_DOUBLE
@@ -3326,7 +3326,7 @@ MI_HORSESHOE:
 db 0FFh,0FFh,00h,00h
 MI_OFFROAD_WHEEL:
 db 0FFh,0FFh,00h,00h
-_miFlare:
+MI_FLARE:
 db 0FFh,0FFh,00h,00h
 MI_NITRO_BOTTLE_SMALL:
 db 0FFh,0FFh,00h,00h

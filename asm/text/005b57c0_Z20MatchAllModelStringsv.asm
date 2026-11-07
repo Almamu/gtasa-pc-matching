@@ -100,7 +100,7 @@ extern _miFish2s:byte
 extern _miFish2single:byte
 extern _miFish3s:byte
 extern _miFish3single:byte
-extern _miFlare:byte
+extern MI_FLARE:byte
 extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miGrassplant:byte
 extern _miGunPara:byte
@@ -801,7 +801,7 @@ add esp, 040h
 push offset _miImySmashWall
 push offset aImy_shash_wall
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miFlare
+push offset MI_FLARE
 push offset aFlare
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset MI_HYDRAULICS
