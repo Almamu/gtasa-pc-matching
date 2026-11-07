@@ -2,11 +2,27 @@
 
 #include <rwcore.h>
 
+#include "RealTimeShadow.h"
 #include "Sprite.h"
+#include "pointlights.h"
+#include "weather.h"
+#include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
+#include "../Core/Camera.h"
 #include "../Core/Fire.h"
+#include "../Core/Physical.h"
+#include "../Core/PtrList.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Maths/Rect.h"
+#include "../Core/player.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/TxdStore.h"
 
@@ -389,6 +405,352 @@ void CShadows::StoreShadowToBeRendered(UInt8 Type, CVector *pCoors, float Forwar
         StoreShadowToBeRendered(SHAD_TYPE_DARK, gpBloodPoolTex, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness,
                                 Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
         return;
+    }
+}
+
+float MAX_DISTANCE_PED_SHADOWS = 15.0f;
+
+void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX, float ShadowDisplacementY,
+                                       float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
+{
+    // FAKEMATCH (#FM2): three unused locals, for the operand order of the distance's x term; the original has some
+    // locals Android doesn't
+    Int32 Unused1 = 0;
+    Int32 Unused2 = 0;
+    Int32 Unused3 = 0;
+    CVector ShadowPos;
+    ((CPed *)pPed)->GetBonePosition(ShadowPos, 0, false);
+    float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
+                    (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
+    if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR)
+    {
+        CEntity *pPlayer = FindPlayerPed(-1);
+        bool bIsPlayer = pPlayer == pPed;
+        // the original compares again here rather than testing bIsPlayer
+        if (pPed == pPlayer || TheCamera.IsSphereVisible(pPed->GetPosition(), 2.0f))
+        {
+            float Dist = CMaths::Sqrt(DistSqr);
+            Int16 ShadowStrength;
+            if (Dist < MAX_DISTANCE_PED_SHADOWS * 0.5f)
+                ShadowStrength = CTimeCycle::GetShadowStrength();
+            else
+                ShadowStrength = CTimeCycle::GetShadowStrength() *
+                                 (1.0f - (Dist - MAX_DISTANCE_PED_SHADOWS * 0.5f) / (MAX_DISTANCE_PED_SHADOWS * 0.5f));
+
+            ShadowPos.x += ShadowDisplacementX;
+            ShadowPos.y += ShadowDisplacementY;
+
+            StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowPedTex, &ShadowPos, ShadowFrontX, ShadowFrontY, ShadowSideX,
+                                    ShadowSideY, ShadowStrength, ShadowStrength, ShadowStrength, ShadowStrength, 4.0f,
+                                    false, 1.0f, NULL, bIsPlayer);
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// 43 bytes from the original, all scheduling: one unused local at the top fixes the operand order of the distance's x
+// term (as in StoreShadowForPedObject), and then the original still copies dir into the argument and works out
+// ShadowPos.x -= ShadowDisplacementX * 2.5f before the stack is popped after CalcPedShadowValues, where this does it
+// after. Moving the local, and writing the subtraction, the 2.5 product or dir another way changed nothing
+void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
+                                   float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
+{
+    CRealTimeShadow *pRealTimeShadow = pPhysical->m_pRealTimeShadow;
+    if (pRealTimeShadow)
+    {
+        CVector ShadowPos = pPhysical->GetPosition();
+        if (pPhysical->GetIsTypePed())
+            ((CPed *)pPhysical)->GetBonePosition(ShadowPos, 0, false);
+
+        float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
+                        (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
+        if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR)
+        {
+            if (pPhysical == FindPlayerPed(-1) || TheCamera.IsSphereVisible(ShadowPos, 2.0f))
+            {
+                float Dist = CMaths::Sqrt(DistSqr);
+                Int16 ShadowStrength;
+                if (Dist < MAX_DISTANCE_PED_SHADOWS * 0.5f)
+                {
+                    ShadowStrength = CTimeCycle::GetShadowStrength();
+                }
+                else
+                {
+                    ShadowStrength = CTimeCycle::GetShadowStrength() *
+                                     (1.0f - (Dist - MAX_DISTANCE_PED_SHADOWS * 0.5f) / (MAX_DISTANCE_PED_SHADOWS * 0.5f));
+                }
+                ShadowStrength = ShadowStrength * (pRealTimeShadow->m_fadeVal * 0.01f);
+
+                RwTexture *pTexture = pRealTimeShadow->GetShadowRwTexture();
+
+                RwRGBA borderColor = {0, 0, 0, 255};
+                pRealTimeShadow->DrawBorderAroundTexture(borderColor);
+
+                CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+                float azimuth = CMaths::ATan2(sunVec.x, sunVec.y) * (180.0f / PI);
+                float elevation = CMaths::ATan2(sunVec.y, sunVec.z) * (180.0f / PI);
+                RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
+
+                CVector dir(RwFrameGetMatrix(pLightFrame)->at);
+                dir.Normalise();
+
+                CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
+                                    &ShadowDisplacementX, &ShadowDisplacementY);
+                ShadowPos.x -= ShadowDisplacementX * 2.5f;
+                ShadowPos.y -= ShadowDisplacementY * 2.5f;
+
+                const float SHADOW_SCALE_FACTOR = 1.5f;
+                StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * SHADOW_SCALE_FACTOR,
+                                        ShadowFrontY * SHADOW_SCALE_FACTOR, ShadowSideX * SHADOW_SCALE_FACTOR,
+                                        ShadowSideY * SHADOW_SCALE_FACTOR, ShadowStrength, ShadowStrength,
+                                        ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
+            }
+        }
+    }
+}
+#endif
+
+void CShadows::RenderExtraPlayerShadows()
+{
+    if (CTimeCycle::GetLightShadowStrength() == 0)
+        return;
+
+    CVehicle *pCar = FindPlayerVehicle(-1, false);
+    if (!pCar || pCar->GetModelIndex() == 441 || pCar->GetVehicleAppearance() == APR_BIKE)
+        return;
+    if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || pCar->GetBaseVehicleType() == VEHICLE_TYPE_FAKE_PLANE ||
+        pCar->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        return;
+
+    for (Int32 Light = 0; Light < CPointLights::NumLights; Light++)
+    {
+        if (CPointLights::aLights[Light].Type == 0 && CPointLights::aLights[Light].bCastsShadowFromPlayerCarAndPed)
+        {
+            if (CPointLights::aLights[Light].Red != 0.0f || CPointLights::aLights[Light].Green != 0.0f ||
+                CPointLights::aLights[Light].Blue != 0.0f)
+            {
+                CVector Diff = CPointLights::aLights[Light].Coors - FindPlayerCoors(-1);
+                const float Distance = Diff.Magnitude();
+                if (Distance < CPointLights::aLights[Light].Range)
+                {
+                    Int16 Darkness;
+                    if (Distance < CPointLights::aLights[Light].Range * 0.5f)
+                        Darkness = 5 * CTimeCycle::GetLightShadowStrength() / 8;
+                    else
+                        Darkness = (1.0f - (Distance * 2.0f - CPointLights::aLights[Light].Range) /
+                                               CPointLights::aLights[Light].Range) *
+                                   (5 * CTimeCycle::GetLightShadowStrength() / 8);
+
+                    Diff *= 1.0f / Distance;
+
+                    CVector ShadowPos = FindPlayerVehicle(-1, false)->GetPosition();
+                    ShadowPos.x -= Diff.x * 1.2f;
+                    ShadowPos.y -= Diff.y * 1.2f;
+
+                    const float ShadowLength =
+                        pCar->GetColModel().GetBoundBoxMax().y - pCar->GetColModel().GetBoundBoxMin().y;
+                    const float ShadowWidth =
+                        pCar->GetColModel().GetBoundBoxMax().x - pCar->GetColModel().GetBoundBoxMin().x;
+
+                    const float Displace = ShadowLength * 0.5f - pCar->GetColModel().GetBoundBoxMax().y;
+                    ShadowPos.x -= Displace * pCar->GetMatrix().GetForward().x;
+                    ShadowPos.y -= Displace * pCar->GetMatrix().GetForward().y;
+
+                    if (pCar->GetMatrix().GetUp().z > 0.0f)
+                    {
+                        StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowCarTex, &ShadowPos,
+                                                (ShadowLength * 0.5f) * pCar->GetMatrix().GetForward().x,
+                                                (ShadowLength * 0.5f) * pCar->GetMatrix().GetForward().y,
+                                                (ShadowWidth * 0.5f) * pCar->GetMatrix().GetRight().x,
+                                                (ShadowWidth * 0.5f) * pCar->GetMatrix().GetRight().y, Darkness, 0, 0, 0,
+                                                4.5f, false, 1.0f, NULL, false);
+                    }
+                    else
+                    {
+                        StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowCarTex, &ShadowPos,
+                                                (ShadowLength * 0.5f) * pCar->GetMatrix().GetForward().x,
+                                                (ShadowLength * 0.5f) * pCar->GetMatrix().GetForward().y,
+                                                -(ShadowWidth * 0.5f) * pCar->GetMatrix().GetRight().x,
+                                                -(ShadowWidth * 0.5f) * pCar->GetMatrix().GetRight().y, Darkness, 0, 0,
+                                                0, 4.5f, false, 1.0f, NULL, false);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC has no skipDraw here: renderAdditive isn't read, and every shadow is drawn
+void CShadows::RenderStaticShadows(bool renderAdditive)
+{
+    RenderBuffer::ClearRenderBuffer();
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet((RwRenderState)30, (void *)0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    for (Int32 C = 0; C < 48; C++)
+        aStaticShadows[C].bRendered = false;
+
+    for (Int32 C = 0; C < 48; C++)
+    {
+        if (!aStaticShadows[C].pFirstBunch || aStaticShadows[C].bRendered)
+            continue;
+
+        SetRenderModeForShadowType(aStaticShadows[C].Type);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[C].pTex));
+
+        for (Int32 C2 = C; C2 < 48; C2++)
+        {
+            if (!aStaticShadows[C2].pFirstBunch || aStaticShadows[C].Type != aStaticShadows[C2].Type ||
+                aStaticShadows[C].pTex != aStaticShadows[C2].pTex)
+                continue;
+
+            for (CPolyBunch *pBunch = aStaticShadows[C2].pFirstBunch; pBunch; pBunch = pBunch->pNext)
+            {
+                UInt8 r, g, b;
+                AffectColourWithLighting(aStaticShadows[C2].Type, aStaticShadows[C2].lightingMult,
+                                         aStaticShadows[C2].Red, aStaticShadows[C2].Green, aStaticShadows[C2].Blue, &r,
+                                         &g, &b);
+
+                RwImVertexIndex *pIndex;
+                RwIm3DVertex *pVertex;
+                RenderBuffer::StartStoring((pBunch->NumPoints - 2) * 3, pBunch->NumPoints, &pIndex, &pVertex);
+                Int32 QuickAlpha = aStaticShadows[C2].Brightness * (1.0f - CWeather::Foggyness * 0.5f);
+
+                for (Int32 i = 0; i < pBunch->NumPoints; i++)
+                {
+                    RwIm3DVertexSetRGBA(&pVertex[i], r, g, b, QuickAlpha);
+                    RwIm3DVertexSetU(&pVertex[i], pBunch->nTextureX[i] * 0.005f);
+                    RwIm3DVertexSetV(&pVertex[i], pBunch->nTextureY[i] * 0.005f);
+                    RwIm3DVertexSetPos(&pVertex[i], pBunch->Coors[i].x, pBunch->Coors[i].y,
+                                       pBunch->Coors[i].z + 0.06f);
+                }
+                for (Int32 i = 0; i < (pBunch->NumPoints - 2) * 3; i++)
+                    pIndex[i] = ShadowIndexList[i];
+
+                RenderBuffer::StopStoring();
+            }
+            aStaticShadows[C2].bRendered = true;
+        }
+        RenderBuffer::RenderStuffInBuffer();
+    }
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+}
+
+void CShadows::CastShadowSectorList(CPtrList &list, float XMin, float YMin, float XMax, float YMax, CVector *pShadowPos,
+                                    float ForwardX, float ForwardY, float SideX, float SideY, Int16 Brightness,
+                                    UInt8 Red, UInt8 Green, UInt8 Blue, float ShadowDepth, float TextureScale,
+                                    CPolyBunch **ppBunch, UInt8 *lightingMult, Int32 ShadowType)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+            if (pEntity->GetUsesCollision() && !pEntity->m_nFlags.bDontCastShadowsOn && pEntity->IsInCurrentArea() &&
+                pEntity->GetMatrix().GetUp().z > 0.97f)
+            {
+                CRect BoundRect = pEntity->GetBoundRect();
+                if (XMin < BoundRect.right && XMax > BoundRect.left && YMin < BoundRect.top && YMax > BoundRect.bottom)
+                {
+                    if (pShadowPos->z - ShadowDepth <
+                            pEntity->GetPosition().z +
+                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax().z &&
+                        pEntity->GetPosition().z +
+                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin().z <
+                            pShadowPos->z)
+                    {
+                        CastShadowEntityXY(pEntity, XMin, YMin, XMax, YMax, pShadowPos, ForwardX, ForwardY, SideX,
+                                           SideY, Brightness, Red, Green, Blue, ShadowDepth, TextureScale, ppBunch,
+                                           lightingMult, ShadowType);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CShadows::CastPlayerShadowSectorList(CPtrList &list, float XMin, float YMin, float XMax, float YMax,
+                                          CVector *pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY,
+                                          Int16 Brightness, UInt8 Red, UInt8 Green, UInt8 Blue, float ShadowDepth,
+                                          float TextureScale, CPolyBunch **ppBunch, UInt8 *lightingMult,
+                                          Int32 ShadowType)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+            if (pEntity->GetUsesCollision() && pEntity->IsInCurrentArea() && pEntity->GetMatrix().GetUp().z > 0.97f)
+            {
+                CRect BoundRect = pEntity->GetBoundRect();
+                if (XMin < BoundRect.right && XMax > BoundRect.left && YMin < BoundRect.top && YMax > BoundRect.bottom)
+                {
+                    if (pShadowPos->z - ShadowDepth <
+                            pEntity->GetPosition().z +
+                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax().z &&
+                        pEntity->GetPosition().z +
+                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin().z <
+                            pShadowPos->z)
+                    {
+                        CastShadowEntityXY(pEntity, XMin, YMin, XMax, YMax, pShadowPos, ForwardX, ForwardY, SideX,
+                                           SideY, Brightness, Red, Green, Blue, ShadowDepth, TextureScale, ppBunch,
+                                           lightingMult, ShadowType);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YMin, float XMax, float YMax,
+                                            CVector *pShadowPos, float ForwardX, float ForwardY, float SideX,
+                                            float SideY, Int16 Brightness, UInt8 Red, UInt8 Green, UInt8 Blue,
+                                            float ShadowDepth, float TextureScale, CPolyBunch **ppBunch,
+                                            CRealTimeShadow *pRealTimeShadow, UInt8 *lightingMult)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+            if (pEntity->GetUsesCollision() && !pEntity->m_nFlags.bDontCastShadowsOn && pEntity->IsInCurrentArea())
+            {
+                CRect BoundRect = pEntity->GetBoundRect();
+                if (XMin < BoundRect.right && XMax > BoundRect.left && YMin < BoundRect.top && YMax > BoundRect.bottom)
+                {
+                    if (pShadowPos->z - ShadowDepth <
+                            pEntity->GetPosition().z +
+                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax().z &&
+                        pEntity->GetPosition().z +
+                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin().z <
+                            pShadowPos->z)
+                    {
+                        CastShadowEntityXYZ(pEntity, pShadowPos, ForwardX, ForwardY, SideX, SideY, Brightness, Red,
+                                            Green, Blue, ShadowDepth, TextureScale, ppBunch, pRealTimeShadow,
+                                            lightingMult);
+                    }
+                }
+            }
+        }
     }
 }
 

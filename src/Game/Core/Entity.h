@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwcore.h>
+#include "Game.h"
 #include "Placeable.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
@@ -160,6 +161,11 @@ public:
     virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
+    void SetScanCode(uint16 nScanCode) { m_nScanCode = nScanCode; }
+    uint16 GetScanCode() const { return m_nScanCode; }
+    // 13: AREA_CODE_ALL
+    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }

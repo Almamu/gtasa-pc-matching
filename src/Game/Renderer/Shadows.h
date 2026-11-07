@@ -144,7 +144,8 @@ public:
                                     float Radius);
     static void StoreShadowForPedObject(CEntity *pPed, float fDisplacementX, float fDisplacementY, float fFrontX,
                                         float fFrontY, float fSideX, float fSideY);
-    static bool StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
+    // void here: Android's returns whether it stored one, and CRealTimeShadowManager::Update never asks
+    static void StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                     float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY);
     static void StoreShadowForTree(CEntity *pTree);
     static void StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,

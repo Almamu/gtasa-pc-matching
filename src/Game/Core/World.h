@@ -16,6 +16,19 @@ public:
                                             CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                             bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static CPlayerInfo Players[2];
+    static uint16 ms_nCurrentScanCode;
+    static void ClearScanCodes();
+    static void AdvanceCurrentScanCode()
+    {
+        if (ms_nCurrentScanCode == 0xffff)
+        {
+            ClearScanCodes();
+            ms_nCurrentScanCode = 1;
+        }
+        else
+            ms_nCurrentScanCode++;
+    }
+    static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
     static bool8 bDoingCarCollisions;
