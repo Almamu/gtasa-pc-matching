@@ -25,6 +25,7 @@
 #include "../Task/TaskJumpFall.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
 #include "../Renderer/zonecull.h"
 #include "Game.h"
 #include "TimeCycle.h"
@@ -1781,6 +1782,190 @@ bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
     }
 
     return false;
+}
+
+
+// Android's TweakFloats, in .rdata here
+static const float DUMPTRUCK_DETATCH_IMPULSE = 500.0f;
+static const float DUMPTRUCK_DETATCH_MAXSPEED = 0.3f;
+static const float FORKLIFT_DETACH_OBJECT_IMPULSE = 0.1f;
+
+void CPhysical::PositionAttachedEntity()
+{
+    if (m_pAttachToEntity == NULL)
+        return;
+
+    CMatrix newMatrix;
+    CMatrix tempMatrix;
+    CMatrix sourceMatrix(m_pAttachToEntity->GetMatrix());
+    if (m_pAttachToEntity->GetIsTypeVehicle() &&
+        ((CVehicle *)m_pAttachToEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)m_pAttachToEntity)->CalculateLeanMatrix();
+        sourceMatrix = ((CBike *)m_pAttachToEntity)->m_LeanMatrix;
+    }
+    else if (GetIsTypeObject() && m_pAttachToEntity->GetModelIndex() == 530 &&
+             ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A])
+    {
+        sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A]));
+    }
+
+    if (m_AttachQuat.imag.x != 0.0f || m_AttachQuat.imag.y != 0.0f || m_AttachQuat.imag.z != 0.0f)
+    {
+        RwMatrix rwNewMatrix;
+        RtQuatConvertToMatrix(&m_AttachQuat, &rwNewMatrix);
+        newMatrix.UpdateMatrix(&rwNewMatrix);
+        newMatrix = sourceMatrix * newMatrix;
+
+        CVector vecFinalPosition = sourceMatrix * m_vecAttachPosnOffset;
+        newMatrix.SetTranslateOnly(vecFinalPosition);
+    }
+    else
+    {
+        if (m_nPhysicalFlags.bHangingPhysics)
+            newMatrix = GetMatrix();
+        else
+        {
+            tempMatrix.ResetOrientation();
+            tempMatrix.Rotate(m_vecAttachTiltOffset);
+
+            newMatrix = sourceMatrix;
+            newMatrix *= tempMatrix;
+        }
+
+        CVector vecFinalPosition = Multiply3x3(sourceMatrix, m_vecAttachPosnOffset) + sourceMatrix.GetTranslate();
+        newMatrix.tx = vecFinalPosition.x;
+        newMatrix.ty = vecFinalPosition.y;
+        newMatrix.tz = vecFinalPosition.z;
+    }
+
+    SetMatrix(newMatrix);
+
+    if (GetIsTypeObject())
+    {
+        if (GetIsStatic())
+            SetIsStatic(false);
+
+        SetNeverGoStatic(true);
+        m_nNoOfStaticFrames = 0;
+    }
+
+    if (m_pAttachToEntity->GetIsTypeVehicle() && (GetIsTypeObject() || GetIsTypeVehicle()))
+    {
+        if (m_pAttachToEntity->GetModelIndex() == 406 || m_pAttachToEntity->GetModelIndex() == 530)
+        {
+            CAutomobile *pParentCar = (CAutomobile *)m_pAttachToEntity;
+            bool bForceDetach = false;
+
+            if (m_pAttachToEntity->GetModelIndex() == 406)
+            {
+                if (pParentCar->m_nSuspensionHydraulics != 0 &&
+                    pParentCar->m_nSuspensionHydraulics != pParentCar->m_nOldSuspensionHydraulics)
+                    bForceDetach = true;
+                else if (GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() &&
+                         GetDamageEntity()->GetIsTypeBuilding())
+                    bForceDetach = true;
+            }
+            else if (m_pAttachToEntity->GetModelIndex() == 530)
+            {
+                if (pParentCar->m_nSuspensionHydraulics == 0 && pParentCar->m_nOldSuspensionHydraulics != 0)
+                    bForceDetach = true;
+                else if (GetDamageImpulseMagnitude() > FORKLIFT_DETACH_OBJECT_IMPULSE * m_fMass && GetDamageEntity() &&
+                         GetDamageEntity()->GetIsTypeBuilding())
+                    bForceDetach = true;
+            }
+
+            if (bForceDetach ||
+                (pParentCar->GetDamageImpulseMagnitude() > 0.0f && pParentCar->GetMatrix().GetUp().z < 0.1f) ||
+                (pParentCar->GetDamageImpulseMagnitude() > 1.0f && pParentCar->GetMatrix().GetForward().z > 0.87f) ||
+                (pParentCar->GetDamageImpulseMagnitude() > DUMPTRUCK_DETATCH_IMPULSE &&
+                 DotProduct(pParentCar->m_vecDamageNormal, pParentCar->GetMatrix().GetUp()) < 0.7f &&
+                 pParentCar->m_vecMoveSpeed.MagnitudeSqr() < DUMPTRUCK_DETATCH_MAXSPEED * DUMPTRUCK_DETATCH_MAXSPEED))
+            {
+                CEntity *pTempEnt = m_pAttachToEntity;
+                DettachAutoAttachedEntity();
+                if (!m_nPhysicalFlags.bInfiniteMass)
+                {
+                    float fRandomDirection = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+                    ApplyMoveForce(0.01f * m_fMass *
+                                   (fRandomDirection * pTempEnt->GetMatrix().GetForward() +
+                                    fRandomDirection * pTempEnt->GetMatrix().GetRight()));
+                    if (((CAutomobile *)pTempEnt)->m_nSuspensionHydraulics >
+                        ((CAutomobile *)pTempEnt)->m_nOldSuspensionHydraulics)
+                        ApplyMoveForce(0.02f * m_fMass * pTempEnt->GetMatrix().GetUp());
+                }
+                return;
+            }
+        }
+        else if (GetIsTypeVehicle())
+        {
+            if (CMaths::Abs(m_pAttachToEntity->GetMatrix().GetRight().z) > 0.707f ||
+                CMaths::Abs(m_pAttachToEntity->GetMatrix().GetForward().z) > 0.707f)
+            {
+                DettachEntityFromEntity(0.0f, 0.0f, 1.0f, false);
+                return;
+            }
+        }
+    }
+    else if (GetModelIndex() == 363 && m_pAttachToEntity->GetIsTypeObject())
+    {
+        if (!m_pAttachToEntity->GetUsesCollision())
+        {
+            DettachAutoAttachedEntity();
+            SetUsesCollision(true);
+            return;
+        }
+    }
+
+    if (m_nPhysicalFlags.bHangingPhysics)
+    {
+        CVector vecOrigVel = m_vecMoveSpeed;
+        CVector vecDelta = GetPosition() - m_vecAttachTiltOffset;
+
+        m_vecAttachTiltOffset = GetPosition();
+
+        if (vecDelta.MagnitudeSqr() > 4.0f)
+            vecDelta *= 2.0f / vecDelta.Magnitude();
+
+        CVector vecNewVel = vecDelta / CMaths::Max(1.0f, CTimer::GetTimeStep());
+        vecDelta = vecNewVel - m_vecMoveSpeed;
+        SetMoveSpeed(vecNewVel);
+
+        vecDelta *= -m_fMass;
+
+        CVector vecPos = Multiply3x3(GetMatrix(), m_vecCOM);
+        ApplyForce(vecDelta, vecPos, true);
+
+        if (m_pAttachToEntity->GetIsTypeVehicle() || m_pAttachToEntity->GetIsTypeObject())
+        {
+            if (m_pAttachToEntity->GetUsesCollision() &&
+                !((CPhysical *)m_pAttachToEntity)->m_nPhysicalFlags.bInfiniteMass)
+                ((CPhysical *)m_pAttachToEntity)
+                    ->ApplyForce(-vecDelta, vecPos + GetPosition() - m_pAttachToEntity->GetPosition(), true);
+
+            static float HANGING_ATTACH_APPLY_TURNSPEED_MULT = 0.00001f;
+            static float HANGING_ATTACH_APPLY_TURNSPEED_CAP = 0.5f;
+            float fHeadingDiff = m_pAttachToEntity->GetHeading() - GetHeading();
+
+            if (fHeadingDiff > PI)
+                fHeadingDiff -= 2.0f * PI;
+            else if (fHeadingDiff < -PI)
+                fHeadingDiff += 2.0f * PI;
+
+            if (fHeadingDiff > HANGING_ATTACH_APPLY_TURNSPEED_CAP)
+                fHeadingDiff = HANGING_ATTACH_APPLY_TURNSPEED_CAP;
+            else if (fHeadingDiff < -HANGING_ATTACH_APPLY_TURNSPEED_CAP)
+                fHeadingDiff = -HANGING_ATTACH_APPLY_TURNSPEED_CAP;
+
+            // grouped: the original multiplies the heading by the tweak first, then by the mass
+            m_vecTurnSpeed.z += m_fMass * (fHeadingDiff * HANGING_ATTACH_APPLY_TURNSPEED_MULT);
+        }
+    }
+    else if (m_pAttachToEntity->GetIsTypeVehicle() || m_pAttachToEntity->GetIsTypeObject())
+    {
+        m_vecMoveSpeed = ((CPhysical *)m_pAttachToEntity)->GetSpeed(GetPosition() - m_pAttachToEntity->GetPosition());
+        m_vecTurnSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecTurnSpeed;
+    }
 }
 
 
