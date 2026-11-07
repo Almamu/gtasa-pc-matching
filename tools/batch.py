@@ -60,7 +60,7 @@ if cmd == "start":
         if p["isDraft"]: skipped[n] = "draft"
         elif bad: skipped[n] = "changes " + bad[0]
         else: queue.append(n)
-    save({"queue": queue, "done": [], "skipped": skipped, "stopped": None}); print(len(queue), "queued; left out:", skipped)
+    save({"branch": sys.argv[2], "queue": queue, "done": [], "skipped": skipped, "stopped": None}); print(len(queue), "queued; left out:", skipped)
 elif cmd == "next":
     s = load()
     if s["stopped"]: sys.exit(f"#{s['stopped']} is stopped: `continue` or `skip`")

@@ -1,5 +1,5 @@
 label,base,offset
-CAudioManager__isWavLoaded,__placed_f4ebf60,0
+?GetMissionAudioLoadingStatus@CAEScriptAudioEntity@@QAEEE@Z,__placed_f4ebf60,0
 CAudioManager__playEventAudioAtEntity,__placed_f4ee960,0
 _ZN20CAEScriptAudioEntity16UpdateParametersEP8CAESounds,__placed_f4ec970,0
 _ZN20CAEScriptAudioEntity17ClearMissionAudioEh,__placed_f4ec040,0

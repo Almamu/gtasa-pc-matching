@@ -88,4 +88,6 @@ public:
     static void AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D ActivationAreaMax, CVector2D GenerationCoors1,
                        CVector2D HelperPoint1, CVector2D GenerationCoors2, CVector2D HelperPoint2);
     static void Update();
+    static bool Save();
+    static bool Load();
 };

@@ -20,13 +20,13 @@ public unk_c16b88
 public _ZN19CGenericGameStorage16ms_ValidSaveNameE
 public _ZN19CGenericGameStorage8ms_SlotsE
 public unk_c16ebc
-public StillToFadeOut
 public JustLoadedDontFadeInYet
+public StillToFadeOut
 public unk_c16ee0
 public _ZN19CGenericGameStorage13ms_WorkBufferE
-public _ZN19CGenericGameStorage17ms_WorkBufferSizeE
-public _ZN19CGenericGameStorage13ms_FileHandleE
 public _ZN19CGenericGameStorage16ms_WorkBufferPosE
+public _ZN19CGenericGameStorage13ms_FileHandleE
+public _ZN19CGenericGameStorage10ms_FilePosE
 public _ZN19CGenericGameStorage11ms_FileSizeE
 public _ZN19CGenericGameStorage10ms_bFailedE
 public _ZN19CGenericGameStorage11ms_bLoadingE
@@ -650,19 +650,19 @@ _ZN19CGenericGameStorage8ms_SlotsE:
 db 4 dup (?)
 unk_c16ebc:
 db 32 dup (?)
-StillToFadeOut:
-db 1 dup (?)
 JustLoadedDontFadeInYet:
+db 1 dup (?)
+StillToFadeOut:
 db 3 dup (?)
 unk_c16ee0:
 db 8 dup (?)
 _ZN19CGenericGameStorage13ms_WorkBufferE:
 db 4 dup (?)
-_ZN19CGenericGameStorage17ms_WorkBufferSizeE:
+_ZN19CGenericGameStorage16ms_WorkBufferPosE:
 db 4 dup (?)
 _ZN19CGenericGameStorage13ms_FileHandleE:
 db 4 dup (?)
-_ZN19CGenericGameStorage16ms_WorkBufferPosE:
+_ZN19CGenericGameStorage10ms_FilePosE:
 db 4 dup (?)
 _ZN19CGenericGameStorage11ms_FileSizeE:
 db 4 dup (?)

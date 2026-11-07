@@ -168,6 +168,7 @@ public:
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
+    bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
@@ -176,12 +177,16 @@ public:
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
+    void SetType(int32 nType) { m_info.nType = nType; }
+    bool IsVisible();
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
     uint16 GetScanCode() const { return m_nScanCode; }
     void SetScanCode(uint16 code) { m_nScanCode = code; }
+    // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
+    bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();
@@ -191,7 +196,16 @@ public:
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    int32 GetLodIndex() { return (int32)m_pLod; }
+    void AddLodChild() { numLodChildren++; }
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }
+    int8 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
+    void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
+    void AddLodChildRendered() { numLodChildrenRendered++; }
+    bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
+    void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
+    bool CanLodChildRender() { return numLodChildrenRendered != -128; }
+    bool IsInCurrentArea();  // defined where it's used: needs CGame
 };

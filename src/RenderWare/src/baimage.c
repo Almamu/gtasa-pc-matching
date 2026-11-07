@@ -1,7 +1,11 @@
 #include "baimage.h"
 #include "plcore/baerr.h"
 
+#include <math.h>
 #include <string.h>
+
+/* defined in the OS layer */
+RwBool _rwpathisabsolute(const RwChar *path);
 
 #define RWIMAGEGLOBAL(var) (RWPLUGINOFFSET(rwImageGlobals, RwEngineInstance, imageModule.globalsOffset)->var)
 
@@ -382,5 +386,869 @@ RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
     RWSRCGLOBAL(stdFunc[rwSTANDARDRGBTOPIXEL])(&pixelValue, rgbIn, rasterFormat);
 
     return pixelValue;
+}
+#endif
+
+RwImage *RwImageResize(RwImage *image, RwInt32 width, RwInt32 height)
+{
+    if ((image->flags & rwIMAGEALLOCATED) && image->cpPixels)
+    {
+        RwInt32 i;
+        RwInt32 minWidth;
+        RwInt32 minHeight;
+        RwInt32 spanLength;
+        RwUInt8 *cpNewPixels;
+        RwRGBA *newPalette;
+        RwInt32 stride;
+        const RwUInt8 *cpSrc;
+        RwUInt8 *cpDst;
+        RwUInt32 pixelsSize;
+        RwUInt32 totalSize;
+        const RwBool imagePalette = (image->depth == 4) || (image->depth == 8);
+
+        {
+            const RwUInt32 paletteSize = imagePalette ? ((1 << image->depth) * sizeof(RwRGBA)) : 0;
+
+            stride = ((width * ((image->depth + 7) >> 3)) + 3) & ~3;
+            pixelsSize = stride * height;
+
+            totalSize = pixelsSize + paletteSize;
+
+            cpNewPixels = (RwUInt8 *)RwMalloc(totalSize, rwID_IMAGE | rwMEMHINTDUR_EVENT);
+            if (!cpNewPixels)
+            {
+                RWERRORCORE((E_RW_NOMEM, totalSize));
+                return NULL;
+            }
+
+            newPalette = imagePalette ? (RwRGBA *)(cpNewPixels + pixelsSize) : NULL;
+
+            if (imagePalette)
+            {
+                memcpy(newPalette, image->palette, paletteSize);
+            }
+        }
+
+        minWidth = (width < image->width) ? width : image->width;
+        minHeight = (height < image->height) ? height : image->height;
+
+        spanLength = minWidth * ((image->depth + 7) >> 3);
+        cpSrc = image->cpPixels;
+        cpDst = cpNewPixels;
+        for (i = 0; i < minHeight; i++)
+        {
+            memcpy(cpDst, cpSrc, spanLength);
+            cpDst += stride;
+            cpSrc += image->stride;
+        }
+
+        RwFree(image->cpPixels);
+
+        image->cpPixels = cpNewPixels;
+        image->palette = newPalette;
+        image->stride = stride;
+    }
+
+    image->width = width;
+    image->height = height;
+
+    return image;
+}
+
+RwImage *RwImageMakeMask(RwImage *image)
+{
+    RwInt32 i;
+
+    switch (image->depth)
+    {
+    case 4:
+    case 8:
+    {
+        RwInt32 palSize = 1 << image->depth;
+        RwRGBA *rpPal = image->palette;
+
+        for (i = 0; i < palSize; i++)
+        {
+            RwInt32 nOpacity;
+
+            nOpacity = rpPal[i].red;
+            if (rpPal[i].green > nOpacity)
+            {
+                nOpacity = rpPal[i].green;
+            }
+            if (rpPal[i].blue > nOpacity)
+            {
+                nOpacity = rpPal[i].blue;
+            }
+
+            rpPal[i].alpha = (RwUInt8)nOpacity;
+        }
+
+        break;
+    }
+    case 32:
+    {
+        RwUInt8 *cpSpan = image->cpPixels;
+        RwInt32 j;
+
+        for (i = 0; i < image->height; i++)
+        {
+            for (j = 0; j < image->width; j++)
+            {
+                RwRGBA *rpCur = &((RwRGBA *)cpSpan)[j];
+
+                {
+                    RwInt32 nOpacity;
+
+                    nOpacity = rpCur->red;
+                    if (rpCur->green > nOpacity)
+                    {
+                        nOpacity = rpCur->green;
+                    }
+                    if (rpCur->blue > nOpacity)
+                    {
+                        nOpacity = rpCur->blue;
+                    }
+
+                    rpCur->alpha = (RwUInt8)nOpacity;
+                }
+            }
+
+            cpSpan += image->stride;
+        }
+
+        break;
+    }
+    }
+
+    return image;
+}
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler inlines both RwImageCopy calls (the
+   first still calling ImageStraightCopy/ImageConvertDepth, the second with them inlined too), along with
+   RwImageCreate, RwImageDestroy and RwImageFreePixels; cl 13 calls RwImageCopy */
+RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
+{
+    if ((image->width != mask->width) || (image->height != mask->height))
+    {
+        RWERRORCORE((E_RW_INVIMAGEMASK));
+        return NULL;
+    }
+
+    switch (image->depth)
+    {
+    case 4:
+    case 8:
+    {
+        RwImage *tempImage;
+
+        tempImage = RwImageCreate(image->width, image->height, image->depth);
+        if (!tempImage)
+        {
+            return NULL;
+        }
+
+        if (!RwImageAllocatePixels(tempImage))
+        {
+            RwImageDestroy(tempImage);
+            return NULL;
+        }
+
+        RwImageCopy(tempImage, image);
+
+        if (image->flags & rwIMAGEALLOCATED)
+        {
+            RwImageFreePixels(image);
+        }
+
+        image->depth = 32;
+        RwImageAllocatePixels(image);
+
+        RwImageCopy(image, tempImage);
+
+        RwImageFreePixels(tempImage);
+        RwImageDestroy(tempImage);
+    }
+    case 32:
+    {
+        RwInt32 i, j;
+        const RwUInt8 *cpSrc = mask->cpPixels;
+        const RwRGBA *rpPal = mask->palette;
+        RwUInt8 *cpDst = image->cpPixels;
+
+        for (i = 0; i < image->height; i++)
+        {
+            RwRGBA *dstRGB = (RwRGBA *)cpDst;
+
+            switch (mask->depth)
+            {
+            case 4:
+            case 8:
+            {
+                const RwUInt8 *srcInd = cpSrc;
+
+                for (j = 0; j < image->width; j++)
+                {
+                    dstRGB->alpha = rpPal[*srcInd].alpha;
+                    srcInd++;
+                    dstRGB++;
+                }
+
+                break;
+            }
+            case 32:
+            {
+                const RwRGBA *srcRGB = (const RwRGBA *)cpSrc;
+
+                for (j = 0; j < image->width; j++)
+                {
+                    dstRGB->alpha = srcRGB->alpha;
+                    srcRGB++;
+                    dstRGB++;
+                }
+
+                break;
+            }
+            }
+
+            cpDst += image->stride;
+            cpSrc += mask->stride;
+        }
+
+        return image;
+    }
+    default:
+    {
+        RWERRORCORE((E_RW_INVIMAGEFORMAT));
+        return NULL;
+    }
+    }
+}
+#endif
+
+/* external in the matching build only, as its definition is a draft: a static with no body doesn't compile, and the
+   calls have to reach the asm's label */
+#ifdef NONMATCHING
+static
+#endif
+    const RwChar *
+    ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack, void *data);
+static RwChar *ImageAttempRead(RwChar *pathname, void *data);
+
+RwImage *RwImageRead(const RwChar *imageName)
+{
+    const RwChar *lastSeparator;
+    const RwChar *testSeparator;
+    const RwChar *extender;
+
+    lastSeparator = imageName;
+    testSeparator = rwstrrchr(imageName, ':');
+    if (testSeparator)
+    {
+        lastSeparator = testSeparator;
+    }
+
+    testSeparator = rwstrrchr(lastSeparator, '/');
+    lastSeparator = testSeparator ? testSeparator : lastSeparator;
+
+    testSeparator = rwstrrchr(lastSeparator, '\\');
+    lastSeparator = testSeparator ? testSeparator : lastSeparator;
+
+    extender = rwstrrchr(lastSeparator, '.');
+    if (extender)
+    {
+        rwImageFormat *imageFormat = RWIMAGEGLOBAL(imageFormats);
+
+        while (imageFormat)
+        {
+            if (!rwstrcmp(imageFormat->lcExtension, extender) || !rwstrcmp(imageFormat->ucExtension, extender))
+            {
+                if (imageFormat->readImage)
+                {
+                    imageReadData imageData;
+
+                    imageData.readImage = imageFormat->readImage;
+                    imageData.image = NULL;
+
+                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
+
+                    return imageData.image;
+                }
+
+                return NULL;
+            }
+
+            imageFormat = imageFormat->nextFormat;
+        }
+    }
+
+    return NULL;
+}
+
+/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes size in esi */
+RwUInt8 *ImageGetScratchMem(RwInt32 size);
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is in the path loop: that
+   compiler adds pathElementLength to fullname (add ebp, ebx) inside the inlined memcpy, where cl 13 computes it
+   with a lea after it, which also rotates the registers of the next RwEngineInstance loads. A pointer local or
+   adding to the length beforehand didn't move it */
+static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
+                                              void *data)
+{
+    RwInt32 pathsize;
+    RwChar *fullname;
+    RwChar *pathElement;
+
+    pathElement = RWIMAGEGLOBAL(imagePath);
+
+    /* PC returns filename where Android returns NULL, except when the scratch memory can't be had */
+    if (!_rwpathisabsolute(filename) && pathElement && pathElement[0])
+    {
+        while (pathElement && pathElement[0])
+        {
+            RwChar *nextPathElement;
+            RwInt32 pathElementLength;
+
+            /* searched twice (a leftover; both calls are in the original) */
+            nextPathElement = rwstrchr(pathElement, ';');
+            nextPathElement = rwstrchr(pathElement, ';');
+            if (nextPathElement)
+            {
+                pathElementLength = nextPathElement - pathElement;
+                nextPathElement++;
+            }
+            else
+            {
+                pathElementLength = rwstrlen(pathElement);
+            }
+
+            pathsize = (RwInt32)rwstrlen(filename) + pathElementLength + extraBytes;
+
+            fullname = (RwChar *)ImageGetScratchMem(pathsize);
+            if (!fullname)
+            {
+                return NULL;
+            }
+
+            memcpy(fullname, pathElement, pathElementLength);
+            rwstrcpy(&fullname[pathElementLength], filename);
+
+            if (!callBack(fullname, data))
+            {
+                return filename;
+            }
+
+            pathElement = nextPathElement;
+        }
+
+        return filename;
+    }
+
+    pathsize = (RwInt32)rwstrlen(filename) + extraBytes;
+
+    fullname = (RwChar *)ImageGetScratchMem(pathsize);
+    if (!fullname)
+    {
+        return NULL;
+    }
+
+    rwstrcpy(fullname, filename);
+    callBack(fullname, data);
+
+    return filename;
+}
+#endif
+
+/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes size in esi */
+RwUInt8 *ImageGetScratchMem(RwInt32 size)
+{
+    if (size > RWIMAGEGLOBAL(scratchMemSize))
+    {
+        RwUInt8 *newBuf;
+
+        if (RWIMAGEGLOBAL(scratchMem))
+        {
+            newBuf = (RwUInt8 *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size,
+                                          rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+        }
+        else
+        {
+            newBuf = (RwUInt8 *)RwMalloc(size, rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+        }
+
+        if (!newBuf)
+        {
+            RWERRORCORE((E_RW_NOMEM, size));
+            return NULL;
+        }
+
+        RWIMAGEGLOBAL(scratchMem) = newBuf;
+        RWIMAGEGLOBAL(scratchMemSize) = size;
+    }
+
+    return RWIMAGEGLOBAL(scratchMem);
+}
+
+static RwChar *ImageAttempRead(RwChar *pathname, void *data)
+{
+    imageReadData *imageData = (imageReadData *)data;
+
+    if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
+    {
+        imageData->image = imageData->readImage(pathname);
+        if (imageData->image)
+        {
+            return NULL;
+        }
+    }
+
+    return pathname;
+}
+
+static RwChar *ImageDetermineExtender(RwChar *pathname, void *data);
+
+const RwChar *RwImageFindFileType(const RwChar *imageName)
+{
+    RwChar *extender = NULL;
+
+    ImagePathForAllFullNames(imageName, 20, ImageDetermineExtender, &extender);
+
+    return extender;
+}
+
+static RwChar *ImageDetermineExtender(RwChar *pathname, void *data)
+{
+    RwChar **extender = (RwChar **)data;
+    rwImageFormat *imageFormat;
+    RwChar *extPos;
+
+    extPos = pathname + rwstrlen(pathname);
+    imageFormat = RWIMAGEGLOBAL(imageFormats);
+
+    while (imageFormat)
+    {
+        rwstrcpy(extPos, imageFormat->lcExtension);
+        if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
+        {
+            *extender = imageFormat->lcExtension;
+            return NULL;
+        }
+
+        rwstrcpy(extPos, imageFormat->ucExtension);
+        if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
+        {
+            *extender = imageFormat->ucExtension;
+            return NULL;
+        }
+
+        imageFormat = imageFormat->nextFormat;
+    }
+
+    return pathname;
+}
+
+RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead imageRead,
+                                  RwImageCallBackWrite imageWrite)
+{
+    RwChar lcExtension[20];
+    rwImageFormat *imageFormat;
+    rwImageFormat *newFormat;
+
+    lcExtension[0] = '.';
+    rwstrncpy(&lcExtension[1], extension, 18);
+    lcExtension[19] = '\0';
+    rwstrlwr(lcExtension);
+
+    imageFormat = RWIMAGEGLOBAL(imageFormats);
+    newFormat = NULL;
+    while (imageFormat && !newFormat)
+    {
+        if (!rwstrcmp(imageFormat->lcExtension, lcExtension))
+        {
+            newFormat = imageFormat;
+        }
+        else
+        {
+            imageFormat = imageFormat->nextFormat;
+        }
+    }
+
+    if (!newFormat)
+    {
+        newFormat = (rwImageFormat *)RwFreeListAlloc(RWIMAGEGLOBAL(imageFormatFreeList),
+                                                     rwID_IMAGEMODULE | rwMEMHINTDUR_EVENT);
+        if (!newFormat)
+        {
+            return FALSE;
+        }
+
+        memcpy(newFormat->lcExtension, lcExtension, sizeof(lcExtension));
+
+        newFormat->ucExtension[0] = '.';
+        rwstrncpy(&newFormat->ucExtension[1], extension, 18);
+        newFormat->ucExtension[19] = '\0';
+        rwstrupr(newFormat->ucExtension);
+
+        newFormat->readImage = NULL;
+        newFormat->writeImage = NULL;
+
+        newFormat->nextFormat = RWIMAGEGLOBAL(imageFormats);
+        RWIMAGEGLOBAL(imageFormats) = newFormat;
+    }
+
+    if (imageRead)
+    {
+        newFormat->readImage = imageRead;
+    }
+
+    if (imageWrite)
+    {
+        newFormat->writeImage = imageWrite;
+    }
+
+    return TRUE;
+}
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler pushes edi on entry and sends the first
+   return NULL to a shared epilogue at the end, while cl 13 returns in line before pushing edi
+   (docs/symptoms/*saves-registers-and-returns-differently*) */
+RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
+{
+    RwImage *image;
+
+    image = RwImageRead(imageName);
+    if (!image)
+    {
+        return NULL;
+    }
+
+    if (maskName && maskName[0])
+    {
+        RwImage *mask;
+
+        mask = RwImageRead(maskName);
+        if (!mask)
+        {
+            RwImageDestroy(image);
+            return NULL;
+        }
+
+        if (!RwImageMakeMask(mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        if (!RwImageApplyMask(image, mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        RwImageDestroy(mask);
+    }
+
+    return image;
+}
+#endif
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler keeps i in ipDestin's argument slot (a
+   4-byte frame, push ecx); cl 13 gives it a slot of its own (sub esp, 8) (docs/symptoms/*keeps-locals-in-argument-
+   slots*) */
+static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource)
+{
+    RwInt32 i;
+    RwInt32 nSpanLength;
+    const RwUInt8 *cpSrc;
+    RwUInt8 *cpDst;
+
+    /* PC tests and sizes the palette by the source's depth, where Android takes the destination's */
+    if (ipDestin->palette && ipSource->palette && (ipSource->depth <= 8))
+    {
+        memcpy(ipDestin->palette, ipSource->palette, (1 << ipSource->depth) * sizeof(RwRGBA));
+    }
+
+    nSpanLength = ((ipDestin->depth + 7) >> 3) * ipDestin->width;
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
+    for (i = 0; i < ipDestin->height; i++)
+    {
+        memcpy(cpDst, cpSrc, nSpanLength);
+        cpDst += ipDestin->stride;
+        cpSrc += ipSource->stride;
+    }
+
+    return TRUE;
+}
+#endif
+
+/* FAKEMATCH (#794): static in Android and in the SDK's object; as a static, cl passes ipDestin in ebx (and drops it
+   from the matching build while its callers are drafts) */
+RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
+{
+    RwBool result = FALSE;
+    RwInt32 i, j;
+    RwInt32 width;
+    RwInt32 height;
+    RwUInt32 switchKey;
+    RwUInt8 *cpDst;
+    const RwRGBA *rpSrcPalette;
+    const RwUInt8 *cpSrc;
+
+    width = ipDestin->width;
+    height = ipDestin->height;
+
+    rpSrcPalette = ipSource->palette;
+
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
+
+    /* The source's depth in the high byte, the destination's in the low one: 0x408 copies 4-bit indices into an 8-bit
+       image (both keep one index per byte), 0x420 and 0x820 expand palettised pixels to 32-bit colours */
+    switchKey = (ipSource->depth << 8) | ipDestin->depth;
+
+    switch (switchKey)
+    {
+    case 0x404:
+    case 0x808:
+    case 0x2020:
+        break;
+    case 0x408:
+        for (i = 0; i < height; i++)
+        {
+            memcpy(cpDst, cpSrc, width);
+            cpSrc += ipSource->stride;
+            cpDst += ipDestin->stride;
+        }
+        break;
+    case 0x420:
+    case 0x820:
+        for (i = 0; i < height; i++)
+        {
+            RwRGBA *rpDst = (RwRGBA *)cpDst;
+
+            for (j = 0; j < width; j++)
+            {
+                rpDst[j] = rpSrcPalette[cpSrc[j]];
+            }
+
+            cpSrc += ipSource->stride;
+            cpDst += ipDestin->stride;
+        }
+        break;
+    default:
+        RWERRORCORE((E_RW_INVIMAGEFORMAT));
+        return result;
+    }
+
+    return TRUE;
+}
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler inlines ImageConvertDepth here too and
+   keeps two locals in the argument slots (a 0xc frame); cl 13 calls it */
+RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
+{
+    if (destImage->depth == sourceImage->depth)
+    {
+        ImageStraightCopy(destImage, sourceImage);
+    }
+    else
+    {
+        if (!ImageConvertDepth(destImage, sourceImage))
+        {
+            destImage = NULL;
+        }
+    }
+
+    destImage->flags &= ~rwIMAGEGAMMACORRECTED;
+    destImage->flags |= sourceImage->flags & rwIMAGEGAMMACORRECTED;
+
+    return destImage;
+}
+#endif
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the frame: that compiler keeps
+   a copy of imageDesc.width, then y, in stream's argument slot (a 0x18 frame), where cl 13 gives them a slot of
+   their own (0x1c) (docs/symptoms/*keeps-locals-in-argument-slots*) */
+RwImage *RwImageStreamRead(RwStream *stream)
+{
+    RwImage *image;
+    _rwImage imageDesc;
+    RwUInt32 size;
+    RwUInt32 version;
+    RwInt32 newStride;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
+    {
+        return NULL;
+    }
+
+    RwStreamRead(stream, &imageDesc, sizeof(imageDesc));
+    RwMemNative32(&imageDesc, sizeof(imageDesc));
+
+    /* original bug: neither the image nor its pixels are checked before use */
+    image = RwImageCreate(imageDesc.width, imageDesc.height, imageDesc.depth);
+    RwImageAllocatePixels(image);
+
+    newStride = image->stride;
+    if (newStride == imageDesc.stride)
+    {
+        RwStreamRead(stream, image->cpPixels, image->height * newStride);
+    }
+    else
+    {
+        RwInt32 y;
+
+        for (y = 0; y < imageDesc.height; y++)
+        {
+            if (newStride > imageDesc.stride)
+            {
+                RwStreamRead(stream, image->cpPixels + (y * newStride), imageDesc.stride);
+            }
+            else
+            {
+                RwStreamRead(stream, image->cpPixels + (y * newStride), newStride);
+                RwStreamSkip(stream, imageDesc.stride - newStride);
+            }
+        }
+    }
+
+    if (image->depth <= 8)
+    {
+        RwStreamRead(stream, image->palette, (1 << image->depth) * sizeof(RwRGBA));
+    }
+
+    return image;
+}
+#endif
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. The only difference is the first failed chunk header:
+   that compiler gives its return its own epilogue, returning the 0 left in eax, while cl 13 jumps to the second
+   failure's, with an xor eax, eax (docs/symptoms/*saves-registers-and-returns-differently*) */
+const RwImage *RwImageStreamWrite(const RwImage *image, RwStream *stream)
+{
+    _rwImage imageDesc;
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_IMAGE, RwImageStreamGetSize(image)))
+    {
+        return NULL;
+    }
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_STRUCT, sizeof(imageDesc)))
+    {
+        return NULL;
+    }
+
+    imageDesc.width = image->width;
+    imageDesc.height = image->height;
+    imageDesc.depth = image->depth;
+    imageDesc.stride = image->stride;
+    RwMemLittleEndian32(&imageDesc, sizeof(imageDesc));
+    RwStreamWrite(stream, &imageDesc, sizeof(imageDesc));
+
+    RwStreamWrite(stream, image->cpPixels, image->height * image->stride);
+
+    if (image->depth <= 8)
+    {
+        RwStreamWrite(stream, image->palette, (1 << image->depth) * sizeof(RwRGBA));
+    }
+
+    return image;
+}
+#endif
+
+RwImage *RwImageGammaCorrect(RwImage *image)
+{
+    switch (image->depth)
+    {
+    case 4:
+    case 8:
+    {
+        RwRGBA *pal = image->palette;
+        RwUInt32 palSize = 1 << image->depth;
+
+        if (!pal)
+        {
+            RWERRORCORE((E_RW_NULLP));
+            return NULL;
+        }
+
+        _rwImageGammaCorrectArrayOfRGBA(pal, pal, palSize);
+        break;
+    }
+    case 32:
+    {
+        RwUInt8 *curLine = image->cpPixels;
+        RwInt32 width = image->width;
+        RwInt32 height = image->height;
+        RwInt32 y;
+
+        if (!curLine)
+        {
+            RWERRORCORE((E_RW_NULLP));
+            return NULL;
+        }
+
+        for (y = 0; y < height; y++)
+        {
+            _rwImageGammaCorrectArrayOfRGBA((RwRGBA *)curLine, (RwRGBA *)curLine, width);
+            curLine += image->stride;
+        }
+        break;
+    }
+    default:
+    {
+        RWERRORCORE((E_RW_INVIMAGEDEPTH));
+        return NULL;
+    }
+    }
+
+    image->flags |= rwIMAGEGAMMACORRECTED;
+
+    return image;
+}
+
+#ifdef NONMATCHING
+/* The SDK's baimage.obj (48 build 9044) has the game's bytes. That compiler converts to RwInt32 in line (fnstcw, or
+   ah, 0xc, fldcw, fistp) where cl 13 calls _ftol2, which also changes the frame (0x1c against 0xc) */
+RwBool RwImageSetGamma(RwReal gammaValue)
+{
+    RwReal nGammaExp;
+    RwReal nGammaInv;
+    RwInt32 i;
+
+    RWIMAGEGLOBAL(gammaVal) = gammaValue;
+
+    nGammaExp = gammaValue;
+    nGammaInv = ((RwReal)1) / gammaValue;
+
+    RWIMAGEGLOBAL(gammaTable)[0] = 0;
+    RWIMAGEGLOBAL(invGammaTable)[0] = 0;
+
+    for (i = 1; i < 256; i++)
+    {
+        RwReal nT = ((RwReal)i) / ((RwReal)255);
+        RwReal scaled;
+        RwInt32 quantize;
+
+        scaled = (RwReal)pow(nT, nGammaInv) * ((RwReal)255);
+        quantize = (RwInt32)(scaled + ((RwReal)0.5));
+        RWIMAGEGLOBAL(gammaTable)[i] = (RwUInt8)quantize;
+
+        scaled = (RwReal)pow(nT, nGammaExp) * ((RwReal)255);
+        quantize = (RwInt32)(scaled + ((RwReal)0.5));
+        RWIMAGEGLOBAL(invGammaTable)[i] = (RwUInt8)quantize;
+    }
+
+    return TRUE;
 }
 #endif

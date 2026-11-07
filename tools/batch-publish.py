@@ -14,7 +14,7 @@ def sh(*a, check=True):
     r = subprocess.run(a, capture_output=True, text=True)
     if check and r.returncode: log("FAILED " + " ".join(a) + "\n" + r.stdout[-400:] + r.stderr[-400:]); sys.exit(1)
     return r
-BRANCH = sh("git", "-C", BATCH, "branch", "--show-current").stdout.strip()
+BRANCH = json.load(open(STATE))["branch"]
 while True:
     s = json.load(open(STATE))
     sh("git", "fetch", "-q", "origin", "main")

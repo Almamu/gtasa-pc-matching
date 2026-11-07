@@ -1,14 +1,26 @@
 #include "GenericGameStorage.h"
+#include "../Clothes/clothes.h"
+#include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
 #include "../Control/gangwars.h"
 #include "../Control/pickups.h"
+#include "../Control/script.h"
+#include "../Control/tag.h"
+#include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/Stats.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/ropes.h"
+#include "../Core/zones.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PopCycle.h"
+#include "../Renderer/Streaming.h"
+#include "../Text/text.h"
+
+bool JustLoadedDontFadeInYet;
+bool StillToFadeOut;
 
 char CGenericGameStorage::ms_SlotSaveDate[8][70];
 
@@ -141,6 +153,28 @@ void CGenericGameStorage::InitRadioStationPositionList()
 UInt32 CGenericGameStorage::GetSavedRadioStationPosition(Int32 i)
 {
     return 0;
+}
+
+void CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad()
+{
+    TheText.Load(false);
+    CCollision::SortOutCollisionAfterLoad();
+    CStreaming::LoadSceneCollision(TheCamera.GetPosition());
+    CStreaming::LoadScene(TheCamera.GetPosition());
+    CStreaming::LoadAllRequestedModels(false);
+    CGame::TidyUpMemory(true, false);
+    JustLoadedDontFadeInYet = true;
+    StillToFadeOut = true;
+    TheCamera.Fade(0.0f, 0);
+    CTheScripts::Process();
+    CTagManager::UpdateNumTagged();
+    CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
+    CPopCycle::Update();
+    CStreaming::RemoveInappropriatePedModels();
+    CGangWars::ClearSpecificZonesToTriggerGangWar();
+    CGangWars::bTrainingMission = false;
+    // Android's passes bGangWarsActive != true
+    CTheZones::FillZonesWithGangColours(CGangWars::bGangWarsActive);
 }
 
 void CGenericGameStorage::DoGameSpecificStuffBeforeSave()

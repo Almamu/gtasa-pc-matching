@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern _Pi:byte
 extern _RtQuatConvertFromMatrix:near
 extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
@@ -1531,7 +1531,7 @@ push ecx
 push 0
 push 0
 mov ecx, edi
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 loc_652791:
 mov ecx, dword ptr [esp + 029Ch]
 pop edi

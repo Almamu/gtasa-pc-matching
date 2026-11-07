@@ -71,6 +71,8 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static bool m_bEnableMouseSteering;
+    static bool m_bEnableMouseFlying;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -170,6 +172,8 @@ protected:
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
     UInt8 BombOnBoard : 3;  // 0x4a8
+    UInt8 OverrideLights : 2;
+    UInt8 WinchType : 2;
     uint8 _pad4a9[0x17];  // 0x4a9: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
@@ -178,7 +182,9 @@ public:
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
     uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
-    uint8 _pad578[0x18];  // 0x578: not declared yet
+    uint8 _pad578[0x4];  // 0x578: not declared yet
+    class FxSystem_c *m_fxSysEngFire;  // 0x57c
+    uint8 _pad580[0x10];  // 0x580: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
@@ -249,6 +255,9 @@ public:
     virtual bool Load();  // vtable 65
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    void RenderDriverAndPassengers();
+    void SetupRender();
+    void ResetAfterRender();
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);
@@ -257,8 +266,11 @@ public:
     Bool8 IsLawEnforcementVehicle() const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
+    int GetPlaneNumGuns();
+    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
+    bool8 CarHasRoof() const;
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
@@ -285,6 +297,8 @@ public:
     void ClearGettingInFlags(uint8 nGettingIn);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
+    bool IsDriver(const CPed *pPed) const;
+    Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
     void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }

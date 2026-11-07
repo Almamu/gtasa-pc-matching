@@ -341,9 +341,6 @@ UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
     return Status;
 }
 
-#ifdef NONMATCHING
-// Matches byte for byte, but for try-func's check of names: 4ebf60 is labelled CAudioManager__isWavLoaded, in
-// config/functions.csv, and that's GetMissionAudioLoadingStatus. Take the #ifdef away once that label has its right name.
 void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
 {
     Bool8 bFrontend = false, bDialogue = false;
@@ -389,7 +386,6 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
         m_MissionSlotSettings[Slot].pSound = AESoundManager.RequestNewSound(&newSound);
     }
 }
-#endif
 
 tAudioEvent CAEScriptAudioEntity::GetMissionAudioEvent(UInt8 Slot)
 {

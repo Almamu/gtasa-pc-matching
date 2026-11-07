@@ -112,10 +112,10 @@ static RwModuleInfo worldObjModule;
 /* The drafts below outside #ifdef NONMATCHING stay compiled in the matching build, as a function that matches
  * refers to them or inlines them; they aren't accepted, so the asm's copies are the ones linked. */
 
-static RwInt32 cameraExtOffset;
-static RwInt32 atomicExtOffset;
-static RwInt32 clumpExtOffset;
-static RwInt32 lightExtOffset;
+RwInt32 cameraExtOffset;
+RwInt32 atomicExtOffset;
+RwInt32 clumpExtOffset;
+RwInt32 lightExtOffset;
 
 static RwInt32 _rpTieFreeListBlockSize = 256;
 static RwInt32 _rpTieFreeListPreallocBlocks = 1;
@@ -407,9 +407,6 @@ RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera)
     return world;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address. */
 static void *WorldInitCameraExt(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(object);
@@ -432,8 +429,6 @@ static void *WorldInitCameraExt(void *object, RwInt32 offsetInObject, RwInt32 si
     return object;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it computes both extensions'
- * addresses up front and reloads cameraExtOffset in the inlined RpWorldAddCamera, where cl 13 reuses the first. */
 static void *WorldCopyCameraExt(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     RpWorldCameraExt *dstCameraExt = WORLDCAMERAEXTFROMCAMERA(dstObject);
@@ -592,9 +587,6 @@ static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
     return type;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address. */
 static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size)
 {
     RpWorldAtomicExt *atomicExt = WORLDATOMICEXTFROMATOMIC(object);
@@ -626,9 +618,6 @@ static void *WorldDeInitAtomicExt(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address. */
 static void *WorldInitClumpExt(void *object, RwInt32 offset, RwInt32 size)
 {
     RpWorldClumpExt *clumpExt = WORLDCLUMPEXTFROMCLUMP(object);
@@ -785,9 +774,6 @@ RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light)
     return world;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address. */
 static void *WorldInitLightExt(void *object, RwInt32 offset, RwInt32 size)
 {
     RpLight *light = (RpLight *)object;
@@ -1000,9 +986,6 @@ RwBool _rpWorldObjRegisterExtensions(void)
     return TRUE;
 }
 
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and its compiler adds the
- * extension's offset to the object once and addresses the members from the sum, where cl 13 folds the offset into each
- * address (it stays compiled in the matching build, as WorldRemoveClumpCamera inlines it and matches). */
 /* PC's doesn't free the camera's list of sectors, as Android's does */
 RpWorld *RpWorldRemoveCamera(RpWorld *world, RwCamera *camera)
 {

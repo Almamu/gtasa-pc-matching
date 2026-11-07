@@ -248,11 +248,6 @@ static __forceinline RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEnt
     return sum == 0;
 }
 
-#ifdef NONMATCHING
-/* The SDK's bamemory.obj (48 build 9044) has the game's bytes. The only difference is the address of heap[heapElement]:
-   that compiler writes it [esi + edx + 8] (link, then the index) and cl 13 [edx + esi + 8], the other way round from
-   heap[i] in the inlined FreeListBlockIsEmpty, which both write [eax + esi + 8]. A heap local or not, *(heap + n), the
-   index written into the subscript and a signed index didn't change it */
 RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry)
 {
     RwUInt32 heapEntries;
@@ -270,9 +265,10 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry)
         if ((RwUInt8 *)entry >= dataBlock &&
             (RwUInt8 *)entry <= dataBlock + (freeList->entriesPerBlock * freeList->entrySize))
         {
-            RwUInt8 *heap = ((RwUInt8 *)link) + sizeof(RwLLLink);
             RwUInt32 entryIndex = ((RwUInt8 *)entry - dataBlock) / freeList->entrySize;
             RwUInt32 heapElement = entryIndex >> 3;
+            /* after heapElement, which is what makes it [link + index + 8] and not [index + link + 8] */
+            RwUInt8 *heap = ((RwUInt8 *)link) + sizeof(RwLLLink);
             RwUInt8 mask = (RwUInt8)(0x80 >> (entryIndex - (heapElement << 3)));
 
             heap[heapElement] &= ~mask;
@@ -294,7 +290,6 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry)
 
     return NULL;
 }
-#endif
 
 RwInt32 RwFreeListPurge(RwFreeList *freeList)
 {

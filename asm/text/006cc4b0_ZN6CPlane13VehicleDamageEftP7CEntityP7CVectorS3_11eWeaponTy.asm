@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__getModellingMatrix:near
+extern _ZN7CEntity11GetRwMatrixEv:near
 extern CVector__MagnitudeSqr:near
 extern CVector__Sub:near
 extern _Z11Multiply3x3RK7CVectorRK7CMatrix:near
@@ -443,7 +443,7 @@ call near ptr _ZN10FxSystem_c4KillEv
 mov dword ptr [esi + 09F8h], 0
 loc_6cc966:
 mov ecx, esi
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 test eax, eax
 je near ptr loc_6cca3b
 push 0

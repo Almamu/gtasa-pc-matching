@@ -27,6 +27,8 @@ public:
     void DisplayRadioStationName();
     Int8 GetCurrentRadioStationID();
     Bool8 IsVehicleRadioActive();
+    static bool Save();
+    static bool Load();
 };
 
 extern CAERadioTrackManager AERadioTrackManager;

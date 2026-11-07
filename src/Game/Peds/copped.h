@@ -27,7 +27,11 @@ public:
     CCopPed(eCopType);
     virtual ~CCopPed();  // vtable 0
     virtual void ProcessControl();  // vtable 10
+    void SetIAmDriver(bool b) { m_bIAmDriver = b; }
+    bool IAmDriver() { return m_bIAmDriver; }
     void SetPartner(CCopPed *pPed);
+    CCopPed *GetPartner() { return m_pPartner; }
+    CPed *GetCriminalToKill(int32 i) { return m_aCriminalsImAfter[i]; }
     int32 AddCriminalToKill(CPed *pCriminal);
     void RemoveCriminalToKill(CPed *pCriminal, int32 i);
     void ClearCriminalsToKill();

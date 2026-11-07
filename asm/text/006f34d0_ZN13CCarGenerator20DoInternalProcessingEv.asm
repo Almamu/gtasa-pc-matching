@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetOrientation:near
+extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPlaceable__SetPosition:near
 extern CVector__Scale:near
 extern CVector__Sub:near
@@ -597,7 +597,7 @@ fmul dword ptr ds:[unk_859bbc]
 fstp dword ptr [esp]
 push 0
 push 0
-call near ptr CEntity__SetOrientation
+call near ptr _ZN10CPlaceable14SetOrientationEfff
 mov al, byte ptr [esi + 036h]
 and al, 7
 or al, 020h

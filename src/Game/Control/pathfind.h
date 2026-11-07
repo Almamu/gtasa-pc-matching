@@ -70,6 +70,7 @@ public:
 class CPathFind
 {
 public:
+    void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
     UInt8 ColourGroups[2];
     CPathNode *apHashTable[512];
     CPathNode *pNodes[72];
@@ -89,6 +90,8 @@ public:
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
     bool IsRegionLoaded(CLinkAddress Link) { return pNodes[Link.GetRegion()] != NULL; }
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }
+    bool Save();
+    bool Load();
 };
 
 extern CPathFind ThePaths;

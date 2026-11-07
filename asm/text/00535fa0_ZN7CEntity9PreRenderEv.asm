@@ -49,7 +49,7 @@ extern MI_TRAFFICLIGHTS_3:byte
 extern MI_TRAFFICLIGHTS_4:byte
 extern MI_TRAFFICLIGHTS_5:byte
 extern _miDoublestreetlight1:byte
-extern _miFlare:byte
+extern MI_FLARE:byte
 extern MI_TRAFFICLIGHTS_GAY:byte
 extern _miLamppost1:byte
 extern _miLamppost2:byte
@@ -506,7 +506,7 @@ call near ptr _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffP9RwTexture
 add esp, 054h
 jmp near ptr loc_536977
 loc_5363b5:
-movzx ecx, word ptr ds:[_miFlare]
+movzx ecx, word ptr ds:[MI_FLARE]
 cmp eax, ecx
 jne near ptr loc_53651e
 mov eax, dword ptr [esi + 014h]
