@@ -10,12 +10,21 @@ public:
     float right;
     float bottom;
 
-    CRect() {}
+    CRect() { Init(); }
     CRect(float leftArg, float bottomArg, float rightArg, float topArg)
     {
         left = leftArg;
         bottom = bottomArg;
         right = rightArg;
         top = topArg;
+    }
+
+    // empty: any point grows it
+    void Init()
+    {
+        left = 1000000.0f;
+        bottom = 1000000.0f;
+        right = -1000000.0f;
+        top = -1000000.0f;
     }
 };
