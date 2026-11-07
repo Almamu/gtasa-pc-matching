@@ -33,3 +33,5 @@ __real@c2200000,unk_85a708
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?AreSoundsOfThisEventPlayingForThisEntityAndPhysical@CAESoundManager@@QAEFFPAVCAEAudioEntity@@PAVCPhysical@@@Z,sub_4ef5d0
 ?ReportWeaponEvent@CAudioEngine@@QAEXHW4eWeaponType@@PAVCPhysical@@@Z,_ZN12CAudioEngine17ReportWeaponEventEi11eWeaponTypeP9CPhysical
+?DisableHelicoptors@CAEVehicleAudioEntity@@SAXXZ,dummy_4F4EE0
+?EnableHelicoptors@CAEVehicleAudioEntity@@SAXXZ,dummy_4F4EF0
