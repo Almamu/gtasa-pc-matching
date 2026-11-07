@@ -3,6 +3,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 #include "../Core/Camera.h"
+#include "../Core/KeyGen.h"
 #include "../Core/dma.h"
 
 class C2dEffect;
@@ -77,6 +78,8 @@ public:
             m_flags &= ~MI_DRAW_ADDITIVE;
     }
     uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
+    // PC keeps no model name, only its key (CCutsceneMgr::LoadCutsceneData_preload's inlined copy)
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     void SetDontWriteZBuffer(uint32 dontWrite)
     {
         if (dontWrite)

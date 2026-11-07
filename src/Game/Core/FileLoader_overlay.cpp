@@ -1,8 +1,11 @@
 #include "FileLoader.h"
 #include "Debug.h"
+#include "../Collision/TempColModels.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include <stdio.h>
 #include <string.h>
@@ -188,4 +191,176 @@ void SetClumpModelInfoFlags(CClumpModelInfo *pModelInfo, uint32 flags)
 {
     SetBaseModelInfoFlags(pModelInfo, flags);
     pModelInfo->SetIsDoor(flags & 0x20);
+}
+
+int32 CFileLoader::LoadObject(const char *pLine)
+{
+    int32 modelIndex;
+    char name[21];
+    char txdName[21];
+    float lodDist;
+    uint32 flags;
+
+    if (sscanf(pLine, "%d %s %s %f %d", &modelIndex, name, txdName, &lodDist, &flags) != 5 || lodDist < 4.0f)
+    {
+        int32 numberLod;
+        float lodDists[2];
+
+        if (sscanf(pLine, "%d %s %s %d", &modelIndex, name, txdName, &numberLod) != 4)
+            return -1;
+
+        switch (numberLod)
+        {
+        case 1:
+            sscanf(pLine, "%d %s %s %d %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags);
+            break;
+        case 2:
+            sscanf(pLine, "%d %s %s %d %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0],
+                   &flags);
+            break;
+        case 3:
+            sscanf(pLine, "%d %s %s %d %f %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0],
+                   &lodDists[1], &flags);
+            break;
+        }
+    }
+
+    CAtomicModelInfo *pModelInfo;
+    if (flags & 0x1000)  // a damageable object: a second atomic for its damaged state
+        pModelInfo = CModelInfo::AddDamageAtomicModel(modelIndex);
+    else
+        pModelInfo = CModelInfo::AddAtomicModel(modelIndex);
+
+    pModelInfo->SetLodDistance(lodDist);
+    pModelInfo->SetModelName(name);
+    pModelInfo->SetTexDictionary(txdName);
+    SetAtomicModelInfoFlags(pModelInfo, flags);
+
+    return modelIndex;
+}
+
+int32 CFileLoader::LoadTimeObject(const char *pLine)
+{
+    int32 modelIndex;
+    char name[21];
+    char txdName[21];
+    float lodDist;
+    uint32 flags;
+    int32 timeOn, timeOff;
+
+    if (sscanf(pLine, "%d %s %s %f %d %d %d", &modelIndex, name, txdName, &lodDist, &flags, &timeOn, &timeOff) != 7 ||
+        lodDist < 4.0f)
+    {
+        int32 numberLod;
+        float lodDists[2];
+
+        if (sscanf(pLine, "%d %s %s %d", &modelIndex, name, txdName, &numberLod) != 4)
+            return -1;
+
+        switch (numberLod)
+        {
+        case 1:
+            sscanf(pLine, "%d %s %s %d %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags, &timeOn,
+                   &timeOff);
+            break;
+        case 2:
+            sscanf(pLine, "%d %s %s %d %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0],
+                   &flags, &timeOn, &timeOff);
+            break;
+        case 3:
+            sscanf(pLine, "%d %s %s %d %f %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist,
+                   &lodDists[0], &lodDists[1], &flags, &timeOn, &timeOff);
+            break;
+        }
+    }
+
+    CTimeModelInfo *pModelInfo = CModelInfo::AddTimeModel(modelIndex);
+    CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
+
+    pModelInfo->SetLodDistance(lodDist);
+    pModelInfo->SetModelName(name);
+    pModelInfo->SetTexDictionary(txdName);
+
+    pTimeInfo->SetTimes(timeOn, timeOff);
+
+    SetAtomicModelInfoFlags(pModelInfo, flags);
+
+    CTimeInfo *pOtherTimeInfo = pTimeInfo->FindOtherTimeModel(name);
+    if (pOtherTimeInfo)
+        pOtherTimeInfo->SetOtherTimeModel(modelIndex);
+
+    return modelIndex;
+}
+
+int32 CFileLoader::LoadWeaponObject(const char *pLine)
+{
+    int32 index;
+    char name[21];
+    char txdName[21];
+    char animFileName[16];
+    int32 numLods;
+    float lodDist;
+
+    sscanf(pLine, "%d %s %s %s %d %f", &index, name, txdName, animFileName, &numLods, &lodDist);
+
+    CWeaponModelInfo *pModelInfo = CModelInfo::AddWeaponModel(index);
+    pModelInfo->SetModelName(name);
+    pModelInfo->SetLodDistance(lodDist);
+    pModelInfo->SetTexDictionary(txdName);
+    pModelInfo->SetAnimFile(animFileName);
+    pModelInfo->SetColModel(&CTempColModels::ms_colModelWeapon, false);
+
+    return index;
+}
+
+int32 CFileLoader::LoadClumpObject(const char *pLine)
+{
+    int32 id = -1;
+    char name[24];
+    char txdname[24];
+    CClumpModelInfo *pModel;
+
+    if (sscanf(pLine, "%d %s %s", &id, name, txdname) != 3)
+        return -1;
+
+    pModel = CModelInfo::AddClumpModel(id);
+    pModel->SetModelName(name);
+    pModel->SetTexDictionary(txdname);
+    pModel->SetColModel(&CTempColModels::ms_colModelBBox, false);
+    return id;
+}
+
+int32 CFileLoader::LoadAnimatedClumpObject(const char *pLine)
+{
+    int32 id = -1;
+    char name[24];
+    char txdname[24];
+    char animFileName[16] = "null";
+    CClumpModelInfo *pModel;
+    float lodDistance = 2000.0f;
+    int flags;
+
+    if (sscanf(pLine, "%d %s %s %s %f %d", &id, name, txdname, animFileName, &lodDistance, &flags) != 6)
+        return -1;
+
+    pModel = CModelInfo::AddClumpModel(id);
+    pModel->SetModelName(name);
+    pModel->SetTexDictionary(txdname);
+    pModel->SetLodDistance(lodDistance);
+    pModel->SetAnimFile(animFileName);
+
+    SetClumpModelInfoFlags(pModel, flags);
+
+    if (strcmp(animFileName, "null"))
+        pModel->SetIsAnimated(true);
+    return id;
+}
+
+int32 CFileLoader::LoadPathHeader(const char *pLine, int32 &type)
+{
+    char *PathName[21];  // the DWARF's type: an array of pointers, used as the name's (large enough) buffer
+    int32 nPathIndex;
+
+    sscanf(pLine, "%d %d %s", &type, &nPathIndex, PathName);
+    return nPathIndex;
 }
