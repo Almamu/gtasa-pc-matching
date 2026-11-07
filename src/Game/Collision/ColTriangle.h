@@ -4,9 +4,23 @@
 #include "../Core/dma.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
+// 8 bytes here: Android's has int32 indices, and this build's is its CSerializedColTriangle
 class CColTriangle
 {
 public:
+    uint16 m_nIndex1;
+    uint16 m_nIndex2;
+    uint16 m_nIndex3;
+    uint8 m_nSurfaceType;
+    uint8 m_nLighting;
+    void Set(int32 index1, int32 index2, int32 index3, uint8 nSurfaceType, uint8 nLighting)
+    {
+        m_nIndex1 = index1;
+        m_nIndex2 = index2;
+        m_nIndex3 = index3;
+        m_nSurfaceType = nSurfaceType;
+        m_nLighting = nLighting;
+    }
     static float CalculateLighting(uint8 light, float Scale);
 };
 

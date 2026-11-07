@@ -14,4 +14,5 @@ public:
     static int32 GetFrameHierarchyId(RwFrame *pFrame);
     static void SetClumpModelInfo(RpClump *pClump, CClumpModelInfo *pModelInfo);
     static void SetAtomicRenderCallback(RpAtomic *pAtomic, RpAtomicCallBackRender renderCB);
+    static void SetModelInfoIndex(RpAtomic *pAtomic, int32 index);
 };
