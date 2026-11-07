@@ -1,3 +1,4 @@
+#include <new>
 #include "weather.h"
 
 #include <rwcore.h>

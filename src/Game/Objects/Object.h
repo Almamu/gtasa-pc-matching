@@ -67,6 +67,8 @@ public:
     static int16 nNoTempObjects;
 
     CObject();
+    CObject(int32 nModelIndex, bool bCreate);
+    static void *operator new(size_t nSize);
     virtual ~CObject();  // vtable 0
     static CObject *Create(CDummyObject *pDummyObject);
     void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }

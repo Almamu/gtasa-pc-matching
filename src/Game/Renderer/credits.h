@@ -15,7 +15,8 @@ public:
     static void Update();
 private:
     static void RenderCredits();
-    static void PrintCreditText(float ScaleX, float ScaleY, GxtChar *pString, UInt32 &PixelsDown, float PixelsScrolled,
+    // PC's text is 8-bit: pString is a char pointer, where Android's is a GxtChar one
+    static void PrintCreditText(float ScaleX, float ScaleY, char *pString, UInt32 &PixelsDown, float PixelsScrolled,
                                 bool bHeader);
     static void PrintCreditSpace(float ScaleY, UInt32 &PixelsDown);
 };

@@ -52,6 +52,9 @@ public:
     CPathNode *apHashTable[512];
     CPathNode *pNodes[72];
     CCarPathLink *pLinks[72];
+    void ReInit();
+    void Shutdown();
+    void UpdateStreaming(bool bForce);
     bool IsRegionLoaded(CLinkAddress Link) { return pNodes[Link.GetRegion()] != NULL; }
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }
 };

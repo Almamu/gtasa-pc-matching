@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _fadeColor:byte
+extern _ZN5CDraw7FadeRedE:byte
 extern unk_c3efa9:byte
 extern unk_c3efaa:byte
 public _ZN7CCamera13SetFadeColourEhhh
@@ -24,7 +24,7 @@ jne short loc_50bf22
 mov byte ptr [ecx + 055h], 1
 loc_50bf22:
 mov byte ptr ds:[unk_c3efa9], bl
-mov byte ptr ds:[_fadeColor], al
+mov byte ptr ds:[_ZN5CDraw7FadeRedE], al
 mov byte ptr ds:[unk_c3efaa], dl
 pop ebx
 ret 0Ch

@@ -6,9 +6,9 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10ListItem_cD2Ev:near
 extern _ZN6List_cD2Ev:near
 extern _eh_handler_590e70:near
-public _ZN18FurnitureManager_cD2Ev
+public _ZN19FurnitureSubGroup_cD2Ev
 .text segment byte public use32 'CODE'
-_ZN18FurnitureManager_cD2Ev:
+_ZN19FurnitureSubGroup_cD2Ev:
 push -1
 push offset _eh_handler_590e70
 mov eax, dword ptr fs:[0]

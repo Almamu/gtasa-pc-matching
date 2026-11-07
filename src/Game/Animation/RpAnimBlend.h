@@ -20,6 +20,16 @@ struct AnimBlendFrameData *RpAnimBlendClumpFindBone(RpClump *pClump, uint32 bone
 struct AnimBlendFrameData *RpAnimBlendClumpFindFrameFromHashKey(RpClump *pClump, uint32 key);
 void RpAnimBlendAllocateData(RpClump *pClump);
 void RpAnimBlendClumpInit(RpClump *pClump);
+bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
+class CAnimBlendAssociation;
+CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);
+CAnimBlendAssociation *RpAnimBlendClumpExtractAssociations(RpClump *pClump);
+void RpAnimBlendClumpGiveAssociations(RpClump *pClump, CAnimBlendAssociation *pAnims);
+CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump, uint32 flag);
+CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *pAssociation, uint32 flag);
+CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, uint32 id);
+// Defined in AnimBlendUpdate.cpp; that this header declares it is unconfirmed
+void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float timeStep, bool bOnScreen);
 RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy);
 
 // Defined in RpAnimBlend.cpp; that this header declares it is unconfirmed

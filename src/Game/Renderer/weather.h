@@ -46,22 +46,24 @@ enum eWeatherRegion
 class CWeather
 {
 public:
+    static short WeatherRegion;
+    static float UnderWaterness;
+    static bool LightningFlash;
+    static float Rain;
+    static float CloudCoverage;
+    static float Foggyness;
+    static float Sandstorm;
+    static UInt32 LightningDuration;
     static Int16 OldWeatherType;
     static Int16 NewWeatherType;
     static Int16 ForcedWeatherType;
-    static short WeatherRegion;
     static Int32 WeatherTypeInList;
     static float InterpolationValue;
     static float WetRoads;
-    static float CloudCoverage;
-    static float Foggyness;
     static float Foggyness_SF;
     static float ExtraSunnyness;
-    static float UnderWaterness;
     static float InTunnelness;
     static float WaterDepth;
-    static float Rain;
-    static float Sandstorm;
     static float Wind;
     static CVector WindDir;
     static float WindClipped;
@@ -74,9 +76,7 @@ public:
     static float WaterFogFXControl;
     static float HeadLightsSpectrum;
     static bool LightningBurst;
-    static bool LightningFlash;
     static UInt32 LightningStart;
-    static UInt32 LightningDuration;
     static UInt32 WhenToPlayLightningSound;
     static UInt32 LightningFlashLastChange;
     static Int32 LightningStartX;

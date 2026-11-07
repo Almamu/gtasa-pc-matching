@@ -55,6 +55,7 @@ public:
     };
     CPhysical::CPhysicalFlags m_nPhysicalFlags;  // 0x40
     CVector m_vecMoveSpeed;  // 0x44
+    CVector &GetMoveSpeed() { return m_vecMoveSpeed; }
     CVector m_vecTurnSpeed;  // 0x50
     CVector m_vecMoveFriction;  // 0x5c
     CVector m_vecTurnFriction;  // 0x68
@@ -89,6 +90,7 @@ public:
     CRealTimeShadow *m_pRealTimeShadow;  // 0x134
 
     virtual ~CPhysical();  // vtable 0
+    void RemoveAndAdd();
     virtual void Add();  // vtable 2
     virtual void Remove();  // vtable 3
     virtual CRect GetBoundRect() const;  // vtable 9
@@ -97,6 +99,11 @@ public:
     virtual void ProcessShift();  // vtable 12
     virtual bool TestCollision(bool bApplySpeed);  // vtable 13
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
+    CMatrix &GetMatrix() { return *m_pMat; }
+    const CMatrix &GetMatrix() const { return *m_pMat; }
+    void ApplyTurnForce(CVector vecForce, CVector vecOffset);
+    void ApplyMoveForce(CVector vecForce);
+    CVector GetSpeed(CVector vecOffset);
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
@@ -104,4 +111,15 @@ public:
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
+    void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
+    void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
+    void AddToMovingList();
+    void RemoveFromMovingList();
+    void AddCollisionRecord(CEntity *pEntity);
+    void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }
+    bool ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                 float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
+                                 float &fImpulseMagnitude);
+    bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
+                              CVector &vecSpeed);
 };

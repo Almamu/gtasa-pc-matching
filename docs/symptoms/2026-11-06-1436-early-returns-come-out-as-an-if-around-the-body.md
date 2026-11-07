@@ -7,3 +7,7 @@ Family: flow
 
 **Try:** write it the other way round, as `if (m_bInitialised) { ... } return -1;`. That matched for `GetStreamLengthMs` and
 `SetCursor`, where the rest of the code was already right. `GetStreamPlayTimeMs` already had that shape on Android.
+
+`List_c::RemoveHead` and `RemoveTail` (`4a8e70`, `4a8fd0`, #80) are the same: Android's `if (returnPtr == NULL) return NULL;`
+gives `jne` over a `ret` in line, and the original's `je` to an `xor eax, eax / ret` at the end comes from
+`if (returnPtr) { ...; return returnPtr; } return NULL;`. cl doesn't reuse the zero it just tested there.

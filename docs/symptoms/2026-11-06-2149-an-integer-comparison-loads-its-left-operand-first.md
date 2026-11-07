@@ -10,3 +10,9 @@ Family: order
 `RpWorldRemoveCamera` only matched once written as `if (cameraExt->world) { ...; return world; } return NULL;` rather than
 Android's early `return NULL`, and `RpWorldAddCamera`/`RpWorldAddAtomic` needed the extension's address declared before the
 frame's (`lea` of the extension, then the frame's load).
+
+The same holds for two registers in a loop test. `List_c::InsertAfterItem` and `InsertBeforeItem` (`4a8f10`, `4a8f70`, #80)
+compare with `cmp edx, eax`, the argument `here` in `edx` and the walked pointer in `eax`, and only matched as
+`while (itemPtr != NULL && here != itemPtr)`. Android's `while (itemPtr != here && itemPtr != NULL)` gives `cmp eax, edx`
+and drops the `test eax, eax / je` ahead of the loop, because the `NULL` test has to come first for cl to rotate it out
+of the loop.

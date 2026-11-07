@@ -3,9 +3,11 @@
 
 #include "../Core/dma.h"
 
+class CEvent;
 class CPed;
 class CPedGroup;
 class CTask;
+class CVehicle;
 
 class CPedGroupMembership
 {
@@ -24,12 +26,14 @@ private:
     float m_fMaxSeparation;
 public:
     void SetLeader(CPed *pLeader);
+    bool IsMember(const CPed *pPed) const;
 };
 
 class CPedGroupIntelligence
 {
     uint8 _pad0[0x2a0];
 public:
+    bool AddEvent(CEvent &rEvent);
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
 };
 
@@ -46,6 +50,7 @@ private:
     uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
 public:
     void Process();
+    bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
 };
@@ -58,5 +63,6 @@ public:
         MAX_NUM_GROUPS = 8,
     };
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
+    static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
 };

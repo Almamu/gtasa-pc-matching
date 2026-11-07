@@ -293,7 +293,25 @@ struct tHandlingData
     float fSuspensionBias;
     float fSuspensionAntiDive;
     float fCollisionDamageMultiplier;
-    uint32 mFlags;
+    // a bit is tested through a bool here (CCarEnterExit::ComputeTargetDoorToExit's shr), where Android has a plain
+    // word; these go by Android's VehModelFlags
+    union
+    {
+        uint32 mFlags;
+        struct
+        {
+            uint32 bIsVan : 1;
+            uint32 bIsBus : 1;
+            uint32 bIsLow : 1;
+            uint32 bIsBig : 1;
+            uint32 bReverseBonnet : 1;
+            uint32 bHangingBoot : 1;
+            uint32 bTailgateBoot : 1;
+            uint32 bNoswingBoot : 1;
+            uint32 bNoDoors : 1;
+            uint32 bTandemSeating : 1;
+        };
+    };
     uint32 hFlags;
     float fSeatOffsetDist;
     uint32 nMonetaryValue;

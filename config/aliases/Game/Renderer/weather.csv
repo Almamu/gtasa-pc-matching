@@ -1,12 +1,11 @@
 name,label
 ??0FxPrtMult_c@@QAE@MMMMMMM@Z,_ZN11FxPrtMult_cC2Efffffff
 ??1CAESound@@QAE@XZ,_ZN8CAESoundD2Ev
-??2@YAPAXI@Z,_Znaj
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
 ??_7CAEWeatherAudioEntity@@6B@,_vmt_872A74
+??_U@YAPAXI@Z,_Znaj
 ?AddAudioEvent@CAEWeatherAudioEntity@@QAEXH@Z,_ZN21CAEWeatherAudioEntity13AddAudioEventEi
 ?AddParticle@FxSystem_c@@QAEXPAURwV3d@@0MPAVFxPrtMult_c@@MMME@Z,_ZN10FxSystem_c11AddParticleEP5RwV3dS1_fP11FxPrtMult_cfffh
-?CamNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones9CamNoRainEv
 ?CarHasRoof@CVehicle@@QBEEXZ,_ZNK8CVehicle10CarHasRoofEv
 ?CloudCoverage@CWeather@@2MA,unk_c81304
 ?CurrentFlags_Camera@CCullZones@@2HA,_ZN10CCullZones19CurrentFlags_CameraE
@@ -40,7 +39,6 @@ name,label
 ?NewWeatherType@CWeather@@2FA,_ZN8CWeather14NewWeatherTypeE
 ?Normalise@CVector@@QAEXXZ,_ZN7CVector9NormaliseEv
 ?OldWeatherType@CWeather@@2FA,_ZN8CWeather14OldWeatherTypeE
-?PlayerNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones12PlayerNoRainEv
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?Rainbow@CWeather@@2MA,unk_c812e4

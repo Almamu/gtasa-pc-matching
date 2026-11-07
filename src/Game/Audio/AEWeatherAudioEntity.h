@@ -6,10 +6,17 @@
 #include "../Core/dma.h"
 
 class CAESound;
+class CAETwinLoopSoundEntity;
 
 class CAEWeatherAudioEntity : public CAEAudioEntity
 {
-    Int8 m_nLastThunderFrequencyIndex;  // 0x7c
+public:
+    static float m_sfRainVolume;
+private:
+    Int8 m_nLastThunderFrequencyIndex;
+    static Int16 m_snLastRainDropSoundID;
+    static CAETwinLoopSoundEntity m_sRainSoundL;
+    static CAETwinLoopSoundEntity m_sRainSoundR;
 public:
     CAEWeatherAudioEntity() { m_nLastThunderFrequencyIndex = 0; }
     static void StaticInitialise();

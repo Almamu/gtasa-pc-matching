@@ -6,13 +6,13 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6List_cC2Ev:near
 extern __vector_constructor:near
 extern _eh_handler_591260:near
-extern j_nullsub_19_1:near
-extern j_nullsub_81:near
-extern sub_590de0:near
-extern sub_590e00:near
-public _ZN19FurnitureSubGroup_cC2Ev
+extern _ZN17FurnitureEntity_cD2Ev:near
+extern _ZN16FurnitureGroup_cD2Ev:near
+extern _ZN16FurnitureGroup_cC2Ev:near
+extern _ZN17FurnitureEntity_cC2Ev:near
+public _ZN18FurnitureManager_cC2Ev
 .text segment byte public use32 'CODE'
-_ZN19FurnitureSubGroup_cC2Ev:
+_ZN18FurnitureManager_cC2Ev:
 push -1
 push offset _eh_handler_591260
 mov eax, dword ptr fs:[0]
@@ -20,16 +20,16 @@ push eax
 mov dword ptr fs:[0], esp
 push ecx
 push esi
-push offset j_nullsub_81
-push offset sub_590de0
+push offset _ZN16FurnitureGroup_cD2Ev
+push offset _ZN16FurnitureGroup_cC2Ev
 push 9
 mov esi, ecx
 push 0Ch
 push esi
 mov dword ptr [esp + 018h], esi
 call near ptr __vector_constructor
-push offset j_nullsub_19_1
-push offset sub_590e00
+push offset _ZN17FurnitureEntity_cD2Ev
+push offset _ZN17FurnitureEntity_cC2Ev
 push 0200h
 push 010h
 lea eax, [esi + 06Ch]

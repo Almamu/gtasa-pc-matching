@@ -51,11 +51,8 @@ public:
     static float MultNorm(float a, float b) { return a * b; }
     static float NormalizeMultErr(float);
 
-    // a table lookup, with the angle (radians) turned into 256ths of a turn (wrapping round through the UInt8); the
-    // cosine is the sine a quarter turn on
-    static float SinTabel(float Arg) { return ms_SinTable[(UInt8)(UInt32)(Arg * SIN_TABLE_SIZE / TWOPI)]; }
-    static float CosTabel(float Arg)
-    {
-        return ms_SinTable[(UInt8)(UInt32)(Arg * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4)];
-    }
+    // a table lookup, with the angle in 256ths of a turn on PC, where Android's takes radians; the cosine is the sine a
+    // quarter turn on
+    static float SinTabel(float Arg) { return ms_SinTable[(Int32)Arg & 0xff]; }
+    static float CosTabel(float Arg) { return ms_SinTable[(Int32)(Arg + SIN_TABLE_SIZE / 4) & 0xff]; }
 };

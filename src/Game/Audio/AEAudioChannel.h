@@ -43,7 +43,7 @@ public:
     virtual void Play(Int16, Int8, float) = 0;
     virtual void SynchPlayback() = 0;
     virtual void Stop() = 0;
-    UInt32 IsBufferPlaying();
+    Bool8 IsBufferPlaying();
     void SetVolume(float fVolume);
     float GetVolume();
     void SetPosition(CVector *pPosition);

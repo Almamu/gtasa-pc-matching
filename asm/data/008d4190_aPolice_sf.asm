@@ -285,7 +285,7 @@ public _trainCarriageModels
 public _ZN6CTrain13aStationCoorsE
 public unk_8d4940
 public unk_8d4944
-public index
+public _ZZL28RpGeometry2dEffectStreamReadP8RwStreamiPviiE15particleTxdSlot
 public _coronasTextureNames
 public aCoronastar_0
 public aCoronamoon
@@ -1072,7 +1072,7 @@ unk_8d4940:
 db 0DBh,0F9h,07Eh,03Fh
 unk_8d4944:
 db 00h,00h,080h,03Fh
-index:
+_ZZL28RpGeometry2dEffectStreamReadP8RwStreamiPviiE15particleTxdSlot:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 _coronasTextureNames:
 db 063h,06Fh,072h,06Fh,06Eh,061h,073h,074h,061h,072h,00h,00h,00h,00h,00h,00h

@@ -28,6 +28,7 @@ enum ModelInfoType
 
 // m_flags bits, as Android has them
 #define MI_HAS_BEEN_PRERENDERED 0x1
+#define MI_IS_LOD 0x20
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
 
@@ -51,6 +52,15 @@ public:
     uint32 GetHashKey() { return m_hashKey; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
+    void SetLodDistance(float dist) { m_lodDistance = dist; }
+    uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
+    void SetIsLod(uint32 lod)
+    {
+        if (lod)
+            m_flags |= MI_IS_LOD;
+        else
+            m_flags &= ~MI_IS_LOD;
+    }
     uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
     void SetHasBeenPreRendered(uint32 preRender)
     {
@@ -77,12 +87,14 @@ public:
     }
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
     void DeleteCollisionModel();
+    bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
+    int16 GetNumRefs() { return m_numRefs; }
     void AddRef();
     void RemoveRef();
     void SetTexDictionary(const char *pName);
@@ -90,6 +102,7 @@ public:
     void AddTexDictionaryRef();
     void RemoveTexDictionaryRef();
     RwObject *GetRwObject() { return m_pRwObject; }
+    int32 GetTexDictionary() { return m_txdIndex; }
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
