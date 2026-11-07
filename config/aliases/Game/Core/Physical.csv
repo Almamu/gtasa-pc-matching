@@ -42,6 +42,11 @@ name,label
 ?ms_listMovingEntityPtrs@CWorld@@2VCPtrListDoubleLink@@A,_ZN6CWorld23ms_listMovingEntityPtrsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
+__local_src_Game_Core_Physical__POOL_BALL_TABLE_ADHESIVE_LIMIT,unk_863b5c
+__local_src_Game_Core_Physical__POOL_BALL_VERTICAL_SPIN_RES,unk_863b68
+__local_src_Game_Core_Physical__TEST_BIKE_FRICTION_SPEED_LIMIT,unk_8cd7f4
+__local_src_Game_Core_Physical__TEST_BIKE_FRICTION_SPEED_MULT,unk_8cd7ec
+__local_src_Game_Core_Physical__TEST_BIKE_FRICTION_TURN_LIMIT,unk_8cd7f0
 __real@00000000,fZero
 __real@3aab5601,unk_863c0c
 __real@3c03126f,gravity
@@ -50,6 +55,7 @@ __real@3ca3d70a,unk_858b38
 __real@3dcccccd,unk_858b1c
 __real@3eaaaa9f,unk_863c10
 __real@3f000000,unk_858b8c
+__real@3f34fdf4,unk_863c1c
 __real@3f666666,unk_858c20
 __real@3f7d70a4,unk_862cd0
 __real@3f800000,fOne

@@ -36,6 +36,14 @@ float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
 
 float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
+// locals in Android's ApplyFriction; here they're in .data, in this order
+static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
+static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
+
+static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
+static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
+static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
+
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
@@ -1178,4 +1186,30 @@ bool CPhysical::CheckCollision()
     }
 
     return false;
+}
+
+void CPhysical::ApplyFriction()
+{
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        CColPoint colPoint;
+        colPoint.SetPosition(GetPosition() - GetBoundRadius() * CVector(0.0f, 0.0f, 1.0f));
+        colPoint.SetNormal(0.0f, 0.0f, 1.0f);
+        ApplyFriction(CTimer::GetTimeStep() * POOL_BALL_TABLE_ADHESIVE_LIMIT, colPoint);
+        m_vecTurnSpeed.z *= CMaths::Pow(POOL_BALL_VERTICAL_SPIN_RES, CTimer::GetTimeStep());
+    }
+
+    m_vecMoveSpeed += m_vecMoveFriction;
+    m_vecTurnSpeed += m_vecTurnFriction;
+    m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+
+    if (GetIsTypeVehicle() && ((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
+        !m_nPhysicalFlags.bCarriedByRope && m_info.nStatus == STATUS_ABANDONED &&
+        CMaths::Abs(GetMatrix().zz) < 0.707f &&
+        m_vecMoveSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_SPEED_LIMIT * TEST_BIKE_FRICTION_SPEED_LIMIT &&
+        m_vecTurnSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_TURN_LIMIT * TEST_BIKE_FRICTION_TURN_LIMIT)
+    {
+        m_vecMoveSpeed *= CMaths::Pow(TEST_BIKE_FRICTION_SPEED_MULT, CTimer::GetTimeStep());
+    }
 }

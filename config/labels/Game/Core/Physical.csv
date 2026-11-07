@@ -5,6 +5,7 @@ _ZN9CPhysical10ApplyForceE7CVectorS0_b,__placed_f542b50,0
 _ZN9CPhysical11SkipPhysicsEv,__placed_f5433b0,0
 _ZN9CPhysical12ApplyGravityEv,__placed_f542fe0,0
 _ZN9CPhysical12RemoveAndAddEv,__placed_f542560,0
+_ZN9CPhysical13ApplyFrictionEv,__placed_f5483d0,0
 _ZN9CPhysical13TestCollisionEb,__placed_f54dec0,0
 _ZN9CPhysical14ApplyMoveForceE7CVector,__placed_f5429f0,0
 _ZN9CPhysical14ApplyTurnForceE7CVectorS0_,__placed_f542a50,0
@@ -206,6 +207,10 @@ loc_546f1e,__placed_f546ed0,78
 loc_546f21,__placed_f546ed0,81
 loc_546f8b,__placed_f546ed0,187
 loc_546fd9,__placed_f546ed0,265
+loc_548410,__placed_f5483d0,64
+loc_548413,__placed_f5483d0,67
+loc_5484ae,__placed_f5483d0,222
+loc_5485cc,__placed_f5483d0,508
 loc_5485f8,__placed_f5485e0,24
 loc_548642,__placed_f5485e0,98
 loc_54865f,__placed_f5485e0,127
