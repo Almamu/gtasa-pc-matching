@@ -69,6 +69,8 @@ python3 tools/playtest.py build/gta_sa_nonmatching.exe
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
 bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
+A draft's strings and floats don't stop it, though: with no row they read address 0 at run time. Give each `??_C@` and `__real@` of a draft
+its row, with the label its asm uses, when you write the draft.
 
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused

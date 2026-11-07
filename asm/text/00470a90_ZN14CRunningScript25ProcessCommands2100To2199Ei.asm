@@ -84,12 +84,12 @@ extern _ZN9CShopping16RemoveLoadedShopEv:near
 extern _ZN9CShopping18SetPlayerHasBoughtEj:near
 extern _ZN9CTheZones11m_CurrLevelE:byte
 extern _ZNK4CPed8IsPlayerEv:near
-extern _currentJumptableVar:byte
+extern _ZN11CTheScripts29ValueToCheckInSwitchStatementE:byte
 extern _currentTaskSequence:byte
 extern _eh_handler_470a90:near
-extern _jumptableSize:byte
-extern defaultJump:byte
-extern defaultJumpFlag:byte
+extern _ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE:byte
+extern _ZN11CTheScripts20SwitchDefaultAddressE:byte
+extern _ZN11CTheScripts19SwitchDefaultExistsE:byte
 extern dummy_50CB30:near
 extern fZero:byte
 extern g_interiorMan:byte
@@ -1213,15 +1213,15 @@ mov ecx, ebp
 call near ptr _ZN14CRunningScript17CollectParametersEs
 mov eax, dword ptr ds:[ScriptParams]
 mov ecx, dword ptr ds:[unk_a43c7c]
-mov dword ptr ds:[_currentJumptableVar], eax
+mov dword ptr ds:[_ZN11CTheScripts29ValueToCheckInSwitchStatementE], eax
 mov eax, dword ptr ds:[unk_a43c80]
 lea edx, [ecx + ecx*1]
 mov ecx, dword ptr ds:[unk_a43c84]
 test eax, eax
 setne al
-mov word ptr ds:[_jumptableSize], dx
-mov byte ptr ds:[defaultJumpFlag], al
-mov dword ptr ds:[defaultJump], ecx
+mov word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE], dx
+mov byte ptr ds:[_ZN11CTheScripts19SwitchDefaultExistsE], al
+mov dword ptr ds:[_ZN11CTheScripts20SwitchDefaultAddressE], ecx
 mov bl, 0Eh
 jmp short loc_4717c4
 loc_4717b6:
@@ -1235,7 +1235,7 @@ mov ecx, ebp
 mov word ptr [esp + 014h], si
 push esi
 call near ptr _ZN14CRunningScript17CollectParametersEs
-cmp word ptr ds:[_jumptableSize], si
+cmp word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE], si
 jbe short loc_471849
 movzx edi, bl
 xor esi, esi
@@ -1254,10 +1254,10 @@ add esp, 8
 cmp esi, edi
 jb short loc_4717f0
 loc_47180f:
-mov ax, word ptr ds:[_jumptableSize]
+mov ax, word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE]
 sub ax, word ptr [esp + 014h]
 test ax, ax
-mov word ptr ds:[_jumptableSize], ax
+mov word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE], ax
 jne near ptr @@opcode_nop_21
 loc_471829:
 lea eax, [esp + 014h]
@@ -1271,7 +1271,7 @@ call near ptr CRunningScript__SetIP
 xor al, al
 jmp near ptr loc_47215a
 loc_471849:
-movzx edi, word ptr ds:[_jumptableSize]
+movzx edi, word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE]
 xor esi, esi
 test edi, edi
 jbe short loc_47187f
@@ -1289,7 +1289,7 @@ add esp, 8
 cmp esi, edi
 jb short loc_471860
 loc_47187f:
-mov word ptr ds:[_jumptableSize], 0
+mov word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE], 0
 jmp short loc_471829
 @@opcode_0873:
 push 1

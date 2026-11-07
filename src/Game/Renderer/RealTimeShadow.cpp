@@ -541,73 +541,48 @@ RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
     return gradientRaster;
 }
 
-static inline void SetVerts(RwIm2DVertex *v, float x1, float y1, float x2, float y2)
-{
-    RwIm2DVertexSetScreenX(&v[0], x1);
-    RwIm2DVertexSetScreenY(&v[0], y1);
-
-    RwIm2DVertexSetScreenX(&v[1], x2);
-    RwIm2DVertexSetScreenY(&v[1], y1);
-
-    RwIm2DVertexSetScreenX(&v[2], x2);
-    RwIm2DVertexSetScreenY(&v[2], y2);
-
-    RwIm2DVertexSetScreenX(&v[3], x1);
-    RwIm2DVertexSetScreenY(&v[3], y2);
-}
-
 #ifdef NONMATCHING
-// As Android has it, and it doesn't match this binary's yet: compare it with the asm, which hasn't been done.
+// From the binary: Android's has another shape, four quads drawn with no camera update, which faults here as nothing's being rendered to.
+// The stores of the vertices come in another order.
 RwRaster *CShadowCamera::DrawOutlineBorder(const RwRGBA &color)
 {
-    RwRaster *pRaster = GetRwRenderRaster();
-    const float size = (float)RwRasterGetWidth(pRaster);
+    RwRaster *pRaster = RwCameraGetRaster(m_pShadowCamera);
+    const float size = (float)RwRasterGetWidth(pRaster) - 1.0f;
     const float screenZ = RwIm2DGetNearScreenZ();
     const float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
 
     RwIm2DVertex verts[4];
-    RwIm2DVertex *v = verts;
+    RwImVertexIndex indices[5] = {0, 1, 2, 3, 0};
 
-    RwIm2DVertexSetScreenZ(v, screenZ);
-    RwIm2DVertexSetIntRGBA(v, color.red, color.green, color.blue, color.alpha);
-    RwIm2DVertexSetRecipCameraZ(v, recipCamZ);
-    v++;
-
-    RwIm2DVertexSetScreenZ(v, screenZ);
-    RwIm2DVertexSetIntRGBA(v, color.red, color.green, color.blue, color.alpha);
-    RwIm2DVertexSetRecipCameraZ(v, recipCamZ);
-    v++;
-
-    RwIm2DVertexSetScreenZ(v, screenZ);
-    RwIm2DVertexSetIntRGBA(v, color.red, color.green, color.blue, color.alpha);
-    RwIm2DVertexSetRecipCameraZ(v, recipCamZ);
-    v++;
-
-    RwIm2DVertexSetScreenZ(v, screenZ);
-    RwIm2DVertexSetIntRGBA(v, color.red, color.green, color.blue, color.alpha);
-    RwIm2DVertexSetRecipCameraZ(v, recipCamZ);
-
-    RwImVertexIndex indices[6] = {0, 1, 2, 0, 2, 3};
-
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-
+    for (int32 i = 0; i < 4; i++)
     {
-        const float borderSize = 1.5f;
-
-        SetVerts(verts, -borderSize, -borderSize, size + borderSize, borderSize);
-        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, verts, 4, indices, 6);
-        SetVerts(verts, -borderSize, -borderSize, borderSize, size + borderSize);
-        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, verts, 4, indices, 6);
-        SetVerts(verts, size - borderSize, -borderSize, size + borderSize, size + borderSize);
-        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, verts, 4, indices, 6);
-        SetVerts(verts, -borderSize, size - borderSize, size + borderSize, size + borderSize);
-        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, verts, 4, indices, 6);
+        RwIm2DVertexSetScreenZ(&verts[i], screenZ);
+        RwIm2DVertexSetRecipCameraZ(&verts[i], recipCamZ);
+        RwIm2DVertexSetIntRGBA(&verts[i], color.red, color.green, color.blue, color.alpha);
     }
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwIm2DVertexSetScreenX(&verts[0], 0.0f);
+    RwIm2DVertexSetScreenY(&verts[0], 0.0f);
+    RwIm2DVertexSetScreenX(&verts[1], size);
+    RwIm2DVertexSetScreenY(&verts[1], 0.0f);
+    RwIm2DVertexSetScreenX(&verts[2], size);
+    RwIm2DVertexSetScreenY(&verts[2], size);
+    RwIm2DVertexSetScreenX(&verts[3], 0.0f);
+    RwIm2DVertexSetScreenY(&verts[3], size);
+
+    if (RwCameraBeginUpdate(m_pShadowCamera))
+    {
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+
+        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPEPOLYLINE, verts, 4, indices, 5);
+
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+        RwCameraEndUpdate(m_pShadowCamera);
+    }
 
     return pRaster;
 }

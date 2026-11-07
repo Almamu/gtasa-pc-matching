@@ -2,10 +2,18 @@
 
 #include "../Core/dma.h"
 
+class CVehicle;
+
+typedef void (*CheatFunction)();
+
 class CCheat
 {
 public:
-    static bool8 m_aCheatsActive[111];
+    static bool8 m_bHasPlayerCheated;
+    static bool8 m_aCheatsActive[92];
+    static char m_CheatString[30];
+    static uint32 m_aCheatHashKeys[92];
+    static CheatFunction m_aCheatFunctions[92];
 
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
     static bool IsPopulationCheatActive();
@@ -14,14 +22,119 @@ public:
     enum eCheat
     {
         FASTWEATHER_CHEAT = 11,
+        MAYHEM_CHEAT = 14,
+        EVERYBODYATTACKSPLAYER_CHEAT = 15,
+        WEAPONSFORALL_CHEAT = 16,
         TRAFFICLIGHTS_CHEAT = 30,
+        PINKCARS_CHEAT = 32,
+        BLACKCARS_CHEAT = 33,
+        ELVISLIVES_CHEAT = 39,
+        VILLAGEPEOPLE_CHEAT = 40,
+        BEACHPARTY_CHEAT = 41,
+        GANGS_CHEAT = 42,
         GANGLAND_CHEAT = 43,
+        NINJA_CHEAT = 44,
+        LOVECONQUERSALL_CHEAT = 45,
+        ALLCARSARESHIT_CHEAT = 46,
+        ALLCARSAREGREAT_CHEAT = 47,
         FLYINGCARS_CHEAT = 48,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
         SCUBA_CHEAT = 62,
         NOTWANTED_CHEAT = 65,
         RIOT_CHEAT = 69,
+        FUNHOUSE_CHEAT = 70,
+        ADRENALINE_CHEAT = 71,
+        DRIVEBY_CHEAT = 73,
+        COUNTRYSIDEINVASION_CHEAT = 75,
+        NUM_CHEATS = 92,
     };
+    static void ActivateCheat(uint32 ch);
+    static void DoCheats();
     static void ResetCheats();
+    static void AddToCheatString(char NewChar);
+    static void HealthCheat();
+    static CVehicle *VehicleCheat(int32 modelId);
+    static void WeaponCheat1();
+    static void WeaponCheat2();
+    static void WeaponCheat3();
+    static void MoneyArmourHealthCheat();
+    static void WantedLevelUpCheat();
+    static void WantedLevelDownCheat();
+    static void SunnyWeatherCheat();
+    static void ExtraSunnyWeatherCheat();
+    static void CloudyWeatherCheat();
+    static void RainyWeatherCheat();
+    static void FoggyWeatherCheat();
+    static void FastTimeCheat();
+    static void SlowTimeCheat();
+    static void MayhemCheat();
+    static void EverybodyAttacksPlayerCheat();
+    static void TankCheat();
+    static void StockCarCheat();
+    static void StockCar2Cheat();
+    static void StockCar3Cheat();
+    static void StockCar4Cheat();
+    static void HearseCheat();
+    static void LovefistCheat();
+    static void TrashmasterCheat();
+    static void GolfcartCheat();
+    static void BlowUpCarsCheat();
+    static void PinkCarsCheat();
+    static void BlackCarsCheat();
+    static void SuicideCheat();
+    static void FatCheat();
+    static void MuscleCheat();
+    static void SkinnyCheat();
+    static void ElvisLivesCheat();
+    static void VillagePeopleCheat();
+    static void BeachPartyCheat();
+    static void GangsCheat();
+    static void GangLandCheat();
+    static void NinjaCheat();
+    static void LoveConquersAllCheat();
+    static void AllCarsAreShitCheat();
+    static void AllCarsAreGreatCheat();
+    static void FlyboyCheat();
+    static void VortexCheat();
+    static void MidnightCheat();
+    static void DuskCheat();
+    static void StormCheat();
+    static void SandstormCheat();
+    static void PredatorCheat();
+    static void ParachuteCheat();
+    static void JetpackCheat();
+    static void NotWantedCheat();
+    static void WantedCheat();
+    static void RiotCheat();
+    static void FunhouseCheat();
+    static void AdrenalineCheat();
+    static void DrivebyCheat();
+    static void CountrysideInvasionCheat();
+    static void StaminaCheat();
+    static void WeaponSkillsCheat();
+    static void VehicleSkillsCheat();
+    static void ApacheCheat();
+    static void QuadCheat();
+    static void TankerCheat();
+    static void DozerCheat();
+    static void StuntPlaneCheat();
+    static void MonsterTruckCheat();
+    static void ClearVehiclePopulationCheats(eCheat exception)
+    {
+        if (m_aCheatsActive[BEACHPARTY_CHEAT] && exception != BEACHPARTY_CHEAT)
+            BeachPartyCheat();
+
+        if (m_aCheatsActive[ALLCARSARESHIT_CHEAT] && exception != ALLCARSARESHIT_CHEAT)
+            m_aCheatsActive[ALLCARSARESHIT_CHEAT] = false;
+
+        if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT] && exception != ALLCARSAREGREAT_CHEAT)
+            m_aCheatsActive[ALLCARSAREGREAT_CHEAT] = false;
+
+        if (m_aCheatsActive[FUNHOUSE_CHEAT] && exception != FUNHOUSE_CHEAT)
+            FunhouseCheat();
+
+        if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] && exception != COUNTRYSIDEINVASION_CHEAT)
+            CountrysideInvasionCheat();
+    }
 };

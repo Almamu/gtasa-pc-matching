@@ -65,6 +65,7 @@ public:
     static void ClearForRestart();
     static void Process();
     static void ShutDown();
+    static void RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity);
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                     bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);

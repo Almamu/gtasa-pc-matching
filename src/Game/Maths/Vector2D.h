@@ -21,6 +21,7 @@ public:
         y = v.y;
     }
     void Normalise();
+    static CVector2D ConvertTo2D(const CVector &v) { return CVector2D(v.x, v.y); }
     float Magnitude() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y; }
     CVector2D &operator=(const CVector2D &v)

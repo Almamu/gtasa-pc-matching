@@ -39,6 +39,18 @@ enum
     PERMANENT_VEHICLE,
 };
 
+enum eCarLockState
+{
+    CARLOCK_NONE,
+    CARLOCK_UNLOCKED,
+    CARLOCK_LOCKED,
+    CARLOCK_LOCKOUT_PLAYER_ONLY,
+    CARLOCK_LOCKED_PLAYER_INSIDE,
+    CARLOCK_LOCKED_INITIALLY,
+    CARLOCK_FORCE_SHUT_DOORS,
+    CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED,
+};
+
 enum eVehicleAppearance
 {
     APR_UNKNOWN,
@@ -206,7 +218,9 @@ public:
     uint32 m_nTimeOfDeath;  // 0x4d8
     UInt16 GetOutOfCarTimer;  // 0x4dc
     UInt16 DelayedExplosion;  // 0x4de
-    uint8 _pad4e0[0x24];  // 0x4e0: not declared yet
+    uint8 _pad4e0[0x18];  // 0x4e0: not declared yet
+    eCarLockState m_eDoorLockState;  // 0x4f8
+    uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
     uint8 _pad508[0xc];  // 0x508: not declared yet
     UInt32 m_cHorn;  // 0x514
@@ -359,6 +373,12 @@ public:
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
     void ClearGettingInFlags(uint8 nGettingIn);
+    bool UsesSiren() const;
+    bool ShufflePassengersToMakeSpace();
+    void ExtinguishCarFire();
+    void UpdatePassengerList();
+    void ClearGettingOutFlags(uint8 nGettingOut);
+    void RemovePassenger(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;

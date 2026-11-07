@@ -79,13 +79,13 @@ public unk_a43ca8
 public unk_a43cac
 public unk_a43cb0
 public unk_a43cb4
-public _jumptableLabels
+public _ZN11CTheScripts15SwitchJumpTableE
 public unk_a43cfc
-public _jumptableLabelCount
-public defaultJump
-public defaultJumpFlag
-public _currentJumptableVar
-public _jumptableSize
+public _ZN11CTheScripts28NumberOfEntriesInSwitchTableE
+public _ZN11CTheScripts20SwitchDefaultAddressE
+public _ZN11CTheScripts19SwitchDefaultExistsE
+public _ZN11CTheScripts29ValueToCheckInSwitchStatementE
+public _ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE
 public _ZN11CTheScripts23ScriptSequenceTaskArrayE
 public unk_a43f6a
 public _ZN11CTheScripts25NumberOfScriptCheckpointsE
@@ -324,19 +324,19 @@ unk_a43cb0:
 db 4 dup (?)
 unk_a43cb4:
 db 68 dup (?)
-_jumptableLabels:
+_ZN11CTheScripts15SwitchJumpTableE:
 db 4 dup (?)
 unk_a43cfc:
 db 596 dup (?)
-_jumptableLabelCount:
+_ZN11CTheScripts28NumberOfEntriesInSwitchTableE:
 db 4 dup (?)
-defaultJump:
+_ZN11CTheScripts20SwitchDefaultAddressE:
 db 4 dup (?)
-defaultJumpFlag:
+_ZN11CTheScripts19SwitchDefaultExistsE:
 db 4 dup (?)
-_currentJumptableVar:
+_ZN11CTheScripts29ValueToCheckInSwitchStatementE:
 db 4 dup (?)
-_jumptableSize:
+_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE:
 db 8 dup (?)
 _ZN11CTheScripts23ScriptSequenceTaskArrayE:
 db 2 dup (?)

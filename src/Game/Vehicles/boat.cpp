@@ -753,7 +753,8 @@ void CBoat::FillBoatList()
                 else
                 {
                     int32 nClosest = -1;
-                    float fClosest = 999999.9f;
+                    float fClosest;
+                    *(int32 *)&fClosest = 0x497423FE; // 999999.9f, an immediate in the original: it has no such constant
 
                     for (int32 j = 0; j < 4; j++)
                     {

@@ -3,12 +3,12 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _currentJumptableVar:byte
-extern _jumptableLabelCount:byte
-extern _jumptableLabels:byte
-extern _jumptableSize:byte
-extern defaultJump:byte
-extern defaultJumpFlag:byte
+extern _ZN11CTheScripts29ValueToCheckInSwitchStatementE:byte
+extern _ZN11CTheScripts28NumberOfEntriesInSwitchTableE:byte
+extern _ZN11CTheScripts15SwitchJumpTableE:byte
+extern _ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE:byte
+extern _ZN11CTheScripts20SwitchDefaultAddressE:byte
+extern _ZN11CTheScripts19SwitchDefaultExistsE:byte
 extern unk_a43cfc:byte
 public _JT_FindLabelByValue
 public loc_4703df
@@ -28,8 +28,8 @@ push edi
 mov edi, dword ptr [esp + 014h]
 xor ebp, ebp
 mov dword ptr [edi], ebp
-mov bl, byte ptr ds:[_jumptableLabelCount]
-mov esi, dword ptr ds:[_currentJumptableVar]
+mov bl, byte ptr ds:[_ZN11CTheScripts28NumberOfEntriesInSwitchTableE]
+mov esi, dword ptr ds:[_ZN11CTheScripts29ValueToCheckInSwitchStatementE]
 mov byte ptr [esp + 014h], 0
 dec bl
 loc_4703df:
@@ -44,7 +44,7 @@ cdq
 sub eax, edx
 sar eax, 1
 movzx ecx, al
-mov ecx, dword ptr [ecx*8 + _jumptableLabels]
+mov ecx, dword ptr [ecx*8 + _ZN11CTheScripts15SwitchJumpTableE]
 cmp esi, ecx
 je short loc_470411
 jle short loc_47040d
@@ -60,7 +60,7 @@ jmp short loc_470454
 loc_47041d:
 movzx eax, bl
 shl eax, 3
-cmp esi, dword ptr [eax + _jumptableLabels]
+cmp esi, dword ptr [eax + _ZN11CTheScripts15SwitchJumpTableE]
 jne short loc_470435
 mov ecx, dword ptr [eax + unk_a43cfc]
 mov dword ptr [edi], ecx
@@ -68,24 +68,24 @@ jmp short loc_470456
 loc_470435:
 movzx eax, byte ptr [esp + 014h]
 shl eax, 3
-cmp esi, dword ptr [eax + _jumptableLabels]
+cmp esi, dword ptr [eax + _ZN11CTheScripts15SwitchJumpTableE]
 jne short loc_47044f
 mov edx, dword ptr [eax + unk_a43cfc]
 mov dword ptr [edi], edx
 jmp short loc_470456
 loc_47044f:
-mov eax, dword ptr ds:[defaultJump]
+mov eax, dword ptr ds:[_ZN11CTheScripts20SwitchDefaultAddressE]
 loc_470454:
 mov dword ptr [edi], eax
 loc_470456:
 pop edi
 pop esi
-mov word ptr ds:[_jumptableSize], bp
-mov dword ptr ds:[_currentJumptableVar], ebp
-mov dword ptr ds:[defaultJump], ebp
-mov word ptr ds:[_jumptableLabelCount], bp
+mov word ptr ds:[_ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE], bp
+mov dword ptr ds:[_ZN11CTheScripts29ValueToCheckInSwitchStatementE], ebp
+mov dword ptr ds:[_ZN11CTheScripts20SwitchDefaultAddressE], ebp
+mov word ptr ds:[_ZN11CTheScripts28NumberOfEntriesInSwitchTableE], bp
 pop ebp
-mov byte ptr ds:[defaultJumpFlag], 0
+mov byte ptr ds:[_ZN11CTheScripts19SwitchDefaultExistsE], 0
 pop ebx
 ret
 db 0FFh,090h,090h,090h

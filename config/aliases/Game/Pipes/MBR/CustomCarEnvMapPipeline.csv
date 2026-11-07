@@ -44,6 +44,8 @@ _RxPipelineLock,_Z14RxPipelineLockP10RxPipeline
 __real@00000000,fZero
 __real@3b808081,unk_859a3c
 __real@3e000000,unk_858c48
+__real@3feccccd,unk_86bea4
 __real@41000000,unk_859000
+__real@41c00000,unk_85f114
 __real@437f0000,sniperZoomValue
 _strncpy,strncpy

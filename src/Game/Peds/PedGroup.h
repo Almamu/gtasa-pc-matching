@@ -41,13 +41,38 @@ public:
     bool IsLeader(const CPed *pPed) const;
 };
 
+// 0x14 bytes, the stride of CPedGroupIntelligence's arrays
+class CPedTaskPair
+{
+public:
+    CPed *m_pPed;
+    CTask *m_pTask;
+    int m_iSlot;
+    int m_matchID;
+    bool m_bUsedTask;
+};
+
 class CPedGroupIntelligence
 {
-    uint8 _pad0[0x2a0];
 public:
+    CPedGroup *m_pPedGroup;  // 0x0
+private:
+    uint8 _pad4[0xc - 0x4];
+public:
+    CPedTaskPair m_pedTaskPairs[8];  // 0xc
+    CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
+private:
+    uint8 _pad14c[0x2a0 - 0x14c];
+public:
+    CPedGroup *GetPedGroup() { return m_pPedGroup; }
     bool AddEvent(CEvent &rEvent);
+    void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
+                              const CTask &TaskSecondary, const int iSlot);
     void ReportAllBarScriptTasksFinished();
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
+    void FlushTasks(CPedTaskPair *a, CPed *pPed);
+    void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
+    CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
 };
 
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups

@@ -87,6 +87,7 @@ public:
     uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
+    bool IsPlayerInRemoteMode();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
     bool Save();
@@ -98,6 +99,8 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player);
 const CVector &FindPlayerSpeed(Int32 Player);
 CTrain *FindPlayerTrain(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
+float FindPlayerHeading(Int32 Player);
+CVector FindPlayerCentreOfWorldForMap(Int32 Player);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
 class CEntity *FindPlayerEntity(Int32 Player);
 CWanted *FindPlayerWanted(Int32 Player);

@@ -61,18 +61,33 @@ public:
     int16 m_wheelId;  // 0x48
     int16 m_handlingId;  // 0x4a
     int8 m_numDoors;  // 0x4c
-    uint8 _pad4d[0x4f - 0x4d];  // not declared yet
+    uint8 _pad4d[0x4e - 0x4d];  // not declared yet
+    int8 m_flags;  // 0x4e
     int8 m_wheelUpgradeClass;  // 0x4f
-    uint8 _pad50[0x58 - 0x50];  // not declared yet
+    Int8 m_NumTimesUsed;  // 0x50
+    uint8 _pad51[0x58 - 0x51];  // not declared yet
     float m_steerAngle;  // 0x58
     CVehicleStructure *m_pStructure;  // 0x5c
     uint8 _pad60[0x230 - 0x60];  // not declared yet
     static RwRGBA ms_vehicleColourTable[128];
+    class CLinkedUpgradeList
+    {
+    public:
+        int16 m_model1[30];
+        int16 m_model2[30];
+        int32 m_number;
+        CLinkedUpgradeList() { m_number = 0; }
+        void AddUpgradeLink(int16 m1, int16 m2);
+        int16 FindOtherUpgrade(int16 modelId) const;
+    };
+    static CVehicleModelInfo::CLinkedUpgradeList ms_linkedUpgrades;
     // 16 here (CCarFXRenderer::RemapDirt's loop), where Android has 64
     RpMaterial *m_aDirtMaterials[16];  // 0x230
     uint8 _pad270[0x2d6 - 0x270];  // not declared yet
     int16 m_upgradeModels[18];  // 0x2d6
 
+    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) != 0; }
+    void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
     int16 GetHandlingId() const { return m_handlingId; }
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
