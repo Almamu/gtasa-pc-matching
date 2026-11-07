@@ -194,7 +194,6 @@ RwBool BreakablePluginAttach();
 RwBool PipelinePluginAttach();
 RwBool Initialise3D(void *param);
 RwBool AttachInputDevices();
-RwCamera *RsCameraBeginUpdate(RwCamera *pCamera);
 void RsCameraShowRaster(RwCamera *pCamera);
 RwImage *RsGrabScreen(RwCamera *pCamera);
 RwBool RsInitialize();
