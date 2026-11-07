@@ -35,4 +35,4 @@ GetSoundAndBankIDs, GetCurrentCJMood, GetSpeechContextVolumeOffset (which reads 
 has a switch), SetUpConversation, RequestPedConversation and IsGlobalContextImportantForStreaming (its jump table
 matches, but cl puts the false block before the true one, whatever the source order).
 
-**Next:** those nine.
+**Next:** those ten.
