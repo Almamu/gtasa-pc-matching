@@ -2,10 +2,12 @@
 #pragma once
 
 #include "AEBasicDefinitions.h"
+#include "../Core/dma.h"
 
 class CAudioEngine
 {
 public:
+    Bool8 IsLoadingTuneActive();
     void ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
 };
 
