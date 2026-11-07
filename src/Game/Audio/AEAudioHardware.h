@@ -4,6 +4,8 @@
 #include "IOPAudioRPC.h"
 #include "../Core/dma.h"
 
+class CVector;
+
 class CAEAudioHardware
 {
 public:
@@ -23,6 +25,13 @@ public:
     void DisableEffectsLoading();
     void EnableEffectsLoading();
     void GetChannelPlayTimes(Int16 ClientHandle, Int16 *pPlayTimes);
+    float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
+    void GetVirtualChannelSoundLengths(Int16 *pSoundLengths);
+    void GetVirtualChannelSoundLoopStartTimes(Int16 *pSoundLoopStartTimes);
+    void RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UInt16 SoundID, UInt16 BankSlotID);
+    void PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID, Int16 StartOffsetMs,
+                   Int16 Flags, float SpeedScalingFactor);
+    void SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector *pPosition, UInt8 Unused);
     void GetBeatInfo(tBeatInfo *pBeatInfo);
     void PauseAllSounds();
     void ResumeAllSounds();
