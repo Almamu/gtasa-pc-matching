@@ -1693,3 +1693,218 @@ void CPed::ClearAll()
     m_nPedFlags.bKnockedOffBike = false;
     m_pNOCollisionVehicle = NULL;
 }
+
+void CPed::AddWeaponModel(int32 weaponId)
+{
+    if (weaponId == -1)
+        return;
+
+    if (GetWeapon()->m_bDontPlaceInHand)
+        return;
+
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(weaponId);
+
+    if (m_pWeaponClump)
+        RemoveWeaponModel(-1);
+
+    m_pWeaponClump = (RpClump *)pModelInfo->CreateInstance();
+
+    if (m_pWeaponClump)
+        m_pWeaponFlashFrame = CClumpModelInfo::GetFrameFromName(m_pWeaponClump, "gunflash");
+    else
+        m_pWeaponFlashFrame = NULL;
+
+    pModelInfo->AddRef();
+
+    WeaponModelInHand = weaponId;
+
+    if (IsPlayer())
+    {
+        CWeapon *pWeapon = GetWeapon();
+        // 344: the molotov's model (no model ids in the DWARF). The type test comes first and the effect's test is
+        // a nested `if` (line 6260's `&&` at column 52, after `GetWeaponType()==WEAPONTYPE_MOLOTOV` written without
+        // spaces; line 6262's `if (` three tabs deep): SimplifyCFG folds the cheap model test into the type test's
+        // block, and the split `and` keeps the two `this + slot * 32` apart on arm64 (MachineCSE doesn't reuse a cheap
+        // value from a block that isn't an immediate predecessor).
+        if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV && weaponId == 344)
+        {
+            if (pWeapon->m_pWeaponFxSys == NULL)
+            {
+                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)GetRwObject());
+                int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+                RwMatrix *pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+
+                CVector offsetPos(0.0f, 0.0f, 0.0f);
+
+                pWeapon->m_pWeaponFxSys = g_fxMan.CreateFxSystem("molotov_flame", &offsetPos, pPedHandMat, false);
+
+                if (pWeapon->m_pWeaponFxSys)
+                {
+                    pWeapon->m_pWeaponFxSys->SetLocalParticles(true);
+                    pWeapon->m_pWeaponFxSys->CopyParentMatrix();
+                    pWeapon->m_pWeaponFxSys->Play();
+                }
+            }
+        }
+    }
+}
+
+void CPed::TakeOffGoggles()
+{
+    CWeapon *pWeapon;
+    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, 1);
+    int32 modelId;
+
+    pWeapon = &m_WeaponSlots[pWepInfo->m_nWeaponSlot];
+
+    if (pWeapon && (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED || pWeapon->GetWeaponType() == WEAPONTYPE_NIGHTVISION))
+    {
+        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), 1)->GetModelId();
+
+        RemoveGogglesModel();
+
+        pWeapon->m_bDontPlaceInHand = false;
+
+        if (pWeapon == GetWeapon())
+            AddWeaponModel(modelId);
+    }
+}
+
+int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup)
+{
+    // no test of the slot for -1, which Android's has
+    int32 nSlot = GetWeaponSlot(weaponType);
+
+    if (m_WeaponSlots[nSlot].m_eWeaponType == weaponType)
+    {
+        // a gift (flowers, a cane...) the ped already holds isn't topped up
+        if (nSlot == WEAPONSLOT_TYPE_GIFT)
+            return WEAPONSLOT_TYPE_GIFT;
+
+        m_WeaponSlots[nSlot].m_nAmmoTotal += ammoQuantity;
+        m_WeaponSlots[nSlot].m_nAmmoTotal = MIN(m_WeaponSlots[nSlot].m_nAmmoTotal, 99999);
+        m_WeaponSlots[nSlot].Reload(this);
+
+        if (m_WeaponSlots[nSlot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[nSlot].m_nAmmoTotal > 0)
+            m_WeaponSlots[nSlot].m_eState = WEAPONSTATE_READY;
+    }
+    else
+    {
+        if (m_WeaponSlots[nSlot].m_eWeaponType != WEAPONTYPE_UNARMED)
+        {
+            if (CWeapon::WeaponGroupSharesAmmo(nSlot))
+                ammoQuantity += m_WeaponSlots[nSlot].m_nAmmoTotal;
+
+            RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(m_WeaponSlots[nSlot].m_eWeaponType, 1)->GetModelId());
+
+            if (GetWeaponSlot(weaponType) == GetWeaponSlot(WEAPONTYPE_INFRARED))
+                RemoveGogglesModel();
+
+            m_WeaponSlots[nSlot].Shutdown();
+        }
+
+        m_WeaponSlots[nSlot].Initialise(weaponType, ammoQuantity, this);
+
+        if (nSlot == m_nCurrentWeapon && !m_nPedFlags.bInVehicle)
+            AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+    }
+
+    if (m_WeaponSlots[nSlot].m_eState != WEAPONSTATE_OUT_OF_AMMO)
+        m_WeaponSlots[nSlot].m_eState = WEAPONSTATE_READY;
+
+    return nSlot;
+}
+
+// PC has no removal of the unarmed model first, which Android's has
+void CPed::SetCurrentWeapon(int weaponSlot)
+{
+    if (weaponSlot == -1)
+        return;
+
+    if (m_WeaponSlots[m_nCurrentWeapon].m_eWeaponType != WEAPONTYPE_UNARMED)
+        RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(m_WeaponSlots[m_nCurrentWeapon].m_eWeaponType, 1)->GetModelId());
+
+    m_nCurrentWeapon = weaponSlot;
+
+    if (GetPlayerData())
+        GetPlayerData()->m_nChosenWeapon = weaponSlot;
+
+    if (m_WeaponSlots[weaponSlot].m_eWeaponType != WEAPONTYPE_UNARMED)
+        AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+}
+
+void CPed::SetCurrentWeapon(eWeaponType weaponType)
+{
+    int weaponSlot = GetWeaponSlot(weaponType);
+    SetCurrentWeapon(weaponSlot);
+}
+
+void CPed::ClearWeapon(eWeaponType weaponType)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1)
+    {
+        if (m_WeaponSlots[slot].GetWeaponType() == weaponType)
+        {
+            if (m_nCurrentWeapon == slot)
+                SetCurrentWeapon(WEAPONTYPE_UNARMED);
+
+            m_WeaponSlots[slot].Shutdown();
+
+            if (weaponType == WEAPONTYPE_NIGHTVISION || weaponType == WEAPONTYPE_INFRARED)
+                RemoveGogglesModel();
+        }
+    }
+}
+
+void CPed::ClearWeapons()
+{
+    Int16 i;
+
+    RemoveWeaponModel(-1);
+    RemoveGogglesModel();
+
+    for (i = 0; i < 13; i++)
+        m_WeaponSlots[i].Shutdown();
+
+    SetCurrentWeapon(WEAPONTYPE_UNARMED);
+}
+
+void CPed::ReplaceWeaponWhenExitingVehicle()
+{
+    if (GetPlayerData())
+        GetPlayerData()->m_bInVehicleDontAllowWeaponChange = false;
+
+    if (IsPlayer())
+    {
+        if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+        {
+            SetCurrentWeapon(m_eStoredWeapon);
+            m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
+        }
+        else
+        {
+            AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+        }
+    }
+    else
+    {
+        AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+    }
+}
+
+void CPed::RemoveWeaponForScriptedCutscene()
+{
+    m_eStoredWeapon = GetWeapon()->GetWeaponType();
+    SetCurrentWeapon(WEAPONSLOT_TYPE_UNARMED);
+}
+
+void CPed::ReplaceWeaponForScriptedCutscene()
+{
+    if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+    {
+        SetCurrentWeapon(m_eStoredWeapon);
+        m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
+    }
+}

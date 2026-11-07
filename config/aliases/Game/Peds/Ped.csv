@@ -1,5 +1,7 @@
 name,label
 ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PBVCVector@@EEW4AnimationId@@W4AssocGroupId@@_N@Z,_ZN21CTaskSimpleHoldEntityC2EP7CEntityPK7CVectorhhPKcS6_i
+??_C@_08OEKLHOLL@gunflash?$AA@,aGunflash
+??_C@_0O@EIDOHOHE@molotov_flame?$AA@,aMolotov_flame
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?CanThrowEntity@CTaskSimpleHoldEntity@@QAE_NXZ,dummy_691700

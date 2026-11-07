@@ -45,6 +45,8 @@ public:
     static bool CanBeUsedFor2Player(eWeaponType WeaponType);
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
+    // the shotgun, SMG and rifle slots: CPed::GiveWeapon's inlined copy tests each, where Android has a range
+    static bool WeaponGroupSharesAmmo(Int32 nSlot) { return nSlot == 3 || nSlot == 4 || nSlot == 5; }
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }

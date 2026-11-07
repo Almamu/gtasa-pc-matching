@@ -452,6 +452,12 @@ public:
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
     void CalculateNewOrientation();
     void ClearAll();
+    void AddWeaponModel(int32 weaponId);
+    void TakeOffGoggles();
+    void ClearWeapon(eWeaponType weaponType);
+    void ReplaceWeaponWhenExitingVehicle();
+    void RemoveWeaponForScriptedCutscene();
+    void ReplaceWeaponForScriptedCutscene();
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
