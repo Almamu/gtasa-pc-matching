@@ -171,6 +171,7 @@ protected:
     uint8 m_bCarryOnAfterFallingOff : 1;
     uint8 _pad14[0x50 - 0x14];  // 0x14: not declared yet
 public:
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
     CTaskComplexEnterCar(CVehicle *, const bool, const bool, const bool, const bool);
     virtual ~CTaskComplexEnterCar();
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);

@@ -171,6 +171,7 @@ public:
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
+    class CTaskSimpleInAir *GetTaskInAir() const;
     class CTaskSimpleClimb *GetTaskClimb() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

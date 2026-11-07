@@ -126,6 +126,10 @@ __local_src_Game_Peds_Ped__PED_MAXFALLINGSPEEDCHANGE,unk_86c28c
 __local_src_Game_Peds_Ped__PED_SLOPE_PITCH_RATE,unk_86c278
 __local_src_Game_Peds_Ped__PED_SLOPE_RETURN_RATE,unk_86c280
 __local_src_Game_Peds_Ped__aTempPedColPts,unk_c092a8
+__local_src_Game_Peds_Ped__unk_8d1378,unk_8d1378
+__local_src_Game_Peds_Ped__unk_8d137c,unk_8d137c
+__local_src_Game_Peds_Ped__unk_8d1380,unk_8d1380
+__local_src_Game_Peds_Ped__unk_8d21f0,unk_8d21f0
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
@@ -180,3 +184,8 @@ __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
 __real@c0800000,unk_859c3c
 _g_bUsingAnimViewer,unk_b72c70
+?ApplyRollAndPitch@CTaskSimpleInAir@@QAEXPAVCPed@@@Z,nullsub_100
+?Earthquake@CWeather@@2MA,unk_c81340
+?GetTaskInAir@CPedIntelligence@@QBEPAVCTaskSimpleInAir@@XZ,sub_601150
+?ApplyRollAndPitch@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,_ZN18CTaskSimpleJetPack17ApplyRollAndPitchEP4CPed
+?ApplyRollAndPitch@CTaskSimpleSwim@@QAEXPAVCPed@@@Z,sub_68a8e0

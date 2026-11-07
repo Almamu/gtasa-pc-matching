@@ -27,6 +27,7 @@ class CTaskSimpleInAir
 {
 public:
     static void DeleteInAirAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    void ApplyRollAndPitch(CPed *pPed);
 };
 
 class CTaskSimpleLand
@@ -59,4 +60,5 @@ class CTaskSimpleJetPack
 {
 public:
     void RenderJetPack(CPed *pPed);
+    void ApplyRollAndPitch(CPed *pPed);
 };

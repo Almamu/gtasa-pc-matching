@@ -192,7 +192,9 @@ public:
     float m_ScreenReductionPercentage;  // 0x144
     uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
     float Orientation;  // 0x150
-    uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
+    uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
+    float SoundDistUp;  // 0x158
+    uint8 _pad15c[0x174 - 0x15c];  // 0x15c: not declared yet
     CCam Cams[3];  // 0x174
     class CGarage *pToGarageWeAreIn;  // 0x81c
     class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820

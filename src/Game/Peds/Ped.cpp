@@ -60,6 +60,10 @@
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Control/cheat.h"
+#include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/windmodifiers.h"
+#include "../Core/KeyGen.h"
+#include "../Task/TaskCar.h"
 #include "../Event/EventGroup.h"
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
@@ -3391,6 +3395,415 @@ void CPed::PlayFootSteps()
         }
     }
 }
+
+#ifdef NONMATCHING
+// PC's own tweak values, in this file's .data after m_sGunFlashBlendOutRate (Android has the literals): no names known
+static float unk_8d1378 = 0.2f;
+static float unk_8d137c = 0.1f;
+static float unk_8d1380 = 0.2f;
+// and after aStdBonePosisions
+static float unk_8d21f0 = 5.0f;
+
+// PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
+// bleeds four frames in eight, and the rain splashes have no sniper distance. 546 bytes differ: the original's frame
+// is 12 bytes bigger (every local from the shadow's bone position on sits 0xc higher), the shadow's x distance loads
+// its two camera copies the other way round, `shadowAllowed = m_nPedFlags.bIsDucking` is a branch on the flag in the
+// original where this computes the bit into bl (bool, bool8 and Bool8 alike), and StoreShadowForPedObject's six
+// arguments are loaded before they're pushed in the original
+void CPed::PreRenderAfterTest()
+{
+    if (GetPedIntelligence()->GetTaskSwim())
+    {
+        GetPedIntelligence()->GetTaskSwim()->ApplyRollAndPitch(this);
+        m_ik.ClearFlag(PEDIK_SLOPE_PITCH);
+    }
+    else if (GetPedIntelligence()->GetTaskJetPack())
+    {
+        GetPedIntelligence()->GetTaskJetPack()->ApplyRollAndPitch(this);
+        m_ik.ClearFlag(PEDIK_SLOPE_PITCH);
+    }
+
+    if (GetPedIntelligence()->GetTaskInAir())
+    {
+        GetPedIntelligence()->GetTaskInAir()->ApplyRollAndPitch(this);
+        m_ik.ClearFlag(PEDIK_SLOPE_PITCH);
+    }
+    else if (m_ik.IsFlagSet(PEDIK_SLOPE_PITCH) || (!IsPlayer() && m_ik.GetSlopeAngle() != 0.0f))
+    {
+        m_ik.PitchForSlope();
+    }
+
+    m_nPedFlags.bCalledPreRender = true;
+
+    UpdateRpHAnim();
+
+    if (!CTimer::bSkipProcessThisFrame)
+    {
+        if (m_pWeaponClump && GetPlayerData() && GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN)
+        {
+            RwFrame *pBarrelFrame = CClumpModelInfo::GetFrameFromName(m_pWeaponClump, "minigun2");
+            if (pBarrelFrame)
+            {
+                float fAddAngle = CTimer::GetTimeStep() * GetPlayerData()->m_fGunSpinSpeed * RADTODEG;
+                RwMatrixRotate(RwFrameGetMatrix(pBarrelFrame), &CPedIK::XaxisIK, fAddAngle, rwCOMBINEPRECONCAT);
+            }
+        }
+    }
+
+    if (m_nFlags.bIsVisible && CTimeCycle::GetShadowStrength() != 0)
+    {
+        bool8 enteringCar = false;
+        bool8 leavingCar = false;
+        CTaskComplexEnterCarAsDriver *pTaskEnterCar = NULL;
+
+        if (m_nPedFlags.bInVehicle)
+        {
+            if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+                leavingCar = true;
+            else if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR))
+                leavingCar = true;
+        }
+        else
+        {
+            pTaskEnterCar = (CTaskComplexEnterCarAsDriver *)GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+            if (pTaskEnterCar)
+                enteringCar = true;
+        }
+
+        bool8 shouldUseRealTimeShadow =
+            g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH ||
+            (g_fx.GetFxQuality() == FX_QUALITY_HIGH && GetPedType() == PEDTYPE_PLAYER1);
+        bool8 realTimeShadowFailed = false;
+
+        if (shouldUseRealTimeShadow)
+        {
+            CVector shadowPos;
+            GetBonePosition(shadowPos, BONETAG_ROOT, false);
+
+            float distSqr = (shadowPos.x - TheCamera.GetPosition().x) * (shadowPos.x - TheCamera.GetPosition().x) +
+                            (shadowPos.y - TheCamera.GetPosition().y) * (shadowPos.y - TheCamera.GetPosition().y);
+
+            if (distSqr <= MAX_DISTANCE_PED_SHADOWS_SQR)
+            {
+                bool shadowAllowed = true;
+
+                if (!m_nPhysicalFlags.bIsInWater)
+                {
+                    if (m_nPedFlags.bInVehicle)
+                    {
+                        shadowAllowed = false;
+                        if (m_pMyVehicle && (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BMX ||
+                                             m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE ||
+                                             m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))
+                            shadowAllowed = true;
+                    }
+
+                    if (enteringCar)
+                    {
+                        shadowAllowed = false;
+                        CVehicle *pTargetVehicle = pTaskEnterCar->GetTargetVehicle();
+                        if (pTargetVehicle && (pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_BMX ||
+                                               pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE ||
+                                               pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))
+                            shadowAllowed = true;
+                    }
+
+                    CVector vecTorsoPos;
+                    GetBonePosition(vecTorsoPos, BONETAG_SPINE1, false);
+                    if (!IsAlive() || vecTorsoPos.z < GetPosition().z - 0.2f)
+                        shadowAllowed = m_nPedFlags.bIsDucking;
+
+                    if (shadowAllowed)
+                    {
+                        g_realTimeShadowMan.DoShadowThisFrame(this);
+                        if (m_pRealTimeShadow == NULL)
+                            realTimeShadowFailed = true;
+                    }
+                }
+            }
+        }
+
+        if (!shouldUseRealTimeShadow || realTimeShadowFailed)
+        {
+            if (!m_nPedFlags.bInVehicle || leavingCar)
+            {
+                CShadows::StoreShadowForPedObject(
+                    this, CTimeCycle::m_fShadowDisplacementX[CTimeCycle::m_CurrentStoredValue],
+                    CTimeCycle::m_fShadowDisplacementY[CTimeCycle::m_CurrentStoredValue],
+                    CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue],
+                    CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue],
+                    CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue],
+                    CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue]);
+            }
+        }
+    }
+
+    // model 0: the player's (CJ's) skinned model
+    if (GetModelIndex() == 0)
+    {
+        ShoulderBoneRotation((RpClump *)m_pRwObject);
+        m_nFlags.bDontUpdateHierarchy = true;
+    }
+
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+    RwMatrix *pMatrix;
+    int32 nBone;
+
+    bool bWindyDay = false, bOnBike = false;
+    float fWindMod = 1.0f;
+    if (IsPlayer() && CWindModifiers::FindWindModifier(GetPosition(), &fWindMod, &fWindMod) &&
+        !CCullZones::PlayerNoRain())
+        bWindyDay = true;
+
+    if (m_nPedState == PED_DRIVING && m_pMyVehicle &&
+        (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+         (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && m_pMyVehicle->IsOpenTopCar())))
+        bOnBike = true;
+
+    // a vest or bare torso doesn't flap in the wind
+    if (GetPlayerData() && (GetPlayerData()->m_pClothes->GetModel(CLOTHES_SHIRT) == CKeyGen::GetUppercaseKey("vest") ||
+                            GetPlayerData()->m_pClothes->GetModel(CLOTHES_SHIRT) == CKeyGen::GetUppercaseKey("torso")))
+    {
+        bOnBike = false;
+        bWindyDay = false;
+    }
+
+    if (bWindyDay || bOnBike)
+    {
+        float fForwardSpeed = 0.0f;
+        if (bOnBike)
+            fForwardSpeed = DotProduct(m_pMyVehicle->m_vecMoveSpeed, m_pMyVehicle->GetMatrix().GetForward());
+
+        if (bWindyDay && CMaths::Abs(fWindMod - 1.0f) > fForwardSpeed)
+            fForwardSpeed = CMaths::Abs(fWindMod - 1.0f);
+
+        RwV3d vecScale;
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1378, 1.0f + fForwardSpeed * unk_8d1378);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1378, 1.0f + fForwardSpeed * unk_8d1378);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1378, 1.0f + fForwardSpeed * unk_8d1378);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_NECK);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d137c, 1.0f + fForwardSpeed * unk_8d137c);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d137c, 1.0f + fForwardSpeed * unk_8d137c);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d137c, 1.0f + fForwardSpeed * unk_8d137c);
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CLAVICLE);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+
+        if (bOnBike || !GetPedIntelligence()->GetTaskJetPack())
+        {
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_SPINE1);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+        }
+
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1380, 1.0f + fForwardSpeed * unk_8d1380);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1380, 1.0f + fForwardSpeed * unk_8d1380);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1380, 1.0f + fForwardSpeed * unk_8d1380);
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+    }
+
+    // 2: the head (m_nLimbRemoveIndex)
+    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2)
+    {
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        {
+            CVector vZero(0.0f, 0.0f, 0.0f);
+            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_JAW);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BROW);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BROW);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwMatrixScale(pMatrix, &vZero, rwCOMBINEPRECONCAT);
+        }
+    }
+
+    RwV3d axis = {0.0f, 0.0f, 1.0f};
+    float angleWobble;
+
+    if (m_wobble > 0.0f)
+    {
+        angleWobble = CMaths::Sin(m_wobble) * -unk_8d21f0;
+        m_wobble -= m_wobbleSpeed * CTimer::GetTimeStep();
+
+        if (!IsPlayer())
+        {
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwMatrixRotate(pMatrix, &axis, angleWobble, rwCOMBINEPRECONCAT);
+
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwMatrixRotate(pMatrix, &axis, angleWobble, rwCOMBINEPRECONCAT);
+        }
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_BELLY);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, angleWobble, rwCOMBINEPRECONCAT);
+    }
+
+    if (CWeather::Earthquake > 0.0f)
+    {
+        float EQuake = CGeneral::GetRandomNumberInRange(-CWeather::Earthquake, CWeather::Earthquake);
+        EQuake *= 0.0025f;
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CALF);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CALF);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOREARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOREARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwMatrixRotate(pMatrix, &axis, EQuake, rwCOMBINEPOSTCONCAT);
+    }
+
+    // bleed from the neck four frames in eight once the head is off
+    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck &&
+        (CTimer::m_FrameCounter & 7) > 3)
+    {
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+        int32 nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
+        RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+
+        CVector pos(pMatrix->pos);
+        CVector vel = 0.6f * GetMatrix().GetUp();
+
+        g_fx.AddBlood(pos, vel, 16, m_lightingFromCollision);
+    }
+
+    if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle && CGame::currArea == 0 &&
+        GetPosition().z < 900.0f && !CCullZones::CamNoRain())
+    {
+        const float CAM_DISTANCE_NOT_VISIBLE = 25.0f;
+
+        float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
+
+        if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
+        {
+            CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+            pModelInfo->AnimatePedColModelSkinnedWorld((RpClump *)m_pRwObject);
+            CColModel *pColModel = pModelInfo->GetHitColModel();
+
+            bool32 bDisplaySplashes = TRUE;
+
+            CVector playerSpeed = FindPlayerSpeed(-1);
+
+            if ((ABS(playerSpeed.x) > 0.05f) || (ABS(playerSpeed.y) > 0.05f))
+                bDisplaySplashes = FALSE;
+            else if (m_nPedState == PED_FALL || m_nPedState == PED_DIE || m_nPedState == PED_DEAD ||
+                     m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT)
+                bDisplaySplashes = FALSE;
+            else if (!IsPedHeadAbovePos(0.3f))
+                bDisplaySplashes = FALSE;
+            // 10: no animation id names in the DWARF
+            else if (RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, 10))
+                bDisplaySplashes = FALSE;
+
+            CCollisionData *pColData = pColModel->GetCollisionData();
+            int32 numSpheres = pColData->m_nNoOfSpheres;
+
+            if (bDisplaySplashes)
+            {
+                for (int32 i = 0; i < numSpheres; i++)
+                {
+                    CColSphere *sphere = &pColData->m_pSphereArray[i];
+
+                    if (sphere->m_data.m_nPieceType == PED_SPHERE_UPPERARM_L ||
+                        sphere->m_data.m_nPieceType == PED_SPHERE_UPPERARM_R ||
+                        sphere->m_data.m_nPieceType == PED_SPHERE_HEAD)
+                    {
+                        const float SPREAD_RADIUS = 0.08f;
+
+                        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.35f, 0.01f, 0.0f, 0.03f);
+
+                        CVector pos = sphere->m_vecCentre;
+                        pos.x += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
+                        pos.y += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
+                        pos.z += sphere->m_fRadius * 0.75f;
+
+                        RwV3d vel = {playerSpeed.x * 50.0f, playerSpeed.y * 50.0f, playerSpeed.z * 50.0f};
+
+                        g_fx.m_fxSysSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    if (GetPlayerData() && GetPlayerData()->m_wetness > 0 && GetPlayerData()->m_waterCoverPerc < 30)
+    {
+        FxPrtMult_c fxMultsDrip(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
+
+        CVector pos = GetPosition();
+        pos.x += CGeneral::GetRandomNumberInRange(-0.3f, 0.3f);
+        pos.y += CGeneral::GetRandomNumberInRange(-0.3f, 0.3f);
+        pos.z += CGeneral::GetRandomNumberInRange(-0.8f, 0.2f);
+
+        CVector vel(0.0f, 0.0f, 0.0f);
+
+        fxMultsDrip.m_alpha *= GetPlayerData()->m_wetness / 100.0f;
+
+        g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsDrip, -1.0f, 1.2f, 0.6f, 0);
+    }
+
+    if (m_nPedFlags.bInVehicle && m_pMyVehicle)
+        m_lightingFromCollision = m_pMyVehicle->m_lightingFromCollision;
+}
+#endif
 
 #ifdef NONMATCHING
 static CColPoint aTempPedColPts[32];
