@@ -16,6 +16,7 @@
 #include "../Control/stuntjump.h"
 #include "../Control/tag.h"
 #include "../Core/FileMgr.h"
+#include "../Core/General.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -37,6 +38,13 @@
 
 static void MakeSaveNameSave(char *pName);
 
+#ifdef NONMATCHING
+// 0x38c bytes against the original's 0x3d0, all from one tail merge: the original keeps a whole copy of the failure exit of
+// the block loop's `if (ms_bFailed)` (CloseFile inlined and its own epilogue, at 5d1660), where cl here makes it a
+// `mov eax, ms_WorkBuffer; jmp` into the final SaveWorkBuffer(true) failure's copy, which moves everything after it.
+// The rest, layout included, is the original's. Tried: the failure check as a `break` and a test after the loop, the
+// final test as `!`, `== false` and `!= true`, the padding's sums in either order, a signed diff, bCloseSuccess declared
+// first, the tag save's test as `!= true`
 bool CGenericGameStorage::GenericSave(int SlotNum)
 {
     CSimpleVariablesSaveStructure simpleVars;
@@ -186,6 +194,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
     }
     return false;
 }
+#endif
 
 bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
 {
@@ -214,15 +223,13 @@ bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
             return false;
         }
 
-        if (strncmp(tag, ms_BlockTagName, 5) != 0)
+        if (CGeneral::faststrncmp(tag, ms_BlockTagName, 5) != 0)
         {
             if (block > 0)
-            {
                 ReportError((eBlocks)(block - 1), SLERROR_SYNC);
-                // the simple variables are already applied: put the running game's back
-                if (block - 1 == BLOCK_SIMPLE_VARIABLES)
-                    simpleVarsCurrent.Extract(versionNum);
-            }
+            // the simple variables are already applied: put the running game's back
+            if (block == BLOCK_SIMPLE_VARIABLES + 1)
+                simpleVarsCurrent.Extract(versionNum);
             CloseFile();
             ms_bLoading = false;
             return false;
