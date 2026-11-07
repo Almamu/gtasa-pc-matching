@@ -159,7 +159,10 @@ static RwRGBAReal LastMaterialAmbientSaturated;
 static RwInt32 D3D9AnisotTextureOffset;
 static RwUInt32 NumRenderStateChanges;
 static RwUInt32 NumTextureStageStateChanges;
-static RwUInt32 LastMaterialFlags;
+/* FAKEMATCH (#967): static in the SDK's object. As a file static, cl moves RwD3D9SetMaterial's store of 0 past the
+   pushes for SetMaterial, where the original has it straight after the copy of the material. Declared, not defined, as
+   a defined C global would be allocated a second time (unk_c9a5f4, 0 at start) */
+extern RwUInt32 LastMaterialFlags;
 static RwUInt32 LastMaterialColor;
 static RwUInt32 LastMaterialDiffuse;
 static RwUInt32 LastMaterialAmbient;
@@ -171,7 +174,9 @@ _rwD3D9RenderStateFlushCache(void)
 
     if (NumRenderStateChanges)
     {
-        for (n = 0; n < NumRenderStateChanges; n++)
+        n = 0;
+
+        do
         {
             const D3DRENDERSTATETYPE state = RenderStateChanges[n];
             const RwUInt32 newValue = RenderStateCache[state].value;
@@ -184,14 +189,19 @@ _rwD3D9RenderStateFlushCache(void)
 
                 IDirect3DDevice9_SetRenderState(_RwD3DDevice, state, newValue);
             }
+
+            n++;
         }
+        while (n < NumRenderStateChanges);
 
         NumRenderStateChanges = 0;
     }
 
     if (NumTextureStageStateChanges)
     {
-        for (n = 0; n < NumTextureStageStateChanges; n++)
+        n = 0;
+
+        do
         {
             const RwUInt32 stage = TextureStageStateChanges[n].stage;
             const RwUInt32 type = TextureStageStateChanges[n].type;
@@ -205,7 +215,10 @@ _rwD3D9RenderStateFlushCache(void)
 
                 IDirect3DDevice9_SetTextureStageState(_RwD3DDevice, stage, type, newValue);
             }
+
+            n++;
         }
+        while (n < NumTextureStageStateChanges);
 
         NumTextureStageStateChanges = 0;
     }
@@ -275,11 +288,13 @@ RwD3D9GetSamplerState(RwUInt32 stage, RwUInt32 type, void *value)
 RwBool
 RwD3D9SetMaterial(const void *material)
 {
-    RwUInt32 n;
+    const RwUInt32 *current = (const RwUInt32 *)material;
+    const RwUInt32 *last = (const RwUInt32 *)&LastMaterial;
+    RwUInt32 n = sizeof(D3DMATERIAL9) / sizeof(RwUInt32);
 
-    for (n = 0; n < sizeof(D3DMATERIAL9) / sizeof(RwUInt32); n++)
+    do
     {
-        if (((const RwUInt32 *)&LastMaterial)[n] != ((const RwUInt32 *)material)[n])
+        if (*last != *current)
         {
             LastMaterial = *(const D3DMATERIAL9 *)material;
 
@@ -287,7 +302,11 @@ RwD3D9SetMaterial(const void *material)
 
             return SUCCEEDED(IDirect3DDevice9_SetMaterial(_RwD3DDevice, (const D3DMATERIAL9 *)material));
         }
+
+        current++;
+        last++;
     }
+    while (--n);
 
     return TRUE;
 }
@@ -298,6 +317,10 @@ RwD3D9SetClipPlane(RwUInt32 index, const RwV4d *plane)
     return SUCCEEDED(IDirect3DDevice9_SetClipPlane(_RwD3DDevice, index, (const float *)plane));
 }
 
+#ifdef NONMATCHING
+/* The 9044 compiler's prologue: the original saves ebx only once it gets past the early return (`push ebx` after the
+   cache is updated), and loads surfaceProps into ecx, where cl pushes ebx on entry and gives surfaceProps esi, so the
+   registers differ all through */
 RwBool
 RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA *color, RwUInt32 flags)
 {
@@ -416,7 +439,12 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
 
     return SUCCEEDED(IDirect3DDevice9_SetMaterial(_RwD3DDevice, &material));
 }
+#endif
 
+#ifdef NONMATCHING
+/* Inlining: the original inlines RwD3D9SetRenderState into its first fifteen or so calls and calls it for the rest
+   (from D3DRS_STENCILMASK on), where cl inlines it everywhere (0xaf0 bytes against 0x640). Before that the registers
+   differ too (ebp for the zero, and an extra `push ecx`) */
 void
 _rwD3D9RenderStateOpen(void)
 {
@@ -591,7 +619,11 @@ _rwD3D9RenderStateOpen(void)
 
     _rwD3D9RenderStateFlushCache();
 }
+#endif
 
+#ifdef NONMATCHING
+/* Inlining, as in _rwD3D9RenderStateOpen: the original inlines RwD3D9SetRenderState only up to D3DRS_STENCILPASS and
+   calls it after, where cl inlines it everywhere (0xc30 bytes against 0x710) */
 void
 _rwD3D9RenderStateReset(void)
 {
@@ -764,7 +796,13 @@ _rwD3D9RenderStateReset(void)
 
     _rwD3D9RenderStateFlushCache();
 }
+#endif
 
+#ifdef NONMATCHING
+/* Registers only: every case is the same instructions, but cl gives the first case eax for param and ecx for the value
+   and rotates through the three from there, where the original starts with ecx and edx, so each case's pair is
+   renamed (ours eax, edx, ecx where the original has ecx, eax, edx). Returning from a common `return TRUE` after a
+   `break` in each case, or RwD3D9GetRenderState for the alpha reference, didn't move it */
 RwBool
 _rwD3D9RWGetRenderState(RwRenderState state, void *param)
 {
@@ -890,6 +928,7 @@ _rwD3D9RWGetRenderState(RwRenderState state, void *param)
 
     return FALSE;
 }
+#endif
 
 RwBool
 _rwD3D9RenderStateTextureAddress(RwTextureAddressMode addressMode)
@@ -1114,12 +1153,14 @@ RwD3D9SetTexture(RwTexture *texture, RwUInt32 stage)
             }
         }
 
-        if (filterMode != _RwD3D9StateCache.stage[stage].filterMode)
+        if (_RwD3D9StateCache.stage[stage].filterMode != filterMode)
         {
             const D3DTEXTUREFILTERTYPE minmag = _RwD3D9FilterModeConvTable[filterMode].minmag;
-            const D3DTEXTUREFILTERTYPE mip = _RwD3D9FilterModeConvTable[filterMode].mip;
+            D3DTEXTUREFILTERTYPE mip;
 
             _RwD3D9StateCache.stage[stage].filterMode = filterMode;
+
+            mip = _RwD3D9FilterModeConvTable[filterMode].mip;
 
             SAMPLERSTATESET(stage, D3DSAMP_MINFILTER, minmag);
             SAMPLERSTATESET(stage, D3DSAMP_MAGFILTER, minmag);
@@ -1295,7 +1336,9 @@ _rwD3D9RenderStateStencilFunctionWriteMask(RwInt32 writeMask)
     return TRUE;
 }
 
-static RwBool
+/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
+   a static that's only called a register of its own */
+RwBool
 rwD3D9RenderStateZWriteEnable(RwBool enable)
 {
     if (enable)
@@ -1330,7 +1373,9 @@ rwD3D9RenderStateZWriteEnable(RwBool enable)
     return TRUE;
 }
 
-static RwBool
+/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
+   a static that's only called a register of its own */
+RwBool
 rwD3D9RenderStateZTestEnable(RwBool enable)
 {
     if (enable)
@@ -1365,7 +1410,9 @@ rwD3D9RenderStateZTestEnable(RwBool enable)
     return TRUE;
 }
 
-static RwBool
+/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
+   a static that's only called a register of its own */
+RwBool
 rwD3D9RenderStateShadeMode(RwShadeMode shadeMode)
 {
     if (shadeMode != _RwD3D9StateCache.shadeMode)
@@ -1378,7 +1425,9 @@ rwD3D9RenderStateShadeMode(RwShadeMode shadeMode)
     return TRUE;
 }
 
-static RwBool
+/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
+   a static that's only called a register of its own */
+RwBool
 rwD3D9RenderStateBorderColor(RwUInt32 borderColor)
 {
     if (borderColor != _RwD3D9StateCache.stage[0].borderColor)
@@ -1391,7 +1440,9 @@ rwD3D9RenderStateBorderColor(RwUInt32 borderColor)
     return TRUE;
 }
 
-static RwBool
+/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
+   a static that's only called a register of its own */
+RwBool
 rwD3D9RenderStateCullMode(RwCullMode cullMode)
 {
     if (cullMode != _RwD3D9StateCache.cullMode)
@@ -1404,6 +1455,10 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
     return TRUE;
 }
 
+#ifdef NONMATCHING
+/* Inlining: the original inlines _rwD3D9RenderStateTextureAddress, U and V, SrcBlend and DestBlend into their cases
+   and calls the rest of the setters, where cl inlines more of them (0x920 bytes against 0x650); it also reads its
+   arguments through slots of its own frame differently (fogStart and fogEnd in the argument slots) */
 RwBool
 _rwD3D9RWSetRenderState(RwRenderState state, void *param)
 {
@@ -1575,3 +1630,5 @@ _rwD3D9RWSetRenderState(RwRenderState state, void *param)
 
     return FALSE;
 }
+#endif
+
