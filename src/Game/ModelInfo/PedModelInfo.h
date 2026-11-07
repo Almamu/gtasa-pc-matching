@@ -60,6 +60,8 @@ public:
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
     ePedType GetDefaultPedType() { return m_defaultPedType; }
     ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
+    AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
+    CColModel *GetHitColModel() { return m_pHitColModel; }
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
     void SetAudioPedType(Int16 apt) { m_AudioPedType = apt; }
@@ -76,4 +78,6 @@ public:
     CColModel *AnimatePedColModelSkinned(RpClump *pClump);
     CColModel *AnimatePedColModelSkinnedWorld(RpClump *pClump);
     void IncrementVoice();
+    int32 GetFirstRadioStation() { return m_radio1; }
+    int32 GetSecondRadioStation() { return m_radio2; }
 };
