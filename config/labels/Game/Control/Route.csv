@@ -1,0 +1,10 @@
+label,base,offset
+_NodeRoutePool__allocate,__placed_f41b860,0
+_NodeRoutePool__release,__placed_f41b870,0
+_ZN11CPointRoutedlEPv,__placed_f41b7d0,0
+_ZN11CPointRoutenwEj,__placed_f41b7c0,0
+_ZN12CPatrolRoutedlEPv,__placed_f41b820,0
+_ZN12CPatrolRoutenwEj,__placed_f41b810,0
+loc_41b7ff,__placed_f41b7d0,47
+loc_41b851,__placed_f41b820,49
+loc_41b89f,__placed_f41b870,47

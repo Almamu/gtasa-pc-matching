@@ -6,11 +6,11 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
 extern _RwStreamReadInt32:near
 extern _RwStreamReadReal:near
-extern _SkinCreate:near
+extern _SkinCreateSkinData:near
 extern _Z12RwStreamSkipP8RwStreamj:near
 extern __rpSkinDeinitialize:near
 extern __rpSkinInitialize:near
-extern sub_7c70c0:near
+extern _SkinFindNumUsedBones:near
 extern unk_c978a8:byte
 extern unk_c978b8:byte
 public _SkinAtomicRead
@@ -87,7 +87,7 @@ push edx
 push eax
 push eax
 push esi
-call near ptr sub_7c70c0
+call near ptr _SkinFindNumUsedBones
 mov ebx, dword ptr [esp + 02Ch]
 add esp, 018h
 loc_7c7348:
@@ -100,7 +100,7 @@ push edi
 push ebx
 push ebp
 push esi
-call near ptr _SkinCreate
+call near ptr _SkinCreateSkinData
 add esp, 020h
 test eax, eax
 jne short loc_7c737c
@@ -222,7 +222,7 @@ push eax
 push ebx
 push ecx
 push esi
-call near ptr sub_7c70c0
+call near ptr _SkinFindNumUsedBones
 mov edi, dword ptr [esp + 034h]
 mov edx, dword ptr ds:[unk_c978a8]
 add esp, 018h

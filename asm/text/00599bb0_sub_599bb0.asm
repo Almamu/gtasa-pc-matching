@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10Interior_c14PlaceFurnitureEP11Furniture_ciifiiPiS2_h:near
 extern _ZN18FurnitureManager_c12GetFurnitureEiish:near
-extern g_subGroupStore:byte
+extern g_furnitureMan:byte
 public sub_599bb0
 public loc_599c09
 public loc_599c49
@@ -36,7 +36,7 @@ push ecx
 push -1
 push edi
 push edx
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 mov ebp, eax
 mov eax, dword ptr [esi + 014h]
@@ -62,7 +62,7 @@ push eax
 push -1
 push ecx
 push edx
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 mov ebp, eax
 mov eax, dword ptr [esi + 014h]
@@ -76,7 +76,7 @@ push edx
 push edi
 push eax
 loc_599c49:
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 mov ecx, dword ptr [esi + 014h]
 xor edx, edx
@@ -90,7 +90,7 @@ add edi, 2
 push eax
 push edi
 push ecx
-mov ecx, offset g_subGroupStore
+mov ecx, offset g_furnitureMan
 call near ptr _ZN18FurnitureManager_c12GetFurnitureEiish
 cmp ebx, 2
 mov dword ptr [esp + 014h], eax

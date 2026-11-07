@@ -73,10 +73,8 @@ void _rpWorldPipelineClose(void);
 /* RenderWare's (not in the DWARF) */
 #define RWWORLDGLOBAL(var) (RWPLUGINOFFSET(rpWorldGlobals, RwEngineInstance, worldModule.globalsOffset)->var)
 
-/* FAKEMATCH (#404): worldModule, _rpWorldListFreeList, WorldClose and WorldOpen are static in Android; the tools can't
- * handle static here yet */
-RwModuleInfo worldModule;
-RwFreeList _rpWorldListFreeList;
+static RwModuleInfo worldModule;
+static RwFreeList _rpWorldListFreeList;
 
 /* worldTKList stays declared only (rpworld.h), as a C definition has the asm label's own name and the build would have
  * two of it. Android has {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL}, and the asm {0x70, 0x70, 0, 0, NULL,
@@ -212,7 +210,9 @@ RpWorldSectorCallBackRender RpWorldGetSectorRenderCallBack(const RpWorld *world)
  * in what's that compiler's: it saves ebx, ebp, esi and edi on entry, where cl saves ebx and esi on entry and ebp and edi
  * after the first return, which also changes the order of the pops and puts the rep stosd's count ahead of the store to
  * the sector's collAtomicsInWorldSector.prev, where cl has it after. The inlined _rpWorldRegisterWorld and RpWorldDestroy (with its _rpWorldUnregisterWorld
- * and RpWorldLock) are the same. */
+ * and RpWorldLock) are the same. That's with both __forceinline, which comes to the original's 0x3a0 with 729 bytes differing:
+ * their FAKEMATCH went when /d2inlS100 came in, and without it cl keeps both calls (0x224 bytes), as _rpWorldRegisterWorld
+ * scores early=117 weighted=109 and RpWorldDestroy early=285 weighted=385, against limits of 105 and 74. */
 RpWorld *RpWorldCreate(RwBBox *boundingBox)
 {
     RpWorld *world;
@@ -495,6 +495,10 @@ RwBool RpWorldValidatePlugins(RpWorld *world)
     return valid;
 }
 
+/* static in Android: only a draft takes its address, and the matching build would drop it */
+#ifdef NONMATCHING
+static
+#endif
 void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (RWWORLDGLOBAL(worldListFreeList))
@@ -514,7 +518,7 @@ void *WorldClose(void *instance, RwInt32 offset, RwInt32 size)
 /* The SDK's rpworld.lib has this function with the game's bytes (baworld.obj, 48 build 9044). All that differs is the
  * first return NULL: that compiler returns right after the test, with the failed call's 0 left in eax, where cl jumps
  * to the second one's xor eax, eax. */
-void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
+static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldModule.globalsOffset = offset;
 

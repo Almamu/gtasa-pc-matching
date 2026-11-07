@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 807de0,src/RenderWare/src/plcore/baresour.c,_RwResourcesFreeResEntry,matching,112,90,,,,
 807e50,src/RenderWare/src/plcore/baresour.c,__rwResourcesPurge,nonmatching,128,90,,,,
-807ed0,src/RenderWare/src/plcore/baresour.c,_RwResourcesAllocateResEntry,nonmatching,496,24,,,,
+807ed0,src/RenderWare/src/plcore/baresour.c,_RwResourcesAllocateResEntry,matching,496,90,,,,
 8080c0,src/RenderWare/src/plcore/baresour.c,_RwResourcesSetArenaSize,nonmatching,240,90,,,,
 8081b0,src/RenderWare/src/plcore/baresour.c,_RwResourcesGetArenaSize,matching,16,90,,,,
 8081c0,src/RenderWare/src/plcore/baresour.c,_RwResourcesGetArenaUsage,matching,48,90,,,,

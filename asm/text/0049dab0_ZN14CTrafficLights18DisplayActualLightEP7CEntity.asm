@@ -5,25 +5,25 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern MI_TRAFFICLIGHTS:byte
 extern MI_TRAFFICLIGHTS_MIAMI:byte
-extern _?TimeToSwitchTrafficLightToGreen:near
-extern _?TimeToSwitchTrafficLightToYellow:near
+extern _ZN14CTrafficLights20LightForCars2_VisualEv:near
+extern _ZN14CTrafficLights20LightForCars1_VisualEv:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPlaceable14AllocateMatrixEv:near
 extern _ZN11CShinyTexts11RegisterOneE7CVectorS0_S0_S0_ffffffffhhhhf:near
 extern _ZN12CPointLights8AddLightEh7CVectorS0_ffffhbP7CEntity:near
 extern _ZN13CBrightLights11RegisterOneE7CVectorS0_S0_S0_hhhh:near
 extern _ZN14CBaseModelInfo11Get2dEffectEi:near
-extern _ZN14CTrafficLights20FindTrafficLightTypeEP7CEntity:near
+extern _ZN14CTrafficLights34FindOrientationForTrafficLightTypeEP7CEntity:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern _ZmlRK7CMatrixRK7CVector:near
 extern __ftol2:near
-extern _miCjTrafficLight3:byte
-extern _miCjTrafficLight4:byte
-extern _miCjTrafficLight5:byte
-extern _miGayTrafficLight:byte
+extern MI_TRAFFICLIGHTS_3:byte
+extern MI_TRAFFICLIGHTS_4:byte
+extern MI_TRAFFICLIGHTS_5:byte
+extern MI_TRAFFICLIGHTS_GAY:byte
 extern _texShadExp:byte
 extern fOne:byte
 extern fZero:byte
@@ -134,16 +134,16 @@ mov eax, dword ptr [esi + 01Ch]
 test ah, 2
 jne near ptr loc_49e5cc
 movsx eax, word ptr [esi + 022h]
-movzx edx, word ptr ds:[_miCjTrafficLight3]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_3]
 cmp eax, edx
 je short loc_49db41
-movzx ecx, word ptr ds:[_miCjTrafficLight4]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_4]
 cmp eax, ecx
 je short loc_49db41
-movzx edx, word ptr ds:[_miCjTrafficLight5]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_5]
 cmp eax, edx
 je short loc_49db41
-movzx ecx, word ptr ds:[_miGayTrafficLight]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_GAY]
 cmp eax, ecx
 je short loc_49db41
 movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_MIAMI]
@@ -153,18 +153,18 @@ loc_49db41:
 mov dword ptr [esp + 028h], 0Dh
 loc_49db49:
 push esi
-call near ptr _ZN14CTrafficLights20FindTrafficLightTypeEP7CEntity
+call near ptr _ZN14CTrafficLights34FindOrientationForTrafficLightTypeEP7CEntity
 fstp dword ptr [esp]
 call near ptr sub_49d4d0
 add esp, 4
 cmp eax, 1
 jne short loc_49db6d
-call near ptr _?TimeToSwitchTrafficLightToYellow
+call near ptr _ZN14CTrafficLights20LightForCars1_VisualEv
 movzx eax, al
 mov dword ptr [esp + 010h], eax
 jmp short loc_49db79
 loc_49db6d:
-call near ptr _?TimeToSwitchTrafficLightToGreen
+call near ptr _ZN14CTrafficLights20LightForCars2_VisualEv
 movzx ecx, al
 mov dword ptr [esp + 010h], ecx
 loc_49db79:
@@ -522,13 +522,13 @@ call near ptr _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffb
 add esp, 044h
 loc_49e018:
 movsx eax, word ptr [esi + 022h]
-movzx edx, word ptr ds:[_miCjTrafficLight4]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_4]
 cmp eax, edx
 je near ptr loc_49e179
-movzx ecx, word ptr ds:[_miGayTrafficLight]
+movzx ecx, word ptr ds:[MI_TRAFFICLIGHTS_GAY]
 cmp eax, ecx
 je near ptr loc_49e179
-movzx edx, word ptr ds:[_miCjTrafficLight5]
+movzx edx, word ptr ds:[MI_TRAFFICLIGHTS_5]
 cmp eax, edx
 jne near ptr loc_49e0e1
 mov eax, dword ptr ds:[unk_a9ade0]

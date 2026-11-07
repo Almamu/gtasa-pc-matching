@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dma.h"
+#include "../Core/dma.h"
 
 class CCheat
 {
@@ -13,6 +13,7 @@ public:
     enum eCheat
     {
         FASTWEATHER_CHEAT = 11,
+        TRAFFICLIGHTS_CHEAT = 30,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
     };

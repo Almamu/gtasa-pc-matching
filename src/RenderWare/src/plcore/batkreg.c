@@ -4,21 +4,27 @@
 #include "baerr.h"
 #include "bamemory.h"
 
-/* FAKEMATCH (#404): these four are static in Android; the tools can't handle static here yet */
-RwFreeList toolkitRegEntriesSpace;
-RwFreeList *toolkitRegEntries;
-RwPluginRegistry **toolkitNonFLRegList;
-RwUInt32 numRegToolkits;
+static RwFreeList toolkitRegEntriesSpace;
+static RwFreeList *toolkitRegEntries;
+static RwUInt32 numRegToolkits;
+static RwPluginRegistry **toolkitNonFLRegList;
 
-/* FAKEMATCH (#404): static in Android, defined there as 64 and 1 (as is the asm's copy). Here they're only declared:
-   static runs into #404, and an external definition clashes at link time with the asm's label of the same name */
-extern RwInt32 _rwPluginRegFreeListBlockSize;
-extern RwInt32 _rwPluginRegListPreallocBlocks;
+static RwInt32 _rwPluginRegFreeListBlockSize = 64;
+static RwInt32 _rwPluginRegListPreallocBlocks = 1;
 
-/* FAKEMATCH (#404): static in Android, as are the plugin defaults; the tools can't handle static here yet */
-void rwDestroyEntry(void *object, void *freelist);
+static void rwDestroyEntry(void *object, void *freelist);
+/* static in Android: only a draft takes their addresses, and the matching build would drop them */
+#ifdef NONMATCHING
+static
+#endif
 void *PluginDefaultConstructor(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+#ifdef NONMATCHING
+static
+#endif
 void *PluginDefaultDestructor(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject);
+#ifdef NONMATCHING
+static
+#endif
 void *PluginDefaultCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
 
 RwBool _rwPluginRegistryOpen(void)
@@ -86,7 +92,7 @@ RwBool _rwPluginRegistryClose(void)
     return TRUE;
 }
 
-void rwDestroyEntry(void *object, void *freelist)
+static void rwDestroyEntry(void *object, void *freelist)
 {
     RwPluginRegEntry *entry = (RwPluginRegEntry *)object;
 
@@ -267,16 +273,25 @@ RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32
 }
 #endif
 
+#ifdef NONMATCHING
+static
+#endif
 void *PluginDefaultConstructor(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     return object;
 }
 
+#ifdef NONMATCHING
+static
+#endif
 void *PluginDefaultDestructor(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     return object;
 }
 
+#ifdef NONMATCHING
+static
+#endif
 void *PluginDefaultCopy(void *dstObject, const void *srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     return dstObject;

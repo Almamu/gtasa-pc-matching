@@ -207,8 +207,8 @@ RwUInt32 _rpMaterialListStreamGetSize(const RpMaterialList *matList)
 }
 
 #ifdef NONMATCHING
-/* The SDK's compiler (48 build 9044) inlines _rpMaterialListStreamGetSize here, which cl 13 only does when it's
- * __forceinline. With that, all that differs is the three early returns: the original puts an epilogue right after
+/* The SDK's compiler (48 build 9044) inlines _rpMaterialListStreamGetSize here, as cl does at /d2inlS100. All that differs
+ * is the three early returns: the original puts an epilogue right after
  * each test, the first two returning the call's zero in eax and the third ("xor eax, eax") shared with the loops'
  * returns, while cl sends all of them to one "xor eax, eax" epilogue at the end. */
 const RpMaterialList *_rpMaterialListStreamWrite(const RpMaterialList *matList, RwStream *stream)
@@ -259,8 +259,9 @@ const RpMaterialList *_rpMaterialListStreamWrite(const RpMaterialList *matList, 
 #endif
 
 #ifdef NONMATCHING
-/* The SDK's compiler (48 build 9044) inlines _rpMaterialListSetSize and _rpMaterialListDeinitialize here, which cl 13
- * only does when they're __forceinline. With that, all that differs is the len == 0 return: the original gives it an
+/* The SDK's compiler (48 build 9044) inlines _rpMaterialListSetSize and _rpMaterialListDeinitialize here. cl inlines
+ * _rpMaterialListDeinitialize by itself at /d2inlS100, and _rpMaterialListSetSize only when it's __forceinline (early=128
+ * against a limit of 105). With that, all that differs is the len == 0 return: the original gives it an
  * epilogue of its own right after the test, while cl jumps to the final return's "mov eax, esi" after the loop. */
 RpMaterialList *_rpMaterialListStreamRead(RwStream *stream, RpMaterialList *matList)
 {
