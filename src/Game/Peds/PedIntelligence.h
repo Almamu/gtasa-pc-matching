@@ -16,6 +16,7 @@ class CPedIntelligence
     CEventGroup m_eventGroup;
     uint8 _pad69[0x130 - 0x69];  // 0x69: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
+    uint8 _pad170[0x294 - 0x170];  // 0x170: not declared yet
 public:
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }

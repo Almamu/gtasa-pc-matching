@@ -122,16 +122,11 @@ public:
         if (index < m_nFreeIndex)
             m_nFreeIndex = index;
     }
-    // The test is `index >= 0` around the rest, not an early return for `index < 0`: CCarGenerator::Process compares
-    // with -1 and shifts the slot unsigned (lsrs), which only this shape gives. One condition with `&&` and no local
-    // for the slot: the DWARF's GetAt has no locals, and the line table puts the whole test on one line (pool.h:357,
-    // the `&&` at column 17, m_aFlags at 20, the `==` at 41). With a `slot` local, ProcessCommands1800To1899 case
-    // 1891 (GetAt then GetIndex) tests `cmp #-1; ble` and reloads m_aFlags instead of hoisting it above the test
+    // No test for a negative index on PC, and only the low byte of it is compared: CPools::GetPed and so on
     T *GetAt(int32 index)
     {
-        if (index >= 0 && m_aFlags[index >> 8] == (index & 0xff))
-            return (T *)&m_aStorage[index >> 8];
-        return NULL;
+        int32 slot = index >> 8;
+        return m_aFlags[slot] == (uint8)index ? (T *)&m_aStorage[slot] : NULL;
     }
     // the DWARF's SetNotFreeAt has no slot local, and a FreeIndexSet that nothing reads (always false)
     void SetNotFreeAt(int32 index)
@@ -146,7 +141,7 @@ public:
     int32 GetIndex(T *pT)
     {
         int32 index = (StorageType *)pT - m_aStorage;
-        return (index << 8) | m_aFlags[index];
+        return (index << 8) + m_aFlags[index];
     }
     int32 GetJustIndex(T *pT)
     {
