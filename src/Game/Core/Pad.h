@@ -127,7 +127,16 @@ public:
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
+    bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
+    bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
+    bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
+    bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
+    bool GetAnaloguePadUp();
+    bool GetAnaloguePadDown();
+    bool GetAnaloguePadLeft();
+    bool GetAnaloguePadRight();
     bool8 GetLeftMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bLeftButton && !OldMouseControllerState.m_bLeftButton;

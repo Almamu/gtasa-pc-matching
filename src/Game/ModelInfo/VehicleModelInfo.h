@@ -10,6 +10,7 @@ class CVehicleModelInfo : public CBaseModelInfo
 public:
     uint8 _pad20[0x3c - sizeof(CBaseModelInfo)];  // not declared yet
     int32 m_vehicleType;  // 0x3c
+    static RwRGBA ms_vehicleColourTable[128];
     uint8 _pad40[0x230 - 0x40];  // not declared yet
     // 16 here (CCarFXRenderer::RemapDirt's loop), where Android has 64
     RpMaterial *m_aDirtMaterials[16];  // 0x230
