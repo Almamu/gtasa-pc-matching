@@ -16,6 +16,8 @@ public:
     uint8 _pad7c[0x84];  // 0x7c: not declared yet
     static void Service();
     static void Reset();
+    static Int16 GetAudioPedType(char *pString);
+    static Int16 GetVoice(char *pString, Int16 AudioPedType);
     static void ReleasePlayerConversation();
     static Bool8 RequestPedConversation(CPed *pPed1, CPed *pPed2);
     static void ReleasePedConversation();

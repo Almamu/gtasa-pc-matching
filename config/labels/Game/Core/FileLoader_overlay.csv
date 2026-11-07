@@ -18,6 +18,7 @@ _ZN11CFileLoader12LoadCullZoneEPKc,__placed_f5b4b40,0
 _ZN11CFileLoader13LoadAudioZoneEPKc,__placed_f5b4d70,0
 _ZN11CFileLoader13LoadClumpFileEPKc,__placed_f5b3a30,0
 _ZN11CFileLoader13LoadEntryExitEPKc,__placed_f5b8030,0
+_ZN11CFileLoader13LoadPedObjectEPKc,__placed_f5b7420,0
 _ZN11CFileLoader13LoadStuntJumpEPKc,__placed_f5b45d0,0
 _ZN11CFileLoader13LoadTXDParentEPKc,__placed_f5b75e0,0
 _ZN11CFileLoader14LoadAtomicFileEPKc,__placed_f5b39d0,0
@@ -251,6 +252,13 @@ loc_5b6efa,__placed_f5b6e10,234
 loc_5b6f05,__placed_f5b6e10,245
 loc_5b6f0e,__placed_f5b6e10,254
 loc_5b6f20,__placed_f5b6e10,272
+loc_5b7515,__placed_f5b7420,245
+loc_5b7524,__placed_f5b7420,260
+loc_5b7544,__placed_f5b7420,292
+loc_5b7548,__placed_f5b7420,296
+loc_5b754d,__placed_f5b7420,301
+loc_5b755d,__placed_f5b7420,317
+loc_5b755f,__placed_f5b7420,319
 loc_5b7620,__placed_f5b75e0,64
 loc_5b763f,__placed_f5b75e0,95
 loc_5b7659,__placed_f5b75e0,121

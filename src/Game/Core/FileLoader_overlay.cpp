@@ -6,6 +6,8 @@
 #include "KeyGen.h"
 #include "World.h"
 #include "zones.h"
+#include "../Animation/AnimManager.h"
+#include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/audiozones.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColAccel.h"
@@ -19,8 +21,10 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Peds/PedType.h"
 #include "../Peds/population.h"
 #include "../Renderer/occlusion.h"
 #include "../Renderer/Streaming.h"
@@ -43,6 +47,9 @@ void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
 const char *GetFrameNodeName(RwFrame *pFrame);
 // defined in TxdLoad.cpp
 RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
+// CAnimManager::ms_numAnimAssocDefinitions: this is its label, and try-func.py checks a reference to another file by
+// name (as Init_overlay.cpp does)
+extern int32 animationStyleCount;
 // defined in eecdstream_osw.cpp
 int32 GetGTA3ImgSize();
 // defined in Loadingscreen.cpp
@@ -1319,4 +1326,58 @@ void CFileLoader::LoadEntryExit(const char *pLine)
         pEE->SetFlag(EEFLAG_BIKES_ALLOWED);
     if (flags & 0x80)  // a bit nothing else tests
         pEE->SetFlag(0x80);
+}
+
+int32 CFileLoader::LoadPedObject(const char *pLine)
+{
+    int32 id = -1;
+    char name[24];
+    char txdname[24];
+    char animtype[24];
+    char animFileName[16];
+    char pedtype[24];
+    char pedstats[24];
+    CPedModelInfo *pModel;
+    AssocGroupId animGrp = (AssocGroupId)animationStyleCount;
+    uint32 bDrivesCars, Flags;
+    int32 radio1, radio2;
+    char audioPedType[20];
+    Int16 audioPedTypeNum;
+    char firstVoice[60];
+    char lastVoice[60];
+
+    sscanf(pLine, "%d %s %s %s %s %s %x %x %s %d %d %s %s %s", &id, name, txdname, pedtype, pedstats, animtype,
+           &bDrivesCars, &Flags, animFileName, &radio1, &radio2, audioPedType, firstVoice, lastVoice);
+
+    pModel = CModelInfo::AddPedModel(id);
+    pModel->SetModelName(name);
+    pModel->SetTexDictionary(txdname);
+    pModel->SetAnimFile(animFileName);
+    pModel->SetColModel(&CTempColModels::ms_colModelPed1, false);
+
+    pModel->SetDefaultPedType(CPedType::FindPedType(pedtype));
+    pModel->SetDefaultPedStats(CPedStats::GetPedStatType(pedstats));
+
+    for (int32 i = 0; i < animationStyleCount; i++)
+    {
+        if (!strcmp(animtype, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+        {
+            animGrp = (AssocGroupId)i;
+            break;
+        }
+    }
+
+    pModel->SetMotionAnimGroup(animGrp);
+    pModel->SetCanDriveCars(bDrivesCars);
+    pModel->SetFlags(Flags);
+    pModel->SetRadioStations(radio1 + 1, radio2 + 1);
+    pModel->SetRace(CPopulation::FindPedRaceFromName(name));
+
+    audioPedTypeNum = CAEPedSpeechAudioEntity::GetAudioPedType(audioPedType);
+    pModel->SetAudioPedType(audioPedTypeNum);
+    pModel->SetFirstVoice(CAEPedSpeechAudioEntity::GetVoice(firstVoice, audioPedTypeNum));
+    pModel->SetLastVoice(CAEPedSpeechAudioEntity::GetVoice(lastVoice, audioPedTypeNum));
+    pModel->SetNextVoice(pModel->GetFirstVoice());
+
+    return id;
 }
