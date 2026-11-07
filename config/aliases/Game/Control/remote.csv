@@ -12,10 +12,13 @@ name,label
 ?IsHeliModel@CModelInfo@@SAEH@Z,_ZN10CModelInfo11IsHeliModelEi
 ?IsPlaneModel@CModelInfo@@SAEH@Z,_ZN10CModelInfo12IsPlaneModelEi
 ?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
+?MissionCleanUp@CTheScripts@@2VCMissionCleanup@@A,_ZN11CTheScripts14MissionCleanUpE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?RemoveEntityFromList@CMissionCleanup@@QAEXHE@Z,_ZN15CMissionCleanup20RemoveEntityFromListEih
 ?SetRotateZOnly@CMatrix@@QAEXM@Z,_ZN7CMatrix14SetRotateZOnlyEf
+?SetVehicleCreatedBy@CVehicle@@QAEXH@Z,_ZN8CVehicle19SetVehicleCreatedByEi
 ?SetZoomValueCamStringScript@CCamera@@QAEXF@Z,_ZN7CCamera27SetZoomValueCamStringScriptEs
 ?TakeControl@CCamera@@QAEXPAVCEntity@@FFH@Z,_ZN7CCamera11TakeControlEP7CEntityssi
 ?TheCamera@@3VCCamera@@A,TheCamera
