@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-/* FAKEMATCH (#ISSUE): _ReqCreate, _ReqAddEntry, _IoSpecSearch4Cluster, _PropDownElimPath,
+/* FAKEMATCH (#822): _ReqCreate, _ReqAddEntry, _IoSpecSearch4Cluster, _PropDownElimPath,
  * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields, _TraceClusterScopes, _AssignClusterSlots,
  * _MyEnumPipelineClustersCallBack and _ForAllNodesWriteClusterAllocations are static in Android and in the SDK's
  * p2dep.obj. cl gives a static function that's only called directly a register convention of its own, where the
@@ -34,7 +34,7 @@ rxReq *_ReqCreate(RxPipelineNode *node, RwUInt32 numClusters)
     return NULL;
 }
 
-/* FAKEMATCH (#ISSUE): numused is a local of its own where Android reads req->numused each time: cl reloads it in the
+/* FAKEMATCH (#822): numused is a local of its own where Android reads req->numused each time: cl reloads it in the
  * loop otherwise, where the original keeps it in a register for the whole search and the append after it */
 static RwReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDef)
 {
@@ -228,7 +228,7 @@ static void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTra
 }
 
 #ifdef NONMATCHING
-/* FAKEMATCH (#ISSUE): __forceinline, as the original inlines it into _rxChaseDependencies, its only caller, and cl
+/* FAKEMATCH (#822): __forceinline, as the original inlines it into _rxChaseDependencies, its only caller, and cl
  * doesn't */
 static __forceinline RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 {

@@ -117,7 +117,7 @@ static void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTex
         if (!*oldName[0] && !*oldName[1])
             break;
 
-        /* FAKEMATCH (#ISSUE): a do-while where Android has `for (j = 0; j < 2; j++)`, which cl unrolls and the
+        /* FAKEMATCH (#823): a do-while where Android has `for (j = 0; j < 2; j++)`, which cl unrolls and the
          * original keeps as a loop (docs/symptoms/*cl-unrolls-a-two-iteration-loop*) */
         j = 0;
         do

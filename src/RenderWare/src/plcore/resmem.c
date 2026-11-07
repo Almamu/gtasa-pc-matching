@@ -30,11 +30,11 @@ struct rwResHeapBlockHeader
     RwUInt32 pad[3];
 };
 
-/* FAKEMATCH (#ISSUE): the tests for a free block are `~flags & rwRESHEAP_BLOCKUSED` where Android has
+/* FAKEMATCH (#821): the tests for a free block are `~flags & rwRESHEAP_BLOCKUSED` where Android has
  * `!(flags & rwRESHEAP_BLOCKUSED)`: the original's `mov; not; test dl, 1` comes only from that, as cl makes `!(x & 1)` a
  * `test byte ptr [x], 1` */
 
-/* FAKEMATCH (#ISSUE): splitBlock is static in Android and in the SDK's resmem.obj, which calls it with its arguments
+/* FAKEMATCH (#821): splitBlock is static in Android and in the SDK's resmem.obj, which calls it with its arguments
  * pushed and never inlines it. cl inlines it into _rwResHeapAlloc and _rwResHeapRealloc at /d2inlS100, and as a static
  * it gets a register convention of its own, so it's external and kept out of line with auto_inline(off). */
 #pragma auto_inline(off)
@@ -142,7 +142,8 @@ void _rwResHeapFree(void *memory)
 #ifdef NONMATCHING
 /* Draft: everything but the first two instructions matches. The original (and the SDK's resmem.obj, stamped 48 build
  * 9044) loads size into eax and takes `lea ecx, [eax + 0x1f]`; cl loads it straight into ecx and adds. A local for the
- * rounded size, rounding after the loop's set-up, `size += 31; size &= ~31;` and `& 0xFFFFFFE0` didn't change it. */
+ * rounded size, rounding after the loop's set-up, `size += 31; size &= ~31;` and `& 0xFFFFFFE0` didn't change it. p2define.c's
+ * StalacTiteAlloc and StalacMiteAlloc are drafts for the same load. */
 void *_rwResHeapAlloc(void *resHeap, RwUInt32 size)
 {
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
