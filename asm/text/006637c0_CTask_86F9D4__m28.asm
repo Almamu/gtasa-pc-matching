@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskComplexHandsignalAnim@@QAE@II@Z:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CTaskComplexGangHasslePed__ctor:near
 extern CTaskSimpleShakeFist__ctor:near
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
@@ -438,7 +438,7 @@ call near ptr sub_65fdd0
 db 0D9h,054h,024h,010h ; fst dword ptr [esp + 0x10]
 db 08Bh,0CFh ; mov ecx, edi
 db 0D9h,09Fh,05Ch,05h,00h,00h ; fstp dword ptr [edi + 0x55c]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 db 0D9h,05Ch,024h,018h ; fstp dword ptr [esp + 0x18]
 db 08Bh,04Eh,08h ; mov ecx, dword ptr [esi + 8]
 db 08Bh,011h ; mov edx, dword ptr [ecx]
@@ -490,7 +490,7 @@ db 08Bh,0CEh ; mov ecx, esi
 call near ptr sub_65fdd0
 db 0D9h,05Ch,024h,010h ; fstp dword ptr [esp + 0x10]
 db 08Bh,0CFh ; mov ecx, edi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 db 0D8h,064h,024h,010h ; fsub dword ptr [esp + 0x10]
 db 0D9h,0E1h ; fabs 
 db 0D8h,01Dh ; fcomp dword ptr [0x858b1c]

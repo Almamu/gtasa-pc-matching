@@ -9,10 +9,10 @@ extern AudioEngine:byte
 extern CCamera__GetFading:near
 extern CCarGenerator__SwitchOff:near
 extern CCarGenerator__SwitchOnWithGenerateCount:near
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CEntity__updateRwMatrix:near
 extern CPhysical__isCollidedWithEntity:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CTheZones__PointLiesWithinZoneNamed:near
 extern ScriptParams:byte
 extern TheCamera:byte
@@ -1020,7 +1020,7 @@ jne short loc_47cada
 loc_47cad8:
 mov ecx, eax
 loc_47cada:
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fmul dword ptr ds:[_radToDeg]
 fstp dword ptr [esp + 8]
 fld dword ptr [esp + 8]
@@ -1087,7 +1087,7 @@ mov eax, dword ptr [esp + 010h]
 fst dword ptr [esi + 0558h]
 push eax
 fstp dword ptr [esi + 055Ch]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, esi
 call near ptr CEntity__updateRwMatrix
 xor al, al
@@ -1112,7 +1112,7 @@ mov ecx, dword ptr ds:[_ZN6CPools15ms_pVehiclePoolE]
 call near ptr ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z
 loc_47cbfc:
 mov ecx, eax
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fmul dword ptr ds:[_radToDeg]
 fst dword ptr [esp + 8]
 fcomp dword ptr ds:[fZero]
@@ -1168,7 +1168,7 @@ fmul dword ptr ds:[unk_8595ec]
 push ecx
 mov ecx, esi
 fstp dword ptr [esp]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, esi
 call near ptr CEntity__updateRwMatrix
 xor al, al
@@ -1214,7 +1214,7 @@ fmul dword ptr ds:[unk_8595ec]
 push ecx
 mov ecx, esi
 fstp dword ptr [esp]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, esi
 call near ptr CEntity__updateRwMatrix
 mov ecx, esi

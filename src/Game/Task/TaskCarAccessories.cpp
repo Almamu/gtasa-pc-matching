@@ -1420,22 +1420,22 @@ void CTaskSimpleCarGetOut::ComputeAnimID(int &animGroupId, int &animId)
             if (m_pTargetVehicle->GetMatrix().GetRight().z > 0.5f)
                 m_bIsUpsideDown = false;
         }
-        if (m_bIsUpsideDown)
+    }
+    if (m_bIsUpsideDown)
+    {
+        switch (m_iTargetDoor)
         {
-            switch (m_iTargetDoor)
-            {
-            case CAR_DOOR_LF:
-            case CAR_DOOR_LR:
-                animId = ANIM_STD_CRAWLOUT_LHS;
-                break;
-            case CAR_DOOR_RF:
-            case CAR_DOOR_RR:
-                animId = ANIM_STD_CRAWLOUT_RHS;
-                break;
-            }
-            animGroupId = ANIM_STD_PED;
-            return;
+        case CAR_DOOR_LF:
+        case CAR_DOOR_LR:
+            animId = ANIM_STD_CRAWLOUT_LHS;
+            break;
+        case CAR_DOOR_RF:
+        case CAR_DOOR_RR:
+            animId = ANIM_STD_CRAWLOUT_RHS;
+            break;
         }
+        animGroupId = ANIM_STD_PED;
+        return;
     }
     switch (m_iTargetDoor)
     {
@@ -1528,21 +1528,22 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
             pPed->m_ik.SetFlag(8);
             pPed->m_nPedFlags.bFallenDown = true;
         }
-        return m_pAnim == NULL;
+        // Android returns m_pAnim == NULL, which computes the bool in a zeroed eax here
+        if (m_pAnim)
+            return false;
+        return true;
     }
     if (!m_pAnim)
     {
         StartAnim(pPed);
         return false;
     }
-    float fDetachTime;
+    float fDetachTime = 0.07f;
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
         m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
         fDetachTime = 0.35f;
     else if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
         fDetachTime = 0.15f;
-    else
-        fDetachTime = 0.07f;
     if (m_pAnim->GetCurrentTime() > fDetachTime)
     {
         CTaskSimpleCarSetPedOut taskSetPedOut(m_pTargetVehicle, m_iTargetDoor, true);
@@ -1554,8 +1555,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
             pPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(m_pTargetVehicle->GetHeading() + PI);
         else
             pPed->m_fDesiredHeading = m_pTargetVehicle->GetHeading();
-        pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;
-        pPed->SetHeading(pPed->m_fDesiredHeading);
+        pPed->SetHeading(pPed->m_fCurrentHeading = pPed->m_fDesiredHeading);
         pPed->SetMoveSpeed(m_pTargetVehicle->GetMoveSpeed());
         pPed->m_pNOCollisionVehicle = m_pTargetVehicle;
         pPed->m_nPedFlags.bKnockedOffBike = true;
@@ -1581,25 +1581,29 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
 
 bool CTaskSimpleCarJumpOut::SetPedPosition(CPed *pPed)
 {
-    if (!pPed->m_nPedFlags.bInVehicle)
-        return false;
-    pPed->SetPedPositionInCar();
-    if (m_pAnim)
+    // Android returns false first; here the in-vehicle branch comes first and the false return last
+    if (pPed->m_nPedFlags.bInVehicle)
     {
-        CVector vecRoadHeight = pPed->GetPosition();
-        CWorld::pIgnoreEntity = m_pTargetVehicle;
-        CPedPlacement::FindZCoorForPed(&vecRoadHeight);
-        CWorld::pIgnoreEntity = NULL;
-        float jumpOutTime = 0.07f;
-        if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-            m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-            jumpOutTime = 0.27f;
-        if (m_pAnim && (m_pAnim->GetAnimId() == ANIM_VEH_JUMPOUT_LHS || m_pAnim->GetAnimId() == ANIM_VEH_JUMPOUT_RHS) &&
-            vecRoadHeight.z > pPed->GetPosition().z)
-            pPed->GetMatrix().tz +=
-                (vecRoadHeight.z - pPed->GetMatrix().tz) * (m_pAnim->GetCurrentTime() / jumpOutTime);
+        pPed->SetPedPositionInCar();
+        if (m_pAnim)
+        {
+            CVector vecRoadHeight = pPed->GetPosition();
+            CWorld::pIgnoreEntity = m_pTargetVehicle;
+            CPedPlacement::FindZCoorForPed(&vecRoadHeight);
+            CWorld::pIgnoreEntity = NULL;
+            float jumpOutTime = 0.07f;
+            if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+                m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+                jumpOutTime = 0.27f;
+            if (m_pAnim &&
+                (m_pAnim->GetAnimId() == ANIM_VEH_JUMPOUT_LHS || m_pAnim->GetAnimId() == ANIM_VEH_JUMPOUT_RHS) &&
+                vecRoadHeight.z > pPed->GetPosition().z)
+                pPed->GetMatrix().tz +=
+                    (vecRoadHeight.z - pPed->GetMatrix().tz) * (m_pAnim->GetCurrentTime() / jumpOutTime);
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 void CTaskSimpleCarJumpOut::ComputeAnimID(int &animGroupId, int &animId)
@@ -1676,10 +1680,12 @@ bool CTaskSimpleCarForcePedOut::ProcessPed(CPed *pPed)
             }
         }
     }
-    if (pWaitForPed)
-        return false;
-    pPed->PositionPedOutOfCollision(m_iTargetDoor, m_pTargetVehicle, true);
-    return true;
+    if (!pWaitForPed)
+    {
+        pPed->PositionPedOutOfCollision(m_iTargetDoor, m_pTargetVehicle, true);
+        return true;
+    }
+    return false;
 }
 
 CTaskSimpleCarSetPedOut::CTaskSimpleCarSetPedOut(CVehicle *pTargetVehicle, const int iTargetDoor,
@@ -1731,7 +1737,7 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
             pPed->GetMatrix().GetTranslate() -= pPed->GetMatrix().GetForward() * 0.3f;
             if (pPed->TestCollision(false))
             {
-                pPed->GetMatrix().GetTranslate() += pPed->GetMatrix().GetForward() * 0.3f;
+                pPed->GetMatrix().GetTranslate() += 0.3f * pPed->GetMatrix().GetForward();
                 pPed->PositionPedOutOfCollision(nDoor, pTestVehicle, true);
                 return;
             }
@@ -1749,9 +1755,8 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
     CWorld::pIgnoreEntity = pTestVehicle;
     bool bPositionPed = false;
     CEntity *pHitEntity;
-    pHitEntity = CWorld::TestSphereAgainstWorld(
-        CVector(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z - 0.2f), 0.4f, pTestVehicle, true,
-        true, false, false, false, false);
+    pHitEntity = CWorld::TestSphereAgainstWorld(pPed->GetPosition() - CVector(0.0f, 0.0f, 0.2f), 0.4f, pTestVehicle,
+                                                true, true, false, false, false, false);
     if (pHitEntity && pHitEntity != pTestVehicle->m_pAttachToEntity)
         bPositionPed = true;
     pHitEntity = CWorld::TestSphereAgainstWorld(pPed->GetPosition() + CVector(0.0f, 0.0f, 0.2f), 0.4f, pTestVehicle,
@@ -1795,7 +1800,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
         else
             pPed->m_pMyVehicle->RemovePassenger(pPed);
         CVector TempoVect = pPed->GetPosition();
-        if (CGarages::IsPointWithinAnyGarage(TempoVect) == true)
+        if (CGarages::IsPointWithinAnyGarage(TempoVect))
         {
             pPed->m_pMyVehicle->OverrideLights = 0;
             pPed->m_pMyVehicle->m_nVehicleFlags.bLightsOn = false;
@@ -1865,13 +1870,15 @@ bool CTaskSimpleCarSlowDragPedOut::MakeAbortable(CPed *pPed, const int iPriority
 
 bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed *pPed)
 {
+    // the group as an AssocGroupId, as this binary has it: Android's compares the raw 15, 24 and 16, with 15 and 24 in
+    // one if, whose || would lay the shared return out last
     if (m_bIsFinished)
         return true;
     if (!m_pTargetVehicle)
         return true;
-    // the group as an AssocGroupId, as this binary has it: Android's compares the raw 15, 24 and 16
-    if (m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH ||
-        m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_TANK)
+    if (m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH)
+        return true;
+    if (m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_TANK)
         return true;
     if (m_iTargetDoor == CAR_DOOR_RF && m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
         return true;
@@ -2031,17 +2038,20 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(CPed *pPed)
         StartAnim(pPed);
         return false;
     }
-    if (!pPed->m_nPedFlags.bInVehicle)
-        return true;
-    if (m_pAnim->GetCurrentTime() > 1.7f)
-        m_pUtility->SetPedAndCarLinkState(2);
-    if (m_bDraggedBySelf)
+    // Android returns true first; here the in-vehicle branch comes first and the true return last
+    if (pPed->m_nPedFlags.bInVehicle)
     {
-        int animId, animGroupId;
-        ComputeAnimID(animGroupId, animId);
-        m_pTargetVehicle->ProcessOpenDoor(pPed, m_iTargetDoor, animGroupId, animId, m_pAnim->GetCurrentTime());
+        if (m_pAnim->GetCurrentTime() > 1.7f)
+            m_pUtility->SetPedAndCarLinkState(2);
+        if (m_bDraggedBySelf)
+        {
+            int animId, animGroupId;
+            ComputeAnimID(animGroupId, animId);
+            m_pTargetVehicle->ProcessOpenDoor(pPed, m_iTargetDoor, animGroupId, animId, m_pAnim->GetCurrentTime());
+        }
+        return false;
     }
-    return false;
+    return true;
 }
 
 bool CTaskSimpleCarSlowBeDraggedOut::SetPedPosition(CPed *pPed)

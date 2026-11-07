@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CPlaceable__GetMatrix:near
 extern TheCamera:byte
 extern _Z13FindPlayerPedi:near
@@ -396,7 +396,7 @@ fst dword ptr [edi + 0558h]
 push edx
 fstp dword ptr [edi + 055Ch]
 mov ecx, edi
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 push 013h
 mov ecx, edi
 call near ptr _ZN4CPed11SetPedStateE9ePedState
