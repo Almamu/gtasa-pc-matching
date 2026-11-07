@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern PctTerritoriesOwnedsBeforeWar:byte
+extern _ZN9CGangWars10DifficultyE:byte
 extern _ZN9CGangWars10FightTimerE:byte
 extern _ZN9CGangWars11TimeStartedE:byte
 extern _ZN9CGangWars11WarFerocityE:byte
@@ -96,7 +96,7 @@ mov byte ptr ds:[_ZN9CGangWars16bPlayerIsClosebyE], dl
 mov eax, dword ptr [ecx + 050h]
 mov dword ptr ds:[_ZN9CGangWars31TerritoryUnderControlPercentageE], eax
 mov ecx, dword ptr [ecx + 054h]
-mov dword ptr ds:[PctTerritoriesOwnedsBeforeWar], ecx
+mov dword ptr ds:[_ZN9CGangWars10DifficultyE], ecx
 ret
 db 090h,090h,090h,090h,090h,090h
 .text ends
