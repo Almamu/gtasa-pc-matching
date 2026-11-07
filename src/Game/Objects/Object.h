@@ -54,6 +54,15 @@ enum
 class CObject : public CPhysical
 {
 public:
+    enum
+    {
+        OBJECT_DOESNT_USE_SCRIPT_BRAIN,
+        OBJECT_SCRIPT_BRAIN_NOT_LOADED,
+        OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD,
+        OBJECT_RUNNING_SCRIPT_BRAIN,
+    };
+    bool Save();
+    bool Load();
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
     UInt8 ObjectMessage;  // 0x13d

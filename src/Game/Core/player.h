@@ -58,6 +58,12 @@ public:
     bool m_bPlayerSprintDisabled;  // 0x84
     bool m_bDontAllowWeaponChange;  // 0x85
     bool m_bForceInteriorLighting;  // 0x86
+    uint8 _pad87[0x1];  // 0x87: not declared yet
+    UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
+    UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
+    uint8 _pad8c[0x20];  // 0x8c: not declared yet
+    void AllocateData();
+    void SetInitialState();
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors
@@ -65,17 +71,19 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0xac];  // 0x04: PlayerPedData, not declared here yet
+    CPlayerPedData PlayerPedData;  // 0x04
     CVehicle *pRemoteVehicle;  // 0xb0
     uint8 _pad0b4[0x4];  // 0xb4: not declared yet
     Int32 Score;  // 0xb8
-    uint8 _pad0bc[0x20];  // 0xbc: not declared yet
+    Int32 DisplayScore;  // 0xbc
+    uint8 _pad0c0[0x1c];  // 0xc0: not declared yet
     UInt8 PlayerState;  // 0xdc
     bool bAfterRemoteVehicleExplosion;  // 0xdd
     bool bCreateRemoteVehicleExplosion;  // 0xde
     bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
     UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
-    uint8 _pad0e4[0x5c];  // 0xe4: the members up to HavocCaused, not declared yet
+    UInt32 LastTimeEnergyLost;  // 0xe4
+    uint8 _pad0e8[0x58];  // 0xe8: the members up to HavocCaused, not declared yet
     Int32 HavocCaused;  // 0x140
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148

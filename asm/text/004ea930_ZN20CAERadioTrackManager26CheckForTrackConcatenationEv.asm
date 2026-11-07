@@ -8,7 +8,7 @@ extern _ZN15CAEAudioUtility18ResolveProbabilityEf:near
 extern _ZN16CAEAudioHardware16GetActiveTrackIDEv:near
 extern _ZN20CAERadioTrackManager17ChooseAdvertIndexEa:near
 extern _ZN20CAERadioTrackManager23QueueUpTracksForStationEaPaaP14tRadioSettings:near
-extern _getUserTracksMode:near
+extern _sub_4F3330:near
 extern dummy_4F3340:near
 extern sub_4d8f10:near
 extern sub_4f3250:near
@@ -44,14 +44,14 @@ jne near ptr loc_4eaa08
 mov al, byte ptr [esi + 036Ch]
 mov ecx, offset userTracksStuff
 mov byte ptr [esp + 0Fh], al
-call near ptr _getUserTracksMode
+call near ptr _sub_4F3330
 mov cl, byte ptr [esp + 0Fh]
 db 03Ah,0C8h ; cmp cl, al
 je near ptr loc_4eaa08
 cmp cl, 2
 je short loc_4ea97c
 mov ecx, offset userTracksStuff
-call near ptr _getUserTracksMode
+call near ptr _sub_4F3330
 cmp al, 2
 jne short loc_4ea9f8
 loc_4ea97c:
@@ -87,7 +87,7 @@ mov ecx, offset AEAudioHardware
 call near ptr sub_4d8f10
 loc_4ea9f8:
 mov ecx, offset userTracksStuff
-call near ptr _getUserTracksMode
+call near ptr _sub_4F3330
 mov byte ptr [esi + 036Ch], al
 loc_4eaa08:
 mov edi, dword ptr [esi + 0C8h]

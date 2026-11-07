@@ -6,12 +6,14 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN12CTaskManager16SetTaskSecondaryEP5CTaski:near
 extern _ZNK12CTaskManager16GetTaskSecondaryEi:near
 public CTaskSimpleAffectSecondaryBehaviour__m1C
+public ?ProcessPed@CTaskSimpleAffectSecondaryBehaviour@@UAE_NPAVCPed@@@Z
 public loc_691358
 public loc_691373
 public loc_69137b
 public loc_691391
 .text segment byte public use32 'CODE'
 CTaskSimpleAffectSecondaryBehaviour__m1C:
+?ProcessPed@CTaskSimpleAffectSecondaryBehaviour@@UAE_NPAVCPed@@@Z:
 push ebx
 push esi
 push edi
