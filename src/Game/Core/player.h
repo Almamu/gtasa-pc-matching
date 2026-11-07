@@ -6,15 +6,20 @@
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 
+class CAutomobile;
+class CCopPed;
+class CEntity;
+class CObject;
+class CPad;
+class CPed;
 class CPedClothesDesc;
 class CPlayerPed;
-struct RwTexture;
+class CPtrList;
 class CTrain;
 class CVehicle;
-
-class CPedClothesDesc;
-class CCopPed;
 class CWanted;
+struct RpAtomic;
+struct RwTexture;
 
 class CPlayerPedData
 {
@@ -54,8 +59,38 @@ public:
     float m_fBreath;  // 0x44
     AssocGroupId m_MeleeWeaponAnimReferenced;  // 0x48
     AssocGroupId m_MeleeWeaponAnimReferencedExtra;  // 0x4c
-    uint8 _pad50[0x34];  // 0x50: not declared yet
+    float m_fFPSMoveHeading;  // 0x50
+    float m_fLookPitch;  // 0x54
+    float m_fSkateBoardSpeed;  // 0x58
+    float m_fSkateBoardLean;  // 0x5c
+    RpAtomic *m_pSpecialAtomic;  // 0x60
+    float m_fGunSpinSpeed;  // 0x64
+    float m_fGunSpinAngle;  // 0x68
+    UInt32 m_LastTimeFiring;  // 0x6c
+    uint32 m_nTargetBone;  // 0x70
+    CVector m_vecTargetBoneOffset;  // 0x74
+    UInt32 m_busFaresCollected;  // 0x80
     bool m_bPlayerSprintDisabled;  // 0x84
+    bool m_bDontAllowWeaponChange;  // 0x85
+    bool m_bForceInteriorLighting;  // 0x86
+    UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
+    UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
+    int8 m_wetness;  // 0x8c
+    bool8 m_playersGangActive;  // 0x8d
+    uint8 m_waterCoverPerc;  // 0x8e
+    float m_waterHeight;  // 0x90
+    uint32 m_FireHSMissilePressedTime;  // 0x94
+    CEntity *m_LastHSMissileTarget;  // 0x98
+    Int32 m_nModelIndexOfLastBuildingShot;  // 0x9c
+    uint32 m_LastHSMissileLOSTime : 31;  // 0xa0
+    uint32 m_bLastHSMissileLOS : 1;
+    CPed *m_pCurrentProstitutePed;  // 0xa4
+    CPed *m_pLastProstituteShagged;  // 0xa8
+    CPlayerPedData();
+    ~CPlayerPedData();
+    void SetInitialState();
+    void AllocateData();
+    void DeAllocateData();
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors
