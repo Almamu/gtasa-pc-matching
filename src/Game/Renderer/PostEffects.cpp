@@ -269,6 +269,19 @@ void CPostEffects::InfraredVisionSetLightsForDefaultObjects()
         SetLightsForInfraredVisionDefaultObjects();
 }
 
+struct fxSpeedSettings
+{
+    float fSpeedThreshHold;
+    int nLoops;
+    int nShift;
+    int nShake;
+};
+
+fxSpeedSettings FX_SPEED_VARS[7] = {
+    {0.6f, 1, 4, 0},  {0.7f, 2, 4, 0},  {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
+    {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
+};
+
 static RwIm2DVertex pe_vertex[4];
 static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
 
@@ -1361,19 +1374,6 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
 
     ImmediateModeRenderStatesReStore();
 }
-
-struct fxSpeedSettings
-{
-    float fSpeedThreshHold;
-    int nLoops;
-    int nShift;
-    int nShake;
-};
-
-fxSpeedSettings FX_SPEED_VARS[7] = {
-    {0.6f, 1, 4, 0},  {0.7f, 2, 4, 0},  {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
-    {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
-};
 
 void CPostEffects::SpeedFX(float speed)
 {
