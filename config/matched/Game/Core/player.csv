@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 56dab0,src/Game/Core/player.cpp,?IsPlayerInRemoteMode@CPlayerInfo@@QAE_NXZ,matching,32,90,,,,
 56dad0,src/Game/Core/player.cpp,?EvaluateCarPosition@CPlayerInfo@@QAEXPAVCEntity@@PAVCPed@@MPAMPAPAVCVehicle@@@Z,matching,256,90,,,,
+56dbd0,src/Game/Core/player.cpp,?FindObjectToSteal@CPlayerInfo@@QAEPAVCObject@@PAVCPed@@@Z,matching,896,90,,,,
 56df50,src/Game/Core/player.cpp,?GetSpeed@CPlayerInfo@@QAE?AVCVector@@XZ,matching,96,90,,,,
 56dfb0,src/Game/Core/player.cpp,?GetPos@CPlayerInfo@@QAE?AVCVector@@XZ,matching,96,90,,,,
 56e010,src/Game/Core/player.cpp,?FindPlayerCoors@@YA?AVCVector@@H@Z,matching,128,90,,,,
@@ -32,6 +33,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 56f200,src/Game/Core/player.cpp,??1CWanted@@QAE@XZ,matching,16,90,,,,
 56f210,src/Game/Core/player.cpp,?SetInitialState@CPlayerPedData@@QAEXXZ,matching,272,90,,,,
 56f330,src/Game/Core/player.cpp,?Clear@CPlayerInfo@@QAEXXZ,matching,432,90,,,,
+56f4e0,src/Game/Core/player.cpp,?FindClosestCarSectorList@CPlayerInfo@@QAEXAAVCPtrList@@PAVCPed@@MMMMPAMPAPAVCVehicle@@@Z,matching,752,90,,,,
 56f7d0,src/Game/Core/player.cpp,?LoadPlayerSkin@CPlayerInfo@@QAEXXZ,matching,64,90,,,,
 56f810,src/Game/Core/player.cpp,??0CPlayerPedData@@QAE@XZ,matching,64,90,,,,
 56f850,src/Game/Core/player.cpp,??_GCWanted@@QAEPAXI@Z,matching,32,90,,,,

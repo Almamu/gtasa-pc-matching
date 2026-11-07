@@ -7,6 +7,7 @@
 #include "Timer.h"
 #include "Fire.h"
 #include "Pad.h"
+#include "PtrList.h"
 #include "World.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -24,14 +25,18 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Sprite.h"
+#include "../Objects/Object.h"
+#include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/PlayerSkin.h"
 #include "../Renderer/Streaming.h"
 #include "../skeleton/skeleton.h"
+#include "../Task/TaskCarUtils.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/cranes.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/explosion.h"
 
@@ -130,7 +135,88 @@ bool CPlayerInfo::IsPlayerInRemoteMode()
     return false;
 }
 
-// PC has no GetNearestCarDoor check: the closest car is taken whatever its doors
+// PC checks for a door to get in by here, before working out the distance, where Android does it in EvaluateCarPosition
+void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float MinX, float MinY, float MaxX, float MaxY,
+                                           float *pCloseness, CVehicle **ppClosestVehicle)
+{
+    float Distance;
+    CPtrNode *pNode;
+
+    for (pNode = list.GetHeadPtr(); pNode;)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetUsesCollision() &&
+            pEntity->GetIsTypeVehicle())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+            if (pEntity->GetStatus() != STATUS_WRECKED && pEntity->GetStatus() != STATUS_TRAIN_MOVING)
+            {
+                if (pEntity->GetMatrix().GetUp().z > 0.3f ||
+                    (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
+                {
+                    CVector vecBoundCentre = pEntity->GetBoundCentre();
+
+                    vecBoundCentre = pEntity->GetPosition();
+                    vecBoundCentre.z = vecBoundCentre.z - ((CVehicle *)pEntity)->GetHeightAboveRoad() + 1.0f;
+
+                    CVector vDiff;
+                    vDiff.FromSubtract(pPed->GetPosition(), vecBoundCentre);
+
+                    float fHeightDiff = DotProduct(vDiff, CVector(0.0f, 0.0f, 1.0f));
+
+                    bool bIgnoreHeightCheck = false;
+                    if (pEntity->GetModelIndex() == 577)
+                    {
+                        int iDoor = 0;
+                        CVector vDoorPos;
+                        if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle *)pEntity, vDoorPos, iDoor))
+                        {
+                            fHeightDiff = CMaths::Abs(pPed->GetPosition().z - vDoorPos.z);
+                            if (fHeightDiff < 1.0f)
+                                bIgnoreHeightCheck = true;
+                        }
+                    }
+
+                    if (bIgnoreHeightCheck || CMaths::Abs(fHeightDiff) < 2.0f ||
+                        (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
+                         vecBoundCentre.z < pPed->GetPosition().z &&
+                         vecBoundCentre.z > pPed->GetPosition().z - 4.0f) ||
+                        (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
+                         pPed->m_pEntityStandingOn == pEntity))
+                    {
+                        if (((CVehicle *)pEntity)->m_nVehicleFlags.bConsideredByPlayer)
+                        {
+                            int iDoor = 0;
+                            CVector vDoorPos;
+                            if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle *)pEntity, vDoorPos, iDoor))
+                            {
+                                CVector vDiff;
+                                vDiff.FromSubtract(pPed->GetPosition(), pEntity->GetPosition());
+                                vDiff.z = 0.0f;
+                                Distance = vDiff.Magnitude();
+
+                                if (Distance > 10.0f &&
+                                    CPedGeometryAnalyser::LiesInsideBoundingBox(*pPed, pPed->GetPosition(), *pEntity))
+                                    Distance = 10.0f;
+
+                                if (Distance <= 10.0f)
+                                {
+                                    if (!CCranes::IsThisCarBeingCarriedByAnyCrane((CVehicle *)pEntity))
+                                        EvaluateCarPosition(pEntity, pPed, Distance, pCloseness, ppClosestVehicle);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC has no GetNearestCarDoor check here: FindClosestCarSectorList has made it
 void CPlayerInfo::EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distance, float *pCloseness,
                                       CVehicle **ppClosestVehicle)
 {
@@ -153,6 +239,59 @@ void CPlayerInfo::EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distan
         *pCloseness = Closeness;
         *ppClosestVehicle = (CVehicle *)pEntity;
     }
+}
+
+// sub_56dbd0: Process's only callee of this shape, where Android calls FindObjectToSteal. PC looks twice as far ahead
+// and around (3 where Android has 1.5, and 4.5 for the squared radius)
+CObject *CPlayerInfo::FindObjectToSteal(CPed *pPed)
+{
+    CObject *pObject;
+    CObject *pBestObject = NULL;
+    float fBestValue = 1000.0f;
+
+    CVector vecTargetPos = pPed->GetPosition() + 0.5f * pPed->m_pMat->GetForward() * 3.0f;
+    CVector vecTempOffset;
+
+    float MinX = vecTargetPos.x - 3.0f;
+    float MaxX = vecTargetPos.x + 3.0f;
+    float MinY = vecTargetPos.y - 3.0f;
+    float MaxY = vecTargetPos.y + 3.0f;
+
+    Int32 nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    Int32 nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    Int32 nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
+    Int32 nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+
+    CWorld::AdvanceCurrentScanCode();
+
+    for (Int32 LoopY = nBottom; LoopY <= nTop; LoopY++)
+    {
+        for (Int32 LoopX = nLeft; LoopX <= nRight; LoopX++)
+        {
+            CPtrNode *pNode = CWorld::GetRepeatSector(LoopX, LoopY).GetOverlapObjectPtrList().GetHeadPtr();
+            while (pNode)
+            {
+                pObject = (CObject *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                vecTempOffset = pObject->GetPosition() - vecTargetPos;
+
+                if (pObject->m_nObjectFlags.bIsStealable && pObject->GetScanCode() != CWorld::GetCurrentScanCode() &&
+                    vecTempOffset.MagnitudeSqr() < 4.5f)
+                {
+                    float fValue = CMaths::Abs(DotProduct(vecTempOffset, pPed->GetMatrix().GetRight())) * 3.0f;
+                    if (DotProduct(vecTempOffset, pPed->GetMatrix().GetForward()) < 0.0f)
+                        fValue += 10.0f - DotProduct(vecTempOffset, pPed->GetMatrix().GetForward());
+                    else
+                        fValue += DotProduct(vecTempOffset, pPed->GetMatrix().GetForward());
+
+                    if (fValue < fBestValue)
+                        pBestObject = pObject;
+                }
+            }
+        }
+    }
+    return pBestObject;
 }
 
 CVector CPlayerInfo::GetSpeed()
