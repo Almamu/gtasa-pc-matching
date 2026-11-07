@@ -123,4 +123,5 @@ public:
     static CRGBA m_CCTVcol;
     static float m_fInfraredVisionFilterRadius;
     static Int32 m_SpeedFXAlpha;
+    static bool m_bHeatHazeMaskModeTest;
 };

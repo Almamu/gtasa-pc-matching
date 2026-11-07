@@ -3,14 +3,17 @@ name,label
 ?FindPlayerSpeed@@YAABVCVector@@H@Z,_Z15FindPlayerSpeedi
 ?ImmediateModeFilterStuffInitialize@CPostEffects@@SAXXZ,_ZN12CPostEffects34ImmediateModeFilterStuffInitializeEv
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
+?Render@Fx_c@@QAEXPAURwCamera@@E@Z,_ZN4Fx_c6RenderEP8RwCamerah
 ?RsCameraBeginUpdate@@YAPAURwCamera@@PAU1@@Z,_Z19RsCameraBeginUpdateP8RwCamera
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetupBackBufferVertex@CPostEffects@@SAXXZ,_ZN12CPostEffects21SetupBackBufferVertexEv
 ?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
+?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
 ?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?TheCamera@@3VCCamera@@A,TheCamera
+?g_fx@@3VFx_c@@A,g_fx
 ?m_CCTVcol@CPostEffects@@2VCRGBA@@A,_ZN12CPostEffects9m_CCTVcolE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_DarknessFilterAlpha@CPostEffects@@2HA,_ZN12CPostEffects21m_DarknessFilterAlphaE
@@ -30,6 +33,7 @@ name,label
 ?m_bCCTV@CPostEffects@@2_NA,_ZN12CPostEffects7m_bCCTVE
 ?m_bDarknessFilter@CPostEffects@@2_NA,_ZN12CPostEffects17m_bDarknessFilterE
 ?m_bHeatHazeFX@CPostEffects@@2_NA,_ZN12CPostEffects13m_bHeatHazeFXE
+?m_bHeatHazeMaskModeTest@CPostEffects@@2_NA,_ZN12CPostEffects23m_bHeatHazeMaskModeTestE
 ?m_bInCutscene@CPostEffects@@2_NA,_ZN12CPostEffects13m_bInCutsceneE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE

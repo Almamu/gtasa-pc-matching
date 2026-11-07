@@ -38,6 +38,7 @@ public:
                    float sparkSpread, float lifeMult);
     void AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num);
     FxQuality_e GetFxQuality();
+    void Render(RwCamera *camPtr, bool8 doHeatHaze);
 };
 
 extern Fx_c g_fx;
