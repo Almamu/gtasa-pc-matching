@@ -20,4 +20,5 @@ class List_c
 public:
     List_c();
     ~List_c();
+    int32 AddItem(ListItem_c *item);
 };

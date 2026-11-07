@@ -218,7 +218,7 @@ public unk_c9b8c0
 public unk_c9b8c4
 public unk_c9b8c8
 public unk_c9b8cc
-public UVAnimOffset
+public _RpUVAnimMaterialGlobals
 public unk_c9b8e0
 public unk_c9b920
 public unk_c9bc20
@@ -747,7 +747,7 @@ unk_c9b8c8:
 db 4 dup (?)
 unk_c9b8cc:
 db 4 dup (?)
-UVAnimOffset:
+_RpUVAnimMaterialGlobals:
 db 16 dup (?)
 unk_c9b8e0:
 db 64 dup (?)

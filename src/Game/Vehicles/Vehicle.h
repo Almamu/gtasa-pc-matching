@@ -1,6 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Control/autopilot.h"
 #include "../Core/Physical.h"
 
 class CPed;
@@ -18,7 +19,8 @@ enum eVehicleAppearance
 class CVehicle : public CPhysical
 {
 public:
-    uint8 _pad138[0x2f0];  // 0x138: not declared yet
+    uint8 _pad138[0x258];  // 0x138: not declared yet
+    CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
     {
         UInt8 bIsLawEnforcer : 1;

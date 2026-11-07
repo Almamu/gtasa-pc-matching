@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern UVAnimOffset:byte
+extern _RpUVAnimMaterialGlobals:byte
 extern _RtAnimAnimationDestroy:near
 extern _RtAnimAnimationGetNumNodes:near
 extern _RtAnimInterpolatorCreate:near
@@ -31,7 +31,7 @@ public loc_7cbd69
 _UVAnimRead:
 sub esp, 024h
 mov eax, dword ptr [esp + 030h]
-mov ecx, dword ptr ds:[UVAnimOffset]
+mov ecx, dword ptr ds:[_RpUVAnimMaterialGlobals]
 push ebx
 push ebp
 mov ebp, dword ptr [esp + 030h]

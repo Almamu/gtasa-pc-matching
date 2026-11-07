@@ -24,7 +24,7 @@ public unk_9689fc
 public _ZN14CTempColModels15ms_colModelBBoxE
 public unk_968a18
 public unk_968a28
-public _cutsceneObjColModels
+public _ZN14CTempColModels17ms_colModelCutObjE
 public unk_968a3c
 public unk_968a48
 public unk_968a54
@@ -49,7 +49,7 @@ public unk_968e20
 public unk_968e38
 public unk_968e48
 public unk_968e4c
-public colModel
+public _ZN14CTempColModels16ms_colModelDoor1E
 public unk_968e68
 public unk_968e78
 public unk_968e7c
@@ -518,7 +518,7 @@ unk_968a18:
 db 16 dup (?)
 unk_968a28:
 db 8 dup (?)
-_cutsceneObjColModels:
+_ZN14CTempColModels17ms_colModelCutObjE:
 db 12 dup (?)
 unk_968a3c:
 db 12 dup (?)
@@ -568,7 +568,7 @@ unk_968e48:
 db 4 dup (?)
 unk_968e4c:
 db 4 dup (?)
-colModel:
+_ZN14CTempColModels16ms_colModelDoor1E:
 db 24 dup (?)
 unk_968e68:
 db 16 dup (?)
