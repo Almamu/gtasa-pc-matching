@@ -13,6 +13,8 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
 
+std::vector<const CTask *> CPedAttractor::ms_tasks;
+
 // inline on PC: the attractor's constructor has their bodies
 inline void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
 {
@@ -156,6 +158,8 @@ bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat
     return false;
 }
 #endif
+
+std::vector<CVector> CPedShelterAttractor::ms_displacements;
 
 void CPedAttractorPedPlacer::PlacePedAtEffect(const C2dEffect &effect, CEntity *pEntity, CPed *pPed, float dist)
 {

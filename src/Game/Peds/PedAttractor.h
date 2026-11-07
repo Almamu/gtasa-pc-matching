@@ -43,7 +43,6 @@ protected:
     CVector m_vUseDir;  // 0x74
     int m_iMoveState;  // 0x80
     char m_scriptName[64];  // 0x84
-    // has a destructor, so it's left to the "Static initializers" chunk (PR #548): c0985c
     static std::vector<const CTask *> ms_tasks;
 public:
     static void Shutdown() { ms_tasks.clear(); }
@@ -199,7 +198,6 @@ class CPedShelterAttractor : public CPedAttractor
     static const float ms_fHeadingRange;
     static const float ms_fDeltaPos;
     static const float ms_fDeltaHeading;
-    // has a destructor, so it's left to the "Static initializers" chunk (PR #548)
     static std::vector<CVector> ms_displacements;
 public:
     virtual ~CPedShelterAttractor() {}
