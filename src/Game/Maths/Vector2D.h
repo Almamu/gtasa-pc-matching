@@ -30,10 +30,23 @@ public:
         y = v.y;
         return *this;
     }
+    CVector2D &operator+=(const CVector2D &v)
+    {
+        x += v.x;
+        y += v.y;
+        return *this;
+    }
     CVector2D &operator*=(float f)
     {
         x *= f;
         y *= f;
+        return *this;
+    }
+    CVector2D &operator/=(float f)
+    {
+        float oof = 1.0f / f;
+        x *= oof;
+        y *= oof;
         return *this;
     }
 };

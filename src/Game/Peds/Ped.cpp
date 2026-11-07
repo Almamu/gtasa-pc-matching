@@ -2083,3 +2083,154 @@ void CPed::UpdatePosition()
     m_vecMoveSpeed.x += vecChange.x;
     m_vecMoveSpeed.y += vecChange.y;
 }
+
+// the DWARF's tweak values, declared before CalculateNewVelocity (Android's TweakFloats): PC keeps them in this file's
+// .rdata and reads them there. Which 0.9f and 0.1f spells which is unconfirmed
+static const float PED_SLOPE_PITCH_RATE = 0.75f;
+static const float PED_SLOPE_PITCH_RATE_SLOW = 0.9f;
+static const float PED_SLOPE_RETURN_RATE = 0.9f;
+static const float PED_HEADING_RATE_ACCEL_MIN = 0.1f;
+static const float PED_HEADING_RATE_ACCEL_ADD = 0.1f;
+#ifdef NONMATCHING
+// PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
+// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value.
+// Not matching: two scheduling differences. The original loads m_fDesiredHeading before the multiply by the degree
+// constant, where this multiplies first (the brackets keep the rate loaded before the constant; without them the
+// constant comes first), and in the forward dot product's x term it loads m_vecGroundNormal.x before the matrix's,
+// which neither argument order nor writing the product out gives. Everything else is the same
+void CPed::CalculateNewVelocity()
+{
+    if (IsPedInControl())
+    {
+        float fBestHeading, fHeadingDiff;
+        float fMaxHeadingChange;
+        bool bReverseDir = false;  // unused
+
+        fBestHeading = m_fDesiredHeading;
+
+        fMaxHeadingChange = (m_fHeadingChangeRate * (PI / 180.0f)) * CTimer::GetTimeStep();
+        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+        fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
+
+        if (m_fCurrentHeading + PI < fBestHeading)
+            fBestHeading -= TWOPI;
+        else if (m_fCurrentHeading - PI > fBestHeading)
+            fBestHeading += TWOPI;
+
+        fHeadingDiff = fBestHeading - m_fCurrentHeading;
+
+        if (IsPlayer())
+            m_fHeadingChangeRateAccel = 1.0f;
+        else if (fHeadingDiff >= 0.0f && m_fHeadingChangeRateAccel < 0.0f)
+            m_fHeadingChangeRateAccel = PED_HEADING_RATE_ACCEL_MIN;
+        else if (fHeadingDiff < 0.0f && m_fHeadingChangeRateAccel > 0.0f)
+            m_fHeadingChangeRateAccel = -PED_HEADING_RATE_ACCEL_MIN;
+
+        bool bTurningAFAP = false;
+        if (fHeadingDiff > fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel))
+        {
+            m_fCurrentHeading += fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel);
+            m_fHeadingChangeRateAccel += CTimer::GetTimeStep() * PED_HEADING_RATE_ACCEL_ADD;
+            if (m_fHeadingChangeRateAccel > 1.0f)
+                m_fHeadingChangeRateAccel = 1.0f;
+            bTurningAFAP = true;
+        }
+        else if (fHeadingDiff < -1.0f * (fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel)))
+        {
+            m_fCurrentHeading -= fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel);
+            m_fHeadingChangeRateAccel -= CTimer::GetTimeStep() * PED_HEADING_RATE_ACCEL_ADD;
+            if (m_fHeadingChangeRateAccel < -1.0f)
+                m_fHeadingChangeRateAccel = -1.0f;
+            bTurningAFAP = true;
+        }
+        else if (!IsPlayer() && CMaths::Abs(fHeadingDiff) > PED_HEADING_RATE_ACCEL_MIN * fMaxHeadingChange)
+        {
+            m_fCurrentHeading += fHeadingDiff * 0.5f;
+            m_fHeadingChangeRateAccel *= 0.5f;
+        }
+        else
+        {
+            m_fCurrentHeading += fHeadingDiff;
+            m_fHeadingChangeRateAccel =
+                CMaths::Max(PED_HEADING_RATE_ACCEL_MIN, CMaths::Abs(fHeadingDiff) / fMaxHeadingChange);
+        }
+
+        if (!IsPlayer() && (GetMoveState() == PEDMOVE_STILL || GetMoveState() == PEDMOVE_NONE) && bTurningAFAP &&
+            GetPedIntelligence()->GetTaskUseGun() == NULL && GetPedIntelligence()->GetTaskFighting() == NULL)
+        {
+            if (fHeadingDiff > 0.0f)
+                SetMoveState(PEDMOVE_TURN_L);
+            else
+                SetMoveState(PEDMOVE_TURN_R);
+        }
+        else if (GetMoveState() == PEDMOVE_TURN_L || GetMoveState() == PEDMOVE_TURN_R)
+        {
+            SetMoveState(PEDMOVE_STILL);
+        }
+
+        m_ik.SetBodyRollAngle(0.0f);
+    }
+
+    float fGroundNormalFwd = DotProduct(m_vecGroundNormal, GetMatrix().GetForward());
+    float fGroundNormalRight = DotProduct(m_vecGroundNormal, GetMatrix().GetRight());
+
+    if (m_ik.IsFlagSet(PEDIK_SLOPE_PITCH))
+    {
+        float fRate = 0.0f;
+
+        if (GetPedState() == PED_DIE || m_nPedFlags.bFallenDown ||
+            (m_eMoveState >= PEDMOVE_WALK && !g_surfaceInfos.IsStairs(m_LastMaterialToHaveBeenStandingOn) &&
+             !m_nPedFlags.bPedHitWallLastFrame))
+        {
+            if (GetPedState() == PED_DIE || m_nPedFlags.bFallenDown)
+                m_ik.SetSlopeRollAngle(CMaths::ASin(
+                    MIN(1.0f, MAX(-1.0f, fGroundNormalRight))));
+            else
+                m_ik.SetSlopeRollAngle(0.0f);
+
+            {
+                float fAngle = CMaths::ASin(
+                    MIN(1.0f, MAX(-1.0f, fGroundNormalFwd)));
+                m_ik.SetSlopeAngle(fAngle * (1.0f - PED_SLOPE_PITCH_RATE) +
+                                   PED_SLOPE_PITCH_RATE * m_ik.GetSlopeAngle());
+            }
+        }
+        else
+        {
+            if (m_ik.GetSlopeAngle() != 0.0 || m_ik.GetSlopeRollAngle() != 0.0f)
+                fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
+
+            if (CMaths::Abs(m_ik.GetSlopeAngle()) > 0.01f)
+                m_ik.SetSlopeAngle(fRate * m_ik.GetSlopeAngle());
+            else
+                m_ik.SetSlopeAngle(0.0f);
+
+            if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
+                m_ik.SetSlopeRollAngle(fRate * m_ik.GetSlopeRollAngle());
+            else
+                m_ik.SetSlopeRollAngle(0.0f);
+        }
+    }
+    else if (GetMoveState() >= PEDMOVE_WALK && !IsPlayer())
+    {
+        if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
+        {
+            float fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
+            m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
+        }
+        m_ik.SetSlopeRollAngle(0.0f);
+    }
+
+    fGroundNormalFwd = CMaths::Sqrt(CMaths::Max(0.0f, 1.0f - fGroundNormalFwd * fGroundNormalFwd));
+    fGroundNormalRight = CMaths::Sqrt(CMaths::Max(0.0f, 1.0f - fGroundNormalRight * fGroundNormalRight));
+
+    m_vecCurrentVelocity = CVector2D(0.0f, 0.0f);
+    m_vecCurrentVelocity += fGroundNormalFwd * m_extractedVelocity.y * GetMatrix().GetForward();
+    m_vecCurrentVelocity += fGroundNormalRight * m_extractedVelocity.x * GetMatrix().GetRight();
+
+    if (CTimer::GetTimeStep() < 0.01f && !CTimer::bSlowMotionActive)
+        m_vecCurrentVelocity *= 0.01f;
+    else
+        m_vecCurrentVelocity /= CTimer::GetTimeStep();
+}
+#endif

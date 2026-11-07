@@ -454,6 +454,7 @@ public:
     void CalculateNewOrientation();
     void ClearAll();
     void UpdatePosition();
+    void CalculateNewVelocity();
     void AddWeaponModel(int32 weaponId);
     void TakeOffGoggles();
     void ClearWeapon(eWeaponType weaponType);
