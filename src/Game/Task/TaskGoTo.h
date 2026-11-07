@@ -34,7 +34,16 @@ public:
             m_bNewTarget = true;
         }
     }
+    void SetTargetRadius(float r) { m_fTargetRadius = r; }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    const CVector &GetTarget() const { return m_vTarget; }
+    float GetTargetRadius() const { return m_fTargetRadius; }
+    uint8 GetTargetSideFlags() { return m_TargetSideFlags; }
+    void SetTargetSideFlags(uint8 sf) { m_TargetSideFlags = sf; }
+protected:
+    bool HasCircledTarget(CPed *pPed);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
 };
 
 class CTaskSimpleGoToPoint : public CTaskSimpleGoTo
@@ -161,6 +170,18 @@ public:
 class CTaskComplexWander : public CTaskComplex
 {
 public:
+    // GetWanderType's values
+    enum
+    {
+        WANDER_TYPE_STANDARD,
+        WANDER_TYPE_COP,
+        WANDER_TYPE_MEDIC,
+        WANDER_TYPE_CRIMINAL,
+        WANDER_TYPE_GANG,
+        WANDER_TYPE_SHOP,
+        WANDER_TYPE_FLEE,
+        WANDER_TYPE_PROSTITUTE,
+    };
     static const float ms_fTargetRadius;
 protected:
     int m_iMoveState;  // 0xc
@@ -207,6 +228,23 @@ public:
     }
     virtual int GetWanderType() const { return 2; }
     virtual void ScanForStuff(CPed *pPed) {}
+};
+
+class CTaskComplexWanderGang : public CTaskComplexWander
+{
+public:
+    CTaskTimer m_timer;  // 0x28
+    int32 m_minWanderTime;  // 0x34
+    CTaskComplexWanderGang(const int, const UINT8, int32, const bool = true, float = ms_fTargetRadius);
+    virtual ~CTaskComplexWanderGang() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderGang(m_iMoveState, m_iDir, m_minWanderTime, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_GANG; }
+    virtual void ScanForStuff(CPed *pPed) {}
+    bool8 CanJoinGang();
+    float GetDistanceSqToNode(CPed *pPed);
 };
 
 // 0x28 bytes

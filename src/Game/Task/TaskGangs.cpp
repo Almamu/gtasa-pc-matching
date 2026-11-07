@@ -66,6 +66,69 @@ const AnimationId ANIM_GANG_JOIN_NO = (AnimationId)307;
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexGangLeader
 
+CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup *pPedGroup)
+    : CTaskComplex()
+{
+    m_pPedGroup = pPedGroup;
+    m_animsReferenced = false;
+}
+
+CTaskComplexGangLeader::~CTaskComplexGangLeader()
+{
+    if (m_animsReferenced)
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+}
+
+bool CTaskComplexGangLeader::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (m_pSubTask)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
+        {
+            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+            return true;
+        }
+        return false;
+    }
+    pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+    return true;
+}
+
+CTask *CTaskComplexGangLeader::CreateNextSubTask(CPed *pPed)
+{
+    int32 numMembers = m_pPedGroup->GetGroupMembership()->CountMembers();
+
+    if (m_pSubTask && (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL ||
+                       m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM))
+    {
+        int32 id = CGeneral::GetRandomNumberInRange(0, numMembers);
+        CPed *pMember = m_pPedGroup->GetGroupMembership()->GetMember(id);
+        if (pMember)
+            return new CTaskComplexTurnToFaceEntityOrCoord(pMember,
+                                                           CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                           CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+    }
+
+    int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
+    if (numMembers < 3 || randNum > 95)
+    {
+        int32 timeToWander = CGeneral::GetRandomNumberInRange(15000, 30000);
+        m_wanderTimer.Set(CTimer::GetTimeInMilliseconds(), timeToWander);
+        return new CTaskComplexWanderGang(PEDMOVE_WALK, (uint8)CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
+                                          0.05f);
+    }
+    return new CTaskSimpleStandStill(5000, false, false, 8.0f);
+}
+
+CTask *CTaskComplexGangLeader::CreateFirstSubTask(CPed *pPed)
+{
+    return CreateNextSubTask(pPed);
+}
+
 AnimationId CTaskComplexGangLeader::GetDrinkAnim(CPed *pPed)
 {
     switch (pPed->GetModelIndex())
@@ -117,8 +180,384 @@ AnimationId CTaskComplexGangLeader::GetRandomGangAmbientAnim(CPed *pPed, CEntity
     return (AnimationId)(ANIM_GANG_TALK_A + randNum);
 }
 
+bool8 CTaskComplexGangLeader::ShouldLoadGangAnims()
+{
+    CVehicle *pVehicle = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
+    if ((CWorld::Players[CWorld::PlayerInFocus].pPed->m_nPedFlags.bInVehicle && pVehicle &&
+         pVehicle->GetMoveSpeed().MagnitudeSqr() > 0.2f * 0.2f) ||
+        CStreaming::IsVeryBusy())
+        return false;
+    return true;
+}
+
+// Both speech helpers spell the gang range out: the original's DWARF has GetPedType calls here and no IsGangType.
+void CTaskComplexGangLeader::DoGangAbuseSpeech(CPed *pPed1, CPed *pPed2)
+{
+    if (pPed1->GetPedType() >= PEDTYPE_GANG1 && pPed1->GetPedType() <= PEDTYPE_GANG10 &&
+        ((pPed2->GetPedType() >= PEDTYPE_GANG1 && pPed2->GetPedType() <= PEDTYPE_GANG10) || pPed2->IsPlayer()))
+    {
+        if (pPed2->GetPedType() == PEDTYPE_GANG1)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_GANG_BALLAS, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG2 || pPed2->IsPlayer())
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_GANG_FAMILIES, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG4)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_RIFA, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG5)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_DA_NANG, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG6)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_MAFIA, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG7)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_TRIAD, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG8)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_GANG_VLA, 0, 1.0f, false, false, false);
+    }
+}
+
+void CTaskComplexGangLeader::DoGangAttackSpeech(CPed *pPed1, CPed *pPed2)
+{
+    if (!pPed1 || !pPed2)
+        return;
+
+    if (pPed1->GetPedType() >= PEDTYPE_GANG1 && pPed1->GetPedType() <= PEDTYPE_GANG10 &&
+        ((pPed2->GetPedType() >= PEDTYPE_GANG1 && pPed2->GetPedType() <= PEDTYPE_GANG10) ||
+         pPed2 == (CPed *)FindPlayerPed(0)))
+    {
+        if (pPed2->GetPedType() == PEDTYPE_GANG1)
+            pPed1->Say(CONTEXT_GLOBAL_ATTACK_GANG_BALLAS, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG3)
+            pPed1->Say(CONTEXT_GLOBAL_ATTACK_GANG_LSV, 0, 1.0f, false, false, false);
+        else if (pPed2->GetPedType() == PEDTYPE_GANG8)
+            pPed1->Say(CONTEXT_GLOBAL_ATTACK_GANG_VLA, 0, 1.0f, false, false, false);
+    }
+}
+
+CPed *CTaskComplexGangLeader::TryToPassObject(CPed *pPed, CPedGroup *pPedGroup)
+{
+    float distSqr;
+    CPed *pClosestPed = pPedGroup->GetClosestGroupPed(pPed, &distSqr);
+    if (pClosestPed && distSqr < 4.0f)
+    {
+        if (!pPed->IsPlayer())
+            return pClosestPed;
+    }
+    return NULL;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskComplexGangFollower
+
+const float CTaskComplexGangFollower::ms_fDistFromLeaderCanStop = 8.0f;
+const float CTaskComplexGangFollower::ms_fDistFromLeaderCanStopSqr = 64.0f;
+const float CTaskComplexGangFollower::ms_fTargetSlowDownDist = 5.0f;
+const float CTaskComplexGangFollower::ms_fTargetSlowDownDistSqr = 25.0f;
+const float CTaskComplexGangFollower::ms_fLeaderIsMovingDeltaDistSqr = 9.0f;
+const int CTaskComplexGangFollower::ms_iMaxStaticCounter = 8;
+uint32 CTaskComplexGangFollower::ms_nUseClimbing = 1;
+
+CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup *pPedGroup, CPed *pLeader, uint8 groupMembershipIndex,
+                                                   CVector offsetPos, float targetRadius)
+    : CTaskComplex()
+{
+    m_pPedGroup = pPedGroup;
+    m_pLeader = pLeader;
+    m_groupMembershipIndex = groupMembershipIndex;
+    m_initialOffsetPos = offsetPos;
+    m_offsetPos = offsetPos;
+    m_targetRadius = targetRadius;
+    m_followLeader = true;
+    m_usingStandingStillOffsets = true;
+    if (m_pLeader)
+    {
+        m_pLeader->RegisterReference((CEntity **)&m_pLeader);
+        m_leaderInitialPos = m_pLeader->GetPosition();
+    }
+    m_animsReferenced = false;
+    m_leaveGroup = false;
+    if (m_pLeader == (CPed *)FindPlayerPed(0))
+        m_inPlayersGroup = true;
+    else
+        m_inPlayersGroup = false;
+}
+
+CTaskComplexGangFollower::~CTaskComplexGangFollower()
+{
+    if (m_pLeader)
+        m_pLeader->CleanUpOldReference((CEntity **)&m_pLeader);
+    if (m_animsReferenced)
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+}
+
+bool CTaskComplexGangFollower::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (m_pSubTask)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
+        {
+            pPed->m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask = false;
+            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+            return true;
+        }
+        return false;
+    }
+    pPed->m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask = false;
+    pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+    return true;
+}
+
+CTask *CTaskComplexGangFollower::Clone() const
+{
+    CTaskComplexGangFollower *pTask =
+        new CTaskComplexGangFollower(m_pPedGroup, m_pLeader, m_groupMembershipIndex, m_offsetPos, m_targetRadius);
+    pTask->m_followLeader = m_followLeader;
+    return pTask;
+}
+
+void CTaskComplexGangFollower::CalculateOffsetPosition(CVector &outVec)
+{
+    bool bLeaderIsMoving = m_pLeader->GetMoveState() == PEDMOVE_WALK || m_pLeader->GetMoveState() == PEDMOVE_RUN ||
+                           m_pLeader->GetMoveState() == PEDMOVE_SPRINT;
+    CVector vDeltaDiff = m_pLeader->GetPosition() - m_leaderInitialPos;
+
+    if (!bLeaderIsMoving)
+    {
+        if (vDeltaDiff.MagnitudeSqr() > ms_fLeaderIsMovingDeltaDistSqr || !m_usingStandingStillOffsets)
+        {
+            m_leaderInitialPos = m_pLeader->GetPosition();
+            CVector2D offset2d = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(m_groupMembershipIndex);
+            m_offsetPos = CVector(offset2d.x, offset2d.y, 0.0f);
+            m_usingStandingStillOffsets = true;
+        }
+    }
+    else
+    {
+        CVector2D offset2d = CTaskComplexFollowLeaderInFormation::ms_offsets.GetMovingOffSet(m_groupMembershipIndex);
+        m_offsetPos.FromMultiply3X3(m_pLeader->GetMatrix(), CVector(offset2d.x, offset2d.y, 0.0f));
+        m_usingStandingStillOffsets = false;
+    }
+
+    outVec = m_offsetPos;
+}
+
+void CTaskComplexGangFollower::SetFollowLeader(bool8 val)
+{
+    m_followLeader = val;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskSimpleGoToPointFine
+
+CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveBlendRatio, CVector targetPos, float targetRadius,
+                                                   CEntity *pEntity)
+    : CTaskSimpleGoTo(PEDMOVE_WALK, targetPos, targetRadius)
+{
+    m_moveBlendRatio = moveBlendRatio;
+}
+
+CTaskSimpleGoToPointFine::~CTaskSimpleGoToPointFine()
+{
+}
+
+bool CTaskSimpleGoToPointFine::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    QuitIK(pPed);
+    Finish(pPed);
+    return true;
+}
+
+void CTaskSimpleGoToPointFine::Finish(CPed *pPed)
+{
+    pPed->SetMoveState(PEDMOVE_STILL);
+    pPed->SetMoveAnim();
+    pPed->SetMoveState((eMoveState)m_iMoveState);
+    pPed->SetMoveAnim();
+}
+
+bool CTaskSimpleGoToPointFine::ProcessPed(CPed *pPed)
+{
+    CVector pedToTarget = m_vTarget - pPed->GetPosition();
+    pedToTarget.z = 0.0f;
+    float distToTargetSq = pedToTarget.MagnitudeSqr();
+    if (distToTargetSq <= m_fTargetRadius * m_fTargetRadius)
+    {
+        QuitIK(pPed);
+        Finish(pPed);
+        return true;
+    }
+    if (HasCircledTarget(pPed))
+    {
+        QuitIK(pPed);
+        Finish(pPed);
+        return true;
+    }
+
+    SetBlendedMoveAnim(pPed);
+    float heading = CGeneral::GetRadianAngleBetweenPoints(pedToTarget.x, pedToTarget.y, 0.0f, 0.0f);
+    heading = CGeneral::LimitRadianAngle(heading);
+    pPed->SetDesiredHeading(heading);
+    SetUpIK(pPed);
+    return false;
+}
+
+void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed *pPed)
+{
+    CAnimBlendAssociation *pIdle = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE);
+    CAnimBlendAssociation *pWalk = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation *pRun = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_RUN);
+    CAnimBlendAssociation *pSprint = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_RUNFAST);
+    CAnimBlendAssociation *pIdleTired =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED);
+
+    if (pPed->m_nPedFlags.bIsDucking)
+    {
+        if (pPed->GetPedIntelligence()->GetTaskDuck(false))
+        {
+            float fSpeed = m_moveBlendRatio * 0.5f;
+            if (fSpeed > 1.0f)
+                fSpeed = 1.0f;
+            pPed->GetPedIntelligence()->GetTaskDuck(false)->ControlDuckMove(CVector2D(0.0f, -fSpeed));
+            return;
+        }
+    }
+
+    if (pPed->m_nPedFlags.bResetWalkAnims)
+    {
+        if (pWalk)
+            pWalk->SetCurrentTime(0.0f);
+        if (pRun)
+            pRun->SetCurrentTime(0.0f);
+        if (pSprint)
+            pSprint->SetCurrentTime(0.0f);
+        pPed->m_nPedFlags.bResetWalkAnims = false;
+    }
+
+    if (m_moveBlendRatio == 0.0f)
+    {
+        if (!pIdle)
+            pIdle = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                                 4.0f);
+        if (pWalk)
+            delete pWalk;
+        if (pRun)
+            delete pRun;
+        if (pSprint)
+            delete pSprint;
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        m_iMoveState = PEDMOVE_STILL;
+    }
+    else
+    {
+        if (pIdle)
+        {
+            if (pWalk)
+                pWalk->SetCurrentTime(0.0f);
+            if (pRun)
+                pRun->SetCurrentTime(0.0f);
+            delete pIdle;
+        }
+
+        if (pIdleTired)
+        {
+            pIdleTired->SetBlendDelta(-4.0f);
+            delete pIdleTired;
+        }
+
+        if (m_moveBlendRatio <= 1.0)
+        {
+            if (!pWalk)
+            {
+                pWalk =
+                    CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
+                pWalk->SetBlendAmount(0.0f);
+                pWalk->SetSpeed(1.0f);
+            }
+            pWalk->SetFlag(ABA_FLAG_ISPLAYING);
+            pWalk->SetBlendAmount(1.0f);
+            pWalk->SetBlendDelta(0.0f);
+            if (pRun)
+                delete pRun;
+            if (pSprint)
+                delete pSprint;
+            pPed->SetMoveState(PEDMOVE_WALK);
+            pPed->m_eMoveStateAnim = PEDMOVE_WALK;
+            m_iMoveState = PEDMOVE_WALK;
+        }
+        else if (m_moveBlendRatio <= 2.0)
+        {
+            if (!pWalk)
+            {
+                pWalk =
+                    CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
+                pWalk->SetBlendAmount(0.0f);
+                pWalk->SetSpeed(1.0f);
+            }
+            pWalk->SetFlag(ABA_FLAG_ISPLAYING);
+            pWalk->SetBlendAmount(2.0f - m_moveBlendRatio);
+            pWalk->SetBlendDelta(0.0f);
+            if (!pRun)
+            {
+                pRun = CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
+                pRun->SetBlendAmount(0.0f);
+                pRun->SetSpeed(1.0f);
+            }
+            pRun->SetFlag(ABA_FLAG_ISPLAYING);
+            pRun->SetBlendAmount(m_moveBlendRatio - 1.0f);
+            pRun->SetBlendDelta(0.0f);
+            if (pSprint)
+                delete pSprint;
+            pPed->SetMoveState(PEDMOVE_RUN);
+            pPed->m_eMoveStateAnim = PEDMOVE_RUN;
+            m_iMoveState = PEDMOVE_RUN;
+        }
+        else if (m_moveBlendRatio <= 3.0)
+        {
+            if (pWalk)
+                delete pWalk;
+            if (!pRun)
+            {
+                pRun = CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
+                pRun->SetBlendAmount(0.0f);
+                pRun->SetSpeed(1.0f);
+            }
+            pRun->SetFlag(ABA_FLAG_ISPLAYING);
+            pRun->SetBlendAmount(3.0f - m_moveBlendRatio);
+            pRun->SetBlendDelta(0.0f);
+            if (!pSprint)
+            {
+                pSprint =
+                    CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUNFAST);
+                pSprint->SetBlendAmount(0.0f);
+                pSprint->SetSpeed(1.0f);
+            }
+            pSprint->SetFlag(ABA_FLAG_ISPLAYING);
+            pSprint->SetBlendAmount(m_moveBlendRatio - 2.0f);
+            pSprint->SetBlendDelta(0.0f);
+            pPed->SetMoveState(PEDMOVE_SPRINT);
+            pPed->m_eMoveStateAnim = PEDMOVE_SPRINT;
+            m_iMoveState = PEDMOVE_SPRINT;
+        }
+    }
+}
+
+float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
+{
+    switch (movestate)
+    {
+    case PEDMOVE_NONE:
+        return 0.0f;
+    case PEDMOVE_WALK:
+        return 1.0f;
+    case PEDMOVE_RUN:
+        return 2.0f;
+    case PEDMOVE_SPRINT:
+        return 3.0f;
+    default:
+        return 0.0f;
+    }
+}
 
 void CTaskSimpleGoToPointFine::SetTargetPos(CVector targetPos)
 {

@@ -1063,7 +1063,7 @@ extern CTask_86F938__m20:near
 extern CTask_86F938__m24:near
 extern CTask_86F938__m28:near
 extern CTask_86F938__scalar_destructor:near
-extern CTask_86F938_clone:near
+extern _ZNK24CTaskComplexGangFollower5CloneEv:near
 extern CTask_86F964__clone:near
 extern CTask_86F964__getId:near
 extern CTask_86F964__m18:near
@@ -9783,7 +9783,7 @@ unk_86f934:
 db 00h,060h,06Ah,0C6h
 __vt__CTask_86F938:
 dd offset CTask_86F938__scalar_destructor
-dd offset CTask_86F938_clone
+dd offset _ZNK24CTaskComplexGangFollower5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
 dd offset CTask_86F938__getId

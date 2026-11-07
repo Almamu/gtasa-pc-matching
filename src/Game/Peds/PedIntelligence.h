@@ -157,4 +157,5 @@ public:
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
 };

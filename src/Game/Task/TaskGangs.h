@@ -4,6 +4,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "../Peds/Ped.h"
 #include "Task.h"
 #include "TaskGoTo.h"
 #include "TaskTimer.h"
@@ -17,14 +18,72 @@ class CPedGroup;
 class CTask;
 class CVehicle;
 
-class CTaskComplexGangLeader
+// 0x38 bytes
+class CTaskComplexGangLeader : public CTaskComplex
 {
+    CPedGroup *m_pPedGroup;  // 0xc
+    CTaskTimer m_wanderTimer;  // 0x10
+    CTaskTimer m_scanTimer;  // 0x1c
+    CTaskTimer m_exhaleTimer;  // 0x28
+    bool8 m_animsReferenced;  // 0x34
 public:
+    CTaskComplexGangLeader(CPedGroup *);
+    virtual ~CTaskComplexGangLeader();
+    virtual CTask *Clone() const { return new CTaskComplexGangLeader(m_pPedGroup); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GANG_LEADER; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual void ScanForStuff(CPed *pPed);
     static AnimationId GetRandomGangAmbientAnim(CPed *pPed, CEntity *objectBeingHeld);
     static AnimationId GetDrinkAnim(CPed *pPed);
     static AnimationId GetSmokeAnim(CPed *pPed);
     static bool8 ShouldLoadGangAnims();
     static void DoGangAbuseSpeech(CPed *pPed1, CPed *pPed2);
+    static void DoGangAttackSpeech(CPed *pPed1, CPed *pPed2);
+    static CPed *TryToPassObject(CPed *pPed, CPedGroup *pPedGroup);
+};
+
+class CTaskComplexGangFollower : public CTaskComplex
+{
+public:
+    static const float ms_fDistFromLeaderCanStop;
+    static const float ms_fDistFromLeaderCanStopSqr;
+    static const float ms_fTargetSlowDownDist;
+    static const float ms_fTargetSlowDownDistSqr;
+    static const float ms_fLeaderIsMovingDeltaDistSqr;
+    static const int ms_iMaxStaticCounter;
+    static uint32 ms_nUseClimbing;
+private:
+    // only m_pLeader's offset is checked (CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask)
+    CPedGroup *m_pPedGroup;  // 0x0c
+    CPed *m_pLeader;  // 0x10
+    CVector m_leaderInitialPos;
+    CVector m_offsetPos;
+    CVector m_initialOffsetPos;
+    float m_targetRadius;
+    uint8 m_groupMembershipIndex;
+    uint8 m_animsReferenced : 1;
+    uint8 m_leaveGroup : 1;
+    uint8 m_followLeader : 1;
+    uint8 m_inPlayersGroup : 1;
+    uint8 m_usingStandingStillOffsets : 1;
+    CTaskTimer m_exhaleTimer;
+public:
+    CTaskComplexGangFollower(CPedGroup *, CPed *, uint8, CVector, float);
+    virtual ~CTaskComplexGangFollower();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GANG_FOLLOWER; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetLeader() { return m_pLeader; }
+    void SetFollowLeader(bool8 val);
+    CVector GetOffset();
+    void SetOffset(CVector offset) { m_offsetPos = offset; }
+    void CalculateOffsetPosition(CVector &outVec);
 };
 
 class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo
@@ -43,6 +102,9 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     void SetTargetPos(CVector targetPos);
     void SetMoveRatio(float moveRatio);
+    static float BaseRatio(eMoveState movestate);
+private:
+    void SetBlendedMoveAnim(CPed *pPed);
 };
 
 // 0x58 bytes

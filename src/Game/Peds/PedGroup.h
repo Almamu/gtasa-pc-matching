@@ -85,6 +85,12 @@ class CPedGroup
 {
     friend class CPedGroups;
 public:
+    // GetGroupCreatedBy's values (the DWARF's anonymous enum, PedGroup.h:426)
+    enum
+    {
+        RANDOM_GROUP,
+        MISSION_GROUP,
+    };
     CPed *m_lastPedRespondedTo;
     bool8 m_followLeader;
 private:
@@ -94,9 +100,11 @@ private:
     uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
     void SetGroupCreatedBy(const int iGroupCreatedBy) { m_iGroupCreatedBy = iGroupCreatedBy; }
+    int GetGroupCreatedBy() const { return m_iGroupCreatedBy; }
     float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
+    CPed *GetClosestGroupPed(CPed *pPed, float *retDistSqr);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     void Teleport(const CVector &vNewPos);
