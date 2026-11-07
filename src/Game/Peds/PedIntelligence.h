@@ -59,6 +59,14 @@ public:
     CVehicle *GetClosestVehicleInRange() const;
 };
 
+class CPedScanner
+{
+    uint8 _pad00[0xc];
+public:
+    class CEntity *m_entities[16];  // 0x0c
+    CPed *GetClosestPedInRange() const;
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;
@@ -70,8 +78,8 @@ class CPedIntelligence
     float m_fMaxInformFriendDistance;  // 0xC8
     uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
     CVehicleScanner m_vehicleScanner;  // 0xD4
-    uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
-    class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
+    uint8 _pad120[0x124 - 0x120];  // 0x120: not declared yet
+    CPedScanner m_pedScanner;  // 0x124
     uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
     CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
     uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
@@ -88,7 +96,7 @@ public:
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
-    class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    class CEntity **GetNearbyPeds() { return m_pedScanner.m_entities; }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
@@ -96,12 +104,14 @@ public:
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
+    CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
     }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
     void FlushImmediately(const bool bLocked);
+    void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
     void RecordEventForScript(const int iEventType, const int iEventPriority);
@@ -157,4 +167,7 @@ public:
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
+    CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
 };
