@@ -1,5 +1,6 @@
 name,label
 ??3CColModel@@SAXPAX@Z,_ZN9CColModeldlEPv
+??_C@_01KDCPPGHE@r?$AA@,aR
 ??_C@_02JDPG@rb?$AA@,mode
 ??_C@_04MLLLIHIP@null?$AA@,aNull
 ??_C@_05DNIIFBMG@?$CFs?5?$CFs?$AA@,aSS_1
@@ -25,6 +26,7 @@ name,label
 ??_C@_0CE@FPPMELAN@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFf@,aFFFFFFDDFFFF
 ??_C@_0CK@NNGGBDDM@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFf@,aFFFFFFFFFDFFFF
 ??_C@_0DA@BEKBPING@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,aFFFFFFFFFFFFFF
+??_C@_0DG@JNBPGFOL@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,aFFFFFFFFFFFDDS
 ??_C@_0L@OKBLGMCB@Loading?5?$CFs?$AA@,aLoadingS
 ??_C@_0M@FGLHNFCC@?$CFd?5?$CFf?5?$CFf?5?$CFf?$AA@,aDFFF
 ??_C@_0M@PINKJABN@?$CFd?5?$CFs?5?$CFs?5?$CFd?$AA@,aDSSD
@@ -35,6 +37,7 @@ name,label
 ?AddDamageAtomicModel@CModelInfo@@SAPAVCDamageAtomicModelInfo@@H@Z,_ZN10CModelInfo20AddDamageAtomicModelEi
 ?AddTimeModel@CModelInfo@@SAPAVCTimeModelInfo@@H@Z,_ZN10CModelInfo12AddTimeModelEi
 ?AddWeaponModel@CModelInfo@@SAPAVCWeaponModelInfo@@H@Z,_ZN10CModelInfo14AddWeaponModelEi
+?AllocatePathFindInfoMem@CPathFind@@QAEXXZ,_ZN9CPathFind23AllocatePathFindInfoMemEv
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
 ?GetFrameNodeName@@YAPBDPAURwFrame@@@Z,_Z16GetFrameNodeNameP7RwFrame
 ?IncludeModelIndex@CColStore@@SAXHH@Z,_ZN9CColStore17IncludeModelIndexEii
@@ -47,7 +50,9 @@ name,label
 ?LoadTimeCyclesModifier@CFileLoader@@SAXPBD@Z,_ZN11CFileLoader22LoadTimeCyclesModifierEPKc
 ?SetupBigBuilding@CEntity@@QAEXXZ,_ZN7CEntity16SetupBigBuildingEv
 ?TheCamera@@3VCCamera@@A,TheCamera
+?ThePaths@@3VCPathFind@@A,ThePaths
 ?gString@@3PADA,gString
+?mp_poolEntryExits@CEntryExitManager@@2PAV?$CPool@VCEntryExit@@V1@@@A,_ZN17CEntryExitManager17mp_poolEntryExitsE
 ?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
 ?ms_colModelWeapon@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels17ms_colModelWeaponE
 ?ms_files@CStreaming@@2PAUCStreamingFile@@A,_ZN10CStreaming8ms_filesE

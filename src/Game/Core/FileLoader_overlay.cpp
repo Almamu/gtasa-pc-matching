@@ -11,7 +11,9 @@
 #include "../Collision/ColAccel.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/TempColModels.h"
+#include "../Control/entryexits.h"
 #include "../Control/garages.h"
+#include "../Control/pathfind.h"
 #include "../Control/pickups.h"
 #include "../Control/stuntjump.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -1195,4 +1197,126 @@ Int32 CPopulation::FindPedRaceFromName(char *NameString)
         }
     }
     return RACE_UNKNOWN;
+}
+
+void CFileLoader::ReloadPaths(const char *pFilename)
+{
+    enum IDELoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_PATHS,
+    };
+
+    char *pLine;
+    IDELoadingStatus status = LOADING_NOTHING;
+    int32 currentMlo = 0;
+    int32 pathNode = -1, pathId;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+
+    int32 id = CFileMgr::OpenFile(pFilename, "r");
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
+            {
+                status = LOADING_PATHS;
+                ThePaths.AllocatePathFindInfoMem();
+            }
+        }
+        else
+        {
+            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
+            {
+                status = LOADING_NOTHING;
+            }
+            else
+            {
+                switch (status)
+                {
+                case LOADING_PATHS:
+                    if (pathNode == -1)
+                    {
+                        pathId = LoadPathHeader(pLine, pathType);
+                        pathNode = 0;
+                    }
+                    else
+                    {
+                        if (pathType == LOADING_PED_PATH)
+                            LoadPedPathNode(pLine, pathId, pathNode);
+                        else if (pathType == LOADING_CAR_PATH)
+                            LoadCarPathNode(pLine, pathId, pathNode, false);
+                        else if (pathType == LOADING_WATER_PATH)
+                            LoadCarPathNode(pLine, pathId, pathNode, true);
+                        pathNode++;
+                        if (pathNode == 12)
+                            pathNode = -1;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+}
+
+void CFileLoader::LoadEntryExit(const char *pLine)
+{
+    float px, py, pz, prot;
+    float wx, wy, wz;
+    float spawnx, spawny, spawnz, spawnrot;
+    int32 areacode, flags, extracol;
+    char cTemp[32];
+    char *p_cIndex;
+    float posX, posY, posZ;
+    float normX, normY, normZ;
+    int32 numRandomPeds = 2;
+    int32 openTime = 0;
+    int32 shutTime = 24;
+
+    int32 iNumVals = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %s %d %d %d %d", &px, &py, &pz, &prot, &wx,
+                            &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode, &flags, cTemp, &extracol,
+                            &numRandomPeds, &openTime, &shutTime);
+
+    p_cIndex = strrchr(cTemp, '"');
+    if (p_cIndex)
+    {
+        *p_cIndex = '\0';
+        p_cIndex = &cTemp[1];
+    }
+
+    int32 index = CEntryExitManager::AddOne(px, py, pz, prot, wx, wy, wz, spawnx, spawny, spawnz, spawnrot, areacode,
+                                            flags, extracol, openTime, shutTime, numRandomPeds, p_cIndex);
+
+    CEntryExit *pEE = CEntryExitManager::GetEntryExit(index);
+
+    // AddOne has stored the flags already: setting the low byte's bits again changes nothing
+
+    if (flags & EEFLAG_RUBBISH_VISIBLE)
+        pEE->SetFlag(EEFLAG_RUBBISH_VISIBLE);
+    if (flags & EEFLAG_SKIP_WALK_IN)
+        pEE->SetFlag(EEFLAG_SKIP_WALK_IN);
+    if (flags & EEFLAG_LINK_TO_PAIR)
+        pEE->SetFlag(EEFLAG_LINK_TO_PAIR);
+    if (flags & EEFLAG_SHOP)
+        pEE->SetFlag(EEFLAG_SHOP);
+    if (flags & EEFLAG_LEAVE_SHOP)
+        pEE->SetFlag(EEFLAG_LEAVE_SHOP);
+    if (flags & EEFLAG_CARS_ALLOWED)
+        pEE->SetFlag(EEFLAG_CARS_ALLOWED);
+    if (flags & EEFLAG_BIKES_ALLOWED)
+        pEE->SetFlag(EEFLAG_BIKES_ALLOWED);
+    if (flags & 0x80)  // a bit nothing else tests
+        pEE->SetFlag(0x80);
 }
