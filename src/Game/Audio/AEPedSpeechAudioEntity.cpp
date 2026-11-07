@@ -412,7 +412,7 @@ Bool8 CAEPedSpeechAudioEntity::ReservePedConversationSpeechSlots()
         }
     }
 
-    if (FirstFreeSlot == -1 || SecondFreeSlot == -1)
+    if (SecondFreeSlot == -1)
         return false;
 
     s_PedSpeechSlots[FirstFreeSlot].SetReservedForPedConversation(true);
@@ -1755,9 +1755,9 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
 
         if (FreeSlot != -1)
         {
-            if (s_PedSpeechSlots[FreeSlot].GetInUse() == SPEECH_SLOT_RESERVED)
-                return FreeSlot;
-            return -1;
+            if (s_PedSpeechSlots[FreeSlot].GetInUse() != SPEECH_SLOT_RESERVED)
+                return -1;
+            return FreeSlot;
         }
     }
 
@@ -1769,9 +1769,9 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
 
         if (FreeSlot != -1)
         {
-            if (s_PedSpeechSlots[FreeSlot].GetInUse() == SPEECH_SLOT_RESERVED)
-                return FreeSlot;
-            return -1;
+            if (s_PedSpeechSlots[FreeSlot].GetInUse() != SPEECH_SLOT_RESERVED)
+                return -1;
+            return FreeSlot;
         }
     }
 

@@ -20,6 +20,7 @@ _ZN23CAEPedSpeechAudioEntity21WillPedChatAboutTopicEs,__placed_f4e5800,0
 _ZN23CAEPedSpeechAudioEntity22CanPedSayGlobalContextEs,__placed_f4e5730,0
 _ZN23CAEPedSpeechAudioEntity24GetSpecificSpeechContextEss,__placed_f4e4470,0
 _ZN23CAEPedSpeechAudioEntity26IsCJDressedInForGangSpeechEv,__placed_f4e4270,0
+_ZN23CAEPedSpeechAudioEntity28CanWePlayGlobalSpeechContextEs,__placed_f4e49e0,0
 _ZN23CAEPedSpeechAudioEntity28GetVoiceAndTypeForSpecialPedEj,__placed_f4e4170,0
 _ZN23CAEPedSpeechAudioEntity30EnablePedSpeechForScriptSpeechEv,__placed_f4e3f90,0
 _ZN23CAEPedSpeechAudioEntity31DisablePedSpeechForScriptSpeechEs,__placed_f4e5700,0
@@ -68,6 +69,10 @@ loc_4e3779,__placed_f4e3710,105
 loc_4e3782,__placed_f4e3710,114
 loc_4e379a,__placed_f4e3710,138
 loc_4e37c0,__placed_f4e37b0,16
+loc_4e3800,__placed_f4e37f0,16
+loc_4e3818,__placed_f4e37f0,40
+loc_4e3823,__placed_f4e37f0,51
+loc_4e382d,__placed_f4e37f0,61
 loc_4e3872,__placed_f4e3870,2
 loc_4e388c,__placed_f4e3870,28
 loc_4e3895,__placed_f4e3870,37
@@ -183,6 +188,8 @@ loc_4e4986,__placed_f4e4950,54
 loc_4e4993,__placed_f4e4950,67
 loc_4e49c2,__placed_f4e49b0,18
 loc_4e49cf,__placed_f4e49b0,31
+loc_4e4a0d,__placed_f4e49e0,45
+loc_4e4a1a,__placed_f4e49e0,58
 loc_4e4a50,__placed_f4e4a20,48
 loc_4e4a69,__placed_f4e4a20,73
 loc_4e4abd,__placed_f4e4a20,157
@@ -234,6 +241,22 @@ loc_4e5886,__placed_f4e5800,134
 loc_4e588c,__placed_f4e5800,140
 loc_4e58f3,__placed_f4e58c0,51
 loc_4e590f,__placed_f4e58c0,79
+loc_4e5f40,__placed_f4e5f10,48
+loc_4e5f52,__placed_f4e5f10,66
+loc_4e5f66,__placed_f4e5f10,86
+loc_4e5f6c,__placed_f4e5f10,92
+loc_4e5f8d,__placed_f4e5f10,125
+loc_4e5f9d,__placed_f4e5f10,141
+loc_4e5fa3,__placed_f4e5f10,147
+loc_4e5fbc,__placed_f4e5f10,172
+loc_4e5fc4,__placed_f4e5f10,180
+loc_4e5fd0,__placed_f4e5f10,192
+loc_4e5ff6,__placed_f4e5f10,230
+loc_4e5ffc,__placed_f4e5f10,236
+loc_4e6007,__placed_f4e5f10,247
+loc_4e6046,__placed_f4e5f10,310
+loc_4e6050,__placed_f4e5f10,320
+loc_4e6058,__placed_f4e5f10,328
 loc_4e6374,__placed_f4e6300,116
 loc_4e6970,__placed_f4e68d0,160
 loc_4e69b1,__placed_f4e68d0,225
@@ -241,6 +264,7 @@ loc_4e69c8,__placed_f4e68d0,248
 loc_4e69cf,__placed_f4e68d0,255
 loc_4e69d5,__placed_f4e68d0,261
 sub_4e3710,__placed_f4e3710,0
+sub_4e37f0,__placed_f4e37f0,0
 sub_4e3870,__placed_f4e3870,0
 sub_4e38c0,__placed_f4e38c0,0
 sub_4e3960,__placed_f4e3960,0
@@ -250,3 +274,4 @@ sub_4e4600,__placed_f4e4600,0
 sub_4e4950,__placed_f4e4950,0
 sub_4e4e80,__placed_f4e4e80,0
 sub_4e52a0,__placed_f4e52a0,0
+sub_4e5f10,__placed_f4e5f10,0
