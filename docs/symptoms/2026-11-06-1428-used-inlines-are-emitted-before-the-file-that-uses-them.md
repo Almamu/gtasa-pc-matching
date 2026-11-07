@@ -25,3 +25,12 @@ They can sit inside a file too. `ColSphere.cpp` (#15) has `DotProduct`, `CVector
 file's last. All eight matched as `ColSphere.cpp`'s, with Android's `Vector.h` bodies, though the issues had seven of them
 under `Vector.cpp` (#9). `MagnitudeSqr`, `Magnitude` and `CMaths::Sqrt`, which the compile lists as well, aren't there, and
 why is unconfirmed.
+
+Once the file that uses them is in `src/`, the copies can be accepted from it like any function, by their decorated names:
+`try-func.py src/Game/Animation/CutsceneMgr_overlay.cpp 5af900 --symbol '?SetBoundRadius@CBoundingBox@@QAEXM@Z'` (#106).
+The twelve at `5af900`..`5afa40`, filed under `credits_overlay.cpp`, all matched that way from `CutsceneMgr_overlay.cpp`
+(`CBoundingBox`'s, `CPad`'s, `CCutsceneObject`'s, `CDirectory`'s and `CGeneral`'s, then
+`CTaskSimpleCarSetPedOut::SetIsWarpingPedOutOfCar`, in that order; why those and not the file's other inlines is
+unconfirmed), and the three at `5b1980`..`5b19b0`, filed under it, matched from
+`CutsceneObject.cpp` (`CAnimBlendClumpData::SetVelocityPtr`, `SetExtract3dVelocity`, `CEntity::SetIsBackfaceCulled`).
+`j__strncmp` was one of them: `CGeneral::faststrncmp`'s copy is a bare `jmp strncmp`.

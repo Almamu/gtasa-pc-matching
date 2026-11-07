@@ -1,8 +1,6 @@
 name,label
 ??0CTaskSimpleCarSetPedOut@@QAE@PAVCVehicle@@H_N@Z,_ZN23CTaskSimpleCarSetPedOutC2EP8CVehicleib
 ??1CTaskSimpleCarSetPedOut@@UAE@XZ,_ZN23CTaskSimpleCarSetPedOutD2Ev
-??2@YAPAXI@Z,_Znaj
-??3@YAXPAX@Z,_ZdaPv
 ??_C@_01IHBHIGKO@?0?$AA@,unk_8689c4
 ??_C@_02BMCALKD@?5?0?$AA@,unk_8689ec
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
@@ -179,6 +177,8 @@ name,label
 ??_C@_0L@IEAKODFB@uncompress?$AA@,aUncompress
 ??_C@_0M@KOCELPLF@?$CFf?0?$CFf?0?$CFf?0?$CFs?$AA@,aFFFS
 ??_C@_0O@FOGJIGPF@ANIM?2CUTS?4IMG?$AA@,data
+??_U@YAPAXI@Z,_Znaj
+??_V@YAXPAX@Z,_ZdaPv
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?CarDensityMultiplier@CCarCtrl@@2MA,_ZN8CCarCtrl20CarDensityMultiplierE
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
