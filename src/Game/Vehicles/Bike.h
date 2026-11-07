@@ -21,4 +21,5 @@ public:
     CBikeFlags m_nBikeFlags;  // 0x614
 
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);
+    void PlaceOnRoadProperly();
 };

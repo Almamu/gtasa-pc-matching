@@ -157,7 +157,9 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
     CCam Cams[3];  // 0x174
-    uint8 _pad81c[0x884 - 0x81c];  // 0x81c: not declared yet
+    class CGarage *pToGarageWeAreIn;  // 0x81c
+    class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
+    uint8 _pad824[0x884 - 0x824];  // 0x824: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xc4];  // 0x890: not declared yet
     RwCamera *m_pRwCamera;  // 0x954

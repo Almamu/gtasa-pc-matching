@@ -51,6 +51,7 @@ public:
     uint8 _pad151[0x3f];  // 0x151: not declared yet
     void Clear();
     void DeletePlayerSkin();
+    void CancelPlayerEnteringCars(CVehicle *pVehicle);
 };
 
 CVector FindPlayerCoors(Int32 Player);

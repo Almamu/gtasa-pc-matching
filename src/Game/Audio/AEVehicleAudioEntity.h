@@ -15,9 +15,10 @@ public:
     // m_VehicleAudioSetting's, as tVehicleAudioSettings isn't declared here yet
     UInt8 BassSetting;  // 0x86
 private:
-    uint8 _pad87[0x14];  // 0x87: not declared yet
+    uint8 _pad87[0x13];  // 0x87: not declared yet
 
 public:
+    UInt8 RadioStation;  // 0x9a
     UInt8 RadioType;  // 0x9b
 private:
     uint8 _pad9c[0x24c - 0x9c];  // 0x9c: not declared yet

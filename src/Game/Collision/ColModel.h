@@ -44,6 +44,8 @@ public:
     CColTriangle *m_pTriangleArray;  // 0x18
     CColTrianglePlane *m_pTrianglePlaneArray;  // 0x1c
     CLink<CCollisionData *> *GetLinkPtr();
+    int16 GetNoOfSpheres() const { return m_nNoOfSpheres; }
+    CColSphere &GetSphere(int32 i) { return m_pSphereArray[i]; }
 };
 
 class CBoundingBox

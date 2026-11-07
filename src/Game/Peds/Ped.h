@@ -273,7 +273,8 @@ public:
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
-    uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
+    eWeaponType m_eStoredWeapon;  // 0x70c
+    uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
     uint8 _pad719[0x3b];  // 0x719: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754

@@ -74,7 +74,8 @@ public:
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
-    uint8 _pad388[0x8];  // 0x388: not declared yet
+    uint8 _pad388[0x4];  // 0x388: not declared yet
+    uint32 hFlagsLocal;  // 0x38c
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
     {
@@ -139,7 +140,13 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0xa];  // 0x430: not declared yet
+    uint8 _pad430[0x4];  // 0x430: not declared yet
+    uint8 m_colour1;  // 0x434
+    uint8 m_colour2;  // 0x435
+    uint8 m_colour3;  // 0x436
+    uint8 m_colour4;  // 0x437
+    int8 m_comp1;  // 0x438
+    int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
     uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
@@ -149,7 +156,9 @@ public:
     uint8 m_nGettingInFlags;  // 0x486
     uint8 m_nGettingOutFlags;  // 0x487
     uint8 m_nMaxPassengers;  // 0x488
-    uint8 _pad489[0x3];  // 0x489: not declared yet
+    uint8 _pad489;  // 0x489: not declared yet
+    int8 m_nNitroBoosts;  // 0x48a
+    uint8 _pad48b;  // 0x48b: not declared yet
     CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
     class CFire *m_pFire;  // 0x490
     float m_fSteerAngle;  // 0x494
@@ -160,7 +169,8 @@ protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0x18];  // 0x4a8: not declared yet
+    UInt8 BombOnBoard : 3;  // 0x4a8
+    uint8 _pad4a9[0x17];  // 0x4a9: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
@@ -245,6 +255,8 @@ public:
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    int32 GetRemapIndex();
+    void SetRemap(int32 index);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
     static void *operator new(size_t nSize);
