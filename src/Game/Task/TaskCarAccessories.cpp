@@ -2319,3 +2319,142 @@ void CTaskComplexCarSlowBeDraggedOut::PreparePedForVehicleExit(CPed *pPed)
     pPed->SetOrientation(0.0f, 0.0f, pPed->m_fCurrentHeading);
     pPed->SetPedState(PED_NONE);
 }
+
+CTaskComplexCarSlowBeDraggedOutAndStandUp::CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle *pTargetVehicle,
+                                                                                     const int iTargetDoor)
+    : m_pTargetVehicle(pTargetVehicle),
+      m_iTargetDoor(iTargetDoor)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexCarSlowBeDraggedOutAndStandUp::~CTaskComplexCarSlowBeDraggedOutAndStandUp()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+bool CTaskComplexCarSlowBeDraggedOutAndStandUp::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+    return false;
+}
+
+CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    // the group as an AssocGroupId, as in CTaskSimpleCarSlowDragPedOut::ProcessPed
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT:
+        pSubTask = new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_iTargetDoor, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GET_UP_AND_STAND_STILL:
+        pSubTask = new CTaskComplexGetUpAndStandStill();
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        if (m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH)
+            pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, CAR_DOOR_RF, 0, false, true);
+        else if (m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_TANK)
+            pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, CAR_DOOR_LF, 0, false, true);
+        else if (m_iTargetDoor == CAR_DOOR_RF && m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
+            pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, CAR_DOOR_RF, 0, false, true);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+        pSubTask = new CTaskSimpleCarSetPedOut(pPed->m_pMyVehicle, m_iTargetDoor, true);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+#ifdef NONMATCHING
+// The same code but for its layout: the original falls through from the switch's test for TASK_COMPLEX_LEAVE_CAR into
+// a `return NULL` of its own and jumps from the default to the shared `return pNextSubTask` at the end, while cl gives
+// the default its own copy of that return and sends TASK_COMPLEX_LEAVE_CAR to the tail of the GET_UP case. The order of
+// the cases, `return` in place of `break`, `return NULL` in place of CreateSubTask(TASK_FINISHED) and a `default:`
+// changed nothing.
+CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed *pPed)
+{
+    // PC asks CreateSubTask for TASK_FINISHED where Android leaves NULL (its inlined copies give the getup task's EH
+    // state 8), and tests for death first (jnp to it)
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT:
+        if (!pPed->IsAlive() || pPed->m_nHealth <= 0.0f)
+        {
+            CEventDeath eventDeath(false);
+            pPed->GetPedIntelligence()->AddEvent(eventDeath, false);
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GET_UP_AND_STAND_STILL, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GET_UP_AND_STAND_STILL:
+        if (pPed->IsPlayer())
+        {
+        }
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+    case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    }
+    return pNextSubTask;
+}
+#endif
+
+CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed *pPed)
+{
+    // the ped first: PC compares cmp esi, eax
+    if (pPed == FindPlayerPed(0))
+    {
+        if (pPed->m_pMyVehicle)
+            pPed->m_pMyVehicle->m_VehicleAudioEntity.PlayerAboutToExitVehicleAsDriver();
+    }
+    else
+    {
+        if (pPed->m_pMyVehicle->pDriver == pPed)
+            pPed->SetRadioStation();
+    }
+    if (pPed->m_pMyVehicle && pPed->m_pMyVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH ||
+        pPed->m_pMyVehicle && pPed->m_pMyVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_TANK)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    else if (pPed->m_pMyVehicle && m_iTargetDoor == CAR_DOOR_RF &&
+             pPed->m_pMyVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    switch (pPed->m_pMyVehicle->pHandling->AnimGroup)
+    {
+    case 0:
+    case 13:
+    case 14:
+    case 18:
+    case 19:
+    case 22:
+    case 23:
+    case 28:
+        if (m_iTargetDoor == CAR_DOOR_LF)
+            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_JACKED_CAR_PUNCH, 0.0f, 1.0f, NULL, 0, 0, 0);
+        else if (m_iTargetDoor == CAR_DOOR_RF)
+            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_JACKED_CAR_HEAD_BANG, 0.0f, 1.0f, NULL, 0, 0, 0);
+        break;
+    case 1:
+        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_JACKED_CAR_KICK, 0.0f, 1.0f, NULL, 0, 0, 0);
+        break;
+    case 17:
+        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_JACKED_DOZER, 0.0f, 1.0f, NULL, 0, 0, 0);
+        break;
+    }
+    return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT, pPed);
+}
+
+CTask *CTaskComplexCarSlowBeDraggedOutAndStandUp::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}

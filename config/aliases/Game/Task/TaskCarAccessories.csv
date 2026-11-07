@@ -1,5 +1,7 @@
 name,label
 ??0CEventLeaderEnteredCarAsDriver@@QAE@PAVCVehicle@@@Z,CEventLeaderEnteredCarAsDriver__ctor
+??0CTaskComplexGetUpAndStandStill@@QAE@XZ,CTaskComplexGetUpAndStandStill__ctor
+??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
 ??0CTaskSimpleCarDrive@@QAE@PAVCVehicle@@PAVCTaskUtilityLineUpPedWithCar@@_N@Z,_ZN19CTaskSimpleCarDriveC2EP8CVehicleP28CTaskUtilityLineUpPedWithCarb
 ??0CTaskSimpleCarFallOut@@QAE@PAVCVehicle@@HPAVCTaskUtilityLineUpPedWithCar@@@Z,CTask_86EFD0__constructor
 ??0CTaskSimpleCarJumpOut@@QAE@PAVCVehicle@@HPAVCTaskUtilityLineUpPedWithCar@@@Z,CTaskSimpleCarJumpOut__ctor
@@ -12,6 +14,7 @@ name,label
 ??3@YAXPAX@Z,_ZdlPv
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??_7CTaskComplexCarSlowBeDraggedOut@@6B@,_ZTV31CTaskComplexCarSlowBeDraggedOut
+??_7CTaskComplexCarSlowBeDraggedOutAndStandUp@@6B@,__vt__CTask_86EF80
 ??_7CTaskSimpleCarAlign@@6B@,__vt__CTaskSimpleCarAlign
 ??_7CTaskSimpleCarCloseDoorFromInside@@6B@,__vt__CTaskSimpleCarCloseDoorFromInside
 ??_7CTaskSimpleCarCloseDoorFromOutside@@6B@,__vt__CTaskSimpleCarCloseDoorFromOutside
@@ -33,6 +36,7 @@ name,label
 ??_7CTaskSimpleCarWaitToSlowDown@@6B@,__vt__CTask_86ED98
 ??_7CTaskSimplePickUpBike@@6B@,__vt__CTask_86ECE4
 ??_ECTaskComplexCarSlowBeDraggedOut@@UAEPAXI@Z,_ZN31CTaskComplexCarSlowBeDraggedOutD0Ev
+??_ECTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAXI@Z,CTask_86EF80__scalar_destructor
 ??_ECTaskSimpleCarAlign@@UAEPAXI@Z,CTaskSimpleCarAlign__scalar_dtor
 ??_ECTaskSimpleCarCloseDoorFromInside@@UAEPAXI@Z,CTaskSimpleCarCloseDoorFromInside__scalar_dtor
 ??_ECTaskSimpleCarCloseDoorFromOutside@@UAEPAXI@Z,CTaskSimpleCarCloseDoorFromOutside__scalar_dtor
@@ -53,6 +57,7 @@ name,label
 ??_ECTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z,CTask_86EDBC__scalar_destructor
 ??_ECTaskSimpleCarWaitToSlowDown@@UAEPAXI@Z,CTask_86ED98__scalar_destructor
 ??_ECTaskSimplePickUpBike@@UAEPAXI@Z,CTask_86ECE4__scalar_destructor
+?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AddPassenger@CVehicle@@QAE_NPAVCPed@@@Z,sub_6d13a0
 ?AddPassenger@CVehicle@@QAE_NPAVCPed@@E@Z,sub_6d14d0
@@ -62,6 +67,7 @@ name,label
 ?CalculateNewOrientation@CPed@@QAEXXZ,sub_5e52e0
 ?CarHasDoorToOpen@CCarEnterExit@@SA_NABVCVehicle@@H@Z,sub_64edd0
 ?Clone@CTaskComplexCarSlowBeDraggedOut@@UBEPAVCTask@@XZ,_ZNK31CTaskComplexCarSlowBeDraggedOut5CloneEv
+?Clone@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEPAVCTask@@XZ,CTask_86EF80__clone
 ?Clone@CTaskSimpleCarAlign@@UBEPAVCTask@@XZ,_ZNK19CTaskSimpleCarAlign5CloneEv
 ?Clone@CTaskSimpleCarCloseDoorFromInside@@UBEPAVCTask@@XZ,_ZNK33CTaskSimpleCarCloseDoorFromInside5CloneEv
 ?Clone@CTaskSimpleCarCloseDoorFromOutside@@UBEPAVCTask@@XZ,_ZNK34CTaskSimpleCarCloseDoorFromOutside5CloneEv
@@ -86,8 +92,11 @@ name,label
 ?ComputeDoorFlag@CCarEnterExit@@SAHABVCVehicle@@H_N@Z,sub_64e550
 ?ComputeOppositeDoorFlag@CCarEnterExit@@SAHABVCVehicle@@H_N@Z,sub_64e610
 ?ControlSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut14ControlSubTaskEP4CPed
+?ControlSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86EF80__m28
 ?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut18CreateFirstSubTaskEP4CPed
+?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86EF80__m24
 ?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut17CreateNextSubTaskEP4CPed
+?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86EF80__m20
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
 ?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
@@ -95,6 +104,7 @@ name,label
 ?GetPositionToOpenCarDoor@CCarEnterExit@@SA?AVCVector@@ABVCVehicle@@H@Z,sub_64e740
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexCarSlowBeDraggedOut@@UBEHXZ,_ZNK31CTaskComplexCarSlowBeDraggedOut11GetTaskTypeEv
+?GetTaskType@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEHXZ,CTask_86EF80__getId
 ?GetTaskType@CTaskSimpleCarAlign@@UBEHXZ,_ZNK19CTaskSimpleCarAlign11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleCarCloseDoorFromInside@@UBEHXZ,_ZNK33CTaskSimpleCarCloseDoorFromInside11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleCarCloseDoorFromOutside@@UBEHXZ,_ZNK34CTaskSimpleCarCloseDoorFromOutside11GetTaskTypeEv
@@ -123,6 +133,7 @@ name,label
 ?IsPointWithinAnyGarage@CGarages@@SA_NAAVCVector@@@Z,_ZN8CGarages22IsPointWithinAnyGarageER7CVector
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?MakeAbortable@CTaskComplexCarSlowBeDraggedOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EF80__m18
 ?MakeAbortable@CTaskSimpleCarAlign@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarAlign__m18
 ?MakeAbortable@CTaskSimpleCarCloseDoorFromInside@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarCloseDoorFromInside__m18
 ?MakeAbortable@CTaskSimpleCarCloseDoorFromOutside@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarCloseDoorFromOutside__m18
@@ -143,6 +154,7 @@ name,label
 ?MakeAbortable@CTaskSimpleCarWaitForDoorNotToBeInUse@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EDBC__m18
 ?MakeAbortable@CTaskSimpleCarWaitToSlowDown@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86ED98__m18
 ?MakeAbortable@CTaskSimplePickUpBike@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86ECE4__m18
+?PlayerAboutToExitVehicleAsDriver@CAEVehicleAudioEntity@@QAEXXZ,sub_4f5ba0
 ?PositionPedOutOfCollision@CPed@@QAE_NHPAVCVehicle@@_N@Z,sub_5e0820
 ?ProcessPed@CTaskSimpleCarAlign@@UAE_NPAVCPed@@@Z,CTaskSimpleCarAlign__m1C
 ?ProcessPed@CTaskSimpleCarCloseDoorFromInside@@UAE_NPAVCPed@@@Z,CTaskSimpleCarCloseDoorFromInside__m1C
@@ -193,6 +205,7 @@ name,label
 ?SetPedPosition@CTaskSimplePickUpBike@@UAE_NPAVCPed@@@Z,CTask_86ECE4__m20
 ?SetPedPositionInCar@CPed@@QAEXXZ,_ZN4CPed19SetPedPositionInCarEv
 ?SetPedState@CPed@@QAEXW4ePedState@@@Z,_ZN4CPed11SetPedStateE9ePedState
+?SetRadioStation@CPed@@QAEXXZ,sub_5dfd90
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
 ?UpdateStatEnteringVehicle@CPed@@QAEXXZ,nullsub_42
 ?UpdateStatLeavingVehicle@CPed@@QAEXXZ,nullsub_43

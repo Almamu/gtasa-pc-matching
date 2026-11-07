@@ -122,6 +122,14 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 648520,src/Game/Task/TaskCarAccessories.cpp,?CreateTaskUtilityLineUpPedWithCar@CTaskComplexCarSlowBeDraggedOut@@AAEXPAVCPed@@@Z,matching,128,90,842900,32,cc,842900
 6485a0,src/Game/Task/TaskCarAccessories.cpp,?PrepareVehicleForPedExit@CTaskComplexCarSlowBeDraggedOut@@AAEXPAVCPed@@@Z,matching,80,90,,,,
 6485f0,src/Game/Task/TaskCarAccessories.cpp,?PreparePedForVehicleExit@CTaskComplexCarSlowBeDraggedOut@@AAEXPAVCPed@@@Z,matching,48,90,,,,
+648620,src/Game/Task/TaskCarAccessories.cpp,??0CTaskComplexCarSlowBeDraggedOutAndStandUp@@QAE@PAVCVehicle@@H@Z,matching,96,90,842920,32,cc,842920
+648680,src/Game/Task/TaskCarAccessories.cpp,?GetTaskType@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEHXZ,matching,16,90,,,,
+648690,src/Game/Task/TaskCarAccessories.cpp,??1CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE@XZ,matching,96,90,842940,32,cc,842940
+6486f0,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
+648710,src/Game/Task/TaskCarAccessories.cpp,?CreateSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@AAEPAVCTask@@HPAVCPed@@@Z,matching,480,90,842960,80,cc,842960
+6488f0,src/Game/Task/TaskCarAccessories.cpp,?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,288,90,8429b0,32,cc,8429b0
+648a10,src/Game/Task/TaskCarAccessories.cpp,?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,368,90,,,,
+648b80,src/Game/Task/TaskCarAccessories.cpp,?ControlSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 649930,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarAlign@@UBEPAVCTask@@XZ,matching,112,90,842bf0,32,cc,842bf0
 6499a0,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarOpenDoorFromOutside@@UBEPAVCTask@@XZ,matching,112,90,842c10,32,cc,842c10
 649a10,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarOpenLockedDoorFromOutside@@UBEPAVCTask@@XZ,matching,112,90,842c30,32,cc,842c30
@@ -141,6 +149,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64a040,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarSlowBeDraggedOut@@UBEPAVCTask@@XZ,matching,112,90,842df0,32,cc,842df0
 64a0b0,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarSetPedSlowDraggedOut@@UBEPAVCTask@@XZ,matching,112,90,842e10,32,cc,842e10
 64a120,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskComplexCarSlowBeDraggedOut@@UBEPAVCTask@@XZ,matching,112,90,842e30,32,cc,842e30
+64a190,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEPAVCTask@@XZ,matching,112,90,842e50,32,cc,842e50
 64abe0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarAlign@@UAEPAXI@Z,matching,32,90,,,,
 64ac00,src/Game/Task/TaskCarAccessories.cpp,?StartAnim@CTaskSimpleCarAlign@@AAEXPBVCPed@@@Z,matching,224,90,,,,
 64ace0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarOpenDoorFromOutside@@UAEPAXI@Z,matching,32,90,,,,
@@ -189,6 +198,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64c6a0,src/Game/Task/TaskCarAccessories.cpp,?CreateSubTask@CTaskComplexCarSlowBeDraggedOut@@AAEPAVCTask@@H@Z,matching,368,90,8430f0,64,cc,8430f0
 64c810,src/Game/Task/TaskCarAccessories.cpp,?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,matching,160,90,,,,
 64c8b0,src/Game/Task/TaskCarAccessories.cpp,?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
+64c930,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAXI@Z,matching,32,90,,,,
 64d220,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarJumpOut@@UBEPAVCTask@@XZ,matching,112,90,8431b0,32,cc,8431b0
 64d6d0,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarAlign@@UAE_NPAVCPed@@@Z,matching,64,90,,,,
 64d710,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarOpenDoorFromOutside@@UAE_NPAVCPed@@@Z,matching,464,90,,,,
