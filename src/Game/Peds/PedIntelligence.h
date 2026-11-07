@@ -79,6 +79,12 @@ class CPedIntelligence
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
     static const int ms_iStaticCounterStuckCount;
+    void FlushIntelligence();
+    void SetInformRespectedFriends(const float f, const int N)
+    {
+        m_fMaxInformFriendDistance = f;
+        m_iMaxNumFriendsToInform = N;
+    }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
@@ -108,6 +114,10 @@ public:
         return p;
     }
     void SetPedDecisionMakerType(const int iType);
+    void AddTaskSecondaryFacialComplex(CTask *pTask)
+    {
+        m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
+    }
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {

@@ -271,7 +271,7 @@ public:
     eMoveState m_eMoveStateAnim;  // 0x538
     uint8 _pad53c[0x4];  // 0x53c: not declared yet
     float m_nHealth;  // 0x540
-    uint8 _pad544[0x4];  // 0x544: not declared yet
+    float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
     uint8 _pad550[0x8];  // 0x550: not declared yet
@@ -291,14 +291,21 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x3];  // 0x719: not declared yet
+    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootingAccuracy;  // 0x71a
+    uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
-    uint8 _pad720[0x10];  // 0x720: not declared yet
+    uint8 _pad720[0xd];  // 0x720: not declared yet
+    uint8 m_nExtraMeleeCombo;  // 0x72d
+    uint8 m_nExtraMeleeComboFlags;  // 0x72e
+    uint8 _pad72f;  // 0x72f: not declared yet
     class CFire *m_pFire;  // 0x730
     uint8 _pad734[0x1c];  // 0x734: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x37];  // 0x755: not declared yet
+    uint8 _pad755[0x2f];  // 0x755: not declared yet
+    int32 m_nOriginalWeaponAmmo;  // 0x784
+    uint8 _pad788[0x4];  // 0x788: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
@@ -332,6 +339,11 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void ClearAimFlag();
+    void GiveWeaponWhenJoiningGang();
+    void ClearLookFlag();
+    void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
+    void SetPedType(int32 nPedType) { m_nPedType = nPedType; }
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);

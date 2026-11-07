@@ -56,6 +56,12 @@ public:
     AssocGroupId m_MeleeWeaponAnimReferencedExtra;  // 0x4c
     uint8 _pad50[0x34];  // 0x50: not declared yet
     bool m_bPlayerSprintDisabled;  // 0x84
+    uint8 _pad85[0x3];  // 0x85: not declared yet
+    UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
+    UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
+    uint8 _pad8c[0x20];  // 0x8c: not declared yet
+    void AllocateData();
+    void SetInitialState();
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors
@@ -63,7 +69,7 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0xac];  // 0x04: PlayerPedData, not declared here yet
+    CPlayerPedData PlayerPedData;  // 0x04
     CVehicle *pRemoteVehicle;  // 0xb0
     uint8 _pad0b4[0x4];  // 0xb4: not declared yet
     Int32 Score;  // 0xb8

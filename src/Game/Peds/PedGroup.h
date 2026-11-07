@@ -30,6 +30,10 @@ private:
 public:
     void Flush();
     void RemoveMember(const int iSlot);
+    void RemoveMember(CPed *pPed);
+    void AddFollower(CPed *pPed);
+    void SetMaxSeparation(const float f) { m_fMaxSeparation = f; }
+    static const float ms_fPlayerGroupMaxSeparation;
     bool IsFollower(const CPed *pFollower) const;
     int CountMembersExcludingLeader() const;
     void SetLeader(CPed *pLeader);
@@ -68,6 +72,7 @@ public:
     bool AddEvent(CEvent &rEvent);
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
                               const CTask &TaskSecondary, const int iSlot);
+    void SetDefaultTaskAllocatorType(const int iType);
     void ReportAllBarScriptTasksFinished();
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
@@ -85,8 +90,11 @@ public:
 private:
     CPedGroupMembership m_membership;  // 0x08
     CPedGroupIntelligence m_intelligence;  // 0x30
-    uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
+    int8 m_iGroupCreatedBy;  // 0x2d0
+    uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
+    void SetGroupCreatedBy(const int iGroupCreatedBy) { m_iGroupCreatedBy = iGroupCreatedBy; }
+    float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
     void Flush();
