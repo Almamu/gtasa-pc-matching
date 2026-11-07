@@ -40,9 +40,26 @@ public:
     static void FinishAnimCarCloseDoorFromInsideCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleCarCloseDoorFromOutside
+// 0x1c bytes
+class CTaskSimpleCarCloseDoorFromOutside : public CTaskSimple
 {
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    int m_iTargetDoor;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x18
 public:
+    CTaskSimpleCarCloseDoorFromOutside(CVehicle *pTargetVehicle, const int iTargetDoor,
+                                       CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarCloseDoorFromOutside();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskSimpleCarCloseDoorFromOutside(m_pTargetVehicle, m_iTargetDoor, m_pUtility);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void FinishAnimCarCloseDoorFromOutsideCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
@@ -73,16 +90,105 @@ private:
     void StartAnim(const CPed *pPed);
 };
 
-class CTaskSimpleCarGetOut
+// 0x14 bytes
+class CTaskSimpleCarWaitToSlowDown : public CTaskSimple
 {
+    CVehicle *m_pTargetVehicle;  // 0x08
+    int m_iTargetDoor;  // 0x0c
+    int m_iSlowType;  // 0x10
 public:
+    CTaskSimpleCarWaitToSlowDown(CVehicle *pTargetVehicle, const int iSlowType);
+    // m_iSlowType's values (the DWARF's anonymous enum, TaskCarAccessories.h:513)
+    enum
+    {
+        SLOW_ENOUGH_TO_STEP_OR_JUMP,
+        SLOW_ENOUGH_TO_STEP,
+        DONT_WAIT,
+    };
+    virtual ~CTaskSimpleCarWaitToSlowDown();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, m_iSlowType); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
+};
+
+// 0x14 bytes
+class CTaskSimpleCarWaitForDoorNotToBeInUse : public CTaskSimple
+{
+    CVehicle *m_pTargetVehicle;  // 0x08
+    int m_iTargetDoor;  // 0x0c
+    int m_iTargetDoorOpposite;  // 0x10
+public:
+    CTaskSimpleCarWaitForDoorNotToBeInUse(CVehicle *pTargetVehicle, const int iTargetDoor,
+                                          const int iTargetDoorOpposite);
+    virtual ~CTaskSimpleCarWaitForDoorNotToBeInUse();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOpposite);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
+    static void CheckDoorsFreeOfPeds(const CVehicle &vehicle, const int iTargetDoor, bool &bQuit, bool &bWait);
+};
+
+// 0x20 bytes
+class CTaskSimpleCarGetOut : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    bool m_bHasDoorToOpen;  // 0x09
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    bool m_bIsUpsideDown;  // 0x10
+    CVehicle *m_pTargetVehicle;  // 0x14
+    int m_iTargetDoor;  // 0x18
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x1c
+public:
+    CTaskSimpleCarGetOut(CVehicle *pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarGetOut();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleCarGetOut(m_pTargetVehicle, m_iTargetDoor, m_pUtility); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_GET_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void FinishAnimCarGetOutCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleCarJumpOut
+// 0x24 bytes
+class CTaskSimpleCarJumpOut : public CTaskSimple
 {
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    float m_fStartCarSpeed;  // 0x14
+    int m_iTargetDoor;  // 0x18
+    uint8 m_nDoorFlagsToClear;  // 0x1c
+    uint8 m_nNumGettingInToClear;  // 0x1d
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x20
 public:
+    CTaskSimpleCarJumpOut(CVehicle *pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarJumpOut();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleCarJumpOut(m_pTargetVehicle, m_iTargetDoor, m_pUtility); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_JUMP_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void FinishAnimCarJumpOutCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x10 bytes
+class CTaskSimpleCarForcePedOut : public CTaskSimple
+{
+    CVehicle *m_pTargetVehicle;  // 0x08
+    int m_iTargetDoor;  // 0x0c
+public:
+    CTaskSimpleCarForcePedOut(CVehicle *pTargetVehicle, const int iTargetDoor);
+    virtual ~CTaskSimpleCarForcePedOut();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_iTargetDoor); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_FORCE_PED_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
 };
 
 class CTaskSimpleCarSlowDragPedOut
@@ -95,6 +201,27 @@ class CTaskSimpleCarSlowBeDraggedOut
 {
 public:
     static void FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x1c bytes
+class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    int m_iTargetDoor;  // 0x10
+    bool m_bDraggedBySelf;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pTaskUtilityLineUpPedWithCar;  // 0x18
+public:
+    CTaskComplexCarSlowBeDraggedOut(CVehicle *pTargetVehicle, const int iTargetDoor, const bool bDraggedBySelf);
+    virtual ~CTaskComplexCarSlowBeDraggedOut();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_iTargetDoor, m_bDraggedBySelf);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 };
 
 class CTaskSimpleBikeJacked

@@ -265,6 +265,8 @@ public:
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
+    // PC's CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores it without SetPedState
+    friend class CTaskComplexLeaveCarAndDie;
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
@@ -369,6 +371,7 @@ public:
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
     bool IsAlive() const;
+    void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);

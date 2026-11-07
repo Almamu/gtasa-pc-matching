@@ -377,6 +377,7 @@ public:
     bool ShufflePassengersToMakeSpace();
     void ExtinguishCarFire();
     void UpdatePassengerList();
+    void SetGettingOutFlags(uint8 nGettingOut);
     void ClearGettingOutFlags(uint8 nGettingOut);
     void RemovePassenger(CPed *pPed);
     void RemoveDriver(bool bDontTurnOffEngine);

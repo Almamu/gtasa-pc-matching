@@ -4,6 +4,8 @@
 #include "Task.h"
 #include "TaskTypes.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Weapons/WeaponInfo.h"
 #include "Task.h"
 #include "TaskTimer.h"
 #include "../Core/dma.h"
@@ -13,6 +15,7 @@ class CEntity;
 class CEvent;
 class CPed;
 class CTask;
+class CVehicle;
 class IKChain_c;
 
 class CTaskSimpleNone : public CTaskSimple
@@ -105,10 +108,90 @@ public:
     bool AddTask(CTask *pTask);
 };
 
-class CTaskSimpleDie
+class CTaskSimpleDie : public CTaskSimple
+{
+protected:
+    AssocGroupId m_animGroup;
+    AnimationId m_animID;
+private:
+    CAnimBlendHierarchy *m_pAnimHierarchy;
+    int32 m_flags;
+    float m_fBlendDelta;
+    float m_fAnimSpeed;
+    uint8 m_bIsFinished : 1;
+    uint8 m_bSentDeathEvent : 1;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    CTaskSimpleDie(const char *, const char *, const int32, const float, const float);
+    virtual ~CTaskSimpleDie();
+    virtual CTask *Clone() const
+    {
+        if (m_pAnimHierarchy)
+            return new CTaskSimpleDie(m_pAnimHierarchy, m_flags, m_fBlendDelta, m_fAnimSpeed);
+        else
+            return new CTaskSimpleDie(m_animGroup, m_animID, m_fBlendDelta, m_fAnimSpeed);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DIE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    static void FinishAnimDieCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskSimpleDie(const AssocGroupId, const AnimationId, const float, const float);
+    CTaskSimpleDie(CAnimBlendHierarchy *, const int32, const float, const float);
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskSimpleDrown : public CTaskSimpleDie
+{
+    bool m_bFirstTime;
+public:
+    virtual ~CTaskSimpleDrown();
+    virtual CTask *Clone() const { return new CTaskSimpleDrown(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DROWN; }
+    virtual bool ProcessPed(CPed *pPed);
+    CTaskSimpleDrown();
+};
+
+class CTaskSimpleDieInCar : public CTaskSimpleDie
 {
 public:
-    static void FinishAnimDieCB(CAnimBlendAssociation *pAnim, void *pData);
+    virtual ~CTaskSimpleDieInCar();
+    virtual CTask *Clone() const { return new CTaskSimpleDieInCar(m_animGroup, m_animID); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DIE_IN_CAR; }
+    virtual bool ProcessPed(CPed *pPed);
+    CTaskSimpleDieInCar(const AssocGroupId, const AnimationId);
+};
+
+class CTaskComplexDieInCar : public CTaskComplex
+{
+    eWeaponType m_eMeansOfDeath;
+    CTaskTimer m_pauseTimer;
+public:
+    virtual ~CTaskComplexDieInCar();
+    virtual CTask *Clone() const { return new CTaskComplexDieInCar(m_eMeansOfDeath); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_DIE_IN_CAR; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        return false;
+    }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTaskComplexDieInCar(const eWeaponType);
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+    void PreparePedVehicleForPedDeath(CVehicle *pVehicle) const;
+};
+
+class CTaskSimpleDrownInCar : public CTaskSimple
+{
+public:
+    virtual ~CTaskSimpleDrownInCar();
+    virtual CTask *Clone() const { return new CTaskSimpleDrownInCar(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DROWN_IN_CAR; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual bool ProcessPed(CPed *pPed);
+    CTaskSimpleDrownInCar();
 };
 
 class CTaskSimpleSitDown
