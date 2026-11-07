@@ -30,6 +30,7 @@ name,label
 ?PS2Sprite@CFont@@1PAVCSprite2d@@A,_ZN5CFont9PS2SpriteE
 ?PS2Symbol@CFont@@1EA,_ZN5CFont9PS2SymbolE
 ?ProcessCurrentString@CFont@@SAFEMMPAD@Z,_ZN5CFont20ProcessCurrentStringEhffPt
+?RenderFontBuffer@CFont@@SAXXZ,_ZN5CFont16RenderFontBufferEv
 ?RenderState@CFont@@2UCFontRenderState@@A,unk_c71aa0
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
 ?Size@CFont@@1PAVCFontSize@@A,_ZN5CFont4SizeE
@@ -45,3 +46,5 @@ __real@42000000,unk_85950c
 __real@437f0000,sniperZoomValue
 _foreign_table,unk_8d5b98 + 64
 _sscanf,sscanf
+?PrintChar@CFont@@SAXMME@Z,_ZN5CFont9PrintCharEffs
+??4CRGBA@@QAEAAV0@ABV0@@Z,_ZN5CRGBAaSERKS_
