@@ -39,7 +39,7 @@ public _ZN6CPools13ms_pEventPoolE
 public _ZN6CPools18ms_pPointRoutePoolE
 public _ZN6CPools19ms_pPatrolRoutePoolE
 public _ZN6CPools17ms_pNodeRoutePoolE
-public _TaskAllocatorPool
+public _ZN6CPools21ms_pTaskAllocatorPoolE
 public _ZN6CPools23ms_pPedIntelligencePoolE
 public _ZN6CPools20ms_pPedAttractorPoolE
 public unk_b744c8
@@ -433,7 +433,7 @@ _ZN6CPools19ms_pPatrolRoutePoolE:
 db 4 dup (?)
 _ZN6CPools17ms_pNodeRoutePoolE:
 db 4 dup (?)
-_TaskAllocatorPool:
+_ZN6CPools21ms_pTaskAllocatorPoolE:
 db 4 dup (?)
 _ZN6CPools23ms_pPedIntelligencePoolE:
 db 4 dup (?)

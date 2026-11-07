@@ -14,6 +14,7 @@ name,label
 ?GetSectorOutOfLine@CWorld@@SAPAVCSector@@HH@Z,sub_407260
 ?InfraredVisionSetLightsForDefaultObjects@CPostEffects@@SAXXZ,_ZN12CPostEffects40InfraredVisionSetLightsForDefaultObjectsEv
 ?InitAlphaAtomicList@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins19InitAlphaAtomicListEv
+?InitAlphaEntityList@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins19InitAlphaEntityListEv
 ?InsertEntityIntoSortedList@CVisibilityPlugins@@SAEPAVCEntity@@M@Z,_ZN18CVisibilityPlugins26InsertEntityIntoSortedListEP7CEntityf
 ?InsertEntityIntoUnderwaterList@CVisibilityPlugins@@SAEPAVCEntity@@M@Z,sub_733d90
 ?IsEntityOccluded@CEntity@@QAE_NXZ,_ZN7CEntity16IsEntityOccludedEv
@@ -53,6 +54,7 @@ name,label
 ?m_pFirstPersonVehicle@CRenderer@@1PAVCEntity@@A,a1
 ?ms_aInVisibleEntityPtrs@CRenderer@@1PAPAVCEntity@@A,_ZN9CRenderer23ms_aInVisibleEntityPtrsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aVisibleEntityPtrs@CRenderer@@1PAPAVCEntity@@A,_ZN9CRenderer21ms_aVisibleEntityPtrsE
 ?ms_aVisibleLodPtrs@CRenderer@@1PAPAVCEntity@@A,_ZN9CRenderer18ms_aVisibleLodPtrsE
@@ -76,7 +78,11 @@ name,label
 ?ms_vecCameraPosition@CRenderer@@2VCVector@@A,_ZN9CRenderer20ms_vecCameraPositionE
 _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
+__local_src_Game_Core_Renderer_?$S3@?1??ScanWorld@CRenderer@@KAXXZ@4IA,unk_b76894
+__local_src_Game_Core_Renderer_?oldCameraPosn@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b76888
+__local_src_Game_Core_Renderer_?oldCameraView@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b7687c
 __local_src_Game_Core_Renderer__gStreamingFlags,unk_b745c4
+__local_src_Game_Core_Renderer__gbCameraStill,unk_b745c8
 __local_src_Game_Core_Renderer__gfLodZShift,unk_8cd814
 __local_src_Game_Core_Renderer__gfLowLodScaleMax,unk_8cd810
 __local_src_Game_Core_Renderer__gfLowLodScaleMaxHeight,unk_8cd80c
@@ -99,9 +105,4 @@ __real@43160000,fTrainPlaneLODDistance
 __real@43340000,unk_85a994
 __real@43960000,unk_858fd8
 __real@461c4000,unk_859aa4
-__local_src_Game_Core_Renderer_?oldCameraPosn@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b76888
-__local_src_Game_Core_Renderer_?oldCameraView@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,unk_b7687c
-?InitAlphaEntityList@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins19InitAlphaEntityListEv
-__local_src_Game_Core_Renderer_?$S3@?1??ScanWorld@CRenderer@@KAXXZ@4IA,unk_b76894
-__local_src_Game_Core_Renderer__gbCameraStill,unk_b745c8
-?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
+__real@479c4000,unk_863e14

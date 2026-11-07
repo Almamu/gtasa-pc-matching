@@ -16,7 +16,7 @@ extern _eh_handler_65d780:near
 extern dummy_5FFEE0:near
 extern fZero:byte
 extern sub_65d2e0:near
-public CTaskComplexFleeAnyMeans__m28
+public _ZN24CTaskComplexFleeAnyMeans14ControlSubTaskEP4CPed
 public loc_65d7c9
 public loc_65d80a
 public loc_65d81a
@@ -35,7 +35,7 @@ public loc_65da38
 public loc_65da52
 public loc_65da55
 .text segment byte public use32 'CODE'
-CTaskComplexFleeAnyMeans__m28:
+_ZN24CTaskComplexFleeAnyMeans14ControlSubTaskEP4CPed:
 push -1
 push offset _eh_handler_65d780
 mov eax, dword ptr fs:[0]

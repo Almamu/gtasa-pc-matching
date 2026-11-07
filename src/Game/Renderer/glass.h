@@ -50,12 +50,12 @@ public:
                                        CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
                                        bool bShattered, bool bExplosion, Int32 NumberMultiplier, bool bArgWindScreen);
     static void AskForObjectToBeRenderedInGlass(CEntity *pEntity);
+    static bool GlassObjectKeepsOwnModel(CEntity *pEntity);
     static UInt8 CalcAlphaWithNormal(CVector *pNormal);
     static void RenderHiLightPolys();
     static void RenderShatteredPolys();
     static void RenderReflectionPolys();
     static bool IsObjectGlass(CEntity *pEntity);
-    static bool GlassObjectKeepsOwnModel(CEntity *pEntity);
     static void WindowRespondsToCollision(CEntity *pEntity, float ImpulsMagnitude, CVector OtherGuysSpeed,
                                           CVector CollisionCoors, bool bExplosion);
     static void WindowRespondsToSoftCollision(CEntity *pEntity, float ImpulsMagnitude);

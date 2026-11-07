@@ -10,12 +10,12 @@ extern _rand:near
 extern fOne:byte
 extern fZero:byte
 extern unk_85a7d0:byte
-public _85A848__m8
+public _ZN13FxInfoNoise_c8GetValueEffffhPv
 public loc_4a5314
 public loc_4a5320
 public loc_4a5427
 .text segment byte public use32 'CODE'
-_85A848__m8:
+_ZN13FxInfoNoise_c8GetValueEffffhPv:
 mov al, byte ptr [ecx + 6]
 sub esp, 04Ch
 test al, al

@@ -9,11 +9,13 @@ extern _ZNK4CPed7IsAliveEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern unk_858c58:byte
 public CEventPotentialWalkIntoObject__m14
+public _ZNK29CEventPotentialWalkIntoObject10AffectsPedEv
 public loc_4b4a1f
 public loc_4b4a35
 public loc_4b4a3c
 .text segment byte public use32 'CODE'
 CEventPotentialWalkIntoObject__m14:
+_ZNK29CEventPotentialWalkIntoObject10AffectsPedEv:
 push esi
 mov esi, dword ptr [esp + 8]
 push edi

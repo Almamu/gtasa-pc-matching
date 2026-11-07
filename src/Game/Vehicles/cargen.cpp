@@ -146,7 +146,7 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     SetY(iy);
     SetZ(iz);
 
-    rot = (UInt8)(new_rot * (256.0f / 360.0f));
+    rot = (UInt8)(new_rot * 0.71111107f); // 256 / 360, a bit under what cl folds that to: only this value is in the binary
 
     VisibleModel = visible_model;
     if (remap1_for_car != -1)

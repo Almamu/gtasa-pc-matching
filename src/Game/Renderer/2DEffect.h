@@ -9,6 +9,8 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
+#define QT_TRIGGER_SCRIPT 5
+
 enum e2dEffectType
 {
     ET_LIGHT,

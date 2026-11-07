@@ -99,4 +99,3 @@ _mod_HandlingManager,mod_HandlingManager
 _sscanf,sscanf
 _strncmp,strncmp
 _strncpy,strncpy
-?PlaySoundA@CAEAudioHardware@@QAEXFGGGFFM@Z,sub_4d86b0

@@ -18,6 +18,7 @@ extern sub_5f7f40:near
 extern sub_6d1bd0:near
 extern unk_858cb4:byte
 public CEventGunShot__m14
+public _ZNK13CEventGunShot10AffectsPedEv
 public loc_4b2ce8
 public loc_4b2d0a
 public loc_4b2d3d
@@ -36,6 +37,7 @@ public loc_4b2eca
 public loc_4b2ed5
 .text segment byte public use32 'CODE'
 CEventGunShot__m14:
+_ZNK13CEventGunShot10AffectsPedEv:
 sub esp, 0Ch
 push ebx
 mov ebx, ecx

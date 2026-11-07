@@ -40,6 +40,111 @@ Int32 CReferences::ListSize(CReference *pListHead)
     return Size;
 }
 
+#ifdef NONMATCHING
+// Differs only in where ebx, esi and edi are saved: the original pushes them after the jne for an empty list that isn't
+// NULL, so that the jump skips the block, and this pushes them before it
+void CEntity::RegisterReference(CEntity **ppAddress)
+{
+    if (GetIsTypeBuilding() && !m_nFlags.bIsTempBuilding && !m_nFlags.bIsProcObject && !m_iplIndex)
+        return;
+
+    CReference *pRef, *pNewRef;
+
+    pRef = pReferences;
+    while (pRef)
+    {
+        if (pRef->ppReferenceAddress == (void **)ppAddress)
+            return;
+        pRef = pRef->pNext;
+    }
+
+    if (!CReferences::pEmptyList)
+    {
+        CEntity *pEntity;
+
+        {
+            CPedPool &pedPool = CPools::GetPedPool();
+            int32 i = pedPool.GetSize();
+            while (i--)
+            {
+                pEntity = pedPool.GetSlot(i);
+                if (pEntity)
+                {
+                    pEntity->PruneReferences();
+                    if (CReferences::pEmptyList)
+                        break;
+                }
+            }
+        }
+
+        if (!CReferences::pEmptyList)
+        {
+            CVehiclePool &vehiclePool = CPools::GetVehiclePool();
+            int32 i = vehiclePool.GetSize();
+            while (i--)
+            {
+                pEntity = vehiclePool.GetSlot(i);
+                if (pEntity)
+                {
+                    pEntity->PruneReferences();
+                    if (CReferences::pEmptyList)
+                        break;
+                }
+            }
+        }
+
+        if (!CReferences::pEmptyList)
+        {
+            CObjectPool &objectPool = CPools::GetObjectPool();
+            int32 i = objectPool.GetSize();
+            while (i--)
+            {
+                pEntity = objectPool.GetSlot(i);
+                if (pEntity)
+                {
+                    pEntity->PruneReferences();
+                    if (CReferences::pEmptyList)
+                        break;
+                }
+            }
+        }
+    }
+
+    if (CReferences::pEmptyList)
+    {
+        pNewRef = CReferences::pEmptyList;
+        CReferences::pEmptyList = pNewRef->pNext;
+        pNewRef->pNext = pReferences;
+        pReferences = pNewRef;
+        pNewRef->ppReferenceAddress = (void **)ppAddress;
+    }
+}
+#endif
+
+void CEntity::CleanUpOldReference(CEntity **ppAddress)
+{
+    if (pReferences)
+    {
+        CReference *pRef, **ppOldRef;
+
+        ppOldRef = &pReferences;
+        pRef = pReferences;
+        while (pRef)
+        {
+            if (pRef->ppReferenceAddress == (void **)ppAddress)
+            {
+                *ppOldRef = pRef->pNext;
+                pRef->pNext = CReferences::pEmptyList;
+                CReferences::pEmptyList = pRef;
+                pRef->ppReferenceAddress = NULL;
+                return;
+            }
+            ppOldRef = &pRef->pNext;
+            pRef = pRef->pNext;
+        }
+    }
+}
+
 void CEntity::ResolveReferences()
 {
     CReference *pRef;

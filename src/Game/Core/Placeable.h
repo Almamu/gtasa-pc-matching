@@ -16,7 +16,12 @@ public:
     {
         m_heading = CMaths::ATan2(-m.xy, m.yy);
     }
-    CSimpleTransform() {}
+    // zeroes: the original's copy in CEntity::GetIsBoundingBoxOnScreen clears all 16 bytes
+    CSimpleTransform()
+        : m_translate(0.0f, 0.0f, 0.0f),
+          m_heading(0.0f)
+    {
+    }
     const CVector &GetTranslate() const { return m_translate; }
     void SetTranslate(float x, float y, float z)
     {
@@ -50,6 +55,7 @@ public:
     CSimpleTransform m_transform;  // 0x04
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
+    bool HasFullTransform() const { return m_pMat != NULL; }
     const CVector &GetPosition() const { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     Bool8 IsWithinArea(float x1, float y1, float x2, float y2) const;
@@ -117,6 +123,16 @@ public:
             result = *m_pMat * vec;
         else
             TransformPoint(result, m_transform, vec);
+    }
+    // the other's body written out: the original's copies record the local v, not the two-argument one
+    RwV3d TransformIntoWorldSpace(const RwV3d &vec) const
+    {
+        RwV3d v;
+        if (m_pMat)
+            v = *m_pMat * vec;
+        else
+            TransformPoint(v, m_transform, vec);
+        return v;
     }
     virtual ~CPlaceable();  // vtable 0
     void SetMatrix(const CMatrix &mat);

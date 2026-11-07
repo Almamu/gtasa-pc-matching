@@ -354,7 +354,7 @@ extern _85A830__m8:near
 extern _85A830__scalar_destructor:near
 extern _85A83C__m8:near
 extern _85A83C__scalar_destructor:near
-extern _85A848__m8:near
+extern _ZN13FxInfoNoise_c8GetValueEffffhPv:near
 extern _85A848__scalar_destructor:near
 extern _85A854__m8:near
 extern _85A854__scalar_destructor:near
@@ -367,13 +367,13 @@ extern _85A878__m4:near
 extern _85A878__m8:near
 extern _85A878__scalar_destructor:near
 extern _85A884__m4:near
-extern _85A884__m8:near
+extern _ZN21FxInfoGroundCollide_c8GetValueEffffhPv:near
 extern _85A884__scalar_destructor:near
 extern _85A890__m4:near
 extern _85A890__m8:near
 extern _85A890__scalar_destructor:near
 extern _85A89C__m4:near
-extern _85A89C__m8:near
+extern _ZN14FxInfoJitter_c8GetValueEffffhPv:near
 extern _85A89C__scalar_destructor:near
 extern _85A8A8__m4:near
 extern _85A8A8__m8:near
@@ -5013,7 +5013,7 @@ dd offset _85A83C__m8
 _vmt_85A848:
 dd offset _85A848__scalar_destructor
 dd offset dummy_4A52E0
-dd offset _85A848__m8
+dd offset _ZN13FxInfoNoise_c8GetValueEffffhPv
 _vmt_85A854:
 dd offset _85A854__scalar_destructor
 dd offset dummy_4A54C0
@@ -5033,7 +5033,7 @@ dd offset _85A878__m8
 _vmt_85A884:
 dd offset _85A884__scalar_destructor
 dd offset _85A884__m4
-dd offset _85A884__m8
+dd offset _ZN21FxInfoGroundCollide_c8GetValueEffffhPv
 _vmt_85A890:
 dd offset _85A890__scalar_destructor
 dd offset _85A890__m4
@@ -5041,7 +5041,7 @@ dd offset _85A890__m8
 _vmt_85A89C:
 dd offset _85A89C__scalar_destructor
 dd offset _85A89C__m4
-dd offset _85A89C__m8
+dd offset _ZN14FxInfoJitter_c8GetValueEffffhPv
 _vmt_85A8A8:
 dd offset _85A8A8__scalar_destructor
 dd offset _85A8A8__m4

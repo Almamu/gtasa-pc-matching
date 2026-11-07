@@ -1,0 +1,14 @@
+label,base,offset
+__rwCPUHave3DNow,__placed_f80dd00,0
+__rwCPUHaveMMX,__placed_f80dbe0,0
+__rwCPUHaveSSE,__placed_f80dc40,0
+__rwCPUHaveSSE2,__placed_f80dca0,0
+loc_80dc06,__placed_f80dbe0,38
+loc_80dc30,__placed_f80dbe0,80
+loc_80dc66,__placed_f80dc40,38
+loc_80dc95,__placed_f80dc40,85
+loc_80dcc6,__placed_f80dca0,38
+loc_80dcf0,__placed_f80dca0,80
+loc_80dd27,__placed_f80dd00,39
+loc_80dd4e,__placed_f80dd00,78
+loc_80dd7a,__placed_f80dd00,122

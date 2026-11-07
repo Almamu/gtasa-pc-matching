@@ -5,9 +5,11 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN13CEventHandler16IsTemporaryEventERK6CEvent:near
 public CEventPotentialWalkIntoPed__m2C
+public _ZNK26CEventPotentialWalkIntoPed17TakesPriorityOverEv
 public loc_4ae96c
 .text segment byte public use32 'CODE'
 CEventPotentialWalkIntoPed__m2C:
+_ZNK26CEventPotentialWalkIntoPed17TakesPriorityOverEv:
 push esi
 push edi
 mov edi, dword ptr [esp + 0Ch]

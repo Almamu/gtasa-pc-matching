@@ -97,6 +97,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    int GetMoveState() const { return m_iMoveState; }
     // out of line in the original (sub_46fe60)
     void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
@@ -132,23 +134,27 @@ public:
     void SetStartNode(const CNodeAddress &startNode) { m_startNode = startNode; }
 };
 
-// 0x28 bytes: CTaskComplexSeekEntity::CreateSubTask allocates it
-class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
+class CEntity;
+
+class CTaskComplexGoToPointAiming : public CTaskComplex
 {
-    CEntity *m_pEntity;
-    bool m_bFacingEntity;
-    CVector m_vTarget;
-    float m_fHeadingChangeRateFrac;
-    float m_fHeadingTolerance;
+    uint8 _pad0c[0x38 - 0xc];
 public:
-    CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
-    CTaskComplexTurnToFaceEntityOrCoord(const CVector &, const float, const float);
-    virtual ~CTaskComplexTurnToFaceEntityOrCoord();
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+    CTaskComplexGoToPointAiming(const int, const CVector &, CEntity *, CVector, const float, const float);
+    virtual ~CTaskComplexGoToPointAiming();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming
+{
+public:
+    CTaskComplexGoToPointShooting(const int, const CVector &, CEntity *, CVector, const float, const float);
 };
 
 class CTaskComplexWander : public CTaskComplex
@@ -169,9 +175,12 @@ private:
     uint8 m_bAllNodesBlocked : 1;
 public:
     CTaskComplexWander(const int, const UINT8, const bool, float);
+    void SetDir(const int iDir);
+    void ContinueFrom(const CTaskComplexWander &taskWander);
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     virtual ~CTaskComplexWander();
     virtual CTask *Clone() const = 0;
-    virtual int GetTaskType() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WANDER; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -183,10 +192,46 @@ protected:
                                  uint8 &iNewDir);
 };
 
+class CTaskComplexWanderMedic : public CTaskComplexWander
+{
+public:
+    CTaskComplexWanderMedic(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true)
+        : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius)
+    {
+    }
+    virtual ~CTaskComplexWanderMedic() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderMedic(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return 2; }
+    virtual void ScanForStuff(CPed *pPed) {}
+};
+
+// 0x28 bytes
+class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex
+{
+    CEntity *m_pEntity;
+    bool m_bFacingEntity;
+    CVector m_vTarget;
+    float m_fHeadingChangeRateFrac;
+    float m_fHeadingTolerance;
+public:
+    CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
+    virtual ~CTaskComplexTurnToFaceEntityOrCoord();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CTaskComplexWanderStandard : public CTaskComplex
 {
     uint8 _pad0c[0x2c];
 public:
+    static const int ms_iScanFreeTime;
+    void SetNextScanTime(int32 time);
     CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
     virtual ~CTaskComplexWanderStandard();
     virtual CTask *Clone() const;
