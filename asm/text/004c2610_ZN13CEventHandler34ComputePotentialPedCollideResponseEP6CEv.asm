@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CTaskComplexMoveAvoidOtherPedWhileWandering__ctor:near
+extern _ZN39CTaskComplexAvoidOtherPedWhileWanderingC2EP4CPedRK7CVectori:near
 extern CVector__MagnitudeSqr:near
 extern CVector__Sub:near
 extern CheckTaskGoToPOINT:near
@@ -189,7 +189,7 @@ push edx
 push esi
 push ebp
 mov ecx, eax
-call near ptr CTaskComplexMoveAvoidOtherPedWhileWandering__ctor
+call near ptr _ZN39CTaskComplexAvoidOtherPedWhileWanderingC2EP4CPedRK7CVectori
 jmp short loc_4c280a
 loc_4c2808:
 xor eax, eax
