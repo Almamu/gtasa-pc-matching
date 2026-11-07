@@ -17,3 +17,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 57e4d0,src/Game/FrontEnd/Frontend_PC.cpp,?CheckRedefineControlInput@CMenuManager@@QAEEXZ,matching,528,90,,,,
 57e6e0,src/Game/FrontEnd/Frontend_PC.cpp,?DrawControllerBound@CMenuManager@@QAEXG_N@Z,matching,2160,90,,,,
 57f300,src/Game/FrontEnd/Frontend_PC.cpp,?DrawControllerSetupScreen@CMenuManager@@QAEXXZ,matching,2672,90,,,,
+57fd70,src/Game/FrontEnd/Frontend_PC.cpp,?UserInput@CMenuManager@@QAEXXZ,matching,2528,90,,,,

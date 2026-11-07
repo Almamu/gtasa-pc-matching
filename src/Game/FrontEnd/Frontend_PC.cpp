@@ -1969,3 +1969,307 @@ void CMenuManager::DrawControllerSetupScreen()
     CFont::SetColor(CRGBA(74, 90, 107, 255));
     CFont::PrintString(StretchX(33.0f), RsGlobal.screenHeight - StretchY(38.0f), TheText.Get("FEDS_TB"));
 }
+
+void CMenuManager::UserInput()
+{
+    if (DisplayWarningScreenForUserTrackScanning || DisplayWarningScreenForUnboundControls)
+        return;
+
+    Int8 LeftRight;
+    bool8 GoDownMenu, GoUpMenu, EnterMenuOption, GoBackOneMenu;
+
+    GoDownMenu = GoUpMenu = EnterMenuOption = GoBackOneMenu = false;
+
+    if (!DisplayTheMouse && oldMousePosX && oldMousePosY)
+    {
+        if (oldMousePosX != MousePosX || oldMousePosY != MousePosY)
+            DisplayTheMouse = true;
+    }
+
+    static Int8 oldOption = -99;
+    static Int8 oldMouseOption = -99;
+
+    oldOption = CurrentOption;
+
+    for (Int8 OptionLoop = 0; OptionLoop < 12; OptionLoop++)
+    {
+        // an option the mouse can pick: not MENUOPT_NONE or a MENU_SUBTITLE
+        if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE &&
+            aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE)
+        {
+            Int32 text_size = CFont::GetStringWidth(
+                TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true, false);
+
+            if (MousePosY > StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
+                MousePosY < StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + 26))
+            {
+                static Int32 oldScreen = CurrentScreen;
+
+                oldMouseOption = CurrentMouseOption;
+                CurrentMouseOption = OptionLoop;
+
+                if (oldMousePosX && oldMousePosY && (oldMousePosX != MousePosX || oldMousePosY != MousePosY))
+                {
+                    CurrentOption = OptionLoop;
+                    DisplayTheMouse = true;
+                }
+
+                switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction)
+                {
+                case MENUOPT_SLIDER_BRIGHTNESS:
+                case MENUOPT_SLIDER_MUSICVOLUME:
+                case MENUOPT_SLIDER_SFXVOLUME:
+                case MENUOPT_SLIDER_LOD:
+                case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+                    break;
+                default:
+                    MouseInBounds = STANDARD_MENU_ITEM;
+                    break;
+                }
+                break;
+            }
+            else if (DisplayTheMouse)
+            {
+                CurrentMouseOption = oldOption;
+                CurrentOption = oldOption;
+            }
+        }
+    }
+
+    if (DisplayTheMouse && oldOption != CurrentOption)
+    {
+        if (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENU_SUBTITLE)
+        {
+            CurrentOption++;
+            CurrentMouseOption++;
+        }
+
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
+    }
+
+    oldMousePosX = MousePosX;
+    oldMousePosY = MousePosY;
+
+    MousePosX = WinMousePosX;
+    MousePosY = WinMousePosY;
+
+    if (MousePosX < 0)
+        MousePosX = 0;
+    if (MousePosX > RsGlobal.screenWidth)
+        MousePosX = RsGlobal.screenWidth;
+    if (MousePosY < 0)
+        MousePosY = 0;
+    if (MousePosY > RsGlobal.screenHeight)
+        MousePosY = RsGlobal.screenHeight;
+
+    LeftRight = 0;
+
+    if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
+    {
+        if (!DisplayWarningScreenForUnboundControls)
+            RedefineScreenUserInput(&EnterMenuOption, &GoBackOneMenu);
+    }
+    else
+    {
+        if (GetNumberOfMenuOptions() > 1)
+        {
+            AdditionalOptionInput(&GoUpMenu, &GoDownMenu);
+
+            if (CheckFrontEndDownInput())
+            {
+                DisplayTheMouse = false;
+                GoDownMenu = true;
+            }
+            else if (CheckFrontEndUpInput())
+            {
+                DisplayTheMouse = false;
+                GoUpMenu = true;
+            }
+        }
+
+        if (CurrentOption == 0 && CurrentScreen == SCR_PAUSEMENU)
+        {
+            if ((CPad::GetPad(0)->GetReturnJustUp() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustUp())
+            {
+                DisplayTheMouse = false;
+                EnterMenuOption = true;
+            }
+        }
+        else
+        {
+            if ((CPad::GetPad(0)->GetReturnJustDown() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
+            {
+                DisplayTheMouse = false;
+                EnterMenuOption = true;
+            }
+        }
+
+        if (CPad::GetPad(0)->GetLeftMouseButtonJustUp())
+        {
+            switch (MouseInBounds)
+            {
+            case STANDARD_MENU_ITEM:
+                if (CurrentScreen == SCR_MAP)
+                {
+                    if (MousePosY > StretchY(388.0f))
+                        EnterMenuOption = true;
+                }
+                else if (DisplayTheMouse)
+                    EnterMenuOption = true;
+                break;
+            }
+        }
+
+        if (CPad::GetPad(0)->GetLeftMouseButtonOn())
+        {
+            switch (MouseInBounds)
+            {
+            case BRIGHTNESS_UP_MENU_ITEM:
+            case LOD_UP_MENU_ITEM:
+            case MUSVOL_UP_MENU_ITEM:
+            case SFXVOL_UP_MENU_ITEM:
+            case MS_SPD_UP_MENU_ITEM:
+                CheckSliderMovement(1);
+                break;
+            case BRIGHTNESS_DN_MENU_ITEM:
+            case LOD_DN_MENU_ITEM:
+            case MUSVOL_DN_MENU_ITEM:
+            case SFXVOL_DN_MENU_ITEM:
+            case MS_SPD_DN_MENU_ITEM:
+                CheckSliderMovement(-1);
+                break;
+            }
+        }
+
+        if (CPad::GetPad(0)->GetLeftMouseButtonJustDown() || CPad::GetPad(0)->GetLeftArrowJustDown() ||
+            CPad::GetPad(0)->GetRightArrowJustDown() || CPad::GetPad(0)->DPadLeftJustDown() ||
+            CPad::GetPad(0)->DPadRightJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() ||
+            CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetMouseWheelForwardJustDown() ||
+            CPad::GetPad(0)->GetMouseWheelBackwardJustDown())
+        {
+            switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+            {
+            case MENUOPT_SLIDER_SFXVOLUME:
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_NOISE_TEST, 0.0f, 1.0f);
+                break;
+            case MENUOPT_SLIDER_BRIGHTNESS:
+            case MENUOPT_SLIDER_MUSICVOLUME:
+            case MENUOPT_SLIDER_LOD:
+            case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+                break;
+            }
+        }
+
+        if (CPad::GetPad(0)->ButtonTriangleJustDown() || CPad::GetPad(0)->GetEscapeJustDown())
+        {
+            if (CurrentScreen != SCR_MAINMENU && CurrentScreen != SCR_PAUSEMENU && CurrentScreen != SCR_SAVEGAMELIST &&
+                CurrentScreen != SCR_SAVE_AND_CHEAT_SCR && CurrentScreen != SCR_SAVE_WARNING_SCR &&
+                CurrentScreen != SCR_DELETE_WARNING && CurrentScreen != SCR_QUITTING_TO_OS)
+            {
+                DisplayTheMouse = false;
+                GoBackOneMenu = true;
+            }
+        }
+
+        if (GoDownMenu || GoUpMenu || EnterMenuOption)
+            GoBackOneMenu = false;
+    }
+
+    // the original calls GetPad(0) twice for the walk input, as calling the static GetPad through a pad does
+    if (CPad::GetPad(0)->GetLeftArrow() || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 ||
+        CPad::GetPad(0)->DPadLeftDown())
+    {
+        static UInt32 LastKeyPress;
+
+        if (GETTIMEINMILLISECONDS() - LastKeyPress > 200)
+        {
+            switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+            {
+            case MENUOPT_SCROLL_STATS:
+            case MENUOPT_SLIDER_BRIGHTNESS:
+            case MENUOPT_SLIDER_MUSICVOLUME:
+            case MENUOPT_SLIDER_SFXVOLUME:
+            case MENUOPT_SLIDER_LOD:
+            case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+                LeftRight = -1;
+                break;
+            }
+            LastKeyPress = GETTIMEINMILLISECONDS();
+        }
+    }
+    else if (CPad::GetPad(0)->GetRightArrow() || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() > 0 ||
+             CPad::GetPad(0)->DPadRightDown())
+    {
+        static UInt32 LastKeyPress;
+
+        if (GETTIMEINMILLISECONDS() - LastKeyPress > 200)
+        {
+            switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+            {
+            case MENUOPT_SCROLL_STATS:
+            case MENUOPT_SLIDER_BRIGHTNESS:
+            case MENUOPT_SLIDER_MUSICVOLUME:
+            case MENUOPT_SLIDER_SFXVOLUME:
+            case MENUOPT_SLIDER_LOD:
+            case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+                LeftRight = 1;
+                break;
+            }
+            LastKeyPress = GETTIMEINMILLISECONDS();
+        }
+    }
+
+    if (CPad::GetPad(0)->GetMouseWheelForwardJustDown())
+    {
+        if (CurrentScreen != SCR_MAP)
+            LeftRight = 1;
+    }
+    else if (CPad::GetPad(0)->GetMouseWheelBackwardJustDown())
+    {
+        if (CurrentScreen != SCR_MAP)
+            LeftRight = -1;
+    }
+
+    if (CheckFrontEndRightInput())
+    {
+        DisplayTheMouse = false;
+        LeftRight = 1;
+    }
+    else if (CheckFrontEndLeftInput())
+    {
+        DisplayTheMouse = false;
+        LeftRight = -1;
+    }
+
+    // PC only: a click for the options that change with left and right on the settings screens
+    if (LeftRight)
+    {
+        if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY ||
+            CurrentScreen == SCR_DISPLAY_ADVANCED || CurrentScreen == SCR_CONTROLLER_CONFIG_PC ||
+            CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS)
+        {
+            switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+            {
+            case MENUOPT_BACK:
+            case MENUOPT_JUMP:
+            case MENUOPT_JUMP_MOUSEJOYPAD:
+            case MENUOPT_JUMP_CONTROLS_FOOT:
+            case MENUOPT_JUMP_CONTROLS_CAR:
+            case MENUOPT_SLIDER_BRIGHTNESS:
+            case MENUOPT_SLIDER_MUSICVOLUME:
+            case MENUOPT_SLIDER_SFXVOLUME:
+            case MENUOPT_CHANNEL:
+            case MENUOPT_DEFAULT:
+            case MENUOPT_SLIDER_LOD:
+            case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
+                break;
+            default:
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+                break;
+            }
+        }
+    }
+
+    ProcessUserInput(GoDownMenu, GoUpMenu, EnterMenuOption, GoBackOneMenu, LeftRight);
+}

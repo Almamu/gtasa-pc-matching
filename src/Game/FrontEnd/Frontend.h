@@ -81,7 +81,9 @@ public:
     int8 m_field21;  // 0x21: saved with the settings
     uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
-    uint8 _pad28[0x32 - 0x28];  // 0x28: not declared yet
+    uint8 _pad28[0x30 - 0x28];  // 0x28: not declared yet
+    Int8 m_field30;  // 0x30: a CMenuSystem menu, -99 for none (SwitchMenuOnAndOff)
+    uint8 _pad31;  // 0x31: not declared yet
     bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
     uint8 _pad34[0x38 - 0x34];  // 0x34: not declared yet
