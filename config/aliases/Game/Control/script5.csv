@@ -1,0 +1,7 @@
+name,label
+?IsRestartingAfterArrest@CPlayerInfo@@QAEEXZ,_ZN11CPlayerInfo23IsRestartingAfterArrestEv
+?IsRestartingAfterDeath@CPlayerInfo@@QAEEXZ,_ZN11CPlayerInfo22IsRestartingAfterDeathEv
+?OnAMissionFlag@CTheScripts@@2IA,_ZN11CTheScripts14OnAMissionFlagE
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?ScriptSpace@CTheScripts@@2PAEA,_ZN11CTheScripts11ScriptSpaceE

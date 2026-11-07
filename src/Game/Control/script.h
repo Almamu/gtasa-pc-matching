@@ -17,6 +17,7 @@ class CObject;
 class CPed;
 class CPedGenerator;
 class CRunningScript;
+class CTask;
 class CVehicle;
 class FxSystem_c;
 
@@ -75,18 +76,103 @@ public:
 class CRunningScript
 {
 public:
-    CRunningScript *pNext;
-    CRunningScript *pPrevious;
-    Char ScriptName[8];
-    UInt8 *BaseAddressOfThisScript;
-    UInt8 *PCPointer;
-    UInt8 *PCStack[8];
-    UInt16 StackDepth;
-    Int32 Locals[34];
-    Bool8 bActive;
-    Bool8 CmpFlag;
-    Bool8 IsThisAMissionScript;
-    Bool8 bIsThisAStreamedScript;
+    CRunningScript *pNext;  // 0x0
+    CRunningScript *pPrevious;  // 0x4
+    Char ScriptName[8];  // 0x8
+    UInt8 *BaseAddressOfThisScript;  // 0x10
+    UInt8 *PCPointer;  // 0x14
+    UInt8 *PCStack[8];  // 0x18
+    UInt16 StackDepth;  // 0x38
+    Int32 Locals[34];  // 0x3c
+    Bool8 bActive;  // 0xc4
+    Bool8 CmpFlag;  // 0xc5
+    Bool8 IsThisAMissionScript;  // 0xc6
+    Bool8 bIsThisAStreamedScript;  // 0xc7
+    Bool8 bIsThisAMiniGameScript;  // 0xc8
+    Int8 ScriptBrainType;  // 0xc9
+    UInt32 ActivateTime;  // 0xcc
+    UInt16 AndOrState;  // 0xd0
+    Bool8 NotForLatestExpression;  // 0xd2
+    Bool8 DeatharrestCheckEnabled;  // 0xd3
+    Bool8 DoneDeatharrest;  // 0xd4
+    Int32 EndOfScriptedCutscenePC;  // 0xd8
+    Bool8 ThisMustBeTheOnlyMissionRunning;  // 0xdc
+    UInt16 GetIndexOfGlobalVariable();
+    Int32 *GetPointerToScriptVariable(UInt8 VariableScope);
+    void UpdatePC(Int32 NewPCValue);
+    void Init();
+    Bool8 Process();
+    Int8 ProcessOneCommand();
+    Int8 ProcessCommands0To99(Int32 CurrCommand);
+    Int8 ProcessCommands100To199(Int32 CurrCommand);
+    Int8 ProcessCommands200To299(Int32 CurrCommand);
+    Int8 ProcessCommands300To399(Int32 CurrCommand);
+    Int8 ProcessCommands400To499(Int32 CurrCommand);
+    Int8 ProcessCommands500To599(Int32 CurrCommand);
+    Int8 ProcessCommands600To699(Int32 CurrCommand);
+    Int8 ProcessCommands700To799(Int32 CurrCommand);
+    Int8 ProcessCommands800To899(Int32 CurrCommand);
+    Int8 ProcessCommands900To999(Int32 CurrCommand);
+    Int8 ProcessCommands1000To1099(Int32 CurrCommand);
+    Int8 ProcessCommands1100To1199(Int32 CurrCommand);
+    Int8 ProcessCommands1200To1299(Int32 CurrCommand);
+    Int8 ProcessCommands1300To1399(Int32 CurrCommand);
+    Int8 ProcessCommands1400To1499(Int32 CurrCommand);
+    Int8 ProcessCommands1500To1599(Int32 CurrCommand);
+    Int8 ProcessCommands1600To1699(Int32 CurrCommand);
+    Int8 ProcessCommands1700To1799(Int32 CurrCommand);
+    Int8 ProcessCommands1800To1899(Int32 CurrCommand);
+    Int8 ProcessCommands1900To1999(Int32 CurrCommand);
+    Int8 ProcessCommands2000To2099(Int32 CurrCommand);
+    Int8 ProcessCommands2100To2199(Int32 CurrCommand);
+    Int8 ProcessCommands2200To2299(Int32 CurrCommand);
+    Int8 ProcessCommands2300To2399(Int32 CurrCommand);
+    Int8 ProcessCommands2400To2499(Int32 CurrCommand);
+    Int8 ProcessCommands2500To2599(Int32 CurrCommand);
+    Int8 ProcessCommands2600To2699(Int32 CurrCommand);
+    void ShutdownThisScript();
+    void RemoveScriptFromList(CRunningScript **ppList);
+    void AddScriptToList(CRunningScript **ppList);
+    Int32 *GetPointerToLocalVariable(UInt32 VarIndex);
+    Int32 *GetPointerToLocalArrayElement(UInt32 BaseAddress, UInt16 ElementNumber, UInt8 SizeOfEachElement);
+    void ReadArrayInformation(Int32 bUpdatePC, UInt16 *pReturnArrayBaseAddress, Int32 *pReturnArrayIndex);
+    void ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStringLength);
+    void CollectParameters(Int16 Number);
+    Int32 CollectNextParameterWithoutIncreasingPC();
+    void StoreParameters(Int16 Number);
+    void ReadParametersForNewlyStartedScript(CRunningScript *pNewScript);
+    void UpdateCompareFlag(Bool8 LatestResult);
+    void LocateCharCommand(Int32 CurrCommand);
+    void LocateCharCharCommand(Int32 CurrCommand);
+    void LocateCharCarCommand(Int32 CurrCommand);
+    void LocateCharObjectCommand(Int32 CurrCommand);
+    void LocateCarCommand(Int32 CurrCommand);
+    void LocateObjectCommand(Int32 CurrCommand);
+    void LocateSniperBulletCommand(Int32);
+    void CharInAreaCheckCommand(Int32 CurrCommand);
+    void CarInAreaCheckCommand(Int32 CurrCommand);
+    void ObjectInAreaCheckCommand(Int32 CurrCommand);
+    void CharInAngledAreaCheckCommand(Int32 CurrCommand);
+    void ObjectInAngledAreaCheckCommand(Int32 CurrCommand);
+    void FlameInAngledAreaCheckCommand(Int32 CurrCommand);
+    void DoDeatharrestCheck();
+    Int16 GetPadState(UInt16 PadNumber, UInt16 ButtonNumber);
+    bool ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, Int32 SwatFlag, Int32 FBIFlag, Int32 ArmyFlag,
+                               Int32 MiamiViceFlag);
+    bool ThisIsAValidRandomPed(uint32 PedType, Int32 CivilianFlag, Int32 GangFlag, Int32 CriminalFlag);
+    Bool8 IsPedDead(CPed *pPed);
+    void GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand);
+    void PlayAnimScriptCommand(Int32 CurrCommand);
+    void SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset);
+    void GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedType, Int32 *pPedModelIndex);
+    void ScriptTaskPickUpObject(Int32 CurrCommand);
+};
+
+// 0x1c bytes: UsedObjectArray runs for 395 of them
+struct UsedObjects
+{
+    char Name[24];
+    int32 Index;
 };
 
 struct intro_text_line
@@ -138,6 +224,11 @@ struct building_swap_struct
 struct invisibility_setting_struct
 {
     CEntity *pEntity;
+};
+
+struct multi_script_struct
+{
+    Int32 StartOfScriptIndex;
 };
 
 // 8 bytes: GetActualScriptThingIndex's stride
@@ -280,6 +371,10 @@ struct connect_lods_objects
 class CTheScripts
 {
 public:
+    static CRunningScript ScriptsArray[96];
+    static UInt32 OnAMissionFlag;
+    static UsedObjects UsedObjectArray[395];
+    static UInt16 NumberOfUsedObjects;
     static script_sphere_struct ScriptSphereArray[16];
     static building_swap_struct BuildingSwapArray[25];
     static invisibility_setting_struct InvisibilitySettingArray[20];
@@ -296,6 +391,12 @@ public:
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
     static Bool8 bDrawSubtitlesBeforeFade;
+    static multi_script_struct MultiScriptArray[200];
+    static UInt32 MainScriptSize;
+    static UInt32 LargestMissionScriptSize;
+    static Int16 NumberOfMissionScripts;
+    static Int16 NumberOfExclusiveMissionScripts;
+    static UInt32 LargestNumberOfMissionScriptLocalVariables;
     static uint8 ScriptSpace[];
     static connect_lods_objects ScriptConnectLodsObjects[10];
     static Bool8 bPlayerIsOffTheMap;
@@ -316,6 +417,10 @@ public:
     static CMissionCleanup MissionCleanUp;
     static void Process();
     static CRunningScript *StartNewScript(UInt8 *pStartPC);
+    static void DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2);
+    static void DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4);
+    static void ScriptDebugCircle2D(float x, float y, float radiusX, float radiusY, int32 color);
+    static void RenderTheScriptDebugLines();
     static void Save();
     static void Load();
     static void DoScriptSetupAfterPoolsHaveLoaded();
@@ -329,6 +434,17 @@ public:
     static void UndoBuildingSwaps();
     static void UndoEntityInvisibilitySettings();
     static void ClearSpaceForMissionEntity(const CVector &vecPos, CEntity *pEntity);
+    static void HighlightImportantArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
+    static void HighlightImportantAngledArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float X3,
+                                             float Y3, float X4, float Y4, float CentreZ);
+    static Bool8 IsPedStopped(CPed *pPedToCheck);
+    static Bool8 IsVehicleStopped(CVehicle *pVehicleToCheck);
+    static void CleanUpThisPed(CPed *pPed);
+    static void CleanUpThisVehicle(CVehicle *pVehicle);
+    static void CleanUpThisObject(CObject *pObj);
+    static void ReadObjectNamesFromScript();
+    static void UpdateObjectIndices();
+    static void ReadMultiScriptFileOffsetsFromScript();
     static void InitialiseConnectLodObjects(UInt16 ArrayIndex);
     static void InitialiseAllConnectLodObjects();
     static void AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2);
