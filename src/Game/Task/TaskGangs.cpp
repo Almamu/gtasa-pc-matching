@@ -20,6 +20,9 @@
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
@@ -40,11 +43,28 @@
 #include "TaskCarUtils.h"
 #include "TaskFlee.h"
 #include "TaskGoTo.h"
+#include "TaskManager.h"
+#include "TaskPartner.h"
 #include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
 
 // defined in Entity.cpp
 bool IsEntityPointerValid(CEntity *pEntity);
+
+// Android's is in TaskBasic.h, and only this much is needed here (as PlayerPed.cpp declares it)
+class CTaskComplexBeInGroup : public CTaskComplex
+{
+    uint8 _pad0c[0x28 - 0xc];  // 0x0c: not declared yet
+public:
+    CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader);
+    virtual ~CTaskComplexBeInGroup();
+    virtual CTask *Clone() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
 
 // CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the
 // CEntitySeekPosCalculatorXYOffset instance (vtable 86fbb4) are the original's, as script9.cpp's are the
@@ -372,6 +392,277 @@ CTask *CTaskComplexGangLeader::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexGangLeader::CreateFirstSubTask(CPed *pPed)
 {
     return CreateNextSubTask(pPed);
+}
+
+CTask *CTaskComplexGangLeader::ControlSubTask(CPed *pPed)
+{
+    pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+
+    if (!m_animsReferenced)
+    {
+        if (ShouldLoadGangAnims())
+        {
+            int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+            CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+            if (pAnimBlock->m_loaded != true)
+            {
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+            }
+            else
+            {
+                CAnimManager::AddAnimBlockRef(blockIndex);
+                m_animsReferenced = true;
+            }
+        }
+    }
+    else if (!ShouldLoadGangAnims())
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+
+    // FAKEMATCH (#1036): PC has nothing left of Android's wander when no path node is near but the GetTaskType
+    // call, and the new in it still takes exception state 0 (the stand still below has 1), so the block was there and
+    // compiled to nothing. The `false` stands in for whatever made it dead: Android tests ThePaths.FindNodeClosestToCoors
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL && (CTimer::m_FrameCounter & 0xf) == 0 &&
+        false)
+    {
+        int32 timeToWander = CGeneral::GetRandomNumberInRange(20000, 60000);
+        m_wanderTimer.Set(CTimer::GetTimeInMilliseconds(), timeToWander);
+        return new CTaskComplexWanderGang(PEDMOVE_WALK, (uint8)CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
+                                          0.05f);
+    }
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER && m_wanderTimer.IsSet() &&
+        m_wanderTimer.IsOutOfTime())
+    {
+        CTaskComplexWanderGang *pTaskGangWander = (CTaskComplexWanderGang *)m_pSubTask;
+        if (pTaskGangWander->GetDistanceSqToNode(pPed) < 2.0f)
+        {
+            m_pPedGroup->GetGroupIntelligence()->SetDefaultTaskAllocatorType(5);
+            return new CTaskSimpleStandStill(500, false, false, 8.0f);
+        }
+    }
+
+    if (m_exhaleTimer.IsSet() && m_exhaleTimer.IsOutOfTime())
+    {
+        CVector offsetPos(0.0f, 0.1f, 0.0f);
+        RwMatrix *pParentMat = pPed->GetRwMatrix();
+        if (pParentMat)
+        {
+            FxSystem_c *pFxSys = g_fxMan.CreateFxSystem("exhale", &offsetPos, pParentMat, false);
+            if (pFxSys)
+            {
+                pFxSys->AttachToBone(pPed, BONETAG_HEAD);
+                pFxSys->PlayAndKill();
+            }
+            m_exhaleTimer.Unset();
+        }
+    }
+
+    ScanForStuff(pPed);
+
+    if (pPed->IsVisible())
+    {
+        if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) > 95)
+        {
+            float time = CGeneral::GetRandomNumberInRange(3000, 5000);
+            int32 memberId = CGeneral::GetRandomNumberInRange(0, 8);
+            CPed *pPedToLookAt = m_pPedGroup->GetGroupMembership()->GetMember(memberId);
+            if (pPedToLookAt && pPedToLookAt != pPed)
+                g_ikChainMan.LookAt("TaskGangLeader", pPed, pPedToLookAt, time, BONETAG_HEAD, NULL, true, 0.15f, 500, 3,
+                                    false);
+        }
+
+        if (m_animsReferenced && pPed->GetMoveState() < PEDMOVE_RUN)
+        {
+            CEntity *pEntity = pPed->GetEntityThatThisPedIsHolding();
+            if (pEntity)
+            {
+                CAnimBlendAssociation *pAnimDrink =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_DRINK);
+                CAnimBlendAssociation *pAnimSmoke =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_SMOKE);
+                CAnimBlendAssociation *pAnimDrinkF =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT);
+                CAnimBlendAssociation *pAnimSmokeF =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT);
+                if (pAnimDrink || pAnimSmoke || pAnimDrinkF || pAnimSmokeF)
+                {
+                    if (g_ikChainMan.IsLooking(pPed))
+                        g_ikChainMan.AbortLookAt(pPed, 250);
+                    pPed->m_nPedFlags.bDontAcceptIKLookAts = true;
+                }
+                if (pAnimSmoke || pAnimSmokeF)
+                {
+                    if ((pAnimSmoke && pAnimSmoke->GetCurrentTime() < 0.5f) ||
+                        (pAnimSmokeF && pAnimSmokeF->GetCurrentTime() < 0.5f))
+                    {
+                        if (!m_exhaleTimer.IsSet())
+                            m_exhaleTimer.Set(CTimer::GetTimeInMilliseconds(), 2700);
+                    }
+                }
+
+                if (pEntity->m_nModelIndex == MI_GANG_DRINK)
+                    pPed->Say(CONTEXT_GLOBAL_BOOZE_RECEIVE, 0, 0.2f, false, false, false);
+                else if (pEntity->GetModelIndex() == MI_GANG_SMOKE)
+                    pPed->Say(CONTEXT_GLOBAL_SPLIFF_RECEIVE, 0, 0.2f, false, false, false);
+
+                CTaskComplexPassObject *pPassTask =
+                    (CTaskComplexPassObject *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_PASS_OBJECT);
+                if (pPassTask)
+                    return m_pSubTask;
+
+                if (CGeneral::GetRandomNumberInRange(0, 500) == 200)
+                {
+                    if (!(pAnimDrink || pAnimSmoke || pAnimDrinkF || pAnimSmokeF))
+                    {
+                        CPed *pPedToPassTo = TryToPassObject(pPed, m_pPedGroup);
+                        if (pPedToPassTo && !pPedToPassTo->GetEntityThatThisPedIsHolding() &&
+                            pPedToPassTo->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
+                        {
+                            if (pEntity->m_nModelIndex == MI_GANG_DRINK)
+                                pPedToPassTo->Say(CONTEXT_GLOBAL_BOOZE_REQUEST, 0, 1.0f, false, false, false);
+                            else if (pEntity->GetModelIndex() == MI_GANG_SMOKE)
+                                pPedToPassTo->Say(CONTEXT_GLOBAL_SPLIFF_REQUEST, 0, 1.0f, false, false, false);
+                            CEventPassObject event(pPed, false);
+                            pPedToPassTo->GetPedIntelligence()->AddEvent(event, false);
+                            return new CTaskComplexPassObject(pPedToPassTo, true);
+                        }
+                    }
+                }
+                else if (CGeneral::GetRandomNumberInRange(0, 100) == 50)
+                {
+                    CTaskSimpleHoldEntity *pTask =
+                        (CTaskSimpleHoldEntity *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+                            CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+                    if (pTask)
+                        pTask->PlayAnim(GetRandomGangAmbientAnim(pPed, pEntity), ANIM_GANG_PED);
+                }
+            }
+            else if (!pPed->IsPlayingHandSignal() && !pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim())
+            {
+                int32 randNum = CGeneral::GetRandomNumberInRange(0, 500);
+                if (randNum > 50 && randNum < 56)
+                    pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                        new CTaskSimpleRunAnim(ANIM_GANG_PED, GetRandomGangAmbientAnim(pPed, NULL), 4.0f, false));
+                else if (randNum == 100)
+                    pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                        new CTaskComplexPlayHandSignalAnim((AnimationId)-1, 4.0f));
+            }
+        }
+    }
+    return m_pSubTask;
+}
+
+void CTaskComplexGangLeader::ScanForStuff(CPed *pPed)
+{
+    if (m_scanTimer.IsSet() && !m_scanTimer.IsOutOfTime())
+        return;
+
+    int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
+    if (randNum < 5)
+    {
+        CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyVehicles();
+        for (int32 i = 0; i < 16; i++)
+        {
+            CEntity *pEntity = ppEntitiesInRange[i];
+            if (pEntity)
+            {
+                CVehicle *pVehicle = (CVehicle *)pEntity;
+                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && pVehicle->GetStatus() == STATUS_ABANDONED &&
+                    !pVehicle->m_nVehicleFlags.bHasGangLeaningOn && pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
+                {
+                    if ((pVehicle->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < 300.0f &&
+                        CMaths::Abs(pVehicle->GetPosition().z - pPed->GetPosition().z) < 5.0f)
+                    {
+                        int32 timeToLean = CGeneral::GetRandomNumberInRange(10000, 25000);
+                        CEventLeanOnVehicle *pEvent = new CEventLeanOnVehicle(pVehicle, timeToLean);
+                        CEventGroupEvent groupEvent(pPed, pEvent);
+                        m_pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
+                        m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), 60000);
+                    }
+                }
+            }
+        }
+    }
+    else if (randNum == 20)
+    {
+        CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyPeds();
+        for (int32 i = 0; i < 16; i++)
+        {
+            CEntity *pEntity = ppEntitiesInRange[i];
+            if (pEntity)
+            {
+                CPed *pOtherPed = (CPed *)pEntity;
+                if (pOtherPed->GetCharCreatedBy() == RANDOM_CHAR && pPed->GetPedType() == pOtherPed->GetPedType())
+                {
+                    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pOtherPed);
+                    if (pPedGroup == m_pPedGroup)
+                        continue;
+                    if (pOtherPed->m_nPedFlags.bInVehicle)
+                        continue;
+                    if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+                            .GetGroupMembership()
+                            ->IsMember(pOtherPed))
+                        continue;
+
+                    CTaskComplexWander *pWanderTask =
+                        (CTaskComplexWander *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+                            CTaskTypes::TASK_COMPLEX_WANDER);
+                    if (pWanderTask && pWanderTask->GetWanderType() == CTaskComplexWander::WANDER_TYPE_GANG &&
+                        !((CTaskComplexWanderGang *)pWanderTask)->CanJoinGang())
+                        continue;
+
+                    if (!pPedGroup)
+                    {
+                        int32 groupId = CPedGroups::GetGroupId(m_pPedGroup);
+                        if (m_pPedGroup->GetGroupMembership()->CountMembersExcludingLeader() < 7)
+                        {
+                            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, new CTaskComplexBeInGroup(groupId, false),
+                                                      false);
+                            pOtherPed->GetPedIntelligence()->AddEvent(event, false);
+                            m_pPedGroup->GetGroupMembership()->AddFollower(pOtherPed);
+                            m_pPedGroup->Process();
+                        }
+                    }
+
+                    CPed *pClosestPed = NULL;
+                    float closestDistSq = 1000000000.0f;
+                    const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
+                    for (int32 i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+                    {
+                        CPed *pMember = membership.GetMember(i);
+                        if (pMember && pMember != pOtherPed)
+                        {
+                            CVector vec = pOtherPed->GetPosition() - pMember->GetPosition();
+                            float distSq = vec.MagnitudeSqr();
+                            if (distSq < closestDistSq)
+                            {
+                                closestDistSq = distSq;
+                                pClosestPed = pMember;
+                            }
+                        }
+                    }
+
+                    if (closestDistSq <= 100.0f && closestDistSq >= 16.0f)
+                    {
+                        // a drug deal or one of the greetings (the partner types before PT_CHAT)
+                        int32 greetType = CGeneral::GetRandomNumberInRange(CTaskComplexPartner::PT_DRUG_DEAL,
+                                                                           CTaskComplexPartner::PT_CHAT);
+                        CEventCreatePartnerTask event1(greetType, pClosestPed, true, 0.5f);
+                        pOtherPed->GetPedIntelligence()->AddEvent(event1, false);
+                        CEventCreatePartnerTask event2(greetType, pOtherPed, false, 0.5f);
+                        pClosestPed->GetPedIntelligence()->AddEvent(event2, false);
+                    }
+                    m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), 10000);
+                    return;
+                }
+            }
+        }
+    }
 }
 
 AnimationId CTaskComplexGangLeader::GetDrinkAnim(CPed *pPed)

@@ -1,4 +1,20 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+65daf0,src/Game/Task/TaskGangs.cpp,??0CEventLeanOnVehicle@@QAE@PAVCVehicle@@H@Z,matching,96,90,844290,32,cc,844290
+65db50,src/Game/Task/TaskGangs.cpp,?GetEventType@CEventLeanOnVehicle@@UBEHXZ,matching,16,90,,,,
+65db60,src/Game/Task/TaskGangs.cpp,?GetLifeTime@CEventLeanOnVehicle@@UBEHXZ,matching,16,90,,,,
+65db70,src/Game/Task/TaskGangs.cpp,?Clone@CEventLeanOnVehicle@@UBEPAVCEvent@@XZ,matching,112,90,8442b0,32,cc,8442b0
+65dbe0,src/Game/Task/TaskGangs.cpp,?AffectsPed@CEventLeanOnVehicle@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
+65dbf0,src/Game/Task/TaskGangs.cpp,??_GCEventLeanOnVehicle@@UAEPAXI@Z,matching,32,90,,,,
+65dc10,src/Game/Task/TaskGangs.cpp,??1CEventLeanOnVehicle@@UAE@XZ,matching,96,90,8442d0,32,cc,8442d0
+65dc70,src/Game/Task/TaskGangs.cpp,??0CEventPassObject@@QAE@PAVCPed@@E@Z,matching,128,90,8442f0,32,cc,8442f0
+65dcf0,src/Game/Task/TaskGangs.cpp,??1CEventPassObject@@UAE@XZ,matching,96,90,844310,32,cc,844310
+65dd50,src/Game/Task/TaskGangs.cpp,?GetEventType@CEventPassObject@@UBEHXZ,matching,16,90,,,,
+65dd60,src/Game/Task/TaskGangs.cpp,?GetLifeTime@CEventPassObject@@UBEHXZ,matching,16,90,,,,
+65dd70,src/Game/Task/TaskGangs.cpp,?Clone@CEventPassObject@@UBEPAVCEvent@@XZ,matching,112,90,844330,32,cc,844330
+65dde0,src/Game/Task/TaskGangs.cpp,?AffectsPed@CEventPassObject@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
+65ddf0,src/Game/Task/TaskGangs.cpp,??_GCEventPassObject@@UAEPAXI@Z,matching,32,90,,,,
+65de10,src/Game/Task/TaskGangs.cpp,?GetEventPriority@CEventLeanOnVehicle@@UBEHXZ,matching,16,90,,,,
+65de20,src/Game/Task/TaskGangs.cpp,?GetEventPriority@CEventPassObject@@UBEHXZ,matching,16,90,,,,
 65de30,src/Game/Task/TaskGangs.cpp,?SetHadEnough@CTaskComplexProstituteSolicit@@AAEXXZ,matching,16,90,,,,
 65de40,src/Game/Task/TaskGangs.cpp,??0CEntitySeekPosCalculatorXYOffset@@QAE@XZ,matching,32,90,,,,
 65de60,src/Game/Task/TaskGangs.cpp,??0CEntitySeekPosCalculatorXYOffset@@QAE@ABVCVector@@@Z,matching,48,90,,,,
@@ -10,6 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 65dfa0,src/Game/Task/TaskGangs.cpp,?MakeAbortable@CTaskComplexGangLeader@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,80,90,,,,
 65dff0,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@CTaskComplexGangLeader@@UAEPAVCTask@@PAVCPed@@@Z,matching,512,90,844370,48,cc,844370
 65e1f0,src/Game/Task/TaskGangs.cpp,?CreateFirstSubTask@CTaskComplexGangLeader@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
+65e200,src/Game/Task/TaskGangs.cpp,?ScanForStuff@CTaskComplexGangLeader@@UAEXPAVCPed@@@Z,matching,1264,90,8443a0,64,90,8443a0
 65e6f0,src/Game/Task/TaskGangs.cpp,?GetDrinkAnim@CTaskComplexGangLeader@@SA?AW4AnimationId@@PAVCPed@@@Z,matching,32,90,,,,
 65e710,src/Game/Task/TaskGangs.cpp,?GetSmokeAnim@CTaskComplexGangLeader@@SA?AW4AnimationId@@PAVCPed@@@Z,matching,32,90,,,,
 65e730,src/Game/Task/TaskGangs.cpp,?GetRandomGangAmbientAnim@CTaskComplexGangLeader@@SA?AW4AnimationId@@PAVCPed@@PAVCEntity@@@Z,matching,192,90,,,,
@@ -118,6 +135,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 662290,src/Game/Task/TaskGangs.cpp,?Clone@CTaskComplexGangJoinRespond@@UBEPAVCTask@@XZ,matching,96,90,844a40,32,cc,844a40
 6622f0,src/Game/Task/TaskGangs.cpp,?Clone@CTaskComplexProstituteSolicit@@UBEPAVCTask@@XZ,matching,96,90,844a60,32,cc,844a60
 662350,src/Game/Task/TaskGangs.cpp,??_GCTaskComplexGangLeader@@UAEPAXI@Z,matching,32,90,,,,
+662370,src/Game/Task/TaskGangs.cpp,?ControlSubTask@CTaskComplexGangLeader@@UAEPAVCTask@@PAVCPed@@@Z,matching,1664,90,844a80,64,cc,844a80
 6629f0,src/Game/Task/TaskGangs.cpp,??_GCTaskComplexGangFollower@@UAEPAXI@Z,matching,32,90,,,,
 6634e0,src/Game/Task/TaskGangs.cpp,??_GCTaskSimpleGoToPointFine@@UAEPAXI@Z,matching,32,90,,,,
 663500,src/Game/Task/TaskGangs.cpp,?MakeAbortable@CTaskSimpleGoToPointFine@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,64,90,,,,
