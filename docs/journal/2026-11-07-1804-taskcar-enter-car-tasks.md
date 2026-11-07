@@ -2,7 +2,7 @@
 
 **Done:** `CTaskComplexEnterCar` and the seven enter-car classes of TaskCar.cpp: `CTaskComplexEnterCarAsDriver`,
 `CTaskComplexEnterCarAsPassenger`, `CTaskComplexOpenDriverDoor`, `CTaskComplexOpenPassengerDoor`, `CTaskComplexDragPedFromCar`,
-`CTaskComplexEnterCarAsDriverTimed` and `CTaskComplexEnterCarAsPassengerTimed`. 60 functions match, plus
+`CTaskComplexEnterCarAsDriverTimed` and `CTaskComplexEnterCarAsPassengerTimed`. 58 functions match, plus
 `CTaskUtilityLineUpPedWithCar`'s scalar deleting destructor (`63a2e0`), which TaskCar.cpp emits. Six are drafts:
 `CreateNextSubTask` (68 bytes off at the same size), `GetCameraAvoidVehicle` (block order) and the timed tasks'
 `MakeAbortable` and `StopTimer` (CTaskTimer::Stop's subtraction). Builds on #970 and #987.
