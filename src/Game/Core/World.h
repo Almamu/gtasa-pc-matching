@@ -2,6 +2,7 @@
 #pragma once
 
 #include "dma.h"
+#include "Game.h"
 #include "player.h"
 #include "Sector.h"
 #include "../Maths/Vector.h"
@@ -11,6 +12,7 @@ class CColLine;
 class CColPoint;
 class CEntity;
 class CMatrix;
+class CPhysical;
 class CPtrList;
 class CPtrListDoubleLink;
 class CStoredCollPoly;
@@ -177,6 +179,21 @@ public:
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
     static void StopAllLawEnforcersInTheirTracks();
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
+    static void CastShadowSectorList(CPtrList &list, float xmin, float ymin, float xmax, float ymax);
+    static void ProcessForAnimViewer();
+    static void RemoveStaticObjects();
+    static void TestForBuildingsOnTopOfEachOther(CPtrList &list);
+    static void TestForUnusedModels(CPtrList &list, int32 *modelCounts);
+    static void RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove);
+    static void CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY);
+    static void CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
+                                                      float BiggerMinX, float BiggerMinY, float BiggerMaxX,
+                                                      float BiggerMaxY);
+    static void CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
+                                                  float BiggerMinX, float BiggerMinY, float BiggerMaxX,
+                                                  float BiggerMaxY);
+    static void HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone);
+    static void DoZoneTestForChaser(CPhysical *pPhysical);
     // the out-of-line copy at 407260, which the renderer calls: the same clamp as GetSector, which glass.cpp inlines
     static CSector *GetSectorOutOfLine(Int32 x, Int32 y);
     static CPtrListSingleLink ms_aLodPtrLists[30 * 30];

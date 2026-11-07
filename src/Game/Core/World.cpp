@@ -7,6 +7,7 @@
 #include "Pools.h"
 #include "player.h"
 #include "Timer.h"
+#include "Wanted.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -18,14 +19,20 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
+#include "../Event/Events.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
+#include "../Peds/copped.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/ProjectileInfo.h"
@@ -1514,5 +1521,320 @@ void CWorld::StopAllLawEnforcersInTheirTracks()
 
         if (pVehicle && pVehicle->GetIsLawEnforcer())
             pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+    }
+}
+
+void CWorld::CastShadowSectorList(CPtrList &list, float xmin, float ymin, float xmax, float ymax)
+{
+    // Nothing's cast here: the walk only stamps the entities
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    while (pNode)
+    {
+        CEntity *pEntity10 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity10->GetScanCode() != GetCurrentScanCode() && pEntity10->GetUsesCollision())
+        {
+            pEntity10->SetScanCode(GetCurrentScanCode());
+        }
+    }
+}
+
+void CWorld::ProcessForAnimViewer()
+{
+    CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    CEntity *pEntity;
+
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (!pEntity->m_nFlags.bRemoveFromWorld)
+        {
+            pEntity->UpdateAnim();
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
+        }
+    }
+}
+
+void CWorld::RemoveStaticObjects()
+{
+    CPtrNode *pNode;
+    CPtrNode *pNextNode;
+
+    for (int32 i = 0; i < 14400; i++)
+    {
+        CSector &sector = ms_aSectors[i];
+
+        pNode = sector.GetOverlapBuildingPtrList().GetHeadPtr();
+        while (pNode)
+        {
+            pNextNode = pNode->GetNextPtr();
+            Remove((CEntity *)pNode->GetPtr());
+            delete (CEntity *)pNode->GetPtr();
+            pNode = pNextNode;
+        }
+
+        pNode = sector.GetOverlapDummyPtrList().GetHeadPtr();
+        while (pNode)
+        {
+            pNextNode = pNode->GetNextPtr();
+            Remove((CEntity *)pNode->GetPtr());
+            delete (CEntity *)pNode->GetPtr();
+            pNode = pNextNode;
+        }
+
+        sector.GetOverlapBuildingPtrList().Flush();
+        sector.GetOverlapDummyPtrList().Flush();
+    }
+
+    for (int32 i = 0; i < 256; i++)
+    {
+        CRepeatSector &rsector = ms_aRepeatSectors[i];
+
+        pNode = rsector.GetOverlapObjectPtrList().GetHeadPtr();
+        while (pNode)
+        {
+            pNextNode = pNode->GetNextPtr();
+            Remove((CEntity *)pNode->GetPtr());
+            delete (CEntity *)pNode->GetPtr();
+            pNode = pNextNode;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// The comparison is compiled out: only the walk over the pairs is left. The original still stores each position (both
+// into one 12-byte slot) and, once per outer entity with a non-empty rest, its model index (zero-extended, into the dead
+// `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
+// were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
+// a squared distance didn't bring them back.
+void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode *pCompare;
+
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CVector posn = pEntity->GetPosition();
+
+        pCompare = pNode->GetNextPtr();
+        while (pCompare)
+        {
+            CEntity *pEntity2 = (CEntity *)pCompare->GetPtr();
+            CVector posn2 = pEntity2->GetPosition();
+
+            pCompare = pCompare->GetNextPtr();
+        }
+
+        pNode = pNode->GetNextPtr();
+    }
+}
+#endif
+
+void CWorld::TestForUnusedModels(CPtrList &list, int32 *modelCounts)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+            modelCounts[pEntity->GetModelIndex()]++;
+        }
+
+        pNode = pNode->GetNextPtr();
+    }
+}
+
+void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
+{
+    // the other way round from Android: the original falls through to the non-ped case
+    if (pEntityToRemove->GetType() != ENTITY_TYPE_PED)
+    {
+        Remove(pEntityToRemove);
+        delete pEntityToRemove;
+    }
+    else
+    {
+        if (FindPlayerPed(-1) == pEntityToRemove)
+            Remove(pEntityToRemove);
+        else
+            CPopulation::RemovePed((CPed *)pEntityToRemove);
+    }
+}
+
+void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
+                                                   float BiggerMinX, float BiggerMinY, float BiggerMaxX,
+                                                   float BiggerMaxY)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    CVehicle *pVehicle;
+    bool bTouching = false;
+    Int32 ColSphere;
+    CColModel *pColModel;
+    CCollisionData *pColData;
+    CVector Center;
+
+    while (pNode)
+    {
+        pVehicle = (CVehicle *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pVehicle->GetScanCode() != GetCurrentScanCode())
+        {
+            pVehicle->SetScanCode(GetCurrentScanCode());
+
+            if (pVehicle != FindPlayerVehicle(-1, false))
+            {
+                if (pVehicle->GetPosition().x > BiggerMinX && pVehicle->GetPosition().x < BiggerMaxX &&
+                    pVehicle->GetPosition().y > BiggerMinY && pVehicle->GetPosition().y < BiggerMaxY)
+                {
+                    if (pVehicle->GetIsLawEnforcer())
+                    {
+                        if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_DO_DRIVEBY_CLOSE)
+                        {
+                            // The cop waits for two seconds and, if touching the area, can't move further into it
+                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                            pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+
+                            bTouching = false;
+
+                            pColModel = &pVehicle->GetColModel();
+                            pColData = pColModel->GetCollisionData();
+
+                            for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+                            {
+                                Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+                                if (Center.x + pColData->GetSphere(ColSphere).m_fRadius > MinX &&
+                                    Center.x - pColData->GetSphere(ColSphere).m_fRadius < MaxX &&
+                                    Center.y + pColData->GetSphere(ColSphere).m_fRadius > MinY &&
+                                    Center.y - pColData->GetSphere(ColSphere).m_fRadius < MaxY)
+                                    bTouching = true;
+                            }
+
+                            if (bTouching)
+                            {
+                                if (pVehicle->GetPosition().x > (MinX + MaxX) * 0.5f)
+                                    pVehicle->m_vecMoveSpeed.x = MAX(0.0f, pVehicle->m_vecMoveSpeed.x);
+                                else
+                                    pVehicle->m_vecMoveSpeed.x = MIN(0.0f, pVehicle->m_vecMoveSpeed.x);
+
+                                if (pVehicle->GetPosition().y > (MinY + MaxY) * 0.5f)
+                                    pVehicle->m_vecMoveSpeed.y = MAX(0.0f, pVehicle->m_vecMoveSpeed.y);
+                                else
+                                    pVehicle->m_vecMoveSpeed.y = MIN(0.0f, pVehicle->m_vecMoveSpeed.y);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
+                                               float BiggerMinX, float BiggerMinY, float BiggerMaxX, float BiggerMaxY)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+    CPed *pPed;
+
+    while (pNode)
+    {
+        pPed = (CPed *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pPed->GetScanCode() != GetCurrentScanCode())
+        {
+            pPed->SetScanCode(GetCurrentScanCode());
+
+            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+            CPed *pLeader = pPedGroup ? pPedGroup->GetGroupMembership()->GetLeader() : NULL;
+
+            if (pPed != FindPlayerPed(-1) && pLeader != FindPlayerPed(-1))
+            {
+                if (pPed->GetPosition().x > MinX && pPed->GetPosition().x < MaxX && pPed->GetPosition().y > MinY &&
+                    pPed->GetPosition().y < MaxY)
+                {
+                    // Those after the player or the player's vehicle stand still
+                    CTaskComplexKillPedOnFoot *pTaskKill =
+                        (CTaskComplexKillPedOnFoot *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+                            CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                    CPed *pObjectivePed = pTaskKill ? pTaskKill->GetTargetPed() : NULL;
+
+                    CTaskComplexDestroyCar *pTaskDestroy =
+                        (CTaskComplexDestroyCar *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+                            CTaskTypes::TASK_COMPLEX_DESTROY_CAR);
+                    CVehicle *pObjectiveVehicle = pTaskDestroy ? pTaskDestroy->GetTargetVehicle() : NULL;
+
+                    if (pObjectivePed == FindPlayerPed(-1) ||
+                        (pObjectiveVehicle && pObjectiveVehicle == FindPlayerVehicle(-1, false)))
+                    {
+                        if (pPed->IsAlive())
+                        {
+                            if (pPed->GetPedType() == PEDTYPE_COP)
+                                FindPlayerWanted(-1)->RemovePursuitCop((CCopPed *)pPed);
+
+                            {
+                                CTaskSimpleStandStill *pTaskStandStill =
+                                    new CTaskSimpleStandStill(0, true, false, 8.0f);
+                                CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTaskStandStill, false);
+                                pPed->GetPedIntelligence()->AddEvent(event, false);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CWorld::HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone)
+{
+}
+
+void CWorld::DoZoneTestForChaser(CPhysical *pPhysical)
+{
+}
+
+void CWorld::CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY)
+{
+    float BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY;
+
+    BiggerMinX = MinX - 10.0f;
+    BiggerMaxX = MaxX + 10.0f;
+    BiggerMinY = MinY - 10.0f;
+    BiggerMaxY = MaxY + 10.0f;
+
+    int32 nLeft = CMaths::Floor(BiggerMinX / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor(BiggerMinY / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor(BiggerMaxX / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor(BiggerMaxY / 50.0f + 60.0f);
+
+    AdvanceCurrentScanCode();
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CRepeatSector &rsector = GetRepeatSector(x, y);
+
+            CallOffChaseForAreaSectorListVehicles(rsector.GetOverlapVehiclePtrList(), MinX, MinY, MaxX, MaxY,
+                                                  BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
+            CallOffChaseForAreaSectorListPeds(rsector.GetOverlapPedPtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX,
+                                              BiggerMinY, BiggerMaxX, BiggerMaxY);
+        }
     }
 }
