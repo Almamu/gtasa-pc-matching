@@ -12,7 +12,7 @@ class CReference;
 template <class T>
 class CLink;
 
-// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
+// statuses (m_info.nStatus), up to the last one used
 enum
 {
     ENTITY_TYPE_NOTHING,
@@ -29,8 +29,11 @@ enum
     STATUS_PLAYER_PLAYBACKFROMBUFFER,
     STATUS_SIMPLE,
     STATUS_PHYSICS,
+    STATUS_ABANDONED,
+    STATUS_WRECKED,
 };
 
+// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 class CEntity : public CPlaceable
 {
 public:

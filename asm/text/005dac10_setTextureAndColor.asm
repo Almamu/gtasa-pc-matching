@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z20RpMaterialSetTextureP10RpMaterialP9RwTexture:near
 extern tmptexture_:byte
-public setTextureAndColor_
+public _Z24setMatColourAndTextureCBP10RpMaterialPv
 public loc_5dac31
 .text segment byte public use32 'CODE'
-setTextureAndColor_:
+_Z24setMatColourAndTextureCBP10RpMaterialPv:
 mov eax, dword ptr [esp + 8]
 mov ecx, dword ptr [eax]
 mov eax, dword ptr ds:[tmptexture_]
