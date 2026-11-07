@@ -2,6 +2,8 @@ name,label
 ?CarGeneratorArray@CTheCarGenerators@@0PAVCCarGenerator@@A,_ZN17CTheCarGenerators17CarGeneratorArrayE
 ?CheckIfWithinRangeOfAnyPlayers@CCarGenerator@@AAEEXZ,_ZN13CCarGenerator30CheckIfWithinRangeOfAnyPlayersEv
 ?DoInternalProcessing@CCarGenerator@@QAEXXZ,_ZN13CCarGenerator20DoInternalProcessingEv
+?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb
+?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
 ?FindPlayerSpeed@@YAABVCVector@@H@Z,_Z15FindPlayerSpeedi
 ?FindPlayerTrain@@YAPAVCTrain@@H@Z,_Z15FindPlayerTraini
 ?GenerateEvenIfPlayerIsCloseCounter@CTheCarGenerators@@2EA,_ZN17CTheCarGenerators34GenerateEvenIfPlayerIsCloseCounterE
