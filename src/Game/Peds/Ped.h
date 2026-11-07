@@ -297,7 +297,10 @@ public:
     uint8 _pad734[0x1c];  // 0x734: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x37];  // 0x755: not declared yet
+    uint8 _pad755[0x764 - 0x755];  // 0x755: not declared yet
+    CEntity *pLastDamageEntity;  // 0x764
+    UInt32 LastDamagedTime;  // 0x768
+    uint8 _pad76c[0x78c - 0x76c];  // 0x76c: not declared yet
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet

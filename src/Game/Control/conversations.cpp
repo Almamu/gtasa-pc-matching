@@ -1,9 +1,14 @@
 #include <string.h>
 #include "conversations.h"
+#include "../Text/text.h"
+#include "../Text/messages.h"
+#include "../Core/Pad.h"
+#include "../Core/Debug.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
@@ -351,5 +356,145 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
 {
     return FindConversationForPed(pPed)->IsPlayerInPositionForConversation(bRandomConversation);
+}
+#endif
+
+#ifdef NONMATCHING
+// 174 bytes differ: the original puts the shared return false right after the distance test, which the later tests
+// jump back to, where this puts it after the damage test, and it converts PedIsReadyForConversation's result with
+// test al, al; setne al. A Bool8 return for that and one combined early-return condition didn't help. PC tests
+// bRandomConversation without == true and the group size with >= 1
+bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversation)
+{
+    float Dist = (FindPlayerCoors(-1) - m_pPed->GetPosition()).Magnitude();
+
+    if (Dist > 4.0f)
+        return false;
+
+    float DotPr = DotProduct(FindPlayerPed(-1)->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
+    if (DotPr > 0.0f)
+        return false;
+
+    if (FindPlayerPed(-1)->GetMoveSpeed().Magnitude2D() > 0.01f)
+        return false;
+
+    if (m_pPed->pLastDamageEntity == FindPlayerPed(-1) &&
+        CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + 6000)
+        return false;
+
+    if (bRandomConversation)
+    {
+        if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+                .GetGroupMembership()
+                ->CountMembersExcludingLeader() >= 1)
+            return false;
+    }
+
+    if (FindPlayerPed(-1)->PedIsReadyForConversation(bRandomConversation) == true)
+        return m_pPed->PedIsReadyForConversation(bRandomConversation);
+
+    return false;
+}
+#endif
+
+#ifdef NONMATCHING
+// 4 bytes short, the rest the same calls in the same order: the original saves edi before the first timer test where this
+// saves it in the no/yes branch, copies m_LastTimeWeWereCloseEnough's store into each arm, and has no nop in the inlined
+// strcpy. PC tests the status as PED_SPEAKING, WAITINGFORINPUT, INACTIVE, reads the pad before the node index, and drops
+// Android's == true on IsPlayerInPositionForConversation and ConversationYesJustDown
+void CConversationForPed::Update()
+{
+    if (m_pPed && m_bEnabled)
+    {
+        if (IsPlayerInPositionForConversation(false))
+        {
+            if (CTimer::GetTimeInMilliseconds() > m_LastTimeWeWereCloseEnough + 10000 ||
+                (m_Status == STATUS_PLAYER_SPEAKING &&
+                 (CTimer::GetTimeInMilliseconds() > m_LastChange + 4000 || CPad::GetPad(0)->ConversationNoJustDown() ||
+                  CPad::GetPad(0)->ConversationYesJustDown())))
+            {
+                if (!m_bSuppressSubtitles)
+                {
+                    CMessages::ClearSmallMessagesOnly();
+                    CMessages::AddMessageJumpQ(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
+                                               true);
+                }
+                if (CConversations::m_aNodes[m_CurrentNode].m_Speech > 0)
+                    m_pPed->Say(CConversations::m_aNodes[m_CurrentNode].m_Speech, 0, 1.0f, false, false, false);
+                if (CConversations::m_aNodes[m_CurrentNode].m_Speech < 0)
+                    CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_Speech, m_pPed);
+                m_Status = STATUS_PED_SPEAKING;
+                m_LastChange = m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
+            }
+            else
+            {
+                if (CTimer::GetTimeInMilliseconds() > m_LastChange + 400 &&
+                    (m_Status == STATUS_PED_SPEAKING || m_Status == STATUS_WAITINGFORINPUT ||
+                     m_Status == STATUS_INACTIVE))
+                {
+                    if (CPad::GetPad(0)->ConversationNoJustDown() &&
+                        CConversations::m_aNodes[m_CurrentNode].m_NodeNo >= 0)
+                    {
+                        if (!m_bSuppressSubtitles)
+                        {
+                            CMessages::ClearSmallMessagesOnly();
+                            strcpy(gString, CConversations::m_aNodes[m_CurrentNode].m_Name);
+                            strcat(gString, "N");
+                            CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
+                        }
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN > 0)
+                            FindPlayerPed(-1)->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechN, 0, 1.0f, false,
+                                                   false, false);
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN < 0)
+                            CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechN,
+                                                       FindPlayerPed(-1));
+                        m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeNo;
+                        m_LastChange = CTimer::GetTimeInMilliseconds();
+                        if (!m_bSuppressSubtitles)
+                            CMessages::AddMessage(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
+                                                  true);
+                        m_Status = STATUS_PLAYER_SPEAKING;
+                    }
+                    else if (CPad::GetPad(0)->ConversationYesJustDown() &&
+                             CConversations::m_aNodes[m_CurrentNode].m_NodeYes >= 0)
+                    {
+                        if (!m_bSuppressSubtitles)
+                        {
+                            CMessages::ClearSmallMessagesOnly();
+                            strcpy(gString, CConversations::m_aNodes[m_CurrentNode].m_Name);
+                            strcat(gString, "Y");
+                            CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
+                        }
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY > 0)
+                            FindPlayerPed(-1)->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechY, 0, 1.0f, false,
+                                                   false, false);
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY < 0)
+                            CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechY,
+                                                       FindPlayerPed(-1));
+                        m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeYes;
+                        m_LastChange = CTimer::GetTimeInMilliseconds();
+                        if (!m_bSuppressSubtitles)
+                            CMessages::AddMessage(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
+                                                  true);
+                        m_Status = STATUS_PLAYER_SPEAKING;
+                    }
+                }
+                m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
+            }
+
+            if (m_Status == STATUS_PED_SPEAKING && CTimer::GetTimeInMilliseconds() > m_LastChange + 4000)
+            {
+                m_Status = STATUS_WAITINGFORINPUT;
+            }
+        }
+        else
+        {
+            m_Status = STATUS_INACTIVE;
+        }
+    }
+    else
+    {
+        m_Status = STATUS_INACTIVE;
+    }
 }
 #endif
