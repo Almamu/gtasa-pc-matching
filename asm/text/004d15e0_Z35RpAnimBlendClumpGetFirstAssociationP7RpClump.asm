@@ -4,13 +4,13 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?RpAnimBlendClumpIsInitialized:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 public _Z35RpAnimBlendClumpGetFirstAssociationP7RpClump
 public loc_4d1606
 .text segment byte public use32 'CODE'
 _Z35RpAnimBlendClumpGetFirstAssociationP7RpClump:
 mov eax, dword ptr [esp + 4]
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 push esi
 mov esi, dword ptr [ecx + eax*1]
 push eax
