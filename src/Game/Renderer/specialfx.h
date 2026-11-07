@@ -357,7 +357,7 @@ public:
     static void BeforeConstructRenderList();
     static void BeforeMainRender();
     static void CreateBuffer();
-    static void RenderMirrorBuffer(bool withZ);
+    static void RenderMirrorBuffer();  // PC's takes no withZ
     static void BuildCameraMatrixForScreens(CMatrix *pCamMatrix);
     static void BuildCamMatrix(CMatrix *pCamMatrix, CVector Source, CVector Dest);
 };

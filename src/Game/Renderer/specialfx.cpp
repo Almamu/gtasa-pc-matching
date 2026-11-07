@@ -8,9 +8,11 @@
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Collision/ColStore.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../FrontEnd/hud_colour.h"
 #include "../Audio/AudioEngine.h"
@@ -2114,3 +2116,517 @@ void CMirrors::BeforeConstructRenderList()
         TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, NULL);
     }
 }
+
+void CCheckpoint::Render()
+{
+    switch (m_nType)
+    {
+    case CHECKPOINT_TUBE:
+    case CHECKPOINT_ENDTUBE:
+    case CHECKPOINT_EMPTYTUBE:
+    {
+        float fWaterLevel;
+        bool zCheck = true;
+
+        if (CWaterLevel::GetWaterLevelNoWaves(m_pos.x, m_pos.y, m_pos.z, &fWaterLevel, NULL, NULL))
+        {
+            if (fWaterLevel >= m_pos.z)
+            {
+                m_pos.z = fWaterLevel;
+                zCheck = false;
+            }
+        }
+
+        Int32 arrowRed = 255;
+        Int32 arrowGreen = 64;
+        Int32 arrowBlue = 64;
+        Int32 arrowAlpha = 255;
+
+        Int32 cylinderRed = rwColour.red;
+        Int32 cylinderGreen = rwColour.green;
+        Int32 cylinderBlue = rwColour.blue;
+        Int32 cylinderAlpha = 128;
+
+        bool bRenderArrow = false;
+
+        CVector aPos = m_pos;
+        aPos.z += 3.0f;
+        if (m_nType == CHECKPOINT_ENDTUBE)
+        {
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpFinishFlagTex));
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
+
+            RwV3d ScreenCoors;
+            float ScaleX, ScaleY;
+
+            if (CSprite::CalcScreenCoors(aPos, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+            {
+                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, m_fSize * ScaleX * 0.5f,
+                                            m_fSize * ScaleY * 0.5f, rwColour.red, rwColour.green, rwColour.blue, 255,
+                                            1.0f / ScreenCoors.z, rwColour.alpha, 0, 0);
+            }
+
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        }
+        else
+        {
+            bRenderArrow = true;
+        }
+
+        C3dMarkers::PlaceMarker(m_nIdentifier, MARKER3D_TUBE, m_pos, m_fSize * 1.5f, cylinderRed, cylinderGreen,
+                                cylinderBlue, cylinderAlpha, m_nPulsePeriod, m_fPulseFraction, 1, 0.0f, 0.0f, 0.0f,
+                                zCheck);
+
+        if (bRenderArrow == true)
+        {
+            if (m_nType == CHECKPOINT_TUBE)
+            {
+                C3dMarkers::DirectionArrowSet(m_pos, m_fSize * 0.625f, arrowRed, arrowGreen, arrowBlue, arrowAlpha,
+                                              -m_pointDir.x, -m_pointDir.y, -m_pointDir.z);
+            }
+        }
+        break;
+    }
+    case CHECKPOINT_TORUS:
+        if ((FindPlayerCoors(-1) - m_pos).Magnitude() >= 2.0f * m_fSize)
+        {
+            C3dMarkers::PlaceMarker(m_nIdentifier, MARKER3D_TORUS, m_pos, m_fSize, rwColour.red, rwColour.green,
+                                    rwColour.blue, rwColour.alpha, m_nPulsePeriod, m_fPulseFraction, m_nRotateRate,
+                                    m_pointDir.x, m_pointDir.y, m_pointDir.z, false);
+        }
+        break;
+    case CHECKPOINT_TORUSTHROUGH:
+    {
+        CVector pos;
+        for (int32 i = 1; i < 4; i++)
+        {
+            pos = m_pos + (float)i * m_pointDir * m_multiSize;
+            C3dMarkers::PlaceMarker(m_nIdentifier, MARKER3D_TORUS, pos, m_fSize, rwColour.red, rwColour.green,
+                                    rwColour.blue, rwColour.alpha - 16 * i, m_nPulsePeriod, m_fPulseFraction,
+                                    m_nRotateRate, m_pointDir.x, m_pointDir.y, m_pointDir.z, false);
+        }
+    }
+    case CHECKPOINT_TORUS_NOFADE:
+    case CHECKPOINT_TORUSROT:
+    case CHECKPOINT_TORUS_UPDOWN:
+    case CHECKPOINT_TORUS_DOWN:
+        C3dMarkers::PlaceMarker(m_nIdentifier, MARKER3D_TORUS, m_pos, m_fSize, rwColour.red, rwColour.green,
+                                rwColour.blue, rwColour.alpha, m_nPulsePeriod, m_fPulseFraction, m_nRotateRate,
+                                m_pointDir.x, m_pointDir.y, m_pointDir.z, false);
+        break;
+    }
+}
+
+
+#ifdef NONMATCHING
+// Android's code, as a starting point: the original lays the first search loop out right after fCamRange, with the
+// type test (which leaves out MARKER3D_TUBE, already known on that path) placed after it, and the rest of the
+// function follows that layout; not looked into further
+C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
+                                   uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
+                                   float normalX, float normalY, float normalZ, bool zCheck)
+{
+    const CVector vecTempPlayerPos = FindPlayerCentreOfWorld(0);
+    float fSizeMult = 0.0f;  // unused: the DWARF has it at 0 for the whole function
+    C3dMarker *pMarker = NULL;
+
+    float fWaterLevel;
+    Bool8 bFoundWaterHeight;
+
+    float fCamRange = CMaths::Sqrt((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
+                                   (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y));
+
+    if (nType == MARKER3D_TUBE)
+        fCamRange *= 0.25f;
+
+    if (nType == MARKER3D_ARROW || nType == MARKER3D_CYLINDER2 || nType == MARKER3D_TUBE || nType == MARKER3D_ARROW2 ||
+        nType == MARKER3D_TORUS || nType == MARKER3D_CONE || nType == MARKER3D_CONE_NO_COLLISION)
+    {
+        for (int32 i = 0; i < 32; i++)
+        {
+            if (!m_aMarkerArray[i].m_bIsUsed && m_aMarkerArray[i].m_nIdentifier == nIdentifier)
+            {
+                pMarker = &m_aMarkerArray[i];
+                break;
+            }
+        }
+
+        if (pMarker == NULL)
+        {
+            for (int32 i = 0; i < 32; i++)
+            {
+                if (m_aMarkerArray[i].m_nType == 257)
+                {
+                    pMarker = &m_aMarkerArray[i];
+                    break;
+                }
+            }
+        }
+
+        if (pMarker == NULL && (nType == MARKER3D_ARROW || nType == MARKER3D_ARROW2 || nType == MARKER3D_CONE ||
+                                nType == MARKER3D_CONE_NO_COLLISION))
+        {
+            for (int32 i = 0; i < 32; i++)
+            {
+                if (fCamRange < m_aMarkerArray[i].m_fCameraRange &&
+                    (m_aMarkerArray[i].m_nType == 0 || m_aMarkerArray[i].m_nType == 3 ||
+                     m_aMarkerArray[i].m_nType == 5 || m_aMarkerArray[i].m_nType == 6))
+                {
+                    if (pMarker == NULL || m_aMarkerArray[i].m_fCameraRange > pMarker->m_fCameraRange)
+                        pMarker = &m_aMarkerArray[i];
+                }
+            }
+
+            if (pMarker)
+                pMarker->m_nType = 257;
+        }
+
+        if (pMarker == NULL)
+            return NULL;
+
+        pMarker->m_fCameraRange = fCamRange;
+        if (pMarker->m_nIdentifier == nIdentifier && pMarker->m_nType == nType)
+        {
+            if (nType == MARKER3D_CONE || nType == MARKER3D_ARROW)
+            {
+                float radius = ((RpAtomic *)pMarker->m_pRwObject)->boundingSphere.radius;
+
+                if (pMarker->m_lastPosition.MagnitudeSqr() < 0.0001f ||
+                    CTimer::GetTimeInMilliseconds() - pMarker->m_OnScreenTestTime >= 2000)
+                {
+                    pMarker->m_OnScreenTestTime = CTimer::GetTimeInMilliseconds();
+
+                    if (pMarker->m_lastPosition != vecPosition)
+                    {
+                        pMarker->m_lastPosition = vecPosition;
+
+                        CVector bottom = vecPosition - CVector(0.0f, 0.0f, 1.5f);
+                        CVector top = vecPosition;
+                        CColPoint cp;
+                        CEntity *pEntity;
+
+                        if (CWorld::ProcessLineOfSight(bottom, top, cp, pEntity, true, false, false, false, false,
+                                                       false, false, false))
+                            pMarker->m_roofHeight = cp.GetPosition().z;
+                        else
+                            pMarker->m_roofHeight = 65535.0f;
+                    }
+                }
+
+                if (pMarker->m_roofHeight < 65535.0f)
+                {
+                    fSize *= 0.5f;
+                    vecPosition.z = pMarker->m_roofHeight - radius * 0.1f;
+                }
+            }
+
+            if (nType == MARKER3D_CONE || nType == MARKER3D_CONE_NO_COLLISION)
+            {
+                if (pMarker->m_roofHeight < 65535.0f)
+                    vecPosition.z += 0.15f * CMaths::Sin(m_angleDiamond * PI / 180.0f);
+                else
+                    vecPosition.z += 0.3f * CMaths::Sin(m_angleDiamond * PI / 180.0f);
+            }
+
+            if (nType == MARKER3D_ARROW || nType == MARKER3D_ARROW2 || nType == MARKER3D_CONE ||
+                nType == MARKER3D_CONE_NO_COLLISION)
+            {
+                if (fCamRange < 25.0f)
+                {
+                    if (fCamRange > 5.0f)
+                        pMarker->m_fStdSize = fSize + fSize * 0.3f * (25.0f - fCamRange) / (5.0f - 25.0f);
+                    else
+                        pMarker->m_fStdSize = fSize - fSize * 0.3f;
+                }
+                else
+                    pMarker->m_fStdSize = fSize;
+            }
+
+            if (nType != 3)
+            {
+                if (fCamRange < fSize + 12.0f)
+                {
+                    if (fCamRange > fSize + 1.0f)
+                        a = a * (1.0f - (fSize + 12.0f - fCamRange) * (1.0f - 0.65f) / 11.0f);
+                    else
+                        a = a * 0.65f;
+                }
+                pMarker->rwColour.alpha = a;
+            }
+
+            pMarker->m_fSize = pMarker->m_fStdSize - pMarker->m_fStdSize * fPulseFrac * 0.0f;
+
+            if (pMarker->m_nRotateRate)
+            {
+                CVector vecBackUp = pMarker->m_mat.GetTranslate();
+                pMarker->m_mat.RotateZ(CTimer::GetTimeStep() * pMarker->m_nRotateRate * PI / 180.0f);
+                pMarker->m_mat.tx = vecBackUp.x;
+                pMarker->m_mat.ty = vecBackUp.y;
+                pMarker->SetZCoordinateIfNotUpToDate(vecBackUp.z);
+            }
+
+            if (nType == MARKER3D_ARROW || nType == MARKER3D_CYLINDER2 || nType == MARKER3D_CONE ||
+                nType == MARKER3D_CONE_NO_COLLISION)
+            {
+                pMarker->m_mat.tx = vecPosition.x;
+                pMarker->m_mat.ty = vecPosition.y;
+                pMarker->SetZCoordinateIfNotUpToDate(vecPosition.z);
+            }
+
+            if (nType == MARKER3D_TORUS || nType == MARKER3D_TUBE)
+            {
+                pMarker->m_mat.tx = vecPosition.x;
+                pMarker->m_mat.ty = vecPosition.y;
+                if (nType == MARKER3D_TUBE && zCheck)
+                {
+                    if (!pMarker->IsZCoordinateUpToDate())
+                        pMarker->m_mat.tz = vecPosition.z;
+
+                    pMarker->UpdateZCoordinate(vecPosition, 10.0f);
+                }
+                else
+                {
+                    pMarker->m_mat.tz = vecPosition.z;
+                }
+            }
+            else if (nType == MARKER3D_CYLINDER2)
+            {
+                bFoundWaterHeight = false;
+                if (CWaterLevel::GetWaterLevelNoWaves(pMarker->m_mat.tx, pMarker->m_mat.ty, pMarker->m_mat.tz,
+                                                      &fWaterLevel, NULL, NULL))
+                {
+                    if (fWaterLevel >= pMarker->m_mat.tz)
+                    {
+                        pMarker->m_mat.tz = fWaterLevel;
+                        bFoundWaterHeight = true;
+                    }
+                }
+
+                if (!bFoundWaterHeight)
+                    pMarker->UpdateZCoordinate(vecTempPlayerPos, fSize);
+            }
+        }
+        else
+        {
+            if (pMarker->m_nIdentifier)
+                pMarker->DeleteMarkerObject();
+
+            pMarker->m_LastMapReadX = 30000;
+
+            if (nType == MARKER3D_CONE || nType == MARKER3D_CONE_NO_COLLISION)
+                vecPosition.z += 0.3f * CMaths::Sin(m_angleDiamond * PI / 180.0f);
+
+            pMarker->m_mat.SetTranslate(vecPosition);
+            pMarker->AddMarker(nIdentifier, nType, fSize, r, g, b, a, nPeriod, fPulseFrac, nRotRate);
+
+            if (nType == MARKER3D_CYLINDER2)
+            {
+                bFoundWaterHeight = false;
+                if (CWaterLevel::GetWaterLevelNoWaves(pMarker->m_mat.tx, pMarker->m_mat.ty, pMarker->m_mat.tz,
+                                                      &fWaterLevel, NULL, NULL))
+                {
+                    if (fWaterLevel >= pMarker->m_mat.tz)
+                    {
+                        pMarker->m_mat.tz = fWaterLevel;
+                        bFoundWaterHeight = true;
+                    }
+                }
+
+                if (!bFoundWaterHeight)
+                    pMarker->UpdateZCoordinate(vecTempPlayerPos, fSize);
+            }
+
+            pMarker->m_mat.UpdateRW();
+
+            if (nType == MARKER3D_ARROW || nType == MARKER3D_ARROW2 || nType == MARKER3D_CONE ||
+                nType == MARKER3D_CONE_NO_COLLISION)
+            {
+                if (fCamRange < 25.0f)
+                {
+                    if (fCamRange > 5.0f)
+                        pMarker->m_fStdSize = fSize + fSize * 0.3f * (25.0f - fCamRange) / (5.0f - 25.0f);
+                    else
+                        pMarker->m_fStdSize = fSize - fSize * 0.3f;
+                }
+                else
+                    pMarker->m_fStdSize = fSize;
+            }
+
+            if (nType != 3)
+            {
+                if (fCamRange < fSize + 12.0f)
+                {
+                    if (fCamRange > fSize + 1.0f)
+                        a = a * (1.0f - (fSize + 12.0f - fCamRange) * (1.0f - 0.65f) / 11.0f);
+                    else
+                        a = a * 0.65f;
+                }
+                pMarker->rwColour.alpha = a;
+            }
+        }
+
+        pMarker->m_normal.x = normalX;
+        pMarker->m_normal.y = normalY;
+        pMarker->m_normal.z = normalZ;
+        pMarker->m_bIsUsed = true;
+    }
+
+    return pMarker;
+}
+#endif
+
+
+static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
+static RwIm2DVertex MirrorVertex[4];
+
+void CMirrors::RenderMirrorBuffer()
+{
+    if (TypeOfMirror == MIRTYPE_NONE)
+        return;
+
+    float ScreenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
+    float ScreenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+
+    DefinedState();
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pBuffer);
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+
+    if (MirrorFlags & 2 || bFudgeNow)
+    {
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+
+        Int32 NumScreens = 2;
+        CScreenDefinition *pScreenDefs = Screens8Track;
+
+        for (Int32 Screen = 0; Screen < NumScreens; Screen++, pScreenDefs++)
+        {
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pScreenDefs->x1, pScreenDefs->y1, pScreenDefs->z1);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], pScreenDefs->x2, pScreenDefs->y2, pScreenDefs->z2);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], pScreenDefs->x3, pScreenDefs->y3, pScreenDefs->z3);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[3], pScreenDefs->x4, pScreenDefs->y4, pScreenDefs->z4);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 255, 255, 255, 255);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 255);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], 255, 255, 255, 255);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[3], 255, 255, 255, 255);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[0], 0.0f);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[0], 0.0f);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[1], 1.0f);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[1], 0.0f);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[2], 1.0f);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[2], 1.0f);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[3], 0.0f);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[3], 1.0f);
+            for (Int32 C = 0; C < 3; C++)
+            {
+                TempBufferRenderIndexList[C * 2] = MirrorIndex[C * 2];
+                TempBufferRenderIndexList[C * 2 + 1] = MirrorIndex[C * 2 + 1];
+            }
+            TempBufferIndicesStored = 6;
+            TempBufferVerticesStored = 4;
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, 4, NULL, rwIM3D_VERTEXUV))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                RwIm3DEnd();
+            }
+        }
+    }
+    else
+    {
+        RwIm2DVertexSetScreenX(&MirrorVertex[0], 0.0f);
+        RwIm2DVertexSetScreenY(&MirrorVertex[0], 0.0f);
+        RwIm2DVertexSetScreenZ(&MirrorVertex[0], RwIm2DGetNearScreenZ());
+        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[0], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetU(&MirrorVertex[0], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetV(&MirrorVertex[0], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetIntRGBA(&MirrorVertex[0], 255, 255, 255, 255);
+
+        RwIm2DVertexSetScreenX(&MirrorVertex[1], 0.0f);
+        RwIm2DVertexSetScreenY(&MirrorVertex[1], ScreenHeight);
+        RwIm2DVertexSetScreenZ(&MirrorVertex[1], RwIm2DGetNearScreenZ());
+        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[1], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetU(&MirrorVertex[1], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetV(&MirrorVertex[1], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetIntRGBA(&MirrorVertex[1], 255, 255, 255, 255);
+
+        RwIm2DVertexSetScreenX(&MirrorVertex[2], ScreenWidth);
+        RwIm2DVertexSetScreenY(&MirrorVertex[2], ScreenHeight);
+        RwIm2DVertexSetScreenZ(&MirrorVertex[2], RwIm2DGetNearScreenZ());
+        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[2], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetU(&MirrorVertex[2], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetV(&MirrorVertex[2], 1.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetIntRGBA(&MirrorVertex[2], 255, 255, 255, 255);
+
+        RwIm2DVertexSetScreenX(&MirrorVertex[3], ScreenWidth);
+        RwIm2DVertexSetScreenY(&MirrorVertex[3], 0.0f);
+        RwIm2DVertexSetScreenZ(&MirrorVertex[3], RwIm2DGetNearScreenZ());
+        RwIm2DVertexSetRecipCameraZ(&MirrorVertex[3], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetU(&MirrorVertex[3], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetV(&MirrorVertex[3], 0.0f, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+        RwIm2DVertexSetIntRGBA(&MirrorVertex[3], 255, 255, 255, 255);
+
+        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, MirrorVertex, 4, MirrorIndex, 6);
+    }
+
+    if ((TheCamera.GetPosition() - CVector(216.0f, -42.0f, 1003.0f)).Magnitude() < 50.0f)
+    {
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], 216.0f, -45.0f, 1000.0f);
+        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], 216.0f, -45.0f, 1006.0f);
+        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], 216.0f, -39.0f, 1006.0f);
+        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[3], 216.0f, -39.0f, 1000.0f);
+        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 255, 255, 255, 255);
+        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 255);
+        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], 255, 255, 255, 255);
+        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[3], 255, 255, 255, 255);
+        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[0], 0.0f);
+        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[0], 0.0f);
+        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[1], 1.0f);
+        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[1], 0.0f);
+        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[2], 1.0f);
+        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[2], 1.0f);
+        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[3], 0.0f);
+        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[3], 1.0f);
+        for (Int32 C = 0; C < 3; C++)
+        {
+            TempBufferRenderIndexList[C * 2] = MirrorIndex[C * 2];
+            TempBufferRenderIndexList[C * 2 + 1] = MirrorIndex[C * 2 + 1];
+        }
+        TempBufferIndicesStored = 6;
+        TempBufferVerticesStored = 4;
+        if (RwIm3DTransform(TempVertexBuffer.m_3d, 4, NULL, rwIM3D_VERTEXUV))
+        {
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
+        }
+    }
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
