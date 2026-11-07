@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z20RpAnimBlendClumpInitP7RpClump:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN7CEntity13SetModelIndexEj:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_5b1ab0:near
 public _ZN15CCutsceneObject13SetModelIndexEj
 public loc_5b1b7c
@@ -23,13 +23,13 @@ cmp byte ptr [eax], 2
 jne short loc_5b1b7c
 push eax
 call near ptr _Z20RpAnimBlendClumpInitP7RpClump
-mov edx, dword ptr ds:[dwClumpAnimExtOffset]
+mov edx, dword ptr ds:[ClumpOffset]
 mov ecx, dword ptr [esi + 018h]
 mov ecx, dword ptr [edx + ecx*1]
 lea eax, [esi + 044h]
 mov dword ptr [ecx + 0Ch], eax
 mov edx, dword ptr [esi + 018h]
-mov eax, dword ptr ds:[dwClumpAnimExtOffset]
+mov eax, dword ptr ds:[ClumpOffset]
 mov eax, dword ptr [eax + edx*1]
 mov eax, dword ptr [eax + 010h]
 or byte ptr [eax], 010h
