@@ -1,7 +1,63 @@
-// Partial: declarations are added as decompiled units need them.
 #pragma once
 
 #include "../Core/dma.h"
+#include "component.h"
+
+class CAutomobile;
+
+// wheel status (anonymous in the DWARF)
+enum
+{
+    DT_WHEEL_INTACT,
+    DT_WHEEL_BURST,
+    DT_WHEEL_MISSING,
+};
+
+// door status (anonymous in the DWARF, DamageMgr.h:49)
+enum
+{
+    DT_DOOR_INTACT,
+    DT_DOOR_SWINGING_FREE,
+    DT_DOOR_BASHED,
+    DT_DOOR_BASHED_AND_SWINGING_FREE,
+    DT_DOOR_MISSING,
+};
+
+// light status (anonymous in the DWARF, DamageMgr.h:67)
+enum
+{
+    DT_LIGHT_OK,
+    DT_LIGHT_SMASHED,
+};
+
+// panel status (anonymous in the DWARF, DamageMgr.h:73)
+enum
+{
+    DT_PANEL_INTACT,
+    DT_PANEL_BASHED,
+    DT_PANEL_BASHED2,
+    DT_PANEL_MISSING,
+};
+
+typedef enum
+{
+    FRONT_LEFT_WHEEL,
+    REAR_LEFT_WHEEL,
+    FRONT_RIGHT_WHEEL,
+    REAR_RIGHT_WHEEL,
+    MAX_WHEELS,
+} eWheels;
+
+typedef enum
+{
+    BONNET,
+    BOOT,
+    FRONT_LEFT_DOOR,
+    FRONT_RIGHT_DOOR,
+    REAR_LEFT_DOOR,
+    REAR_RIGHT_DOOR,
+    MAX_DOORS,
+} eDoors;
 
 typedef enum
 {
@@ -15,6 +71,15 @@ typedef enum
     MAX_PANELS,
 } ePanels;
 
+typedef enum
+{
+    LEFT_HEADLIGHT,
+    RIGHT_HEADLIGHT,
+    LEFT_TAIL_LIGHT,
+    RIGHT_TAIL_LIGHT,
+    MAX_LIGHTS,
+} eLights;
+
 class CDamageManager
 {
 public:
@@ -24,4 +89,35 @@ public:
     uint8 m_Door[6];
     uint32 m_Lights;
     uint32 m_Panels;
+    bool GetComponentGroup(tComponent Component, tComponentGroup *pComponentGroup, uint8 *pComponentNumber);
+    bool ProgressEngineDamage(float fDamageMultiplier);
+    bool ProgressDoorDamage(uint8 ComponentNumber, CAutomobile *pCar);
+    bool ProgressPanelDamage(uint8 ComponentNumber);
+    bool ProgressWheelDamage(uint8 ComponentNumber);
+    bool ProgressAeroplaneDamage(uint8 ComponentNumber);
+    CDamageManager()
+    {
+        ResetDamageStatus();
+        fWheelDamageEffect = 0.5f;
+    }
+    void ResetDamageStatus();
+    void SetLightStatus(eLights LightID, uint32 Status);
+    uint32 GetLightStatus(eLights LightID) const;
+    void SetPanelStatus(int32 PanelID, uint32 Status);
+    uint32 GetPanelStatus(int32 PanelID) const;
+    void SetWheelStatus(int32 WheelID, uint32 Status);
+    uint32 GetWheelStatus(int32 WheelID) const;
+    void SetDoorStatus(eDoors DoorID, uint32 Status);
+    void SetDoorStatus(int32 iDoorIndex, uint32 Status);
+    uint32 GetDoorStatus(int32 iDoorIndex) const;
+    uint32 GetDoorStatus(eDoors DoorID) const;
+    void SetEngineStatus(uint32 Status);
+    uint32 GetEngineStatus() const;
+    void SetAeroplaneCompStatus(int32 CompID, uint32 Status);
+    uint32 GetAeroplaneCompStatus(int32 CompID) const;
+    bool ApplyDamage(CAutomobile *pAutomobile, tComponent Component, float fImpact, float fDamageMultiplier);
+    void DisplayDamageData();
+    void FuckCarCompletely(bool bKeepWheels);
+    static int32 GetCarNodeIndexFromPanel(ePanels PanelIndex);
+    static int32 GetCarNodeIndexFromDoor(eDoors DoorIndex);
 };

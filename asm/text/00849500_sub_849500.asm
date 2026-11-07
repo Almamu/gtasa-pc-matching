@@ -5,12 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN9CColModelC2Ev:near
 extern _atexit:near
-extern colModel:byte
+extern _ZN14CTempColModels16ms_colModelDoor1E:byte
 extern unknown_libname_143:near
 public sub_849500
 .text segment byte public use32 'CODE'
 sub_849500:
-mov ecx, offset colModel
+mov ecx, offset _ZN14CTempColModels16ms_colModelDoor1E
 call near ptr _ZN9CColModelC2Ev
 push offset unknown_libname_143
 call near ptr _atexit
