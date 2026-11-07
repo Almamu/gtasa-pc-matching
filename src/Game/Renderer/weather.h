@@ -3,9 +3,20 @@
 
 #include "../Core/dma.h"
 
+enum eWeatherRegion
+{
+    WEATHER_REGION_DEFAULT,
+    WEATHER_REGION_LA,
+    WEATHER_REGION_SF,
+    WEATHER_REGION_VEGAS,
+    WEATHER_REGION_DESERT,
+};
+
 class CWeather
 {
 public:
+    static short WeatherRegion;
+    static bool LightningFlash;
     static float UnderWaterness;
     static float Rain;
     static float Sandstorm;

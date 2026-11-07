@@ -63,6 +63,15 @@ enum RsEvent
 
 typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void *);
 
+struct RsGlobalType
+{
+    const RwChar *appName;  // 0x0
+    RwInt32 screenWidth;  // 0x4
+    RwInt32 screenHeight;  // 0x8
+};
+
+extern RsGlobalType RsGlobal;
+
 enum RsKeyCodes
 {
     rsESC = 1000,
@@ -128,3 +137,4 @@ RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown);
 
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RwUInt32 RsTimer();
+RwImage *RsGrabScreen(RwCamera *camera);

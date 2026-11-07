@@ -18,4 +18,4 @@ public:
     Bool8 IsCutsceneTrackActive();
 };
 
-extern CAudioEngine AudioEngine;
+extern "C" CAudioEngine AudioEngine;

@@ -1,0 +1,5 @@
+label,base,offset
+__rwPipeAttach,__placed_f807c70,0
+__rwPipeInitForCamera,__placed_f807c80,0
+__rwRenderPipelineClose,__placed_f807c60,0
+__rwRenderPipelineOpen,__placed_f807c40,0

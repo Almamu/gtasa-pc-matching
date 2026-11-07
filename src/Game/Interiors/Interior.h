@@ -4,6 +4,7 @@
 #include <rwplcore.h>
 #include "FurnitureManager.h"
 #include "../Core/dma.h"
+#include "../Renderer/2DEffect.h"
 
 class CEntity;
 
@@ -12,36 +13,6 @@ class CNodeAddress
 {
     uint16 Region;
     uint16 Index;
-};
-
-
-struct CInteriorAttr
-{
-    uint8 m_type;
-    int8 m_group;
-    uint8 m_width;
-    uint8 m_depth;
-    uint8 m_height;
-    int8 m_door;
-    int8 m_lDoorStart;
-    int8 m_lDoorEnd;
-    int8 m_rDoorStart;
-    int8 m_rDoorEnd;
-    int8 m_tDoorStart;
-    int8 m_tDoorEnd;
-    int8 m_lWindowStart;
-    int8 m_lWindowEnd;
-    int8 m_rWindowStart;
-    int8 m_rWindowEnd;
-    int8 m_tWindowStart;
-    int8 m_tWindowEnd;
-    int8 m_noGoLeft[3];
-    int8 m_noGoBottom[3];
-    int8 m_noGoWidth[3];
-    int8 m_noGoDepth[3];
-    uint8 m_seed;
-    uint8 m_status;
-    float m_rot;
 };
 
 class CVector;
