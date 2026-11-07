@@ -98,6 +98,10 @@ public:
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }
     bool Save();
     bool Load();
+    CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, UInt8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff,
+                                        bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound, bool bBoatNodes,
+                                        bool bIgnoreInteriors);
+    CVector FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess);
 };
 
 extern CPathFind ThePaths;

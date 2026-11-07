@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 
+class CVector;
 class CVehicle;
 
 class CCarCtrl
@@ -15,6 +16,7 @@ public:
     static float CarDensityMultiplier;
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
     static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
+    static CVehicle *CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void InitSequence(Int32 Size);
     static Int32 FindSequenceElement(Int32 Index);

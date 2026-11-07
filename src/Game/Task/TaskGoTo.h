@@ -54,6 +54,7 @@ public:
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    bool WasTaskSuccessful() { return m_bSuccessful; }
 };
 
 class CTaskSimpleAchieveHeading : public CTaskSimple
@@ -107,6 +108,66 @@ public:
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
     void SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
     bool WasTaskSuccessful() { return m_bWasSuccessful; }
+};
+
+class CPointRoute;
+
+// 0x3c bytes
+class CTaskComplexFollowPointRoute : public CTaskComplex
+{
+public:
+    // m_iMode's values: follow the route once, there and back once, there and back for ever, or round in a loop
+    enum
+    {
+        TICKET_SINGLE,
+        TICKET_RETURN,
+        TICKET_SEASON,
+        TICKET_LOOP,
+    };
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+private:
+    int m_iMode;  // 0xc
+    int m_iRouteTraversals;  // 0x10
+    int m_iMoveState;  // 0x14
+    float m_fTargetRadius;  // 0x18
+    float m_fSlowDownDistance;  // 0x1c
+    CPointRoute *m_pRoute;  // 0x20
+    int m_iProgress;  // 0x24
+    uint32 m_bMustOvershootTarget : 1;  // 0x28
+    uint32 m_bNewRoute : 1;
+    uint32 m_bStandStillAfterMove : 1;
+    uint32 m_bUseBlending : 1;
+    uint32 m_bWillSlowDown : 1;
+    uint32 m_bSlowingDown : 1;
+    uint32 m_bSpeedingUp : 1;
+    float m_SpeedDecreaseDistance;  // 0x2c
+    float m_SpeedIncreaseDistance;  // 0x30
+    float m_SpeedDecreaseAmt;  // 0x34
+    float m_SpeedIncreaseAmt;  // 0x38
+public:
+    CTaskComplexFollowPointRoute(const int, const CPointRoute &, const int, const float, const float, const bool,
+                                 const bool, const bool);
+    virtual ~CTaskComplexFollowPointRoute();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexFollowPointRoute(m_iMoveState, *m_pRoute, m_iMode, m_fTargetRadius, m_fSlowDownDistance,
+                                                m_bMustOvershootTarget, m_bUseBlending, m_bStandStillAfterMove);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetRoute(const CPointRoute &route, const float fTargetRadius, const float fSlowDownDistance,
+                  const bool bForce);
+private:
+    int GetSubTaskType();
+    CTask *CreateSubTask(const int iTaskType, CPed *pPed);
+    int CalcGoToTaskType(CPed *pPed, int iSubTaskType);
+    float CalcBlendRatio(CPed *ped, bool slowing);
+    CVector GetLastWaypoint(CPed *ped);
+    CVector GetNextWaypoint(CPed *ped);
 };
 
 // 0x60 bytes
