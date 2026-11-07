@@ -140,4 +140,5 @@ RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown);
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RwUInt32 RsTimer();
 void RsCameraShowRaster(RwCamera *camera);
+RwCamera *RsCameraBeginUpdate(RwCamera *camera);
 RwImage *RsGrabScreen(RwCamera *camera);

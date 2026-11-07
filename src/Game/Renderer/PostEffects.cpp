@@ -8,6 +8,9 @@
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Vehicles/WaterLevel.h"
 #include "weather.h"
+#include "color.h"
+#include <stdlib.h>
+#include <time.h>
 #include "../Core/General.h"
 
 #define SCREEN_SCALE_X(a) ((a) * (RsGlobal.screenWidth * (1.0f / 640.0f)))
@@ -257,6 +260,9 @@ void CPostEffects::InfraredVisionSetLightsForDefaultObjects()
         SetLightsForInfraredVisionDefaultObjects();
 }
 
+static RwIm2DVertex pe_vertex[4];
+static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
+
 static Int32 hpX[180];
 static Int32 hpY[180];
 static Int32 hpS[180];
@@ -328,4 +334,202 @@ void CPostEffects::HeatHazeFXInit()
         hpY[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetHeight(pRasterFrontBuffer) - m_HeatHazeFXScanSizeY);
         hpS[i] = CGeneral::GetRandomNumberInRange(m_HeatHazeFXSpeedMin, m_HeatHazeFXSpeedMax);
     }
+}
+
+void CPostEffects::DarknessFilter(Int32 alpha)
+{
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 0, 0, 0, alpha, NULL);
+    ImmediateModeRenderStatesReStore();
+}
+
+void CPostEffects::CCTV()
+{
+    Int32 lineY, lineHeight, numLines;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwCameraEndUpdate(Scene.camera);
+    RwRasterPushContext(pRasterFrontBuffer);
+    RwRasterRenderFast(RwCameraGetRaster(Scene.camera), 0, 0);
+    RwRasterPopContext();
+    RsCameraBeginUpdate(Scene.camera);
+
+    lineY = 0;
+    lineHeight = SCREEN_SCALE_Y(2.0f);
+    numLines = RsGlobal.screenHeight / (lineHeight * 2);
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRasterFrontBuffer);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    for (Int32 i = 0; i < numLines; i++)
+    {
+        DrawQuad(0.0f, lineY, RsGlobal.screenWidth, lineHeight, m_CCTVcol.red, m_CCTVcol.green, m_CCTVcol.blue, 255,
+                 pRasterFrontBuffer);
+        lineY += lineHeight * 2;
+    }
+    ImmediateModeRenderStatesReStore();
+}
+
+static float fDayNightBalanceParamOld;
+
+void CPostEffects::FilterFX_StoreAndSetDayNightBalance()
+{
+    if (!m_bInCutscene)
+    {
+        fDayNightBalanceParamOld = CCustomBuildingDNPipeline::GetDNBalanceParam();
+        CCustomBuildingDNPipeline::SetDNBalanceParam(m_VisionFXDayNightBalance);
+    }
+}
+
+void CPostEffects::FilterFX_RestoreDayNightBalance()
+{
+    if (!m_bInCutscene)
+        CCustomBuildingDNPipeline::SetDNBalanceParam(fDayNightBalanceParamOld);
+}
+
+bool CPostEffects::IsVisionFXActive()
+{
+    if (m_bInCutscene)
+        return false;
+    if (m_bNightVision || m_bInfraredVision)
+        return true;
+    return false;
+}
+
+void CPostEffects::SetFilterMainColour(RwRaster *pRaster, RwRGBA colour)
+{
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRasterFrontBuffer);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+    RwIm2DVertexSetIntRGBA(&pe_vertex[0], colour.red, colour.green, colour.blue, colour.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[1], colour.red, colour.green, colour.blue, colour.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[2], colour.red, colour.green, colour.blue, colour.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[3], colour.red, colour.green, colour.blue, colour.alpha);
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDDESTALPHA);
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+void CPostEffects::ColourFilter(RwRGBA col1, RwRGBA col2)
+{
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRasterFrontBuffer);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    RwIm2DVertexSetIntRGBA(&pe_vertex[0], col1.red, col1.green, col1.blue, col1.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[1], col1.red, col1.green, col1.blue, col1.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[2], col1.red, col1.green, col1.blue, col1.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[3], col1.red, col1.green, col1.blue, col1.alpha);
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+
+    RwIm2DVertexSetIntRGBA(&pe_vertex[0], col2.red, col2.green, col2.blue, col2.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[1], col2.red, col2.green, col2.blue, col2.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[2], col2.red, col2.green, col2.blue, col2.alpha);
+    RwIm2DVertexSetIntRGBA(&pe_vertex[3], col2.red, col2.green, col2.blue, col2.alpha);
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+// PC's grain, where Android's is empty: m_pGrainRaster, refilled with noise when update is set, tiled over the screen
+void CPostEffects::Grain(int32 strengthMask, bool update)
+{
+    static Int32 grainSeed;  // not Android's name: its Grain is empty
+
+    if (update)
+    {
+        RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
+        RwUInt32 count = 0;
+        srand(time(NULL) + CTimer::GetTimeInMilliseconds());
+        srand(CTimer::GetCurrentTimeInMilleseconds());
+        for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
+        {
+            if (++count >= 100)
+            {
+                count = 0;
+                grainSeed++;
+                srand(time(NULL) + grainSeed + CTimer::GetTimeInMilliseconds());
+            }
+            pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
+        }
+        RwRasterUnlock(m_pGrainRaster);
+    }
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    float scale = 1.5f;
+    if (RsGlobal.screenWidth > 640)
+        scale = SCREEN_SCALE_X(1.5f);
+    float h = RsGlobal.screenHeight;
+    float w = RsGlobal.screenWidth;
+    float v = h / w * scale;
+    DrawQuadSetUVs(0.0f, 0.0f, scale, 0.0f, scale, v, 0.0f, v);
+    DrawQuad(0.0f, 0.0f, w, h, 255, 255, 255, strengthMask, m_pGrainRaster);
+    DrawQuadSetDefaultUVs();
+    ImmediateModeRenderStatesReStore();
+}
+
+void CPostEffects::UnderWaterRippleFadeToFX()
+{
+}
+
+void CPostEffects::Initialise()
+{
+    SetupBackBufferVertex();
+    m_pGrainRaster = RwRasterCreate(256, 256, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    if (m_pGrainRaster)
+    {
+        RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
+        for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
+            pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
+        RwRasterUnlock(m_pGrainRaster);
+    }
+}
+
+void CPostEffects::Update()
+{
+    m_bRainEnable = CWeather::Rain > 0.0f;
+    if (!pRasterFrontBuffer)
+        SetupBackBufferVertex();
+}
+
+void CPostEffects::DoScreenModeDependentInitializations()
+{
+    ImmediateModeFilterStuffInitialize();
+    HeatHazeFXInit();
 }

@@ -6,6 +6,7 @@
 #include "../Core/dma.h"
 
 class CPed;
+class CRGBA;
 
 class CPostEffects
 {
@@ -118,4 +119,5 @@ public:
     static Int32 m_HeatHazeFXScanSizeY;
     static Int32 m_HeatHazeFXRenderSizeX;
     static Int32 m_HeatHazeFXRenderSizeY;
+    static CRGBA m_CCTVcol;
 };
