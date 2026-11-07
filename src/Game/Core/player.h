@@ -6,6 +6,8 @@
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 
+class CEntity;
+class CPed;
 class CPedClothesDesc;
 class CPlayerPed;
 struct RwTexture;
@@ -59,7 +61,17 @@ public:
     uint8 _pad85[0x3];  // 0x85: not declared yet
     UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
     UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
-    uint8 _pad8c[0x20];  // 0x8c: not declared yet
+    int8 m_wetness;  // 0x8c
+    bool8 m_playersGangActive;  // 0x8d
+    uint8 m_waterCoverPerc;  // 0x8e
+    float m_waterHeight;  // 0x90
+    uint32 m_FireHSMissilePressedTime;  // 0x94
+    CEntity *m_LastHSMissileTarget;  // 0x98
+    Int32 m_nModelIndexOfLastBuildingShot;  // 0x9c
+    uint32 m_LastHSMissileLOSTime : 31;  // 0xa0
+    uint32 m_bLastHSMissileLOS : 1;
+    CPed *m_pCurrentProstitutePed;  // 0xa4
+    CPed *m_pLastProstituteShagged;  // 0xa8
     void AllocateData();
     void SetInitialState();
 };
@@ -98,6 +110,7 @@ public:
     bool IsPlayerInRemoteMode();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    void AddHealth(Int32 Amount);
     bool Save();
     bool Load();
 };

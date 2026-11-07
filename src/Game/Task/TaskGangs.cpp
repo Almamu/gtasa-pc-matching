@@ -2,27 +2,41 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
+#include "../Control/cheat.h"
+#include "../Control/gamelogic.h"
+#include "../Control/script.h"
+#include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
+#include "../Core/Pad.h"
 #include "../Core/Physical.h"
-#include "../Core/Timer.h"
 #include "../Core/player.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"
+#include "TaskCarUtils.h"
 #include "TaskFlee.h"
 #include "TaskGoTo.h"
 #include "TaskSecondary.h"
@@ -49,7 +63,16 @@ const AnimationId ANIM_GANG_JOIN_NO = (AnimationId)307;
 #define MI_GANG_SMOKE miCjCiggy
 
 // Android's speech contexts (GlobalSpeechContexts.h)
+const uint16 CONTEXT_GLOBAL_AFTER_SEX = 11;
+// CJ's moods (GlobalSpeechContexts.h, whose contexts this build has one later than its enum)
+const int16 MOOD_WR = 9;
 const uint16 CONTEXT_GLOBAL_EYEING_PED = 86;
+const uint16 CONTEXT_GLOBAL_GIVING_HEAD = 112;
+const uint16 CONTEXT_GLOBAL_HAVING_SEX = 116;
+const uint16 CONTEXT_GLOBAL_SOLICIT = 192;
+const uint16 CONTEXT_GLOBAL_SOLICIT_PRO_NO = 195;
+const uint16 CONTEXT_GLOBAL_SOLICIT_PRO_YES = 196;
+const uint16 CONTEXT_GLOBAL_SOLICIT_THANKS = 197;
 
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexGangLeader
@@ -1388,3 +1411,574 @@ CTask *CTaskComplexGangJoinRespond::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskComplexProstituteSolicit
+
+const float CTaskComplexProstituteSolicit::ms_fMaxSolicitDistanceSqr = 100.0f;
+const int CTaskComplexProstituteSolicit::ms_iGiveUpTime = 10000;
+const float CTaskComplexProstituteSolicit::ms_fMaxSolicitSpeedSqr = 4.0f;
+const float CTaskComplexProstituteSolicit::ms_fSlowEnoughSpeedForSexSqr = 0.5625f;
+const float CTaskComplexProstituteSolicit::ms_fMinSecludedDistForSexSqr = 400.0f;
+const float CTaskComplexProstituteSolicit::ms_fTooCloseDistForSexSqr = 56.25f;
+const int CTaskComplexProstituteSolicit::ms_iScanForPedsFreq = 1000;
+const float CTaskComplexProstituteSolicit::ms_fGiveUpDistanceSqr = 16.0f;
+const int CTaskComplexProstituteSolicit::ms_iChargePerSec = 2;
+const int CTaskComplexProstituteSolicit::ms_iHealthPerSec = 2;
+const int CTaskComplexProstituteSolicit::ms_iShagFreqSlow = 850;
+const int CTaskComplexProstituteSolicit::ms_iShagFreqMid = 450;
+const int CTaskComplexProstituteSolicit::ms_iShagFreqFast = 120;
+
+CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed *pPunterPed)
+    : CTaskComplex()
+{
+    m_pPunterPed = pPunterPed;
+    m_iLastTimeCarMoving = 0;
+    m_iNextTimeToScanForPeds = 0;
+    m_iSecondsCounter = 0;
+    m_iShaggingFreq = ms_iShagFreqSlow;
+    m_iShagTimeLeft = 0;
+    m_bWaitingToStopInSecludedSpot = false;
+    m_bHavingSex = false;
+    m_bHadEnough = false;
+    m_bPedsNearby = false;
+    m_bPedsReallyNear = false;
+    m_bCopNearby = false;
+    m_bFirstTime = true;
+    m_bWaitAfterEnteringCar = true;
+    m_bSexCamModeEnabled = false;
+    m_bDoSexAudio = true;
+    m_bAgreedToSex = false;
+    m_bNoMoreHealth = false;
+    m_bHavePrintedSecludedMessage = false;
+    m_pPunterPed->RegisterReference((CEntity **)&m_pPunterPed);
+}
+
+CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit()
+{
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+
+    if (pPlayerPed)
+    {
+        CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
+        if (pPlayerData->m_pCurrentProstitutePed)
+        {
+            pPlayerData->m_pCurrentProstitutePed->CleanUpOldReference(
+                (CEntity **)&pPlayerData->m_pCurrentProstitutePed);
+            pPlayerData->m_pCurrentProstitutePed = NULL;
+        }
+
+        if (m_bSexCamModeEnabled)
+        {
+            m_bSexCamModeEnabled = false;
+        }
+    }
+}
+
+bool CTaskComplexProstituteSolicit::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    bool bAbort = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    if (bAbort)
+        m_bSexCamModeEnabled = false;
+    return bAbort;
+}
+
+bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterPed)
+{
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    if (pPlayerPed != pPunterPed || !pPunterPed)
+        return false;
+
+    if (pPunterPed->m_nPedFlags.bInVehicle == false)
+        return false;
+    if (!pPunterPed->m_pMyVehicle || pPunterPed->m_nPedFlags.bIsBeingArrested)
+        return false;
+
+    if (pPunterPed->GetPlayerData()->m_pCurrentProstitutePed &&
+        pPunterPed->GetPlayerData()->m_pCurrentProstitutePed != pProzzyPed)
+        return false;
+
+    if (pPunterPed->m_pMyVehicle->GetVehicleAppearance() != APR_CAR || pPunterPed->m_pMyVehicle->IsUpsideDown() ||
+        pPunterPed->m_pMyVehicle->IsOnItsSide())
+        return false;
+
+    if (pPunterPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() != CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
+        return false;
+
+    if (pPunterPed->m_pMyVehicle->pDriver != pPunterPed)
+        return false;
+
+    if (pProzzyPed->m_pMyVehicle && pProzzyPed->m_pMyVehicle != pPunterPed->m_pMyVehicle)
+        return false;
+
+    if (!pProzzyPed->m_pMyVehicle && pPunterPed->m_pMyVehicle->m_nNumPassengers != 0)
+        return false;
+
+    if (pProzzyPed->m_pMyVehicle && pProzzyPed->m_pMyVehicle->m_nNumPassengers != 1)
+        return false;
+
+    if (pPunterPed->m_pMyVehicle->m_nMaxPassengers < 1 || pPunterPed->m_pMyVehicle->UsesTandemSeating())
+        return false;
+
+    CVector vDiff = pPunterPed->GetPosition() - pProzzyPed->GetPosition();
+    if (vDiff.MagnitudeSqr() > ms_fMaxSolicitDistanceSqr)
+        return false;
+
+    if (CTheScripts::IsPlayerOnAMission() || CGameLogic::IsCoopGameGoingOn())
+        return false;
+
+    return true;
+}
+
+void CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute()
+{
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPed *pProzzyPed = pPlayerPed->GetPlayerData()->m_pCurrentProstitutePed;
+    if (pProzzyPed)
+    {
+        CTaskComplexProstituteSolicit *pProzzyTask =
+            (CTaskComplexProstituteSolicit *)pProzzyPed->GetPedIntelligence()->FindTaskByType(
+                CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT);
+        if (pProzzyTask)
+            pProzzyTask->SetHadEnough();
+    }
+}
+
+CTask *CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed *pPed)
+{
+    if (!IsTaskValid(pPed, m_pPunterPed))
+    {
+        m_bHadEnough = true;
+        return NULL;
+    }
+    m_InitialVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
+    m_pPunterPed->GetPlayerData()->m_pCurrentProstitutePed = pPed;
+    {
+        CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+        CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
+        pPlayerData->m_pCurrentProstitutePed->RegisterReference((CEntity **)&pPlayerData->m_pCurrentProstitutePed);
+    }
+    if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
+    {
+        if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged)
+            m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged->CleanUpOldReference(
+                (CEntity **)&m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged);
+        m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged = pPed;
+        m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged->RegisterReference(
+            (CEntity **)&m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged);
+    }
+    return CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+}
+
+CTask *CTaskComplexProstituteSolicit::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pNewSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pNewSubTask = new CTaskComplexLeaveCar(m_pPunterPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+    {
+        CMatrix mInvVehicleMat;
+        Invert(m_pPunterPed->m_pMyVehicle->GetMatrix(), mInvVehicleMat);
+        CVector vWorldPosLF = CCarEnterExit::GetPositionToOpenCarDoor(*m_pPunterPed->m_pMyVehicle, CAR_DOOR_LF);
+        CVector vWorldPosRF = CCarEnterExit::GetPositionToOpenCarDoor(*m_pPunterPed->m_pMyVehicle, CAR_DOOR_RF);
+        CVector vDiffLF = pPed->GetPosition() - vWorldPosLF;
+        CVector vDiffRF = pPed->GetPosition() - vWorldPosRF;
+        CVector vOffsetVec;
+        if (vDiffLF.MagnitudeSqr() < vDiffRF.MagnitudeSqr())
+            vOffsetVec = mInvVehicleMat * vWorldPosLF;
+        else
+            vOffsetVec = mInvVehicleMat * vWorldPosRF;
+        pNewSubTask = new TTaskComplexSeekEntityXYOffset(
+            m_pPunterPed->m_pMyVehicle, 50000, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius,
+            TTaskComplexSeekEntityXYOffset::ms_fSlowDownDistance,
+            TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange, false, false);
+        CEntitySeekPosCalculatorXYOffset seekPosCalculator(vOffsetVec);
+        ((TTaskComplexSeekEntityXYOffset *)pNewSubTask)->SetEntitySeekPosCalculator(seekPosCalculator);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+        pNewSubTask =
+            new CTaskComplexTurnToFaceEntityOrCoord(m_pPunterPed, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                    CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pNewSubTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+        pNewSubTask = new CTaskComplexEnterCarAsPassenger(m_pPunterPed->m_pMyVehicle, CAR_DOOR_RF, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE:
+        m_bWaitingToStopInSecludedSpot = true;
+        m_bHavingSex = false;
+        pNewSubTask = new CTaskComplexCarDrive(m_pPunterPed->m_pMyVehicle);
+        break;
+    }
+    return pNewSubTask;
+}
+
+CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
+{
+    if (!m_pPunterPed)
+        return NULL;
+
+    if (IsTaskValid(pPed, m_pPunterPed) == false)
+        m_bHadEnough = true;
+
+    CTask *pNextSubTask = NULL;
+    char *pString;
+
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        g_ikChainMan.LookAt("TaskProzzy", pPed, m_pPunterPed, 5000, -1, NULL, false, 0.25f, 500, 3, false);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+        pPed->Say(CONTEXT_GLOBAL_SOLICIT, 0, 1.0f, false, false, false);
+        pString = TheText.Get("PROS_04");
+        CMessages::AddMessage(pString, 5000, 1, true);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        if (m_bAgreedToSex)
+        {
+            if (!CCheat::IsCheatActive(CCheat::PIMP_CHEAT) &&
+                FindPlayerPed(-1)->GetPlayerInfoForThisPlayerPed()->Score < 20)
+            {
+                CMessages::ClearMessages(false);
+                {
+                    char *pString = TheText.Get("PROS_06");
+                    CMessages::AddMessage(pString, 2000, 1, true);
+                    pString = TheText.Get("PROS_09");
+                    CMessages::AddMessage(pString, 3000, 1, true);
+                }
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            }
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
+        }
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+        pPed->Say(CONTEXT_GLOBAL_SOLICIT_THANKS, 0, 1.0f, false, false, false);
+        m_InitialVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        g_ikChainMan.LookAt("TaskProzzy", pPed, m_pPunterPed, 2500, -1, NULL, false, 0.25f, 500, 3, false);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    }
+    return pNextSubTask;
+}
+
+#ifdef NONMATCHING
+// The code is the original's but for one call: the original calls CPedIntelligence::GetNearbyPeds out of line (its copy
+// is at 4893e0, in script5.cpp's range) before the scan loop and keeps the pointer on the stack, with the index in ebp and
+// a frame 4 bytes bigger. cl inlines this accessor here (C2LOG: early=-6) and walks the array in ebp, which moves every
+// [esp + N] and the loop's registers; making it a nested inline, as Android's header has it, scored the same. Past the
+// loop the PROS_02 and PROS_09 messages share their AddMessage call in the original and the PROS_01 one stores later
+CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
+{
+    if (m_bHavingSex && !m_bSexCamModeEnabled)
+        m_bSexCamModeEnabled = true;
+    else if (!m_bHavingSex && m_bSexCamModeEnabled)
+        m_bSexCamModeEnabled = false;
+
+    int iNewSubTaskType = CTaskTypes::TASK_NONE;
+
+    if (IsTaskValid(pPed, m_pPunterPed) == false)
+    {
+        m_bSexCamModeEnabled = false;
+        m_bHadEnough = true;
+    }
+
+    int iTimeDeltaInMs = CTimer::GetTimeElapsedInMilliseconds();
+
+    if (m_bHadEnough)
+    {
+        if (m_iShagTimeLeft)
+        {
+            m_iShagTimeLeft -= iTimeDeltaInMs;
+            if (m_iShagTimeLeft > 0)
+                return m_pSubTask;
+
+            CAEPedSpeechAudioEntity::SetCJMood(MOOD_WR, 120000, -1, -1, -1);
+
+            m_pPunterPed->Say(CONTEXT_GLOBAL_AFTER_SEX, 0, 1.0f, false, false, false);
+
+            m_iShagTimeLeft = 0;
+        }
+        else if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
+            iNewSubTaskType = CTaskTypes::TASK_COMPLEX_LEAVE_CAR;
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+    {
+        if (Pads[0].ConversationYesJustDown())
+        {
+            m_bAgreedToSex = true;
+            if (m_pPunterPed)
+                m_pPunterPed->Say(CONTEXT_GLOBAL_SOLICIT_PRO_YES, 0, 1.0f, false, false, false);
+            return CreateNextSubTask(pPed);
+        }
+        else if (Pads[0].ConversationNoJustDown())
+        {
+            if (m_pPunterPed)
+                m_pPunterPed->Say(CONTEXT_GLOBAL_SOLICIT_PRO_NO, 0, 1.0f, false, false, false);
+            m_bHadEnough = true;
+        }
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEEK_ENTITY ||
+             m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
+    {
+        CVector vDiff = m_pPunterPed->m_pMyVehicle->GetPosition() - m_InitialVehiclePos;
+        float fDistSqr = vDiff.MagnitudeSqr();
+        if (fDistSqr > ms_fGiveUpDistanceSqr)
+            m_bHadEnough = true;
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE)
+    {
+        uint32 iTimeInMs = CTimer::GetTimeInMilliseconds();
+
+        if (TheCamera.WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
+        {
+            m_iLastTimeCarMoving = iTimeInMs;
+            m_bWaitAfterEnteringCar = true;
+            m_bSexCamModeEnabled = false;
+            m_bNoMoreHealth = true;
+            m_iShagTimeLeft = 8000;
+
+            return m_pSubTask;
+        }
+
+        CVector vSpeedPerSec = m_pPunterPed->m_pMyVehicle->m_vecMoveSpeed * 50.0f;
+        float fVelSqr = vSpeedPerSec.MagnitudeSqr();
+
+        bool bCarIsStopped = fVelSqr < ms_fSlowEnoughSpeedForSexSqr;
+
+        if (!bCarIsStopped || m_bWaitAfterEnteringCar)
+        {
+            m_iLastTimeCarMoving = iTimeInMs;
+            m_bWaitAfterEnteringCar = false;
+        }
+
+        CWanted *pWanted = FindPlayerWanted(-1);
+
+        if (iTimeInMs > m_iNextTimeToScanForPeds)
+        {
+            m_bPedsNearby = false;
+            m_bPedsReallyNear = false;
+            m_bCopNearby = false;
+            m_iNextTimeToScanForPeds = iTimeInMs + ms_iScanForPedsFreq;
+
+            CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
+            CEntity **ppNearbyPeds = pPedAI->GetNearbyPeds();
+            for (int i = 0; i < 16; i++)
+            {
+                CPed *pNearbyPed = (CPed *)ppNearbyPeds[i];
+                if (pNearbyPed && pNearbyPed != m_pPunterPed && pNearbyPed->GetPedType() != PEDTYPE_PROSTITUTE)
+                {
+                    CVector vDiff = pNearbyPed->GetPosition() - pPed->GetPosition();
+                    float fDistSqr = vDiff.MagnitudeSqr();
+
+                    if (fDistSqr < ms_fTooCloseDistForSexSqr)
+                        m_bPedsReallyNear = true;
+
+                    if (fDistSqr < ms_fMinSecludedDistForSexSqr)
+                        m_bPedsNearby = true;
+
+                    if (pNearbyPed->GetPedType() == PEDTYPE_COP && m_bHavingSex && pWanted &&
+                        pWanted->GetWantedLevel() < 1)
+                    {
+                        bool bUsesCol = m_pPunterPed->m_pMyVehicle->GetUsesCollision();
+                        m_pPunterPed->m_pMyVehicle->SetUsesCollision(false);
+
+                        bool bLOS =
+                            CWorld::GetIsLineOfSightClear(pNearbyPed->GetPosition(), m_pPunterPed->GetPosition(), true,
+                                                          true, false, true, false, true, false);
+
+                        m_pPunterPed->m_pMyVehicle->SetUsesCollision(bUsesCol);
+
+                        if (bLOS)
+                            m_bCopNearby = true;
+                    }
+                }
+            }
+        }
+
+        if (m_bWaitingToStopInSecludedSpot)
+        {
+            if (bCarIsStopped && iTimeInMs - m_iLastTimeCarMoving > 4000)
+            {
+                if (!m_bPedsNearby)
+                {
+                    m_bWaitingToStopInSecludedSpot = false;
+                    m_bHavingSex = true;
+                    m_iSecondsCounter = iTimeInMs;
+                    char *pString = TheText.Get("PROS_02");
+                    CMessages::AddMessage(pString, 2000, 1, true);
+                }
+                else if (!m_bHavePrintedSecludedMessage)
+                {
+                    char *pString = TheText.Get("PROS_01");
+                    CMessages::AddMessage(pString, 3000, 1, true);
+                    m_bHavePrintedSecludedMessage = true;
+                }
+            }
+        }
+        else if (m_bHavingSex)
+        {
+            if (m_bFirstTime)
+            {
+                m_bFirstTime = false;
+                m_iShagTimeLeft = 15000;
+                // Android's TIMES_VISITED_PROSTITUTE: this build's integer stats are one higher than Android's enum
+                // from at least KILLS_SINCE_LAST_CHECKPOINT on (CGarage::Update reads 0xb0 and adds it to 0xb1)
+                CStats::IncrementStat(190, 1.0f);
+            }
+
+            bool bPadQuitPressed = Pads[0].GetAccelerate() || Pads[0].GetBrake();
+            uint32 iRand = CGeneral::GetRandomNumber();
+            bool bInterrupted = false;
+
+            if (m_bCopNearby && pWanted && pWanted->GetWantedLevel() < 1)
+            {
+                FindPlayerWanted(-1)->SetWantedLevel(1);
+                bInterrupted = true;
+            }
+
+            // Android's RAND_MAX / 4 and RAND_MAX / 8, 0x7fffffff there; this build's rand() stays under 0x8000
+            if (bPadQuitPressed || m_bPedsReallyNear || bInterrupted)
+            {
+                m_bHavingSex = false;
+                m_iLastTimeCarMoving = iTimeInMs;
+                m_bWaitingToStopInSecludedSpot = true;
+                m_bNoMoreHealth = true;
+
+                if (bPadQuitPressed && (iRand < 0x7fffffff / 4 || m_iShagTimeLeft < 3000))
+                {
+                    m_bHadEnough = true;
+                    m_iShagTimeLeft = 0;
+                    char *pString = TheText.Get("PROS_09");
+                    CMessages::AddMessage(pString, 3000, 1, true);
+                }
+                else if (m_iShagTimeLeft < 3000)
+                {
+                    m_bHadEnough = true;
+                    m_iShagTimeLeft = 0;
+                }
+                else if (!bPadQuitPressed)
+                {
+                    char *pString = TheText.Get("PROS_01");
+                    CMessages::AddMessage(pString, 3000, 1, true);
+                    m_iShagTimeLeft = 8000;
+                }
+                else
+                    m_iShagTimeLeft = 8000;
+            }
+            else
+            {
+                m_iShaggingFreq -= iTimeDeltaInMs;
+                if (m_iShaggingFreq <= 0)
+                {
+                    float fRand = CGeneral::GetRandomNumberInRange(-0.5f, -0.9f);
+
+                    if (m_iShagTimeLeft > 10000)
+                        m_iShaggingFreq = ms_iShagFreqSlow;
+                    else if (m_iShagTimeLeft > 5000)
+                        m_iShaggingFreq = ms_iShagFreqMid;
+                    else if (m_iShagTimeLeft > 1000)
+                        m_iShaggingFreq = ms_iShagFreqFast;
+                    else
+                    {
+                        m_iShaggingFreq = ms_iShagFreqSlow;
+                        fRand *= 0.5f;
+                        CPad::GetPad(0)->StartShake(1000, 120, 0);
+                    }
+
+                    CVector vVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
+                    CVector vPedPos = m_pPunterPed->GetPosition();
+
+                    float fVehicleMass = m_pPunterPed->m_pMyVehicle->m_fMass;
+                    float fPunterMass = m_pPunterPed->m_fMass;
+                    float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
+
+                    fForceVal = fRand * fForceVal;
+
+                    m_pPunterPed->m_pMyVehicle->ApplyTurnForce(
+                        0.0f, 0.0f, fForceVal, ((iRand & 1) ? vPedPos : pPed->GetPosition()).x - vVehiclePos.x,
+                        ((iRand & 1) ? vPedPos : pPed->GetPosition()).y - vVehiclePos.y, 0.0f);
+
+                    m_pPunterPed->m_pMyVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_BOUNCE, 0.0f);
+
+                    if (m_bDoSexAudio && iRand > 0x7fffffff / 8)
+                    {
+                        if ((uint16)iRand < 255)
+                            pPed->Say(CONTEXT_GLOBAL_GIVING_HEAD, 0, 0.5f, false, false, false);
+                        else
+                            pPed->Say(CONTEXT_GLOBAL_HAVING_SEX, 0, 0.5f, false, false, false);
+                    }
+                }
+
+                m_iShagTimeLeft -= iTimeDeltaInMs;
+                if (m_iShagTimeLeft <= 0)
+                {
+                    m_iShagTimeLeft = 3000;
+                    m_bHavingSex = false;
+                    m_bHadEnough = true;
+                }
+
+                if (iTimeInMs - m_iSecondsCounter > 1000)
+                {
+                    m_iSecondsCounter = iTimeInMs;
+
+                    CPlayerInfo *pPlayerInfo = ((CPlayerPed *)m_pPunterPed)->GetPlayerInfoForThisPlayerPed();
+
+                    if (CCheat::IsCheatActive(CCheat::PIMP_CHEAT))
+                        pPlayerInfo->Score += ms_iChargePerSec;
+                    else if (pPlayerInfo->Score >= ms_iChargePerSec)
+                    {
+                        pPlayerInfo->Score -= ms_iChargePerSec;
+
+                        CStats::IncrementStat(PROSTITUTE_BUDGET, ms_iChargePerSec);
+
+                        pPed->m_MoneyCarried++;
+                    }
+                    else
+                    {
+                        pPlayerInfo->Score = 0;
+                        m_bHavingSex = false;
+                        m_bHadEnough = true;
+                        m_iShagTimeLeft = 0;
+
+                        CMessages::ClearMessages(false);
+
+                        char *pString = TheText.Get("PROS_06");
+                        CMessages::AddMessage(pString, 2000, 1, true);
+                        pString = TheText.Get("PROS_09");
+                        CMessages::AddMessage(pString, 3000, 1, true);
+                    }
+
+                    if (!m_bNoMoreHealth)
+                        pPlayerInfo->AddHealth(ms_iHealthPerSec);
+                }
+            }
+        }
+    }
+
+    if (iNewSubTaskType != CTaskTypes::TASK_NONE)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return CreateSubTask(iNewSubTaskType, pPed);
+    }
+
+    return m_pSubTask;
+}
+#endif

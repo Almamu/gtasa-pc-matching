@@ -49,6 +49,7 @@ public:
         ADRENALINE_CHEAT = 71,
         DRIVEBY_CHEAT = 73,
         COUNTRYSIDEINVASION_CHEAT = 75,
+        PIMP_CHEAT = 90,
         NUM_CHEATS = 92,
         RECRUITME_CHEAT = 76,
         RECRUITME_AK47_CHEAT = 77,

@@ -104,6 +104,10 @@ public:
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
     CMatrix &GetMatrix() { return *m_pMat; }
     const CMatrix &GetMatrix() const { return *m_pMat; }
+    void ApplyTurnForce(float xd, float yd, float zd, float xo, float yo, float zo)
+    {
+        ApplyTurnForce(CVector(xd, yd, zd), CVector(xo, yo, zo));
+    }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
     void SkipPhysics();
     void ApplyMoveSpeed();

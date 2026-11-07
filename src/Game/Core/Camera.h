@@ -26,6 +26,14 @@ enum
     SCRIPT_ZOOM_THREE,
 };
 
+// CCamera::WhoIsInControlOfTheCamera and TakeControl's WhoIsTakingControl: the DWARF's anonymous enum (camera.h:54)
+enum
+{
+    NO_ONE,
+    SCRIPT_CAM_CONTROL,
+    OBBE_CAM_CONTROL,
+};
+
 // CCamera::GetLookDirection()'s directions
 enum
 {
@@ -172,7 +180,13 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x90 - 0x5a];  // 0x5a: not declared yet
     int32 m_BlurType;  // 0x90
-    uint8 _pad94[0xdc - 0x94];  // 0x94: not declared yet
+    uint8 _pad94[0xa0 - 0x94];  // 0x94: not declared yet
+    int m_motionBlur;  // 0xa0
+    int m_imotionBlurAddAlpha;  // 0xa4
+    uint8 _pada8[0xb0 - 0xa8];  // 0xa8: not declared yet
+    int WhoIsInControlOfTheCamera;  // 0xb0
+    uint8 _padb4[0xd8 - 0xb4];  // 0xb4: not declared yet
+    float m_fPedZoomValueScript;  // 0xd8
     float CamFrontXNorm;  // 0xdc
     float CamFrontYNorm;  // 0xe0
     float DistanceToWater;  // 0xe4
