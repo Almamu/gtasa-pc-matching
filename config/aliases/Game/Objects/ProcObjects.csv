@@ -21,7 +21,7 @@ name,label
 ?RemoveItem@List_c@@QAEHPAVListItem_c@@@Z,_ZN6List_c10RemoveItemEP10ListItem_c
 ?g_procObjMan@@3VProcObjectMan_c@@A,g_procObjMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
-?nNoTempObjects@CObject@@2GA,_ZN7CObject14nNoTempObjectsE
+?nNoTempObjects@CObject@@2FA,_ZN7CObject14nNoTempObjectsE
 __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
 __real@3f800000,fOne

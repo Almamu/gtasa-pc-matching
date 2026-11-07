@@ -34,7 +34,7 @@ extern __rpUVAnimDictSchema:byte
 extern _getTexDictionary:near
 extern _ifpRelease_0:near
 extern _txdReadFromStream:near
-extern _txdReadWithParent:near
+extern _ZN9CTxdStore7LoadTxdEiP8RwStream:near
 extern _txdReleaseWithoutUnload:near
 extern stream:byte
 extern sub_407ad0:near
@@ -313,7 +313,7 @@ je short loc_40c948
 mov byte ptr [ebx + unk_8e4cd0], 4
 jmp short loc_40c940
 loc_40c938:
-call near ptr _txdReadWithParent
+call near ptr _ZN9CTxdStore7LoadTxdEiP8RwStream
 add esp, 8
 loc_40c940:
 test al, al

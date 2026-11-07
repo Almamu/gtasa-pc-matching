@@ -6,6 +6,13 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+class CPhysical;
+class CRect;
+class CReference;
+template <class T>
+class CLink;
+
+// statuses (m_info.nStatus), up to the last one used
 enum
 {
     ENTITY_TYPE_NOTHING,
@@ -16,21 +23,17 @@ enum
     ENTITY_TYPE_DUMMY,
 };
 
-class CPhysical;
-class CRect;
-class CReference;
-template <class T>
-class CLink;
-
-// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 enum
 {
     STATUS_PLAYER,
     STATUS_PLAYER_PLAYBACKFROMBUFFER,
     STATUS_SIMPLE,
     STATUS_PHYSICS,
+    STATUS_ABANDONED,
+    STATUS_WRECKED,
 };
 
+// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 class CEntity : public CPlaceable
 {
 public:
@@ -141,7 +144,12 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
+    void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
+    void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    void UpdateRpHAnim();
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();

@@ -28,7 +28,6 @@ class CObject : public CPhysical
 public:
     CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
     UInt8 ObjectCreatedBy;  // 0x13c
-    static uint16 nNoTempObjects;
     uint8 _pad13d[0x3];  // 0x13d: not declared yet
     struct CObjectFlags
     {
@@ -63,6 +62,8 @@ public:
     uint8 _pad145[0x1b];  // 0x145: not declared yet
     CObjectInfo *m_pObjectInfo;  // 0x160
     uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
+
+    static int16 nNoTempObjects;
 
     CObject();
     virtual ~CObject();  // vtable 0

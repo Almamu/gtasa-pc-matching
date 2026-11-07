@@ -41,9 +41,9 @@ extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
 extern _ZNK4CPed7IsAliveEv:near
 extern _radToDeg:byte
 extern _rand:near
-extern a7:byte
-extern a8:byte
-extern a9:byte
+extern _ZN10CTimeCycle14m_fShadowSideYE:byte
+extern _ZN10CTimeCycle22m_fShadowDisplacementXE:byte
+extern _ZN10CTimeCycle22m_fShadowDisplacementYE:byte
 extern aMinigun2:byte
 extern aTorso:byte
 extern aVest:byte
@@ -422,15 +422,15 @@ test al, al
 je short loc_5e6908
 loc_5e68ca:
 mov eax, dword ptr ds:[_ZN10CTimeCycle20m_CurrentStoredValueE]
-mov edx, dword ptr [eax*4 + a7]
+mov edx, dword ptr [eax*4 + _ZN10CTimeCycle14m_fShadowSideYE]
 mov ecx, dword ptr [eax*4 + unk_b79f10]
 push edx
 mov edx, dword ptr [eax*4 + unk_b79f50]
 push ecx
 mov ecx, dword ptr [eax*4 + unk_b79f90]
 push edx
-mov edx, dword ptr [eax*4 + a9]
-mov eax, dword ptr [eax*4 + a8]
+mov edx, dword ptr [eax*4 + _ZN10CTimeCycle22m_fShadowDisplacementYE]
+mov eax, dword ptr [eax*4 + _ZN10CTimeCycle22m_fShadowDisplacementXE]
 push ecx
 push edx
 push eax
