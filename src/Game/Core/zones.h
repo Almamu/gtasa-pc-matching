@@ -15,6 +15,7 @@ enum eZoneType
     ZONE_MAP,
 };
 
+// 0x11 bytes: CPopCycle::UpdateDealerStrengths walks ZoneInfoArray in that stride
 class CZoneInfo
 {
 public:

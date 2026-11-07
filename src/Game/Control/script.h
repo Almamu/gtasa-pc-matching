@@ -17,4 +17,5 @@ class CTheScripts
 public:
     static CScriptsForBrains ScriptsForBrains;
     static Bool8 bPlayerIsOffTheMap;
+    static bool IsPlayerOnAMission();
 };

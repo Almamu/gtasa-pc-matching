@@ -7,5 +7,7 @@ class CGangWars
 {
 public:
     static bool CanPlayerStartAGangWarHere(CZoneInfo *pZoneInfo);
+    static bool bGangWarsActive;
     static void EndGangWar(const bool bMakePedsWanderAway);
+    static bool GangWarFightingGoingOn();
 };
