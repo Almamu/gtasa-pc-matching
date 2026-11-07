@@ -2799,3 +2799,41 @@ void CTaskComplexGoToBoatSteeringWheel::ComputeTargetPos()
     vecWheelPosition += m_pTargetVehicle->GetPosition();
     m_vTargetPos = vecWheelPosition;
 }
+
+CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle *pTargetVehicle)
+    : m_pTargetVehicle(pTargetVehicle)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexGetOnBoatSeat::~CTaskComplexGetOnBoatSeat()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+bool CTaskComplexGetOnBoatSeat::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+    return false;
+}
+
+CTask *CTaskComplexGetOnBoatSeat::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexGetOnBoatSeat::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_pTargetVehicle->pHandling->mFlags & MF_SIT_IN_BOAT)
+        return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_CAR_SIT, 1.0f, false);
+    else
+        return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_BOAT_DRIVE, 1.0f, false);
+}
+
+CTask *CTaskComplexGetOnBoatSeat::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}

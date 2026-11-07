@@ -17,6 +17,7 @@ name,label
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??_7CTaskComplexCarSlowBeDraggedOut@@6B@,_ZTV31CTaskComplexCarSlowBeDraggedOut
 ??_7CTaskComplexCarSlowBeDraggedOutAndStandUp@@6B@,__vt__CTask_86EF80
+??_7CTaskComplexGetOnBoatSeat@@6B@,__vt__CTask_86F044
 ??_7CTaskComplexGoToBoatSteeringWheel@@6B@,__vt__CTask_86F018
 ??_7CTaskSimpleBikeJacked@@6B@,__vt__CTask_86EFAC
 ??_7CTaskSimpleCarAlign@@6B@,__vt__CTaskSimpleCarAlign
@@ -43,6 +44,7 @@ name,label
 ??_7CTaskSimpleSetPedAsAutoDriver@@6B@,__vt__CTaskSimpleSetPedAsAutoDriver
 ??_ECTaskComplexCarSlowBeDraggedOut@@UAEPAXI@Z,_ZN31CTaskComplexCarSlowBeDraggedOutD0Ev
 ??_ECTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAXI@Z,CTask_86EF80__scalar_destructor
+??_ECTaskComplexGetOnBoatSeat@@UAEPAXI@Z,CTask_86F044__scalar_destructor
 ??_ECTaskComplexGoToBoatSteeringWheel@@UAEPAXI@Z,CTask_86F018__scalar_destructor
 ??_ECTaskSimpleBikeJacked@@UAEPAXI@Z,CTask_86EFAC__scalar_destructor
 ??_ECTaskSimpleCarAlign@@UAEPAXI@Z,CTaskSimpleCarAlign__scalar_dtor
@@ -78,6 +80,7 @@ name,label
 ?CarHasDoorToOpen@CCarEnterExit@@SA_NABVCVehicle@@H@Z,sub_64edd0
 ?Clone@CTaskComplexCarSlowBeDraggedOut@@UBEPAVCTask@@XZ,_ZNK31CTaskComplexCarSlowBeDraggedOut5CloneEv
 ?Clone@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEPAVCTask@@XZ,CTask_86EF80__clone
+?Clone@CTaskComplexGetOnBoatSeat@@UBEPAVCTask@@XZ,CTask_86F044__clone
 ?Clone@CTaskComplexGoToBoatSteeringWheel@@UBEPAVCTask@@XZ,CTask_86F018__clone
 ?Clone@CTaskSimpleBikeJacked@@UBEPAVCTask@@XZ,CTask_86EFAC__clone
 ?Clone@CTaskSimpleCarAlign@@UBEPAVCTask@@XZ,_ZNK19CTaskSimpleCarAlign5CloneEv
@@ -107,12 +110,15 @@ name,label
 ?ComputeOppositeDoorFlag@CCarEnterExit@@SAHABVCVehicle@@H_N@Z,sub_64e610
 ?ControlSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86EF80__m28
+?ControlSubTask@CTaskComplexGetOnBoatSeat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F044__m28
 ?ControlSubTask@CTaskComplexGoToBoatSteeringWheel@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F018__m28
 ?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86EF80__m24
+?CreateFirstSubTask@CTaskComplexGetOnBoatSeat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F044__m24
 ?CreateFirstSubTask@CTaskComplexGoToBoatSteeringWheel@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F018__m24
 ?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOut@@UAEPAVCTask@@PAVCPed@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86EF80__m20
+?CreateNextSubTask@CTaskComplexGetOnBoatSeat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F044__m20
 ?CreateNextSubTask@CTaskComplexGoToBoatSteeringWheel@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86F018__m20
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
@@ -122,6 +128,7 @@ name,label
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexCarSlowBeDraggedOut@@UBEHXZ,_ZNK31CTaskComplexCarSlowBeDraggedOut11GetTaskTypeEv
 ?GetTaskType@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEHXZ,CTask_86EF80__getId
+?GetTaskType@CTaskComplexGetOnBoatSeat@@UBEHXZ,CTask_86F044__getId
 ?GetTaskType@CTaskComplexGoToBoatSteeringWheel@@UBEHXZ,CTask_86F018__getId
 ?GetTaskType@CTaskSimpleBikeJacked@@UBEHXZ,CTask_86EFAC__getId
 ?GetTaskType@CTaskSimpleCarAlign@@UBEHXZ,_ZNK19CTaskSimpleCarAlign11GetTaskTypeEv
@@ -156,6 +163,7 @@ name,label
 ?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
 ?MakeAbortable@CTaskComplexCarSlowBeDraggedOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN31CTaskComplexCarSlowBeDraggedOut13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EF80__m18
+?MakeAbortable@CTaskComplexGetOnBoatSeat@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86F044__m18
 ?MakeAbortable@CTaskSimpleBikeJacked@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EFAC__m18
 ?MakeAbortable@CTaskSimpleCarAlign@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarAlign__m18
 ?MakeAbortable@CTaskSimpleCarCloseDoorFromInside@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarCloseDoorFromInside__m18

@@ -144,6 +144,15 @@ CTask_86F018__m20,__placed_f64e350,0
 CTask_86F018__m24,__placed_f64e390,0
 CTask_86F018__m28,__placed_f64e3b0,0
 CTask_86F018__scalar_destructor,__placed_f64cd80,0
+CTask_86F044__clone,__placed_f64a3b0,0
+CTask_86F044__constructor,__placed_f649210,0
+CTask_86F044__destructor,__placed_f649280,0
+CTask_86F044__getId,__placed_f649270,0
+CTask_86F044__m18,__placed_f6492e0,0
+CTask_86F044__m20,__placed_f649300,0
+CTask_86F044__m24,__placed_f649310,0
+CTask_86F044__m28,__placed_f6493d0,0
+CTask_86F044__scalar_destructor,__placed_f64ce80,0
 _CTask_86ED98__destructor,__placed_f646a00,0
 _CTask_86EDBC__destructor,__placed_f646c00,0
 _CTask_86EFD0__destructor,__placed_f648de0,0
@@ -272,6 +281,9 @@ _eh_handler_648f40,__placed_x648f40,8
 _eh_handler_648fc0,__placed_x648fc0,8
 _eh_handler_649090,__placed_x649090,8
 _eh_handler_649100,__placed_x649100,8
+_eh_handler_649210,__placed_x649210,8
+_eh_handler_649280,__placed_x649280,8
+_eh_handler_649310,__placed_x649310,22
 _eh_handler_649930,__placed_x649930,11
 _eh_handler_6499a0,__placed_x6499a0,11
 _eh_handler_649a10,__placed_x649a10,11
@@ -296,6 +308,7 @@ _eh_handler_64a200,__placed_x64a200,11
 _eh_handler_64a280,__placed_x64a280,11
 _eh_handler_64a2f0,__placed_x64a2f0,11
 _eh_handler_64a350,__placed_x64a350,11
+_eh_handler_64a3b0,__placed_x64a3b0,11
 _eh_handler_64b4a0,__placed_x64b4a0,8
 _eh_handler_64b5d0,__placed_x64b5d0,19
 _eh_handler_64b950,__placed_x64b950,57
@@ -372,6 +385,10 @@ _eh_unwind_648f40_0,__placed_x648f40,0
 _eh_unwind_648fc0_0,__placed_x648fc0,0
 _eh_unwind_649090_0,__placed_x649090,0
 _eh_unwind_649100_0,__placed_x649100,0
+_eh_unwind_649210_0,__placed_x649210,0
+_eh_unwind_649280_0,__placed_x649280,0
+_eh_unwind_649310_0,__placed_x649310,0
+_eh_unwind_649310_1,__placed_x649310,11
 _eh_unwind_649930_0,__placed_x649930,0
 _eh_unwind_6499a0_0,__placed_x6499a0,0
 _eh_unwind_649a10_0,__placed_x649a10,0
@@ -396,6 +413,7 @@ _eh_unwind_64a200_0,__placed_x64a200,0
 _eh_unwind_64a280_0,__placed_x64a280,0
 _eh_unwind_64a2f0_0,__placed_x64a2f0,0
 _eh_unwind_64a350_0,__placed_x64a350,0
+_eh_unwind_64a3b0_0,__placed_x64a3b0,0
 _eh_unwind_64b4a0_0,__placed_x64b4a0,0
 _eh_unwind_64b5d0_0,__placed_x64b5d0,0
 _eh_unwind_64b5d0_1,__placed_x64b5d0,8
@@ -704,6 +722,11 @@ loc_64913b,__placed_f649100,59
 loc_649180,__placed_f649160,32
 loc_6491cd,__placed_f649160,109
 loc_6491d0,__placed_f649160,112
+loc_649253,__placed_f649210,67
+loc_6492bb,__placed_f649280,59
+loc_6492f7,__placed_f6492e0,23
+loc_649377,__placed_f649310,103
+loc_6493b2,__placed_f649310,162
 loc_64998a,__placed_f649930,90
 loc_6499fc,__placed_f6499a0,92
 loc_649a66,__placed_f649a10,86
@@ -731,6 +754,7 @@ loc_64a260,__placed_f64a200,96
 loc_64a2d6,__placed_f64a280,86
 loc_64a33e,__placed_f64a2f0,78
 loc_64a39e,__placed_f64a350,78
+loc_64a3fe,__placed_f64a3b0,78
 loc_64abf8,__placed_f64abe0,24
 loc_64ac2d,__placed_f64ac00,45
 loc_64ac30,__placed_f64ac00,48
@@ -925,6 +949,7 @@ loc_64cdd6,__placed_f64cda0,54
 loc_64cdd8,__placed_f64cda0,56
 loc_64cdea,__placed_f64cda0,74
 loc_64ce3c,__placed_f64cda0,156
+loc_64ce98,__placed_f64ce80,24
 loc_64d276,__placed_f64d220,86
 loc_64d6e1,__placed_f64d6d0,17
 loc_64d6e7,__placed_f64d6d0,23
