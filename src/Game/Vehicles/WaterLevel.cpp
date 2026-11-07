@@ -1,3 +1,4 @@
+// Partial: the rendering functions and WaterLevelInitialise are still in asm
 #include "WaterLevel.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
@@ -143,6 +144,7 @@ void CWaterLevel::MarkQuadsAndPolysToBeRendered(Int32 BlockX, Int32 BlockY, bool
     Int32 Index;
     bool bWaterInInterior;
 
+    // anything else than the four kinds walks the list from wherever Index is, as in the original
     switch (Value >> 14)
     {
     case QUADSTRIS_EMPTY:
@@ -386,7 +388,7 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
             {
                 if (AlongX >= AlongY)
                 {
-                    // FAKEMATCH (#ISSUE_TRI): only a local for 1 - AlongX in the height (not in the waves) puts the
+                    // FAKEMATCH (#941): only a local for 1 - AlongX in the height (not in the waves) puts the
                     // AlongY term first, as the original does
                     float OneMinusAlongX = 1.0f - AlongX;
                     *pWaterZ =
@@ -526,6 +528,7 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane)
 
     CVector vecResult;
 
+    // FAKEMATCH (#942): the matrix in a block of its own, so it's addressed with lea and destroyed right away
     {
         CMatrix mat(camMatrix, false);
         vecResult = mat * In;
@@ -644,6 +647,9 @@ void CWaterLevel::BlockHit(Int32 BlockX, Int32 BlockY)
     }
 }
 
+#ifdef NONMATCHING
+// the original pushes CWorldScan::ScanWorld's arguments while the third frustum point is
+// still being converted; here they come after the fifth (44 bytes)
 void CWaterLevel::ScanThroughBlocks()
 {
     Int32 C;
@@ -652,9 +658,6 @@ void CWaterLevel::ScanThroughBlocks()
 
     const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
     float farPlane = RwCameraGetFarClipPlane(TheCamera.m_pRwCamera);
-    // An initialiser, one point per line (arm64's line table: lines 2493-2497, each point's stores at column 3, the
-    // products' columns 11 and 28 fit `{-pVw->x*farPlane, pVw->y*farPlane, farPlane},` two tabs in); `-pVw->x` is
-    // what arm64's single fnmul per product needs (a shared `-farPlane` stays an fneg)
     RwV3d frustumPoints[5] = {{-pVw->x * farPlane, pVw->y * farPlane, farPlane},
                               {pVw->x * farPlane, pVw->y * farPlane, farPlane},
                               {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
@@ -675,6 +678,7 @@ void CWaterLevel::ScanThroughBlocks()
 
     CWorldScan::ScanWorld(FrustumPoints, 5, BlockHit);
 }
+#endif
 
 inline float FindWaveMultiplierFromDistToCam(float DistToCam)
 {
@@ -705,6 +709,9 @@ extern float unk_8d3924;
 static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
+#ifdef NONMATCHING
+// matches up to the shading: cl factors the highlight's dot product into
+// (x + y + z) * 0.577 as it does the shading's, where the original multiplies each component (74 bytes)
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                               float *pResultHeight, float *pResultShading, float *pResultHighLight,
                                               CVector *pNormal)
@@ -746,6 +753,7 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
     const float Val2 = 5.0f;
     *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
 }
+#endif
 
 void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                                   float *pResultHeight)
@@ -774,6 +782,9 @@ void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWav
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
 }
 
+#ifdef NONMATCHING
+// the inlined CRenPar::Interpolate's stores are scheduled a little differently,
+// and the copies for the second RenderWaterRectangle come out 0x11 bytes shorter
 void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                 CRenPar P2, CRenPar P3, CRenPar P4)
 {
@@ -784,7 +795,11 @@ void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 
     RenderWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, I), P2, CRenPar::Interpolate(P3, P4, I),
                          P4);
 }
+#endif
 
+#ifdef NONMATCHING
+// as SplitWaterRectangleAlongXLine, the copies for the second
+// RenderWaterRectangle come out 0x11 bytes shorter
 void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                 CRenPar P2, CRenPar P3, CRenPar P4)
 {
@@ -795,6 +810,7 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
     RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
                          P4);
 }
+#endif
 
 void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
@@ -889,6 +905,9 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 }
 
 
+#ifdef NONMATCHING
+// the same moves into First/Second/ThirdIndex, but the original tail-merges
+// SecondIndex = Vtx2 between the first and last branches, and keeps the triangle count in esi (106 bytes)
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -968,7 +987,10 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
     }
     m_nNumOfWaterTriangles++;
 }
+#endif
 
+#ifdef NONMATCHING
+// the frame is 8 bytes smaller and the minimum-of-four is laid out differently
 void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
                                     CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags)
 {
@@ -1041,6 +1063,7 @@ void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, In
     }
     m_nNumOfWaterQuads++;
 }
+#endif
 
 void CWaterLevel::AddWaveToResult(float x, float y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl,
                                   CVector *pNormal)
@@ -1242,6 +1265,9 @@ static bool gbPlayerIsInsideWaterFog;
 static float fWaterFogInsideFader;
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 
+#ifdef NONMATCHING
+// only where two of the three case flags are zeroed: the original clears them
+// after the height comparison's fcomp (8 bytes)
 void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
 {
     if (!m_bWaterFog)
@@ -1288,6 +1314,7 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     ms_WaterFog.z[gWaterFogIndex] = z;
     gWaterFogIndex++;
 }
+#endif
 
 void CWaterLevel::RenderShipsOnHorizon()
 {

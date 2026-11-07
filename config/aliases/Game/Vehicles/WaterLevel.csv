@@ -62,3 +62,11 @@ __real@c53b8000,unk_859a90
 _gpSeaBedTex,_texSeabd32
 _gpWaterTex,_texWaterclear256
 _gpWaterWakeTex,_texWaterwake
+?ms_WaterFog@CWaterLevel@@2UwaterFog@1@A,unk_c21188
+__local_src_Game_Vehicles_WaterLevel__gWaterFogIndex,unk_c228e4
+__local_src_Game_Vehicles_WaterLevel__gbPlayerIsInsideWaterFog,unk_c228e8
+?m_bWaterFog@CWaterLevel@@2_NA,unk_8d37d4
+?m_fWaterFogHeight@CWaterLevel@@2MA,unk_8d37e4
+?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,_ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_
+?unk_8d3920@@3MA,unk_8d3920
+?unk_8d3924@@3MA,unk_8d3924
