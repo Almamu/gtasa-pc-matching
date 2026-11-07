@@ -5,13 +5,13 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi:near
 extern _Z29GetAnimHierarchyFromSkinClumpP7RpClump:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4d58a0:near
 public sub_4d6450
 public loc_4d6471
 .text segment byte public use32 'CODE'
 sub_4d6450:
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 push ebx
 push ebp
 mov ebp, dword ptr [esp + 0Ch]

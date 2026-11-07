@@ -310,8 +310,8 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     aliases = {r["name"]: r["label"] for r in build.read_file(aliases_file)}
     for name, target in targets.items():
         label = original.label(target)
-        # a function compiled in another file goes by its own name already
-        compiled = any(int(r["address"], 16) <= target < int(r["address"], 16) + int(r["size"]) for r in matched)
+        # a function compiled in another file goes by its own name already, but a draft is still its asm's
+        compiled = any(r["status"] == MATCHING and int(r["address"], 16) <= target < int(r["address"], 16) + int(r["size"]) for r in matched)
         if not compiled and name not in BUILT_IN and label not in (name, f"_{name}") and name not in {x for _, x, _ in labels}:
             aliases[name] = label
     rewrite(aliases_file, ["name", "label"], [{"name": k, "label": v} for k, v in sorted(aliases.items())])
@@ -346,6 +346,10 @@ def main():
         sys.exit("--flags is for trying things, and what it compiles isn't what the build compiles")
     if options.accept and os.path.exists(build.LINK_FAILED):
         sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
+    if os.path.exists(build.DOESNT_MATCH):
+        if options.accept:
+            sys.exit("the last build didn't match, and comparing against it says nothing: get build.py to \"matches\" first")
+        print("the last build didn't match, so this compares against that, not the original", file=sys.stderr)
     original = Original()
     matched = build.read_rows(build.MATCHED)
     targets = {}

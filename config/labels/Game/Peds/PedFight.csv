@@ -1,0 +1,17 @@
+label,base,offset
+_Z20CloneAtomicToFrameCBP8RwObjectPv,__placed_f5f00b0,0
+_Z24SetPedAtomicVisibilityCBP8RwObjectPv,__placed_f5f0060,0
+_Z29RecurseFrameChildrenToCloneCBP7RwFramePv,__placed_f5f00f0,0
+_Z32RecurseFrameChildrenVisibilityCBP7RwFramePv,__placed_f5f0080,0
+_ZN4CPed14RemoveBodyPartEia,__placed_f5f0140,0
+_sub_5F0190,__placed_f5f0190,0
+_sub_5F01A0,__placed_f5f01a0,0
+loc_5f0070,__placed_f5f0060,16
+loc_5f0168,__placed_f5f0140,40
+loc_5f0181,__placed_f5f0140,65
+loc_5f0239,__placed_f5f01a0,153
+loc_5f0241,__placed_f5f01a0,161
+loc_5f0329,__placed_f5f02c0,105
+loc_5f032c,__placed_f5f02c0,108
+loc_5f0349,__placed_f5f02c0,137
+sub_5f02c0,__placed_f5f02c0,0

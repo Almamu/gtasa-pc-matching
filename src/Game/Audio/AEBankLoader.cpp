@@ -9,6 +9,22 @@ int32 CdStreamOpen(const char *pFilename, bool bLocked);
 int32 CdStreamGetStatus(int32 Channel);
 int32 CdStreamRead(int32 Channel, void *pBuffer, UInt32 Sector, UInt32 NumSectors);
 
+void CAEBankLoader::sub_4dfb60()
+{
+    for (int i = 0; i < 50; i++)
+    {
+        field_24[i].Bank = -1;
+        field_24[i].BankSlot = -1;
+        field_24[i].Sound = -1;
+        field_24[i].pBankSlot = NULL;
+        field_24[i].Status = 0;
+    }
+
+    field_664 = 0;
+    field_666 = 0;
+    field_668 = 0;
+}
+
 void CAEBankLoader::sub_4dfba0()
 {
     UInt32 Address = 0;
@@ -353,6 +369,24 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
 
     field_18 = m_pBankSlotData[m_nBankSlotCount - 1].SRAMAddress + m_pBankSlotData[m_nBankSlotCount - 1].NumBytes;
     field_1c = (char *)CMemoryMgr::Malloc(field_18, 0);
+
+    return true;
+}
+
+Bool8 CAEBankLoader::Initialise()
+{
+    sub_4dfb60();
+
+    if (!LoadBankSlotFile())
+        return false;
+
+    if (!LoadBankLookupFile())
+        return false;
+
+    if (!LoadSFXPakLookupFile())
+        return false;
+
+    m_bInitialised = true;
 
     return true;
 }
