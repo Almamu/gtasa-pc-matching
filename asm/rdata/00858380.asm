@@ -31,7 +31,7 @@ extern ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleHandsUp@@UAEPAVCTask@@@Z:near
+extern _ZNK18CTaskSimpleHandsUp5CloneEv:near
 extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimplePause@@UAEPAVCTask@@@Z:near
@@ -4644,7 +4644,7 @@ dd offset ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 ??_7CTaskSimpleHandsUp@@6B@:
 dd offset ??_GCTaskSimpleHandsUp@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleHandsUp@@UAEPAVCTask@@@Z
+dd offset _ZNK18CTaskSimpleHandsUp5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK23CTaskSimpleRunTimedAnim11GetTaskTypeEv

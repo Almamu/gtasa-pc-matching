@@ -1031,11 +1031,11 @@ extern CTask_86F518__m20:near
 extern CTask_86F518__m24:near
 extern CTask_86F518__m28:near
 extern CTask_86F518__scalar_destructor:near
-extern CTask_86F544__clone:near
-extern CTask_86F544__getId:near
-extern CTask_86F544__m20:near
-extern CTask_86F544__m24:near
-extern CTask_86F544__m28:near
+extern _ZNK26CTaskComplexPresentIDToCop5CloneEv:near
+extern _ZNK26CTaskComplexPresentIDToCop11GetTaskTypeEv:near
+extern _ZN26CTaskComplexPresentIDToCop17CreateNextSubTaskEP4CPed:near
+extern _ZN26CTaskComplexPresentIDToCop18CreateFirstSubTaskEP4CPed:near
+extern _ZN26CTaskComplexPresentIDToCop14ControlSubTaskEP4CPed:near
 extern CTask_86F544__scalar_destructor:near
 extern CTask_86F5FC__clone:near
 extern CTask_86F5FC__getId:near
@@ -9504,16 +9504,16 @@ dd offset CTask_86F518__m24
 dd offset CTask_86F518__m28
 __vt__CTask_86F544:
 dd offset CTask_86F544__scalar_destructor
-dd offset CTask_86F544__clone
+dd offset _ZNK26CTaskComplexPresentIDToCop5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTask_86F544__getId
+dd offset _ZNK26CTaskComplexPresentIDToCop11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset CTask_86F544__m20
-dd offset CTask_86F544__m24
-dd offset CTask_86F544__m28
+dd offset _ZN26CTaskComplexPresentIDToCop17CreateNextSubTaskEP4CPed
+dd offset _ZN26CTaskComplexPresentIDToCop18CreateFirstSubTaskEP4CPed
+dd offset _ZN26CTaskComplexPresentIDToCop14ControlSubTaskEP4CPed
 __vt__CTaskComplexDriveFireTruck:
 dd offset CTaskComplexDriveFireTruck__scalar_dtor
 dd offset CTaskComplexDriveFireTruck__clone

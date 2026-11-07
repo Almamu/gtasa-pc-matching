@@ -6,6 +6,25 @@
 #include "../Control/pathfind.h"
 #include "../Maths/Vector.h"
 
+class CTaskSimpleAchieveHeading : public CTaskSimple
+{
+public:
+    static const float ms_fHeadingChangeRateFrac;
+    static const float ms_fHeadingTolerance;
+private:
+    float m_fDesiredHeading;
+    float m_fHeadingChangeRateFrac;
+    float m_fHeadingTolerance;
+    uint8 m_bDoingIK : 1;
+public:
+    CTaskSimpleAchieveHeading(const float, const float, const float);
+    virtual ~CTaskSimpleAchieveHeading();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};
+
 // 0x28 bytes: what CSetPiece::Update's new asks for
 class CTaskComplexGoToPointAndStandStill : public CTaskComplex
 {

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CCarEnterExit__ComputeTargetDoorToExit:near
 extern CCarEnterExit__IsRoomForPedToLeaveCar:near
 extern _Z16FindPlayerWantedi:near
@@ -380,7 +380,7 @@ jmp near ptr loc_6269cf
 loc_62663b:
 lea edi, [esi + 02Ch]
 mov ecx, edi
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je near ptr loc_6269cf
 mov eax, dword ptr [esi + 010h]
@@ -620,7 +620,7 @@ test byte ptr [esi + 0Ch], 4
 jne short loc_6269ca
 lea edi, [esi + 02Ch]
 mov ecx, edi
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_6269cf
 mov eax, dword ptr [esi + 010h]
