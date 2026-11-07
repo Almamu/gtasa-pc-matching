@@ -279,7 +279,7 @@ public:
     eMoveState m_eMoveStateAnim;  // 0x538
     uint8 _pad53c[0x4];  // 0x53c: not declared yet
     float m_nHealth;  // 0x540
-    uint8 _pad544[0x4];  // 0x544: not declared yet
+    float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
     CVector2D m_vecCurrentVelocity;  // 0x550
@@ -301,11 +301,15 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719[0x3];  // 0x719: not declared yet
+    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootingAccuracy;  // 0x71a
+    uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
     uint8 _pad720[0xc];  // 0x720: not declared yet
     uint8 m_nWeaponSkill;  // 0x72c
-    uint8 _pad72d[0x3];  // 0x72d: not declared yet
+    uint8 m_nExtraMeleeCombo;  // 0x72d
+    uint8 m_nExtraMeleeComboFlags;  // 0x72e
+    uint8 _pad72f;  // 0x72f: not declared yet
     class CFire *m_pFire;  // 0x730
     uint8 _pad734[0x4];  // 0x734: not declared yet
     CEntity *m_pEntLookEntity;  // 0x738
@@ -320,7 +324,8 @@ public:
     UInt16 m_MoneyCarried;  // 0x756
     float m_wobble;  // 0x758
     float m_wobbleSpeed;  // 0x75c
-    uint8 _pad760[0x28];  // 0x760: not declared yet
+    uint8 _pad760[0x24];  // 0x760: not declared yet
+    int32 m_nOriginalWeaponAmmo;  // 0x784
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
@@ -359,6 +364,8 @@ public:
     void ClearAimFlag();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
+    void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
+    void SetPedType(int32 nPedType) { m_nPedType = nPedType; }
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);

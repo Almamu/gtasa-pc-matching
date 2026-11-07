@@ -13,6 +13,7 @@ class FxSystem_c;
 class CPlane : public CAutomobile
 {
 public:
+    static float ANDROM_COL_ANGLE_MULT;
     float m_fYawControl;  // 0x988
     float m_fPitchControl;  // 0x98c
     float m_fRollControl;  // 0x990
