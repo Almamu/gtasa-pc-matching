@@ -612,6 +612,10 @@ CTask *CTaskComplexRoadRage::CreateNextSubTask(CPed *pPed)
     return pNewSubTask;
 }
 
+#ifdef NONMATCHING
+// Only register allocation differs: the original keeps pNewSubTask in ebx and the ped it's looking at in edi, and
+// this swaps them. Case order, inlining the distance test, a local for the target, returning from each case and an
+// if/else around the switch don't change it.
 CTask *CTaskComplexRoadRage::ControlSubTask(CPed *pPed)
 {
     CTask *pNewSubTask = m_pSubTask;
@@ -646,16 +650,19 @@ CTask *CTaskComplexRoadRage::ControlSubTask(CPed *pPed)
     }
     return pNewSubTask;
 }
+#endif
 
 static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
 static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
+#ifdef NONMATCHING
+// Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
+// block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
+// put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
-    if (m_bIsFinished)
-        return true;
-    if (m_pOtherPed == NULL)
+    if (m_bIsFinished || m_pOtherPed == NULL)
         return true;
     if (m_pAnim == NULL)
     {
@@ -665,31 +672,31 @@ bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
     }
     if (m_pAnim == NULL && m_bAnimAdded)
         return false;
-    else
+    pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+    CVector vecDelta = m_pOtherPed->GetPosition() - pPed->GetPosition();
+    if (m_bAttacker)
     {
-        pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
-        CVector vecDelta = m_pOtherPed->GetPosition() - pPed->GetPosition();
-        if (m_bAttacker)
+        // the attacker closes in to STEALTH_KILL_RANGE_OFFSET from the victim
+        float fDist = vecDelta.Magnitude() - STEALTH_KILL_RANGE_OFFSET;
+        if (CMaths::Abs(fDist) > STEALTH_KILL_RANGE_ERROR)
         {
-            // the attacker closes in to STEALTH_KILL_RANGE_OFFSET from the victim
-            float fDist = vecDelta.Magnitude() - STEALTH_KILL_RANGE_OFFSET;
-            if (CMaths::Abs(fDist) > STEALTH_KILL_RANGE_ERROR)
-            {
-                fDist = MIN(CTimer::GetTimeStep() * STEALTH_KILL_RANGE_MOVERATE, fDist);
-                pPed->m_extractedVelocity.x = 0.0f;
-                pPed->m_extractedVelocity.y = fDist;
-            }
+            float fMove = CTimer::GetTimeStep() * STEALTH_KILL_RANGE_MOVERATE;
+            if (fDist > fMove)
+                fDist = fMove;
+            pPed->m_extractedVelocity.x = 0.0f;
+            pPed->m_extractedVelocity.y = fDist;
         }
-        else
-        {
-            if (m_pAnim && m_pAnim->GetAnimId() != ANIM_STEALTH_HIT_PART1)
-                return false;
-            vecDelta *= -1.0f;
-        }
+        pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
+    }
+    else if (m_pAnim == NULL || m_pAnim->GetAnimId() == ANIM_STEALTH_HIT_PART1)
+    {
+        // the victim turns its back on the attacker
+        vecDelta *= -1.0f;
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
     }
     return false;
 }
+#endif
 
 // The condition tests m_pCoverPed first, as Android's does
 CTask *CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed *pPed)
