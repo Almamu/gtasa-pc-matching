@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CTaskComplexSunbathe__CanSunbathe:near
 extern _ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
@@ -139,7 +139,7 @@ call near ptr CTaskComplexSunbathe__CanSunbathe
 test al, al
 je near ptr loc_639a62
 lea ecx, [esi + 014h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 jne near ptr loc_639a62
 mov eax, dword ptr [esi + 020h]

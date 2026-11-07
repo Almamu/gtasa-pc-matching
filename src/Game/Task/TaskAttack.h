@@ -2,6 +2,33 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Maths/Vector.h"
+#include "Task.h"
+
+class CEntity;
+
+class CTaskSimpleGunControl : public CTaskSimple
+{
+    bool m_bIsFinished;
+    CEntity *m_pTargetEntity;
+    CVector m_vecTargetPos;
+    CVector m_vecMoveTarget;
+    int32 m_nDuration;
+    int16 m_nBurstLength;
+    int8 m_nFiringTask;
+    float m_fAttackFreq;
+    uint32 m_nNextAttackTime;
+    bool m_bFirstTime;
+    bool m_bBlockedLOS;
+    bool8 m_bAimImmediate;
+public:
+    CTaskSimpleGunControl(CEntity *, const CVector *, const CVector *, int8, int16, int32);
+    virtual ~CTaskSimpleGunControl();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};
 
 class CTaskSimpleThrowProjectile
 {

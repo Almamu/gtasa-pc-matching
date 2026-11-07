@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CTask_8700A8__m28:near
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
 extern _ZN12CTaskManager16SetTaskSecondaryEP5CTaski:near
@@ -129,7 +129,7 @@ cmp eax, 03F9h
 jne short loc_672e3a
 lea ebx, [esi + 064h]
 mov ecx, ebx
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_672e2c
 cmp byte ptr [ebp + 010h], 3

@@ -25,6 +25,7 @@ enum AssocGroupId
 enum AnimationId
 {
     ANIM_STD_IDLE = 3,
+    ANIM_STD_ROADCROSS = 4,
     ANIM_STD_PHONE_TALK = 147,
     ANIM_VEH_ALIGN_LHS = 351,
     ANIM_VEH_ALIGN_RHS,

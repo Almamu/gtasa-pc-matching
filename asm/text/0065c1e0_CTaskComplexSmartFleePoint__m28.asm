@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern _ZN16IKChainManager_c11AbortLookAtEP4CPedi:near
 extern _ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih:near
 extern _ZN16IKChainManager_c9IsLookingEP4CPed:near
@@ -120,7 +120,7 @@ loc_65c2cb:
 test al, al
 je short loc_65c2ec
 lea ecx, [esi + 034h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_65c2ec
 push ebx

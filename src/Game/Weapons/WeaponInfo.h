@@ -179,6 +179,7 @@ public:
     static eWeaponType FindWeaponType(const char *pString);
     static eFireType FindWeaponFireType(const char *pString);
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
+    eFireType GetWeaponFireType() { return m_eFireType; }
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
     float GetTargetHeadRange();
     int32 GetWeaponReloadTime();
