@@ -29,4 +29,5 @@ public:
     int32 RemoveAll();
     ListItem_c *GetHead() { return m_head; }
     ListItem_c *GetNext(ListItem_c *item) { return item->m_next; }
+    int32 GetNumItems();
 };
