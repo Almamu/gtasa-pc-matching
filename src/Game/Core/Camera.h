@@ -7,6 +7,7 @@
 
 struct RwCamera;
 class CEntity;
+class CPed;
 class CVector;
 
 // One of the cutscene camera's splines: its number of points, then each point's floats (cutscenecamera.cpp)
@@ -270,6 +271,16 @@ public:
     void SetWideScreenOff();
     void SetCamCutSceneOffSet(const CVector &CamCutSceneOffset);
     void TakeControlWithSpline(Int16 CamSwitchStyle);
+    bool IsExtraEntityToIgnore(CEntity *pEntity);
 };
 
 extern CCamera TheCamera;
+
+// defined in Camera.cpp
+extern "C" float gPedCylinderWidth;
+
+// defined in Camera.cpp
+float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed);
+
+// defined in Camera.cpp
+extern "C" float gLastRadiusUsedInCollisionPreventionOfCamera;

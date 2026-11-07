@@ -93,6 +93,7 @@ public:
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
     // the out-of-line copy at 407260, which the renderer calls: the same clamp as GetSector, which glass.cpp inlines
     static CSector *GetSectorOutOfLine(Int32 x, Int32 y);
+    static bool CameraToIgnoreThisObject(CEntity *pObject);
     static CPtrListSingleLink ms_aLodPtrLists[30 * 30];
     static CPtrListSingleLink &GetLodPtrList(Int32 x, Int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
 };

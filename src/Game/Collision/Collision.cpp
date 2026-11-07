@@ -12,7 +12,14 @@
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../Renderer/Streaming.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
+#include "../Core/World.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Task/TaskSecondary.h"
 
+CLinkList<CCollisionData *> CCollision::ms_colModelCache;
 eLevelName CCollision::ms_collisionInMemory;
 uint32 CCollision::ms_iProcessLineNumCrossings;
 
@@ -1164,6 +1171,564 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
         }
     }
     return false;
+}
+#endif
+
+bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint,
+                                                    CStoredCollPoly *pStoredPoly)
+{
+    CColLine line;
+    uint8 nPrincipalAxis;
+
+    if (!pStoredPoly->bValidPolyStored)
+        return false;
+
+    line.m_vecStart = vecStart;
+    line.m_vecEnd = vecStart;
+    line.m_vecEnd.z = zEnd;
+
+    CVector normal;
+    float fNormalOffset;
+
+    normal = CrossProduct(pStoredPoly->V3 - pStoredPoly->V1, pStoredPoly->V2 - pStoredPoly->V1);
+    normal.Normalise();
+    fNormalOffset = DotProduct(normal, pStoredPoly->V1);
+
+    if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
+    {
+        if (normal.x > 0.0f)
+            nPrincipalAxis = PRINCIPAL_AXIS_POS_X;
+        else
+            nPrincipalAxis = PRINCIPAL_AXIS_NEG_X;
+    }
+    else if (ABS(normal.y) > ABS(normal.z))
+    {
+        if (normal.y > 0.0f)
+            nPrincipalAxis = PRINCIPAL_AXIS_POS_Y;
+        else
+            nPrincipalAxis = PRINCIPAL_AXIS_NEG_Y;
+    }
+    else
+    {
+        if (normal.z > 0.0f)
+            nPrincipalAxis = PRINCIPAL_AXIS_POS_Z;
+        else
+            nPrincipalAxis = PRINCIPAL_AXIS_NEG_Z;
+    }
+
+    float fDistanceToPlane1 = DotProduct(normal, line.m_vecStart) - fNormalOffset;
+    float fDistanceToPlane2 = DotProduct(normal, line.m_vecEnd) - fNormalOffset;
+    if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0f)
+    {
+        CVector vecDelta = line.m_vecEnd - line.m_vecStart;
+
+        float a = normal.x;
+        float b = normal.y;
+        float c = normal.z;
+        float d = fNormalOffset;
+
+        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) /
+                  (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+        CVector vecInter = line.m_vecStart + vecDelta * t;
+
+        float fInterA, fInterB;
+        float fVertex1A, fVertex1B, fVertex3A, fVertex3B, fVertex2A, fVertex2B;
+        switch (nPrincipalAxis)
+        {
+        case PRINCIPAL_AXIS_POS_X:
+            fVertex1A = pStoredPoly->V1.y;
+            fVertex1B = pStoredPoly->V1.z;
+            fVertex2A = pStoredPoly->V2.y;
+            fVertex2B = pStoredPoly->V2.z;
+            fVertex3A = pStoredPoly->V3.y;
+            fVertex3B = pStoredPoly->V3.z;
+            fInterA = vecInter.y;
+            fInterB = vecInter.z;
+            break;
+        case PRINCIPAL_AXIS_NEG_X:
+            fVertex1A = pStoredPoly->V1.y;
+            fVertex1B = pStoredPoly->V1.z;
+            fVertex3A = pStoredPoly->V2.y;
+            fVertex3B = pStoredPoly->V2.z;
+            fVertex2A = pStoredPoly->V3.y;
+            fVertex2B = pStoredPoly->V3.z;
+            fInterA = vecInter.y;
+            fInterB = vecInter.z;
+            break;
+        case PRINCIPAL_AXIS_POS_Y:
+            fVertex1A = pStoredPoly->V1.z;
+            fVertex1B = pStoredPoly->V1.x;
+            fVertex2A = pStoredPoly->V2.z;
+            fVertex2B = pStoredPoly->V2.x;
+            fVertex3A = pStoredPoly->V3.z;
+            fVertex3B = pStoredPoly->V3.x;
+            fInterA = vecInter.z;
+            fInterB = vecInter.x;
+            break;
+        case PRINCIPAL_AXIS_NEG_Y:
+            fVertex1A = pStoredPoly->V1.z;
+            fVertex1B = pStoredPoly->V1.x;
+            fVertex3A = pStoredPoly->V2.z;
+            fVertex3B = pStoredPoly->V2.x;
+            fVertex2A = pStoredPoly->V3.z;
+            fVertex2B = pStoredPoly->V3.x;
+            fInterA = vecInter.z;
+            fInterB = vecInter.x;
+            break;
+        case PRINCIPAL_AXIS_POS_Z:
+            fVertex1A = pStoredPoly->V1.x;
+            fVertex1B = pStoredPoly->V1.y;
+            fVertex2A = pStoredPoly->V2.x;
+            fVertex2B = pStoredPoly->V2.y;
+            fVertex3A = pStoredPoly->V3.x;
+            fVertex3B = pStoredPoly->V3.y;
+            fInterA = vecInter.x;
+            fInterB = vecInter.y;
+            break;
+        case PRINCIPAL_AXIS_NEG_Z:
+            fVertex1A = pStoredPoly->V1.x;
+            fVertex1B = pStoredPoly->V1.y;
+            fVertex3A = pStoredPoly->V2.x;
+            fVertex3B = pStoredPoly->V2.y;
+            fVertex2A = pStoredPoly->V3.x;
+            fVertex2B = pStoredPoly->V3.y;
+            fInterA = vecInter.x;
+            fInterB = vecInter.y;
+            break;
+        }
+
+        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
+        {
+            pStoredPoly->bValidPolyStored = false;
+            return false;
+        }
+        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) > 0.0f)
+        {
+            pStoredPoly->bValidPolyStored = false;
+            return false;
+        }
+        if (((fVertex2A - fVertex3A) * (fInterB - fVertex3B) - (fVertex2B - fVertex3B) * (fInterA - fVertex3A)) < 0.0f)
+        {
+            pStoredPoly->bValidPolyStored = false;
+            return false;
+        }
+
+        colPoint.SetPosition(vecInter);
+        return true;
+    }
+    pStoredPoly->bValidPolyStored = false;
+    return false;
+}
+
+CColCacheEntry *gpColCache;
+CColCacheEntry *gpColCache2;
+int32 gNumColCacheEntries;
+float gLimitPrecisionOfBinarySearch = 0.001f;
+bool CCollision::bCamCollideWithVehicles = true;
+bool CCollision::bCamCollideWithObjects = true;
+bool CCollision::bCamCollideWithBuildings = true;
+bool CCollision::bCamCollideWithPeds = true;
+float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
+int32 gNumEntitiesSetInvisible;
+CEntity *gpMadeInvisibleEntities[10];
+int32 gnLeft;
+int32 gnBottom;
+int32 gnRight;
+int32 gnTop;
+
+void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CColSphere *pB)
+{
+    float rad = pA->m_fRadius;
+    CVector *pPosA = &pA->m_vecCentre;
+    CVector *pPosB = &pB->m_vecCentre;
+
+    if (pPosA->x < pPosB->x)
+    {
+        pBox->m_vecMin.x = pPosA->x - rad;
+        pBox->m_vecMax.x = pPosB->x + rad;
+    }
+    else
+    {
+        pBox->m_vecMin.x = pPosB->x - rad;
+        pBox->m_vecMax.x = pPosA->x + rad;
+    }
+
+    if (pPosA->y < pPosB->y)
+    {
+        pBox->m_vecMin.y = pPosA->y - rad;
+        pBox->m_vecMax.y = pPosB->y + rad;
+    }
+    else
+    {
+        pBox->m_vecMin.y = pPosB->y - rad;
+        pBox->m_vecMax.y = pPosA->y + rad;
+    }
+
+    if (pPosA->z < pPosB->z)
+    {
+        pBox->m_vecMin.z = pPosA->z - rad;
+        pBox->m_vecMax.z = pPosB->z + rad;
+    }
+    else
+    {
+        pBox->m_vecMin.z = pPosB->z - rad;
+        pBox->m_vecMax.z = pPosA->z + rad;
+    }
+}
+
+#ifdef NONMATCHING
+// every instruction is the original's but the bike loop's padding: cl aligns it with a 3-byte lea ecx, [ecx]
+// (8d 49 00), and the original has the 2-byte 8d 09 and a stray 0x96 after the last ret. The cracked exe
+// (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM and has the same 0x96, so the bytes were put
+// back by hand and no source change fixes them
+bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehicleTest)
+{
+    if (pVehicleMe && pVehicleTest)
+    {
+        if (pVehicleTest->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+        {
+            CAutomobile *pAuto = (CAutomobile *)pVehicleTest;
+            for (int32 i = 0; i < 4; i++)
+            {
+                if (pAuto->m_aGroundPhysicalPtrs[i] == pVehicleMe)
+                    return true;
+            }
+        }
+        else if (pVehicleTest->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            CBike *pBike = (CBike *)pVehicleTest;
+            for (int32 i = 0; i < 4; i++)
+            {
+                if (pBike->m_aGroundPhysicalPtrs[i] == pVehicleMe)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+#endif
+
+bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVector *pNorm, float *pNearestDist)
+{
+    CRepeatSector &SectorR = CWorld::GetRepeatSector(X, Y);
+    CPtrListDoubleLink &List = SectorR.GetOverlapPedPtrList();
+    CPtrNode *pNode = List.GetHeadPtr();
+    bool bCollided = false;
+
+    float pedHeight = 2.0f;
+    float pedCylWidthSqr = CMaths::Sqr(gPedCylinderWidth);
+
+    CVector norm = *pNorm;
+    norm.z = 0.0f;
+    norm.Normalise();
+    CVector planePos = *pPos;
+    float normalOffset = DotProduct(planePos, norm);
+    float nomul = 1.0f;
+
+    for (; pNode; pNode = pNode->GetNextPtr())
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+            if (pEntity->GetIsVisible() && CWorld::pIgnoreEntity != pEntity)
+            {
+                CPed *pPed = (CPed *)pEntity;
+                if (!pPed->IsPlayer())
+                {
+                    CVector d = *pPos - pPed->GetBoundCentre();
+
+                    float delta = d.x * d.x + d.y * d.y;
+                    if (delta < pedCylWidthSqr)
+                    {
+                        float distanceToPed = GetNearestDistanceOfPedSphereToCameraNearClip(pPed);
+                        if (distanceToPed <= 0.0f)
+                        {
+                            gpMadeInvisibleEntities[gNumEntitiesSetInvisible] = pPed;
+                            pPed->RegisterReference(&gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
+                            gNumEntitiesSetInvisible++;
+
+                            CTaskSimpleHoldEntity *pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
+                            if (pTaskHold && pTaskHold->GetEntityBeingHeld())
+                            {
+                                CEntity *pHeld = pTaskHold->GetEntityBeingHeld();
+                                if (pHeld->GetIsVisible())
+                                {
+                                    pHeld->SetIsVisible(false);
+                                    gpMadeInvisibleEntities[gNumEntitiesSetInvisible] = pHeld;
+                                    pHeld->RegisterReference(&gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
+                                    gNumEntitiesSetInvisible++;
+                                }
+                            }
+                            pPed->SetIsVisible(false);
+                            bCollided = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return bCollided;
+}
+
+#ifdef NONMATCHING
+// every instruction is the original's but the loop padding: cl's 7-byte lea esp, [esp] (8d a4 24 00 00 00 00)
+// against the original's 3-byte 8d 24 24, which moves what follows by 4. The cracked exe (deps/game/gta_sa.exe) starts
+// this function with a jmp into .HOODLUM, so the bytes were put back by hand and no source change fixes them
+bool CCollision::CheckPeds(CVector *pSource, CVector *pNorm, float *pNearest)
+{
+    if (!bCamCollideWithPeds)
+        return false;
+
+    bool bCollided = false;
+
+    const int32 nLeft = gnLeft;
+    const int32 nBottom = gnBottom;
+    const int32 nRight = gnRight;
+    const int32 nTop = gnTop;
+
+    for (int32 Y = nBottom; Y <= nTop; Y++)
+        for (int32 X = nLeft; X <= nRight; X++)
+            if (CheckCameraCollisionPeds(X, Y, pSource, pNorm, pNearest))
+                bCollided = true;
+
+    return bCollided;
+}
+#endif
+
+void ResetMadeInvisibleObjects()
+{
+    for (int32 i = 0; i < gNumEntitiesSetInvisible; i++)
+    {
+        if (gpMadeInvisibleEntities[i])
+        {
+            gpMadeInvisibleEntities[i]->SetIsVisible(true);
+            if (gpMadeInvisibleEntities[i])
+                gpMadeInvisibleEntities[i]->CleanUpOldReference(&gpMadeInvisibleEntities[i]);
+            gpMadeInvisibleEntities[i] = NULL;
+        }
+    }
+    gNumEntitiesSetInvisible = 0;
+}
+
+bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
+{
+    CColBox bigBox = *pBox;
+    float rad = pA->m_fRadius;
+
+    bigBox.m_vecMin.x -= rad;
+    bigBox.m_vecMin.y -= rad;
+    bigBox.m_vecMin.z -= rad;
+
+    bigBox.m_vecMax.x += rad;
+    bigBox.m_vecMax.y += rad;
+    bigBox.m_vecMax.z += rad;
+
+    CColLine line(pA->m_vecCentre, pB->m_vecCentre);
+    if (TestLineBox(line, bigBox))
+        return true;
+    return false;
+}
+
+#ifdef NONMATCHING
+// 11 bytes: the original multiplies pNormal->z and ->y by pRD's (fld [edx + 8] before it loads pRD into esi), and
+// this loads pRD's first. DotProduct either way round, the sum written out in the original's order and s >= t made no
+// difference. Nothing calls it here: SphereCastVersusVsPoly has the same test inline
+int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert)
+{
+    CVector d = *pVert - *pRS;
+    float t = DotProduct(d, *pNormal);
+
+    if (t > 0.0f)
+        return false;
+
+    float s = DotProduct(*pNormal, *pRD);
+    if (t <= s)
+        return false;
+
+    t = t / s;
+    *pRS += *pRD * t;
+
+    return true;
+}
+#endif
+
+int32 CCollision::GetPrincipleAxis(CVector *pNormal)
+{
+    CVector a(CMaths::Abs(pNormal->x), CMaths::Abs(pNormal->y), CMaths::Abs(pNormal->z));
+    if (a.x > a.y && a.x > a.z)
+        return PRINCIPAL_AXIS_POS_X;
+    if (a.y > a.z)
+        return PRINCIPAL_AXIS_POS_Y;
+    return PRINCIPAL_AXIS_POS_Z;
+}
+
+// Android has three bools, b1, b0 and b2; the original keeps them in three adjacent bytes in index order (read
+// uninitialised when no case is taken), which an array gives
+bool CCollision::PointInPoly(CVector *pP, CColTriangle *pPoly, CVector *pNormal, CVector *pV)
+{
+    bool b[3];
+    switch (GetPrincipleAxis(pNormal))
+    {
+    case PRINCIPAL_AXIS_POS_Y:
+        b[0] = (pP->x - pV[0].x) * (pV[1].z - pV[0].z) - (pP->z - pV[0].z) * (pV[1].x - pV[0].x) <= 0.0f;
+        b[1] = (pP->x - pV[1].x) * (pV[2].z - pV[1].z) - (pP->z - pV[1].z) * (pV[2].x - pV[1].x) <= 0.0f;
+        b[2] = (pP->x - pV[2].x) * (pV[0].z - pV[2].z) - (pP->z - pV[2].z) * (pV[0].x - pV[2].x) <= 0.0f;
+        break;
+    case PRINCIPAL_AXIS_POS_X:
+        b[0] = (pP->y - pV[0].y) * (pV[1].z - pV[0].z) - (pP->z - pV[0].z) * (pV[1].y - pV[0].y) >= 0.0f;
+        b[1] = (pP->y - pV[1].y) * (pV[2].z - pV[1].z) - (pP->z - pV[1].z) * (pV[2].y - pV[1].y) >= 0.0f;
+        b[2] = (pP->y - pV[2].y) * (pV[0].z - pV[2].z) - (pP->z - pV[2].z) * (pV[0].y - pV[2].y) >= 0.0f;
+        break;
+    case PRINCIPAL_AXIS_POS_Z:
+        b[0] = (pP->x - pV[0].x) * (pV[1].y - pV[0].y) - (pP->y - pV[0].y) * (pV[1].x - pV[0].x) >= 0.0f;
+        b[1] = (pP->x - pV[1].x) * (pV[2].y - pV[1].y) - (pP->y - pV[1].y) * (pV[2].x - pV[1].x) >= 0.0f;
+        b[2] = (pP->x - pV[2].x) * (pV[0].y - pV[2].y) - (pP->y - pV[2].y) * (pV[0].x - pV[2].x) >= 0.0f;
+        break;
+    }
+    return b[0] == b[1] && b[0] == b[2];
+}
+
+void CCollision::Closest3(CVector *pP, CVector *pClosest)
+{
+    float len0 = (*pClosest - pP[0]).MagnitudeSqr();
+    float len1 = (*pClosest - pP[1]).MagnitudeSqr();
+    float len2 = (*pClosest - pP[2]).MagnitudeSqr();
+
+    if (len0 < len1)
+    {
+        if (len0 < len2)
+            *pClosest = pP[0];
+        else
+            *pClosest = pP[2];
+    }
+    else
+    {
+        if (len1 < len2)
+            *pClosest = pP[1];
+        else
+            *pClosest = pP[2];
+    }
+}
+
+float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector *p4, CVector *u, float a)
+{
+    CVector v = *p4 - *p3;
+    CVector w = *p1 - *p3;
+    float b = DotProduct(v, *u);
+    float c = DotProduct(v, v);
+    float d = DotProduct(w, *u);
+    float e = DotProduct(v, w);
+    float D = a * c - b * b;
+    float sc, sN, sD = D;
+    float tc, tN, tD = D;
+
+    if (D < 0.00001f)
+    {
+        sN = 0.0f;
+        sD = 1.0f;
+        tN = e;
+        tD = c;
+    }
+    else
+    {
+        sN = b * e - c * d;
+        tN = a * e - b * d;
+        if (sN < 0.0f)
+        {
+            sN = 0.0f;
+            tN = e;
+            tD = c;
+        }
+        else if (sN > sD)
+        {
+            sN = sD;
+            tN = e + b;
+            tD = c;
+        }
+    }
+
+    if (tN < 0.0f)
+    {
+        tN = 0.0f;
+        if (-d < 0.0f)
+            sN = 0.0f;
+        else if (-d > a)
+            sN = sD;
+        else
+        {
+            sN = -d;
+            sD = a;
+        }
+    }
+    else if (tN > tD)
+    {
+        tN = tD;
+        float x = b - d;
+        if (x < 0.0f)
+            sN = 0.0f;
+        else if (x > a)
+            sN = sD;
+        else
+        {
+            sN = x;
+            sD = a;
+        }
+    }
+
+    sc = CMaths::Abs(sN) < 0.00001f ? 0.0f : sN / sD;
+    tc = CMaths::Abs(tN) < 0.00001f ? 0.0f : tN / tD;
+
+    CVector dP = w + sc * *u - tc * v;
+    return dP.MagnitudeSqr();
+}
+
+#ifdef NONMATCHING
+// 35 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
+// fmul and fsubp, and this before them, and V[2].z's the other way round. Decompressing V[0] before pdtp, declaring V
+// first or last, and a reference to the compressed vertex didn't fix it
+bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
+                                        CollisionVector *pVerts)
+{
+    CVector vel = pB->m_vecCentre - pA->m_vecCentre;
+    CVector *v = &vel;
+    float v2 = DotProduct(vel, vel);
+    CVector V[3], n, pip, a = pA->m_vecCentre;
+    float r = pA->m_fRadius;
+
+    pPlane->GetNormal(n);
+    float pdtp = DotProduct(a, n) - pPlane->GetNormalOffset();
+    DecompressTranslationVector(V[0], pVerts[pP->m_nIndex1]);
+    if (CMaths::Abs(pdtp) > r)
+    {
+        pip = a - r * n;
+        CVector d = V[0] - pip;
+        float t = DotProduct(d, n);
+        if (t > 0.0f)
+            return false;
+        float s = DotProduct(n, *v);
+        if (t <= s)
+            return false;
+        pip += *v * (t / s);
+    }
+    else
+    {
+        pip = a - pdtp * n;
+    }
+    DecompressTranslationVector(V[1], pVerts[pP->m_nIndex2]);
+    DecompressTranslationVector(V[2], pVerts[pP->m_nIndex3]);
+
+    if (PointInPoly(&pip, pP, &n, V))
+        return true;
+
+    r = r * r;
+    if (ClosestSquaredDistanceBetweenFiniteLines(&a, &V[0], &V[1], v, v2) < r)
+        return true;
+    if (ClosestSquaredDistanceBetweenFiniteLines(&a, &V[2], &V[1], v, v2) < r)
+        return true;
+    return ClosestSquaredDistanceBetweenFiniteLines(&a, &V[0], &V[2], v, v2) < r;
 }
 #endif
 
