@@ -103,6 +103,8 @@ public:
     // out of line in the original (sub_46fe60)
     void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
                    const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
+    void SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
+    bool WasTaskSuccessful() { return m_bWasSuccessful; }
 };
 
 // 0x60 bytes
