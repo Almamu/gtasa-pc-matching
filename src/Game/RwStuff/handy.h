@@ -52,6 +52,16 @@ inline RpSkin *GETSKINFROMATOMIC(RpAtomic *pAtomic)
     return RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
 }
 
+inline RpHAnimHierarchy *GETANIMHIERARCHYFROMATOMIC(RpAtomic *pAtomic)
+{
+    return RpSkinAtomicGetHAnimHierarchy(pAtomic);
+}
+
+inline RpHAnimHierarchy *GETANIMHIERARCHYFROMSKINCLUMP(RpClump *pClump)
+{
+    return GetAnimHierarchyFromSkinClump(pClump);
+}
+
 inline bool IsClumpSkinned(RpClump *pClump)
 {
     RpAtomic *pAtomic = GetFirstAtomic(pClump);
@@ -61,14 +71,4 @@ inline bool IsClumpSkinned(RpClump *pClump)
         return pSkin != NULL;
     }
     return false;
-}
-
-inline RpHAnimHierarchy *GETANIMHIERARCHYFROMATOMIC(RpAtomic *pAtomic)
-{
-    return RpSkinAtomicGetHAnimHierarchy(pAtomic);
-}
-
-inline RpHAnimHierarchy *GETANIMHIERARCHYFROMSKINCLUMP(RpClump *pClump)
-{
-    return GetAnimHierarchyFromSkinClump(pClump);
 }

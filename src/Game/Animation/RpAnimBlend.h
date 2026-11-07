@@ -19,6 +19,7 @@ void RpAnimBlendClumpRemoveAssociations(RpClump *pClump, uint32 flag);
 struct AnimBlendFrameData *RpAnimBlendClumpFindBone(RpClump *pClump, uint32 boneTag);
 struct AnimBlendFrameData *RpAnimBlendClumpFindFrameFromHashKey(RpClump *pClump, uint32 key);
 void RpAnimBlendAllocateData(RpClump *pClump);
+void RpAnimBlendClumpInit(RpClump *pClump);
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
 class CAnimBlendAssociation;
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);

@@ -44,6 +44,13 @@ public:
         z = quat.z;
         w = quat.w;
     }
+    void Scale(float f)
+    {
+        x *= f;
+        y *= f;
+        z *= f;
+        w *= f;
+    }
     // The original's copies record the locals lenSqr and det, both at the body's top level (no block), and no
     // Scale: an early return (FrameUpdateCallBackWithVelocityExtractionSkinned, quaternion.h:343-356)
     void Normalise()
@@ -64,6 +71,11 @@ public:
     void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
                float fInterpValue);
 
+    CQuaternion &operator=(const CQuaternion &q)
+    {
+        Copy(q);
+        return *this;
+    }
     CQuaternion &operator+=(const CQuaternion &q)
     {
         x += q.x;

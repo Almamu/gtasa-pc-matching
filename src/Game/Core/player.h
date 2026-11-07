@@ -36,6 +36,7 @@ public:
 };
 
 CVector FindPlayerCoors(Int32 Player);
+const CVector &FindPlayerCentreOfWorld(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
 CWanted *FindPlayerWanted(Int32 Player);
