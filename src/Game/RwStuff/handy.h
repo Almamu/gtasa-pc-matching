@@ -62,6 +62,11 @@ inline RpAtomic *GETATOMICFROMCLUMP(RpClump *pClump)
     return GetFirstAtomic(pClump);
 }
 
+inline RpHAnimHierarchy *GETANIMHIERARCHYFROMCLUMP(RpClump *pClump)
+{
+    return GetAnimHierarchyFromClump(pClump);
+}
+
 inline RpSkin *GETSKINFROMATOMIC(RpAtomic *pAtomic)
 {
     return RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));

@@ -12,7 +12,7 @@ extern _ZN7CMatrixaSERKS_:near
 extern _ZN8CWeather4RainE:byte
 extern _eh_handler_5fffd0:near
 extern fZero:byte
-extern g_pedQueues:byte
+extern _ZN18CScripted2dEffects8ms_radiiE:byte
 extern sub_5ea220:near
 extern sub_5ebb00:near
 extern sub_6f9f60:near
@@ -117,7 +117,7 @@ cmp byte ptr [edi + 034h], 7
 jne short loc_6000e9
 push edi
 call near ptr sub_6f9f60
-fld dword ptr [eax*4 + g_pedQueues]
+fld dword ptr [eax*4 + _ZN18CScripted2dEffects8ms_radiiE]
 fcom dword ptr ds:[fZero]
 add esp, 4
 fnstsw ax

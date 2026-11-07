@@ -34,6 +34,8 @@ enum
 };
 
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
+class CVector;
+
 class CStreamingInfo
 {
     int16 m_nextIndex;
@@ -52,6 +54,7 @@ public:
 class CStreaming
 {
 public:
+    static Bool8 IsVeryBusy();
     static void RemoveModel(int32 index);
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
@@ -61,6 +64,11 @@ public:
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
+    static void FlushRequestList();
+    static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);
+    static void RemoveUnusedModelsInLoadedList();
+    static void LoadSceneCollision(const CVector &vecPosition);
+    static void LoadScene(const CVector &vecPosition);
     static void RemoveCurrentZonesModels();
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();

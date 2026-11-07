@@ -26,16 +26,11 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 5. **Open a pull request** that references the issue, `Closes #N` once every function of the chunk matches and `Refs #N`
    otherwise. Start the title with the issue number (`#142: CEntity's position functions`), so that the list shows which
    issue each change belongs to. Draft pull requests are welcome for work in progress.
-6. **Merging is the maintainer's job**, and `verify` only checks: once it has passed, the maintainer or their agent squashes the
-   pull request into `main`, the only merge the repository allows. So stop at the open pull request, and open it as a draft if
-   it isn't finished. `verify` runs `main`'s tools and workflows whatever a pull request does to them, so anything that changes
-   more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/` needs reviewing and testing by hand as well
-   ([Pipelines](#pipelines)).
-
-   Getting a pull request in is the maintainer's job too, conflicts included. Once it's open and `verify` has passed, you're
-   done: don't keep it up to date with `main` or watch it, as the maintainer merges `main` into the branch, with new commits,
-   whenever it's needed. They'll only comment if they need something only you can answer. If `verify` fails on your own changes
-   while you're still on it, fix that with new commits.
+6. **Landing it is the maintainer's job**, conflicts included. Open pull requests go into `main` in batches
+   ([Landing a batch](#landing-a-batch)), so stop at the open pull request, and open it as a draft if it isn't finished. Once it's
+   open you're done: don't keep it up to date with `main` or watch it. It's closed when its commit lands, which shows its
+   number, and the maintainer only comments if they need something only you can answer. Nothing runs on a pull request, so
+   [the checks](#before-a-pull-request) you ran are what it's trusted on.
 
    A branch stacked on a squashed one has to be rebased onto `main`, as it still carries commits that are already there.
 
@@ -77,8 +72,25 @@ python3 tools/check-relocation.py      # if you added drafts: the game still mov
 python3 tools/report.py --summary
 ```
 
-The `verify` pipeline runs the first three on every pull request, but it takes minutes and these are quicker to act on.
 Two pull requests can each pass and still break `main` together, so check `main` after a burst of merges.
+
+## Landing a batch
+
+The maintainer lands open pull requests together, as `tools/batch.py`:
+
+```sh
+python3 tools/batch.py start batch-N   # a branch from origin/main, and the queue, oldest first
+python3 tools/batch.py next            # squashes them on, with a build after each, until something stops it
+```
+
+Each is one commit, with its title, its number, its `Closes` and `Refs` lines and its author. `next` stops at a conflict, or at a
+build that doesn't match: fix it, then `continue` (with `git commit --amend --no-edit` first if it was the build). `skip` leaves
+one out. Pull requests that change more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/` are left out of
+the queue, as they need reviewing and testing by hand. As `main` doesn't move during a batch, a conflict is resolved once, and
+duplicates git merges silently fail the build at the pull request that brought them.
+
+When the queue's empty, run all of [the checks](#before-a-pull-request) on the branch, push it to `main` as one ordinary push, and
+close what landed, checking first that none moved after it was squashed. Pull requests show as closed rather than merged.
 
 ## Pipelines
 
@@ -87,11 +99,8 @@ it's byte-identical, runs `try-func.py --all`, links the non-matching build and 
 stops matching reports nothing, and decompilati.onl only imports successful runs on `main`. If pipelines stop working,
 `tools/post-report.py` sends the report from a maintainer's computer.
 
-`.github/workflows/verify.yml` runs on every pull request and does the same checks. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
-`tools/ci-pr-files.py` takes as data, so anything else a pull request changes isn't what's being checked: changes to `tools/`
-or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request merged into `main`, as that's what would land, so a branch that's behind doesn't need updating unless it
-conflicts. `report` on `main` is what catches two that only break together, as they're each tested without the other.
-A run that fails at checkout with a `404` means the pull request conflicts with `main`, as there's no merge to test, and the maintainer merges `main` into it.
+`.github/workflows/verify.yml` is switched off, as batches replaced it (`gh workflow enable verify.yml` brings it back). It ran
+the same checks on each pull request, one at a time, with a queue that outlasted the work and let conflicts come back while waiting.
 
 Three builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
 for a while with nothing wrong. `report` has a slot of its own besides, and `actions-runner-5` to itself through the `report` label, as the others have `verify`: on

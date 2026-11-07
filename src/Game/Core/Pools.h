@@ -73,7 +73,7 @@ typedef class CPool<CTaskAllocator, CTaskAllocatorPlayerCommandAttack> CTaskAllo
 
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
-typedef class CPool<CPedAttractor, char[236]> CPedAttractorPool;
+typedef class CPool<CPedAttractor, char[196]> CPedAttractorPool;
 
 class CPools
 {

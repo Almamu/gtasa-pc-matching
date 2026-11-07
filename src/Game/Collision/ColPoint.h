@@ -17,5 +17,6 @@ class CColPoint
     float m_fDepth;
 public:
     CVector &GetPosition() { return m_vecPosition; }
+    CVector &GetNormal() { return m_vecNormal; }
     uint8 GetLightingB() { return m_dataB.m_lighting; }
 };

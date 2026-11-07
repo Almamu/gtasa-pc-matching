@@ -1,0 +1,8 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7204e0,src/Game/Renderer/skidmarks.cpp,?Init@CSkidmarks@@SAXXZ,matching,144,90,,,,
+720570,src/Game/Renderer/skidmarks.cpp,?Shutdown@CSkidmarks@@SAXXZ,matching,32,90,,,,
+720590,src/Game/Renderer/skidmarks.cpp,?Clear@CSkidmarks@@SAXXZ,matching,48,90,,,,
+7205c0,src/Game/Renderer/skidmarks.cpp,?Update@CSkidmarks@@SAXXZ,matching,128,90,,,,
+720640,src/Game/Renderer/skidmarks.cpp,?Render@CSkidmarks@@SAXXZ,nonmatching,752,90,,,,
+720930,src/Game/Renderer/skidmarks.cpp,?RegisterOne@CSkidmarks@@SAXIABVCVector@@MMW4eSkidmarkType@@PA_NM@Z,matching,1424,90,,,,
+720ec0,src/Game/Renderer/skidmarks.cpp,?RegisterOne@CSkidmarks@@SAXIABVCVector@@MMPA_N1M@Z,matching,64,90,,,,

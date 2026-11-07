@@ -217,7 +217,7 @@ public unk_c71981
 public _ZN5CFont9PS2SymbolE
 public _ZN5CFont7NewLineE
 public unk_c71a58
-public textDrawBoxColor
+public _ZN5CFont7DetailsE
 public unk_c71a61
 public unk_c71a62
 public unk_c71a63
@@ -731,7 +731,7 @@ _ZN5CFont7NewLineE:
 db 3 dup (?)
 unk_c71a58:
 db 8 dup (?)
-textDrawBoxColor:
+_ZN5CFont7DetailsE:
 db 1 dup (?)
 unk_c71a61:
 db 1 dup (?)

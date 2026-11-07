@@ -1,0 +1,16 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6f4040,src/Game/Vehicles/door.cpp,?Process@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,matching,1280,90,848a20,32,cc,848a20
+6f4540,src/Game/Vehicles/door.cpp,?ProcessImpact@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,matching,592,90,848a40,32,cc,848a40
+6f4790,src/Game/Vehicles/door.cpp,?Open@CDoor@@QAEXM@Z,matching,80,90,,,,
+6f47e0,src/Game/Vehicles/door.cpp,?GetAngleOpenRatio@CDoor@@QBEMXZ,matching,32,90,,,,
+6f4800,src/Game/Vehicles/door.cpp,?IsClosed@CDoor@@QBE_NXZ,matching,32,90,,,,
+6f4820,src/Game/Vehicles/door.cpp,?IsFullyOpen@CDoor@@QBE_NXZ,matching,48,90,,,,
+6f4850,src/Game/Vehicles/door.cpp,?IsInUse@CTrainDoor@@QAE_NXZ,matching,48,90,,,,
+6f4880,src/Game/Vehicles/door.cpp,?RetTranslationWhenClosed@CTrainDoor@@QBEMXZ,matching,32,90,,,,
+6f48a0,src/Game/Vehicles/door.cpp,?RetTranslationWhenOpen@CTrainDoor@@QBEMXZ,matching,32,90,,,,
+6f48c0,src/Game/Vehicles/door.cpp,?Open@CTrainDoor@@QAEXM@Z,matching,80,90,,,,
+6f4910,src/Game/Vehicles/door.cpp,?ResetPanel@CBouncingPanel@@QAEXXZ,matching,16,90,,,,
+6f4920,src/Game/Vehicles/door.cpp,?SetPanel@CBouncingPanel@@QAEXFFM@Z,matching,128,90,,,,
+6f49a0,src/Game/Vehicles/door.cpp,?ProcessPanel@CBouncingPanel@@QAEXPAVCVehicle@@PAURwFrame@@VCVector@@2MM@Z,matching,1280,90,848a60,32,cc,848a60
+6f4ea0,src/Game/Vehicles/door.cpp,?IsClosed@CTrainDoor@@QBE_NXZ,matching,64,90,,,,
+6f4ee0,src/Game/Vehicles/door.cpp,?IsFullyOpen@CTrainDoor@@QBE_NXZ,matching,80,90,,,,

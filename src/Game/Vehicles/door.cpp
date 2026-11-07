@@ -1,0 +1,428 @@
+#include "door.h"
+#include "Automobile.h"
+#include "Vehicle.h"
+#include "../Core/Camera.h"
+#include "../Core/General.h"
+#include "../Core/Timer.h"
+#include "../Maths/Maths.h"
+#include "../Maths/matrix.h"
+
+float CDoor::DOOR_SPEED_MAX_CAPPED = 0.5f;
+float CBouncingPanel::BOUNCE_SPRING_DAMP_MULT = 0.95f;
+float CBouncingPanel::BOUNCE_SPRING_RETURN_MULT = 0.1f;
+float CBouncingPanel::BOUNCE_VEL_CHANGE_LIMIT = 0.1f;
+float CBouncingPanel::BOUNCE_HANGING_DAMP_MULT = 0.98f;
+float CBouncingPanel::BOUNCE_HANGING_RETURN_MULT = 0.02f;
+float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
+
+// Each is read by one function and they sit together in .rdata, with 0.97 and 0.98 there twice and a mov for some, so
+// they aren't literals: the names are ours, from their addresses
+static const float flt_872304 = 0.001f;
+static const float flt_872308 = 0.002f;
+static const float flt_87230c = 0.97f;
+static const float flt_872310 = 0.98f;
+static const float flt_872314 = 0.92f;
+static const float flt_872318 = 0.97f;
+static const float flt_87231c = 0.98f;
+static const float flt_872320 = 0.95f;
+static const float flt_872324 = 0.06f;
+static const float flt_872328 = 0.025f;
+static const float flt_87232c = 0.0f;
+static const float flt_872330 = 0.02f;
+static const float flt_872334 = 0.05f;
+static const float flt_872338 = 0.01f;
+static const float flt_87233c = 0.1f;
+
+bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset)
+{
+    CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
+    CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
+
+    CVector vecAcceleration = vecVelocity - vecOldVelocity;
+    if (m_nDirn & 0x20)
+        vecAcceleration.z += CTimer::GetTimeStep() * (0.008f * 0.2f);
+    else
+        vecAcceleration.z += CTimer::GetTimeStep() * 0.008f;
+
+    CMatrix mat(pVehicle->GetMatrix());
+    vecAcceleration = Multiply3x3(vecAcceleration, mat);
+
+    CVector vecDirn(0.0f, 0.0f, 0.0f);
+    uint8 nDirn = m_nDirn & 15;
+    switch (nDirn)
+    {
+    case 0:
+        vecDirn.x = 1.0f;
+        break;
+    case 3:
+        vecDirn.x = -1.0f;
+        break;
+    case 1:
+        vecDirn.y = 1.0f;
+        break;
+    case 4:
+        vecDirn.y = -1.0f;
+        break;
+    case 2:
+        vecDirn.z = 1.0f;
+        break;
+    case 5:
+        vecDirn.z = -1.0f;
+        break;
+    }
+
+    float fSin = CMaths::Sin(m_fAngle);
+    float fCos = CMaths::Cos(m_fAngle);
+    float fAngVel;
+
+    switch (m_nAxis)
+    {
+    case 2:
+        vecDirn = CVector(fCos * vecDirn.x - fSin * vecDirn.y, fSin * vecDirn.x + fCos * vecDirn.y, vecDirn.z);
+        fAngVel = CrossProduct(vecAcceleration, vecDirn).z;
+        break;
+    case 0:
+        vecDirn = CVector(vecDirn.x, fCos * vecDirn.y - fSin * vecDirn.z, fSin * vecDirn.y + fCos * vecDirn.z);
+        fAngVel = CrossProduct(vecAcceleration, vecDirn).x;
+        break;
+    }
+
+    if (m_nDirn & 0x40)
+    {
+        // FAKEMATCH (#586): Android has this inline, and without the bool the sum of the angle below swaps its operands
+        bool bStill = TheCamera.m_WideScreenOn ||
+            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0);
+        if (!bStill)
+            m_fAngVel += flt_872328 * fAngVel;
+        else
+            m_fAngVel += flt_87232c * fAngVel;
+    }
+    else
+    {
+        if (CMaths::Abs(fAngVel) > flt_872304 || CMaths::Abs(m_fAngVel) > flt_872304)
+            m_fAngVel += fAngVel;
+    }
+
+    if (m_nDirn & 0x40)
+    {
+        float fRate = flt_87231c;
+        if (TheCamera.m_WideScreenOn ||
+            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
+            fRate = flt_872320;
+        m_fAngVel *= CMaths::Pow(fRate, CTimer::GetTimeStep());
+        m_fAngVel -= m_fAngle * flt_872324 * CTimer::GetTimeStep();
+    }
+    else
+    {
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            m_fAngVel *= flt_872310;
+        else if (pVehicle->GetModelIndex() == 544)
+        {
+            m_fAngVel *= flt_872314;
+            m_fAngVel -= m_fAngle * flt_872338 * CTimer::GetTimeStep();
+        }
+        else if (m_nDirn & 0x20)
+            m_fAngVel *= flt_872318;
+        else
+            m_fAngVel *= flt_87230c;
+    }
+
+    float fCapSpeed = DOOR_SPEED_MAX_CAPPED;
+    if (m_nDirn & 0x40)
+        fCapSpeed = flt_872330;
+    else if (m_nDirn & 0x100)
+        fCapSpeed = flt_872334;
+
+    if (m_fAngVel > fCapSpeed)
+        m_fAngVel = fCapSpeed;
+    else if (m_fAngVel < -fCapSpeed)
+        m_fAngVel = -fCapSpeed;
+
+    // FAKEMATCH (#586): Android has m_fAngle += m_fAngVel, and the local keeps the angle on the stack for what follows
+    float fAngle = m_fAngVel;
+    fAngle += m_fAngle;
+    m_fAngle = fAngle;
+
+    if (!(m_nDirn & 0x80))
+        m_nDoorState = 0;
+
+    bool bPosOpenRotation = !(m_fOpenAngle < m_fClosedAngle);
+
+    if (bPosOpenRotation ? fAngle > m_fOpenAngle : fAngle < m_fOpenAngle)
+    {
+        m_fAngle = m_fOpenAngle;
+        m_fAngVel *= -0.8f;
+        if (!(m_nDirn & 0x80))
+            m_nDoorState = 1;
+    }
+    else if (bPosOpenRotation ? fAngle < m_fClosedAngle : fAngle > m_fClosedAngle)
+    {
+        m_fAngle = m_fClosedAngle;
+        if ((m_nDirn & 0x10) && !(m_nDirn & 0x80) && CMaths::Abs(m_fAngVel) > flt_87233c)
+        {
+            m_fAngVel = 0.0f;
+            m_nDoorState = 4;
+            return true;
+        }
+        else
+        {
+            if (m_nDirn & 0x20)
+                m_fAngVel *= -0.9f;
+            else
+                m_fAngVel *= -0.4f;
+            if (!(m_nDirn & 0x80))
+                m_nDoorState = 2;
+        }
+    }
+
+    return false;
+}
+
+bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset)
+{
+    CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
+    CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
+
+    CVector vecAcceleration = vecVelocity - vecOldVelocity;
+
+    CMatrix mat(pVehicle->GetMatrix());
+
+    CVector vecDirection;
+    uint8 nDirn = m_nDirn & 15;
+    switch (nDirn)
+    {
+    case 0:
+        vecDirection = pVehicle->GetMatrix().GetRight();
+        break;
+    case 3:
+        vecDirection = -pVehicle->GetMatrix().GetRight();
+        break;
+    case 1:
+        vecDirection = pVehicle->GetMatrix().GetForward();
+        break;
+    case 4:
+        vecDirection = -pVehicle->GetMatrix().GetForward();
+        break;
+    case 2:
+        vecDirection = pVehicle->GetMatrix().GetUp();
+        break;
+    case 5:
+        vecDirection = -pVehicle->GetMatrix().GetUp();
+        break;
+    }
+
+    float fAngVel;
+    switch (m_nAxis)
+    {
+    case 2:
+        fAngVel = CrossProduct(vecAcceleration, vecDirection).z;
+        break;
+    case 0:
+        fAngVel = CrossProduct(vecAcceleration, vecDirection).x;
+        break;
+    }
+
+    float fLimit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
+
+    bool bPosOpenRotation = !(m_fOpenAngle < m_fClosedAngle);
+
+    if (bPosOpenRotation && fAngVel > fLimit)
+        return true;
+    else if (!bPosOpenRotation && -fLimit > fAngVel)
+        return true;
+
+    return false;
+}
+
+void CDoor::Open(float fAngRatio)
+{
+    m_fPrevAngle = m_fAngle;
+
+    if (fAngRatio < 1.0f)
+    {
+        m_fAngle = m_fOpenAngle * fAngRatio;
+        if (m_fAngle == 0.0f)
+            m_fAngVel = 0.0f;
+    }
+    else
+    {
+        m_fAngle = m_fOpenAngle;
+        if (!(m_nDirn & 0x80))
+            m_nDoorState = 1;
+    }
+}
+
+float CDoor::GetAngleOpenRatio() const
+{
+    if (RetAngleWhenOpen() != 0.0f)
+        return RetDoorAngle() / RetAngleWhenOpen();
+
+    return 0.0f;
+}
+
+bool CDoor::IsClosed() const
+{
+    if (RetDoorAngle() == RetAngleWhenClosed())
+        return true;
+
+    return false;
+}
+
+bool CDoor::IsFullyOpen() const
+{
+    if (CMaths::Abs(RetDoorAngle()) >= CMaths::Abs(RetAngleWhenOpen()) - 0.5)
+        return true;
+
+    return false;
+}
+
+bool CTrainDoor::IsClosed() const
+{
+    if (RetDoorTrans() == RetTranslationWhenClosed())
+        return true;
+
+    return false;
+}
+
+bool CTrainDoor::IsFullyOpen() const
+{
+    if (CMaths::Abs(RetDoorTrans()) >= CMaths::Abs(RetTranslationWhenOpen()) - 0.5)
+        return true;
+
+    return false;
+}
+
+bool CTrainDoor::IsInUse()
+{
+    if (CMaths::Abs(m_fPrevTrans - m_fTrans) > flt_872308)
+    {
+        m_fPrevTrans = m_fTrans;
+        return true;
+    }
+    m_fPrevTrans = m_fTrans;
+    return false;
+}
+
+float CTrainDoor::RetTranslationWhenClosed() const
+{
+    if (CMaths::Abs(fMinTrans) > CMaths::Abs(fMaxTrans))
+        return fMaxTrans;
+
+    return fMinTrans;
+}
+
+float CTrainDoor::RetTranslationWhenOpen() const
+{
+    if (CMaths::Abs(fMinTrans) > CMaths::Abs(fMaxTrans))
+        return fMinTrans;
+
+    return fMaxTrans;
+}
+
+void CTrainDoor::Open(float fRatio)
+{
+    m_fPrevTrans = m_fTrans;
+
+    float fOpen = RetTranslationWhenOpen();
+
+    if (fRatio < 1.0f)
+        m_fTrans = fOpen * fRatio;
+    else
+    {
+        m_nDoorState = 1;
+        m_fTrans = fOpen;
+    }
+}
+
+void CBouncingPanel::ResetPanel()
+{
+    m_nComponentIndex = -1;
+}
+
+void CBouncingPanel::SetPanel(int16 nIndex, int16 nAxis, float fMult)
+{
+    m_nComponentIndex = nIndex;
+    m_nBounceAxis = nAxis;
+    m_fBounceApplyMult = fMult;
+
+    m_vecBounceAngle = CVector(0.0f, 0.0f, 0.0f);
+    m_vecBounceTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
+void CBouncingPanel::ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed,
+                                  float fReturnMult, float fDampMult)
+{
+    CMatrix matrix(RwFrameGetMatrix(pNode), false);
+    CVector vecOffset = Multiply3x3(pVehicle->GetMatrix(), matrix.GetTranslate());
+
+    CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
+    CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
+    CVector vecAccel = vecVelocity - vecOldVelocity;
+    vecAccel = Multiply3x3(vecAccel, pVehicle->GetMatrix());
+
+    float fLimit;
+
+    if (m_nBounceAxis == 0)
+    {
+        fLimit = m_fBounceApplyMult *
+                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.z));
+        m_vecBounceTurnSpeed.y += fLimit;
+        fLimit = m_fBounceApplyMult *
+                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
+        m_vecBounceTurnSpeed.z += fLimit;
+    }
+    else if (m_nBounceAxis == 1)
+    {
+        fLimit = m_fBounceApplyMult *
+                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.z));
+        m_vecBounceTurnSpeed.x += fLimit;
+        fLimit = m_fBounceApplyMult *
+                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
+        m_vecBounceTurnSpeed.z += fLimit;
+    }
+    else if (m_nBounceAxis == 2)
+    {
+        fLimit = m_fBounceApplyMult *
+                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
+        m_vecBounceTurnSpeed.x += fLimit;
+        fLimit = m_fBounceApplyMult *
+                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.x));
+        m_vecBounceTurnSpeed.y += fLimit;
+    }
+
+    if (fReturnMult > -1.0f && fDampMult > -1.0f)
+    {
+        m_vecBounceTurnSpeed -= m_vecBounceAngle * fReturnMult * CTimer::GetTimeStep();
+        m_vecBounceTurnSpeed *= CMaths::Pow(fDampMult, CTimer::GetTimeStep());
+    }
+    else if (m_nBounceAxis == 2)
+    {
+        m_vecBounceTurnSpeed -= BOUNCE_HANGING_RETURN_MULT * m_vecBounceAngle * CTimer::GetTimeStep();
+        m_vecBounceTurnSpeed *= CMaths::Pow(BOUNCE_HANGING_DAMP_MULT, CTimer::GetTimeStep());
+    }
+    else
+    {
+        m_vecBounceTurnSpeed -= BOUNCE_SPRING_RETURN_MULT * m_vecBounceAngle * CTimer::GetTimeStep();
+        m_vecBounceTurnSpeed *= CMaths::Pow(BOUNCE_SPRING_DAMP_MULT, CTimer::GetTimeStep());
+    }
+
+    m_vecBounceAngle += m_vecBounceTurnSpeed * CTimer::GetTimeStep();
+
+    if (m_nBounceAxis == 0)
+    {
+        matrix.yx = m_vecBounceAngle.z;
+        matrix.zx = m_vecBounceAngle.y;
+    }
+    else if (m_nBounceAxis == 1)
+    {
+        matrix.xy = m_vecBounceAngle.z;
+        matrix.zy = m_vecBounceAngle.x;
+    }
+    else if (m_nBounceAxis == 2)
+    {
+        matrix.yz = m_vecBounceAngle.x;
+        matrix.xz = m_vecBounceAngle.y;
+    }
+
+    matrix.UpdateRW();
+}

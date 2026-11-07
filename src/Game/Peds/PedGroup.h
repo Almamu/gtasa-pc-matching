@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 
+class CEvent;
 class CPed;
 class CPedGroup;
 class CTask;
@@ -24,12 +25,14 @@ private:
     float m_fMaxSeparation;
 public:
     void SetLeader(CPed *pLeader);
+    bool IsMember(const CPed *pPed) const;
 };
 
 class CPedGroupIntelligence
 {
     uint8 _pad0[0x2a0];
 public:
+    bool AddEvent(CEvent &rEvent);
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
 };
 
