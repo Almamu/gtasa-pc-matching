@@ -12,6 +12,16 @@ class CWeapon;
 class CGameLogic
 {
 public:
+    // From the DWARF: an anonymous enum in the original's CGameLogic (gamelogic.h line 32), GameState's values
+    enum
+    {
+        GAMESTATE_PLAYING,
+        GAMESTATE_DEATH,
+        GAMESTATE_ARREST,
+        GAMESTATE_FAILEDMISSION,
+        GAMESTATE_PASSEDMISSION,
+    };
+
     static UInt8 ActivePlayers;
     static UInt8 GameState;
     static UInt32 TimeOfLastEvent;
@@ -22,7 +32,11 @@ public:
     static UInt32 SkipTimer;
     static CVehicle *SkipVehicle;
     static bool SkipToBeFinishedByScript;
+    static bool bPenaltyForDeathApplies;
+    static bool bPenaltyForArrestApplies;
     static Int32 NumAfterDeathStartPoints;
+    static CVector AfterDeathStartPoints[16];
+    static float AfterDeathStartPointOrientations[16];
     static bool bLimitPlayerDistance;
     static float MaxPlayerDistance;
     static uint32 n2PlayerPedInFocus;

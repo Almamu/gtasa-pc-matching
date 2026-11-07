@@ -32,10 +32,10 @@ enum
     MAX_CAR_NODES,
 };
 
-// the peds' frames, CPed::m_aPedFrames' indices (in the same anonymous enum as the cars' in the DWARF, from PED_NULL = 0)
+// the peds' frames (CPed::m_aPedFrames' indices), from Android's HierarchyIds.h
 enum
 {
-    PED_NULL,
+    PED_NULL = 0,
     PED_TORSO,
     PED_HEAD,
     PED_UPPERARML,

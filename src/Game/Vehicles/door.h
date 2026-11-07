@@ -54,6 +54,13 @@ public:
     float RetAngleWhenClosed() const { return m_fClosedAngle; }
     float RetAngleWhenOpen() const { return m_fOpenAngle; }
     float GetAngleOpenRatio() const;
+    void GetExtraWheelPositions(float &fWheel1, float &fWheel2, float &fWheel3, float &fWheel4)
+    {
+        fWheel1 = m_fOpenAngle;
+        fWheel2 = m_fClosedAngle;
+        fWheel3 = m_fAngle;
+        fWheel4 = m_fPrevAngle;
+    }
     bool IsClosed() const;
     bool IsFullyOpen() const;
 };

@@ -144,10 +144,10 @@ public unk_b613c0
 public unk_b613c4
 public unk_b613c8
 public unk_b613cc
-public wForceWellDressedDialogue
-public wForceFatDialogue
-public wForceGangsterDialogue
-public wForceMood
+public _ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE
+public _ZN23CAEPedSpeechAudioEntity7s_nCJFatE
+public _ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE
+public _ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE
 public _ZN23CAEPedSpeechAudioEntity21s_nCJMoodOverrideTimeE
 public unk_b613e4
 public unk_b613e5
@@ -561,13 +561,13 @@ unk_b613c8:
 db 4 dup (?)
 unk_b613cc:
 db 4 dup (?)
-wForceWellDressedDialogue:
+_ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE:
 db 4 dup (?)
-wForceFatDialogue:
+_ZN23CAEPedSpeechAudioEntity7s_nCJFatE:
 db 4 dup (?)
-wForceGangsterDialogue:
+_ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE:
 db 4 dup (?)
-wForceMood:
+_ZN23CAEPedSpeechAudioEntity13s_nCJBasicMoodE:
 db 4 dup (?)
 _ZN23CAEPedSpeechAudioEntity21s_nCJMoodOverrideTimeE:
 db 4 dup (?)

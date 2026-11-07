@@ -73,13 +73,15 @@ public:
     CVehicle *pRemoteVehicle;  // 0xb0
     uint8 _pad0b4[0x4];  // 0xb4: not declared yet
     Int32 Score;  // 0xb8
-    uint8 _pad0bc[0x20];  // 0xbc: not declared yet
+    Int32 DisplayScore;  // 0xbc
+    uint8 _pad0c0[0x1c];  // 0xc0: not declared yet
     UInt8 PlayerState;  // 0xdc
     bool bAfterRemoteVehicleExplosion;  // 0xdd
     bool bCreateRemoteVehicleExplosion;  // 0xde
     bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
     UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
-    uint8 _pad0e4[0x5c];  // 0xe4: the members up to HavocCaused, not declared yet
+    UInt32 LastTimeEnergyLost;  // 0xe4
+    uint8 _pad0e8[0x58];  // 0xe8: the members up to HavocCaused, not declared yet
     Int32 HavocCaused;  // 0x140
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
