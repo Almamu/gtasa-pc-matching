@@ -365,7 +365,7 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
     return TRUE;
 }
 
-/* FAKEMATCH (#NODES): static in the SDK's object; external until D3D9AtomicDefaultInstanceCallback, its only user, is
+/* FAKEMATCH (#1032): static in the SDK's object; external until D3D9AtomicDefaultInstanceCallback, its only user, is
    written, as cl doesn't emit a static nothing refers to */
 int
 D3D9VertexElementSortCB(const void *pA, const void *pB)

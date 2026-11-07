@@ -317,7 +317,7 @@ _rwD3D9LightsClose(void)
 
 /* Draft, kept compiled as _rwD3D9LightsGlobalEnable inlines it: the original saves edi on entry, where cl only pushes it
    around the growing of LightsToEnable, which also moves the push of the memory hint and the pop of edi; the rest is the
-   same. FAKEMATCH (#LIGHTS): __forceinline, as the SDK's compiler inlines it into _rwD3D9LightsGlobalEnable, which
+   same. FAKEMATCH (#1032): __forceinline, as the SDK's compiler inlines it into _rwD3D9LightsGlobalEnable, which
    comes first in its object, and cl only does that with __forceinline and the definition ahead of its caller */
 __forceinline RwBool
 _rwD3D9LightDirectionalEnable(RpLight *light)
@@ -492,7 +492,7 @@ _rwD3D9LightsEnable(RwBool enable, RwUInt32 type __RWUNUSED__)
             NumLightsToEnable = VideoCardMaxActiveLights;
         }
 
-        /* Disable the lights that were on and aren't any more. FAKEMATCH (#LIGHTS): the 9044 compiler tests a for loop's
+        /* Disable the lights that were on and aren't any more. FAKEMATCH (#1032): the 9044 compiler tests a for loop's
            first n < NumLightsToDisable as != 0 (je), where cl keeps jbe; the if and do-while give the same code */
         if (NumLightsToDisable)
         {
