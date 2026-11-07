@@ -132,3 +132,7 @@ __real@44898000,unk_864f94
 __stricmp,strcasecmp
 _aScreens,aScreens
 _strncpy,strncpy
+__local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?BP@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8284
+__local_src_Game_FrontEnd_Frontend_?CurrentlyDeleting@?3??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8285
+__local_src_Game_FrontEnd_Frontend_?CurrentlySaving@?M@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8286
+??_C@_02JDPG@rb?$AA@,mode

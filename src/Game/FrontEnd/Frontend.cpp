@@ -495,6 +495,9 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
     }
 }
 
+// Draft, compiled in both builds as Initialise inlines it. Only the scheduling differs: the original loads pLeft after
+// the NEW_MAP_SCALE for *pBottom, this before it. Tried the sums both ways round, a local for the scale and negated
+// terms
 // Android's CalculateMapLimits (MobileMenuMap.cpp), there a function of its own without the widescreen test
 void CMenuManager::CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight)
 {
@@ -574,6 +577,9 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
     return 2;
 }
 
+#ifdef NONMATCHING
+// Only the scheduling differs: the original loads Rectangle.bottom before SetScaleLang's `add esp, 8`, this after it
+// (two instructions swapped). Tried the test as Android's if/else, a MIN, a ternary local and the other compare
 void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                               uint8 background)
 {
@@ -598,6 +604,7 @@ void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedA
                            pos - 16.0f * (RsGlobal.screenHeight / 448.0f), TheText.Get(Header));
     }
 }
+#endif
 
 void CMenuManager::SmallMessageScreen(const char *pMsg)
 {
@@ -767,6 +774,10 @@ void CMenuManager::PrintRadioIcons()
                                                   StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
 }
 
+#ifdef NONMATCHING
+// Only the scheduling differs: in the second DrawRect the original stores the rectangle's left before its bottom,
+// this the other way round (two instructions swapped). The first rectangle's top only matched as
+// MAX + StretchY(2) + ScreenY, so the operand order of the other sums may be what's left
 Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length,
                                   float Value, int seg_size)
 {
@@ -800,6 +811,7 @@ Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
     }
     return xpos_value;
 }
+#endif
 
 void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText)
 {
@@ -1023,6 +1035,10 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
     }
 }
 
+#ifdef NONMATCHING
+// Register allocation: the original keeps found_pack in ebx (saved for the whole function, and used for the load
+// case's `true` too) and spills SaveSucessFull, where this keeps SaveSucessFull in bl and spills found_pack. Tried the
+// two declarations in either order, no initial value, bool and int32 types, and the cases in the asm's order
 void CMenuManager::ProcessFileActions()
 {
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts
@@ -1098,6 +1114,7 @@ void CMenuManager::ProcessFileActions()
         break;
     }
 }
+#endif
 
 void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align)
 {
