@@ -1,0 +1,7 @@
+name,label
+?CanBeDeleted@CObject@@QAEEXZ,_ZN7CObject12CanBeDeletedEv
+?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
+?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
+?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,_ZN6CWorld27FindObjectsIntersectingCubeERK7CVectorS2_PssPP7CEntitybbbbb
+?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?aScriptRoadBlocks@CRoadBlocks@@2PAVCScriptRoadBlock@@A,_ZN11CRoadBlocks17aScriptRoadBlocksE

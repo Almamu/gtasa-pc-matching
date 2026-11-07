@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ArePopulationCheatsUsed:near
+extern _ZN6CCheat23IsPopulationCheatActiveEv:near
 extern GangPedsGrp:byte
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CStreaming11RemoveModelEi:near
@@ -67,7 +67,7 @@ push edi
 xor edi, edi
 cmp esi, edi
 je near ptr loc_40aa06
-call near ptr ArePopulationCheatsUsed
+call near ptr _ZN6CCheat23IsPopulationCheatActiveEv
 test al, al
 jne near ptr loc_40aa06
 mov ecx, dword ptr ds:[unk_8e4c20]

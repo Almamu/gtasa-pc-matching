@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CAnimBlendAssocGroup__CopyAnimation:near
 extern _ZN12CAnimManager19ms_aAnimAssocGroupsE:byte
 extern dummy_4CEB70:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4ceb40:near
 public CAnimManager__AddAnimation
 public loc_4d3ae0
@@ -25,7 +25,7 @@ mov eax, dword ptr [esp + 014h]
 lea ecx, [eax + eax*4]
 lea ecx, [edx + ecx*4]
 call near ptr CAnimBlendAssocGroup__CopyAnimation
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 mov esi, eax
 mov dl, byte ptr [esi + 02Eh]
 mov eax, dword ptr [esp + 0Ch]
