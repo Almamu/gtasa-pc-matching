@@ -1,0 +1,14 @@
+name,label
+?DrawTriPlants@CGrassRenderer@@SAHPAUPPTriPlant@@HPAPAURpAtomic@@PAURwMatrixTag@@@Z,_ZN14CGrassRenderer13DrawTriPlantsEP10PPTriPlantiPP8RpAtomicP11RwMatrixTag
+?GenPointInTriangle@CGrassRenderer@@CAXPAVCVector@@PBV2@11MM@Z,_ZN14CGrassRenderer18GenPointInTriangleEP7CVectorPKS0_S3_S3_ff
+?GetFxQuality@Fx_c@@QAE?AW4FxQuality_e@@XZ,_ZN4Fx_c12GetFxQualityEv
+?g_fx@@3VFx_c@@A,g_fx
+?m_closeDist@CGrassRenderer@@0MA,_ZN14CGrassRenderer11m_closeDistE
+?m_farDist@CGrassRenderer@@0MA,_ZN14CGrassRenderer9m_farDistE
+?m_vecCameraPos@CGrassRenderer@@0VCVector@@A,_ZN14CGrassRenderer14m_vecCameraPosE
+?m_windBending@CGrassRenderer@@0MA,_ZN14CGrassRenderer13m_windBendingE
+?unk_8d1330@@3GA,unk_8d1330
+_RpGeometryForAllMaterials,_Z25RpGeometryForAllMaterialsP10RpGeometryPFP10RpMaterialS2_PvES3_
+__local_src_Game_Pipes_PC_GrassRenderer_?setMatColourAndTextureCB@@YAPAURpMaterial@@PAU1@PAX@Z,_Z24setMatColourAndTextureCBP10RpMaterialPv
+__local_src_Game_Pipes_PC_GrassRenderer__PPTriPlantBuffer,CGrassRenderer___triPlantBuffer
+__local_src_Game_Pipes_PC_GrassRenderer___pPlantTexture,tmptexture_
