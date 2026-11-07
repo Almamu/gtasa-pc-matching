@@ -60,9 +60,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 725040,src/Game/Renderer/specialfx.cpp,?Render@C3dMarkers@@SAXXZ,matching,224,90,,,,
 725ba0,src/Game/Renderer/specialfx.cpp,?PlaceMarkerSet@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMF@Z,matching,96,90,,,,
 726060,src/Game/Renderer/specialfx.cpp,?Render@CCheckpoints@@SAXXZ,matching,48,90,,,,
+7266b0,src/Game/Renderer/specialfx.cpp,?BuildCameraMatrixForScreens@CMirrors@@SAXPAVCMatrix@@@Z,matching,576,90,,,,
 7268f0,src/Game/Renderer/specialfx.cpp,?Init@CSpecialFX@@SAXXZ,matching,432,90,,,,
 726aa0,src/Game/Renderer/specialfx.cpp,?Update@CSpecialFX@@SAXXZ,matching,48,90,,,,
 726ad0,src/Game/Renderer/specialfx.cpp,?Render@CSpecialFX@@SAXXZ,matching,32,90,,,,
 726af0,src/Game/Renderer/specialfx.cpp,?AddTrace@CBulletTraces@@SAXPAVCVector@@0HPAVCEntity@@@Z,nonmatching,592,90,,,,
 726d40,src/Game/Renderer/specialfx.cpp,?PlaceMarkerCone@C3dMarkers@@SAXIAAVCVector@@MEEEEGMFE@Z,matching,176,90,,,,
+726df0,src/Game/Renderer/specialfx.cpp,?BeforeConstructRenderList@CMirrors@@SAXXZ,matching,848,90,848d10,32,cc,848d10
 727140,src/Game/Renderer/specialfx.cpp,?BeforeMainRender@CMirrors@@SAXXZ,matching,240,90,,,,

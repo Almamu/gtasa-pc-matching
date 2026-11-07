@@ -210,6 +210,8 @@ public:
     bool IsSphereVisible(const CVector &Centre, float Radius);
     bool IsSphereVisible2d(const CVector &posn, float radius) { return IsSphereVisible(posn, radius, &m_matInverse); }
     void SetCameraUpForMirror();
+    void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
+                                                 CMatrix *pMat);
     void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);

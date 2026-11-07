@@ -22,6 +22,7 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../Effects/fx.h"
+#include "zonecull.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "Streaming.h"
 #include <math.h>
@@ -954,12 +955,20 @@ void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
     }
 }
 
+CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f,
+                                       -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
+                                      {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
+                                       -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
+
 RwRaster *CMirrors::pBuffer;
 RwRaster *CMirrors::pZBuffer;
 Int32 CMirrors::TypeOfMirror;
 UInt32 CMirrors::MirrorFlags;
 bool CMirrors::bRenderingReflection;
 bool CMirrors::d3dRestored;
+float CMirrors::MirrorV;
+CVector CMirrors::MirrorNormal;
+bool bFudgeNow;
 
 // PC's also destroys the buffers, by calling ShutDown: its out-of-line copy (723050) comes after ShutDown's, and
 // CSpecialFX::Init has the same code inlined where Android calls it
@@ -1979,3 +1988,129 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, C
     AddTrace(&newStart, &newEnd, fShotSize, 300, iShotOpacity);
 }
 #endif
+
+void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
+{
+    Int32 TimeVal = (CTimer::GetTimeInMilliseconds() / 1000) % 32;
+    Int32 TimeValSmall = CTimer::GetTimeInMilliseconds() % 1000;
+    float Slide;
+
+    switch (TimeVal)
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        Slide = TimeVal + (TimeValSmall / 1000.0f);
+        BuildCamMatrix(pCamMatrix, CVector(Slide * 6.0f - 1249.3f, -224.5f, 1064.2f),
+                       CVector(-1265.4f, -207.5f, 1053.2f));
+        break;
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        BuildCamMatrix(pCamMatrix, CVector(-1406.4f, -135.3f, 1045.65f), CVector(-1402.5f, -146.8f, 1043.1f));
+        break;
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+        Slide = TimeVal - 22 + (TimeValSmall / 1000.0f);
+        BuildCamMatrix(pCamMatrix, CVector(-1479.0f, -290.5f, 1099.54f),
+                       CVector(-1428.0f, -256.7f, Slide * 3.0f + 1057.3f));
+        break;
+    default:
+        pCamMatrix->SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 16383) * (TWOPI / 16384.0f));
+        pCamMatrix->SetTranslateOnly(-1397.0f, -219.0f, 1054.0f);
+        break;
+    }
+}
+
+
+void CMirrors::BeforeConstructRenderList()
+{
+    bool bMirrorsGoingOn = false;
+    CMirrorAttributeZone *pMirrorZone;
+
+    if (d3dRestored)
+    {
+        d3dRestored = false;
+        Init();
+    }
+
+    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+
+    if (pPlayerVehicle && (pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_HELI ||
+                           pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
+    {
+        pMirrorZone = NULL;
+    }
+    else
+    {
+        pMirrorZone = CCullZones::FindMirrorAttributesForCoors(TheCamera.GetPosition());
+    }
+
+    if (pMirrorZone)
+    {
+        bMirrorsGoingOn = true;
+        if (pMirrorZone->Flags & 2)
+        {
+            bMirrorsGoingOn = false;
+            for (Int32 S = 0; S < 2; S++)
+            {
+                TheCamera.m_bMirrorActive = false;
+                CVector centre((Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
+                                   0.25f,
+                               (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
+                                   0.25f,
+                               (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
+                                   0.25f);
+                // FAKEMATCH (#745): the original inlines CCamera::IsSphereVisible(centre, 8.0f), the body of 420d40,
+                // here, as CEntryExitManager::Update does, but other files call it out of line
+                bool bVisible;
+                if (TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matInverse))
+                    bVisible = true;
+                else if (TheCamera.m_bMirrorActive)
+                    bVisible = TheCamera.IsSphereVisible(centre, 8.0f, &TheCamera.m_matMirrorInverse);
+                else
+                    bVisible = false;
+
+                if (bVisible)
+                {
+                    bMirrorsGoingOn = true;
+                }
+            }
+        }
+    }
+
+    if (bMirrorsGoingOn)
+    {
+        MirrorV = pMirrorZone->MirrorV;
+        MirrorNormal = CVector(pMirrorZone->MirrorNormalX / 100.0f, pMirrorZone->MirrorNormalY / 100.0f,
+                               pMirrorZone->MirrorNormalZ / 100.0f);
+        MirrorFlags = pMirrorZone->Flags;
+
+        if (ABS(MirrorNormal.z) > 0.7f)
+            TypeOfMirror = MIRTYPE_FLOOR;
+        else
+            TypeOfMirror = MIRTYPE_WALL;
+
+        CreateBuffer();
+    }
+    else
+    {
+        TypeOfMirror = MIRTYPE_NONE;
+        Init();
+    }
+
+    if (MirrorFlags & 2 || bFudgeNow)  // Android's MIRROR_FLAGS_SCREENS_1
+    {
+        CMatrix CamMatrix;
+        BuildCameraMatrixForScreens(&CamMatrix);
+        TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, &CamMatrix);
+    }
+    else
+    {
+        TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, NULL);
+    }
+}
