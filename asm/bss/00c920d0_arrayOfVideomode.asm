@@ -232,6 +232,7 @@ public unk_c978e4
 public unk_c978e8
 public unk_c978ec
 public unk_c978f4
+public unk_c978f8
 public unk_c978fc
 public unk_c97900
 public unk_c97904
@@ -873,7 +874,9 @@ db 4 dup (?)
 unk_c978ec:
 db 8 dup (?)
 unk_c978f4:
-db 8 dup (?)
+db 4 dup (?)
+unk_c978f8:
+db 4 dup (?)
 unk_c978fc:
 db 4 dup (?)
 unk_c97900:

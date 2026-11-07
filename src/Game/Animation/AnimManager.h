@@ -3,16 +3,21 @@
 
 #include "../Core/dma.h"
 
+class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
+struct RpClump;
 
 enum AssocGroupId
 {
+    ANIM_STD_PED,
 };
 
 // From Android's list, where these come after 351 others
 enum AnimationId
 {
+    ANIM_STD_IDLE = 3,
+    ANIM_STD_PHONE_TALK = 147,
     ANIM_VEH_ALIGN_LHS = 351,
     ANIM_VEH_ALIGN_RHS,
     ANIM_VEH_ALIGNHI_LHS,
@@ -55,10 +60,28 @@ enum AnimationId
     ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS,
 };
 
+// 0x20 bytes, the stride of CAnimManager::ms_aAnimBlocks
+class CAnimBlock
+{
+public:
+    char m_name[16];
+    bool m_loaded;
+    int16 m_numRefs;
+    int32 m_animIndex;
+    int32 m_numAnims;
+    AssocGroupId m_firstAssocGroup;
+};
+
 class CAnimManager
 {
 public:
+    static CAnimBlock ms_aAnimBlocks[];
+    static int32 GetAnimationBlockIndex(const char *pName);
+    static void AddAnimBlockRef(int32 index);
+    static void RemoveAnimBlockRef(int32 index);
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);
+    static CAnimBlendAssociation *BlendAnimation(RpClump *pClump, AssocGroupId groupId, AnimationId animId,
+                                                 float fBlendDelta);
     static void UncompressAnimation(CAnimBlendHierarchy *pAnim);
     static void RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim);
 };

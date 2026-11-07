@@ -11,6 +11,12 @@ public:
     float xy, yy, zy, pad2;  // forward
     float xz, yz, zz, pad3;  // up
     float tx, ty, tz, pad4;  // translation
+    RwMatrix *m_pRwMat;  // 0x40
+    uint32 m_owner;  // 0x44
+
+    CMatrix(RwMatrix *, bool);
+    ~CMatrix();
+    CMatrix &operator=(const CMatrix &m);
 
     CVector &GetForward() { return *(CVector *)&xy; }
     CVector &GetTranslate() { return *(CVector *)&tx; }

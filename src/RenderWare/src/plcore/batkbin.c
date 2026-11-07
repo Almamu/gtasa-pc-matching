@@ -83,13 +83,14 @@ RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *reg, RwUInt32 plu
     return entry->offset;
 }
 
-#ifdef NONMATCHING
-/* The SDK's batkbin.obj has the game's bytes. Its compiler keeps readLength and readType in the stack slots of stream and
- * object, already loaded into esi and edi (sub esp, 0x10), where cl gives them slots of their own (sub esp, 0x14), which
- * moves every other local's offset (docs/symptoms/*keeps-locals-in-argument-slots*). The instructions are the same.
- * Android also sets a ChunkError global when the extension chunk is missing; PC has no such store */
-const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *reg, RwStream *stream, void *object)
+/* FAKEMATCH (#563): stream and object are copied for nothing but to free their argument slots for readLength and
+ * readType, which is where the original (and the SDK's batkbin.obj) keeps them, and cl gives them slots of their own
+ * otherwise (sub esp, 0x14 against 0x10). Android also sets a ChunkError global when the extension chunk is missing; PC
+ * has no such store */
+const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *reg, RwStream *streamArg, void *objectArg)
 {
+    RwStream *stream = streamArg;
+    void *object = objectArg;
     RwUInt32 length, version;
 
     if (!RwStreamFindChunk(stream, rwID_EXTENSION, &length, &version))
@@ -161,7 +162,6 @@ const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *
     RWERRORCORE((E_RW_BADVERSION));
     return NULL;
 }
-#endif
 
 const RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *reg, RwUInt32 id, void *obj,
                                                       RwUInt32 extraData)
@@ -217,8 +217,8 @@ RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *reg, const void *object
 }
 
 #ifdef NONMATCHING
-/* The SDK's batkbin.obj has the game's bytes. Its compiler inlines _rwPluginRegistryGetSize here, which cl only does with
- * __forceinline on its definition (docs/symptoms/*inlines-what-cl-wont*), and even then a difference stays: the original
+/* The SDK's batkbin.obj has the game's bytes. Its compiler inlines _rwPluginRegistryGetSize here, as cl does at /d2inlS100,
+ * and a difference stays: the original
  * puts the failed header write's return (its own pops, xor eax, eax and ret) straight after the test, where the later
  * failures jump back to it, and cl puts that epilogue at the end. Neither a single test of the header's write wrapping
  * the rest nor a local for the size changed that */
@@ -264,7 +264,8 @@ const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry 
 /* The SDK's batkbin.obj has the game's bytes. Its compiler keeps length in stream's stack slot, once stream is in esi
  * (push ecx for readLength alone, where cl has sub esp, 8), and gives the first failure its own epilogue ahead of the
  * loop, where cl jumps to a shared one at the end (docs/symptoms/*keeps-locals-in-argument-slots*,
- * *saves-registers-and-returns-differently*) */
+ * *saves-registers-and-returns-differently*)
+ * Copying stream into a local, as _rwPluginRegistryReadDataChunks does, gets the frame (76 bytes differ then), and only the epilogue is left. */
 const RwPluginRegistry *_rwPluginRegistrySkipDataChunks(const RwPluginRegistry *reg, RwStream *stream)
 {
     RwUInt32 length;

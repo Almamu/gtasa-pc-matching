@@ -5,9 +5,9 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPathFind__FindNthNodeClosestToCoors:near
 extern CPathNode__GetCoors:near
-extern GangColorsBlue:byte
-extern GangColorsGreen:byte
-extern GangColorsRed:byte
+extern gaGangColoursB:byte
+extern gaGangColoursG:byte
+extern gaGangColoursR:byte
 extern GangPedsGrp:byte
 extern MI_PICKUP_BODYARMOUR:byte
 extern MI_PICKUP_HEALTH:byte
@@ -422,11 +422,11 @@ xor ecx, ecx
 or edi, 03000h
 mov dword ptr [esi + 0474h], edi
 mov eax, dword ptr ds:[_ZN9CGangWars5Gang1E]
-mov ch, byte ptr [eax + GangColorsRed]
-movzx edx, byte ptr [eax + GangColorsBlue]
+mov ch, byte ptr [eax + gaGangColoursR]
+movzx edx, byte ptr [eax + gaGangColoursB]
 push offset aCodegw3
 push 2
-mov cl, byte ptr [eax + GangColorsGreen]
+mov cl, byte ptr [eax + gaGangColoursG]
 mov eax, 041EE7CA7h
 shl ecx, 8
 or ecx, edx

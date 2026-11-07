@@ -1,0 +1,12 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+742a90,src/Game/Weapons/WeaponEffects.cpp,??0CWeaponEffects@@QAE@XZ,matching,16,90,,,,
+742aa0,src/Game/Weapons/WeaponEffects.cpp,??1CWeaponEffects@@QAE@XZ,matching,16,90,,,,
+742ab0,src/Game/Weapons/WeaponEffects.cpp,?Init@CWeaponEffects@@SAXXZ,matching,208,90,,,,
+742b80,src/Game/Weapons/WeaponEffects.cpp,?Shutdown@CWeaponEffects@@SAXXZ,matching,80,90,,,,
+742bd0,src/Game/Weapons/WeaponEffects.cpp,?IsLockedOn@CWeaponEffects@@SAEH@Z,matching,32,90,,,,
+742bf0,src/Game/Weapons/WeaponEffects.cpp,?MarkTarget@CWeaponEffects@@SAXHVCVector@@EEEEME@Z,matching,112,90,,,,
+742c60,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHair@CWeaponEffects@@SAXH@Z,matching,32,90,,,,
+742c80,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairs@CWeaponEffects@@SAXXZ,matching,32,90,,,,
+742ca0,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairImmediately@CWeaponEffects@@SAXH@Z,matching,32,90,,,,
+742cc0,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairsImmediately@CWeaponEffects@@SAXXZ,matching,48,90,,,,
+743c20,src/Game/Weapons/WeaponEffects.cpp,?DrawCrossHair@CWeaponEffects@@SAXIM@Z,matching,16,90,,,,

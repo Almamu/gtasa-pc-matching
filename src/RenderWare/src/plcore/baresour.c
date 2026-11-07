@@ -9,8 +9,75 @@
 
 RwModuleInfo resourcesModule;
 
-/* rwResourcesOpen (807c90), rwResourcesClose (807d80) and this, from Android's baresour.cpp, are in #374's chunk. This
-   one is here as the functions below inline it */
+/* PC's makes the arena's heap here, at the size it's given, where Android's only sets the lists up */
+static rwResources *ResourcesInit(rwResources *res, RwUInt32 size)
+{
+    if (size > 0)
+    {
+        res->memHeap = RwMalloc(size, rwID_RESOURCESMODULE | rwMEMHINTDUR_GLOBAL);
+        if (!res->memHeap)
+        {
+            RWERRORCORE((E_RW_NOMEM, size));
+            return NULL;
+        }
+
+        if (!_rwResHeapInit(res->memHeap, size))
+        {
+            RwFree(res->memHeap);
+            RWERRORCORE((E_RW_INSUFFICIENTRESOURCES, 0));
+            return NULL;
+        }
+    }
+    else
+    {
+        res->memHeap = NULL;
+    }
+
+    rwLinkListInitialize(&res->entriesA);
+    rwLinkListInitialize(&res->entriesB);
+    res->usedEntries = &res->entriesA;
+    res->freeEntries = &res->entriesB;
+    res->maxSize = size;
+    res->currentSize = 0;
+    res->reusageSize = 0;
+
+    return res;
+}
+
+/* _rwResourcesOpen (807c90), _rwResourcesClose (807d80) and RwResourcesFreeResEntry, from Android's baresour.cpp, are
+   filed under #374's chunk (babinfrm.cpp). RwResourcesFreeResEntry is here as the functions below inline it */
+
+void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    RwUInt32 arenaSize;
+
+    resourcesModule.globalsOffset = offset;
+
+    arenaSize = RWSRCGLOBAL(resArenaInitSize);
+
+    if (!ResourcesInit(&RWRESOURCESGLOBAL(res), arenaSize))
+    {
+        return NULL;
+    }
+
+    resourcesModule.numInstances++;
+
+    return instance;
+}
+
+void *_rwResourcesClose(void *instance, RwInt32 offset, RwInt32 size)
+{
+    RwResourcesEmptyArena();
+
+    _rwResHeapClose(RWRESOURCESGLOBAL(res.memHeap));
+    RwFree(RWRESOURCESGLOBAL(res.memHeap));
+    RWRESOURCESGLOBAL(res.memHeap) = NULL;
+
+    resourcesModule.numInstances--;
+
+    return instance;
+}
+
 RwBool RwResourcesFreeResEntry(RwResEntry *entry)
 {
     if (entry->destroyNotify)
@@ -84,9 +151,8 @@ void _rwResourcesPurge(void)
     RWRESOURCESGLOBAL(res.reusageSize) = 0;
 }
 
-/* The original inlines both calls to RwResourcesFreeResEntry, and cl 13 calls it (0x130 bytes against 0x1f0); the
-   code around the calls is the original's. cl 13 only inlined it in a loop with no branch around the call, as in
-   RwResourcesEmptyArena */
+#endif
+
 RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwInt32 size,
                                         RwResEntryDestroyNotify destroyNotify)
 {
@@ -149,9 +215,12 @@ RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwIn
     return NULL;
 }
 
+#ifdef NONMATCHING
 /* One byte differs: the original loads the module's offset into edx and RwEngineInstance into eax for `lea esi,
    [edx + eax]`, and cl 13 swaps the two registers. Returning from the first branch gets the original's registers but
-   gives each path a return of its own, without the pushes ahead of the test */
+   gives each path a return of its own, without the pushes ahead of the test. Still so at /d2inlS100, and writing the
+   sum the other way round or reading the offset into a local first changes nothing. Android's if (numInstances) puts
+   the longer branch first, which is further off (172 bytes) */
 RwBool RwResourcesSetArenaSize(RwUInt32 size)
 {
     rwResources *res;
