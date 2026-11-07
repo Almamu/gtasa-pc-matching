@@ -110,4 +110,14 @@ public:
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
+    void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
+    void AddToMovingList();
+    void RemoveFromMovingList();
+    void AddCollisionRecord(CEntity *pEntity);
+    void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }
+    bool ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                 float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
+                                 float &fImpulseMagnitude);
+    bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
+                              CVector &vecSpeed);
 };

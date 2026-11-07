@@ -1,6 +1,7 @@
 #include "AEPoliceScannerAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AEVehicleAudioEntity.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "../Core/Camera.h"
@@ -23,12 +24,6 @@ int unk_8c8154 = 300;
 float unk_8c8158 = -6.0f;
 float unk_8c815c = -8.0f;
 float unk_b61d54;
-
-class CAEVehicleAudioEntity
-{
-public:
-    static CVehicle *s_pPlayerAttachedForRadio;
-};
 
 enum ePoliceScannerPlaybackState
 {
