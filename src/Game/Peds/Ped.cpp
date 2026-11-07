@@ -10,7 +10,15 @@
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../RwStuff/handy.h"
+#include "../Core/Stats.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Weapons/WeaponInfo.h"
 #include "../RwStuff/VisibilityPlugins.h"
+
+uint16 CPed::m_sGunFlashBlendStart = 10000;
 
 // CPedIK::m_flags (the DWARF's anonymous enum, PedIK.h:22): PedIK.cpp keeps its own copy
 enum
@@ -240,5 +248,204 @@ bool CPed::CanBeDeletedEvenInVehicle()
         return false;
     default:
         return true;
+    }
+}
+
+void CPed::RemoveGogglesModel()
+{
+    if (m_pGogglesClump)
+    {
+        CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pGogglesClump);
+        pModelInfo->RemoveRef();
+
+        if (IsClumpSkinned(m_pGogglesClump))
+            RpClumpForAllAtomics(m_pGogglesClump, AtomicRemoveAnimFromSkinCB, NULL);
+
+        RpClumpDestroy(m_pGogglesClump);
+        m_pGogglesClump = NULL;
+
+        if (m_pbGogglesEffect)
+        {
+            *m_pbGogglesEffect = false;
+            m_pbGogglesEffect = NULL;
+        }
+    }
+}
+
+int32 CPed::GetWeaponSlot(eWeaponType weaponType)
+{
+    return CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot;
+}
+
+void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1)
+    {
+        m_WeaponSlots[slot].m_nAmmoTotal += ammoQuantity;
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
+
+        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
+            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
+    }
+}
+
+void CPed::SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1)
+    {
+        m_WeaponSlots[slot].m_nAmmoTotal = ammoQuantity;
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
+
+        m_WeaponSlots[slot].m_nAmmoInClip = MIN(m_WeaponSlots[slot].m_nAmmoTotal, m_WeaponSlots[slot].m_nAmmoInClip);
+
+        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
+            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
+    }
+}
+
+bool CPed::DoWeHaveWeaponAvailable(eWeaponType weaponType)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1 && m_WeaponSlots[slot].GetWeaponType() == weaponType)
+        return true;
+
+    return false;
+}
+
+bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
+{
+    if (!m_pWeaponClump || !m_pWeaponFlashFrame)
+        return false;
+
+    if (bLHand)
+    {
+        m_nGunFlashBlendAmount2 = m_sGunFlashBlendStart;
+        m_nGunFlashBlendOutRate2 = m_sGunFlashBlendStart / nDuration;
+    }
+    else
+    {
+        m_nGunFlashBlendAmount = m_sGunFlashBlendStart;
+        m_nGunFlashBlendOutRate = m_sGunFlashBlendStart / nDuration;
+    }
+
+    {
+        float fAngle = CGeneral::GetRandomNumberInRange(-360.0f, 360.0f);
+        RwMatrix *pFlashMatrix = RwFrameGetMatrix(m_pWeaponFlashFrame);
+
+        RwMatrixRotate(pFlashMatrix, &CPedIK::XaxisIK, fAngle, rwCOMBINEPRECONCAT);
+    }
+
+    return true;
+}
+
+void CPed::SetGunFlashAlpha(bool bLHand)
+{
+    int16 nBlend = bLHand ? m_nGunFlashBlendAmount2 : m_nGunFlashBlendAmount;
+
+    if (m_pWeaponFlashFrame && (m_nGunFlashBlendAmount >= 0 || m_nGunFlashBlendAmount2 >= 0))
+    {
+        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(m_pWeaponFlashFrame);
+        if (pFlashAtomic)
+        {
+            static int32 FLASH_BLEND_MULT = 350;
+            int32 nAlpha = CMaths::Min(255.0f, nBlend * FLASH_BLEND_MULT / m_sGunFlashBlendStart);
+
+            if (nBlend <= 0)
+                nAlpha = 0;
+
+            CVehicle::SetComponentAtomicAlpha(pFlashAtomic, nAlpha);
+
+            RpAtomicSetFlags(pFlashAtomic, rpATOMICRENDER);
+        }
+
+        if (!bLHand && m_nGunFlashBlendAmount == 0)
+            m_nGunFlashBlendAmount = -1;
+        else if (bLHand && m_nGunFlashBlendAmount2 == 0)
+            m_nGunFlashBlendAmount2 = -1;
+    }
+}
+
+void CPed::ResetGunFlashAlpha()
+{
+    if (m_pWeaponFlashFrame)
+    {
+        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(m_pWeaponFlashFrame);
+        if (pFlashAtomic)
+        {
+            RpAtomicSetFlags(pFlashAtomic, 0);
+            CVehicle::SetComponentAtomicAlpha(pFlashAtomic, 0);
+        }
+    }
+}
+
+const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
+
+float CPed::GetBikeRidingSkill()
+{
+    float fBikeSkill = 0.0f;
+    if (GetPlayerData())
+        fBikeSkill = CMaths::Min(1.0f, CStats::GetStatValue(BIKE_SKILL) / BIKE_RIDING_SKILL_LIMIT);
+    else if (CharCreatedBy == MISSION_CHAR)
+        fBikeSkill = 1.0f;
+    return fBikeSkill;
+}
+
+void CPed::SetLookTimer(uint32 nTime)
+{
+    if (CTimer::GetTimeInMilliseconds() > m_nLookTimer)
+        m_nLookTimer = CTimer::GetTimeInMilliseconds() + nTime;
+}
+
+bool CPed::IsPlayer() const
+{
+    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
+        return true;
+    return false;
+}
+
+void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock)
+{
+    CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(pAnimBlock);
+
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation(pClump);
+    while (pAnim)
+    {
+        CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
+        int32 index = pHier - CAnimManager::ms_aAnimations;
+        if (index >= pBlock->m_animIndex && index < pBlock->m_animIndex + pBlock->m_numAnims)
+            pAnim->SetBlendDelta(-1000.0f);
+        pAnim = RpAnimBlendGetNextAssociation(pAnim);
+    }
+}
+
+void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims)
+{
+}
+
+void CPed::RestoreHeadingRate()
+{
+    m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
+}
+
+void CPed::RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    ((CPed *)pData)->m_fHeadingChangeRate = ((CPed *)pData)->m_pPedStats->m_fMaxHeadingChange;
+}
+
+void CPed::SetRadioStation()
+{
+    CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+
+    if (!IsPlayer() && m_pMyVehicle && m_pMyVehicle->pDriver == this)
+    {
+        if (CGeneral::GetRandomTrueFalse())
+            m_pMyVehicle->m_VehicleAudioEntity.RadioStation = pModelInfo->GetFirstRadioStation();
+        else
+            m_pMyVehicle->m_VehicleAudioEntity.RadioStation = pModelInfo->GetSecondRadioStation();
     }
 }
