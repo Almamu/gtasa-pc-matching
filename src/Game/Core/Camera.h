@@ -139,6 +139,7 @@ public:
     uint8 _pad220[0x238 - 0x220];  // 0x220: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
 
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+    CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
 };
 
 class CQueuedMode

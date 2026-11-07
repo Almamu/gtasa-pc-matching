@@ -8,10 +8,15 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
+#include "../Control/gamelogic.h"
+#include "../Core/Camera.h"
+#include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
 #include "../Event/Events.h"
@@ -1465,6 +1470,274 @@ void CTaskComplexKillPedOnFootMelee::CalculateSearchPositionAndRanges(CPed *pPed
         m_fArriveRange = CTaskSimpleFight::m_aComboData[MCOMBO_UNARMED_1 - MCOMBO_UNARMED_1].fGroupRange;
     if (m_pTargetPed)
         m_vecTargetPos = m_pTargetPed->GetPosition();
+}
+
+CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed, uint32 nDuckingConditions,
+                                                               uint32 nTimeToDuck, uint32 nPercentageDuckChance,
+                                                               int32 nCompetence)
+    : CTaskComplex(),
+      m_pTargetPed(pTargetPed),
+      m_nShootTimer(0),
+      m_nLastAttackTime(0),
+      m_nTimeOfLastRoll(0),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance),
+      m_nDuckTimer(0),
+      m_nStrafeTimer(0),
+      m_nCompetence(nCompetence),
+      m_bStrafeBack(false),
+      m_bShotFiredByPlayerFlag(false),
+      m_bNewTarget(false),
+      m_bAimImmediate(false),
+      m_vecLosBlockedOurPos(0.0f, 0.0f, -9999.0f),
+      m_vecLosBlockedTargetPos(0.0f, 0.0f, -9999.0f),
+      m_nLosBlockedTime(0),
+      m_nLosClearTime(0),
+      m_iNeedToMoveInCloserTime(0)
+{
+    if (m_pTargetPed)
+        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+}
+
+CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed()
+{
+    if (m_pTargetPed)
+        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+}
+
+bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_GUN_AIMED_AT &&
+        ((const CEventGunAimedAt *)pEvent)->GetAggressorPed() == m_pTargetPed)
+        return false;
+    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+        return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return false;
+}
+
+bool CTaskComplexKillPedOnFootArmed::IsPedInLeaderFiringLine(CPed *pPed) const
+{
+    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    if (pPedGroup == NULL)
+        return false;
+    CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
+    if (pLeader == NULL || !pLeader->IsPlayer() || pLeader->GetWeaponLockOnTarget() == NULL ||
+        pLeader->GetWeapon()->IsTypeMelee())
+        return false;
+    const CVector &v = pLeader->GetPosition();
+    CVector w;
+    w.FromSubtract(pLeader->GetWeaponLockOnTarget()->GetPosition(), v);
+    w.z = 0.0f;
+    w.Normalise();
+    CVector pv;
+    pv.FromSubtract(pPed->GetPosition(), v);
+    const float t = DotProduct(pv, w);
+    CVector vPos = w;
+    vPos *= t;
+    vPos += v;
+    w.FromSubtract(vPos, pPed->GetPosition());
+    w.z = 0.0f;
+    const float f2 = w.MagnitudeSqr();
+    if (f2 < 4.0f)
+    {
+        CVector w1;
+        w1.FromSubtract(pLeader->GetWeaponLockOnTarget()->GetPosition(), v);
+        CVector w2;
+        w2.FromSubtract(pPed->GetPosition(), v);
+        if (DotProduct(w1, w2) > 0.0f)
+        {
+            CVector w3;
+            w3.FromSubtract(pPed->GetPosition(), pLeader->GetPosition());
+            const float f3 = w3.MagnitudeSqr();
+            if (f3 < 100.0f)
+                return true;
+        }
+    }
+    return false;
+}
+
+bool CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack(CPed *pPed)
+{
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+    uint32 nTimePeriod = 10000;
+    float fMoveDistSqr = 9.0f;
+    if (pPed->GetAreaCode() != AREA_MAIN_MAP ||
+        (m_pTargetPed && m_pTargetPed->IsPlayer() &&
+         (CGame::currArea != AREA_MAIN_MAP || pPed->GetCharCreatedBy() == MISSION_CHAR)))
+    {
+        nTimePeriod = 5000;
+        if (g_LoadMonitor.GetProcLevel() < eProcLevelHigh)
+            fMoveDistSqr = 4.0f;
+    }
+    if (CTimer::GetTimeInMilliseconds() - m_nLosClearTime < nTimePeriod)
+        return true;
+    if (CTimer::GetTimeInMilliseconds() - m_nLosBlockedTime <= nTimePeriod &&
+        !(m_pTargetPed && (m_pTargetPed->GetPosition() - m_vecLosBlockedTargetPos).MagnitudeSqr() > fMoveDistSqr) &&
+        !((pPed->GetPosition() - m_vecLosBlockedOurPos).MagnitudeSqr() > fMoveDistSqr))
+        return false;
+    {
+        CVector vecGunPos(0.1f, 0.0f, 0.0f);
+        if (pPed->m_nPedFlags.bIsDucking)
+            vecGunPos = pPed->GetPosition() + CVector(0.0f, 0.0f, 0.25f);
+        else
+            pPed->GetTransformedBonePosition(vecGunPos, BONETAG_HEAD, false);
+        CVector vecTargetPos(0.1f, 0.0f, 0.0f);
+        m_pTargetPed->GetTransformedBonePosition(vecTargetPos, BONETAG_HEAD, false);
+        bool bColl;
+        bool bTargetPedInVehicle = m_pTargetPed && m_pTargetPed->m_nPedFlags.bInVehicle && m_pTargetPed->m_pMyVehicle;
+        if (bTargetPedInVehicle)
+        {
+            bColl = m_pTargetPed->m_pMyVehicle->GetUsesCollision();
+            m_pTargetPed->m_pMyVehicle->SetUsesCollision(false);
+        }
+        bool bRet;
+        if (CWorld::GetIsLineOfSightClear(vecGunPos, vecTargetPos, true, true, false, true, false, true, false))
+        {
+            m_nLosClearTime = CTimer::GetTimeInMilliseconds();
+            m_nLosBlockedTime = 0;
+            bRet = true;
+        }
+        else
+        {
+            m_nLosClearTime = 0;
+            m_nLosBlockedTime = CTimer::GetTimeInMilliseconds();
+            m_vecLosBlockedTargetPos = m_pTargetPed->GetPosition();
+            m_vecLosBlockedOurPos = pPed->GetPosition();
+            bRet = false;
+        }
+        if (bTargetPedInVehicle)
+            m_pTargetPed->m_pMyVehicle->SetUsesCollision(bColl);
+        return bRet;
+    }
+}
+
+float CTaskSimpleGangDriveBy::ANIM_LOOP_START = 0.2667f;
+float CTaskSimpleGangDriveBy::ANIM_LOOP_END = 0.4333f;
+float CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE = 0.3f;
+
+CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity *pTargetEntity, const CVector *pVecTarget, float fAbortRange,
+                                               int8 nFrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS)
+    : CTaskSimple(),
+      m_bIsFinished(false),
+      m_bAnimsReferenced(false),
+      m_bSeatRHS(bSeatRHS),
+      m_bInRangeToShoot(false),
+      m_bInWeaponRange(false),
+      m_bReachedAbortRange(false),
+      m_bFromScriptCommand(false),
+      m_fAbortRange(fAbortRange),
+      m_nFrequencyPercentage(nFrequencyPercentage),
+      m_nDrivebyStyle(nDrivebyStyle),
+      m_pTargetEntity(pTargetEntity),
+      m_vecCoords(0.0f, 0.0f, 0.0f)
+{
+    m_nLastCommand = GCOMMAND_NONE;
+    m_nNextCommand = GCOMMAND_AIM;
+    m_nBurstShots = -1;
+    m_nFakeShootDirn = -1;
+    m_nAttackTimer = -1;
+    m_nLOSCheckTime = 0;
+    m_nLOSBlocked = true;
+    m_pAnim = NULL;
+    m_nRequiredAnim = ANIM_STD_NUM;
+    m_nRequiredAnimGroup = ANIM_STD_PED;
+    m_pWeaponInfo = NULL;
+    if (m_pTargetEntity)
+        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+    if (pVecTarget)
+        m_vecCoords = *pVecTarget;
+}
+
+CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy()
+{
+    if (m_bAnimsReferenced)
+    {
+        CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+    }
+    if (m_pAnim)
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+}
+
+void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
+{
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+    {
+        m_bInWeaponRange = m_bInRangeToShoot = true;
+        int8 nChosenFireDirection = -1;
+        CVector vecFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+            TheCamera.Cams[TheCamera.ActiveCam].Get_TwoPlayer_AimVector(vecFront);
+        float fCameraAngle = CMaths::ATan2(-vecFront.x, vecFront.y);
+        float fAngle = fCameraAngle - pPed->m_pMyVehicle->GetHeading();
+        if (fAngle > PI)
+            fAngle -= TWOPI;
+        else if (fAngle < -PI)
+            fAngle += TWOPI;
+        fAngle += PI / 4.0f;
+        if (fAngle < 0.0f)
+            fAngle += TWOPI;
+        nChosenFireDirection = (int32)(fAngle / HALFPI);
+        switch (nChosenFireDirection)
+        {
+        case 0:
+            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_FWD_RHS : ANIM_GANGDB_FWD_LHS;
+            break;
+        case 1:
+            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_ROOF_RHS : ANIM_GANGDB_WINDOW_LHS;
+            break;
+        case 2:
+            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_BAK_RHS : ANIM_GANGDB_BAK_LHS;
+            break;
+        case 3:
+            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_WINDOW_RHS : ANIM_GANGDB_ROOF_LHS;
+            break;
+        }
+    }
+    else
+    {
+        m_bInRangeToShoot = false;
+        m_bInWeaponRange = true;
+    }
+    if (!CGameLogic::IsCoopGameGoingOn())
+        TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_FROMCAR, 0, 0);
+    if (pPed->GetPlayerData())
+        pPed->GetPlayerData()->m_bFreeAiming = true;
+    if (pPed->IsPlayer())
+        ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = false;
+}
+
+static const uint32 GANG_DRIVEBY_LOS_CHECK_TIME = 2000;
+
+bool CTaskSimpleGangDriveBy::LineOfSightClearForAttack(CPed *pPed, CVector &vecTarget)
+{
+    if (CTimer::GetTimeInMilliseconds() > m_nLOSCheckTime)
+    {
+        m_nLOSBlocked = false;
+        if (m_pTargetEntity)
+        {
+            CVector vecGunPos = pPed->GetPosition() + CVector(0.0f, 0.0f, 0.5f);
+            CWorld::pIgnoreEntity = m_pTargetEntity;
+            if (!CWorld::GetIsLineOfSightClear(vecGunPos, vecTarget, true, false, false, false, false, true, false))
+                m_nLOSBlocked = true;
+            CWorld::pIgnoreEntity = NULL;
+        }
+        m_nLOSCheckTime =
+            CTimer::GetTimeInMilliseconds() + GANG_DRIVEBY_LOS_CHECK_TIME + CGeneral::GetRandomNumberInRange(-250, 250);
+    }
+    return !m_nLOSBlocked;
+}
+
+void CTaskSimpleGangDriveBy::FinishAnimGangDriveByCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleGangDriveBy *pTaskDriveBy = (CTaskSimpleGangDriveBy *)pData;
+    if (pTaskDriveBy->m_pAnim == pAnim)
+        pTaskDriveBy->m_pAnim = NULL;
 }
 
 CTaskComplexDestroyCar::CTaskComplexDestroyCar(CVehicle *pTargetVehicle, uint32 nDuckingConditions, uint32 nTimeToDuck,

@@ -30,6 +30,7 @@ name,label
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??1CTaskSimpleBeHit@@UAE@XZ,_ZN16CTaskSimpleBeHitD2Ev
 ??9@YA_NABVCVector@@0@Z,sub_509760
+??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??_7CTaskComplexDestroyCar@@6B@,__vt__CTaskComplexDestroyCar
 ??_7CTaskComplexDestroyCarArmed@@6B@,__vt__CTaskComplexDestroyCarArmed
 ??_7CTaskComplexDestroyCarMelee@@6B@,__vt__CTask_86D994
@@ -37,6 +38,7 @@ name,label
 ??_7CTaskComplexKillPedFromBoat@@6B@,__vt__CTask_86DA98
 ??_7CTaskComplexKillPedGroupOnFoot@@6B@,__vt__CTask_86DA48
 ??_7CTaskComplexKillPedOnFoot@@6B@,_ZTV25CTaskComplexKillPedOnFoot
+??_7CTaskComplexKillPedOnFootArmed@@6B@,__vt__CTask_86D918
 ??_7CTaskComplexKillPedOnFootMelee@@6B@,__vt__CTask_86D8EC
 ??_7CTaskComplexKillPedOnFootStealth@@6B@,_ZTV32CTaskComplexKillPedOnFootStealth
 ??_7CTaskComplexReactToAttack@@6B@,_vmt_CTask_86D868
@@ -47,6 +49,7 @@ name,label
 ??_7CTaskSimpleBeKickedOnGround@@6B@,__vt__CTask_86D7D8
 ??_7CTaskSimpleChoking@@6B@,__vt__CTask_86D820
 ??_7CTaskSimpleFightingControl@@6B@,_ZTV26CTaskSimpleFightingControl
+??_7CTaskSimpleGangDriveBy@@6B@,_ZTV22CTaskSimpleGangDriveBy
 ??_7CTaskSimpleGunControl@@6B@,_ZTV21CTaskSimpleGunControl
 ??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
 ??_7CTaskSimpleStealthKill@@6B@,__vt__CTask_86DA74
@@ -59,6 +62,7 @@ name,label
 ??_ECTaskComplexKillPedFromBoat@@UAEPAXI@Z,CTask_86DA98__scalar_destructor
 ??_ECTaskComplexKillPedGroupOnFoot@@UAEPAXI@Z,CTask_86DA48__scalar_destructor
 ??_ECTaskComplexKillPedOnFoot@@UAEPAXI@Z,_ZN25CTaskComplexKillPedOnFootD0Ev
+??_ECTaskComplexKillPedOnFootArmed@@UAEPAXI@Z,_CTask_86D918__scalar_destructor
 ??_ECTaskComplexKillPedOnFootMelee@@UAEPAXI@Z,CTask_86D8EC__scalar_destructor
 ??_ECTaskComplexKillPedOnFootStealth@@UAEPAXI@Z,_ZN32CTaskComplexKillPedOnFootStealthD0Ev
 ??_ECTaskComplexReactToAttack@@UAEPAXI@Z,_CTask_86D868__scalar_destructor
@@ -69,6 +73,7 @@ name,label
 ??_ECTaskSimpleBeKickedOnGround@@UAEPAXI@Z,CTask_86D7D8__scalar_destructor
 ??_ECTaskSimpleChoking@@UAEPAXI@Z,CTask_86D820__scalar_destructor
 ??_ECTaskSimpleFightingControl@@UAEPAXI@Z,_ZN26CTaskSimpleFightingControlD0Ev
+??_ECTaskSimpleGangDriveBy@@UAEPAXI@Z,_ZN22CTaskSimpleGangDriveByD0Ev
 ??_ECTaskSimpleGunControl@@UAEPAXI@Z,_ZN21CTaskSimpleGunControlD0Ev
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
 ??_ECTaskSimpleStealthKill@@UAEPAXI@Z,CTask_86DA74__scalar_destructor
@@ -90,6 +95,7 @@ name,label
 ?Clone@CTaskComplexKillPedFromBoat@@UBEPAVCTask@@XZ,CTask_86DA98__clone
 ?Clone@CTaskComplexKillPedGroupOnFoot@@UBEPAVCTask@@XZ,CTask_86DA48__clone
 ?Clone@CTaskComplexKillPedOnFoot@@UBEPAVCTask@@XZ,_ZNK25CTaskComplexKillPedOnFoot5CloneEv
+?Clone@CTaskComplexKillPedOnFootArmed@@UBEPAVCTask@@XZ,CTask_86D918__clone
 ?Clone@CTaskComplexKillPedOnFootMelee@@UBEPAVCTask@@XZ,CTask_86D8EC__clone
 ?Clone@CTaskComplexKillPedOnFootStealth@@UBEPAVCTask@@XZ,_ZNK32CTaskComplexKillPedOnFootStealth5CloneEv
 ?Clone@CTaskComplexReactToAttack@@UBEPAVCTask@@XZ,_CTask_86D868__clone
@@ -99,6 +105,7 @@ name,label
 ?Clone@CTaskSimpleBeKickedOnGround@@UBEPAVCTask@@XZ,CTask_86D7D8__clone
 ?Clone@CTaskSimpleChoking@@UBEPAVCTask@@XZ,CTask_86D820__clone
 ?Clone@CTaskSimpleFightingControl@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleFightingControl5CloneEv
+?Clone@CTaskSimpleGangDriveBy@@UBEPAVCTask@@XZ,_ZNK22CTaskSimpleGangDriveBy5CloneEv
 ?Clone@CTaskSimpleGunControl@@UBEPAVCTask@@XZ,_ZNK21CTaskSimpleGunControl5CloneEv
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?Clone@CTaskSimpleStealthKill@@UBEPAVCTask@@XZ,CTask_86DA74__clone
@@ -116,6 +123,7 @@ name,label
 ?ControlSubTask@CTaskComplexKillPedFromBoat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA98__m28
 ?ControlSubTask@CTaskComplexKillPedGroupOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA48__m28
 ?ControlSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexKillPedOnFoot14ControlSubTaskEP4CPed
+?ControlSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D918__m28
 ?ControlSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D8EC__m28
 ?ControlSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,_ZN32CTaskComplexKillPedOnFootStealth14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m28
@@ -128,6 +136,7 @@ name,label
 ?CreateFirstSubTask@CTaskComplexKillPedFromBoat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA98__m24
 ?CreateFirstSubTask@CTaskComplexKillPedGroupOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA48__m24
 ?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexKillPedOnFoot18CreateFirstSubTaskEP4CPed
+?CreateFirstSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D918__m24
 ?CreateFirstSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D8EC__m24
 ?CreateFirstSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,_ZN32CTaskComplexKillPedOnFootStealth18CreateFirstSubTaskEP4CPed
 ?CreateFirstSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m24
@@ -140,6 +149,7 @@ name,label
 ?CreateNextSubTask@CTaskComplexKillPedFromBoat@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA98__m20
 ?CreateNextSubTask@CTaskComplexKillPedGroupOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DA48__m20
 ?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,_ZN25CTaskComplexKillPedOnFoot17CreateNextSubTaskEP4CPed
+?CreateNextSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D918__m20
 ?CreateNextSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D8EC__m20
 ?CreateNextSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,_ZN32CTaskComplexKillPedOnFootStealth17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m20
@@ -157,6 +167,7 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,_ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_
+?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
@@ -170,18 +181,22 @@ name,label
 ?GetTaskType@CTaskComplexKillPedFromBoat@@UBEHXZ,CTask_86DA98__getId
 ?GetTaskType@CTaskComplexKillPedGroupOnFoot@@UBEHXZ,CTask_86DA48__getId
 ?GetTaskType@CTaskComplexKillPedOnFoot@@UBEHXZ,_ZNK25CTaskComplexKillPedOnFoot11GetTaskTypeEv
+?GetTaskType@CTaskComplexKillPedOnFootArmed@@UBEHXZ,CTask_86D918__getId
 ?GetTaskType@CTaskComplexKillPedOnFootMelee@@UBEHXZ,CTask_86D8EC__getId
 ?GetTaskType@CTaskComplexKillPedOnFootStealth@@UBEHXZ,_ZNK32CTaskComplexKillPedOnFootStealth11GetTaskTypeEv
 ?GetTaskType@CTaskComplexRoadRage@@UBEHXZ,CTask_86D9F0__getId
 ?GetTaskType@CTaskComplexSeekCoverUntilTargetDead@@UBEHXZ,CTask_86DAC4__getId
 ?GetTaskType@CTaskSimpleBeHit@@UBEHXZ,_ZNK16CTaskSimpleBeHit11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleFightingControl@@UBEHXZ,_ZNK26CTaskSimpleFightingControl11GetTaskTypeEv
+?GetTaskType@CTaskSimpleGangDriveBy@@UBEHXZ,_ZNK22CTaskSimpleGangDriveBy11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleGunControl@@UBEHXZ,_ZNK21CTaskSimpleGunControl11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleStealthKill@@UBEHXZ,CTask_86DA74__getId
 ?GetTaskType@CTaskSimpleThrowProjectile@@UBEHXZ,_ZNK26CTaskSimpleThrowProjectile11GetTaskTypeEv
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
+?GetTransformedBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed26GetTransformedBonePositionER5RwV3djb
 ?GetWeaponSkill@CPed@@QAECXZ,_ZN4CPed14GetWeaponSkillEv
+?Get_TwoPlayer_AimVector@CCam@@QAEPAVCEntity@@AAVCVector@@@Z,sub_513e40
 ?GiveDelayedWeapon@CPed@@QAEXW4eWeaponType@@I@Z,_ZN4CPed17GiveDelayedWeaponE11eWeaponTypej
 ?GiveWeaponAtStartOfFight@CPed@@QAEXXZ,_ZN4CPed24GiveWeaponAtStartOfFightEv
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
@@ -194,6 +209,7 @@ name,label
 ?MakeAbortable@CTaskComplexDestroyCarArmed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexDestroyCarArmed__m18
 ?MakeAbortable@CTaskComplexDestroyCarMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D994__m18
 ?MakeAbortable@CTaskComplexKillPedOnFoot@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN25CTaskComplexKillPedOnFoot13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskComplexKillPedOnFootArmed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D918__m18
 ?MakeAbortable@CTaskComplexKillPedOnFootMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D8EC__m18
 ?MakeAbortable@CTaskComplexReactToAttack@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D868__m18
 ?MakeAbortable@CTaskComplexRoadRage@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D9F0__m18
@@ -201,6 +217,7 @@ name,label
 ?MakeAbortable@CTaskSimpleBeHitWhileMoving@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D7FC__m18
 ?MakeAbortable@CTaskSimpleChoking@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D820__m18
 ?MakeAbortable@CTaskSimpleFightingControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN26CTaskSimpleFightingControl13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN22CTaskSimpleGangDriveBy13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleGunControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN21CTaskSimpleGunControl13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleNone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleNone13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleStealthKill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86DA74__m18
@@ -210,6 +227,7 @@ name,label
 ?ProcessPed@CTaskSimpleBeKickedOnGround@@UAE_NPAVCPed@@@Z,CTask_86D7D8__m1C
 ?ProcessPed@CTaskSimpleChoking@@UAE_NPAVCPed@@@Z,CTask_86D820__m1C
 ?ProcessPed@CTaskSimpleFightingControl@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleFightingControl10ProcessPedEP4CPed
+?ProcessPed@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@@Z,_ZN22CTaskSimpleGangDriveBy10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleGunControl@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleGunControl10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleNone@@UAE_NPAVCPed@@@Z,_ZN15CTaskSimpleNone10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
@@ -222,14 +240,19 @@ name,label
 ?SetCurrentWeapon@CPed@@QAEXH@Z,_ZN4CPed16SetCurrentWeaponEi
 ?SetCurrentWeapon@CPed@@QAEXW4eWeaponType@@@Z,_ZN4CPed16SetCurrentWeaponE11eWeaponType
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
+?SetNewPlayerWeaponMode@CCamera@@QAEXFFF@Z,_ZN7CCamera22SetNewPlayerWeaponModeEsss
 ?StartAnim@CTaskSimpleBeHit@@AAEXPAVCPed@@@Z,_ZN16CTaskSimpleBeHit9StartAnimEP4CPed
 ?StartAnim@CTaskSimpleBeHitWhileMoving@@AAEXPAVCPed@@@Z,_sub_61FF40
 ?StartAnim@CTaskSimpleBeKickedOnGround@@AAEXPAVCPed@@@Z,_sub_61FD20
+?TheCamera@@3VCCamera@@A,TheCamera
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
+?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
+?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@2MB,unk_85a414
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e34
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
@@ -244,6 +267,7 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_ERROR,unk_86d634
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_MOVERATE,unk_86d638
@@ -262,13 +286,16 @@ __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c
 __real@3f000000,unk_858b8c
 __real@3f19999a,unk_858cc8
+__real@3f22f983,unk_858fb8
 __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34
+__real@3f490fdb,unk_859ab0
 __real@3f4ccccd,unk_858c98
 __real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@40490fdb,_Pi
+__real@40800000,unk_858b90
 __real@40c00000,unk_858b44
 __real@40c90fdb,_twoPi
 __real@41f00000,unk_858ca4
@@ -281,5 +308,6 @@ __real@bdcccccd,unk_858ef4
 __real@bf800000,fMinusOne
 __real@c0490fdb,_minusPi
 __real@c0a00000,unk_858fc8
+__real@c3fa0000,unk_85ab78
 __real@c47a0000,unk_859948
 __real@c61c3f9a,unk_86db14
