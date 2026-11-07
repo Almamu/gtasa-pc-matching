@@ -35,6 +35,8 @@ public:
     enum EType
     {
         EPedsChatting = 1,
+        EPedSunbathing,
+        EPedUsingAttractor,
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
