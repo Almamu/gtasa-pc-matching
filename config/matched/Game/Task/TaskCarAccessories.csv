@@ -136,6 +136,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 648ce0,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskSimpleBikeJacked@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
 648d00,src/Game/Task/TaskCarAccessories.cpp,?SetPedPosition@CTaskSimpleBikeJacked@@UAE_NPAVCPed@@@Z,matching,48,90,,,,
 648d30,src/Game/Task/TaskCarAccessories.cpp,?FinishAnimBikeHitCB@CTaskSimpleBikeJacked@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,48,90,,,,
+648d60,src/Game/Task/TaskCarAccessories.cpp,??0CTaskSimpleCarFallOut@@QAE@PAVCVehicle@@HPAVCTaskUtilityLineUpPedWithCar@@@Z,matching,112,90,842a10,32,cc,842a10
+648dd0,src/Game/Task/TaskCarAccessories.cpp,?GetTaskType@CTaskSimpleCarFallOut@@UBEHXZ,matching,16,90,,,,
+648de0,src/Game/Task/TaskCarAccessories.cpp,??1CTaskSimpleCarFallOut@@UAE@XZ,matching,96,90,842a30,32,cc,842a30
+648e40,src/Game/Task/TaskCarAccessories.cpp,?SetPedPosition@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@@Z,matching,80,90,,,,
+648e90,src/Game/Task/TaskCarAccessories.cpp,?ComputeAnimID@CTaskSimpleCarFallOut@@ABEXAAH0@Z,matching,80,90,,,,
+648ee0,src/Game/Task/TaskCarAccessories.cpp,?FinishAnimFallOutCB@CTaskSimpleCarFallOut@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,96,90,,,,
 649930,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarAlign@@UBEPAVCTask@@XZ,matching,112,90,842bf0,32,cc,842bf0
 6499a0,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarOpenDoorFromOutside@@UBEPAVCTask@@XZ,matching,112,90,842c10,32,cc,842c10
 649a10,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarOpenLockedDoorFromOutside@@UBEPAVCTask@@XZ,matching,112,90,842c30,32,cc,842c30
@@ -157,6 +163,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64a120,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskComplexCarSlowBeDraggedOut@@UBEPAVCTask@@XZ,matching,112,90,842e30,32,cc,842e30
 64a190,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskComplexCarSlowBeDraggedOutAndStandUp@@UBEPAVCTask@@XZ,matching,112,90,842e50,32,cc,842e50
 64a200,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleBikeJacked@@UBEPAVCTask@@XZ,matching,128,90,842e70,32,cc,842e70
+64a280,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarFallOut@@UBEPAVCTask@@XZ,matching,112,90,842e90,32,cc,842e90
 64abe0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarAlign@@UAEPAXI@Z,matching,32,90,,,,
 64ac00,src/Game/Task/TaskCarAccessories.cpp,?StartAnim@CTaskSimpleCarAlign@@AAEXPBVCPed@@@Z,matching,224,90,,,,
 64ace0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarOpenDoorFromOutside@@UAEPAXI@Z,matching,32,90,,,,
@@ -208,6 +215,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64c930,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAXI@Z,matching,32,90,,,,
 64c950,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleBikeJacked@@UAEPAXI@Z,matching,32,90,,,,
 64c970,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleBikeJacked@@UAE_NPAVCPed@@@Z,matching,720,90,843130,32,cc,843130
+64cc40,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarFallOut@@UAEPAXI@Z,matching,32,90,,,,
+64cc60,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,128,90,,,,
+64cce0,src/Game/Task/TaskCarAccessories.cpp,?StartAnim@CTaskSimpleCarFallOut@@AAEXPBVCPed@@@Z,matching,128,90,,,,
 64d220,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarJumpOut@@UBEPAVCTask@@XZ,matching,112,90,8431b0,32,cc,8431b0
 64d6d0,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarAlign@@UAE_NPAVCPed@@@Z,matching,64,90,,,,
 64d710,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarOpenDoorFromOutside@@UAE_NPAVCPed@@@Z,matching,464,90,,,,
@@ -222,3 +232,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64e060,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarSlowDragPedOut@@UAE_NPAVCPed@@@Z,matching,288,90,,,,
 64e180,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarSlowBeDraggedOut@@UAE_NPAVCPed@@@Z,matching,288,90,,,,
 64e2a0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskComplexCarSlowBeDraggedOut@@UAEPAXI@Z,matching,32,90,,,,
+64e2c0,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@@Z,matching,144,90,,,,

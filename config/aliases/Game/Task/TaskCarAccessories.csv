@@ -20,6 +20,7 @@ name,label
 ??_7CTaskSimpleCarAlign@@6B@,__vt__CTaskSimpleCarAlign
 ??_7CTaskSimpleCarCloseDoorFromInside@@6B@,__vt__CTaskSimpleCarCloseDoorFromInside
 ??_7CTaskSimpleCarCloseDoorFromOutside@@6B@,__vt__CTaskSimpleCarCloseDoorFromOutside
+??_7CTaskSimpleCarFallOut@@6B@,__vt__CTask_86EFD0
 ??_7CTaskSimpleCarForcePedOut@@6B@,__vt__CTask_86EE94
 ??_7CTaskSimpleCarGetIn@@6B@,__vt__CTaskSimpleCarGetIn
 ??_7CTaskSimpleCarGetOut@@6B@,__vt__CTaskSimpleCarGetOut
@@ -43,6 +44,7 @@ name,label
 ??_ECTaskSimpleCarAlign@@UAEPAXI@Z,CTaskSimpleCarAlign__scalar_dtor
 ??_ECTaskSimpleCarCloseDoorFromInside@@UAEPAXI@Z,CTaskSimpleCarCloseDoorFromInside__scalar_dtor
 ??_ECTaskSimpleCarCloseDoorFromOutside@@UAEPAXI@Z,CTaskSimpleCarCloseDoorFromOutside__scalar_dtor
+??_ECTaskSimpleCarFallOut@@UAEPAXI@Z,CTask_86EFD0__scalar_destructor
 ??_ECTaskSimpleCarForcePedOut@@UAEPAXI@Z,CTask_86EE94__scalar_destructor
 ??_ECTaskSimpleCarGetIn@@UAEPAXI@Z,CTaskSimpleCarGetIn__scalar_dtor
 ??_ECTaskSimpleCarGetOut@@UAEPAXI@Z,CTaskSimpleCarGetOut__scalar_dtor
@@ -75,6 +77,7 @@ name,label
 ?Clone@CTaskSimpleCarAlign@@UBEPAVCTask@@XZ,_ZNK19CTaskSimpleCarAlign5CloneEv
 ?Clone@CTaskSimpleCarCloseDoorFromInside@@UBEPAVCTask@@XZ,_ZNK33CTaskSimpleCarCloseDoorFromInside5CloneEv
 ?Clone@CTaskSimpleCarCloseDoorFromOutside@@UBEPAVCTask@@XZ,_ZNK34CTaskSimpleCarCloseDoorFromOutside5CloneEv
+?Clone@CTaskSimpleCarFallOut@@UBEPAVCTask@@XZ,CTask_86EFD0__clone
 ?Clone@CTaskSimpleCarForcePedOut@@UBEPAVCTask@@XZ,CTask_86EE94__clone
 ?Clone@CTaskSimpleCarGetIn@@UBEPAVCTask@@XZ,_ZNK19CTaskSimpleCarGetIn5CloneEv
 ?Clone@CTaskSimpleCarGetOut@@UBEPAVCTask@@XZ,_ZNK20CTaskSimpleCarGetOut5CloneEv
@@ -113,6 +116,7 @@ name,label
 ?GetTaskType@CTaskSimpleCarAlign@@UBEHXZ,_ZNK19CTaskSimpleCarAlign11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleCarCloseDoorFromInside@@UBEHXZ,_ZNK33CTaskSimpleCarCloseDoorFromInside11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleCarCloseDoorFromOutside@@UBEHXZ,_ZNK34CTaskSimpleCarCloseDoorFromOutside11GetTaskTypeEv
+?GetTaskType@CTaskSimpleCarFallOut@@UBEHXZ,CTask_86EFD0__getId
 ?GetTaskType@CTaskSimpleCarForcePedOut@@UBEHXZ,CTask_86EE94__getId
 ?GetTaskType@CTaskSimpleCarGetIn@@UBEHXZ,_ZNK19CTaskSimpleCarGetIn11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleCarGetOut@@UBEHXZ,_ZNK20CTaskSimpleCarGetOut11GetTaskTypeEv
@@ -143,6 +147,7 @@ name,label
 ?MakeAbortable@CTaskSimpleCarAlign@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarAlign__m18
 ?MakeAbortable@CTaskSimpleCarCloseDoorFromInside@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarCloseDoorFromInside__m18
 ?MakeAbortable@CTaskSimpleCarCloseDoorFromOutside@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarCloseDoorFromOutside__m18
+?MakeAbortable@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EFD0__m18
 ?MakeAbortable@CTaskSimpleCarForcePedOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86EE94__m18
 ?MakeAbortable@CTaskSimpleCarGetIn@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarGetIn__m18
 ?MakeAbortable@CTaskSimpleCarGetOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleCarGetOut__m18
@@ -166,6 +171,7 @@ name,label
 ?ProcessPed@CTaskSimpleCarAlign@@UAE_NPAVCPed@@@Z,CTaskSimpleCarAlign__m1C
 ?ProcessPed@CTaskSimpleCarCloseDoorFromInside@@UAE_NPAVCPed@@@Z,CTaskSimpleCarCloseDoorFromInside__m1C
 ?ProcessPed@CTaskSimpleCarCloseDoorFromOutside@@UAE_NPAVCPed@@@Z,CTaskSimpleCarCloseDoorFromOutside__m1C
+?ProcessPed@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@@Z,CTask_86EFD0__m1C
 ?ProcessPed@CTaskSimpleCarForcePedOut@@UAE_NPAVCPed@@@Z,CTask_86EE94__m1C
 ?ProcessPed@CTaskSimpleCarGetIn@@UAE_NPAVCPed@@@Z,CTaskSimpleCarGetIn__m1C
 ?ProcessPed@CTaskSimpleCarGetOut@@UAE_NPAVCPed@@@Z,CTaskSimpleCarGetOut__m1C
@@ -200,6 +206,7 @@ name,label
 ?SetPedPosition@CTaskSimpleCarAlign@@UAE_NPAVCPed@@@Z,CTaskSimpleCarAlign__m20
 ?SetPedPosition@CTaskSimpleCarCloseDoorFromInside@@UAE_NPAVCPed@@@Z,CTaskSimpleCarCloseDoorFromInside__m20
 ?SetPedPosition@CTaskSimpleCarCloseDoorFromOutside@@UAE_NPAVCPed@@@Z,CTaskSimpleCarCloseDoorFromOutside__m20
+?SetPedPosition@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@@Z,CTask_86EFD0__m20
 ?SetPedPosition@CTaskSimpleCarGetIn@@UAE_NPAVCPed@@@Z,CTaskSimpleCarGetIn__m20
 ?SetPedPosition@CTaskSimpleCarGetOut@@UAE_NPAVCPed@@@Z,CTaskSimpleCarGetOut__m20
 ?SetPedPosition@CTaskSimpleCarJumpOut@@UAE_NPAVCPed@@@Z,CTaskSimpleCarJumpOut__m20
