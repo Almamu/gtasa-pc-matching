@@ -110,6 +110,14 @@ public:
     float FindDistanceToNearestMember(CPed **ppNearestPed);
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
+    // GetGroupCreatedBy's values (the DWARF's anonymous enum, PedGroup.h:426)
+    enum
+    {
+        RANDOM_GROUP,
+        MISSION_GROUP,
+    };
+    int GetGroupCreatedBy() const { return m_iGroupCreatedBy; }
+    friend class CDecisionMakerTypes;
 };
 
 class CPedGroupPlacer

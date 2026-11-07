@@ -16,6 +16,7 @@
 #include "../Core/General.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
+#include "../Core/FileMgr.h"
 #include "../Core/LoadMonitor.h"
 #include "../Core/Pools.h"
 #include "../Core/PtrList.h"
@@ -25,6 +26,7 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
+#include "../Event/EventSources.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Renderer/2DEffect.h"
@@ -122,6 +124,35 @@ public:
         const CDecision &decision = m_decisions[index];
         return decision.HasResponse();
     }
+    CDecisionMaker() { SetDefault(); }
+    CDecisionMaker &operator=(const CDecisionMaker &src)
+    {
+        From(src);
+        return *this;
+    }
+    void SetDefault()
+    {
+        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+        {
+            m_decisions[i].SetDefault();
+        }
+    }
+private:
+    void From(const CDecisionMaker &src)
+    {
+        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+        {
+            m_decisions[i] = src.m_decisions[i];
+        }
+    }
+    void MakeDecision(const int index, const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1,
+                      const int iTaskTypeToReject2, const int iTaskTypeToReject3, const int iTaskTypeToSeek,
+                      int16 &iTask, int16 &iFacialTask) const
+    {
+        const CDecision &decision = m_decisions[index];
+        decision.MakeDecision(iEventSourceType, bInVehicle, iTaskTypeToReject1, iTaskTypeToReject2, iTaskTypeToReject3,
+                              iTaskTypeToSeek, iTask, iFacialTask);
+    }
 };
 
 class CDecisionMakerTypes
@@ -165,6 +196,8 @@ private:
     CDecisionMaker m_defaultRandomPedDecisionMaker;  // 0xc1b4
     CDecisionMaker m_defaultMissionPedDecisionMaker;  // 0xcb50
     CDecisionMaker m_defaultPlayerPedDecisionMaker;  // 0xd4ec
+    CDecisionMaker m_defaultRandomPedGroupDecisionMaker;  // 0xde88
+    CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
 public:
     void RemoveDecisionMaker(const int iDecisionMakerIndex);
     void FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType);
@@ -174,6 +207,18 @@ public:
     void LoadEventIndices();
     // public, as Init_overlay.cpp (which defines it) declares it
     void LoadEventIndices(int *pMap, const char *pName);
+    // out of line on PC (004684f0, script.cpp's chunk)
+    static CDecisionMakerTypes *GetDecisionMakerTypes();
+    // PC's has no indexToReplace: it takes the first free slot
+    int AddDecisionMaker(const CDecisionMaker &decisionMaker, const uint8 iType, const bool8 bDecisionMakerForMission);
+    int CopyDecisionMaker(const int index, const int iType, const bool8 bDecisionMakerForMission);
+    void MakeDecision(const CPed &ped, const int iEventType, const int iEventSourceType, const bool bInVehicle,
+                      const int iTaskToAvoid1, const int iTaskToAvoid2, const int iTaskToAvoid3, const int iTaskToSeek,
+                      const bool bUseInGroupDecisionMaker, int16 &iTaskType, int16 &iFacialTaskType) const;
+    int MakeDecision(const CPedGroup &pedGroup, const int iEventType, const int iEventSourceType, const bool bInVehicle,
+                     const int iTaskToAvoid1, const int iTaskToAvoid2, const int iTaskToAvoid3,
+                     const int iTaskToSeek) const;
+    int GetEventIndex(const int iEventType) const { return m_eventIndices[iEventType]; }
 };
 
 class CDecisionMakerTypesFileLoader
@@ -183,6 +228,11 @@ public:
     static char *ms_grp_DM_Names[];
     static void GetPedDMName(const int index, char *pName);
     static void GetGrpDMName(const int index, char *pName);
+    // PC's has no indexToReplace (its callers push three arguments)
+    static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const bool8 bDecisionMakerForMission);
+    static bool LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker);
+    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
+    static void ReStart();
 };
 
 const int CEntityScanner::ms_iScanPeriod = 16;
@@ -2062,6 +2112,142 @@ CEventScanner::CEventScanner()
     m_startTime = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(0, 3000);
 }
 
+void CDecisionMakerTypes::MakeDecision(const CPed &ped, const int iEventType, const int iEventSourceType,
+                                       const bool bInVehicle, const int iTaskToAvoid1, const int iTaskToAvoid2,
+                                       const int iTaskToAvoid3, const int iTaskToSeek,
+                                       const bool bUseInGroupDecisionMaker, int16 &iTaskType,
+                                       int16 &iFacialTaskType) const
+{
+    int iDecisionMakerType = bUseInGroupDecisionMaker ? ped.GetPedIntelligence()->m_iDecisionMakerTypeInGroup
+                                                      : ped.GetPedIntelligence()->GetPedDecisionMakerType();
+
+    const int index = m_eventIndices[iEventType];
+
+    iTaskType = CTaskTypes::TASK_NONE;
+    iFacialTaskType = -1;
+
+    if (iDecisionMakerType == PLAYER_DECISION_MAKER)
+    {
+        const CDecisionMaker &decisionMaker = m_defaultPlayerPedDecisionMaker;
+        decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3,
+                                   iTaskToSeek, iTaskType, iFacialTaskType);
+    }
+    else if (iDecisionMakerType == DEFAULT_DECISION_MAKER)
+    {
+        if (ped.GetCharCreatedBy() == MISSION_CHAR)
+        {
+            const CDecisionMaker &decisionMaker = m_defaultMissionPedDecisionMaker;
+            decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3,
+                                       iTaskToSeek, iTaskType, iFacialTaskType);
+        }
+        else
+        {
+            const CDecisionMaker &decisionMaker = m_defaultRandomPedDecisionMaker;
+            decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3,
+                                       iTaskToSeek, iTaskType, iFacialTaskType);
+        }
+    }
+    else
+    {
+        m_decisionMakers[iDecisionMakerType].MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1,
+                                                          iTaskToAvoid2, iTaskToAvoid3, iTaskToSeek, iTaskType,
+                                                          iFacialTaskType);
+    }
+}
+
+int CDecisionMakerTypes::MakeDecision(const CPedGroup &pedGroup, const int iEventType, const int iEventSourceType,
+                                      const bool bInVehicle, const int iTaskToAvoid1, const int iTaskToAvoid2,
+                                      const int iTaskToAvoid3, const int iTaskToSeek) const
+{
+    const int iDecisionMakerType = pedGroup.m_intelligence.GetGroupDecisionMakerType();
+    const int index = m_eventIndices[iEventType];
+
+    int16 iTask = CTaskTypes::TASK_NONE;
+    int16 iFacialTask = -1;
+
+    if (iDecisionMakerType == DEFAULT_DECISION_MAKER)
+    {
+        if (pedGroup.GetGroupCreatedBy() == CPedGroup::MISSION_GROUP)
+        {
+            const CDecisionMaker &decisionMaker = m_defaultMissionPedGroupDecisionMaker;
+            decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3,
+                                       iTaskToSeek, iTask, iFacialTask);
+        }
+        else
+        {
+            const CDecisionMaker &decisionMaker = m_defaultRandomPedGroupDecisionMaker;
+            decisionMaker.MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1, iTaskToAvoid2, iTaskToAvoid3,
+                                       iTaskToSeek, iTask, iFacialTask);
+        }
+    }
+    else
+    {
+        m_decisionMakers[iDecisionMakerType].MakeDecision(index, iEventSourceType, bInVehicle, iTaskToAvoid1,
+                                                          iTaskToAvoid2, iTaskToAvoid3, iTaskToSeek, iTask,
+                                                          iFacialTask);
+    }
+
+    return iTask;
+}
+
+int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker &decisionMaker, const uint8 iType,
+                                          const bool8 bDecisionMakerForMission)
+{
+    int iDecisionMakerID = -1;
+    int i;
+    UInt16 StartIndex;
+    UInt16 EndIndex;
+    if (bDecisionMakerForMission)
+    {
+        // the last five slots are kept for missions' decision makers
+        StartIndex = 15;
+        EndIndex = MAX_NUM_DECISION_MAKER_TYPES;
+    }
+    else
+    {
+        StartIndex = 0;
+        EndIndex = 15;
+    }
+
+    for (i = StartIndex; i < EndIndex; i++)
+    {
+        if (m_bIsActive[i] == false)
+        {
+            iDecisionMakerID = i;
+            m_bIsActive[iDecisionMakerID] = true;
+            m_types[iDecisionMakerID] = iType;
+            m_decisionMakers[iDecisionMakerID] = decisionMaker;
+            m_iNoOfDecisionMakers++;
+            break;
+        }
+    }
+
+    return iDecisionMakerID;
+}
+
+int CDecisionMakerTypes::CopyDecisionMaker(const int index, const int iType, const bool8 bDecisionMakerForMission)
+{
+    if (index == DEFAULT_DECISION_MAKER)
+    {
+        // iType: 0 a ped's decision maker, else a group's
+        if (iType == 0)
+        {
+            const CDecisionMaker &dm = m_defaultMissionPedDecisionMaker;
+            return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
+        }
+        else
+        {
+            const CDecisionMaker &dm = m_defaultMissionPedGroupDecisionMaker;
+            return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
+        }
+    }
+    else
+    {
+        const CDecisionMaker &dm = m_decisionMakers[index];
+        return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
+    }
+}
+
 const float CPedIntelligence::ms_fSenseRange = 15.0f;
 const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
 const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
@@ -2120,4 +2306,99 @@ void CPedIntelligence::operator delete(void *pVoid)
 void CPedIntelligence::operator delete(void *pVoid, int32 index)
 {
     CPools::GetPedIntelligencePool().Delete((CPedIntelligence *)pVoid);
+}
+
+// PC's tests the file for being positive, and returns early when it isn't
+bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker)
+{
+    char line[512];
+
+    CFileMgr::SetDir("data\\decision\\allowed\\");
+    const int32 fileID = CFileMgr::OpenFile(pFileName, "r");
+    CFileMgr::SetDir("");
+
+    // The file's probability columns per event source, and its facial columns
+    const int iFriend = CEventSource::EVENT_SOURCE_FRIEND;
+    const int iThreat = CEventSource::EVENT_SOURCE_THREAT;
+    const int iPlayer = CEventSource::EVENT_SOURCE_PLAYER;
+    const int iOther = CEventSource::EVENT_SOURCE_UNDEFINED;
+
+    const int iPanic = CTaskSimpleFacial::FACIAL_SURPRISEPANIC;
+    const int iSurprise = CTaskSimpleFacial::FACIAL_SURPRISEMILD;
+    const int iCuriosity = CTaskSimpleFacial::FACIAL_CURIOSITY;
+    const int iAnger = CTaskSimpleFacial::FACIAL_ANGER;
+    const int iHappy = CTaskSimpleFacial::FACIAL_HAPPINESS;
+    const int iSad = CTaskSimpleFacial::FACIAL_SADNESS;
+
+    if (fileID <= 0)
+        return false;
+
+    // skip the header line
+    CFileMgr::ReadLine(fileID, line, 512);
+    while (CFileMgr::ReadLine(fileID, line, 512))
+    {
+        int iEventType;
+        int iNumChoices;
+        int tasks[CDecision::MAX_NUM_CHOICES];
+        float probs[CDecision::MAX_NUM_CHOICES][CEventSource::MAX_NUM_EVENT_SOURCES];
+        int bools[CDecision::MAX_NUM_CHOICES][2];
+        float facialProbs[CDecision::MAX_NUM_CHOICES][CTaskSimpleFacial::MAX_NUM_EMOTIONS];
+
+        sscanf(
+            line,
+            "%d, %d, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, "
+            "%f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, "
+            "%f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, "
+            "%f, %f, %f, %f, %f \n",
+            &iEventType, &iNumChoices, &tasks[0], &probs[0][iFriend], &probs[0][iThreat], &probs[0][iPlayer],
+            &probs[0][iOther], &bools[0][1], &bools[0][0], &facialProbs[0][iPanic], &facialProbs[0][iSurprise],
+            &facialProbs[0][iCuriosity], &facialProbs[0][iAnger], &facialProbs[0][iHappy], &facialProbs[0][iSad],
+            &tasks[1], &probs[1][iFriend], &probs[1][iThreat], &probs[1][iPlayer], &probs[1][iOther], &bools[1][1],
+            &bools[1][0], &facialProbs[1][iPanic], &facialProbs[1][iSurprise], &facialProbs[1][iCuriosity],
+            &facialProbs[1][iAnger], &facialProbs[1][iHappy], &facialProbs[1][iSad], &tasks[2], &probs[2][iFriend],
+            &probs[2][iThreat], &probs[2][iPlayer], &probs[2][iOther], &bools[2][1], &bools[2][0],
+            &facialProbs[2][iPanic], &facialProbs[2][iSurprise], &facialProbs[2][iCuriosity],
+            &facialProbs[2][iAnger], &facialProbs[2][iHappy], &facialProbs[2][iSad], &tasks[3], &probs[3][iFriend],
+            &probs[3][iThreat], &probs[3][iPlayer], &probs[3][iOther], &bools[3][1], &bools[3][0],
+            &facialProbs[3][iPanic], &facialProbs[3][iSurprise], &facialProbs[3][iCuriosity],
+            &facialProbs[3][iAnger], &facialProbs[3][iHappy], &facialProbs[3][iSad], &tasks[4], &probs[4][iFriend],
+            &probs[4][iThreat], &probs[4][iPlayer], &probs[4][iOther], &bools[4][1], &bools[4][0],
+            &facialProbs[4][iPanic], &facialProbs[4][iSurprise], &facialProbs[4][iCuriosity],
+            &facialProbs[4][iAnger], &facialProbs[4][iHappy], &facialProbs[4][iSad], &tasks[5], &probs[5][iFriend],
+            &probs[5][iThreat], &probs[5][iPlayer], &probs[5][iOther], &bools[5][1], &bools[5][0],
+            &facialProbs[5][iPanic], &facialProbs[5][iSurprise], &facialProbs[5][iCuriosity],
+            &facialProbs[5][iAnger], &facialProbs[5][iHappy], &facialProbs[5][iSad]);
+
+        CDecision decision;
+        decision.Set(tasks, probs, bools, facialProbs);
+
+        decisionMaker.AddDecision(CDecisionMakerTypes::GetDecisionMakerTypes()->GetEventIndex(iEventType),
+                                  decision);
+    }
+
+    CFileMgr::CloseFile(fileID);
+    return true;
+}
+
+void CDecisionMakerTypesFileLoader::UnloadDecisionMaker(const int iDecisionMakerIndex)
+{
+    CDecisionMakerTypes::GetDecisionMakerTypes()->RemoveDecisionMaker(iDecisionMakerIndex);
+}
+
+void CDecisionMakerTypesFileLoader::ReStart()
+{
+    // the script-loaded decision makers
+    for (int8 i = CDecisionMakerTypes::DECISION_MAKER_MISSION0; i < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES;
+         i++)
+    {
+        UnloadDecisionMaker(i);
+    }
+}
+
+int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, const uint8 iType,
+                                                     const bool8 bDecisionMakerForMission)
+{
+    CDecisionMaker d;
+    LoadDecisionMaker(pFileName, d);
+    return CDecisionMakerTypes::GetDecisionMakerTypes()->AddDecisionMaker(d, iType, bDecisionMakerForMission);
 }

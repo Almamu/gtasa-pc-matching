@@ -530,4 +530,5 @@ public:
     static void *operator new(size_t nSize, int32 index);
     static void operator delete(void *pVoid);
     static void operator delete(void *pVoid, int32 index);
+    friend class CDecisionMakerTypes;
 };
