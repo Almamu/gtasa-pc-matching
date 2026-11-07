@@ -8,4 +8,5 @@ class CPlayerPed : public CPed
 public:
     void ResetSprintEnergy();
     void SetWantedLevel(Int32 NewLevel);
+    void SetWantedLevelNoDrop(Int32 NewLevel);
 };
