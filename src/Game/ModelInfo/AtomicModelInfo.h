@@ -7,6 +7,8 @@
 #define MI_IS_UPGRADE 0x8000
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
+#define MI_ATOMIC_CODEGLASS 4
+#define MI_ATOMIC_ARTISTGLASS 5
 #define MI_ATOMIC_TAG 6
 
 class CAtomicModelInfo : public CBaseModelInfo
@@ -22,6 +24,14 @@ public:
     virtual int32 GetRwModelType() { return rpATOMIC; }
     virtual void SetAtomic(RpAtomic *pAtomic);
     RpAtomic *GetAtomicFromDistance(float dist);
+    uint32 GetIsCodeGlass() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CODEGLASS << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetIsArtistGlass() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsUpgrade() const { return (m_flags & MI_IS_UPGRADE) != 0; }
     void SetupVehicleUpgradeFlags(const char *pName);

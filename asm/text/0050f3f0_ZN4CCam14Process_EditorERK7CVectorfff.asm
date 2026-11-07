@@ -13,7 +13,7 @@ extern _ZN6CWorld7PlayersE:byte
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
 extern _ZN7CVector9NormaliseEv:near
 extern _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshhhfbfP15CRealTimeShadowb:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern aCamx0_3fCamy0_:byte
 extern aFrontx0_3fFron:byte
 extern aLookat0_3fLook:byte
@@ -392,7 +392,7 @@ je short loc_50f8b2
 push 0
 push 0
 push 03F800000h
-mov eax, dword ptr ds:[_texShadExp]
+mov eax, dword ptr ds:[gpShadowExplosionTex]
 push 0
 push 0447A0000h
 push 080h

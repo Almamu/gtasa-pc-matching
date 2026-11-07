@@ -9,7 +9,7 @@ extern _ZN8CCoronas14RegisterCoronaEjP7CEntityhhhhRK7CVectorffhhhhhfbfbfbb:near
 extern _ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern __ftol2:near
-extern _texShadExp:byte
+extern gpShadowExplosionTex:byte
 extern fOne:byte
 extern sniperZoomValue:byte
 extern unk_858b8c:byte
@@ -117,7 +117,7 @@ push 03F800000h
 push 040800000h
 xor ebx, ebx
 mov bl, al
-mov eax, dword ptr ds:[_texShadExp]
+mov eax, dword ptr ds:[gpShadowExplosionTex]
 lea edx, [esp + 024h]
 push ebx
 push ebx

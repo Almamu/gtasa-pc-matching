@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 enum FxQuality_e
 {
@@ -14,6 +15,7 @@ enum FxQuality_e
 class Fx_c
 {
 public:
+    void AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num);
     FxQuality_e GetFxQuality();
 };
 

@@ -6,6 +6,7 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+class CColModel;
 class CPhysical;
 class CRect;
 class CReference;
@@ -106,6 +107,10 @@ public:
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
     bool GetIsTypeVehicle() const { return m_info.nType == 2; }  // ENTITY_TYPE_VEHICLE
+    bool GetIsTypeObject() const { return m_info.nType == 4; }  // ENTITY_TYPE_OBJECT
+    bool GetIsTypeDummy() const { return m_info.nType == 5; }  // ENTITY_TYPE_DUMMY
+    uint16 GetScanCode() const { return m_nScanCode; }
+    void SetScanCode(uint16 code) { m_nScanCode = code; }
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
@@ -146,10 +151,12 @@ public:
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void UpdateRpHAnim();
+    CColModel &GetColModel();
     void RegisterReference(CEntity **ppAddress);
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
