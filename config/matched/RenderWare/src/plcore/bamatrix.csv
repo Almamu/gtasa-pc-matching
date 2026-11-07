@@ -1,4 +1,12 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7f12c0,src/RenderWare/src/plcore/bamatrix.c,__rwMatrixSetMultFn,matching,48,90,,,,
+7f1430,src/RenderWare/src/plcore/bamatrix.c,__rwMatrixSetOptimizations,matching,32,90,,,,
+7f1660,src/RenderWare/src/plcore/bamatrix.c,__rwMatrixClose,matching,64,90,,,,
+7f16a0,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixSetFreeListCreateParams,matching,32,90,,,,
+7f16c0,src/RenderWare/src/plcore/bamatrix.c,__rwMatrixOpen,matching,192,90,,,,
+7f1780,src/RenderWare/src/plcore/bamatrix.c,_RwEngineGetMatrixTolerances,matching,48,90,,,,
+7f17b0,src/RenderWare/src/plcore/bamatrix.c,_RwEngineSetMatrixTolerances,matching,48,90,,,,
+7f17e0,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixOptimize,matching,192,90,,,,
 7f18a0,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixUpdate,matching,16,90,,,,
 7f18b0,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixMultiply,matching,112,90,,,,
 7f1d00,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixRotateOneMinusCosineSine,nonmatching,720,5e,,,,

@@ -4,9 +4,11 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 public _max
+public _ZN6CMaths3MinEff
 public loc_404344
 .text segment byte public use32 'CODE'
 _max:
+_ZN6CMaths3MinEff:
 fld dword ptr [esp + 4]
 fcomp dword ptr [esp + 8]
 fnstsw ax

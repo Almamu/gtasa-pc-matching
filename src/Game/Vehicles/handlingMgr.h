@@ -264,6 +264,11 @@ enum VehHandlingFlags
     HF_LAST_AVAILABLE_FLAG = -2147483648,
 };
 
+enum VehModelFlags
+{
+    MF_IS_BIG = 8,
+};
+
 // Sizes and offsets checked against the PC code: 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8.
 // Its implicit constructor (cTransmission's) and those of tFlyingHandlingData and tBoatHandlingData (their CVectors') have
 // out-of-line copies from handlingMgr.cpp, at 6f4fa0, 6f4fb0 and 6f4fc0
@@ -293,7 +298,25 @@ struct tHandlingData
     float fSuspensionBias;
     float fSuspensionAntiDive;
     float fCollisionDamageMultiplier;
-    uint32 mFlags;
+    // a bit is tested through a bool here (CCarEnterExit::ComputeTargetDoorToExit's shr), where Android has a plain
+    // word; these go by Android's VehModelFlags
+    union
+    {
+        uint32 mFlags;
+        struct
+        {
+            uint32 bIsVan : 1;
+            uint32 bIsBus : 1;
+            uint32 bIsLow : 1;
+            uint32 bIsBig : 1;
+            uint32 bReverseBonnet : 1;
+            uint32 bHangingBoot : 1;
+            uint32 bTailgateBoot : 1;
+            uint32 bNoswingBoot : 1;
+            uint32 bNoDoors : 1;
+            uint32 bTandemSeating : 1;
+        };
+    };
     uint32 hFlags;
     float fSeatOffsetDist;
     uint32 nMonetaryValue;

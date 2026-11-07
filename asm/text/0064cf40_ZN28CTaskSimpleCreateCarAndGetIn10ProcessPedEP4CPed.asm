@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern CCamera__IsSphereVisible:near
 extern TheCamera:byte
 extern ThePaths:byte
@@ -180,7 +180,7 @@ call near ptr _ZN21CTaskSimpleStandStillC2Eibbf
 push edi
 lea ecx, [esp + 044h]
 mov dword ptr [esp + 06Ch], ebx
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 mov eax, dword ptr [esi + 014h]
 lea edx, [eax + eax*4]
 cmp byte ptr [edx*4 + unk_8e4cd0], 1

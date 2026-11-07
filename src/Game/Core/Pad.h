@@ -133,13 +133,32 @@ public:
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     static CPad *GetPad(int32 nPadNumber);
+    // PC's take no arguments, where Android's take two to four
+    Int16 GetCarGunLeftRight();
+    Int16 GetCarGunUpDown();
+    Int16 GetCarGunFired();
+    int16 GetPedWalkLeftRight();
+    int16 GetPedWalkUpDown();
+    // PC's takes an argument (Android's takes none); what it does isn't known yet
+    Int8 MeleeAttackJustDown(bool b = false);
     static void Initialise();
     static void UpdatePads();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
+    void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
+    void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
+    bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
+    bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
+    bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
+    bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
+    bool GetAnaloguePadUp();
+    bool GetAnaloguePadDown();
+    bool GetAnaloguePadLeft();
+    bool GetAnaloguePadRight();
     bool8 GetLeftMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bLeftButton && !OldMouseControllerState.m_bLeftButton;

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern FindCullZoneForPoint:near
 extern SetBigScreenCameraMatrix:near
 extern TheCamera:byte
@@ -151,7 +151,7 @@ fmul dword ptr ds:[unk_858c84]
 fstp dword ptr [esp + 020h]
 fstp dword ptr [esp + 024h]
 fstp dword ptr [esp + 028h]
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 jne short loc_726f5e
 cmp byte ptr ds:[unk_b6f998], bl
@@ -161,7 +161,7 @@ push 041000000h
 lea edx, [esp + 01Ch]
 push edx
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 db 03Ah,0C3h ; cmp al, bl
 je short loc_726f63
 loc_726f5e:

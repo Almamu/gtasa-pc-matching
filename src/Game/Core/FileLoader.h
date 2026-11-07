@@ -1,15 +1,65 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <rwcore.h>
+#include <rpworld.h>
 #include "dma.h"
 
+class CEntity;
+
+class CFileObjectInstance
+{
+public:
+    float posx;
+    float posy;
+    float posz;
+    float quatx;
+    float quaty;
+    float quatz;
+    float quatw;
+    int32 instanceIndex;
+    int32 areaCodeAndFlags;
+    int32 lodIndex;
+};
+
+class CFileCarGenerator
+{
+public:
+    float m_x;
+    float m_y;
+    float m_z;
+    float m_r;
+    int32 m_modelID;
+    int32 m_col1;
+    int32 m_col2;
+    int32 m_flagVal;
+    int32 m_alarmChance;
+    int32 m_lockedChance;
+    int32 m_minDelay;
+    int32 m_maxDelay;
+};
+
+class CBoundingBox;
 class CColModel;
 
 class CFileLoader
 {
 public:
-    static char *LoadLine(int32 fid);
+    static bool LoadAtomicFile(RwStream *pStream, uint32 index);
+    static bool LoadClumpFile(RwStream *pStream, uint32 index);
+    static bool StartLoadClumpFile(RwStream *pStream, uint32 index);
+    static bool FinishLoadClumpFile(RwStream *pStream, uint32 index);
+    static bool LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level);
     static void LoadCollisionModel(uint8 *pBuffer, CColModel &colModel, const char *pModelName);
     static void LoadCollisionModelVer2(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
     static void LoadCollisionModelVer3(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
+    static void LoadCollisionModelVer4(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
+    static char *LoadLine(int32 fid);
+private:
+    static RpAtomic *SetRelatedModelInfoCB(RpAtomic *pAtomic, void *data);
+    static void LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox);
+public:
+    static CEntity *LoadObjectInstance(const char *pLine);
+    static CEntity *LoadObjectInstance(CFileObjectInstance *pObject, const char *pName);
+    static void LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level);
 };

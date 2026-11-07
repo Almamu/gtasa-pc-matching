@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z:near
+extern _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:near
 extern CRect__includePoint:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 public _ZNK7CEntity12GetBoundRectEv
@@ -38,7 +38,7 @@ mov dword ptr [esp + 030h], 049742400h
 mov dword ptr [esp + 03Ch], 049742400h
 mov dword ptr [esp + 038h], 0C9742400h
 mov dword ptr [esp + 034h], 0C9742400h
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov ecx, dword ptr [esp + 8]
 mov edx, dword ptr [esp + 4]
 push ecx
@@ -50,7 +50,7 @@ push eax
 lea ecx, [esp + 8]
 push ecx
 mov ecx, esi
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov edx, dword ptr [esp + 8]
 mov eax, dword ptr [esp + 4]
 push edx
@@ -66,7 +66,7 @@ lea eax, [esp + 8]
 mov dword ptr [esp + 014h], ecx
 push eax
 mov ecx, esi
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov ecx, dword ptr [esp + 8]
 mov edx, dword ptr [esp + 4]
 push ecx
@@ -78,7 +78,7 @@ push eax
 lea ecx, [esp + 8]
 push ecx
 mov ecx, esi
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov edx, dword ptr [esp + 8]
 mov eax, dword ptr [esp + 4]
 push edx

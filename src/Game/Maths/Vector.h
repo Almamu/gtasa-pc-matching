@@ -3,6 +3,8 @@
 #include <rwplcore.h>
 #include "Maths.h"
 
+class CMatrix;
+
 class CVector : public RwV3d
 {
 public:
@@ -19,6 +21,9 @@ public:
     }
 
     void Normalise();
+    void FromMultiply(const CMatrix &m, const CVector &v);
+    float NormaliseAndMag();
+    void FromMultiply3X3(const class CMatrix &m, const CVector &v);
 
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
@@ -66,6 +71,12 @@ public:
         y = a.y - b.y;
         z = a.z - b.z;
     }
+    void FromMultiply(const CVector &a, const float f)
+    {
+        x = a.x * f;
+        y = a.y * f;
+        z = a.z * f;
+    }
 };
 
 inline float DotProduct(const CVector &v1, const CVector &v2)
@@ -76,6 +87,11 @@ inline float DotProduct(const CVector &v1, const CVector &v2)
 inline bool operator==(const CVector &v1, const CVector &v2)
 {
     return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
+}
+
+inline bool operator!=(const CVector &v1, const CVector &v2)
+{
+    return v1.x != v2.x || v1.y != v2.y || v1.z != v2.z;
 }
 
 inline CVector operator+(const CVector &v1, const CVector &v2)

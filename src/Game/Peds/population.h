@@ -1,7 +1,12 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "PedType.h"
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
+
+class CPed;
+class CVector;
 
 class CPopulation
 {
@@ -17,10 +22,15 @@ public:
     static Int32 ms_nNumCop;
     static Int32 ms_nNumCivMale;
     static Int32 ms_nNumCivFemale;
+    static Int32 NumberOfPedsInUseInterior;
     static bool bInPoliceStation;
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
+    static CPed *AddPed(ePedType PedType, UInt32 PedModelIndex, const CVector &CreationCoors, bool bGiveWeapon);
+    static void RemovePed(CPed *pPed);
+    static void CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientation);
+    static void PopulateInterior(Int32 NumPeds, CVector Coors);
     static Int32 ChoosePolicePedOccupation();
     static Int32 ChooseGangOccupation(Int32 gang);
     static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
