@@ -8,7 +8,8 @@
 /* What the D3D9 driver's device code (the SDK's driver/d3d9/d3d9device.c) shares with the rest of the driver. Only what's
    been used so far is here, at the offsets the asm uses */
 
-/* What the driver keeps of the adapter it runs on (0x214 bytes before the label colorDepth, c9bce0) */
+/* What the driver keeps of the adapter it runs on (unk_c9bce0; the label colorDepth is its field at 0x214, after a
+   0x200-byte name, a count and a 16-byte display mode) */
 typedef struct _rwD3D9AdapterInformation _rwD3D9AdapterInformation;
 
 struct _rwD3D9AdapterInformation

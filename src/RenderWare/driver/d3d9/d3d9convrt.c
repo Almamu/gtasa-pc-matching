@@ -4,7 +4,11 @@
 
 /* The D3D9 driver's pixel, image and raster conversions (the SDK's driver/d3d9/d3d9convrt.obj in rwcore.lib, stamped 48
    build 9044, which has the game's bytes). Android's driver is OpenGL, so only RenderWare's names carry over: the names
-   here are the SDK object's symbols, and the bodies come from the asm */
+   here are the SDK object's symbols, and the bodies come from the asm.
+
+   Some drafts aren't in #ifdef NONMATCHING: the matching build only keeps a static that something compiled refers to,
+   so the draft converters stay compiled for D3D9SelectConvertFn and D3D9Image32GetFromD3D9Raster, which refer to them.
+   What's compiled but not accepted isn't linked: the asm's copy is still the one that's used */
 
 /* RenderWare's release RWERROR, with the core's plugin ID as PC's core sets it */
 #define RWERROR(ecode) \
@@ -22,8 +26,10 @@
 typedef void (*D3D9ConvToRGBAFn)(RwRGBA *rgbOut, RwUInt32 pixIn);
 typedef RwUInt32 (*D3D9ConvFromRGBAFn)(const RwRGBA *rgbIn);
 
+#ifdef NONMATCHING
 static void D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster);
-static void D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster);
+#endif
+void D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster); /* FAKEMATCH (#457): static in the SDK */
 static RwUInt32 D3D9ConvR8G8B8A8ToR5G5B5(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToR5G6B5(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToA1R5G5B5(const RwRGBA *rgbIn);
@@ -39,9 +45,13 @@ static RwUInt32 D3D9ConvR8G8B8A8ToV8U8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToL8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToA8L8(const RwRGBA *rgbIn);
 static RwUInt32 D3D9ConvR8G8B8A8ToL16(const RwRGBA *rgbIn);
+#ifdef NONMATCHING
 static void D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image);
 static void D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image);
-static D3D9ConvFromRGBAFn D3D9SelectConvertFn(D3DFORMAT format);
+#endif
+/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives a
+   static that's only called a register of its own */
+D3D9ConvFromRGBAFn D3D9SelectConvertFn(D3DFORMAT format);
 
 RwInt32
 _rwD3D9FindMSB(RwInt32 num)
@@ -98,6 +108,9 @@ _rwD3D9CheckRasterSize(RwInt32 *width, RwInt32 *height, RwUInt32 rasterFlags)
     }
 }
 
+#ifdef NONMATCHING
+/* The original (48 build 9044) saves esi on entry for the LUM8 case and jumps from 555 into 1555's tail; cl saves no
+   esi and lays the cases out with other registers */
 RwBool
 _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
 {
@@ -121,7 +134,8 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
     }
 
     case rwRASTERFORMAT1555:
-        *pixel = (((col->alpha & 0x80) << 8) | ((col->red & 0xf8) << 7) | ((col->green & 0xf8) << 2) | (col->blue >> 3));
+        *pixel = (((col->alpha & 0x80) << 8) | ((col->red & 0xf8) << 7) | ((col->green & 0xf8) << 2) |
+                  (col->blue >> 3));
         break;
 
     case rwRASTERFORMAT555:
@@ -155,7 +169,11 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* cl makes 1555's alpha branchless (neg, sbb) where the original tests ah and branches, and merges 555's and 1555's
+   identical tails, which the original keeps apart */
 RwBool
 _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 {
@@ -248,7 +266,11 @@ _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* The original keeps TRUE in edi for the lock flags and the result and pushes ebx and edi only once past the compressed
+   check (9044's late saves); cl keeps the flags in other registers */
 RwBool
 _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
 {
@@ -339,7 +361,12 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
 
     return TRUE;
 }
+#endif
 
+#ifdef NONMATCHING
+/* The original saves all four registers first and has one call of D3D9Image32GetFromD3D9Raster, which the default
+   format and the 32-bit formats' default both go to; cl keeps the two calls apart, saves only esi before the first and
+   swaps eax and ecx in the loops (made external, it's no closer) */
 static void
 D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
 {
@@ -559,6 +586,7 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
         break;
     }
 }
+#endif
 
 /* From a pixel of each format to RwRGBA */
 
@@ -589,6 +617,8 @@ D3D9ConvL6V5U5ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
     rgbOut->alpha = 0xff;
 }
 
+/* cl makes the alpha branchless (and, neg, sbb) where the original tests ah and branches; the sign test, (x >> 15) & 1
+   and == 0x8000 forms all came out branchless or longer */
 static void
 D3D9ConvA1R5G5B5ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
 {
@@ -745,7 +775,9 @@ D3D9ConvL16ToR8G8B8A8(RwRGBA *rgbOut, RwUInt32 pixIn)
     rgbOut->alpha = 0xff;
 }
 
-static void
+/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
+   a static that's only called registers of its own (the raster in ebx) */
+void
 D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
 {
     D3D9ConvToRGBAFn convFn = NULL;
@@ -753,17 +785,11 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
 
     switch (RASTEREXTFROMRASTER(raster->parent)->d3dFormat)
     {
-    case D3DFMT_A8R8G8B8:
-        convFn = D3D9ConvA8R8G8B8ToR8G8B8A8;
-        break;
-    case D3DFMT_X8R8G8B8:
-        convFn = D3D9ConvX8R8G8B8ToR8G8B8A8;
+    case D3DFMT_X1R5G5B5:
+        convFn = D3D9ConvR5G5B5ToR8G8B8A8;
         break;
     case D3DFMT_R5G6B5:
         convFn = D3D9ConvR5G6B5ToR8G8B8A8;
-        break;
-    case D3DFMT_X1R5G5B5:
-        convFn = D3D9ConvR5G5B5ToR8G8B8A8;
         break;
     case D3DFMT_A1R5G5B5:
         convFn = D3D9ConvA1R5G5B5ToR8G8B8A8;
@@ -771,17 +797,42 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
     case D3DFMT_A4R4G4B4:
         convFn = D3D9ConvA4R4G4B4ToR8G8B8A8;
         break;
-    case D3DFMT_R3G3B2:
-        convFn = D3D9ConvR3G3B2ToR8G8B8A8;
+    case D3DFMT_L8:
+        convFn = D3D9ConvL8ToR8G8B8A8;
         break;
     case D3DFMT_A8:
         convFn = D3D9ConvA8ToR8G8B8A8;
         break;
+    case D3DFMT_X8R8G8B8:
+        convFn = D3D9ConvX8R8G8B8ToR8G8B8A8;
+        break;
+
+    case D3DFMT_A8R8G8B8:
+        convFn = D3D9ConvA8R8G8B8ToR8G8B8A8;
+        break;
     case D3DFMT_A8R3G3B2:
         convFn = D3D9ConvA8R3G3B2ToR8G8B8A8;
         break;
+    case D3DFMT_R3G3B2:
+        convFn = D3D9ConvR3G3B2ToR8G8B8A8;
+        break;
     case D3DFMT_X4R4G4B4:
         convFn = D3D9ConvX4R4G4B4ToR8G8B8A8;
+        break;
+    case D3DFMT_A4L4:
+        convFn = D3D9ConvA4L4ToR8G8B8A8;
+        break;
+    case D3DFMT_A8L8:
+        convFn = D3D9ConvA8L8ToR8G8B8A8;
+        break;
+    case D3DFMT_L16:
+        convFn = D3D9ConvL16ToR8G8B8A8;
+        break;    case D3DFMT_V8U8:
+    case D3DFMT_CxV8U8:
+        convFn = D3D9ConvV8U8ToR8G8B8A8;
+        break;
+    case D3DFMT_L6V5U5:
+        convFn = D3D9ConvL6V5U5ToR8G8B8A8;
         break;
     case D3DFMT_A8B8G8R8:
     case D3DFMT_Q8W8V8U8:
@@ -791,25 +842,7 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
     case D3DFMT_X8L8V8U8:
         convFn = D3D9ConvX8B8G8R8ToR8G8B8A8;
         break;
-    case D3DFMT_L8:
-        convFn = D3D9ConvL8ToR8G8B8A8;
-        break;
-    case D3DFMT_A8L8:
-        convFn = D3D9ConvA8L8ToR8G8B8A8;
-        break;
-    case D3DFMT_A4L4:
-        convFn = D3D9ConvA4L4ToR8G8B8A8;
-        break;
-    case D3DFMT_V8U8:
-    case D3DFMT_CxV8U8:
-        convFn = D3D9ConvV8U8ToR8G8B8A8;
-        break;
-    case D3DFMT_L6V5U5:
-        convFn = D3D9ConvL6V5U5ToR8G8B8A8;
-        break;
-    case D3DFMT_L16:
-        convFn = D3D9ConvL16ToR8G8B8A8;
-        break;
+
     }
 
     switch (raster->depth)
@@ -847,7 +880,6 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
         }
         break;
 
-    case 24:
     case 32:
         for (y = 0; y < raster->height; y++)
         {
@@ -870,6 +902,9 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
     }
 }
 
+#ifdef NONMATCHING
+/* The original's compiler threads the alpha search's break straight to the 8-bit alpha result and knows alphaBits < 8
+   when the rows run out; cl tests alphaBits again after the loops */
 RwInt32
 _rwD3D9ImageFindFormat(RwImage *image)
 {
@@ -994,7 +1029,11 @@ _rwD3D9ImageFindFormat(RwImage *image)
         }
     }
 }
+#endif
 
+#ifdef NONMATCHING
+/* Register allocation: the original keeps the raster in ebx and the type in edi, cl the other way round, whatever order
+   type is computed in */
 RwBool
 _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
 {
@@ -1014,10 +1053,6 @@ _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
         format = _rwD3D9ImageFindFormat(image);
         return _rwD3D9CheckRasterFormat(raster, (flags & ~(rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) | format);
 
-    case rwRASTERTYPEZBUFFER:
-    case rwRASTERTYPECAMERA:
-        return _rwD3D9CheckRasterFormat(raster, flags);
-
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE:
         _rwD3D9CheckRasterSize(&raster->width, &raster->height, flags);
@@ -1025,12 +1060,20 @@ _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
         return _rwD3D9CheckRasterFormat(raster,
                                         type | format | (flags & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)));
 
+    case rwRASTERTYPEZBUFFER:
+    case rwRASTERTYPECAMERA:
+        return _rwD3D9CheckRasterFormat(raster, flags);
+
     default:
         RWERROR((E_RW_INVRASTERFORMAT));
         return FALSE;
     }
 }
+#endif
 
+#ifdef NONMATCHING
+/* The original inlines the 16-bit converters with 9044's registers and keeps the result of the lock tests in other
+   slots; cl's frame and registers differ throughout */
 RwBool
 _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 {
@@ -1259,25 +1302,21 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 
     return TRUE;
 }
+#endif
 
-static D3D9ConvFromRGBAFn
+/* FAKEMATCH (#457): external, see its declaration */
+D3D9ConvFromRGBAFn
 D3D9SelectConvertFn(D3DFORMAT format)
 {
     D3D9ConvFromRGBAFn convFn = NULL;
 
     switch (format)
     {
-    case D3DFMT_A8R8G8B8:
-        convFn = D3D9ConvR8G8B8A8ToA8R8G8B8;
-        break;
-    case D3DFMT_X8R8G8B8:
-        convFn = D3D9ConvR8G8B8A8ToX8R8G8B8;
+    case D3DFMT_X1R5G5B5:
+        convFn = D3D9ConvR8G8B8A8ToR5G5B5;
         break;
     case D3DFMT_R5G6B5:
         convFn = D3D9ConvR8G8B8A8ToR5G6B5;
-        break;
-    case D3DFMT_X1R5G5B5:
-        convFn = D3D9ConvR8G8B8A8ToR5G5B5;
         break;
     case D3DFMT_A1R5G5B5:
         convFn = D3D9ConvR8G8B8A8ToA1R5G5B5;
@@ -1288,8 +1327,30 @@ D3D9SelectConvertFn(D3DFORMAT format)
     case D3DFMT_A8R3G3B2:
         convFn = D3D9ConvR8G8B8A8ToA8R3G3B2;
         break;
+    case D3DFMT_L8:
+        convFn = D3D9ConvR8G8B8A8ToL8;
+        break;
+    case D3DFMT_X8R8G8B8:
+        convFn = D3D9ConvR8G8B8A8ToX8R8G8B8;
+        break;
+
+    case D3DFMT_A8R8G8B8:
+        convFn = D3D9ConvR8G8B8A8ToA8R8G8B8;
+        break;
     case D3DFMT_X4R4G4B4:
         convFn = D3D9ConvR8G8B8A8ToR4G4B4;
+        break;
+    case D3DFMT_A8L8:
+        convFn = D3D9ConvR8G8B8A8ToA8L8;
+        break;
+    case D3DFMT_L16:
+        convFn = D3D9ConvR8G8B8A8ToL16;
+        break;    case D3DFMT_V8U8:
+    case D3DFMT_CxV8U8:
+        convFn = D3D9ConvR8G8B8A8ToV8U8;
+        break;
+    case D3DFMT_L6V5U5:
+        convFn = D3D9ConvR8G8B8A8ToL6V5U5;
         break;
     case D3DFMT_A8B8G8R8:
     case D3DFMT_Q8W8V8U8:
@@ -1299,22 +1360,7 @@ D3D9SelectConvertFn(D3DFORMAT format)
     case D3DFMT_X8L8V8U8:
         convFn = D3D9ConvR8G8B8A8ToX8B8G8R8;
         break;
-    case D3DFMT_L8:
-        convFn = D3D9ConvR8G8B8A8ToL8;
-        break;
-    case D3DFMT_A8L8:
-        convFn = D3D9ConvR8G8B8A8ToA8L8;
-        break;
-    case D3DFMT_V8U8:
-    case D3DFMT_CxV8U8:
-        convFn = D3D9ConvR8G8B8A8ToV8U8;
-        break;
-    case D3DFMT_L6V5U5:
-        convFn = D3D9ConvR8G8B8A8ToL6V5U5;
-        break;
-    case D3DFMT_L16:
-        convFn = D3D9ConvR8G8B8A8ToL16;
-        break;
+
     }
 
     return convFn;
@@ -1341,18 +1387,22 @@ D3D9ConvR8G8B8A8ToA1R5G5B5(const RwRGBA *rgbIn)
            (rgbIn->blue >> 3);
 }
 
+/* The original holds rgbIn in esi (pushing it) where cl uses ecx and no save */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA4R4G4B4(const RwRGBA *rgbIn)
 {
     return (((rgbIn->alpha & 0xf0) << 8) | ((rgbIn->red & 0xf0) << 4) | (rgbIn->green & 0xf0)) | (rgbIn->blue >> 4);
 }
 
+/* cl ORs red in before alpha whatever order the source gives; the original loads alpha into dh first */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8R3G3B2(const RwRGBA *rgbIn)
 {
     return (rgbIn->red & 0xe0) | (rgbIn->alpha << 8) | ((rgbIn->green & 0xe0) >> 3) | (rgbIn->blue >> 6);
 }
 
+/* The original ORs 0xf00 into red before the shift (or ah, 0xf); cl folds the constant in last, whatever order the
+   source gives */
 static RwUInt32
 D3D9ConvR8G8B8A8ToR4G4B4(const RwRGBA *rgbIn)
 {
@@ -1395,24 +1445,30 @@ D3D9ConvR8G8B8A8ToV8U8(const RwRGBA *rgbIn)
     return (rgbIn->green << 8) | rgbIn->red;
 }
 
+/* The original holds rgbIn in esi (pushing it) where cl uses ecx */
 static RwUInt32
 D3D9ConvR8G8B8A8ToL8(const RwRGBA *rgbIn)
 {
     return (RwUInt32)D3D9LUMINANCE(rgbIn) * rgbIn->alpha / 255;
 }
 
+/* The original holds rgbIn in esi (pushing it) where cl uses ecx */
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8L8(const RwRGBA *rgbIn)
 {
     return (rgbIn->alpha << 8) | D3D9LUMINANCE(rgbIn);
 }
 
+/* The original computes the luminance's terms in other registers (esi for the blue term) */
 static RwUInt32
 D3D9ConvR8G8B8A8ToL16(const RwRGBA *rgbIn)
 {
     return ((rgbIn->red * 30 + rgbIn->green * 59 + rgbIn->blue * 11) * rgbIn->alpha / 25500) * 255;
 }
 
+#ifdef NONMATCHING
+/* The original adds the plugin offset before saving esi and edi and its loops have 9044's registers and scheduling;
+   cl's comes out 0x1c bytes shorter */
 static void
 D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image)
 {
@@ -1625,7 +1681,11 @@ D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image)
         }
     }
 }
+#endif
 
+#ifdef NONMATCHING
+/* cl gives this static, which is only called, register arguments; the original inlines D3D9SelectConvertFn twice and
+   has 9044's registers */
 static void
 D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
 {
@@ -1743,3 +1803,4 @@ D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
         RASTEREXTFROMRASTER(raster->parent)->alpha = TRUE;
     }
 }
+#endif
