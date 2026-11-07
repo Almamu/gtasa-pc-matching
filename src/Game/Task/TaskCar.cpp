@@ -1364,11 +1364,6 @@ CTaskComplexEnterCarAsDriverTimed::~CTaskComplexEnterCarAsDriverTimed()
         m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
 }
 
-#ifdef NONMATCHING
-// Draft: CTaskTimer::Stop, inlined here, comes out as `dur + (start - now)` (sub, add), where the original computes
-// `dur - (now - start)` (sub, sub, with start loaded into a third register). Every form of the subtraction tried in
-// TaskTimer.h (-=, a local, casts to int or unsigned, AddTime(-elapsed), GetTimeLeft()) folds the same way; the same
-// sequence is still in asm in CTaskComplexSunbathe and CTaskComplexGoToPointAndStandStillTimed
 bool CTaskComplexEnterCarAsDriverTimed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
@@ -1379,7 +1374,6 @@ bool CTaskComplexEnterCarAsDriverTimed::MakeAbortable(CPed *pPed, const int iPri
     }
     return b;
 }
-#endif
 
 CTask *CTaskComplexEnterCarAsDriverTimed::CreateNextSubTask(CPed *pPed)
 {
@@ -1410,14 +1404,11 @@ CTask *CTaskComplexEnterCarAsDriverTimed::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-#ifdef NONMATCHING
-// Draft: as MakeAbortable above, only CTaskTimer::Stop differs
 void CTaskComplexEnterCarAsDriverTimed::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
 }
-#endif
 
 CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed(CVehicle *pTargetVehicle,
                                                                            const int iTargetSeat, const int iTime,
@@ -1440,8 +1431,6 @@ CTaskComplexEnterCarAsPassengerTimed::~CTaskComplexEnterCarAsPassengerTimed()
         m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
 }
 
-#ifdef NONMATCHING
-// Draft: as CTaskComplexEnterCarAsDriverTimed::MakeAbortable, only CTaskTimer::Stop differs
 bool CTaskComplexEnterCarAsPassengerTimed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
@@ -1452,7 +1441,6 @@ bool CTaskComplexEnterCarAsPassengerTimed::MakeAbortable(CPed *pPed, const int i
     }
     return b;
 }
-#endif
 
 CTask *CTaskComplexEnterCarAsPassengerTimed::CreateNextSubTask(CPed *pPed)
 {
@@ -1493,14 +1481,11 @@ CTask *CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-#ifdef NONMATCHING
-// Draft: as CTaskComplexEnterCarAsDriverTimed::MakeAbortable, only CTaskTimer::Stop differs
 void CTaskComplexEnterCarAsPassengerTimed::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
 }
-#endif
 
 CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime,
                                            const bool bSensibleLeaveCar, const bool bForceGetOut)
