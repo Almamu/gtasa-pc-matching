@@ -19,6 +19,7 @@
 #include "../Vehicles/Boat.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/train.h"
 
 class CReplay
 {
@@ -367,8 +368,68 @@ static float AE_TRAIN_DISTANT_ROLL_OFF = 4.5f;
 static float AE_TRAIN_BRAKE_ROLL_OFF = 3.5f;
 static float AE_TRAIN_ENGINE_ROLL_OFF = 4.5f;
 static float AE_TRAIN_TRACK_ROLL_OFF = 4.5f;
+static float AE_TRAIN_MAX_FREQ = 1.2f;
+static float AE_TRAIN_MIN_FREQ = 0.8f;
+static float AE_TRAIN_FREQ_RANGE = AE_TRAIN_MAX_FREQ - AE_TRAIN_MIN_FREQ;
+static float AE_TRAIN_TRACK_VOLUME = 6.0f;
 static float AE_TRAM_ENGINE_ROLL_OFF = 4.0f;
 static float AE_TRAM_TRACK_ROLL_OFF = 5.0f;
+static float AE_TRAM_TRACK_MAX_FREQ = 1.2f;
+static float AE_TRAM_TRACK_MIN_FREQ = 0.8f;
+static float AE_TRAM_TRACK_FREQ_RANGE = AE_TRAM_TRACK_MAX_FREQ - AE_TRAM_TRACK_MIN_FREQ;
+static float AE_TRAM_TRACK_VOLUME = 10.0f;
+float gfCarriageFrequencyVariations[5] = {1.08f, 0.96f, 1.04f, 0.92f, 1.0f};
+static float AE_MIN_STEAM_VOL = -24.0f;
+static float AE_MAX_STEAM_VOL = -21.0f;
+static float AE_STEAM_VOL_RANGE = AE_MAX_STEAM_VOL - AE_MIN_STEAM_VOL;
+static float AE_MIN_STEAM_FREQ = 0.9f;
+static float AE_MAX_STEAM_FREQ = 1.1f;
+static float AE_STEAM_FREQ_RANGE = AE_MAX_STEAM_FREQ - AE_MIN_STEAM_FREQ;
+static float AE_STEAM_ROLL_OFF = 1.0f;
+static float AE_MIN_FUCKED_VOL = -24.0f;
+static float AE_MAX_FUCKED_VOL = -18.0f;
+static float AE_FUCKED_VOL_RANGE = AE_MAX_FUCKED_VOL - AE_MIN_FUCKED_VOL;
+static float AE_MIN_FUCKED_FREQ = 0.9f;
+static float AE_MAX_FUCKED_FREQ = 1.2f;
+static float AE_FUCKED_FREQ_RANGE = AE_MAX_FUCKED_FREQ - AE_MIN_FUCKED_FREQ;
+static float AE_FUCKED_ROLL_OFF = 2.5f;
+static float AE_NITRO_GAS_MIN_VOLUME = -6.0f;
+static float AE_NITRO_GAS_MAX_VOLUME = 2.0f;
+static float AE_NITRO_GAS_VOLUME_RANGE = AE_NITRO_GAS_MAX_VOLUME - AE_NITRO_GAS_MIN_VOLUME;
+static float AE_NITRO_GAS_MIN_FREQ = 0.75f;
+static float AE_NITRO_GAS_MAX_FREQ = 0.84f;
+static float AE_NITRO_GAS_FREQ_RANGE = AE_NITRO_GAS_MAX_FREQ - AE_NITRO_GAS_MIN_FREQ;
+static float AE_NITRO_THRUST_MIN_VOLUME = -36.0f;
+static float AE_NITRO_THRUST_MAX_VOLUME = -9.0f;
+static float AE_NITRO_THRUST_VOLUME_RANGE = AE_NITRO_THRUST_MAX_VOLUME - AE_NITRO_THRUST_MIN_VOLUME;
+static float AE_NITRO_THRUST_MIN_FREQ = 0.8f;
+static float AE_NITRO_THRUST_MAX_FREQ = 1.0f;
+static float AE_NITRO_THRUST_FREQ_RANGE = AE_NITRO_THRUST_MAX_FREQ - AE_NITRO_THRUST_MIN_FREQ;
+static float AE_NITRO_RATIO_MAX_INC = 0.075f;
+static float AE_NITRO_RATIO_MAX_DEC = 0.085f;
+static float AE_MOVING_PART_INC = 0.2f;
+static float AE_MOVING_PART_DEC = 0.2f;
+static float AE_MAX_MOVING_PART_SPEED = 30.0f;
+static float AE_MOVING_PART_FORKLIFT_UP_VOLUME = -6.0f;
+static float AE_MOVING_PART_FORKLIFT_DOWN_VOLUME = -18.0f;
+static float AE_MOVING_PART_FORKLIFT_UP_FREQ = 1.0f;
+static float AE_MOVING_PART_FORKLIFT_DOWN_FREQ = 0.8f;
+static float AE_MOVING_PART_PACKER_UP_VOLUME = 9.0f;
+static float AE_MOVING_PART_PACKER_DOWN_VOLUME = 3.0f;
+static float AE_MOVING_PART_PACKER_UP_FREQ = 1.0f;
+static float AE_MOVING_PART_PACKER_DOWN_FREQ = 0.8f;
+static float AE_MOVING_PART_DOZER_UP_VOLUME = 6.0f;
+static float AE_MOVING_PART_DOZER_DOWN_VOLUME = 2.0f;
+static float AE_MOVING_PART_DOZER_UP_FREQ = 1.1f;
+static float AE_MOVING_PART_DOZER_DOWN_FREQ = 0.9f;
+static float AE_MOVING_PART_DUMPER_UP_VOLUME = 20.0f;
+static float AE_MOVING_PART_DUMPER_DOWN_VOLUME = 14.0f;
+static float AE_MOVING_PART_DUMPER_UP_FREQ = 1.1f;
+static float AE_MOVING_PART_DUMPER_DOWN_FREQ = 0.9f;
+static float AE_MOVING_PART_ANDROM_UP_VOLUME = 24.0f;
+static float AE_MOVING_PART_ANDROM_DOWN_VOLUME = 21.0f;
+static float AE_MOVING_PART_ANDROM_UP_FREQ = 1.0f;
+static float AE_MOVING_PART_ANDROM_DOWN_FREQ = 0.8f;
 
 // s_DummyEngineSlots is only declared: defined, the check finds its slots at several offsets of .bss
 tVehicleAudioSettings *CAEVehicleAudioEntity::s_pVehicleAudioSettingsForRadio;
@@ -2589,4 +2650,331 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
             m_FastSirenSoundPtr = NULL;
         }
     }
+}
+
+void CAEVehicleAudioEntity::ProcessEngineDamage(cVehicleParams &vp)
+{
+    float fVolume;
+    float fFrequency;
+    Bool8 bEngineSteaming;
+    Bool8 bEngineFucked;
+    float fRatio;
+
+    if (vp.pVehicle->m_nHealth < 250.0f)
+    {
+        bEngineSteaming = TRUE;
+        bEngineFucked = TRUE;
+    }
+    else if (vp.pVehicle->m_nHealth < 390.0f)
+    {
+        bEngineSteaming = TRUE;
+        bEngineFucked = TRUE;
+    }
+    else if (vp.pVehicle->m_nHealth < 460.0f)
+    {
+        bEngineSteaming = TRUE;
+        bEngineFucked = FALSE;
+    }
+    else if (vp.pVehicle->m_nHealth < 650.0f)
+    {
+        bEngineSteaming = TRUE;
+        bEngineFucked = FALSE;
+    }
+    else
+    {
+        bEngineSteaming = FALSE;
+        bEngineFucked = FALSE;
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+    {
+        bEngineSteaming = FALSE;
+        bEngineFucked = TRUE;
+    }
+
+    if (m_VehicleAudioSetting.VehicleAudioType != AE_CAR)
+        bEngineFucked = FALSE;
+
+    if (vp.pTransmission)
+        fRatio = MAX(0.0f, MIN(1.0f, CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity)));
+    else
+        fRatio = 0.0f;
+
+    if (m_bWreckedVehicle)
+    {
+        bEngineSteaming = FALSE;
+        bEngineFucked = FALSE;
+    }
+
+    if (bEngineSteaming)
+    {
+        fVolume = fRatio * AE_STEAM_VOL_RANGE + AE_MIN_STEAM_VOL;
+        fFrequency = fRatio * AE_STEAM_FREQ_RANGE + AE_MIN_STEAM_FREQ;
+        // SND_GENRL_WEAPONS_SPRAY_PAINT
+        UpdateGenericVehicleSound(AE_SOUND_STEAM, SND_BANK_SLOT_WEAPON_GEN, SND_BANK_GENRL_WEAPONS, 28, fFrequency,
+                                  fVolume, AE_STEAM_ROLL_OFF);
+    }
+    else
+    {
+        StopGenericEngineSound(AE_SOUND_STEAM);
+    }
+
+    if (bEngineFucked && vp.pVehicle->m_nVehicleFlags.bEngineOn)
+    {
+        fVolume = fRatio * AE_FUCKED_VOL_RANGE + AE_MIN_FUCKED_VOL;
+        fFrequency = fRatio * AE_FUCKED_FREQ_RANGE + AE_MIN_FUCKED_FREQ;
+
+        if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+        {
+            fVolume -= AE_DROWNING_VOLUME_DECREASE;
+            fFrequency *= AE_DROWNING_FREQ_FACTOR;
+        }
+
+        // SND_GENRL_VEHICLE_GEN_BROKEN_ENGINE
+        UpdateGenericVehicleSound(AE_SOUND_FUCKED, SND_BANK_SLOT_VEHICLE_GEN, SND_BANK_GENRL_VEHICLE_GEN, 2, fFrequency,
+                                  fVolume, AE_FUCKED_ROLL_OFF);
+    }
+    else
+    {
+        StopGenericEngineSound(AE_SOUND_FUCKED);
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
+{
+    float fGasFrequency;
+    float fGasVolume;
+
+    float fThrustFrequency;
+    float fThrustVolume;
+
+    float fRatio;
+
+    if ((vp.pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && ((CAutomobile *)vp.pVehicle)->m_fTyreTemp < 0.0f &&
+        vp.pVehicle->m_nVehicleFlags.bEngineOn && !vp.pVehicle->m_nVehicleFlags.bIsDrowning)
+    {
+        if (!m_bNitroOnLastFrame)
+        {
+            AddAudioEvent(AUDIO_EVENT_NITRO_IGNITION, 0.0f);
+        }
+
+        fRatio = vp.ThisAccel / 255.0f;
+
+        if (m_CurrentNitroRatio < 0.0f)
+            m_CurrentNitroRatio = fRatio;
+
+        if (fRatio >= m_CurrentNitroRatio)
+            fRatio = MIN(fRatio, AE_NITRO_RATIO_MAX_INC + m_CurrentNitroRatio);
+        else
+            fRatio = MAX(fRatio, m_CurrentNitroRatio - AE_NITRO_RATIO_MAX_DEC);
+
+        m_CurrentNitroRatio = fRatio;
+
+        fGasFrequency = fRatio * AE_NITRO_GAS_FREQ_RANGE + AE_NITRO_GAS_MIN_FREQ;
+        fGasVolume = fRatio * AE_NITRO_GAS_VOLUME_RANGE + AE_NITRO_GAS_MIN_VOLUME;
+        fThrustFrequency = fRatio * AE_NITRO_THRUST_FREQ_RANGE + AE_NITRO_THRUST_MIN_FREQ;
+        fThrustVolume = fRatio * AE_NITRO_THRUST_VOLUME_RANGE + AE_NITRO_THRUST_MIN_VOLUME;
+
+        // SND_GENRL_WEAPONS_GAS_LOOP
+        UpdateGenericVehicleSound(AE_SOUND_NITRO1, SND_BANK_SLOT_WEAPON_GEN, SND_BANK_GENRL_WEAPONS, 10, fGasFrequency,
+                                  fGasVolume, 3.0f);
+        // SND_GENRL_VEHICLE_GEN_THRUST
+        UpdateGenericVehicleSound(AE_SOUND_NITRO2, SND_BANK_SLOT_VEHICLE_GEN, SND_BANK_GENRL_VEHICLE_GEN, 26,
+                                  fThrustFrequency, fThrustVolume, 3.0f);
+
+        m_bNitroOnLastFrame = TRUE;
+    }
+    else
+    {
+        if (m_bNitroOnLastFrame)
+        {
+            StopGenericEngineSound(AE_SOUND_NITRO1);
+            StopGenericEngineSound(AE_SOUND_NITRO2);
+        }
+
+        m_bNitroOnLastFrame = FALSE;
+        m_CurrentNitroRatio = -1.0f;
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
+{
+    CAutomobile *pAutomobile;
+    float fSpeed, fSpeedAbs;
+    Int16 nSlotID, nBankID, nSoundID;
+    float fFrequency, fVolume;
+    Int16 nModelIndex;
+
+    pAutomobile = (CAutomobile *)vp.pVehicle;
+
+    // packer, dozer, dumper, cement truck, andromada and forklift
+    nModelIndex = pAutomobile->GetModelIndex();
+    if (nModelIndex != 443 && nModelIndex != 486 && nModelIndex != 406 && nModelIndex != 524 && nModelIndex != 592 &&
+        nModelIndex != 530)
+        return;
+
+    fSpeed =
+        (pAutomobile->m_nSuspensionHydraulics - pAutomobile->m_nOldSuspensionHydraulics) / AE_MAX_MOVING_PART_SPEED;
+
+    fSpeedAbs = MAX(0.0f, MIN(1.0f, CMaths::Abs(fSpeed)));
+
+    if (fSpeedAbs > m_fMovingPartSmoothedSpeed)
+        fSpeedAbs = MIN(fSpeedAbs, AE_MOVING_PART_INC + m_fMovingPartSmoothedSpeed);
+    else
+        fSpeedAbs = MAX(fSpeedAbs, m_fMovingPartSmoothedSpeed - AE_MOVING_PART_DEC);
+    m_fMovingPartSmoothedSpeed = fSpeedAbs;
+
+    nModelIndex = vp.pVehicle->GetModelIndex();
+    switch (nModelIndex)
+    {
+    case 443:  // packer
+        nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
+        nBankID = SND_BANK_GENRL_VEHICLE_GEN;
+        nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
+        if (fSpeed > 0.0)
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_UP_VOLUME;
+            fFrequency = AE_MOVING_PART_PACKER_UP_FREQ;
+        }
+        else
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_DOWN_VOLUME;
+            fFrequency = AE_MOVING_PART_PACKER_DOWN_FREQ;
+        }
+        break;
+    case 486:  // dozer
+        nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
+        nBankID = SND_BANK_GENRL_VEHICLE_GEN;
+        nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
+        if (fSpeed > 0.0)
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_UP_VOLUME;
+            fFrequency = AE_MOVING_PART_DOZER_UP_FREQ;
+        }
+        else
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_DOWN_VOLUME;
+            fFrequency = AE_MOVING_PART_DOZER_DOWN_FREQ;
+        }
+        break;
+    case 406:  // dumper
+        nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
+        nBankID = SND_BANK_GENRL_VEHICLE_GEN;
+        nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
+        if (fSpeed > 0.0)
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_UP_VOLUME;
+            fFrequency = AE_MOVING_PART_DUMPER_UP_FREQ;
+        }
+        else
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_DOWN_VOLUME;
+            fFrequency = AE_MOVING_PART_DUMPER_DOWN_FREQ;
+        }
+        break;
+    case 592:  // andromada
+        nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
+        nBankID = SND_BANK_GENRL_VEHICLE_GEN;
+        nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
+        if (fSpeed > 0.0)
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_UP_VOLUME;
+            fFrequency = AE_MOVING_PART_ANDROM_UP_FREQ;
+        }
+        else
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_DOWN_VOLUME;
+            fFrequency = AE_MOVING_PART_ANDROM_DOWN_FREQ;
+        }
+        break;
+    case 530:  // forklift
+        nSlotID = m_DummySlot;
+        nBankID = SND_BANK_GENRL_FORKLIFT_D;
+        nSoundID = 2;  // SND_GENRL_FORKLIFT_D_FOR_LIFT
+        if (fSpeed > 0.0)
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_FORKLIFT_UP_VOLUME;
+            fFrequency = AE_MOVING_PART_FORKLIFT_UP_FREQ;
+        }
+        else
+        {
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_FORKLIFT_DOWN_VOLUME;
+            fFrequency = AE_MOVING_PART_FORKLIFT_DOWN_FREQ;
+        }
+        break;
+    default:
+        return;
+    }
+
+    if (fVolume > -100.0f)
+        UpdateGenericVehicleSound(AE_SOUND_MOVING_PARTS, nSlotID, nBankID, nSoundID, fFrequency, fVolume, 1.5f);
+    else
+        StopGenericEngineSound(AE_SOUND_MOVING_PARTS);
+}
+
+void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams)
+{
+    CTrain *pTrain;
+    CTrain *pPreviousCarriage;
+    float fRatio;
+    float fLinearVolume, fVolume;
+    float fFrequency;
+    Int16 CurrentCarriageNumber;
+
+    float fMaxTrackVolume;
+    float fMinTrackFrequency;
+    float fTrackFrequencyRange;
+
+    if (m_DummySlot == -1)
+    {
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+    {
+        if (!DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        return;
+    }
+
+    if (m_DummyEngineBank == SND_BANK_GENRL_TRAM_D)
+    {
+        fMaxTrackVolume = AE_TRAM_TRACK_VOLUME;
+        fMinTrackFrequency = AE_TRAM_TRACK_MIN_FREQ;
+        fTrackFrequencyRange = AE_TRAM_TRACK_FREQ_RANGE;
+    }
+    else
+    {
+        fMaxTrackVolume = AE_TRAIN_TRACK_VOLUME;
+        fMinTrackFrequency = AE_TRAIN_MIN_FREQ;
+        fTrackFrequencyRange = AE_TRAIN_FREQ_RANGE;
+    }
+
+    pTrain = (CTrain *)VehicleParams.pVehicle;
+
+    if (!pTrain->m_nTrainFlags.bDerailed)
+        fRatio = MAX(0.0f, MIN(1.0f, ABS(pTrain->LinearSpeed)));
+    else
+        fRatio = 0.0f;
+
+    fLinearVolume = fRatio;
+    if (fLinearVolume < 0.00001f)
+        fVolume = -100.0f;
+    else
+        fVolume = fMaxTrackVolume + CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f;
+
+    CurrentCarriageNumber = 0;
+    pPreviousCarriage = pTrain;
+    while (pPreviousCarriage)
+    {
+        pPreviousCarriage = pPreviousCarriage->pLinkedToForward;
+        CurrentCarriageNumber++;
+    }
+
+    fFrequency = (fRatio * fTrackFrequencyRange + fMinTrackFrequency) *
+                 gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
+
+    UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, 2, fFrequency, fVolume);  // AE_TRAIN_TRACK
 }
