@@ -10,7 +10,7 @@ extern _d2fxModels:byte
 extern aGeneric:byte
 extern atomicModels:byte
 extern clumpModels:byte
-extern colModel:byte
+extern _ZN14CTempColModels16ms_colModelDoor1E:byte
 extern damageAtomicModels:byte
 extern lodAtomicModels:byte
 extern lodTimeModels:byte
@@ -60,7 +60,7 @@ mov dword ptr ds:[_d2fxModels], edi
 mov dword ptr ds:[atomicModels], 1
 call dword ptr [eax + 018h]
 push edi
-push offset colModel
+push offset _ZN14CTempColModels16ms_colModelDoor1E
 mov ecx, offset unk_aae954
 mov dword ptr ds:[unk_a9b6a0], offset unk_aae954
 call near ptr _ZN14CBaseModelInfo11SetColModelEP9CColModelb
