@@ -396,8 +396,10 @@ public:
     bool ShufflePassengersToMakeSpace();
     void ExtinguishCarFire();
     void UpdatePassengerList();
+    void SetGettingOutFlags(uint8 nGettingOut);
     void ClearGettingOutFlags(uint8 nGettingOut);
     void RemovePassenger(CPed *pPed);
+    void RemoveDriver(bool bDontTurnOffEngine);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;

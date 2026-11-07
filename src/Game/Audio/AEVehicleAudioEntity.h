@@ -36,5 +36,6 @@ public:
     void AddAudioEvent(tAudioEvent AudioEvent, float fParam1);
     void AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEntity);
     void Terminate();
+    void PlayerAboutToExitVehicleAsDriver();
     static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();
 };

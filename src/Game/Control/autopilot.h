@@ -22,6 +22,7 @@ public:
     enum
     {
         MISSION_NONE,  // the rest not declared yet
+        MISSION_CRUISE,
     };
 
     enum
