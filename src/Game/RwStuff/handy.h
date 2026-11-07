@@ -42,6 +42,21 @@ RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, 
                                    RwInt32 vert3);
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
 
+// PC's tests pAtomic, where Android's doesn't: its out-of-line copy at 4c54e0, which C2dEffect::Shutdown calls, does
+inline void DESTROYATOMIC(RpAtomic *pAtomic)
+{
+    if (pAtomic)
+    {
+        RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
+        if (pFrame)
+        {
+            RpAtomicSetFrame(pAtomic, NULL);
+            RwFrameDestroy(pFrame);
+        }
+        RpAtomicDestroy(pAtomic);
+    }
+}
+
 inline RpAtomic *GETATOMICFROMCLUMP(RpClump *pClump)
 {
     return GetFirstAtomic(pClump);

@@ -15,5 +15,12 @@ class CWeather
 public:
     static short WeatherRegion;
     static float UnderWaterness;
+    static float WetRoads;
+    static float CloudCoverage;
+    static float Foggyness;
+    static float Rain;
+    static float Wind;
+    static float SunGlare;
+    static float HeadLightsSpectrum;
     static bool LightningFlash;
 };

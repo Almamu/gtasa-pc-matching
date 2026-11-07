@@ -106,6 +106,7 @@ public:
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
     bool GetIsTypeVehicle() const { return m_info.nType == 2; }  // ENTITY_TYPE_VEHICLE
+    bool GetIsTypeObject() const { return m_info.nType == 4; }  // ENTITY_TYPE_OBJECT
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
@@ -151,6 +152,7 @@ public:
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void UpdateRpHAnim();
     void RegisterReference(CEntity **ppAddress);
+    void ProcessLightsForEntity();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();

@@ -20,7 +20,11 @@ public:
 
     CVector &GetForward() { return *(CVector *)&xy; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
+    const CVector &GetUp() const { return *(const CVector *)&xz; }
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
 };
+
+CVector operator*(const CMatrix &m, const CVector &v);
+CVector Multiply3x3(const CMatrix &m, const CVector &v);

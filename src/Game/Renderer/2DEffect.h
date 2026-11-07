@@ -6,6 +6,79 @@
 #include "../Core/dma.h"
 
 #include "../Maths/Vector.h"
+#include "../RwStuff/MemoryMgr.h"
+#include "../RwStuff/handy.h"
+
+enum e2dEffectType
+{
+    ET_LIGHT,
+    ET_PARTICLE,
+    ET_PEDQUEUE = 3,
+    ET_SUNGLARE,
+    ET_INTERIOR,
+    ET_ENTRYEXIT,
+    ET_ROADSIGN,
+    ET_TRIGGERPOINT,
+    ET_COVERPOINT,
+    ET_ESCALATOR,
+};
+
+enum eFlashiness
+{
+    FL_CONSTANT,
+    FL_RANDOM,
+    FL_RANDOM_OVERRIDE_IF_WET,
+    FL_ONCE_SECOND,
+    FL_TWICE_SECOND,
+    FL_FIVE_SECOND,
+    FL_RANDOM_FLASHINESS,
+    FL_OFF,
+    FL_RED_LIGHTS_FOR_BRIDGE,
+    FL_ALARM,
+    FL_ON_WHEN_RAINING,
+    FL_CYCLE_1,
+    FL_CYCLE_2,
+    FL_CYCLE_3,
+};
+
+// The attributes' offsets below are from C2dEffect::Shutdown, the plugin's destructor and its stream reader: each union
+// member starts at 0x10 in a C2dEffect of 0x40 bytes.
+struct CLightAttr
+{
+    RwRGBA m_colour;
+    float m_lodDistance;
+    float m_size;
+    float m_coronaSize;
+    float m_shadowSize;
+    uint16 m_flags;  // 0x14 in the union
+    uint8 m_flashiness;
+    uint8 m_reflectionType;
+    uint8 m_lensFlareType;
+    uint8 m_shadowAlpha;
+    uint8 m_shadowDepth;
+    int8 m_lightDirX;
+    int8 m_lightDirY;
+    int8 m_lightDirZ;
+    RwTexture *m_pCoronaTex;  // 0x20
+    RwTexture *m_pShadowTex;
+};
+
+struct CParticleAttr
+{
+    char m_name[24];
+};
+
+struct CPedQueueAttr
+{
+    RwV3d m_queueDir;
+    RwV3d m_useDir;
+    RwV3d m_forwardDir;
+    uint8 m_type;  // 0x24 in the union
+    uint8 m_interest;
+    uint8 m_lookAt;
+    uint8 m_flags;
+    char m_scriptName[8];
+};
 
 struct CInteriorAttr
 {
@@ -36,30 +109,233 @@ struct CInteriorAttr
     float m_rot;
 };
 
-enum
+// 0x2c bytes: the stream reader takes this size, or 4 less for the older format
+struct CEntryExitAttr
 {
-    ET_INTERIOR = 5,
+    float prot;
+    float wx;
+    float wy;
+    float spawnx;
+    float spawny;
+    float spawnz;
+    float spawnrot;
+    int16 areacode;  // 0x1c
+    uint8 flags;
+    uint8 extracol;
+    char cTitle[8];  // 0x20
+    uint8 openTime;  // 0x28
+    uint8 shutTime;
+    uint8 extraFlags;
+};
+
+struct CRoadsignAttrFlags
+{
+    uint16 nNumLines : 2;
+    uint16 nNumLetters : 2;
+    uint16 nPaletteID : 2;
+    uint16 : 10;
+};
+
+struct CRoadsignAttr
+{
+    float width;
+    float height;
+    float rotX;
+    float rotY;
+    float rotZ;
+    union
+    {
+        uint16 flags;  // 0x14
+        CRoadsignAttrFlags rsFlags;
+    };
+    char *textTabPtr;  // 0x18
+    RpAtomic *m_rsAtomic;
+};
+
+struct CTriggerPointAttr
+{
+    Int32 Index;
+};
+
+// 0xc bytes, as the stream reader reads it
+struct CCoverPointAttr
+{
+    float DirOfCoverX;
+    float DirOfCoverY;
+    Int8 Usage;
+};
+
+// 0x28 bytes, as the stream reader reads it
+struct CEscalatorAttr
+{
+    float Coors1X;
+    float Coors1Y;
+    float Coors1Z;
+    float Coors2X;
+    float Coors2Y;
+    float Coors2Z;
+    float Coors3X;
+    float Coors3Y;
+    float Coors3Z;
+    bool bGoingUp;  // 0x24
 };
 
 class C2dEffect
 {
 public:
     CVector m_posn;
-    uint8 m_type;
-    uint8 _pad0d[3];
+    uint8 m_type;  // 0x0c
     union
     {
+        CLightAttr l;
+        CParticleAttr p;
+        CPedQueueAttr q;
         CInteriorAttr i;
-        uint8 _pad[0x30];  // the other kinds of effect, not declared yet
-    } attr;
+        CEntryExitAttr e;
+        CRoadsignAttr rs;
+        CTriggerPointAttr t;
+        CCoverPointAttr c;
+        CEscalatorAttr es;
+    } attr;  // 0x10, to 0x40
+    void Shutdown();
+    static bool PluginAttach();
+    static uint16 Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags);
+    static uint16 Roadsign_GetNumLettersFromFlags(CRoadsignAttrFlags rsFlags);
+    static uint16 Roadsign_GetPaletteIDFromFlags(CRoadsignAttrFlags rsFlags);
 };
+
+class CEffectUserList
+{
+public:
+    enum
+    {
+        MAX_NUM_USER_TYPES = 4,
+    };
+    // m_userTypes' special values (else a model index)
+    enum
+    {
+        EMPTY_SLOT = -1,
+        SLOT_IS_PEDTYPE = -2,  // m_userTypesByPedType has the ped type
+    };
+    int m_userTypes[MAX_NUM_USER_TYPES];
+    int m_userTypesByPedType[MAX_NUM_USER_TYPES];
+    bool m_bUseList;  // 0x20
+    CEffectUserList() { Flush(); }
+    ~CEffectUserList() {}
+    void Flush();
+};
+
+// 0x24 bytes
+class CScriptedEffectPair
+{
+public:
+    // m_iPartnerUseMode1/2: after the pair's tasks, whether the ped waits for another partner
+    enum
+    {
+        MODE_USE_PARTNER_ONCE,
+        MODE_LOOK_FOR_ANOTHER_PARTNER,
+    };
+    int m_iEffect1;
+    int m_iWaitingTask1;
+    int m_iPartnerTask1;
+    int m_iPartnerUseMode1;
+    int m_iEffect2;
+    int m_iWaitingTask2;
+    int m_iPartnerTask2;
+    int m_iPartnerUseMode2;
+    bool m_bUsePartnerImmediately;  // 0x20
+    CScriptedEffectPair();
+    ~CScriptedEffectPair();
+    void Flush();
+};
+
+// 0x94 bytes
+class CScriptedEffectPairs
+{
+public:
+    enum
+    {
+        MAX_NUM_EFFECT_PAIRS = 4,
+    };
+    int m_iNoOfPairs;
+    CScriptedEffectPair m_pairs[MAX_NUM_EFFECT_PAIRS];
+    CScriptedEffectPairs();
+    ~CScriptedEffectPairs();
+    void AddPair(const CScriptedEffectPair &a);
+    void Flush();
+};
+
+class CScripted2dEffects
+{
+public:
+    enum
+    {
+        MAX_NUM_SCRIPTED_EFFECTS = 64,
+    };
+    static bool ms_activated[MAX_NUM_SCRIPTED_EFFECTS];
+    static UInt16 ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
+    static int ms_effectSequenceTaskIDs[MAX_NUM_SCRIPTED_EFFECTS];
+    static CEffectUserList ms_userLists[MAX_NUM_SCRIPTED_EFFECTS];
+    static C2dEffect ms_effects[MAX_NUM_SCRIPTED_EFFECTS];
+    static CScriptedEffectPairs ms_effectPairs[MAX_NUM_SCRIPTED_EFFECTS];
+    static bool ms_useAgainFlags[MAX_NUM_SCRIPTED_EFFECTS];
+    static float ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
+    static const CScriptedEffectPairs &GetEffectPairs(const C2dEffect *pEffect);
+    static int32 AddScripted2DEffect(const float fRadius);
+    static void ReturnScripted2DEffect(int32 id);
+    static int GetIndex(const C2dEffect *pEffect);
+    static void Init();
+};
+
+inline void C2dEffect::Shutdown()
+{
+    if (m_type == ET_LIGHT)
+    {
+        if (attr.l.m_pCoronaTex)
+        {
+            RwTextureDestroy(attr.l.m_pCoronaTex);
+            attr.l.m_pCoronaTex = NULL;
+        }
+
+        if (attr.l.m_pShadowTex)
+        {
+            RwTextureDestroy(attr.l.m_pShadowTex);
+            attr.l.m_pShadowTex = NULL;
+        }
+    }
+    else if (m_type == ET_ROADSIGN)
+    {
+        if (attr.rs.textTabPtr)
+        {
+            CMemoryMgr::Free(attr.rs.textTabPtr);
+            attr.rs.textTabPtr = NULL;
+        }
+
+        if (attr.rs.m_rsAtomic)
+        {
+            DESTROYATOMIC(attr.rs.m_rsAtomic);
+            attr.rs.m_rsAtomic = NULL;
+        }
+    }
+}
+
+inline void CEffectUserList::Flush()
+{
+    for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
+    {
+        m_userTypes[i] = EMPTY_SLOT;
+        m_userTypesByPedType[i] = EMPTY_SLOT;
+    }
+    m_bUseList = false;
+}
 
 extern RwInt32 g2dEffectPluginOffset;
 
 inline uint32 RpGeometryGetNum2dEffects(RpGeometry *pGeom)
 {
-    uint32 *pData = *RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset);
-    return pData ? *pData : 0;
+    if (*RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset))
+        return **RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset);
+    return 0;
 }
 
 inline C2dEffect *RpGeometryGet2dEffect(RpGeometry *pGeom, uint32 index)

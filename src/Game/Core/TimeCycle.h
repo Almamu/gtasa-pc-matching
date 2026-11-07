@@ -22,7 +22,19 @@ public:
     uint16 m_nSkyBottomRed;  // 0x2a
     uint16 m_nSkyBottomGreen;  // 0x2c
     uint16 m_nSkyBottomBlue;  // 0x2e
-    char pad30[0x74];
+    uint16 m_nSunCoreRed;  // 0x30
+    uint16 m_nSunCoreGreen;  // 0x32
+    uint16 m_nSunCoreBlue;  // 0x34
+    uint16 m_nSunCoronaRed;  // 0x36
+    uint16 m_nSunCoronaGreen;  // 0x38
+    uint16 m_nSunCoronaBlue;  // 0x3a
+    float m_fSunSize;  // 0x3c
+    float m_fSpriteSize;  // 0x40
+    float m_fSpriteBrightness;  // 0x44
+    char pad48[0x8];
+    float m_fFarClip;  // 0x50
+    float m_fFogStart;  // 0x54
+    char pad58[0x4c];
     float m_fDirectionalLightMultiplier;  // 0xa4
 };
 
@@ -35,6 +47,7 @@ public:
     static float m_BrightnessAddedToAmbientGreen;
     static float m_BrightnessAddedToAmbientBlue;
     static int32 m_CurrentStoredValue;
+    static CVector m_VectorToSun[16];
     static float m_fShadowFrontX[16];
     static float m_fShadowFrontY[16];
     static float m_fShadowSideX[16];
@@ -48,4 +61,15 @@ public:
     static float GetAmbientRed_Obj();
     static float GetAmbientGreen_Obj();
     static float GetAmbientBlue_Obj();
+    static uint16 GetSunCoreRed() { return m_CurrentColours.m_nSunCoreRed; }
+    static uint16 GetSunCoreGreen() { return m_CurrentColours.m_nSunCoreGreen; }
+    static uint16 GetSunCoreBlue() { return m_CurrentColours.m_nSunCoreBlue; }
+    static uint16 GetSunCoronaRed() { return m_CurrentColours.m_nSunCoronaRed; }
+    static uint16 GetSunCoronaGreen() { return m_CurrentColours.m_nSunCoronaGreen; }
+    static uint16 GetSunCoronaBlue() { return m_CurrentColours.m_nSunCoronaBlue; }
+    // PC divides here, where Android returns m_fSunSize: the out-of-line copy before CCoronas' functions (6fa9f0)
+    // multiplies by 0.1, and DoSunAndMoon's sizes are m_fSunSize times 2.7335 and 6
+    static float GetSunSize() { return m_CurrentColours.m_fSunSize / 10.0f; }
+    static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
+    static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
 };
