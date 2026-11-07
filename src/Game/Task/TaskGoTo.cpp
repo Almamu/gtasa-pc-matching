@@ -1754,6 +1754,54 @@ const int CTaskComplexWander::ms_iTrafficLightWaitTime = 2000;
 const int CTaskComplexWander::ms_iCrossRoadLookTime = 2000;
 const float CTaskComplexWander::ms_fBlockedNodeDistance = 3.0f;
 
+CTaskComplexWander *CTaskComplexWander::GetWanderTaskByPedType(const CPed &ped)
+{
+    CTaskComplexWander *pTaskWander;
+    switch (ped.GetPedType())
+    {
+    case PEDTYPE_COP:
+        pTaskWander = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_MEDIC:
+        pTaskWander = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_CRIMINAL:
+        pTaskWander = new CTaskComplexWanderCriminal(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_PROSTITUTE:
+        pTaskWander = new CTaskComplexWanderProstitute(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), true);
+        break;
+    default:
+        pTaskWander = new CTaskComplexWanderStandard(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    }
+    return pTaskWander;
+}
+
+CTaskComplexWander *CTaskComplexWander::GetWanderTaskByPedType(const int32 pedType)
+{
+    CTaskComplexWander *pTaskWander;
+    switch (pedType)
+    {
+    case PEDTYPE_COP:
+        pTaskWander = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_MEDIC:
+        pTaskWander = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_CRIMINAL:
+        pTaskWander = new CTaskComplexWanderCriminal(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_PROSTITUTE:
+        pTaskWander = new CTaskComplexWanderProstitute(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), true);
+        break;
+    default:
+        pTaskWander = new CTaskComplexWanderStandard(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    }
+    return pTaskWander;
+}
+
 CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly,
                                        float fTargetRadius)
     : CTaskComplex(),

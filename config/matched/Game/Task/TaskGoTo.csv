@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+460ce0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexWanderCop@@UBEPAVCTask@@XZ,matching,112,90,837b60,32,cc,837b60
+460d60,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexWanderCop@@UAEPAXI@Z,matching,32,90,,,,
 6679c0,src/Game/Task/TaskGoTo.cpp,??0CTaskSimpleGoTo@@QAE@HABVCVector@@M@Z,matching,64,90,,,,
 667a00,src/Game/Task/TaskGoTo.cpp,??1CTaskSimpleGoTo@@UAE@XZ,matching,16,90,,,,
 667a10,src/Game/Task/TaskGoTo.cpp,?HasCircledTarget@CTaskSimpleGoTo@@IAE_NPAVCPed@@@Z,matching,192,90,,,,
@@ -202,6 +204,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 672a50,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexGoToPointAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
 673be0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexFollowPointRoute@@UBEPAVCTask@@XZ,matching,160,90,845930,32,cc,845930
 673c80,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexWanderProstitute@@UBEPAVCTask@@XZ,matching,128,90,845950,32,cc,845950
+673d00,src/Game/Task/TaskGoTo.cpp,?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,matching,496,90,845970,80,cc,845970
+673ef0,src/Game/Task/TaskGoTo.cpp,?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@H@Z,matching,496,90,8459c0,80,cc,8459c0
 6740e0,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexWander@@UAEPAVCTask@@PAVCPed@@@Z,matching,96,90,,,,
 674140,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexWander@@UAEPAVCTask@@PAVCPed@@@Z,matching,1056,90,845a10,128,cc,845a10
 674560,src/Game/Task/TaskGoTo.cpp,?ScanForBlockedNodes@CTaskComplexWander@@AAEXPAVCPed@@@Z,nonmatching,176,90,,,,
