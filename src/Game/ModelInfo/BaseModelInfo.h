@@ -56,6 +56,7 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
@@ -79,7 +80,6 @@ public:
     }
     uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
     // PC keeps no model name, only its key (CCutsceneMgr::LoadCutsceneData_preload's inlined copy)
-    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     void SetDontWriteZBuffer(uint32 dontWrite)
     {
         if (dontWrite)
@@ -102,6 +102,13 @@ public:
             m_flags |= MI_IS_LOD;
         else
             m_flags &= ~MI_IS_LOD;
+    }
+    void IncreaseAlpha()
+    {
+        if (m_alpha < 239)
+            m_alpha += 16;
+        else
+            m_alpha = 255;
     }
     uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
     void SetHasBeenPreRendered(uint32 preRender)

@@ -101,6 +101,8 @@ public:
     static void Shutdown();
     static void InitPerFrame();
     static void RenderFontBuffer();
+    static void PrintChar(float x, float y, uint8 Character);
+    static char *ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token);
     static void PrintStringFromBottom(float x, float Bottomy, char *pCharacters);
     static void PrintString(float x, float y, char *pCharacters);
     static Int16 GetNumberLines(float x, float y, char *pCharacters);

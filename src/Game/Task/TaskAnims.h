@@ -62,6 +62,17 @@ protected:
     void StartAnim(CPed *pPed);
 };
 
+class CTaskSimpleAbseil : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleAbseil()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ABSEIL, 4.0f, CTaskTypes::TASK_SIMPLE_ABSEIL, "Abseil", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleAbseil(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
 class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim
 {
 protected:
@@ -206,6 +217,17 @@ public:
     CTaskSimpleHandsUp(const int iDuration)
         : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)142, 4.0f, -4.0f, iDuration,
                                   CTaskTypes::TASK_SIMPLE_HANDS_UP, "HandsUp", false)
+    {
+    }
+    virtual CTask *Clone() const;
+};
+
+class CTaskSimpleChat : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleChat(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)12, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_CHAT,
+                                  "Chat", false)
     {
     }
     virtual CTask *Clone() const;

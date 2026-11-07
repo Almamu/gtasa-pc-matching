@@ -49,6 +49,8 @@ _AudioEngine,AudioEngine
 __local_src_Game_Weapons_ProjectileInfo_?A@?GE@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6108
 __local_src_Game_Weapons_ProjectileInfo_?D@?GE@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6104
 __real@00000000,fZero
+__real@3c3fb15a,unk_872bfc
+__real@3da3d70a,unk_859018
 __real@3e19999a,unk_858fcc
 __real@3e4ccccd,unk_858cc4
 __real@3e6147ae,unk_8717ac
@@ -57,4 +59,5 @@ __real@3f000000,unk_858b8c
 __real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@40490fdb,_Pi
+__real@411e6666,unk_872c00
 __real@bf800000,fMinusOne

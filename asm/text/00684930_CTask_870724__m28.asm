@@ -22,7 +22,7 @@ extern sub_683840:near
 extern unk_858b8c:byte
 extern unk_858b90:byte
 extern unk_86e104:byte
-public CTask_870724__m28
+public _ZN22CTaskComplexBeInCouple14ControlSubTaskEP4CPed
 public loc_68498f
 public loc_684995
 public loc_6849ae
@@ -45,7 +45,7 @@ public loc_684ceb
 public loc_684cf2
 public loc_684cf4
 .text segment byte public use32 'CODE'
-CTask_870724__m28:
+_ZN22CTaskComplexBeInCouple14ControlSubTaskEP4CPed:
 push -1
 mov eax, dword ptr fs:[0]
 push offset _eh_handler_684930

@@ -53,7 +53,10 @@ name,label
 ?nPrintFocusHelpCounter@CGameLogic@@2IA,_ZN10CGameLogic22nPrintFocusHelpCounterE
 ?nPrintFocusHelpTimer@CGameLogic@@2IA,_ZN10CGameLogic20nPrintFocusHelpTimerE
 __real@00000000,fZero
+__real@42a40000,unk_859834
 __real@431d0000,unk_85985c
+__real@438a8000,unk_859820
+__real@44064000,unk_859828
 __real@445d0000,unk_859838
 __real@446d8000,unk_858f4c
 __real@44ca8000,unk_85986c
@@ -61,10 +64,14 @@ __real@44cbc000,unk_859858
 __real@44d0c000,unk_85984c
 __real@4505c000,unk_859840
 __real@45071000,unk_859844
+__real@452d2000,unk_859824
 __real@45308000,unk_859868
+__real@47c35000,unk_858ef8
+__real@c47f4000,unk_859830
 __real@c4856000,unk_859860
 __real@c48e2000,unk_859848
 __real@c4950000,unk_859850
+__real@c4c40000,unk_85982c
 __real@c4e24000,unk_85983c
 __real@c4f3c000,unk_859854
 __real@c5082000,unk_859864

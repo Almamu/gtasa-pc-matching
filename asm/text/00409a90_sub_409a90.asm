@@ -9,7 +9,7 @@ extern _ZN10CStreaming20ms_pEndRequestedListE:byte
 extern _ZN10CStreaming22ms_pStartRequestedListE:byte
 extern _ZN14CStreamingInfo13ms_pArrayBaseE:byte
 extern _ZN9CTxdStore11ms_pTxdPoolE:byte
-extern _getTXDEntryParentIndex:near
+extern _ZN9CTxdStore16GetParentTxdSlotEi:near
 extern unk_8e4af8:byte
 extern unk_8e4b38:byte
 extern unk_8f8378:byte
@@ -122,7 +122,7 @@ cmp esi, offset unk_8fd198
 jge short loc_409b9b
 add eax, 0FFFFB1E0h
 push eax
-call near ptr _getTXDEntryParentIndex
+call near ptr _ZN9CTxdStore16GetParentTxdSlotEi
 add esp, 4
 loc_409b95:
 cmp eax, dword ptr [esp + 014h]
@@ -144,7 +144,7 @@ cmp esi, offset unk_8fd198
 jge short loc_409be0
 add eax, 0FFFFB1E0h
 push eax
-call near ptr _getTXDEntryParentIndex
+call near ptr _ZN9CTxdStore16GetParentTxdSlotEi
 mov ecx, dword ptr [esp + 018h]
 add esp, 4
 cmp eax, ecx

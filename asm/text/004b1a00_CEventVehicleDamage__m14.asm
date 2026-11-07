@@ -6,11 +6,13 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZNK4CPed7IsAliveEv:near
 extern sub_6d1bd0:near
 public CEventVehicleDamage__m14
+public _ZNK19CEventVehicleDamage10AffectsPedEv
 public loc_4b1a49
 public loc_4b1a50
 public loc_4b1a69
 .text segment byte public use32 'CODE'
 CEventVehicleDamage__m14:
+_ZNK19CEventVehicleDamage10AffectsPedEv:
 push esi
 mov esi, dword ptr [esp + 8]
 push edi

@@ -10,7 +10,7 @@ extern _ZN11CEventGroup3AddER6CEventb:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _eh_handler_65bbb0:near
 extern sub_65b7b0:near
-public CTaskComplexFleeEntity__m28
+public _ZN22CTaskComplexFleeEntity14ControlSubTaskEP4CPed
 public loc_65bbe8
 public loc_65bc15
 public loc_65bc3f
@@ -20,7 +20,7 @@ public loc_65bc9d
 public loc_65bcfc
 public loc_65bcfd
 .text segment byte public use32 'CODE'
-CTaskComplexFleeEntity__m28:
+_ZN22CTaskComplexFleeEntity14ControlSubTaskEP4CPed:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_65bbb0

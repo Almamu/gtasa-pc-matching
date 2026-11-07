@@ -99,7 +99,7 @@ public unk_c3ef8c
 public unk_c3ef8e
 public _ZN5CDraw15ms_fLODDistanceE
 public _ZN5CDraw12ms_fFarClipZE
-public _cameraMinVisibleCoord
+public _ZN5CDraw13ms_fNearClipZE
 public _ZN5CDraw15ms_fAspectRatioE
 public _ZN5CDraw7FadeRedE
 public unk_c3efa9
@@ -345,7 +345,7 @@ _ZN5CDraw15ms_fLODDistanceE:
 db 4 dup (?)
 _ZN5CDraw12ms_fFarClipZE:
 db 4 dup (?)
-_cameraMinVisibleCoord:
+_ZN5CDraw13ms_fNearClipZE:
 db 4 dup (?)
 _ZN5CDraw15ms_fAspectRatioE:
 db 4 dup (?)

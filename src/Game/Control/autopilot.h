@@ -57,6 +57,12 @@ public:
     uint8 _pad41[0xa];  // 0x41: not declared yet
     UInt8 SlowingDownForCar : 1;  // 0x4b
     UInt8 SlowingDownForPed : 1;
+    UInt8 AvoidLevelTransitions : 1;
+    UInt8 bAlwaysInFastLane : 1;
+    UInt8 bAlwaysInSlowLane : 1;
+    UInt8 bWarnTargetEntity : 1;
+    UInt8 bDontGoAgainstTraffic : 1;
+    UInt8 bLeaveAfterAWhile : 1;
     uint8 _pad4c[0x3];  // 0x4c: not declared yet
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet

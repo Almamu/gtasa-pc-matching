@@ -9,6 +9,7 @@ extern _ZNK12CTaskManager21GetSimplestActiveTaskEv:near
 extern _ZNK16CPedIntelligence14FindTaskByTypeEi:near
 extern _ZNK4CPed7IsAliveEv:near
 public CEventPotentialWalkIntoPed__m14
+public _ZNK26CEventPotentialWalkIntoPed10AffectsPedEv
 public loc_4ae820
 public loc_4ae827
 public loc_4ae873
@@ -19,6 +20,7 @@ public loc_4ae912
 public loc_4ae939
 .text segment byte public use32 'CODE'
 CEventPotentialWalkIntoPed__m14:
+_ZNK26CEventPotentialWalkIntoPed10AffectsPedEv:
 push ebx
 push edi
 mov edi, dword ptr [esp + 0Ch]

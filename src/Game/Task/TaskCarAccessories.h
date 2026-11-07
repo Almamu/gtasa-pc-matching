@@ -86,6 +86,27 @@ public:
     static void FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
+class CTaskSimpleCarSetPedOut : public CTaskSimple
+{
+    CVehicle *m_pTargetVehicle;  // 0x08
+    int m_iTargetDoor;  // 0x0c
+    bool m_bSwitchOffEngine;  // 0x10
+    bool m_bWarpingOutOfCar;  // 0x11
+    bool m_bFallingOutOfCar;  // 0x12
+    bool m_bKnockedOffBike;  // 0x13
+    uint8 m_nDoorFlagsToClear;  // 0x14
+    uint8 m_nNumGettingInToClear;  // 0x15
+public:
+    CTaskSimpleCarSetPedOut(CVehicle *pTargetVehicle, const int iTargetDoor, const bool bSwitchOffEngine);
+    virtual ~CTaskSimpleCarSetPedOut();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    // the body is from its inlined copy (CCutsceneMgr::LoadCutsceneData_preload)
+    void SetIsWarpingPedOutOfCar() { m_bWarpingOutOfCar = true; }
+};
+
 class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
 {
     bool m_bIsFinished;  // 0x08

@@ -11,6 +11,13 @@ class CPhysical;
 class CPtrList;
 struct EntityInfo;
 
+extern float FadeDistMult;
+
+inline float GetFadeDistMult()
+{
+    return FadeDistMult;
+}
+
 class CRenderer
 {
 public:
@@ -37,6 +44,9 @@ protected:
     static EntityInfo *ms_pLodRenderList;
     static EntityInfo *ms_pLodDontRenderList;
 public:
+    static void SetIsLoadingPriority(bool pri) { m_loadingPriority = pri; }
+    static bool IsLoadingPriority() { return m_loadingPriority; }
+    static float GetLowLodDistanceScale() { return ms_lowLodDistScale; }
     static void Init();
     static void Shutdown();
     static void ConstructRenderList();

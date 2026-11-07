@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z20RwV3dTransformPointsP5RwV3dPKS_iPK11RwMatrixTag:near
 extern _ZN5CDraw12ms_fFarClipZE:byte
-extern _cameraMinVisibleCoord:byte
+extern _ZN5CDraw13ms_fNearClipZE:byte
 public CCamera__IsSphereVisible_Internal
 public loc_420d2d
 public loc_420d36
@@ -32,7 +32,7 @@ call near ptr _Z20RwV3dTransformPointsP5RwV3dPKS_iPK11RwMatrixTag
 fld dword ptr [esp + 018h]
 fadd dword ptr [esp + 028h]
 add esp, 010h
-fcomp dword ptr ds:[_cameraMinVisibleCoord]
+fcomp dword ptr ds:[_ZN5CDraw13ms_fNearClipZE]
 fnstsw ax
 test ah, 5
 jnp near ptr loc_420d2d

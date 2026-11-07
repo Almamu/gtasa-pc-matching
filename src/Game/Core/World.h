@@ -21,6 +21,9 @@ public:
     static void FindObjectsInRange(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum, Int16 MaxNum,
                                    CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                    bool bCheckObjects, bool bCheckDummies);
+    static void FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
+                                         Int16 MaxNum, CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                         bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
@@ -62,6 +65,7 @@ public:
     static void ClearForRestart();
     static void Process();
     static void ShutDown();
+    static void RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity);
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                     bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);
@@ -79,6 +83,7 @@ public:
     static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
     static uint32 ms_iProcessLineNumCrossings;
     static CPtrListDoubleLink ms_listObjectsWithControlCode;
+    static CPtrListDoubleLink ms_listMovingEntityPtrs;
     static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
                                            bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
                                            bool bSeeThroughStuff);

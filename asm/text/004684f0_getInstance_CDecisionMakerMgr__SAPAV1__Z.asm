@@ -8,10 +8,12 @@ extern _ZN19CDecisionMakerTypes19m_pPedDecisionTypesE:byte
 extern _Znwj:near
 extern _eh_handler_4684f0:near
 public ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
+public _ZN19CDecisionMakerTypes21GetDecisionMakerTypesEv
 public loc_468547
 public loc_46854e
 .text segment byte public use32 'CODE'
 ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z:
+_ZN19CDecisionMakerTypes21GetDecisionMakerTypesEv:
 push -1
 push offset _eh_handler_4684f0
 mov eax, dword ptr fs:[0]
