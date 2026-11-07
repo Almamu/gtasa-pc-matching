@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public sub_7c70c0
+public _SkinFindNumUsedBones
 public loc_7c70f0
 public loc_7c7107
 public loc_7c712d
@@ -12,7 +12,7 @@ public loc_7c7145
 public loc_7c7167
 public loc_7c718a
 .text segment byte public use32 'CODE'
-sub_7c70c0:
+_SkinFindNumUsedBones:
 push ecx
 mov eax, dword ptr [esp + 01Ch]
 push ebp
