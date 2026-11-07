@@ -4,6 +4,23 @@
 #include "../Control/autopilot.h"
 #include "../Core/Physical.h"
 
+enum VehicleType
+{
+    VEHICLE_TYPE_NONE = -1,
+    VEHICLE_TYPE_CAR,
+    VEHICLE_TYPE_MONSTERTRUCK,
+    VEHICLE_TYPE_QUADBIKE,
+    VEHICLE_TYPE_HELI,
+    VEHICLE_TYPE_PLANE,
+    VEHICLE_TYPE_BOAT,
+    VEHICLE_TYPE_TRAIN,
+    VEHICLE_TYPE_NOT_USED,
+    VEHICLE_TYPE_FAKE_PLANE,
+    VEHICLE_TYPE_BIKE,
+    VEHICLE_TYPE_BMX,
+    VEHICLE_TYPE_TRAILER,
+};
+
 enum eVehicleAppearance
 {
     APR_UNKNOWN,
@@ -14,10 +31,14 @@ enum eVehicleAppearance
     APR_PLANE,
 };
 
+struct tHandlingData;
+
 class CVehicle : public CPhysical
 {
 public:
-    uint8 _pad138[0x258];  // 0x138: not declared yet
+    uint8 _pad138[0x24c];  // 0x138: not declared yet
+    tHandlingData *pHandling;  // 0x384
+    uint8 _pad388[0x8];  // 0x388: not declared yet
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
     {
@@ -64,5 +85,12 @@ public:
     CVehicleFlags m_nVehicleFlags;  // 0x428
     uint8 _pad42d[0x79];  // 0x42d: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
+    uint8 _pad4a8[0xe8];  // 0x4a8: not declared yet
+    int32 m_baseVehicleType;  // 0x590
+    int32 m_vehicleType;  // 0x594
+    uint8 _pad598[0x8];  // 0x598: not declared yet
+
+    int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    int32 GetVehicleType() const { return m_vehicleType; }
     eVehicleAppearance GetVehicleAppearance() const;
 };

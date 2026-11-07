@@ -1,0 +1,12 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+41ccb0,src/Game/Vehicles/Floater.cpp,?GetForward@CPlaceable@@QBE?AVCVector@@XZ,matching,80,90,,,,
+6c2740,src/Game/Vehicles/Floater.cpp,??0cBuoyancy@@QAE@XZ,matching,16,90,,,,
+6c2750,src/Game/Vehicles/Floater.cpp,?CalcBuoyancyForce@cBuoyancy@@AAE_NPAVCPhysical@@PAVCVector@@1@Z,matching,192,90,,,,
+6c2810,src/Game/Vehicles/Floater.cpp,?FindWaterLevel@cBuoyancy@@AAEXABVCVector@@PAV2@PAW4tWaterLevel@@@Z,matching,176,90,,,,
+6c28c0,src/Game/Vehicles/Floater.cpp,?FindWaterLevelNorm@cBuoyancy@@AAEXABVCVector@@PAV2@PAW4tWaterLevel@@1@Z,matching,176,90,,,,
+6c2970,src/Game/Vehicles/Floater.cpp,?SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z,matching,528,90,,,,
+6c2b80,src/Game/Vehicles/Floater.cpp,??1cBuoyancy@@QAE@XZ,matching,16,90,,,,
+6c2b90,src/Game/Vehicles/Floater.cpp,?PreCalcSetup@cBuoyancy@@AAEXPAVCPhysical@@M@Z,matching,1184,90,,,,
+6c3030,src/Game/Vehicles/Floater.cpp,?ProcessBuoyancyBoat@cBuoyancy@@QAE_NPAVCVehicle@@MPAVCVector@@1_N@Z,matching,1200,90,,,,
+6c3b00,src/Game/Vehicles/Floater.cpp,?SimpleCalcBuoyancy@cBuoyancy@@AAEXPAVCPhysical@@@Z,matching,1008,90,,,,
+6c3ef0,src/Game/Vehicles/Floater.cpp,?ProcessBuoyancy@cBuoyancy@@QAE_NPAVCPhysical@@MPAVCVector@@1@Z,matching,576,90,,,,

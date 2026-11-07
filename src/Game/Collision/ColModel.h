@@ -9,7 +9,8 @@ class CColModel
 {
     // what new CColModel asks for: 0x30 bytes, starting with the bounding box
     CVector m_vecMin;
-    char m_pad[0x24];
+    CVector m_vecMax;
+    char m_pad[0x18];
 
 public:
     CColModel();
@@ -19,4 +20,5 @@ public:
     void MakeMultipleAlloc();
     void RemoveCollisionVolumes();
     const CVector &GetBoundBoxMin() const { return m_vecMin; }
+    const CVector &GetBoundBoxMax() const { return m_vecMax; }
 };

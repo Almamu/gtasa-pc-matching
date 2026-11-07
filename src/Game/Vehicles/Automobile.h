@@ -20,11 +20,12 @@ public:
         UInt8 bIsMonsterTruck : 1;
     };
 
-    uint8 _pad4a8[0xf8];  // 0x4a8: the rest of CVehicle's members, not declared yet
     CDamageManager Damage;  // 0x5a0
     CDoor Door[MAX_DOORS];  // 0x5b8
     uint8 _pad648[0x220];  // 0x648: not declared yet
     CAutomobileFlags m_nAutomobileFlags;  // 0x868
+    uint8 _pad869[0xf7];  // 0x869: not declared yet
+    UInt8 nNoOfContactWheels;  // 0x960
 
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
