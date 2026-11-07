@@ -325,7 +325,12 @@ public:
     UInt16 m_MoneyCarried;  // 0x756
     float m_wobble;  // 0x758
     float m_wobbleSpeed;  // 0x75c
-    uint8 _pad760[0x24];  // 0x760: not declared yet
+    uint8 _pad760[0xc];  // 0x760: not declared yet
+    CVector m_vecAttachOffset;  // 0x76c
+    uint16 m_nAttachLookDirn;  // 0x778
+    uint8 _pad77a[0x2];  // 0x77a: not declared yet
+    float m_fAttachHeadingLimit;  // 0x77c
+    float m_fAttachVerticalLimit;  // 0x780
     int32 m_nOriginalWeaponAmmo;  // 0x784
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -494,6 +499,13 @@ public:
     void RequestDelayedWeapon();
     void PreRenderAfterTest();
     bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
+    CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                               eWeaponType nWeaponType);
+    CEntity *AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                             float fVerticalLimit, eWeaponType nWeaponType);
+    void DettachPedFromEntity();
+    void PositionAttachedPed();
+    void GiveWeaponAtStartOfFight();
 };
 
 RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data);

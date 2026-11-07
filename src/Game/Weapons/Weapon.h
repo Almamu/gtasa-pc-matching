@@ -50,6 +50,9 @@ public:
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
+    void SetWeaponAmmoInClip(int32 nAmmoInClip) { m_nAmmoInClip = nAmmoInClip; }
+    void SetWeaponAmmoTotal(int32 nAmmoTotal) { m_nAmmoTotal = nAmmoTotal; }
+    int32 GetWeaponAmmoTotal() { return m_nAmmoTotal; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();

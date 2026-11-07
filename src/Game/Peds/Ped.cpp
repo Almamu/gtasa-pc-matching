@@ -58,6 +58,7 @@
 #include "../Event/Events.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
+#include "../Control/cheat.h"
 
 // Android's PedIntelligence.h declares it; no header here does yet
 class CDecisionMakerTypes
@@ -2649,4 +2650,191 @@ bool IsPedPointerValid(CPed *pPed)
         return IsEntityPointerValid(pPed->m_pMyVehicle);
 
     return pPed->m_listEntryInfo.GetHeadPtr() || pPed == FindPlayerPed(-1);
+}
+
+// PC has no heist5 test, and gives the weapon with GenerateOldWeaponPickup set
+CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                                 eWeaponType nWeaponType)
+{
+    if (!pEnt)
+        return NULL;
+
+    if (m_nPedFlags.bInVehicle)
+        return NULL;
+
+    m_pAttachToEntity = pEnt;
+    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+
+    m_vecAttachOffset = vecPos;
+    m_nAttachLookDirn = nHeading;
+    m_fAttachHeadingLimit = fHeadingLimit;
+
+    if (IsPlayer())
+        m_nFlags.bUsesCollision = false;
+    else if (pEnt->GetIsTypeVehicle())
+        m_pNOCollisionVehicle = pEnt;
+
+    if (m_eStoredWeapon == WEAPONTYPE_UNIDENTIFIED)
+    {
+        m_eStoredWeapon = GetWeapon()->GetWeaponType();
+        m_nOriginalWeaponAmmo = GetWeapon()->GetWeaponAmmoTotal();
+    }
+
+    if (IsPlayer())
+    {
+        if (nWeaponType != WEAPONTYPE_UNARMED)
+            GiveWeapon(nWeaponType, 30000, true);
+        GetPlayerData()->m_nChosenWeapon = nWeaponType;
+        ((CPlayerPed *)this)->MakeChangesForNewWeapon(nWeaponType);
+
+        if (nWeaponType == WEAPONTYPE_CAMERA)
+        {
+            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
+        }
+        // 338: a model index (no model ids in the DWARF)
+        else if (pEnt->GetModelIndex() == 338 &&
+                 !CWeaponInfo::GetWeaponInfo(nWeaponType, 1)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
+        {
+            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_ATTACHED, 0, 0);
+            GetPlayerData()->m_bFreeAiming = true;
+        }
+        else
+        {
+            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_HELICANNON_1STPERSON, 0, 0);
+        }
+
+        SetPedState(PED_SNIPER_MODE);
+    }
+    else
+    {
+        GiveWeapon(nWeaponType, 30000, true);
+        SetCurrentWeapon(nWeaponType);
+    }
+
+    PositionAttachedPed();
+
+    return pEnt;
+}
+
+CEntity *CPed::AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                               float fVerticalLimit, eWeaponType nWeaponType)
+{
+    if (!AttachPedToEntity(pEnt, vecPos, nHeading, fHeadingLimit, nWeaponType))
+        return NULL;
+
+    m_fAttachVerticalLimit = fVerticalLimit;
+
+    return pEnt;
+}
+
+// PC tests PED_DIE before PED_DEAD
+void CPed::DettachPedFromEntity()
+{
+    CEntity *pTempEnt = m_pAttachToEntity;
+    m_pAttachToEntity = NULL;
+
+    if (GetPedState() == PED_DIE)
+    {
+        m_pNOCollisionVehicle = pTempEnt;
+        ApplyMoveForce(-4.0f * pTempEnt->GetMatrix().GetForward() + CVector(0.0f, 0.0f, 4.0f));
+        SetIsStanding(false);
+    }
+    else if (GetPedState() == PED_DEAD)
+    {
+        return;
+    }
+    else
+    {
+        CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+
+        m_nFlags.bUsesCollision = true;
+
+        if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+        {
+            GetWeapon()->SetWeaponAmmoInClip(0);
+            GetWeapon()->SetWeaponAmmoTotal(0);
+            SetCurrentWeapon(m_eStoredWeapon);
+            GetWeapon()->SetWeaponAmmoTotal(m_nOriginalWeaponAmmo);
+            m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
+        }
+
+        if (IsPlayer())
+            ((CPlayerPed *)this)->ClearWeaponTarget();
+    }
+}
+
+void CPed::GiveWeaponAtStartOfFight()
+{
+    if (GetCharCreatedBy() == MISSION_CHAR)
+        return;
+
+    if (GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
+        return;
+
+    switch (GetPedType())
+    {
+    case PEDTYPE_DEALER:
+    case PEDTYPE_CRIMINAL:
+    case PEDTYPE_PROSTITUTE:
+        if ((RandomSeed & 1023) < 200)
+        {
+            if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+            {
+                GiveDelayedWeapon(WEAPONTYPE_KNIFE, 50);
+                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_KNIFE, 1)->m_nWeaponSlot);
+            }
+        }
+        if ((RandomSeed & 1023) < 400)
+        {
+            if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+            {
+                GiveDelayedWeapon(WEAPONTYPE_PISTOL, 50);
+                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
+            }
+        }
+        break;
+    case PEDTYPE_GANG1:
+    case PEDTYPE_GANG2:
+    case PEDTYPE_GANG3:
+    case PEDTYPE_GANG4:
+    case PEDTYPE_GANG5:
+    case PEDTYPE_GANG6:
+    case PEDTYPE_GANG7:
+    case PEDTYPE_GANG8:
+    case PEDTYPE_GANG9:
+    case PEDTYPE_GANG10:
+        if ((RandomSeed & 1023) < 400)
+        {
+            if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+            {
+                GiveDelayedWeapon(WEAPONTYPE_PISTOL, 50);
+                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
+            }
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+void CPed::GiveWeaponWhenJoiningGang()
+{
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED && m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+    {
+        if (CCheat::IsCheatActive(CCheat::RECRUITME_AK47_CHEAT))
+        {
+            GiveDelayedWeapon(WEAPONTYPE_AK47, 200);
+            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_AK47, 1)->m_nWeaponSlot);
+        }
+        else if (CCheat::IsCheatActive(CCheat::RECRUITME_ROCKET_CHEAT))
+        {
+            GiveDelayedWeapon(WEAPONTYPE_ROCKETLAUNCHER, 200);
+            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_ROCKETLAUNCHER, 1)->m_nWeaponSlot);
+        }
+        else
+        {
+            GiveDelayedWeapon(WEAPONTYPE_PISTOL, 200);
+            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
+        }
+    }
 }

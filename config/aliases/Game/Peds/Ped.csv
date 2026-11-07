@@ -7,6 +7,7 @@ name,label
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?AddWeaponPedForPC@CVisibilityPlugins@@SAXPAVCPed@@@Z,sub_5e46d0
+?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
 ?CanThrowEntity@CTaskSimpleHoldEntity@@QAE_NXZ,dummy_691700
 ?ClumpOffset@@3HA,ClumpOffset
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
@@ -24,12 +25,14 @@ name,label
 ?IsVehiclePointerValid@@YA_NPAVCVehicle@@@Z,_Z21IsVehiclePointerValidP8CVehicle
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?Normalise@CVector2D@@QAEXXZ,sub_44e480
+?PositionAttachedPed@CPed@@QAEXXZ,_ZN4CPed19PositionAttachedPedEv
 ?PreRenderAfterTest@CPed@@QAEXXZ,_ZN4CPed18PreRenderAfterTestEv
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RenderJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,_ZN18CTaskSimpleJetPack13RenderJetPackEP4CPed
+?SetNewPlayerWeaponMode@CCamera@@QAEXFFF@Z,_ZN7CCamera22SetNewPlayerWeaponModeEsss
 ?SetOrientation@CPlaceable@@QAEXMMM@Z,_ZN10CPlaceable14SetOrientationEfff
 ?SetPedDecisionMakerType@CPedIntelligence@@QAEXH@Z,_ZN16CPedIntelligence23SetPedDecisionMakerTypeEi
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
@@ -44,6 +47,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?gpShadowPedTex@@3PAURwTexture@@A,gpShadowPedTex
+?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
 ?m_sGunFlashBlendStart@CPed@@2GA,_ZN4CPed21m_sGunFlashBlendStartE
@@ -115,4 +119,5 @@ __real@bdcccccd,unk_858ef4
 __real@be851eb8,unk_86c334
 __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
+__real@c0800000,unk_859c3c
 _g_bUsingAnimViewer,unk_b72c70
