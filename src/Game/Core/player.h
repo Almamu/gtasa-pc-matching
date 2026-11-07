@@ -62,6 +62,7 @@ public:
 class CPlayerInfo
 {
 public:
+    CVector GetPos();
     CPlayerPed *pPed;  // 0x00
     uint8 _pad004[0xac];  // 0x04: PlayerPedData, not declared here yet
     CVehicle *pRemoteVehicle;  // 0xb0
