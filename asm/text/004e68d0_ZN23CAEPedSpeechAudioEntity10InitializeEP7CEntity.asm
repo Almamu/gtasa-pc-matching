@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPedSound__InitModelSound:near
+extern _ZN23CAEPedSpeechAudioEntity28GetVoiceAndTypeForSpecialPedEj:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern sub_4c7300:near
 public _ZN23CAEPedSpeechAudioEntity10InitialiseEP7CEntity
@@ -50,7 +50,7 @@ jne short loc_4e69b1
 mov ecx, dword ptr [ecx + 4]
 push ecx
 mov ecx, esi
-call near ptr CPedSound__InitModelSound
+call near ptr _ZN23CAEPedSpeechAudioEntity28GetVoiceAndTypeForSpecialPedEj
 db 03Ah,0C3h ; cmp al, bl
 je short loc_4e69d5
 loc_4e6970:

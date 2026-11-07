@@ -302,16 +302,16 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
         if (s_bPedConversationHappening)
         {
-            if ((&s_pConversationPed1->m_PedSpeechAudioEntity == this &&
+            if ((this == &s_pConversationPed1->m_PedSpeechAudioEntity &&
                  m_PedSpeechSlotID == s_pConversationPedSlot1) ||
-                (&s_pConversationPed2->m_PedSpeechAudioEntity == this && m_PedSpeechSlotID == s_pConversationPedSlot2))
+                (this == &s_pConversationPed2->m_PedSpeechAudioEntity && m_PedSpeechSlotID == s_pConversationPedSlot2))
             {
                 s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
             }
         }
         else if (s_bPlayerConversationHappening)
         {
-            if (&s_pPlayerConversationPed->m_PedSpeechAudioEntity == this &&
+            if (this == &s_pPlayerConversationPed->m_PedSpeechAudioEntity &&
                 s_pConversationPedSlot1 == m_PedSpeechSlotID)
             {
                 s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_RESERVED);
@@ -1118,6 +1118,8 @@ Bool8 CAEPedSpeechAudioEntity::CanPedSayGlobalContext(Int16 GlobalContext)
         if (gGngSpeechLookup[PedTypeSpecificSpeechContext][m_VoiceID][0] == -1)
             return false;
         break;
+    case PED_TYPE_GIRLFRIEND:
+        return false;
     default:
         return false;
     }
@@ -1186,7 +1188,7 @@ Bool8 CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(Int32 iModel)
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModel);
 
     m_PedType = pModelInfo->GetAudioPedType();
-    if (m_PedType < 0 || m_PedType > PED_TYPE_SPECIAL)
+    if (m_PedType < 0 || m_PedType >= PED_TYPE_END)
         return false;
 
     if (m_PedType == PED_TYPE_SPECIAL)
@@ -1231,13 +1233,13 @@ Bool8 CAEPedSpeechAudioEntity::GetSexFromModel(Int32 iModel)
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModel);
     Int16 nOrigPedType;  // unused, as in the original
 
-    if (pModelInfo->GetAudioPedType() < 0 || pModelInfo->GetAudioPedType() > PED_TYPE_SPECIAL)
+    if (pModelInfo->GetAudioPedType() < 0 || pModelInfo->GetAudioPedType() >= PED_TYPE_END)
         return false;
 
     if (pModelInfo->GetAudioPedType() == PED_TYPE_SPECIAL)
         return GetSexForSpecialPed(pModelInfo->GetHashKey());
 
-    if (pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE || pModelInfo->GetDefaultPedType() == PEDTYPE_CIVFEMALE)
+    if (pModelInfo->GetDefaultPedType() == PEDTYPE_CIVFEMALE || pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE)
         m_bFemale = true;
     else
         m_bFemale = false;
@@ -1474,7 +1476,7 @@ Int16 CAEPedSpeechAudioEntity::GetSpecificSpeechContext(Int16 GlobalSpeechContex
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
         return -1;
 
-    if (m_PedType < 0 || m_PedType > PED_TYPE_SPECIAL)
+    if (m_PedType < 0 || m_PedType >= PED_TYPE_END)
         return -1;
 
     i = 0;
@@ -1493,7 +1495,7 @@ Int16 CAEPedSpeechAudioEntity::GetSpecificSpeechContext(Int16 GlobalSpeechContex
 
 Bool8 CAEPedSpeechAudioEntity::IsGlobalContextPain(Int16 GlobalSpeechContext)
 {
-    if (GlobalSpeechContext >= CONTEXT_GLOBAL_PAIN_COUGH && GlobalSpeechContext <= CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL)
+    if (GlobalSpeechContext > CONTEXT_GLOBAL_PAIN_START && GlobalSpeechContext < CONTEXT_GLOBAL_PAIN_END)
         return true;
 
     return false;
@@ -1501,7 +1503,7 @@ Bool8 CAEPedSpeechAudioEntity::IsGlobalContextPain(Int16 GlobalSpeechContext)
 
 Bool8 CAEPedSpeechAudioEntity::IsGlobalContextImportantForStreaming(Int16 GlobalContext)
 {
-    if (m_PedType == PED_TYPE_PLAYER || m_PedType == PED_TYPE_GIRLFRIEND)
+    if (m_PedType == PED_TYPE_GIRLFRIEND || m_PedType == PED_TYPE_PLAYER)
         return true;
 
     switch (GlobalContext)
@@ -1562,7 +1564,7 @@ Bool8 CAEPedSpeechAudioEntity::IsGlobalContextImportantForInterupting(Int16 Glob
 
 Bool8 CAEPedSpeechAudioEntity::IsGlobalContextImportantForWidescreen(Int16 GlobalContext)
 {
-    if (m_PedType == PED_TYPE_PLAYER || m_PedType == PED_TYPE_GIRLFRIEND)
+    if (m_PedType == PED_TYPE_GIRLFRIEND || m_PedType == PED_TYPE_PLAYER)
         return true;
 
     switch (GlobalContext)
@@ -1740,9 +1742,9 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
     if (s_bPedConversationHappening && !IsGlobalContextImportantForInterupting(GlobalSpeechContext) &&
         !IsGlobalContextPain(GlobalSpeechContext))
     {
-        if (&s_pConversationPed1->m_PedSpeechAudioEntity == this)
+        if (this == &s_pConversationPed1->m_PedSpeechAudioEntity)
             FreeSlot = s_pConversationPedSlot1;
-        else if (&s_pConversationPed2->m_PedSpeechAudioEntity == this)
+        else if (this == &s_pConversationPed2->m_PedSpeechAudioEntity)
             FreeSlot = s_pConversationPedSlot2;
 
         if (FreeSlot != -1)
@@ -1756,7 +1758,7 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
     if (s_bPlayerConversationHappening && !IsGlobalContextImportantForInterupting(GlobalSpeechContext) &&
         !IsGlobalContextPain(GlobalSpeechContext))
     {
-        if (&s_pPlayerConversationPed->m_PedSpeechAudioEntity == this)
+        if (this == &s_pPlayerConversationPed->m_PedSpeechAudioEntity)
             FreeSlot = s_pConversationPedSlot1;
 
         if (FreeSlot != -1)
