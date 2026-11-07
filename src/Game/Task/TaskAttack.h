@@ -145,9 +145,11 @@ public:
 // 0x20 bytes
 class CTaskComplexDestroyCar : public CTaskComplex
 {
-    uint8 _pad0c[0x10 - 0xc];
-    CVehicle *m_pTargetVehicle;  // 0x10
-    uint8 _pad14[0x20 - 0x14];
+    bool m_bNewTarget;
+    CVehicle *m_pTargetVehicle;
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
 public:
     CTaskComplexDestroyCar(CVehicle *, uint32, uint32, uint32);
     virtual ~CTaskComplexDestroyCar();

@@ -2061,7 +2061,7 @@ int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadiu
     {
         if (CTagManager::IsTag(ppResults[i]))
         {
-            // set first here, where Android sets it after SetAlpha: only this order keeps the original's registers
+            // set first, as the original stores it straight after IsTag (Android sets it after SetAlpha)
             bHitSomething = true;
 
             vecHitNormal = ppResults[i]->GetMatrix().GetForward();
