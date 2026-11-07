@@ -18,6 +18,7 @@ _ZN10C3dMarkers4InitEv,__placed_f724e40,0
 _ZN10C3dMarkers6RenderEv,__placed_f725040,0
 _ZN10C3dMarkers6UpdateEv,__placed_f7227b0,0
 _ZN10C3dMarkers8ShutdownEv,__placed_f722710,0
+_ZN10CSpecialFX11Render2DFXsEv,__placed_f721660,0
 _ZN10CSpecialFX15AddWeaponStreakEi,__placed_f7233f0,0
 _ZN10CSpecialFX4InitEv,__placed_f7268f0,0
 _ZN10CSpecialFX6RenderEv,__placed_f726ad0,0
@@ -94,6 +95,18 @@ loc_7214c3,__placed_f7211f0,723
 loc_721530,__placed_f7211f0,832
 loc_7215eb,__placed_f7211f0,1019
 loc_72164a,__placed_f7211f0,1114
+loc_721780,__placed_f721660,288
+loc_721879,__placed_f721660,537
+loc_7218a9,__placed_f721660,585
+loc_72192f,__placed_f721660,719
+loc_7219c5,__placed_f721660,869
+loc_721abe,__placed_f721660,1118
+loc_721aee,__placed_f721660,1166
+loc_721b80,__placed_f721660,1312
+loc_721bfc,__placed_f721660,1436
+loc_721c5f,__placed_f721660,1535
+loc_721c9b,__placed_f721660,1595
+loc_721d1c,__placed_f721660,1724
 loc_721d4a,__placed_f721d30,26
 loc_721d55,__placed_f721d50,5
 loc_721d83,__placed_f721d70,19
