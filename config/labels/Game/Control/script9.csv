@@ -7,6 +7,8 @@ CTask_85A388__m18,__placed_f493810,0
 CTask_85A388__m20,__placed_f496080,0
 CTask_85A388__m24,__placed_f496600,0
 CTask_85A388__scalar_destructor,__placed_f493870,0
+_859DC4__destructor_2,__placed_f492f60,0
+_85A384__constructor2,__placed_f492f20,0
 _CTask_85A388__destructor,__placed_f493890,0
 _ZN11CTheScripts19AddScriptCheckpointEfffffffi,__placed_f4935a0,0
 _ZN11CTheScripts21RenderAllSearchLightsEv,__placed_f493e30,0

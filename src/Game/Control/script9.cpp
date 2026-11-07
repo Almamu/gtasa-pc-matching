@@ -268,7 +268,8 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 }
 
 // stand-ins for ProcessCommands1700To1799's uses, while that's in asm: its new instantiates the vtable's members, and
-// it calls these two inlines
+// it calls these two inlines. The constructor also brings CEntitySeekPosCalculatorRadiusAngleOffset's default
+// constructor and destructor out of line, as the original's copies at 492f20 and 492f60 are
 template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexSeekEntity(
     CEntity *, const int, const int, const float, const float, const float, const bool8, const bool8);
 template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::~CTaskComplexSeekEntity();
