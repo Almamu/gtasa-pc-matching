@@ -1,0 +1,10 @@
+name,label
+?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
+?DrawDebugAngledSquare@CTheScripts@@SAXMMMMMMMM@Z,_ZN11CTheScripts21DrawDebugAngledSquareEffffffff
+?Normalise@CVector2D@@QAEXXZ,sub_44e480
+?ScriptAttachedAnimGroups@CTheScripts@@2PAUanim_group_attached_to_char@@A,_ZN11CTheScripts24ScriptAttachedAnimGroupsE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+__real@00000000,fZero
+__real@3f800000,fOne
+__real@3fc90fdb,unk_858fe4
+__real@40c90fdb,_twoPi

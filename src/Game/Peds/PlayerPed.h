@@ -6,6 +6,7 @@
 #include "../Core/player.h"
 
 class CColPoint;
+class CEventDamage;
 class CPad;
 
 inline CWanted *CPed::GetPlayerWanted() const
@@ -32,9 +33,11 @@ public:
     virtual void SetMoveAnim() {}  // vtable 23
     virtual bool Save();  // vtable 24
     virtual bool Load();  // vtable 25
+    static void SetupPlayerPed(int32 nPlayerNum);
     static void RemovePlayerPed(int32 nPlayerNum);
     static void DeactivatePlayerPed(int32 nPlayerNum);
     static void ReactivatePlayerPed(int32 nPlayerNum);
+    void SetInitialState(bool bReplay);
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int32 weaponSlot);
     static bool PedCanBeTargettedVehicleWise(CPed *pPed);
@@ -47,13 +50,17 @@ public:
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
     void DisbandPlayerGroup();
+    void ProcessGroupBehaviour(CPad *pPad);
+    void MakeThisPedJoinOurGroup(CPed *pCandidate);
     void MakePlayerGroupReappear();
     bool HandleSprintEnergy(bool bSprint, float fRate);
+    float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector *pvecTarget);
+    void MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage);
     void ForceGroupToAlwaysFollow(bool bOn);
     void ForceGroupToNeverFollow(bool bOn);
     void TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty);
