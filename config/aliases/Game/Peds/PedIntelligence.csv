@@ -8,6 +8,7 @@ name,label
 ??_C@_0N@KPLPDBB@PedEvent?4txt?$AA@,aPedevent_txt
 ?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,_ZN17CTaskSimpleUseGun9ClearAnimEP4CPed
 ?ComputeDefaultTasks@CPedGroupIntelligence@@QAEXPAVCPed@@@Z,sub_5f88d0
+?FixHandsToBars@CBike@@QAEXPAVCPed@@@Z,_ZN5CBike14FixHandsToBarsEP4CPed
 ?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,sub_673d00
 ?HandleEvents@CEventHandler@@QAEXXZ,_ZN13CEventHandler12HandleEventsEv
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
@@ -18,6 +19,7 @@ name,label
 ?ScanForEntitiesInRange@CEntityScanner@@MAEXHABVCPed@@@Z,_ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetScriptCommandTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@@Z,sub_5f8560
+?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_fSearchDistance@CPedAttractorManager@@2MB,unk_86c52c

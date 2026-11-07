@@ -223,6 +223,7 @@ public:
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
     }
+    void ProcessAfterPreRender();
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {
@@ -293,4 +294,9 @@ public:
     void ClearTaskDuckSecondary();
     C2dEffect *GetEffectInUse() const;
     void SetEffectInUse(C2dEffect *pEffect);
+    void ProcessAfterProcCol();
+    void ProcessEventHandler();
+    bool Respects(const CPed &otherPed) const;
+    static bool AreFriends(const CPed &ped1, const CPed &ped2);
+    bool IsPedGoingSomewhereOnFoot() const;
 };

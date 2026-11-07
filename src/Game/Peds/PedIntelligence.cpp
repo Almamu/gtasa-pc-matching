@@ -11,6 +11,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
+#include "../Core/LoadMonitor.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
 #include "../Objects/Object.h"
@@ -21,7 +22,12 @@
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
+#include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Weapons/Weapon.h"
+#include "../Effects/fxSystem.h"
+#include "../RwStuff/handy.h"
+#include <rphanim.h>
 
 // Android's calls strcasecmp, which the PC build links as _stricmp
 #define strcasecmp _stricmp
@@ -856,4 +862,167 @@ C2dEffect *CPedIntelligence::GetEffectInUse() const
 void CPedIntelligence::SetEffectInUse(C2dEffect *pEffect)
 {
     m_eventScanner.m_attractorScanner.SetEffectInUse(pEffect);
+}
+
+void CPedIntelligence::ProcessAfterProcCol()
+{
+    g_LoadMonitor.StartTimer(ePedAI);
+
+    bool bNoTask = true;
+    bool bDidPositioning = false;
+    CTask *pSimplestTask = m_taskManager.GetSimplestActiveTask();
+    if (pSimplestTask && pSimplestTask->IsSimpleTask())
+    {
+        bNoTask = false;
+        bDidPositioning = ((CTaskSimple *)pSimplestTask)->SetPedPosition(m_pPed);
+    }
+
+    // the simplest active task didn't position the ped: the default task may
+    if (!bDidPositioning && !bNoTask)
+    {
+        pSimplestTask = m_taskManager.GetSimplestTask(TASK_PRIMARY_DEFAULT);
+        if (pSimplestTask && pSimplestTask->IsSimpleTask())
+            bDidPositioning = ((CTaskSimple *)pSimplestTask)->SetPedPosition(m_pPed);
+    }
+
+    if (bDidPositioning)
+    {
+        m_pPed->UpdateRwMatrix();
+        m_pPed->UpdateRwFrame();
+    }
+
+    m_pPed->m_nPedFlags.bCalledPreRender = false;
+
+    g_LoadMonitor.EndTimer(ePedAI);
+}
+
+void CPedIntelligence::ProcessAfterPreRender()
+{
+    g_LoadMonitor.StartTimer(ePedAI);
+
+    if (GetTaskSecondaryPartialAnim() && GetTaskSecondaryPartialAnim()->IsSimpleTask())
+    {
+        if (((CTaskSimple *)GetTaskSecondaryPartialAnim())->SetPedPosition(m_pPed))
+        {
+            if (GetTaskSecondaryAttack())
+            {
+                if (GetTaskSecondaryAttack()->GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
+                    ((CTaskSimple *)GetTaskSecondaryAttack())->SetPedPosition(m_pPed);
+            }
+        }
+    }
+
+    if (GetTaskUseGun())
+        ((CTaskSimple *)GetTaskUseGun())->SetPedPosition(m_pPed);
+
+    CWeapon *pWeapon = m_pPed->GetWeapon();
+    if (pWeapon->m_eWeaponType == WEAPONTYPE_MOLOTOV)
+    {
+        if (pWeapon->m_pWeaponFxSys)
+        {
+            // the molotov's effect follows the hand
+            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->GetRwObject());
+            int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+            RwMatrix *pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+
+            RwV3d offsetPos = {0.05f, 0.05f, 0.14f};
+            RwV3d newOffsetPos;
+            RwV3dTransformPoint(&newOffsetPos, &offsetPos, pPedHandMat);
+
+            RwMatrix fxMat = *m_pPed->GetRwMatrix();
+            fxMat.pos.x = newOffsetPos.x;
+            fxMat.pos.y = newOffsetPos.y;
+            fxMat.pos.z = newOffsetPos.z;
+
+            RwMatrixUpdate(&fxMat);
+            pWeapon->m_pWeaponFxSys->SetMatrix(&fxMat);
+        }
+    }
+
+    if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle &&
+        m_pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)m_pPed->m_pMyVehicle)->FixHandsToBars(m_pPed);
+    }
+
+    g_LoadMonitor.EndTimer(ePedAI);
+}
+
+void CPedIntelligence::ProcessEventHandler()
+{
+    m_eventHandler.HandleEvents();
+}
+
+bool CPedIntelligence::IsFriendlyWith(const CPed &otherPed) const
+{
+    const int32 nBitFieldRespect = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
+    const int32 nBitFieldLike = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_LIKE);
+    const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
+    return ((m_pPed->GetPedType() == otherPed.GetPedType()) || (nBitFieldRespect & pedflag) ||
+            (nBitFieldLike & pedflag));
+}
+
+bool CPedIntelligence::IsThreatenedBy(const CPed &otherPed) const
+{
+    const int nBitFieldDislike = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_DISLIKE);
+    const int nBitFieldHate = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
+    const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
+    return (nBitFieldDislike & pedflag) || (nBitFieldHate & pedflag);
+}
+
+bool CPedIntelligence::Respects(const CPed &otherPed) const
+{
+    const int32 nBitFieldRespect = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
+    const int32 pedflag = CPedType::GetPedFlag(otherPed.GetPedType());
+    return nBitFieldRespect & pedflag;
+}
+
+CVehicle *CPedIntelligence::IsInACarOrEnteringOne()
+{
+    CTask *pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+    if (!pTask)
+        pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+    if (pTask)
+        return ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
+
+    pTask = FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
+    if (pTask)
+        return ((CTaskSimpleCarDrive *)pTask)->m_pTargetVehicle;
+
+    return NULL;
+}
+
+bool CPedIntelligence::AreFriends(const CPed &ped1, const CPed &ped2)
+{
+    return ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1);
+}
+
+bool CPedIntelligence::IsPedGoingSomewhereOnFoot() const
+{
+    CTask *pSimplestTask = GetTaskActiveSimplest();
+    if (!pSimplestTask)
+        return false;
+    return CTask::IsGoToTask(pSimplestTask);
+}
+
+int CPedIntelligence::GetMoveStateFromGoToTask() const
+{
+    CTask *pSimplestTask = GetTaskActiveSimplest();
+    if (pSimplestTask && CTask::IsGoToTask(pSimplestTask))
+    {
+        CTaskSimpleGoTo *taskGoTo = (CTaskSimpleGoTo *)pSimplestTask;
+        return taskGoTo->GetMoveState();
+    }
+    return PEDMOVE_STILL;
+}
+
+void CPedIntelligence::FlushIntelligence()
+{
+    m_taskManager.Flush();
+    m_eventHandler.ResetResponse();
+    m_eventHandler.ResetHistory();
+    m_eventGroup.Flush(false);
+    m_vehicleScanner.Clear();
+    m_pedScanner.Clear();
+    m_eventScanner.Clear();
 }
