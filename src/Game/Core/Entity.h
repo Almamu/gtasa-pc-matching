@@ -213,4 +213,5 @@ public:
     bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
     void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
     bool CanLodChildRender() { return numLodChildrenRendered != -128; }
+    void SetupBigBuilding();
 };
