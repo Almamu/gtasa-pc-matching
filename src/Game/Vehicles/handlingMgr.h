@@ -275,6 +275,7 @@ enum VehHandlingFlags
 enum VehModelFlags
 {
     MF_IS_BIG = 8,
+    MF_DOUBLE_EXHAUST = 8192,
 };
 
 // Sizes and offsets checked against the PC code: 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8.

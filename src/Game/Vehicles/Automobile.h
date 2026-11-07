@@ -185,6 +185,7 @@ public:
     void StopNitroEffect();
     void PopBootUsingPhysics();
     void CloseAllDoors();
+    void NitrousControl(int8 nGiveBoosts);
     CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
     CPhysical *RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);

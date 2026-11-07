@@ -14,6 +14,8 @@ class CColModel;
 class CColPoint;
 class CPed;
 class CRideAnimData;
+class CBaseModelInfo;
+struct UpgradePosnDesc;
 
 class CRideAnimData
 {
@@ -101,6 +103,7 @@ public:
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
+    static CVehicle *m_aSpecialColVehicle[4];
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -178,7 +181,7 @@ public:
     int8 m_comp1;  // 0x438
     int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
-    uint8 _pad458[0x4];  // 0x458: not declared yet
+    float m_wheelScale;  // 0x458
     UInt16 CarAlarmState;  // 0x45c
     uint8 _pad45e[0x2];  // 0x45e: not declared yet
     CPed *pDriver;  // 0x460
@@ -315,6 +318,21 @@ public:
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);
+    bool SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32 &replacing);
+    bool ClearVehicleUpgradeFlags(int32 modelId, int32 upgrade);
+    RpAtomic *CreateUpgradeAtomic(CBaseModelInfo *pUpgradeModel, const UpgradePosnDesc *pUpgradeDesc,
+                                  RwFrame *pParentFrame, bool bDamaged);
+    void AddUpgrade(int32 modelId, int32 upgrade);
+    void RemoveUpgrade(int32 upgrade);
+    int32 GetUpgrade(int32 upgrade);
+    RpAtomic *CreateReplacementAtomic(CBaseModelInfo *pUpgradeModel, RwFrame *pParentFrame, int32 flags, bool bDamaged,
+                                      bool bCreateFrame);
+    void AddReplacementUpgrade(int32 modelId, int32 component);
+    void RemoveReplacementUpgrade(int32 component);
+    int32 GetReplacementUpgrade(int32 component);
+    void RemoveAllUpgrades();
+    void SetWindowOpenFlag(uint8 nDoor);
+    void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;

@@ -17,7 +17,38 @@ struct UpgradePosnDesc
 // the positions of a vehicle's upgrades, as Android has them up to the last one used
 enum VehicleUpgradePosn
 {
-    UPGRADE_FIRST,  // not declared yet
+    VEH_UPGRADE_BONNET,
+    VEH_UPGRADE_BONNET_LEFT,
+    VEH_UPGRADE_BONNET_RIGHT,
+    VEH_UPGRADE_BONNET_DAMAGED,
+    VEH_UPGRADE_BONNET_LEFT_DAMAGED,
+    VEH_UPGRADE_BONNET_RIGHT_DAMAGED,
+    VEH_UPGRADE_SPOILER,
+    VEH_UPGRADE_SPOILER_DAMAGED,
+    VEH_UPGRADE_WING_LEFT,
+    VEH_UPGRADE_WING_RIGHT,
+    VEH_UPGRADE_FRONTBULLBAR,
+    VEH_UPGRADE_BACKBULLBAR,
+    VEH_UPGRADE_FRONTLIGHTS,
+    VEH_UPGRADE_FRONTLIGHTS_DAMAGED,
+    VEH_UPGRADE_ROOF,
+    VEH_UPGRADE_NITRO,
+    VEH_UPGRADE_HYDRAULICS,
+    VEH_UPGRADE_STEREO,
+    VEH_UPGRADE_MAX,
+};
+
+// the flags of a vehicle's atomics, in CVisibilityPlugins' atomic id
+enum
+{
+    VEHICLE_ATOMIC_NONE,
+    VEHICLE_ATOMIC_OK,
+    VEHICLE_ATOMIC_DAMAGED,
+    VEHICLE_ATOMIC_MASK,
+    VEHICLE_ATOMIC_ALPHA = 64,
+    VEHICLE_ATOMIC_DONTCULL = 1024,
+    VEHICLE_ATOMIC_UPGRADE = 2048,
+    VEHICLE_ATOMIC_DONTRENDERALPHA = 4096,
 };
 
 enum VehiclePartPosn
@@ -43,6 +74,13 @@ enum VehiclePartPosn
 class CVehicleModelInfo : public CBaseModelInfo
 {
 public:
+    class CLinkedUpgradeList
+    {
+    public:
+        int16 FindOtherUpgrade(int16 modelId) const;
+    };
+
+    static CLinkedUpgradeList ms_linkedUpgrades;
     class CVehicleStructure
     {
     public:
@@ -53,7 +91,9 @@ public:
     uint8 _pad20[0x24 - sizeof(CBaseModelInfo)];  // not declared yet
     RpMaterial *pCustomPlateMaterial;  // 0x24
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
-    uint8 _pad28[0x3c - 0x28];  // not declared yet
+    uint8 _pad28[0x31 - 0x28];  // not declared yet
+    uint8 nCarplateDesign;  // 0x31
+    uint8 _pad32[0x3c - 0x32];  // not declared yet
     int32 m_vehicleType;  // 0x3c
     float GetSteerAngle() { return m_steerAngle; }
     float m_wheelScale;  // 0x40
@@ -77,6 +117,11 @@ public:
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
+    static RpAtomic *SetRenderPipelinesCB(RpAtomic *pAtomic, void *pData);
+    static RwObject *SetAtomicFlagCB(RwObject *pObj, void *pData);
+    static RwObject *ClearAtomicFlagCB(RwObject *pObj, void *pData);
+    static RpMaterial *HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData);
+    RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     int32 GetVehicleClass() const { return m_vehicleType; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
