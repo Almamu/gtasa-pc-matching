@@ -27,6 +27,7 @@ public:
     CBox &GetBoundBox() { return m_boxBound; }
     void SetBoundRadius(float r) { m_sphereBound.m_fRadius = r; }
     float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    const CVector &GetBoundOffset() const { return m_sphereBound.m_vecCentre; }
     const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
 };

@@ -54,6 +54,8 @@ class CScriptsForBrains
 public:
     script_brain_struct ScriptBrainArray[70];
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
+    void RequestAttractorScriptBrainWithThisName(const Char *pScriptName);
+    void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName);
     void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
 };
 

@@ -13,7 +13,9 @@
 #define MI_ATOMIC_ARTISTGLASS 5
 #define MI_ATOMIC_TAG 6
 #define MI_ATOMIC_GARAGEDOOR 7
+#define MI_ATOMIC_CRANE 9
 #define MI_ATOMIC_NO_COVER 11
+#define MI_DONT_COLLIDE_WITH_FLYER 0x400
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
@@ -44,7 +46,12 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_PALMTREE << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    uint32 GetDontCollideWithFlyer() const { return m_flags & MI_DONT_COLLIDE_WITH_FLYER; }
     uint32 GetIsAnyTree() const { return GetIsTree() || GetIsPalmTree(); }
+    uint32 GetIsCrane() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetDoesNotProvideCover() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
@@ -67,6 +74,7 @@ protected:
     RpAtomic *m_pDamageAtomic;
     static bool m_bCreateDamagedVersion;
 public:
+    static void SetCreateDamagedVersion(bool bDamaged) { m_bCreateDamagedVersion = bDamaged; }
     CDamageAtomicModelInfo() {}
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return this; }
     virtual void Init();

@@ -41,6 +41,10 @@ enum
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
 class CVector;
 
+class CEntity;
+template <class T>
+class CLink;
+
 class CStreamingInfo
 {
     int16 m_nextIndex;
@@ -59,6 +63,9 @@ public:
 class CStreaming
 {
 public:
+    static CLink<CEntity *> *AddEntity(CEntity *pEntity);
+    static void RemoveEntity(CLink<CEntity *> *pLink);
+    static void RenderEntity(CLink<CEntity *> *pLink);
     static Bool8 IsVeryBusy();
     static void RemoveModel(int32 index);
     static bool ms_disableStreaming;

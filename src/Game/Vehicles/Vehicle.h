@@ -73,6 +73,7 @@ public:
     static bool ms_forceVehicleLightsOff;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
+    static CColModel m_aSpecialColModel[4];
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -160,7 +161,7 @@ public:
     uint8 m_nMaxPassengers;  // 0x488
     uint8 _pad489;  // 0x489: not declared yet
     int8 m_nNitroBoosts;  // 0x48a
-    uint8 _pad48b;  // 0x48b: not declared yet
+    int8 m_nSpecialColModel;  // 0x48b
     CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
     class CFire *m_pFire;  // 0x490
     float m_fSteerAngle;  // 0x494

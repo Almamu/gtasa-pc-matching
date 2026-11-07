@@ -193,6 +193,12 @@ public:
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
+    uint8 _padadc[0xb24 - 0xadc];  // 0xadc: not declared yet
+    CVector m_vecFrustumNormals[4];  // 0xb24
+    CVector m_vecFrustumWorldNormals[4];  // 0xb54
+    CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
+    float m_fFrustumPlaneOffsets[4];  // 0xbb4
+    float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
     bool GetLookingLRBFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
