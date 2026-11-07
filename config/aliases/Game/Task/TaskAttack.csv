@@ -5,16 +5,22 @@ name,label
 ??0CTaskComplexDestroyCar@@QAE@PAVCVehicle@@III@Z,CTaskComplexDestroyCar__ctor
 ??0CTaskComplexDestroyCarArmed@@QAE@PAVCVehicle@@III@Z,CTaskComplexDestroyCarArmed__ctor
 ??0CTaskComplexDestroyCarMelee@@QAE@PAVCVehicle@@@Z,CTask_86D994__constructor
+??0CTaskComplexDragPedFromCar@@QAE@PAVCPed@@H@Z,CTask_86EB6C__constructor
 ??0CTaskComplexEnterCarAsDriver@@QAE@PAVCVehicle@@@Z,CTask_86EAAC__constructor
 ??0CTaskComplexFallAndGetUp@@QAE@W4AnimationId@@W4AssocGroupId@@H@Z,CTaskComplexFallAndGetUp__ctor
 ??0CTaskComplexGoToPointAndStandStill@@QAE@HABVCVector@@MM_N1@Z,CTaskComplexMoveGoToPointAndStandStill__ctor
+??0CTaskComplexInvestigateDisturbance@@QAE@ABVCVector@@PAVCEntity@@@Z,CTask_870010__constructor
 ??0CTaskComplexKillPedOnFoot@@QAE@PAVCPed@@HIIIH@Z,_ZN25CTaskComplexKillPedOnFootC2EP4CPedijjji
+??0CTaskComplexKillPedOnFootArmed@@QAE@PAVCPed@@IIIH@Z,_ZN30CTaskComplexKillPedOnFootArmedC2EP4CPedjjji
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
 ??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev
+??0CTaskComplexSignalAtPed@@QAE@PAVCPed@@HE@Z,CTask_HandGesture__constructor
 ??0CTaskComplexTurnToFaceEntityOrCoord@@QAE@PAVCEntity@@MM@Z,_ZN35CTaskComplexTurnToFaceEntityOrCoordC2EP7CEntityff
 ??0CTaskSimpleBeHit@@QAE@PAVCPed@@W4ePedPieceTypes@@HH@Z,_ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii
+??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z,_ZN24CTaskSimpleCarDriveTimedC2EP8CVehiclei
 ??0CTaskSimpleFightingControl@@QAE@PAVCEntity@@MM@Z,??0CTaskSimpleFightCtrl@@QAE@PAVCEntity@@II@Z
 ??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+??0CTaskSimpleNone@@QAE@XZ,_ZN15CTaskSimpleNoneC2Ev
 ??0CTaskSimpleShakeFist@@QAE@XZ,CTaskSimpleShakeFist__ctor
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@XZ,_859DC4__destructor_2
@@ -65,6 +71,8 @@ name,label
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
+?CanPedOpenLocks@CVehicle@@QBEEPBVCPed@@@Z,sub_6d1e20
+?CanSeeEntityWithLights@CPedIntelligence@@QBEMPBVCEntity@@_N@Z,sub_605550
 ?ClearAimFlag@CPed@@QAEXXZ,sub_5def20
 ?ClearLookFlag@CPed@@QAEXXZ,sub_5e1950
 ?Clone@CTaskComplexDestroyCar@@UBEPAVCTask@@XZ,_ZNK22CTaskComplexDestroyCar5CloneEv
@@ -124,7 +132,9 @@ name,label
 ?CreateNextSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D868__m20
 ?CreateNextSubTask@CTaskComplexRoadRage@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86D9F0__m20
 ?CreateNextSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DAC4__m20
+?DoGangAttackSpeech@CTaskComplexGangLeader@@SAXPAVCPed@@0@Z,sub_65e9a0
 ?FindClosestAcquaintance@CPedAcquaintanceScanner@@QAEXAAVCPed@@HPAPAVCEntity@@HAAPAV2@AAH@Z,sub_607a90
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,_ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
@@ -149,8 +159,10 @@ name,label
 ?GetWeaponSkill@CPed@@QAECXZ,_ZN4CPed14GetWeaponSkillEv
 ?GiveDelayedWeapon@CPed@@QAEXW4eWeaponType@@I@Z,_ZN4CPed17GiveDelayedWeaponE11eWeaponTypej
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
+?IsPassenger@CVehicle@@QBE_NPBVCPed@@@Z,sub_6d1bd0
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
+?IsVehicleHealthy@CCarEnterExit@@SA_NABVCVehicle@@@Z,dummy_64EEC0
 ?MakeAbortable@CTaskComplexDestroyCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D968__m18
 ?MakeAbortable@CTaskComplexDestroyCarArmed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexDestroyCarArmed__m18
 ?MakeAbortable@CTaskComplexDestroyCarMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D994__m18
@@ -195,6 +207,7 @@ name,label
 ?ms_fStealthKillDamage@CPedDamageResponseCalculator@@2MA,_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE
 ?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_85bacc
 ?ms_fTargetRadius@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc84
+?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
@@ -208,6 +221,7 @@ __real@38000100,unk_858c7c
 __real@3ca3d70a,unk_858b38
 __real@3cb851ec,unk_86d9c0
 __real@3d4ccccd,g_blendDistInv_
+__real@3dcccccd,unk_858b1c
 __real@3e800000,unk_858c84
 __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c
@@ -227,3 +241,4 @@ __real@4f800000,unk_858c54
 __real@bf800000,fMinusOne
 __real@c0a00000,unk_858fc8
 __real@c47a0000,unk_859948
+__real@c61c3f9a,unk_86db14

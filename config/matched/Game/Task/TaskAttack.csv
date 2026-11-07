@@ -133,6 +133,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 625c70,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexReactToAttack@@UAEPAVCTask@@PAVCPed@@@Z,matching,432,90,,,,
 625e20,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexKillPedOnFoot@@UAEPAXI@Z,matching,32,90,,,,
 625e40,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskComplexKillPedOnFoot@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,48,90,,,,
+625e70,src/Game/Task/TaskAttack.cpp,?CreateSubTask@CTaskComplexKillPedOnFoot@@IAEPAVCTask@@HPAVCPed@@@Z,matching,1008,90,83fd40,144,cc,83fd40
+626260,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,matching,2080,90,83fdd0,48,cc,83fdd0
 626a80,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexKillPedOnFootStealth@@UAEPAXI@Z,matching,32,90,,,,
 626aa0,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexKillPedOnFootMelee@@UAEPAXI@Z,matching,32,90,,,,
 626ac0,src/Game/Task/TaskAttack.cpp,?CreateSubTask@CTaskComplexKillPedOnFootMelee@@AAEPAVCTask@@HPAVCPed@@@Z,matching,720,90,83fe00,96,cc,83fe00
@@ -160,6 +162,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6298e0,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexKillPedFromBoat@@UAEPAXI@Z,matching,32,90,,,,
 629900,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexSeekCoverUntilTargetDead@@UAEPAXI@Z,matching,32,90,,,,
 62af50,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,matching,512,90,,,,
+62b790,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,,,,
+62b810,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
+62b840,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexKillPedOnFootStealth@@UAEPAVCTask@@PAVCPed@@@Z,matching,976,90,8400b0,80,cc,8400b0
 62bc10,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,544,90,,,,
 62be30,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFootMelee@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,
 62d9e0,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexDestroyCar@@UAEPAVCTask@@PAVCPed@@@Z,matching,176,90,,,,
