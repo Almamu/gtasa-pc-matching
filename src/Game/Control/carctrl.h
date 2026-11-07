@@ -9,10 +9,16 @@
 #define PATHDIR_RIGHT 2
 #define PATHDIR_LEFT 4
 
+#define LANE_WIDTH 5.4f
+
 // A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
 #define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
 #define CARRATING_GANG10 23
 
+class CAutomobile;
+class CEntity;
+class CHeli;
+class CPlane;
 class CVehicle;
 
 class CCarCtrl
@@ -38,7 +44,6 @@ public:
     static void ReInit();
     static CVehicle *GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
-    static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void InitSequence(Int32 Size);
@@ -85,4 +90,38 @@ public:
     static void GenerateRandomCars();
     static void GenerateOneRandomCar();
     static void GenerateEmergencyServicesCar();
+    static void ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link, Int8 InvertDirLink,
+                                            float *pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
+    static void SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,
+                                                       bool *pHandBrake);
+    static void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float TargetX, float TargetY,
+                                                       float *pSteerAngle, float *pGas, float *pBrake);
+    static void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas,
+                                                      float *pBrake, bool *pHandBrake);
+    static void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas, float *pBrake,
+                                                     bool *pHandBrake);
+    static void FlyAIPlaneInCertainDirection(CPlane *pPlane);
+    static void TriggerDogFightMoves(CVehicle *pPlane, CVehicle *pTargetPlane);
+    static void TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEntity);
+    static void PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity);
+    static void SteerAIPlaneTowardsTargetCoors(CAutomobile *pVeh);
+    static void GetAIPlaneToAttackPlayer(CAutomobile *pVeh);
+    static void GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh);
+    static void GetAIPlaneToDoDogFight(CAutomobile *pVeh);
+    static void GetAIPlaneToFlyInDirection(CAutomobile *pVeh);
+    static void SteerAIPlaneToFollowEntity(CAutomobile *pVeh);
+    static void SteerAIPlaneToCrashAndBurn(CAutomobile *pVeh);
+    static void SteerAIHeliToCrashAndBurn(CAutomobile *pVeh);
+    static void FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, float Distance, bool bSlowDownAtTarget);
+    static void FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientation, CVector Target,
+                                                   bool bSlowDownAtTarget);
+    static void SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh);
+    static void GetAIHeliToAttackPlayer(CAutomobile *pVeh);
+    static void GetAIHeliToFlyInDirection(CAutomobile *pVeh);
+    static void SteerAIHeliToFollowEntity(CAutomobile *pVeh);
+    static void SteerAIHeliAsPoliceHeli(CAutomobile *pVeh);
+    static void SteerAIHeliFlyingAwayFromPlayer(CAutomobile *pVeh);
+    static void SteerAIHeliToLand(CAutomobile *pVeh);
+    static void SteerAIHeliToKeepEntityInView(CAutomobile *pVeh);
+    static void FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget);
 };

@@ -5,6 +5,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColStore.h"
+#include "../Collision/Collision.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
@@ -1063,5 +1064,663 @@ void CCarCtrl::GenerateRandomCars()
     if (CTimer::GetTimeInMilliseconds() / 4096 != CTimer::GetPreviousTimeInMilliseconds() / 4096)
     {
         GenerateEmergencyServicesCar();
+    }
+}
+
+void CCarCtrl::SteerAIPlaneTowardsTargetCoors(CAutomobile *pVeh)
+{
+    CPlane *pPlane = (CPlane *)pVeh;
+
+    pPlane->m_FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
+                                                      pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+    FlyAIPlaneInCertainDirection(pPlane);
+}
+
+void CCarCtrl::GetAIPlaneToFlyInDirection(CAutomobile *pVeh)
+{
+    CPlane *pPlane = (CPlane *)pVeh;
+
+    FlyAIPlaneInCertainDirection(pPlane);
+}
+
+void CCarCtrl::SteerAIPlaneToFollowEntity(CAutomobile *pVeh)
+{
+    CPlane *pPlane = (CPlane *)pVeh;
+
+    pPlane->m_FlightDirection =
+        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
+                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y);
+    pPlane->m_LowestFlightHeight = pVeh->AutoPilot.pTargetEntity->GetPosition().z;
+
+    FlyAIPlaneInCertainDirection(pPlane);
+}
+
+void CCarCtrl::SteerAIPlaneToCrashAndBurn(CAutomobile *pVeh)
+{
+    CPlane *pPlane = (CPlane *)pVeh;
+
+    pPlane->m_fPitchControl = -0.3f;
+    if (pPlane->RandomSeed & 1)
+    {
+        pPlane->m_fYawControl = 1.0f;
+    }
+    else
+    {
+        pPlane->m_fYawControl = -1.0f;
+    }
+    if (pPlane->RandomSeed & 1)
+    {
+        pPlane->m_fRollControl = 1.0f;
+    }
+    else
+    {
+        pPlane->m_fRollControl = -1.0f;
+    }
+
+    pPlane->m_fThrottleControl = 0.0f;
+}
+
+void CCarCtrl::SteerAIHeliToCrashAndBurn(CAutomobile *pVeh)
+{
+    CHeli *pHeli = (CHeli *)pVeh;
+
+    pHeli->m_fPitchControl = -0.3f;
+    if (pHeli->RandomSeed & 1)
+    {
+        pHeli->m_fYawControl = pHeli->m_crashAndBurnTurnSpeed;
+    }
+    else
+    {
+        pHeli->m_fYawControl = -pHeli->m_crashAndBurnTurnSpeed;
+    }
+    if (pHeli->RandomSeed & 1)
+    {
+        pHeli->m_fRollControl = 1.0f;
+    }
+    else
+    {
+        pHeli->m_fRollControl = -1.0f;
+    }
+
+    pHeli->m_fThrottleControl = -0.5f;
+}
+
+// Unlike Android's: one if per test (the return true follows the first test), Coors3 from Coors1, and DeltaVec negated
+// after the pointer swaps, as the stores to the swapped arguments come first
+bool TestForThisAngle(float Angle, CVector *pLine1Start, CVector *pLine1Delta, CVector *pLine2Start,
+                      CVector *pLine2Delta, CVector *pLine1Start_Other, CVector *pLine1Delta_Other,
+                      CVector *pLine2Start_Other, CVector *pLine2Delta_Other, float OtherCarMoveSpeedX,
+                      float OtherCarMoveSpeedY, float OurMoveSpeed, bool bSwapRound)
+{
+    CVector Coors1, Coors2, Coors3, Coors4;
+
+    float OurSpeedX = CMaths::Cos(Angle) * OurMoveSpeed;
+    float OurSpeedY = CMaths::Sin(Angle) * OurMoveSpeed;
+
+    // Sweep the other car's two sides along the relative speed (100 frames ahead) and test our two sides against the
+    // edges of each swept rectangle
+    float SpeedX_Combined = OtherCarMoveSpeedX - OurSpeedX;
+    float SpeedY_Combined = OtherCarMoveSpeedY - OurSpeedY;
+
+    CVector DeltaVec = CVector(SpeedX_Combined, SpeedY_Combined, 0.0f) * 100.0f;
+
+    if (bSwapRound)
+    {
+        CVector *pTemp;
+        pTemp = pLine1Start;
+        pLine1Start = pLine1Start_Other;
+        pLine1Start_Other = pTemp;
+        pTemp = pLine1Delta;
+        pLine1Delta = pLine1Delta_Other;
+        pLine1Delta_Other = pTemp;
+        pTemp = pLine2Start;
+        pLine2Start = pLine2Start_Other;
+        pLine2Start_Other = pTemp;
+        pTemp = pLine2Delta;
+        pLine2Delta = pLine2Delta_Other;
+        pLine2Delta_Other = pTemp;
+        DeltaVec = -DeltaVec;
+    }
+
+    Coors1 = *pLine1Start_Other;
+    Coors2 = *pLine1Start_Other + *pLine1Delta_Other;
+    Coors3 = DeltaVec + Coors1;
+    Coors4 = DeltaVec + Coors2;
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors1.x,
+                                            Coors1.y, Coors2.x - Coors1.x, Coors2.y - Coors1.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors2.x,
+                                            Coors2.y, Coors3.x - Coors2.x, Coors3.y - Coors2.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors3.x,
+                                            Coors3.y, Coors4.x - Coors3.x, Coors4.y - Coors3.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors4.x,
+                                            Coors4.y, Coors1.x - Coors4.x, Coors1.y - Coors4.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors1.x,
+                                            Coors1.y, Coors2.x - Coors1.x, Coors2.y - Coors1.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors2.x,
+                                            Coors2.y, Coors3.x - Coors2.x, Coors3.y - Coors2.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors3.x,
+                                            Coors3.y, Coors4.x - Coors3.x, Coors4.y - Coors3.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors4.x,
+                                            Coors4.y, Coors1.x - Coors4.x, Coors1.y - Coors4.y))
+    {
+        return true;
+    }
+
+    Coors1 = *pLine2Start_Other;
+    Coors2 = *pLine2Start_Other + *pLine2Delta_Other;
+    Coors3 = DeltaVec + Coors1;
+    Coors4 = DeltaVec + Coors2;
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors1.x,
+                                            Coors1.y, Coors2.x - Coors1.x, Coors2.y - Coors1.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors2.x,
+                                            Coors2.y, Coors3.x - Coors2.x, Coors3.y - Coors2.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors3.x,
+                                            Coors3.y, Coors4.x - Coors3.x, Coors4.y - Coors3.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine1Start->x, pLine1Start->y, pLine1Delta->x, pLine1Delta->y, Coors4.x,
+                                            Coors4.y, Coors1.x - Coors4.x, Coors1.y - Coors4.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors1.x,
+                                            Coors1.y, Coors2.x - Coors1.x, Coors2.y - Coors1.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors2.x,
+                                            Coors2.y, Coors3.x - Coors2.x, Coors3.y - Coors2.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors3.x,
+                                            Coors3.y, Coors4.x - Coors3.x, Coors4.y - Coors3.y))
+    {
+        return true;
+    }
+
+    if (CCollision::Test2DLineAgainst2DLine(pLine2Start->x, pLine2Start->y, pLine2Delta->x, pLine2Delta->y, Coors4.x,
+                                            Coors4.y, Coors1.x - Coors4.x, Coors1.y - Coors4.y))
+    {
+        return true;
+    }
+
+    return false;
+}
+
+void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link, Int8 InvertDirLink,
+                                           float *pTargetOrientation, float LinkCoorsX, float LinkCoorsY)
+{
+    float RoadWidthLeft, RoadWidthRight;
+
+    if (!ThePaths.IsRegionLoaded(Link))
+        return;
+
+    CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
+
+    float Dir1X = InvertDirLink * (pLink->DirXb * 0.01f);
+    float Dir1Y = InvertDirLink * (pLink->DirYb * 0.01f);
+
+    float LinkOrientation =
+        CGeneral::GetATanOfXY(LinkCoorsX - pVehicle->GetPosition().x, LinkCoorsY - pVehicle->GetPosition().y);
+
+    if (pLink->LanesTo == 0)
+    {
+        RoadWidthLeft = pLink->LanesFro * 0.5f;
+        RoadWidthRight = RoadWidthLeft;
+    }
+    else if (pLink->LanesFro == 0)
+    {
+        RoadWidthLeft = pLink->LanesTo * 0.5f;
+        RoadWidthRight = RoadWidthLeft;
+    }
+    else
+    {
+        // original bug: InvertDirLink is 1 or -1, never 0, so the second branch is always taken whichever way the car
+        // drives along the link
+        if (InvertDirLink == 0)
+        {
+            RoadWidthLeft = pLink->LanesTo;
+            RoadWidthRight = pLink->LanesFro;
+        }
+        else
+        {
+            RoadWidthLeft = pLink->LanesFro;
+            RoadWidthRight = pLink->LanesTo;
+        }
+        RoadWidthLeft += pLink->Width / (16.0f * LANE_WIDTH);  // the link's Width (in 16ths of a metre) in lanes
+    }
+
+    RoadWidthLeft -= 0.3f;
+    RoadWidthRight -= 0.3f;
+
+    float Point1_X = LinkCoorsX + Dir1Y * RoadWidthLeft * LANE_WIDTH;
+    float Point1_Y = LinkCoorsY - Dir1X * RoadWidthLeft * LANE_WIDTH;
+    float Point2_X = LinkCoorsX - Dir1Y * RoadWidthRight * LANE_WIDTH;
+    float Point2_Y = LinkCoorsY + Dir1X * RoadWidthRight * LANE_WIDTH;
+
+    float Point1Orientation =
+        CGeneral::GetATanOfXY(Point1_X - pVehicle->GetPosition().x, Point1_Y - pVehicle->GetPosition().y);
+    float Point2Orientation =
+        CGeneral::GetATanOfXY(Point2_X - pVehicle->GetPosition().x, Point2_Y - pVehicle->GetPosition().y);
+
+    float OldTargetOrientation = *pTargetOrientation;
+    Point1Orientation -= *pTargetOrientation;
+    Point2Orientation -= *pTargetOrientation;
+
+    while (Point1Orientation > PI)
+        Point1Orientation -= TWOPI;
+    while (Point1Orientation < -PI)
+        Point1Orientation += TWOPI;
+    while (Point2Orientation > PI)
+        Point2Orientation -= TWOPI;
+    while (Point2Orientation < -PI)
+        Point2Orientation += TWOPI;
+
+    if (Point1Orientation < 0.0f && Point2Orientation < 0.0f)
+    {
+        *pTargetOrientation = MAX(Point1Orientation, Point2Orientation) + OldTargetOrientation;
+    }
+    else if (Point1Orientation > 0.0f && Point2Orientation > 0.0f)
+    {
+        *pTargetOrientation = MIN(Point1Orientation, Point2Orientation) + OldTargetOrientation;
+    }
+
+    while (*pTargetOrientation < 0.0f)
+        *pTargetOrientation += TWOPI;
+    while (*pTargetOrientation > TWOPI)
+        *pTargetOrientation -= TWOPI;
+}
+
+#ifdef NONMATCHING
+// x87 scheduling: the original keeps a copy of the z difference in the first dot product (fld st(0), then two fstp),
+// and loads the player's forward y before the car's matrix; the rest is the same
+void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,
+                                                      bool *pHandBrake)
+{
+    float Speed, Dist, Time, SpeedFront, OurSpeedFront, FrontVal, HitPoint;
+    CVector Side, Front, PlayerSpeed;
+
+    *pSteerAngle = 0.0f;
+    *pHandBrake = false;
+
+    PlayerSpeed = FindPlayerSpeed(-1);
+
+    PlayerSpeed += FindPlayerEntity(-1)->GetMatrix().GetForward() * 0.1f;
+    PlayerSpeed.z = 0.0f;
+
+    Side = pCar->m_pMat->GetRight();
+    Side.z = 0.0f;
+    Side.Normalise();
+    Front = pCar->m_pMat->GetForward();
+    Front.z = 0.0f;
+    Front.Normalise();
+
+    Dist = DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Side);
+    Speed = DotProduct(PlayerSpeed, Side);
+    if (Speed == 0.0f)
+        Speed = 0.01f;
+    Time = -Dist / Speed;
+    if (Time < 0.0f)
+    {
+        *pGas = 0.0f;
+        *pBrake = 0.0f;
+    }
+    else
+    {
+        HitPoint = DotProduct(FindPlayerCoors(-1) - pCar->GetPosition(), Front);
+        SpeedFront = DotProduct(PlayerSpeed, Front);
+        OurSpeedFront = DotProduct(pCar->GetMoveSpeed(), Front);
+        HitPoint = HitPoint + Time * SpeedFront;
+        FrontVal = HitPoint - Time * OurSpeedFront;
+
+        if (FrontVal > 0.0f)
+        {
+            *pGas = MIN(1.0f, FrontVal * 0.1f);
+            *pBrake = 0.0f;
+        }
+        else if (OurSpeedFront > 0.0f)
+        {
+            *pGas = 0.0f;
+            *pBrake = MIN(1.0f, FrontVal * -0.1f);
+            if (*pBrake > 0.95f)
+                *pHandBrake = true;
+        }
+        else
+        {
+            *pGas = MAX(-1.0f, FrontVal * 0.1f);
+            *pBrake = 0.0f;
+        }
+    }
+}
+#endif
+
+bool FindHeightForVerticalAngle(CPlane *pPlane, float Angle, float Orientation, float *pResult)
+{
+    CColPoint colPoint;
+    CEntity *pHitEntity;
+
+    CVector Pos = pPlane->GetPosition() + 50.0f * pPlane->m_vecMoveSpeed;
+    CVector Forward(CMaths::Cos(Orientation), CMaths::Sin(Orientation), 0.0f);
+    Forward.z = 0.0f;
+    Forward.Normalise();
+    CVector Dir = Forward * CMaths::Cos(Angle) + CVector(0.0f, 0.0f, 1.0f) * CMaths::Sin(Angle);
+    CVector TargetPos = Pos + 200.0f * Dir;
+    if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false, false, false,
+                                   true))
+    {
+        *pResult = colPoint.GetPosition().z;
+        return true;
+    }
+
+    return false;
+}
+
+float FindFlightHeight(CPlane *pPlane, float Orientation)
+{
+    float HighestHeight = 0.0f;
+    float Result;
+
+    static float AnglesToTest[6] = {6.0f * PI / 180.0f,   3.0f * PI / 180.0f,   0.0f,
+                                    -20.0f * PI / 180.0f, -40.0f * PI / 180.0f, -60.0f * PI / 180.0f};
+
+    for (Int32 C = 0; C < 6; C++)
+    {
+        if (FindHeightForVerticalAngle(pPlane, AnglesToTest[C], Orientation, &Result))
+        {
+            if (C == 0)
+            {
+                // something above even the climbing ray: no height clears it
+                return 100000.0f;
+            }
+            HighestHeight = MAX(HighestHeight, Result);
+        }
+    }
+
+    return HighestHeight;
+}
+
+// Unlike Android's: bWithinAngles in one expression, the take-off speed and bTakingOff set in each arm, the clamps of
+// the yaw and the turn with the constant first, the roll multiplier a static -1, and 20.0 a double
+void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
+{
+    UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pPlane->RandomSeed) % 1000;
+    UInt32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pPlane->RandomSeed) % 1000;
+    // once a second (each plane at its own moment, from its random seed): pick a heading that clears the terrain
+    if (TimeThingNew < TimeThingOld)
+    {
+        float PlaneOrientation, DesiredOrientation, FlightHeightFound;
+
+        PlaneOrientation =
+            CGeneral::GetATanOfXY(pPlane->m_pMat->GetForward().x, pPlane->m_pMat->GetForward().y);
+        DesiredOrientation = pPlane->m_FlightDirection;
+
+        switch (pPlane->AutoPilot.TempAction)
+        {
+        case CAutoPilot::TEMPACT_PLANE_FLY_STRAIGHT:
+            DesiredOrientation = PlaneOrientation;
+            break;
+        case CAutoPilot::TEMPACT_PLANE_SHARP_LEFT:
+            DesiredOrientation = PlaneOrientation - 2.0f;
+            break;
+        case CAutoPilot::TEMPACT_PLANE_SHARP_RIGHT:
+            DesiredOrientation = PlaneOrientation + 2.0f;
+            break;
+        }
+
+        pPlane->m_DesiredHeight = 500.0f;
+        pPlane->m_FlightDirectionAvoidingTerrain = pPlane->m_FlightDirection + PI;
+
+        float AngleDiff = PlaneOrientation - DesiredOrientation;
+        while (AngleDiff > PI)
+            AngleDiff -= TWOPI;
+        while (AngleDiff < -PI)
+            AngleDiff += TWOPI;
+
+        if (ABS(AngleDiff) < PI / 6.0f)
+        {
+            AngleDiff = 0.0f;
+        }
+        else
+        {
+            AngleDiff *= 1.5f;
+        }
+
+        // headings 15 degrees apart on alternate sides of the desired one, first those towards the plane's current
+        // heading (within AngleDiff), then the others: the first with the terrain below 150 m wins
+        for (Int32 Pass = 0; Pass < 2; Pass++)
+        {
+            for (Int32 C = 1; C < 20; C++)
+            {
+                float OrientationOffset, OrientationToTry;
+
+                if (C & 1)
+                {
+                    OrientationOffset = (PI / 12.0f) * (C / 2);
+                }
+                else
+                {
+                    OrientationOffset = -(PI / 12.0f) * (C / 2);
+                }
+
+                OrientationToTry = DesiredOrientation + OrientationOffset;
+
+                bool bWithinAngles = (OrientationOffset < 0.0f && OrientationOffset > AngleDiff) ||
+                                     (OrientationOffset > 0.0f && OrientationOffset < AngleDiff);
+
+                if ((Pass == 0 && bWithinAngles) || (Pass == 1 && !bWithinAngles))
+                {
+                    FlightHeightFound = FindFlightHeight(pPlane, OrientationToTry);
+                    if (FlightHeightFound < 150.0f)
+                    {
+                        pPlane->m_FlightDirectionAvoidingTerrain = pPlane->m_FlightDirection + OrientationOffset * 1.1f;
+                        pPlane->m_DesiredHeight =
+                            MAX(FlightHeightFound + pPlane->m_MinHeightAboveTerrain, pPlane->m_LowestFlightHeight);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    static float TAKEOFFSPEED_RCBARON = 7.0f;
+    float TakeOffSpeed;
+    if (pPlane->m_nVehicleFlags.bIsRCVehicle)
+        TakeOffSpeed = TAKEOFFSPEED_RCBARON;
+    else
+        TakeOffSpeed = 32.0f;
+
+    float Orientation = CGeneral::GetATanOfXY(pPlane->m_pMat->GetForward().x, pPlane->m_pMat->GetForward().y);
+    float Speed = (pPlane->m_pMat->GetForward().x * pPlane->m_vecMoveSpeed.x +
+                   pPlane->m_pMat->GetForward().y * pPlane->m_vecMoveSpeed.y) *
+                  60.0f;
+
+    bool bTakingOff;
+
+    if (pPlane->m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+        pPlane->m_aWheelRatios[REAR_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+        pPlane->m_aWheelRatios[FRONT_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+        pPlane->m_aWheelRatios[REAR_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT)
+    {
+        pPlane->m_OnGroundTimer = CTimer::GetTimeInMilliseconds();
+    }
+
+    if (CTimer::GetTimeInMilliseconds() - pPlane->m_OnGroundTimer > 4000)
+    {
+        bTakingOff = false;
+        if (pPlane->m_fLGearAngle != 1.0f)
+            pPlane->SetGearUp();
+    }
+    else
+    {
+        bTakingOff = true;
+    }
+
+    float HeightDiff;
+
+    if (bTakingOff)
+    {
+        HeightDiff = 50.0f;
+        if (Speed < TakeOffSpeed)
+        {
+            pPlane->m_fPitchControl = 0.0f;
+        }
+        else
+        {
+            pPlane->m_fPitchControl = 0.4f;
+        }
+    }
+    else
+    {
+        CVector FutureCoors = pPlane->GetPosition() + pPlane->m_vecMoveSpeed * 100.0f;
+
+        float CurrentTilt = CMaths::ASin(pPlane->m_pMat->GetForward().z);
+        float FutureTilt = CurrentTilt + (CurrentTilt - pPlane->m_OldTilt) * (100.0f / CTimer::GetTimeStep());
+        pPlane->m_OldTilt = CurrentTilt;
+
+        HeightDiff = pPlane->m_DesiredHeight - FutureCoors.z;
+
+        float DesiredTilt = HeightDiff / 30.0f;
+        DesiredTilt = MIN(DesiredTilt, 0.4f);
+        DesiredTilt = MAX(DesiredTilt, -0.4f);
+
+        if (Speed < TakeOffSpeed)
+        {
+            DesiredTilt = MIN(DesiredTilt, 0.25f);
+        }
+
+        float TiltDiff = DesiredTilt - FutureTilt;
+        static float Tweak2 = 0.5f;
+        pPlane->m_fPitchControl = TiltDiff * Tweak2;
+    }
+
+    float OrientationDiff = pPlane->m_FlightDirectionAvoidingTerrain - Orientation;
+    while (OrientationDiff < -PI)
+        OrientationDiff += TWOPI;
+    while (OrientationDiff > PI)
+        OrientationDiff -= TWOPI;
+
+    if (bTakingOff)
+    {
+        OrientationDiff = pPlane->m_TakeOffDirection - Orientation;
+        // FAKEMATCH (#1028): the original negates, then multiplies by 10 (fchs; fmul); one expression folds to * -10
+        float Yaw = -OrientationDiff;
+        Yaw *= 10.0f;
+        Yaw = MIN(1.0f, Yaw);
+        Yaw = MAX(-1.0f, Yaw);
+        pPlane->m_fYawControl = Yaw;
+        pPlane->m_fRollControl = 0.0f;
+    }
+    else
+    {
+        // FAKEMATCH (#1028): as Yaw's
+        float Turn = -OrientationDiff;
+        Turn *= 1.5f;
+        Turn = MIN(0.9f, Turn);
+        Turn = MAX(-0.9f, Turn);
+        float DesiredRoll;
+
+        if (pPlane->m_nVehicleFlags.bIsRCVehicle)
+        {
+            Turn = MIN(0.7f, Turn);
+            Turn = MAX(-0.7f, Turn);
+        }
+
+        if (ABS(Turn) < 0.1f)
+        {
+            pPlane->m_fYawControl = Turn * 4.0f;
+            DesiredRoll = 0.0f;
+        }
+        else
+        {
+            pPlane->m_fYawControl = Turn;
+            DesiredRoll = -Turn;
+        }
+
+        if (Speed < TakeOffSpeed * 1.2f)
+        {
+            float TurnAllowed = 1.0f - (TakeOffSpeed * 1.2f - Speed) / (TakeOffSpeed * 0.5f);
+            TurnAllowed = MAX(0.0f, TurnAllowed);
+            DesiredRoll *= TurnAllowed;
+        }
+
+        float CurrentRoll = pPlane->GetRoll();
+        static float Tweak = 30.0f;
+        float PredictedRoll =
+            CurrentRoll + (CurrentRoll - pPlane->m_fPreviousRoll) * (Tweak / CMaths::Max(1.0f, CTimer::GetTimeStep()));
+        float RollChange = DesiredRoll - PredictedRoll;
+        while (RollChange > PI)
+            RollChange -= TWOPI;
+        while (RollChange < -PI)
+            RollChange += TWOPI;
+        pPlane->m_fPreviousRoll = CurrentRoll;
+        static float Mult = -1.0f;
+        pPlane->m_fRollControl = RollChange * Mult;
+        pPlane->m_fRollControl = MIN(pPlane->m_fRollControl, 1.0f);
+        pPlane->m_fRollControl = MAX(pPlane->m_fRollControl, -1.0f);
+
+        static float Tweak3 = 0.23f;
+        float OldPitchControl = pPlane->m_fPitchControl;
+        pPlane->m_fPitchControl += ABS(CurrentRoll * Tweak3);
+        if (OldPitchControl < 0.0f)
+        {
+            pPlane->m_fPitchControl = CMaths::Min(pPlane->m_fPitchControl, OldPitchControl * 0.5f);
+        }
+    }
+
+    pPlane->m_fPitchControl = MIN(pPlane->m_fPitchControl, 1.0f);
+    pPlane->m_fPitchControl = MAX(pPlane->m_fPitchControl, -1.0f);
+
+    pPlane->m_fThrottleControl = pPlane->m_fScriptThrottleControl;
+
+    if (pPlane->AutoPilot.TempAction == CAutoPilot::TEMPACT_PLANE_FLY_UP)
+    {
+        pPlane->m_fPitchControl = 1.0f;
+
+        if (Speed < 20.0)
+            pPlane->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
     }
 }
