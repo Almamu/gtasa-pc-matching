@@ -560,6 +560,10 @@ bool CPhysical::GetHasCollidedWithAnyObject()
     return false;
 }
 
+#ifdef NONMATCHING
+// 4 bytes: the ped branch's dot product loads the normal's x and multiplies by m_vecMoveSpeed.x, where ours loads the
+// speed first, as it does for y and z in both. The dot written out in any order, with the arguments swapped or with a
+// reference to the normal didn't change it
 bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
     if (m_nPhysicalFlags.bPedPhysics)
@@ -608,6 +612,7 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
         return false;
     }
 }
+#endif
 
 bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                      float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
@@ -624,6 +629,9 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
     return true;
 }
 
+#ifdef NONMATCHING
+// 4 bytes: the original sums DotProduct(vecDirection, vecColNormal) y, z, x, and ours z, y, x. Each of the twelve
+// orders written out, either operand first, a local or `0.0f <` gave the same code
 bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
@@ -644,7 +652,12 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
     ApplyForce(vecForce, vecOffset, true);
     return true;
 }
+#endif
 
+#ifdef NONMATCHING
+// 8 bytes, scheduling: the original stores fSpeedAlongDirection after pushing GetSpeed's return slot (`lea ecx, [esp +
+// 1c]; push ecx; fstp`), ours before it. Swapping the dot's arguments, a CVector local for GetSpeed's result or a
+// separate declaration didn't move it
 bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
                                      CVector &vecOffset, CVector &vecSpeed)
 {
@@ -690,6 +703,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
     return true;
 }
+#endif
 
 void CPhysical::RemoveRefsToEntity(CEntity *pEntity)
 {
