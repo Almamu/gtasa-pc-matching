@@ -3,7 +3,7 @@
 # The first slot is the lock pipelines used when there was only the one.
 set -u
 # SLOT_OF_ITS_OWN is for what shouldn't wait behind the pull requests in the queue, which the report on main is.
-LOCKS=(/tmp/gtasa-build.lock /tmp/gtasa-build-2.lock)
+LOCKS=(/tmp/gtasa-build.lock /tmp/gtasa-build-2.lock /tmp/gtasa-build-3.lock)
 if [ -n "${SLOT_OF_ITS_OWN:-}" ]; then
     LOCKS=("$SLOT_OF_ITS_OWN" "${LOCKS[@]}")
 fi

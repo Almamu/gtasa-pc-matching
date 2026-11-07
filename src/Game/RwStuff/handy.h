@@ -1,0 +1,63 @@
+#pragma once
+
+#include <rwcore.h>
+#include <rpworld.h>
+#include <rphanim.h>
+#include <rpskin.h>
+
+#include "../Core/dma.h"
+
+// Partial: declarations are added as units need them
+void CreateDebugFont();
+void DestroyDebugFont();
+void ObrsPrintfString(const char *pString, short X, short Y);
+void FlushObrsPrintfs();
+void DefinedState();
+void DefinedState2d();
+RpAtomic *GetFirstAtomic(RpClump *pClump);
+RpAtomic *Get2DEffectAtomic(RpClump *pClump);
+RwObject *GetFirstObject(RwFrame *pFrame);
+RwFrame *GetFirstChild(RwFrame *pFrame);
+RwTexture *GetFirstTexture(RwTexDictionary *pTxd);
+RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
+RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame);
+RpHAnimHierarchy *GetAnimHierarchyFromClump(RpClump *pClump);
+RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data);
+bool RpClumpConvertGeometryToTL(RpClump *pClump);
+bool RpClumpConvertGeometryToTS(RpClump *pClump);
+bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode);
+bool SetFilterModeOnClumpsTextures(RpClump *pClump, RwTextureFilterMode filterMode);
+bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
+                                                 RpMaterial *pNewMaterial);
+RwTexture *RwTexDictionaryFindHashNamedTexture(RwTexDictionary *pTxd, uint32 hashKey);
+RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM);
+void SkinGetBonePositions(RpClump *pClump);
+void SkinSetBonePositions(RpClump *pClump);
+void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable);
+
+RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices);
+RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices,
+                                           RwImVertexIndex *indices, RwInt32 numIndices);
+RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2,
+                                   RwInt32 vert3);
+RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
+
+inline RpAtomic *GETATOMICFROMCLUMP(RpClump *pClump)
+{
+    return GetFirstAtomic(pClump);
+}
+
+inline RpSkin *GETSKINFROMATOMIC(RpAtomic *pAtomic)
+{
+    return RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
+}
+
+inline RpHAnimHierarchy *GETANIMHIERARCHYFROMATOMIC(RpAtomic *pAtomic)
+{
+    return RpSkinAtomicGetHAnimHierarchy(pAtomic);
+}
+
+inline RpHAnimHierarchy *GETANIMHIERARCHYFROMSKINCLUMP(RpClump *pClump)
+{
+    return GetAnimHierarchyFromSkinClump(pClump);
+}
