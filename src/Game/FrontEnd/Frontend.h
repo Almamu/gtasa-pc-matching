@@ -4,9 +4,25 @@
 #include "../Core/dma.h"
 #include "../Renderer/color.h"
 #include "../Core/controllerconfig.h"
+#include "../Core/Timer.h"
 #include <rwcore.h>
 
 class CRect;
+
+inline UInt32 GETTIMEINMILLISECONDS()
+{
+    return CTimer::GetCurrentTimeInPauseMode();
+}
+
+// m_PrefsLanguage: PC's languages, Android's first five
+enum LANGUAGE
+{
+    LANGUAGE_ENGLISH,
+    LANGUAGE_FRENCH,
+    LANGUAGE_GERMAN,
+    LANGUAGE_ITALIAN,
+    LANGUAGE_SPANISH,
+};
 
 // CurrentHelperMessage: the helper texts (Android's)
 enum
