@@ -20,6 +20,9 @@
 #include "../Renderer/Streaming.h"
 #include "../Peds/PlayerPed.h"
 #include "TaskAttack.h"
+#include "TaskJumpFall.h"
+#include "../Maths/Maths.h"
+#include "../Peds/PedGroup.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../Weapons/WeaponInfo.h"
 
@@ -322,6 +325,69 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
     }
     m_nLastFrameProcessed = CTimer::m_FrameCounter;
     return false;
+}
+
+// .rdata, by this file's vtables: Android's are TweakFloats
+static const float SWIM_AI_TARGET_RANGE = 1.0f;
+static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
+// Android's is a local of ProcessControlAI
+static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
+
+void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
+{
+    m_nSwimState = SWIM_IDLE;
+    if (m_pTargetPed)
+    {
+        CVector vecDirn = m_pTargetPed->GetPosition() - pPed->GetPosition();
+        vecDirn.Normalise();
+        if (fDistanceOffset == 0.0f)
+            fDistanceOffset = (CGeneral::GetRandomNumber() & 3) * 0.5f + 1.5f;
+        m_vecTargetPos = m_pTargetPed->GetPosition() - fDistanceOffset * vecDirn;
+    }
+
+    bool bFollowingPlayer = false;
+    if (m_vecTargetPos.x != 0.0f || m_vecTargetPos.y != 0.0f || m_vecTargetPos.z != 0.0f)
+    {
+        pPed->m_fDesiredHeading =
+            CMaths::ATan2(-(m_vecTargetPos - pPed->GetPosition()).x, (m_vecTargetPos - pPed->GetPosition()).y);
+        float fTargetRange = SWIM_AI_TARGET_RANGE;
+        if (pPed->IsPlayer())
+            fTargetRange = SWIM_PLAYER_TARGET_RANGE;
+        if ((m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > fTargetRange)
+        {
+            m_nSwimState = SWIM_BREAST;
+            if (m_pTargetPed && CPedGroups::GetPedsGroup(pPed) &&
+                CPedGroups::GetPedsGroup(pPed)->GetGroupMembership()->GetLeader() == m_pTargetPed)
+            {
+                bFollowingPlayer = true;
+                if (m_pTargetPed->GetPedIntelligence()->GetTaskSwim() &&
+                    m_pTargetPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState == SWIM_CRAWL &&
+                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 5.0f)
+                    m_nSwimState = SWIM_CRAWL;
+            }
+            else if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 2.0f)
+                m_nSwimState = SWIM_CRAWL;
+        }
+    }
+
+    if (m_pTargetPed && m_pTargetPed->GetIsStanding() && !m_pTargetPed->m_nPhysicalFlags.bIsInWater)
+    {
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
+            m_nSwimState = SWIM_JUMP;
+    }
+    else if (pPed->m_nPedFlags.bCanClimbOntoBoat && !m_pTargetPed->m_nPhysicalFlags.bIsInWater &&
+             (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < 1.0f)
+    {
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
+            m_nSwimState = SWIM_JUMP;
+    }
+
+    m_fRollTorso = 0.0f;
+    m_fPitchTorso = 0.0f;
+    if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
+        pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
 }
 
 #ifdef NONMATCHING

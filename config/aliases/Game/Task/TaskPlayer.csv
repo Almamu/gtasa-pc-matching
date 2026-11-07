@@ -10,10 +10,14 @@ name,label
 ?ClearPlayerWeaponMode@CCamera@@QAEXXZ,_ZN7CCamera21ClearPlayerWeaponModeEv
 ?Clone@CTaskSimplePlayerOnFoot@@UBEPAVCTask@@XZ,_ZNK23CTaskSimplePlayerOnFoot5CloneEv
 ?Clone@CTaskSimpleSwim@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleSwim5CloneEv
+?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
+?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
 ?GetTaskFighting@CPedIntelligence@@QBEPAVCTaskSimpleFight@@XZ,_ZNK16CPedIntelligence15GetTaskFightingEv
+?GetTaskSwim@CPedIntelligence@@QBEPAVCTaskSimpleSwim@@XZ,_ZNK16CPedIntelligence11GetTaskSwimEv
 ?GetTaskType@CTaskSimplePlayerOnFoot@@UBEHXZ,_ZNK23CTaskSimplePlayerOnFoot11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleSwim@@UBEHXZ,_ZNK15CTaskSimpleSwim11GetTaskTypeEv
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
+?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?MakeAbortable@CTaskSimplePlayerOnFoot@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN23CTaskSimplePlayerOnFoot13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleSwim@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleSwim13MakeAbortableEP4CPediPK6CEvent
 ?PlayerControlDucked@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,_ZN23CTaskSimplePlayerOnFoot19PlayerControlDuckedEP10CPlayerPed
@@ -26,6 +30,7 @@ name,label
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RestoreHeadingRate@CPed@@QAEXXZ,_ZN4CPed18RestoreHeadingRateEv
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
+?TestForClimb@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N@Z,sub_6803a0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdateRwFrame@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRwFrameEv
 ?Using1stPersonWeaponMode@CCamera@@QAE_NXZ,_ZN7CCamera24Using1stPersonWeaponModeEv
@@ -33,3 +38,12 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
+__local_src_Game_Task_TaskPlayer__SWIM_AI_PED_MOVESPEED_MULT,unk_8d2ff4
+__local_src_Game_Task_TaskPlayer__SWIM_AI_TARGET_RANGE,unk_870874
+__local_src_Game_Task_TaskPlayer__SWIM_PLAYER_TARGET_RANGE,unk_870878
+__real@00000000,fZero
+__real@3f000000,unk_858b8c
+__real@3f800000,fOne
+__real@3fc00000,unk_858ce8
+__real@40000000,unk_858ca0
+__real@40a00000,unk_858c80
