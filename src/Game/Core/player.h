@@ -45,6 +45,8 @@ public:
     uint8 _pad150[0x40];  // 0x150: MaxArmour and the rest, not declared yet
     void Clear();
     void DeletePlayerSkin();
+    bool Save();
+    bool Load();
 };
 
 CVector FindPlayerCoors(Int32 Player);

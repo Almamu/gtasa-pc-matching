@@ -8,4 +8,7 @@ class CTagManager
 {
 public:
     static void SetupAtomic(RpAtomic *pAtomic);
+    static void UpdateNumTagged();
+    static bool Save();
+    static bool Load();
 };

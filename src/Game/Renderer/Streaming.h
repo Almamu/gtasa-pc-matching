@@ -75,4 +75,8 @@ public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
     static Int32 ms_NextPedToLoadFromGroup[18];
     static Int32 ms_pedsLoaded[8];
+    static void DeleteAllRwObjects();
+    static void RemoveInappropriatePedModels();
+    static bool Save();
+    static bool Load();
 };

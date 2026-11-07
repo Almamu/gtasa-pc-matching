@@ -35,4 +35,6 @@ public:
         return pIplDef->ignore;
     }
     static void IncludeEntity(int32 index, CEntity *pEntity);
+    static bool Save();
+    static bool Load();
 };

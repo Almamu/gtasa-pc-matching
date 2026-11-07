@@ -76,4 +76,8 @@ public:
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();
     static CMissionCleanup MissionCleanUp;
+    static void Process();
+    static void Save();
+    static void Load();
+    static void DoScriptSetupAfterPoolsHaveLoaded();
 };

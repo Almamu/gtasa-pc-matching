@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern JustLoadedDontFadeInYet:byte
 extern StillToFadeOut:byte
+extern JustLoadedDontFadeInYet:byte
 extern TheCamera:byte
 extern _ZN6CTimer11m_CodePauseE:byte
 extern _ZN6CTimer11m_UserPauseE:byte
@@ -41,15 +41,15 @@ db 03Ah,0C3h ; cmp al, bl
 jne near ptr loc_53e75c
 cmp byte ptr ds:[_ZN6CTimer11m_CodePauseE], bl
 jne near ptr loc_53e75c
-mov al, byte ptr ds:[StillToFadeOut]
+mov al, byte ptr ds:[JustLoadedDontFadeInYet]
 mov ecx, 1
 db 03Ah,0C1h ; cmp al, cl
 mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 jne short loc_53e63d
 mov dword ptr ds:[unk_c16ee0], eax
-mov byte ptr ds:[StillToFadeOut], bl
+mov byte ptr ds:[JustLoadedDontFadeInYet], bl
 loc_53e63d:
-cmp byte ptr ds:[JustLoadedDontFadeInYet], cl
+cmp byte ptr ds:[StillToFadeOut], cl
 jne short loc_53e6a2
 sub eax, dword ptr ds:[unk_c16ee0]
 cmp eax, dword ptr ds:[unk_8d2bd4]
@@ -57,7 +57,7 @@ jbe short loc_53e67f
 push ecx
 push 040400000h
 mov ecx, offset TheCamera
-mov byte ptr ds:[JustLoadedDontFadeInYet], bl
+mov byte ptr ds:[StillToFadeOut], bl
 call near ptr _ZN7CCamera4FadeEfs
 mov ecx, offset TheCamera
 call near ptr _ZN7CCamera11ProcessFadeEv

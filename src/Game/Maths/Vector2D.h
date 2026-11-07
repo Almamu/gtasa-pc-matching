@@ -10,6 +10,11 @@ public:
     float y;
 
     CVector2D() {}
+    CVector2D(float X, float Y)
+    {
+        x = X;
+        y = Y;
+    }
     CVector2D(const CVector &v)
     {
         x = v.x;

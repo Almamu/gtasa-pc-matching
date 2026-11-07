@@ -5,4 +5,6 @@ class CRadar
 {
 public:
     static void RemoveRadarSections();
+    static bool Save();
+    static bool Load();
 };

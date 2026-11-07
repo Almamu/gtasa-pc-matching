@@ -37,4 +37,6 @@ public:
     static Int32 FindMostFavoriteRadioStation();
     static void SetNewRecordStat(UInt16 index, float NewLevel);
     static void SetStatValue(UInt16 index, float NewValue);
+    static bool Save();
+    static bool Load();
 };

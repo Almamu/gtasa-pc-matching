@@ -15,7 +15,7 @@ extern _ZN11CTheScripts4LoadEv:near
 extern _ZN17CEntryExitManager4LoadEv:near
 extern _ZN17CStuntJumpManager4LoadEv:near
 extern _ZN17CTheCarGenerators4LoadEv:near
-extern _ZN19CGenericGameStorage10ms_FilePosE:byte
+extern _ZN19CGenericGameStorage17ms_WorkBufferSizeE:byte
 extern _ZN19CGenericGameStorage10ms_bFailedE:byte
 extern _ZN19CGenericGameStorage11ReportErrorENS_7eBlocksENS_14eSaveLoadErrorE:near
 extern _ZN19CGenericGameStorage11ms_CheckSumE:byte
@@ -24,7 +24,7 @@ extern _ZN19CGenericGameStorage13ms_FileHandleE:byte
 extern _ZN19CGenericGameStorage13ms_WorkBufferE:byte
 extern _ZN19CGenericGameStorage14LoadWorkBufferEv:near
 extern _ZN19CGenericGameStorage15ms_BlockTagNameE:byte
-extern _ZN19CGenericGameStorage17ms_WorkBufferSizeE:byte
+extern _ZN19CGenericGameStorage16ms_WorkBufferPosE:byte
 extern _ZN19CGenericGameStorage18OpenFileForReadingEPcj:near
 extern _ZN19CGenericGameStorage23GetCurrentVersionNumberEv:near
 extern _ZN19CGenericGameStorage23_LoadDataFromWorkBufferEPvi:near
@@ -125,8 +125,8 @@ test al, al
 mov ebp, 5
 lea edi, [esp + 010h]
 db 0Fh,085h,01Eh,02h,00h,00h ; jne 0x5d1a2f
-mov eax, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
-mov edx, dword ptr ds:[_ZN19CGenericGameStorage10ms_FilePosE]
+mov eax, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
+mov edx, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
 lea ecx, [eax + 5]
 cmp ecx, edx
 jbe short loc_5d1858
@@ -144,7 +144,7 @@ lea edi, [esp + esi*1 + 010h]
 call near ptr _ZN19CGenericGameStorage14LoadWorkBufferEv
 test al, al
 db 0Fh,084h,0DCh,01h,00h,00h ; je 0x5d1a2f
-mov eax, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
+mov eax, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
 loc_5d1858:
 mov edx, dword ptr ds:[_ZN19CGenericGameStorage13ms_WorkBufferE]
 lea esi, [edx + eax*1]
@@ -155,13 +155,13 @@ rep movsd
 mov ecx, eax
 and ecx, 3
 rep movsb
-mov eax, dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE]
+mov eax, dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE]
 push 5
 lea ecx, [esp + 014h]
 add eax, ebp
 push offset _ZN19CGenericGameStorage15ms_BlockTagNameE
 push ecx
-mov dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE], eax
+mov dword ptr ds:[_ZN19CGenericGameStorage16ms_WorkBufferPosE], eax
 call near ptr strncmp
 add esp, 0Ch
 test eax, eax

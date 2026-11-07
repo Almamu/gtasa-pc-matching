@@ -23,3 +23,10 @@ public:
     int8 NumRandomPedsToCreate;
     CEntryExit *pLink;
 };
+
+class CEntryExitManager
+{
+public:
+    static bool Save();
+    static bool Load();
+};
