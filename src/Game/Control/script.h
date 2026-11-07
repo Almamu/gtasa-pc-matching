@@ -213,6 +213,7 @@ public:
 class CTheScripts
 {
 public:
+    static UInt32 LastMissionPassedTime;
     static script_sphere_struct ScriptSphereArray[16];
     static building_swap_struct BuildingSwapArray[25];
     static invisibility_setting_struct InvisibilitySettingArray[20];
