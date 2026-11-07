@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN12CAnimManager19ms_aAnimAssocGroupsE:byte
 extern dummy_4CEB70:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern fOne:byte
 extern fZero:byte
 extern sub_4ce090:near
@@ -42,7 +42,7 @@ xor eax, eax
 mov dword ptr [esp + 01Ch], eax
 mov dword ptr [esp + 010h], eax
 mov dword ptr [esp + 018h], eax
-mov eax, dword ptr ds:[dwClumpAnimExtOffset]
+mov eax, dword ptr ds:[ClumpOffset]
 push edi
 mov edi, dword ptr [eax + ecx*1]
 lea esi, [esi + esi*4]
