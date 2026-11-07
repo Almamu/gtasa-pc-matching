@@ -12,6 +12,7 @@ public:
     static void ImmediateModeRenderStatesSet();
     static void ImmediateModeRenderStatesReStore();
     static float GetWaterFXStartUnderWaterness() { return m_fWaterFXStartUnderWaterness; }
+    static bool m_bHeatHazeFX;
     static bool m_bNightVision;
     static bool m_bInfraredVision;
     static int m_HeatHazeFXHourOfDayStart;

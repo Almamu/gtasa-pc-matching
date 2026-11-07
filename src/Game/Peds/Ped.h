@@ -369,6 +369,7 @@ public:
     int32 GetPedType() const { return m_nPedType; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
+    void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)

@@ -6,6 +6,7 @@
 #include "../Core/dma.h"
 
 class CEntity;
+class CVector;
 class CPedGenerator;
 class CVehicle;
 
@@ -103,6 +104,7 @@ public:
     static void Save();
     static void Load();
     static void DoScriptSetupAfterPoolsHaveLoaded();
+    static void ClearSpaceForMissionEntity(const CVector &vecPos, CEntity *pEntity);
 };
 
 struct upsidedown_car_data

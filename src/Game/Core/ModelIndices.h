@@ -3,6 +3,7 @@
 #include "dma.h"
 
 extern UInt16 MI_MONEY;
+extern UInt16 MI_PICKUP_ADRENALINE;
 extern UInt16 MI_BUOY;
 extern UInt16 MI_ROADWORKBARRIER1;
 extern UInt16 MI_ROADBLOCKFUCKEDCAR1;
