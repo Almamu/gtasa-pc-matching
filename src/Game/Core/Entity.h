@@ -171,6 +171,8 @@ public:
     virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
+    bool GetHasContacted() const { return m_nFlags.bHasContacted; }
+    bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }

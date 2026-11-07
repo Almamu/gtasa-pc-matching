@@ -21,10 +21,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 543540,src/Game/Core/Physical.cpp,?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,matching,64,90,,,,
 543580,src/Game/Core/Physical.cpp,?GetHasCollidedWithAnyObject@CPhysical@@QAE_NXZ,matching,64,90,,,,
 5435c0,src/Game/Core/Physical.cpp,?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,nonmatching,720,90,,,,
+543890,src/Game/Core/Physical.cpp,?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,nonmatching,1024,90,,,,
 543c90,src/Game/Core/Physical.cpp,?ApplySpringCollision@CPhysical@@QAE_NMAAVCVector@@0MMAAM@Z,matching,208,90,,,,
 543d60,src/Game/Core/Physical.cpp,?ApplySpringCollisionAlt@CPhysical@@QAE_NMAAVCVector@@0MM0AAM@Z,nonmatching,304,90,,,,
 543e90,src/Game/Core/Physical.cpp,?ApplySpringDampening@CPhysical@@QAE_NMMAAVCVector@@00@Z,nonmatching,624,90,,,,
+544100,src/Game/Core/Physical.cpp,?ApplySpringDampeningOld@CPhysical@@QAE_NMMAAVCVector@@00@Z,nonmatching,68,90,,,,
 544280,src/Game/Core/Physical.cpp,?RemoveRefsToEntity@CPhysical@@QAEXPAVCEntity@@@Z,matching,112,90,,,,
+5442f0,src/Game/Core/Physical.cpp,?DettachEntityFromEntity@CPhysical@@QAEXMMM_N@Z,matching,944,90,83c9a0,32,cc,83c9a0
 5446a0,src/Game/Core/Physical.cpp,?DettachAutoAttachedEntity@CPhysical@@QAEXXZ,matching,272,90,,,,
 5447b0,src/Game/Core/Physical.cpp,?GetLightingFromCol@CPhysical@@QBEM_N@Z,matching,160,90,,,,
 544850,src/Game/Core/Physical.cpp,?GetLightingTotal@CPhysical@@QBEMXZ,matching,96,90,,,,
@@ -33,6 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5449b0,src/Game/Core/Physical.cpp,?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,matching,128,90,,,,
 544a30,src/Game/Core/Physical.cpp,?Add@CPhysical@@UAEXXZ,matching,528,90,83c9c0,32,cc,83c9c0
 544c40,src/Game/Core/Physical.cpp,?ApplyAirResistance@CPhysical@@QAEXXZ,matching,272,90,,,,
+544d50,src/Game/Core/Physical.cpp,?ApplyCollisionAlt@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAMAAVCVector@@3@Z,matching,1904,90,,,,
 546d00,src/Game/Core/Physical.cpp,?ProcessEntityCollision@CPhysical@@UAEHPAVCEntity@@PAVCColPoint@@@Z,matching,176,90,,,,
 546db0,src/Game/Core/Physical.cpp,?PlacePhysicalRelativeToOtherPhysical@CPhysical@@SAXPAV1@0VCVector@@@Z,matching,288,90,,,,
 546ed0,src/Game/Core/Physical.cpp,?ApplyScriptCollision@CPhysical@@QAEMVCVector@@MMPAV2@@Z,matching,288,90,,,,
