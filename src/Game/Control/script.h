@@ -56,18 +56,55 @@ public:
 // 0x14 bytes: ~CObject's stride
 struct script_brain_struct
 {
-    Int16 StreamedScriptIndex;
-    uint8 _pad2[0x12];
+    Int16 StreamedScriptIndex;  // 0x0
+    Int8 TypeOfBrain;  // 0x2
+    Int8 ObjectGroupingID;  // 0x3
+    Bool8 bBrainActive;  // 0x4
+    float ObjectBrainActivationRange;  // 0x8
+    union
+    {
+        struct
+        {
+            int16 PedModelOrPedGeneratorIndex;
+            UInt16 PercentageChance;
+            UInt32 Pad;
+        } RandomPedData;
+        Char ScriptName[8];
+    };  // 0xc
 };
 
 class CScriptsForBrains
 {
 public:
+    // script_brain_struct::TypeOfBrain (the BrainType arguments): the DWARF's anonymous enum of script.h (line 264)
+    enum
+    {
+        PED_STREAMED,
+        OBJECT_STREAMED,
+        PED_GENERATOR_STREAMED,
+        CODE_PED,
+        CODE_OBJECT,
+        CODE_ATTRACTOR_PED,
+    };
+
     script_brain_struct ScriptBrainArray[70];
+    CScriptsForBrains();
+    void Init();
+    void SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id, bool bBrainOn);
+    void AddNewScriptBrain(Int16 StreamedScriptIndex, Int16 PedModelOrPedGeneratorIndex, UInt16 Percentage,
+                           Int8 BrainType, Int8 object_grouping_id, float ObjectActivationRange);
+    void AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScriptIndex, Char *pScriptName, Int8 BrainType);
+    void StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Int8 BrainType,
+                                              Bool8 bFirstTime);
+    void StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Bool8 bPedCreatedAtAttractor);
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
+    Int16 GetIndexOfScriptBrainWithThisName(const Char *pScriptName, const Int8 BrainType);
+    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
     void RequestAttractorScriptBrainWithThisName(const Char *pScriptName);
     void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName);
-    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
+    Bool8 HasAttractorScriptBrainWithThisNameLoaded(const Char *pScriptName);
+    void StartAttractorScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity, Bool8 bPedCreatedAtAttractor);
+    Bool8 IsObjectWithinBrainActivationRange(CObject *pObject, const CVector &vecCentrePoint);
 };
 
 // PC has 34 locals (32 and two timers) where Android has 42: bIsThisAStreamedScript is at 0xc7
@@ -87,6 +124,8 @@ public:
     Bool8 CmpFlag;
     Bool8 IsThisAMissionScript;
     Bool8 bIsThisAStreamedScript;
+    Bool8 bIsThisAMiniGameScript;  // 0xc8
+    Int8 ScriptBrainType;  // 0xc9
 };
 
 struct intro_text_line
@@ -271,6 +310,12 @@ public:
     Int32 GetStreamedScriptWithThisStartAddress(UInt8 *pStartAddress);
 };
 
+struct entity_waiting_for_script_brain
+{
+    CEntity *pEntity;
+    Int16 ScriptBrainIndex;
+};
+
 struct connect_lods_objects
 {
     Int32 Object1ID;
@@ -283,12 +328,15 @@ public:
     static script_sphere_struct ScriptSphereArray[16];
     static building_swap_struct BuildingSwapArray[25];
     static invisibility_setting_struct InvisibilitySettingArray[20];
+    static Int32 SuppressedVehicleModels[40];
+    static Int32 VehicleModelsBlockedByScript[20];
     static script_effect_struct ScriptEffectSystemArray[32];
     static script_searchlight_struct ScriptSearchLightArray[8];
     static script_checkpoint_struct ScriptCheckpointArray[20];
     static script_unique_thing_struct ScriptSequenceTaskArray[];
     static CScriptResourceManager ScriptResourceManager;
     static CStreamedScripts StreamedScripts;
+    static entity_waiting_for_script_brain EntitiesWaitingForScriptBrain[150];
     static void RemoveThisPed(CPed *pPed);
     static void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
                                   UInt32 Colour2);
@@ -328,6 +376,14 @@ public:
     static void AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible);
     static void UndoBuildingSwaps();
     static void UndoEntityInvisibilitySettings();
+    static void ClearAllSuppressedCarModels();
+    static void AddToSuppressedCarModelArray(Int32 NewCarModel);
+    static void RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove);
+    static Bool8 HasCarModelBeenSuppressed(Int32 CarModel);
+    static void ClearAllVehicleModelsBlockedByScript();
+    static void AddToVehicleModelsBlockedByScript(Int32 NewVehicleModel);
+    static void RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRemove);
+    static Bool8 HasVehicleModelBeenBlockedByScript(Int32 VehicleModel);
     static void ClearSpaceForMissionEntity(const CVector &vecPos, CEntity *pEntity);
     static void InitialiseConnectLodObjects(UInt16 ArrayIndex);
     static void InitialiseAllConnectLodObjects();
@@ -340,6 +396,8 @@ public:
     static void AddToSwitchJumpTable(Int32 NewValue, Int32 NewAddress);
     static void UseSwitchJumpTable(Int32 *pJumpAddress);
     static bool CheckStreamedScriptVersion(RwStream *pStream, char *strFileName);
+    static void AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad);
+    static void ProcessWaitingForScriptBrainArray();
 };
 
 inline void CopyUnalignedInt32(void *pDest, void *pSrc)
