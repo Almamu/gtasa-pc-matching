@@ -7,7 +7,6 @@ name,label
 ??_C@_0O@KIKILBFO@Starting?5Game?$AA@,aStartingGame
 ?BeforeMainRender@CMirrors@@SAXXZ,_ZN8CMirrors16BeforeMainRenderEv
 ?BreakablePluginAttach@@YAHXZ,_Z21BreakablePluginAttachv
-?Clear@CVisibilityPluginsLinkList@@QAEXXZ,sub_53e8d0
 ?ConstructRenderList@CRenderer@@SAXXZ,_ZN9CRenderer19ConstructRenderListEv
 ?Display@CMessages@@SAXE@Z,_ZN9CMessages7DisplayEh
 ?Display@CReplay@@SAXXZ,_ZN7CReplay7DisplayEv
@@ -144,7 +143,7 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
-?ms_weaponPedsForPC@CVisibilityPlugins@@2VCVisibilityPluginsLinkList@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE
+?ms_weaponPedsForPC@CVisibilityPlugins@@2V?$CLinkList@PAVCPed@@@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE
 ?sub_7113b0@@YAXXZ,sub_7113b0
 ?version_number@@3GA,version_number
 _AudioEngine,AudioEngine

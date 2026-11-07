@@ -1,48 +1,17 @@
 #include "user.h"
 #include <stddef.h>
 
-class CZone
-{
-public:
-    GxtChar *GetTranslatedName();
-};
-
-class CHud
-{
-public:
-    static int32 m_ZoneState;
-    static GxtChar *m_pLastZoneName;
-    static void SetZoneName(GxtChar *pZoneName, bool8 forced);
-    static void SetVehicleName(GxtChar *pVehName);
-};
-
-class CText
-{
-public:
-    GxtChar *Get(const char *key);
-};
-
-extern CText TheText;
-
-class CVehicleModelInfo
-{
-public:
-    char m_pad[0x32];
-    char m_gameName[1];
-};
-
-class CModelInfo
-{
-public:
-    static CVehicleModelInfo *ms_modelInfoPtrs[];
-};
-
-class CVehicle
-{
-public:
-    char m_pad[0x22];
-    int16 m_modelIndex;
-};
+#include "Game.h"
+#include "World.h"
+#include "player.h"
+#include "zones.h"
+#include "../Control/entryexits.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../FrontEnd/hud.h"
+#include "../Text/text.h"
 
 CPlaceName::CPlaceName()
 {
@@ -54,6 +23,24 @@ void CPlaceName::Init()
 {
     pNavZone = NULL;
     Timer = 0;
+}
+
+GxtChar *CPlaceName::GetForMap(float x, float y)
+{
+    CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    CVector PlayerPos;
+
+    if (pPlayerPed->m_nPedFlags.bInVehicle)
+        PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
+    else
+    {
+        PlayerPos = pPlayerPed->GetPosition();
+        CEntryExitManager::GetPositionRelativeToOutsideWorld(PlayerPos);
+    }
+
+    CVector CursorPos(x, y, PlayerPos.z);
+    CZone *CurrNavZone = CTheZones::FindSmallestZoneForPosition(&CursorPos, false);
+    return CurrNavZone->GetTranslatedName();
 }
 
 void CPlaceName::ProcessAfterFrontEndShutDown()
@@ -72,6 +59,39 @@ void CPlaceName::Display()
     CHud::SetZoneName(DisplayName, false);
 }
 
+void CPlaceName::Process()
+{
+    CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    CVector PlayerPos;
+
+    if (pPlayerPed->m_nPedFlags.bInVehicle)
+        PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
+    else
+    {
+        PlayerPos = pPlayerPed->GetPosition();
+        CEntryExitManager::GetPositionRelativeToOutsideWorld(PlayerPos);
+    }
+
+    CZone *CurrNavZone = CTheZones::FindSmallestZoneForPosition(&PlayerPos, false);
+
+    if (!CurrNavZone)
+        Init();
+
+    if (((CurrNavZone == pNavZone || CGame::currArea != 0) && pNavZone) ||
+        (CurrNavZone && pNavZone && CurrNavZone->TextLabel == pNavZone->TextLabel))
+    {
+        if (Timer > 0)
+            Timer--;
+    }
+    else
+    {
+        pNavZone = CurrNavZone;
+        Timer = 250;
+    }
+
+    Display();
+}
+
 CCurrentVehicle::CCurrentVehicle()
 {
     pCurrentVehicle = NULL;
@@ -82,12 +102,22 @@ void CCurrentVehicle::Init()
     pCurrentVehicle = NULL;
 }
 
+void CCurrentVehicle::Process()
+{
+    CPlayerInfo *pLocalPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+    if (pLocalPlayer->pPed->m_nPedFlags.bInVehicle)
+        pCurrentVehicle = pLocalPlayer->pPed->m_pMyVehicle;
+    else
+        pCurrentVehicle = NULL;
+    Display();
+}
+
 void CCurrentVehicle::Display()
 {
     if (pCurrentVehicle)
     {
-        const char *AsciiDisplayName = CModelInfo::ms_modelInfoPtrs[pCurrentVehicle->m_modelIndex]->m_gameName;
-        GxtChar *DisplayName = TheText.Get(AsciiDisplayName);
+        const char *AsciiDisplayName = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pCurrentVehicle->GetModelIndex()))->GetGameName();
+        GxtChar *DisplayName = (GxtChar *)TheText.Get(AsciiDisplayName);
         CHud::SetVehicleName(DisplayName);
     }
     else

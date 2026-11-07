@@ -62,6 +62,9 @@ public:
     UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
     int8 m_wetness;  // 0x8c
     bool8 m_playersGangActive;  // 0x8d
+    uint8 _pad8e[0x1e];  // 0x8e: not declared yet
+    void AllocateData();
+    void SetInitialState();
 };
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors
@@ -69,7 +72,7 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0xac];  // 0x04: PlayerPedData, not declared here yet
+    CPlayerPedData PlayerPedData;  // 0x04
     CVehicle *pRemoteVehicle;  // 0xb0
     uint8 _pad0b4[0x4];  // 0xb4: not declared yet
     Int32 Score;  // 0xb8
