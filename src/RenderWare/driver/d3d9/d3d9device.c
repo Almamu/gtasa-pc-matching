@@ -55,6 +55,11 @@ struct RwStandard
     RwStandardFunc fpStandard;
 };
 
+/* xmmintrin.h's, which this compiler has as intrinsics but not the header */
+unsigned int __cdecl _mm_getcsr(void);
+void __cdecl _mm_setcsr(unsigned int csr);
+#pragma intrinsic(_mm_getcsr, _mm_setcsr)
+
 /* From the rest of the driver and RenderWare's core */
 void _rwProcessorRelease(void);
 void _rwD3D9RasterClose(void);
@@ -122,6 +127,7 @@ RwBool _rwD3D9DynamicVertexBufferRestore(void);
 void _rxD3D9VideoMemoryRasterListRelease(void);
 RwBool _rxD3D9VideoMemoryRasterListRestore(void);
 void _rwD3D9RenderStateReset(void);
+void _rwD3D9DynamicVertexBufferManagerForceDiscard(void);
 
 /* Defined further down */
 RwBool _rwD3D9CameraBeginUpdate(void *out, void *cameraIn, RwInt32 in);
@@ -328,7 +334,9 @@ D3D9CalculateMaxMultisamplingLevels(void)
     }
 }
 
-static RwBool
+/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
+   a static function registers for them */
+RwBool
 D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
 {
     RwUInt32 n;
@@ -348,9 +356,16 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
     {
         RwUInt32 mxcsr;
 
-        __asm stmxcsr mxcsr;
-        mxcsr &= ~0x8000;
-        __asm ldmxcsr mxcsr;
+        /* Flush to zero off. FAKEMATCH (no issue yet): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), but cl
+           makes the and a byte one (and ch, 7Fh) where the original's is a dword one */
+        __asm
+        {
+            stmxcsr mxcsr
+            mov eax, mxcsr
+            and eax, 0FFFF7FFFh
+            mov mxcsr, eax
+            ldmxcsr mxcsr
+        }
     }
 
     for (n = 0; n < MAX_TRANSFORMS; n++)
@@ -423,7 +438,9 @@ D3D9NullStandard(void *pOut, void *pInOut, RwInt32 nI)
     return FALSE;
 }
 
-static RwBool
+/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
+   a static function registers for them */
+RwBool
 D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStandardsFunctions)
 {
     RwInt32 i;
@@ -493,7 +510,7 @@ D3D9DeviceSystemStandards(void *out, void *inOut __RWUNUSED__, RwInt32 numStanda
     /* Fill in all of the standards */
     while (numDriverFunctions--)
     {
-        if (rwStandards[numDriverFunctions].nStandard < numStandardsFunctions)
+        if (rwStandards[0].nStandard < numStandardsFunctions)
         {
             standardFunctions[rwStandards[numDriverFunctions].nStandard] =
                 rwStandards[numDriverFunctions].fpStandard;
@@ -551,7 +568,9 @@ D3D9FormatRasterFormat(D3DFORMAT format)
     }
 }
 
-static void
+/* FAKEMATCH (#457): static in the SDK's object, whose compiler still passes its arguments on the stack, where cl gives
+   a static function registers for them */
+void
 D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat)
 {
     D3DFORMAT format;
@@ -846,6 +865,47 @@ D3D9DeviceReleaseVideoMemory(void)
     return TRUE;
 }
 
+/* What a reset device needs back after D3D9DeviceReleaseVideoMemory (inlined everywhere: the SDK's object has no copy of
+   it, so its name is ours) */
+static RwBool
+D3D9RestoreVideoMemory(void)
+{
+    RwBool result;
+
+    IDirect3DDevice9_GetRenderTarget(_RwD3DDevice, 0, &_RwD3D9RenderSurface);
+    IDirect3DSurface9_Release(_RwD3D9RenderSurface);
+
+    IDirect3DDevice9_GetDepthStencilSurface(_RwD3DDevice, &_RwD3D9DepthStencilSurface);
+    IDirect3DSurface9_Release(_RwD3D9DepthStencilSurface);
+
+    if (_rxD3D9VideoMemoryRasterListRestore() && _rwD3D9DynamicVertexBufferRestore())
+    {
+        RwInt32 n;
+        HRESULT hr = D3D_OK;
+
+        _rwD3D9RenderStateReset();
+
+        for (n = 0; n < MaxNumLights; n++)
+        {
+            IDirect3DDevice9_SetLight(_RwD3DDevice, n, &LightsCache[n].light);
+            hr = IDirect3DDevice9_LightEnable(_RwD3DDevice, n, LightsCache[n].enabled);
+        }
+
+        result = SUCCEEDED(hr) && _rwD3D9Im2DRenderOpen() && _rwD3D9Im3DRenderOpen();
+    }
+    else
+    {
+        result = FALSE;
+    }
+
+    if (D3D9RestoreDeviceCallback != NULL)
+    {
+        D3D9RestoreDeviceCallback();
+    }
+
+    return result;
+}
+
 RwBool
 _rwD3D9TestState(void)
 {
@@ -879,35 +939,7 @@ _rwD3D9TestState(void)
 
         if (SUCCEEDED(hr))
         {
-            IDirect3DDevice9_GetRenderTarget(_RwD3DDevice, 0, &_RwD3D9RenderSurface);
-            IDirect3DSurface9_Release(_RwD3D9RenderSurface);
-
-            IDirect3DDevice9_GetDepthStencilSurface(_RwD3DDevice, &_RwD3D9DepthStencilSurface);
-            IDirect3DSurface9_Release(_RwD3D9DepthStencilSurface);
-
-            if (_rxD3D9VideoMemoryRasterListRestore() && _rwD3D9DynamicVertexBufferRestore())
-            {
-                RwInt32 n;
-                HRESULT hrLight = D3D_OK;
-
-                _rwD3D9RenderStateReset();
-
-                for (n = 0; n < MaxNumLights; n++)
-                {
-                    IDirect3DDevice9_SetLight(_RwD3DDevice, n, &LightsCache[n].light);
-                    hrLight = IDirect3DDevice9_LightEnable(_RwD3DDevice, n, LightsCache[n].enabled);
-                }
-
-                if (SUCCEEDED(hrLight) && _rwD3D9Im2DRenderOpen())
-                {
-                    _rwD3D9Im3DRenderOpen();
-                }
-            }
-
-            if (D3D9RestoreDeviceCallback != NULL)
-            {
-                D3D9RestoreDeviceCallback();
-            }
+            D3D9RestoreVideoMemory();
         }
     }
 
@@ -1254,12 +1286,8 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 
         if (_rwD3D9CPUSupportsSSE)
         {
-            RwUInt32 mxcsr;
-
             /* Flush to zero */
-            __asm stmxcsr mxcsr;
-            mxcsr |= 0x8000;
-            __asm ldmxcsr mxcsr;
+            _mm_setcsr(_mm_getcsr() | 0x8000);
         }
 
         _rwMatrixSetMultFn(_rwIntelx86AsmMatrixMultiply);
@@ -1381,7 +1409,7 @@ RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate)
                     break;
                 }
 
-                if (mode.RefreshRate < FullScreenRefreshRateInHz && mode.RefreshRate > maxRefreshRate)
+                if (mode.RefreshRate < FullScreenRefreshRateInHz && maxRefreshRate < mode.RefreshRate)
                 {
                     maxRefreshRate = mode.RefreshRate;
                 }
@@ -1405,6 +1433,318 @@ void
 RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
 {
     EnableSoftwareVertexProcessing = enable;
+}
+
+RwBool
+RwD3D9ChangeVideoMode(RwInt32 modeIndex)
+{
+    if (SystemStarted && modeIndex >= 0 && modeIndex < NumDisplayModes && _RwD3D9CurrentModeIndex != modeIndex)
+    {
+        D3DPRESENT_PARAMETERS oldPresent = Present;
+
+        D3D9DeviceReleaseVideoMemory();
+
+        IDirect3DDevice9_TestCooperativeLevel(_RwD3DDevice);
+
+        D3D9SetPresentParameters(&DisplayModes[modeIndex].mode, DisplayModes[modeIndex].flags,
+                                 DesktopDisplayMode.Format);
+
+        if (SUCCEEDED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+        {
+            if (D3D9RestoreVideoMemory())
+            {
+                RECT rect;
+
+                _RwD3D9CurrentModeIndex = modeIndex;
+
+                _RwD3D9AdapterInformation.mode = DisplayModes[modeIndex].mode;
+                _RwD3D9AdapterInformation.flags = DisplayModes[modeIndex].flags;
+                _RwD3D9AdapterInformation.colorDepth = D3D9FormatDepth(DisplayModes[modeIndex].mode.Format);
+
+                if (!Present.Windowed)
+                {
+                    rect.left = 0;
+                    rect.top = 0;
+                    rect.right = _RwD3D9AdapterInformation.mode.Width;
+                    rect.bottom = _RwD3D9AdapterInformation.mode.Height;
+
+                    AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
+                                       GetWindowLong(WindowHandle, GWL_EXSTYLE));
+
+                    SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left,
+                                 rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER);
+                }
+                else
+                {
+                    SetWindowLong(WindowHandle, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+
+                    rect.left = 0;
+                    rect.top = 0;
+                    rect.right = Present.BackBufferWidth;
+                    rect.bottom = Present.BackBufferHeight;
+
+                    AdjustWindowRectEx(&rect, GetWindowLong(WindowHandle, GWL_STYLE), GetMenu(WindowHandle) != NULL,
+                                       GetWindowLong(WindowHandle, GWL_EXSTYLE));
+
+                    SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left,
+                                 rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
+
+                    GetClientRect(WindowHandle, &rect);
+
+                    _RwD3D9AdapterInformation.mode.Width = rect.right;
+                    _RwD3D9AdapterInformation.mode.Height = rect.bottom;
+                }
+
+                return TRUE;
+            }
+
+            D3D9DeviceReleaseVideoMemory();
+        }
+
+        /* Back to the mode it had */
+        Present = oldPresent;
+
+        if (FAILED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+        {
+            return FALSE;
+        }
+
+        D3D9RestoreVideoMemory();
+    }
+
+    return TRUE;
+}
+
+RwBool
+RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
+{
+    if (SystemStarted && SelectedMultisamplingLevels != numLevels)
+    {
+        const RwUInt32 oldSelectedMultisamplingLevels = SelectedMultisamplingLevels;
+        const RwUInt32 oldSelectedMultisamplingLevelsNonMask = SelectedMultisamplingLevelsNonMask;
+        D3DPRESENT_PARAMETERS oldPresent = Present;
+
+        RwD3D9EngineSetMultiSamplingLevels(numLevels);
+
+        D3D9DeviceReleaseVideoMemory();
+
+        IDirect3DDevice9_TestCooperativeLevel(_RwD3DDevice);
+
+        D3D9SetPresentParameters(&_RwD3D9AdapterInformation.mode, _RwD3D9AdapterInformation.flags,
+                                 DesktopDisplayMode.Format);
+
+        if (SUCCEEDED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+        {
+            if (D3D9RestoreVideoMemory())
+            {
+                return TRUE;
+            }
+
+            D3D9DeviceReleaseVideoMemory();
+        }
+
+        /* Back to the levels it had */
+        Present = oldPresent;
+        SelectedMultisamplingLevels = oldSelectedMultisamplingLevels;
+        SelectedMultisamplingLevelsNonMask = oldSelectedMultisamplingLevelsNonMask;
+
+        if (FAILED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+        {
+            return FALSE;
+        }
+
+        D3D9RestoreVideoMemory();
+    }
+
+    return TRUE;
+}
+
+RwBool
+RwD3D9CameraAttachWindow(void *camera, void *hwnd)
+{
+    RwCamera *cam = (RwCamera *)camera;
+    HWND window = (HWND)hwnd;
+    RwBool result = FALSE;
+
+    if (Present.Windowed && WindowHandle != window)
+    {
+        RECT rect;
+        RwRaster *raster;
+        D3DPRESENT_PARAMETERS present;
+        LPDIRECT3DSWAPCHAIN9 swapChain;
+
+        GetWindowRect(window, &rect);
+
+        raster = RwCameraGetRaster(cam);
+        if (raster != NULL)
+        {
+            RwCameraSetRaster(cam, NULL);
+            RwRasterDestroy(raster);
+        }
+
+        raster = RwCameraGetZRaster(cam);
+        if (raster != NULL)
+        {
+            RwCameraSetZRaster(cam, NULL);
+            RwRasterDestroy(raster);
+        }
+
+        present = Present;
+
+        /* 0 takes the window's size, so an empty window gets 1 */
+        present.BackBufferWidth = (rect.right - rect.left) == 0;
+        present.BackBufferHeight = (rect.bottom - rect.top) == 0;
+        present.hDeviceWindow = window;
+        present.EnableAutoDepthStencil = FALSE;
+
+        if (IDirect3DDevice9_CreateAdditionalSwapChain(_RwD3DDevice, &present, &swapChain) == D3D_OK)
+        {
+            LPDIRECT3DSURFACE9 surface;
+            D3DSURFACE_DESC desc;
+
+            IDirect3DSwapChain9_GetBackBuffer(swapChain, 0, D3DBACKBUFFER_TYPE_MONO, &surface);
+
+            IDirect3DSurface9_GetDesc(surface, &desc);
+
+            raster = RwRasterCreate(desc.Width, desc.Height, 0, rwRASTERTYPECAMERA | rwRASTERDONTALLOCATE);
+            if (raster != NULL)
+            {
+                _rwD3D9RasterExt *rasExt;
+
+                raster->width = desc.Width;
+                raster->height = desc.Height;
+                raster->depth = _rwD3D9PixelFormatInfo[desc.Format].depth;
+                raster->cFormat = _rwD3D9PixelFormatInfo[desc.Format].rwFormat;
+
+                rasExt = RASTEREXTFROMRASTER(raster);
+                rasExt->texture = surface;
+                rasExt->alpha = _rwD3D9PixelFormatInfo[desc.Format].alpha;
+                rasExt->d3dFormat = desc.Format;
+                rasExt->window = window;
+                rasExt->swapChain = swapChain;
+
+                RwCameraSetRaster(cam, raster);
+            }
+
+            raster = RwRasterCreate(desc.Width, desc.Height, 0, rwRASTERTYPEZBUFFER);
+            if (raster != NULL)
+            {
+                RwCameraSetZRaster(cam, raster);
+            }
+
+            IDirect3DSurface9_Release(surface);
+
+            result = TRUE;
+        }
+    }
+
+    return result;
+}
+
+RwBool
+_rwD3D9CameraEndUpdate(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
+{
+    RwRaster *raster = RwCameraGetRaster(dgGGlobals.curCamera);
+    RwRaster *topRaster = raster->parent;
+    const _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(topRaster);
+
+    /* A camera texture drawn to the back buffer gets copied to its texture */
+    if (rasExt->swapChain == NULL && topRaster->cType == rwRASTERTYPECAMERATEXTURE && NeedToCopyFromBackBuffer)
+    {
+        LPDIRECT3DSURFACE9 surface;
+        RECT rect;
+
+        if (rasExt->cube)
+        {
+            IDirect3DCubeTexture9_GetCubeMapSurface((LPDIRECT3DCUBETEXTURE9)rasExt->texture,
+                                                    (D3DCUBEMAP_FACES)rasExt->face, 0, &surface);
+        }
+        else
+        {
+            IDirect3DTexture9_GetSurfaceLevel((LPDIRECT3DTEXTURE9)rasExt->texture, 0, &surface);
+        }
+
+        rect.left = raster->nOffsetX;
+        rect.top = raster->nOffsetY;
+        rect.right = rect.left + raster->width;
+        rect.bottom = rect.top + raster->height;
+
+        IDirect3DDevice9_StretchRect(_RwD3DDevice, _RwD3D9RenderSurface, &rect, surface, &rect,
+                                     (_RwD3D9DeviceCaps.StretchRectFilterCaps &
+                                      (D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT)) ?
+                                         D3DTEXF_POINT :
+                                         D3DTEXF_NONE);
+
+        IDirect3DSurface9_Release(surface);
+
+        NeedToCopyFromBackBuffer = FALSE;
+    }
+
+    dgGGlobals.curCamera = NULL;
+
+    return TRUE;
+}
+
+RwBool
+_rwD3D9RasterShowRaster(void *raster, void *inOut __RWUNUSED__, RwInt32 flags)
+{
+    const _rwD3D9RasterExt *rasExt;
+    HRESULT hr;
+
+    if (InsideScene)
+    {
+        IDirect3DDevice9_EndScene(_RwD3DDevice);
+
+        InsideScene = FALSE;
+    }
+
+    /* Waiting for the vertical blank takes a reset */
+    if (flags & rwRASTERFLIPWAITVSYNC)
+    {
+        if (Present.PresentationInterval == D3DPRESENT_INTERVAL_IMMEDIATE)
+        {
+            Present.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+
+            D3D9DeviceReleaseVideoMemory();
+            IDirect3DDevice9_Reset(_RwD3DDevice, &Present);
+            D3D9RestoreVideoMemory();
+        }
+    }
+    else if (Present.PresentationInterval == D3DPRESENT_INTERVAL_ONE)
+    {
+        Present.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+
+        D3D9DeviceReleaseVideoMemory();
+        IDirect3DDevice9_Reset(_RwD3DDevice, &Present);
+        D3D9RestoreVideoMemory();
+    }
+
+    rasExt = RASTEREXTFROMRASTER(((RwRaster *)raster)->parent);
+
+    if (rasExt->swapChain != NULL)
+    {
+        hr = IDirect3DSwapChain9_Present(rasExt->swapChain, NULL, NULL, NULL, NULL, 0);
+    }
+    else
+    {
+        hr = IDirect3DDevice9_Present(_RwD3DDevice, NULL, NULL, NULL, NULL);
+    }
+
+    if (hr == D3DERR_DEVICELOST)
+    {
+        hr = IDirect3DDevice9_TestCooperativeLevel(_RwD3DDevice);
+
+        if (hr == D3DERR_DEVICENOTRESET)
+        {
+            D3D9DeviceReleaseVideoMemory();
+            IDirect3DDevice9_Reset(_RwD3DDevice, &Present);
+            D3D9RestoreVideoMemory();
+        }
+    }
+
+    _rwD3D9DynamicVertexBufferManagerForceDiscard();
+
+    return SUCCEEDED(hr);
 }
 
 RwDevice *
@@ -1433,6 +1773,8 @@ _rwDeviceGetHandle(void)
 RwBool
 RwD3D9DeviceSupportsDXTTexture(void)
 {
+    RwBool result = FALSE;
+
     if (SUCCEEDED(IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType,
                                                _RwD3D9AdapterInformation.mode.Format, 0, D3DRTYPE_TEXTURE,
                                                D3DFMT_DXT1)) ||
@@ -1449,10 +1791,10 @@ RwD3D9DeviceSupportsDXTTexture(void)
                                                _RwD3D9AdapterInformation.mode.Format, 0, D3DRTYPE_TEXTURE,
                                                D3DFMT_DXT5)))
     {
-        return TRUE;
+        result = TRUE;
     }
 
-    return FALSE;
+    return result;
 }
 
 void

@@ -263,7 +263,7 @@ public unk_c9bfd4
 public unk_c9bfec
 public unk_c9bff4
 public unk_c9bffc
-public pD3D_presentationParams
+public _Present
 public unk_c9c044
 public unk_c9c048
 public unk_c9c04c
@@ -837,7 +837,7 @@ unk_c9bff4:
 db 8 dup (?)
 unk_c9bffc:
 db 68 dup (?)
-pD3D_presentationParams:
+_Present:
 db 4 dup (?)
 unk_c9c044:
 db 4 dup (?)
