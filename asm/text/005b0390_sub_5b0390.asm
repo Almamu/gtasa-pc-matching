@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CStreaming24IHaveUsedStreamingMemoryEv:near
 extern _ZN10CStreaming25ImGonnaUseStreamingMemoryEv:near
 extern _ZN21CAnimBlendAssociation14SetCurrentTimeEf:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern sub_4ce040:near
 extern sub_4ce0b0:near
 extern unk_bc4020:byte
@@ -46,7 +46,7 @@ mov cx, word ptr [esi + 02Eh]
 and ecx, 0FFFEh
 or ecx, 040h
 mov word ptr [esi + 02Eh], cx
-mov edx, dword ptr ds:[dwClumpAnimExtOffset]
+mov edx, dword ptr ds:[ClumpOffset]
 mov eax, dword ptr [edx + edi*1]
 mov edx, dword ptr [eax]
 test edx, edx
