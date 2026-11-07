@@ -539,13 +539,19 @@ void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams &vp)
     // a replay plays back the vehicle's pedals, as there's no pad to read (CReplay::Mode 1)
     if (CReplay::Mode == 1)
     {
-        vp.ThisAccel = MAX(0.0f, MIN(vp.pVehicle->m_fGasPedal, 1.0f)) * 255.0f;
-        vp.ThisBrake = MAX(0.0f, MIN(vp.pVehicle->m_fBrakePedal, 1.0f)) * 255.0f;
+        vp.ThisAccel = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fGasPedal)) * 255.0f;
+        vp.ThisBrake = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fBrakePedal)) * 255.0f;
         return;
     }
 
-    if (!s_pPlayerDriver || m_bPlayerDriverAboutToExit || s_pPlayerDriver->GetPedState() == PED_ARRESTED ||
-        !s_pPlayerDriver->IsAlive())
+    if (!s_pPlayerDriver)
+    {
+        vp.ThisAccel = 0;
+        vp.ThisBrake = 0;
+        return;
+    }
+
+    if (m_bPlayerDriverAboutToExit || s_pPlayerDriver->GetPedState() == PED_ARRESTED || !s_pPlayerDriver->IsAlive())
     {
         vp.ThisAccel = 0;
         vp.ThisBrake = 0;
@@ -700,7 +706,9 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
         fFrequency *= AE_DROWNING_FREQ_FACTOR;
     }
 
-    return fFadeFreq * fFrequency;
+    fFrequency *= fFadeFreq;
+
+    return fFrequency;
 }
 
 void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
@@ -745,8 +753,8 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
-    CAESound *pS = m_EngineSounds[SoundType].SoundPtr;
     float Volume = m_fEventVolume + VehicleRelativeVolume;
+    CAESound *pS = m_EngineSounds[SoundType].SoundPtr;
 
     if (pS)
     {
@@ -972,7 +980,7 @@ float CAEVehicleAudioEntity::GetFreqForIdle(float fRatio)
 
     for (i = 0; i < 5; i++)
     {
-        if (fRatio < IdleFreqAdj[i][0])
+        if (IdleFreqAdj[i][0] > fRatio)
         {
             break;
         }
@@ -1004,6 +1012,16 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams &vp, Int1
     case AE_SOUND_CAR_REV:
         Vol = AE_PLAYER_REV_BASE_VOL + vp.fRealRevsRatio * AE_PLAYER_REV_VOL_RANGE;
         break;
+    case AE_SOUND_CAR_ID:
+        if (vp.pVehicle->GetModelIndex() == 457)
+        {
+            Vol = AE_PLAYER_ID_BASE_VOL - 30.0f;
+        }
+        else
+        {
+            Vol = AE_PLAYER_ID_BASE_VOL + vp.fSpeedRatio * AE_PLAYER_ID_VOL_RANGE;
+        }
+        break;
     case AE_SOUND_PLAYER_CRZ:
         if (m_bSingleGear)
         {
@@ -1024,19 +1042,10 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams &vp, Int1
             Vol = AE_PLAYER_AC_BASE_VOL + m_AudioGear * AE_PLAYER_AC_GEAR_VOL_OFFSET;
         }
         break;
-    case AE_SOUND_CAR_ID:
-        if (vp.pVehicle->GetModelIndex() == 457)
-        {
-            Vol = AE_PLAYER_ID_BASE_VOL - 30.0f;
-        }
-        else
-        {
-            Vol = AE_PLAYER_ID_BASE_VOL + vp.fSpeedRatio * AE_PLAYER_ID_VOL_RANGE;
-        }
-        break;
     case AE_SOUND_PLAYER_OFF:
         // the engine-off sound plays at the idle sound's volume
-        return GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+        Vol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+        return Vol;
     default:
         break;
     }
@@ -1136,7 +1145,8 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, i
     case WS_SPINNING:
         if (fGasPedalAudioRevs > 0.4f)
         {
-            fRatio = (fGasPedalAudioRevs - 0.4f) / 0.6f * 0.75f;
+            fRatio = (fGasPedalAudioRevs - 0.4f) / 0.6f;
+            fRatio *= 0.75f;
         }
         fRatio *= fSpinningFactor;
         break;
@@ -1144,12 +1154,13 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, i
         fAbsVel = CMaths::Abs(fSpeed);
         if (fAbsVel > 0.04f)
         {
-            fRatio = MIN(fAbsVel * 5.0f, 1.0f);
+            fRatio = MIN(1.0f, fAbsVel * 5.0f);
         }
         fRatio *= fLockedFactor;
         break;
     case WS_SKIDDING:
-        fRatio = MIN(1.0f, CMaths::Abs(fSpeed)) * 0.75f * fSkiddingFactor;
+        fRatio = MIN(1.0f, CMaths::Abs(fSpeed)) * 0.75f;
+        fRatio *= fSkiddingFactor;
         break;
     }
 
@@ -1170,7 +1181,8 @@ float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle
     switch (WheelState)
     {
     case WS_SKIDDING:
-        fRatio = MIN(1.0f, CMaths::Abs(fSpeed)) * 0.75f * fSkiddingFactor;
+        fRatio = MIN(1.0f, CMaths::Abs(fSpeed)) * 0.75f;
+        fRatio *= fSkiddingFactor;
         if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
             fRatio *= 0.2f;
         break;
@@ -1178,7 +1190,7 @@ float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle
         fAbsVel = CMaths::Abs(fSpeed);
         if (fAbsVel > 0.04f)
         {
-            fRatio = MIN(fAbsVel * 5.0f, 1.0f);
+            fRatio = MIN(1.0f, fAbsVel * 5.0f);
         }
         fRatio *= fLockedFactor;
         break;
@@ -1195,7 +1207,7 @@ float CAEVehicleAudioEntity::GetBaseVolumeForBicycleTyre(float fRatio)
 
     for (i = 0; i < 5; i++)
     {
-        if (fRatio < BicycleTyreVol[i][0])
+        if (BicycleTyreVol[i][0] > fRatio)
             break;
     }
 
@@ -1257,7 +1269,7 @@ void CAEVehicleAudioEntity::GetHornState(Bool8 *pbHornOn, cVehicleParams &Vehicl
     {
         *pbHornOn = FALSE;
     }
-    else if (VehicleParams.pVehicle->m_cHorn)
+    else if (VehicleParams.pVehicle->m_cHorn > 0)
     {
         if (VehicleParams.pVehicle->GetStatus() != STATUS_PLAYER)
         {
@@ -1283,29 +1295,30 @@ void CAEVehicleAudioEntity::GetHornState(Bool8 *pbHornOn, cVehicleParams &Vehicl
 
 void CAEVehicleAudioEntity::GetSirenState(Bool8 *pbSirenOn, Bool8 *pbFastSirenOn, cVehicleParams &VehicleParams)
 {
-    if (m_bWreckedVehicle)
+    if (!m_bWreckedVehicle && m_bUsesSiren)
     {
-        *pbSirenOn = FALSE;
-        return;
-    }
-
-    if (m_bUsesSiren && VehicleParams.pVehicle->m_nVehicleFlags.bSirenOrAlarm)
-    {
-        *pbSirenOn = TRUE;
-
-        if (VehicleParams.pVehicle->GetStatus() == STATUS_ABANDONED)
+        if (VehicleParams.pVehicle->m_nVehicleFlags.bSirenOrAlarm)
         {
-            *pbSirenOn = FALSE;
-            return;
-        }
+            *pbSirenOn = TRUE;
 
-        if (VehicleParams.pVehicle->m_cHorn && VehicleParams.pVehicle->GetModelIndex() != 423)
-        {
-            *pbFastSirenOn = TRUE;
+            if (VehicleParams.pVehicle->GetStatus() == STATUS_ABANDONED)
+            {
+                *pbSirenOn = FALSE;
+                return;
+            }
+
+            if (VehicleParams.pVehicle->m_cHorn && VehicleParams.pVehicle->GetModelIndex() != 423)
+            {
+                *pbFastSirenOn = TRUE;
+            }
+            else
+            {
+                *pbFastSirenOn = FALSE;
+            }
         }
         else
         {
-            *pbFastSirenOn = FALSE;
+            *pbSirenOn = FALSE;
         }
     }
     else
