@@ -15,22 +15,21 @@ COccluder COcclusion::aOccluders[NUM_OCCLUDERS];
 Int32 COcclusion::NumOccludersOnMap;
 COccluder COcclusion::aInteriorOccluders[NUM_INTERIOR_OCCLUDERS];
 Int32 COcclusion::NumInteriorOccludersOnMap;
+CActiveOccluder COcclusion::aActiveOccluders[NUM_ACTIVE_OCCLUDERS];
 Int32 COcclusion::NumActiveOccluders;
 Int16 COcclusion::FarAwayList = -1;
 Int16 COcclusion::NearbyList = -1;
 Int16 COcclusion::ListWalkThroughFA = -1;
 Int16 COcclusion::PreviousListWalkThroughFA = -1;
 
+COccVector gOccluderCoors[8];
+COccVector gCenterOnScreen;
+COccVector gOccluderCoorsOnScreen[8];
 bool gOccluderCoorsValid[8];
 float gMinXInOccluder;
 float gMaxXInOccluder;
 float gMinYInOccluder;
 float gMaxYInOccluder;
-
-// CVector has a constructor, so these would bring in static initialisers: the asm's copies are the ones linked
-extern COccVector gOccluderCoors[8];
-extern COccVector gCenterOnScreen;
-extern COccVector gOccluderCoorsOnScreen[8];
 
 // Android defines it after CEntity in Entity.h, which can't include CModelInfo here yet
 inline float CEntity::GetBoundRadius() const
@@ -328,6 +327,15 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
     return true;
 }
 
+#ifdef NONMATCHING
+// Everything but three places matches, and the size is 0x1398 against 0x1390:
+// - the second matrix product stores EH state 4 after its first push, where the original stores it before;
+// - the third group of face tests keeps bFaceFacingCamera[4] in al across the second group's last two (reloading it
+//   after a call), where the original loads [4], then [5], into bl for two tests each. Operand order, `!=` (cmp, not
+//   xor), Bool8/Int8 for the array and one `||` chain for all twelve were tried;
+// - FacesUsed++ is mov al, inc al, mov where the original has inc byte ptr (++, += 1 and an index post-increment
+//   give the same).
+// The three separate early returns are what let cl save ebx and ebp after them, as the original does.
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
@@ -487,6 +495,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 
     return true;
 }
+#endif
 
 bool COccluder::NearCamera()
 {
@@ -508,6 +517,11 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
     return true;
 }
 
+#ifdef NONMATCHING
+// The same instructions, in another register allocation: the original keeps the occluder in ebp, the col model in edi
+// and OnScreenCoors.y in ebx across the first two calls, and spills the model info to the stack (a frame of 0xac);
+// this keeps the occluder in edi, the col model in ebx and the model info in ebp, reloading both coordinates (0xa8).
+// The order of the declarations, a second named OnScreenCoors, MAX and the operand orders of the first tests were tried.
 bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;
@@ -628,6 +642,7 @@ bool CEntity::IsEntityOccluded()
 
     return false;
 }
+#endif
 
 bool COcclusion::IsPositionOccluded(CVector Pos, float Radius)
 {

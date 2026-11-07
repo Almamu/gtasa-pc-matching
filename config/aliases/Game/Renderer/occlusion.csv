@@ -1,6 +1,9 @@
 name,label
+??D@YA?AVCMatrix@@ABV0@0@Z,_ZmlRK7CMatrixS1_
 ??D@YA?AVCVector@@ABVCMatrix@@ABV0@@Z,_ZmlRK7CMatrixRK7CVector
 ?FarAwayList@COcclusion@@2FA,unk_8d5d68
+?GetBoundCentre@CEntity@@QBEXAAVCVector@@@Z,_ZNK7CEntity14GetBoundCentreER7CVector
+?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?ListWalkThroughFA@COcclusion@@2FA,unk_8d5d70
 ?NearbyList@COcclusion@@2FA,unk_8d5d6c
 ?NumActiveOccluders@COcclusion@@2HA,unk_c73cc0
@@ -9,6 +12,9 @@ name,label
 ?PreviousListWalkThroughFA@COcclusion@@2FA,unk_8d5d74
 ?ProcessOneOccluder@COccluder@@QAE_NPAVCActiveOccluder@@@Z,_ZN9COccluder18ProcessOneOccluderEP15CActiveOccluder
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
+?SetRotateX@CMatrix@@QAEXM@Z,_ZN7CMatrix10SetRotateXEf
+?SetRotateY@CMatrix@@QAEXM@Z,_ZN7CMatrix10SetRotateYEf
+?SetRotateZ@CMatrix@@QAEXM@Z,_ZN7CMatrix10SetRotateZEf
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?aActiveOccluders@COcclusion@@2PAVCActiveOccluder@@A,unk_c78610
 ?aInteriorOccluders@COcclusion@@2PAVCOccluder@@A,_interiorOcclBoxes
