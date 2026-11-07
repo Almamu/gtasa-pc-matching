@@ -15,6 +15,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Core/World.h"
+#include "../Core/SurfaceTable.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/TaskSecondary.h"
@@ -892,8 +893,8 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
 }
 #endif
 
-#ifdef NONMATCHING
-// As TestLineTriangle: everything outside the switch matches, and its cases differ in when the copies of
+// A draft, left outside #ifdef NONMATCHING: ProcessLineOfSight and ProcessVerticalLine only match with its body
+// visible. As TestLineTriangle: everything outside the switch matches, and its cases differ in when the copies of
 // fInterA and fInterB are scheduled
 bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                      const CColTriangle &triangle, const CColTrianglePlane &plane, CColPoint &colPoint,
@@ -1016,7 +1017,6 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
     }
     return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // Nothing calls it here. Three differences left: the vertices' decompression is scheduled a little differently
@@ -2174,3 +2174,245 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
 }
 #endif
 
+#ifdef NONMATCHING
+// every instruction is the original's but four surface-type loads, where the original has base and index the
+// other way round (movzx eax, [edi + edx + 0x10] for cl's [edx + edi + 0x10]). The cracked exe
+// (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM and has other bytes at each of the four, so
+// they were put back by hand and no source change fixes them
+bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
+                                 bool bShootThroughStuff)
+{
+    CCollisionData *pColData = colModel.GetCollisionData();
+    if (pColData == NULL)
+        return false;
+
+    static CMatrix matTransform;
+
+    Invert(mat, matTransform);
+
+    CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
+
+    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
+        return false;
+
+    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        if (TestLineSphere(lineTransform, pColData->m_pSphereArray[i]))
+            return true;
+    }
+
+    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
+    {
+        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)) ||
+            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)))
+            continue;
+
+        if (TestLineBox(lineTransform, pColData->m_pBoxArray[i]))
+            return true;
+    }
+
+    CalculateTrianglePlanes(pColData);
+
+    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
+    {
+        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)) ||
+            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
+            continue;
+
+        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
+                             pColData->m_pTrianglePlaneArray[i]))
+            return true;
+    }
+    return false;
+}
+#endif
+
+bool CCollision::ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
+                                    float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff)
+{
+    static CMatrix matTransform;
+    CCollisionData *pColData = colModel.GetCollisionData();
+    if (pColData == NULL)
+        return false;
+
+    Invert(mat, matTransform);
+
+    CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
+
+    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
+        return false;
+
+    float fRatio = fCollisionRatio;
+
+    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        ProcessLineSphere(lineTransform, pColData->m_pSphereArray[i], colPoint, fRatio);
+    }
+
+    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType))
+            continue;
+        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        ProcessLineBox(lineTransform, pColData->m_pBoxArray[i], colPoint, fRatio);
+    }
+
+    CalculateTrianglePlanes(pColData);
+
+    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
+            continue;
+        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
+            continue;
+
+        if (ProcessLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
+                                pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, NULL))
+            ms_iProcessLineNumCrossings++;
+    }
+
+    if (fRatio < fCollisionRatio)
+    {
+        colPoint.SetPosition(mat * colPoint.GetPosition());
+        colPoint.SetNormal(Multiply3x3(mat, colPoint.GetNormal()));
+        fCollisionRatio = fRatio;
+        return true;
+    }
+    return false;
+}
+
+bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
+                                     float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff,
+                                     CStoredCollPoly *pStoredPoly)
+{
+    CCollisionData *pColData = colModel.GetCollisionData();
+    if (pColData == NULL)
+        return false;
+
+    static CStoredCollPoly TempStoredPoly;
+    float DeltaX, DeltaY, DeltaZ;
+    CColLine TempLine;
+    int32 i;
+
+    DeltaX = Line.m_vecStart.x - mat.tx;
+    DeltaY = Line.m_vecStart.y - mat.ty;
+    DeltaZ = Line.m_vecStart.z - mat.tz;
+    TempLine.m_vecStart.x = DeltaX * mat.xx + DeltaY * mat.yx + DeltaZ * mat.zx;
+    TempLine.m_vecStart.y = DeltaX * mat.xy + DeltaY * mat.yy + DeltaZ * mat.zy;
+    TempLine.m_vecStart.z = DeltaX * mat.xz + DeltaY * mat.yz + DeltaZ * mat.zz;
+
+    DeltaX = Line.m_vecEnd.x - mat.tx;
+    DeltaY = Line.m_vecEnd.y - mat.ty;
+    DeltaZ = Line.m_vecEnd.z - mat.tz;
+    TempLine.m_vecEnd.x = DeltaX * mat.xx + DeltaY * mat.yx + DeltaZ * mat.zx;
+    TempLine.m_vecEnd.y = DeltaX * mat.xy + DeltaY * mat.yy + DeltaZ * mat.zy;
+    TempLine.m_vecEnd.z = DeltaX * mat.xz + DeltaY * mat.yz + DeltaZ * mat.zz;
+
+    if (!TestLineBox(TempLine, colModel.GetBoundBox()))
+        return false;
+
+    float fRatio = fCollisionRatio;
+
+    for (i = 0; i < pColData->m_nNoOfSpheres; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        ProcessLineSphere(TempLine, pColData->m_pSphereArray[i], colPoint, fRatio);
+    }
+
+    for (i = 0; i < pColData->m_nNoOfBoxes; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        ProcessLineBox(TempLine, pColData->m_pBoxArray[i], colPoint, fRatio);
+    }
+
+    CalculateTrianglePlanes(pColData);
+    TempStoredPoly.bValidPolyStored = false;
+
+    for (i = 0; i < pColData->m_nNoOfTriangles; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
+            continue;
+
+        ProcessLineTriangle(TempLine, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
+                            pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, &TempStoredPoly);
+    }
+
+    if (fRatio < fCollisionRatio)
+    {
+        colPoint.SetPosition(mat * colPoint.GetPosition());
+        colPoint.SetNormal(Multiply3x3(mat, colPoint.GetNormal()));
+        if (TempStoredPoly.bValidPolyStored && pStoredPoly)
+        {
+            *pStoredPoly = TempStoredPoly;
+            pStoredPoly->V1 = mat * pStoredPoly->V1;
+            pStoredPoly->V2 = mat * pStoredPoly->V2;
+            pStoredPoly->V3 = mat * pStoredPoly->V3;
+        }
+        fCollisionRatio = fRatio;
+        return true;
+    }
+    return false;
+}
+
+bool CCollision::SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *pS)
+{
+    if (TestSphereSphere(*pA, *pS))
+        return true;
+
+    if (TestSphereSphere(*pB, *pS))
+        return true;
+
+    CColLine line(pA->m_vecCentre, pB->m_vecCentre);
+    CColSphere sph = *pS;
+    sph.m_fRadius += pA->m_fRadius;
+
+    if (TestLineSphere(line, sph))
+        return true;
+    return false;
+}
+
+void CCollision::ClosestPointOnLine(CVector *pP, CVector *pS, CVector *pE, CVector *pClosest)
+{
+    CVector c = *pP - *pS;
+    CVector d = *pE - *pS;
+    float l = d.Magnitude();
+    d /= l;
+
+    float t = DotProduct(d, c);
+    if (t < 0.0f)
+        *pClosest = *pS;
+    else if (t > l)
+        *pClosest = *pE;
+    else
+        *pClosest = *pS + d * t;
+}
+
+void CCollision::ClosestPointsOnPoly(CColTriangle *pP, CVector *pV, CVector *pClosest, CVector *pVec)
+{
+    ClosestPointOnLine(pClosest, &pV[1], &pV[0], &pVec[0]);
+    ClosestPointOnLine(pClosest, &pV[2], &pV[1], &pVec[1]);
+    ClosestPointOnLine(pClosest, &pV[0], &pV[2], &pVec[2]);
+}
+
+void CCollision::ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *pClosest)
+{
+    CVector cpol[3];
+    ClosestPointsOnPoly(pP, pVerts, pClosest, cpol);
+    Closest3(cpol, pClosest);
+}
