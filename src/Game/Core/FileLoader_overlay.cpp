@@ -19,9 +19,11 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Peds/population.h"
 #include "../Renderer/occlusion.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/zonecull.h"
+#include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include <stdio.h>
@@ -39,6 +41,8 @@ void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
 const char *GetFrameNodeName(RwFrame *pFrame);
 // defined in TxdLoad.cpp
 RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
+// defined in eecdstream_osw.cpp
+int32 GetGTA3ImgSize();
 // defined in Loadingscreen.cpp
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
 
@@ -1105,4 +1109,90 @@ void CFileLoader::LoadTimeCyclesModifier(const char *pLine)
 void CStreaming::Init()
 {
     Init2();
+}
+
+void CStreaming::LoadCdDirectory()
+{
+    int32 i;
+
+    ms_imageOffsets[0] = 0;
+    for (i = 1; i < 6; i++)
+        ms_imageOffsets[i] = -1;
+
+    ms_imageSize = GetGTA3ImgSize();
+
+    // original bug: the name is read before the bound is tested, so with all eight images in use it reads past
+    // ms_files
+    i = 0;
+    while (ms_files[i].m_name[0] != '\0' && i < 8)
+    {
+        if (ms_files[i].m_bRegister)
+            LoadCdDirectory(ms_files[i].m_name, i);
+        i++;
+    }
+
+    ms_lastImageRead = 0;
+    ms_imageSize /= 2048;
+}
+
+RwTexture *CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
+{
+    RwImage *pImage = RwImageCreate(2, 2, 32);
+    int32 w, h, d, f;
+    uint8 *pPixels = (uint8 *)CMemoryMgr::Malloc(16, 0);
+    int32 i;
+
+    for (i = 0; i < 4; i++)
+    {
+        pPixels[i * 4 + 0] = r;
+        pPixels[i * 4 + 1] = g;
+        pPixels[i * 4 + 2] = b;
+        pPixels[i * 4 + 3] = 255;
+    }
+
+    RwImageSetPixels(pImage, pPixels);
+    RwImageSetStride(pImage, 8);
+
+    RwImageFindRasterFormat(pImage, rwRASTERTYPETEXTURE, &w, &h, &d, &f);
+
+    RwRaster *pRaster = RwRasterCreate(w, h, d, f);
+
+    RwRasterSetFromImage(pRaster, pImage);
+
+    RwImageDestroy(pImage);
+    CMemoryMgr::Free(pPixels);
+
+    RwTexture *pTexture = RwTextureCreate(pRaster);
+    pTexture->name[0] = '@';
+
+    return pTexture;
+}
+
+Int32 CPopulation::FindPedRaceFromName(char *NameString)
+{
+    // FAKEMATCH (#900): the original compares the character unsigned (jb/ja, and movzx for the switch), so it's a
+    // uint8 here where the DWARF has char
+    uint8 CharToInspect;
+
+    for (Int32 C = 0; C < 2; C++)
+    {
+        CharToInspect = NameString[C];
+
+        if (CharToInspect >= 'a' && CharToInspect <= 'z')
+            CharToInspect += 'A' - 'a';
+
+        switch (CharToInspect)
+        {
+        case 'B':
+            return RACE_BLACK;
+        case 'W':
+            return RACE_WHITE;
+        case 'I':
+        case 'O':
+            return RACE_ORIENTAL;
+        case 'H':
+            return RACE_HISPANIC;
+        }
+    }
+    return RACE_UNKNOWN;
 }

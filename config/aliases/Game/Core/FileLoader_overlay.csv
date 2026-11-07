@@ -41,6 +41,7 @@ name,label
 ?Init2@CStreaming@@SAXXZ,_ZN10CStreaming5Init2Ev
 ?LoadCarGenerator@CFileLoader@@SAXPAVCFileCarGenerator@@H@Z,_ZN11CFileLoader16LoadCarGeneratorEP17CFileCarGeneratori
 ?LoadCarPathNode@CFileLoader@@CAXPBDHH_N@Z,_ZN11CFileLoader15LoadCarPathNodeEPKciib
+?LoadCdDirectory@CStreaming@@SAXPBDH@Z,_ZN10CStreaming15LoadCdDirectoryEPKci
 ?LoadEntryExit@CFileLoader@@CAXPBD@Z,_ZN11CFileLoader13LoadEntryExitEPKc
 ?LoadPedPathNode@CFileLoader@@CAXPBDHH@Z,_ZN11CFileLoader15LoadPedPathNodeEPKcii
 ?LoadTimeCyclesModifier@CFileLoader@@SAXPBD@Z,_ZN11CFileLoader22LoadTimeCyclesModifierEPKc
@@ -49,6 +50,10 @@ name,label
 ?gString@@3PADA,gString
 ?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
 ?ms_colModelWeapon@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels17ms_colModelWeaponE
+?ms_files@CStreaming@@2PAUCStreamingFile@@A,_ZN10CStreaming8ms_filesE
+?ms_imageOffsets@CStreaming@@2PAIA,_ZN10CStreaming15ms_imageOffsetsE
+?ms_imageSize@CStreaming@@2IA,_ZN10CStreaming12ms_imageSizeE
+?ms_lastImageRead@CStreaming@@2IA,_ZN10CStreaming16ms_lastImageReadE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 _RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
@@ -57,6 +62,7 @@ _RpClumpStreamRead,_Z17RpClumpStreamReadP8RwStream
 _RwStreamFindChunk,_Z17RwStreamFindChunkP8RwStreamjPjS1_
 _RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
 _RwTexDictionaryStreamWrite,_Z26RwTexDictionaryStreamWritePK15RwTexDictionaryP8RwStream
+_RwTextureCreate,_Z15RwTextureCreateP8RwRaster
 __local_src_Game_Core_FileLoader_overlay_?tempBuffer@?1??LoadCollisionFile@CFileLoader@@SAXPBDE@Z@4PAEA,_colfileReadBuffer
 __local_src_Game_Core_FileLoader_overlay__gNumLoadedBuildings,__iplInstNum
 __local_src_Game_Core_FileLoader_overlay__gpLoadedBuildings,__iplInst
