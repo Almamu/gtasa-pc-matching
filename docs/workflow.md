@@ -88,7 +88,7 @@ or the workflows only take effect once merged, and need the maintainer's eye. Ru
 conflicts. `report` on `main` is what catches two that only break together, as they're each tested without the other.
 A run that fails at checkout with a `404` means the pull request conflicts with `main`, as there's no merge to test: merge `main` into it.
 
-Two builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
+Three builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
 for a while with nothing wrong. `report` has a slot of its own besides, and `actions-runner-5` to itself through the `report` label, as the others have `verify`: on
 a shared runner each merge would replace it at the back of the queue, and it might never start. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
 assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. What `cl` compiles is kept the same
