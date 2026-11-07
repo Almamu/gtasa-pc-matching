@@ -34,6 +34,7 @@
 #include "../Vehicles/cargen.h"
 #include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
+#include "../Weapons/ProjectileInfo.h"
 
 float CCarCtrl::CarDensityMultiplier = 1.0f;
 int32 CCarCtrl::NumRandomCars;
@@ -1723,4 +1724,492 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
         if (Speed < 20.0)
             pPlane->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
     }
+}
+
+// Unlike Android's: the throttle cleared, then added to in each arm of the height test (Android's "+ 0.0f"), the random
+// term subtracted as a float, and the dot products with the target's direction take the heli's axis first
+void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientation, CVector Target,
+                                                  bool bSlowDownAtTarget)
+{
+    UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pHeli->RandomSeed) % 500;
+    UInt32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pHeli->RandomSeed) % 500;
+    if (TimeThingNew < TimeThingOld)
+    {
+        CColPoint colPoint;
+        CEntity *pHitEntity;
+
+        pHeli->m_DesiredHeight = pHeli->m_LowestFlightHeight;
+        CVector Pos = pHeli->GetPosition() + pHeli->m_vecMoveSpeed * 50.0f;
+        CVector Forward(CMaths::Cos(Orientation), CMaths::Sin(Orientation), -1.0f);
+        Forward.Normalise();
+        CVector TargetPos = Pos + 60.0f * Forward;
+        if (CWorld::ProcessLineOfSight(Pos, TargetPos, colPoint, pHitEntity, true, false, false, false, false, false,
+                                       false, true))
+        {
+            pHeli->m_DesiredHeight =
+                MAX(pHeli->m_DesiredHeight, colPoint.GetPosition().z + pHeli->m_MinHeightAboveTerrain);
+        }
+    }
+
+    float HeliOrientation = CGeneral::GetATanOfXY(pHeli->m_pMat->GetForward().x, pHeli->m_pMat->GetForward().y);
+    float PredictedHeight = pHeli->GetPosition().z + pHeli->m_vecMoveSpeed.z * 100.0f;
+    float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
+
+    pHeli->m_fThrottleControl = 0.0f;
+    if (HeightDiff > 0.0f)
+        pHeli->m_fThrottleControl += HeightDiff / 10.0f;
+    else
+        pHeli->m_fThrottleControl += HeightDiff / 5.0f;
+
+    pHeli->m_fThrottleControl += ((CGeneral::GetRandomNumber() & 15) - 7.0f) * 0.002f;
+
+    float ThrottleExtra = pHeli->m_fThrottleControl - 0.5f;  // unused (no location in the DWARF)
+
+    pHeli->m_fThrottleControl = MAX(-0.3f, MIN(pHeli->m_fThrottleControl, 1.0f));
+
+    float OrientationDiff = Orientation - HeliOrientation;
+
+    while (OrientationDiff > PI)
+        OrientationDiff -= TWOPI;
+    while (OrientationDiff < -PI)
+        OrientationDiff += TWOPI;
+    pHeli->m_fYawControl = OrientationDiff * -0.5f;
+    pHeli->m_fYawControl = MAX(-1.0f, MIN(pHeli->m_fYawControl, 1.0f));
+
+    CVector VecToTarget = Target - pHeli->GetPosition();
+
+    // The DWARF has MoveSpeed's z as the constant 0 and VecToTarget without a location: MoveSpeed is the flattened
+    // VecToTarget (unconfirmed which of the two the dot products read; the code is the same)
+    CVector MoveSpeed = VecToTarget;
+    MoveSpeed.z = 0.0f;
+
+    float ToTargetRight = DotProduct(pHeli->m_pMat->GetRight(), MoveSpeed);
+    float ToTargetForward = DotProduct(pHeli->m_pMat->GetForward(), MoveSpeed);
+    float SideWaysSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetRight());
+    float ForwardSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward());
+
+    ToTargetRight += SideWaysSpeed * 80.0f;
+    ToTargetForward += ForwardSpeed * 80.0f;
+
+    if (ABS(ToTargetRight) < 5.0f)
+    {
+        pHeli->m_fRollControl = SideWaysSpeed;
+    }
+    else
+    {
+        pHeli->m_fRollControl = ToTargetRight * -0.02;
+    }
+    pHeli->m_fRollControl = MAX(-0.75f, MIN(pHeli->m_fRollControl, 0.75f));
+
+    if (ABS(ToTargetForward) < 5.0f)
+    {
+        pHeli->m_fPitchControl = ForwardSpeed;
+    }
+    else
+    {
+        pHeli->m_fPitchControl = ToTargetForward * -0.015;
+    }
+    pHeli->m_fPitchControl = MAX(-0.5f, MIN(pHeli->m_fPitchControl, 0.5f));
+}
+
+#ifdef NONMATCHING
+// The vehicle pool's out-of-line GetIndex. The original reads the flags as [index + flags] (movzx eax, byte ptr
+// [edx + ecx]), where cl puts the flags first; the protection rewrote this function (the cracked exe has jumps
+// throughout it), so the swapped base and index may be its doing
+template int32 CPool<CVehicle, CHeli>::GetIndex(CVehicle *pT);
+#endif
+
+// Unlike Android's: a clamp, a 2D magnitude of the whole move speed, the reverse gas set to -0.1 and then maybe -0.2,
+// and the steering multiplied by -1
+void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float TargetX, float TargetY, float *pSteerAngle,
+                                                      float *pGas, float *pBrake)
+{
+    float TargetOrientation, BoatOrientation, AngleDiff;
+    float BoatDirX, BoatDirY, Length, Speed, SpeedDiff, Ratio;
+    CVector SpeedVector;
+
+    BoatDirX = pBoat->m_pMat->GetForward().x;
+    BoatDirY = pBoat->m_pMat->GetForward().y;
+    Length = CMaths::Sqrt(BoatDirX * BoatDirX + BoatDirY * BoatDirY);
+    if (Length != 0.0f)
+    {
+        BoatDirX /= Length;
+        BoatDirY /= Length;
+    }
+    else
+    {
+        BoatDirX = 1.0f;
+    }
+
+    TargetOrientation = CGeneral::GetATanOfXY(TargetX - pBoat->GetPosition().x, TargetY - pBoat->GetPosition().y);
+    BoatOrientation = CGeneral::GetATanOfXY(BoatDirX, BoatDirY);
+
+    AngleDiff = TargetOrientation - BoatOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    AngleDiff = CMaths::Clamp(AngleDiff, -0.5f, 0.5f);
+
+    SpeedVector = pBoat->GetMoveSpeed();
+
+    Speed = SpeedVector.Magnitude2D() * 60.0f;
+
+    SpeedDiff = pBoat->AutoPilot.CruiseSpeed - Speed;
+
+    // too fast: throttle back into reverse, and steer the other way, as a boat going backwards does
+    if (SpeedDiff <= 0.0f)
+    {
+        *pGas = -0.1f;
+        if (SpeedDiff < -5.0f)
+            *pGas = -0.2f;
+
+        AngleDiff *= -1.0f;
+    }
+    else
+    {
+        Ratio = SpeedDiff / pBoat->AutoPilot.CruiseSpeed;
+        if (Ratio > 0.25f)
+        {
+            *pGas = 1.0f;
+        }
+        else
+        {
+            *pGas = 1.0f - (0.25f - Ratio) * 4.0f;
+        }
+    }
+
+    *pBrake = 0.0f;
+    *pSteerAngle = AngleDiff;
+}
+
+// Unlike Android's: a 2D magnitude of the whole move speed
+void CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas, float *pBrake,
+                                                     bool *pHandBrake)
+{
+    float TargetDist, TargetX, TargetY, TargetOrientation, BoatOrientation, AngleDiff;
+    float BoatDirX, BoatDirY, Length, ThinkAhead, Speed, SpeedDiff, Ratio;
+    CVector SpeedVector;
+
+    TargetDist = (FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude();
+
+    ThinkAhead = MIN(TargetDist / 20.0f, 2.0f);
+
+    BoatDirX = pVehicle->m_pMat->GetForward().x;
+    BoatDirY = pVehicle->m_pMat->GetForward().y;
+    Length = CMaths::Sqrt(BoatDirX * BoatDirX + BoatDirY * BoatDirY);
+    if (Length != 0.0f)
+    {
+        BoatDirX /= Length;
+        BoatDirY /= Length;
+    }
+    else
+    {
+        BoatDirX = 1.0f;
+    }
+
+    TargetX = FindPlayerCoors(-1).x + ThinkAhead * FindPlayerSpeed(-1).x * 60.0f;
+    TargetY = FindPlayerCoors(-1).y + ThinkAhead * FindPlayerSpeed(-1).y * 60.0f;
+
+    TargetOrientation = CGeneral::GetATanOfXY(TargetX - pVehicle->GetPosition().x, TargetY - pVehicle->GetPosition().y);
+    BoatOrientation = CGeneral::GetATanOfXY(BoatDirX, BoatDirY);
+
+    AngleDiff = TargetOrientation - BoatOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    SpeedVector = pVehicle->GetMoveSpeed();
+
+    Speed = SpeedVector.Magnitude2D() * 60.0f;
+
+    SpeedDiff = pVehicle->AutoPilot.CruiseSpeed - Speed;
+
+    if (SpeedDiff <= 0.0f)
+    {
+        *pGas = -0.1f;
+        if (SpeedDiff < -5.0f)
+            *pGas = -0.2f;
+    }
+    else
+    {
+        Ratio = SpeedDiff / pVehicle->AutoPilot.CruiseSpeed;
+        if (Ratio > 0.25f)
+        {
+            *pGas = 1.0f;
+        }
+        else
+        {
+            *pGas = 1.0f - (0.25f - Ratio) * 4.0f;
+        }
+    }
+
+    *pBrake = 0.0f;
+    *pSteerAngle = AngleDiff;
+    *pHandBrake = false;
+
+    if (pVehicle->GetModelIndex() == 430)  // predator
+    {
+        // original bug (most likely): no ABS on AngleDiff, so the guns also fire whenever the player is to the right
+        if (TargetDist < 40.0f && AngleDiff < 0.15f)
+        {
+            pVehicle->FireFixedMachineGuns();
+        }
+    }
+}
+
+// Unlike Android's: a 2D magnitude of the whole move speed
+void CCarCtrl::SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas, float *pBrake,
+                                                    bool *pHandBrake)
+{
+    float TargetOrientation, BoatOrientation, AngleDiff;
+    float BoatDirX, BoatDirY, Length, Speed, SpeedDiff, Ratio;
+    CVector SpeedVector;
+
+    // head for a point beside the player, square to the line from the boat to the player: 12 m on one side or 26 m on
+    // the other, by the boat's random seed
+    CVector VecTo = FindPlayerCoors(-1) - pVehicle->GetPosition();
+    VecTo.z = 0.0f;
+    VecTo.Normalise();
+    float Temp;
+    Temp = VecTo.x;
+    VecTo.x = VecTo.y;
+    VecTo.y = -Temp;
+    if (pVehicle->RandomSeed & 1)
+        VecTo *= -12.0f;
+    else
+        VecTo *= 26.0f;
+
+    CVector TargetCoors = FindPlayerCoors(-1) + VecTo;
+
+    BoatDirX = pVehicle->m_pMat->GetForward().x;
+    BoatDirY = pVehicle->m_pMat->GetForward().y;
+    Length = CMaths::Sqrt(BoatDirX * BoatDirX + BoatDirY * BoatDirY);
+    if (Length != 0.0f)
+    {
+        BoatDirX /= Length;
+        BoatDirY /= Length;
+    }
+    else
+    {
+        BoatDirX = 1.0f;
+    }
+
+    TargetOrientation =
+        CGeneral::GetATanOfXY(TargetCoors.x - pVehicle->GetPosition().x, TargetCoors.y - pVehicle->GetPosition().y);
+    BoatOrientation = CGeneral::GetATanOfXY(BoatDirX, BoatDirY);
+
+    AngleDiff = TargetOrientation - BoatOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    SpeedVector = pVehicle->GetMoveSpeed();
+
+    Speed = SpeedVector.Magnitude2D() * 60.0f;
+
+    SpeedDiff = pVehicle->AutoPilot.CruiseSpeed - Speed;
+
+    if (SpeedDiff <= 0.0f)
+    {
+        *pGas = -0.1f;
+        if (SpeedDiff < -5.0f)
+            *pGas = -0.2f;
+    }
+    else
+    {
+        Ratio = SpeedDiff / pVehicle->AutoPilot.CruiseSpeed;
+        if (Ratio > 0.25f)
+        {
+            *pGas = 1.0f;
+        }
+        else
+        {
+            *pGas = 1.0f - (0.25f - Ratio) * 4.0f;
+        }
+    }
+
+    *pBrake = 0.0f;
+    *pSteerAngle = AngleDiff;
+    *pHandBrake = false;
+}
+
+// When the target plane is within 70 m and about level with us, and we're in front of it, now and then (4 values of
+// the random byte) start a manoeuvre that FlyAIPlaneInCertainDirection carries out: straight on, a sharp turn or a
+// climb (only when well in front).
+void CCarCtrl::TriggerDogFightMoves(CVehicle *pPlane, CVehicle *pTargetPlane)
+{
+    if (pPlane->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
+    {
+        CVector Diff = pPlane->GetPosition() - pTargetPlane->GetPosition();
+        float Dist = Diff.Magnitude();
+        if (Dist < 70.0f)
+        {
+            Diff.Normalise();
+            float DotPr = DotProduct(Diff, pTargetPlane->m_pMat->GetForward());
+
+            if (ABS(pPlane->GetPosition().z - pTargetPlane->GetPosition().z) < 15.0f)
+            {
+                switch (CGeneral::GetRandomNumber() & 255)
+                {
+                case 12:
+                    if (DotPr > 0.0f)
+                    {
+                        pPlane->AutoPilot.TempAction = CAutoPilot::TEMPACT_PLANE_FLY_STRAIGHT;
+                        pPlane->AutoPilot.TempActionFinish =
+                            CTimer::GetTimeInMilliseconds() + 1500 + (CGeneral::GetRandomNumber() & 1023);
+                    }
+                    break;
+                case 13:
+                    if (DotPr > 0.0f)
+                    {
+                        pPlane->AutoPilot.TempAction = CAutoPilot::TEMPACT_PLANE_SHARP_LEFT;
+                        pPlane->AutoPilot.TempActionFinish =
+                            CTimer::GetTimeInMilliseconds() + 700 + (CGeneral::GetRandomNumber() & 511);
+                    }
+                    break;
+                case 14:
+                    if (DotPr > 0.0f)
+                    {
+                        pPlane->AutoPilot.TempAction = CAutoPilot::TEMPACT_PLANE_SHARP_RIGHT;
+                        pPlane->AutoPilot.TempActionFinish =
+                            CTimer::GetTimeInMilliseconds() + 700 + (CGeneral::GetRandomNumber() & 511);
+                    }
+                    break;
+                case 15:
+                    if (DotPr > 0.7f)
+                    {
+                        pPlane->AutoPilot.TempAction = CAutoPilot::TEMPACT_PLANE_FLY_UP;
+                        pPlane->AutoPilot.TempActionFinish =
+                            CTimer::GetTimeInMilliseconds() + 3000 + (CGeneral::GetRandomNumber() & 2047);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void CCarCtrl::TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEntity)
+{
+    pPlane->m_nVehicleFlags.bFireGun = false;
+
+    if (pPlane->m_SelectedWeapon == SELECTEDWEAPON_NONE || pPlane->m_SelectedWeapon == SELECTEDWEAPON_GUNS)
+    {
+        if (pTargetEntity)
+        {
+            CVector VecToTarget = pTargetEntity->GetPosition() - pPlane->GetPosition();
+
+            if (VecToTarget.Magnitude() < 150.0f)
+            {
+                VecToTarget.Normalise();
+
+                if (DotProduct(VecToTarget, pPlane->m_pMat->GetForward()) > 0.8f)
+                {
+                    pPlane->m_nVehicleFlags.bFireGun = true;
+                }
+            }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// Register allocation: the original tests the target in edx and reloads it from its argument for AddProjectile, with
+// the plane in ebp and its matrix kept in esi (forward in edi) across the out-of-line vector operators; ours keeps the
+// target in ebp and the plane in ebx, and reloads the matrix
+void CCarCtrl::PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity)
+{
+    if (pTargetEntity)
+    {
+        CVector VecToTarget = pTargetEntity->GetPosition() - pPlane->GetPosition();
+
+        float Distance = VecToTarget.Magnitude();
+
+        if (CTimer::GetTimeInMilliseconds() / 2000 != CTimer::GetPreviousTimeInMilliseconds() / 2000)
+        {
+            if (Distance < 160.0f && Distance > 30.0f)
+            {
+                VecToTarget.Normalise();
+
+                if (DotProduct(VecToTarget, pPlane->m_pMat->GetForward()) > 0.8f)
+                {
+                    CVector Origin = pPlane->GetPosition() + pPlane->m_pMat->GetForward() * 4.0f -
+                                     pPlane->m_pMat->GetUp() * 3.0f;
+                    CProjectileInfo::AddProjectile(pPlane, WEAPONTYPE_ROCKET_HS, Origin, 1.0f,
+                                                   &pPlane->m_pMat->GetForward(), pTargetEntity);
+                }
+            }
+        }
+    }
+}
+#endif
+
+void CCarCtrl::GetAIPlaneToAttackPlayer(CAutomobile *pVeh)
+{
+    CPlane *pPlane = (CPlane *)pVeh;
+
+    CVector AimForCoors = FindPlayerCoors(-1) + FindPlayerSpeed(-1) * 50.0f;
+
+    pPlane->m_FlightDirection =
+        CGeneral::GetATanOfXY(AimForCoors.x - pVeh->GetPosition().x, AimForCoors.y - pVeh->GetPosition().y);
+    pPlane->m_LowestFlightHeight = AimForCoors.z;
+
+    FlyAIPlaneInCertainDirection(pPlane);
+
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE)
+    {
+        TriggerDogFightMoves(pVeh, FindPlayerVehicle(-1, false));
+    }
+
+    TestWhetherToFirePlaneGuns(pVeh, FindPlayerVehicle(-1, false));
+    PossiblyFireHSMissile(pVeh, FindPlayerVehicle(-1, false));
+}
+
+// A switch on the diversion, where Android has an if
+void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
+{
+    CPlane *pPlane = (CPlane *)pVeh;
+
+    CPhysical *pTargetPhys = (CPhysical *)pVeh->AutoPilot.pTargetEntity;
+
+    CVector AimForCoors = pTargetPhys->GetPosition() + pTargetPhys->m_vecMoveSpeed * 50.0f;
+
+    // Diversion 1: breaking off, to a random point up to 300 m from the target and 50 m above it (TargetCoors) until
+    // within 50 m of it; one frame in 1024 starts one
+    switch (pVeh->AutoPilot.Diversion)
+    {
+    case 1:
+        pPlane->m_FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
+                                                          pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+        pPlane->m_LowestFlightHeight = pVeh->AutoPilot.TargetCoors.z;
+        if ((pVeh->AutoPilot.TargetCoors - pVeh->GetPosition()).Magnitude2D() < 50.0f)
+        {
+            pVeh->AutoPilot.Diversion = 0;
+        }
+        break;
+    default:
+        pPlane->m_FlightDirection =
+            CGeneral::GetATanOfXY(AimForCoors.x - pVeh->GetPosition().x, AimForCoors.y - pVeh->GetPosition().y);
+        pPlane->m_LowestFlightHeight = AimForCoors.z;
+
+        if ((CGeneral::GetRandomNumber() & 1023) == 500)
+        {
+            pVeh->AutoPilot.Diversion = 1;
+            pVeh->AutoPilot.TargetCoors.x = AimForCoors.x + CGeneral::GetRandomNumberInRange(-300.0f, 300.0f);
+            pVeh->AutoPilot.TargetCoors.y = AimForCoors.y + CGeneral::GetRandomNumberInRange(-300.0f, 300.0f);
+            pVeh->AutoPilot.TargetCoors.z = AimForCoors.z + 50.0f;
+        }
+        break;
+    }
+
+    FlyAIPlaneInCertainDirection(pPlane);
+
+    TestWhetherToFirePlaneGuns(pVeh, pTargetPhys);
+    PossiblyFireHSMissile(pVeh, pTargetPhys);
 }

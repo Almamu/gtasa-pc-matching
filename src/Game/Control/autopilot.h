@@ -165,5 +165,8 @@ public:
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x24];  // 0x68: not declared yet
     CEntity *pTargetEntity;  // 0x8c
-    uint8 _pad90[0x8];  // 0x90: not declared yet
+    uint8 _pad90[0x4];  // 0x90: not declared yet
+    Int8 RecordingNumber;  // 0x94
+    Int8 Diversion;  // 0x95
+    uint8 _pad96[0x2];  // 0x96: not declared yet
 };

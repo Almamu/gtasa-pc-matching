@@ -96,6 +96,16 @@ enum eFlightModel
     FLIGHTMODEL_AUTOGYRO,
 };
 
+// CVehicle::m_SelectedWeapon (the DWARF's anonymous enum, Vehicle.h:165)
+enum
+{
+    SELECTEDWEAPON_NONE,
+    SELECTEDWEAPON_GUNS,
+    SELECTEDWEAPON_BOMBS,
+    SELECTEDWEAPON_HSMISSILES,
+    SELECTEDWEAPON_MISSILES,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -230,7 +240,8 @@ public:
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
-    uint8 _pad508[0xc];  // 0x508: not declared yet
+    uint8 _pad508[0xb];  // 0x508: not declared yet
+    UInt8 m_SelectedWeapon;  // 0x513
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
@@ -361,6 +372,8 @@ public:
                        float fThrottleControl);
     bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
     CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    void DoFixedMachineGuns();
+    void FireFixedMachineGuns();
     CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
     void SetMatrixForOrientation(float Orientation)
     {
