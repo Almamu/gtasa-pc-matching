@@ -56,7 +56,7 @@ void CPlaceName::Display()
     GxtChar *DisplayName;
     if (pNavZone)
         DisplayName = pNavZone->GetTranslatedName();
-    CHud::SetZoneName(DisplayName, false);
+    CHud::SetZoneName((char *)DisplayName, false);
 }
 
 void CPlaceName::Process()
@@ -118,7 +118,7 @@ void CCurrentVehicle::Display()
     {
         const char *AsciiDisplayName = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pCurrentVehicle->GetModelIndex()))->GetGameName();
         GxtChar *DisplayName = (GxtChar *)TheText.Get(AsciiDisplayName);
-        CHud::SetVehicleName(DisplayName);
+        CHud::SetVehicleName((char *)DisplayName);
     }
     else
         CHud::SetVehicleName(NULL);

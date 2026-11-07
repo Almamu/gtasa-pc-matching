@@ -35,7 +35,7 @@ extern unk_8d3940:byte
 extern unk_b6f02c:byte
 extern unk_b6f03c:byte
 extern unk_c27994:byte
-public _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv
+public _ZN11CWaterLevel15RenderBoatWakesEv
 public loc_6ed9e0
 public loc_6eda2f
 public loc_6eda93
@@ -52,7 +52,7 @@ public loc_6edd35
 public loc_6edd46
 public loc_6edd89
 .text segment byte public use32 'CODE'
-_ZN11CWaterLevel26RenderAndEmptyRenderBufferEv:
+_ZN11CWaterLevel15RenderBoatWakesEv:
 push ebp
 mov ebp, esp
 and esp, 0FFFFFFF8h
