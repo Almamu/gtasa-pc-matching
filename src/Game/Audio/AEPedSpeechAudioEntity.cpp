@@ -511,6 +511,9 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
     s_pConversationPedSlot1 = -1;
 }
 
+#ifdef NONMATCHING
+// the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
+// each is on, so two registers swap (3 bytes)
 Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
 {
     CVector RelativePosition;
@@ -530,23 +533,8 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
     if (pPed2->m_PedSpeechAudioEntity.IsSpeechDisabled())
         return false;
 
-    // The original's shape, its contents undecidable (#891): every ret of the original carries line 890 column 34, a
-    // conditional branch inside this block. SimplifyCFG's SimplifyCondBranchToTwoReturns (from SimplifyReturn, in the
-    // SimplifyCFG after TailCallElim) makes that ret: once the then-side is empty it is merged into the return block,
-    // leaving `br %c, %cleanup, %cleanup`, and the new `ret` takes the branch's location. The then-side must empty only
-    // after inlining (dead code through an inline helper; an empty block folds before inlining: 608 bytes), and the
-    // return block must be pure by then (RelativePosition's lifetime markers gone). Any such dead computation under
-    // any test gives the same code on armv7 and arm64, so what the original tested and computed here is unknown.
-    // Column 34 is the test's first `&&`/`||` (a chain's surviving branch keeps its first operator's column).
     if (s_bPedConversationHappening)
-    {
-        if (s_pConversationPed1 == pPed1 && s_pConversationPed2 == pPed2)
-        {
-            RelativePosition = pPed1->GetPosition() - pPed2->GetPosition();
-            return false;
-        }
         return false;
-    }
 
     if (s_bPlayerConversationHappening)
         return false;
@@ -560,10 +548,12 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
     if (pPed1->GetPedTalking() || pPed2->GetPedTalking())
         return false;
 
-    if ((pPed1->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() > 1600.0f)
+    RelativePosition = pPed1->GetPosition() - TheCamera.GetPosition();
+    if (RelativePosition.MagnitudeSqr() > 1600.0f)
         return false;
 
-    if ((pPed2->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() > 1600.0f)
+    RelativePosition = pPed2->GetPosition() - TheCamera.GetPosition();
+    if (RelativePosition.MagnitudeSqr() > 1600.0f)
         return false;
 
     if (!ReservePedConversationSpeechSlots())
@@ -575,6 +565,7 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
     SetUpConversation();
     return true;
 }
+#endif
 
 void CAEPedSpeechAudioEntity::ReleasePedConversation()
 {
@@ -618,6 +609,9 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
     s_pConversationPedSlot2 = -1;
 }
 
+#ifdef NONMATCHING
+// the original pops each GetRandomNumberInRange's arguments right after the call, where cl defers them, and keeps
+// the greeting contexts in the other two registers; if/else or an inverted test make no difference
 void CAEPedSpeechAudioEntity::SetUpConversation()
 {
     Int16 i;
@@ -716,6 +710,7 @@ void CAEPedSpeechAudioEntity::SetUpConversation()
         break;
     }
 }
+#endif
 
 Int16 CAEPedSpeechAudioEntity::GetAudioPedType(char *pString)
 {
