@@ -5,10 +5,12 @@
 
 class CColLine;
 class CColSphere;
+class CCollisionData;
 
 class CCollision
 {
 public:
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
+    static void RemoveTrianglePlanes(CCollisionData *pColData);
     static void SortOutCollisionAfterLoad();
 };

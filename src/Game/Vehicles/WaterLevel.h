@@ -8,5 +8,6 @@ class CVector;
 class CWaterLevel
 {
 public:
+    static bool GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ, float *pBigWaves, float *pSmallWaves);
     static bool GetWaterLevel(float fX, float fY, float fZ, float *pfWaterLevel, bool bForceResult, CVector *pVecNormal);
 };

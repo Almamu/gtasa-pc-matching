@@ -1,10 +1,32 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
+#include "../Audio/AEVehicleAudioEntity.h"
 #include "../Control/autopilot.h"
+#include "DamageMgr.h"
 #include "../Core/Physical.h"
+#include "../Weapons/WeaponInfo.h"
+#include "handlingMgr.h"
 
+class CColModel;
 class CPed;
+class CRideAnimData;
+
+class CRideAnimData
+{
+public:
+    AssocGroupId m_animGroup;
+    float m_fBarSteerAngle;
+    float m_fLeanAngle;
+    float m_fDesiredLeanAngle;
+    float m_fLeanFwd;
+    float m_fAnimLeanLeft;
+    float m_fAnimLeanFwd;
+    CRideAnimData();
+    ~CRideAnimData();
+};
 
 // who created the vehicle (anonymous in the DWARF, Vehicle.h:109)
 enum
@@ -50,7 +72,7 @@ class CVehicle : public CPhysical
 public:
     static bool ms_forceVehicleLightsOff;
     static void Shutdown();
-    uint8 _pad138[0x24c];  // 0x138: not declared yet
+    CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
     uint8 _pad388[0x8];  // 0x388: not declared yet
     CAutoPilot AutoPilot;  // 0x390
@@ -117,22 +139,113 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0x30];  // 0x430: not declared yet
+    uint8 _pad430[0xa];  // 0x430: not declared yet
+    Int16 m_upgrades[15];  // 0x43a
+    uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
-    uint8 _pad464[0x40];  // 0x464: not declared yet
+    CPed *pPassengers[8];  // 0x464
+    uint8 m_nNumPassengers;  // 0x484
+    uint8 m_nNumGettingIn;  // 0x485
+    uint8 m_nGettingInFlags;  // 0x486
+    uint8 m_nGettingOutFlags;  // 0x487
+    uint8 m_nMaxPassengers;  // 0x488
+    uint8 _pad489[0x3];  // 0x489: not declared yet
+    CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
+    class CFire *m_pFire;  // 0x490
+    float m_fSteerAngle;  // 0x494
+    float m_f2ndSteerAngle;  // 0x498
+    float m_fGasPedal;  // 0x49c
+    float m_fBrakePedal;  // 0x4a0
 protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0xe8];  // 0x4a8: not declared yet
+    uint8 _pad4a8[0x18];  // 0x4a8: not declared yet
+    float m_nHealth;  // 0x4c0
+    CVehicle *m_pTowingVehicle;  // 0x4c4
+    CVehicle *m_pVehicleBeingTowed;  // 0x4c8
+    uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
+    UInt32 DontUseSmallerRemovalRange;  // 0x4d0
+    uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
+    uint8 m_storedCollisionLighting[4];  // 0x574
+    uint8 _pad578[0x18];  // 0x578: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
 
+    // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
+    virtual ~CVehicle();  // vtable 0
+    virtual void SetModelIndex(uint32 index);  // vtable 5
+    virtual void DeleteRwObject();  // vtable 8
+    virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
+                                                bool &bSkipCol, bool &bForceBuildingCol,
+                                                bool &bForceSoftCol);  // vtable 15
+    virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
+                                                  bool &bDoPreCheckAtHalfSpeed);  // vtable 16
+    virtual void PreRender();  // vtable 17
+    virtual void Render();  // vtable 18
+    virtual bool SetupLighting();  // vtable 19
+    virtual void RemoveLighting(bool reset);  // vtable 20
+    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
+    virtual void ProcessControlCollisionCheck(bool bDoMovement) {}  // vtable 23
+    virtual void ProcessControlInputs(uint8 CtrlNum) {}  // vtable 24
+    virtual void GetComponentWorldPosition(int32 component, CVector &posn) {}  // vtable 25
+    virtual bool IsComponentPresent(int32 component) const { return false; }  // vtable 26
+    virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample) {
+    }  // vtable 27
+    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId,
+                                 float fCurrTime);  // vtable 28
+    virtual float GetDooorAngleOpenRatio(const eDoors doorId) const;  // vtable 30
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }  // vtable 29
+    virtual bool IsDoorReady(eDoors DoorID) const { return false; }  // vtable 32
+    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }  // vtable 31
+    virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }  // vtable 34
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
+    virtual bool IsDoorClosed(eDoors DoorID) const { return false; }  // vtable 36
+    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
+    virtual bool IsDoorMissing(eDoors DoorID) const { return false; }  // vtable 38
+    virtual bool IsDoorMissing(uint32 iDoorID) const { return false; }  // vtable 37
+    virtual bool IsOpenTopCar() const { return false; }  // vtable 39
+    virtual void RemoveRefsToVehicle(CEntity *pEntity) {}  // vtable 40
+    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene) {}  // vtable 41
+    virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion, bool bMakeSound)
+    {
+    }  // vtable 42
+    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }  // vtable 43
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }  // vtable 44
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset) { return false; }  // vtable 45
+    virtual void ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim);  // vtable 46
+    virtual CRideAnimData *GetRideAnimData() { return NULL; }  // vtable 47
+    virtual void SetupSuspensionLines() {}  // vtable 48
+    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset) { return CVector(0.0f, 0.0f, 0.0f); }  // vtable 49
+    virtual void Fix() {}  // vtable 50
+    virtual void SetupDamageAfterLoad() {}  // vtable 51
+    virtual void DoBurstAndSoftGroundRatios() {}  // vtable 52
+    virtual float GetHeightAboveRoad() const;  // vtable 53: inline in Android, which needs CModelInfo
+    virtual void PlayCarHorn() {}  // vtable 54
+    virtual int GetNumContactWheels() { return 4; }  // vtable 55
+    virtual void VehicleDamage(float fWeaponHitImpulse, uint16 nWeaponHitPieceType, CEntity *pDamageEntity,
+                               CVector *pVecDamagePos, CVector *pVecDamageNormal, eWeaponType weaponType)
+    {
+    }  // vtable 56
+    virtual bool CanPedStepOutCar(bool bIgnoreSpeedCheck) const;  // vtable 57
+    virtual bool CanPedJumpOutCar(CPed *pPed) const;  // vtable 58
+    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
+    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
+    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }  // vtable 61
+    virtual bool BreakTowLink() { return false; }  // vtable 62
+    virtual float FindWheelWidth(bool bRear);  // vtable 63
+    virtual bool Save();  // vtable 64
+    virtual bool Load();  // vtable 65
+
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     int32 GetVehicleType() const { return m_vehicleType; }
+    int32 AddVehicleUpgrade(int32 modelId);
+    void RemoveVehicleUpgrade(int32 modelId);
+    void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
@@ -150,4 +263,20 @@ public:
     eVehicleAppearance GetVehicleAppearance() const;
     // Android's PickRandomPassenger, which the label here calls this
     CPed *GetRandomPassenger();
+    void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
+    void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
+    void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
+                                 bool bFrontAxle);
+    void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
+    void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
+    float GetBrakePedal() const { return m_fBrakePedal; }
+    void ClearGettingInFlags(uint8 nGettingIn);
+    bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
+    Bool8 IsUpsideDown() const;
+    Bool8 IsOnItsSide() const;
+    bool CanBeDriven() const;
+    void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
+    void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
+    bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
+    void DoDriveByShootings();
 };

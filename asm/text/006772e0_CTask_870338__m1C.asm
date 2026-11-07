@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern CPlaceable__SetPositionVector:near
 extern _Pi:byte
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
@@ -307,7 +307,7 @@ loc_67759b:
 cmp byte ptr [esi + 024h], bl
 je short loc_6775f6
 lea ecx, [esi + 01Ch]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_6775f6
 mov ecx, dword ptr [esi + 014h]

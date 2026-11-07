@@ -1,0 +1,16 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6ced10,src/Game/Vehicles/Trailer.cpp,??1CTrailer@@UAE@XZ,matching,16,90,,,,
+6ced20,src/Game/Vehicles/Trailer.cpp,?ProcessControl@CTrailer@@UAEXXZ,matching,304,90,,,,
+6cee50,src/Game/Vehicles/Trailer.cpp,?ResetSuspension@CTrailer@@UAEXXZ,matching,80,90,,,,
+6ceea0,src/Game/Vehicles/Trailer.cpp,?GetTowHitchPos@CTrailer@@UAE_NAAVCVector@@_NPAVCVehicle@@@Z,matching,272,90,,,,
+6cefb0,src/Game/Vehicles/Trailer.cpp,?BreakTowLink@CTrailer@@UAE_NXZ,matching,128,90,,,,
+6cf030,src/Game/Vehicles/Trailer.cpp,?ScanForTowLink@CTrailer@@QAEXXZ,matching,336,90,,,,
+6cf180,src/Game/Vehicles/Trailer.cpp,??_GCTrailer@@UAEPAXI@Z,matching,32,90,,,,
+6cf1a0,src/Game/Vehicles/Trailer.cpp,?SetupSuspensionLines@CTrailer@@UAEXXZ,nonmatching,1008,90,,,,
+6cf590,src/Game/Vehicles/Trailer.cpp,?ProcessAI@CTrailer@@UAE_NAAI@Z,nonmatching,272,90,,,,
+6cf6a0,src/Game/Vehicles/Trailer.cpp,?ProcessSuspension@CTrailer@@UAEXXZ,matching,1056,90,,,,
+6cfac0,src/Game/Vehicles/Trailer.cpp,?PreRender@CTrailer@@UAEXXZ,matching,672,90,848670,32,cc,848670
+6cfd60,src/Game/Vehicles/Trailer.cpp,?GetTowBarPos@CTrailer@@UAE_NAAVCVector@@_NPAVCVehicle@@@Z,matching,144,90,,,,
+6cfdf0,src/Game/Vehicles/Trailer.cpp,?SetTowLink@CTrailer@@UAE_NPAVCVehicle@@_N@Z,nonmatching,480,90,,,,
+6cffd0,src/Game/Vehicles/Trailer.cpp,?ProcessEntityCollision@CTrailer@@MAEHPAVCEntity@@PAVCColPoint@@@Z,matching,976,90,,,,
+6d03a0,src/Game/Vehicles/Trailer.cpp,??0CTrailer@@QAE@HE@Z,matching,176,90,848690,32,cc,848690

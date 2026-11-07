@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
 extern _ZN18CTaskSimpleRunAnimC2E12AssocGroupId11AnimationIdfiPKcb:near
 extern _ZN23CTaskSimplePlayerOnFoot18PlayerControlZeldaEP10CPlayerPedb:near
@@ -92,7 +92,7 @@ call near ptr _ZN26CTaskComplexUseMobilePhone16RemovePhoneModelEP4CPed
 jmp short loc_634e76
 loc_634e23:
 lea ecx, [edi + 010h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_634e76
 push 020h

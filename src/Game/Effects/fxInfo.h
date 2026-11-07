@@ -3,6 +3,9 @@
 
 #include "../Core/dma.h"
 
+#define FX_INFO_HEATHAZE_DATA 0x4008
+#define FX_INFO_FLAT_DATA 0x4020
+
 class FxInfo_c;
 
 class FxInfoManager_c

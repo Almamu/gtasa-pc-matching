@@ -1,10 +1,13 @@
+// FAKEMATCH (#693): Timer.h first and AEVehicleAudioEntity.h last, for the registers of FinishedPlayingScannerDialogue, which
+// follow the declarations before it
+#include "../Core/Timer.h"
 #include "AEPoliceScannerAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
+#include "AEVehicleAudioEntity.h"
 #include "AudioEngine.h"
 #include "../Core/Camera.h"
-#include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
@@ -12,6 +15,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
+#include "AEVehicleAudioEntity.h"
 
 // the delays and volumes, from this binary: Android has them as constants
 int unk_8c8140 = 10000;
@@ -23,12 +27,6 @@ int unk_8c8154 = 300;
 float unk_8c8158 = -6.0f;
 float unk_8c815c = -8.0f;
 float unk_b61d54;
-
-class CAEVehicleAudioEntity
-{
-public:
-    static CVehicle *s_pPlayerAttachedForRadio;
-};
 
 enum ePoliceScannerPlaybackState
 {

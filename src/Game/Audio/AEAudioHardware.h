@@ -1,6 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "IOPAudioRPC.h"
 #include "../Core/dma.h"
 
 class CAEAudioHardware
@@ -11,6 +12,20 @@ public:
     Bool8 IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
     void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
     void Service();
+    void Terminate();
+    void SetMusicMasterScalingFactor(float fScalingFactor);
+    void SetEffectsMasterScalingFactor(float fScalingFactor);
+    void SetMusicFaderScalingFactor(float fScalingFactor);
+    void SetEffectsFaderScalingFactor(float fScalingFactor);
+    void SetStreamFaderScalingFactor(float fScalingFactor);
+    void SetNonStreamFaderScalingFactor(float fScalingFactor);
+    float GetEffectsFaderScalingFactor();
+    void DisableEffectsLoading();
+    void EnableEffectsLoading();
+    void GetChannelPlayTimes(Int16 ClientHandle, Int16 *pPlayTimes);
+    void GetBeatInfo(tBeatInfo *pBeatInfo);
+    void PauseAllSounds();
+    void ResumeAllSounds();
     long int GetTrackPlayTime();
     long int GetTrackLengthMs();
     int GetPlayingTrackID();
