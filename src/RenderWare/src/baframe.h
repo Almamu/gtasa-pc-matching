@@ -33,3 +33,5 @@ void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size);
 RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root);
 RwFrame *_rwFramePurgeClone(RwFrame *root);
 void _rwFrameInit(RwFrame *frame);
+void _rwFrameInternalDeInit(RwFrame *frame);
+RwInt32 _rwFrameSetStaticPluginsSize(RwInt32 size);

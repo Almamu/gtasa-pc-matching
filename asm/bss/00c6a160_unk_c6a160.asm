@@ -29,12 +29,12 @@ public unk_c6a899
 public unk_c6a8a0
 public _ZN6CBirds13NumberOfBirdsE
 public unk_c6a8a8
-public ?birdsInfo
+public _ZN6CBirds6aBirdsE
 public unk_c6a8b4
 public unk_c6a8b8
 public unk_c6a8c4
 public unk_c6a8e4
-public _ZN6CBirds6aBirdsE
+public unk_c6a8ef
 public unk_c6aa48
 public unk_c6aa4c
 public unk_c6aa50
@@ -355,7 +355,7 @@ _ZN6CBirds13NumberOfBirdsE:
 db 4 dup (?)
 unk_c6a8a8:
 db 8 dup (?)
-?birdsInfo:
+_ZN6CBirds6aBirdsE:
 db 4 dup (?)
 unk_c6a8b4:
 db 4 dup (?)
@@ -365,7 +365,7 @@ unk_c6a8c4:
 db 32 dup (?)
 unk_c6a8e4:
 db 11 dup (?)
-_ZN6CBirds6aBirdsE:
+unk_c6a8ef:
 db 345 dup (?)
 unk_c6aa48:
 db 4 dup (?)

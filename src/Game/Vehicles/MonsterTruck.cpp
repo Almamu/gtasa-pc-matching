@@ -1,0 +1,403 @@
+#include "MonsterTruck.h"
+#include "../Collision/ColModel.h"
+#include "../Collision/ColPoint.h"
+#include "../Collision/ColSphere.h"
+#include "../Core/Timer.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../RwStuff/MemoryMgr.h"
+#include "handlingMgr.h"
+
+class CCollision
+{
+public:
+    static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
+                                  CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
+                                  bool bReturnAllCollisions);
+};
+
+// Android has the literal 1.0f, but this isn't fOne
+const float unk_8717d4 = 1.0f;
+
+float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
+float fWheelExtensionRate = 0.1f;
+
+CMonsterTruck::CMonsterTruck(int MI, UInt8 CreatedBy)
+    : CAutomobile(MI, CreatedBy, false)
+{
+    for (int32 i = 0; i < 4; i++)
+    {
+        m_aBigTyreCompression[i] = 1.0f;
+    }
+
+    SetupSuspensionLines();
+
+    m_nAutomobileFlags.bIsMonsterTruck = true;
+    m_vehicleType = VEHICLE_TYPE_MONSTERTRUCK;
+}
+
+CMonsterTruck::~CMonsterTruck()
+{
+}
+
+void CMonsterTruck::ResetSuspension()
+{
+    CAutomobile::ResetSuspension();
+
+    for (int32 i = 0; i < 4; i++)
+    {
+        m_aWheelSuspensionHeights[i] = m_fLineLength[i];
+        m_aBigTyreCompression[i] = 1.0f;
+    }
+}
+
+void CMonsterTruck::PreRender()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        if (m_aWheelSuspensionHeights[i] > m_fSuspensionLength[i])
+            m_aWheelSuspensionHeights[i] = m_fSuspensionLength[i];
+    }
+
+    CAutomobile::PreRender();
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+
+    CMatrix matrix;
+    CVector wheelPosn, posn;
+
+    pModelInfo->GetWheelPosn(0, posn, false);
+    SetTransmissionRotation(m_aCarNodes[19], m_aWheelSuspensionHeights[0], m_aWheelSuspensionHeights[2], posn, true);
+
+    pModelInfo->GetWheelPosn(1, posn, false);
+    SetTransmissionRotation(m_aCarNodes[20], m_aWheelSuspensionHeights[1], m_aWheelSuspensionHeights[3], posn, false);
+
+    if (GetModelIndex() == 406 && m_aCarNodes[22])
+    {
+        SetComponentRotation(m_aCarNodes[22], 0, DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
+    }
+}
+
+void CMonsterTruck::SetupSuspensionLines()
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CColModel &colModel = pModelInfo->GetColModel();
+    CCollisionData *pColData = colModel.GetCollisionData();
+    int16 i;
+
+    m_fWheelRadius = pModelInfo->m_wheelScale * 0.5f;
+
+    if (pColData->m_pDiskArray == NULL)
+    {
+        pColData->m_useDisksNotLines = true;
+        pColData->m_nNoOfDisks = 4;
+        pColData->m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(4 * sizeof(CColDisk), 0);
+    }
+    else if (!pColData->m_useDisksNotLines)
+    {
+        CMemoryMgr::Free(pColData->m_pDiskArray);
+
+        pColData->m_useDisksNotLines = true;
+        pColData->m_nNoOfDisks = 4;
+        pColData->m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(4 * sizeof(CColDisk), 0);
+    }
+
+    CVector vecDiskDepth(0.0f, 0.0f, 0.0f);
+
+    for (i = 0; i < 4; i++)
+    {
+        CVector posn;
+
+        pModelInfo->GetWheelPosn(i, posn, false);
+
+        if (i < 2)
+            vecDiskDepth.x = -1.0f;
+        else
+            vecDiskDepth.x = 1.0f;
+
+        pColData->m_pDiskArray[i].Set(m_fWheelRadius, posn, vecDiskDepth, m_fWheelRadius * 0.6f, 60, 13, 255);
+
+        switch (i)
+        {
+        case 1:
+            pColData->m_pDiskArray[i].m_data.m_nPieceType = 15;
+            break;
+        case 2:
+            pColData->m_pDiskArray[i].m_data.m_nPieceType = 14;
+            break;
+        case 3:
+            pColData->m_pDiskArray[i].m_data.m_nPieceType = 16;
+            break;
+        }
+
+        m_fSuspensionLength[i] = posn.z + pHandling->fSuspensionUpperLimit;
+        m_fLineLength[i] = posn.z + pHandling->fSuspensionLowerLimit;
+    }
+
+    m_fHeightAboveRoad = (1.0f - 1.0f / (pHandling->fSuspensionForce * 4.0f)) * (m_fSuspensionLength[0] - m_fLineLength[0]) +
+                         (m_fWheelRadius - m_fSuspensionLength[0]);
+
+    m_fRearHeightAboveRoad = m_fHeightAboveRoad;
+
+    for (i = 0; i < 4; i++)
+    {
+        m_aWheelSuspensionHeights[i] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
+        m_aWheelRatios[i] = 1.0f;
+    }
+
+    float fLowest = m_fHeightAboveRoad - m_fWheelRadius;
+    if (fLowest < colModel.GetBoundBox().m_vecMin.z)
+        colModel.GetBoundBox().m_vecMin.z = fLowest;
+
+    float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
+    if (colModel.GetBoundRadius() < fMaxDist)
+        colModel.SetBoundRadius(fMaxDist);
+}
+
+void CMonsterTruck::ProcessControl()
+{
+    int32 i;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aWheelRatios[i] < 1.0f)
+        {
+            m_aWheelRatios[i] = m_fSuspensionLength[i] - m_aWheelSuspensionHeights[i];
+            m_aWheelRatios[i] /= m_fSuspensionLength[i] - m_fLineLength[i];
+
+            static bool MONSTER_TRUCK_CAP_RATIOS = true;
+            if (m_aWheelRatios[i] < 0.0f && MONSTER_TRUCK_CAP_RATIOS)
+                m_aWheelRatios[i] = 0.0f;
+        }
+        else
+        {
+            m_aWheelRatios[i] = 1.0f;
+        }
+    }
+
+    CAutomobile::ProcessControl();
+
+    if (GetWasPostponed())
+        return;
+
+    if (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f || m_vecTurnSpeed.x != 0.0f ||
+        m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f)
+    {
+        ExtendSuspension();
+    }
+}
+
+void CMonsterTruck::ProcessControlCollisionCheck(bool bDoMovement)
+{
+    ExtendSuspension();
+
+    CAutomobile::ProcessControlCollisionCheck(bDoMovement);
+
+    for (int i = 0; i < 4; i++)
+    {
+        if (m_aWheelRatios[i] < 1.0f)
+        {
+            m_aWheelRatios[i] = m_fSuspensionLength[i] - m_aWheelSuspensionHeights[i];
+            m_aWheelRatios[i] /= m_fSuspensionLength[i] - m_fLineLength[i];
+        }
+        else
+        {
+            m_aWheelRatios[i] = 1.0f;
+        }
+    }
+}
+
+void CMonsterTruck::ExtendSuspension()
+{
+    for (int32 i = 0; i < 4; i++)
+    {
+        m_aWheelSuspensionHeights[i] -= CTimer::GetTimeStep() * m_fWheelRadius * fWheelExtensionRate;
+
+        if (m_aWheelSuspensionHeights[i] < m_fLineLength[i])
+            m_aWheelSuspensionHeights[i] = m_fLineLength[i];
+        else if (m_aWheelSuspensionHeights[i] > m_fSuspensionLength[i])
+            m_aWheelSuspensionHeights[i] = m_fSuspensionLength[i];
+
+        m_aWheelRatios[i] = 1.0f;
+    }
+}
+
+void CMonsterTruck::ProcessSuspension()
+{
+    int32 i;
+    float aWheelSpringForces[4];
+    CVector aWheelSpeeds[4];
+    CVector aWheelDirections[4];
+    CVector aWheelOffsets[4];
+
+    for (i = 0; i < 4; i++)
+    {
+        aWheelDirections[i] = -1.0f * GetMatrix().GetUp();
+
+        if (m_aWheelRatios[i] < 1.0f)
+            aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
+        else
+            aWheelOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
+    }
+
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aWheelRatios[i] < 1.0f)
+        {
+            float fSusBias = pHandling->fSuspensionBias;
+
+            if (i == 1 || i == 3)
+                fSusBias = 1.0f - fSusBias;
+
+            ApplySpringCollisionAlt(pHandling->fSuspensionForce, aWheelDirections[i], aWheelOffsets[i],
+                                    m_aWheelRatios[i], fSusBias, m_aWheelColPoints[i].GetNormal(),
+                                    aWheelSpringForces[i]);
+        }
+    }
+
+    for (i = 0; i < 4; i++)
+    {
+        aWheelSpeeds[i] = GetSpeed(aWheelOffsets[i]);
+
+        if (m_aGroundPhysicalPtrs[i])
+        {
+            aWheelSpeeds[i] -= m_aGroundPhysicalPtrs[i]->GetSpeed(m_aGroundOffsets[i]);
+        }
+
+        if (m_aWheelRatios[i] < unk_8717d4 && m_aWheelColPoints[i].GetNormal().z > 0.35f)
+        {
+            aWheelDirections[i] = -m_aWheelColPoints[i].GetNormal();
+        }
+    }
+
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aWheelRatios[i] < 1.0f)
+        {
+            ApplySpringDampening(pHandling->fSuspensionDamping, aWheelSpringForces[i], aWheelDirections[i],
+                                 aWheelOffsets[i], aWheelSpeeds[i]);
+        }
+    }
+
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aWheelRatios[i] < 1.0f && m_aGroundPhysicalPtrs[i] && m_aGroundPhysicalPtrs[i]->GetIsTypeVehicle())
+        {
+            static float MONSTER_TRUCK_WHEEL_FORCE_MULT = -0.05f;
+            static float MONSTER_TRUCK_WHEEL_DAMAGE_MULT = 0.05f;
+
+            if (m_aWheelRatios[i] < 0.5f)
+            {
+                float fDamage = (1.0f - m_aWheelRatios[i]) * m_fMass * MONSTER_TRUCK_WHEEL_DAMAGE_MULT;
+                ((CVehicle *)m_aGroundPhysicalPtrs[i])
+                    ->VehicleDamage(fDamage, m_aWheelColPoints[i].GetPieceTypeB(), this,
+                                    &m_aWheelColPoints[i].GetPosition(), &m_aWheelColPoints[i].GetNormal(),
+                                    WEAPONTYPE_RAMMEDBYCAR);
+            }
+
+            if (m_aWheelColPoints[i].GetNormal().z > 0.5f)
+            {
+                CVector vecForce = m_aWheelColPoints[i].GetNormal();
+                vecForce.x *= 0.25f;
+                vecForce.y *= 0.25f;
+
+                m_aGroundPhysicalPtrs[i]->ApplyForce(
+                    vecForce * MONSTER_TRUCK_WHEEL_FORCE_MULT * (1.0f - m_aWheelRatios[i]) *
+                        m_aGroundPhysicalPtrs[i]->m_fMass,
+                    m_aWheelColPoints[i].GetPosition() - m_aGroundPhysicalPtrs[i]->GetPosition(), true);
+            }
+        }
+
+        m_aGroundPhysicalPtrs[i] = NULL;
+    }
+}
+
+int32 CMonsterTruck::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+{
+    if (GetStatus() != STATUS_SIMPLE)
+    {
+        m_nVehicleFlags.bVehicleColProcessed = true;
+    }
+
+    {
+        int32 i;
+        CColModel &colModel = GetColModel();
+        CCollisionData *pColData = colModel.GetCollisionData();
+        int32 nNoOfCollisions;
+        int32 nNoOfWheelCollisions = 0;
+        float aTempWheelRatios[4];
+
+        for (i = 0; i < 4; i++)
+            aTempWheelRatios[i] = m_aWheelSuspensionHeights[i];
+
+        if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed())
+        {
+            pColData->m_nNoOfDisks = 0;
+        }
+
+        nNoOfCollisions =
+            CCollision::ProcessColModels(GetMatrix(), colModel, pEntity->GetMatrix(), pEntity->GetColModel(),
+                                         aColPoints, m_aWheelColPoints, aTempWheelRatios, false);
+
+        if (pColData->m_nNoOfDisks == 0)
+        {
+            pColData->m_nNoOfDisks = 4;
+        }
+        else
+        {
+            for (i = 0; i < 4; i++)
+            {
+                if (aTempWheelRatios[i] > m_aWheelSuspensionHeights[i] &&
+                    (m_nFlags.bUsesCollision || nNoOfCollisions == 0))
+                {
+                    nNoOfWheelCollisions++;
+
+                    m_aWheelRatios[i] = 0.0f;
+                    m_aWheelSuspensionHeights[i] = aTempWheelRatios[i];
+                    m_storedCollisionLighting[i] = m_aWheelColPoints[i].GetLightingB();
+
+                    if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
+                    {
+                        m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
+                        pEntity->RegisterReference((CEntity **)&m_aGroundPhysicalPtrs[i]);
+
+                        m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
+
+                        if (pEntity->GetIsTypeVehicle())
+                            m_storedCollisionLighting[i] = ((CVehicle *)pEntity)->m_storedCollisionLighting[i];
+                    }
+
+                    m_LastMaterialToHaveBeenStandingOn = m_aWheelColPoints[i].GetSurfaceTypeB();
+
+                    if (pEntity->GetIsTypeBuilding())
+                    {
+                        pEntityWeAreOnForVisibilityCheck = pEntity;
+                        m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
+                        m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
+                    }
+                }
+            }
+        }
+
+        if (nNoOfCollisions > 0 || nNoOfWheelCollisions > 0)
+        {
+            AddCollisionRecord(pEntity);
+
+            if (!pEntity->GetIsTypeBuilding())
+            {
+                ((CPhysical *)pEntity)->AddCollisionRecord(this);
+            }
+
+            if (nNoOfCollisions > 0)
+            {
+                if (pEntity->GetIsTypeBuilding() ||
+                    (pEntity->GetIsTypeObject() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bInfiniteMass))
+                {
+                    SetHasHitWall(true);
+                }
+            }
+        }
+
+        return nNoOfCollisions;
+    }
+}

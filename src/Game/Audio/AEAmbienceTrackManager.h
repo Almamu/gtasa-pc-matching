@@ -49,6 +49,8 @@ class CAEAmbienceTrackManager
     tAmbienceSettings m_ActiveSettings;
 public:
     void Service(int TrackPlayTime);
+    void Reset();
+    Bool8 DoesAmbienceTrackOverrideRadio() { return m_bOverrideRadio; }
     void StopAmbienceTrack();
     Bool8 IsAmbienceTrackActive();
     Int8 GetAmbienceTrackStatus();
@@ -60,3 +62,5 @@ private:
     void StartTrackPlayback();
     void CheckForPause();
 };
+
+extern CAEAmbienceTrackManager AEAmbienceTrackManager;

@@ -3,17 +3,11 @@
 
 #include <rwplcore.h>
 #include "FurnitureManager.h"
+#include "../Control/pathfind.h"
 #include "../Core/dma.h"
 #include "../Renderer/2DEffect.h"
 
 class CEntity;
-
-// Partial, as Control/pathfind.h isn't in src yet
-class CNodeAddress
-{
-    uint16 Region;
-    uint16 Index;
-};
 
 class CVector;
 class InteriorGroup_c;

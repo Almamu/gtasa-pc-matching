@@ -10,3 +10,7 @@ Family: locals
 unsigned parameter in `SetIsFree`, `GetJustIndex` for the local, an `if`/`else` in `SetIsFree` and setting the flag right in
 `Delete` all leave it as it is. `CPool::New` for `CPointRoute` (41b5b0) matches with `Pool.h` as it stands, so its `xor`
 merge of the reference bits doesn't mean the flags are bitfields.
+
+`CColModel::AllocateData(int32, int32, int32, int32, int32, bool)` (`40f870`, #14) has the same swap in six adds, in the size
+and in each `(uint8 *)m_pColData + offset`: `offset + (uint8 *)m_pColData`, `(uint32)` and `(char *)` casts, `&p[offset]`
+and unsigned `size` and `offset` leave it as it is. `CColModel`'s `operator delete` was left a draft for this too.

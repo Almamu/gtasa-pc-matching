@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?isRunning@CAiTimer@@QAE_N@Z:near
+extern _ZNK10CTaskTimer11IsOutOfTimeEv:near
 extern AudioEngine:byte
 extern CEventCarUndriveable__ctor:near
 extern CEventCarUndriveable__dtor:near
@@ -254,7 +254,7 @@ mov al, byte ptr [edi + 058h]
 test al, al
 je short loc_644618
 lea ecx, [edi + 050h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je short loc_644662
 loc_644618:
@@ -705,7 +705,7 @@ mov dword ptr [edi + 018h], 0FA0h
 mov byte ptr [edi + 01Ch], 1
 loc_644c0e:
 lea ecx, [edi + 014h]
-call near ptr ?isRunning@CAiTimer@@QAE_N@Z
+call near ptr _ZNK10CTaskTimer11IsOutOfTimeEv
 test al, al
 je near ptr loc_644d00
 push 040h

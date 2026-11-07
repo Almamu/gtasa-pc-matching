@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix:near
+extern CCamera__IsSphereVisible_Internal:near
 public _sub_720F00
 .text segment byte public use32 'CODE'
 _sub_720F00:
@@ -13,7 +13,7 @@ push eax
 mov eax, dword ptr [esp + 8]
 push edx
 push eax
-call near ptr _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 setne al
 ret 8

@@ -102,6 +102,7 @@ public:
     CMatrix &GetMatrix() { return *m_pMat; }
     const CMatrix &GetMatrix() const { return *m_pMat; }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
+    void ApplyMoveForce(CVector vecForce);
     CVector GetSpeed(CVector vecOffset);
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
@@ -111,7 +112,16 @@ public:
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
+    void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
     float GetMass() { return m_fMass; }
     void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
+    void RemoveFromMovingList();
+    void AddCollisionRecord(CEntity *pEntity);
+    void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }
+    bool ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                 float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
+                                 float &fImpulseMagnitude);
+    bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
+                              CVector &vecSpeed);
 };

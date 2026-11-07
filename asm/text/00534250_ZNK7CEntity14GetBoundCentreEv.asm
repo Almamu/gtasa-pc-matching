@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z:near
+extern _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 public _ZNK7CEntity14GetBoundCentreEv
 .text segment byte public use32 'CODE'
@@ -16,7 +16,7 @@ add eax, 018h
 push eax
 lea edx, [esp + 4]
 push edx
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov eax, dword ptr [esp + 010h]
 db 08Bh,054h,024h,00h ; mov edx, dword ptr [esp]
 mov ecx, eax

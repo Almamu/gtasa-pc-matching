@@ -6,11 +6,11 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z20RwV3dTransformPointsP5RwV3dPKS_iPK11RwMatrixTag:near
 extern _ZN5CDraw12ms_fFarClipZE:byte
 extern _cameraMinVisibleCoord:byte
-public _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
+public CCamera__IsSphereVisible_Internal
 public loc_420d2d
 public loc_420d36
 .text segment byte public use32 'CODE'
-_ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix:
+CCamera__IsSphereVisible_Internal:
 sub esp, 0Ch
 mov eax, dword ptr [esp + 010h]
 fld dword ptr [eax + 4]

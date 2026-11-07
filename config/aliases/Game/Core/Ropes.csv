@@ -3,7 +3,7 @@ name,label
 ??2CObject@@SAPAXI@Z,_ZN7CObjectnwEj
 ??3CObject@@SAXPAX@Z,_ZN7CObjectdlEPv
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
-?IsSphereVisible@CCamera@@QAE_NABVCVector@@MPBVCMatrix@@@Z,_ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
+?IsSphereVisible@CCamera@@QAE_NABVCVector@@MPBVCMatrix@@@Z,CCamera__IsSphereVisible_Internal
 ?MI_CRANE_HARNESS@@3GA,MI_CRANE_HARNESS
 ?MI_CRANE_MAGNET@@3GA,MI_CRANE_MAGNET
 ?MI_MINI_MAGNET@@3GA,MI_MINI_MAGNET

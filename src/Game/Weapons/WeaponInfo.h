@@ -179,12 +179,23 @@ public:
     static eWeaponType FindWeaponType(const char *pString);
     static eFireType FindWeaponFireType(const char *pString);
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
+    eFireType GetWeaponFireType() { return m_eFireType; }
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
     float GetTargetHeadRange();
     int32 GetWeaponReloadTime();
     int32 GetModelId() { return m_modelId; }
     int32 GetModelId2() { return m_modelId2; }
     int32 GetWeaponFlags() { return m_nFlags; }
+    float GetAimOffsetX(bool bDucking)
+    {
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].fDuckAimX
+                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].fAimFromX;
+    }
+    float GetAimOffsetZ(bool bDucking)
+    {
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].fDuckAimZ
+                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].fAimFromZ;
+    }
     uint16 GetReloadSampleTimeA(bool bDucking)
     {
         return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedA

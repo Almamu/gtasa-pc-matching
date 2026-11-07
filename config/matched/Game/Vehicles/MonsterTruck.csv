@@ -1,0 +1,14 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6c7d10,src/Game/Vehicles/MonsterTruck.cpp,??1CMonsterTruck@@UAE@XZ,matching,16,90,,,,
+6c7d20,src/Game/Vehicles/MonsterTruck.cpp,?SetUpWheelColModel@CMonsterTruck@@UAE_NPAVCColModel@@@Z,matching,16,90,,,,
+6c7d30,src/Game/Vehicles/MonsterTruck.cpp,?BurstTyre@CMonsterTruck@@UAE_NE_N@Z,matching,16,90,,,,
+6c7d40,src/Game/Vehicles/MonsterTruck.cpp,?ResetSuspension@CMonsterTruck@@UAEXXZ,matching,64,90,,,,
+6c7d80,src/Game/Vehicles/MonsterTruck.cpp,?ExtendSuspension@CMonsterTruck@@QAEXXZ,matching,96,90,,,,
+6c7de0,src/Game/Vehicles/MonsterTruck.cpp,?PreRender@CMonsterTruck@@UAEXXZ,matching,432,90,848500,32,cc,848500
+6c7f90,src/Game/Vehicles/MonsterTruck.cpp,??_GCMonsterTruck@@UAEPAXI@Z,matching,32,90,,,,
+6c7fb0,src/Game/Vehicles/MonsterTruck.cpp,?SetupSuspensionLines@CMonsterTruck@@UAEXXZ,matching,672,90,,,,
+6c8250,src/Game/Vehicles/MonsterTruck.cpp,?ProcessControl@CMonsterTruck@@UAEXXZ,matching,224,90,,,,
+6c8330,src/Game/Vehicles/MonsterTruck.cpp,?ProcessControlCollisionCheck@CMonsterTruck@@UAEX_N@Z,matching,112,90,,,,
+6c83a0,src/Game/Vehicles/MonsterTruck.cpp,?ProcessSuspension@CMonsterTruck@@UAEXXZ,matching,1856,90,,,,
+6c8ae0,src/Game/Vehicles/MonsterTruck.cpp,?ProcessEntityCollision@CMonsterTruck@@MAEHPAVCEntity@@PAVCColPoint@@@Z,matching,640,90,,,,
+6c8d60,src/Game/Vehicles/MonsterTruck.cpp,??0CMonsterTruck@@QAE@HE@Z,matching,144,90,848520,32,cc,848520

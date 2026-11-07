@@ -1,0 +1,14 @@
+name,label
+??_C@_06ICCFKMEN@PROP_3?$AA@,aProp_3
+??_C@_06MNGEDKIK@PROP_4?$AA@,aProp_4
+??_C@_07JDHFEODI@FESZ_CA?$AA@,aFesz_ca
+?CollectedPickUpIndex@CPickups@@2GA,_ZN8CPickups20CollectedPickUpIndexE
+?DisplayHelpMessage@CPickups@@2EA,_ZN8CPickups18DisplayHelpMessageE
+?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
+?NumMessages@CPickups@@2GA,_ZN8CPickups11NumMessagesE
+?ProcessGunShot@CPickup@@QAEXPAVCVector@@0@Z,_ZN7CPickup14ProcessGunShotEP7CVectorS1_
+?Remove@CPickup@@QAEXXZ,_ZN7CPickup6RemoveEv
+?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?aPickUps@CPickups@@2PAVCPickup@@A,_ZN8CPickups8aPickUpsE
+?aPickUpsCollected@CPickups@@2PAHA,_ZN8CPickups17aPickUpsCollectedE
+__real@3e000000,unk_858c48

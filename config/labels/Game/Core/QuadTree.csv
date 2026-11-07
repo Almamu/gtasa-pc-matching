@@ -1,6 +1,6 @@
 label,base,offset
 CPool_CQuadTreeNode__release,__placed_f552bc0,0
-CQuadTreeNode___unkFunc,__placed_f552930,0
+_ZN13CQuadTreeNode14GetAllMatchingERK9CVector2DR18CPtrListSingleLink,__placed_f552930,0
 _CPool_CQuadTreeNode__allocate,__placed_f552b50,0
 _CPool_CQuadTreeNode__constructor,__placed_f552af0,0
 _ZN13CQuadTreeNode10DeleteItemEPv,__placed_f552a40,0

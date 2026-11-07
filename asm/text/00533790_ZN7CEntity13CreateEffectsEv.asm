@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z:near
+extern _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:near
 extern _Z13RwFrameRotateP7RwFramePK5RwV3df15RwOpCombineType:near
 extern _Z16RwFrameTranslateP7RwFramePK5RwV3d15RwOpCombineType:near
 extern _Z18RwFrameSetIdentityP7RwFrame:near
@@ -209,7 +209,7 @@ fstp dword ptr [esp + 01Ch]
 fld dword ptr [esp + 098h]
 fadd dword ptr [esi + 8]
 fstp dword ptr [esp + 020h]
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 lea ecx, [esp + 010h]
 push ecx
 lea edx, [esp + 0C8h]
@@ -327,7 +327,7 @@ push esi
 lea eax, [esp + 0B0h]
 push eax
 mov ecx, ebp
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 fld dword ptr [esi + 014h]
 mov ecx, dword ptr [esi + 010h]
 lea edx, [esp + 04Ch]
@@ -339,7 +339,7 @@ mov dword ptr [esp + 050h], ecx
 fstp dword ptr [esp + 058h]
 push eax
 mov ecx, ebp
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 fld dword ptr [esi + 020h]
 mov ecx, dword ptr [esi + 01Ch]
 lea edx, [esp + 064h]
@@ -351,7 +351,7 @@ mov dword ptr [esp + 068h], ecx
 fstp dword ptr [esp + 070h]
 push eax
 mov ecx, ebp
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 fld dword ptr [esi + 02Ch]
 mov ecx, dword ptr [esi + 028h]
 lea edx, [esp + 034h]
@@ -363,7 +363,7 @@ mov dword ptr [esp + 038h], ecx
 fstp dword ptr [esp + 040h]
 push eax
 mov ecx, ebp
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 mov al, byte ptr [esi + 034h]
 test al, al
 sete cl

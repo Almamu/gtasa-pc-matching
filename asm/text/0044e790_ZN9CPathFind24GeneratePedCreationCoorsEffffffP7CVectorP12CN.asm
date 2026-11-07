@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CCamera__IsSphereVisible:near
-extern _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix:near
+extern CCamera__IsSphereVisible_Internal:near
 extern CPathNode__GetCoors:near
 extern TheCamera:byte
 extern _ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity:near
@@ -290,7 +290,7 @@ push 040000000h
 lea ecx, [esp + 060h]
 push ecx
 mov ecx, offset TheCamera
-call near ptr _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
+call near ptr CCamera__IsSphereVisible_Internal
 jmp short loc_44eb63
 loc_44eb4f:
 push 040000000h

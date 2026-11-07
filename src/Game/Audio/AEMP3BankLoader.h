@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AEBankLoader.h"
+#include "IOPAudioRPC.h"
 #include "../Core/dma.h"
 
 class CAEDataStream;
@@ -17,12 +18,6 @@ typedef struct
     unsigned int FileOffset;
     unsigned int NumBytes;
 } tTrackLookup;
-
-typedef struct
-{
-    int Time;
-    int Type;
-} tBeatInfoBeat;
 
 typedef struct
 {

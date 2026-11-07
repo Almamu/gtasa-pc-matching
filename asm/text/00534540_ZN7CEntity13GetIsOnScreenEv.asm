@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z:near
-extern _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix:near
+extern _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:near
+extern CCamera__IsSphereVisible_Internal:near
 extern TheCamera:byte
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern unk_b6f998:byte
@@ -26,7 +26,7 @@ push edx
 lea eax, [esp + 0Ch]
 push eax
 mov ecx, esi
-call near ptr ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+call near ptr _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 movsx ecx, word ptr [esi + 022h]
 mov edx, dword ptr [ecx*4 + _ZN10CModelInfo16ms_modelInfoPtrsE]
 mov eax, dword ptr [edx + 014h]
@@ -38,7 +38,7 @@ lea edx, [esp + 010h]
 mov dword ptr [esp + 0Ch], ecx
 push edx
 mov ecx, offset TheCamera
-call near ptr _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je short loc_53459b
 mov al, 1
@@ -54,7 +54,7 @@ push esi
 lea eax, [esp + 010h]
 push eax
 mov ecx, offset TheCamera
-call near ptr _ZN7CCamera15IsSphereVisibleERK7CVectorfPK7CMatrix
+call near ptr CCamera__IsSphereVisible_Internal
 pop esi
 add esp, 010h
 ret

@@ -1,0 +1,493 @@
+#include "loadingscreen.h"
+#include "hud_colour.h"
+#include "../Audio/AudioEngine.h"
+#include "../Core/FileMgr.h"
+#include "../Core/General.h"
+#include "../Renderer/font.h"
+#include "../RwStuff/TxdStore.h"
+#include "../RwStuff/handy.h"
+#include "../RwStuff/setup.h"
+#include "../skeleton/skeleton.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <windows.h>
+
+// The labels have m_bPaused and m_bWantToPause the other way round. Android's declaration order and what Continue does
+// with the two say it's these.
+volatile bool CLoadingScreen::m_bActive;
+volatile bool CLoadingScreen::m_bWantToPause;
+volatile bool CLoadingScreen::m_bPaused;
+volatile bool CLoadingScreen::m_bForceShutdown;
+CSprite2d CLoadingScreen::m_aSplashes[7];
+int32 CLoadingScreen::m_currDisplayedSplash = -1;
+bool CLoadingScreen::m_bFading;
+bool CLoadingScreen::m_bLegalScreen;
+bool CLoadingScreen::m_bFadeInNextSplashFromBlack;
+bool CLoadingScreen::m_bFadeOutCurrSplashToBlack;
+uint8 CLoadingScreen::m_FadeAlpha;
+float CLoadingScreen::m_StartFadeTime;
+float CLoadingScreen::m_ClockTimeOnPause;
+float CLoadingScreen::m_PauseTime;
+float CLoadingScreen::m_PercentLoaded;
+float CLoadingScreen::m_TimeStartedLoading;
+float CLoadingScreen::m_TimeBarAppeared;
+char CLoadingScreen::m_LoadingGxtMsg1[80];
+char CLoadingScreen::m_LoadingGxtMsg2[80];
+char CLoadingScreen::m_PopUpMessage[16];
+volatile bool CLoadingScreen::m_bSignalDelete;
+bool CLoadingScreen::m_bReadyToDelete;
+int CLoadingScreen::m_numChunksLoaded = -1;
+int CLoadingScreen::m_chunkBarAppeared = -1;
+float CLoadingScreen::m_timeSinceLastScreen;
+
+void CLoadingScreen::Shutdown(bool bForce)
+{
+    m_bActive = false;
+
+    for (int i = 0; i < 7; i++)
+    {
+        if (m_aSplashes[i].mpTexture)
+            m_aSplashes[i].Delete();
+    }
+
+    int32 txdId = CTxdStore::FindTxdSlot("loadscs");
+    if (txdId != -1)
+    {
+        CTxdStore::RemoveTxd(txdId);
+        CTxdStore::RemoveTxdSlot(txdId);
+    }
+}
+
+void CLoadingScreen::RenderSplash()
+{
+    CSprite2d::InitPerFrame();
+
+    CRect ScreenRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5);
+    CRGBA ScreenColor(255, 255, 255, 255);
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+
+    if (!m_bFading)
+    {
+        if (!m_bReadyToDelete)
+            m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
+        return;
+    }
+
+    m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
+
+    if (m_bFadeInNextSplashFromBlack || m_bFadeOutCurrSplashToBlack)
+    {
+        ScreenColor.blue = 0;
+        ScreenColor.green = 0;
+        ScreenColor.red = 0;
+        if (m_bFadeInNextSplashFromBlack)
+            ScreenColor.alpha = 255 - m_FadeAlpha;
+        else
+            ScreenColor.alpha = m_FadeAlpha;
+        CSprite2d::DrawRect(ScreenRect, ScreenColor);
+    }
+    else
+    {
+        ScreenColor.alpha = 255 - m_FadeAlpha;
+        m_aSplashes[m_currDisplayedSplash - 1].Draw(ScreenRect, ScreenColor);
+    }
+}
+
+void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
+{
+    uint8 splashOrder[15];
+    uint8 choices[15];
+    int32 i, j;
+    int32 lastChoice;
+    int32 choice;
+    char texName[20];
+    int32 txdId;
+    LARGE_INTEGER seed;
+
+    CFileMgr::SetDir("MODELS\\TXD\\");
+
+    txdId = CTxdStore::AddTxdSlot("loadscs");
+    CTxdStore::LoadTxd(txdId, "loadscs.txd");
+
+    CTxdStore::AddRef(txdId);
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(txdId);
+
+    for (i = 0; i < 15; i++)
+        choices[i] = i;
+
+    QueryPerformanceCounter(&seed);
+    srand(seed.LowPart);
+
+    for (i = 0, lastChoice = 14; i < 15; lastChoice--, i++)
+    {
+        if (i == 0)
+            choice = 0;
+        else
+            choice = CGeneral::GetRandomNumberInRange(0, lastChoice + 1);
+
+        splashOrder[i] = choices[choice];
+        for (j = choice; j < lastChoice; j++)
+            choices[j] = choices[j + 1];
+    }
+
+    splashOrder[14] = choices[0];
+
+    for (i = 0; i < 7; i++)
+    {
+        if (use_splash_id)
+        {
+            if (id == 1)
+                sprintf(texName, "nvidia");
+            else
+                sprintf(texName, "eax");
+        }
+        else if (i == 0)
+            sprintf(texName, "title_pc_US");
+        else
+            sprintf(texName, "loadsc%d", splashOrder[i]);
+
+        m_aSplashes[i].SetTexture(texName);
+    }
+
+    CTxdStore::PopCurrentTxd();
+
+    CFileMgr::SetDir("");
+}
+
+void CLoadingScreen::DisplayMessage(const char *pMsg)
+{
+    strcpy(m_PopUpMessage, pMsg);
+}
+
+void CLoadingScreen::SetLoadingBarMsg(const char *pMsg, const char *pMsg2)
+{
+    if (pMsg)
+        AsciiToGxtChar(pMsg, m_LoadingGxtMsg1);
+    else
+        m_LoadingGxtMsg1[0] = 0;
+
+    if (pMsg2)
+        AsciiToGxtChar(pMsg2, m_LoadingGxtMsg2);
+    else
+        m_LoadingGxtMsg2[0] = 0;
+}
+
+// Not matching on its own, only where it's inlined, which is all that uses it here. The original loads bRealTime after
+// the fmul and this before it, with every other byte the same. Tried: if with return, ?:, a double, a local for the
+// timer, a second float. It has to stay out of NONMATCHING, as Init, Continue and the others inline it.
+float CLoadingScreen::GetClockTime(bool bRealTime)
+{
+    float time = RsTimer() / 1000.0f;
+
+    if (!bRealTime)
+        time -= m_PauseTime;
+
+    return time;
+}
+
+void CLoadingScreen::Init(bool bLegalScreen, bool dont_reload)
+{
+    if (m_bActive)
+        return;
+
+    if (!dont_reload)
+        LoadSplashes(false, 0);
+
+    m_currDisplayedSplash = -1;
+    m_timeSinceLastScreen = GetClockTime(true);
+
+    m_bActive = true;
+}
+
+void CLoadingScreen::Pause()
+{
+}
+
+void CLoadingScreen::Continue()
+{
+    if (!m_bActive)
+        return;
+
+    m_bWantToPause = false;
+
+    if (m_bPaused)
+    {
+        m_bPaused = false;
+        m_PauseTime += GetClockTime(true) - m_ClockTimeOnPause;
+    }
+}
+
+void CLoadingScreen::RenderLoadingBar()
+{
+    CRGBA BarColor;
+
+    BarColor.red = HudColour.GetRGBA(HUD_COLOUR_WHITE).red;
+    BarColor.green = HudColour.GetRGBA(HUD_COLOUR_WHITE).green;
+    BarColor.blue = HudColour.GetRGBA(HUD_COLOUR_WHITE).blue;
+
+    float barXPos = 50.0f * (RsGlobal.screenWidth * (1.0f / 640.0f));
+    float barYPos = RsGlobal.screenHeight - 40.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+    int32 barWidth = 180.0f * (RsGlobal.screenWidth * (1.0f / 640.0f));
+    int32 barHeight = 10.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+
+    BarColor.alpha = 255;
+
+    if (!m_bLegalScreen && m_PercentLoaded > 0.0f && m_PercentLoaded < 100.0f)
+    {
+        CSprite2d::DrawBarChart(barXPos, barYPos, barWidth, barHeight, m_PercentLoaded, 0, false, true, BarColor,
+                                CRGBA(0, 0, 0, 0));
+
+        if (m_TimeBarAppeared == 0.0f)
+            m_TimeBarAppeared = GetClockTime(false);
+    }
+}
+
+void CLoadingScreen::DisplayNextSplash()
+{
+    if (m_currDisplayedSplash == 6 || m_bFading)
+        return;
+
+    m_FadeAlpha = 255;
+    if (RwCameraBeginUpdate(Scene.camera))
+    {
+        DefinedState2d();
+        RenderSplash();
+        RenderLoadingBar();
+        RwCameraEndUpdate(Scene.camera);
+        RsCameraShowRaster(Scene.camera);
+    }
+
+    m_currDisplayedSplash++;
+}
+
+void CLoadingScreen::StartFading()
+{
+    m_bFading = true;
+    m_FadeAlpha = 0;
+    m_StartFadeTime = GetClockTime(false);
+}
+
+void CLoadingScreen::DisplayPCScreen()
+{
+    if (RwCameraBeginUpdate(Scene.camera))
+    {
+        DefinedState2d();
+
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+
+        RenderSplash();
+
+        if (m_currDisplayedSplash > 0 && (!m_bFading || m_currDisplayedSplash != 1))
+            RenderLoadingBar();
+
+        RwCameraEndUpdate(Scene.camera);
+        RsCameraShowRaster(Scene.camera);
+    }
+}
+
+void CLoadingScreen::Update()
+{
+    if (m_TimeBarAppeared > 0.0f)
+    {
+        float clockTime = GetClockTime(false);
+        m_PercentLoaded =
+            (clockTime - m_TimeBarAppeared) * 100.0f / (36.0f - (m_TimeBarAppeared - m_TimeStartedLoading));
+        if (m_PercentLoaded > 100.0f)
+            m_PercentLoaded = 100.0f;
+    }
+
+    if (!m_bReadyToDelete)
+    {
+        if (m_bLegalScreen)
+        {
+            if (GetClockTime(false) - m_TimeStartedLoading > 5.5f)
+                DisplayNextSplash();
+        }
+        else if (m_currDisplayedSplash * (100.0f / 6.0f) < m_PercentLoaded)
+        {
+            DisplayNextSplash();
+        }
+
+        if (m_bSignalDelete && !m_bFading && m_PercentLoaded >= 100.0f)
+        {
+            m_bReadyToDelete = true;
+            m_bFadeOutCurrSplashToBlack = true;
+            StartFading();
+        }
+    }
+
+    if (m_bFading)
+    {
+        float timePassed = GetClockTime(false) - m_StartFadeTime;
+        float fadeTime = 2.0f;
+        if (m_currDisplayedSplash >= 0 && (m_bLegalScreen || m_bFadeInNextSplashFromBlack))
+            fadeTime = 0.6f;
+
+        if (timePassed > fadeTime)
+        {
+            m_bFading = false;
+            m_FadeAlpha = 255;
+
+            if (m_bLegalScreen && m_bFadeOutCurrSplashToBlack)
+            {
+                m_bFadeOutCurrSplashToBlack = false;
+                m_bFadeInNextSplashFromBlack = true;
+                m_bLegalScreen = false;
+                DisplayNextSplash();
+            }
+            else
+            {
+                m_bFadeInNextSplashFromBlack = false;
+                m_bFadeOutCurrSplashToBlack = false;
+            }
+        }
+        else
+        {
+            m_FadeAlpha = timePassed / fadeTime * 255.0f;
+        }
+    }
+    else
+    {
+        m_FadeAlpha = 255;
+    }
+
+    if (!m_bLegalScreen)
+    {
+        float fLoadingTuneFadeVolume;
+
+        if (m_bFadeInNextSplashFromBlack)
+            fLoadingTuneFadeVolume = m_FadeAlpha / 255.0f;
+        else if (m_bFadeOutCurrSplashToBlack)
+            fLoadingTuneFadeVolume = (255.0f - m_FadeAlpha) / 255.0f;
+        else
+            fLoadingTuneFadeVolume = 1.0f;
+
+        AudioEngine.ServiceLoadingTune(fLoadingTuneFadeVolume);
+    }
+}
+
+void CLoadingScreen::DoPCTitleFadeIn()
+{
+    UInt32 i;
+
+    m_bFadeInNextSplashFromBlack = true;
+    m_currDisplayedSplash = 0;
+    m_bFading = true;
+
+    for (i = 0; i < 50; i++)
+    {
+        m_FadeAlpha = i * 5.0f;
+        DisplayPCScreen();
+    }
+
+    m_FadeAlpha = 255;
+    DisplayPCScreen();
+
+    m_bFading = false;
+}
+
+void CLoadingScreen::DoPCTitleFadeOut()
+{
+    UInt32 i;
+
+    m_bFadeInNextSplashFromBlack = true;
+    m_currDisplayedSplash = 0;
+    m_bFading = true;
+
+    for (i = 0; i < 200; i++)
+    {
+        m_FadeAlpha = 255;
+        DisplayPCScreen();
+    }
+
+    for (i = 50; i > 0; i--)
+    {
+        m_FadeAlpha = i * 5.0f;
+        DisplayPCScreen();
+    }
+
+    m_bFadeInNextSplashFromBlack = true;
+}
+
+void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
+{
+    UInt32 i;
+
+    m_bFading = true;
+
+    if (bLastOne)
+        m_bFadeOutCurrSplashToBlack = true;
+    else
+        m_currDisplayedSplash++;
+
+    for (i = 0; i < 20; i++)
+    {
+        m_FadeAlpha = 0;
+        DisplayPCScreen();
+    }
+
+    for (i = 0; i < 50; i++)
+    {
+        m_FadeAlpha = i * 5.0f;
+
+        if (bLastOne || m_bFadeInNextSplashFromBlack)
+        {
+            float fLoadingTuneFadeVolume;
+
+            if (m_bFadeOutCurrSplashToBlack)
+                fLoadingTuneFadeVolume = (255.0f - m_FadeAlpha) / 255.0f;
+            else
+                fLoadingTuneFadeVolume = 1.0f;
+
+            AudioEngine.ServiceLoadingTune(fLoadingTuneFadeVolume);
+        }
+
+        DisplayPCScreen();
+    }
+
+    m_FadeAlpha = 255;
+    DisplayPCScreen();
+
+    m_bFadeInNextSplashFromBlack = false;
+    m_bFading = false;
+
+    if (bLastOne)
+        Shutdown(false);
+}
+
+void CLoadingScreen::NewChunkLoaded()
+{
+    if (!m_bActive)
+        return;
+
+    m_numChunksLoaded++;
+
+    if (m_chunkBarAppeared != -1)
+        m_PercentLoaded = (m_numChunksLoaded - m_chunkBarAppeared) * 100.0f / (140 - m_chunkBarAppeared);
+
+    float time = GetClockTime(true);
+    float timeSince = time - m_timeSinceLastScreen;
+
+    if (m_numChunksLoaded == 140)
+    {
+        DoPCScreenChange(true);
+        return;
+    }
+
+    if ((m_currDisplayedSplash == 0 && timeSince >= 5.5f) || (m_currDisplayedSplash != 0 && timeSince >= 5.0f))
+    {
+        DoPCScreenChange(false);
+        m_timeSinceLastScreen = time;
+
+        if (m_chunkBarAppeared == -1)
+            m_chunkBarAppeared = m_numChunksLoaded;
+    }
+    else
+    {
+        DisplayPCScreen();
+    }
+}
