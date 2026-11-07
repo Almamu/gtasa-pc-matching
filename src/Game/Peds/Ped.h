@@ -281,6 +281,8 @@ public:
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
+    bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     bool IsPlayer() const;
     int32 GetPedType() const { return m_nPedType; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);

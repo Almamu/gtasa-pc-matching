@@ -143,6 +143,7 @@ public:
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void RegisterReference(CEntity **ppAddress);
+    bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();

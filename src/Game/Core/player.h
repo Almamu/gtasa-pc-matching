@@ -12,7 +12,10 @@ class CWanted;
 class CPlayerPedData
 {
 public:
-    uint8 _pad00[0x38];  // 0x00: the members before m_PlayerGroup, not declared yet
+    CWanted *m_pWanted;  // 0x00
+    uint8 _pad04[0x1c];  // 0x04: not declared yet
+    Int8 m_nChosenWeapon;  // 0x20
+    uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38
 };
 
@@ -21,7 +24,9 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0x140];  // 0x04: the members up to HavocCaused, not declared yet
+    uint8 _pad004[0xd8];  // 0x04: the members up to PlayerState, not declared yet
+    UInt8 PlayerState;  // 0xdc
+    uint8 _pad0dd[0x67];  // 0xdd: the members up to HavocCaused, not declared yet
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
     bool DoesNotGetTired;  // 0x14c

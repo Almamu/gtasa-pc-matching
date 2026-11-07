@@ -61,6 +61,11 @@ public:
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
+    static void FlushRequestList();
+    static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);
+    static void RemoveUnusedModelsInLoadedList();
+    static void LoadSceneCollision(const CVector &vecPosition);
+    static void LoadScene(const CVector &vecPosition);
     static void RemoveCurrentZonesModels();
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();

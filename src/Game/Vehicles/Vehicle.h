@@ -64,5 +64,8 @@ public:
     CVehicleFlags m_nVehicleFlags;  // 0x428
     uint8 _pad42d[0x79];  // 0x42d: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
+    uint8 _pad4a8[0xec];  // 0x4a8: not declared yet
+    Int32 m_vehicleType;  // 0x594
+    Int32 GetVehicleType() const { return m_vehicleType; }
     eVehicleAppearance GetVehicleAppearance() const;
 };

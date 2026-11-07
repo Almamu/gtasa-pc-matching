@@ -16,5 +16,6 @@ public:
         TRAFFICLIGHTS_CHEAT = 30,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
+        RIOT_CHEAT = 69,
     };
 };
