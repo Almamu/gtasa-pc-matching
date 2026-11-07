@@ -771,7 +771,7 @@ Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
                                   float Value, int seg_size)
 {
     int32 SEGMENTS_IN_SLIDER = 16;
-    float SLIDER_BAR_WIDTH = seg_size;
+    int32 SLIDER_BAR_WIDTH = seg_size;
 
     Int32 Segment;
     float BarX;
@@ -792,7 +792,7 @@ Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
             Colour = CRGBA(74, 90, 107, 255);
         CSprite2d::DrawRect(
             CRect(BarX + StretchX(2.0f), (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight + StretchY(2.0f),
-                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), (MAX(StartHeight, EndHeight) + ScreenY) + StretchY(2.0f)),
+                  BarX + SLIDER_BAR_WIDTH + StretchX(2.0f), MAX(StartHeight, EndHeight) + StretchY(2.0f) + ScreenY),
             CRGBA(0, 0, 0, 200));
         CSprite2d::DrawRect(CRect(BarX, (MAX(StartHeight, EndHeight) + ScreenY) - BarHeight, BarX + SLIDER_BAR_WIDTH,
                                   (MAX(StartHeight, EndHeight) + ScreenY)),
@@ -854,6 +854,173 @@ void CMenuManager::DrawFrontEnd()
     if (CurrentOption == 0 && aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
         CurrentOption = 1;
     DrawBackground();
+}
+
+void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption)
+{
+    if (ProcessPCMenuOptions(LeftRight, EnterMenuOption))
+        return;
+
+    switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+    {
+    case MENUOPT_BACK:
+        *GoBackOneMenu = true;
+        break;
+    case MENUOPT_ONOFF_SUBTITLES:
+        m_PrefsShowSubtitles = !m_PrefsShowSubtitles;
+        SaveSettings();
+        break;
+    case MENUOPT_ONOFF_LEGEND:
+        m_field4a = !m_field4a;
+        break;
+    case MENUOPT_ONOFF_WIDESCREEN:
+        m_PrefsUseWideScreen = !m_PrefsUseWideScreen;
+        SaveSettings();
+        break;
+    case MENUOPT_HUD_MODE:
+        m_field21 = !m_field21;
+        SaveSettings();
+        break;
+    case MENUOPT_ONOFF_INVERT_CONTROLS:
+        CPad::bInvertLook4Pad = !CPad::bInvertLook4Pad;
+        break;
+    case MENUOPT_ONOFF_CONTDISPLAY:
+        m_field31 = !m_field31;
+        break;
+    case MENUOPT_AUTO_RETUNE:
+        m_PrefsAutoRetune = !m_PrefsAutoRetune;
+        AudioEngine.SetRadioAutoRetuneOnOff(m_PrefsAutoRetune);
+        SaveSettings();
+        break;
+    case MENUOPT_ONOFF_BASS:
+        m_PrefsUseBass = !m_PrefsUseBass;
+        AudioEngine.SetBassEnhanceOnOff(m_PrefsUseBass);
+        SaveSettings();
+        break;
+    case MENUOPT_SCROLL_STATS:
+        // PC only: the stats scroll (m_field4 its speed, m_field0 its direction): the way it's going speeds it up,
+        // the other way stops it or starts it
+        if (LeftRight == 1)
+        {
+            if (!m_field0)
+            {
+                if (m_field4 == 0.0f)
+                    m_field4 = 150.0f;
+                else
+                    m_field4 = 0.0f;
+            }
+            else
+            {
+                if (m_field4 == 0.0f)
+                    m_field4 = 150.0f;
+                else if (m_field4 == 150.0f)
+                    m_field4 = 20.0f;
+            }
+            m_field0 = true;
+        }
+        else
+        {
+            if (m_field0)
+            {
+                if (m_field4 == 0.0f)
+                    m_field4 = 150.0f;
+                else
+                    m_field4 = 0.0f;
+            }
+            else
+            {
+                if (m_field4 == 0.0f)
+                    m_field4 = 150.0f;
+                else if (m_field4 == 150.0f)
+                    m_field4 = 20.0f;
+            }
+            m_field0 = false;
+        }
+        break;
+    case MENUOPT_CHANNEL:
+        ScrollRadioStations(LeftRight);
+        break;
+    case MENUOPT_LANGUAGE:
+        // cycles through the five languages; -99 is no language, so HasLanguageChanged reports a change
+        if (LeftRight > 0)
+        {
+            if (m_PrefsLanguage == LANGUAGE_SPANISH)
+                m_PrefsLanguage = LANGUAGE_ENGLISH;
+            else
+                m_PrefsLanguage++;
+        }
+        else
+        {
+            if (m_PrefsLanguage == LANGUAGE_ENGLISH)
+                m_PrefsLanguage = LANGUAGE_SPANISH;
+            else
+                m_PrefsLanguage--;
+        }
+        m_previousLanguage = -99;
+        bFrontEnd_ReloadObrTxtGxt = true;
+        InitialiseChangedLanguageSettings(false);
+        SaveSettings();
+        break;
+    case MENUOPT_RADAR_MODE:
+        m_field24 += LeftRight;
+        if (m_field24 < 0)
+            m_field24 = 2;
+        if (m_field24 > 2)
+            m_field24 = 0;
+        SaveSettings();
+        break;
+    case MENUOPT_YES:
+    case MENUOPT_NO:
+    case MENUOPT_JUMP:
+        SwitchToNewScreen(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTargetMenu);
+        break;
+    case MENUOPT_CHOOSE_MISSIONPACK:
+        CurrentSelectedMissionPack = MissionPack[CurrentOption - 2].id;
+        SwitchToNewScreen(SCR_LOADMISSION);
+        break;
+    case MENUOPT_CHOOSE_NEWGAME:
+        ProcessMissionPackNewGame();
+        break;
+    case MENUOPT_SELECTGAMESLOT:
+        if (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
+            aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8)
+        {
+            m_field15f = CurrentOption - 1;
+            switch (CurrentScreen)
+            {
+            case SCR_LOADGAME:
+                if (CGenericGameStorage::GetSlot(m_field15f) != SLOT_FREE &&
+                    CGenericGameStorage::GetSlot(m_field15f) != SLOT_CORRUPTED)
+                    SwitchToNewScreen(SCR_SURETOLOAD);
+                break;
+            case SCR_DELETEGAME:
+                if (CGenericGameStorage::GetSlot(m_field15f) != SLOT_FREE)
+                    SwitchToNewScreen(SCR_SURETODELETE);
+                break;
+            }
+        }
+        break;
+    case MENUOPT_SELECTSAVESLOT:
+        if (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
+            aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8)
+        {
+            m_field15f = CurrentOption - 1;
+            SwitchToNewScreen(SCR_SAVEGAMEPROCEED);
+        }
+        break;
+    case MENUOPT_LOAD_MISSION:
+        CGame::bMissionPackGame = CurrentSelectedMissionPack;
+        DoSettingsBeforeStartingAGame();
+        break;
+    case MENUOPT_NEWGAME:
+        CGame::bMissionPackGame = 0;
+        DoSettingsBeforeStartingAGame();
+        m_field32 = true;
+        break;
+    case MENUOPT_LEAVESAFEHOUSE:
+        m_field32 = true;
+        break;
+    }
 }
 
 void CMenuManager::ProcessFileActions()
@@ -1052,7 +1219,7 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
         {
             if (!m_fieldf4 && aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType >= TI_SLOT1 &&
                 aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTextType <= TI_SLOT8 &&
-                CGenericGameStorage::GetSlot(CurrentOption) != SLOT_FILLED)
+                CGenericGameStorage::GetSlot(CurrentOption - 1) != SLOT_FILLED)
                 AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
             else
                 AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);

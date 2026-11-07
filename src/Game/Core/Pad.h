@@ -148,6 +148,7 @@ public:
     static void Initialise();
     static void UpdatePads();
     static void StopPadsShaking();
+    static bool8 bInvertLook4Pad;
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
     bool IsDisabled() { return DisablePlayerControls != 0; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }

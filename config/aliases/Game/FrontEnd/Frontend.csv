@@ -57,6 +57,7 @@ name,label
 ?TheText@@3VCText@@A,TheText
 ?UnloadTextures@CMenuManager@@QAEXXZ,_ZN12CMenuManager14UnloadTexturesEv
 ?UpdateRespectStat@CStats@@SAXE@Z,_ZN6CStats17UpdateRespectStatEh
+?bInvertLook4Pad@CPad@@2EA,_ZN4CPad15bInvertLook4PadE
 ?bMissionPackGame@CGame@@2EA,_ZN5CGame16bMissionPackGameE
 ?g_fx@@3VFx_c@@A,g_fx
 ?gamma@@3VCGamma@@A,gamma
@@ -65,7 +66,7 @@ name,label
 ?m_bHasPlayerCheated@CCheat@@2EA,_ZN6CCheat19m_bHasPlayerCheatedE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_fMouseAccelHorzntl@CCamera@@2MA,_ZN7CCamera20m_fMouseAccelHorzntlE
-?ms_Slots@CGenericGameStorage@@0PAHA,_ZN19CGenericGameStorage8ms_SlotsE
+?ms_Slots@CGenericGameStorage@@0PAHA,unk_c16ebc
 ?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
 ?setGamma@CGamma@@QAEXM_N@Z,_CGamma__setGamma
 ?sub_585b20@@YAXXZ,sub_585b20
