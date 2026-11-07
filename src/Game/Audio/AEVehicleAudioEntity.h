@@ -6,7 +6,35 @@
 
 class CPlayerPed;
 class CVehicle;
-struct tVehicleAudioSettings;
+
+// tVehicleAudioSettings::RadioType: from the DWARF, an anonymous enum (AEVehicleAudioEntity.h:39)
+enum
+{
+    AE_RADIO,
+    AE_RADIO_NONE,
+    AE_RADIO_OFF,
+    AE_RADIO_ES,
+    AE_RADIO_TAXI,
+};
+
+// 0x24 bytes
+struct tVehicleAudioSettings
+{
+    Int8 VehicleAudioType;  // 0x0
+    short PlayerBank;  // 0x2
+    short DummyBank;  // 0x4
+    Int8 BassSetting;  // 0x6
+    float BassFactor;  // 0x8
+    float EnginePitch;  // 0xc
+    Int8 HornType;  // 0x10
+    float HornPitch;  // 0x14
+    Int8 DoorType;  // 0x18
+    Int8 EngineUpgrade;  // 0x19
+    Int8 RadioStation;  // 0x1a
+    Int8 RadioType;  // 0x1b
+    Int8 VehicleAudioTypeForName;  // 0x1c
+    float EngineVolumeOffset;  // 0x20
+};
 
 typedef struct
 {
