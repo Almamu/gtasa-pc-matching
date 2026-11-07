@@ -40,6 +40,11 @@ class CGame
 {
 public:
     static int32 currArea;
+    static bool InitialiseOnceBeforeRW();
+    static void ShutdownRenderWare();
+    static void FinalShutdown();
+    static bool Initialise(const char *pDatFile);
+    static void Process();
     static void TidyUpMemory(bool bMoveTextures, bool bWait);
     static void DrasticTidyUpMemory(bool bWait);
 };

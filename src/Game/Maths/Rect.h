@@ -10,6 +10,15 @@ public:
     float right;
     float bottom;
 
+    CRect() {}
+    CRect(float l, float b, float r, float t)
+    {
+        left = l;
+        bottom = b;
+        right = r;
+        top = t;
+    }
+
     // the body is from its inlined copy in CQuadTreeNode::InSector
     bool DoesIntersect(const CRect &r) const
     {

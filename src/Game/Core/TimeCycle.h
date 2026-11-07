@@ -22,7 +22,10 @@ public:
     uint16 m_nSkyBottomRed;  // 0x2a
     uint16 m_nSkyBottomGreen;  // 0x2c
     uint16 m_nSkyBottomBlue;  // 0x2e
-    char pad30[0x74];
+    char pad30[0x20];
+    float m_fFarClip;  // 0x50
+    float m_fFogStart;  // 0x54
+    char pad58[0x4c];
     float m_fDirectionalLightMultiplier;  // 0xa4
 };
 
