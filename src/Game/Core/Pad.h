@@ -104,7 +104,11 @@ class CPad
 public:
     CControllerState NewState;  // 0x00
     CControllerState OldState;  // 0x30
-    uint8 _pad60[0xae];  // 0x60: not declared yet
+    uint8 _pad60[0x78 - 0x60];  // 0x60: not declared yet
+    CControllerState PCTempKeyState;  // 0x78
+    CControllerState PCTempJoyState;  // 0xa8
+    CControllerState PCTempMouseState;  // 0xd8
+    uint8 _pad108[6];  // 0x108: not declared yet
     UInt16 DisablePlayerControls;  // 0x10e
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
@@ -112,6 +116,7 @@ public:
     static CMouseControllerState PCTempMouseControllerState;
     static CMouseControllerState NewMouseControllerState;
     static CMouseControllerState OldMouseControllerState;
+    static bool8 m_bMapPadOneToPadTwo;
     // Android's returns bool and reads its touch library: PC's returns a byte (mov al, 1) and reads both Enter keys
     // from the keyboard state (CPad__isEnterJustPressed, 0x4d5980)
     bool8 GetReturnJustDown()

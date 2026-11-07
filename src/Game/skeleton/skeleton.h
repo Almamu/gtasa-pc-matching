@@ -70,6 +70,7 @@ struct RsGlobalType
     RwInt32 screenHeight;  // 0x8
     RwInt32 maxFPS;  // 0xc
     RwBool quit;  // 0x10
+    void *ps;  // 0x14: a psGlobalType, on PC
 };
 
 extern RsGlobalType RsGlobal;

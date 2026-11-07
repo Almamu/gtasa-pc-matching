@@ -6,6 +6,13 @@
 
 class CRect;
 
+enum LANGUAGE
+{
+    LANGUAGE_ENGLISH,
+    LANGUAGE_FRENCH,
+    LANGUAGE_GERMAN,
+};
+
 class CMenuManager
 {
 public:
@@ -27,11 +34,14 @@ public:
     bool8 m_WantsToRestartGame;  // 0x5d
     uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
     bool8 WantsToLoad;  // 0x60
-    uint8 _pad61[0x84 - 0x61];  // 0x61: not declared yet
+    uint8 _pad61[0x80 - 0x61];  // 0x61: not declared yet
+    int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     uint8 _pad85[0x98 - 0x85];  // 0x85: the members before gallery_image_buffer, not declared yet
     char *gallery_image_buffer;  // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
-    uint8 _pad9c[0xe9 - 0x9c];  // 0x9c: the members before m_MainMenu, not declared yet
+    uint8 _pad9c[0xd0 - 0x9c];  // 0x9c: the members before m_ControlMethod, not declared yet
+    Int8 m_ControlMethod;  // 0xd0
+    uint8 _padd1[0xe9 - 0xd1];  // 0xd1: the members before m_MainMenu, not declared yet
     bool8 m_MainMenu;  // 0xe9
 
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
