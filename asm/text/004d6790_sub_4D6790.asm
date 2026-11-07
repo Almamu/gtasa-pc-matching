@@ -4,12 +4,12 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern dummy_4CEB70:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 public _sub_4D6790
 public loc_4d67ae
 .text segment byte public use32 'CODE'
 _sub_4D6790:
-mov ecx, dword ptr ds:[dwClumpAnimExtOffset]
+mov ecx, dword ptr ds:[ClumpOffset]
 mov eax, dword ptr [esp + 4]
 mov eax, dword ptr [ecx + eax*1]
 mov edx, dword ptr [eax]
