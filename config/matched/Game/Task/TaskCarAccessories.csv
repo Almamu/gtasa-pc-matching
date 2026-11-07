@@ -147,6 +147,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 648fb0,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskSimpleSetPedAsAutoDriver@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 648fc0,src/Game/Task/TaskCarAccessories.cpp,??1CTaskSimpleSetPedAsAutoDriver@@UAE@XZ,matching,96,90,842a70,32,cc,842a70
 649020,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleSetPedAsAutoDriver@@UAE_NPAVCPed@@@Z,matching,112,90,,,,
+649090,src/Game/Task/TaskCarAccessories.cpp,??0CTaskComplexGoToBoatSteeringWheel@@QAE@PAVCVehicle@@@Z,matching,96,90,842a90,32,cc,842a90
+6490f0,src/Game/Task/TaskCarAccessories.cpp,?GetTaskType@CTaskComplexGoToBoatSteeringWheel@@UBEHXZ,matching,16,90,,,,
+649100,src/Game/Task/TaskCarAccessories.cpp,??1CTaskComplexGoToBoatSteeringWheel@@UAE@XZ,matching,96,90,842ab0,32,cc,842ab0
+649160,src/Game/Task/TaskCarAccessories.cpp,?ComputeTargetPos@CTaskComplexGoToBoatSteeringWheel@@AAEXXZ,matching,176,90,,,,
 649930,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarAlign@@UBEPAVCTask@@XZ,matching,112,90,842bf0,32,cc,842bf0
 6499a0,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarOpenDoorFromOutside@@UBEPAVCTask@@XZ,matching,112,90,842c10,32,cc,842c10
 649a10,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarOpenLockedDoorFromOutside@@UBEPAVCTask@@XZ,matching,112,90,842c30,32,cc,842c30
@@ -170,6 +174,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64a200,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleBikeJacked@@UBEPAVCTask@@XZ,matching,128,90,842e70,32,cc,842e70
 64a280,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarFallOut@@UBEPAVCTask@@XZ,matching,112,90,842e90,32,cc,842e90
 64a2f0,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleSetPedAsAutoDriver@@UBEPAVCTask@@XZ,matching,96,90,842eb0,32,cc,842eb0
+64a350,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskComplexGoToBoatSteeringWheel@@UBEPAVCTask@@XZ,matching,96,90,842ed0,32,cc,842ed0
 64abe0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarAlign@@UAEPAXI@Z,matching,32,90,,,,
 64ac00,src/Game/Task/TaskCarAccessories.cpp,?StartAnim@CTaskSimpleCarAlign@@AAEXPBVCPed@@@Z,matching,224,90,,,,
 64ace0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleCarOpenDoorFromOutside@@UAEPAXI@Z,matching,32,90,,,,
@@ -225,6 +230,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64cc60,src/Game/Task/TaskCarAccessories.cpp,?MakeAbortable@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,128,90,,,,
 64cce0,src/Game/Task/TaskCarAccessories.cpp,?StartAnim@CTaskSimpleCarFallOut@@AAEXPBVCPed@@@Z,matching,128,90,,,,
 64cd60,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskSimpleSetPedAsAutoDriver@@UAEPAXI@Z,matching,32,90,,,,
+64cd80,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskComplexGoToBoatSteeringWheel@@UAEPAXI@Z,matching,32,90,,,,
+64cda0,src/Game/Task/TaskCarAccessories.cpp,?CreateSubTask@CTaskComplexGoToBoatSteeringWheel@@AAEPAVCTask@@H@Z,matching,224,90,843150,32,90,843150
 64d220,src/Game/Task/TaskCarAccessories.cpp,?Clone@CTaskSimpleCarJumpOut@@UBEPAVCTask@@XZ,matching,112,90,8431b0,32,cc,8431b0
 64d6d0,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarAlign@@UAE_NPAVCPed@@@Z,matching,64,90,,,,
 64d710,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarOpenDoorFromOutside@@UAE_NPAVCPed@@@Z,matching,464,90,,,,
@@ -240,3 +247,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 64e180,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarSlowBeDraggedOut@@UAE_NPAVCPed@@@Z,matching,288,90,,,,
 64e2a0,src/Game/Task/TaskCarAccessories.cpp,??_GCTaskComplexCarSlowBeDraggedOut@@UAEPAXI@Z,matching,32,90,,,,
 64e2c0,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarFallOut@@UAE_NPAVCPed@@@Z,matching,144,90,,,,
+64e350,src/Game/Task/TaskCarAccessories.cpp,?CreateNextSubTask@CTaskComplexGoToBoatSteeringWheel@@UAEPAVCTask@@PAVCPed@@@Z,matching,64,90,,,,
+64e390,src/Game/Task/TaskCarAccessories.cpp,?CreateFirstSubTask@CTaskComplexGoToBoatSteeringWheel@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
+64e3b0,src/Game/Task/TaskCarAccessories.cpp,?ControlSubTask@CTaskComplexGoToBoatSteeringWheel@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,,,,

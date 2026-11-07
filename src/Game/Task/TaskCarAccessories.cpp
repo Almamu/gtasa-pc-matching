@@ -2714,3 +2714,88 @@ bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed *pPed)
     m_pTargetVehicle->SetEngineOn(true);
     return true;
 }
+
+CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle *pTargetVehicle)
+    : m_pTargetVehicle(pTargetVehicle),
+      m_bAchievedPoint(false),
+      m_iStartTime(0)
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexGoToBoatSteeringWheel::~CTaskComplexGoToBoatSteeringWheel()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTask *CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        m_bAchievedPoint = true;
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed *pPed)
+{
+    m_iStartTime = CTimer::GetTimeInMilliseconds();
+    return CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
+}
+
+CTask *CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed *pPed)
+{
+    if (pPed->IsPlayer() && m_pTargetVehicle &&
+        CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iStartTime, m_pSubTask))
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL);
+    CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
+    if (p->GetSubTask() && p->GetSubTask()->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL)
+    {
+        CVector vDiff;
+        ComputeTargetPos();
+        vDiff.FromSubtract(p->GetTarget(), m_vTargetPos);
+        if (vDiff.MagnitudeSqr() > 0.2f * 0.2f)
+            p->SetTarget(m_vTargetPos);
+    }
+    return m_pSubTask;
+}
+
+CTask *CTaskComplexGoToBoatSteeringWheel::CreateSubTask(const int iSubTaskType)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pSubTask = new CTaskSimpleStandStill(-1, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        ComputeTargetPos();
+        pSubTask = new CTaskComplexGoToPointAndStandStill(
+            PEDMOVE_WALK, m_vTargetPos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+            CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+void CTaskComplexGoToBoatSteeringWheel::ComputeTargetPos()
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex());
+    CVector vecWheelPosition = pModelInfo->GetFrontSeatPosn();
+    const CMatrix &Matrix = m_pTargetVehicle->GetMatrix();
+    vecWheelPosition = Multiply3x3(Matrix, vecWheelPosition);
+    vecWheelPosition += m_pTargetVehicle->GetPosition();
+    m_vTargetPos = vecWheelPosition;
+}
