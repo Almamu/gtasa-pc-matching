@@ -552,6 +552,7 @@ void CWanted::ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bP
     if (CCheat::IsCheatActive(CCheat::NOTWANTED_CHEAT))
         return;
 
+    // FAKEMATCH (#656): two locals, where Android has one, keep this on the x87 stack through the branch
     float BaseMultiplier = m_fMultiplier;
     if (CDarkel::Status == 1)
         BaseMultiplier *= 0.3f;
