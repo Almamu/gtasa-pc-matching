@@ -410,9 +410,54 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 };
 
-class CTaskSimpleBikeJacked
+// 0x14 bytes
+class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex
 {
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    int m_iTargetDoor;  // 0x10
 public:
+    CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle *pTargetVehicle, const int iTargetDoor);
+    virtual ~CTaskComplexCarSlowBeDraggedOutAndStandUp();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_pTargetVehicle, m_iTargetDoor);
+    }
+    virtual int GetTaskType() const  // vtable 4
+    {
+        return CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT_AND_STAND_UP;
+    }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x2c bytes
+class CTaskSimpleBikeJacked : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    int32 m_nFinishAnim;  // 0x10, an AnimationId (AnimManager.h is not included here)
+    CVehicle *m_pTargetVehicle;  // 0x14
+    int m_iTargetDoor;  // 0x18
+    int m_iDownTime;  // 0x1c
+    CPed *m_pDraggingPed;  // 0x20
+    bool m_bWasDriver;  // 0x24
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x28
+public:
+    CTaskSimpleBikeJacked(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDownTime, CPed *pDraggingPed,
+                          const bool bWasDriver);
+    virtual ~CTaskSimpleBikeJacked();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskSimpleBikeJacked(m_pTargetVehicle, m_iTargetDoor, m_iDownTime, m_pDraggingPed, m_bWasDriver);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_BIKE_JACKED; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 

@@ -94,6 +94,7 @@ public:
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
+    void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
