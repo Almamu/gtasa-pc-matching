@@ -21,7 +21,11 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0x140];  // 0x04: the members up to HavocCaused, not declared yet
+    uint8 _pad004[0xb4];  // 0x04: not declared yet
+    Int32 Score;  // 0xb8
+    uint8 _pad0bc[0x20];  // 0xbc: not declared yet
+    UInt8 PlayerState;  // 0xdc
+    uint8 _pad0dd[0x67];  // 0xdd: the members up to HavocCaused, not declared yet
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
     bool DoesNotGetTired;  // 0x14c

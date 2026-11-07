@@ -8,7 +8,7 @@ extern _Z14GetFirstAtomicP7RpClump:near
 extern _Z20RwFrameUpdateObjectsP7RwFrame:near
 extern _ZN19CAnimBlendClumpData12ForAllFramesEPFvP18AnimBlendFrameDataPvES2_:near
 extern crashRelatedToPlayerSkin:near
-extern dwClumpAnimExtOffset:byte
+extern ClumpOffset:byte
 extern fZero:byte
 extern sub_4ceb60:near
 extern sub_4d13d0:near
@@ -47,7 +47,7 @@ public loc_4d376d
 .text segment byte public use32 'CODE'
 sub_4d34f0:
 sub esp, 03Ch
-mov eax, dword ptr ds:[dwClumpAnimExtOffset]
+mov eax, dword ptr ds:[ClumpOffset]
 mov ecx, dword ptr [esp + 040h]
 push ebx
 push ebp

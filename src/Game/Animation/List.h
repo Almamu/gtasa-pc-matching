@@ -17,6 +17,15 @@ inline void ClearListLink(ListLink *pLink)
     pLink->pPrev = NULL;
 }
 
+inline void AddListLink(ListLink *pLink, ListLink *pNewLink)
+{
+    if (pLink->pNext)
+        pLink->pNext->pPrev = pNewLink;
+    pNewLink->pNext = pLink->pNext;
+    pNewLink->pPrev = pLink;
+    pLink->pNext = pNewLink;
+}
+
 inline void RemoveListLink(ListLink *pLink)
 {
     if (pLink->pPrev)
