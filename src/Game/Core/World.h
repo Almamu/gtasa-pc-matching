@@ -37,5 +37,11 @@ public:
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                       bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
+    static void FindObjectsInRange(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum, Int16 MaxNum,
+                                   CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                   bool bCheckObjects, bool bCheckDummies);
+    static CEntity *TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pException, bool bCheckBuildings,
+                                           bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                           bool bCamIgnoreCertainObjects);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
 };

@@ -72,6 +72,8 @@ public:
     static void RemoveCurrentZonesModels();
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();
+    static void StreamPedsIntoRandomSlots(Int32 *pMI);
+    static void RemoveDodgyPedsFromRandomSlots();
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
     static Int32 ms_NextPedToLoadFromGroup[18];
     static Int32 ms_pedsLoaded[8];

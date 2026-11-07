@@ -9,6 +9,7 @@ class CPlayerPed : public CPed
 {
 public:
     void ResetSprintEnergy();
+    bool CanPlayerStartMission();
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();

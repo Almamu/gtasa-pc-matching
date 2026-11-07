@@ -264,6 +264,11 @@ enum VehHandlingFlags
     HF_LAST_AVAILABLE_FLAG = -2147483648,
 };
 
+enum VehModelFlags
+{
+    MF_IS_BIG = 8,
+};
+
 // Sizes and offsets checked against the PC code: 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8.
 // Its implicit constructor (cTransmission's) and those of tFlyingHandlingData and tBoatHandlingData (their CVectors') have
 // out-of-line copies from handlingMgr.cpp, at 6f4fa0, 6f4fb0 and 6f4fc0

@@ -253,7 +253,10 @@ public:
     float m_nHealth;  // 0x540
     uint8 _pad544[0x8];  // 0x544: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x3c];  // 0x550: not declared yet
+    uint8 _pad550[0x8];  // 0x550: not declared yet
+    float m_fCurrentHeading;  // 0x558
+    float m_fDesiredHeading;  // 0x55c
+    uint8 _pad560[0x2c];  // 0x560: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
     uint8 _pad590[0x8];  // 0x590: not declared yet
     int32 m_nPedType;  // 0x598
@@ -263,7 +266,8 @@ public:
     int8 m_nCurrentWeapon;  // 0x718
     uint8 _pad719[0x3b];  // 0x719: not declared yet
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x3b];  // 0x755: not declared yet
+    uint8 _pad755[0x37];  // 0x755: not declared yet
+    class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
 
@@ -299,6 +303,7 @@ public:
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
+    CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);

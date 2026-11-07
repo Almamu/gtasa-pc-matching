@@ -17,6 +17,7 @@ public:
         m_translate.z = z;
     }
     CVector &GetTranslate() { return m_translate; }
+    void SetHeading(float heading) { m_heading = heading; }
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
@@ -31,6 +32,13 @@ public:
     CPlaceable();
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     void AllocateMatrix();
+    void SetHeading(float az)
+    {
+        if (m_pMat)
+            m_pMat->SetRotateZOnly(az);
+        else
+            m_transform.SetHeading(az);
+    }
     CVector GetForward() const
     {
         if (m_pMat)

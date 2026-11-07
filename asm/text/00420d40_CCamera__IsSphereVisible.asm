@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 public CCamera__IsSphereVisible
 public loc_420d67
 public loc_420d87
@@ -19,7 +19,7 @@ lea eax, [esi + 0A4Ch]
 push eax
 push edi
 push ebx
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je short loc_420d67
 pop edi
@@ -36,7 +36,7 @@ push ecx
 push edi
 push ebx
 mov ecx, esi
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 pop edi
 pop esi
 pop ebx

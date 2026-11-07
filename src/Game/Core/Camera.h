@@ -148,6 +148,13 @@ public:
     RwCamera *m_pRwCamera;  // 0x954
     uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
+    bool m_bMirrorActive;  // 0x970
+    bool m_bResetOldMatrix;  // 0x971
+    CMatrix m_cameraMatrix;  // 0x974
+    CMatrix m_cameraMatrixOld;  // 0x9bc
+    CMatrix m_viewMatrix;  // 0xa04
+    CMatrix m_matInverse;  // 0xa4c
+    CMatrix m_matMirrorInverse;  // 0xa94
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
     void Init();
@@ -162,7 +169,10 @@ public:
     void RestoreWithJumpCut();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
     bool IsSphereVisible(const CVector &Centre, float Radius);
+    CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
 };
 
