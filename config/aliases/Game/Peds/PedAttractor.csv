@@ -1,4 +1,8 @@
 name,label
+??0CTaskComplexGoToAttractor@@QAE@PAVCPedAttractor@@ABVCVector@@MMHH@Z,_ZN25CTaskComplexGoToAttractorC2EP13CPedAttractorRK7CVectorffii
+??0CTaskComplexUseAttractor@@QAE@PAVCPedAttractor@@@Z,CTaskComplexUseAttractor__ctor
+??0CTaskComplexUsePairedAttractor@@QAE@PAVCPedAttractor@@@Z,CTask_86E258__constructor
+??0CTaskComplexWaitAtAttractor@@QAE@PAVCPedAttractor@@H@Z,CTaskComplexWaitAtAttractor__ctor
 ??1?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAE@XZ,sub_5ec1f0
 ??1?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@QAE@XZ,sub_5ec340
 ??1?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@QAE@XZ,sub_5ec260
@@ -44,6 +48,7 @@ name,label
 ?ComputeAttractPos@CPedAttractor@@MBEXHAAVCVector@@@Z,_ZNK13CPedAttractor17ComputeAttractPosEiR7CVector
 ?ComputeAttractPos@CPedShelterAttractor@@EBEXHAAVCVector@@@Z,_ZNK20CPedShelterAttractor17ComputeAttractPosEiR7CVector
 ?GetHeadOfQueueWaitTime@CPedPizzaAttractor@@UAEMXZ,_ZN18CPedPizzaAttractor22GetHeadOfQueueWaitTimeEv
+?GetQueueSlot@CPedAttractor@@QBEHPBVCPed@@@Z,sub_5eb550
 ?GetType@CPedAtmAttractor@@UBEHXZ,_ZNK16CPedAtmAttractor7GetTypeEv
 ?GetType@CPedLookAtAttractor@@UBEHXZ,_ZNK19CPedLookAtAttractor7GetTypeEv
 ?GetType@CPedParkAttractor@@UBEHXZ,_ZNK17CPedParkAttractor7GetTypeEv
@@ -57,8 +62,15 @@ name,label
 ?IsAtHeadOfQueue@CPedAttractor@@MBE_NPAVCPed@@@Z,_ZNK13CPedAttractor15IsAtHeadOfQueueEP4CPed
 ?IsAtHeadOfQueue@CPedShelterAttractor@@EBE_NPAVCPed@@@Z,_ZNK20CPedShelterAttractor15IsAtHeadOfQueueEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?_Insert_n@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@IAEXV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@IABQAVCPed@@@Z,sub_5ecf10
 ?_Insert_n@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@IAEXV?$_Ptrit@PAVCPedAttractor@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@IABQAVCPedAttractor@@@Z,sub_5eda50
+?_Insert_n@?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@IAEXV?$_Ptrit@PBVCTask@@HPAPBV1@AAPBV1@PAPBV1@AAPBV1@@2@IABQBVCTask@@@Z,sub_5ed4b0
+?_Insert_n@?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@IAEXV?$_Ptrit@VCPedTaskPair@@HPAV1@AAV1@PAV1@AAV1@@2@IABVCPedTaskPair@@@Z,sub_5ed1b0
+?_Uninit_fill_n@std@@YAXPAPAVCPed@@IABQAV2@AAV?$allocator@PAVCPed@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,dummy_5EB2A0
 ?_Uninit_fill_n@std@@YAXPAPAVCPedAttractor@@IABQAV2@AAV?$allocator@PAVCPedAttractor@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb390
+?_Uninit_fill_n@std@@YAXPAPBVCTask@@IABQBV2@AAV?$allocator@PBVCTask@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb310
+?_Uninit_fill_n@std@@YAXPAVCPedTaskPair@@IABV2@AAV?$allocator@VCPedTaskPair@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z,sub_5eb2e0
+?erase@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAE?AV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@V32@@Z,sub_5ec220
 ?ms_fAchieveQueueShuffleTime@CPedAtmAttractor@@0MB,unk_86c3f4
 ?ms_fAchieveQueueShuffleTime@CPedLookAtAttractor@@0MB,unk_86c4b8
 ?ms_fAchieveQueueShuffleTime@CPedParkAttractor@@0MB,unk_86c4f8
@@ -131,5 +143,6 @@ name,label
 ?ms_fSpacing@CPedStopAttractor@@0MB,unk_86c42c
 ?ms_fSpacing@CPedTriggerScriptAttractor@@0MB,unk_86c490
 ?ms_pPedAttractorPool@CPools@@2PAV?$CPool@VCPedAttractor@@$$BY0ME@D@@A,_ZN6CPools20ms_pPedAttractorPoolE
+?ms_tasks@CPedAttractor@@1V?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@A,unk_c0985c
 __local_src_Game_Peds_PedAttractor_?p@?1??GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ@4PAV2@A,unk_c09840
 _sprintf,sprintf

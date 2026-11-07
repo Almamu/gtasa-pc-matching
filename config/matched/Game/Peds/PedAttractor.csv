@@ -2,10 +2,16 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5edcf0,src/Game/Peds/PedAttractor.cpp,??0?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAE@XZ,matching,16,90,,,,
 5edd00,src/Game/Peds/PedAttractor.cpp,??0?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@QAE@XZ,matching,16,90,,,,
 5edd30,src/Game/Peds/PedAttractor.cpp,??0?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@QAE@XZ,matching,16,90,,,,
+5edd40,src/Game/Peds/PedAttractor.cpp,?insert@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAE?AV?$_Ptrit@PAVCPed@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@V32@ABQAVCPed@@@Z,matching,80,90,,,,
+5edd90,src/Game/Peds/PedAttractor.cpp,?insert@?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@QAE?AV?$_Ptrit@VCPedTaskPair@@HPAV1@AAV1@PAV1@AAV1@@2@V32@ABVCPedTaskPair@@@Z,matching,112,90,,,,
+5ede00,src/Game/Peds/PedAttractor.cpp,?insert@?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@QAE?AV?$_Ptrit@PBVCTask@@HPAPBV1@AAPBV1@PAPBV1@AAPBV1@@2@V32@ABQBVCTask@@@Z,matching,80,90,,,,
 5edec0,src/Game/Peds/PedAttractor.cpp,?insert@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@QAE?AV?$_Ptrit@PAVCPedAttractor@@HPAPAV1@AAPAV1@PAPAV1@AAPAV1@@2@V32@ABQAVCPedAttractor@@@Z,matching,80,90,,,,
 5edf10,src/Game/Peds/PedAttractor.cpp,??0CPedAttractorManager@@AAE@XZ,matching,160,90,83dbb0,144,cc,83dbb0
 5edfb0,src/Game/Peds/PedAttractor.cpp,??0CPedAttractor@@IAE@PAVC2dEffect@@PAVCEntity@@HHMMMMMMM@Z,matching,480,90,83dc40,64,cc,83dc40
 5ee190,src/Game/Peds/PedAttractor.cpp,?GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ,matching,112,90,83dc80,32,cc,83dc80
+5ee200,src/Game/Peds/PedAttractor.cpp,?push_back@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAEXABQAVCPed@@@Z,matching,112,90,,,,
+5ee270,src/Game/Peds/PedAttractor.cpp,?push_back@?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@QAEXABVCPedTaskPair@@@Z,matching,144,90,,,,
+5ee300,src/Game/Peds/PedAttractor.cpp,?push_back@?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@QAEXABQBVCTask@@@Z,matching,112,90,,,,
 5ee400,src/Game/Peds/PedAttractor.cpp,?push_back@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@QAEXABQAVCPedAttractor@@@Z,matching,112,90,,,,
 5ee470,src/Game/Peds/PedAttractor.cpp,??0CPedAtmAttractor@@AAE@PAVC2dEffect@@PAVCEntity@@H@Z,matching,96,90,,,,
 5ee4d0,src/Game/Peds/PedAttractor.cpp,?GetType@CPedAtmAttractor@@UBEHXZ,matching,16,90,,,,
@@ -48,3 +54,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5eec30,src/Game/Peds/PedAttractor.cpp,?GetType@CPedStepAttractor@@UBEHXZ,matching,16,90,,,,
 5eec40,src/Game/Peds/PedAttractor.cpp,??_GCPedStepAttractor@@UAEPAXI@Z,matching,80,90,,,,
 5eec90,src/Game/Peds/PedAttractor.cpp,??1CPedStepAttractor@@UAE@XZ,matching,16,90,,,,
+5eeca0,src/Game/Peds/PedAttractor.cpp,?SetTaskForPed@CPedAttractor@@IAEXPAVCPed@@PAVCTask@@@Z,matching,400,90,,,,
+5eee30,src/Game/Peds/PedAttractor.cpp,?RegisterPed@CPedAttractor@@IAE_NPAVCPed@@@Z,matching,336,90,83dca0,32,cc,83dca0
+5eef80,src/Game/Peds/PedAttractor.cpp,?BroadcastArrival@CPedAttractor@@IAE_NPAVCPed@@@Z,matching,480,90,83dcc0,64,cc,83dcc0

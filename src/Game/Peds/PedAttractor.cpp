@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include "../Maths/matrix.h"
 #include "../Renderer/2DEffect.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskGoTo.h"
 
 // inline on PC: the attractor's constructor has their bodies
 inline void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
@@ -18,6 +20,25 @@ inline void CPedAttractorManager::ComputeEffectQueueDir(const C2dEffect *pEffect
                                                         CVector &vQueueDir)
 {
     vQueueDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_queueDir));
+}
+
+// inline on PC: RegisterPed and the broadcasts have their bodies
+inline int CPedAttractor::ComputeFreeSlot() const
+{
+    return m_arrivedPeds.size();
+}
+
+inline int CPedAttractor::GetNoOfRegisteredPeds() const
+{
+    return m_arrivedPeds.size() + m_attractPeds.size();
+}
+
+inline void CPedAttractor::ComputeAttractTime(const int iSlot, bool bHasArrived, float &fAttractTime) const
+{
+    if (bHasArrived)
+        fAttractTime = m_fAchieveQueueShuffleTime;
+    else
+        fAttractTime = m_fAchieveQueueTime;
 }
 
 CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMoveState, const int iMaxNoOfPeds,
@@ -51,6 +72,130 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
 
         sprintf(m_scriptName, m_pEffect->attr.q.m_scriptName);
     }
+}
+
+void CPedAttractor::SetTaskForPed(CPed *pPed, CTask *pTask)
+{
+    int i;
+    const int N = m_pedTaskPairs.size();
+    for (i = 0; i < N; i++)
+    {
+        CPedTaskPair &pedTaskPair = m_pedTaskPairs[i];
+        if (pedTaskPair.m_pPed == pPed)
+        {
+            if (!pedTaskPair.m_bUsedTask && pedTaskPair.m_pTask)
+            {
+                std::vector<const CTask *>::iterator it = ms_tasks.begin();
+                while (it != ms_tasks.end())
+                {
+                    if (*it == pedTaskPair.m_pTask)
+                    {
+                        ms_tasks.erase(it);
+                        break;
+                    }
+                    it++;
+                }
+                delete pedTaskPair.m_pTask;
+            }
+            pedTaskPair.m_pTask = pTask;
+            pedTaskPair.m_bUsedTask = false;
+            ms_tasks.push_back(pedTaskPair.m_pTask);
+            return;
+        }
+    }
+
+    CPedTaskPair pedTaskPair(pPed, pTask, -1);
+    m_pedTaskPairs.push_back(pedTaskPair);
+    ms_tasks.push_back(pedTaskPair.m_pTask);
+}
+
+bool CPedAttractor::RegisterPed(CPed *pPed)
+{
+    for (std::vector<CPed *>::iterator it = m_attractPeds.begin(); it != m_attractPeds.end(); it++)
+    {
+        if (*it == pPed)
+        {
+            m_attractPeds.erase(it);
+            return false;
+        }
+    }
+
+    if (GetNoOfRegisteredPeds() >= m_iMaxNoOfPeds)
+        return false;
+
+    {
+        m_attractPeds.push_back(pPed);
+        const int iSlot = ComputeFreeSlot();
+        CVector vAttractPos;
+        ComputeAttractPos(iSlot, vAttractPos);
+        float fAttractHeading;
+        ComputeAttractHeading(iSlot, fAttractHeading);
+        float fAttractTime;
+        ComputeAttractTime(iSlot, false, fAttractTime);
+        SetTaskForPed(
+            pPed, new CTaskComplexGoToAttractor(this, vAttractPos, fAttractHeading, fAttractTime, iSlot, m_iMoveState));
+    }
+    return true;
+}
+
+bool CPedAttractor::BroadcastArrival(CPed *pPed)
+{
+    bool bHasAlreadyArrived = false;
+    std::vector<CPed *>::iterator it = m_arrivedPeds.begin();
+    while (it != m_arrivedPeds.end())
+    {
+        CPed *p = *it;
+        if (p == pPed)
+        {
+            bHasAlreadyArrived = true;
+            break;
+        }
+        it++;
+    }
+
+    if (!bHasAlreadyArrived)
+    {
+        m_arrivedPeds.push_back(pPed);
+
+        it = m_attractPeds.begin();
+        while (it != m_attractPeds.end())
+        {
+            CPed *p = *it;
+            if (p == pPed)
+            {
+                it = m_attractPeds.erase(it);
+                break;
+            }
+            it++;
+        }
+
+        it = m_attractPeds.begin();
+        while (it != m_attractPeds.end())
+        {
+            CPed *p = *it;
+            it++;
+            const int iSlot = ComputeFreeSlot();
+            CVector vPos;
+            ComputeAttractPos(iSlot, vPos);
+            float fHeading;
+            ComputeAttractHeading(iSlot, fHeading);
+            float fTime;
+            ComputeAttractTime(iSlot, false, fTime);
+            SetTaskForPed(p, new CTaskComplexGoToAttractor(this, vPos, fHeading, fTime, iSlot, 4));
+        }
+    }
+
+    if (IsAtHeadOfQueue(pPed))
+    {
+        if (GetType() == QT_SCRIPTED)
+            SetTaskForPed(pPed, new CTaskComplexUsePairedAttractor(this));
+        else
+            SetTaskForPed(pPed, new CTaskComplexUseAttractor(this));
+    }
+    else
+        SetTaskForPed(pPed, new CTaskComplexWaitAtAttractor(this, GetQueueSlot(pPed)));
+
+    return true;
 }
 
 const int CPedShelterAttractor::ms_iMaxSlots = 5;
