@@ -6,6 +6,7 @@
 #include "../Task/TaskManager.h"
 
 class CPed;
+class CTaskSimpleSwim;
 
 class CPedIntelligence
 {
@@ -27,5 +28,6 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    CTaskSimpleSwim *GetTaskSwim() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };
