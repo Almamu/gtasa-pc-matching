@@ -820,6 +820,19 @@ private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
 };
 
+enum eDrivebyStyle
+{
+    DRIVEBY_FIXED_LHS,
+    DRIVEBY_FIXED_RHS,
+    DRIVEBY_START_FROM_LHS,
+    DRIVEBY_START_FROM_RHS,
+    DRIVEBY_AI_SIDE,
+    DRIVEBY_FIXED_FWD,
+    DRIVEBY_FIXED_BAK,
+    DRIVEBY_AI_FWD_BAK,
+    DRIVEBY_AI_ALL_DIRN,
+};
+
 // 0x44 bytes
 class CTaskSimpleGangDriveBy : public CTaskSimple
 {

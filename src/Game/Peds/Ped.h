@@ -348,6 +348,7 @@ public:
     void SetPedState(const ePedState pedState);
     void ClearAimFlag();
     void ReleaseCoverPoint();
+    bool DoGunFlash(int32 nDuration, bool bLHand);
     void GiveWeaponAtStartOfFight();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
@@ -408,6 +409,7 @@ public:
     }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
+    void AddWeaponModel(int32 weaponId);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void StopPlayingHandSignal();

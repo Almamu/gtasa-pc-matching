@@ -81,11 +81,15 @@ name,label
 ??_ECTaskSimpleThrowControl@@UAEPAXI@Z,_ZN23CTaskSimpleThrowControlD0Ev
 ??_ECTaskSimpleThrowProjectile@@UAEPAXI@Z,_ZN26CTaskSimpleThrowProjectileD0Ev
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
+?ANIM_LOOP_END@CTaskSimpleGangDriveBy@@0MA,unk_8d2e80
+?ANIM_LOOP_FIRE@CTaskSimpleGangDriveBy@@0MA,unk_8d2e84
 ?ANIM_LOOP_START@CTaskSimpleGangDriveBy@@0MA,_ZN22CTaskSimpleGangDriveBy15ANIM_LOOP_STARTE
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
+?AddWeaponModel@CPed@@QAEXH@Z,_ZN4CPed14AddWeaponModelEi
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
+?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,_ZNK8CVehicle13CanPedLeanOutEP4CPed
 ?CanPedOpenLocks@CVehicle@@QBEEPBVCPed@@@Z,sub_6d1e20
 ?CanSeeEntityWithLights@CPedIntelligence@@QBEMPBVCEntity@@_N@Z,sub_605550
 ?ClearAimFlag@CPed@@QAEXXZ,sub_5def20
@@ -160,6 +164,7 @@ name,label
 ?DEFAULT_FIGHT_ATTACK_PERIOD@CTaskSimpleFightingControl@@0IA,unk_8d2e4c
 ?DEFAULT_GUN_ATTACK_PERIOD@CTaskSimpleGunControl@@0IA,unk_8d2e78
 ?DoGangAttackSpeech@CTaskComplexGangLeader@@SAXPAVCPed@@0@Z,sub_65e9a0
+?DoGunFlash@CPed@@QAE_NH_N@Z,_ZN4CPed10DoGunFlashEib
 ?FIGHTING_MAX_HEADING_DIFF@@3MA,unk_8d2e60
 ?FIGHT_CONTROL_BLOCK_CHANCE@@3MA,unk_8d2e54
 ?FIGHT_CONTROL_BLOCK_MAXTIME@@3HA,unk_8d2e5c
@@ -209,6 +214,7 @@ name,label
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?IsVehicleHealthy@CCarEnterExit@@SA_NABVCVehicle@@@Z,dummy_64EEC0
+?LookForTarget@CTaskSimpleGangDriveBy@@AAEXPAVCPed@@@Z,_ZN22CTaskSimpleGangDriveBy13LookForTargetEP4CPed
 ?MakeAbortable@CTaskComplexDestroyCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D968__m18
 ?MakeAbortable@CTaskComplexDestroyCarArmed@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexDestroyCarArmed__m18
 ?MakeAbortable@CTaskComplexDestroyCarMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D994__m18
@@ -252,6 +258,7 @@ name,label
 ?StartAnim@CTaskSimpleBeHitWhileMoving@@AAEXPAVCPed@@@Z,_sub_61FF40
 ?StartAnim@CTaskSimpleBeKickedOnGround@@AAEXPAVCPed@@@Z,_sub_61FD20
 ?TheCamera@@3VCCamera@@A,TheCamera
+?Update@CWeapon@@QAEXPAVCPed@@@Z,_ZN7CWeapon6UpdateEP4CPed
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
@@ -276,6 +283,7 @@ name,label
 ?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
+?unk_8d2e90@@3GA,unk_8d2e90
 _AudioEngine,AudioEngine
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_ERROR,unk_86d634
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_MOVERATE,unk_86d638
@@ -284,12 +292,14 @@ __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3a83126f,unk_858cdc
+__real@3c23d70a,unk_858c58
 __real@3ca3d70a,unk_858b38
 __real@3cb851ec,unk_86d9c0
 __real@3ccccccd,unk_859038
 __real@3d23d70a,unk_858cec
 __real@3d4ccccd,g_blendDistInv_
 __real@3dcccccd,unk_858b1c
+__real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c
