@@ -371,3 +371,73 @@ const RpMaterial *RpMaterialStreamWrite(const RpMaterial *material, RwStream *st
     return material;
 }
 #endif
+
+#ifdef NONMATCHING
+/* As _rpReadAtomicRights in baclump.c: the original gives the first `return NULL` its own `pop esi / ret` */
+RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size)
+{
+    if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsPlugin, sizeof(RwInt32)))
+    {
+        return NULL;
+    }
+
+    if (len == sizeof(RwInt32) * 2)
+    {
+        if (!RwStreamReadInt32(s, (RwInt32 *)&materialRightsValue, sizeof(RwInt32)))
+        {
+            return NULL;
+        }
+    }
+
+    return s;
+}
+#endif
+
+RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size)
+{
+    const RpMaterial *material = (const RpMaterial *)obj;
+
+    if (!RwStreamWriteInt32(s, (RwInt32 *)&material->pipeline->pluginId, sizeof(RwInt32)))
+    {
+        return NULL;
+    }
+
+    if (!RwStreamWriteInt32(s, (RwInt32 *)&material->pipeline->pluginData, sizeof(RwInt32)))
+    {
+        return NULL;
+    }
+
+    return s;
+}
+
+RwInt32 _rpSizeMaterialRights(const void *obj, RwInt32 off, RwInt32 size)
+{
+    const RpMaterial *material = (const RpMaterial *)obj;
+
+    if (material->pipeline && material->pipeline->pluginId)
+    {
+        return sizeof(RwInt32) * 2;
+    }
+
+    return 0;
+}
+
+void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps)
+{
+    if (!surfaceProps)
+    {
+        defaultSurfaceProperties.ambient = 1.0f;
+        defaultSurfaceProperties.diffuse = 1.0f;
+        defaultSurfaceProperties.specular = 1.0f;
+    }
+    else
+    {
+        defaultSurfaceProperties = *surfaceProps;
+    }
+}
+
+void RpMaterialSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
+{
+    _rpMaterialFreeListBlockSize = blockSize;
+    _rpMaterialFreeListPreallocBlocks = numBlocksToPrealloc;
+}
