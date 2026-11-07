@@ -232,6 +232,15 @@ public:
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTaskSimpleFight *GetTaskFighting() const;
     class CTaskSimpleUseGun *GetTaskUseGun() const;
+    CTask *FindTaskEventResponseByType(const int iType) const
+    {
+        CTask *p = m_taskManager.FindTaskByType(TASK_PRIMARY_EVENT_RESPONSE_TEMP, iType);
+        if (!p)
+            p = m_taskManager.FindTaskByType(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP, iType);
+        return p;
+    }
+    CTask *FindTaskPrimaryByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_PRIMARY, iType); }
+    CTask *FindTaskDefaultByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_DEFAULT, iType); }
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();

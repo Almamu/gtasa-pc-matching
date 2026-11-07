@@ -3,10 +3,28 @@
 #include "PedIntelligence.h"
 #include "Ped.h"
 #include "PedAttractor.h"
+#include "PedGroup.h"
+#include "PedTaskRecord.h"
+#include "PedType.h"
+#include "PlayerPed.h"
+#include "../Animation/AnimBlendHierarchy.h"
+#include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
+#include "../Event/Events.h"
+#include "../Objects/Object.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskCar.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskPlayer.h"
+#include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
+
+// Android's calls strcasecmp, which the PC build links as _stricmp
+#define strcasecmp _stricmp
 
 // These belong in PedIntelligence.h, but Events.cpp, Init_overlay.cpp, script4.cpp and Game.cpp declare their own
 // CDecisionMakerTypes and CDecisionMakerTypesFileLoader and include it
@@ -407,4 +425,427 @@ void CDecisionMakerTypesFileLoader::GetPedDMName(const int index, char *pName)
 void CDecisionMakerTypesFileLoader::GetGrpDMName(const int index, char *pName)
 {
     sprintf(pName, ms_grp_DM_Names[index]);
+}
+
+CEventScanner::~CEventScanner()
+{
+}
+
+void CEventScanner::Clear()
+{
+    m_attractorScanner.Clear();
+}
+
+void CPedIntelligence::SetPedDecisionMakerType(const int iType)
+{
+    if (m_iDecisionMakerType == CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER)
+    {
+        m_iDecisionMakerTypeInGroup = iType;
+    }
+    else if (iType == CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER)
+    {
+        m_iDecisionMakerTypeInGroup = m_iDecisionMakerType;
+        m_iDecisionMakerType = iType;
+    }
+    else
+    {
+        m_iDecisionMakerType = iType;
+    }
+
+    if (m_iDecisionMakerType == CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS)
+        SetInformRespectedFriends(5.0f, 15);
+}
+
+void CPedIntelligence::SetPedDecisionMakerTypeInGroup(const int iType)
+{
+    m_iDecisionMakerTypeInGroup = iType;
+}
+
+void CPedIntelligence::RestorePedDecisionMakerType()
+{
+    if (m_iDecisionMakerType == CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER)
+        m_iDecisionMakerType = m_iDecisionMakerTypeInGroup;
+}
+
+void CPedIntelligence::SetHearingRange(const float fRange)
+{
+    m_fHearingRange = fRange;
+}
+
+void CPedIntelligence::SetSeeingRange(const float fRange)
+{
+    m_fSeeingRange = fRange;
+}
+
+bool CPedIntelligence::IsInHearingRange(const CVector &vTarget) const
+{
+    CVector vDiff;
+    vDiff.FromSubtract(vTarget, m_pPed->GetPosition());
+    return vDiff.MagnitudeSqr() < m_fHearingRange * m_fHearingRange;
+}
+
+bool CPedIntelligence::IsInSeeingRange(const CVector &vTarget) const
+{
+    CVector vDiff;
+    vDiff.FromSubtract(vTarget, m_pPed->GetPosition());
+    return vDiff.MagnitudeSqr() < m_fSeeingRange * m_fSeeingRange &&
+           DotProduct(vDiff, m_pPed->GetMatrix().GetForward()) > 0.0f;
+}
+
+bool CPedIntelligence::FindRespectedFriendInInformRange()
+{
+    bool bFoundFriendInRange = false;
+    const int32 nRespected = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
+    int i = 0;
+    const int N = GetMaxNumPedsInRange();
+    CEntity **ppNearbyPeds = GetNearbyPeds();
+    while (i < N && i < m_iMaxNumFriendsToInform)
+    {
+        CPed *pNextPed = (CPed *)ppNearbyPeds[i];
+        i++;
+        if (pNextPed)
+        {
+            if (nRespected & CPedType::GetPedFlag(pNextPed->GetPedType()))
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(m_pPed->GetPosition(), pNextPed->GetPosition());
+                const float f2 = vDiff.MagnitudeSqr();
+                if (f2 < (m_fMaxInformFriendDistance * m_fMaxInformFriendDistance))
+                {
+                    bFoundFriendInRange = true;
+                    break;
+                }
+            }
+        }
+    }
+    return bFoundFriendInRange;
+}
+
+bool CPedIntelligence::IsRespondingToEvent(const int iEventType) const
+{
+    return m_eventHandler.IsRespondingToEvent(iEventType);
+}
+
+void CPedIntelligence::AddTaskPhysResponse(CTask *pTask, const bool bForce)
+{
+    m_taskManager.SetTask(pTask, TASK_PRIMARY_PHYSICAL_RESPONSE, bForce);
+}
+
+void CPedIntelligence::AddTaskEventResponseTemp(CTask *pTask, const bool bForce)
+{
+    m_taskManager.SetTask(pTask, TASK_PRIMARY_EVENT_RESPONSE_TEMP, bForce);
+}
+
+void CPedIntelligence::AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce)
+{
+    m_taskManager.SetTask(pTask, TASK_PRIMARY_EVENT_RESPONSE_NONTEMP, bForce);
+}
+
+void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead)
+{
+    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPed);
+    if (!m_pPed->IsPlayer() && pPedGroup)
+    {
+        pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(m_pPed, *pTask);
+        delete pTask;
+    }
+    else
+    {
+        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, bAcceptWhenDead);
+        AddEvent(event, false);
+    }
+}
+
+CTask *CPedIntelligence::FindTaskByType(Int32 iType) const
+{
+    CTask *p = FindTaskDefaultByType(iType);
+    if (p)
+        return p;
+    p = FindTaskPrimaryByType(iType);
+    if (p)
+        return p;
+    p = FindTaskEventResponseByType(iType);
+    if (p)
+        return p;
+    return NULL;
+}
+
+CTaskSimpleFight *CPedIntelligence::GetTaskFighting() const
+{
+    if (m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK) &&
+        m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK)->GetTaskType() == CTaskTypes::TASK_SIMPLE_FIGHT)
+        return (CTaskSimpleFight *)m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK);
+    return NULL;
+}
+
+CTaskSimpleUseGun *CPedIntelligence::GetTaskUseGun() const
+{
+    if (m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK) &&
+        m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK)->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+        return (CTaskSimpleUseGun *)m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK);
+    return NULL;
+}
+
+CTaskSimpleThrowProjectile *CPedIntelligence::GetTaskThrow() const
+{
+    if (m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK) &&
+        m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK)->GetTaskType() == CTaskTypes::TASK_SIMPLE_THROW)
+        return (CTaskSimpleThrowProjectile *)m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK);
+    return NULL;
+}
+
+CTaskSimpleHoldEntity *CPedIntelligence::GetTaskHold(bool bOnlyReturnSecondaryTask) const
+{
+    if (m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM) &&
+        m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM)->GetTaskType() ==
+            CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
+        return (CTaskSimpleHoldEntity *)m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM);
+    if (!bOnlyReturnSecondaryTask)
+    {
+        CTask *pTask = m_taskManager.GetSimplestActiveTask();
+        if (pTask && (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY ||
+                      pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY))
+            return (CTaskSimpleHoldEntity *)pTask;
+    }
+    return NULL;
+}
+
+CTaskSimpleSwim *CPedIntelligence::GetTaskSwim() const
+{
+    if (CTask *pTask = m_taskManager.GetSimplestActiveTask())
+    {
+        if (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
+            return (CTaskSimpleSwim *)pTask;
+    }
+    return NULL;
+}
+
+CTaskSimpleDuck *CPedIntelligence::GetTaskDuck(bool bSecondaryVersionOnly) const
+{
+    if (m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK) &&
+        m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK)->GetTaskType() == CTaskTypes::TASK_SIMPLE_DUCK)
+        return (CTaskSimpleDuck *)m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK);
+    if (!bSecondaryVersionOnly)
+    {
+        CTask *pTask = m_taskManager.GetSimplestActiveTask();
+        if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_DUCK)
+            return (CTaskSimpleDuck *)pTask;
+    }
+    return NULL;
+}
+
+CTaskSimpleJetPack *CPedIntelligence::GetTaskJetPack() const
+{
+    if (m_pPed->IsPlayer())
+    {
+        CTask *pTask = m_taskManager.GetSimplestActiveTask();
+        if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_JETPACK)
+            return (CTaskSimpleJetPack *)pTask;
+    }
+    return NULL;
+}
+
+CTaskSimpleInAir *CPedIntelligence::GetTaskInAir() const
+{
+    CTask *pTask = m_taskManager.GetSimplestActiveTask();
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_IN_AIR)
+        return (CTaskSimpleInAir *)pTask;
+    return NULL;
+}
+
+CTaskSimpleClimb *CPedIntelligence::GetTaskClimb() const
+{
+    CTask *pTask = m_taskManager.GetSimplestActiveTask();
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)
+        return (CTaskSimpleClimb *)pTask;
+    return NULL;
+}
+
+bool CPedIntelligence::GetUsingParachute() const
+{
+    if (m_pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE && !m_pPed->GetIsStanding() &&
+        !m_pPed->m_nPhysicalFlags.bIsInWater)
+    {
+        for (CAnimBlendAssociation *pAnim =
+                 RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ASSOC_PARTIAL);
+             pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
+        {
+            if (!strcasecmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name,
+                            "parachute"))
+                return true;
+        }
+    }
+    return false;
+}
+
+void CPedIntelligence::SetTaskDuckSecondary(uint16 nTime)
+{
+    if (GetTaskDuck(true) && GetTaskDuck(true)->GetControlType() == DUCK_SCRIPT_CONTROLLED)
+        return;
+
+    m_taskManager.SetTaskSecondary(new CTaskSimpleDuck(DUCK_TASK_CONTROLLED, nTime, -1), TASK_SECONDARY_DUCK);
+    if (GetTaskUseGun())
+        GetTaskUseGun()->ClearAnim(m_pPed);
+    ((CTaskSimple *)GetTaskSecondaryDuck())->ProcessPed(m_pPed);
+}
+
+void CPedIntelligence::ClearTaskDuckSecondary()
+{
+    if (GetTaskSecondaryDuck())
+    {
+        GetTaskSecondaryDuck()->MakeAbortable(m_pPed, ABORT_PRIORITY_LEISURE, NULL);
+
+        if (m_pPed->GetPlayerData())
+            m_pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+        else
+            m_pPed->SetMoveState(PEDMOVE_STILL);
+
+        if (GetTaskUseGun())
+            GetTaskUseGun()->ClearAnim(m_pPed);
+    }
+}
+
+void CPedIntelligence::ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask)
+{
+    if (bClearMainTask)
+    {
+        if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle)
+        {
+            if (!m_eventGroup.HasScriptCommandOfTaskType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE))
+            {
+                if (GetTaskDefault()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
+                {
+                    CEventScriptCommand event(TASK_PRIMARY_PRIMARY,
+                                              new CTaskSimpleCarDriveTimed(m_pPed->m_pMyVehicle, 0), false);
+                    AddEvent(event, false);
+                }
+                else
+                {
+                    CEventScriptCommand event(TASK_PRIMARY_PRIMARY,
+                                              new CTaskSimpleCarDrive(m_pPed->m_pMyVehicle, NULL, false), false);
+                    AddEvent(event, false);
+                }
+            }
+        }
+        else if (!m_eventGroup.HasScriptCommandOfTaskType(CTaskTypes::TASK_SIMPLE_STAND_STILL))
+        {
+            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, new CTaskSimpleStandStill(0, false, false, 8.0f), false);
+            AddEvent(event, false);
+        }
+
+        m_eventHandler.HandleEvents();
+        m_taskManager.ManageTasks();
+        CPedScriptedTaskRecord::Process();
+    }
+
+    if (bClearSecondaryTask)
+    {
+        for (int i = 0; i < TASK_SECONDARY_MAX; i++)
+        {
+            if (i == TASK_SECONDARY_FACIAL_COMPLEX)
+                continue;
+
+            CTask *pTask = m_taskManager.GetTaskSecondary(i);
+            if (pTask)
+            {
+                if (pTask->MakeAbortable(m_pPed, ABORT_PRIORITY_URGENT, NULL))
+                    m_taskManager.SetTaskSecondary(NULL, i);
+                else
+                    pTask->MakeAbortable(m_pPed, ABORT_PRIORITY_LEISURE, NULL);
+            }
+        }
+    }
+}
+
+void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
+{
+    CTask *pTask = GetTaskPrimary();
+    CTask *pTaskGroup = NULL;
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
+    {
+        pTaskGroup = pTask->Clone();
+    }
+
+    pTask = GetTaskHold(true);
+    CTask *pTaskHold = NULL;
+    int32 objCreatedBy = -1;
+    bool bVisible;
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
+    {
+        CTaskSimpleHoldEntity *pHoldEntityTask = (CTaskSimpleHoldEntity *)pTask;
+        if (pHoldEntityTask->GetEntityBeingHeld())
+        {
+            if (pHoldEntityTask->GetEntityBeingHeld()->GetIsTypeObject())
+            {
+                objCreatedBy = ((CObject *)pHoldEntityTask->GetEntityBeingHeld())->ObjectCreatedBy;
+                bVisible = pHoldEntityTask->GetEntityBeingHeld()->m_nFlags.bIsVisible;
+                pTaskHold = pTask->Clone();
+            }
+            else
+            {
+                pTaskHold = pTask->Clone();
+            }
+        }
+    }
+
+    pTask = m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX);
+    CTask *pTaskFacial = NULL;
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FACIAL)
+    {
+        pTaskFacial = pTask->Clone();
+    }
+
+    m_eventGroup.Flush(true);
+    m_eventHandler.FlushImmediately();
+    m_taskManager.FlushImmediately();
+
+    CPedScriptedTaskRecord::Process();
+
+    if (pTaskGroup)
+    {
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPed);
+        if (pPedGroup && !m_pPed->IsPlayer())
+        {
+            pPedGroup->GetGroupIntelligence()->ComputeDefaultTasks(m_pPed);
+            AddTaskPrimary(pTaskGroup, false);
+        }
+        else
+        {
+            delete pTaskGroup;
+        }
+    }
+
+    if (pTaskHold)
+    {
+        if (objCreatedBy != -1)
+        {
+            ((CObject *)((CTaskSimpleHoldEntity *)pTaskHold)->GetEntityBeingHeld())->ObjectCreatedBy = objCreatedBy;
+            ((CTaskSimpleHoldEntity *)pTaskHold)->GetEntityBeingHeld()->m_nFlags.bIsVisible = bVisible;
+        }
+        m_taskManager.SetTaskSecondary(pTaskHold, TASK_SECONDARY_PARTIAL_ANIM);
+        ((CTaskSimple *)pTaskHold)->ProcessPed(m_pPed);
+    }
+
+    if (pTaskFacial)
+        m_taskManager.SetTaskSecondary(pTaskFacial, TASK_SECONDARY_FACIAL_COMPLEX);
+
+    if (bRestartDefaultTasks)
+    {
+        if (m_pPed->IsPlayer())
+            AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
+        else if (m_pPed->GetCharCreatedBy() == MISSION_CHAR)
+            AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
+        else
+            AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*m_pPed), false);
+    }
+}
+
+C2dEffect *CPedIntelligence::GetEffectInUse() const
+{
+    return m_eventScanner.m_attractorScanner.GetEffectInUse();
+}
+
+void CPedIntelligence::SetEffectInUse(C2dEffect *pEffect)
+{
+    m_eventScanner.m_attractorScanner.SetEffectInUse(pEffect);
 }
