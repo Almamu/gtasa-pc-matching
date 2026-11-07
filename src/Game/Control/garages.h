@@ -184,6 +184,35 @@ public:
     UInt8 GetState() { return State; }
 };
 
+// 0x50 bytes: what a save keeps of a CGarage
+class CSaveGarage
+{
+public:
+    UInt8 Type;
+    UInt8 State;
+    CGarageFlags Flags;
+    float BaseX;
+    float BaseY;
+    float BaseZ;
+    float Delta1X;
+    float Delta1Y;
+    float Delta2X;
+    float Delta2Y;
+    float CeilingZ;
+    float Delta1Length;
+    float Delta2Length;
+    float MinX;
+    float MaxX;
+    float MinY;
+    float MaxY;
+    float Openness;
+    UInt32 TimeOfNextEvent;
+    char Name[8];
+    UInt8 OriginalType;
+    void CopyGarageIntoSaveGarage(CGarage *pGarage);
+    void CopyGarageOutOfSaveGarage(CGarage *pGarage);
+};
+
 class CGarages
 {
 public:

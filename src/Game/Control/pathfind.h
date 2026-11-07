@@ -50,6 +50,21 @@ public:
     float GetCoorsY() { return CoorsY / 8.0f; }
 };
 
+// 0x1c bytes
+struct CNodesSwitchedOnOrOff
+{
+    float MinX;
+    float MaxX;
+    float MinY;
+    float MaxY;
+    float MinZ;
+    float MaxZ;
+    bool bOff;
+    bool bCars;
+};
+
+#define MAX_NUM_NODE_SWITCHES 64
+
 class CPathNode
 {
     CPathNode *pNext;
@@ -75,6 +90,12 @@ public:
     CPathNode *apHashTable[512];
     CPathNode *pNodes[72];
     CCarPathLink *pLinks[72];
+private:
+    UInt8 _pada44[0x3568 - 0xa44];  // 0xa44: not declared yet
+
+public:
+    Int32 NumNodeSwitches;  // 0x3568
+    CNodesSwitchedOnOrOff NodeSwitches[MAX_NUM_NODE_SWITCHES];  // 0x356c
     void LoadPathFindData(Int32 Region);
     void LoadPathFindData(RwStream *pStream, Int32 Region);
     void UnLoadPathFindData(Int32 Region);
