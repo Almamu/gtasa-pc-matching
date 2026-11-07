@@ -78,6 +78,8 @@ public:
     CollisionVector *m_pTriCompressedShadVectorArray;  // 0x28
     CColTriangle *m_pShadTriangleArray;  // 0x2c
     CCollisionData();
+    int32 GetNoOfLines() { return m_useDisksNotLines ? 0 : m_nNoOfLines; }
+    CColLine &GetLine(int32 index) { return m_pLineArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
     void GetTrianglePoint(CVector &pt, int32 index) const;

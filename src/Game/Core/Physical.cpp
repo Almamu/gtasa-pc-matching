@@ -56,6 +56,8 @@ float SOFTCOL_CARLINE_SPEED_MULT = 0.4f;
 float DAMPING_LIMIT_IN_FRAME = 0.25f;
 float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
 
+float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
+
 float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
 
 float PHYSICAL_CAR_FRICTION_MULT = 150.0f;
@@ -2630,8 +2632,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 #endif
 
 #ifdef NONMATCHING
-// Android's, with PC's names; not worked on yet. Ours is 0x46 bytes longer, from a store on entry the original
-// doesn't make (an initialised local it doesn't have) on
+// Android's with PC's mass multiplier and impulse forms. Left: in the ped-ped branch the original multiplies
+// m_vecMoveSpeed.x by the normal's x where ours loads the normal first (as in ApplyCollision(CEntity *)), and it
+// keeps that branch's `return false` (with its fstp st(0)) right after the branch, where ours shares one further on.
+// Ours is 0x62 bytes longer
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
@@ -2669,11 +2673,12 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
     if (m_nPhysicalFlags.bPedPhysics && !pPhysical->m_nPhysicalFlags.bDoorPhysics &&
         !pPhysical->m_nPhysicalFlags.bHangingPhysics)
     {
-        MassMultB = 10.0f;
         if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && pPhysical->GetIsTypeVehicle() &&
             (pPhysical->GetStatus() == STATUS_ABANDONED || pPhysical->GetStatus() == STATUS_WRECKED ||
              m_nFlags.bHasHitWall))
-            MassMultB = 1.0f / (MAX(pPhysical->m_fMass - 2000.0f, 0.0f) * 0.0002f + 1.0f);
+            MassMultB = 1.0f / (MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f + 1.0f);
+        else
+            MassMultB = 10.0f;
 
         if (GetIsTypePed() && ((CPed *)this)->m_pGroundPhysical == pPhysical)
             bThisStandingOnPhysical = true;
@@ -2688,8 +2693,8 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 
     if (pPhysical->m_nPhysicalFlags.bInfiniteMass && !pPhysical->m_nPhysicalFlags.bInfiniteMassFixed)
     {
-        bThisStandingOnPhysical = false;
         bPhysicalMovingInfiniteMass = true;
+        bThisStandingOnPhysical = false;
     }
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
@@ -2730,10 +2735,10 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
                     1.0f / (1.0f / m_fMass +
                             CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / m_fTurnMass);
 
-                if (!GetHasHitWall())
-                    fSpeedAlongNormal *= 1.0f + m_fElasticity;
-
-                fImpulseMagnitudeA = -fSpeedAlongNormal * fMass;
+                if (GetHasHitWall())
+                    fImpulseMagnitudeA = fMass * fSpeedAlongNormal * -1.0f;
+                else
+                    fImpulseMagnitudeA = -((1.0f + m_fElasticity) * fMass * fSpeedAlongNormal);
                 fImpulseMagnitudeB = fImpulseMagnitudeA;
 
                 if (pObject->m_nCollisionDamageEffect && fImpulseMagnitudeA > 20.0f)
@@ -4273,6 +4278,252 @@ void CPhysical::ProcessShift()
     RemoveAndAdd();
 }
 
+
+#ifdef NONMATCHING
+// Android's with an if/else chain on the status where Android has a switch. Up to the loop it matches; there the
+// inlined CTimer::SetTimeStep(fStepTime * i) differs as in ApplySpeed: the original picks the value or 0.00001f on the
+// x87 stack and stores it once, where ours stores each in its own arm and moves the constant's arm away, and the
+// layout after it follows
+void CPhysical::ProcessCollision()
+{
+    m_fTrueDistanceTravelled = 0.0f;
+    m_nPhysicalFlags.bHalfSpeedCollision = false;
+    m_nPhysicalFlags.bSkipLineCol = false;
+
+    if (!GetUsesCollision() || m_nPhysicalFlags.bDontProcessCollisionOurSelves)
+    {
+        SetIsStuck(false);
+        SetIsInSafePosition(true);
+        RemoveAndAdd();
+        return;
+    }
+
+    if (GetStatus() == STATUS_SIMPLE)
+    {
+        if (CheckCollision_SimpleCar() && GetStatus() == STATUS_SIMPLE)
+        {
+            SetStatus(STATUS_PHYSICS);
+            if (GetIsTypeVehicle())
+                CCarCtrl::SwitchVehicleToRealPhysics((CVehicle *)this);
+        }
+        SetIsStuck(false);
+        SetIsInSafePosition(true);
+        RemoveAndAdd();
+        return;
+    }
+    else if (GetStatus() == STATUS_GHOST)
+    {
+        CVehicle *pVeh = (CVehicle *)this;
+        CColPoint *pWheelColPoints;
+        float *pWheelRatios;
+        CVector *pGroundOffsets;
+        if (pVeh->GetVehicleType() == VEHICLE_TYPE_CAR)
+        {
+            pWheelColPoints = ((CAutomobile *)pVeh)->m_aWheelColPoints;
+            pWheelRatios = ((CAutomobile *)pVeh)->m_aWheelRatios;
+            pGroundOffsets = ((CAutomobile *)pVeh)->m_aGroundOffsets;
+            for (Int32 C = 0; C < 4; C++)
+                ((CAutomobile *)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
+        }
+        else
+        {
+            pWheelColPoints = ((CBike *)pVeh)->m_aWheelColPoints;
+            pWheelRatios = ((CBike *)pVeh)->m_aWheelRatios;
+            pGroundOffsets = ((CBike *)pVeh)->m_aGroundOffsets;
+            for (Int32 C = 0; C < 4; C++)
+                ((CBike *)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
+        }
+
+        CColModel &Col = GetColModel();
+        CCollisionData *pColData = Col.GetCollisionData();
+
+        for (Int32 SuspensionLine = 0; SuspensionLine < pColData->GetNoOfLines(); SuspensionLine++)
+        {
+            CColLine &Line = pColData->GetLine(SuspensionLine);
+            CVector LineStart, LineEnd;
+            LineStart = GetMatrix() * Line.m_vecStart;
+            LineEnd = GetMatrix() * Line.m_vecEnd;
+
+            pWheelColPoints[SuspensionLine].SetNormal(CVector(0.0f, 0.0f, 1.0f));
+            pWheelColPoints[SuspensionLine].SetSurfaceTypeA(60);
+            pWheelColPoints[SuspensionLine].SetSurfaceTypeB(1);
+            pWheelColPoints[SuspensionLine].SetDepth(0.0f);
+
+            float GhostRoadHeight = CCarCtrl::FindGhostRoadHeight(pVeh);
+
+            if (GhostRoadHeight > LineStart.z)
+            {
+                pWheelRatios[SuspensionLine] = 0.0f;
+                pWheelColPoints[SuspensionLine].SetPosition(LineStart);
+            }
+            else if (GhostRoadHeight > LineEnd.z)
+            {
+                pWheelRatios[SuspensionLine] = (LineStart.z - GhostRoadHeight) / (LineStart.z - LineEnd.z);
+                pWheelColPoints[SuspensionLine].SetPosition(LineStart +
+                                                            pWheelRatios[SuspensionLine] * (LineEnd - LineStart));
+            }
+            else
+            {
+                pWheelRatios[SuspensionLine] = BILLS_EXTENSION_LIMIT;
+                pWheelColPoints[SuspensionLine].SetPosition(LineEnd);
+            }
+
+            pGroundOffsets[SuspensionLine] = pWheelColPoints[SuspensionLine].GetPosition() - GetPosition();
+        }
+
+        SetIsStuck(false);
+        SetIsInSafePosition(true);
+
+        m_vecMoveSpeed.z = 0.0f;
+        m_vecTurnSpeed.x = m_vecTurnSpeed.y = 0.0f;
+
+        GetMatrix().ForceUpVector(CVector(0.0f, 0.0f, 1.0f));
+
+        GetMatrix().GetTranslate().z = CCarCtrl::FindGhostRoadHeight(pVeh) + pVeh->GetHeightAboveRoad();
+
+        ApplySpeed();
+        GetMatrix().Reorthogonalise();
+
+        RemoveAndAdd();
+        pVeh->m_nVehicleFlags.bVehicleColProcessed = true;
+        return;
+    }
+
+    float fOrigElasticity = m_fElasticity;
+
+    bool bDoPreCheckAtFullSpeed = false;
+    bool bDoPreCheckAtHalfSpeed = false;
+    CVector vecMoveSpeedPreCheck = m_vecMoveSpeed;
+
+    uint8 nNumChecks = 1;
+    float fStepTime;
+
+    float fTimeOld = CTimer::GetTimeStep();
+
+    CMatrix matOld(GetMatrix());
+
+    nNumChecks = SpecialEntityCalcCollisionSteps(bDoPreCheckAtFullSpeed, bDoPreCheckAtHalfSpeed);
+    fStepTime = fTimeOld / nNumChecks;
+
+    if (bDoPreCheckAtFullSpeed)
+    {
+        ApplySpeed();
+        GetMatrix().Reorthogonalise();
+        m_nPhysicalFlags.bHalfSpeedCollision = false;
+        m_nPhysicalFlags.bSkipLineCol = false;
+
+        bool bUsesCollision = GetUsesCollision();
+        SetUsesCollision(false);
+        m_nPhysicalFlags.bForceHitReturnFalse = true;
+
+        if (CheckCollision())
+        {
+            SetUsesCollision(bUsesCollision);
+            m_nPhysicalFlags.bForceHitReturnFalse = false;
+
+            GetMatrix() = matOld;
+            m_vecMoveSpeed = vecMoveSpeedPreCheck;
+
+            if (GetIsTypeVehicle() && ((CVehicle *)this)->GetIsLawEnforcer())
+                m_fElasticity *= HIGHSPEED_ELASTICITY_MULT_COPCAR;
+        }
+        else
+        {
+            SetUsesCollision(bUsesCollision);
+            m_nPhysicalFlags.bForceHitReturnFalse = false;
+
+            if (GetIsTypeVehicle())
+                ((CVehicle *)this)->m_nVehicleFlags.bVehicleColProcessed = true;
+
+            goto ShiftDone;
+        }
+    }
+
+    for (uint16 i = 1; i < nNumChecks; i++)
+    {
+        CTimer::SetTimeStep(fStepTime * i);
+
+        ApplySpeed();
+
+        if (CheckCollision())
+        {
+            if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
+                ((CPed *)this)->m_nPedFlags.bIsStanding)
+                matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
+            GetMatrix() = matOld;
+            CTimer::SetTimeStep(fTimeOld);
+            m_fElasticity = fOrigElasticity;
+            return;
+        }
+
+        if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
+            ((CPed *)this)->m_nPedFlags.bIsStanding)
+            matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
+
+        GetMatrix() = matOld;
+        CTimer::SetTimeStep(fTimeOld);
+
+        if (GetIsTypeVehicle())
+        {
+            switch (((CVehicle *)this)->GetBaseVehicleType())
+            {
+            case VEHICLE_TYPE_CAR:
+                for (uint16 j = 0; j < 4; j++)
+                    ((CAutomobile *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
+                break;
+            case VEHICLE_TYPE_BIKE:
+                for (uint16 j = 0; j < 4; j++)
+                    ((CBike *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
+                break;
+            case VEHICLE_TYPE_TRAILER:
+                for (uint16 j = 0; j < 3; j++)
+                    ((CAutomobile *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
+                break;
+            }
+        }
+    }
+
+    ApplySpeed();
+    GetMatrix().Reorthogonalise();
+
+    m_nPhysicalFlags.bHalfSpeedCollision = false;
+    m_nPhysicalFlags.bSkipLineCol = false;
+
+    if (m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f && m_vecTurnSpeed.x == 0.0f &&
+        m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f && !m_nPhysicalFlags.bTrainForceCol &&
+        GetStatus() != STATUS_PLAYER &&
+        !(GetIsTypeVehicle() && ((CVehicle *)this)->m_nVehicleFlags.bRestingOnPhysical) &&
+        !(GetIsTypePed() && (((CPed *)this)->IsPlayer() || !((CPed *)this)->m_nPedFlags.bIsStanding ||
+                             ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)))
+    {
+        if (GetIsTypePed())
+            ((CPed *)this)->SetIsStanding(true);
+    }
+    else
+    {
+        if (GetIsTypeVehicle())
+            ((CVehicle *)this)->m_nVehicleFlags.bVehicleColProcessed = true;
+
+        if (CheckCollision())
+        {
+            GetMatrix() = matOld;
+            m_fElasticity = fOrigElasticity;
+            return;
+        }
+    }
+
+ShiftDone:
+    SetIsStuck(false);
+    SetIsInSafePosition(true);
+
+    m_nPhysicalFlags.bTrainForceCol = false;
+    m_fTrueDistanceTravelled = (GetMatrix().GetTranslate() - matOld.GetTranslate()).Magnitude();
+    m_nPhysicalFlags.bSkipLineCol = false;
+    m_fElasticity = fOrigElasticity;
+
+    RemoveAndAdd();
+}
+#endif
 
 bool CPhysical::TestCollision(bool bApplySpeed)
 {
