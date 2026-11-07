@@ -265,6 +265,10 @@ public:
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
+    // CTaskSimpleCarSetPedOut::ProcessPed (647d10) and CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed (64c220) store it
+    // without SetPedState
+    friend class CTaskSimpleCarSetPedOut;
+    friend class CTaskSimpleCarSetPedSlowDraggedOut;
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
@@ -404,7 +408,11 @@ public:
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     void UpdateStatEnteringVehicle();
+    void UpdateStatLeavingVehicle();
     void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void ReplaceWeaponWhenExitingVehicle();
+    void CalculateNewOrientation();
+    bool PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes);
     void SetPedPositionInCar();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     Bool8 GetPedTalking();

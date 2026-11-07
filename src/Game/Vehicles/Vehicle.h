@@ -401,6 +401,7 @@ public:
     void UpdatePassengerList();
     void ClearGettingOutFlags(uint8 nGettingOut);
     void RemovePassenger(CPed *pPed);
+    void RemoveDriver(bool bDontTurnOffEngine);
     bool AddPassenger(CPed *pPed);
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);

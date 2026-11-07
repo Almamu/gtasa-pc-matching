@@ -36,6 +36,7 @@ enum AssocGroupId
     ANIM_VEH_COACH = 103,
     ANIM_VEH_BUS,
     ANIM_VEH_CONVERTIBLE = 107,
+    ANIM_VEH_TANK = 112,
 };
 
 // From Android's list, where these come after 351 others
@@ -50,6 +51,8 @@ enum AnimationId
     ANIM_STD_IDLE_HBHB = 9,
     ANIM_STD_IDLE_TIRED,
     ANIM_STD_CHAT = 12,
+    ANIM_STD_HIT_FLOOR = 36,
+    ANIM_STD_HIT_FLOOR_FRONT = 39,
     ANIM_STD_WEAPON_CROUCH = 55,
     ANIM_STD_WEAPON_CROUCH_FWD,
     ANIM_STD_WEAPON_CROUCH_LEFT,
