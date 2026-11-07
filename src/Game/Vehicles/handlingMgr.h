@@ -231,6 +231,14 @@ enum
     RT_MAX,
 };
 
+typedef enum
+{
+    WS_ROLLING,
+    WS_SPINNING,
+    WS_SKIDDING,
+    WS_LOCKED,
+} tWheelState;
+
 enum VehHandlingFlags
 {
     HF_1GEAR_BOOST = 1,

@@ -1,0 +1,6 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+810700,src/RenderWare/plugin/matfx/rpmatfx.c,_RpMatFXMaterialDataSetFreeListCreateParams,matching,32,90,,,,
+810720,src/RenderWare/plugin/matfx/rpmatfx.c,__rpMatFXStreamWriteTexture,nonmatching,80,90,,,,
+810770,src/RenderWare/plugin/matfx/rpmatfx.c,__rpMatFXStreamReadTexture,nonmatching,160,00,,,,
+810810,src/RenderWare/plugin/matfx/rpmatfx.c,__rpMatFXStreamSizeTexture,matching,32,90,,,,
+810830,src/RenderWare/plugin/matfx/rpmatfx.c,__rpMatFXTextureMaskCreate,matching,624,90,,,,

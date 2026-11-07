@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__getModellingMatrix:near
+extern _ZN7CEntity11GetRwMatrixEv:near
 extern CEventVehicleOnFire__ctor:near
 extern CEventVehicleOnFire__dtor:near
 extern _Z13FindPlayerPedi:near
@@ -639,7 +639,7 @@ jp near ptr loc_6f1ef9
 cmp dword ptr [esi + 057Ch], ebx
 jne short loc_6f1e88
 mov ecx, esi
-call near ptr CEntity__getModellingMatrix
+call near ptr _ZN7CEntity11GetRwMatrixEv
 cmp eax, ebx
 je short loc_6f1e88
 push ebx

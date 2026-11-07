@@ -48,7 +48,6 @@ static RwGlobals staticGlobals;
 
 /* _rwMsbBit follows engineTKList in the SDK object's .data (and in the game's), but has no label of its own there yet */
 
-#ifdef NONMATCHING
 /* FAKEMATCH (#501): a plain static function in Android, inlined into RwEngineInit by the SDK's compiler; cl only does that
    as __forceinline. Only RwEngineInit, a draft, uses it */
 static __forceinline RwBool CorePluginAttach(void)
@@ -79,26 +78,19 @@ static __forceinline RwBool CorePluginAttach(void)
     /* each registration returns its offset, or -1 on failure: OR-ing them leaves the sign bit set if any failed */
     return state >= 0;
 }
-#endif
 
-#ifdef NONMATCHING
 /* the SDK's badevice.obj (48 build 9044) has the game's bytes: it loads RwEngineInstance before fl->entrySize, cl 13 after it */
 static void *MallocWrapper(RwFreeList *fl, RwUInt32 hint)
 {
     return RwMalloc(fl->entrySize, hint);
 }
-#endif
 
-#ifdef NONMATCHING
-/* matches byte for byte, but it's static and only RwEngineInit (a draft) refers to it, so the matching build doesn't
-   emit it */
 static RwFreeList *FreeWrapper(RwFreeList *fl, void *pData)
 {
     RwFree(pData);
 
     return fl;
 }
-#endif
 
 #ifdef NONMATCHING
 /* FAKEMATCH (#501): a plain static function in Android, inlined into RwEngineOpen by the SDK's compiler; cl only does that
@@ -498,7 +490,8 @@ RwBool RwEngineTerm(void)
     return result;
 }
 
-#ifdef NONMATCHING
+/* A draft, and out of the #ifdef for the FreeWrapper it brings, which is static and matches. CorePluginAttach and MallocWrapper
+   are out for it too */
 /* the SDK's badevice.obj (48 build 9044) has the game's bytes: it keeps one of the inlined CorePluginAttach's spilled results in
    memFuncs' argument slot, where cl 13 gives it a slot of its own (sub esp, 0x1c against 0x18). Everything else matches,
    docs/symptoms/*keeps-locals-in-argument-slots* */
@@ -568,4 +561,3 @@ RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUIn
 
     return result;
 }
-#endif

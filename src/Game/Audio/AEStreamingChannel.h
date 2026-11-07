@@ -19,5 +19,6 @@ class CAEStreamingChannel : public CAEAudioChannel
 public:
     int GetActiveTrackID();
     int GetPlayingTrackID();
+    void SetBassEQ(Int8 bassSetting, float fScalingFactor);
     void Pause();
 };

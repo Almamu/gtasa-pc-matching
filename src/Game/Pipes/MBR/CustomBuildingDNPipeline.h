@@ -8,17 +8,54 @@
 // the pipeline's ID (GetPipelineID) (name ours, not the original's (unconfirmed))
 #define CUSTOM_BUILDING_DN_PIPE_ID 0x53F20098
 
+struct CDNGeomExtension
+{
+    RwRGBA *m_pNightColTable;
+    RwRGBA *m_pDayColTable;
+    float m_fCurrentDNValue;
+};
+
 class CCustomBuildingDNPipeline
 {
+    static RxPipeline *ObjPipeline;
     static float m_fDNBalanceParam;
+    static uint32 m_AtmDNWorkingIndex;
+    static RwBool m_bCameraChange;
+    static RwBool m_bDeviceSupportsVS11;
+    friend void sub_5d6830(uint32 index);
+    friend void nvc(RpAtomic *pAtomic, RwBool bForce);
+public:
+    static int32 ms_extraVertColourPluginOffset;
+private:
+    static RpMaterial *CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__);
+    static void *pluginExtraVertColourConstructorCB(void *object, RwInt32 offset, RwInt32 size);
+    static void *pluginExtraVertColourDestructorCB(void *object, RwInt32 offset, RwInt32 size);
+    static RwStream *pluginExtraVertColourStreamReadCB(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset,
+                                                       RwInt32 size);
+    static RwStream *pluginExtraVertColourStreamWriteCB(RwStream *pStream, RwInt32 len, const void *pData,
+                                                        RwInt32 offset, RwInt32 size);
+    static RwInt32 pluginExtraVertColourStreamGetSizeCB(const void *pData, RwInt32 offset, RwInt32 size);
+    static void CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags);
+    static RxPipeline *CreateCustomObjPipe();
 public:
     static RwBool CreatePipe();
     static void DestroyPipe();
     static RpAtomic *CustomPipeAtomicSetup(RpAtomic *pAtomic);
+    static RwBool UsesThisPipeline(RpAtomic *pAtomic);
     static RwBool ExtraVertColourPluginAttach();
     static uint8 *GetExtraVertColourPtr(RpGeometry *pGeom);
     static void SetDNBalanceParam(float b) { m_fDNBalanceParam = b; }
     static float GetDNBalanceParam() { return m_fDNBalanceParam; }
+    static void SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture);
+    static RwTexture *GetFxEnvTexture(RpMaterial *pMaterial);
+    static void SetFxEnvShininess(RpMaterial *pMaterial, float envShininess);
+    static float GetFxEnvShininess(RpMaterial *pMaterial);
+    static void SetFxEnvScale(RpMaterial *pMaterial, float envScaleX, float envScaleY);
+    static float GetFxEnvScaleX(RpMaterial *pMaterial);
+    static float GetFxEnvScaleY(RpMaterial *pMaterial);
+    static void SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY);
+    static float GetFxEnvTransSclX(RpMaterial *pMaterial);
+    static float GetFxEnvTransSclY(RpMaterial *pMaterial);
 };
 
 // 0x5D6830, in CustomBuildingDNPipeline.cpp's chunk: steps m_bCameraChange (& 0xF) and sets m_AtmDNWorkingIndex to its

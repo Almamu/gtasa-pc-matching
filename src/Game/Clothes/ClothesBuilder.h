@@ -3,13 +3,55 @@
 
 #include <rwcore.h>
 #include <rpworld.h>
+#include <rphanim.h>
+#include <rpskin.h>
+
+#include "../Core/dma.h"
 
 class CPedClothesDesc;
 
 class CClothesBuilder
 {
+    static const CPedClothesDesc *ms_pOldClothesState;
+    static bool ms_ratiosHaveChanged;
+    static bool ms_geometryHasChanged;
+    static bool ms_textureHasChanged;
+
 public:
+    static void LoadCdDirectory();
+    static void RequestGeometry(int32 index, uint32 key);
+    static int32 sub_5a4220(uint32 key);
+    static void PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool bCutscene);
+    static void ReleaseGeometry(int32 num);
+    static void StoreBoneArray(RpClump *pClump, int32 num);
+    static RpGeometry *BlendGeometry(RpClump *pClump, const char *pName1, const char *pName2, const char *pName3,
+                                     float r1, float r2, float r3);
+    static RpGeometry *BlendGeometry(RpClump *pClump, const char *pName1, const char *pName2, float r1, float r2);
+    static RpGeometry *CopyGeometry(RpClump *pClump, const char *pName1, const char *pName2);
+    static void ConstructGeometryArray(RpGeometry **ppGeometry, uint32 *pModelKeys, float normal, float fatness,
+                                       float strength);
+    static void ConstructGeometryAndSkinArrays(RpHAnimHierarchy *pBoneHier, RpGeometry **ppGeometry,
+                                               RwMatrixWeights **ppWeights, uint32 **ppIndices, uint32 numModels,
+                                               RpGeometry **pGeometrys, RpMaterial **pMaterials);
+    static void DestroySkinArrays(RwMatrixWeights *pWeights, uint32 *pBones);
+    static void BuildBoneIndexConversionTable(uint8 *pTable, RpHAnimHierarchy *pSkinHier, int32 index);
     static RwTexture *CopyTexture(RwTexture *pSrc);
+    static void PlaceTextureOnTopOfTexture(RwTexture *pDest, RwTexture *pSrc);
+    static void ReducePaletteSize(RwTexture *pTex, int32 size);
+    static void BlendTextures(RwTexture *pDest, RwTexture *pSrc, float r1, float r2, int32 numColours);
+    static void BlendTextures(RwTexture *pDest, RwTexture *pSrc, RwTexture *pSrc2, float r1, float r2, float r3,
+                              int32 numColours);
+    static void BlendTextures(RwTexture *pDest, RwTexture *pSrc, RwTexture *pSrc2, float r1, float r2, float r3,
+                              int32 numColours, RwTexture *pTattoos);
+    static void InitPaletteOctTree(int32 size);
+    static void ShutdownPaletteOctTree();
+    static void ReducePaletteOctTree(int32 size);
+    static void AddColour(RwRGBA *pRGBA);
+    static void FillPalette(RwRGBA *pRGBA);
+    static int32 FindNearestColour(RwRGBA *pRGBA);
+    static RwTexture *PutOnClothes(RwTexture *pDest, int32 txd, uint32 nextKey, int32 *pNextTxd);
+    static void ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTextureKeys, float normal, float fatness,
+                                  float strength);
     static RpClump *CreateSkinnedClump(RpClump *pBonesClump, RwTexDictionary *pTxd, CPedClothesDesc &clothesDesc,
                                        const CPedClothesDesc *pOldClothesDesc, bool bCutsceneVersion);
 };

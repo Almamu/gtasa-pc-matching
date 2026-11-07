@@ -7,7 +7,7 @@ extern ControlsManager:byte
 extern _ZN24CControllerConfigManager26MakeControllerActionsBlankEv:near
 extern _ZN8CFileMgr4ReadEiPci:near
 extern _ZN8CFileMgr4SeekEiii:near
-extern aThisFileIsNotV:byte
+extern TopLineEmptyFile:byte
 extern strncmp:near
 extern unk_b70d08:byte
 extern unk_b70d28:byte
@@ -37,7 +37,7 @@ push esi
 call near ptr _ZN8CFileMgr4ReadEiPci
 push 01Ah
 lea ecx, [esp + 024h]
-push offset aThisFileIsNotV
+push offset TopLineEmptyFile
 push ecx
 call near ptr strncmp
 add esp, 018h

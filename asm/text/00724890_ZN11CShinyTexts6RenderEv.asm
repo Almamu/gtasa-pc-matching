@@ -12,7 +12,7 @@ extern _Z10LittleTestv:near
 extern _Z15RwIm3DTransformP18RxObjSpace3DVertexjP11RwMatrixTagj:near
 extern _Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti:near
 extern _Z9RwIm3DEndv:near
-extern _texHandman:byte
+extern gpHandManTex:byte
 extern sub_7221c0:near
 extern unk_c4b94e:byte
 extern unk_c4b952:byte
@@ -107,17 +107,17 @@ movzx eax, byte ptr [esi - 2]
 dec eax
 mov byte ptr [esp + 012h], cl
 jne near ptr loc_724ab4
-mov ecx, dword ptr ds:[_texHandman]
+mov ecx, dword ptr ds:[gpHandManTex]
 cmp dword ptr [esp + 014h], ecx
 je short loc_72497a
 call near ptr sub_7221c0
-mov edx, dword ptr ds:[_texHandman]
+mov edx, dword ptr ds:[gpHandManTex]
 mov eax, dword ptr [edx]
 mov ecx, dword ptr ds:[_RwEngineInstance]
 push eax
 push 1
 call dword ptr [ecx + 020h]
-mov edx, dword ptr ds:[_texHandman]
+mov edx, dword ptr ds:[gpHandManTex]
 mov edi, dword ptr ds:[TempBufferVerticesStored]
 mov dword ptr [esp + 01Ch], edx
 mov edx, dword ptr ds:[TempBufferIndicesStored]

@@ -6,6 +6,8 @@
 #include "Task.h"
 
 class CEntity;
+class CPed;
+class CVehicle;
 
 class CTaskSimpleGunControl : public CTaskSimple
 {
@@ -84,4 +86,47 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x38 bytes
+class CTaskComplexKillPedOnFoot : public CTaskComplex
+{
+    uint8 _pad0c[0x38 - 0xc];
+public:
+    CTaskComplexKillPedOnFoot(CPed *, int32, uint32, uint32, uint32, int32);
+    virtual ~CTaskComplexKillPedOnFoot();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x20 bytes
+class CTaskComplexDestroyCar : public CTaskComplex
+{
+    uint8 _pad0c[0x20 - 0xc];
+public:
+    CTaskComplexDestroyCar(CVehicle *, uint32, uint32, uint32);
+    virtual ~CTaskComplexDestroyCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x44 bytes
+class CTaskSimpleGangDriveBy : public CTaskSimple
+{
+    uint8 _pad08[0x44 - 8];
+public:
+    CTaskSimpleGangDriveBy(CEntity *, const CVector *, float, int8, int8, bool);
+    virtual ~CTaskSimpleGangDriveBy();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
 };

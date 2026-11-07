@@ -185,6 +185,7 @@ public:
                                  bool bFarClip, CTimeCycleBox *pAlreadyFoundBox);
     static void SetConstantParametersForPostFX();
 
+    static uint16 GetWaterFogIntensityPercent() { return m_CurrentColours.m_nWaterFogAlpha; }
     static float GetAmbientRed();
     static float GetAmbientGreen();
     static float GetAmbientBlue();
@@ -200,9 +201,13 @@ public:
     // PC divides here, where Android returns m_fSunSize: the out-of-line copy before CCoronas' functions (6fa9f0)
     // multiplies by 0.1, and DoSunAndMoon's sizes are m_fSunSize times 2.7335 and 6
     static float GetSunSize() { return m_CurrentColours.m_fSunSize / 10.0f; }
+    static float GetLODMultiplier() { return m_CurrentColours.m_fLODMultiplier; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();
+    static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
+    static Int16 GetLightShadowStrength() { return m_CurrentColours.m_nLightShadowStrength; }
+    static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
 };

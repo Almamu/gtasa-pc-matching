@@ -59,6 +59,27 @@ public:
     virtual bool ProcessPed(CPed *pPed) { return false; }
 };
 
+// 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
+class CTaskComplexSequence : public CTaskComplex
+{
+    int m_iProgress;
+    CTask *m_tasks[8];
+    int m_iRepeatMode;
+    int m_iRepeatProgress;
+    bool m_bCanBeEmptied;
+    int m_iRefCount;
+public:
+    CTaskComplexSequence();
+    virtual ~CTaskComplexSequence();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    bool AddTask(CTask *pTask);
+};
+
 class CTaskSimpleDie
 {
 public:

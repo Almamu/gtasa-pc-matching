@@ -8,17 +8,45 @@
 class CPed;
 class CTaskSimpleSwim;
 
+// 0x34 bytes: the members aren't declared yet
+class CEventHandler
+{
+    uint8 _pad00[0x34];
+public:
+    int GetCurrentEventType() const;
+};
+
+// from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
+class CPedAcquaintanceScanner
+{
+    uint8 _pad00[0xc];
+    bool m_bActivatedEverywhere;  // 0x0c
+    bool m_bActivatedInVehicle;  // 0x0d
+    bool m_bActivatedDuringScriptCommands;  // 0x0e
+    uint8 _pad0f[0x1];
+public:
+    void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                            const bool bActivatedDuringScriptCommands)
+    {
+        m_bActivatedEverywhere = bActivatedEverywhere;
+        m_bActivatedInVehicle = bActivatedInVehicle;
+        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
+    }
+};
+
 class CPedIntelligence
 {
     CPed *m_pPed;
     CTaskManager m_taskManager;
-    uint8 _pad34[0x34];  // 0x34: m_eventHandler, not declared yet
+    CEventHandler m_eventHandler;  // 0x34
     CEventGroup m_eventGroup;
     uint8 _padB4[0xE0 - 0xB4];  // 0xB4: not declared yet
     class CEntity *m_nearbyVehicles[16];  // 0xE0: m_vehicleScanner's m_entities, and CVehicleScanner isn't declared yet
     uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
-    uint8 _pad170[0x274 - 0x170];  // 0x170: not declared yet
+    uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
+    CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
+    uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
@@ -50,6 +78,14 @@ public:
     }
     void SetPedDecisionMakerType(const int iType);
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
+    CTask *GetNonTempTaskEventResponse() const
+    {
+        CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
+        if (p == NULL)
+            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
+        return p;
+    }
+    CEvent *GetEventOfType(const int iEventType) const { return m_eventGroup.GetEventOfType(iEventType); }
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
@@ -61,6 +97,15 @@ public:
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
+    CTaskManager &GetTaskManager() { return m_taskManager; }
+    CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
+    int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
+    void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                                            const bool bActivatedDuringScriptCommands)
+    {
+        m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle,
+                                                 bActivatedDuringScriptCommands);
+    }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
