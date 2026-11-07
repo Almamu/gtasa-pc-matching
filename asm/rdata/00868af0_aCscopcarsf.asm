@@ -3162,7 +3162,7 @@ public unk_86db14
 public unk_86db18
 public unk_86db1c
 public unk_86db20
-public nTime
+public _ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 public unk_86db28
 public unk_86db2c
 public unk_86db3c
@@ -7679,7 +7679,7 @@ unk_86db1c:
 db 066h,066h,066h,040h
 unk_86db20:
 db 00h,00h,048h,042h
-nTime:
+_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE:
 db 020h,04Eh,00h,00h
 unk_86db28:
 db 020h,04Eh,00h,00h

@@ -20,6 +20,7 @@ name,label
 ??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z,_ZN24CTaskSimpleCarDriveTimedC2EP8CVehiclei
 ??0CTaskSimpleFight@@QAE@PAVCEntity@@HI@Z,_ZN16CTaskSimpleFightC2EP7CEntityij
 ??0CTaskSimpleFightingControl@@QAE@PAVCEntity@@MM@Z,_ZN26CTaskSimpleFightingControlC2EP7CEntityff
+??0CTaskSimpleGoToPoint@@QAE@HABVCVector@@M_N1@Z,_ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb
 ??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,_ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 ??0CTaskSimpleNone@@QAE@XZ,_ZN15CTaskSimpleNoneC2Ev
 ??0CTaskSimpleShakeFist@@QAE@XZ,CTaskSimpleShakeFist__ctor
@@ -235,12 +236,14 @@ name,label
 ?ProcessPed@CTaskSimpleThrowControl@@UAE_NPAVCPed@@@Z,_ZN23CTaskSimpleThrowControl10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleThrowProjectile10ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?ReleaseCoverPoint@CPed@@QAEXXZ,_ZN4CPed17ReleaseCoverPointEv
 ?RequirePistolWhip@CTaskSimpleUseGun@@SA_NPAVCPed@@PAVCEntity@@@Z,sub_61e200
 ?Reset@CTaskSimpleUseGun@@QAEXPAVCPed@@PAVCEntity@@VCVector@@CF@Z,sub_624dc0
 ?SetCurrentWeapon@CPed@@QAEXH@Z,_ZN4CPed16SetCurrentWeaponEi
 ?SetCurrentWeapon@CPed@@QAEXW4eWeaponType@@@Z,_ZN4CPed16SetCurrentWeaponE11eWeaponType
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetNewPlayerWeaponMode@CCamera@@QAEXFFF@Z,_ZN7CCamera22SetNewPlayerWeaponModeEsss
+?SetTaskDuckSecondary@CPedIntelligence@@QAEXG@Z,_ZN16CPedIntelligence20SetTaskDuckSecondaryEt
 ?StartAnim@CTaskSimpleBeHit@@AAEXPAVCPed@@@Z,_ZN16CTaskSimpleBeHit9StartAnimEP4CPed
 ?StartAnim@CTaskSimpleBeHitWhileMoving@@AAEXPAVCPed@@@Z,_sub_61FF40
 ?StartAnim@CTaskSimpleBeKickedOnGround@@AAEXPAVCPed@@@Z,_sub_61FD20
@@ -266,6 +269,7 @@ name,label
 ?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
+?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
@@ -275,6 +279,7 @@ __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_OFFSET,unk_86d630
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@3a83126f,unk_858cdc
 __real@3ca3d70a,unk_858b38
 __real@3cb851ec,unk_86d9c0
 __real@3ccccccd,unk_859038
@@ -294,6 +299,7 @@ __real@3f4ccccd,unk_858c98
 __real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
+__real@3fc00000,unk_858ce8
 __real@40490fdb,_Pi
 __real@40800000,unk_858b90
 __real@40c00000,unk_858b44
@@ -303,6 +309,8 @@ __real@42c80000,unk_858628
 __real@43c80000,unk_85a700
 __real@43fa0000,unk_858b58
 __real@447a0000,unk_858c4c
+__real@453b8000,unk_859a94
+__real@45fa0000,unk_859c38
 __real@4f800000,unk_858c54
 __real@bdcccccd,unk_858ef4
 __real@bf800000,fMinusOne

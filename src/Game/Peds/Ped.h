@@ -311,7 +311,7 @@ public:
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x2f];  // 0x755: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
-    uint8 _pad788[0x4];  // 0x788: not declared yet
+    class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
@@ -347,6 +347,7 @@ public:
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
     void ClearAimFlag();
+    void ReleaseCoverPoint();
     void GiveWeaponAtStartOfFight();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();

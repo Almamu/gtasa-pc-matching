@@ -12,7 +12,7 @@ extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_669090:near
 extern dummy_65EF30:near
-extern nTime:byte
+extern _ZN21CTaskSimpleStandStill18ms_iStandStillTimeE:byte
 extern sub_654720:near
 extern unk_86fc78:byte
 public sub_669090
@@ -79,7 +79,7 @@ mov dword ptr [esp + 01Ch], eax
 test eax, eax
 mov dword ptr [esp + 014h], 5
 je near ptr loc_66931e
-mov ecx, dword ptr ds:[nTime]
+mov ecx, dword ptr ds:[_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE]
 push 041000000h
 push 0
 push 0

@@ -64,6 +64,8 @@ public:
 
 class CTaskSimpleStandStill : public CTaskSimple
 {
+public:
+    static const int ms_iStandStillTime;
 protected:
     int m_iDuration;
     CTaskTimer m_timer;
