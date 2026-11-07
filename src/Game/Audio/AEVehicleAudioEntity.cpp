@@ -2863,13 +2863,13 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
     fSpeed =
         (pAutomobile->m_nSuspensionHydraulics - pAutomobile->m_nOldSuspensionHydraulics) / AE_MAX_MOVING_PART_SPEED;
 
-    fSpeedAbs = MAX(0.0f, MIN(1.0f, CMaths::Abs(fSpeed)));
+    fSpeedAbs = CMaths::Abs(fSpeed);
+    fSpeedAbs = MAX(0.0f, MIN(1.0f, fSpeedAbs));
 
     if (fSpeedAbs > m_fMovingPartSmoothedSpeed)
-        fSpeedAbs = MIN(fSpeedAbs, AE_MOVING_PART_INC + m_fMovingPartSmoothedSpeed);
+        m_fMovingPartSmoothedSpeed = MIN(fSpeedAbs, AE_MOVING_PART_INC + m_fMovingPartSmoothedSpeed);
     else
-        fSpeedAbs = MAX(fSpeedAbs, m_fMovingPartSmoothedSpeed - AE_MOVING_PART_DEC);
-    m_fMovingPartSmoothedSpeed = fSpeedAbs;
+        m_fMovingPartSmoothedSpeed = MAX(fSpeedAbs, m_fMovingPartSmoothedSpeed - AE_MOVING_PART_DEC);
 
     nModelIndex = vp.pVehicle->GetModelIndex();
     switch (nModelIndex)
@@ -2880,13 +2880,13 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
         if (fSpeed > 0.0)
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_UP_VOLUME;
             fFrequency = AE_MOVING_PART_PACKER_UP_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_UP_VOLUME;
         }
         else
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_DOWN_VOLUME;
             fFrequency = AE_MOVING_PART_PACKER_DOWN_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_DOWN_VOLUME;
         }
         break;
     case 486:  // dozer
@@ -2895,13 +2895,13 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
         if (fSpeed > 0.0)
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_UP_VOLUME;
             fFrequency = AE_MOVING_PART_DOZER_UP_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_UP_VOLUME;
         }
         else
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_DOWN_VOLUME;
             fFrequency = AE_MOVING_PART_DOZER_DOWN_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_DOWN_VOLUME;
         }
         break;
     case 406:  // dumper
@@ -2910,13 +2910,13 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
         if (fSpeed > 0.0)
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_UP_VOLUME;
             fFrequency = AE_MOVING_PART_DUMPER_UP_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_UP_VOLUME;
         }
         else
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_DOWN_VOLUME;
             fFrequency = AE_MOVING_PART_DUMPER_DOWN_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_DOWN_VOLUME;
         }
         break;
     case 592:  // andromada
@@ -2925,13 +2925,13 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
         if (fSpeed > 0.0)
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_UP_VOLUME;
             fFrequency = AE_MOVING_PART_ANDROM_UP_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_UP_VOLUME;
         }
         else
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_DOWN_VOLUME;
             fFrequency = AE_MOVING_PART_ANDROM_DOWN_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_DOWN_VOLUME;
         }
         break;
     case 530:  // forklift
@@ -2940,13 +2940,13 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         nSoundID = 2;  // SND_GENRL_FORKLIFT_D_FOR_LIFT
         if (fSpeed > 0.0)
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_FORKLIFT_UP_VOLUME;
             fFrequency = AE_MOVING_PART_FORKLIFT_UP_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_FORKLIFT_UP_VOLUME;
         }
         else
         {
-            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_FORKLIFT_DOWN_VOLUME;
             fFrequency = AE_MOVING_PART_FORKLIFT_DOWN_FREQ;
+            fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_FORKLIFT_DOWN_VOLUME;
         }
         break;
     default:
