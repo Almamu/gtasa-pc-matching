@@ -197,7 +197,32 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateFirstSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
+    CTask *CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
     bool AddTask(CTask *pTask);
+    void Flush();
+    void Register() { m_iRefCount++; }
+    void DeRegister()
+    {
+        m_iRefCount--;
+        if (0 == m_iRefCount && m_bCanBeEmptied)
+        {
+            m_bCanBeEmptied = false;
+            Flush();
+        }
+    }
+};
+
+class CTaskSequences
+{
+public:
+    enum
+    {
+        MAX_NUM_SEQUENCE_TASKS = 64,
+    };
+    static CTaskComplexSequence ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
+    static void CleanUpForShutdown();
+    static void Init();
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -758,6 +783,127 @@ public:
     void BlendOut(int32 slotID, int32 blendOutTime);
     bool8 IsSlotEmpty(int32 slotID);
     CTaskSimpleIKChain *GetTaskAtSlot(int32 slotID);
+};
+
+class CTaskComplexUseClosestFreeScriptedAttractor : public CTaskComplex
+{
+protected:
+    int m_iMoveState;
+public:
+    CTaskComplexUseClosestFreeScriptedAttractor(const bool);
+    virtual ~CTaskComplexUseClosestFreeScriptedAttractor();
+    virtual CTask *Clone() const { return new CTaskComplexUseClosestFreeScriptedAttractor(false); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    C2dEffect *ComputeClosestFreeScriptedEffect(const CPed &ped) const;
+};
+
+class CTaskComplexUseMobilePhone : public CTaskComplex
+{
+    int m_iDuration;  // 0xc
+    CTaskTimer m_timer;  // 0x10
+    bool m_bIsAborting;  // 0x1c
+    bool m_bQuit;  // 0x1d
+public:
+    CTaskComplexUseMobilePhone(const int);
+    virtual ~CTaskComplexUseMobilePhone();
+    virtual CTask *Clone() const { return new CTaskComplexUseMobilePhone(m_iDuration); }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void Stop(CPed *pPed);
+    void RemovePhoneModel(CPed *pPed);
+};
+
+class CTaskComplexUseGoggles : public CTaskComplex
+{
+public:
+    CTaskComplexUseGoggles();
+    virtual ~CTaskComplexUseGoggles();
+    virtual CTask *Clone() const { return new CTaskComplexUseGoggles(); }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_GOGGLES; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexInWater : public CTaskComplex
+{
+public:
+    CTaskComplexInWater();
+    virtual ~CTaskComplexInWater();
+    virtual CTask *Clone() const { return new CTaskComplexInWater(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_IN_WATER; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskSimpleSetCharDecisionMaker : public CTaskSimple
+{
+    int m_iDM;
+
+public:
+    CTaskSimpleSetCharDecisionMaker(const int iDM)
+        : m_iDM(iDM)
+    {
+    }
+    virtual ~CTaskSimpleSetCharDecisionMaker() {}
+    virtual CTask *Clone() const { return new CTaskSimpleSetCharDecisionMaker(m_iDM); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_CHAR_DECISION_MAKER; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskComplexUseSequence : public CTaskComplex
+{
+    int m_id;
+    int m_iProgress1;
+    int m_iProgress2;
+    int m_iRepeatProgress;
+public:
+    CTaskComplexUseSequence(const int id);
+    virtual ~CTaskComplexUseSequence();
+    virtual CTask *Clone() const
+    {
+        CTaskComplexUseSequence *p = new CTaskComplexUseSequence(m_id);
+        p->m_iProgress1 = m_iProgress1;
+        p->m_iProgress2 = m_iProgress2;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_SEQUENCE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    int GetProgress1() const { return m_iProgress1; }
+    int GetProgress2() const { return m_iProgress2; }
+    void SetProgress(const int iProgress1, const int iProgress2)
+    {
+        m_iProgress1 = iProgress1;
+        m_iProgress2 = iProgress2;
+    }
+};
+
+class CTaskSimpleWaitUntilAreaCodesMatch : public CTaskSimpleStandStill
+{
+protected:
+    CPed *m_pTargetPed;
+public:
+    CTaskSimpleWaitUntilAreaCodesMatch(CPed *);
+    virtual ~CTaskSimpleWaitUntilAreaCodesMatch();
+    virtual CTask *Clone() const { return new CTaskSimpleWaitUntilAreaCodesMatch(m_pTargetPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_WAIT_FOR_MATCHING_AREA_CODES; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        return iPriority == ABORT_PRIORITY_IMMEDIATE;
+    }
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 class CPedAttractor;

@@ -7,6 +7,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/AEPedWeaponAudioEntity.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
 #include "PedIK.h"
@@ -248,7 +249,8 @@ public:
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
-    uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
+    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity;  // 0x394
+    uint8 _pad43c[0x30];  // 0x43c: not declared yet
     CPedFlags m_nPedFlags;  // 0x46c
     CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
@@ -261,7 +263,13 @@ public:
     CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
     RpClump *m_pWeaponClump;  // 0x4f4
-    uint8 _pad4f8[0x14];  // 0x4f8: not declared yet
+    RwFrame *m_pWeaponFlashFrame;  // 0x4f8
+    RpClump *m_pGogglesClump;  // 0x4fc
+    bool *m_pbGogglesEffect;  // 0x500
+    int16 m_nGunFlashBlendAmount;  // 0x504
+    int16 m_nGunFlashBlendOutRate;  // 0x506
+    int16 m_nGunFlashBlendAmount2;  // 0x508
+    int16 m_nGunFlashBlendOutRate2;  // 0x50a
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
@@ -409,6 +417,9 @@ public:
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
+    void PutOnGoggles();
+    void AddWeaponModel(int32 weaponId);
+    void TakeOffGoggles();
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void CreateDeadPedMoney();
     void CreateDeadPedWeaponPickups();

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z:near
+extern _ZN34CTaskSimpleWaitUntilAreaCodesMatch10ProcessPedEP4CPed:near
 extern _ZNK12CTaskManager20FindActiveTaskByTypeEi:near
 public ?processPed@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@@Z
 public loc_6356e1
@@ -16,7 +16,7 @@ push edi
 mov edi, dword ptr [esp + 010h]
 push edi
 mov esi, ecx
-call near ptr ?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z
+call near ptr _ZN34CTaskSimpleWaitUntilAreaCodesMatch10ProcessPedEP4CPed
 mov bl, al
 test bl, bl
 je short loc_6356e1

@@ -35,6 +35,7 @@ public:
         }
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    const CVector &GetTarget() const { return m_vTarget; }
 };
 
 class CTaskSimpleGoToPoint : public CTaskSimpleGoTo
