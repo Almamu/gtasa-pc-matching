@@ -266,7 +266,11 @@ enum VehHandlingFlags
 
 enum VehModelFlags
 {
+    MF_IS_VAN = 1,
     MF_IS_BIG = 8,
+    MF_TANDEM_SEATING = 512,
+    MF_DOUBLE_REAR_WHEELS = 536870912,
+    MF_IS_HATCHBACK = -2147483648,
 };
 
 // Sizes and offsets checked against the PC code: 0xe0 bytes, the transmission at 0x2c, fCollisionDamageMultiplier at 0xc8.

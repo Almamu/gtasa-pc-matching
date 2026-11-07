@@ -178,7 +178,12 @@ public:
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
     uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
-    uint8 _pad578[0x18];  // 0x578: not declared yet
+    uint8 _pad578[0xc];  // 0x578: not declared yet
+    uint8 m_bLightOnFR : 1;  // 0x584
+    uint8 m_bLightOnFL : 1;
+    uint8 m_bLightOnRR : 1;
+    uint8 m_bLightOnRL : 1;
+    uint8 _pad585[0xb];  // 0x585: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet

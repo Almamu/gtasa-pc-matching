@@ -20,5 +20,7 @@ public:
         DUSK_CHEAT = 56,
         NOTWANTED_CHEAT = 65,
         RIOT_CHEAT = 69,
+        PINKCARS_CHEAT = 32,
+        BLACKCARS_CHEAT = 33,
     };
 };
