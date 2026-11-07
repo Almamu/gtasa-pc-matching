@@ -1,7 +1,6 @@
 name,label
 ??_C@_03EEMPGFMP@_nt?$AA@,a_nt
 ??_C@_03PMPGJOFE@_dy?$AA@,SubStr_
-?AtomicSetup@CCustomBuildingRenderer@@SAXPAURpAtomic@@@Z,_ZN23CCustomBuildingRenderer11AtomicSetupEP8RpAtomic
 ?IsCBPCPipelineAttached@CCustomBuildingRenderer@@SAHPAURpAtomic@@@Z,_ZN23CCustomBuildingRenderer22IsCBPCPipelineAttachedEP8RpAtomic
 ?IsCCPCPipelineAttached@CCarFXRenderer@@SAHPAURpAtomic@@@Z,_ZN14CCarFXRenderer22IsCCPCPipelineAttachedEP8RpAtomic
 ?RemoveAnimBlockRef@CAnimManager@@SAXH@Z,_ZN12CAnimManager18RemoveAnimBlockRefEi

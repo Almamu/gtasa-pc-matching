@@ -31,6 +31,7 @@ public:
     UInt8 ZonePopulationRace : 4;
 };
 
+// 0x20 bytes: CGangWars::AddKillToProvocation reads ZoneInfoIndex from NavigationZoneArray at that stride
 class CZone
 {
 public:

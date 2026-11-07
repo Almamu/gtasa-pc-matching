@@ -36,6 +36,7 @@ public:
     UInt8 nNoOfContactWheels;  // 0x960
     uint8 _pad961[0x27];  // 0x961: not declared yet
 
+    CAutomobile(int, UInt8, UInt8);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);

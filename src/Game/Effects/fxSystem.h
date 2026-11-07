@@ -1,22 +1,121 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <stddef.h>
 #include <rwcore.h>
 
+#include "fxList.h"
+#include "../Audio/AEFireAudioEntity.h"
 #include "../Core/dma.h"
+
+class FxPrimBP_c;
+class FxPrim_c;
+class FxPrtMult_c;
 
 typedef struct
 {
     char txt[32];
 } FxName32_t;
 
-class FxPrtMult_c;
-
-class FxSystem_c
+class FxPlane_c
 {
 public:
-    void GetCompositeMatrix(RwMatrix *compMat);
-    int32 GetPlayStatus();
+    RwV3d m_normal;
+    float m_dist;
+};
+
+// 0x14 bytes (FxManager_c::ShouldCreate's local, FxFrustumInfo_c's planes at 0x14)
+class FxSphere_c
+{
+public:
+    RwV3d m_center;
+    float m_radius;
+    int32 m_lastPlaneRejected;
+    FxSphere_c();
+    static void *operator new(size_t nSize, int32 allocMethod);
+    static void operator delete(void *pMem);
+    bool8 IsCollision(FxSphere_c *sphere);
+    float GetDistToPlane(FxPlane_c *plane);
+};
+
+class FxFrustumInfo_c
+{
+public:
+    FxSphere_c m_boundingSphere;
+    FxPlane_c m_planes[4];
+    int32 IsCollision(FxSphere_c *sphere);
+};
+
+// 0x24 bytes (FxManager_c::LoadFxSystemBP's operator new)
+class FxSystemBP_c : public ListItem_c
+{
+    // FxManager_c updates, renders and frees the blueprints; FxSystem_c reads its blueprint
+    friend class FxManager_c;
+    friend class FxSystem_c;
+
+    uint32 m_hashName;
+    float m_length;
+    float m_loopIntervalMin;
+    float m_loopIntervalMax;
+    uint16 m_cullDist_ui16;
+    int8 m_playMode;
+    int8 m_numFxPrimBPs;
+    FxPrimBP_c **m_fxPrimBPPtrs;
+    FxSphere_c *m_boundingSphere;
+public:
+    FxSystemBP_c();
+    ~FxSystemBP_c();
+    static void *operator new(size_t nSize);
+private:
+    bool8 Load(char *filename, int32 fileId, int32 version);
+    void Unload();
+    int32 Update(float deltaTime);
+    void Render(RwCamera *camPtr, float brightness, bool8 doHeatHaze);
+    bool8 FreePrtFromSystem(FxSystem_c *pFxSys);
+public:
+    FxSphere_c *GetBoundingSphere();
+    void SetBoundingSphere(RwV3d *center, float radius);
+};
+
+// 0x104 bytes (FxManager_c::CreateFxSystem's operator new). PC has no m_pEntity: m_offsetMat is at 0x10
+// (SetOffsetPos), m_playStatus at 0x50 (GetPlayStatus) and the flags at 0x62 (SetLocalParticles, SetMustCreatePrts)
+class FxSystem_c : public ListItem_c
+{
+    // FxManager_c creates, updates and destroys the systems
+    friend class FxManager_c;
+
+    FxSystemBP_c *m_bpPtr;
+    RwMatrix *m_parentMat;
+    RwMatrix m_offsetMat;
+    int8 m_playStatus;
+    int8 m_killStatus;
+    bool8 m_useConstTime;
+    float m_currTime;
+    float m_distToCam;
+    uint16 m_constTime_ui16;
+    uint16 m_rateMult_ui16;
+    uint16 m_timeMult_ui16;
+    bool8 m_allocatedParentMat : 1;
+    bool8 m_createLocal : 1;
+    bool8 m_useZTest : 1;
+    bool8 m_stopParticleCreation : 1;
+    bool8 m_prevCulled : 1;
+    bool8 m_mustCreatePrts : 1;
+    float m_loopInterval;
+    RwV3d m_velAdd;
+    FxSphere_c *m_boundingSphere;
+    FxPrim_c **m_fxPrimPtrs;
+    CAEFireAudioEntity m_FireAudioEntity;
+public:
+    FxSystem_c();
+    ~FxSystem_c();
     void AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
                      float lightMultLimit, bool8 createLocal);
+    void SetRateMult(float rateMult);
+    void GetCompositeMatrix(RwMatrix *compMat);
+    int32 GetPlayStatus();
+private:
+    bool8 Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat);
+    void Exit();
+    bool8 Update(RwCamera *camPtr, float deltaTime);
 };

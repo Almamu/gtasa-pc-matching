@@ -122,14 +122,11 @@ public:
         if (index < m_nFreeIndex)
             m_nFreeIndex = index;
     }
-    // The test is `index >= 0` around the rest, not an early return for `index < 0`: CCarGenerator::Process compares
-    // with -1 and shifts the slot unsigned (lsrs), which only this shape gives. One condition with `&&` and no local
-    // for the slot: the DWARF's GetAt has no locals, and the line table puts the whole test on one line (pool.h:357,
-    // the `&&` at column 17, m_aFlags at 20, the `==` at 41). With a `slot` local, ProcessCommands1800To1899 case
-    // 1891 (GetAt then GetIndex) tests `cmp #-1; ble` and reloads m_aFlags instead of hoisting it above the test
+    // No test of the index for being negative, which Android's has: CPools::GetVehicle and CCarGenerator::Process go
+    // straight to the flags
     T *GetAt(int32 index)
     {
-        if (index >= 0 && m_aFlags[index >> 8] == (index & 0xff))
+        if (m_aFlags[index >> 8] == (index & 0xff))
             return (T *)&m_aStorage[index >> 8];
         return NULL;
     }
@@ -143,10 +140,13 @@ public:
         for (m_nFreeIndex = 0; !GetIsFree(m_nFreeIndex); m_nFreeIndex++)
             ;
     }
+    // `+` where Android has `|`: every inlined copy of the vehicle pool's adds (`add eax, edx`), and CPools::GetVehicleRef
+    // matches with it. The out-of-line copy (424160) and CRemote's have the flags' address as [index + flags], which
+    // nothing here gives yet
     int32 GetIndex(T *pT)
     {
         int32 index = (StorageType *)pT - m_aStorage;
-        return (index << 8) | m_aFlags[index];
+        return (index << 8) + m_aFlags[index];
     }
     int32 GetJustIndex(T *pT)
     {
@@ -172,7 +172,11 @@ public:
         int32 index = (StorageType *)pPtr - m_aStorage;
         if (index < 0 || index >= m_nSize)
             return false;
-        return !GetIsFree(index);
+        // an if, where Android returns !GetIsFree(index): CPool<CBuilding>'s copy (404050) is shr al, 7; not al; and al, 1,
+        // which only this gives (the ! folds into (~flags) >> 7), and IsBuildingPointerValid's test is then a js on the flags
+        if (GetIsFree(index))
+            return false;
+        return true;
     }
     void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
 protected:

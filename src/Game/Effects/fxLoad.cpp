@@ -62,6 +62,22 @@ bool8 FxManager_c::LoadFxProject(char *filename)
     return true;
 }
 
+FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, int32 fileId)
+{
+    char lineBuff[256];
+    int32 version;
+
+    ReadLine(fileId, lineBuff, 256);
+    sscanf(lineBuff, "%d", &version);
+
+    FxSystemBP_c *fxSysBPPtr = new FxSystemBP_c;
+    fxSysBPPtr->Load(filename, fileId, version);
+
+    m_fxSystemBPList.AddItem(fxSysBPPtr);
+
+    return fxSysBPPtr;
+}
+
 bool8 FxEmitterBP_c::LoadTextures(FxName32_t *textureInfo, int32 version)
 {
     char maskName[64];

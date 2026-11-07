@@ -42,6 +42,11 @@ public:
     static float m_fShadowDisplacementX[16];
     static float m_fShadowDisplacementY[16];
 
+    static void Initialise(bool bLoadFromFile);
+    static void InitForRestart();
+    static void Shutdown();
+    static void Update();
+
     static float GetAmbientRed();
     static float GetAmbientGreen();
     static float GetAmbientBlue();

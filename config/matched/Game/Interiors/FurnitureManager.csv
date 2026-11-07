@@ -1,0 +1,11 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+590ee0,src/Game/Interiors/FurnitureManager.cpp,?GetFurniture@FurnitureSubGroup_c@@QAEPAVFurniture_c@@FE@Z,matching,240,90,,,,
+590fd0,src/Game/Interiors/FurnitureManager.cpp,?GetRandomId@FurnitureSubGroup_c@@QAEHE@Z,matching,208,90,,,,
+5910a0,src/Game/Interiors/FurnitureManager.cpp,?Init@FurnitureGroup_c@@QAEHXZ,matching,16,90,,,,
+5910b0,src/Game/Interiors/FurnitureManager.cpp,?Exit@FurnitureGroup_c@@QAEXXZ,matching,48,90,,,,
+5910e0,src/Game/Interiors/FurnitureManager.cpp,?AddSubGroup@FurnitureGroup_c@@QAEEHHHHHEEE@Z,matching,80,90,,,,
+591130,src/Game/Interiors/FurnitureManager.cpp,?GetFurniture@FurnitureGroup_c@@QAEPAVFurniture_c@@HFE@Z,matching,64,90,,,,
+591170,src/Game/Interiors/FurnitureManager.cpp,?GetRandomId@FurnitureGroup_c@@QAEHHE@Z,matching,48,90,,,,
+5911a0,src/Game/Interiors/FurnitureManager.cpp,?Exit@FurnitureManager_c@@QAEXXZ,matching,64,90,,,,
+5911e0,src/Game/Interiors/FurnitureManager.cpp,?GetFurniture@FurnitureManager_c@@QAEPAVFurniture_c@@HHFE@Z,matching,64,90,,,,
+591220,src/Game/Interiors/FurnitureManager.cpp,?GetRandomId@FurnitureManager_c@@QAEHHHE@Z,matching,64,90,,,,

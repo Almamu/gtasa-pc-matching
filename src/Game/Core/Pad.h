@@ -104,6 +104,8 @@ class CPad
 public:
     CControllerState NewState;  // 0x00
     CControllerState OldState;  // 0x30
+    uint8 _pad60[0xae];  // 0x60: not declared yet
+    UInt16 DisablePlayerControls;  // 0x10e
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
     static CKeyboardState TempKeyState;
@@ -124,9 +126,16 @@ public:
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
     Int16 GetCarGunFired();
+    static void Initialise();
+    static void UpdatePads();
+    void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
+    void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
+    void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
     bool8 GetLeftMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bLeftButton && !OldMouseControllerState.m_bLeftButton;
     }
+    // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
+    bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
 };

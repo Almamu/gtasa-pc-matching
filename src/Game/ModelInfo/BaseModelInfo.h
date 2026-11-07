@@ -77,12 +77,14 @@ public:
     }
     void SetColModel(CColModel *pColModel, bool bOwnColModel);
     void DeleteCollisionModel();
+    bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
+    int16 GetNumRefs() { return m_numRefs; }
     void AddRef();
     void RemoveRef();
     void SetTexDictionary(const char *pName);
@@ -90,6 +92,7 @@ public:
     void AddTexDictionaryRef();
     void RemoveTexDictionaryRef();
     RwObject *GetRwObject() { return m_pRwObject; }
+    int32 GetTexDictionary() { return m_txdIndex; }
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }

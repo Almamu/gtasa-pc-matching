@@ -13,8 +13,8 @@ extern _ZN6CTimer14m_FrameCounterE:byte
 extern _ZNK16CPedIntelligence11GetTaskSwimEv:near
 extern fOne:byte
 extern fZero:byte
-extern town1ShapeVertices:byte
-extern town2ShapeVertices:byte
+extern AreaLasVegas:byte
+extern AreaSanFran:byte
 extern unk_858f4c:byte
 public _ZN10CGameLogic43SetPlayerWantedLevelForForbiddenTerritoriesEb
 public loc_44178c
@@ -83,7 +83,7 @@ mov edx, dword ptr [eax + 4]
 mov eax, dword ptr [eax + 8]
 mov dword ptr [ecx + 4], edx
 push 0Ah
-push offset town1ShapeVertices
+push offset AreaLasVegas
 mov dword ptr [ecx + 8], eax
 call near ptr _ZN10CGameLogic21IsPointWithinLineAreaEP7CVectoriS0_
 add esp, 014h
@@ -121,7 +121,7 @@ mov ecx, dword ptr [eax + 4]
 mov eax, dword ptr [eax + 8]
 mov dword ptr [edx + 4], ecx
 push 9
-push offset town2ShapeVertices
+push offset AreaSanFran
 mov dword ptr [edx + 8], eax
 call near ptr _ZN10CGameLogic21IsPointWithinLineAreaEP7CVectoriS0_
 add esp, 014h

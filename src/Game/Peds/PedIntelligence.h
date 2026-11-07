@@ -14,8 +14,9 @@ class CPedIntelligence
     CTaskManager m_taskManager;
     uint8 _pad34[0x34];  // 0x34: m_eventHandler, not declared yet
     CEventGroup m_eventGroup;
-    uint8 _padB4[0x130 - 0xb4];  // 0xb4: not declared yet
+    uint8 _padB4[0x130 - 0xB4];  // 0xB4: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
+    uint8 _pad170[0x294 - 0x170];  // 0x170: not declared yet
 public:
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
@@ -38,6 +39,10 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    class CTask *GetTaskFighting() const;
+    CTask *FindTaskByType(Int32 Type) const;
+    CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
+    class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

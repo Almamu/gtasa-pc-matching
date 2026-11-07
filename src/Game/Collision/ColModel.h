@@ -3,20 +3,61 @@
 
 #include <stddef.h>
 #include "../Core/dma.h"
+#include "ColBox.h"
+#include "ColSphere.h"
 #include "../Maths/Vector.h"
+#include "CompressedFloat.h"
 
-class CColModel
+class CColBox;
+class CColLine;
+class CColSphere;
+class CColTriangle;
+class CColTrianglePlane;
+template <class T>
+class CLink;
+
+class CCollisionData
 {
-    // what new CColModel asks for: 0x30 bytes, starting with the bounding box
-    CVector m_vecMin;
-    char m_pad[0x24];
+public:
+    int16 m_nNoOfSpheres;  // 0x00
+    int16 m_nNoOfBoxes;  // 0x02
+    int16 m_nNoOfTriangles;  // 0x04
+    int8 m_nNoOfLines;  // 0x06
+    uint8 m_flags;  // 0x07
+    CColSphere *m_pSphereArray;  // 0x08
+    CColBox *m_pBoxArray;  // 0x0c
+    CColLine *m_pLineArray;  // 0x10
+    CollisionVector *m_pTriCompressedVectorArray;  // 0x14
+    CColTriangle *m_pTriangleArray;  // 0x18
+    CColTrianglePlane *m_pTrianglePlaneArray;  // 0x1c
+    CLink<CCollisionData *> *GetLinkPtr();
+};
+
+class CBoundingBox
+{
+    CBox m_boxBound;
+    CSphere m_sphereBound;
 
 public:
+    float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
+    const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+};
+
+class CColModel : public CBoundingBox
+{
+public:
+    // what new CColModel asks for: 0x30 bytes, starting with the bounding box
+    uint8 m_level;  // 0x28
+    uint8 m_hasCollisionVolumes : 1;  // 0x29
+    uint8 m_useSingleAlloc : 1;
+    uint8 m_deleteUncompressed : 1;
+    CCollisionData *m_pColData;  // 0x2c
+    CCollisionData *GetCollisionData() { return m_pColData; }
     CColModel();
     ~CColModel();
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     void MakeMultipleAlloc();
     void RemoveCollisionVolumes();
-    const CVector &GetBoundBoxMin() const { return m_vecMin; }
 };

@@ -1,6 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <rwcore.h>
 #include "Placeable.h"
 #include "dma.h"
 
@@ -8,13 +9,23 @@ struct RwCamera;
 class CEntity;
 class CVector;
 
+// One of the cutscene camera's splines: its number of points, then each point's floats (cutscenecamera.cpp)
 class CCamPathSplines
 {
 public:
     float *m_arr_PathData;
+    CCamPathSplines() { m_arr_PathData = NULL; }
+    ~CCamPathSplines() {}
 };
 
-// 0x238 bytes: Render2dStuff and RenderScene index Cams with that stride
+// SetZoomValueCamStringScript's ZoomVal: the DWARF's anonymous enum (camera.h:48)
+enum
+{
+    SCRIPT_ZOOM_ONE,
+    SCRIPT_ZOOM_TWO,
+    SCRIPT_ZOOM_THREE,
+};
+
 class CCam
 {
 public:
@@ -88,58 +99,81 @@ public:
         MODE_DW_PLANECAM3,
         MODE_AIMWEAPON_ATTACHED,
     };
-
-    uint8 _pad00[0xc];  // 0x00: not declared yet
+    uint8 _pad0[0xc];  // 0x00: not declared yet
     Int16 Mode;  // 0x0c
-    uint8 _pad0e[0x190 - 0xe];  // 0x0e: not declared yet
+    uint8 _pad0e[0x2];  // 0x0e: not declared yet
+    UInt32 m_uiFinishTime;  // 0x10
+    uint8 _pad14[0x7c];  // 0x14: not declared yet
+    float m_fTimeElapsedFloat;  // 0x90
+    uint8 _pad94[0x20];  // 0x94: not declared yet
+    float FOV;  // 0xb4
+    uint8 _padb8[0x90];  // 0xb8: not declared yet
+    CVector m_cvecTargetCoorsForFudgeInter;  // 0x148
+    uint8 _pad154[0x3c];  // 0x154: not declared yet
     CVector Front;  // 0x190
-    uint8 _pad19c[0x238 - 0x19c];  // 0x19c: not declared yet
+    CVector Source;  // 0x19c
+    CVector SourceBeforeLookBehind;  // 0x1a8
+    CVector Up;  // 0x1b4
+    uint8 _pad1c0[0x78];  // 0x1c0: not declared yet (0x238 bytes, CCamera::Cams' stride)
+
+    void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
 
 class CCamera : public CPlaceable
 {
 public:
-    uint8 _pad18[0x3d - 0x18];  // 0x18: not declared yet
-    bool8 m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0x55 - 0x3e];  // 0x3e: not declared yet
-    bool8 m_FadeTargetIsSplashScreen;  // 0x55
-    uint8 _pad56[0x59 - 0x56];  // 0x56: not declared yet
+    uint8 _pad18[0x5];  // 0x18: not declared yet
+    bool m_bcutsceneFinished;  // 0x1d
+    uint8 _pad1e[0x15];  // 0x1e: not declared yet
+    bool8 m_bStartingSpline;  // 0x33
+    uint8 _pad34[0x9];  // 0x34: not declared yet
+    bool m_WideScreenOn;  // 0x3d
+    uint8 _pad3e[0x13];  // 0x3e: not declared yet
+    bool m_bFading;  // 0x51
+    uint8 _pad52[0x7];  // 0x52: not declared yet
     UInt8 ActiveCam;  // 0x59
-    uint8 _pad5a[0x90 - 0x5a];  // 0x5a: not declared yet
-    int32 m_BlurType;  // 0x90
-    uint8 _pad94[0xf0 - 0x94];  // 0x94: not declared yet
+    uint8 _pad5a[0x8a];  // 0x5a: not declared yet
+    float DistanceToWater;  // 0xe4
+    float HeightOfNearestWater;  // 0xe8
+    uint8 _padec[0x4];  // 0xec: not declared yet
     float LODDistMultiplier;  // 0xf0
-    uint8 _padf4[0x144 - 0xf4];  // 0xf4: not declared yet
-    float m_ScreenReductionPercentage;  // 0x144
-    uint8 _pad148[0x174 - 0x148];  // 0x148: not declared yet
+    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 455), TakeControl's CamSwitchStyle
+    enum
+    {
+        TRANS_NONE,
+        TRANS_INTERPOLATION,
+        TRANS_JUMP_CUT,
+    };
+    float GenerationDistMultiplier;  // 0xf4
+    uint8 _padf8[0x48];  // 0xf8: not declared yet
+    float m_fPositionAlongSpline;  // 0x140
+    uint8 _pad144[0x30];  // 0x144: not declared yet
     CCam Cams[3];  // 0x174
-    uint8 _pad81c[0x884 - 0x81c];  // 0x81c: not declared yet
+    uint8 _pad81c[0x68];  // 0x81c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xc4];  // 0x890: not declared yet
     RwCamera *m_pRwCamera;  // 0x954
     uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
-    uint8 _pad970[0x974 - 0x970];  // 0x970: not declared yet
+    uint8 _pad970[0x4];  // 0x970: not declared yet
     CMatrix m_cameraMatrix;  // 0x974
-    CMatrix m_cameraMatrixOld;  // 0x9bc
-    CMatrix m_viewMatrix;  // 0xa04
     CMatrix &GetMatrix() { return m_cameraMatrix; }
+    operator RwCamera *() { return m_pRwCamera; }
+    CVector *GetGameCamPosition();
+    void Init();
+    void Process();
+    void ProcessFade();
+    void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
+    void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
+    void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
     void RestoreWithJumpCut();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
-    void DrawBordersForWideScreen();
-    void Fade(float fDuration, Int16 Direction);
-    Int32 GetFadeStage();
-    void Init();
-    void Process();
-    void ProcessFade();
-    void ProcessMusicFade();
-    void RenderMotionBlur();
-    void SetFadeColour(UInt8 r, UInt8 g, UInt8 b);
-    void SetMotionBlurAlpha(Int32 Alpha);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    bool IsSphereVisible(const CVector &Centre, float Radius);
+    void SetZoomValueCamStringScript(Int16 ZoomVal);
 };
 
 extern CCamera TheCamera;

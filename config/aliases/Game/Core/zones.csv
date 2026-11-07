@@ -1,7 +1,7 @@
 name,label
 ??_C@_06GEIMIIFO@THEMAP?$AA@,aThemap
 ??_C@_07OBKAIMOL@SAN_AND?$AA@,globalZoneName
-?CanPlayerStartAGangWarHere@CGangWars@@SA_NPAVCZoneInfo@@@Z,_ZN9CGangWars26CanPlayerStartAGangWarHereEP9CZoneInfo
+?CanPlayerStartAGangWarHere@CGangWars@@SAEPAVCZoneInfo@@@Z,_ZN9CGangWars26CanPlayerStartAGangWarHereEP9CZoneInfo
 ?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
 ?Get@CText@@QAEPAGPBD@Z,_ZN5CText3GetEPKc
 ?MapZoneArray@CTheZones@@2PAVCZone@@A,_ZN9CTheZones12MapZoneArrayE

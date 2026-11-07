@@ -13,6 +13,7 @@ class CAEPedSpeechAudioEntity
 {
 public:
     uint8 _pad04[0xfc];  // 0x04: CAEAudioEntity's members and its own, not declared yet
+    static void ReleasePlayerConversation();
     Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability,
                       Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0

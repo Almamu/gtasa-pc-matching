@@ -21,6 +21,7 @@ public:
     virtual uint8 GetModelType() { return MI_TYPE_ATOMIC; }
     virtual int32 GetRwModelType() { return rpATOMIC; }
     virtual void SetAtomic(RpAtomic *pAtomic);
+    RpAtomic *GetAtomic() { return (RpAtomic *)m_pRwObject; }
     RpAtomic *GetAtomicFromDistance(float dist);
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
     uint32 GetIsUpgrade() const { return (m_flags & MI_IS_UPGRADE) != 0; }

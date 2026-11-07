@@ -1,0 +1,17 @@
+name,label
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
+?AddMessage@CMessages@@SAXPAGIG_N@Z,_ZN9CMessages10AddMessageEPKcPtjtb
+?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAURpClump@@W4AssocGroupId@@W4AnimationId@@M@Z,_ZN12CAnimManager14BlendAnimationEP7RpClump12AssocGroupId11AnimationIdf
+?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
+?MI_PHONEBOOTH1@@3GA,MI_PHONEBOOTH1
+?SetPedState@CPed@@QAEXW4ePedState@@@Z,_ZN4CPed11SetPedStateE9ePedState
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_pBuildingPool@CPools@@2PAV?$CPool@VCBuilding@@V1@@@A,_ZN6CPools16ms_pBuildingPoolE
+__local_src_Game_Control_phones__PhoneEnableControlsTimer,unk_977bc8
+__local_src_Game_Control_phones__bDisplayingPhoneMessage,unk_977bc4
+__local_src_Game_Control_phones__bPickingUpPhone,unk_977bbc
+__local_src_Game_Control_phones__pCallBackPed,unk_977bb8
+__local_src_Game_Control_phones__pPhoneDisplayingMessages,unk_977bc0
+__real@3f000000,unk_858b8c
+?gPhoneInfo@@3VCPhoneInfo@@A,unk_977be0
