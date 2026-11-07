@@ -173,6 +173,7 @@ public:
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }

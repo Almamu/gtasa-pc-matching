@@ -68,6 +68,19 @@ enum eVehicleType
     VEHICLE_TYPE_TRAILER,
 };
 
+enum eFlightModel
+{
+    FLIGHTMODEL_DODO,
+    FLIGHTMODEL_RCPLANE,
+    FLIGHTMODEL_RCHELI,
+    FLIGHTMODEL_PLANE,
+    FLIGHTMODEL_PLANE_LOWPOWER,
+    FLIGHTMODEL_PLANE_GLIDER,
+    FLIGHTMODEL_HELI,
+    FLIGHTMODEL_HELI2,
+    FLIGHTMODEL_AUTOGYRO,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -152,7 +165,9 @@ public:
     int8 m_comp1;  // 0x438
     int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
-    uint8 _pad458[0x8];  // 0x458: not declared yet
+    uint8 _pad458[0x4];  // 0x458: not declared yet
+    UInt16 CarAlarmState;  // 0x45c
+    uint8 _pad45e[0x2];  // 0x45e: not declared yet
     CPed *pDriver;  // 0x460
     CPed *pPassengers[8];  // 0x464
     uint8 m_nNumPassengers;  // 0x484
@@ -184,11 +199,16 @@ public:
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
     uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
-    uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
+    uint8 _pad4d4[0x40];  // 0x4d4: not declared yet
+    UInt32 m_cHorn;  // 0x514
+    UInt8 m_nHornPattern;  // 0x518
+    UInt8 m_NoHornCount;  // 0x519
+    uint8 _pad51a[0x5a];  // 0x51a: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0xc];  // 0x580: not declared yet
+    uint8 _pad580[0x8];  // 0x580: not declared yet
+    RwTexture *pCustomPlateTexture;  // 0x588
     float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
@@ -319,4 +339,11 @@ public:
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
     void ProcessWeapons();
     void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
+    bool IsAlarmActivated() const
+    {
+        return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
+    }
+    void SetComponentVisibility(RwFrame *pFrame, uint32 flag);
+    void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
+                       float fThrottleControl);
 };

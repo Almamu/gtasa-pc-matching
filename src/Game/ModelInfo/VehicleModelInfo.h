@@ -50,7 +50,10 @@ public:
         UpgradePosnDesc m_upgrades[18];
     };
 
-    uint8 _pad20[0x3c - sizeof(CBaseModelInfo)];  // not declared yet
+    uint8 _pad20[0x24 - sizeof(CBaseModelInfo)];  // not declared yet
+    RpMaterial *pCustomPlateMaterial;  // 0x24
+    RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
+    uint8 _pad28[0x3c - 0x28];  // not declared yet
     int32 m_vehicleType;  // 0x3c
     float GetSteerAngle() { return m_steerAngle; }
     float m_wheelScale;  // 0x40
@@ -86,6 +89,7 @@ public:
         return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
+    float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);

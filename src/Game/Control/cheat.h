@@ -16,6 +16,7 @@ public:
         FASTWEATHER_CHEAT = 11,
         TRAFFICLIGHTS_CHEAT = 30,
         GANGLAND_CHEAT = 43,
+        FLYINGCARS_CHEAT = 48,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
         SCUBA_CHEAT = 62,
