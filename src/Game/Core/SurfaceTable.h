@@ -3,8 +3,15 @@
 
 #include "dma.h"
 
-// Android has SurfaceInfos_c and IsAudioMetal, where this binary's labels have these names
-class CSurfaceData
+// This binary's labels split Android's SurfaceInfos_c in two: this name for what the rest of the game asks of it, and
+// CSurfaceData, with IsAudioMetal's other names, for what the audio does
+class SurfaceInfos_c
+{
+public:
+    uint32 GetSurfaceIdFromName(char *pName);
+};
+
+class CSurfaceData : public SurfaceInfos_c
 {
 public:
     bool8 isAudConcrete(uint32 surfaceId);

@@ -11,7 +11,7 @@ extern unk_a91404:byte
 extern unk_a9140a:byte
 extern unk_a91410:byte
 extern unk_c71981:byte
-public _ZN5CFont16GetCharacterSizeEt
+public _ZN5CFont26GetCharacterSizeFromScriptEh
 public loc_719682
 public loc_7196c2
 public loc_7196ca
@@ -20,7 +20,7 @@ public loc_7196e5
 public loc_7196ec
 public loc_719722
 .text segment byte public use32 'CODE'
-_ZN5CFont16GetCharacterSizeEt:
+_ZN5CFont26GetCharacterSizeFromScriptEh:
 mov dl, byte ptr [esp + 4]
 sub esp, 8
 cmp dl, 03Fh

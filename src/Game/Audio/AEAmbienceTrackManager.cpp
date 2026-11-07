@@ -1,0 +1,606 @@
+#include "AEAmbienceTrackManager.h"
+#include "AEAudioEnvironment.h"
+#include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AudioEngine.h"
+#include "audiozones.h"
+#include "../Control/gamelogic.h"
+#include "../Core/Camera.h"
+#include "../Core/Game.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../FrontEnd/Frontend.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Vector.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
+
+enum AudioTracks
+{
+    AUDIO_TRACK_AMBIENCE_7_11 = 0x87,
+    AUDIO_TRACK_AMBIENCE_ABATTOIR,
+    AUDIO_TRACK_AMBIENCE_AMMUNATION,
+    AUDIO_TRACK_AMBIENCE_AREA69,
+    AUDIO_TRACK_AMBIENCE_AWARDCEREMONY,
+    AUDIO_TRACK_AMBIENCE_BEACHPARTY,
+    AUDIO_TRACK_AMBIENCE_BEE,
+    AUDIO_TRACK_AMBIENCE_BIKE_AWARD,
+    AUDIO_TRACK_AMBIENCE_BISTRO,
+    AUDIO_TRACK_AMBIENCE_BISTRO2,
+    AUDIO_TRACK_AMBIENCE_BOAT_AWARD,
+    AUDIO_TRACK_AMBIENCE_CASINO,
+    AUDIO_TRACK_AMBIENCE_CLUB,
+    AUDIO_TRACK_AMBIENCE_DAMGENERATORSINTERIOR,
+    AUDIO_TRACK_AMBIENCE_DRIVING_AWARD,
+    AUDIO_TRACK_AMBIENCE_DUALITY,
+    AUDIO_TRACK_AMBIENCE_ELECTRICAL_STORE,
+    AUDIO_TRACK_AMBIENCE_FASTFOOD,
+    AUDIO_TRACK_AMBIENCE_GOGO,
+    AUDIO_TRACK_AMBIENCE_HOUSE,
+    AUDIO_TRACK_AMBIENCE_JETINT,
+    AUDIO_TRACK_AMBIENCE_JETINT_CARGO,
+    AUDIO_TRACK_AMBIENCE_LOUD,
+    AUDIO_TRACK_AMBIENCE_OFFICE,
+    AUDIO_TRACK_AMBIENCE_OFFTRACKBETTING,
+    AUDIO_TRACK_AMBIENCE_OTB_GAME,
+    AUDIO_TRACK_AMBIENCE_PLANE_AWARD,
+    AUDIO_TRACK_AMBIENCE_PLEASUREDOMES,
+    AUDIO_TRACK_AMBIENCE_POLICE_STATION,
+    AUDIO_TRACK_AMBIENCE_RADIOROOM,
+    AUDIO_TRACK_AMBIENCE_REFINERY,
+    AUDIO_TRACK_AMBIENCE_RIOT,
+    AUDIO_TRACK_AMBIENCE_SANDSTORM,
+    AUDIO_TRACK_AMBIENCE_SHIPDECK,
+    AUDIO_TRACK_AMBIENCE_STADIUM,
+    AUDIO_TRACK_AMBIENCE_STRIP_CLUB,
+    AUDIO_TRACK_AMBIENCE_STRIP_CLUB2,
+    AUDIO_TRACK_AMBIENCE_TEMPEST,
+    AUDIO_TRACK_AMBIENCE_WAREHOUSE,
+    AUDIO_TRACK_AMBIENCE_WATER,
+};
+
+enum eRadioStations
+{
+    RS_POLICE_BAND,
+    RS_CLASSIC_HIP_HOP,
+    RS_COUNTRY,
+    RS_CLASSIC_ROCK,
+    RS_DISCO_FUNK_SOUL,
+    RS_HOUSE_CLASSICS,
+    RS_MODERN_HIP_HOP,
+    RS_MODERN_ROCK,
+    RS_NEW_JACK_SWING,
+    RS_REGGAE,
+    RS_RARE_GROOVE,
+    RS_TALK,
+};
+
+enum
+{
+    BASS_NORMAL,
+    BASS_BOOST,
+    BASS_CUT,
+};
+
+enum eAmbienceStreams
+{
+    AMBIENCE_STREAM,
+};
+
+void CAEAmbienceTrackManager::Service(int TrackPlayTime)
+{
+    int PlayTime, StreamIndex;
+
+    if (!AudioEngine.IsCutsceneTrackActive() && !CTimer::m_UserPause && !CTimer::m_CodePause &&
+        !FrontEndMenuManager.m_MainMenu)
+        UpdateAmbienceTrackAndVolume();
+
+    switch (m_nAmbienceStatus)
+    {
+    case AMBIENCE_STARTING:
+        if (m_bStartAmbienceAtBeginning)
+            PlayTime = 0;
+        else if (m_nPreviousAmbiencePlayTimeMs >= 0)
+        {
+            PlayTime = m_nPreviousAmbiencePlayTimeMs;
+            if (m_nPreviousAmbienceStopTimeMs > 0)
+                PlayTime += CTimer::GetTimeInMilliseconds() - m_nPreviousAmbienceStopTimeMs;
+            PlayTime = MAX(PlayTime, m_nPreviousAmbiencePlayTimeMs + 7000);
+        }
+        else
+        {
+            PlayTime = CAEAudioUtility::GetRandomNumberInRange(0, 600000);
+        }
+        AEAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, PlayTime, m_RequestedSettings.TrackFlags, false,
+                                  false);
+        m_nAmbienceStatus = AMBIENCE_WAITING_TO_PLAY;
+        break;
+    case AMBIENCE_WAITING_TO_PLAY:
+        if (TrackPlayTime == -2)
+            m_nAmbienceStatus = AMBIENCE_READY_TO_PLAY;
+        break;
+    case AMBIENCE_READY_TO_PLAY:
+        StartTrackPlayback();
+        m_nAmbienceStatus = AMBIENCE_PLAYING;
+        break;
+    case AMBIENCE_PLAYING:
+        CheckForPause();
+        AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, AMBIENCE_STREAM, m_fAmbienceVolume, false);
+        break;
+    case AMBIENCE_STOPPING:
+        if (m_RequestedSettings.TrackID == m_nSpecialMissionAmbienceTrackID)
+        {
+            m_nPreviousAmbiencePlayTimeMs = -1;
+            m_nPreviousAmbienceStopTimeMs = 0;
+        }
+        else
+        {
+            m_nPreviousAmbiencePlayTimeMs = TrackPlayTime;
+            m_nPreviousAmbienceStopTimeMs = CTimer::GetTimeInMilliseconds();
+        }
+        m_fAmbienceVolume = -100.0f;
+        AEAudioHardware.StopTrack();
+        m_nAmbienceStatus = AMBIENCE_WAITING_TO_STOP;
+        break;
+    case AMBIENCE_STOPPING_SILENCED:
+        AEAudioHardware.StopSound(m_nHardwareClientHandle, AMBIENCE_STREAM);
+        m_nAmbienceStatus = AMBIENCE_STOPPING_CHANNELS_STOPPED;
+        break;
+    case AMBIENCE_STOPPING_CHANNELS_STOPPED:
+        AEAudioHardware.StopTrack();
+        m_nAmbienceStatus = AMBIENCE_WAITING_TO_STOP;
+        break;
+    case AMBIENCE_WAITING_TO_STOP:
+        if (TrackPlayTime == -6)
+            m_nAmbienceStatus = AMBIENCE_STOPPED;
+        else if (TrackPlayTime == -7 || TrackPlayTime == -2)
+            AEAudioHardware.StopTrack();
+        break;
+    }
+}
+
+void CAEAmbienceTrackManager::StopAmbienceTrack()
+{
+    if (m_nAmbienceStatus == AMBIENCE_STARTING || m_nAmbienceStatus == AMBIENCE_WAITING_TO_PLAY ||
+        m_nAmbienceStatus == AMBIENCE_READY_TO_PLAY || m_nAmbienceStatus == AMBIENCE_PLAYING)
+        m_nAmbienceStatus = AMBIENCE_STOPPING;
+
+    m_bOverrideRadio = false;
+    m_bLastAmbienceOverrodeRadio = false;
+    m_bStartAmbienceAtBeginning = false;
+}
+
+Bool8 CAEAmbienceTrackManager::IsAmbienceTrackActive()
+{
+    if (m_nAmbienceStatus == AMBIENCE_STOPPED)
+        return false;
+    return true;
+}
+
+Int8 CAEAmbienceTrackManager::GetAmbienceTrackStatus()
+{
+    Int8 TrackStatus;
+
+    switch (m_nAmbienceStatus)
+    {
+    case AMBIENCE_STARTING:
+    case AMBIENCE_WAITING_TO_PLAY:
+        TrackStatus = AMBIENCE_TRACK_LOADING;
+        break;
+    case AMBIENCE_READY_TO_PLAY:
+        TrackStatus = AMBIENCE_TRACK_LOADED;
+        break;
+    case AMBIENCE_PLAYING:
+        TrackStatus = AMBIENCE_TRACK_PLAYING;
+        break;
+    case AMBIENCE_STOPPING:
+    case AMBIENCE_STOPPING_SILENCED:
+    case AMBIENCE_STOPPING_CHANNELS_STOPPED:
+    case AMBIENCE_WAITING_TO_STOP:
+        TrackStatus = AMBIENCE_TRACK_STOPPING;
+        break;
+    default:
+        TrackStatus = AMBIENCE_TRACK_STOPPED;
+        break;
+    }
+
+    return TrackStatus;
+}
+
+Bool8 CAEAmbienceTrackManager::IsAmbienceRadioActive()
+{
+    if (m_nAmbienceRadioStation < 0)
+        return false;
+    return true;
+}
+
+void CAEAmbienceTrackManager::PlaySpecialMissionAmbienceTrack(int TrackID)
+{
+    m_nSpecialMissionAmbienceTrackID = TrackID;
+}
+
+void CAEAmbienceTrackManager::StopSpecialMissionAmbienceTrack()
+{
+    StopAmbienceTrack();
+
+    m_nSpecialMissionAmbienceTrackID = -1;
+    m_bOverrideRadio = false;
+    m_bLastAmbienceOverrodeRadio = false;
+    m_nPreviousAmbiencePlayTimeMs = -1;
+    m_nPreviousAmbienceStopTimeMs = 0;
+    m_bStartAmbienceAtBeginning = false;
+    m_nAmbienceRadioStation = -1;
+}
+
+void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
+{
+    Bool8 bFadeOut = false;
+    Int8 AmbienceRadioStationLastFrame;
+    Int16 AudioZoneSound = -1;
+    int NewAmbienceTrackID = -1;
+    float fMaxAudioZoneVolume = -6.0f;
+    CVector vAudioZoneCentre, vRelativePosition;
+
+    m_bOverrideRadio = false;
+    m_bStartAmbienceAtBeginning = false;
+    AmbienceRadioStationLastFrame = m_nAmbienceRadioStation;
+    m_nAmbienceRadioStation = -1;
+
+    if (m_nSpecialMissionAmbienceTrackID >= 0)
+    {
+        NewAmbienceTrackID = m_nSpecialMissionAmbienceTrackID;
+        m_bStartAmbienceAtBeginning = true;
+        m_bOverrideRadio = true;
+    }
+    else if (CWeather::Sandstorm > 0.0f)
+    {
+        if (CGame::currArea == 0 && !CCullZones::PlayerNoRain() && !CCullZones::CamNoRain())
+        {
+            NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_SANDSTORM;
+            fMaxAudioZoneVolume = -6.0f + (20.0f * CMaths::Log10(CWeather::Sandstorm));
+        }
+        bFadeOut = true;
+    }
+
+    if (NewAmbienceTrackID == -1)
+    {
+        if (CAudioZones::m_NumActiveSpheres > 0)
+        {
+            AudioZoneSound = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Sound;
+            vAudioZoneCentre = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Coors;
+        }
+        else if (CAudioZones::m_NumActiveBoxes > 0)
+        {
+            AudioZoneSound = CAudioZones::m_aBoxes[CAudioZones::m_aActiveBoxes[0]].m_Sound;
+        }
+
+        if (AudioZoneSound >= 0)
+        {
+            switch (AudioZoneSound)
+            {
+            case 20:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_ABATTOIR;
+                break;
+            case 36:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_JETINT;
+                break;
+            case 41:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_STADIUM;
+                m_bOverrideRadio = true;
+                break;
+            case 28:
+            case 29:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_CLUB;
+                break;
+            case 19:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_AREA69;
+                break;
+            case 5:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_BEACHPARTY;
+                CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vAudioZoneCentre);
+                fMaxAudioZoneVolume =
+                    -6.0f + CAEAudioEnvironment::GetDistanceAttenuation(vRelativePosition.Magnitude() / 5.0f);
+                break;
+            case 13:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_LOUD;
+                CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vAudioZoneCentre);
+                fMaxAudioZoneVolume =
+                    -6.0f + CAEAudioEnvironment::GetDistanceAttenuation(vRelativePosition.Magnitude() / 5.0f);
+                m_bOverrideRadio = true;
+                break;
+            case 8:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_REFINERY;
+                break;
+            case 12:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_SHIPDECK;
+                break;
+            case 15:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_RADIOROOM;
+                break;
+            case 10:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_AWARDCEREMONY;
+                CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vAudioZoneCentre);
+                fMaxAudioZoneVolume =
+                    -6.0f + CAEAudioEnvironment::GetDistanceAttenuation(vRelativePosition.Magnitude() / 5.0f);
+                break;
+            case 4:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_BISTRO;
+                if (TheCamera.GetPosition().z > 1372.0f)
+                    fMaxAudioZoneVolume = -6.0f;
+                else
+                    fMaxAudioZoneVolume = -6.0f - ((1372.0f - TheCamera.GetPosition().z) * 9.0f);
+                break;
+            case 37:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_BISTRO2;
+                m_bStartAmbienceAtBeginning = true;
+                break;
+            case 17:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_CASINO;
+                break;
+            case 23:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_DAMGENERATORSINTERIOR;
+                break;
+            case 44:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_FASTFOOD;
+                break;
+            case 26:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_HOUSE;
+                break;
+            case 51:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_JETINT_CARGO;
+                break;
+            case 25:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_OFFICE;
+                break;
+            case 24:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_OFFTRACKBETTING;
+                break;
+            case 50:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_WAREHOUSE;
+                break;
+            case 34:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_PLEASUREDOMES;
+                break;
+            case 66:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_STRIP_CLUB;
+                break;
+            case 67:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_STRIP_CLUB2;
+                break;
+            case 21:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_7_11;
+                break;
+            case 48:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_AMMUNATION;
+                break;
+            case 64:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_ELECTRICAL_STORE;
+                break;
+            case 39:
+                NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_POLICE_STATION;
+                break;
+            case 52:
+                m_nAmbienceRadioStation = RS_CLASSIC_HIP_HOP;
+                break;
+            case 53:
+                m_nAmbienceRadioStation = RS_COUNTRY;
+                break;
+            case 54:
+                m_nAmbienceRadioStation = RS_CLASSIC_ROCK;
+                break;
+            case 55:
+                m_nAmbienceRadioStation = RS_DISCO_FUNK_SOUL;
+                break;
+            case 56:
+                m_nAmbienceRadioStation = RS_HOUSE_CLASSICS;
+                break;
+            case 57:
+                m_nAmbienceRadioStation = RS_MODERN_HIP_HOP;
+                break;
+            case 58:
+                m_nAmbienceRadioStation = RS_MODERN_ROCK;
+                break;
+            case 59:
+                m_nAmbienceRadioStation = RS_NEW_JACK_SWING;
+                break;
+            case 60:
+                m_nAmbienceRadioStation = RS_REGGAE;
+                break;
+            case 61:
+                m_nAmbienceRadioStation = RS_RARE_GROOVE;
+                break;
+            case 62:
+                m_nAmbienceRadioStation = RS_TALK;
+                break;
+            case 30:
+                m_nAmbienceRadioStation = CStats::FindMostFavoriteRadioStation();
+                break;
+            }
+        }
+    }
+
+    if (m_nAmbienceRadioStation >= 0)
+    {
+        if (AudioEngine.IsRadioOn() == false)
+            AudioEngine.StartRadio(m_nAmbienceRadioStation, BASS_CUT);
+        else if (AudioEngine.GetCurrentRadioStationID() != m_nAmbienceRadioStation)
+            AudioEngine.StopRadio(NULL, false);
+        return;
+    }
+    else if (AmbienceRadioStationLastFrame >= 0)
+    {
+        if (AudioEngine.IsRadioOn())
+            AudioEngine.StopRadio(NULL, false);
+        return;
+    }
+
+    if (AudioEngine.IsRadioOn())
+    {
+        if (m_bOverrideRadio)
+        {
+            AudioEngine.StopRadio(NULL, false);
+            AudioEngine.ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+        }
+        m_bLastAmbienceOverrodeRadio = m_bOverrideRadio;
+        return;
+    }
+
+    if (NewAmbienceTrackID >= 0)
+    {
+        if (NewAmbienceTrackID == m_nSpecialMissionAmbienceTrackID)
+        {
+            if (!IsAmbienceTrackActive())
+            {
+                m_RequestedSettings.TrackID = NewAmbienceTrackID;
+                m_nAmbienceStatus = AMBIENCE_STARTING;
+                m_fAmbienceVolume = -2.0f;
+                m_fAmbienceFrequencyScalingFactor = 1.0f;
+            }
+            else if (m_RequestedSettings.TrackID != NewAmbienceTrackID)
+                StopAmbienceTrack();
+        }
+        else if (!IsAmbienceTrackActive())
+        {
+            m_RequestedSettings.TrackID = NewAmbienceTrackID;
+            m_nAmbienceStatus = AMBIENCE_STARTING;
+            m_fAmbienceVolume = -34.0f;
+            m_fAmbienceFrequencyScalingFactor = 1.0f;
+        }
+        else if (m_RequestedSettings.TrackID != NewAmbienceTrackID)
+        {
+            if (m_fAmbienceVolume > -40.0f)
+                m_fAmbienceVolume -= 0.4f;
+            else
+                StopAmbienceTrack();
+        }
+        else
+        {
+            m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f, fMaxAudioZoneVolume);
+        }
+    }
+    else
+    {
+        float fWaterAmbienceVolume;
+        float fWaterAmbienceFrequencyScalingFactor;
+
+        if (CWeather::UnderWaterness >= 0.5f)
+        {
+            fWaterAmbienceVolume = 14.0f;
+            fWaterAmbienceFrequencyScalingFactor = 0.0625f;
+        }
+        else
+        {
+            fWaterAmbienceVolume =
+                -12.0f + CAEAudioEnvironment::GetDistanceAttenuation(
+                             CMaths::Sqrt(CMaths::Sqr(TheCamera.DistanceToWater) +
+                                          CMaths::Sqr(TheCamera.GetPosition().z - TheCamera.HeightOfNearestWater)) /
+                             1.75f);
+            fWaterAmbienceFrequencyScalingFactor = 1.0f;
+        }
+
+        if (fWaterAmbienceVolume > -34.0f)
+        {
+            if (!IsAmbienceTrackActive())
+            {
+                m_RequestedSettings.TrackID = AUDIO_TRACK_AMBIENCE_WATER;
+                m_nAmbienceStatus = AMBIENCE_STARTING;
+                m_fAmbienceVolume = -34.0f;
+                if (CWeather::UnderWaterness >= 0.5f)
+                    m_fAmbienceFrequencyScalingFactor = 0.0625f;
+                else
+                    m_fAmbienceFrequencyScalingFactor = 1.0f;
+            }
+            else if (m_RequestedSettings.TrackID != AUDIO_TRACK_AMBIENCE_WATER)
+            {
+                if (m_fAmbienceVolume > -40.0f)
+                    m_fAmbienceVolume -= 0.4f;
+                else
+                    StopAmbienceTrack();
+            }
+            else if (fWaterAmbienceVolume > m_fAmbienceVolume)
+            {
+                m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f, fWaterAmbienceVolume);
+            }
+            else if (fWaterAmbienceVolume < m_fAmbienceVolume)
+            {
+                m_fAmbienceVolume = MAX(m_fAmbienceVolume - 1.0f, fWaterAmbienceVolume);
+            }
+
+            if (fWaterAmbienceFrequencyScalingFactor > m_fAmbienceFrequencyScalingFactor)
+            {
+                m_fAmbienceFrequencyScalingFactor =
+                    MIN(m_fAmbienceFrequencyScalingFactor + 0.25f, fWaterAmbienceFrequencyScalingFactor);
+            }
+            else if (fWaterAmbienceFrequencyScalingFactor < m_fAmbienceFrequencyScalingFactor)
+            {
+                m_fAmbienceFrequencyScalingFactor =
+                    MAX(m_fAmbienceFrequencyScalingFactor - 0.25f, fWaterAmbienceFrequencyScalingFactor);
+            }
+        }
+        else if (CGameLogic::LaRiotsActiveHere() && CGame::currArea == 0)
+        {
+            if (!IsAmbienceTrackActive())
+            {
+                m_RequestedSettings.TrackID = AUDIO_TRACK_AMBIENCE_RIOT;
+                m_nAmbienceStatus = AMBIENCE_STARTING;
+                m_fAmbienceVolume = -34.0f;
+                m_fAmbienceFrequencyScalingFactor = 1.0f;
+            }
+            else if (m_RequestedSettings.TrackID != AUDIO_TRACK_AMBIENCE_RIOT)
+            {
+                if (m_fAmbienceVolume > -40.0f)
+                    m_fAmbienceVolume -= 0.4f;
+                else
+                    StopAmbienceTrack();
+            }
+            else
+            {
+                m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f, -12.0f);
+            }
+        }
+        else if (IsAmbienceTrackActive())
+        {
+            if (m_RequestedSettings.TrackID == AUDIO_TRACK_AMBIENCE_WATER)
+            {
+                if (fWaterAmbienceVolume < -40.0f)
+                    StopAmbienceTrack();
+                m_fAmbienceVolume = -100.0f;
+            }
+            else
+            {
+                if (bFadeOut && m_fAmbienceVolume > -40.0f)
+                    m_fAmbienceVolume -= 0.4f;
+                else
+                {
+                    StopAmbienceTrack();
+                    if (m_bLastAmbienceOverrodeRadio)
+                        AudioEngine.StartRadio(AudioEngine.GetCurrentRadioStationID(), BASS_NORMAL);
+                    else if (AudioEngine.IsVehicleRadioActive())
+                        AudioEngine.StartRadio(AudioEngine.GetCurrentRadioStationID(), BASS_NORMAL);
+                }
+            }
+            m_fAmbienceFrequencyScalingFactor = 1.0f;
+        }
+    }
+}
+
+void CAEAmbienceTrackManager::StartTrackPlayback()
+{
+    AEAudioHardware.DisableBassEq();
+    AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, AMBIENCE_STREAM, m_fAmbienceVolume, false);
+    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, AMBIENCE_STREAM, 0x21);
+    AEAudioHardware.StartTrackPlayback();
+}
+
+void CAEAmbienceTrackManager::CheckForPause()
+{
+    float fFrequencyScalingFactor;
+
+    if (CTimer::m_UserPause || CTimer::m_CodePause || FrontEndMenuManager.m_MainMenu)
+        fFrequencyScalingFactor = 0.0f;
+    else
+        fFrequencyScalingFactor = m_fAmbienceFrequencyScalingFactor;
+
+    AEAudioHardware.SetChannelFrequencyScalingFactor(m_nHardwareClientHandle, AMBIENCE_STREAM, fFrequencyScalingFactor);
+    AEAudioHardware.SetChannelFrequencyScalingFactor(m_nHardwareClientHandle, AMBIENCE_STREAM, fFrequencyScalingFactor);
+}

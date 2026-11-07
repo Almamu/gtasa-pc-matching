@@ -32,6 +32,13 @@ enum
     STATUS_PHYSICS,
     STATUS_ABANDONED,
     STATUS_WRECKED,
+    STATUS_TRAIN_MOVING,
+    STATUS_TRAIN_NOT_MOVING,
+    STATUS_PLAYER_REMOTE,
+    STATUS_PLAYER_DISABLED,
+    STATUS_TRAILER,
+    STATUS_SIMPLE_TRAILER,
+    STATUS_GHOST,
 };
 
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
@@ -101,21 +108,19 @@ public:
     virtual void Add();  // vtable 2
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
-    virtual void SetIsStatic(bool bIsStatic);  // vtable 4
+    void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
+    virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
     bool GetIsTypeVehicle() const { return m_info.nType == 2; }  // ENTITY_TYPE_VEHICLE
-    bool GetIsTypeObject() const { return m_info.nType == 4; }  // ENTITY_TYPE_OBJECT
-    bool GetIsTypeDummy() const { return m_info.nType == 5; }  // ENTITY_TYPE_DUMMY
-    uint16 GetScanCode() const { return m_nScanCode; }
-    void SetScanCode(uint16 code) { m_nScanCode = code; }
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
+    CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
@@ -135,32 +140,45 @@ public:
         }
     }
     virtual CRect GetBoundRect() const;  // vtable 9
-    virtual void ProcessControl();  // vtable 10
-    virtual void ProcessCollision();  // vtable 11
-    virtual void ProcessShift();  // vtable 12
-    virtual bool TestCollision(bool bApplySpeed);  // vtable 13
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);  // vtable 14
+    virtual void ProcessControl() {}  // vtable 10
+    virtual void ProcessCollision() {}  // vtable 11
+    virtual void ProcessShift() {}  // vtable 12
+    virtual bool TestCollision(bool bApplySpeed) { return false; }  // vtable 13
+    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation) {}  // vtable 14
     virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
-                                                bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol);  // vtable 15
-    virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
-                                                  bool &bDoPreCheckAtHalfSpeed);  // vtable 16
+                                                bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
+    {
+    }  // vtable 15
+    virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)
+    {
+        return 1;
+    }  // vtable 16
     virtual void PreRender();  // vtable 17
     virtual void Render();  // vtable 18
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
+    void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    void UpdateRwFrame();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
-    CColModel &GetColModel();
+    bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
+    bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
+    uint16 GetScanCode() const { return m_nScanCode; }
+    void SetScanCode(uint16 code) { m_nScanCode = code; }
     void RegisterReference(CEntity **ppAddress);
+    bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();
+    float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
 };

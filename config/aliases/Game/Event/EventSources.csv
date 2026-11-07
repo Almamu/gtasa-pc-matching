@@ -1,0 +1,4 @@
+name,label
+?IsFriendlyWith@CPedIntelligence@@QBE_NABVCPed@@@Z,sub_601bc0
+?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
+?IsThreatenedBy@CPedIntelligence@@QBE_NABVCPed@@@Z,sub_601c30

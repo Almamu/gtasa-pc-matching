@@ -13,9 +13,13 @@ class CStoredCollPoly;
 class CWorld
 {
 public:
+    static void FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
+                                            CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                            bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static CPlayerInfo Players[2];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
+    static bool8 bDoingCarCollisions;
     static CSector ms_aSectors[14400];
     static CRepeatSector ms_aRepeatSectors[256];
     static uint16 ms_nCurrentScanCode;
@@ -46,13 +50,23 @@ public:
     }
     static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static void ClearScanCodes();
-    static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
+    static void ClearForRestart();
+    static void Process();
+    static void ShutDown();
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                     bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);
+    static void FindObjectsKindaColliding(const CVector &Centre, float Radius, bool bCheck2DOnly, int16 *pNumObjects,
+                                          int16 MaxObjects, CEntity **ppObjects, bool bBuildings, bool bVehicles,
+                                          bool bPeds, bool bObjects, bool bDummies);
     static void Remove(CEntity *pEntity);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static int SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp);
+    static void Add(CEntity *pEntity);
+    static float FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt);
+    static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
+                                      bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                      bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
     static void ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles);
 };

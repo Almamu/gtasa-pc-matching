@@ -15,6 +15,7 @@ class CGrassRenderer
     static float m_windBending;
 
 public:
+    static bool Initialise();
     static void Shutdown();
     static void AddTriPlant(PPTriPlant *pSrcPlant, uint32 ePlantModelSet);
     static void FlushTriPlantBuffer();

@@ -1,0 +1,4 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+45ab10,src/Game/Control/remote.cpp,?GivePlayerRemoteControlledCar@CRemote@@SAXMMMMG@Z,matching,560,90,8379f0,48,cc,8379f0
+45ad40,src/Game/Control/remote.cpp,?TakeRemoteControlOfCar@CRemote@@SAXPAVCVehicle@@@Z,matching,320,90,,,,
+45ae80,src/Game/Control/remote.cpp,?TakeRemoteControlledCarFromPlayer@CRemote@@SAX_N@Z,nonmatching,192,90,,,,

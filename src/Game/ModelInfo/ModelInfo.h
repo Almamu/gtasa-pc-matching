@@ -17,6 +17,9 @@ public:
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 *pIndex);
     static CColModel &GetColModel(int32 i);  // defined after the class: needs CBaseModelInfo
     static CStore<C2dEffect, 100> &Get2dEffectStore();
+    static Bool8 IsHeliModel(int32 index);
+    static Bool8 IsPlaneModel(int32 index);
+    static void ShutDown();
 };
 
 #include "BaseModelInfo.h"

@@ -23,6 +23,7 @@ public:
     virtual uint8 GetModelType() { return MI_TYPE_ATOMIC; }
     virtual int32 GetRwModelType() { return rpATOMIC; }
     virtual void SetAtomic(RpAtomic *pAtomic);
+    RpAtomic *GetAtomic() { return (RpAtomic *)m_pRwObject; }
     RpAtomic *GetAtomicFromDistance(float dist);
     uint32 GetIsCodeGlass() const
     {

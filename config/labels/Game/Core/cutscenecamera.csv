@@ -1,4 +1,5 @@
 label,base,offset
+_ZN4CCam13Process_FlyByERK7CVectorfff,__placed_f5b25f0,0
 loc_5b20f3,__placed_f5b2090,99
 loc_5b2127,__placed_f5b2090,151
 loc_5b2128,__placed_f5b2090,152
@@ -26,6 +27,21 @@ loc_5b25b3,__placed_f5b24d0,227
 loc_5b25d1,__placed_f5b24d0,257
 loc_5b25e6,__placed_f5b24d0,278
 loc_5b25e7,__placed_f5b24d0,279
+loc_5b26b4,__placed_f5b25f0,196
+loc_5b26d8,__placed_f5b25f0,232
+loc_5b26f5,__placed_f5b25f0,261
+loc_5b2709,__placed_f5b25f0,281
+loc_5b2750,__placed_f5b25f0,352
+loc_5b2770,__placed_f5b25f0,384
+loc_5b27b0,__placed_f5b25f0,448
+loc_5b27d0,__placed_f5b25f0,480
+loc_5b2810,__placed_f5b25f0,544
+loc_5b2830,__placed_f5b25f0,576
+loc_5b2890,__placed_f5b25f0,672
+loc_5b28b0,__placed_f5b25f0,704
+loc_5b28cd,__placed_f5b25f0,733
+loc_5b29e0,__placed_f5b25f0,1008
+loc_5b2a8d,__placed_f5b25f0,1181
 sub_5b2090,__placed_f5b2090,0
 sub_5b2330,__placed_f5b2330,0
 sub_5b24a0,__placed_f5b24a0,0

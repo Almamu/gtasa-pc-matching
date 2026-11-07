@@ -7,6 +7,27 @@
 class CAutoPilot
 {
 public:
+    enum
+    {
+        DRIVINGMODE_STOPFORCARS,  // stops for cars, peds and objects; stops at lights
+        DRIVINGMODE_SLOWDOWNFORCARS,  // slows down for cars, peds and objects; stops at lights
+        DRIVINGMODE_AVOIDCARS,  // weaves round cars and peds at cruise speed; ignores lights
+        DRIVINGMODE_PLOUGHTHROUGH,  // drives at cruise speed, round nothing; ignores lights
+        DRIVINGMODE_STOPFORCARS_IGNORELIGHTS,  // as DRIVINGMODE_STOPFORCARS, but ignores lights
+        DRIVINGMODE_AVOIDCARS_OBEYLIGHTS,  // as DRIVINGMODE_AVOIDCARS, but stops at lights
+        DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS,
+    };
+
+    enum
+    {
+        MISSION_NONE,  // the rest not declared yet
+    };
+
+    enum
+    {
+        TEMPACT_NONE,  // the rest not declared yet
+    };
+
     CNodeAddress OldNode;
     CNodeAddress NewNode;
     CNodeAddress VeryOldNode;
@@ -20,5 +41,17 @@ public:
     Int8 InvertDirVeryOldLink;
     Int8 InvertDirOldLink;
     Int8 InvertDirNewLink;
-    uint8 _pad27[0x71];  // 0x27: not declared yet
+    Int8 OldLane;  // 0x27
+    Int8 NewLane;  // 0x28
+    Int8 DrivingMode;  // 0x29
+    Int8 Mission;  // 0x2a
+    Int8 TempAction;  // 0x2b
+    UInt32 TempActionFinish;  // 0x2c
+    UInt32 LastTimeWeStartedTempActReverse;  // 0x30
+    UInt8 WhatToTryForReverse;  // 0x34
+    UInt8 NumTimesWantingToChangeNodes;  // 0x35
+    float ActualSpeed;  // 0x38
+    float MaxSpeedBuffer;  // 0x3c
+    UInt8 CruiseSpeed;  // 0x40
+    uint8 _pad41[0x57];  // 0x41: not declared yet
 };

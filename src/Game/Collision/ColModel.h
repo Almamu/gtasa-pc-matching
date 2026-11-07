@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 #include "../Core/dma.h"
+#include "ColBox.h"
+#include "ColSphere.h"
 #include "../Maths/Vector.h"
 #include "CompressedFloat.h"
 
@@ -31,13 +33,21 @@ public:
     CLink<CCollisionData *> *GetLinkPtr();
 };
 
-class CColModel
+class CBoundingBox
 {
-    // what new CColModel asks for: 0x30 bytes, starting with the bounding box
-    CVector m_vecMin;
-    char m_pad[0x1c];
+    CBox m_boxBound;
+    CSphere m_sphereBound;
 
 public:
+    float GetBoundRadius() const { return m_sphereBound.m_fRadius; }
+    const CVector &GetBoundBoxMin() const { return m_boxBound.m_vecMin; }
+    const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
+};
+
+class CColModel : public CBoundingBox
+{
+public:
+    // what new CColModel asks for: 0x30 bytes, starting with the bounding box
     uint8 m_level;  // 0x28
     uint8 m_hasCollisionVolumes : 1;  // 0x29
     uint8 m_useSingleAlloc : 1;
@@ -50,5 +60,4 @@ public:
     static void operator delete(void *pVoid);
     void MakeMultipleAlloc();
     void RemoveCollisionVolumes();
-    const CVector &GetBoundBoxMin() const { return m_vecMin; }
 };

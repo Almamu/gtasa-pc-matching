@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Core/dma.h"
+
 enum eWeatherRegion
 {
     WEATHER_REGION_DEFAULT,
@@ -14,5 +16,9 @@ class CWeather
 {
 public:
     static short WeatherRegion;
+    static float UnderWaterness;
     static bool LightningFlash;
+    static float Rain;
+    static float Sandstorm;
+    static UInt32 LightningDuration;
 };
