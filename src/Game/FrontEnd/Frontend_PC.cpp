@@ -11,6 +11,7 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Effects/fx.h"
+#include "../Maths/Maths.h"
 #include "../Renderer/font.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/sprite2d.h"
@@ -22,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <windows.h>
 
 // defined in Main.cpp
@@ -940,4 +942,363 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
         m_KeyPressedCode = -1;
         m_bJustEnteredOption = false;
     }
+}
+
+void CMenuManager::SaveStatsToFile()
+{
+    char *StatsString;
+    char StatsDate[12];
+    char *MissionName;
+    FILE *fid;
+
+    CFileMgr::SetDirMyDocuments();
+
+    _strdate(StatsDate);
+
+    if (CStats::LastMissionPassedName[0])
+        MissionName = TheText.Get(CStats::LastMissionPassedName);
+    else
+        MissionName = TheText.Get("ITBEG");
+
+    fid = fopen("stats.html", "w");
+
+    if (fid)
+    {
+        fprintf(fid, "<title>Grand Theft Auto San Andreas Stats</title>\n");
+        fprintf(
+            fid,
+            "<body bgcolor=\"#000000\" leftmargin=\"10\" topmargin=\"10\" marginwidth=\"10\" marginheight=\"10\">\n");
+        fprintf(fid, "<table width=\"560\" align=\"center\" border=\"0\" cellpadding=\"5\" cellspacing=\"0\">\n");
+        fprintf(fid, "<tr align=\"center\" valign=\"top\"> \n");
+        fprintf(
+            fid,
+            "<td height=\"59\" colspan=\"2\" bgcolor=\"#000000\"><div align=\"center\"><font color=\"#FFFFFF\" size=\"5\" face=\"Arial, \n");
+        fprintf(
+            fid,
+            "Helvetica, sans-serif\">-------------------------------------------------------------------</font><font \n");
+        fprintf(fid, "size=\"5\" face=\"Arial, Helvetica, sans-serif\"><br>\n");
+        fprintf(fid, "<strong><font color=\"#FFFFFF\">GRAND THEFT AUTO SAN ANDREAS ");
+        fprintf(fid, "%s</font></strong><br><font\n", _strupr(GxtCharToAscii(TheText.Get("FEH_STA"), 0)));
+        fprintf(
+            fid,
+            "color=\"#FFFFFF\">-------------------------------------------------------------------</font></font></div></td> </tr>\n");
+        fprintf(
+            fid,
+            "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\">     <td height=\"22\" colspan=\"2\">&nbsp;</td>  </tr>\n");
+        fprintf(fid, "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
+        fprintf(
+            fid,
+            "<td height=\"40\" colspan=\"2\"> <p><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong><font color=\"#F0000C\" size=\"1\">%s: \n",
+            GxtCharToAscii(TheText.Get("FES_DAT"), 0));
+        fprintf(fid, "%s</font><br>        %s: </strong>", StatsDate, GxtCharToAscii(TheText.Get("FES_CMI"), 0));
+        fprintf(fid, "%s<strong><br></strong> </font></p></td></tr>\n", _strupr(GxtCharToAscii(MissionName, 0)));
+        fprintf(
+            fid,
+            "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> <td height=\"5\" colspan=\"2\"></td> </tr> <tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
+        fprintf(
+            fid,
+            "<td height=\"10\" colspan=\"2\"></td> </tr> <tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");
+        fprintf(
+            fid,
+            "<td height=\"20\" colspan=\"2\"><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong>%s</strong>\n",
+            GxtCharToAscii(TheText.Get("CRIMRA"), 0));
+
+        GxtCharStrcpy(gGxtString, CStats::FindCriminalRatingString());
+        StatsString = GxtCharToAscii(gGxtString, 0);
+
+        fprintf(
+            fid,
+            "%s (%d)</font></td>  </tr>  <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\"><td height=\"10\" colspan=\"2\"></td>  </tr>\n",
+            StatsString, CStats::FindCriminalRatingNumber());
+
+        for (uint8 CurrentStatOption = 0; CurrentStatOption < 8; CurrentStatOption++)
+        {
+            Int32 LinesWithStuff = CStats::ConstructStatLine(99999, CurrentStatOption);
+
+            fprintf(
+                fid,
+                "</font></strong></div></td> </tr> <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\">  <td height=\"25\" colspan=\"2\"></td> </tr>\n");
+            fprintf(
+                fid,
+                "<tr align=\"left\" valign=\"top\"><td height=\"30\" bgcolor=\"#000000\"><font color=\"#009900\" size=\"4\" face=\"Arial, Helvetica, sans-serif\"><strong>\n");
+
+            switch (CurrentStatOption)
+            {
+            case 0:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_PLA"), 0));
+                break;
+            case 1:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_MON"), 0));
+                break;
+            case 2:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_WEA"), 0));
+                break;
+            case 3:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_GAN"), 0));
+                break;
+            case 4:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_CRI"), 0));
+                break;
+            case 5:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_ACH"), 0));
+                break;
+            case 6:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_MIS"), 0));
+                break;
+            case 7:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_MSC"), 0));
+                break;
+            }
+
+            fprintf(
+                fid,
+                "</strong></font></td> <td width=\"500\" align=\"right\" valign=\"middle\" bgcolor=\"#000000\"> <div align=\"right\"><strong><font color=\"#FF0CCC\">\n");
+
+            for (Int32 Line = 0; Line < LinesWithStuff; Line++)
+            {
+                CStats::ConstructStatLine(Line, CurrentStatOption);
+
+                StatsString = GxtCharToAscii(gGxtString, 0);
+
+                if (StatsString[0])
+                    fprintf(
+                        fid,
+                        "</font></strong></div></td> </tr> <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\">  <td height=\"10\" colspan=\"2\"></td> </tr>\n");
+
+                fprintf(
+                    fid,
+                    "<tr align=\"left\" valign=\"top\"><td width=\"500\" height=\"22\" bgcolor=\"#555555\"><font color=\"#FFFFFF\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong>\n");
+
+                if (StatsString[0])
+                    fprintf(fid, "%s", StatsString);
+                else
+                    fprintf(fid, " ");
+
+                fprintf(
+                    fid,
+                    "</strong></font></td> <td width=\"500\" align=\"right\" valign=\"middle\" bgcolor=\"#555555\"> <div align=\"right\"><strong><font color=\"#FFFFFF\">\n");
+
+                StatsString = GxtCharToAscii(gGxtString2, 0);
+
+                if (CStats::m_ThisStatIsABarChart)
+                {
+                    float perc_value = atoi(StatsString) / 1000.0f;
+                    perc_value = CMaths::Min(perc_value * 100.0f, 100.0f);
+                    sprintf(StatsString, "%0.0f%%", perc_value);
+                }
+
+                for (uint32 letter_count = 0; StatsString[letter_count] != '\0'; letter_count++)
+                {
+                    if (StatsString[letter_count] == '|')
+                        StatsString[letter_count] = 0xba;
+                }
+
+                fprintf(fid, "%s", StatsString);
+            }
+        }
+
+        fprintf(
+            fid,
+            "</font></strong></div></td> </tr> <tr align=\"left\" valign=\"top\" bgcolor=\"#000000\">  <td height=\"10\" colspan=\"2\"></td> </tr>\n");
+        fprintf(
+            fid,
+            "</table><br><table width=\"560\" border=\"0\"  align=\"center\" cellspacing=\"0\" cellpadding=\"5\"><tr align=\"center\" valign=\"middle\" bgcolor=\"#000000\">");
+        fprintf(
+            fid,
+            "<td><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><a href=\"http://www.rockstargames.com/sanandreas\">rockstargames.com/sanandreas</a></font></td>\n");
+        fprintf(
+            fid,
+            "<td><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><a href=\"http://www.rockstargames.com\">rockstargames.com</a></font></td>\n");
+        fprintf(
+            fid,
+            "<td><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\">&nbsp;<a href=\"http://www.rockstarnorth.com\">rockstarnorth.com</a></font></td></tr>\n");
+        fprintf(fid, "</table>\n</body>\n");
+
+        fclose(fid);
+    }
+
+    CFileMgr::SetDir("");
+
+    SetHelperText(HELPER_SAVED_STATS);
+}
+
+void CMenuManager::DisplayHelperText(char *passedHelper)
+{
+    char *pHelperString;
+    static UInt32 LastFlash = 0;
+    int fade_value = 255;
+
+    if (CurrentScreen != SCR_MAP)
+        CFont::SetScale(StretchX(0.4f), StretchY(0.6f));
+    else
+        CFont::SetScale(StretchX(0.4f), StretchY(0.5f));
+
+    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+    CFont::SetOrientation(FO_RIGHT);
+    CFont::SetEdge(0);
+
+    if (passedHelper)
+    {
+        pHelperString = TheText.Get(passedHelper);
+        CFont::SetColor(CRGBA(255, 255, 255, 255));
+        CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+    }
+    else
+    {
+        // helper messages 0 and 1 stay; the others fade out from DefaultsFadeCounter (300, set with the message), 2
+        // every 10 ms, and reset to 0 when it runs out
+        if (CurrentHelperMessage != HELPER_NONE && CurrentHelperMessage != HELPER_APPLY)
+        {
+            if (GETTIMEINMILLISECONDS() - LastFlash > 10)
+            {
+                LastFlash = GETTIMEINMILLISECONDS();
+                DefaultsFadeCounter -= 2;
+            }
+
+            if (DefaultsFadeCounter < 1)
+                ResetHelperText();
+
+            fade_value = DefaultsFadeCounter;
+
+            if (fade_value > 255)
+                fade_value = 255;
+        }
+
+        CFont::SetColor(CRGBA(255, 255, 255, fade_value));
+
+        switch (CurrentHelperMessage)
+        {
+        case HELPER_SCAN_SUCCESS:
+            pHelperString = TheText.Get("FEA_SCS");
+            CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+            break;
+        case HELPER_SCAN_FAILED:
+            pHelperString = TheText.Get("FEA_SCF");
+            CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+            break;
+        case HELPER_DEFAULTS:
+            pHelperString = TheText.Get("FET_HRD");
+            CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+            break;
+        case HELPER_ORIGINAL:
+            pHelperString = TheText.Get("FET_RSO");
+            CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+            break;
+        case HELPER_SAVED_STATS:
+            pHelperString = TheText.Get("FET_STS");
+            CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+            break;
+        case HELPER_APPLY:
+            pHelperString = TheText.Get("FET_APP");
+            CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+            break;
+        default:
+            switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
+            {
+            case MENUOPT_SCAN:
+                pHelperString = TheText.Get("FEH_SNC");
+                CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+                break;
+            case MENUOPT_JUMP:
+            case MENUOPT_JUMP_MOUSEJOYPAD:
+            case MENUOPT_JUMP_CONTROLS_FOOT:
+            case MENUOPT_JUMP_CONTROLS_CAR:
+                pHelperString = TheText.Get("FEH_JMP");
+                CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+                break;
+            case MENUOPT_BACK:
+                pHelperString = TheText.Get("FEH_BPO");
+                CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+                break;
+            case MENUOPT_RESOLUTION:
+                pHelperString = TheText.Get("FET_MIG");
+                CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f), pHelperString);
+                break;
+            default:
+                if (CurrentScreen == SCR_STATS)
+                    pHelperString = TheText.Get("FEH_SSA");
+                else
+                    pHelperString = TheText.Get("FET_MIG");
+
+                if (CurrentScreen == SCR_MAP)
+                    CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(2.0f),
+                                                 pHelperString);
+                else
+                    CFont::PrintStringFromBottom(StretchX(610.0f), RsGlobal.screenHeight - StretchY(10.0f),
+                                                 pHelperString);
+                break;
+            }
+            break;
+        }
+    }
+}
+
+bool8 CMenuManager::CheckRedefineControlInput()
+{
+    if (m_EditingControlOptions)
+    {
+        if (m_bJustEnteredOption)
+            m_bJustEnteredOption = false;
+        else
+        {
+            pControlEdit = CPad::EditCodesForControls(pControlEdit, 1);
+            MouseButtonJustClicked = NO_BUTTON;
+            JoyButtonJustClicked = NO_JOYBUTTONS;
+
+            if (CPad::GetPad(0)->GetLeftMouseButtonJustDown())
+                MouseButtonJustClicked = LEFT_MS_BUTTON;
+            else if (CPad::GetPad(0)->GetRightMouseButtonJustDown())
+                MouseButtonJustClicked = RIGHT_MS_BUTTON;
+            else if (CPad::GetPad(0)->GetMiddleMouseButtonJustDown())
+                MouseButtonJustClicked = MIDDLE_MS_BUTTON;
+            else if (CPad::GetPad(0)->GetMouseWheelForwardJustDown())
+                MouseButtonJustClicked = WHEEL_MS_UP;
+            else if (CPad::GetPad(0)->GetMouseWheelBackwardJustDown())
+                MouseButtonJustClicked = WHEEL_MS_DOWN;
+            else if (CPad::GetPad(0)->GetFirstXButtonMouseButtonJustDown())
+                MouseButtonJustClicked = FIRST_MS_X_BUTTON;
+            else if (CPad::GetPad(0)->GetSecondXButtonMouseButtonJustDown())
+                MouseButtonJustClicked = SECOND_MS_X_BUTTON;
+
+            JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
+
+            eControllerType ControllerTypeJustUsed;
+
+            if (JoyButtonJustClicked)
+                ControllerTypeJustUsed = JOY_STICK;
+
+            if (MouseButtonJustClicked)
+                ControllerTypeJustUsed = MOUSE;
+
+            if (*pControlEdit != rsNULL)
+                ControllerTypeJustUsed = KEYBOARD;
+
+            if (CanBeDefined)
+            {
+                if (m_DeleteAllBoundControls)
+                {
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+                    CanBeDefined = false;
+                    m_DeleteAllNextDefine = true;
+                    m_DeleteAllBoundControls = false;
+                }
+                else
+                {
+                    if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
+                        CheckCodesForControls(ControllerTypeJustUsed);
+
+                    JustExitedRedefine = true;
+                }
+            }
+            else
+            {
+                pControlEdit = NULL;
+                m_EditingControlOptions = false;
+                m_KeyPressedCode = -1;
+                m_bJustEnteredOption = false;
+            }
+        }
+    }
+
+    return m_fieldec || pControlEdit;
 }

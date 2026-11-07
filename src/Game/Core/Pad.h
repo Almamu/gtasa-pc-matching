@@ -144,6 +144,33 @@ public:
     {
         return NewMouseControllerState.m_bLeftButton && !OldMouseControllerState.m_bLeftButton;
     }
+    bool8 GetRightMouseButtonJustDown()
+    {
+        return NewMouseControllerState.m_bRightButton && !OldMouseControllerState.m_bRightButton;
+    }
+    bool8 GetMiddleMouseButtonJustDown()
+    {
+        return NewMouseControllerState.m_bMiddleButton && !OldMouseControllerState.m_bMiddleButton;
+    }
+    // the four below have out-of-line copies at 0x57c400-0x57c460 (CPad__WheelUpJustDown, ...), which Frontend_PC.cpp's
+    // functions call
+    bool8 GetMouseWheelForwardJustDown()
+    {
+        return NewMouseControllerState.m_bWheelMovedUp && !OldMouseControllerState.m_bWheelMovedUp;
+    }
+    bool8 GetMouseWheelBackwardJustDown()
+    {
+        return NewMouseControllerState.m_bWheelMovedDown && !OldMouseControllerState.m_bWheelMovedDown;
+    }
+    bool8 GetFirstXButtonMouseButtonJustDown()
+    {
+        return NewMouseControllerState.m_bMsFirstXButton && !OldMouseControllerState.m_bMsFirstXButton;
+    }
+    bool8 GetSecondXButtonMouseButtonJustDown()
+    {
+        return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
+    }
+    static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
     // Android's reads its touch library: PC's reads the keyboard state (DealWithTxdWriteError, 0x731520)
     bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
 };

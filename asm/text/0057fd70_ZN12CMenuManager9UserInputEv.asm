@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern AudioEngine:byte
 extern CPad__DPadRightJustDown:near
-extern CPad__WheelDownJustDown:near
-extern CPad__WheelUpJustDown:near
+extern _ZN4CPad29GetMouseWheelBackwardJustDownEv:near
+extern _ZN4CPad28GetMouseWheelForwardJustDownEv:near
 extern TheText:byte
 extern _ZN12CAudioEngine24ReportFrontendAudioEventEiff:near
 extern _ZN12CMenuManager16ProcessUserInputEhhhha:near
@@ -535,14 +535,14 @@ push 0
 call near ptr _ZN4CPad6GetPadEi
 add esp, 4
 mov ecx, eax
-call near ptr CPad__WheelUpJustDown
+call near ptr _ZN4CPad28GetMouseWheelForwardJustDownEv
 test al, al
 jne short loc_5802ff
 push 0
 call near ptr _ZN4CPad6GetPadEi
 add esp, 4
 mov ecx, eax
-call near ptr CPad__WheelDownJustDown
+call near ptr _ZN4CPad29GetMouseWheelBackwardJustDownEv
 test al, al
 db 074h,04Fh ; je 0x58034e
 loc_5802ff:

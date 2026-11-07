@@ -12,3 +12,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 57d860,src/Game/FrontEnd/Frontend_PC.cpp,?DrawQuitGameScreen@CMenuManager@@QAEXXZ,matching,112,90,,,,
 57d8d0,src/Game/FrontEnd/Frontend_PC.cpp,?DrawContollerScreenExtraText@CMenuManager@@QAEXH@Z,matching,592,90,,,,
 57db20,src/Game/FrontEnd/Frontend_PC.cpp,?CheckCodesForControls@CMenuManager@@QAEXH@Z,matching,704,90,,,,
+57dde0,src/Game/FrontEnd/Frontend_PC.cpp,?SaveStatsToFile@CMenuManager@@QAEXXZ,matching,1120,90,,,,
+57e240,src/Game/FrontEnd/Frontend_PC.cpp,?DisplayHelperText@CMenuManager@@QAEXPAD@Z,matching,656,90,,,,
+57e4d0,src/Game/FrontEnd/Frontend_PC.cpp,?CheckRedefineControlInput@CMenuManager@@QAEEXZ,matching,528,90,,,,
