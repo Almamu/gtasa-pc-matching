@@ -4,6 +4,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
 #include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
@@ -61,18 +62,6 @@ const AnimationId ANIM_GANG_JOIN_NO = (AnimationId)307;
 // Android's MI_GANG_DRINK and MI_GANG_SMOKE: these are the binary's names for them
 #define MI_GANG_DRINK miCjBearBottle
 #define MI_GANG_SMOKE miCjCiggy
-
-// Android's speech contexts (GlobalSpeechContexts.h)
-const uint16 CONTEXT_GLOBAL_AFTER_SEX = 11;
-// CJ's moods (GlobalSpeechContexts.h, whose contexts this build has one later than its enum)
-const int16 MOOD_WR = 9;
-const uint16 CONTEXT_GLOBAL_EYEING_PED = 86;
-const uint16 CONTEXT_GLOBAL_GIVING_HEAD = 112;
-const uint16 CONTEXT_GLOBAL_HAVING_SEX = 116;
-const uint16 CONTEXT_GLOBAL_SOLICIT = 192;
-const uint16 CONTEXT_GLOBAL_SOLICIT_PRO_NO = 195;
-const uint16 CONTEXT_GLOBAL_SOLICIT_PRO_YES = 196;
-const uint16 CONTEXT_GLOBAL_SOLICIT_THANKS = 197;
 
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexGangLeader
@@ -1839,9 +1828,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             {
                 m_bFirstTime = false;
                 m_iShagTimeLeft = 15000;
-                // Android's TIMES_VISITED_PROSTITUTE: this build's integer stats are one higher than Android's enum
-                // from at least KILLS_SINCE_LAST_CHECKPOINT on (CGarage::Update reads 0xb0 and adds it to 0xb1)
-                CStats::IncrementStat(190, 1.0f);
+                CStats::IncrementStat(TIMES_VISITED_PROSTITUTE, 1.0f);
             }
 
             bool bPadQuitPressed = Pads[0].GetAccelerate() || Pads[0].GetBrake();
