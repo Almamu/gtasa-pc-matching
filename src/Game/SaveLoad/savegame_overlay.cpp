@@ -5,6 +5,9 @@
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/zones.h"
+#include "../Buildings/IplStore.h"
+#include "../Control/pickups.h"
+#include "../Vehicles/cargen.h"
 #include "../Objects/Object.h"
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
@@ -482,5 +485,134 @@ bool CObject::Load()
     CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, 4);
     CGenericGameStorage::LoadDataFromWorkBuffer(&ObjectSaveStructure, sizeof(CObjectSaveStructure));
     ObjectSaveStructure.Extract(this);
+    return true;
+}
+
+bool CIplStore::Save()
+{
+    UInt32 poolSize, loop;
+    IplDef *pIplDef;
+    bool8 bSave;
+
+    // the pool's size is a constant here: the original stores 256 and loops up to it
+    poolSize = 256;
+    CGenericGameStorage::SaveDataToWorkBuffer(&poolSize, 4);
+    for (loop = 1; loop < 256; loop++)
+    {
+        pIplDef = ms_pPool->GetSlot(loop);
+        bSave = pIplDef && pIplDef->loaded && pIplDef->ignore;
+        CGenericGameStorage::SaveDataToWorkBuffer(&bSave, 1);
+    }
+    return true;
+}
+
+bool CIplStore::Load()
+{
+    UInt32 poolSize, loop;
+    IplDef *pIplDef;
+    bool8 bLoad;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&poolSize, 4);
+    for (loop = 1; loop < 256; loop++)
+    {
+        pIplDef = ms_pPool->GetSlot(loop);
+        CGenericGameStorage::LoadDataFromWorkBuffer(&bLoad, 1);
+        if (pIplDef)
+        {
+            if (bLoad)
+                RequestIplAndIgnore(loop);
+            else if (pIplDef->loaded && pIplDef->ignore)
+                RemoveIplAndIgnore(loop);
+        }
+    }
+    return true;
+}
+
+bool CTheCarGenerators::Save()
+{
+    UInt16 loop;
+    int32 count = 0;
+
+    for (loop = 0; loop < 500; loop++)
+    {
+        if (CarGeneratorArray[loop].m_level == 0 && CarGeneratorArray[loop].m_used)
+            count++;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&count, 4);
+    CGenericGameStorage::SaveDataToWorkBuffer(&ProcessCounter, 1);
+    CGenericGameStorage::SaveDataToWorkBuffer(&GenerateEvenIfPlayerIsCloseCounter, 1);
+    for (loop = 0; loop < 500; loop++)
+    {
+        if (CarGeneratorArray[loop].m_level == 0 && CarGeneratorArray[loop].m_used)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&loop, 2);
+            CGenericGameStorage::SaveDataToWorkBuffer(&CarGeneratorArray[loop], sizeof(CCarGenerator));
+        }
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&m_SpecialPlateHandler.m_nSpecialPlates, 4);
+    for (loop = 0; loop < CSpecialPlateHandler::MAX_SPECIAL_PLATES; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&m_SpecialPlateHandler.m_aSpecialPlates[loop], sizeof(TSpecialPlate));
+    return true;
+}
+
+bool CTheCarGenerators::Load()
+{
+    UInt16 loop, slot_to_write_to;
+
+    Init();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfCarGenerators, 4);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ProcessCounter, 1);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&GenerateEvenIfPlayerIsCloseCounter, 1);
+    for (loop = 0; loop < NumOfCarGenerators; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&slot_to_write_to, 2);
+        if (slot_to_write_to < 500)
+            CGenericGameStorage::LoadDataFromWorkBuffer(&CarGeneratorArray[slot_to_write_to], sizeof(CCarGenerator));
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&m_SpecialPlateHandler.m_nSpecialPlates, 4);
+    for (loop = 0; loop < CSpecialPlateHandler::MAX_SPECIAL_PLATES; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&m_SpecialPlateHandler.m_aSpecialPlates[loop],
+                                                    sizeof(TSpecialPlate));
+    return true;
+}
+
+
+bool CPickups::Save()
+{
+    Int32 Pickup;
+    UInt16 loop;
+
+    for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
+    CGenericGameStorage::SaveDataToWorkBuffer(&CollectedPickUpIndex, 2);
+    CGenericGameStorage::SaveDataToWorkBuffer(&DisplayHelpMessage, 1);
+    for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&aPickUpsCollected[loop], 4);
+    return true;
+}
+
+bool CPickups::Load()
+{
+    Int32 Pickup;
+    UInt16 loop;
+
+    for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
+        // the saved object pointer is stale: the pickup makes its object again
+        if (aPickUps[Pickup].Type != PICKUP_NONE)
+        {
+            if (aPickUps[Pickup].pObject)
+            {
+                aPickUps[Pickup].pObject = NULL;
+                aPickUps[Pickup].bIsPickupNearby = false;
+            }
+        }
+    }
+    NumMessages = 0;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&CollectedPickUpIndex, 2);
+    CGenericGameStorage::LoadDataFromWorkBuffer(&DisplayHelpMessage, 1);
+    for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&aPickUpsCollected[loop], 4);
     return true;
 }
