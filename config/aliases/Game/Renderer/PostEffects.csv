@@ -1,0 +1,13 @@
+name,label
+?m_DarknessFilterAlpha@CPostEffects@@2HA,_ZN12CPostEffects21m_DarknessFilterAlphaE
+?m_DarknessFilterAlphaDefault@CPostEffects@@2HA,_ZN12CPostEffects28m_DarknessFilterAlphaDefaultE
+?m_bCCTV@CPostEffects@@2_NA,_ZN12CPostEffects7m_bCCTVE
+?m_bDarknessFilter@CPostEffects@@2_NA,_ZN12CPostEffects17m_bDarknessFilterE
+?m_bHeatHazeFX@CPostEffects@@2_NA,_ZN12CPostEffects13m_bHeatHazeFXE
+?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
+?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
+?m_bWaterFogScript@CWaterLevel@@2_NA,_ZN11CWaterLevel17m_bWaterFogScriptE
+?m_pGrainRaster@CPostEffects@@2PAURwRaster@@A,_ZN12CPostEffects14m_pGrainRasterE
+?ms_imf@CPostEffects@@2Uimf@1@A,unk_c40150
+?pRasterFrontBuffer@CPostEffects@@2PAURwRaster@@A,_ZN12CPostEffects18pRasterFrontBufferE
+__real@3f800000,fOne
