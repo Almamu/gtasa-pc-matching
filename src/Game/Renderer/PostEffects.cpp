@@ -9,14 +9,19 @@
 #include "../Vehicles/WaterLevel.h"
 #include "weather.h"
 #include "color.h"
+#include "clouds.h"
+#include "../Core/TimeCycle.h"
+#include "../Core/player.h"
+#include "../Maths/Maths.h"
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
 #include <stdio.h>
 #include "../Core/General.h"
 
-#define SCREEN_SCALE_X(a) ((a) * (RsGlobal.screenWidth * (1.0f / 640.0f)))
-#define SCREEN_SCALE_Y(a) ((a) * (RsGlobal.screenHeight * (1.0f / 448.0f)))
+// PC's scaling: Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
+#define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
+#define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
 
 void CPostEffects::ImmediateModeRenderStatesStore()
 {
@@ -234,8 +239,7 @@ void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed *pPed)
             Int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
             if (deathTime < 0)
                 deathTime = -deathTime;
-            // PC multiplies where Android divides by 10000
-            float fColorChanger = deathTime * 0.0001f;
+            float fColorChanger = deathTime / 10000.0f;
             m_fInfraredVisionHeatObjectCol.red -= fColorChanger;
             if (m_fInfraredVisionHeatObjectCol.red < 0.0f)
                 m_fInfraredVisionHeatObjectCol.red = 0.0f;
@@ -761,3 +765,63 @@ void CPostEffects::SetupBackBufferVertex()
     }
 }
 #endif
+
+static float gfFogRadius;
+static float gfFogAngle;
+
+void CPostEffects::Fog()
+{
+    RwRaster *pRaster = RwTextureGetRaster(CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]);
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    float cx = RsGlobal.screenWidth * 0.5f;
+    float cy = RsGlobal.screenHeight * 0.5f;
+    float sx = RsGlobal.screenWidth / 1.5f;
+    float sy = RsGlobal.screenHeight / 1.5f;
+    float fMaxMoveRadius = 160.0f;
+
+    if (FindPlayerSpeed(-1).Magnitude() > 0.06f)
+    {
+        gfFogRadius += CTimer::GetTimeStep() * 0.25f;
+        if (gfFogRadius > fMaxMoveRadius)
+            gfFogRadius = fMaxMoveRadius;
+    }
+    else
+    {
+        gfFogRadius -= CTimer::GetTimeStep() * 0.25f;
+        if (gfFogRadius < 0.0f)
+            gfFogRadius = 0.0f;
+    }
+
+    Int32 alpha = 11;
+    Int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
+    Int32 fxLoop = 10;
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        float radX = cx * 0.5f + gfFogRadius;
+        float radY = cy * 0.5f + gfFogRadius;
+        float n = (i * 36.0f + gfFogAngle) * 3.1415927f / 180.0f;
+        float x = cx + radX * CMaths::Cos(n);
+        float y = cy + radY * CMaths::Sin(n);
+        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
+    }
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        float radX = cx * 0.7f + gfFogRadius;
+        float radY = cy * 0.7f + gfFogRadius;
+        // FAKEMATCH (#875): the original negates the sum and then scales it; every plain negation folds into -pi/180
+        float n = (0.0f - (i * 36.0f + gfFogAngle)) * 3.1415927f / 180.0f;
+        float x = cx + radX * CMaths::Cos(n);
+        float y = cy + radY * CMaths::Sin(n);
+        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
+    }
+
+    gfFogAngle += CTimer::GetTimeStep() / 6.0f;
+
+    ImmediateModeRenderStatesReStore();
+}

@@ -1,4 +1,5 @@
 name,label
+?FindPlayerSpeed@@YAABVCVector@@H@Z,_Z15FindPlayerSpeedi
 ?ImmediateModeFilterStuffInitialize@CPostEffects@@SAXXZ,_ZN12CPostEffects34ImmediateModeFilterStuffInitializeEv
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RsCameraBeginUpdate@@YAPAURwCamera@@PAU1@@Z,_Z19RsCameraBeginUpdateP8RwCamera
@@ -6,6 +7,7 @@ name,label
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetupBackBufferVertex@CPostEffects@@SAXXZ,_ZN12CPostEffects21SetupBackBufferVertexEv
 ?m_CCTVcol@CPostEffects@@2VCRGBA@@A,_ZN12CPostEffects9m_CCTVcolE
+?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_DarknessFilterAlpha@CPostEffects@@2HA,_ZN12CPostEffects21m_DarknessFilterAlphaE
 ?m_DarknessFilterAlphaDefault@CPostEffects@@2HA,_ZN12CPostEffects28m_DarknessFilterAlphaDefaultE
 ?m_HeatHazeFXIntensity@CPostEffects@@2HA,_ZN12CPostEffects21m_HeatHazeFXIntensityE
@@ -35,9 +37,12 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_imf@CPostEffects@@2Uimf@1@A,unk_c40150
+?ms_vc@CClouds@@2UvolumeClouds@1@A,unk_c6aab0
 ?pRasterFrontBuffer@CPostEffects@@2PAURwRaster@@A,_ZN12CPostEffects18pRasterFrontBufferE
 __local_src_Game_Renderer_PostEffects_?grainSeed@?1??Grain@CPostEffects@@SAXH_N@Z@4HA,unk_c4031c
 __local_src_Game_Renderer_PostEffects__fDayNightBalanceParamOld,unk_c3f860
+__local_src_Game_Renderer_PostEffects__gfFogAngle,unk_c402dc
+__local_src_Game_Renderer_PostEffects__gfFogRadius,unk_c402e4
 __local_src_Game_Renderer_PostEffects__hpS,unk_c3f868
 __local_src_Game_Renderer_PostEffects__hpX,unk_c3fe08
 __local_src_Game_Renderer_PostEffects__hpY,unk_c3fb38
@@ -48,10 +53,18 @@ __real@38000000,unk_858b14
 __real@38d1b717,unk_858fc4
 __real@3acccccd,unk_859520
 __real@3b124925,unk_859524
+__real@3c8efa35,unk_8595ec
+__real@3d75c28f,unk_859934
+__real@3e2aaaab,unk_85f0a0
+__real@3e800000,unk_858c84
+__real@3f000000,unk_858b8c
+__real@3f2aaaab,unk_862d68
+__real@3f333333,unk_858cb0
 __real@3f800000,fOne
 __real@3fc00000,unk_858ce8
 __real@4000000000000000,unk_86f990
 __real@41c00000,unk_85f114
+__real@42100000,unk_863204
 __real@423c0000,unk_866c4c
 __real@42480000,unk_858b40
 __real@42500000,unk_87262c
@@ -60,3 +73,4 @@ __real@42780000,unk_86503c
 __real@428c0000,fVehicleLODDistance
 __real@42a00000,unk_858a14
 __real@42c80000,unk_858628
+__real@43200000,unk_858970
