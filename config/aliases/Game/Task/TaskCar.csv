@@ -106,6 +106,7 @@ name,label
 ?CarHasDoorToClose@CCarEnterExit@@SA_NABVCVehicle@@H@Z,sub_64ee10
 ?CarHasDoorToOpen@CCarEnterExit@@SA_NABVCVehicle@@H@Z,sub_64edd0
 ?CarHasOpenableDoor@CCarEnterExit@@SA_NABVCVehicle@@HABVCPed@@@Z,sub_64ee50
+?CarHasPartiallyOpenDoor@CCarEnterExit@@SA_NABVCVehicle@@H@Z,sub_64ee70
 ?CheckDoorsFreeOfPeds@CTaskSimpleCarWaitForDoorNotToBeInUse@@SAXABVCVehicle@@HAA_N1@Z,sub_646cf0
 ?Clone@CTaskComplexCarDrive@@UBEPAVCTask@@XZ,_ZNK20CTaskComplexCarDrive5CloneEv
 ?Clone@CTaskComplexCarDriveMission@@UBEPAVCTask@@XZ,_ZNK27CTaskComplexCarDriveMission5CloneEv
@@ -214,6 +215,8 @@ name,label
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
 ?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,sub_673d00
 ?HasKilledPed@CEventDamage@@QBE_NXZ,sub_4abca0
+?IsCarDoorInUse@CCarEnterExit@@SA_NABVCVehicle@@HH@Z,sub_64ec90
+?IsCarDoorReady@CCarEnterExit@@SA_NABVCVehicle@@H@Z,sub_64ed90
 ?IsCarQuickJackPossible@CCarEnterExit@@SA_NABVCVehicle@@HABVCPed@@@Z,sub_64ef00
 ?IsCarSlowJackRequired@CCarEnterExit@@SA_NABVCVehicle@@HABVCPed@@@Z,sub_64ef70
 ?IsCarUpsideDown@CUpsideDownCarCheck@@QAEEPBVCVehicle@@@Z,_ZN19CUpsideDownCarCheck15IsCarUpsideDownEPK8CVehicle
