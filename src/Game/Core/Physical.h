@@ -110,12 +110,12 @@ public:
     void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
+    void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
     float GetMass() { return m_fMass; }
-    void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
     void RemoveFromMovingList();
     void AddCollisionRecord(CEntity *pEntity);
     void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }
