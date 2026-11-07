@@ -11,6 +11,7 @@ class CSimpleTransform
     float m_heading;
 public:
     CVector &GetTranslate() { return m_translate; }
+    CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
 };
@@ -27,6 +28,13 @@ public:
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;
+    // an if here, not Android's ternary: CClouds::RenderSkyPolys copies straight into its local with it (a draft so far)
+    CVector GetForward() const
+    {
+        if (m_pMat)
+            return m_pMat->GetForward();
+        return m_transform.GetForward();
+    }
     float GetRoll() const
     {
         // the original's copies record fRoll in a block and an inlined Magnitude2D (CClouds::Render, Placeable.h:149-153)

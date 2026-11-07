@@ -1,4 +1,6 @@
 name,label
+??9@YA_NABVCVector@@0@Z,sub_509760
+??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??_C@_05IPNMMEJB@lunar?$AA@,aLunar
 ??_C@_06FHNEGKPM@lunarm?$AA@,maskName
 ??_C@_06GJPLGNKE@cloud1?$AA@,aCloud1
@@ -16,6 +18,7 @@ name,label
 ?FlushSpriteBuffer@CSprite@@SAXXZ,_ZN7CSprite17FlushSpriteBufferEv
 ?Foggyness@CWeather@@2MA,_ZN8CWeather9FoggynessE
 ?Foggyness_SF@CWeather@@2MA,unk_c812fc
+?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetRight@CPlaceable@@QBE?AVCVector@@XZ,_ZNK10CPlaceable8GetRightEv
 ?GetUp@CPlaceable@@QBE?AVCVector@@XZ,sub_50e420
 ?ImmediateModeRenderStatesReStore@CPostEffects@@SAXXZ,_ZN12CPostEffects32ImmediateModeRenderStatesReStoreEv
@@ -32,6 +35,7 @@ name,label
 ?RenderBufferedOneXLUSprite@CSprite@@SAXMMMMMEEEFME@Z,_ZN7CSprite26RenderBufferedOneXLUSpriteEfffffhhhsfh
 ?RenderBufferedOneXLUSprite_Rotate_Dimension@CSprite@@SAXMMMMMEEEFMME@Z,_ZN7CSprite43RenderBufferedOneXLUSprite_Rotate_DimensionEfffffhhhsffh
 ?RenderOneXLUSprite@CSprite@@SAXMMMMMEEEFMEEE@Z,_ZN7CSprite18RenderOneXLUSpriteEfffffhhhsfhhhff
+?RenderOutGeometryBuffer@CBrightLights@@SAXXZ,_ZN13CBrightLights23RenderOutGeometryBufferEv
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SunBlockedByClouds@CCoronas@@2_NA,_ZN8CCoronas18SunBlockedByCloudsE
 ?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
@@ -41,12 +45,17 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
 ?Wind@CWeather@@2MA,_ZN8CWeather4WindE
+?WindDir@CWeather@@2VCVector@@A,_ZN8CWeather7WindDirE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gpCloudTex@@3PAPAURwTexture@@A,gpCloudTex
 ?gpMoonMask@@3PAURwTexture@@A,gpMoonMask
+?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A,unk_b7cb10
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_VolumetricCloudsUsedNum@CClouds@@2HA,unk_c6aa5c
+?m_bVolumetricCloudHeightSwitch@CClouds@@2_NA,unk_8d538c
+?m_fVolumetricCloudDensity@CClouds@@2MA,unk_8d5388
 ?m_fVolumetricCloudMaxDistance@CClouds@@2MA,unk_c6aa58
+?m_fVolumetricCloudWindMoveFactor@CClouds@@2MA,unk_8d5390
 ?m_fWaterFXStartUnderWaterness@CPostEffects@@2MA,_ZN12CPostEffects29m_fWaterFXStartUnderWaternessE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_cameraRoll@CClouds@@2MA,unk_c6aa64
@@ -58,9 +67,15 @@ name,label
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
 ?ms_vc@CClouds@@2UvolumeClouds@1@A,unk_c6aab0
+?pDirect@@3PAURpLight@@A,pDirect
+?unk_c02cb0@@3U_D3DLIGHT9@@A,unk_c02cb0
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
+__local_src_Game_Renderer_clouds_?$S1@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4IA,unk_c6e974
 __local_src_Game_Renderer_clouds_?LTrailIndices@?1??Render@CClouds@@SAXXZ@4PAGA,unk_8d579c
+__local_src_Game_Renderer_clouds_?gPosLastCamera@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,unk_c6e964
+__local_src_Game_Renderer_clouds_?gPosLastPlayer@?BL@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,unk_c6e958
+__local_src_Game_Renderer_clouds_?gfVolumetricCloudFader@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4MA,unk_c6e970
 __local_src_Game_Renderer_clouds__BowBlue,unk_8d5380
 __local_src_Game_Renderer_clouds__BowGreen,unk_8d5378
 __local_src_Game_Renderer_clouds__BowRed,unk_8d5370

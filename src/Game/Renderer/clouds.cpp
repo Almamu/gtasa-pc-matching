@@ -2,6 +2,7 @@
 #include <rpworld.h>
 #include <string.h>
 #include "Coronas.h"
+#include "specialfx.h"
 #include "Draw.h"
 #include "PostEffects.h"
 #include "Sprite.h"
@@ -29,13 +30,6 @@ float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
-
-static float RandomArray[80] = {
-    0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
-    0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
-    0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
-    0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
-    0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
 
 static float fgMovingFogAlphaFader = 1.0f;
 
@@ -336,6 +330,81 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
+#ifdef NONMATCHING
+// Draft: the first 0x60 bytes match; then the original builds each vertex with a smaller frame (0x64 against 0x84) and
+// longer code (0xe60 against 0xcfd), so the CVector arithmetic of the five polys is written differently from Android's
+void CClouds::RenderSkyPolys()
+{
+    // this build's: no downConst, and no test of the player's height, vehicle or jetpack for the last poly, which it
+    // always draws; and the bands are 0.1 and 0.3 deep where Android's are 0.05 and 0.15
+    CVector VertexCoors;
+    CVector Forward = TheCamera.GetForward();
+    Forward.z = 0.0f;
+    Forward.Normalise();
+    CVector Right(Forward.y, -Forward.x, 0.0f);
+    CVector Center = TheCamera.GetPosition();
+
+    CRGBA InterpolatedGreyColour;
+    float I = CMaths::Max(CMaths::Min((TheCamera.GetPosition().z - 25.0f) / 80.0f, 1.0f), 0.0f);
+    I = CMaths::Max(I, CWeather::Foggyness);
+    InterpolatedGreyColour.red = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyRed(), (1.0f - I)) +
+                                 CMaths::MultNorm(CTimeCycle::GetFogRed(), I);
+    InterpolatedGreyColour.green = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyGreen(), (1.0f - I)) +
+                                   CMaths::MultNorm(CTimeCycle::GetFogGreen(), I);
+    InterpolatedGreyColour.blue = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyBlue(), (1.0f - I)) +
+                                  CMaths::MultNorm(CTimeCycle::GetFogBlue(), I);
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    Right = Right * 1.4f;
+
+    SetUpOneSkyPoly(Center + (Forward - Right + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Right + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Forward - Right) * 30.0f,
+                    Center + (Right + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
+                    CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(),
+                    CTimeCycle::GetFogBlue());
+
+    SetUpOneSkyPoly(Center + (Forward - Right) * 30.0f, Center + (Right + Forward) * 30.0f,
+                    Center + (Forward - Right - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(),
+                    CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), CTimeCycle::GetFogRed(),
+                    CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
+
+    SetUpOneSkyPoly(Center + (Forward - Right - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Forward - Right - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, CTimeCycle::GetFogRed(),
+                    CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), InterpolatedGreyColour.red,
+                    InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
+
+    SetUpOneSkyPoly(Center + (Forward - Right + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Right + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (-Forward - Right + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Right - Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, CTimeCycle::GetSkyTopRed(),
+                    CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyTopRed(),
+                    CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue());
+
+    SetUpOneSkyPoly(Center + (Forward - Right - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (Right + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (-Forward - Right - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (Right - Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, InterpolatedGreyColour.red,
+                    InterpolatedGreyColour.green, InterpolatedGreyColour.blue, InterpolatedGreyColour.red,
+                    InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
+
+    CBrightLights::RenderOutGeometryBuffer();
+}
+#endif
+
 void CClouds::VolumetricCloudsInit()
 {
     float sizeX = 1.0f;
@@ -622,6 +691,10 @@ float CClouds::VolumetricCloudsGetMaxDistance()
     return maxDistance;
 }
 
+#ifdef NONMATCHING
+// Draft: matches up to the vehicle's position (+0x20f), where the original calls CVector::operator+= in each arm of
+// GetPosition with its own lea ecx, where this hoists it; after that, the random offsets' stores come before the pushes
+// for the next randomf here, and the sky colour sum loads the bottom colours first in the original
 void CClouds::VolumetricCloudsRender()
 {
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
@@ -870,6 +943,7 @@ void CClouds::VolumetricCloudsRender()
 
     CPostEffects::ImmediateModeRenderStatesReStore();
 }
+#endif
 
 void CClouds::MovingFogInit()
 {
@@ -1183,6 +1257,8 @@ typedef struct _D3DCAPS9
 // no name in Android: the light CCustomCarEnvMapPipeline sets for the car's specular pass
 extern D3DLIGHT9 unk_c02cb0;
 
+#ifdef NONMATCHING
+// Draft: only the prologue differs, xor eax, eax before push edi in the original against after it here
 void CClouds::RenderHorizon()
 {
     memset(&unk_c02cb0, 0, sizeof(unk_c02cb0));
@@ -1210,7 +1286,11 @@ void CClouds::RenderHorizon()
     unk_c02cb0.Attenuation1 = 0.0f;
     unk_c02cb0.Attenuation2 = 0.0f;
 }
+#endif
 
+#ifdef NONMATCHING
+// Draft: the original works out the three tests of the caps into byte registers before testing any of them (cmp, sbb,
+// inc for the texture count), where cl here tests each as it goes
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
@@ -1225,3 +1305,4 @@ RwBool IsEnvirinmentMappingSupprted()
 
     return bTextures && bBlendFactorAlpha && bMultiplyAdd && bSpecular;
 }
+#endif
