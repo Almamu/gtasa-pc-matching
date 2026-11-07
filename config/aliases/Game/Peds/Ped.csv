@@ -54,7 +54,11 @@ __local_src_Game_Peds_Ped_?FLASH_BLEND_MULT@?7??SetGunFlashAlpha@CPed@@QAEX_N@Z@
 __local_src_Game_Peds_Ped_?yOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21e8
 __local_src_Game_Peds_Ped_?zOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21ec
 __local_src_Game_Peds_Ped__BIKE_RIDING_SKILL_LIMIT,unk_86c2a4
+__local_src_Game_Peds_Ped__PED_HEADING_RATE_ACCEL_ADD,unk_86c288
+__local_src_Game_Peds_Ped__PED_HEADING_RATE_ACCEL_MIN,unk_86c284
 __local_src_Game_Peds_Ped__PED_MAXFALLINGSPEEDCHANGE,unk_86c28c
+__local_src_Game_Peds_Ped__PED_SLOPE_PITCH_RATE,unk_86c278
+__local_src_Game_Peds_Ped__PED_SLOPE_RETURN_RATE,unk_86c280
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

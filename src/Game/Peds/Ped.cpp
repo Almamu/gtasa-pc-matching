@@ -981,6 +981,7 @@ bool CPed::TurnBody()
             m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
     }
 
+    // FAKEMATCH (#994): Android passes m_fLookHeading straight in; only the copy first gives the original's frame slot
     fDesiredHeading = m_fLookHeading;
     fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
     fCurrentHeadingDegrees = m_fCurrentHeading;
