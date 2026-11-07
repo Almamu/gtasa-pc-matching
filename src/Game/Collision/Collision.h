@@ -10,6 +10,7 @@ class CCollisionData;
 class CCollision
 {
 public:
+    static float DistToLine(const CVector *pLineStart, const CVector *pLineEnd, const CVector *pPoint);
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
     static void RemoveTrianglePlanes(CCollisionData *pColData);
 };

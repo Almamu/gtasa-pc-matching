@@ -139,7 +139,13 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0xa];  // 0x430: not declared yet
+    uint8 _pad430[0x4];  // 0x430: not declared yet
+    uint8 m_colour1;  // 0x434
+    uint8 m_colour2;  // 0x435
+    uint8 m_colour3;  // 0x436
+    uint8 m_colour4;  // 0x437
+    int8 m_comp1;  // 0x438
+    int8 m_comp2;  // 0x439
     Int16 m_upgrades[15];  // 0x43a
     uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
@@ -245,6 +251,8 @@ public:
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
+    int GetPlaneNumGuns();
+    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
     static void *operator new(size_t nSize);

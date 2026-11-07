@@ -54,7 +54,9 @@ public:
     float ActualSpeed;  // 0x38
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
-    uint8 _pad41[0x1b];  // 0x41: not declared yet
+    uint8 _pad41[0xe];  // 0x41: not declared yet
+    uint8 TargetReachedDist;  // 0x4f
+    uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x30];  // 0x68: not declared yet
 };
