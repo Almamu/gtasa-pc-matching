@@ -1,0 +1,8 @@
+name,label
+?FadeBlue@CDraw@@2EA,unk_c3efaa
+?FadeGreen@CDraw@@2EA,unk_c3efa9
+?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
+?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
+__real@00000000,fZero

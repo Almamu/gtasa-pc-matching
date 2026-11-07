@@ -29,7 +29,6 @@ name,label
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?ForAllMatching@CQuadTreeNode@@QAEXABVCVector2D@@P6AX0PAX@Z@Z,sub_5529f0
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
-?GetFadeStage@CCamera@@QAEHXZ,CCamera__GetFadeStage
 ?IncludeEntity@CIplStore@@SAXHPAVCEntity@@@Z,_ZN9CIplStore13IncludeEntityEiP7CEntity
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadCarGenerator@CFileLoader@@SAXPAVCFileCarGenerator@@H@Z,_ZN11CFileLoader16LoadCarGeneratorEP17CFileCarGeneratori
