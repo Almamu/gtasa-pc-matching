@@ -187,6 +187,7 @@ public:
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
 
+    CVehicle(UInt8 CreatedBy);
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
     virtual ~CVehicle();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
@@ -301,4 +302,5 @@ public:
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void DoDriveByShootings();
+    void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
 };
