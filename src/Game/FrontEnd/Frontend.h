@@ -34,6 +34,7 @@ public:
     void Process();
     void UnloadTextures();
     void MessageScreen(const char *pText, bool bFullScreen, bool bPushBack);
+    bool8 CheckMissionPackValidMenu();
 };
 
 extern CMenuManager FrontEndMenuManager;
