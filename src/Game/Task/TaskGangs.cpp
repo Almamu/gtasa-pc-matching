@@ -8,12 +8,15 @@
 #include "../Core/ModelIndices.h"
 #include "../Core/Physical.h"
 #include "../Core/Timer.h"
+#include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "TaskAnims.h"
@@ -1179,4 +1182,209 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed *pPed)
         }
     }
     return false;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskComplexPassObject
+
+CTaskComplexPassObject::CTaskComplexPassObject(CPed *pPed, bool8 isPasser)
+    : CTaskComplex()
+{
+    m_pPed = pPed;
+    m_isPasser = isPasser;
+    if (m_pPed)
+        m_pPed->RegisterReference((CEntity **)&m_pPed);
+}
+
+CTaskComplexPassObject::~CTaskComplexPassObject()
+{
+    if (m_pPed)
+        m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+}
+
+bool CTaskComplexPassObject::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    AbortIK(pPed);
+    return true;
+}
+
+void CTaskComplexPassObject::AbortIK(CPed *pPed)
+{
+    if (g_ikChainMan.IsArmPointing(0, pPed))
+        g_ikChainMan.AbortPointArm(0, pPed, 500);
+}
+
+CTask *CTaskComplexPassObject::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pPed && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY)
+    {
+        g_ikChainMan.PointArm("CTaskComplexPassObject", 0, pPed, NULL, -1, (RwV3d *)&m_targetPos, 0.25f, 250, 30.0f);
+        return new CTaskSimpleStandStill(999999, false, false, 8.0f);
+    }
+    AbortIK(pPed);
+    return NULL;
+}
+
+CTask *CTaskComplexPassObject::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_pPed)
+    {
+        if (pPed->IsPlayer() || m_pPed->IsPlayer())
+        {
+            AbortIK(pPed);
+            return NULL;
+        }
+        if (!m_isPasser)
+            m_pEntity = m_pPed->GetEntityThatThisPedIsHolding();
+        else
+            m_pEntity = pPed->GetEntityThatThisPedIsHolding();
+        if (m_pEntity)
+            m_pEntity->RegisterReference(&m_pEntity);
+
+        CVector vec = m_pPed->GetPosition() - pPed->GetPosition();
+        float dist = vec.MagnitudeSqr();
+        if (dist <= 2.25f)
+        {
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), 1000);
+            m_targetPos = m_pPed->GetPosition() + vec * 0.5f;
+            return new CTaskComplexTurnToFaceEntityOrCoord(m_pPed, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                           CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+        }
+    }
+    AbortIK(pPed);
+    return NULL;
+}
+
+CTask *CTaskComplexPassObject::ControlSubTask(CPed *pPed)
+{
+    if (m_pPed)
+    {
+        if (m_timer.IsSet() && m_timer.IsOutOfTime())
+        {
+            // the receiver takes the object from the passer's hand into its own right hand
+            if (!m_isPasser && m_pEntity)
+            {
+                CTaskSimpleHoldEntity *pTask =
+                    (CTaskSimpleHoldEntity *)m_pPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+                if (pTask)
+                {
+                    CEntity *pEntity = pTask->GetEntityBeingHeld();
+                    pTask->DropEntity(m_pPed, false);
+                    CVector offset(0.0f, 0.0f, 0.0f);
+                    pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                        new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16, ANIM_STD_NUM, ANIM_STD_PED, true));
+                }
+            }
+            AbortIK(pPed);
+            return NULL;
+        }
+        return m_pSubTask;
+    }
+    AbortIK(pPed);
+    return NULL;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskComplexGangJoinRespond
+
+CTaskComplexGangJoinRespond::CTaskComplexGangJoinRespond(bool8 response)
+    : CTaskComplex()
+{
+    m_response = response;
+    m_animsReferenced = false;
+}
+
+CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond()
+{
+    if (m_animsReferenced)
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+}
+
+bool CTaskComplexGangJoinRespond::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    return true;
+}
+
+CTask *CTaskComplexGangJoinRespond::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ANIM)
+    {
+        return NULL;
+    }
+    else
+    {
+        if (m_animsReferenced)
+        {
+            if (m_response == true)
+            {
+                return new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_JOIN_YES, 4.0f, false);
+            }
+            else
+            {
+                return new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_JOIN_NO, 4.0f, false);
+            }
+        }
+        else
+        {
+            m_attempts++;
+
+            if (m_attempts > 10)
+            {
+                return NULL;
+            }
+            else
+            {
+                return new CTaskSimpleStandStill(250, false, false, 8.0f);
+            }
+        }
+    }
+}
+
+CTask *CTaskComplexGangJoinRespond::CreateFirstSubTask(CPed *pPed)
+{
+    m_attempts = 0;
+    return new CTaskComplexTurnToFaceEntityOrCoord(FindPlayerPed(0),
+                                                   CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                   CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+}
+
+CTask *CTaskComplexGangJoinRespond::ControlSubTask(CPed *pPed)
+{
+    CVector vDir;
+    vDir.FromSubtract(FindPlayerPed(-1)->GetPosition(), pPed->GetPosition());
+    vDir.z = 0.0f;
+    vDir.Normalise();
+    float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+    pPed->SetDesiredHeading(fDesiredHeading);
+
+    if (!m_animsReferenced)
+    {
+        if (CTaskComplexGangLeader::ShouldLoadGangAnims())
+        {
+            int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+            CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+            if (pAnimBlock->m_loaded != true)
+            {
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+            }
+            else
+            {
+                CAnimManager::AddAnimBlockRef(blockIndex);
+                m_animsReferenced = true;
+            }
+        }
+    }
+    else if (!CTaskComplexGangLeader::ShouldLoadGangAnims())
+    {
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
+    return m_pSubTask;
 }
