@@ -1,0 +1,937 @@
+#include <stdio.h>
+#include <string.h>
+#include <rwcore.h>
+#include <rpworld.h>
+#include "Camera.h"
+#include "Game.h"
+#include "Pad.h"
+#include "TimeCycle.h"
+#include "Timer.h"
+#include "World.h"
+#include "player.h"
+#include "../Audio/AudioEngine.h"
+#include "../FrontEnd/Frontend.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Rect.h"
+#include "../Peds/PlayerPed.h"
+#include "../Renderer/Draw.h"
+#include "../Renderer/color.h"
+#include "../Renderer/pointlights.h"
+#include "../RwStuff/setup.h"
+#include "../skeleton/skeleton.h"
+
+// What Main.cpp only calls, for classes whose own headers don't have these yet
+class C2dEffect { public: static bool PluginAttach(); };
+class CBirds { public: static void Render(); };
+class CCarFXRenderer { public: static RwBool RegisterPlugins(); };
+class CClouds
+{
+public:
+    static void MovingFogRender();
+    static void Render();
+    static void RenderBottomFromHeight();
+    static void RenderSkyPolys();
+    static void VolumetricCloudsRender();
+};
+class CCollisionPlugin { public: static bool PluginAttach(); };
+class CCoronas { public: static void Render(); static void RenderReflections(); static void RenderSunReflection(); };
+class CCredits
+{
+public:
+    static bool bCreditsGoing;
+    static void RenderCredits();
+    static void Render()
+    {
+        if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
+            RenderCredits();
+    }
+};
+class CCustomBuildingRenderer { public: static RwBool PluginAttach(); };
+class CDarkel { public: static void DrawMessages(); };
+class CDebug { public: static void DebugDisplayTextBuffer(); };
+class CFont { public: static void InitPerFrame(); static void SetAlphaFade(float fAlpha); };
+class CGarages { public: static void PrintMessages(); };
+class CGlass { public: static void Render(); };
+class CHeli
+{
+public:
+    static int32 NumberOfSearchLights;
+    static void Pre_SearchLightCone();
+    static void Post_SearchLightCone();
+    static void RenderAllHeliSearchLights();
+};
+class CHud { public: static void Draw(); static void DrawAfterFade(); };
+class CLoadingScreen
+{
+public:
+    static void NewChunkLoaded();
+    static void SetLoadingBarMsg(const char *pMsg, const char *pMsg2);
+};
+class CMessages { public: static void Display(uint8 bAfterFade); };
+class CMirrors
+{
+public:
+    static int32 TypeOfMirror;
+    static bool bRenderingReflection;
+    static void BeforeMainRender();
+    static void RenderMirrorBuffer();
+};
+class CMovingThings { public: static void Render(); static void Render_BeforeClouds(); };
+class COnscreenTimer { public: void ProcessForDisplay(); };
+class CPickups { public: static void RenderPickUpText(); };
+class CPlantMgr { public: static void Render(); };
+class CPopCycle { public: static void Display(); };
+class CPostEffects { public: static void Render(); };
+class CRealTimeShadowManager { public: void Update(); };
+class CRenderer
+{
+public:
+    static void ConstructRenderList();
+    static void PreRender();
+    static void RenderEverythingBarRoads();
+    static void RenderFadingInEntities();
+    static void RenderFadingInUnderwaterEntities();
+    static void RenderFirstPersonVehicle();
+    static void RenderRoads();
+};
+class CReplay { public: static uint8 Mode; static void Display(); };
+class CRopes { public: static void Render(); };
+class CShadows { public: static void RenderStaticShadows(); static void RenderStoredShadows(); static void UpdateStaticShadows(); };
+class CSkidmarks { public: static void Render(); };
+class CSpecialFX { public: static void Render(); static void Render2DFXs(); };
+class CSprite2d
+{
+public:
+    static void DrawRect(const CRect &rect, const CRGBA &colour);
+    static void DrawRect(const CRect &rect, const CRGBA &bl, const CRGBA &br, const CRGBA &tl, const CRGBA &tr);
+    static void InitPerFrame();
+    static void SetRecipNearClip();
+};
+class CTheScripts
+{
+public:
+    static UInt16 NumberOfScriptSearchLights;
+    static void RenderAllSearchLights();
+};
+class CTxdStore { public: static bool PluginAttach(); };
+class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
+class CVehicleRecording { public: static void Render(); };
+class CVisibilityPluginsLinkList { public: void Clear(); };
+class CVisibilityPlugins
+{
+public:
+    static CVisibilityPluginsLinkList ms_weaponPedsForPC;
+    static RwBool PluginAttach();
+    static void RenderReallyDrawLastObjects();
+    static void RenderWeaponPedsForPC();
+    static void SetRenderWareCamera(RwCamera *pCamera);
+};
+class CWaterCannons { public: static void Render(); };
+class CWaterLevel { public: static void RenderWater(); static void RenderWaterFog(); };
+class CWeapon_ { public: };
+class CWeaponEffects { public: static void Render(); };
+class CWeather
+{
+public:
+    static float UnderWaterness;
+    static bool LightningFlash;
+    static void RenderRainStreaks();
+};
+class CWorldPeds { public: };
+
+class BreakManager_c { public: void Render(uint8 bPartial); };
+class Fx_c { public: void Render(RwCamera *pCamera, uint8 bHeatHaze); };
+
+extern BreakManager_c g_breakMan;
+extern Fx_c g_fx;
+extern CRealTimeShadowManager g_realTimeShadowMan;
+
+// the gamma ramp that was in use before the game changed it, and whether it has
+struct D3DGAMMARAMP;
+struct IDirect3DDevice9
+{
+    virtual long __stdcall QueryInterface(const void *riid, void **ppvObj) = 0;
+    virtual unsigned long __stdcall AddRef() = 0;
+    virtual unsigned long __stdcall Release() = 0;
+    virtual long __stdcall TestCooperativeLevel() = 0;
+    virtual unsigned int __stdcall GetAvailableTextureMem() = 0;
+    virtual long __stdcall EvictManagedResources() = 0;
+    virtual long __stdcall GetDirect3D(void **ppD3D9) = 0;
+    virtual long __stdcall GetDeviceCaps(void *pCaps) = 0;
+    virtual long __stdcall GetDisplayMode(unsigned int iSwapChain, void *pMode) = 0;
+    virtual long __stdcall GetCreationParameters(void *pParameters) = 0;
+    virtual long __stdcall SetCursorProperties(unsigned int XHotSpot, unsigned int YHotSpot, void *pCursorBitmap) = 0;
+    virtual void __stdcall SetCursorPosition(int X, int Y, unsigned long Flags) = 0;
+    virtual int __stdcall ShowCursor(int bShow) = 0;
+    virtual long __stdcall CreateAdditionalSwapChain(void *pPresentationParameters, void **pSwapChain) = 0;
+    virtual long __stdcall GetSwapChain(unsigned int iSwapChain, void **pSwapChain) = 0;
+    virtual unsigned int __stdcall GetNumberOfSwapChains() = 0;
+    virtual long __stdcall Reset(void *pPresentationParameters) = 0;
+    virtual long __stdcall Present(const void *pSourceRect, const void *pDestRect, void *hDestWindowOverride,
+                                   const void *pDirtyRegion) = 0;
+    virtual long __stdcall GetBackBuffer(unsigned int iSwapChain, unsigned int iBackBuffer, int Type,
+                                         void **ppBackBuffer) = 0;
+    virtual long __stdcall GetRasterStatus(unsigned int iSwapChain, void *pRasterStatus) = 0;
+    virtual long __stdcall SetDialogBoxMode(int bEnableDialogs) = 0;
+    virtual void __stdcall SetGammaRamp(unsigned int iSwapChain, unsigned long Flags, const D3DGAMMARAMP *pRamp) = 0;
+};
+
+extern "C" D3DGAMMARAMP savedGamma;
+extern bool gammaSet;
+
+extern "C" void *RwD3D9GetCurrentD3DDevice();
+
+RwBool RpWorldPluginAttach();
+extern "C" RwBool RpSkinPluginAttach();
+extern "C" RwBool RtAnimInitialize();
+RwBool RpHAnimPluginAttach();
+RwBool NodeNamePluginAttach();
+RwBool RpAnimBlendPluginAttach();
+RwBool RpMatFXPluginAttach();
+extern "C" RwBool RpUVAnimPluginAttach();
+RwBool RpAnisotPluginAttach();
+RwBool BreakablePluginAttach();
+RwBool PipelinePluginAttach();
+RwBool Initialise3D(void *param);
+RwBool AttachInputDevices();
+RwCamera *RsCameraBeginUpdate(RwCamera *pCamera);
+void RsCameraShowRaster(RwCamera *pCamera);
+RwImage *RsGrabScreen(RwCamera *pCamera);
+RwBool RsInitialize();
+void RsMouseSetPos(RwV2d *pPos);
+void RsRwTerminate();
+RwImage *RtBMPImageWrite(RwImage *pImage, const RwChar *pFilename);
+void CameraSize(RwCamera *pCamera, RwRect *pRect, float ViewWindow, float AspectRatio);
+void DefinedState();
+void DoRWRenderHorizon();
+void FlushObrsPrintfs();
+void RenderFontBuffer();
+void SecuromStateDisplay();
+void SetLightsWithTimeOfDayColour(RpWorld *pWorld);
+void sub_7113b0();
+
+extern uint16 version_number;
+extern CRGBA gColourTop;
+extern uint32 TimeToStayFadedBeforeFadeOut;
+extern bool StillToFadeOut;
+extern bool JustLoadedDontFadeInYet;
+static uint32 TimeStartedCountingForFade;
+
+bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
+                                   Int16 BottomBlue, Int16 alpha);
+void Render2dStuff();
+
+static float smallestZUnit = 1.0f / 16777216.0f;
+static float gBufferFixAmount = 2.0f;
+
+void IdleThread(void *pData)
+{
+    while (true)
+        ;
+}
+
+void CreateIdleThread()
+{
+}
+
+RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
+{
+    char temp[255];
+    RwImage *pImage = RsGrabScreen(camera);
+    RwBool rt = TRUE;
+
+    if (pImage)
+    {
+        strcpy(temp, filename);
+
+        if (!RtBMPImageWrite(pImage, temp))
+            rt = FALSE;
+
+        RwImageDestroy(pImage);
+
+        return rt;
+    }
+    return FALSE;
+}
+
+bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
+                           Int16 BottomBlue, Int16 alpha)
+{
+    CDraw::CalculateAspectRatio();
+    CRGBA ColourTop;
+    CRGBA ColourBottom;
+
+    CFont::SetAlphaFade(255.0f);
+
+    ColourTop.red = TopRed;
+    ColourTop.green = TopGreen;
+    ColourTop.blue = TopBlue;
+    ColourTop.alpha = alpha;
+    ColourBottom.red = BottomRed;
+    ColourBottom.green = BottomGreen;
+    ColourBottom.blue = BottomBlue;
+    ColourBottom.alpha = alpha;
+
+    float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
+
+    CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
+
+    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+
+    RwCameraClear(Scene.camera, (RwRGBA *)&ColourTop, rwCAMERACLEARZ);
+
+    if (!RsCameraBeginUpdate(Scene.camera))
+        return false;
+
+    CSprite2d::InitPerFrame();
+
+    if (alpha != 0)
+    {
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), ColourBottom, ColourBottom,
+                            ColourTop, ColourTop);
+    }
+
+    return true;
+}
+
+#ifdef NONMATCHING
+// the original loads ViewWindow before the aspect ratio and pushes that after the fptan: here the load comes first and the
+// push before it. Tan as a statement before or after CalculateAspectRatio, or a local for the ratio, change nothing.
+bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
+                                   Int16 BottomBlue, Int16 alpha)
+{
+    float ViewWindow = CDraw::GetFOV() * (PI / 360.0f);
+
+    CDraw::CalculateAspectRatio();
+
+    float ViewTan = CMaths::Tan(ViewWindow);
+    float AspectRatio = CDraw::GetAspectRatio();
+
+    CameraSize(Scene.camera, NULL, ViewTan, AspectRatio);
+
+    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+
+    RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+
+    if (!RsCameraBeginUpdate(Scene.camera))
+        return false;
+
+    DefinedState();
+    TheCamera.m_viewMatrix.Update();
+
+    CClouds::RenderSkyPolys();
+
+    return true;
+}
+#endif
+
+void DoRWStuffEndOfFrame()
+{
+    CDebug::DebugDisplayTextBuffer();
+
+    FlushObrsPrintfs();
+
+    RwCameraEndUpdate(Scene.camera);
+
+    RsCameraShowRaster(Scene.camera);
+}
+
+RwBool PluginAttach()
+{
+    if (!RpWorldPluginAttach())
+        return FALSE;
+
+    if (!RpSkinPluginAttach())
+        return FALSE;
+
+    if (!RtAnimInitialize())
+        return FALSE;
+
+    if (!RpHAnimPluginAttach())
+        return FALSE;
+
+    if (!NodeNamePluginAttach())
+        return FALSE;
+
+    if (!CVisibilityPlugins::PluginAttach())
+        return FALSE;
+
+    if (!RpAnimBlendPluginAttach())
+        return FALSE;
+
+    if (!CTxdStore::PluginAttach())
+        return FALSE;
+
+    if (!RpMatFXPluginAttach())
+        return FALSE;
+
+    if (!RpUVAnimPluginAttach())
+        return FALSE;
+
+    if (!CCustomBuildingRenderer::PluginAttach())
+        return FALSE;
+
+    if (!CCarFXRenderer::RegisterPlugins())
+        return FALSE;
+
+    RpAnisotPluginAttach();
+
+    if (!BreakablePluginAttach())
+        return FALSE;
+
+    if (!CCollisionPlugin::PluginAttach())
+        return FALSE;
+
+    if (!C2dEffect::PluginAttach())
+        return FALSE;
+
+    if (!PipelinePluginAttach())
+        return FALSE;
+
+    return TRUE;
+}
+
+void Terminate3D(void *param)
+{
+    CGame::ShutdownRenderWare();
+
+    if (gammaSet)
+    {
+        IDirect3DDevice9 *pDevice = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+        if (pDevice)
+            pDevice->SetGammaRamp(0, 1, &savedGamma);
+        gammaSet = false;
+    }
+
+    RsRwTerminate();
+}
+
+char *GetLevelSplashScreen(int32 level)
+{
+    static char *splashScreens[4] = {NULL, "splash1", "splash2", "splash3"};
+
+    return splashScreens[level];
+}
+
+void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName)
+{
+    if (pMsg)
+        CLoadingScreen::SetLoadingBarMsg(pMsg, pMsg2);
+
+    CLoadingScreen::NewChunkLoaded();
+}
+
+void PrintRwUsageInfo()
+{
+}
+
+void MemoryCardVersionCheck()
+{
+}
+
+void TheGame()
+{
+    printf("Into TheGame!!!\n");
+
+    CTimer::Initialise();
+
+    CGame::Initialise("DATA\\GTA.DAT");
+
+    LoadingScreen("Starting Game", NULL, NULL);
+}
+
+void RenderScene()
+{
+    bool bUnderWater = CWeather::UnderWaterness > 0.0f;
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+
+    if (CMirrors::TypeOfMirror == 0)
+    {
+        CMovingThings::Render_BeforeClouds();
+        CClouds::Render();
+    }
+
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+
+    DoRWRenderHorizon();
+
+    CRenderer::RenderRoads();
+
+    CCoronas::RenderReflections();
+
+    CRenderer::RenderEverythingBarRoads();
+
+    g_breakMan.Render(false);
+
+    CRenderer::RenderFadingInUnderwaterEntities();
+
+    if (!bUnderWater)
+    {
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        CWaterLevel::RenderWater();
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    }
+
+    CRenderer::RenderFadingInEntities();
+
+    if (!CMirrors::bRenderingReflection)
+    {
+        float zFix = smallestZUnit * gBufferFixAmount;
+        float clipNearOld = RwCameraGetNearClipPlane(Scene.camera);
+        float lookDownAmount = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
+        lookDownAmount = lookDownAmount > 0.0f ? 0.0f : -lookDownAmount;
+        float n = (zFix + (zFix * 0.25f - zFix) * lookDownAmount) * (RwCameraGetFarClipPlane(Scene.camera) - clipNearOld);
+
+        RwCameraEndUpdate(Scene.camera);
+        RwCameraSetNearClipPlane(Scene.camera, clipNearOld + n);
+        RwCameraBeginUpdate(Scene.camera);
+
+        CShadows::UpdateStaticShadows();
+        CShadows::RenderStaticShadows();
+        CShadows::RenderStoredShadows();
+
+        RwCameraEndUpdate(Scene.camera);
+        RwCameraSetNearClipPlane(Scene.camera, clipNearOld);
+        RwCameraBeginUpdate(Scene.camera);
+    }
+
+    g_breakMan.Render(true);
+
+    CPlantMgr::Render();
+
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+
+    if (CMirrors::TypeOfMirror == 0)
+    {
+        CClouds::RenderBottomFromHeight();
+        CWeather::RenderRainStreaks();
+        CCoronas::RenderSunReflection();
+    }
+
+    if (bUnderWater)
+    {
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        CWaterLevel::RenderWater();
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    }
+
+    sub_7113b0();
+}
+
+void RenderDebugShit()
+{
+}
+
+void RenderEffects()
+{
+    CBirds::Render();
+
+    CSkidmarks::Render();
+
+    CRopes::Render();
+
+    CGlass::Render();
+
+    CMovingThings::Render();
+
+    CVisibilityPlugins::RenderReallyDrawLastObjects();
+
+    CCoronas::Render();
+
+    g_fx.Render(TheCamera.m_pRwCamera, false);
+
+    CWaterCannons::Render();
+
+    CWaterLevel::RenderWaterFog();
+
+    CClouds::MovingFogRender();
+    CClouds::VolumetricCloudsRender();
+
+    if (CHeli::NumberOfSearchLights || CTheScripts::NumberOfScriptSearchLights)
+    {
+        CHeli::Pre_SearchLightCone();
+        CHeli::RenderAllHeliSearchLights();
+        CTheScripts::RenderAllSearchLights();
+        CHeli::Post_SearchLightCone();
+    }
+
+    CWeaponEffects::Render();
+
+    if (CReplay::Mode != 1 && !CPad::GetPad(0)->IsDisabled())
+        FindPlayerPed(-1)->DrawTriangleForMouseRecruitPed();
+
+    CSpecialFX::Render();
+    CVehicleRecording::Render();
+
+    CPointLights::RenderFogEffect();
+
+    CRenderer::RenderFirstPersonVehicle();
+
+    CPostEffects::Render();
+}
+
+#ifdef NONMATCHING
+// cl folds the scale and the distance into one constant, where the original multiplies by 1/448 (or 1/640) and then by
+// 180, 170 or 210 with both left apart. A division by 448.0f and locals for the distances fold just the same, and the
+// layout of the two weapons' branches can't be judged until they don't.
+void Render2dStuff()
+{
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+
+    CReplay::Display();
+
+    CPopCycle::Display();
+
+    CPickups::RenderPickUpText();
+
+    if (TheCamera.m_WideScreenOn && !FrontEndMenuManager.m_PrefsUseWideScreen)
+    {
+        TheCamera.DrawBordersForWideScreen();
+    }
+
+    eWeaponType weaponType;
+    CPed *pPed = FindPlayerPed(-1);
+    if (pPed)
+        weaponType = pPed->GetWeapon()->m_eWeaponType;
+
+    Int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+    bool bFirstPersonWeapon = false;
+    if (mode == 7 || mode == 39 || mode == 8 || mode == 40 || mode == 46 || mode == 45)
+        bFirstPersonWeapon = true;
+
+    if ((weaponType == 34 || weaponType == 19) && bFirstPersonWeapon)
+    {
+        CRGBA black(0, 0, 0, 255);
+        CRect rect;
+
+        rect.right = RsGlobal.screenWidth;
+        rect.bottom = 0.0f;
+        rect.left = 0.0f;
+        if (weaponType == 19)
+        {
+            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight / 448.0f * 180.0f;
+            CSprite2d::DrawRect(rect, black);
+            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight / 448.0f * 170.0f;
+        }
+        else
+        {
+            rect.top = RsGlobal.screenHeight / 2 - RsGlobal.screenHeight / 448.0f * 210.0f;
+            CSprite2d::DrawRect(rect, black);
+            rect.bottom = RsGlobal.screenHeight / 2 + RsGlobal.screenHeight / 448.0f * 210.0f;
+        }
+        rect.left = 0.0f;
+        rect.right = RsGlobal.screenWidth;
+        rect.top = RsGlobal.screenHeight;
+        CSprite2d::DrawRect(rect, black);
+
+        rect.left = 0.0f;
+        rect.bottom = 0.0f;
+        rect.right = RsGlobal.screenWidth / 2 - RsGlobal.screenWidth / 640.0f * 210.0f;
+        rect.top = RsGlobal.screenHeight;
+        CSprite2d::DrawRect(rect, black);
+
+        rect.bottom = 0.0f;
+        rect.left = RsGlobal.screenWidth / 2 + RsGlobal.screenWidth / 640.0f * 210.0f;
+        rect.right = RsGlobal.screenWidth;
+        rect.top = RsGlobal.screenHeight;
+        CSprite2d::DrawRect(rect, black);
+    }
+
+    AudioEngine.DisplayRadioStationName();
+
+    CHud::Draw();
+
+    CSpecialFX::Render2DFXs();
+    CUserDisplay::OnscnTimer.ProcessForDisplay();
+    CMessages::Display(true);
+    CDarkel::DrawMessages();
+    CGarages::PrintMessages();
+    RenderFontBuffer();
+}
+#endif
+
+void drawMenu()
+{
+    if (FrontEndMenuManager.m_field5c)
+        FrontEndMenuManager.DrawFrontEnd();
+}
+
+void Render2dStuffAfterFade()
+{
+    CHud::DrawAfterFade();
+
+    CMessages::Display(false);
+    RenderFontBuffer();
+    CCredits::Render();
+}
+
+void InitialiseGame()
+{
+    version_number = 78;
+
+    CGame::Initialise("DATA\\GTA.DAT");
+
+    AudioEngine.Restart();
+
+    if (FrontEndMenuManager.WantsToLoad)
+    {
+        FrontEndMenuManager.m_WantsToRestartGame = true;
+    }
+}
+
+void DoFade()
+{
+    if (CTimer::m_UserPause || CTimer::m_CodePause)
+        return;
+
+    if (StillToFadeOut == true)
+    {
+        TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
+        StillToFadeOut = false;
+    }
+
+    if (JustLoadedDontFadeInYet == true)
+    {
+        if (CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut)
+        {
+            JustLoadedDontFadeInYet = false;
+            TheCamera.Fade(3.0f, 1);
+            TheCamera.ProcessFade();
+            TheCamera.ProcessMusicFade();
+        }
+        else
+        {
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(0.0f, 0);
+            TheCamera.ProcessFade();
+        }
+    }
+
+    if (CDraw::FadeValue != 0)
+    {
+        CRGBA FadeColour;
+        Int32 FadeVal32 = CDraw::FadeValue;
+        CRect ScreenRect;
+
+        if (TheCamera.m_FadeTargetIsSplashScreen)
+            FadeVal32 = 0;
+
+        if (FadeVal32 == 0)
+        {
+            FadeColour.alpha = 0;
+            FadeColour.blue = 0;
+            FadeColour.green = 0;
+            FadeColour.red = 0;
+        }
+        else
+        {
+            FadeColour.red = CDraw::FadeRed * FadeVal32 / FadeVal32;
+            FadeColour.green = CDraw::FadeGreen * FadeVal32 / FadeVal32;
+            FadeColour.blue = CDraw::FadeBlue * FadeVal32 / FadeVal32;
+            FadeColour.alpha = FadeVal32 < 0 ? 0 : FadeVal32;
+        }
+
+        ScreenRect.left = -5.0f;
+        ScreenRect.right = RsGlobal.screenWidth + 5;
+        ScreenRect.top = -5.0f;
+        ScreenRect.bottom = RsGlobal.screenHeight + 5;
+
+        CSprite2d::DrawRect(ScreenRect, FadeColour);
+    }
+}
+
+void FrontendIdle()
+{
+    CDraw::CalculateAspectRatio();
+    CTimer::Update();
+    CSprite2d::SetRecipNearClip();
+    CSprite2d::InitPerFrame();
+    CFont::InitPerFrame();
+    CPad::UpdatePads();
+
+    if (FrontEndMenuManager.m_field33)
+        FrontEndMenuManager.m_field5c = true;
+
+    FrontEndMenuManager.Process();
+
+    if (RsGlobal.quit)
+        return;
+
+    AudioEngine.Service();
+
+    CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
+    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+    RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
+    if (!RsCameraBeginUpdate(Scene.camera))
+        return;
+
+    DefinedState();
+
+    drawMenu();
+
+    SecuromStateDisplay();
+
+    DoFade();
+    Render2dStuffAfterFade();
+    RenderFontBuffer();
+    DoRWStuffEndOfFrame();
+}
+
+void Idle(void *param)
+{
+    static uint32 lastTickTime;
+    uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();
+
+    while (CTimer::GetCurrentTimeInMilleseconds() - lastTickTime < 14)
+        ;
+    lastTickTime = CTimer::GetCurrentTimeInMilleseconds();
+
+    CTimer::Update();
+
+    CSprite2d::InitPerFrame();
+    CFont::InitPerFrame();
+
+    CPointLights::InitForFrame();
+
+    CGame::Process();
+
+    AudioEngine.Service();
+
+    SetLightsWithTimeOfDayColour(Scene.world);
+
+    if (param == NULL)
+        return;
+
+    if (!FrontEndMenuManager.m_field5c && TheCamera.GetFadeStage() != 2)
+    {
+        RwV2d pos;
+        pos.x = RsGlobal.screenWidth * 0.5f;
+        pos.y = RsGlobal.screenHeight * 0.5f;
+        RsMouseSetPos(&pos);
+
+        CRenderer::ConstructRenderList();
+
+        CRenderer::PreRender();
+        CWorld::ProcessPedsAfterPreRender();
+
+        g_realTimeShadowMan.Update();
+
+        CMirrors::BeforeMainRender();
+
+        if (CWeather::LightningFlash)
+        {
+            CTimeCycle::m_CurrentColours.m_nSkyBottomRed = 255;
+            CTimeCycle::m_CurrentColours.m_nSkyBottomGreen = 255;
+            CTimeCycle::m_CurrentColours.m_nSkyBottomBlue = 255;
+            if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
+                return;
+        }
+        else
+        {
+            if (!DoRWStuffStartOfFrame_Horizon(
+                    CTimeCycle::m_CurrentColours.m_nSkyTopRed, CTimeCycle::m_CurrentColours.m_nSkyTopGreen,
+                    CTimeCycle::m_CurrentColours.m_nSkyTopBlue, CTimeCycle::m_CurrentColours.m_nSkyBottomRed,
+                    CTimeCycle::m_CurrentColours.m_nSkyBottomGreen, CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255))
+                return;
+        }
+
+        DefinedState();
+
+        RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::m_CurrentColours.m_fFarClip);
+        Scene.camera->fogPlane = CTimeCycle::m_CurrentColours.m_fFogStart;
+
+        CMirrors::RenderMirrorBuffer();
+
+        RenderScene();
+
+        CVisibilityPlugins::RenderWeaponPedsForPC();
+        CVisibilityPlugins::ms_weaponPedsForPC.Clear();
+
+        RenderEffects();
+
+        if ((TheCamera.m_BlurType == 0 || TheCamera.m_BlurType == 2) && TheCamera.m_ScreenReductionPercentage > 0.0f)
+            TheCamera.SetMotionBlurAlpha(150);
+
+        TheCamera.RenderMotionBlur();
+
+        Render2dStuff();
+    }
+    else
+    {
+        CDraw::CalculateAspectRatio();
+        CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
+        CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+        RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
+        if (!RsCameraBeginUpdate(Scene.camera))
+            return;
+    }
+
+    drawMenu();
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    DoFade();
+
+    Render2dStuffAfterFade();
+    CCredits::Render();
+
+    DoRWStuffEndOfFrame();
+}
+
+RsEventStatus AppEventHandler(RsEvent event, void *param)
+{
+    switch (event)
+    {
+    case rsINITIALIZE:
+        CGame::InitialiseOnceBeforeRW();
+        return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
+
+    case rsCAMERASIZE:
+        CameraSize(Scene.camera, (RwRect *)param, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), 4.0f / 3.0f);
+        return rsEVENTPROCESSED;
+
+    case rsRWINITIALIZE:
+        return Initialise3D(param) ? rsEVENTPROCESSED : rsEVENTERROR;
+
+    case rsRWTERMINATE:
+        Terminate3D(param);
+        return rsEVENTPROCESSED;
+
+    case rsTERMINATE:
+        CGame::FinalShutdown();
+        return rsEVENTPROCESSED;
+
+    case rsPLUGINATTACH:
+        return PluginAttach() ? rsEVENTPROCESSED : rsEVENTERROR;
+
+    case rsINPUTDEVICEATTACH:
+        AttachInputDevices();
+        return rsEVENTPROCESSED;
+
+    case rsIDLE:
+        Idle(param);
+        return rsEVENTPROCESSED;
+
+    case rsFRONTENDIDLE:
+        FrontendIdle();
+        return rsEVENTPROCESSED;
+
+    case rsACTIVATE:
+        return rsEVENTPROCESSED;
+
+    default:
+        return rsEVENTNOTPROCESSED;
+    }
+}

@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __ftol2:near
-extern _getSurfacePtr:near
+extern _ZN17CPlantSurfPropMgr17GetSurfPropertiesEt:near
 extern _rand:near
 extern getPlantDensity:near
 extern sub_5db590:near
@@ -150,7 +150,7 @@ je near ptr loc_5dc4dc
 loc_5dc40d:
 movzx ax, cl
 push eax
-call near ptr _getSurfacePtr
+call near ptr _ZN17CPlantSurfPropMgr17GetSurfPropertiesEt
 mov edi, eax
 add esp, 4
 mov eax, esi

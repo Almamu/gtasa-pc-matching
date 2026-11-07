@@ -56,6 +56,9 @@ public:
     static float Wind;
     static float Foggyness_SF;
     static CVector WindDir;
+    static float Rain;
+    static float Sandstorm;
+    static UInt32 LightningDuration;
 };
 
 // the countryside's test comes third here, sixth in Android's (CClouds::Render)

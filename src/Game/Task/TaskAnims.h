@@ -12,7 +12,7 @@ class CAnimNameDescriptor
 class CDefaultAnimCallback
 {
 public:
-    static void DefaultAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    static void DefaultAnimCB(CAnimBlendAssociation *pAnim, void *pData) {}
 };
 
 class CTaskSimpleAnim

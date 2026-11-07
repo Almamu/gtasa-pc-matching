@@ -1,16 +1,10 @@
 #pragma once
 
 #include "dma.h"
+#include "../Control/onsctime.h"
 
 class CVehicle;
 class CZone;
-
-class COnscreenTimer
-{
-public:
-    void Init();
-    void Process();
-};
 
 class CPlaceName
 {

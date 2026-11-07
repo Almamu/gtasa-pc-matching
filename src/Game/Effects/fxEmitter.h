@@ -3,8 +3,46 @@
 
 #include "fxPrim.h"
 
+class FxSystem_c;
+
+// 0x3c bytes (FxManager_c::Init's new[])
+class FxEmitterPrt_c : public Particle_c
+{
+    // FxManager_c::DestroyFxSystem checks which system a particle belongs to
+    friend class FxManager_c;
+
+    float m_life;
+    float m_currLife;
+    RwV3d m_pos;
+    RwV3d m_vel;
+    FxSystem_c *m_fxSysPtr;
+    // FxPrtMult_c's multipliers in 255ths (255: 1, left out when rendering)
+    uint8 m_multR;
+    uint8 m_multG;
+    uint8 m_multB;
+    uint8 m_multA;
+    uint8 m_multSize;
+    uint8 m_multRot;
+    uint8 m_randR;
+    uint8 m_randG;
+    uint8 m_randB;
+    uint8 m_brightness;  // percent (above 100: the system's brightness instead)
+    uint8 m_zRot;  // in 2-degree steps; 255: none (m_currRot runs free)
+    bool8 m_localToSystem;
+    float m_currRot;
+public:
+    static void *operator new[](size_t nSize);
+};
+
 class FxEmitterBP_c : public FxPrimBP_c
 {
 public:
     virtual bool8 LoadTextures(FxName32_t *textureInfo, int32 version);
 };
+
+// defined in fxEmitter.cpp; that this header declares them is unconfirmed
+void RenderBegin(RwRaster *pRaster, RwMatrix *pMatrix, UInt32 rwFlags);
+void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1,
+                  float v1, float u2, float v2, float u3, float v3, int32 r1, int32 g1, int32 b1, int32 a1, int32 r2,
+                  int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3);
+void RenderEnd();

@@ -32,7 +32,7 @@ be imported, so they have no issues.
 
 ## Pull requests
 
-Work on a branch from `main`, with one pull request per chunk or part of one. The `verify` pipeline checks each one, and the
+Work on a branch from `main`, with one pull request per chunk or part of one. Nothing checks it for you, so run the checks first. The
 maintainer takes it from there, including any conflicts with `main`, so once it passes you can move on. Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
 

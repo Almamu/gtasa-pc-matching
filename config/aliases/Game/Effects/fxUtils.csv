@@ -1,0 +1,4 @@
+name,label
+?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
+?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
+?ReadLine@CFileMgr@@SA_NHPADH@Z,_ZN8CFileMgr8ReadLineEiPci

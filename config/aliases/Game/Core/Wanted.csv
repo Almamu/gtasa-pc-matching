@@ -1,5 +1,5 @@
 name,label
-?AddAudioEvent@CAEPoliceScannerAudioEntity@@QAEXHW4eCrimeType@@ABVCVector@@@Z,_ZN27CAEPoliceScannerAudioEntity13AddAudioEventEi10eCrimeTypeRK7CVector
+?AddAudioEvent@CAEPoliceScannerAudioEntity@@QAEXHHABVCVector@@@Z,_ZN27CAEPoliceScannerAudioEntity13AddAudioEventEi10eCrimeTypeRK7CVector
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi

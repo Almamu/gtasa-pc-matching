@@ -10,6 +10,12 @@ class CSimpleTransform
     CVector m_translate;
     float m_heading;
 public:
+    void SetTranslate(float x, float y, float z)
+    {
+        m_translate.x = x;
+        m_translate.y = y;
+        m_translate.z = z;
+    }
     CVector &GetTranslate() { return m_translate; }
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
@@ -28,7 +34,6 @@ public:
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;
-    // an if here, not Android's ternary: CClouds::RenderSkyPolys copies straight into its local with it (a draft so far)
     CVector GetForward() const
     {
         if (m_pMat)
@@ -57,4 +62,15 @@ public:
         return *m_pMat;
     }
     virtual ~CPlaceable();  // vtable 0
+    void SetPosition(float x, float y, float z)
+    {
+        if (m_pMat)
+        {
+            m_pMat->tx = x;
+            m_pMat->ty = y;
+            m_pMat->tz = z;
+        }
+        else
+            m_transform.SetTranslate(x, y, z);
+    }
 };

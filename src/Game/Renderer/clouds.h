@@ -2,13 +2,11 @@
 #pragma once
 
 #include <rwcore.h>
-
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "color.h"
 
 // defined in clouds.cpp; that this header declares them is unconfirmed
-extern RwTexture *gpCloudTex[2];
 extern RwTexture *gpMoonMask;
 
 // Names ours, not the original's (unconfirmed)
@@ -16,6 +14,8 @@ extern RwTexture *gpMoonMask;
 #define NUM_VOLUMETRIC_CLOUD_VERTICES 18  // three crossed quads, two triangles (six vertices) each
 #define NUM_MOVING_FOG 350  // 50 on Android: MovingFogInit clears 350 bytes of bUsed here
 #define NUM_MOVING_FOG_VERTICES 6  // a quad, two triangles
+
+extern RwTexture *gpCloudTex[2];
 
 class CClouds
 {

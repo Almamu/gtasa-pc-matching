@@ -1,0 +1,8 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5d7ec0,src/Game/Pipes/CustomBuildingRenderer.cpp,?Initialise@CCustomBuildingRenderer@@SAHXZ,matching,32,90,,,,
+5d7ee0,src/Game/Pipes/CustomBuildingRenderer.cpp,?Shutdown@CCustomBuildingRenderer@@SAXXZ,matching,16,90,,,,
+5d7ef0,src/Game/Pipes/CustomBuildingRenderer.cpp,?PluginAttach@CCustomBuildingRenderer@@SAHXZ,matching,16,90,,,,
+5d7f00,src/Game/Pipes/CustomBuildingRenderer.cpp,?AtomicSetup@CCustomBuildingRenderer@@SAPAURpAtomic@@PAU2@@Z,matching,64,90,,,,
+5d7f40,src/Game/Pipes/CustomBuildingRenderer.cpp,?IsCBPCPipelineAttached@CCustomBuildingRenderer@@SAHPAURpAtomic@@@Z,matching,64,90,,,,
+5d7f80,src/Game/Pipes/CustomBuildingRenderer.cpp,?UpdateDayNightBalanceParam@CCustomBuildingRenderer@@CAXXZ,matching,208,90,,,,
+5d8050,src/Game/Pipes/CustomBuildingRenderer.cpp,?Update@CCustomBuildingRenderer@@SAXXZ,matching,16,90,,,,
