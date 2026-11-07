@@ -96,11 +96,16 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed *pPed)
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_THROW))
         return true;
 
-    if (m_pAnim)
+    if (m_pAnim == NULL)
+        StartAnim(pPed);
+    else if (m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_LO || m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI)
     {
-        if (m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_LO || m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI)
         {
-            float fFireTime = pWeaponInfo->GetAnimFireTime(m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI);
+            // the original loads the first set's time and then replaces it (fld, then fstp st(0) and fld), where Android
+            // passes the test to GetAnimFireTime
+            float fFireTime = pWeaponInfo->GetAnimFireTime(false);
+            if (m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI)
+                fFireTime = pWeaponInfo->GetAnimFireTime(true);
             if (m_pAnim->GetCurrentTime() > fFireTime &&
                 m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= fFireTime &&
                 m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
@@ -130,8 +135,6 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed *pPed)
             }
         }
     }
-    else
-        StartAnim(pPed);
     return false;
 }
 
@@ -144,7 +147,7 @@ bool CTaskSimpleThrowProjectile::ControlThrow(bool bButtonReleased, CEntity *pEn
         m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
         m_bButtonReleased = true;
     }
-    if (pEntity && m_pTargetEntity != pEntity)
+    if (pEntity && pEntity != m_pTargetEntity)
     {
         if (m_pTargetEntity)
             m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
@@ -217,7 +220,6 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
         return true;
-
     pPed->SetMoveState(PEDMOVE_STILL);
 
     if (pPed->GetPedIntelligence()->GetTaskSecondaryAttack() == NULL)
@@ -250,8 +252,9 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed *pPed)
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecDir.x, vecDir.y);
     }
 
-    if (m_bStartedThrowTask)
-        return pTaskThrow->ControlThrow(false, NULL, pVecTarget);
+    // Android returns ControlThrow's result; the original's shared return true comes after its epilogue
+    if (m_bStartedThrowTask && pTaskThrow->ControlThrow(false, NULL, pVecTarget))
+        return true;
     return false;
 }
 
@@ -300,29 +303,29 @@ void CTaskSimpleBeKickedOnGround::FinishAnimBeKickedOnGroundCB(CAnimBlendAssocia
 void CTaskSimpleBeKickedOnGround::StartAnim(CPed *pPed)
 {
     int iCurrentAnimId;
+    if (!CLocalisation::KickingWhenDown())
+    {
+        m_bIsFinished = true;
+        return;
+    }
+    iCurrentAnimId = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPed->m_pRwObject, ABA_FLAG_USER4) == NULL
+                         ? ANIM_STD_HIT_FLOOR
+                         : ANIM_STD_HIT_FLOOR_FRONT;
+    m_pAnim =
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)iCurrentAnimId, 8.0f);
+    m_pAnim->SetCurrentTime(0.0f);
+    m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
+    m_pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+    // the head's position is computed and not used
     if (CLocalisation::KickingWhenDown())
     {
-        iCurrentAnimId = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPed->m_pRwObject, ABA_FLAG_USER4) == NULL
-                             ? ANIM_STD_HIT_FLOOR
-                             : ANIM_STD_HIT_FLOOR_FRONT;
-        m_pAnim =
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)iCurrentAnimId, 8.0f);
-        m_pAnim->SetCurrentTime(0.0f);
-        m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
-        m_pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-        // the head's position is computed and not used
-        if (CLocalisation::KickingWhenDown())
-        {
-            CVector vec(0.0f, 0.0f, 0.0f);
-            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
-            int32 nBone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_HEAD]->boneTag);
-            RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
-        }
-        m_pAnim->SetFinishCallback(FinishAnimBeKickedOnGroundCB, this);
+        CVector vec(0.0f, 0.0f, 0.0f);
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+        int32 nBone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_HEAD]->boneTag);
+        RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
     }
-    else
-        m_bIsFinished = true;
+    m_pAnim->SetFinishCallback(FinishAnimBeKickedOnGroundCB, this);
 }
 
 bool CTaskSimpleBeKickedOnGround::ProcessPed(CPed *pPed)
@@ -583,9 +586,10 @@ bool CTaskSimpleChoking::ProcessPed(CPed *pPed)
         if (DotProduct(vecDir, pPed->m_pMat->GetForward()) > 0.0f)
             pPed->m_fDesiredHeading = CMaths::ATan2(-vecDir.x, vecDir.y);
     }
-    m_nTimeRemaining = m_nTimeRemaining > CTimer::GetTimeElapsedInMilliseconds()
-                           ? m_nTimeRemaining - CTimer::GetTimeElapsedInMilliseconds()
-                           : 0;
+    if (m_nTimeRemaining > CTimer::GetTimeElapsedInMilliseconds())
+        m_nTimeRemaining -= CTimer::GetTimeElapsedInMilliseconds();
+    else
+        m_nTimeRemaining = 0;
     if (m_pAnim == NULL)
     {
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CHOKING_GAS, 4.0f);
@@ -618,7 +622,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed *pPed)
 void CTaskSimpleChoking::UpdateChoke(CPed *pPed, CPed *pAttacker, bool8 isTeargas)
 {
     m_bIsTeargas = isTeargas;
-    if (m_pAttacker != pAttacker)
+    if (pAttacker != m_pAttacker)
     {
         if (m_pAttacker)
             m_pAttacker->CleanUpOldReference((CEntity **)&m_pAttacker);
@@ -635,8 +639,10 @@ void CTaskSimpleChoking::UpdateChoke(CPed *pPed, CPed *pAttacker, bool8 isTearga
         m_pAnim->SetFinishCallback(DeleteAnimChokeCB, this);
         m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(0.8f, 1.1f));
         m_nTimeStarted = CTimer::GetTimeInMilliseconds() - m_nTimeRemaining;
+        m_nTimeRemaining = CGeneral::GetRandomNumberInRange(1000, 2000);
     }
-    m_nTimeRemaining = CGeneral::GetRandomNumberInRange(1000, 2000);
+    else
+        m_nTimeRemaining = CGeneral::GetRandomNumberInRange(1000, 2000);
 }
 
 CTaskSimpleBeHit::CTaskSimpleBeHit(CPed *pAttacker, const ePedPieceTypes eHitZone, const int nDir, const int nHitPower)
@@ -709,20 +715,34 @@ void CTaskSimpleBeHit::StartAnim(CPed *pPed)
             m_nAnimId = (AnimationId)(ANIM_MELEE_HIT_1 + pTaskFight->GetCurrentMove());
             m_nAnimGroup = MeleeData.nAnimGroup;
         }
-        else if (m_eHitZone == PED_SPHERE_CHEST)
-            m_nAnimId = ANIM_STD_HIT_FRONT;
-        else if (m_nDirn == 1)
-            m_nAnimId = ANIM_STD_HIT_LEFT;
-        else if (m_nDirn == 2)
-            m_nAnimId = ANIM_STD_HIT_BACK;
-        else if (m_nDirn == 3)
-            m_nAnimId = ANIM_STD_HIT_RIGHT;
-        else if (m_nHitPower > 5)
-            m_nAnimId = ANIM_STD_HIT_WALK;
+        else if (m_eHitZone != PED_SPHERE_CHEST)
+        {
+            switch (m_nDirn)
+            {
+            case 1:
+                m_nAnimId = ANIM_STD_HIT_LEFT;
+                break;
+            case 2:
+                m_nAnimId = ANIM_STD_HIT_BACK;
+                break;
+            case 3:
+                m_nAnimId = ANIM_STD_HIT_RIGHT;
+                break;
+            default:
+                m_nAnimId = m_nHitPower > 5 ? ANIM_STD_HIT_WALK : ANIM_STD_HIT_FRONT;
+                break;
+            }
+        }
         else
             m_nAnimId = ANIM_STD_HIT_FRONT;
     }
-    if (m_bAnimAdded)
+    if (!m_bAnimAdded)
+    {
+        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 8.0f);
+        m_pAnim->SetCurrentTime(0.0f);
+        m_bAnimAdded = true;
+    }
+    else
     {
         m_pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nAnimId);
         if (m_pAnim == NULL)
@@ -730,12 +750,6 @@ void CTaskSimpleBeHit::StartAnim(CPed *pPed)
             m_bIsFinished = true;
             return;
         }
-    }
-    else
-    {
-        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 8.0f);
-        m_pAnim->SetCurrentTime(0.0f);
-        m_bAnimAdded = true;
     }
     m_pAnim->SetFinishCallback(FinishAnimBeHitCB, this);
 }
@@ -800,9 +814,9 @@ bool CTaskComplexReactToAttack::MakeAbortable(CPed *pPed, const int iPriority, c
 
 CTask *CTaskComplexReactToAttack::CreateNextSubTask(CPed *pPed)
 {
+    CTask *p = NULL;
     if (m_bHasAborted)
         return NULL;
-    CTask *p = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_BE_HIT:
@@ -821,7 +835,7 @@ CTask *CTaskComplexReactToAttack::CreateFirstSubTask(CPed *pPed)
     m_bNewTarget = false;
     CTask *pFirstSubTask = NULL;
 
-    if (pPed->IsPlayer() && m_eWeaponUsed >= WEAPONTYPE_DILDO1)
+    if (pPed->IsPlayer() && m_eWeaponUsed > WEAPONTYPE_CHAINSAW)
     {
         CPad *pPad = CPad::GetPad(0);
         if (pPad->DisablePlayerControls == 0 &&
@@ -833,18 +847,17 @@ CTask *CTaskComplexReactToAttack::CreateFirstSubTask(CPed *pPed)
     if (m_eHitZone == PED_SPHERE_CHEST)
     {
         if (pPed->m_nPedFlags.bCanBeShotInVehicle &&
-            (m_eWeaponUsed == WEAPONTYPE_SHOTGUN || m_eWeaponUsed == WEAPONTYPE_SPAS12_SHOTGUN ||
+            (m_eWeaponUsed == WEAPONTYPE_SPAS12_SHOTGUN || m_eWeaponUsed == WEAPONTYPE_SHOTGUN ||
              (m_eWeaponUsed == WEAPONTYPE_DESERT_EAGLE && !pPed->IsPlayer())))
         {
-            CVector2D vec2DPedDist;
-            vec2DPedDist.x = m_pInflictor->GetPosition().x - pPed->GetPosition().x;
-            vec2DPedDist.y = m_pInflictor->GetPosition().y - pPed->GetPosition().y;
+            CVector2D vec2DPedDist(m_pInflictor->GetPosition().x - pPed->GetPosition().x,
+                                   m_pInflictor->GetPosition().y - pPed->GetPosition().y);
             vec2DPedDist.Normalise();
             pPed->SetIsStanding(false);
             pPed->ApplyMoveForce(CVector(-5.0f * vec2DPedDist.x, -5.0f * vec2DPedDist.y, 5.0f));
             pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
         }
-        else if (m_eWeaponUsed <= WEAPONTYPE_KATANA && pPed->m_nHealth < 30.0f)
+        else if (m_eWeaponUsed < WEAPONTYPE_CHAINSAW && pPed->m_nHealth < 30.0f)
             pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
         else
             pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_BE_HIT);
@@ -874,6 +887,11 @@ CTask *CTaskComplexReactToAttack::CreateSubTask(const int iSubTaskType)
         break;
     case CTaskTypes::TASK_NONE:
         pSubTask = new CTaskSimpleNone();
+        break;
+    // not in Android: the original splits its compare tree at TASK_SIMPLE_BE_HIT (cmp, jg to the default, je), which a
+    // fourth case above it with the default's body gives; CreateNextSubTask's TASK_FINISHED is the value it passes
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
         break;
     default:
         pSubTask = NULL;

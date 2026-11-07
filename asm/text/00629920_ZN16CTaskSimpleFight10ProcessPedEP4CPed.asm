@@ -30,7 +30,7 @@ extern _ZmlRK7CMatrixRK7CVector:near
 extern __ftol2:near
 extern _vectorOpPlus:near
 extern fZero:byte
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern meleeLevels:byte
 extern sub_61c7f0:near
 extern sub_61c9b0:near
@@ -229,7 +229,7 @@ sub edi, 4
 imul edi, edi, 088h
 test byte ptr [edi + unk_c17155], 4
 je near ptr loc_629b42
-mov edx, dword ptr [edi + meleeData]
+mov edx, dword ptr [edi + _ZN16CTaskSimpleFight12m_aComboDataE]
 cmp edx, 021h
 je near ptr loc_629b44
 mov ecx, dword ptr [esi + 0Ch]
@@ -248,7 +248,7 @@ call near ptr _ZN12CAnimManager18RemoveAnimBlockRefEi
 add esp, 4
 mov byte ptr [esi + 0Ah], 0
 loc_629aca:
-mov ecx, dword ptr [edi + meleeData]
+mov ecx, dword ptr [edi + _ZN16CTaskSimpleFight12m_aComboDataE]
 mov dword ptr [esi + 0Ch], ecx
 jmp short loc_629adc
 loc_629ad5:
@@ -300,7 +300,7 @@ sub ecx, 4
 imul ecx, ecx, 088h
 push 040800000h
 mov byte ptr [esi + 024h], al
-mov edx, dword ptr [ecx + meleeData]
+mov edx, dword ptr [ecx + _ZN16CTaskSimpleFight12m_aComboDataE]
 mov eax, dword ptr [ebx + 018h]
 push 0DFh
 push edx
@@ -393,7 +393,7 @@ sub edi, 4
 imul ecx, ecx, 01Ch
 mov eax, dword ptr [ecx + ebx*1 + 05A0h]
 imul edi, edi, 088h
-add edi, offset meleeData
+add edi, offset _ZN16CTaskSimpleFight12m_aComboDataE
 cmp eax, 9
 jne short loc_629c87
 push 09Ah

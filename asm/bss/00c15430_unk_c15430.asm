@@ -82,7 +82,7 @@ public unk_c170c0
 public unk_c170c4
 public unk_c170c8
 public unk_c170cc
-public meleeData
+public _ZN16CTaskSimpleFight12m_aComboDataE
 public unk_c170d4
 public unk_c170d8
 public unk_c170ec
@@ -774,7 +774,7 @@ unk_c170c8:
 db 4 dup (?)
 unk_c170cc:
 db 4 dup (?)
-meleeData:
+_ZN16CTaskSimpleFight12m_aComboDataE:
 db 4 dup (?)
 unk_c170d4:
 db 4 dup (?)

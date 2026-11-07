@@ -22,7 +22,7 @@ extern __ftol2:near
 extern _eh_handler_61cba0:near
 extern _rand:near
 extern g_fx:byte
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern sub_5f13f0:near
 extern sub_61c650:near
 extern sub_61c740:near
@@ -123,7 +123,7 @@ push 0
 push 0
 push ebx
 push 03F800000h
-add edi, offset meleeData
+add edi, offset _ZN16CTaskSimpleFight12m_aComboDataE
 mov ecx, dword ptr [edi + eax*4 + 070h]
 push 0C1100000h
 add esi, 0138h
@@ -163,7 +163,7 @@ imul edi, edi, 088h
 add esp, 8
 push esi
 mov ecx, ebp
-add edi, offset meleeData
+add edi, offset _ZN16CTaskSimpleFight12m_aComboDataE
 call near ptr sub_61c740
 call near ptr __ftol2
 mov dword ptr [esp + 074h], eax

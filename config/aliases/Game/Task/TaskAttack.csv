@@ -4,6 +4,7 @@ name,label
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??0CTaskComplexDestroyCar@@QAE@PAVCVehicle@@III@Z,CTaskComplexDestroyCar__ctor
 ??0CTaskComplexEnterCarAsDriver@@QAE@PAVCVehicle@@@Z,CTask_86EAAC__constructor
+??0CTaskComplexFallAndGetUp@@QAE@W4AnimationId@@W4AssocGroupId@@H@Z,CTaskComplexFallAndGetUp__ctor
 ??0CTaskComplexKillPedOnFoot@@QAE@PAVCPed@@HIIIH@Z,_ZN25CTaskComplexKillPedOnFootC2EP4CPedijjji
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
 ??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev
@@ -14,6 +15,7 @@ name,label
 ??1CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@XZ,_859DC4__destructor_2
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??1CTaskSimpleBeHit@@UAE@XZ,_ZN16CTaskSimpleBeHitD2Ev
+??9@YA_NABVCVector@@0@Z,sub_509760
 ??_7CTaskComplexKillAllThreats@@6B@,__vt__CTask_86DA1C
 ??_7CTaskComplexKillPedFromBoat@@6B@,__vt__CTask_86DA98
 ??_7CTaskComplexKillPedGroupOnFoot@@6B@,__vt__CTask_86DA48
@@ -45,6 +47,7 @@ name,label
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
+?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
 ?ClearAimFlag@CPed@@QAEXXZ,sub_5def20
 ?ClearLookFlag@CPed@@QAEXXZ,sub_5e1950
 ?Clone@CTaskComplexKillAllThreats@@UBEPAVCTask@@XZ,CTask_86DA1C__clone
@@ -82,8 +85,10 @@ name,label
 ?CreateNextSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86DAC4__m20
 ?FindClosestAcquaintance@CPedAcquaintanceScanner@@QAEXAAVCPed@@HPAPAVCEntity@@HAAPAV2@AAH@Z,sub_607a90
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
+?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,_ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
+?GetTaskFighting@CPedIntelligence@@QBEPAVCTaskSimpleFight@@XZ,_ZNK16CPedIntelligence15GetTaskFightingEv
 ?GetTaskThrow@CPedIntelligence@@QBEPAVCTaskSimpleThrowProjectile@@XZ,sub_600fb0
 ?GetTaskType@CTaskComplexKillAllThreats@@UBEHXZ,CTask_86DA1C__getId
 ?GetTaskType@CTaskComplexKillPedFromBoat@@UBEHXZ,CTask_86DA98__getId
@@ -107,6 +112,7 @@ name,label
 ?MakeAbortable@CTaskSimpleStealthKill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86DA74__m18
 ?MakeAbortable@CTaskSimpleThrowControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN23CTaskSimpleThrowControl13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleThrowProjectile__m18
+?Normalise@CVector2D@@QAEXXZ,sub_44e480
 ?ProcessPed@CTaskSimpleBeKickedOnGround@@UAE_NPAVCPed@@@Z,CTask_86D7D8__m1C
 ?ProcessPed@CTaskSimpleChoking@@UAE_NPAVCPed@@@Z,CTask_86D820__m1C
 ?ProcessPed@CTaskSimpleNone@@UAE_NPAVCPed@@@Z,_ZN15CTaskSimpleNone10ProcessPedEP4CPed
@@ -115,11 +121,13 @@ name,label
 ?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleThrowProjectile10ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?SetCurrentWeapon@CPed@@QAEXW4eWeaponType@@@Z,_ZN4CPed16SetCurrentWeaponE11eWeaponType
+?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?StartAnim@CTaskSimpleBeHit@@AAEXPAVCPed@@@Z,_ZN16CTaskSimpleBeHit9StartAnimEP4CPed
 ?StartAnim@CTaskSimpleBeHitWhileMoving@@AAEXPAVCPed@@@Z,_sub_61FF40
 ?StartAnim@CTaskSimpleBeKickedOnGround@@AAEXPAVCPed@@@Z,_sub_61FD20
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
+?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@2MB,unk_85a414
@@ -138,12 +146,20 @@ __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_MOVERATE,unk_86d638
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_OFFSET,unk_86d630
 __real@00000000,fZero
 __real@38000000,unk_858b14
+__real@38000100,unk_858c7c
 __real@3ca3d70a,unk_858b38
+__real@3d4ccccd,g_blendDistInv_
+__real@3e800000,unk_858c84
+__real@3e99999a,unk_858c24
+__real@3f400000,unk_858f34
+__real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
+__real@41f00000,unk_858ca4
 __real@42c80000,unk_858628
 __real@43c80000,unk_85a700
 __real@43fa0000,unk_858b58
 __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 __real@bf800000,fMinusOne
+__real@c0a00000,unk_858fc8
 __real@c47a0000,unk_859948
