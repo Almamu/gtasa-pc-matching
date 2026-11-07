@@ -63,6 +63,8 @@ public:
     CObjectInfo *m_pObjectInfo;  // 0x160
     uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
 
+    static int16 nNoTempObjects;
+
     CObject();
     virtual ~CObject();  // vtable 0
     static CObject *Create(CDummyObject *pDummyObject);
