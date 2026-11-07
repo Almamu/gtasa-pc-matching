@@ -375,6 +375,16 @@ struct script_effect_struct
 };
 
 // 0x7c bytes: GetActualScriptThingIndex's stride
+// script_searchlight_struct::SearchLightState's low bits; bit 0x80 marks a running light.
+enum
+{
+    SEARCHLIGHT_STATIONARY,
+    SEARCHLIGHT_MOVING_TOWARDS_POINT1,
+    SEARCHLIGHT_MOVING_TOWARDS_POINT2,
+    SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY,
+    SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP,
+};
+
 struct script_searchlight_struct
 {
     Bool8 bUsed;  // 0x0
