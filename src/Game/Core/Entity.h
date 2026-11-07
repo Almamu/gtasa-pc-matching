@@ -179,6 +179,8 @@ public:
     float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    // uint8 here, where Android's returns an int32: CColAccel::addIPLEntity tests it with > 0 as an unsigned byte (ja)
+    uint8 GetNumLodChildren() { return numLodChildren; }
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
 };
