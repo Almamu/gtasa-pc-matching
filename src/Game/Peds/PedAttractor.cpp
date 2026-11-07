@@ -1,5 +1,8 @@
 #include "PedAttractor.h"
 #include <stdio.h>
+#include "../Core/General.h"
+#include "../Event/Events.h"
+#include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../Renderer/2DEffect.h"
 #include "../Task/TaskBasic.h"
@@ -198,6 +201,163 @@ bool CPedAttractor::BroadcastArrival(CPed *pPed)
     return true;
 }
 
+bool CPedAttractor::BroadcastDeparture(CPed *pLeavingPed)
+{
+    int iFreeSlot = -1;
+    int i;
+    const int N = m_arrivedPeds.size();
+    for (i = 0; i < N; i++)
+    {
+        CPed *pArrivedPed = m_arrivedPeds[i];
+        if (pArrivedPed == pLeavingPed)
+        {
+            iFreeSlot = i;
+            break;
+        }
+    }
+
+    if (iFreeSlot < 0)
+        return false;
+
+    for (i = iFreeSlot + 1; i < N; i++)
+    {
+        CPed *pArrivedPed = m_arrivedPeds[i];
+        const int iSlot = i - 1;
+        CVector vAttractPos;
+        ComputeAttractPos(iSlot, vAttractPos);
+        float fAttractHeading;
+        ComputeAttractHeading(iSlot, fAttractHeading);
+        float fTime;
+        ComputeAttractTime(iSlot, true, fTime);
+        CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence;
+        pTaskSeq->AddTask(new CTaskSimpleStandStill(2000 * i, false, false, 8.0f));
+        pTaskSeq->AddTask(new CTaskComplexGoToAttractor(this, vAttractPos, fAttractHeading, fTime, iSlot, 4));
+        SetTaskForPed(pArrivedPed, pTaskSeq);
+    }
+
+    for (std::vector<CPedTaskPair>::iterator it = m_pedTaskPairs.begin(); it != m_pedTaskPairs.end(); it++)
+    {
+        const CPedTaskPair &r = *it;
+        if (r.m_pPed == pLeavingPed)
+        {
+            m_pedTaskPairs.erase(it);
+            break;
+        }
+    }
+
+    m_arrivedPeds.erase(m_arrivedPeds.begin() + iFreeSlot);
+
+    {
+        int i;
+        const int N = m_attractPeds.size();
+        for (i = 0; i < N; i++)
+        {
+            CPed *pAttractPed = m_attractPeds[i];
+            const int iSlot = ComputeFreeSlot();
+            CVector vPos;
+            ComputeAttractPos(iSlot, vPos);
+            float fHeading;
+            ComputeAttractHeading(iSlot, fHeading);
+            float fTime;
+            ComputeAttractTime(iSlot, false, fTime);
+            SetTaskForPed(pAttractPed, new CTaskComplexGoToAttractor(this, vPos, fHeading, fTime, iSlot, 4));
+        }
+    }
+
+    return true;
+}
+
+const CVector &CPedShelterAttractor::GetDisplacement(const int iSlot)
+{
+    if (ms_displacements.size() == 0)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            bool bDegeneratePoint = true;
+            CVector v;
+            while (bDegeneratePoint)
+            {
+                bDegeneratePoint = false;
+                const float fTheta = CGeneral::GetRandomNumberInRange(0.0f, TWOPI);
+                const float fCosTheta = CMaths::Cos(fTheta);
+                const float fSinTheta = CMaths::Sin(fTheta);
+                const float fRadius = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
+                v = CVector(fCosTheta * fRadius, fSinTheta * fRadius, 0.0f);
+                int j;
+                const int N = ms_displacements.size();
+                for (j = 0; j < N; j++)
+                {
+                    if ((ms_displacements[j] - v).MagnitudeSqr() < 1.0f)
+                    {
+                        bDegeneratePoint = true;
+                        j = N;
+                    }
+                }
+            }
+            ms_displacements.push_back(v);
+        }
+    }
+    return ms_displacements[iSlot];
+}
+
+bool CPedShelterAttractor::BroadcastDeparture(CPed *pLeavingPed)
+{
+    int iFreeSlot = -1;
+    int i;
+    const int N = m_arrivedPeds.size();
+    for (i = 0; i < N; i++)
+    {
+        CPed *pArrivedPed = m_arrivedPeds[i];
+        if (pArrivedPed == pLeavingPed)
+        {
+            iFreeSlot = i;
+            break;
+        }
+    }
+
+    if (iFreeSlot < 0)
+        return false;
+
+    for (std::vector<CPedTaskPair>::iterator it = m_pedTaskPairs.begin(); it != m_pedTaskPairs.end(); it++)
+    {
+        const CPedTaskPair &r = *it;
+        if (r.m_pPed == pLeavingPed)
+        {
+            m_pedTaskPairs.erase(it);
+            break;
+        }
+    }
+
+    m_arrivedPeds.erase(m_arrivedPeds.begin() + iFreeSlot);
+
+    {
+        const int N = m_attractPeds.size();
+        for (int i = 0; i < N; i++)
+        {
+            CPed *pAttractPed = m_attractPeds[i];
+            const int iSlot = m_arrivedPeds.size();
+            CVector vPos;
+            ComputeAttractPos(iSlot, vPos);
+            float fHeading;
+            ComputeAttractHeading(iSlot, fHeading);
+            float fTime = m_fAchieveQueueTime;
+            CTask *pTask = new CTaskComplexGoToAttractor(this, vPos, fHeading, fTime, iSlot, 4);
+            SetTaskForPed(pAttractPed, pTask);
+        }
+    }
+    return true;
+}
+
+void CPedShelterAttractor::ComputeAttractPos(const int iSlot, CVector &vAttractPos) const
+{
+    if (m_pEffect)
+    {
+        const CVector &vPos = m_vPos;
+        const CVector &vDelta = GetDisplacement(iSlot);
+        vAttractPos = vPos + vDelta;
+    }
+}
+
 const int CPedShelterAttractor::ms_iMaxSlots = 5;
 const float CPedAttractorManager::ms_fInfluenceCosTheta = 0.25f;
 
@@ -373,4 +533,103 @@ CPedAttractor *CPedAttractorManager::RegisterPed(CPed *pPed, C2dEffect *pEffect,
         pAttractor->RegisterPed(pPed);
 
     return pAttractor;
+}
+
+CPedAttractor *CPedAttractorManager::RegisterPedWithAttractor(CPed *pPed, C2dEffect *pEffect, CEntity *pEntity,
+                                                              const int iMoveState)
+{
+    if (CScripted2dEffects::GetIndex(pEffect) < 0 && !CEventAttractor::IsEffectActive(pEntity, pEffect))
+        return NULL;
+
+    if (IsPedRegisteredWithEffect(pPed, pEffect, pEntity))
+        return NULL;
+
+    if (pEffect->m_type != ET_PEDQUEUE)
+        return NULL;
+
+    switch (pEffect->attr.q.m_type)
+    {
+    case QT_SEAT:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_seats);
+    case QT_ATM:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_atms);
+    case QT_BUS_STOP:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_stops);
+    case QT_PIZZA:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_pizzas);
+    case QT_SHELTER:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_shelters);
+    case QT_TRIGGER_SCRIPT:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_triggerScripts);
+    case QT_LOOK_AT:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_lookAts);
+    case QT_SCRIPTED:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_scripted);
+    case QT_PARK:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_parks);
+    case QT_STEP:
+        return RegisterPed(pPed, pEffect, pEntity, iMoveState, m_steps);
+    }
+    return NULL;
+}
+
+bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pAttractor)
+{
+    if (!pAttractor)
+        return false;
+
+    // Android's tests != true (cmp al, 1); this build tests it as a bool
+    if (!IsPedRegisteredWithEffect(pPed))
+        return false;
+
+    switch (pAttractor->GetType())
+    {
+    case QT_SEAT:
+        return BroadcastArrival(pPed, pAttractor, m_seats);
+    case QT_ATM:
+        return BroadcastArrival(pPed, pAttractor, m_atms);
+    case QT_BUS_STOP:
+        return BroadcastArrival(pPed, pAttractor, m_stops);
+    case QT_PIZZA:
+        return BroadcastArrival(pPed, pAttractor, m_pizzas);
+    case QT_SHELTER:
+        return BroadcastArrival(pPed, pAttractor, m_shelters);
+    case QT_TRIGGER_SCRIPT:
+        return BroadcastArrival(pPed, pAttractor, m_triggerScripts);
+    case QT_LOOK_AT:
+        return BroadcastArrival(pPed, pAttractor, m_lookAts);
+    case QT_SCRIPTED:
+        return BroadcastArrival(pPed, pAttractor, m_scripted);
+    case QT_PARK:
+        return BroadcastArrival(pPed, pAttractor, m_parks);
+    case QT_STEP:
+        return BroadcastArrival(pPed, pAttractor, m_steps);
+    }
+    return false;
+}
+
+bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pInputAttractor,
+                                            std::vector<CPedAttractor *> &attractors)
+{
+    if (!pInputAttractor)
+        return false;
+
+    CPedAttractor *pAttractor = NULL;
+    int i;
+    const int N = attractors.size();
+    for (i = 0; i < N; i++)
+    {
+        CPedAttractor *p = attractors[i];
+        if (p == pInputAttractor)
+        {
+            pAttractor = p;
+            break;
+        }
+    }
+
+    if (!pAttractor)
+        return false;
+
+    // Android returns true after the call; here the attractor's result is returned
+    return pAttractor->BroadcastArrival(pPed);
 }
