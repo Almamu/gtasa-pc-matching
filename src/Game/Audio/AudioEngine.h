@@ -35,6 +35,7 @@ public:
     void ReportWaterSplash(CPhysical *pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash);
     void ReportWaterSplash(CVector vPosition, float fForcedVolumeOffsetdB);
     void ReportWeaponEvent(tAudioEvent AudioEvent, eWeaponType WeaponType, CPhysical *pParentPhysical);
+    void ServiceLoadingTune(float fVolume);
 };
 
 extern "C" CAudioEngine AudioEngine;
