@@ -34,6 +34,8 @@ enum
 };
 
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
+class CVector;
+
 class CStreamingInfo
 {
     int16 m_nextIndex;
