@@ -26,7 +26,11 @@ private:
     float m_fMaxSeparation;
 public:
     void SetLeader(CPed *pLeader);
+    CPed *GetLeader() const;
+    CPed *GetMember(const int iMember) const;
+    int CountMembers() const;
     bool IsMember(const CPed *pPed) const;
+    bool IsLeader(const CPed *pPed) const;
 };
 
 class CPedGroupIntelligence
@@ -62,7 +66,9 @@ public:
     {
         MAX_NUM_GROUPS = 8,
     };
+    static bool8 ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
+    static bool IsInPlayersGroup(const CPed *pPed);
 };

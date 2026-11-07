@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z:near
 extern ??0CTaskSimplePause@@QAE@H@Z:near
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern CTaskComplexMoveGoToPointAndStandStill__ctor:near
 extern CTaskComplexMoveSeekEntity__ctor:near
 extern _Z16FindPlayerWantedi:near
@@ -154,7 +154,7 @@ call near ptr _ZN21CTaskSimpleStandStillC2Eibbf
 push ebp
 lea ecx, [esp + 044h]
 mov dword ptr [esp + 06Ch], 3
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 lea ecx, [esp + 040h]
 mov dword ptr [esp + 068h], 0FFFFFFFFh
 call near ptr ??1CTaskSimpleStandStill@@UAE@XZ

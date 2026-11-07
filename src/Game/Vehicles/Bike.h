@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Vehicle.h"
+#include "../Maths/matrix.h"
 
 class CBike : public CVehicle
 {
@@ -17,7 +18,8 @@ public:
         UInt8 bEngineOnFire : 1;
         UInt8 bWheelieForCamera : 1;
     };
-    uint8 _pad5a0[0x74];  // 0x5a0: not declared yet
+    uint8 _pad5a0[0x2c];  // 0x5a0: not declared yet
+    CMatrix m_LeanMatrix;  // 0x5cc
     CBikeFlags m_nBikeFlags;  // 0x614
 
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);

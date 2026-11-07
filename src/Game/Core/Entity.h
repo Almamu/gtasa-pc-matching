@@ -122,18 +122,19 @@ public:
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
+    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
-    virtual void CreateRwObject();  // vtable 7
-    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
-    void DetachFromRwObject();
-    virtual void DeleteRwObject();  // vtable 8
     RwMatrix *GetRwMatrix()
     {
         if (m_pRwObject)
             return &((RwFrame *)m_pRwObject->parent)->modelling;
         return NULL;
     }
+    virtual void CreateRwObject();  // vtable 7
+    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
+    void DetachFromRwObject();
+    virtual void DeleteRwObject();  // vtable 8
     void UpdateRwMatrix()
     {
         if (m_pRwObject)
@@ -178,13 +179,16 @@ public:
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
+    uint16 GetScanCode() const { return m_nScanCode; }
+    void SetScanCode(uint16 code) { m_nScanCode = code; }
     void RegisterReference(CEntity **ppAddress);
+    void ProcessLightsForEntity();
     bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();
     float GetDistanceFromCentreOfMassToBaseOfModel();
-    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
     void GetBoundCentre(CVector &centre) const;

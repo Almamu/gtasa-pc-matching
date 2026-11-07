@@ -1,5 +1,6 @@
 label,base,offset
 CVector__Add,__placed_f40fe30,0
+CVector__Magnitude,__placed_f4082c0,0
 CVector__OperatorMinus,__placed_f40fe00,0
 CVector__OperatorPlus,__placed_f40fdd0,0
 CVector__Scale,__placed_f40fe90,0

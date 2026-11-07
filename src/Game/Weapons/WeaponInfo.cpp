@@ -86,9 +86,13 @@ eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
     return WEAPONTYPE_UNARMED;
 }
 
+// 0x872CE8: 0.04f, a const global apart from the pool of literals, whose copy elsewhere is 0x858CEC (a literal here would
+// be folded into that one)
+extern const float unk_872ce8;
+
 float CWeaponInfo::GetTargetHeadRange()
 {
-    return m_fWeaponRange * 0.04f * (m_SkillLevel + 2);
+    return m_fWeaponRange * unk_872ce8 * (m_SkillLevel + 2);
 }
 
 int32 CWeaponInfo::GetWeaponReloadTime()

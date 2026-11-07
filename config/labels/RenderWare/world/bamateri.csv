@@ -2,6 +2,7 @@ label,base,offset
 _RpMaterialClone,__placed_f74da80,0
 _RpMaterialCreate,__placed_f74d990,0
 _RpMaterialGetPluginOffset,__placed_f74dc90,0
+_RpMaterialSetFreeListCreateParams,__placed_f74d8c0,0
 _RpMaterialSetStreamAlwaysCallBack,__placed_f74dc50,0
 _RpMaterialSetStreamRightsCallBack,__placed_f74dc70,0
 _RpMaterialStreamGetSize,__placed_f74e010,0
@@ -15,6 +16,15 @@ _Z20RpMaterialSetTextureP10RpMaterialP9RwTexture,__placed_f74dbc0,0
 _Z24RpMaterialRegisterPluginijPFPvS_iiES1_PFS_S_PKviiE,__placed_f74dbf0,0
 _Z30RpMaterialRegisterPluginStreamjPFP8RwStreamS0_iPviiEPFS0_S0_iPKviiEPFiS5_iiE,__placed_f74dc20,0
 __rpMaterialChunkInfoRead,__placed_f74dcc0,0
+__rpMaterialSetDefaultSurfaceProperties,__placed_f74d870,0
+__rpReadMaterialRights,__placed_f74d7d0,0
+__rpSizeMaterialRights,__placed_f74d850,0
+__rpWriteMaterialRights,__placed_f74d810,0
+loc_74d7eb,__placed_f74d7d0,27
+loc_74d808,__placed_f74d7d0,56
+loc_74d833,__placed_f74d810,35
+loc_74d868,__placed_f74d850,24
+loc_74d897,__placed_f74d870,39
 loc_74d934,__placed_f74d8e0,84
 loc_74d97d,__placed_f74d950,45
 loc_74d9b8,__placed_f74d990,40

@@ -88,6 +88,16 @@ protected:
     CTask *m_pTask;  // 0x10
     bool m_bAcceptWhenDead;  // 0x14
 public:
+    CEventScriptCommand(const int, CTask *, const bool);
+    virtual ~CEventScriptCommand();  // vtable 0
+    virtual int GetEventType() const { return 32; }  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const { return 0; }  // vtable 3
+    virtual CEvent *Clone() const;  // vtable 4
+    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual bool IsValid(CPed *pPed) const;  // vtable 14
+    virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
+    virtual CTask *CloneScriptTask() const;  // vtable 16
     CTask *GetTask() const { return m_pTask; }
 };
 

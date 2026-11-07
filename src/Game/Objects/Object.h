@@ -60,9 +60,12 @@ public:
     CObject::CObjectFlags m_nObjectFlags;  // 0x140
     Bool8 CanBeDeleted();
     uint8 m_nCollisionDamageEffect;  // 0x144
-    uint8 _pad145[0x1b];  // 0x145: not declared yet
+    uint8 _pad145[0xb];  // 0x145: not declared yet
+    UInt32 m_nEndOfLifeTime;  // 0x150
+    uint8 _pad154[0xc];  // 0x154: not declared yet
     CObjectInfo *m_pObjectInfo;  // 0x160
-    uint8 _pad164[0x18];  // 0x164: CObject's other members, not declared yet
+    class CFire *m_pFire;  // 0x164
+    uint8 _pad168[0x14];  // 0x168: CObject's other members, not declared yet
 
     static int16 nNoTempObjects;
 

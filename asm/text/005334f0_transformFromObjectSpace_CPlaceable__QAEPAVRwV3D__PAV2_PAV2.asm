@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z14TransformPointR5RwV3dRK16CSimpleTransformRKS_:near
 extern _ZmlRK7CMatrixRK7CVector:near
-public ?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z
+public _ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_
 public loc_53353f
 .text segment byte public use32 'CODE'
-?transformFromObjectSpace@CPlaceable@@QAEPAVRwV3D@@PAV2@PAV2@@Z:
+_ZNK10CPlaceable23TransformIntoWorldSpaceER5RwV3dRKS0_:
 mov eax, dword ptr [ecx + 014h]
 sub esp, 018h
 test eax, eax

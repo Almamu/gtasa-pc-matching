@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4082c0,src/Game/Collision/ColSphere.cpp,?Magnitude@CVector@@QBEMXZ,matching,48,90,,,,
 40fcf0,src/Game/Collision/ColSphere.cpp,?Set@CSphere@@QAEXMABVCVector@@@Z,matching,32,90,,,,
 40fd10,src/Game/Collision/ColSphere.cpp,?Set@CColSphere@@QAEXMABVCVector@@EEE@Z,matching,64,90,,,,
 40fd50,src/Game/Collision/ColSphere.cpp,?Set@CColDisk@@QAEXMABVCVector@@0MEEE@Z,matching,96,90,,,,

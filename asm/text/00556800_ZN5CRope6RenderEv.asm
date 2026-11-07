@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CCamera__isSphereVisible_Internal:near
+extern CCamera__IsSphereVisible_Internal:near
 extern RopeIndices:byte
 extern TempVertexBuffer:byte
 extern TheCamera:byte
@@ -44,7 +44,7 @@ push 041A00000h
 lea edi, [esi + 0C0h]
 push edi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 jne short loc_55684d
 mov al, byte ptr ds:[unk_b6f998]
@@ -54,7 +54,7 @@ push offset unk_b6fabc
 push 041A00000h
 push edi
 mov ecx, offset TheCamera
-call near ptr CCamera__isSphereVisible_Internal
+call near ptr CCamera__IsSphereVisible_Internal
 test al, al
 je near ptr loc_5569b5
 loc_55684d:

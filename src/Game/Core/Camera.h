@@ -100,7 +100,11 @@ public:
         MODE_DW_PLANECAM3,
         MODE_AIMWEAPON_ATTACHED,
     };
-    uint8 _pad0[0xc];  // 0x00: not declared yet
+    uint8 _pad0[0x7];  // 0x00: not declared yet
+    bool LookingBehind;  // 0x7
+    bool LookingLeft;  // 0x8
+    bool LookingRight;  // 0x9
+    uint8 _pada[0xc - 0xa];  // 0x0a: not declared yet
     Int16 Mode;  // 0x0c
     uint8 _pad0e[0x10 - 0xe];  // 0x0e: not declared yet
     UInt32 m_uiFinishTime;  // 0x10
@@ -115,9 +119,18 @@ public:
     CVector Source;  // 0x19c
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
-    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet
+    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
 
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+};
+
+class CQueuedMode
+{
+public:
+    Int16 Mode;
+    float Duration;
+    Int16 MinZoom;
+    Int16 MaxZoom;
 };
 
 class CCamera : public CPlaceable
@@ -157,17 +170,21 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
     CCam Cams[3];  // 0x174
-    uint8 _pad81c[0x884 - 0x81c];  // 0x81c: not declared yet
+    uint8 _pad81c[0x830 - 0x81c];  // 0x81c: not declared yet
+    CQueuedMode PlayerWeaponMode;  // 0x830
+    uint8 _pad83c[0x884 - 0x83c];  // 0x83c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xc4];  // 0x890: not declared yet
     RwCamera *m_pRwCamera;  // 0x954
     uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
-    uint8 _pad970[0x4];  // 0x970: not declared yet
+    bool m_bMirrorActive;  // 0x970
+    bool m_bResetOldMatrix;  // 0x971
     CMatrix m_cameraMatrix;  // 0x974
-    uint8 _pad9bc[0xa04 - 0x9bc];  // 0x9bc: not declared yet
+    CMatrix m_cameraMatrixOld;  // 0x9bc
     CMatrix m_viewMatrix;  // 0xa04
-    CMatrix &GetMatrix() { return m_cameraMatrix; }
+    CMatrix m_matInverse;  // 0xa4c
+    CMatrix m_matMirrorInverse;  // 0xa94
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
     void Init();
@@ -175,6 +192,7 @@ public:
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
+    int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
@@ -187,8 +205,12 @@ public:
     void RenderMotionBlur();
     void SetMotionBlurAlpha(Int32 Alpha);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
     bool IsSphereVisible(const CVector &Centre, float Radius);
+    CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
+    int GetScreenFadeStatus();
 };
 
 extern CCamera TheCamera;
