@@ -6,6 +6,7 @@
 #include "World.h"
 #include "zones.h"
 #include "../Audio/audiozones.h"
+#include "../Buildings/IplStore.h"
 #include "../Collision/ColAccel.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/TempColModels.h"
@@ -865,8 +866,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
                     if (pEntity->m_nFlags.bUnderwater)
                         pLod->m_nFlags.bUnderwater = true;
 
-                    if (pModelInfo->HasColModel() &&
-                        (!pLodModelInfo->HasColModel() || &pLodModelInfo->GetColModel() != &pModelInfo->GetColModel()))
+                    if (&pLodModelInfo->GetColModel() != &pModelInfo->GetColModel() && pModelInfo->HasColModel())
                     {
                         pLodModelInfo->DeleteCollisionModel();
                         pLodModelInfo->SetColModel(&pModelInfo->GetColModel(), false);
@@ -889,5 +889,170 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     {
         pEntity = gpLoadedBuildings[i];
         CWorld::Add(pEntity);
+    }
+}
+
+void CFileLoader::LoadScene(const char *pFilename)
+{
+    enum IPLLoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_IGNORE,
+        LOADING_INSTANCES,
+        LOADING_MULTIBUILDINGS,
+        LOADING_ZONES,
+        LOADING_CULLZONES,
+        LOADING_OCCLUSION,
+        LOADING_PATHS,
+        LOADING_GARAGE,
+        LOADING_ENTRYEXIT,
+        LOADING_PICKUPS,
+        LOADING_CARGENERATORS,
+        LOADING_STUNTJUMPS,
+        LOADING_TIMECYCLEMODS,
+        LOADING_AUDIOZONES,
+    };
+
+    char *pLine;
+    IPLLoadingStatus status = LOADING_NOTHING;
+    int32 pathNode = -1;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+    CEntity *pEntity;
+    int32 id;
+
+    gNumLoadedBuildings = 0;
+
+    id = CFileMgr::OpenFile(pFilename, "rb");
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (*pLine == 'i' && *(pLine + 1) == 'n' && *(pLine + 2) == 's' && *(pLine + 3) == 't')
+                status = LOADING_INSTANCES;
+
+            if (*pLine == 'm' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 't')
+                status = LOADING_MULTIBUILDINGS;
+            else if (*pLine == 'z' && *(pLine + 1) == 'o' && *(pLine + 2) == 'n' && *(pLine + 3) == 'e')
+                status = LOADING_ZONES;
+            else if (*pLine == 'c' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 'l')
+                status = LOADING_CULLZONES;
+            else if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
+                status = LOADING_IGNORE;
+            else if (*pLine == 'o' && *(pLine + 1) == 'c' && *(pLine + 2) == 'c' && *(pLine + 3) == 'l')
+                status = LOADING_OCCLUSION;
+            else if (*pLine == 'g' && *(pLine + 1) == 'r' && *(pLine + 2) == 'g' && *(pLine + 3) == 'e')
+                status = LOADING_GARAGE;
+            else if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'e' && *(pLine + 3) == 'x')
+                status = LOADING_ENTRYEXIT;
+            else if (*pLine == 'p' && *(pLine + 1) == 'i' && *(pLine + 2) == 'c' && *(pLine + 3) == 'k')
+                status = LOADING_PICKUPS;
+            else if (*pLine == 'c' && *(pLine + 1) == 'a' && *(pLine + 2) == 'r' && *(pLine + 3) == 's')
+                status = LOADING_CARGENERATORS;
+            else if (*pLine == 'j' && *(pLine + 1) == 'u' && *(pLine + 2) == 'm' && *(pLine + 3) == 'p')
+                status = LOADING_STUNTJUMPS;
+            else if (*pLine == 't' && *(pLine + 1) == 'c' && *(pLine + 2) == 'y' && *(pLine + 3) == 'c')
+                status = LOADING_TIMECYCLEMODS;
+            else if (*pLine == 'a' && *(pLine + 1) == 'u' && *(pLine + 2) == 'z' && *(pLine + 3) == 'o')
+                status = LOADING_AUDIOZONES;
+        }
+        else
+        {
+            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
+                status = LOADING_NOTHING;
+            else
+            {
+                switch (status)
+                {
+                case LOADING_INSTANCES:
+                    pEntity = LoadObjectInstance(pLine);
+                    gpLoadedBuildings[gNumLoadedBuildings++] = pEntity;
+                    break;
+                case LOADING_MULTIBUILDINGS:
+                    break;
+                case LOADING_ZONES:
+                    LoadZone(pLine);
+                    break;
+                case LOADING_CULLZONES:
+                    LoadCullZone(pLine);
+                    break;
+                case LOADING_OCCLUSION:
+                    LoadOcclusionVolume(pLine, pFilename);
+                    break;
+                case LOADING_AUDIOZONES:
+                    LoadAudioZone(pLine);
+                    break;
+                case LOADING_ENTRYEXIT:
+                    LoadEntryExit(pLine);
+                    break;
+                case LOADING_GARAGE:
+                    LoadGarage(pLine);
+                    break;
+                case LOADING_PATHS:
+                    if (pathNode == -1)
+                    {
+                        LoadPathHeader(pLine, pathType);
+                        pathNode = 0;
+                    }
+                    else
+                    {
+                        if (pathType == LOADING_PED_PATH)
+                            LoadPedPathNode(pLine, -1, pathNode);
+                        else if (pathType == LOADING_CAR_PATH)
+                            LoadCarPathNode(pLine, -1, pathNode, false);
+                        else if (pathType == LOADING_WATER_PATH)
+                            LoadCarPathNode(pLine, -1, pathNode, true);
+                        pathNode++;
+                        if (pathNode == 12)
+                            pathNode = -1;
+                    }
+                    break;
+                case LOADING_PICKUPS:
+                    LoadPickup(pLine);
+                    break;
+                case LOADING_CARGENERATORS:
+                    LoadCarGenerator(pLine, 0);
+                    break;
+                case LOADING_STUNTJUMPS:
+                    LoadStuntJump(pLine);
+                    break;
+                case LOADING_TIMECYCLEMODS:
+                    LoadTimeCyclesModifier(pLine);
+                    break;
+                }
+
+                // "path" sections aren't read here: the first line of one ends the file
+                if (status == LOADING_IGNORE)
+                    break;
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+
+    {
+        int32 iplIndex = -1;
+        if (gNumLoadedBuildings > 0)
+        {
+            iplIndex = CIplStore::GetNewIplEntityIndexArray(gNumLoadedBuildings);
+            {
+                CEntity **pEntityArray = CIplStore::GetIplEntityIndexArray(iplIndex);
+                for (int32 i = 0; i < gNumLoadedBuildings; i++)
+                    pEntityArray[i] = gpLoadedBuildings[i];
+            }
+        }
+
+        int32 num = CIplStore::SetupRelatedIpls(pFilename, iplIndex, &gpLoadedBuildings[gNumLoadedBuildings]);
+        AddBuildingInstancesToWorld(num);
+        CIplStore::RemoveRelatedIpls(iplIndex);
     }
 }
