@@ -33,7 +33,7 @@ public _ZN17CPlantSurfPropMgr16m_SurfPropPtrTabE
 public _ZN17CPlantSurfPropMgr13m_SurfPropTabE
 public _ZN17CPlantSurfPropMgr25m_countSurfPropsAllocatedE
 public unk_c39ed8
-public g_pedQueues
+public _ZN18CScripted2dEffects8ms_radiiE
 public unk_c39fe0
 public unk_c3a020
 public unk_c3a120
@@ -213,7 +213,7 @@ _ZN17CPlantSurfPropMgr25m_countSurfPropsAllocatedE:
 db 4 dup (?)
 unk_c39ed8:
 db 8 dup (?)
-g_pedQueues:
+_ZN18CScripted2dEffects8ms_radiiE:
 db 256 dup (?)
 unk_c39fe0:
 db 64 dup (?)
