@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??1CTaskSimpleStandStill@@UAE@XZ:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
@@ -47,7 +47,7 @@ mov edi, dword ptr [esp + 038h]
 push edi
 lea ecx, [esp + 0Ch]
 mov dword ptr [esp + 034h], 0
-call near ptr ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+call near ptr _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [esi + 010h]
 push 0

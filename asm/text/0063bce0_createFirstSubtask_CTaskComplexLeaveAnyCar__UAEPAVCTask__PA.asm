@@ -8,11 +8,11 @@ extern _ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb:near
 extern _ZN5CTasknwEj:near
 extern _ZTV15CTaskSimpleNone:byte
 extern _eh_handler_63bce0:near
-public ?createFirstSubtask@CTaskComplexLeaveAnyCar@@UAEPAVCTask@@PAVCPed@@@Z
+public _ZN23CTaskComplexLeaveAnyCar18CreateFirstSubTaskEP4CPed
 public loc_63bd5f
 public loc_63bd9d
 .text segment byte public use32 'CODE'
-?createFirstSubtask@CTaskComplexLeaveAnyCar@@UAEPAVCTask@@PAVCPed@@@Z:
+_ZN23CTaskComplexLeaveAnyCar18CreateFirstSubTaskEP4CPed:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_63bce0

@@ -12,6 +12,7 @@
 
 class CPedIntelligence;
 class CPlayerPedData;
+class CPedStats;
 class CColPoint;
 struct AnimBlendFrameData;
 class CVector2D;
@@ -92,6 +93,12 @@ enum eMoveState
 {
     PEDMOVE_NONE,
     PEDMOVE_STILL,
+    PEDMOVE_TURN_L,
+    PEDMOVE_TURN_R,
+    PEDMOVE_WALK,
+    PEDMOVE_JOG,
+    PEDMOVE_RUN,
+    PEDMOVE_SPRINT,
 };
 
 // CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
@@ -253,11 +260,14 @@ public:
     float m_nHealth;  // 0x540
     uint8 _pad544[0x8];  // 0x544: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x3c];  // 0x550: not declared yet
+    uint8 _pad550[0x8];  // 0x550: not declared yet
+    float m_fCurrentHeading;  // 0x558
+    float m_fDesiredHeading;  // 0x55c
+    uint8 _pad560[0x2c];  // 0x560: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
     uint8 _pad590[0x8];  // 0x590: not declared yet
     int32 m_nPedType;  // 0x598
-    uint8 _pad59c[0x4];  // 0x59c: not declared yet
+    CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
     uint8 _pad70c[0xc];  // 0x70c: m_eStoredWeapon, m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
@@ -296,6 +306,7 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     void SetPedState(const ePedState pedState);
     void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
+    eMoveState GetMoveState() const { return m_eMoveState; }
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
@@ -315,6 +326,8 @@ public:
     bool IsPlayer() const;
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
+    void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
+    float GetCurrentHeading() const { return m_fCurrentHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);

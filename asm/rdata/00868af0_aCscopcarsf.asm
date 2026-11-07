@@ -71,7 +71,7 @@ extern ?processPed@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleRunAnim@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleRunNamedAnim@@UAE_NPAVCPed@@@Z:near
-extern ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z:near
+extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern ?processPed@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z:near
 extern CCTaskComplexUseScriptedAttractor__getId:near
@@ -7815,7 +7815,7 @@ dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset ?getId@CTaskSimpleStandStill@@UAEI@Z
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset ?makeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@IPAVCEvent@@@Z
-dd offset ?processPed@CTaskSimpleStandStill@@UAE_NPAVCPed@@@Z
+dd offset _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTask_86DD50:
 dd offset CTask_86DD50__scalar_destructor

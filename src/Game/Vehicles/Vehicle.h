@@ -119,7 +119,11 @@ public:
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
     uint8 _pad430[0x30];  // 0x430: not declared yet
     CPed *pDriver;  // 0x460
-    uint8 _pad464[0x40];  // 0x464: not declared yet
+    uint8 _pad464[0x20];  // 0x464: not declared yet
+    uint8 m_nNumPassengers;  // 0x484
+    uint8 _pad485[0x3];  // 0x485: not declared yet
+    uint8 m_nMaxPassengers;  // 0x488
+    uint8 _pad489[0x1b];  // 0x489: not declared yet
 protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:

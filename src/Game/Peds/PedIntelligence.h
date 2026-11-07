@@ -16,8 +16,12 @@ class CPedIntelligence
     CEventGroup m_eventGroup;
     uint8 _padB4[0x130 - 0xB4];  // 0xB4: not declared yet
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
-    uint8 _pad170[0x294 - 0x170];  // 0x170: not declared yet
+    uint8 _pad170[0x274 - 0x170];  // 0x170: not declared yet
+    int m_iStaticCounter;  // 0x274
+    uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
+    static const int ms_iStaticCounterStuckCount;
+    int GetStaticCounter() const { return m_iStaticCounter; }
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
@@ -39,6 +43,9 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
+    CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
+    CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     CEventGroup &GetEventGroup() { return m_eventGroup; }

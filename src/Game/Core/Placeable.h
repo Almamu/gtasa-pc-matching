@@ -30,6 +30,7 @@ public:
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
+    const CVector &GetPosition() const { return const_cast<CPlaceable *>(this)->GetPosition(); }
     void AllocateMatrix();
     CVector GetForward() const
     {

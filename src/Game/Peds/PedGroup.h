@@ -25,6 +25,9 @@ private:
     float m_fMaxSeparation;
 public:
     void SetLeader(CPed *pLeader);
+    CPed *GetLeader() const;
+    CPed *GetMember(const int iMember) const;
+    int CountMembers() const;
     bool IsMember(const CPed *pPed) const;
 };
 
