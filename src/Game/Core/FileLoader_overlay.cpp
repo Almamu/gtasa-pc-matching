@@ -1,6 +1,9 @@
 #include "FileLoader.h"
 #include "Debug.h"
+#include "zones.h"
 #include "../Collision/TempColModels.h"
+#include "../Control/garages.h"
+#include "../Control/stuntjump.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -363,4 +366,63 @@ int32 CFileLoader::LoadPathHeader(const char *pLine, int32 &type)
 
     sscanf(pLine, "%d %d %s", &type, &nPathIndex, PathName);
     return nPathIndex;
+}
+
+void CFileLoader::LoadGarage(const char *pLine)
+{
+    float x1, y1, z1;
+    float x2, y2;
+    float x3, y3;
+    float ztop;
+    int32 flag;
+    int32 type;
+    char cBuffer[8];
+
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %d %d %s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &ztop, &flag, &type,
+               cBuffer) == 11)
+        CGarages::AddOne(x1, y1, z1, x2, y2, x3, y3, ztop, type, 0, cBuffer, flag);
+}
+
+void CFileLoader::LoadStuntJump(const char *pLine)
+{
+    float fCamX, fCamY, fCamZ;
+    float fStartMinX, fStartMinY, fStartMinZ;
+    float fStartMaxX, fStartMaxY, fStartMaxZ;
+    float fEndMinX, fEndMinY, fEndMinZ;
+    float fEndMaxX, fEndMaxY, fEndMaxZ;
+    int32 iScore;
+
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &fStartMinX, &fStartMinY, &fStartMinZ,
+               &fStartMaxX, &fStartMaxY, &fStartMaxZ, &fEndMinX, &fEndMinY, &fEndMinZ, &fEndMaxX, &fEndMaxY, &fEndMaxZ,
+               &fCamX, &fCamY, &fCamZ, &iScore) == 16)
+    {
+        CStuntJumpManager::AddOne(
+            CBoundBox(CVector(fStartMinX, fStartMinY, fStartMinZ), CVector(fStartMaxX, fStartMaxY, fStartMaxZ)),
+            CBoundBox(CVector(fEndMinX, fEndMinY, fEndMinZ), CVector(fEndMaxX, fEndMaxY, fEndMaxZ)),
+            CVector(fCamX, fCamY, fCamZ), iScore);
+    }
+}
+
+void CFileLoader::LoadCarGenerator(const char *pLine, int32 level)
+{
+    CFileCarGenerator carGen;
+
+    if (sscanf(pLine, "%f %f %f %f %d %d %d %d %d %d %d %d", &carGen.m_x, &carGen.m_y, &carGen.m_z, &carGen.m_r,
+               &carGen.m_modelID, &carGen.m_col1, &carGen.m_col2, &carGen.m_flagVal, &carGen.m_alarmChance,
+               &carGen.m_lockedChance, &carGen.m_minDelay, &carGen.m_maxDelay) == 12)
+        LoadCarGenerator(&carGen, level);
+}
+
+void CFileLoader::LoadZone(const char *pLine)
+{
+    char name[21];
+    char text_label[10];
+    RwV3d min, max;
+    int32 type;
+    int32 level;
+
+    if (sscanf(pLine, "%s %d %f %f %f %f %f %f %d %s", name, &type, &min.x, &min.y, &min.z, &max.x, &max.y, &max.z,
+               &level, text_label) == 10)
+        CTheZones::CreateZone(name, (eZoneType)type, min.x, min.y, min.z, max.x, max.y, max.z, (eLevelName)level,
+                              text_label);
 }

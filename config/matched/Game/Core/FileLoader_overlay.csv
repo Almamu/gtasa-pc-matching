@@ -19,3 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b4040,src/Game/Core/FileLoader_overlay.cpp,?LoadClumpObject@CFileLoader@@CAHPBD@Z,matching,128,90,,,,
 5b40c0,src/Game/Core/FileLoader_overlay.cpp,?LoadAnimatedClumpObject@CFileLoader@@CAHPBD@Z,matching,256,90,,,,
 5b41c0,src/Game/Core/FileLoader_overlay.cpp,?LoadPathHeader@CFileLoader@@CAHPBDAAH@Z,matching,48,90,,,,
+5b4530,src/Game/Core/FileLoader_overlay.cpp,?LoadGarage@CFileLoader@@CAXPBD@Z,matching,160,90,,,,
+5b45d0,src/Game/Core/FileLoader_overlay.cpp,?LoadStuntJump@CFileLoader@@SAXPBD@Z,matching,368,90,,,,
+5b4740,src/Game/Core/FileLoader_overlay.cpp,?LoadCarGenerator@CFileLoader@@SAXPBDH@Z,matching,112,90,,,,
+5b4ab0,src/Game/Core/FileLoader_overlay.cpp,?LoadZone@CFileLoader@@SAXPBD@Z,matching,144,90,,,,
