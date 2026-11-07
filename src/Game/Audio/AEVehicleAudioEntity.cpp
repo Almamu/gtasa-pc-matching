@@ -7,13 +7,16 @@
 #include "AESoundManager.h"
 #include "AEWeatherAudioEntity.h"
 #include "AudioEngine.h"
+#include "../Core/Camera.h"
 #include "../Core/Physical.h"
+#include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/weather.h"
 #include "../Core/Pad.h"
 #include "../Vehicles/Automobile.h"
+#include "../Vehicles/Boat.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 
@@ -332,10 +335,28 @@ static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
 static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
 static float AE_MIN_ACC_SPEED = 0.1f;
 static float AE_SKID_ROLL_OFF = 2.5f;
+static float AE_CAR_ROAD_NOISE_MAX_VOL = -12.0f;
+static float AE_CAR_ROAD_NOISE_GRASS_VOL_OFFSET = 0.0f;
+static float AE_CAR_ROAD_NOISE_GRASS_FREQ_FACTOR = 1.3f;
+static float AE_CAR_ROAD_NOISE_GRAVEL_VOL_OFFSET = 4.5f;
+static float AE_CAR_ROAD_NOISE_GRAVEL_FREQ_FACTOR = 1.0f;
+static float AE_CAR_ROAD_NOISE_RADIUS = 72.0f;
 static float AE_ROAD_NOISE_ROLL_OFF = 3.0f;
+static float AE_CAR_FLAT_TYRE_FREQ_RANGE = 0.4f;
+static float AE_FLAT_TYRE_NOISE_MAX_VOL = -9.0f;
 static float AE_FLAT_TYRE_ROLL_OFF = 2.0f;
+static float AE_PLAYER_ENGINE_BASE_REVERSE_FREQ = 0.75f;
+static float AE_PLAYER_ENGINE_REVERSE_FREQ_RANGE = 0.2f;
+static float AE_VEHICLE_REVERSE_MAX_VOL = -6.0f;
 static Int16 TailRotorID = 14;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
+static float AE_WATER_SKIM_VOLUME = 3.0f;
+static float AE_WATER_SKIM_VOLUME_SEAPLANE = 12.0f;
+static float AE_BOAT_ROLL_OFF = 3.5f;
+static float AE_BOAT_DISTANT_ROLL_OFF = 5.0f;
+static float AE_WATER_SKIM_ROLL_OFF = 2.5f;
+static float AE_UNDER_WATER_FREQ_SCALING = 0.185f;
+static float AE_UNDER_WATER_VOLUME_INCREASE = 6.0f;
 static float AE_RAIN_ON_CAR_OFFSET = 0.0f;
 static float AE_TRAIN_DISTANT_ROLL_OFF = 4.5f;
 static float AE_TRAIN_BRAKE_ROLL_OFF = 3.5f;
@@ -1921,4 +1942,306 @@ void CAEVehicleAudioEntity::PlayTrainBrakeSound(Int16 SurfaceSoundID, float Freq
         return;
     m_SkidSound.Initialise(SND_BANK_SLOT_PLAYER_ENGINE_P, SurfaceSoundID, SurfaceSoundID + 1, this, 200, 1000, -1, -1);
     m_SkidSound.PlayTwinLoopSound(m_pGameEntity->GetPosition(), Volume, Frequency, AE_TRAIN_BRAKE_ROLL_OFF, 1.0f, 0);
+}
+
+enum
+{
+    AE_SOUND_BOAT_IDLE = 1,
+    AE_SOUND_BOAT_ENGINE,
+    AE_SOUND_BOAT_DISTANT,
+    AE_SOUND_BOAT_PADDING1,
+    AE_SOUND_BOAT_PADDING2,
+    AE_SOUND_BOAT_WATER_SKIM
+};
+
+void CAEVehicleAudioEntity::UpdateBoatSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume)
+{
+    if (m_VehicleAudioSetting.VehicleAudioType != AE_AIRCRAFT_SEAPLANE && SoundType != AE_SOUND_BOAT_WATER_SKIM)
+    {
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    Volume = m_fEventVolume + Volume;
+
+    if (m_EngineSounds[SoundType].SoundPtr == NULL)
+    {
+        switch (SoundType)
+        {
+        case AE_SOUND_BOAT_ENGINE:
+            if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+                return;
+            ScratchSound.Initialise(SlotID, SoundID, this, m_pGameEntity->GetPosition(), Volume, 1.0f, 1.0f, 1.0f, 0, 0,
+                                    0.0f, 0);
+            ScratchSound.SetRollOffFactor(AE_BOAT_ROLL_OFF);
+            break;
+        case AE_SOUND_BOAT_DISTANT:
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+                return;
+            ScratchSound.Initialise(SlotID, SoundID, this, m_pGameEntity->GetPosition(), Volume, 1.0f, 1.0f, 1.0f, 0, 0,
+                                    0.0f, 0);
+            ScratchSound.SetRollOffFactor(AE_BOAT_DISTANT_ROLL_OFF);
+            break;
+        case AE_SOUND_BOAT_WATER_SKIM:
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
+                return;
+            ScratchSound.Initialise(SlotID, SoundID, this, m_pGameEntity->GetPosition(), Volume, 1.0f, 1.0f, 1.0f, 0, 0,
+                                    0.0f, 0);
+            ScratchSound.SetRollOffFactor(AE_WATER_SKIM_ROLL_OFF);
+            break;
+        default:
+            return;
+        }
+
+        ScratchSound.SetEmittedVolume(Volume);
+        ScratchSound.SetRelativeFrequency(Frequency);
+        ScratchSound.SetEnvironment(4);  // SOUND_REQUEST_UPDATES
+        m_EngineSounds[SoundType].SoundPtr = AESoundManager.RequestNewSound(&ScratchSound);
+    }
+    else
+    {
+        m_EngineSounds[SoundType].SoundPtr->SetEmittedVolume(Volume);
+        m_EngineSounds[SoundType].SoundPtr->SetRelativeFrequency(Frequency);
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(cVehicleParams &VehicleParams)
+{
+    float fRatio;
+    float fVolume;
+    float fLinearVolume;
+    float fFrequency;
+    CBoat *pBoat;
+    float fAbsSpeed;
+
+    pBoat = (CBoat *)VehicleParams.pVehicle;
+    fAbsSpeed = CMaths::Abs(VehicleParams.fSpeed);
+
+    fRatio = MIN(fAbsSpeed, 0.75f) / 0.75f;
+
+    if (pBoat->m_nBoatFlags.bBoatInWater)
+        fLinearVolume = fRatio;
+    else
+        fLinearVolume = 0.0f;
+
+    if (fLinearVolume < 0.00001f)
+    {
+        fVolume = -100.0f;
+    }
+    else
+    {
+        if (m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_SEAPLANE)
+            fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_WATER_SKIM_VOLUME_SEAPLANE;
+        else
+            fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_WATER_SKIM_VOLUME;
+    }
+
+    fFrequency = fRatio * (1.0f - 0.8f) + 0.8f;
+
+    if (CWeather::UnderWaterness >= 0.5f)
+    {
+        fFrequency *= AE_UNDER_WATER_FREQ_SCALING;
+        fVolume += AE_UNDER_WATER_VOLUME_INCREASE;
+    }
+
+    // SND_GENRL_COLLISIONS_WATER_LOOP
+    UpdateBoatSound(AE_SOUND_BOAT_WATER_SKIM, SND_BANK_SLOT_COLLISIONS, 3, fFrequency, fVolume);
+}
+
+void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams)
+{
+    float fRatio;
+    Bool8 bFlatTyre = FALSE;
+    UInt8 i;
+
+    float Volume = -100.0f;
+    float Frequency;
+    Int16 RoadNoiseSoundID;
+
+    switch (m_VehicleAudioSetting.VehicleAudioType)
+    {
+    case AE_SPECIAL:
+        // the golf cart (model 457) has car wheels
+        if (VehicleParams.pVehicle->GetModelIndex() == 457)
+        {
+            for (i = 0; i < MAX_WHEELS; i++)
+            {
+                if (((CAutomobile *)VehicleParams.pVehicle)->Damage.GetWheelStatus(i) == DT_WHEEL_BURST &&
+                    ((CAutomobile *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+                {
+                    bFlatTyre = TRUE;
+                    break;
+                }
+            }
+        }
+        break;
+    case AE_CAR:
+        for (i = 0; i < MAX_WHEELS; i++)
+        {
+            if (((CAutomobile *)VehicleParams.pVehicle)->Damage.GetWheelStatus(i) == DT_WHEEL_BURST &&
+                ((CAutomobile *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+            {
+                bFlatTyre = TRUE;
+                break;
+            }
+        }
+        break;
+    case AE_BIKE:
+    case AE_BMX:
+        for (i = 0; i < 2; i++)
+        {
+            if (((CBike *)VehicleParams.pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST &&
+                ((CBike *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+            {
+                bFlatTyre = TRUE;
+                break;
+            }
+        }
+        break;
+    }
+
+    if (bFlatTyre)
+    {
+        fRatio = MIN(1.0f, CMaths::Abs(VehicleParams.fSpeed) / (VehicleParams.pTransmission->m_fMaxVelocity * 0.3f));
+        RoadNoiseSoundID = 4;  // SND_GENRL_VEHICLE_GEN_FLATTIRELP
+        Frequency = 1.0 + fRatio * AE_CAR_FLAT_TYRE_FREQ_RANGE;
+        if (fRatio > 0.0)
+            Volume = CAEAudioUtility::AudioLog10(fRatio) * 20.0f + AE_FLAT_TYRE_NOISE_MAX_VOL;
+    }
+    else
+    {
+        Volume = -100.0f;
+        Frequency = 1.0f;
+        RoadNoiseSoundID = -1;
+    }
+
+    PlayFlatTyreSound(RoadNoiseSoundID, Frequency, Volume);
+}
+
+void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
+{
+    float fRatio;
+
+    CAutomobile *pAutomobile;
+    Int16 ReverseSoundID = -1;
+    float Volume = -100.0f;
+    float Frequency = 1.0f;
+
+    if (VehicleParams.pVehicle->m_nVehicleFlags.bEngineOn)
+    {
+        if (VehicleParams.pVehicle->m_fGasPedal < 0.0f || VehicleParams.pVehicle->m_nCurrentGear == 0)
+        {
+            pAutomobile = (CAutomobile *)VehicleParams.pVehicle;
+            if (pAutomobile->m_nDriveWheelsOnGround > 0)
+            {
+                fRatio = VehicleParams.fSpeed / VehicleParams.pTransmission->m_fMaxReverseVelocity;
+            }
+            else
+            {
+                if (pAutomobile->m_nDriveWheelsOnGroundLastFrame > 0)
+                    pAutomobile->m_fGasPedalAudioRevs *= 0.4f;
+                fRatio = pAutomobile->m_fGasPedalAudioRevs;
+            }
+
+            fRatio = ABS(fRatio);
+
+            if (VehicleParams.pVehicle->m_fGasPedal < 0.0f)
+                ReverseSoundID = 19;  // SND_GENRL_VEHICLE_GEN_REVERSE
+            else
+                ReverseSoundID = 20;  // SND_GENRL_VEHICLE_GEN_REVERSE2
+
+            Frequency = AE_PLAYER_ENGINE_BASE_REVERSE_FREQ + fRatio * AE_PLAYER_ENGINE_REVERSE_FREQ_RANGE;
+
+            if (fRatio > 0.0)
+                Volume = CAEAudioUtility::AudioLog10(fRatio) * 20.0f + AE_VEHICLE_REVERSE_MAX_VOL;
+        }
+    }
+
+    PlayReverseSound(ReverseSoundID, Frequency, Volume);
+}
+
+void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParams)
+{
+    float fLinearVolume;
+    float fMaxVolume;
+    float fAbsVel;
+    UInt8 NumContactWheels;
+    float Volume = -100.0f;
+    float Frequency = 1.0f;
+    Int16 RoadNoiseSoundID = -1;
+    CVector PositionRelativeToCamera;
+    float fDistanceFromCamera;
+    float fMaxSpeed = 0.5f;
+    Bool8 bDoRoadNoise;
+
+    switch (VehicleParams.nBaseVehicleType)
+    {
+    case VEHICLE_TYPE_CAR:
+        NumContactWheels = ((CAutomobile *)VehicleParams.pVehicle)->nNoOfContactWheels;
+        break;
+    case VEHICLE_TYPE_BIKE:
+        NumContactWheels = ((CBike *)VehicleParams.pVehicle)->nNoOfContactWheels;
+        break;
+    default:
+        NumContactWheels = 4;
+        break;
+    }
+
+    switch (VehicleParams.pVehicle->GetModelIndex())
+    {
+    // trailers (artict1, artict2, petrotr, artict3) have no transmission
+    case 435:
+    case 450:
+    case 584:
+    case 591:
+        bDoRoadNoise = TRUE;
+        break;
+    default:
+        if (VehicleParams.pTransmission)
+            bDoRoadNoise = TRUE;
+        else
+            bDoRoadNoise = FALSE;
+        break;
+    }
+
+    if (bDoRoadNoise && NumContactWheels > 0)
+    {
+        fAbsVel = CMaths::Abs(VehicleParams.fSpeed);
+
+        if (fAbsVel > 0.0f)
+        {
+            fLinearVolume = MIN(1.0f, fAbsVel / fMaxSpeed);
+
+            PositionRelativeToCamera = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+            fDistanceFromCamera = PositionRelativeToCamera.Magnitude();
+
+            Frequency = MAX(1.0, fDistanceFromCamera / AE_CAR_ROAD_NOISE_RADIUS) * 0.5 + 0.75;
+
+            if (g_surfaceInfos.IsAudioGrass(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
+                g_surfaceInfos.IsAudioLongGrass(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn))
+            {
+                RoadNoiseSoundID = 21;  // SND_GENRL_VEHICLE_GEN_ROAD
+                Frequency *= AE_CAR_ROAD_NOISE_GRASS_FREQ_FACTOR;
+                fMaxVolume = AE_CAR_ROAD_NOISE_GRASS_VOL_OFFSET + AE_CAR_ROAD_NOISE_MAX_VOL;
+            }
+            else if (g_surfaceInfos.IsAudioGravel(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
+                     g_surfaceInfos.IsAudioSand(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn) ||
+                     g_surfaceInfos.IsAudioWater(VehicleParams.pVehicle->m_LastMaterialToHaveBeenStandingOn))
+            {
+                RoadNoiseSoundID = 22;  // SND_GENRL_VEHICLE_GEN_RUMBLE
+                Frequency *= AE_CAR_ROAD_NOISE_GRAVEL_FREQ_FACTOR;
+                fMaxVolume = AE_CAR_ROAD_NOISE_GRAVEL_VOL_OFFSET + AE_CAR_ROAD_NOISE_MAX_VOL;
+            }
+            else
+            {
+                RoadNoiseSoundID = 21;  // SND_GENRL_VEHICLE_GEN_ROAD
+                fMaxVolume = AE_CAR_ROAD_NOISE_MAX_VOL;
+            }
+
+            if (fLinearVolume > 0.00008f)
+                Volume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + fMaxVolume;
+        }
+    }
+
+    PlayRoadNoiseSound(RoadNoiseSoundID, Frequency, Volume);
 }
