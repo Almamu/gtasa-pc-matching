@@ -171,6 +171,7 @@ public:
     void ApplySpeed();
     void ApplyFriction();
     bool ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint);
+    bool ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint);
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt);
     void PositionAttachedEntity();
     bool CheckCollision_SimpleCar();
