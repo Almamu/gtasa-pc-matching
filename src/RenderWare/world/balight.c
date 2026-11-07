@@ -200,12 +200,11 @@ const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
 }
 #endif
 
-/* The SDK's balight.obj (rpworld.lib) has the game's bytes. Its compiler keeps size in the stream argument's slot once
- * stream is in ebx, so its frame is 0x24 bytes, where cl gives size a slot of its own in a 0x28-byte frame. Every stack
- * offset differs by that; the instructions are otherwise the same. */
-#ifdef NONMATCHING
-RpLight *RpLightStreamRead(RwStream *stream)
+/* FAKEMATCH (#563): stream is copied for nothing but to free its argument slot for size, which is where the original
+ * (and the SDK's balight.obj) keeps it, and cl gives it a slot of its own otherwise (a 0x28 frame against 0x24) */
+RpLight *RpLightStreamRead(RwStream *streamArg)
 {
+    RwStream *stream = streamArg;
     RwUInt32 size;
     RwUInt32 version;
 
@@ -279,11 +278,11 @@ RpLight *RpLightStreamRead(RwStream *stream)
         return NULL;
     }
 }
-#endif
 
 /* The SDK's balight.obj (rpworld.lib) has the game's bytes. As in RpLightStreamRead, its compiler keeps size in the
  * stream argument's slot, so it pushes ebx and esi in the prologue, where cl does push ecx for size and pushes esi
- * after the first call. It also pops edi before the je after RwStreamRead, where cl branches first. */
+ * after the first call. It also pops edi before the je after RwStreamRead, where cl branches first. Copying
+ * stream into a local, as RpLightStreamRead does, frees the slot, but esi still goes on after the first return. */
 #ifdef NONMATCHING
 RpLightChunkInfo *_rpLightChunkInfoRead(RwStream *stream, RpLightChunkInfo *lightChunkInfo, RwInt32 *bytesRead)
 {

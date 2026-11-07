@@ -12,7 +12,6 @@ class CReference;
 template <class T>
 class CLink;
 
-// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 enum
 {
     ENTITY_TYPE_NOTHING,
@@ -22,6 +21,16 @@ enum
     ENTITY_TYPE_OBJECT,
     ENTITY_TYPE_DUMMY,
 };
+
+enum
+{
+    STATUS_PLAYER,
+    STATUS_PLAYER_PLAYBACKFROMBUFFER,
+    STATUS_SIMPLE,
+    STATUS_PHYSICS,
+};
+
+// 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 
 class CEntity : public CPlaceable
 {
@@ -94,11 +103,13 @@ public:
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
+    bool GetIsTypeVehicle() const { return m_info.nType == 2; }  // ENTITY_TYPE_VEHICLE
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
+    int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     virtual void CreateRwObject();  // vtable 7
     void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
@@ -131,7 +142,6 @@ public:
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
-    bool GetIsTypeVehicle() const { return m_info.nType == ENTITY_TYPE_VEHICLE; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     void RegisterReference(CEntity **ppAddress);

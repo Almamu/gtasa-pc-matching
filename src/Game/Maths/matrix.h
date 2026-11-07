@@ -12,6 +12,7 @@ public:
     float xz, yz, zz, pad3;  // up
     float tx, ty, tz, pad4;  // translation
 
+    CVector &GetForward() { return *(CVector *)&xy; }
     CVector &GetTranslate() { return *(CVector *)&tx; }
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
