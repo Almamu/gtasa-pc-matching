@@ -200,6 +200,7 @@ CObject *CObjectScanner::GetClosestObjectInRange() const
     return (CObject *)p;
 }
 
+// nullsub_403: where Android's file has it, between GetClosestObjectInRange and Clear, with no callers
 CAttractorScanner::~CAttractorScanner()
 {
 }
@@ -219,6 +220,7 @@ void CAttractorScanner::Clear()
     }
 }
 
+// nullsub_404 (ret 4): Android's only empty one-argument function before SetTimer
 void CBuildingPotentialCollisionScanner::ScanForBuildingPotentialCollisionEvents(const CPed &ped)
 {
 }
@@ -238,6 +240,7 @@ bool CSexyPedScanner::IsScanPermitted(const CPed &ped) const
     return bIsPermitted;
 }
 
+// nullsub_405 (ret 14h): empty in Android too, between CSexyPedScanner::IsScanPermitted and CDecision::SetDefault
 void CVehicleThreatScanner::ScanForVehicleThreatEvents(const CPed &ped, const CVehicleThreats &vehicleThreats,
                                                        CEntity **ppNearbyVehicles, const int iMaxNumVehicles,
                                                        CEventGroup *pEventGroup) const
@@ -260,6 +263,7 @@ void CDecision::SetDefault()
     }
 }
 
+// PC's has no running sum: each probability goes straight into its byte, where Android's scales them to fit
 void CDecision::Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*facialProbs)[6])
 {
     int i;
@@ -427,6 +431,7 @@ void CDecisionMakerTypesFileLoader::GetGrpDMName(const int index, char *pName)
     sprintf(pName, ms_grp_DM_Names[index]);
 }
 
+// nullsub_406: just before CEventScanner::Clear, as in Android's file
 CEventScanner::~CEventScanner()
 {
 }
@@ -436,6 +441,7 @@ void CEventScanner::Clear()
     m_attractorScanner.Clear();
 }
 
+// PC stores m_iDecisionMakerType in two arms, where Android's nested if shares the store
 void CPedIntelligence::SetPedDecisionMakerType(const int iType)
 {
     if (m_iDecisionMakerType == CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER)
@@ -484,6 +490,7 @@ bool CPedIntelligence::IsInHearingRange(const CVector &vTarget) const
     return vDiff.MagnitudeSqr() < m_fHearingRange * m_fHearingRange;
 }
 
+// one return with &&, where Android's has an if: PC returns the comparisons' value on both failures
 bool CPedIntelligence::IsInSeeingRange(const CVector &vTarget) const
 {
     CVector vDiff;
@@ -556,6 +563,7 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcce
     }
 }
 
+// PC returns from each step, where Android's keeps going with if (!p)
 CTask *CPedIntelligence::FindTaskByType(Int32 iType) const
 {
     CTask *p = FindTaskDefaultByType(iType);
