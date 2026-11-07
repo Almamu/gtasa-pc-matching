@@ -2599,3 +2599,672 @@ CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPe
         return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
     }
 }
+
+const int CTaskSimpleWaitForPizza::ms_iPizzaWaitTime = 2000;
+
+CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza()
+    : m_timer()
+{
+}
+
+CTaskSimpleWaitForPizza::~CTaskSimpleWaitForPizza()
+{
+}
+
+bool CTaskSimpleWaitForPizza::ProcessPed(CPed *pPed)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPizzaWaitTime);
+    return m_timer.IsOutOfTime();
+}
+
+CTaskComplexSequence::CTaskComplexSequence()
+    : m_iProgress(0),
+      m_iRepeatMode(REPEAT_NOT),
+      m_iRepeatProgress(0),
+      m_bCanBeEmptied(false),
+      m_iRefCount(0)
+{
+    int i;
+    for (i = 0; i < MAX_SEQUENCE_SIZE; i++)
+        m_tasks[i] = NULL;
+}
+
+CTaskComplexSequence::~CTaskComplexSequence()
+{
+    Flush();
+}
+
+void CTaskComplexSequence::Flush()
+{
+    int i;
+    for (i = 0; i < MAX_SEQUENCE_SIZE; i++)
+    {
+        if (m_tasks[i])
+            delete m_tasks[i];
+        m_tasks[i] = NULL;
+    }
+    m_iProgress = 0;
+    m_iRepeatMode = REPEAT_NOT;
+    m_iRepeatProgress = 0;
+}
+
+int CTaskComplexSequence::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_SEQUENCE;
+}
+
+CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed)
+{
+    return CreateNextSubTask(pPed, m_iProgress, m_iRepeatProgress);
+}
+
+CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
+{
+    ++iProgress;
+    if (m_iRepeatMode == REPEAT_NOT)
+    {
+        if (iProgress != MAX_SEQUENCE_SIZE && m_tasks[iProgress])
+            return m_tasks[iProgress]->Clone();
+        return NULL;
+    }
+    else
+    {
+        // past the last task: back to the first, one more time through
+        if (iProgress == MAX_SEQUENCE_SIZE || !m_tasks[iProgress])
+        {
+            iProgress = 0;
+            iRepeatProgress++;
+        }
+        if (m_iRepeatMode == REPEAT_FOREVER)
+            return m_tasks[iProgress]->Clone();
+        // a repeat count: done once it has gone through that many times
+        if (iRepeatProgress == m_iRepeatMode)
+            return NULL;
+        return m_tasks[iProgress]->Clone();
+    }
+}
+
+CTask *CTaskComplexSequence::CreateFirstSubTask(CPed *pPed)
+{
+    return CreateFirstSubTask(pPed, m_iProgress, m_iRepeatProgress);
+}
+
+CTask *CTaskComplexSequence::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+bool CTaskComplexSequence::AddTask(CTask *pTask)
+{
+    int i;
+    for (i = 0; i < 8; i++)
+    {
+        if (!m_tasks[i])
+        {
+            m_tasks[i] = pTask;
+            return true;
+        }
+    }
+    if (pTask)
+        delete pTask;
+    return false;
+}
+
+void CTaskComplexSequence::AddTask(const int index, CTask *pTask)
+{
+    if (index < MAX_SEQUENCE_SIZE)
+    {
+        if (m_tasks[index])
+            delete m_tasks[index];
+        m_tasks[index] = pTask;
+    }
+    else if (pTask)
+        delete pTask;
+}
+
+void CTaskSequences::Init()
+{
+    ms_iActiveSequence = -1;
+    int i;
+    for (i = 0; i < MAX_NUM_SEQUENCE_TASKS; i++)
+    {
+        ms_bIsOpened[i] = false;
+        ms_taskSequence[i].Flush();
+    }
+}
+
+void CTaskSequences::CleanUpForShutdown()
+{
+    int i;
+    for (i = 0; i < MAX_NUM_SEQUENCE_TASKS; i++)
+    {
+        ms_bIsOpened[i] = false;
+        ms_taskSequence[i].Flush();
+    }
+}
+
+int32 CTaskSequences::GetAvailableSlot(Bool8 bSequenceForMission)
+{
+    int32 iSequenceID = -1;
+    int32 i;
+    int32 StartIndex, EndIndex;
+    // the first half of the slots is for ambient sequences, the second for missions'
+    if (bSequenceForMission)
+    {
+        StartIndex = MAX_NUM_SEQUENCE_TASKS / 2;
+        EndIndex = MAX_NUM_SEQUENCE_TASKS;
+    }
+    else
+    {
+        StartIndex = 0;
+        EndIndex = MAX_NUM_SEQUENCE_TASKS / 2;
+    }
+
+    for (i = StartIndex; i < EndIndex; i++)
+    {
+        if (!ms_bIsOpened[i])
+        {
+            const CTaskComplexSequence &sequence = ms_taskSequence[i];
+            if (sequence.IsEmpty())
+            {
+                iSequenceID = i;
+                break;
+            }
+        }
+    }
+    return iSequenceID;
+}
+
+CTaskComplexBeInGroup::CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader)
+    : m_iGroupID(iGroupID),
+      m_bIsLeader(bIsLeader),
+      m_pPed(NULL),
+      m_pTaskMainGroup(NULL),
+      m_iTaskMainGroupType(CTaskTypes::TASK_NONE),
+      m_pTaskSecondaryGroup(NULL),
+      m_iTaskSecondaryGroupSlot(-1)
+{
+}
+
+CTaskComplexBeInGroup::~CTaskComplexBeInGroup()
+{
+}
+
+bool CTaskComplexBeInGroup::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        CPedGroupIntelligence *pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
+        if (m_pTaskMainGroup)
+        {
+            if (CTask::IsTaskPtr((void *)m_pTaskMainGroup))
+                pGroupIntelligence->ReportFinishedTask(pPed, *m_pTaskMainGroup);
+            m_pTaskMainGroup = NULL;
+        }
+        if (m_pTaskSecondaryGroup)
+        {
+            if (CTask::IsTaskPtr((void *)m_pTaskSecondaryGroup))
+                pGroupIntelligence->ReportFinishedTask(pPed, *m_pTaskSecondaryGroup);
+            m_pTaskSecondaryGroup = NULL;
+        }
+    }
+    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+}
+
+CTask *CTaskComplexBeInGroup::CreateNextSubTask(CPed *pPed)
+{
+    CPedGroupIntelligence *pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
+    pGroupIntelligence->ReportFinishedTask(pPed, *m_pSubTask);
+    const CTask *pTask = pGroupIntelligence->GetTaskMain(pPed);
+    if (pTask)
+    {
+        m_pTaskMainGroup = pTask;
+        m_iTaskMainGroupType = pTask->GetTaskType();
+        return pTask->Clone();
+    }
+    m_pTaskMainGroup = NULL;
+    m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
+    return NULL;
+}
+
+CTask *CTaskComplexBeInGroup::CreateFirstSubTask(CPed *pPed)
+{
+    m_pPed = pPed;
+    pPed->RegisterReference((CEntity **)&m_pPed);
+    CPedGroupIntelligence *pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
+    const CTask *pTask = pGroupIntelligence->GetTaskMain(pPed);
+    if (pTask)
+    {
+        m_pTaskMainGroup = pTask;
+        m_iTaskMainGroupType = pTask->GetTaskType();
+        return pTask->Clone();
+    }
+    m_pTaskMainGroup = NULL;
+    m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
+    return NULL;
+}
+
+CTask *CTaskComplexBeInGroup::MonitorMainGroupTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+
+    CPedGroupIntelligence *pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
+
+    const CTask *pTask = pGroupIntelligence->GetTaskMain(pPed);
+    if (0 == pTask)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        {
+            m_pTaskMainGroup = NULL;
+            m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
+            pReturnTask = NULL;
+        }
+    }
+    else
+    {
+        if (pTask != m_pTaskMainGroup || pTask->GetTaskType() != m_iTaskMainGroupType)
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                m_pTaskMainGroup = pTask;
+                m_iTaskMainGroupType = pTask->GetTaskType();
+                pReturnTask = pTask->Clone();
+            }
+        }
+    }
+    return pReturnTask;
+}
+
+void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed *pPed)
+{
+    CPedGroupIntelligence *pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
+
+    const CTask *pTaskSecondaryGroup = pGroupIntelligence->GetTaskSecondary(pPed);
+    const int iSecondarySlot = pGroupIntelligence->GetTaskSecondarySlot(pPed);
+
+    // PC has no `iSecondarySlot >= 0` test here
+    CTask *pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
+
+    if (m_pTaskSecondaryGroup && m_pTaskSecondaryGroup == pTaskSecondaryGroup && 0 == pTaskSecondaryPerformed)
+    {
+        pGroupIntelligence->ReportFinishedTask(pPed, *m_pTaskSecondaryGroup);
+        m_pTaskSecondaryGroup = NULL;
+        m_iTaskSecondaryGroupSlot = -1;
+    }
+    else if (pTaskSecondaryGroup != m_pTaskSecondaryGroup)
+    {
+        if (pPed->GetPedIntelligence()->GetTaskSecondary(m_iTaskSecondaryGroupSlot))
+            pPed->GetPedIntelligence()
+                ->GetTaskSecondary(m_iTaskSecondaryGroupSlot)
+                ->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+
+        if (0 == pTaskSecondaryPerformed ||
+            pTaskSecondaryPerformed->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        {
+            m_pTaskSecondaryGroup = pTaskSecondaryGroup;
+            m_iTaskSecondaryGroupSlot = iSecondarySlot;
+            if (pTaskSecondaryGroup)
+                pPed->GetPedIntelligence()->AddTaskSecondary(pTaskSecondaryGroup->Clone(), iSecondarySlot);
+        }
+    }
+}
+
+CTask *CTaskComplexBeInGroup::ControlSubTask(CPed *pPed)
+{
+    MonitorSecondaryGroupTask(pPed);
+    CTask *pReturnTask = MonitorMainGroupTask(pPed);
+    return pReturnTask;
+}
+
+CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor *pPedAttractor)
+    : m_pPedAttractor(pPedAttractor),
+      m_pPartnerPed(NULL),
+      m_bIsLeader(false),
+      m_pCurrentEffectPair(NULL),
+      m_iPartnerProgress(0),
+      m_iSoloProgress(0)
+{
+}
+
+int CTaskComplexUsePairedAttractor::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR;
+}
+
+CTaskComplexUsePairedAttractor::~CTaskComplexUsePairedAttractor()
+{
+}
+
+void CTaskComplexUsePairedAttractor::SetPartnership(CPed *pPartnerPed, const bool bIsLeader,
+                                                    const CScriptedEffectPair *pCurrentEffectPair)
+{
+    m_pPartnerPed = pPartnerPed;
+    m_pPartnerPed->RegisterReference((CEntity **)&m_pPartnerPed);
+    m_bIsLeader = bIsLeader;
+    m_pCurrentEffectPair = pCurrentEffectPair;
+}
+
+void CTaskComplexUsePairedAttractor::ClearPartnership()
+{
+    if (m_pPartnerPed)
+    {
+        m_pPartnerPed->CleanUpOldReference((CEntity **)&m_pPartnerPed);
+        m_pPartnerPed = NULL;
+    }
+    m_bIsLeader = false;
+    m_pCurrentEffectPair = NULL;
+}
+
+CTask *CTaskComplexUsePairedAttractor::Clone() const
+{
+    return new CTaskComplexUsePairedAttractor(m_pPedAttractor);
+}
+
+void CTaskComplexUsePairedAttractor::SeekPartnership(CPed *pPed)
+{
+    const CScriptedEffectPairs &effectPairs = CScripted2dEffects::GetEffectPairs(m_pPedAttractor->GetEffect());
+    if (effectPairs.m_iNoOfPairs > 0)
+    {
+        int i;
+        for (i = 0; i < CScriptedEffectPairs::MAX_NUM_EFFECT_PAIRS; i++)
+        {
+            const int index = (m_iPartnerProgress + i + CScriptedEffectPairs::MAX_NUM_EFFECT_PAIRS) %
+                              CScriptedEffectPairs::MAX_NUM_EFFECT_PAIRS;
+            const CScriptedEffectPair &effectPair = effectPairs.m_pairs[index];
+            if (effectPair.m_iEffect1 != -1 && effectPair.m_iEffect2 != -1)
+            {
+                const C2dEffect *pPartnerEffect = &CScripted2dEffects::ms_effects[effectPair.m_iEffect2];
+                CPed *pPartnerPed = GetPedAttractorManager()->GetPedUsingEffect(pPartnerEffect, NULL);
+                if (pPartnerPed)
+                {
+                    CTask *pPartnerTask = pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+                    if (pPartnerTask)
+                    {
+                        CTaskComplexUsePairedAttractor *pPartnerTaskUsePairedAttractor =
+                            (CTaskComplexUsePairedAttractor *)pPartnerTask;
+                        if (0 == pPartnerTaskUsePairedAttractor->m_pPartnerPed && 0 == m_pPartnerPed)
+                        {
+                            m_iPartnerProgress = index;
+                            SetPartnership(pPartnerPed, true, &effectPair);
+                            pPartnerTaskUsePairedAttractor->SetPartnership(pPed, false, &effectPair);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+CTask *CTaskComplexUsePairedAttractor::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR:
+        if (0 == m_pPartnerPed)
+            SeekPartnership(pPed);
+        if (m_pPartnerPed)
+        {
+            if (m_pCurrentEffectPair->m_bUsePartnerImmediately)
+                m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT:
+        if (0 == m_pPartnerPed)
+        {
+            ClearPartnership();
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+        }
+        else
+        {
+            CTask *pPartnerTask = m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+            if (0 == pPartnerTask)
+            {
+                ClearPartnership();
+                m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+            }
+            else if (m_bIsLeader)
+            {
+                if (m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT))
+                    m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+            }
+            else
+            {
+                if (m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER))
+                    m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+            }
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER:
+        if (0 == m_pPartnerPed)
+        {
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+        }
+        else
+        {
+            CTask *pPartnerTask = m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+            if (0 == pPartnerTask)
+            {
+                m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+            }
+            else if (0 == m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                              CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER) &&
+                     0 == m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                              CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT))
+            {
+                m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+            }
+        }
+        break;
+    }
+    return pReturnTask;
+}
+
+#ifdef NONMATCHING
+// The cases and their order match, but the original loads iSubTaskType into ecx and zeroes eax before the switch, which
+// the FINISHED case and the default return, and in the USE_ATTRACTOR_PARTNER case each branch tests its own `new` and
+// only the constructor call is shared, where here the two branches join before the test (as PARTNER_WAIT's do in both).
+// Tried: Android's `pSubTask = new ...; break;` in every case, `return new` in every case, mixes of the two per case,
+// a NULL result returned at the end, and FINISHED returning NULL.
+CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR:
+        ClearPartnership();
+        return new CTaskComplexUseScriptedAttractor(m_pPedAttractor);
+    case CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT:
+    {
+        CTask *pSubTask;
+        if (m_bIsLeader)
+            pSubTask = new CTaskComplexAttractorPartnerWait(m_bIsLeader, m_pCurrentEffectPair);
+        else
+        {
+            CTask *pPartnerTask = m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+            pSubTask = new CTaskComplexAttractorPartnerWait(m_bIsLeader, m_pCurrentEffectPair);
+        }
+        return pSubTask;
+    }
+    case CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER:
+    {
+        CTask *pSubTask;
+        if (m_bIsLeader)
+            pSubTask = new CTaskComplexUseAttractorPartner(m_bIsLeader, m_pCurrentEffectPair);
+        else
+        {
+            CTask *pPartnerTask = m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+            pSubTask = new CTaskComplexUseAttractorPartner(m_bIsLeader, m_pCurrentEffectPair);
+        }
+        return pSubTask;
+    }
+    case CTaskTypes::TASK_FINISHED:
+        GetPedAttractorManager()->BroadcastDeparture(pPed, m_pPedAttractor);
+        break;
+    }
+    return NULL;
+}
+#endif
+
+CTask *CTaskComplexUsePairedAttractor::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR:
+        m_iSoloProgress++;
+        if (!m_pPartnerPed)
+        {
+            if (CScripted2dEffects::ms_useAgainFlags[CScripted2dEffects::GetIndex(m_pPedAttractor->GetEffect())])
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT:
+        if (!m_pPartnerPed)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER:
+    {
+        if (m_bIsLeader)
+            m_iPartnerProgress = (m_iPartnerProgress + 1 + CScriptedEffectPairs::MAX_NUM_EFFECT_PAIRS) %
+                                 CScriptedEffectPairs::MAX_NUM_EFFECT_PAIRS;
+        int iMode;
+        if (m_bIsLeader)
+            iMode = m_pCurrentEffectPair->m_iPartnerUseMode1;
+        else
+            iMode = m_pCurrentEffectPair->m_iPartnerUseMode2;
+        if (iMode == CScriptedEffectPair::MODE_USE_PARTNER_ONCE)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        else if (iMode == CScriptedEffectPair::MODE_LOOK_FOR_ANOTHER_PARTNER)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR, pPed);
+        ClearPartnership();
+        break;
+    }
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexUsePairedAttractor::CreateFirstSubTask(CPed *pPed)
+{
+    return CreateSubTask(CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR, pPed);
+}
+
+CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(const bool bIsLeader,
+                                                                   const CScriptedEffectPair *pCurrentPair)
+    : m_bIsLeader(bIsLeader),
+      m_pCurrentPair(pCurrentPair)
+{
+}
+
+CTaskComplexAttractorPartnerWait::~CTaskComplexAttractorPartnerWait()
+{
+}
+
+CTask *CTaskComplexAttractorPartnerWait::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexAttractorPartnerWait::CreateFirstSubTask(CPed *pPed)
+{
+    int iSequenceTaskID;
+    if (m_bIsLeader)
+        iSequenceTaskID = m_pCurrentPair->m_iWaitingTask1;
+    else
+        iSequenceTaskID = m_pCurrentPair->m_iWaitingTask2;
+    return new CTaskComplexUseSequence(iSequenceTaskID);
+}
+
+CTask *CTaskComplexAttractorPartnerWait::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(const bool bIsLeader,
+                                                                 const CScriptedEffectPair *pCurrentPair)
+    : m_bIsLeader(bIsLeader),
+      m_pCurrentPair(pCurrentPair)
+{
+}
+
+CTaskComplexUseAttractorPartner::~CTaskComplexUseAttractorPartner()
+{
+}
+
+CTask *CTaskComplexUseAttractorPartner::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexUseAttractorPartner::CreateFirstSubTask(CPed *pPed)
+{
+    int iSequenceTaskID;
+    if (m_bIsLeader)
+        iSequenceTaskID = m_pCurrentPair->m_iPartnerTask1;
+    else
+        iSequenceTaskID = m_pCurrentPair->m_iPartnerTask2;
+    return new CTaskComplexUseSequence(iSequenceTaskID);
+}
+
+CTask *CTaskComplexUseAttractorPartner::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(const CPedAttractor *pPedAttractor)
+    : m_pPedAttractor(pPedAttractor)
+{
+}
+
+int CTaskComplexUseScriptedAttractor::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR;
+}
+
+CTaskComplexUseScriptedAttractor::~CTaskComplexUseScriptedAttractor()
+{
+}
+
+CTask *CTaskComplexUseScriptedAttractor::Clone() const
+{
+    return new CTaskComplexUseScriptedAttractor(m_pPedAttractor);
+}
+
+CTask *CTaskComplexUseScriptedAttractor::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexUseScriptedAttractor::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask = NULL;
+    int i;
+    for (i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
+    {
+        if (&CScripted2dEffects::ms_effects[i] == m_pPedAttractor->GetEffect())
+        {
+            const int iSequenceTaskID = CScripted2dEffects::ms_effectSequenceTaskIDs[i];
+            pFirstSubTask = new CTaskComplexUseSequence(iSequenceTaskID);
+            break;
+        }
+    }
+    return pFirstSubTask;
+}
+
+CTask *CTaskComplexUseScriptedAttractor::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}

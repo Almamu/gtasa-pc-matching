@@ -32,6 +32,7 @@ public:
     bool RemoveEffect(const C2dEffect *pEffect) const;
     bool HasEmptySlot(const C2dEffect *pEffect, const CEntity *pEntity);
     bool DeRegisterPed(CPed *pPed, CPedAttractor *pAttractor);
+    CPed *GetPedUsingEffect(const C2dEffect *pEffect, const CEntity *pEntity);
     const CPedAttractor *GetRelevantAttractor(const CPed *pPed, const C2dEffect *pEffect, const CEntity *pEntity) const;
 };
 

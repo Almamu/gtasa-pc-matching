@@ -182,8 +182,20 @@ public:
 // 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it
 class CTaskComplexSequence : public CTaskComplex
 {
+public:
+    enum
+    {
+        MAX_SEQUENCE_SIZE = 8,
+    };
+    // m_iRepeatMode: play the tasks once, loop forever, or (any other value) play them that many times
+    enum
+    {
+        REPEAT_NOT,
+        REPEAT_FOREVER,
+    };
+private:
     int m_iProgress;
-    CTask *m_tasks[8];
+    CTask *m_tasks[MAX_SEQUENCE_SIZE];
     int m_iRepeatMode;
     int m_iRepeatProgress;
     bool m_bCanBeEmptied;
@@ -191,16 +203,35 @@ class CTaskComplexSequence : public CTaskComplex
 public:
     CTaskComplexSequence();
     virtual ~CTaskComplexSequence();
-    virtual CTask *Clone() const;
+    void Flush();
+    virtual CTask *Clone() const
+    {
+        CTaskComplexSequence *p = new CTaskComplexSequence();
+        int i;
+        for (i = 0; i < MAX_SEQUENCE_SIZE; i++)
+        {
+            if (m_tasks[i])
+                p->m_tasks[i] = m_tasks[i]->Clone();
+            else
+                p->m_tasks[i] = NULL;
+        }
+        p->m_iRepeatMode = m_iRepeatMode;
+        p->m_iProgress = m_iProgress;
+        return p;
+    }
     virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     CTask *CreateFirstSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
     CTask *CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
     bool AddTask(CTask *pTask);
-    void Flush();
+    void AddTask(const int index, CTask *pTask);
+    bool IsEmpty() const { return m_tasks[0] == NULL; }
     void Register() { m_iRefCount++; }
     void DeRegister()
     {
@@ -220,9 +251,36 @@ public:
     {
         MAX_NUM_SEQUENCE_TASKS = 64,
     };
+    static int ms_iActiveSequence;
+    static bool ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
     static CTaskComplexSequence ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
     static void CleanUpForShutdown();
     static void Init();
+    static int32 GetAvailableSlot(Bool8 bSequenceForMission);
+};
+
+// 0x28 bytes, as its Clone allocates it
+class CTaskComplexBeInGroup : public CTaskComplex
+{
+    int m_iGroupID;
+    bool m_bIsLeader;
+    CPed *m_pPed;
+    const CTask *m_pTaskMainGroup;
+    int m_iTaskMainGroupType;
+    const CTask *m_pTaskSecondaryGroup;
+    int m_iTaskSecondaryGroupSlot;
+public:
+    CTaskComplexBeInGroup(const int, const bool);
+    virtual ~CTaskComplexBeInGroup();
+    virtual CTask *Clone() const { return new CTaskComplexBeInGroup(m_iGroupID, m_bIsLeader); }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_BE_IN_GROUP; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    int GetGroupID() const { return m_iGroupID; }
+    CTask *MonitorMainGroupTask(CPed *pPed);
+    void MonitorSecondaryGroupTask(CPed *pPed);
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -663,6 +721,21 @@ public:
     CVehicle *GetBus() const { return m_pBus; }
 };
 
+class CTaskSimpleWaitForPizza : public CTaskSimple
+{
+public:
+    static const int ms_iPizzaWaitTime;
+private:
+    CTaskTimer m_timer;
+public:
+    CTaskSimpleWaitForPizza();
+    virtual ~CTaskSimpleWaitForPizza();
+    virtual CTask *Clone() const { return new CTaskSimpleWaitForPizza(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_WAIT_FOR_PIZZA; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
 // Partial: only its constructor is called yet
 // 0x10 bytes, as CTaskComplexUseAttractor::CreateFirstSubTask allocates it
 class CTaskComplexUseScriptedAttractor : public CTaskComplex
@@ -954,6 +1027,38 @@ public:
     virtual ~CTaskComplexUsePairedAttractor();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+    void SeekPartnership(CPed *pPed);
+    void SetPartnership(CPed *pPartnerPed, const bool bIsLeader, const CScriptedEffectPair *pCurrentEffectPair);
+    void ClearPartnership();
+};
+
+class CTaskComplexAttractorPartnerWait : public CTaskComplex
+{
+    bool m_bIsLeader;
+    const CScriptedEffectPair *m_pCurrentPair;
+public:
+    CTaskComplexAttractorPartnerWait(const bool, const CScriptedEffectPair *);
+    virtual ~CTaskComplexAttractorPartnerWait();
+    virtual CTask *Clone() const { return new CTaskComplexAttractorPartnerWait(m_bIsLeader, m_pCurrentPair); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ATTRACTOR_PARTNER_WAIT; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexUseAttractorPartner : public CTaskComplex
+{
+    bool m_bIsLeader;
+    const CScriptedEffectPair *m_pCurrentPair;
+public:
+    CTaskComplexUseAttractorPartner(const bool, const CScriptedEffectPair *);
+    virtual ~CTaskComplexUseAttractorPartner();
+    virtual CTask *Clone() const { return new CTaskComplexUseAttractorPartner(m_bIsLeader, m_pCurrentPair); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR_PARTNER; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);

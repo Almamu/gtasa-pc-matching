@@ -103,7 +103,7 @@ extern _ZNK19CPedGroupMembership8IsLeaderEPK4CPed:near
 extern _ZNK19CPedGroupMembership8IsMemberEPK4CPed:near
 extern __addScriptObject:near
 extern _attachSearchlight:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_496e00:near
 extern _walkSpeed:byte
 extern aCommand_task_2:byte
@@ -595,7 +595,7 @@ jmp short loc_497191
 loc_49718f:
 xor eax, eax
 loc_497191:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE
