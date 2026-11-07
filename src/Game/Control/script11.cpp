@@ -85,7 +85,7 @@ void CScriptResourceManager::Initialise()
     for (loop = 0; loop < 75; loop++)
     {
         ScriptResources[loop].ResourceIndex = -1;
-        ScriptResources[loop].ResourceType = 0;
+        ScriptResources[loop].ResourceType = SCRIPT_RESOURCE_NONE;
         ScriptResources[loop].pUsedBy = NULL;
     }
 }
@@ -105,7 +105,7 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
             return;
         }
 
-        if (ScriptResources[loop].ResourceType == 0)
+        if (ScriptResources[loop].ResourceType == SCRIPT_RESOURCE_NONE)
         {
             free_index = loop;
         }
@@ -147,7 +147,7 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
     if (found_index != -1)
     {
         ScriptResources[found_index].ResourceIndex = -1;
-        ScriptResources[found_index].ResourceType = 0;
+        ScriptResources[found_index].ResourceType = SCRIPT_RESOURCE_NONE;
         ScriptResources[found_index].pUsedBy = NULL;
     }
 

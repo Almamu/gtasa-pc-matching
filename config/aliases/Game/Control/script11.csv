@@ -7,3 +7,5 @@ name,label
 ?SwitchJumpTable@CTheScripts@@2PAUjump_table_entry@@A,_ZN11CTheScripts15SwitchJumpTableE
 ?ValueToCheckInSwitchStatement@CTheScripts@@2HA,_ZN11CTheScripts29ValueToCheckInSwitchStatementE
 __stricmp,strcasecmp
+?CheckStreamedScriptVersion@CTheScripts@@SA_NPAURwStream@@PAD@Z,_ZN11CTheScripts26CheckStreamedScriptVersionEP8RwStreamPc
+?StartNewScript@CTheScripts@@SAPAVCRunningScript@@PAE@Z,_ZN11CTheScripts14StartNewScriptEPh
