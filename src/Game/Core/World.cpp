@@ -5,12 +5,14 @@
 #include "Entity.h"
 #include "Fire.h"
 #include "Physical.h"
+#include "ModelIndices.h"
 #include "Pools.h"
 #include "player.h"
 #include "Timer.h"
 #include "Wanted.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
+#include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Buildings/IplStore.h"
@@ -39,6 +41,8 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Renderer/Shadows.h"
+#include "../Weapons/explosion.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 
@@ -745,7 +749,8 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
 }
 #endif
 
-#ifdef NONMATCHING
+// A draft, but compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
+// FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked)
 // The original's scan-code test is `nop` and the 8-byte `cmp word ptr [ms_nCurrentScanCode], -1` (66 83 3D ... FF),
 // where cl emits the 9-byte `66 81 3D ... FF FF` that every other copy has: rewritten bytes, which nothing in the source
 // gives (docs/decompiling.md, `some-of-the-original-isnt-what-cl-emits`)
@@ -767,7 +772,6 @@ bool CWorld::ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint 
 
     return ret;
 }
-#endif
 
 bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, float zEnd, CEntity *&refEntityPtr,
                                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
@@ -2566,4 +2570,215 @@ CPed *CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
     }
 
     return pClosestPed;
+}
+
+void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles)
+{
+    int32 nPoolSize;
+    int32 loop;
+    float DistSqr;
+    CVector vecPos;
+    CPed *pPed;
+    CPedPool &pPedPool = CPools::GetPedPool();
+    CVehicle *pVehicle;
+    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+
+    nPoolSize = pPedPool.GetSize();
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pPed = pPedPool.GetSlot(loop);
+
+        if (pPed)
+        {
+            if (!pPed->IsPlayer() && pPed->CanBeDeleted())
+            {
+                vecPos = pPed->GetPosition();
+                DistSqr = (vecPos.x - Centre.x) * (vecPos.x - Centre.x) + (vecPos.y - Centre.y) * (vecPos.y - Centre.y);
+
+                if (DistSqr < Radius * Radius)
+                {
+                    CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed(-1));
+                    if (!pPlayerGroup || !pPlayerGroup->GetGroupMembership()->IsFollower(pPed))
+                        CPopulation::RemovePed(pPed);
+                }
+            }
+        }
+    }
+
+    nPoolSize = pVehPool.GetSize();
+    for (loop = 0; loop < nPoolSize; loop++)
+    {
+        pVehicle = pVehPool.GetSlot(loop);
+
+        if (pVehicle)
+        {
+            bool bIsInPlayerGroup = false;
+            CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed(-1));
+            int i;
+            for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
+            {
+                CPed *pPassenger = pVehicle->pPassengers[i];
+                if (pPassenger && pPlayerGroup && pPlayerGroup->GetGroupMembership()->IsFollower(pPassenger))
+                {
+                    bIsInPlayerGroup = true;
+                    break;
+                }
+            }
+
+            // Stays: a car with the player's followers in it, or a boat the player's standing on
+            if (!bIsInPlayerGroup)
+            {
+                if (pVehicle != FindPlayerPed(-1)->m_pEntityStandingOn ||
+                    pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+                {
+                    vecPos = pVehicle->GetPosition();
+                    DistSqr =
+                        (vecPos.x - Centre.x) * (vecPos.x - Centre.x) + (vecPos.y - Centre.y) * (vecPos.y - Centre.y);
+
+                    if (DistSqr < Radius * Radius)
+                    {
+                        if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                        {
+                            if (!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition()))
+                            {
+                                if (pVehicle->pDriver)
+                                {
+                                    CPopulation::RemovePed(pVehicle->pDriver);
+                                    if (pVehicle->pDriver)
+                                        pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                                    pVehicle->pDriver = NULL;
+                                }
+
+                                for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                                {
+                                    if (pVehicle->pPassengers[i])
+                                    {
+                                        CPed *pTempPed = pVehicle->pPassengers[i];
+                                        pVehicle->RemovePassenger(pTempPed);
+                                        CPopulation::RemovePed(pTempPed);
+                                    }
+                                }
+
+                                if (CCarCtrl::IsThisVehicleInteresting(pVehicle))
+                                    CGarages::StoreCarInNearestImpoundingGarage(pVehicle);
+
+                                CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                                Remove(pVehicle);
+                                delete pVehicle;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CObject::DeleteAllTempObjectsInArea(Centre, Radius);
+
+    gFireManager.ExtinguishPoint(Centre, Radius);
+
+    ExtinguishAllCarFiresInArea(Centre, Radius);
+
+    CExplosion::RemoveAllExplosionsInArea(Centre, Radius);
+
+    if (bRemoveProjectiles)
+    {
+        CProjectileInfo::RemoveAllProjectiles();
+        CShadows::TidyUpShadows();
+    }
+
+    CPickups::RemoveUnnecessaryPickups(Centre, Radius);
+}
+
+void CWorld::RepositionOneObject(CEntity *pEntity)
+{
+    if (pEntity->GetModelIndex() == MI_PARKINGMETER || pEntity->GetModelIndex() == MI_PHONEBOOTH1 ||
+        pEntity->GetModelIndex() == miWastebin || pEntity->GetModelIndex() == miBin1 ||
+        pEntity->GetModelIndex() == miPostbox1 || pEntity->GetModelIndex() == miNewsstand1 ||
+        pEntity->GetModelIndex() == miTrafficcone || pEntity->GetModelIndex() == miDump1 ||
+        pEntity->GetModelIndex() == MI_ROADWORKBARRIER1 || pEntity->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 ||
+        pEntity->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 || pEntity->GetModelIndex() == miBussign1 ||
+        pEntity->GetModelIndex() == miNoparkingsign || pEntity->GetModelIndex() == miPhonesign ||
+        pEntity->GetModelIndex() == miFireHydrant || pEntity->GetModelIndex() == miBollardlight ||
+        pEntity->GetModelIndex() == miParktable1 || pEntity->GetModelIndex() == miParkingmeterG ||
+        pEntity->GetModelIndex() == miTelgrphpole02 || pEntity->GetModelIndex() == MI_PARKBENCH ||
+        pEntity->GetModelIndex() == miRoadworkbarrier ||
+        ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetIsAnyTree())
+    {
+        float ObjectHeight = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z -
+                             CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+        ObjectHeight = MAX(2.0f, ObjectHeight);
+
+        pEntity->GetMatrix().tz = FindGroundZFor3DCoord(pEntity->GetMatrix().tx, pEntity->GetMatrix().ty,
+                                                        pEntity->GetMatrix().tz + ObjectHeight, NULL, NULL) -
+                                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+        pEntity->UpdateRwMatrix();
+        pEntity->UpdateRwFrame();
+    }
+    else if (pEntity->GetModelIndex() == miLamppost1 || pEntity->GetModelIndex() == miLamppost2 ||
+             pEntity->GetModelIndex() == miLamppost3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_MIAMI ||
+             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_VEGAS ||
+             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_TWOVERTICAL ||
+             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 ||
+             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5 || pEntity->GetModelIndex() == miMlamppost ||
+             pEntity->GetModelIndex() == miStreetlamp1 || pEntity->GetModelIndex() == miStreetlamp2)
+    {
+        float ObjectHeight = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z -
+                             CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+        ObjectHeight = MAX(2.0f, ObjectHeight);
+
+        CVector vecBestPos = pEntity->GetPosition();
+        CColModel *pColModel = &CModelInfo::GetColModel(pEntity->GetModelIndex());
+        CCollisionData *pColData = pColModel->GetCollisionData();
+        if (pColData)
+        {
+            if (pColData->m_nNoOfBoxes == 1)
+            {
+                vecBestPos.x = (pColData->m_pBoxArray[0].m_vecMin.x + pColData->m_pBoxArray[0].m_vecMax.x) * 0.5f;
+                vecBestPos.y = (pColData->m_pBoxArray[0].m_vecMin.y + pColData->m_pBoxArray[0].m_vecMax.y) * 0.5f;
+                vecBestPos.z = pColData->m_pBoxArray[0].m_vecMin.z;
+                vecBestPos = pEntity->GetMatrix() * vecBestPos;
+            }
+            else if (pColData->m_nNoOfSpheres > 0)
+            {
+                vecBestPos.z = 1000.0f;
+                for (int32 n = 0; n < pColData->m_nNoOfSpheres; n++)
+                {
+                    if (pColData->m_pSphereArray[n].m_vecCentre.z < vecBestPos.z)
+                        vecBestPos = pColData->m_pSphereArray[n].m_vecCentre;
+                }
+
+                if (vecBestPos.z < 1000.0f)
+                    vecBestPos = pEntity->GetMatrix() * vecBestPos;
+            }
+
+            pEntity->GetMatrix().tz =
+                FindGroundZFor3DCoord(vecBestPos.x, vecBestPos.y, pEntity->GetMatrix().tz + ObjectHeight, NULL, NULL) -
+                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
+        }
+    }
+
+    if (pEntity->GetModelIndex() == MI_BUOY)
+    {
+        // What picked the level isn't in this build: the ground test's results go unused and the level ends up a
+        // constant (the initial values, assignments and block are the DWARF's: its location lists, cCol's scope)
+        bool bOnGround = false;
+        float fWaterLevel = 0.0f;
+        float fGroundLevel = -100.0f;
+
+        fGroundLevel = FindGroundZFor3DCoord(pEntity->GetMatrix().tx, pEntity->GetMatrix().ty,
+                                             pEntity->GetMatrix().tz + 2.0f, &bOnGround, NULL);
+
+        fWaterLevel = 6.0f;
+
+        {
+            CColModel &cCol = CModelInfo::GetColModel(pEntity->GetModelIndex());
+
+            pEntity->GetMatrix().tz = fWaterLevel - 0.5f * (cCol.GetBoundBoxMax().z - cCol.GetBoundBoxMin().z) +
+                                      0.2f * (cCol.GetBoundBoxMax().z - cCol.GetBoundBoxMin().z);
+        }
+    }
 }
