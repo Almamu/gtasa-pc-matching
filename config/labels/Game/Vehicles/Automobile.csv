@@ -55,6 +55,7 @@ _ZN11CAutomobile7FixTyreE7eWheels,__placed_f6a3580,0
 _ZN11CAutomobile7IsInAirEv,__placed_f6a6140,0
 _ZN11CAutomobile7PopDoorEi6eDoorsb,__placed_f6adef0,0
 _ZN11CAutomobile8FixPanelEi7ePanels,__placed_f6a3670,0
+_ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb,__placed_f6a6ae0,0
 _ZN11CAutomobile8PopPanelEi7ePanelsb,__placed_f6adf80,0
 _ZN11CAutomobile8TeleportE7CVectorh,__placed_f6a9ca0,0
 _ZN11CAutomobile9BurstTyreEhb,__placed_f6a32b0,0
@@ -83,6 +84,7 @@ _eh_handler_6a3440,__placed_x6a3440,8
 _eh_handler_6a35a0,__placed_x6a35a0,8
 _eh_handler_6a3670,__placed_x6a3670,8
 _eh_handler_6a61e0,__placed_x6a61e0,8
+_eh_handler_6a6ae0,__placed_x6a6ae0,24
 _eh_handler_6a9d70,__placed_x6a9d70,19
 _eh_handler_6af910,__placed_x6af910,8
 _eh_handler_6afa20,__placed_x6afa20,8
@@ -93,6 +95,9 @@ _eh_unwind_6a3440_0,__placed_x6a3440,0
 _eh_unwind_6a35a0_0,__placed_x6a35a0,0
 _eh_unwind_6a3670_0,__placed_x6a3670,0
 _eh_unwind_6a61e0_0,__placed_x6a61e0,0
+_eh_unwind_6a6ae0_0,__placed_x6a6ae0,0
+_eh_unwind_6a6ae0_1,__placed_x6a6ae0,8
+_eh_unwind_6a6ae0_2,__placed_x6a6ae0,16
 _eh_unwind_6a9d70_0,__placed_x6a9d70,0
 _eh_unwind_6a9d70_1,__placed_x6a9d70,8
 _eh_unwind_6af910_0,__placed_x6af910,0
@@ -349,6 +354,14 @@ loc_6a655c,__placed_f6a6500,92
 loc_6a655e,__placed_f6a6500,94
 loc_6a6564,__placed_f6a6500,100
 loc_6a657c,__placed_f6a6500,124
+loc_6a6b9f,__placed_f6a6ae0,191
+loc_6a6c62,__placed_f6a6ae0,386
+loc_6a6c93,__placed_f6a6ae0,435
+loc_6a6ca2,__placed_f6a6ae0,450
+loc_6a6ca8,__placed_f6a6ae0,456
+loc_6a6d08,__placed_f6a6ae0,552
+loc_6a6d2c,__placed_f6a6ae0,588
+loc_6a6da1,__placed_f6a6ae0,705
 loc_6a8512,__placed_f6a8500,18
 loc_6a8577,__placed_f6a8500,119
 loc_6a9cd0,__placed_f6a9ca0,48

@@ -18,7 +18,6 @@ class CVector;
 class CCollision
 {
 public:
-    static bool TestSphereBox(const CSphere &sphere, const CBox &box);
     static void CalculateTrianglePlanes(CColModel *pModel);
     static bool TestSphereBox(const CSphere &sphere, const CBox &box);
     static bool TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,

@@ -1,4 +1,6 @@
 name,label
+??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
+??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
 ??3CVehicle@@SAXPAX@Z,_ZN8CVehicledlEPv
 ??ZCVector@@QAEAAV0@ABV0@@Z,dummy_406D70
@@ -26,6 +28,7 @@ name,label
 ?CarWindscreenShatters@CGlass@@SAXPAVCVehicle@@_N@Z,sub_71c2b0
 ?CheckCollision@CPhysical@@QAE_NXZ,_ZN9CPhysical14CheckCollisionEv
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
+?ClearAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo17ClearAtomicFlagCBEP8RwObjectPv
 ?ClearScanCodes@CWorld@@SAXXZ,_ZN6CWorld14ClearScanCodesEv
 ?CreateRwObject@CEntity@@UAEXXZ,_ZN7CEntity14CreateRwObjectEv
 ?DUMPER_COL_ANGLEMULT@CMonsterTruck@@2MA,unk_8d33a8
@@ -87,6 +90,7 @@ name,label
 ?RemoveUpgrade@CVehicle@@QAEXH@Z,_ZN8CVehicle13RemoveUpgradeEi
 ?Render@CAutomobile@@UAEXXZ,_ZN11CAutomobile6RenderEv
 ?Save@CAutomobile@@UAE_NXZ,_ZN11CAutomobile4SaveEv
+?SetAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo15SetAtomicFlagCBEP8RwObjectPv
 ?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,_ZN8CVehicle22SetComponentVisibilityEP7RwFramej
 ?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,_ZN11CAutomobile13SetDoorDamageE6eDoorsb
 ?SetModelIndex@CAutomobile@@UAEXI@Z,_ZN11CAutomobile13SetModelIndexEj
@@ -124,6 +128,7 @@ name,label
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpMatFXMaterialSetEffects,_Z25RpMatFXMaterialSetEffectsP10RpMaterial20RpMatFXMaterialFlags
+_RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 __local_src_Game_Vehicles_Automobile_?$S3@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,unk_c1c268
 __local_src_Game_Vehicles_Automobile_?TEST_FORKLIFT_VEL_MULT@?BK@??AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV3@@Z@4MA,unk_8d31c0
 __local_src_Game_Vehicles_Automobile_?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,unk_c1c220
@@ -185,3 +190,10 @@ __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
 __real@c0400000,unk_859024
 _mod_HandlingManager,mod_HandlingManager
+?CanDoorsBeDamaged@CVehicle@@QBEEXZ,_ZNK8CVehicle17CanDoorsBeDamagedEv
+?TOWTRUCK_HOIST_DOWN_LIMIT@@3GA,unk_8d313c
+__local_src_Game_Vehicles_Automobile__BONNET_DRAG_MULT,unk_8d31cc
+__local_src_Game_Vehicles_Automobile__TRACTOR_OFFSET_Z,unk_8710ac
+__local_src_Game_Vehicles_Automobile__CAR_TOWBAR_OFFSET_Y,unk_87109c
+__local_src_Game_Vehicles_Automobile__TOWTRUCK_OFFSET_Y,unk_8710a0
+__local_src_Game_Vehicles_Automobile__TRACTOR_OFFSET_Y,unk_8710a8

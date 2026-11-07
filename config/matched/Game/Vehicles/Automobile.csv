@@ -67,6 +67,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a6470,src/Game/Vehicles/Automobile.cpp,?IsDoorClosed@CAutomobile@@UBE_NI@Z,nonmatching,144,90,,,,
 6a6500,src/Game/Vehicles/Automobile.cpp,?IsDoorMissing@CAutomobile@@UBE_NI@Z,matching,144,90,,,,
 6a6590,src/Game/Vehicles/Automobile.cpp,?SetModelIndex@CAutomobile@@UAEXI@Z,matching,64,90,,,,
+6a6ae0,src/Game/Vehicles/Automobile.cpp,?OpenDoor@CAutomobile@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,matching,736,90,847f80,48,cc,847f80
 6a8500,src/Game/Vehicles/Automobile.cpp,?ProcessFlyingCarStuff@CAutomobile@@UAEXXZ,matching,128,90,,,,
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080

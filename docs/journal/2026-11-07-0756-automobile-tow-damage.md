@@ -1,6 +1,6 @@
 # Automobile.cpp's tow, nitrous and damage functions
 
-The second part of #273, 21 functions and four drafts: `BurstTyre`, `Fix`, `SetTotalDamage`, `SetRandomDamage`,
+The second part of #273, 22 functions and four drafts: `OpenDoor`, `BurstTyre`, `Fix`, `SetTotalDamage`, `SetRandomDamage`,
 `SetUpWheelColModel`, `ProcessAutoBusDoors`, `BoostJumpControl`, `DoNitroEffect`, `NitrousControl`, `BreakTowLink`,
 `SetTowLink`, `PopBoot`, `CloseBoot`, `SetBumperDamage`, `SetPanelDamage`, `SetupDamageAfterLoad`,
 `AddMovingCollisionSpeed`, `DoBurstAndSoftGroundRatios`, `DoSoftGroundResistance`, `RcbanditCheckHitWheels`,
@@ -24,5 +24,5 @@ of the code is right and the block order isn't.
 FAKEMATCH: #898, the key time in `NitrousControl`. The `x * c + c` finding is in
 [symptoms](../symptoms/2026-11-07-0756-cl-factors-a-constant-out-of-x-times-c-plus-c.md).
 
-Next: `OpenDoor` and the `CEventVehicleDamageCollision` functions, now `Events.h` is on `main`, then
+Next: `VehicleDamage`, which brings the `CEventVehicleDamageCollision` functions with it, and
 the big ones.

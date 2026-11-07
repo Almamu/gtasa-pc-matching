@@ -21,6 +21,8 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Event/EventGroup.h"
+#include "../Event/Events.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
@@ -2038,7 +2040,7 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
     }
 }
 
-static const float BONNET_DRAG_MULT = 0.05f;
+static float BONNET_DRAG_MULT = 0.05f;
 
 #ifdef NONMATCHING
 // exact but for the x term of the last DotProduct, which the original loads the other way round
@@ -2166,4 +2168,71 @@ bool16 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list) const
     }
 
     return false;
+}
+
+void CAutomobile::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
+{
+    if (m_aCarNodes[index] == NULL)
+    {
+        return;
+    }
+
+    CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
+    CVector posn = matrix.GetTranslate();
+    float orien[3] = {0.0f, 0.0f, 0.0f};
+    bool bClosedAtStart = false;
+
+    if (Door[DoorID].IsClosed())
+    {
+        RwFrameForAllObjects(m_aCarNodes[index], CVehicleModelInfo::ClearAtomicFlagCB, (void *)0x400);
+        bClosedAtStart = true;
+    }
+
+    Door[DoorID].Open(timeRatio);
+
+    if (bClosedAtStart)
+    {
+        if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
+        {
+            RwFrameForAllObjects(m_aCarNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void *)0x400);
+
+            if (bPlaySoundSample)
+            {
+                m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + AUDIO_EVENT_CAR_BONNET_OPEN), 0.0f);
+
+                if (pPed)
+                {
+                    CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+                    GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+                }
+            }
+        }
+    }
+    else if (timeRatio == 0.0f)
+    {
+        if (Damage.GetDoorStatus(DoorID) == DT_DOOR_SWINGING_FREE)
+        {
+            Damage.SetDoorStatus(DoorID, DT_DOOR_INTACT);
+        }
+        else if (Damage.GetDoorStatus(DoorID) == DT_DOOR_BASHED_AND_SWINGING_FREE)
+        {
+            Damage.SetDoorStatus(DoorID, DT_DOOR_BASHED);
+        }
+
+        if (bPlaySoundSample)
+        {
+            m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + AUDIO_EVENT_CAR_BONNET_CLOSE), 0.0f);
+
+            if (pPed)
+            {
+                CEventSoundQuiet eventFootstepNoise(pPed, 120.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+            }
+        }
+    }
+
+    orien[Door[DoorID].m_nAxis] = Door[DoorID].RetDoorAngle();
+    matrix.SetRotate(orien[0], orien[1], orien[2]);
+    matrix.Translate(posn);
+    matrix.UpdateRW();
 }
