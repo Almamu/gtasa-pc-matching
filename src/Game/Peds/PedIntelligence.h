@@ -150,11 +150,12 @@ public:
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
-    class CTask *GetTaskFighting() const;
+    class CTaskSimpleFight *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
     class CTaskSimpleUseGun *GetTaskUseGun() const;
+    class CTaskSimpleThrowProjectile *GetTaskThrow() const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }

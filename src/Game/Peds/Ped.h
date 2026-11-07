@@ -300,7 +300,13 @@ public:
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
     uint8 _pad72f;  // 0x72f: not declared yet
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x1c];  // 0x734: not declared yet
+    uint8 _pad734[0x4];  // 0x734: not declared yet
+    CEntity *m_pEntLookEntity;  // 0x738
+    float m_fLookHeading;  // 0x73c
+    uint8 _pad740[0x4];  // 0x740: not declared yet
+    uint32 m_nUnconsciousTimer;  // 0x744
+    uint32 m_nLookTimer;  // 0x748
+    uint8 _pad74c[0x4];  // 0x74c: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x2f];  // 0x755: not declared yet

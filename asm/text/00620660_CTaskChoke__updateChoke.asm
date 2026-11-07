@@ -17,13 +17,13 @@ extern unk_858c24:byte
 extern unk_858c7c:byte
 extern unk_858c98:byte
 extern unk_859948:byte
-public CTaskChoke__updateChoke
+public _ZN18CTaskSimpleChoking11UpdateChokeEP4CPedS1_h
 public loc_620684
 public loc_620692
 public loc_62069d
 public loc_62074c
 .text segment byte public use32 'CODE'
-CTaskChoke__updateChoke:
+_ZN18CTaskSimpleChoking11UpdateChokeEP4CPedS1_h:
 mov al, byte ptr [esp + 0Ch]
 push ebx
 mov ebx, dword ptr [esp + 0Ch]

@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CTaskComplexFallAndGetUp__ctor:near
-extern CTaskSimpleBeHit__ctor:near
+extern _ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii:near
 extern _ZN11CTaskSimpleC2Ev:near
 extern _ZN5CTasknwEj:near
 extern _ZTV15CTaskSimpleNone:byte
@@ -117,7 +117,7 @@ push ecx
 push edx
 push eax
 mov ecx, edi
-call near ptr CTaskSimpleBeHit__ctor
+call near ptr _ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii
 mov ecx, dword ptr [esp + 8]
 mov dword ptr fs:[0], ecx
 pop edi
@@ -142,7 +142,7 @@ push ecx
 push edx
 push 0
 mov ecx, edi
-call near ptr CTaskSimpleBeHit__ctor
+call near ptr _ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii
 mov ecx, dword ptr [esp + 8]
 mov dword ptr fs:[0], ecx
 pop edi

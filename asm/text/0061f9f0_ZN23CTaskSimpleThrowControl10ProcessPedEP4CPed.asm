@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CTaskSimpleThrowProjectile__ctor:near
+extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
 extern _ZN12CTaskManager16SetTaskSecondaryEP5CTaski:near
 extern _ZN4CPed12SetMoveStateE10eMoveState:near
 extern _ZN5CTasknwEj:near
@@ -78,7 +78,7 @@ mov dword ptr [edx + 8], ecx
 mov edx, dword ptr [ebx + 0Ch]
 push edx
 mov ecx, eax
-call near ptr CTaskSimpleThrowProjectile__ctor
+call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
 jmp short loc_61fa87
 loc_61fa85:
 xor eax, eax

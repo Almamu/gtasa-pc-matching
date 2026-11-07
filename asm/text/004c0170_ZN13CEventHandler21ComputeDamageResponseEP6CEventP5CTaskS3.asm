@@ -4,12 +4,12 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CAnimManager__AddAnimation:near
-extern CTaskChoke__updateChoke:near
+extern _ZN18CTaskSimpleChoking11UpdateChokeEP4CPedS1_h:near
 extern CTaskComplexDie__ctor:near
 extern CTaskComplexFallAndGetUp__ctor:near
-extern CTaskSimpleBeHit__ctor:near
+extern _ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii:near
 extern CTask_86DA74__constructor:near
-extern CTask_Choke_86D820__constructor:near
+extern _ZN18CTaskSimpleChokingC2EP4CPedh:near
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
 extern _ZN11CEventGroup3AddER6CEventb:near
 extern _ZN12CAnimManager14BlendAnimationEP7RpClump12AssocGroupId11AnimationIdf:near
@@ -462,7 +462,7 @@ movzx edx, bl
 push edx
 push ebp
 push eax
-call near ptr CTaskSimpleBeHit__ctor
+call near ptr _ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii
 jmp short loc_4c059c
 loc_4c059a:
 xor eax, eax
@@ -497,7 +497,7 @@ push ecx
 mov ecx, dword ptr [edx + 4]
 push ebp
 push eax
-call near ptr CTaskChoke__updateChoke
+call near ptr _ZN18CTaskSimpleChoking11UpdateChokeEP4CPedS1_h
 jmp short loc_4c062d
 loc_4c05f4:
 push 01Ch
@@ -512,7 +512,7 @@ sete cl
 push ecx
 push ebp
 mov ecx, eax
-call near ptr CTask_Choke_86D820__constructor
+call near ptr _ZN18CTaskSimpleChokingC2EP4CPedh
 jmp short loc_4c0622
 loc_4c0620:
 xor eax, eax
