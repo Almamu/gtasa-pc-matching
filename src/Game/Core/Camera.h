@@ -204,6 +204,7 @@ public:
     int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
+    void CamShake(float Power, float xCoor, float yCoor, float zCoor);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
     void RestoreWithJumpCut();

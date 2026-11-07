@@ -68,6 +68,19 @@ enum eVehicleType
     VEHICLE_TYPE_TRAILER,
 };
 
+enum eFlightModel
+{
+    FLIGHTMODEL_DODO,
+    FLIGHTMODEL_RCPLANE,
+    FLIGHTMODEL_RCHELI,
+    FLIGHTMODEL_PLANE,
+    FLIGHTMODEL_PLANE_LOWPOWER,
+    FLIGHTMODEL_PLANE_GLIDER,
+    FLIGHTMODEL_HELI,
+    FLIGHTMODEL_HELI2,
+    FLIGHTMODEL_AUTOGYRO,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -183,11 +196,18 @@ public:
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
     uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
-    uint8 _pad4d4[0xa0];  // 0x4d4: not declared yet
+    UInt32 TimeOfLastShotFired;  // 0x4d4
+    uint32 m_nTimeOfDeath;  // 0x4d8
+    UInt16 GetOutOfCarTimer;  // 0x4dc
+    UInt16 DelayedExplosion;  // 0x4de
+    uint8 _pad4e0[0x24];  // 0x4e0: not declared yet
+    UInt32 m_LastTimeGunFired;  // 0x504
+    uint8 _pad508[0x6c];  // 0x508: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
-    uint8 _pad580[0x10];  // 0x580: not declared yet
+    class FxSystem_c *m_fxSysHeliDust;  // 0x580
+    uint8 _pad584[0xc];  // 0x584: not declared yet
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
@@ -277,6 +297,26 @@ public:
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
+    void KillPedsInVehicle();
+    void UpdateWinch();
+    void ProcessWeapons();
+    void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
+                       float fThrottleControl);
+    bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
+    CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    void SetMatrixForOrientation(float Orientation)
+    {
+        CMatrix &mat = *m_pMat;
+        mat.xx = CMaths::Sin(Orientation);
+        mat.yx = -CMaths::Cos(Orientation);
+        mat.zx = 0.0f;
+        mat.xy = CMaths::Cos(Orientation);
+        mat.yy = CMaths::Sin(Orientation);
+        mat.zy = 0.0f;
+        mat.xz = 0.0f;
+        mat.yz = 0.0f;
+        mat.zz = 1.0f;
+    }
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)
