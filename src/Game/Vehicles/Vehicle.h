@@ -50,7 +50,12 @@ class CVehicle : public CPhysical
 public:
     static bool ms_forceVehicleLightsOff;
     static void Shutdown();
-    uint8 _pad138[0x24c];  // 0x138: not declared yet
+    uint8 _pad138[0x86];  // 0x138: not declared yet
+    // m_VehicleAudioEntity.m_VehicleAudioSetting's, as CAEVehicleAudioEntity isn't declared yet
+    UInt8 BassSetting;  // 0x1be
+    uint8 _pad1bf[0x14];  // 0x1bf: not declared yet
+    UInt8 RadioType;  // 0x1d3
+    uint8 _pad1d4[0x1b0];  // 0x1d4: not declared yet
     tHandlingData *pHandling;  // 0x384
     uint8 _pad388[0x8];  // 0x388: not declared yet
     CAutoPilot AutoPilot;  // 0x390
@@ -117,7 +122,9 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0x30];  // 0x430: not declared yet
+    uint8 _pad430[0xa];  // 0x430: not declared yet
+    Int16 m_upgrades[15];  // 0x43a
+    uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
     uint8 _pad464[0x40];  // 0x464: not declared yet
 protected:
@@ -131,6 +138,9 @@ public:
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     int32 GetVehicleType() const { return m_vehicleType; }
+    int32 AddVehicleUpgrade(int32 modelId);
+    void RemoveVehicleUpgrade(int32 modelId);
+    void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
     bool CanBeDeleted() const;

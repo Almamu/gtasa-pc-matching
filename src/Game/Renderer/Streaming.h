@@ -64,6 +64,9 @@ public:
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void LoadInitialPeds();
+    static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
+    static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
+    static void RequestVehicleUpgrade(int32 modelId, int32 flags);
     static void FlushRequestList();
     static void DeleteRwObjectsAfterDeath(const CVector &vecPosition);
     static void RemoveUnusedModelsInLoadedList();

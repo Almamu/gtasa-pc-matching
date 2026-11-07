@@ -4,6 +4,7 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+class CPedClothesDesc;
 class CPlayerPed;
 class CTrain;
 class CVehicle;
@@ -14,7 +15,8 @@ class CPlayerPedData
 {
 public:
     CWanted *m_pWanted;  // 0x00
-    uint8 _pad04[0x1c];  // 0x04: not declared yet
+    CPedClothesDesc *m_pClothes;  // 0x04
+    uint8 _pad08[0x18];  // 0x08: not declared yet
     int8 m_nChosenWeapon;  // 0x20
     uint8 _pad21[0x17];  // 0x21: the members before m_PlayerGroup, not declared yet
     Int32 m_PlayerGroup;  // 0x38
@@ -42,7 +44,8 @@ public:
     bool FastReload;  // 0x14d
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
-    uint8 _pad150[0x40];  // 0x150: MaxArmour and the rest, not declared yet
+    UInt8 MaxArmour;  // 0x150
+    uint8 _pad151[0x3f];  // 0x151: not declared yet
     void Clear();
     void DeletePlayerSkin();
 };

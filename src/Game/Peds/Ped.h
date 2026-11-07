@@ -251,7 +251,8 @@ public:
     eMoveState m_eMoveState;  // 0x534
     uint8 _pad538[0x8];  // 0x538: not declared yet
     float m_nHealth;  // 0x540
-    uint8 _pad544[0x8];  // 0x544: not declared yet
+    uint8 _pad544[0x4];  // 0x544: not declared yet
+    float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
     uint8 _pad550[0x3c];  // 0x550: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
@@ -318,6 +319,7 @@ public:
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void ClearWeapons();
     void SetCurrentWeapon(eWeaponType Type);
+    int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);

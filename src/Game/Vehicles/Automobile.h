@@ -30,6 +30,9 @@ public:
     uint8 _pad961[0x27];  // 0x961: not declared yet
 
     CAutomobile(int, UInt8, UInt8);
+    void FixTyre(eWheels tyre);
+    void FixDoor(int32 index, eDoors iDoor);
+    void FixPanel(int32 index, ePanels iPanel);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
