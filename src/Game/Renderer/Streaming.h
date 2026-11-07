@@ -67,6 +67,7 @@ public:
     static void StreamPedsForInterior(Int32 InteriorType);
     static Int32 FindMIPedSlotForInterior(Int32 Slot);
     static void SetModelIsDeletable(int32 index);
+    static void SetMissionDoesntRequireScript(int32 index) { SetMissionDoesntRequireModel(index + RESOURCE_ID_SCM); }
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
     static void SetModelTxdIsDeletable(int32 index);

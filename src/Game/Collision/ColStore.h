@@ -22,6 +22,8 @@ class CColStore
 {
     static CPool<ColDef, ColDef> *ms_pColPool;
 public:
+    static void AddRef(int32 index);
+    static void RemoveRef(int32 index);
     static void IncludeModelIndex(int32 index, int32 modelIndex);
     static int32 GetFirstModel(int32 index)
     {

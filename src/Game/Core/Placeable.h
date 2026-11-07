@@ -55,6 +55,7 @@ public:
         }
         return *m_pMat;
     }
+    void SetMatrix(const CMatrix &mat);
     void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
     void SetHeading(float new_heading)
     {

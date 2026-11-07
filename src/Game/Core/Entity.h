@@ -176,6 +176,8 @@ public:
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
     void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
     void UpdateRpHAnim();
+    void SetType(int32 nType) { m_info.nType = nType; }
+    bool IsVisible();
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }

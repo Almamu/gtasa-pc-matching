@@ -70,6 +70,7 @@ public:
 class CPathFind
 {
 public:
+    void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
     UInt8 ColourGroups[2];
     CPathNode *apHashTable[512];
     CPathNode *pNodes[72];
