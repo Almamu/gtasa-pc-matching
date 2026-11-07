@@ -77,7 +77,8 @@ enum
 class CMenuManager
 {
 public:
-    uint8 _pad00[0x21];  // 0x00: not declared yet
+    uint8 _pad00[0x20];  // 0x00: not declared yet
+    bool8 m_PrefsUseVibration;  // 0x20
     int8 m_field21;  // 0x21: saved with the settings
     uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2

@@ -108,6 +108,7 @@ public:
     int16 kLEFT_WINDOW_KEY;
     int16 kRIGHT_WINDOW_KEY;
     int16 kWINDOW_RIGHT_CLICK_KEY;
+    void Clear();
 };
 
 class CPad
@@ -115,12 +116,29 @@ class CPad
 public:
     CControllerState NewState;  // 0x00
     CControllerState OldState;  // 0x30
-    uint8 _pad60[0x78 - 0x60];  // 0x60: not declared yet
+    int16 SteeringLeftRightBuffer[10];  // 0x60
+    Int32 DrunkDrivingBufferUsed;  // 0x74
     CControllerState PCTempKeyState;  // 0x78
     CControllerState PCTempJoyState;  // 0xa8
     CControllerState PCTempMouseState;  // 0xd8
-    uint8 _pad108[6];  // 0x108: not declared yet
+    UInt8 Phase;  // 0x108
+    UInt16 Mode;  // 0x10a
+    Int16 ShakeDur;  // 0x10c
     UInt16 DisablePlayerControls;  // 0x10e
+    UInt8 ShakeFreq;  // 0x110
+    uint8 _pad111[0x119 - 0x111];  // 0x111: not declared yet
+    Bool8 bDisablePlayerEnterCar;  // 0x119
+    Bool8 bDisablePlayerDuck;  // 0x11a
+    Bool8 bDisablePlayerFireWeapon;  // 0x11b
+    Bool8 bDisablePlayerFireWeaponWithL1;  // 0x11c
+    Bool8 bDisablePlayerCycleWeapon;  // 0x11d
+    Bool8 bDisablePlayerJump;  // 0x11e
+    Bool8 bDisablePlayerDisplayVitalStats;  // 0x11f
+    UInt32 LastTimeTouched;  // 0x120
+    int32 AverageWeapon;  // 0x124
+    int32 AverageEntries;  // 0x128
+    UInt32 NoShakeBeforeThis;  // 0x12c
+    UInt8 NoShakeFreq;  // 0x130
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
     static CKeyboardState TempKeyState;
@@ -138,6 +156,30 @@ public:
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     static CPad *GetPad(int32 nPadNumber);
+    CPad();
+    void SetDrunkInputDelay(Int32 Delay);
+    void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
+    void StopShaking(Int16 Id);
+    static void StopPadsShaking();
+    static void ClearKeyBoardHistory();
+    Int16 GetAnalogueLeftRight();
+    Int16 GetAnalogueUpDown();
+    bool GetLookLeft();
+    bool GetLookRight();
+    Int16 GetLookLeftRight();
+    bool GetLookBehindForCar();
+    Bool8 GetLookBehindForPed();
+    Bool8 GetHorn();
+    bool HornJustDown();
+    Bool8 GetHydraulicsJump();
+    Int16 GetHandBrake();
+    Int16 GetBrake();
+    Bool8 GetExitVehicle();
+    bool ExitVehicleJustDown();
+    bool RightStickJustMoved();
+    bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
+    bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
+    bool LeftShockJustDown() { return NewState.ShockButtonL && !OldState.ShockButtonL; }
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
     // PC's take no arguments, where Android's take two to four
     Int16 GetCarGunLeftRight();
@@ -151,7 +193,8 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
-    Int8 MeleeAttackJustDown(bool b = false);
+    Int8 MeleeAttackJustDown(bool bAllAttacks = false);
+    Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
@@ -168,6 +211,31 @@ public:
     bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
     bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
+    Int16 GetAccelerate();
+    bool GetAccelerateJustDown();
+    bool CycleCameraModeUpJustDown();
+    bool CycleCameraModeDownJustDown();
+    bool CycleCameraModeJustDown();
+    bool ChangeStationUpJustUp();
+    bool ChangeStationDownJustUp();
+    bool CycleWeaponLeftJustDown();
+    bool CycleWeaponRightJustDown();
+    Bool8 GetTarget();
+    bool TargetJustDown();
+    Bool8 GetDuck();
+    bool DuckJustDown();
+    Bool8 GetJump();
+    bool JumpJustDown();
+    Bool8 GetSprint();
+    bool SprintJustDown();
+    bool ShiftTargetLeftJustDown();
+    bool ShiftTargetRightJustDown();
+    bool GetAnaloguePadLeftJustUp();
+    bool GetAnaloguePadRightJustUp();
+    bool CollectPickupJustDown();
+    Bool8 ForceCameraBehindPlayer();
+    Bool8 SniperZoomIn();
+    Bool8 SniperZoomOut();
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();
