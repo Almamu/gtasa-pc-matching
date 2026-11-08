@@ -43,6 +43,7 @@ name,label
 ??_7CTaskComplexUseMobilePhone@@6B@,__vt__CTaskComplexUseMobilePhone
 ??_7CTaskComplexUsePairedAttractor@@6B@,__vt__CTask_86E258
 ??_7CTaskComplexUseScriptedAttractor@@6B@,__vt__CTaskComplexUseScriptedAttractor
+??_7CTaskComplexUseScriptedBrain@@6B@,_ZTV28CTaskComplexUseScriptedBrain
 ??_7CTaskComplexUseSequence@@6B@,__vt__CTask_86E518
 ??_7CTaskComplexWaitAtAttractor@@6B@,__vt__CTaskComplexWaitAtAttractor
 ??_7CTaskComplexWaitForBus@@6B@,__vt__CTaskComplexWaitForBus
@@ -108,6 +109,7 @@ name,label
 ??_ECTaskComplexUseMobilePhone@@UAEPAXI@Z,CTaskComplexUseMobilePhone__scalar_dtor
 ??_ECTaskComplexUsePairedAttractor@@UAEPAXI@Z,CTask_86E258__scalar_destructor
 ??_ECTaskComplexUseScriptedAttractor@@UAEPAXI@Z,CTaskComplexUseScriptedAttractor__scalar_destructor
+??_ECTaskComplexUseScriptedBrain@@UAEPAXI@Z,CTaskComplexUseScriptedBrain__scalar_destructor
 ??_ECTaskComplexUseSequence@@UAEPAXI@Z,CTask_86E518__scalar_destructor
 ??_ECTaskComplexWaitAtAttractor@@UAEPAXI@Z,CTaskComplexWaitAtAttractor__scalar_dtor
 ??_ECTaskComplexWaitForBus@@UAEPAXI@Z,CTaskComplexWaitForBus__scalar_dtor
@@ -124,6 +126,7 @@ name,label
 ??_ECTaskSimpleIKManager@@UAEPAXI@Z,CTask_86E358__scalar_destructor
 ??_ECTaskSimpleIKPointArm@@UAEPAXI@Z,CTask_86E3A4__scalar_destructor
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
+??_ECTaskSimplePause@@UAEPAXI@Z,??_GCTaskSimplePause@@UAEPAXI@Z
 ??_ECTaskSimplePlayerOnFire@@UAEPAXI@Z,_ZN23CTaskSimplePlayerOnFireD0Ev
 ??_ECTaskSimpleSetKindaStayInSamePlace@@UAEPAXI@Z,CTask_86DD74__scalar_destructor
 ??_ECTaskSimpleSetStayInSamePlace@@UAEPAXI@Z,CTask_86DD50__scalar_destructor
@@ -143,6 +146,7 @@ name,label
 ?AddWeaponModel@CPed@@QAEXH@Z,_ZN4CPed14AddWeaponModelEi
 ?BroadcastDeparture@CPedAttractorManager@@QAE_NPAVCPed@@PAVCPedAttractor@@@Z,sub_5ec980
 ?Clear@CScriptedBrainTaskStore@@SAXPAVCPed@@@Z,_ZN23CScriptedBrainTaskStore5ClearEP4CPed
+?Clear@CScriptedBrainTaskStore@@SAXPAVCTask@@@Z,sub_6357f0
 ?ClearAll@CPed@@QAEXXZ,sub_5e5320
 ?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,_ZN17CTaskSimpleUseGun9ClearAnimEP4CPed
 ?ClearPlayerWeaponMode@CCamera@@QAEXXZ,_ZN7CCamera21ClearPlayerWeaponModeEv
@@ -171,6 +175,7 @@ name,label
 ?Clone@CTaskComplexUseMobilePhone@@UBEPAVCTask@@XZ,_ZNK26CTaskComplexUseMobilePhone5CloneEv
 ?Clone@CTaskComplexUsePairedAttractor@@UBEPAVCTask@@XZ,CTask_86E258__clone
 ?Clone@CTaskComplexUseScriptedAttractor@@UBEPAVCTask@@XZ,_ZNK32CTaskComplexUseScriptedAttractor5CloneEv
+?Clone@CTaskComplexUseScriptedBrain@@UBEPAVCTask@@XZ,_ZNK28CTaskComplexUseScriptedBrain5CloneEv
 ?Clone@CTaskComplexUseSequence@@UBEPAVCTask@@XZ,CTask_86E518__clone
 ?Clone@CTaskComplexWaitAtAttractor@@UBEPAVCTask@@XZ,_ZNK27CTaskComplexWaitAtAttractor5CloneEv
 ?Clone@CTaskComplexWaitForBus@@UBEPAVCTask@@XZ,_ZNK22CTaskComplexWaitForBus5CloneEv
@@ -187,6 +192,7 @@ name,label
 ?Clone@CTaskSimpleIKManager@@UBEPAVCTask@@XZ,CTask_86E358__clone
 ?Clone@CTaskSimpleIKPointArm@@UBEPAVCTask@@XZ,CTask_86E3A4__clone
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
+?Clone@CTaskSimplePause@@UBEPAVCTask@@XZ,_ZNK16CTaskSimplePause5CloneEv
 ?Clone@CTaskSimplePlayerOnFire@@UBEPAVCTask@@XZ,_ZNK23CTaskSimplePlayerOnFire5CloneEv
 ?Clone@CTaskSimpleSetKindaStayInSamePlace@@UBEPAVCTask@@XZ,CTask_86DD74__clone
 ?Clone@CTaskSimpleSetStayInSamePlace@@UBEPAVCTask@@XZ,CTask_86DD50__clone
@@ -224,6 +230,7 @@ name,label
 ?ControlSubTask@CTaskComplexUseMobilePhone@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseMobilePhone__m28
 ?ControlSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86E258__m28
 ?ControlSubTask@CTaskComplexUseScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseScriptedAttractor__m28
+?ControlSubTask@CTaskComplexUseScriptedBrain@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseScriptedBrain__m28
 ?ControlSubTask@CTaskComplexUseSequence@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86E518__m28
 ?ControlSubTask@CTaskComplexWaitAtAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexWaitAtAttractor__m28
 ?ControlSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexWaitForBus__m28
@@ -252,6 +259,7 @@ name,label
 ?CreateFirstSubTask@CTaskComplexUseMobilePhone@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseMobilePhone__m24
 ?CreateFirstSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86E258__m24
 ?CreateFirstSubTask@CTaskComplexUseScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseScriptedAttractor__m24
+?CreateFirstSubTask@CTaskComplexUseScriptedBrain@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseScriptedBrain__m24
 ?CreateFirstSubTask@CTaskComplexUseSequence@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86E518__m24
 ?CreateFirstSubTask@CTaskComplexWaitAtAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexWaitAtAttractor__m24
 ?CreateFirstSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexWaitForBus__m24
@@ -282,6 +290,7 @@ name,label
 ?CreateNextSubTask@CTaskComplexUseMobilePhone@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseMobilePhone__m20
 ?CreateNextSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTask_86E258__m20
 ?CreateNextSubTask@CTaskComplexUseScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseScriptedAttractor__m20
+?CreateNextSubTask@CTaskComplexUseScriptedBrain@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexUseScriptedBrain__m20
 ?CreateNextSubTask@CTaskComplexUseSequence@@UAEPAVCTask@@PAVCPed@@@Z,_ZN23CTaskComplexUseSequence17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexWaitAtAttractor@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexWaitAtAttractor__m20
 ?CreateNextSubTask@CTaskComplexWaitForBus@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexWaitForBus__m20
@@ -331,6 +340,7 @@ name,label
 ?GetTaskType@CTaskComplexUseMobilePhone@@UBEHXZ,_ZNK26CTaskComplexUseMobilePhone11GetTaskTypeEv
 ?GetTaskType@CTaskComplexUsePairedAttractor@@UBEHXZ,CTask_86E258__getId
 ?GetTaskType@CTaskComplexUseScriptedAttractor@@UBEHXZ,_ZNK32CTaskComplexUseScriptedAttractor11GetTaskTypeEv
+?GetTaskType@CTaskComplexUseScriptedBrain@@UBEHXZ,_ZNK28CTaskComplexUseScriptedBrain11GetTaskTypeEv
 ?GetTaskType@CTaskComplexUseSequence@@UBEHXZ,_ZNK23CTaskComplexUseSequence11GetTaskTypeEv
 ?GetTaskType@CTaskComplexWaitAtAttractor@@UBEHXZ,_ZNK27CTaskComplexWaitAtAttractor11GetTaskTypeEv
 ?GetTaskType@CTaskComplexWaitForBus@@UBEHXZ,_ZNK22CTaskComplexWaitForBus11GetTaskTypeEv
@@ -347,6 +357,7 @@ name,label
 ?GetTaskType@CTaskSimpleIKManager@@UBEHXZ,CTask_86E358__getId
 ?GetTaskType@CTaskSimpleIKPointArm@@UBEHXZ,CTask_86E3A4__getId
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
+?GetTaskType@CTaskSimplePause@@UBEHXZ,_ZNK16CTaskSimplePause11GetTaskTypeEv
 ?GetTaskType@CTaskSimplePlayerOnFire@@UBEHXZ,_ZNK23CTaskSimplePlayerOnFire11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleSetKindaStayInSamePlace@@UBEHXZ,CTask_86DD74__getId
 ?GetTaskType@CTaskSimpleSetStayInSamePlace@@UBEHXZ,CTask_86DD50__getId
@@ -384,6 +395,7 @@ name,label
 ?MakeAbortable@CTaskComplexUseEffect@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexUseEffectRunning__m18
 ?MakeAbortable@CTaskComplexUseGoggles@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN22CTaskComplexUseGoggles13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskComplexUseMobilePhone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexUseMobilePhone__m18
+?MakeAbortable@CTaskComplexUseScriptedBrain@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskComplexUseScriptedBrain__m18
 ?MakeAbortable@CTaskComplexUseSequence@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86E518__m18
 ?MakeAbortable@CTaskSimpleClearLookAt@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86E404__m18
 ?MakeAbortable@CTaskSimpleDead@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleDead13MakeAbortableEP4CPediPK6CEvent
@@ -393,6 +405,7 @@ name,label
 ?MakeAbortable@CTaskSimpleIKChain@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86DB48__m18
 ?MakeAbortable@CTaskSimpleIKManager@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86E358__m18
 ?MakeAbortable@CTaskSimpleNone@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleNone13MakeAbortableEP4CPediPK6CEvent
+?MakeAbortable@CTaskSimplePause@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN16CTaskSimplePause13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimplePlayerOnFire@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN23CTaskSimplePlayerOnFire13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleSetKindaStayInSamePlace@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86DD74__m18
 ?MakeAbortable@CTaskSimpleSetStayInSamePlace@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86DD50__m18
@@ -420,6 +433,7 @@ name,label
 ?ProcessPed@CTaskSimpleIKChain@@UAE_NPAVCPed@@@Z,CTask_86DB48__m1C
 ?ProcessPed@CTaskSimpleIKManager@@UAE_NPAVCPed@@@Z,CTask_86E358__m1C
 ?ProcessPed@CTaskSimpleNone@@UAE_NPAVCPed@@@Z,_ZN15CTaskSimpleNone10ProcessPedEP4CPed
+?ProcessPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z,_ZN16CTaskSimplePause10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimplePlayerOnFire@@UAE_NPAVCPed@@@Z,_ZN23CTaskSimplePlayerOnFire10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleSetKindaStayInSamePlace@@UAE_NPAVCPed@@@Z,CTask_86DD74__m1C
 ?ProcessPed@CTaskSimpleSetStayInSamePlace@@UAE_NPAVCPed@@@Z,CTask_86DD50__m1C
@@ -460,6 +474,7 @@ name,label
 ?ms_bIsOpened@CTaskSequences@@2PA_NA,unk_c17898
 ?ms_effectSequenceTaskIDs@CScripted2dEffects@@2PAHA,unk_c3a020
 ?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
+?ms_entries@CScriptedBrainTaskStore@@0PAVCScriptedBrainTaskStoreEntry@@A,unk_c188f0
 ?ms_fBoardBusThresholdSpeed@CTaskSimpleWaitForBus@@2MB,unk_86db2c
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
