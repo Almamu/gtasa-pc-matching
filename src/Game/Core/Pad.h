@@ -309,6 +309,8 @@ public:
     Bool8 ForceCameraBehindPlayer();
     Bool8 SniperZoomIn();
     Bool8 SniperZoomOut();
+    Int16 SniperModeLookLeftRight(CPed *pPed);
+    Int16 SniperModeLookUpDown(CPed *pPed);
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();

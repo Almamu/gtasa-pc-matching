@@ -6,6 +6,13 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+// MarkTarget's type
+enum
+{
+    TARGET_STANDARD,
+    TARGET_FLIGHT,
+};
+
 class CWeaponEffects
 {
 public:

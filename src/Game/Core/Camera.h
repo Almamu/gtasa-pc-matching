@@ -398,6 +398,7 @@ public:
     void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
     float FindCamFOV();
     static float m_fMouseAccelHorzntl;
+    static float m_fMouseAccelVertical;
     static float m_f3rdPersonCHairMultY;  // a static here, where Android's is a member
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet

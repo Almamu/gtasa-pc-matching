@@ -58,6 +58,8 @@ name,label
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
+?SniperModeLookLeftRight@CPad@@QAEFPAVCPed@@@Z,_ZN4CPad23SniperModeLookLeftRightEv
+?SniperModeLookUpDown@CPad@@QAEFPAVCPed@@@Z,_ZN4CPad20SniperModeLookUpDownEv
 ?StoreMatrixForMirror@@3VCMatrix@@A,obj_B6FE40
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?WellBufferMe@@YAXMPAM0MM_N@Z,sub_509ae0
@@ -88,6 +90,7 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_f3rdPersonCHairMultY@CCamera@@2MA,unk_b6ec10
+?m_fMouseAccelVertical@CCamera@@2MA,_ZN7CCamera21m_fMouseAccelVerticalE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miBollardlight@@3GA,_miBollardlight
 ?miLamppost1@@3GA,_miLamppost1
@@ -158,6 +161,7 @@ __local_src_Game_Core_Camera_?planePitchYFactor@?BG@??Process_DW_PlaneCam1@CCam@
 __local_src_Game_Core_Camera_?planeSpotterLocation@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4VCVector@@A,unk_b700a8
 __local_src_Game_Core_Camera_?randSign2@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_8ccdd8
 __local_src_Game_Core_Camera_?randSign@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_8ccdb4
+__local_src_Game_Core_Camera_?rocketNearClip@?CP@??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_8ccc9c
 __local_src_Game_Core_Camera_?scaleSideVec@?CO@??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8ccd0c
 __local_src_Game_Core_Camera_?startFOV@?BI@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_b700a0
 __local_src_Game_Core_Camera_?startTimeDWDeadCam@?9??ProcessPedsDeadBaby@CCam@@QAEXXZ@4MA,unk_b70054
@@ -172,6 +176,9 @@ __local_src_Game_Core_Camera_?timeoutPlaneSpotter@?BI@??Process_DW_PlaneSpotterC
 __local_src_Game_Core_Camera_?unk_8ccd8c@?6??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd8c
 __local_src_Game_Core_Camera_?unk_8ccd90@?6??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd90
 __local_src_Game_Core_Camera_?unk_8ccdb8@?BD@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_8ccdb8
+__local_src_Game_Core_Camera_?unk_b6fff8@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_b6fff8
+__local_src_Game_Core_Camera_?unk_b6fffc@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_b6fffc
+__local_src_Game_Core_Camera_?unk_b70000@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4_NA,unk_b70000
 __local_src_Game_Core_Camera_?up1@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4MA,unk_8ccde4
 __local_src_Game_Core_Camera__DirectionIsLooking,unk_8cc384
 __local_src_Game_Core_Camera__gDuckBugFixLo,unk_8ccb94

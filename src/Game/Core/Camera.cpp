@@ -16,6 +16,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Peds/Ped.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Weapons/WeaponEffects.h"
+#include "../Weapons/Weapon.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
@@ -1058,6 +1060,190 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
         sprintf(Str, "LookAT: %0.3f, LookAT: %0.3f, LookAT: %0.3f ", Front.x + Source.x, Front.y + Source.y,
                 Front.z + Source.z);
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// PC's input is its own: the mouse when it's moved, or else the pad's sniper-mode look, squared and signed; Android
+// reads its touch, joypad and mouse settings instead.
+// Differs only in that input code: the original lays the mouse arm out after the Alpha clamp's first arm (jumping back
+// to the join, so the stick arm falls into it), and computes the mouse arm's fStickX and fStickY before fFOVScale (fStickY
+// stored), where cl here moves both into their uses; the stick arm's fStickX, fStickY and fFOVScale also get each
+// other's stack slots. Everything from ClipBeta on matches. Tried: either arm first, the test as || or && or through a
+// bool, the Beta/Alpha updates in each arm, compound assignments, and block or function scope for the stick locals.
+void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
+                          bool bHeatSeeking)
+{
+    if (CamTargetEntity->GetIsTypePed())
+    {
+        FOV = 70.0f;
+        // PC-only: cleared with the other statics and not read here (Android declares an unused
+        // FailedTestTwelveFramesAgo in this function)
+        static float unk_b6fff8;
+        static float unk_b6fffc;
+        static bool unk_b70000;
+
+        if (ResetStatics)
+        {
+            // with the mouse and no lock-on target, keep the angles
+            if (CCamera::m_bUseMouse3rdPerson && ((CPed *)CamTargetEntity)->m_pEntLockOnTarget == NULL)
+            {
+                m_fInitialPlayerOrientation = Beta;
+            }
+            else
+            {
+                Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading - HALFPI;
+                Alpha = 0.0f;
+                m_fInitialPlayerOrientation = Beta;
+            }
+
+            ResetStatics = false;
+            unk_b70000 = false;
+            unk_b6fffc = 0.0f;
+            unk_b6fff8 = 0.0f;
+
+            m_bCollisionChecksOn = true;
+        }
+
+        ((CPed *)CamTargetEntity)->UpdateRwMatrix();
+        ((CPed *)CamTargetEntity)->UpdateRwFrame();
+        ((CPed *)CamTargetEntity)->UpdateRpHAnim();
+
+        CVector posn;
+        ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
+
+        Source = posn;
+        Source.z += 0.1f;
+
+        float fStickX;
+        float fStickY;
+        float fFOVScale;
+        float StickBetaOffset;
+        float StickAlphaOffset;
+
+        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        if (vecMouseMovement.x == 0.0f && vecMouseMovement.y == 0.0f)
+        {
+            fStickX = -CPad::GetPad(0)->SniperModeLookLeftRight((CPed *)CamTargetEntity);
+            fStickY = CPad::GetPad(0)->SniperModeLookUpDown((CPed *)CamTargetEntity);
+            float fSignX = 1.0f;
+            float fSignY = 1.0f;
+
+            if (fStickX < 0.0f)
+                fSignX = -1.0f;
+            if (fStickY < 0.0f)
+                fSignY = -1.0f;
+
+            fFOVScale = FOV * 0.0125f;
+
+            float fSpeedX = fStickX * fStickX * 0.0001f;
+            float fScaleX = fFOVScale * 0.0571428575f;
+            StickBetaOffset = fSpeedX * fScaleX * CTimer::GetTimeStep() * fSignX;
+            float fSpeedY = fStickY * fStickY * 4.44444449e-05f;
+            float fScaleY = fFOVScale * 0.0714285746f;
+            StickAlphaOffset = fSpeedY * fScaleY * CTimer::GetTimeStep() * fSignY;
+        }
+        else
+        {
+            fStickX = vecMouseMovement.x * -3.0f;
+            fStickY = vecMouseMovement.y * 4.0f;
+            fFOVScale = FOV * 0.0125f;
+
+            StickBetaOffset = fStickX * (fFOVScale * CCamera::m_fMouseAccelHorzntl);
+            StickAlphaOffset = fFOVScale * CCamera::m_fMouseAccelVertical * fStickY;
+        }
+
+        Beta += StickBetaOffset;
+        Alpha += StickAlphaOffset;
+        ClipBeta();
+
+        float MaxRotationUp = 60.0f * PI / 180.0f;
+        float MaxRotationDown = 89.5f * PI / 180.0f;
+
+        if (Alpha > MaxRotationUp)
+            Alpha = MaxRotationUp;
+        else if (Alpha < -MaxRotationDown)
+            Alpha = -MaxRotationDown;
+
+        Front = CVector(-CMaths::Cos(Beta) * CMaths::Cos(Alpha), -CMaths::Cos(Alpha) * CMaths::Sin(Beta),
+                        CMaths::Sin(Alpha));
+
+        GetVectorsReadyForRW();
+
+        float CamDirection;
+        CamDirection = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+        ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
+        ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
+
+        if (bHeatSeeking)
+        {
+            CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+
+            CPlayerPedData *pPlayerPedData = pPlayerPed->GetPlayerData();
+
+            if (pPlayerPedData->m_FireHSMissilePressedTime == 0)
+                pPlayerPedData->m_FireHSMissilePressedTime = CTimer::GetTimeInMilliseconds();
+
+            CEntity *pTargetEntity = CWeapon::PickTargetForHeatSeekingMissile(Source, Front, 1.2f, pPlayerPed, false,
+                                                                              pPlayerPedData->m_LastHSMissileTarget);
+
+            bool bLOS;
+
+            // Android has "== 0"; PC compares with 1 (cmp, sbb, neg), the same for this unsigned field
+            if (pTargetEntity && CTimer::GetTimeInMilliseconds() - (pPlayerPedData->m_LastHSMissileLOSTime < 1) > 1000)
+            {
+                pPlayerPedData->m_LastHSMissileLOSTime = CTimer::GetTimeInMilliseconds() > 1;
+
+                bool bThisUsesCollision = pPlayerPed->m_nFlags.bUsesCollision;
+                bool bTargetUsesCollision = pTargetEntity->m_nFlags.bUsesCollision;
+
+                pPlayerPed->m_nFlags.bUsesCollision = false;
+                pTargetEntity->m_nFlags.bUsesCollision = false;
+
+                bLOS = CWorld::GetIsLineOfSightClear(pPlayerPed->GetPosition(), pTargetEntity->GetPosition(), true,
+                                                     true, false, true, false, true, false);
+
+                pPlayerPed->m_nFlags.bUsesCollision = bThisUsesCollision;
+                pTargetEntity->m_nFlags.bUsesCollision = bTargetUsesCollision;
+
+                pPlayerPedData->m_bLastHSMissileLOS = bLOS;
+            }
+            else
+                bLOS = pPlayerPedData->m_bLastHSMissileLOS;
+
+            if (!bLOS)
+                pTargetEntity = NULL;
+
+            if (!pTargetEntity || pTargetEntity != pPlayerPedData->m_LastHSMissileTarget)
+                pPlayerPedData->m_FireHSMissilePressedTime = CTimer::GetTimeInMilliseconds();
+
+            if (pTargetEntity)
+                CWeaponEffects::MarkTarget(0, pTargetEntity->GetPosition(), 255, 255, 255, 100, 1.3f, TARGET_FLIGHT);
+
+            uint32 delta_ms = CTimer::GetTimeInMilliseconds() - pPlayerPedData->m_FireHSMissilePressedTime;
+            if (delta_ms > 1500)
+            {
+                gCrossHair[0].m_red = 255;
+                gCrossHair[0].m_green = 0;
+                gCrossHair[0].m_blue = 0;
+                gCrossHair[0].clearTargetTimer = 0;
+                gCrossHair[0].m_bLockedOn = true;
+            }
+            else
+            {
+                gCrossHair[0].m_red = 255;
+                gCrossHair[0].m_green = 255;
+                gCrossHair[0].m_blue = 255;
+                gCrossHair[0].clearTargetTimer = 0;
+                gCrossHair[0].m_bLockedOn = false;
+            }
+
+            pPlayerPedData->m_LastHSMissileTarget = pTargetEntity;
+        }
+    }
+
+    static float rocketNearClip = 0.15f;
+    RwCameraSetNearClipPlane(Scene.camera, rocketNearClip);
 }
 #endif
 
