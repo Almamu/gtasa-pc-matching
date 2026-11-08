@@ -5,6 +5,7 @@
 #include "Planes.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
+#include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColData.h"
@@ -58,6 +59,8 @@
 #include "../Weapons/explosion.h"
 
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
+static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
+static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
 
 int16 DEFAULT_COLLISION_EXTENDLIMIT = 2500;
 
@@ -4803,6 +4806,173 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     float fSteerAngle;
 }
 #endif
+
+static const CVector vecTURRET_CENTRE(0.0f, -1.394f, 2.296f);
+static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
+static const CVector vecTURBAR = vecBARREL_END - vecTURRET_CENTRE;
+CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
+uint32 TIGER_GUNFIRE_RATE = 60;
+// unconfirmed: where the original defines it; the form PedIK.cpp has
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+static const float TANK_GUN_ELEVATION = 0.2617994f;
+static const float TANK_ROTATE_RATE = 0.015f;
+static const float TANK_ELEVATE_RATE = 0.005f;
+static const float TANK_ELEVATE_MAX = DEGTORAD(35.0f);
+static const float TANK_ELEVATE_MIN = DEGTORAD(-7.0f);
+static const float TANK_ELEVATE_MIN_REVERSE = -0.05235988f;
+static const float TANK_RECOIL_FORCE_MULT = -0.1f;
+
+void CAutomobile::TankControl()
+{
+    if (GetModelIndex() == 564 && GetStatus() == STATUS_PLAYER_REMOTE)  // rctiger
+    {
+        if (CPad::GetPad(0)->CarGunJustDown() &&
+            CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + TIGER_GUNFIRE_RATE)
+        {
+            CWeapon tempWeapon(WEAPONTYPE_MINIGUN, 5000);
+            CVector vecFirePos = TIGER_GUN_POS;
+            vecFirePos = GetMatrix() * vecFirePos + m_vecMoveSpeed * CTimer::GetTimeStep();
+
+            tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, true);
+            tempWeapon.AddGunshell(this, vecFirePos, CVector2D(0.0f, 0.1f), 0.025f);
+
+            AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_MINIGUN, this);
+
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+        }
+    }
+    else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == 432 &&
+             CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING)  // rhino
+    {
+        if (pDriver && pDriver->IsPlayer())
+        {
+            CPad *pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+            if (pPad == NULL)
+                return;
+
+            float OldGunOrientation = GunOrientation;
+            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+            {
+                CVector vecForward = TheCamera.Cams[TheCamera.ActiveCam].Front;
+                vecForward = Multiply3x3(vecForward, GetMatrix());
+
+                float fDesGunOrientation = CMaths::ATan2(-vecForward.x, vecForward.y);
+                float fDesGunElevation = CMaths::ATan2(vecForward.z, vecForward.Magnitude2D()) + TANK_GUN_ELEVATION;
+
+                if (fDesGunOrientation > GunOrientation + PI)
+                    fDesGunOrientation -= TWOPI;
+                else if (fDesGunOrientation < GunOrientation - PI)
+                    fDesGunOrientation += TWOPI;
+
+                float fMove = fDesGunOrientation - GunOrientation;
+                if (fMove > TANK_ROTATE_RATE * CTimer::GetTimeStep())
+                    GunOrientation += TANK_ROTATE_RATE * CTimer::GetTimeStep();
+                else if (fMove < -TANK_ROTATE_RATE * CTimer::GetTimeStep())
+                    GunOrientation -= TANK_ROTATE_RATE * CTimer::GetTimeStep();
+                else
+                    GunOrientation = fDesGunOrientation;
+
+                fMove = fDesGunElevation - GunElevation;
+                if (fMove > TANK_ELEVATE_RATE * CTimer::GetTimeStep())
+                    GunElevation += TANK_ELEVATE_RATE * CTimer::GetTimeStep();
+                else if (fMove < -TANK_ELEVATE_RATE * CTimer::GetTimeStep())
+                    GunElevation -= TANK_ELEVATE_RATE * CTimer::GetTimeStep();
+                else
+                    GunElevation = fDesGunElevation;
+            }
+            else
+            {
+                GunOrientation +=
+                    -TANK_ROTATE_RATE * CTimer::GetTimeStep() * pPad->GetCarGunLeftRight() / 128.0f;
+                GunElevation += TANK_ELEVATE_RATE * CTimer::GetTimeStep() *
+                                pPad->GetCarGunUpDown() / 128.0f;
+            }
+
+            if (GunOrientation < -PI)
+                GunOrientation += TWOPI;
+            else if (GunOrientation > PI)
+                GunOrientation -= TWOPI;
+
+            if (GunElevation > TANK_ELEVATE_MAX)
+                GunElevation = TANK_ELEVATE_MAX;
+            else if (GunOrientation > HALFPI || GunOrientation < -HALFPI)
+            {
+                float fSmoothRearMin = TANK_ELEVATE_MIN - (TANK_ELEVATE_MIN_REVERSE - TANK_ELEVATE_MIN) *
+                                                              CMaths::Max(-1.0f, CMaths::Cos(GunOrientation) * 1.3f);
+                if (GunElevation < fSmoothRearMin)
+                    GunElevation = fSmoothRearMin;
+            }
+            else if (GunElevation < TANK_ELEVATE_MIN)
+                GunElevation = TANK_ELEVATE_MIN;
+
+            if (pPad->CarGunJustDown())
+            {
+                if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired + 800)
+                {
+                    CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired = CTimer::GetTimeInMilliseconds();
+
+                    CVector ShotVector(CMaths::Sin(-GunOrientation), CMaths::Cos(GunOrientation),
+                                       CMaths::Sin(GunElevation));
+                    ShotVector = Multiply3x3(GetMatrix(), ShotVector);
+
+                    CVector ShotOrigin;
+                    CVector Offset;
+                    if (m_aCarNodes[CAR_MISC_C])
+                    {
+                        ShotOrigin = RwFrameGetLTM(m_aCarNodes[CAR_MISC_C])->pos;
+
+                        Offset = ShotOrigin - GetPosition();
+                        Offset = GetSpeed(Offset);
+                        ShotOrigin += Offset * CTimer::GetTimeStep();
+                    }
+                    else
+                    {
+                        const float sinx = CMaths::Sin(GunOrientation);
+                        const float cosx = CMaths::Cos(GunOrientation);
+                        Offset.x = cosx * vecTURBAR.x - sinx * vecTURBAR.y;
+                        Offset.y = sinx * vecTURBAR.x + cosx * vecTURBAR.y;
+                        Offset.z = vecTURBAR.z - 1.0f;
+                        Offset += vecTURRET_CENTRE;
+                        // the original's bug: this ShotOrigin hides the outer one, which stays unset
+                        CVector ShotOrigin = GetMatrix() * Offset;
+                    }
+
+                    Offset = ShotOrigin - GetPosition();
+                    ApplyForce(TANK_RECOIL_FORCE_MULT * m_fMass * ShotVector, Offset, true);
+
+                    CVector ShotTarget = ShotOrigin + ShotVector * 60.0f;
+
+                    CWeapon::DoTankDoomAiming(this, pDriver, &ShotOrigin, &ShotTarget);
+
+                    CColPoint colPoint;
+                    CEntity *pHitEntity = NULL;
+                    CWorld::pIgnoreEntity = this;
+                    CWorld::ProcessLineOfSight(ShotOrigin, ShotTarget, colPoint, pHitEntity, true, true, true, true,
+                                               true, true, false, false);
+                    CWorld::pIgnoreEntity = NULL;
+
+                    // one AddExplosion per branch: the original's call has line 0 (two calls merged by sinking), and
+                    // with a single call after the if its argument loads pair into an ldrd
+                    if (pHitEntity)
+                    {
+                        ShotTarget = colPoint.GetPosition();
+                        ShotTarget -= (ShotTarget - ShotOrigin) * 0.04f;
+                        CExplosion::AddExplosion(NULL, FindPlayerPed(-1), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true,
+                                                 -1.0f, false);
+                    }
+                    else
+                    {
+                        CExplosion::AddExplosion(NULL, FindPlayerPed(-1), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true,
+                                                 -1.0f, false);
+                    }
+
+                    CVector fireDir = ShotTarget - ShotOrigin;
+                    g_fx.TriggerTankFire(ShotOrigin, fireDir);
+                }
+            }
+        }
+    }
+}
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in

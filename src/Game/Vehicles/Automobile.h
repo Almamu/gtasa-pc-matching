@@ -165,6 +165,7 @@ public:
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
     void HydraulicControl();
+    void TankControl();
     void ProcessHarvester();
     void ProcessCarOnFireAndExplode(bool8 bExplodeImmediately);
     void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
