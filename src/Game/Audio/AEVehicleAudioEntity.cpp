@@ -555,7 +555,8 @@ static float AE_RC_CAR_MAX_VOL = -5.0f;
 static float AE_COMBINE_LOOP_VOL = -12.0f;
 static float AE_COMBINE_MAX_ROTATE_SPEED = 0.2f;
 // set at startup by sub_84d190, so this build keeps it after the file's other initialised data
-static float fRCCarDummyVolume[4][2] = {{0.0f, -100.0f}, {0.05f, -24.0f}, {0.2f, AE_RC_CAR_MIN_VOL}, {1.0f, AE_RC_CAR_MAX_VOL}};
+static float fRCCarDummyVolume[4][2] = {
+    {0.0f, -100.0f}, {0.05f, -24.0f}, {0.2f, AE_RC_CAR_MIN_VOL}, {1.0f, AE_RC_CAR_MAX_VOL}};
 static float fRCCarDummyFrequency[4][2] = {{0.0f, 0.7f}, {0.05f, 0.7f}, {0.2f, 0.9f}, {1.0f, 1.15f}};
 static float AE_HOVERCRAFT_MIN_VOL = -12.0f;
 static float AE_HOVERCRAFT_MAX_VOL = -6.0f;
@@ -3915,8 +3916,8 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
             fRatio = MAX(0.0f, MIN(1.0f, fRatio));
             fVolume = CAEAudioUtility::AudioLog10(fRatio) * 20.0f + AE_COMBINE_LOOP_VOL;
             // SND_GENRL_HARVESTER_P_ZZHARVEST_LOOP
-            UpdateGenericVehicleSound(AE_SOUND_MOVING_PARTS, SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_HARVESTER_P, 3,
-                                      1.0f, fVolume, 2.0f);
+            UpdateGenericVehicleSound(AE_SOUND_MOVING_PARTS, SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_HARVESTER_P,
+                                      3, 1.0f, fVolume, 2.0f);
         }
         else
         {
@@ -3925,6 +3926,11 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
     }
 }
 
+#ifdef NONMATCHING
+// 6 bytes of scheduling at the call: the original stores Accel's int for its fild (movsx edx, di;
+// mov [esp + 0x24], edx) before it multiplies Brake by 1/255, where this multiplies first. Locals for either ratio,
+// parentheses, casts, pPlane against vp.pVehicle and the declarations' order changed nothing or made it worse.
+// ProcessPlayerJet has the same difference
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -3960,6 +3966,7 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
     ProcessGenericJet(pPlane->m_nVehicleFlags.bEngineOn || bRecording, vp, fSpinNorm, Accel / 255.0f, Brake / 255.0f,
                       0.0f, 1.0f);
 }
+#endif
 
 void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
 {
@@ -4507,7 +4514,8 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams &VehiclePar
     if (VehicleParams.pVehicle->m_nVehicleFlags.bEngineOn)
     {
         if (VehicleParams.pTransmission)
-            fRatio = MAX(0.0f, MIN(1.0f, CMaths::Abs(VehicleParams.fSpeed / VehicleParams.pTransmission->m_fMaxVelocity)));
+            fRatio =
+                MAX(0.0f, MIN(1.0f, CMaths::Abs(VehicleParams.fSpeed / VehicleParams.pTransmission->m_fMaxVelocity)));
         else
             fRatio = 0.0f;
 
@@ -4576,8 +4584,8 @@ void CAEVehicleAudioEntity::ProcessDummyBicycle(cVehicleParams &vp)
     LinearTyreVolume = fRatio * (NumContactWheels * 0.25f);
     TyreVolume = 20.0f * CAEAudioUtility::AudioLog10(LinearTyreVolume) + m_fEventVolume + AE_RELATIVE_BIKE_TYRE_VOL;
 
-    TyreFrequency =
-        (NumContactWheels * AE_BICYCLE_TYRE_FREQ_RANGE) * 0.125f + AE_BICYCLE_TYRE_FREQ_RANGE * fRatio + AE_BICYCLE_TYRE_MAX_FREQ;
+    TyreFrequency = (NumContactWheels * AE_BICYCLE_TYRE_FREQ_RANGE) * 0.125f + AE_BICYCLE_TYRE_FREQ_RANGE * fRatio +
+                    AE_BICYCLE_TYRE_MAX_FREQ;
 
     LeanAngle = ((CBike *)vp.pVehicle)->RideAnimData.m_fLeanAngle;
     FreqShift = ABS(CMaths::Sin(LeanAngle)) * AE_BICYCLE_TYRE_MAX_FREQ_LEAN_INCREASE;
@@ -4647,8 +4655,8 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(cVehicleParams &vp)
     LinearTyreVolume = fRatio * (NumContactWheels * 0.25f);
     TyreVolume = 20.0f * CAEAudioUtility::AudioLog10(LinearTyreVolume) + m_fEventVolume + AE_RELATIVE_BIKE_TYRE_VOL;
 
-    TyreFrequency =
-        (NumContactWheels * AE_BICYCLE_TYRE_FREQ_RANGE) * 0.125f + AE_BICYCLE_TYRE_FREQ_RANGE * fRatio + AE_BICYCLE_TYRE_MAX_FREQ;
+    TyreFrequency = (NumContactWheels * AE_BICYCLE_TYRE_FREQ_RANGE) * 0.125f + AE_BICYCLE_TYRE_FREQ_RANGE * fRatio +
+                    AE_BICYCLE_TYRE_MAX_FREQ;
 
     LeanAngle = ((CBike *)vp.pVehicle)->RideAnimData.m_fLeanAngle;
     FreqShift = ABS(CMaths::Sin(LeanAngle)) * AE_BICYCLE_TYRE_MAX_FREQ_LEAN_INCREASE;
@@ -5070,6 +5078,10 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
     PlayAircraftSound(AE_SOUND_AIRCRAFT_JET_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 14, fDistantMaxVol, 1.0f);
 }
 
+#ifdef NONMATCHING
+// 14 bytes of scheduling at the call: the original zeroes eax for bEngineOn (xor eax, eax) before it multiplies the
+// brake ratio, and masks it (and eax, 0xffffff01) before it stores the accel ratio, where this does both later. A local
+// or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -5184,6 +5196,7 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
     ProcessGenericJet(vp.pVehicle->m_nVehicleFlags.bEngineOn, vp, fSpinNorm2, vp.ThisAccel / 255.0f,
                       vp.ThisBrake / 255.0f, fStalledVolume, fStalledFreqFactor);
 }
+#endif
 
 void CAEVehicleAudioEntity::ProcessVehicle(CPhysical *pObject)
 {
@@ -5781,7 +5794,8 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
     m_CurrentRotorFrequency = Frequency;
 
     // SND_GENRL_SINGLEPROP_SINGLEPROPFRONT
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume + fStalledVolume, Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume + fStalledVolume,
+                      Frequency);
     // SND_GENRL_SINGLEPROP_SINGLEPROPREAR
     PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume + fStalledVolume, Frequency);
     // SND_GENRL_VEHICLE_GEN_PROP_NEAR
@@ -5975,7 +5989,8 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
     m_CurrentRotorFrequency = Frequency;
 
     // AE_PLAYER_PROP_FRONT
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume + fStalledVolume, Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume + fStalledVolume,
+                      Frequency);
     // AE_PLAYER_PROP_REAR
     PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume + fStalledVolume, Frequency);
     // SND_GENRL_VEHICLE_GEN_PROP_NEAR
@@ -6228,6 +6243,12 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
 }
 
+#ifdef NONMATCHING
+// 26 bytes of scheduling in two places: the original loads vp.pVehicle for the health test (mov eax, [edi + 0x10])
+// between the frequency's fadd and fmul, where this loads it right after NearVolume's AudioLog10, and in the Apache
+// branch it loads AE_DUMMY_APACHE_VOLUME before pushing the frequency, where this pushes first. ProcessPlayerHeli and
+// ProcessDummyHeli, the same code around these, match. The operands either way round, parentheses, a product the other
+// way round, pAutomobile for the health test and NearVolume after the frequency didn't help
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;
@@ -6362,6 +6383,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
         PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
     }
 }
+#endif
 
 void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams &vp)
 {
