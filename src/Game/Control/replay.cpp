@@ -478,7 +478,8 @@ void CPacketVehicleUpdate::sub_45C1E0(CVehicle *pVehicle, float Interpolation)
 }
 
 // Equivalent: the only difference is base and index swapped in the first index's lea ([edx + eax + 1] where the
-// original has [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. Left outside NONMATCHING so that cl emits the vehicle pool's GetJustIndex (45c900).
+// original has [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. It also has
+// to be compiled for cl to emit the vehicle pool's GetJustIndex (45c900).
 void CPacketVehicleUpdate::sub_45cd10(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 18;

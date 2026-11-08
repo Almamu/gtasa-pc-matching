@@ -135,10 +135,8 @@ private:
 
 class CTaskComplexStealCar : public CTaskComplex
 {
-    CVehicle *m_pTargetVehicle;  // 0x0c
-    uint8 _pad10[0x20 - 0x10];
+    uint8 _pad0c[0x20 - 0xc];
 public:
-    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
     CTaskComplexStealCar(CVehicle *);
     virtual ~CTaskComplexStealCar();
     virtual CTask *Clone() const;

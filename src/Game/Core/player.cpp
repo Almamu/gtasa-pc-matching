@@ -1356,9 +1356,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                     if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
+                                    // CTaskComplexStealCar's target is at 0xc too, but TaskCar.h has no member for it
+                                    // yet, and giving it one changes CEventHandler::ComputePotentialPedCollideResponse
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_STEAL_CAR)
                                         pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexStealCar *)pPrimaryTask)->GetTargetVehicle();
+                                            ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
@@ -1366,8 +1368,9 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterBoatAsDriver *)pPrimaryTask)->GetTargetVehicle();
 
-                                    if (TaskType1 == CTaskTypes::TASK_SIMPLE_PLAYER_IN_CAR ||
-                                        TaskType2 == CTaskTypes::TASK_SIMPLE_PLAYER_IN_CAR ||
+                                    // 1 is TASK_SIMPLE_PLAYER_IN_CAR, which TaskTypes.h doesn't have yet: adding it
+                                    // there changes CEventHandler::ComputePotentialPedCollideResponse's registers
+                                    if (TaskType1 == 1 || TaskType2 == 1 ||
                                         TaskType1 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE ||
                                         TaskType2 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
                                     {
@@ -1375,7 +1378,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                             CWorld::Players[OtherPlayer].pPed)
                                             pOtherGuyIsDriverInThis = CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
                                         else
-                                            pOtherGuyIsPassengerInThis = CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
+                                            pOtherGuyIsPassengerInThis =
+                                                CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
                                     }
                                     if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
                                         pOtherGuyIsPassengerInThis =
