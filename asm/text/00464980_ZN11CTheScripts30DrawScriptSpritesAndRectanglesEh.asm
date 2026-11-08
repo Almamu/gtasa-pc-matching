@@ -11,7 +11,7 @@ extern _ZN5CRGBAC2Ehhhh:near
 extern _ZN9CSprite2d4DrawERK5CRectRK5CRGBA:near
 extern _ZN9CSprite2d4DrawEffffffffRK5CRGBA:near
 extern _ZN9CSprite2d8DrawRectERK5CRectRK5CRGBA:near
-extern _textures:byte
+extern _ZN11CTheScripts13ScriptSpritesE:byte
 extern unk_858b8c:byte
 public _ZN11CTheScripts30DrawScriptSpritesAndRectanglesEh
 public loc_464994
@@ -112,7 +112,7 @@ push eax
 lea ecx, [esp + 048h]
 push ecx
 movsx ecx, word ptr [esi + 6]
-lea ecx, [ecx*4 + _textures]
+lea ecx, [ecx*4 + _ZN11CTheScripts13ScriptSpritesE]
 fstp dword ptr [esp + 054h]
 mov dword ptr [esp + 04Ch], edx
 fld dword ptr [esi + 014h]
@@ -186,7 +186,7 @@ fstp dword ptr [esp + 4]
 movsx ecx, word ptr [esi + 6]
 fstp st(0)
 fld dword ptr [esp + 040h]
-lea ecx, [ecx*4 + _textures]
+lea ecx, [ecx*4 + _ZN11CTheScripts13ScriptSpritesE]
 fadd dword ptr [esp + 034h]
 fadd st(0), st(1)
 fstp dword ptr [esp]

@@ -64,7 +64,7 @@ public unk_a92d92
 public unk_a92d9c
 public unk_a92da0
 public unk_a94b64
-public _textures
+public _ZN11CTheScripts13ScriptSpritesE
 public unk_a94b86
 public unk_a94d68
 public unk_a94d69
@@ -194,7 +194,7 @@ unk_a92da0:
 db 7620 dup (?)
 unk_a94b64:
 db 4 dup (?)
-_textures:
+_ZN11CTheScripts13ScriptSpritesE:
 db 30 dup (?)
 unk_a94b86:
 db 482 dup (?)

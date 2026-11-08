@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CObject__isDamaged
+public _ZN7CObject15IsObjectDamagedEv
 public loc_46a2ff
 .text segment byte public use32 'CODE'
-CObject__isDamaged:
+_ZN7CObject15IsObjectDamagedEv:
 mov eax, dword ptr [ecx + 01Ch]
 test ah, 2
 jne short loc_46a2ff

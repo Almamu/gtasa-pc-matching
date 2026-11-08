@@ -9,7 +9,7 @@ extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CEntity__updateRwMatrix:near
 extern CGarages__ActivateGarage:near
 extern CGarages__DeActivateGarage:near
-extern CGarages__FindIndexByName:near
+extern _ZN8CGarages15FindGarageIndexEPc:near
 extern CPlaceable__SetPosition:near
 extern ScriptParams:byte
 extern TheCamera:byte
@@ -224,7 +224,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea edx, [esp + 018h]
 push edx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 movsx eax, ax
 add esp, 4
 test eax, eax
@@ -642,7 +642,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea ecx, [esp + 018h]
 push ecx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 movsx eax, ax
 add esp, 4
 test eax, eax

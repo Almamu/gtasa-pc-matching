@@ -31,6 +31,15 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
+// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but ComputeEntityDirs has
+// Android's inline body; this file-local definition stands in for the header's inline
+inline CVector CPlaceable::GetRight() const
+{
+    if (m_pMat)
+        return m_pMat->GetRight();
+    return m_transform.GetRight();
+}
+
 class CCollision
 {
 public:
@@ -47,13 +56,11 @@ const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
 
 
-#ifdef NONMATCHING
-// not found in this binary's chunk yet
 int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &ShotOrigin)
 {
-    CVector2D vec2DPedDist;
-    vec2DPedDist.x = ShotOrigin.x - ped.GetPosition().x;
-    vec2DPedDist.y = ShotOrigin.y - ped.GetPosition().y;
+    // Android assigns x and y one at a time; the PC code computes both GetPosition()s under one m_pMat test before
+    // either subtraction, as constructor arguments do
+    CVector2D vec2DPedDist(ShotOrigin.x - ped.GetPosition().x, ShotOrigin.y - ped.GetPosition().y);
 
     float theta = CMaths::ATan2(-vec2DPedDist.x, vec2DPedDist.y);
 
@@ -68,7 +75,6 @@ int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &Sho
 
     return quadrant;
 }
-#endif
 
 int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CPhysical &physical)
 {
@@ -111,31 +117,29 @@ int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, CEntity &ent
     return ComputeEntityHitSide(vPos, normals, ds);
 }
 
-// 5f1450: in the PedFight chunk's range, not taken here
-#ifdef NONMATCHING
 int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, const CVector *segmentplane_normals,
                                                const float *segmentplane_ds)
 {
+    // the PC code counts the sides modulo 4 from i + 4, as ComputeRouteRoundEntityBoundingBox does, and returns that
     int iDir = 0;
     int i;
     for (i = 0; i < 4; i++)
     {
-        const int i0 = (i + 3) % 4;
-        const int i1 = i;
-        const float f0 = segmentplane_ds[i0] + DotProduct(vPos, segmentplane_normals[i0]);
-        const float f1 = segmentplane_ds[i1] + DotProduct(vPos, segmentplane_normals[i1]);
+        const int i0 = (i + 4 - 1) % 4;
+        const int i1 = (i + 4) % 4;
+        float f0 = DotProduct(vPos, segmentplane_normals[i0]);
+        f0 += segmentplane_ds[i0];
+        float f1 = DotProduct(vPos, segmentplane_normals[i1]);
+        f1 += segmentplane_ds[i1];
         if (f0 >= 0.0f && f1 < 0.0f)
         {
-            iDir = i;
+            iDir = i1;
             break;
         }
     }
     return iDir;
 }
-#endif
 
-#ifdef NONMATCHING
-// the same operations, but with ebx, edi and esi where the original gets by on eax, ecx and edx
 void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity &entity, CVector *dirs)
 {
     CVector vEntityForward = entity.GetForward();
@@ -145,7 +149,6 @@ void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity &entity, CVector *dir
     dirs[2].FromMultiply(vEntityForward, -1.0f);
     dirs[3] = vEntityRight;
 }
-#endif
 
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, CEntity &entity, CVector &vCentre)
 {
@@ -400,8 +403,6 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(cons
     ComputeEntityBoundingBoxSegmentPlanesUncached(corners, vCenter, normals, ds);
 }
 
-#ifdef NONMATCHING
-// unrolled, and only the third round schedules a reload of ds differently, by 8 bytes
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector *in_corners, CVector &in_center,
                                                                          CVector *normals, float *ds)
 {
@@ -411,10 +412,11 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
         CVector vDir;
         vDir.FromSubtract(in_corners[i], in_center);
         normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
-        ds[i] = -DotProduct(normals[i], in_corners[i]);
+        // FAKEMATCH (#1092): Android has -DotProduct(in_corners[i], normals[i]); without the parentheses the unrolled
+        // third round reloads ds after its fchs, where the original reloads it before the x term's faddp
+        ds[i] = -(DotProduct(normals[i], in_corners[i]));
     }
 }
-#endif
 
 void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
 {
@@ -927,7 +929,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
-// the original has the flag on the stack and keeps f1 in a register
+// 16 bytes: the original sums every dot product in the loop x, y, z; the inline DotProduct gives z, y, x for f1 and f2
+// and y, x, z for fDot. Written out, z + (y + x) fixes f1 and f2, but then no order of fDot's terms keeps them (the 36
+// orders of both written out are 38 to 56 bytes off). Recomputing t from the dot product, as Android does, rather
+// than from f1 is what keeps f1 on the FPU stack and gives f2 its stack slot
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {
@@ -982,7 +987,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
             const float fDot = DotProduct(normals[i], w);
             if (fDot > 0.001f)
             {
-                const float t = -f1 / fDot;
+                const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
                 CVector wt = w;
                 wt *= t;
                 v1.FromAdd(v1, wt);
@@ -993,7 +998,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
             const float fDot = DotProduct(normals[i], w);
             if (fDot > 0.001f)
             {
-                const float t = -f1 / fDot;
+                const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
                 CVector wt = w;
                 wt *= t;
                 v2.FromAdd(v1, wt);
@@ -1017,20 +1022,20 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CV
                                         CModelInfo::GetModelInfo(entity.GetModelIndex())->GetColModel(), false, false);
 }
 
-#ifdef NONMATCHING
-// the two CVector temporaries of GetIsLineOfSightClear fill in another order
 int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,
                                             const int iMaxNoOfSamples)
 {
     if (CMaths::Abs(vStart.z - vEnd.z) > fMaxHeightChange)
-        return 0;
+        return WANDER_PATH_BLOCKED_HEIGHT;
 
     const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
-    CVector startPos = vStart;
-    CVector endPos = vEnd;
-    if (!CWorld::GetIsLineOfSightClear(CVector(startPos.x, startPos.y, fHeight), CVector(endPos.x, endPos.y, fHeight),
-                                       true, false, false, false, false, false, false))
-        return 1;
+    // FAKEMATCH (#1095): Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight); the original
+    // builds each end with fHeight first and then passes a whole copy of it
+    CVector startPos(vStart.x, vStart.y, fHeight);
+    CVector endPos(vEnd.x, vEnd.y, fHeight);
+    if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,
+                                       false))
+        return WANDER_PATH_BLOCKED_LOS;
 
     CVector w = vEnd - vStart;
     const float l = w.Magnitude();
@@ -1038,7 +1043,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     if (iNoOfSamples > iMaxNoOfSamples)
         iNoOfSamples = iMaxNoOfSamples;
     if (iNoOfSamples == 0)
-        return 4;
+        return WANDER_PATH_CLEAR;
 
     w.Normalise();
     int i;
@@ -1054,7 +1059,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
             CEntity *pHitEntity = NULL;
             if (!CWorld::ProcessVerticalLine(vWaterPos, fEndZ, colPoint, pHitEntity, true, false, false, false, false,
                                              false, NULL))
-                return 2;
+                return WANDER_PATH_BLOCKED_WATER;
         }
     }
 
@@ -1062,24 +1067,23 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     CEntity *pHitEntity = NULL;
     if (!CWorld::ProcessVerticalLine(vStart, vStart.z - 5.0f, colPoint, pHitEntity, true, false, false, false, false,
                                      false, NULL))
-        return 3;
+        return WANDER_PATH_BLOCKED_SHARP_DROP;
 
-    float z = colPoint.GetPosition().z;
+    float z = colPoint.GetPosition().z + 0.5f;
     for (i = 1; i < iNoOfSamples; i++)
     {
         CVector v1 = vStart + w * (float)i;
-        v1.z = z + 0.5f;
+        v1.z = z;
         if (!CWorld::ProcessVerticalLine(v1, v1.z - 2.0f, colPoint, pHitEntity, true, false, false, false, false, false,
                                          NULL))
-            return 3;
-        if (CMaths::Abs(colPoint.GetPosition().z - (z + 0.5f)) > 1.0f)
-            return 3;
-        z = colPoint.GetPosition().z;
+            return WANDER_PATH_BLOCKED_SHARP_DROP;
+        if (CMaths::Abs(colPoint.GetPosition().z - z) > 1.0f)
+            return WANDER_PATH_BLOCKED_SHARP_DROP;
+        z = colPoint.GetPosition().z + 0.5f;
     }
 
-    return 4;
+    return WANDER_PATH_CLEAR;
 }
-#endif
 
 void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity &entity, CVector &vMoveDir)
 {
@@ -1100,8 +1104,6 @@ void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity 
         vMoveDir = normals[3];
 }
 
-#ifdef NONMATCHING
-// the original calls CVector operators out of line (operator/, *, +, *=), where this inlines them
 bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity, const CVector &vContactNormal,
                                               const CVector &vContactPos)
 {
@@ -1133,7 +1135,8 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
             vecTestAheadPos.z = 0.0f;
             vecTestAheadPos /= fHorizontalNormalMag;
             vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
-            vecTestAheadPos *= MIN(2.0f / fHorizontalNormalMag, 4.0f);
+            // Android has MIN(2.0f / fHorizontalNormalMag, 4.0f): the original compares 4.0f against the quotient
+            vecTestAheadPos *= MIN(4.0f, 2.0f / fHorizontalNormalMag);
         }
         else
             vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
@@ -1158,19 +1161,19 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
 
     return false;
 }
-#endif
 
 #ifdef NONMATCHING
-// y and z add in the other order, 13 bytes
+// 6 bytes: the original adds the forward vector's x to the position's (fld [ecx + 0x10]; fadd [eax]), and this loads
+// the position's x first. Android's FromAdd(v1, vDir) and FromAdd(vDir, v1) also flip y and z (13 bytes); operator+,
+// += and the sum written out are further off
 bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity)
 {
     if (entity.m_nFlags.bIsTempBuilding)
         return false;
 
     const CVector &v1 = ped.GetPosition();
-    const CVector &vDir = ped.GetMatrix().GetForward();
     CVector v2;
-    v2.FromAdd(vDir, v1);
+    v2.FromAdd(v1, ped.GetMatrix().GetForward());
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
 }
 #endif
@@ -1197,8 +1200,6 @@ bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, con
     return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }
 
-#ifdef NONMATCHING
-// bIsJumping is on the stack in the original, in bl here
 bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
 {
     if (ped.m_nPedFlags.bInVehicle ||
@@ -1208,26 +1209,28 @@ bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
         return false;
     else
     {
+        // the PC code sets bIsJumping in an if, reads ms_fInAirOffset where Android has 1.5f, tests bGetGround first and
+        // sets it only when the sphere test hits
         bool bIsJumping = false;
         if (ped.GetPedIntelligence()->GetTaskActive() &&
             ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
             bIsJumping = true;
         CVector vecStart = ped.GetPosition();
-        float fEndZ = ped.GetPosition().z - 1.5f;
+        float fEndZ = ped.GetPosition().z - ms_fInAirOffset;
         CColPoint colPoint;
         CEntity *pEntity;
         bool bGetGround = CWorld::ProcessVerticalLine(vecStart, fEndZ, colPoint, pEntity, true, true, false, true,
                                                       false, false, NULL);
-        if (!bIsJumping && !bGetGround)
+        if (!bGetGround && !bIsJumping)
         {
             vecStart.z -= 1.0f;
-            bGetGround = CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false,
-                                                        false, false) != NULL;
+            if (CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false, false,
+                                               false))
+                bGetGround = true;
         }
         return !bGetGround;
     }
 }
-#endif
 
 const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
 {
@@ -1254,7 +1257,11 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
 }
 
 #ifdef NONMATCHING
-// ebx and ebp swap: vStart in ebx in the original
+// The two scanner loops match but for registers: the original keeps vStart in ebx and the counters in ebp, and this
+// swaps them because bClear takes bl. The original has no flag left in the last loop: it tests the counter at the top
+// against (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1 and leaves straight from each failed test.
+// Writing those tests as returns in a for loop fixes the registers (190-238 bytes off), but cl then rotates the loop
+// behind a guard. The fRadius local loads the radius once, as the original does
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;
@@ -1322,15 +1329,16 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     CVector wInitial;
     wInitial.FromSubtract(vStart, vClearTarget);
     wInitial.Normalise();
-    wInitial *= ms_fPedNominalRadius;
+    const float fRadius = ms_fPedNominalRadius;
+    wInitial *= fRadius;
     int nCountLoops = 0;
-    const int iMaxCountLoops = (int)(5.0f / ms_fPedNominalRadius);
+    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius);
     while (!bClear && nCountLoops <= iMaxCountLoops)
     {
         CVector w;
         w.FromSubtract(vStart, vClearTarget);
         const float f2 = w.MagnitudeSqr();
-        if (f2 < 25.0f && DotProduct(w, wInitial) >= 0.0f)
+        if (f2 < ms_fClearTargetSearchDistance * ms_fClearTargetSearchDistance && DotProduct(w, wInitial) >= 0.0f)
         {
             const int iNoOfHitPoints = ComputeBuildingHitPoints(vStart, vClearTarget);
             if (iNoOfHitPoints % 2 == 1)
@@ -1345,12 +1353,12 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
 }
 #endif
 
-#ifdef NONMATCHING
-// the original adds the squares of vDiff in the order z, y, x, and this in z, x, y: 4 bytes
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
 {
     CVector vDiff = vPos - entity.GetPosition();
-    const float f2 = DotProduct(vDiff, vDiff);
+    // FAKEMATCH (#454): Android has vDiff.MagnitudeSqr(), which cl sums z, x, y here; written out (the same sum as the
+    // inline's body) it sums z, y, x as the original does
+    const float f2 = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
     const float fRadius = entity.GetBoundRadius();
     if (f2 < fRadius * fRadius)
     {
@@ -1367,10 +1375,7 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
     }
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// one operand pair of the dot product swaps: 8 bytes
 bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVector &pos, float radius)
 {
     CVector vDiff = pEntity->GetPosition() - pos;
@@ -1386,14 +1391,15 @@ bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVecto
     ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
     for (int s = 0; s < 4; s++)
     {
-        dot = DotProduct(pos, normals[s]);
+        // FAKEMATCH (#454): Android has DotProduct(normals[s], pos) + dists[s]; only the sum written out (in any order)
+        // gives the original's operand order here and in vDiff.Magnitude2D() above
+        dot = normals[s].x * pos.x + normals[s].y * pos.y + normals[s].z * pos.z;
         dot += dists[s];
         if (obscVal + dot > 0.0f)
             return false;
     }
     return true;
 }
-#endif
 
 int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const CVector &vTarget)
 {

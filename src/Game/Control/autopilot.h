@@ -168,7 +168,8 @@ public:
     UInt8 bLeaveAfterAWhile : 1;
     UInt8 bWaitForValidNodes : 1;  // 0x4c
     UInt8 bCarHasToReverseFirst : 1;
-    uint8 _pad4d[0x2];  // 0x4d: not declared yet
+    UInt8 AISwitchToStraightLineDistance;  // 0x4d
+    UInt8 FollowCarDistance;  // 0x4e
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c
@@ -182,4 +183,10 @@ public:
     uint8 _pad96[0x2];  // 0x96: not declared yet
     void ModifySpeed(float NewSpeed);
     void RemoveOnePathNode();
+    void SetMission(Int8 NewMission)
+    {
+        // missions 57 and 58 can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
+        if (Mission != 57 && Mission != 58)
+            Mission = NewMission;
+    }
 };

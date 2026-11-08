@@ -1301,7 +1301,7 @@ extern CTask_870B2C__getId:near
 extern CTask_870B2C__m18:near
 extern CTask_870B2C__m1C:near
 extern CTask_870B2C__m20:near
-extern _CEvent_86C6D0__scalar_destructor:near
+extern _ZN23CEventCreatePartnerTaskD0Ev:near
 extern _CEvent_86CBE8__scalar_destructor:near
 extern _CEvent_86CC30__scalar_destructor:near
 extern _CEvent_86CC78__scalar_destructor:near
@@ -1770,10 +1770,10 @@ extern dummy_4B1040:near
 extern dummy_4B1640:near
 extern dummy_4B16C0:near
 extern dummy_4B1700:near
-extern dummy_5F6260:near
-extern dummy_5F6270:near
-extern dummy_5F6280:near
-extern dummy_5F62F0:near
+extern _ZNK23CEventCreatePartnerTask12GetEventTypeEv:near
+extern _ZNK23CEventCreatePartnerTask11GetLifeTimeEv:near
+extern _ZNK23CEventCreatePartnerTask5CloneEv:near
+extern _ZNK23CEventCreatePartnerTask10AffectsPedEP4CPed:near
 extern dummy_5F6410:near
 extern dummy_5F68F0:near
 extern dummy_5FF530:near
@@ -2853,7 +2853,7 @@ public unk_86c6bc
 public _ZN19CPedGroupMembership28ms_fPlayerGroupMaxSeparationE
 public unk_86c6c4
 public unk_86c6c8
-public _vmt_CEvent_86C6D0
+public _ZTV23CEventCreatePartnerTask
 public __vt__CEventPlayerCommandToGroup
 public _ZTV29CPedGroupDefaultTaskAllocator
 public _ZTV43CPedGroupDefaultTaskAllocatorFollowAnyMeans
@@ -6320,13 +6320,13 @@ unk_86c6c4:
 db 01h,00h,00h,00h
 unk_86c6c8:
 db 05h,00h,00h,00h,00h,00h,00h,00h
-_vmt_CEvent_86C6D0:
-dd offset _CEvent_86C6D0__scalar_destructor
-dd offset dummy_5F6260
+_ZTV23CEventCreatePartnerTask:
+dd offset _ZN23CEventCreatePartnerTaskD0Ev
+dd offset _ZNK23CEventCreatePartnerTask12GetEventTypeEv
 dd offset dummy_5F6410
-dd offset dummy_5F6270
-dd offset dummy_5F6280
-dd offset dummy_5F62F0
+dd offset _ZNK23CEventCreatePartnerTask11GetLifeTimeEv
+dd offset _ZNK23CEventCreatePartnerTask5CloneEv
+dd offset _ZNK23CEventCreatePartnerTask10AffectsPedEP4CPed
 dd offset _ZNK6CEvent15AffectsPedGroupEP9CPedGroup
 dd offset _ZNK6CEvent15IsCriminalEventEv
 dd offset _ZNK6CEvent19ReportCriminalEventEP4CPed

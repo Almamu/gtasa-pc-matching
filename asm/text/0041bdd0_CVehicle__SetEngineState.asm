@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CVehicle__SetEngineState
+public _ZN8CVehicle11SetEngineOnEb
 public loc_41bdf5
 .text segment byte public use32 'CODE'
-CVehicle__SetEngineState:
+_ZN8CVehicle11SetEngineOnEb:
 test byte ptr [ecx + 042Dh], 2
 jne short loc_41bdf5
 mov al, byte ptr [esp + 4]

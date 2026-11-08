@@ -60,7 +60,7 @@ name,label
 ?ms_pStreamingBuffer@CStreaming@@2PAPADA,_ZN10CStreaming19ms_pStreamingBufferE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_ratiosHaveChanged@CClothesBuilder@@0_NA,unk_8d0aa4
-?ms_streamingBufferSize@CStreaming@@2IA,_ZN10CStreaming22ms_streamingBufferSizeE
+?ms_streamingBufferSize@CStreaming@@2HA,_ZN10CStreaming22ms_streamingBufferSizeE
 ?ms_textureHasChanged@CClothesBuilder@@0_NA,unk_8d0aa6
 ?rippedLegsTex@@3PBDB,unk_8d0a70
 ?rippedTorsoTex@@3PBDB,unk_8d0a64

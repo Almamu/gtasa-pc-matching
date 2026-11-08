@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CAutomobile__SetTaxiLight:near
-extern CGarages__FindIndexByName:near
+extern _ZN8CGarages15FindGarageIndexEPc:near
 extern CGarages__SetTargetCarForMissionGarage:near
 extern CPhysical__isCollidedWithEntity:near
 extern CPickups__IsPickedUp:near
@@ -765,7 +765,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea edx, [esp + 02Ch]
 push edx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 add esp, 4
 push 1
 mov ecx, esi

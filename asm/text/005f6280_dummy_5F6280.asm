@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _CEvent_86C6D0__constructor:near
+extern _ZN23CEventCreatePartnerTaskC2EiP4CPedhf:near
 extern _ZN6CEventnwEj:near
 extern _eh_handler_5f6280:near
-public dummy_5F6280
+public _ZNK23CEventCreatePartnerTask5CloneEv
 public loc_5f62dc
 .text segment byte public use32 'CODE'
-dummy_5F6280:
+_ZNK23CEventCreatePartnerTask5CloneEv:
 push -1
 push offset _eh_handler_5f6280
 mov eax, dword ptr fs:[0]
@@ -35,7 +35,7 @@ mov edx, dword ptr [esi + 0Ch]
 push ecx
 push edx
 mov ecx, eax
-call near ptr _CEvent_86C6D0__constructor
+call near ptr _ZN23CEventCreatePartnerTaskC2EiP4CPedhf
 pop esi
 mov ecx, dword ptr [esp + 4]
 mov dword ptr fs:[0], ecx
