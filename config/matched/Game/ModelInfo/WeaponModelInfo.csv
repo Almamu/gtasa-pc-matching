@@ -1,0 +1,3 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4c98f0,src/Game/ModelInfo/WeaponModelInfo.cpp,?Init@CWeaponModelInfo@@UAEXXZ,matching,32,90,,,,
+4c9910,src/Game/ModelInfo/WeaponModelInfo.cpp,?SetClump@CWeaponModelInfo@@UAEXPAURpClump@@@Z,matching,96,90,,,,
