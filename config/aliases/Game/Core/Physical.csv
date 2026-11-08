@@ -27,7 +27,7 @@ name,label
 ?DoesNotCollideWithFlyers@CEntity@@QAE_NXZ,sub_532d40
 ?FindGhostRoadHeight@CCarCtrl@@SAMPAVCVehicle@@@Z,sub_422370
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
-?GetHeading@CPlaceable@@QBEMXZ,CPlaceable__GetRotation
+?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
 ?GetIsStatic@CEntity@@QBE_NXZ,dummy_4633E0
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
