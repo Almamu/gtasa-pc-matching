@@ -63,7 +63,13 @@ loc_509c00,__placed_f509be0,32
 loc_509c15,__placed_f509be0,53
 loc_509c30,__placed_f509be0,80
 loc_509c45,__placed_f509be0,101
+loc_509c76,__placed_f509c50,38
+loc_509c95,__placed_f509c50,69
+loc_509cd6,__placed_f509ca0,54
 loc_509d5b,__placed_f509ce0,123
+loc_509de7,__placed_f509dc0,39
+loc_50a0d8,__placed_f50a0a0,56
+loc_50a0de,__placed_f50a0a0,62
 loc_50a514,__placed_f50a4f0,36
 loc_50a52e,__placed_f50a4f0,62
 loc_50a55d,__placed_f50a4f0,109
@@ -231,7 +237,12 @@ loc_51d752,__placed_f51d470,738
 loc_51d758,__placed_f51d470,744
 sub_509ae0,__placed_f509ae0,0
 sub_509be0,__placed_f509be0,0
+sub_509c50,__placed_f509c50,0
+sub_509ca0,__placed_f509ca0,0
 sub_509ce0,__placed_f509ce0,0
+sub_509dc0,__placed_f509dc0,0
+sub_50a0a0,__placed_f50a0a0,0
+sub_50a120,__placed_f50a120,0
 sub_50d7a0,__placed_f50d7a0,0
 sub_50dd70,__placed_f50dd70,0
 sub_50e420,__placed_f50e420,0

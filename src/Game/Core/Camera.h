@@ -284,6 +284,8 @@ public:
     CCam() { Init(); }
     ~CCam() {}
     void Init();
+    void ClipBeta();
+    bool GetBoatLook_L_R_HeightOffset(float &HeightOffset);
     void GetVectorsReadyForRW();
     bool RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientation);
     void Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);

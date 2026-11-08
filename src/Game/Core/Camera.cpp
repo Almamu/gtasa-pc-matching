@@ -21,6 +21,9 @@
 #include "Pad.h"
 #include "ModelIndices.h"
 #include "../RwStuff/setup.h"
+#include "../Vehicles/handlingMgr.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include <math.h>
 
 // without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
@@ -840,6 +843,66 @@ void MakeAngleLessThan180(float &AngleToChange)
         AngleToChange -= TWOPI;
     while (AngleToChange < -PI)
         AngleToChange += TWOPI;
+}
+
+// Android's is inline with no out-of-line copy; PC's Process modes call this one
+void CCam::ClipBeta()
+{
+    if (Beta > PI)
+        Beta -= TWOPI;
+    else if (Beta < -PI)
+        Beta += TWOPI;
+}
+
+bool CCam::GetBoatLook_L_R_HeightOffset(float &HeightOffset)
+{
+    int nModelIndex;
+    if (CamTargetEntity)
+    {
+        nModelIndex = CamTargetEntity->GetModelIndex();
+
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+
+        int32 nHandlingIndex = pModelInfo->m_handlingId;
+
+        tBoatHandlingData *pBoatHandlingData = mod_HandlingManager.GetBoatPointer(nHandlingIndex);
+        if (pBoatHandlingData)
+        {
+            HeightOffset = pBoatHandlingData->Look_L_R_CamHeight;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CCam::GetWeaponFirstPersonOn()
+{
+    if (CamTargetEntity && CamTargetEntity->GetIsTypePed())
+        return ((CPed *)CamTargetEntity)->GetWeapon()->m_bFirstPersonWeaponModeSelected;
+    return false;
+}
+
+float FTrunc(float n, int digits)
+{
+    float doComplete5i;
+    float doComplete5;
+    float result;
+    doComplete5 = n * powf(10.0f, digits + 1);
+    if (n < 0.0f)
+        doComplete5 -= 5.0f;
+    else
+        doComplete5 += 5.0f;
+    doComplete5 /= 10.0f;
+    modff(doComplete5, &doComplete5i);
+    result = doComplete5i / powf(10.0f, digits);
+    return result;
+}
+
+void VecTrunc(CVector *pV, int digits)
+{
+    pV->x = FTrunc(pV->x, digits);
+    pV->y = FTrunc(pV->y, digits);
+    pV->z = FTrunc(pV->z, digits);
 }
 
 // PC reads the pad itself, tests the dot product without keeping it, sets TheCamera's directly-behind and in-front
