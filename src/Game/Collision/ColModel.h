@@ -82,6 +82,7 @@ public:
     CCollisionData();
     int32 GetNoOfLines() { return m_useDisksNotLines ? 0 : m_nNoOfLines; }
     CColLine &GetLine(int32 index) { return m_pLineArray[index]; }
+    CColDisk &GetDisk(int32 index) { return m_pDiskArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
     void GetTrianglePoint(CVector &pt, int32 index) const;

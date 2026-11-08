@@ -47,6 +47,7 @@
 #include "../Collision/ColLine.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
+#include "../Control/garages.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Wanted.h"
@@ -1627,7 +1628,7 @@ bool CAutomobile::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
     }
     else
     {
-        UpdateTractorLink(true, false);
+        UpdateTrailerLink(true, false);
     }
 
     return true;
@@ -6491,6 +6492,810 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
     }
 }
 #pragma optimize("", on)
+
+#ifdef NONMATCHING
+static const float GEARCHANGE_MULT = -0.008f;
+static const uint32 GEARCHANGE_INTERVAL = 1000;
+// in the original's DWARF (Android's handlingMgr.h). PC reads G_fGravity from a global (c1bfec), so it may not be a
+// constant there
+static const float G_fGravity = 0.0039999997f;
+static const uint8 nNumWheels = 4;
+
+/* 0x1efc bytes against the original's 0x1f00. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
+   if-chain (firetruck, tank, the moving collision models, tow trucks, then hydraulics and the boost jump); the bomb is
+   used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
+   ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
+   before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
+   m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f. Still different: the original tests
+   m_aRatioHistory[3] against 1.0f four times, as integers, for bForceStatic; its frame is 4 bytes smaller, which moves
+   most stack slots */
+void CAutomobile::ProcessControl()
+{
+    bool8 forceExplode = false;
+    static float fThrust;
+    float fDriveForce = 0.0f;
+    float fFriction = 0.0f;
+    // nCarFlags (ProcessAI's nProcContFlags): 1 extra grip and drive force (the car cheats, AI cars chasing a wanted
+    // player, the rc bandit), 2 more of both (a chaser far behind), 8 bogged down in soft ground (no bump shakes),
+    // 0x10 the taxi boost
+    uint32 nCarFlags = 0;
+
+    if (m_nVehicleFlags.bUseCarCheats)
+        nCarFlags |= 1;
+
+    CColModel *pColModel = &GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+
+    m_nVehicleFlags.bWarnedPeds = false;
+    nBrakesOn = 0;
+    m_nAutomobileFlags.bIsBoggedDownInSand = false;
+    m_nVehicleFlags.bRestingOnPhysical = false;
+
+    m_VehicleAudioEntity.Service();
+
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_HELI)
+    {
+        if (AutoPilot.Mission == CAutoPilot::MISSION_PLANE_CRASH_AND_BURN ||
+            AutoPilot.Mission == CAutoPilot::MISSION_HELI_CRASH_AND_BURN ||
+            (GetStatus() == STATUS_PLAYER && m_nHealth < 250.0f && m_statusWhenEngineBlown == 2 /* in the air */))
+        {
+            if (GetStatus() != STATUS_WRECKED)
+            {
+                if ((GetDamageImpulseMagnitude() > 0.0f && m_vecDamageNormal.z > 0.0f) || !IsInAir())
+                {
+                    if (m_vecMoveSpeed.z >= 0.0f || m_nPhysicalFlags.bIsInWater)
+                        forceExplode = true;
+                }
+            }
+        }
+    }
+
+    if (CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT) && GetStatus() == STATUS_PLAYER &&
+        (GetModelIndex() == 420 || GetModelIndex() == 438))
+    {
+        nCarFlags |= 0x10;  // taxi boost: nitro, boost jump (horn) and no horn
+    }
+
+    if (CCheat::IsCheatActive(CCheat::NITRO_CHEAT) || (nCarFlags & 0x10))
+    {
+        hFlagsLocal |= HF_NOS_INSTALLED;
+        m_nNitroBoosts = 101;
+    }
+
+    if (m_nVehicleFlags.bIsBus)
+        ProcessAutoBusDoors();
+
+    ProcessCarAlarm();
+
+    UpdateClumpAlpha();
+
+    UpdatePassengerList();
+
+    if (pDriver)
+    {
+        if (!m_nVehicleFlags.bDriverLastFrame && BombOnBoard == 5)
+        {
+            DelayedExplosion = 1000;
+            pDelayedExplosionInflictor = pBombOwner;
+            if (pDelayedExplosionInflictor)
+                pDelayedExplosionInflictor->RegisterReference(&pDelayedExplosionInflictor);
+        }
+        m_nVehicleFlags.bDriverLastFrame = true;
+    }
+    else
+    {
+        m_nVehicleFlags.bDriverLastFrame = false;
+    }
+
+    if (m_nNumPassengers && IsUpsideDown() && CanPedEnterCar())
+    {
+        // the original keeps only the calls: whatever was here compiled to nothing
+    }
+
+    if (ProcessAI(nCarFlags))
+        return;
+
+    bool bSkipPhysics = false;
+
+    if (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)
+    {
+        bool bForceStatic = false;
+        if (m_nVehicleFlags.bVehicleColProcessed == false && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f &&
+            m_vecMoveSpeed.z == 0.0f && !(m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT))
+            bForceStatic = true;
+
+        float fMoveSpeedLimit, fTurnSpeedLimit, fDistanceLimit;
+        if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+        {
+            if (GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypeVehicle())
+                fMoveSpeedLimit = 0.003f;
+            else
+                fMoveSpeedLimit = 0.009f;
+            fTurnSpeedLimit = 0.003f;
+            fDistanceLimit = 0.1f;
+        }
+        else if (GetStatus() == STATUS_WRECKED)
+        {
+            fMoveSpeedLimit = 0.006f;
+            fTurnSpeedLimit = 0.0015f;
+            fDistanceLimit = 0.015f;
+        }
+        else
+        {
+            fMoveSpeedLimit = 0.003f;
+            fTurnSpeedLimit = 0.003f * 0.3f;  // the original's constant is 0.003f * 0.3f folded (one ulp above 0.0009f)
+            fDistanceLimit = 0.005f;
+        }
+
+        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
+        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
+        if ((m_vecAverageMoveSpeed.MagnitudeSqr() <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
+             m_vecAverageTurnSpeed.MagnitudeSqr() <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
+             GetDistanceTravelled() < fDistanceLimit &&
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()) &&
+             !(m_nPhysicalFlags.bIsInWater && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)) ||
+            bForceStatic)
+        {
+            m_nNoOfStaticFrames++;
+            if (m_nNoOfStaticFrames > 10 || bForceStatic)
+            {
+                if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
+                {
+                    if (!bForceStatic || m_nNoOfStaticFrames > 10)
+                        m_nNoOfStaticFrames = 10;
+
+                    bSkipPhysics = true;
+                    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+                }
+            }
+        }
+        else
+        {
+            m_nNoOfStaticFrames = 0;
+        }
+
+        if ((pHandling->mFlags & MF_IS_HELI) && m_aWheelAngularVelocity[1] > 0.0f)
+        {
+            bSkipPhysics = false;
+            m_nNoOfStaticFrames = 0;
+        }
+        else if ((GetModelIndex() == 447 || GetModelIndex() == 417) && nNoOfContactWheels == 0 &&
+                 GetDamageImpulseMagnitude() <= 0.0f)
+        {
+            bSkipPhysics = false;
+            m_nNoOfStaticFrames = 0;
+        }
+        else if ((GetModelIndex() == 539 || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT)) &&
+                 ((m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT &&
+                   m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                  (m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT &&
+                   m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                  (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT &&
+                   m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                  (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
+                   m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
+        {
+            bSkipPhysics = false;
+            m_nNoOfStaticFrames = 0;
+        }
+    }
+
+    for (int32 i = 0; i < 4; i++)
+    {
+        if (m_aGroundPhysicalPtrs[i])
+        {
+            m_nVehicleFlags.bRestingOnPhysical = true;
+            if (!CWorld::bForceProcessControl && m_aGroundPhysicalPtrs[i]->GetIsInSafePosition())
+            {
+                SetWasPostponed(true);
+                return;
+            }
+        }
+    }
+
+    if (m_nVehicleFlags.bRestingOnPhysical)
+    {
+        bSkipPhysics = false;
+        m_nNoOfStaticFrames = 0;
+    }
+
+    VehicleDamage(0.0f, 0, NULL, NULL, NULL, WEAPONTYPE_RAMMEDBYCAR);
+
+    // PC's: a chain of ifs where Android has a switch
+    if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == 407 || GetModelIndex() == 601))
+    {
+        FireTruckControl(NULL);
+    }
+    else if (GetModelIndex() == 432 || GetModelIndex() == 564)
+    {
+        TankControl();
+    }
+    else if (GetModelIndex() == 443 || GetModelIndex() == 486 || GetModelIndex() == 406 || GetModelIndex() == 524 ||
+             GetModelIndex() == 592 || GetModelIndex() == 530)
+    {
+        if (UpdateMovingCollision(-1.0f))
+            bSkipPhysics = false;
+    }
+    else if (GetModelIndex() == 525 || GetModelIndex() == 531)
+    {
+        TowTruckControl();
+    }
+    else if (hFlagsLocal & HF_HYDRAULICS_INSTALLED)
+    {
+        HydraulicControl();
+    }
+    // PC's: the taxi boost jumps too, and doesn't get hydraulics
+    else if ((CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) || (nCarFlags & 0x10)) && GetStatus() == STATUS_PLAYER &&
+             m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
+    {
+        BoostJumpControl();
+    }
+
+    if (hFlagsLocal & HF_NOS_INSTALLED)
+        NitrousControl(0);
+    else
+        StopNitroEffect();
+
+    // BombOnBoard: 1 a timed bomb and 2 an ignition bomb, both unarmed (the bomb button arms them: 4 the timed bomb
+    // ticking, 5 the ignition bomb, which goes off when a driver gets in, above); 3 is a remote bomb (World.cpp)
+    // PC's: the bomb button is read once, before the bomb's type
+    if (FindPlayerVehicle(-1, false) == this && CPad::GetPad(0)->CarGunJustDown())
+    {
+        if (BombOnBoard == 1)
+        {
+            BombOnBoard = 4;
+            DelayedExplosion = 7000;
+            pDelayedExplosionInflictor = FindPlayerPed(-1);
+            CGarages::TriggerMessage("GA_12", -1, 3000, -1);
+        }
+        else if (BombOnBoard == 2)
+        {
+            BombOnBoard = 5;
+            CGarages::TriggerMessage("GA_12", -1, 3000, -1);
+        }
+    }
+
+    if (bSkipPhysics)
+    {
+        SkipPhysics();
+        m_nVehicleFlags.bVehicleColProcessed = false;
+        m_nVehicleFlags.bAudioChangingGear = false;
+        m_fTyreTemp = 1.0f;
+    }
+    else
+    {
+        if (!m_nVehicleFlags.bVehicleColProcessed)
+            ProcessControlCollisionCheck(true);
+
+        bool bPreviouslyInWater = m_nPhysicalFlags.bIsInWater;
+        bool bHasHitWall = GetHasHitWall();
+        bool bGrounded = false;
+        if (GetDamageImpulseMagnitude() > 0.0f && m_vecDamageNormal.z > 0.1f)
+            bGrounded = true;
+
+        CPhysical::ProcessControl();
+
+        if (GetModelIndex() == 460)
+        {
+            CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+            int32 nHandlingIndex = pModelInfo->m_handlingId;
+            ProcessBoatControl(mod_HandlingManager.GetBoatPointer(nHandlingIndex), GunOrientation, bHasHitWall,
+                               bGrounded);
+            if (m_nPhysicalFlags.bIsInWater)
+                m_nPhysicalFlags.bForceFullWaterCheck = true;
+            else
+                m_nPhysicalFlags.bForceFullWaterCheck = false;
+        }
+        else
+        {
+            ProcessBuoyancy();
+        }
+
+        if (!bPreviouslyInWater && m_nPhysicalFlags.bIsInWater)
+        {
+            if (pDriver && pDriver->IsPlayer())
+            {
+                ((CPlayerPed *)pDriver)->ResetPlayerBreath();
+            }
+            else
+            {
+                for (int32 i = 0; i < m_nMaxPassengers; i++)
+                {
+                    if (pPassengers[i] && pPassengers[i]->IsPlayer())
+                        ((CPlayerPed *)pPassengers[i])->ResetPlayerBreath();
+                }
+            }
+        }
+
+        if (GetModelIndex() == 464)
+            ProcessFlyingCarStuff();
+
+        float ratio;
+        if (!m_nAutomobileFlags.bIsMonsterTruck)
+        {
+            int32 i = 0;
+            do
+            {
+                ratio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
+                m_aWheelRatios[i] = (m_aWheelRatios[i] - ratio) / (1.0f - ratio);
+            } while (++i < 4);
+        }
+
+        CVector aWheelSpeeds[4];
+        CVector aWheelOffsets[4];
+
+        ProcessSuspension();
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
+            {
+                bMoreSkidMarks[i] = false;
+                aWheelSkidmarkType[i] = (eSkidmarkType)g_surfaceInfos.GetSkidmarkType(m_aWheelColPoints[i].GetSurfaceTypeB());
+                if (aWheelSkidmarkType[i] == SKIDMARKTYPE_SANDY)
+                    bMoreSkidMarks[i] = true;
+
+                aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
+            }
+            else if (pColData->m_useDisksNotLines)
+            {
+                aWheelOffsets[i] = pColData->GetDisk(i).m_vecCentre;
+                aWheelOffsets[i].z -= pColData->GetDisk(i).m_fRadius;
+                aWheelOffsets[i] = Multiply3x3(GetMatrix(), aWheelOffsets[i]);
+            }
+            else
+            {
+                aWheelOffsets[i] = Multiply3x3(GetMatrix(), pColData->GetLine(i).m_vecEnd);
+            }
+        }
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            aWheelSpeeds[i] = GetSpeed(aWheelOffsets[i]);
+            if (m_aGroundPhysicalPtrs[i])
+            {
+                aWheelSpeeds[i] -= m_aGroundPhysicalPtrs[i]->GetSpeed(m_aGroundOffsets[i]);
+                m_aGroundPhysicalPtrs[i] = NULL;
+            }
+        }
+
+        float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+
+        // the line table's columns put the brake test before fSpeed; the compiler folds fSpeed > 0.15f into the brake
+        // test's block and moves it first, as in the original
+        if (m_nVehicleFlags.bAudioChangingGear && GetGasPedal() > 0.4f && GetBrakePedal() < 0.1f && fSpeed > 0.15f &&
+            this == FindPlayerVehicle(-1, false) && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON)
+        {
+            bool bOkToChange = false;
+            if (GetStatus() == STATUS_PLAYER && !(pHandling->mFlags & MF_IS_BUS))
+            {
+                if (m_nBusDoorTimer > 0)
+                {
+                    if (m_nBusDoorTimer > CTimer::GetTimeElapsedInMilliseconds())
+                        m_nBusDoorTimer -= CTimer::GetTimeElapsedInMilliseconds();
+                    else
+                        m_nBusDoorTimer = 0;
+                }
+                else
+                {
+                    bOkToChange = true;
+                    m_nBusDoorTimer = GEARCHANGE_INTERVAL;  // the bus door timer doubles as the gear change timer
+                }
+            }
+
+            if ((m_aWheelRatios[FRONT_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+                 m_aWheelRatios[FRONT_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT) &&
+                (m_aWheelRatios[REAR_LEFT_WHEEL] < BILLS_EXTENSION_LIMIT ||
+                 m_aWheelRatios[REAR_RIGHT_WHEEL] < BILLS_EXTENSION_LIMIT))
+            {
+                ApplyTurnForce(GEARCHANGE_MULT * CMaths::Min(m_fTurnMass, 2500.0f) * GetMatrix().GetUp(),
+                               -1.0f * GetMatrix().GetForward());
+            }
+        }
+
+        fFriction = GetBrakePedal() * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
+
+        nNoOfContactWheels = 0;
+        m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
+        m_nDriveWheelsOnGround = 0;
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
+                m_aWheelCounts[i] = 4.0f;
+            else
+                m_aWheelCounts[i] = CMaths::Max(m_aWheelCounts[i] - CTimer::GetTimeStep(), 0.0f);
+
+            if (m_aWheelCounts[i] > 0.0f)
+            {
+                nNoOfContactWheels++;
+                switch (pHandling->Transmission.m_nDriveType)
+                {
+                case '4':
+                    m_nDriveWheelsOnGround++;
+                    break;
+                case 'F':
+                    if (i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL)
+                        m_nDriveWheelsOnGround++;
+                    break;
+                case 'R':
+                    if (i == REAR_LEFT_WHEEL || i == REAR_RIGHT_WHEEL)
+                        m_nDriveWheelsOnGround++;
+                    break;
+                }
+            }
+        }
+
+        uint8 nDriveForceCheat = 0;
+        if ((hFlagsLocal & HF_NOS_INSTALLED) && m_fTyreTemp < 0.0f)
+            nDriveForceCheat = 2;
+        else if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+            nDriveForceCheat = 1;
+
+        if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
+        {
+            // Columns: the call at 5573:42 and the vdiv at 5574:16 (`/=`) with the mass at 19 fit these two
+            // statements at three tabs. The static fThrust is only declared (the DWARF lists it, with no location):
+            // storing the call's result in it keeps a store to its global in the early passes (until the first
+            // GlobalOpt), which changes arm64's wheel loop registers (#2066).
+            fDriveForce = pHandling->Transmission.CalculateDriveAcceleration(
+                m_fGasPedal, m_nCurrentGear, m_fGearChangeCount, fSpeed, &m_fEngineRevs, &m_fEngineForce,
+                m_nDriveWheelsOnGround, nDriveForceCheat);
+            fDriveForce /= m_fMassMultiplier;
+        }
+
+        float fAdhesiveScalar;
+        if (GetStatus() == STATUS_PHYSICS)
+            fAdhesiveScalar = m_fExtraTractionMult * G_fGravity * pHandling->fTractionMultiplier;
+        else
+            fAdhesiveScalar = G_fGravity * pHandling->fTractionMultiplier;
+        // G_fGravity (handlingMgr.h, 0x3B83126E: one ulp below 0.004f) and nNumWheels are in the original CU's DWARF,
+        // which only lists the constants code uses; G_fGravity is the only use of its value here, the adhesion shared
+        // out over the four wheels the likeliest of nNumWheels' (unconfirmed: any 4 compiles the same).
+        // m_fMassMultiplier is the DWARF's name for the field at 0x98
+        fAdhesiveScalar = fAdhesiveScalar / nNumWheels / m_fMassMultiplier;
+
+        if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+            fAdhesiveScalar *= 4.0f;
+        else if (GetModelIndex() == 539 && ((CPlane *)this)->m_fThrottleControl == 0.0f)
+            fAdhesiveScalar *= 4.0f;
+
+        if (this != FindPlayerVehicle(-1, false))
+        {
+            if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+            {
+                fAdhesiveScalar *= 1.2f;
+                fDriveForce *= 1.4f;
+                if ((nCarFlags & 2) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+                {
+                    fAdhesiveScalar *= 1.3f;
+                    fDriveForce *= 1.4f;
+                }
+            }
+        }
+
+        static float fDoSpeepSteerFrac = 4.0f;
+
+        if (fDoSpeepSteerFrac > 0.0f)
+        {
+            float fSteerLimitNotSkid = 1.0f;
+            if (fSpeed > 0.01f && (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f) &&
+                GetStatus() == STATUS_PLAYER)
+            {
+                float fRightDotProd = DotProduct(m_vecMoveSpeed, GetMatrix().GetRight());
+
+                CColPoint colTempPoint;
+                colTempPoint.SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
+                colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
+                float fAdhesiveLimit = fAdhesiveScalar * fDoSpeepSteerFrac * 4.0f * g_surfaceInfos.GetAdhesiveLimit(colTempPoint);
+
+                fSteerLimitNotSkid = CMaths::ASin(CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed)));
+                fSteerLimitNotSkid /= pHandling->fSteeringLock * PI / 180.0f;
+
+                if ((m_fSteerAngle < 0.0f && fRightDotProd > 0.05f) ||
+                    (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())
+                    fSteerLimitNotSkid = 1.0f;
+
+                fSteerLimitNotSkid = CMaths::Min(1.0f, fSteerLimitNotSkid);
+            }
+            m_fSteerAngle *= fSteerLimitNotSkid;
+        }
+
+        bool bDoRearWheelsFirst = hFlagsLocal & HF_PROCESS_REARWHEEL_1ST;
+        float fUseSteerAngle;
+        if (!bDoRearWheelsFirst)
+        {
+            if (hFlagsLocal & HF_STEER_REARWHEELS)
+                fUseSteerAngle = -999.0f;
+            else
+                fUseSteerAngle = m_fSteerAngle;
+
+            ProcessCarWheelPair(FRONT_LEFT_WHEEL, FRONT_RIGHT_WHEEL, fUseSteerAngle, aWheelSpeeds, aWheelOffsets,
+                                fAdhesiveScalar, fDriveForce, fFriction, true);
+        }
+
+        if (hFlagsLocal & HF_STEER_REARWHEELS)
+            fUseSteerAngle = -m_fSteerAngle;
+        else if (hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER)
+            fUseSteerAngle = m_f2ndSteerAngle;
+        else
+            fUseSteerAngle = -999.0f;
+
+        ProcessCarWheelPair(REAR_LEFT_WHEEL, REAR_RIGHT_WHEEL, fUseSteerAngle, aWheelSpeeds, aWheelOffsets,
+                            fAdhesiveScalar, fDriveForce, fFriction, false);
+
+        if (bDoRearWheelsFirst)
+        {
+            if (hFlagsLocal & HF_STEER_REARWHEELS)
+                fUseSteerAngle = -999.0f;
+            else
+                fUseSteerAngle = m_fSteerAngle;
+
+            ProcessCarWheelPair(FRONT_LEFT_WHEEL, FRONT_RIGHT_WHEEL, fUseSteerAngle, aWheelSpeeds, aWheelOffsets,
+                                fAdhesiveScalar, fDriveForce, fFriction, true);
+        }
+
+        if (GetStatus() == STATUS_PLAYER)
+        {
+            ProcessSirenAndHorn(!(hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
+                                !CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT) && !(nCarFlags & 0x10));
+        }
+        else if (!IsAlarmActivated())
+        {
+            ReduceHornCounter();
+        }
+
+        if (GetModelIndex() != 464)
+            ProcessFlyingCarStuff();
+    }
+
+    ProcessCarOnFireAndExplode(forceExplode);
+
+    if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() && GetModelIndex() != 423 &&
+        FindPlayerVehicle(-1, false) == this)
+    {
+        CCarAI::MakeWayForCarWithSiren(this);
+    }
+
+    float fBumpShakePad = 0.0f;
+    float fSurfaceShakePad = 0.0f;
+    float fVelSqr = m_vecMoveSpeed.MagnitudeSqr();
+    float fCountWheelSpin = 0.0f;
+    for (int32 i = 0; i < 4; i++)
+    {
+        float fWheelRatioDiff = m_aRatioHistory[i] - m_aWheelRatios[i];
+        // columns: the flags test comes before fVelSqr in the source (the compiler moves fVelSqr first)
+        if (fWheelRatioDiff > 0.3f && !(nCarFlags & 8) && fVelSqr > 0.2f * 0.2f)
+        {
+            if (Damage.GetWheelStatus(i) == DT_WHEEL_BURST)
+            {
+                // the original keeps only the call: whatever was here compiled to nothing
+            }
+
+            if (fWheelRatioDiff > fBumpShakePad)
+                fBumpShakePad = fWheelRatioDiff;
+        }
+
+        if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && GetStatus() == STATUS_PLAYER)
+        {
+            float fShake = g_surfaceInfos.GetRoughness(m_aWheelColPoints[i].GetSurfaceTypeB()) * 0.1f;
+            fSurfaceShakePad = CMaths::Max(fSurfaceShakePad, fShake);
+        }
+
+        if (m_aWheelCounts[i] <= 0.0f && (GetGasPedal() > 0.5f || GetGasPedal() < -0.5f) &&
+            (((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) &&
+              mod_HandlingManager.IsFrontWheelDrive(pHandling->nVehicleID)) ||
+             ((i == REAR_LEFT_WHEEL || i == REAR_RIGHT_WHEEL) &&
+              mod_HandlingManager.IsRearWheelDrive(pHandling->nVehicleID))))
+            fCountWheelSpin += CVehicle::WHEELSPIN_INAIR_TARGET_RATE;
+        else if (m_aWheelState[i] == WS_SPINNING)
+            fCountWheelSpin += CVehicle::WHEELSPIN_TARGET_RATE;
+
+        m_aRatioHistory[i] = m_aWheelRatios[i];
+        m_aWheelRatios[i] = BILLS_EXTENSION_LIMIT;
+    }
+
+    if (pHandling->Transmission.m_nDriveType == '4')
+        fCountWheelSpin /= 4.0f;
+    else
+        fCountWheelSpin /= 2.0f;
+
+    float fDampRate = 0.0f;  // the DWARF's location lists start fDampRate and fTempMoveSpeed at 0
+    if (fCountWheelSpin < m_fWheelSpinForAudio)
+        fDampRate = CMaths::Pow(CVehicle::WHEELSPIN_FALL_RATE, CTimer::GetTimeStep());
+    else
+        fDampRate = CMaths::Pow(CVehicle::WHEELSPIN_RISE_RATE, CTimer::GetTimeStep());
+    m_fWheelSpinForAudio = m_fWheelSpinForAudio * fDampRate + fCountWheelSpin * (1.0f - fDampRate);
+
+    if ((CTimer::GetTimeInMilliseconds() & 2047) > 800)
+    {
+        if (fSurfaceShakePad >= 0.29f)
+            fBumpShakePad = 0.0f;
+        fSurfaceShakePad = 0.0f;
+    }
+
+    float fTempMoveSpeed = 0.0f;
+    if (!(nCarFlags & 8) && (fBumpShakePad > 0.0f || fSurfaceShakePad > 0.0f) && GetStatus() == STATUS_PLAYER &&
+        (fTempMoveSpeed = m_vecMoveSpeed.MagnitudeSqr()) > 0.1f * 0.1f)
+    {
+        fTempMoveSpeed = CMaths::Sqrt(fTempMoveSpeed);
+        if (fBumpShakePad > 0.0f)
+        {
+            uint8 nFreq = MIN(250.0f, 100.0f + fBumpShakePad * 200.0f * fTempMoveSpeed * 2000.0f / m_fMass);
+            uint16 nLength = 20000.0f * CTimer::GetTimeStep() / nFreq;
+            CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
+        }
+        else
+        {
+            uint8 nFreq = MIN(150.0f, 40.0f + fSurfaceShakePad * 200.0f * fTempMoveSpeed * 2000.0f / m_fMass);
+            uint16 nLength = 5000.0f * CTimer::GetTimeStep() / nFreq;
+            CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
+        }
+    }
+
+    m_nVehicleFlags.bVehicleColProcessed = false;
+    m_nVehicleFlags.bAudioChangingGear = false;
+
+    if (!m_nVehicleFlags.bWarnedPeds)
+        CCarCtrl::ScanForPedDanger(this);
+
+    if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && m_vecMoveSpeed.Magnitude() < 0.2f)
+    {
+        bool bDoDamping = false;
+        if (GetStatus() == STATUS_PHYSICS &&
+            ((CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[0] > 0.5f &&
+              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[1] > 0.5f) ||
+             (CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2] > 0.5f &&
+              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] > 0.5f)))
+        {
+            bDoDamping = true;
+        }
+        else if (GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer())
+        {
+            CPad *pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+            if (CMaths::Abs(pPad->GetCarGunLeftRight()) > 50.0f &&
+                CMaths::Abs(pPad->GetCarGunUpDown()) < 50.0f)
+                bDoDamping = true;
+        }
+
+        static float HYDRAULIC_Y_ROTATION_DAMPING = 0.985f;
+        static float HYDRAULIC_Y_ROTATION_SPEED_DAMPING = 5.0f;
+        if (bDoDamping)
+        {
+            float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, CTimer::GetTimeStep());
+            float fYRotationSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
+            float fYRotationDampForce =
+                fYRotationResistance / (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed);
+            fYRotationDampForce = CMaths::Pow(fYRotationDampForce, CTimer::GetTimeStep());
+            fYRotationDampForce = fYRotationSpeed * fYRotationDampForce - fYRotationSpeed;
+
+            CVector vecTurnForce = -1.0f * GetMatrix().GetUp() * fYRotationDampForce * m_fTurnMass;
+            CVector vecTurnOffset = GetMatrix().GetRight() + Multiply3x3(GetMatrix(), m_vecCOM);  // a DWARF local
+            ApplyTurnForce(vecTurnForce, vecTurnOffset);
+        }
+    }
+
+    if (m_pTowingVehicle)
+    {
+        if (GetStatus() == STATUS_TRAILER)
+        {
+            bool bApplyToTractor = false;
+            if (m_pTowingVehicle->m_vecMoveSpeed.x != 0.0f || m_pTowingVehicle->m_vecMoveSpeed.y != 0.0f ||
+                m_pTowingVehicle->m_vecMoveSpeed.z != 0.0f || m_vecMoveSpeed.MagnitudeSqr() > 0.1f * 0.1f)
+            {
+                bApplyToTractor = true;
+                m_pTowingVehicle->UpdateTractorLink(false, false);
+            }
+            UpdateTrailerLink(false, false);
+
+            if (m_pTowingVehicle && GetStatus() == STATUS_TRAILER)
+            {
+                if (bApplyToTractor)
+                    m_pTowingVehicle->UpdateTractorLink(false, true);
+                UpdateTrailerLink(false, true);
+            }
+        }
+        else
+        {
+            BreakTowLink();
+        }
+    }
+    else if (m_pVehicleBeingTowed)
+    {
+        if (m_pVehicleBeingTowed->GetStatus() != STATUS_TRAILER)
+        {
+            m_pVehicleBeingTowed->CleanUpOldReference((CEntity **)&m_pVehicleBeingTowed);
+            m_pVehicleBeingTowed = NULL;
+        }
+        else if (m_pVehicleBeingTowed->m_pTowingVehicle == this)
+        {
+            RemoveFromMovingList();
+            AddToMovingList();
+        }
+    }
+
+    if (m_nPhysicalFlags.bInfiniteMass && m_nPhysicalFlags.bInfiniteMassFixed)
+    {
+        m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+        m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+        m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+        m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+    }
+    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
+             CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
+             CMaths::Abs(m_vecMoveSpeed.z) < 0.005f &&
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed(-1)))
+    {
+        // "!(... && ... != 0.0f)": on arm64 the plane's throttle test branches away on "!=" (b.ne, then b), and the
+        // branch frequencies move forceExplode's reload into the wheel count loop as in the original
+        if (!(GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane *)this)->m_fThrottleControl != 0.0f) &&
+            !(GetVehicleType() == VEHICLE_TYPE_HELI && ((CHeli *)this)->m_fThrottleControl != 0.0f))
+        {
+            if (m_nSuspensionHydraulics == 0.0f || m_nSuspensionHydraulics == m_nOldSuspensionHydraulics)
+            {
+                if (!m_nPhysicalFlags.bIsInWater)
+                {
+                    // A moving tractor skips the rest, with an empty then-arm: line 6016's columns have the
+                    // m_pTowingVehicle load at the condition's start (no "!"), its branch at the operator one space
+                    // after the name, the x load one "(" after the next operator, and each component's branch 8
+                    // columns after its load ("x!=0.0f ||"). Written as "!m_pTowingVehicle || (x == 0 && ...)" the
+                    // z test is if-converted (other branch weights)
+                    if (m_pTowingVehicle &&
+                        (m_pTowingVehicle->m_vecMoveSpeed.x != 0.0f || m_pTowingVehicle->m_vecMoveSpeed.y != 0.0f ||
+                         m_pTowingVehicle->m_vecMoveSpeed.z != 0.0f))
+                    {
+                    }
+                    else
+                    {
+                        if (m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT ||
+                            m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT)
+                        {
+                            bool bOnWater = false;  // not in Android: without it cl puts the reset first
+                            if ((GetModelIndex() == 539 || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT)) &&
+                                ((m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT &&
+                                  m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                 (m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT &&
+                                  m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                 (m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT &&
+                                  m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                 (m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT &&
+                                  m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
+                                bOnWater = true;
+                            if (!bOnWater)
+                            {
+                                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                                m_vecTurnSpeed.z = 0.0f;
+                            }
+                            else
+                            {
+                                m_nNoOfStaticFrames = 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (CWeather::Earthquake > 0.0f)
+    {
+        CVector EPos = GetPosition();
+        EPos.z += CGeneral::GetRandomNumberInRange(0.0f, CWeather::Earthquake * 0.5f);
+        SetPosition(EPos);
+    }
+
+    if (GetModelIndex() == 532)
+        ProcessHarvester();
+
+    if (GetModelIndex() == 432 && (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f ||
+                                   m_vecTurnSpeed.x != 0.0f || m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f))
+    {
+        Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+        Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+}
+#endif
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in

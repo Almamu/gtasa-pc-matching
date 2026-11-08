@@ -41,6 +41,7 @@ name,label
 ?CAR_BALANCE_MULT@@3MA,unk_8d3138
 ?CamShake@CCamera@@QAEXMMMM@Z,_ZN7CCamera8CamShakeEffff
 ?CanDoorsBeDamaged@CVehicle@@QBEEXZ,_ZNK8CVehicle17CanDoorsBeDamagedEv
+?CanPedEnterCar@CVehicle@@QBE_NXZ,_ZNK8CVehicle14CanPedEnterCarEv
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
 ?CarWindscreenShatters@CGlass@@SAXPAVCVehicle@@_N@Z,sub_71c2b0
@@ -61,6 +62,7 @@ name,label
 ?DoHeadLightBeam@CVehicle@@QAEXHAAVCMatrix@@E@Z,_ZN8CVehicle15DoHeadLightBeamEiR7CMatrixh
 ?DoHoverSuspensionRatios@CAutomobile@@UAEXXZ,_ZN11CAutomobile23DoHoverSuspensionRatiosEv
 ?DoTankDoomAiming@CWeapon@@SAXPAVCEntity@@0PAVCVector@@1@Z,_ZN7CWeapon16DoTankDoomAimingEP7CEntityS1_P7CVectorS3_
+?Earthquake@CWeather@@2MA,unk_c81340
 ?FRONT_DAMAGE_MAG_MIN_BONNET@@3MA,unk_8d3150
 ?FRONT_DAMAGE_MAG_MIN_WING@@3MA,unk_8d3158
 ?FRONT_DAMAGE_MAG_MIN_WSCREEN@@3MA,unk_8d3154
@@ -126,6 +128,7 @@ name,label
 ?MI_HARVESTERBODYPART3@@3GA,_miKmbDeadhead
 ?MI_HARVESTERBODYPART4@@3GA,MI_HARVESTERBODYPART4
 ?MakeTyresMuddySectorList@CPed@@QAEXAAVCPtrList@@@Z,_ZN4CPed24MakeTyresMuddySectorListER8CPtrList
+?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI22MakeWayForCarWithSirenEP8CVehicle
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_max
 ?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
@@ -139,6 +142,8 @@ name,label
 ?Pow@CMaths@@SAMMM@Z,_fpow
 ?PreRender@CAutomobile@@UAEXXZ,_ZN11CAutomobile9PreRenderEv
 ?ProcessAI@CAutomobile@@UAE_NAAI@Z,_ZN11CAutomobile9ProcessAIERj
+?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,_ZN8CVehicle18ProcessBoatControlEP17tBoatHandlingDataRfbb
+?ProcessCarAlarm@CVehicle@@QAEXXZ,_ZN8CVehicle15ProcessCarAlarmEv
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
 ?ProcessControl@CAutomobile@@UAEXXZ,_ZN11CAutomobile14ProcessControlEv
@@ -150,6 +155,7 @@ name,label
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
 ?ProcessShift@CPhysical@@UAEXXZ,_ZN9CPhysical12ProcessShiftEv
+?ProcessSirenAndHorn@CVehicle@@QAEX_N@Z,_ZN8CVehicle19ProcessSirenAndHornEb
 ?ProcessSuspension@CAutomobile@@UAEXXZ,_ZN11CAutomobile17ProcessSuspensionEv
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z,_ZN8CVehicle12ProcessWheelER7CVectorS1_S1_S1_ifffcPfP11tWheelStatet
@@ -165,6 +171,8 @@ name,label
 ?Render@CAutomobile@@UAEXXZ,_ZN11CAutomobile6RenderEv
 ?Render@CVehicle@@UAEXXZ,_ZN8CVehicle6RenderEv
 ?Save@CAutomobile@@UAE_NXZ,_ZN11CAutomobile4SaveEv
+?ScanForPedDanger@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42ce40
+?Service@CAEVehicleAudioEntity@@QAEXXZ,_ZN21CAEVehicleAudioEntity7ServiceEv
 ?SetAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo15SetAtomicFlagCBEP8RwObjectPv
 ?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,_ZN11CAutomobile15SetBumperDamageE7ePanelsb
 ?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,_ZN8CVehicle22SetComponentVisibilityEP7RwFramej
@@ -201,8 +209,14 @@ name,label
 ?TreatAsPlayerForCollisions@CEntity@@QAE_NXZ,sub_541f70
 ?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI11UpdateCarAIEP8CVehicle
 ?UpdateCarOnRails@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl16UpdateCarOnRailsEP8CVehicle
-?UpdateTractorLink@CVehicle@@QAEX_N0@Z,sub_6dfc50
+?UpdateClumpAlpha@CVehicle@@QAEXXZ,_ZN8CVehicle16UpdateClumpAlphaEv
+?UpdateTractorLink@CVehicle@@QAEX_N0@Z,sub_6e0050
+?UpdateTrailerLink@CVehicle@@QAEX_N0@Z,sub_6dfc50
 ?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+?WHEELSPIN_FALL_RATE@CVehicle@@2MA,unk_8d34a4
+?WHEELSPIN_INAIR_TARGET_RATE@CVehicle@@2MA,unk_8d349c
+?WHEELSPIN_RISE_RATE@CVehicle@@2MA,unk_8d34a0
+?WHEELSPIN_TARGET_RATE@CVehicle@@2MA,unk_8d3498
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?aAutomobileColPoints@@3PAVCColPoint@@A,unk_c1bff8
 ?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
@@ -242,6 +256,8 @@ __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_SIZE@?DM@??UpdateWhee
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_RETURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3204
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_TURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3208
 __local_src_Game_Vehicles_Automobile_?HYDRAULIC_STICK_ROTATE_ANGLE@?FF@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31bc
+__local_src_Game_Vehicles_Automobile_?HYDRAULIC_Y_ROTATION_DAMPING@?BEK@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d3210
+__local_src_Game_Vehicles_Automobile_?HYDRAULIC_Y_ROTATION_SPEED_DAMPING@?BEK@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d320c
 __local_src_Game_Vehicles_Automobile_?TEST_CAR_LINE_COL_MAX_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d31fc
 __local_src_Game_Vehicles_Automobile_?TEST_CAR_LINE_COL_MIN_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d3200
 __local_src_Game_Vehicles_Automobile_?TEST_FORKLIFT_VEL_MULT@?BK@??AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV3@@Z@4MA,unk_8d31c0
@@ -250,6 +266,7 @@ __local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP@?IG@??HydraulicControl
 __local_src_Game_Vehicles_Automobile_?TRIGGER_MOVEMENT_UP_SLOW@?IG@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31b0
 __local_src_Game_Vehicles_Automobile_?VEH_DAMAGE_TEMPACT_DOTLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,unk_8d31c8
 __local_src_Game_Vehicles_Automobile_?VEH_DAMAGE_TEMPACT_IMPLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,unk_8d31c4
+__local_src_Game_Vehicles_Automobile_?fDoSpeepSteerFrac@?PB@??ProcessControl@CAutomobile@@UAEXXZ@4MA,unk_8d3214
 __local_src_Game_Vehicles_Automobile_?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,unk_c1c220
 __local_src_Game_Vehicles_Automobile__$E4,unknown_libname_204
 __local_src_Game_Vehicles_Automobile__BILLS_EXTENSION_LIMIT,unk_870fd0
@@ -267,6 +284,8 @@ __local_src_Game_Vehicles_Automobile__FORKLIFT_COLLISION_MOVERATE,unk_871018
 __local_src_Game_Vehicles_Automobile__FORKLIFT_COLLISION_RETURNRATE,unk_87101c
 __local_src_Game_Vehicles_Automobile__FORKLIFT_MOVE_MULT,unk_871014
 __local_src_Game_Vehicles_Automobile__GAME_AIR_RESISTANCE_MASS,unk_870fcc
+__local_src_Game_Vehicles_Automobile__GEARCHANGE_MULT,unk_871028
+__local_src_Game_Vehicles_Automobile__G_fGravity,unk_c1bfec
 __local_src_Game_Vehicles_Automobile__HYDRAULIC_CRAWL_LENGTH_MULT,unk_870fe4
 __local_src_Game_Vehicles_Automobile__HYDRAULIC_DAMPING,unk_870ff4
 __local_src_Game_Vehicles_Automobile__HYDRAULIC_FORCE_MULT,unk_870ff8
