@@ -362,8 +362,8 @@ extern CTaskComplexStuckInAir__m20:near
 extern CTaskComplexStuckInAir__m24:near
 extern CTaskComplexStuckInAir__m28:near
 extern CTaskComplexStuckInAir__scalar_dtor:near
-extern CTaskComplexSunbathe__clone:near
-extern CTaskComplexSunbathe__getId:near
+extern _ZNK20CTaskComplexSunbathe5CloneEv:near
+extern _ZNK20CTaskComplexSunbathe11GetTaskTypeEv:near
 extern CTaskComplexSunbathe__m18:near
 extern CTaskComplexSunbathe__m20:near
 extern CTaskComplexSunbathe__m24:near
@@ -376,14 +376,14 @@ extern CTaskComplexTrackEntity__m20:near
 extern CTaskComplexTrackEntity__m24:near
 extern CTaskComplexTrackEntity__m28:near
 extern CTaskComplexTrackEntity__scalar_dtor:near
-extern CTaskComplexUseEffectRunning__clone:near
-extern CTaskComplexUseEffectRunning__getId:near
+extern _ZNK28CTaskComplexUseEffectRunning5CloneEv:near
+extern _ZNK28CTaskComplexUseEffectRunning11GetTaskTypeEv:near
 extern CTaskComplexUseEffectRunning__m18:near
 extern CTaskComplexUseEffectRunning__m20:near
 extern CTaskComplexUseEffectRunning__m28:near
 extern CTaskComplexUseEffectRunning__scalar_destructor:near
-extern CTaskComplexUseEffect__clone:near
-extern CTaskComplexUseEffect__getId:near
+extern _ZNK21CTaskComplexUseEffect5CloneEv:near
+extern _ZNK21CTaskComplexUseEffect11GetTaskTypeEv:near
 extern CTaskComplexUseEffect__m24:near
 extern CTaskComplexUseEffect__scalar_dtor:near
 extern CTaskComplexUseMobilePhone__clone:near
@@ -405,20 +405,20 @@ extern CTaskComplexUseScriptedBrain__m20:near
 extern CTaskComplexUseScriptedBrain__m24:near
 extern CTaskComplexUseScriptedBrain__m28:near
 extern CTaskComplexUseScriptedBrain__scalar_destructor:near
-extern CTaskComplexWaitAtAttractor__clone:near
-extern CTaskComplexWaitAtAttractor__getId:near
+extern _ZNK27CTaskComplexWaitAtAttractor5CloneEv:near
+extern _ZNK27CTaskComplexWaitAtAttractor11GetTaskTypeEv:near
 extern CTaskComplexWaitAtAttractor__m20:near
 extern CTaskComplexWaitAtAttractor__m24:near
 extern CTaskComplexWaitAtAttractor__m28:near
 extern CTaskComplexWaitAtAttractor__scalar_dtor:near
-extern CTaskComplexWaitForBus__clone:near
-extern CTaskComplexWaitForBus__getId:near
+extern _ZNK22CTaskComplexWaitForBus5CloneEv:near
+extern _ZNK22CTaskComplexWaitForBus11GetTaskTypeEv:near
 extern CTaskComplexWaitForBus__m20:near
 extern CTaskComplexWaitForBus__m24:near
 extern CTaskComplexWaitForBus__m28:near
 extern CTaskComplexWaitForBus__scalar_dtor:near
-extern CTaskComplexWaitForDryWeather__clone:near
-extern CTaskComplexWaitForDryWeather__getId:near
+extern _ZNK29CTaskComplexWaitForDryWeather5CloneEv:near
+extern _ZNK29CTaskComplexWaitForDryWeather11GetTaskTypeEv:near
 extern CTaskComplexWaitForDryWeather__m20:near
 extern CTaskComplexWaitForDryWeather__m24:near
 extern CTaskComplexWaitForDryWeather__m28:near
@@ -639,8 +639,8 @@ extern CTaskSimpleTriggerLookAt__getId:near
 extern CTaskSimpleTriggerLookAt__m18:near
 extern CTaskSimpleTriggerLookAt__m1C:near
 extern CTaskSimpleTriggerLookAt__scalar_dtor:near
-extern CTaskSimpleWaitForBus__clone:near
-extern CTaskSimpleWaitForBus__getId:near
+extern _ZNK21CTaskSimpleWaitForBus5CloneEv:near
+extern _ZNK21CTaskSimpleWaitForBus11GetTaskTypeEv:near
 extern CTaskSimpleWaitForBus__m18:near
 extern CTaskSimpleWaitForBus__m1C:near
 extern CTaskSimpleWaitForBus__scalar_dtor:near
@@ -8061,10 +8061,10 @@ aBeach:
 db 062h,065h,061h,063h,068h,00h,00h,00h
 __vt__CTaskComplexSunbathe:
 dd offset CTaskComplexSunbathe__scalar_destructor
-dd offset CTaskComplexSunbathe__clone
+dd offset _ZNK20CTaskComplexSunbathe5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexSunbathe__getId
+dd offset _ZNK20CTaskComplexSunbathe11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexSunbathe__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -8073,10 +8073,10 @@ dd offset CTaskComplexSunbathe__m24
 dd offset CTaskComplexSunbathe__m28
 __vt__CTaskComplexUseEffect:
 dd offset CTaskComplexUseEffect__scalar_dtor
-dd offset CTaskComplexUseEffect__clone
+dd offset _ZNK21CTaskComplexUseEffect5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexUseEffect__getId
+dd offset _ZNK21CTaskComplexUseEffect11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexUseEffectRunning__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -8087,10 +8087,10 @@ unk_86e104:
 db 00h,00h,010h,040h
 __vt__CTaskComplexWaitAtAttractor:
 dd offset CTaskComplexWaitAtAttractor__scalar_dtor
-dd offset CTaskComplexWaitAtAttractor__clone
+dd offset _ZNK27CTaskComplexWaitAtAttractor5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexWaitAtAttractor__getId
+dd offset _ZNK27CTaskComplexWaitAtAttractor11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -8111,10 +8111,10 @@ dd offset _ZN24CTaskComplexUseAttractor18CreateFirstSubTaskEP4CPed
 dd offset _ZN24CTaskComplexUseAttractor14ControlSubTaskEP4CPed
 __vt__CTaskComplexWaitForDryWeather:
 dd offset CTaskComplexWaitForDryWeather__scalar_dtor
-dd offset CTaskComplexWaitForDryWeather__clone
+dd offset _ZNK29CTaskComplexWaitForDryWeather5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexWaitForDryWeather__getId
+dd offset _ZNK29CTaskComplexWaitForDryWeather11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -8123,10 +8123,10 @@ dd offset CTaskComplexWaitForDryWeather__m24
 dd offset CTaskComplexWaitForDryWeather__m28
 __vt__CTaskComplexWaitForBus:
 dd offset CTaskComplexWaitForBus__scalar_dtor
-dd offset CTaskComplexWaitForBus__clone
+dd offset _ZNK22CTaskComplexWaitForBus5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexWaitForBus__getId
+dd offset _ZNK22CTaskComplexWaitForBus11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -8135,10 +8135,10 @@ dd offset CTaskComplexWaitForBus__m24
 dd offset CTaskComplexWaitForBus__m28
 __vt__CTaskSimpleWaitForBus:
 dd offset CTaskSimpleWaitForBus__scalar_dtor
-dd offset CTaskSimpleWaitForBus__clone
+dd offset _ZNK21CTaskSimpleWaitForBus5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleWaitForBus__getId
+dd offset _ZNK21CTaskSimpleWaitForBus11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleWaitForBus__m18
 dd offset CTaskSimpleWaitForBus__m1C
@@ -8398,10 +8398,10 @@ dd offset CTaskComplexUseScriptedBrain__m24
 dd offset CTaskComplexUseScriptedBrain__m28
 __vt__CTaskComplexUseEffectRunning:
 dd offset CTaskComplexUseEffectRunning__scalar_destructor
-dd offset CTaskComplexUseEffectRunning__clone
+dd offset _ZNK28CTaskComplexUseEffectRunning5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexUseEffectRunning__getId
+dd offset _ZNK28CTaskComplexUseEffectRunning11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexUseEffectRunning__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask

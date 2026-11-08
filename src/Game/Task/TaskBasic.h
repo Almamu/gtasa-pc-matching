@@ -13,7 +13,10 @@
 
 class CEntity;
 class CEvent;
+class C2dEffect;
+class CObject;
 class CPed;
+class CPedAttractor;
 class CTask;
 class CVehicle;
 class IKChain_c;
@@ -510,11 +513,170 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
+class CTaskComplexSunbathe : public CTaskComplex
+{
+    bool m_bStartStanding;  // 0xc
+    bool m_bBathing;  // 0xd
+    bool m_bBeachAnimsReferenced;  // 0xe
+    bool m_bSunbatheAnimsReferenced;  // 0xf
+    bool m_bAborted;  // 0x10
+    CTaskTimer m_BathingTimer;  // 0x14
+public:
+    enum eSunbatherType
+    {
+        SUNBATHER_MALE_1,
+        SUNBATHER_MALE_2,
+        SUNBATHER_FEMALE_1,
+        SUNBATHER_FEMALE_2,
+        SUNBATHER_FEMALE_3,
+    };
+private:
+    CTaskComplexSunbathe::eSunbatherType m_SunbatherType;  // 0x20
+    CAnimBlock *m_pBeachAnimBlock;  // 0x24
+    CAnimBlock *m_pSunbatheAnimBlock;  // 0x28
+    int32 m_BeachAnimBlockIndex;  // 0x2c
+    int32 m_SunbatheAnimBlockIndex;  // 0x30
+    CObject *m_pTowel;  // 0x34
+public:
+    CTaskComplexSunbathe(CObject *, const bool);
+    virtual ~CTaskComplexSunbathe();
+    virtual CTask *Clone() const { return new CTaskComplexSunbathe(m_pTowel, m_bStartStanding); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_SUNBATHE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    static bool CanSunbathe();
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+    bool ShouldLoadSunbatheAnims();
+};
+
+class CTaskComplexUseEffect : public CTaskComplex
+{
+protected:
+    C2dEffect *m_pEffect;
+    CEntity *m_pEntity;
+    CPedAttractor *m_pAttractor;
+    CPed *m_pPed;
+    int m_iMoveState;
+    bool m_bAbort;
+public:
+    CTaskComplexUseEffect(C2dEffect *pEffect, CEntity *pEntity);
+    virtual ~CTaskComplexUseEffect();
+    virtual CTask *Clone() const { return new CTaskComplexUseEffect(m_pEffect, m_pEntity); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_EFFECT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexUseEffectRunning : public CTaskComplexUseEffect
+{
+public:
+    CTaskComplexUseEffectRunning(C2dEffect *pEffect, CEntity *pEntity)
+        : CTaskComplexUseEffect(pEffect, pEntity)
+    {
+        m_iMoveState = 6;  // PEDMOVE_RUN
+    }
+    virtual ~CTaskComplexUseEffectRunning() {}
+    virtual CTask *Clone() const { return new CTaskComplexUseEffectRunning(m_pEffect, m_pEntity); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_EFFECT_RUNNING; }
+};
+
+class CTaskComplexUseEffectSprinting : public CTaskComplexUseEffect
+{
+public:
+    CTaskComplexUseEffectSprinting(C2dEffect *pEffect, CEntity *pEntity)
+        : CTaskComplexUseEffect(pEffect, pEntity)
+    {
+        m_iMoveState = 7;  // PEDMOVE_SPRINT
+    }
+    virtual ~CTaskComplexUseEffectSprinting() {}
+    virtual CTask *Clone() const { return new CTaskComplexUseEffectSprinting(m_pEffect, m_pEntity); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_EFFECT_SPRINTING; }
+};
+
+class CTaskComplexWaitForDryWeather : public CTaskComplex
+{
+public:
+    CTaskComplexWaitForDryWeather();
+    virtual ~CTaskComplexWaitForDryWeather();
+    virtual CTask *Clone() const { return new CTaskComplexWaitForDryWeather(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WAIT_FOR_DRY_WEATHER; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexWaitForBus : public CTaskComplex
+{
+    CVehicle *m_pBus;
+public:
+    CTaskComplexWaitForBus();
+    virtual ~CTaskComplexWaitForBus();
+    virtual CTask *Clone() const { return new CTaskComplexWaitForBus(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WAIT_FOR_BUS; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskSimpleWaitForBus : public CTaskSimple
+{
+public:
+    static const float ms_fBoardBusThresholdSpeed;
+private:
+    CVehicle *m_pBus;
+public:
+    CTaskSimpleWaitForBus();
+    virtual ~CTaskSimpleWaitForBus();
+    virtual CTask *Clone() const { return new CTaskSimpleWaitForBus(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_WAIT_FOR_BUS; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+    CVehicle *GetBus() const { return m_pBus; }
+};
+
+// Partial: only its constructor is called yet
+// 0x10 bytes, as CTaskComplexUseAttractor::CreateFirstSubTask allocates it
+class CTaskComplexUseScriptedAttractor : public CTaskComplex
+{
+    const CPedAttractor *m_pPedAttractor;
+public:
+    CTaskComplexUseScriptedAttractor(const CPedAttractor *);
+    virtual ~CTaskComplexUseScriptedAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CScriptedBrainTaskStore
 {
 public:
+    static void Clear(CPed *pPed);
     static CTask *GetTask(const CPed *pPed);
     static CTask *SetTask(CPed *pPed, CTask *pTask);
+};
+
+// Partial: only its constructor is called yet
+// 0x1c bytes, as CTaskComplexUseAttractor::CreateFirstSubTask allocates it
+class CTaskComplexUseScriptedBrain : public CTaskComplex
+{
+    bool m_bIsAborting;
+    char m_name[8];
+    CTask *m_pTaskBeingPerformed;
+public:
+    CTaskComplexUseScriptedBrain(const char *);
+    virtual ~CTaskComplexUseScriptedBrain();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
 
 class CTaskSimpleIKChain : public CTaskSimple

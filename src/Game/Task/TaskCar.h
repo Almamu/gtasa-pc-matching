@@ -80,6 +80,7 @@ private:
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
 
+
 class CTaskSimpleCarDrive : public CTaskSimple
 {
 public:

@@ -20,7 +20,9 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
+#include "../Control/script.h"
 #include "../Control/trafficlights.h"
+#include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/localisation.h"
 #include "../Core/ModelIndices.h"
@@ -28,14 +30,21 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
+#include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedAttractor.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/population.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/2DEffect.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
 
 CTaskSimpleStandStill::CTaskSimpleStandStill(const int iDuration, const bool bForever, const bool bTillStopped,
@@ -1465,3 +1474,680 @@ CTask *CTaskComplexHitByGunResponse::ControlSubTask(CPed *pPed)
 {
     return m_pSubTask;
 }
+
+CTaskComplexSunbathe::CTaskComplexSunbathe(CObject *pTowel, const bool bStartStanding)
+    : m_bStartStanding(bStartStanding),
+      m_bBathing(false),
+      m_bBeachAnimsReferenced(false),
+      m_bSunbatheAnimsReferenced(false),
+      m_bAborted(false),
+      m_BathingTimer(),
+      m_pTowel(pTowel)
+{
+    if (m_pTowel)
+    {
+        m_pTowel->RegisterReference((CEntity **)&m_pTowel);
+        m_pTowel->ObjectCreatedBy = GAME_OBJECT;
+    }
+    m_pBeachAnimBlock = CAnimManager::GetAnimationBlock("beach");
+    m_BeachAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("beach");
+    m_pSunbatheAnimBlock = CAnimManager::GetAnimationBlock("sunbathe");
+    m_SunbatheAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("sunbathe");
+}
+
+CTaskComplexSunbathe::~CTaskComplexSunbathe()
+{
+    if (m_pTowel)
+    {
+        m_pTowel->CleanUpOldReference((CEntity **)&m_pTowel);
+        m_pTowel->ObjectCreatedBy = TEMP_OBJECT;
+    }
+    if (m_bBeachAnimsReferenced)
+    {
+        CAnimManager::RemoveAnimBlockRef(m_BeachAnimBlockIndex);
+        m_bBeachAnimsReferenced = false;
+    }
+    if (m_bSunbatheAnimsReferenced)
+    {
+        CAnimManager::RemoveAnimBlockRef(m_SunbatheAnimBlockIndex);
+        m_bSunbatheAnimsReferenced = false;
+    }
+}
+
+bool CTaskComplexSunbathe::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (pEvent && (pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
+                   pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER))
+        return false;
+    if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
+    {
+        m_bAborted = true;
+        return true;
+    }
+    return false;
+}
+
+bool CTaskComplexSunbathe::CanSunbathe()
+{
+    // one expression: the original returns it in eax with a single `xor eax, eax`, as IsExtraSunny's copy does
+    return CClock::GetGameClockHours() >= 10 && CClock::GetGameClockHours() < 18 &&
+           (IsSunny(CWeather::NewWeatherType) || IsExtraSunny(CWeather::NewWeatherType));
+}
+
+bool CTaskComplexSunbathe::ShouldLoadSunbatheAnims()
+{
+    CVehicle *pVehicle = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->m_nPedFlags.bInVehicle && pVehicle &&
+        pVehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
+        return false;
+    return true;
+}
+
+CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffect *pEffect, CEntity *pEntity)
+    : m_pEffect(pEffect),
+      m_pEntity(pEntity),
+      m_pAttractor(NULL),
+      m_pPed(NULL),
+      m_iMoveState(PEDMOVE_WALK),
+      m_bAbort(false)
+{
+    if (m_pEntity)
+        m_pEntity->RegisterReference(&m_pEntity);
+}
+
+CTaskComplexUseEffect::~CTaskComplexUseEffect()
+{
+    if (m_pPed && m_pAttractor)
+        GetPedAttractorManager()->DeRegisterPed(m_pPed, m_pAttractor);
+    if (m_pEntity)
+        m_pEntity->CleanUpOldReference(&m_pEntity);
+}
+
+bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (m_pSubTask->MakeAbortable(pPed, iPriority, pEvent))
+    {
+        GetPedAttractorManager()->DeRegisterPed(pPed, m_pAttractor);
+        m_pAttractor = NULL;
+        m_pPed = NULL;
+        if (pEvent && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR)
+        {
+            CTaskComplexGoToAttractor *pTaskGoto = (CTaskComplexGoToAttractor *)m_pSubTask;
+            const CVector &vAttractPos = pTaskGoto->GetAttractPos();
+            const int eventType = pEvent->GetEventType();
+            if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
+                eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(pPed->GetPosition(), vAttractPos);
+                vDiff.z = 0.0f;
+                // FAKEMATCH (#1008): Android's `vDiff.MagnitudeSqr()`, inlined, sums the squares y first; the original
+                // loads x first, which only the terms written out in this order give
+                float f2 = vDiff.y * vDiff.y + vDiff.x * vDiff.x;
+                if (f2 < 1.5f * 1.5f)
+                {
+                    CEventPedCollisionWithPed *pEventCollision = (CEventPedCollisionWithPed *)pEvent;
+                    CPed *pCollisionPed = pEventCollision->GetOtherPed();
+                    if (pCollisionPed)
+                    {
+                        vDiff.FromSubtract(pCollisionPed->GetPosition(), vAttractPos);
+                        vDiff.z = 0.0f;
+                        f2 = vDiff.MagnitudeSqr();
+                        if (f2 < 1.5f * 1.5f)
+                        {
+                            if (pCollisionPed->GetMoveState() == PEDMOVE_STILL)
+                                m_bAbort = true;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+CTask *CTaskComplexUseEffect::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pAttractor && GetPedAttractorManager()->GetRelevantAttractor(pPed, m_pEffect, m_pEntity) == m_pAttractor)
+        return m_pAttractor->GetTaskForPed(pPed);
+    return NULL;
+}
+
+CTask *CTaskComplexUseEffect::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_pPed)
+        m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+    m_pPed = pPed;
+    if (pPed)
+        pPed->RegisterReference((CEntity **)&m_pPed);
+    if (m_bAbort)
+    {
+        m_pAttractor = NULL;
+    }
+    else if (m_pEntity || CScripted2dEffects::GetIndex(m_pEffect) >= 0)
+    {
+        if (m_pEntity)
+        {
+            m_pAttractor = GetPedAttractorManager()->RegisterPedWithAttractor(pPed, m_pEffect, m_pEntity, m_iMoveState);
+        }
+        else
+        {
+            m_pAttractor = GetPedAttractorManager()->RegisterPedWithAttractor(pPed, m_pEffect, NULL, m_iMoveState);
+        }
+    }
+    else
+    {
+        m_pAttractor = NULL;
+    }
+    if (m_pAttractor)
+        return m_pAttractor->GetTaskForPed(pPed);
+    return new CTaskSimpleNone();
+}
+
+CTask *CTaskComplexUseEffect::ControlSubTask(CPed *pPed)
+{
+    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted(-1)->GetWantedLevel() &&
+        FindPlayerWanted(-1)->CanCopJoinPursuit((CCopPed *)pPed) &&
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    {
+        GetPedAttractorManager()->DeRegisterPed(pPed, m_pAttractor);
+        return NULL;
+    }
+    if (m_pAttractor)
+        return m_pAttractor->GetTaskForPed(pPed);
+    return CreateFirstSubTask(pPed);
+}
+
+CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor *pAttractor, const int iSlot)
+    : m_pAttractor(pAttractor),
+      m_iSlot(iSlot)
+{
+}
+
+int CTaskComplexWaitAtAttractor::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_WAIT_AT_ATTRACTOR;
+}
+
+CTaskComplexWaitAtAttractor::~CTaskComplexWaitAtAttractor()
+{
+}
+
+CTask *CTaskComplexWaitAtAttractor::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexWaitAtAttractor::CreateFirstSubTask(CPed *pPed)
+{
+    return new CTaskSimpleStandStill(10000, false, false, 8.0f);
+}
+
+CTask *CTaskComplexWaitAtAttractor::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor *pAttractor)
+    : m_pAttractor(pAttractor)
+{
+}
+
+int CTaskComplexUseAttractor::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR;
+}
+
+CTaskComplexUseAttractor::~CTaskComplexUseAttractor()
+{
+}
+
+CTask *CTaskComplexUseAttractor::CreateNextSubTask(CPed *pPed)
+{
+    switch (m_pAttractor->GetType())
+    {
+    case 0:  // QT_ATM
+    {
+        // a withdrawal: 20 to 1000, in twenties
+        const int iRandom = CGeneral::GetRandomNumberInRange(0, 50);
+        const int iMoney = iRandom * 20 + 20;
+        pPed->m_MoneyCarried += iMoney;
+        break;
+    }
+    case 3:  // QT_PIZZA
+        // pays for the pizza
+        if (pPed->m_MoneyCarried > 10)
+            pPed->m_MoneyCarried -= 10;
+        else
+            pPed->m_MoneyCarried = 0;
+        break;
+    }
+    GetPedAttractorManager()->BroadcastDeparture(pPed, m_pAttractor);
+    return NULL;
+}
+
+CTask *CTaskComplexUseAttractor::ControlSubTask(CPed *pPed)
+{
+    if (m_pAttractor && m_pAttractor->GetEntity() && m_pAttractor->GetEntity()->GetType() == ENTITY_TYPE_OBJECT &&
+        ((CObject *)m_pAttractor->GetEntity())->m_nObjectFlags.bHasBeenShattered)
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+    return m_pSubTask;
+}
+
+CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather()
+{
+}
+
+CTaskComplexWaitForDryWeather::~CTaskComplexWaitForDryWeather()
+{
+}
+
+CTask *CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed *pPed)
+{
+    if (!CWeather::IsRaining())
+        return NULL;
+    return CreateFirstSubTask(pPed);
+}
+
+CTask *CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed *pPed)
+{
+    return new CTaskSimpleStandStill(1000, false, false, 8.0f);
+}
+
+CTask *CTaskComplexWaitForDryWeather::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexWaitForBus::CTaskComplexWaitForBus()
+    : m_pBus(NULL)
+{
+}
+
+CTaskComplexWaitForBus::~CTaskComplexWaitForBus()
+{
+}
+
+#ifdef NONMATCHING
+// Everything matches but the end. The original returns the new CTaskComplexEnterCarAsPassenger straight from its
+// case, with a failed `new` sharing the second case's `xor eax, eax` and epilogue, while the end still returns
+// pNextSubTask from edi, zeroed before the GetTaskType call (as in CTaskComplexDie::CreateNextSubTask). Here the
+// first case goes through `mov edi, eax` to the shared return. Returning in the cases lets cl fold pNextSubTask to 0
+// and drop edi; Android's `break` in the second case, `return pNextSubTask` in the first, an `if (pNextSubTask)
+// return` after the `new` and a `default` returning it were tried too. The bus fare's test is `(pPlayerPed &&
+// IsPassenger) || IsDriver`: the original calls IsDriver when there is no player ped.
+CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_WAIT_FOR_BUS:
+    {
+        CTaskSimpleWaitForBus *pTaskSimpleWaitForBus = (CTaskSimpleWaitForBus *)m_pSubTask;
+        m_pBus = pTaskSimpleWaitForBus->GetBus();
+        pNextSubTask = new CTaskComplexEnterCarAsPassenger(m_pBus, 0, false);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+    {
+        // on the bus: the ped rides off with it, paying the player if the player is on board
+        pPed->m_nPedFlags.bDontDragMeOutCar = true;
+        pPed->m_nFlags.bRemoveFromWorld = true;
+        CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+        if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
+            pPlayerPed->CollectBusFare();
+        return NULL;
+    }
+    }
+    return pNextSubTask;
+}
+#endif
+
+CTask *CTaskComplexWaitForBus::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+const float CTaskSimpleWaitForBus::ms_fBoardBusThresholdSpeed = 0.005f;
+
+CTaskSimpleWaitForBus::CTaskSimpleWaitForBus()
+    : m_pBus(NULL)
+{
+}
+
+CTaskSimpleWaitForBus::~CTaskSimpleWaitForBus()
+{
+}
+
+bool CTaskSimpleWaitForBus::ProcessPed(CPed *pPed)
+{
+    CEntity **pVehicles = pPed->GetPedIntelligence()->GetNearbyVehicles();
+    const int N = 16;
+    int i = 0;
+    for (i = 0; i < N; i++)
+    {
+        CEntity *p = pVehicles[i];
+        if (p)
+        {
+            CVehicle *pVehicle = (CVehicle *)p;
+            if (pVehicle->m_nVehicleFlags.bIsBus)
+            {
+                // a bus that has (nearly) stopped, with a seat free
+                CVehicle *pBus = pVehicle;
+                if (pBus->m_vecMoveSpeed.MagnitudeSqr() < ms_fBoardBusThresholdSpeed * ms_fBoardBusThresholdSpeed &&
+                    pBus->m_nNumPassengers < pBus->m_nMaxPassengers - 1)
+                {
+                    m_pBus = pBus;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+CTask *CTaskComplexUseAttractor::Clone() const
+{
+    return new CTaskComplexUseAttractor(m_pAttractor);
+}
+
+CTask *CTaskComplexWaitAtAttractor::Clone() const
+{
+    return new CTaskComplexWaitAtAttractor(m_pAttractor, m_iSlot);
+}
+
+CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    AnimationId animId;
+
+    if (m_pSubTask && m_pSubTask->GetTaskType() == iSubTaskType)
+        return m_pSubTask;
+
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        if ((!m_pSunbatheAnimBlock->m_loaded && ShouldLoadSunbatheAnims()) || !m_pBeachAnimBlock->m_loaded)
+            pSubTask = new CTaskSimplePause(10000);
+        else
+            pSubTask = new CTaskSimplePause(CGeneral::GetRandomNumberInRange(1000, 5000));
+        break;
+    case CTaskTypes::TASK_SIMPLE_START_SUNBATHING:
+        animId = (AnimationId)(ANIM_SUNBATHE_DOWN_MALE_1 + m_SunbatherType);
+        pSubTask = new CTaskSimpleRunAnim(ANIM_SUNBATHE_PED, animId, 4.0f, CTaskTypes::TASK_SIMPLE_START_SUNBATHING,
+                                          "start sunbathing", true);
+        break;
+    case CTaskTypes::TASK_SIMPLE_SUNBATHE:
+    {
+        animId = (AnimationId)(ANIM_BEACH_LIE_MALE_1 + m_SunbatherType);
+        int32 sunbatheTime;
+        if (m_pSunbatheAnimBlock->m_loaded &&
+            (m_SunbatherType == SUNBATHER_MALE_1 || m_SunbatherType == SUNBATHER_FEMALE_1))
+            sunbatheTime = CGeneral::GetRandomNumberInRange(3000, MIN(12000, m_BathingTimer.GetTimeLeft() + 1000));
+        else
+            sunbatheTime = m_BathingTimer.GetTimeLeft() + 1000;
+        pSubTask = new CTaskSimpleRunTimedAnim(ANIM_BEACH_PED, animId, 4.0f, -4.0f, sunbatheTime,
+                                               CTaskTypes::TASK_SIMPLE_SUNBATHE, "sunbathe", true);
+        break;
+    }
+    case CTaskTypes::TASK_SIMPLE_IDLE_SUNBATHING:
+        if (m_SunbatherType == SUNBATHER_MALE_1)
+            animId = (AnimationId)(ANIM_SUNBATHE_IDLEA_MALE_1 + CGeneral::GetRandomNumberInRange(0, 3));
+        else if (m_SunbatherType == SUNBATHER_FEMALE_1)
+            animId = (AnimationId)(ANIM_SUNBATHE_IDLEA_FEMALE_1 + CGeneral::GetRandomNumberInRange(0, 3));
+        pSubTask = new CTaskSimpleRunAnim(ANIM_SUNBATHE_PED, animId, 4.0f, CTaskTypes::TASK_SIMPLE_IDLE_SUNBATHING,
+                                          "idle sunbathing", true);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STOP_SUNBATHING:
+        animId = (AnimationId)(ANIM_SUNBATHE_UP_MALE_1 + m_SunbatherType);
+        pSubTask = new CTaskSimpleRunAnim(ANIM_SUNBATHE_PED, animId, 4.0f, CTaskTypes::TASK_SIMPLE_STOP_SUNBATHING,
+                                          "stop sunbathing", false);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+
+    return pSubTask;
+}
+
+#ifdef NONMATCHING
+// Matches but for CTaskTimer::Stop's inlined copy: the original computes now - start and subtracts it from
+// m_iDuration (`sub eax, edx / sub ecx, eax`), where cl turns every form tried into m_iDuration + (start - now)
+// (`sub eax, [now] / add ecx, eax`): locals for the start and the duration, unsigned arithmetic, `-=` and
+// GetTimeLeft. CTaskComplexGoToPointAndStandStillTimed (#52) has the same difference.
+CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
+{
+    if (m_bAborted)
+        return NULL;
+
+    if (!m_bBeachAnimsReferenced)
+    {
+        if (m_pBeachAnimBlock->m_loaded)
+        {
+            CAnimManager::AddAnimBlockRef(m_BeachAnimBlockIndex);
+            m_bBeachAnimsReferenced = true;
+        }
+        else
+        {
+            CStreaming::RequestAnimations(m_BeachAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+        }
+    }
+    if (!m_bSunbatheAnimsReferenced && ShouldLoadSunbatheAnims())
+    {
+        if (m_pSunbatheAnimBlock->m_loaded)
+        {
+            CAnimManager::AddAnimBlockRef(m_SunbatheAnimBlockIndex);
+            m_bSunbatheAnimsReferenced = true;
+        }
+        else
+        {
+            CStreaming::RequestAnimations(m_SunbatheAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+        }
+    }
+    if (m_bBathing)
+    {
+        pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+        pPed->m_nPedFlags.bFallenDown = true;
+    }
+    if (!CanSunbathe())
+    {
+        m_BathingTimer.Stop();
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SUNBATHE)
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+    }
+    return m_pSubTask;
+}
+#endif
+
+CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
+{
+    g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
+
+    CTask *pFirstSubTask = NULL;
+    int32 timeToDo;
+
+    switch (m_pAttractor->GetType())
+    {
+    case 0:  // QT_ATM
+        pFirstSubTask = new CTaskSimpleUseAtm();
+        break;
+    case 1:  // QT_SEAT
+    case 9:  // QT_STEP
+    {
+        int32 timeToSit;
+        if (CGeneral::GetRandomNumberInRange(0, 100) > 40)
+            timeToSit = 9999999;
+        else
+            timeToSit = CGeneral::GetRandomNumberInRange(15000, 60000);
+        pFirstSubTask = new CTaskComplexSitDownThenIdleThenStandUp(timeToSit, m_pAttractor->GetType() == 9,
+                                                                   pPed->m_nPedFlags.bUseAttractorInstantly);
+        break;
+    }
+    case 2:  // QT_BUS_STOP
+        pFirstSubTask = new CTaskComplexWaitForBus();
+        break;
+    case 3:  // QT_PIZZA
+        timeToDo = CGeneral::GetRandomNumberInRange(6000, 12000);
+        pFirstSubTask = new CTaskSimpleStandStill(timeToDo, false, false, 8.0f);
+        break;
+    case 4:  // QT_SHELTER
+        pFirstSubTask = new CTaskComplexWaitForDryWeather();
+        break;
+    case 5:  // QT_TRIGGER_SCRIPT
+        if (!pPed->m_nPedFlags.bHasAScriptBrain)
+        {
+            if (CTheScripts::ScriptsForBrains.HasAttractorScriptBrainWithThisNameLoaded(
+                    m_pAttractor->GetScriptName()) &&
+                m_pAttractor->GetEntity())
+            {
+                if (!m_pAttractor->GetEntity()->GetIsTypeObject() ||
+                    ((CObject *)m_pAttractor->GetEntity())->m_nObjectFlags.bEnableDisabledAttractors)
+                    CTheScripts::ScriptsForBrains.StartAttractorScriptBrainWithThisName(
+                        m_pAttractor->GetScriptName(), pPed, pPed->m_nPedFlags.bUseAttractorInstantly);
+                CScriptedBrainTaskStore::Clear(pPed);
+                pFirstSubTask = new CTaskComplexUseScriptedBrain(m_pAttractor->GetScriptName());
+            }
+        }
+        break;
+    case 6:  // QT_LOOK_AT
+        timeToDo = CGeneral::GetRandomNumberInRange(3000, 6000);
+        pFirstSubTask = new CTaskSimpleStandStill(timeToDo, false, false, 8.0f);
+        break;
+    case 7:  // QT_SCRIPTED
+        pFirstSubTask = new CTaskComplexUseScriptedAttractor(m_pAttractor);
+        break;
+    case 8:  // QT_PARK
+        pFirstSubTask = new CTaskComplexSunbathe(NULL, true);
+        break;
+    }
+
+    if (!pFirstSubTask)
+        GetPedAttractorManager()->BroadcastDeparture(pPed, m_pAttractor);
+
+    pPed->m_nPedFlags.bUseAttractorInstantly = false;
+
+    return pFirstSubTask;
+}
+
+CTask *CTaskComplexWaitForBus::CreateFirstSubTask(CPed *pPed)
+{
+    return new CTaskSimpleWaitForBus();
+}
+
+CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
+{
+    if (pPed->m_nPedType == PEDTYPE_PROSTITUTE || pPed->m_nPedType == PEDTYPE_CIVFEMALE)
+    {
+        g_InterestingEvents.Add(CInterestingEvents::EPedSunbathing, pPed);
+    }
+
+    CTask *pNextSubTask = NULL;
+
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        if (m_bBathing)
+        {
+            if (ShouldLoadSunbatheAnims() && m_pSunbatheAnimBlock->m_loaded)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STOP_SUNBATHING, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        else
+        {
+            if (m_pSunbatheAnimBlock->m_loaded && m_pBeachAnimBlock->m_loaded)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_START_SUNBATHING, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        break;
+    case CTaskTypes::TASK_SIMPLE_START_SUNBATHING:
+        if (m_pBeachAnimBlock->m_loaded)
+        {
+            m_BathingTimer.Set(CTimer::GetTimeInMilliseconds(), CGeneral::GetRandomNumberInRange(20000, 100000));
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
+            m_bBathing = true;
+        }
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_SUNBATHE:
+        if (m_pSunbatheAnimBlock->m_loaded)
+        {
+            if (CanSunbathe() && !m_BathingTimer.IsOutOfTime() &&
+                (m_SunbatherType == SUNBATHER_MALE_1 || m_SunbatherType == SUNBATHER_FEMALE_1))
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_IDLE_SUNBATHING, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STOP_SUNBATHING, pPed);
+        }
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_IDLE_SUNBATHING:
+        if (m_pBeachAnimBlock->m_loaded)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STOP_SUNBATHING:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        m_bBathing = false;
+        break;
+    }
+
+    return pNextSubTask;
+}
+
+#ifdef NONMATCHING
+// Register allocation only (1 byte short): the original keeps GetRandomTrueFalse's result in eax and the anim
+// blocks' pointers in ecx and eax, their indexes in edx and ecx, where cl here uses ecx, then edx and ecx, eax and
+// edx (an `add eax, imm32` one byte shorter). Tried: no local for the unused rand, `m_nPedType` and `m_nModelIndex`
+// directly, GetRandomTrueFalse as a ternary or written out, RequestModel for RequestAnimations, a const flag.
+CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
+{
+    int32 rand = CGeneral::GetRandomNumber();
+
+    if (pPed->GetPedType() == PEDTYPE_CIVFEMALE)
+        m_SunbatherType = (eSunbatherType)(SUNBATHER_FEMALE_1 + CGeneral::GetRandomNumberInRange(0, 3));
+    else if (CPopulation::IsSunbather(pPed->GetModelIndex()))
+        m_SunbatherType = (eSunbatherType)CGeneral::GetRandomTrueFalse();
+    else
+        m_SunbatherType = SUNBATHER_MALE_2;
+
+    if (!m_pBeachAnimBlock->m_loaded)
+        CStreaming::RequestAnimations(m_BeachAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+
+    if (!m_pSunbatheAnimBlock->m_loaded)
+        CStreaming::RequestAnimations(m_SunbatheAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+
+    m_bBathing = false;
+
+    bool bShouldLoadSunbatheAnims = ShouldLoadSunbatheAnims();
+
+    if (m_bStartStanding && bShouldLoadSunbatheAnims)
+    {
+        if (!m_pTowel && m_pSunbatheAnimBlock->m_loaded)
+        {
+            return CreateSubTask(CTaskTypes::TASK_SIMPLE_START_SUNBATHING, pPed);
+        }
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+    }
+
+    if (!bShouldLoadSunbatheAnims && !m_pBeachAnimBlock->m_loaded)
+        return NULL;
+
+    if (!m_pBeachAnimBlock->m_loaded)
+    {
+        if (!bShouldLoadSunbatheAnims)
+            return NULL;
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+    }
+
+    m_BathingTimer.Set(CTimer::GetTimeInMilliseconds(), CGeneral::GetRandomNumberInRange(20000, 100000));
+    m_bBathing = true;
+
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
+}
+#endif

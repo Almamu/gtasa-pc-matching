@@ -306,3 +306,10 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
 };
+
+// Inline in Android, where CTaskComplexUseAttractor::CreateFirstSubTask inlines it: PC calls it
+class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleUseAtm();
+};
