@@ -49,6 +49,7 @@ public:
         FUNHOUSE_CHEAT = 70,
         ADRENALINE_CHEAT = 71,
         DRIVEBY_CHEAT = 73,
+        WASTELAND_CHEAT = 74,
         COUNTRYSIDEINVASION_CHEAT = 75,
         NUM_CHEATS = 92,
         RECRUITME_CHEAT = 76,

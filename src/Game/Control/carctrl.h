@@ -12,13 +12,17 @@
 #define LANE_WIDTH 5.4f
 
 // A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
+#define CARRATING_NORMAL 0
+#define CARRATING_COPS 13
 #define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
 #define CARRATING_GANG10 23
+#define CARRATING_DEALERS 25
 
 class CAutomobile;
 class CEntity;
 class CHeli;
 class CPlane;
+class CPtrList;
 class CVehicle;
 
 class CCarCtrl
@@ -50,6 +54,9 @@ public:
     static Int32 FindSequenceElement(Int32 Index);
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
+    static int32 ChooseModel(int32 *CarRating);
+    static void SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                             float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
     static int32 ChooseBoatModel();
     static int32 ChoosePoliceCarModel(Bool bNoBikes);
     static int32 ChooseGangCarModel(int32 gang);

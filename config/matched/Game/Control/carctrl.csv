@@ -43,6 +43,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 424130,src/Game/Control/carctrl.cpp,?FindSpeedMultiplierWithSpeedFromNodes@CCarCtrl@@SAMC@Z,matching,48,90,,,,
 424160,src/Game/Control/carctrl.cpp,?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,nonmatching,48,90,,,,
 424190,src/Game/Control/carctrl.cpp,?GetIsFree@?$CPool@VCVehicle@@VCHeli@@@@QAE_NH@Z,matching,16,90,,,,
+424ce0,src/Game/Control/carctrl.cpp,?ChooseModel@CCarCtrl@@SAHPAH@Z,matching,672,90,,,,
+424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,1216,90,,,,
+425440,src/Game/Control/carctrl.cpp,?SlowCarDownForPedsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,1776,90,837430,32,cc,837430
 427fe0,src/Game/Control/carctrl.cpp,?FindMaxSteerAngle@CCarCtrl@@SAMPAVCVehicle@@@Z,matching,96,90,,,,
 428be0,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsHeadingForTarget@CCarCtrl@@SAXPAVCVehicle@@MMPAM11@Z,matching,512,90,,,,
 428de0,src/Game/Control/carctrl.cpp,?SteerAIBoatWithPhysicsAttackingPlayer@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,matching,688,90,,,,

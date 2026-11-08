@@ -1,18 +1,26 @@
 #include "carctrl.h"
+#include "cheat.h"
 #include "gamelogic.h"
 #include "gangwars.h"
+#include "garages.h"
 #include "roadblocks.h"
+#include "script.h"
+#include "trafficlights.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
+#include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
+#include "../Core/Debug.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pools.h"
+#include "../Core/Sector.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
+#include "../Event/Events.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
@@ -21,8 +29,10 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PopCycle.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
+#include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskGoTo.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
@@ -2772,3 +2782,388 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
     FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
 }
 #endif
+
+int32 CCarCtrl::ChooseModel(int32 *CarRating)
+{
+    Int32 MI, Tries;
+
+    Int32 Total = CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars + CPopCycle::m_NumCops_Cars +
+                  CPopCycle::m_NumOther_Cars;
+    if (Total <= 0)
+    {
+        return -1;
+    }
+
+    if (CCheat::IsCheatActive(CCheat::WASTELAND_CHEAT))
+    {
+        if (CGeneral::GetRandomNumberInRange(0, 100))
+        {
+            return -1;
+        }
+    }
+
+    float Random = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+
+    if (Random < CPopCycle::m_NumDealers_Cars / Total && !CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
+    {
+        // The dealers' cars
+        *CarRating = CARRATING_DEALERS;
+        MI = CPopulation::GetCarGroupCar(28, 0);
+        if (CStreaming::HasModelLoaded(MI))
+            return MI;
+        return -1;
+    }
+    else if (Random < (CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars) / Total ||
+             CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
+    {
+        // The gangs' cars
+        if (CPopulation::m_bDontCreateRandomGangMembers)
+        {
+            return -1;
+        }
+
+        Int32 TotalGangStrength = 0;
+        Int32 Gang = 0;
+        for (Int32 C = 0; C < 10; C++)
+        {
+            TotalGangStrength += CPopCycle::m_pCurrZoneInfo->aGangStrengths[C];
+        }
+        if (TotalGangStrength <= 0)
+        {
+            return -1;
+        }
+
+        Int32 RandomG = CGeneral::GetRandomNumberInRange(0, TotalGangStrength);
+        while (CPopCycle::m_pCurrZoneInfo->aGangStrengths[Gang] < RandomG)
+        {
+            RandomG -= CPopCycle::m_pCurrZoneInfo->aGangStrengths[Gang];
+            Gang++;
+        }
+
+        if (CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
+        {
+            Gang = CGeneral::GetRandomNumberInRange(0, 9);
+        }
+
+        *CarRating = Gang + CARRATING_GANG1;
+
+        if (CPopulation::PickGangCar(Gang) < 0)
+        {
+            return -1;
+        }
+
+        Tries = 0;
+        while (Tries < 10)
+        {
+            while (true)
+            {
+                Int32 R = CGeneral::GetRandomNumberInRange(0, 23);
+                if (!CPopulation::GetCarGroupCarIsEmpty(Gang + 18 /* POPCYCLE_TYPEGROUPS */, R))
+                {
+                    MI = CPopulation::GetCarGroupCar(Gang + 18 /* POPCYCLE_TYPEGROUPS */, R);
+                    if (CStreaming::HasModelLoaded(MI))
+                        return MI;
+                    break;
+                }
+            }
+            Tries++;
+        }
+    }
+    else if (Random < (CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars + CPopCycle::m_NumCops_Cars) / Total)
+    {
+        // The cops' cars
+        if (!CGangWars::GangWarFightingGoingOn() && !CPopulation::m_bDontCreateRandomCops)
+        {
+            *CarRating = CARRATING_COPS;
+            return ChoosePoliceCarModel(false);
+        }
+    }
+    else
+    {
+        *CarRating = CARRATING_NORMAL;
+
+        if (CTheScripts::ForceRandomCarModel != -1)
+        {
+            return CTheScripts::ForceRandomCarModel;
+        }
+
+        return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
+    }
+
+    return -1;
+}
+
+#ifdef NONMATCHING
+// One tail merge differs: the not-on-screen removal after IsThisVehicleInteresting keeps its copy of
+// CWorld::Remove/delete/return, and the stuck plane/heli test jumps back to it, where the original keeps the stuck
+// test's copy and jumps forward to it (the not-on-screen test is `je` to 425220); the status is then in al rather than
+// cl. Writing the status tests as an else-if chain fixed the same merge for the fade-out removal. Tried: returns in each
+// arm, the on-screen test inverted or nested, the distance test and the stuck tests as one condition.
+void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
+{
+    CVector Player, TempVec;
+    float VehicleBoxDeleteSize;
+    float DiffX, DiffY, Dist;
+
+    if (pVehicle->m_nNumGettingIn > 0)
+    {
+        return;
+    }
+
+    if (pVehicle->m_nVehicleFlags.bPartOfConvoy && pVehicle->AutoPilot.pTargetEntity)
+    {
+        return;
+    }
+
+    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
+        !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle))
+    {
+        if (pVehicle->m_nVehicleFlags.bFadeOut &&
+            CVisibilityPlugins::GetClumpAlpha((RpClump *)pVehicle->GetRwObject()) == 0)
+        {
+            CWorld::Remove(pVehicle);
+            delete pVehicle;
+            return;
+        }
+
+        Player = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+        DiffX = pVehicle->GetPosition().x - Player.x;
+        DiffY = pVehicle->GetPosition().y - Player.y;
+        Dist = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
+        if (pVehicle->GetIsOnScreen() || TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
+            TheCamera.Cams[TheCamera.ActiveCam].LookingRight || TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
+            TheCamera.GetLookDirection() == LOOKING_BEHIND || pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE ||
+            pVehicle->GetModelIndex() == 416 /* ambulance */ || pVehicle->GetModelIndex() == 407 /* fire truck */ ||
+            pVehicle->GetIsLawEnforcer() || pVehicle->m_nVehicleFlags.bIsCarParkVehicle ||
+            CTimer::GetTimeInMilliseconds() < pVehicle->DontUseSmallerRemovalRange ||
+            pVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange)
+        {
+            VehicleBoxDeleteSize = 170.0f * TheCamera.GenerationDistMultiplier;
+        }
+        else
+        {
+            VehicleBoxDeleteSize = 45.0f;
+        }
+
+        if (TheCamera.GetMatrix().GetForward().z < -0.9f)
+        {
+            VehicleBoxDeleteSize = 70.0f;
+        }
+
+        VehicleBoxDeleteSize = VehicleBoxDeleteSize * CMaths::Max(pVehicle->ExtendedRemovalRange, 170.0f) / 170.0f;
+
+        if (Dist > VehicleBoxDeleteSize &&
+            pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE)
+        {
+            TempVec = pVehicle->GetPosition();
+            if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+            {
+                if (IsThisVehicleInteresting(pVehicle))
+                {
+                    pVehicle->m_nNoOfStaticFrames = 10;
+                }
+                else if (pVehicle->GetIsOnScreen())
+                {
+                    pVehicle->m_nVehicleFlags.bFadeOut = true;
+                }
+                else
+                {
+                    CWorld::Remove(pVehicle);
+                    delete pVehicle;
+                }
+                return;
+            }
+        }
+
+        if (pVehicle->GetStatus() == STATUS_SIMPLE)
+        {
+            if (ABS(pVehicle->GetMatrix().GetUp().z) < 0.74f)
+            {
+                CWorld::Remove(pVehicle);
+                delete pVehicle;
+                return;
+            }
+        }
+        else if (pVehicle->GetStatus() == STATUS_PHYSICS || pVehicle->GetStatus() == STATUS_WRECKED)
+        {
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+            {
+                if (pVehicle->GetIsStuck())
+                {
+                    CWorld::Remove(pVehicle);
+                    delete pVehicle;
+                    return;
+                }
+            }
+        }
+    }
+
+    if (pVehicle->GetVehicleType() != VEHICLE_TYPE_HELI && pVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE)
+    {
+        if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_STUCKINTRAFFIC &&
+            (pVehicle->GetStatus() == STATUS_SIMPLE ||
+             (pVehicle->GetStatus() == STATUS_PHYSICS &&
+              (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS ||
+               pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS))) &&
+            CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeMoving > 5000 &&
+            !pVehicle->DontUseSmallerRemovalRange &&
+            CTimer::GetTimeInMilliseconds() > pVehicle->DontUseSmallerRemovalRange && !pVehicle->GetIsOnScreen() &&
+            (pVehicle->GetPosition() - Player).Magnitude2D() > 22.0f && !IsThisVehicleInteresting(pVehicle) &&
+            !pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
+            !CTrafficLights::ShouldCarStopForLight(pVehicle, true) && !CTrafficLights::ShouldCarStopForBridge(pVehicle))
+        {
+            TempVec = pVehicle->GetPosition();
+            if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+            {
+                CWorld::Remove(pVehicle);
+                delete pVehicle;
+                return;
+            }
+        }
+    }
+
+    if (pVehicle->GetStatus() == STATUS_WRECKED && pVehicle->m_nTimeOfDeath &&
+        CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
+        CTimer::GetTimeInMilliseconds() > pVehicle->DontUseSmallerRemovalRange && !pVehicle->GetIsOnScreen() &&
+        (pVehicle->GetPosition() - Player).MagnitudeSqr() > 6.5f * 6.5f)
+    {
+        TempVec = pVehicle->GetPosition();
+        if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+        {
+            CWorld::Remove(pVehicle);
+            delete pVehicle;
+        }
+    }
+}
+#endif
+
+// the player's horn makes peds this close (squared) think they might get run over
+static const float PED_HORN_DISTANCE_SQR = 49.0f;
+
+void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                            float MaxY, float *pMaxSpeed, float OriginalMaxSpeed)
+{
+    float CarFrontSize, CarRightSize, DotFront, DotSide, VelFront;
+    CVector Delta;
+
+    CarRightSize = CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x;
+    VelFront = DotProduct(pVehicle->GetMatrix().GetForward(), pVehicle->m_vecMoveSpeed);
+
+    float fBrakingMinDist = VelFront * 50.0f * 4.0f;
+    float fWarnPedMinDist = CMaths::Abs(VelFront) * 50.0f;
+
+    // Peds get out of the way (a potential-run-over event) of the player's car, aircraft, trains, physics cars and cars
+    // that don't stop for peds
+    bool bShouldBeAvoided =
+        pVehicle == FindPlayerVehicle(-1, false) || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN ||
+        pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_HELI ||
+        (pVehicle->AutoPilot.DrivingMode != CAutoPilot::DRIVINGMODE_STOPFORCARS &&
+         pVehicle->AutoPilot.DrivingMode != CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS) ||
+        pVehicle->GetStatus() == STATUS_PHYSICS;
+
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    CarFrontSize = CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().y;
+
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetUsesCollision())
+        {
+            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+            CVector centre = pEntity->GetPosition();
+
+            if (centre.x > MinX && centre.x < MaxX && centre.y > MinY && centre.y < MaxY &&
+                ABS(centre.z - pVehicle->GetPosition().z) < 6.0f)
+            {
+                float DistAhead = CCollision::DistAlongLine2D(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                              pVehicle->m_pMat->GetForward().x,
+                                                              pVehicle->m_pMat->GetForward().y, centre.x, centre.y);
+                float OurHeight = pVehicle->GetPosition().z + DistAhead * pVehicle->GetForward().z;
+
+                if (ABS(centre.z - OurHeight) < 3.0f)
+                {
+                    Delta = centre - pVehicle->GetPosition();
+                    DotFront = DotProduct(Delta, pVehicle->m_pMat->GetForward());
+
+                    if (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS ||
+                        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS ||
+                        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_SLOWDOWNFORCARS ||
+                        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS)
+                    {
+                        if (pEntity != FindPlayerPed(-1) ||
+                            CWorld::Players[CWorld::PlayerInFocus].GetLastTargetVehicle() != pVehicle)
+                        {
+                            if (DotFront > CarFrontSize && DotFront - CarFrontSize < fBrakingMinDist)
+                            {
+                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->m_pMat->GetRight()));
+                                if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                                {
+                                    CarRightSize *= 1.6f;
+                                }
+                                if (DotSide <= CarRightSize + 0.5f && DotFront - CarFrontSize < 13.0f)
+                                {
+                                    *pMaxSpeed = MIN(*pMaxSpeed, MAX(1.0f, (MAX(0.0f, DotFront - CarFrontSize - 1.0f) / 13.0f) *
+                                                                               OriginalMaxSpeed));
+                                    pVehicle->AutoPilot.SlowingDownForPed = true;
+
+                                    if (DotFront - CarFrontSize < 4.0f)
+                                    {
+                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                                        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
+                                    }
+                                    if (DotFront - CarFrontSize < 2.5f)
+                                    {
+                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_BRAKE;
+                                        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (pEntity->GetIsTypePed())
+                    {
+                        CPed *pPed = (CPed *)pEntity;
+
+                        if (pVehicle == FindPlayerVehicle(-1, false))
+                        {
+                            if (pVehicle->m_cHorn &&
+                                (pPed->GetPosition() - pVehicle->GetPosition()).MagnitudeSqr() < PED_HORN_DISTANCE_SQR)
+                            {
+                                CEventPotentialGetRunOver new_event(pVehicle);
+                                pPed->GetPedIntelligence()->AddEvent(new_event, false);
+                            }
+                        }
+
+                        // the ped is on the side the car is moving towards
+                        if (bShouldBeAvoided && VelFront != 0.0f &&
+                            (DotFront < 0.0f ? -1 : 1) == (VelFront < 0.0f ? -1 : 1))
+                        {
+                            if (CMaths::Abs(DotFront) > CarFrontSize &&
+                                CMaths::Abs(VelFront) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed &&
+                                CMaths::Abs(DotFront) - CarFrontSize < fWarnPedMinDist)
+                            {
+                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->m_pMat->GetRight()));
+                                if (DotSide <= CarRightSize + 0.35f)
+                                {
+                                    CEventPotentialGetRunOver new_event(pVehicle);
+                                    pPed->GetPedIntelligence()->AddEvent(new_event, false);
+
+                                    if (pVehicle->pDriver && pVehicle->pDriver->IsPlayer())
+                                    {
+                                        pPed->GetPedIntelligence()->IncrementAngerAtPlayer(2);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
