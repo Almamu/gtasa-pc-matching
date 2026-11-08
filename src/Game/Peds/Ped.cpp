@@ -1103,6 +1103,220 @@ bool CPed::PositionAnyPedOutOfCollision()
     return false;
 }
 
+#ifdef NONMATCHING
+// PC lowers a bike's speed by 0.05 where Android sets it, and raises the vehicle's by 0.02 when it falls back on the
+// nodes; it returns true and false where Android returns bDone. Same size as the original, and only the car node's
+// distance differs: the original calls operator-(const CVector &, const CVector &) out of line (40fe60) for
+// `GetCoors() - vecCarPosition`, where cl inlines it (the logging compiler scores the call early=14, weighted=29,
+// against the 74 that would keep it out). Tried: the comparison the other way round, bNearestCoors set before it,
+// tested in it, and the nodes branch as a plain if. bUsesCollision is declared first and set where Android sets it:
+// that is what keeps it on the stack and gives ebx to nDoor and ebp to the col model, as the original has them;
+// bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it)
+bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
+{
+    CVehicle *pTestVehicle;
+
+    if (pVehicle)
+        pTestVehicle = pVehicle;
+    else
+        pTestVehicle = m_pMyVehicle;
+
+    if (pTestVehicle == NULL)
+        return false;
+    if (m_nPedFlags.bDonePositionOutOfCollision)
+        return true;
+
+    bool bUsesCollision;
+    bool bDone = false;
+    CColModel &ColModel = pTestVehicle->GetColModel();
+    CVector vecCarPosition = pTestVehicle->GetPosition();
+    CVector vecOrigPedPos = GetPosition();
+    CVector vecTestPedPos = vecOrigPedPos;
+    CVector vecZero(0.0f, 0.0f, 0.0f);
+    bUsesCollision = GetUsesCollision();
+
+    CWorld::pIgnoreEntity = pTestVehicle;
+    SetUsesCollision(false);
+    m_nPhysicalFlags.bForceHitReturnFalse = true;
+    m_vecMoveSpeed = vecZero;
+
+    if (pTestVehicle->IsOnItsSide() && pTestVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+    {
+        vecTestPedPos = vecCarPosition;
+        vecTestPedPos.z += ColModel.GetBoundBox().m_vecMax.x + 1.0f;
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+    else if (nDoor != 0)
+    {
+        vecTestPedPos = CCarEnterExit::GetPositionToOpenCarDoor(*pTestVehicle, nDoor);
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+
+        if (!bDone && pTestVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
+            (nDoor == CAR_DOOR_LF || nDoor == CAR_DOOR_LR))
+        {
+            int nOtherDoor = CAR_DOOR_RF;
+            if (nDoor == CAR_DOOR_LR)
+                nOtherDoor = CAR_DOOR_RR;
+
+            vecTestPedPos = CCarEnterExit::GetPositionToOpenCarDoor(*pTestVehicle, nOtherDoor);
+            SetPosition(vecTestPedPos);
+            if (!CheckCollision() && CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false,
+                                                                   true, false, false, false))
+                bDone = true;
+        }
+    }
+
+    float fCarWidth = ColModel.GetBoundBox().m_vecMin.x - 0.355f;
+    float fUpDiff = CMaths::Max(ColModel.GetBoundBox().m_vecMax.z, -ColModel.GetBoundBox().m_vecMin.z);
+    fCarWidth += fUpDiff * CMaths::Abs(pTestVehicle->GetMatrix().GetRight().z);
+
+    if (nDoor == CAR_DOOR_RF || nDoor == CAR_DOOR_RR)
+        fCarWidth = ColModel.GetBoundBox().m_vecMax.x + 0.355f;
+
+    if (!bDone)
+    {
+        float fCurrentSide = DotProduct(vecOrigPedPos - vecCarPosition, pTestVehicle->GetMatrix().GetRight());
+        vecTestPedPos = vecOrigPedPos + (fCarWidth - fCurrentSide) * pTestVehicle->GetMatrix().GetRight();
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+
+    if (!bDone)
+    {
+        float fStartY = ColModel.GetBoundBox().m_vecMin.y;
+        float fAddY = (ColModel.GetBoundBox().m_vecMax.y - fStartY) / 3.0f;
+        for (int i = 0; i < 4; i++)
+        {
+            vecTestPedPos = vecCarPosition + fCarWidth * pTestVehicle->GetMatrix().GetRight() +
+                            (fStartY + i * fAddY) * pTestVehicle->GetMatrix().GetForward();
+            SetPosition(vecTestPedPos);
+            if (!CheckCollision() && CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false,
+                                                                   true, false, false, false))
+            {
+                bDone = true;
+                break;
+            }
+        }
+    }
+
+    if (!bDone)
+    {
+        vecTestPedPos =
+            vecCarPosition + (ColModel.GetBoundBox().m_vecMin.y - 0.355f) * pTestVehicle->GetMatrix().GetForward();
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+
+    if (!bDone)
+    {
+        vecTestPedPos =
+            vecCarPosition + (ColModel.GetBoundBox().m_vecMax.y + 0.355f) * pTestVehicle->GetMatrix().GetForward();
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+
+    if (!bDone)
+    {
+        vecTestPedPos = vecCarPosition - fCarWidth * pTestVehicle->GetMatrix().GetRight() +
+                        ColModel.GetBoundBox().m_vecMin.y * pTestVehicle->GetMatrix().GetForward();
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+
+    if (!bDone)
+    {
+        vecTestPedPos = vecCarPosition - fCarWidth * pTestVehicle->GetMatrix().GetRight() +
+                        ColModel.GetBoundBox().m_vecMax.y * pTestVehicle->GetMatrix().GetForward();
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+
+    if (!bDone && pTestVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        vecTestPedPos = vecCarPosition + ColModel.GetBoundBox().m_vecMax.z * pTestVehicle->GetMatrix().GetUp();
+        vecTestPedPos.z += 1.0f;
+        SetPosition(vecTestPedPos);
+        if (!CheckCollision() &&
+            CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
+            bDone = true;
+    }
+
+    CWorld::pIgnoreEntity = NULL;
+    SetUsesCollision(bUsesCollision);
+    m_nPhysicalFlags.bForceHitReturnFalse = false;
+
+    if (bDone)
+    {
+        m_nPedFlags.bDonePositionOutOfCollision = true;
+        m_vecMoveSpeed = vecZero;
+        m_vecTurnSpeed = vecZero;
+
+        if (pTestVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE || bUseNodes)
+        {
+            pTestVehicle->m_vecMoveSpeed = vecZero;
+            pTestVehicle->m_vecTurnSpeed = vecZero;
+            pTestVehicle->m_vecMoveSpeed.z -= 0.05f;
+        }
+        return true;
+    }
+    else if (bUseNodes)
+    {
+        CNodeAddress ResultPedNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, 1 /* ped nodes */, 999999.9f,
+                                                                     false, false, false, false, false);
+        CNodeAddress ResultCarNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, 0 /* car nodes */, 999999.9f,
+                                                                     false, false, false, false, false);
+        bool bNearestCoors = false;
+
+        if (!ResultPedNode.IsEmpty())
+        {
+            bNearestCoors = true;
+            vecTestPedPos = ThePaths.FindNodePointer(ResultPedNode)->GetCoors();
+        }
+
+        if (!ResultCarNode.IsEmpty())
+        {
+            if ((ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
+                (vecTestPedPos - vecCarPosition).Magnitude2D())
+                vecTestPedPos = ThePaths.FindNodePointer(ResultCarNode)->GetCoors();
+            bNearestCoors = true;
+        }
+
+        if (bNearestCoors)
+        {
+            CPedPlacement::FindZCoorForPed(&vecTestPedPos);
+            SetPosition(vecTestPedPos);
+            SetHeading(pTestVehicle->GetHeading());
+
+            m_nPedFlags.bDonePositionOutOfCollision = true;
+            m_vecMoveSpeed = vecZero;
+            m_vecTurnSpeed = vecZero;
+            pTestVehicle->m_vecTurnSpeed = vecZero;
+            pTestVehicle->m_vecMoveSpeed = vecZero;
+            pTestVehicle->m_vecMoveSpeed.z += 0.02f;
+            return true;
+        }
+    }
+
+    return false;
+}
+#endif
+
 bool CPed::OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes)
 {
     float fDotProduct;
