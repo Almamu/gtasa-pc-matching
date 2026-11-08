@@ -160,6 +160,11 @@ public:
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     static bool ms_lightsOn[4];
+    static void SetComponentsToUse(int8 comp1, int8 comp2)
+    {
+        ms_compsToUse[0] = comp1;
+        ms_compsToUse[1] = comp2;
+    }
 
     class CLinkedUpgradeList
     {
@@ -190,11 +195,6 @@ public:
     int16 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
-    static void SetComponentsToUse(int8 comp1, int8 comp2)
-    {
-        ms_compsToUse[0] = comp1;
-        ms_compsToUse[1] = comp2;
-    }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
     static void AddWheelUpgrade(int32 wheelClass, int32 model);
