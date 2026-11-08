@@ -24,8 +24,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5744d0,src/Game/FrontEnd/Frontend.cpp,?Initialise@CMenuManager@@QAEXXZ,matching,352,90,,,,
 574630,src/Game/FrontEnd/Frontend.cpp,?UnloadTextures@CMenuManager@@QAEXXZ,matching,192,90,,,,
 5746f0,src/Game/FrontEnd/Frontend.cpp,?PrintRadioIcons@CMenuManager@@QAEXXZ,matching,528,90,,,,
+574900,src/Game/FrontEnd/Frontend.cpp,?PrintStats@CMenuManager@@QAEXXZ,matching,2096,90,,,,
+576320,src/Game/FrontEnd/Frontend.cpp,?PrintBrief@CMenuManager@@QAEXXZ,matching,1344,90,,,,
 576860,src/Game/FrontEnd/Frontend.cpp,?DisplaySlider@CMenuManager@@QAEHMMMMMMH@Z,nonmatching,640,90,,,,
 576ae0,src/Game/FrontEnd/Frontend.cpp,?JumpToGenericMessageScreen@CMenuManager@@QAEXCPBD0@Z,matching,144,90,,,,
+576b70,src/Game/FrontEnd/Frontend.cpp,?SwitchMenuOnAndOff@CMenuManager@@QAEXXZ,matching,1136,90,,,,
 576fe0,src/Game/FrontEnd/Frontend.cpp,?ProcessMenuOptions@CMenuManager@@QAEXCPAEE@Z,matching,1008,90,,,,
 578d60,src/Game/FrontEnd/Frontend.cpp,?ProcessFileActions@CMenuManager@@QAEXXZ,nonmatching,496,90,,,,
 578f50,src/Game/FrontEnd/Frontend.cpp,?DrawWindowedText@CMenuManager@@QAEXMMMPAD0E@Z,matching,992,90,,,,
@@ -33,4 +36,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 579440,src/Game/FrontEnd/Frontend.cpp,??1CMenuManager@@QAE@XZ,matching,96,90,83ce30,48,cc,83ce30
 57b440,src/Game/FrontEnd/Frontend.cpp,?Process@CMenuManager@@QAEXXZ,matching,64,90,,,,
 57b480,src/Game/FrontEnd/Frontend.cpp,?ProcessUserInput@CMenuManager@@QAEXEEEEC@Z,matching,720,90,,,,
+57b750,src/Game/FrontEnd/Frontend.cpp,?DrawBackground@CMenuManager@@QAEXXZ,nonmatching,2880,90,,,,
 57c290,src/Game/FrontEnd/Frontend.cpp,?DrawFrontEnd@CMenuManager@@QAEXXZ,matching,160,90,,,,

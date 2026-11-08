@@ -231,7 +231,7 @@ public:
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
-    static void ClearMouseHistory();
+    void ClearMouseHistory();  // not static on PC: every caller passes the pad in ecx
     bool8 GetConversationYes();
     bool8 GetConversationNo();
     bool8 GetGroupControlForward();
