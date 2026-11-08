@@ -406,13 +406,10 @@ void CStreaming::PurgeRequestList()
     }
 }
 
-#ifdef NONMATCHING
-// the original returns with xor eax, eax and mov eax, 1, and this with al
 Bool8 CStreaming::IsVeryBusy()
 {
-    return CRenderer::IsLoadingPriority() || ms_numModelsRequested > 5;
+    return (CRenderer::IsLoadingPriority() || ms_numModelsRequested > 5) ? TRUE : FALSE;
 }
-#endif
 
 void CStreaming::UpdateForAnimViewer()
 {
