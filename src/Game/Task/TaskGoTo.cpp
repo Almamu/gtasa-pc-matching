@@ -4213,6 +4213,149 @@ CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
+// A draft, left outside NONMATCHING: it's what calls ComputeSeekPos out of line, so the matching build needs it for
+// that copy (673ba0). 12 bytes short: where the follow-node-route subtask is created after an abort, the original keeps
+// the new task in ebx and pushes a literal 0, and keeps m_pEntity in esi for the last block; here ebx stays 0 and the
+// new task goes to ebp. The rest is the original's, which differs from Android's in testing the bools without
+// == true, checking m_pAttachToEntity before pBoatStandingOn, and creating TASK_FINISHED's (NULL) subtask where
+// Android sets NULL
+template <typename T>
+CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (m_pEntity && m_pEntity->GetIsTypePed())
+    {
+        CVehicle *pBoatStandingOn = NULL;
+        CPed *pTargetPed = (CPed *)m_pEntity;
+        if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
+        {
+            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            {
+                if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
+                    (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||
+                     pPed->m_pEntityStandingOn == pTargetPed->m_pGroundPhysical))
+                {
+                    CVehicle *pVehicleStandingOn = (CVehicle *)pTargetPed->m_pGroundPhysical;
+
+                    if (pVehicleStandingOn->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                    {
+                        pBoatStandingOn = pVehicleStandingOn;
+                    }
+                }
+                else if (pTargetPed->m_pEntityStandingOn && pTargetPed->m_pEntityStandingOn->GetIsTypeVehicle() &&
+                         (pPed->m_pGroundPhysical == pTargetPed->m_pEntityStandingOn ||
+                          pPed->m_pEntityStandingOn == pTargetPed->m_pEntityStandingOn))
+                {
+                    CVehicle *pVehicleStandingOn = (CVehicle *)pTargetPed->m_pEntityStandingOn;
+
+                    if (pVehicleStandingOn->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                    {
+                        pBoatStandingOn = pVehicleStandingOn;
+                    }
+                }
+            }
+            if (pPed->m_pAttachToEntity && pBoatStandingOn == NULL)
+            {
+                pPed->DettachPedFromEntity();
+            }
+            else if (pPed->m_pAttachToEntity == NULL && pBoatStandingOn &&
+                     m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL &&
+                     m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                CVector v1;
+                v1.FromSubtract(pBoatStandingOn->GetPosition(), pPed->GetPosition());
+                CVector v1Norm = v1;
+                v1Norm.Normalise();
+                v1 -= v1Norm * 0.25f;
+                v1.FromSubtract(pBoatStandingOn->GetPosition(), v1);
+                CVector v2 = v1;
+                if (CPedPlacement::FindZCoorForPed(&v2))
+                {
+                    v1 = v2;
+                }
+                v1.FromSubtract(v1, pBoatStandingOn->GetPosition());
+                CMatrix matInverse;
+                Invert(pBoatStandingOn->GetMatrix(), matInverse);
+                CVector vPos;
+                vPos.FromMultiply3X3(matInverse, v1);
+                float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(v1Norm.x, v1Norm.y, 0.0f, 0.0f);
+                fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+                pPed->AttachPedToEntity(pBoatStandingOn, vPos, fDesiredHeading, 0.2f,
+                                        pPed->GetWeapon()->GetWeaponType());
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+            }
+        }
+    }
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE ||
+        m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
+    {
+        if (m_pEntity == NULL)
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                pReturnTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        else if (m_seekTimer.IsSet() && m_seekTimer.IsOutOfTime())
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                if (m_bPlayTiredAnim)
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_TIRED, pPed);
+                else
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            }
+        }
+        else if (m_scanTimer.IsOutOfTime())
+        {
+            m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), m_iPeriod);
+            CVector vSeekPos = ComputeSeekPos(pPed);
+            CVector vecDiff;
+            vecDiff.FromSubtract(pPed->GetPosition(), vSeekPos);
+            vecDiff.z = 0.0f;
+            const float f2 = vecDiff.MagnitudeSqr();
+            if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
+            {
+                if (m_fGoToPointDistance != 0.0f && f2 < (m_fGoToPointDistance - 1.0f) * (m_fGoToPointDistance - 1.0f))
+                {
+                    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                        return CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+                }
+                else
+                {
+                    CTaskComplexFollowNodeRoute *p = (CTaskComplexFollowNodeRoute *)m_pSubTask;
+                    p->SetTarget(pPed, vSeekPos, m_fTargetRadius, m_fSlowDownDistance,
+                                 m_fFollowNodeThresholdHeightChange, false);
+                }
+            }
+            else if (!((CTaskComplexGoToPointAndStandStill *)m_pSubTask)->WasTaskSuccessful())
+            {
+                if (m_fGoToPointDistance != 0.0f && f2 > (m_fGoToPointDistance + 1.0f) * (m_fGoToPointDistance + 1.0f))
+                {
+                    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+                }
+                else
+                {
+                    CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
+                    p->SetTarget(vSeekPos, m_fTargetRadius, m_fSlowDownDistance);
+                }
+            }
+            pReturnTask = m_pSubTask;
+        }
+    }
+
+    if (m_pEntity && m_pEntity->GetIsTypePed() && ((CPed *)m_pEntity)->IsPlayer() &&
+        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+            pPed) &&
+        (pPed->GetMoveState() == PEDMOVE_JOG || pPed->GetMoveState() == PEDMOVE_RUN ||
+         pPed->GetMoveState() == PEDMOVE_SPRINT) &&
+        ((CTimer::m_FrameCounter + pPed->RandomSeed) & 0x3FFF) == 0)
+    {
+        pPed->Say(CONTEXT_GLOBAL_FOLLOW_CONSTANT, 0, 1.0f, false, false, false);
+    }
+    return pReturnTask;
+}
+
 template <typename T>
 CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {

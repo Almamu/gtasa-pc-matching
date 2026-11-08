@@ -12,14 +12,14 @@ extern _ZN9CPhysical14ApplyMoveForceE7CVector:near
 extern _ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix:near
 extern unk_858b90:byte
 extern unk_859c3c:byte
-public CPed__RemoveFromTurretMode
+public _ZN4CPed20DettachPedFromEntityEv
 public loc_5e7f06
 public loc_5e7f6a
 public loc_5e7f70
 public loc_5e8009
 public loc_5e801c
 .text segment byte public use32 'CODE'
-CPed__RemoveFromTurretMode:
+_ZN4CPed20DettachPedFromEntityEv:
 sub esp, 018h
 push esi
 mov esi, ecx

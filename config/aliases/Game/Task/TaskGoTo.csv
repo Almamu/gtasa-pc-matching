@@ -96,6 +96,7 @@ name,label
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
 ?AreFriends@CPedIntelligence@@SAEABVCPed@@0@Z,sub_601d10
+?AttachPedToEntity@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMW4eWeaponType@@@Z,_ZN4CPed17AttachPedToEntityEP7CEntity7CVectortf11eWeaponType
 ?BaseRatio@CTaskSimpleGoToPointFine@@SAMW4eMoveState@@@Z,dummy_65EF30
 ?BroadcastArrival@CPedAttractorManager@@QAE_NPAVCPed@@PAVCPedAttractor@@@Z,_ZN20CPedAttractorManager16BroadcastArrivalEP4CPedP13CPedAttractor
 ?CalcGoToTaskType@CTaskComplexFollowNodeRoute@@IAEHPAVCPed@@H@Z,sub_66ebe0
@@ -178,6 +179,7 @@ name,label
 ?CreateNextSubTask@CTaskComplexTurnToFaceEntityOrCoord@@UAEPAVCTask@@PAVCPed@@@Z,_ZN35CTaskComplexTurnToFaceEntityOrCoord17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexWander@@UAEPAVCTask@@PAVCPed@@@Z,_ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed
 ?CreateSubTask@CTaskComplexFollowNodeRoute@@IBEPAVCTask@@HPAVCPed@@@Z,sub_669690
+?DettachPedFromEntity@CPed@@QAEXXZ,_ZN4CPed20DettachPedFromEntityEv
 ?EmptyNodeAddress@@3VCNodeAddress@@A,EmptyNodeAddress
 ?FindGroundZFor3DCoord@CWorld@@SAMMMMPA_NPAPAVCEntity@@@Z,_ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity
 ?FindNextNodeWandering@CPathFind@@QAEXEVCVector@@PAVCNodeAddress@@1EPAE@Z,sub_451b70
