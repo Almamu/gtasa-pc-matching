@@ -46,8 +46,10 @@ name,label
 ??_ECEventHighAngerAtPlayer@@UAEPAXI@Z,_CEvent_86CC78__scalar_destructor
 ??_ECEventLowAngerAtPlayer@@UAEPAXI@Z,_CEvent_86CC30__scalar_destructor
 ??_ECEventOnFire@@UAEPAXI@Z,_CEvent_86CCC0__scalar_destructor
+??_ECEventScriptedAttractor@@UAEPAXI@Z,CEventScriptedAttractor__scalar_dtor
 ?AddAcquaintanceEvent@CPedAcquaintanceScanner@@IAE_NABVCPed@@HPAV2@@Z,sub_606ba0
 ?AddEffect@CAttractorScanner@@QAEXPAVC2dEffect@@PAVCEntity@@ABVCPed@@@Z,sub_5fffd0
+?AffectsPed@CEventAttractor@@UBE_NPAVCPed@@@Z,_ZNK15CEventAttractor10AffectsPedEv
 ?AffectsPed@CEventEscalator@@UBE_NPAVCPed@@@Z,_ZNK15CEventEscalator10AffectsPedEP4CPed
 ?AffectsPed@CEventHealthLow@@UBE_NPAVCPed@@@Z,CEventHealthLow__m14
 ?AffectsPed@CEventHealthReallyLow@@UBE_NPAVCPed@@@Z,dummy_4B0E80
@@ -62,6 +64,7 @@ name,label
 ?CloneEditable@CEventHealthReallyLow@@UBEPAVCEvent@@XZ,dummy_5FF550
 ?CloneEditable@CEventHighAngerAtPlayer@@UBEPAVCEvent@@XZ,dummy_5FF6D0
 ?CloneEditable@CEventLowAngerAtPlayer@@UBEPAVCEvent@@XZ,dummy_5FF610
+?CloneEditable@CEventScriptedAttractor@@UBEPAVCEvent@@XZ,CEventScriptedAttractor__m40
 ?ComputeDefaultTasks@CPedGroupIntelligence@@QAEXPAVCPed@@@Z,sub_5f88d0
 ?FindObjectsInRange@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -82,6 +85,7 @@ name,label
 ?GetEventType@CEventHighAngerAtPlayer@@UBEHXZ,dummy_5FF6B0
 ?GetEventType@CEventLowAngerAtPlayer@@UBEHXZ,dummy_5FF5F0
 ?GetEventType@CEventOnFire@@UBEHXZ,dummy_5FF770
+?GetEventType@CEventScriptedAttractor@@UBEHXZ,_ZNK23CEventScriptedAttractor12GetEventTypeEv
 ?GetIsLineOfSightClear@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCVector@@AAVCEntity@@AAM@Z,sub_5f5a30
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetLifeTime@CEventEscalator@@UBEHXZ,_ZNK15CEventEscalator11GetLifeTimeEv
@@ -105,6 +109,7 @@ name,label
 ?IsInAir@CPedGeometryAnalyser@@SA_NABVCPed@@@Z,_ZN20CPedGeometryAnalyser7IsInAirERK4CPed
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsRespondingToEvent@CEventHandlerHistory@@QBE_NH@Z,sub_4b8b90
+?IsUserType@CEffectUserList@@QAE_NH@Z,dummy_5FE960
 ?LIGHT_AI_LEVEL_MAX@@3MA,unk_8d2380
 ?LIGHT_AI_SCALE_RANGE2@@3MA,unk_8d2388
 ?LIGHT_AI_SCALE_RANGE@@3MA,unk_8d2384
@@ -139,7 +144,10 @@ name,label
 ?m_types@CDecisionMakerTypes@@2PAEA,_ZN19CDecisionMakerTypes7m_typesE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
+?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
+?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
 ?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
 ?ms_fFollowNodeThresholdDistance@CPedIntelligence@@2MB,unk_86c934
 ?ms_fMinIntersectionLength@CObjectPotentialCollisionScanner@@2MB,unk_86c900
 ?ms_fMinIntersectionLength@CVehiclePotentialCollisionScanner@@2MB,unk_86c8e0

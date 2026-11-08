@@ -2744,11 +2744,7 @@ void CPedIntelligence::SortAndStaggerAllPedsEventScannerTimers()
     }
 }
 
-#ifdef NONMATCHING
-// Two differences. The original calls IsUserType out of line (dummy_5FE960), where cl inlines it here (the logging
-// compiler gives it weighted=70 against inlT=74). With /d2inlT69 to keep the call, the frame is still 8 bytes bigger:
-// the original keeps nRight, the effects loop's counter and pNearestEffect in ped's argument slot, and this doesn't.
-// Tried: the loop counter in the for, the nearest-effect locals at the top, the sector references as temporaries.
+// PC sets m_pPreviousEntity before m_pPreviousEffect, where Android sets the effect first
 void CAttractorScanner::ScanForAttractorsInRange(const CPed &ped)
 {
     if (!m_bActivated)
@@ -2821,8 +2817,8 @@ void CAttractorScanner::ScanForAttractorsInRange(const CPed &ped)
                     CEventScriptedAttractor event(pNearestEffect, pNearestEntity);
                     if (ped.GetPedIntelligence()->AddEvent(event, false))
                     {
-                        m_pPreviousEffect = pNearestEffect;
                         m_pPreviousEntity = pNearestEntity;
+                        m_pPreviousEffect = pNearestEffect;
                     }
                 }
             }
@@ -2831,14 +2827,13 @@ void CAttractorScanner::ScanForAttractorsInRange(const CPed &ped)
                 CEventAttractor event(pNearestEffect, pNearestEntity, false);
                 if (ped.GetPedIntelligence()->AddEvent(event, false))
                 {
-                    m_pPreviousEffect = pNearestEffect;
                     m_pPreviousEntity = pNearestEntity;
+                    m_pPreviousEffect = pNearestEffect;
                 }
             }
         }
     }
 }
-#endif
 
 void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPed &ped, CPed *pClosestPed) const
 {
