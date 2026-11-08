@@ -1,9 +1,18 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+420f30,src/Game/Control/carctrl.cpp,??1CEventAcquaintancePedHate@@UAE@XZ,matching,16,90,,,,
+420f40,src/Game/Control/carctrl.cpp,?GetEventType@CEventAcquaintancePedHate@@UBEHXZ,matching,16,90,,,,
+420f50,src/Game/Control/carctrl.cpp,?CloneEditable@CEventAcquaintancePedHate@@UBEPAVCEvent@@XZ,matching,96,90,837370,32,cc,837370
+420fb0,src/Game/Control/carctrl.cpp,??_GCEventAcquaintancePedHate@@UAEPAXI@Z,matching,32,90,,,,
+420fd0,src/Game/Control/carctrl.cpp,?GetEventPriority@CEventAcquaintancePedHate@@UBEHXZ,matching,16,90,,,,
+420fe0,src/Game/Control/carctrl.cpp,?SetMoveState@CTaskComplexWander@@QAEXH@Z,matching,16,90,,,,
+4210c0,src/Game/Control/carctrl.cpp,?GetTaskActive@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
+421140,src/Game/Control/carctrl.cpp,?IsCutsceneRunning@CCutsceneMgr@@SA_NXZ,matching,16,90,,,,
 4212e0,src/Game/Control/carctrl.cpp,?Init@CCarCtrl@@SAXXZ,matching,208,90,,,,
 4213b0,src/Game/Control/carctrl.cpp,?ReInit@CCarCtrl@@SAXXZ,matching,144,90,,,,
 421440,src/Game/Control/carctrl.cpp,?GetNewVehicleDependingOnCarModel@CCarCtrl@@SAPAVCVehicle@@HE@Z,matching,768,90,8373b0,128,cc,8373b0
 421740,src/Game/Control/carctrl.cpp,?InitSequence@CCarCtrl@@SAXH@Z,matching,48,90,,,,
 421770,src/Game/Control/carctrl.cpp,?FindSequenceElement@CCarCtrl@@SAHH@Z,matching,64,90,,,,
+4217b0,src/Game/Control/carctrl.cpp,??0CColPoint@@QAE@XZ,matching,16,90,,,,
 4217c0,src/Game/Control/carctrl.cpp,?SetUpDriverAndPassengersForVehicle@CCarCtrl@@SAXPAVCVehicle@@HH_N1H@Z,matching,320,90,,,,
 421900,src/Game/Control/carctrl.cpp,?ChooseCarModelToLoad@CCarCtrl@@SAHH@Z,matching,112,90,,,,
 421970,src/Game/Control/carctrl.cpp,?ChooseBoatModel@CCarCtrl@@SAHXZ,matching,16,90,,,,
@@ -43,6 +52,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 424130,src/Game/Control/carctrl.cpp,?FindSpeedMultiplierWithSpeedFromNodes@CCarCtrl@@SAMC@Z,matching,48,90,,,,
 424160,src/Game/Control/carctrl.cpp,?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,nonmatching,48,90,,,,
 424190,src/Game/Control/carctrl.cpp,?GetIsFree@?$CPool@VCVehicle@@VCHeli@@@@QAE_NH@Z,matching,16,90,,,,
+4241a0,src/Game/Control/carctrl.cpp,??0CNodeAddress@@QAE@XZ,matching,16,90,,,,
+4241b0,src/Game/Control/carctrl.cpp,??0CLinkAddress@@QAE@XZ,matching,16,90,,,,
 424ce0,src/Game/Control/carctrl.cpp,?ChooseModel@CCarCtrl@@SAHPAH@Z,matching,672,90,,,,
 424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,1216,90,,,,
 425440,src/Game/Control/carctrl.cpp,?SlowCarDownForPedsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,1776,90,837430,32,cc,837430
