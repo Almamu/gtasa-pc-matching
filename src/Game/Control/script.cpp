@@ -1,5 +1,7 @@
 #include "script.h"
 #include "../Animation/CutsceneMgr.h"
+#include "carctrl.h"
+#include "../Core/Camera.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -11,6 +13,9 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedType.h"
 #include "../Task/TaskBasic.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
 
@@ -32,6 +37,297 @@ static ScriptFunction processCommandFuncs[] = {
     &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
     &CRunningScript::ProcessCommands2600To2699,
 };
+
+void CMissionCleanup::Init()
+{
+    UInt16 loop;
+
+    Count = 0;
+
+    for (loop = 0; loop < 75; loop++)
+    {
+        cleanup_entities[loop].Type = CLEANUP_UNUSED;
+        cleanup_entities[loop].Id = 0;
+    }
+}
+
+cleanup_entity_struct *CMissionCleanup::FindFree()
+{
+    UInt16 Index = 0;
+    cleanup_entity_struct *Curr = cleanup_entities;
+
+    while (Index < 75)
+    {
+        if (Curr->Type == CLEANUP_UNUSED)
+        {
+            return Curr;
+        }
+        Curr++;
+        Index++;
+    }
+
+    return NULL;
+}
+
+void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
+{
+    cleanup_entity_struct *Curr = FindFree();
+
+    if (Curr)
+    {
+        Curr->Id = Id;
+        Curr->Type = Type;
+        Count++;
+    }
+}
+
+void CUpsideDownCarCheck::Init()
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        Cars[loop].CarID = -1;
+        Cars[loop].UpsideDownTimer = 0;
+    }
+}
+
+Bool8 CUpsideDownCarCheck::IsCarUpsideDown(Int32 CarToCheckID)
+{
+    CVehicle *pVehicleToCheck = CPools::GetVehiclePool().GetAt(CarToCheckID);
+
+    return IsCarUpsideDown(pVehicleToCheck);
+}
+
+Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
+{
+    uint32 nNumWheelsOnGround = 0;
+
+    if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+        nNumWheelsOnGround = ((const CAutomobile *)pVehicleToCheck)->nNoOfContactWheels;
+    else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        nNumWheelsOnGround = ((const CBike *)pVehicleToCheck)->nNoOfContactWheels;
+
+    if ((pVehicleToCheck->GetMatrix().GetUp().z < 0.3f && nNumWheelsOnGround < 4) ||
+        pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
+    {
+        if (pVehicleToCheck->CanPedStepOutCar(false))
+            return true;
+    }
+    return false;
+}
+
+void CUpsideDownCarCheck::UpdateTimers()
+{
+    UInt16 loop;
+    UInt32 TimeStep = CTimer::GetTimeElapsedInMilliseconds();
+    CVehicle *pVehicle;
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
+
+        if (pVehicle)
+        {
+            if (IsCarUpsideDown(Cars[loop].CarID))
+                Cars[loop].UpsideDownTimer += TimeStep;
+            else
+                Cars[loop].UpsideDownTimer = 0;
+        }
+        else
+        {
+            Cars[loop].CarID = -1;
+            Cars[loop].UpsideDownTimer = 0;
+        }
+    }
+}
+
+Bool8 CUpsideDownCarCheck::AreAnyCarsUpsideDown()
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        if (Cars[loop].CarID >= 0)
+        {
+            if (Cars[loop].UpsideDownTimer > 2000)
+                return true;
+        }
+    }
+    return false;
+}
+
+#ifdef NONMATCHING
+// The protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
+// CDarkel's drafts), and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
+void CUpsideDownCarCheck::AddCarToCheck(Int32 NewCarID)
+{
+    UInt16 loop = 0;
+
+    while (loop < 6 && Cars[loop].CarID >= 0)
+        loop++;
+
+    if (loop < 6)
+    {
+        Cars[loop].CarID = NewCarID;
+        Cars[loop].UpsideDownTimer = 0;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// The protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
+// bytes saved are junk after the `ret`; the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same,
+// 4 bytes earlier.
+void CUpsideDownCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        if (Cars[loop].CarID == RemoveCarID)
+        {
+            Cars[loop].CarID = -1;
+            Cars[loop].UpsideDownTimer = 0;
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// The protection rewrote the original: its `cmp ax, 6` is `66 83 F8 06` where cl gives `66 3D 06 00` (docs/decompiling.md,
+// CDarkel's drafts), and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
+Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        if (Cars[loop].CarID == CheckCarID)
+        {
+            if (Cars[loop].UpsideDownTimer > 2000)
+                return true;
+            return false;
+        }
+    }
+    return false;
+}
+#endif
+
+// A draft, though compiled: Init and RemoveCarFromCheck inline it. The protection rewrote the original: its `mov dword
+// ptr [esp], ...` and `mov edx, dword ptr [esp]` have no displacement byte where cl writes `[esp + 0]`, the bytes saved
+// are junk after the `ret`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
+void CStuckCarCheck::ResetArrayElement(UInt16 Index)
+{
+    Cars[Index].CarID = -1;
+    Cars[Index].LastPos = CVector(-5000.0f, -5000.0f, -5000.0f);
+    Cars[Index].LastChecked = -1;
+    Cars[Index].StuckRadius = 0.0f;
+    Cars[Index].CheckTime = 0;
+    Cars[Index].bStuck = false;
+    Cars[Index].bWarpCar = false;
+    Cars[Index].bWarpIfStuckFlag = false;
+    Cars[Index].bWarpIfUpsideDownFlag = false;
+    Cars[Index].bWarpIfInWaterFlag = false;
+    Cars[Index].NumberOfNodesToCheck = 0;
+}
+
+void CStuckCarCheck::Init()
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 16; loop++)
+        ResetArrayElement(loop);
+}
+
+bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords, float NewHeading)
+{
+    float fRadiusForOffScreenChecks = 4.0f;
+    float MinX, MinY, MinZ;
+    float MaxX, MaxY, MaxZ;
+    Int16 NumberOfEnts;
+
+    // FAKEMATCH (#745): CCamera::IsSphereVisible(NewCoords, fRadiusForOffScreenChecks) written out, as the original
+    // inlines it here
+    if (TheCamera.IsSphereVisible(NewCoords, fRadiusForOffScreenChecks, &TheCamera.m_matInverse) ||
+        (TheCamera.m_bMirrorActive &&
+         TheCamera.IsSphereVisible(NewCoords, fRadiusForOffScreenChecks, &TheCamera.m_matMirrorInverse)))
+        return false;
+
+    MinX = NewCoords.x - fRadiusForOffScreenChecks;
+    MaxX = NewCoords.x + fRadiusForOffScreenChecks;
+
+    MinY = NewCoords.y - fRadiusForOffScreenChecks;
+    MaxY = NewCoords.y + fRadiusForOffScreenChecks;
+
+    MinZ = NewCoords.z - fRadiusForOffScreenChecks;
+    MaxZ = NewCoords.z + fRadiusForOffScreenChecks;
+
+    CWorld::FindMissionEntitiesIntersectingCube(CVector(MinX, MinY, MinZ), CVector(MaxX, MaxY, MaxZ), &NumberOfEnts, 2,
+                                                NULL, true, true, true);
+
+    if (NumberOfEnts != 0)
+        return false;
+
+    CCarCtrl::SetCoordsOfScriptCar(pVehicle, NewCoords.x, NewCoords.y, NewCoords.z, true, true);
+    pVehicle->SetHeading(NewHeading * PI / 180.0f);
+    return true;
+}
+
+void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 16; loop++)
+    {
+        if (Cars[loop].CarID == RemoveCarID)
+            ResetArrayElement(loop);
+    }
+}
+
+Bool8 CStuckCarCheck::HasCarBeenStuckForAWhile(Int32 CheckCarID)
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 16; loop++)
+    {
+        if (Cars[loop].CarID == CheckCarID)
+        {
+            if (Cars[loop].bStuck)
+                return true;
+            return false;
+        }
+    }
+    return false;
+}
+
+#ifdef NONMATCHING
+// The protection rewrote the original: the 7-byte `lea esp, [esp]` padding before the loop is a 3-byte one, and the 4
+// bytes saved are junk after the `ret`; the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same,
+// 4 bytes earlier.
+void CStuckCarCheck::ClearStuckFlagForCar(Int32 CheckCarID)
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 16; loop++)
+    {
+        if (Cars[loop].CarID == CheckCarID)
+            Cars[loop].bStuck = false;
+    }
+}
+#endif
+
+Bool8 CStuckCarCheck::IsCarInStuckCarArray(Int32 CheckCarID)
+{
+    UInt16 loop;
+
+    for (loop = 0; loop < 16; loop++)
+    {
+        if (Cars[loop].CarID == CheckCarID)
+            return true;
+    }
+    return false;
+}
 
 Int32 *CRunningScript::GetPointerToLocalVariable(UInt32 VarIndex)
 {
