@@ -1,3 +1,4 @@
+#include <float.h>
 #include <new>
 #include "TaskBasic.h"
 #include "../Weapons/WeaponInfo.h"
@@ -12,6 +13,7 @@
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskManager.h"
+#include "TaskPlayer.h"
 #include "TaskSecondary.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
@@ -20,8 +22,10 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
+#include "../Control/entryexits.h"
 #include "../Control/script.h"
 #include "../Control/trafficlights.h"
+#include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/localisation.h"
@@ -37,6 +41,7 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttractor.h"
+#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
@@ -1912,11 +1917,6 @@ CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
-#ifdef NONMATCHING
-// Matches but for CTaskTimer::Stop's inlined copy: the original computes now - start and subtracts it from
-// m_iDuration (`sub eax, edx / sub ecx, eax`), where cl turns every form tried into m_iDuration + (start - now)
-// (`sub eax, [now] / add ecx, eax`): locals for the start and the duration, unsigned arithmetic, `-=` and
-// GetTimeLeft. CTaskComplexGoToPointAndStandStillTimed (#52) has the same difference.
 CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
 {
     if (m_bAborted)
@@ -1959,7 +1959,6 @@ CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-#endif
 
 CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
 {
@@ -2151,3 +2150,452 @@ CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
 }
 #endif
+
+CTask *CTaskComplexSequence::CreateFirstSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
+{
+    if (0 == m_tasks[iProgress])
+    {
+        return NULL;
+    }
+    else
+    {
+        return m_tasks[iProgress]->Clone();
+    }
+}
+
+CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(const bool b)
+    : m_iMoveState(PEDMOVE_WALK)
+{
+}
+
+CTaskComplexUseClosestFreeScriptedAttractor::~CTaskComplexUseClosestFreeScriptedAttractor()
+{
+}
+
+CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+C2dEffect *CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect(const CPed &ped) const
+{
+    C2dEffect *pClosest = NULL;
+    float fMin2 = FLT_MAX;
+    for (int i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
+    {
+        if (CScripted2dEffects::ms_activated[i] &&
+            (CScripted2dEffects::ms_userLists[i].IsUserModel(ped.GetModelIndex()) ||
+             CScripted2dEffects::ms_userLists[i].IsUserType(ped.GetPedType())))
+        {
+            C2dEffect *pEffect = &CScripted2dEffects::ms_effects[i];
+            CVector vDiff;
+            vDiff.FromSubtract(ped.GetPosition(), pEffect->m_posn);
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 < fMin2)
+            {
+                CMatrix identity;
+                identity.SetScale(1.0f);
+                if (GetPedAttractorManager()->HasEmptySlot(pEffect, NULL))
+                {
+                    // the original stores fMin2 first, and zeroes i after pClosest and fMin2
+                    fMin2 = f2;
+                    pClosest = pEffect;
+                }
+            }
+        }
+    }
+    return pClosest;
+}
+
+CTask *CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexUseMobilePhone::CTaskComplexUseMobilePhone(const int iDuration)
+    : m_iDuration(iDuration),
+      m_timer(),
+      m_bIsAborting(false),
+      m_bQuit(false)
+{
+}
+
+CTaskComplexUseMobilePhone::~CTaskComplexUseMobilePhone()
+{
+}
+
+void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
+{
+    pPed->RemoveWeaponModel(330);
+    pPed->SetCurrentWeapon(pPed->m_eStoredWeapon);
+    pPed->m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
+    if (pPed->GetPlayerData())
+        pPed->GetPlayerData()->m_bDontAllowWeaponChange = false;
+}
+
+bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    // returns from each branch, where Android keeps a result in rt: the original passes the priority as the constant
+    // and loads iPriority before `this`; it also clears bUsingMobilePhone (0x478) before bDontAcceptIKLookAts (0x474)
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        bool rt = m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+        if (rt)
+        {
+            pPed->m_nPedFlags.bUsingMobilePhone = false;
+            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+            if (pPed->m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+                RemovePhoneModel(pPed);
+        }
+        return rt;
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PAUSE)
+    {
+        pPed->m_nPedFlags.bUsingMobilePhone = false;
+        pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+        return true;
+    }
+    else
+    {
+        if (pEvent)
+        {
+            if (pEvent->GetEventType() == CEventTypes::EVENT_ON_FIRE && pPed->IsPlayer())
+                return true;
+            m_bIsAborting = true;
+        }
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PHONE_OUT)
+            m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        return false;
+    }
+}
+
+void CTaskComplexUseMobilePhone::Stop(CPed *pPed)
+{
+    if (m_bQuit)
+        return;
+    m_bQuit = true;
+    MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+}
+
+CTask *CTaskComplexUseMobilePhone::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_PHONE_IN:
+        if (m_iDuration >= 0)
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
+        pNextSubTask = new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_PHONE_TALK, 4.0f,
+                                              CTaskTypes::TASK_SIMPLE_PHONE_TALK, "PhoneChat", false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PHONE_TALK:
+        pNextSubTask = new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_PHONE_OUT, 4.0f, CTaskTypes::TASK_SIMPLE_PHONE_OUT,
+                                              "PhoneOut", false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PHONE_OUT:
+        // the original returns straight from here, and keeps pNextSubTask in edi for the other cases
+        if (!m_bQuit && m_bIsAborting)
+            return new CTaskSimplePause(1000);
+        pPed->m_nPedFlags.bUsingMobilePhone = false;
+        pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+        // FAKEMATCH (#1029): pNextSubTask is NULL already; the original zeroes edi again after the two flags
+        pNextSubTask = NULL;
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        m_bIsAborting = false;
+        m_timer.Unset();
+        if (m_bQuit)
+        {
+            pPed->m_nPedFlags.bUsingMobilePhone = false;
+            pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
+            pNextSubTask = NULL;  // FAKEMATCH (#1029): as above, where this block joins it
+        }
+        else
+            pNextSubTask = CreateFirstSubTask(pPed);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexUseMobilePhone::CreateFirstSubTask(CPed *pPed)
+{
+    pPed->m_nPedFlags.bUsingMobilePhone = true;
+    pPed->m_nPedFlags.bDontAcceptIKLookAts = true;
+    if (pPed->IsPlayer())
+        ((CPlayerPed *)pPed)->ClearWeaponTarget();
+    if (pPed->m_eStoredWeapon == WEAPONTYPE_UNIDENTIFIED)
+    {
+        pPed->m_eStoredWeapon = pPed->GetWeapon()->GetWeaponType();
+        pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+    }
+    if (pPed->GetPlayerData())
+        pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
+    if (pPed->IsPlayer())
+        TheCamera.ClearPlayerWeaponMode();
+    CTaskSimpleStandStill taskStandStill(0, false, false, 8.0f);
+    taskStandStill.ProcessPed(pPed);
+    return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_PHONE_IN, 4.0f, CTaskTypes::TASK_SIMPLE_PHONE_IN, "PhoneIn",
+                                  false);
+}
+
+CTask *CTaskComplexUseMobilePhone::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (pPed->GetPlayerData())
+        pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
+    if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_PAUSE)
+    {
+        CAnimBlendAssociation *pStartAnim =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_PHONE_IN);
+        CAnimBlendAssociation *pEndAnim =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_PHONE_OUT);
+        if (pStartAnim)
+        {
+            if (pStartAnim->GetCurrentTime() >= 0.85f)
+                pPed->AddWeaponModel(330);
+        }
+        else if (pEndAnim)
+        {
+            if (pEndAnim->GetCurrentTime() >= 1.566 && pEndAnim->GetCurrentTime() - pEndAnim->GetTimeStep() < 1.566)
+                RemovePhoneModel(pPed);
+        }
+        else if (m_timer.IsOutOfTime())
+            pReturnTask = new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_PHONE_OUT, 4.0f,
+                                                 CTaskTypes::TASK_SIMPLE_PHONE_OUT, "PhoneOut", false);
+    }
+    if (pPed->GetPlayerData())
+    {
+        pPed->GetPlayerData()->m_bPlayerSprintDisabled = true;
+        if (pPed->GetPlayerData()->m_fSprintEnergy < 0.0f)
+            pPed->GetPlayerData()->m_fSprintEnergy = 0.0f;
+        CTaskSimplePlayerOnFoot *pTaskPlayerOnFoot =
+            (CTaskSimplePlayerOnFoot *)pPed->GetPedIntelligence()->FindTaskByType(
+                CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT);
+        if (pTaskPlayerOnFoot)
+            pTaskPlayerOnFoot->PlayerControlZelda((CPlayerPed *)pPed, true);
+        pPed->GetPlayerData()->m_bPlayerSprintDisabled = false;
+    }
+    return pReturnTask;
+}
+
+CTaskComplexUseGoggles::CTaskComplexUseGoggles()
+{
+}
+
+CTaskComplexUseGoggles::~CTaskComplexUseGoggles()
+{
+}
+
+bool CTaskComplexUseGoggles::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+}
+
+CTask *CTaskComplexUseGoggles::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_GOGGLES_ON:
+        pPed->PutOnGoggles();
+        pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GOGGLES_OFF:
+        pPed->TakeOffGoggles();
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexUseGoggles::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pReturnTask;
+    pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
+    if (pPed->m_pGogglesClump == NULL)
+        pReturnTask = new CTaskSimpleRunAnim(ANIM_ATTACK_GOGGLES, ANIM_WEAPON_ATTACK, 4.0f,
+                                             CTaskTypes::TASK_SIMPLE_GOGGLES_ON, "GogglesOn", false);
+    else
+        pReturnTask = new CTaskSimpleRunAnim(ANIM_ATTACK_GOGGLES, ANIM_WEAPON_ATTACK, 4.0f,
+                                             CTaskTypes::TASK_SIMPLE_GOGGLES_OFF, "GogglesOff", false);
+    return pReturnTask;
+}
+
+CTask *CTaskComplexUseGoggles::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
+    if (pPed->GetPlayerData())
+    {
+        pPed->GetPlayerData()->m_bPlayerSprintDisabled = true;
+        if (pPed->GetPlayerData()->m_fSprintEnergy < 0.0f)
+            pPed->GetPlayerData()->m_fSprintEnergy = 0.0f;
+        CTaskSimplePlayerOnFoot *pTaskPlayerOnFoot =
+            (CTaskSimplePlayerOnFoot *)pPed->GetPedIntelligence()->FindTaskByType(
+                CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT);
+        if (pTaskPlayerOnFoot)
+            pTaskPlayerOnFoot->PlayerControlZelda((CPlayerPed *)pPed, true);
+        pPed->GetPlayerData()->m_bPlayerSprintDisabled = false;
+    }
+    return pReturnTask;
+}
+
+CTaskComplexInWater::CTaskComplexInWater()
+{
+}
+
+CTaskComplexInWater::~CTaskComplexInWater()
+{
+}
+
+CTask *CTaskComplexInWater::CreateFirstSubTask(CPed *pPed)
+{
+    if (pPed->IsPlayer() || CPopulation::IsSunbather(pPed->GetModelIndex()))
+        return new CTaskSimpleSwim(NULL, NULL);
+    if (pPed->m_nPedFlags.bDrownsInWater)
+        return new CTaskComplexDie(WEAPONTYPE_DROWNING, ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f, false, false, 0,
+                                   false);
+    CPedGroup *pThisPedsGroup = CPedGroups::GetPedsGroup(pPed);
+    if (pThisPedsGroup && pThisPedsGroup->GetGroupMembership()->GetLeader() &&
+        pThisPedsGroup->GetGroupMembership()->GetLeader()->GetPlayerData())
+        return new CTaskSimpleSwim(NULL, pThisPedsGroup->GetGroupMembership()->GetLeader());
+    if (pPed->GetCharCreatedBy() == MISSION_CHAR &&
+        pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
+    {
+        CVector vecTargetPos =
+            ((CTaskSimpleGoToPoint *)pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
+                ->GetTarget();
+        return new CTaskSimpleSwim(&vecTargetPos, NULL);
+    }
+    return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f, false);
+}
+
+CTask *CTaskComplexInWater::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+bool CTaskSimpleSetCharDecisionMaker::ProcessPed(CPed *pPed)
+{
+    pPed->GetPedIntelligence()->SetPedDecisionMakerType(m_iDM);
+    return true;
+}
+
+CTaskComplexUseSequence::CTaskComplexUseSequence(const int id)
+    : m_id(id),
+      m_iProgress1(0),
+      m_iProgress2(-1),
+      m_iRepeatProgress(0)
+{
+    CTaskSequences::ms_taskSequence[m_id].Register();
+}
+
+CTaskComplexUseSequence::~CTaskComplexUseSequence()
+{
+    if (m_id != -1)
+        CTaskSequences::ms_taskSequence[m_id].DeRegister();
+}
+
+bool CTaskComplexUseSequence::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    if (b && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage *)pEvent)->HasKilledPed())
+    {
+        CTaskSequences::ms_taskSequence[m_id].DeRegister();
+        m_id = -1;
+    }
+    return b;
+}
+
+CTask *CTaskComplexUseSequence::CreateNextSubTask(CPed *pPed)
+{
+    if (m_id == -1)
+        return NULL;
+    return CTaskSequences::ms_taskSequence[m_id].CreateNextSubTask(pPed, m_iProgress1, m_iRepeatProgress);
+}
+
+CTask *CTaskComplexUseSequence::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_id == -1)
+        return NULL;
+
+    CTask *p = CTaskSequences::ms_taskSequence[m_id].CreateFirstSubTask(pPed, m_iProgress1, m_iRepeatProgress);
+    if (m_iProgress2 != -1 && p != NULL)
+    {
+        if (p->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
+        {
+            CTaskComplexUseSequence *pTaskUseSequence = (CTaskComplexUseSequence *)p;
+            pTaskUseSequence->SetProgress(m_iProgress2, -1);
+        }
+    }
+    return p;
+}
+
+CTask *CTaskComplexUseSequence::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskSimpleWaitUntilAreaCodesMatch::CTaskSimpleWaitUntilAreaCodesMatch(CPed *pTargetPed)
+    : CTaskSimpleStandStill(1000, true, false, 8.0f),
+      m_pTargetPed(pTargetPed)
+{
+    if (m_pTargetPed)
+        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+}
+
+CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
+{
+    if (m_pTargetPed)
+        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+}
+
+#ifdef NONMATCHING
+// The original doesn't merge the two `if (!bInVehicle) return CTaskSimpleStandStill::ProcessPed(pPed); return
+// false;` blocks into one, and puts `return true` straight after the m_pTargetPed test (0x60 bytes against 0x41).
+// Tried: an early `return true`, inverted bInVehicle tests, ternaries, else-if chains, a result local, and both
+// conditions joined with `||`.
+bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
+{
+    if (m_pTargetPed)
+    {
+        // the player is going through an entry exit: wait for it to finish
+        if (CEntryExitManager::GetEnterState() != EE_DOING_NOTHING)
+        {
+            if (!pPed->m_nPedFlags.bInVehicle)
+                return CTaskSimpleStandStill::ProcessPed(pPed);
+            return false;
+        }
+        if (m_pTargetPed->GetAreaCode() != pPed->GetAreaCode())
+        {
+            if (!pPed->m_nPedFlags.bInVehicle)
+                return CTaskSimpleStandStill::ProcessPed(pPed);
+            return false;
+        }
+    }
+    return true;
+}
+#endif
+
+// Draft, but outside #ifdef NONMATCHING: cl only emits CTaskComplexUseEffectRunning/Sprinting's out-of-line copies
+// (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
+// the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and
+// this has them the other way round; a result local with breaks and a CEntity local for NULL changed nothing.
+CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed *pPed)
+{
+    C2dEffect *pClosestFreeScriptedEffect = ComputeClosestFreeScriptedEffect(*pPed);
+    if (!pClosestFreeScriptedEffect)
+        return NULL;
+    g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
+    switch (m_iMoveState)
+    {
+    case PEDMOVE_WALK:
+        return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
+    case PEDMOVE_RUN:
+        return new CTaskComplexUseEffectRunning(pClosestFreeScriptedEffect, NULL);
+    case PEDMOVE_SPRINT:
+        return new CTaskComplexUseEffectSprinting(pClosestFreeScriptedEffect, NULL);
+    default:
+        return new CTaskComplexUseEffect(pClosestFreeScriptedEffect, NULL);
+    }
+}

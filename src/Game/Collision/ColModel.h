@@ -88,7 +88,7 @@ public:
     void GetTrianglePoint(CVector &pt, int32 index) const;
     void GetShadTrianglePoint(CVector &pt, int32 index) const;
     // the count and the sections come right before the triangles here
-    int32 GetNoOfColModelSections() { return ((int32 *)m_pTriangleArray)[-1]; }
+    int32 GetNoOfColModelSections() { return m_useColModelSections ? ((int32 *)m_pTriangleArray)[-1] : 0; }
     const CColModelSection &GetColModelSection(int32 i)
     {
         return ((const CColModelSection *)((int32 *)m_pTriangleArray - 1))[-1 - i];

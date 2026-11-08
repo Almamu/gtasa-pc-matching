@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskSimpleSay@@QAE@IH@Z:near
 extern CTaskComplexEvasiveStep__ctor:near
-extern CTaskComplexMoveFollowPointRoute__ctor:near
+extern _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb:near
 extern CVector__Magnitude:near
 extern CVector__Sub:near
 extern CheckTaskGoToPOINT:near
@@ -509,7 +509,7 @@ lea ecx, [esp + 064h]
 push ecx
 push 4
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 jmp short loc_4bed2c
 loc_4bed2a:
 xor eax, eax
@@ -778,7 +778,7 @@ lea ecx, [esp + 064h]
 push ecx
 push 4
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 jmp short loc_4bf0b0
 loc_4bf0ae:
 xor eax, eax

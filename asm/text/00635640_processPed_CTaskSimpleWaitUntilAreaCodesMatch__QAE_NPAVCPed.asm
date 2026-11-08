@@ -5,13 +5,13 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed:near
 extern _ZN17CEntryExitManager17ms_exitEnterStateE:byte
-public ?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z
+public _ZN34CTaskSimpleWaitUntilAreaCodesMatch10ProcessPedEP4CPed
 public loc_635647
 public loc_63564c
 public loc_63566e
 public loc_63568e
 .text segment byte public use32 'CODE'
-?processPed@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@@Z:
+_ZN34CTaskSimpleWaitUntilAreaCodesMatch10ProcessPedEP4CPed:
 mov eax, dword ptr [ecx + 020h]
 test eax, eax
 jne short loc_63564c

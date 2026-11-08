@@ -23,7 +23,7 @@ extern _ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb:near
 extern _ZN7CVector9NormaliseEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _eh_handler_626fc0:near
-extern nTime:byte
+extern _ZN21CTaskSimpleStandStill18ms_iStandStillTimeE:byte
 extern random:near
 extern sub_621500:near
 extern unk_858b44:byte
@@ -135,7 +135,7 @@ mov dword ptr [esp + 074h], eax
 test eax, eax
 mov dword ptr [esp + 068h], 2
 je short loc_62706a
-mov edx, dword ptr ds:[nTime]
+mov edx, dword ptr ds:[_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE]
 push 041000000h
 push 0
 push 0

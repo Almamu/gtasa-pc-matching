@@ -14,6 +14,7 @@
 class CEntity;
 class CVector2D;
 class CPed;
+class CVector2D;
 class CVehicle;
 
 class CTaskSimpleGunControl : public CTaskSimple
