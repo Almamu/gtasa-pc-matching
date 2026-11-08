@@ -59,6 +59,7 @@ name,label
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_bIsInitialised@CStreaming@@2HA,_ZN10CStreaming17ms_bIsInitialisedE
@@ -67,6 +68,7 @@ name,label
 ?ms_channelError@CStreaming@@2HA,_ZN10CStreaming15ms_channelErrorE
 ?ms_currentZoneType@CStreaming@@2HA,unk_8e4c20
 ?ms_dualLayer@CFileMgr@@2HA,unk_b71b60
+?ms_fFarClipPlane@CRenderer@@2MA,_ZN9CRenderer16ms_fFarClipPlaneE
 ?ms_files@CStreaming@@2PAUCStreamingFile@@A,_ZN10CStreaming8ms_filesE
 ?ms_imageOffsets@CStreaming@@2PAIA,_ZN10CStreaming15ms_imageOffsetsE
 ?ms_imageSize@CStreaming@@2IA,_ZN10CStreaming12ms_imageSizeE
@@ -116,9 +118,11 @@ __local_src_Game_Renderer_streaming__gMedicList,_medicModelsByTown
 __local_src_Game_Renderer_streaming__gbForceLayerRead,unk_9654c4
 __local_src_Game_Renderer_streaming__pCurrentRenderLink,unk_8e48a0
 __real@38000000,unk_858b14
+__real@3ba3d70a,unk_858b4c
 __real@3ca3d70a,unk_858b38
 __real@3dcccccd,unk_858b1c
 __real@40400000,unk_858b3c
+__real@41700000,unk_858b48
 __real@42200000,unk_858a10
 __real@42700000,unk_858b34
 __real@42a00000,unk_858a14

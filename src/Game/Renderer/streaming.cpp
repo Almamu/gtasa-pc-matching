@@ -617,8 +617,6 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList &list, uint32 reqFlag)
     }
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
@@ -633,14 +631,10 @@ void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
 
     int32 visAreaSector;
 
-    nLeft = MinX / 200.0f + 15.0f;
-    nLeft = nLeft > 0 ? nLeft : 0;
-    nBottom = MinY / 200.0f + 15.0f;
-    nBottom = nBottom > 0 ? nBottom : 0;
-    nRight = MaxX / 200.0f + 15.0f;
-    nRight = nRight < 29 ? nRight : 29;
-    nTop = MaxY / 200.0f + 15.0f;
-    nTop = nTop < 29 ? nTop : 29;
+    nLeft = MAX((Int32)(MinX / 200.0f + 15.0f), 0);
+    nBottom = MAX((Int32)(MinY / 200.0f + 15.0f), 0);
+    nRight = MIN((Int32)(MaxX / 200.0f + 15.0f), 29);
+    nTop = MIN((Int32)(MaxY / 200.0f + 15.0f), 29);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -653,7 +647,6 @@ void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
         }
     }
 }
-#endif
 
 void CStreaming::InstanceLoadedModels(const CVector &posn)
 {

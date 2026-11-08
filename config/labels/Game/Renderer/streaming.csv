@@ -34,6 +34,7 @@ _ZN10CStreaming19RequestSpecialModelEiPKci,__placed_f409d10,0
 _ZN10CStreaming19SetModelIsDeletableEi,__placed_f409c10,0
 _ZN10CStreaming19StartRenderEntitiesEv,__placed_f4096c0,0
 _ZN10CStreaming19UpdateForAnimViewerEv,__placed_f40e960,0
+_ZN10CStreaming20AddLodsToRequestListERK7CVectorj,__placed_f40c520,0
 _ZN10CStreaming20GetDefaultMedicModelEv,__placed_f407d20,0
 _ZN10CStreaming20ReclassifyLoadedCarsEv,__placed_f40afa0,0
 _ZN10CStreaming20RemoveLeastUsedModelEj,__placed_f40cfd0,0
@@ -494,6 +495,14 @@ loc_40c4eb,__placed_f40c450,155
 loc_40c500,__placed_f40c450,176
 loc_40c50e,__placed_f40c450,190
 loc_40c519,__placed_f40c450,201
+loc_40c5c8,__placed_f40c520,168
+loc_40c5e3,__placed_f40c520,195
+loc_40c5f7,__placed_f40c520,215
+loc_40c605,__placed_f40c520,229
+loc_40c630,__placed_f40c520,272
+loc_40c650,__placed_f40c520,304
+loc_40c684,__placed_f40c520,356
+loc_40c69a,__placed_f40c520,378
 loc_40cf87,__placed_f40cf80,7
 loc_40cf9c,__placed_f40cf80,28
 loc_40cfbc,__placed_f40cf80,60
