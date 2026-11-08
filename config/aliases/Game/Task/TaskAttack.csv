@@ -60,6 +60,7 @@ name,label
 ??_7CTaskSimpleStealthKill@@6B@,__vt__CTask_86DA74
 ??_7CTaskSimpleThrowControl@@6B@,_ZTV23CTaskSimpleThrowControl
 ??_7CTaskSimpleThrowProjectile@@6B@,_ZTV26CTaskSimpleThrowProjectile
+??_7CTaskSimpleUseGun@@6B@,_ZTV17CTaskSimpleUseGun
 ??_C@_05FOKHLNEN@DILDO?$AA@,aDildo
 ??_C@_05HGEOAPGK@SWORD?$AA@,aSword
 ??_C@_05NDGEBPFO@KNIFE?$AA@,aKnife
@@ -94,6 +95,7 @@ name,label
 ??_ECTaskSimpleStealthKill@@UAEPAXI@Z,CTask_86DA74__scalar_destructor
 ??_ECTaskSimpleThrowControl@@UAEPAXI@Z,_ZN23CTaskSimpleThrowControlD0Ev
 ??_ECTaskSimpleThrowProjectile@@UAEPAXI@Z,_ZN26CTaskSimpleThrowProjectileD0Ev
+??_ECTaskSimpleUseGun@@UAEPAXI@Z,_ZN17CTaskSimpleUseGunD0Ev
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
 ?ANIM_LOOP_END@CTaskSimpleGangDriveBy@@0MA,unk_8d2e80
 ?ANIM_LOOP_FIRE@CTaskSimpleGangDriveBy@@0MA,unk_8d2e84
@@ -139,6 +141,7 @@ name,label
 ?Clone@CTaskSimpleStealthKill@@UBEPAVCTask@@XZ,CTask_86DA74__clone
 ?Clone@CTaskSimpleThrowControl@@UBEPAVCTask@@XZ,_ZNK23CTaskSimpleThrowControl5CloneEv
 ?Clone@CTaskSimpleThrowProjectile@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleThrowProjectile5CloneEv
+?Clone@CTaskSimpleUseGun@@UBEPAVCTask@@XZ,_ZNK17CTaskSimpleUseGun5CloneEv
 ?CloneEditable@CEventVehicleDamageWeapon@@UBEPAVCEvent@@XZ,CEventVehicleDamageWeapon__m40
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ComputeEntitySeekPos@CEntitySeekPosCalculatorRadiusAngleOffset@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK41CEntitySeekPosCalculatorRadiusAngleOffset20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
@@ -200,6 +203,7 @@ name,label
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?FindTargetOnGround@CTaskSimpleFight@@AAE_NPAVCPed@@@Z,sub_61d6f0
 ?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,_ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_
+?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,_ZN17CTaskSimpleUseGun7FireGunEP4CPedb
 ?GenerateDamageEvent@CWeapon@@SAEPAVCPed@@PAVCEntity@@W4eWeaponType@@HW4ePedPieceTypes@@H@Z,_ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi
 ?GetBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed15GetBonePositionER5RwV3djb
 ?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,_ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
@@ -232,6 +236,7 @@ name,label
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleStealthKill@@UBEHXZ,CTask_86DA74__getId
 ?GetTaskType@CTaskSimpleThrowProjectile@@UBEHXZ,_ZNK26CTaskSimpleThrowProjectile11GetTaskTypeEv
+?GetTaskType@CTaskSimpleUseGun@@UBEHXZ,_ZNK17CTaskSimpleUseGun11GetTaskTypeEv
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
 ?GetTransformedBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed26GetTransformedBonePositionER5RwV3djb
 ?GetWantedLevel@CPed@@QAEHXZ,CPed__GetWantedLevel
@@ -265,6 +270,7 @@ name,label
 ?MakeAbortable@CTaskSimpleStealthKill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86DA74__m18
 ?MakeAbortable@CTaskSimpleThrowControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN23CTaskSimpleThrowControl13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleThrowProjectile__m18
+?MakeAbortable@CTaskSimpleUseGun@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN17CTaskSimpleUseGun13MakeAbortableEP4CPediPK6CEvent
 ?ManageAnim@CTaskSimpleGangDriveBy@@AAE_NPAVCPed@@@Z,_ZN22CTaskSimpleGangDriveBy10ManageAnimEP4CPed
 ?Normalise@CVector2D@@QAEXXZ,sub_44e480
 ?ObjectDamage@CObject@@QAEXMPAVCVector@@0PAVCEntity@@W4eWeaponType@@@Z,_ZN7CObject12ObjectDamageEfP7CVectorS1_P7CEntity11eWeaponType
@@ -279,14 +285,17 @@ name,label
 ?ProcessPed@CTaskSimpleStealthKill@@UAE_NPAVCPed@@@Z,CTaskSimpleStealthKill__ProcessPed
 ?ProcessPed@CTaskSimpleThrowControl@@UAE_NPAVCPed@@@Z,_ZN23CTaskSimpleThrowControl10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleThrowProjectile10ProcessPedEP4CPed
+?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,_ZN17CTaskSimpleUseGun10ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ReleaseCoverPoint@CPed@@QAEXXZ,_ZN4CPed17ReleaseCoverPointEv
+?RemoveStanceAnims@CTaskSimpleUseGun@@AAEXPAVCPed@@M@Z,sub_61e8e0
 ?RequirePistolWhip@CTaskSimpleUseGun@@SA_NPAVCPed@@PAVCEntity@@@Z,sub_61e200
 ?Reset@CTaskSimpleUseGun@@QAEXPAVCPed@@PAVCEntity@@VCVector@@CF@Z,sub_624dc0
 ?SetCurrentWeapon@CPed@@QAEXH@Z,_ZN4CPed16SetCurrentWeaponEi
 ?SetCurrentWeapon@CPed@@QAEXW4eWeaponType@@@Z,_ZN4CPed16SetCurrentWeaponE11eWeaponType
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetNewPlayerWeaponMode@CCamera@@QAEXFFF@Z,_ZN7CCamera22SetNewPlayerWeaponModeEsss
+?SetPedPosition@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,_ZN17CTaskSimpleUseGun14SetPedPositionEP4CPed
 ?SetPlayerMoveAnim@CTaskSimpleFight@@AAEXPAVCPlayerPed@@@Z,sub_61c9b0
 ?SetTaskDuckSecondary@CPedIntelligence@@QAEXG@Z,_ZN16CPedIntelligence20SetTaskDuckSecondaryEt
 ?StartAnim@CTaskSimpleBeHit@@AAEXPAVCPed@@@Z,_ZN16CTaskSimpleBeHit9StartAnimEP4CPed
@@ -298,6 +307,7 @@ name,label
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?g_fx@@3VFx_c@@A,g_fx
+?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
 ?m_aHitOffset@CTaskSimpleFight@@2PAVCVector@@A,_ZN16CTaskSimpleFight12m_aHitOffsetE
@@ -341,6 +351,7 @@ __real@3cb851ec,unk_86d9c0
 __real@3ccccccd,unk_859038
 __real@3d23d70a,unk_858cec
 __real@3d4ccccd,g_blendDistInv_
+__real@3d8f5c29,unk_858ca8
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84

@@ -8,6 +8,8 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/ColPoint.h"
+#include "../Collision/Collision.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Crime.h"
@@ -34,8 +36,10 @@
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"
+#include "../Ragdoll/IKChain.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/glass.h"
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Bike.h"
@@ -67,6 +71,11 @@ enum eFiringTasks
 
 // In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
 
 CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 nIdlePeriod)
     : CTaskSimple(),
@@ -1081,6 +1090,167 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
 }
 
 #ifdef NONMATCHING
+// Android's code with PC's calls (CGlass::BreakGlassPhysically, the col point's piece type for FightHitObj, the
+// pedestrian's m_pMat). Not close yet: the original's frame is 0x18 bytes bigger (its two GetBoundCentre temporaries
+// have slots of their own, at 68h and 74h), and it keeps this in ebp and currentCombo in ebx where cl swaps them.
+uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
+{
+    CVector vecDelta;
+    CVector vecPed2HitPed, vecTemp;
+    float fTempDist;
+    uint8 nHit = false;
+    uint8 nColPieceType = 0;
+    uint8 nSwingMissed = true;
+    float fSphereDist = 0.0f, fBoundCentreDist = 0.0f;
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
+    tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
+
+    CMatrix matTestPoint;
+
+    if (pPed == FindPlayerPed(-1) && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
+        CGlass::BreakGlassPhysically(vec, currentCombo.aRadius[m_nCurrentMove]);
+
+    CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
+    CEntity **ppCloseCars = pPed->GetPedIntelligence()->GetNearbyVehicles();
+    CEntity *ppCloseObjects[16];
+    int16 nNumObj = 0;
+    CPed *pConnectWithPed = NULL;
+    if (pPed->IsPlayer())
+        CWorld::FindObjectsInRange(vec, 5.0f, true, &nNumObj, 16, ppCloseObjects, false, false, false, true, false);
+
+    FightSetUpCol(currentCombo.aRadius[m_nCurrentMove]);
+    CMatrix matTestStrike(*pPed->m_pMat);
+    matTestStrike.SetTranslateOnly(vec);
+
+    for (int i = 0; i < 2 * 16 + nNumObj; i++)
+    {
+        CEntity *pCloseEntity;
+        CPed *pHitPed = NULL;
+        CVehicle *pHitCar = NULL;
+        CObject *pHitObj = NULL;
+        if (i < 16)
+        {
+            pCloseEntity = ppClosePeds[i];
+            pHitPed = (CPed *)pCloseEntity;
+        }
+        else if (i < 2 * 16)
+        {
+            pCloseEntity = ppCloseCars[i - 16];
+            pHitCar = (CVehicle *)pCloseEntity;
+        }
+        else
+        {
+            pCloseEntity = ppCloseObjects[i - 2 * 16];
+            pHitObj = (CObject *)pCloseEntity;
+        }
+
+        if (pCloseEntity == NULL)
+            continue;
+
+        fSphereDist = pCloseEntity->GetBoundRadius() + currentCombo.aRadius[m_nCurrentMove];
+        if (pHitPed && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
+            fSphereDist += currentCombo.aRadius[m_nCurrentMove] * 0.5f;
+
+        if ((pHitPed && (pHitPed->GetUsesCollision() || pHitPed->IsAlive() == false ||
+                         (pHitPed->m_nPedFlags.bInVehicle && pHitPed->m_pMyVehicle &&
+                          pHitPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))) ||
+            (pHitCar && pHitCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR) || (pHitObj && pHitObj->GetUsesCollision()))
+        {
+            if (pHitPed)
+            {
+                // Android's Magnitude2DSqr: a new inline in Vector.h changes CAEPoliceScannerAudioEntity's code
+                CVector vecBoundDist = pCloseEntity->GetBoundCentre() - vec;
+                fBoundCentreDist = vecBoundDist.x * vecBoundDist.x + vecBoundDist.y * vecBoundDist.y;
+            }
+            else
+                fBoundCentreDist = (pCloseEntity->GetBoundCentre() - vec).MagnitudeSqr();
+
+            if (fBoundCentreDist < fSphereDist * fSphereDist)
+            {
+                if (pHitPed)
+                {
+                    int nCountLoops = 0;
+                    CColModel *pColModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(pHitPed->m_nModelIndex))
+                                               ->AnimatePedColModelSkinnedWorld((RpClump *)pHitPed->m_pRwObject);
+                    CCollisionData *pColData = pColModel->GetCollisionData();
+                    nHit = false;
+                    while (nCountLoops < 2)
+                    {
+                        for (int j = 0; j < pColData->m_nNoOfSpheres; j++)
+                        {
+                            vecDelta = pColData->m_pSphereArray[j].m_vecCentre - vec;
+                            fTempDist = vecDelta.MagnitudeSqr();
+                            fSphereDist = pColData->m_pSphereArray[j].m_fRadius + currentCombo.aRadius[m_nCurrentMove];
+                            fSphereDist *= fSphereDist;
+                            if (fTempDist < fSphereDist)
+                            {
+                                nColPieceType = PED_SPHERE_CHEST;
+                                CPed *pTempPed = FightHitPed(pPed, pHitPed, vec, vecDelta, nColPieceType);
+                                if (pTempPed)
+                                    pConnectWithPed = pTempPed;
+                                nSwingMissed = false;
+                                nHit = true;
+                                break;
+                            }
+                        }
+                        if (!nHit && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
+                        {
+                            vec += pPed->m_pMat->GetForward() * 1.5f * currentCombo.aRadius[m_nCurrentMove];
+                            nCountLoops++;
+                        }
+                        else
+                            nCountLoops = 10;
+                    }
+                }
+                else
+                {
+                    int32 nNumCols = CCollision::ProcessColModels(
+                        matTestStrike, m_sStrikeColModel, pCloseEntity->GetMatrix(), pCloseEntity->GetColModel(),
+                        CWorld::m_aTempColPts, NULL, NULL, false);
+                    if (nNumCols > 0)
+                    {
+                        if (pHitCar)
+                            FightHitCar(pPed, pHitCar, CWorld::m_aTempColPts[0].GetPosition(),
+                                        CWorld::m_aTempColPts[0].GetNormal(), CWorld::m_aTempColPts[0].GetPieceTypeB(),
+                                        CWorld::m_aTempColPts[0].GetSurfaceTypeB());
+                        else if (pHitObj)
+                            FightHitObj(pPed, pHitObj, CWorld::m_aTempColPts[0].GetPosition(),
+                                        CWorld::m_aTempColPts[0].GetNormal(), CWorld::m_aTempColPts[0].GetPieceTypeB(),
+                                        CWorld::m_aTempColPts[0].GetSurfaceTypeB());
+                    }
+                }
+            }
+        }
+    }
+
+    if (nSwingMissed)
+    {
+        if (pPed->IsPlayer())
+        {
+            CEventSoundQuiet eventNoise(pPed, 40.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+            GetEventGlobalGroup()->Add(eventNoise, false);
+        }
+    }
+
+    if (m_nComboSet == MCOMBO_UNARMED_4 && m_nCurrentMove == MATTACK_2 && m_pAnim)
+    {
+        CAnimBlendAssociation *pBeKneedAnim = NULL;
+        if (pConnectWithPed)
+            pBeKneedAnim = RpAnimBlendClumpGetAssociation((RpClump *)pConnectWithPed->m_pRwObject, ANIM_MELEE_HIT_2);
+        if (pBeKneedAnim == NULL)
+        {
+            m_pAnim->SetBlendDelta(-4.0f);
+            m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+            m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        }
+    }
+
+    pPed->m_vecWeaponPrevPos = vec;
+    return false;
+}
+#endif
+
+#ifdef NONMATCHING
 // 23 bytes off at the end: the original sets ax from nChosenMove before the `fBestHeading > -10.0f` branch and gives
 // the m_fDesiredHeading store its own epilogue (the store after the pops); here both paths share one epilogue that
 // starts with the mov. Tried a return in the store branch, an early return for !bLookForTarget, the test inverted
@@ -1229,6 +1399,119 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
     return MATTACK_1;
 }
 
+float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f;
+
+CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength,
+                                     bool8 bAimImmediate)
+    : CTaskSimple()
+{
+    m_bIsFinished = false;
+    m_bIsInControl = true;
+    m_bMoveControl = false;
+    m_bFiredGun = false;
+    m_bBlockedLOS = false;
+    m_nFireGunThisFrame = 0;
+    m_bSkipAim = false;
+    m_nNextCommand = nCommand;
+    m_nLastCommand = -1;
+    m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+    m_pTargetEntity = pTargetEntity;
+    if (m_pTargetEntity)
+        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+    m_vecCoords = vecTarget;
+    m_pAnim = NULL;
+    m_pWeaponInfo = NULL;
+    m_nBurstLength = nBurstLength;
+    m_nBurstShots = 0;
+    m_nCountDownFrames = 0xff;
+    m_armIkInUse = false;
+    m_lookIkInUse = false;
+    m_bAimImmediate = bAimImmediate;
+}
+
+int CTaskSimpleUseGun::GetTaskType() const
+{
+    return CTaskTypes::TASK_SIMPLE_USE_GUN;
+}
+
+CTaskSimpleUseGun::~CTaskSimpleUseGun()
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+    if (m_pAnim)
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+}
+
+void CTaskSimpleUseGun::AbortIK(CPed *pPed)
+{
+    if (m_armIkInUse)
+    {
+        if (g_ikChainMan.IsArmPointing(0, pPed))
+            g_ikChainMan.AbortPointArm(0, pPed, 250);
+        if (g_ikChainMan.IsArmPointing(1, pPed))
+            g_ikChainMan.AbortPointArm(1, pPed, 250);
+        m_armIkInUse = false;
+    }
+    if (m_lookIkInUse)
+    {
+        if (g_ikChainMan.IsLooking(pPed))
+            g_ikChainMan.AbortLookAt(pPed, 250);
+        m_lookIkInUse = false;
+    }
+    pPed->m_ik.ClearFlag(PEDIK_EVERYTHING_USED);
+}
+
+bool CTaskSimpleUseGun::ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand)
+{
+    m_bIsInControl = true;
+    if (pTargetEntity != m_pTargetEntity)
+    {
+        if (m_pTargetEntity)
+            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+        m_pTargetEntity = pTargetEntity;
+        if (m_pTargetEntity)
+            m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        AbortIK(pPed);
+        m_armIkInUse = false;
+        m_lookIkInUse = false;
+    }
+    if (nCommand > m_nNextCommand)
+        m_nNextCommand = nCommand;
+    return true;
+}
+
+bool CTaskSimpleUseGun::PlayerPassiveControlGun()
+{
+    m_bIsInControl = true;
+    if (m_nLastCommand < GCOMMAND_FIRE && m_nNextCommand < GCOMMAND_FIRE)
+    {
+        m_nNextCommand = GCOMMAND_END_LEISURE;
+        return true;
+    }
+    return false;
+}
+
+bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
+{
+    float maxAccel = 0.07f * CTimer::GetTimeStep();
+    float diff = pMoveVec->y - m_vecMoveCommand.y;
+    if (diff > maxAccel)
+        m_vecMoveCommand.y += maxAccel;
+    else if (diff < -maxAccel)
+        m_vecMoveCommand.y -= maxAccel;
+    else
+        m_vecMoveCommand.y = pMoveVec->y;
+    diff = pMoveVec->x - m_vecMoveCommand.x;
+    if (diff > maxAccel)
+        m_vecMoveCommand.x += maxAccel;
+    else if (diff < -maxAccel)
+        m_vecMoveCommand.x -= maxAccel;
+    else
+        m_vecMoveCommand.x = pMoveVec->x;
+    m_bMoveControl = true;
+    return true;
+}
+
 // CTaskSimpleUseGun's StartCountDown (sub_61E160): CTaskSimpleGunControl inlines it, so its body comes first
 void CTaskSimpleUseGun::StartCountDown(uint8 nNumIdleFrames, bool bMax)
 {
@@ -1237,6 +1520,94 @@ void CTaskSimpleUseGun::StartCountDown(uint8 nNumIdleFrames, bool bMax)
     else
         m_nCountDownFrames = nNumIdleFrames;
     m_bFiredGun = false;
+}
+
+void CTaskSimpleUseGun::ClearAnim(CPed *pPed)
+{
+    if (m_pAnim && m_pAnim->GetBlendAmount() > 0.0f && m_pAnim->GetBlendDelta() >= 0.0f)
+        m_pAnim->SetBlendDelta(-8.0f);
+    if (m_pAnim)
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+    m_pAnim = NULL;
+    if (m_nLastCommand < GCOMMAND_END_LEISURE)
+        m_nLastCommand = GCOMMAND_NONE;
+    AbortIK(pPed);
+}
+
+void CTaskSimpleUseGun::FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleUseGun *pFightTask = (CTaskSimpleUseGun *)pData;
+    if (pFightTask->m_nBurstShots > 0 &&
+        (pAnim->GetAnimId() == ANIM_WEAPON_RELOAD || pAnim->GetAnimId() == ANIM_WEAPON_RELOAD_CROUCH) &&
+        pFightTask->m_nLastCommand == GCOMMAND_RELOAD)
+    {
+        if (pFightTask->m_nNextCommand < GCOMMAND_END_LEISURE)
+            pFightTask->m_nNextCommand = GCOMMAND_RELOAD;
+    }
+    if (pFightTask->m_pAnim == pAnim)
+        pFightTask->m_pAnim = NULL;
+}
+
+CTask *CTaskSimpleUseGun::Clone() const
+{
+    return new CTaskSimpleUseGun(m_pTargetEntity, m_vecCoords, m_nLastCommand, m_nBurstLength, m_bAimImmediate);
+}
+
+void CTaskSimpleUseGun::Reset(CPed *pPed, CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength)
+{
+    m_vecCoords = vecTarget;
+    m_nBurstLength = nBurstLength;
+    m_nBurstShots = 0;
+    m_nCountDownFrames = 0xff;
+    m_bBlockedLOS = false;
+    AbortIK(pPed);
+    m_armIkInUse = false;
+    m_lookIkInUse = false;
+    if (pTargetEntity != m_pTargetEntity)
+    {
+        if (m_pTargetEntity)
+            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+        m_pTargetEntity = pTargetEntity;
+        if (m_pTargetEntity)
+            m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+    }
+}
+
+bool CTaskSimpleUseGun::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        RemoveStanceAnims(pPed, -4.0f);
+        if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        if (m_pAnim)
+        {
+            if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+                m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = NULL;
+        }
+        m_bIsFinished = true;
+        AbortIK(pPed);
+        if (pPed->GetPlayerData())
+            pPed->GetPlayerData()->m_fAttackButtonCounter = 0.0f;
+        return true;
+    }
+    m_nNextCommand = GCOMMAND_END_LEISURE;
+    return false;
+}
+
+bool CTaskSimpleUseGun::SetPedPosition(CPed *pPed)
+{
+    if (m_pWeaponInfo == CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill()))
+    {
+        if (m_nFireGunThisFrame & 1)
+            FireGun(pPed, false);
+        if (m_nFireGunThisFrame & 2)
+            FireGun(pPed, true);
+        m_nFireGunThisFrame = 0;
+    }
+    return false;
 }
 
 uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;

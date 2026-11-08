@@ -462,6 +462,12 @@ public:
     static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);
     void AbortIK(CPed *pPed);
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
+    void SetMoveAnim(CPed *pPed);
+    void RemoveStanceAnims(CPed *pPed, float fBlendDelta);
+    void FireGun(CPed *pPed, bool bLHand);
+    void AimGun(CPed *pPed);
 };
 
 // 0x38 bytes

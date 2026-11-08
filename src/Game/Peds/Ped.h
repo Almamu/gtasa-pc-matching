@@ -297,7 +297,8 @@ public:
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
-    uint8 _pad720[0xd];  // 0x720: not declared yet
+    CVector m_vecWeaponPrevPos;  // 0x720
+    uint8 _pad72c;  // 0x72c: not declared yet
     uint8 m_nExtraMeleeCombo;  // 0x72d
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
     uint8 _pad72f;  // 0x72f: not declared yet
