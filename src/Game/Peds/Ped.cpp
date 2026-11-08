@@ -1112,7 +1112,11 @@ bool CPed::PositionAnyPedOutOfCollision()
 // against the 74 that would keep it out). Tried: the comparison the other way round, bNearestCoors set before it,
 // tested in it, and the nodes branch as a plain if. bUsesCollision is declared first and set where Android sets it:
 // that is what keeps it on the stack and gives ebx to nDoor and ebp to the col model, as the original has them;
-// bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it)
+// bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it).
+// Also tried: the car node's distance in a CVector local, the node pointer in a local, the ped distance first in a
+// float, `if (bUseNodes)` after the return, and SetMoveSpeed() for the speed copies. The logging compiler's weighted
+// cost of a call grows with how cold its block looks (about x2 inside the nodes branch, x3.4 one if deeper); this
+// call would need x5.3 to stay out of line
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -2863,7 +2867,8 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // +4 and the col model's copy at +0x2c where this has them at +0x10 and +0x18, and the slots sharing them (the landing
 // speed, the hurt speeds, the loop's counter and column pointers) move with them. Same instructions and size
 // otherwise. Tried: the locals at the top in five other orders, fHitGround initialised, the 2D magnitude declared at
-// the top or the block, vecLandSpeed declared before pAnim
+// the top or the block, vecLandSpeed declared before pAnim, and inline getters in place of members (GetModelIndex,
+// GetMoveSpeed, GetRwObject, GetPosition for fOldZPos, m_nPedState for GetPedState)
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};
@@ -4257,11 +4262,13 @@ static float unk_8d1380 = 0.2f;
 static float unk_8d21f0 = 5.0f;
 
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
-// bleeds four frames in eight, and the rain splashes have no sniper distance. 546 bytes differ: the original's frame
-// is 12 bytes bigger (every local from the shadow's bone position on sits 0xc higher), the shadow's x distance loads
-// its two camera copies the other way round, `shadowAllowed = m_nPedFlags.bIsDucking` is a branch on the flag in the
-// original where this computes the bit into bl (bool, bool8 and Bool8 alike), and StoreShadowForPedObject's six
-// arguments are loaded before they're pushed in the original
+// bleeds four frames in eight, and the rain splashes have no sniper distance. The splash's velocity is assigned (its
+// temporary is the frame's 12 extra bytes), the piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the
+// ducking test an if/else, which is what branches on the flag. 26 bytes differ: the shadow's x distance subtracts its
+// two camera copies the other way round ([eax] then [esi] in the original; writing y first, a separate +=, a
+// CVector2D, RwV3d for shadowPos or the test in the if don't give it), and the splash's position copy stores x and y
+// straight after loading them, before the two pushes for GetRandomNumberInRange, where this stores them after
+// (an assignment, the copy constructor, the array element, fxMults after it and `pos.x = pos.x + ...` don't either)
 void CPed::PreRenderAfterTest()
 {
     if (GetPedIntelligence()->GetTaskSwim())
