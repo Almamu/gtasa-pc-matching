@@ -15,6 +15,12 @@ class CTaskSimpleSwim;
 class CVector;
 class CVehicle;
 
+class CVehiclePotentialCollisionScanner
+{
+public:
+    static const float ms_fMinAvoidSpeed;
+};
+
 class CEntityScanner
 {
     friend class CPedIntelligence;
@@ -211,6 +217,8 @@ public:
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
+    // inline in Android; PC calls an out-of-line copy (421050)
+    void IncrementAngerAtPlayer(const int iAnger);
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
