@@ -356,6 +356,27 @@ void CCamera::ProcessFOVLerp()
     }
 }
 
+// FAKEMATCH (#1078): Placeable.h declares them out of line, as other files call 41cc70 and 50e420, but this file has
+// Android's inline bodies; these file-local definitions stand in for the header's inlines
+inline CVector CPlaceable::GetRight() const
+{
+    if (m_pMat)
+        return m_pMat->GetRight();
+    return m_transform.GetRight();
+}
+
+inline CVector CPlaceable::GetUp() const
+{
+    if (m_pMat)
+        return m_pMat->GetUp();
+    return CVector(0.0f, 0.0f, 1.0f);
+}
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 // Android's CIdleCam lives in Camera.cpp: only what CCam::Init calls is declared yet
 class CIdleCam
 {
@@ -1048,4 +1069,83 @@ void CCam::GetVectorsReadyForRW()
     TempRight = CrossProduct(Front, Up);
     TempRight.Normalise();
     Up = CrossProduct(TempRight, Front);
+}
+
+extern float gMovieCamMinDist[9];
+extern float gMovieCamMaxDist[9];
+
+// camId is the shot, MOVIECAM20 to MOVIECAMPLANE3. As in Android's, it's made an index with an unsigned subtraction, but
+// PC's switch tests the shot again (camId + 20 against 20 and 28), where Android's cases are the indexes 0 to 8
+bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck)
+{
+    camId -= 20u;
+
+    if (gbExitCam[camId])
+        return true;
+
+    float *pMin = &gMovieCamMinDist[camId];
+    float *pMax = &gMovieCamMaxDist[camId];
+
+    CVector Diff = *pDst - *pSrc;
+    float len = Diff.Magnitude();
+    bool bLenInDistLimits = len >= *pMin && len <= *pMax;
+
+    CEntity *pEntity = CamTargetEntity;
+
+    bool bLineOfSightToVehicleIsClear = true;
+
+    if (bLineOfSightCheck)
+    {
+        CColPoint colPoint;
+        CEntity *pHitEntity;
+
+        CWorld::pIgnoreEntity = pEntity;
+        bLineOfSightToVehicleIsClear = !CWorld::ProcessLineOfSight(*pDst, *pSrc, colPoint, pHitEntity, true, true,
+                                                                   false, false, false, false, false, false);
+        CWorld::pIgnoreEntity = NULL;
+    }
+
+    switch (camId + MOVIECAM20)
+    {
+    case MOVIECAM20:
+    case MOVIECAM21:
+    case MOVIECAM22:
+    case MOVIECAM23:
+    case MOVIECAM24:
+    case MOVIECAM25:
+    case MOVIECAMPLANE1:
+    case MOVIECAMPLANE2:
+    case MOVIECAMPLANE3:
+        if (!bLenInDistLimits || !bLineOfSightToVehicleIsClear ||
+            CTimer::GetTimeInMilliseconds() > gDWCineyCamEndTime)
+            return true;
+        break;
+    }
+
+    return false;
+}
+
+extern CVector DWCineyCamLastPos;
+
+void CCam::GetCoreDataForDWCineyCamMode(CEntity **pEntity, CVehicle **pVehicle, CVector *dst, CVector *src,
+                                        CVector *targetUp, CVector *targetRight, CVector *targetForward,
+                                        CVector *targetMotion, float *targetVel, CVector *targetAngMotion,
+                                        float *targetAngVel, CColSphere *sph)
+{
+    *pEntity = CamTargetEntity;
+    *pVehicle = (CVehicle *)*pEntity;
+    *dst = (*pVehicle)->GetPosition();
+    *src = DWCineyCamLastPos;
+
+    *targetUp = (*pVehicle)->GetUp();
+    *targetRight = (*pVehicle)->GetRight();
+    *targetForward = (*pVehicle)->GetForward();
+
+    *targetMotion = (*pVehicle)->m_vecMoveSpeed;
+    *targetVel = targetMotion->Magnitude();
+
+    *targetAngMotion = (*pVehicle)->m_vecTurnSpeed;
+    *targetAngVel = targetAngMotion->Magnitude();
+
+    sph->Set((*pVehicle)->GetBoundRadius(), (*pVehicle)->GetBoundCentre(), 0, 0, 255);
 }

@@ -4,6 +4,7 @@ name,label
 ?BOAT_UNDERWATER_CAM_BLUR@@3HA,a5
 ?BOAT_UNDERWATER_CAM_COLORMAG_LIMIT@@3MA,unk_8cc7a8
 ?ConeCastCollisionResolve@CCamera@@QAE_NPAVCVector@@00MMPAM@Z,sub_51a5d0
+?DWCineyCamLastPos@@3VCVector@@A,unk_b6fe8c
 ?FadeBlue@CDraw@@2EA,unk_c3efaa
 ?FadeGreen@CDraw@@2EA,unk_c3efa9
 ?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
@@ -21,6 +22,7 @@ name,label
 ?MI_TRAFFICLIGHTS_MIAMI@@3GA,MI_TRAFFICLIGHTS_MIAMI
 ?MI_TRAFFICLIGHTS_TWOVERTICAL@@3GA,MI_TRAFFICLIGHTS_TWOVERTICAL
 ?ProcessFOVLerp@CCamera@@QAEXM@Z,_ZN7CCamera14ProcessFOVLerpEf
+?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,sub_50d430
 ?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
 ?Reset@CIdleCam@@QAEX_N@Z,_ZN8CIdleCam5ResetEb
@@ -34,6 +36,8 @@ name,label
 ?gDWLastModeForCineyCam@@3HA,unk_8cc488
 ?gIdleCam@@3VCIdleCam@@A,gIdleCam
 ?gLastFrameProcessedDWCineyCam@@3HA,unk_8ccb9c
+?gMovieCamMaxDist@@3PAMA,unk_8ccbf0
+?gMovieCamMinDist@@3PAMA,unk_8ccbcc
 ?gPlayerPedVisible@@3_NA,unk_8cc380
 ?gbCineyCamMessageDisplayed@@3CA,gbCineyCamMessageDisplayed
 ?gbExitCam@@3PA_NA,unk_b6ec70
@@ -48,6 +52,7 @@ name,label
 ?miStreetlamp1@@3GA,_miStreetlamp1
 ?miStreetlamp2@@3GA,_miStreetlamp2
 ?miTelgrphpole02@@3GA,_miTelgrphpole02
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 __local_src_Game_Core_Camera_?$S1@?O@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4IA,unk_b700d8
