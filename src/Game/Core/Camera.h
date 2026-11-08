@@ -7,6 +7,7 @@
 
 struct RwCamera;
 class CEntity;
+class CPed;
 class CVector;
 
 // One of the cutscene camera's splines: its number of points, then each point's floats (cutscenecamera.cpp)
@@ -34,6 +35,14 @@ enum
     SCRIPT_ZOOM_ONE,
     SCRIPT_ZOOM_TWO,
     SCRIPT_ZOOM_THREE,
+};
+
+// CCamera::WhoIsInControlOfTheCamera and TakeControl's WhoIsTakingControl: the DWARF's anonymous enum (camera.h:54)
+enum
+{
+    NO_ONE,
+    SCRIPT_CAM_CONTROL,
+    OBBE_CAM_CONTROL,
 };
 
 // CCamera::GetFadingDirection's results: the DWARF's anonymous enum (camera.h:52)
@@ -98,6 +107,8 @@ enum
 };
 
 // 0x238 bytes: Render2dStuff and RenderScene index Cams with that stride
+class CPed;
+
 class CCam
 {
 public:
@@ -322,6 +333,7 @@ public:
     void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
     float FindCamFOV();
     static float m_fMouseAccelHorzntl;
+    static float m_f3rdPersonCHairMultY;  // a static here, where Android's is a member
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet
     bool m_bCamDirectlyBehind;  // 0x1a
@@ -370,7 +382,8 @@ public:
     uint8 _pad94[0xa0 - 0x94];  // 0x94: not declared yet
     int m_motionBlur;  // 0xa0
     int m_imotionBlurAddAlpha;  // 0xa4
-    uint8 _pada8[0xb4 - 0xa8];  // 0xa8: not declared yet
+    uint8 _pada8[0xb0 - 0xa8];  // 0xa8: not declared yet
+    int WhoIsInControlOfTheCamera;  // 0xb0
     int32 m_nCarZoom;  // 0xb4
     uint8 _padb8[0xd8 - 0xb8];  // 0xb8: not declared yet
     float m_fPedZoomValueScript;  // 0xd8
@@ -412,7 +425,7 @@ public:
     CQueuedMode PlayerWeaponMode;  // 0x830
     uint8 _pad83c[0x854 - 0x83c];  // 0x83c: not declared yet
     CVector m_cvecAimingTargetCoors;  // 0x854
-    uint8 _pad860[0x86c - 0x860];  // 0x860: not declared yet
+    CVector m_vecFixedModeVector;  // 0x860
     CVector m_vecFixedModeSource;  // 0x86c
     CVector m_vecFixedModeUpOffSet;  // 0x878
     CVector m_vecCutSceneOffset;  // 0x884
@@ -453,9 +466,11 @@ public:
     uint8 _padc3e[0xc5c - 0xc3e];  // 0xc3e: not declared yet
     float m_vectorTrackStartTime;  // 0xc5c
     float m_vectorTrackEndTime;  // 0xc60
-    uint8 _padc64[0xc7c - 0xc64];  // 0xc64: not declared yet
+    CVector m_vectorTrackFrom;  // 0xc64
+    CVector m_vectorTrackTo;  // 0xc70
     bool m_bVectorTrackSmoothEnds;  // 0xc7c
-    uint8 _padc7d[0xc8c - 0xc7d];  // 0xc7d: not declared yet
+    uint8 _padc7d[0xc80 - 0xc7d];  // 0xc7d: not declared yet
+    CVector m_VectorTrackScript;  // 0xc80
     bool m_bVectorTrackScript;  // 0xc8c
     uint8 _padc8d[0xc94 - 0xc8d];  // 0xc8d: not declared yet
     float m_shakeStartTime;  // 0xc94
@@ -467,12 +482,15 @@ public:
     float m_FOVLerpEnd;  // 0xcb0
     bool m_bFOVLerpSmoothEnds;  // 0xcb4
     bool m_bFOVScript;  // 0xcb5
-    uint8 _padcb6[0xcbc - 0xcb6];  // 0xcb6: not declared yet
+    uint8 _padcb6[0xcb8 - 0xcb6];  // 0xcb6: not declared yet
+    float m_MyFOV;  // 0xcb8
     float m_vectorMoveStartTime;  // 0xcbc
     float m_vectorMoveEndTime;  // 0xcc0
-    uint8 _padcc4[0xcdc - 0xcc4];  // 0xcc4: not declared yet
+    CVector m_vectorMoveFrom;  // 0xcc4
+    CVector m_vectorMoveTo;  // 0xcd0
     bool m_bVectorMoveSmoothEnds;  // 0xcdc
-    uint8 _padcdd[0xcec - 0xcdd];  // 0xcdd: not declared yet
+    uint8 _padcdd[0xce0 - 0xcdd];  // 0xcdd: not declared yet
+    CVector m_VectorMoveScript;  // 0xce0
     bool m_bVectorMoveScript;  // 0xcec
     bool m_bPersistFOV;  // 0xced
     bool m_bPersistCamPos;  // 0xcee
@@ -513,6 +531,9 @@ public:
     void ProcessVectorMoveLinear(float t);
     void ProcessFOVLerp();
     void ProcessFOVLerp(float t);
+    void ProcessScriptedCommands();
+    float Find3rdPersonQuickAimPitch();
+    bool ConsiderPedAsDucking(CPed *pPed);
     void SetMotionBlur(int Red, int Green, int Blue, int blur, int Type);
     bool Using1stPersonWeaponMode();
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
@@ -560,8 +581,17 @@ public:
                                   float *pDist);
     void AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                           float fFOV);
+    bool IsExtraEntityToIgnore(CEntity *pEntity);
 };
 
 extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera *pCam, float Power);
+// defined in Camera.cpp
+extern "C" float gPedCylinderWidth;
+
+// defined in Camera.cpp
+float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed);
+
+// defined in Camera.cpp
+extern "C" float gLastRadiusUsedInCollisionPreventionOfCamera;

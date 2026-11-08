@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskSimplePause@@QAE@H@Z:near
-extern CTaskComplexMoveFollowPointRoute__ctor:near
+extern _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb:near
 extern CTask_86EDBC__constructor:near
 extern CTask_86EDE0__constructor:near
 extern _ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb:near
@@ -155,7 +155,7 @@ push 0
 push ecx
 push edx
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 mov ecx, dword ptr [esp + 4]
 mov dword ptr fs:[0], ecx
 pop esi

@@ -6,6 +6,7 @@
 #include "TaskTypes.h"
 #include "TaskGoTo.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
 
 class CTaskUtilityLineUpPedWithCar;
@@ -464,11 +465,62 @@ public:
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
 };
 
+// 0x1c bytes
+class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    int m_iTargetDoor;  // 0x10
+    bool m_bDraggedBySelf;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pTaskUtilityLineUpPedWithCar;  // 0x18
+public:
+    CTaskComplexCarSlowBeDraggedOut(CVehicle *pTargetVehicle, const int iTargetDoor, const bool bDraggedBySelf);
+    virtual ~CTaskComplexCarSlowBeDraggedOut();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_iTargetDoor, m_bDraggedBySelf);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+private:
+    CTask *CreateSubTask(const int iSubTaskType);
+    void CreateTaskUtilityLineUpPedWithCar(CPed *pPed);
+    void PrepareVehicleForPedExit(CPed *pPed);
+    void PreparePedForVehicleExit(CPed *pPed);
+};
+
+// 0x14 bytes
+class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    int m_iTargetDoor;  // 0x10
+public:
+    CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle *pTargetVehicle, const int iTargetDoor);
+    virtual ~CTaskComplexCarSlowBeDraggedOutAndStandUp();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_pTargetVehicle, m_iTargetDoor);
+    }
+    virtual int GetTaskType() const  // vtable 4
+    {
+        return CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT_AND_STAND_UP;
+    }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x2c bytes
 class CTaskSimpleBikeJacked : public CTaskSimple
 {
     bool m_bIsFinished;  // 0x08
     CAnimBlendAssociation *m_pAnim;  // 0x0c
-    int32 m_nFinishAnim;  // 0x10, an AnimationId (AnimManager.h is not included here)
+    AnimationId m_nFinishAnim;  // 0x10
     CVehicle *m_pTargetVehicle;  // 0x14
     int m_iTargetDoor;  // 0x18
     int m_iDownTime;  // 0x1c
@@ -488,6 +540,77 @@ public:
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x1c bytes
+class CTaskSimpleCarFallOut : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    int m_iTargetDoor;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x18
+public:
+    CTaskSimpleCarFallOut(CVehicle *pTargetVehicle, const int iTargetDoor, CTaskUtilityLineUpPedWithCar *pUtility);
+    virtual ~CTaskSimpleCarFallOut();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleCarFallOut(m_pTargetVehicle, m_iTargetDoor, m_pUtility); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_FALL_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    virtual bool SetPedPosition(CPed *pPed);  // vtable 8
+    static void FinishAnimFallOutCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void ComputeAnimID(int &animGroup, int &animID) const;
+    void StartAnim(const CPed *pPed);
+};
+
+// 0x0c bytes
+class CTaskSimpleSetPedAsAutoDriver : public CTaskSimple
+{
+    CVehicle *m_pTargetVehicle;  // 0x08
+public:
+    CTaskSimpleSetPedAsAutoDriver(CVehicle *pTargetVehicle);
+    virtual ~CTaskSimpleSetPedAsAutoDriver();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleSetPedAsAutoDriver(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_PED_AS_AUTO_DRIVER; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+};
+
+// 0x24 bytes
+class CTaskComplexGoToBoatSteeringWheel : public CTaskComplex
+{
+    CVector m_vTargetPos;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x18
+    bool m_bAchievedPoint;  // 0x1c
+    int m_iStartTime;  // 0x20
+public:
+    CTaskComplexGoToBoatSteeringWheel(CVehicle *pTargetVehicle);
+    virtual ~CTaskComplexGoToBoatSteeringWheel();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexGoToBoatSteeringWheel(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_BOAT_STEERING_WHEEL; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    bool GetAchievedSteeringWheel() const { return m_bAchievedPoint; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType);
+    void ComputeTargetPos();
+};
+
+// 0x10 bytes
+class CTaskComplexGetOnBoatSeat : public CTaskComplex
+{
+    CVehicle *m_pTargetVehicle;  // 0x0c
+public:
+    CTaskComplexGetOnBoatSeat(CVehicle *pTargetVehicle);
+    virtual ~CTaskComplexGetOnBoatSeat();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexGetOnBoatSeat(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GET_ON_BOAT_SEAT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 };
 
 // 0x18 bytes
@@ -577,50 +700,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
-};
-
-// 0x1c bytes
-class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex
-{
-    CVehicle *m_pTargetVehicle;  // 0x0c
-    int m_iTargetDoor;  // 0x10
-public:
-    CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle *pTargetVehicle, const int iTargetDoor);
-    virtual ~CTaskComplexCarSlowBeDraggedOutAndStandUp();  // vtable 0
-    virtual CTask *Clone() const  // vtable 1
-    {
-        return new CTaskComplexCarSlowBeDraggedOutAndStandUp(m_pTargetVehicle, m_iTargetDoor);
-    }
-    virtual int GetTaskType() const  // vtable 4
-    {
-        return CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT_AND_STAND_UP;
-    }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
-private:
-    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
-};
-
-class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex
-{
-    CVehicle *m_pTargetVehicle;  // 0x0c
-    int m_iTargetDoor;  // 0x10
-    bool m_bDraggedBySelf;  // 0x14
-    CTaskUtilityLineUpPedWithCar *m_pTaskUtilityLineUpPedWithCar;  // 0x18
-public:
-    CTaskComplexCarSlowBeDraggedOut(CVehicle *pTargetVehicle, const int iTargetDoor, const bool bDraggedBySelf);
-    virtual ~CTaskComplexCarSlowBeDraggedOut();  // vtable 0
-    virtual CTask *Clone() const  // vtable 1
-    {
-        return new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_iTargetDoor, m_bDraggedBySelf);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT; }  // vtable 4
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 };
 
 class CTaskSimpleCreateCarAndGetIn : public CTaskSimple

@@ -3,7 +3,10 @@
 #include "Timer.h"
 #include "player.h"
 #include "../Control/gamelogic.h"
+#include "../Maths/Maths.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Task/TaskSecondary.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/mblur.h"
 #include "../Maths/Maths.h"
@@ -312,6 +315,62 @@ void CCamera::RenderMotionBlur()
         CMBlur::MotionBlurRender(m_pRwCamera, m_BlurRed, m_BlurGreen, m_BlurBlue, m_motionBlur, m_BlurType,
                                  m_imotionBlurAddAlpha);
     }
+}
+
+void CCamera::ProcessVectorTrackLinear(float t)
+{
+    m_bVectorTrackScript = true;
+
+    if (m_bVectorTrackSmoothEnds)
+    {
+        m_VectorTrackScript.x =
+            m_vectorTrackFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
+                                      (m_vectorTrackTo.x - m_vectorTrackFrom.x);
+        m_VectorTrackScript.y =
+            m_vectorTrackFrom.y + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
+                                      (m_vectorTrackTo.y - m_vectorTrackFrom.y);
+        m_VectorTrackScript.z =
+            m_vectorTrackFrom.z + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
+                                      (m_vectorTrackTo.z - m_vectorTrackFrom.z);
+    }
+    else
+    {
+        m_VectorTrackScript.x = m_vectorTrackFrom.x + t * (m_vectorTrackTo.x - m_vectorTrackFrom.x);
+        m_VectorTrackScript.y = m_vectorTrackFrom.y + t * (m_vectorTrackTo.y - m_vectorTrackFrom.y);
+        m_VectorTrackScript.z = m_vectorTrackFrom.z + t * (m_vectorTrackTo.z - m_vectorTrackFrom.z);
+    }
+}
+
+void CCamera::ProcessVectorMoveLinear(float t)
+{
+    m_bVectorMoveScript = true;
+
+    if (m_bVectorMoveSmoothEnds)
+    {
+        m_VectorMoveScript.x = m_vectorMoveFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
+                                                        (m_vectorMoveTo.x - m_vectorMoveFrom.x);
+        m_VectorMoveScript.y = m_vectorMoveFrom.y + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
+                                                        (m_vectorMoveTo.y - m_vectorMoveFrom.y);
+        m_VectorMoveScript.z = m_vectorMoveFrom.z + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
+                                                        (m_vectorMoveTo.z - m_vectorMoveFrom.z);
+    }
+    else
+    {
+        m_VectorMoveScript.x = m_vectorMoveFrom.x + t * (m_vectorMoveTo.x - m_vectorMoveFrom.x);
+        m_VectorMoveScript.y = m_vectorMoveFrom.y + t * (m_vectorMoveTo.y - m_vectorMoveFrom.y);
+        m_VectorMoveScript.z = m_vectorMoveFrom.z + t * (m_vectorMoveTo.z - m_vectorMoveFrom.z);
+    }
+}
+
+void CCamera::ProcessFOVLerp(float t)
+{
+    m_bFOVScript = true;
+
+    if (m_bFOVLerpSmoothEnds)
+        m_MyFOV = m_FOVLerpStart +
+                  ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (m_FOVLerpEnd - m_FOVLerpStart);
+    else
+        m_MyFOV = m_FOVLerpStart + t * (m_FOVLerpEnd - m_FOVLerpStart);
 }
 
 void CCamera::ProcessVectorTrackLinear()
@@ -985,3 +1044,48 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     return true;
 }
 #endif
+void CCamera::ProcessScriptedCommands()
+{
+    ProcessVectorMoveLinear();
+    ProcessVectorTrackLinear();
+    ProcessFOVLerp();
+}
+
+float CCamera::Find3rdPersonQuickAimPitch()
+{
+    // FAKEMATCH (#1022): the parentheses keep cl from folding 0.5 * PI / 180 into one constant, as the original multiplies twice
+    float fScreenAngle = (Cams[ActiveCam].FOV * 0.5f) * PI / 180.0f;
+    float fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
+    float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
+
+    float fPitch = Cams[ActiveCam].Alpha + CMaths::ATan(fUpMult);
+    return -fPitch;
+}
+
+void CCamera::TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl)
+{
+    bool SafeToTakeControl = true;
+
+    if (WhoIsTakingControl == OBBE_CAM_CONTROL)
+    {
+        if (WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
+            SafeToTakeControl = false;
+    }
+
+    if (SafeToTakeControl)
+    {
+        WhoIsInControlOfTheCamera = WhoIsTakingControl;
+        m_bLookingAtVector = true;
+        m_iModeToGoTo = CCam::MODE_FIXED;
+        m_bLookingAtPlayer = false;
+        m_vecFixedModeVector = TargetCoors;
+        m_iTypeOfSwitch = CamSwitchStyle;
+        m_bStartInterScript = true;
+    }
+}
+
+bool CCamera::ConsiderPedAsDucking(CPed *pPed)
+{
+    CTaskSimpleDuck *pTask = pPed->GetPedIntelligence()->GetTaskDuck(true);
+    return pTask && pPed->m_nPedFlags.bIsDucking && !pTask->GetIsAborting();
+}

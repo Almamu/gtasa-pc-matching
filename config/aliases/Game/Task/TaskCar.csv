@@ -11,7 +11,7 @@ name,label
 ??0CTaskComplexFallAndGetUp@@QAE@W4AnimationId@@W4AssocGroupId@@H@Z,CTaskComplexFallAndGetUp__ctor
 ??0CTaskComplexGetUpAndStandStill@@QAE@XZ,CTaskComplexGetUpAndStandStill__ctor
 ??0CTaskComplexGoToCarDoorAndStandStill@@QAE@PAVCVehicle@@H_NHMMMH@Z,CTaskComplexGoToCarDoorAndStandStill__ctor
-??0CTaskComplexGoToPointAnyMeans@@QAE@HABVCVector@@MH@Z,CTaskComplexGoToPointAnyMeans__ctor
+??0CTaskComplexGoToPointAnyMeans@@QAE@HABVCVector@@MH@Z,_ZN29CTaskComplexGoToPointAnyMeansC2EiRK7CVectorfi
 ??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,CTask_858EB0__constructor
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
 ??0CTaskSimpleBikeJacked@@QAE@PAVCVehicle@@HHPAVCPed@@_N@Z,CTask_86EFAC__constructor
