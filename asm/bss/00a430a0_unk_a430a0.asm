@@ -98,9 +98,9 @@ public _ZN11CTheScripts23ScriptEffectSystemArrayE
 public unk_a44112
 public unk_a44114
 public unk_a44118
-public _currentCardNum
+public _ZN11CTheScripts17CardStackPositionE
 public unk_a44212
-public _scriptCardDecks
+public _ZN11CTheScripts9CardStackE
 public _ZN11CTheScripts24bDrawSubtitlesBeforeFadeE
 public _ZN11CTheScripts26bDrawOddJobTitleBeforeFadeE
 public _ZN11CTheScripts18bScriptHasFadedOutE
@@ -362,11 +362,11 @@ unk_a44114:
 db 4 dup (?)
 unk_a44118:
 db 248 dup (?)
-_currentCardNum:
+_ZN11CTheScripts17CardStackPositionE:
 db 2 dup (?)
 unk_a44212:
 db 6 dup (?)
-_scriptCardDecks:
+_ZN11CTheScripts9CardStackE:
 db 624 dup (?)
 _ZN11CTheScripts24bDrawSubtitlesBeforeFadeE:
 db 1 dup (?)

@@ -125,6 +125,7 @@ protected:
     bool m_bTillStopped;
     float m_fIdleBlendDelta;
 public:
+    static const int ms_iStandStillTime;
     CTaskSimpleStandStill(const int, const bool, const bool, float);
     virtual ~CTaskSimpleStandStill();
     virtual CTask *Clone() const
@@ -961,4 +962,24 @@ public:
     static void CleanUpForShutdown();
     static void Init();
     static int32 GetAvailableSlot(Bool8 bSequenceForMission);
+};
+
+class CTaskSimpleTriggerLookAt : public CTaskSimple
+{
+    CEntity *m_pEntity;
+    int32 m_time;
+    int32 m_offsetBoneTag;
+    RwV3d m_offsetPos;
+    bool8 m_useTorso;
+    float m_speed;
+    int32 m_blendTime;
+    bool8 m_nonNullEntity;
+    int8 m_priority;
+public:
+    CTaskSimpleTriggerLookAt(CEntity *, int32, int32, RwV3d, bool8, float, int32, int32);
+    virtual ~CTaskSimpleTriggerLookAt();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TRIGGER_LOOK_AT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
 };

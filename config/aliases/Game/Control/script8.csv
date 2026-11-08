@@ -1,0 +1,17 @@
+name,label
+??1CTaskSimpleLookAbout@@UAE@XZ,_CTask_85A164__destructor
+??_C@_06GPBJILPN@UseAtm?$AA@,aUseatm
+??_C@_07CPOKJLOH@HandsUp?$AA@,aHandsup
+??_C@_09MGIJJICC@LookAbout?$AA@,aLookabout
+??_C@_0M@OFEBNODP@ScratchHead?$AA@,aScratchhead
+??_ECTaskSimpleHandsUp@@UAEPAXI@Z,??_GCTaskSimpleHandsUp@@UAEPAXI@Z
+??_ECTaskSimpleLookAbout@@UAEPAXI@Z,CTaskSimpleLookAbout__scalar_dtor
+??_ECTaskSimpleScratchHead@@UAEPAXI@Z,??_GCTaskSimpleScratchHead@@UAEPAXI@Z
+??_ECTaskSimpleUseAtm@@UAEPAXI@Z,??_GCTaskSimpleUseAtm@@UAEPAXI@Z
+?Clone@CTaskSimpleLookAbout@@UBEPAVCTask@@XZ,?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z
+?Clone@CTaskSimpleScratchHead@@UBEPAVCTask@@XZ,_ZNK22CTaskSimpleScratchHead5CloneEv
+?Clone@CTaskSimpleUseAtm@@UBEPAVCTask@@XZ,_ZNK17CTaskSimpleUseAtm5CloneEv
+?GetTaskType@CTaskSimpleRunAnim@@UBEHXZ,_ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
+?GetTaskType@CTaskSimpleRunTimedAnim@@UBEHXZ,_ZNK23CTaskSimpleRunTimedAnim11GetTaskTypeEv
+?IsInterruptable@CTaskSimpleScratchHead@@UBE_NPBVCPed@@@Z,CTaskSimpleScratchHead__m24
+?IsInterruptable@CTaskSimpleUseAtm@@UBE_NPBVCPed@@@Z,CTaskSimpleUseAtm__m24
