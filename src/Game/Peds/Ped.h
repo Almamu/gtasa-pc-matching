@@ -321,7 +321,9 @@ public:
     uint8 _pad74c[0x4];  // 0x74c: not declared yet
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x2f];  // 0x755: not declared yet
+    uint8 _pad755[0x1];  // 0x755: not declared yet
+    UInt16 m_MoneyCarried;  // 0x756
+    uint8 _pad758[0x784 - 0x758];  // 0x758: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -413,6 +415,8 @@ public:
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();
+    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
+    void CreateDeadPedMoney();
     void SetCurrentWeapon(eWeaponType Type);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {
@@ -426,7 +430,6 @@ public:
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
-    void CreateDeadPedMoney();
     void CreateDeadPedWeaponPickups();
     void DeadPedMakesTyresBloody();
     void StopPlayingHandSignal();
@@ -459,7 +462,6 @@ public:
     bool CanBeArrested();
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
-    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
     bool DoGunFlash(int32 nDuration, bool bLHand);
     float GetBikeRidingSkill();
     void SetLookTimer(uint32 nTime);

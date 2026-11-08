@@ -56,6 +56,8 @@ public:
     void StopWeaponEffect();
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
+    // the shotgun, SMG and rifle slots: three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
+    static bool WeaponGroupSharesAmmo(Int32 nSlot) { return nSlot == 3 || nSlot == 4 || nSlot == 5; }
     void Update(CPed *pOwnerPed);
     bool Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
               CVector *pAltPosn);
