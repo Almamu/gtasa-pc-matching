@@ -904,4 +904,3 @@ void CTheScripts::RemoveScriptCheckpoint(int32 ScriptCheckpointIndex)
         NumberOfScriptCheckpoints--;
     }
 }
-

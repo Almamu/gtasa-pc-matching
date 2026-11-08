@@ -170,6 +170,8 @@ public:
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
+    void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
+    void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }

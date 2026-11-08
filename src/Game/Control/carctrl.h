@@ -50,6 +50,7 @@ public:
     static void Init();
     static void ReInit();
     static CVehicle *GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
+    static bool bCarIsBeingCreated;
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
     static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);

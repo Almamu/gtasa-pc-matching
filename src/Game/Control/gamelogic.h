@@ -52,6 +52,9 @@ public:
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
+    static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector Posn, float Orientation);
+    static void UpdateSkip();
+    static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);
     static void SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
                           bool bScriptToFinish);

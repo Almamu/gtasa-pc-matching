@@ -111,6 +111,7 @@ class CVehicle : public CPhysical
 public:
     static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
+    static float m_fAirResistanceMult;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
@@ -375,6 +376,8 @@ public:
     void DoFixedMachineGuns();
     void FireFixedMachineGuns();
     CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    int32 GetSpareHasslePosId();
+    void SetHasslePosId(int32 posId, bool used);
     void SetMatrixForOrientation(float Orientation)
     {
         CMatrix &mat = *m_pMat;

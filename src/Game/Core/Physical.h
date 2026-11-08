@@ -7,10 +7,12 @@
 #include "EntryInfoList.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
+#include "../Weapons/WeaponInfo.h"
 
 class CColPoint;
 class CPtrNodeDoubleLink;
 class CRealTimeShadow;
+class CRepeatSector;
 
 // 0x138 bytes: the offsets are CPhysical::CPhysical's, which writes every member up to m_pRealTimeShadow at 0x134
 class CPhysical : public CEntity
@@ -122,10 +124,13 @@ public:
     void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
     bool GetNeverGoStatic() const { return m_nPhysicalFlags.bNeverGoStatic; }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
+    bool GetIgnoresExplosions() const { return m_nPhysicalFlags.bIgnoresExplosions; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
     void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
     void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
+    // inline here (declared only in Android's header): the original reads the bit through a bool, shr then test
+    bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
     float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
@@ -135,9 +140,43 @@ public:
     void RemoveFromMovingList();
     void AddCollisionRecord(CEntity *pEntity);
     void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }
+    bool ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude);
+    bool ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset, float fCompressionRatio,
+                              float fSuspensionBias, float &fImpulseMagnitude);
     bool ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                  float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                  float &fImpulseMagnitude);
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
                               CVector &vecSpeed);
+    void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
+    void ApplyGravity();
+    void ApplyFrictionMoveForce(CVector vecForce);
+    void ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset);
+    void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
+    void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
+    bool GetHasCollidedWithAnyObject();
+    void RemoveRefsToEntity(CEntity *pEntity);
+    void DettachAutoAttachedEntity();
+    Bool8 CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
+    void ApplyAirResistance();
+    static void PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
+                                                     CVector Offset);
+    float ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector *pVecColPos);
+    void UnsetIsInSafePosition();
+    void ApplySpeed();
+    void ApplyFriction();
+    bool ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint);
+    CEntity *AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt);
+    void PositionAttachedEntity();
+    bool CheckCollision_SimpleCar();
+    bool ProcessCollisionSectorList(Int32 x, Int32 y);
+    bool ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList);
+    void FlushDamagedPieceRecord()
+    {
+        m_nDamagedPieceType = 0;
+        m_fDamageImpulseMagnitude = 0.0f;
+        if (m_pDamageEntity)
+            m_pDamageEntity->CleanUpOldReference(&m_pDamageEntity);
+        m_pDamageEntity = NULL;
+    }
 };

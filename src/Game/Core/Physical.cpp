@@ -1,0 +1,1232 @@
+#include "Physical.h"
+#include "EntryInfoList.h"
+#include "EntryInfoNode.h"
+#include "PtrList.h"
+#include "Sector.h"
+#include "World.h"
+#include "Timer.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Rect.h"
+#include "../Maths/matrix.h"
+#include "../Collision/ColPoint.h"
+#include "../Objects/Object.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Weapons/WeaponInfo.h"
+#include "ModelIndices.h"
+#include "SurfaceTable.h"
+#include "../Renderer/RealTimeShadow.h"
+#include "../Audio/AudioEngine.h"
+#include "../Collision/ColModel.h"
+#include "../Collision/Collision.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Objects/ObjectData.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Task/TaskJumpFall.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Vehicles/Automobile.h"
+#include "../Renderer/zonecull.h"
+#include "Game.h"
+#include "TimeCycle.h"
+#include "player.h"
+
+float DAMPING_LIMIT_IN_FRAME = 0.25f;
+float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
+
+float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
+
+// Android's TweakFloats: const, as the original loads 0.98 as a float for CMaths::Pow, where a literal folds to a double
+static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
+static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
+
+// locals in Android's ApplyFriction; here they're in .data, in this order
+static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
+static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
+static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
+CPhysical::CPhysical()
+{
+    UInt32 loop;
+
+    AllocateStaticMatrix();
+
+    m_pMat->SetUnity();
+
+    m_fMass = 1.0f;
+    m_fTurnMass = 1.0f;
+    m_fMassMultiplier = 1.0f;
+    m_fAirResistance = 0.1f;
+
+    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+    m_vecAverageMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecAverageTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+    m_pMovingListNode = NULL;
+    m_nNoOfStaticFrames = 0;
+    m_nNoOfCollisionRecords = 0;
+    // PC leaves m_LastMaterialToHaveBeenStandingOn alone
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        m_aCollisionRecordPtrs[loop] = NULL;
+    }
+
+    // before the impulse here, where Android has it after the vectors: the original stores it right after the loop
+    m_nDamagedPieceType = 0;
+    m_fDamageImpulseMagnitude = 0.0f;
+    m_pDamageEntity = NULL;
+    m_vecDamageNormal = CVector(0.0f, 0.0f, 0.0f);
+    m_vecDamagePos = CVector(0.0f, 0.0f, 0.0f);
+
+    SetUsesCollision(true);
+
+    m_fPrevDistFromCam = 100.0f;
+
+    m_vecCOM = CVector(0.0f, 0.0f, 0.0f);
+    m_nPhysicalFlags.bExtraHeavy = false;
+    m_nPhysicalFlags.bDoGravity = true;
+    m_nPhysicalFlags.bInfiniteMass = false;
+    m_nPhysicalFlags.bInfiniteMassFixed = false;
+    m_nPhysicalFlags.bPedPhysics = false;
+    m_nPhysicalFlags.bDoorPhysics = false;
+    m_nPhysicalFlags.bHangingPhysics = false;
+    m_nPhysicalFlags.bPoolBallPhysics = false;
+    m_nPhysicalFlags.bIsInWater = false;
+    m_nPhysicalFlags.bCollidedThisFrame = false;
+    m_nPhysicalFlags.bUnFreezable = false;
+    m_nPhysicalFlags.bTrainForceCol = false;
+    m_nPhysicalFlags.bSkipLineCol = false;
+    m_nPhysicalFlags.bCoorsFrozenByScript = false;
+    m_nPhysicalFlags.bDontLoadCollision = false;
+    m_nPhysicalFlags.bHalfSpeedCollision = false;
+    m_fTrueDistanceTravelled = 0.0f;
+    m_nPhysicalFlags.bForceHitReturnFalse = false;
+    m_nPhysicalFlags.bNotDamagedByBullets = false;
+    m_nPhysicalFlags.bNotDamagedByFlames = false;
+    m_nPhysicalFlags.bNotDamagedByCollisions = false;
+    m_nPhysicalFlags.bNotDamagedByMelee = false;
+    m_nPhysicalFlags.bOnlyDamagedByPlayer = false;
+    m_nPhysicalFlags.bIgnoresExplosions = false;
+    m_nPhysicalFlags.bFlyer = false;
+    m_nPhysicalFlags.bNeverGoStatic = false;
+    m_nPhysicalFlags.bUsingSpecialColModel = false;
+    m_nPhysicalFlags.bForceFullWaterCheck = false;
+    m_nPhysicalFlags.bUsesCollisionRecords = false;
+    m_nPhysicalFlags.bRenderScorched = false;
+    m_nPhysicalFlags.bDoorHitEndStop = false;
+    m_nPhysicalFlags.bCarriedByRope = false;
+    m_pAttachToEntity = NULL;
+    m_pNOCollisionVehicle = NULL;
+    m_nPhysicalFlags.bDontProcessCollisionOurSelves = false;
+
+    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+
+    m_lightingFromCollision = 1.0f;
+    m_lightingFromPointLights = 0.0f;
+    m_pRealTimeShadow = NULL;
+}
+
+CPhysical::~CPhysical()
+{
+    if (m_pRealTimeShadow)
+        g_realTimeShadowMan.ReturnRealTimeShadow(m_pRealTimeShadow);
+}
+
+void CPhysical::Remove()
+{
+    if (m_nFlags.bIsBIGBuilding)
+    {
+        CEntity::Remove();
+        return;
+    }
+
+    CEntryInfoNode *pInfoNode = m_listEntryInfo.GetHeadPtr();
+    while (pInfoNode)
+    {
+        CPtrListDoubleLink *pList = pInfoNode->GetListPtr();
+        CPtrNodeDoubleLink *pNode = pInfoNode->GetNodePtr();
+        pNode->Remove(*pList);
+        delete pNode;
+
+        CEntryInfoNode *pOldInfoNode = pInfoNode;
+        pInfoNode = pInfoNode->GetNextPtr();
+        pOldInfoNode->Remove(m_listEntryInfo);
+        delete pOldInfoNode;
+    }
+}
+
+void CPhysical::RemoveAndAdd()
+{
+    if (m_nFlags.bIsBIGBuilding)
+    {
+        CEntity::Remove();
+        CEntity::Add();
+        return;
+    }
+
+    CEntryInfoNode *pOldInfoNode = m_listEntryInfo.GetHeadPtr();
+    CEntryInfoNode *pInfoNode;
+    CPtrListDoubleLink *pList, *pOldList;
+    CPtrNodeDoubleLink *pNode;
+
+    CRect rect = GetBoundRect();
+
+    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+
+            // no default and no null test of pList, unlike Android
+            switch (m_info.nType)
+            {
+            case ENTITY_TYPE_VEHICLE:
+                pList = &rsector.GetOverlapVehiclePtrList();
+                break;
+            case ENTITY_TYPE_PED:
+                pList = &rsector.GetOverlapPedPtrList();
+                break;
+            case ENTITY_TYPE_OBJECT:
+                pList = &rsector.GetOverlapObjectPtrList();
+                break;
+            }
+
+            if (pOldInfoNode)
+            {
+                pNode = pOldInfoNode->GetNodePtr();
+                pOldList = pOldInfoNode->GetListPtr();
+                pNode->Remove(*pOldList);
+                pNode->Add(*pList);
+                pOldInfoNode->SetSectorPtr(&rsector);
+                pOldInfoNode->SetListPtr(pList);
+                pOldInfoNode = pOldInfoNode->GetNextPtr();
+            }
+            else
+            {
+                pNode = new CPtrNodeDoubleLink(this);
+                pNode->Add(*pList);
+                pInfoNode = new CEntryInfoNode(&rsector, pList, pNode);
+                pInfoNode->Add(m_listEntryInfo);
+            }
+        }
+    }
+
+    // FAKEMATCH (#972): Android walks pOldInfoNode itself, which keeps it in a register and spills this
+    pInfoNode = pOldInfoNode;
+    while (pInfoNode)
+    {
+        pList = pInfoNode->GetListPtr();
+        pNode = pInfoNode->GetNodePtr();
+        pNode->Remove(*pList);
+        delete pNode;
+
+        CEntryInfoNode *pNodeToDelete = pInfoNode;
+        pInfoNode = pInfoNode->GetNextPtr();
+        pNodeToDelete->Remove(m_listEntryInfo);
+        delete pNodeToDelete;
+    }
+}
+
+void CPhysical::AddToMovingList()
+{
+    if (!m_pMovingListNode && !m_nFlags.bIsStaticWaitingForCollision)
+    {
+        m_pMovingListNode = new CPtrNodeDoubleLink(this);
+        m_pMovingListNode->Add(CWorld::ms_listMovingEntityPtrs);
+    }
+}
+
+void CPhysical::RemoveFromMovingList()
+{
+    if (m_pMovingListNode)
+    {
+        m_pMovingListNode->Remove(CWorld::ms_listMovingEntityPtrs);
+        delete m_pMovingListNode;
+        m_pMovingListNode = NULL;
+    }
+}
+
+void CPhysical::SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint,
+                                      float fReverseNormal)
+{
+    if (fImpulseMagnitude > m_fDamageImpulseMagnitude)
+    {
+        m_nDamagedPieceType = colPoint.GetPieceTypeA();
+        m_fDamageImpulseMagnitude = fImpulseMagnitude;
+        if (m_pDamageEntity)
+            m_pDamageEntity->CleanUpOldReference(&m_pDamageEntity);
+        m_pDamageEntity = pEntity;
+        pEntity->RegisterReference(&m_pDamageEntity);
+        m_vecDamagePos = colPoint.GetPosition();
+        m_vecDamageNormal = fReverseNormal * colPoint.GetNormal();
+
+        if (GetIsTypeObject() && colPoint.GetSurfaceTypeB() == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+            ((CObject *)this)->m_nObjectFlags.bLandedOnMovingCol = true;
+        else if (pEntity->GetIsTypeObject() && colPoint.GetSurfaceTypeA() == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+            ((CObject *)pEntity)->m_nObjectFlags.bLandedOnMovingCol = true;
+    }
+
+    if (m_nPhysicalFlags.bPoolBallPhysics && pEntity->GetModelIndex() == MI_POOL_CUE_BALL && GetIsTypeObject())
+        ((CObject *)this)->LastDamagedWeaponType =
+            ((CObject *)this)->LastDamagedWeaponType == -1 ? WEAPONTYPE_DROWNING : WEAPONTYPE_RUNOVERBYCAR;
+}
+
+void CPhysical::ApplyMoveForce(CVector vecForce)
+{
+    if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics)
+        return;
+
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+        vecForce.z = 0.0f;
+
+    vecForce /= m_fMass;
+    m_vecMoveSpeed += vecForce;
+}
+
+void CPhysical::ApplyTurnForce(CVector vecForce, CVector vecOffset)
+{
+    if (m_nPhysicalFlags.bPedPhysics)
+        return;
+
+    CVector vecCOM(0.0f, 0.0f, 0.0f);
+    if (!m_nPhysicalFlags.bHangingPhysics)
+        vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+    if (m_nPhysicalFlags.bDoorPhysics)
+    {
+        vecForce.z = 0.0f;
+        vecOffset.z = 0.0f;
+    }
+
+    vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / m_fTurnMass;
+    m_vecTurnSpeed += vecForce;
+}
+
+void CPhysical::ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque)
+{
+    CVector vecTempForce = vecForce;
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+        vecTempForce.z = 0.0f;
+
+    if (!m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics)
+    {
+        vecTempForce /= m_fMass;
+        m_vecMoveSpeed += vecTempForce;
+    }
+
+    if (!m_nPhysicalFlags.bPedPhysics && bValidTorque)
+    {
+        CVector vecCOM(0.0f, 0.0f, 0.0f);
+        float fTurnMass = m_fTurnMass;
+        if (m_nPhysicalFlags.bHangingPhysics)
+            fTurnMass += m_vecCOM.z * m_fMass * m_vecCOM.z * 0.5f;
+        else
+            vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+        if (m_nPhysicalFlags.bDoorPhysics)
+        {
+            vecForce.z = 0.0f;
+            vecOffset.z = 0.0f;
+        }
+
+        vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / fTurnMass;
+        m_vecTurnSpeed += vecForce;
+    }
+}
+
+CVector CPhysical::GetSpeed(CVector vecOffset)
+{
+    CVector vecCOM(0.0f, 0.0f, 0.0f);
+    if (!m_nPhysicalFlags.bHangingPhysics)
+        vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+    return CrossProduct(m_vecTurnSpeed + m_vecTurnFriction, vecOffset - vecCOM) + m_vecMoveSpeed + m_vecMoveFriction;
+}
+
+void CPhysical::ApplyMoveSpeed()
+{
+    if (m_nPhysicalFlags.bCoorsFrozenByScript || m_nPhysicalFlags.bDoorPhysics)
+    {
+        m_vecMoveSpeed.x = m_vecMoveSpeed.y = m_vecMoveSpeed.z = 0.0f;
+    }
+    else
+    {
+        GetMatrix().tx += m_vecMoveSpeed.x * CTimer::GetTimeStep();
+        GetMatrix().ty += m_vecMoveSpeed.y * CTimer::GetTimeStep();
+        GetMatrix().tz += m_vecMoveSpeed.z * CTimer::GetTimeStep();
+    }
+}
+
+void CPhysical::ApplyTurnSpeed()
+{
+    if (m_nPhysicalFlags.bCoorsFrozenByScript)
+    {
+        m_vecTurnSpeed.x = m_vecTurnSpeed.y = m_vecTurnSpeed.z = 0.0f;
+    }
+    else
+    {
+        CVector vecTurnSpeed = m_vecTurnSpeed * CTimer::GetTimeStep();
+
+        CVector vec = CrossProduct(vecTurnSpeed, GetMatrix().GetRight());
+        GetMatrix().xx += vec.x;
+        GetMatrix().yx += vec.y;
+        GetMatrix().zx += vec.z;
+
+        vec = CrossProduct(vecTurnSpeed, GetMatrix().GetForward());
+        GetMatrix().xy += vec.x;
+        GetMatrix().yy += vec.y;
+        GetMatrix().zy += vec.z;
+
+        vec = CrossProduct(vecTurnSpeed, GetMatrix().GetUp());
+        GetMatrix().xz += vec.x;
+        GetMatrix().yz += vec.y;
+        GetMatrix().zz += vec.z;
+
+        if (!m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics)
+        {
+            vec = CrossProduct(vecTurnSpeed, Multiply3x3(GetMatrix(), -m_vecCOM));
+            GetMatrix().tx += vec.x;
+            GetMatrix().ty += vec.y;
+            GetMatrix().tz += vec.z;
+        }
+    }
+}
+
+void CPhysical::ApplyGravity()
+{
+    if (m_nPhysicalFlags.bDoGravity && !m_nPhysicalFlags.bDoorPhysics)
+    {
+        if (m_nPhysicalFlags.bHangingPhysics)
+        {
+            CVector vecGrav(0.0f, 0.0f, CTimer::GetTimeStep() * m_fMass * -0.008f);
+            CVector vecPos = Multiply3x3(GetMatrix(), m_vecCOM);
+            ApplyForce(vecGrav, vecPos, true);
+        }
+        else if (GetUsesCollision())
+            m_vecMoveSpeed.z -= CTimer::GetTimeStep() * 0.008f;
+    }
+}
+
+void CPhysical::ApplyFrictionMoveForce(CVector vecForce)
+{
+    if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics)
+        return;
+
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+        vecForce.z = 0.0f;
+
+    vecForce /= m_fMass;
+    m_vecMoveFriction += vecForce;
+}
+
+void CPhysical::ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset)
+{
+    if (m_nPhysicalFlags.bPedPhysics)
+        return;
+
+    CVector vecCOM(0.0f, 0.0f, 0.0f);
+    float fTurnMass = m_fTurnMass;
+    if (m_nPhysicalFlags.bHangingPhysics)
+        fTurnMass += m_vecCOM.z * m_fMass * m_vecCOM.z * 0.5f;
+    else
+        vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+    if (m_nPhysicalFlags.bDoorPhysics)
+    {
+        vecForce.z = 0.0f;
+        vecOffset.z = 0.0f;
+    }
+
+    vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / fTurnMass;
+    m_vecTurnFriction += vecForce;
+}
+
+void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
+{
+    CVector vecTempForce = vecForce;
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+        vecTempForce.z = 0.0f;
+
+    if (!m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics)
+    {
+        vecTempForce /= m_fMass;
+        m_vecMoveFriction += vecTempForce;
+    }
+
+    if (!m_nPhysicalFlags.bPedPhysics)
+    {
+        CVector vecCOM(0.0f, 0.0f, 0.0f);
+        float fTurnMass = m_fTurnMass;
+        if (m_nPhysicalFlags.bHangingPhysics)
+            fTurnMass += m_vecCOM.z * m_fMass * m_vecCOM.z * 0.5f;
+        else
+            vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+
+        if (m_nPhysicalFlags.bDoorPhysics)
+        {
+            vecForce.z = 0.0f;
+            vecOffset.z = 0.0f;
+        }
+
+        vecForce = CrossProduct(vecOffset - vecCOM, vecForce) / fTurnMass;
+        m_vecTurnFriction += vecForce;
+    }
+}
+
+void CPhysical::SkipPhysics()
+{
+    if (!GetIsTypePed() && m_info.nType != ENTITY_TYPE_VEHICLE)
+        m_nPhysicalFlags.bIsInWater = false;
+    SetHasContacted(false);
+    m_nFlags.bIsInSafePosition = false;
+    m_nFlags.bWasPostponed = false;
+    SetHasHitWall(false);
+
+    if (m_info.nStatus != STATUS_SIMPLE)
+    {
+        m_nPhysicalFlags.bCollidedThisFrame = false;
+        FlushCollisionRecords();
+        FlushDamagedPieceRecord();
+        m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+        m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+    }
+}
+
+void CPhysical::AddCollisionRecord(CEntity *pEntity)
+{
+    m_nPhysicalFlags.bCollidedThisFrame = true;
+    m_LastCollisionTime = CTimer::GetTimeInMilliseconds();
+
+    // a car crash sets off an armed car alarm (0xffff: armed, not sounding) for 15 seconds
+    if (GetType() == ENTITY_TYPE_VEHICLE && pEntity->GetType() == ENTITY_TYPE_VEHICLE)
+    {
+        if (((CVehicle *)this)->CarAlarmState == 0xffff)
+            ((CVehicle *)this)->CarAlarmState = 15000;
+        if (((CVehicle *)pEntity)->CarAlarmState == 0xffff)
+            ((CVehicle *)pEntity)->CarAlarmState = 15000;
+    }
+
+    if (GetUsesCollisionRecords())
+    {
+        for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+        {
+            if (m_aCollisionRecordPtrs[i] == pEntity)
+                return;
+        }
+
+        if (m_nNoOfCollisionRecords < 6)
+        {
+            m_aCollisionRecordPtrs[m_nNoOfCollisionRecords] = pEntity;
+            m_nNoOfCollisionRecords++;
+        }
+    }
+}
+
+bool CPhysical::GetHasCollidedWith(CEntity *pEntity)
+{
+    if (!GetUsesCollisionRecords())
+        return false;
+
+    for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+    {
+        if (m_aCollisionRecordPtrs[i] == pEntity)
+            return true;
+    }
+
+    return false;
+}
+
+bool CPhysical::GetHasCollidedWithAnyObject()
+{
+    if (!GetUsesCollisionRecords())
+        return false;
+
+    for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+    {
+        if (m_aCollisionRecordPtrs[i] && m_aCollisionRecordPtrs[i]->GetIsTypeObject())
+            return true;
+    }
+
+    return false;
+}
+
+#ifdef NONMATCHING
+// 4 bytes: the ped branch's dot product loads the normal's x and multiplies by m_vecMoveSpeed.x, where ours loads the
+// speed first, as it does for y and z in both. The dot written out in any order, with the arguments swapped or with a
+// reference to the normal didn't change it
+bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
+{
+    if (m_nPhysicalFlags.bPedPhysics)
+    {
+        float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
+        if (fSpeedAlongNormal < 0.0f)
+        {
+            fImpulseMagnitude = -(fSpeedAlongNormal * m_fMass);
+            {
+                CVector vecForce = colPoint.GetNormal() * fImpulseMagnitude;
+                ApplyMoveForce(vecForce);
+            }
+
+            AudioEngine.ReportCollision(this, pEntity, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(),
+                                        colPoint.GetPosition(), &colPoint.GetNormal(), fImpulseMagnitude / m_fMass,
+                                        1.0f, false, false);
+            return true;
+        }
+        return false;
+    }
+    else
+    {
+        CVector vecOffset = colPoint.GetPosition() - GetMatrix().GetTranslate();
+        CVector vecSpeed = GetSpeed(vecOffset);
+        CVector vecCollisionNormal = colPoint.GetNormal();
+        float fSpeedAlongNormal = DotProduct(vecSpeed, vecCollisionNormal);
+        if (fSpeedAlongNormal < 0.0f)
+        {
+            CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+            float fMass = 1.0f / (1.0f / m_fMass +
+                                  CrossProduct(vecOffset - vecCOM, vecCollisionNormal).MagnitudeSqr() / m_fTurnMass);
+            fImpulseMagnitude = -(1.0f + m_fElasticity) * fSpeedAlongNormal * fMass;
+
+            CVector vecForce = vecCollisionNormal * fImpulseMagnitude;
+            if (GetIsTypeVehicle() && vecCollisionNormal.z < 0.7f)
+                vecForce.z *= 0.3f;
+
+            if (!m_nPhysicalFlags.bInfiniteMass)
+                ApplyForce(vecForce, vecOffset, !GetIsTypeVehicle() || !CWorld::bNoMoreCollisionTorque);
+
+            AudioEngine.ReportCollision(this, pEntity, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(),
+                                        colPoint.GetPosition(), &colPoint.GetNormal(), fImpulseMagnitude / fMass, 1.0f,
+                                        false, false);
+            return true;
+        }
+        return false;
+    }
+}
+#endif
+
+bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                     float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
+{
+    float fCompression = 1.0f - fCompressionRatio;
+    if (fCompression <= 0.0f)
+        return true;
+
+    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    fImpulseMagnitude = timeStep * (fCompression * m_fMass * fSpringStrength * 0.016f) * fSuspensionBias;
+
+    CVector vecForce = vecDirection * -fImpulseMagnitude;
+    ApplyForce(vecForce, vecOffset, true);
+    return true;
+}
+
+#ifdef NONMATCHING
+// 4 bytes: the original sums DotProduct(vecDirection, vecColNormal) y, z, x, and ours z, y, x. Each of the twelve
+// orders written out, either operand first, a local or `0.0f <` gave the same code
+bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
+                                        float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
+                                        float &fImpulseMagnitude)
+{
+    float fCompression = 1.0f - fCompressionRatio;
+    if (fCompression <= 0.0f)
+        return true;
+
+    if (DotProduct(vecDirection, vecColNormal) > 0.0f)
+        vecColNormal *= -1.0f;
+
+    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    fImpulseMagnitude = timeStep * m_fMass * fCompression * fSpringStrength * fSuspensionBias * 0.016f;
+    if (m_nPhysicalFlags.bExtraHeavy)
+        fImpulseMagnitude *= 0.75f;
+
+    CVector vecForce = vecColNormal * fImpulseMagnitude;
+    ApplyForce(vecForce, vecOffset, true);
+    return true;
+}
+#endif
+
+#ifdef NONMATCHING
+// 8 bytes, scheduling: the original stores fSpeedAlongDirection after pushing GetSpeed's return slot (`lea ecx, [esp +
+// 1c]; push ecx; fstp`), ours before it. Swapping the dot's arguments, a CVector local for GetSpeed's result or a
+// separate declaration didn't move it
+bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection,
+                                     CVector &vecOffset, CVector &vecSpeed)
+{
+    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
+    float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
+
+    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    float fImpulseMagnitude = fDampeningScalar * timeStep;
+
+    if (m_nPhysicalFlags.bExtraHeavy)
+        fImpulseMagnitude *= 2.0f;
+
+    if (fImpulseMagnitude > DAMPING_LIMIT_IN_FRAME)
+        fImpulseMagnitude = DAMPING_LIMIT_IN_FRAME;
+    else if (fImpulseMagnitude < -DAMPING_LIMIT_IN_FRAME)
+        fImpulseMagnitude = -DAMPING_LIMIT_IN_FRAME;
+
+    fImpulseMagnitude = -fSpeedAlongDirection * fImpulseMagnitude;
+
+    if (fImpulseMagnitude > 0.0f && trueSpeed + fImpulseMagnitude > 0.0f)
+    {
+        if (trueSpeed < 0.0f)
+            fImpulseMagnitude = -trueSpeed;
+        else
+            fImpulseMagnitude = 0.0f;
+    }
+    else if (fImpulseMagnitude < 0.0f && trueSpeed + fImpulseMagnitude < 0.0f)
+    {
+        if (trueSpeed > 0.0f)
+            fImpulseMagnitude = -trueSpeed;
+        else
+            fImpulseMagnitude = 0.0f;
+    }
+
+    CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+    float fMass = 1.0f / (1.0f / m_fMass + CrossProduct(vecOffset - vecCOM, vecDirection).MagnitudeSqr() / m_fTurnMass);
+
+    fImpulseMagnitude *= fMass;
+    float fLimit = CMaths::Abs(fSpringForce) * DAMPING_LIMIT_OF_SPRING_FORCE;
+    if (fImpulseMagnitude > fLimit)
+        fImpulseMagnitude = fLimit;
+
+    ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
+    return true;
+}
+#endif
+
+void CPhysical::RemoveRefsToEntity(CEntity *pEntity)
+{
+    Int16 C = 0, RemoveLoop;
+
+    while (C < m_nNoOfCollisionRecords)
+    {
+        if (m_aCollisionRecordPtrs[C] == pEntity)
+        {
+            for (RemoveLoop = C; RemoveLoop < m_nNoOfCollisionRecords - 1; RemoveLoop++)
+                m_aCollisionRecordPtrs[RemoveLoop] = m_aCollisionRecordPtrs[RemoveLoop + 1];
+            m_nNoOfCollisionRecords--;
+        }
+        else
+            C++;
+    }
+}
+
+void CPhysical::DettachAutoAttachedEntity()
+{
+    SetIsStatic(false);
+    SetNeverGoStatic(false);
+    m_nNoOfStaticFrames = 0;
+
+    if (m_nPhysicalFlags.bInfiniteMass)
+    {
+        m_nPhysicalFlags.bInfiniteMassFixed = true;
+        m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+        m_vecMoveSpeed = m_vecTurnSpeed;
+    }
+    else if (m_pAttachToEntity->GetIsTypeVehicle())
+    {
+        m_vecMoveSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecMoveSpeed;
+        m_vecTurnSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecTurnSpeed;
+    }
+
+    m_pNOCollisionVehicle = NULL;
+    m_pAttachToEntity = NULL;
+    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_vecAttachPosnOffset = CVector(0.0f, 0.0f, 0.0f);
+
+    if (GetIsTypeObject())
+        SetElasticity(((CObject *)this)->m_pObjectInfo->m_fElasticity);
+}
+
+float CPhysical::GetLightingFromCol(bool bLightForRender) const
+{
+    float fLight = m_lightingFromCollision;
+    float fAmbientLight =
+        (CTimeCycle::GetAmbientRed_BeforeBrightness() + CTimeCycle::GetAmbientGreen_BeforeBrightness() +
+         CTimeCycle::GetAmbientBlue_BeforeBrightness()) *
+        0.333333f;
+    fLight += fAmbientLight;
+
+    if (!bLightForRender)
+    {
+        fAmbientLight =
+            (CTimeCycle::GetPostFx1Red() + CTimeCycle::GetPostFx1Green() + CTimeCycle::GetPostFx1Blue()) / 765.0f;
+        fLight *= (1.0f - TEST_ADD_AMBIENT_LIGHT_FRAC) + TEST_ADD_AMBIENT_LIGHT_FRAC * fAmbientLight;
+
+        fAmbientLight =
+            (CTimeCycle::GetPostFx2Red() + CTimeCycle::GetPostFx2Green() + CTimeCycle::GetPostFx2Blue()) / 765.0f;
+        fLight += TEST_ADD_AMBIENT_LIGHT_FRAC * fAmbientLight;
+    }
+
+    return fLight;
+}
+
+float CPhysical::GetLightingTotal() const
+{
+    bool bIgnorePostFxLights = false;
+    if (m_areaCode != AREA_MAIN_MAP)
+        bIgnorePostFxLights = true;
+    else if (GetIsTypePed() && ((CPed *)this)->GetPlayerData() &&
+             (CGame::currArea != AREA_MAIN_MAP || ((CPed *)this)->GetPlayerData()->m_bForceInteriorLighting))
+        bIgnorePostFxLights = true;
+
+    float fBaseLight = GetLightingFromCol(bIgnorePostFxLights);
+    return fBaseLight + m_lightingFromPointLights;
+}
+
+Bool8 CPhysical::CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8 *pBeingShotAt)
+{
+    if (pBeingShotAt)
+        *pBeingShotAt = false;
+
+    switch (WeaponUsed)
+    {
+    case WEAPONTYPE_UNARMED:
+    case WEAPONTYPE_BRASSKNUCKLE:
+    case WEAPONTYPE_GOLFCLUB:
+    case WEAPONTYPE_NIGHTSTICK:
+    case WEAPONTYPE_KNIFE:
+    case WEAPONTYPE_BASEBALLBAT:
+    case WEAPONTYPE_SHOVEL:
+    case WEAPONTYPE_POOL_CUE:
+    case WEAPONTYPE_KATANA:
+    case WEAPONTYPE_CHAINSAW:
+    case WEAPONTYPE_DILDO1:
+    case WEAPONTYPE_DILDO2:
+    case WEAPONTYPE_VIBE1:
+    case WEAPONTYPE_VIBE2:
+    case WEAPONTYPE_FLOWERS:
+    case WEAPONTYPE_CANE:
+        if (m_nPhysicalFlags.bNotDamagedByMelee)
+            return false;
+        break;
+    case WEAPONTYPE_PISTOL:
+    case WEAPONTYPE_PISTOL_SILENCED:
+    case WEAPONTYPE_DESERT_EAGLE:
+    case WEAPONTYPE_SHOTGUN:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN:
+    case WEAPONTYPE_SPAS12_SHOTGUN:
+    case WEAPONTYPE_MICRO_UZI:
+    case WEAPONTYPE_MP5:
+    case WEAPONTYPE_AK47:
+    case WEAPONTYPE_M4:
+    case WEAPONTYPE_TEC9:
+    case WEAPONTYPE_COUNTRYRIFLE:
+    case WEAPONTYPE_SNIPERRIFLE:
+    case WEAPONTYPE_MINIGUN:
+    case WEAPONTYPE_UZI_DRIVEBY:
+        if (m_nPhysicalFlags.bNotDamagedByBullets)
+            return false;
+        if (pBeingShotAt)
+            *pBeingShotAt = true;
+        break;
+    case WEAPONTYPE_FLAMETHROWER:
+        if (m_nPhysicalFlags.bNotDamagedByFlames)
+            return false;
+        break;
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_ROCKET:
+    case WEAPONTYPE_ROCKET_HS:
+    case WEAPONTYPE_FREEFALL_BOMB:
+    case WEAPONTYPE_ROCKETLAUNCHER:
+    case WEAPONTYPE_ROCKETLAUNCHER_HS:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+    case WEAPONTYPE_DETONATOR:
+    case WEAPONTYPE_EXPLOSION:
+        if (GetIgnoresExplosions())
+            return false;
+        if (pBeingShotAt)
+            *pBeingShotAt = true;
+        break;
+    case WEAPONTYPE_MOLOTOV:
+        if (GetIgnoresExplosions() || m_nPhysicalFlags.bNotDamagedByFlames)
+            return false;
+        if (pBeingShotAt)
+            *pBeingShotAt = true;
+        break;
+    case WEAPONTYPE_RAMMEDBYCAR:
+    case WEAPONTYPE_RUNOVERBYCAR:
+    case WEAPONTYPE_FALL:
+        if (m_nPhysicalFlags.bNotDamagedByCollisions)
+            return false;
+        break;
+    default:
+        break;
+    }
+
+    return true;
+}
+
+CRect CPhysical::GetBoundRect() const
+{
+    CVector vecCentre = GetBoundCentre();
+    float fRadius = GetBoundRadius();
+
+    CRect rect;
+    rect.left = vecCentre.x - fRadius;
+    rect.bottom = vecCentre.y - fRadius;
+    rect.right = vecCentre.x + fRadius;
+    rect.top = vecCentre.y + fRadius;
+    return rect;
+}
+
+void CPhysical::Add()
+{
+    if (m_nFlags.bIsBIGBuilding)
+    {
+        CEntity::Add();
+        return;
+    }
+
+    CRect rect = GetBoundRect();
+
+    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+
+            CPtrListDoubleLink *pList;
+            switch (m_info.nType)
+            {
+            case ENTITY_TYPE_VEHICLE:
+                pList = &rsector.GetOverlapVehiclePtrList();
+                break;
+            case ENTITY_TYPE_PED:
+                pList = &rsector.GetOverlapPedPtrList();
+                break;
+            case ENTITY_TYPE_OBJECT:
+                pList = &rsector.GetOverlapObjectPtrList();
+                break;
+            }
+
+            CEntryInfoNode *pInfoNode = new CEntryInfoNode(&rsector, pList, pList->Add(this));
+            pInfoNode->Add(m_listEntryInfo);
+        }
+    }
+}
+
+void CPhysical::ApplyAirResistance()
+{
+    if (m_fAirResistance > 0.1f && !GetIsTypeVehicle())
+    {
+        float fPow = CMaths::Pow(m_fAirResistance, CTimer::GetTimeStep());
+        m_vecMoveSpeed *= fPow;
+        m_vecTurnSpeed *= fPow;
+    }
+    else
+    {
+        float dragDv = m_fAirResistance * m_vecMoveSpeed.Magnitude();
+        if (CCullZones::DoExtraAirResistanceForPlayer() && GetIsTypeVehicle() &&
+            (((CVehicle *)this)->GetVehicleType() == VEHICLE_TYPE_CAR ||
+             ((CVehicle *)this)->GetVehicleType() == VEHICLE_TYPE_BIKE))
+            dragDv *= CVehicle::m_fAirResistanceMult;
+
+        m_vecMoveSpeed *= CMaths::Pow(1.0f - dragDv, CTimer::GetTimeStep());
+        m_vecTurnSpeed *= 0.99f;
+    }
+}
+
+int32 CPhysical::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+{
+    int32 nNoOfCollisions =
+        CCollision::ProcessColModels(GetMatrix(), CModelInfo::GetColModel(m_nModelIndex), pEntity->GetMatrix(),
+                                     pEntity->GetColModel(), aColPoints, NULL, NULL, false);
+    if (nNoOfCollisions > 0)
+    {
+        AddCollisionRecord(pEntity);
+        if (!pEntity->GetIsTypeBuilding())
+            ((CPhysical *)pEntity)->AddCollisionRecord(this);
+        if (pEntity->GetIsTypeBuilding() || pEntity->GetIsStatic())
+            SetHasHitWall(true);
+    }
+
+    return nNoOfCollisions;
+}
+
+void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
+                                                     CVector Offset)
+{
+    CVector NewCoors;
+    NewCoors = pBasePhysical->GetMatrix() * Offset;
+    NewCoors += pBasePhysical->GetMoveSpeed() * (CTimer::GetTimeStep() * 0.9f);
+
+    CWorld::Remove(pToBePlacedPhysical);
+    pToBePlacedPhysical->GetMatrix() = pBasePhysical->GetMatrix();
+    pToBePlacedPhysical->SetPosition(NewCoors);
+    pToBePlacedPhysical->SetMoveSpeed(pBasePhysical->GetMoveSpeed());
+    pToBePlacedPhysical->UpdateRwMatrix();
+    pToBePlacedPhysical->UpdateRwFrame();
+    CWorld::Add(pToBePlacedPhysical);
+}
+
+float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit,
+                                      CVector *pVecColPos)
+{
+    float fTempImpulseMag = 0.0f;
+    float fStoreElasticity = m_fElasticity;
+
+    CColPoint tempColPt;
+    tempColPt.SetNormal(vecColNormal);
+
+    if (pVecColPos)
+        tempColPt.SetPosition(*pVecColPos);
+    else
+    {
+        CVector vecColPt = GetPosition();
+        vecColPt -= vecColNormal * GetColModel().GetBoundRadius();
+        tempColPt.SetPosition(vecColPt);
+    }
+
+    m_fElasticity = fElasticity;
+    if (ApplyCollision(this, tempColPt, fTempImpulseMag) && fAdhesiveLimit > 0.0f)
+        ApplyFriction(fAdhesiveLimit, tempColPt);
+    m_fElasticity = fStoreElasticity;
+
+    return fTempImpulseMag;
+}
+
+void CPhysical::UnsetIsInSafePosition()
+{
+    m_vecMoveSpeed *= -1.0f;
+    m_vecTurnSpeed *= -1.0f;
+    ApplySpeed();
+    m_vecMoveSpeed *= -1.0f;
+    m_vecTurnSpeed *= -1.0f;
+    SetIsInSafePosition(false);
+}
+
+void CPhysical::ProcessControl()
+{
+    if (!GetIsTypePed())
+        m_nPhysicalFlags.bIsInWater = false;
+    SetHasContacted(false);
+    m_nFlags.bIsInSafePosition = false;
+    m_nFlags.bWasPostponed = false;
+    SetHasHitWall(false);
+
+    if (m_info.nStatus != STATUS_SIMPLE)
+    {
+        m_nPhysicalFlags.bCollidedThisFrame = false;
+        m_nPhysicalFlags.bDoorHitEndStop = false;
+        FlushCollisionRecords();
+        FlushDamagedPieceRecord();
+
+        ApplyFriction();
+        if (!m_pAttachToEntity || m_nPhysicalFlags.bHangingPhysics)
+        {
+            ApplyGravity();
+            ApplyAirResistance();
+        }
+    }
+}
+
+CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt)
+{
+    if (!pEnt)
+        return NULL;
+
+    m_pAttachToEntity = pEnt;
+    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+    m_vecAttachPosnOffset = vecPos;
+    if (m_nPhysicalFlags.bHangingPhysics)
+        m_vecAttachTiltOffset = GetPosition();
+    else
+        m_vecAttachTiltOffset = vecTilt;
+    RtQuatInit(&m_AttachQuat, 0.0f, 0.0f, 0.0f, 0.0f);
+    m_pNOCollisionVehicle = m_pAttachToEntity;
+
+    if (m_nPhysicalFlags.bInfiniteMass)
+        m_nPhysicalFlags.bInfiniteMassFixed = false;
+    else if (pEnt->GetIsPhysical() && ((CPhysical *)pEnt)->m_nPhysicalFlags.bInfiniteMass && GetIsTypeObject() &&
+             !m_nPhysicalFlags.bHangingPhysics)
+    {
+        m_nPhysicalFlags.bInfiniteMass = true;
+        m_fMass = 99999.9f;
+        m_fTurnMass = 99999.9f;
+    }
+
+    PositionAttachedEntity();
+    return pEnt;
+}
+
+CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat)
+{
+    if (!pEnt)
+        return NULL;
+
+    m_pAttachToEntity = pEnt;
+    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+
+    CMatrix sourceMatrix(pEnt->GetMatrix());
+    if (GetIsTypeObject() && pEnt->GetModelIndex() == 530 && ((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A])
+        sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A]));
+
+    if (pVecPos)
+        m_vecAttachPosnOffset = *pVecPos;
+    else
+    {
+        CVector vecOffset = GetPosition() - sourceMatrix.GetTranslate();
+        m_vecAttachPosnOffset.x = DotProduct(vecOffset, sourceMatrix.GetRight());
+        m_vecAttachPosnOffset.y = DotProduct(vecOffset, sourceMatrix.GetForward());
+        m_vecAttachPosnOffset.z = DotProduct(vecOffset, sourceMatrix.GetUp());
+    }
+
+    if (pQuat)
+        m_AttachQuat = *pQuat;
+    else
+    {
+        CMatrix matAB;
+        RwMatrix rwMatrixAB;
+        Invert(sourceMatrix, matAB);
+        matAB *= GetMatrix();
+        matAB.CopyToRwMatrix(&rwMatrixAB);
+        RtQuatConvertFromMatrix(&m_AttachQuat, &rwMatrixAB);
+    }
+
+    if (m_nPhysicalFlags.bInfiniteMass)
+        m_nPhysicalFlags.bInfiniteMassFixed = false;
+    else if (pEnt->GetIsPhysical() && ((CPhysical *)pEnt)->m_nPhysicalFlags.bInfiniteMass && GetIsTypeObject() &&
+             !m_nPhysicalFlags.bHangingPhysics)
+    {
+        m_nPhysicalFlags.bInfiniteMass = true;
+        m_fMass = 99999.9f;
+        m_fTurnMass = 99999.9f;
+    }
+
+    if (m_nPhysicalFlags.bHangingPhysics)
+        m_vecAttachTiltOffset = GetPosition();
+
+    m_pNOCollisionVehicle = m_pAttachToEntity;
+    PositionAttachedEntity();
+    return pEnt;
+}
+
+bool CPhysical::CheckCollision_SimpleCar()
+{
+    SetCollisionProcessed(false);
+    CWorld::AdvanceCurrentScanCode();
+
+    for (CEntryInfoNode *pInfoNode = m_listEntryInfo.GetHeadPtr(); pInfoNode; pInfoNode = pInfoNode->GetNextPtr())
+    {
+        if (ProcessCollisionSectorList_SimpleCar(pInfoNode->GetRepeatSectorPtr()))
+            return true;
+    }
+
+    return false;
+}
+
+bool CPhysical::TestCollision(bool bApplySpeed)
+{
+    CMatrix matOld(GetMatrix());
+    bool bUsesCollision = GetUsesCollision();
+    SetUsesCollision(false);
+    m_nPhysicalFlags.bSkipLineCol = true;
+    m_nPhysicalFlags.bForceHitReturnFalse = true;
+
+    bool bTestForBlockedPositions = false;
+    if (GetIsTypePed() && ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)
+    {
+        bTestForBlockedPositions = true;
+        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = false;
+    }
+
+    if (bApplySpeed)
+        ApplySpeed();
+
+    bool bResult = CheckCollision();
+
+    SetUsesCollision(bUsesCollision);
+    m_nPhysicalFlags.bSkipLineCol = false;
+    m_nPhysicalFlags.bForceHitReturnFalse = false;
+    GetMatrix() = matOld;
+
+    if (bTestForBlockedPositions)
+        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = true;
+
+    return bResult;
+}
+
+bool CPhysical::CheckCollision()
+{
+    SetCollisionProcessed(false);
+
+    if (GetIsTypePed() && !m_pAttachToEntity && !m_nPhysicalFlags.bSkipLineCol &&
+        !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse)
+    {
+        ((CPed *)this)->m_pGroundPhysical = NULL;
+        if (((CPed *)this)->GetIsStanding())
+        {
+            ((CPed *)this)->m_nPedFlags.bIsStanding = false;
+            ((CPed *)this)->SetWasStanding(true);
+        }
+    }
+
+    if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && ((CPed *)this)->GetPedIntelligence()->GetTaskClimb() &&
+        ((CPed *)this)->GetPedIntelligence()->GetTaskClimb()->GetSkipLegCollision())
+        m_nPhysicalFlags.bSkipLineCol = true;
+
+    CWorld::AdvanceCurrentScanCode();
+
+    CRect rect = GetBoundRect();
+    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
+    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
+    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
+    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            if (ProcessCollisionSectorList(x, y))
+                return true;
+        }
+    }
+
+    return false;
+}
+
+void CPhysical::ApplyFriction()
+{
+    if (m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        CColPoint colPoint;
+        colPoint.SetPosition(GetPosition() - GetBoundRadius() * CVector(0.0f, 0.0f, 1.0f));
+        colPoint.SetNormal(0.0f, 0.0f, 1.0f);
+        ApplyFriction(CTimer::GetTimeStep() * POOL_BALL_TABLE_ADHESIVE_LIMIT, colPoint);
+        m_vecTurnSpeed.z *= CMaths::Pow(POOL_BALL_VERTICAL_SPIN_RES, CTimer::GetTimeStep());
+    }
+
+    m_vecMoveSpeed += m_vecMoveFriction;
+    m_vecTurnSpeed += m_vecTurnFriction;
+    m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+
+    if (GetIsTypeVehicle() && ((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
+        !m_nPhysicalFlags.bCarriedByRope && m_info.nStatus == STATUS_ABANDONED &&
+        CMaths::Abs(GetMatrix().zz) < 0.707f &&
+        m_vecMoveSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_SPEED_LIMIT * TEST_BIKE_FRICTION_SPEED_LIMIT &&
+        m_vecTurnSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_TURN_LIMIT * TEST_BIKE_FRICTION_TURN_LIMIT)
+    {
+        m_vecMoveSpeed *= CMaths::Pow(TEST_BIKE_FRICTION_SPEED_MULT, CTimer::GetTimeStep());
+    }
+}

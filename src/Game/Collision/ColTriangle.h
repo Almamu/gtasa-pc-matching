@@ -37,6 +37,18 @@ inline float CColTriangle::CalculateLighting(uint8 light, float Scale)
     return fDay * (1.0f - dnBalance) + fNight * dnBalance;
 }
 
+// project the triangle onto the plane across it (the other two axes) to test a point against its edges, the
+// negative directions with the vertex order flipped. Names Android's (unconfirmed there)
+enum ePrincipalAxis
+{
+    PRINCIPAL_AXIS_POS_X,
+    PRINCIPAL_AXIS_NEG_X,
+    PRINCIPAL_AXIS_POS_Y,
+    PRINCIPAL_AXIS_NEG_Y,
+    PRINCIPAL_AXIS_POS_Z,
+    PRINCIPAL_AXIS_NEG_Z,
+};
+
 // 10 bytes here (CCollisionData::CalculateTrianglePlanes's stride)
 class CColTrianglePlane
 {
@@ -51,4 +63,6 @@ public:
         normal.y = DecompressNormalFloat(m_compressedNormal.y);
         normal.z = DecompressNormalFloat(m_compressedNormal.z);
     }
+    // compressed like the vertices, 1/128 to a unit
+    float GetNormalOffset() const { return m_compressedNormalOffset / 128.0f; }
 };
