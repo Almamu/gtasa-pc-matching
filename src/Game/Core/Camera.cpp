@@ -1029,6 +1029,41 @@ bool CCam::GetWeaponFirstPersonOn()
     return false;
 }
 
+void CCam::KeepTrackOfTheSpeed(const CVector &TheSource, const CVector &TheTargetToLookAt, const CVector &TheUpVector,
+                               const float &TrueAlpha, const float &TrueBeta, const float &TheFOV)
+{
+    static CVector PreviousSource = TheSource;
+    static CVector PreviousTarget = TheTargetToLookAt;
+    static CVector PreviousUp = TheUpVector;
+
+    static float PreviousBeta = TrueBeta;
+    static float PreviousAlpha = TrueAlpha;
+    static float PreviousFov = TheFOV;
+
+    if (TheCamera.m_bJust_Switched)
+    {
+        PreviousSource = TheSource;
+        PreviousTarget = TheTargetToLookAt;
+        PreviousUp = TheUpVector;
+    }
+
+    m_cvecSourceSpeedOverOneFrame = TheSource - PreviousSource;
+    m_cvecTargetSpeedOverOneFrame = TheTargetToLookAt - PreviousTarget;
+    m_cvecUpOverOneFrame = TheUpVector - PreviousUp;
+    m_fFovSpeedOverOneFrame = TheFOV - PreviousFov;
+    m_fBetaSpeedOverOneFrame = TrueBeta - PreviousBeta;
+    MakeAngleLessThan180(m_fBetaSpeedOverOneFrame);
+    m_fAlphaSpeedOverOneFrame = TrueAlpha - PreviousAlpha;
+    MakeAngleLessThan180(m_fAlphaSpeedOverOneFrame);
+
+    PreviousSource = TheSource;
+    PreviousTarget = TheTargetToLookAt;
+    PreviousUp = TheUpVector;
+    PreviousBeta = TrueBeta;
+    PreviousAlpha = TrueAlpha;
+    PreviousFov = TheFOV;
+}
+
 float FTrunc(float n, int digits)
 {
     float doComplete5i;

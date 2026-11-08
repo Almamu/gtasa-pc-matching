@@ -218,7 +218,9 @@ public:
     float field_30;  // 0x30
     float field_34;  // 0x34
     float m_fSyphonModeTargetZOffSet;  // 0x38
-    uint8 _pad3c[0x48 - 0x3c];  // 0x3c: not declared yet
+    uint8 _pad3c[0x40 - 0x3c];  // 0x3c: not declared yet
+    float m_fAlphaSpeedOverOneFrame;  // 0x40: KeepTrackOfTheSpeed
+    float m_fBetaSpeedOverOneFrame;  // 0x44
     float field_48;  // 0x48
     float field_4c;  // 0x4c
     float field_50;  // 0x50
@@ -228,7 +230,9 @@ public:
     float field_64;  // 0x64
     float field_68;  // 0x68
     float field_6c;  // 0x6c
-    uint8 _pad70[0x7c - 0x70];  // 0x70: not declared yet
+    uint8 _pad70[0x74 - 0x70];  // 0x70: not declared yet
+    float m_fFovSpeedOverOneFrame;  // 0x74: KeepTrackOfTheSpeed
+    uint8 _pad78[0x7c - 0x78];  // 0x78: not declared yet
     float field_7c;  // 0x7c
     float m_fPlayerInFrontSyphonAngleOffSet;  // 0x80
     float m_fRadiusForDead;  // 0x84
@@ -304,6 +308,8 @@ public:
     void ClipBeta();
     bool GetBoatLook_L_R_HeightOffset(float &HeightOffset);
     void GetVectorsReadyForRW();
+    void KeepTrackOfTheSpeed(const CVector &TheSource, const CVector &TheTargetToLookAt, const CVector &TheUpVector,
+                             const float &TrueAlpha, const float &TrueBeta, const float &TheFOV);
     bool RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientation);
     void Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
@@ -379,7 +385,8 @@ public:
     bool m_bcutsceneFinished;  // 0x1d
     uint8 _pad1e[0x4];  // 0x1e: not declared yet
     bool m_bInATunnelAndABigVehicle;  // 0x22
-    uint8 _pad23[0x2b - 0x23];  // 0x23: not declared yet
+    uint8 _pad23[0x2a - 0x23];  // 0x23: not declared yet
+    bool8 m_bJust_Switched;  // 0x2a: Get_Just_Switched_Status (50ae10) reads it
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
     uint8 _pad2d[0x31 - 0x2d];  // 0x2d: not declared yet
