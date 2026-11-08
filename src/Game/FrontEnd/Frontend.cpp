@@ -1123,7 +1123,7 @@ void CMenuManager::SwitchMenuOnAndOff()
         }
         Initialise();
         LoadAllTextures();
-        // both arms reset the option: hoisting it above the test changes the order of the store and the test
+        // FAKEMATCH (#1108): both arms reset the option; hoisted above the test, the store and the test swap
         if (CCheat::m_bHasPlayerCheated)
         {
             CurrentScreen = SCR_SAVE_AND_CHEAT_SCR;
