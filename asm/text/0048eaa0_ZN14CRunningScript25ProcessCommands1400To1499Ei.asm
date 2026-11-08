@@ -20,7 +20,7 @@ extern CTaskComplexFleeEntity__ctor:near
 extern CTaskComplexFleePoint__ctor:near
 extern CTaskComplexGoToPointAndStandStillTimed__sctor:near
 extern CTaskComplexLeaveCarAndFlee__ctor:near
-extern CTaskComplexMoveFollowPointRoute__ctor:near
+extern _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb:near
 extern CTaskComplexMoveGoToPointAndStandStill__ctor:near
 extern CTaskComplexMoveSeekEntity__ctor:near
 extern CTaskSimpleAffectSecondaryBehaviour__ctor:near
@@ -2638,7 +2638,7 @@ push ebx
 push offset unk_c18d50
 push edi
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 jmp short loc_490a32
 loc_490a30:
 xor eax, eax

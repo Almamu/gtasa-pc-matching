@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern sub_668fe0:near
 extern sub_669090:near
 extern sub_66e150:near
-public CTaskComplexMoveFollowPointRoute__m20
+public _ZN28CTaskComplexFollowPointRoute17CreateNextSubTaskEP4CPed
 public loc_671642
 public loc_671648
 public loc_671672
@@ -15,7 +15,7 @@ public loc_6716ba
 public loc_6716f1
 public loc_671713
 .text segment byte public use32 'CODE'
-CTaskComplexMoveFollowPointRoute__m20:
+_ZN28CTaskComplexFollowPointRoute17CreateNextSubTaskEP4CPed:
 push esi
 mov esi, ecx
 mov ecx, dword ptr [esi + 8]

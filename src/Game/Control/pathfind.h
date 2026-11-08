@@ -162,6 +162,7 @@ public:
         CoorsZ = Z * 8.0f;
     }
     CVector GetCoors() { return CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
+    void GetCoors(CVector &v) const { v = CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
 };
 
 class CPathFind

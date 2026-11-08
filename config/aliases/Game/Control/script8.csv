@@ -1,5 +1,5 @@
 name,label
-??0CTaskComplexFollowPointRoute@@QAE@HABVCPointRoute@@HMM_N11@Z,CTaskComplexMoveFollowPointRoute__ctor
+??0CTaskComplexFollowPointRoute@@QAE@HABVCPointRoute@@HMM_N11@Z,_ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 ??0CTaskSimpleSay@@QAE@HH@Z,??0CTaskSimpleSay@@QAE@IH@Z
 ??1CTaskSimpleLookAbout@@UAE@XZ,_CTask_85A164__destructor
 ??_C@_06GPBJILPN@UseAtm?$AA@,aUseatm
@@ -21,7 +21,7 @@ name,label
 ?IsInterruptable@CTaskSimpleUseAtm@@UBE_NPBVCPed@@@Z,CTaskSimpleUseAtm__m24
 ?ms_fSlowDownDistance@CTaskComplexFollowPointRoute@@2MB,unk_86fc9c
 ?ms_fTargetRadius@CTaskComplexFollowPointRoute@@2MB,unk_86fc98
-?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,nTime
+?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 ?ms_iTime@CTaskComplexEnterCarAsDriverTimed@@2HB,unk_86e698
 ?ms_iTime@CTaskComplexEnterCarAsPassengerTimed@@2HB,unk_86e69c
 ?ms_iTime@CTaskComplexGoToPointAndStandStillTimed@@2HB,unk_86fc8c

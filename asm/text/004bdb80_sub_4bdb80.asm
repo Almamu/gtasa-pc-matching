@@ -7,7 +7,7 @@ extern ??0CTaskSimpleSay@@QAE@IH@Z:near
 extern CTaskComplexEvasiveStep__ctor:near
 extern CTaskComplexFallAndGetUp__ctor_0:near
 extern CTaskComplexHitResponse__ctor:near
-extern CTaskComplexMoveFollowPointRoute__ctor:near
+extern _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb:near
 extern CVector__Magnitude:near
 extern CVector__Sub:near
 extern CheckTaskGoToPOINT:near
@@ -532,7 +532,7 @@ lea ecx, [esp + 04Ch]
 push ecx
 push 4
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 jmp short loc_4be0fc
 loc_4be0fa:
 xor eax, eax
@@ -614,7 +614,7 @@ lea ecx, [esp + 0B0h]
 push ecx
 push 4
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 jmp short loc_4be21e
 loc_4be21c:
 xor eax, eax

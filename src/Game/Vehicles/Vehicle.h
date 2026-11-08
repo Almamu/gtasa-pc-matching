@@ -386,12 +386,12 @@ public:
     int32 GetReplacementUpgrade(int32 component);
     void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
-    bool CanPedLeanOut(CPed *pPed) const;
     void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
     bool IsPassenger(const CPed *pPed) const;
+    bool CanPedLeanOut(CPed *pPed) const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
     int GetPlaneNumGuns();

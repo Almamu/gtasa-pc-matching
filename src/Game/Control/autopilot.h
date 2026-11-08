@@ -121,7 +121,6 @@ public:
         TEMPACT_BOOST_USE_STEERING_ANGLE,
         TEMPACT_BRAKE,
     };
-
     enum
     {
         CAR_NUM_PATHNODES_LOOKAHEAD = 8,
