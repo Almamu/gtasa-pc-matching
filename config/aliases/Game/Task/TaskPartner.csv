@@ -1,4 +1,5 @@
 name,label
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTask_86FBB4__constructor
 ??0CEventDeadPed@@QAE@PAVCPed@@_NH@Z,CEventDeadPed__ctor
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb

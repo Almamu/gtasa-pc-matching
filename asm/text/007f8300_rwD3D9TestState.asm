@@ -16,14 +16,14 @@ extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
 extern __rwD3D9RenderStateReset:near
 extern colorDepth:byte
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_c97c2c:byte
 extern unk_c97c30:byte
 extern unk_c97c54:byte
 extern unk_c9bef0:byte
 extern unk_c9c048:byte
 extern unk_c9c060:byte
-public __rwD3D9TestState
+public __rwD3D9BeginScene
 public loc_7f8385
 public loc_7f838c
 public loc_7f8393
@@ -39,7 +39,7 @@ public loc_7f84b6
 public loc_7f84bc
 public loc_7f84c8
 .text segment byte public use32 'CODE'
-__rwD3D9TestState:
+__rwD3D9BeginScene:
 mov eax, dword ptr ds:[__RwD3DDevice]
 sub esp, 010h
 mov ecx, dword ptr [eax]
@@ -51,7 +51,7 @@ cmp ebx, 088760869h
 db 0Fh,085h,05Ah,01h,00h,00h ; jne 0x7f8477
 call near ptr _D3D9DeviceReleaseVideoMemory
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]
@@ -91,7 +91,7 @@ xor eax, eax
 loc_7f8395:
 mov dword ptr ds:[colorDepth], eax
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]

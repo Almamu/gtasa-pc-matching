@@ -133,6 +133,9 @@ public:
     static UInt8 m_nDirectionalMult[8][23];
     static CColourSet m_CurrentColours;
     static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
+    static float GetWaterRed() { return m_CurrentColours.m_fWaterRed; }
+    static float GetWaterGreen() { return m_CurrentColours.m_fWaterGreen; }
+    static float GetWaterBlue() { return m_CurrentColours.m_fWaterBlue; }
     static CTimeCycleBox m_aBoxes[32];
     static Int32 m_NumBoxes;
     static Int32 m_FogReduction;

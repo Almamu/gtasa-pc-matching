@@ -24,6 +24,21 @@ class CAEWeaponAudioEntity : public CAEAudioEntity
     UInt32 m_nLastGunFireTimeMs;  // 0x98
     CAESound *m_pFlameThrowerIdleGasLoopSound;  // 0x9c
 public:
+    // PC's stores come in this order in all three copies (CAEWeaponAudioEntity's, CAEPedWeaponAudioEntity's and
+    // CPed's constructors), which an initialiser list in Android's order can't give
+    CAEWeaponAudioEntity()
+    {
+        m_nLastFlameThrowerFireTimeMs = 0;
+        m_nLastSprayCanFireTimeMs = 0;
+        m_nLastFireExtFireTimeMs = 0;
+        m_pFlameThrowerIdleGasLoopSound = NULL;
+        m_nLastWeaponPlaneFrequencyIndex = 0;
+        m_nLastMiniGunFireTimeMs = 0;
+        m_bMiniGunSpinActive = false;
+        m_bMiniGunFireActive = false;
+        m_nLastChainsawEventTimeMs = 0;
+        m_nLastGunFireTimeMs = 0;
+    }
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
     void Initialise();
     void Terminate();

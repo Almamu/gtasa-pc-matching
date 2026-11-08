@@ -43,6 +43,7 @@ public:
         STRONGGRIP_CHEAT = 28,
         BACKTOTHEFUTURE_CHEAT = 34,
         VEHICLEOFDEATH_CHEAT = 52,
+        NITRO_CHEAT = 53,
         // Cars float away when hit (used by CPhysical's collision response).
         SUPERPOWERCAR_CHEAT = 54,
         MIDNIGHT_CHEAT = 55,
@@ -56,6 +57,7 @@ public:
         DRIVEBY_CHEAT = 73,
         WASTELAND_CHEAT = 74,
         COUNTRYSIDEINVASION_CHEAT = 75,
+        TAXINITRO_CHEAT = 91,
         NUM_CHEATS = 92,
         RECRUITME_CHEAT = 76,
         RECRUITME_AK47_CHEAT = 77,

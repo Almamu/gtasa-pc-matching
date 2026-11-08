@@ -1,0 +1,12 @@
+name,label
+_D3D9NumConstantsEffect,unk_c94af8
+_D3D9UseVersion,unk_c94c00
+_LastVertexShaderDesc,unk_c94bfc
+_NumShadersInCache,unk_c94bf8
+_RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
+_VertexShaderCache,unk_c926f8
+__local_src_RenderWare_driver_d3d9_d3d9vertexshader_?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9,?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9
+__real@3b808081,unk_859a3c
+__real@3f800000,fOne
+__real@3fb8aa3b,unk_875294
+__rwD3D9VertexShaderMaxConstants,unk_c94c04

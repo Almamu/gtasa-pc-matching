@@ -146,7 +146,9 @@ public:
     static void DrawRadarMap();
     static void DrawRadarGangOverlay(bool bFullMap);
     static void ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale);
-    static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos, float opacity);
+    // PC's takes no opacity: PrintMap, its only caller, passes x, y and the rectangle
+    static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos);
+    static void DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num);
     static void DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap);
     static void SetupAirstripBlips();
     static void DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha);
