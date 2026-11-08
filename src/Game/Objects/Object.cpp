@@ -1205,3 +1205,184 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, boo
 
     return nNumChecks;
 }
+
+// Android's, with PC's tests: the smash wall returns early (its ped's vehicle tested twice, as in the original), there's
+// no nForceSwitch, hasExploded is a bool set by an if (xor bl, bl; mov bl, 1) and the speeds are zeroed member by member
+void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
+                           eWeaponType WeaponUsed)
+{
+    if (!GetUsesCollision())
+        return;
+
+    if (WeaponUsed == WEAPONTYPE_UNIDENTIFIED && pEntityResponsible && pEntityResponsible->GetIsTypeVehicle())
+        WeaponUsed = WEAPONTYPE_RUNOVERBYCAR;
+
+    if (!CanPhysicalBeDamaged(WeaponUsed, NULL))
+        return;
+
+    m_fHealth -= fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier;
+    if (m_fHealth < 0.0f)
+        m_fHealth = 0.0f;
+
+    if (m_nCollisionDamageEffect == D_EFFECT_NONE)
+        return;
+
+    if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pEntityResponsible != FindPlayerPed(-1) &&
+        pEntityResponsible != FindPlayerVehicle(-1, false))
+    {
+        return;
+    }
+
+    if (GetModelIndex() == miImySmashWall)
+    {
+        CVehicle *pVehicleResponsible = NULL;
+
+        if (pEntityResponsible == NULL)
+            return;
+
+        if (pEntityResponsible->GetIsTypePed())
+        {
+            CPed *pPedResponsible = (CPed *)pEntityResponsible;
+            if (pPedResponsible->m_nPedFlags.bInVehicle && pPedResponsible->m_pMyVehicle)
+                pVehicleResponsible = pPedResponsible->m_pMyVehicle;
+            else
+                return;
+        }
+        else if (pEntityResponsible->GetIsTypeVehicle())
+            pVehicleResponsible = (CVehicle *)pEntityResponsible;
+        else
+            return;
+
+        if (pVehicleResponsible == NULL || pVehicleResponsible->GetModelIndex() != 601)
+            return;
+    }
+
+    if (pEntityResponsible && pEntityResponsible->GetModelIndex() == 530)
+        return;
+
+    LastDamagedWeaponType = WeaponUsed;
+
+    int32 fxSystemHitType = 0;
+
+    if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > 150.0f || m_fHealth == 0.0f)
+    {
+        switch (m_nCollisionDamageEffect)
+        {
+        case D_EFFECT_BREAKABLE:
+        case D_EFFECT_BREAKABLE_REMOVE:
+        {
+            RwV3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
+            if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > m_pObjectInfo->m_smashMult * 150.0f)
+                g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_SMASH);
+            else
+                g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_GROUPS);
+
+            m_nFlags.bIsVisible = false;
+            m_nFlags.bUsesCollision = false;
+            if (!GetIsStatic())
+                RemoveFromMovingList();
+            m_nFlags.bIsStatic = true;
+            SetIgnoresExplosions(true);
+            m_vecMoveSpeed.x = 0.0f;
+            m_vecMoveSpeed.y = 0.0f;
+            m_vecMoveSpeed.z = 0.0f;
+            m_vecTurnSpeed.x = 0.0f;
+            m_vecTurnSpeed.y = 0.0f;
+            m_vecTurnSpeed.z = 0.0f;
+            m_nObjectFlags.bHasBeenShattered = true;
+
+            DeleteRwObject();
+            fxSystemHitType = 1;
+            break;
+        }
+        case D_EFFECT_CHANGE_MODEL:
+            if (!m_nFlags.bRenderDamaged)
+            {
+                fxSystemHitType = 1;
+                DeleteRwObject();
+            }
+            m_nFlags.bRenderDamaged = true;
+            break;
+        case D_EFFECT_SMASH_COMPLETELY:
+            m_nFlags.bIsVisible = false;
+            m_nFlags.bUsesCollision = false;
+            if (!GetIsStatic())
+                RemoveFromMovingList();
+            m_nFlags.bIsStatic = true;
+            SetIgnoresExplosions(true);
+            m_vecMoveSpeed.x = 0.0f;
+            m_vecMoveSpeed.y = 0.0f;
+            m_vecMoveSpeed.z = 0.0f;
+            m_vecTurnSpeed.x = 0.0f;
+            m_vecTurnSpeed.y = 0.0f;
+            m_vecTurnSpeed.z = 0.0f;
+            DeleteRwObject();
+            fxSystemHitType = 1;
+            break;
+        case D_EFFECT_CHANGE_THEN_SMASH:
+            if (m_nFlags.bRenderDamaged)
+            {
+                m_nFlags.bIsVisible = false;
+                m_nFlags.bUsesCollision = false;
+                if (!GetIsStatic())
+                    RemoveFromMovingList();
+                m_nFlags.bIsStatic = true;
+                SetIgnoresExplosions(true);
+                m_vecMoveSpeed.x = 0.0f;
+                m_vecMoveSpeed.y = 0.0f;
+                m_vecMoveSpeed.z = 0.0f;
+                m_vecTurnSpeed.x = 0.0f;
+                m_vecTurnSpeed.y = 0.0f;
+                m_vecTurnSpeed.z = 0.0f;
+                DeleteRwObject();
+                fxSystemHitType = 1;
+            }
+            else
+            {
+                DeleteRwObject();
+                m_nFlags.bRenderDamaged = true;
+            }
+            break;
+        }
+
+        if (!m_nFlags.bUsesCollision && !m_nFlags.bIsVisible)
+            m_fHealth = 0.0f;
+    }
+
+    bool hasExploded = false;
+    if (fxSystemHitType == 1)
+    {
+        if (TryToExplode())
+            hasExploded = true;
+        AudioEngine.ReportObjectDestruction(this);
+        if (hasExploded)
+            return;
+    }
+
+    if (m_pObjectInfo->m_fxMode > 0 &&
+        (m_pObjectInfo->m_fxMode == 3 || (fxSystemHitType == 0 && m_pObjectInfo->m_fxMode == 1 && fImpulse > 30.0f) ||
+         (fxSystemHitType == 1 && m_pObjectInfo->m_fxMode == 2)))
+    {
+        FxSystem_c *pFxSys;
+        if (m_pObjectInfo->m_fxOffset.x < -500.0f)
+        {
+            if (colPos == NULL)
+                return;
+
+            RwMatrix mat;
+            g_fx.CreateMatFromVec(&mat, colPos, colNormal);
+            pFxSys = g_fxMan.CreateFxSystem(m_pObjectInfo->m_pFxSysBP, &mat, NULL, false);
+        }
+        else
+        {
+            CVector fxPos;
+            CMatrix objMat(GetMatrix());
+            fxPos = Multiply3x3(objMat, CVector(m_pObjectInfo->m_fxOffset));
+            fxPos += GetPosition();
+            pFxSys = g_fxMan.CreateFxSystem(m_pObjectInfo->m_pFxSysBP, &fxPos, NULL, false);
+        }
+
+        if (pFxSys)
+            pFxSys->PlayAndKill();
+    }
+}

@@ -49,6 +49,8 @@ extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
 extern UInt16 miTwrCraneM02;
 extern UInt16 miQuarryCranearm;
+// Android's MI_IMY_SHASH_WALL
+extern UInt16 miImySmashWall;
 // Android's MI_GRASSPLANT
 extern UInt16 miGrassplant;
 extern UInt16 MI_GRASSHOUSE;

@@ -28,6 +28,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a0760,src/Game/Objects/Object.cpp,?SetIsStatic@CObject@@UAEX_N@Z,matching,112,90,,,,
 5a07d0,src/Game/Objects/Object.cpp,?ProcessSamSiteBehaviour@CObject@@QAEXXZ,matching,896,90,,,,
 5a0b50,src/Game/Objects/Object.cpp,?ProcessTrainCrossingBehaviour@CObject@@QAEXXZ,matching,576,90,,,,
+5a0d90,src/Game/Objects/Object.cpp,?ObjectDamage@CObject@@QAEXMPAVCVector@@0PAVCEntity@@W4eWeaponType@@@Z,matching,1456,90,83d260,32,cc,83d260
 5a1340,src/Game/Objects/Object.cpp,?Explode@CObject@@QAEXXZ,matching,576,90,83d280,32,cc,83d280
 5a1580,src/Game/Objects/Object.cpp,?ObjectFireDamage@CObject@@QAEXMPAVCEntity@@@Z,matching,560,90,,,,
 5a17b0,src/Game/Objects/Object.cpp,?Teleport@CObject@@UAEXVCVector@@E@Z,matching,144,90,,,,
