@@ -256,8 +256,12 @@ public:
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleCower();
-    virtual CTask *Clone() const;
+    CTaskSimpleCower()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)143, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleCower(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
@@ -268,7 +272,8 @@ public:
                                   CTaskTypes::TASK_SIMPLE_HANDS_UP, "HandsUp", false)
     {
     }
-    virtual CTask *Clone() const;
+    virtual CTask *Clone() const { return new CTaskSimpleHandsUp(m_iDuration); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
 class CTaskSimpleChat : public CTaskSimpleRunTimedAnim
@@ -290,26 +295,30 @@ public:
                                   CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
     {
     }
-    virtual CTask *Clone() const;
-    virtual bool IsInterruptable(const CPed *) const;
+    virtual CTask *Clone() const { return new CTaskSimpleLookAbout(m_iDuration); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
-// 0x20 bytes
-class CTaskSimpleScratchHead : public CTaskSimple
+class CTaskSimpleScratchHead : public CTaskSimpleRunAnim
 {
-    uint8 _pad08[0x20 - 8];
 public:
-    CTaskSimpleScratchHead();
-    virtual ~CTaskSimpleScratchHead();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
+    CTaskSimpleScratchHead()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)135, 4.0f, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD, "ScratchHead",
+                             false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleScratchHead(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
-// Inline in Android, where CTaskComplexUseAttractor::CreateFirstSubTask inlines it: PC calls it
+// CTaskComplexUseAttractor::CreateFirstSubTask calls the constructor, where Android inlines it
 class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
 {
 public:
-    CTaskSimpleUseAtm();
+    CTaskSimpleUseAtm()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)151, 4.0f, CTaskTypes::TASK_SIMPLE_USE_ATM, "UseAtm", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleUseAtm(); }
+    virtual bool IsInterruptable(const CPed *) const { return false; }
 };

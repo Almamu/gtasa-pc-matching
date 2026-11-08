@@ -84,12 +84,12 @@ extern _ZN7CVector9NormaliseEv:near
 extern _ZN9CPhysical15AddToMovingListEv:near
 extern __CIacos:near
 extern __ftol2:near
-extern _currentCardNum:byte
+extern _ZN11CTheScripts17CardStackPositionE:byte
 extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_48eaa0:near
 extern _radToDeg:byte
 extern _rand:near
-extern _scriptCardDecks:byte
+extern _ZN11CTheScripts9CardStackE:byte
 extern _vectorOpDiv:near
 extern _vectorOpPlus:near
 extern _ZN16CPedIntelligence20ms_iDesiredMoveStateE:byte
@@ -629,7 +629,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript17CollectParametersEs
 mov ecx, 09Ch
 xor eax, eax
-mov edi, offset _scriptCardDecks
+mov edi, offset _ZN11CTheScripts9CardStackE
 rep stosd
 loc_48eef0:
 mov word ptr [esp + eax*2 + 0154h], ax
@@ -661,7 +661,7 @@ call near ptr __ftol2
 movsx eax, ax
 cmp eax, esi
 movsx ecx, word ptr [esp + eax*2 + 0154h]
-mov word ptr [ecx*2 + _scriptCardDecks], bx
+mov word ptr [ecx*2 + _ZN11CTheScripts9CardStackE], bx
 jge short loc_48ef88
 nop
 loc_48ef60:
@@ -686,24 +686,24 @@ loc_48ef93:
 inc ebx
 cmp ebx, 035h
 jl near ptr loc_48ef10
-mov word ptr ds:[_currentCardNum], 0
+mov word ptr ds:[_ZN11CTheScripts17CardStackPositionE], 0
 xor al, al
 jmp near ptr loc_490c11
 @@opcode_059E:
-mov ax, word ptr ds:[_currentCardNum]
+mov ax, word ptr ds:[_ZN11CTheScripts17CardStackPositionE]
 movsx ecx, ax
-cmp word ptr [ecx*2 + _scriptCardDecks], 0
+cmp word ptr [ecx*2 + _ZN11CTheScripts9CardStackE], 0
 jne short loc_48efc4
 xor ax, ax
 loc_48efc4:
 movsx edx, ax
-movsx ecx, word ptr [edx*2 + _scriptCardDecks]
+movsx ecx, word ptr [edx*2 + _ZN11CTheScripts9CardStackE]
 inc ax
 cmp ax, 0138h
 mov dword ptr ds:[ScriptParams], ecx
-mov word ptr ds:[_currentCardNum], ax
+mov word ptr ds:[_ZN11CTheScripts17CardStackPositionE], ax
 jne short loc_48efec
-mov word ptr ds:[_currentCardNum], 0
+mov word ptr ds:[_ZN11CTheScripts17CardStackPositionE], 0
 loc_48efec:
 push 1
 mov ecx, esi
