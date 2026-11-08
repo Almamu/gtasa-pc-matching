@@ -26,6 +26,9 @@ public:
     static bool8 bNoMoreCollisionTorque;
     static bool8 bForceProcessControl;
     static bool8 bSecondShift;
+    static CColPoint m_aTempColPts[32];
+    static CVector SnookerTableMax;
+    static CVector SnookerTableMin;
     static bool8 bIncludeDeadPeds;
     static bool8 bIncludeCarTyres;
     static bool8 bIncludeBikers;

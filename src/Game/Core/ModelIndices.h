@@ -36,6 +36,8 @@ extern UInt16 MI_TRAINCROSSING;
 // Android calls these MI_FIRE_HYDRANT, MI_MLAMPPOST, MI_SINGLESTREETLIGHTS1 to 3, MI_DOUBLESTREETLIGHTS, MI_TRAINCROSSING1, MI_MAGNOCRANE,
 // MI_CRANETROLLEY and MI_QUARRYCRANE_ARM: these are the binary's names for them
 extern UInt16 miFireHydrant;
+extern UInt16 MI_PARKINGMETER;
+extern UInt16 miParkingmeterG;
 extern UInt16 miMagnocrane5SFS;
 extern UInt16 miBonyrdwindsock;
 extern UInt16 miMlamppost;
@@ -80,6 +82,22 @@ extern UInt16 MI_KMB_ROCK;
 extern UInt16 MI_KMB_PLANK;
 extern UInt16 MI_KMB_BOMB;
 extern UInt16 MI_MINI_MAGNET;
+extern UInt16 MI_PARKBENCH;
+extern UInt16 miWastebin;
+extern UInt16 miBin1;
+extern UInt16 miPostbox1;
+extern UInt16 miNewsstand1;
+extern UInt16 miTrafficcone;
+extern UInt16 miDump1;
+extern UInt16 miBussign1;
+extern UInt16 miNoparkingsign;
+extern UInt16 miPhonesign;
+extern UInt16 miBollardlight;
+extern UInt16 miParktable1;
+extern UInt16 miTelgrphpole02;
+extern UInt16 miRoadworkbarrier;
+extern UInt16 miStreetlamp1;
+extern UInt16 miStreetlamp2;
 // Android's MI_GANG_DRINK
 extern UInt16 miCjBearBottle;
 extern UInt16 MI_POOL_CUE_BALL;
