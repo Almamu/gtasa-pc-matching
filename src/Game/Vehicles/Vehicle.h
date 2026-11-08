@@ -106,12 +106,29 @@ enum
     SELECTEDWEAPON_MISSILES,
 };
 
+// CVehicle::WinchType, the DWARF's anonymous enum (Vehicle.h:156)
+enum
+{
+    WINCHTYPE_NONE,
+    WINCHTYPE_MAGNET,
+    WINCHTYPE_PEOPLEPICKUP,
+    WINCHTYPE_RCHELI,
+};
+
 // SetComponentRotation's axis (anonymous in the DWARF, Vehicle.h:199)
 enum
 {
     ROT_AXIS_X,
     ROT_AXIS_Y,
     ROT_AXIS_Z,
+};
+
+// OverrideLights (anonymous in the DWARF, Vehicle.h:201)
+enum
+{
+    NO_CAR_LIGHT_OVERRIDE,
+    FORCE_CAR_LIGHTS_OFF,
+    FORCE_CAR_LIGHTS_ON,
 };
 
 typedef struct
@@ -231,7 +248,7 @@ public:
     uint8 m_nGettingInFlags;  // 0x486
     uint8 m_nGettingOutFlags;  // 0x487
     uint8 m_nMaxPassengers;  // 0x488
-    uint8 _pad489;  // 0x489: not declared yet
+    uint8 m_windowsOpenFlags;  // 0x489
     int8 m_nNitroBoosts;  // 0x48a
     int8 m_nSpecialColModel;  // 0x48b
     CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
@@ -247,7 +264,9 @@ public:
     UInt8 BombOnBoard : 3;  // 0x4a8
     UInt8 OverrideLights : 2;
     UInt8 WinchType : 2;
-    uint8 _pad4a9[0x2];  // 0x4a9: not declared yet
+    UInt8 m_GunsCycleIndex : 2;  // 0x4a9
+    UInt8 m_OrdnanceCycleIndex : 2;
+    UInt8 nUsedForCover;  // 0x4aa
     UInt8 AmmoInClip;  // 0x4ab
     UInt8 PacMansCollected;  // 0x4ac
     UInt8 PedsPositionForRoadBlock;  // 0x4ad
@@ -268,13 +287,20 @@ public:
     UInt16 GetOutOfCarTimer;  // 0x4dc
     UInt16 DelayedExplosion;  // 0x4de
     CEntity *pDelayedExplosionInflictor;  // 0x4e0
-    uint8 _pad4e4[0x14];  // 0x4e4: not declared yet
+    float LastFrontHeight;  // 0x4e4
+    float LastRearHeight;  // 0x4e8
+    UInt8 NumOilSpillsToDo;  // 0x4ec
+    float OilSpillLastX;  // 0x4f0
+    float OilSpillLastY;  // 0x4f4
     eCarLockState m_eDoorLockState;  // 0x4f8
-    uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
+    uint32 m_LastTimePrimaryFired;  // 0x4fc
+    uint32 m_LastTimeSecondaryFired;  // 0x500
     UInt32 m_LastTimeGunFired;  // 0x504
     Int8 LastDamagedWeaponType;  // 0x508
     CEntity *pLastDamageEntity;  // 0x50c
-    uint8 _pad510[0x3];  // 0x510: not declared yet
+    UInt8 m_nRadioStation;  // 0x510
+    UInt8 m_nRainHitCount;  // 0x511
+    UInt8 m_nSoundIndex;  // 0x512
     UInt8 m_SelectedWeapon;  // 0x513
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518

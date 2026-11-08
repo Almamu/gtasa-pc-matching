@@ -14,6 +14,7 @@ _Z36DestroyVehicleAndDriverAndPassengersP8CVehicle,__placed_f6d2250,0
 _ZN8CVehicle10GetUpgradeEi,__placed_f6d3650,0
 _ZN8CVehicle12GetTowBarPosER7CVectorbPS_,__placed_f6dfbe0,0
 _ZN8CVehicle13RemoveUpgradeEi,__placed_f6d3630,0
+_ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType,__placed_f6d63e0,0
 _ZN8CVehicle14FindWheelWidthEb,__placed_f6d3d50,0
 _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_,__placed_f6dfb70,0
 _ZN8CVehicle15GetPlaneNumGunsEv,__placed_f6d3f30,0
@@ -49,6 +50,7 @@ _ZN8CVehicle28ShufflePassengersToMakeSpaceEv,__placed_f6d2450,0
 _ZN8CVehicle30CalculateLightingFromCollisionEv,__placed_f6d0cf0,0
 _ZN8CVehicle9MakeDirtyER9CColPoint,__placed_f6d2bf0,0
 _ZN8CVehicle9PreRenderEv,__placed_f6d6480,0
+_ZN8CVehicleC2Eh,__placed_f6d5f10,0
 _ZN8CVehicledlEPv,__placed_f6e2d90,0
 _ZN8CVehiclenwEj,__placed_f6e2d50,0
 _ZN8CVehiclenwEji,__placed_f6e2d60,0
@@ -60,7 +62,10 @@ _ZNK8CVehicle20GetVehicleAppearanceEv,__placed_f6d1080,0
 _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors,__placed_f6d56b0,0
 _ZNK8CVehicle8IsDriverEPK4CPed,__placed_f6d1c40,0
 _ZNK8CVehicle9UsesSirenEv,__placed_f6d8470,0
+_eh_handler_6d5f10,__placed_x6d5f10,22
 _eh_handler_6dbbb0,__placed_x6dbbb0,8
+_eh_unwind_6d5f10_0,__placed_x6d5f10,0
+_eh_unwind_6d5f10_1,__placed_x6d5f10,8
 _eh_unwind_6dbbb0_0,__placed_x6dbbb0,0
 _sub_6D1C60,__placed_f6d1c60,0
 _sub_6D4010,__placed_f6d4010,0
@@ -228,6 +233,10 @@ loc_6d5d5e,__placed_f6d5cf0,110
 loc_6d5d9c,__placed_f6d5d70,44
 loc_6d5e05,__placed_f6d5dd0,53
 loc_6d5e15,__placed_f6d5dd0,69
+loc_6d5e50,__placed_f6d5e20,48
+loc_6d5ff6,__placed_f6d5f10,230
+loc_6d5ff8,__placed_f6d5f10,232
+loc_6d6072,__placed_f6d5f10,354
 loc_6d6492,__placed_f6d6480,18
 loc_6d64b2,__placed_f6d6480,50
 loc_6d7bd0,__placed_f6d7bc0,16
@@ -316,6 +325,7 @@ sub_6d3450,__placed_f6d3450,0
 sub_6d3e00,__placed_f6d3e00,0
 sub_6d5400,__placed_f6d5400,0
 sub_6d5490,__placed_f6d5490,0
+sub_6d5e20,__placed_f6d5e20,0
 sub_6d7bc0,__placed_f6d7bc0,0
 sub_6d84d0,__placed_f6d84d0,0
 sub_6df3d0,__placed_f6df3d0,0

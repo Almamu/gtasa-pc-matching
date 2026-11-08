@@ -2,6 +2,8 @@
 #pragma once
 
 #include "pathfind.h"
+#include "../Core/General.h"
+#include "../Core/Timer.h"
 #include "../Maths/Vector.h"
 
 // 0x98 bytes: it's at 0x390 in CVehicle, and m_nVehicleFlags follows at 0x428
@@ -171,7 +173,8 @@ public:
     UInt8 AISwitchToStraightLineDistance;  // 0x4d
     UInt8 FollowCarDistance;  // 0x4e
     uint8 TargetReachedDist;  // 0x4f
-    uint8 _pad50[0xc];  // 0x50: not declared yet
+    Int8 LaneChangeCounter;  // 0x50
+    uint8 _pad51[0xb];  // 0x51: not declared yet
     CVector TargetCoors;  // 0x5c
     CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD];  // 0x68
     Int16 NumPathNodes;  // 0x88
@@ -181,6 +184,46 @@ public:
     Int8 RecordingNumber;  // 0x94
     Int8 Diversion;  // 0x95
     uint8 _pad96[0x2];  // 0x96: not declared yet
+    // out of line at 6d5e20, which CVehicle's constructor calls on its AutoPilot
+    CAutoPilot()
+    {
+        TimeToLeaveLink = 0;
+        TimeToGetToNextLink = 1000;
+        InvertDirOldLink = InvertDirNewLink = 1;
+        OldLane = NewLane = 0;
+        DrivingMode = DRIVINGMODE_STOPFORCARS;
+        Mission = MISSION_NONE;
+        TempAction = TEMPACT_NONE;
+        CruiseSpeed = 10;
+        ActualSpeed = CruiseSpeed;
+        SlowingDownForCar = false;
+        SlowingDownForPed = false;
+        NumPathNodes = 0;
+        pTargetEntity = NULL;
+        LastTimeMoving = LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        bAlwaysInFastLane = false;
+        bAlwaysInSlowLane = false;
+        SpeedFromNodes = 0;
+        SpeedMultiplier = 1.0f;
+        RecordingNumber = -1;
+        NumTimesWantingToChangeNodes = 0;
+        bWarnTargetEntity = false;
+        AISwitchToStraightLineDistance = 20;
+        LastTimeWeStartedTempActReverse = 0;
+        WhatToTryForReverse = 0;
+        SpeedCheat = 0;
+        AimAheadOfTarget = 0;
+        FollowCarDistance = 10;
+        TargetReachedDist = 10;
+        Diversion = 0;
+        bDontGoAgainstTraffic = false;
+        bLeaveAfterAWhile = false;
+        bWaitForValidNodes = false;
+        bCarHasToReverseFirst = false;
+        LaneChangeCounter = (CGeneral::GetRandomNumber() & 7) + 2;
+        pObstructingEntity = NULL;
+        MaxSpeedBuffer = 0.0f;
+    }
     void ModifySpeed(float NewSpeed);
     void RemoveOnePathNode();
     void SetMission(Int8 NewMission)

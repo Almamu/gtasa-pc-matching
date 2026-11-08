@@ -60,6 +60,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d5d70,src/Game/Vehicles/Vehicle.cpp,?SetVehicleCreatedBy@CVehicle@@QAEXH@Z,matching,64,90,,,,
 6d5db0,src/Game/Vehicles/Vehicle.cpp,?GetReference@?$CPool@VCVehicle@@VCHeli@@@@QAEHH@Z,matching,32,90,,,,
 6d5dd0,src/Game/Vehicles/Vehicle.cpp,?SetNotFreeAt@?$CPool@VCVehicle@@VCHeli@@@@QAEXH@Z,matching,80,90,,,,
+6d5e20,src/Game/Vehicles/Vehicle.cpp,??0CAutoPilot@@QAE@XZ,matching,240,90,,,,
+6d5f10,src/Game/Vehicles/Vehicle.cpp,??0CVehicle@@QAE@E@Z,matching,864,90,8486f0,32,90,8486f0
+6d63e0,src/Game/Vehicles/Vehicle.cpp,?VehicleDamage@CVehicle@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,16,90,,,,
 6d6480,src/Game/Vehicles/Vehicle.cpp,?PreRender@CVehicle@@UAEXXZ,matching,112,90,,,,
 6d7bc0,src/Game/Vehicles/Vehicle.cpp,?FindTyreNearestPoint@CVehicle@@QAEIMM@Z,matching,208,90,,,,
 6d8470,src/Game/Vehicles/Vehicle.cpp,?UsesSiren@CVehicle@@QBE_NXZ,matching,96,90,,,,

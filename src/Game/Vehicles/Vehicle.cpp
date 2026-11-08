@@ -1416,3 +1416,188 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
             m_cHorn = Pads[0].GetHorn() != false;
     }
 }
+
+CVehicle::CVehicle(UInt8 CreatedBy)
+    : CPhysical()
+{
+    int32 i;
+
+    fSteer = 0.0f;
+
+    m_fSteerAngle = 0.0f;
+    m_f2ndSteerAngle = 0.0f;
+
+    m_nCurrentGear = 1;
+    m_fGearChangeCount = 0.0f;
+    m_fWheelSpinForAudio = 0.0f;
+
+    SetType(ENTITY_TYPE_VEHICLE);
+    m_nFlags.bHasPreRenderEffects = true;
+
+    VehicleCreatedBy = CreatedBy;
+    ForcedRandomSeed = 0;
+
+    m_nVehicleFlags.bIsLawEnforcer = false;
+    m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+    m_nVehicleFlags.bIsFireTruckOnDuty = false;
+    m_nVehicleFlags.bIsLocked = false;
+    m_nVehicleFlags.bEngineOn = true;
+    m_nVehicleFlags.bIsHandbrakeOn = true;
+    m_nVehicleFlags.bLightsOn = false;
+    m_nVehicleFlags.bFreebies = true;
+    m_nVehicleFlags.bIsVan = false;
+    m_nVehicleFlags.bIsBus = false;
+    m_nVehicleFlags.bIsBig = false;
+    m_nVehicleFlags.bLowVehicle = false;
+    m_nVehicleFlags.bComedyControls = false;
+    m_nVehicleFlags.bWarnedPeds = false;
+    m_nVehicleFlags.bCraneMessageDone = false;
+    m_nVehicleFlags.bTakeLessDamage = false;
+    m_nVehicleFlags.bIsDamaged = false;
+    m_nVehicleFlags.bHasBeenOwnedByPlayer = false;
+    m_nVehicleFlags.bFadeOut = false;
+    m_nVehicleFlags.bIsBeingCarJacked = false;
+    m_nVehicleFlags.bCreateRoadBlockPeds = false;
+    m_nVehicleFlags.bCanBeDamaged = true;
+    m_nVehicleFlags.bOccupantsHaveBeenGenerated = false;
+    m_nVehicleFlags.bGunSwitchedOff = false;
+    m_nVehicleFlags.bVehicleColProcessed = false;
+    m_nVehicleFlags.bIsCarParkVehicle = false;
+    m_nVehicleFlags.bHasAlreadyBeenRecorded = false;
+    m_nVehicleFlags.bPartOfConvoy = false;
+    m_nVehicleFlags.bHeliMinimumTilt = false;
+    m_nVehicleFlags.bAudioChangingGear = false;
+    m_nVehicleFlags.bIsDrowning = false;
+    m_nVehicleFlags.bTyresDontBurst = false;
+    m_nVehicleFlags.bCreatedAsPoliceVehicle = false;
+    m_nVehicleFlags.bRestingOnPhysical = false;
+    m_nVehicleFlags.bParking = false;
+    // an int, not a bool: the original sets all of eax (mov eax, 1 / xor eax, eax) before keeping its low bit
+    m_nVehicleFlags.bCanPark = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.0f ? 1 : 0;
+    m_nVehicleFlags.bFireGun = false;
+    m_nVehicleFlags.bDriverLastFrame = false;
+    m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
+    m_nVehicleFlags.bIsRCVehicle = false;
+    m_nVehicleFlags.bAlwaysSkidMarks = false;
+    m_nVehicleFlags.bEngineBroken = false;
+    m_nVehicleFlags.bVehicleCanBeTargetted = false;
+    m_nVehicleFlags.bPartOfAttackWave = false;
+    m_nVehicleFlags.bWinchCanPickMeUp = true;
+    m_nVehicleFlags.bImpounded = false;
+    m_nVehicleFlags.bVehicleCanBeTargettedByHS = true;
+    m_nVehicleFlags.bSirenOrAlarm = false;
+    m_nVehicleFlags.bHasGangLeaningOn = false;
+    m_nVehicleFlags.bGangMembersForRoadBlock = false;
+    m_nVehicleFlags.bDoesProvideCover = true;
+    m_nVehicleFlags.bMadDriver = false;
+    m_nVehicleFlags.bUpgradedStereo = false;
+    m_nVehicleFlags.bConsideredByPlayer = true;
+    m_nVehicleFlags.bPetrolTankIsWeakPoint = true;
+    m_nVehicleFlags.bDisableParticles = false;
+    m_nVehicleFlags.bHasBeenResprayed = false;
+    m_nVehicleFlags.bUseCarCheats = false;
+    m_nVehicleFlags.bDontSetColourWhenRemapping = false;
+    m_nVehicleFlags.bUnknown59 = false;
+
+    CCarCtrl::UpdateCarCount(this, false);
+
+    ExtendedRemovalRange = 0;
+    m_nHealth = 1000.0f;
+    pDriver = NULL;
+    m_nNumPassengers = 0;
+    m_nNumGettingIn = 0;
+    m_nGettingInFlags = 0;
+    m_nGettingOutFlags = 0;
+    m_nMaxPassengers = 8;
+    for (i = 0; i < m_nMaxPassengers; i++)
+        pPassengers[i] = NULL;
+
+    DelayedExplosion = 0;
+    pDelayedExplosionInflictor = NULL;
+    PacMansCollected = 0;
+    m_nTimeOfDeath = 0;
+    m_pFire = NULL;
+    TimeOfLastShotFired = 0;
+    GetOutOfCarTimer = 0;
+    OverrideLights = NO_CAR_LIGHT_OVERRIDE;
+    nUsedForCover = 0;
+    m_cHorn = 0;
+    m_nHornPattern = 0;
+    m_NoHornCount = 0;
+
+    m_GunsCycleIndex = 0;
+    m_OrdnanceCycleIndex = 0;
+
+    NumOilSpillsToDo = 0;
+
+    m_pTowingVehicle = NULL;
+    m_pVehicleBeingTowed = NULL;
+
+    m_nVehicleFlags.bDriverLastFrame = false;
+
+    BombOnBoard = 0;
+    pBombOwner = NULL;
+
+    DontUseSmallerRemovalRange = 0;
+    m_nVehicleFlags.bNeverUseSmallerRemovalRange = false;
+
+    CarAlarmState = 0;
+
+    m_eDoorLockState = CARLOCK_UNLOCKED;
+
+    m_LastTimePrimaryFired = 0;
+    m_LastTimeSecondaryFired = 0;
+
+    m_LastTimeGunFired = 0;
+    LastDamagedWeaponType = -1;
+    pLastDamageEntity = NULL;
+
+    SetUsesCollisionRecords(true);
+
+    LastFrontHeight = LastRearHeight = 0.0f;
+
+    m_nSpecialColModel = -1;
+    pEntityWeAreOnForVisibilityCheck = NULL;
+
+    m_nRainHitCount = 0;
+    m_nSoundIndex = 0;
+
+    ComedyControlsState = 0;
+
+    StoredCollPolys[0].bValidPolyStored = false;
+    StoredCollPolys[1].bValidPolyStored = false;
+
+    pHandling = NULL;
+    hFlagsLocal = 0;
+
+    AutoPilot.Mission = 0;
+    AutoPilot.TempAction = 0;
+    AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+    AutoPilot.AvoidLevelTransitions = false;
+
+    m_newRemapTxdIndex = -1;
+    m_remapTxdIndex = -1;
+    m_pRemapTexture = NULL;
+
+    m_fxSysEngOverheat = NULL;
+    m_fxSysEngFire = NULL;
+    m_fxSysHeliDust = NULL;
+
+    pCustomPlateTexture = NULL;
+
+    for (i = 0; i < 15; i++)
+        m_upgrades[i] = -1;
+    m_wheelScale = 1.0f;
+    m_windowsOpenFlags = 0;
+    m_nNitroBoosts = 0;
+
+    m_hassleStatus = 0;
+    m_SelectedWeapon = SELECTEDWEAPON_NONE;
+
+    WinchType = WINCHTYPE_NONE;
+
+    SetBodyDirtLevel((float)(CGeneral::GetRandomNumber() % 15));
+    m_TimeOfCreation = CTimer::GetTimeInMilliseconds();
+
+    SetCollisionLighting(0x48);
+}
