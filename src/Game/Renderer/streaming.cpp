@@ -866,8 +866,6 @@ void CStreaming::RequestVehicleUpgrade(int32 modelId, int32 flags)
         RequestModel(otherModelId, flags);
 }
 
-#ifdef NONMATCHING
-// the second status is compared in memory in the original, 2 bytes shorter
 bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 {
     bool bLoaded = HasModelLoaded(modelId);
@@ -876,11 +874,10 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     {
         int32 otherModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
         if (otherModelId != -1)
-            return ms_aInfoForModel[otherModelId].GetStatus() == STREAMING_LOADED;
+            bLoaded = HasModelLoaded(otherModelId);
     }
     return bLoaded;
 }
-#endif
 
 #ifdef NONMATCHING
 // written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
