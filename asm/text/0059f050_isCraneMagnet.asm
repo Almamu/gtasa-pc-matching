@@ -7,10 +7,10 @@ extern MI_CRANE_HARNESS:byte
 extern MI_CRANE_MAGNET:byte
 extern MI_MINI_MAGNET:byte
 extern MI_WRECKING_BALL:byte
-public _isCraneMagnet
+public _Z10IsMIMagnetj
 public loc_59f083
 .text segment byte public use32 'CODE'
-_isCraneMagnet:
+_Z10IsMIMagnetj:
 movzx ecx, word ptr ds:[MI_CRANE_MAGNET]
 mov eax, dword ptr [esp + 4]
 cmp eax, ecx

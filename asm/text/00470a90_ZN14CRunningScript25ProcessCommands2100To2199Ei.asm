@@ -8,7 +8,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPhysical__isCollidedWithEntity:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CRunningScript__SetIP:near
 extern CTaskComplexDie__ctor:near
 extern CTask_86DD74__constructor:near
@@ -455,7 +455,7 @@ push ecx
 mov ecx, dword ptr ds:[_ZN6CPools11ms_pPedPoolE]
 call near ptr ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z
 mov ecx, eax
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 xor al, al
 jmp near ptr loc_47215a
 @@opcode_083D:

@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CPlaceable14SetOrientationEfff:near
 extern _ZN7CEntity11GetRwMatrixEv:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CPlaceable__SetPositionVector:near
 extern _Z12CrossProductRK7CVectorS1_:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
@@ -140,7 +140,7 @@ push ebx
 mov byte ptr [eax + 013Ch], 5
 mov ecx, dword ptr [esi + 8]
 push ebx
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 mov ecx, dword ptr ds:[_ZN6CPools14ms_pObjectPoolE]
 mov byte ptr [ecx + 011h], bl
 inc word ptr ds:[_ZN7CObject14nNoTempObjectsE]

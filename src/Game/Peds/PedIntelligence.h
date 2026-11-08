@@ -231,6 +231,7 @@ public:
         return p;
     }
     void SetPedDecisionMakerType(const int iType);
+    int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
     void AddTaskSecondaryFacialComplex(CTask *pTask)
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);

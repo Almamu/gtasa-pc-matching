@@ -97,4 +97,8 @@ private:
     BreakObject_c *GetFirstFreeSlot();
 };
 
+// BreakManager_c::Add's breakStyle: Android's names
+#define BREAKSTYLE_GROUPS 0
+#define BREAKSTYLE_SMASH 1
+
 extern BreakManager_c g_breakMan;
