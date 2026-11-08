@@ -17,6 +17,7 @@ name,label
 ??0CTaskComplexSignalAtPed@@QAE@PAVCPed@@HE@Z,CTask_HandGesture__constructor
 ??0CTaskComplexStealCar@@QAE@PAVCVehicle@@@Z,CTask_86E7FC__constructor
 ??0CTaskComplexStuckInAir@@QAE@XZ,CTaskComplexStuckInAir__ctor
+??0CTaskComplexTurnToFaceEntityOrCoord@@QAE@PAVCEntity@@MM@Z,_ZN35CTaskComplexTurnToFaceEntityOrCoordC2EP7CEntityff
 ??0CTaskComplexUseClosestFreeScriptedAttractor@@QAE@_N@Z,??0CTaskComplexUseClosestFreeScriptedAttractor@@QAE@XZ
 ??0CTaskComplexUseSequence@@QAE@H@Z,CTask_86E518__constructor
 ??0CTaskComplexWalkRoundCar@@QAE@HABVCVector@@PBVCVehicle@@_NH@Z,CTaskComplexWalkRoundCarWhileWandering__ctor
@@ -74,6 +75,7 @@ name,label
 ?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,sub_673d00
 ?GetWeaponFirstPersonOn@CCam@@QAE_NXZ,sub_509dc0
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
+?IsFriendlyWith@CPedIntelligence@@QBE_NABVCPed@@@Z,sub_601bc0
 ?IsKillTaskAppropriate@CEventHandler@@CA_NPAVCPed@@0ABVCEvent@@@Z,sub_4bc3e0
 ?IsPedGoingForCarDoor@CPedIntelligence@@QAE_NXZ,sub_602350
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
@@ -92,10 +94,14 @@ name,label
 ?ms_fEntityPosChangeThreshold@CTaskComplexFleeEntity@@2MB,unk_86f668
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e34
+?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
+?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
+?ms_fSafeDistance@CTaskComplexFleeEntity@@2MB,unk_c18ce4
 ?ms_fSafeDistance@CTaskComplexFleePoint@@2MB,unk_86f648
 ?ms_fSafeDistance@CTaskComplexSmartFleeEntity@@2MB,unk_c18cec
 ?ms_fSafeDistance@CTaskComplexSmartFleePoint@@2MB,unk_c18ce8
 ?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e30
+?ms_fStealCarDist@CTaskComplexFleeAnyMeans@@2MB,unk_86f68c
 ?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_85bacc
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_iEntityPosCheckPeriod@CTaskComplexFleeEntity@@2HB,unk_86f664
@@ -104,6 +110,8 @@ name,label
 ?ms_iFleeTime@CTaskComplexFleePoint@@2HB,unk_86f64c
 ?ms_iFleeTime@CTaskComplexSmartFleeEntity@@2HB,unk_86f674
 ?ms_iFleeTime@CTaskComplexSmartFleePoint@@2HB,unk_86f66c
+?ms_iShootRecoverTime@CTaskComplexFleeAnyMeans@@2HB,unk_86f688
+?ms_iShootTime@CTaskComplexFleeAnyMeans@@2HB,unk_86f684
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
 __real@00000000,fZero
 __real@3e4ccccd,unk_858cc4
