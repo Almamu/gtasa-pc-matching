@@ -1369,7 +1369,7 @@ public unk_8d1378
 public unk_8d137c
 public unk_8d1380
 public a333?ff?
-public unkBonePosStuff
+public aStdBonePosisions
 public unk_8d21dc
 public unk_8d21e0
 public unk_8d21e4
@@ -5252,7 +5252,7 @@ a333?ff?:
 db 033h,033h,033h,03Fh,066h,066h,026h,03Fh,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,0BFh,00h,00h,080h,0BFh,00h,00h,080h,0BFh,00h,00h,080h,0BFh
 db 00h,00h,00h,00h
-unkBonePosStuff:
+aStdBonePosisions:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0CDh,0CCh,0CCh,03Eh

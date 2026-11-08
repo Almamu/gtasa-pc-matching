@@ -85,4 +85,6 @@ public:
     CColModel *AnimatePedColModelSkinned(RpClump *pClump);
     CColModel *AnimatePedColModelSkinnedWorld(RpClump *pClump);
     void IncrementVoice();
+    int32 GetFirstRadioStation() { return m_radio1; }
+    int32 GetSecondRadioStation() { return m_radio2; }
 };
