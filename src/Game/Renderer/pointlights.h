@@ -23,6 +23,23 @@ struct CRegisteredPointLight
 class CPointLights
 {
 public:
+    // light types and fog effects (CRegisteredPointLight's Type and FogEffect): anonymous enums the DWARF declares in
+    // CPointLights
+    enum
+    {
+        PLTYPE_POINTLIGHT,
+        PLTYPE_DIRECTIONAL,
+        PLTYPE_ANTILIGHT,
+        PLTYPE_ONLYFOGEFFECT_ALWAYS,
+        PLTYPE_ONLYFOGEFFECT,
+        PLTYPE_SMOG,
+    };
+    enum
+    {
+        FOGEFF_OFF,
+        FOGEFF_ON,
+        FOGEFF_ALWAYS,
+    };
     static CRegisteredPointLight aLights[32];
     static Int32 NumLights;
     static CVector aCachedMapReads[32];

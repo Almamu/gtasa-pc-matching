@@ -465,6 +465,7 @@ public:
     bool m_bPersistCamLookAt;  // 0xcef
     bool m_bForceCinemaCam;  // 0xcf0
     bool GetLookingLRBFirstPerson();
+    bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
     // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
     const CMatrix &GetViewMatrix() const { return m_viewMatrix; }

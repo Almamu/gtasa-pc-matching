@@ -187,6 +187,7 @@ public:
     Bool8 GetHorn();
     bool HornJustDown();
     Bool8 GetHydraulicsJump();
+    bool UseBomb();
     Int16 GetHandBrake();
     Int16 GetBrake();
     Bool8 GetExitVehicle();
