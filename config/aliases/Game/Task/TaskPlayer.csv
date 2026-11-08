@@ -22,6 +22,7 @@ name,label
 ?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,requirePistolWhip???
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
 ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
+?GetButtonSprintResults@CPlayerPed@@QAEMW4eSprintType@@@Z,sub_60a820
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
@@ -36,6 +37,7 @@ name,label
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?MakeAbortable@CTaskSimplePlayerOnFoot@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN23CTaskSimplePlayerOnFoot13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleSwim@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleSwim13MakeAbortableEP4CPediPK6CEvent
+?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,CTaskSimplePlayerOnFoot__PlayIdleAnimations
 ?PlayerControlDucked@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z,_ZN23CTaskSimplePlayerOnFoot19PlayerControlDuckedEP10CPlayerPed
@@ -51,14 +53,17 @@ name,label
 ?ProcessSwimmingResistance@CTaskSimpleSwim@@AAEXPAVCPed@@@Z,_ZN15CTaskSimpleSwim25ProcessSwimmingResistanceEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RestoreHeadingRate@CPed@@QAEXXZ,_ZN4CPed18RestoreHeadingRateEv
+?SWIM_DIVE_UNDER_ANGLE@CTaskSimpleSwim@@2MA,unk_8d2fc4
 ?SWIM_STOP_TIME@CTaskSimpleSwim@@2MA,unk_8d2fc0
 ?SetInputOccured@CPad@@QAEXXZ,_ZN4CPad15SetInputOccuredEv
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetRealMoveAnim@CPlayerPed@@QAEXXZ,_ZN10CPlayerPed15SetRealMoveAnimEv
 ?SetTaskDuckSecondary@CPedIntelligence@@QAEXG@Z,_ZN16CPedIntelligence20SetTaskDuckSecondaryEt
+?Start@CAnimBlendAssociation@@QAEXM@Z,dummy_4CEB70
 ?TestForClimb@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N@Z,sub_6803a0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdateRwFrame@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRwFrameEv
+?UpdateStatsWhenSwimming@CStats@@SAX_N0@Z,_ZN6CStats23UpdateStatsWhenSwimmingEbb
 ?Using1stPersonWeaponMode@CCamera@@QAE_NXZ,_ZN7CCamera24Using1stPersonWeaponModeEv
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
@@ -84,6 +89,8 @@ __local_src_Game_Task_TaskPlayer__SWIM_BUOYANCY_BOB_SPEED_LIMIT,unk_8708d4
 __local_src_Game_Task_TaskPlayer__SWIM_CRAWL_HEIGHT_BELOW_WATER,unk_8708c8
 __local_src_Game_Task_TaskPlayer__SWIM_IDLE_HEIGHT_BELOW_WATER,unk_8708c0
 __local_src_Game_Task_TaskPlayer__SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE,unk_8708dc
+__local_src_Game_Task_TaskPlayer__SWIM_JUMP_LAUNCH_FORCE,unk_8708b8
+__local_src_Game_Task_TaskPlayer__SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM,unk_8708bc
 __local_src_Game_Task_TaskPlayer__SWIM_PLAYER_TARGET_RANGE,unk_870878
 __local_src_Game_Task_TaskPlayer__SWIM_SURFACE_ROT_CAP,unk_8708e4
 __local_src_Game_Task_TaskPlayer__SWIM_SURFACE_ROT_MULT,unk_8708e0
@@ -97,6 +104,7 @@ __real@3a83126f,unk_858cdc
 __real@3c000000,unk_858b88
 __real@3c03126f,gravity
 __real@3c888889,unk_859044
+__real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3d4ccccd,g_blendDistInv_
 __real@3d8f5c29,unk_858ca8
@@ -106,6 +114,7 @@ __real@3f000000,unk_858b8c
 __real@3f400000,unk_858f34
 __real@3f490fdb,unk_859ab0
 __real@3f733333,unk_858ef0
+__real@3f7d70a4,unk_862cd0
 __real@3f800000,fOne
 __real@3fa2f983,unk_870950
 __real@3fc00000,unk_858ce8
@@ -117,4 +126,5 @@ __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 __real@bdcccccd,unk_858ef4
 __real@bf000000,unk_858f40
+__real@c0000000,unk_858b18
 __real@c28a0000,_?MaxDivingDepth
