@@ -110,6 +110,7 @@ class CTaskComplexFollowNodeRoute : public CTaskComplex
 public:
     static const float ms_fSlowDownDistance;
     static const float ms_fFollowNodeThresholdHeightChange;
+    static const int ms_iDefaultTime;
 protected:
     CVector m_vTarget;  // 0xc
     int m_iMoveState;  // 0x18

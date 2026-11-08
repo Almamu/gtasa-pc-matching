@@ -157,7 +157,9 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x90 - 0x5a];  // 0x5a: not declared yet
     int32 m_BlurType;  // 0x90
-    uint8 _pad94[0xdc - 0x94];  // 0x94: not declared yet
+    uint8 _pad94[0xb4 - 0x94];  // 0x94: not declared yet
+    int32 m_nCarZoom;  // 0xb4
+    uint8 _padb8[0xdc - 0xb8];  // 0xb8: not declared yet
     float CamFrontXNorm;  // 0xdc
     float CamFrontYNorm;  // 0xe0
     float DistanceToWater;  // 0xe4

@@ -9,6 +9,8 @@ public:
 
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
     static bool IsPopulationCheatActive();
+    static void ActivateCheat(uint32 ch);
+    static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }
 
     // Android's enum has cheats this build doesn't, so these are this build's values.
     enum eCheat
@@ -22,6 +24,7 @@ public:
         SCUBA_CHEAT = 62,
         NOTWANTED_CHEAT = 65,
         RIOT_CHEAT = 69,
+        PIMP_CHEAT = 90,
     };
     static void ResetCheats();
 };

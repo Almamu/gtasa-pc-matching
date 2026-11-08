@@ -87,7 +87,8 @@ public:
     uint8 _pad31;  // 0x31: not declared yet
     bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
-    uint8 _pad34[0x38 - 0x34];  // 0x34: not declared yet
+    bool8 bPauseWhenInWidescreen;  // 0x34
+    uint8 _pad35[0x38 - 0x35];  // 0x35: not declared yet
     RwInt32 m_KeyPressedCode;  // 0x38
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
                       // the gamma to it / 512

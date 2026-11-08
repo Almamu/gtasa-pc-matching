@@ -63,7 +63,9 @@ class CPlayerInfo
 {
 public:
     CPlayerPed *pPed;  // 0x00
-    uint8 _pad004[0xac];  // 0x04: PlayerPedData, not declared here yet
+    uint8 _pad004[0x9c];  // 0x04: PlayerPedData, not declared here yet
+    Int32 m_nModelIndexOfLastBuildingShot;  // 0xa0: in PlayerPedData
+    uint8 _pad0a4[0xc];  // 0xa4: the end of PlayerPedData
     CVehicle *pRemoteVehicle;  // 0xb0
     uint8 _pad0b4[0x4];  // 0xb4: not declared yet
     Int32 Score;  // 0xb8

@@ -6,9 +6,11 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CCheat15m_aCheatsActiveE:byte
 extern _ZN6CCheat17m_aCheatFunctionsE:byte
 public CCheat__ToggleCheat
+public _ZN6CCheat13ActivateCheatEj
 public loc_438381
 .text segment byte public use32 'CODE'
 CCheat__ToggleCheat:
+_ZN6CCheat13ActivateCheatEj:
 mov eax, dword ptr [esp + 4]
 mov ecx, dword ptr [eax*4 + _ZN6CCheat17m_aCheatFunctionsE]
 test ecx, ecx

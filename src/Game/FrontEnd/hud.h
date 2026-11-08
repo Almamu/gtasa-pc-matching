@@ -16,6 +16,9 @@ public:
     static void Initialise();
     static void ReInitialise();
 
+    static bool HelpMessageShown();
+
     static char m_BigMessage[7][128];
+    static char m_HelpMessageToPrint[];
     static CSprite2d Sprites[6];
 };

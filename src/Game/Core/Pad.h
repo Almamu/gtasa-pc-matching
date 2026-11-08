@@ -144,6 +144,7 @@ public:
     static CKeyboardState TempKeyState;
     static CMouseControllerState PCTempMouseControllerState;
     static CMouseControllerState NewMouseControllerState;
+    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     static CMouseControllerState OldMouseControllerState;
     static bool8 m_bMapPadOneToPadTwo;
     // Android's returns bool and reads its touch library: PC's returns a byte (mov al, 1) and reads both Enter keys

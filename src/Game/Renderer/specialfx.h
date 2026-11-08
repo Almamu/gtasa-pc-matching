@@ -43,6 +43,8 @@ class C3dMarkers
 public:
     static C3dMarker *PlaceMarkerSet(UInt32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
+    static int32 User3dMarkerSet(float x, float y, float z, int32 nColour);
+    static void User3dMarkerDelete(int32 nIndex);
     static bool SaveUser3dMarkers();
     static bool LoadUser3dMarkers();
 };

@@ -265,7 +265,7 @@ name,label
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
 ?ms_fLODDistance@CDraw@@2MA,_ZN5CDraw15ms_fLODDistanceE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
-?ms_forceVehicleLightsOff@CVehicle@@2_NA,_ZN8CVehicle24ms_forceVehicleLightsOffE
+?ms_forceVehicleLightsOff@CVehicle@@2EA,_ZN8CVehicle24ms_forceVehicleLightsOffE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?ms_tasks@CPedAttractor@@2V?$SArray@PBVCTask@@@@A,unk_c0985c
