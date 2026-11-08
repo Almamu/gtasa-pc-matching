@@ -925,21 +925,6 @@ void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 
 }
 #endif
 
-#ifdef NONMATCHING
-// as SplitWaterRectangleAlongXLine, the copies for the second
-// RenderWaterRectangle come out 0x11 bytes shorter
-void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                CRenPar P2, CRenPar P3, CRenPar P4)
-{
-    float I = ((float)(SplitY - Y1)) / (Y2 - Y1);
-
-    RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
-                         CRenPar::Interpolate(P2, P4, I));
-    RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
-                         P4);
-}
-#endif
-
 void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
     if (TempBufferVerticesStored)
@@ -2242,6 +2227,10 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 }
 
 
+#ifdef NONMATCHING
+// the original keeps P1's and P4's big and small waves (StartBigWaves_1 and the rest) in locals of their own, where
+// cl reads the parameters in the loop (and its frame is 0x10 bytes smaller); taking the getters out or the consts off
+// changes nothing
 void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                           CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
                                                           Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
@@ -2390,6 +2379,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
         }
     }
 }
+#endif
 
 extern "C"
 {
@@ -2473,3 +2463,138 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
     RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_MAIN);
     RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND);
 }
+
+#ifdef NONMATCHING
+// PC draws the second layer too. The original has SplitWaterRectangleAlongYLine's body in place, calling
+// CRenPar::Interpolate out of line; cl won't inline it (its cost is 703 with its Interpolates inlined), and writing the
+// body out by hand gives the right calls but a frame 0x18 bytes bigger
+void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
+                                                 CRenPar P3, CRenPar P4)
+{
+    CVector CenterPos((MinX + MaxX) * 0.5f, (Y1 + Y2) * 0.5f, P1.m_Z);
+    float dX = (MaxX - MinX) * 0.5f;
+    float dY = (Y1 - Y2) * 0.5f;
+    float Radius = CMaths::Sqrt(dX * dX + dY * dY);
+    // FAKEMATCH (#745): CCamera::IsSphereVisible(CenterPos, Radius) written out, as the original inlines it here
+    if (!TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matInverse) &&
+        (!TheCamera.m_bMirrorActive || !TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matMirrorInverse)))
+        return;
+
+    Int32 MinY, MaxY;
+
+    if (Y1 < Y2)
+    {
+        MinY = Y1;
+        MaxY = Y2;
+    }
+    else
+    {
+        MinY = Y2;
+        MaxY = Y1;
+    }
+
+    Int32 XSizeInPolys = (MaxX - MinX) / 2;
+    Int32 YSizeInPolys = (MaxY - MinY) / 2;
+
+    Int32 PolysNeeded = XSizeInPolys * YSizeInPolys;
+    Int32 VerticesNeeded = (XSizeInPolys + 1) * (YSizeInPolys + 1);
+
+    if (PolysNeeded * 6 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
+    {
+        if (XSizeInPolys > YSizeInPolys)
+        {
+            SplitWaterRectangleAlongXLine(MinX + ((MaxX - MinX) / 4) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        }
+        else
+        {
+            SplitWaterRectangleAlongYLine(MinY + ((MaxY - MinY) / 4) * 2, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        }
+    }
+    else
+    {
+        SetUpWaterFog(MinX, MinY, MaxX, MaxY);
+        RenderHighDetailWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_MAIN, PolysNeeded,
+                                                VerticesNeeded, XSizeInPolys, YSizeInPolys);
+        RenderHighDetailWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND, PolysNeeded,
+                                                VerticesNeeded, XSizeInPolys, YSizeInPolys);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// as SplitWaterRectangleAlongXLine, the copies for the second RenderWaterRectangle come out 0x11 bytes shorter. Nothing
+// calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place, with
+// CRenPar::Interpolate called out of line there
+void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                CRenPar P2, CRenPar P3, CRenPar P4)
+{
+    float I = ((float)(SplitY - Y1)) / (Y2 - Y1);
+
+    RenderWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, I),
+                         CRenPar::Interpolate(P2, P4, I));
+    RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
+                         P4);
+}
+#endif
+
+#ifdef NONMATCHING
+// the original has SplitWaterRectangleAlongYLine's body in place twice, calling CRenPar::Interpolate out of line,
+// and keeps the split line in a local it reloads for the second RenderWaterRectangle; written out by hand with the
+// global read again, it comes within 5 bytes, and with a local cl merges the two copies
+void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
+                                       CRenPar P4)
+{
+    Int32 MinY, MaxY;
+
+    if (Y1 < Y2)
+    {
+        MinY = Y1;
+        MaxY = Y2;
+    }
+    else
+    {
+        MinY = Y2;
+        MaxY = Y1;
+    }
+
+    if (MinX >= CameraRangeMaxX || MaxX <= CameraRangeMinX)
+    {
+        RenderFlatWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        SetUpWaterFog(MinX, MinY, MaxX, MaxY);
+        return;
+    }
+
+    if (MinY >= CameraRangeMaxY || MaxY <= CameraRangeMinY)
+    {
+        RenderFlatWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        SetUpWaterFog(MinX, MinY, MaxX, MaxY);
+        return;
+    }
+
+    if (MaxX > CameraRangeMaxX && MinX < CameraRangeMaxX)
+    {
+        SplitWaterRectangleAlongXLine(CameraRangeMaxX, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        return;
+    }
+
+    if (MinX < CameraRangeMinX && MaxX > CameraRangeMinX)
+    {
+        SplitWaterRectangleAlongXLine(CameraRangeMinX, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        return;
+    }
+
+    if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
+    {
+        SplitWaterRectangleAlongYLine(CameraRangeMinY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        return;
+    }
+
+    if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
+    {
+        SplitWaterRectangleAlongYLine(CameraRangeMaxY, MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+        return;
+    }
+
+    RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
+}
+#endif
