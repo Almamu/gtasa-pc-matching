@@ -375,6 +375,7 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    bool GetWasStanding() const { return m_nPedFlags.bWasStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
     bool PedIsReadyForConversation(bool bRandomConversation);

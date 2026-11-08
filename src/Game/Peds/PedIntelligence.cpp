@@ -1952,6 +1952,181 @@ void CInterestingEvents::InvalidateNonVisibleEvents()
     }
 }
 
+// PC's differs from Android's in its flow: the second early-out falls through to the m_nStuck test, the
+// stand-for-jump branch sets m_nStuck itself, the counter's reset test comes first and the MAXes take 0.01f first.
+// The `!(... < ...)` is the original's test, a `<` on the line's hit plus one against the ped's height.
+bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
+{
+    // at function scope: the store in the stand-for-jump branch stays, as the scope goes on past the calls after it
+    CEntity *pEntity;
+
+    if (!pPed->GetUsesCollision() || pPed->m_pAttachToEntity || pPed->GetPedState() == PED_DIE ||
+        pPed->GetPedState() == PED_DEAD)
+    {
+        m_nStuckCounter = 0;
+        m_nStuck = PED_NOT_STUCK;
+        return false;
+    }
+
+    if (pPed->GetIsStanding() || pPed->GetWasStanding() ||
+        !((pPed->GetDamageEntity() && pPed->GetDamageImpulseMagnitude() > 0.0f) ||
+          (pPed->IsPlayer() && pPed->GetIsStuck())) ||
+        pPed->GetPedIntelligence()->GetTaskSwim() || pPed->GetPedIntelligence()->GetTaskJetPack() ||
+        pPed->GetPedIntelligence()->GetTaskClimb())
+    {
+        m_nStuckCounter = 0;
+        m_nStuck = PED_NOT_STUCK;
+    }
+    else
+    {
+        CColPoint cCol1, cCol2;
+        float fZ2, fZ1;
+        CVector vecMoveDelta(0.0f, 0.0f, 0.0f);
+        CVector vecCheckDelta;
+        pEntity = NULL;
+
+        if (m_nStuckCounter > 10000 || m_nStuckCounter == 0)
+        {
+            m_nStuckCounter = 1;
+            m_nStuck = PED_NOT_STUCK;
+            m_vecPreviousPos = pPed->GetPosition();
+        }
+        else
+        {
+            vecMoveDelta = pPed->GetPosition() - m_vecPreviousPos;
+            m_nStuckCounter++;
+        }
+
+        if ((m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 4.0f) &&
+             vecMoveDelta.MagnitudeSqr() < m_nStuckCounter * 0.01f) ||
+            (pPed->m_nNoOfCollisionRecords > 1 &&
+             m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) &&
+             CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f))
+        {
+            if (!((3 + pPed->RandomSeed + CTimer::m_FrameCounter) & 7))
+            {
+                vecCheckDelta = pPed->GetPosition();
+                vecCheckDelta.z += 1.0f;
+                fZ2 = pPed->GetPosition().z - 1.0f;
+                if (CWorld::ProcessVerticalLine(vecCheckDelta, fZ2, cCol1, pEntity, true, true, false, true, false,
+                                                false, NULL))
+                {
+                    if ((pPed->m_nPedFlags.bHeadStuckInCollision &&
+                         !(cCol1.GetPosition().z + 1.0f < pPed->GetPosition().z)) ||
+                        (pPed->GetDamageImpulseMagnitude() > 0.0f && pPed->GetDamageEntity() &&
+                         pPed->GetDamageEntity()->GetIsTypePed() && pPed->m_vecDamageNormal.z > 0.3f))
+                    {
+                    }
+                    else
+                    {
+                        vecCheckDelta.z = cCol1.GetPosition().z + 1.0f;
+                        pPed->SetPosition(vecCheckDelta);
+
+                        if (pPed->m_nPedFlags.bHeadStuckInCollision)
+                            pPed->m_nPedFlags.bHeadStuckInCollision = false;
+                    }
+
+                    pPed->SetIsStanding(true);
+                    m_nStuckCounter = 0;
+                    m_nStuck = PED_NOT_STUCK;
+                }
+            }
+            else
+            {
+                // FAKEMATCH (#1067): the original loads m_pPlayerData into pEntity's slot here
+                pEntity = (CEntity *)pPed->GetPlayerData();
+                m_nStuck = PED_STUCK_STAND_FOR_JUMP;
+            }
+        }
+        else if (pPed->m_nNoOfCollisionRecords == 1 && pPed->m_aCollisionRecordPtrs[0] &&
+                 pPed->m_aCollisionRecordPtrs[0]->GetIsTypeBuilding() &&
+                 m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) &&
+                 CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f)
+        {
+            vecCheckDelta.x = -vecMoveDelta.y;
+            vecCheckDelta.y = vecMoveDelta.x;
+            vecCheckDelta.z = 1.0f;
+            vecCheckDelta.Normalise();
+
+            if (CWorld::ProcessVerticalLine(pPed->GetPosition() + vecCheckDelta, -20.0f, cCol1, pEntity, true, false,
+                                            false, false, false, false, NULL) &&
+                CWorld::GetIsLineOfSightClear(pPed->GetPosition(), pPed->GetPosition() + vecCheckDelta, true, true,
+                                              false, true, false, false, false))
+                fZ1 = cCol1.GetPosition().z;
+            else
+                fZ1 = 5001.0f;
+
+            if (CWorld::ProcessVerticalLine(pPed->GetPosition() - vecCheckDelta, -20.0f, cCol2, pEntity, true, false,
+                                            false, false, false, false, NULL) &&
+                CWorld::GetIsLineOfSightClear(pPed->GetPosition(), pPed->GetPosition() - vecCheckDelta, true, true,
+                                              false, true, false, false, false))
+                fZ2 = cCol2.GetPosition().z;
+            else
+                fZ2 = 5002.0f;
+
+            int16 nPlaceOnGround = 0;
+            if (fZ1 > 5000.0f && fZ2 > 5000.0f)
+                nPlaceOnGround = -1;
+            else if (fZ1 > pPed->GetPosition().z - 1.0f && fZ1 < 5000.0f && (fZ2 < 5001.0f || fZ1 < fZ2))
+                nPlaceOnGround = 1;
+            else if (fZ2 > pPed->GetPosition().z - 1.0f && fZ2 < 5001.0f)
+                nPlaceOnGround = 2;
+
+            if (nPlaceOnGround > 0 && !pPed->m_nPedFlags.bHeadStuckInCollision &&
+                !(pPed->GetDamageImpulseMagnitude() > 0.0f && pPed->GetDamageEntity() &&
+                  pPed->GetDamageEntity()->GetIsTypePed() && pPed->m_vecDamageNormal.z > 0.3f))
+            {
+                if (nPlaceOnGround == 2)
+                    pPed->SetPosition(cCol2.GetPosition());
+                else
+                    pPed->SetPosition(cCol1.GetPosition());
+
+                pPed->GetPosition().z += 1.0f;
+            }
+
+            if (fZ1 < fZ2)
+                vecCheckDelta = -1.0f * vecCheckDelta;
+
+            vecCheckDelta.z = 1.0f;
+            pPed->ApplyMoveForce(4.0f * vecCheckDelta);
+
+            if (nPlaceOnGround > -1)
+            {
+                pPed->SetPosition(pPed->GetPosition() + 0.25f * vecCheckDelta);
+                pPed->m_fCurrentHeading =
+                    CGeneral::GetRadianAngleBetweenPoints(vecCheckDelta.x, vecCheckDelta.y, 0.0f, 0.0f);
+                pPed->m_fDesiredHeading = pPed->m_fCurrentHeading = CGeneral::LimitRadianAngle(pPed->m_fCurrentHeading);
+                pPed->SetOrientation(0.0f, 0.0f, pPed->m_fCurrentHeading);
+            }
+
+            m_nStuck = PED_STUCK_JUMP_FALLOFF_SIDE;
+        }
+    }
+
+    if (m_nStuck != PED_NOT_STUCK)
+    {
+        bool bUnderWater = false;
+        if (pEventGroup->GetEventOfType(CEventTypes::EVENT_IN_WATER) &&
+            ((CEventInWater *)pEventGroup->GetEventOfType(CEventTypes::EVENT_IN_WATER))->GetBuoyancyFraction() > 1.0f)
+            bUnderWater = true;
+
+        if (bUnderWater)
+        {
+            pPed->SetIsStanding(false);
+            return false;
+        }
+
+        {
+            CEventStuckInAir event(pPed);
+            pEventGroup->Add(event, false);
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
 CEntityScanner::~CEntityScanner()
 {
     Clear();

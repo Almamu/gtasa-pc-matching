@@ -306,6 +306,13 @@ public:
         m_nStuck = 0;
     }
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
+    // m_nStuck's values (the DWARF's anonymous enum, PedIntelligence.h:62)
+    enum
+    {
+        PED_NOT_STUCK,
+        PED_STUCK_STAND_FOR_JUMP,
+        PED_STUCK_JUMP_FALLOFF_SIDE,
+    };
 };
 
 class CCollisionEventScanner
