@@ -26,7 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 407be0,src/Game/Renderer/streaming.cpp,?ImGonnaUseStreamingMemory@CStreaming@@SAXXZ,matching,16,90,,,,
 407bf0,src/Game/Renderer/streaming.cpp,?IHaveUsedStreamingMemory@CStreaming@@SAXXZ,matching,16,90,,,,
 407c00,src/Game/Renderer/streaming.cpp,?GetDefaultCopModel@CStreaming@@SAHXZ,nonmatching,80,90,,,,
-407c50,src/Game/Renderer/streaming.cpp,?GetDefaultCopCarModel@CStreaming@@SAHI@Z,nonmatching,192,90,,,,
+407c50,src/Game/Renderer/streaming.cpp,?GetDefaultCopCarModel@CStreaming@@SAHI@Z,matching,192,90,,,,
 407d10,src/Game/Renderer/streaming.cpp,?DisableCopBikes@CStreaming@@SAX_N@Z,matching,16,90,,,,
 407d20,src/Game/Renderer/streaming.cpp,?GetDefaultMedicModel@CStreaming@@SAHXZ,matching,16,90,,,,
 407d30,src/Game/Renderer/streaming.cpp,?GetDefaultAmbulanceModel@CStreaming@@SAHXZ,matching,16,90,,,,

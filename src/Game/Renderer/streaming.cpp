@@ -2804,8 +2804,6 @@ int32 CStreaming::GetDefaultCopModel()
 }
 #endif
 
-#ifdef NONMATCHING
-// the original keeps bNoBikes in esi and the level in ecx, and this has them in ecx and edx
 int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
 {
     int32 level = CTheZones::GetLevelPlayerIsIn();
@@ -2821,7 +2819,9 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     if (HasModelLoaded(desiredCop) && HasModelLoaded(desiredCopCar))
         return desiredCopCar;
 
-    Int32 LoopMax = bNoBikes ? 4 : 5;
+    Int32 LoopMax = 5;
+    if (bNoBikes)
+        LoopMax = 4;
 
     for (int32 i = 0; i < LoopMax; i++)
     {
@@ -2830,7 +2830,6 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     }
     return -1;
 }
-#endif
 
 #ifdef NONMATCHING
 // only the encoding of one instruction differs, which no source gives: the original's cmp al, cl at 40a1f1 is 38 c8,
