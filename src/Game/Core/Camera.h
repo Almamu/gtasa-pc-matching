@@ -316,6 +316,8 @@ public:
                                        float SpeedVarDesired);
     void Process_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                            float SpeedVarDesired);
+    bool Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                          float SpeedVarDesired);
     void Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                         bool bHeatSeeking);
@@ -469,7 +471,9 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
     float SoundDistUp;  // 0x158
-    uint8 _pad15c[0x16c - 0x15c];  // 0x15c: not declared yet
+    uint8 _pad15c[0x164 - 0x15c];  // 0x15c: not declared yet
+    float m_fAvoidTheGeometryProbsTimer;  // 0x164: Process_1stPerson
+    uint8 _pad168[0x16c - 0x168];  // 0x168: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
     uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
     CCam Cams[3];  // 0x174

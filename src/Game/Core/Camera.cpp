@@ -22,6 +22,7 @@
 #include "ModelIndices.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../Vehicles/Bike.h"
 #include "../Renderer/Shadows.h"
 #include "../FrontEnd/hud.h"
 #include <stdio.h>
@@ -1570,6 +1571,202 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     }
 }
 #endif
+
+extern bool gbFirstPersonRunThisFrame;
+
+float fBike1stPersonOffsetZ = 0.15f;
+
+// PC scales the bike's side vector by scaleSideVec, which Android declares and leaves unused
+void CCam::Process_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                             float SpeedVarDesired)
+{
+    gbFirstPersonRunThisFrame = true;
+
+    CVector TargetCoors;
+    float MaxHorizontalAngle = 70.0f * PI / 180.0f;
+    float MaxVerticalRotation = 89.5f * PI / 180.0f;
+    float MaxRotationUp = 60.0f * PI / 180.0f;
+    float MaxRotationDown = 89.5f * PI / 180.0f;
+    float fStickX = 0.0f;
+    float fStickY = 0.0f;
+    float StickBetaOffset = 0.0f;
+    float StickAlphaOffset = 0.0f;
+    float DistBack = 0.3f;
+    float HeightToNose = 0.1f;
+    float DistToNose = 0.19f;
+    float AlphaStep = 0.015f, AlphaMultiplier = 0.1f, BetaStep = 0.015f, BetaMultiplier = 0.1f, ReqSpeed = 0.0f,
+          DeltaAlpha = 0.0f, DeltaBeta = 0.0f;
+    static float DontLookThroughWorldFixer = 0.0f;
+
+    FOV = 70.0f;
+    TargetCoors = ThisCamsTarget;
+
+    if (CamTargetEntity->GetRwObject() == NULL)
+        return;
+
+    if (ResetStatics)
+    {
+        Beta = TargetOrientation;
+        Alpha = 0.0f;
+        m_fInitialPlayerOrientation = TargetOrientation;
+        if (CamTargetEntity->GetIsTypePed())
+        {
+            Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+            Alpha = 0.0f;
+            m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+        }
+        DontLookThroughWorldFixer = 0.0f;
+        TheCamera.m_fAvoidTheGeometryProbsTimer = 0.0f;
+    }
+
+    if (CamTargetEntity->GetIsTypePed())
+    {
+    }
+    else
+    {
+        static float timeLastWheelieWheelCam = -1.0f;
+        static float timeMinimumForWheelieWheelCam = 3000.0f;
+
+        float time = CTimer::GetTimeInMilliseconds();
+
+        if (timeLastWheelieWheelCam > time)
+            timeLastWheelieWheelCam = 0.0f;
+
+        float dTime = time - timeLastWheelieWheelCam;
+        if (dTime < timeMinimumForWheelieWheelCam ||
+            (((CVehicle *)CamTargetEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
+             (((CBike *)CamTargetEntity)->m_nBikeFlags.bWheelieForCamera ||
+              TheCamera.m_fAvoidTheGeometryProbsTimer > 0.0f)))
+        {
+            if (dTime >= timeMinimumForWheelieWheelCam)
+                timeLastWheelieWheelCam = time;
+
+            if (!CPad::GetPad(0)->GetLeftShoulder2() && !CPad::GetPad(0)->GetRightShoulder2())
+            {
+                if (Process_WheelCam(ThisCamsTarget, TargetOrientation, SpeedVar, SpeedVarDesired))
+                {
+                    if (((CBike *)CamTargetEntity)->m_nBikeFlags.bWheelieForCamera)
+                    {
+                        TheCamera.m_fAvoidTheGeometryProbsTimer = 50.0f;
+                    }
+                    else
+                    {
+                        TheCamera.m_fAvoidTheGeometryProbsTimer -= CTimer::GetTimeStep();
+                        ((CBike *)CamTargetEntity)->m_nBikeFlags.bWheelieForCamera = true;
+                    }
+                    return;
+                }
+
+                timeLastWheelieWheelCam = 0.0f;
+                TheCamera.m_fAvoidTheGeometryProbsTimer = 0.0f;
+                ((CBike *)CamTargetEntity)->m_nBikeFlags.bWheelieForCamera = false;
+            }
+        }
+
+        CVector TempRight;
+        float HeightOffSet = 0.62f;
+        float DoorDepthOffSet = 0.08f;
+        CVehicle *pVehicle;
+        CVector vecDoorPosition;
+
+        const CMatrix *pTargetMatrix = &CamTargetEntity->GetMatrix();
+        if (((CVehicle *)CamTargetEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            ((CBike *)CamTargetEntity)->CalculateLeanMatrix();
+            pTargetMatrix = &((CBike *)CamTargetEntity)->m_LeanMatrix;
+        }
+
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(CamTargetEntity->GetModelIndex());
+        vecDoorPosition = pModelInfo->GetFrontSeatPosn();
+
+        vecDoorPosition.x = 0.0f;
+        vecDoorPosition.y += DoorDepthOffSet;
+        vecDoorPosition.z += HeightOffSet;
+        FOV = 60.0f;
+
+        Source = Multiply3x3(*pTargetMatrix, vecDoorPosition);
+        Source += CamTargetEntity->GetPosition();
+
+        if (((CVehicle *)CamTargetEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        {
+            Source.z += 0.5f;
+        }
+        else if (((CVehicle *)CamTargetEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            if (((CVehicle *)CamTargetEntity)->pDriver)
+            {
+                CVector vecShoulderHeight(0.0f, 0.0f, 0.0f);
+                ((CVehicle *)CamTargetEntity)->pDriver->GetBonePosition(vecShoulderHeight, BONETAG_NECK, true);
+                vecShoulderHeight += ((CVehicle *)CamTargetEntity)->m_vecMoveSpeed * CTimer::GetTimeStep();
+                Source.z = vecShoulderHeight.z + fBike1stPersonOffsetZ;
+
+                CVector right = CrossProduct(Front, Up);
+                static float scaleSideVec = 1.0f;
+                right *= scaleSideVec;
+                CVector a = Source + right;
+                CVector b = Source - right;
+                if (CWorld::GetIsLineOfSightClear(a, b, true, false, false, false, false, false, false) == false)
+                {
+                    Source = CamTargetEntity->GetPosition();
+                    Source.z = vecShoulderHeight.z + fBike1stPersonOffsetZ + 0.62f;
+                }
+            }
+        }
+
+        if (((CVehicle *)CamTargetEntity)->IsUpsideDown())
+        {
+            if (DontLookThroughWorldFixer < 0.5f)
+                DontLookThroughWorldFixer += 0.03f;
+            else
+                DontLookThroughWorldFixer = 0.5f;
+        }
+        else
+        {
+            if (DontLookThroughWorldFixer < 0.0f)
+                DontLookThroughWorldFixer -= 0.03f;
+            else
+                DontLookThroughWorldFixer = 0.0f;
+        }
+
+        Source.z += DontLookThroughWorldFixer;
+
+        Front = pTargetMatrix->GetForward();
+        Front.Normalise();
+
+        Up = pTargetMatrix->GetUp();
+
+        Up.Normalise();
+        TempRight = CrossProduct(Front, Up);
+        TempRight.Normalise();
+        Up = CrossProduct(TempRight, Front);
+        Up.Normalise();
+
+        float fCamWaterLevel = 0.0f;
+        if (CWaterLevel::GetWaterLevel(Source.x, Source.y, Source.z, &fCamWaterLevel, true, NULL))
+        {
+            if (Source.z < fCamWaterLevel - 0.3f)
+            {
+                float fWaterColourMag = CMaths::Sqrt(CTimeCycle::GetWaterRed() * CTimeCycle::GetWaterRed() +
+                                                     CTimeCycle::GetWaterGreen() * CTimeCycle::GetWaterGreen() +
+                                                     CTimeCycle::GetWaterBlue() * CTimeCycle::GetWaterBlue());
+                if (fWaterColourMag > BOAT_UNDERWATER_CAM_COLORMAG_LIMIT)
+                {
+                    fWaterColourMag = BOAT_UNDERWATER_CAM_COLORMAG_LIMIT / fWaterColourMag;
+                    TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed() * fWaterColourMag,
+                                            CTimeCycle::GetWaterGreen() * fWaterColourMag,
+                                            CTimeCycle::GetWaterBlue() * fWaterColourMag, BOAT_UNDERWATER_CAM_BLUR, 2);
+                }
+                else
+                {
+                    TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed(), CTimeCycle::GetWaterGreen(),
+                                            CTimeCycle::GetWaterBlue(), BOAT_UNDERWATER_CAM_BLUR, 2);
+                }
+            }
+        }
+    }
+
+    ResetStatics = false;
+}
 
 extern int32 gDWLastModeForCineyCam;
 extern int32 gLastFrameProcessedDWCineyCam;

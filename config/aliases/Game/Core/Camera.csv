@@ -1,4 +1,5 @@
 name,label
+??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ?ARRESTCAM_LAMP_BEST_DIST@@3MA,unk_8cc8d8
 ?ARRESTDIST_ABOVE_GROUND@@3MA,unk_8cc7f8
 ?ARRESTDIST_ALONG_GROUND@@3MA,unk_8cc7f0
@@ -47,12 +48,14 @@ name,label
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,sub_50d430
 ?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
+?Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z,_ZN4CCam16Process_WheelCamERK7CVectorfff
 ?Reset@CIdleCam@@QAEX_N@Z,_ZN8CIdleCam5ResetEb
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?WellBufferMe@@YAXMPAM0MM_N@Z,sub_509ae0
+?fBike1stPersonOffsetZ@@3MA,unk_8cc7b4
 ?gCurCamColVars@@3EA,unk_8ccb80
 ?gDWCamMaxDurationMs@@3PAHA,unk_8ccba8
 ?gDWCineyCamEndTime@@3HA,unk_8ccba4
@@ -66,6 +69,7 @@ name,label
 ?gPlayerPedVisible@@3_NA,unk_8cc380
 ?gbCineyCamMessageDisplayed@@3CA,gbCineyCamMessageDisplayed
 ?gbExitCam@@3PA_NA,unk_b6ec70
+?gbFirstPersonRunThisFrame@@3_NA,unk_b6ec20
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
@@ -90,6 +94,7 @@ __local_src_Game_Core_Camera_?$S2@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4IA
 __local_src_Game_Core_Camera_?$S3@?BD@??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4IA,unk_b700c8
 __local_src_Game_Core_Camera_?$S3@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4IA,unk_b700d8
 __local_src_Game_Core_Camera_?$S4@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4IA,unk_b700d8
+__local_src_Game_Core_Camera_?DontLookThroughWorldFixer@?1??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_b7004c
 __local_src_Game_Core_Camera_?PreviousAlpha@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4MA,unk_b6ff60
 __local_src_Game_Core_Camera_?PreviousBeta@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4MA,unk_b6ff64
 __local_src_Game_Core_Camera_?PreviousFov@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4MA,unk_b6ff5c
@@ -134,9 +139,12 @@ __local_src_Game_Core_Camera_?planePitchYFactor@?BG@??Process_DW_PlaneCam1@CCam@
 __local_src_Game_Core_Camera_?planeSpotterLocation@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4VCVector@@A,unk_b700a8
 __local_src_Game_Core_Camera_?randSign2@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_8ccdd8
 __local_src_Game_Core_Camera_?randSign@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_8ccdb4
+__local_src_Game_Core_Camera_?scaleSideVec@?CO@??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8ccd0c
 __local_src_Game_Core_Camera_?startFOV@?BI@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_b700a0
 __local_src_Game_Core_Camera_?startTimeDWDeadCam@?9??ProcessPedsDeadBaby@CCam@@QAEXXZ@4MA,unk_b70054
 __local_src_Game_Core_Camera_?tScale@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4MA,unk_8ccca8
+__local_src_Game_Core_Camera_?timeLastWheelieWheelCam@?P@??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8ccd14
+__local_src_Game_Core_Camera_?timeMinimumForWheelieWheelCam@?P@??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8ccd10
 __local_src_Game_Core_Camera_?timeToZoomInAtStart@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd7c
 __local_src_Game_Core_Camera_?timeoutPlaneCam1@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4HA,unk_b700b8
 __local_src_Game_Core_Camera_?timeoutPlaneCam2@?BD@??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4HA,unk_b700c4
@@ -161,7 +169,9 @@ __real@3c0efa35,unk_8631d4
 __real@3c23d70a,unk_858c58
 __real@3c6a0ea1,unk_85b328
 __real@3c8efa35,unk_8595ec
+__real@3cf5c28f,unk_858b10
 __real@3d0efa35,unk_8630dc
+__real@3da3d70a,unk_859018
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
@@ -169,6 +179,7 @@ __real@3e99999a,unk_858c24
 __real@3eb2b8c0,unk_8630e0
 __real@3ee66666,unk_8631d0
 __real@3f000000,unk_858b8c
+__real@3f1eb852,unk_8631ec
 __real@3f266666,unk_858f50
 __real@3f2b851f,unk_8631c8
 __real@3f400000,unk_858f34
