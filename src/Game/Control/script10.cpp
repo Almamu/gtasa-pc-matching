@@ -2164,9 +2164,9 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         ModelIndex = ScriptParams[4];
         if (ModelIndex < 0)
             ModelIndex = CTheScripts::UsedObjectArray[-ModelIndex].Index;
-        LatestCmpFlagResult = FALSE;
         pObj = (CObject *)CWorld::FindNearestObjectOfType(ModelIndex, CVector(NewX, NewY, NewZ), Radius, false, false,
                                                           false, false, true, true);
+        LatestCmpFlagResult = FALSE;
         if (pObj && pObj->GetIsTypeObject())
         {
             if (pObj->m_nObjectFlags.bHasBeenShattered && ScriptParams[5])
@@ -2509,7 +2509,9 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     case 1853:  // COMMAND_GET_RANDOM_CAR_IN_SPHERE
         return 0;
     case 1854:  // COMMAND_GET_RANDOM_CAR_IN_SPHERE_NO_SAVE
+    {
         CollectParameters(5);
+        CVector CentreVec;
         CentreVec.x = *(float *)&ScriptParams[0];
         CentreVec.y = *(float *)&ScriptParams[1];
         CentreVec.z = *(float *)&ScriptParams[2];
@@ -2545,6 +2547,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         ScriptParams[0] = RandomCarIndex;
         StoreParameters(1);
         return 0;
+    }
     case 1855:  // COMMAND_GET_RANDOM_CHAR_IN_SPHERE
         CollectParameters(7);
         CentreVec.x = *(float *)&ScriptParams[0];
@@ -2894,19 +2897,17 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         ReadTextLabelFromScript(ZoneLabel, 8);
         CollectParameters(1);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
-        if (ZoneIndex < 0)
-            return 0;
-        CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex].ZonePopulationType =
-            ScriptParams[0];
+        if (ZoneIndex >= 0)
+            CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex].ZonePopulationType =
+                ScriptParams[0];
         return 0;
     case 1898:  // COMMAND_SET_ZONE_DEALER_STRENGTH
         ReadTextLabelFromScript(ZoneLabel, 8);
         CollectParameters(1);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
-        if (ZoneIndex < 0)
-            return 0;
-        CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex].DealerStrength =
-            ScriptParams[0];
+        if (ZoneIndex >= 0)
+            CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex].DealerStrength =
+                ScriptParams[0];
         return 0;
     case 1899:  // COMMAND_GET_ZONE_DEALER_STRENGTH
         ReadTextLabelFromScript(ZoneLabel, 8);
