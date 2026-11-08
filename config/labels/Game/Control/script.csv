@@ -1,6 +1,7 @@
 label,base,offset
 CRunningScript__SetIP,__placed_f464da0,0
 CStuckCarCheck__AddCarToCheck,__placed_f465970,0
+_CPool_CObject__atHandle,__placed_f465040,0
 _ZN11CTheScripts14PrintListSizesEv,__placed_f4646d0,0
 _ZN11CTheScripts14StartNewScriptEPh,__placed_f464c20,0
 _ZN11CTheScripts14StartNewScriptEPht,__placed_f464c90,0
@@ -266,6 +267,7 @@ loc_464fa8,__placed_f464f50,88
 loc_464fb5,__placed_f464f50,101
 loc_464fb8,__placed_f464f50,104
 loc_46503f,__placed_f465000,63
+loc_465064,__placed_f465040,36
 loc_4652c2,__placed_f4652b0,18
 loc_4652ec,__placed_f4652d0,28
 loc_46532e,__placed_f4652d0,94
