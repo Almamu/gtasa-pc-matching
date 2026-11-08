@@ -41,6 +41,7 @@ public:
         ALLCARSAREGREAT_CHEAT = 47,
         FLYINGCARS_CHEAT = 48,
         VEHICLEOFDEATH_CHEAT = 52,
+        SUPERPOWERCAR_CHEAT = 54,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
         SCUBA_CHEAT = 62,
