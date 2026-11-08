@@ -759,12 +759,58 @@ private:
 // 0x44 bytes
 class CTaskSimpleGangDriveBy : public CTaskSimple
 {
-    uint8 _pad08[0x44 - 8];
+    bool m_bIsFinished;  // 0x08
+    bool m_bAnimsReferenced;  // 0x09
+    bool m_bSeatRHS;  // 0x0a
+    bool m_bInRangeToShoot;  // 0x0b
+    bool m_bInWeaponRange;  // 0x0c
+    bool m_bReachedAbortRange;  // 0x0d
+    bool m_bFromScriptCommand;  // 0x0e
+    int8 m_nNextCommand;  // 0x0f
+    int8 m_nLastCommand;  // 0x10
+    int8 m_nBurstShots;  // 0x11
+    int8 m_nDrivebyStyle;  // 0x12
+    int8 m_nFrequencyPercentage;  // 0x13
+    int8 m_nFakeShootDirn;  // 0x14
+    int16 m_nAttackTimer;  // 0x16
+    uint32 m_nLOSCheckTime;  // 0x18
+    bool m_nLOSBlocked;  // 0x1c
+    float m_fAbortRange;  // 0x20
+    AnimationId m_nRequiredAnim;  // 0x24
+    AssocGroupId m_nRequiredAnimGroup;  // 0x28
+    CAnimBlendAssociation *m_pAnim;  // 0x2c
+    CWeaponInfo *m_pWeaponInfo;  // 0x30
+    CEntity *m_pTargetEntity;  // 0x34
+    CVector m_vecCoords;  // 0x38
+    static float ANIM_LOOP_START;
+    static float ANIM_LOOP_END;
+    static float ANIM_LOOP_FIRE;
 public:
     CTaskSimpleGangDriveBy(CEntity *, const CVector *, float, int8, int8, bool);
-    virtual ~CTaskSimpleGangDriveBy();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
+    virtual ~CTaskSimpleGangDriveBy();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        CTaskSimpleGangDriveBy *p = new CTaskSimpleGangDriveBy(m_pTargetEntity, &m_vecCoords, m_fAbortRange,
+                                                               m_nFrequencyPercentage, m_nDrivebyStyle, m_bSeatRHS);
+        p->m_bFromScriptCommand = m_bFromScriptCommand;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    static void FinishAnimGangDriveByCB(CAnimBlendAssociation *pAnim, void *pData);
+    const CEntity *GetTargetEntity() const { return m_pTargetEntity; }
+    void SetFromScriptCommand(const bool b) { m_bFromScriptCommand = b; }
+    void SetUpForCameraFire(CWeaponInfo *pWeaponInfo, int8 nShootDirn)
+    {
+        m_pWeaponInfo = pWeaponInfo;
+        m_nFakeShootDirn = nShootDirn;
+    }
+    void FireGun(CPed *pPed);
+private:
+    void LookForTarget(CPed *pPed);
+    void PlayerTarget(CPed *pPed);
+    bool ManageAnim(CPed *pPed);
+    void AimGun(CPed *pPed);
+    bool LineOfSightClearForAttack(CPed *pPed, CVector &vecTarget);
 };
