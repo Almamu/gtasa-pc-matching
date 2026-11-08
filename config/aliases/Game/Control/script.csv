@@ -12,6 +12,7 @@ name,label
 ??_C@_0M@BGJBJFF@data?2script?$AA@,aDataScript
 ??_ECTaskSimpleFinishBrain@@UAEPAXI@Z,_ZN22CTaskSimpleFinishBrainD0Ev
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
+?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?BuildingSwapArray@CTheScripts@@2PAUbuilding_swap_struct@@A,_ZN11CTheScripts17BuildingSwapArrayE
 ?CheckIfCollisionHasLoadedForMissionObjects@CMissionCleanup@@QAEXXZ,_ZN15CMissionCleanup42CheckIfCollisionHasLoadedForMissionObjectsEv
 ?ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z,_ZN11CTheScripts26ClearSpaceForMissionEntityERK7CVectorP7CEntity
@@ -27,6 +28,7 @@ name,label
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
 ?GetStreamedScriptWithThisStartAddress@CStreamedScripts@@QAEHPAE@Z,_ZN16CStreamedScripts37GetStreamedScriptWithThisStartAddressEPh
+?GetTaskScriptCommand@CPedGroupIntelligence@@QBEPBVCTask@@PAVCPed@@@Z,sub_5f8690
 ?GetTaskType@CTaskSimpleFinishBrain@@UBEHXZ,_ZNK22CTaskSimpleFinishBrain11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleNone@@UBEHXZ,_ZNK15CTaskSimpleNone11GetTaskTypeEv
 ?HideAllFrontEndMapBlips@CTheScripts@@2EA,_ZN11CTheScripts23HideAllFrontEndMapBlipsE
@@ -110,6 +112,7 @@ name,label
 ?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A,_ZN11CTheScripts16ScriptsForBrainsE
 ?ScriptsUpdated@CTheScripts@@2FA,_ZN11CTheScripts14ScriptsUpdatedE
 ?SetCoordsOfScriptCar@CCarCtrl@@SAXPAVCVehicle@@MMMEE@Z,_ZN8CCarCtrl20SetCoordsOfScriptCarEP8CVehiclefffhh
+?SetScriptCommandTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@@Z,sub_5f8560
 ?SetTask@CScriptedBrainTaskStore@@SAPAVCTask@@PAVCPed@@PAV2@@Z,_ZN23CScriptedBrainTaskStore7SetTaskEP4CPedP5CTask
 ?StoreVehicleIndex@CTheScripts@@2HA,_ZN11CTheScripts17StoreVehicleIndexE
 ?StoreVehicleWasRandom@CTheScripts@@2EA,_ZN11CTheScripts21StoreVehicleWasRandomE
@@ -145,10 +148,13 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
+?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
+?ms_scriptedTasks@CPedScriptedTaskRecord@@2PAVCPedScriptedTaskRecordData@@A,_ZN22CPedScriptedTaskRecord16ms_scriptedTasksE
+?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
 ?pActiveScripts@CTheScripts@@2PAVCRunningScript@@A,_ZN11CTheScripts14pActiveScriptsE
 ?pIdleScripts@CTheScripts@@2PAVCRunningScript@@A,_ZN11CTheScripts12pIdleScriptsE
 __local_src_Game_Control_script__processCommandFuncs,_opcodeHandlerTable

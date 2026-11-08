@@ -57,6 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 465970,src/Game/Control/script.cpp,?AddCarToCheck@CStuckCarCheck@@QAEXHMIEEEEC@Z,nonmatching,208,90,,,,
 465a40,src/Game/Control/script.cpp,?RemoveScriptTextureDictionary@CTheScripts@@SAXXZ,matching,96,90,,,,
 465aa0,src/Game/Control/script.cpp,?ShutdownThisScript@CRunningScript@@QAEXXZ,matching,384,90,837cf0,32,cc,837cf0
+465c20,src/Game/Control/script.cpp,?GivePedScriptedTask@CRunningScript@@QAEXHPAVCTask@@H@Z,matching,576,90,837d10,32,cc,837d10
 468d50,src/Game/Control/script.cpp,?Init@CTheScripts@@SAXXZ,matching,1600,90,,,,
 469eb0,src/Game/Control/script.cpp,?ProcessOneCommand@CRunningScript@@QAECXZ,matching,80,90,,,,
 469f00,src/Game/Control/script.cpp,?Process@CRunningScript@@QAEEXZ,matching,256,90,,,,

@@ -22,6 +22,7 @@
 #include "../Peds/copped.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
+#include "../Peds/PedTaskRecord.h"
 #include "../Peds/PedType.h"
 #include "../Event/Events.h"
 #include "../Peds/PedIntelligence.h"
@@ -32,6 +33,7 @@
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
+#include "../Task/TaskManager.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
@@ -1632,6 +1634,62 @@ void CRunningScript::AddScriptToList(CRunningScript **ppList)
         (*ppList)->pPrevious = this;
 
     *ppList = this;
+}
+
+void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand)
+{
+    if (iPedID != -1)
+    {
+        CPed *pPed = CPools::GetPedPool().GetAt(iPedID);
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+        CPed *pPedForBrain = NULL;
+        if (ScriptBrainType == CScriptsForBrains::CODE_ATTRACTOR_PED ||
+            ScriptBrainType == CScriptsForBrains::PED_GENERATOR_STREAMED ||
+            ScriptBrainType == CScriptsForBrains::PED_STREAMED || ScriptBrainType == CScriptsForBrains::CODE_PED)
+        {
+            int32 *pLocalVariable = GetPointerToLocalVariable(0);
+            pPedForBrain = CPools::GetPedPool().GetAt(*pLocalVariable);
+        }
+
+        if (pPed->m_nPedFlags.bHasAScriptBrain && pPedForBrain != pPed)
+        {
+            delete pTask;
+            return;
+        }
+
+        if (pPedForBrain && ScriptBrainType == CScriptsForBrains::CODE_ATTRACTOR_PED)
+        {
+            if (CScriptedBrainTaskStore::SetTask(pPed, pTask))
+            {
+                const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsAttractorScriptTask(pPed, CurrCommand,
+                                                                                               pTask);
+            }
+        }
+        else if (pPedGroup && !pPed->IsPlayer())
+        {
+            pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(pPed, *pTask);
+            const CTask *pTaskInGroup = pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(pPed);
+            const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsGroupTask(pPed, CurrCommand, pTaskInGroup);
+            delete pTask;
+        }
+        else
+        {
+            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+            CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
+            if (pEvent)
+            {
+                const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
+                                                                          (CEventScriptCommand *)pEvent);
+            }
+        }
+    }
+    else
+    {
+        CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+    }
 }
 
 CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)

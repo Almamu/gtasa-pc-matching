@@ -1484,7 +1484,7 @@ public unk_8d2e88
 public unk_8d2e8c
 public unk_8d2e90
 public unk_8d2e94
-public _currentTaskSequence
+public _ZN14CTaskSequences18ms_iActiveSequenceE
 public unk_8d2e9c
 public unk_8d2ecc
 public unk_8d2ed0
@@ -5901,7 +5901,7 @@ unk_8d2e90:
 db 0FAh,00h,00h,00h
 unk_8d2e94:
 db 0CDh,0CCh,0CCh,03Eh
-_currentTaskSequence:
+_ZN14CTaskSequences18ms_iActiveSequenceE:
 db 0FFh,0FFh,0FFh,0FFh
 unk_8d2e9c:
 db 067h,01h,00h,00h,068h,01h,00h,00h,069h,01h,00h,00h,06Ah,01h,00h,00h

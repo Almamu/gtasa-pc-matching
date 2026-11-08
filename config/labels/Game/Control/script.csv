@@ -18,6 +18,7 @@ _ZN14CRunningScript17CollectParametersEs,__placed_f464080,0
 _ZN14CRunningScript17ProcessOneCommandEv,__placed_f469eb0,0
 _ZN14CRunningScript18SetCharCoordinatesEP4CPedfffbb,__placed_f464dc0,0
 _ZN14CRunningScript18ShutdownThisScriptEv,__placed_f465aa0,0
+_ZN14CRunningScript19GivePedScriptedTaskEiP5CTaski,__placed_f465c20,0
 _ZN14CRunningScript20ReadArrayInformationEiPtPi,__placed_f463cf0,0
 _ZN14CRunningScript20RemoveScriptFromListEPPS_,__placed_f464bd0,0
 _ZN14CRunningScript23ReadTextLabelFromScriptEPch,__placed_f463d50,0
@@ -62,8 +63,10 @@ _ZNK22CTaskSimpleFinishBrain11GetTaskTypeEv,__placed_f4636b0,0
 _ZNK22CTaskSimpleFinishBrain5CloneEv,__placed_f463660,0
 _eh_handler_463660,__placed_x463660,11
 _eh_handler_465aa0,__placed_x465aa0,11
+_eh_handler_465c20,__placed_x465c20,8
 _eh_unwind_463660_0,__placed_x463660,0
 _eh_unwind_465aa0_0,__placed_x465aa0,0
+_eh_unwind_465c20_0,__placed_x465c20,0
 _sub_4652B0,__placed_f4652b0,0
 def_465AF8,__placed_f465aa0,330
 jpt_465AF8,__placed_f465aa0,348
@@ -331,6 +334,18 @@ loc_465b78,__placed_f465aa0,216
 loc_465b7a,__placed_f465aa0,218
 loc_465b9d,__placed_f465aa0,253
 loc_465baf,__placed_f465aa0,271
+loc_465c69,__placed_f465c20,73
+loc_465c6b,__placed_f465c20,75
+loc_465c91,__placed_f465c20,113
+loc_465ca3,__placed_f465c20,131
+loc_465cc6,__placed_f465c20,166
+loc_465cc8,__placed_f465c20,168
+loc_465cfe,__placed_f465c20,222
+loc_465d4c,__placed_f465c20,300
+loc_465db4,__placed_f465c20,404
+loc_465e04,__placed_f465c20,484
+loc_465e29,__placed_f465c20,521
+loc_465e42,__placed_f465c20,546
 loc_468d80,__placed_f468d50,48
 loc_468d93,__placed_f468d50,67
 loc_468dc0,__placed_f468d50,112

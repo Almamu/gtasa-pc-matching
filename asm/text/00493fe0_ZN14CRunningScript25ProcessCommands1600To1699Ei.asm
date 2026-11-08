@@ -76,7 +76,7 @@ extern _ZN8CPickups8aPickUpsE:byte
 extern _ZN9CPhysical20AttachEntityToEntityEP7CEntityP7CVectorP6RtQuat:near
 extern __ftol2:near
 extern _createScriptParticle:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_493fe0:near
 extern aCommand_task_1:byte
 extern aCommand_task_c:byte
@@ -346,7 +346,7 @@ test eax, eax
 jl near ptr @@opcode_nop_16
 cmp eax, 040h
 jge near ptr @@opcode_nop_16
-mov edx, dword ptr ds:[_currentTaskSequence]
+mov edx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 mov eax, dword ptr ds:[unk_a43c7c]
 shl edx, 6
 mov dword ptr [edx + unk_c17920], eax
@@ -420,7 +420,7 @@ jmp short loc_4941ce
 loc_4941cc:
 xor eax, eax
 loc_4941ce:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE
@@ -2143,7 +2143,7 @@ jmp short loc_49585f
 loc_49585d:
 xor eax, eax
 loc_49585f:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE
