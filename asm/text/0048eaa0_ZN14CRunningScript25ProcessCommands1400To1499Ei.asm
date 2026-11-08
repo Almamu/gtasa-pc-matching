@@ -85,7 +85,7 @@ extern _ZN9CPhysical15AddToMovingListEv:near
 extern __CIacos:near
 extern __ftol2:near
 extern _currentCardNum:byte
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_48eaa0:near
 extern _radToDeg:byte
 extern _rand:near
@@ -1812,7 +1812,7 @@ xor eax, eax
 loc_48fef2:
 mov dword ptr [esp + 0450h], 0FFFFFFFFh
 loc_48fefd:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE

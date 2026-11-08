@@ -54,9 +54,11 @@ public:
     float m_fBreath;  // 0x44
     AssocGroupId m_MeleeWeaponAnimReferenced;  // 0x48
     AssocGroupId m_MeleeWeaponAnimReferencedExtra;  // 0x4c
-    uint8 _pad50[0x34];  // 0x50: not declared yet
+    uint8 _pad50[0x30];  // 0x50: not declared yet
+    UInt32 m_busFaresCollected;  // 0x80
     bool m_bPlayerSprintDisabled;  // 0x84
-    uint8 _pad85[0x3];  // 0x85: not declared yet
+    bool m_bDontAllowWeaponChange;  // 0x85
+    bool m_bForceInteriorLighting;  // 0x86
     UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
     UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
     uint8 _pad8c[0x20];  // 0x8c: not declared yet

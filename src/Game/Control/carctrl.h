@@ -14,8 +14,8 @@ public:
     static int32 NumFireTrucksOnDuty;
     static float CarDensityMultiplier;
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
-    static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
+    static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
     static void InitSequence(Int32 Size);
     static Int32 FindSequenceElement(Int32 Index);
     static int32 ChooseCarModelToLoad(int32 CarGroup);

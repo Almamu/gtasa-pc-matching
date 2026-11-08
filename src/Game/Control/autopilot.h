@@ -26,7 +26,13 @@ public:
 
     enum
     {
-        TEMPACT_NONE,  // the rest not declared yet
+        TEMPACT_NONE,
+        TEMPACT_WAIT,
+        TEMPACT_EMPTYTOBEREUSED,
+        TEMPACT_REVERSE,
+        TEMPACT_HANDBRAKETURNLEFT,
+        TEMPACT_HANDBRAKETURNRIGHT,
+        TEMPACT_HANDBRAKESTRAIGHT,  // the rest not declared yet
     };
 
     CNodeAddress OldNode;

@@ -74,7 +74,11 @@ public:
                               const CTask &TaskSecondary, const int iSlot);
     void SetDefaultTaskAllocatorType(const int iType);
     void ReportAllBarScriptTasksFinished();
+    const CTask *GetTaskMain(CPed *pPed) const;
+    const CTask *GetTaskSecondary(CPed *pPed) const;
+    int GetTaskSecondarySlot(CPed *pPed) const;
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
+    bool ReportFinishedTask(const CPed *pPed, const CTask &finishedTask);
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
