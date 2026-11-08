@@ -177,3 +177,82 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 };
+
+// 0x30 bytes
+class CTaskComplexPassObject : public CTaskComplex
+{
+    CPed *m_pPed;  // 0xc
+    bool8 m_isPasser;  // 0x10
+    CVector m_targetPos;  // 0x14
+    CTaskTimer m_timer;  // 0x20
+    CEntity *m_pEntity;  // 0x2c
+public:
+    CTaskComplexPassObject(CPed *, bool8);
+    virtual ~CTaskComplexPassObject();
+    virtual CTask *Clone() const { return new CTaskComplexPassObject(m_pPed, m_isPasser); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_PASS_OBJECT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void AbortIK(CPed *pPed);
+};
+
+// 0x30 bytes
+class CTaskComplexProstituteSolicit : public CTaskComplex
+{
+public:
+    static const float ms_fMaxSolicitDistanceSqr;
+    static const int ms_iGiveUpTime;
+    static const float ms_fMaxSolicitSpeedSqr;
+    static const float ms_fSlowEnoughSpeedForSexSqr;
+    static const float ms_fMinSecludedDistForSexSqr;
+    static const float ms_fTooCloseDistForSexSqr;
+    static const int ms_iScanForPedsFreq;
+    static const float ms_fGiveUpDistanceSqr;
+    static const int ms_iChargePerSec;
+    static const int ms_iHealthPerSec;
+    static const int ms_iShagFreqSlow;
+    static const int ms_iShagFreqMid;
+    static const int ms_iShagFreqFast;
+private:
+    CPed *m_pPunterPed;  // 0xc
+    CVector m_InitialVehiclePos;  // 0x10
+    uint32 m_iLastTimeCarMoving;  // 0x1c
+    uint32 m_iNextTimeToScanForPeds;  // 0x20
+    uint32 m_iSecondsCounter;  // 0x24
+    int16 m_iShaggingFreq;  // 0x28
+    int16 m_iShagTimeLeft;  // 0x2a
+    uint16 m_bWaitingToStopInSecludedSpot : 1;  // 0x2c
+    uint16 m_bHavingSex : 1;
+    uint16 m_bHadEnough : 1;
+    uint16 m_bPedsNearby : 1;
+    uint16 m_bPedsReallyNear : 1;
+    uint16 m_bCopNearby : 1;
+    uint16 m_bFirstTime : 1;
+    uint16 m_bWaitAfterEnteringCar : 1;
+    uint16 m_bSexCamModeEnabled : 1;
+    uint16 m_bDoSexAudio : 1;
+    uint16 m_bAgreedToSex : 1;
+    uint16 m_bNoMoreHealth : 1;
+    uint16 m_bHavePrintedSecludedMessage : 1;
+public:
+    CTaskComplexProstituteSolicit(CPed *);
+    virtual ~CTaskComplexProstituteSolicit();
+    virtual CTask *Clone() const { return new CTaskComplexProstituteSolicit(m_pPunterPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    static bool IsTaskValid(CPed *pProzzyPed, CPed *pPunterPed);
+    static void GetRidOfPlayerProstitute();
+    bool IsInSexCamMode() { return m_bSexCamModeEnabled; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+    void SetHadEnough()
+    {
+        m_iShagTimeLeft = 0;
+        m_bHadEnough = true;
+    }
+};

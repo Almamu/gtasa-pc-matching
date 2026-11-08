@@ -53,10 +53,37 @@ class CTaskComplexWalkRoundCar : public CTaskComplex
     int m_iEnterCarStartTime;
 public:
     CTaskComplexWalkRoundCar(const int, const CVector &, const CVehicle *, const bool, const int);
+    const bool GoingForDoor() const;
     virtual ~CTaskComplexWalkRoundCar();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex
+{
+protected:
+    CVehicle *m_pTargetVehicle;
+    int m_iUnconsciousTime;
+    CVector m_vDiveDir;
+    bool m_bAchieveHeadingFirst;
+public:
+    CTaskComplexEvasiveDiveAndGetUp(CVehicle *, const int, const CVector &, bool);
+    virtual ~CTaskComplexEvasiveDiveAndGetUp();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x24 bytes. Android's constructor is inline; PC calls it (??0CTaskComplexDiveFromAttachedEntityAndGetUp@@QAE@H@Z)
+class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp
+{
+public:
+    CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime);
+    virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp();
 };

@@ -17,6 +17,7 @@ class C2dEffect;
 class CObject;
 class CPed;
 class CPedAttractor;
+class CPedDamageResponse;
 class CTask;
 class CVehicle;
 class IKChain_c;
@@ -761,6 +762,7 @@ public:
 };
 
 class CPedAttractor;
+class CPedDamageResponse;
 class CScriptedEffectPair;
 
 // Partial: Clone and GetTaskType are inline in Android's, which needs TaskTypes.h's values for them
@@ -811,4 +813,90 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexOnFire : public CTaskComplex
+{
+public:
+    static const int ms_iMaxFleeTime;
+    static const float ms_fSafeDistance;
+    static const float ms_fHealthRate;
+    CTaskComplexOnFire();
+    virtual ~CTaskComplexOnFire();
+    virtual CTask *Clone() const { return new CTaskComplexOnFire(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ON_FIRE; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    static void ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse);
+    CTask *CreateSubTask(const int iSubTaskType) const;
+};
+
+class CTaskSimplePlayerOnFire : public CTaskSimple
+{
+public:
+    static const int ms_iOnFireTime;
+private:
+    CTaskTimer m_timer;
+    bool m_bAddedDamageEvent;
+public:
+    CTaskSimplePlayerOnFire();
+    virtual ~CTaskSimplePlayerOnFire();
+    virtual CTask *Clone() const { return new CTaskSimplePlayerOnFire(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PLAYER_ON_FIRE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskComplexInWater : public CTaskComplex
+{
+public:
+    CTaskComplexInWater();
+    virtual ~CTaskComplexInWater();
+    virtual CTask *Clone() const { return new CTaskComplexInWater(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_IN_WATER; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexUseClosestFreeScriptedAttractor : public CTaskComplex
+{
+protected:
+    int m_iMoveState;
+public:
+    CTaskComplexUseClosestFreeScriptedAttractor(const bool);
+    virtual ~CTaskComplexUseClosestFreeScriptedAttractor();
+    virtual CTask *Clone() const { return new CTaskComplexUseClosestFreeScriptedAttractor(false); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    C2dEffect *ComputeClosestFreeScriptedEffect(const CPed &ped) const;
+};
+
+class CTaskComplexUseClosestFreeScriptedAttractorRun : public CTaskComplexUseClosestFreeScriptedAttractor
+{
+public:
+    CTaskComplexUseClosestFreeScriptedAttractorRun()
+        : CTaskComplexUseClosestFreeScriptedAttractor(false)
+    {
+        m_iMoveState = 6;  // PEDMOVE_RUN: Ped.h's eMoveState isn't visible here
+    }
+    virtual ~CTaskComplexUseClosestFreeScriptedAttractorRun() {}
+    virtual CTask *Clone() const { return new CTaskComplexUseClosestFreeScriptedAttractorRun(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR_RUN; }
+};
+
+class CTaskComplexUseClosestFreeScriptedAttractorSprint : public CTaskComplexUseClosestFreeScriptedAttractor
+{
+public:
+    CTaskComplexUseClosestFreeScriptedAttractorSprint()
+        : CTaskComplexUseClosestFreeScriptedAttractor(false)
+    {
+        m_iMoveState = 7;  // PEDMOVE_SPRINT
+    }
+    virtual ~CTaskComplexUseClosestFreeScriptedAttractorSprint() {}
+    virtual CTask *Clone() const { return new CTaskComplexUseClosestFreeScriptedAttractorSprint(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_CLOSEST_FREE_SCRIPTED_ATTRACTOR_SPRINT; }
 };

@@ -223,6 +223,7 @@ public:
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
     bool IsPedGoingForCarDoor();
+    void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {
