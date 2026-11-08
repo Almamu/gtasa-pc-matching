@@ -615,8 +615,8 @@ extern _ZNK18CTaskSimpleSitIdle11GetTaskTypeEv:near
 extern CTaskSimpleSitIdle__m18:near
 extern CTaskSimpleSitIdle__m1C:near
 extern CTaskSimpleSitIdle__scalar_dtor:near
-extern CTaskSimpleSlideToCoord__clone:near
-extern CTaskSimpleSlideToCoord__getId:near
+extern _ZNK23CTaskSimpleSlideToCoord5CloneEv:near
+extern _ZNK23CTaskSimpleSlideToCoord11GetTaskTypeEv:near
 extern CTaskSimpleSlideToCoord__m18:near
 extern CTaskSimpleSlideToCoord__m1C:near
 extern CTaskSimpleSlideToCoord__scalar_dtor:near
@@ -10261,10 +10261,10 @@ dd offset _ZN27CTaskComplexGotoDoorAndOpen18CreateFirstSubTaskEP4CPed
 dd offset _ZN27CTaskComplexGotoDoorAndOpen14ControlSubTaskEP4CPed
 __vt__CTaskSimpleSlideToCoord:
 dd offset CTaskSimpleSlideToCoord__scalar_dtor
-dd offset CTaskSimpleSlideToCoord__clone
+dd offset _ZNK23CTaskSimpleSlideToCoord5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleSlideToCoord__getId
+dd offset _ZNK23CTaskSimpleSlideToCoord11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleSlideToCoord__m18
 dd offset CTaskSimpleSlideToCoord__m1C

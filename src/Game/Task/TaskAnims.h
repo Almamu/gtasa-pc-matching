@@ -139,6 +139,10 @@ protected:
     void StartAnim(CPed *pPed);
     void OffsetPedPosition(CPed *pPed);
     static void FinishRunAnimMovePedCB(CAnimBlendAssociation *pAnim, void *pData);
+    CTaskSimpleRunNamedAnim()
+        : CTaskSimpleAnim(false)
+    {
+    }
 };
 
 class CTaskSimpleRunTimedAnim : public CTaskSimpleAnim
