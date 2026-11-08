@@ -21,16 +21,24 @@
 #include "../Peds/copped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
+#include "../Vehicles/Boat.h"
 #include "../Vehicles/Heli.h"
+#include "../Vehicles/MonsterTruck.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/QuadBike.h"
+#include "../Vehicles/Trailer.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Audio/AERadioTrackManager.h"
 #include "../Audio/PC/GameAudioEvents.h"
 
 extern "C" char gGxtString[550];
@@ -459,6 +467,132 @@ bool CGarages::HasResprayHappened(Int16 NumGarage)
     aGarages[NumGarage].Flags.bResprayHappened = false;
 
     return ReturnVal;
+}
+
+CVehicle *CStoredCar::RestoreCar()
+{
+    CVehicle *pNewVehicle;
+
+    CStreaming::RequestModel(ModelIndex, STRFLAG_FORCE_LOAD);
+
+    for (int32 i = 0; i < 15; i++)
+    {
+        if (CarMods[i] != -1)
+        {
+            CStreaming::RequestVehicleUpgrade(CarMods[i], 0);
+        }
+    }
+
+    if (CStreaming::HasModelLoaded(ModelIndex))
+    {
+        for (int32 i = 0; i < 15; i++)
+        {
+            if (CarMods[i] != -1)
+            {
+                if (!CStreaming::HasVehicleUpgradeLoaded(CarMods[i]))
+                    return NULL;
+            }
+        }
+
+        CVehicleModelInfo::SetComponentsToUse(Comp1, Comp2);
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(ModelIndex))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new CMonsterTruck(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new CQuadBike(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new CHeli(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new CPlane(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new CBike(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new CBmx(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new CTrailer(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new CBoat(ModelIndex, RANDOM_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
+            break;
+        }
+
+        pNewVehicle->SetPosition(CoorX, CoorY, CoorZ);
+        float FrontX = iFrontX / 100.0f;
+        float FrontY = iFrontY / 100.0f;
+        float FrontZ = iFrontZ / 100.0f;
+        pNewVehicle->GetMatrix().xy = FrontX;
+        pNewVehicle->GetMatrix().yy = FrontY;
+        pNewVehicle->GetMatrix().zy = FrontZ;
+        pNewVehicle->GetMatrix().xx = FrontY;
+        pNewVehicle->GetMatrix().yx = -FrontX;
+        pNewVehicle->GetMatrix().zx = 0.0f;
+
+        pNewVehicle->SetStatus(STATUS_ABANDONED);
+
+        pNewVehicle->GetMatrix().xz = 0.0f;
+        pNewVehicle->GetMatrix().yz = 0.0f;
+        pNewVehicle->GetMatrix().zz = 1.0f;
+        pNewVehicle->pDriver = NULL;
+        pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = RadioStation;
+        pNewVehicle->hFlagsLocal = FlagsLocal;
+
+        pNewVehicle->m_nVehicleFlags.bFreebies = false;
+        pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+        pNewVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+
+        if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            pNewVehicle->BombOnBoard = BombOnBoard;
+
+        if (Bits & 1)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByBullets = true;
+        if (Bits & 2)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByFlames = true;
+        if (Bits & 4)
+            pNewVehicle->m_nPhysicalFlags.bIgnoresExplosions = true;
+        if (Bits & 8)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByCollisions = true;
+        if (Bits & 16)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByMelee = true;
+        if (Bits & 32)
+        {
+            pNewVehicle->m_nVehicleFlags.bUpgradedStereo = true;
+            pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = BASS_BOOST;
+        }
+        if (Bits & 64)
+            pNewVehicle->hFlagsLocal |= HF_HYDRAULICS_INSTALLED;
+        if (Bits & 128)
+            pNewVehicle->hFlagsLocal |= HF_NOS_INSTALLED;
+
+        for (int32 i = 0; i < 15; i++)
+            pNewVehicle->m_upgrades[i] = CarMods[i];
+        pNewVehicle->SetupUpgradesAfterLoad();
+        pNewVehicle->SetRemap(PaintJob);
+        pNewVehicle->m_nVehicleFlags.bEngineOn = false;
+        pNewVehicle->m_nNitroBoosts = m_nNitroBoosts;
+
+        pNewVehicle->m_colour1 = Colour1;
+        pNewVehicle->m_colour2 = Colour2;
+        pNewVehicle->m_colour3 = Colour3;
+        pNewVehicle->m_colour4 = Colour4;
+        pNewVehicle->m_nVehicleFlags.bDontSetColourWhenRemapping = true;
+
+        return pNewVehicle;
+    }
+
+    return NULL;
 }
 
 void CGarage::NeatlyLineUpStoredCars(CStoredCar *aStoredCars)

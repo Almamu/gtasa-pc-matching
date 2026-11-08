@@ -65,7 +65,7 @@ class CStreamingInfo
     friend class CStreaming;
 public:
     void Init();
-    uint8 GetStatus() { return m_status; }
+    int32 GetStatus() { return m_status; }
     void SetStatus(int32 status) { m_status = status; }
     void ClearFlags() { m_flags = 0; }
     uint8 GetFlags() { return m_flags; }
