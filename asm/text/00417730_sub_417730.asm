@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _CSurfaceData__isShootT:near
 extern _Z6InvertRK7CMatrixRS_:near
-extern _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox:near
+extern _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox:near
 extern _ZN10CCollision14TestLineSphereERK8CColLineRK10CColSphere:near
 extern _ZN10CCollision23CalculateTrianglePlanesEP14CCollisionData:near
 extern _ZN14SurfaceInfos_c12IsSeeThroughEj:near
@@ -90,7 +90,7 @@ call near ptr _ZN8CColLineC2ERK7CVectorS2_
 lea ecx, [esp + 024h]
 push ebp
 push ecx
-call near ptr _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox
+call near ptr _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox
 add esp, 8
 test al, al
 je near ptr loc_41793c
@@ -169,7 +169,7 @@ add ecx, edi
 push ecx
 lea edx, [esp + 028h]
 push edx
-call near ptr _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox
+call near ptr _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox
 add esp, 8
 test al, al
 jne near ptr loc_417945

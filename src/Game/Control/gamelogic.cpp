@@ -1,5 +1,9 @@
 #include "gamelogic.h"
 #include "cheat.h"
+#include "../Text/messages.h"
+#include "../Peds/population.h"
+#include "../Core/references.h"
+#include "carctrl.h"
 #include "pickups.h"
 #include "../Clothes/clothes.h"
 #include "../Core/Camera.h"
@@ -500,3 +504,26 @@ void CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons)
     }
 }
 #endif
+
+void CGameLogic::ResetStuffUponResurrection()
+{
+    CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
+
+    CMessages::ClearMessages(false);
+    CCarCtrl::ClearInterestingVehicleList();
+    CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
+    PassTime(720);
+    RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(),
+                                         pPlayerInfo->pPed->m_fCurrentHeading * RADTODEG);
+    SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
+    TheCamera.ResetCamShakeForce();
+    TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
+    CPad::GetPad(0)->StopShaking(0);
+    CReferences::RemoveReferencesToPlayer();
+    CCarCtrl::CountDownToCarsAtStart = 10;
+    CPopulation::m_CountDownToPedsAtStart = 10;
+    CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
+    pPlayerInfo->pPed->ClearWeapons();  // PC only
+    GameState = 0;  // GAMESTATE_PLAYING
+    TimeOfLastEvent = 0;
+}

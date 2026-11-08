@@ -552,8 +552,138 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
     CFileMgr::CloseFile(fileID);
 }
 
+void CPopulation::LoadPedGroups()
+{
+    int32 fd;
+    UInt8 line[1024];  // FAKEMATCH (#1003): unsigned, for the original's ja and jbe on the characters
+    char modelname[256];
+    int32 start, end;
+    int32 pedgrp, i, pedsingroup;
+    CBaseModelInfo *pModelInfo;
 
+    CFileMgr::ChangeDir("\\DATA\\");
+    fd = CFileMgr::OpenFile("PEDGRP.DAT", "r");
+    CFileMgr::ChangeDir("\\");
 
+    pedgrp = 0;
+    while (CFileMgr::ReadLine(fd, (char *)line, sizeof(line)))
+    {
+        pedsingroup = 0;
+        bool bIsAGroup = false;
 
+        for (i = 0; line[i] != '\n'; i++)
+        {
+            if (line[i] == ',' || line[i] == '\r')
+                line[i] = ' ';
+        }
+        line[i] = '\0';
 
+        start = 0;
+        for (i = 0; i < 21; i++)
+        {
+            while (line[start] <= ' ' && line[start] != '\0')
+                start++;
 
+            if (line[start] == '#')
+                break;
+
+            end = start;
+            while (line[end] > ' ')
+                end++;
+
+            if (start == end)
+                break;
+
+            strncpy(modelname, (char *)&line[start], end - start);
+            modelname[end - start] = '\0';
+
+            Int32 MI;
+            pModelInfo = CModelInfo::GetModelInfo(modelname, &MI);
+            if (pModelInfo)
+            {
+                SetPedGroupPed(pedgrp, pedsingroup, MI);
+                pedsingroup++;
+            }
+            bIsAGroup = true;
+
+            start = end;
+        }
+
+        if (bIsAGroup)
+        {
+            SetNumPedsInGroup(pedgrp, pedsingroup);
+            for (i = pedsingroup; i < 21; i++)
+                SetPedGroupPedIsEmpty(pedgrp, i);
+            pedgrp++;
+        }
+    }
+
+    CFileMgr::CloseFile(fd);
+}
+
+void CPopulation::LoadCarGroups()
+{
+    UInt8 line[1024];  // FAKEMATCH (#1003): unsigned, for the original's ja and jbe on the characters
+    char modelname[256];
+    int32 start, end;
+    // i before carsingroup: mem2reg then promotes carsingroup first, and arm64 gets the original's loop phi order
+    // (carsingroup zeroed before i ahead of the loop). The DWARF doesn't record the order within the line.
+    int32 cargrp, i, carsingroup;
+    CBaseModelInfo *pModelInfo;
+
+    CFileMgr::ChangeDir("\\DATA\\");
+    int32 fd = CFileMgr::OpenFile("CARGRP.DAT", "r");
+    CFileMgr::ChangeDir("\\");
+
+    cargrp = 0;
+    while (CFileMgr::ReadLine(fd, (char *)line, sizeof(line)))
+    {
+        carsingroup = 0;
+        for (i = 0; line[i] != '\n'; i++)
+        {
+            if (line[i] == ',' || line[i] == '\r')
+                line[i] = ' ';
+        }
+        line[i] = '\0';
+
+        start = 0;
+        for (i = 0; i < 23; i++)
+        {
+            while (line[start] <= ' ' && line[start] != '\0')
+                start++;
+
+            if (line[start] == '#')
+                break;
+
+            end = start;
+            while (line[end] > ' ')
+                end++;
+
+            if (start == end)
+                break;
+
+            strncpy(modelname, (char *)&line[start], end - start);
+            modelname[end - start] = '\0';
+
+            Int32 MI;
+            pModelInfo = CModelInfo::GetModelInfo(modelname, &MI);
+            if (pModelInfo)
+            {
+                SetCarGroupCar(cargrp, carsingroup, MI);
+                carsingroup++;
+            }
+
+            start = end;
+        }
+
+        if (carsingroup > 0)
+        {
+            SetNumCarsInGroup(cargrp, carsingroup);
+            for (; carsingroup < 23; carsingroup++)
+                SetCarGroupCarIsEmpty(cargrp, carsingroup);
+            cargrp++;
+        }
+    }
+
+    CFileMgr::CloseFile(fd);
+}

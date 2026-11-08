@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern Camera:byte
 extern _Pi:byte
 extern _Z13RwMatrixScaleP11RwMatrixTagPK5RwV3d15RwOpCombineType:near
@@ -475,22 +475,22 @@ db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x50f3dc]
 dd offset loc_50f3dc
 loc_50f0a7:
 mov ecx, dword ptr [ebp + 0FCh]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fadd dword ptr ds:[unk_858fe4]
 jmp short loc_50f0f1
 loc_50f0ba:
 mov ecx, dword ptr [ebp + 0FCh]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fadd dword ptr ds:[_Pi]
 jmp short loc_50f0f1
 loc_50f0cd:
 mov ecx, dword ptr [ebp + 0FCh]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[unk_858fe4]
 jmp short loc_50f0f1
 loc_50f0e0:
 mov ecx, dword ptr [ebp + 0FCh]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 jmp short loc_50f0f1
 loc_50f0ed:
 fld dword ptr [esp + 068h]

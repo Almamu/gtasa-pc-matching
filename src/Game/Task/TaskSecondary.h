@@ -6,8 +6,8 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "Task.h"
-#include "TaskTimer.h"
 #include "TaskTypes.h"
+#include "TaskTimer.h"
 #include "../Peds/Ped.h"
 
 class CAccident;
@@ -19,7 +19,6 @@ class CObject;
 class CPed;
 class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
-
 class CTaskSimpleHoldEntity : public CTaskSimple
 {
 protected:

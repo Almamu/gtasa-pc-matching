@@ -1,0 +1,15 @@
+name,label
+?FadeBlue@CDraw@@2EA,unk_c3efaa
+?FadeGreen@CDraw@@2EA,unk_c3efa9
+?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?ProcessFOVLerp@CCamera@@QAEXM@Z,_ZN7CCamera14ProcessFOVLerpEf
+?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,sub_50d430
+?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
+?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
+__real@00000000,fZero
+__real@3c23d70a,unk_858c58
+__real@3e99999a,unk_858c24
+__real@4f800000,unk_858c54

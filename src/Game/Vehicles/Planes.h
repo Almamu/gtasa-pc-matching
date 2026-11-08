@@ -76,4 +76,5 @@ public:
     static bool AreWeInNoBigPlaneZone();
     static void InitPlaneGenerationAndRemoval();
     static void SwitchAmbientPlanes(bool bActive);
+    static void DoPlaneGenerationAndRemoval();
 };

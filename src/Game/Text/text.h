@@ -95,6 +95,8 @@ public:
     void LoadMissionText(char *pMissionTextStem);
     void Unload(bool8 bKeepMissionText);
     char *Get(const char *Ident);
+    bool8 IsBasicTextLoaded() { return bTextIsLoaded; }
+    char *GetLoadedCDErrorText() { return LoadedCDErrorText; }
 };
 
 // defined in text.cpp

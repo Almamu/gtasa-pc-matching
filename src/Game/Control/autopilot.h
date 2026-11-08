@@ -147,7 +147,8 @@ public:
     float ActualSpeed;  // 0x38
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
-    uint8 _pad41[0xa];  // 0x41: not declared yet
+    Int8 SpeedFromNodes;  // 0x41
+    uint8 _pad42[0x9];  // 0x42: not declared yet
     UInt8 SlowingDownForCar : 1;  // 0x4b
     UInt8 SlowingDownForPed : 1;
     UInt8 AvoidLevelTransitions : 1;
@@ -156,11 +157,15 @@ public:
     UInt8 bWarnTargetEntity : 1;
     UInt8 bDontGoAgainstTraffic : 1;
     UInt8 bLeaveAfterAWhile : 1;
-    uint8 _pad4c[0x3];  // 0x4c: not declared yet
+    UInt8 bWaitForValidNodes : 1;  // 0x4c
+    UInt8 bCarHasToReverseFirst : 1;
+    uint8 _pad4d[0x2];  // 0x4d: not declared yet
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x24];  // 0x68: not declared yet
     CEntity *pTargetEntity;  // 0x8c
-    uint8 _pad90[0x8];  // 0x90: not declared yet
+    uint8 _pad90[0x4];  // 0x90: not declared yet
+    Int8 RecordingNumber;  // 0x94
+    uint8 _pad95[0x3];  // 0x95: not declared yet
 };

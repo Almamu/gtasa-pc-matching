@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z16FindPlayerWantedi:near
 extern _ZN10CCullZones8NoPoliceEv:near
-extern _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed:near
+extern _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed:near
 extern _ZN4CPed10GiveWeaponE11eWeaponTypejb:near
 extern _ZN4CPed12SetMoveStateE10eMoveState:near
 extern _ZN4CPed16SetCurrentWeaponE11eWeaponType:near
@@ -49,7 +49,7 @@ jne short loc_62b17b
 mov eax, dword ptr [esp + 01Ch]
 push eax
 push 0516h
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -84,7 +84,7 @@ mov ecx, esi
 push edi
 ja near ptr loc_62b287
 push 0CAh
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -120,7 +120,7 @@ loc_62b236:
 push edi
 push 0516h
 mov ecx, esi
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -144,7 +144,7 @@ push edi
 jne near ptr loc_62b3f4
 loc_62b287:
 push 03EAh
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -156,7 +156,7 @@ mov ecx, dword ptr [esp + 01Ch]
 push ecx
 push 03EBh
 mov ecx, esi
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -178,7 +178,7 @@ je short loc_62b2f0
 push edi
 push 02CFh
 mov ecx, esi
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -273,7 +273,7 @@ push edi
 je near ptr loc_62b287
 loc_62b3f4:
 push 03E9h
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -294,7 +294,7 @@ mov edx, dword ptr [esp + 01Ch]
 push edx
 push 0516h
 mov ecx, esi
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -306,7 +306,7 @@ mov eax, dword ptr [esp + 01Ch]
 push eax
 push 02C0h
 mov ecx, esi
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi
@@ -318,7 +318,7 @@ mov ecx, dword ptr [esp + 01Ch]
 push ecx
 push 0516h
 mov ecx, esi
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 mov edi, eax
 pop edi
 pop esi

@@ -227,6 +227,9 @@ public:
     bool GetAimWithArm() { return bAimWithArm; }
     bool GetOnlyFreeAim() { return bOnlyFreeAim; }
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
+    AssocGroupId GetAnimGroup() { return m_animGroup; }
+    CVector GetWeaponFireOffset() { return m_vecFireOffset; }
+    float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }
     float GetWeaponLifeSpan() { return m_fLifeSpan; }

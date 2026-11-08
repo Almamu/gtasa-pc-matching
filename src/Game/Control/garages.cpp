@@ -1789,7 +1789,7 @@ void CStoredCar::StoreCar(CVehicle *pCar)
     Colour2 = pCar->m_colour2;
     Colour3 = pCar->m_colour3;
     Colour4 = pCar->m_colour4;
-    RadioStation = pCar->m_VehicleAudioEntity.RadioStation;
+    RadioStation = pCar->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation;
     FlagsLocal = pCar->hFlagsLocal;
     Comp1 = pCar->m_comp1;
     Comp2 = pCar->m_comp2;

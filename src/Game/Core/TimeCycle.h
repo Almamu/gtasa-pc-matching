@@ -170,6 +170,12 @@ public:
     static uint16 GetFluffyCloudsBottomGreen() { return m_CurrentColours.m_nFluffyCloudsBottomGreen; }
     static uint16 GetFluffyCloudsBottomBlue() { return m_CurrentColours.m_nFluffyCloudsBottomBlue; }
     static float GetCloudAlpha() { return m_CurrentColours.m_fCloudAlpha; }
+    static float GetPostFx1Red() { return m_CurrentColours.m_fPostFx1Red; }
+    static float GetPostFx1Green() { return m_CurrentColours.m_fPostFx1Green; }
+    static float GetPostFx1Blue() { return m_CurrentColours.m_fPostFx1Blue; }
+    static float GetPostFx2Red() { return m_CurrentColours.m_fPostFx2Red; }
+    static float GetPostFx2Green() { return m_CurrentColours.m_fPostFx2Green; }
+    static float GetPostFx2Blue() { return m_CurrentColours.m_fPostFx2Blue; }
     static UInt8 GetBelowHorizonGreyRed() { return m_BelowHorizonGrey.red; }
     static UInt8 GetBelowHorizonGreyGreen() { return m_BelowHorizonGrey.green; }
     static UInt8 GetBelowHorizonGreyBlue() { return m_BelowHorizonGrey.blue; }
@@ -205,8 +211,10 @@ public:
     static float GetLODMultiplier() { return m_CurrentColours.m_fLODMultiplier; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
-    static float GetAmbientRed_BeforeBrightness();
+    // FAKEMATCH (#973): Green before Red. cl calls the three of a sum in the reverse of their declaration order,
+    // whatever order the sum has, and CPhysical::GetLightingFromCol calls Blue, Red, then Green
     static float GetAmbientGreen_BeforeBrightness();
+    static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();
     static Int16 GetLightShadowStrength() { return m_CurrentColours.m_nLightShadowStrength; }
     static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }

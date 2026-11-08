@@ -197,7 +197,6 @@ name,label
 ?ForceLayerToRead@CStreaming@@SAXH@Z,dummy_407A10
 ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@PBD@Z,sub_4ce040
 ?GetCutSceneFinishTime@CCamera@@QAEIXZ,_ZN7CCamera21GetCutSceneFinishTimeEv
-?GetFadeStage@CCamera@@QAEHXZ,CCamera__GetFadeStage
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?GetPositionAlongSpline@CCamera@@QAEMXZ,dummy_50AF80
 ?GiveWeapon@CPed@@QAEHW4eWeaponType@@I_N@Z,_ZN4CPed10GiveWeaponE11eWeaponTypejb

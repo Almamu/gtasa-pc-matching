@@ -14,6 +14,8 @@ extern UInt16 MI_HYDRAULICS;
 extern UInt16 MI_STEREO_UPGRADE;
 extern UInt16 MI_OFFROAD_WHEEL;
 extern UInt16 MI_PICKUP_ADRENALINE;
+extern UInt16 MI_PICKUP_BODYARMOUR;
+extern UInt16 MI_PICKUP_HEALTH;
 extern UInt16 MI_JELLYFISH;
 extern UInt16 MI_JELLYFISH01;
 extern UInt16 MI_COLLECTABLE1;
@@ -34,8 +36,6 @@ extern UInt16 MI_TRAINCROSSING;
 // Android calls these MI_FIRE_HYDRANT, MI_MLAMPPOST, MI_SINGLESTREETLIGHTS1 to 3, MI_DOUBLESTREETLIGHTS, MI_TRAINCROSSING1, MI_MAGNOCRANE,
 // MI_CRANETROLLEY and MI_QUARRYCRANE_ARM: these are the binary's names for them
 extern UInt16 miFireHydrant;
-extern UInt16 MI_PARKINGMETER;
-extern UInt16 miParkingmeterG;  // Android's MI_PARKINGMETER2
 extern UInt16 miMagnocrane5SFS;
 extern UInt16 miBonyrdwindsock;
 extern UInt16 miMlamppost;
@@ -47,6 +47,8 @@ extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
 extern UInt16 miTwrCraneM02;
 extern UInt16 miQuarryCranearm;
+// Android's MI_GANG_SMOKE
+extern UInt16 miCjCiggy;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
 extern UInt16 MI_ESCALATORSTEP8;
@@ -78,25 +80,8 @@ extern UInt16 MI_KMB_ROCK;
 extern UInt16 MI_KMB_PLANK;
 extern UInt16 MI_KMB_BOMB;
 extern UInt16 MI_MINI_MAGNET;
-extern UInt16 MI_PARKBENCH;
-// Android calls these MI_WASTEBIN, MI_BIN, MI_POSTBOX1, MI_NEWSSTAND, MI_TRAFFICCONE, MI_DUMP1, MI_BUSSIGN1,
-// MI_NOPARKINGSIGN1, MI_PHONESIGN, MI_BOLLARDLIGHT, MI_PARKTABLE, MI_TELPOLE02, MI_BARRIER1, MI_STREETLAMP1 and
-// MI_STREETLAMP2 (CWorld::RepositionOneObject tests them in Android's order): these are the binary's
-// names for them
-extern UInt16 miWastebin;
-extern UInt16 miBin1;
-extern UInt16 miPostbox1;
-extern UInt16 miNewsstand1;
-extern UInt16 miTrafficcone;
-extern UInt16 miDump1;
-extern UInt16 miBussign1;
-extern UInt16 miNoparkingsign;
-extern UInt16 miPhonesign;
-extern UInt16 miBollardlight;
-extern UInt16 miParktable1;
-extern UInt16 miTelgrphpole02;
-extern UInt16 miRoadworkbarrier;
-extern UInt16 miStreetlamp1;
-extern UInt16 miStreetlamp2;
+// Android's MI_GANG_DRINK
+extern UInt16 miCjBearBottle;
+extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

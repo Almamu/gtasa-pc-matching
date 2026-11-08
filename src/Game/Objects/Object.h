@@ -23,14 +23,15 @@ enum
     MISSION_BRAIN_OBJECT
 };
 
-// CObjectInfo::m_CamAvoidThis (object.dat's camera column): whether the camera collides with the object, the DWARF's
-// anonymous enum (Object.h:70)
+// m_nCollisionDamageEffect values: an anonymous enum in the DWARF (Object.h:42)
 enum
 {
-    CAMERA_DISALLOW_COLLISION,
-    CAMERA_ALLOW_COLLISION_PED_ONLY,
-    CAMERA_ALLOW_COLLISION,
-    CAMERA_ALLOW_COLLISION_VEHICLE_ONLY,
+    D_EFFECT_NONE = 0,
+    D_EFFECT_CHANGE_MODEL = 1,
+    D_EFFECT_SMASH_COMPLETELY = 20,
+    D_EFFECT_CHANGE_THEN_SMASH = 21,
+    D_EFFECT_BREAKABLE = 200,
+    D_EFFECT_BREAKABLE_REMOVE = 202,
 };
 
 // CObjectInfo::m_nCollisionSpecial values: an anonymous enum in the DWARF (Object.h:57)
@@ -146,6 +147,8 @@ public:
     void GetLightingFromCollisionBelow();
     bool8 TryToExplode();
     void Explode();
+    void ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
+                      eWeaponType WeaponUsed);
     bool8 IsObjectDamaged()
     {
         if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)

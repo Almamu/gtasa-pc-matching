@@ -23,7 +23,7 @@ extern _ZNK16CPedIntelligence11GetTaskDuckEb:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern fOne:byte
 extern fZero:byte
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern sub_61c9b0:near
 extern unk_c17114:byte
 extern unk_c17155:byte
@@ -116,7 +116,7 @@ push 041000000h
 add ecx, 0D6h
 mov byte ptr [esi + 025h], al
 mov byte ptr [esi + 014h], 1
-mov eax, dword ptr [edx + meleeData]
+mov eax, dword ptr [edx + _ZN16CTaskSimpleFight12m_aComboDataE]
 push ecx
 mov ecx, dword ptr [edi + 018h]
 push eax
@@ -206,7 +206,7 @@ jne short loc_623c9b
 mov cl, 4
 jmp near ptr loc_623d2e
 loc_623c9b:
-mov ecx, dword ptr [edi + meleeData]
+mov ecx, dword ptr [edi + _ZN16CTaskSimpleFight12m_aComboDataE]
 cmp ecx, 021h
 je near ptr loc_623d2c
 mov eax, dword ptr [esi + 0Ch]
@@ -225,7 +225,7 @@ call near ptr _ZN12CAnimManager18RemoveAnimBlockRefEi
 add esp, 4
 mov byte ptr [esi + 0Ah], 0
 loc_623cda:
-mov eax, dword ptr [edi + meleeData]
+mov eax, dword ptr [edi + _ZN16CTaskSimpleFight12m_aComboDataE]
 mov dword ptr [esi + 0Ch], eax
 jmp short loc_623cec
 loc_623ce5:
@@ -266,7 +266,7 @@ mov eax, dword ptr [ebp + 018h]
 movsx ecx, cl
 sub ecx, 4
 imul ecx, ecx, 088h
-mov edx, dword ptr [ecx + meleeData]
+mov edx, dword ptr [ecx + _ZN16CTaskSimpleFight12m_aComboDataE]
 push 041000000h
 push 0DFh
 push edx
@@ -309,7 +309,7 @@ mov eax, dword ptr [ebp + 018h]
 movsx ecx, cl
 sub ecx, 4
 imul ecx, ecx, 088h
-mov edx, dword ptr [ecx + meleeData]
+mov edx, dword ptr [ecx + _ZN16CTaskSimpleFight12m_aComboDataE]
 push 041000000h
 push 0DFh
 push edx
@@ -437,7 +437,7 @@ movsx eax, byte ptr [esi + 024h]
 mov edx, dword ptr [esp + 014h]
 sub eax, 4
 imul eax, eax, 088h
-mov ecx, dword ptr [eax + meleeData]
+mov ecx, dword ptr [eax + _ZN16CTaskSimpleFight12m_aComboDataE]
 mov eax, dword ptr [edx + 018h]
 push 041000000h
 push 0DEh

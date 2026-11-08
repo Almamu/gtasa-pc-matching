@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CCarEnterExit__ComputeTargetDoorToExit:near
 extern CCarEnterExit__IsRoomForPedToLeaveCar:near
 extern _ZN10CCullZones8NoPoliceEv:near
-extern _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed:near
+extern _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed:near
 extern _ZN4CPed10GiveWeaponE11eWeaponTypejb:near
 extern _ZN4CPed12SetMoveStateE10eMoveState:near
 extern _ZN4CPed16SetCurrentWeaponE11eWeaponType:near
@@ -279,7 +279,7 @@ push 03EAh
 loc_62b768:
 mov ecx, esi
 loc_62b76a:
-call near ptr _ZN27CTaskComplexDestroyCarArmed32CalculateSearchPositionAndRangesEP4CPed
+call near ptr _ZN25CTaskComplexKillPedOnFoot13CreateSubTaskEiP4CPed
 push 1
 mov ecx, edi
 mov esi, eax

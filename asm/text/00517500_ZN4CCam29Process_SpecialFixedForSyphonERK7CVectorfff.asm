@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CEntity__updateRwMatrix:near
 extern CVector__Sub:near
 extern TheCamera:byte
@@ -183,7 +183,7 @@ fst dword ptr [esi + 055Ch]
 fstp dword ptr [esi + 0558h]
 mov eax, dword ptr [esp + 02Ch]
 push eax
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, esi
 call near ptr CEntity__updateRwMatrix
 loc_51771f:

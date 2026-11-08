@@ -36,7 +36,7 @@ extern _ZN6CClock18ms_nGameClockHoursE:byte
 extern _ZN6CClock19ms_nGameClockMonthsE:byte
 extern _ZN6CStats12GetStatValueEt:near
 extern __ftol2:near
-extern daysInMonth:byte
+extern _ZN6CClock11daysInMonthE:byte
 public _ZN20CAERadioTrackManager27CheckForMissionStatsChangesEv
 public loc_4e8437
 public loc_4e8443
@@ -80,7 +80,7 @@ jns short loc_4e8437
 add al, 0Ch
 loc_4e8437:
 movsx edx, al
-movzx eax, byte ptr [edx + daysInMonth]
+movzx eax, byte ptr [edx + _ZN6CClock11daysInMonthE]
 add ecx, eax
 loc_4e8443:
 movsx edx, byte ptr ds:[_ZN20CAERadioTrackManager29m_nStatsLastHitGameClockHoursE]

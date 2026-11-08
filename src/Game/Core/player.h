@@ -119,7 +119,6 @@ public:
         PLAYERSTATE_FAILEDMISSION,
         PLAYERSTATE_LEFTGAME,
     };
-
     CPlayerPed *pPed;  // 0x00
     CPlayerPedData PlayerPedData;  // 0x04
     CVehicle *pRemoteVehicle;  // 0xb0

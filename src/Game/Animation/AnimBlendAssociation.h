@@ -81,6 +81,11 @@ enum
     ABA_FLAG_ISPARTIAL = 0x10,
     ABA_FLAG_ISSYNCRONISED = 0x20,
     ABA_FLAG_CANEXTRACTVELOCITY = 0x40,
+    ABA_FLAG_CANEXTRACTXVELOCITY = 0x80,
+    ABA_FLAG_USER1 = 0x100,
+    ABA_FLAG_USER2 = 0x200,
+    ABA_FLAG_USER3 = 0x400,
+    ABA_FLAG_USER4 = 0x800,
 };
 class CAnimBlendAssociation
 {
@@ -161,6 +166,7 @@ public:
     bool IsUnknown40() { return m_bUnknown40; }
     bool IsUnknown80() { return m_bUnknown80; }
     bool IsUnknown400() { return m_bUnknown400; }
+    bool IsUnknown800() { return m_bUnknown800; }
     bool IsUnknown2000() { return m_bUnknown2000; }
     bool IsFacial() { return m_bFacial; }
     bool HasReferencedAnimBlock() { return m_bReferencedAnimBlock; }
