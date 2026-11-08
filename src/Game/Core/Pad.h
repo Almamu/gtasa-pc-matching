@@ -339,6 +339,7 @@ public:
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
+    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
     bool8 GetLeftMouseButtonJustUp()
     {

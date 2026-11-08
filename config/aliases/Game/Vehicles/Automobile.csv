@@ -37,6 +37,7 @@ name,label
 ?BlowUpCarCutSceneNoExtras@CAutomobile@@UAEX_N000@Z,_ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
 ?BreakTowLink@CAutomobile@@UAE_NXZ,_ZN11CAutomobile12BreakTowLinkEv
 ?BurstTyre@CAutomobile@@UAE_NE_N@Z,_ZN11CAutomobile9BurstTyreEhb
+?CAR_BALANCE_MULT@@3MA,unk_8d3138
 ?CamShake@CCamera@@QAEXMMMM@Z,_ZN7CCamera8CamShakeEffff
 ?CanDoorsBeDamaged@CVehicle@@QBEEXZ,_ZNK8CVehicle17CanDoorsBeDamagedEv
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
@@ -53,6 +54,7 @@ name,label
 ?DamageKnockOffRider@CBike@@SA_NPAVCVehicle@@MGPAVCEntity@@AAVCVector@@2@Z,_ZN5CBike19DamageKnockOffRiderEP8CVehicleftP7CEntityR7CVectorS5_
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoBurstAndSoftGroundRatios@CAutomobile@@UAEXXZ,_ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+?DoDriveByShootings@CVehicle@@QAEXXZ,_ZN8CVehicle18DoDriveByShootingsEv
 ?DoHeadLightBeam@CVehicle@@QAEXHAAVCMatrix@@E@Z,_ZN8CVehicle15DoHeadLightBeamEiR7CMatrixh
 ?DoHoverSuspensionRatios@CAutomobile@@UAEXXZ,_ZN11CAutomobile23DoHoverSuspensionRatiosEv
 ?DoTankDoomAiming@CWeapon@@SAXPAVCEntity@@0PAVCVector@@1@Z,_ZN7CWeapon16DoTankDoomAimingEP7CEntityS1_P7CVectorS3_
@@ -69,6 +71,7 @@ name,label
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
 ?GetCarGunFired@CPad@@QAEFXZ,_ZN4CPad14GetCarGunFiredEv
+?GetCarToParkAtCoors@CCarAI@@SAMPAVCVehicle@@PAVCVector@@@Z,sub_41d350
 ?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
 ?GetDooorAngleOpenRatio@CAutomobile@@UBEMI@Z,_ZNK11CAutomobile22GetDooorAngleOpenRatioEj
 ?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,_ZNK14CDamageManager13GetDoorStatusE6eDoors
@@ -92,6 +95,7 @@ name,label
 ?HideAllComponentsAtomicCB@CVehicleModelInfo@@SAPAURpAtomic@@PAU2@PAX@Z,_ZN17CVehicleModelInfo25HideAllComponentsAtomicCBEP8RpAtomicPv
 ?HornJustDown@CPad@@QAE_NXZ,_ZN4CPad12HornJustDownEv
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
+?IsAlarmActivated@CVehicle@@QBE_NXZ,sub_4f4ce0
 ?IsDoorClosed@CAutomobile@@UBE_NI@Z,_ZNK11CAutomobile12IsDoorClosedEj
 ?IsDoorFullyOpen@CAutomobile@@UBE_NI@Z,_ZNK11CAutomobile15IsDoorFullyOpenEj
 ?IsDoorMissing@CAutomobile@@UBE_NI@Z,_ZNK11CAutomobile13IsDoorMissingEj
@@ -135,6 +139,7 @@ name,label
 ?ROLL_ONTO_WHEELS_FORCE@@3MA,unk_8d3170
 ?RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z,_ZNK11CAutomobile23RcbanditCheck1CarWheelsER8CPtrList
 ?ReactToVehicleDamage@CVehicle@@QAEXPAVCPed@@@Z,sub_6d5490
+?ReconsiderRoute@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42fc40
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CPhysical@@UAEXXZ,_ZN9CPhysical6RemoveEv
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
@@ -162,6 +167,7 @@ name,label
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?StartFire@CFireManager@@QAEPAVCFire@@PAVCEntity@@0MEIC@Z,_ZN12CFireManager9StartFireEP7CEntityS1_fhja
+?SteerAICarWithPhysics@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21SteerAICarWithPhysicsEP8CVehicle
 ?SwitchVehicleToRealPhysics@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl26SwitchVehicleToRealPhysicsEP8CVehicle
 ?TIGER_GUNFIRE_RATE@@3IA,unk_8d316c
 ?TIGER_GUN_POS@@3VCVector@@A,unk_8d31a4
@@ -173,10 +179,14 @@ name,label
 ?TestSphereBox@CCollision@@SA_NABVCSphere@@ABVCBox@@@Z,_ZN10CCollision13TestSphereBoxERK7CSphereRK4CBox
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?Translate@CMatrix@@QAEXABVCVector@@@Z,dummy_46AE00
+?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI11UpdateCarAIEP8CVehicle
+?UpdateCarOnRails@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl16UpdateCarOnRailsEP8CVehicle
 ?UpdateTractorLink@CVehicle@@QAEX_N0@Z,sub_6dfc50
 ?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?aAutomobileColPoints@@3PAVCColPoint@@A,unk_c1bff8
+?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
+?bDisableRemoteDetonationOnContact@CVehicle@@2_NA,_ZN8CVehicle33bDisableRemoteDetonationOnContactE
 ?bUseNewsHeliInAdditionToPolice@CWanted@@2_NA,unk_b7cb8c
 ?fBurstForceMult@@3MA,unk_8d3168
 ?gFireManager@@3VCFireManager@@A,gFireManager
@@ -223,6 +233,9 @@ __local_src_Game_Vehicles_Automobile__$E4,unknown_libname_204
 __local_src_Game_Vehicles_Automobile__BILLS_EXTENSION_LIMIT,unk_870fd0
 __local_src_Game_Vehicles_Automobile__BONNET_DRAG_MULT,unk_8d31cc
 __local_src_Game_Vehicles_Automobile__CAR_DEBRIS_TOWARDCAM_MULT,unk_871020
+__local_src_Game_Vehicles_Automobile__CAR_INAIR_MOUSE_MULT,unk_871040
+__local_src_Game_Vehicles_Automobile__CAR_INAIR_ROTF,unk_871034
+__local_src_Game_Vehicles_Automobile__CAR_INAIR_ROTLIM,unk_87103c
 __local_src_Game_Vehicles_Automobile__CAR_STEER_SMOOTH_RATE,unk_871058
 __local_src_Game_Vehicles_Automobile__CAR_TOWBAR_OFFSET_Y,unk_87109c
 __local_src_Game_Vehicles_Automobile__DOZER_COL_ANGLEMULT,unk_871010
@@ -240,6 +253,7 @@ __local_src_Game_Vehicles_Automobile__LOWRIDER_HYDRAULIC_FORCE_MULT,unk_871000
 __local_src_Game_Vehicles_Automobile__LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF,unk_871004
 __local_src_Game_Vehicles_Automobile__MAX_LOWER_SPEED,unk_870fe0
 __local_src_Game_Vehicles_Automobile__MAX_RESTING_SPEED,unk_870fdc
+__local_src_Game_Vehicles_Automobile__MTRUCK_INAIR_ROTF,unk_871038
 __local_src_Game_Vehicles_Automobile__NOS_COOL_RATE,unk_871088
 __local_src_Game_Vehicles_Automobile__NOS_USE_RATE,unk_871084
 __local_src_Game_Vehicles_Automobile__PACKER_COL_ANGLEMULT,unk_87100c

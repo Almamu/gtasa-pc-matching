@@ -114,6 +114,8 @@ public:
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
     static bool m_bEnableMouseSteering;
+    static bool bDisableRemoteDetonation;
+    static bool bDisableRemoteDetonationOnContact;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];

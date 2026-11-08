@@ -115,3 +115,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b4200,src/Game/Vehicles/Automobile.cpp,?DeadPedMakesTyresBloody@CPed@@QAEXXZ,matching,528,90,,,,
 6b4410,src/Game/Vehicles/Automobile.cpp,?SetTowLink@CAutomobile@@UAE_NPAVCVehicle@@_N@Z,matching,464,90,,,,
 6b45e0,src/Game/Vehicles/Automobile.cpp,?RcbanditCheckHitWheels@CAutomobile@@QBEGXZ,matching,544,90,,,,
+6b4800,src/Game/Vehicles/Automobile.cpp,?ProcessAI@CAutomobile@@UAE_NAAI@Z,nonmatching,3920,90,,,,

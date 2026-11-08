@@ -16,6 +16,9 @@
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
+#include "../Control/remote.h"
+#include "../Control/record.h"
+#include "../Control/carai.h"
 #include "../Control/cheat.h"
 #include "../Core/Crime.h"
 #include "../Core/General.h"
@@ -5618,6 +5621,399 @@ void CAutomobile::ProcessSuspension()
             ApplyMoveForce(vecRollForce);
         }
     }
+}
+#endif
+
+float CAR_BALANCE_MULT = 0.08f;
+static const float CAR_INAIR_ROTF = 0.0007f;
+static const float MTRUCK_INAIR_ROTF = 0.0025f;
+static const float CAR_INAIR_ROTLIM = 0.02f;
+static const float CAR_INAIR_MOUSE_MULT = 0.02f;
+
+#ifdef NONMATCHING
+/* 0xfac bytes against the original's 0xf50. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block
+   missions are tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android
+   asks CHID for a keyboard), and two tests of the driver's state and the models come in another order. Still different:
+   the original shares one ApplyTurnForce call, and one DoSoftGroundResistance and return, between branches, where cl keeps
+   a copy in each; its first FindPlayerSpeed(-1).Magnitude() is inlined, where cl calls it; and the stack slots of two
+   floats are the other way round */
+bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
+{
+    CColModel *pColModel = &GetColModel();
+
+    AutoPilot.SlowingDownForCar = false;
+    AutoPilot.SlowingDownForPed = false;
+
+    if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
+        return false;
+
+    if (FindPlayerVehicle(-1, false) && this != FindPlayerVehicle(-1, false) &&
+        FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL3 &&
+        (AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY ||
+         AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY ||
+         AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
+         AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE) &&
+        FindPlayerSpeed(-1).Magnitude() > 0.3f)
+    {
+        nProcContFlags |= 1;
+
+        if ((FindPlayerSpeed(-1).Magnitude() > 0.4f && m_vecMoveSpeed.Magnitude() < 0.3f) ||
+            (GetPosition() - FindPlayerCoors(-1)).Magnitude() > 50.0f)
+        {
+            nProcContFlags |= 2;
+        }
+    }
+    else if (GetModelIndex() == 441 && GetStatus() != STATUS_PLAYER_REMOTE)
+    {
+        nProcContFlags |= 1;
+    }
+
+    if ((nProcContFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
+    {
+        m_vecCOM.z = -m_fHeightAboveRoad + 0.3f * m_fSuspensionLength[0];
+    }
+    else if (GetStatus() == STATUS_PHYSICS)
+    {
+        if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
+        {
+            if (AutoPilot.Mission != CAutoPilot::MISSION_NONE && pColModel->GetCollisionData() &&
+                pColModel->GetCollisionData()->m_nNoOfLines > 0)
+            {
+                m_vecCOM.y = 0.5f * (pColModel->GetCollisionData()->m_pLineArray[0].m_vecStart.y +
+                                     pColModel->GetCollisionData()->m_pLineArray[1].m_vecStart.y);
+                hFlagsLocal |= HF_NPC_NEUTRAL_HANDLING;
+            }
+            else
+            {
+                m_vecCOM = pHandling->CentreOfMass;
+                hFlagsLocal &= ~HF_NPC_NEUTRAL_HANDLING;
+            }
+        }
+
+        if (hFlagsLocal & HF_NPC_ANTI_ROLL)
+            m_vecCOM.z = pHandling->CentreOfMass.z + (pColModel->GetBoundBoxMin().z - pHandling->CentreOfMass.z) * 0.4f;
+    }
+    else
+    {
+        m_vecCOM = pHandling->CentreOfMass;
+    }
+
+    if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED &&
+        GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PLAYER_DISABLED)
+    {
+        if (GetIsLawEnforcer())
+            ScanForCrimes();
+    }
+
+    if (m_nVehicleFlags.bCanPark && !m_nVehicleFlags.bParking && VehicleCreatedBy != MISSION_VEHICLE &&
+        AutoPilot.Mission == CAutoPilot::MISSION_CRUISE && ((CTimer::m_FrameCounter + RandomSeed) & 15) == 0 &&
+        GetModelIndex() != 420 && GetModelIndex() != 438)
+    {
+        const CVector &vPos = GetPosition();
+        const CVector &vForward = GetMatrix().GetForward();
+        const CVector &vRight = GetMatrix().GetRight();
+        const float fForwardDist = 10.0f;
+        const float fRightDist = 3.0f;
+        CVector vTargetPos = vPos + vForward * fForwardDist + vRight * fRightDist;
+
+        CColPoint colPoint;
+        CEntity *pHitEntity = NULL;
+        if (CWorld::ProcessLineOfSight(vPos, vTargetPos, colPoint, pHitEntity, true, true, true, false, false, false,
+                                       false, false))
+        {
+            if (pHitEntity == this)
+                CCarAI::GetCarToParkAtCoors(this, &vTargetPos);
+        }
+        else
+        {
+            // the two calls are tail-merged into one (the line table puts it on the pHitEntity test's line)
+            CCarAI::GetCarToParkAtCoors(this, &vTargetPos);
+        }
+    }
+
+    bool bPlayerRemote = false;
+    Int32 IndexOfRemotePlayer = -1;
+
+    switch (GetStatus())
+    {
+    case STATUS_PLAYER_REMOTE:
+        if (!CVehicle::bDisableRemoteDetonation && CPad::GetPad(0)->CarGunJustDown())
+        {
+            BlowUpCar(FindPlayerPed(-1), false);
+            CRemote::TakeRemoteControlledCarFromPlayer(true);
+        }
+
+        if (GetModelIndex() == 441 && !CVehicle::bDisableRemoteDetonationOnContact)
+        {
+            CVector Temp, Temp2 = FindPlayerCoors(-1);  // both unused
+
+            if (RcbanditCheckHitWheels() || m_nPhysicalFlags.bIsInWater)
+            {
+                // blow up the rc bandit
+                CRemote::TakeRemoteControlledCarFromPlayer(true);
+                BlowUpCar(FindPlayerPed(-1), false);
+            }
+        }
+
+        if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == this)
+            bPlayerRemote = true;
+        // fall through
+    case STATUS_PLAYER:
+    {
+        if (!bPlayerRemote && (pDriver == NULL || pDriver->GetPedState() == PED_EXIT_CAR ||
+                               pDriver->GetPedState() == PED_DRAGGED_FROM_CAR || pDriver->GetPedState() == PED_ARRESTED))
+            break;
+
+        CPad *pPad = NULL;
+        if (pDriver)
+            pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+
+        PruneReferences();
+
+        if (bPlayerRemote)
+        {
+            IndexOfRemotePlayer = CWorld::FindPlayerSlotWithRemoteVehiclePointer(this);
+            if (IndexOfRemotePlayer >= 0)
+                ProcessControlInputs(IndexOfRemotePlayer);
+        }
+        else if (pDriver->GetPedType() == PEDTYPE_PLAYER1 || pDriver->GetPedType() == PEDTYPE_PLAYER2)
+        {
+            ProcessControlInputs(pDriver->GetPedType());
+        }
+
+        if (GetStatus() == STATUS_PLAYER && GetVehicleType() != VEHICLE_TYPE_HELI &&
+            (GetModelIndex() == 539 || GetVehicleType() != VEHICLE_TYPE_PLANE) && GetModelIndex() != 601 &&
+            GetModelIndex() != 432)
+        {
+            DoDriveByShootings();
+        }
+
+        if (CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter > 500 &&
+            GetVehicleType() != VEHICLE_TYPE_HELI && GetVehicleType() != VEHICLE_TYPE_PLANE)
+        {
+            float fCountScale = MIN(CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter - 500, 1000) / 500.0f;
+            // the matrix test before pPad: picked from the bytes (the registers of the compare), unconfirmed
+            if (GetMatrix().GetUp().z > -0.4f && pPad)
+            {
+                if (GetMatrix().GetRight().z <= 0.0f)
+                    fCountScale *= -1.0f;
+
+                m_vecCOM.z = pHandling->CentreOfMass.z + fCountScale * CAR_BALANCE_MULT *
+                                                             (pPad->GetSteeringLeftRight() / 128.0f) *
+                                                             pColModel->GetBoundBoxMax().z;
+            }
+            else
+            {
+                m_vecCOM.z = pHandling->CentreOfMass.z - 0.5f * CAR_BALANCE_MULT * pColModel->GetBoundBoxMax().z;
+            }
+        }
+        else
+        {
+            m_vecCOM.z = pHandling->CentreOfMass.z;
+        }
+
+        // the wheels test first: SimplifyCFG then merges it with the pPad test into one condition, whose two
+        // branches share one column in the original (6339:30); the merged branch's probability places the
+        // strong-grip else above after the in-air code on arm64
+        if (nNoOfContactWheels == 0 && pPad && GetVehicleType() != VEHICLE_TYPE_HELI &&
+            GetVehicleType() != VEHICLE_TYPE_PLANE)
+        {
+            float fRotSpeed;
+            float fRotForce;
+            if (GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK)
+                fRotForce = MTRUCK_INAIR_ROTF;
+            else
+                fRotForce = CAR_INAIR_ROTF * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CAR_INAIR_BALANCE);
+
+            fRotForce *= m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+
+            float fStickX = pPad->GetSteeringLeftRight() / 128.0f;
+            float fStickY = pPad->GetSteeringUpDown() / 128.0f;
+
+            // PC's: the mouse when it's on for the camera, where Android asks CHID for a keyboard
+            if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f &&
+                CMaths::Abs(fStickY) < 0.05f)
+            {
+                fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
+                fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT));
+            }
+
+            if (pPad->GetHandBrake())
+            {
+                fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
+                if ((fStickX < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
+                    (fStickX > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                {
+                    ApplyTurnForce(fRotForce * (fStickX * CTimer::GetTimeStep()) * GetMatrix().GetRight(),
+                                   m_vecCOM + GetMatrix().GetForward());
+                }
+            }
+            else if (!pPad->GetAccelerate())
+            {
+                fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
+                if ((fStickX < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
+                    (fStickX > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                {
+                    ApplyTurnForce(fRotForce * (fStickX * CTimer::GetTimeStep()) * GetMatrix().GetRight(),
+                                   m_vecCOM + GetMatrix().GetUp());
+                }
+            }
+
+            if (!pPad->GetAccelerate())
+            {
+                fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetRight());
+                if ((fStickY < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
+                    (fStickY > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                {
+                    ApplyTurnForce(fRotForce * (fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
+                                   m_vecCOM + GetMatrix().GetForward());
+                }
+            }
+        }
+
+        DoSoftGroundResistance(nProcContFlags);
+        break;
+    }
+    case STATUS_SIMPLE:
+    {
+        CCarAI::UpdateCarAI(this);
+        CPhysical::ProcessControl();
+        CCarCtrl::UpdateCarOnRails(this);
+
+        nNoOfContactWheels = 4;
+        m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
+        m_nDriveWheelsOnGround = 4;
+
+        pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
+        float wheelRot = ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.35f);
+        m_aWheelPitchAngles[FRONT_LEFT_WHEEL] += wheelRot;
+        m_aWheelPitchAngles[REAR_LEFT_WHEEL] += wheelRot;
+        m_aWheelPitchAngles[FRONT_RIGHT_WHEEL] += wheelRot;
+        m_aWheelPitchAngles[REAR_RIGHT_WHEEL] += wheelRot;
+
+        PlayHornIfNecessary();
+        ReduceHornCounter();
+
+        m_nVehicleFlags.bVehicleColProcessed = false;
+        m_nVehicleFlags.bAudioChangingGear = false;
+        return true;
+    }
+    case STATUS_PHYSICS:
+    case STATUS_GHOST:
+        CCarAI::UpdateCarAI(this);
+        CCarCtrl::SteerAICarWithPhysics(this);
+        CCarCtrl::ReconsiderRoute(this);
+        PlayHornIfNecessary();
+
+        if (m_nVehicleFlags.bIsBeingCarJacked)
+        {
+            SetGasPedal(0.0f);
+            SetBrakePedal(1.0f);
+            SetIsHandbrakeOn(true);
+        }
+
+        if ((m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT &&
+             g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[0].GetSurfaceTypeB()) == ADHESION_GROUP_SAND) ||
+            (m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT &&
+             g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[1].GetSurfaceTypeB()) == ADHESION_GROUP_SAND) ||
+            (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT &&
+             g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[2].GetSurfaceTypeB()) == ADHESION_GROUP_SAND) ||
+            (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
+             g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[3].GetSurfaceTypeB()) == ADHESION_GROUP_SAND))
+        {
+            if (GetModelIndex() != 424 && GetModelIndex() != 441 && GetModelIndex() != 495)
+            {
+                m_nAutomobileFlags.bIsBoggedDownInSand = true;
+
+                if (CWeather::WetRoads > 0.0f)
+                    ApplyMoveForce(-SAND_WHEEL_MOVERES_MULT * (1.0f - CWeather::WetRoads) * m_fMass *
+                                   CTimer::GetTimeStep() * m_vecMoveSpeed);
+                else
+                    ApplyMoveForce(-SAND_WHEEL_MOVERES_MULT * m_fMass * CTimer::GetTimeStep() * m_vecMoveSpeed);
+            }
+        }
+        break;
+    case STATUS_ABANDONED:
+        for (int w = 0; w < 4; w++)
+        {
+            if (m_aGroundPhysicalPtrs[w])
+                m_nVehicleFlags.bRestingOnPhysical = true;
+        }
+
+        if (GetVehicleType() == VEHICLE_TYPE_HELI ||
+            (GetVehicleType() == VEHICLE_TYPE_PLANE && m_vecMoveSpeed.MagnitudeSqr() < 0.1f))
+            SetBrakePedal(1.0f);
+
+        if (m_nVehicleFlags.bRestingOnPhysical)
+        {
+            SetBrakePedal(0.5f);
+        }
+        else
+        {
+            if (m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
+                SetBrakePedal(0.2f);
+            else
+                SetBrakePedal(0.0f);
+        }
+        SetIsHandbrakeOn(false);
+        SetSteerAngle(0.0f);
+        SetGasPedal(0.0f);
+
+        if (!IsAlarmActivated())
+            m_cHorn = 0;
+
+        if (m_nVehicleFlags.bIsBeingCarJacked)
+        {
+            SetGasPedal(0.0f);
+            SetIsHandbrakeOn(true);
+            SetBrakePedal(1.0f);
+        }
+        break;
+    case STATUS_PLAYER_DISABLED:
+        if (m_vecMoveSpeed.MagnitudeSqr() < 0.01f ||
+            (pDriver && pDriver->IsPlayer() &&
+             (pDriver->GetPedState() == PED_ARRESTED ||
+              pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
+              pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
+              pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN))))
+        {
+            SetIsHandbrakeOn(true);
+            SetBrakePedal(1.0f);
+            SetGasPedal(0.0f);
+        }
+        else
+        {
+            SetBrakePedal(0.0f);
+            SetIsHandbrakeOn(false);
+        }
+        SetSteerAngle(0.0f);
+        SetGasPedal(0.0f);
+
+        if (!IsAlarmActivated())
+            m_cHorn = 0;
+        break;
+    case STATUS_WRECKED:  // after STATUS_PLAYER_DISABLED: the inlined calls' lines (6525-6529)
+        SetBrakePedal(0.05f);
+        SetIsHandbrakeOn(true);
+        SetSteerAngle(0.0f);
+        SetGasPedal(0.0f);
+
+        if (!IsAlarmActivated())
+            m_cHorn = 0;
+        break;
+    case STATUS_TRAILER:
+        // the order of the inlined setters' lines in the arm64 DWARF (6537-6540)
+        SetBrakePedal(0.0f);
+        SetIsHandbrakeOn(false);
+        SetSteerAngle(0.0f);
+        SetGasPedal(0.0f);
+
+        if (m_pTowingVehicle == NULL)
+            BreakTowLink();
+        break;
+    }
+
+    return false;
 }
 #endif
 
