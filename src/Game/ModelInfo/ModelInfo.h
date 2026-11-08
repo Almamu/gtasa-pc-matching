@@ -11,6 +11,8 @@ class CClumpModelInfo;
 class CBoundingBox;
 class CColModel;
 class CDamageAtomicModelInfo;
+class CLodAtomicModelInfo;
+class CLodTimeModelInfo;
 class CPedModelInfo;
 class CTimeModelInfo;
 class CVehicleModelInfo;

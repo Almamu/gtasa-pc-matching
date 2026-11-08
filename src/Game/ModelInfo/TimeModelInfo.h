@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 #include "AtomicModelInfo.h"
+#include "LodAtomicModelInfo.h"
 
 class CTimeInfo
 {
@@ -29,6 +30,16 @@ protected:
     CTimeInfo m_time;
 public:
     CTimeModelInfo() {}
+    virtual uint8 GetModelType() { return MI_TYPE_TIME; }  // vtable 5
+    virtual CTimeInfo *GetTimeInfo() { return &m_time; }  // vtable 6
+};
+
+class CLodTimeModelInfo : public CLodAtomicModelInfo
+{
+protected:
+    CTimeInfo m_time;
+public:
+    CLodTimeModelInfo() {}
     virtual uint8 GetModelType() { return MI_TYPE_TIME; }  // vtable 5
     virtual CTimeInfo *GetTimeInfo() { return &m_time; }  // vtable 6
 };
