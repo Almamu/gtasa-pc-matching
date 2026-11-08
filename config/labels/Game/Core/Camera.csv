@@ -1,4 +1,5 @@
 label,base,offset
+CCamera__Find3rdPersonQuickAimPitch,__placed_f50ad40,0
 CCamera__GetFadeStage,__placed_f50ae20,0
 CCamera__GetFading,__placed_f50ade0,0
 CCamera__GetFadingDirection,__placed_f50adf0,0
@@ -17,6 +18,7 @@ _ZN7CCamera11SetRwCameraEP8RwCamera,__placed_f50c100,0
 _ZN7CCamera13SetFadeColourEhhh,__placed_f50bf00,0
 _ZN7CCamera13SetMotionBlurEiiiii,__placed_f50bf40,0
 _ZN7CCamera14FinishCutsceneEv,__placed_f514950,0
+_ZN7CCamera14ProcessFOVLerpEf,__placed_f50d510,0
 _ZN7CCamera14ProcessFOVLerpEv,__placed_f516500,0
 _ZN7CCamera15SetWideScreenOnEv,__placed_f50c140,0
 _ZN7CCamera16GetLookDirectionEv,__placed_f50ae90,0
@@ -27,12 +29,15 @@ _ZN7CCamera17UpdateAimingCoorsERK7CVector,__placed_f50cb10,0
 _ZN7CCamera18GetGameCamPositionEv,__placed_f50ae50,0
 _ZN7CCamera18SetMotionBlurAlphaEi,__placed_f50bf80,0
 _ZN7CCamera19ProcessWideScreenOnEv,__placed_f50b890,0
+_ZN7CCamera19TakeControlNoEntityERK7CVectorsi,__placed_f50c8b0,0
+_ZN7CCamera20ConsiderPedAsDuckingEP4CPed,__placed_f50ceb0,0
 _ZN7CCamera20SetCamCutSceneOffSetERK7CVector,__placed_f50bd20,0
 _ZN7CCamera21ClearPlayerWeaponModeEv,__placed_f50ab10,0
 _ZN7CCamera21GetCutSceneFinishTimeEv,__placed_f50ad90,0
 _ZN7CCamera21TakeControlWithSplineEs,__placed_f50cae0,0
 _ZN7CCamera22SetNewPlayerWeaponModeEsss,__placed_f50bfb0,0
 _ZN7CCamera22StopCooperativeCamModeEv,__placed_f50c270,0
+_ZN7CCamera23ProcessScriptedCommandsEv,__placed_f516ae0,0
 _ZN7CCamera23ProcessVectorMoveLinearEv,__placed_f5164a0,0
 _ZN7CCamera23StartCooperativeCamModeEv,__placed_f50c260,0
 _ZN7CCamera24ProcessVectorTrackLinearEv,__placed_f516440,0
@@ -88,6 +93,12 @@ loc_50c024,__placed_f50bff0,52
 loc_50c17b,__placed_f50c160,27
 loc_50c195,__placed_f50c160,53
 loc_50c1a5,__placed_f50c160,69
+loc_50c8c7,__placed_f50c8b0,23
+loc_50c908,__placed_f50c8b0,88
+loc_50cee2,__placed_f50ceb0,50
+loc_50d3d8,__placed_f50d350,136
+loc_50d4b8,__placed_f50d430,136
+loc_50d562,__placed_f50d510,82
 loc_50e630,__placed_f50e490,416
 loc_512b54,__placed_f512b10,68
 loc_512b93,__placed_f512b10,131
@@ -153,3 +164,5 @@ loc_51d6cf,__placed_f51d470,607
 loc_51d6d9,__placed_f51d470,617
 loc_51d752,__placed_f51d470,738
 loc_51d758,__placed_f51d470,744
+sub_50d350,__placed_f50d350,0
+sub_50d430,__placed_f50d430,0

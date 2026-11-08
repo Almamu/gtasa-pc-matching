@@ -65,4 +65,5 @@ public:
     }
     // compressed like the vertices, 1/128 to a unit
     float GetNormalOffset() const { return m_compressedNormalOffset / 128.0f; }
+    float GetNormalZ() const { return DecompressNormalFloat(m_compressedNormal.z); }
 };

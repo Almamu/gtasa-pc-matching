@@ -51,7 +51,6 @@ static const AnimationId ANIM_BIKE_RIGHT = static_cast<AnimationId>(197);
 static const AnimationId ANIM_BIKE_LEANB = static_cast<AnimationId>(198);
 static const AnimationId ANIM_BIKE_LEANF = static_cast<AnimationId>(199);
 static const AnimationId ANIM_BIKE_WALKBACK = static_cast<AnimationId>(200);
-static const AnimationId ANIM_BIKE_HIT = static_cast<AnimationId>(201);
 static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
 static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
 static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);

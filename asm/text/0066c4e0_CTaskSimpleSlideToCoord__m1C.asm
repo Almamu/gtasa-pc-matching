@@ -11,7 +11,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _eh_handler_66c4e0:near
-extern nTime:byte
+extern _ZN21CTaskSimpleStandStill18ms_iStandStillTimeE:byte
 extern unk_86fd10:byte
 extern unk_86fd14:byte
 public CTaskSimpleSlideToCoord__m1C
@@ -64,7 +64,7 @@ mov dword ptr [esi + 07Ch], ecx
 loc_66c547:
 test byte ptr [esi + 078h], 1
 je short loc_66c5b8
-mov edx, dword ptr ds:[nTime]
+mov edx, dword ptr ds:[_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE]
 push 041000000h
 push 0
 push 0
