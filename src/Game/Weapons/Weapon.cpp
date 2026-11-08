@@ -9,6 +9,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
 #include "../Core/Crime.h"
+#include "../Core/Fire.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
 #include "../Event/EventGroup.h"
@@ -411,6 +412,81 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
     }
     else
         StopWeaponEffect();
+}
+
+bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn)
+{
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    CVector vecShotVector, vecShotDestination;
+
+    CVector vecShotOrigin = *pPosn;
+
+    float fShotHeading;
+    if (pTargetEnt)
+        fShotHeading = CGeneral::GetAngleBetweenPoints(pTargetEnt->GetPosition().x, pTargetEnt->GetPosition().y,
+                                                       vecShotOrigin.x, vecShotOrigin.y);
+    else if (pTargetPosn)
+        fShotHeading =
+            CGeneral::GetAngleBetweenPoints(pTargetPosn->x, pTargetPosn->y, vecShotOrigin.x, vecShotOrigin.y);
+    else
+        fShotHeading = pEntity->GetHeading() * RADTODEG;
+
+    if (pTargetPosn || pTargetEnt)
+    {
+        vecShotDestination = CVector(0.0f, 0.0f, 0.0f);
+
+        if (pTargetPosn)
+            vecShotDestination = *pTargetPosn;
+        else if (pTargetEnt->GetIsTypePed())
+            ((CPed *)pTargetEnt)->GetBonePosition(vecShotDestination, BONETAG_SPINE1, false);
+        else
+            vecShotDestination = pTargetEnt->GetPosition();
+
+        vecShotVector = vecShotDestination - vecShotOrigin;
+        vecShotVector.Normalise();
+    }
+    else if (pEntity == FindPlayerPed(-1) && TheCamera.Cams[0].Using3rdPersonMouseCam())
+    {
+        CVector vecStartPos;
+        TheCamera.Find3rdPersonCamTargetVector(pWeaponInfo->GetWeaponRange(), vecShotOrigin, vecStartPos,
+                                               vecShotDestination);
+
+        vecShotVector = vecShotDestination - vecStartPos;
+        vecShotVector = vecShotVector / pWeaponInfo->GetWeaponRange();
+    }
+    else
+    {
+        // the original's degrees-to-radians factor is 0x3c8efa0c, a few ULPs below PI / 180.0f
+        vecShotVector.x = -sinf(fShotHeading * 0.017453216f);
+        vecShotVector.y = cosf(fShotHeading * 0.017453216f);
+        vecShotVector.z = 0.0f;
+
+        if (pEntity->GetIsTypePed() && ((CPed *)pEntity)->GetPlayerData())
+        {
+            vecShotVector.z = -CMaths::Tan(((CPed *)pEntity)->GetPlayerData()->m_fLookPitch);
+            vecShotVector.Normalise();
+        }
+
+        vecShotDestination = vecShotOrigin + vecShotVector;
+    }
+
+    CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
+
+    DoWeaponEffect(vecShotOrigin, vecShotVector);
+
+    if (m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
+    {
+        if (CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) +
+                                                     vecShotOrigin + CVector(0.0f, 0.0f, 0.5f),
+                                                 0, true, false, 2.3f))
+        {
+            CStats::IncrementStat(FIRES_STARTED, 1.0f);
+        }
+    }
+
+    CCrime::ReportCrime(CRIME_POSSESSION_GUN, NULL, (CPed *)pEntity);
+
+    return true;
 }
 
 void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell,

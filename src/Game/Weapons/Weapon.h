@@ -100,6 +100,7 @@ public:
                                                            float *pTargetScreenY);
     static void CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *pColPoint, eWeaponType nWeaponType,
                                                 const CVector &vecShotStart, const CVector &vecShotEnd);
+    bool FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn);
     bool FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn);
     bool FireM16_1stPerson(CPed *pEntity);
     static void DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget);

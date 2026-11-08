@@ -1,6 +1,7 @@
 name,label
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??K@YA?AVCVector@@ABV0@M@Z,_scaleVector
 ??_C@_08KLONKFEB@spraycan?$AA@,aSpraycan_0
 ??_C@_0N@GOMJCMDH@extinguisher?$AA@,aExtinguisher_0
 ??_C@_0N@LIEEMEIA@flamethrower?$AA@,aFlamethrower
@@ -13,6 +14,7 @@ name,label
 ?DistToLine@CCollision@@SAMPBVCVector@@00@Z,_ZN10CCollision10DistToLineEPK7CVectorS2_S2_
 ?DoBulletImpact@CWeapon@@QAEXPAVCEntity@@0PAVCVector@@1PAVCColPoint@@H@Z,_ZN7CWeapon14DoBulletImpactEP7CEntityS1_P7CVectorS3_P9CColPointi
 ?DoTankDoomAiming@CWeapon@@SAXPAVCEntity@@0PAVCVector@@1@Z,_ZN7CWeapon16DoTankDoomAimingEP7CEntityS1_P7CVectorS3_
+?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,_ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_
 ?FireFixedMachineGuns@CVehicle@@QAEXXZ,_ZN8CVehicle20FireFixedMachineGunsEv
 ?FireInstantHitFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,_ZN7CWeapon21FireInstantHitFromCarEP8CVehiclebb
 ?FireOneInstantHitRound@@YAXPAVCVector@@0H@Z,_Z22FireOneInstantHitRoundP7CVectorS0_i
@@ -22,6 +24,7 @@ name,label
 ?GetReloadSampleTimeA@CWeaponInfo@@QAEG_N@Z,sub_73a280
 ?GetReloadSampleTimeB@CWeaponInfo@@QAEG_N@Z,_ZN11CWeaponInfo20GetReloadSampleTimeBEb
 ?GetWeaponSkill@CPed@@QAECW4eWeaponType@@@Z,_ZN4CPed14GetWeaponSkillE11eWeaponType
+?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?InflictDamage@CVehicle@@QAEXPAVCEntity@@W4eWeaponType@@MVCVector@@@Z,_ZN8CVehicle13InflictDamageEP7CEntity11eWeaponTypef7CVector
 ?Initialise@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo10InitialiseEv
 ?Initialise@CWeaponInfo@@SAXXZ,_ZN11CWeaponInfo10InitialiseEv
@@ -61,6 +64,7 @@ __real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
 __real@3a83126f,unk_858cdc
 __real@3c75c28f,unk_859f00
+__real@3c8efa0c,unk_872c60
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3d4ccccd,g_blendDistInv_
@@ -87,6 +91,7 @@ __real@40200000,unk_858fa0
 __real@4034000000000000,unk_858f00
 __real@40400000,unk_858b3c
 __real@4054000000000000,unk_872c80
+__real@40600000,unk_859028
 __real@4060400000000000,unk_872c78
 __real@40a00000,unk_858c80
 __real@41200000,unk_85862c
