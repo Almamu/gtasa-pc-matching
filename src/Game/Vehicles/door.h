@@ -31,6 +31,14 @@ public:
 class CDoor
 {
 public:
+    // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
+    void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
+    {
+        m_fOpenAngle = fWheel1;
+        m_fClosedAngle = fWheel2;
+        m_fAngle = fWheel3;
+        m_fPrevAngle = fWheel4;
+    }
     float m_fOpenAngle;
     float m_fClosedAngle;
     uint16 m_nDirn;

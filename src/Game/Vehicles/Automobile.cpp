@@ -4318,6 +4318,492 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     return pComponent;
 }
 
+CColPoint aAutomobileColPoints[12];
+
+#ifdef NONMATCHING
+/* 0x80a bytes against the original's 0x820. PC tests STATUS_GHOST the other way round from Android's (done). What's left
+   is register choice: the wheel lines' loop counts in edi where cl uses ebp, with the pointer the other way round, and in
+   the forklift's loop the original stores i back and reloads it after the decrement where cl keeps it in a register;
+   the rest is the padding that follows from those */
+int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+{
+    if (GetStatus() != STATUS_SIMPLE)
+    {
+        m_nVehicleFlags.bVehicleColProcessed = true;
+    }
+
+    // the DWARF puts everything from here on in a lexical block (from line 8155): a bare one
+    {
+        CColModel &ColModel = GetColModel();
+        CCollisionData *pColData = ColModel.GetCollisionData();
+
+        int32 nNoOfLines = pColData->m_nNoOfLines;
+        int32 nNoOfCollisions = 0;
+        int32 nNoOfWheelCollisions = 0;
+
+        float aWheelRatios[12];
+        float aOldWheelRatios[12];
+        for (int i = 0; i < 4; i++)
+        {
+            aWheelRatios[i] = m_aWheelRatios[i];
+            aOldWheelRatios[i] = m_aWheelRatios[i];
+        }
+
+        if (GetModelIndex() == 432)
+        {
+            Door[REAR_LEFT_DOOR].GetExtraWheelPositions(aWheelRatios[4], aWheelRatios[5], aWheelRatios[6],
+                                                        aWheelRatios[7]);
+            Door[REAR_RIGHT_DOOR].GetExtraWheelPositions(aWheelRatios[8], aWheelRatios[9], aWheelRatios[10],
+                                                         aWheelRatios[11]);
+            for (int e = 4; e < 12; e++)
+            {
+                aOldWheelRatios[e] = aWheelRatios[e];
+            }
+        }
+
+        // bHalfSpeedCollision first: the flags load is at column 43, the first "||" after its 36 characters (and the line's
+        // last "||", the branch, at column 103, fits "\tif (" and these names exactly).
+        // The model test before the type test on line 8178 is picked by the code: written the other way round the "&&" is
+        // folded into the flags test's branch and the compare becomes "(flags & 0x9000) == 0", whose zero-compare
+        // heuristic lays the pEntity type tests out of line (8 bytes over on armv7, 4 on arm64: both builds pick this
+        // order). The line table agrees: the original's type-and-model compare sequence is all at 8178:39, a single
+        // location as this order gives (the "&&"), where the other order spreads it over the model "==" (#811)
+        if (m_nPhysicalFlags.bHalfSpeedCollision || m_nPhysicalFlags.bSkipLineCol || pEntity->GetIsTypePed() ||
+            (m_nModelIndex == -2 && pEntity->GetIsTypeVehicle()))
+        {
+            pColData->m_nNoOfLines = 0;
+        }
+
+        int32 nNoOfTris = -1;
+        int32 nOtherNoOfTris = -1;
+        if (m_pTowingVehicle == pEntity || m_pVehicleBeingTowed == pEntity)
+        {
+            nNoOfTris = pColData->m_nNoOfTriangles;
+            pColData->m_nNoOfTriangles = 0;
+            nOtherNoOfTris = pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles;
+            pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles = 0;
+        }
+
+        if (GetStatus() != STATUS_GHOST)
+        {
+            nNoOfCollisions =
+                CCollision::ProcessColModels(GetMatrix(), ColModel, pEntity->GetMatrix(), pEntity->GetColModel(),
+                                             aColPoints, aAutomobileColPoints, aWheelRatios, false);
+        }
+        else
+        {
+            nNoOfCollisions = 0;
+        }
+
+        if (nOtherNoOfTris >= 0)
+        {
+            pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles = nOtherNoOfTris;
+        }
+        if (nNoOfTris >= 0)
+        {
+            pColData->m_nNoOfTriangles = nNoOfTris;
+        }
+
+        if (pColData->m_nNoOfLines == 0)
+        {
+            pColData->m_nNoOfLines = nNoOfLines;
+        }
+        else
+        {
+            for (int32 i = 0; i < 4; i++)
+            {
+                if (aWheelRatios[i] < 1.0f && aWheelRatios[i] < m_aWheelRatios[i])
+                {
+                    m_aWheelRatios[i] = aWheelRatios[i];
+                    m_aWheelColPoints[i] = aAutomobileColPoints[i];
+                    nNoOfWheelCollisions++;
+
+                    m_storedCollisionLighting[i] = m_aWheelColPoints[i].GetLightingB();
+
+                    if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
+                    {
+                        m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
+                        pEntity->RegisterReference((CEntity **)&m_aGroundPhysicalPtrs[i]);
+                        m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
+
+                        if (pEntity->GetIsTypeVehicle())
+                        {
+                            m_storedCollisionLighting[i] = ((CVehicle *)pEntity)->m_storedCollisionLighting[i];
+                        }
+                    }
+
+                    m_LastMaterialToHaveBeenStandingOn = m_aWheelColPoints[i].GetSurfaceTypeB();
+
+                    if (pEntity->GetIsTypeBuilding())
+                    {
+                        pEntityWeAreOnForVisibilityCheck = pEntity;
+                        m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
+                        m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
+                    }
+                }
+            }
+
+            if (GetModelIndex() == 432)
+            {
+                for (int f = 4; f < 12; f++)
+                {
+                    aWheelRatios[f] = CMaths::Min(aWheelRatios[f], aOldWheelRatios[f]);
+                }
+                Door[REAR_LEFT_DOOR].SetExtraWheelPositions(aWheelRatios[4], aWheelRatios[5], aWheelRatios[6],
+                                                            aWheelRatios[7]);
+                Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(aWheelRatios[8], aWheelRatios[9], aWheelRatios[10],
+                                                             aWheelRatios[11]);
+            }
+        }
+
+        if (GetModelIndex() == 530 && nNoOfCollisions > 0 &&
+            (pEntity->GetIsTypeObject() && m_nSuspensionHydraulics == 0 && m_nOldSuspensionHydraulics == 0))
+        {
+            for (int i = 0; i < nNoOfCollisions; i++)
+            {
+                if (aColPoints[i].GetSurfaceTypeA() == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+                {
+                    if (i < nNoOfCollisions - 1)
+                    {
+                        for (int j = i; j < nNoOfCollisions - 1; j++)
+                        {
+                            aColPoints[j] = aColPoints[j + 1];
+                        }
+                        i--;
+                    }
+                    nNoOfCollisions--;
+                }
+            }
+        }
+
+        if (nNoOfCollisions > 0 || nNoOfWheelCollisions > 0)
+        {
+            AddCollisionRecord(pEntity);
+            if (!pEntity->GetIsTypeBuilding())
+            {
+                ((CPhysical *)pEntity)->AddCollisionRecord(this);
+            }
+
+            if (nNoOfCollisions > 0)
+            {
+                if (pEntity->GetIsTypeBuilding() ||
+                    (pEntity->GetIsTypeObject() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bInfiniteMass))
+                {
+                    SetHasHitWall(true);
+                }
+            }
+        }
+
+        if (nNoOfWheelCollisions > 0 && pEntity->GetIsTypeBuilding() && pHandling->fSuspensionHighSpdComDamp > 0.0f)
+        {
+            // PC's statics are these two, the max first; Android's TEST_CAR_LINE_COL_SUB_CHANGE (0.3f) and
+            // TEST_CAR_LINE_COL_DEPTH_MULT (1.0f) are constants here
+            static float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
+            static float TEST_CAR_LINE_COL_MIN_CHANGE = 0.1f;
+
+            for (int32 i = 0; i < 4; i++)
+            {
+                float oldRatio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
+                oldRatio = oldRatio + (1.0f - oldRatio) * m_aRatioHistory[i];
+                oldRatio = MIN(aOldWheelRatios[i], oldRatio);
+
+                if ((oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] > TEST_CAR_LINE_COL_MIN_CHANGE &&
+                    Damage.GetWheelStatus(i) == DT_WHEEL_INTACT &&
+                    g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[i].GetSurfaceTypeB()) != ADHESION_GROUP_SAND &&
+                    m_aWheelColPoints[i].GetSurfaceTypeB() != SURFACE_TYPE_RAILTRACK)
+                {
+                    aColPoints[nNoOfCollisions] = m_aWheelColPoints[i];
+
+                    float fChange =
+                        MIN((oldRatio - m_aWheelRatios[i]) * m_fLineLength[i], TEST_CAR_LINE_COL_MAX_CHANGE);
+                    fChange *= CMaths::Abs(DotProduct(aColPoints[nNoOfCollisions].GetNormal(), GetMatrix().GetUp())) *
+                               MIN(CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())),
+                                   0.3f) /
+                               0.3f;
+                    aColPoints[nNoOfCollisions].SetDepth(1.0f *
+                                                         pHandling->fSuspensionHighSpdComDamp * fChange);
+
+                    switch (i)
+                    {
+                    case FRONT_LEFT_WHEEL:
+                        aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_FRONTLEFTWHEEL);
+                        break;
+                    case REAR_LEFT_WHEEL:
+                        aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_REARLEFTWHEEL);
+                        break;
+                    case FRONT_RIGHT_WHEEL:
+                        aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_FRONTRIGHTWHEEL);
+                        break;
+                    default:
+                        aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_REARRIGHTWHEEL);
+                        break;
+                    }
+
+                    aColPoints[nNoOfCollisions].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
+                    aColPoints[nNoOfCollisions].SetSurfaceTypeB(SURFACE_TYPE_WHEELBASE);
+
+                    // aColPoints holds 32 (CPhysical::ProcessCollisionSectorList's static array)
+                    if (nNoOfCollisions < 31)
+                    {
+                        nNoOfCollisions++;
+                    }
+                }
+            }
+        }
+
+        return nNoOfCollisions;
+    }
+}
+#endif
+
+static const float CAR_STEER_SMOOTH_RATE = 0.2f;
+// PC's mouse steering (names ours: Android has none of it)
+static const float fConst_87105c = -0.0035f;
+static const float fConst_871060 = 0.7f;
+static const float fConst_871064 = 0.975f;
+// which steered last: 2 the mouse, 0 the pad (name ours)
+static int32 nLastSteeringInput_c1cc04;
+
+#ifdef NONMATCHING
+/* 0x7fe bytes against the original's 0x860. PC steers with the mouse where Android has GetNewSteeringAmt (written from
+   the asm, below) and compares the pedals against 150.0f. Still different: the original keeps the time step on the
+   stack for the pad's steering and multiplies by it before CAR_STEER_SMOOTH_RATE; its clamp copies fSteer to the stack
+   and tests 1.0f first; the comedy controls' switch and the gas and brake stores are laid out in another order */
+void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
+{
+    float Forwardness;
+    float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+    bool bForceBrake = false;
+
+    if (pDriver && !pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_JUMP_OUT) &&
+        (pDriver->GetPedState() == PED_ARRESTED ||
+         pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
+         pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
+         pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN) ||
+         CPad::GetPad(CtrlNum)->GetExitVehicle()))
+    {
+        SetIsHandbrakeOn(true);
+        bForceBrake = true;
+    }
+    else
+    {
+        SetIsHandbrakeOn(CPad::GetPad(CtrlNum)->GetHandBrake() != 0);
+    }
+
+    // PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, when it's on for cars
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
+    {
+        if (CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x != 0.0f ||
+            (CMaths::Abs(fSteer) > 0.0f && nLastSteeringInput_c1cc04 == 2 &&
+             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
+        {
+            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer += CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x * fConst_87105c;
+
+            nLastSteeringInput_c1cc04 = 2;
+
+            // the steering comes back to the middle when the mouse is still, or looks around
+            if (CMaths::Abs(fSteer) < fConst_871060 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer *= CMaths::Pow(fConst_871064, CTimer::GetTimeStep());
+        }
+        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || nLastSteeringInput_c1cc04 != 2)
+        {
+            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * CTimer::GetTimeStep() *
+                      CAR_STEER_SMOOTH_RATE;
+            nLastSteeringInput_c1cc04 = 0;
+        }
+    }
+    else
+    {
+        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * CAR_STEER_SMOOTH_RATE *
+                  CTimer::GetTimeStep();
+        nLastSteeringInput_c1cc04 = 0;
+    }
+
+    fSteer = CMaths::Clamp(fSteer, -1.0f, 1.0f);
+
+    Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
+
+    if (Forwardness == 0.0f && pDriver && pDriver->GetPedIntelligence()->GetTaskActiveSimplest() &&
+        pDriver->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY &&
+        TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
+    {
+        Forwardness =
+            (CPad::GetPad(CtrlNum)->NewState.RightShoulder2 - CPad::GetPad(CtrlNum)->NewState.LeftShoulder2) / 255.0f;
+    }
+
+    if (m_nModelIndex == -2 && Forwardness < 0.0f)
+    {
+        Forwardness *= 0.3f;
+    }
+
+    if (!m_nVehicleFlags.bEngineOn && m_nVehicleFlags.bIsDrowning)
+    {
+        Forwardness = 0.0f;
+    }
+
+    if (bForceBrake)
+    {
+        SetBrakePedal(1.0f);
+        SetGasPedal(0.0f);
+    }
+    else if (ABS(fSpeed) < 0.01f)
+    {
+        if (CPad::GetPad(CtrlNum)->GetAccelerate() > 150.0f && CPad::GetPad(CtrlNum)->GetBrake() > 150.0f)
+        {
+            SetGasPedal(CPad::GetPad(CtrlNum)->GetAccelerate() / 255.0f);
+            SetBrakePedal(CPad::GetPad(CtrlNum)->GetBrake() / 255.0f);
+            nBrakesOn = 1;
+        }
+        else
+        {
+            // gas first: arm64 tail-merges this block with the two other `SetGasPedal(Forwardness);
+            // SetBrakePedal(0.0f);` ones
+            SetGasPedal(Forwardness);
+            SetBrakePedal(0.0f);
+        }
+    }
+    else
+    {
+        if (fSpeed >= 0.0f)
+        {
+            if (Forwardness >= 0.0f)
+            {
+                SetGasPedal(Forwardness);
+                SetBrakePedal(0.0f);
+            }
+            else
+            {
+                SetGasPedal(0.0f);
+                SetBrakePedal(-Forwardness);
+            }
+        }
+        else
+        {
+            if (Forwardness >= 0.0f)
+            {
+                if (GetGasPedal() > 0.5f && fSpeed > -0.15f)
+                {
+                    SetGasPedal(Forwardness);
+                    SetBrakePedal(0.0f);
+                }
+                else
+                {
+                    SetGasPedal(0.0f);
+                    SetBrakePedal(Forwardness);
+                }
+            }
+            else
+            {
+                SetGasPedal(Forwardness);
+                SetBrakePedal(0.0f);
+            }
+        }
+    }
+
+    if (GetGasPedal() > 0.0f && this->pDriver &&
+        !CGameLogic::IsPlayerAllowedToGoInThisDirection((CPlayerPed *)pDriver, GetMatrix().GetForward(), 0.0f))
+    {
+        SetGasPedal(0.0f);
+    }
+    if (GetGasPedal() < 0.0f && this->pDriver &&
+        !CGameLogic::IsPlayerAllowedToGoInThisDirection((CPlayerPed *)pDriver, GetMatrix().GetForward() * -1.0f, 0.0f))
+    {
+        SetGasPedal(0.0f);
+    }
+
+    SetSteerAngle(fSteer * (pHandling->fSteeringLock * PI / 180.0f));
+
+    if (pHandling->hFlags & HF_HANDBRAKE_REARWHEELSTEER)
+    {
+        // Both 0.9f: the original's two arms multiply by one 0.9 constant, and (1.0f-TURN) gives the 0.100000024f it
+        // subtracts (a vmul by its negation only after instruction selection). Reassociate would give an added negative
+        // product the mul's location, and the fadd/fmadd is at the '-'s column. Static: the DWARF has both at the
+        // function's scope with no location, in a static's attribute order
+        static float HB_REARSTEER_TURN_FRAC = 0.9f;
+        static float HB_REARSTEER_RETURN_FRAC = 0.9f;
+
+        // The two getters leave no inlined copy here, in the original or in ours (every row and location is the same
+        // with or without them), but they're the only reads that give the original's code, and both are real methods
+        // (GetIsHandbrakeOn() is inlined elsewhere in this file, GetSteerAngle() in CPlane::ProcessControlInputs). The
+        // original's select is select(icmp ne (flags & 32), 0), then, else), so it forms in the SimplifyCFG
+        // right after inlining, before the next instcombine inverts the branch's one-use compare. That takes
+        // GetIsHandbrakeOn(), which hides the test from the first instcombine, and GetSteerAngle(), whose load EarlyCSE
+        // forwards from SetSteerAngle()'s store: both go through CVehicle. Reading the bitfield or m_fSteerAngle
+        // directly gives the inverted select; arm64's code is the same either way
+        if (GetIsHandbrakeOn())
+            Set2ndSteerAngle(HB_REARSTEER_TURN_FRAC * Get2ndSteerAngle() -
+                             (1.0f - HB_REARSTEER_TURN_FRAC) * GetSteerAngle());
+        else
+            Set2ndSteerAngle(HB_REARSTEER_RETURN_FRAC * Get2ndSteerAngle());
+    }
+
+    if (m_nVehicleFlags.bComedyControls)
+    {
+        UInt16 RandNum = CGeneral::GetRandomNumber() % 10;
+
+        // 0 normal, 1 drifting one way (the steering angle creeps up), 2 the other; each step can switch at random
+        switch (ComedyControlsState)
+        {
+        case 0:
+            if (RandNum < 2)
+            {
+                ComedyControlsState = 1;
+            }
+            else if (RandNum < 4)
+            {
+                ComedyControlsState = 2;
+            }
+            break;
+        case 1:
+            m_fSteerAngle += 0.05f;
+            if (RandNum < 2)
+            {
+                ComedyControlsState = 0;
+            }
+            break;
+        case 2:
+            m_fSteerAngle -= 0.05f;
+            if (RandNum < 2)
+            {
+                ComedyControlsState = 0;
+            }
+            break;
+        }
+    }
+    else
+    {
+        ComedyControlsState = 0;
+    }
+
+    if ((CPad::GetPad(0)->DisablePlayerControls && CGameLogic::SkipState != CGameLogic::SK_FADEOUT) ||
+        CPad::GetPad(0)->bApplyBrakes)
+    {
+        SetBrakePedal(1.0f);
+        SetIsHandbrakeOn(true);
+        SetGasPedal(0.0f);
+
+        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+
+        float Speed = m_vecMoveSpeed.Magnitude();
+        if (Speed > 0.28f)
+        {
+            SetMoveSpeed(m_vecMoveSpeed * (0.28f / Speed));
+        }
+    }
+
+    if (m_nVehicleFlags.bEngineBroken)
+    {
+        SetBrakePedal(0.05f);
+        SetIsHandbrakeOn(false);
+        SetGasPedal(0.0f);
+    }
+
+    // Declared here in the original (line 8638, no location); nothing shows what it was set to, if anything
+    float fSteerAngle;
+}
+#endif
+
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in
    places, where cl keeps it on the stack and goes through edx and ecx; the instructions are otherwise the same. Its

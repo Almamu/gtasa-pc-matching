@@ -86,6 +86,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080
 6aa200,src/Game/Vehicles/Automobile.cpp,?RemoveBonnetInPedCollision@CAutomobile@@QAEPAVCPhysical@@XZ,matching,144,90,,,,
+6ace70,src/Game/Vehicles/Automobile.cpp,?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z,nonmatching,2080,90,,,,
+6ad690,src/Game/Vehicles/Automobile.cpp,?ProcessControlInputs@CAutomobile@@UAEXE@Z,nonmatching,2144,90,,,,
 6adef0,src/Game/Vehicles/Automobile.cpp,?PopDoor@CAutomobile@@QAEXHW4eDoors@@_N@Z,matching,144,90,,,,
 6adf80,src/Game/Vehicles/Automobile.cpp,?PopPanel@CAutomobile@@QAEXHW4ePanels@@_N@Z,matching,112,90,,,,
 6adff0,src/Game/Vehicles/Automobile.cpp,?ScanForCrimes@CAutomobile@@QAEXXZ,matching,224,90,,,,

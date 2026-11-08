@@ -249,7 +249,8 @@ public:
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
-    uint8 _pad51a[0x2];  // 0x51a: not declared yet
+    UInt8 ComedyControlsState;  // 0x51a
+    uint8 m_hassleStatus;  // 0x51b
     CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
@@ -421,6 +422,9 @@ public:
     void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
                                  bool bFrontAxle);
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
+    float GetSteerAngle() const { return m_fSteerAngle; }
+    void Set2ndSteerAngle(float fAngle) { m_f2ndSteerAngle = fAngle; }
+    float Get2ndSteerAngle() const { return m_f2ndSteerAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
     void ClearGettingInFlags(uint8 nGettingIn);
