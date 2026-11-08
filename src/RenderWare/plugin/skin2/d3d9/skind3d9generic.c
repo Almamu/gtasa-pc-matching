@@ -75,6 +75,116 @@ _rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
     (_out)->y = (_m)->_21 * (_in)->x + (_m)->_22 * (_in)->y + (_m)->_23 * (_in)->z;                                \
     (_out)->z = (_m)->_31 * (_in)->x + (_m)->_32 * (_in)->y + (_m)->_33 * (_in)->z
 
+/* A weight compared by its bits: positive floats order as their bits do */
+#define WEIGHTBITS(_w) (*(const RwInt32 *)&(_w))
+
+/* 1.0f's bits */
+#define WEIGHTONEBITS 0x3f800000
+
+/* A point and a normal through a transposed bone matrix, scaled by a weight, set or added to a sum */
+#define D3D9SKINWEIGHTPOINT(_out, _op, _in, _m, _w)                                                                    \
+    (_out).x _op ((_m)->_11 * (_in)->x + (_m)->_12 * (_in)->y + (_m)->_13 * (_in)->z + (_m)->_14) * (_w);          \
+    (_out).y _op ((_m)->_21 * (_in)->x + (_m)->_22 * (_in)->y + (_m)->_23 * (_in)->z + (_m)->_24) * (_w);          \
+    (_out).z _op ((_m)->_31 * (_in)->x + (_m)->_32 * (_in)->y + (_m)->_33 * (_in)->z + (_m)->_34) * (_w)
+
+#define D3D9SKINWEIGHTNORMAL(_out, _op, _in, _m, _w)                                                                   \
+    (_out).x _op ((_m)->_11 * (_in)->x + (_m)->_12 * (_in)->y + (_m)->_13 * (_in)->z) * (_w);                      \
+    (_out).y _op ((_m)->_21 * (_in)->x + (_m)->_22 * (_in)->y + (_m)->_23 * (_in)->z) * (_w);                      \
+    (_out).z _op ((_m)->_31 * (_in)->x + (_m)->_32 * (_in)->y + (_m)->_33 * (_in)->z) * (_w)
+
+#ifdef NONMATCHING
+/* Not matching, as the other generic blends: the 9044 compiler adds each coordinate's products in another order and
+   loads the other operand of some of them first, which cl 13 can't be made to. The flow is the original's: a vertex
+   whose first weight is 1 goes through its first bone alone, and the third and fourth bones only count when their
+   weights are over 0 */
+void
+_rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
+                              const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
+                              const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
+                              RwUInt32 stride)
+{
+    RwInt32 i;
+
+    for (i = 0; i < numVertices; i++)
+    {
+        const RwUInt32 matrixIndices = matrixIndexMap[i];
+        const D3DMATRIX *matrix = &matrixArray[matrixIndices & 0xff];
+
+        if (WEIGHTBITS(matrixWeightsMap->w0) >= WEIGHTONEBITS)
+        {
+            D3D9SKINBLENDPOINT((RwV3d *)vertices, originalVertices, matrix);
+            vertices += stride;
+            originalVertices++;
+
+            if (normals)
+            {
+                D3D9SKINBLENDNORMAL((RwV3d *)normals, originalNormals, matrix);
+                normals += stride;
+                originalNormals++;
+            }
+        }
+        else
+        {
+            RwV3d vertex;
+            RwV3d normal;
+
+            D3D9SKINWEIGHTPOINT(vertex, =, originalVertices, matrix, matrixWeightsMap->w0);
+
+            if (normals)
+            {
+                D3D9SKINWEIGHTNORMAL(normal, =, originalNormals, matrix, matrixWeightsMap->w0);
+            }
+
+            matrix = &matrixArray[(matrixIndices >> 8) & 0xff];
+
+            D3D9SKINWEIGHTPOINT(vertex, +=, originalVertices, matrix, matrixWeightsMap->w1);
+
+            if (normals)
+            {
+                D3D9SKINWEIGHTNORMAL(normal, +=, originalNormals, matrix, matrixWeightsMap->w1);
+            }
+
+            if (WEIGHTBITS(matrixWeightsMap->w2) > 0)
+            {
+                matrix = &matrixArray[(matrixIndices >> 16) & 0xff];
+
+                D3D9SKINWEIGHTPOINT(vertex, +=, originalVertices, matrix, matrixWeightsMap->w2);
+
+                if (normals)
+                {
+                    D3D9SKINWEIGHTNORMAL(normal, +=, originalNormals, matrix, matrixWeightsMap->w2);
+                }
+
+                if (WEIGHTBITS(matrixWeightsMap->w3) > 0)
+                {
+                    matrix = &matrixArray[matrixIndices >> 24];
+
+                    D3D9SKINWEIGHTPOINT(vertex, +=, originalVertices, matrix, matrixWeightsMap->w3);
+
+                    if (normals)
+                    {
+                        D3D9SKINWEIGHTNORMAL(normal, +=, originalNormals, matrix, matrixWeightsMap->w3);
+                    }
+                }
+            }
+
+            *(RwV3d *)vertices = vertex;
+            vertices += stride;
+            originalVertices++;
+
+            if (normals)
+            {
+                *(RwV3d *)normals = normal;
+                normals += stride;
+                originalNormals++;
+            }
+        }
+
+        matrixWeightsMap++;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9generic.obj (48 build 9044) has the game's bytes, which add each coordinate's
    products in another order and load the other operand of some of them first; cl 13 orders the terms of a float sum
@@ -126,6 +236,84 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
             originalNormals++;
         }
     } while (--numVertices);
+}
+#endif
+
+#ifdef NONMATCHING
+/* Not matching, as the other generic blends: the 9044 compiler's order of a float sum's terms, which cl 13 can't be
+   made to follow. The flow is the original's: a vertex whose first weight is 1 goes through its first bone alone */
+void
+_rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
+                                      const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
+                                      const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
+                                      RwUInt32 stride)
+{
+    RwInt32 i;
+
+    /* A do/while behind a test: cl 13 unrolls the for loop four times */
+    if (numVertices > 0)
+    {
+        i = 0;
+        do
+        {
+            const RwUInt32 matrixIndices = matrixIndexMap[i];
+            const D3DMATRIX *matrix0 = &matrixArray[matrixIndices & 0xff];
+            const D3DMATRIX *matrix1 = &matrixArray[(matrixIndices >> 8) & 0xff];
+
+            if (WEIGHTBITS(matrixWeightsMap->w0) >= WEIGHTONEBITS)
+            {
+                D3D9SKINBLENDPOINT((RwV3d *)vertices, originalVertices, matrix0);
+                vertices += stride;
+                originalVertices++;
+
+                if (normals)
+                {
+                    D3D9SKINBLENDNORMAL((RwV3d *)normals, originalNormals, matrix0);
+                    normals += stride;
+                    originalNormals++;
+                }
+            }
+            else
+            {
+                RwV3d vertex;
+                RwV3d normal;
+
+                D3D9SKINWEIGHTPOINT(vertex, =, originalVertices, matrix0, matrixWeightsMap->w0);
+
+                if (normals)
+                {
+                    D3D9SKINWEIGHTNORMAL(normal, =, originalNormals, matrix0, matrixWeightsMap->w0);
+                }
+
+                ((RwV3d *)vertices)->x =
+                    (matrix1->_11 * originalVertices->x + matrix1->_12 * originalVertices->y +
+                     matrix1->_13 * originalVertices->z + matrix1->_14) * matrixWeightsMap->w1 + vertex.x;
+                ((RwV3d *)vertices)->y =
+                    (matrix1->_21 * originalVertices->x + matrix1->_22 * originalVertices->y +
+                     matrix1->_23 * originalVertices->z + matrix1->_24) * matrixWeightsMap->w1 + vertex.y;
+                ((RwV3d *)vertices)->z =
+                    (matrix1->_31 * originalVertices->x + matrix1->_32 * originalVertices->y +
+                     matrix1->_33 * originalVertices->z + matrix1->_34) * matrixWeightsMap->w1 + vertex.z;
+                vertices += stride;
+                originalVertices++;
+
+                if (normals)
+                {
+                    ((RwV3d *)normals)->x = (matrix1->_11 * originalNormals->x + matrix1->_12 * originalNormals->y +
+                                             matrix1->_13 * originalNormals->z) * matrixWeightsMap->w1 + normal.x;
+                    ((RwV3d *)normals)->y = (matrix1->_21 * originalNormals->x + matrix1->_22 * originalNormals->y +
+                                             matrix1->_23 * originalNormals->z) * matrixWeightsMap->w1 + normal.y;
+                    ((RwV3d *)normals)->z = (matrix1->_31 * originalNormals->x + matrix1->_32 * originalNormals->y +
+                                             matrix1->_33 * originalNormals->z) * matrixWeightsMap->w1 + normal.z;
+                    normals += stride;
+                    originalNormals++;
+                }
+            }
+
+            matrixWeightsMap++;
+        }
+        while (++i < numVertices);
+    }
 }
 #endif
 
