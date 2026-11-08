@@ -268,7 +268,8 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 }
 
 // stand-ins for ProcessCommands1700To1799's uses, while that's in asm: its new instantiates the vtable's members, and
-// it calls these two inlines
+// it calls these two inlines. The constructor also brings CEntitySeekPosCalculatorRadiusAngleOffset's default
+// constructor and destructor out of line, as the original's copies at 492f20 and 492f60 are
 template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexSeekEntity(
     CEntity *, const int, const int, const float, const float, const float, const bool8, const bool8);
 template CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::~CTaskComplexSeekEntity();
@@ -283,6 +284,195 @@ template CTask *CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset
 template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveState(const int);
 template void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetEntitySeekPosCalculator(
     const CEntitySeekPosCalculatorRadiusAngleOffset &);
+
+#ifdef NONMATCHING
+// the original pads the loop with the 3-byte lea esp, [esp] (8d 24 24) where cl writes the 4-byte form (8d 64 24 00),
+// one of the copy protection's rewrites, so every later byte is one off. The rest is the same
+int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
+{
+    UInt32 Index = 0;
+
+    // the slot search has no found test: a full array writes past its end
+    while ((ScriptEffectSystemArray[Index].bUsed) && (Index < 32))
+    {
+        Index++;
+    }
+
+    ScriptEffectSystemArray[Index].bUsed = TRUE;
+    ScriptEffectSystemArray[Index].pFXSystem = pNewFXSystem;
+
+    return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_EFFECT_SYSTEM);
+}
+#endif
+
+void CTheScripts::RemoveScriptEffectSystem(int32 ScriptEffectSystemIndex)
+{
+    int32 ActualIndex;
+
+    ActualIndex = GetActualScriptThingIndex(ScriptEffectSystemIndex, SCRIPT_THING_EFFECT_SYSTEM);
+
+    if (ActualIndex != -1)
+    {
+        ScriptEffectSystemArray[ActualIndex].bUsed = FALSE;
+        ScriptEffectSystemArray[ActualIndex].pFXSystem = NULL;
+    }
+}
+
+#ifdef NONMATCHING
+// the original encodes cmp al, bl as 38 d8 where cl writes 3a c3, one of the copy protection's rewrites. The rest
+// is the same
+int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
+                                        float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
+                                        float NewSourceRadius)
+{
+    UInt32 Index = 0;
+
+    // as in AddScriptEffectSystem, no found test: a full array writes past its end
+    while ((ScriptSearchLightArray[Index].bUsed) && (Index < 8))
+    {
+        Index++;
+    }
+
+    ScriptSearchLightArray[Index].bUsed = TRUE;
+    ScriptSearchLightArray[Index].bClipIfColliding = FALSE;
+    ScriptSearchLightArray[Index].bRenderGroundLight = TRUE;
+    ScriptSearchLightArray[Index].SearchLightState = 0x80 | SEARCHLIGHT_STATIONARY;
+    ScriptSearchLightArray[Index].SearchLightSource.Set(NewSourceX, NewSourceY, NewSourceZ);
+    ScriptSearchLightArray[Index].SearchLightPointAt.Set(NewPointAtX, NewPointAtY, NewPointAtZ);
+    ScriptSearchLightArray[Index].Radius = NewRadius;
+    ScriptSearchLightArray[Index].SourceRadius = NewSourceRadius;
+    ScriptSearchLightArray[Index].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
+    ScriptSearchLightArray[Index].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
+    ScriptSearchLightArray[Index].MoveSpeed = 0.0f;
+
+    if (ScriptSearchLightArray[Index].pSearchLightTargetEntity)
+    {
+        ScriptSearchLightArray[Index].pSearchLightTargetEntity->CleanUpOldReference(
+            &ScriptSearchLightArray[Index].pSearchLightTargetEntity);
+    }
+    ScriptSearchLightArray[Index].pSearchLightTargetEntity = NULL;
+
+    if (ScriptSearchLightArray[Index].pSearchLightSourceEntity)
+    {
+        ScriptSearchLightArray[Index].pSearchLightSourceEntity->CleanUpOldReference(
+            &ScriptSearchLightArray[Index].pSearchLightSourceEntity);
+    }
+    ScriptSearchLightArray[Index].pSearchLightSourceEntity = pSourceEntity;
+    if (pSourceEntity)
+    {
+        pSourceEntity->RegisterReference(&ScriptSearchLightArray[Index].pSearchLightSourceEntity);
+    }
+
+    if (ScriptSearchLightArray[Index].pSearchLightBase)
+    {
+        ScriptSearchLightArray[Index].pSearchLightBase->CleanUpOldReference(
+            (CEntity **)&ScriptSearchLightArray[Index].pSearchLightBase);
+    }
+    ScriptSearchLightArray[Index].pSearchLightBase = NULL;
+    if (ScriptSearchLightArray[Index].pSearchLightHousing)
+    {
+        ScriptSearchLightArray[Index].pSearchLightHousing->CleanUpOldReference(
+            (CEntity **)&ScriptSearchLightArray[Index].pSearchLightHousing);
+    }
+    ScriptSearchLightArray[Index].pSearchLightHousing = NULL;
+    if (ScriptSearchLightArray[Index].pSearchLightBulb)
+    {
+        ScriptSearchLightArray[Index].pSearchLightBulb->CleanUpOldReference(
+            (CEntity **)&ScriptSearchLightArray[Index].pSearchLightBulb);
+    }
+    ScriptSearchLightArray[Index].pSearchLightBulb = NULL;
+
+    NumberOfScriptSearchLights++;
+
+    return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_SEARCHLIGHT);
+}
+#endif
+
+void CTheScripts::RemoveScriptSearchLight(int32 ScriptSearchLightIndex)
+{
+    int32 ActualIndex;
+
+    ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
+
+    if (ActualIndex != -1)
+    {
+        ScriptSearchLightArray[ActualIndex].bUsed = FALSE;
+        ScriptSearchLightArray[ActualIndex].bClipIfColliding = FALSE;
+        ScriptSearchLightArray[ActualIndex].bRenderGroundLight = TRUE;
+        ScriptSearchLightArray[ActualIndex].SearchLightState = 0;
+        ScriptSearchLightArray[ActualIndex].SearchLightSource.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[ActualIndex].SearchLightPointAt.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[ActualIndex].Radius = 0.0f;
+        ScriptSearchLightArray[ActualIndex].SourceRadius = 0.0f;
+        ScriptSearchLightArray[ActualIndex].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[ActualIndex].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[ActualIndex].MoveSpeed = 0.0f;
+
+        if (ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity)
+        {
+            ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity->CleanUpOldReference(
+                &ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity);
+        }
+        ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity = NULL;
+        if (ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity)
+        {
+            ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity->CleanUpOldReference(
+                &ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity);
+        }
+        ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity = NULL;
+        if (ScriptSearchLightArray[ActualIndex].pSearchLightBase)
+        {
+            ScriptSearchLightArray[ActualIndex].pSearchLightBase->CleanUpOldReference(
+                (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightBase);
+        }
+        ScriptSearchLightArray[ActualIndex].pSearchLightBase = NULL;
+        if (ScriptSearchLightArray[ActualIndex].pSearchLightHousing)
+        {
+            ScriptSearchLightArray[ActualIndex].pSearchLightHousing->CleanUpOldReference(
+                (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightHousing);
+        }
+        ScriptSearchLightArray[ActualIndex].pSearchLightHousing = NULL;
+        if (ScriptSearchLightArray[ActualIndex].pSearchLightBulb)
+        {
+            ScriptSearchLightArray[ActualIndex].pSearchLightBulb->CleanUpOldReference(
+                (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightBulb);
+        }
+        ScriptSearchLightArray[ActualIndex].pSearchLightBulb = NULL;
+
+        NumberOfScriptSearchLights--;
+    }
+}
+
+Bool8 CTheScripts::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearchlightIndex)
+{
+    CVector ForwardEllipseUnitVector, SideEllipseUnitVector, vecCentreOfEllipseToPoint;
+    float fLengthOfForwardVector, fLengthOfSideVector;
+    float ComponentOfVectorAlongForward, ComponentOfVectorAlongSide;
+
+    Bool8 ReturnValue = FALSE;
+
+    ForwardEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseForward;
+    SideEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseSide;
+
+    fLengthOfForwardVector = ForwardEllipseUnitVector.NormaliseAndMag();
+    fLengthOfSideVector = SideEllipseUnitVector.NormaliseAndMag();
+
+    vecCentreOfEllipseToPoint = Position - ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseCentre;
+    ComponentOfVectorAlongForward = DotProduct(vecCentreOfEllipseToPoint, ForwardEllipseUnitVector);
+    ComponentOfVectorAlongSide = DotProduct(vecCentreOfEllipseToPoint, SideEllipseUnitVector);
+
+    ComponentOfVectorAlongForward /= fLengthOfForwardVector;
+    ComponentOfVectorAlongSide /= fLengthOfSideVector;
+
+    if (ComponentOfVectorAlongForward * ComponentOfVectorAlongForward +
+            ComponentOfVectorAlongSide * ComponentOfVectorAlongSide <=
+        1.0f)
+    {
+        ReturnValue = TRUE;
+    }
+
+    return ReturnValue;
+}
 
 #ifdef NONMATCHING
 // the original loads x, y and z of the position before storing them, and encodes [esp] without a displacement
@@ -333,6 +523,156 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
     return FALSE;
 }
 #endif
+
+#ifdef NONMATCHING
+// the original stores SearchLightPoint2.y two instructions earlier, ahead of the faddp and fxch of the second distance;
+// the rest is the same. Setting the points before working out the distances is further off
+void CTheScripts::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
+                                                  float Y2, float Z2, float Speed)
+{
+    int32 ActualIndex;
+    script_searchlight_struct *pSearchLight;
+    float XDiff, YDiff, DistanceToPoint1Sqr, DistanceToPoint2Sqr;
+
+    ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
+
+    if (ActualIndex >= 0)
+    {
+        pSearchLight = &ScriptSearchLightArray[ActualIndex];
+
+        XDiff = pSearchLight->SearchLightPointAt.x - X1;
+        YDiff = pSearchLight->SearchLightPointAt.y - Y1;
+        DistanceToPoint1Sqr = XDiff * XDiff + YDiff * YDiff;
+
+        XDiff = pSearchLight->SearchLightPointAt.x - X2;
+        YDiff = pSearchLight->SearchLightPointAt.y - Y2;
+        DistanceToPoint2Sqr = XDiff * XDiff + YDiff * YDiff;
+
+        pSearchLight->SearchLightPoint1.Set(X1, Y1, Z1);
+        pSearchLight->SearchLightPoint2.Set(X2, Y2, Z2);
+
+        if (DistanceToPoint1Sqr <= DistanceToPoint2Sqr)
+        {
+            pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
+        }
+        else
+        {
+            pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
+        }
+
+        pSearchLight->MoveSpeed = Speed;
+
+        if (pSearchLight->pSearchLightTargetEntity)
+        {
+            pSearchLight->pSearchLightTargetEntity->CleanUpOldReference(&pSearchLight->pSearchLightTargetEntity);
+        }
+        pSearchLight->pSearchLightTargetEntity = NULL;
+    }
+}
+#endif
+
+void CTheScripts::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
+                                          float Speed)
+{
+    int32 ActualIndex;
+    script_searchlight_struct *pSearchLight;
+
+    ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
+
+    if (ActualIndex >= 0)
+    {
+        pSearchLight = &ScriptSearchLightArray[ActualIndex];
+
+        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY;
+        pSearchLight->SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
+        pSearchLight->SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
+        pSearchLight->MoveSpeed = Speed;
+
+        if (pSearchLight->pSearchLightTargetEntity)
+        {
+            pSearchLight->pSearchLightTargetEntity->CleanUpOldReference(&pSearchLight->pSearchLightTargetEntity);
+        }
+        pSearchLight->pSearchLightTargetEntity = pNewSearchLightTargetEntity;
+        pNewSearchLightTargetEntity->RegisterReference(&pSearchLight->pSearchLightTargetEntity);
+    }
+}
+
+void CTheScripts::MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed)
+{
+    int32 ActualIndex;
+    script_searchlight_struct *pSearchLight;
+
+    ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
+
+    if (ActualIndex >= 0)
+    {
+        pSearchLight = &ScriptSearchLightArray[ActualIndex];
+
+        pSearchLight->SearchLightPoint1.Set(X1, Y1, Z1);
+        pSearchLight->SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
+        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP;
+        pSearchLight->MoveSpeed = Speed;
+
+        if (pSearchLight->pSearchLightTargetEntity)
+        {
+            pSearchLight->pSearchLightTargetEntity->CleanUpOldReference(&pSearchLight->pSearchLightTargetEntity);
+        }
+        pSearchLight->pSearchLightTargetEntity = NULL;
+    }
+}
+
+void CTheScripts::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject *pBaseObject,
+                                                       CObject *pHousingObject, CObject *pBulbObject, float OffsetX,
+                                                       float OffsetY, float OffsetZ)
+{
+    int32 ActualIndex;
+    script_searchlight_struct *pSearchLight;
+
+    ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
+
+    if (ActualIndex >= 0)
+    {
+        pSearchLight = &ScriptSearchLightArray[ActualIndex];
+
+        pSearchLight->SearchLightSource.Set(OffsetX, OffsetY, OffsetZ);
+
+        if (pSearchLight->pSearchLightSourceEntity)
+        {
+            pSearchLight->pSearchLightSourceEntity->CleanUpOldReference(&pSearchLight->pSearchLightSourceEntity);
+        }
+        pSearchLight->pSearchLightSourceEntity = NULL;
+
+        if (pSearchLight->pSearchLightBase)
+        {
+            pSearchLight->pSearchLightBase->CleanUpOldReference((CEntity **)&pSearchLight->pSearchLightBase);
+        }
+        pSearchLight->pSearchLightBase = pBaseObject;
+        if (pBaseObject)
+        {
+            pBaseObject->RegisterReference((CEntity **)&pSearchLight->pSearchLightBase);
+        }
+
+        if (pSearchLight->pSearchLightHousing)
+        {
+            pSearchLight->pSearchLightHousing->CleanUpOldReference((CEntity **)&pSearchLight->pSearchLightHousing);
+        }
+        pSearchLight->pSearchLightHousing = pHousingObject;
+        if (pHousingObject)
+        {
+            pHousingObject->RegisterReference((CEntity **)&pSearchLight->pSearchLightHousing);
+        }
+
+        if (pSearchLight->pSearchLightBulb)
+        {
+            pSearchLight->pSearchLightBulb->CleanUpOldReference((CEntity **)&pSearchLight->pSearchLightBulb);
+        }
+        pSearchLight->pSearchLightBulb = pBulbObject;
+        if (pBulbObject)
+        {
+            pBulbObject->RegisterReference((CEntity **)&pSearchLight->pSearchLightBulb);
+        }
+    }
+}
 
 void CTheScripts::ProcessAllSearchLights()
 {
