@@ -4680,3 +4680,123 @@ void CCarCtrl::ReconsiderRoute(CVehicle *pVeh)
         break;
     }
 }
+
+bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,
+                                       CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
+                                       bool bGoingDownOneWayStreet)
+{
+    Int16 Num;
+
+    if (!ThePaths.IsRegionLoaded(CandidateNode))
+        return false;
+
+    if (VeryOldNode == CandidateNode)
+        return false;
+
+    CPathNode *pOldNode;
+    CPathNode *pCandidateNode;
+
+    pOldNode = ThePaths.FindNodePointer(OldNode);
+    pCandidateNode = ThePaths.FindNodePointer(CandidateNode);
+    if (pOldNode->WaterNode != pCandidateNode->WaterNode)
+    {
+        if (pVehicle->GetModelIndex() != 539)  // MI_VORTEX, the hovercraft, crosses between land and water
+            return false;
+    }
+
+    switch (pCandidateNode->SpecialFunction)
+    {
+    case CPathNode::SPECIAL_PARKING_PARALLEL:
+        if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+            return false;
+        if (pVehicle->pDriver && pVehicle->pDriver->GetCharCreatedBy() == MISSION_CHAR)
+            return false;
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_inList == CARRATING_BIG)
+            return false;
+
+        if (!bGoingAgainstTraffic)
+        {
+            if (CrossProduct(pCandidateNode->GetCoors() - pOldNode->GetCoors(),
+                             pCandidateNode->GetCoors() - pVehicle->GetPosition())
+                    .z < 0.0f)
+                return false;
+        }
+
+        if (pVehicle->IsLawEnforcementVehicle())
+            return false;
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_inList == CARRATING_BIG)
+            return false;
+        if (pVehicle->pDriver && pVehicle->pDriver->GetPedType() == PEDTYPE_CRIMINAL)
+            return false;
+
+        if (IsAnyoneParking())
+            return false;
+
+        CWorld::FindObjectsKindaColliding(pCandidateNode->GetCoors(), 5.0f, true, &Num, 2, NULL, false, true, false,
+                                          false, false);
+        if (Num)
+            return false;
+        return true;
+
+    case CPathNode::SPECIAL_PARKING_PERPENDICULAR:
+        if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+            return false;
+        if (pVehicle->pDriver && pVehicle->pDriver->GetCharCreatedBy() == MISSION_CHAR)
+            return false;
+
+        if (!bGoingAgainstTraffic)
+        {
+            if (DotProduct(pVehicle->GetRight(), pCandidateNode->GetCoors() - pVehicle->GetPosition()) < 0.0f)
+                return false;
+        }
+
+        if (pVehicle->IsLawEnforcementVehicle())
+            return false;
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_inList == CARRATING_BIG)
+            return false;
+        if (pVehicle->pDriver && pVehicle->pDriver->GetPedType() == PEDTYPE_CRIMINAL)
+            return false;
+
+        if (IsAnyoneParking())
+            return false;
+
+        CWorld::FindObjectsKindaColliding(pCandidateNode->GetCoors(), 5.0f, true, &Num, 2, NULL, false, true, false,
+                                          false, false);
+        if (Num)
+            return false;
+        return true;
+
+    case CPathNode::SPECIAL_DRIVE_THROUGH:
+    case CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW:
+        if (bGoingAgainstTraffic)
+            return false;
+        if (CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().z > 1.5f ||
+            CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x > 2.0f ||
+            CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().y > 4.0f)
+        {
+            return false;
+        }
+        break;
+
+    case CPathNode::SPECIAL_DELIVERIES:
+    case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
+        if (bGoingAgainstTraffic)
+            return false;
+        if (CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().z < 2.0f)
+            return false;
+        break;
+    }
+
+    if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
+        pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE && pCandidateNode->DontWanderHere &&
+        !pOldNode->DontWanderHere)
+    {
+        return false;
+    }
+
+    if (pCandidateNode->OnDeadEnd && !pOldNode->OnDeadEnd)
+        return false;
+    if (pCandidateNode->SwitchedOff && !pOldNode->SwitchedOff)
+        return false;
+    return !bGoingAgainstTraffic;
+}

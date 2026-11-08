@@ -13,6 +13,7 @@
 
 // A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
 #define CARRATING_NORMAL 0
+#define CARRATING_BIG 5
 #define CARRATING_COPS 13
 #define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
 #define CARRATING_GANG10 23
@@ -57,6 +58,9 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static bool IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,
+                                        CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
+                                        bool bGoingDownOneWayStreet);
     static void ReconsiderRoute(CVehicle *pVeh);
     static float FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle);
     static void ScanForPedDanger(CVehicle *pVehicle);

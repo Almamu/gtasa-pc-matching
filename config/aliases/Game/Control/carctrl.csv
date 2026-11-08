@@ -18,6 +18,7 @@ name,label
 ?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42b470
 ?FindMaximumSpeedForThisCarInTraffic@CCarCtrl@@SAMPAVCVehicle@@@Z,sub_434400
 ?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,sub_42bd20
+?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb
 ?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
 ?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -38,9 +39,11 @@ name,label
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
+?GetRight@CPlaceable@@QBE?AVCVector@@XZ,_ZNK10CPlaceable8GetRightEv
 ?GiveObjectToPedToHold@CPed@@QAEPAVCEntity@@HE@Z,_ZN4CPed21GiveObjectToPedToHoldEih
 ?HasCollisionLoaded@CColStore@@SA_NABVCVector@@H@Z,_ZN9CColStore18HasCollisionLoadedERK7CVectori
 ?IncrementAngerAtPlayer@CPedIntelligence@@QAEXH@Z,sub_421050
+?IsAnyoneParking@CCarCtrl@@SA_NXZ,sub_42c250
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
