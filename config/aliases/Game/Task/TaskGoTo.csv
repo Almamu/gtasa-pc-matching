@@ -129,6 +129,7 @@ name,label
 ?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 ?ComputeEntitySeekPos@CEntitySeekPosCalculatorFixedPos@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,sub_694830
 ?ComputeRoute@CPathFind@@QAEXEABVCVector@@0ABVCNodeAddress@@AAVCNodeRoute@@@Z,sub_452760
+?ControlDuckMove@CTaskSimpleDuck@@QAE_NVCVector2D@@@Z,_ZN15CTaskSimpleDuck15ControlDuckMoveE9CVector2D
 ?ControlGun@CTaskSimpleUseGun@@QAE_NPAVCPed@@PAVCEntity@@C@Z,sub_61e040
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
 ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,CTask_87004C__m28
@@ -190,6 +191,7 @@ name,label
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
 ?From@CPatrolRoute@@QAEXABV1@@Z,_ZN12CPatrolRoute4FromERKS_
 ?From@CPointRoute@@QAEXABV1@@Z,sub_63a040
+?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
 ?GetClosestPedInRange@CPedScanner@@QBEPAVCPed@@XZ,_ZNK11CPedScanner20GetClosestPedInRangeEv
 ?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
 ?GetCoors@CPathNode@@QBEXAAVCVector@@@Z,sub_667310
@@ -260,11 +262,13 @@ name,label
 ?Reverse@CPatrolRoute@@QAEXXZ,sub_66d550
 ?Reverse@CPointRoute@@QAEXXZ,sub_667720
 ?ScanForBlockedNodes@CTaskComplexWander@@AAEXPAVCPed@@@Z,sub_674560
+?ScanForEventsNow@CEventScanner@@QAEXABVCPed@@H@Z,sub_6053d0
 ?ScanForStuff@CTaskComplexWanderGang@@UAEXPAVCPed@@@Z,CTask_8700D4__m30
 ?ScanForStuff@CTaskComplexWanderProstitute@@UAEXPAVCPed@@@Z,CTask_870148__m30
 ?SetMoveRatio@CTaskSimpleGoToPointFine@@QAEXM@Z,dummy_65F3A0
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetPosition@CPlaceable@@QAEXABVCVector@@@Z,CPlaceable__SetPositionVector
+?SetRealMoveAnim@CPlayerPed@@QAEXXZ,_ZN10CPlayerPed15SetRealMoveAnimEv
 ?SetTarget@CTaskComplexGoToPointAndStandStill@@QAEXABVCVector@@MM_N@Z,sub_46fe60
 ?SetTarget@CTaskSimpleGoTo@@QAEXABVCVector@@M_N@Z,sub_645700
 ?SetTaskDuckSecondary@CPedIntelligence@@QAEXG@Z,_ZN16CPedIntelligence20SetTaskDuckSecondaryEt
@@ -285,6 +289,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_fBlockedNodeDistance@CTaskComplexWander@@2MB,unk_86fcbc
 ?ms_fChatRange@CTaskComplexWanderStandard@@2MB,unk_86fcd4
 ?ms_fCrimeDetectionRange@CTaskComplexWanderCop@@2MB,unk_86fcec
@@ -338,6 +343,7 @@ __real@3f34fdf4,unk_863c1c
 __real@3f400000,unk_858f34
 __real@3f6c49ba,unk_86cd98
 __real@3f800000,fOne
+__real@3f8ccccd,unk_858f14
 __real@3fc00000,unk_858ce8
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c

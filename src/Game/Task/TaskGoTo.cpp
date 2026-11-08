@@ -10,6 +10,7 @@
 #include "TaskGangs.h"
 #include "TaskManager.h"
 #include "TaskPolice.h"
+#include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -162,6 +163,132 @@ bool CTaskSimpleGoToPoint::MakeAbortable(CPed *pPed, const int iPriority, const 
         return true;
     }
     m_bAborting = true;
+    return false;
+}
+
+bool CTaskSimpleGoToPoint::ProcessPed(CPed *pPed)
+{
+    pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+    if (HasCircledTarget(pPed) && !m_bDontCompleteThisFrame)
+    {
+        m_bSuccessful = true;
+        QuitIK(pPed);
+        return true;
+    }
+    if (pPed->m_nPedFlags.bHasJustLeftCar)
+    {
+        pPed->GetPedIntelligence()->GetEventScanner()->ScanForEventsNow(
+            *pPed, CEventScanner::VEHICLE_POTENTIAL_COLLISION_SCAN);
+        pPed->m_nPedFlags.bHasJustLeftCar = false;
+    }
+    else if (pPed->m_nPedFlags.bHasJustSoughtCover)
+    {
+        pPed->GetPedIntelligence()->GetEventScanner()->ScanForEventsNow(
+            *pPed, CEventScanner::BUILDING_POTENTIAL_COLLISION_SCAN);
+        pPed->m_nPedFlags.bHasJustSoughtCover = false;
+    }
+    else
+    {
+        const CVector &vPedPos = pPed->GetPosition();
+        const CVector &vTarget = m_vTarget;
+        CVector vDiff;
+        CVector2D vDir;
+        vDiff.FromSubtract(vTarget, vPedPos);
+        const float dz = CMaths::Abs(vPedPos.z - vTarget.z);
+        vDir.x = vDiff.x;
+        vDir.y = vDiff.y;
+        const float fDistSqr = vDir.MagnitudeSqr();
+        vDir.Normalise();
+        if (pPed->GetPedIntelligence()->GetTaskDuck(false))
+        {
+            float fSpeed = 1.1f;
+            if (m_iMoveState == PEDMOVE_WALK)
+                fSpeed = 0.75f;
+            pPed->GetPedIntelligence()->GetTaskDuck(false)->ControlDuckMove(CVector2D(0.0f, -fSpeed));
+        }
+        else
+        {
+            pPed->SetMoveState((eMoveState)m_iMoveState);
+            if (pPed->IsPlayer())
+            {
+                if (CPad::GetPad(0)->DisablePlayerControls)
+                {
+                    ((CPlayerPed *)pPed)->SetPlayerMoveBlendRatio(NULL);
+                    ((CPlayerPed *)pPed)->SetRealMoveAnim();
+                }
+                else
+                {
+                    bool bCanSprint = true;
+                    if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+                            ->IsWeaponFlagSet(WEAPONINFO_HEAVY) ||
+                        (pPed->GetPedIntelligence()->GetTaskHold(false) &&
+                         pPed->GetPedIntelligence()->GetTaskHold(false)->GetIsAnimPlaying()))
+                        bCanSprint = false;
+                    else
+                    {
+                        CAnimBlendAssocGroup *pAssocGroup = CAnimManager::GetAnimBlendAssoc(pPed->m_motionAnimGroup);
+                        if (pPed->GetPlayerData()->m_bPlayerSprintDisabled ||
+                            g_surfaceInfos.CantSprintOn(pPed->m_LastMaterialToHaveBeenStandingOn) ||
+                            pAssocGroup->GetAnimation(ANIM_STD_RUN)->GetAnimHierarchy() ==
+                                pAssocGroup->GetAnimation(ANIM_STD_RUNFAST)->GetAnimHierarchy())
+                            bCanSprint = false;
+                    }
+                    if (bCanSprint && ((CPlayerPed *)pPed)->ControlButtonSprint(SPRINT_ON_FOOT) >= 1.0f)
+                        pPed->SetMoveState(PEDMOVE_SPRINT);
+                    else if (pPed->GetMoveState() == PEDMOVE_SPRINT)
+                        pPed->SetMoveState(PEDMOVE_RUN);
+                    if (m_bSlowSmoothlyApproachTarget)
+                        ((CPlayerPed *)pPed)->SetPlayerMoveBlendRatio(&m_vTarget);
+                    else
+                        ((CPlayerPed *)pPed)->SetPlayerMoveBlendRatio(NULL);
+                    ((CPlayerPed *)pPed)->SetRealMoveAnim();
+                }
+            }
+            else
+                pPed->SetMoveAnim();
+        }
+        const bool bInRange = fDistSqr < m_fTargetRadius * m_fTargetRadius;
+        CVector vDiffLast;
+        vDiffLast.FromSubtract(vTarget, m_vLastPedPos);
+        const bool bHasOverShotTarget = vDiff.x * vDiffLast.x + vDiff.y * vDiffLast.y < 0.0f;
+        m_vLastPedPos = vPedPos;
+        if (bInRange && !m_bDontCompleteThisFrame &&
+            (pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask || dz < 2.0f) &&
+            (!m_bMustOverShootTarget || bHasOverShotTarget))
+        {
+            m_bSuccessful = true;
+            QuitIK(pPed);
+            return true;
+        }
+        if (!m_bMustOverShootTarget)
+        {
+            CVector projDiff;
+            projDiff.FromAdd(vPedPos, pPed->m_vecMoveSpeed * CTimer::GetTimeStep());
+            projDiff.FromSubtract(vTarget, projDiff);
+            float d1 = vDiff.x * projDiff.x + vDiff.y * projDiff.y;
+            if (d1 <= 0.0f && !m_bDontCompleteThisFrame)
+            {
+                m_bSuccessful = true;
+                QuitIK(pPed);
+                return true;
+            }
+        }
+        if (m_bAborting)
+        {
+            QuitIK(pPed);
+            return true;
+        }
+        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        pPed->SetDesiredHeading(fDesiredHeading);
+    }
+    if (m_bNewTarget)
+    {
+        QuitIK(pPed);
+        m_bNewTarget = false;
+    }
+    SetUpIK(pPed);
+    m_bDontCompleteThisFrame = false;
     return false;
 }
 
