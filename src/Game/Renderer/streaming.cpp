@@ -252,7 +252,8 @@ void CStreaming::InitImageList()
     gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
 }
 
-// not recorded, but InitImageList inlines it: its inlined strcpy addresses [eax + edx] in the original and [edx + eax] here
+// a draft, outside #ifdef NONMATCHING as InitImageList inlines it: its inlined strcpy addresses [eax + edx] in the original
+// and [edx + eax] here. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::AddImageToList(const char *pImageName, bool bRegisterFiles)
 {
     for (int32 i = 0; i < 8; i++)
@@ -275,7 +276,8 @@ void CStreaming::Shutdown()
     delete ms_pExtraObjectsDir;
 }
 
-// not recorded, as only the padding differs (three nops in the original), but RemoveScript's copy comes from here
+// a draft, outside #ifdef NONMATCHING as RemoveScript's copy comes from here: only the padding differs (three nops in the
+// original). The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ReInit()
 {
     CTheScripts::StreamedScripts.ReInitialise();
@@ -1752,6 +1754,7 @@ void CStreaming::LoadScene(const CVector &posn)
 
 // a draft: only the padding differs, as the original has a jmp over three nops, which no source gives. It stays out of
 // #ifdef NONMATCHING, as LoadScene inlines it
+// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ClearFlagForAll(uint32 flag)
 {
     for (int32 i = 0; i < 26316; i++)
@@ -1951,6 +1954,7 @@ void CStreaming::RequestAllModels()
 
 #ifdef NONMATCHING
 // only the padding differs, and the original has junk after its ret, which no source gives
+// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveAllUnusedModels()
 {
     int32 i;
@@ -2782,6 +2786,7 @@ void CStreaming::LoadInitialWeapons()
 
 #ifdef NONMATCHING
 // only an encoding differs: cmp bl, dl is 38 d3 in the original, where cl writes 3a da
+// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::GetDefaultCopModel()
 {
     int32 desiredCop = gCopList[CTheZones::GetLevelPlayerIsIn()];
@@ -2942,6 +2947,7 @@ bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
 
 #ifdef NONMATCHING
 // only an encoding differs, near the end, 2 bytes
+// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
 {
     int32 level;
@@ -3231,6 +3237,7 @@ void CStreaming::ReclassifyLoadedCars()
 
 #ifdef NONMATCHING
 // only the padding differs: a 2-byte lea ebx, [ebx] in the original, which no source gives
+// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 {
     if (!CPopCycle::m_pCurrZoneInfo)
@@ -3865,6 +3872,7 @@ bool CStreaming::RemoveLoadedVehicle()
 
 #ifdef NONMATCHING
 // only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
+// The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveCarModel(Int32 modelId)
 {
     CPopulation::m_AppropriateLoadedCars.RemoveMember(modelId);
