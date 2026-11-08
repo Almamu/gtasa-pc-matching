@@ -265,6 +265,120 @@ void CEntityScanner::Clear()
     }
 }
 
+void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed &ped)
+{
+    if (!m_timer.Tick())
+        return;
+
+    Clear();
+
+    bool bIsPlayer = FindPlayerPed(-1) == &ped;
+
+    const float fRadius = ped.GetPedIntelligence()->GetSenseRange();
+    const CVector &vCentre = ped.GetPosition();
+
+    int iNoOfEntities = 0;
+    float fMinDistSqr = FLT_MAX;
+    float fDistanceSqr[MAX_NUM_ENTITIES];
+    for (int i = 0; i < MAX_NUM_ENTITIES; i++)
+    {
+        fDistanceSqr[i] = FLT_MAX;
+    }
+
+    const int iLeft = MAX((int32)CMaths::Floor((vCentre.x - fRadius) / 50.0f + 60.0f), 0);
+    const int iBottom = MAX((int32)CMaths::Floor((vCentre.y - fRadius) / 50.0f + 60.0f), 0);
+    const int iRight = MIN((int32)CMaths::Floor((vCentre.x + fRadius) / 50.0f + 60.0f), 119);
+    const int iTop = MIN((int32)CMaths::Floor((vCentre.y + fRadius) / 50.0f + 60.0f), 119);
+
+    CWorld::AdvanceCurrentScanCode();
+    ((CPed &)ped).SetScanCode(CWorld::GetCurrentScanCode());
+
+    int y;
+    for (y = iBottom; y <= iTop; y++)
+    {
+        int x;
+        for (x = iLeft; x <= iRight; x++)
+        {
+            CRepeatSector &sector = CWorld::GetRepeatSector(x, y);
+
+            CPtrListDoubleLink *pEntityPtrList = NULL;
+            switch (iScanType)
+            {
+            case VEHICLE_SCAN:
+                pEntityPtrList = &sector.GetOverlapVehiclePtrList();
+                break;
+            case PED_SCAN:
+                pEntityPtrList = &sector.GetOverlapPedPtrList();
+                break;
+            case OBJECT_SCAN:
+                pEntityPtrList = &sector.GetOverlapObjectPtrList();
+                break;
+            }
+
+            CPtrNode *pNode = pEntityPtrList->GetHeadPtr();
+            while (pNode)
+            {
+                CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
+                {
+                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+                    if (iScanType == PED_SCAN && !bIsPlayer)
+                    {
+                        if (((CPed *)pEntity)->GetPedState() == PED_DEAD)
+                            continue;
+                    }
+
+                    float fDistSqr = (pEntity->GetPosition() - vCentre).MagnitudeSqr();
+                    if (fDistSqr < fRadius * fRadius)
+                    {
+                        for (int nTestDist = 0; nTestDist < MAX_NUM_ENTITIES; nTestDist++)
+                        {
+                            if (m_entities[nTestDist] == NULL)
+                            {
+                                m_entities[nTestDist] = pEntity;
+                                fDistanceSqr[nTestDist] = fDistSqr;
+                                iNoOfEntities++;
+                                break;
+                            }
+                            else if (fDistSqr < fDistanceSqr[nTestDist])
+                            {
+                                for (int nShuffle = CMaths::Min(iNoOfEntities, MAX_NUM_ENTITIES - 1);
+                                     nShuffle > nTestDist; nShuffle--)
+                                {
+                                    m_entities[nShuffle] = m_entities[nShuffle - 1];
+                                    fDistanceSqr[nShuffle] = fDistanceSqr[nShuffle - 1];
+                                }
+
+                                m_entities[nTestDist] = pEntity;
+                                fDistanceSqr[nTestDist] = fDistSqr;
+
+                                if (iNoOfEntities < MAX_NUM_ENTITIES)
+                                    iNoOfEntities++;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for (int nReference = 0; nReference < iNoOfEntities; nReference++)
+    {
+        if (m_entities[nReference])
+            m_entities[nReference]->RegisterReference(&m_entities[nReference]);
+    }
+
+    if (m_entities[0])
+    {
+        m_pClosestEntity = m_entities[0];
+        m_pClosestEntity->RegisterReference(&m_pClosestEntity);
+    }
+}
+
 void CVehicleScanner::ScanForVehiclesInRange(const CPed &ped)
 {
     if (ped.IsAlive())
