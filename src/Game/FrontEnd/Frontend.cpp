@@ -29,6 +29,7 @@
 #include "../RwStuff/setup.h"
 #include "../SaveLoad/GenericGameStorage.h"
 #include "../SaveLoad/pcsave.h"
+#include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
@@ -716,7 +717,7 @@ void CMenuManager::Initialise()
     }
     CentreMousePointer();
     DisplayTheMouse = false;
-    m_field8 = 3;
+    BriefDisplay = 3;
     NEW_MAP_SCALE = 1100.0f;
 
     float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
@@ -785,6 +786,62 @@ void CMenuManager::PrintRadioIcons()
     if (m_PrefsRadioStation > 0 && m_PrefsRadioStation < 13)
         FrontEndSprites[m_PrefsRadioStation].Draw(StretchX(47 * m_PrefsRadioStation - 15), StretchY(290.0f),
                                                   StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
+}
+
+// the brief history's arrows blink: they're drawn while this is set (the asm's label)
+bool8 bBriefHistoryAllowedToUpdate = true;
+
+// PC only: Android's is empty. The last four briefs, newest at the top, with arrows when there are more either way
+void CMenuManager::PrintBrief()
+{
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetOrientation(FO_LEFT);
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    // 0.7f squared (0x3efae147), one ulp under 0.49f
+    CFont::SetScaleLang(StretchX(0.7f * 0.7f), StretchY(0.7f));
+    CFont::SetWrapx(StretchX(560.0f));
+    CFont::SetDropShadowPosition(1);
+    CFont::SetJustify(false);
+
+    float y = 100.0f;
+    for (Int32 i = BriefDisplay; i >= BriefDisplay - 3; i--)
+    {
+        if (CMessages::PreviousBriefs[i].pMessage)
+        {
+            CMessages::InsertNumberInString(
+                CMessages::PreviousBriefs[i].pMessage, CMessages::PreviousBriefs[i].NumberToInsert,
+                CMessages::PreviousBriefs[i].NumberToInsert2, CMessages::PreviousBriefs[i].NumberToInsert3,
+                CMessages::PreviousBriefs[i].NumberToInsert4, CMessages::PreviousBriefs[i].NumberToInsert5,
+                CMessages::PreviousBriefs[i].NumberToInsert6, gGxtString);
+            CMessages::InsertStringInString(gGxtString, CMessages::PreviousBriefs[i].pShortMessage);
+            CMessages::InsertPlayerControlKeysInString(gGxtString);
+            CFont::PrintString(StretchX(70.0f), StretchY(y), gGxtString);
+            y += 70.0f;
+        }
+    }
+    CFont::SetJustify(false);
+
+    if (m_field78)
+    {
+        static UInt32 LastFlash;
+        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 700)
+        {
+            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
+            bBriefHistoryAllowedToUpdate = !bBriefHistoryAllowedToUpdate;
+        }
+        if (bBriefHistoryAllowedToUpdate)
+        {
+            if (BriefDisplay < 19 && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
+                CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(100.0f), StretchX(55.0f), StretchY(110.0f),
+                                         StretchX(45.0f), StretchY(110.0f), StretchX(50.0f), StretchY(100.0f),
+                                         CRGBA(225, 225, 225, 255));
+            if (BriefDisplay > 3)
+                CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(348.0f), StretchX(55.0f), StretchY(338.0f),
+                                         StretchX(45.0f), StretchY(338.0f), StretchX(50.0f), StretchY(348.0f),
+                                         CRGBA(225, 225, 225, 255));
+        }
+    }
 }
 
 #ifdef NONMATCHING

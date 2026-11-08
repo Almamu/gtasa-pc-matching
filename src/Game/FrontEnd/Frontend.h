@@ -113,7 +113,7 @@ public:
     bool8 m_field0;  // 0x00: the stats' scroll direction (ProcessMenuOptions)
     uint8 _pad01[0x04 - 0x01];  // 0x01: not declared yet
     float m_field4;  // 0x04: the stats' scroll speed: 150, 20 faster, 0 stopped
-    uint8 m_field8;  // 0x08: Initialise sets it to 3, as Android's sets BriefDisplay
+    uint8 BriefDisplay;  // 0x08: Android's name: PrintBrief and AdditionalOptionInput use it as Android's does
     uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
     bool8 m_PrefsUseVibration;  // 0x20
     int8 m_field21;  // 0x21: saved with the settings
