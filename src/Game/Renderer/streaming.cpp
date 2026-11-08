@@ -2184,7 +2184,9 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
 }
 
 #ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
+// only stack slots differ: the original keeps dirX and then nEnd in [esp + 0x18], nTop and nRight in [esp + 0x1c] and the
+// loop's saved i in [esp + 0x10], where cl rotates the three. Declaration order and splitting the locals don't move them.
+// PC calls sub_40d2f0 before the last loop of the y branch, which Android doesn't
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 {
     float dirY, dirX;
@@ -2197,9 +2199,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     if (ms_memoryUsed < memory)
         return;
 
-    const CVector &cameraPosn = TheCamera.GetPosition();
-    posnSectorX = CMaths::Floor(cameraPosn.x / 50.0f + 60.0f);
-    posnSectorY = CMaths::Floor(cameraPosn.y / 50.0f + 60.0f);
+    posnSectorX = CMaths::Floor(TheCamera.GetPosition().x / 50.0f + 60.0f);
+    posnSectorY = CMaths::Floor(TheCamera.GetPosition().y / 50.0f + 60.0f);
 
     dirX = TheCamera.m_cameraMatrix.GetForward().x;
     dirY = TheCamera.m_cameraMatrix.GetForward().y;
@@ -2346,6 +2347,9 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
             }
         }
 
+        if (sub_40d2f0(memory))
+            return;
+
         for (j = nStart; j != nEnd; j -= direction)
         {
             for (i = nLeft; i <= nRight; i++)
@@ -2362,8 +2366,11 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         }
     }
 
-    while (ms_memoryUsed >= memory && RemoveLeastUsedModel(0))
-        ;
+    while (ms_memoryUsed >= memory)
+    {
+        if (!RemoveLeastUsedModel(0))
+            break;
+    }
 }
 #endif
 
