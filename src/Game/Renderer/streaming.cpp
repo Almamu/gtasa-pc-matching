@@ -2999,19 +2999,18 @@ Int32 timeBeforeNextLoad;
 Int32 timeBeforeNextGangLoad;
 Int32 CurrentGangMemberToLoad;
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamZoneModels(const CVector &posn)
 {
-    int32 IndexToBeRemoved, index, i, index2;
+    int32 index, i, index2;
+    CZoneInfo *pZoneInfo = CPopCycle::m_pCurrZoneInfo;
 
-    if (!CPopCycle::m_pCurrZoneInfo)
+    if (!pZoneInfo)
         return;
 
     if (CCheat::IsPopulationCheatActive())
         return;
 
-    if (ms_currentZoneType != CPopCycle::m_pCurrZoneInfo->ZonePopulationType)
+    if (pZoneInfo->ZonePopulationType != ms_currentZoneType)
     {
         int32 pedsLoaded = ms_numPedsLoaded;
 
@@ -3049,18 +3048,14 @@ void CStreaming::StreamZoneModels(const CVector &posn)
 
     if (timeBeforeNextLoad < 0)
     {
-        IndexToBeRemoved = -1;
         for (i = 0; i < 8; i++)
         {
             index = ms_pedsLoaded[i];
             if (index == -1 || CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
-            {
-                IndexToBeRemoved = i;
                 break;
-            }
         }
 
-        if (IndexToBeRemoved != -1)
+        if (i != 8)
         {
             index2 = CPopCycle::PickPedMIToStreamInForCurrentZone();
             if (index2 != index && index2 >= 0)
@@ -3071,7 +3066,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
                 {
                     SetModelIsDeletable(index);
                     SetModelTxdIsDeletable(index);
-                    ms_pedsLoaded[IndexToBeRemoved] = -1;
+                    ms_pedsLoaded[i] = -1;
                 }
                 else
                 {
@@ -3093,7 +3088,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     {
         timeBeforeNextGangLoad = 550;
         Int32 OldGangMemberToLoad = CurrentGangMemberToLoad;
-        CurrentGangMemberToLoad = (OldGangMemberToLoad + 1) % 21;
+        CurrentGangMemberToLoad = (CurrentGangMemberToLoad + 1) % 21;
 
         // ped groups 18 to 27: the gangs (unnamed)
         for (i = 0; i < 10; i++)
@@ -3125,7 +3120,6 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     else
         timeBeforeNextGangLoad--;
 }
-#endif
 
 #ifdef NONMATCHING
 // Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
