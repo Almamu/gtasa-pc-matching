@@ -819,6 +819,7 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
 // LoopYTile in ebx, where cl keeps LoopXTile in ebx and LoopYTile in the argument slot (0x1103 bytes against 0x1150).
 // DiCo worked out before the `if`, and LoopXTile/LoopYTile (or every local) declared once per branch or at the top,
 // didn't help. GetSector's first call stays a call to its out-of-line copy (407260) on both sides
+//
 // Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way.
@@ -3655,6 +3656,7 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
 // CurrentYTile and the loop's Y tile in memory and NextYTile in ebp, and tests the first column's loop condition again
 // after the `if` (cmp eax, ebp; jg), where cl keeps CurrentYTile in ebp and drops that test (0x136b bytes against
 // 0x13e0)
+//
 // The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
 // nearest one, and colPoint and refEntityPtr are that hit's.
 bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
