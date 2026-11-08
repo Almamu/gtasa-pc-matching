@@ -58,6 +58,21 @@ public:
     static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
 };
 
+// Android's is in TaskGoTo.h, and only this much is needed here: declared there (with PedGroup.h's additions for
+// this file), it changes how cl compiles CEventHandler::ComputePotentialPedCollideResponse (4c2610)
+class CTaskComplexWanderCriminal : public CTaskComplex
+{
+    uint8 _pad0c[0x2c];
+public:
+    CTaskComplexWanderCriminal(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
+    virtual ~CTaskComplexWanderCriminal();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 // Android's is in TaskBasic.h, and only this much is needed here (as in PlayerPed.cpp)
 class CTaskComplexBeInGroup : public CTaskComplex
 {

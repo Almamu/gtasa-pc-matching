@@ -501,19 +501,6 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
-class CTaskComplexWanderCriminal : public CTaskComplex
-{
-    uint8 _pad0c[0x2c];
-public:
-    CTaskComplexWanderCriminal(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
-    virtual ~CTaskComplexWanderCriminal();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-};
-
 // 0x50 bytes with CTaskComplexBeCop, which adds nothing
 class CTaskComplexWanderCop : public CTaskComplexWander
 {
