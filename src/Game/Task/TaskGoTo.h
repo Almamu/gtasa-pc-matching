@@ -2,7 +2,6 @@
 #pragma once
 
 #include "Task.h"
-#include "TaskAnims.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 #include "TaskAnims.h"
@@ -694,28 +693,4 @@ private:
     void ComputeSphere(CColSphere &sphere, CPed **accountedPeds);
     void SetUpIK(CPed *pPed);
     void QuitIK(CPed *pPed);
-};
-
-// 0x80 bytes (CTaskComplexGoToAttractor::CreateFirstSubTask's new)
-class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
-{
-public:
-    static const float ms_fPosAccuracy;
-    static const float ms_fHeadingAccuracy;
-private:
-    CVector m_vPos;  // 0x64
-    float m_fHeading;  // 0x70
-    float m_fSpeed;  // 0x74
-    uint8 m_bFirstTime : 1;  // 0x78
-    uint8 m_bRunningAnim : 1;
-    int m_iTimer;  // 0x7c
-public:
-    CTaskSimpleSlideToCoord(const CVector &, const float, const float);
-    CTaskSimpleSlideToCoord(const CVector &, const float, const float, const char *, const char *, const int32,
-                            const float, const bool, const int);
-    virtual ~CTaskSimpleSlideToCoord();
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *Clone() const;  // inline in Android's
-    virtual int GetTaskType() const;  // inline in Android's
-    virtual bool ProcessPed(CPed *pPed);
 };
