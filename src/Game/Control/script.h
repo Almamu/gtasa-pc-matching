@@ -33,6 +33,28 @@ enum eSaveTypes
     eNormalSave,
 };
 
+// the script's vehicle mod slots (GET_VEHICLE_MOD_TYPE...): the DWARF's anonymous enum of script.h (line 92)
+enum
+{
+    VEHICLE_UPGRADE_BONNET,
+    VEHICLE_UPGRADE_BONNET_LEFT_RIGHT,
+    VEHICLE_UPGRADE_SPOILER,
+    VEHICLE_UPGRADE_WING,
+    VEHICLE_UPGRADE_FRONT_BULLBAR,
+    VEHICLE_UPGRADE_REAR_BULLBAR,
+    VEHICLE_UPGRADE_FRONT_LIGHTS,
+    VEHICLE_UPGRADE_ROOF,
+    VEHICLE_UPGRADE_NITRO,
+    VEHICLE_UPGRADE_HYDRAULICS,
+    VEHICLE_UPGRADE_STEREO,
+    VEHICLE_REPLACEMENT_CHASSIS,
+    VEHICLE_REPLACEMENT_WHEEL,
+    VEHICLE_REPLACEMENT_EXHAUST,
+    VEHICLE_REPLACEMENT_FRONT_BUMPER,
+    VEHICLE_REPLACEMENT_REAR_BUMPER,
+    VEHICLE_REPLACEMENT_MISC,
+};
+
 // cleanup_entity_struct::Type values: the DWARF's anonymous enum of script.h (line 125)
 enum
 {
@@ -186,6 +208,14 @@ public:
     Bool8 HasCarBeenStuckForAWhile(Int32 CheckCarID);
     void ClearStuckFlagForCar(Int32 CheckCarID);
     Bool8 IsCarInStuckCarArray(Int32 CheckCarID);
+};
+
+// what GetPointerToScriptVariable reads: the DWARF's anonymous enum of script.h (line 401)
+enum
+{
+    SCOPE_DONTMATTER,
+    SCOPE_LOCAL,
+    SCOPE_GLOBAL,
 };
 
 // 0xe0 bytes: StartNewScript's stride. Android has 42 locals, and this binary has 34.

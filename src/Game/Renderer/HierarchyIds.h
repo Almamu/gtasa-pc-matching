@@ -79,3 +79,19 @@ enum
     TRAIN_BOGIE_REAR,
     MAX_TRAIN_NODES,
 };
+
+// the bikes' frames (CBike::m_aBikeNodes' indices), from Android's HierarchyIds.h
+enum
+{
+    BIKE_NULL = 0,
+    BIKE_CHASSIS,
+    BIKE_FORKS,
+    BIKE_SWINGARM,
+    BIKE_WHEEL_F,
+    BIKE_WHEEL_R,
+    BIKE_MUDGUARD_F,
+    BIKE_HANDLEBARS,
+    BIKE_MISC_A,
+    BIKE_MISC_B,
+    MAX_BIKE_NODES,
+};

@@ -7,7 +7,7 @@ extern _ZN9CSprite2dC2Ev:near
 extern _ZN9CSprite2dD2Ev:near
 extern __vector_constructor:near
 extern _atexit:near
-extern _textures:byte
+extern _ZN11CTheScripts13ScriptSpritesE:byte
 extern sub_856170:near
 public textures_init
 .text segment byte public use32 'CODE'
@@ -16,7 +16,7 @@ push offset _ZN9CSprite2dD2Ev
 push offset _ZN9CSprite2dC2Ev
 push 080h
 push 4
-push offset _textures
+push offset _ZN11CTheScripts13ScriptSpritesE
 call near ptr __vector_constructor
 push offset sub_856170
 call near ptr _atexit

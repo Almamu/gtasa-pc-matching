@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?createNextSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern CPed__RemoveFromTurretMode:near
+extern _ZN4CPed20DettachPedFromEntityEv:near
 public ?createNextSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z
 public loc_65780e
 .text segment byte public use32 'CODE'
@@ -19,7 +19,7 @@ cmp eax, 0386h
 mov edi, dword ptr [esp + 0Ch]
 jne short loc_65780e
 mov ecx, edi
-call near ptr CPed__RemoveFromTurretMode
+call near ptr _ZN4CPed20DettachPedFromEntityEv
 loc_65780e:
 push edi
 mov ecx, esi

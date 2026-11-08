@@ -9,7 +9,7 @@ extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CCamera__IsSphereVisible:near
 extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPlaceable__SetPositionVector:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern ScriptParams:byte
 extern TheCamera:byte
 extern TheText:byte
@@ -1494,7 +1494,7 @@ or al, 018h
 push 1
 mov ecx, esi
 mov byte ptr [esi + 036h], al
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov al, byte ptr [esi + 03D0h]
 cmp al, 1
 movzx eax, al
@@ -1532,7 +1532,7 @@ mov byte ptr [esi + 03BAh], 1
 loc_467cbe:
 push 1
 mov ecx, esi
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov al, byte ptr [esi + 03D0h]
 cmp al, 1
 movzx eax, al
@@ -1703,7 +1703,7 @@ mov edx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 push 1
 mov ecx, esi
 mov dword ptr [esi + 03ACh], edx
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 xor al, al
 mov ecx, dword ptr [esp + 040h]
 mov dword ptr fs:[0], ecx

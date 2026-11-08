@@ -1,4 +1,6 @@
 name,label
+??0CAutomobile@@QAE@HEE@Z,_ZN11CAutomobileC2Eihh
+??0CBike@@QAE@HE@Z,_ZN5CBikeC2Eih
 ??1CAESound@@QAE@XZ,_ZN8CAESoundD2Ev
 ??D@YA?AVCVector@@ABVCMatrix@@ABV0@@Z,_ZmlRK7CMatrixRK7CVector
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
@@ -13,12 +15,14 @@ name,label
 ?CarsCollected@CGarages@@2HA,_ZN8CGarages13CarsCollectedE
 ?CrossProduct@@YA?AVCVector@@ABV1@0@Z,_Z12CrossProductRK7CVectorS1_
 ?CrushedCarId@CGarages@@2HA,_ZN8CGarages12CrushedCarIdE
+?DestroyVehicleAndDriverAndPassengers@@YAXPAVCVehicle@@@Z,_Z36DestroyVehicleAndDriverAndPassengersP8CVehicle
 ?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,_ZN6CWorld27FindObjectsIntersectingCubeERK7CVectorS2_PssPP7CEntitybbbbb
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetRemapIndex@CVehicle@@QAEHXZ,_ZN8CVehicle13GetRemapIndexEv
+?HasVehicleUpgradeLoaded@CStreaming@@SA_NH@Z,_ZN10CStreaming23HasVehicleUpgradeLoadedEi
 ?IsAnyOtherCarTouchingGarage@CGarage@@QAE_NPAVCVehicle@@@Z,CGarage__IsAnyOtherCarTouchingGarage
 ?IsAnyOtherPedTouchingGarage@CGarage@@QAE_NPAVCPed@@@Z,CGarage__IsAnyOtherPedTouchingGarage
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
@@ -44,6 +48,7 @@ name,label
 ?RestoreCar@CStoredCar@@QAEPAVCVehicle@@XZ,_ZN10CStoredCar10RestoreCarEv
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?SetPosition@CPlaceable@@QAEXABVCVector@@@Z,CPlaceable__SetPositionVector
+?SetRemap@CVehicle@@QAEXH@Z,_ZN8CVehicle8SetRemapEi
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?Update@CGarage@@QAEXH@Z,_ZN7CGarage6UpdateEi
@@ -56,6 +61,8 @@ name,label
 ?bCamShouldBeOutside@CGarages@@2_NA,_ZN8CGarages19bCamShouldBeOutsideE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_compsToUse@CVehicleModelInfo@@2PACA,_ZN17CVehicleModelInfo13ms_compsToUseE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE

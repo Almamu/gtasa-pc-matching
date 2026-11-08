@@ -239,6 +239,22 @@ public:
     CEffectUserList() { Flush(); }
     ~CEffectUserList() {}
     void Flush();
+    void AddUserByType(const int iPedTypeID)
+    {
+        m_bUseList = true;
+        int i = 0;
+        bool bFoundSlot = false;
+        while (i < MAX_NUM_USER_TYPES && !bFoundSlot)
+        {
+            if (m_userTypes[i] == EMPTY_SLOT)
+            {
+                m_userTypes[i] = SLOT_IS_PEDTYPE;
+                m_userTypesByPedType[i] = iPedTypeID;
+                bFoundSlot = true;
+            }
+            i++;
+        }
+    }
 };
 
 // 0x24 bytes
