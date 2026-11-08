@@ -3870,10 +3870,6 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
 }
 
 
-#ifdef NONMATCHING
-// The last CTimer::SetTimeStep(fTimeStep), inlined: the original loads fTimeStep twice and picks it or 0.00001f on the
-// x87 stack before one fstp, where ours stores either with an integer mov, the constant's arm moved to the end. Writing
-// the store out as MAX(fTimeStep, 0.00001f) gave the same code. The rest matches
 void CPhysical::ApplySpeed()
 {
     float fTimeStep = CTimer::GetTimeStep();
@@ -4018,7 +4014,8 @@ void CPhysical::ApplySpeed()
                  fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() < fOriginalHeading - DOOR_LIMIT_ANGLE)
             fCrossTimeZ = (fOriginalHeading - DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
 
-        if (fCrossTimeZ >= -fTimeStep)
+        // the original reads CTimer::ms_fTimeStep here, where Android has fTimeStep
+        if (fCrossTimeZ >= -CTimer::GetTimeStep())
         {
             CTimer::SetTimeStep(fCrossTimeZ);
             ApplyTurnSpeed();
@@ -4059,7 +4056,6 @@ void CPhysical::ApplySpeed()
 
     CTimer::SetTimeStep(fTimeStep);
 }
-#endif
 
 void CPhysical::UnsetIsInSafePosition()
 {
@@ -4284,11 +4280,10 @@ void CPhysical::ProcessShift()
 }
 
 
-#ifdef NONMATCHING
-// Android's with an if/else chain on the status where Android has a switch. Up to the loop it matches; there the
-// inlined CTimer::SetTimeStep(fStepTime * i) differs as in ApplySpeed: the original picks the value or 0.00001f on the
-// x87 stack and stores it once, where ours stores each in its own arm and moves the constant's arm away, and the
-// layout after it follows
+// Android's with if/else chains where it has switches (on the status and on the vehicle type). The wheel ratios are
+// reset with a literal 1.0f: with Android's BILLS_EXTENSION_LIMIT (a static const) cl loads it from .rdata into the
+// register the unrolled loop stores, where the original has `mov ecx, 3f800000h`. The ped test checks
+// bTestForBlockedPositions before bIsStanding, as the original does
 void CPhysical::ProcessCollision()
 {
     m_fTrueDistanceTravelled = 0.0f;
@@ -4453,7 +4448,7 @@ void CPhysical::ProcessCollision()
         if (CheckCollision())
         {
             if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
-                ((CPed *)this)->m_nPedFlags.bIsStanding)
+                ((CPed *)this)->GetIsStanding())
                 matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
             GetMatrix() = matOld;
             CTimer::SetTimeStep(fTimeOld);
@@ -4462,7 +4457,7 @@ void CPhysical::ProcessCollision()
         }
 
         if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
-            ((CPed *)this)->m_nPedFlags.bIsStanding)
+            ((CPed *)this)->GetIsStanding())
             matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
 
         GetMatrix() = matOld;
@@ -4470,20 +4465,20 @@ void CPhysical::ProcessCollision()
 
         if (GetIsTypeVehicle())
         {
-            switch (((CVehicle *)this)->GetBaseVehicleType())
+            if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-            case VEHICLE_TYPE_CAR:
                 for (uint16 j = 0; j < 4; j++)
-                    ((CAutomobile *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
-                break;
-            case VEHICLE_TYPE_BIKE:
+                    ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
+            }
+            else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            {
                 for (uint16 j = 0; j < 4; j++)
-                    ((CBike *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
-                break;
-            case VEHICLE_TYPE_TRAILER:
+                    ((CBike *)this)->m_aWheelRatios[j] = 1.0f;
+            }
+            else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_TRAILER)
+            {
                 for (uint16 j = 0; j < 3; j++)
-                    ((CAutomobile *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
-                break;
+                    ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
         }
     }
@@ -4498,8 +4493,8 @@ void CPhysical::ProcessCollision()
         m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f && !m_nPhysicalFlags.bTrainForceCol &&
         GetStatus() != STATUS_PLAYER &&
         !(GetIsTypeVehicle() && ((CVehicle *)this)->m_nVehicleFlags.bRestingOnPhysical) &&
-        !(GetIsTypePed() && (((CPed *)this)->IsPlayer() || !((CPed *)this)->m_nPedFlags.bIsStanding ||
-                             ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)))
+        !(GetIsTypePed() && (((CPed *)this)->IsPlayer() || ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions ||
+                             !((CPed *)this)->m_nPedFlags.bIsStanding)))
     {
         if (GetIsTypePed())
             ((CPed *)this)->SetIsStanding(true);
@@ -4528,7 +4523,6 @@ ShiftDone:
 
     RemoveAndAdd();
 }
-#endif
 
 bool CPhysical::TestCollision(bool bApplySpeed)
 {
