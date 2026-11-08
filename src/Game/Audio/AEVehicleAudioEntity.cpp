@@ -452,6 +452,8 @@ static float AE_BIKE_ENGINE_MAX_FREQ_LEAN_INCREASE = 0.12f;
 static float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
 static float AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE = 0.67f;
+// 8cbd9c, between these two, holds -10.0: unused, and Android has nothing there
+static float AE_DUMMY_APACHE_VOLUME = 6.0f;
 static Int32 AE_MIN_STALL_SHORT_PLAYING_TIME = 25;
 static Int32 AE_MAX_STALL_SHORT_PLAYING_TIME = 75;
 static Int32 AE_MIN_STALL_LONG_PLAYING_TIME = 175;
@@ -5980,4 +5982,499 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
     PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, 17, NearVolume + fStalledVolume, 1.0f);
     // SND_GENRL_VEHICLE_GEN_PROP_DIST
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 16, DistantVolume + fStalledVolume, 1.0f);
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
+{
+    CAutomobile *pAutomobile;
+    float xy_normalised;
+    float fSpinNorm;
+    float fSpinNorm2;
+    float fSpinNormVol;
+    float fSpinNormFreq;
+
+    float xy;
+    float fAngle;
+    CMatrix mCamera;
+    CVector CameraToVehicle;
+    float FreqAdd = 0.0f;
+
+    float Frequency;
+
+    float FrontVolume, RearVolume, NearVolume, FrontLinearVolume, RearLinearVolume;
+    float DistantVolume, DistantLinearVolume;
+
+    CVector PositionRelativeToCamera;
+    float fDistanceFromCamera;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+        return;
+
+    pAutomobile = (CAutomobile *)vp.pVehicle;
+    // the rotor speed lives in the second wheel's angular velocity
+    fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
+
+    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+
+    fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliVol);
+    fSpinNormFreq = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliFreq);
+
+    GetAccelAndBrake(vp);
+
+    mCamera = TheCamera.GetMatrix();
+    CameraToVehicle = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    CameraToVehicle.Normalise();
+
+    xy = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CameraToVehicle);
+
+    fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
+
+    xy_normalised = (xy + 1.0f) * 0.5f;
+
+    // a second clamp, which Android doesn't have: the original tests and stores it here
+    if (fSpinNorm > 1.0f)
+        fSpinNorm = 1.0f;
+
+    if (vp.ThisAccel > 0)
+        FreqAdd = 0.1f;
+    if (vp.ThisBrake > 0)
+        FreqAdd -= 0.05f;
+
+    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fSpinNormVol;
+    FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
+
+    RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
+    RearVolume = 20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume) + 8.0f;
+
+    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 2.0f;
+
+    Frequency = (fAngle * 0.2f + 1.0f) * (FreqAdd + 1.0f) * fSpinNormFreq;
+
+    if (vp.pVehicle->m_nHealth < 390.0f)
+    {
+        Frequency *= CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
+                                                             AE_DAMAGED_HELI_FREQ_VARIANCE) +
+                     AE_DAMAGED_HELI_FREQ;
+    }
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = Frequency;
+
+    if (Frequency >= m_CurrentRotorFrequency)
+    {
+        if (fSpinNorm < 0.63)
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.03);
+        else
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+    }
+    else
+    {
+        if (fSpinNorm < 0.63)
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.03);
+        else
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+    }
+    m_CurrentRotorFrequency = Frequency;
+
+    PositionRelativeToCamera = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    fDistanceFromCamera = PositionRelativeToCamera.Magnitude();
+
+    if (fDistanceFromCamera < 128.0f)
+    {
+        if (fDistanceFromCamera < 48.0f)
+        {
+            DistantVolume = -100.0f;
+        }
+        else
+        {
+            DistantLinearVolume = (fDistanceFromCamera - 48.0f) / 80.0f;
+            DistantVolume = (20.0f * CAEAudioUtility::AudioLog10(DistantLinearVolume)) +
+                            20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+        }
+    }
+    else
+    {
+        DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+    }
+
+    // AE_PLAYER_HELI_FRONT
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume, Frequency);
+    // AE_PLAYER_HELI_REAR
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume, Frequency);
+    // AE_PLAYER_HELI_TAIL
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 3, NearVolume, 1.0f);
+    // SND_GENRL_VEHICLE_GEN_DISTANT
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
+}
+
+void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
+{
+    CAutomobile *pAutomobile;
+    float xy_normalised;
+    float fSpinNorm;
+    float fSpinNorm2;
+    float fSpinNormVol;
+    float fSpinNormFreq;
+
+    float xy;
+    float fAngle;
+    CMatrix mCamera;
+    CVector CameraToVehicle;
+
+    float Frequency;
+
+    float FrontVolume, RearVolume, NearVolume, FrontLinearVolume, RearLinearVolume;
+    float DistantVolume, DistantLinearVolume;
+
+    CVector PositionRelativeToCamera;
+    float fDistanceFromCamera;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+        return;
+
+    pAutomobile = (CAutomobile *)vp.pVehicle;
+    // the rotor speed lives in the second wheel's angular velocity
+    fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
+
+    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+
+    fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliVol);
+    fSpinNormFreq = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliFreq);
+
+    mCamera = TheCamera.GetMatrix();
+    CameraToVehicle = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    CameraToVehicle.Normalise();
+
+    xy = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CameraToVehicle);
+
+    fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
+
+    xy_normalised = (xy + 1.0f) * 0.5f;
+
+    // a second clamp, which Android doesn't have: the original tests and stores it here
+    if (fSpinNorm > 1.0f)
+        fSpinNorm = 1.0f;
+
+    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fSpinNormVol;
+    FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
+
+    RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
+    RearVolume = 20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume) + 8.0f;
+
+    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 2.0f;
+
+    Frequency = (fAngle * 0.2f + 1.0f) * fSpinNormFreq;
+
+    if (vp.pVehicle->m_nHealth < 390.0f)
+    {
+        Frequency *= CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
+                                                             AE_DAMAGED_HELI_FREQ_VARIANCE) +
+                     AE_DAMAGED_HELI_FREQ;
+    }
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = Frequency;
+
+    if (Frequency >= m_CurrentRotorFrequency)
+    {
+        if (fSpinNorm < 0.63)
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.03);
+        else
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+    }
+    else
+    {
+        if (fSpinNorm < 0.63)
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.03);
+        else
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+    }
+    m_CurrentRotorFrequency = Frequency;
+
+    PositionRelativeToCamera = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    fDistanceFromCamera = PositionRelativeToCamera.Magnitude();
+
+    if (fDistanceFromCamera < 128.0f)
+    {
+        if (fDistanceFromCamera < 48.0f)
+        {
+            DistantVolume = -100.0f;
+        }
+        else
+        {
+            DistantLinearVolume = (fDistanceFromCamera - 48.0f) / 80.0f;
+            DistantVolume = (20.0f * CAEAudioUtility::AudioLog10(DistantLinearVolume)) +
+                            20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+        }
+    }
+    else
+    {
+        DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+    }
+
+    // AE_PLAYER_HELI_FRONT
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume, Frequency);
+    // AE_PLAYER_HELI_REAR
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume, Frequency);
+    // AE_PLAYER_HELI_TAIL
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 3, NearVolume, 1.0f);
+    // SND_GENRL_VEHICLE_GEN_DISTANT
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
+}
+
+void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
+{
+    CAutomobile *pAutomobile;
+    float xy_normalised;
+    float fSpinNorm;
+    float fSpinNorm2;
+    float fSpinNormVol;
+    float fSpinNormFreq;
+
+    float xy;
+    float fAngle;
+    CMatrix mCamera;
+    CVector CameraToVehicle;
+
+    Int16 i;
+    float Frequency;
+
+    float FrontLinearVolume, RearLinearVolume, FrontVolume, RearVolume, NearVolume;
+    float DistantLinearVolume, DistantVolume;
+
+    CVector PositionRelativeToCamera;
+    float fDistanceFromCamera;
+
+    if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
+    {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI))
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+        return;
+
+    pAutomobile = (CAutomobile *)vp.pVehicle;
+    fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
+
+    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+
+    fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliVol);
+    fSpinNormFreq = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliFreq);
+
+    mCamera = TheCamera.GetMatrix();
+    CameraToVehicle = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    CameraToVehicle.Normalise();
+    xy = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CameraToVehicle);
+
+    fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
+
+    xy_normalised = (xy + 1.0f) * 0.5f;
+
+    FrontLinearVolume = (1.0f - xy_normalised) * fSpinNormVol;
+    FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
+
+    RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
+    RearVolume = 20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume) + 8.0f;
+
+    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 2.0f;
+
+    Frequency = (fAngle * 0.2f + 1.0f) * fSpinNormFreq;
+
+    if (vp.pVehicle->m_nHealth < 390.0f)
+    {
+        Frequency *= CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
+                                                             AE_DAMAGED_HELI_FREQ_VARIANCE) +
+                     AE_DAMAGED_HELI_FREQ;
+    }
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = Frequency;
+
+    if (Frequency >= m_CurrentRotorFrequency)
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+    else
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+
+    m_CurrentRotorFrequency = Frequency;
+
+    PositionRelativeToCamera = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    fDistanceFromCamera = PositionRelativeToCamera.Magnitude();
+
+    if (fDistanceFromCamera < 128.0f)
+    {
+        if (fDistanceFromCamera < 48.0f)
+        {
+            DistantVolume = -100.0f;
+        }
+        else
+        {
+            DistantLinearVolume = (fDistanceFromCamera - 48.0f) / 80.0f;
+            DistantVolume = (20.0f * CAEAudioUtility::AudioLog10(DistantLinearVolume)) +
+                            20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+        }
+    }
+    else
+    {
+        DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+    }
+
+    if (CWeather::UnderWaterness >= 0.5f)
+    {
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+        {
+            if (i != AE_SOUND_AIRCRAFT_DISTANT)
+                CancelVehicleEngineSound(i);
+        }
+
+        DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+        // SND_GENRL_VEHICLE_GEN_DISTANT
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
+    }
+    else if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
+    {
+        FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
+        // SND_GENRL_APACHE_D_APACHEDUMMY
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, 1, FrontVolume + AE_DUMMY_APACHE_VOLUME,
+                          Frequency);
+        // SND_GENRL_APACHE_D_APACHEDISTANT
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_COP_HELI, 0, DistantVolume + AE_DUMMY_APACHE_VOLUME,
+                          1.0f);
+    }
+    else
+    {
+        // SND_GENRL_VEHICLE_GEN_FRONT_ROTOR
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_VEHICLE_GEN, 5, FrontVolume, Frequency);
+
+        // SND_GENRL_VEHICLE_GEN_REAR_ROTOR
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_VEHICLE_GEN, 18, RearVolume, Frequency);
+
+        // SND_GENRL_VEHICLE_GEN_TAIL_ROTOR
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, 23, NearVolume, 1.0f);
+
+        // SND_GENRL_VEHICLE_GEN_DISTANT
+        PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 3, DistantVolume, 1.0f);
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams &vp)
+{
+    CBoat *pSeaPlane;
+    float xy_normalised;
+    float fSpinNorm;
+    float fSpinNorm2;
+
+    float xy;
+    float fRoll, fClimb;
+    CMatrix mCamera;
+    CVector CameraToVehicle;
+    float FreqAdd = 0.0f;
+
+    float Frequency;
+
+    float FrontLinearVolume, RearLinearVolume, FrontVolume, RearVolume, NearVolume;
+    float DistantLinearVolume, DistantVolume;
+
+    CVector PositionRelativeToCamera;
+    float fDistanceFromCamera;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+        return;
+
+    pSeaPlane = (CBoat *)vp.pVehicle;
+    fSpinNorm = pSeaPlane->m_fEngineSpeed / 0.22f;
+
+    GetAccelAndBrake(vp);
+
+    mCamera = TheCamera.GetMatrix();
+    CameraToVehicle = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    CameraToVehicle.Normalise();
+    xy = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CameraToVehicle);
+
+    fClimb = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f)) * -1.0;
+    fRoll = DotProduct(vp.pVehicle->GetMatrix().GetRight(), CVector(0.0f, 0.0f, 1.0f));
+
+    if (fRoll < 0.0f)
+        fRoll *= -1.0;
+
+    xy_normalised = (xy + 1.0f) * 0.5f;
+
+    if (fSpinNorm > 1.0f)
+        fSpinNorm = 1.0f;
+
+    if (fSpinNorm < 0.2f)
+        fSpinNorm2 = 0.0f;
+    else
+        fSpinNorm2 = (fSpinNorm - 0.2f) / 0.8f;
+
+    fSpinNorm = MAX(fSpinNorm, 0.2);
+    fSpinNorm2 = MAX(fSpinNorm2, 0.2);
+
+    if (vp.ThisAccel > 0)
+        FreqAdd = 0.1f;
+
+    if (vp.ThisBrake > 0)
+        FreqAdd -= 0.05f;
+
+    FrontLinearVolume = (1.0f - xy_normalised) * fSpinNorm2;
+    FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
+
+    RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNorm2;
+    RearVolume = 20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume) + 8.0f;
+
+    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNorm2) + 8.0f;
+
+    Frequency = fRoll * 0.1f + fClimb * 0.15f + FreqAdd + 1.0f;
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = Frequency;
+
+    if (Frequency >= m_CurrentRotorFrequency)
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+    else
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+
+    m_CurrentRotorFrequency = Frequency;
+
+    PositionRelativeToCamera = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    fDistanceFromCamera = PositionRelativeToCamera.Magnitude();
+
+    if (fDistanceFromCamera < 128.0f)
+    {
+        if (fDistanceFromCamera < 48.0f)
+        {
+            DistantVolume = -100.0f;
+        }
+        else
+        {
+            DistantLinearVolume = (fDistanceFromCamera - 48.0f) / 80.0f;
+            DistantVolume = (20.0f * CAEAudioUtility::AudioLog10(DistantLinearVolume)) +
+                            20.0f * CAEAudioUtility::AudioLog10(fSpinNorm) + 8.0f;
+        }
+    }
+    else
+    {
+        DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNorm) + 8.0f;
+    }
+
+    // AE_PLAYER_PROP_FRONT
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume, Frequency);
+
+    // AE_PLAYER_PROP_REAR
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume, Frequency);
+
+    // SND_GENRL_VEHICLE_GEN_PROP_NEAR
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, 17, NearVolume, 1.0f);
+
+    // SND_GENRL_VEHICLE_GEN_PROP_DIST
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 16, DistantVolume, 1.0f);
 }
