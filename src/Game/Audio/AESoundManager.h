@@ -134,6 +134,8 @@ public:
     void SetSoundReference(tSoundReference sr) { m_SoundReference = sr; }
 };
 
+#define MAX_VIRTUAL_SOUNDS 300
+
 class CAESoundManager
 {
     UInt16 m_AllocatedPhysicalChannels;

@@ -5,7 +5,7 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindTaskByType@CPedIntelligence@@QBEPAVCTask@@H@Z,_ZNK16CPedIntelligence14FindTaskByTypeEi
 ?GetEventOfType@CEventGroup@@QBEPAVCEvent@@H@Z,_ZNK11CEventGroup14GetEventOfTypeEi
-?GetTaskFighting@CPedIntelligence@@QBEPAVCTask@@XZ,_ZNK16CPedIntelligence15GetTaskFightingEv
+?GetTaskFighting@CPedIntelligence@@QBEPAVCTaskSimpleFight@@XZ,_ZNK16CPedIntelligence15GetTaskFightingEv
 ?IsLooking@IKChainManager_c@@QAE_NPAVCPed@@@Z,_ZN16IKChainManager_c9IsLookingEP4CPed
 ?IsPlayerInPositionForConversation@CConversationForPed@@QAE_N_N@Z,_ZN19CConversationForPed33IsPlayerInPositionForConversationEb
 ?MakeUpperCase@@YAXPAD@Z,_Z13MakeUpperCasePc

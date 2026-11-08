@@ -15,6 +15,21 @@ public:
         : m_iRouteSize(0)
     {
     }
+    CPointRoute(const CPointRoute &src) { From(src); }
+    // not in Android's header: PC has a scalar deleting destructor for it (63cf70), and each delete tests for NULL first
+    ~CPointRoute() {}
+    CPointRoute &operator=(const CPointRoute &src)
+    {
+        From(src);
+        return *this;
+    }
+    // the body is a guess from the code its users left: only the used points are copied
+    void From(const CPointRoute &src)
+    {
+        m_iRouteSize = src.m_iRouteSize;
+        for (int i = 0; i < m_iRouteSize; i++)
+            m_routePoints[i] = src.m_routePoints[i];
+    }
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     void Clear() { m_iRouteSize = 0; }

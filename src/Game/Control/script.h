@@ -105,6 +105,17 @@ struct script_brain_struct
 class CScriptsForBrains
 {
 public:
+    // script_brain_struct::TypeOfBrain values used by the script brain registry.
+    enum
+    {
+        PED_STREAMED,
+        OBJECT_STREAMED,
+        PED_GENERATOR_STREAMED,
+        CODE_PED,
+        CODE_OBJECT,
+        CODE_ATTRACTOR_PED,
+    };
+
     script_brain_struct ScriptBrainArray[70];
     CScriptsForBrains();
     void Init();
@@ -375,6 +386,16 @@ struct script_effect_struct
 };
 
 // 0x7c bytes: GetActualScriptThingIndex's stride
+// script_searchlight_struct::SearchLightState's low bits; bit 0x80 marks a running light.
+enum
+{
+    SEARCHLIGHT_STATIONARY,
+    SEARCHLIGHT_MOVING_TOWARDS_POINT1,
+    SEARCHLIGHT_MOVING_TOWARDS_POINT2,
+    SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY,
+    SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP,
+};
+
 struct script_searchlight_struct
 {
     Bool8 bUsed;  // 0x0

@@ -4,6 +4,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Audio/AEVehicleAudioEntity.h"
+#include "../Collision/StoredCollPoly.h"
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
@@ -100,6 +101,7 @@ class CVehicle : public CPhysical
 public:
     static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
+    static float m_fAirResistanceMult;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
@@ -210,7 +212,10 @@ public:
     UInt8 WinchType : 2;
     uint8 _pad4a9[0x2];  // 0x4a9: not declared yet
     UInt8 AmmoInClip;  // 0x4ab
-    uint8 _pad4ac[0x8];  // 0x4ac: not declared yet
+    UInt8 PacMansCollected;  // 0x4ac
+    UInt8 PedsPositionForRoadBlock;  // 0x4ad
+    UInt8 NumPedsForRoadBlock;  // 0x4ae
+    uint8 _pad4af[0x5];  // 0x4af: not declared yet
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
@@ -230,7 +235,8 @@ public:
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
-    uint8 _pad51a[0x5a];  // 0x51a: not declared yet
+    uint8 _pad51a[0x2];  // 0x51a: not declared yet
+    CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
@@ -349,12 +355,18 @@ public:
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
     void KillPedsInVehicle();
+    void KillPedsGettingInVehicle();
     void UpdateWinch();
     void ProcessWeapons();
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                        float fThrottleControl);
     bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
     CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    void DoFixedMachineGuns();
+    void FireFixedMachineGuns();
+    CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    int32 GetSpareHasslePosId();
+    void SetHasslePosId(int32 posId, bool used);
     void SetMatrixForOrientation(float Orientation)
     {
         CMatrix &mat = *m_pMat;
@@ -396,8 +408,10 @@ public:
     bool ShufflePassengersToMakeSpace();
     void ExtinguishCarFire();
     void UpdatePassengerList();
+    void SetGettingOutFlags(uint8 nGettingOut);
     void ClearGettingOutFlags(uint8 nGettingOut);
     void RemovePassenger(CPed *pPed);
+    void RemoveDriver(bool bDontTurnOffEngine);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;

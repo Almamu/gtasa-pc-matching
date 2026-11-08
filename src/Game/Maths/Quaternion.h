@@ -18,6 +18,7 @@ public:
     float w;
 
     CQuaternion() {}
+    ~CQuaternion() {}
     CQuaternion(float ax, float ay, float az, float aw) { Set(ax, ay, az, aw); }
     CQuaternion(const QuaternionData &q) { Set(q.v[0], q.v[1], q.v[2], q.v[3]); }
 

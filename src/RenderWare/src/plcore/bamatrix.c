@@ -16,8 +16,31 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 /* _rwMatrixSetMultFn to RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, though config/functions.csv lists them
  * under baframe.cpp (#361). */
 
-/* MatrixMultiply's still in asm, so this is its label */
+/* MatrixMultiply's a draft, so this is its label for the matching build */
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
+
+#ifdef NONMATCHING
+/* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
+   functions here need its label */
+void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
+{
+    dstMat->right.x = matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
+    dstMat->right.y = matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
+    dstMat->right.z = matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
+
+    dstMat->up.x = matA->up.x * matB->right.x + matA->up.y * matB->up.x + matA->up.z * matB->at.x;
+    dstMat->up.y = matA->up.x * matB->right.y + matA->up.y * matB->up.y + matA->up.z * matB->at.y;
+    dstMat->up.z = matA->up.x * matB->right.z + matA->up.y * matB->up.z + matA->up.z * matB->at.z;
+
+    dstMat->at.x = matA->at.x * matB->right.x + matA->at.y * matB->up.x + matA->at.z * matB->at.x;
+    dstMat->at.y = matA->at.x * matB->right.y + matA->at.y * matB->up.y + matA->at.z * matB->at.y;
+    dstMat->at.z = matA->at.x * matB->right.z + matA->at.y * matB->up.z + matA->at.z * matB->at.z;
+
+    dstMat->pos.x = matB->pos.x + (matA->pos.x * matB->right.x + matA->pos.y * matB->up.x + matA->pos.z * matB->at.x);
+    dstMat->pos.y = matB->pos.y + (matA->pos.x * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
+    dstMat->pos.z = matB->pos.z + (matA->pos.x * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
+}
+#endif
 
 RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat)
 {
@@ -37,6 +60,90 @@ RwBool _rwMatrixSetOptimizations(RwInt32 optimizeFlags)
 
     return TRUE;
 }
+
+#ifdef NONMATCHING
+/* 4 bytes differ: the y and z terms of the cross product load their operands the other way round. Written out by hand,
+   cl turns the x term round instead */
+RwReal _rwMatrixDeterminant(const RwMatrix *matrix)
+{
+    RwReal result;
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
+    RwV3d cross;
+
+    RwV3dCrossProduct(&cross, my, mz);
+    result = RwV3dDotProduct(&cross, mx);
+
+    return result;
+}
+#endif
+
+#ifdef NONMATCHING
+/* 16 bytes differ, in the order of the dot products' operands */
+RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix)
+{
+    RwReal result;
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
+    RwV3d dot;
+
+    dot.x = RwV3dDotProduct(my, mz);
+    dot.y = RwV3dDotProduct(mz, mx);
+    dot.z = RwV3dDotProduct(my, mx);
+    result = RwV3dDotProduct(&dot, &dot);
+
+    return result;
+}
+#endif
+
+RwReal _rwMatrixNormalError(const RwMatrix *matrix)
+{
+    RwReal result;
+    const RwV3d *x = &matrix->right;
+    const RwV3d *y = &matrix->up;
+    const RwV3d *z = &matrix->at;
+    RwV3d dot;
+
+    dot.x = RwV3dDotProduct(x, x) - ((RwReal)1);
+    dot.y = RwV3dDotProduct(y, y) - ((RwReal)1);
+    dot.z = RwV3dDotProduct(z, z) - ((RwReal)1);
+    result = RwV3dDotProduct(&dot, &dot);
+
+    return result;
+}
+
+#ifdef NONMATCHING
+/* 82 bytes differ, in the order the error terms are loaded and summed */
+RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
+{
+    RwReal result;
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
+    const RwV3d *mw = &matrix->pos;
+    RwReal error_x;
+    RwReal error_y;
+    RwReal error_z;
+    RwReal error_w;
+
+    error_x = mx->x - ((RwReal)1);
+    error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
+
+    error_y = my->y - ((RwReal)1);
+    error_y = my->x * my->x + error_y * error_y + my->z * my->z;
+
+    error_z = mz->z - ((RwReal)1);
+    error_z = error_z * error_z + (mz->x * mz->x + mz->y * mz->y);
+
+    error_w = RwV3dDotProduct(mw, mw);
+
+    result = error_x + error_y + error_z + error_w;
+
+    return result;
+}
+#endif
 
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size)
 {

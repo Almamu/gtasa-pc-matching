@@ -1134,7 +1134,7 @@ public MI_NITRO_BOTTLE_DOUBLE
 public MI_HYDRAULICS
 public MI_STEREO_UPGRADE
 public _miBballCol
-public _miKPoolballcue
+public MI_POOL_CUE_BALL
 public _miPunchbagnu
 public _miImyBbox
 public _ZN4CPad24bSniperAimWithRightStickE
@@ -1238,7 +1238,7 @@ public _ZN8CIniFile19CarNumberMultiplierE
 public unk_8cdf1c
 public unk_8cdf20
 public unk_8cdf21
-public frontend1TexNames
+public FrontEndFilenames
 public frontend2TexNames
 public frontend3TexNames
 public fronendpcTexNames
@@ -1369,7 +1369,7 @@ public unk_8d1378
 public unk_8d137c
 public unk_8d1380
 public a333?ff?
-public unkBonePosStuff
+public aStdBonePosisions
 public unk_8d21dc
 public unk_8d21e0
 public unk_8d21e4
@@ -1390,7 +1390,7 @@ public unk_8d2354
 public unk_8d2358
 public unk_8d235c
 public unk_8d2360
-public _pedDecisionFileNames
+public _ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE
 public unk_8d2378
 public _walkSpeed
 public unk_8d2380
@@ -3340,7 +3340,7 @@ MI_STEREO_UPGRADE:
 db 0FFh,0FFh,00h,00h
 _miBballCol:
 db 0FFh,0FFh,00h,00h
-_miKPoolballcue:
+MI_POOL_CUE_BALL:
 db 0FFh,0FFh,00h,00h
 _miPunchbagnu:
 db 0FFh,0FFh,00h,00h
@@ -3641,7 +3641,7 @@ unk_8cdf20:
 db 01h
 unk_8cdf21:
 db 01h,00h,00h,00h,00h,00h,00h
-frontend1TexNames:
+FrontEndFilenames:
 dd offset aArrow
 dd offset aArrowa
 dd offset aRadio_playback
@@ -5252,7 +5252,7 @@ a333?ff?:
 db 033h,033h,033h,03Fh,066h,066h,026h,03Fh,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,0BFh,00h,00h,080h,0BFh,00h,00h,080h,0BFh,00h,00h,080h,0BFh
 db 00h,00h,00h,00h
-unkBonePosStuff:
+aStdBonePosisions:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0CDh,0CCh,0CCh,03Eh
@@ -5538,7 +5538,7 @@ unk_8d235c:
 db 0B8h,0Bh,00h,00h
 unk_8d2360:
 db 0C8h,00h,00h,00h
-_pedDecisionFileNames:
+_ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE:
 dd offset aM_empty_ped
 dd offset aM_norm_ped
 dd offset aM_tough_ped
