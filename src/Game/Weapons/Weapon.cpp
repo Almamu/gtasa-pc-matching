@@ -47,6 +47,7 @@
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/copped.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -1004,6 +1005,115 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
     if (!pHitEntity->GetIsTypeBuilding())
         testMat.GetTranslate() += -fRad * testMat.GetForward() * DotProduct(colPoint.GetNormal(), testMat.GetForward());
 }
+
+#ifdef NONMATCHING
+// Differs only in one sum: in the bike's forward shot without a driver, the original adds the front seat's y to the
+// bounding box's (fld [ebx + 10h]; fadd [edx + 4]) and cl 13 does it the other way round, though both evaluate the
+// seat's position first as here. Writing the box first moves the GetColModel call and breaks the other branches' shared
+// tail; parentheses round the box and 0.2f, 0.2f first or in the middle, GetBoundBox().m_vecMax and a double negation
+// didn't help.
+bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
+{
+    CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
+
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        if (pVehicle->pDriver)
+        {
+            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset();
+            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pVehicle->pDriver->m_pRwObject);
+            int32 nBone = RpHAnimIDGetIndex(pHierarchy, pVehicle->pDriver->m_aPedFrames[PED_HANDR]->boneTag);
+
+            RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
+
+            RwV3dTransformPoints(&vecShotOrigin, &vecShotOrigin, 1, pMatrix);
+            vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+            if (LeftIsTrue_FalseIsRight)
+                vecShotVector = vecShotOrigin - pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+            else if (RightIsTrue_ForceForBikes)
+                vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+            else
+                vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
+        }
+        else
+        {
+            if (LeftIsTrue_FalseIsRight)
+            {
+                vecShotOrigin = pVehicle->GetMatrix() * CVector(-pVehicle->GetColModel().GetBoundBoxMax().x - 0.25f,
+                                                                pModelInfo->GetFrontSeatPosn().y - 0.05f +
+                                                                    (CGeneral::GetRandomNumber() & 255) * 0.001f,
+                                                                pModelInfo->GetFrontSeatPosn().z + 0.63f);
+                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+                vecShotVector =
+                    pVehicle->GetMatrix() * CVector(-pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().y,
+                                                    pModelInfo->GetFrontSeatPosn().z + 0.6f);
+            }
+            else if (RightIsTrue_ForceForBikes)
+            {
+                vecShotOrigin = pVehicle->GetMatrix() * CVector(pVehicle->GetColModel().GetBoundBoxMax().x + 0.25f,
+                                                                pModelInfo->GetFrontSeatPosn().y - 0.18f +
+                                                                    (CGeneral::GetRandomNumber() & 255) * 0.001f,
+                                                                pModelInfo->GetFrontSeatPosn().z + 0.52f);
+                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+                vecShotVector =
+                    pVehicle->GetMatrix() * CVector(pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().y,
+                                                    pModelInfo->GetFrontSeatPosn().z + 0.5f);
+            }
+            else
+            {
+                vecShotOrigin = pVehicle->GetMatrix() * CVector(-0.4f + (CGeneral::GetRandomNumber() & 255) * 0.001f,
+                                                                pModelInfo->GetFrontSeatPosn().y +
+                                                                    pVehicle->GetColModel().GetBoundBoxMax().y + 0.2f,
+                                                                pModelInfo->GetFrontSeatPosn().z + 0.55f);
+                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+                vecShotVector = pVehicle->GetMatrix() *
+                                CVector(0.0f, pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().z + 0.5f);
+            }
+        }
+    }
+    else
+    {
+        if (RightIsTrue_ForceForBikes)
+        {
+            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset() * 1.8f;
+            vecShotOrigin.z -= 0.1f;
+        }
+        else
+            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset();
+
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pVehicle->pDriver->m_pRwObject);
+        const int32 nBone = RpHAnimIDGetIndex(pHierarchy, pVehicle->pDriver->m_aPedFrames[PED_HANDR]->boneTag);
+
+        RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
+
+        RwV3dTransformPoints(&vecShotOrigin, &vecShotOrigin, 1, pMatrix);
+        vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+        if (LeftIsTrue_FalseIsRight)
+            vecShotVector = vecShotOrigin - pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+        else if (RightIsTrue_ForceForBikes)
+            vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+        else
+            vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
+
+        vecFlashOrigin = vecShotOrigin;
+    }
+
+    vecShotVector += CVector((CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
+                             (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
+                             (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f);
+
+    DoDriveByAutoAiming(FindPlayerPed(-1), pVehicle, &vecShotOrigin, &vecShotVector, false);
+
+    CWeapon::FireInstantHitFromCar2(vecShotOrigin, vecShotVector, pVehicle, pVehicle->pDriver);
+
+    return true;
+}
+#endif
 
 void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle,
                                      CEntity *pShotOwner)
