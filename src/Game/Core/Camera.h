@@ -517,7 +517,7 @@ public:
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
-    uint8 _padadc[0xb24 - 0xadc];  // 0xadc: not declared yet
+    CMatrix m_matMirror;  // 0xadc: SetCameraUpForMirror
     CVector m_vecFrustumNormals[4];  // 0xb24
     CVector m_vecFrustumWorldNormals[4];  // 0xb54
     CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
@@ -534,7 +534,11 @@ public:
     Int16 m_iModeToGoTo;  // 0xc38
     uint8 _padc3a[0xc3c - 0xc3a];  // 0xc3a: not declared yet
     Int16 m_iTypeOfSwitch;  // 0xc3c
-    uint8 _padc3e[0xc5c - 0xc3e];  // 0xc3e: not declared yet
+    uint8 _padc3e[0xc48 - 0xc3e];  // 0xc3e: not declared yet
+    int32 m_numExtrasEntitysToIgnore;  // 0xc48
+    CEntity *m_pExtrasEntitysToIgnore[2];  // 0xc4c
+    float m_duckZMod;  // 0xc54
+    float m_duckZMod_Aim;  // 0xc58
     float m_vectorTrackStartTime;  // 0xc5c
     float m_vectorTrackEndTime;  // 0xc60
     CVector m_vectorTrackFrom;  // 0xc64
@@ -543,10 +547,12 @@ public:
     uint8 _padc7d[0xc80 - 0xc7d];  // 0xc7d: not declared yet
     CVector m_VectorTrackScript;  // 0xc80
     bool m_bVectorTrackScript;  // 0xc8c
-    uint8 _padc8d[0xc94 - 0xc8d];  // 0xc8d: not declared yet
+    uint8 _padc8d[0xc90 - 0xc8d];  // 0xc8d: not declared yet
+    float m_DegreeHandShake;  // 0xc90
     float m_shakeStartTime;  // 0xc94
     float m_shakeEndTime;  // 0xc98
-    uint8 _padc9c[0xca4 - 0xc9c];  // 0xc9c: not declared yet
+    uint8 _padc9c[0xca0 - 0xc9c];  // 0xc9c: not declared yet
+    int32 m_CurShakeCam;  // 0xca0
     float m_FOVLerpStartTime;  // 0xca4
     float m_FOVLerpEndTime;  // 0xca8
     float m_FOVLerpStart;  // 0xcac
@@ -655,6 +661,26 @@ public:
                           float fFOV);
     float GetRoughDistanceToGround();
     bool IsExtraEntityToIgnore(CEntity *pEntity);
+    void CopyCameraMatrixToRWCam(bool bMirrorCam);
+    void SetNearClipBasedOnPedCollision(float nearestDist);
+    void CameraGenericModeSpecialCases(CPed *pPed);
+    void CameraVehicleModeSpecialCases(class CVehicle *pVehicle);
+    void CameraPedAimModeSpecialCases(CPed *pPed);
+    void CameraPedModeSpecialCases(CPed *pPed);
+    static void SetCamCollisionVarDataSet(int32 id);
+    static void SetColVarsAimWeapon(int32 nAimType);
+    static void SetColVarsPed(int32 nType, int32 nPedZoom);
+    static void SetColVarsVehicle(int32 nType, int32 nCarZoom);
+    void HandleCameraMotionForDucking(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind);
+    void HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind);
+    void ResetDuckingSystem(CPed *pPed);
+    void VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds);
+    void AddShake(float durationMs, float scaleShake, float twitchFreq, float twitchScale, float dummy);
+    void AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake);
+    void ProcessShake();
+    void ProcessShake(float time);
+    void LerpFOV(float from, float to, float time, bool bSetSmoothEnds);
+    void VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds);
 };
 
 extern CCamera TheCamera;

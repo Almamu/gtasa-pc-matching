@@ -2606,3 +2606,404 @@ bool CCamera::ConsiderPedAsDucking(CPed *pPed)
     CTaskSimpleDuck *pTask = pPed->GetPedIntelligence()->GetTaskDuck(true);
     return pTask && pPed->m_nPedFlags.bIsDucking && !pTask->GetIsAborting();
 }
+
+void CCam::DoCamBump(float fBumpHorz, float fBumpVert)
+{
+    m_fCamBumpedHorz = fBumpHorz;
+    m_fCamBumpedVert = fBumpVert;
+    m_nCamBumpedTime = CTimer::GetTimeInMilliseconds();
+}
+
+// the rest of Camera.h's collision settings (the DWARF's anonymous enum, camera.h:1146): with them in the header,
+// CEventHandler::ComputePotentialPedCollideResponse (4c27d4) gets its registers the other way round
+enum
+{
+    CAM_COL_VARS_FOLLOW_CAR_MED_RANGE = CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE + 1,
+    CAM_COL_VARS_FOLLOW_CAR_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_BIKE_NEAR_RANGE,
+    CAM_COL_VARS_FOLLOW_BIKE_MED_RANGE,
+    CAM_COL_VARS_FOLLOW_BIKE_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_HELI_NEAR_RANGE,
+    CAM_COL_VARS_FOLLOW_HELI_MED_RANGE,
+    CAM_COL_VARS_FOLLOW_HELI_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_PLANE_NEAR_RANGE,
+    CAM_COL_VARS_FOLLOW_PLANE_MED_RANGE,
+    CAM_COL_VARS_FOLLOW_PLANE_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_RCCAR_NEAR_RANGE,
+    CAM_COL_VARS_FOLLOW_RCCAR_MED_RANGE,
+    CAM_COL_VARS_FOLLOW_RCCAR_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_RCHELI_NEAR_RANGE,
+    CAM_COL_VARS_FOLLOW_RCHELI_MED_RANGE,
+    CAM_COL_VARS_FOLLOW_RCHELI_FAR_RANGE,
+    CAM_COL_VARS_MAX,
+};
+
+struct SCamColVars
+{
+    float camRad;
+    float maxCamRad;
+    float camMinDist;
+    float distToModClipping;
+    float clippingDistance;
+    float speedZoomOut;
+};
+
+extern SCamColVars gCamColVars[CAM_COL_VARS_MAX];
+extern float gCurDistForCam;
+extern SCamColVars *gpCamColVars;
+extern float gPedClipDist;
+
+void CCamera::SetCamCollisionVarDataSet(int32 id)
+{
+    if (id == gCurCamColVars)
+        return;
+
+    gCurDistForCam = 1.0f;
+    gCurCamColVars = id;
+    gpCamColVars = &gCamColVars[id];
+}
+
+void CCamera::SetNearClipBasedOnPedCollision(float nearestDist)
+{
+    float len = CMaths::Sqrt(nearestDist);
+
+    len /= gPedClipDist;
+    float clipMax = 0.3f;
+    float clipMin = gpCamColVars->clippingDistance;
+
+    static float gScalePedClipping = 0.25f;
+    len *= gScalePedClipping;
+    float clipRange = clipMax - clipMin;
+    float newClip = clipMin + len * clipRange;
+
+    newClip = (newClip < clipMin) ? clipMin : newClip;
+
+    RwCameraSetNearClipPlane(Scene.camera, newClip);
+}
+
+// AIMWEAPON_SETTINGS's rows and Process_AimWeapon's nAimType: the DWARF's anonymous enum (camera.cpp:1794)
+enum
+{
+    AIMWEAPON_ONFOOT,
+    AIMWEAPON_ONBIKE,
+    AIMWEAPON_INCAR,
+    AIMWEAPON_MELEE,
+};
+
+// PEDCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:2543)
+enum
+{
+    FOLLOW_PED_OUTSIDE,
+    FOLLOW_PED_INSIDE,
+    FOLLOW_PED_2PLAYER,
+    FOLLOW_PED_NUMSETTTINGS,
+};
+
+// CARCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:4078)
+enum
+{
+    FOLLOW_CAR_INCAR,
+    FOLLOW_CAR_ONBIKE,
+    FOLLOW_CAR_INHELI,
+    FOLLOW_CAR_INPLANE,
+    FOLLOW_CAR_INBOAT,
+    FOLLOW_CAR_RCCAR,
+    FOLLOW_CAR_RCHELI,
+};
+
+void CCamera::SetColVarsAimWeapon(int32 nAimType)
+{
+    switch (nAimType)
+    {
+    case AIMWEAPON_ONFOOT:
+        SetCamCollisionVarDataSet(CAM_COL_VARS_PLAYER_AIM_WEAP_ONFOOT);
+        break;
+    case AIMWEAPON_ONBIKE:
+        SetCamCollisionVarDataSet(CAM_COL_VARS_PLAYER_AIM_WEAP_ONBIKE);
+        break;
+    case AIMWEAPON_INCAR:
+        SetCamCollisionVarDataSet(CAM_COL_VARS_PLAYER_AIM_WEAP_INCAR);
+        break;
+    case AIMWEAPON_MELEE:
+        SetCamCollisionVarDataSet(CAM_COL_VARS_PLAYER_AIM_WEAP_MELEE);
+        break;
+    }
+}
+
+void CCamera::SetColVarsPed(int32 nType, int32 nPedZoom)
+{
+    // zooms ZOOM_ONE..ZOOM_THREE pick each set's near, medium and far range
+    switch (nType)
+    {
+    case FOLLOW_PED_OUTSIDE:
+        SetCamCollisionVarDataSet(nPedZoom + CAM_COL_VARS_PLAYER_OUTSIDE_NEAR_RANGE - ZOOM_ONE);
+        break;
+    case FOLLOW_PED_INSIDE:
+        SetCamCollisionVarDataSet(nPedZoom + CAM_COL_VARS_PLAYER_INSIDE_NEAR_RANGE - ZOOM_ONE);
+        break;
+    }
+}
+
+void CCamera::SetColVarsVehicle(int32 nType, int32 nCarZoom)
+{
+    // zooms ZOOM_ONE..ZOOM_THREE pick each set's near, medium and far range; boats use the cars' sets
+    switch (nType)
+    {
+    case FOLLOW_CAR_INCAR:
+    case FOLLOW_CAR_INBOAT:
+        SetCamCollisionVarDataSet(nCarZoom + CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE - ZOOM_ONE);
+        break;
+    case FOLLOW_CAR_ONBIKE:
+        SetCamCollisionVarDataSet(nCarZoom + CAM_COL_VARS_FOLLOW_BIKE_NEAR_RANGE - ZOOM_ONE);
+        break;
+    case FOLLOW_CAR_INHELI:
+        SetCamCollisionVarDataSet(nCarZoom + CAM_COL_VARS_FOLLOW_HELI_NEAR_RANGE - ZOOM_ONE);
+        break;
+    case FOLLOW_CAR_INPLANE:
+        SetCamCollisionVarDataSet(nCarZoom + CAM_COL_VARS_FOLLOW_PLANE_NEAR_RANGE - ZOOM_ONE);
+        break;
+    case FOLLOW_CAR_RCCAR:
+        SetCamCollisionVarDataSet(nCarZoom + CAM_COL_VARS_FOLLOW_RCCAR_NEAR_RANGE - ZOOM_ONE);
+        break;
+    case FOLLOW_CAR_RCHELI:
+        SetCamCollisionVarDataSet(nCarZoom + CAM_COL_VARS_FOLLOW_RCHELI_NEAR_RANGE - ZOOM_ONE);
+        break;
+    }
+}
+
+void CCamera::CameraGenericModeSpecialCases(CPed *pPed)
+{
+    m_numExtrasEntitysToIgnore = 0;
+
+    if (pPed)
+    {
+        CTaskSimpleHoldEntity *pTaskHold;
+
+        pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
+        if (pTaskHold)
+        {
+            CEntity *pEnt = pTaskHold->GetEntityBeingHeld();
+            if (pEnt)
+            {
+                m_pExtrasEntitysToIgnore[m_numExtrasEntitysToIgnore++] = pEnt;
+            }
+        }
+    }
+}
+
+void CCamera::CameraPedModeSpecialCases(CPed *pPed)
+{
+    CCollision::bCamCollideWithVehicles = true;
+    CCollision::bCamCollideWithObjects = true;
+    CCollision::bCamCollideWithPeds = true;
+}
+
+void CCamera::CameraPedAimModeSpecialCases(CPed *pPed)
+{
+    CCollision::bCamCollideWithVehicles = true;
+    CCollision::bCamCollideWithObjects = true;
+    CCollision::bCamCollideWithPeds = true;
+
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+    {
+        m_pExtrasEntitysToIgnore[m_numExtrasEntitysToIgnore++] = pPed->m_pMyVehicle;
+    }
+}
+
+void CCamera::CameraVehicleModeSpecialCases(CVehicle *pVehicle)
+{
+    static float SPEED_FOR_CAMERA_TO_IGNORE_VECHICLES = 0.2f;
+
+    CCollision::bCamCollideWithObjects = false;
+    float speedSqr = pVehicle->m_vecMoveSpeed.MagnitudeSqr();
+
+    if (speedSqr > SPEED_FOR_CAMERA_TO_IGNORE_VECHICLES * SPEED_FOR_CAMERA_TO_IGNORE_VECHICLES)
+    {
+        CCollision::relVelCamCollisionVehiclesSqr = 1.0f * 1.0f;
+        CCollision::bCamCollideWithVehicles = true;
+        CCollision::bCamCollideWithPeds = false;
+        CCollision::bCamCollideWithObjects = false;
+    }
+    else
+    {
+        CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
+        CCollision::bCamCollideWithVehicles = true;
+        CCollision::bCamCollideWithPeds = true;
+        CCollision::bCamCollideWithObjects = true;
+    }
+
+    CEntity *pTrailer = pVehicle->m_pVehicleBeingTowed;
+    if (pTrailer)
+    {
+        m_pExtrasEntitysToIgnore[m_numExtrasEntitysToIgnore++] = pTrailer;
+    }
+}
+
+bool CCamera::IsExtraEntityToIgnore(CEntity *pEntity)
+{
+    for (int32 i = 0; i < m_numExtrasEntitysToIgnore; i++)
+    {
+        if (m_pExtrasEntitysToIgnore[i] == pEntity)
+            return true;
+    }
+
+    return false;
+}
+
+// PC subtracts constants from two tweak values (both 0.3) where Android has the results folded (-0.7 and -0.2)
+static float gDuckBugFixLo = 0.3f;
+static float gDuckBugFixMed = 0.3f;
+
+void CCamera::ResetDuckingSystem(CPed *pPed)
+{
+    m_duckZMod = 0.0f;
+    m_duckZMod_Aim = 0.0f;
+
+    if (pPed && ConsiderPedAsDucking(pPed))
+    {
+        float speedSqr = pPed->GetMoveSpeed().MagnitudeSqr();
+        if (speedSqr > 0.001f * 0.001f)
+            m_duckZMod = gDuckBugFixMed - 0.5f;
+        else
+            m_duckZMod = gDuckBugFixLo - 1.0f;
+        // the original tests the speed a second time and throws the result away (fcomp, fnstsw): both arms store the
+        // same value, as Android's single -0.35f suggests
+        if (speedSqr > 0.001f * 0.001f)
+            m_duckZMod_Aim = -0.35f;
+        else
+            m_duckZMod_Aim = -0.35f;
+    }
+}
+
+void CCamera::HandleCameraMotionForDucking(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind)
+{
+    CTaskSimpleDuck *pTask = pPed->GetPedIntelligence()->GetTaskDuck(true);
+    float duckZModTo = 0.0f;
+
+    if (ConsiderPedAsDucking(pPed))
+    {
+        if (pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f)
+            duckZModTo = gDuckBugFixMed - 0.5f;
+        else
+            duckZModTo = gDuckBugFixLo - 1.0f;
+    }
+
+    float speed = 0.1f * CTimer::GetTimeStep();
+    float delta = duckZModTo - m_duckZMod;
+
+    if (!bIsLookingBehind)
+        m_duckZMod += delta * speed;
+
+    if (pSource)
+        pSource->z += m_duckZMod;
+
+    if (pTarget)
+        pTarget->z += m_duckZMod;
+}
+
+void CCamera::HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource, CVector *pTarget,
+                                                    bool bIsLookingBehind)
+{
+    CTaskSimpleDuck *pTask = pPed->GetPedIntelligence()->GetTaskDuck(true);
+    float duckZModTo = 0.0f;
+
+    if (ConsiderPedAsDucking(pPed))
+    {
+        // Android's unused bPedIsMoving: the original's compare is kept with its result unused, as both arms are the same
+        if (pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f)
+            duckZModTo = -0.35f;
+        else
+            duckZModTo = -0.35f;
+    }
+
+    float speed = 0.13f * CTimer::GetTimeStep();
+    float delta = duckZModTo - m_duckZMod_Aim;
+
+    if (!bIsLookingBehind)
+        m_duckZMod_Aim += delta * speed;
+
+    if (pSource)
+        pSource->z += m_duckZMod_Aim;
+
+    if (pTarget)
+        pTarget->z += m_duckZMod_Aim;
+}
+
+void CCamera::VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
+{
+    m_vectorMoveStartTime = CTimer::GetTimeInMilliseconds();
+    m_vectorMoveEndTime = m_vectorMoveStartTime + time;
+    m_vectorMoveFrom = *pFrom;
+    m_vectorMoveTo = *pTo;
+    m_bVectorMoveSmoothEnds = bSetSmoothEnds;
+}
+
+void CCamera::VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
+{
+    m_vectorTrackStartTime = CTimer::GetTimeInMilliseconds();
+    m_vectorTrackEndTime = m_vectorTrackStartTime + time;
+    m_vectorTrackFrom = *pFrom;
+    m_vectorTrackTo = *pTo;
+    m_bVectorTrackSmoothEnds = bSetSmoothEnds;
+}
+
+void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake)
+{
+    m_DegreeHandShake = degreeOfShake;
+    m_CurShakeCam = shakeCamId;
+    m_shakeStartTime = CTimer::GetTimeInMilliseconds();
+    m_shakeEndTime = m_shakeStartTime + durationMs;
+}
+
+void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
+{
+    m_FOVLerpStartTime = CTimer::GetTimeInMilliseconds();
+    m_FOVLerpEndTime = m_FOVLerpStartTime + time;
+    m_FOVLerpStart = from;
+    m_FOVLerpEnd = to;
+    m_bFOVLerpSmoothEnds = bSetSmoothEnds;
+}
+
+void CCamera::AddShake(float durationMs, float scaleShake, float twitchFreq, float twitchScale, float dummy)
+{
+    AddShakeSimple(durationMs, 1, 1.0f);
+}
+
+float CCamera::GetRoughDistanceToGround()
+{
+    float heightOfGround = CalculateGroundHeight(0);
+    float heightOfCam = Cams[ActiveCam].Source.z;
+    return heightOfCam - heightOfGround;
+}
+
+CMatrix StoreMatrixForMirror;
+
+void CCamera::SetCameraUpForMirror()
+{
+    StoreMatrixForMirror = GetMatrix();
+
+    GetMatrix() = m_matMirror;
+
+    CopyCameraMatrixToRWCam(true);
+
+    CalculateDerivedValues(true, false);
+}
+
+void CCamera::RestoreCameraAfterMirror()
+{
+    SetMatrix(StoreMatrixForMirror);
+
+    CopyCameraMatrixToRWCam(true);
+
+    CalculateDerivedValues(false, false);
+}
+
+void CCamera::ProcessShake()
+{
+    float curTime = CTimer::GetTimeInMilliseconds();
+    if (curTime <= m_shakeEndTime)
+    {
+        float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
+        ProcessShake(t);
+    }
+}
