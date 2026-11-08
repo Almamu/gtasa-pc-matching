@@ -1,7 +1,16 @@
 name,label
+??_7CTaskSimpleEvasiveStep@@6B@,__vt__CTask_86F1F4
 ??_7CTaskSimpleHitHead@@6B@,__vt__CTaskSimpleHitHead
+??_ECTaskSimpleEvasiveStep@@UAEPAXI@Z,CTask_86F1F4__scalar_destructor
 ??_ECTaskSimpleHitHead@@UAEPAXI@Z,CTaskSimpleHitHead__scalar_dtor
+?Clone@CTaskSimpleEvasiveStep@@UBEPAVCTask@@XZ,CTask_86F1F4__clone
 ?Clone@CTaskSimpleHitHead@@UBEPAVCTask@@XZ,_ZNK18CTaskSimpleHitHead5CloneEv
+?GetTaskType@CTaskSimpleEvasiveStep@@UBEHXZ,CTask_86F1F4__getId
 ?GetTaskType@CTaskSimpleHitHead@@UBEHXZ,_ZNK18CTaskSimpleHitHead11GetTaskTypeEv
+?MakeAbortable@CTaskSimpleEvasiveStep@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86F1F4__m18
 ?MakeAbortable@CTaskSimpleHitHead@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleHitHead__m18
+?ProcessPed@CTaskSimpleEvasiveStep@@UAE_NPAVCPed@@@Z,CTask_86F1F4__m1C
 ?ProcessPed@CTaskSimpleHitHead@@UAE_NPAVCPed@@@Z,CTaskSimpleHitHead__m1C
+?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?StartAnim@CTaskSimpleEvasiveStep@@AAEXPAVCPed@@@Z,dummy_655EA0
+__real@00000000,fZero
