@@ -14,6 +14,7 @@
 #include "../Core/General.h"
 #include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
@@ -123,6 +124,191 @@ bool CTaskSimpleFight::ControlFight(CEntity *pTargetEntity, int8 nCommand)
 float CTaskSimpleFight::GetRange() const
 {
     return GetAttackRange();
+}
+
+bool CTaskSimpleFight::BeHitWhileBlocking(CPed *pPed, CPed *pAttacker, int8 nAttackCombo, int8 nAttackMove)
+{
+    if (m_nLastCommand == MCOMMAND_BLOCK && m_pAnim && !m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) &&
+        m_pAnim->GetCurrentTime() < m_pAnim->GetTotalTime())
+    {
+        bool bBreakBlock = false;
+        if (DotProduct(pAttacker->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetForward()) < 0.3f)
+            bBreakBlock = true;
+        if (nAttackCombo == MCOMBO_BBALLBAT || nAttackCombo == MCOMBO_GOLFCLUB || nAttackCombo == MCOMBO_SWORD ||
+            nAttackCombo == MCOMBO_CHAINSAW)
+        {
+            if (m_nComboSet < MCOMBO_BBALLBAT || m_nComboSet > MCOMBO_CHAINSAW || m_nComboSet == MCOMBO_KNIFE)
+                return false;
+        }
+        if (nAttackCombo == MCOMBO_KNIFE)
+        {
+            if (m_nComboSet < MCOMBO_BBALLBAT || m_nComboSet > MCOMBO_CHAINSAW)
+                bBreakBlock = true;
+        }
+        else if (nAttackCombo == MCOMBO_UNARMED_4 && nAttackMove == MATTACK_2)
+            bBreakBlock = true;
+        if (!bBreakBlock)
+        {
+            m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
+            return true;
+        }
+    }
+    return false;
+}
+
+float CTaskSimpleFight::GetStrikeDamage(CPed *pPed)
+{
+    float fStrikeDamage = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].aDamage[m_nCurrentMove];
+    if (pPed->IsPlayer())
+    {
+        if (pPed->GetPlayerData()->m_bAdrenaline)
+            fStrikeDamage = 50.0f;
+        else
+            fStrikeDamage *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
+    }
+    else
+    {
+        if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_BRASSKNUCKLE)
+            fStrikeDamage *= 1.5f;
+        else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
+            fStrikeDamage *= pPed->m_pPedStats->m_fAttackMult;
+    }
+    return fStrikeDamage;
+}
+
+int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
+{
+    int32 blockIndex;
+    CAnimBlock *pAnimBlock;
+    if (nNextCommand < MCOMMAND_IDLE)
+    {
+        if (m_nRequiredAnimGroup != ANIM_MELEE_UNARMED_1 && !m_bAnimsReferenced)
+        {
+            pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
+            if (pAnimBlock == NULL)
+                pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
+            if (pAnimBlock->m_loaded)
+            {
+                CAnimManager::AddAnimBlockRef(pAnimBlock - CAnimManager::ms_aAnimBlocks);
+                m_bAnimsReferenced = true;
+            }
+        }
+        return MCOMBO_IDLE;
+    }
+    if (nNextCommand != MCOMMAND_BLOCK && nNextCommand != MCOMMAND_IDLE &&
+        (nNextCommand < MCOMMAND_ATTACK_1 || nNextCommand > MCOMMAND_ATTACK_4))
+        return MCOMBO_IDLE;
+
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
+    int8 nComboSet = pWeaponInfo->GetMeleeCombo();
+    if (nNextCommand == MCOMMAND_ATTACK_2)
+        nComboSet = pPed->m_nExtraMeleeCombo;
+    if (nNextCommand != MCOMMAND_ATTACK_2 && nComboSet == MCOMBO_UNARMED_1 &&
+        (nNextCommand == MCOMMAND_BLOCK || nNextCommand == MCOMMAND_IDLE))
+        nComboSet = pPed->m_nExtraMeleeCombo;
+    if (nNextCommand == MCOMMAND_IDLE && !(m_aComboData[nComboSet - MCOMBO_UNARMED_1].nFlags & MCOMBO_FLAG_IDLE))
+        nComboSet = MCOMBO_UNARMED_1;
+    else if (m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup != ANIM_MELEE_UNARMED_1)
+    {
+        if (m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup != m_nRequiredAnimGroup)
+        {
+            if (m_bAnimsReferenced)
+            {
+                CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock() -
+                                                 CAnimManager::ms_aAnimBlocks);
+                m_bAnimsReferenced = false;
+            }
+            m_nRequiredAnimGroup = m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup;
+        }
+        else if (m_bAnimsReferenced)
+            return nComboSet;
+        pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
+        if (pAnimBlock == NULL)
+            pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
+        blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        if (pAnimBlock->m_loaded)
+        {
+            CAnimManager::AddAnimBlockRef(blockIndex);
+            m_bAnimsReferenced = true;
+        }
+        else
+        {
+            CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+            if (m_nNextCommand >= MCOMMAND_ATTACK_1 && m_nNextCommand <= MCOMMAND_ATTACK_4)
+                m_nNextCommand = MCOMMAND_ATTACK_1;
+            nComboSet = MCOMBO_UNARMED_1;
+        }
+    }
+    return nComboSet;
+}
+
+void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed *pPlayerPed)
+{
+    CAnimBlendAssociation *pAnimFwd =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_FWD);
+    CAnimBlendAssociation *pAnimLeft =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_LEFT);
+    CAnimBlendAssociation *pAnimBack =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_BACK);
+    CAnimBlendAssociation *pAnimRight =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_MELEE_RIGHT);
+    if ((m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE) ||
+        pPlayerPed->GetPlayerData()->m_vecFightMovement.Magnitude() < 0.1f)
+    {
+        if (pAnimFwd)
+            pAnimFwd->SetBlendDelta(-8.0f);
+        if (pAnimLeft)
+            pAnimLeft->SetBlendDelta(-8.0f);
+        if (pAnimBack)
+            pAnimBack->SetBlendDelta(-8.0f);
+        if (pAnimRight)
+            pAnimRight->SetBlendDelta(-8.0f);
+        m_nComboSet = MCOMBO_IDLE;
+        m_nNextCommand = m_nLastCommand = MCOMMAND_IDLE;
+        return;
+    }
+    float fBlendScale = 1.0f / (CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.x) +
+                                CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y));
+    float fBlendX = fBlendScale * pPlayerPed->GetPlayerData()->m_vecFightMovement.x;
+    float fBlendY = fBlendScale * pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
+    if (fBlendX > 0.0f)
+    {
+        if (pAnimLeft)
+            pAnimLeft->SetBlendAmount(0.0f);
+        if (pAnimRight == NULL)
+            pAnimRight =
+                CAnimManager::AddAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_RIGHT);
+        pAnimRight->SetBlendAmount(fBlendX);
+    }
+    else if (fBlendX < 0.0f)
+    {
+        if (pAnimRight)
+            pAnimRight->SetBlendAmount(0.0f);
+        if (pAnimLeft == NULL)
+            pAnimLeft =
+                CAnimManager::AddAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_LEFT);
+        pAnimLeft->SetBlendAmount(-fBlendX);
+    }
+    if (fBlendY < 0.0f)
+    {
+        if (pAnimBack)
+            pAnimBack->SetBlendAmount(0.0f);
+        if (pAnimFwd == NULL)
+            pAnimFwd = CAnimManager::AddAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_FWD);
+        pAnimFwd->SetBlendAmount(-fBlendY);
+    }
+    else if (fBlendY > 0.0f)
+    {
+        if (pAnimFwd)
+            pAnimFwd->SetBlendAmount(0.0f);
+        if (pAnimBack == NULL)
+            pAnimBack =
+                CAnimManager::AddAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_MELEE_BACK);
+        pAnimBack->SetBlendAmount(fBlendY);
+    }
+    m_nComboSet = MCOMBO_MOVE;
+    m_nLastCommand = m_nNextCommand;
+    m_nNextCommand = MCOMMAND_IDLE;
 }
 
 uint32 CTaskSimpleFightingControl::DEFAULT_FIGHT_ATTACK_PERIOD = 2000;
@@ -315,6 +501,21 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed *pPed)
     return -1;
 }
 
+void CTaskSimpleFight::FightSetUpCol(float fRadius)
+{
+    if (m_sStrikeColModel.m_pColData == NULL)
+    {
+        m_sStrikeColModel.m_pColData = &m_sStrikeColData;
+        m_sStrikeColData.m_pSphereArray = m_sStrikeSpheres;
+        m_sStrikeColData.m_nNoOfSpheres = 1;
+    }
+    m_sStrikeColData.m_pSphereArray[0].Set(fRadius, CVector(0.0f, 0.0f, 0.0f), 0, 0, 255);
+    m_sStrikeColModel.SetBoundRadius(fRadius);
+    m_sStrikeColModel.SetBoundOffset(CVector(0.0f, 0.0f, 0.0f));
+    m_sStrikeColModel.SetBoundBoxMin(CVector(-fRadius, -fRadius, -fRadius));
+    m_sStrikeColModel.SetBoundBoxMax(CVector(fRadius, fRadius, fRadius));
+}
+
 void CTaskSimpleFight::FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {
     CTaskSimpleFight *pFightTask = (CTaskSimpleFight *)pData;
@@ -328,6 +529,27 @@ void CTaskSimpleFight::FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pDa
         (pFightTask->m_nLastCommand == MCOMMAND_END_RUNAWAY || pFightTask->m_nLastCommand == MCOMMAND_END_SPRINTAWAY ||
          pFightTask->m_nLastCommand == MCOMMAND_END_QUICK || pFightTask->m_nLastCommand == MCOMMAND_END_SLOW))
         pFightTask->m_bIsFinished = true;
+}
+
+eMeleeCombo CTaskSimpleFight::GetComboType(char *pComboName)
+{
+    if (!strcmp(pComboName, "UNARMED"))
+        return MCOMBO_UNARMED_1;
+    if (!strcmp(pComboName, "BBALLBAT"))
+        return MCOMBO_BBALLBAT;
+    if (!strcmp(pComboName, "KNIFE"))
+        return MCOMBO_KNIFE;
+    if (!strcmp(pComboName, "GOLFCLUB"))
+        return MCOMBO_GOLFCLUB;
+    if (!strcmp(pComboName, "SWORD"))
+        return MCOMBO_SWORD;
+    if (!strcmp(pComboName, "CHAINSAW"))
+        return MCOMBO_CHAINSAW;
+    if (!strcmp(pComboName, "DILDO"))
+        return MCOMBO_DILDO;
+    if (!strcmp(pComboName, "FLOWERS"))
+        return MCOMBO_FLOWERS;
+    return MCOMBO_UNARMED_1;
 }
 
 CTask *CTaskSimpleFight::Clone() const
@@ -372,6 +594,35 @@ bool CTaskSimpleFight::MakeAbortable(CPed *pPed, const int iPriority, const CEve
     }
     m_nNextCommand = MCOMMAND_END_SLOW;
     return false;
+}
+
+int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
+{
+    uint8 nCurrentComboFlags = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags;
+    if (m_nComboSet > MCOMBO_UNARMED_1 && m_nComboSet <= MCOMBO_UNARMED_4)
+        nCurrentComboFlags &= pPed->m_nExtraMeleeComboFlags;
+    float fRandAttack = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+    if (fRandAttack > 0.8f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_3))
+    {
+        // an attack 3 that knocks down isn't used on a wanted player with health left
+        if (nCurrentComboFlags & (MCOMBO_FLAG_HIT_FALL << MATTACK_3))
+        {
+            CPed *pTargetPed = (CPed *)m_pTargetEntity;
+            if (pTargetPed && pTargetPed->GetIsTypePed() && pTargetPed->GetPlayerData() &&
+                pTargetPed->GetWantedLevel() > 0 && pTargetPed->m_nHealth > 20.0f)
+            {
+                if (fRandAttack > 0.5f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2))
+                    return MATTACK_2;
+                return MATTACK_1;
+            }
+        }
+        return MATTACK_3;
+    }
+    else if (FindTargetOnGround(pPed) && (nCurrentComboFlags & MCOMBO_FLAG_GROUND_ATTACK))
+        return MATTACK_GROUND;
+    if (fRandAttack > 0.5f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2))
+        return MATTACK_2;
+    return MATTACK_1;
 }
 
 // CTaskSimpleUseGun's StartCountDown (sub_61E160): CTaskSimpleGunControl inlines it, so its body comes first

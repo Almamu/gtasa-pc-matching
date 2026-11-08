@@ -230,6 +230,16 @@ typedef struct
     uint16 nFlags;
 } tMeleeComboSet;
 
+// tMeleeComboSet::nFlags, read as hex from melee.dat (Android's names)
+#define MCOMBO_FLAG_ATTACK_2 0x1  // the set has a second attack
+#define MCOMBO_FLAG_ATTACK_3 0x2  // and a third
+#define MCOMBO_FLAG_GROUND_ATTACK 0x4
+#define MCOMBO_FLAG_MOVING_ATTACK 0x8
+#define MCOMBO_FLAG_HIT_FALL 0x10  // << the move: that attack knocks the target down
+#define MCOMBO_FLAG_BLOCK 0x200  // the set has its own block anim (else UNARMED_1's)
+#define MCOMBO_FLAG_IDLE 0x400  // and its own idle
+#define MCOMBO_FLAG_NO_HIT_FALL 0x1000  // << the move (MATTACK_1-3)
+
 enum eMeleeCombo
 {
     MCOMBO_IDLE,

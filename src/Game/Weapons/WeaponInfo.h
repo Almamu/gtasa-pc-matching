@@ -234,4 +234,5 @@ public:
     float GetWeaponRadius() { return m_fRadius; }
     float GetWeaponLifeSpan() { return m_fLifeSpan; }
     float GetWeaponSpread() { return m_fSpread; }
+    int8 GetMeleeCombo() { return m_defaultCombo; }
 };
