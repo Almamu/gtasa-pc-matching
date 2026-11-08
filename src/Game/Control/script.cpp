@@ -1,6 +1,7 @@
 #include "script.h"
 #include "../Animation/CutsceneMgr.h"
 #include "carctrl.h"
+#include "pathfind.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
@@ -11,6 +12,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
@@ -25,6 +27,11 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
 
 typedef Int8 (CRunningScript::*ScriptFunction)(Int32);
 
@@ -477,6 +484,143 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
         Cars[loop].bWarpIfUpsideDownFlag = bUpsideDownFlag;
         Cars[loop].bWarpIfInWaterFlag = bInWaterFlag;
         Cars[loop].NumberOfNodesToCheck = NumberOfNodesToCheck;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, z first,
+// and keeps x and y in ecx/edx across the read of bSuccess; cl stores each member as it loads it, before the read.
+// Everything else is the same (with ClosestNodeIndex zeroed before bFound, which the original stores from bl). A
+// local for the result, member-wise or RwV3d copies, bSuccess at function scope and `== true` didn't change it.
+void CStuckCarCheck::Process()
+{
+    UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
+    UInt32 loop;
+    CVehicle *pVehicle;
+    CVector DiffVec;
+    float DistanceMoved;
+    Bool8 bAttemptToWarpThisCarNow;
+    CVector NewCoords;
+    float NewHeading;
+    Bool8 bFound;
+    UInt8 ClosestNodeIndex;
+    CNodeAddress ResultNode;
+
+    for (loop = 0; loop < 16; loop++)
+    {
+        if (Cars[loop].CarID >= 0)
+        {
+            pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
+
+            if (pVehicle)
+            {
+                if (pVehicle->pDriver)
+                {
+                    if (TimeStep > Cars[loop].LastChecked + Cars[loop].CheckTime)
+                    {
+                        const CVector &NewPos = pVehicle->GetPosition();
+                        DiffVec = NewPos - Cars[loop].LastPos;
+                        DistanceMoved = DiffVec.Magnitude();
+
+                        if (DistanceMoved < Cars[loop].StuckRadius)
+                            Cars[loop].bStuck = true;
+                        else
+                            Cars[loop].bStuck = false;
+
+                        Cars[loop].LastPos = NewPos;
+                        Cars[loop].LastChecked = TimeStep;
+                    }
+
+                    if (Cars[loop].bWarpCar)
+                    {
+                        bAttemptToWarpThisCarNow = false;
+
+                        if (Cars[loop].bWarpIfStuckFlag)
+                        {
+                            if (Cars[loop].bStuck)
+                                bAttemptToWarpThisCarNow = true;
+                        }
+
+                        if (Cars[loop].bWarpIfUpsideDownFlag)
+                        {
+                            if (CTheScripts::UpsideDownCars.IsCarUpsideDown(pVehicle))
+                                bAttemptToWarpThisCarNow = true;
+                        }
+
+                        if (Cars[loop].bWarpIfInWaterFlag)
+                        {
+                            if (pVehicle->m_nPhysicalFlags.bIsInWater)
+                                bAttemptToWarpThisCarNow = true;
+                        }
+
+                        if (bAttemptToWarpThisCarNow)
+                        {
+                            if (!TheCamera.IsSphereVisible(pVehicle->GetBoundCentre(), pVehicle->GetBoundRadius()))
+                            {
+                                if (Cars[loop].NumberOfNodesToCheck < 0)
+                                {
+                                    CNodeAddress OldNode, NewNode;
+
+                                    OldNode = pVehicle->AutoPilot.OldNode;
+                                    NewNode = pVehicle->AutoPilot.NewNode;
+
+                                    bool bSuccess;
+                                    NewCoords =
+                                        ThePaths.FindNodeCoorsForScript(OldNode, NewNode, &NewHeading, &bSuccess);
+
+                                    if (bSuccess)
+                                    {
+                                        AttemptToWarpVehicle(pVehicle, NewCoords, NewHeading);
+                                    }
+                                }
+                                else
+                                {
+                                    ClosestNodeIndex = 0;
+                                    bFound = false;
+                                    while (ClosestNodeIndex < Cars[loop].NumberOfNodesToCheck && !bFound)
+                                    {
+                                        ResultNode = ThePaths.FindNthNodeClosestToCoors(
+                                            pVehicle->GetPosition(), 0, 999999.9f, false, true, ClosestNodeIndex, false,
+                                            false, NULL);
+
+                                        bool bSuccess;
+                                        NewCoords = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+
+                                        if (bSuccess)
+                                        {
+                                            NewHeading = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
+
+                                            if (AttemptToWarpVehicle(pVehicle, NewCoords, NewHeading))
+                                            {
+                                                bFound = true;
+                                            }
+                                            else
+                                            {
+                                                ClosestNodeIndex++;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            ClosestNodeIndex++;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    Cars[loop].LastPos = pVehicle->GetPosition();
+                    Cars[loop].LastChecked = TimeStep;
+                }
+            }
+            else
+            {
+                ResetArrayElement(loop);
+            }
+        }
     }
 }
 #endif
