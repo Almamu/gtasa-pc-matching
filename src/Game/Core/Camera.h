@@ -310,6 +310,8 @@ public:
                                        float SpeedVarDesired);
     void Process_AttachedCam();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
+    bool GetLookOverShoulderPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
+    bool GetLookAlongGroundPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
     void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);

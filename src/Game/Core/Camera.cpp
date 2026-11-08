@@ -811,6 +811,83 @@ CEntity *CCam::Get_TwoPlayer_AimVector(CVector &vecFront)
     return pLockOnTarget;
 }
 
+float ARRESTDIST_ALONG_GROUND = 5.0f;
+float ARRESTDIST_SIDE_GROUND = 10.0f;
+float ARRESTDIST_ABOVE_GROUND = 0.7f;
+
+float ARRESTDIST_BEHIND_COP = 5.0f;
+float ARRESTDIST_RIGHTOF_COP = 3.0f;
+float ARRESTDIST_ABOVE_COP = 1.4f;
+float ARRESTDIST_MINFROM_PLAYER = 8.0f;
+
+bool CCam::GetLookOverShoulderPos(CEntity *pTargetEntity, CPed *pCopPed, CVector &vecTarget, CVector &vecSource)
+{
+    if (pTargetEntity == NULL || pCopPed == NULL)
+        return false;
+
+    float fTempMagnitude = 0.0f;
+    CVector CopPosition = pCopPed->GetPosition();
+    CVector CopToPlayer = vecTarget - CopPosition;
+
+    CVector vecTempDirn = CrossProduct(CopToPlayer, CVector(0.0f, 0.0f, 1.0f));
+    vecTempDirn.Normalise();
+
+    CopPosition += vecTempDirn * ARRESTDIST_RIGHTOF_COP;
+
+    CopToPlayer.Normalise();
+    if (CopToPlayer.z < -0.7071f)
+    {
+        CopToPlayer.z = -0.7071f;
+        float fTempScale2d = CopToPlayer.Magnitude2D() / 0.7071f;
+        if (fTempScale2d > 0.0f)
+        {
+            CopToPlayer.x /= fTempScale2d;
+            CopToPlayer.y /= fTempScale2d;
+        }
+        CopToPlayer.Normalise();
+    }
+    else if (CopToPlayer.z > 0.0f)
+    {
+        CopToPlayer.z = 0.0f;
+        CopToPlayer.Normalise();
+    }
+
+    CopPosition -= ARRESTDIST_BEHIND_COP * CopToPlayer;
+
+    CopToPlayer = vecTarget - CopPosition;
+
+    fTempMagnitude = CopToPlayer.Magnitude();
+    if (fTempMagnitude < ARRESTDIST_MINFROM_PLAYER && fTempMagnitude > 0.0f)
+        CopToPlayer *= ARRESTDIST_MINFROM_PLAYER / fTempMagnitude;
+
+    vecSource = vecTarget - CopToPlayer;
+
+    return true;
+}
+
+bool CCam::GetLookAlongGroundPos(CEntity *pTargetEntity, CPed *pCopPed, CVector &vecTarget, CVector &vecSource)
+{
+    if (pTargetEntity == NULL || pCopPed == NULL)
+        return false;
+
+    float fTempMagnitude = 0.0f;
+    CVector CopPosition = pCopPed->GetPosition();
+    CVector CopToPlayer = vecTarget - CopPosition;
+    CopToPlayer.z = 0.0f;
+    CopToPlayer.Normalise();
+
+    vecSource = vecTarget + ARRESTDIST_ALONG_GROUND * CopToPlayer;
+    vecSource += ARRESTDIST_SIDE_GROUND * CrossProduct(CopToPlayer, CVector(0.0f, 0.0f, 1.0f));
+    vecSource.z = vecTarget.z + 5.0f;
+
+    bool bGroundFound = false;
+    float fGroundZ = CWorld::FindGroundZFor3DCoord(vecSource.x, vecSource.y, vecSource.z, &bGroundFound, NULL);
+    if (bGroundFound)
+        vecSource.z = fGroundZ + ARRESTDIST_ABOVE_GROUND;
+
+    return true;
+}
+
 bool bIsLampPost(int32 idx)
 {
     return idx == miLamppost1 || idx == miLamppost2 || idx == miLamppost3 || idx == miBollardlight ||
