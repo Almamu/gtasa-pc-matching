@@ -6,9 +6,11 @@ name,label
 ??_7CTaskSimplePlayerOnFoot@@6B@,_ZTV23CTaskSimplePlayerOnFoot
 ??_7CTaskSimpleSwim@@6B@,_ZTV15CTaskSimpleSwim
 ??_C@_09ENGNLBCG@playidles?$AA@,aPlayidles
+??_C@_0L@BBOAMGHE@water_swim?$AA@,aWater_swim
 ??_C@_0O@BCEONOAF@water_ripples?$AA@,aWater_ripples
 ??_ECTaskSimplePlayerOnFoot@@UAEPAXI@Z,_ZN23CTaskSimplePlayerOnFootD0Ev
 ??_ECTaskSimpleSwim@@UAEPAXI@Z,_ZN15CTaskSimpleSwimD0Ev
+?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?ApplyMoveForce@CPhysical@@QAEXMMM@Z,sub_4abba0
 ?CanPedDuck@CTaskSimpleDuck@@SA_NPAVCPed@@@Z,_ZN15CTaskSimpleDuck10CanPedDuckEP4CPed
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
@@ -20,8 +22,10 @@ name,label
 ?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,requirePistolWhip???
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
 ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
+?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
+?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetTaskFighting@CPedIntelligence@@QBEPAVCTaskSimpleFight@@XZ,_ZNK16CPedIntelligence15GetTaskFightingEv
 ?GetTaskHold@CPedIntelligence@@QBEPAVCTaskSimpleHoldEntity@@_N@Z,_ZNK16CPedIntelligence11GetTaskHoldEb
 ?GetTaskSwim@CPedIntelligence@@QBEPAVCTaskSimpleSwim@@XZ,_ZNK16CPedIntelligence11GetTaskSwimEv
@@ -56,6 +60,7 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdateRwFrame@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRwFrameEv
 ?Using1stPersonWeaponMode@CCamera@@QAE_NXZ,_ZN7CCamera24Using1stPersonWeaponModeEv
+?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
@@ -65,6 +70,8 @@ name,label
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?sub_540dc0@CPad@@QAEFPAVCPed@@@Z,sub_540dc0
 ?sub_540e20@CPad@@QAEFPAVCPed@@@Z,sub_540e20
+__local_src_Game_Task_TaskPlayer_?$S1@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4IA,unk_c19684
+__local_src_Game_Task_TaskPlayer_?fxMults@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4VFxPrtMult_c@@A,smoke
 __local_src_Game_Task_TaskPlayer_?lastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_8d2fec
 __local_src_Game_Task_TaskPlayer_?timeLastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_c19664
 __local_src_Game_Task_TaskPlayer__FIGHTER_LOCKON_BREAKFIGHT_DISTSQR,unk_87086c
@@ -91,7 +98,10 @@ __real@3c000000,unk_858b88
 __real@3c03126f,gravity
 __real@3c888889,unk_859044
 __real@3ca3d70a,unk_858b38
+__real@3d4ccccd,g_blendDistInv_
 __real@3d8f5c29,unk_858ca8
+__real@3eaaaaab,unk_859040
+__real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
 __real@3f400000,unk_858f34
 __real@3f490fdb,unk_859ab0
@@ -101,6 +111,8 @@ __real@3fa2f983,unk_870950
 __real@3fc00000,unk_858ce8
 __real@40000000,unk_858ca0
 __real@40a00000,unk_858c80
+__real@42c80000,unk_858628
+__real@43340000,unk_85a994
 __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 __real@bdcccccd,unk_858ef4

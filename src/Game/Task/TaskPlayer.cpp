@@ -12,7 +12,9 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Effects/fxManager.h"
+#include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
 #include "../Peds/Ped.h"
@@ -20,6 +22,8 @@
 #include "../Maths/matrix.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
+#include "../RwStuff/handy.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Peds/PlayerPed.h"
 #include "TaskAttack.h"
 #include "TaskJumpFall.h"
@@ -179,6 +183,136 @@ void CTaskSimpleSwim::DestroyFxSystem()
     {
         m_pFxSys->Kill();
         m_pFxSys = NULL;
+    }
+}
+
+// PC has no m_nLastParticleTime: the wake and the bubbles aren't held back to one every 100ms
+void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
+{
+    CVector ripplePos = pPed->GetPosition() + 0.4f * pPed->GetForward();
+    if (pPed->GetPlayerData())
+        ripplePos.z = pPed->GetPlayerData()->m_waterHeight;
+    else
+        ripplePos.z += 0.5f;
+
+    if (m_nSwimState == SWIM_IDLE)
+    {
+        RwMatrix *pMat = RwMatrixCreate();
+        pMat->pos.x = ripplePos.x;
+        pMat->pos.y = ripplePos.y;
+        pMat->pos.z = ripplePos.z;
+        RwMatrixUpdate(pMat);
+        if (m_pFxSys == NULL)
+            CreateFxSystem(pPed, pMat);
+        if (m_pFxSys)
+        {
+            m_pFxSys->SetMatrix(pMat);
+            m_pFxSys->SetLocalParticles(true);
+        }
+        RwMatrixDestroy(pMat);
+    }
+    else
+        DestroyFxSystem();
+
+    // PC tests the dive after the strokes
+    if (m_nSwimState != SWIM_DIVE)
+        m_playedDiveSplash = false;
+    {
+        if (m_nSwimState == SWIM_BREAST || m_nSwimState == SWIM_CRAWL)
+        {
+            CVector forward = pPed->GetMatrix().GetForward();
+            float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
+            angle = CGeneral::LimitAngle(angle) + 180.0f;
+            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
+            CVector vel(0.0f, 0.0f, 0.0f);
+            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, 1.2f, 0.6f, false);
+            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
+
+            if (m_nSwimState == SWIM_CRAWL)
+            {
+                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->GetRwObject());
+                int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+                RwV3d *pRHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
+                RwV3d *pLHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
+                RwV3d *pRFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
+                RwV3d *pLFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+
+                float pedZ = pPed->GetPosition().z;
+                if (CMaths::Abs(pRHandPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRHandPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+                if (CMaths::Abs(pLHandPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLHandPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+                if (CMaths::Abs(pRFootPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRFootPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+                if (CMaths::Abs(pLFootPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLFootPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+            }
+        }
+        else if (m_nSwimState == SWIM_DIVE)
+        {
+            if (!m_playedDiveSplash)
+            {
+                CVector splashPos = ripplePos;
+                g_fx.TriggerWaterSplash(splashPos);
+                m_playedDiveSplash = true;
+                pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_DIVE_SPLASH, 0.0f, 1.0f, NULL, 0, 0, 0);
+            }
+        }
+        else if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            int32 chance = 5;
+            if (pPed->IsPlayer())
+            {
+                float fBreathRatio =
+                    pPed->GetPlayerData()->m_fBreath / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
+                chance = (100.0f - fBreathRatio * 100.0f) / 3.0f;
+            }
+            if (CGeneral::GetRandomNumberInRange(0, 100) < chance)
+            {
+                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+                // node 3 of the skin hierarchy: the head (headPos), by index, not through RpHAnimIDGetIndex
+                RwMatrix *pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[3];
+                CVector headPos(pNodeMatrix->pos);
+                static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.3f, 0.0f, 0.5f);
+                CVector vel(0.0f, 0.0f, 2.0f);
+                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            }
+        }
     }
 }
 
