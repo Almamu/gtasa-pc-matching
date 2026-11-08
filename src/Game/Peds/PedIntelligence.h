@@ -174,6 +174,7 @@ public:
         ERoadRage = 18,
         EFistFight,
         ECarJacking,
+        EGunshotFired = 22,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,

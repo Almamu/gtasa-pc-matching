@@ -613,7 +613,7 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
                                m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
     GetEventGlobalGroup()->Add(eventGunShot, false);
 
-    g_InterestingEvents.Add((CInterestingEvents::EType)22, pShotOwner);
+    g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pShotOwner);
 
     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f,
                            0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
