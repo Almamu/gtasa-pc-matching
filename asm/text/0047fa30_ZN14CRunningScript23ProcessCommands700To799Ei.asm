@@ -27,7 +27,7 @@ extern _Z15FindPlayerCoorsi:near
 extern _ZN10CModelInfo16ms_modelInfoPtrsE:byte
 extern _ZN10CPedGroups12GetPedsGroupEPK4CPed:near
 extern _ZN11CPopulation20ms_nTotalMissionPedsE:byte
-extern _ZN11CTheScripts13DrawDebugCubeEffffff:near
+extern _ZN11CTheScripts15DrawDebugSquareEffff:near
 extern _ZN11CTheScripts14MissionCleanUpE:byte
 extern _ZN11CTheScripts15LastRandomPedIdE:byte
 extern _ZN11CTheScripts21LastMissionPassedTimeE:byte
@@ -815,7 +815,7 @@ mov eax, dword ptr ds:[unk_a43c7c]
 push ecx
 push edx
 push eax
-call near ptr _ZN11CTheScripts13DrawDebugCubeEffffff
+call near ptr _ZN11CTheScripts15DrawDebugSquareEffff
 add esp, 010h
 xor al, al
 pop edi

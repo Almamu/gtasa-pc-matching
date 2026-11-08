@@ -139,7 +139,7 @@ public:
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
-    class CTask *GetTaskFighting() const;
+    class CTaskSimpleFight *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
@@ -155,6 +155,8 @@ public:
     }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
+    void SetTaskDuckSecondary(uint16 nTime);
+    class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

@@ -57,9 +57,18 @@ public:
     virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
     virtual void SetClump(RpClump *pClump);  // vtable 16
     virtual void DeleteRwObject();  // vtable 8
+    void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
     ePedType GetDefaultPedType() { return m_defaultPedType; }
+    void SetDefaultPedStats(ePedStats nType) { m_defaultPedStats = nType; }
     ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
+    void SetCanDriveCars(uint32 drives) { m_drivesWhichCars = drives; }
+    void SetFlags(uint32 flags) { m_flags = flags; }
+    void SetRadioStations(int32 radio1, int32 radio2)
+    {
+        m_radio1 = radio1;
+        m_radio2 = radio2;
+    }
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
     void SetAudioPedType(Int16 apt) { m_AudioPedType = apt; }
