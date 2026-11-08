@@ -25,6 +25,7 @@
 #include "../Core/Pools.h"
 #include "../Core/player.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Weapons/ProjectileInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Weapons/explosion.h"
 #include "../Core/PtrList.h"
@@ -43,6 +44,7 @@
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Floater.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/train.h"
 #include "../Vehicles/WaterCreatures.h"
 
 class CGarages
@@ -831,5 +833,137 @@ void CObject::Explode()
         pFxSys = g_fxMan.CreateFxSystem(m_pObjectInfo->m_pFxSysBP, &fxPos, NULL, false);
         if (pFxSys)
             pFxSys->PlayAndKill();
+    }
+}
+
+void CObject::ProcessTrainCrossingBehaviour()
+{
+    if (!((CTimer::m_FrameCounter + RandomSeed) & 16))
+    {
+        CTrain *pTrain = CTrain::FindNearestTrain(GetPosition(), true);
+
+        bool oldTrainNearby = m_nObjectFlags.bTrainNearby;
+        m_nObjectFlags.bTrainNearby = false;
+        if (pTrain)
+        {
+            if ((pTrain->GetPosition() - GetPosition()).Magnitude2D() < 120.0f)
+                m_nObjectFlags.bTrainNearby = true;
+        }
+
+        if (GetModelIndex() == miTraincross1)
+        {
+            CVector posn;
+            if (oldTrainNearby && !m_nObjectFlags.bTrainNearby)
+            {
+                posn = m_pRelatedDummy->GetPosition();
+                ThePaths.SetLinksBridgeLights(posn.x - 12.0f, posn.x + 12.0f, posn.y - 12.0f, posn.y + 12.0f, false);
+            }
+            else if (!oldTrainNearby && m_nObjectFlags.bTrainNearby)
+            {
+                posn = m_pRelatedDummy->GetPosition();
+                ThePaths.SetLinksBridgeLights(posn.x - 12.0f, posn.x + 12.0f, posn.y - 12.0f, posn.y + 12.0f, true);
+            }
+        }
+    }
+
+    if (GetModelIndex() == miTraincross1)
+        return;
+
+    float Angle = CMaths::ACos(GetMatrix().zz);
+
+    if (m_nObjectFlags.bTrainNearby)
+    {
+        Angle = MAX(Angle - CTimer::GetTimeStep() * 0.005f, 0.0f);
+    }
+    else
+    {
+        Angle = MIN(Angle + CTimer::GetTimeStep() * 0.005f, 1.3508849f);
+    }
+
+    SetMatrixForTrainCrossing(&GetMatrix(), Angle);
+    UpdateRwMatrix();
+    UpdateRwFrame();
+}
+
+void CObject::ProcessSamSiteBehaviour()
+{
+    float DeltaRot;
+    CPhysical *pPotentialTarget = NULL;
+
+    if (m_nObjectFlags.bHasBeenShattered)
+        return;
+
+    if (GetPosition().x < -1000.0f)
+    {
+        if (bAircraftCarrierSamSiteDisabled)
+            return;
+    }
+    else
+    {
+        if (bArea51SamSiteDisabled)
+            return;
+    }
+
+    float ZRot = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
+
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleAppearance() != APR_BIKE &&
+        FindPlayerVehicle(-1, false)->GetVehicleAppearance() != APR_CAR)
+    {
+        pPotentialTarget = FindPlayerVehicle(-1, false);
+    }
+    else if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskJetPack())
+    {
+        pPotentialTarget = FindPlayerPed(-1);
+    }
+
+    if (pPotentialTarget && pPotentialTarget->GetPosition().z < this->GetPosition().z - 2.0f)
+        pPotentialTarget = NULL;
+
+    if (pPotentialTarget && pPotentialTarget->GetPosition().y > 2100.0f)
+        pPotentialTarget = NULL;
+
+    if (pPotentialTarget)
+    {
+        float DeltaX = pPotentialTarget->GetPosition().x - GetPosition().x;
+        float DeltaY = pPotentialTarget->GetPosition().y - GetPosition().y;
+        float ReqZRot = CGeneral::GetATanOfXY(DeltaX, DeltaY);
+        DeltaRot = ReqZRot - ZRot;
+        while (DeltaRot > PI)
+            DeltaRot -= TWOPI;
+        while (DeltaRot < -PI)
+            DeltaRot += TWOPI;
+
+        float MaxChange = CTimer::GetTimeStep() * 0.05f;
+        if (ABS(DeltaRot) > MaxChange)
+        {
+            if (DeltaRot < 0.0f)
+                ZRot -= MaxChange;
+            else
+                ZRot += MaxChange;
+        }
+        else
+        {
+            ZRot = ReqZRot;
+        }
+    }
+    else
+    {
+        ZRot += CTimer::GetTimeStep() * 0.005f;
+    }
+
+    GetMatrix().SetRotateZOnly(ZRot - HALFPI);
+    UpdateRwMatrix();
+    UpdateRwFrame();
+
+    if (pPotentialTarget)
+    {
+        float Dist = (GetPosition() - pPotentialTarget->GetPosition()).Magnitude2D();
+        if (Dist < 120.0f && ABS(DeltaRot) < 0.1f &&
+            CTimer::GetTimeInMilliseconds() / 4000 != CTimer::GetPreviousTimeInMilliseconds() / 4000)
+        {
+            CVector Speed = GetMatrix().GetForward() + GetMatrix().GetUp();
+            CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, GetMatrix() * CVector(0.0f, 2.0f, 4.0f), 0.0f,
+                                           &Speed, pPotentialTarget);
+        }
     }
 }
