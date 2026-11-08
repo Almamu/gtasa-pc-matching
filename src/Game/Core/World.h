@@ -35,6 +35,7 @@ public:
     static bool8 bDoingCarCollisions;
     static CSector ms_aSectors[14400];
     static CRepeatSector ms_aRepeatSectors[256];
+    static CColPoint m_aTempColPts[32];
     static uint16 ms_nCurrentScanCode;
     static CSector &GetSector(int32 x, int32 y)
     {

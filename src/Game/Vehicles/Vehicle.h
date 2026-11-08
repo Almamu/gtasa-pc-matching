@@ -96,6 +96,17 @@ enum eFlightModel
     FLIGHTMODEL_AUTOGYRO,
 };
 
+typedef struct
+{
+    float fStdUpper;
+    float fStdLower;
+    float fJackedUpper;
+    float fJackedLower;
+    float fStoppedUpper;
+    float fStoppedLower;
+    float aScriptControl[4];
+} tHydraulicData;
+
 class CVehicle : public CPhysical
 {
 public:
@@ -106,6 +117,7 @@ public:
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
+    static tHydraulicData m_aSpecialHydraulicData[4];
     static CVehicle *m_aSpecialColVehicle[4];
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
@@ -252,7 +264,9 @@ public:
     float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
-    uint8 _pad598[0x8];  // 0x598: not declared yet
+    Int16 m_remapTxdIndex;  // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
+    Int16 m_newRemapTxdIndex;  // 0x59a: Android's m_newRemapTxdName
+    RwTexture *m_pRemapTexture;  // 0x59c
 
     CVehicle(UInt8 CreatedBy);
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
@@ -400,6 +414,8 @@ public:
     CPed *GetRandomPassenger();
     void ReactToVehicleDamage(CPed *pInflictor);
     void ReduceVehicleDamage(float &fDamage);
+    bool GetSpecialColModel();
+    void ProcessDelayedExplosion();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
     void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,

@@ -164,6 +164,9 @@ public:
     void FireTruckControl(CFire *pFire);
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
+    void HydraulicControl();
+    void ProcessHarvester();
+    void ProcessCarOnFireAndExplode(bool8 bExplodeImmediately);
     void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
     static Bool8 m_sAllTaxiLights;
     void SetupModelNodes();

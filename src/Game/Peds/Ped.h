@@ -14,6 +14,7 @@
 #include "PedIK.h"
 #include "PedType.h"
 
+class CPtrList;
 class CPedIntelligence;
 class CPlayerPedData;
 class CPedStats;
@@ -427,6 +428,7 @@ public:
     void CreateDeadPedMoney();
     void CreateDeadPedWeaponPickups();
     void DeadPedMakesTyresBloody();
+    void MakeTyresMuddySectorList(CPtrList &list);
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
