@@ -84,18 +84,24 @@ public:
     CPedTaskPair m_pedTaskPairs[8];  // 0xc
     CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
 private:
-    uint8 _pad14c[0x29c - 0x14c];
+    uint8 _pad14c[0x298 - 0x14c];
+    int m_iDecisionMaker;  // 0x298
 public:
     int m_iSequenceTaskID;  // 0x29c
     CPedGroup *GetPedGroup() { return m_pPedGroup; }
     void SetGroupSequenceTaskID(const int iSequenceID) { m_iSequenceTaskID = iSequenceID; }
+    int GetGroupDecisionMakerType() const { return m_iDecisionMaker; }
     bool AddEvent(CEvent &rEvent);
     const CEventGroupEvent *GetCurrentEvent() const { return m_pCurrentEvent; }
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
                               const CTask &TaskSecondary, const int iSlot);
     void SetDefaultTaskAllocatorType(const int iType);
     void ReportAllBarScriptTasksFinished();
+    const CTask *GetTaskMain(CPed *pPed) const;
+    const CTask *GetTaskSecondary(CPed *pPed) const;
+    int GetTaskSecondarySlot(CPed *pPed) const;
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
+    bool ReportFinishedTask(const CPed *pPed, const CTask &finishedTask);
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
@@ -127,6 +133,7 @@ public:
     float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
+    CPed *GetClosestGroupPed(CPed *pPed, float *retDistSqr);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     void Teleport(const CVector &vNewPos);

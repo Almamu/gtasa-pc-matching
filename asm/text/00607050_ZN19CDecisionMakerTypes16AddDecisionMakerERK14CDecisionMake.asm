@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN9CDecision4FromERKS_:near
-extern g_decisionMakers:byte
+extern _ZN19CDecisionMakerTypes7m_typesE:byte
 extern unk_c0b01c:byte
 public _ZN19CDecisionMakerTypes16AddDecisionMakerERK14CDecisionMakerhhi
 public loc_60706f
@@ -55,7 +55,7 @@ imul edx, edx, 099Ch
 lea esi, [edx + ecx*1 + 4]
 push ebp
 mov byte ptr [edi + unk_c0b01c], 1
-mov byte ptr [edi + g_decisionMakers], al
+mov byte ptr [edi + _ZN19CDecisionMakerTypes7m_typesE], al
 sub ebx, esi
 mov ebp, 029h
 nop

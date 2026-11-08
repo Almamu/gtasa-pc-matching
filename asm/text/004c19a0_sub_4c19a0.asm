@@ -8,7 +8,7 @@ extern ??0CTaskComplexUseClosestFreeScriptedAttractor@@QAE@XZ:near
 extern ??0CTaskComplexUseClosestFreeScriptedAttractorRun@@QAE@XZ:near
 extern ??0CTaskComplexUseClosestFreeScriptedAttractorSprint@@QAE@XZ:near
 extern ??0CTaskSimpleCower@@QAE@XZ:near
-extern ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z:near
+extern _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi:near
 extern ??0CTaskSimpleHandsUp@@QAE@H@Z:near
 extern CTaskComplexFleeEntity__ctor:near
 extern CTaskComplexSeekEntityAiming__ctor:near
@@ -657,7 +657,7 @@ push ebx
 push ebx
 push esi
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 jmp near ptr loc_4c241a
 loc_4c212f:
 push 018h

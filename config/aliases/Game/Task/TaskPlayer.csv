@@ -19,7 +19,7 @@ name,label
 ?Clone@CTaskSimpleSwim@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleSwim5CloneEv
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ControlDuckMove@CTaskSimpleDuck@@QAE_NVCVector2D@@@Z,_ZN15CTaskSimpleDuck15ControlDuckMoveE9CVector2D
-?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,requirePistolWhip???
+?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,_ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
 ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
 ?GetButtonSprintResults@CPlayerPed@@QAEMW4eSprintType@@@Z,sub_60a820

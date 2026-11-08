@@ -8,7 +8,7 @@ extern _ZN7CVector9NormaliseEv:near
 extern _ZNK12CTaskManager16GetTaskSecondaryEi:near
 extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
 extern unk_863c1c:byte
-public ?makeAbortable@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z
+public _ZN26CTaskSimpleFightingControl13MakeAbortableEP4CPediPK6CEvent
 public loc_61dd19
 public loc_61dd28
 public loc_61dda7
@@ -19,7 +19,7 @@ public loc_61de0a
 public loc_61de16
 public loc_61de49
 .text segment byte public use32 'CODE'
-?makeAbortable@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z:
+_ZN26CTaskSimpleFightingControl13MakeAbortableEP4CPediPK6CEvent:
 sub esp, 0Ch
 push ebp
 mov ebp, dword ptr [esp + 018h]
