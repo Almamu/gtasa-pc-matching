@@ -142,7 +142,7 @@ public:
     static int32 GetMemoryUsed();
     static void ClearFlagForAll(uint32 flag);
     static char *GetStreamingBuffer() { return ms_pStreamingBuffer[0]; }
-    static uint32 GetStreamingBufferSize() { return ms_streamingBufferSize; }
+    static int32 GetStreamingBufferSize() { return ms_streamingBufferSize; }
     static const char *GetObjectName(int32);
     static Bool8 IsVeryBusy();
     static void DeleteFarAwayRwObjects(const CVector &posn);
@@ -315,7 +315,7 @@ public:
     static int32 ms_bIsInitialised;
     static CStreaming::StreamChannel ms_channel[2];
     static char *ms_pStreamingBuffer[2];
-    static uint32 ms_streamingBufferSize;
+    static int32 ms_streamingBufferSize;
     static bool ms_bLoadingBigModel;
     static CDirectory *ms_pExtraObjectsDir;
     static CLinkList<CEntity *> ms_rwObjectInstances;
