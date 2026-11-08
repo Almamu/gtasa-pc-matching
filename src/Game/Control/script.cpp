@@ -1,6 +1,8 @@
 #include "script.h"
 #include "../Animation/CutsceneMgr.h"
 #include "carctrl.h"
+#include "../Buildings/IplStore.h"
+#include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -79,6 +81,95 @@ cleanup_entity_struct *CMissionCleanup::FindFree()
     return NULL;
 }
 
+#ifdef NONMATCHING
+// The protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
+// ebx, [ebx]` padding before the loop is a 2-byte one, with junk after the `ret`, and each pool's flag test is `cmp byte
+// ptr [edx + esi], al` with base and index swapped from cl's `[esi + edx]`. Everything else is the same, the
+// out-of-line GetIsStatic calls included. The test of CLEANUP_UNUSED before the switch, where Android has a case, is
+// what gives the original's `test al, al` ahead of the switch's `dec` chain.
+void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++, Curr++)
+    {
+        if (Curr->Type != CLEANUP_UNUSED)
+        switch (Curr->Type)
+        {
+        case CLEANUP_CAR:
+            pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+            if (pVehicle)
+            {
+                if (pVehicle->m_nFlags.bIsStaticWaitingForCollision)
+                {
+                    if (CColStore::HasCollisionLoaded(pVehicle->GetPosition(), pVehicle->GetAreaCode()) &&
+                        CIplStore::HaveIplsLoaded(pVehicle->GetPosition(), pVehicle->GetAreaCode()))
+                    {
+                        pVehicle->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pVehicle->GetIsStatic())
+                        {
+                            pVehicle->AddToMovingList();
+                        }
+                        switch (pVehicle->GetBaseVehicleType())
+                        {
+                        case VEHICLE_TYPE_CAR:
+                        case VEHICLE_TYPE_TRAILER:
+                            ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
+                            break;
+                        case VEHICLE_TYPE_BIKE:
+                            ((CBike *)pVehicle)->PlaceOnRoadProperly();
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        case CLEANUP_CHAR:
+            pPed = CPools::GetPedPool().GetAt(Curr->Id);
+            if (pPed)
+            {
+                if (pPed->m_nFlags.bIsStaticWaitingForCollision)
+                {
+                    if (CColStore::HasCollisionLoaded(pPed->GetPosition(), pPed->GetAreaCode()) &&
+                        CIplStore::HaveIplsLoaded(pPed->GetPosition(), pPed->GetAreaCode()))
+                    {
+                        pPed->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pPed->GetIsStatic())
+                        {
+                            pPed->AddToMovingList();
+                        }
+                    }
+                }
+            }
+            break;
+        case CLEANUP_OBJECT:
+            pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+            if (pObject)
+            {
+                if (pObject->m_nFlags.bIsStaticWaitingForCollision)
+                {
+                    if (CColStore::HasCollisionLoaded(pObject->GetPosition(), pObject->GetAreaCode()) &&
+                        CIplStore::HaveIplsLoaded(pObject->GetPosition(), pObject->GetAreaCode()))
+                    {
+                        pObject->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pObject->GetIsStatic())
+                        {
+                            pObject->AddToMovingList();
+                        }
+                    }
+                }
+            }
+            break;
+        }
+    }
+}
+#endif
+
 void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
 {
     cleanup_entity_struct *Curr = FindFree();
@@ -90,6 +181,78 @@ void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
         Count++;
     }
 }
+
+#ifdef NONMATCHING
+// The protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the object pool's
+// flag test is `cmp byte ptr [esi + eax], cl` with base and index swapped from cl's `[eax + esi]`. Everything else is the
+// same. The test of CLEANUP_UNUSED before the switch, where Android has a case, gives the original's `test al, al`, and
+// with it the out-of-line GetIsStatic calls.
+void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++, Curr++)
+    {
+        if (Curr->Type == Type && Curr->Id == Id)
+        {
+            if (Curr->Type != CLEANUP_UNUSED)
+            switch (Curr->Type)
+            {
+            case CLEANUP_CAR:
+                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+                if (pVehicle)
+                {
+                    if (pVehicle->m_nFlags.bIsStaticWaitingForCollision)
+                    {
+                        pVehicle->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pVehicle->GetIsStatic())
+                        {
+                            pVehicle->AddToMovingList();
+                        }
+                    }
+                }
+                break;
+            case CLEANUP_CHAR:
+                pPed = CPools::GetPedPool().GetAt(Curr->Id);
+                if (pPed)
+                {
+                    if (pPed->m_nFlags.bIsStaticWaitingForCollision)
+                    {
+                        pPed->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pPed->GetIsStatic())
+                        {
+                            pPed->AddToMovingList();
+                        }
+                    }
+                }
+                break;
+            case CLEANUP_OBJECT:
+                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+                if (pObject)
+                {
+                    if (pObject->m_nFlags.bIsStaticWaitingForCollision)
+                    {
+                        pObject->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pObject->GetIsStatic())
+                        {
+                            pObject->AddToMovingList();
+                        }
+                    }
+                }
+                break;
+            }
+            Curr->Id = 0;
+            Curr->Type = CLEANUP_UNUSED;
+            Count--;
+        }
+    }
+}
+#endif
 
 void CUpsideDownCarCheck::Init()
 {
