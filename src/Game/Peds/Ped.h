@@ -413,6 +413,7 @@ public:
     void SayScript(tAudioEvent ScriptID, Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible,
               Bool8 bFrontEnd);
+    void PositionAttachedPed();
 };
 
 // an out-of-line copy lands where its address is taken (NetMessages.cpp's CBArray)

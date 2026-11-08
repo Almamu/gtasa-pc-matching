@@ -177,6 +177,9 @@ public:
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
+    bool GetIsStuck() const { return m_nFlags.bIsStuck; }
+    bool TreatAsPlayerForCollisions() { return m_info.nStatus == STATUS_PLAYER; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }

@@ -63,6 +63,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 566ee0,src/Game/Core/World.cpp,?ProcessLineOfSightSectorList@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N55@Z,nonmatching,1536,90,83cd00,32,cc,83cd00
 5674e0,src/Game/Core/World.cpp,?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,nonmatching,320,90,,,,
 567620,src/Game/Core/World.cpp,?ProcessVerticalLine_FillGlobeColPoints@CWorld@@SA_NABVCVector@@MAAPAVCEntity@@_N22222PAVCStoredCollPoly@@@Z,matching,304,90,,,,
+5684a0,src/Game/Core/World.cpp,?Process@CWorld@@SAXXZ,matching,1584,90,,,,
 568ad0,src/Game/Core/World.cpp,?GetIsLineOfSightSectorClear@CWorld@@SA_NAAVCSector@@AAVCRepeatSector@@ABVCColLine@@_N333333@Z,matching,176,90,,,,
 568b80,src/Game/Core/World.cpp,?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,matching,592,90,,,,
 568dd0,src/Game/Core/World.cpp,?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,matching,544,90,,,,

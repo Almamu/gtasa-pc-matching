@@ -4,10 +4,12 @@
 #include "Dummy.h"
 #include "Entity.h"
 #include "Fire.h"
+#include "LoadMonitor.h"
 #include "Physical.h"
 #include "ModelIndices.h"
 #include "Pools.h"
 #include "player.h"
+#include "references.h"
 #include "Timer.h"
 #include "Wanted.h"
 #include "../Maths/Maths.h"
@@ -23,10 +25,12 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
+#include "../Event/EventGroup.h"
 #include "../Event/Events.h"
 #include "../Control/carctrl.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
+#include "../Control/record.h"
 #include "../Control/tag.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
@@ -37,12 +41,15 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
+#include "../Peds/PedTaskRecord.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Ragdoll/IKChain.h"
 #include "../Renderer/Shadows.h"
+#include "../Text/messages.h"
 #include "../Weapons/explosion.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
@@ -62,6 +69,12 @@ uint16 CWorld::ms_nCurrentScanCode;
 CSector CWorld::ms_aSectors[14400];
 
 int FilledColPointIndex;
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
 
 extern uint8 gCurCamColVars;
 
@@ -1064,6 +1077,305 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
 }
 
 #endif
+
+float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
+
+void CWorld::Process()
+{
+    CPtrNode *pNode;
+    CEntity *pEntity;
+    CObject *pObj;
+
+    // Out of the global event group, into every ped's and group's own events
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetType() == ENTITY_TYPE_PED)
+        {
+            CPed *pPed = (CPed *)pEntity;
+            GetEventGlobalGroup()->AddEventsToPed(pPed);
+        }
+    }
+
+    for (int32 i = 0; i < CPedGroups::MAX_NUM_GROUPS; i++)
+    {
+        if (CPedGroups::ms_activeGroups[i])
+        {
+            CPedGroup *pPedGroup = &CPedGroups::ms_groups[i];
+            GetEventGlobalGroup()->AddEventsToGroup(pPedGroup);
+        }
+    }
+
+    CInformFriendsEventQueue::Process();
+
+    CInformGroupEventQueue::Process();
+
+    GetEventGlobalGroup()->Flush(false);
+
+    // Every 64 frames
+    if ((CTimer::m_FrameCounter & 63) == 0)
+        CReferences::PruneAllReferencesInWorld();
+
+    // Only the cutscene's objects run, those in the world (on a sector's list)
+    if (bProcessCutsceneOnly && CCutsceneMgr::IsCutsceneRunning())
+    {
+        CObject *pObject;
+        for (int32 i = 0; i < 50; i++)
+        {
+            pObject = CCutsceneMgr::GetCutsceneObject(i);
+            if (pObject && pObject->m_listEntryInfo.GetHeadPtr())
+            {
+                pObject->UpdateAnim();
+                pObject->ProcessControl();
+                pObject->ProcessCollision();
+                pObject->UpdateRwMatrix();
+                pObject->UpdateRwFrame();
+            }
+        }
+        return;
+    }
+
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (!pEntity->m_nFlags.bRemoveFromWorld)
+            pEntity->UpdateAnim();
+    }
+
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->m_nFlags.bRemoveFromWorld)
+        {
+            RemoveEntityInsteadOfProcessingIt(pEntity);
+        }
+        else
+        {
+            pEntity->ProcessControl();
+
+            if (pEntity->GetIsStatic())
+                ((CPhysical *)pEntity)->RemoveFromMovingList();
+        }
+    }
+
+    // Again for the entities ProcessControl postponed, which it can't do this time
+    bForceProcessControl = true;
+
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetWasPostponed())
+        {
+            if (pEntity->m_nFlags.bRemoveFromWorld)
+            {
+                RemoveEntityInsteadOfProcessingIt(pEntity);
+            }
+            else
+            {
+                pEntity->ProcessControl();
+
+                if (pEntity->GetIsStatic())
+                    ((CPhysical *)pEntity)->RemoveFromMovingList();
+            }
+        }
+    }
+
+    bForceProcessControl = false;
+
+    pNode = ms_listObjectsWithControlCode.GetHeadPtr();
+    while (pNode)
+    {
+        pObj = (CObject *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        pObj->ProcessControlLogic();
+    }
+
+    g_LoadMonitor.StartTimer(eCollision);
+
+    if (CReplay::Mode != 1)
+    {
+        // Collision: a pass with torque, up to four more without for what isn't in a safe position yet, and a last
+        // one that marks those as stuck
+        bNoMoreCollisionTorque = false;
+
+        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+        while (pNode)
+        {
+            pEntity = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            if (!pEntity->GetIsInSafePosition())
+            {
+                pEntity->ProcessCollision();
+                pEntity->UpdateRwMatrix();
+                pEntity->UpdateRwFrame();
+            }
+        }
+
+        bNoMoreCollisionTorque = true;
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+            while (pNode)
+            {
+                pEntity = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (!pEntity->GetIsInSafePosition())
+                {
+                    pEntity->ProcessCollision();
+                    pEntity->UpdateRwMatrix();
+                    pEntity->UpdateRwFrame();
+                }
+            }
+        }
+
+        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+        while (pNode)
+        {
+            pEntity = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            if (!pEntity->GetIsInSafePosition())
+            {
+                pEntity->SetIsStuck(true);
+                pEntity->ProcessCollision();
+                pEntity->UpdateRwMatrix();
+                pEntity->UpdateRwFrame();
+
+                if (!pEntity->GetIsInSafePosition())
+                    pEntity->SetIsStuck(true);
+            }
+        }
+
+        // Then two passes pushing out what's still colliding. What the second can't free is stuck, and a player
+        // stuck there also slows down
+        bSecondShift = false;
+
+        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+        while (pNode)
+        {
+            pEntity = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            if (!pEntity->GetIsInSafePosition())
+            {
+                pEntity->ProcessShift();
+                pEntity->UpdateRwMatrix();
+                pEntity->UpdateRwFrame();
+
+                if (!pEntity->GetIsInSafePosition())
+                    pEntity->SetIsStuck(true);
+            }
+        }
+
+        bSecondShift = true;
+
+        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+        while (pNode)
+        {
+            pEntity = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            if (!pEntity->GetIsInSafePosition())
+            {
+                pEntity->ProcessShift();
+                pEntity->UpdateRwMatrix();
+                pEntity->UpdateRwFrame();
+
+                if (!pEntity->GetIsInSafePosition())
+                {
+                    pEntity->SetIsStuck(true);
+
+                    if (pEntity->TreatAsPlayerForCollisions())
+                    {
+                        CPhysical *pPhysicalTemp = (CPhysical *)pEntity;
+                        pPhysicalTemp->m_vecMoveSpeed *=
+                            CMaths::Pow(WORLD_PLAYER_SHIFT_DAMPING, CTimer::GetTimeStep());
+                        pPhysicalTemp->ApplyMoveSpeed();
+                        pPhysicalTemp->ApplyTurnSpeed();
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        // A replay being played back sets everything where it was: no collision, and everything is in a safe
+        // position
+        pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+        while (pNode)
+        {
+            pEntity = (CEntity *)pNode->GetPtr();
+            pNode = pNode->GetNextPtr();
+
+            pEntity->SetIsInSafePosition(true);
+            pEntity->UpdateRwMatrix();
+            pEntity->UpdateRwFrame();
+        }
+    }
+
+    g_LoadMonitor.EndTimer(eCollision);
+
+    CVehicleRecording::SaveOrRetrieveDataForThisFrame();
+
+    g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
+
+    ProcessAttachedEntities();
+
+    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    while (pNode)
+    {
+        pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetType() == ENTITY_TYPE_PED)
+        {
+            CPed *pPed = (CPed *)pEntity;
+            pPed->GetPedIntelligence()->ProcessAfterProcCol();
+
+            if (pPed->m_pAttachToEntity)
+            {
+                pPed->m_pNOCollisionVehicle = pPed->m_pAttachToEntity;
+                pPed->PositionAttachedPed();
+                pPed->UpdateRwMatrix();
+                pPed->UpdateRwFrame();
+            }
+        }
+    }
+
+    CMessages::Process();
+
+    for (Int32 ndx = 0; ndx < 2; ndx++)
+    {
+        if (Players[ndx].pPed)
+            Players[ndx].Process(ndx);
+    }
+
+    CPedScriptedTaskRecord::Process();
+
+    CPedGroups::Process();
+
+    // Each every 8 frames, on frames of their own
+    if ((CTimer::m_FrameCounter & 7) == 1)
+        RemoveFallenPeds();
+    else if ((CTimer::m_FrameCounter & 7) == 5)
+        RemoveFallenCars();
+}
 
 bool CWorld::GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector, const CColLine &line,
                                          bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
