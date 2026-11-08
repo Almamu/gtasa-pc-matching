@@ -3,8 +3,15 @@ name,label
 ?AvoidTheGeometry@CCamera@@QAEXABVCVector@@0AAV2@M@Z,sub_514030
 ?BOAT_UNDERWATER_CAM_BLUR@@3HA,a5
 ?BOAT_UNDERWATER_CAM_COLORMAG_LIMIT@@3MA,unk_8cc7a8
+?CacheLastSettingsDWCineyCam@CCam@@QAEXXZ,sub_50d7a0
+?CameraConeCastVsWorldCollision@CCollision@@SA_NPAVCColSphere@@0PAMM@Z,sub_41b000
 ?ConeCastCollisionResolve@CCamera@@QAE_NPAVCVector@@00MMPAM@Z,sub_51a5d0
+?DWCineyCamLastFov@@3MA,unk_b6ec0c
+?DWCineyCamLastFwd@@3VCVector@@A,unk_b6feb0
+?DWCineyCamLastNearClip@@3MA,unk_b6ec08
 ?DWCineyCamLastPos@@3VCVector@@A,unk_b6fe8c
+?DWCineyCamLastRight@@3VCVector@@A,unk_b6fea4
+?DWCineyCamLastUp@@3VCVector@@A,unk_b6fe98
 ?FadeBlue@CDraw@@2EA,unk_c3efaa
 ?FadeGreen@CDraw@@2EA,unk_c3efa9
 ?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
@@ -21,11 +28,13 @@ name,label
 ?MI_TRAFFICLIGHTS_GAY@@3GA,MI_TRAFFICLIGHTS_GAY
 ?MI_TRAFFICLIGHTS_MIAMI@@3GA,MI_TRAFFICLIGHTS_MIAMI
 ?MI_TRAFFICLIGHTS_TWOVERTICAL@@3GA,MI_TRAFFICLIGHTS_TWOVERTICAL
+?Process@CHandShaker@@QAEXM@Z,_ZN11CHandShaker7ProcessEf
 ?ProcessFOVLerp@CCamera@@QAEXM@Z,_ZN7CCamera14ProcessFOVLerpEf
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?ProcessVectorMoveLinear@CCamera@@QAEXM@Z,sub_50d430
 ?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
 ?Reset@CIdleCam@@QAEX_N@Z,_ZN8CIdleCam5ResetEb
+?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
 ?TheCamera@@3VCCamera@@A,TheCamera
@@ -34,6 +43,7 @@ name,label
 ?gDWCineyCamEndTime@@3HA,unk_8ccba4
 ?gDWCineyCamStartTime@@3HA,unk_8ccba0
 ?gDWLastModeForCineyCam@@3HA,unk_8cc488
+?gHandShaker@@3PAVCHandShaker@@A,gHandShaker
 ?gIdleCam@@3VCIdleCam@@A,gIdleCam
 ?gLastFrameProcessedDWCineyCam@@3HA,unk_8ccb9c
 ?gMovieCamMaxDist@@3PAMA,unk_8ccbf0
@@ -42,6 +52,7 @@ name,label
 ?gbCineyCamMessageDisplayed@@3CA,gbCineyCamMessageDisplayed
 ?gbExitCam@@3PA_NA,unk_b6ec70
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miBollardlight@@3GA,_miBollardlight

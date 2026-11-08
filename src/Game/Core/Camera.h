@@ -288,7 +288,29 @@ public:
                                       CVector *targetMotion, float *targetVel, CVector *targetAngMotion,
                                       float *targetAngVel, class CColSphere *sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck);
+    void CacheLastSettingsDWCineyCam();
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+};
+
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
 };
 
 class CQueuedMode

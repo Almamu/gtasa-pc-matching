@@ -17,8 +17,10 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/Collision.h"
 #include "Pad.h"
 #include "ModelIndices.h"
+#include "../RwStuff/setup.h"
 
 // without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
@@ -1126,6 +1128,11 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
 }
 
 extern CVector DWCineyCamLastPos;
+extern CVector DWCineyCamLastUp;
+extern CVector DWCineyCamLastRight;
+extern CVector DWCineyCamLastFwd;
+extern float DWCineyCamLastFov;
+extern float DWCineyCamLastNearClip;
 
 void CCam::GetCoreDataForDWCineyCamMode(CEntity **pEntity, CVehicle **pVehicle, CVector *dst, CVector *src,
                                         CVector *targetUp, CVector *targetRight, CVector *targetForward,
@@ -1148,4 +1155,102 @@ void CCam::GetCoreDataForDWCineyCamMode(CEntity **pEntity, CVehicle **pVehicle, 
     *targetAngVel = targetAngMotion->Magnitude();
 
     sph->Set((*pVehicle)->GetBoundRadius(), (*pVehicle)->GetBoundCentre(), 0, 0, 255);
+}
+
+bool CCamera::ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
+                                       float *pDist)
+{
+    if (*pPos == *pLookAt)
+        return false;
+
+    CColSphere lookAt;
+    lookAt.Set(rad, *pLookAt, 0, 0, 255);
+
+    CColSphere cam;
+    cam.Set(rad, *pPos, 0, 0, 255);
+
+    bool bCollided = CCollision::CameraConeCastVsWorldCollision(&lookAt, &cam, pDist, minDist);
+
+    if (bCollided)
+    {
+        CVector d = *pPos - *pLookAt;
+        *pDest = *pLookAt + *pDist * d;
+    }
+    else
+    {
+        *pDest = *pPos;
+        *pDist = 1.0f;
+    }
+
+    return bCollided;
+}
+
+extern CHandShaker gHandShaker[6];
+
+// PC sets Front.x before Front.y, where Android's chains them y first; the near clip is 0.4 whatever nearClip is
+void CCam::Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake)
+{
+    Front = *pDst - *pSrc;
+    Front.Normalise();
+
+    Source = *pSrc;
+
+    Up = CVector(CMaths::Sin(roll), 0.0f, CMaths::Cos(roll));
+    CVector TempRight = CrossProduct(Front, Up);
+    TempRight.Normalise();
+    Up = CrossProduct(TempRight, Front);
+
+    if (Front.x == 0.0f && Front.y == 0.0f)
+    {
+        Front.x = 0.0001f;
+        Front.y = 0.0001f;
+    }
+
+    TempRight = CrossProduct(Front, Up);
+    TempRight.Normalise();
+    Up = CrossProduct(TempRight, Front);
+
+    FOV = fov;
+
+    RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+
+    CacheLastSettingsDWCineyCam();
+
+    gLastFrameProcessedDWCineyCam = CTimer::m_FrameCounter;
+
+    CHandShaker *pS = &gHandShaker[0];
+    pS->Process(degreeShake);
+    roll = pS->ang.z * degreeShake;
+    CVector temp = Multiply3x3(Front, pS->resultMat);
+    Front = temp;
+
+    Front.Normalise();
+
+    Source = *pSrc;
+
+    Up = CVector(CMaths::Sin(roll), 0.0f, CMaths::Cos(roll));
+    TempRight = CrossProduct(Front, Up);
+    TempRight.Normalise();
+    Up = CrossProduct(TempRight, Front);
+
+    if (Front.x == 0.0f && Front.y == 0.0f)
+    {
+        Front.x = 0.0001f;
+        Front.y = 0.0001f;
+    }
+
+    TempRight = CrossProduct(Front, Up);
+    TempRight.Normalise();
+    Up = CrossProduct(TempRight, Front);
+}
+
+void CCam::CacheLastSettingsDWCineyCam()
+{
+    DWCineyCamLastUp = Up;
+    CVector TempRight = CrossProduct(Front, Up);
+    DWCineyCamLastRight = TempRight;
+    DWCineyCamLastFwd = Front;
+    DWCineyCamLastFov = FOV;
+    DWCineyCamLastNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    DWCineyCamLastPos = Source;
 }

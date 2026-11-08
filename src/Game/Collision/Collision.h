@@ -86,4 +86,5 @@ public:
     static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                   CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                   bool bReturnAllCollisions);
+    static bool CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, float *pDist, float minDist);
 };
