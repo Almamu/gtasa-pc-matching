@@ -2,7 +2,9 @@ name,label
 ??_C@_08KLONKFEB@spraycan?$AA@,aSpraycan_0
 ??_C@_0N@GOMJCMDH@extinguisher?$AA@,aExtinguisher_0
 ??_C@_0N@LIEEMEIA@flamethrower?$AA@,aFlamethrower
+?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?DistToLine@CCollision@@SAMPBVCVector@@00@Z,_ZN10CCollision10DistToLineEPK7CVectorS2_S2_
+?DoBulletImpact@CWeapon@@QAEXPAVCEntity@@0PAVCVector@@1PAVCColPoint@@H@Z,_ZN7CWeapon14DoBulletImpactEP7CEntityS1_P7CVectorS3_P9CColPointi
 ?FireFixedMachineGuns@CVehicle@@QAEXXZ,_ZN8CVehicle20FireFixedMachineGunsEv
 ?FireInstantHitFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,_ZN7CWeapon21FireInstantHitFromCarEP8CVehiclebb
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
@@ -16,6 +18,8 @@ name,label
 ?Update@CBulletInfo@@SAXXZ,_ZN11CBulletInfo6UpdateEv
 ?Update@CExplosion@@SAXXZ,_ZN10CExplosion6UpdateEv
 ?Update@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo6UpdateEv
+?bIncludeBikers@CWorld@@2EA,_ZN6CWorld14bIncludeBikersE
+?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
@@ -25,12 +29,15 @@ name,label
 ?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
+?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 __real@00000000,fZero
 __real@38000100,unk_858c7c
+__real@3d4ccccd,g_blendDistInv_
 __real@3d75c28f,unk_859934
 __real@3dcccccd,unk_858b1c
 __real@3e800000,unk_858c84
 __real@3ecccccc,unk_862d50
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c

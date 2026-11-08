@@ -59,6 +59,10 @@ public:
     void StopWeaponEffect();
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
+    void DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
+                        CColPoint *pColPoint, int nIncrementalHit);
+    void FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle, CEntity *pShotOwner);
+    bool LaserScopeDot(CVector *ScreenCoords, float *fScale);
     bool FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
     // PC's returns whether it fired (FireFromCar tests it)
     bool FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);

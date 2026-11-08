@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73a360,src/Game/Weapons/Weapon.cpp,?UpdateWeapons@CWeapon@@SAXXZ,matching,32,90,,,,
 73a380,src/Game/Weapons/Weapon.cpp,?Shutdown@CWeapon@@QAEXXZ,matching,96,90,,,,
 73a3e0,src/Game/Weapons/Weapon.cpp,?AddGunshell@CWeapon@@QAEXPAVCEntity@@ABVCVector@@ABVCVector2D@@M@Z,matching,336,90,,,,
+73a8d0,src/Game/Weapons/Weapon.cpp,?LaserScopeDot@CWeapon@@QAE_NPAVCVector@@PAM@Z,matching,496,90,,,,
 73aeb0,src/Game/Weapons/Weapon.cpp,?Reload@CWeapon@@QAEXPAVCPed@@@Z,matching,80,90,,,,
 73b1c0,src/Game/Weapons/Weapon.cpp,?IsTypeMelee@CWeapon@@QBE_NXZ,matching,32,90,,,,
 73b1e0,src/Game/Weapons/Weapon.cpp,?IsType2Handed@CWeapon@@QAE_NXZ,matching,48,90,,,,
@@ -15,6 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73b380,src/Game/Weapons/Weapon.cpp,?TargetWeaponRangeMultiplier@CWeapon@@SAMPAVCEntity@@0@Z,matching,176,90,,,,
 73b430,src/Game/Weapons/Weapon.cpp,??0CWeapon@@QAE@W4eWeaponType@@H@Z,matching,112,90,,,,
 73b4a0,src/Game/Weapons/Weapon.cpp,?Initialise@CWeapon@@QAEXW4eWeaponType@@HPAVCPed@@@Z,matching,176,90,,,,
+73cba0,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar2@CWeapon@@QAEXVCVector@@0PAVCVehicle@@PAVCEntity@@@Z,matching,544,90,848e60,32,cc,848e60
 73def0,src/Game/Weapons/Weapon.cpp,?CanBeUsedFor2Player@CWeapon@@QAE_NXZ,matching,16,90,,,,
 73e560,src/Game/Weapons/Weapon.cpp,?EvaluateTargetForHeatSeekingMissile@CWeapon@@SAMPAVCEntity@@AAVCVector@@1M_N0@Z,matching,304,90,,,,
 73e690,src/Game/Weapons/Weapon.cpp,?DoWeaponEffect@CWeapon@@QAEXVCVector@@0@Z,matching,368,90,,,,

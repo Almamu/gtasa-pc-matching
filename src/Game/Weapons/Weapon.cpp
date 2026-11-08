@@ -5,13 +5,26 @@
 #include "WeaponInfo.h"
 #include "explosion.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Animation/AnimBlendAssociation.h"
+#include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
+#include "../Core/Crime.h"
+#include "../Core/player.h"
+#include "../Event/EventGroup.h"
+#include "../Event/Events.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/specialfx.h"
+#include "../Vehicles/WaterLevel.h"
 #include "../Control/cheat.h"
 #include "../Core/General.h"
 #include "../Core/Stats.h"
+#include "../Core/SurfaceTable.h"
 #include "../Core/World.h"
 #include "../Effects/fxUtils.h"
 #include "../Renderer/birds.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/Shadows.h"
 #include "../Core/Camera.h"
 #include "../Core/Pools.h"
@@ -474,4 +487,142 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
     }
     m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
     return true;
+}
+
+bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
+{
+    CVector vecShotVector, vecShotOrigin, vecPos;
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    float fRange = pWeaponInfo->GetWeaponRange();
+
+    vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Front * 0.5f + TheCamera.Cams[TheCamera.ActiveCam].Source;
+    vecShotVector = TheCamera.Cams[TheCamera.ActiveCam].Front;
+    vecShotVector.Normalise();
+    vecShotVector *= fRange;
+    vecShotVector += vecShotOrigin;
+
+    if (CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, true, true, true, true, false,
+                                   false, false, false))
+    {
+        RwV3d ScreenPos = colPoint.GetPosition();
+        float ScaleX, ScaleY;
+
+        if (CSprite::CalcScreenCoors(colPoint.GetPosition(), &ScreenPos, &ScaleX, &ScaleY, true, true))
+        {
+            ScreenCoords->x = ScreenPos.x;
+            ScreenCoords->y = ScreenPos.y;
+            ScreenCoords->z = ScreenPos.z;
+            *fScale = ScaleX / 20.0f;
+
+            CCoronas::RegisterCorona((UInt32)this + 7, NULL, 128, 0, 0, 255, colPoint.GetPosition(), 1.2f, 50.0f,
+                                     CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_ON, 0.0f, false, 1.5f, false, 15.0f, false,
+                                     false);
+            return true;
+        }
+    }
+    return false;
+}
+
+void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
+{
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+    CPed *pHitPed;
+
+    CVector Temp;
+
+    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, *pStartCoors, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f,
+                           0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+
+    CWorld::ProcessLineOfSight(*pStartCoors, *pEndCoors, colPoint, pHitEntity, true, true, true, true, true, true,
+                               false, false);
+
+    if (pHitEntity)
+        CBulletTraces::AddTrace(pStartCoors, &colPoint.GetPosition(), 0.02f, 750, 150);
+    else
+        CBulletTraces::AddTrace(pStartCoors, pEndCoors, 0.02f, 750, 150);
+
+    if (pHitEntity)
+    {
+        if (pHitEntity->GetIsTypePed())
+        {
+            pHitPed = (CPed *)pHitEntity;
+            int32 nPedState = pHitPed->GetPedState();
+            if (!(nPedState == PED_DIE || nPedState == PED_DEAD))
+            {
+                CVector vecSpatter;
+                CVector vecTarget = pHitPed->GetPosition();
+                CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
+                int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
+                CAnimBlendAssociation *pNewAnim;
+
+                pNewAnim = CAnimManager::AddAnimation((RpClump *)pHitPed->m_pRwObject, ANIM_STD_PED,
+                                                      (AnimationId)(ANIM_STD_HITBYGUN_FRONT + dir));
+                pNewAnim->SetBlendAmount(0.0f);
+                pNewAnim->SetBlendDelta(8.0f);
+
+                CWeapon::GenerateDamageEvent(pHitPed, NULL, WEAPONTYPE_UZI_DRIVEBY, Damage,
+                                             (ePedPieceTypes)colPoint.GetPieceTypeB(), dir);
+            }
+        }
+        else if (pHitEntity->GetIsTypeVehicle())
+        {
+            ((CVehicle *)pHitEntity)
+                ->InflictDamage(NULL, WEAPONTYPE_MICRO_UZI, (float)Damage, CVector(0.0f, 0.0f, 0.0f));
+        }
+
+        {
+            CVector vBulletPath = *pEndCoors - *pStartCoors;
+            vBulletPath.Normalise();
+            float fDotP = DotProduct(vBulletPath, colPoint.GetNormal());
+            if (fDotP < 0.0f)
+            {
+                float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+                AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
+                                            fAngleOfIncidence);
+            }
+        }
+    }
+    else
+    {
+        float WaterLevel;
+        CVector SplashPoint;
+        if (CWaterLevel::GetWaterLevel(pEndCoors->x, pEndCoors->y, pEndCoors->z + 10.0f, &WaterLevel, true, NULL))
+        {
+            SplashPoint = *pEndCoors;
+            SplashPoint.z = WaterLevel;
+            AudioEngine.ReportBulletHit(NULL, SURFACE_TYPE_WATER_SHALLOW, SplashPoint, 0.0f);
+        }
+    }
+}
+
+void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle,
+                                     CEntity *pShotOwner)
+{
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    CEntity *pHitEntity = NULL;
+
+    CColPoint colPoint;
+
+    CCrime::ReportCrime(CRIME_POSSESSION_GUN, FindPlayerPed(-1), FindPlayerPed(-1));
+
+    CEventGunShot eventGunShot(pShotOwner ? pShotOwner : pVehicle, vecShotOrigin, vecShotTarget,
+                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
+    GetEventGlobalGroup()->Add(eventGunShot, false);
+
+    g_InterestingEvents.Add((CInterestingEvents::EType)22, pShotOwner);
+
+    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f,
+                           0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+
+    CWorld::bIncludeBikers = true;
+    CWorld::pIgnoreEntity = pVehicle;
+    ProcessLineOfSight(vecShotOrigin, vecShotTarget, colPoint, pHitEntity, m_eWeaponType, pShotOwner, true, true, true,
+                       true, true, false, false);
+    CWorld::ResetLineTestOptions();
+
+    DoBulletImpact(pShotOwner, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
 }
