@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _isPedTypeFemale
+public _ZN8CPedType12IsFemaleTypeEi
 public loc_43a6b1
 .text segment byte public use32 'CODE'
-_isPedTypeFemale:
+_ZN8CPedType12IsFemaleTypeEi:
 mov eax, dword ptr [esp + 4]
 cmp eax, 016h
 je short loc_43a6b1

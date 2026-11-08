@@ -168,4 +168,10 @@ public:
     uint8 _pad90[0x4];  // 0x90: not declared yet
     Int8 RecordingNumber;  // 0x94
     uint8 _pad95[0x3];  // 0x95: not declared yet
+    void SetMission(Int8 NewMission)
+    {
+        // missions 57 and 58 can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
+        if (Mission != 57 && Mission != 58)
+            Mission = NewMission;
+    }
 };
