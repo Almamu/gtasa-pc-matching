@@ -319,7 +319,7 @@ public unk_c812d8
 public unk_c812dc
 public unk_c812e0
 public unk_c812e4
-public CWaterManager__WaveLevel
+public _ZN8CWeather8WavynessE
 public unk_c812ec
 public _ZN8CWeather4WindE
 public unk_c812f4
@@ -1044,7 +1044,7 @@ unk_c812e0:
 db 4 dup (?)
 unk_c812e4:
 db 4 dup (?)
-CWaterManager__WaveLevel:
+_ZN8CWeather8WavynessE:
 db 4 dup (?)
 unk_c812ec:
 db 4 dup (?)

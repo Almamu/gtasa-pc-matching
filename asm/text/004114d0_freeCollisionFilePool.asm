@@ -10,7 +10,7 @@ extern _ZN9CColStore12ms_pQuadTreeE:byte
 extern _ZdaPv:near
 extern _ZdlPv:near
 extern sub_411330:near
-public _freeCollisionFilePool
+public _ZN9CColStore8ShutdownEv
 public loc_4114e0
 public loc_411501
 public loc_411536
@@ -18,7 +18,7 @@ public loc_411540
 public loc_411549
 public loc_411569
 .text segment byte public use32 'CODE'
-_freeCollisionFilePool:
+_ZN9CColStore8ShutdownEv:
 push ecx
 mov eax, dword ptr ds:[_ZN9CColStore11ms_pColPoolE]
 push ebx

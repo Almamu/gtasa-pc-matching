@@ -334,7 +334,7 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 54:
         case 55:
         case 63:
-            if (FrontEndMenuManager.m_field45 && force < 0)
+            if (FrontEndMenuManager.m_field45[0] && force < 0)
                 return true;
             if (force == 1)
                 return true;
@@ -365,13 +365,13 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
         case 60:
         case 61:
         case 62:
-            if (FrontEndMenuManager.m_field46 && force < 0)
+            if (FrontEndMenuManager.m_field45[1] && force < 0)
                 return true;
             if (force == 3)
                 return true;
             break;
         default:
-            if (FrontEndMenuManager.m_field48 && force < 0)
+            if (FrontEndMenuManager.m_field45[3] && force < 0)
                 return true;
             if (force == 2)
                 return true;
@@ -1406,7 +1406,7 @@ void CRadar::DrawRadarGangOverlay(bool bFullMap)
     if (!CGangWars::bGangWarsActive)
         return;
 
-    if (!FrontEndMenuManager.m_field49)
+    if (!FrontEndMenuManager.m_field45[4])
         return;
 
     for (Int32 C = 0; C < CTheZones::TotalNumberOfNavigationZones; C++)
@@ -1639,7 +1639,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
             else
                 newBlipHeight = 2;
 
-            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field47)
+            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
             {
                 ShowRadarTraceWithHeight(screenPt.x, screenPt.y, p_RadarTrace->nBlipScale, BlipColour >> 24,
                                          BlipColour >> 16, BlipColour >> 8, BlipAlpha, newBlipHeight);

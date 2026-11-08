@@ -98,6 +98,7 @@ public:
     static void UpdateTrains();
     static void DisableRandomTrains(bool bDisable);
     static void RemoveMissionTrains();
+    static void DoTrainGenerationAndRemoval();
     static void ReleaseMissionTrains();
     static void ReleaseOneMissionTrain(CTrain *pEngine);
     static void RemoveOneMissionTrain(CTrain *pEngine);

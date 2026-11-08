@@ -12,7 +12,7 @@ extern _floor:near
 extern fOne:byte
 extern fZero:byte
 extern sub_6e6ef0:near
-extern sub_6e7680:near
+extern _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv:near
 extern unk_858b90:byte
 extern unk_858cec:byte
 extern unk_858f34:byte
@@ -69,7 +69,7 @@ push ebp
 push esi
 push edi
 mov dword ptr ds:[unk_c1f960], 0
-call near ptr sub_6e7680
+call near ptr _ZN11CWaterLevel26RenderAndEmptyRenderBufferEv
 fild dword ptr [esp + 0134h]
 mov ecx, dword ptr [esp + 0DCh]
 mov edi, dword ptr [esp + 0D8h]

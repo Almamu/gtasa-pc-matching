@@ -9,10 +9,12 @@ extern _ZN5CTasknwEj:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _eh_handler_690f30:near
 public CTask_870ADC__m24
+public ?CreateFirstSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z
 public loc_690f5b
 public loc_690fa8
 .text segment byte public use32 'CODE'
 CTask_870ADC__m24:
+?CreateFirstSubTask@CTaskComplexFacial@@UAEPAVCTask@@PAVCPed@@@Z:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_690f30
