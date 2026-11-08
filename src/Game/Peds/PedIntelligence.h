@@ -237,6 +237,7 @@ public:
     // inline in Android; PC calls an out-of-line copy (421050)
     void IncrementAngerAtPlayer(const int iAnger);
     CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
+    // inline in Android; PC calls an out-of-line copy (421050)
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);

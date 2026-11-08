@@ -179,4 +179,31 @@ public:
     static void SteerAIHeliToLand(CAutomobile *pVeh);
     static void SteerAIHeliToKeepEntityInView(CAutomobile *pVeh);
     static void FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget);
+    static void SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysical *pException, float TargetX,
+                                                      float TargetY, float *pSteerAngle, float *pGasPedal,
+                                                      float *pBrakePedal, bool *pHandBrake);
+    static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEntity *pTargetEntity, float TargetX,
+                                                         float TargetY, float TargetVelX, float TargetVelY,
+                                                         float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                                         bool *pHandBrake);
+    static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
+                                                              float TargetVelX, float TargetVelY, float *pSteerAngle,
+                                                              float *pGasPedal, float *pBrakePedal, bool *pHandBrake);
+    static void SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
+                                               float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                               bool *pHandBrake);
+    static void SteerAICarParkParallel(CVehicle *pCar, float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                       bool *pHandBrake);
+    static void SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                            bool *pHandBrake);
+    static void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                           float *pBrakePedal, bool *pHandBrake);
+    static void SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                float *pBrakePedal, bool *pHandBrake);
+    static void SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                       float *pBrakePedal, bool *pHandBrake);
+    static void SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                  float *pBrakePedal, bool *pHandBrake);
+    static void DragCarToPoint(CVehicle *pVehicle, CVector *pCoors);
 };
+
