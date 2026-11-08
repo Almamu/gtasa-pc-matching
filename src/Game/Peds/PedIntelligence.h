@@ -21,6 +21,18 @@ public:
     static const float ms_fMinAvoidSpeed;
 };
 
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+};
+
+class CObjectPotentialCollisionScanner
+{
+public:
+    static const float ms_fObjectAvoidDistance;
+};
+
 class CEntityScanner
 {
     friend class CPedIntelligence;
@@ -213,6 +225,7 @@ public:
     static int ms_iDesiredMoveState;
     void FlushIntelligence();
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
+    float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
@@ -345,4 +358,5 @@ public:
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
+    static bool8 AreFriends(const CPed &ped1, const CPed &ped2);
 };

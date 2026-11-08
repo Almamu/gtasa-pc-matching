@@ -1,4 +1,12 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+674ea0,src/Game/Task/TaskInterior.cpp,??0CEventInteriorUseInfo@@QAE@PAUInteriorInfo_t@@PAVInterior_c@@HE@Z,matching,48,90,,,,
+674ed0,src/Game/Task/TaskInterior.cpp,??1CEventInteriorUseInfo@@UAE@XZ,matching,16,90,,,,
+674ee0,src/Game/Task/TaskInterior.cpp,?GetEventType@CEventInteriorUseInfo@@UBEHXZ,matching,16,90,,,,
+674ef0,src/Game/Task/TaskInterior.cpp,?GetLifeTime@CEventInteriorUseInfo@@UBEHXZ,matching,16,90,,,,
+674f00,src/Game/Task/TaskInterior.cpp,?Clone@CEventInteriorUseInfo@@UBEPAVCEvent@@XZ,matching,128,90,845b70,32,cc,845b70
+674f80,src/Game/Task/TaskInterior.cpp,?AffectsPed@CEventInteriorUseInfo@@UBE_NPAVCPed@@@Z,matching,16,90,,,,
+674f90,src/Game/Task/TaskInterior.cpp,??_GCEventInteriorUseInfo@@UAEPAXI@Z,matching,32,90,,,,
+674fb0,src/Game/Task/TaskInterior.cpp,?GetEventPriority@CEventInteriorUseInfo@@UBEHXZ,matching,16,90,,,,
 674fc0,src/Game/Task/TaskInterior.cpp,??0CTaskInteriorBeInHouse@@QAE@PAVInteriorGroup_c@@@Z,matching,48,90,,,,
 674ff0,src/Game/Task/TaskInterior.cpp,?GetTaskType@CTaskInteriorBeInHouse@@UBEHXZ,matching,16,90,,,,
 675000,src/Game/Task/TaskInterior.cpp,??1CTaskInteriorBeInHouse@@UAE@XZ,matching,16,90,,,,

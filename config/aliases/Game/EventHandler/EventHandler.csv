@@ -1,6 +1,5 @@
 name,label
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTaskComplexMoveSeekEntity__ctor
-??0CTaskComplexAvoidOtherPedWhileWandering@@QAE@PAVCPed@@ABVCVector@@H@Z,CTaskComplexMoveAvoidOtherPedWhileWandering__ctor
 ??0CTaskComplexEvasiveStep@@QAE@PAVCEntity@@ABVCVector@@@Z,CTaskComplexEvasiveStep__ctor
 ??0CTaskComplexFallAndGetUp@@QAE@HH@Z,CTaskComplexFallAndGetUp__ctor_0
 ??0CTaskComplexGangJoinRespond@@QAE@E@Z,CTask_86FB5C__constructor
