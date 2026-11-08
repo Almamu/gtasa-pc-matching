@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Task.h"
+#include "TaskAnims.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 #include "TaskAnims.h"
@@ -465,6 +466,7 @@ public:
     void ContinueFrom(const CTaskComplexWander &taskWander);
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     static CTaskComplexWander *GetWanderTaskByPedType(const CPed &ped);
+    static CTaskComplexWander *GetWanderTaskByPedType(const int32 pedType);
     virtual ~CTaskComplexWander();
     virtual CTask *Clone() const = 0;
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_WANDER; }
@@ -485,6 +487,90 @@ private:
     bool ScanForBlockedNode(CPed *pPed, const CNodeAddress &nextNode) const;
     bool ScanForBlockedNode(const CVector &vTarget, const CEntity *pBlockEntity) const;
     CTask *CreateSubTask(const CPed *pPed, const int iSubTaskType);
+};
+
+class CColSphere;
+
+// 0x60 bytes (Clone's new); its asm labels say CTaskComplexMoveAvoidOtherPedWhileWandering
+class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex
+{
+public:
+    static const float ms_fPedAvoidRadius;
+    static const int ms_iPeriod;
+private:
+    CPed *m_pOtherPed;  // 0x0c
+    CVector m_vStartPoint;  // 0x10
+    CVector m_vTarget;  // 0x1c
+    CVector m_vDetourTarget;  // 0x28
+    CVector m_vNewTarget;  // 0x34
+    CTaskTimer m_Timer;  // 0x40
+    CTaskTimer m_DontQuitYetTimer;  // 0x4c
+    int m_iMoveState;  // 0x58
+    uint8 m_bDoingIK : 1;  // 0x5c
+    uint8 m_bWantsToQuit : 1;
+    uint8 m_bMovingTarget : 1;
+public:
+    CTaskComplexAvoidOtherPedWhileWandering(CPed *, const CVector &, const int);
+    virtual ~CTaskComplexAvoidOtherPedWhileWandering();
+    virtual CTask *Clone() const
+    {
+        CTask *p = new CTaskComplexAvoidOtherPedWhileWandering(m_pOtherPed, m_vTarget, m_iMoveState);
+        if (m_bMovingTarget)
+            ((CTaskComplexAvoidOtherPedWhileWandering *)p)->SetMovingTarget();
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetOtherPed() const { return m_pOtherPed; }
+    void SetMovingTarget() { m_bMovingTarget = true; }
+    void SetQuitFlag() { m_bWantsToQuit = true; }
+private:
+    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
+    bool ComputeDetourTarget(const CPed &ped);
+    bool ComputeDetourTarget(const CPed &ped, CColSphere &sphere);
+    bool NearbyPedsInSphere(const CPed &ped, const CColSphere &sphere, CPed **nearbyPeds, CPed **accountedPeds);
+    void ComputeSphere(CColSphere &sphere, CPed **accountedPeds);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
+};
+
+// 0x5c bytes (Clone's new)
+class CTaskComplexAvoidEntity : public CTaskComplex
+{
+public:
+    static const float ms_fEntityAvoidRadius;
+    static const int ms_iPeriod;
+private:
+    CEntity *m_pEntity;  // 0x0c
+    int m_iMoveState;  // 0x10
+    CVector m_vStartPoint;  // 0x14
+    CVector m_vTarget;  // 0x20
+    CVector m_vDetourTarget;  // 0x2c
+    CVector m_vNewTarget;  // 0x38
+    CTaskTimer m_Timer;  // 0x44
+    uint8 m_bDoingIK : 1;  // 0x50
+public:
+    CTaskComplexAvoidEntity(const int, CEntity *, const CVector &);
+    virtual ~CTaskComplexAvoidEntity();
+    virtual CTask *Clone() const { return new CTaskComplexAvoidEntity(m_iMoveState, m_pEntity, m_vTarget); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_ENTITY; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CEntity *GetEntity() const { return m_pEntity; }
+private:
+    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
+    bool ComputeDetourTarget(const CPed &ped);
+    bool ComputeDetourTarget(const CPed &ped, const CColSphere &sphere);
+    bool NearbyEntitiesInSphere(const CPed &ped, const CColSphere &sphere, CEntity **nearbyEntities,
+                                CEntity **accountedEntities);
+    void ComputeSphere(CColSphere &sphere, CEntity **accountedEntities);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
 };
 
 class CTaskComplexWanderMedic : public CTaskComplexWander
@@ -530,6 +616,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetTarget(const CVector &);
+private:
+    CTask *CreateSubTask(const int iTaskType, CPed *pPed) const;
 };
 
 // 0x28 bytes
@@ -544,31 +632,64 @@ public:
     CTaskComplexTurnToFaceEntityOrCoord(CEntity *, const float, const float);
     CTaskComplexTurnToFaceEntityOrCoord(const CVector &, const float, const float);
     virtual ~CTaskComplexTurnToFaceEntityOrCoord();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        if (m_bFacingEntity)
+            return new CTaskComplexTurnToFaceEntityOrCoord(m_pEntity, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+        return new CTaskComplexTurnToFaceEntityOrCoord(m_vTarget, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    float ComputeTargetHeading(CPed *pPed) const;
 };
 
-class CTaskComplexWanderStandard : public CTaskComplex
+// 0x38 bytes (its constructor's copy in Events.cpp, 48e4f0)
+class CTaskComplexWanderStandard : public CTaskComplexWander
 {
-    uint8 _pad0c[0x2c];
 public:
+    static const int ms_iScanPeriod;
+    static const float ms_fChatRange;
+    static const float ms_fSexyVehicleRange;
     static const int ms_iScanFreeTime;
+private:
+    CTaskTimer m_timer;  // 0x28
+    int m_iMinNextScanTime;  // 0x34
+public:
+    CTaskComplexWanderStandard(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true)
+        : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius),
+          m_iMinNextScanTime(0)
+    {
+    }
+    virtual ~CTaskComplexWanderStandard() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderStandard(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_STANDARD; }
+    virtual void ScanForStuff(CPed *pPed);
     void SetNextScanTime(int32 time);
-    CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
-    virtual ~CTaskComplexWanderStandard();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    void ScanForEffects(CPed *pPed);
+    bool LookForChatPartners(CPed *pPed);
+    bool LookForSexyCars(CPed *pPed);
+    bool LookForGangMembers(CPed *pPed);
+    bool WillChat(const CPed &ped, const CPed &otherPed) const;
+    void SetNextMinScanTime(CPed *pPed);
 };
 
 // 0x50 bytes with CTaskComplexBeCop, which adds nothing
 class CTaskComplexWanderCop : public CTaskComplexWander
 {
+public:
+    static const int ms_iScanPeriod;
+    static const float ms_fCriminalRange;
+    static const float ms_fHasslePedRange;
+    static const float ms_fCrimeDetectionRange;
+    static const int ms_iCriminalScanFreeTime;
+    static const int ms_iHasslePedFreeTime;
 protected:
     CTask *m_pTaskToPerform;  // 0x28
 private:
@@ -591,12 +712,62 @@ public:
         if (m_pTaskToPerform)
             delete m_pTaskToPerform;
     }
-    virtual CTask *Clone() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *Clone() const { return new CTaskComplexWanderCop(m_iMoveState, m_iDir); }
     virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    virtual int GetWanderType() const { return 1; }
+    virtual int GetWanderType() const { return WANDER_TYPE_COP; }
     virtual void ScanForStuff(CPed *pPed);
+private:
+    void LookForCarAlarms(CPed *pPed);
+    void LookForStolenCopCars(CPed *pPed);
+    bool LookForCriminals(CPed *pPed);
+    bool ShouldPursuePlayer(CPed *pPed) const;
+};
+
+// 0x38 bytes (its constructor's copy in Events.cpp, 48e610)
+class CTaskComplexWanderCriminal : public CTaskComplexWander
+{
+public:
+    static const int ms_iScanPeriod;
+    static const int ms_iStealCarScanFreeTime;
+private:
+    CTaskTimer m_timer;  // 0x28
+    int m_iMinNextStealCarScanTime;  // 0x34
+public:
+    CTaskComplexWanderCriminal(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true)
+        : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius),
+          m_iMinNextStealCarScanTime(0)
+    {
+    }
+    virtual ~CTaskComplexWanderCriminal() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderCriminal(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_CRIMINAL; }
+    virtual void ScanForStuff(CPed *pPed);
+private:
+    void LookForCarsToSteal(CPed *pPed);
+};
+
+// 0x3c bytes (Clone's new)
+class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard
+{
+public:
+    static const uint32 ms_iPunterScanFreq;
+private:
+    uint32 m_iTimeToNextScanForPunters;  // 0x38
+public:
+    CTaskComplexWanderProstitute(const int, const UINT8, const bool);
+    virtual ~CTaskComplexWanderProstitute() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderProstitute(m_iMoveState, m_iDir, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_PROSTITUTE; }
+    virtual void ScanForStuff(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
 };
 
 class CTaskComplexWanderGang : public CTaskComplexWander
@@ -616,13 +787,57 @@ public:
     float GetDistanceSqToNode(CPed *pPed);
 };
 
+class CPatrolRoute;
+
+// 0x30 bytes
+class CTaskComplexFollowPatrolRoute : public CTaskComplex
+{
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+    static CPatrolRoute ms_patrolRoute;
+private:
+    int16 m_iMode;  // 0x0c
+    int16 m_iRouteTraversals;  // 0x0e
+    int16 m_iMoveState;  // 0x10
+    int16 m_iProgress;  // 0x12
+    float m_fTargetRadius;  // 0x14
+    float m_fSlowDownDistance;  // 0x18
+    CPatrolRoute *m_pRoute;  // 0x1c
+    uint32 m_bNewRoute : 1;  // 0x20
+    uint32 m_bIsAborting : 1;
+    CVector m_PedPositionWhenAborted;  // 0x24
+public:
+    CTaskComplexFollowPatrolRoute(const int, const CPatrolRoute &, const int, const float, const float);
+    virtual ~CTaskComplexFollowPatrolRoute();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexFollowPatrolRoute(m_iMoveState, *m_pRoute, m_iMode, m_fTargetRadius,
+                                                 m_fSlowDownDistance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_PATROL_ROUTE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetRoute(const CPatrolRoute &route, const float fTargetRadius, const float fSlowDownDistance,
+                  const bool bForce);
+private:
+    int GetSubTaskType();
+    CTask *CreateSubTask(const int iTaskType);
+};
+
 // 0x38 bytes, what CEntryExit::TransitionStarted allocates
 class CTaskComplexGotoDoorAndOpen : public CTaskComplex
 {
     CObject *m_pDoor;
     CVector m_target1;
     CVector m_target2;
-    uint8 _pad28[0x10];  // 0x28: m_timer and the flags, not declared yet
+    CTaskTimer m_timer;  // 0x28
+    uint8 m_bDoor : 1;  // 0x34
+    uint8 m_bOpenedDoor : 1;
+    uint8 m_bDoorWasLocked : 1;
+    uint8 m_bPlayerControlDisabled : 1;
 public:
     CTaskComplexGotoDoorAndOpen(CObject *);
     CTaskComplexGotoDoorAndOpen(const CVector &, const CVector &);
@@ -633,6 +848,32 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CEntryExit;
+
+// nothing on PC constructs it, so only its out-of-line members are in the binary
+class CTaskComplexUseEntryExit : public CTaskComplex
+{
+    CEntryExit *m_pEE;  // 0x0c
+    CEntryExit *m_pSpawnEE;  // 0x10
+    uint8 m_bUsingEntryExit : 1;  // 0x14
+public:
+    CTaskComplexUseEntryExit(CEntryExit *pEE)
+        : m_pEE(pEE),
+          m_pSpawnEE(NULL),
+          m_bUsingEntryExit(false)
+    {
+    }
+    virtual ~CTaskComplexUseEntryExit() {}
+    virtual CTask *Clone() const { return new CTaskComplexUseEntryExit(m_pEE); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_ENTRYEXIT; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+private:
+    void UseEntryExit(CPed *pPed);
 };
 
 class CTaskComplexInvestigateDisturbance : public CTaskComplex
@@ -648,39 +889,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-};
-
-class CPatrolRoute;
-
-// Android's; PC's layout isn't checked, as only the constructor is called (CRunningScript::ProcessCommands2000To2099).
-// Clone and GetTaskType are inline in Android: declared here without bodies, as their inline copies changed
-// CEventHandler::ComputePotentialPedCollideResponse's scheduling
-class CTaskComplexFollowPatrolRoute : public CTaskComplex
-{
-public:
-    static const float ms_fTargetRadius;
-    static const float ms_fSlowDownDistance;
-    static CPatrolRoute ms_patrolRoute;
-private:
-    int16 m_iMode;
-    int16 m_iRouteTraversals;
-    int16 m_iMoveState;
-    int16 m_iProgress;
-    float m_fTargetRadius;
-    float m_fSlowDownDistance;
-    CPatrolRoute *m_pRoute;
-    uint32 m_bNewRoute : 1;
-    uint32 m_bIsAborting : 1;
-    CVector m_PedPositionWhenAborted;
-public:
-    CTaskComplexFollowPatrolRoute(const int, const CPatrolRoute &, const int, const float, const float);
-    virtual ~CTaskComplexFollowPatrolRoute();  // vtable 0
-    virtual CTask *Clone() const;  // vtable 2 (inline in Android)
-    virtual int GetTaskType() const;  // vtable 5 (inline in Android)
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
 };
 
 // Android's; PC's layout isn't checked, as only the constructor is called (CRunningScript::ProcessCommands2000To2099).
@@ -732,48 +940,24 @@ public:
     const CVector &GetAttractPos() const { return m_vAttractPos; }
 };
 
-// 0x60 bytes (Clone's new); its asm labels say CTaskComplexMoveAvoidOtherPedWhileWandering
-class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex
+class CTaskComplexFollowNodeRouteShooting : public CTaskComplexFollowNodeRoute
 {
 public:
-    static const float ms_fPedAvoidRadius;
-    static const int ms_iPeriod;
+    static int ms_iShootTime;
+    static int ms_iShootRecoverTime;
 private:
-    CPed *m_pOtherPed;  // 0x0c
-    CVector m_vStartPoint;  // 0x10
-    CVector m_vTarget;  // 0x1c
-    CVector m_vDetourTarget;  // 0x28
-    CVector m_vNewTarget;  // 0x34
-    CTaskTimer m_Timer;  // 0x40
-    CTaskTimer m_DontQuitYetTimer;  // 0x4c
-    int m_iMoveState;  // 0x58
-    uint8 m_bDoingIK : 1;  // 0x5c
-    uint8 m_bWantsToQuit : 1;
-    uint8 m_bMovingTarget : 1;
+    CPed *m_pTargetPed;  // 0x60
+    CTaskTimer m_gunTimer;  // 0x64
 public:
-    CTaskComplexAvoidOtherPedWhileWandering(CPed *, const CVector &, const int);
-    virtual ~CTaskComplexAvoidOtherPedWhileWandering();
-    virtual CTask *Clone() const
-    {
-        CTask *p = new CTaskComplexAvoidOtherPedWhileWandering(m_pOtherPed, m_vTarget, m_iMoveState);
-        if (m_bMovingTarget)
-            ((CTaskComplexAvoidOtherPedWhileWandering *)p)->SetMovingTarget();
-        return p;
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    // inline in Android's, and in none of this file's code
+    CTaskComplexFollowNodeRouteShooting(const int iMoveState, const CVector &vTarget, CPed *pTargetPed,
+                                        const float fTargetRadius, const float fSlowDownDistance,
+                                        const float fFollowNodeThresholdHeightChange,
+                                        const bool bKeepNodesHeadingAwayFromTarget, const int iTime);
+    virtual ~CTaskComplexFollowNodeRouteShooting();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE_SHOOTING; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    CPed *GetOtherPed() const { return m_pOtherPed; }
-    void SetMovingTarget() { m_bMovingTarget = true; }
-    void SetQuitFlag() { m_bWantsToQuit = true; }
-private:
-    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
-    bool ComputeDetourTarget(const CPed &ped);
-    bool ComputeDetourTarget(const CPed &ped, CColSphere &sphere);
-    bool NearbyPedsInSphere(const CPed &ped, const CColSphere &sphere, CPed **nearbyPeds, CPed **accountedPeds);
-    void ComputeSphere(CColSphere &sphere, CPed **accountedPeds);
-    void SetUpIK(CPed *pPed);
-    void QuitIK(CPed *pPed);
 };

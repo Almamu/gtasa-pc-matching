@@ -88,8 +88,8 @@ public:
     CPed *m_pLastProstituteShagged;  // 0xa8
     CPlayerPedData();
     ~CPlayerPedData();
-    void SetInitialState();
     void AllocateData();
+    void SetInitialState();
     void DeAllocateData();
 };
 

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z:near
+extern _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi:near
 extern ??0CTaskSimplePause@@QAE@H@Z:near
 extern CTaskComplexMoveGoToPointAndStandStill__ctor:near
 extern CTaskComplexMoveSeekEntity__ctor:near
@@ -161,7 +161,7 @@ push 0
 push 0
 push ecx
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 mov ecx, dword ptr [esp + 8]
 mov dword ptr fs:[0], ecx
 pop edi

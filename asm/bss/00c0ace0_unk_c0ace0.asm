@@ -14,7 +14,7 @@ public unk_c0afcc
 public unk_c0afd0
 public unk_c0afd4
 public unk_c0afd8
-public g_decisionMakers
+public _ZN19CDecisionMakerTypes7m_typesE
 public unk_c0afe4
 public unk_c0afe8
 public unk_c0afec
@@ -205,7 +205,7 @@ unk_c0afd4:
 db 4 dup (?)
 unk_c0afd8:
 db 8 dup (?)
-g_decisionMakers:
+_ZN19CDecisionMakerTypes7m_typesE:
 db 4 dup (?)
 unk_c0afe4:
 db 4 dup (?)

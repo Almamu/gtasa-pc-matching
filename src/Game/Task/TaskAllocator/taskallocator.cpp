@@ -19,13 +19,6 @@
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/Weapon.h"
 
-class CTaskComplexBeInGroup : public CTaskComplex
-{
-    int m_iGroupID;
-public:
-    int GetGroupID() const { return m_iGroupID; }
-};
-
 void *CTaskAllocator::operator new(size_t nSize)
 {
     return CPools::GetTaskAllocatorPool().New();

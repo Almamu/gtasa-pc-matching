@@ -33,6 +33,7 @@ name,label
 ?GetCoreDataForDWCineyCamMode@CCam@@QAEXPAPAVCEntity@@PAPAVCVehicle@@PAVCVector@@22222PAM23PAVCColSphere@@@Z,sub_517130
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetRoughDistanceToGround@CCamera@@QAEMXZ,sub_516b00
+?GetTaskDuck@CPedIntelligence@@QBEPAVCTaskSimpleDuck@@_N@Z,_ZNK16CPedIntelligence11GetTaskDuckEb
 ?GetVectorsReadyForRW@CCam@@QAEXXZ,sub_509ce0
 ?GetWeaponSkill@CPed@@QAECXZ,_ZN4CPed14GetWeaponSkillEv
 ?IsTimeToExitThisDWCineyCamMode@CCam@@QAE_NHPAVCVector@@0M_N@Z,sub_517400
@@ -74,6 +75,7 @@ name,label
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_f3rdPersonCHairMultY@CCamera@@2MA,unk_b6ec10
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miBollardlight@@3GA,_miBollardlight
 ?miLamppost1@@3GA,_miLamppost1

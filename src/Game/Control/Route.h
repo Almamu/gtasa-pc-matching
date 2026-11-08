@@ -78,14 +78,84 @@ public:
     }
 };
 
+// 0x1a4 bytes (CTaskComplexFollowPatrolRoute's new)
 class CPatrolRoute
 {
+    enum
+    {
+        MAX_NUM_ROUTE_ELEMENTS = 8
+    };
+
     int m_iRouteSize;
-    CAnimNameDescriptor m_anims[8];
-    CVector m_routePoints[8];
+    CAnimNameDescriptor m_anims[MAX_NUM_ROUTE_ELEMENTS];  // 0x04
+    CVector m_routePoints[MAX_NUM_ROUTE_ELEMENTS];  // 0x144
 public:
+    CPatrolRoute()
+        : m_iRouteSize(0)
+    {
+        for (int i = 0; i < MAX_NUM_ROUTE_ELEMENTS; i++)
+            m_anims[i].Clear();
+    }
+    ~CPatrolRoute() {}
+    CPatrolRoute &operator=(const CPatrolRoute &src)
+    {
+        From(src);
+        return *this;
+    }
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    bool operator==(const CPatrolRoute &src) const
+    {
+        if (m_iRouteSize != src.m_iRouteSize)
+            return false;
+        for (int i = 0; i < m_iRouteSize; i++)
+        {
+            if (m_routePoints[i] != src.m_routePoints[i])
+                return false;
+            if (m_anims[i] != src.m_anims[i])
+                return false;
+        }
+        return true;
+    }
+    bool operator!=(const CPatrolRoute &src) const { return !(*this == src); }
+    void From(const CPatrolRoute &src)
+    {
+        m_iRouteSize = src.m_iRouteSize;
+        for (int i = 0; i < m_iRouteSize; i++)
+        {
+            m_routePoints[i] = src.m_routePoints[i];
+            m_anims[i] = src.m_anims[i];
+        }
+    }
+    void Clear() { m_iRouteSize = 0; }
+    bool Add(const CVector &routeElement, const CAnimNameDescriptor &animNameDescriptor)
+    {
+        if (m_iRouteSize >= MAX_NUM_ROUTE_ELEMENTS)
+            return false;
+        m_routePoints[m_iRouteSize] = routeElement;
+        m_anims[m_iRouteSize] = animNameDescriptor;
+        m_iRouteSize++;
+        return true;
+    }
+    const CVector &Get(const int i) const { return m_routePoints[i]; }
+    const CAnimNameDescriptor &GetAnim(const int i) const { return m_anims[i]; }
+    int GetSize() const { return m_iRouteSize; }
+    void Reverse()
+    {
+        int i0 = 0;
+        int i1 = m_iRouteSize - 1;
+        while (i0 < i1)
+        {
+            CVector a = m_routePoints[i0];
+            m_routePoints[i0] = m_routePoints[i1];
+            m_routePoints[i1] = a;
+            CAnimNameDescriptor b = m_anims[i0];
+            m_anims[i0] = m_anims[i1];
+            m_anims[i1] = b;
+            i0++;
+            i1--;
+        }
+    }
 };
 
 class CNodeRoute

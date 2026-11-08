@@ -5,12 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN7CEntity19CleanUpOldReferenceEPPS_:near
-public requirePistolWhip???
+public _ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 public loc_61c601
 public loc_61c60f
 public loc_61c61b
 .text segment byte public use32 'CODE'
-requirePistolWhip???:
+_ZN16CTaskSimpleFight12ControlFightEP7CEntitya:
 push ebx
 mov ebx, dword ptr [esp + 8]
 push esi

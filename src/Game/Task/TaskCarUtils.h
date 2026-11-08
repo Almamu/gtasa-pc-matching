@@ -31,6 +31,7 @@ public:
     static bool CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor);
     static bool IsCarDoorReady(const CVehicle &vehicle, const int iDoor);
     static bool CarHasPartiallyOpenDoor(const CVehicle &vehicle, const int iDoor);
+    static bool IsDriverDoorFlag(const CVehicle &vehicle, const uint8 flag, const bool bSettingFlags);
     static bool IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset);
     static CVector GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor);
     static bool CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped);
@@ -42,6 +43,7 @@ public:
     static bool IsVehicleStealable(const CVehicle &vehicleToSteal, const CPed &ped);
     static bool IsVehicleHealthy(const CVehicle &vehicle);
     static bool IsPedHealthy(const CPed &ped);
+    static CPed *ComputeQuickJackedPed(const CVehicle &vehicle, const int iTargetDoor);
     static bool IsClearToDriveAway(const CVehicle &vehicle);
     static int ComputeTargetDoorToExit(const CVehicle &vehicle, const CPed &ped);
     static int ComputeTargetDoorToEnterAsPassenger(const CVehicle &vehicle, const int iSeat);
@@ -74,4 +76,6 @@ public:
     CVector GetPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend, CAnimBlendAssociation *pAnim);
     CVector GetLocalPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend, CAnimBlendAssociation *pAnim);
     void SetPedAndCarLinkState(int nState) { m_nZFlag = nState; }
+    int GetZFlag() { return m_nZFlag; }
+    int GetTargetDoor() { return m_iTargetDoor; }
 };
