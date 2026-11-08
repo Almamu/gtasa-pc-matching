@@ -1,0 +1,7 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7ca240,src/RenderWare/plugin/skin2/d3d9/skind3d9generic.c,__rpD3D9SkinGenericMatrixBlend1Weight,nonmatching,240,90,,,,
+7ca330,src/RenderWare/plugin/skin2/d3d9/skind3d9generic.c,__rpD3D9SkinGenericMatrixBlend1Matrix,nonmatching,224,90,,,,
+7ca6c0,src/RenderWare/plugin/skin2/d3d9/skind3d9generic.c,__rwD3D9MatrixMultiplyTranspose,nonmatching,320,90,,,,
+7ca800,src/RenderWare/plugin/skin2/d3d9/skind3d9generic.c,__rwD3D9MatrixCopyTranspose,matching,80,90,,,,
+7ca850,src/RenderWare/plugin/skin2/d3d9/skind3d9generic.c,__rwD3D9SkinPrepareMatrixTransposed,nonmatching,480,90,,,,
+7caa30,src/RenderWare/plugin/skin2/d3d9/skind3d9generic.c,__rwD3D9SkinPrepareMatrix,matching,160,90,,,,

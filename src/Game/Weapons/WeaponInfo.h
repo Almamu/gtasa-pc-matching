@@ -195,6 +195,10 @@ public:
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
     eFireType GetWeaponFireType() { return m_eFireType; }
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
+    static int32 GetRequiredSkillStat(eWeaponType WeaponType, int8 nSkillLevel)
+    {
+        return GetWeaponInfo(WeaponType, nSkillLevel)->m_nReqStatLevel;
+    }
     float GetTargetRange() { return m_fTargetRange; }
     float GetWeaponRange() { return m_fWeaponRange; }
     float GetAccuracy() { return m_fAccuracy; }

@@ -1,0 +1,176 @@
+/* Direct3D 9 first, so that rwcore.h gives the driver's macros */
+#include "../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include "../../../driver/d3d9/D3D9pipe.h"
+#include <rpskin.h>
+
+#include "../skin.h"
+#include "skind3d9.h"
+
+/* The skin plugin's D3D9 pipeline and its node (the SDK's plugin/skin2/d3d9/skind3d9pipesshared.obj in rpskin.lib, stamped
+   48 build 9044, which has the game's bytes). Android's OpenGL driver has its own, so only the names and signatures
+   come from the SDK, and the bodies come from the asm */
+
+#ifdef NONMATCHING
+/* Not matching: the SDK's skind3d9pipesshared.obj (48 build 9044) has the game's bytes, which insert numTexCoords with
+   xor/and/xor where cl 13 has and/or, and keep fogEnabled in desc's argument slot and fogType in object's, where cl swaps
+   the two slots. The flow is the same */
+void
+_rpD3D9SkinVertexShaderBeginCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)
+{
+    const RpAtomic *atomic = (const RpAtomic *)object;
+    const RpGeometry *geometry = atomic->geometry;
+    const RwUInt32 flags = geometry->flags;
+    RwBool fogEnabled;
+
+    *(RwUInt32 *)desc = 0;
+
+    desc->numTexCoords = geometry->numTexCoordSets;
+
+    if (flags & rpGEOMETRYPRELIT)
+    {
+        desc->prelit = 1;
+    }
+
+    if (flags & rpGEOMETRYNORMALS)
+    {
+        desc->normals = 1;
+        desc->normalizeNormals = 1;
+    }
+
+    if (flags & rpGEOMETRYMODULATEMATERIALCOLOR)
+    {
+        desc->modulateMaterial = 1;
+    }
+
+    RwRenderStateGet(rwRENDERSTATEFOGENABLE, (void *)&fogEnabled);
+
+    if (fogEnabled)
+    {
+        RwFogType fogType;
+
+        RwRenderStateGet(rwRENDERSTATEFOGTYPE, (void *)&fogType);
+
+        switch (fogType)
+        {
+        case rwFOGTYPELINEAR:
+            desc->fogMode = rwD3D9VERTEXSHADERFOG_LINEAR;
+            break;
+
+        case rwFOGTYPEEXPONENTIAL:
+            desc->fogMode = rwD3D9VERTEXSHADERFOG_EXP;
+            break;
+
+        case rwFOGTYPEEXPONENTIAL2:
+            desc->fogMode = rwD3D9VERTEXSHADERFOG_EXP2;
+            break;
+        }
+    }
+}
+#endif
+
+static RwBool
+_rxSkinD3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
+{
+    _rxD3D9SkinInstanceNodeData *instanceData = (_rxD3D9SkinInstanceNodeData *)node->privateData;
+
+    instanceData->renderCallback = _rxD3D9DefaultRenderCallback;
+    instanceData->lightingCallback = _rwD3D9AtomicDefaultLightingCallback;
+
+    if (_rpSkinGlobals.platform.hardwareVS)
+    {
+        instanceData->vertexShaderBeginCallback = _rpD3D9SkinVertexShaderBeginCallBack;
+        instanceData->vertexShaderLightingCallback = _rxD3D9VertexShaderDefaultLightingCallBack;
+        instanceData->vertexShaderGetMaterialShaderCallback = _rxD3D9VertexShaderDefaultGetMaterialShaderCallBack;
+        instanceData->vertexShaderMeshRenderCallback = _rxD3D9VertexShaderDefaultMeshRenderCallBack;
+        instanceData->vertexShaderEndCallback = _rxD3D9VertexShaderDefaultEndCallBack;
+    }
+    else
+    {
+        instanceData->vertexShaderBeginCallback = NULL;
+        instanceData->vertexShaderLightingCallback = NULL;
+        instanceData->vertexShaderGetMaterialShaderCallback = NULL;
+        instanceData->vertexShaderMeshRenderCallback = NULL;
+        instanceData->vertexShaderEndCallback = NULL;
+    }
+
+    return TRUE;
+}
+
+RxNodeDefinition *
+RxNodeDefinitionGetD3D9SkinAtomicAllInOne(void)
+{
+    static RwChar _SkinAtomicInstance_csl[] = "nodeD3D9SkinAtomicAllInOne.csl";
+
+    static RxNodeDefinition nodeD3D9SkinAtomicAllInOneCSL = {
+        _SkinAtomicInstance_csl,                 /* Name */
+        {                                        /* Nodemethods */
+         _rwSkinD3D9AtomicAllInOneNode,          /* +-- nodebody */
+         NULL,                                   /* +-- nodeinit */
+         NULL,                                   /* +-- nodeterm */
+         _rxSkinD3D9AtomicAllInOnePipelineInit,  /* +-- pipelinenodeinit */
+         NULL,                                   /* +-- pipelineNodeTerm */
+         NULL,                                   /* +-- pipelineNodeConfig */
+         NULL},                                  /* +-- configMsgHandler */
+        {                                        /* Io */
+         0,                                      /* +-- NumClustersOfInterest */
+         NULL,                                   /* +-- ClustersOfInterest */
+         NULL,                                   /* +-- InputRequirements */
+         0,                                      /* +-- NumOutputs */
+         NULL},                                  /* +-- Outputs */
+        sizeof(_rxD3D9SkinInstanceNodeData),     /* PipelineNodePrivateDataSize */
+        rxNODEDEFCONST,                          /* editable */
+        0                                        /* inPipes */
+    };
+
+    return &nodeD3D9SkinAtomicAllInOneCSL;
+}
+
+RxPipeline *
+_rpSkinD3D9CreatePlainPipe(void)
+{
+    const D3DCAPS9 *d3dCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
+    RxPipeline *pipe;
+
+    _rpSkinGlobals.platform.hardwareTL = (d3dCaps->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
+
+    if (_rpSkinGlobals.platform.hardwareTL && (d3dCaps->VertexShaderVersion & 0xffff) >= 0x101 &&
+        (d3dCaps->PixelShaderVersion & 0xffff) >= 0x101)
+    {
+        _rpSkinGlobals.platform.hardwareVS = TRUE;
+        _rpSkinGlobals.platform.maxNumConstants = d3dCaps->MaxVertexShaderConst;
+        _rpSkinGlobals.platform.maxNumBones = (_rpSkinGlobals.platform.maxNumConstants - 12) / 3;
+    }
+    else
+    {
+        _rpSkinGlobals.platform.hardwareVS = FALSE;
+        _rpSkinGlobals.platform.maxNumBones = 0;
+        _rpSkinGlobals.platform.maxNumConstants = 0;
+    }
+
+    pipe = RxPipelineCreate();
+
+    if (pipe)
+    {
+        RxLockedPipe *lpipe;
+
+        pipe->pluginId = rwID_SKINPLUGIN;
+        pipe->pluginData = rpSKIND3D9PIPELINEGENERIC;
+
+        lpipe = RxPipelineLock(pipe);
+
+        if (lpipe)
+        {
+            lpipe = RxLockedPipeAddFragment(lpipe, NULL, RxNodeDefinitionGetD3D9SkinAtomicAllInOne(), NULL);
+
+            RxLockedPipeUnlock(lpipe);
+
+            return pipe;
+        }
+
+        RxPipelineDestroy(pipe);
+
+        pipe = NULL;
+    }
+
+    return pipe;
+}

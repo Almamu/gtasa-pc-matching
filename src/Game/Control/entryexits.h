@@ -20,6 +20,7 @@ class CVector2D;
 #define EEFLAG_LEAVE_SHOP 0x0010
 #define EEFLAG_CARS_ALLOWED 0x0020
 #define EEFLAG_BIKES_ALLOWED 0x0040
+#define EEFLAG_WARP_GANG 0x0100
 
 class CEntryExit
 {
