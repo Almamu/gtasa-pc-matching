@@ -7,9 +7,21 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Task/Task.h"
+#include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 
 CPad Pads[2];
+
+// win/osw.cpp's
+bool IsForeground();
+bool isCurrentModeFullscreen();
+void DInput_InitMouseDevice(bool8 bExclusive);
+HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *pState);
+void CapturePad(UInt32 nPad);
+extern IDirectInputDevice8A *pMouseDevice;
 
 void CPad::SetDrunkInputDelay(Int32 Delay)
 {
@@ -1186,3 +1198,466 @@ Int16 CPad::LookAroundUpDown()
     return 0;
 }
 #endif
+void CPad::UpdateMouse()
+{
+    if (!IsForeground())
+        return;
+
+    if (!pMouseDevice)
+    {
+        bool8 bExclusive = false;
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
+            bExclusive = true;
+        DInput_InitMouseDevice(bExclusive);
+        if (!pMouseDevice)
+            return;
+    }
+
+    DIMOUSESTATE2 state;
+    if (DInput8_GetMouseState(&state) < 0)
+        return;
+
+    int32 xSign = 1;
+    int32 ySign = 1;
+    if (!FrontEndMenuManager.m_field5c)
+    {
+        if (MousePointerStateHelper.m_bUpAndDownInverted)
+            ySign = -1;
+        if (MousePointerStateHelper.m_bLeftAndRightInverted)
+            xSign = -1;
+    }
+
+    PCTempMouseControllerState.m_AmountMoved.x = state.lX * xSign;
+    PCTempMouseControllerState.m_AmountMoved.y = state.lY * ySign;
+    PCTempMouseControllerState.m_fWheelMoved = state.lZ;
+    PCTempMouseControllerState.m_bLeftButton = state.rgbButtons[0] & 0x80;
+    PCTempMouseControllerState.m_bRightButton = state.rgbButtons[1] & 0x80;
+    PCTempMouseControllerState.m_bMiddleButton = state.rgbButtons[2] & 0x80;
+    PCTempMouseControllerState.m_bWheelMovedUp = false;
+    PCTempMouseControllerState.m_bWheelMovedDown = false;
+    PCTempMouseControllerState.m_bMsFirstXButton = state.rgbButtons[3] & 0x80;
+    PCTempMouseControllerState.m_bMsSecondXButton = state.rgbButtons[4] & 0x80;
+
+    if (state.lZ > 0)
+        PCTempMouseControllerState.m_bWheelMovedUp = true;
+    else if (state.lZ < 0)
+        PCTempMouseControllerState.m_bWheelMovedDown = true;
+
+    OldMouseControllerState = NewMouseControllerState;
+    NewMouseControllerState = PCTempMouseControllerState;
+
+    if (NewMouseControllerState.CheckForInput())
+        LastTimeTouched = CTimer::GetTimeInMilliseconds();
+}
+
+CControllerState CPad::ReconcileTwoControllersInput(const CControllerState &From1rstController,
+                                                    const CControllerState &From2ndController)
+{
+    static CControllerState ReconState;
+
+    ReconState.Clear();
+
+    if (From1rstController.LeftShoulder1 || From2ndController.LeftShoulder1)
+        ReconState.LeftShoulder1 = 255;
+    if (From1rstController.LeftShoulder2 || From2ndController.LeftShoulder2)
+        ReconState.LeftShoulder2 = 255;
+    if (From1rstController.RightShoulder1 || From2ndController.RightShoulder1)
+        ReconState.RightShoulder1 = 255;
+    if (From1rstController.RightShoulder2 || From2ndController.RightShoulder2)
+        ReconState.RightShoulder2 = 255;
+    if (From1rstController.Start || From2ndController.Start)
+        ReconState.Start = 255;
+    if (From1rstController.Select || From2ndController.Select)
+        ReconState.Select = 255;
+    if (From1rstController.ButtonSquare || From2ndController.ButtonSquare)
+        ReconState.ButtonSquare = 255;
+    if (From1rstController.ButtonTriangle || From2ndController.ButtonTriangle)
+        ReconState.ButtonTriangle = 255;
+    if (From1rstController.ButtonCross || From2ndController.ButtonCross)
+        ReconState.ButtonCross = 255;
+    if (From1rstController.ButtonCircle || From2ndController.ButtonCircle)
+        ReconState.ButtonCircle = 255;
+    if (From1rstController.ShockButtonL || From2ndController.ShockButtonL)
+        ReconState.ShockButtonL = 255;
+    if (From1rstController.ShockButtonR || From2ndController.ShockButtonR)
+        ReconState.ShockButtonR = 255;
+    if (From1rstController.m_bChatIndicated || From2ndController.m_bChatIndicated)
+        ReconState.m_bChatIndicated = 255;
+    if (From1rstController.m_bPedWalk || From2ndController.m_bPedWalk)
+        ReconState.m_bPedWalk = 255;
+    if (From1rstController.m_bRadioTrackSkip || From2ndController.m_bRadioTrackSkip)
+        ReconState.m_bRadioTrackSkip = 255;
+    if (From1rstController.m_bVehicleMouseLook || From2ndController.m_bVehicleMouseLook)
+        ReconState.m_bVehicleMouseLook = 255;
+
+    if (From1rstController.LeftStickX >= 0 && From2ndController.LeftStickX >= 0)
+        ReconState.LeftStickX = MAX(From1rstController.LeftStickX, From2ndController.LeftStickX);
+    if (From1rstController.LeftStickX <= 0 && From2ndController.LeftStickX <= 0)
+        ReconState.LeftStickX = MIN(From1rstController.LeftStickX, From2ndController.LeftStickX);
+    if (From1rstController.LeftStickY >= 0 && From2ndController.LeftStickY >= 0)
+        ReconState.LeftStickY = MAX(From1rstController.LeftStickY, From2ndController.LeftStickY);
+    if (From1rstController.LeftStickY <= 0 && From2ndController.LeftStickY <= 0)
+        ReconState.LeftStickY = MIN(From1rstController.LeftStickY, From2ndController.LeftStickY);
+
+    if ((From1rstController.LeftStickX > 0 && From2ndController.LeftStickX < 0) ||
+        (From1rstController.LeftStickX < 0 && From2ndController.LeftStickX > 0))
+        ReconState.LeftStickX = 0;
+    if ((From1rstController.LeftStickY > 0 && From2ndController.LeftStickY < 0) ||
+        (From1rstController.LeftStickY < 0 && From2ndController.LeftStickY > 0))
+        ReconState.LeftStickY = 0;
+
+    if (From1rstController.RightStickX >= 0 && From2ndController.RightStickX >= 0)
+        ReconState.RightStickX = MAX(From1rstController.RightStickX, From2ndController.RightStickX);
+    if (From1rstController.RightStickX <= 0 && From2ndController.RightStickX <= 0)
+        ReconState.RightStickX = MIN(From1rstController.RightStickX, From2ndController.RightStickX);
+    if (From1rstController.RightStickY >= 0 && From2ndController.RightStickY >= 0)
+        ReconState.RightStickY = MAX(From1rstController.RightStickY, From2ndController.RightStickY);
+    if (From1rstController.RightStickY <= 0 && From2ndController.RightStickY <= 0)
+        ReconState.RightStickY = MIN(From1rstController.RightStickY, From2ndController.RightStickY);
+
+    if ((From1rstController.RightStickX > 0 && From2ndController.RightStickX < 0) ||
+        (From1rstController.RightStickX < 0 && From2ndController.RightStickX > 0))
+        ReconState.RightStickX = 0;
+    if ((From1rstController.RightStickY > 0 && From2ndController.RightStickY < 0) ||
+        (From1rstController.RightStickY < 0 && From2ndController.RightStickY > 0))
+        ReconState.RightStickY = 0;
+
+    if (From1rstController.DPadUp || From2ndController.DPadUp)
+        ReconState.DPadUp = 255;
+    if (From1rstController.DPadDown || From2ndController.DPadDown)
+        ReconState.DPadDown = 255;
+    if (From1rstController.DPadLeft || From2ndController.DPadLeft)
+        ReconState.DPadLeft = 255;
+    if (From1rstController.DPadRight || From2ndController.DPadRight)
+        ReconState.DPadRight = 255;
+
+    if ((ReconState.DPadUp || ReconState.LeftStickY < 0) && (ReconState.DPadDown || ReconState.LeftStickY > 0))
+    {
+        ReconState.DPadUp = 0;
+        ReconState.DPadDown = 0;
+        ReconState.LeftStickY = 0;
+    }
+    if ((ReconState.DPadLeft || ReconState.LeftStickX < 0) && (ReconState.DPadRight || ReconState.LeftStickX > 0))
+    {
+        ReconState.DPadLeft = 0;
+        ReconState.DPadRight = 0;
+        ReconState.LeftStickX = 0;
+    }
+
+    return ReconState;
+}
+
+void CPad::StartShake_Train(float X, float Y)
+{
+    if (!FrontEndMenuManager.m_PrefsUseVibration)
+        return;
+    if (CCutsceneMgr::IsCutsceneRunning())
+        return;
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        return;
+
+    float fDistSqr = (TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) +
+                     (TheCamera.GetPosition().y - Y) * (TheCamera.GetPosition().y - Y);
+
+    if (fDistSqr < 4900.0f && ShakeDur < 100)
+    {
+        ShakeDur = 100;
+        ShakeFreq = (UInt8)(70.0f - CMaths::Sqrt(fDistSqr) + 30.0f);
+    }
+}
+
+Int32 CPad::GetWeapon(CPlayerPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+    if (bDisablePlayerFireWeapon)
+        return 0;
+
+    bool bShoulderPossible = false;
+    if (pPed && (pPed->GetPedIntelligence()->GetTaskUseGun() ||
+                 (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
+                  pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY) ||
+                 pPed->m_pAttachToEntity))
+        bShoulderPossible = true;
+
+    if (bDisablePlayerFireWeaponWithL1)
+        bShoulderPossible = false;
+
+    Int32 Fire = 0;
+
+    switch (Mode)
+    {
+    case 0:
+    case 1:
+        Fire = NewState.ButtonCircle;
+        if (bShoulderPossible)
+            Fire += NewState.LeftShoulder1;
+        break;
+    case 2:
+        Fire = NewState.ButtonCross;
+        break;
+    case 3:
+        Fire = NewState.RightShoulder1;
+        break;
+    }
+
+    return Fire;
+}
+
+Bool8 CPad::WeaponJustDown(CPlayerPed *pPed)
+{
+    if (DisablePlayerControls)
+        return false;
+    if (bDisablePlayerFireWeapon)
+        return false;
+
+    bool bShoulderPossible = false;
+    if (pPed && (pPed->GetPedIntelligence()->GetTaskUseGun() ||
+                 (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
+                  pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY) ||
+                 pPed->m_pAttachToEntity))
+        bShoulderPossible = true;
+
+    if (bDisablePlayerFireWeaponWithL1)
+        bShoulderPossible = false;
+
+    switch (Mode)
+    {
+    case 0:
+    case 1:
+        return (CircleJustDown() || (bShoulderPossible && LeftShoulder1JustDown())) ? 1 : 0;
+    case 2:
+        return ButtonCrossJustDown();
+    case 3:
+        return RightShoulder1JustDown();
+    }
+
+    return false;
+}
+
+Int16 CPad::GetDisplayVitalStats(CPed *pPed)
+{
+    if (DisablePlayerControls)
+        return 0;
+    if (bDisablePlayerDisplayVitalStats)
+        return 0;
+
+    bool bHasGun = false;
+    if (pPed && (pPed->GetPedIntelligence()->GetTaskUseGun() ||
+                 (pPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
+                  pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)))
+        bHasGun = true;
+
+    Int32 M = Mode;
+    if (M >= 0 && M <= 3 && !bHasGun)
+    {
+        bool bResult = NewState.LeftShoulder1 != 0;
+        return bResult;
+    }
+
+    return 0;
+}
+
+RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
+{
+    *pRwKeyCode = rsNULL;
+
+    for (Int32 C = 0; C < 255; C++)
+    {
+        if (NewKeyState.kAscii[C] && !OldKeyState.kAscii[C])
+            *pRwKeyCode = C;
+    }
+
+    for (Int32 C = 0; C < 12; C++)
+    {
+        if (NewKeyState.kFunc[C] && !OldKeyState.kFunc[C])
+            *pRwKeyCode = rsF1 + C;
+    }
+
+    if (NewKeyState.kESC && !OldKeyState.kESC)
+        *pRwKeyCode = rsESC;
+    if (NewKeyState.kINS && !OldKeyState.kINS)
+        *pRwKeyCode = rsINS;
+    if (NewKeyState.kDEL && !OldKeyState.kDEL)
+        *pRwKeyCode = rsDEL;
+    if (NewKeyState.kHOME && !OldKeyState.kHOME)
+        *pRwKeyCode = rsHOME;
+    if (NewKeyState.kEND && !OldKeyState.kEND)
+        *pRwKeyCode = rsEND;
+    if (NewKeyState.kPGUP && !OldKeyState.kPGUP)
+        *pRwKeyCode = rsPGUP;
+    if (NewKeyState.kPGDN && !OldKeyState.kPGDN)
+        *pRwKeyCode = rsPGDN;
+    if (NewKeyState.kUP && !OldKeyState.kUP)
+        *pRwKeyCode = rsUP;
+    if (NewKeyState.kDOWN && !OldKeyState.kDOWN)
+        *pRwKeyCode = rsDOWN;
+    if (NewKeyState.kLEFT && !OldKeyState.kLEFT)
+        *pRwKeyCode = rsLEFT;
+    if (NewKeyState.kRIGHT && !OldKeyState.kRIGHT)
+        *pRwKeyCode = rsRIGHT;
+    if (NewKeyState.kSCROLL_LOCK && !OldKeyState.kSCROLL_LOCK)
+        *pRwKeyCode = rsSCROLL_LOCK;
+    if (NewKeyState.kPAUSE_BREAK && !OldKeyState.kPAUSE_BREAK)
+        *pRwKeyCode = rsPAUSE_BREAK;
+    if (NewKeyState.kNUMPAD_NUMLOCK && !OldKeyState.kNUMPAD_NUMLOCK)
+        *pRwKeyCode = rsNUMLOCK;
+    if (NewKeyState.kNUMPAD_DIVIDE && !OldKeyState.kNUMPAD_DIVIDE)
+        *pRwKeyCode = rsNUMPAD_FRW_SLASH;
+    if (NewKeyState.kNUMPAD_TIMES && !OldKeyState.kNUMPAD_TIMES)
+        *pRwKeyCode = rsNUMPAD_STAR;
+    if (NewKeyState.kNUMPAD_MINUS && !OldKeyState.kNUMPAD_MINUS)
+        *pRwKeyCode = rsNUMPAD_MINUS;
+    if (NewKeyState.kNUMPAD_PLUS && !OldKeyState.kNUMPAD_PLUS)
+        *pRwKeyCode = rsNUMPAD_PLUS_SIGN;
+    if (NewKeyState.kNUMPAD_ENTER && !OldKeyState.kNUMPAD_ENTER)
+        *pRwKeyCode = rsNUMPAD_ENTER;
+    if (NewKeyState.kNUMPAD_DOT && !OldKeyState.kNUMPAD_DOT)
+        *pRwKeyCode = rsNUMPAD_DOT;
+    if (NewKeyState.kNUMPAD_ONE && !OldKeyState.kNUMPAD_ONE)
+        *pRwKeyCode = rsNUMPAD_ONE;
+    if (NewKeyState.kNUMPAD_TWO && !OldKeyState.kNUMPAD_TWO)
+        *pRwKeyCode = rsNUMPAD_TWO;
+    if (NewKeyState.kNUMPAD_THREE && !OldKeyState.kNUMPAD_THREE)
+        *pRwKeyCode = rsNUMPAD_THREE;
+    if (NewKeyState.kNUMPAD_FOUR && !OldKeyState.kNUMPAD_FOUR)
+        *pRwKeyCode = rsNUMPAD_FOUR;
+    if (NewKeyState.kNUMPAD_FIVE && !OldKeyState.kNUMPAD_FIVE)
+        *pRwKeyCode = rsNUMPAD_FIVE;
+    if (NewKeyState.kNUMPAD_SIX && !OldKeyState.kNUMPAD_SIX)
+        *pRwKeyCode = rsNUMPAD_SIX;
+    if (NewKeyState.kNUMPAD_SEVEN && !OldKeyState.kNUMPAD_SEVEN)
+        *pRwKeyCode = rsNUMPAD_SEVEN;
+    if (NewKeyState.kNUMPAD_EIGHT && !OldKeyState.kNUMPAD_EIGHT)
+        *pRwKeyCode = rsNUMPAD_EIGHT;
+    if (NewKeyState.kNUMPAD_NINE && !OldKeyState.kNUMPAD_NINE)
+        *pRwKeyCode = rsNUMPAD_NINE;
+    if (NewKeyState.kNUMPAD_ZERO && !OldKeyState.kNUMPAD_ZERO)
+        *pRwKeyCode = rsNUMPAD_ZERO;
+    if (NewKeyState.kBACKSP && !OldKeyState.kBACKSP)
+        *pRwKeyCode = rsBACKSP;
+    if (NewKeyState.kTAB && !OldKeyState.kTAB)
+        *pRwKeyCode = rsTAB;
+    if (NewKeyState.kCAPSLK && !OldKeyState.kCAPSLK)
+        *pRwKeyCode = rsCAPSLK;
+    if (NewKeyState.kENTER && !OldKeyState.kENTER)
+        *pRwKeyCode = rsENTER;
+    if (NewKeyState.kLSHIFT && !OldKeyState.kLSHIFT)
+        *pRwKeyCode = rsLSHIFT;
+    if (NewKeyState.k98_SHIFT && !OldKeyState.k98_SHIFT)
+        *pRwKeyCode = rsSHIFT;
+    if (NewKeyState.kRSHIFT && !OldKeyState.kRSHIFT)
+        *pRwKeyCode = rsRSHIFT;
+    if (NewKeyState.kLCTRL && !OldKeyState.kLCTRL)
+        *pRwKeyCode = rsLCTRL;
+    if (NewKeyState.kRCTRL && !OldKeyState.kRCTRL)
+        *pRwKeyCode = rsRCTRL;
+    if (NewKeyState.kLALT && !OldKeyState.kLALT)
+        *pRwKeyCode = rsLALT;
+    if (NewKeyState.kRALT && !OldKeyState.kRALT)
+        *pRwKeyCode = rsRALT;
+    if (NewKeyState.kLEFT_WINDOW_KEY && !OldKeyState.kLEFT_WINDOW_KEY)
+        *pRwKeyCode = rsLEFT_WINDOW_KEY;
+    if (NewKeyState.kRIGHT_WINDOW_KEY && !OldKeyState.kRIGHT_WINDOW_KEY)
+        *pRwKeyCode = rsRIGHT_WINDOW_KEY;
+    if (NewKeyState.kWINDOW_RIGHT_CLICK_KEY && !OldKeyState.kWINDOW_RIGHT_CLICK_KEY)
+        *pRwKeyCode = rsRIGHT_CLICK_MENU;
+
+    return pRwKeyCode;
+}
+
+void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
+{
+    NewState.Clear();
+    OldState.Clear();
+    PCTempKeyState.Clear();
+    PCTempJoyState.Clear();
+    PCTempMouseState.Clear();
+
+    NewKeyState.Clear();
+    OldKeyState.Clear();
+    TempKeyState.Clear();
+
+    NewMouseControllerState.Clear();
+    OldMouseControllerState.Clear();
+    PCTempMouseControllerState.Clear();
+
+    if (bReinit)
+        Phase = 0;
+
+    ShakeFreq = 0;
+    ShakeDur = 0;
+
+    for (Int32 C = 0; C < 10; C++)
+        SteeringLeftRightBuffer[C] = 0;
+    DrunkDrivingBufferUsed = 0;
+
+    if (bOkToClearTheDisableFlag)
+    {
+        DisablePlayerControls = 0;
+        bDisablePlayerEnterCar = false;
+        bDisablePlayerDuck = false;
+        bDisablePlayerFireWeapon = false;
+        bDisablePlayerFireWeaponWithL1 = false;
+        bDisablePlayerCycleWeapon = false;
+        bDisablePlayerJump = false;
+        bDisablePlayerDisplayVitalStats = false;
+    }
+
+    JustOutOfFrontEnd = 0;
+    bApplyBrakes = false;
+
+    for (Int32 C = 0; C < 5; C++)
+        field_111[C] = 0;
+    field_116 = 0;
+
+    AverageWeapon = 0;
+    AverageEntries = 0;
+    LastTimeTouched = 0;
+    NoShakeBeforeThis = 0;
+    NoShakeFreq = 0;
+}
+
+// A draft, out of NONMATCHING's #ifdef so that UpdatePads sees it. The two temporaries for what Reconcile returns have a slot each,
+// where the original has them share one and a frame of 0x30, which is all that differs: blocks, chained assignments, a local, a reference
+// and an inline function for the assignment all gave the same frame.
+void CPad::Update(Int16 PadNum)
+{
+    OldState = NewState;
+    NewState = ReconcileTwoControllersInput(PCTempKeyState, PCTempJoyState);
+    NewState = ReconcileTwoControllersInput(PCTempMouseState, NewState);
+    PCTempJoyState.Clear();
+    PCTempKeyState.Clear();
+    PCTempMouseState.Clear();
+
+    if (NewState.CheckForInput())
+        LastTimeTouched = CTimer::GetTimeInMilliseconds();
+
+    field_116++;
+    if (field_116 >= 5)
+        field_116 = 0;
+
+    field_111[field_116] = GetHorn();
+
+    for (Int32 C = 9; C > 0; C--)
+        SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
+
+    if (JustOutOfFrontEnd)
+        JustOutOfFrontEnd--;
+}
+
+void CPad::UpdatePads()
+{
+    Pads[0].UpdateMouse();
+    CapturePad(0);
+
+    ControlsManager.ClearSimButtonPressCheckers();
+    ControlsManager.AffectPadFromKeyBoard();
+    ControlsManager.AffectPadFromMouse();
+
+    Pads[0].Update(0);
+    Pads[1].Update(1);
+
+    OldKeyState = NewKeyState;
+    NewKeyState = TempKeyState;
+}

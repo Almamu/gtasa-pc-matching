@@ -5,6 +5,7 @@
 #include <rwcore.h>
 
 class CPed;
+class CPlayerPed;
 
 class CMouseControllerState
 {
@@ -29,6 +30,7 @@ class CMousePointerStateHelper
 public:
     bool m_bLeftAndRightInverted;
     bool m_bUpAndDownInverted;
+    uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
     CMouseControllerState GetMouseSetUp();
 };
 
@@ -133,7 +135,10 @@ public:
     Int16 ShakeDur;  // 0x10c
     UInt16 DisablePlayerControls;  // 0x10e
     UInt8 ShakeFreq;  // 0x110
-    uint8 _pad111[0x119 - 0x111];  // 0x111: not declared yet
+    UInt8 field_111[5];  // 0x111: whether the horn was on, a frame each
+    UInt8 field_116;  // 0x116: where in it this frame goes
+    UInt8 JustOutOfFrontEnd;  // 0x117
+    Bool8 bApplyBrakes;  // 0x118
     Bool8 bDisablePlayerEnterCar;  // 0x119
     Bool8 bDisablePlayerDuck;  // 0x11a
     Bool8 bDisablePlayerFireWeapon;  // 0x11b
@@ -241,13 +246,32 @@ public:
     Int16 LookAroundUpDown();
     static bool8 bInvertLook4Pad;
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
+    void Update(Int16 PadNum);
+    void UpdateMouse();
+    CControllerState ReconcileTwoControllersInput(const CControllerState &From1rstController,
+                                                  const CControllerState &From2ndController);
+    void StartShake_Train(float X, float Y);
+    Int32 GetWeapon(CPlayerPed *pPed);
+    Bool8 WeaponJustDown(CPlayerPed *pPed);
+    Int16 GetDisplayVitalStats(CPed *pPed);
+    bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
     bool IsDisabled() { return DisablePlayerControls != 0; }
+    // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
+    // calls)
+    UInt32 InputHowLongAgo();
+    void SetInputOccured();
+    // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
+    // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
+    Int16 sub_540dc0(CPed *pPed);
+    Int16 sub_540e20(CPed *pPed);
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
+    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
@@ -325,6 +349,8 @@ public:
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
     }
+    bool GetUpArrowJustDown() { return NewKeyState.kUP && !OldKeyState.kUP; }
+    bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
     bool DPadLeftDown() { return NewState.DPadLeft != 0; }

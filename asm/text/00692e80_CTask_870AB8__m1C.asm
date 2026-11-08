@@ -16,6 +16,7 @@ extern unk_858b8c:byte
 extern unk_858c7c:byte
 extern unk_858fa0:byte
 public CTask_870AB8__m1C
+public ?ProcessPed@CTaskSimpleFacial@@UAE_NPAVCPed@@@Z
 public loc_692f08
 public loc_692f11
 public loc_692f20
@@ -23,6 +24,7 @@ public loc_692f29
 public loc_692f63
 .text segment byte public use32 'CODE'
 CTask_870AB8__m1C:
+?ProcessPed@CTaskSimpleFacial@@UAE_NPAVCPed@@@Z:
 push ebx
 push ebp
 push esi
