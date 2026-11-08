@@ -552,7 +552,6 @@ public:
     void CalculateLightingFromCollision();
     bool IsPassenger(int iModelIndex) const;
     bool IsDriver(int iModelIndex) const;
-    bool CanPedLeanOut(CPed *pPed) const;
     float GetPlaneGunsAutoAimAngle();
     void SetFiringRateMultiplier(float val);
     float GetFiringRateMultiplier();
