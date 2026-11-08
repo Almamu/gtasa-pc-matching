@@ -77,6 +77,8 @@ public:
 
     void AddPassenger(CPed *pPed);
     void RemovePassenger(CPed *pPed);
+    void RemoveRandomPassenger();
+    void AddNearbyPedAsRandomPassenger();
     CTrain(int, UInt8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
     virtual ~CTrain();  // vtable 0
@@ -97,6 +99,8 @@ public:
     static void Shutdown();
     static void UpdateTrains();
     static void DisableRandomTrains(bool bDisable);
+    static void CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain **ppEngine,
+                                   CTrain **ppLastCarriage, Int32 Node, Int32 TrackType, bool bIsMissionTrain);
     static void RemoveMissionTrains();
     static void DoTrainGenerationAndRemoval();
     static void ReleaseMissionTrains();

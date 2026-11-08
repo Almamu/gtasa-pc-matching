@@ -8,6 +8,7 @@
 class C2dEffect;
 class CObject;
 class CPed;
+class CVehicle;
 class CVector;
 
 // The DWARF's anonymous enum (population.h:62): a ped model's race (CPopulation::FindPedRaceFromName)
@@ -104,6 +105,8 @@ public:
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
     static CPed *AddPed(ePedType PedType, UInt32 PedModelIndex, const CVector &CreationCoors, bool bGiveWeapon);
+    static CPed *AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
+                             bool bCriminal);
     static void RemovePed(CPed *pPed);
     static void CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientation);
     static void PopulateInterior(Int32 NumPeds, CVector Coors);

@@ -24,6 +24,30 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Event/EventGroup.h"
+#include "../Event/Events.h"
+#include "../Maths/matrix.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/population.h"
+#include "../Task/TaskCar.h"
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+// Android's PedIntelligence.h declares it; no header here does yet
+class CDecisionMakerTypes
+{
+public:
+    enum
+    {
+        DECISION_MAKER_PED_EMPTY = 6,
+    };
+};
 
 CVector CTrain::aStationCoors[6] = {
     CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),
@@ -301,6 +325,66 @@ float CTrain::GetDooorAngleOpenRatio(const eDoors DoorId) const
     return Door[DoorId].GetAngleOpenRatio();
 }
 
+void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
+{
+    if (DoorID != FRONT_LEFT_DOOR && DoorID != FRONT_RIGHT_DOOR)
+        return;
+
+    if (DoorID == FRONT_LEFT_DOOR)
+        index = TRAIN_DOORLHS;
+    else
+        index = TRAIN_DOORRHS;
+
+    if (m_aTrainNodes[index] == NULL)
+        return;
+
+    CMatrix matrix(RwFrameGetMatrix(m_aTrainNodes[index]), false);
+    CVector posn = matrix.GetTranslate();
+    float orien[3] = {0.0f, 0.0f, 0.0f};
+    bool bClosedAtStart = false;
+
+    if (Door[DoorID].IsClosed())
+    {
+        RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::ClearAtomicFlagCB, (void *)0x400);
+        bClosedAtStart = true;
+    }
+
+    Door[DoorID].Open(timeRatio);
+
+    if (bClosedAtStart)
+    {
+        if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
+        {
+            RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void *)0x400);
+            if (pPed)
+            {
+                CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+            }
+        }
+    }
+    else if (timeRatio == 0.0f && pPed)
+    {
+        CEventSoundQuiet eventFootstepNoise(pPed, 120.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+        GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+    }
+
+    if (GetModelIndex() != 570)
+    {
+        orien[Door[DoorID].m_nAxis] = Door[DoorID].RetDoorAngle();
+        matrix.SetRotate(orien[0], orien[1], orien[2]);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+    else
+    {
+        posn.y = Door[DoorID].RetAngleWhenClosed() +
+                 timeRatio * (Door[DoorID].RetAngleWhenOpen() - Door[DoorID].RetAngleWhenClosed());
+        matrix.SetTranslate(posn);
+        matrix.UpdateRW();
+    }
+}
+
 #ifdef NONMATCHING
 // the same instructions, but for where the last few loads and stores fall: the original's z of the result shares y's slot
 void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector *pCoors)
@@ -459,10 +543,215 @@ void CTrain::RemovePassenger(CPed *pPed)
 {
 }
 
+void CTrain::RemoveRandomPassenger()
+{
+    if (CReplay::Mode == 1)
+        return;
+
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+
+    if (pPlayerPed->m_pMyVehicle == this)
+        return;
+
+    CTask *pTaskPlayer = pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
+    if (pTaskPlayer && (pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+                        pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
+    {
+        CTaskComplexEnterCar *pTaskEnterCar = (CTaskComplexEnterCar *)pTaskPlayer;
+        if (pTaskEnterCar->GetTargetVehicle() == this)
+            return;
+    }
+
+    int iSide = FindSideStationIsOn();
+    CPlayerPed *player = FindPlayerPed(-1);
+    if (player->m_nPedFlags.bInVehicle && player->m_pMyVehicle == this)
+    {
+        if (iSide == 1)
+        {
+            if (pDriver == player)
+                return;
+        }
+        else if (iSide == 0)
+        {
+            if (pDriver != player)
+                return;
+        }
+    }
+
+    if (m_NumPassengersOnTrain == 0)
+        return;
+
+    if (m_pRandomPedForTrain)
+    {
+        if (m_pRandomPedForTrain->m_nPedFlags.bInVehicle)
+            return;
+        m_pRandomPedForTrain->CleanUpOldReference((CEntity **)&m_pRandomPedForTrain);
+        m_pRandomPedForTrain = NULL;
+    }
+
+    int iCarRating = CGeneral::GetRandomNumberInRange(0, 12);
+    if (iCarRating == 12)
+        iCarRating = 11;
+    if ((CGeneral::GetRandomNumber() & 0xFFFF) < 100)
+        iCarRating = 25;
+
+    CPed *pPed = CPopulation::AddPedInCar(this, iSide == 0, iCarRating, 0, false, false);
+    if (pPed)
+    {
+        pPed->m_nPedFlags.bJustGotOffTrain = true;
+        m_NumPassengersOnTrain--;
+        m_pRandomPedForTrain = pPed;
+        pPed->RegisterReference((CEntity **)&m_pRandomPedForTrain);
+
+        CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
+        CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
+        pPedAI->AddTaskPrimary(pTaskLeaveCarAndWander, false);
+    }
+}
+
 
 void CTrain::DisableRandomTrains(bool bDisable)
 {
     bDisableRandomTrains = bDisable;
+}
+
+// Each configuration's model indices, engine first, zero-terminated: the random trains on the main track take
+// configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (449, the tram); 538 is the passenger engine (with
+// 570's carriages), 537 the freight one (569's).
+static Int32 TrainConfigs[16][16] = {
+    {537, 569, 569, 569, 569},
+    {538, 570, 570},
+    {538, 570, 570},
+    {537, 569, 569, 569},
+    {538, 570, 570},
+    {538, 570, 570, 570},
+    {537, 569, 569},
+    {538, 570, 570},
+    {449, 449},
+    {449},
+    {537, 569},
+    {538, 570, 570},
+    {537, 569, 569, 569, 537},
+    {537, 569, 569, 569, 569, 569},
+    {449},
+    {538},
+};
+
+void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain **ppEngine,
+                                CTrain **ppLastCarriage, Int32 Node, Int32 TrackType, bool bIsMissionTrain)
+{
+    Int32 CarriageIndex = 0, *pTrainConfig;
+    CTrain *pTrainsToBeAdded[16];
+    UInt32 NumTrainsToBeAdded = 0;
+
+    if (Node < 0)
+        Node = FindClosestTrackNode(StartCoors, &TrackType);
+    float TrackDist = pTrackNodes[TrackType][Node].GetLengthFromStart();
+
+    CTrain *pNewTrain, *pPreviousTrain = NULL;
+    pTrainConfig = TrainConfigs[TrainConfig];
+    while (pTrainConfig[CarriageIndex])
+    {
+        pNewTrain = new CTrain(pTrainConfig[CarriageIndex], PERMANENT_VEHICLE);
+        pNewTrain->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
+
+        pNewTrain->SetStatus(STATUS_ABANDONED);
+        pNewTrain->m_nVehicleFlags.bIsLocked = true;
+        pNewTrain->CurrentNode = Node;
+        pNewTrain->PositionOnTrack = TrackDist;
+        pNewTrain->m_nTrainFlags.bMissionTrain = bIsMissionTrain;
+        pNewTrain->m_nTrainFlags.bDirection = bDirection;
+        pNewTrain->TrainType = TrackType;
+        if (bIsMissionTrain)
+            pNewTrain->m_nTrainFlags.bStopForStations = false;
+
+        if (bIsMissionTrain && !pPreviousTrain)
+        {
+            pNewTrain->SetPosition(StartCoors);
+            pNewTrain->FindPositionOnTrackFromCoors();
+        }
+
+        if (!pPreviousTrain)
+            pNewTrain->OffsetFromLeader = 0.0f;
+        else
+        {
+            if (bDirection)
+            {
+                float Offset = CModelInfo::GetColModel(pNewTrain->GetModelIndex()).GetBoundBoxMax().y -
+                               CModelInfo::GetColModel(pNewTrain->GetModelIndex()).GetBoundBoxMin().y;
+                pNewTrain->OffsetFromLeader = -Offset;
+                TrackDist -= Offset;
+            }
+            else
+            {
+                float Offset = CModelInfo::GetColModel(pPreviousTrain->GetModelIndex()).GetBoundBoxMax().y -
+                               CModelInfo::GetColModel(pPreviousTrain->GetModelIndex()).GetBoundBoxMin().y;
+                pNewTrain->OffsetFromLeader = Offset;
+                TrackDist += Offset;
+            }
+        }
+
+        pTrainsToBeAdded[NumTrainsToBeAdded++] = pNewTrain;
+
+        if (pPreviousTrain == NULL)
+        {
+            pNewTrain->m_nTrainFlags.bEngine = true;
+            if (ppEngine)
+                *ppEngine = pNewTrain;
+        }
+        else
+        {
+            pNewTrain->m_nTrainFlags.bEngine = false;
+            pNewTrain->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+            pPreviousTrain->m_nTrainFlags.bCaboose = false;
+        }
+        pNewTrain->m_nTrainFlags.bCaboose = true;
+        if (ppLastCarriage)
+            *ppLastCarriage = pNewTrain;
+
+        pNewTrain->pLinkedToForward = pPreviousTrain;
+        if (pPreviousTrain)
+            pPreviousTrain->RegisterReference((CEntity **)&pNewTrain->pLinkedToForward);
+        pNewTrain->pLinkedToBackward = NULL;
+
+        if (pPreviousTrain)
+        {
+            pPreviousTrain->pLinkedToBackward = pNewTrain;
+            pNewTrain->RegisterReference((CEntity **)&pPreviousTrain->pLinkedToBackward);
+        }
+
+        pNewTrain->ProcessControl();
+        pPreviousTrain = pNewTrain;
+        CarriageIndex++;
+    }
+
+    for (Int32 C = NumTrainsToBeAdded - 1; C >= 0; C--)
+    {
+        CWorld::Remove(pTrainsToBeAdded[C]);
+        CWorld::Add(pTrainsToBeAdded[C]);
+    }
+
+    if ((*ppEngine)->GetModelIndex() != 449)
+    {
+        CPopulation::AddPedInCar(*ppEngine, true, -1, 0, false, false);
+        if (*ppEngine && (*ppEngine)->pDriver)
+            (*ppEngine)->pDriver->GetPedIntelligence()->SetPedDecisionMakerType(
+                CDecisionMakerTypes::DECISION_MAKER_PED_EMPTY);
+    }
+
+    bool bPassenger = false;
+    CTrain *pHead = *ppEngine;
+    while (pHead)
+    {
+        if (pHead->GetModelIndex() == 538)
+        {
+            bPassenger = true;
+            break;
+        }
+        pHead = pHead->pLinkedToBackward;
+    }
+    for (pHead = *ppEngine; pHead; pHead = pHead->pLinkedToBackward)
+        pHead->m_nTrainFlags.bHasPassengerCarriages = bPassenger;
 }
 
 
