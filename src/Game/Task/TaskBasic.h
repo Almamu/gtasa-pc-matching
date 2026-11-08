@@ -507,6 +507,7 @@ class CTaskComplexWaitAtAttractor : public CTaskComplex
 public:
     CTaskComplexWaitAtAttractor(CPedAttractor *, const int);
     virtual ~CTaskComplexWaitAtAttractor();
+    int GetQueueSlot() const { return m_iSlot; }
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);
