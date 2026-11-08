@@ -31,7 +31,12 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
+#include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Task/TaskSeekEntity.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/copped.h"
 
 class CReplay
 {
@@ -609,6 +614,134 @@ void CTrain::RemoveRandomPassenger()
     }
 }
 
+
+// The DWARF's file-scope constant (train.cpp:2053): peds farther than 25 m don't board
+const float fMaxBoardingDistanceSqr = 625.0f;
+
+void CTrain::AddNearbyPedAsRandomPassenger()
+{
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+
+    if (pPlayerPed->m_pMyVehicle == this)
+        return;
+
+    CTask *pTaskPlayer = pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
+    if (pTaskPlayer && (pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+                        pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
+    {
+        CTaskComplexEnterCar *pTaskEnterCar = (CTaskComplexEnterCar *)pTaskPlayer;
+        if (pTaskEnterCar->GetTargetVehicle() == this)
+            return;
+    }
+
+    int iSide = FindSideStationIsOn();
+
+    if (m_NumPassengersOnTrain == m_NumPassengersToBoard)
+        return;
+
+    if (m_pRandomPedForTrain)
+    {
+        if ((!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && !m_pRandomPedForTrain->m_nPedFlags.bInVehicle) ||
+            (m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle))
+            return;
+        if (m_pRandomPedForTrain->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_WANDER))
+            return;
+
+        if (m_pRandomPedForTrain)
+            m_pRandomPedForTrain->CleanUpOldReference((CEntity **)&m_pRandomPedForTrain);
+        if (!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle &&
+            m_pRandomPedForTrain->m_pMyVehicle == this)
+            CPopulation::RemovePed(m_pRandomPedForTrain);
+        m_pRandomPedForTrain = NULL;
+    }
+
+    float fRightPlaneDist = -DotProduct(GetPosition(), GetMatrix().GetRight());
+
+    CPed *pClosestFreePed = NULL;
+    float fClosestDistSqr = 999999.0f;
+    CVector vDiff;
+    CPedPool &pool = CPools::GetPedPool();
+    int32 k = pool.GetSize();
+
+    while (k--)
+    {
+        CPed *pPed = pool.GetSlot(k);
+        if (pPed == NULL || pPed->GetCharCreatedBy() != RANDOM_CHAR || CPedGroups::GetPedsGroup(pPed) ||
+            pPed->GetPlayerData())
+            continue;
+        if (pPed->GetPedType() == PEDTYPE_COP)
+            continue;
+        if (pPed->m_nPedFlags.bInVehicle || pPed->m_nPedFlags.bJustGotOffTrain)
+            continue;
+        if (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD ||
+            pPed->GetPedState() == PED_DIE_BY_STEALTH)
+            continue;
+        CTaskComplexEnterCarAsPassenger *pTask =
+            (CTaskComplexEnterCarAsPassenger *)pPed->GetPedIntelligence()->FindTaskByType(
+                CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+        if (pTask)
+            continue;
+
+        vDiff = pPed->GetPosition() - GetPosition();
+        vDiff.z = 0.0f;
+        float fDistSqr = vDiff.MagnitudeSqr();
+        if (fDistSqr > fMaxBoardingDistanceSqr)
+            continue;
+
+        float fPedDist = DotProduct(pPed->GetPosition(), GetMatrix().GetRight()) + fRightPlaneDist;
+        if ((iSide == 0 && fPedDist > 0) || (iSide == 1 && fPedDist < 0))
+            continue;
+
+        if (fDistSqr < fClosestDistSqr)
+        {
+            fClosestDistSqr = fDistSqr;
+            pClosestFreePed = pPed;
+        }
+    }
+
+    // an if around the rest where Android returns early: the block lets iDoor share fRightPlaneDist's stack slot
+    if (pClosestFreePed)
+    {
+        CVector vWorldDoorPos, vLocalDoorPos;
+        int iDoor = 0;
+        bool ret = CCarEnterExit::GetNearestCarDoor(*pClosestFreePed, *this, vWorldDoorPos, iDoor);
+        CMatrix mInvTrainMat;
+        Invert(GetMatrix(), mInvTrainMat);
+        vLocalDoorPos = mInvTrainMat * vWorldDoorPos;
+        if (iSide == 0)
+            vLocalDoorPos -= GetMatrix().GetRight();
+        else
+            vLocalDoorPos += GetMatrix().GetRight();
+
+        TTaskComplexSeekEntityXYOffset *pTaskSeekEntity = new TTaskComplexSeekEntityXYOffset(
+            this, 50000, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius,
+            TTaskComplexSeekEntityXYOffset::ms_fSlowDownDistance,
+            TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange, true, true);
+        CEntitySeekPosCalculatorXYOffset seekPosCalculator(vLocalDoorPos);
+        pTaskSeekEntity->SetEntitySeekPosCalculator(seekPosCalculator);
+        pTaskSeekEntity->SetMaximumMoveState(PEDMOVE_SPRINT);
+
+        CTaskComplexSequence *pTaskSequence = new CTaskComplexSequence();
+        pTaskSequence->AddTask(pTaskSeekEntity);
+        if (iSide == 0)
+        {
+            CTaskComplexEnterCarAsDriver *pTaskEnterCar = new CTaskComplexEnterCarAsDriver(this);
+            pTaskSequence->AddTask(pTaskEnterCar);
+        }
+        else
+        {
+            CTaskComplexEnterCarAsPassenger *pTaskEnterCar = new CTaskComplexEnterCarAsPassenger(this, 0, false);
+            pTaskSequence->AddTask(pTaskEnterCar);
+        }
+
+        CPedIntelligence *pPedAI = pClosestFreePed->GetPedIntelligence();
+        pPedAI->AddTaskPrimary(pTaskSequence, false);
+
+        m_NumPassengersOnTrain++;
+        m_pRandomPedForTrain = pClosestFreePed;
+        pClosestFreePed->RegisterReference((CEntity **)&m_pRandomPedForTrain);
+    }
+}
 
 void CTrain::DisableRandomTrains(bool bDisable)
 {
