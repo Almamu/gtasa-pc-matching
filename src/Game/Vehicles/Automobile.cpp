@@ -4507,10 +4507,10 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
 
         if (nNoOfWheelCollisions > 0 && pEntity->GetIsTypeBuilding() && pHandling->fSuspensionHighSpdComDamp > 0.0f)
         {
-            // PC's statics are these two, the max first; Android's TEST_CAR_LINE_COL_SUB_CHANGE (0.3f) and
-            // TEST_CAR_LINE_COL_DEPTH_MULT (1.0f) are constants here
-            static float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
+            // PC's statics are these two (at 8d3200 and 8d31fc: a function's statics are in reverse order); Android's
+            // TEST_CAR_LINE_COL_SUB_CHANGE (0.3f) and TEST_CAR_LINE_COL_DEPTH_MULT (1.0f) are constants here
             static float TEST_CAR_LINE_COL_MIN_CHANGE = 0.1f;
+            static float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
 
             for (int32 i = 0; i < 4; i++)
             {
