@@ -33,6 +33,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5df560,src/Game/Peds/Ped.cpp,?ShoulderBoneRotation@CPed@@SAXPAURpClump@@@Z,matching,880,90,83d820,96,cc,83d820
 5df8d0,src/Game/Peds/Ped.cpp,?SetLookTimer@CPed@@QAEXI@Z,matching,32,90,,,,
 5df8f0,src/Game/Peds/Ped.cpp,?IsPlayer@CPed@@QBE_NXZ,matching,32,90,,,,
+5df910,src/Game/Peds/Ped.cpp,?SetPedPositionInCar@CPed@@QAEXXZ,matching,976,90,83d880,32,cc,83d880
 5dfce0,src/Game/Peds/Ped.cpp,?RemoveAnimsFromAnimationBlock@@YAXPAURpClump@@PBD@Z,matching,112,90,,,,
 5dfd50,src/Game/Peds/Ped.cpp,?PlayRandomAnimationsFromAnimBlock@@YAXPAVCPed@@W4AssocGroupId@@IH@Z,matching,16,90,,,,
 5dfd60,src/Game/Peds/Ped.cpp,?RestoreHeadingRate@CPed@@QAEXXZ,matching,16,90,,,,

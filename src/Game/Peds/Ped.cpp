@@ -72,6 +72,10 @@
 #include "population.h"
 #include "../Core/Fire.h"
 #include "../Control/conversations.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 
 // Android's PedIntelligence.h declares it; no header here does yet
 class CDecisionMakerTypes
@@ -558,6 +562,114 @@ void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock)
 
 void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims)
 {
+}
+
+// PC returns during a replay's playback (Mode 1), and lowers a BMX's driver by the jump control rather than raising them
+// by its negation
+void CPed::SetPedPositionInCar()
+{
+    if (CReplay::Mode == 1)
+        return;
+
+    CVector vecLocalSeatPosition;
+    CVector vecFinalPosition;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
+
+    // FAKEMATCH (#1113): the original copies m_pMat with no allocation check, and only the const accessor gives its
+    // registers (*m_pMat swaps esi and edi all through)
+    CMatrix Matrix(((const CVehicle *)m_pMyVehicle)->GetMatrix());
+    CMatrix Matrix2;
+
+    if (this == m_pMyVehicle->pDriver)
+    {
+        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+        if (m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT &&
+            m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+
+        if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+            vecLocalSeatPosition.z -= CMaths::Abs(((CBmx *)m_pMyVehicle)->m_fControlJump) * 0.001f;
+    }
+    else if (this == m_pMyVehicle->pPassengers[0])
+    {
+        if (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+            m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+        else
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+    }
+    else if (this == m_pMyVehicle->pPassengers[1])
+    {
+        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+        vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+    }
+    else if (this == m_pMyVehicle->pPassengers[2])
+    {
+        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+    }
+    else
+    {
+        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+    }
+
+    if (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)m_pMyVehicle)->CalculateLeanMatrix();
+        Matrix = ((CBike *)m_pMyVehicle)->m_LeanMatrix;
+    }
+    // 532: a model index (no model ids in the DWARF); car node 1 (no names in the DWARF)
+    else if (m_pMyVehicle->GetModelIndex() == 532)
+    {
+        float fChassisZPos = 0.0f;
+        if (((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1])
+        {
+            Matrix2.Attach(RwFrameGetMatrix(((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1]), false);
+            fChassisZPos = Matrix2.GetTranslate().z;
+            Matrix2.Detach();
+        }
+
+        Matrix2.SetTranslate(0.0f, 0.0f, -fChassisZPos);
+        Matrix2.RotateY(((CAutomobile *)m_pMyVehicle)->GunOrientation);
+        Matrix2.GetTranslate().z += fChassisZPos;
+        Matrix *= Matrix2;
+    }
+
+    vecFinalPosition = Multiply3x3(Matrix, vecLocalSeatPosition);
+    Matrix.GetTranslate().x += vecFinalPosition.x;
+    Matrix.GetTranslate().y += vecFinalPosition.y;
+    Matrix.GetTranslate().z += vecFinalPosition.z;
+    Matrix2.SetUnity();
+
+    // the van's rear passengers sit sideways, facing out to either side
+    if (m_pMyVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_VAN)
+    {
+        if (this == m_pMyVehicle->pPassengers[1])
+        {
+            m_fCurrentHeading = m_pMyVehicle->GetHeading() - HALFPI;
+            Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
+            Matrix2.RotateZ(-HALFPI);
+            Matrix2.GetTranslate().y += 0.6f;
+            Matrix *= Matrix2;
+        }
+        else if (this == m_pMyVehicle->pPassengers[2])
+        {
+            m_fCurrentHeading = m_pMyVehicle->GetHeading() + HALFPI;
+            Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
+            Matrix2.RotateZ(HALFPI);
+            Matrix *= Matrix2;
+        }
+        else
+        {
+            m_fCurrentHeading = m_pMyVehicle->GetHeading();
+        }
+    }
+    else
+    {
+        m_fCurrentHeading = m_pMyVehicle->GetHeading();
+    }
+
+    m_fDesiredHeading = m_fCurrentHeading;
+    SetMatrix(Matrix);
 }
 
 void CPed::RestoreHeadingRate()
