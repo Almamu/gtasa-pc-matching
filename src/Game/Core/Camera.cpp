@@ -22,6 +22,9 @@
 #include "ModelIndices.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../Renderer/Shadows.h"
+#include "../FrontEnd/hud.h"
+#include <stdio.h>
 #include "../RwStuff/handy.h"
 #include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -886,6 +889,117 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
     }
     return false;
 }
+
+extern bool gbBigWhiteDebugLightSwitchedOn;
+
+#ifdef NONMATCHING
+// About 0x20 bytes short, all at TargetCoors: the original copies the entity's position (each arm of GetPosition's
+// m_pMat test on its own) and Source into the same three registers and stores y and z once where the three paths meet;
+// ours copies the position once through a pointer and stores all three in each branch. Android's += CVector(0, 0, 0),
+// a conditional, an inverted test, a reference local and a CVector built from Source's members didn't give it. The
+// multiplies by the degree and the 1/50 (and by 1.5 degrees and 1/19) only stay two with each product in a variable
+void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
+{
+    float Distance = 7.0f;
+    static float Speed = 0.0f;
+    int16 XValues;
+    int16 YValues;
+    bool ChangeHeight = true;
+    CVector TargetCoors;
+
+    if (ResetStatics)
+    {
+        Source = CVector(796.0f, -937.0f, 40.0f);
+        if (CamTargetEntity)
+            CamTargetEntity->CleanUpOldReference(&CamTargetEntity);
+        CamTargetEntity = NULL;
+    }
+    ResetStatics = false;
+
+    RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+    FOV = 70.0f;
+
+    XValues = CPad::GetPad(1)->GetLeftStickX();
+    YValues = CPad::GetPad(1)->GetLeftStickY();
+
+    float AlphaChange = YValues * 0.017453292f;
+    Alpha += AlphaChange / 50.0f;
+    float BetaChange = XValues * 0.02617994f;
+    Beta += BetaChange / 19.0f;
+
+    if (CamTargetEntity)
+    {
+        TargetCoors = CamTargetEntity->GetPosition();
+    }
+    else
+    {
+        TargetCoors = Source;
+    }
+
+    if (Alpha > 1.5620698f)
+        Alpha = 1.5620698f;
+
+    if (Alpha < -1.5620698f)
+        Alpha = -1.5620698f;
+    else
+    {
+        if (CPad::GetPad(1)->GetButtonSquare())
+            Speed += 0.1f;
+        else if (CPad::GetPad(1)->GetButtonCross())
+            Speed -= 0.1f;
+        else
+            Speed = 0.0f;
+    }
+
+    if (Speed > 70.0f)
+        Speed = 70.0f;
+    else if (Speed < -70.0f)
+        Speed = -70.0f;
+
+    Front = TargetCoors - Source;
+    Front.Normalise();
+
+    Source += Speed * Front;
+
+    if (Source.z < -450.0f)
+        Source.z = -450.0f;
+
+    if (CPad::GetPad(1)->RightShoulder2JustDown())
+    {
+        if (FindPlayerVehicle(-1, false))
+            FindPlayerVehicle(-1, false)->Teleport(Source, false);
+        else
+            CWorld::Players[CWorld::PlayerInFocus].pPed->SetPosition(Source.x, Source.y, Source.z);
+    }
+
+    while (Source.x / 50.0f + 60.0f > 115.0f)
+        Source.x -= 1.0f;
+    while (Source.x / 50.0f + 60.0f < 5.0f)
+        Source.x += 1.0f;
+    while (Source.y / 50.0f + 60.0f > 115.0f)
+        Source.y -= 1.0f;
+    while (Source.y / 50.0f + 60.0f < 5.0f)
+        Source.y += 1.0f;
+
+    GetVectorsReadyForRW();
+
+    if (!CPad::GetPad(1)->LeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
+    {
+        CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Source, 12.0f, 0.0f, 0.0f, -12.0f,
+                                          128, 128, 128, 128, 1000.0f, false, 1.0f, NULL, false);
+    }
+
+    char Str[250];
+
+    if (CHud::m_Wants_To_Draw_Hud)
+    {
+        sprintf(Str, "CamX: %0.3f CamY: %0.3f  CamZ:  %0.3f", Source.x, Source.y, Source.z);
+        sprintf(Str, "Frontx: %0.3f, Fronty: %0.3f, Frontz: %0.3f ", Front.x, Front.y, Front.z);
+        sprintf(Str, "LookAT: %0.3f, LookAT: %0.3f, LookAT: %0.3f ", Front.x + Source.x, Front.y + Source.y,
+                Front.z + Source.z);
+    }
+}
+#endif
 
 float ARRESTDIST_ALONG_GROUND = 5.0f;
 float ARRESTDIST_SIDE_GROUND = 10.0f;

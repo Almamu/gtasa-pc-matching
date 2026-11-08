@@ -47,6 +47,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50dd70,src/Game/Core/Camera.cpp,?Finalise_DW_CineyCams@CCam@@QAEXPAVCVector@@0MMMM@Z,matching,784,90,,,,
 50e420,src/Game/Core/Camera.cpp,?GetUp@CPlaceable@@QBE?AVCVector@@XZ,matching,80,90,,,,
 50e490,src/Game/Core/Camera.cpp,?Init@CCam@@QAEXXZ,matching,512,90,,,,
+50f3f0,src/Game/Core/Camera.cpp,?Process_Editor@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,1408,90,,,,
 512b10,src/Game/Core/Camera.cpp,?Process_AttachedCam@CCam@@QAEXXZ,nonmatching,992,90,,,,
 512ef0,src/Game/Core/Camera.cpp,?ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z,matching,816,90,,,,
 513220,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_TestLOSs@CCam@@QAE_NVCVector@@@Z,matching,176,90,,,,
