@@ -7,10 +7,10 @@ extern _ZN12CTaskComplexC2Ev:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern __vt__CTask_86D918:byte
 extern _eh_handler_621190:near
-public _ZN20CTaskComplexRoadRageC2EP4CPed
+public _ZN30CTaskComplexKillPedOnFootArmedC2EP4CPedjjji
 public loc_62122b
 .text segment byte public use32 'CODE'
-_ZN20CTaskComplexRoadRageC2EP4CPed:
+_ZN30CTaskComplexKillPedOnFootArmedC2EP4CPedjjji:
 push -1
 push offset _eh_handler_621190
 mov eax, dword ptr fs:[0]

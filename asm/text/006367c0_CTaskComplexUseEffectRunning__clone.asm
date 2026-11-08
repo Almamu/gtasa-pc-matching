@@ -7,10 +7,10 @@ extern CTaskComplexUseEffect__ctor:near
 extern _ZN5CTasknwEj:near
 extern __vt__CTaskComplexUseEffectRunning:byte
 extern _eh_handler_6367c0:near
-public CTaskComplexUseEffectRunning__clone
+public _ZNK28CTaskComplexUseEffectRunning5CloneEv
 public loc_636812
 .text segment byte public use32 'CODE'
-CTaskComplexUseEffectRunning__clone:
+_ZNK28CTaskComplexUseEffectRunning5CloneEv:
 push -1
 push offset _eh_handler_6367c0
 mov eax, dword ptr fs:[0]

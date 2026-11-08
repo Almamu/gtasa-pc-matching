@@ -3,6 +3,8 @@
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "../Maths/matrix.h"
+#include "../Weapons/Weapon.h"
 
 class CPlayerInfo;
 
@@ -51,4 +53,39 @@ class CObjectSaveStructure
 public:
     void Construct(CObject *pObject);
     void Extract(CObject *pObject);
+};
+
+class CVehicle;
+
+// 0x68 bytes (CVehicle::Save writes it with that size). PC's is smaller than Android's field list, so only its matrix
+// is declared yet
+class CVehicleSaveStructure
+{
+public:
+    CMatrix m_Matrix;  // 0x00
+private:
+    uint8 _pad48[0x68 - 0x48];  // 0x48: not declared yet
+
+public:
+    void Construct(CVehicle *pVehicle);
+    void Extract(CVehicle *pVehicle);
+};
+
+class CPed;
+
+// 0x18c bytes (CPed::Save writes it with that size). Only its weapons are declared yet: PC's has 0x14 bytes before
+// them, where Android's has 0x1c
+class CPedSaveStructure
+{
+private:
+    uint8 _pad00[0x14];  // 0x00: not declared yet
+
+public:
+    CWeapon m_WeaponSlots[13];  // 0x14
+private:
+    uint8 _pad180[0x18c - 0x180];  // 0x180: not declared yet
+
+public:
+    void Construct(CPed *pPed);
+    void Extract(CPed *pPed);
 };

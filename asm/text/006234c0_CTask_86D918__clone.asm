@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN20CTaskComplexRoadRageC2EP4CPed:near
+extern _ZN30CTaskComplexKillPedOnFootArmedC2EP4CPedjjji:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_6234c0:near
 public CTask_86D918__clone
@@ -37,7 +37,7 @@ mov ecx, dword ptr [esi + 0Ch]
 push edx
 push ecx
 mov ecx, eax
-call near ptr _ZN20CTaskComplexRoadRageC2EP4CPed
+call near ptr _ZN30CTaskComplexKillPedOnFootArmedC2EP4CPedjjji
 jmp short loc_623513
 loc_623511:
 xor eax, eax

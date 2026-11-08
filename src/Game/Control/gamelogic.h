@@ -22,7 +22,7 @@ public:
         GAMESTATE_PASSEDMISSION,
     };
 
-    // SkipState's values (Android's gamelogic.h)
+    // From the DWARF: an anonymous enum in the original's CGameLogic (gamelogic.h line 88), SkipState's values
     enum
     {
         SK_INACTIVE,

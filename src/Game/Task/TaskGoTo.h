@@ -37,6 +37,7 @@ public:
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     const CVector &GetTarget() const { return m_vTarget; }
+    int GetMoveState() const { return m_iMoveState; }
 protected:
     bool HasCircledTarget(CPed *pPed);
     void SetUpIK(CPed *pPed);
@@ -484,6 +485,21 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
+class CTaskComplexInvestigateDisturbance : public CTaskComplex
+{
+    CVector m_vTargetPos;
+    CEntity *m_pSourceEntity;
+public:
+    CTaskComplexInvestigateDisturbance(const CVector &, CEntity *);
+    virtual ~CTaskComplexInvestigateDisturbance();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CPedAttractor;
 
 // 0x2c bytes (its constructor, 66b640)
@@ -504,4 +520,5 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    const CVector &GetAttractPos() const { return m_vAttractPos; }
 };

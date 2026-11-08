@@ -35,6 +35,11 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
+    static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel,
+                                bool bSeeThroughStuff, bool bShootThroughStuff);
+    static bool ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel,
+                                    CColPoint &colPoint, float &fCollisionRatio, bool bSeeThroughStuff,
+                                    bool bShootThroughStuff, CStoredCollPoly *pStoredPoly);
     static void CalculateTrianglePlanes(CColModel *pModel);
     static void RemoveTrianglePlanes(CColModel *pModel);
     static void CalculateTrianglePlanes(CCollisionData *pColData);

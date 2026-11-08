@@ -1,0 +1,536 @@
+#include "AERadioTrackManager.h"
+#include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AudioEngine.h"
+#include "RadioStations.h"
+#include "PC/GameAudioEvents.h"
+#include "../Core/Clock.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Text/text.h"
+#include <stdio.h>
+#include <string.h>
+
+// AEStreamingChannel's bass settings, from Android
+enum BassEQMode
+{
+    BASS_EQ_NORMAL,
+    BASS_EQ_BOOST,
+    BASS_EQ_CUT,
+};
+
+// the radio channel's streams (the hardware client's channel)
+enum eRadioStreams
+{
+    RADIO_STREAM_FULL,
+};
+
+// from Android's AudioTracks.h, which PC doesn't have yet
+enum
+{
+    AUDIO_TRACK_MH_ID_MH_001 = 1100,
+    NUM_AUDIO_TRACKS = 1922,
+};
+
+// CStats's stat index for the mission Truth 2 being passed
+#define STAT_PASSED_TRUTH2 338
+
+// PC's count of the user track player's tracks, a UInt16 in the asm's userTracksStuff (b6b970); not in Android
+extern UInt16 unk_b6b976;
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+// the radio lookup tables
+extern Int32 gRadioAdverts[2];
+extern Int32 gRadioIdents[12][2];
+extern Int32 gRadioNumMusicTracksPerStation[12];
+extern Int32 gnRadioStationRestrictedAdverts[14][23];
+
+void CAERadioTrackManager::Reset()
+{
+    int i, i2;
+
+    m_bStationChangePending = false;
+    m_bDisplayNewStationName = false;
+
+    memcpy(m_nStationListenTimes, CStats::GetFullFavoriteRadioStationList(), sizeof(m_nStationListenTimes));
+
+    for (i = 0; i < NUM_RADIO_STATIONS; i++)
+    {
+        for (i2 = 0; i2 < 20; i2++)
+            m_nMusicTrackIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 8; i2++)
+            m_nIdentIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 40; i2++)
+            m_nAdvertIndexHistory[i][i2] = -1;
+        for (i2 = 0; i2 < 15; i2++)
+            m_nDJBanterIndexHistory[i][i2] = -1;
+
+        m_StationTrackingList[i].GameTimeWhenStartedMs = -1;
+        m_StationTrackingList[i].GameTimeWhenStoppedMs = -1;
+        m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
+        m_StationTrackingList[i].GameClockHoursWhenStopped = -1;
+        m_StationTrackingList[i].OldPlayTimeMs = -1;
+        for (i2 = 0; i2 < 3; i2++)
+        {
+            m_StationTrackingList[i].TrackingPeriodsMs[i2] = 0;
+            m_StationTrackingList[i].OldTrackIDs[i2] = -1;
+            m_StationTrackingList[i].OldTrackTypes[i2] = RADIO_TRACK_TYPE_NONE;
+        }
+
+        m_nTracksSinceLastAdvertOrDJList[i] = 0;
+    }
+
+    // a random station to start on: any but the police band (the range takes in the MP3 player and RS_OFF too)
+    m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
+    m_RequestedSettings.BassSetting = BASS_NORMAL;
+    m_RequestedSettings.TrackFlags = 2;
+    for (i = 0; i < 5; i++)
+    {
+        m_RequestedSettings.MusicTrackIndices[i] = -1;
+        m_RequestedSettings.TrackIDs[i] = -1;
+        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_TYPE_NONE;
+    }
+    m_RequestedSettings.PlayingTrackType = RADIO_TRACK_TYPE_NONE;
+    m_RequestedSettings.PlayingTrackMusicTrackIndex = -1;
+    m_RequestedSettings.PreviousTrackType = RADIO_TRACK_TYPE_NONE;
+    m_RequestedSettings.PreviousMusicTrackIndex = -1;
+    m_RequestedSettings.PlayingTrackID = -1;
+    m_RequestedSettings.PreviousTrackID = -1;
+    m_RequestedSettings.PlayTime = 0;
+    m_RequestedSettings.TrackLengthMs = 0;
+
+    m_ActiveSettings = m_RequestedSettings;
+
+    m_nRetunesPending = 0;
+    m_nPreviousRetunesPending = 0;
+    m_nLastRetuneTimeMs = 0;
+    m_nStationNameDisplayEndTimeMs = 0;
+    m_nLastVehicleExitTimeMs = 0;
+    m_nLastVehicleExitGameClockDays = -1;
+    m_nLastVehicleExitGameClockHours = -1;
+    m_nLastVehicleStationID = -1;
+    m_bReadyToRetune = false;
+    m_nLastPlayStartTimeMs = 0;
+    m_nRetuneStationID = -1;
+    m_nRetuneTimeMs = 0;
+    m_bPlayRadioDuringPause = false;
+    m_nScriptRetuneStationID = -1;
+    m_bUseRadioAutoRetune = true;  // Android reads MobileSettings here
+    m_bUseBassEnhance = true;
+    m_nSpecialDJBanterPending = DJ_BANTER_TYPE_NONE;
+    m_nSpecialDJBanterIndex = -1;
+    m_bPausedLastFrame = false;
+    m_bRetuneStartedThisFrame = false;
+    m_fDialogueRadioDuckingVolume = 0.0f;
+    m_fDialogueRadioDuckingReleaseStep = 0.0f;
+
+    m_nStatsCitiesPassed = 0;
+    m_nStatsLastHitGameClockDays = -1;
+    m_nStatsLastHitGameClockHours = -1;
+    m_nStatsLastHitTimeOutHours = 0xff;
+    m_nStatsPassedCasino3 = 0;
+    m_nStatsPassedCasino6 = 0;
+    m_nStatsPassedCasino10 = 0;
+    m_nStatsPassedCat1 = 0;
+    m_nStatsPassedDesert1 = 0;
+    m_nStatsPassedDesert3 = 0;
+    m_nStatsPassedDesert5 = 0;
+    m_nStatsPassedDesert8 = 0;
+    m_nStatsPassedDesert10 = 0;
+    m_nStatsPassedFarlie3 = 0;
+    m_nStatsPassedLAFin2 = 0;
+    m_nStatsPassedMansion2 = 0;
+    m_nStatsPassedRyder2 = 0;
+    m_nStatsPassedRiot1 = 0;
+    m_nStatsPassedSCrash1 = 0;
+    m_nStatsPassedStrap4 = 0;
+    m_nStatsPassedSweet2 = 0;
+    m_nStatsPassedTruth2 = 0;
+    m_nStatsPassedVCrash2 = 0;
+    m_nStatsStartedBadlands = 0;
+    m_nStatsStartedCat2 = 0;
+    m_nStatsStartedCrash1 = 0;
+}
+
+void CAERadioTrackManager::ResetStatistics()
+{
+    m_nStatsCitiesPassed = 0;
+    m_nStatsLastHitGameClockDays = -1;
+    m_nStatsLastHitGameClockHours = -1;
+    m_nStatsLastHitTimeOutHours = 0xff;
+    m_nStatsPassedCasino3 = 0;
+    m_nStatsPassedCasino6 = 0;
+    m_nStatsPassedCasino10 = 0;
+    m_nStatsPassedCat1 = 0;
+    m_nStatsPassedDesert1 = 0;
+    m_nStatsPassedDesert3 = 0;
+    m_nStatsPassedDesert5 = 0;
+    m_nStatsPassedDesert8 = 0;
+    m_nStatsPassedDesert10 = 0;
+    m_nStatsPassedFarlie3 = 0;
+    m_nStatsPassedLAFin2 = 0;
+    m_nStatsPassedMansion2 = 0;
+    m_nStatsPassedRyder2 = 0;
+    m_nStatsPassedRiot1 = 0;
+    m_nStatsPassedSCrash1 = 0;
+    m_nStatsPassedStrap4 = 0;
+    m_nStatsPassedSweet2 = 0;
+    m_nStatsPassedTruth2 = 0;
+    m_nStatsPassedVCrash2 = 0;
+    m_nStatsStartedBadlands = 0;
+    m_nStatsStartedCat2 = 0;
+    m_nStatsStartedCrash1 = 0;
+}
+
+void CAERadioTrackManager::RetuneRadio(Int8 Station)
+{
+    // PC only retunes to the MP3 player when it has user tracks
+    if (Station == RS_MP3 && unk_b6b976 <= 0)
+        Station = RS_OFF;
+
+    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    {
+        m_nRetuneStationID = Station;
+        m_nRetuneTimeMs = CTimer::GetCurrentTimeInPauseMode();
+    }
+    else
+        m_nScriptRetuneStationID = Station;
+}
+
+void CAERadioTrackManager::SetRadioAutoRetuneOnOff(Bool8 On)
+{
+    m_bUseRadioAutoRetune = On;
+}
+
+void CAERadioTrackManager::SetBassSetting(Int8 Setting, float BassFactor)
+{
+    m_RequestedSettings.BassSetting = Setting;
+    m_ActiveSettings.BassSetting = Setting;
+    m_RequestedSettings.BassFactor = BassFactor;
+    m_ActiveSettings.BassFactor = BassFactor;
+
+    if (m_bUseBassEnhance)
+        AEAudioHardware.SetBassSetting(Setting, BassFactor);
+    else
+        AEAudioHardware.SetBassSetting(BASS_EQ_NORMAL, BassFactor);
+}
+
+void CAERadioTrackManager::InitialiseRadioStationID(Int8 Station)
+{
+    m_RequestedSettings.StationID = Station;
+    m_ActiveSettings.StationID = Station;
+}
+
+Bool8 CAERadioTrackManager::IsRadioOn()
+{
+    if (m_nRadioStatus == RADIO_STOPPED && !m_bStationChangePending && m_nRetunesPending == 0 &&
+        m_nPreviousRetunesPending == 0)
+        return false;
+    return true;
+}
+
+Bool8 CAERadioTrackManager::HasRadioRetuneJustStarted()
+{
+    return m_bRetuneStartedThisFrame;
+}
+
+void CAERadioTrackManager::GetRadioStationNameKey(Int8 Station, char *KeyName)
+{
+    if (Station == RS_OFF)
+        strcpy(KeyName, "FEA_NON");
+    else if (Station == RS_MP3)
+        strcpy(KeyName, "FEA_MP3");
+    else
+        sprintf(KeyName, "FEA_R%d", Station - 1);
+}
+
+Int32 *CAERadioTrackManager::GetRadioStationListenTimes()
+{
+    return m_nStationListenTimes;
+}
+
+Int8 CAERadioTrackManager::GetCurrentRadioStationID()
+{
+    if (m_ActiveSettings.StationID == -1)
+        return RS_OFF;
+    return m_ActiveSettings.StationID;
+}
+
+void CAERadioTrackManager::PlayRadioAnnouncement(UInt32 AnnouncementID)
+{
+}
+
+#ifdef NONMATCHING
+// Doesn't match: the original reads the tables through Station * 8 every time round, with Station kept in bl for
+// the RS_MODERN_HIP_HOP test, where cl hoists both addresses out of the loop
+Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
+{
+    Bool8 bDuplicateTrack;
+    Int32 IdentIndex = -1, i;
+
+    // unlike Android's, there's no cap on the retries and no removed-track test
+    if (gRadioIdents[Station][0] != NUM_AUDIO_TRACKS)
+    {
+        do
+        {
+            do
+            {
+                IdentIndex =
+                    CAEAudioUtility::GetRandomNumberInRange(gRadioIdents[Station][0], gRadioIdents[Station][1]);
+            } while (Station == RS_MODERN_HIP_HOP && IdentIndex == AUDIO_TRACK_MH_ID_MH_001 &&
+                     CStats::GetStatValue(STAT_PASSED_TRUTH2) == 0.0f);
+
+            bDuplicateTrack = FALSE;
+            for (i = 0; i < MIN(8, gRadioIdents[Station][1] - gRadioIdents[Station][0] - 1); i++)
+            {
+                if (IdentIndex == m_nIdentIndexHistory[Station][i])
+                {
+                    bDuplicateTrack = TRUE;
+                    break;
+                }
+            }
+        } while (bDuplicateTrack);
+    }
+
+    return IdentIndex;
+}
+#endif
+
+Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
+{
+    Bool8 bDuplicateTrack;
+    Int32 AdvertIndex, i;
+
+    // unlike Android's, there's no cap on the retries and no removed-track test
+    do
+    {
+        AdvertIndex = CAEAudioUtility::GetRandomNumberInRange(gRadioAdverts[0], gRadioAdverts[1]);
+
+        bDuplicateTrack = FALSE;
+        for (i = 0; i < 23; i++)
+        {
+            if (AdvertIndex == gnRadioStationRestrictedAdverts[Station][i])
+            {
+                bDuplicateTrack = TRUE;
+                break;
+            }
+        }
+
+        if (!bDuplicateTrack)
+        {
+            for (i = 0; i < 40; i++)
+            {
+                if (AdvertIndex == m_nAdvertIndexHistory[Station][i])
+                {
+                    bDuplicateTrack = TRUE;
+                    break;
+                }
+            }
+        }
+    } while (bDuplicateTrack);
+
+    return AdvertIndex;
+}
+
+void CAERadioTrackManager::AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicTrackIndex)
+{
+    if (MusicTrackIndex >= 0 && m_nMusicTrackIndexHistory[Station][0] != MusicTrackIndex)
+    {
+        for (int i = 19; i > 0; i--)
+            m_nMusicTrackIndexHistory[Station][i] = m_nMusicTrackIndexHistory[Station][i - 1];
+        m_nMusicTrackIndexHistory[Station][0] = MusicTrackIndex;
+        m_nTracksSinceLastAdvertOrDJList[Station]++;
+    }
+}
+
+Bool8 CAERadioTrackManager::IsVehicleRadioActive()
+{
+    tVehicleAudioSettings *pSettings = CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio();
+    if (pSettings)
+    {
+        if (pSettings->RadioType == AE_RADIO || pSettings->RadioType == AE_RADIO_ES ||
+            pSettings->RadioType == AE_RADIO_OFF)
+            return true;
+    }
+    return false;
+}
+
+void CAERadioTrackManager::SetBassEnhanceOnOff(Bool8 On)
+{
+    m_bUseBassEnhance = On;
+
+    if (m_nRadioStatus == RADIO_PLAYING)
+        SetBassSetting(m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor);
+}
+
+GxtChar *CAERadioTrackManager::GetRadioStationName(Int8 Station)
+{
+    char KeyName[8];
+
+    if (Station > RS_POLICE_BAND)
+    {
+        GetRadioStationNameKey(Station, KeyName);
+        return (GxtChar *)TheText.Get(KeyName);
+    }
+    return NULL;
+}
+
+Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
+{
+    Bool8 bDuplicateTrack;
+    Int8 i, MusicTrackIndex;
+
+    if (Station == RS_TALK)
+        return ChooseTalkRadioShow();
+
+    // unlike Android's, there's no cap on the retries and no removed-track test
+    do
+    {
+        MusicTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, gRadioNumMusicTracksPerStation[Station] - 1);
+        bDuplicateTrack = FALSE;
+        for (i = 0; i < MIN(20, gRadioNumMusicTracksPerStation[Station] - 2); i++)
+        {
+            if (MusicTrackIndex == m_nMusicTrackIndexHistory[Station][i])
+            {
+                bDuplicateTrack = TRUE;
+                break;
+            }
+        }
+    } while (bDuplicateTrack);
+
+    return MusicTrackIndex;
+}
+
+void CAERadioTrackManager::CheckForPause()
+{
+    float fFrequencyScalingFactor;
+    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    {
+        fFrequencyScalingFactor = m_bPlayRadioDuringPause ? 1.0f : 0.0f;
+        m_bPausedLastFrame = true;
+    }
+    else if (IsVehicleRadioActive() || AudioEngine.IsAmbienceRadioActive())
+    {
+        fFrequencyScalingFactor = 1.0f;
+        m_bPausedLastFrame = false;
+    }
+    else
+    {
+        StopRadio(NULL, false);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+        m_bPausedLastFrame = false;
+        return;
+    }
+    // the radio channel's one stream
+    for (int StreamIndex = 0; StreamIndex < 1; StreamIndex++)
+        AEAudioHardware.SetChannelFrequencyScalingFactor(m_nHardwareClientHandle, StreamIndex, fFrequencyScalingFactor);
+}
+
+void CAERadioTrackManager::StartTrackPlayback()
+{
+    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL, 0x37);
+    AEAudioHardware.StartTrackPlayback();
+    UpdateRadioVolumes();
+}
+
+void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, Bool8 bSkipTrack)
+{
+    if (Station >= NUM_RADIO_STATIONS)
+        Station = RS_OFF;
+
+    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    {
+        m_bPlayRadioDuringPause = true;
+        if (IsRadioOn() && Station == m_ActiveSettings.StationID)
+        {
+            m_StationTrackingList[Station].GameTimeWhenStartedMs = CTimer::GetCurrentTimeInPauseMode();
+            return;
+        }
+    }
+
+    if (Station != RS_OFF && AudioEngine.IsAmbienceTrackActive())
+    {
+        if (!(CTimer::m_UserPause || CTimer::m_CodePause) && AudioEngine.DoesAmbienceTrackOverrideRadio())
+        {
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+            return;
+        }
+        AudioEngine.StopAmbienceTrack(false);
+    }
+
+    m_RequestedSettings.StationID = Station;
+    m_RequestedSettings.BassSetting = BassSetting;
+    m_RequestedSettings.BassFactor = BassFactor;
+
+    if (Station == RS_OFF)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            m_RequestedSettings.TrackIDs[i] = -1;
+            m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_TYPE_NONE;
+            m_RequestedSettings.MusicTrackIndices[i] = -1;
+        }
+    }
+    else if (m_StationTrackingList[Station].GameTimeWhenStoppedMs < 0 || !TrackRadioStation(Station, bSkipTrack))
+    {
+        ChooseTracksForStation(m_RequestedSettings.StationID);
+        m_RequestedSettings.PlayTime = CAEAudioUtility::GetRandomNumberInRange(0, 300000);
+    }
+
+    m_bStationChangePending = true;
+    if (m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY ||
+        m_nRadioStatus == RADIO_PLAYING)
+        m_nRadioStatus = RADIO_STOPPING;
+
+    m_StationTrackingList[m_RequestedSettings.StationID].GameTimeWhenStartedMs = -1;
+}
+
+void CAERadioTrackManager::StartRadio(tVehicleAudioSettings *pSettings)
+{
+    Int8 TrackIndex = 0, LastMonth;
+    Int32 GameClockDaysPassed, GameClockHoursPassed;
+    UInt32 CurrentTimeMs;
+
+    // PC doesn't start the radio in a replay
+    if (CReplay::Mode == 1)
+        return;
+
+    if (pSettings->RadioType == AE_RADIO_ES)
+        StartRadio(RS_POLICE_BAND, pSettings->BassSetting, pSettings->BassFactor, false);
+    else if (pSettings->RadioType == AE_RADIO)
+    {
+        // Auto-retune: back in a vehicle within a minute of leaving the last one (and within 5 game hours), the radio
+        // goes back to that vehicle's station instead of this one's
+        CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+        if (m_bUseRadioAutoRetune && m_nLastVehicleStationID >= 0 &&
+            m_nLastVehicleStationID != pSettings->RadioStation && m_nLastVehicleStationID != RS_OFF &&
+            m_nLastVehicleStationID != RS_POLICE_BAND && CurrentTimeMs <= m_nLastVehicleExitTimeMs + 60000)
+        {
+            if (m_nLastVehicleExitGameClockHours >= 0 && m_nLastVehicleExitGameClockDays >= 0)
+            {
+                GameClockDaysPassed = CClock::GetGameClockDays() - m_nLastVehicleExitGameClockDays;
+                if (GameClockDaysPassed < 0)
+                {
+                    LastMonth = CClock::GetGameClockMonths() - 1;
+                    if (LastMonth < 0)
+                        LastMonth += 12;
+                    GameClockDaysPassed += CClock::daysInMonth[LastMonth];
+                }
+                GameClockHoursPassed =
+                    CClock::GetGameClockHours() + GameClockDaysPassed * 24 - m_nLastVehicleExitGameClockHours;
+                if (GameClockHoursPassed <= 5)
+                {
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_START, 0.0f, 1.0f);
+                    StartRadio(m_nLastVehicleStationID, pSettings->BassSetting, pSettings->BassFactor, false);
+                    return;
+                }
+            }
+        }
+        StartRadio(pSettings->RadioStation, pSettings->BassSetting, pSettings->BassFactor, false);
+    }
+}

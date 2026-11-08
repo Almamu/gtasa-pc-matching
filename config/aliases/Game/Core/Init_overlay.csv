@@ -1,7 +1,7 @@
 name,label
-??_U@YAPAXI@Z,_Znaj
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_01KDCPPGHE@r?$AA@,aR
+??_C@_01KICIPPFI@?2?$AA@,unk_859f7c
 ??_C@_02HNLLPFKA@up?$AA@,aUp
 ??_C@_02JDPG@rb?$AA@,mode
 ??_C@_03DPMJGGFJ@upA?$AA@,aUpa
@@ -23,6 +23,7 @@ name,label
 ??_C@_06DLPGJKHM@?$CFf?$CFf?$CFf?$AA@,aFFF_0
 ??_C@_06EEPCIAHL@font1m?$AA@,aFont1m
 ??_C@_06EGLEDOCC@font2m?$AA@,aFont2m
+??_C@_06FEIFPHJL@?2DATA?2?$AA@,dir
 ??_C@_06FJIFHFGI@rightA?$AA@,aRighta
 ??_C@_06FJIHCGMB@CAMERA?$AA@,aCamera
 ??_C@_07KCIGJGAL@siteM16?$AA@,aSitem16
@@ -42,7 +43,9 @@ name,label
 ??_C@_0BF@DGLFOKLN@models?2coll?2peds?4col?$AA@,aModelsCollPeds
 ??_C@_0BF@OIJMNHAJ@Procedural?5Interiors?$AA@,aProceduralInte
 ??_C@_0CB@PFJFLOIO@?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFd?5?$CFd@,aSFFDDDDFFDD
+??_C@_0L@EJLPBHON@PEDGRP?4DAT?$AA@,aPedgrp_dat
 ??_C@_0L@FOKBNNHG@siterocket?$AA@,aSiterocket
+??_C@_0L@KIJKCOKG@CARGRP?4DAT?$AA@,aCargrp_dat
 ??_C@_0L@KIKPEEPF@PROJECTILE?$AA@,aProjectile
 ??_C@_0L@LHBECHNP@radardiscA?$AA@,aRadardisca
 ??_C@_0L@LNNNJEPH@Load?5scene?$AA@,aLoadScene
@@ -52,6 +55,7 @@ name,label
 ??_C@_0P@BFGPCCBJ@MODELS?2HUD?4TXD?$AA@,aModelsHud_txd
 ??_C@_0P@DJDFIJK@radarRingPlane?$AA@,aRadarringplane
 ??_C@_0P@OKIGHMKK@data?2decision?2?$AA@,aDataDecision
+??_U@YAPAXI@Z,_Znaj
 ?Clear@CPad@@QAEX_N0@Z,_ZN4CPad5ClearEbb
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?Initialise@CAudioEngine@@QAEEXZ,_ZN12CAudioEngine10InitialiseEv
@@ -86,6 +90,10 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?g_waterCreatureMan@@3VWaterCreatureManager_c@@A,g_waterCreatureMan
 ?ifpFilesAllocated@@3HA,_ifpFilesAllocated
+?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
+?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
+?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
+?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
 ?ms_animCache@CAnimManager@@1V?$CLinkList@PAVCAnimBlendHierarchy@@@@A,unk_b5eb20
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
 ?ms_numAnimations@CAnimManager@@1HA,_ZN12CAnimManager16ms_numAnimationsE

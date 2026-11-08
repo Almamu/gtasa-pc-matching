@@ -634,7 +634,7 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
     }
     else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == 17)
     {
-        if (pVehicle->m_VehicleAudioEntity.RadioType == 0 && (pVehicle->m_VehicleAudioEntity.BassSetting != 1 || pVehicle->m_nVehicleFlags.bUpgradedStereo))
+        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 && (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != 1 || pVehicle->m_nVehicleFlags.bUpgradedStereo))
             return true;
         return false;
     }

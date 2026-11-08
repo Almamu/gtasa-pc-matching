@@ -13,7 +13,7 @@ extern CEventPlayerCollisionWithPed__ctor:near
 extern CEventVehicleCollision__ctor:near
 extern CEventVehicleCollision__dtor:near
 extern CPedDamageResponseCalculator__dtor:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CVector__MagnitudeSqr:near
 extern CVector__Scale:near
 extern CVector__Sub:near
@@ -261,7 +261,7 @@ jne short loc_6046c2
 mov dword ptr [esp + 014h], 041A00000h
 loc_6046c2:
 mov ecx, edi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fstp dword ptr [esp + 018h]
 mov ecx, edi
 call near ptr _ZN7CEntity11GetColModelEv

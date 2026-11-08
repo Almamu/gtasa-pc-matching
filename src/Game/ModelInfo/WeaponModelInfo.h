@@ -13,5 +13,5 @@ public:
     virtual uint8 GetModelType() { return MI_TYPE_WEAPON; }  // vtable 5
     virtual void SetClump(RpClump *pClump);  // vtable 17
     void SetWeaponInfo(int weapon) { m_weaponInfo = weapon; }
-    int GetWeaponInfo() { return m_weaponInfo; }
+    int GetWeaponInfo() const { return m_weaponInfo; }
 };
