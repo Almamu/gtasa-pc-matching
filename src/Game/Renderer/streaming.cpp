@@ -479,8 +479,6 @@ int32 CStreaming::GetDiscInDrive()
     return 0;
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
@@ -501,25 +499,21 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
 
     nMiddleX = CMaths::Floor(posn.x / 50.0f + 60.0f);
     nMiddleY = CMaths::Floor(posn.y / 50.0f + 60.0f);
-    nLeft = CMaths::Floor(MinX / 50.0f + 60.0f);
-    nLeft = nLeft > 0 ? nLeft : 0;
-    nBottom = CMaths::Floor(MinY / 50.0f + 60.0f);
-    nBottom = nBottom > 0 ? nBottom : 0;
-    nRight = CMaths::Floor(MaxX / 50.0f + 60.0f);
-    nRight = nRight < 119 ? nRight : 119;
-    nTop = CMaths::Floor(MaxY / 50.0f + 60.0f);
-    nTop = nTop < 119 ? nTop : 119;
+    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
     nDistY = nBottom - nMiddleY;
     for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
+        nDistX = nLeft - nMiddleX;
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {
             CSector &sector = CWorld::GetSector(LoopX, LoopY);
             CRepeatSector &rsector = CWorld::GetRepeatSector(LoopX, LoopY);
-            nDistX = LoopX - nMiddleX;
             if (nDistX * nDistX + nDistY * nDistY <= (visAreaSector - 1) * (visAreaSector - 1))
             {
                 ProcessEntitiesInSectorList(sector.GetOverlapBuildingPtrList(), reqFlag);
@@ -535,11 +529,11 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
                 ProcessEntitiesInSectorList(sector.GetOverlapDummyPtrList(), posn.x, posn.y, MinX, MinY, MaxX, MaxY,
                                             radius, reqFlag);
             }
+            nDistX++;
         }
         nDistY++;
     }
 }
-#endif
 
 void CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float CenterX, float CenterY, float MinX, float MinY,
                                              float MaxX, float MaxY, float radius, uint32 reqFlag)
