@@ -321,7 +321,8 @@ public:
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
-    uint8 _pad720[0xd];  // 0x720: not declared yet
+    uint8 _pad720[0xc];  // 0x720: not declared yet
+    uint8 m_nWeaponSkill;  // 0x72c
     uint8 m_nExtraMeleeCombo;  // 0x72d
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
     uint8 _pad72f;  // 0x72f: not declared yet
@@ -399,6 +400,7 @@ public:
     bool CanSetPedState();
     void SetPedDefaultDecisionMaker();
     void SetStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bStayInSamePlace = bValue; }
+    void SetKindaStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bKindaStayInSamePlace = bValue; }
     bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
     CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
     void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);

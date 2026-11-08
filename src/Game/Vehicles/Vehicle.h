@@ -114,6 +114,17 @@ enum
     ROT_AXIS_Z,
 };
 
+typedef struct
+{
+    float fStdUpper;
+    float fStdLower;
+    float fJackedUpper;
+    float fJackedLower;
+    float fStoppedUpper;
+    float fStoppedLower;
+    float aScriptControl[4];
+} tHydraulicData;
+
 class CVehicle : public CPhysical
 {
 public:
@@ -122,6 +133,7 @@ public:
     static float m_fAirResistanceMult;
     static bool m_bEnableMouseSteering;
     static bool m_bEnableMouseFlying;
+    static tHydraulicData m_aSpecialHydraulicData[4];
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
     static CVehicle *m_aSpecialColVehicle[4];
@@ -419,6 +431,7 @@ public:
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
     eVehicleAppearance GetVehicleAppearance() const;
+    bool GetSpecialColModel();
     // Android's PickRandomPassenger, which the label here calls this
     CPed *GetRandomPassenger();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);

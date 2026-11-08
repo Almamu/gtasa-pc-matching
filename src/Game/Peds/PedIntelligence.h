@@ -185,6 +185,7 @@ extern CInterestingEvents g_InterestingEvents;
 
 class CPedIntelligence
 {
+    friend class CRunningScript;
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
