@@ -33,10 +33,43 @@ public:
     uint8 GetLightingFromCollision();
 };
 
+// The track files InitTrains reads, one per track
+enum
+{
+    TTYPE_MAIN,
+    TTYPE_SF,
+    TTYPE_DOCKS,
+    TTYPE_PARRALLEL_STRETCH,
+    TTYPE_NUMBEROFTHEM,
+};
+
 // 0x6ac bytes
 class CTrain : public CVehicle
 {
 public:
+    // DoorState
+    enum
+    {
+        DOORS_CLOSED,
+        DOORS_OPENING,
+        DOORS_OPEN,
+        DOORS_CLOSING,
+    };
+    // m_PassengersMode, the steps of a stop at a station
+    enum
+    {
+        EReadyToDisembark,
+        EDisembarking,
+        EReadyToBoard,
+        EBoarding,
+        EFinishedBoarding,
+    };
+    // GenTrain_Status
+    enum
+    {
+        TGEN_NOTRAINPENDING,
+        TGEN_TRAINPENDING,
+    };
     UInt16 CurrentNode;  // 0x5a0
     float LinearSpeed;  // 0x5a4
     float PositionOnTrack;  // 0x5a8
@@ -74,9 +107,15 @@ public:
     static CVector aStationCoors[6];
     static bool bDisableRandomTrains;
     static Int32 GenTrain_Status;
+    static Int32 GenTrain_GenerationNode;
+    static bool GenTrain_Direction;
+    static UInt32 GenTrain_TrainConfig;
+    static Int32 GenTrain_Track;
 
     void AddPassenger(CPed *pPed);
     void RemovePassenger(CPed *pPed);
+    void RemoveRandomPassenger();
+    void AddNearbyPedAsRandomPassenger();
     CTrain(int, UInt8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
     virtual ~CTrain();  // vtable 0
@@ -97,6 +136,8 @@ public:
     static void Shutdown();
     static void UpdateTrains();
     static void DisableRandomTrains(bool bDisable);
+    static void CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain **ppEngine,
+                                   CTrain **ppLastCarriage, Int32 Node, Int32 TrackType, bool bIsMissionTrain);
     static void RemoveMissionTrains();
     static void DoTrainGenerationAndRemoval();
     static void ReleaseMissionTrains();
@@ -122,3 +163,6 @@ public:
     void FindPositionOnTrackFromCoors();
     bool FindSideStationIsOn();
 };
+
+void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Size, CEntity *pException,
+                                                  bool bOnlyVehicles);

@@ -233,6 +233,7 @@ public unk_b4ea1c
 public unk_b4ea20
 public unk_b4ea24
 public _animationStyleCount
+public _ZN12CAnimManager26ms_numAnimAssocDefinitionsE
 public _ZN12CAnimManager16ms_numAnimationsE
 public _ifpFilesAllocated
 public _ZN12CAnimManager19ms_aAnimAssocGroupsE
@@ -698,6 +699,7 @@ db 4 dup (?)
 unk_b4ea24:
 db 4 dup (?)
 _animationStyleCount:
+_ZN12CAnimManager26ms_numAnimAssocDefinitionsE:
 db 4 dup (?)
 _ZN12CAnimManager16ms_numAnimationsE:
 db 4 dup (?)

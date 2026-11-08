@@ -10,6 +10,8 @@
 class CEntity;
 class CObject;
 class CVehicle;
+class CColSphere;
+class CPed;
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -521,4 +523,50 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     const CVector &GetAttractPos() const { return m_vAttractPos; }
+};
+
+// 0x60 bytes (Clone's new); its asm labels say CTaskComplexMoveAvoidOtherPedWhileWandering
+class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex
+{
+public:
+    static const float ms_fPedAvoidRadius;
+    static const int ms_iPeriod;
+private:
+    CPed *m_pOtherPed;  // 0x0c
+    CVector m_vStartPoint;  // 0x10
+    CVector m_vTarget;  // 0x1c
+    CVector m_vDetourTarget;  // 0x28
+    CVector m_vNewTarget;  // 0x34
+    CTaskTimer m_Timer;  // 0x40
+    CTaskTimer m_DontQuitYetTimer;  // 0x4c
+    int m_iMoveState;  // 0x58
+    uint8 m_bDoingIK : 1;  // 0x5c
+    uint8 m_bWantsToQuit : 1;
+    uint8 m_bMovingTarget : 1;
+public:
+    CTaskComplexAvoidOtherPedWhileWandering(CPed *, const CVector &, const int);
+    virtual ~CTaskComplexAvoidOtherPedWhileWandering();
+    virtual CTask *Clone() const
+    {
+        CTask *p = new CTaskComplexAvoidOtherPedWhileWandering(m_pOtherPed, m_vTarget, m_iMoveState);
+        if (m_bMovingTarget)
+            ((CTaskComplexAvoidOtherPedWhileWandering *)p)->SetMovingTarget();
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetOtherPed() const { return m_pOtherPed; }
+    void SetMovingTarget() { m_bMovingTarget = true; }
+    void SetQuitFlag() { m_bWantsToQuit = true; }
+private:
+    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
+    bool ComputeDetourTarget(const CPed &ped);
+    bool ComputeDetourTarget(const CPed &ped, CColSphere &sphere);
+    bool NearbyPedsInSphere(const CPed &ped, const CColSphere &sphere, CPed **nearbyPeds, CPed **accountedPeds);
+    void ComputeSphere(CColSphere &sphere, CPed **accountedPeds);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
 };

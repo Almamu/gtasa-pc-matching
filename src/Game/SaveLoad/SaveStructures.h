@@ -8,11 +8,27 @@
 
 class CPlayerInfo;
 
-// 0x28 bytes (CPlayerInfo::Save writes it with that size)
 class CPlayerInfoSaveStructure
 {
-    uint8 _pad00[0x28];  // 0x00: not declared yet
 public:
+    Int32 m_Score;
+    UInt16 m_CarDensityForCurrentZone;
+    UInt8 m_PlayerState;
+    float m_RoadDensityAroundPlayer;
+    Int32 m_DisplayScore;
+    UInt8 m_TimeLastEaten;
+    Int32 m_CollectablesPickedUp;
+    Int32 m_TotalNumCollectables;
+    bool m_DoesNotGetTired;
+    bool m_FastReload;
+    bool m_FireProof;
+    UInt8 m_MaxHealth;
+    UInt8 m_MaxArmour;
+    bool m_bGetOutOfJailFree;
+    bool m_bFreeHealthCare;
+    bool m_bCanDoDriveBy;
+    UInt8 m_nBustedAudioStatus;
+    UInt16 m_nLastBustMessageNumber;
     void Construct(CPlayerInfo *pPlayerInfo);
     void Extract(CPlayerInfo *pPlayerInfo);
 };
