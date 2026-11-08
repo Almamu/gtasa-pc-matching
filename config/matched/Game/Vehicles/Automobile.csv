@@ -63,6 +63,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a45c0,src/Game/Vehicles/Automobile.cpp,?DoHoverSuspensionRatios@CAutomobile@@UAEXXZ,nonmatching,560,90,,,,
 6a47f0,src/Game/Vehicles/Automobile.cpp,?DoBurstAndSoftGroundRatios@CAutomobile@@UAEXXZ,matching,768,90,,,,
 6a4af0,src/Game/Vehicles/Automobile.cpp,?DoSoftGroundResistance@CAutomobile@@QAEXAAI@Z,matching,976,90,,,,
+6a4ec0,src/Game/Vehicles/Automobile.cpp,?ProcessCarWheelPair@CAutomobile@@QAEXHHMPAVCVector@@0MMM_N@Z,matching,4432,90,,,,
 6a6010,src/Game/Vehicles/Automobile.cpp,?GetCarRoll@CAutomobile@@QAEMXZ,matching,64,90,,,,
 6a6050,src/Game/Vehicles/Automobile.cpp,?GetCarPitch@CAutomobile@@QAEMXZ,matching,64,90,,,,
 6a6090,src/Game/Vehicles/Automobile.cpp,?FindWheelWidth@CAutomobile@@UAEM_N@Z,matching,176,90,,,,

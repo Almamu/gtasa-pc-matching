@@ -6242,6 +6242,256 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 }
 #endif
 
+static const float BURNOUT_STEER_MULT = -0.002f;
+
+// PC's is compiled without optimisation
+#pragma optimize("", off)
+void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
+                                      CVector *aWheelOffsets, float fAdhesiveScalar, float fDriveForce,
+                                      float fFrictionForce, bool bFrontWheels)
+{
+    bool bDriveWheels = false;
+    if (bFrontWheels && mod_HandlingManager.IsFrontWheelDrive(pHandling->nVehicleID))
+        bDriveWheels = true;
+    else if (!bFrontWheels && mod_HandlingManager.IsRearWheelDrive(pHandling->nVehicleID))
+        bDriveWheels = true;
+
+    float fTempSuspensionBias = 2.0f * pHandling->fSuspensionBias;
+    if (!bFrontWheels)
+        fTempSuspensionBias = 2.0f - fTempSuspensionBias;
+
+    if (!bFrontWheels)
+    {
+        if (GetIsHandbrakeOn() && !(hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER))
+        {
+            fFrictionForce = 20000.0f;
+        }
+        else if (bDriveWheels && nBrakesOn)
+        {
+            fFrictionForce = 0.0f;
+            fAdhesiveScalar = 0.0f;
+            float fBurnoutRotForce = BURNOUT_STEER_MULT * m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+            // the force and the point are swapped (kept as the original has them)
+            ApplyTurnForce(aWheelOffsets[nWheel1], m_fSteerAngle * fBurnoutRotForce * GetMatrix().GetRight());
+        }
+        else if (!(hFlagsLocal & HF_NOS_INSTALLED) && mod_HandlingManager.IsRearWheelDrive(pHandling->nVehicleID))
+        {
+            fAdhesiveScalar *= m_fTyreTemp;
+        }
+    }
+
+    if (m_aWheelCounts[nWheel1] > 0.0f || m_aWheelCounts[nWheel2] > 0.0f)
+    {
+        float fSin, fCos;
+        float fThrust, fAdhesiveLimit;
+        float BRAKE_BIAS, TRACTION_BIAS;
+        CVector vecForward, vecRight, vecTempStore;
+        bool bSteeringWheels = false;
+        tWheelState fTempWheelState;
+
+        // a steering angle of -100 or less: these wheels don't steer (ProcessControl passes one for the fixed pair)
+        if (fSteerAngle > -100.0f)
+        {
+            bSteeringWheels = true;
+            fSin = CMaths::Sin(fSteerAngle);
+            fCos = CMaths::Cos(fSteerAngle);
+        }
+
+        bool bNeutralHandling = GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE &&
+                                (hFlagsLocal & HF_NPC_NEUTRAL_HANDLING);
+        if (bFrontWheels)
+        {
+            BRAKE_BIAS = bNeutralHandling ? 1.0f : 2.0f * pHandling->fBrakeBias;
+            TRACTION_BIAS = bNeutralHandling ? 1.0f : 2.0f * pHandling->fTractionBias;
+        }
+        else
+        {
+            BRAKE_BIAS = bNeutralHandling ? 1.0f : 2.0f - 2.0f * pHandling->fBrakeBias;
+            TRACTION_BIAS = bNeutralHandling ? 1.0f : 2.0f - 2.0f * pHandling->fTractionBias;
+        }
+
+        if (m_aWheelCounts[nWheel1] > 0.0f)
+        {
+            if (bDriveWheels)
+                fThrust = fDriveForce;
+            else
+                fThrust = 0.0f;
+
+            vecForward = GetMatrix().GetForward();
+            float fAlongNormal = DotProduct(vecForward, m_aWheelColPoints[nWheel1].GetNormal());
+            vecForward -= fAlongNormal * m_aWheelColPoints[nWheel1].GetNormal();
+            vecForward.Normalise();
+            vecRight = CrossProduct(vecForward, m_aWheelColPoints[nWheel1].GetNormal());
+            vecRight.Normalise();
+
+            if (bSteeringWheels && GetModelIndex() != 520)
+            {
+                vecTempStore = fCos * vecForward - fSin * vecRight;
+                vecRight = fSin * vecForward + fCos * vecRight;
+                vecForward = vecTempStore;
+            }
+
+            m_aWheelColPoints[nWheel1].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
+            fAdhesiveLimit = fAdhesiveScalar * g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nWheel1]);
+            if (TreatAsPlayerForCollisions())
+            {
+                fAdhesiveLimit *= g_surfaceInfos.GetWetMultiplier(m_aWheelColPoints[nWheel1].GetSurfaceTypeB());
+                fAdhesiveLimit *= CMaths::Min(2.0f, fTempSuspensionBias * (4.0f * (1.0f - m_aWheelRatios[nWheel1]) *
+                                                                           pHandling->fSuspensionForce));
+
+                if ((hFlagsLocal & HF_OFFROAD_ABILITIES_X2) &&
+                    g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nWheel1].GetSurfaceTypeB()) > ADHESION_GROUP_ROAD)
+                    fAdhesiveLimit *= 1.4f;
+                else if ((hFlagsLocal & HF_OFFROAD_ABILITIES) &&
+                         g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nWheel1].GetSurfaceTypeB()) >
+                             ADHESION_GROUP_ROAD)
+                    fAdhesiveLimit *= 1.15f;
+            }
+
+            fTempWheelState = (tWheelState)m_aWheelState[nWheel1];
+
+            if (Damage.GetWheelStatus(nWheel1) == DT_WHEEL_BURST)
+                ProcessWheel(vecForward, vecRight, aWheelSpeeds[nWheel1], aWheelOffsets[nWheel1], nNoOfContactWheels,
+                             fThrust, fFrictionForce * BRAKE_BIAS,
+                             TRACTION_BIAS * (fAdhesiveLimit * Damage.fWheelDamageEffect), nWheel1,
+                             &m_aWheelLongitudinalSlip[nWheel1], &fTempWheelState, DT_WHEEL_BURST);
+            else
+                ProcessWheel(vecForward, vecRight, aWheelSpeeds[nWheel1], aWheelOffsets[nWheel1], nNoOfContactWheels,
+                             fThrust, fFrictionForce * BRAKE_BIAS, fAdhesiveLimit * TRACTION_BIAS, nWheel1,
+                             &m_aWheelLongitudinalSlip[nWheel1], &fTempWheelState, DT_WHEEL_INTACT);
+
+            if (bDriveWheels && m_fGasPedal < 0.0f && fTempWheelState == WS_SPINNING)
+                m_aWheelState[nWheel1] = WS_ROLLING;
+            else
+                m_aWheelState[nWheel1] = fTempWheelState;
+        }
+
+        if (m_aWheelCounts[nWheel2] > 0.0f)
+        {
+            if (bDriveWheels)
+                fThrust = fDriveForce;
+            else
+                fThrust = 0.0f;
+
+            vecForward = GetMatrix().GetForward();
+            float fAlongNormal = DotProduct(vecForward, m_aWheelColPoints[nWheel2].GetNormal());
+            vecForward -= fAlongNormal * m_aWheelColPoints[nWheel2].GetNormal();
+            vecForward.Normalise();
+            vecRight = CrossProduct(vecForward, m_aWheelColPoints[nWheel2].GetNormal());
+            vecRight.Normalise();
+
+            if (bSteeringWheels)
+            {
+                vecTempStore = fCos * vecForward - fSin * vecRight;
+                vecRight = fSin * vecForward + fCos * vecRight;
+                vecForward = vecTempStore;
+            }
+
+            m_aWheelColPoints[nWheel2].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
+            fAdhesiveLimit = fAdhesiveScalar * g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nWheel2]);
+            if (TreatAsPlayerForCollisions())
+            {
+                fAdhesiveLimit *= g_surfaceInfos.GetWetMultiplier(m_aWheelColPoints[nWheel2].GetSurfaceTypeB());
+                fAdhesiveLimit *=
+                    MIN(2.0f,
+                        fTempSuspensionBias * (4.0f * (1.0f - m_aWheelRatios[nWheel2]) * pHandling->fSuspensionForce));
+
+                if ((hFlagsLocal & HF_OFFROAD_ABILITIES_X2) &&
+                    g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nWheel2].GetSurfaceTypeB()) > ADHESION_GROUP_ROAD)
+                    fAdhesiveLimit *= 1.4f;
+                else if ((hFlagsLocal & HF_OFFROAD_ABILITIES) &&
+                         g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nWheel2].GetSurfaceTypeB()) >
+                             ADHESION_GROUP_ROAD)
+                    fAdhesiveLimit *= 1.15f;
+            }
+
+            fTempWheelState = (tWheelState)m_aWheelState[nWheel2];
+
+            if (Damage.GetWheelStatus(nWheel2) == DT_WHEEL_BURST)
+                ProcessWheel(vecForward, vecRight, aWheelSpeeds[nWheel2], aWheelOffsets[nWheel2], nNoOfContactWheels,
+                             fThrust, fFrictionForce * BRAKE_BIAS,
+                             TRACTION_BIAS * (fAdhesiveLimit * Damage.fWheelDamageEffect), nWheel2,
+                             &m_aWheelLongitudinalSlip[nWheel2], &fTempWheelState, DT_WHEEL_BURST);
+            else
+                ProcessWheel(vecForward, vecRight, aWheelSpeeds[nWheel2], aWheelOffsets[nWheel2], nNoOfContactWheels,
+                             fThrust, fFrictionForce * BRAKE_BIAS, fAdhesiveLimit * TRACTION_BIAS, nWheel2,
+                             &m_aWheelLongitudinalSlip[nWheel2], &fTempWheelState, DT_WHEEL_INTACT);
+
+            if (bDriveWheels && m_fGasPedal < 0.0f && fTempWheelState == WS_SPINNING)
+                m_aWheelState[nWheel2] = WS_ROLLING;
+            else
+                m_aWheelState[nWheel2] = fTempWheelState;
+        }
+    }
+
+    // without nitro, m_fTyreTemp is the rear tyres' heat: a burnout (brakes on, drive wheels spinning) raises it up
+    // to 3, and it falls back to 1 (it scales the rear drive wheels' grip, above)
+    if (!bFrontWheels && !(hFlagsLocal & HF_NOS_INSTALLED))
+    {
+        if (nBrakesOn && bDriveWheels &&
+            (m_aWheelState[REAR_LEFT_WHEEL] == WS_SPINNING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SPINNING))
+        {
+            m_fTyreTemp += CTimer::GetTimeStep() * 0.001f;
+            if (m_fTyreTemp > 3.0f)
+                m_fTyreTemp = 3.0f;
+        }
+        else if (m_fTyreTemp > 1.0f)
+        {
+            m_fTyreTemp = (m_fTyreTemp - 1.0f) * CMaths::Pow(0.995f, CTimer::GetTimeStep()) + 1.0f;
+        }
+    }
+
+    if (!(pHandling->mFlags & MF_IS_HELI))
+    {
+        if (m_aWheelCounts[nWheel1] <= 0.0f)
+        {
+            if (bDriveWheels && fDriveForce != 0.0f)
+            {
+                if (fDriveForce > 0.0f)
+                {
+                    if (m_aWheelAngularVelocity[nWheel1] < 1.0f)
+                        m_aWheelAngularVelocity[nWheel1] -= 0.1f;
+                }
+                else
+                {
+                    if (m_aWheelAngularVelocity[nWheel1] > -1.0f)
+                        m_aWheelAngularVelocity[nWheel1] += 0.05f;
+                }
+                m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
+            }
+            else
+            {
+                m_aWheelAngularVelocity[nWheel1] *= 0.95f;
+                m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
+            }
+        }
+
+        if (m_aWheelCounts[nWheel2] <= 0.0f)
+        {
+            if (bDriveWheels && fDriveForce != 0.0f)
+            {
+                if (fDriveForce > 0.0f)
+                {
+                    if (m_aWheelAngularVelocity[nWheel2] < 1.0f)
+                        m_aWheelAngularVelocity[nWheel2] -= 0.1f;
+                }
+                else
+                {
+                    if (m_aWheelAngularVelocity[nWheel2] > -1.0f)
+                        m_aWheelAngularVelocity[nWheel2] += 0.05f;
+                }
+                m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
+            }
+            else
+            {
+                m_aWheelAngularVelocity[nWheel2] *= 0.95f;
+                m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
+            }
+        }
+    }
+}
+#pragma optimize("", on)
+
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in
    places, where cl keeps it on the stack and goes through edx and ecx; the instructions are otherwise the same. Its
