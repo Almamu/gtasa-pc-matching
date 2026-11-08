@@ -58,6 +58,8 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static CAutomobile *GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
+    static bool ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
     static bool IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,
                                         CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
                                         bool bGoingDownOneWayStreet);

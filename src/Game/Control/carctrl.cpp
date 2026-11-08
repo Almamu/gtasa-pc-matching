@@ -13,6 +13,9 @@
 #include "../Collision/Collision.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
+#include "../Core/zones.h"
+#include "../Core/Fire.h"
+#include "../Core/Accident.h"
 #include "../Core/Debug.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
@@ -4799,4 +4802,111 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
     if (pCandidateNode->SwitchedOff && !pOldNode->SwitchedOff)
         return false;
     return !bGoingAgainstTraffic;
+}
+
+#ifdef NONMATCHING
+// Only the bytes the protection moved differ: JoinCarWithRoadSystemGotoCoors' last argument is pushed with the 5-byte
+// push 0 (68 00 00 00 00, 42fbfc) cl never emits, and the cracked exe has a jmp at that instruction; cl's 2-byte form
+// makes the function 3 bytes shorter, which also merges the two epilogues' tails differently.
+bool CCarCtrl::ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
+{
+    CAutomobile *pNewCar;
+
+    if (CStreaming::HasModelLoaded(ModelIndex))
+    {
+        pNewCar = GenerateOneEmergencyServicesCar(ModelIndex, TargetCoors);
+
+        if (pNewCar)
+        {
+            pNewCar->AutoPilot.TargetCoors = TargetCoors;
+            if (JoinCarWithRoadSystemGotoCoors(pNewCar, TargetCoors, false, false))
+                pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
+            else
+                pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES;
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
+void CCarCtrl::GenerateEmergencyServicesCar()
+{
+    CAccident *pAccident;
+    CFire *pFire;
+
+    if (!bAllowEmergencyServicesToBeCreated)
+        return;
+
+    if (CGangWars::GangWarFightingGoingOn())
+        return;
+
+    if (FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL3)
+        return;
+
+    if (CGame::currArea != AREA_MAIN_MAP || CTheZones::GetLevelPlayerIsIn() == LEVEL_GENERIC)
+        return;
+
+    // Don't create emergency vehicles if there are already too many cars around
+    if (NumRandomCars + NumLawEnforcerCars + NumMissionCars + NumParkedCars + NumAmbulancesOnDuty +
+            NumFireTrucksOnDuty >
+        MaxNumberOfCarsInUse)
+        return;
+
+    if (NumAmbulancesOnDuty == 0)
+    {
+        // Check whether there are any accidents for an ambulance to go to
+        if (GetAccidentManager()->ComputeNoOfFreeAccidents() >= 2)
+        {
+            pAccident = GetAccidentManager()->GetNearestFreeAccident(FindPlayerCoors(-1), false);
+
+            if (pAccident)
+            {
+                // Make sure the ambulance and medic models are streamed in
+
+                if (CStreaming::StreamAmbulanceAndMedic(true))
+                {
+                    if (CTimer::GetTimeInMilliseconds() > LastTimeAmbulanceCreated + 30000)
+                    {
+                        if (GenerateOneEmergencyServicesCar(CStreaming::GetDefaultAmbulanceModel(),
+                                                            pAccident->m_pInjuredPed->GetPosition()))
+                        {
+                            LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            CStreaming::StreamAmbulanceAndMedic(false);
+        }
+    }
+
+    if (NumFireTrucksOnDuty == 0)
+    {
+        // Check whether there are any fires for a fire engine to go to
+        if (gFireManager.GetNumOfNonScriptFires() >= 3)
+        {
+            pFire = gFireManager.FindNearestFire(FindPlayerCoors(-1), true, true);
+            if (pFire)
+            {
+                if (CStreaming::StreamFireEngineAndFireman(true))
+                {
+                    if (CTimer::GetTimeInMilliseconds() > LastTimeFireTruckCreated + 35000)
+                    {
+                        if (GenerateOneEmergencyServicesCar(CStreaming::GetDefaultFireEngineModel(),
+                                                            pFire->m_vLocation))
+                        {
+                            LastTimeFireTruckCreated = CTimer::GetTimeInMilliseconds();
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            CStreaming::StreamFireEngineAndFireman(false);
+        }
+    }
 }

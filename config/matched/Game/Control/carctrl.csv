@@ -87,6 +87,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42f3c0,src/Game/Control/carctrl.cpp,?GetAIHeliToAttackPlayer@CCarCtrl@@SAXPAVCAutomobile@@@Z,nonmatching,480,90,,,,
 42f5a0,src/Game/Control/carctrl.cpp,?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,720,90,,,,
 42f870,src/Game/Control/carctrl.cpp,?JoinCarWithRoadSystemGotoCoors@CCarCtrl@@SAEPAVCVehicle@@ABVCVector@@_N2@Z,matching,336,90,,,,
+42f9c0,src/Game/Control/carctrl.cpp,?GenerateEmergencyServicesCar@CCarCtrl@@SAXXZ,matching,512,90,,,,
+42fbc0,src/Game/Control/carctrl.cpp,?ScriptGenerateOneEmergencyServicesCar@CCarCtrl@@SA_NIVCVector@@@Z,nonmatching,128,90,,,,
 42fc40,src/Game/Control/carctrl.cpp,?ReconsiderRoute@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1008,90,,,,
 430030,src/Game/Control/carctrl.cpp,?GetNoOfFreeSpaces@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,32,90,,,,
 4322b0,src/Game/Control/carctrl.cpp,?RemoveCarsIfThePoolGetsFull@CCarCtrl@@SAXXZ,matching,368,90,,,,

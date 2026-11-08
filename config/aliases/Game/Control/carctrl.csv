@@ -8,6 +8,7 @@ name,label
 ?CarDensityMultiplier@CCarCtrl@@2MA,_ZN8CCarCtrl20CarDensityMultiplierE
 ?CarHasReasonToStop@CCarAI@@SAXPAVCVehicle@@@Z,dummy_41C050
 ?ClearScanCodes@CWorld@@SAXXZ,_ZN6CWorld14ClearScanCodesEv
+?ComputeNoOfFreeAccidents@CAccidentManager@@QBEHXZ,sub_56cee0
 ?CountDownToCarsAtStart@CCarCtrl@@2EA,_ZN8CCarCtrl22CountDownToCarsAtStartE
 ?DistAlongLine2D@CCollision@@SAMMMMMMM@Z,sub_412a80
 ?DistToMathematicalLine@CCollision@@SAMPBVCVector@@00@Z,sub_412970
@@ -31,12 +32,15 @@ name,label
 ?ForceRandomCarModel@CTheScripts@@2HA,_ZN11CTheScripts19ForceRandomCarModelE
 ?GenerateEmergencyServicesCar@CCarCtrl@@SAXXZ,_ZN8CCarCtrl28GenerateEmergencyServicesCarEv
 ?GenerateEvenIfPlayerIsCloseCounter@CTheCarGenerators@@2EA,_ZN17CTheCarGenerators34GenerateEvenIfPlayerIsCloseCounterE
+?GenerateOneEmergencyServicesCar@CCarCtrl@@SAPAVCAutomobile@@IVCVector@@@Z,_ZN8CCarCtrl31GenerateOneEmergencyServicesCarEj7CVector
 ?GenerateOneRandomCar@CCarCtrl@@SAXXZ,_ZN8CCarCtrl20GenerateOneRandomCarEv
 ?GenerateRoadBlockPedsForCar@CRoadBlocks@@SA_NPAVCVehicle@@HW4ePedType@@@Z,_ZN11CRoadBlocks27GenerateRoadBlockPedsForCarEP8CVehiclei8ePedType
+?GetAccidentManager@@YAPAVCAccidentManager@@XZ,sub_56cf20
 ?GetCoors@CPathNode@@QAE?AVCVector@@XZ,CPathNode__GetCoors
 ?GetDefaultCopCarModel@CStreaming@@SAHI@Z,_ZN10CStreaming21GetDefaultCopCarModelEj
 ?GetIsAnyTree@CAtomicModelInfo@@QBEIXZ,dummy_4212C0
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
+?GetNearestFreeAccident@CAccidentManager@@QAEPAVCAccident@@ABVCVector@@_N@Z,sub_56d050
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetRight@CPlaceable@@QBE?AVCVector@@XZ,_ZNK10CPlaceable8GetRightEv
@@ -55,6 +59,7 @@ name,label
 ?MI_ROADBLOCKFUCKEDCAR2@@3GA,MI_ROADBLOCKFUCKEDCAR2
 ?MI_ROADWORKBARRIER1@@3GA,MI_ROADWORKBARRIER1
 ?MI_TRAFFICLIGHTS@@3GA,MI_TRAFFICLIGHTS
+?MaxNumberOfCarsInUse@CCarCtrl@@2HA,_ZN8CCarCtrl20MaxNumberOfCarsInUseE
 ?ModifySpeed@CAutoPilot@@QAEXM@Z,sub_41b980
 ?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
 ?NumFireTrucksOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumFireTrucksOnDutyE
@@ -83,6 +88,7 @@ name,label
 ?SetUpDriver@CVehicle@@QAEPAVCPed@@H_N0@Z,_ZN8CVehicle11SetUpDriverEibb
 ?SetupPassenger@CVehicle@@QAEPAVCPed@@HH_N0@Z,_ZN8CVehicle14SetupPassengerEiibb
 ?SlowCarDownForOtherCar@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAMM@Z,sub_42d0e0
+?StreamFireEngineAndFireman@CStreaming@@SA_N_N@Z,_ZN10CStreaming26StreamFireEngineAndFiremanEb
 ?Test2DLineAgainst2DLine@CCollision@@SA_NMMMMMMMM@Z,_ZN10CCollision23Test2DLineAgainst2DLineEffffffff
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
@@ -97,8 +103,10 @@ name,label
 ?bCarsGeneratedAroundCamera@CCarCtrl@@2_NA,_ZN8CCarCtrl26bCarsGeneratedAroundCameraE
 ?bSequenceOtherWay@@3_NA,unk_969070
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
+?gFireManager@@3VCFireManager@@A,gFireManager
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
+?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_InAppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation25m_InAppropriateLoadedCarsE
 ?m_LoadedBoats@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation13m_LoadedBoatsE
