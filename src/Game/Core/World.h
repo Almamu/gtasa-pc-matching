@@ -16,6 +16,10 @@ class CWorld
 public:
     static CEntity *pIgnoreEntity;
     static bool8 bNoMoreCollisionTorque;
+    static bool8 bSecondShift;
+    static CColPoint m_aTempColPts[32];
+    static CVector SnookerTableMax;
+    static CVector SnookerTableMin;
     static void FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
                                             CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                             bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
