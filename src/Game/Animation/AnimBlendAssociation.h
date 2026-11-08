@@ -90,6 +90,8 @@ enum
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
+    // replay.cpp's restore of a ped's animations writes m_cbType itself (45b4d0)
+    friend void sub_45b4d0(class CPed *pPed, uint8 *pState);
 
     ListLink m_list;
     int16 m_iNumAnimBlendNodes;

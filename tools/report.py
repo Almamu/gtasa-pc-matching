@@ -29,25 +29,35 @@ FUNCLET = "eh_"
 
 
 def read_units():
-    """Each unit's totals: code and matched bytes, and functions and matched ones."""
+    """Each unit's totals: code and matched bytes, and functions and matched ones. An equivalent function (try-func.py
+    --equivalent) is matched, as its source is cl's code but for how the crack encoded it, but it isn't complete, as
+    its asm is still what's linked."""
     rows = build.read_rows(build.MATCHED)
-    drafts = {int(row["address"], 16) for row in rows if row["status"] != "matching"}
+    drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
+    # funclets go with their function
+    equivalent = {
+        int(a, 16) for row in rows if row["status"] == "equivalent"
+        for a in [row["address"]] + row["funclet_files"].split()
+    }
     remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
     remaining -= {int(row["address"], 16) for row in rows if row["status"] == "matching"}
-    # funclets go with their function
     remaining -= {int(a, 16) for row in rows if row["status"] == "matching" for a in row["funclet_files"].split()}
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:
         for row in csv.DictReader(f):
             unit = units[row["unit"]]
             size = int(row["size"])
-            done = int(row["address"], 16) not in remaining
+            address = int(row["address"], 16)
+            complete = address not in remaining
+            done = complete or address in equivalent
             unit["total"] += size
             unit["matching"] += size * done
-            unit["non_matching"] += size * (int(row["address"], 16) in drafts)
+            unit["complete"] += size * complete
+            unit["non_matching"] += size * (address in drafts)
             if not row["name"].startswith(FUNCLET):
                 unit["functions"] += 1
                 unit["functions_matching"] += done
+                unit["functions_equivalent"] += address in equivalent
     return units
 
 
@@ -57,7 +67,7 @@ def measures(c):
         "fuzzy_match_percent": 100.0 * (c["matching"] + c["non_matching"]) / total if total else 0.0,
         "total_code": total,
         "matched_code": c["matching"],
-        "complete_code": c["matching"],
+        "complete_code": c["complete"],
         "total_functions": c["functions"],
         "matched_functions": c["functions_matching"],
     }
@@ -121,9 +131,10 @@ def summary(units):
         groups[parts[0] if parts[0] != LIBRARIES else "/".join(parts[:2])].append(c)
     for name in sorted(groups):
         c = summed(groups[name])
+        equivalent = f" ({c['functions_equivalent']} equivalent)" if c["functions_equivalent"] else ""
         print(
             f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "
-            f"{c['functions']:>5} functions, {len(groups[name])} files"
+            f"{c['functions']:>5} functions{equivalent}, {len(groups[name])} files"
         )
 
 

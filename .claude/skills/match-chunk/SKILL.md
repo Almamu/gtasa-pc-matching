@@ -71,6 +71,11 @@ and only `--nonmatching` builds use it, as nothing else defines that, so check i
 `python3 tools/build.py --nonmatching --link-only` (what it says is missing goes in the source's file in `config/aliases/`, as `name,label`). If
 you don't understand what it does, leave it alone and say so.
 
+If what differs is only in bytes the crack rewrote (`config/rewritten.csv`: swapped base and index, a long `push` of a
+small value, other padding, a short `je`, junk after a `ret`), take the `#ifdef` away and record it with `--equivalent`
+instead of `--draft`. It's checked instruction by instruction there, and the asm stays what's linked
+([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)).
+
 Code that matches but probably isn't what the original said is a FAKEMATCH. Big candidates are pointer arithmetic where
 there should be a member or an array, and `__asm` blocks or macros. An extra local, a cast, an odd copy, a statement order
 that only works one way or a `goto` count too. Tag every one, as it's easy to under-report them. They're fine to accept,
