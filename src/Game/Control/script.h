@@ -188,6 +188,14 @@ public:
     Bool8 IsCarInStuckCarArray(Int32 CheckCarID);
 };
 
+// what GetPointerToScriptVariable reads: the DWARF's anonymous enum of script.h (line 401)
+enum
+{
+    SCOPE_DONTMATTER,
+    SCOPE_LOCAL,
+    SCOPE_GLOBAL,
+};
+
 // 0xe0 bytes: StartNewScript's stride. Android has 42 locals, and this binary has 34.
 class CRunningScript
 {
