@@ -1104,6 +1104,152 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     return false;
 }
 
+#ifdef NONMATCHING
+// one instruction off: the original stores gbFOVZoomPlaneSpotter through al (setl al; mov), where ours sets the byte in
+// memory (setl [mem]); the cracked exe has the same bytes there. `? true : false`, an if and else, a local first,
+// `!!`, `!= false`, the comparison written out and bool8 or Bool8 for its type changed nothing. The near clip's
+// FOV / 70 is a local of its own: in one expression cl folds the two multiplies into one
+// PC drops the plane spotter from unk_8ccd90 and moves it out by unk_8ccd8c (two tweaks of its own, both 100) where
+// Android's has literals, tests the line of sight the other way round, clamps both zoom fractions to 0 and 1 and eases
+// from the near FOV to the far one, works t out with an integer divisor and passes a near clip that shrinks with the FOV
+bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
+{
+    TheCamera.m_bUseNearClipScript = false;
+
+    if (!CamTargetEntity || !CamTargetEntity->GetIsTypeVehicle())
+        return false;
+
+    CEntity *pEntity;
+    CVehicle *pVehicle;
+    CVector dst, src, targetUp, targetRight, targetForward, targetMotion, targetAngMotion;
+    float targetVel, targetAngVel;
+    CColSphere sph;
+    GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
+                                 &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    int32 curTime = CTimer::GetTimeInMilliseconds();
+    int32 camId = MODE_DW_PLANE_SPOTTER - MODE_DW_HELI_CHASE;
+
+    static int32 numAttemptsForPlaneSpotter = 8;
+    static CVector planeSpotterLocation;
+    static bool gbFOVZoomPlaneSpotter;
+
+    if (gDWLastModeForCineyCam != MODE_DW_PLANE_SPOTTER || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    {
+        gbExitCam[camId] = false;
+        gDWLastModeForCineyCam = MODE_DW_PLANE_SPOTTER;
+        gDWCineyCamStartTime = curTime;
+        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+
+        static float unk_8ccd90 = 100.0f;
+        static float unk_8ccd8c = 100.0f;
+
+        bool bLineOfSightToVehicleIsClear = false;
+        for (int32 i = 0; i < numAttemptsForPlaneSpotter; i++)
+        {
+            src = dst;
+            src.z -= unk_8ccd90;
+            src.x += CGeneral::GetRandomNumberInRange(unk_8ccd8c * 0.5f, unk_8ccd8c);
+            src.y += CGeneral::GetRandomNumberInRange(unk_8ccd8c * 0.5f, unk_8ccd8c);
+
+            CColPoint colPoint;
+            CEntity *pHitEntity;
+
+            CWorld::pIgnoreEntity = pEntity;
+            bLineOfSightToVehicleIsClear = !CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true,
+                                                                       false, false, false, false, false, false);
+            CWorld::pIgnoreEntity = NULL;
+
+            if (!bLineOfSightToVehicleIsClear)
+            {
+                planeSpotterLocation = colPoint.GetPosition();
+                planeSpotterLocation.z += 2.0f;
+                break;
+            }
+        }
+
+        if (bLineOfSightToVehicleIsClear)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+
+        gbFOVZoomPlaneSpotter = CGeneral::GetRandomTrueFalse();
+    }
+
+    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+
+    src = planeSpotterLocation;
+
+    float newFOV = 70.0f;
+
+    CVector d = src - dst;
+    if (d.Magnitude2D() < 5.0f)
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    if (gbFOVZoomPlaneSpotter)
+    {
+        CVector distVec = dst - src;
+        float len = distVec.Magnitude();
+        static float lenDivPlane = 100.0f;
+        static float nearFOVPlane = 70.0f;
+        static float farFOVPlane = 12.0f;
+
+        float nt = len / lenDivPlane;
+        nt = nt < 0.0f ? 0.0f : (nt > 1.0f ? 1.0f : nt);
+        newFOV = nearFOVPlane +
+                 ((CMaths::Sin((270.0f - nt * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (farFOVPlane - nearFOVPlane);
+
+        static float timeToZoomInAtStart = 0.1f;
+        if (t < timeToZoomInAtStart)
+        {
+            static float startFOV = nearFOVPlane;
+            float tToZoom = t / timeToZoomInAtStart;
+            tToZoom = tToZoom < 0.0f ? 0.0f : (tToZoom > 1.0f ? 1.0f : tToZoom);
+            newFOV = startFOV +
+                     ((CMaths::Sin((270.0f - tToZoom * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (newFOV - startFOV);
+        }
+    }
+
+    CColPoint colPoint;
+    CEntity *pHitEntity;
+
+    CWorld::pIgnoreEntity = pEntity;
+    bool bLineOfSightToVehicleIsClear = !CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true, false,
+                                                                    false, false, false, false, false);
+    CWorld::pIgnoreEntity = NULL;
+
+    static int32 gTimeOutDefaultPlaneSpotter = 100;
+    static int32 timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
+
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        if (timeoutPlaneSpotter-- == 0)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneSpotter++ > gTimeOutDefaultPlaneSpotter)
+            timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
+    }
+
+    if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    float nearClip = newFOV / 70.0f;
+    Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, 1.0f);
+    return true;
+}
+#endif
+
 inline float WaveFunc(float val, float min, float max, float freq)
 {
     float dx = max - min;

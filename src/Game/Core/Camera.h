@@ -282,6 +282,7 @@ public:
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+    bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);
     bool Process_DW_PlaneCam2(bool bCheckValid);
     bool Process_DW_PlaneCam3(bool bCheckValid);
