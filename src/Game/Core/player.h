@@ -6,15 +6,20 @@
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 
+class CAutomobile;
+class CCopPed;
+class CEntity;
+class CObject;
+class CPad;
+class CPed;
 class CPedClothesDesc;
 class CPlayerPed;
-struct RwTexture;
+class CPtrList;
 class CTrain;
 class CVehicle;
-
-class CPedClothesDesc;
-class CCopPed;
 class CWanted;
+struct RpAtomic;
+struct RwTexture;
 
 class CPlayerPedData
 {
@@ -54,34 +59,109 @@ public:
     float m_fBreath;  // 0x44
     AssocGroupId m_MeleeWeaponAnimReferenced;  // 0x48
     AssocGroupId m_MeleeWeaponAnimReferencedExtra;  // 0x4c
-    uint8 _pad50[0x34];  // 0x50: not declared yet
+    float m_fFPSMoveHeading;  // 0x50
+    float m_fLookPitch;  // 0x54
+    float m_fSkateBoardSpeed;  // 0x58
+    float m_fSkateBoardLean;  // 0x5c
+    RpAtomic *m_pSpecialAtomic;  // 0x60
+    float m_fGunSpinSpeed;  // 0x64
+    float m_fGunSpinAngle;  // 0x68
+    UInt32 m_LastTimeFiring;  // 0x6c
+    uint32 m_nTargetBone;  // 0x70
+    CVector m_vecTargetBoneOffset;  // 0x74
+    UInt32 m_busFaresCollected;  // 0x80
     bool m_bPlayerSprintDisabled;  // 0x84
-    uint8 _pad85[0x3];  // 0x85: not declared yet
+    bool m_bDontAllowWeaponChange;  // 0x85
+    bool m_bForceInteriorLighting;  // 0x86
     UInt16 m_DPadDownPressedInMilliseconds;  // 0x88
     UInt16 m_DPadUpPressedInMilliseconds;  // 0x8a
-    uint8 _pad8c[0x20];  // 0x8c: not declared yet
-    void AllocateData();
+    int8 m_wetness;  // 0x8c
+    bool8 m_playersGangActive;  // 0x8d
+    uint8 m_waterCoverPerc;  // 0x8e
+    float m_waterHeight;  // 0x90
+    uint32 m_FireHSMissilePressedTime;  // 0x94
+    CEntity *m_LastHSMissileTarget;  // 0x98
+    Int32 m_nModelIndexOfLastBuildingShot;  // 0x9c
+    uint32 m_LastHSMissileLOSTime : 31;  // 0xa0
+    uint32 m_bLastHSMissileLOS : 1;
+    CPed *m_pCurrentProstitutePed;  // 0xa4
+    CPed *m_pLastProstituteShagged;  // 0xa8
+    CPlayerPedData();
+    ~CPlayerPedData();
     void SetInitialState();
+    void AllocateData();
+    void DeAllocateData();
 };
 
-// 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors
+class CPlayerCrossHair
+{
+public:
+    bool bActivated;  // 0x0
+    float TargetX;  // 0x4
+    float TargetY;  // 0x8
+    void SwitchCrossHairOn();
+    void SwitchCrossHairOff() { bActivated = false; }
+    void Update(Int32 PlayerIndex, CPad *pPad);
+    void Render(Int32 PlayerIndex);
+};
+
+// 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors. PC has no bGetOject: m_skinName follows CrossHair.
 class CPlayerInfo
 {
 public:
+    // PlayerState: playing, or why the player is being restarted. From the DWARF: an anonymous enum in the
+    // original's CPlayerInfo (player.h line 204)
+    enum
+    {
+        PLAYERSTATE_PLAYING,
+        PLAYERSTATE_HASDIED,
+        PLAYERSTATE_HASBEENARRESTED,
+        PLAYERSTATE_FAILEDMISSION,
+        PLAYERSTATE_LEFTGAME,
+    };
+
     CPlayerPed *pPed;  // 0x00
     CPlayerPedData PlayerPedData;  // 0x04
     CVehicle *pRemoteVehicle;  // 0xb0
-    uint8 _pad0b4[0x4];  // 0xb4: not declared yet
+    CVehicle *pSpecCar;  // 0xb4
     Int32 Score;  // 0xb8
     Int32 DisplayScore;  // 0xbc
-    uint8 _pad0c0[0x1c];  // 0xc0: not declared yet
+    Int32 CollectablesPickedUp;  // 0xc0
+    Int32 TotalNumCollectables;  // 0xc4
+    UInt32 nLastBumpPlayerCarTimer;  // 0xc8
+    UInt32 TaxiTimer;  // 0xcc
+    UInt32 vehicle_time_counter;  // 0xd0
+    Bool8 bTaxiTimerScore;  // 0xd4
+    Bool8 m_bTryingToExitCar;  // 0xd5
+    CVehicle *pLastTargetVehicle;  // 0xd8
     UInt8 PlayerState;  // 0xdc
     bool bAfterRemoteVehicleExplosion;  // 0xdd
     bool bCreateRemoteVehicleExplosion;  // 0xde
     bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
     UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
     UInt32 LastTimeEnergyLost;  // 0xe4
-    uint8 _pad0e8[0x58];  // 0xe8: the members up to HavocCaused, not declared yet
+    UInt32 LastTimeArmourLost;  // 0xe8
+    UInt32 LastTimeBigGunFired;  // 0xec
+    UInt32 TimesUpsideDownInARow;  // 0xf0
+    UInt32 TimesStuckInARow;  // 0xf4
+    UInt32 nCarTwoWheelCounter;  // 0xf8
+    float fCarTwoWheelDist;  // 0xfc
+    UInt32 nCarLess3WheelCounter;  // 0x100
+    UInt32 nBikeRearWheelCounter;  // 0x104
+    float fBikeRearWheelDist;  // 0x108
+    UInt32 nBikeFrontWheelCounter;  // 0x10c
+    float fBikeFrontWheelDist;  // 0x110
+    UInt32 nTempBufferCounter;  // 0x114
+    UInt32 nBestCarTwoWheelsTimeMs;  // 0x118
+    float fBestCarTwoWheelsDistM;  // 0x11c
+    UInt32 nBestBikeWheelieTimeMs;  // 0x120
+    float fBestBikeWheelieDistM;  // 0x124
+    UInt32 nBestBikeStoppieTimeMs;  // 0x128
+    float fBestBikeStoppieDistM;  // 0x12c
+    UInt16 CarDensityForCurrentZone;  // 0x130
+    float RoadDensityAroundPlayer;  // 0x134
+    UInt32 TimeOfLastCarExplosionCaused;  // 0x138
+    Int32 ExplosionMultiplier;  // 0x13c
     Int32 HavocCaused;  // 0x140
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
@@ -90,27 +170,58 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x33];  // 0x151: not declared yet
+    bool bGetOutOfJailFree;  // 0x151
+    bool bFreeHealthCare;  // 0x152
+    bool bCanDoDriveBy;  // 0x153
+    UInt8 m_nBustedAudioStatus;  // 0x154
+    UInt16 m_nLastBustMessageNumber;  // 0x156
+    CPlayerCrossHair CrossHair;  // 0x158
+    char m_skinName[32];  // 0x164
     RwTexture *m_pSkinTexture;  // 0x184
-    uint8 _pad188[0x8];  // 0x188: not declared yet
+    bool m_bParachuteReferenced;  // 0x188
+    uint32 m_nRequireParachuteTimer;  // 0x18c
+    CPlayerInfo();
     void Clear();
-    void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
+    void Process(Int32 PlayerNumber);
     bool IsPlayerInRemoteMode();
-    void DeletePlayerSkin();
-    void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    void FindClosestCarSectorList(CPtrList &list, CPed *pPed, float MinX, float MinY, float MaxX, float MaxY,
+                                  float *pCloseness, CVehicle **ppClosestVehicle);
+    void EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distance, float *pCloseness,
+                             CVehicle **ppClosestVehicle);
+    CObject *FindObjectToSteal(CPed *pPed);
+    CVector GetSpeed();
+    CVector GetPos();
     Bool8 IsRestartingAfterDeath();
     Bool8 IsRestartingAfterArrest();
+    Bool8 IsRestartingAfterMissionFailed();
     bool Save();
     bool Load();
+    void KillPlayer();
+    void ArrestPlayer();
+    void WorkOutEnergyFromHunger();
+    void PlayerFailedCriticalMission();
+    void CancelPlayerEnteringCars(CVehicle *pSpecificCar);
+    void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
+    void BlowUpRCBuggy(bool bCauseExplosion);
+    void SetPlayerSkin(const char *pSkinName);
+    void LoadPlayerSkin();
+    void DeletePlayerSkin();
+    void AddHealth(Int32 Amount);
+    void SetLastTargetVehicle(CVehicle *pTargetVehicle);
+    CVehicle *GetLastTargetVehicle() const { return pLastTargetVehicle; }
+    void StreamParachuteWeapon(bool bAllowParachute);
+    void GivePlayerParachute();
 };
 
 CVector FindPlayerCoors(Int32 Player);
-const CVector &FindPlayerCentreOfWorld(Int32 Player);
 const CVector &FindPlayerSpeed(Int32 Player);
-CTrain *FindPlayerTrain(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
-float FindPlayerHeading(Int32 Player);
-CVector FindPlayerCentreOfWorldForMap(Int32 Player);
+CEntity *FindPlayerEntity(Int32 Player);
+CTrain *FindPlayerTrain(Int32 Player);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
-class CEntity *FindPlayerEntity(Int32 Player);
 CWanted *FindPlayerWanted(Int32 Player);
+const CVector &FindPlayerCentreOfWorld(Int32 Player);
+const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player);
+CVector FindPlayerCentreOfWorldForMap(Int32 Player);
+float FindPlayerHeading(Int32 Player);
+float FindPlayerHeight();

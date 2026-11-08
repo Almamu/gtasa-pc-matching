@@ -270,6 +270,8 @@ public:
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
+    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
