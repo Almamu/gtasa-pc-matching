@@ -496,6 +496,9 @@ public:
                       uint16 nWheelDamage);
     float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
                                float fRadius);
+    void AddDamagedVehicleParticles();
+    void AddWaterSplashParticles();
+    void AddExhaustParticles();
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
