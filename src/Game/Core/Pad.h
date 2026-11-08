@@ -264,6 +264,8 @@ public:
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
     Int16 sub_540dc0(CPed *pPed);
     Int16 sub_540e20(CPed *pPed);
+    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
+    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
