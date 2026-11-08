@@ -225,6 +225,7 @@ public:
     int16 GetSteeringUpDown();
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
+    bool GetPedWalk() { return NewState.m_bPedWalk != 0; }
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);

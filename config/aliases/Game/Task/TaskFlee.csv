@@ -11,6 +11,7 @@ name,label
 ??0CTaskSimpleGoToPoint@@QAE@HABVCVector@@M_N1@Z,_ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??0CTaskSimpleTired@@QAE@H@Z,CTaskSimpleTired__ctor
+??0CTaskSimpleUseGun@@QAE@PAVCEntity@@VCVector@@CFE@Z,_ZN17CTaskSimpleUseGunC2EP7CEntity7CVectorash
 ??1CEventSeenPanickedPed@@UAE@XZ,CEventSeenPanickedPed__dtor
 ??1CEventVehicleDamage@@UAE@XZ,CEventVehicleDamage__dtor
 ??1CEventVehicleDamageWeapon@@UAE@XZ,CEventVehicleDamageWeapon__dtor
@@ -27,6 +28,7 @@ name,label
 ??_C@_0BE@DJOMFHAH@TaskSmartFleeEntity?$AA@,aTasksmartfleeen
 ??_C@_0O@NDAJEBON@TaskFleePoint?$AA@,aTaskfleepoint
 ??_C@_0P@NLIIFOHN@TaskFleeEntity?$AA@,aTaskfleeentity
+??_ECEventVehicleDamageWeapon@@UAEPAXI@Z,CEventVehicleDamageWeapon__scalar_dtor
 ??_ECTaskComplexFleeAnyMeans@@UAEPAXI@Z,CTaskComplexFleeAnyMeans__scalar_dtor
 ??_ECTaskComplexFleeEntity@@UAEPAXI@Z,CTaskComplexFleeEntity__scalar_dtor
 ??_ECTaskComplexFleePoint@@UAEPAXI@Z,CTaskComplexFleePoint__scalar_dtor
@@ -37,6 +39,7 @@ name,label
 ??_ECTaskComplexWanderFlee@@UAEPAXI@Z,CTask_86F690__scalar_destructor
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
+?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
 ?Clone@CTaskComplexFleeAnyMeans@@UBEPAVCTask@@XZ,_ZNK24CTaskComplexFleeAnyMeans5CloneEv
 ?Clone@CTaskComplexFleeEntity@@UBEPAVCTask@@XZ,_ZNK22CTaskComplexFleeEntity5CloneEv
@@ -46,7 +49,9 @@ name,label
 ?Clone@CTaskComplexSmartFleeEntity@@UBEPAVCTask@@XZ,_ZNK27CTaskComplexSmartFleeEntity5CloneEv
 ?Clone@CTaskComplexSmartFleePoint@@UBEPAVCTask@@XZ,_ZNK26CTaskComplexSmartFleePoint5CloneEv
 ?Clone@CTaskComplexWanderFlee@@UBEPAVCTask@@XZ,_ZNK22CTaskComplexWanderFlee5CloneEv
+?CloneEditable@CEventVehicleDamageWeapon@@UBEPAVCEvent@@XZ,CEventVehicleDamageWeapon__m40
 ?ContinueFrom@CTaskComplexWander@@QAEXABV1@@Z,dummy_669D50
+?ControlGun@CTaskSimpleUseGun@@QAE_NPAVCPed@@PAVCEntity@@C@Z,sub_61e040
 ?ControlSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,_ZN24CTaskComplexFleeAnyMeans14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexFleeEntity@@UAEPAVCTask@@PAVCPed@@@Z,_ZN22CTaskComplexFleeEntity14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,_ZN21CTaskComplexFleePoint14ControlSubTaskEP4CPed
@@ -73,6 +78,7 @@ name,label
 ?CreateNextSubTask@CTaskComplexSmartFleePoint@@UAEPAVCTask@@PAVCPed@@@Z,_ZN26CTaskComplexSmartFleePoint17CreateNextSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexWander@@UAEPAVCTask@@PAVCPed@@@Z,_ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed
 ?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
+?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,_ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexFleeAnyMeans@@UBEHXZ,_ZNK24CTaskComplexFleeAnyMeans11GetTaskTypeEv
@@ -84,6 +90,7 @@ name,label
 ?GetTaskType@CTaskComplexSmartFleePoint@@UBEHXZ,_ZNK26CTaskComplexSmartFleePoint11GetTaskTypeEv
 ?GetTaskType@CTaskComplexWander@@UBEHXZ,_ZNK18CTaskComplexWander11GetTaskTypeEv
 ?GetWanderType@CTaskComplexWanderFlee@@UBEHXZ,_ZNK22CTaskComplexWanderFlee13GetWanderTypeEv
+?GetWeaponSkill@CPed@@QAECXZ,_ZN4CPed14GetWeaponSkillEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
 ?MakeAbortable@CTaskComplexFleePoint@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN21CTaskComplexFleePoint13MakeAbortableEP4CPediPK6CEvent
@@ -106,6 +113,7 @@ name,label
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
 ?ms_fThetaRange@CTaskComplexFleePoint@@2MB,unk_86f650
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+__real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3eb33333,unk_858f9c

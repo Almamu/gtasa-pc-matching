@@ -163,6 +163,7 @@ public:
     void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
     void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
     T *GetEntitySeekPosCalculator() { return &m_entitySeekPosCalculator; }
+    float GetSlowDownDistance() const { return m_fSlowDownDistance; }
 protected:
     CEntity *m_pEntity;
     int m_iMaxSeekTime;
@@ -183,6 +184,7 @@ protected:
     CVector ComputeSeekPos(const CPed *pPed) const;
 };
 
+typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculator> TTaskComplexSeekEntityBase;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> TTaskComplexSeekEntityXYOffset;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> TTaskComplexSeekEntityRadiusAngleOffset;

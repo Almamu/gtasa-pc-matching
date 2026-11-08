@@ -18,7 +18,7 @@ extern CObject__setTargetable:near
 extern CPedDamageResponseCalculator__dtor:near
 extern CPed__CanSeePed:near
 extern CPed__setMaintainPositionWhenAttacked:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CPlaceable__SetPositionVector:near
 extern CWorld__findObjectsIntersectingAngledCollisionBox:near
@@ -3080,7 +3080,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr ds:[unk_a43c7c]
 fmul dword ptr ds:[unk_858b38]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 jmp short @@opcode_0329
 @@opcode_0382:
 push 2

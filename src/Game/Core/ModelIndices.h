@@ -49,6 +49,13 @@ extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
 extern UInt16 miTwrCraneM02;
 extern UInt16 miQuarryCranearm;
+// Android's MI_RCBOMB
+extern UInt16 miRcbomb;
+// Android's MI_IMY_SHASH_WALL
+extern UInt16 miImySmashWall;
+// Android's MI_GRASSPLANT
+extern UInt16 miGrassplant;
+extern UInt16 MI_GRASSHOUSE;
 // Android's MI_GANG_SMOKE
 extern UInt16 miCjCiggy;
 extern UInt16 MI_TRAFFICLIGHTS;
@@ -103,3 +110,9 @@ extern UInt16 miCjBearBottle;
 extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();
+
+// inline in Android's (modelindices.h lines 981-984 in its DWARF); PC's out-of-line copy is 59f050, among HandObject.cpp's
+inline bool IsMIMagnet(UInt32 MI)
+{
+    return MI == MI_CRANE_MAGNET || MI == MI_CRANE_HARNESS || MI == MI_MINI_MAGNET || MI == MI_WRECKING_BALL;
+}

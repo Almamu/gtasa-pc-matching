@@ -1,0 +1,543 @@
+#include "AEPedAudioEntity.h"
+#include "PC/SoundBankSlots.h"
+#include "PC/SoundBanks.h"
+#include "PC/GameAudioEvents.h"
+#include "PC/Sounds.h"
+#include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AECollisionAudioEntity.h"
+#include "AESoundManager.h"
+#include "AudioEngine.h"
+#include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/RpAnimBlend.h"
+#include "../Core/SurfaceTable.h"
+#include "../Core/Timer.h"
+#include "../Core/player.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Weapons/Weapon.h"
+
+// CAESound's environment flags, as AESoundManager.cpp declares them (unconfirmed names): only the two used here. Moving
+// that file's list into AESoundManager.h swaps registers in AEPoliceScannerAudioEntity.cpp (the 64-slot symbol order in
+// docs/decompiling.md), so it stays where it is.
+enum
+{
+    SOUND_REQUEST_UPDATES = 0x4,
+    SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY = 0x80,
+};
+
+// Not const: the DWARF types these file-scope tuning values as plain float (with `_ZL` linkage names), and here they're
+// loads from .data. PC's values aren't all Android's: the decrements are positive and subtracted, and the thrust's
+// frequencies are the other way round (1.0 at its minimum, 0.93 at its maximum), with the same range.
+static float AE_JETPACK_MASTER_VOLUME = 0.0f;
+static float AE_JETPACK_GAS_MIN_VOLUME = -100.0f;
+static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
+static float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
+static float AE_JETPACK_THRUST_MIN_VOLUME = -100.0f;
+static float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
+static float AE_JETPACK_THRUST_MIN_FREQ = 1.0f;
+static float AE_JETPACK_THRUST_MAX_FREQ = 0.93f;
+// AE_JETPACK_THRUST_MAX_FREQ - AE_JETPACK_THRUST_MIN_FREQ, set at startup by the original's initialiser, still in asm
+// (sub_84c7e0). Initialised here, cl would add an initialiser of its own in .CRT$XCU, which the link has nowhere to put.
+static float AE_JETPACK_THRUST_FREQ_RANGE;
+static float AE_JETPACK_ROAR_MIN_VOLUME = 2.0f;
+static float AE_JETPACK_ROAR_MAX_VOLUME = 11.0f;
+static float AE_JETPACK_ROAR_MIN_FREQ = 0.4f;
+static float AE_JETPACK_ROAR_MAX_FREQ = 0.71f;
+static float AE_JETPACK_ROAR_FREQ_RANGE_ANGLE = 0.2f;
+static float AE_ROAR_DEC = 0.3f;
+static float AE_ROAR_INC = 0.3f;
+static float AE_ROAR_FREQ_INC = 0.031f;
+static float AE_ROAR_FREQ_DEC = 0.031f;
+static float AE_GAS_DEC = 7.1f;
+static float AE_GAS_INC = 6.0f;
+static float AE_THRUST_DEC = 5.0f;
+static float AE_THRUST_INC = 15.0f;
+
+void CAEPedAudioEntity::Initialise(CEntity *pPed)
+{
+    m_pParentPed = (CPed *)pPed;
+    m_nLastSwimSplashSoundID = 0;
+    m_nLastSwimWakeTriggerTimeMs = 0;
+    m_bJetPackOn = false;
+    m_pJetPackThrustSound = NULL;
+    m_fCurrentJetPackThrustVolume = -100.0f;
+    m_pJetPackGasSound = NULL;
+    m_fCurrentJetPackGasVolume = -100.0f;
+    m_pWindRushSound = NULL;
+    m_fCurrentWindRushVolume = -100.0f;
+    m_fCurrentShirtFlapVolume = -100.0f;
+    m_bInitialised = true;
+}
+
+void CAEPedAudioEntity::UpdateJetPack(float fThrust, float fAngle)
+{
+    float fThrustFrequency;
+    float fGasFrequency;
+    float fRoarFrequency;
+
+    if (m_bJetPackOn && m_pJetPackGasSound && m_pJetPackThrustSound && m_pJetPackRoarSound)
+    {
+        if (fThrust > 0.5)
+        {
+            m_fCurrentJetPackThrustVolume =
+                MIN(AE_THRUST_INC + m_fCurrentJetPackThrustVolume, AE_JETPACK_THRUST_MAX_VOLUME);
+            m_fCurrentJetPackGasVolume = MAX(m_fCurrentJetPackGasVolume - AE_GAS_DEC, AE_JETPACK_GAS_MIN_VOLUME);
+            m_fCurrentJetPackRoarVolume = MIN(AE_ROAR_INC + m_fCurrentJetPackRoarVolume, AE_JETPACK_ROAR_MAX_VOLUME);
+            m_fCurrentJetPackRoarFrequency =
+                MIN(AE_ROAR_FREQ_INC + m_fCurrentJetPackRoarFrequency, AE_JETPACK_ROAR_MAX_FREQ);
+        }
+        else
+        {
+            m_fCurrentJetPackThrustVolume =
+                MAX(m_fCurrentJetPackThrustVolume - AE_THRUST_DEC, AE_JETPACK_THRUST_MIN_VOLUME);
+            m_fCurrentJetPackGasVolume = MIN(AE_GAS_INC + m_fCurrentJetPackGasVolume, AE_JETPACK_GAS_MAX_VOLUME);
+            m_fCurrentJetPackRoarVolume = MAX(m_fCurrentJetPackRoarVolume - AE_ROAR_DEC, AE_JETPACK_ROAR_MIN_VOLUME);
+            m_fCurrentJetPackRoarFrequency =
+                MAX(m_fCurrentJetPackRoarFrequency - AE_ROAR_FREQ_DEC, AE_JETPACK_ROAR_MIN_FREQ);
+        }
+
+        fThrustFrequency = ABS(CMaths::Sin(fAngle)) * AE_JETPACK_THRUST_FREQ_RANGE + AE_JETPACK_THRUST_MIN_FREQ;
+        fRoarFrequency = ABS(CMaths::Sin(fAngle)) * AE_JETPACK_ROAR_FREQ_RANGE_ANGLE + 1.0f;
+        fGasFrequency = AE_JETPACK_GAS_MIN_FREQ;
+
+        m_pJetPackThrustSound->SetEmittedVolume(m_fCurrentJetPackThrustVolume + AE_JETPACK_MASTER_VOLUME);
+        m_pJetPackThrustSound->SetRelativeFrequency(fThrustFrequency);
+
+        m_pJetPackGasSound->SetEmittedVolume(m_fCurrentJetPackGasVolume + AE_JETPACK_MASTER_VOLUME);
+        m_pJetPackGasSound->SetRelativeFrequency(fGasFrequency);
+
+        m_pJetPackRoarSound->SetEmittedVolume(m_fCurrentJetPackRoarVolume + AE_JETPACK_MASTER_VOLUME);
+        m_pJetPackRoarSound->SetRelativeFrequency(fRoarFrequency * m_fCurrentJetPackRoarFrequency);
+    }
+}
+
+void CAEPedAudioEntity::StopJetPackSound()
+{
+    if (m_pJetPackThrustSound)
+    {
+        m_pJetPackThrustSound->StopSoundAndForget();
+        m_pJetPackThrustSound = NULL;
+    }
+
+    if (m_pJetPackGasSound)
+    {
+        m_pJetPackGasSound->StopSoundAndForget();
+        m_pJetPackGasSound = NULL;
+    }
+
+    if (m_pJetPackRoarSound)
+    {
+        m_pJetPackRoarSound->StopSoundAndForget();
+        m_pJetPackRoarSound = NULL;
+    }
+}
+
+#ifdef NONMATCHING
+// 2 bytes differ: both swim-wake branches end in the same store and return, and the original keeps the first one's
+// (the second jumps back to it) where cl keeps the second's here. Everything else matches. Neither MIN's nor MAX's
+// arguments the other way round helped.
+void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
+{
+    float fEventVolume, fOldEmittedVolume;
+
+    if (pSound == m_pJetPackGasSound)
+    {
+        if (PlayTime == -1)
+            m_pJetPackGasSound = NULL;
+        else if (m_pParentPed)
+            pSound->SetPosition(m_pParentPed->GetPosition());
+    }
+    else if (pSound == m_pJetPackThrustSound)
+    {
+        if (PlayTime == -1)
+            m_pJetPackThrustSound = NULL;
+        else if (m_pParentPed)
+            pSound->SetPosition(m_pParentPed->GetPosition());
+    }
+    else if (pSound == m_pJetPackRoarSound)
+    {
+        if (PlayTime == -1)
+            m_pJetPackRoarSound = NULL;
+        else if (m_pParentPed)
+            pSound->SetPosition(m_pParentPed->GetPosition());
+    }
+    else if (pSound == m_pWindRushSound)
+    {
+        if (PlayTime == -1)
+            m_pWindRushSound = NULL;
+    }
+    else if (PlayTime >= 0)
+    {
+        // Delayed hits start at frequency 0 (silent) with their start time in the client variable; they play from then
+        // on. The swim wake fades out once no stroke has triggered it for 100 ms.
+        switch (pSound->GetAudioEvent())
+        {
+        case AUDIO_EVENT_PED_JACKED_CAR_PUNCH:
+        case AUDIO_EVENT_PED_JACKED_CAR_HEAD_BANG:
+        case AUDIO_EVENT_PED_JACKED_CAR_KICK:
+        case AUDIO_EVENT_PED_JACKED_BIKE:
+        case AUDIO_EVENT_PED_JACKED_DOZER:
+            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                pSound->SetRelativeFrequency(1.0f);
+            break;
+        case AUDIO_EVENT_PED_SWING:
+        case AUDIO_EVENT_PED_HIT_HIGH:
+        case AUDIO_EVENT_PED_HIT_LOW:
+        case AUDIO_EVENT_PED_HIT_GROUND:
+        case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+        case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+        case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+        case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                pSound->SetRelativeFrequency(1.0f);
+            break;
+        case AUDIO_EVENT_PED_SWIM_WAKE:
+            fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_PED_SWIM_WAKE];
+            if (CTimer::GetTimeInMilliseconds() > m_nLastSwimWakeTriggerTimeMs + 100)
+            {
+                fEventVolume -= 20.0f;
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume > fEventVolume)
+                {
+                    pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.6f, fEventVolume));
+                }
+                else
+                {
+                    pSound->StopSoundAndForget();
+                    m_nLastSwimWakeTriggerTimeMs = 0;
+                }
+            }
+            else
+            {
+                fOldEmittedVolume = pSound->GetEmittedVolume();
+                if (fOldEmittedVolume < fEventVolume)
+                {
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.6f, fEventVolume));
+                }
+            }
+            break;
+        }
+    }
+}
+#endif
+
+void CAEPedAudioEntity::Terminate()
+{
+    m_bInitialised = false;
+    m_pParentPed = NULL;
+    StopJetPackSound();
+    AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
+    if (m_ShirtFlapTwinLoopSound.GetCurrentlyInUse())
+        m_ShirtFlapTwinLoopSound.StopSoundAndForget();
+}
+
+void CAEPedAudioEntity::HandleSkateEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency)
+{
+    short SoundID;
+    float fEventVolume;
+
+    if (m_pParentPed->m_nPedFlags.bIsInTheAir)
+        return;
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
+
+    fEventVolume += CAEAudioUtility::GetRandomNumberInRange(-3, 3);
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+    {
+        AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+        return;
+    }
+
+    if (AudioEvent == AUDIO_EVENT_PED_SKATE_LEFT)
+        SoundID = SND_FEET_GENERIC_SKATE1;
+    else
+        SoundID = SND_FEET_GENERIC_SKATE2;
+
+    ScratchSound.Initialise(SND_BANK_SLOT_FOOTSTEPS_GENERIC, SoundID, this, m_pParentPed->GetPosition(), fEventVolume,
+                            1.0f, fRelativeFrequency, 1.0f, 0, SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0588f, 0);
+    ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+    AESoundManager.RequestNewSound(&ScratchSound);
+}
+
+void CAEPedAudioEntity::HandleLandingEvent(tAudioEvent AudioEvent)
+{
+    short BankSlotID, SoundID;
+    Int16 PlayPercentage = 0;
+    float fEventVolume;
+
+    if (m_pParentPed->m_nPedFlags.bIsInTheAir)
+        return;
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent];
+
+    if (g_surfaceInfos.IsAudioWater(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
+    {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING))
+        {
+            AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING);
+            return;
+        }
+        BankSlotID = SND_BANK_SLOT_SWIMMING;
+        SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_SWIMMING_SWIM1, SND_GENRL_SWIMMING_SWIM5);
+        PlayPercentage = 50;
+        fEventVolume = MAX(fEventVolume, 0.0f);
+    }
+    else
+    {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC))
+        {
+            AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+            return;
+        }
+        BankSlotID = SND_BANK_SLOT_FOOTSTEPS_GENERIC;
+        if (AudioEvent == AUDIO_EVENT_PED_LAND_ON_FEET_AFTER_FALL)
+            SoundID = SND_FEET_GENERIC_LAND_AFTER_FALL;
+        else
+            SoundID = SND_FEET_GENERIC_COLLAPSE_AFTER_FALL;
+    }
+
+    ScratchSound.Initialise(BankSlotID, SoundID, this, m_pParentPed->GetPosition(), fEventVolume, 1.0f, 1.0f, 1.0f, 0,
+                            160, 0.0588f, PlayPercentage);
+    ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+    AESoundManager.RequestNewSound(&ScratchSound);
+}
+
+void CAEPedAudioEntity::HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent SecondaryAudioEvent, UInt32 PlayDelayMs)
+{
+    short SwingSoundID = -1;
+    float fEventVolume, fSwingVolumeOffset = 0.0f, fSwingFrequencyScaling = 1.0f;
+    CWeapon *pWeapon = m_pParentPed->GetWeapon();
+
+    if (!pWeapon)
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
+    {
+        if (!AudioEngine.IsLoadingTuneActive())
+            AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+        return;
+    }
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent];
+
+    switch (pWeapon->m_eWeaponType)
+    {
+    case WEAPONTYPE_GOLFCLUB:
+    case WEAPONTYPE_CANE:
+        SwingSoundID = SND_GENRL_WEAPONS_CANE_SWISH;
+        break;
+    case WEAPONTYPE_BASEBALLBAT:
+    case WEAPONTYPE_SHOVEL:
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE;
+        fSwingFrequencyScaling = 0.67f;
+        break;
+    case WEAPONTYPE_NIGHTSTICK:
+    case WEAPONTYPE_POOL_CUE:
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE;
+        fSwingFrequencyScaling = 0.84f;
+        break;
+    case WEAPONTYPE_KNIFE:
+    case WEAPONTYPE_KATANA:
+        fSwingVolumeOffset = -3.0f;
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE_METAL;
+        break;
+    case WEAPONTYPE_DILDO1:
+    case WEAPONTYPE_DILDO2:
+    case WEAPONTYPE_VIBE1:
+    case WEAPONTYPE_VIBE2:
+        fSwingVolumeOffset = -6.0f;
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE;
+        fSwingFrequencyScaling = 0.84f;
+        break;
+    case WEAPONTYPE_UNARMED:
+    case WEAPONTYPE_BRASSKNUCKLE:
+    case WEAPONTYPE_CHAINSAW:
+    case WEAPONTYPE_FLOWERS:
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_TEARGAS:
+    case WEAPONTYPE_MOLOTOV:
+    case WEAPONTYPE_PISTOL:
+    case WEAPONTYPE_PISTOL_SILENCED:
+    case WEAPONTYPE_DESERT_EAGLE:
+    case WEAPONTYPE_SHOTGUN:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN:
+    case WEAPONTYPE_SPAS12_SHOTGUN:
+    case WEAPONTYPE_MICRO_UZI:
+    case WEAPONTYPE_MP5:
+    case WEAPONTYPE_AK47:
+    case WEAPONTYPE_M4:
+    case WEAPONTYPE_TEC9:
+    case WEAPONTYPE_COUNTRYRIFLE:
+    case WEAPONTYPE_SNIPERRIFLE:
+    case WEAPONTYPE_FLAMETHROWER:
+    case WEAPONTYPE_MINIGUN:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+    case WEAPONTYPE_DETONATOR:
+    case WEAPONTYPE_SPRAYCAN:
+    case WEAPONTYPE_EXTINGUISHER:
+    case WEAPONTYPE_CAMERA:
+    case WEAPONTYPE_NIGHTVISION:
+    case WEAPONTYPE_INFRARED:
+        fSwingVolumeOffset = -6.0f;
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+        fSwingFrequencyScaling = 0.84f;
+        break;
+    }
+
+    switch (SecondaryAudioEvent)
+    {
+    case AUDIO_EVENT_PED_HIT_GROUND_KICK:
+    case AUDIO_EVENT_PED_HIT_HIGH_UNARMED:
+    case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+        fSwingVolumeOffset = -6.0f;
+        fSwingFrequencyScaling = 0.84f;
+        break;
+    case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
+    case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
+        SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+        fSwingVolumeOffset = -2.0f;
+        fSwingFrequencyScaling = 0.84f;
+        break;
+    }
+
+    if (SwingSoundID >= 0)
+    {
+        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SwingSoundID, this, m_pParentPed->GetPosition(),
+                                fEventVolume + fSwingVolumeOffset, 1.0f, fSwingFrequencyScaling, 1.0f, 0,
+                                SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.04f, 0);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        // A delayed sound starts silent (frequency 0); UpdateParameters starts it at the time in its client variable
+        if (PlayDelayMs > 0)
+        {
+            ScratchSound.SetFrequencyVariance(0.0f);
+            ScratchSound.SetRelativeFrequency(0.0f);
+            ScratchSound.SetClientVariable(CTimer::GetTimeInMilliseconds() + PlayDelayMs);
+            ScratchSound.SetAudioEvent(AudioEvent);
+            ScratchSound.SetIndividualEnvironment(SOUND_REQUEST_UPDATES, TRUE);
+        }
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+}
+
+void CAEPedAudioEntity::HandleSwimSplash(tAudioEvent AudioEvent)
+{
+    short SoundID;
+    float fEventVolume;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING))
+    {
+        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING);
+        return;
+    }
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent];
+
+    SoundID = m_nLastSwimSplashSoundID + 1;
+    if (SoundID > SND_GENRL_SWIMMING_SWIM5)
+        SoundID = SND_GENRL_SWIMMING_SWIM1;
+    m_nLastSwimSplashSoundID = SoundID;
+
+    ScratchSound.Initialise(SND_BANK_SLOT_SWIMMING, SoundID, this, m_pParentPed->GetPosition(), fEventVolume, 1.0f,
+                            1.0f, 1.0f, 0, 0, 0.0f, 0);
+    ScratchSound.SetFrequencyVariance(0.0588f);
+    ScratchSound.SetIndividualEnvironment(SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, TRUE);
+    ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+    AESoundManager.RequestNewSound(&ScratchSound);
+}
+
+void CAEPedAudioEntity::HandleSwimWake(tAudioEvent AudioEvent)
+{
+    float fEventVolume;
+
+    if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(AudioEvent, this, m_pParentPed))
+    {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
+        {
+            if (!AudioEngine.IsLoadingTuneActive())
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS);
+            return;
+        }
+
+        fEventVolume = m_pAudioEventVolumes[AudioEvent] + -20.0f;
+
+        ScratchSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_WATER_LOOP, this,
+                                m_pParentPed->GetPosition(), fEventVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        ScratchSound.SetRelativeFrequency(0.75f);
+        ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES | SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY);
+        ScratchSound.SetAudioEvent(AudioEvent);
+        ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
+        AESoundManager.RequestNewSound(&ScratchSound);
+    }
+
+    m_nLastSwimWakeTriggerTimeMs = CTimer::GetTimeInMilliseconds();
+}
+
+void CAEPedAudioEntity::TurnOnJetPack()
+{
+    if (!m_pParentPed)
+        return;
+
+    if (m_bJetPackOn)
+        return;
+
+    if (m_pJetPackGasSound)
+        return;
+
+    if (m_pJetPackThrustSound)
+        return;
+
+    if (m_pJetPackRoarSound)
+        return;
+
+    m_bJetPackOn = true;
+
+    m_fCurrentJetPackGasVolume = AE_JETPACK_GAS_MIN_VOLUME;
+    m_fCurrentJetPackThrustVolume = AE_JETPACK_THRUST_MIN_VOLUME;
+    m_fCurrentJetPackRoarVolume = AE_JETPACK_ROAR_MIN_VOLUME;
+    m_fCurrentJetPackRoarFrequency = AE_JETPACK_ROAR_MIN_FREQ;
+
+    ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_THRUST, this, m_pParentPed->GetPosition(),
+                            -100.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    ScratchSound.SetRelativeFrequency(1.0f);
+    ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
+    m_pJetPackThrustSound = AESoundManager.RequestNewSound(&ScratchSound);
+
+    ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_GAS_LOOP, this, m_pParentPed->GetPosition(),
+                            -100.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    ScratchSound.SetRelativeFrequency(1.0f);
+    ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
+    m_pJetPackGasSound = AESoundManager.RequestNewSound(&ScratchSound);
+
+    ScratchSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, this,
+                            m_pParentPed->GetPosition(), -100.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    ScratchSound.SetRelativeFrequency(1.0f);
+    ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
+    m_pJetPackRoarSound = AESoundManager.RequestNewSound(&ScratchSound);
+}
+
+void CAEPedAudioEntity::TurnOffJetPack()
+{
+    StopJetPackSound();
+    m_bJetPackOn = false;
+}
+
+void CAEPedAudioEntity::PlayShirtFlap(float fVolume, float fFrequency)
+{
+    CAESound LocalSound;
+
+    if (!m_ShirtFlapTwinLoopSound.GetCurrentlyInUse())
+    {
+        m_ShirtFlapTwinLoopSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_PARACHUTE_WIND_LOOP_A,
+                                            SND_GENRL_WEAPONS_PARACHUTE_WIND_LOOP_B, this, 200, 1000, -1, -1);
+        m_ShirtFlapTwinLoopSound.PlayTwinLoopSound(m_pParentPed->GetPosition(), fVolume, fFrequency, 2.0f, 1.0f, 0);
+    }
+    else
+        m_ShirtFlapTwinLoopSound.UpdateTwinLoopSound(m_pParentPed->GetPosition(), fVolume, fFrequency);
+}
+
