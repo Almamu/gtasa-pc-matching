@@ -72,6 +72,12 @@ int32 CdStreamGetLastPosn();
 // defined in ClumpLoad.cpp
 void RpClumpGtaCancelStream();
 
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
@@ -315,8 +321,6 @@ void CStreaming::UpdateMemoryUsed()
 {
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::Update()
 {
     bool bOnSubway;
@@ -332,7 +336,7 @@ void CStreaming::Update()
 
     if (!ms_disableStreaming && !CRenderer::IsLoadingPriority())
     {
-        if (height < 50.0f || CWorld::Players[0].pRemoteVehicle)
+        if (height < 50.0f)
         {
             if (CRenderer::ms_bRenderOutsideTunnels)
                 AddModelsToRequestList(TheCamera.GetPosition(), 0);
@@ -348,9 +352,8 @@ void CStreaming::Update()
             m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(TheCamera.GetPosition(), 80.0f);
     }
 
-    // One condition over three lines (the line table's columns): `!ms_disableStreaming &&`, then
-    // `!CCutsceneMgr::IsCutsceneProcessing() && height < 50.0f`, then `&& CGame::currArea == 0`.
-    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && height < 50.0f && CGame::currArea == 0)
+    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == 0 && CReplay::Mode != 1 &&
+        height < 50.0f)
     {
         StreamVehiclesAndPeds_Always(FindPlayerCoors(-1));
         if (!IsVeryBusy())
@@ -384,7 +387,6 @@ void CStreaming::Update()
     if (ms_bEnableRequestListPurge)
         PurgeRequestList();
 }
-#endif
 
 void CStreaming::PurgeRequestList()
 {

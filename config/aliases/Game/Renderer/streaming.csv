@@ -5,6 +5,7 @@ name,label
 ??_C@_0BD@JEHKILGN@MODELS?2GTA_INT?4IMG?$AA@,aModelsGta_int_
 ??_C@_0BP@DPIKILBB@Requested?5?$CFd?0?5memory?5size?5?$CFdK?6?$AA@,aRequestedDMemo
 ?AddModelsToRequestList@CStreaming@@SAXABVCVector@@I@Z,_ZN10CStreaming22AddModelsToRequestListERK7CVectorj
+?CalculateGroundHeight@CCamera@@QAEMI@Z,_ZN7CCamera21CalculateGroundHeightEj
 ?CanBeDeletedEvenInVehicle@CPed@@QAE_NXZ,sub_5df150
 ?CdStreamGetStatus@@YAHH@Z,_Z17CdStreamGetStatusi
 ?CdStreamOpen@@YAHPBD_N@Z,_Z12CdStreamOpenPKcb
@@ -16,6 +17,7 @@ name,label
 ?CurrentWorldZone@CPopulation@@2HA,CPopulation__CurrentWorldZone
 ?DeleteLeastUsedEntityRwObject@CStreaming@@SA_N_NI@Z,_ZN10CStreaming29DeleteLeastUsedEntityRwObjectEbj
 ?DeleteRwObjectsBehindCamera@CStreaming@@SAXH@Z,_ZN10CStreaming27DeleteRwObjectsBehindCameraEi
+?EnsureCollisionIsInMemory@CColStore@@SAXABVCVector@@@Z,_ZN9CColStore25EnsureCollisionIsInMemoryERK7CVector
 ?FindOtherUpgrade@CLinkedUpgradeList@CVehicleModelInfo@@QBEFF@Z,_ZNK17CVehicleModelInfo18CLinkedUpgradeList16FindOtherUpgradeEs
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
@@ -25,6 +27,7 @@ name,label
 ?IsCarModelNeededInCurrentZone@CStreaming@@SA_NH@Z,_ZN10CStreaming29IsCarModelNeededInCurrentZoneEi
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsPopulationCheatActive@CCheat@@SA_NXZ,_ZN6CCheat23IsPopulationCheatActiveEv
+?IsVeryBusy@CStreaming@@SAEXZ,_ZN10CStreaming10IsVeryBusyEv
 ?IsVisible@CEntity@@QAE_NXZ,_ZN7CEntity9IsVisibleEv
 ?LivesInThisNonOverlapSector@CEntity@@QAE_NHH@Z,_sub_533050
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
@@ -32,6 +35,8 @@ name,label
 ?MI_HARVESTERBODYPART2@@3GA,_miKmbDeadleg
 ?MI_HARVESTERBODYPART3@@3GA,MI_HARVESTERBODYPART3
 ?MI_HARVESTERBODYPART4@@3GA,MI_HARVESTERBODYPART4
+?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessLoadingChannel@CStreaming@@SA_NH@Z,_ZN10CStreaming21ProcessLoadingChannelEi
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RemoveCarModel@CStreaming@@SAXH@Z,_ZN10CStreaming14RemoveCarModelEi
@@ -58,8 +63,10 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?gString@@3PADA,gString
+?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
+?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_InAppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation25m_InAppropriateLoadedCarsE
@@ -68,10 +75,12 @@ name,label
 ?m_NumDealers_Peds@CPopCycle@@2MA,unk_c0e978
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
 ?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
+?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bBoatsNeeded@CStreaming@@2_NA,unk_9654bc
 ?m_bHarvesterModelsRequested@CStreaming@@2_NA,unk_8e4b9c
 ?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
+?m_loadingPriority@CRenderer@@2_NA,_ZN9CRenderer17m_loadingPriorityE
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
@@ -79,11 +88,15 @@ name,label
 ?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
+?ms_bEnableRequestListPurge@CStreaming@@2_NA,_ZN10CStreaming26ms_bEnableRequestListPurgeE
 ?ms_bIsInitialised@CStreaming@@2HA,_ZN10CStreaming17ms_bIsInitialisedE
 ?ms_bLoadingBigModel@CStreaming@@2_NA,_ZN10CStreaming19ms_bLoadingBigModelE
+?ms_bRenderOutsideTunnels@CRenderer@@2_NA,_ZN9CRenderer24ms_bRenderOutsideTunnelsE
 ?ms_channel@CStreaming@@2PAUStreamChannel@1@A,_streamingRequestsList
 ?ms_channelError@CStreaming@@2HA,_ZN10CStreaming15ms_channelErrorE
 ?ms_currentZoneType@CStreaming@@2HA,unk_8e4c20
+?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
+?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_dualLayer@CFileMgr@@2HA,unk_b71b60
 ?ms_fFarClipPlane@CRenderer@@2MA,_ZN9CRenderer16ms_fFarClipPlaneE
 ?ms_files@CStreaming@@2PAUCStreamingFile@@A,_ZN10CStreaming8ms_filesE
@@ -153,5 +166,6 @@ __real@42200000,unk_858a10
 __real@42480000,unk_858b40
 __real@42700000,unk_858b34
 __real@42a00000,unk_858a14
+__real@43fa0000,unk_858b58
 __real@c0000000,unk_858b18
 _sprintf,sprintf
