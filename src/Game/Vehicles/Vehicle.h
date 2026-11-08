@@ -231,7 +231,7 @@ public:
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
-    uint8 _pad508[0x4];  // 0x508: not declared yet
+    int8 LastDamagedWeaponType;  // 0x508
     CEntity *pLastDamageEntity;  // 0x50c
     uint8 _pad510[0x4];  // 0x510: not declared yet
     UInt32 m_cHorn;  // 0x514
