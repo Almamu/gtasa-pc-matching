@@ -10,6 +10,7 @@
 #include "../Collision/ColModel.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
+#include "../Core/Crime.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/LoadMonitor.h"
@@ -20,6 +21,7 @@
 #include "../Core/World.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
+#include "../Effects/fx.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -499,6 +501,62 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed *pPed)
             return MCOMMAND_MOVE_FWD;
     }
     return -1;
+}
+
+// Draft, left compiled as it emits CEventVehicleDamageWeapon's inline copies (61c2e0-61c390). The one difference is
+// in both VehicleDamage impulses: the original loads the mass and multiplies it by fStrikeDamage (fld [ecx+4]; fmul
+// [esp+90h]), cl here loads fStrikeDamage first. Tried mass*damage*c, damage*mass*c, damage*(mass*c) (mass first but
+// the constant second), c*(mass*damage), a const local, the call inline and the locals swapped.
+void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
+                                   int16 nColPieceType, uint8 nColSurfaceType)
+{
+    float HealthBefore = pHitCar->m_nHealth, HealthAfter;
+    float fStrikeDamage = GetStrikeDamage(pPed);
+    eWeaponType weaponType = pPed->GetWeapon()->GetWeaponType();
+    if (weaponType == WEAPONTYPE_CHAINSAW)
+    {
+        CVector vecMoveSpeed(0.0f, 0.0f, 0.0f);
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+        // bone 24: the right hand
+        RwMatrix *boneMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND)];
+        CVector sparkDir(boneMat->at);
+        float sparkSpeed = 5.0f;
+        g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, 32, vecMoveSpeed, true, 0.3f, 1.0f);
+        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.00075f, nColPieceType, pPed,
+                               &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
+    }
+    else
+        pHitCar->VehicleDamage(pHitCar->pHandling->fMass * fStrikeDamage * 0.01f, nColPieceType, pPed, &vecHitPoint,
+                               &vecDelta, weaponType);
+    CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
+    if (pHitCar->pDriver)
+    {
+        CEventVehicleDamageWeapon eventVehicleDamage(pHitCar, pPed, WEAPONTYPE_BASEBALLBAT);
+        pHitCar->pDriver->GetPedIntelligence()->AddEvent(eventVehicleDamage, false);
+    }
+    int i;
+    for (i = 0; i < pHitCar->m_nMaxPassengers; i++)
+    {
+        CPed *pPassenger = pHitCar->pPassengers[i];
+        if (pPassenger)
+        {
+            CEventVehicleDamageWeapon eventVehicleDamage(pHitCar, pPed, WEAPONTYPE_BASEBALLBAT);
+            pPassenger->GetPedIntelligence()->AddEvent(eventVehicleDamage, false);
+        }
+    }
+    HealthAfter = pHitCar->m_nHealth;
+    if (HealthAfter < HealthBefore)
+    {
+        pHitCar->LastDamagedWeaponType = weaponType;
+        pHitCar->pLastDamageEntity = pPed;
+        pPed->RegisterReference(&pHitCar->pLastDamageEntity);
+    }
+    if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
+        pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_CUTTING);
+    tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
+    pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitCar, nColSurfaceType,
+                                         0, 0);
+    g_fx.AddPunchImpact(vecHitPoint, vecDelta, 4);
 }
 
 void CTaskSimpleFight::FightSetUpCol(float fRadius)

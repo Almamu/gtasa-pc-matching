@@ -32,6 +32,7 @@ name,label
 ??1CTaskSimpleBeHit@@UAE@XZ,_ZN16CTaskSimpleBeHitD2Ev
 ??9@YA_NABVCVector@@0@Z,sub_509760
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
+??_7CEventVehicleDamageWeapon@@6B@,__vt__CEventVehicleDamageWeapon
 ??_7CTaskComplexDestroyCar@@6B@,__vt__CTaskComplexDestroyCar
 ??_7CTaskComplexDestroyCarArmed@@6B@,__vt__CTaskComplexDestroyCarArmed
 ??_7CTaskComplexDestroyCarMelee@@6B@,__vt__CTask_86D994
@@ -65,6 +66,7 @@ name,label
 ??_C@_08BLFNOLMD@BBALLBAT?$AA@,aBballbat
 ??_C@_08GPLLKHGC@GOLFCLUB?$AA@,aGolfclub
 ??_C@_08HEGDECKC@CHAINSAW?$AA@,aChainsaw
+??_ECEventVehicleDamageWeapon@@UAEPAXI@Z,CEventVehicleDamageWeapon__scalar_dtor
 ??_ECTaskComplexDestroyCar@@UAEPAXI@Z,CTaskComplexDestroyCar__scalar_dtor
 ??_ECTaskComplexDestroyCarArmed@@UAEPAXI@Z,CTaskComplexDestroyCarArmed__scalar_dtor
 ??_ECTaskComplexDestroyCarMelee@@UAEPAXI@Z,CTask_86D994__scalar_destructor
@@ -98,6 +100,7 @@ name,label
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AddWeaponModel@CPed@@QAEXH@Z,_ZN4CPed14AddWeaponModelEi
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
+?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
 ?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,_ZNK8CVehicle13CanPedLeanOutEP4CPed
 ?CanPedOpenLocks@CVehicle@@QBEEPBVCPed@@@Z,sub_6d1e20
@@ -129,6 +132,7 @@ name,label
 ?Clone@CTaskSimpleStealthKill@@UBEPAVCTask@@XZ,CTask_86DA74__clone
 ?Clone@CTaskSimpleThrowControl@@UBEPAVCTask@@XZ,_ZNK23CTaskSimpleThrowControl5CloneEv
 ?Clone@CTaskSimpleThrowProjectile@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleThrowProjectile5CloneEv
+?CloneEditable@CEventVehicleDamageWeapon@@UBEPAVCEvent@@XZ,CEventVehicleDamageWeapon__m40
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ComputeEntitySeekPos@CEntitySeekPosCalculatorRadiusAngleOffset@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK41CEntitySeekPosCalculatorRadiusAngleOffset20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 ?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,_ZN16CTaskSimpleFight12ControlFightEP7CEntitya
@@ -189,6 +193,7 @@ name,label
 ?FindTargetOnGround@CTaskSimpleFight@@AAE_NPAVCPed@@@Z,sub_61d6f0
 ?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,_ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_
 ?GetBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed15GetBonePositionER5RwV3djb
+?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,_ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random

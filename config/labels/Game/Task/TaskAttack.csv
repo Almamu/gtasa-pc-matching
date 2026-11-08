@@ -1,5 +1,9 @@
 label,base,offset
 ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z,__placed_f622b50,0
+CEventVehicleDamageWeapon__ctor,__placed_f61c2e0,0
+CEventVehicleDamageWeapon__dtor,__placed_f61c310,0
+CEventVehicleDamageWeapon__m40,__placed_f61c330,0
+CEventVehicleDamageWeapon__scalar_dtor,__placed_f61c390,0
 CTaskComplexDestroyCarArmed__ctor,__placed_f621f50,0
 CTaskComplexDestroyCarArmed__dtor,__placed_f622010,0
 CTaskComplexDestroyCarArmed__m18,__placed_f622070,0
@@ -125,6 +129,7 @@ _ZN16CTaskSimpleBeHit9StartAnimEP4CPed,__placed_f620910,0
 _ZN16CTaskSimpleBeHitC2EP4CPed14ePedPieceTypesii,__placed_f620780,0
 _ZN16CTaskSimpleBeHitD0Ev,__placed_f625be0,0
 _ZN16CTaskSimpleBeHitD2Ev,__placed_f620810,0
+_ZN16CTaskSimpleFight11FightHitCarEP4CPedP8CVehicleR7CVectorS5_sh,__placed_f61d0b0,0
 _ZN16CTaskSimpleFight12ControlFightEP7CEntitya,__placed_f61c5e0,0
 _ZN16CTaskSimpleFight13MakeAbortableEP4CPediPK6CEvent,__placed_f6239f0,0
 _ZN16CTaskSimpleFight17FinishMeleeAnimCBEP21CAnimBlendAssociationPv,__placed_f61dae0,0
@@ -195,6 +200,7 @@ _ZNK22CTaskSimpleGangDriveBy11GetTaskTypeEv,__placed_f6218b0,0
 _ZNK22CTaskSimpleGangDriveBy5CloneEv,__placed_f6236d0,0
 _ZNK23CTaskSimpleThrowControl11GetTaskTypeEv,__placed_f61f940,0
 _ZNK23CTaskSimpleThrowControl5CloneEv,__placed_f6230b0,0
+_ZNK25CEventVehicleDamageWeapon12GetEventTypeEv,__placed_f61c320,0
 _ZNK25CTaskComplexKillPedOnFoot11GetTaskTypeEv,__placed_f620ee0,0
 _ZNK25CTaskComplexKillPedOnFoot5CloneEv,__placed_f623370,0
 _ZNK26CTaskSimpleFightingControl11GetTaskTypeEv,__placed_f61dc90,0
@@ -205,8 +211,10 @@ _ZNK27CTaskComplexDestroyCarArmed11GetTaskTypeEv,__placed_f622000,0
 _ZNK27CTaskComplexDestroyCarArmed5CloneEv,__placed_f623600,0
 _ZNK32CTaskComplexKillPedOnFootStealth11GetTaskTypeEv,__placed_f620fe0,0
 _ZNK32CTaskComplexKillPedOnFootStealth5CloneEv,__placed_f623400,0
+_eh_handler_61c330,__placed_x61c330,11
 _eh_handler_61c470,__placed_x61c470,8
 _eh_handler_61c530,__placed_x61c530,8
+_eh_handler_61d0b0,__placed_x61d0b0,16
 _eh_handler_61dc10,__placed_x61dc10,8
 _eh_handler_61dca0,__placed_x61dca0,8
 _eh_handler_61f3f0,__placed_x61f3f0,8
@@ -295,8 +303,11 @@ _eh_handler_62bf00,__placed_x62bf00,11
 _eh_handler_62c190,__placed_x62c190,66
 _eh_handler_62e6c0,__placed_x62e6c0,52
 _eh_handler_62e8b0,__placed_x62e8b0,74
+_eh_unwind_61c330_0,__placed_x61c330,0
 _eh_unwind_61c470_0,__placed_x61c470,0
 _eh_unwind_61c530_0,__placed_x61c530,0
+_eh_unwind_61d0b0_0,__placed_x61d0b0,0
+_eh_unwind_61d0b0_1,__placed_x61d0b0,8
 _eh_unwind_61dc10_0,__placed_x61dc10,0
 _eh_unwind_61dca0_0,__placed_x61dca0,0
 _eh_unwind_61f3f0_0,__placed_x61f3f0,0
@@ -472,6 +483,8 @@ def_625533,__placed_f625270,986
 dummy_620480,__placed_f620480,0
 dummy_622790,__placed_f622790,0
 jpt_625533,__placed_f625270,1840
+loc_61c37f,__placed_f61c330,79
+loc_61c3a8,__placed_f61c390,24
 loc_61c4e8,__placed_f61c470,120
 loc_61c4f8,__placed_f61c470,136
 loc_61c56b,__placed_f61c530,59
@@ -513,6 +526,14 @@ loc_61cb42,__placed_f61c9b0,402
 loc_61cb5e,__placed_f61c9b0,430
 loc_61cb73,__placed_f61c9b0,451
 loc_61cb7a,__placed_f61c9b0,458
+loc_61d1ec,__placed_f61d0b0,316
+loc_61d22a,__placed_f61d0b0,378
+loc_61d291,__placed_f61d0b0,481
+loc_61d2c0,__placed_f61d0b0,528
+loc_61d313,__placed_f61d0b0,611
+loc_61d342,__placed_f61d0b0,658
+loc_61d370,__placed_f61d0b0,704
+loc_61d394,__placed_f61d0b0,740
 loc_61d619,__placed_f61d5f0,41
 loc_61daf6,__placed_f61dae0,22
 loc_61db02,__placed_f61dae0,34

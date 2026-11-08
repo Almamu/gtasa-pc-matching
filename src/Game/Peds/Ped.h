@@ -7,6 +7,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/AEPedWeaponAudioEntity.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
 #include "PedIK.h"
@@ -248,7 +249,8 @@ public:
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
-    uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
+    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity;  // 0x394
+    uint8 _pad43c[0x30];  // 0x43c: not declared yet
     CPedFlags m_nPedFlags;  // 0x46c
     CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
