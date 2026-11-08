@@ -20,7 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 543490,src/Game/Core/Physical.cpp,?AddCollisionRecord@CPhysical@@QAEXPAVCEntity@@@Z,matching,176,90,,,,
 543540,src/Game/Core/Physical.cpp,?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,matching,64,90,,,,
 543580,src/Game/Core/Physical.cpp,?GetHasCollidedWithAnyObject@CPhysical@@QAE_NXZ,matching,64,90,,,,
-5435c0,src/Game/Core/Physical.cpp,?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,nonmatching,720,90,,,,
+5435c0,src/Game/Core/Physical.cpp,?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,matching,720,90,,,,
 543890,src/Game/Core/Physical.cpp,?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,matching,1024,90,,,,
 543c90,src/Game/Core/Physical.cpp,?ApplySpringCollision@CPhysical@@QAE_NMAAVCVector@@0MMAAM@Z,matching,208,90,,,,
 543d60,src/Game/Core/Physical.cpp,?ApplySpringCollisionAlt@CPhysical@@QAE_NMAAVCVector@@0MM0AAM@Z,nonmatching,304,90,,,,
