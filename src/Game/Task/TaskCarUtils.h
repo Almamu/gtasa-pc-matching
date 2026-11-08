@@ -34,13 +34,11 @@ public:
     static bool IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset);
     static CVector GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor);
     static bool CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped);
-    static bool CarHasPartiallyOpenDoor(const CVehicle &vehicle, const int iDoor);
     static bool IsCarQuickJackPossible(const CVehicle &vehicle, const int iDoor, const CPed &ped);
     static bool IsCarSlowJackRequired(const CVehicle &vehicle, const int iDoor, const CPed &ped);
     static CPed *ComputeSlowJackedPed(const CVehicle &vehicle, const int iTargetDoor);
     static bool CarHasDoorToClose(const CVehicle &vehicle, const int iDoor);
     static bool IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, const int iDoorOpposite);
-    static bool IsCarDoorReady(const CVehicle &vehicle, const int iDoor);
     static bool IsVehicleStealable(const CVehicle &vehicleToSteal, const CPed &ped);
     static bool IsVehicleHealthy(const CVehicle &vehicle);
     static bool IsPedHealthy(const CPed &ped);
