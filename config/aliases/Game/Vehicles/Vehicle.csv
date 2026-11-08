@@ -3,10 +3,13 @@ name,label
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
 ??_7CVehicle@@6B@,_ZTV8CVehicle
 ??_C@_04DGNCDFJG@afro?$AA@,aAfro
+??_C@_08OEKLHOLL@gunflash?$AA@,aGunflash
 ??_C@_0BG@OOKNDHIL@overheat_car_electric?$AA@,aOverheat_car_el
 ??_C@_0N@MEEOMCKM@overheat_car?$AA@,aOverheat_car
 ??_C@_0P@IDLINIAG@ReactToVhclDam?$AA@,aReacttovhcldam
 ??_ECVehicle@@UAEPAXI@Z,_ZN8CVehicleD0Ev
+??_U@YAPAXI@Z,_Znaj
+?AddGunshell@CWeapon@@QAEXPAVCEntity@@ABVCVector@@ABVCVector2D@@M@Z,CWeapon__AddGunshell
 ?AddReplacementUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle21AddReplacementUpgradeEii
 ?AddUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle10AddUpgradeEii
 ?AddVehicleUpgrade@CVehicle@@QAEHH@Z,_ZN8CVehicle17AddVehicleUpgradeEi
@@ -18,6 +21,8 @@ name,label
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,_ZN8CVehicle27DoHeadLightReflectionSingleER7CMatrixh
 ?FindOtherUpgrade@CLinkedUpgradeList@CVehicleModelInfo@@QBEFF@Z,_ZNK17CVehicleModelInfo18CLinkedUpgradeList16FindOtherUpgradeEs
+?FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z,_ZN7CWeapon14FireInstantHitEP7CEntityP7CVectorS3_S1_S3_S3_bb
+?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,_ZN7CWeapon14FireProjectileEP7CEntityP7CVectorS1_S3_f
 ?Foggyness@CWeather@@2MA,_ZN8CWeather9FoggynessE
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
 ?GetMaximumNumberOfPassengersFromNumberOfDoors@CVehicleModelInfo@@SAHH@Z,_ZN17CVehicleModelInfo45GetMaximumNumberOfPassengersFromNumberOfDoorsEi
@@ -80,6 +85,7 @@ name,label
 ?ms_pRemapTexture@CVehicleModelInfo@@2PAURwTexture@@A,_ZN17CVehicleModelInfo16ms_pRemapTextureE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
+?s_bPlaneGunsEjectShellCasings@CVehicle@@2_NA,unk_c1cc19
 _AudioEngine,AudioEngine
 _RpAtomicClone,_Z13RpAtomicCloneP8RpAtomic
 _RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic

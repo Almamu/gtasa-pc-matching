@@ -74,6 +74,7 @@ public:
     void AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell, float fGunshellSize);
     static void DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin,
                                  CVector *pShotTarget);
+    bool FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn, float fThrowForce);
     bool FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt,
                         CVector *pTargetPosn, CVector *pAltPosn, bool bCrossHairGun, bool bCreateGunFx);
     static CEntity *PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,

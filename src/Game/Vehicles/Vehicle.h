@@ -578,6 +578,7 @@ public:
     CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
     bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo *pModelInfo);
     void CustomCarPlate_TextureDestroy();
+    static bool s_bPlaneGunsEjectShellCasings;
     bool32 AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                 bool8 bWheelInWater);
 };

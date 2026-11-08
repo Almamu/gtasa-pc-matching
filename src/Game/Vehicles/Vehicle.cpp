@@ -1,3 +1,4 @@
+#include <new>
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Heli.h"
@@ -50,6 +51,10 @@
 #include "../Effects/fx.h"
 #include "../Effects/fxUtils.h"
 #include "../Core/Camera.h"
+#include "../Renderer/pointlights.h"
+#include "../Maths/Vector2D.h"
+#include "../Weapons/Weapon.h"
+#include "../Audio/PC/GameAudioEvents.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -2471,5 +2476,198 @@ void CVehicle::AddWaterSplashParticles()
             RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
             g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
         }
+    }
+}
+
+void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex)
+{
+    CVector offset(0.0f, 0.0f, 0.0f);
+
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+    {
+        CPlane *plane = (CPlane *)this;
+        if (plane->m_GunflashFxPtrs == NULL)
+        {
+            plane->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
+            for (int i = 0; i < GetPlaneNumGuns(); i++)
+                plane->m_GunflashFxPtrs[i] = NULL;
+        }
+        if (plane->m_GunflashFxPtrs)
+        {
+            if (plane->m_GunflashFxPtrs[fxIndex] == NULL)
+                plane->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
+
+            if (plane->m_GunflashFxPtrs[fxIndex])
+            {
+                plane->m_GunflashFxPtrs[fxIndex]->SetOffsetPos(&gunOffset);
+                plane->m_GunflashFxPtrs[fxIndex]->Play();
+            }
+        }
+    }
+    else if (GetVehicleType() == VEHICLE_TYPE_HELI)
+    {
+        CHeli *heli = (CHeli *)this;
+        if (heli->m_GunflashFxPtrs == NULL)
+        {
+            heli->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
+            for (int i = 0; i < GetPlaneNumGuns(); i++)
+                heli->m_GunflashFxPtrs[i] = NULL;
+        }
+        if (heli->m_GunflashFxPtrs)
+        {
+            if (heli->m_GunflashFxPtrs[fxIndex] == NULL)
+                heli->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
+
+            if (heli->m_GunflashFxPtrs[fxIndex])
+            {
+                heli->m_GunflashFxPtrs[fxIndex]->SetOffsetPos(&gunOffset);
+                heli->m_GunflashFxPtrs[fxIndex]->Play();
+            }
+        }
+    }
+    else
+        return;
+
+    if (s_bPlaneGunsEjectShellCasings)
+        weapon->AddGunshell(this, wsFirePos, CVector2D(0.0f, 0.1f), 0.5f);
+
+    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, wsFirePos, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.5f, 0.4f,
+                           0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+}
+
+void CVehicle::FirePlaneGuns()
+{
+    if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
+    {
+        eWeaponType iWeaponType;
+        bool bDualCannons;
+        int iShakeFreq;
+
+        // each case sets all three here (the original has no defaults set before the switch)
+        switch (GetModelIndex())
+        {
+        case 425:  // Hunter
+        case 548:  // Cargobob
+            bDualCannons = false;
+            iShakeFreq = 160;
+            iWeaponType = WEAPONTYPE_MINIGUN;
+            break;
+        case 447:  // Sea Sparrow
+        case 464:  // RC Baron
+        case 487:  // Maverick
+        case 497:  // Police Maverick
+            iWeaponType = WEAPONTYPE_M4;
+            bDualCannons = false;
+            iShakeFreq = 92;
+            break;
+        case 476:  // Rustler
+            iWeaponType = WEAPONTYPE_M4;
+            bDualCannons = true;
+            iShakeFreq = 224;
+            m_GunsCycleIndex++;
+            if (m_GunsCycleIndex > 2)
+                m_GunsCycleIndex = 0;
+            break;
+        case 520:  // Hydra
+        case 576:  // Tornado
+            bDualCannons = true;
+            iShakeFreq = 128;
+            iWeaponType = WEAPONTYPE_MINIGUN;
+            break;
+        default:
+            return;
+        }
+
+        CMatrix &mat = GetMatrix();
+        CWeapon tempWeapon(iWeaponType, 5000);
+        CVector gunOffset = GetPlaneGunsPosition(m_GunsCycleIndex);
+        CVector vecFirePos = mat * gunOffset + m_vecMoveSpeed * CTimer::GetTimeStep();
+        tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, false);
+
+        if (bDualCannons)
+        {
+            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex * 2);
+
+            gunOffset = GetPlaneGunsPosition(m_GunsCycleIndex);
+            gunOffset.x = -gunOffset.x;
+
+            vecFirePos = mat * gunOffset + m_vecMoveSpeed * CTimer::GetTimeStep();
+            tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, false);
+
+            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex * 2 + 1);
+        }
+        else
+            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex);
+
+        if (GetStatus() == STATUS_PLAYER_REMOTE)
+            CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+        else if (pDriver && pDriver->IsPlayer())
+        {
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
+                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
+        }
+
+        if (iWeaponType == WEAPONTYPE_MINIGUN)
+            iWeaponType = WEAPONTYPE_M4;
+
+        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, iWeaponType, this);
+
+        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
+{
+    uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
+
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    {
+        eWeaponType iWeaponType = WEAPONTYPE_ROCKETLAUNCHER;
+        bool bDualCannons = false;
+        bool bSimultaneousFire = false;
+        int iShakeFreq = 160;
+
+        switch (GetModelIndex())
+        {
+        case 425:  // Hunter
+        case 520:  // Hydra
+        case 576:  // Tornado
+            bDualCannons = true;
+            break;
+        default:
+            return;
+        }
+
+        CWeapon tempWeapon(iWeaponType, 5000);
+        CVector vecFirePos = GetPlaneOrdnancePosition(iType);
+
+        vecFirePos = GetMatrix() * vecFirePos + MAX(0.0f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())) *
+                                                    GetMatrix().GetForward() * CTimer::GetTimeStep();
+        tempWeapon.FireProjectile(this, &vecFirePos, NULL, NULL, 0.0f);
+
+        if (bDualCannons)
+        {
+            vecFirePos = GetPlaneOrdnancePosition(iType);
+            vecFirePos.x = -vecFirePos.x;
+
+            vecFirePos = GetMatrix() * vecFirePos + MAX(0.0f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())) *
+                                                        GetMatrix().GetForward() * CTimer::GetTimeStep();
+            tempWeapon.FireProjectile(this, &vecFirePos, NULL, NULL, 0.0f);
+        }
+
+        if (pDriver && pDriver->IsPlayer())
+        {
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
+                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
+        }
+
+        if (iType == ORDNANCE_TYPE_PRIMARY)
+            m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
+        else
+            m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
     }
 }
