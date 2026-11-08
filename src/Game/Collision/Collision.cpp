@@ -1997,9 +1997,12 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
     return CMaths::Sqrt(fDistSqr);
 }
 #ifdef NONMATCHING
-// Android's, untouched: the original's frame is 12 bytes smaller (0x138 against 0x144) and the function 0x4c bytes
-// longer, so a CVector local is shared or missing here and something is written out differently; not looked into
-// further
+// Android's, without its default case (the original's switch goes straight to the test after it when no case is
+// taken). The original's frame is 12 bytes smaller (0x138 against 0x144) and the function 0x5a bytes longer: it gives
+// each (centre - vertex) temporary of the edge and corner cases a slot of its own, so its calls to the out-of-line
+// operator- and Magnitude don't tail-merge as these do, and it reuses the first edge test's cross term, fDistanceToPlane
+// squared and vec2 - vec1 from the start. It also sums the axis's magnitude x, z, y and the dot products with it the
+// same way, where this sums z, y, x
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,
                                        CColPoint &colPoint, float &fDistanceSqr)
@@ -2152,9 +2155,6 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             vecFinalPoint = vec1;
             fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
         }
-        break;
-    default:
-        fFinalDistance = fDistanceSqr;
         break;
     }
 
