@@ -18,6 +18,16 @@ public:
     ~CCamPathSplines() {}
 };
 
+enum CarZoomLevel
+{
+    ZOOM_ZERO,
+    ZOOM_ONE,
+    ZOOM_TWO,
+    ZOOM_THREE,
+    ZOOM_FOUR,
+    ZOOM_FIVE,
+};
+
 // SetZoomValueCamStringScript's ZoomVal: the DWARF's anonymous enum (camera.h:48)
 enum
 {
@@ -92,6 +102,7 @@ class CCam
 {
 public:
     bool Using3rdPersonMouseCam();
+    void DoCamBump(float fBumpHorz, float fBumpVert);
     bool GetWeaponFirstPersonOn();
     // the camera modes (an anonymous enum in the DWARF, Camera.h:101)
     enum
@@ -362,7 +373,8 @@ public:
     uint8 _pad3e[0x43 - 0x3e];  // 0x3e: not declared yet
     bool m_bCooperativeCamMode;  // 0x43
     bool m_bAllowShootingWith2PlayersInCar;  // 0x44
-    uint8 _pad45[0x4e - 0x45];  // 0x45: not declared yet
+    bool m_bDisableFirstPersonInCar;  // 0x45
+    uint8 _pad46[0x4e - 0x46];  // 0x46: not declared yet
     bool m_bGarageFixedCamPositionSet;  // 0x4e
     uint8 _pad4f[0x50 - 0x4f];  // 0x4f: not declared yet
     bool m_bScriptParametersSetForInterPol;  // 0x50
@@ -383,7 +395,9 @@ public:
     uint8 _pad94[0xa0 - 0x94];  // 0x94: not declared yet
     int m_motionBlur;  // 0xa0
     int m_imotionBlurAddAlpha;  // 0xa4
-    uint8 _pada8[0xd8 - 0xa8];  // 0xa8: not declared yet
+    uint8 _pada8[0xb4 - 0xa8];  // 0xa8: not declared yet
+    int32 m_nCarZoom;  // 0xb4
+    uint8 _padb8[0xd8 - 0xb8];  // 0xb8: not declared yet
     float m_fPedZoomValueScript;  // 0xd8
     float CamFrontXNorm;  // 0xdc
     float CamFrontYNorm;  // 0xe0
@@ -490,6 +504,7 @@ public:
     bool m_bPersistCamLookAt;  // 0xcef
     bool m_bForceCinemaCam;  // 0xcf0
     bool GetLookingLRBFirstPerson();
+    bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
     // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
     const CMatrix &GetViewMatrix() const { return m_viewMatrix; }

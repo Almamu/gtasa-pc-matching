@@ -107,6 +107,27 @@ public:
     UInt8 NumDriveWheelsOnGround;  // 0x46
     UInt8 NumDriveWheelsOnGroundLastFrame;  // 0x47
     tWheelState *pWheelState;  // 0x48
+    cVehicleParams()
+    {
+        nSpecificVehicleType = -1;
+        nBaseVehicleType = -1;
+        bDistanceCalculated = FALSE;
+        fDistSqr = 0.0f;
+        pVehicle = NULL;
+        pTransmission = NULL;
+        nModelIndexMinusOffset = 0;
+        fSpeed = 0.0f;
+        ThisAccel = 0;
+        ThisBrake = 0;
+        fAbsSpeed = 0.0f;
+        fSpeedRatio = 0.0f;
+        p_fGasPedalAudioRevs = NULL;
+        fPrevSpeed = 0.0f;
+        RealGear = 0;
+        bHandbrakeOn = FALSE;
+        fRealRevsRatio = 0.0f;
+        fWheelSpin = 0.0f;
+    }
 };
 
 // 0x24c bytes: what's between CPhysical and pHandling in CVehicle
