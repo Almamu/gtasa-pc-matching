@@ -19,8 +19,11 @@ name,label
 ?Add@CPhysical@@UAEXXZ,_ZN9CPhysical3AddEv
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z,_ZN21CAEVehicleAudioEntity13AddAudioEventEif
+?AddDamagedVehicleParticles@CVehicle@@QAEXXZ,_ZN8CVehicle26AddDamagedVehicleParticlesEv
+?AddExhaustParticles@CVehicle@@QAEXXZ,_ZN8CVehicle19AddExhaustParticlesEv
 ?AddExplosion@CExplosion@@SA_NPAVCEntity@@0W4eExplosionType@@VCVector@@IEME@Z,_ZN10CExplosion12AddExplosionEP7CEntityS1_14eExplosionType7CVectorjhfh
 ?AddMovingCollisionSpeed@CVehicle@@UAE?AVCVector@@AAV2@@Z,_ZN8CVehicle23AddMovingCollisionSpeedER7CVector
+?AddSingleWheelParticles@CVehicle@@QAEIW4tWheelState@@IMMPAVCColPoint@@PAVCVector@@MHIPA_NI@Z,_ZN8CVehicle23AddSingleWheelParticlesE11tWheelStatejffP9CColPointP7CVectorfijPbj
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyMoveSpeed@CPhysical@@QAEXXZ,sub_542dd0
 ?ApplyTurnSpeed@CPhysical@@QAEXXZ,sub_542e20
@@ -40,6 +43,7 @@ name,label
 ?DoBurstAndSoftGroundRatios@CBike@@UAEXXZ,_ZN5CBike26DoBurstAndSoftGroundRatiosEv
 ?DoDriveByShootings@CVehicle@@QAEXXZ,_ZN8CVehicle18DoDriveByShootingsEv
 ?DoHeadLightBeam@CVehicle@@QAEXHAAVCMatrix@@E@Z,_ZN8CVehicle15DoHeadLightBeamEiR7CMatrixh
+?DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z,_ZN8CVehicle15DoVehicleLightsER7CMatrixj
 ?FindWheelWidth@CBike@@UAEM_N@Z,_ZN5CBike14FindWheelWidthEb
 ?Fix@CBike@@UAEXXZ,_ZN5CBike3FixEv
 ?FlagToDestroyWhenNextProcessed@CVehicle@@UAEXXZ,_ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
@@ -77,6 +81,7 @@ name,label
 ?PlayCarHorn@CBike@@UAEXXZ,_ZN5CBike11PlayCarHornEv
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PreRender@CBike@@UAEXXZ,_ZN5CBike9PreRenderEv
+?PreRender@CVehicle@@UAEXXZ,_ZN8CVehicle9PreRenderEv
 ?ProcessAI@CBike@@UAE_NAAI@Z,_ZN5CBike9ProcessAIERj
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
@@ -125,6 +130,7 @@ name,label
 ?fBikeBurstFallSpeedPlayer@@3MA,unk_8d3234
 ?fBikeBurstForceMult@@3MA,max
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
@@ -165,6 +171,7 @@ __local_src_Game_Vehicles_Bike__DIRTBIKE_FRONT_MULT,unk_8712c4
 __local_src_Game_Vehicles_Bike__FALLTHRESHOLD,unk_8712a0
 __local_src_Game_Vehicles_Bike__FALLTHRESHOLD_EASY,unk_8712a4
 __local_src_Game_Vehicles_Bike__GAME_AIR_RESISTANCE_MASS,unk_871280
+__local_src_Game_Vehicles_Bike__GAME_VELOCITY_CONST,unk_c1c81c
 __local_src_Game_Vehicles_Bike__PED_BIKE_BRAKELEANFWD,unk_87133c
 __local_src_Game_Vehicles_Bike__PED_BIKE_FOOTDOWN_SPEED,unk_871334
 __local_src_Game_Vehicles_Bike__PED_BIKE_FWDBLENDOUTSTART,unk_871358
@@ -187,6 +194,7 @@ __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@3a800000,unk_85c6d4
 __real@3b808081,unk_859a3c
 __real@3c000000,unk_858b88
 __real@3c03126f,gravity
@@ -195,6 +203,7 @@ __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3cf5c28f,unk_858b10
 __real@3d4ccccd,g_blendDistInv_
+__real@3d8f5c29,unk_858ca8
 __real@3da3d70a,unk_859018
 __real@3daaaaab,unk_85f0fc
 __real@3dcccccd,unk_858b1c
@@ -215,6 +224,7 @@ __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34
 __real@3f4ccccd,unk_858c98
 __real@3f59999a,unk_862e1c
+__real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@3f866666,unk_87124c
 __real@3fc00000,unk_858ce8
@@ -224,8 +234,10 @@ __real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@41a00000,g_blendDist_
 __real@41c80000,unk_858fe8
+__real@41cc0000,unk_8714ac
 __real@42200000,unk_858a10
 __real@42c80000,unk_858628
+__real@43020000,unk_871250
 __real@43160000,fTrainPlaneLODDistance
 __real@437a0000,unk_859f80
 __real@44480000,fAircraftMaxHeight

@@ -487,6 +487,8 @@ public:
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
     void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
+    void AddExhaustParticles();
+    void AddDamagedVehicleParticles();
     bool IsAlarmActivated() const
     {
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;

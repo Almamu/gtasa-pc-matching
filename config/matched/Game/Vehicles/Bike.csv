@@ -51,6 +51,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b8ec0,src/Game/Vehicles/Bike.cpp,?VehicleDamage@CBike@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,912,90,,,,
 6bc930,src/Game/Vehicles/Bike.cpp,?ProcessAI@CBike@@UAE_NAAI@Z,matching,1680,90,,,,
 6bcfc0,src/Game/Vehicles/Bike.cpp,?Teleport@CBike@@UAEXVCVector@@E@Z,matching,208,90,,,,
+6bd090,src/Game/Vehicles/Bike.cpp,?PreRender@CBike@@UAEXXZ,matching,3472,90,848300,48,cc,848300
 6bde20,src/Game/Vehicles/Bike.cpp,?Render@CBike@@UAEXXZ,matching,128,90,,,,
 6bdea0,src/Game/Vehicles/Bike.cpp,?ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z,matching,1136,90,848330,32,90,848330
 6be310,src/Game/Vehicles/Bike.cpp,?ProcessControlInputs@CBike@@UAEXE@Z,nonmatching,1792,90,,,,

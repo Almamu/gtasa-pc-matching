@@ -23,9 +23,11 @@
 #include "../Core/Stats.h"
 #include "../Core/player.h"
 #include "../Core/SurfaceTable.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
+#include "../Maths/Quaternion.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -35,7 +37,10 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/Coronas.h"
 #include "../Renderer/HierarchyIds.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../Task/TaskTypes.h"
@@ -920,6 +925,276 @@ void CBike::ResetSuspension()
     {
         m_aWheelRatios[i] = 1.0f;
         m_aWheelCounts[i] = 0.0f;
+    }
+}
+
+// handlingMgr.h's velocity constant, which Android has as a literal: here the file's own copy (unk_c1c81c), worked out
+// at startup by its static initializer (sub_853620, in Game/Static initializers) as 0.277778f / 50.0f, from a read-only
+// 50.0f of the file's own (unk_87127c)
+// FAKEMATCH (#608): defined with no initializer and not const, as handlingMgr.cpp's are
+static float GAME_VELOCITY_CONST;
+
+// Android's, with CBmx::PreRender's forms, but for the siren's tests in another order, the exhaust test's dot product
+// and the status test written out as CBmx's is
+void CBike::PreRender()
+{
+    CVehicle::PreRender();
+
+    CColModel &colModel = GetColModel();
+    CCollisionData *pColData = colModel.GetCollisionData();
+
+    if (m_nVehicleFlags.bVehicleColProcessed)
+    {
+        DoBurstAndSoftGroundRatios();
+
+        float ratio = 1.0f - m_fSuspensionLength[0] / m_fLineLength[0];
+        ratio = (MIN(m_aWheelRatios[1], m_aWheelRatios[0]) - ratio) / (1.0f - ratio);
+
+        float fHeight = pColData->m_pLineArray[0].m_vecStart.z;
+        if (ratio > 0.0f)
+            fHeight -= m_fSuspensionLength[0] * ratio;
+
+        m_aWheelSuspensionHeights[0] += (fHeight - m_aWheelSuspensionHeights[0]) * 0.75f;
+
+        ratio = 1.0f - m_fSuspensionLength[2] / m_fLineLength[2];
+        ratio = (MIN(m_aWheelRatios[3], m_aWheelRatios[2]) - ratio) / (1.0f - ratio);
+
+        fHeight = pColData->m_pLineArray[2].m_vecStart.z;
+        if (ratio > 0.0f)
+            fHeight -= m_fSuspensionLength[2] * ratio;
+
+        m_aWheelSuspensionHeights[1] += (fHeight - m_aWheelSuspensionHeights[1]) * 0.75f;
+    }
+
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER ||
+        GetStatus() == STATUS_SIMPLE)
+    {
+        // the other way round from Android's: set when the rear wheel skids, and flag 4 goes on when it isn't
+        bool8 bDoFrontSkidSmoke = false;
+        if (m_aWheelState[1] == WS_SKIDDING)
+            bDoFrontSkidSmoke = true;
+
+        float fTempSpeed = m_vecMoveSpeed.Magnitude();
+        float fOutsideVector;
+        uint32 nWheelParticleFlags;
+        int32 nExtendToLine = -1, nUseWheelLine;
+        CVector vecWheelColPoint;
+
+        for (int32 i = 0; i < 2; i++)
+        {
+            if (i == 0)
+            {
+                nUseWheelLine = 0;
+                if (m_aRatioHistory[0] >= BILLS_EXTENSION_LIMIT && m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT)
+                    nUseWheelLine = 1;
+            }
+            else
+            {
+                nUseWheelLine = 3;
+                if (m_aRatioHistory[3] >= BILLS_EXTENSION_LIMIT && m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT)
+                    nUseWheelLine = 2;
+            }
+
+            nWheelParticleFlags = 0;
+            if (i == 0 && !bDoFrontSkidSmoke)
+                nWheelParticleFlags |= 4;
+
+            float fTyreTouchSide = GetColModel().GetBoundBoxMin().z * 0.8f * CMaths::Sin(RideAnimData.m_fLeanAngle);
+            CVector vecRearWheelColPoint = m_aWheelColPoints[nUseWheelLine].GetPosition();
+            vecRearWheelColPoint += fTyreTouchSide * GetMatrix().GetRight();
+
+            if (bWheelBloody[i])
+                nWheelParticleFlags += 1;
+
+            if (bMoreSkidMarks[i])
+                nWheelParticleFlags += 2;
+
+            fOutsideVector = RideAnimData.m_fLeanAngle > 0.0f ? -1.0f : 1.0f;
+
+            AddSingleWheelParticles(m_aWheelState[i], m_nWheelStatus[i], m_aRatioHistory[nUseWheelLine], fTempSpeed,
+                                    &m_aWheelColPoints[nUseWheelLine], &vecRearWheelColPoint, fOutsideVector, i,
+                                    aWheelSkidmarkType[i], &bWheelBloody[i], nWheelParticleFlags);
+        }
+    }
+
+    m_bLeanMatrix = false;
+    CalculateLeanMatrix();
+
+    const float SPEED_LIMIT_NO_EXHAUSTS = 130.0f;
+    const float fAutomobileSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed) / GAME_VELOCITY_CONST;
+    if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & MF_NO_EXHAUST) &&
+        fAutomobileSpeed < SPEED_LIMIT_NO_EXHAUSTS && !m_nVehicleFlags.bIsDrowning)
+        AddExhaustParticles();
+
+    AddDamagedVehicleParticles();
+
+    if (GetModelIndex() == 523 && m_nVehicleFlags.bSirenOrAlarm && m_nVehicleFlags.bEngineOn &&
+        !m_nPhysicalFlags.bRenderScorched)
+    {
+        CVector SirenCoorsL(0.28f, 0.6f, 0.3f);
+        CVector SirenCoorsR(-0.28f, 0.6f, 0.3f);
+
+        UInt32 TimeVal;
+        UInt8 Red, Blue;
+
+        TimeVal = CTimer::GetTimeInMilliseconds() & 511;
+
+        if (TimeVal < 256)
+        {
+            Red = (UInt8)TimeVal;
+            Blue = 255 - Red;
+            CCoronas::RegisterCorona((UInt32)this + 21, this, CTimeCycle::GetSpriteBrightness() * 255.0f, 0, 0, 255,
+                                     SirenCoorsR, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
+                                     CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
+                                     1.5f, false, 30.0f, false, true);
+        }
+        else
+        {
+            Red = 512 - TimeVal;
+            Blue = 255 - Red;
+            CCoronas::RegisterCorona((UInt32)this + 22, this, 0, 0, CTimeCycle::GetSpriteBrightness() * 255.0f, 255,
+                                     SirenCoorsL, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
+                                     CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
+                                     1.5f, false, 30.0f, false, true);
+        }
+
+        // the forward vector first: the original adds it to the position's y and z, and the position to its x
+        CPointLights::AddLight(0, GetMatrix().GetForward() + GetPosition() + GetMatrix().GetUp() * 0.5f,
+                               CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 1024.0f, 0.0f, Blue / 1024.0f, 0, true, NULL);
+    }
+
+    DoVehicleLights(m_LeanMatrix, 4);
+
+    CShadows::StoreShadowForVehicle(this, VEHICLE_SHADOW_BIKE);
+
+    CMatrix matrix;
+    CVector posn;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+
+    CVector vecWheelSpeed;
+    CVector vecWheelOffset;
+    float fSin = CMaths::Sin(m_fSteerAngle);
+    float fCos = CMaths::Cos(m_fSteerAngle);
+    CVector vecFrontForward = Multiply3x3(GetMatrix(), CVector(-fSin, fCos, 0.0f));
+    CVector vecRearForward = GetMatrix().GetForward();
+
+    if (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f)
+    {
+        vecWheelOffset.x = 0.0f;
+        vecWheelOffset.y = (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) * 0.5f;
+        vecWheelOffset.z = pColData->m_pLineArray[0].m_vecStart.z -
+                           MIN(m_aRatioHistory[0], m_aRatioHistory[1]) * m_fSuspensionLength[0] -
+                           pModelInfo->m_wheelScale * 0.5f;
+        vecWheelSpeed = GetSpeed(vecWheelOffset);
+
+        m_aWheelAngularVelocity[0] =
+            ProcessWheelRotation(WS_ROLLING, vecFrontForward, vecWheelSpeed, pModelInfo->m_wheelScale * 0.5f);
+        m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep();
+    }
+
+    if (m_aWheelCounts[2] > 0.0f || m_aWheelCounts[3] > 0.0f)
+    {
+        vecWheelOffset.x = 0.0f;
+        vecWheelOffset.y = (pColData->m_pLineArray[2].m_vecStart.y + pColData->m_pLineArray[3].m_vecStart.y) * 0.5f;
+        vecWheelOffset.z = pColData->m_pLineArray[2].m_vecStart.z -
+                           MIN(m_aRatioHistory[2], m_aRatioHistory[3]) * m_fSuspensionLength[2] -
+                           pModelInfo->m_wheelScale * 0.5f;
+        vecWheelSpeed = GetSpeed(vecWheelOffset);
+
+        m_aWheelAngularVelocity[1] =
+            ProcessWheelRotation(m_aWheelState[1], vecRearForward, vecWheelSpeed, pModelInfo->m_wheelScaleRear * 0.5f);
+        m_aWheelPitchAngles[1] += m_aWheelAngularVelocity[1] * CTimer::GetTimeStep();
+    }
+
+    if (m_aBikeNodes[BIKE_FORKS])
+    {
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_FORKS]), false);
+        posn = matrix.GetTranslate();
+
+        CMatrix tempMat;
+        RwMatrix tempRwMat;
+        tempMat.m_pRwMat = &tempRwMat;
+        tempMat.SetUnity();
+        tempMat.UpdateRW();
+
+        CQuaternion tempQuat;
+        CVector vecRotAxis(0.0f, CMaths::Sin(pModelInfo->GetSteerAngle() * PI / 180.0f),
+                           -CMaths::Cos(pModelInfo->GetSteerAngle() * PI / 180.0f));
+
+        vecRotAxis.Normalise();
+
+        tempQuat.Set(&vecRotAxis, -RideAnimData.m_fBarSteerAngle);
+        tempQuat.Get(tempMat.m_pRwMat);
+        tempMat.Update();
+
+        matrix.SetUnity();
+        matrix *= tempMat;
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+
+        if (m_aBikeNodes[BIKE_HANDLEBARS])
+        {
+            matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_HANDLEBARS]), false);
+            posn = matrix.GetTranslate();
+            if (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)
+            {
+                matrix.SetUnity();
+                matrix *= tempMat;
+                matrix.Translate(posn);
+            }
+            else
+                matrix.SetTranslate(posn);
+            matrix.UpdateRW();
+        }
+    }
+
+    if (m_aBikeNodes[BIKE_SWINGARM])
+    {
+        float fRotateAng = CMaths::ASin((m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1]) / m_fSwingArmLength) * -1.0f;
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_SWINGARM]), false);
+        posn = matrix.GetTranslate();
+        matrix.SetRotate(fRotateAng, 0.0f, 0.0f);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+
+    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_WHEEL_F]), false);
+    posn = matrix.GetTranslate();
+    posn.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
+    posn.y = (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) * 0.5f - m_fForkYOffset -
+             (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
+
+    if (m_nWheelStatus[0] == DT_WHEEL_BURST)
+        matrix.SetRotate(m_aWheelPitchAngles[0], 0.0f, CMaths::Sin(m_aWheelPitchAngles[0]) * 0.05f);
+    else
+        matrix.SetRotateX(m_aWheelPitchAngles[0]);
+    matrix.Translate(posn);
+    matrix.UpdateRW();
+
+    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_MUDGUARD_F]), false);
+    matrix.GetTranslate().x = posn.x;
+    matrix.GetTranslate().y = posn.y;
+    matrix.GetTranslate().z = posn.z;
+    matrix.UpdateRW();
+
+    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_WHEEL_R]), false);
+    posn = matrix.GetTranslate();
+    if (m_nWheelStatus[1] == DT_WHEEL_BURST)
+        matrix.SetRotate(m_aWheelPitchAngles[1], 0.0f, CMaths::Sin(m_aWheelPitchAngles[1]) * 0.07f);
+    else
+        matrix.SetRotateX(m_aWheelPitchAngles[1]);
+    matrix.Translate(posn);
+    matrix.UpdateRW();
+
+    if (m_aBikeNodes[BIKE_CHASSIS])
+    {
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_CHASSIS]), false);
+        posn = matrix.GetTranslate();
+        posn.z = colModel.GetBoundBoxMin().z * 0.9f * (1.0f - CMaths::Cos(RideAnimData.m_fLeanAngle));
+        matrix.SetRotateX(CMaths::Abs(RideAnimData.m_fLeanAngle) * BIKE_LEAN_TO_PITCH_SCALE);
+        matrix.RotateY(RideAnimData.m_fLeanAngle);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
     }
 }
 
