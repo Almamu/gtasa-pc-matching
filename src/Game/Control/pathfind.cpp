@@ -2177,6 +2177,237 @@ CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, flo
 
 Int16 DummyResult2;
 
+// static in Android, with CNodeAddress's constructor run over it (84a040): declared only, as a static array written at
+// several offsets fails the data check, so the asm's copy at 972cd0 is the one linked
+extern CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
+
+// Android's, but for the hash table's clearing loop, the neighbour's address, link and distance read straight from the
+// arrays each time (Android's iRegionIndex, pNodeAddress and iNeighbourIndex locals swap ebp and edi), the link through
+// Android's otherwise unused CandidateLink (read once), and a plain truth test of bDontGoAgainstTraffic, not `== true`
+void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors,
+                             CNodeAddress *pNodeList, Int16 *pNumNodesGiven, Int32 NumNodesRequested, float *pDistance,
+                             float CutoffDistForNodeSearch, CNodeAddress *pGivenTargetNode, float MaxSearchDistance,
+                             bool bDontGoAgainstTraffic, CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat)
+{
+    Int32 NumNodesToBeCleared;
+    Int32 CandidateDist, Node;
+    // CurrentRoughDist first (the DWARF lists it first): the loop's phis, and arm64's zeroing order, follow
+    Int32 CurrentRoughDist, CurrentHashValue, C;
+    Int32 Neighbours, LanesGoingOurWay;
+    Int32 dbgNodesProcessed;
+    bool bStartNodeFound, bDontConsiderThisNeighbour;
+    CPathNode *pCurrNode, *pCandidateNode, *pNeighbourNode, *pBacktrackNode;
+    CNodeAddress TargetNode, CandidateNode, NeighbourNode;
+    CLinkAddress CandidateLink;
+    CCarPathLink *pCandidateLink;
+
+    NodesOnListDuringPathfinding = 0;
+    dbgNodesProcessed = 0;
+    NumNodesToBeCleared = 0;
+
+    if (!pGivenTargetNode || pGivenTargetNode->IsEmpty() || !IsRegionLoaded(*pGivenTargetNode))
+    {
+        TargetNode =
+            FindNodeClosestToCoors(TargetCoors, GraphType, CutoffDistForNodeSearch, false, false, false, bBoat, false);
+    }
+    else
+    {
+        TargetNode = *pGivenTargetNode;
+    }
+
+    if (TargetNode.IsEmpty())
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 100000.0f;
+        return;
+    }
+
+    if (StartNode.IsEmpty() || !IsRegionLoaded(StartNode))
+    {
+        StartNode =
+            FindNodeClosestToCoors(StartCoors, GraphType, CutoffDistForNodeSearch, false, false, false, bBoat, false);
+    }
+
+    if (StartNode.IsEmpty())
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 100000.0f;
+        return;
+    }
+
+    if (StartNode == TargetNode)
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 0.0f;
+        return;
+    }
+
+    CPathNode *pTargetNode = FindNodePointer(TargetNode);
+    CPathNode *pStartNode = FindNodePointer(StartNode);
+
+    if (pTargetNode->Group != pStartNode->Group)
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 100000.0f;
+        return;
+    }
+
+    // a loop, where Android has memset (C is otherwise unused there): it compiles to the same `rep stosd`, and only with
+    // it is the AddNodeToList below inlined, as the original has it
+    for (C = 0; C < PF_HASH_TABLE_SIZE; C++)
+        apHashTable[C] = NULL;
+
+    AddNodeToList(pTargetNode, 0);
+    aNodesToBeCleared[0] = pTargetNode->Address;
+    NumNodesToBeCleared = 1;
+
+    CurrentHashValue = 0;
+    CurrentRoughDist = 0;
+
+    UInt16 dbgNumberOfLoops = 0;
+
+    bStartNodeFound = false;
+
+    while (!bStartNodeFound)
+    {
+        pCurrNode = apHashTable[CurrentHashValue];
+
+        while (pCurrNode)
+        {
+            if (pCurrNode == pStartNode)
+            {
+                bStartNodeFound = true;
+            }
+
+            for (Neighbours = 0; Neighbours < pCurrNode->NumberAdjNodes; Neighbours++)
+            {
+                CandidateNode =
+                    pAdjacentNodes[pCurrNode->Address.GetRegion()][pCurrNode->IndexAdjacentNodes + Neighbours];
+
+                if (IsRegionLoaded(CandidateNode))
+                {
+                    pCandidateNode = FindNodePointer(CandidateNode);
+
+                    bDontConsiderThisNeighbour = false;
+
+                    if (bDontGoAgainstTraffic)
+                    {
+                        CandidateLink =
+                            pAdjacentLinks[pCurrNode->Address.GetRegion()][pCurrNode->IndexAdjacentNodes + Neighbours];
+
+                        if (IsRegionLoaded(CandidateLink))
+                        {
+                            pCandidateLink = FindLinkPointer(CandidateLink);
+
+                            if (pCandidateLink->Node1 == CandidateNode)
+                            {
+                                LanesGoingOurWay = pCandidateLink->LanesFro;
+                            }
+                            else
+                            {
+                                LanesGoingOurWay = pCandidateLink->LanesTo;
+                            }
+
+                            if (LanesGoingOurWay == 0)
+                                bDontConsiderThisNeighbour = true;
+                        }
+                    }
+
+                    if (NodeToAvoid == CandidateNode)
+                        bDontConsiderThisNeighbour = true;
+
+                    if (pCandidateNode->WaterNode != pCurrNode->WaterNode && !bAmphibiousVehicle)
+                        bDontConsiderThisNeighbour = true;
+
+                    if (!bDontConsiderThisNeighbour)
+                    {
+                        CandidateDist = pCurrNode->DistanceToTarget +
+                                        pAdjacentNodesDist[pCurrNode->Address.GetRegion()]
+                                                          [pCurrNode->IndexAdjacentNodes + Neighbours];
+
+                        if (CandidateDist < pCandidateNode->DistanceToTarget)
+                        {
+                            if (pCandidateNode->DistanceToTarget != PF_DISTANCE_UNREACHED)
+                            {
+                                RemoveNodeFromList(pCandidateNode);
+                            }
+
+                            if (pCandidateNode->DistanceToTarget == PF_DISTANCE_UNREACHED &&
+                                NumNodesToBeCleared < PF_MAXNUMNODES_INSEARCH)
+                            {
+                                aNodesToBeCleared[NumNodesToBeCleared++] = pCandidateNode->Address;
+                            }
+
+                            AddNodeToList(pCandidateNode, CandidateDist);
+                        }
+                    }
+                }
+            }
+
+            RemoveNodeFromList(pCurrNode);
+            pCurrNode = pCurrNode->GetNext();
+        }
+
+        CurrentRoughDist++;
+        CurrentHashValue = CurrentRoughDist & (PF_HASH_TABLE_SIZE - 1);
+
+        if (NodesOnListDuringPathfinding == 0 || CurrentRoughDist > MaxSearchDistance ||
+            NumNodesToBeCleared >= PF_MAXNUMNODES_INSEARCH - 50)
+        {
+            *pNumNodesGiven = 0;
+
+            for (Node = 0; Node < NumNodesToBeCleared; Node++)
+            {
+                FindNodePointer(aNodesToBeCleared[Node])->DistanceToTarget = PF_DISTANCE_UNREACHED;
+            }
+            return;
+        }
+    }
+
+    pNumNodesGiven[0] = 0;
+    if (pDistance)
+        *pDistance = pStartNode->DistanceToTarget;
+
+    if (pNodeList)
+    {
+        pNodeList[(pNumNodesGiven[0])++] = pStartNode->Address;
+    }
+
+    pBacktrackNode = pStartNode;
+    while ((pNumNodesGiven[0] < NumNodesRequested) && (pBacktrackNode != pTargetNode))
+    {
+        for (Neighbours = 0; Neighbours < pBacktrackNode->NumberAdjNodes; Neighbours++)
+        {
+            NeighbourNode =
+                pAdjacentNodes[pBacktrackNode->Address.GetRegion()][pBacktrackNode->IndexAdjacentNodes + Neighbours];
+
+            if (IsRegionLoaded(NeighbourNode))
+            {
+                pNeighbourNode = FindNodePointer(NeighbourNode);
+
+                if (pBacktrackNode->DistanceToTarget -
+                        pAdjacentNodesDist[pBacktrackNode->Address.GetRegion()]
+                                          [pBacktrackNode->IndexAdjacentNodes + Neighbours] ==
+                    pNeighbourNode->DistanceToTarget)
+                {
+                    pBacktrackNode = pNeighbourNode;
+                    pNodeList[(pNumNodesGiven[0])++] = pBacktrackNode->Address;
+                    Neighbours = 29030;  // ends the loop: on to the next step
+                }
+            }
+        }
+    }
+
+    for (Node = 0; Node < NumNodesToBeCleared; Node++)
+    {
+        FindNodePointer(aNodesToBeCleared[Node])->DistanceToTarget = PF_DISTANCE_UNREACHED;
+    }
+}
+
 bool CPathFind::TestCoorsCloseness(CVector Coors, UInt8 GraphType, CVector PlayerCoors)
 {
     float Distance;
