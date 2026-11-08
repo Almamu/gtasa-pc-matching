@@ -3690,10 +3690,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
     return p;
 }
 
-#ifdef NONMATCHING
-// The anim name test: the original keeps the inlined strcmp's int (sbb eax, eax / sbb eax, -1) and tests it, where cl
-// folds IsEmpty's compare into the flags of repe cmpsb (25 bytes short). `== 0`, `!strcmp` and a bool8 IsEmpty all
-// fold the same way.
+// the strcmp written out with the constant first, as the task type tests are: IsEmpty()'s `== 0` and `!strcmp`
+// fold the compare into repe cmpsb's flags, where the original keeps strcmp's int (sbb eax, eax / sbb eax, -1)
 CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 {
     if (CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE == m_pSubTask->GetTaskType())
@@ -3706,7 +3704,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
         return CreateSubTask(CTaskTypes::TASK_FINISHED);
     }
     else if (CTaskTypes::TASK_SIMPLE_NAMED_ANIM == m_pSubTask->GetTaskType() ||
-             m_pRoute->GetAnim(m_iProgress).IsEmpty())
+             0 == strcmp(m_pRoute->GetAnim(m_iProgress).GetName(), ""))
     {
         m_iProgress++;
         const int iSubTaskType = GetSubTaskType();
@@ -3718,7 +3716,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
         return CreateSubTask(iSubTaskType);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
