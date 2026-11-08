@@ -129,6 +129,7 @@ name,label
 ?SetCoordsOfScriptCar@CCarCtrl@@SAXPAVCVehicle@@MMMEE@Z,_ZN8CCarCtrl20SetCoordsOfScriptCarEP8CVehiclefffhh
 ?SetDefaultTaskAllocatorType@CPedGroupIntelligence@@QAEXH@Z,_ZN21CPedGroupIntelligence27SetDefaultTaskAllocatorTypeEi
 ?SetGroupDecisionMakerType@CPedGroupIntelligence@@QAEXH@Z,_ZN21CPedGroupIntelligence25SetGroupDecisionMakerTypeEi
+?SetMission@CAutoPilot@@QAEXC@Z,dummy_463490
 ?SetPosition@CPlaceable@@QAEXMMM@Z,CPlaceable__SetPosition
 ?SetScriptCommandTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@@Z,sub_5f8560
 ?SetTask@CScriptedBrainTaskStore@@SAPAVCTask@@PAVCPed@@PAV2@@Z,_ZN23CScriptedBrainTaskStore7SetTaskEP4CPedP5CTask
@@ -217,12 +218,15 @@ name,label
 _AudioEngine,AudioEngine
 __local_src_Game_Control_script__processCommandFuncs,_opcodeHandlerTable
 __real@00000000,fZero
+__real@37800000,unk_859d5c
 __real@3a83126f,unk_858cdc
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3e99999a,unk_858c24
 __real@3f000000,unk_858b8c
+__real@3f800000,fOne
 __real@40800000,unk_858b90
+__real@42700000,unk_858b34
 __real@447a0000,unk_858c4c
 __real@c2c80000,unk_859014
 _gAllowScriptedFixedCameraCollision,gAllowScriptedFixedCameraCollision
