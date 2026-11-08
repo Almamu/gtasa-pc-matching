@@ -1865,6 +1865,227 @@ static const float DEFAULT_COLLISION_MOVERATE = 10.0f;
 static const float FORKLIFT_COLLISION_MOVERATE = -10.0f;
 static const float FORKLIFT_COLLISION_RETURNRATE = -20.0f;
 
+#ifdef NONMATCHING
+/* PC's, written from the asm (6a1460): Android caches the pad's up and down in fCarGunUpDown, and PC asks the pad each
+   time; PC also returns as soon as nothing moves, and its 524 and 544 code comes last. 0xa3f bytes against the
+   original's 0xa70, 90% the same instructions if registers and offsets are left out: the original keeps pPad in a stack
+   slot as well as in esi (cl keeps it in ebx, which moves every slot), tests fScriptControl < 0.0f with test ah, 1 / je,
+   and adds the pad's move with a jns where cl subtracts */
+bool CAutomobile::UpdateMovingCollision(float fScriptControl)
+{
+    CPad *pPad = NULL;
+
+    if (GetModelIndex() == 443 || GetModelIndex() == 486 || GetModelIndex() == 406 || GetModelIndex() == 524 ||
+        GetModelIndex() == 592 || GetModelIndex() == 530)
+    {
+        m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+    }
+
+    if (GetStatus() != STATUS_PLAYER)
+    {
+        if (VehicleCreatedBy != MISSION_VEHICLE || fScriptControl < 0.0f)
+            return false;
+
+        if (GetModelIndex() != 443 && GetModelIndex() != 486 && GetModelIndex() != 406 && GetModelIndex() != 524 &&
+            GetModelIndex() != 592 && GetModelIndex() != 544 && GetModelIndex() != 530)
+            return false;
+    }
+    else
+    {
+        if (pDriver == NULL || !pDriver->IsPlayer() || CGameLogic::GameState != CGameLogic::GAMESTATE_PLAYING)
+            return false;
+
+        pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+    }
+
+    if (GetModelIndex() != 524 && GetModelIndex() != 544)
+    {
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+        CColModel &colModelDefault = pModelInfo->GetColModel();
+        CCollisionData *pColDataDefault = colModelDefault.GetCollisionData();
+
+        if (!GetSpecialColModel())
+            return false;
+
+        CColModel &colModel = m_aSpecialColModel[m_nSpecialColModel];
+        CCollisionData *pColData = colModel.GetCollisionData();
+
+        int32 i;
+        bool bMovedStuff = false;
+        CVector vecTempVertex;
+        CVector vecPivot;
+
+        if (fScriptControl < 0.0f && (pPad == NULL || CMaths::Abs(pPad->GetCarGunUpDown()) <= 10.0f))
+        {
+            m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+            return bMovedStuff;
+        }
+
+        m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+        if (fScriptControl >= 0.0f)
+        {
+            m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT * fScriptControl;
+        }
+        else
+        {
+            float fMoveRate = DEFAULT_COLLISION_MOVERATE;
+            // PC's rates are negative, and it tests the other way round
+            if (GetModelIndex() == 530)
+                fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
+
+            m_nSuspensionHydraulics = MAX(
+                m_nSuspensionHydraulics + (int32)(pPad->GetCarGunUpDown() * CTimer::GetTimeStep() * fMoveRate / 128.0f), 0);
+            if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
+                m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
+        }
+
+        CMatrix matRot;
+
+        if (GetModelIndex() == 486 && m_aCarNodes[CAR_MISC_A])
+        {
+            matRot.SetRotateX(DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
+        }
+        else if (GetModelIndex() == 406 && GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK && m_aCarNodes[CAR_MISC_C])
+        {
+            matRot.SetRotateX(CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_C]->modelling.pos;
+        }
+        else if (GetModelIndex() == 592 && m_aCarNodes[CAR_MISC_E])
+        {
+            matRot.SetRotateX(CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_E]->modelling.pos;
+        }
+        else if (GetModelIndex() == 443 && m_aCarNodes[CAR_MISC_A])
+        {
+            matRot.SetRotateX(PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
+        }
+        else if (GetModelIndex() == 530 && m_aCarNodes[CAR_MISC_A])
+        {
+            matRot.SetTranslate(0.0f, 0.0f, FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics);
+            vecPivot = CVector(0.0f, 0.0f, 0.0f);
+        }
+
+        float fMaxMovedColZ = -1000.0f;
+        float fMinMovedColZ = 1000.0f;
+
+        for (i = 0; i < pColData->m_nNoOfTriangles; i++)
+        {
+            if (pColData->m_pTriangleArray[i].m_nSurfaceType == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+            {
+                DecompressTranslationVector(
+                    vecTempVertex,
+                    pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex1]);
+                vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
+                CompressTranslationVector(
+                    pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex1], vecTempVertex);
+                if (vecTempVertex.z > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = vecTempVertex.z;
+                }
+                else if (vecTempVertex.z < fMinMovedColZ)
+                {
+                    fMinMovedColZ = vecTempVertex.z;
+                }
+
+                DecompressTranslationVector(
+                    vecTempVertex,
+                    pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex2]);
+                vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
+                CompressTranslationVector(
+                    pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex2], vecTempVertex);
+                if (vecTempVertex.z > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = vecTempVertex.z;
+                }
+                else if (vecTempVertex.z < fMinMovedColZ)
+                {
+                    fMinMovedColZ = vecTempVertex.z;
+                }
+
+                DecompressTranslationVector(
+                    vecTempVertex,
+                    pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex3]);
+                vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
+                CompressTranslationVector(
+                    pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex3], vecTempVertex);
+                if (vecTempVertex.z > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = vecTempVertex.z;
+                }
+                else if (vecTempVertex.z < fMinMovedColZ)
+                {
+                    fMinMovedColZ = vecTempVertex.z;
+                }
+            }
+        }
+
+        if (pColData->m_pTrianglePlaneArray)
+        {
+            for (i = 0; i < pColData->m_nNoOfTriangles; i++)
+            {
+                pColData->m_pTrianglePlaneArray[i].Set(pColData->m_pTriCompressedVectorArray,
+                                                       pColData->m_pTriangleArray[i]);
+            }
+        }
+
+        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
+        {
+            if (pColData->m_pSphereArray[i].m_data.m_nSurfaceType == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+            {
+                pColData->m_pSphereArray[i].m_vecCentre =
+                    matRot * (pColDataDefault->m_pSphereArray[i].m_vecCentre - vecPivot) + vecPivot;
+                if (pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius;
+                }
+                else if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius <
+                         fMinMovedColZ)
+                {
+                    fMinMovedColZ = pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
+                }
+            }
+        }
+
+        if (fMaxMovedColZ > colModelDefault.GetBoundBoxMax().z)
+        {
+            colModel.SetBoundBoxMax(CVector(colModel.GetBoundBoxMax().x, colModel.GetBoundBoxMax().y, fMaxMovedColZ));
+        }
+        if (fMinMovedColZ < colModelDefault.GetBoundBoxMin().z)
+        {
+            colModel.SetBoundBoxMin(CVector(colModel.GetBoundBoxMin().x, colModel.GetBoundBoxMin().y, fMinMovedColZ));
+        }
+        bMovedStuff = true;
+
+        return bMovedStuff;
+    }
+
+    m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+    if (fScriptControl >= 0.0f)
+    {
+        m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT * fScriptControl;
+    }
+    else if (pPad)
+    {
+        if (pPad->GetCarGunUpDown() < -10.0f)
+        {
+            m_nSuspensionHydraulics = CMaths::Min(
+                (float)DEFAULT_COLLISION_EXTENDLIMIT,
+                (float)(m_nSuspensionHydraulics - (int32)(2 * pPad->GetCarGunUpDown() * CTimer::GetTimeStep() *
+                                                          DEFAULT_COLLISION_MOVERATE / 128.0f)));
+        }
+        else if (m_nSuspensionHydraulics)
+        {
+            m_nSuspensionHydraulics = CMaths::Max(
+                0.0f, (float)(m_nSuspensionHydraulics - (int32)((pPad->GetCarGunUpDown() + 100) * CTimer::GetTimeStep() *
+                                                                 DEFAULT_COLLISION_MOVERATE / 128.0f)));
+        }
+    }
+    return false;
+}
+#endif
+
 CVector CAutomobile::AddMovingCollisionSpeed(CVector &vecOffset)
 {
     CVector vecResult(0.0f, 0.0f, 0.0f);
@@ -4989,10 +5210,13 @@ static const float PLAYERCAR_WHEELTILT_MULT = -1.0f;
 static const float PLAYERCAR_WHEELSTEER_MULT = 0.6f;
 static const float KART_WHEEL_WIDTH_MULT = 3.0f;
 
-/* Android's, not recorded, so not linked: PC's (6aa290) is laid out differently from the start (the splash colour is
-   built later, the steering and wheel-type branches go another way), and needs writing from the asm. It stays in the
-   file as it's what makes cl emit this file's out-of-line CVehicleModelInfo::GetWheelScale (6a06f0) and
-   GetWheelModelId (6a0710) */
+/* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as only it makes cl emit this file's out-of-line
+   CVehicleModelInfo::GetWheelScale (6a06f0) and GetWheelModelId (6a0710). PC's (written from the asm): no splash colour,
+   nWheelNumber and fRhsWheel set before the wheel's flag, fAckermanSteer tested before the option flag, the solid axles'
+   tilt in the call with a -1.0f of its own, PLAYERCAR_WHEELTILT_MULT for the other axles, and the frame test as
+   (m_FrameCounter - 1) & 1 (which gives the original's dec, where (m_FrameCounter & 1) == 0, ! and % 2 don't).
+   0x8a0 bytes against the original's 0x8c0: the original pushes RotateY's argument in each of the six ASin arms and
+   jumps to the call, where cl merges the push into the shared tail */
 void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 {
     if (m_aCarNodes[nWheelIndex] == NULL)
@@ -5007,29 +5231,28 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     CMatrix matrix;
     CVector posn, pos;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    const CRGBA rgbaSplashWaterColor(255, 255, 255, 32);
 
     switch (nWheelIndex)
     {
     case CAR_WHEEL_LF:
-        bFrontWheel = true;
         nWheelNumber = FRONT_LEFT_WHEEL;
         fRhsWheel = -1.0f;
+        bFrontWheel = true;
         if (!(hFlagsLocal & HF_STEER_REARWHEELS))
             fAckermanSteer = m_fSteerAngle;
         break;
     case CAR_WHEEL_RF:
-        bFrontWheel = true;
         nWheelNumber = FRONT_RIGHT_WHEEL;
         fRhsWheel = 1.0f;
+        bFrontWheel = true;
         if (!(hFlagsLocal & HF_STEER_REARWHEELS))
             fAckermanSteer = m_fSteerAngle;
         break;
     case CAR_WHEEL_LM:
     case CAR_WHEEL_LR:
-        bRearWheel = true;
         nWheelNumber = REAR_LEFT_WHEEL;
         fRhsWheel = -1.0f;
+        bRearWheel = true;
         if (hFlagsLocal & HF_STEER_REARWHEELS)
             fAckermanSteer = -m_fSteerAngle;
         else if (hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER)
@@ -5037,9 +5260,9 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         break;
     case CAR_WHEEL_RM:
     case CAR_WHEEL_RR:
-        bRearWheel = true;
         nWheelNumber = REAR_RIGHT_WHEEL;
         fRhsWheel = 1.0f;
+        bRearWheel = true;
         if (hFlagsLocal & HF_STEER_REARWHEELS)
             fAckermanSteer = -m_fSteerAngle;
         else if (hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER)
@@ -5049,11 +5272,11 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         return;
     }
 
-    if (!(nOptionFlags & 2) && fAckermanSteer != 0.0f)
+    if (fAckermanSteer != 0.0f && !(nOptionFlags & 2))
     {
         if (fRhsWheel < 0.0f)
         {
-            if (bRearWheel == true)
+            if (bRearWheel)
             {
                 if (fAckermanSteer > 0.0f)
                     fAckermanSteer *= PLAYERCAR_WHEELSTEER_MULT;
@@ -5068,7 +5291,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         }
         else
         {
-            if (bRearWheel == true)
+            if (bRearWheel)
             {
                 if (fAckermanSteer < 0.0f)
                     fAckermanSteer *= PLAYERCAR_WHEELSTEER_MULT;
@@ -5167,8 +5390,10 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         int32 nOppositeWheel;
         nOppositeWheel = nWheelNumber > 1 ? nWheelNumber - 2 : nWheelNumber + 2;
 
-        float fTiltAngle = m_aWheelSuspensionHeights[nWheelNumber] - m_aWheelSuspensionHeights[nOppositeWheel];
-        matrix.RotateY(CMaths::ATan2(PLAYERCAR_WHEELTILT_MULT * fRhsWheel * fTiltAngle, 2.0f * CMaths::Abs(posn.y)));
+        // PC's: the tilt in the call, and a -1.0f of its own here (PLAYERCAR_WHEELTILT_MULT is for the other axles)
+        matrix.RotateY(CMaths::ATan2(
+            (m_aWheelSuspensionHeights[nWheelNumber] - m_aWheelSuspensionHeights[nOppositeWheel]) * fRhsWheel * -1.0f,
+            2.0f * CMaths::Abs(posn.y)));
     }
     else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539) &&
              m_aRatioHistory[nWheelNumber] < BILLS_EXTENSION_LIMIT && !m_nVehicleFlags.bIsDrowning)
@@ -5185,7 +5410,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 
             if (g_surfaceInfos.IsWater(m_aWheelColPoints[nWheelNumber].GetSurfaceTypeB()))
             {
-                if ((CTimer::m_FrameCounter & 1) == 0)
+                if ((CTimer::m_FrameCounter - 1) & 1)
                 {
                     vel.z += 2.0f;
                     g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, -1.0f, 1.2f, 0.6f, false);
@@ -5210,9 +5435,9 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 
         if ((bFrontWheel && (pHandling->mFlags & MF_AXLE_F_REVERSETILT)) ||
             (bRearWheel && (pHandling->mFlags & MF_AXLE_R_REVERSETILT)))
-            matrix.RotateY(-CMaths::ASin(MIN(1.0f, MAX(-1.0f, -fRhsWheel * fNewOffset))));
+            matrix.RotateY(-CMaths::ASin(MIN(1.0f, MAX(-1.0f, fNewOffset * PLAYERCAR_WHEELTILT_MULT * fRhsWheel))));
         else
-            matrix.RotateY(CMaths::ASin(MIN(1.0f, MAX(-1.0f, -fRhsWheel * fNewOffset))));
+            matrix.RotateY(CMaths::ASin(MIN(1.0f, MAX(-1.0f, fNewOffset * PLAYERCAR_WHEELTILT_MULT * fRhsWheel))));
     }
 
     matrix.Translate(posn);

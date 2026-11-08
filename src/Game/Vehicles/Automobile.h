@@ -165,6 +165,7 @@ public:
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
     void HydraulicControl();
+    bool UpdateMovingCollision(float fScriptControl);
     void ProcessBuoyancy();
     void TankControl();
     void ProcessHarvester();
