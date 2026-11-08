@@ -28,7 +28,7 @@ extern ?clone@CTaskSimpleGunCtrl@@UAEPAVCTask@@@Z:near
 extern _ZNK18CTaskSimpleRunAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim5CloneEv:near
 extern _ZNK23CTaskSimpleRunTimedAnim5CloneEv:near
-extern ?clone@CTaskSimpleStandStill@@UAEPAVCTask@@@Z:near
+extern _ZNK21CTaskSimpleStandStill5CloneEv:near
 extern ?clone@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleWaitUntilAreaCodesMatch@@UAEPAVCTask@@@Z:near
 extern ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z:near
@@ -57,14 +57,14 @@ extern ?getId@CTaskSimpleFightCtrl@@UAEI@Z:near
 extern ?getId@CTaskSimpleGunCtrl@@UAEI@Z:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern _ZNK23CTaskSimpleRunNamedAnim11GetTaskTypeEv:near
-extern ?getId@CTaskSimpleStandStill@@UAEI@Z:near
+extern _ZNK21CTaskSimpleStandStill11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z:near
 extern ?getId@CTaskSimpleWaitUntilAreaCodesMatch@@UAEI@Z:near
 extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleGunCtrl@@QAE_NPAVCPed@@IPAVCEvent@@@Z:near
-extern ?makeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
+extern _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent:near
 extern ?makeAbortable@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleWaitUntilAreaCodesMatch@@QAE_NPAVCPed@@I@PAVCEvent@@@Z:near
 extern ?processPed@CTaskSimpleFightCtrl@@QAE_NPAVCPed@@@Z:near
@@ -527,8 +527,8 @@ extern CTaskSimpleClimb__getId:near
 extern CTaskSimpleClimb__m18:near
 extern CTaskSimpleClimb__m1C:near
 extern CTaskSimpleClimb__scalar_dtor:near
-extern CTaskSimpleDie__clone:near
-extern CTaskSimpleDie__getId:near
+extern _ZNK14CTaskSimpleDie5CloneEv:near
+extern _ZNK14CTaskSimpleDie11GetTaskTypeEv:near
 extern CTaskSimpleDie__m18:near
 extern CTaskSimpleDie__m1C:near
 extern CTaskSimpleDie__scalar_dtor:near
@@ -7809,12 +7809,12 @@ dd offset _ZN26CTaskComplexLeaveCarAndDie18CreateFirstSubTaskEP4CPed
 dd offset _ZN20CTaskComplexLeaveCar14ControlSubTaskEP4CPed
 ??_7CTaskSimpleStandStill@@6B@:
 dd offset ??_GCTaskSimpleStandStill@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleStandStill@@UAEPAVCTask@@@Z
+dd offset _ZNK21CTaskSimpleStandStill5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleStandStill@@UAEI@Z
+dd offset _ZNK21CTaskSimpleStandStill11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@IPAVCEvent@@@Z
+dd offset _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN21CTaskSimpleStandStill9ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTask_86DD50:
@@ -7849,10 +7849,10 @@ dd offset _ZN21CTaskSimpleDuckToggle10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskSimpleDie:
 dd offset CTaskSimpleDie__scalar_dtor
-dd offset CTaskSimpleDie__clone
+dd offset _ZNK14CTaskSimpleDie5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleDie__getId
+dd offset _ZNK14CTaskSimpleDie11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleDie__m18
 dd offset CTaskSimpleDie__m1C

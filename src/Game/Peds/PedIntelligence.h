@@ -286,11 +286,13 @@ public:
     void AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce);
     void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
     class CTaskSimpleThrowProjectile *GetTaskThrow() const;
-    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     class CTaskSimpleInAir *GetTaskInAir() const;
     class CTaskSimpleClimb *GetTaskClimb() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
     C2dEffect *GetEffectInUse() const;
     void SetEffectInUse(C2dEffect *pEffect);
+    void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
+    CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
 };
