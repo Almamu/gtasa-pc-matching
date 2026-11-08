@@ -58,6 +58,9 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static CVehicle *CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup);
+    static void SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
+                                     Bool8 bAddOffset);
     static bool GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
                                           bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
                                           CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,

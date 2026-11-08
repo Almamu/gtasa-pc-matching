@@ -92,11 +92,13 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42fbc0,src/Game/Control/carctrl.cpp,?ScriptGenerateOneEmergencyServicesCar@CCarCtrl@@SA_NIVCVector@@@Z,nonmatching,128,90,,,,
 42fc40,src/Game/Control/carctrl.cpp,?ReconsiderRoute@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1008,90,,,,
 430030,src/Game/Control/carctrl.cpp,?GetNoOfFreeSpaces@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,32,90,,,,
+431f80,src/Game/Control/carctrl.cpp,?CreateCarForScript@CCarCtrl@@SAPAVCVehicle@@HVCVector@@E@Z,matching,816,90,8374b0,32,cc,8374b0
 4322b0,src/Game/Control/carctrl.cpp,?RemoveCarsIfThePoolGetsFull@CCarCtrl@@SAXXZ,matching,368,90,,,,
 432420,src/Game/Control/carctrl.cpp,?SlowCarDownForCarsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,416,90,,,,
 4325c0,src/Game/Control/carctrl.cpp,?FindAngleToWeaveThroughTraffic@CCarCtrl@@SAMPAVCVehicle@@PAVCPhysical@@MMM@Z,matching,1360,90,,,,
 432b10,src/Game/Control/carctrl.cpp,?PickNextNodeAccordingStrategy@CCarCtrl@@SA_NPAVCVehicle@@@Z,matching,416,90,,,,
 432cb0,src/Game/Control/carctrl.cpp,?JoinCarWithRoadAccordingToMission@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,288,90,,,,
 4341c0,src/Game/Control/carctrl.cpp,?GenerateRandomCars@CCarCtrl@@SAXXZ,matching,224,90,,,,
+4342a0,src/Game/Control/carctrl.cpp,?SetCoordsOfScriptCar@CCarCtrl@@SAXPAVCVehicle@@MMMEE@Z,matching,352,90,,,,
 434400,src/Game/Control/carctrl.cpp,?FindMaximumSpeedForThisCarInTraffic@CCarCtrl@@SAMPAVCVehicle@@@Z,matching,912,90,,,,
 434790,src/Game/Control/carctrl.cpp,?SlowCarOnRailsDownForTrafficAndLights@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,368,90,,,,

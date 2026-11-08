@@ -5043,3 +5043,172 @@ CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVecto
     return NULL;
 }
 #endif
+
+void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
+                                    Bool8 bAddOffset)
+{
+    Int32 VehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
+
+    if (NewZ <= -100.0f)
+    {
+        NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+    }
+
+    if (bAddOffset)
+    {
+        NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+    }
+
+    pVehicle->SetIsStatic(false);
+
+    CTheScripts::StuckCars.ClearStuckFlagForCar(VehicleIndex);
+
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+    {
+        pVehicle->Teleport(CVector(NewX, NewY, NewZ), bClearCarOrientation);
+
+        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+    }
+    else
+    {
+        pVehicle->Teleport(CVector(NewX, NewY, NewZ), bClearCarOrientation);
+
+        switch (pVehicle->GetBaseVehicleType())
+        {
+        case VEHICLE_TYPE_CAR:
+            ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
+            break;
+
+        case VEHICLE_TYPE_BIKE:
+            ((CBike *)pVehicle)->PlaceOnRoadProperly();
+            break;
+
+        case VEHICLE_TYPE_TRAILER:
+            ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
+            break;
+        }
+
+        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+
+        JoinCarWithRoadAccordingToMission(pVehicle);
+    }
+    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+}
+
+CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup)
+{
+    CBoat *pNewBoat;
+    CVehicle *pNewVehicle;
+    Int32 VehicleIndex;
+
+    if (CModelInfo::IsBoatModel(ModelIndex))
+    {
+        pNewBoat = new CBoat(ModelIndex, MISSION_VEHICLE);
+
+        if (vecPosition.z <= -100.0f)
+        {
+            vecPosition.z = CWorld::FindGroundZForCoord(vecPosition.x, vecPosition.y);
+        }
+
+        vecPosition.z += pNewBoat->GetDistanceFromCentreOfMassToBaseOfModel();
+
+        pNewBoat->SetPosition(vecPosition);
+
+        CTheScripts::ClearSpaceForMissionEntity(vecPosition, pNewBoat);
+
+        pNewBoat->SetStatus(STATUS_ABANDONED);
+        pNewBoat->m_nVehicleFlags.bIsLocked = true;
+        pNewBoat->m_nVehicleFlags.bEngineOn = false;
+        JoinCarWithRoadSystem(pNewBoat);
+        pNewBoat->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        pNewBoat->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        pNewBoat->AutoPilot.CruiseSpeed = pNewBoat->AutoPilot.ActualSpeed = 20;
+
+        if (bAddToMissionCleanup)
+        {
+            pNewBoat->m_nFlags.bIsStaticWaitingForCollision = true;
+        }
+
+        pNewBoat->AutoPilot.bWaitForValidNodes = true;
+
+        CWorld::Add(pNewBoat);
+
+        if (bAddToMissionCleanup)
+        {
+            VehicleIndex = CPools::GetVehiclePool().GetIndex(pNewBoat);
+            CTheScripts::MissionCleanUp.AddEntityToList(VehicleIndex, CLEANUP_CAR);
+        }
+
+        return pNewBoat;
+    }
+    else
+    {
+        pNewVehicle = GetNewVehicleDependingOnCarModel(ModelIndex, MISSION_VEHICLE);
+
+        if (vecPosition.z <= -100.0f)
+        {
+            vecPosition.z = CWorld::FindGroundZForCoord(vecPosition.x, vecPosition.y);
+        }
+
+        vecPosition.z += pNewVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+
+        pNewVehicle->SetPosition(vecPosition);
+
+        if (!bAddToMissionCleanup)
+        {
+            switch (pNewVehicle->GetBaseVehicleType())
+            {
+            case VEHICLE_TYPE_CAR:
+                ((CAutomobile *)pNewVehicle)->PlaceOnRoadProperly();
+                break;
+            case VEHICLE_TYPE_BIKE:
+                ((CBike *)pNewVehicle)->PlaceOnRoadProperly();
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        {
+            ((CTrain *)pNewVehicle)->m_nTrainFlags.bDerailed = true;
+        }
+
+        CTheScripts::ClearSpaceForMissionEntity(vecPosition, pNewVehicle);
+
+        pNewVehicle->SetStatus(STATUS_ABANDONED);
+        pNewVehicle->m_nVehicleFlags.bIsLocked = true;
+        JoinCarWithRoadSystem(pNewVehicle);
+
+        pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+        pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.ActualSpeed = 13;
+        pNewVehicle->AutoPilot.OldLane = 0;
+        pNewVehicle->AutoPilot.NewLane = 0;
+
+        pNewVehicle->m_nVehicleFlags.bEngineOn = false;
+        pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+
+        if (bAddToMissionCleanup)
+        {
+            pNewVehicle->m_nFlags.bIsStaticWaitingForCollision = true;
+        }
+
+        CWorld::Add(pNewVehicle);
+
+        if (bAddToMissionCleanup)
+        {
+            VehicleIndex = CPools::GetVehiclePool().GetIndex(pNewVehicle);
+            CTheScripts::MissionCleanUp.AddEntityToList(VehicleIndex, CLEANUP_CAR);
+        }
+
+        if (pNewVehicle->GetVehicleType() != VEHICLE_TYPE_HELI && pNewVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
+            pNewVehicle->GetVehicleType() != VEHICLE_TYPE_TRAIN)
+        {
+            pNewVehicle->AutoPilot.bWaitForValidNodes = true;
+        }
+
+        return pNewVehicle;
+    }
+}
