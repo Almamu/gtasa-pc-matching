@@ -22,6 +22,14 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
+#include "../Collision/Collision.h"
+#include "../Core/Clock.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
+#include "../Peds/PopCycle.h"
+#include "../Peds/PedType.h"
+#include "../Core/General.h"
+#include "../Ragdoll/IKChain.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -1044,4 +1052,115 @@ Bool8 CVehicle::CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed,
         return false;
 
     return true;
+}
+
+bool CVehicle::IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius)
+{
+    CVector Delta;
+    float RelCoor;
+
+    Delta.x = CenterX - GetPosition().x;
+    Delta.y = CenterY - GetPosition().y;
+    Delta.z = CenterZ - GetPosition().z;
+
+    CColModel &colModel = GetColModel();
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetRight());
+    if (RelCoor < colModel.GetBoundBoxMin().x - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.x + Radius)
+        return false;
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetForward());
+    if (RelCoor < colModel.GetBoundBoxMin().y - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.y + Radius)
+        return false;
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetUp());
+    if (RelCoor < colModel.GetBoundBoxMin().z - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.z + Radius)
+        return false;
+
+    return true;
+}
+
+bool CVehicle::GetSpecialColModel()
+{
+    int32 i;
+
+    if (m_nSpecialColModel > -1 && m_aSpecialColVehicle[m_nSpecialColModel] == this)
+        return true;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aSpecialColVehicle[i] == NULL)
+        {
+            m_nSpecialColModel = i;
+            m_nPhysicalFlags.bUsingSpecialColModel = true;
+            m_aSpecialColVehicle[i] = this;
+            RegisterReference((CEntity **)&m_aSpecialColVehicle[i]);
+            CCollision::RemoveTrianglePlanes(&m_aSpecialColModel[i]);
+            if (m_aSpecialColModel[i].GetCollisionData() == NULL)
+                m_aSpecialColModel[i].AllocateData();
+            m_aSpecialColModel[i] = CModelInfo::GetColModel(m_nModelIndex);
+            m_aSpecialHydraulicData[i].fJackedUpper = 100.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[0] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[1] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[2] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[3] = 0.0f;
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC's turns the lights on for the gang drivers' test, then returns the flag: Android returns true or false in each
+// branch, with a switch over the gang types
+bool8 CVehicle::GetVehicleLightsStatus()
+{
+    bool8 lightsOn = false;
+    if (CClock::GetGameClockHours() > 20 ||
+        (CClock::GetGameClockHours() > 19 && CClock::GetGameClockMinutes() > (RandomSeed & 63)) ||
+        CClock::GetGameClockHours() < 6 ||
+        (CClock::GetGameClockHours() < 7 && CClock::GetGameClockMinutes() < (RandomSeed & 63)) || CWeather::Foggyness > RandomSeed / 50000.0f ||
+        CWeather::WetRoads > RandomSeed / 50000.0f)
+        lightsOn = true;
+    if (m_lightingFromCollision < 0.05f && CCullZones::CamNoRain())
+        lightsOn = true;
+    if (lightsOn && pDriver && CPedType::IsGangType(pDriver->GetPedType()) && (pDriver->RandomSeed & 1) &&
+        CPopCycle::m_bCurrentZoneIsGangArea)
+        return false;
+    return lightsOn;
+}
+
+void CVehicle::ReactToVehicleDamage(CPed *pInflictor)
+{
+    int32 time = CGeneral::GetRandomNumberInRange(2000, 5000);
+    if (pDriver)
+    {
+        if (pPassengers[0])
+        {
+            if (CGeneral::GetRandomTrueFalse())
+                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pPassengers[0], time, BONETAG_HEAD, NULL, false, 0.25f,
+                                    500, 3, false);
+            else
+                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f, 500,
+                                    3, false);
+        }
+        else
+            g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
+                                false);
+    }
+    time = CGeneral::GetRandomNumberInRange(2000, 5000);
+    if (pPassengers[0])
+    {
+        if (CGeneral::GetRandomTrueFalse())
+            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pDriver, time, BONETAG_HEAD, NULL, false, 0.25f, 500,
+                                3, false);
+        else
+            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f,
+                                500, 3, false);
+    }
 }
