@@ -199,6 +199,7 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     bool AddTask(CTask *pTask);
+    bool IsEmpty() const { return m_tasks[0] == NULL; }
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -915,4 +916,49 @@ public:
         return iPriority == ABORT_PRIORITY_IMMEDIATE;
     }
     virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskComplexUseSequence : public CTaskComplex
+{
+    int m_id;
+    int m_iProgress1;
+    int m_iProgress2;
+    int m_iRepeatProgress;
+public:
+    CTaskComplexUseSequence(const int id);
+    virtual ~CTaskComplexUseSequence();
+    virtual CTask *Clone() const
+    {
+        CTaskComplexUseSequence *p = new CTaskComplexUseSequence(m_id);
+        p->m_iProgress1 = m_iProgress1;
+        p->m_iProgress2 = m_iProgress2;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_SEQUENCE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    int GetProgress1() const { return m_iProgress1; }
+    int GetProgress2() const { return m_iProgress2; }
+    void SetProgress(const int iProgress1, const int iProgress2)
+    {
+        m_iProgress1 = iProgress1;
+        m_iProgress2 = iProgress2;
+    }
+};
+
+class CTaskSequences
+{
+public:
+    enum
+    {
+        MAX_NUM_SEQUENCE_TASKS = 64,
+    };
+    static int ms_iActiveSequence;
+    static bool ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
+    static CTaskComplexSequence ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
+    static void CleanUpForShutdown();
+    static void Init();
+    static int32 GetAvailableSlot(Bool8 bSequenceForMission);
 };

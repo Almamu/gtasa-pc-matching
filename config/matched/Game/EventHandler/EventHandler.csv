@@ -29,7 +29,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4bb0c0,src/Game/EventHandler/EventHandler.cpp,?ComputePassObjectResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,112,90,83ad20,32,cc,83ad20
 4bb130,src/Game/EventHandler/EventHandler.cpp,?ComputeCreatePartnerTaskResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,336,90,83ad40,32,90,83ad40
 4bb280,src/Game/EventHandler/EventHandler.cpp,?ComputePlayerWantedLevelResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,96,90,83ad60,32,cc,83ad60
+4bb2e0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleOnFireResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,1120,90,83ad80,144,cc,83ad80
 4bb740,src/Game/EventHandler/EventHandler.cpp,?ComputeCopCarBeingStolenResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,192,90,83ae10,32,cc,83ae10
+4bb800,src/Game/EventHandler/EventHandler.cpp,?ComputeSpecialResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,912,90,83ae30,144,cc,83ae30
 4bbb90,src/Game/EventHandler/EventHandler.cpp,?ComputeObjectCollisionPassiveResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,160,90,83aec0,32,cc,83aec0
 4bbc30,src/Game/EventHandler/EventHandler.cpp,?ComputeCarUpsideDownResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,160,90,83aee0,32,cc,83aee0
 4bbcd0,src/Game/EventHandler/EventHandler.cpp,?ComputePotentialWalkIntoFireResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,352,90,83af00,48,cc,83af00
@@ -52,6 +54,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c1590,src/Game/EventHandler/EventHandler.cpp,?ComputePedEnteredVehicleResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,896,90,83b740,128,cc,83b740
 4c1910,src/Game/EventHandler/EventHandler.cpp,?ComputePedToChaseResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83b7c0,32,cc,83b7c0
 4c2610,src/Game/EventHandler/EventHandler.cpp,?ComputePotentialPedCollideResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,560,90,83b990,32,90,83b990
+4c2fc0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleDamageResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,1136,90,83bab0,176,cc,83bab0
 4c3430,src/Game/EventHandler/EventHandler.cpp,?ComputeGotKnockedOverByCarResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,448,90,83bb60,80,cc,83bb60
 4c35f0,src/Game/EventHandler/EventHandler.cpp,?ComputeSeenPanickedPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,336,90,83bbb0,48,cc,83bbb0
 4c3740,src/Game/EventHandler/EventHandler.cpp,?Flush@CEventHandlerHistory@@QAEXXZ,matching,80,90,,,,

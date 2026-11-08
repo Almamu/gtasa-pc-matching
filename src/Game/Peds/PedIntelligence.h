@@ -189,7 +189,10 @@ class CPedIntelligence
     float m_fSeeingRange;  // 0xC0
     int m_iMaxNumFriendsToInform;  // 0xC4
     float m_fMaxInformFriendDistance;  // 0xC8
-    uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
+    float m_fFollowNodeThresholdDistance;  // 0xCC
+    int8 m_iNextEventResponseSequence;  // 0xD0
+    uint8 m_iHighestPriorityEventType;  // 0xD1
+    uint8 m_iHighestPriorityEventPriority;  // 0xD2
     CVehicleScanner m_vehicleScanner;  // 0xD4
     CPedScanner m_pedScanner;  // 0x124
     uint8 _pad174[0x18C - 0x174];  // 0x174: m_mentalState, not declared yet
@@ -234,6 +237,7 @@ public:
     void ReorganiseEvents() { m_eventGroup.Reorganise(); }
     CEvent *GetHighestPriorityEvent() const { return m_eventGroup.GetHighestPriorityEvent(); }
     void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
+    int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
     void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {

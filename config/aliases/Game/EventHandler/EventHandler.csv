@@ -8,14 +8,17 @@ name,label
 ??0CTaskComplexInWater@@QAE@XZ,CTaskComplexInWater__ctor
 ??0CTaskComplexInvestigateDisturbance@@QAE@ABVCVector@@PAVCEntity@@@Z,CTask_870010__constructor
 ??0CTaskComplexKillPedOnFoot@@QAE@PAVCPed@@HIIIH@Z,_ZN25CTaskComplexKillPedOnFootC2EP4CPedijjji
+??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,CTask_858EB0__constructor
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
 ??0CTaskComplexOnFire@@QAE@XZ,_ZN18CTaskComplexOnFireC2Ev
 ??0CTaskComplexPassObject@@QAE@PAVCPed@@E@Z,CTask_86FB18__constructor
 ??0CTaskComplexProstituteSolicit@@QAE@PAVCPed@@@Z,_ZN29CTaskComplexProstituteSolicitC2EP4CPed
+??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev
 ??0CTaskComplexSignalAtPed@@QAE@PAVCPed@@HE@Z,CTask_HandGesture__constructor
 ??0CTaskComplexStealCar@@QAE@PAVCVehicle@@@Z,CTask_86E7FC__constructor
 ??0CTaskComplexStuckInAir@@QAE@XZ,CTaskComplexStuckInAir__ctor
 ??0CTaskComplexUseClosestFreeScriptedAttractor@@QAE@_N@Z,??0CTaskComplexUseClosestFreeScriptedAttractor@@QAE@XZ
+??0CTaskComplexUseSequence@@QAE@H@Z,CTask_86E518__constructor
 ??0CTaskComplexWalkRoundCar@@QAE@HABVCVector@@PBVCVehicle@@_NH@Z,CTaskComplexWalkRoundCarWhileWandering__ctor
 ??0CTaskComplexWalkRoundFire@@QAE@HABVCVector@@M0@Z,CTaskComplexWalkRoundFire__ctor
 ??0CTaskComplexWalkRoundObject@@QAE@HABVCVector@@PAVCEntity@@@Z,CTask_86F364__constructor
@@ -32,6 +35,7 @@ name,label
 ??_ECTaskSimpleOnEscalator@@UAEPAXI@Z,??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
 ??_ECTaskSimpleSay@@UAEPAXI@Z,??_GCTaskSimpleSay@@UAEPAXI@Z
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
+?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
 ?Clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UBEPAVCTask@@XZ,_ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv
 ?Clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEPAVCTask@@XZ,_ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint5CloneEv
@@ -100,6 +104,8 @@ name,label
 ?ms_iFleeTime@CTaskComplexFleePoint@@2HB,unk_86f64c
 ?ms_iFleeTime@CTaskComplexSmartFleeEntity@@2HB,unk_86f674
 ?ms_iFleeTime@CTaskComplexSmartFleePoint@@2HB,unk_86f66c
+?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
+__real@00000000,fZero
 __real@3e4ccccd,unk_858cc4
 __real@3f000000,unk_858b8c
 __real@3f100002,unk_85b9f4

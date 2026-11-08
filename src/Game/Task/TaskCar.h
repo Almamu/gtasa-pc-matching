@@ -611,3 +611,13 @@ public:
     virtual CTask *Clone() const;  // vtable 1
     virtual int GetTaskType() const;  // vtable 4
 };
+
+// out of line on PC (??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@PAVCEntity@@@Z)
+class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission
+{
+public:
+    CTaskComplexCarDriveMissionKillPed(CVehicle *pVehicle, CEntity *pTargetEntity);
+    virtual ~CTaskComplexCarDriveMissionKillPed();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+};
