@@ -3433,10 +3433,11 @@ void CStreaming::LoadZoneVehicle(const CVector &posn)
 }
 
 #ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
+// only the encoding of one instruction differs, which no source gives: the original's cmp cl, al at 40b5b0 is 38 c1,
+// where cl emits 3a c8. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamOneNewCar()
 {
-    Int32 MI;
+    Int32 MI = -1;
 
     if (!CPopCycle::m_pCurrZoneInfo)
         return;
@@ -3455,7 +3456,6 @@ void CStreaming::StreamOneNewCar()
         MI = CCarCtrl::ChooseCarModelToLoad(33);
     else
     {
-        MI = -1;
         if (m_bBoatsNeeded)
         {
             if (CPopulation::m_LoadedBoats.CountMembers() < 2 ||
