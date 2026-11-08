@@ -652,11 +652,8 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
 }
 #endif
 
-#ifdef NONMATCHING
-// Layout only: the original puts the non-wheel arm (from the MIN to the speed test) after the `return true`, jumping
-// back to the shared `fImpulseMagnitude != 0.0f` test, where ours keeps it in line after the wheel arm. The arms
-// swapped with the condition negated, the tail copied into both arms and an early return in place of the inner
-// `else` didn't move it
+// Android returns false in the non-wheel arm's `else`; here it only zeroes the impulse and the test below returns
+// false, which puts that arm after the `return true` as the original has it
 bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
     if (m_nPhysicalFlags.bPedPhysics)
@@ -711,10 +708,7 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
         if (fSpeedAlongNormal < 0.0f)
             fImpulseMagnitude -= fMass * fSpeedAlongNormal * SPEED_MULT;
         else
-        {
             fImpulseMagnitude = 0.0f;
-            return false;
-        }
     }
 
     if (fImpulseMagnitude != 0.0f)
@@ -729,7 +723,6 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
 
     return false;
 }
-#endif
 
 bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                      float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
