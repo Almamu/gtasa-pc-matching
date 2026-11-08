@@ -1483,7 +1483,8 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 #ifdef NONMATCHING
 // 38 bytes off, in three places: the original takes Source's address after loading the third product for Source and
 // Front's before its last copy, and sums DotPr as x, z, y (the x term's operands the other way round); ours always sums
-// z last, whichever order the terms are written in
+// z last, whichever order the terms are written in. The original also reads the focus rate, 0.04, from .data
+// (unk_8cccb4), a tweak where Android has a literal
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
 {
     CVector Front0, Front1, InterSide, Source0, Source1;
