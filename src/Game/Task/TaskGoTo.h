@@ -485,6 +485,21 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
+class CTaskComplexInvestigateDisturbance : public CTaskComplex
+{
+    CVector m_vTargetPos;
+    CEntity *m_pSourceEntity;
+public:
+    CTaskComplexInvestigateDisturbance(const CVector &, CEntity *);
+    virtual ~CTaskComplexInvestigateDisturbance();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CPedAttractor;
 
 // 0x2c bytes (its constructor, 66b640)

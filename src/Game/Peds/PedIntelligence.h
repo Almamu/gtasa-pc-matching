@@ -92,6 +92,8 @@ public:
 class CPedAcquaintanceScanner
 {
     friend class CPedIntelligence;
+public:
+    static float ms_fThresholdDotProduct;
 protected:
     CTaskTimer m_timer;  // 0x00
     bool m_bActivatedEverywhere;  // 0x0c
@@ -160,6 +162,7 @@ public:
         EEmergencyServicesArrived,
         EPanickedPed,
         ERoadRage = 18,
+        EFistFight,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,

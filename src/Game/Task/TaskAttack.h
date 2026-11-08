@@ -12,6 +12,7 @@
 #include "TaskTypes.h"
 
 class CEntity;
+class CVector2D;
 class CPed;
 class CVehicle;
 
@@ -361,7 +362,9 @@ class CTaskSimpleUseGun : public CTaskSimple
 {
     uint8 _pad08[0x10 - 8];
     int8 m_nLastCommand;  // 0x10
-    uint8 _pad11[0x3c - 0x11];
+    uint8 _pad11[0x30 - 0x11];
+    CWeaponInfo *m_pWeaponInfo; // 0x30
+    uint8 _pad34[0x3c - 0x34];
 public:
     CTaskSimpleUseGun(CEntity *, CVector, int8, int16, bool8);
     virtual ~CTaskSimpleUseGun();
@@ -370,6 +373,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
+    bool ControlGunMove(CVector2D *pMoveVec);
+    CWeaponInfo *GetWeaponInfo() { return m_pWeaponInfo; }
     void ClearAnim(CPed *pPed);
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
