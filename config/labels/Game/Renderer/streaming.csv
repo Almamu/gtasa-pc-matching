@@ -54,6 +54,7 @@ _ZN10CStreaming24IHaveUsedStreamingMemoryEv,__placed_f407bf0,0
 _ZN10CStreaming24RemoveBuildingsNotInAreaEi,__placed_f4094b0,0
 _ZN10CStreaming24RemoveCurrentZonesModelsEv,__placed_f40b080,0
 _ZN10CStreaming25ImGonnaUseStreamingMemoryEv,__placed_f407be0,0
+_ZN10CStreaming25StreamPedsIntoRandomSlotsEPi,__placed_f40bda0,0
 _ZN10CStreaming26SetLoadVehiclesInLoadSceneEb,__placed_f407a30,0
 _ZN10CStreaming28RemoveInappropriatePedModelsEv,__placed_f40b3a0,0
 _ZN10CStreaming28SetMissionDoesntRequireModelEi,__placed_f409c90,0
@@ -502,6 +503,16 @@ loc_40bb73,__placed_f40baa0,211
 loc_40bb81,__placed_f40baa0,225
 loc_40bb97,__placed_f40baa0,247
 loc_40bba6,__placed_f40baa0,262
+loc_40bc10,__placed_f40bbb0,96
+loc_40bc67,__placed_f40bbb0,183
+loc_40bcbe,__placed_f40bbb0,270
+loc_40bd22,__placed_f40bbb0,370
+loc_40bd8e,__placed_f40bbb0,478
+loc_40bdaf,__placed_f40bda0,15
+loc_40bdef,__placed_f40bda0,79
+loc_40be0a,__placed_f40bda0,106
+loc_40be43,__placed_f40bda0,163
+loc_40be48,__placed_f40bda0,168
 loc_40be70,__placed_f40be60,16
 loc_40be8e,__placed_f40be60,46
 loc_40becd,__placed_f40be60,109
@@ -664,6 +675,7 @@ sub_409210,__placed_f409210,0
 sub_409a90,__placed_f409a90,0
 sub_40b340,__placed_f40b340,0
 sub_40baa0,__placed_f40baa0,0
+sub_40bbb0,__placed_f40bbb0,0
 sub_40c270,__placed_f40c270,0
 sub_40c450,__placed_f40c450,0
 sub_40d2f0,__placed_f40d2f0,0

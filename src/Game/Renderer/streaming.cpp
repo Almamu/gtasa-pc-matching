@@ -3716,8 +3716,6 @@ void CStreaming::ClearSlots(Int32 SlotsToClear)
     }
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamPedsForInterior(Int32 InteriorType)
 {
     // ped groups 29 to 32: the shop keepers, office workers, husbands and wives (unnamed)
@@ -3727,10 +3725,8 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     {
         Int32 IndexHusband = CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(31, 0);
         Int32 IndexWife = IndexHusband + 3 - CGeneral::GetRandomNumberInRange(0, 6);
-        if (IndexWife < 0)
-            IndexWife = 0;
-        if (IndexWife >= CPopulation::GetNumPedsInGroup(32, 0))
-            IndexWife = CPopulation::GetNumPedsInGroup(32, 0) - 1;
+        IndexWife = MAX(0, IndexWife);
+        IndexWife = MIN(CPopulation::GetNumPedsInGroup(32, 0) - 1, IndexWife);
         Int32 HusbandMI = CPopulation::GetPedGroupPed(31, IndexHusband, CPopulation::CurrentWorldZone);
         Int32 WifeMI = CPopulation::GetPedGroupPed(32, IndexWife, CPopulation::CurrentWorldZone);
 
@@ -3774,7 +3770,6 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     }
     }
 }
-#endif
 
 Int32 CStreaming::FindMIPedSlotForInterior(Int32 Slot)
 {
@@ -3810,7 +3805,9 @@ bool CStreaming::AddToLoadedVehiclesList(int32 MI)
 }
 
 #ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
+// only encodings and padding differ, which no source gives: the original's loop-alignment lea is 8d 09 where cl
+// emits 8d 49 00, its [esi + edi] loads swap base and index (8b 04 3e, where cl emits 8b 04 37), and the byte this saves
+// sits after its ret. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
 {
     for (Int32 C = 0; C < 8; C++)
