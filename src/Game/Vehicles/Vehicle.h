@@ -361,6 +361,7 @@ public:
     void ProcessWeapons();
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                        float fThrottleControl);
+    float HeightAboveCeiling(float Height, eFlightModel nType);
     bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
     CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
     void DoFixedMachineGuns();

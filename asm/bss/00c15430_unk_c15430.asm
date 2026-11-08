@@ -523,7 +523,7 @@ public unk_c1cac8
 public unk_c1cacc
 public unk_c1cad0
 public unk_c1cad4
-public modelID
+public _ZN6CPlane19GenPlane_ModelIndexE
 public _ZN6CPlane15GenPlane_StatusE
 public _ZN6CPlane26GenPlane_LastTimeGeneratedE
 public unk_c1cae4
@@ -1656,7 +1656,7 @@ unk_c1cad0:
 db 4 dup (?)
 unk_c1cad4:
 db 4 dup (?)
-modelID:
+_ZN6CPlane19GenPlane_ModelIndexE:
 db 4 dup (?)
 _ZN6CPlane15GenPlane_StatusE:
 db 4 dup (?)

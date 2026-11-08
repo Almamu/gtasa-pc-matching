@@ -27,9 +27,24 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../Control/gamelogic.h"
+#include "../Control/script.h"
+#include "../Core/Game.h"
+#include "../Event/Events.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PopCycle.h"
+#include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
 
 bool CPlane::GenPlane_Active = true;
 int16 CPlane::HARRIER_NOZZLE_ROTATE_LIMIT = 5000;
+int16 CPlane::HARRIER_NOZZLE_SWITCH_LIMIT = 3000;
+float CPlane::PLANE_MIN_PROP_SPEED = 0.05f;
+float CPlane::PLANE_STD_PROP_SPEED = 0.18f;
+float CPlane::PLANE_MAX_PROP_SPEED = 0.34f;
+float CPlane::PLANE_ROC_PROP_SPEED = 0.01f;
 
 Int32 CPlane::GenPlane_Status;
 Int32 CPlane::GenPlane_ModelIndex;
@@ -406,6 +421,277 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
+float PLANE_DAMAGE_WAVE_COUNTER_VAR = 0.75f;
+
+void CPlane::ProcessFlyingCarStuff()
+{
+    if (CTimer::GetTimeStep() <= 0.0f)
+        return;
+
+    CVector vecSmokePosn;
+    m_nDamageControlWaveCounter += (uint32)(CTimer::GetTimeElapsedInMilliseconds() *
+                                            CGeneral::GetRandomNumberInRange(1.0f - PLANE_DAMAGE_WAVE_COUNTER_VAR,
+                                                                             1.0 + PLANE_DAMAGE_WAVE_COUNTER_VAR));
+    float fDamageControlSpeed = MIN(1.0f, m_vecMoveSpeed.Magnitude() * 3.0f);
+
+    float fApplyYawControl = m_fYawControl;
+    float fApplyPitchControl = m_fPitchControl;
+    float fApplyRollControl = m_fRollControl;
+
+    if (m_nHealth < 250.0f && GetStatus() == STATUS_PLAYER)
+    {
+        Damage.SetAeroplaneCompStatus(12, 2);
+        Damage.SetAeroplaneCompStatus(13, 2);
+
+        fApplyYawControl += 0.5f;
+        if (CMaths::Abs(GetRoll()) < 3.0f * PI / 4.0f)
+            fApplyRollControl += 0.75f;
+        if (CMaths::Abs(GetRoll()) > PI / 2.0f)
+            fApplyPitchControl += 0.5f;
+    }
+
+    if (GetModelIndex() != 464)
+    {
+        for (int nComp = 12; nComp < 25; nComp++)
+        {
+            float fDamageRatio = 0.0f;
+            int nDamageLevel = Damage.GetAeroplaneCompStatus(nComp);
+
+            if (m_aCarNodes[nComp] && nDamageLevel > 0)
+            {
+                int nBounceIndex = -1;
+                for (int i = 0; i <= 3; i++)  // original bug: reads past BouncingPanels[2] into ChassisDoor
+                {
+                    if (BouncingPanels[i].m_nComponentIndex == nComp)
+                    {
+                        nBounceIndex = i;
+                        break;
+                    }
+                }
+
+                switch (nComp)
+                {
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                {
+                    static float PLANE_THROTTLE_DAMAGE_MULT = 0.2f;
+                    static float PLANE_THROTTLE_DAMAGE_VAR = 0.8f;
+                    static uint32 PLANE_THROTTLE_WAVE_PERIOD = 2500;
+
+                    if (m_fThrottleControl > 0.0f)
+                    {
+                        m_fThrottleControl +=
+                            PLANE_THROTTLE_DAMAGE_MULT * nDamageLevel * nDamageLevel * CTimer::GetTimeStep() *
+                            CGeneral::GetRandomNumberInRange(1.0f - PLANE_THROTTLE_DAMAGE_VAR,
+                                                             1.0f + PLANE_THROTTLE_DAMAGE_VAR) *
+                            (CMaths::Sin(m_nDamageControlWaveCounter * TWOPI / PLANE_THROTTLE_WAVE_PERIOD) - 1.0f);
+                    }
+
+                    fDamageRatio = 0.5f * nDamageLevel;
+                    break;
+                }
+                case 16:
+                {
+                    static float PLANE_YAW_DAMAGE_VAR = 0.05f;
+                    static float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
+                    static float PLANE_YAW_DAMAGE_BOUNCEMULT = 10.0f;
+
+                    m_fYawControl *= (1.0f - 0.2f * nDamageLevel);
+                    m_fYawControl += nDamageLevel * nDamageLevel * fDamageControlSpeed *
+                                     CGeneral::GetRandomNumberInRange(-PLANE_YAW_DAMAGE_VAR, PLANE_YAW_DAMAGE_VAR) *
+                                     CTimer::GetTimeStep();
+                    fApplyYawControl = m_fYawControl;
+
+                    if (nBounceIndex >= 0)
+                    {
+                        BouncingPanels[nBounceIndex].m_vecBounceTurnSpeed.y +=
+                            nDamageLevel * nDamageLevel * fDamageControlSpeed *
+                            CGeneral::GetRandomNumberInRange(-PLANE_YAW_DAMAGE_BOUNCEVAR, PLANE_YAW_DAMAGE_BOUNCEVAR) *
+                            CTimer::GetTimeStep();
+
+                        if (nComp == 19)
+                            fApplyYawControl +=
+                                PLANE_YAW_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
+                        else
+                            fApplyYawControl -=
+                                PLANE_YAW_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
+                    }
+
+                    fDamageRatio = 0.2f * nDamageLevel;
+                    break;
+                }
+                case 17:
+                case 18:
+                {
+                    static float PLANE_PITCH_DAMAGE_VAR = 0.05f;
+                    static float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
+                    static float PLANE_PITCH_DAMAGE_BOUNCEMULT = 10.0f;
+
+                    m_fPitchControl *= (1.0f - 0.2f * nDamageLevel);
+                    m_fPitchControl +=
+                        nDamageLevel * nDamageLevel * fDamageControlSpeed *
+                        CGeneral::GetRandomNumberInRange(-PLANE_PITCH_DAMAGE_VAR, PLANE_PITCH_DAMAGE_VAR) *
+                        CTimer::GetTimeStep();
+                    fApplyPitchControl = m_fPitchControl;
+
+                    if (nBounceIndex >= 0)
+                    {
+                        BouncingPanels[nBounceIndex].m_vecBounceTurnSpeed.y +=
+                            nDamageLevel * nDamageLevel * fDamageControlSpeed *
+                            CGeneral::GetRandomNumberInRange(-PLANE_PITCH_DAMAGE_BOUNCEVAR,
+                                                             PLANE_PITCH_DAMAGE_BOUNCEVAR) *
+                            CTimer::GetTimeStep();
+
+                        if (nComp == 19)
+                            fApplyPitchControl +=
+                                PLANE_PITCH_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
+                        else
+                            fApplyPitchControl -=
+                                PLANE_PITCH_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
+                    }
+
+                    fDamageRatio = 0.15f * nDamageLevel;
+                    break;
+                }
+                case 19:
+                case 20:
+                {
+                    static float PLANE_ROLL_DAMAGE_VAR = 0.05f;
+                    static float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
+                    static float PLANE_ROLL_DAMAGE_BOUNCEMULT = 10.0f;
+
+                    m_fRollControl *= (1.0f - 0.2f * nDamageLevel);
+                    m_fRollControl += nDamageLevel * nDamageLevel * fDamageControlSpeed *
+                                      CGeneral::GetRandomNumberInRange(-PLANE_ROLL_DAMAGE_VAR, PLANE_ROLL_DAMAGE_VAR) *
+                                      CTimer::GetTimeStep();
+                    fApplyRollControl = m_fRollControl;
+
+                    if (nBounceIndex >= 0)
+                    {
+                        BouncingPanels[nBounceIndex].m_vecBounceTurnSpeed.y +=
+                            nDamageLevel * nDamageLevel * fDamageControlSpeed *
+                            CGeneral::GetRandomNumberInRange(-PLANE_ROLL_DAMAGE_BOUNCEVAR,
+                                                             PLANE_ROLL_DAMAGE_BOUNCEVAR) *
+                            CTimer::GetTimeStep();
+
+                        if (nComp == 19)
+                            fApplyRollControl +=
+                                PLANE_ROLL_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
+                        else
+                            fApplyRollControl -=
+                                PLANE_ROLL_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
+                    }
+
+                    fDamageRatio = 0.25f * nDamageLevel;
+                    break;
+                }
+                }
+            }
+
+            if (fDamageRatio > 0.0f && !m_nVehicleFlags.bIsDrowning &&
+                (fDamageControlSpeed > 0.3f || (CGeneral::GetRandomNumber() & 7) == 0))
+            {
+                CVector camToVeh = GetPosition() - TheCamera.GetPosition();
+                float distToVehSqr = camToVeh.MagnitudeSqr();
+
+                if ((distToVehSqr < 6400.0f || GetStatus() == STATUS_PLAYER) && m_aCarNodes[nComp])
+                {
+                    vecSmokePosn = CVector(RwFrameGetMatrix(m_aCarNodes[nComp])->pos);
+                    vecSmokePosn = GetMatrix() * vecSmokePosn;
+
+                    FxPrtMult_c fxMults(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, fDamageRatio);
+                    RwV3d velAdd = 0.25f * m_vecMoveSpeed * 50.0f;
+                    velAdd.x *= CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
+                    velAdd.y *= CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
+                    velAdd.z *= CGeneral::GetRandomNumberInRange(0.9f, 1.1f);
+                    fxMults.m_life = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                    vecSmokePosn.x += CGeneral::GetRandomNumberInRange(-fDamageRatio, fDamageRatio);
+                    vecSmokePosn.y += CGeneral::GetRandomNumberInRange(-fDamageRatio, fDamageRatio);
+                    vecSmokePosn.z += CGeneral::GetRandomNumberInRange(-fDamageRatio, fDamageRatio);
+                    g_fx.m_fxSysSmokeHuge->AddParticle(&vecSmokePosn, &velAdd, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
+                                                       false);
+                }
+            }
+        }
+    }
+
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
+    {
+        float fDesEngineSpeed = PLANE_STD_PROP_SPEED;
+        if (m_fThrottleControl > 0.0f)
+            fDesEngineSpeed = PLANE_STD_PROP_SPEED + m_fThrottleControl * (PLANE_MAX_PROP_SPEED - PLANE_STD_PROP_SPEED);
+        else if (m_fThrottleControl < 0.0f)
+            fDesEngineSpeed = PLANE_STD_PROP_SPEED + m_fThrottleControl * (PLANE_STD_PROP_SPEED - PLANE_MIN_PROP_SPEED);
+
+        if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE)
+        {
+            eFlightModel nType = m_nModelIndex == 464 ? FLIGHTMODEL_RCPLANE : FLIGHTMODEL_PLANE;
+            if (HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
+            {
+                fDesEngineSpeed *= CMaths::Max(0.0f, HeightAboveCeiling(GetPosition().z, nType) / 50.0f);
+                m_fThrottleControl =
+                    CMaths::Max(-1.0f, m_fThrottleControl - HeightAboveCeiling(GetPosition().z, nType) / 25.0f);
+            }
+        }
+
+        m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed) * CTimer::GetTimeStep() * PLANE_ROC_PROP_SPEED;
+
+        if (m_nVehicleFlags.bIsDrowning)
+        {
+            m_fEngineSpeed = 0.0f;
+            m_fThrottleControl = 0.0f;
+            m_nVehicleFlags.bEngineOn = false;
+        }
+
+        if (m_nModelIndex == 464)
+        {
+            if (!m_nVehicleFlags.bIsDrowning && m_nVehicleFlags.bEngineOn)
+                FlyingControl(FLIGHTMODEL_RCPLANE, fApplyYawControl, fApplyPitchControl, fApplyRollControl,
+                              m_fThrottleControl);
+        }
+        else if (m_nVehicleFlags.bEngineOn &&
+                 (m_fEngineSpeed > PLANE_MIN_PROP_SPEED || m_vecMoveSpeed.MagnitudeSqr() > 0.05))
+        {
+            if (GetModelIndex() == 520 && GetStatus() == STATUS_PLAYER &&
+                m_nSuspensionHydraulics >= HARRIER_NOZZLE_SWITCH_LIMIT)
+            {
+                tFlyingHandlingData *pPlaneHandling = pFlyingHandling;
+                CVehicleModelInfo *pHeliModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(425);
+                pFlyingHandling = mod_HandlingManager.GetFlyingPointer(pHeliModelInfo->m_handlingId);
+
+                static float HARRIER_HOVER_THRUST_MULT = 0.25f;
+                if (m_fThrottleControl > 0.0 || !(nNoOfContactWheels >= 4 || m_nPhysicalFlags.bForceFullWaterCheck))
+                    FlyingControl(FLIGHTMODEL_HELI, fApplyYawControl, fApplyPitchControl, -fApplyRollControl,
+                                  HARRIER_HOVER_THRUST_MULT * m_fThrottleControl);
+
+                pFlyingHandling = pPlaneHandling;
+            }
+            else
+                FlyingControl(FLIGHTMODEL_PLANE, fApplyYawControl, fApplyPitchControl, fApplyRollControl,
+                              m_fThrottleControl);
+        }
+    }
+    else
+    {
+        if (m_fEngineSpeed > 0.001f * CTimer::GetTimeStep())
+        {
+            if (m_fEngineSpeed > PLANE_STD_PROP_SPEED)
+                m_fEngineSpeed -= 0.003f * CTimer::GetTimeStep();
+            else
+                m_fEngineSpeed -= 0.001f * CTimer::GetTimeStep();
+
+            m_nNoOfStaticFrames = 0;
+        }
+        else
+        {
+            m_fEngineSpeed = 0.0f;
+            m_nVehicleFlags.bEngineOn = false;
+        }
+    }
+}
+
 float PLANE_DAMAGE_THRESHHOLD = 500.0f;
 float PLANE_DAMAGE_SCALE_MASS = 10000.0f;
 float PLANE_DAMAGE_DESTROY_THRESHHOLD = 5000.0f;
@@ -754,6 +1040,267 @@ bool CPlane::AreWeInNoBigPlaneZone()
         return true;
 
     return false;
+}
+
+void CPlane::DoPlaneGenerationAndRemoval()
+{
+    if ((CTimer::m_FrameCounter & 31) == 30 && GenPlane_Active)
+    {
+        Int32 NumPlanesAndHelis = CountPlanesAndHelis();
+        switch (GenPlane_Status)
+        {
+        case PGEN_NOPLANE:
+            if (CGame::currArea == AREA_MAIN_MAP && NumPlanesAndHelis < 5 && !AreWeInNoPlaneZone() &&
+                !CCutsceneMgr::IsCutsceneProcessing())
+            {
+                if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle(-1, false) &&
+                    (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+                     FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI))
+                {
+                    if (FindPlayerVehicle(-1, false)->GetModelIndex() != 577 &&
+                        FindPlayerVehicle(-1, false)->GetModelIndex() != 592)
+                    {
+                        if (CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 60000)
+                        {
+                            Int32 NumPolicePlanes = 0;
+                            CVehiclePool &VehPool = CPools::GetVehiclePool();
+                            CVehicle *pVehicle;
+                            int32 i = VehPool.GetSize();
+                            while (i--)
+                            {
+                                pVehicle = VehPool.GetSlot(i);
+                                if (pVehicle)
+                                {
+                                    if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE)
+                                        NumPolicePlanes++;
+                                }
+                            }
+
+                            if (NumPolicePlanes < 1 || (NumPolicePlanes < 2 && FindPlayerPed(-1)->GetWantedLevel() > 4))
+                            {
+                                GenPlane_ModelIndex = 520;
+                                GenPlane_Status = PGEN_PLANEPENDING;
+                            }
+                        }
+                    }
+                }
+
+                if (NumPlanesAndHelis < 1)
+                {
+                    if (GenPlane_Status == PGEN_NOPLANE)
+                    {
+                        if ((CWeather::WeatherRegion == WEATHER_REGION_DEFAULT ||
+                             CWeather::WeatherRegion == WEATHER_REGION_DESERT) &&
+                            CWeather::OldWeatherType != WEATHER_SANDSTORM_DESERT &&
+                            CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
+                            !(FindPlayerVehicle(-1, false) &&
+                              (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_HELI ||
+                               FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE)) &&
+                            CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 120000)
+                        {
+                            switch (CGeneral::GetRandomNumber() & 7)
+                            {
+                            case 0:
+                            case 1:
+                            case 2:
+                            case 7:
+                                GenPlane_ModelIndex = 476;
+                                break;
+                            case 3:
+                            case 4:
+                                GenPlane_ModelIndex = 512;
+                                break;
+                            case 5:
+                            case 6:
+                                GenPlane_ModelIndex = 511;
+                                break;
+                            }
+                            GenPlane_Status = PGEN_PLANEPENDING;
+                        }
+                    }
+
+                    if (GenPlane_Status == PGEN_NOPLANE)
+                    {
+                        if (CPopCycle::m_bCurrentZoneIsGangArea && !CTheScripts::IsPlayerOnAMission())
+                        {
+                            if (CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 350000)
+                            {
+                                GenPlane_Status = PGEN_PLANEPENDING;
+                                GenPlane_ModelIndex = 497;
+                            }
+                        }
+                    }
+
+                    if (GenPlane_Status == PGEN_NOPLANE)
+                    {
+                        if (CGameLogic::LaRiotsActiveHere())
+                        {
+                            GenPlane_Status = PGEN_PLANEPENDING;
+                            GenPlane_ModelIndex = 497;
+                        }
+                    }
+                    if (GenPlane_Status == PGEN_NOPLANE)
+                    {
+                        if (CWeather::WeatherRegion != WEATHER_REGION_DEFAULT &&
+                            CWeather::WeatherRegion != WEATHER_REGION_DESERT && !CPopCycle::m_bCurrentZoneIsGangArea &&
+                            CWeather::OldWeatherType != WEATHER_SANDSTORM_DESERT &&
+                            CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
+                            CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 200000 &&
+                            !AreWeInNoBigPlaneZone() &&
+                            !(FindPlayerVehicle(-1, false) &&
+                              (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_HELI ||
+                               FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE)))
+                        {
+                            switch (CGeneral::GetRandomNumber() & 1)
+                            {
+                            case 0:
+                                GenPlane_ModelIndex = 577;
+                                break;
+                            case 1:
+                                GenPlane_ModelIndex = 592;
+                                break;
+                            }
+                            GenPlane_Status = PGEN_PLANEPENDING;
+                        }
+                    }
+                }
+            }
+            else
+                GenPlane_LastTimeGenerated = CTimer::GetTimeInMilliseconds();
+            break;
+        case PGEN_PLANEPENDING:
+            if (!CStreaming::HasModelLoaded(GenPlane_ModelIndex))
+            {
+                CStreaming::RequestModel(GenPlane_ModelIndex, STRFLAG_FORCE_LOAD);
+            }
+            else
+            {
+                CVector TargetCoors;
+                float PlaneOrientation, FlightHeight;
+                if (GenPlane_ModelIndex == 497)
+                {
+                    CVector Coors;
+                    FindPlaneCreationCoors(&Coors, &TargetCoors, &PlaneOrientation, &FlightHeight, false);
+
+                    CHeli *pHeli = new CHeli(GenPlane_ModelIndex, RANDOM_VEHICLE);
+                    pHeli->SetPosition(Coors);
+                    pHeli->SetMatrixForOrientation(PlaneOrientation);
+                    CCarCtrl::JoinCarWithRoadSystem(pHeli);
+                    pHeli->m_aWheelAngularVelocity[1] = 0.22f;
+                    pHeli->SetStatus(STATUS_PHYSICS);
+
+                    CWorld::Add(pHeli);
+
+                    pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLYINDIRECTION;
+                    pHeli->m_FlightDirection = PlaneOrientation;
+                    pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = FlightHeight;
+                    float FlightSpeed = 2.0f / 3.0f;
+                    pHeli->SetMoveSpeed(CMaths::Cos(PlaneOrientation) * FlightSpeed,
+                                        CMaths::Sin(PlaneOrientation) * FlightSpeed, 0.0f);
+                    pHeli->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+                    pHeli->ExtendedRemovalRange = 255;
+                    pHeli->AutoPilot.CruiseSpeed = 50;
+                    pHeli->SetEngineOn(true);
+
+                    Int32 Random = CGeneral::GetRandomNumber() % 2;
+                    switch (Random)
+                    {
+                    case 0:
+                    {
+                        CVehicle *pVictimCar =
+                            CWorld::FindUnsuspectingTargetCar(pHeli->GetPosition(), FindPlayerCoors(-1));
+                        if (pVictimCar)
+                        {
+                            pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FOLLOW_ENTITY;
+                            pHeli->AutoPilot.pTargetEntity = pVictimCar;
+                            pVictimCar->RegisterReference(&pHeli->AutoPilot.pTargetEntity);
+                            pHeli->m_nHeliFlags.bUseSearchLightOnTarget = true;
+                            pHeli->AutoPilot.bWarnTargetEntity = true;
+                            pHeli->AutoPilot.bLeaveAfterAWhile = true;
+                        }
+                        break;
+                    }
+                    case 1:
+                    {
+                        CPed *pVictimPed = CWorld::FindUnsuspectingTargetPed(pHeli->GetPosition(), FindPlayerCoors(-1));
+                        if (pVictimPed)
+                        {
+                            pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FOLLOW_ENTITY;
+                            pHeli->AutoPilot.pTargetEntity = pVictimPed;
+                            pVictimPed->RegisterReference(&pHeli->AutoPilot.pTargetEntity);
+                            pHeli->m_nHeliFlags.bUseSearchLightOnTarget = true;
+                            pHeli->AutoPilot.bWarnTargetEntity = true;
+                            pHeli->AutoPilot.bLeaveAfterAWhile = true;
+                            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pVictimPed);
+                            if (pPedGroup && pPedGroup->GetGroupCreatedBy() != CPedGroup::MISSION_GROUP)
+                            {
+                                CEventDanger eventDanger(pHeli, 200.0f);
+                                eventDanger.SetResponseTaskType(CTaskTypes::TASK_GROUP_FLEE_THREAT);
+                                pPedGroup->GetGroupIntelligence()->AddEvent(eventDanger);
+                            }
+                            else if (!pVictimPed->IsPlayer() && pVictimPed->GetCharCreatedBy() != MISSION_CHAR &&
+                                     pVictimPed->GetPedType() != PEDTYPE_COP)
+                            {
+                                CEventDanger eventDanger(pHeli, 200.0f);
+                                eventDanger.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
+                                pVictimPed->GetPedIntelligence()->AddEvent(eventDanger, false);
+                            }
+                        }
+                        break;
+                    }
+                    }
+                }
+                else
+                {
+                    CVector Coors;
+                    bool bBigPlane = GenPlane_ModelIndex == 577 || GenPlane_ModelIndex == 592;
+                    FindPlaneCreationCoors(&Coors, &TargetCoors, &PlaneOrientation, &FlightHeight, bBigPlane);
+
+                    CPlane *pPlane = new CPlane(GenPlane_ModelIndex, RANDOM_VEHICLE);
+                    pPlane->SetPosition(Coors);
+                    pPlane->m_TakeOffDirection = PlaneOrientation;
+                    pPlane->SetMatrixForOrientation(PlaneOrientation);
+                    CCarCtrl::JoinCarWithRoadSystem(pPlane);
+                    pPlane->SetStatus(STATUS_PHYSICS);
+
+                    CWorld::Add(pPlane);
+
+                    pPlane->AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYINDIRECTION;
+                    pPlane->m_FlightDirectionAvoidingTerrain = pPlane->m_FlightDirection = PlaneOrientation;
+                    pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = FlightHeight;
+                    float FlightSpeed = 2.0f / 3.0f;
+                    pPlane->SetMoveSpeed(CMaths::Cos(PlaneOrientation) * FlightSpeed,
+                                         CMaths::Sin(PlaneOrientation) * FlightSpeed, 0.0f);
+                    pPlane->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+                    if (bBigPlane || (GenPlane_ModelIndex == 520))
+                    {
+                        pPlane->ExtendedRemovalRange = 360;
+                        if (bBigPlane)
+                            pPlane->SetUsesCollision(false);
+                    }
+                    else
+                    {
+                        pPlane->ExtendedRemovalRange = 150;
+                    }
+
+                    if (GenPlane_ModelIndex == 520)
+                    {
+                        pPlane->AutoPilot.Mission = CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE;
+                        pPlane->m_nSuspensionHydraulics = 0;
+                    }
+                    pPlane->SetGearUp();
+                    pPlane->SetEngineOn(true);
+
+                    CStreaming::SetModelIsDeletable(GenPlane_ModelIndex);
+                    CStreaming::SetModelTxdIsDeletable(GenPlane_ModelIndex);
+                }
+
+                GenPlane_LastTimeGenerated = CTimer::GetTimeInMilliseconds();
+                GenPlane_Status = PGEN_NOPLANE;
+            }
+            break;
+        }
+    }
 }
 
 void CPlane::InitPlaneGenerationAndRemoval()
