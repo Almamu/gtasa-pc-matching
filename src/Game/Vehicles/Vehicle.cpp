@@ -30,6 +30,7 @@
 #include "../Peds/PedType.h"
 #include "../Core/General.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/Shadows.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -1163,4 +1164,66 @@ void CVehicle::ReactToVehicleDamage(CPed *pInflictor)
             g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f,
                                 500, 3, false);
     }
+}
+
+void CVehicle::PreRender()
+{
+    if (m_baseVehicleType != VEHICLE_TYPE_TRAIN)
+        CalculateLightingFromCollision();
+
+    PreRenderDriverAndPassengers();
+
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
+    if (pBaseModel->GetNum2dEffects() != 0)
+        ProcessLightsForEntity();
+
+    m_bLightOnFR = false;
+    m_bLightOnFL = false;
+    m_bLightOnRR = false;
+    m_bLightOnRL = false;
+
+    float envMapCoeff = GetLightingFromCol(false) * 0.4f;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    pModelInfo->SetEnvMapCoeff(envMapCoeff);
+}
+
+void CVehicle::DoHeadLightReflectionTwin(CMatrix &matVehicle)
+{
+    CVector lightPosFront =
+        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+    CVector groundPos = GetPosition();
+    float frontX = matVehicle.GetForward().x;
+    float frontY = matVehicle.GetForward().y;
+    float lengthR = frontX * frontX + frontY * frontY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    frontX *= lengthR;
+    frontY *= lengthR;
+
+    float lightWidth = lightPosFront.x * 4.0f, lightDepth = lightWidth * 2.0f, lightShift = lightDepth + 1.0f;
+    RwTexture *pTexture = gpShadowHeadLightsTex;
+
+    groundPos.x += frontX * (lightPosFront.y + lightShift);
+    groundPos.y += frontY * (lightPosFront.y + lightShift);
+    groundPos.z += 2.0f;
+
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+                                  frontY * lightDepth, lightWidth * frontY, -lightWidth * frontX, 45, 45, 45, 7.0f);
+}
+
+void CVehicle::DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight)
+{
+    if (nLightFlags & 1)
+    {
+        if (doLeft && doRight)
+            DoHeadLightReflectionTwin(matVehicle);
+        else if (doLeft)
+            DoHeadLightReflectionSingle(matVehicle, false);
+        else if (doRight)
+            DoHeadLightReflectionSingle(matVehicle, true);
+    }
+    else if (GetModelIndex() == 532)
+        DoHeadLightReflectionTwin(matVehicle);
+    else
+        DoHeadLightReflectionSingle(matVehicle, true);
 }

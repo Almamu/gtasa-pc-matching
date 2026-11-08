@@ -514,4 +514,5 @@ public:
     void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
     void ProcessSirenAndHorn(bool bHornAvailable);
     void FillVehicleWithPeds(bool bBigPeds);
+    void PreRenderDriverAndPassengers();
 };

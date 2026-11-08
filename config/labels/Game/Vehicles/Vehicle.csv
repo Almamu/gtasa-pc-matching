@@ -29,6 +29,7 @@ _ZN8CVehicle19SetVehicleCreatedByEi,__placed_f6d5d70,0
 _ZN8CVehicle19UpdatePassengerListEv,__placed_f6d29e0,0
 _ZN8CVehicle20ClearGettingOutFlagsEh,__placed_f6d3060,0
 _ZN8CVehicle20RemoveVehicleUpgradeEi,__placed_f6df930,0
+_ZN8CVehicle21DoHeadLightReflectionER7CMatrixjhh,__placed_f6e1720,0
 _ZN8CVehicle21GetReplacementUpgradeEi,__placed_f6d3a50,0
 _ZN8CVehicle22ChangeLawEnforcerStateEh,__placed_f6d2330,0
 _ZN8CVehicle22GetVehicleLightsStatusEv,__placed_f6d55c0,0
@@ -39,8 +40,10 @@ _ZN8CVehicle23CreateReplacementAtomicEP14CBaseModelInfoP7RwFrameibb,__placed_f6d
 _ZN8CVehicle23SetComponentAtomicAlphaEP8RpAtomici,__placed_f6d2960,0
 _ZN8CVehicle24ClearVehicleUpgradeFlagsEii,__placed_f6d3210,0
 _ZN8CVehicle24RemoveReplacementUpgradeEi,__placed_f6d39e0,0
+_ZN8CVehicle25DoHeadLightReflectionTwinER7CMatrix,__placed_f6e1600,0
 _ZN8CVehicle28ShufflePassengersToMakeSpaceEv,__placed_f6d2450,0
 _ZN8CVehicle30CalculateLightingFromCollisionEv,__placed_f6d0cf0,0
+_ZN8CVehicle9PreRenderEv,__placed_f6d6480,0
 _ZN8CVehicledlEPv,__placed_f6e2d90,0
 _ZN8CVehiclenwEj,__placed_f6e2d50,0
 _ZN8CVehiclenwEji,__placed_f6e2d60,0
@@ -206,6 +209,8 @@ loc_6d5d5e,__placed_f6d5cf0,110
 loc_6d5d9c,__placed_f6d5d70,44
 loc_6d5e05,__placed_f6d5dd0,53
 loc_6d5e15,__placed_f6d5dd0,69
+loc_6d6492,__placed_f6d6480,18
+loc_6d64b2,__placed_f6d6480,50
 loc_6d7bd0,__placed_f6d7bc0,16
 loc_6d7be4,__placed_f6d7bc0,36
 loc_6d7c3c,__placed_f6d7bc0,124
@@ -238,6 +243,14 @@ loc_6dfa14,__placed_f6df930,228
 loc_6dfa1a,__placed_f6df930,234
 loc_6dfbd2,__placed_f6dfb70,98
 loc_6dfc42,__placed_f6dfbe0,98
+loc_6e1631,__placed_f6e1600,49
+loc_6e1634,__placed_f6e1600,52
+loc_6e1679,__placed_f6e1600,121
+loc_6e1744,__placed_f6e1720,36
+loc_6e1753,__placed_f6e1720,51
+loc_6e1757,__placed_f6e1720,55
+loc_6e1763,__placed_f6e1720,67
+loc_6e1766,__placed_f6e1720,70
 loc_6e2dbf,__placed_f6e2d90,47
 loc_6e3361,__placed_f6e3290,209
 loc_6e337f,__placed_f6e3290,239

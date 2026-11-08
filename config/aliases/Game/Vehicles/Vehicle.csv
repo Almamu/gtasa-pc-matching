@@ -4,6 +4,7 @@ name,label
 ?AddUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle10AddUpgradeEii
 ?AddVehicleUpgrade@CVehicle@@QAEHH@Z,_ZN8CVehicle17AddVehicleUpgradeEi
 ?ClearAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo17ClearAtomicFlagCBEP8RwObjectPv
+?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,_ZN8CVehicle27DoHeadLightReflectionSingleER7CMatrixh
 ?FindOtherUpgrade@CLinkedUpgradeList@CVehicleModelInfo@@QBEFF@Z,_ZNK17CVehicleModelInfo18CLinkedUpgradeList16FindOtherUpgradeEs
 ?Foggyness@CWeather@@2MA,_ZN8CWeather9FoggynessE
 ?HasAlphaMaterialCB@CVehicleModelInfo@@SAPAURpMaterial@@PAU2@PAX@Z,_ZN17CVehicleModelInfo18HasAlphaMaterialCBEP10RpMaterialPv
@@ -18,6 +19,7 @@ name,label
 ?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,_ZN5CPoolI8CVehicle5CHeliE3NewEv
 ?NitrousControl@CAutomobile@@QAEXC@Z,_ZN11CAutomobile14NitrousControlEa
 ?NumLawEnforcerCars@CCarCtrl@@2HA,_ZN8CCarCtrl18NumLawEnforcerCarsE
+?PreRenderDriverAndPassengers@CVehicle@@QAEXXZ,_ZN8CVehicle28PreRenderDriverAndPassengersEv
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?SetAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo15SetAtomicFlagCBEP8RwObjectPv
 ?SetCompAlphaCB@@YAPAURpMaterial@@PAU1@PAX@Z,_Z14SetCompAlphaCBP10RpMaterialPv
@@ -27,6 +29,7 @@ name,label
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
+?gpShadowHeadLightsTex@@3PAURwTexture@@A,gpShadowHeadLightsTex
 ?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE
 ?m_aSpecialColVehicle@CVehicle@@2PAPAV1@A,_ZN8CVehicle20m_aSpecialColVehicleE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
@@ -63,8 +66,11 @@ __real@3d088889,unk_858f10
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3e800000,unk_858c84
+__real@3ecccccd,unk_858ee8
 __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
+__real@40000000,unk_858ca0
+__real@40800000,unk_858b90
 __real@417f0000,unk_871e64
 __real@41800000,unk_8599d0
 __real@437a0000,unk_859f80
