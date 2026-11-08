@@ -2,12 +2,15 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
 #include "Task.h"
 
 class CEntity;
 class CPed;
+class CVector2D;
 class CVehicle;
+class CWeaponInfo;
 
 class CTaskSimpleGunControl : public CTaskSimple
 {
@@ -56,9 +59,67 @@ public:
     static void FinishAnimBeHitCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleFight
+enum eMeleeCommand
 {
+    MCOMMAND_IDLE,
+    MCOMMAND_END_SLOW,
+    MCOMMAND_BLOCK,
+    MCOMMAND_MOVE_FWD,
+    MCOMMAND_MOVE_LEFT,
+    MCOMMAND_MOVE_BACK,
+    MCOMMAND_MOVE_RIGHT,
+    MCOMMAND_SHUFFLE_FWD,
+    MCOMMAND_SHUFFLE_LEFT,
+    MCOMMAND_SHUFFLE_BACK,
+    MCOMMAND_SHUFFLE_RIGHT,
+    MCOMMAND_ATTACK_1,
+    MCOMMAND_ATTACK_2,
+    MCOMMAND_ATTACK_3,
+    MCOMMAND_ATTACK_4,
+    MCOMMAND_END_QUICK,
+    MCOMMAND_END_RUNAWAY,
+    MCOMMAND_END_SPRINTAWAY,
+    MCOMMAND_END_DUCK,
+    MCOMMAND_STEALTH_KILL,
+};
+
+enum eMeleeAttacks
+{
+    MATTACK_1,
+    MATTACK_2,
+    MATTACK_3,
+    MATTACK_GROUND,
+    MATTACK_MOVING,
+};
+
+class CTaskSimpleFight : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    bool m_bIsInControl;  // 0x09
+    bool m_bAnimsReferenced;  // 0x0a
+    AssocGroupId m_nRequiredAnimGroup;  // 0x0c
+    uint16 m_nIdlePeriod;  // 0x10
+    uint16 m_nIdleCounter;  // 0x12
+    int8 m_nContinueStrike;  // 0x14
+    int8 m_nChainCounter;  // 0x15
+    CEntity *m_pTargetEntity;  // 0x18
+    CAnimBlendAssociation *m_pAnim;  // 0x1c
+    CAnimBlendAssociation *m_pIdleAnim;  // 0x20
 public:
+    int8 m_nComboSet;  // 0x24
+    int8 m_nCurrentMove;  // 0x25
+    int8 m_nNextCommand;  // 0x26
+    int8 m_nLastCommand;  // 0x27
+    CTaskSimpleFight(CEntity *, int, uint32);
+    virtual ~CTaskSimpleFight();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    bool ControlFight(CEntity *pTargetEntity, int8 nCommand);
+    int8 GetCurrentCombo() const { return m_nComboSet; }
+    int8 GetCurrentMove() const { return m_nCurrentMove; }
+    int8 GetCurrentCommand() const { return m_nLastCommand; }
     static void FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
@@ -78,7 +139,9 @@ class CTaskSimpleUseGun : public CTaskSimple
 {
     uint8 _pad08[0x10 - 8];
     int8 m_nLastCommand;  // 0x10
-    uint8 _pad11[0x3c - 0x11];
+    uint8 _pad11[0x30 - 0x11];
+    CWeaponInfo *m_pWeaponInfo;  // 0x30
+    uint8 _pad34[0x3c - 0x34];
 public:
     CTaskSimpleUseGun(CEntity *, CVector, int8, int16, bool8);
     virtual ~CTaskSimpleUseGun();
@@ -88,7 +151,9 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
     void ClearAnim(CPed *pPed);
+    bool ControlGunMove(CVector2D *pMoveVec);
     int8 GetCurrentCommand() const { return m_nLastCommand; }
+    CWeaponInfo *GetWeaponInfo() { return m_pWeaponInfo; }
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 

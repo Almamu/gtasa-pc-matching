@@ -5,6 +5,8 @@
 #include "CompressedFloat.h"
 
 class CColLine;
+class CColPoint;
+class CMatrix;
 class CColModel;
 class CColBox;
 class CColSphere;
@@ -13,8 +15,6 @@ class CCollisionData;
 class CSphere;
 class CColTriangle;
 class CColTrianglePlane;
-class CColPoint;
-class CMatrix;
 class CStoredCollPoly;
 class CVector;
 

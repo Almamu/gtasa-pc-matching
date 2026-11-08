@@ -33,6 +33,7 @@ enum ModelInfoType
 #define MI_DRAW_LAST 0x2
 #define MI_DRAW_ADDITIVE 0x4
 #define MI_DONT_WRITE_ZBUFFER 0x8
+#define MI_DONT_CAST_SHADOWS 0x10
 #define MI_IS_LOD 0x20
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
@@ -62,9 +63,38 @@ public:
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
     uint32 GetDrawLast() { return m_flags & MI_DRAW_LAST; }
+    void SetDrawLast(uint32 drawLast)
+    {
+        if (drawLast)
+            m_flags |= MI_DRAW_LAST;
+        else
+            m_flags &= ~MI_DRAW_LAST;
+    }
     uint32 GetDrawAdditive() { return m_flags & MI_DRAW_ADDITIVE; }
+    void SetDrawAdditive(uint32 additive)
+    {
+        if (additive)
+            m_flags |= MI_DRAW_ADDITIVE;
+        else
+            m_flags &= ~MI_DRAW_ADDITIVE;
+    }
     uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
     // PC keeps no model name, only its key (CCutsceneMgr::LoadCutsceneData_preload's inlined copy)
+    void SetDontWriteZBuffer(uint32 dontWrite)
+    {
+        if (dontWrite)
+            m_flags |= MI_DONT_WRITE_ZBUFFER;
+        else
+            m_flags &= ~MI_DONT_WRITE_ZBUFFER;
+    }
+    uint32 GetDontCastShadowsOn() { return m_flags & MI_DONT_CAST_SHADOWS; }
+    void SetDontCastShadowsOn(uint32 dontWrite)
+    {
+        if (dontWrite)
+            m_flags |= MI_DONT_CAST_SHADOWS;
+        else
+            m_flags &= ~MI_DONT_CAST_SHADOWS;
+    }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
     {
@@ -112,6 +142,7 @@ public:
     CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel
     int16 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
+    bool IsDynamic() { return m_dynamicIndex != -1; }
     int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
