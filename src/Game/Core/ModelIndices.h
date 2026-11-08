@@ -44,6 +44,11 @@ extern UInt16 miMlamppost;
 extern UInt16 miLamppost1;
 extern UInt16 miLamppost2;
 extern UInt16 miLamppost3;
+// Android's MI_BOLLARDLIGHT, MI_STREETLAMP1, MI_STREETLAMP2 and MI_TELPOLE02: the binary's names
+extern UInt16 miBollardlight;
+extern UInt16 miStreetlamp1;
+extern UInt16 miStreetlamp2;
+extern UInt16 miTelgrphpole02;
 extern UInt16 miDoublestreetlight1;
 extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
