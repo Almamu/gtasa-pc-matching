@@ -695,6 +695,87 @@ void CPed::SetRadioStation()
     }
 }
 
+void CPed::PositionAttachedPed()
+{
+    if (!m_pAttachToEntity)
+        return;
+
+    CMatrix newMatrix, Matrix2;
+    CVector vecAttachOffset;
+
+    // 544: a model index (no model ids in the DWARF); 21: a car node (no names in the DWARF)
+    if (m_pAttachToEntity->GetModelIndex() == 544 && ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21] &&
+        m_vecAttachOffset.z < -900.0f)
+    {
+        newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21]), false);
+        newMatrix.Detach();
+        vecAttachOffset = m_vecAttachOffset;
+        vecAttachOffset.z += 1000.0f;
+    }
+    else
+    {
+        newMatrix = m_pAttachToEntity->GetMatrix();
+        vecAttachOffset = m_vecAttachOffset;
+    }
+
+    CVector vecFinalPosition = Multiply3x3(newMatrix, vecAttachOffset) + newMatrix.GetTranslate();
+    newMatrix.tx = vecFinalPosition.x;
+    newMatrix.ty = vecFinalPosition.y;
+    newMatrix.tz = vecFinalPosition.z;
+
+    float fEntHeading = CMaths::ATan2(-newMatrix.GetForward().x, newMatrix.GetForward().y);
+
+    if (!IsPlayer())
+    {
+        float fAttachedHeading = fEntHeading;
+        switch (m_nAttachLookDirn)
+        {
+        case 0:
+            break;
+        case 1:
+            fAttachedHeading += HALFPI;
+            break;
+        case 2:
+            fAttachedHeading += PI;
+            break;
+        case 3:
+            fAttachedHeading -= HALFPI;
+            break;
+        }
+
+        fAttachedHeading = CGeneral::LimitRadianAngle(fAttachedHeading);
+        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+
+        float fHeadingDiff = m_fCurrentHeading - fAttachedHeading;
+
+        if (fHeadingDiff > PI)
+            fHeadingDiff -= TWOPI;
+        else if (fHeadingDiff < -PI)
+            fHeadingDiff += TWOPI;
+
+        if (fHeadingDiff > m_fAttachHeadingLimit)
+            m_fCurrentHeading = fAttachedHeading + m_fAttachHeadingLimit;
+        else if (fHeadingDiff < -m_fAttachHeadingLimit)
+            m_fCurrentHeading = fAttachedHeading - m_fAttachHeadingLimit;
+
+        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+    }
+
+    Matrix2.SetRotateZ(m_fCurrentHeading - fEntHeading);
+    newMatrix *= Matrix2;
+
+    SetMatrix(newMatrix);
+
+    if (m_pAttachToEntity->GetIsTypeVehicle() || m_pAttachToEntity->GetIsTypeObject())
+    {
+        m_vecMoveSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecMoveSpeed;
+        m_vecTurnSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecTurnSpeed;
+    }
+
+    m_pGroundPhysical = NULL;
+    SetIsStanding(true);
+}
+
 void CPed::Undress(char *ModelFilename)
 {
     int32 modelId = GetModelIndex();

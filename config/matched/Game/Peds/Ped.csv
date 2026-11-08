@@ -39,6 +39,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5dfd60,src/Game/Peds/Ped.cpp,?RestoreHeadingRate@CPed@@QAEXXZ,matching,16,90,,,,
 5dfd70,src/Game/Peds/Ped.cpp,?RestoreHeadingRateCB@CPed@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,32,90,,,,
 5dfd90,src/Game/Peds/Ped.cpp,?SetRadioStation@CPed@@QAEXXZ,matching,96,90,,,,
+5dfdf0,src/Game/Peds/Ped.cpp,?PositionAttachedPed@CPed@@QAEXXZ,matching,768,90,83d8a0,32,cc,83d8a0
 5e00f0,src/Game/Peds/Ped.cpp,?Undress@CPed@@QAEXPAD@Z,matching,64,90,,,,
 5e0130,src/Game/Peds/Ped.cpp,?Dress@CPed@@QAEXXZ,matching,64,90,,,,
 5e0170,src/Game/Peds/Ped.cpp,?IsAlive@CPed@@QBE_NXZ,matching,32,90,,,,

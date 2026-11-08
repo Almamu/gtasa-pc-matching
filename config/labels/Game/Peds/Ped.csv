@@ -51,6 +51,7 @@ _ZN4CPed18PreRenderAfterTestEv,__placed_f5e65a0,0
 _ZN4CPed18RemoveGogglesModelEv,__placed_f5df170,0
 _ZN4CPed18ResetGunFlashAlphaEv,__placed_f5df4e0,0
 _ZN4CPed18RestoreHeadingRateEv,__placed_f5dfd60,0
+_ZN4CPed19PositionAttachedPedEv,__placed_f5dfdf0,0
 _ZN4CPed19SetPedPositionInCarEv,__placed_f5df910,0
 _ZN4CPed20CalculateNewVelocityEv,__placed_f5e4c50,0
 _ZN4CPed20RestoreHeadingRateCBEP21CAnimBlendAssociationPv,__placed_f5dfd70,0
@@ -85,6 +86,7 @@ _ZNK4CPed7IsAliveEv,__placed_f5e0170,0
 _ZNK4CPed8IsPlayerEv,__placed_f5df8f0,0
 _eh_handler_5df560,__placed_x5df560,85
 _eh_handler_5df910,__placed_x5df910,19
+_eh_handler_5dfdf0,__placed_x5dfdf0,19
 _eh_handler_5e1fa0,__placed_x5e1fa0,16
 _eh_handler_5e4390,__placed_x5e4390,22
 _eh_handler_5e57f0,__placed_x5e57f0,8
@@ -100,6 +102,8 @@ _eh_unwind_5df560_6,__placed_x5df560,63
 _eh_unwind_5df560_7,__placed_x5df560,74
 _eh_unwind_5df910_0,__placed_x5df910,0
 _eh_unwind_5df910_1,__placed_x5df910,8
+_eh_unwind_5dfdf0_0,__placed_x5dfdf0,0
+_eh_unwind_5dfdf0_1,__placed_x5dfdf0,11
 _eh_unwind_5e1fa0_0,__placed_x5e1fa0,0
 _eh_unwind_5e1fa0_1,__placed_x5e1fa0,8
 _eh_unwind_5e4390_0,__placed_x5e4390,0
@@ -230,6 +234,22 @@ loc_5dfd32,__placed_f5dfce0,82
 loc_5dfd41,__placed_f5dfce0,97
 loc_5dfdde,__placed_f5dfd90,78
 loc_5dfded,__placed_f5dfd90,93
+loc_5dfeb1,__placed_f5dfdf0,193
+loc_5dfec9,__placed_f5dfdf0,217
+loc_5dfef0,__placed_f5dfdf0,256
+loc_5dff72,__placed_f5dfdf0,386
+loc_5dff7e,__placed_f5dfdf0,398
+loc_5dff88,__placed_f5dfdf0,408
+loc_5dff8c,__placed_f5dfdf0,412
+loc_5dffc8,__placed_f5dfdf0,472
+loc_5dffdb,__placed_f5dfdf0,491
+loc_5dfff6,__placed_f5dfdf0,518
+loc_5e0013,__placed_f5dfdf0,547
+loc_5e0019,__placed_f5dfdf0,553
+loc_5e002e,__placed_f5dfdf0,574
+loc_5e0072,__placed_f5dfdf0,642
+loc_5e009e,__placed_f5dfdf0,686
+loc_5e00d7,__placed_f5dfdf0,743
 loc_5e010c,__placed_f5e00f0,28
 loc_5e010e,__placed_f5e00f0,30
 loc_5e0156,__placed_f5e0130,38

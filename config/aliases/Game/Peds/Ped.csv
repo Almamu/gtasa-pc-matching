@@ -188,10 +188,13 @@ __real@42c80000,unk_858628
 __real@437f0000,sniperZoomValue
 __real@43b40000,unk_859e2c
 __real@44340000,unk_86c2f8
+__real@447a0000,unk_858c4c
 __real@bc23d70a,unk_86c310
 __real@bdcccccd,unk_858ef4
 __real@be851eb8,unk_86c334
 __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
+__real@c0490fdb,_minusPi
 __real@c0800000,unk_859c3c
+__real@c4610000,unk_86c2fc
 _g_bUsingAnimViewer,unk_b72c70
