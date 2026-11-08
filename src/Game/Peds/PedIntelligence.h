@@ -146,6 +146,14 @@ public:
     static int ms_iAcquaintanceScanPeriod;
     static int ms_iAcquaintanceLatencyPeriodDefinite;
     static int ms_iAcquaintanceLatencyPeriodMaybe;
+    static float ms_fThresholdDotProduct;
+    void ScanForPedAcquaintanceEvents(CPed &ped, CEntity **ppNearbyPeds, const int iMaxNumPeds);
+    void FindClosestAcquaintance(CPed &ped, const int iAcquaintanceScanTypeExclusive, CEntity **ppNearbyPeds,
+                                 const int iMaxNumPeds, CPed *&pAcquaintancePed, int &iAcquaintancePedScanType);
+protected:
+    int ScanAcquaintanceTypes(const CPed &ped, const int iAcquaintanceScanTypeExclusive, const int iAddedType,
+                              CPed *pOtherPed, CPed *&pAcquaintancePed, int &iAcquaintancePedScanType);
+    bool AddAcquaintanceEvent(const CPed &ped, const int iAcquaintanceType, CPed *pAcquaintancePed);
 };
 
 class CSexyPedScanner
@@ -277,6 +285,7 @@ public:
     ~CEventScanner();
     void Clear();
     void ScanForEventsNow(const CPed &ped, const int iScanType);
+    void ScanForEvents(CPed &ped);
 };
 
 class CPedStuckChecker
@@ -551,4 +560,6 @@ private:
     void ProcessStaticCounter();
 public:
     static void SortAndStaggerAllPedsEventScannerTimers();
+    void ProcessFirst();
+    void Process();
 };

@@ -15,6 +15,7 @@ name,label
 ??_C@_0BEB@CJEEANIN@?$CFd?0?5?$CFd?0?5?$CFd?0?5?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFd?0?5@,aDDDFFFFDDFFFFF
 ??_C@_0BH@NNPKJIOH@data?2decision?2allowed?2?$AA@,aDataDecisionAl
 ??_C@_0N@KPLPDBB@PedEvent?4txt?$AA@,aPedevent_txt
+?AddAcquaintanceEvent@CPedAcquaintanceScanner@@IAE_NABVCPed@@HPAV2@@Z,sub_606ba0
 ?AddEffect@CAttractorScanner@@QAEXPAVC2dEffect@@PAVCEntity@@ABVCPed@@@Z,sub_5fffd0
 ?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,_ZN17CTaskSimpleUseGun9ClearAnimEP4CPed
 ?ComputeDefaultTasks@CPedGroupIntelligence@@QAEXPAVCPed@@@Z,sub_5f88d0
@@ -40,12 +41,16 @@ name,label
 ?LIGHT_AI_SCALE_RANGE@@3MA,unk_8d2384
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
 ?Process@CPedScriptedTaskRecord@@SAXXZ,_ZN22CPedScriptedTaskRecord7ProcessEv
+?RecordRelationshipWithPlayer@CPlayerRelationshipRecorder@@QAEXPBVCPed@@@Z,_ZN27CPlayerRelationshipRecorder28RecordRelationshipWithPlayerEPK4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?STEALTH_KILL_RANGE@@3MA,unk_8d2398
+?ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z,_ZN22CCollisionEventScanner22ScanForCollisionEventsER4CPedP11CEventGroup
 ?ScanForEntitiesInRange@CEntityScanner@@MAEXHABVCPed@@@Z,_ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed
+?ScanForEvents@CEventScanner@@QAEXAAVCPed@@@Z,_ZN13CEventScanner13ScanForEventsER4CPed
 ?SetGroupDecisionMakerType@CPedGroupIntelligence@@QAEXH@Z,_ZN21CPedGroupIntelligence25SetGroupDecisionMakerTypeEi
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetScriptCommandTask@CPedGroupIntelligence@@QAEXPAVCPed@@ABVCTask@@@Z,sub_5f8560
+?TestPedStuck@CPedStuckChecker@@QAE_NPAVCPed@@PAVCEventGroup@@@Z,_ZN16CPedStuckChecker12TestPedStuckEP4CPedP11CEventGroup
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_HalfPedHeight@@3MB,unk_86c8e8
@@ -68,9 +73,12 @@ name,label
 ?ms_fSearchDistance@CPedAttractorManager@@2MB,unk_86c52c
 ?ms_fSenseRange@CPedIntelligence@@2MB,unk_86c928
 ?ms_fSenseRangeOfGangPeds@CPedIntelligence@@2MB,unk_86c930
+?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_fVehicleAvoidDistance@CVehiclePotentialCollisionScanner@@2MB,unk_86c8dc
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_grp_DM_Names@CDecisionMakerTypesFileLoader@@2PAPADA,unk_8d2378
+?ms_iAcquaintanceLatencyPeriodDefinite@CPedAcquaintanceScanner@@2HA,unk_8d235c
+?ms_iAcquaintanceLatencyPeriodMaybe@CPedAcquaintanceScanner@@2HA,unk_8d2360
 ?ms_iAcquaintanceScanPeriod@CPedAcquaintanceScanner@@2HA,unk_8d2358
 ?ms_iStaticCountColPosToleranceSqr@CPedIntelligence@@2MB,unk_86c940
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
@@ -93,6 +101,7 @@ __real@42c80000,unk_858628
 __real@43fa0000,unk_858b58
 __real@44bb8000,unk_86cd80
 __real@461c4000,unk_859aa4
+__real@bf000000,unk_858f40
 __real@bf800000,fMinusOne
 __real@c53b8000,unk_859a90
 __stricmp,strcasecmp
