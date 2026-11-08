@@ -77,9 +77,12 @@ public:
     bool Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
               CVector *pAltPosn);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
+    eWeaponState GetWeaponState() { return m_eState; }
     void SetWeaponAmmoInClip(int32 nAmmoInClip) { m_nAmmoInClip = nAmmoInClip; }
+    int32 GetWeaponAmmoInClip() { return m_nAmmoInClip; }
     void SetWeaponAmmoTotal(int32 nAmmoTotal) { m_nAmmoTotal = nAmmoTotal; }
     int32 GetWeaponAmmoTotal() { return m_nAmmoTotal; }
+    bool GetFirstPersonWeaponMode() { return m_bFirstPersonWeaponModeSelected; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();
@@ -105,6 +108,7 @@ public:
     void SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEntity, CVector &vecStart, CColPoint &colPoint,
                         CMatrix &testMat);
     bool TakePhotograph(CEntity *pEntity, CVector *cameraPos);
+    bool FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn, float fThrowForce);
     bool FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn);
     bool FireM16_1stPerson(CPed *pEntity);
     static void DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget);

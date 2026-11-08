@@ -5,6 +5,7 @@
 #include "WeaponInfo.h"
 #include "explosion.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
@@ -1896,4 +1897,256 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
         *pShotTarget =
             *pShotOrigin + (ppResults[BestOne]->GetPosition() - *pShotOrigin) * (ShotLength / LengthToTarget);
     }
+}
+
+// PC's differs from Android's where the asm shows it: no haptics, a test for a weapon that's reloading, bUseTimer set
+// again after the shotgun and FireM16_1stPerson, and bWeaponFired set by the detonator and not before the switch (the
+// default case returns whatever its stack slot holds)
+bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt,
+                   CVector *pTargetPosn, CVector *pAltPosn)
+{
+    bool bWeaponFired;
+    bool bUseTimer = true;
+    CVector offset(0.0f, 0.0f, 0.6f);
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    CPed *pThisPed = NULL;
+
+    if (pEntity && pEntity->GetIsTypePed())
+    {
+        pThisPed = (CPed *)pEntity;
+        pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, pThisPed->GetWeaponSkill(m_eWeaponType));
+    }
+
+    if (pStartPosn == NULL)
+    {
+        offset = pEntity->GetMatrix() * offset;
+        pStartPosn = &offset;
+        pBarrelPosn = &offset;
+    }
+
+    if (m_bFirstPersonWeaponModeSelected)
+    {
+        float fShotHeading = pEntity->GetHeading() * RADTODEG;
+        pStartPosn->x -= sinf(fShotHeading * 0.017453216f) * 0.15f;
+        pStartPosn->y += cosf(fShotHeading * 0.017453216f) * 0.15f;
+    }
+
+    if (m_eState == WEAPONSTATE_READY || m_eState == WEAPONSTATE_FIRING)
+    {
+        if (m_nAmmoInClip <= 0)
+        {
+            if (m_nAmmoTotal <= 0 || m_eState == WEAPONSTATE_RELOADING)
+                return false;
+            Reload(NULL);
+        }
+    }
+    else
+        return false;
+
+    switch (m_eWeaponType)
+    {
+    case WEAPONTYPE_SHOTGUN:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN:
+    case WEAPONTYPE_SPAS12_SHOTGUN:
+        bWeaponFired = FireInstantHit(pEntity, pStartPosn, pBarrelPosn, pTargetEnt, pTargetPosn, pAltPosn, false, true);
+        bUseTimer = true;
+        break;
+    case WEAPONTYPE_SNIPERRIFLE:
+        if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 &&
+            TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER)
+            bWeaponFired = FireSniper((CPed *)pEntity, pTargetEnt, pTargetPosn);
+        else
+            bWeaponFired = FireInstantHit(pEntity, pStartPosn, pBarrelPosn, pTargetEnt, pTargetPosn, NULL, false, true);
+        break;
+    case WEAPONTYPE_PISTOL:
+    case WEAPONTYPE_PISTOL_SILENCED:
+    case WEAPONTYPE_DESERT_EAGLE:
+    case WEAPONTYPE_MICRO_UZI:
+    case WEAPONTYPE_MP5:
+    case WEAPONTYPE_AK47:
+    case WEAPONTYPE_M4:
+    case WEAPONTYPE_TEC9:
+    case WEAPONTYPE_COUNTRYRIFLE:
+    case WEAPONTYPE_MINIGUN:
+        if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 &&
+            (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
+             TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON))
+        {
+            bWeaponFired = FireM16_1stPerson((CPed *)pEntity);
+            bUseTimer = true;
+        }
+        else
+        {
+            bWeaponFired =
+                FireInstantHit(pEntity, pStartPosn, pBarrelPosn, pTargetEnt, pTargetPosn, pAltPosn, false, true);
+            if (pThisPed &&
+                (!pThisPed->m_nPedFlags.bInVehicle || (pThisPed->GetPedIntelligence()->GetTaskActive() &&
+                                                       pThisPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() ==
+                                                           CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)))
+                bUseTimer = false;
+        }
+        break;
+    case WEAPONTYPE_ROCKETLAUNCHER:
+    case WEAPONTYPE_ROCKETLAUNCHER_HS:
+        if (pEntity->GetIsTypePed() && (pTargetEnt || pTargetPosn))
+        {
+            CVector vecDiff;
+            if (pTargetEnt)
+                vecDiff = pTargetEnt->GetPosition() - pEntity->GetPosition();
+            else
+                vecDiff = *pTargetPosn - pEntity->GetPosition();
+
+            if (vecDiff.Magnitude() > 8.0f || ((CPed *)pEntity)->IsPlayer())
+                bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, 0.0f);
+            else
+                bWeaponFired = false;
+        }
+        else
+            bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, 0.0f);
+        break;
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_TEARGAS:
+    case WEAPONTYPE_MOLOTOV:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+        if (pTargetPosn)
+        {
+            CVector vecDiff = *pTargetPosn - pEntity->GetPosition();
+            float fForce = (vecDiff.Magnitude() - 10.0f) * 0.1f;
+            if (fForce < 0.2f)
+                fForce = 0.2f;
+            else if (fForce > 1.0f)
+                fForce = 1.0f;
+            bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, fForce);
+        }
+        else if (pEntity == FindPlayerPed(-1))
+            bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, NULL,
+                                          ((CPed *)pEntity)->GetPlayerData()->m_fAttackButtonCounter / 26.666666f);
+        else
+            bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, NULL, 0.3f);
+        break;
+    case WEAPONTYPE_FLAMETHROWER:
+    case WEAPONTYPE_SPRAYCAN:
+    case WEAPONTYPE_EXTINGUISHER:
+        bWeaponFired = FireAreaEffect(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn);
+        bUseTimer = false;
+        break;
+    case WEAPONTYPE_DETONATOR:
+        CWorld::UseDetonator(pEntity);
+        m_nAmmoInClip = m_nAmmoTotal = 1;
+        bWeaponFired = true;
+        break;
+    case WEAPONTYPE_CAMERA:
+        bWeaponFired = TakePhotograph(pEntity, pBarrelPosn);
+        break;
+    default:
+        break;
+    }
+
+    if (bWeaponFired)
+    {
+        bool bPlayerFired = false;
+
+        if (pEntity->GetIsTypePed())
+        {
+            if (m_eWeaponType != WEAPONTYPE_CAMERA)
+            {
+                ((CPed *)pEntity)->m_nPedFlags.bFiringWeapon = true;
+
+                if (((CPed *)pEntity)->IsPlayer())
+                    bPlayerFired = true;
+            }
+
+            ((CPed *)pEntity)->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE);
+
+            if (bPlayerFired && pTargetEnt && pTargetEnt->GetIsTypePed() && m_eWeaponType != WEAPONTYPE_PISTOL_SILENCED)
+                ((CPed *)pEntity)->Say(CONTEXT_GLOBAL_SHOOT, 200, 1.0f, false, false, false);
+        }
+
+        if (m_eWeaponType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+        {
+            ((CPed *)pEntity)->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
+            if (((CPed *)pEntity)
+                    ->m_WeaponSlots[((CPed *)pEntity)->GetWeaponSlot(WEAPONTYPE_REMOTE_SATCHEL_CHARGE)]
+                    .m_nAmmoTotal <= 1)
+            {
+                ((CPed *)pEntity)->m_WeaponSlots[((CPed *)pEntity)->GetWeaponSlot(WEAPONTYPE_DETONATOR)].m_eState =
+                    WEAPONSTATE_READY;
+                ((CPed *)pEntity)->SetCurrentWeapon(WEAPONTYPE_DETONATOR);
+            }
+        }
+
+        if (bPlayerFired)
+        {
+            switch (m_eWeaponType)
+            {
+            case WEAPONTYPE_PISTOL:
+            case WEAPONTYPE_PISTOL_SILENCED:
+            case WEAPONTYPE_DESERT_EAGLE:
+            case WEAPONTYPE_SHOTGUN:
+            case WEAPONTYPE_SAWNOFF_SHOTGUN:
+            case WEAPONTYPE_SPAS12_SHOTGUN:
+            case WEAPONTYPE_MICRO_UZI:
+            case WEAPONTYPE_MP5:
+            case WEAPONTYPE_AK47:
+            case WEAPONTYPE_M4:
+            case WEAPONTYPE_TEC9:
+            case WEAPONTYPE_COUNTRYRIFLE:
+            case WEAPONTYPE_SNIPERRIFLE:
+            case WEAPONTYPE_MINIGUN:
+                CStats::IncrementStat(ROUNDS_FIRED, 1.0f);
+                break;
+            case WEAPONTYPE_GRENADE:
+            case WEAPONTYPE_MOLOTOV:
+            case WEAPONTYPE_ROCKET:
+            case WEAPONTYPE_ROCKETLAUNCHER:
+            case WEAPONTYPE_ROCKETLAUNCHER_HS:
+            case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+            case WEAPONTYPE_DETONATOR:
+                CStats::IncrementStat(EXPLOSIVES_USED, 1.0f);
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
+        {
+            if (m_nAmmoInClip > 0)
+                m_nAmmoInClip--;
+            if (m_nAmmoTotal > 0 && (m_nAmmoTotal < 25000 || bPlayerFired))
+                if (!bPlayerFired || CStats::GetPercentageProgress() < 100.0f || m_eWeaponType == WEAPONTYPE_DETONATOR)
+                    m_nAmmoTotal--;
+        }
+
+        m_eState = WEAPONSTATE_FIRING;
+
+        if (m_nAmmoInClip == 0)
+        {
+            if (m_nAmmoTotal == 0)
+            {
+                if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
+                    CPad::GetPad(0)->Clear(false, true);
+                return true;
+            }
+            m_eState = WEAPONSTATE_RELOADING;
+            m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime();
+            if (pEntity == FindPlayerPed(-1) && CWorld::Players[CWorld::PlayerInFocus].FastReload)
+                m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime() / 4;
+            return true;
+        }
+
+        if (bUseTimer)
+        {
+            if (m_eWeaponType == WEAPONTYPE_CAMERA)
+                m_nTimer = CTimer::GetTimeInMilliseconds() + 1100;
+            else
+                m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponFiringRate();
+        }
+        else
+            m_nTimer = CTimer::GetTimeInMilliseconds();
+    }
+
+    if (m_eWeaponType == WEAPONTYPE_UNARMED || m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
+        return true;
+    return bWeaponFired;
 }
