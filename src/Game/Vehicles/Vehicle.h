@@ -403,6 +403,7 @@ public:
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
+    void SetGettingInFlags(uint8 nGettingIn);
     void ClearGettingInFlags(uint8 nGettingIn);
     bool UsesSiren() const;
     bool ShufflePassengersToMakeSpace();

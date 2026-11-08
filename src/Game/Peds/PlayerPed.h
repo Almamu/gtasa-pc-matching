@@ -25,6 +25,7 @@ enum eSprintType
 class CPlayerPed : public CPed
 {
 public:
+    static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed *m_pMouseLockOnRecruitPed;  // 0x79c
     int m_iMouseLockOnRecruitTimer;  // 0x7a0
     CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay);

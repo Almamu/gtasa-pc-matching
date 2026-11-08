@@ -19,6 +19,8 @@ public:
     static CVector ms_vecPedBedRAnimOffset;
     static CVector ms_vecPedDeskAnimOffset;
     static CVector ms_vecPedChairAnimOffset;
+    static const float ms_fMaxSpeed_CanDragPedOut;
+    static const float ms_fMaxSpeed_PlayerCanDragPedOut;
     static float ms_fPlayerMinQuitTime;
     static bool GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
                                            const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
@@ -29,6 +31,10 @@ public:
     static bool CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor);
     static bool IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset);
     static CVector GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor);
+    static bool CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped);
+    static bool IsCarQuickJackPossible(const CVehicle &vehicle, const int iDoor, const CPed &ped);
+    static bool IsCarSlowJackRequired(const CVehicle &vehicle, const int iDoor, const CPed &ped);
+    static CPed *ComputeSlowJackedPed(const CVehicle &vehicle, const int iTargetDoor);
     static bool CarHasDoorToClose(const CVehicle &vehicle, const int iDoor);
     static bool IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, const int iDoorOpposite);
     static bool IsVehicleStealable(const CVehicle &vehicleToSteal, const CPed &ped);

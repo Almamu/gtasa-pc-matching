@@ -114,6 +114,24 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+// 0x10 bytes
+class CTaskComplexEnterBoatAsDriver : public CTaskComplex
+{
+    friend class CTaskComplexEnterCar;
+    CVehicle *m_pTargetVehicle;  // 0x0c
+public:
+    virtual ~CTaskComplexEnterBoatAsDriver();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexEnterBoatAsDriver(m_pTargetVehicle); }  // vtable 1
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+    CTaskComplexEnterBoatAsDriver(CVehicle *);
+private:
+    CTask *CreateSubTask(const int iSubTaskType) const;
+};
+
 class CTaskComplexStealCar : public CTaskComplex
 {
     uint8 _pad0c[0x20 - 0xc];
@@ -403,42 +421,88 @@ protected:
     uint8 m_bQuitAfterOpeningDoor : 1;
     uint8 m_bQuitAfterDraggingPedOut : 1;
     uint8 m_bCarryOnAfterFallingOff : 1;
-    uint8 _pad14[0x50 - 0x14];  // 0x14: not declared yet
+    int m_iTargetDoor;  // 0x14
+    int m_iTargetDoorOppositeToFlag;  // 0x18
+    int m_iTargetSeat;  // 0x1c
+    int m_iDraggedPedDownTime;  // 0x20
+    int m_iMoveState;  // 0x24
+    uint8 m_nNumGettingInSet;  // 0x28
+    uint8 m_nCamMovementChoice;  // 0x29
+private:
+    CVector m_vTargetDoorPos;  // 0x2c
+    CTaskUtilityLineUpPedWithCar *m_pTaskUtilityLineUpPedWithCar;  // 0x38
+    bool m_bIsAborting;  // 0x3c
+    CPed *m_pDraggedPed;  // 0x40
+    uint8 m_nDoorFlagsSet;  // 0x44
+    float m_fCruiseSpeed;  // 0x48
+    int m_iEnterCarStartTime;  // 0x4c
 public:
     CTaskComplexEnterCar(CVehicle *, const bool, const bool, const bool, const bool);
-    virtual ~CTaskComplexEnterCar();
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-    virtual CTask *CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed);
+    virtual ~CTaskComplexEnterCar();  // vtable 0
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed);  // vtable 11
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+    CVector GetTargetPos();
+    int GetTargetDoor() const;
+    int GetEnterCarStartTime() const { return m_iEnterCarStartTime; }
+    void GetCameraStickModifier(CPed *pPed, float fCamDist, float &fAlpha, float &fBeta, float &fStickAlpha,
+                                float &fStickBeta);
+    CVehicle *GetCameraAvoidVehicle();
+protected:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+private:
+    int ComputeTargetDoorOppositeToFlag();
+    void SetVehicleFlags(CPed *pPed);
+    void PrepareVehicleForPedEnter(CPed *pPed);
+    void PreparePedForVehicleEnter(CPed *pPed);
+    void CreateTaskUtilityLineUpPedWithCar(CPed *pPed);
 };
 
 class CTaskComplexEnterCarAsDriver : public CTaskComplexEnterCar
 {
 public:
     CTaskComplexEnterCarAsDriver(CVehicle *);
-    virtual ~CTaskComplexEnterCarAsDriver();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual ~CTaskComplexEnterCarAsDriver();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskComplexEnterCarAsDriver *p = new CTaskComplexEnterCarAsDriver(m_pTargetVehicle);
+        p->m_iMoveState = m_iMoveState;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER; }  // vtable 4
 };
 
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar
 {
 public:
     CTaskComplexEnterCarAsPassenger(CVehicle *, const int, const bool);
-    virtual ~CTaskComplexEnterCarAsPassenger();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual ~CTaskComplexEnterCarAsPassenger();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskComplexEnterCarAsPassenger *p =
+            new CTaskComplexEnterCarAsPassenger(m_pTargetVehicle, m_iTargetSeat, m_bCarryOnAfterFallingOff);
+        p->m_iMoveState = m_iMoveState;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER; }  // vtable 4
 };
 
 class CTaskComplexOpenDriverDoor : public CTaskComplexEnterCar
 {
 public:
     CTaskComplexOpenDriverDoor(CVehicle *);
-    virtual ~CTaskComplexOpenDriverDoor();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual ~CTaskComplexOpenDriverDoor();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskComplexOpenDriverDoor *p = new CTaskComplexOpenDriverDoor(m_pTargetVehicle);
+        p->m_iMoveState = m_iMoveState;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR; }  // vtable 4
     bool AchievedOpenDriverDoor() const { return m_bQuitAfterOpeningDoor; }
 };
 
@@ -446,9 +510,14 @@ class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar
 {
 public:
     CTaskComplexOpenPassengerDoor(CVehicle *, const int);
-    virtual ~CTaskComplexOpenPassengerDoor();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual ~CTaskComplexOpenPassengerDoor();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskComplexOpenPassengerDoor *p = new CTaskComplexOpenPassengerDoor(m_pTargetVehicle, m_iTargetSeat);
+        p->m_iMoveState = m_iMoveState;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR; }  // vtable 4
     bool AchievedOpenPassengerDoor() const { return m_bQuitAfterOpeningDoor; }
 };
 
@@ -458,10 +527,75 @@ class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar
     CPed *m_pTargetPed;  // 0x50
 public:
     CTaskComplexDragPedFromCar(CPed *, const int);
-    virtual ~CTaskComplexDragPedFromCar();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual ~CTaskComplexDragPedFromCar();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        return new CTaskComplexDragPedFromCar(m_pTargetPed, m_iDraggedPedDownTime);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR; }  // vtable 4
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    CPed *GetTargetPed();
     bool AchievedDragPedFromCar() const { return m_bQuitAfterDraggingPedOut; }
+};
+
+// 0x24 bytes
+class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex
+{
+public:
+    static const int ms_iTime;
+private:
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    int m_iTime;  // 0x10
+    int m_iMoveState;  // 0x14
+    CTaskTimer m_timer;  // 0x18
+public:
+    CTaskComplexEnterCarAsDriverTimed(CVehicle *, const int);
+    virtual ~CTaskComplexEnterCarAsDriverTimed();  // vtable 0
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskComplexEnterCarAsDriverTimed *p = new CTaskComplexEnterCarAsDriverTimed(m_pTargetVehicle, m_iTime);
+        p->m_iMoveState = m_iMoveState;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    virtual void StopTimer(const CEvent *pEvent);  // vtable 5
+    CVehicle *GetVehicle();
+};
+
+// 0x2c bytes
+class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex
+{
+public:
+    static const int ms_iTime;
+private:
+    CVehicle *m_pTargetVehicle;  // 0x0c
+    int m_iTime;  // 0x10
+    int m_iTargetSeat;  // 0x14
+    bool m_bCarryOnAfterFallingOff;  // 0x18
+    int m_iMoveState;  // 0x1c
+    CTaskTimer m_timer;  // 0x20
+public:
+    CTaskComplexEnterCarAsPassengerTimed(CVehicle *, const int, const int, const bool);
+    virtual ~CTaskComplexEnterCarAsPassengerTimed();  // vtable 0
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskComplexEnterCarAsPassengerTimed *p = new CTaskComplexEnterCarAsPassengerTimed(
+            m_pTargetVehicle, m_iTargetSeat, m_iTime, m_bCarryOnAfterFallingOff);
+        p->m_iMoveState = m_iMoveState;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED; }  // vtable 4
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    virtual void StopTimer(const CEvent *pEvent);  // vtable 5
+    CVehicle *GetTargetVehicle() const;
 };
