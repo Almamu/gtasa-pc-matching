@@ -148,7 +148,8 @@ public:
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
     Int8 SpeedFromNodes;  // 0x41
-    uint8 _pad42[0x6];  // 0x42: not declared yet
+    uint8 _pad42[0x2];  // 0x42: not declared yet
+    float SpeedMultiplier;  // 0x44
     UInt8 HooverDistFromTarget;  // 0x48
     Int8 SpeedCheat;  // 0x49
     Int8 AimAheadOfTarget;  // 0x4a
@@ -168,8 +169,9 @@ public:
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x24];  // 0x68: not declared yet
     CEntity *pTargetEntity;  // 0x8c
-    uint8 _pad90[0x4];  // 0x90: not declared yet
+    CEntity *pObstructingEntity;  // 0x90
     Int8 RecordingNumber;  // 0x94
     Int8 Diversion;  // 0x95
     uint8 _pad96[0x2];  // 0x96: not declared yet
+    void ModifySpeed(float NewSpeed);
 };

@@ -11,4 +11,5 @@ public:
     static void AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger);
     static Int8 FindPoliceCarMissionForWantedLevel();
     static Int32 FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle);
+    static void CarHasReasonToStop(CVehicle *pVehicle);
 };

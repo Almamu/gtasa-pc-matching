@@ -195,7 +195,7 @@ public:
     Int16 m_upgrades[15];  // 0x43a
     float m_wheelScale;  // 0x458
     UInt16 CarAlarmState;  // 0x45c
-    uint8 _pad45e[0x2];  // 0x45e: not declared yet
+    UInt16 ForcedRandomSeed;  // 0x45e
     CPed *pDriver;  // 0x460
     CPed *pPassengers[8];  // 0x464
     uint8 m_nNumPassengers;  // 0x484

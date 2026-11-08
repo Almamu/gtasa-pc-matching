@@ -21,6 +21,7 @@
 class CAutomobile;
 class CEntity;
 class CHeli;
+class CPhysical;
 class CPlane;
 class CPtrList;
 class CVector;
@@ -56,6 +57,24 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static float FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle);
+    static void ScanForPedDanger(CVehicle *pVehicle);
+    static void SlowCarOnRailsDownForTrafficAndLights(CVehicle *pVehicle);
+    static void SlowCarDownForCarsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                             float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
+    static void SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed);
+    static void SlowCarDownForObjectsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                                float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
+    static float FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pException, float Direction,
+                                                float CarOrientation, float CheckDistMult);
+    static void WeaveThroughCarsSectorList(CPtrList &list, CVehicle *pVehicle, CPhysical *pException, float MinX,
+                                           float MinY, float MaxX, float MaxY, float *pLeftAngle, float *pRightAngle);
+    static void WeaveThroughPedsSectorList(CPtrList &list, CVehicle *pVehicle, CPhysical *pException, float MinX,
+                                           float MinY, float MaxX, float MaxY, float *pLeftAngle, float *pRightAngle);
+    static void WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                              float MaxY, float *pLeftAngle, float *pRightAngle);
+    static void FindNodesThisCarIsNearestTo(CVehicle *pVeh, CNodeAddress &BestOldNode, CNodeAddress &BestNewNode);
+    static void FindLinksToGoWithTheseNodes(CVehicle *pVehicle);
     static void WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
     static void WeaveForObject(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
     static void WeaveForPed(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
