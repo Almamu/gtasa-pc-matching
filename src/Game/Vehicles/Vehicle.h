@@ -42,6 +42,12 @@ enum
     PERMANENT_VEHICLE,
 };
 
+enum eBikeWheelSpecial
+{
+    BIKE_WHEEL_F_STD,
+    BIKE_WHEEL_R_STD,
+};
+
 enum eCarLockState
 {
     CARLOCK_NONE,
@@ -250,7 +256,9 @@ public:
     UInt8 NumPedsForRoadBlock;  // 0x4ae
     uint8 _pad4af[0x5];  // 0x4af: not declared yet
     uint8 m_nCurrentGear;  // 0x4b4
-    uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
+    uint8 _pad4b5[0x3];  // 0x4b5: not declared yet
+    float m_fGearChangeCount;  // 0x4b8
+    uint8 _pad4bc[0x4];  // 0x4bc: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
@@ -489,6 +497,14 @@ public:
     void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
     void AddExhaustParticles();
     void AddDamagedVehicleParticles();
+    void UpdateClumpAlpha();
+    void ActivateBombWhenEntered();
+    void ProcessCarAlarm();
+    void ProcessSirenAndHorn(bool bHornAvailable);
+    void ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                          int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                          float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float *pWheelPitchIncrement,
+                          tWheelState *pWheelState, eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
     bool IsAlarmActivated() const
     {
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
