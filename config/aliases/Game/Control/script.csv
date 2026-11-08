@@ -5,6 +5,7 @@ name,label
 ??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_02JDPG@rb?$AA@,mode
+??_C@_06BALNJMNP@player?$AA@,txdName
 ??_C@_06LNKFDEGN@noname?$AA@,aNoname
 ??_C@_06OLONEIEH@script?$AA@,aScript
 ??_C@_08BJPCLEBP@main?4scm?$AA@,aMain_scm
@@ -159,12 +160,14 @@ name,label
 ?pIdleScripts@CTheScripts@@2PAVCRunningScript@@A,_ZN11CTheScripts12pIdleScriptsE
 __local_src_Game_Control_script__processCommandFuncs,_opcodeHandlerTable
 __real@00000000,fZero
+__real@3a83126f,unk_858cdc
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3e99999a,unk_858c24
 __real@3f000000,unk_858b8c
 __real@40800000,unk_858b90
 __real@447a0000,unk_858c4c
+__real@c2c80000,unk_859014
 _gAllowScriptedFixedCameraCollision,gAllowScriptedFixedCameraCollision
 _sprintf,sprintf
 _strncpy,strncpy
