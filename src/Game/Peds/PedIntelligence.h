@@ -286,6 +286,7 @@ public:
     void Clear();
     void ScanForEventsNow(const CPed &ped, const int iScanType);
     void ScanForEvents(CPed &ped);
+    static uint32 m_sDeadPedWalkingTimer;
 };
 
 class CPedStuckChecker
@@ -562,4 +563,7 @@ public:
     static void SortAndStaggerAllPedsEventScannerTimers();
     void ProcessFirst();
     void Process();
+    CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
+    CMentalState &GetMentalState() { return m_mentalState; }
+    bool HasEventOfType(const CEvent *pEvent) const { return m_eventGroup.HasEventOfType(pEvent); }
 };

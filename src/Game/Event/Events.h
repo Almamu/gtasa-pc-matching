@@ -1207,6 +1207,8 @@ public:
     virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor
+    virtual ~CEventOnFire() {}  // vtable 0
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse

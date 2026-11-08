@@ -142,4 +142,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 607d00,src/Game/Peds/PedIntelligence.cpp,?ReStart@CDecisionMakerTypesFileLoader@@SAXXZ,matching,48,90,,,,
 607d30,src/Game/Peds/PedIntelligence.cpp,?LoadDecisionMaker@CDecisionMakerTypesFileLoader@@SAHPBDEE@Z,matching,80,90,,,,
 607d80,src/Game/Peds/PedIntelligence.cpp,?ScanForPedAcquaintanceEvents@CPedAcquaintanceScanner@@QAEXAAVCPed@@PAPAVCEntity@@H@Z,matching,176,90,,,,
+607e30,src/Game/Peds/PedIntelligence.cpp,?ScanForEvents@CEventScanner@@QAEXAAVCPed@@@Z,matching,1072,90,83ead0,64,cc,83ead0
 608260,src/Game/Peds/PedIntelligence.cpp,?Process@CPedIntelligence@@QAEXXZ,matching,128,90,,,,

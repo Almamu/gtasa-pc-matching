@@ -21,6 +21,7 @@
 #include "../Core/Fire.h"
 #include "../Core/FileMgr.h"
 #include "../Core/LoadMonitor.h"
+#include "../Core/ModelIndices.h"
 #include "../Core/Pools.h"
 #include "../Core/PtrList.h"
 #include "../Core/World.h"
@@ -3210,6 +3211,116 @@ int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, cons
     CDecisionMaker d;
     LoadDecisionMaker(pFileName, d);
     return CDecisionMakerTypes::GetDecisionMakerTypes()->AddDecisionMaker(d, iType, bDecisionMakerForMission);
+}
+
+uint32 CEventScanner::m_sDeadPedWalkingTimer;
+
+void CEventScanner::ScanForEvents(CPed &ped)
+{
+    if (CTimer::GetTimeInMilliseconds() > (uint32)m_startTime)
+    {
+        CPedIntelligence &pedIntelligence = *ped.GetPedIntelligence();
+
+        m_vehicleCollisionScanner.ScanForVehiclePotentialCollisionEvents(ped, pedIntelligence.GetNearbyVehicles(),
+                                                                         CEntityScanner::MAX_NUM_ENTITIES);
+
+        {
+            CPedPotentialCollisionScanner scanner;
+            scanner.ScanForPedPotentialCollisionEvents(ped, pedIntelligence.GetClosestPedInRange());
+        }
+
+        m_objectCollisionScanner.ScanForObjectPotentialCollisionEvents(ped);
+
+        m_acquaintanceScanner.ScanForPedAcquaintanceEvents(ped, pedIntelligence.GetNearbyPeds(),
+                                                           CEntityScanner::MAX_NUM_ENTITIES);
+
+        m_attractorScanner.ScanForAttractorsInRange(ped);
+
+        m_fireScanner.ScanForNearbyFires(ped);
+
+        {
+            CMentalState &mentalState = pedIntelligence.GetMentalState();
+            mentalState.Process(ped);
+        }
+
+        if (!ped.GetIsStanding() && (ped.m_nPedFlags.bIsInTheAir || CPedGeometryAnalyser::IsInAir(ped)))
+        {
+            CEventInAir event;
+            pedIntelligence.AddEvent(event, false);
+        }
+        else if (ped.m_nPedFlags.bIsInTheAir &&
+                 (!pedIntelligence.GetCurrentEvent() ||
+                  pedIntelligence.GetCurrentEvent()->GetEventType() != CEventTypes::EVENT_IN_AIR))
+        {
+            ped.m_nPedFlags.bIsInTheAir = false;
+        }
+
+        if (ped.m_pFire)
+        {
+            CEventOnFire event;
+            CTask *pCurrentTask;
+            if (!ped.IsPlayer() && (pCurrentTask = pedIntelligence.GetTaskActiveSimplest()) != NULL &&
+                !pCurrentTask->MakeAbortable(&ped, ABORT_PRIORITY_URGENT, &event))
+            {
+                CWeapon::GenerateDamageEvent(&ped, ped.m_pFire->m_pEntityStartedFire, WEAPONTYPE_FLAMETHROWER, 5,
+                                             PED_SPHERE_CHEST, 0);
+            }
+            else
+            {
+                pedIntelligence.AddEvent(event, false);
+            }
+        }
+
+        m_sexyPedScanner.ScanForSexyPedEvents(ped, pedIntelligence.GetNearbyPeds(), CEntityScanner::MAX_NUM_ENTITIES);
+
+        {
+            CPed *pTargetPed;
+            CTask *pTaskActive = ped.GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+            if (pTaskActive)
+            {
+                pTargetPed = ((CTaskComplexKillPedOnFoot *)pTaskActive)->GetTargetPed();
+                if (pTargetPed && pTargetPed->m_pEntityStandingOn && ped.m_pEntityStandingOn &&
+                    pTargetPed->m_pEntityStandingOn->GetAreaCode() != ped.m_pEntityStandingOn->GetAreaCode())
+                {
+                    CEventAreaCodes event(pTargetPed);
+                    ped.GetPedIntelligence()->AddEvent(event, false);
+                }
+            }
+        }
+
+        if (ped.m_pEntityStandingOn)
+        {
+            const int iModelIndex = ped.m_pEntityStandingOn->GetModelIndex();
+            // the model indices on the left: cmp MI, model
+            if (MI_ESCALATORSTEP == iModelIndex || MI_ESCALATORSTEP8 == iModelIndex)
+            {
+                CEventEscalator event;
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+
+        if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle &&
+            ped.m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && !ped.IsPlayer() &&
+            FindPlayerPed(-1)->m_pEntityStandingOn == ped.m_pMyVehicle)
+        {
+            CEventPedEnteredMyVehicle event(FindPlayerPed(-1), ped.m_pMyVehicle, 10);
+            event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE);
+            ped.GetPedIntelligence()->AddEvent(event, false);
+        }
+
+        if (ped.m_nHealth <= 0.0f && ped.IsAlive())
+        {
+            if (CTimer::GetTimeInMilliseconds() > m_sDeadPedWalkingTimer)
+            {
+                CEventDamage testEventDam(NULL, 0, WEAPONTYPE_UNIDENTIFIED, PED_SPHERE_CHEST, 0, false, false);
+                if (!ped.GetPedIntelligence()->HasEventOfType(&testEventDam))
+                {
+                    CWeapon::GenerateDamageEvent(&ped, NULL, WEAPONTYPE_FALL, 10, PED_SPHERE_CHEST, 0);
+                    m_sDeadPedWalkingTimer = CTimer::GetTimeInMilliseconds() + 2000;
+                }
+            }
+        }
+    }
 }
 
 void CPedIntelligence::Process()
