@@ -57,6 +57,8 @@ public:
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
     void Update(CPed *pOwnerPed);
+    bool Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
+              CVector *pAltPosn);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();

@@ -8,7 +8,7 @@ extern ??0CTaskSimplePause@@QAE@H@Z:near
 extern CTaskComplexMoveGoToPointAndStandStill__ctor:near
 extern CTaskComplexMoveSeekEntity__ctor:near
 extern _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea:near
-extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
+extern _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector:near
 extern _ZN4CPed14GetWeaponSkillEv:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_628da0:near
@@ -138,7 +138,7 @@ mov edx, dword ptr [edi + 010h]
 push 0
 push edx
 mov ecx, eax
-call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
+call near ptr _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector
 mov ecx, dword ptr [esp + 8]
 mov dword ptr fs:[0], ecx
 pop edi

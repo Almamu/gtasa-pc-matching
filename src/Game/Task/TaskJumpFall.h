@@ -72,6 +72,7 @@ class CTaskComplexFallAndGetUp : public CTaskComplex
     AssocGroupId m_animGroup;  // 0x10
     int m_iDownTime;  // 0x14
 public:
+    CTaskComplexFallAndGetUp(const AnimationId, const AssocGroupId, const int);
     CTaskComplexFallAndGetUp(const int, const int);
     virtual ~CTaskComplexFallAndGetUp();
     virtual CTask *Clone() const;
