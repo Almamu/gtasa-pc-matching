@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5827d0,src/Game/FrontEnd/Radar.cpp,?LoadTextures@CRadar@@SAXXZ,matching,80,90,,,,
 582820,src/Game/FrontEnd/Radar.cpp,?GetNewUniqueBlipIndex@CRadar@@SAHH@Z,matching,80,90,,,,
 582870,src/Game/FrontEnd/Radar.cpp,?GetActualBlipArrayIndex@CRadar@@SAHH@Z,matching,48,90,,,,
+5828a0,src/Game/FrontEnd/Radar.cpp,?DrawLegend@CRadar@@SAXHHH@Z,matching,2640,90,,,,
 5832f0,src/Game/FrontEnd/Radar.cpp,?LimitRadarPoint@CRadar@@SAMAAVCVector2D@@@Z,matching,96,90,,,,
 583350,src/Game/FrontEnd/Radar.cpp,?LimitToMap@CRadar@@SAXPAM0@Z,nonmatching,208,90,,,,
 583420,src/Game/FrontEnd/Radar.cpp,?CalculateBlipAlpha@CRadar@@SAEM@Z,matching,96,90,,,,
