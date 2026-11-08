@@ -42,7 +42,11 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
+#include "CivilianPed.h"
+#include "EmergencyPed.h"
 #include "PedAttractor.h"
+#include "../Task/TaskBasic.h"
+#include "../Weapons/WeaponInfo.h"
 #include "PedIntelligence.h"
 #include "../Event/Events.h"
 #include "../Task/TaskGoTo.h"
@@ -1809,4 +1813,185 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
             }
         }
     }
+}
+
+CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask)
+{
+    CPed *pPed;
+    eWeaponType weaponType;
+    Int32 RandomInt;
+
+    switch (PedType)
+    {
+    case PEDTYPE_CIVMALE:
+    case PEDTYPE_CIVFEMALE:
+        pPed = new CCivilianPed(PedType, PedOcc);
+        if (CCheat::IsCheatActive(CCheat::WEAPONSFORALL_CHEAT) || CCheat::IsCheatActive(CCheat::MAYHEM_CHEAT))
+        {
+            // PC has a case for each remainder and tests the weapon as the gangs' code does, where Android's
+            // default is the pistol
+            switch (CGeneral::GetRandomNumber() % 5)
+            {
+            case 0:
+                weaponType = WEAPONTYPE_PISTOL;
+                break;
+            case 1:
+                weaponType = WEAPONTYPE_BASEBALLBAT;
+                break;
+            case 2:
+                weaponType = WEAPONTYPE_SHOTGUN;
+                break;
+            case 3:
+                weaponType = WEAPONTYPE_M4;
+                break;
+            case 4:
+                weaponType = WEAPONTYPE_ROCKETLAUNCHER;
+                break;
+            }
+            if (weaponType)
+            {
+                pPed->GiveDelayedWeapon(weaponType, 25001);
+                pPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
+            }
+        }
+        break;
+    case PEDTYPE_COP:
+        pPed = new CCopPed((eCopType)PedOcc);
+        break;
+    case PEDTYPE_MEDIC:
+        pPed = new CEmergencyPed(PEDTYPE_MEDIC, PedOcc);
+        break;
+    case PEDTYPE_FIRE:
+        pPed = new CEmergencyPed(PEDTYPE_FIRE, PedOcc);
+        break;
+    case PEDTYPE_GANG1:
+    case PEDTYPE_GANG2:
+    case PEDTYPE_GANG3:
+    case PEDTYPE_GANG4:
+    case PEDTYPE_GANG5:
+    case PEDTYPE_GANG6:
+    case PEDTYPE_GANG7:
+    case PEDTYPE_GANG8:
+    case PEDTYPE_GANG9:
+    case PEDTYPE_GANG10:
+    {
+        pPed = new CCivilianPed(PedType, PedOcc);
+        if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT) && PedType == PEDTYPE_GANG7)
+        {
+            weaponType = (eWeaponType)8;
+        }
+        else
+        {
+            if (CGeneral::GetRandomNumberInRange(0, 100) >= 33)
+                break;
+
+            RandomInt = CGeneral::GetRandomNumberInRange(0, 100);
+            if (CGangs::Gang[PedType - PEDTYPE_GANG1].ThirdWeapon)
+            {
+                if (RandomInt < 33)
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
+                else if (RandomInt < 66)
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon;
+                else
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].ThirdWeapon;
+            }
+            else if (CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon)
+            {
+                if (RandomInt < 50)
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
+                else
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon;
+            }
+            else
+            {
+                weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
+            }
+        }
+
+        if (weaponType)
+        {
+            pPed->GiveDelayedWeapon(weaponType, 25001);
+            pPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
+        }
+        break;
+    }
+    case PEDTYPE_DEALER:
+    case PEDTYPE_CRIMINAL:
+    case PEDTYPE_PROSTITUTE:
+    case PEDTYPE_SPECIAL:
+    case PEDTYPE_MISSION1:
+    case PEDTYPE_MISSION2:
+    case PEDTYPE_MISSION3:
+    case PEDTYPE_MISSION4:
+    case PEDTYPE_MISSION5:
+    case PEDTYPE_MISSION6:
+    case PEDTYPE_MISSION7:
+    case PEDTYPE_MISSION8:
+        pPed = new CCivilianPed(PedType, PedOcc);
+        break;
+    }
+
+    pPed->SetPosition(vecPosition);
+    pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+    CWorld::Add(pPed);
+
+    if (bGiveDefaultTask)
+    {
+        if (pPed->GetPedType() == PEDTYPE_COP)
+        {
+            pPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexWanderCop(4, CGeneral::GetRandomNumberInRange(0, 8)), false);
+            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
+        }
+        else
+        {
+            pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
+        }
+
+        if (CCheat::IsCheatActive(CCheat::LOVECONQUERSALL_CHEAT) && PedType == PEDTYPE_PROSTITUTE)
+        {
+            CEventSexyPed event(FindPlayerPed(-1));
+            event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED);
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+            eWeaponType sexToy = (eWeaponType)CGeneral::GetRandomNumberInRange(10, 14);
+            pPed->GiveDelayedWeapon(sexToy, 0);
+            pPed->SetCurrentWeapon(sexToy);
+        }
+
+        if (CCheat::IsCheatActive(CCheat::MAYHEM_CHEAT))
+        {
+            CPed *pClosest = NULL;
+            float closestDist;
+
+            CPedPool &pool = CPools::GetPedPool();
+            CPed *pTestPed;
+            int i;
+            CVector dir;
+            float dist;
+            i = pool.GetSize();
+            while (i--)
+            {
+                pTestPed = pool.GetSlot(i);
+                if (pTestPed && pTestPed != pPed)
+                {
+                    dir = pPed->GetPosition() - pTestPed->GetPosition();
+                    dist = dir.MagnitudeSqr();
+                    if (!pClosest || dist < closestDist)
+                    {
+                        closestDist = dist;
+                        pClosest = pTestPed;
+                    }
+                }
+            }
+
+            if (pClosest)
+            {
+                CEventAcquaintancePedHate eventHate(pClosest);
+                eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                pPed->GetPedIntelligence()->AddEvent(eventHate, false);
+            }
+        }
+    }
+
+    return pPed;
 }
