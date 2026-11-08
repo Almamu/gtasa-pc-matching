@@ -1399,3 +1399,112 @@ void CWaterLevel::PreRenderWater()
         HandleBeachToysStuff();
     }
 }
+
+// PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared the other way
+// round, NearestDistFound is updated before the corners are compared, and Dist2 is tested against Dist3 first
+void CWaterLevel::FindNearestWaterAndItsFlow()
+{
+    float TestX = TheCamera.GetPosition().x;
+    float TestY = TheCamera.GetPosition().y;
+    float NearestDistFound = 10000000.0f;
+    float NearestDistFoundIgnoringFlatWater = 10000000.0f;
+    float HeightOfNearestWaterIgnoringFlatWater = 0.0f;
+    float XDist, YDist, Distance;
+
+    if (TestX <= -3000.0f || TestX >= 3000.0f || TestY <= -3000.0f || TestY >= 3000.0f)
+    {
+        TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater = 0.0f;
+
+        m_CurrentDesiredFlowX = m_CurrentDesiredFlowY = 0.0f;
+        return;
+    }
+
+    for (Int32 Quads = 0; Quads < m_nNumOfWaterQuads; Quads++)
+    {
+        if (TestX < m_aVertices[m_aQuads[Quads].Index1].m_X)
+        {
+            XDist = m_aVertices[m_aQuads[Quads].Index1].m_X - TestX;
+        }
+        else if (TestX > m_aVertices[m_aQuads[Quads].Index2].m_X)
+        {
+            XDist = TestX - m_aVertices[m_aQuads[Quads].Index2].m_X;
+        }
+        else
+        {
+            XDist = 0.0f;
+        }
+
+        if (TestY < m_aVertices[m_aQuads[Quads].Index1].m_Y)
+        {
+            YDist = m_aVertices[m_aQuads[Quads].Index1].m_Y - TestY;
+        }
+        else if (TestY > m_aVertices[m_aQuads[Quads].Index3].m_Y)
+        {
+            YDist = TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y;
+        }
+        else
+        {
+            YDist = 0.0f;
+        }
+
+        Distance = CMaths::Sqrt(XDist * XDist + YDist * YDist);
+
+        if (Distance < NearestDistFoundIgnoringFlatWater)
+        {
+            if (m_aVertices[m_aQuads[Quads].Index1].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index1].m_P.m_SmallWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index2].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index2].m_P.m_SmallWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index3].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index3].m_P.m_SmallWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index4].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index4].m_P.m_SmallWaves != 0.0f)
+            {
+                NearestDistFoundIgnoringFlatWater = Distance;
+                HeightOfNearestWaterIgnoringFlatWater = m_aVertices[m_aQuads[Quads].Index1].m_P.m_Z;
+            }
+        }
+
+        if (Distance < NearestDistFound)
+        {
+            NearestDistFound = Distance;
+            float Dist1 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index1].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index1].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index1].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index1].m_Y);
+            float Dist2 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index2].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index2].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index2].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index2].m_Y);
+            float Dist3 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index3].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index3].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y);
+            float Dist4 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index4].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index4].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index4].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index4].m_Y);
+
+            if (Dist1 < Dist2 && Dist1 < Dist3 && Dist1 < Dist4)
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index1].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index1].m_P.GetFlowY();
+            }
+            else if (Dist2 < Dist3 && Dist2 < Dist4)
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index2].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index2].m_P.GetFlowY();
+            }
+            else if (Dist3 < Dist4)
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index3].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index3].m_P.GetFlowY();
+            }
+            else
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index4].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index4].m_P.GetFlowY();
+            }
+        }
+    }
+
+    TheCamera.DistanceToWater = NearestDistFoundIgnoringFlatWater;
+    TheCamera.HeightOfNearestWater = HeightOfNearestWaterIgnoringFlatWater;
+}
+
