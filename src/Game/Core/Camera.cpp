@@ -1104,6 +1104,288 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     return false;
 }
 
+inline float WaveFunc(float val, float min, float max, float freq)
+{
+    float dx = max - min;
+    float x = val - min;
+    float t = x / dx;
+    float tBig = t * freq * 360.0f;
+    float y = CMaths::Sin(tBig * PI / 180.0f);
+    return y;
+}
+
+#ifdef NONMATCHING
+// 68 bytes off, all scheduling at the end: the original interleaves the second line-of-sight test's first pushes with
+// the last `src +=` (the wave's), where ours pushes them later; the instructions and the frame are the same. Without
+// waveHeight, without newFOV, with colPoint after the ignore entity, other forms of WaveFunc (`__forceinline`, `static`,
+// one expression, not inline) and the product turned round changed nothing
+// PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
+// 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams
+bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
+{
+    TheCamera.m_bUseNearClipScript = false;
+
+    if (!CamTargetEntity || !CamTargetEntity->GetIsTypeVehicle())
+        return false;
+
+    CEntity *pEntity;
+    CVehicle *pVehicle;
+    CVector dst, src, targetUp, targetRight, targetForward, targetMotion, targetAngMotion;
+    float targetVel, targetAngVel;
+    CColSphere sph;
+    GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
+                                 &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    int32 curTime = CTimer::GetTimeInMilliseconds();
+    int32 camId = MODE_DW_PLANECAM1 - MODE_DW_HELI_CHASE;
+
+    static float dirMove;
+    static float randSign = 1.0f;
+    float distanceToGround = dst.z;
+    static float gDistanceToGroundToDoThisCam = 80.0f;
+
+    if (distanceToGround < gDistanceToGroundToDoThisCam)
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM1 || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    {
+        gbExitCam[camId] = false;
+        gDWLastModeForCineyCam = MODE_DW_PLANECAM1;
+        gDWCineyCamStartTime = curTime;
+        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+
+        bool bLineOfSightToVehicleIsNotClear = false;
+
+        CColPoint colPoint;
+        CEntity *pHitEntity;
+
+        CWorld::pIgnoreEntity = pEntity;
+        bLineOfSightToVehicleIsNotClear = CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true, false,
+                                                                     false, false, false, false, false);
+        CWorld::pIgnoreEntity = NULL;
+
+        if (bLineOfSightToVehicleIsNotClear)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+
+        dirMove = 1.0f;
+        if (CGeneral::GetRandomTrueFalse())
+            dirMove *= -1.0f;
+
+        if (CGeneral::GetRandomTrueFalse())
+            randSign = -1.0f;
+    }
+    else
+    {
+        static float unk_8ccdb8 = 30.0f;
+        float theCameraRoughDistToGround = TheCamera.GetRoughDistanceToGround();
+        if (theCameraRoughDistToGround < unk_8ccdb8)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+
+    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+
+    static float planeCamDistForward = 10.0f;
+    static float planeCamDistSide = 30.0f;
+    static float planeCamDistUp = 15.0f;
+    static float planeAirWaveFloating = 0.5f;
+    static int planeAirWaveFloatingNumWaves = 4;
+    static float planePitchYFactor = -150.0f;
+    CVector fwd = targetForward;
+    CVector right = targetRight;
+
+    fwd.Normalise();
+    right.Normalise();
+
+    right *= randSign;
+
+    src = dst + fwd * planeCamDistForward;
+    src += right * planeCamDistSide;
+    src += targetUp * planeCamDistUp;
+    src += targetUp * planePitchYFactor * (t - 0.5f) * dirMove;
+
+    float waveHeight = WaveFunc(curTime, gDWCineyCamStartTime, gDWCineyCamEndTime, planeAirWaveFloatingNumWaves);
+    src += targetUp * planeAirWaveFloating * waveHeight;
+
+    float newFOV = 70.0f;
+
+    CColPoint colPoint;
+    CEntity *pHitEntity;
+
+    CWorld::pIgnoreEntity = pEntity;
+    bool bLineOfSightToVehicleIsClear = !CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true, false,
+                                                                    false, false, false, false, false);
+    CWorld::pIgnoreEntity = NULL;
+
+    static int32 gTimeOutDefaultPlaneCam1 = 100;
+    static int32 timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
+
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        if (timeoutPlaneCam1-- == 0)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneCam1++ > gTimeOutDefaultPlaneCam1)
+            timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
+    }
+
+    if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
+    return true;
+}
+#endif
+
+#ifdef NONMATCHING
+// 71 bytes off, all scheduling, as in Process_DW_PlaneCam1: the second line-of-sight test's pushes come later among the
+// last `src +=`'s instructions than the original's, and one load of the copies of targetForward and targetRight comes in
+// another place. Declaring right first, comparing the result with false, assigning waveHeight apart and one sum for src
+// changed nothing or made it worse
+// PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
+// to Finalise_DW_CineyCams
+bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
+{
+    TheCamera.m_bUseNearClipScript = false;
+
+    if (!CamTargetEntity || !CamTargetEntity->GetIsTypeVehicle())
+        return false;
+
+    CEntity *pEntity;
+    CVehicle *pVehicle;
+    CVector dst, src, targetUp, targetRight, targetForward, targetMotion, targetAngMotion;
+    float targetVel, targetAngVel;
+    CColSphere sph;
+    GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
+                                 &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    int32 curTime = CTimer::GetTimeInMilliseconds();
+    int32 camId = MODE_DW_PLANECAM2 - MODE_DW_HELI_CHASE;
+
+    static float dirMove2, dirMove3;
+    static float randSign2 = 1.0f;
+    float distanceToGround = dst.z;
+    static float gDistanceToGroundToDoThisCam = 80.0f;
+
+    if (distanceToGround < gDistanceToGroundToDoThisCam)
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    if (gDWLastModeForCineyCam != MODE_DW_PLANECAM2 || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    {
+        gbExitCam[camId] = false;
+        gDWLastModeForCineyCam = MODE_DW_PLANECAM2;
+        gDWCineyCamStartTime = curTime;
+        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+
+        bool bLineOfSightToVehicleIsNotClear = false;
+
+        CColPoint colPoint;
+        CEntity *pHitEntity;
+
+        CWorld::pIgnoreEntity = pEntity;
+        bLineOfSightToVehicleIsNotClear = CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true, false,
+                                                                     false, false, false, false, false);
+        CWorld::pIgnoreEntity = NULL;
+
+        if (bLineOfSightToVehicleIsNotClear)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+
+        dirMove2 = 1.0f;
+        if (CGeneral::GetRandomTrueFalse())
+            dirMove2 *= -1.0f;
+
+        dirMove3 = 1.0f;
+        if (CGeneral::GetRandomTrueFalse())
+            dirMove3 *= -1.0f;
+
+        if (CGeneral::GetRandomTrueFalse())
+            randSign2 = -1.0f;
+    }
+
+    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+
+    static float planeCamDistForward2 = 30.0f;
+    static float planeCamDistSide2 = 30.0f;
+    static float planeCamDistUp2 = 5.0f;
+    static float planeAirWaveFloating2 = 0.5f;
+    static int planeAirWaveFloatingNumWaves2 = 4;
+    CVector fwd = targetForward;
+    CVector right = targetRight;
+
+    fwd.Normalise();
+    right.Normalise();
+
+    right *= 1.0f - t;
+    fwd *= 1.0f - 2.0f * t;
+    fwd *= dirMove3;
+
+    right *= randSign2;
+
+    src = dst + fwd * planeCamDistForward2;
+    src += right * planeCamDistSide2;
+    src += targetUp * planeCamDistUp2;
+
+    float waveHeight = WaveFunc(curTime, gDWCineyCamStartTime, gDWCineyCamEndTime, planeAirWaveFloatingNumWaves2);
+    src += targetUp * planeAirWaveFloating2 * waveHeight;
+
+    float newFOV = 70.0f;
+
+    CColPoint colPoint;
+    CEntity *pHitEntity;
+
+    CWorld::pIgnoreEntity = pEntity;
+    bool bLineOfSightToVehicleIsClear = !CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true, false,
+                                                                    false, false, false, false, false);
+    CWorld::pIgnoreEntity = NULL;
+
+    static int32 gTimeOutDefaultPlaneCam2 = 100;
+    static int32 timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
+
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        if (timeoutPlaneCam2-- == 0)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneCam2++ > gTimeOutDefaultPlaneCam2)
+            timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
+    }
+
+    if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
+    return true;
+}
+#endif
+
 // PC works t out from the camera's start and end times, and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
 {

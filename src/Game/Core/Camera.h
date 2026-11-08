@@ -282,6 +282,8 @@ public:
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+    bool Process_DW_PlaneCam1(bool bCheckValid);
+    bool Process_DW_PlaneCam2(bool bCheckValid);
     bool Process_DW_PlaneCam3(bool bCheckValid);
     void GetCoreDataForDWCineyCamMode(CEntity **pEntity, class CVehicle **pVehicle, CVector *dst, CVector *src,
                                       CVector *targetUp, CVector *targetRight, CVector *targetForward,
@@ -567,6 +569,7 @@ public:
                                   float *pDist);
     void AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                           float fFOV);
+    float GetRoughDistanceToGround();
 };
 
 extern CCamera TheCamera;
