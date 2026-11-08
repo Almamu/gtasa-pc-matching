@@ -114,6 +114,7 @@ name,label
 ??_ECEventVehicleDied@@UAEPAXI@Z,_ZN17CEventVehicleDiedD0Ev
 ??_ECEventVehicleThreat@@UAEPAXI@Z,_ZN19CEventVehicleThreatD0Ev
 ??_ECEventVehicleToSteal@@UAEPAXI@Z,_ZN20CEventVehicleToStealD0Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ?Add@CInformGroupEventQueue@@SA_NPAVCPed@@PAVCPedGroup@@PAVCEvent@@@Z,sub_4b7cd0
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AffectsPed@CEvent@@UBE_NPAVCPed@@@Z,_ZNK6CEvent10AffectsPedEP4CPed
@@ -230,6 +231,7 @@ name,label
 ?GetSourceEntity@CEventAcquaintancePed@@UBEPAVCEntity@@XZ,_ZNK21CEventAcquaintancePed15GetSourceEntityEv
 ?GetSourceEntity@CEventDamage@@UBEPAVCEntity@@XZ,_ZNK12CEventDamage15GetSourceEntityEv
 ?GetSourceEntity@CEventGunAimedAt@@UBEPAVCEntity@@XZ,_ZNK16CEventGunAimedAt15GetSourceEntityEv
+?HasKilledPed@CEventDamage@@QBE_NXZ,sub_4abca0
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
 ?IsCriminalEvent@CEventDamage@@UBE_NXZ,_ZNK12CEventDamage15IsCriminalEventEv
 ?IsCriminalEvent@CEventGunAimedAt@@UBE_NXZ,_ZNK16CEventGunAimedAt15IsCriminalEventEv
@@ -257,10 +259,13 @@ name,label
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
+?ms_fThresholdDist@CEventGunShotWhizzedBy@@2MA,unk_8a6264
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_informFriendsEvents@CInformFriendsEventQueue@@0PAVCInformFriendsEvent@@A,CInformFriendsEvent_obj
 ?ms_informGroupEvents@CInformGroupEventQueue@@0PAVCInformGroupEvent@@A,_ZN22CInformGroupEventQueue20ms_informGroupEventsE
 ?ms_pEventPool@CPools@@2PAV?$CPool@VCEvent@@$$BY0EE@D@@A,_ZN6CPools13ms_pEventPoolE
+__local_src_Game_Event_Events__$E2,sub_8561f0
+__local_src_Game_Event_Events__$E5,sub_856210
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@3dcccccd,unk_858b1c
@@ -272,5 +277,3 @@ __real@42700000,unk_858b34
 __real@42c80000,unk_858628
 __real@43200000,unk_858970
 __real@c3fa0000,unk_85ab78
-?HasKilledPed@CEventDamage@@QBE_NXZ,sub_4abca0
-?ms_fThresholdDist@CEventGunShotWhizzedBy@@2MA,unk_8a6264
