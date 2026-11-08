@@ -3184,11 +3184,6 @@ CTask *CTaskComplexWanderProstitute::CreateFirstSubTask(CPed *pPed)
     return CTaskComplexWander::CreateFirstSubTask(pPed);
 }
 
-#ifdef NONMATCHING
-// The original calls an out-of-line copy of an accessor that returns the nearby peds (lea eax, [ecx + 0x130] at
-// 4893e0, called only from here and CTaskComplexProstituteSolicit::ControlSubTask) once, and indexes both loops from
-// it; GetNearbyPeds always inlines (the logging compiler scores it early=-6), also through Android's
-// m_pedScanner.GetEntitiesInRange(), so the loops come out 10 bytes shorter with other registers.
 void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
 {
     CTaskComplexWanderStandard::ScanForStuff(pPed);
@@ -3196,21 +3191,20 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
     {
         m_iTimeToNextScanForPunters = CTimer::GetTimeInMilliseconds() + ms_iPunterScanFreq;
         CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-        CEntity **ppNearbyPeds = pPedAI->GetNearbyPeds();
         int i;
         CEntity *pEntity;
         CPed *pNearbyPed;
         // no punters while a cop is about
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
-            pEntity = ppNearbyPeds[i];
+            pEntity = pPedAI->GetNearbyPeds()[i];
             pNearbyPed = (CPed *)pEntity;
             if (pNearbyPed && pNearbyPed->GetPedType() == PEDTYPE_COP)
                 return;
         }
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
-            pEntity = ppNearbyPeds[i];
+            pEntity = pPedAI->GetNearbyPeds()[i];
             pNearbyPed = (CPed *)pEntity;
             if (pNearbyPed && pNearbyPed->GetPlayerData() && pNearbyPed->m_pMyVehicle &&
                 pNearbyPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
@@ -3232,7 +3226,6 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
         }
     }
 }
-#endif
 
 CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor *pAttractor, const CVector &vAttractPos,
                                                      const float fAttractHeading, const float fAttractTime,

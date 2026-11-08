@@ -68,6 +68,7 @@ name,label
 ??_C@_0P@OMDFHLFI@TaskInvDisturb?$AA@,aTaskinvdisturb
 ??_E?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAXI@Z,CTask_87004C__scalar_destructor
 ??_ECEventAcquaintancePedDislike@@UAEPAXI@Z,CEventAcquaintancePedDislike__scalar_dtor
+??_ECEventAcquaintancePedRespect@@UAEPAXI@Z,CEventAcquaintancePedRespect__scalar_dtor
 ??_ECTaskComplexAvoidEntity@@UAEPAXI@Z,CTask_86FF00__scalar_destructor
 ??_ECTaskComplexAvoidOtherPedWhileWandering@@UAEPAXI@Z,_ZN39CTaskComplexAvoidOtherPedWhileWanderingD0Ev
 ??_ECTaskComplexFollowNodeRoute@@UAEPAXI@Z,CTask_8700A8__scalar_destructor
@@ -124,6 +125,7 @@ name,label
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?Clone@CTaskSimpleSlideToCoord@@UBEPAVCTask@@XZ,_ZNK23CTaskSimpleSlideToCoord5CloneEv
 ?CloneEditable@CEventAcquaintancePedDislike@@UBEPAVCEvent@@XZ,CEventAcquaintancePedDislike__m40
+?CloneEditable@CEventAcquaintancePedRespect@@UBEPAVCEvent@@XZ,CEventAcquaintancePedRespect__m40
 ?ComputeAvoidSphere@CTaskComplexAvoidOtherPedWhileWandering@@AAEXABVCPed@@AAVCColSphere@@@Z,sub_672080
 ?ComputeDetourTarget@CTaskComplexAvoidEntity@@AAE_NABVCPed@@@Z,_sub_66FD30
 ?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
@@ -197,9 +199,12 @@ name,label
 ?GetCoors@CPathNode@@QBEXAAVCVector@@@Z,sub_667310
 ?GetCurrentEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,dummy_4B8CA0
 ?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,_ZNK28CEventAcquaintancePedDislike16GetEventPriorityEv
+?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,_ZNK28CEventAcquaintancePedRespect16GetEventPriorityEv
 ?GetEventType@CEventAcquaintancePedDislike@@UBEHXZ,_ZNK28CEventAcquaintancePedDislike12GetEventTypeEv
+?GetEventType@CEventAcquaintancePedRespect@@UBEHXZ,_ZNK28CEventAcquaintancePedRespect12GetEventTypeEv
 ?GetHeadOfQueue@CPedAttractor@@QBEPAVCPed@@XZ,_ZNK13CPedAttractor14GetHeadOfQueueEv
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
+?GetNearbyPeds@CPedIntelligence@@QAEPAPAVCEntity@@XZ,dummy_4893E0
 ?GetNextWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,sub_669420
 ?GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ,_Z22GetPedAttractorManagerv
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random

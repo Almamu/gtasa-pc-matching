@@ -266,7 +266,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6726c0,src/Game/Task/TaskGoTo.cpp,?GetWanderType@CTaskComplexWanderProstitute@@UBEHXZ,matching,16,90,,,,
 6726d0,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexWanderProstitute@@UAEPAXI@Z,matching,32,90,,,,
 6726f0,src/Game/Task/TaskGoTo.cpp,??1CTaskComplexWanderProstitute@@UAE@XZ,matching,16,90,,,,
-672700,src/Game/Task/TaskGoTo.cpp,?ScanForStuff@CTaskComplexWanderProstitute@@UAEXPAVCPed@@@Z,nonmatching,416,90,845810,32,cc,845810
+672700,src/Game/Task/TaskGoTo.cpp,?ScanForStuff@CTaskComplexWanderProstitute@@UAEXPAVCPed@@@Z,matching,416,90,845810,32,cc,845810
 6728a0,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexGoToPointAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,288,90,,,,
 6729c0,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexGoToPointAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,144,90,,,,
 672a50,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexGoToPointAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
