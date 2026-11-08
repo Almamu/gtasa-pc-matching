@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CPhysical__isCollidedWithEntity
+public _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 public loc_54354f
 public loc_543567
 public loc_543573
 public loc_543579
 .text segment byte public use32 'CODE'
-CPhysical__isCollidedWithEntity:
+_ZN9CPhysical18GetHasCollidedWithEP7CEntity:
 mov eax, dword ptr [ecx + 040h]
 shr eax, 01Ch
 test al, 1

@@ -19,9 +19,79 @@ public:
         DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS,
     };
 
+    // The DWARF's anonymous enums for Mission and TempAction (the original's AutoPilot.h, lines 46 and 121); both
+    // fields are Int8
     enum
     {
-        MISSION_NONE,  // the rest not declared yet
+        MISSION_NONE,
+        MISSION_CRUISE,
+        MISSION_RAMPLAYER_FARAWAY,
+        MISSION_RAMPLAYER_CLOSE,
+        MISSION_BLOCKPLAYER_FARAWAY,
+        MISSION_BLOCKPLAYER_CLOSE,
+        MISSION_BLOCKPLAYER_HANDBRAKESTOP,
+        MISSION_WAITFORDELETION,
+        MISSION_GOTOCOORDINATES,
+        MISSION_GOTOCOORDINATES_STRAIGHTLINE,
+        MISSION_EMERGENCYVEHICLE_STOP,
+        MISSION_STOP_FOREVER,
+        MISSION_GOTOCOORDINATES_ACCURATE,
+        MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE,
+        MISSION_GOTOCOORDINATES_ASTHECROWSWIMS,
+        MISSION_RAMCAR_FARAWAY,
+        MISSION_RAMCAR_CLOSE,
+        MISSION_BLOCKCAR_FARAWAY,
+        MISSION_BLOCKCAR_CLOSE,
+        MISSION_BLOCKCAR_HANDBRAKESTOP,
+        MISSION_HELI_FLYTOCOORS,
+        MISSION_BOAT_ATTACKPLAYER,
+        MISSION_PLANE_FLYTOCOORS,
+        MISSION_HELI_ATTACK_PLAYER,
+        MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1,
+        MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2,
+        MISSION_BLOCKPLAYER_FORWARDANDBACK,
+        MISSION_PROTECTION_REAR,
+        MISSION_PROTECTION_FRONT,
+        MISSION_ESCORT_LEFT,
+        MISSION_ESCORT_RIGHT,
+        MISSION_ESCORT_REAR,
+        MISSION_ESCORT_FRONT,
+        MISSION_GOTOCOORDINATES_RACING,
+        MISSION_FOLLOW_RECORDED_PATH,
+        MISSION_PLANE_ATTACK_PLAYER,
+        MISSION_PLANE_FLYINDIRECTION,
+        MISSION_PLANE_FOLLOW_ENTITY,
+        MISSION_HELI_FLYINDIRECTION,
+        MISSION_HELI_FOLLOW_ENTITY,
+        MISSION_HELI_POLICE_BEHAVIOUR,
+        MISSION_HELI_NEWS_BEHAVIOUR,
+        MISSION_HELI_FLY_AWAY_FROM_PLAYER,
+        MISSION_APPROACHPLAYER_FARAWAY,
+        MISSION_APPROACHPLAYER_CLOSE,
+        MISSION_PARK_PERPENDICULAR,
+        MISSION_PARK_PARALLEL,
+        MISSION_HELI_LAND,
+        MISSION_HELI_LAND_TOUCHING_DOWN,
+        MISSION_PARK_PERPENDICULAR_2,
+        MISSION_PARK_PARALLEL_2,
+        MISSION_HELI_KEEP_ENTITY_IN_VIEW,
+        MISSION_FOLLOWCAR_FARAWAY,
+        MISSION_FOLLOWCAR_CLOSE,
+        MISSION_KILLPED_FARAWAY,
+        MISSION_KILLPED_CLOSE,
+        MISSION_HELI_ATTACK_PLAYER_FLY_AWAY,
+        MISSION_PLANE_CRASH_AND_BURN,
+        MISSION_HELI_CRASH_AND_BURN,
+        MISSION_PLANE_ATTACK_PLAYER_POLICE,
+        MISSION_DO_DRIVEBY_CLOSE,
+        MISSION_DO_DRIVEBY_FARAWAY,
+        MISSION_PLANE_DOG_FIGHT_ENTITY,
+        MISSION_PLANE_DOG_FIGHT_PLAYER,
+        MISSION_BOAT_CIRCLEPLAYER,
+        MISSION_ESCORT_LEFT_FARAWAY,
+        MISSION_ESCORT_RIGHT_FARAWAY,
+        MISSION_ESCORT_REAR_FARAWAY,
+        MISSION_ESCORT_FRONT_FARAWAY,
     };
 
     enum
@@ -63,11 +133,20 @@ public:
     UInt8 bWarnTargetEntity : 1;
     UInt8 bDontGoAgainstTraffic : 1;
     UInt8 bLeaveAfterAWhile : 1;
-    uint8 _pad4c[0x3];  // 0x4c: not declared yet
+    UInt8 bWaitForValidNodes : 1;  // 0x4c
+    UInt8 bCarHasToReverseFirst : 1;
+    UInt8 AISwitchToStraightLineDistance;  // 0x4d
+    UInt8 FollowCarDistance;  // 0x4e
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x24];  // 0x68: not declared yet
     CEntity *pTargetEntity;  // 0x8c
     uint8 _pad90[0x8];  // 0x90: not declared yet
+    void SetMission(Int8 NewMission)
+    {
+        // missions 57 and 58 can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
+        if (Mission != 57 && Mission != 58)
+            Mission = NewMission;
+    }
 };

@@ -13,8 +13,8 @@ extern CEntity__SetHeading:near
 extern CGarages__FindIndexByName:near
 extern CGarages__IsGarageClosed:near
 extern CGarages__IsGarageOpen:near
-extern CPhysical__setSomething:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetTurnSpeedEfff:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CPlaceable__SetPositionVector:near
 extern CStuckCarCheck__AddCarToCheck:near
 extern CVector__Magnitude:near
@@ -2176,7 +2176,7 @@ mov byte ptr ds:[unk_ba67a7], 1
 call near ptr _Z13FindPlayerPedi
 add esp, 4
 mov ecx, eax
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 push 0
 push 0
 push 0
@@ -2184,7 +2184,7 @@ push ebx
 call near ptr _Z13FindPlayerPedi
 add esp, 4
 mov ecx, eax
-call near ptr CPhysical__setSomething
+call near ptr _ZN9CPhysical12SetTurnSpeedEfff
 loc_485483:
 xor al, al
 jmp near ptr loc_48569b

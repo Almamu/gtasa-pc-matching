@@ -20,7 +20,7 @@ name,label
 ?GetActualBlipArrayIndex@CRadar@@SAHH@Z,_ZN6CRadar23GetActualBlipArrayIndexEi
 ?GetAt@?$CPool@VCObject@@VCCutsceneObject@@@@QAEPAVCObject@@H@Z,_CPool_CObject__atHandle
 ?GetFading@CCamera@@QAEEXZ,CCamera__GetFading
-?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,CPhysical__isCollidedWithEntity
+?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,_ZN9CPhysical18GetHasCollidedWithEP7CEntity
 ?GetHeading@CPlaceable@@QBEMXZ,CPlaceable__GetRotation
 ?GetIndexOfGlobalVariable@CRunningScript@@QAEGXZ,_ZN14CRunningScript24GetIndexOfGlobalVariableEv
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi

@@ -81,7 +81,28 @@ public:
     bool bFadeAfterRemoteVehicleExplosion;  // 0xdf
     UInt32 TimeOfRemoteVehicleExplosion;  // 0xe0
     UInt32 LastTimeEnergyLost;  // 0xe4
-    uint8 _pad0e8[0x58];  // 0xe8: the members up to HavocCaused, not declared yet
+    UInt32 LastTimeArmourLost;  // 0xe8
+    UInt32 LastTimeBigGunFired;  // 0xec
+    UInt32 TimesUpsideDownInARow;  // 0xf0
+    UInt32 TimesStuckInARow;  // 0xf4
+    UInt32 nCarTwoWheelCounter;  // 0xf8
+    float fCarTwoWheelDist;  // 0xfc
+    UInt32 nCarLess3WheelCounter;  // 0x100
+    UInt32 nBikeRearWheelCounter;  // 0x104
+    float fBikeRearWheelDist;  // 0x108
+    UInt32 nBikeFrontWheelCounter;  // 0x10c
+    float fBikeFrontWheelDist;  // 0x110
+    UInt32 nTempBufferCounter;  // 0x114
+    UInt32 nBestCarTwoWheelsTimeMs;  // 0x118
+    float fBestCarTwoWheelsDistM;  // 0x11c
+    UInt32 nBestBikeWheelieTimeMs;  // 0x120
+    float fBestBikeWheelieDistM;  // 0x124
+    UInt32 nBestBikeStoppieTimeMs;  // 0x128
+    float fBestBikeStoppieDistM;  // 0x12c
+    UInt16 CarDensityForCurrentZone;  // 0x130
+    float RoadDensityAroundPlayer;  // 0x134
+    UInt32 TimeOfLastCarExplosionCaused;  // 0x138
+    Int32 ExplosionMultiplier;  // 0x13c
     Int32 HavocCaused;  // 0x140
     Int16 TimeLastEaten;  // 0x144
     float CurrentChaseValue;  // 0x148
@@ -90,7 +111,10 @@ public:
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
     UInt8 MaxArmour;  // 0x150
-    uint8 _pad151[0x33];  // 0x151: not declared yet
+    bool bGetOutOfJailFree;  // 0x151
+    bool bFreeHealthCare;  // 0x152
+    bool bCanDoDriveBy;  // 0x153
+    uint8 _pad154[0x30];  // 0x154: not declared yet
     RwTexture *m_pSkinTexture;  // 0x184
     uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
@@ -100,6 +124,7 @@ public:
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
     bool Save();
     bool Load();
+    void BlowUpRCBuggy(bool bCauseExplosion);
 };
 
 CVector FindPlayerCoors(Int32 Player);

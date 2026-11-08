@@ -62,6 +62,28 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+class CTaskSimpleDuckToggle : public CTaskSimple
+{
+public:
+    // m_nToggleType (the DWARF's anonymous enum, TaskBasic.h:279): AUTO toggles, stopping a duck the ped is doing
+    // and starting one otherwise
+    enum
+    {
+        TOGGLE_DUCK_AUTO = -1,
+        TOGGLE_DUCK_OFF,
+        TOGGLE_DUCK_ON,
+    };
+private:
+    int m_nToggleType;
+public:
+    CTaskSimpleDuckToggle(int);
+    virtual ~CTaskSimpleDuckToggle();
+    virtual CTask *Clone() const { return new CTaskSimpleDuckToggle(m_nToggleType); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DUCK_TOGGLE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
 class CTaskSimpleStandStill : public CTaskSimple
 {
 protected:

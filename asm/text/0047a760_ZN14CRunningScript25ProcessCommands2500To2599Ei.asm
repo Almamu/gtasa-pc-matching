@@ -11,7 +11,7 @@ extern CAudio__ReportMissionAudioEvent_Vehicle:near
 extern CCarEnterExit__ComputeTargetDoorToExit:near
 extern CCarGenerator__SetLicensePlate:near
 extern CPed__CanSeePed:near
-extern CPhysical__isCollidedWithEntity:near
+extern _ZN9CPhysical18GetHasCollidedWithEP7CEntity:near
 extern CPickup__GetPickupCoords:near
 extern CPlaceable__SetPositionVector:near
 extern CTask_HandGesture__constructor:near
@@ -473,7 +473,7 @@ mov ebx, eax
 call near ptr ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z
 push eax
 mov ecx, ebx
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 mov byte ptr [esp + 010h], al
 mov edx, dword ptr [esp + 010h]
 push edx
@@ -1812,7 +1812,7 @@ test edi, edi
 je short loc_47bb86
 push edi
 mov ecx, ebx
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 test al, al
 jne short loc_47bb9e
 push ebx
@@ -1831,7 +1831,7 @@ jmp short loc_47bb95
 loc_47bb94:
 push eax
 loc_47bb95:
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 loc_47bb9a:
 test al, al
 je short loc_47bba3

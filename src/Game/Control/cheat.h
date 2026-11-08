@@ -53,8 +53,10 @@ public:
         RECRUITME_CHEAT = 76,
         RECRUITME_AK47_CHEAT = 77,
         RECRUITME_ROCKET_CHEAT = 78,
+        TAXINITRO_CHEAT = 91,
     };
     static void ActivateCheat(uint32 ch);
+    static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }
     static void DoCheats();
     static void ResetCheats();
     static void AddToCheatString(char NewChar);

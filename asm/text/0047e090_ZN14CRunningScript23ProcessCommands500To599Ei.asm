@@ -8,7 +8,7 @@ extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern CAutomobile__SetTaxiLight:near
 extern CGarages__FindIndexByName:near
 extern CGarages__SetTargetCarForMissionGarage:near
-extern CPhysical__isCollidedWithEntity:near
+extern _ZN9CPhysical18GetHasCollidedWithEP7CEntity:near
 extern CPickups__IsPickedUp:near
 extern CScriptThread__locateCar:near
 extern CStreaming__isSpecialActorLoaded:near
@@ -1222,7 +1222,7 @@ jne near ptr loc_47e123
 loc_47ed94:
 push eax
 mov ecx, edi
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 test al, al
 je near ptr loc_47f019
 jmp near ptr loc_47f011

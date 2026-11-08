@@ -106,6 +106,7 @@ public:
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
     static CVehicle *m_aSpecialColVehicle[4];
+    static bool bDisableRemoteDetonationOnContact;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -227,7 +228,9 @@ public:
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
-    uint8 _pad508[0xc];  // 0x508: not declared yet
+    uint8 _pad508[0x4];  // 0x508: not declared yet
+    CEntity *pLastDamageEntity;  // 0x50c
+    uint8 _pad510[0x4];  // 0x510: not declared yet
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519

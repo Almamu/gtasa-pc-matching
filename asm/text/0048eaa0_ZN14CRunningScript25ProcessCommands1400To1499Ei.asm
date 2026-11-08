@@ -13,7 +13,7 @@ extern ??0CTaskSimpleScratchHead@@QAE@XZ:near
 extern ??0CTaskSimpleUseAtm@@QAE@XZ:near
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
-extern CPhysical__setSomething:near
+extern _ZN9CPhysical12SetTurnSpeedEfff:near
 extern CTaskComplexDie__ctor:near
 extern CTaskComplexFallAndGetUp__ctor_0:near
 extern CTaskComplexFleeEntity__ctor:near
@@ -879,7 +879,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr [esp + 070h]
 fmul dword ptr ds:[unk_858b38]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSomething
+call near ptr _ZN9CPhysical12SetTurnSpeedEfff
 xor al, al
 jmp near ptr loc_490c11
 @@opcode_05A3:

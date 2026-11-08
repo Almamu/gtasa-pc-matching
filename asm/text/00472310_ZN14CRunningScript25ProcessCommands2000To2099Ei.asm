@@ -7,7 +7,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atIndex@?$CPool@VCObject@@@@QAEPAVCObject@@I@Z:near
 extern ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z:near
-extern CPhysical__setSomething:near
+extern _ZN9CPhysical12SetTurnSpeedEfff:near
 extern CTaskComplexDrivePointRoute__ctor:near
 extern CTaskComplexMoveGoToPointAndStandStill__ctor:near
 extern CTaskSimpleDie__ctor_0:near
@@ -649,7 +649,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr [esp + 06Ch]
 fmul dword ptr ds:[unk_858b38]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSomething
+call near ptr _ZN9CPhysical12SetTurnSpeedEfff
 xor al, al
 db 0E9h,01Bh,01Ch,00h,00h ; jmp 0x474374
 @@opcode_07DD:

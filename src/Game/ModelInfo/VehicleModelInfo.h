@@ -159,6 +159,11 @@ public:
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     static bool ms_lightsOn[4];
+    static void SetComponentsToUse(int8 comp1, int8 comp2)
+    {
+        ms_compsToUse[0] = comp1;
+        ms_compsToUse[1] = comp2;
+    }
 
     class CLinkedUpgradeList
     {

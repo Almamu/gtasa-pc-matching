@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?CCarCtrl__JoinCarWithRoadSystemGotoCoors:near
 extern ?setCopVehicleSpeedForPersuit:near
 extern CPed__GetWantedLevel:near
-extern CPhysical__isCollidedWithEntity:near
+extern _ZN9CPhysical18GetHasCollidedWithEP7CEntity:near
 extern _ZNK10CPlaceable8GetRightEv:near
 extern CPlaceable__getTopVector:near
 extern CTask_86EAAC__constructor:near
@@ -804,7 +804,7 @@ call near ptr _Z17FindPlayerVehicleib
 add esp, 8
 push eax
 mov ecx, esi
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 test al, al
 je short loc_41de1e
 mov al, byte ptr [esi + 03BBh]
@@ -1618,7 +1618,7 @@ jmp near ptr def_41DB4A
 loc_41e74c:
 push edi
 mov ecx, esi
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 test al, al
 je near ptr def_41DB4A
 lea ecx, [esi + 044h]

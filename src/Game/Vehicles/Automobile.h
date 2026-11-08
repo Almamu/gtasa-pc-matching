@@ -166,6 +166,7 @@ public:
     void DoHeliDustEffect(float power, float radiusMult);
     void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
     static Bool8 m_sAllTaxiLights;
+    static CVector vecHunterGunPos;
     void SetupModelNodes();
     float GetRearHeightAboveRoad() const;
     void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,

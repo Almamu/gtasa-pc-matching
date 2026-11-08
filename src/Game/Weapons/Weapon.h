@@ -8,6 +8,7 @@
 
 class CColModel;
 class CEntity;
+class CVector2D;
 class FxSystem_c;
 class CPed;
 
@@ -31,6 +32,13 @@ public:
     static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
+    CWeapon()
+        : m_bFirstPersonWeaponModeSelected(false),
+          m_bDontPlaceInHand(false),
+          m_pWeaponFxSys(NULL)
+    {
+    }
+    CWeapon(eWeaponType, int32);
     void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerPed);
     void Shutdown();
     void Reload(CPed *pOwnerPed);
@@ -49,6 +57,9 @@ public:
     static void UpdateWeapons();
     static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
                                      ePedPieceTypes PieceType, Int32 dir);
+    bool FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt,
+                        CVector *pTargetPosn, CVector *pAltPosn, bool bCrossHairGun, bool bCreateGunFx);
+    void AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell, float fGunshellSize);
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);

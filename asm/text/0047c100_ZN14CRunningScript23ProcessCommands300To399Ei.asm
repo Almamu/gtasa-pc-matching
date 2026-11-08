@@ -11,7 +11,7 @@ extern CCarGenerator__SwitchOff:near
 extern CCarGenerator__SwitchOnWithGenerateCount:near
 extern CEntity__SetHeading:near
 extern CEntity__updateRwMatrix:near
-extern CPhysical__isCollidedWithEntity:near
+extern _ZN9CPhysical18GetHasCollidedWithEP7CEntity:near
 extern CPlaceable__GetRotation:near
 extern CTheZones__PointLiesWithinZoneNamed:near
 extern ScriptParams:byte
@@ -1251,7 +1251,7 @@ loc_47cdba:
 mov ecx, edi
 loc_47cdbc:
 push eax
-call near ptr CPhysical__isCollidedWithEntity
+call near ptr _ZN9CPhysical18GetHasCollidedWithEP7CEntity
 jmp near ptr loc_47d0cb
 @@opcode_017B:
 push 3
