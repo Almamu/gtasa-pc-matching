@@ -788,6 +788,97 @@ void CMenuManager::PrintRadioIcons()
                                                   StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
 }
 
+// PC only: Android's is empty. The current category's stats scroll up the screen (m_field0 picks the way, m_field4
+// the speed) and fade in and out at the edges, with the criminal rating above them
+void CMenuManager::PrintStats()
+{
+    static uint8 OldStatCategory = 15;
+    static float StatScroll = -120.0f;
+    static UInt32 LastScrollTime;
+
+    uint8 StatCategory = MIN(CurrentOption, 8.0f);
+    if (OldStatCategory != StatCategory)
+    {
+        StatScroll = -120.0f;
+        OldStatCategory = StatCategory;
+    }
+
+    Int32 NumLines = CStats::ConstructStatLine(99999, StatCategory);
+    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+    CFont::SetScale(StretchX(0.3f), StretchY(0.75f));
+
+    if (CTimer::m_snTimeInMillisecondsPauseMode - LastScrollTime > 40)
+    {
+        if (m_field4 > 0.0f)
+        {
+            if (m_field0)
+                StatScroll += StretchY(100.0f) / m_field4;
+            else
+                StatScroll -= StretchY(100.0f) / m_field4;
+        }
+        LastScrollTime = CTimer::m_snTimeInMillisecondsPauseMode;
+    }
+
+    for (Int32 i = 0; i < NumLines; i++)
+    {
+        float y = StretchY(54.0f) * i + StretchY(50.0f) - StatScroll;
+        // the lines wrap round, with a gap of seven lines
+        while (y < StretchY(50.0f))
+            y += StretchY((NumLines + 7) * 54.0f);
+        while (y > RsGlobal.screenHeight - StretchY(50.0f))
+            y -= StretchY((NumLines + 7) * 54.0f);
+
+        float fAlpha = 0.0f;
+        if (y > StretchY(50.0f) && y < StretchY(360.0f))
+        {
+            CStats::ConstructStatLine(i, StatCategory);
+            if (gGxtString[0] == '\0')
+                y -= StretchY(37.0f);
+
+            if (y < StretchY(330.0f) && y > StretchY(300.0f))
+                fAlpha = (StretchY(330.0f) - y) * 8.0f;
+            if (y > StretchY(80.0f) && y < StretchY(110.0f))
+                fAlpha = (y - StretchY(80.0f)) * 8.0f;
+            if (y >= StretchY(110.0f) && y <= StretchY(300.0f))
+                fAlpha = 255.0f;
+            if (fAlpha > 255.0f)
+                fAlpha = 255.0f;
+
+            CFont::SetDropColor(CRGBA(0, 0, 0, (uint8)fAlpha));
+            CFont::SetEdge(1);
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetColor(CRGBA(225, 225, 225, (uint8)fAlpha));
+            CFont::PrintString(StretchX(450.0f), y, gGxtString);
+            if (!CStats::m_ThisStatIsABarChart)
+            {
+                CFont::SetColor(CRGBA(172, 203, 241, (uint8)fAlpha));
+                CFont::PrintString(StretchX(450.0f), StretchY(17.0f) + y, gGxtString2);
+            }
+            else
+            {
+                float Value = CStats::GetStatValue(CStats::m_ThisStatIsABarChart) / 1000.0f;
+                float Percentage = MIN(Value * 100.0f, 1000.0f);
+                CSprite2d::DrawBarChart(StretchX(400.0f), StretchY(17.0f) + y, (RsGlobal.screenWidth / 640.0f) * 100.0f,
+                                        (RsGlobal.screenHeight / 448.0f) * 10.0f, Percentage, 0, false, true,
+                                        CRGBA(172, 203, 241, (uint8)fAlpha), CRGBA(0, 0, 0, 0));
+            }
+        }
+    }
+
+    CFont::SetEdge(1);
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+    CFont::SetScale(StretchX(0.6f), StretchY(0.8f));
+    CFont::SetOrientation(FO_CENTRE);
+    char RatingNumber[80];
+    sprintf(gString, "%d", CStats::FindCriminalRatingNumber());
+    AsciiToGxtChar(gString, RatingNumber);
+    GxtCharStrcpy(gGxtString, (char *)CStats::FindCriminalRatingString());
+    CFont::PrintString(StretchX(450.0f), StretchY(40.0f), gGxtString);
+    CFont::PrintString(StretchX(450.0f), StretchY(57.0f), RatingNumber);
+}
+
 // the brief history's arrows blink: they're drawn while this is set (the asm's label)
 bool8 bBriefHistoryAllowedToUpdate = true;
 
