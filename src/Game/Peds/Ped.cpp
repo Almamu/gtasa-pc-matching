@@ -99,16 +99,6 @@ public:
 // a CVector array has a static initialiser, which the build can't place yet: it's defined with Android's values there
 extern CVector aStdBonePosisions[];
 
-// CPedIK::m_flags (the DWARF's anonymous enum, PedIK.h:22): PedIK.cpp keeps its own copy
-enum
-{
-    PEDIK_GUN_REACHED_TARGET = 1,
-    PEDIK_TORSO_USED,
-    PEDIK_USE_ARM = 4,
-    PEDIK_SLOPE_PITCH = 8,
-    PEDIK_EVERYTHING_USED = 16,
-};
-
 void CPed::Initialise()
 {
     CPedType::Initialise();

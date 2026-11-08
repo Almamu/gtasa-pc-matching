@@ -438,7 +438,6 @@ private:
     float m_fCruiseSpeed;  // 0x48
     int m_iEnterCarStartTime;  // 0x4c
 public:
-    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
     CTaskComplexEnterCar(CVehicle *, const bool, const bool, const bool, const bool);
     virtual ~CTaskComplexEnterCar();  // vtable 0
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
