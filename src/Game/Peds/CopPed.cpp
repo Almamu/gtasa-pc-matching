@@ -1,9 +1,99 @@
 #include "copped.h"
+#include "PedIntelligence.h"
 #include "PedType.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Renderer/Streaming.h"
+#include "../Collision/ColPoint.h"
+#include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
+#include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Vehicles/Vehicle.h"
+
+// ped model ids: 283 is the rural cop, 284 the bike cop, 285 SWAT, 286 FBI, 287 army
+CCopPed::CCopPed(eCopType CopType)
+    : CPed(PEDTYPE_COP)
+{
+    m_CopType = CopType;
+    switch (CopType)
+    {
+    case COPTYPE_NORMAL:
+        SetModelIndex(CStreaming::GetDefaultCopModel());
+        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+        m_nCurrentWeapon = 0;
+        m_nArmour = 0.0f;
+        m_nShootRate = 30;
+        SetShootingAccuracy(60);
+        break;
+    case COPTYPE_MOTORCYCLE:
+        SetModelIndex(284);
+        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+        m_nCurrentWeapon = 0;
+        m_nArmour = 0.0f;
+        m_nShootRate = 30;
+        SetShootingAccuracy(60);
+        break;
+    case COPTYPE_SWAT:
+    case COPTYPE_HELI_SWAT:
+        SetModelIndex(285);
+        GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 1000);
+        SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
+        m_nArmour = 50.0f;
+        m_nShootRate = 70;
+        SetShootingAccuracy(68);
+        break;
+    case COPTYPE_FBI:
+        SetModelIndex(286);
+        GiveDelayedWeapon(WEAPONTYPE_MP5, 1000);
+        SetCurrentWeapon(WEAPONTYPE_MP5);
+        m_nArmour = 100.0f;
+        m_nShootRate = 60;
+        SetShootingAccuracy(76);
+        break;
+    case COPTYPE_ARMY:
+        SetModelIndex(287);
+        GiveDelayedWeapon(WEAPONTYPE_M4, 1000);
+        SetCurrentWeapon(WEAPONTYPE_M4);
+        m_nArmour = 100.0f;
+        m_nShootRate = 80;
+        SetShootingAccuracy(84);
+        break;
+    case COPTYPE_RURAL:
+        SetModelIndex(283);
+        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+        m_nCurrentWeapon = 0;
+        m_nArmour = 0.0f;
+        m_nShootRate = 30;
+        SetShootingAccuracy(60);
+        break;
+    case COPTYPE_MIAMIVICE:
+    default:
+        SetModelIndex(CopType);
+        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+        m_nCurrentWeapon = 0;
+        m_nArmour = 0.0f;
+        m_nShootRate = 30;
+        SetShootingAccuracy(60);
+        break;
+    }
+    m_bRoadBlockCop = false;
+    m_nAttackTimer = 0;
+    m_bRemoveIfNonVisible = false;
+    m_nStuckCounter = 0;
+    SetWeaponLockOnTarget(NULL);
+    m_PedSpeechAudioEntity.Initialise(this);
+    GetPedIntelligence()->SetInformRespectedFriends(60.0f, 8);
+    // Android clears m_pPartner after the criminals; here it's stored first
+    m_pPartner = NULL;
+    for (int i = 0; i < 5; i++)
+        m_aCriminalsImAfter[i] = NULL;
+    m_bIAmDriver = false;
+}
 
 CCopPed::~CCopPed()
 {
@@ -12,6 +102,45 @@ CCopPed::~CCopPed()
     if (m_pPartner)
         m_pPartner->CleanUpOldReference((CEntity **)&m_pPartner);
     ClearCriminalsToKill();
+}
+
+void CCopPed::ProcessControl()
+{
+    if (FindPlayerWanted(-1)->GetWantedLevel() && GetPedIntelligence()->GetPedDecisionMakerType() == 7)
+        GetPedIntelligence()->SetPedDecisionMakerType(1);
+    CPed::ProcessControl();
+    if (GetWasPostponed())
+        return;
+    if (GetPedState() == PED_DEAD)
+        return;
+    GetWeapon()->Update(this);
+    if (GetPedState() == PED_DIE)
+        return;
+    if (GetWeaponLockOnTarget())
+        Say(CONTEXT_GLOBAL_TARGET, 0, 1.0f, false, false, false);
+    // A cop flagged to go when unseen is removed once off screen, or (checked every 32 frames) once something blocks
+    // the camera's line of sight to it
+    if (m_bRemoveIfNonVisible)
+    {
+        bool bRemove = false;
+        if (!GetIsOnScreen())
+            FlagToDestroyWhenNextProcessed();
+        else
+        {
+            if ((CTimer::m_FrameCounter + RandomSeed) % 32 == 17)
+            {
+                CColPoint cColPoint;
+                CEntity *pHitEntity = NULL;
+                CWorld::ProcessLineOfSight(*TheCamera.GetGameCamPosition(), GetPosition() + CVector(0.0f, 0.0f, 0.7f),
+                                           cColPoint, pHitEntity, true, false, false, false, false, false, false,
+                                           false);
+                if (pHitEntity)
+                    bRemove = true;
+            }
+            if (bRemove)
+                FlagToDestroyWhenNextProcessed();
+        }
+    }
 }
 
 void CCopPed::SetPartner(CCopPed *pPed)
