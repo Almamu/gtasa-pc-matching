@@ -6,6 +6,7 @@
 #include "PedType.h"
 
 class CEvent;
+class CEventGroupEvent;
 class CPed;
 class CPedGroup;
 class CTask;
@@ -77,9 +78,8 @@ class CPedGroupIntelligence
 {
 public:
     CPedGroup *m_pPedGroup;  // 0x0
-private:
-    uint8 _pad4[0xc - 0x4];
-public:
+    CEventGroupEvent *m_pCurrentEvent;  // 0x4
+    CEventGroupEvent *m_pHighestPriorityEvent;  // 0x8
     CPedTaskPair m_pedTaskPairs[8];  // 0xc
     CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
 private:
@@ -87,6 +87,7 @@ private:
 public:
     CPedGroup *GetPedGroup() { return m_pPedGroup; }
     bool AddEvent(CEvent &rEvent);
+    const CEventGroupEvent *GetCurrentEvent() const { return m_pCurrentEvent; }
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
                               const CTask &TaskSecondary, const int iSlot);
     void SetDefaultTaskAllocatorType(const int iType);

@@ -412,6 +412,9 @@ public:
     void ClearGettingOutFlags(uint8 nGettingOut);
     void RemovePassenger(CPed *pPed);
     void RemoveDriver(bool bDontTurnOffEngine);
+    bool AddPassenger(CPed *pPed);
+    bool AddPassenger(CPed *pPed, uint8 nSeat);
+    void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
