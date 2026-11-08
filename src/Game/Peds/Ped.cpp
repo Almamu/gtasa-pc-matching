@@ -575,9 +575,7 @@ void CPed::SetPedPositionInCar()
     CVector vecFinalPosition;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
 
-    // FAKEMATCH (#1113): the original copies m_pMat with no allocation check, and only the const accessor gives its
-    // registers (*m_pMat swaps esi and edi all through)
-    CMatrix Matrix(((const CVehicle *)m_pMyVehicle)->GetMatrix());
+    CMatrix Matrix(m_pMyVehicle->GetMatrix());
     CMatrix Matrix2;
 
     if (this == m_pMyVehicle->pDriver)
