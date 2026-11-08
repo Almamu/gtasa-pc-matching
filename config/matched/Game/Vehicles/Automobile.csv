@@ -7,6 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a06d0,src/Game/Vehicles/Automobile.cpp,??_GCEventVehicleDamageCollision@@UAEPAXI@Z,matching,32,90,,,,
 6a06f0,src/Game/Vehicles/Automobile.cpp,?GetWheelScale@CVehicleModelInfo@@QAEM_N@Z,matching,32,90,,,,
 6a0710,src/Game/Vehicles/Automobile.cpp,?GetWheelModelId@CVehicleModelInfo@@QAEHXZ,matching,16,90,,,,
+6a0740,src/Game/Vehicles/Automobile.cpp,?GetCustomPlateMaterial@CVehicleModelInfo@@QAEPAURpMaterial@@XZ,matching,16,90,,,,
 6a0750,src/Game/Vehicles/Automobile.cpp,?GetCurrentAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6a0770,src/Game/Vehicles/Automobile.cpp,?SetupModelNodes@CAutomobile@@QAEXXZ,matching,48,90,,,,
 6a07a0,src/Game/Vehicles/Automobile.cpp,?HydraulicControl@CAutomobile@@QAEXXZ,nonmatching,3264,90,,,,
@@ -92,6 +93,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080
 6aa200,src/Game/Vehicles/Automobile.cpp,?RemoveBonnetInPedCollision@CAutomobile@@QAEPAVCPhysical@@XZ,matching,144,90,,,,
 6aa290,src/Game/Vehicles/Automobile.cpp,?UpdateWheelMatrix@CAutomobile@@QAEXHH@Z,nonmatching,2240,90,8480a0,32,cc,8480a0
+6aab50,src/Game/Vehicles/Automobile.cpp,?PreRender@CAutomobile@@UAEXXZ,nonmatching,8992,90,8480c0,32,90,8480c0
 6ace70,src/Game/Vehicles/Automobile.cpp,?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z,nonmatching,2080,90,,,,
 6ad690,src/Game/Vehicles/Automobile.cpp,?ProcessControlInputs@CAutomobile@@UAEXE@Z,nonmatching,2144,90,,,,
 6adef0,src/Game/Vehicles/Automobile.cpp,?PopDoor@CAutomobile@@QAEXHW4eDoors@@_N@Z,matching,144,90,,,,
@@ -111,6 +113,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b1350,src/Game/Vehicles/Automobile.cpp,?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,304,90,,,,
 6b1480,src/Game/Vehicles/Automobile.cpp,?SetPanelDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,384,90,,,,
 6b1600,src/Game/Vehicles/Automobile.cpp,?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,nonmatching,640,90,848170,32,cc,848170
+6b1880,src/Game/Vehicles/Automobile.cpp,?ProcessControl@CAutomobile@@UAEXXZ,nonmatching,7936,00,,,,
 6b3780,src/Game/Vehicles/Automobile.cpp,?BlowUpCar@CAutomobile@@UAEXPAVCEntity@@E@Z,matching,1072,90,,,,
 6b3bb0,src/Game/Vehicles/Automobile.cpp,?BlowUpCarCutSceneNoExtras@CAutomobile@@UAEX_N000@Z,matching,736,90,,,,
 6b3e90,src/Game/Vehicles/Automobile.cpp,?SetupDamageAfterLoad@CAutomobile@@UAEXXZ,matching,224,90,,,,

@@ -101,9 +101,9 @@ uint8 *CReplay::pStoredCam;
 CAddressInReplayBuffer CReplay::Record;
 uint8 CReplay::Buffers[8][100000];
 // Copying it here is what emits CPlayerInfo's and CPlayerPedData's implicit operator=s (45def0 and 45c4b0), both
-// drafts: CPlayerInfo's differs only in base and index swapped in m_skinName's copy loop (45e1b6), and
-// CPlayerPedData's bit field copies at 0x34 read an esi that's never set and skip bits 0 to 8, then end in stray bytes.
-// Both are moved in the cracked exe, so these are rewritten bytes.
+// moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
+// loop (45e1b6). CPlayerPedData's is a draft: its bit field copies at 0x34 read an esi that's never set and skip bits
+// 0 to 8, then end in stray bytes, which looks rewritten but is more than the equivalent forms.
 CPlayerInfo CReplay::PlayerInfo;
 int32 CReplay::m_PedPoolConversion[140];
 int32 CReplay::m_VehiclePoolConversion[110];
@@ -477,9 +477,9 @@ void CPacketVehicleUpdate::sub_45C1E0(CVehicle *pVehicle, float Interpolation)
     ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1] = ((float *)this)[0xd];
 }
 
-// Draft: the only difference is base and index swapped in the first index's lea ([edx + eax + 1] where the original has
-// [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. The second, the same code,
-// matches. Left outside NONMATCHING so that cl emits the vehicle pool's GetJustIndex (45c900).
+// Equivalent: the only difference is base and index swapped in the first index's lea ([edx + eax + 1] where the
+// original has [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. It also has
+// to be compiled for cl to emit the vehicle pool's GetJustIndex (45c900).
 void CPacketVehicleUpdate::sub_45cd10(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 18;
@@ -696,12 +696,9 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
     pAddress->field_0 += 0x34;
 }
 
-// Draft: the function is moved in the cracked exe, and differs in base and index swapped in GetSlot's flag read
-// ([eax + edx] where the original has [edx + eax], 45ced0), which is rewritten bytes, but also in two places that
-// may be the source: the original compares the model's streaming status in memory (cmp byte ptr [ecx*4 + ...], 1)
-// where cl loads it into cl first, and it uses ecx for the ped flags' or where cl takes ebx. GetStatus(),
-// HasModelLoaded, the constant first and both orders of the flag and SetStatus gave the same. Left outside
-// NONMATCHING for CreatePlayerPed, which only matches with this compiled above it.
+// Equivalent: moved in the cracked exe, and differs only in rewritten bytes (base and index swapped in GetSlot's flag
+// read at 45ced0, a 5-byte push 0 at 45cefd, a near jmp at 45cf8f). With the flag set after SetStatus, the ped flags'
+// or takes ecx as the original's does. Kept above CreatePlayerPed, which only matches with this compiled above it.
 CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacketPlayerClothes *pClothes)
 {
     CPed *pPed = CPools::GetPedPool().GetSlot(m_PedPoolConversion[pPacket->field_1]);
@@ -728,8 +725,8 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
                 int32 PedRef = m_PedPoolConversion[pPacket->field_1] << 8;
                 pPed = new (PedRef) CCivilianPed((ePedType)pPacket->field_4, pPacket->field_2);
             }
-            pPed->m_nPedFlags.bUnknown117 = true;
             pPed->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
+            pPed->m_nPedFlags.bUnknown117 = true;
             pPed->m_pMat->SetUnity();
             pPed->SetCharCreatedBy(3);
             CWorld::Remove(pPed);
@@ -913,9 +910,8 @@ void CReplay::MarkEverythingAsNew()
     }
 }
 
-// Draft: the only difference is the padding before the loop, three nops where cl has lea ecx, [ecx] (45d4bd). The
+// Equivalent: the only difference is the padding before the loop, three nops where cl has lea ecx, [ecx] (45d4bd). The
 // function is moved in the cracked exe, so those are rewritten bytes (docs/decompiling.md, moved functions).
-#ifdef NONMATCHING
 void CReplay::StreamAllNecessaryCarsAndPeds()
 {
     for (int32 i = 0; i < 8; i++)
@@ -944,7 +940,6 @@ void CReplay::StreamAllNecessaryCarsAndPeds()
     }
     CStreaming::LoadAllRequestedModels(false);
 }
-#endif
 
 // The packet reads come out with base and index the other way round unless Offset is declared first, and the two
 // stores of Address are scheduled after the second GetSlot unless DealWithNewPedPacket is compiled above.
@@ -1009,10 +1004,9 @@ int32 CReplay::NumberFramesAvailableToPlay()
     return NumFrames;
 }
 
-// Draft (18 bytes): the original copies the vector with [edx + ecx + 4c] for each word where cl takes its address
-// with a lea first, and the type read has base and index swapped. The function is moved in the cracked exe, so the
-// swap at least is rewritten bytes.
-#ifdef NONMATCHING
+// Equivalent: copied component by component, the vector is read at [edx + ecx + 4c] for each word as in the
+// original (a CVector copy takes its address with a lea first). What's left is base and index swapped in the type
+// read and 2-byte padding, rewritten bytes in a function that's moved in the cracked exe.
 void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 {
     *pCoors = CVector(0.0f, 0.0f, 0.0f);
@@ -1026,7 +1020,9 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
             {
                 if (pBuffer[Offset] == 5)
                 {
-                    *pCoors = *(CVector *)&pBuffer[Offset + 0x4c];
+                    pCoors->x = *(float *)&pBuffer[Offset + 0x4c];
+                    pCoors->y = *(float *)&pBuffer[Offset + 0x50];
+                    pCoors->z = *(float *)&pBuffer[Offset + 0x54];
                     return;
                 }
                 Offset += FindSizeOfPacket(pBuffer[Offset]);
@@ -1034,7 +1030,6 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
         }
     }
 }
-#endif
 
 // Draft: the code is all there, but the frame's slots are laid out differently (the original has the two mouse
 // amounts at 0x28 and 0x18, the CColPoint at the top, three vectors under it and a temporary at the bottom), and
@@ -1141,9 +1136,8 @@ void CReplay::ProcessLookAroundCam()
     }
 }
 
-// Draft: the only difference is base and index swapped in the index read ([ecx + edx + 1], 45de08), in a function
+// Equivalent: the only difference is base and index swapped in the index read ([ecx + edx + 1], 45de08), in a function
 // that's moved in the cracked exe, so rewritten bytes.
-#ifdef NONMATCHING
 bool CReplay::IsThisPedUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)
@@ -1162,11 +1156,11 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
     }
     return false;
 }
-#endif
 
 // Draft (29 bytes): the same code with the registers permuted (the buffer in ecx, the offset in edx, the packet
 // pointer in esi and Index in edi in the original). Not moved, so it's the source; the comparisons turned round, an
-// int offset, the declarations' order and nested ifs didn't change it.
+// int offset, the declarations' order (in or out of the loops), nested ifs, Buffers[i] with no pBuffer, the type and
+// index read through pBuffer with no pPacket, and a local vehicle index compared once didn't change it.
 #ifdef NONMATCHING
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
@@ -1450,9 +1444,8 @@ void CReplay::RecordThisFrame()
 }
 #endif
 
-// Draft: the only difference is base and index swapped in the two packet addresses (45ebd9, 45ebe3), which the
+// Equivalent: the only difference is base and index swapped in the two packet addresses (45ebd9, 45ebe3), which the
 // cracked exe has elsewhere: rewritten bytes.
-#ifdef NONMATCHING
 void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
 {
     if (Mode == 0)
@@ -1467,10 +1460,8 @@ void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
         Record.field_4[Record.field_0] = 0;
     }
 }
-#endif
 
-// Draft: as RecordVehicleDeleted, base and index swapped at 45ec49 and 45ec53, rewritten bytes. Left outside
-// NONMATCHING so that cl emits the ped pool's GetJustIndex (45c920), which nothing else here uses.
+// Equivalent: as RecordVehicleDeleted, base and index swapped at 45ec49 and 45ec53, rewritten bytes. Compiled so that cl emits the ped pool's GetJustIndex (45c920), which nothing else here uses.
 void CReplay::RecordPedDeleted(CPed *pPed)
 {
     if (Mode == 0)
@@ -1568,9 +1559,8 @@ void CReplay::RestoreStuffFromMem()
     CPopulation::ms_nTotalMissionPeds = unk_97fa68;
 }
 
-// Draft: the only difference is base and index swapped in the flag read (45ef43), rewritten bytes in a function
+// Equivalent: the only difference is base and index swapped in the flag read (45ef43), rewritten bytes in a function
 // that's moved in the cracked exe.
-#ifdef NONMATCHING
 void CReplay::InitialisePedPoolConversionTable()
 {
     int32 i;
@@ -1595,7 +1585,6 @@ void CReplay::InitialisePedPoolConversionTable()
         }
     }
 }
-#endif
 
 void CReplay::InitialiseVehiclePoolConversionTable()
 {
@@ -1734,10 +1723,9 @@ void CReplay::PlayBackThisFrame()
     }
 }
 
-// Draft: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
+// Equivalent: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
 // and 4601cd) where cl uses 3a, and a 6-byte jne at 460259 where cl's short one fits. The function is moved in the
 // cracked exe, so these are rewritten bytes.
-#ifdef NONMATCHING
 void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
 {
     if (Mode != 0)
@@ -1809,7 +1797,6 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     TheCamera.ProcessFade();
     TheCamera.Fade(1.5f, 1);
 }
-#endif
 
 void PlayReplayFromHD()
 {

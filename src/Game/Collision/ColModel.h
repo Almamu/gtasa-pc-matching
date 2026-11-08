@@ -82,12 +82,13 @@ public:
     CCollisionData();
     int32 GetNoOfLines() { return m_useDisksNotLines ? 0 : m_nNoOfLines; }
     CColLine &GetLine(int32 index) { return m_pLineArray[index]; }
+    CColDisk &GetDisk(int32 index) { return m_pDiskArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
     void GetTrianglePoint(CVector &pt, int32 index) const;
     void GetShadTrianglePoint(CVector &pt, int32 index) const;
     // the count and the sections come right before the triangles here
-    int32 GetNoOfColModelSections() { return ((int32 *)m_pTriangleArray)[-1]; }
+    int32 GetNoOfColModelSections() { return m_useColModelSections ? ((int32 *)m_pTriangleArray)[-1] : 0; }
     const CColModelSection &GetColModelSection(int32 i)
     {
         return ((const CColModelSection *)((int32 *)m_pTriangleArray - 1))[-1 - i];

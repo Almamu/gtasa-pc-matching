@@ -4,6 +4,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "../Peds/Ped.h"
 #include "Task.h"
 #include "TaskGoTo.h"
 #include "TaskTimer.h"
@@ -43,6 +44,7 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     void SetTargetPos(CVector targetPos);
     void SetMoveRatio(float moveRatio);
+    static float BaseRatio(eMoveState movestate);
 };
 
 // 0x58 bytes

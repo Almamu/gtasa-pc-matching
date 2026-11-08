@@ -132,6 +132,10 @@ public:
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
     static bool m_bEnableMouseSteering;
+    static float WHEELSPIN_TARGET_RATE;
+    static float WHEELSPIN_INAIR_TARGET_RATE;
+    static float WHEELSPIN_RISE_RATE;
+    static float WHEELSPIN_FALL_RATE;
     static bool bDisableRemoteDetonation;
     static bool bDisableRemoteDetonationOnContact;
     static bool m_bEnableMouseFlying;
@@ -248,9 +252,12 @@ public:
     UInt8 PacMansCollected;  // 0x4ac
     UInt8 PedsPositionForRoadBlock;  // 0x4ad
     UInt8 NumPedsForRoadBlock;  // 0x4ae
-    uint8 _pad4af[0x5];  // 0x4af: not declared yet
+    uint8 _pad4af[0x1];  // 0x4af: not declared yet
+    float nBodyDirtLevel;  // 0x4b0
     uint8 m_nCurrentGear;  // 0x4b4
-    uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
+    uint8 _pad4b5[0x3];  // 0x4b5: not declared yet
+    float m_fGearChangeCount;  // 0x4b8
+    float m_fWheelSpinForAudio;  // 0x4bc
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
@@ -384,6 +391,7 @@ public:
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
     bool IsPassenger(const CPed *pPed) const;
+    bool CanPedLeanOut(CPed *pPed) const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
     int GetPlaneNumGuns();
@@ -438,6 +446,13 @@ public:
     // Android's PickRandomPassenger, which the label here calls this
     CPed *GetRandomPassenger();
     void ReactToVehicleDamage(CPed *pInflictor);
+    void ProcessCarAlarm();
+    void UpdateClumpAlpha();
+    bool CanPedEnterCar() const;
+    void ProcessBoatControl(struct tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
+                            bool bBoatGrounded);
+    void ProcessSirenAndHorn(bool bHornAvailable);
+    void UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     void ReduceVehicleDamage(float &fDamage);
     bool GetSpecialColModel();
     void ProcessDelayedExplosion();
@@ -465,6 +480,7 @@ public:
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
+    void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
     Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
@@ -483,6 +499,9 @@ public:
                       uint16 nWheelDamage);
     float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
                                float fRadius);
+    void AddDamagedVehicleParticles();
+    void AddWaterSplashParticles();
+    void AddExhaustParticles();
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
