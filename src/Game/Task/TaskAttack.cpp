@@ -60,6 +60,66 @@ enum eFiringTasks
     FTASK_END,
 };
 
+CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 nIdlePeriod)
+    : CTaskSimple(),
+      m_bIsFinished(false),
+      m_bIsInControl(true),
+      m_bAnimsReferenced(false),
+      m_nRequiredAnimGroup(ANIM_MELEE_UNARMED_1),
+      m_nIdleCounter(0),
+      m_nContinueStrike(0),
+      m_nChainCounter(0),
+      m_pTargetEntity(pTargetEntity),
+      m_pAnim(NULL),
+      m_pIdleAnim(NULL),
+      m_nComboSet(-1),
+      m_nCurrentMove(-1),
+      m_nNextCommand(nCommand),
+      m_nLastCommand(MCOMMAND_IDLE)
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+    m_nIdlePeriod = nIdlePeriod > 60000 ? 60000 : nIdlePeriod;
+}
+
+int CTaskSimpleFight::GetTaskType() const
+{
+    return CTaskTypes::TASK_SIMPLE_FIGHT;
+}
+
+CTaskSimpleFight::~CTaskSimpleFight()
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+    if (m_pAnim)
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+    if (m_pIdleAnim)
+        m_pIdleAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+    if (m_bAnimsReferenced && m_nRequiredAnimGroup != ANIM_MELEE_UNARMED_1)
+    {
+        CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_bAnimsReferenced = false;
+    }
+}
+
+bool CTaskSimpleFight::ControlFight(CEntity *pTargetEntity, int8 nCommand)
+{
+    m_bIsInControl = true;
+    if (pTargetEntity != m_pTargetEntity)
+    {
+        if (m_pTargetEntity)
+            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+        m_pTargetEntity = pTargetEntity;
+        if (m_pTargetEntity)
+            m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+    }
+    if (nCommand > m_nNextCommand)
+        m_nNextCommand = nCommand;
+    return true;
+}
+
 float CTaskSimpleFight::GetRange() const
 {
     return GetAttackRange();
@@ -253,6 +313,65 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed *pPed)
             return MCOMMAND_MOVE_FWD;
     }
     return -1;
+}
+
+void CTaskSimpleFight::FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleFight *pFightTask = (CTaskSimpleFight *)pData;
+    if (pFightTask->m_pAnim == pAnim)
+        pFightTask->m_pAnim = NULL;
+    else if (pFightTask->m_pIdleAnim == pAnim)
+        pFightTask->m_pIdleAnim = NULL;
+    if (pAnim->GetAnimId() == ANIM_STD_FIGHT_2IDLE)
+        pFightTask->m_bIsFinished = true;
+    if (pFightTask->m_pIdleAnim == NULL &&
+        (pFightTask->m_nLastCommand == MCOMMAND_END_RUNAWAY || pFightTask->m_nLastCommand == MCOMMAND_END_SPRINTAWAY ||
+         pFightTask->m_nLastCommand == MCOMMAND_END_QUICK || pFightTask->m_nLastCommand == MCOMMAND_END_SLOW))
+        pFightTask->m_bIsFinished = true;
+}
+
+CTask *CTaskSimpleFight::Clone() const
+{
+    return new CTaskSimpleFight(m_pTargetEntity, m_nLastCommand, m_nIdlePeriod);
+}
+
+bool CTaskSimpleFight::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        if (pEvent && (pEvent->GetEventPriority() <= 31 || pEvent->GetEventPriority() == 60))
+            return false;
+        if (m_pAnim)
+        {
+            if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+                m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = NULL;
+        }
+        if (m_pIdleAnim)
+        {
+            m_pIdleAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            if (m_pIdleAnim->GetBlendAmount() > 0.0f && m_pIdleAnim->GetBlendDelta() >= 0.0f)
+            {
+                if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+                    CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                                 1000.0f);
+                else
+                    CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                                 16.0f);
+            }
+            m_pIdleAnim = NULL;
+        }
+        if (pPed && pPed->IsPlayer())
+        {
+            pPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
+            SetPlayerMoveAnim((CPlayerPed *)pPed);
+        }
+        m_bIsFinished = true;
+        return true;
+    }
+    m_nNextCommand = MCOMMAND_END_SLOW;
+    return false;
 }
 
 // CTaskSimpleUseGun's StartCountDown (sub_61E160): CTaskSimpleGunControl inlines it, so its body comes first

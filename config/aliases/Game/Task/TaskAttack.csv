@@ -49,6 +49,7 @@ name,label
 ??_7CTaskSimpleBeHitWhileMoving@@6B@,__vt__CTask_86D7FC
 ??_7CTaskSimpleBeKickedOnGround@@6B@,__vt__CTask_86D7D8
 ??_7CTaskSimpleChoking@@6B@,__vt__CTask_86D820
+??_7CTaskSimpleFight@@6B@,_ZTV16CTaskSimpleFight
 ??_7CTaskSimpleFightingControl@@6B@,_ZTV26CTaskSimpleFightingControl
 ??_7CTaskSimpleGangDriveBy@@6B@,_ZTV22CTaskSimpleGangDriveBy
 ??_7CTaskSimpleGunControl@@6B@,_ZTV21CTaskSimpleGunControl
@@ -73,6 +74,7 @@ name,label
 ??_ECTaskSimpleBeHitWhileMoving@@UAEPAXI@Z,CTask_86D7FC__scalar_destructor
 ??_ECTaskSimpleBeKickedOnGround@@UAEPAXI@Z,CTask_86D7D8__scalar_destructor
 ??_ECTaskSimpleChoking@@UAEPAXI@Z,CTask_86D820__scalar_destructor
+??_ECTaskSimpleFight@@UAEPAXI@Z,_ZN16CTaskSimpleFightD0Ev
 ??_ECTaskSimpleFightingControl@@UAEPAXI@Z,_ZN26CTaskSimpleFightingControlD0Ev
 ??_ECTaskSimpleGangDriveBy@@UAEPAXI@Z,_ZN22CTaskSimpleGangDriveByD0Ev
 ??_ECTaskSimpleGunControl@@UAEPAXI@Z,_ZN21CTaskSimpleGunControlD0Ev
@@ -111,6 +113,7 @@ name,label
 ?Clone@CTaskSimpleBeHitWhileMoving@@UBEPAVCTask@@XZ,CTask_86D7FC__clone
 ?Clone@CTaskSimpleBeKickedOnGround@@UBEPAVCTask@@XZ,CTask_86D7D8__clone
 ?Clone@CTaskSimpleChoking@@UBEPAVCTask@@XZ,CTask_86D820__clone
+?Clone@CTaskSimpleFight@@UBEPAVCTask@@XZ,_ZNK16CTaskSimpleFight5CloneEv
 ?Clone@CTaskSimpleFightingControl@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleFightingControl5CloneEv
 ?Clone@CTaskSimpleGangDriveBy@@UBEPAVCTask@@XZ,_ZNK22CTaskSimpleGangDriveBy5CloneEv
 ?Clone@CTaskSimpleGunControl@@UBEPAVCTask@@XZ,_ZNK21CTaskSimpleGunControl5CloneEv
@@ -197,6 +200,7 @@ name,label
 ?GetTaskType@CTaskComplexRoadRage@@UBEHXZ,CTask_86D9F0__getId
 ?GetTaskType@CTaskComplexSeekCoverUntilTargetDead@@UBEHXZ,CTask_86DAC4__getId
 ?GetTaskType@CTaskSimpleBeHit@@UBEHXZ,_ZNK16CTaskSimpleBeHit11GetTaskTypeEv
+?GetTaskType@CTaskSimpleFight@@UBEHXZ,_ZNK16CTaskSimpleFight11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleFightingControl@@UBEHXZ,_ZNK26CTaskSimpleFightingControl11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleGangDriveBy@@UBEHXZ,_ZNK22CTaskSimpleGangDriveBy11GetTaskTypeEv
 ?GetTaskType@CTaskSimpleGunControl@@UBEHXZ,_ZNK21CTaskSimpleGunControl11GetTaskTypeEv
@@ -227,6 +231,7 @@ name,label
 ?MakeAbortable@CTaskSimpleBeHit@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleBeHit__m18
 ?MakeAbortable@CTaskSimpleBeHitWhileMoving@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D7FC__m18
 ?MakeAbortable@CTaskSimpleChoking@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86D820__m18
+?MakeAbortable@CTaskSimpleFight@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN16CTaskSimpleFight13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleFightingControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN26CTaskSimpleFightingControl13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN22CTaskSimpleGangDriveBy13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleGunControl@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN21CTaskSimpleGunControl13MakeAbortableEP4CPediPK6CEvent
@@ -238,6 +243,7 @@ name,label
 ?Normalise@CVector2D@@QAEXXZ,sub_44e480
 ?ProcessPed@CTaskSimpleBeKickedOnGround@@UAE_NPAVCPed@@@Z,CTask_86D7D8__m1C
 ?ProcessPed@CTaskSimpleChoking@@UAE_NPAVCPed@@@Z,CTask_86D820__m1C
+?ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z,_ZN16CTaskSimpleFight10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleFightingControl@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleFightingControl10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleGangDriveBy@@UAE_NPAVCPed@@@Z,_ZN22CTaskSimpleGangDriveBy10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleGunControl@@UAE_NPAVCPed@@@Z,_ZN21CTaskSimpleGunControl10ProcessPedEP4CPed
@@ -254,6 +260,7 @@ name,label
 ?SetCurrentWeapon@CPed@@QAEXW4eWeaponType@@@Z,_ZN4CPed16SetCurrentWeaponE11eWeaponType
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetNewPlayerWeaponMode@CCamera@@QAEXFFF@Z,_ZN7CCamera22SetNewPlayerWeaponModeEsss
+?SetPlayerMoveAnim@CTaskSimpleFight@@AAEXPAVCPlayerPed@@@Z,sub_61c9b0
 ?SetTaskDuckSecondary@CPedIntelligence@@QAEXG@Z,_ZN16CPedIntelligence20SetTaskDuckSecondaryEt
 ?StartAnim@CTaskSimpleBeHit@@AAEXPAVCPed@@@Z,_ZN16CTaskSimpleBeHit9StartAnimEP4CPed
 ?StartAnim@CTaskSimpleBeHitWhileMoving@@AAEXPAVCPed@@@Z,_sub_61FF40
