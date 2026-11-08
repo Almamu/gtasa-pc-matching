@@ -200,8 +200,26 @@ public:
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
     Int16 CarGunJustDown();
+    int16 GetLeftStickX() { return NewState.LeftStickX; }
+    int16 GetLeftStickY() { return NewState.LeftStickY; }
+    int16 GetRightStickX() { return NewState.RightStickX; }
+    int16 GetRightStickY() { return NewState.RightStickY; }
+    int16 GetLeftShoulder1() { return NewState.LeftShoulder1; }
+    int16 GetLeftShoulder2() { return NewState.LeftShoulder2; }
+    int16 GetRightShoulder1() { return NewState.RightShoulder1; }
+    int16 GetRightShoulder2() { return NewState.RightShoulder2; }
+    int32 GetDPadUp() { return NewState.DPadUp; }
+    int32 GetDPadDown() { return NewState.DPadDown; }
+    int32 GetDPadLeft() { return NewState.DPadLeft; }
+    int32 GetDPadRight() { return NewState.DPadRight; }
+    int32 GetStart() { return NewState.Start; }
+    int32 GetSelect() { return NewState.Select; }
     int32 GetButtonSquare() { return NewState.ButtonSquare; }
+    int32 GetButtonTriangle() { return NewState.ButtonTriangle; }
     int32 GetButtonCross() { return NewState.ButtonCross; }
+    int32 GetButtonCircle() { return NewState.ButtonCircle; }
+    int32 GetShockButtonL() { return NewState.ShockButtonL; }
+    int32 GetShockButtonR() { return NewState.ShockButtonR; }
     Int16 GetCarGunFired();
     int16 GetSteeringLeftRight();
     int16 GetSteeringUpDown();
@@ -255,7 +273,6 @@ public:
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
-    Int16 GetStart() { return NewState.Start; }
     bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
     bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
     bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }

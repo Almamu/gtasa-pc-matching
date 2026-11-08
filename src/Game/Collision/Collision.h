@@ -5,6 +5,8 @@
 #include "CompressedFloat.h"
 
 class CColLine;
+class CColPoint;
+class CMatrix;
 class CColModel;
 class CColBox;
 class CColSphere;
@@ -28,4 +30,7 @@ public:
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
                                               CColSphere *pB);
     static void SortOutCollisionAfterLoad();
+    static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
+                                  CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
+                                  bool bReturnAllCollisions);
 };
