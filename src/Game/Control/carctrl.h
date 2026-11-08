@@ -129,8 +129,6 @@ public:
     static void SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 CarRating, Int32 MinPassengers,
                                                    bool bMustBeMale, bool bCriminal, Int32 MaxPassengers);
     static bool IsAnyoneParking();
-    static void SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
-                                     Bool8 bAddOffset);
     static bool IsPoliceVehicleInPursuit(Int32 Range);
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle *pVehicle);
