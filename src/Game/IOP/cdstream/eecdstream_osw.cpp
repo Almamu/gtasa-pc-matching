@@ -86,10 +86,8 @@ void CdStreamShutdown()
     LocalFree(gpReadInfo);
 }
 
-#ifdef NONMATCHING
-// The original pushes WaitForSingleObjectEx's TRUE as `68 01 00 00 00`, the long form of `push 1`, where cl gives
-// `6a 01`; everything else is the same. cl doesn't emit the long form for a small constant, so this may be a site
-// patched in the binary (CdStreamSync has the same push and the binary's only `31 c0` xor).
+// Equivalent (try-func.py --equivalent): the crack moved this function, and put it back with WaitForSingleObjectEx's
+// TRUE pushed as `68 01 00 00 00`, the long form of `push 1`, where cl gives `6a 01`; everything else is cl's.
 // CDSTREAM_STATUS_READING while the thread is reading, CDSTREAM_STATUS_QUEUED while queued, else the last read's
 // error once (CDSTREAM_STATUS_READ_ERROR for a failed read), 0 when idle
 int CdStreamGetStatus(int cid)
@@ -119,7 +117,6 @@ int CdStreamGetStatus(int cid)
 
     return 0;
 }
-#endif
 
 int CdStreamGetLastPosn()
 {

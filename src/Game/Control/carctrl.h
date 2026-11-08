@@ -31,6 +31,9 @@ class CVehicle;
 class CCarCtrl
 {
 public:
+    static void UpdateCarOnRails(CVehicle *pVehicle);
+    static void SteerAICarWithPhysics(CVehicle *pVehicle);
+    static void ReconsiderRoute(CVehicle *pVeh);
     static Int32 MaxNumberOfCarsInUse;
     static Int32 NumLawEnforcerCars;
     static int32 NumAmbulancesOnDuty;
@@ -73,7 +76,6 @@ public:
     static bool IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,
                                         CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
                                         bool bGoingDownOneWayStreet);
-    static void ReconsiderRoute(CVehicle *pVeh);
     static float FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle);
     static void ScanForPedDanger(CVehicle *pVehicle);
     static void SlowCarOnRailsDownForTrafficAndLights(CVehicle *pVehicle);

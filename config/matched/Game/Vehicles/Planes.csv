@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c9150,src/Game/Vehicles/Planes.cpp,?BurstTyre@CPlane@@UAE_NE_N@Z,matching,16,90,,,,
 6c9160,src/Game/Vehicles/Planes.cpp,??1CPlane@@UAE@XZ,matching,256,90,848560,32,cc,848560
 6c9260,src/Game/Vehicles/Planes.cpp,?ProcessControl@CPlane@@UAEXXZ,matching,576,90,,,,
+6c94a0,src/Game/Vehicles/Planes.cpp,?PreRender@CPlane@@UAEXXZ,nonmatching,5840,90,848580,64,cc,848580
 6cab70,src/Game/Vehicles/Planes.cpp,?Render@CPlane@@UAEXXZ,matching,32,90,,,,
 6cab90,src/Game/Vehicles/Planes.cpp,?IsAlreadyFlying@CPlane@@QAEXXZ,matching,32,90,,,,
 6cabb0,src/Game/Vehicles/Planes.cpp,?Fix@CPlane@@UAEXXZ,matching,96,90,,,,
@@ -13,6 +14,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6cacb0,src/Game/Vehicles/Planes.cpp,?OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,matching,224,90,8485c0,32,cc,8485c0
 6cad90,src/Game/Vehicles/Planes.cpp,?InitPlaneGenerationAndRemoval@CPlane@@SAXXZ,matching,32,90,,,,
 6cadb0,src/Game/Vehicles/Planes.cpp,??_GCPlane@@UAEPAXI@Z,matching,32,90,,,,
+6cadd0,src/Game/Vehicles/Planes.cpp,?ProcessControlInputs@CPlane@@UAEXE@Z,matching,2544,90,,,,
+6cb7c0,src/Game/Vehicles/Planes.cpp,?ProcessFlyingCarStuff@CPlane@@UAEXXZ,matching,3312,90,,,,
 6cc4b0,src/Game/Vehicles/Planes.cpp,?VehicleDamage@CPlane@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,1440,90,,,,
 6cca50,src/Game/Vehicles/Planes.cpp,?CountPlanesAndHelis@CPlane@@SAHXZ,matching,80,90,,,,
 6ccaa0,src/Game/Vehicles/Planes.cpp,?AreWeInNoPlaneZone@CPlane@@SA_NXZ,matching,272,90,,,,
@@ -20,3 +23,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6ccc50,src/Game/Vehicles/Planes.cpp,?SwitchAmbientPlanes@CPlane@@SAX_N@Z,matching,160,90,,,,
 6cccf0,src/Game/Vehicles/Planes.cpp,?BlowUpCar@CPlane@@UAEXPAVCEntity@@E@Z,matching,928,90,,,,
 6cd090,src/Game/Vehicles/Planes.cpp,?FindPlaneCreationCoors@CPlane@@SAXPAVCVector@@0PAM1_N@Z,nonmatching,608,90,,,,
+6cd2f0,src/Game/Vehicles/Planes.cpp,?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,nonmatching,2368,90,8485e0,48,90,8485e0

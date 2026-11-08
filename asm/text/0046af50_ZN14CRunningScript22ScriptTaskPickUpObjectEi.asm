@@ -16,7 +16,7 @@ extern _ZN22CPedScriptedTaskRecord16ms_scriptedTasksE:byte
 extern _ZN5CTasknwEj:near
 extern _ZN6CPools11ms_pPedPoolE:byte
 extern _ZN6CPools14ms_pObjectPoolE:byte
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_46af50:near
 extern aNull_0:byte
 extern sub_6083e0:near
@@ -229,7 +229,7 @@ jmp short loc_46b172
 loc_46b170:
 xor eax, eax
 loc_46b172:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE

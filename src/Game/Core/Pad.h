@@ -265,6 +265,8 @@ public:
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
     Int16 sub_540dc0(CPed *pPed);
     Int16 sub_540e20(CPed *pPed);
+    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
+    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
@@ -340,7 +342,10 @@ public:
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
+    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
+    // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
+    bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
     // PC's are inline (Android's are out of line): the wheel's state this frame
     bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
     bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
