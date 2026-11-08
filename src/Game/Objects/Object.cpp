@@ -967,3 +967,54 @@ void CObject::ProcessSamSiteBehaviour()
         }
     }
 }
+
+void CObject::ProcessControlLogic()
+{
+    if (GetModelIndex() == MI_SAMSITE || GetModelIndex() == MI_SAMSITE2)
+        ProcessSamSiteBehaviour();
+
+    if (GetModelIndex() == MI_TRAINCROSSING || GetModelIndex() == miTraincross1)
+        ProcessTrainCrossingBehaviour();
+
+    if (GetModelIndex() == miMagnoCrane03 || GetModelIndex() == miTwrCraneM02 || GetModelIndex() == miQuarryCranearm)
+    {
+        float RopeZOffset = 0.0f;
+        UInt32 FixedAtNode = 0;
+        Int32 RopeIndex = CRopes::FindRope((uint32)this), RopeType;
+        CVector RopeOffset(0.0f, 0.0f, 0.0f);
+
+        if (RopeIndex >= 0)
+        {
+            RopeZOffset =
+                CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
+                CRopes::aRopes[RopeIndex].m_SegmentLength * (Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f) +
+                RopeZOffset;
+            FixedAtNode = CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f;
+        }
+
+        if (GetModelIndex() == miMagnoCrane03)
+        {
+            RopeType = ROPETYPE_CRANEDOCKS;
+            RopeOffset = CVector(0.0f, 36.64f, -1.69f);
+        }
+        else if (GetModelIndex() == miTwrCraneM02)
+        {
+            if (GetPosition().x < 0.0f)
+                RopeType = ROPETYPE_CRANEBUILDINGSITE;
+            else
+                RopeType = ROPETYPE_CRANELASVEGAS;
+        }
+        else
+        {
+            RopeType = ROPETYPE_CRANEQUARRY;
+            RopeOffset = CVector(0.0f, 0.0f, 59.0f);
+        }
+
+        CVector RopeBase = GetMatrix() * RopeOffset;
+        RopeBase.z += RopeZOffset;
+        CRopes::RegisterRope((uint32)this, RopeType, RopeBase, false, FixedAtNode, true, this, 20000);
+    }
+
+    if (CGarages::IsModelIndexADoor(GetModelIndex()))
+        ProcessGarageDoorBehaviour();
+}
