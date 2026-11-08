@@ -402,6 +402,7 @@ public:
     void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
                                  bool bFrontAxle);
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
+    float GetSteerAngle() const { return m_fSteerAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
     void SetGettingInFlags(uint8 nGettingIn);

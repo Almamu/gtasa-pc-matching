@@ -37,6 +37,11 @@ UInt32 CPlane::GenPlane_LastTimeGenerated;
 
 // this file's constants, in .rdata in the order they're read: literals in Android, and cl doesn't fold these
 static const float unk_871900 = 1000.0f;
+static const float PLANE_RETRACT_GEAR_RATE = 0.02f;  // m_fLGearAngle's change per time step
+// PC's mouse flying: Android has none of it, so no names
+static const float unk_871908 = 0.0015f;
+static const float unk_87190c = 0.15f;
+static const float unk_871910 = 0.99f;
 static const float unk_871a78 = 1118.0f;
 static const float unk_871a7c = 541.0f;
 static const float unk_871a80 = -1122.0f;
@@ -241,6 +246,163 @@ void CPlane::ProcessControl()
             m_fxSysFire->Kill();
             m_fxSysFire = NULL;
         }
+    }
+}
+
+float HARRIER_NOZZLE_ROTATERATE = 25.0f;
+
+void CPlane::ProcessControlInputs(uint8 CtrlNum)
+{
+    float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying)
+    {
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
+            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) &&
+             CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 &&
+             CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        {
+            CVehicle::m_nLastControlInput = 2;
+
+            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            {
+                m_fRollControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * unk_871908;
+                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * unk_871908;
+            }
+
+            if (CMaths::Abs(m_fRollControl) < unk_87190c)
+                m_fRollControl *= CMaths::Pow(unk_871910, CTimer::GetTimeStep());
+
+            if (CMaths::Abs(m_fPitchControl) < unk_87190c)
+                m_fPitchControl *= CMaths::Pow(unk_871910, CTimer::GetTimeStep());
+        }
+        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 ||
+                 CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
+        {
+            CVehicle::m_nLastControlInput = 0;
+            m_fRollControl += CTimer::GetTimeStep() *
+                              (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - m_fRollControl) * 0.2f;
+            m_fPitchControl += CTimer::GetTimeStep() *
+                               (CPad::GetPad(CtrlNum)->GetSteeringUpDown() / 128.0f - m_fPitchControl) * 0.2f;
+        }
+    }
+    else
+    {
+        CVehicle::m_nLastControlInput = 0;
+        m_fRollControl +=
+            CTimer::GetTimeStep() * (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - m_fRollControl) * 0.2f;
+        m_fPitchControl +=
+            CTimer::GetTimeStep() * (CPad::GetPad(CtrlNum)->GetSteeringUpDown() / 128.0f - m_fPitchControl) * 0.2f;
+    }
+
+    m_fRollControl = MIN(MAX(m_fRollControl, -1.0f), 1.0f);
+    m_fPitchControl = MIN(MAX(m_fPitchControl, -1.0f), 1.0f);
+
+    if (GetModelIndex() == 539)
+    {
+        m_fYawControl +=
+            CTimer::GetTimeStep() * (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - m_fYawControl) * 0.2f;
+        m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
+    }
+    else
+    {
+        float fYawControl = CPad::GetPad(CtrlNum)->GetLookRight();
+        if (CPad::GetPad(CtrlNum)->GetLookLeft())
+            fYawControl = -1.0f;
+        m_fYawControl += (fYawControl - m_fYawControl) * CTimer::GetTimeStep() * 0.2f;
+        m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
+    }
+
+    float fSteerMult = MAX(0.1f, 1.0f - fSpeed);
+    SetSteerAngle(m_fYawControl * -(pHandling->fSteeringLock * PI / 180.0f) * fSteerMult);
+
+    if (GetModelIndex() == 539 && CPad::GetPad(CtrlNum)->GetHandBrake())
+    {
+        SetSteerAngle(GetSteerAngle() * 1.5f);
+        m_fYawControl *= 1.5f;
+    }
+
+    m_fThrottleControl = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
+
+    if (CPad::GetPad(CtrlNum)->ShockButtonRJustDown() && m_aWheelRatios[0] == 1.0f && m_aWheelRatios[1] == 1.0f &&
+        m_aWheelRatios[2] == 1.0f && m_aWheelRatios[3] == 1.0f && pFlyingHandling->fGearUpResMult < 1.0f &&
+        GetModelIndex() != 464)
+    {
+        if (m_fLGearAngle == 0.0f)
+        {
+            m_fLGearAngle += CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
+
+            Damage.m_Wheel[0] = 2;
+            Damage.m_Wheel[1] = 2;
+            Damage.m_Wheel[2] = 2;
+            Damage.m_Wheel[3] = 2;
+        }
+        else if (m_fLGearAngle == 1.0f)
+        {
+            m_fLGearAngle = CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE - 1.0f;
+        }
+        else
+        {
+            m_fLGearAngle *= -1.0f;
+        }
+    }
+    else if (m_fLGearAngle < 0.0f)
+    {
+        m_fLGearAngle += CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
+        if (m_fLGearAngle >= 0.0f)
+            SetGearDown();
+    }
+    else if (m_fLGearAngle > 0.0f && m_fLGearAngle < 1.0f)
+    {
+        m_fLGearAngle += CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
+        if (m_fLGearAngle >= 1.0f)
+            SetGearUp();
+    }
+
+    if (GetModelIndex() == 520 && CMaths::Abs(CPad::GetPad(CtrlNum)->GetCarGunUpDown()) > 10.0f)
+    {
+        m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+        m_nSuspensionHydraulics =
+            MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * CPad::GetPad(CtrlNum)->GetCarGunUpDown() *
+                                                     HARRIER_NOZZLE_ROTATERATE / 128.0f));
+
+        if (m_nSuspensionHydraulics > HARRIER_NOZZLE_ROTATE_LIMIT)
+            m_nSuspensionHydraulics = HARRIER_NOZZLE_ROTATE_LIMIT;
+    }
+
+    SetIsHandbrakeOn(false);
+
+    SetGasPedal(0.0f);
+
+    if (fSpeed > 0.0f && CPad::GetPad(CtrlNum)->GetBrake())
+    {
+        if (fSpeed > 0.35f)
+            SetBrakePedal(CPad::GetPad(CtrlNum)->GetBrake() * 0.5f / 255.0f);
+        else
+            SetBrakePedal(CPad::GetPad(CtrlNum)->GetBrake() / 255.0f);
+    }
+    else if (m_vecMoveSpeed.Magnitude() < 0.1f && CPad::GetPad(CtrlNum)->GetBrake() < 10 &&
+             CPad::GetPad(CtrlNum)->GetAccelerate() < 10)
+    {
+        SetBrakePedal(0.5f);
+    }
+    else
+    {
+        SetBrakePedal(0.0f);
+    }
+
+    if (CPad::GetPad(CtrlNum)->DisablePlayerControls)
+    {
+        SetBrakePedal(1.0f);
+        SetIsHandbrakeOn(true);
+        SetGasPedal(0.0f);
+
+        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+
+        float Speed = m_vecMoveSpeed.Magnitude();
+        if (Speed > 0.28f)
+            SetMoveSpeed(m_vecMoveSpeed * (0.28f / Speed));
     }
 }
 

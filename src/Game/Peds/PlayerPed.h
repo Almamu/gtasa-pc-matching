@@ -38,6 +38,7 @@ public:
     static void RemovePlayerPed(int32 nPlayerNum);
     static void DeactivatePlayerPed(int32 nPlayerNum);
     static void ReactivatePlayerPed(int32 nPlayerNum);
+    void KeepAreaAroundPlayerClear();
     void SetInitialState(bool bReplay);
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int32 weaponSlot);
