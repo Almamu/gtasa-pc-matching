@@ -1123,18 +1123,12 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
     return true;
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::ProcessLoadingChannel(int32 ch)
 {
     int32 status = CdStreamGetStatus(ch);
     int32 index;
     int32 i;
     int32 size;
-    int32 txd;
-
-    if (status == 255 || status == 250)
-        return false;
 
     if (status == 0)
     {
@@ -1160,9 +1154,12 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
                     ms_vehiclesLoaded.CountMembers() >= desiredNumVehiclesLoaded && !RemoveLoadedVehicle() &&
                     !ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
                 {
+                    int32 txd = CModelInfo::GetModelInfo(index)->GetTexDictionary();
                     RemoveModel(index);
                     if (ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
                         RequestModel(index, ms_aInfoForModel[index].GetFlags());
+                    else if (CTxdStore::GetNumRefs(txd) == 0)
+                        RemoveTxd(txd);
                     continue;
                 }
 
@@ -1189,20 +1186,19 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
             for (i = 0; i < 16; i++)
                 ms_channel[1].currentLoading[i] = -1;
         }
-    }
-    else
-    {
-        ms_channel[ch].error = status;
-        ms_channel[ch].status = STATUS_ERROR;
-        if (ms_channelError != -1)
-            return false;
-        ms_channelError = ch;
-        RetryLoadFile(ch);
+        return true;
     }
 
+    if (status == 255 || status == 250)
+        return false;
+    ms_channel[ch].error = status;
+    ms_channel[ch].status = STATUS_ERROR;
+    if (ms_channelError != -1)
+        return false;
+    ms_channelError = ch;
+    RetryLoadFile(ch);
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
 // the tail call is a jmp in the original, and cl makes a loop of it here

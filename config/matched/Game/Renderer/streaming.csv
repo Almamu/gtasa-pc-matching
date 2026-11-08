@@ -107,6 +107,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 40d3d0,src/Game/Renderer/streaming.cpp,?LoadInitialPeds@CStreaming@@SAXXZ,matching,32,90,,,,
 40d3f0,src/Game/Renderer/streaming.cpp,?AddModelsToRequestList@CStreaming@@SAXABVCVector@@I@Z,matching,976,90,,,,
 40e120,src/Game/Renderer/streaming.cpp,?MakeSpaceFor@CStreaming@@SAXH@Z,matching,80,90,,,,
+40e170,src/Game/Renderer/streaming.cpp,?ProcessLoadingChannel@CStreaming@@SA_NH@Z,matching,560,90,,,,
 40e3a0,src/Game/Renderer/streaming.cpp,?LoadRequestedModels@CStreaming@@SAXXZ,matching,192,90,,,,
 40e460,src/Game/Renderer/streaming.cpp,?FlushChannels@CStreaming@@SAXXZ,matching,128,90,,,,
 40e4e0,src/Game/Renderer/streaming.cpp,?FlushRequestList@CStreaming@@SAXXZ,matching,128,90,,,,

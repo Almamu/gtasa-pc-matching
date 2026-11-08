@@ -43,6 +43,7 @@ _ZN10CStreaming20ReclassifyLoadedCarsEv,__placed_f40afa0,0
 _ZN10CStreaming20RemoveLeastUsedModelEj,__placed_f40cfd0,0
 _ZN10CStreaming20RequestPlayerSectionEiPKci,__placed_f409ff0,0
 _ZN10CStreaming21GetDefaultCopCarModelEj,__placed_f407c50,0
+_ZN10CStreaming21ProcessLoadingChannelEi,__placed_f40e170,0
 _ZN10CStreaming21RemoveAllUnusedModelsEv,__placed_f40cf80,0
 _ZN10CStreaming21RequestVehicleUpgradeEii,__placed_f408c70,0
 _ZN10CStreaming21StreamVehiclesAndPedsEv,__placed_f40b700,0
@@ -731,6 +732,19 @@ loc_40d7ab,__placed_f40d3f0,955
 loc_40e136,__placed_f40e120,22
 loc_40e155,__placed_f40e120,53
 loc_40e157,__placed_f40e120,55
+loc_40e1d5,__placed_f40e170,101
+loc_40e1e0,__placed_f40e170,112
+loc_40e26f,__placed_f40e170,255
+loc_40e28f,__placed_f40e170,287
+loc_40e293,__placed_f40e170,291
+loc_40e2a3,__placed_f40e170,307
+loc_40e2af,__placed_f40e170,319
+loc_40e2f8,__placed_f40e170,392
+loc_40e2fe,__placed_f40e170,398
+loc_40e314,__placed_f40e170,420
+loc_40e33c,__placed_f40e170,460
+loc_40e345,__placed_f40e170,469
+loc_40e38a,__placed_f40e170,538
 loc_40e3b2,__placed_f40e3a0,18
 loc_40e3b7,__placed_f40e3a0,23
 loc_40e3d7,__placed_f40e3a0,55
