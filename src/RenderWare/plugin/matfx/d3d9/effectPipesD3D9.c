@@ -206,10 +206,11 @@ void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, 
 
 #ifdef NONMATCHING
 /* Sets a texture stage to an environment map: a cube map from the camera's reflection vectors, or a sphere map from
-   the camera-space normals, turned by the map's frame if it has one. Not recorded: its only users, the env map render
-   functions, are still in asm, and a static nothing calls isn't compiled. Made external to compare it, it differs in
-   its prologue: the original pushes ebx with esi and edi on entry, where cl pushes it only on the sphere map path,
-   which moves the cube map path's slots by 4 */
+   the camera-space normals, turned by the map's frame if it has one. A draft, compiled with its caller
+   _rpMatFXD3D9AtomicMatFXBumpMapRender (the env map render functions, its other users, are still in asm). As a static
+   that's only called, cl gives it a register convention of its own; made external to compare it, it differs in its
+   prologue: the original pushes ebx with esi and edi on entry, where cl pushes it only on the sphere map path, which
+   moves the cube map path's slots by 4 */
 static RwBool ApplyEnvMapTextureMatrix(RwTexture *texture, RwUInt32 stage, RwFrame *frame)
 {
     static const RwMatrix texMat = {{0.5f, 0.0f, 0.0f}, 0, {0.0f, -0.5f, 0.0f}, 0,
@@ -291,9 +292,222 @@ void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader,
                                            RwUInt32 flags, RwTexture *baseTexture, RwTexture *dualTexture);
 void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                       RwUInt32 flags, RwUInt32 pass, RwTexture *baseTexture, RwTexture *envMapTexture);
+
+/* Still in asm (static in the SDK's object): the bumped texture coordinates, into a vertex buffer of
+   D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_DIFFUSE | D3DFVF_TEX2 vertices */
+void CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
+                           RwUInt8 *vertexData);
+
+#ifdef NONMATCHING
+/* The frame: the original keeps the dynamic vertex buffer, its base index and the saved alpha blend and alpha test
+   states in the slots of the dead arguments (bumpTexture, instancedData, resEntryHeader and envMapTexture), which cl
+   doesn't do for a local whose address is taken, so its frame is bigger and every slot differs. The flow and the calls
+   are the original's */
 void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture, RwTexture *bumpTexture,
-                                          RwTexture *envMapTexture);
+                                          RwTexture *envMapTexture)
+{
+    LPDIRECT3DVERTEXBUFFER9 vertexBuffer;
+    RwUInt8 *vertexData;
+    RwUInt32 baseIndex;
+
+    /* Without a bump map of its own, the base texture's alpha is the height */
+    if (bumpTexture == NULL)
+    {
+        bumpTexture = baseTexture;
+
+        if (bumpTexture == NULL || !_rwD3D9TextureHasAlpha(bumpTexture))
+        {
+            _rpMatFXD3D9AtomicMatFXDefaultRender(resEntryHeader, instancedData, flags, baseTexture);
+
+            return;
+        }
+    }
+
+    if (!RwD3D9DynamicVertexBufferLock(44, instancedData->numVertices, (void **)&vertexBuffer, (void **)&vertexData,
+                                       &baseIndex))
+    {
+        return;
+    }
+
+    CalculatePerturbedUVs(resEntryHeader, instancedData, vertexData);
+
+    RwD3D9DynamicVertexBufferUnlock(vertexBuffer);
+
+    RwD3D9SetTexture(bumpTexture, 0);
+
+    RwD3D9SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+
+    RwD3D9SetStreamSource(0, vertexBuffer, 0, 44);
+
+    RwD3D9SetVertexShader(instancedData->vertexShader);
+
+    if ((envMapTexture != NULL && BumpEnvMapPixelShader != NULL) || BumpMapPixelShader != NULL)
+    {
+        RwUInt32 alphaBlend;
+        RwUInt32 alphaTest;
+
+        _rwD3D9RenderStateVertexAlphaEnable(FALSE);
+
+        RwD3D9SetTexture(bumpTexture, 1);
+
+        RwD3D9GetRenderState(D3DRS_ALPHABLENDENABLE, &alphaBlend);
+        RwD3D9GetRenderState(D3DRS_ALPHATESTENABLE, &alphaTest);
+
+        RwD3D9SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+        RwD3D9SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+
+        if (envMapTexture != NULL && BumpEnvMapPixelShader != NULL &&
+            (RwUInt8)RwFastRealToUInt32((*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS]
+                                              .data.envMap.coef * 255.0f))
+        {
+            const MatFXEnvMapData *envMapData =
+                &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.envMap;
+            RwReal shaderConstant[4];
+            void *pixelShader;
+
+            shaderConstant[0] = envMapData->coef;
+            shaderConstant[1] = envMapData->coef;
+            shaderConstant[2] = envMapData->coef;
+            shaderConstant[3] = envMapData->coef;
+
+            ApplyEnvMapTextureMatrix(envMapTexture, 2, envMapData->frame);
+
+            if (envMapData->useFrameBufferAlpha)
+            {
+                if (_rwD3D9TextureHasAlpha(envMapTexture))
+                {
+                    pixelShader = BumpModulatedEnvMapPixelShader;
+                }
+                else
+                {
+                    pixelShader = BumpModulatedEnvMapNoAlphaPixelShader;
+                }
+            }
+            else
+            {
+                pixelShader = BumpEnvMapPixelShader;
+            }
+
+            RwD3D9SetPixelShader(pixelShader);
+
+            IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
+
+            if (resEntryHeader->indexBuffer != NULL)
+            {
+                RwD3D9DrawIndexedPrimitive(resEntryHeader->primType, baseIndex, 0, instancedData->numVertices,
+                                           instancedData->startIndex, instancedData->numPrimitives);
+            }
+            else
+            {
+                RwD3D9DrawPrimitive(resEntryHeader->primType, baseIndex, instancedData->numPrimitives);
+            }
+
+            RwD3D9SetTexture(NULL, 2);
+            RwD3D9SetTextureStageState(2, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+            RwD3D9SetTextureStageState(2, D3DTSS_TEXCOORDINDEX, 2);
+        }
+        else
+        {
+            RwD3D9SetPixelShader(BumpMapPixelShader);
+
+            if (resEntryHeader->indexBuffer != NULL)
+            {
+                RwD3D9DrawIndexedPrimitive(resEntryHeader->primType, baseIndex, 0, instancedData->numVertices,
+                                           instancedData->startIndex, instancedData->numPrimitives);
+            }
+            else
+            {
+                RwD3D9DrawPrimitive(resEntryHeader->primType, baseIndex, instancedData->numPrimitives);
+            }
+        }
+
+        RwD3D9SetRenderState(D3DRS_ALPHABLENDENABLE, alphaBlend);
+        RwD3D9SetRenderState(D3DRS_ALPHATESTENABLE, alphaTest);
+
+        RwD3D9SetTexture(NULL, 1);
+    }
+    else
+    {
+        RwBlendFunction srcBlend;
+        RwBlendFunction destBlend;
+        RwUInt32 zWriteEnable;
+
+        /* Two passes: the texture darkened by its alpha, then shifted and brightened by it */
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+
+        RwD3D9SetPixelShader(NULL);
+
+        if (!_rwD3D9RenderStateIsVertexAlphaEnable())
+        {
+            _rwD3D9RenderStateVertexAlphaEnable(TRUE);
+        }
+
+        RwD3D9SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+
+        RwRenderStateGet(rwRENDERSTATESRCBLEND, (void *)&srcBlend);
+        RwRenderStateGet(rwRENDERSTATEDESTBLEND, (void *)&destBlend);
+
+        _rwD3D9RenderStateSrcBlend(rwBLENDINVSRCALPHA);
+        _rwD3D9RenderStateDestBlend(rwBLENDZERO);
+
+        if (resEntryHeader->indexBuffer != NULL)
+        {
+            RwD3D9DrawIndexedPrimitive(resEntryHeader->primType, baseIndex, 0, instancedData->numVertices,
+                                       instancedData->startIndex, instancedData->numPrimitives);
+        }
+        else
+        {
+            RwD3D9DrawPrimitive(resEntryHeader->primType, baseIndex, instancedData->numPrimitives);
+        }
+
+        RwD3D9SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
+
+        _rwD3D9RenderStateSrcBlend(rwBLENDSRCALPHA);
+        _rwD3D9RenderStateDestBlend(rwBLENDONE);
+
+        RwD3D9GetRenderState(D3DRS_ZWRITEENABLE, &zWriteEnable);
+        RwD3D9SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+
+        RwD3D9SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 1);
+
+        if (resEntryHeader->indexBuffer != NULL)
+        {
+            RwD3D9DrawIndexedPrimitive(resEntryHeader->primType, baseIndex, 0, instancedData->numVertices,
+                                       instancedData->startIndex, instancedData->numPrimitives);
+        }
+        else
+        {
+            RwD3D9DrawPrimitive(resEntryHeader->primType, baseIndex, instancedData->numPrimitives);
+        }
+
+        RwD3D9SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+
+        RwD3D9SetRenderState(D3DRS_ZWRITEENABLE, zWriteEnable);
+
+        _rwD3D9RenderStateVertexAlphaEnable(FALSE);
+
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
+    }
+
+    /* The streams of the next mesh */
+    _rwD3D9SetStreams(resEntryHeader->vertexStream, resEntryHeader->useOffsets);
+
+    RwD3D9SetVertexDeclaration(resEntryHeader->vertexDeclaration);
+
+    /* Without the pixel shader, the environment map is a pass of its own */
+    if (envMapTexture != NULL && BumpEnvMapPixelShader == NULL)
+    {
+        _rpMatFXD3D9AtomicMatFXEnvRender(resEntryHeader, instancedData, flags, 1, baseTexture, envMapTexture);
+    }
+}
+#endif
 
 #ifdef NONMATCHING
 /* The frame: the original keeps lighting in object's argument slot and forceBlack in type's, both dead after
