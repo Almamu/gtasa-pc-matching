@@ -84,9 +84,11 @@ public:
     CPedTaskPair m_pedTaskPairs[8];  // 0xc
     CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
 private:
-    uint8 _pad14c[0x2a0 - 0x14c];
+    uint8 _pad14c[0x29c - 0x14c];
 public:
+    int m_iSequenceTaskID;  // 0x29c
     CPedGroup *GetPedGroup() { return m_pPedGroup; }
+    void SetGroupSequenceTaskID(const int iSequenceID) { m_iSequenceTaskID = iSequenceID; }
     bool AddEvent(CEvent &rEvent);
     const CEventGroupEvent *GetCurrentEvent() const { return m_pCurrentEvent; }
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
@@ -106,6 +108,12 @@ class CPedGroup
 {
     friend class CPedGroups;
 public:
+    // GetGroupCreatedBy's values (the DWARF's anonymous enum, PedGroup.h:426)
+    enum
+    {
+        RANDOM_GROUP,
+        MISSION_GROUP,
+    };
     CPed *m_lastPedRespondedTo;
     bool8 m_followLeader;
 private:
@@ -115,6 +123,7 @@ private:
     uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
     void SetGroupCreatedBy(const int iGroupCreatedBy) { m_iGroupCreatedBy = iGroupCreatedBy; }
+    int GetGroupCreatedBy() const { return m_iGroupCreatedBy; }
     float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
@@ -156,6 +165,7 @@ public:
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     static bool ms_bIsPlayerOnAMission;
     static int ms_iNoOfPlayerKills;
+    static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
     static void RegisterKillByPlayer();

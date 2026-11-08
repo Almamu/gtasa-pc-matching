@@ -59,12 +59,15 @@ class CTaskSimpleInAir
 {
 public:
     static void DeleteInAirAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    void ApplyRollAndPitch(CPed *pPed);
 };
 
 class CTaskSimpleLand
 {
 public:
     static void FinishAnimLandCB(CAnimBlendAssociation *pAnim, void *pData);
+    bool8 LeftFootLanded();
+    bool8 RightFootLanded();
 };
 
 class CTaskComplexFallAndGetUp : public CTaskComplex
@@ -221,4 +224,7 @@ public:
     virtual int GetTaskType() const;  // inline in Android's
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    void RenderJetPack(CPed *pPed);
+    void ApplyRollAndPitch(CPed *pPed);
+    void DropJetPack(CPed *pPed);
 };

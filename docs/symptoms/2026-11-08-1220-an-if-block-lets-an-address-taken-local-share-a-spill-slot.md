@@ -11,3 +11,8 @@ local (`&iDoor` passed to a call) in a slot of its own where the original reuses
 where Android has `if (pClosestFreePed == NULL) return;` matched, with the same branch. A bare `{ }` block matches too.
 `CTrain::DoTrainGenerationAndRemoval` (`6f7900`) shows the same thing with `pEngine` and `CamFromTrackToCreateTrain`, but
 there `pEngine` is already in a nested block and it still doesn't share, so a block isn't the whole story.
+
+`CShadows::CastShadowEntityXYZ` (`70a040`, #299) is a plain local's case: `const RwV3d Xaxis`, whose address goes to
+`RwMatrixRotate`, took a 12-byte slot of its own at the function's level (frame 0x1e8 against 0x1dc). In a bare block
+with its one call it shares the slot that the later block's `center` and the loop's `collNormal` use, and the function
+matched. Marked FAKEMATCH (#1120), as Android has no block there.

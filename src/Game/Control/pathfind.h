@@ -83,6 +83,8 @@ public:
     UInt32 GetIndex() const { return Address & 0x3ff; }
     void SetEmpty() { Address = EMPTY_LINK_ADDRESS; }
     bool IsEmpty() const { return Address == EMPTY_LINK_ADDRESS; }
+    bool operator==(const CLinkAddress &Other) { return Address == Other.Address; }
+    bool operator!=(const CLinkAddress &Other) { return Address != Other.Address; }
 };
 
 class CCarPathLink

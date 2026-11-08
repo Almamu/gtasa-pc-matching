@@ -4,8 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 public _CHandlingData__isNotFrontDriveVehicle
+public _ZN16cHandlingDataMgr16IsRearWheelDriveEh
 .text segment byte public use32 'CODE'
 _CHandlingData__isNotFrontDriveVehicle:
+_ZN16cHandlingDataMgr16IsRearWheelDriveEh:
 movzx eax, byte ptr [esp + 4]
 imul eax, eax, 0E0h
 push ebx

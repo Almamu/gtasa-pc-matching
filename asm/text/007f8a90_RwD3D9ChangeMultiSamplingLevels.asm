@@ -22,7 +22,7 @@ extern __rwD3D9DynamicVertexBufferRestore:near
 extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
 extern __rwD3D9RenderStateReset:near
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_c97bd4:byte
 extern unk_c97c2c:byte
 extern unk_c97c30:byte
@@ -62,7 +62,7 @@ cmp edx, eax
 je near ptr loc_7f8d5e
 mov ebp, dword ptr ds:[_SelectedMultisamplingLevelsNonMask]
 mov ecx, 0Eh
-mov esi, offset pD3D_presentationParams
+mov esi, offset _Present
 lea edi, [esp + 010h]
 rep movsd
 mov ecx, dword ptr ds:[_MaxMultisamplingLevels]
@@ -125,7 +125,7 @@ call near ptr _D3D9SetPresentParameters
 mov eax, dword ptr ds:[__RwD3DDevice]
 add esp, 0Ch
 mov ecx, dword ptr [eax]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 call dword ptr [ecx + 040h]
 test eax, eax
@@ -209,12 +209,12 @@ loc_7f8c65:
 mov eax, dword ptr ds:[__RwD3DDevice]
 mov ecx, 0Eh
 lea esi, [esp + 010h]
-mov edi, offset pD3D_presentationParams
+mov edi, offset _Present
 rep movsd
 mov dword ptr ds:[_SelectedMultisamplingLevels], ebx
 mov dword ptr ds:[_SelectedMultisamplingLevelsNonMask], ebp
 mov edx, dword ptr [eax]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 call dword ptr [edx + 040h]
 test eax, eax
