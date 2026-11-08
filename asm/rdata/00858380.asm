@@ -36,12 +36,12 @@ extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
 extern _ZNK22CTaskSimpleOnEscalator5CloneEv:near
 extern ?clone@CTaskSimplePause@@UAEPAVCTask@@@Z:near
 extern _ZNK14CTaskSimpleSay5CloneEv:near
-extern ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z:near
+extern _ZNK22CTaskSimpleScratchHead5CloneEv:near
 extern ?clone@CTaskSimpleSetCharDecisionMaker@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAVCTask@@@Z:near
 extern _ZNK33CTaskSimpleTogglePedThreatScanner5CloneEv:near
 extern _ZNK26CTaskSimpleUninterruptable5CloneEv:near
-extern ?clone@CTaskSimpleUseAtm@@UAEPAVCTask@@@Z:near
+extern _ZNK17CTaskSimpleUseAtm5CloneEv:near
 extern ?controlSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
@@ -4535,7 +4535,7 @@ aCower:
 db 043h,06Fh,077h,065h,072h,00h,00h,00h
 ??_7CTaskSimpleScratchHead@@6B@:
 dd offset ??_GCTaskSimpleScratchHead@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z
+dd offset _ZNK22CTaskSimpleScratchHead5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv
@@ -4548,7 +4548,7 @@ aScratchhead:
 db 053h,063h,072h,061h,074h,063h,068h,048h,065h,061h,064h,00h
 ??_7CTaskSimpleUseAtm@@6B@:
 dd offset ??_GCTaskSimpleUseAtm@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleUseAtm@@UAEPAVCTask@@@Z
+dd offset _ZNK17CTaskSimpleUseAtm5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv

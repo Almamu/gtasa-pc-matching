@@ -342,10 +342,10 @@ public:
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
+    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
     // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
-    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     bool8 GetLeftMouseButtonJustUp()
     {
         return !NewMouseControllerState.m_bLeftButton && OldMouseControllerState.m_bLeftButton;

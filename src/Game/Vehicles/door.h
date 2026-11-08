@@ -28,9 +28,50 @@ public:
     bool IsInUse();
 };
 
+// CDoor's swing: names ours, not the original's (unconfirmed); none is in the DWARF, so they're defines (an enum would
+// add debug info the original's units don't have).
+// m_nAxis, the axis the door turns about (the vehicles' Process code builds the frame's rotation from it)
+#define DOOR_AXIS_X 0
+#define DOOR_AXIS_Y 1
+#define DOOR_AXIS_Z 2
+// m_nDirn's low four bits: the direction the door's edge points from its hinge, along which the vehicle's acceleration
+// turns it
+#define DOOR_DIRN_POS_X 0
+#define DOOR_DIRN_POS_Y 1
+#define DOOR_DIRN_POS_Z 2
+#define DOOR_DIRN_NEG_X 3
+#define DOOR_DIRN_NEG_Y 4
+#define DOOR_DIRN_NEG_Z 5
+#define DOOR_DIRN_MASK 0xf
+// m_nDirn's flags above them (CDoor::Init's nExtraFlags)
+// a door: shut fast, it latches (Process returns true, state DOOR_STATE_SLAMMED_SHUT)
+#define DOOR_FLAG_LATCHES 0x10
+// a bonnet: a fifth of the gravity, and it bounces back harder off its closed angle
+#define DOOR_FLAG_BONNET 0x20
+// springs back to angle 0, slowly (CAutomobile's ChassisDoor on HF_SWINGING_CHASSIS cars)
+#define DOOR_FLAG_SPRING 0x40
+// m_nDoorState isn't updated: the owner sets it (ChassisDoor's state 1 makes the chassis swing; a script command sets it
+// too)
+#define DOOR_FLAG_KEEP_STATE 0x80
+// capped at a slower turn speed than DOOR_SPEED_MAX_CAPPED (ChassisDoor on model 544)
+#define DOOR_FLAG_SLOW 0x100
+// m_nDoorState: what the door's last Process (or Open) did
+#define DOOR_STATE_SWINGING 0
+#define DOOR_STATE_HIT_OPEN 1
+#define DOOR_STATE_HIT_CLOSED 2
+#define DOOR_STATE_SLAMMED_SHUT 4
+
 class CDoor
 {
 public:
+    // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
+    void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
+    {
+        m_fOpenAngle = fWheel1;
+        m_fClosedAngle = fWheel2;
+        m_fAngle = fWheel3;
+        m_fPrevAngle = fWheel4;
+    }
     float m_fOpenAngle;
     float m_fClosedAngle;
     uint16 m_nDirn;
