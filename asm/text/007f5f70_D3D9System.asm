@@ -57,7 +57,7 @@ extern __rwProcessorInitialize:near
 extern __rwVectorSetMultFn:near
 extern aD3d9:byte
 extern colorDepth:byte
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern sub_7f6b00:near
 extern sub_7f6b40:near
 extern sub_7f7100:near
@@ -91,7 +91,7 @@ extern unk_c9bfec:byte
 extern unk_c9c05c:byte
 extern unk_c9c060:byte
 extern unk_c9c06c:byte
-extern winHandle:byte
+extern _WindowHandle:byte
 public _D3D9System
 public loc_7f5f8d
 public loc_7f6010
@@ -433,7 +433,7 @@ cmp dword ptr ds:[unk_c9c060], ebp
 db 0Fh,085h,079h,07h,00h,00h ; jne 0x7f6a01
 cmp dword ptr [esp + 048Ch], ebp
 je short loc_7f62af
-mov edx, dword ptr ds:[winHandle]
+mov edx, dword ptr ds:[_WindowHandle]
 push 9
 push edx
 call dword ptr ds:[__imp__ShowWindow@8]
@@ -444,7 +444,7 @@ pop ebp
 add esp, 0470h
 ret
 loc_7f62af:
-mov eax, dword ptr ds:[winHandle]
+mov eax, dword ptr ds:[_WindowHandle]
 push ebp
 push eax
 call dword ptr ds:[__imp__ShowWindow@8]
@@ -472,7 +472,7 @@ mov edx, dword ptr [esp + 0488h]
 push ebx
 push 01Fh
 mov eax, dword ptr [edx]
-mov dword ptr ds:[winHandle], eax
+mov dword ptr ds:[_WindowHandle], eax
 call near ptr Direct3DCreate9
 xor ebp, ebp
 mov dword ptr ds:[__RwDirect3DObject], eax
@@ -778,7 +778,7 @@ push eax
 call dword ptr [ecx + 020h]
 mov ecx, 0Eh
 xor eax, eax
-mov edi, offset pD3D_presentationParams
+mov edi, offset _Present
 rep stosd
 mov eax, dword ptr [esp + 02Ch]
 mov ecx, dword ptr ds:[unk_c9bef8]
@@ -786,7 +786,7 @@ push eax
 push ecx
 push offset unk_c9bee4
 call near ptr _D3D9SetPresentParameters
-mov edx, dword ptr ds:[winHandle]
+mov edx, dword ptr ds:[_WindowHandle]
 mov eax, dword ptr ds:[__RwDirect3DObject]
 add esp, 0Ch
 mov dword ptr ds:[unk_c9c05c], edx
@@ -830,9 +830,9 @@ or al, 020h
 loc_7f675b:
 mov ecx, dword ptr ds:[__RwDirect3DObject]
 push offset __RwD3DDevice
-push offset pD3D_presentationParams
+push offset _Present
 push eax
-mov eax, dword ptr ds:[winHandle]
+mov eax, dword ptr ds:[_WindowHandle]
 mov edx, dword ptr [ecx]
 push eax
 mov eax, dword ptr ds:[__RwD3DAdapterType]
@@ -851,7 +851,7 @@ pop ebp
 add esp, 0470h
 ret
 loc_7f6799:
-mov eax, dword ptr ds:[winHandle]
+mov eax, dword ptr ds:[_WindowHandle]
 cmp eax, ebp
 je short loc_7f67c1
 lea ecx, [esp + 010h]
