@@ -50,6 +50,7 @@ name,label
 ?OddJob2On@@3FA,unk_bab1e0
 ?OddJob2Timer@@3FA,_?StyledText6_TimeOnScreen
 ?OddJob2XOffset@@3MA,unk_baa39c
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RenderOneXLUSprite@CSprite@@SAXMMMMMEEEFMEEE@Z,_ZN7CSprite18RenderOneXLUSpriteEfffffhhhsfhhhff
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
@@ -117,6 +118,7 @@ name,label
 ?m_pVehicleName@CHud@@2PADA,_ZN4CHud14m_pVehicleNameE
 ?m_pVehicleNameToPrint@CHud@@2PADA,_ZN4CHud21m_pVehicleNameToPrintE
 ?m_pZoneName@CHud@@2PADA,ZoneToPrint
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
 ?ms_exitEnterState@CEntryExitManager@@2HA,_ZN17CEntryExitManager17ms_exitEnterStateE
@@ -136,6 +138,7 @@ __local_src_Game_FrontEnd_hud_?$S2@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,
 __local_src_Game_FrontEnd_hud_?AreWeInCutScene@?8??DrawSubtitles@CHud@@SAXXZ@4EA,unk_bab214
 __local_src_Game_FrontEnd_hud_?DisplayedHelperTextForTripSkip@?BE@??Draw@CHud@@SAXXZ@4_NA,HelpTripSkipShown
 __local_src_Game_FrontEnd_hud_?complete_y_position@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4MA,unk_bab218
+__local_src_Game_FrontEnd_hud_?wait_frame@?1??DrawWanted@CHud@@SAXXZ@4EA,unk_bab228
 __local_src_Game_FrontEnd_hud_?wasted_y_position@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4MA,styledText3PosY
 __real@00000000,fZero
 __real@3a83126f,unk_858cdc
@@ -148,9 +151,12 @@ __real@3e99999a,unk_858c24
 __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
 __real@3f19999a,unk_858cc8
+__real@3f1ae148,fWantedStarWidth
 __real@3f333333,unk_858cb0
+__real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
 __real@3f99999a,unk_858f08
+__real@3f9ae148,fWantedStarHeight
 __real@3fa66666,unk_859918
 __real@3faccccd,unk_866c48
 __real@3fc00000,unk_858ce8
@@ -162,9 +168,12 @@ __real@40000000,unk_858ca0
 __real@40066666,unk_859974
 __real@41100000,unk_85eed4
 __real@41200000,unk_85862c
+__real@41400000,unk_858ccc
 __real@41700000,unk_858b48
+__real@41900000,unk_859008
 __real@41a00000,g_blendDist_
 __real@41c80000,unk_858fe8
+__real@41e80000,unk_863210
 __real@41f00000,unk_858ca4
 __real@42000000,unk_85950c
 __real@42200000,unk_858a10
@@ -180,6 +189,7 @@ __real@42c80000,unk_858628
 __real@42ca0000,unk_866bb4
 __real@42d00000,unk_866b70
 __real@42da0000,unk_866bb8
+__real@42e40000,fWantedStarY
 __real@42e60000,unk_863194
 __real@42f00000,unk_858bb0
 __real@430c0000,unk_865374

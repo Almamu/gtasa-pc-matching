@@ -5,6 +5,7 @@
 #include "../Core/Game.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Core/Wanted.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Camera.h"
@@ -971,7 +972,11 @@ float CHud::DrawFadeState(DRAW_FADE_STATE flag, int32 change)
         break;
     }
 
-    return CMaths::Clamp(alpha, 0.0f, 255.0f);
+    if (alpha < 0.0f)
+        alpha = 0.0f;
+    else if (alpha > 255.0f)
+        alpha = 255.0f;
+    return alpha;
 }
 
 void CHud::DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha)
@@ -1006,6 +1011,88 @@ void CHud::DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     else
     {
         Sprites[HUD_FIST].Draw(CRect(x, y, x + HUD_X(47.0f), y + HUD_Y(58.0f)), CRGBA(255, 255, 255, fAlpha));
+    }
+}
+
+void CHud::DrawWanted()
+{
+    // the stars are hidden for the frame the wanted level changes in
+    static bool8 wait_frame;
+    float alpha;
+
+    Int32 nWantedLevel = FindPlayerWanted(-1)->m_WantedLevel;
+    Int32 nWantedParole = FindPlayerWanted(-1)->m_WantedLevelBeforeParole;
+
+    if (m_LastWanted != nWantedLevel)
+    {
+        alpha = DrawFadeState(DS_WANTED, true);
+        m_LastWanted = nWantedLevel;
+        wait_frame = false;
+    }
+    else
+    {
+        alpha = DrawFadeState(DS_WANTED, false);
+        wait_frame = true;
+    }
+
+    if (m_WantedState == ZONE_OFF)
+        return;
+
+    CFont::SetBackground(false, false);
+    CFont::SetScale(HUD_X(0.605f), HUD_Y(1.21f));
+    CFont::SetOrientation(FO_RIGHT);
+    CFont::SetProportional(true);
+    CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+
+    char TempString[20];
+    char GxtTempString[20];
+
+    TempString[0] = ']';  // the font's star
+    TempString[1] = '\0';
+    AsciiToGxtChar(TempString, GxtTempString);
+
+    float fTextX = RsGlobal.screenWidth - HUD_X(29.0f);
+
+    if ((nWantedLevel > 0 && wait_frame) || nWantedParole > 0)
+    {
+        // right to left: the wanted level's stars in yellow (flashing for 2 seconds after a change), the stars the
+        // level drops back to after parole in a flashing dim yellow, and the rest as black outlines
+        for (Int32 ndxStar = 0; ndxStar < 6; ndxStar++)
+        {
+            CFont::SetEdge(1);
+            CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
+            CFont::SetScale(HUD_X(0.605f), HUD_Y(1.21f));
+
+            if (nWantedLevel > ndxStar &&
+                (CTimer::GetTimeInMilliseconds() > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 ||
+                 CTimer::m_FrameCounter & 4))
+            {
+                CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
+                CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(114.0f), 12),
+                                   GxtTempString);
+            }
+            else if (nWantedParole > ndxStar && CTimer::m_FrameCounter & 4)
+            {
+                CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_YELLOW].red * 0.8f,
+                                      HudColour.value[HUD_COLOUR_YELLOW].green * 0.8f,
+                                      HudColour.value[HUD_COLOUR_YELLOW].blue * 0.8f, alpha));
+                CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(114.0f), 12),
+                                   GxtTempString);
+            }
+            else if (nWantedLevel <= ndxStar)
+            {
+                CFont::SetEdge(0);
+                CFont::SetColor(CRGBA(0, 0, 0, alpha * 0.7f));
+                CFont::SetScale(HUD_X(0.605f) * 1.2f, HUD_Y(1.21f) * 1.2f);
+                CFont::PrintString(fTextX,
+                                   GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(114.0f), 12) - HUD_Y(2.0f),
+                                   GxtTempString);
+            }
+
+            fTextX -= HUD_X(18.0f);
+        }
+
+        CFont::SetEdge(0);
     }
 }
 
