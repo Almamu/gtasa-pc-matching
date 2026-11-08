@@ -302,8 +302,10 @@ private:
 class CTaskComplexFollowNodeRoute : public CTaskComplex
 {
 public:
+    static const float ms_fTargetRadius;
     static const float ms_fSlowDownDistance;
     static const float ms_fFollowNodeThresholdHeightChange;
+    static const int ms_iDefaultTime;
 protected:
     CVector m_vTarget;  // 0xc
     int m_iMoveState;  // 0x18
@@ -492,6 +494,19 @@ public:
     void SetNextScanTime(int32 time);
     CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
     virtual ~CTaskComplexWanderStandard();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexWanderCriminal : public CTaskComplex
+{
+    uint8 _pad0c[0x2c];
+public:
+    CTaskComplexWanderCriminal(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true);
+    virtual ~CTaskComplexWanderCriminal();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual CTask *CreateNextSubTask(CPed *pPed);

@@ -42,6 +42,7 @@ public:
     CPed *GetMember(const int iMember) const;
     int CountMembers() const;
     void RemoveAllFollowers(bool bCreatedByMissionOnly);
+    void RemoveNFollowers(Int32 N);
     bool IsMember(const CPed *pPed) const;
     bool IsLeader(const CPed *pPed) const;
 };
@@ -98,6 +99,8 @@ public:
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
     void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void SetDefaultTask(CPed *pPed, const CTask &Task);
+    const CTask *GetTaskDefault(CPed *pPed) const;
     void ComputeDefaultTasks(CPed *pPed);
 };
 
@@ -166,6 +169,7 @@ public:
     static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
+    static void RemoveAllFollowersFromGroup(const int iGroupID);
     static void RegisterKillByPlayer();
     static void CleanUpForShutDown();
     static bool IsGroupLeader(CPed *pPed);

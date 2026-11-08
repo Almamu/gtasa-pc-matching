@@ -202,6 +202,19 @@ public:
     bool AddTask(CTask *pTask);
     bool IsEmpty() const { return m_tasks[0] == NULL; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
+    void Flush();
+    void SetCanBeEmptied(const bool b)
+    {
+        if (b && 0 == m_iRefCount)
+        {
+            m_bCanBeEmptied = false;
+            Flush();
+        }
+        else
+        {
+            m_bCanBeEmptied = b;
+        }
+    }
 };
 
 class CTaskSimpleDie : public CTaskSimple
