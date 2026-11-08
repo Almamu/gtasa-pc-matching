@@ -12,6 +12,7 @@ _ZN11CWaterLevel15AddWaveToResultEffPfffP7CVector,__placed_f6e81e0,0
 _ZN11CWaterLevel15AddWaveToResultEiiPfff,__placed_f6e8550,0
 _ZN11CWaterLevel17AddWaterLevelQuadEii7CRenPariiS0_iiS0_iiS0_j,__placed_f6e7ef0,0
 _ZN11CWaterLevel17ScanThroughBlocksEv,__placed_f6e6d10,0
+_ZN11CWaterLevel19RenderWaterTriangleEii7CRenPariiS0_iiS0_,__placed_f6ee240,0
 _ZN11CWaterLevel20GetWaterLevelNoWavesEfffPfS0_S0_,__placed_f6e8580,0
 _ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_,__placed_f6ec5d0,0
 _ZN11CWaterLevel20WaterLevelInitialiseEv,__placed_f6eae80,0
@@ -408,6 +409,7 @@ loc_6ec9e9,__placed_f6ec5d0,1049
 loc_6ecccd,__placed_f6ec5d0,1789
 loc_6ecd79,__placed_f6ec5d0,1961
 loc_6ece3c,__placed_f6ec5d0,2156
+loc_6ed2e6,__placed_f6ecf00,998
 loc_6eddb6,__placed_f6edda0,22
 loc_6ede71,__placed_f6eddc0,177
 loc_6ede91,__placed_f6eddc0,209
@@ -415,6 +417,19 @@ loc_6ede9c,__placed_f6eddc0,220
 loc_6edfef,__placed_f6eddc0,559
 loc_6ee078,__placed_f6eddc0,696
 loc_6ee134,__placed_f6ee080,180
+loc_6ee27a,__placed_f6ee240,58
+loc_6ee280,__placed_f6ee240,64
+loc_6ee2ac,__placed_f6ee240,108
+loc_6ee328,__placed_f6ee240,232
+loc_6ee3ae,__placed_f6ee240,366
+loc_6ee42d,__placed_f6ee240,493
+loc_6ee49d,__placed_f6ee240,605
+loc_6ee518,__placed_f6ee240,728
+loc_6eea48,__placed_f6ee5a0,1192
+loc_6eed72,__placed_f6ee5a0,2002
+loc_6ef1d7,__placed_f6ee5a0,3127
+loc_6ef4f3,__placed_f6ee5a0,3923
+loc_6ef626,__placed_f6ee5a0,4230
 sub_6e5280,__placed_f6e5280,0
 sub_6e5bb0,__placed_f6e5bb0,0
 sub_6e5e90,__placed_f6e5e90,0
@@ -434,5 +449,7 @@ sub_6ea9f0,__placed_f6ea9f0,0
 sub_6eab50,__placed_f6eab50,0
 sub_6eb810,__placed_f6eb810,0
 sub_6ebec0,__placed_f6ebec0,0
+sub_6ecf00,__placed_f6ecf00,0
 sub_6eddc0,__placed_f6eddc0,0
 sub_6ee080,__placed_f6ee080,0
+sub_6ee5a0,__placed_f6ee5a0,0

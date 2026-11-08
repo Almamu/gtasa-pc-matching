@@ -2598,3 +2598,155 @@ void CWaterLevel::RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y
     RenderHighDetailWaterRectangle(MinX, MaxX, Y1, Y2, P1, P2, P3, P4);
 }
 #endif
+
+#ifdef NONMATCHING
+// register allocation and scheduling differ throughout (the original keeps X2 - X1 in a slot of its own and swaps
+// esi and edi); moving I before SplitPointY or swapping their declarations changes nothing
+void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
+                                               CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
+{
+    Int32 SplitPointY;
+    float I;
+
+    if (X1 == X3)
+    {
+        SplitPointY = (Y1 - Y3) * (SplitX - X1) / (X2 - X1) + Y3;
+        I = ((float)(SplitX - X1)) / (X2 - X1);
+        RenderWaterTriangle(X1, SplitPointY, CRenPar::Interpolate(P3, P1, I), SplitX, SplitPointY,
+                            CRenPar::Interpolate(P3, P2, I), X1, Y3, P3);
+        RenderWaterRectangle(X1, SplitX, Y1, SplitPointY, P1, CRenPar::Interpolate(P1, P2, I),
+                             CRenPar::Interpolate(P3, P1, I), CRenPar::Interpolate(P3, P2, I));
+        RenderWaterTriangle(SplitX, Y1, CRenPar::Interpolate(P1, P2, I), X2, Y1, P2, SplitX, SplitPointY,
+                            CRenPar::Interpolate(P3, P2, I));
+    }
+    else
+    {
+        SplitPointY = (Y3 - Y1) * (SplitX - X1) / (X2 - X1) + Y1;
+        I = ((float)(SplitX - X1)) / (X2 - X1);
+        RenderWaterTriangle(SplitX, SplitPointY, CRenPar::Interpolate(P1, P3, I), X2, SplitPointY,
+                            CRenPar::Interpolate(P2, P3, I), X2, Y3, P3);
+        RenderWaterRectangle(SplitX, X2, Y1, SplitPointY, CRenPar::Interpolate(P1, P2, I), P2,
+                             CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P3, I));
+        RenderWaterTriangle(X1, Y1, P1, SplitX, Y1, CRenPar::Interpolate(P1, P2, I), SplitX, SplitPointY,
+                            CRenPar::Interpolate(P1, P3, I));
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// the original calls CRenPar::Interpolate out of line (26 calls), where cl inlines some of them here (0x1110
+// bytes against 0x10b0)
+void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
+                                               CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
+{
+    Int32 SplitPointX;
+    float I;
+
+    if (Y3 > Y1)
+    {
+        if (X1 == X3)
+        {
+            SplitPointX = (X1 - X2) * (SplitY - Y1) / (Y3 - Y1) + X2;
+            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            RenderWaterTriangle(SplitPointX, Y1, CRenPar::Interpolate(P2, P1, I), X2, Y2, P2, SplitPointX, SplitY,
+                                CRenPar::Interpolate(P2, P3, I));
+            RenderWaterRectangle(X1, SplitPointX, Y1, SplitY, P1, CRenPar::Interpolate(P2, P1, I),
+                                 CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P3, I));
+            RenderWaterTriangle(X1, SplitY, CRenPar::Interpolate(P1, P3, I), SplitPointX, SplitY,
+                                CRenPar::Interpolate(P2, P3, I), X1, Y3, P3);
+        }
+        else
+        {
+            SplitPointX = (X2 - X1) * (SplitY - Y1) / (Y3 - Y1) + X1;
+            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            RenderWaterTriangle(X1, Y1, P1, SplitPointX, Y1, CRenPar::Interpolate(P1, P2, I), SplitPointX, SplitY,
+                                CRenPar::Interpolate(P1, P3, I));
+            RenderWaterRectangle(SplitPointX, X2, Y1, SplitY, CRenPar::Interpolate(P1, P2, I), P2,
+                                 CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P3, I));
+            RenderWaterTriangle(SplitPointX, SplitY, CRenPar::Interpolate(P1, P3, I), X2, SplitY,
+                                CRenPar::Interpolate(P2, P3, I), X3, Y3, P3);
+        }
+    }
+    else
+    {
+        if (X1 == X3)
+        {
+            SplitPointX = (X1 - X2) * (SplitY - Y1) / (Y3 - Y1) + X2;
+            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            RenderWaterTriangle(SplitPointX, Y1, CRenPar::Interpolate(P2, P1, I), X2, Y2, P2, SplitPointX, SplitY,
+                                CRenPar::Interpolate(P2, P3, I));
+            RenderWaterRectangle(X1, SplitPointX, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
+                                 CRenPar::Interpolate(P2, P3, I), P1, CRenPar::Interpolate(P2, P1, I));
+            RenderWaterTriangle(X1, SplitY, CRenPar::Interpolate(P1, P3, I), SplitPointX, SplitY,
+                                CRenPar::Interpolate(P2, P3, I), X1, Y3, P3);
+        }
+        else
+        {
+            SplitPointX = (X2 - X1) * (SplitY - Y1) / (Y3 - Y1) + X1;
+            I = ((float)(SplitY - Y1)) / (Y3 - Y1);
+            RenderWaterTriangle(X1, Y1, P1, SplitPointX, Y1, CRenPar::Interpolate(P1, P2, I), SplitPointX, SplitY,
+                                CRenPar::Interpolate(P1, P3, I));
+            RenderWaterRectangle(SplitPointX, X2, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
+                                 CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P1, P2, I), P2);
+            RenderWaterTriangle(SplitPointX, SplitY, CRenPar::Interpolate(P1, P3, I), X2, SplitY,
+                                CRenPar::Interpolate(P2, P3, I), X3, Y3, P3);
+        }
+    }
+}
+#endif
+
+
+void CWaterLevel::RenderWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
+                                      Int32 Y3, CRenPar P3)
+{
+    if (X1 >= CameraRangeMaxX || X2 <= CameraRangeMinX)
+    {
+        RenderFlatWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    Int32 MinY, MaxY;
+
+    if (Y1 < Y3)
+    {
+        MinY = Y1;
+        MaxY = Y3;
+    }
+    else
+    {
+        MinY = Y3;
+        MaxY = Y1;
+    }
+
+    if (MinY >= CameraRangeMaxY || MaxY <= CameraRangeMinY)
+    {
+        RenderFlatWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (X2 > CameraRangeMaxX && X1 < CameraRangeMaxX)
+    {
+        SplitWaterTriangleAlongXLine(CameraRangeMaxX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (X1 < CameraRangeMinX && X2 > CameraRangeMinX)
+    {
+        SplitWaterTriangleAlongXLine(CameraRangeMinX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (MaxY > CameraRangeMaxY && MinY < CameraRangeMaxY)
+    {
+        SplitWaterTriangleAlongYLine(CameraRangeMaxY, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    if (MinY < CameraRangeMinY && MaxY > CameraRangeMinY)
+    {
+        SplitWaterTriangleAlongYLine(CameraRangeMinY, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderHighDetailWaterTriangle(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+}
