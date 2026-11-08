@@ -5452,3 +5452,463 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
     return bManagedToCreateConvoy;
 }
 #endif
+
+// Unlike Android's: the BMX's vehicle type is tested before the speed difference
+void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysical *pException, float TargetX,
+                                                     float TargetY, float *pSteerAngle, float *pGasPedal,
+                                                     float *pBrakePedal, bool *pHandBrake)
+{
+    float TargetOrientation, CarOrientation, AngleDiff, Speed, SpeedDiff;
+    float CarDirX, CarDirY, Length, CarToTarget, SpeedMultiplier, ReqSpeed;
+    float MaxSteerAngle;
+    CVector SpeedVector;
+
+    *pHandBrake = false;
+
+    CarDirX = pVehicle->m_pMat->GetForward().x;
+    CarDirY = pVehicle->m_pMat->GetForward().y;
+    Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
+    if (Length != 0.0f)
+    {
+        CarDirX /= Length;
+        CarDirY /= Length;
+    }
+    else
+    {
+        CarDirX = 1.0f;
+    }
+
+    TargetOrientation = CGeneral::GetATanOfXY(TargetX - pVehicle->GetPosition().x, TargetY - pVehicle->GetPosition().y);
+    CarOrientation = CGeneral::GetATanOfXY(CarDirX, CarDirY);
+
+    if (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS ||
+        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS_OBEYLIGHTS ||
+        pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS)
+    {
+        TargetOrientation =
+            FindAngleToWeaveThroughTraffic(pVehicle, pException, TargetOrientation, CarOrientation, 1.0f);
+    }
+
+    AngleDiff = TargetOrientation - CarOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    if (pVehicle->GetMoveSpeed().Magnitude() > 0.3f && ABS(AngleDiff) > 0.7f)
+    {
+        *pHandBrake = true;
+    }
+
+    MaxSteerAngle = FindMaxSteerAngle(pVehicle);
+    if (AngleDiff < -MaxSteerAngle)
+        AngleDiff = -MaxSteerAngle;
+    if (AngleDiff > MaxSteerAngle)
+        AngleDiff = MaxSteerAngle;
+
+    CarToTarget = CGeneral::GetATanOfXY(TargetX - pVehicle->GetPosition().x, TargetY - pVehicle->GetPosition().y);
+
+    SpeedMultiplier = FindSpeedMultiplier(CarToTarget - CarOrientation, 0.4f, 1.2f, 0.4f);
+
+    ReqSpeed = SpeedMultiplier * pVehicle->AutoPilot.CruiseSpeed;
+
+    SpeedVector = pVehicle->GetMoveSpeed();
+
+    Speed = SpeedVector.Magnitude() * 60.0f;
+
+    SpeedDiff = ReqSpeed - Speed;
+
+    *pBrakePedal = 0.0f;
+    if (SpeedDiff > 0.0f)
+    {
+        if (Speed < 25.0f)
+        {
+            *pGasPedal = MIN(1.0f, SpeedDiff / 10.0f);
+        }
+        else
+        {
+            *pGasPedal = 1.0f;
+        }
+
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && SpeedDiff > 3.0f)
+        {
+            CBmx *pBmx = (CBmx *)pVehicle;
+            if (pBmx->m_fControlPedaling <= 0.0f)
+            {
+                pBmx->m_fControlPedaling = 10.0f;
+            }
+        }
+    }
+    else
+    {
+        *pGasPedal = 0.0f;
+        *pBrakePedal = MIN(0.5f, SpeedDiff / -20.0f);
+    }
+
+    *pSteerAngle = AngleDiff;
+}
+
+#ifdef NONMATCHING
+// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
+// [edx]), 2 bytes; the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
+// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra parentheses
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEntity *pTargetEntity, float TargetX,
+                                                        float TargetY, float TargetVelX, float TargetVelY,
+                                                        float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                                        bool *pHandBrake)
+{
+    float TargetVelLength = CMaths::Sqrt(TargetVelX * TargetVelX + TargetVelY * TargetVelY);
+
+    if (TargetVelLength > 0.13f)
+    {
+        TargetVelX *= 0.13f / TargetVelLength;
+        TargetVelY *= 0.13f / TargetVelLength;
+    }
+
+    float RealTargetX = TargetX + TargetVelX * 60.0f;
+    float RealTargetY = TargetY + TargetVelY * 60.0f;
+
+    pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+    SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, RealTargetX, RealTargetY, pSteerAngle, pGasPedal, pBrakePedal,
+                                          pHandBrake);
+
+    float SqrDistToTarget = (RealTargetX - pVehicle->GetPosition().x) * (RealTargetX - pVehicle->GetPosition().x) +
+                            (RealTargetY - pVehicle->GetPosition().y) * (RealTargetY - pVehicle->GetPosition().y);
+
+    if (SqrDistToTarget < 5.0f * 5.0f)
+    {
+        if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKCAR_CLOSE)
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP;
+        else
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP;
+    }
+}
+#endif
+
+// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
+// [edx]), 2 bytes; the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
+// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra parentheses
+// A draft compiled outside NONMATCHING (not linked): GetTaskManager's out-of-line copy (421040) is only emitted while
+// a function of this file calls it.
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
+                                                             float TargetVelX, float TargetVelY, float *pSteerAngle,
+                                                             float *pGasPedal, float *pBrakePedal, bool *pHandBrake)
+{
+    float DistSqr, SqrSpeedUs, SqrSpeedPlayer;
+
+    *pSteerAngle = 0.0f;
+    *pGasPedal = 0.0f;
+    *pBrakePedal = 1.0f;
+    *pHandBrake = true;
+
+    DistSqr = (pVehicle->GetPosition().x - TargetX) * (pVehicle->GetPosition().x - TargetX) +
+              (pVehicle->GetPosition().y - TargetY) * (pVehicle->GetPosition().y - TargetY);
+    if (DistSqr > 10.0f * 10.0f)
+    {
+        if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP)
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_CLOSE;
+        else
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKPLAYER_CLOSE;
+    }
+    else if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP)
+    {
+        CTask *pActiveTask = NULL;
+
+        if (pVehicle->pDriver)
+        {
+            pActiveTask = pVehicle->pDriver->GetPedIntelligence()->GetTaskManager().GetActiveTask();
+        }
+
+        if (!(pActiveTask && pActiveTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL))
+        {
+            SqrSpeedUs = pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
+                         pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y;
+            if (SqrSpeedUs < 0.01f * 0.01f)
+            {
+                SqrSpeedPlayer = TargetVelX * TargetVelX + TargetVelY * TargetVelY;
+                if (SqrSpeedPlayer < 0.02f * 0.02f)
+                {
+                    if (pVehicle->GetIsLawEnforcer())
+                    {
+                        CCarAI::TellOccupantsToLeaveCar(pVehicle);
+                        pVehicle->AutoPilot.CruiseSpeed = 0;
+                        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() < 0.05f)
+        {
+            pVehicle->GetOutOfCarTimer += CTimer::GetTimeStep() * (1000.0f / 60.0f);
+        }
+        else
+        {
+            pVehicle->GetOutOfCarTimer = 0;
+        }
+
+        if ((FindPlayerVehicle(-1, false) == NULL || FindPlayerVehicle(-1, false)->IsUpsideDown() ||
+             (FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() < 0.05f && pVehicle->GetOutOfCarTimer > 2500)) &&
+            pVehicle->GetIsLawEnforcer() && DistSqr < 10.0f * 10.0f)
+        {
+            CCarAI::TellOccupantsToLeaveCar(pVehicle);
+            pVehicle->AutoPilot.CruiseSpeed = 0;
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        }
+    }
+}
+
+void CCarCtrl::SteerAICarParkParallel(CVehicle *pCar, float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                      bool *pHandBrake)
+{
+    float Distance;
+    CVector TargetCoors;
+
+    if (!ThePaths.IsRegionLoaded(pCar->AutoPilot.NewNode) || !ThePaths.IsRegionLoaded(pCar->AutoPilot.OldNode))
+    {
+        pCar->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+        *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
+        return;
+    }
+
+    CPathNode *pPathNodeNew = ThePaths.FindNodePointer(pCar->AutoPilot.NewNode);
+    CPathNode *pPathNodeOld = ThePaths.FindNodePointer(pCar->AutoPilot.OldNode);
+
+    if (pCar->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PARALLEL)
+    {
+        CVector TempVec = pPathNodeNew->GetCoors() - pPathNodeOld->GetCoors();
+        TempVec.Normalise();
+        TargetCoors = pPathNodeNew->GetCoors() + TempVec;
+    }
+    else
+    {
+        TargetCoors = pPathNodeNew->GetCoors();
+    }
+
+    SteerAICarWithPhysicsHeadingForTarget(pCar, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                          pHandBrake);
+
+    pCar->AutoPilot.CruiseSpeed = MIN(pCar->AutoPilot.CruiseSpeed, 8);
+
+    Distance = (TargetCoors - pCar->GetPosition()).Magnitude2D();
+
+    if (pCar->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PARALLEL)
+    {
+        if (Distance < 4.0f)
+        {
+            pCar->AutoPilot.Mission = CAutoPilot::MISSION_PARK_PARALLEL_2;
+        }
+    }
+    else
+    {
+        if (Distance < 2.0f)
+        {
+            pCar->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+            pCar->m_nVehicleFlags.bEngineOn = false;
+            pCar->m_nVehicleFlags.bLightsOn = false;
+            if (pCar->pDriver)
+            {
+                pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
+            }
+            for (Int32 Passenger = 0; Passenger < 8; Passenger++)
+            {
+                if (pCar->pPassengers[Passenger])
+                {
+                    pCar->pPassengers[Passenger]->GetPedIntelligence()->AddTaskPrimary(
+                        new CTaskComplexLeaveAnyCar(0, true, false), false);
+                }
+            }
+        }
+    }
+}
+
+void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                           bool *pHandBrake)
+{
+    float Distance;
+
+    if (!ThePaths.IsRegionLoaded(pCar->AutoPilot.NewNode) || !ThePaths.IsRegionLoaded(pCar->AutoPilot.OldNode))
+    {
+        pCar->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+        *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
+        return;
+    }
+
+    CPathNode *pPathNodeNew = ThePaths.FindNodePointer(pCar->AutoPilot.NewNode);
+    CPathNode *pPathNodeOld = ThePaths.FindNodePointer(pCar->AutoPilot.OldNode);
+
+    if (pCar->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PERPENDICULAR)
+    {
+        CVector CoorsNew = CVector(pPathNodeNew->GetCoors().x, pPathNodeNew->GetCoors().y, 0.0f);
+        CVector CoorsOld = CVector(pPathNodeOld->GetCoors().x, pPathNodeOld->GetCoors().y, 0.0f);
+        CVector CoorsCar = CVector(pCar->GetPosition().x, pCar->GetPosition().y, 0.0f);
+
+        float DistToLine = CCollision::DistToMathematicalLine(&CoorsNew, &CoorsOld, &CoorsCar);
+
+        if (DistToLine < 6.0f)
+        {
+            pCar->AutoPilot.Mission = CAutoPilot::MISSION_PARK_PERPENDICULAR_2;
+        }
+    }
+
+    CVector TargetCoors;
+    if (pCar->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PERPENDICULAR)
+    {
+        TargetCoors = pPathNodeOld->GetCoors();
+    }
+    else
+    {
+        TargetCoors = pPathNodeNew->GetCoors();
+    }
+
+    SteerAICarWithPhysicsHeadingForTarget(pCar, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                          pHandBrake);
+
+    pCar->AutoPilot.CruiseSpeed = MIN(pCar->AutoPilot.CruiseSpeed, 8);
+
+    Distance = (pPathNodeNew->GetCoors() - pCar->GetPosition()).Magnitude2D();
+
+    if (Distance < 2.0f)
+    {
+        pCar->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+        pCar->AutoPilot.bCarHasToReverseFirst = true;
+        pCar->m_nVehicleFlags.bEngineOn = false;
+        pCar->m_nVehicleFlags.bLightsOn = false;
+        if (pCar->pDriver)
+        {
+            pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
+        }
+        for (Int32 Passenger = 0; Passenger < 8; Passenger++)
+        {
+            if (pCar->pPassengers[Passenger])
+            {
+                pCar->pPassengers[Passenger]->GetPedIntelligence()->AddTaskPrimary(
+                    new CTaskComplexLeaveAnyCar(0, true, false), false);
+            }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
+// [edx]), 8 bytes here (with a pop edi between them); the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
+// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra parentheses
+// The offset is a scoped local: with Android's temporary the CVector's stores are scheduled differently, and
+// TargetPoint_Ahead.x goes to another slot.
+void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
+                                              float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
+                                              bool *pHandBrake)
+{
+    float CarOrientation, TargetOrientation, AngleDiff, Speed, SpeedDiff;
+    float CarDirX, CarDirY, Length, ReqSpeed, CarToTarget;
+    float DistToTarget, PastTarget, TargetSpeed, MaxSteerAngle;
+    CVector SpeedVector;
+    CVector Side, PlayerSpeed, Front, TargetPoint, TargetPoint_Ahead;
+
+    {
+        CVector Offset(OffsetX, OffsetY, 0.0f);
+        TargetPoint = pTargetCar->GetMatrix() * Offset;
+    }
+    TargetPoint += pTargetCar->GetMoveSpeed() * 1.0f;
+
+    *pHandBrake = false;
+
+    CarDirX = pCar->GetMatrix().GetForward().x;
+    CarDirY = pCar->GetMatrix().GetForward().y;
+    Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
+    if (Length != 0.0f)
+    {
+        CarDirX /= Length;
+        CarDirY /= Length;
+    }
+    else
+    {
+        CarDirX = 1.0f;
+    }
+
+    TargetPoint_Ahead = TargetPoint + pTargetCar->GetMatrix().GetForward() * 3.0f;
+
+    TargetOrientation =
+        CGeneral::GetATanOfXY(TargetPoint_Ahead.x - pCar->GetPosition().x, TargetPoint_Ahead.y - pCar->GetPosition().y);
+    CarOrientation = CGeneral::GetATanOfXY(CarDirX, CarDirY);
+
+    TargetOrientation = FindAngleToWeaveThroughTraffic(pCar, NULL, TargetOrientation, CarOrientation, 1.0f);
+
+    AngleDiff = TargetOrientation - CarOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    MaxSteerAngle = FindMaxSteerAngle(pCar);
+    if (AngleDiff < -MaxSteerAngle)
+        AngleDiff = -MaxSteerAngle;
+    if (AngleDiff > MaxSteerAngle)
+        AngleDiff = MaxSteerAngle;
+
+    CarToTarget = CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
+
+    PastTarget = CarDirX * (TargetPoint.x - pCar->GetPosition().x) + CarDirY * (TargetPoint.y - pCar->GetPosition().y);
+    DistToTarget = CMaths::Sqrt((TargetPoint.x - pCar->GetPosition().x) * (TargetPoint.x - pCar->GetPosition().x) +
+                                (TargetPoint.y - pCar->GetPosition().y) * (TargetPoint.y - pCar->GetPosition().y));
+
+    if (PastTarget > 0.5f)
+    {
+        TargetSpeed = pTargetCar->GetMoveSpeed().Magnitude() * 60.0f;
+        if (DistToTarget < 15.0f)
+        {
+            ReqSpeed = MAX(TargetSpeed + MIN(4.0f, PastTarget - 0.5f - 0.1f), DistToTarget * 3.5f);
+        }
+        else
+        {
+            ReqSpeed = 300.0f;
+        }
+        ReqSpeed = MIN(ReqSpeed, TargetSpeed + 10.0f);
+    }
+    else
+    {
+        if (DistToTarget < 15.0f)
+        {
+            *pSteerAngle = 0.0f;
+            *pGasPedal = 0.0f;
+            if (PastTarget < -3.0f)
+                *pBrakePedal = 1.0f;
+            else
+                *pBrakePedal = 0.1f;
+            return;
+        }
+        else
+        {
+            ReqSpeed = 8.0f;
+        }
+    }
+
+    SpeedVector = pCar->GetMoveSpeed();
+    Speed = SpeedVector.Magnitude() * 60.0f;
+    SpeedDiff = ReqSpeed - Speed;
+
+    *pBrakePedal = 0.0f;
+    if (SpeedDiff > 0.0f)
+    {
+        if (Speed < 25.0f)
+        {
+            *pGasPedal = MIN(1.0f, SpeedDiff / 10.0f);
+        }
+        else
+        {
+            *pGasPedal = 1.0f;
+        }
+    }
+    else
+    {
+        *pGasPedal = 0.0f;
+        *pBrakePedal = MIN(0.5f, SpeedDiff / -20.0f);
+    }
+
+    *pSteerAngle = AngleDiff;
+}
+#endif
