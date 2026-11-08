@@ -204,6 +204,55 @@ public:
     bool8 UseFatHands(CPed *pPed);
 };
 
+// Inline in Android, where CTaskComplexHit(ByGun)Response::CreateFirstSubTask inlines them: PC calls them
+class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromFront();
+};
+
+class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromBack();
+};
+
+class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromLeft();
+};
+
+class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromRight();
+};
+
+class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromFront();
+};
+
+class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromRear();
+};
+
+class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromLeft();
+};
+
+class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromRight();
+};
+
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:

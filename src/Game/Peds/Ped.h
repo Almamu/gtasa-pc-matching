@@ -407,6 +407,7 @@ public:
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     void RestoreHeadingRate();
+    void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);

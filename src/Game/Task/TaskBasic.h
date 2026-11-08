@@ -401,10 +401,113 @@ public:
     CTask *CreateSubTask(const int iSubTaskType);
 };
 
-class CTaskSimpleTurn180
+class CTaskSimpleTurn180 : public CTaskSimple
 {
+    bool m_bIsFinished;
+    CAnimBlendAssociation *m_pAnim;
 public:
+    CTaskSimpleTurn180();
+    virtual ~CTaskSimpleTurn180();
+    virtual CTask *Clone() const { return new CTaskSimpleTurn180(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TURN_180; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimTurn180CB(CAnimBlendAssociation *pAnim, void *pData);
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskComplexObserveTrafficLights : public CTaskComplex
+{
+    CTaskTimer m_timer;
+public:
+    CTaskComplexObserveTrafficLights();
+    virtual ~CTaskComplexObserveTrafficLights();
+    virtual CTask *Clone() const { return new CTaskComplexObserveTrafficLights(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexObserveTrafficLightsAndAchieveHeading : public CTaskComplex
+{
+    int m_iDuration;
+    float m_fTargetHeading;
+public:
+    CTaskComplexObserveTrafficLightsAndAchieveHeading(const int, const float);
+    virtual ~CTaskComplexObserveTrafficLightsAndAchieveHeading();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexObserveTrafficLightsAndAchieveHeading(m_iDuration, m_fTargetHeading);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        return false;
+    }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateSubTask(const int iSubTaskType) const;
+};
+
+class CTaskComplexCrossRoadLookAndAchieveHeading : public CTaskComplex
+{
+    int m_iDuration;
+    float m_fTargetHeading;
+public:
+    CTaskComplexCrossRoadLookAndAchieveHeading(const int, const float);
+    virtual ~CTaskComplexCrossRoadLookAndAchieveHeading();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexCrossRoadLookAndAchieveHeading(m_iDuration, m_fTargetHeading);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        return false;
+    }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+};
+
+class CTaskComplexHitResponse : public CTaskComplex
+{
+    int m_iHitSide;
+public:
+    CTaskComplexHitResponse(const int);
+    virtual ~CTaskComplexHitResponse();
+    virtual CTask *Clone() const { return new CTaskComplexHitResponse(m_iHitSide); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_HIT_RESPONSE; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexHitByGunResponse : public CTaskComplex
+{
+    int m_iHitSide;
+public:
+    CTaskComplexHitByGunResponse(const int);
+    virtual ~CTaskComplexHitByGunResponse();
+    virtual CTask *Clone() const { return new CTaskComplexHitByGunResponse(m_iHitSide); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_HIT_BY_GUN_RESPONSE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
+            return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+        return false;
+    }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
 
 class CScriptedBrainTaskStore

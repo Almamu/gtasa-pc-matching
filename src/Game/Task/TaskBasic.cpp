@@ -9,6 +9,7 @@
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskCar.h"
+#include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskManager.h"
 #include "TaskSecondary.h"
@@ -19,6 +20,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
+#include "../Control/trafficlights.h"
 #include "../Core/General.h"
 #include "../Core/localisation.h"
 #include "../Core/ModelIndices.h"
@@ -1191,5 +1193,275 @@ CTask *CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed *pPed)
             m_animsReferenced = true;
         }
     }
+    return m_pSubTask;
+}
+
+CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights()
+    : m_timer()
+{
+}
+
+CTaskComplexObserveTrafficLights::~CTaskComplexObserveTrafficLights()
+{
+}
+
+bool CTaskComplexObserveTrafficLights::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    return true;
+}
+
+CTask *CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed *pPed)
+{
+    if (!m_pSubTask || m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+        return new CTaskSimpleRunAnim(pPed->m_motionAnimGroup, ANIM_STD_ROADCROSS, 4.0f, false);
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ANIM)
+    {
+        int32 time = CGeneral::GetRandomNumberInRange(3000, 5000);
+        return new CTaskSimpleStandStill(time, false, false, 8.0f);
+    }
+    return NULL;
+}
+
+CTask *CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed *pPed)
+{
+    return CreateNextSubTask(pPed);
+}
+
+CTask *CTaskComplexObserveTrafficLights::ControlSubTask(CPed *pPed)
+{
+    if (CTrafficLights::LightForPeds() == 0 && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL))
+        return NULL;
+    return m_pSubTask;
+}
+
+CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(
+    const int iDuration, const float fTargetHeading)
+    : m_iDuration(iDuration),
+      m_fTargetHeading(fTargetHeading)
+{
+}
+
+CTaskComplexObserveTrafficLightsAndAchieveHeading::~CTaskComplexObserveTrafficLightsAndAchieveHeading()
+{
+}
+
+CTask *CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateSubTask(const int iSubTaskType) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
+        pSubTask = new CTaskSimpleAchieveHeading(m_fTargetHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                 CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+        break;
+    case CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS:
+        pSubTask = new CTaskComplexObserveTrafficLights();
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS);
+        break;
+    case CTaskTypes::TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateFirstSubTask(CPed *pPed)
+{
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING);
+}
+
+CTask *CTaskComplexObserveTrafficLightsAndAchieveHeading::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(const int iDuration,
+                                                                                       const float fTargetHeading)
+    : m_iDuration(iDuration),
+      m_fTargetHeading(fTargetHeading)
+{
+}
+
+CTaskComplexCrossRoadLookAndAchieveHeading::~CTaskComplexCrossRoadLookAndAchieveHeading()
+{
+}
+
+CTask *CTaskComplexCrossRoadLookAndAchieveHeading::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
+        pSubTask = new CTaskSimpleAchieveHeading(m_fTargetHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                 CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+        break;
+    case CTaskTypes::TASK_SIMPLE_ANIM:
+        pSubTask = new CTaskSimpleRunAnim(pPed->m_motionAnimGroup, ANIM_STD_ROADCROSS, 4.0f, false);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+CTask *CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ANIM, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_ANIM:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(CPed *pPed)
+{
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
+}
+
+CTask *CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskSimpleTurn180::CTaskSimpleTurn180()
+    : m_bIsFinished(false),
+      m_pAnim(NULL)
+{
+}
+
+CTaskSimpleTurn180::~CTaskSimpleTurn180()
+{
+    if (m_pAnim)
+        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+}
+
+bool CTaskSimpleTurn180::ProcessPed(CPed *pPed)
+{
+    if (m_bIsFinished)
+    {
+        pPed->RestoreHeadingRate();
+        return true;
+    }
+    if (!m_pAnim)
+    {
+        pPed->SetHeadingRate(0.0f);
+        StartAnim(pPed);
+    }
+    return false;
+}
+
+void CTaskSimpleTurn180::StartAnim(CPed *pPed)
+{
+    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN180, 4.0f);
+    m_pAnim->SetFinishCallback(FinishAnimTurn180CB, this);
+}
+
+void CTaskSimpleTurn180::FinishAnimTurn180CB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleTurn180 *p = (CTaskSimpleTurn180 *)pData;
+    p->m_bIsFinished = true;
+    p->m_pAnim = NULL;
+}
+
+CTaskComplexHitResponse::CTaskComplexHitResponse(const int iHitSide)
+    : m_iHitSide(iHitSide)
+{
+}
+
+CTaskComplexHitResponse::~CTaskComplexHitResponse()
+{
+}
+
+CTask *CTaskComplexHitResponse::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexHitResponse::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask = NULL;
+    // m_iHitSide: 0 front, 1 left, 2 back, 3 right
+    switch (m_iHitSide)
+    {
+    case 1:
+        pFirstSubTask = new CTaskSimpleHitFromLeft();
+        break;
+    case 3:
+        pFirstSubTask = new CTaskSimpleHitFromRight();
+        break;
+    case 0:
+        pFirstSubTask = new CTaskSimpleHitFromFront();
+        break;
+    case 2:
+        pFirstSubTask = new CTaskSimpleHitFromBack();
+        break;
+    }
+    return pFirstSubTask;
+}
+
+CTask *CTaskComplexHitResponse::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(const int iHitSide)
+    : m_iHitSide(iHitSide)
+{
+}
+
+CTaskComplexHitByGunResponse::~CTaskComplexHitByGunResponse()
+{
+}
+
+CTask *CTaskComplexHitByGunResponse::CreateNextSubTask(CPed *pPed)
+{
+    return NULL;
+}
+
+CTask *CTaskComplexHitByGunResponse::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask = NULL;
+    // m_iHitSide: 0 front, 1 left, 2 back, 3 right
+    switch (m_iHitSide)
+    {
+    case 1:
+        pFirstSubTask = new CTaskSimpleHitByGunFromLeft();
+        break;
+    case 3:
+        pFirstSubTask = new CTaskSimpleHitByGunFromRight();
+        break;
+    case 0:
+        pFirstSubTask = new CTaskSimpleHitByGunFromFront();
+        break;
+    case 2:
+        pFirstSubTask = new CTaskSimpleHitByGunFromRear();
+        break;
+    }
+    return pFirstSubTask;
+}
+
+CTask *CTaskComplexHitByGunResponse::ControlSubTask(CPed *pPed)
+{
     return m_pSubTask;
 }
