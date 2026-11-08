@@ -214,8 +214,8 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
         (nNextCommand == MCOMMAND_BLOCK || nNextCommand == MCOMMAND_IDLE))
         nComboSet = pPed->m_nExtraMeleeCombo;
     if (nNextCommand == MCOMMAND_IDLE && !(m_aComboData[nComboSet - MCOMBO_UNARMED_1].nFlags & MCOMBO_FLAG_IDLE))
-        nComboSet = MCOMBO_UNARMED_1;
-    else if (m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup != ANIM_MELEE_UNARMED_1)
+        return MCOMBO_UNARMED_1;
+    if (m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup != ANIM_MELEE_UNARMED_1)
     {
         if (m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup != m_nRequiredAnimGroup)
         {
@@ -243,7 +243,7 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
             CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
             if (m_nNextCommand >= MCOMMAND_ATTACK_1 && m_nNextCommand <= MCOMMAND_ATTACK_4)
                 m_nNextCommand = MCOMMAND_ATTACK_1;
-            nComboSet = MCOMBO_UNARMED_1;
+            return MCOMBO_UNARMED_1;
         }
     }
     return nComboSet;
@@ -902,6 +902,303 @@ bool CTaskSimpleFight::MakeAbortable(CPed *pPed, const int iPriority, const CEve
     m_nNextCommand = MCOMMAND_END_SLOW;
     return false;
 }
+
+int CHAIN_COUNT_LIMIT = 2;
+
+void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
+{
+    if (nNewMove < 0)
+    {
+        m_nNextCommand = MCOMMAND_IDLE;
+        return;
+    }
+
+    if (m_pAnim)
+    {
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        m_pAnim = NULL;
+    }
+
+    switch (m_nNextCommand)
+    {
+    case MCOMMAND_ATTACK_1:
+    case MCOMMAND_ATTACK_2:
+    case MCOMMAND_ATTACK_3:
+    case MCOMMAND_ATTACK_4:
+        m_nCurrentMove = nNewMove;
+        m_nContinueStrike = 1;
+        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
+                                               m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
+                                               (AnimationId)(ANIM_MELEE_ATTACK_1 + m_nCurrentMove), 8.0f);
+        m_pAnim->SetFinishCallback(FinishMeleeAnimCB, this);
+        if (m_nCurrentMove == MATTACK_GROUND && m_pAnim->GetCurrentTime() != 0.0f)
+            m_pAnim->SetCurrentTime(m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].aGroundLoopStart);
+        if (pPed->GetPlayerData())
+        {
+            m_pAnim->SetSpeed(CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_SPEED));
+            if (m_nCurrentMove < MATTACK_MOVING)
+                pPed->SetMoveState(PEDMOVE_STILL);
+        }
+        break;
+    case MCOMMAND_IDLE:
+        m_nComboSet = MCOMBO_IDLE;
+        m_nCurrentMove = 0;
+        m_nContinueStrike = 0;
+        if (pPed->GetMoveState() < PEDMOVE_WALK || !pPed->IsPlayer())
+        {
+            m_nComboSet = GetAvailableComboSet(pPed, MCOMMAND_IDLE);
+            if (m_pIdleAnim == NULL)
+            {
+                m_pIdleAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
+                                                           m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
+                                                           ANIM_MELEE_IDLE, 8.0f);
+                m_pIdleAnim->SetDeleteCallback(FinishMeleeAnimCB, this);
+            }
+            else if (m_pIdleAnim->GetBlendAmount() < 1.0f && m_pIdleAnim->GetBlendDelta() <= 0.0f)
+            {
+                m_pIdleAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
+                                                           m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
+                                                           ANIM_MELEE_IDLE, 8.0f);
+            }
+            if (pPed->IsPlayer())
+            {
+                pPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
+                SetPlayerMoveAnim((CPlayerPed *)pPed);
+            }
+            m_nComboSet = MCOMBO_IDLE;
+        }
+        else
+            m_bIsFinished = true;
+        break;
+    case MCOMMAND_MOVE_FWD:
+    case MCOMMAND_MOVE_LEFT:
+    case MCOMMAND_MOVE_BACK:
+    case MCOMMAND_MOVE_RIGHT:
+    case MCOMMAND_SHUFFLE_FWD:
+    case MCOMMAND_SHUFFLE_LEFT:
+    case MCOMMAND_SHUFFLE_BACK:
+    case MCOMMAND_SHUFFLE_RIGHT:
+        if (!pPed->IsPlayer())
+        {
+            m_nContinueStrike = 0;
+            m_nComboSet = MCOMBO_MOVE;
+            // m_nCurrentMove indexes the step anims here: 0 forward, 1 left, 2 back, 3 right (ANIM_STD_MELEE_FWD + n).
+            // A right shuffle gets 2, the back step (original bug, probably: right would be 3)
+            if (m_nNextCommand == MCOMMAND_SHUFFLE_FWD)
+            {
+                m_nCurrentMove = 0;
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
+                                                       ANIM_STD_FIGHT_SHUFFLE_F, 8.0f);
+            }
+            else if (m_nNextCommand == MCOMMAND_SHUFFLE_BACK)
+            {
+                m_nCurrentMove = 2;
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
+                                                       ANIM_STD_FIGHT_SHUFFLE_B, 8.0f);
+            }
+            else
+            {
+                if (m_nNextCommand == MCOMMAND_SHUFFLE_LEFT)
+                    m_nCurrentMove = 1;
+                else if (m_nNextCommand == MCOMMAND_SHUFFLE_RIGHT)
+                    m_nCurrentMove = 2;
+                else
+                    m_nCurrentMove = m_nNextCommand - MCOMMAND_MOVE_FWD;
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
+                                                       (AnimationId)(ANIM_STD_MELEE_FWD + m_nCurrentMove), 8.0f);
+            }
+            if (m_nNextCommand == MCOMMAND_MOVE_FWD)
+            {
+                m_pAnim->SetDeleteCallback(FinishMeleeAnimCB, this);
+                m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            }
+            else
+            {
+                m_pAnim->ClearFlag(ABA_FLAG_ISLOOPED);
+                m_pAnim->ClearFlag(ABA_FLAG_ISSYNCRONISED);
+                m_pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+                m_pAnim->SetFinishCallback(FinishMeleeAnimCB, this);
+            }
+        }
+        break;
+    case MCOMMAND_BLOCK:
+        m_nCurrentMove = 0;
+        m_nContinueStrike = 0;
+        if (!(m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags & MCOMBO_FLAG_BLOCK))
+            m_nComboSet = MCOMBO_UNARMED_1;
+        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
+                                               m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
+                                               ANIM_MELEE_BLOCK, 8.0f);
+        m_pAnim->SetFinishCallback(FinishMeleeAnimCB, this);
+        break;
+    case MCOMMAND_END_SLOW:
+    case MCOMMAND_END_QUICK:
+    case MCOMMAND_END_RUNAWAY:
+    case MCOMMAND_END_SPRINTAWAY:
+    case MCOMMAND_END_DUCK:
+    {
+        int8 nStoredCommand = m_nNextCommand;
+        if (pPed->GetPlayerData())
+        {
+            pPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
+            SetPlayerMoveAnim((CPlayerPed *)pPed);
+            if (nStoredCommand == MCOMMAND_END_SPRINTAWAY)
+                pPed->GetPlayerData()->m_moveBlendRatio = 2.0f;
+            else if (nStoredCommand == MCOMMAND_END_RUNAWAY)
+                pPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
+        }
+        else
+        {
+            if (nStoredCommand == MCOMMAND_END_SPRINTAWAY)
+                pPed->SetMoveState(PEDMOVE_RUN);
+            else if (nStoredCommand == MCOMMAND_END_RUNAWAY)
+                pPed->SetMoveState(PEDMOVE_WALK);
+            else
+                pPed->SetMoveState(PEDMOVE_STILL);
+            pPed->m_eMoveStateAnim = pPed->GetMoveState();
+        }
+        if (nStoredCommand == MCOMMAND_END_SPRINTAWAY)
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN, 8.0f);
+        else if (nStoredCommand == MCOMMAND_END_RUNAWAY)
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 8.0f);
+        else if (nStoredCommand == MCOMMAND_END_QUICK)
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+        else if (nStoredCommand == MCOMMAND_END_DUCK && pPed->m_nPedFlags.bIsDucking &&
+                 pPed->GetPedIntelligence()->GetTaskDuck(true))
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_CROUCH, 4.0f);
+        else
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 2.0f);
+        if (m_pIdleAnim)
+            m_pIdleAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+        else
+            m_bIsFinished = true;
+        m_nNextCommand = MCOMMAND_END_RUNAWAY;
+        break;
+    }
+    }
+    m_nLastCommand = m_nNextCommand;
+    m_nNextCommand = MCOMMAND_IDLE;
+}
+
+#ifdef NONMATCHING
+// 23 bytes off at the end: the original sets ax from nChosenMove before the `fBestHeading > -10.0f` branch and gives
+// the m_fDesiredHeading store its own epilogue (the store after the pops); here both paths share one epilogue that
+// starts with the mov. Tried a return in the store branch, an early return for !bLookForTarget, the test inverted
+// with an early return, SetDesiredHeading and an int nChosenMove. Everything before it matches.
+int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
+{
+    int16 nChosenMove = -1;
+    bool bLookForTarget = true;
+    if (m_pTargetEntity)
+        bLookForTarget = false;
+    if (m_nNextCommand < MCOMMAND_ATTACK_1 || m_nNextCommand > MCOMMAND_ATTACK_4 || m_nComboSet < MCOMBO_UNARMED_1)
+        nChosenMove = MATTACK_2;
+
+    uint8 nCurrentComboFlags = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags;
+    if (m_nComboSet > MCOMBO_UNARMED_1 && m_nComboSet <= MCOMBO_UNARMED_4)
+        nCurrentComboFlags &= pPed->m_nExtraMeleeComboFlags;
+
+    if (nChosenMove < 0)
+    {
+        if (m_pAnim && m_nCurrentMove != MATTACK_GROUND && m_nCurrentMove != MATTACK_MOVING)
+        {
+            pPed->SetMoveState(PEDMOVE_STILL);
+            int16 nMaxMove = 0;
+            if (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_3)
+                nMaxMove = MATTACK_3;
+            else if (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2)
+                nMaxMove = MATTACK_2;
+            if (FindTargetOnGround(pPed))
+                nChosenMove = -1;
+            else if (m_nNextCommand == m_nLastCommand || m_nChainCounter > CHAIN_COUNT_LIMIT)
+            {
+                nChosenMove = m_nCurrentMove + 1;
+                if (nChosenMove > nMaxMove)
+                    nChosenMove = -1;
+            }
+            else
+            {
+                m_nChainCounter++;
+                int nSumStuff = m_nNextCommand - m_nLastCommand + m_nCurrentMove;
+                if (nSumStuff & 1)
+                    nChosenMove = MATTACK_1;
+                else if (nSumStuff & 2)
+                    nChosenMove = MATTACK_2;
+                else
+                    nChosenMove = MATTACK_3;
+                if (nChosenMove > nMaxMove)
+                    nChosenMove = MATTACK_1;
+            }
+        }
+        else
+        {
+            if (pPed->GetMoveState() > PEDMOVE_WALK)
+            {
+                if (!(nCurrentComboFlags & MCOMBO_FLAG_MOVING_ATTACK))
+                    m_nComboSet = MCOMBO_UNARMED_1;
+                nChosenMove = MATTACK_MOVING;
+            }
+            else if (FindTargetOnGround(pPed))
+            {
+                if (m_pAnim && m_nNextCommand != m_nLastCommand)
+                    nChosenMove = -1;
+                else
+                {
+                    if (nCurrentComboFlags & MCOMBO_FLAG_GROUND_ATTACK)
+                    {
+                        if (m_pTargetEntity && m_pTargetEntity->GetIsTypePed() &&
+                            ((CPed *)m_pTargetEntity)->m_nPedFlags.bIsDucking)
+                            m_nComboSet = MCOMBO_UNARMED_1;
+                        nChosenMove = MATTACK_GROUND;
+                    }
+                    else
+                    {
+                        m_nComboSet = MCOMBO_UNARMED_1;
+                        nChosenMove = MATTACK_GROUND;
+                    }
+                }
+                return nChosenMove;
+            }
+            else
+            {
+                nChosenMove = MATTACK_1;
+                m_nChainCounter = 0;
+            }
+        }
+    }
+
+    static float PLAYER_MELEE_SNAP_DISTANCE = 2.0f;
+    if (bLookForTarget)
+    {
+        float fBestHeading = -1000.0f, fHeading;
+        float fBestHeadingDiff = 1000.0f, fHeadingDiff;
+        CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
+        for (int32 i = 0; i < 16; i++)
+        {
+            if (ppClosePeds[i] && ((CPed *)ppClosePeds[i])->IsAlive() &&
+                (ppClosePeds[i]->GetPosition() - pPed->GetPosition()).MagnitudeSqr() <
+                    PLAYER_MELEE_SNAP_DISTANCE * PLAYER_MELEE_SNAP_DISTANCE)
+            {
+                fHeading = CMaths::ATan2(-(ppClosePeds[i]->GetPosition() - pPed->GetPosition()).x,
+                                         (ppClosePeds[i]->GetPosition() - pPed->GetPosition()).y);
+                fHeadingDiff = fHeading - pPed->GetCurrentHeading();
+                if (fHeadingDiff > PI)
+                    fHeadingDiff -= TWOPI;
+                else if (fHeadingDiff < -PI)
+                    fHeadingDiff += TWOPI;
+                if (CMaths::Abs(fHeadingDiff) < fBestHeadingDiff)
+                {
+                    fBestHeadingDiff = CMaths::Abs(fHeadingDiff);
+                    fBestHeading = fHeading;
+                }
+            }
+        }
+        if (fBestHeading > -10.0f)
+            pPed->m_fDesiredHeading = fBestHeading;
+    }
+    return nChosenMove;
+}
+#endif
 
 int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 {

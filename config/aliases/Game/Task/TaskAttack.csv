@@ -108,6 +108,7 @@ name,label
 ?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
 ?ApplyForce@CPhysical@@QAEXVCVector@@0_N@Z,_ZN9CPhysical10ApplyForceE7CVectorS0_b
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
+?CHAIN_COUNT_LIMIT@@3HA,unk_8d2e48
 ?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,_ZNK8CVehicle13CanPedLeanOutEP4CPed
 ?CanPedOpenLocks@CVehicle@@QBEEPBVCPed@@@Z,sub_6d1e20
 ?CanSeeEntityWithLights@CPedIntelligence@@QBEMPBVCEntity@@_N@Z,sub_605550
@@ -324,6 +325,7 @@ name,label
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?unk_8d2e90@@3GA,unk_8d2e90
 _AudioEngine,AudioEngine
+__local_src_Game_Task_TaskAttack_?PLAYER_MELEE_SNAP_DISTANCE@?DN@??ChooseAttackPlayer@CTaskSimpleFight@@AAEFPAVCPed@@@Z@4MA,unk_8d2e8c
 __local_src_Game_Task_TaskAttack__AE_DOUBLE_HIT_DELAYS_MS,unk_8d2e3c
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_ERROR,unk_86d634
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_MOVERATE,unk_86d638

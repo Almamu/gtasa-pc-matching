@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c630,src/Game/Task/TaskAttack.cpp,?GetRange@CTaskSimpleFight@@QBEMXZ,matching,32,90,,,,
 61c650,src/Game/Task/TaskAttack.cpp,?BeHitWhileBlocking@CTaskSimpleFight@@QAE_NPAVCPed@@0CC@Z,matching,240,90,,,,
 61c740,src/Game/Task/TaskAttack.cpp,?GetStrikeDamage@CTaskSimpleFight@@QAEMPAVCPed@@@Z,matching,176,90,,,,
+61c7f0,src/Game/Task/TaskAttack.cpp,?GetAvailableComboSet@CTaskSimpleFight@@AAECPAVCPed@@C@Z,nonmatching,448,90,,,,
 61c9b0,src/Game/Task/TaskAttack.cpp,?SetPlayerMoveAnim@CTaskSimpleFight@@AAEXPAVCPlayerPed@@@Z,matching,496,90,,,,
 61cba0,src/Game/Task/TaskAttack.cpp,?FightHitPed@CTaskSimpleFight@@AAEPAVCPed@@PAV2@0AAVCVector@@1F@Z,matching,1296,90,83f350,32,cc,83f350
 61d0b0,src/Game/Task/TaskAttack.cpp,?FightHitCar@CTaskSimpleFight@@QAEXPAVCPed@@PAVCVehicle@@AAVCVector@@2FE@Z,nonmatching,848,90,83f370,32,cc,83f370
@@ -169,6 +170,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 623900,src/Game/Task/TaskAttack.cpp,?Clone@CTaskComplexSeekCoverUntilTargetDead@@UBEPAVCTask@@XZ,matching,208,90,83fcd0,32,90,83fcd0
 6239d0,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleFight@@UAEPAXI@Z,matching,32,90,,,,
 6239f0,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleFight@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,288,90,,,,
+624710,src/Game/Task/TaskAttack.cpp,?ChooseAttackPlayer@CTaskSimpleFight@@AAEFPAVCPed@@@Z,nonmatching,816,90,,,,
 624a40,src/Game/Task/TaskAttack.cpp,?ChooseAttackAI@CTaskSimpleFight@@AAEFPAVCPed@@@Z,matching,240,90,,,,
 624b30,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleFightingControl@@UAEPAXI@Z,matching,32,90,,,,
 624b50,src/Game/Task/TaskAttack.cpp,?CalcMoveCommand@CTaskSimpleFightingControl@@QAEFPAVCPed@@@Z,matching,592,90,,,,
