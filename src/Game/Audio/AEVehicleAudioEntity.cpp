@@ -447,11 +447,62 @@ static float AE_BICYCLE_SPROCKET_FREQ_RANGE = AE_BICYCLE_SPROCKET_MAX_FREQ - AE_
 static float AE_BIKE_ENGINE_MAX_FREQ_LEAN_INCREASE = 0.12f;
 static float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
+static float AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE = 0.67f;
+static Int32 AE_MIN_STALL_SHORT_PLAYING_TIME = 25;
+static Int32 AE_MAX_STALL_SHORT_PLAYING_TIME = 75;
+static Int32 AE_MIN_STALL_LONG_PLAYING_TIME = 175;
+static Int32 AE_MAX_STALL_LONG_PLAYING_TIME = 250;
+static Int32 AE_MIN_STALL_SHORT_SILENT_TIME = 75;
+static Int32 AE_MAX_STALL_SHORT_SILENT_TIME = 175;
+static Int32 AE_MIN_STALL_LONG_SILENT_TIME = 400;
+static Int32 AE_MAX_STALL_LONG_SILENT_TIME = 410;
+static Int16 AE_MAX_STALL_COUNT = 15;
+static float AE_STALL_SHORT_ON_PROB = 0.85f;
+static float AE_STALL_SHORT_OFF_PROB = 0.95f;
+static float AE_STALLED_FREQ_FACTOR_STALLED = 0.8f;
+static float AE_STALLED_VOLUME_STALLED = -12.0f;
+static float AE_STALLED_FREQ_FACTOR_FIRE = 0.8f;
+static float AE_STALLED_VOLUME_FIRE = -18.0f;
+static float AE_STALLED_FREQ_FACTOR_PIPESBURST = 0.85f;
+static float AE_STALLED_VOLUME_PIPESBURST = -12.0f;
+static float AE_STALLED_FREQ_FACTOR_OVERHEAT = 0.9f;
+static float AE_STALLED_VOLUME_OVERHEAT = -9.0f;
+static float AE_STALLED_FREQ_FACTOR_RADBURST = 0.95f;
+static float AE_STALLED_VOLUME_RADBURST = -6.0f;
+static float AE_DAMAGED_HELI_FREQ = 0.75f;
+static float AE_DAMAGED_HELI_FREQ_VARIANCE = 0.1f;
+static float AE_LEARJET_FRONT_MAX_VOL = 8.0f;
+static float AE_LEARJET_REAR_MAX_VOL = 8.0f;
+static float AE_LEARJET_THRUST_MAX_VOL = 0.0f;
+static float AM_LEARJET_FAR_START_FADE_OUT_RADIUS = 128.0f;
+static float AM_LEARJET_FAR_FADED_OUT_RADIUS = 48.0f;
+static float AE_LEARJET_DISTANT_MAX_VOL = -100.0f;
+static float AE_HARRIER_FRONT_MAX_VOL = 8.0f;
+static float AE_HARRIER_REAR_MAX_VOL = 8.0f;
+static float AE_HARRIER_THRUST_MAX_VOL = 0.0f;
+static float AM_HARRIER_FAR_START_FADE_OUT_RADIUS = 128.0f;
+static float AM_HARRIER_FAR_FADED_OUT_RADIUS = 48.0f;
+static float AE_HARRIER_DISTANT_MAX_VOL = -100.0f;
+static float AE_JUMBO_FRONT_MAX_VOL = 20.0f;
+static float AE_JUMBO_REAR_MAX_VOL = 20.0f;
+static float AE_JUMBO_THRUST_MAX_VOL = 6.0f;
+static float AM_JUMBO_FAR_START_FADE_OUT_RADIUS = 250.0f;
+static float AM_JUMBO_FAR_FADED_OUT_RADIUS = 100.0f;
+static float AE_JUMBO_DISTANT_MAX_VOL = -8.0f;
+static float AE_ANDROM_FRONT_MAX_VOL = 8.0f;
+static float AE_ANDROM_REAR_MAX_VOL = 8.0f;
+static float AE_ANDROM_THRUST_MAX_VOL = 0.0f;
+static float AM_ANDROM_FAR_START_FADE_OUT_RADIUS = 128.0f;
+static float AM_ANDROM_FAR_FADED_OUT_RADIUS = 48.0f;
+static float AE_ANDROM_DISTANT_MAX_VOL = -12.0f;
 static float AE_RELATIVE_BIKE_TYRE_VOL = -8.0f;
 static float AE_RELATIVE_BIKE_SPROCKET_VOL = -15.0f;
 static float AE_HORN_DOPPLER = 0.17f;
 static float AE_SIREN_DOPPLER = 0.25f;
 static float AE_BIKE_BELL_VOLUME_DEC = 1.5f;
+static float AE_MAX_BOAT_FREQ_OUT_OF_WATER = 1.3f;
+static float AE_BOAT_FREQ_RANGE_OUT_OF_WATER = AE_MAX_BOAT_FREQ_OUT_OF_WATER - 0.6f;
+static float AE_BOAT_ANGLE_FREQ_FACTOR = 0.1f;
 static float AE_WATER_SKIM_VOLUME = 3.0f;
 static float AE_WATER_SKIM_VOLUME_SEAPLANE = 12.0f;
 static float AE_BOAT_ROLL_OFF = 3.5f;
@@ -4794,4 +4845,334 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams &VehicleParam
 
     // SND_GENRL_TRAIN_D_TRAIN_ENGINE_SLOW
     UpdateTrainSound(AE_SOUND_TRAIN_ENGINE, m_DummySlot, 0, fFrequency, fVolume);
+}
+
+void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
+{
+    CBoat *pBoat;
+    float fAbsGas;
+    Bool8 bPlayer;
+    float TargetFreq, TargetVol;
+    float fScaledEngineSpeed;
+    float fAngle;
+
+    if (m_DummySlot == -1)
+    {
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+    {
+        if (!DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        return;
+    }
+
+    pBoat = (CBoat *)VehicleParams.pVehicle;
+
+    if (!pBoat->m_nVehicleFlags.bEngineOn || m_bWreckedVehicle)
+    {
+        StopGenericEngineSound(AE_SOUND_BOAT_ENGINE);
+        StopGenericEngineSound(AE_SOUND_BOAT_DISTANT);
+        return;
+    }
+
+    bPlayer = s_pPlayerDriver && m_bPlayerDriven;
+    if (bPlayer)
+        GetAccelAndBrake(VehicleParams);
+
+    fAngle =
+        CMaths::Min(1.0f - DotProduct(VehicleParams.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f)), 1.0f);
+
+    fScaledEngineSpeed = MAX(0.0f, MIN(1.0f, pBoat->m_fEngineSpeed * 3.0f));
+
+    if (pBoat->m_nBoatFlags.bBoatEngineInWater)
+        TargetFreq = (1.0f - 0.6f) * fScaledEngineSpeed + 0.6f;
+    else
+        TargetFreq = AE_BOAT_FREQ_RANGE_OUT_OF_WATER * fScaledEngineSpeed + 0.6f;
+
+    TargetFreq += AE_BOAT_ANGLE_FREQ_FACTOR * fAngle;
+
+    TargetVol = fScaledEngineSpeed * 3.0f - 3.0f;
+
+    if (m_CurrentDummyEngineFrequency < 0.0f)
+        m_CurrentDummyEngineFrequency = TargetFreq;
+    if (m_CurrentDummyEngineVolume < 0.0f)
+        m_CurrentDummyEngineVolume = TargetVol;
+
+    if (TargetFreq > m_CurrentDummyEngineFrequency)
+        TargetFreq = MIN(TargetFreq, m_CurrentDummyEngineFrequency + 0.02f);
+    else
+        TargetFreq = MAX(TargetFreq, m_CurrentDummyEngineFrequency - 0.02f);
+
+    if (TargetVol > m_CurrentDummyEngineVolume)
+        TargetVol = MIN(TargetVol, m_CurrentDummyEngineVolume + 3.0f);
+    else
+        TargetVol = MAX(TargetVol, m_CurrentDummyEngineVolume - 3.0f);
+
+    if (CWeather::UnderWaterness >= 0.5f)
+    {
+        UpdateBoatSound(AE_SOUND_BOAT_ENGINE, m_DummySlot, 0, 1.0f, -100.0f);
+        // SND_GENRL_VEHICLE_GEN_UNDERWATER_BOAT_LOOP
+        UpdateBoatSound(AE_SOUND_BOAT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 28, TargetFreq, TargetVol + 6.0f);
+    }
+    else
+    {
+        UpdateBoatSound(AE_SOUND_BOAT_ENGINE, m_DummySlot, 0, TargetFreq, TargetVol);
+        // SND_GENRL_VEHICLE_GEN_UNDERWATER_BOAT_LOOP
+        UpdateBoatSound(AE_SOUND_BOAT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 28, 1.0f, -100.0f);
+    }
+
+    m_CurrentDummyEngineVolume = TargetVol;
+    m_CurrentDummyEngineFrequency = TargetFreq;
+}
+
+void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &vp, float fEngineSpeed,
+                                              float fAccelRatio, float fBrakeRatio, float fStalledVolume,
+                                              float fStalledFrequency)
+{
+    float fFrontMaxVol;
+    float fRearMaxVol;
+    float fThrustMaxVol;
+    float fFadeOutRadius;
+    float fFadedOutRadius;
+    float fDistantMaxVol;
+
+    float xy_normalised;
+
+    float xy;
+    float fRoll, fClimb;
+    CMatrix mCamera;
+    CVector CameraToVehicle;
+    float FreqAdd = 0.0f;
+
+    Int16 i;
+    float Frequency;
+
+    float FrontLinearVolume, RearLinearVolume, FrontVolume, RearVolume, NearVolume;
+
+    CVector PositionRelativeToCamera;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+        return;
+
+    switch (vp.pVehicle->GetModelIndex())
+    {
+    case 519:  // shamal
+        fFrontMaxVol = AE_LEARJET_FRONT_MAX_VOL;
+        fRearMaxVol = AE_LEARJET_REAR_MAX_VOL;
+        fThrustMaxVol = AE_LEARJET_THRUST_MAX_VOL;
+        fFadeOutRadius = AM_LEARJET_FAR_START_FADE_OUT_RADIUS;
+        fFadedOutRadius = AM_LEARJET_FAR_FADED_OUT_RADIUS;
+        fDistantMaxVol = AE_LEARJET_DISTANT_MAX_VOL;
+        break;
+    case 520:  // hydra
+        fFrontMaxVol = AE_HARRIER_FRONT_MAX_VOL;
+        fRearMaxVol = AE_HARRIER_REAR_MAX_VOL;
+        fThrustMaxVol = AE_HARRIER_THRUST_MAX_VOL;
+        fFadeOutRadius = AM_HARRIER_FAR_START_FADE_OUT_RADIUS;
+        fFadedOutRadius = AM_HARRIER_FAR_FADED_OUT_RADIUS;
+        fDistantMaxVol = AE_HARRIER_DISTANT_MAX_VOL;
+        break;
+    case 577:  // at400
+        fFrontMaxVol = AE_JUMBO_FRONT_MAX_VOL;
+        fRearMaxVol = AE_JUMBO_REAR_MAX_VOL;
+        fThrustMaxVol = AE_JUMBO_THRUST_MAX_VOL;
+        fFadeOutRadius = AM_JUMBO_FAR_START_FADE_OUT_RADIUS;
+        fFadedOutRadius = AM_JUMBO_FAR_FADED_OUT_RADIUS;
+        fDistantMaxVol = AE_JUMBO_DISTANT_MAX_VOL;
+        break;
+    case 592:  // androm
+        fFrontMaxVol = AE_ANDROM_FRONT_MAX_VOL;
+        fRearMaxVol = AE_ANDROM_REAR_MAX_VOL;
+        fThrustMaxVol = AE_ANDROM_THRUST_MAX_VOL;
+        fFadeOutRadius = AM_ANDROM_FAR_START_FADE_OUT_RADIUS;
+        fFadedOutRadius = AM_ANDROM_FAR_FADED_OUT_RADIUS;
+        fDistantMaxVol = AE_ANDROM_DISTANT_MAX_VOL;
+        break;
+    default:
+        bEngineOn = FALSE;
+        break;
+    }
+
+    if (!bEngineOn)
+    {
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            CancelVehicleEngineSound(i);
+
+        return;
+    }
+
+    mCamera = TheCamera.GetMatrix();
+    CameraToVehicle = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
+    CameraToVehicle.Normalise();
+    xy = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CameraToVehicle);
+
+    fClimb = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f)) * -1.0;
+    fRoll = DotProduct(vp.pVehicle->GetMatrix().GetRight(), CVector(0.0f, 0.0f, 1.0f));
+
+    if (fRoll < 0.0f)
+        fRoll *= -1.0;
+
+    xy_normalised = (xy + 1.0f) * 0.5f;
+
+    if (fAccelRatio > 0.0f)
+        FreqAdd = 0.1f;
+
+    if (fBrakeRatio > 0.0f)
+        FreqAdd -= 0.05f;
+
+    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fEngineSpeed;
+    FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + fFrontMaxVol;
+
+    RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fEngineSpeed;
+    RearVolume = 20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume) + fRearMaxVol;
+
+    if (fAccelRatio > 0.0f)
+        m_CurrentDummyEngineVolume = fThrustMaxVol;
+    else
+        m_CurrentDummyEngineVolume -= 1.0;
+
+    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fEngineSpeed) + m_CurrentDummyEngineVolume;
+
+    Frequency = (fRoll * 0.1f + fClimb * 0.15f + FreqAdd + 1.0f) * fStalledFrequency;
+
+    if (m_CurrentRotorFrequency < 0.0f)
+        m_CurrentRotorFrequency = Frequency;
+
+    if (Frequency >= m_CurrentRotorFrequency)
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+    else
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+
+    m_CurrentRotorFrequency = Frequency;
+
+    // SND_GENRL_VEHICLE_GEN_HARRIER_FRONT
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_VEHICLE_GEN, 10, FrontVolume, Frequency);
+
+    // SND_GENRL_VEHICLE_GEN_HARRIER_REAR
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_VEHICLE_GEN, 11, RearVolume, Frequency);
+
+    // SND_GENRL_VEHICLE_GEN_THRUST
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_THRUST, SND_BANK_SLOT_VEHICLE_GEN, 26, NearVolume + fStalledVolume, 1.0f);
+
+    // SND_GENRL_VEHICLE_GEN_JET_DIST
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_JET_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, 14, fDistantMaxVol, 1.0f);
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
+{
+    CPlane *pPlane;
+    float fSpinNorm;
+    float fSpinNorm2;
+    float FreqAdd;
+    Bool8 bEngineShagged = TRUE;
+    float fStalledFreqFactor;
+    float fStalledVolume;
+    Bool8 bRecording;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
+        return;
+
+    pPlane = (CPlane *)vp.pVehicle;
+    bRecording = pPlane->AutoPilot.RecordingNumber >= 0;
+
+    if (!bRecording)
+    {
+        GetAccelAndBrake(vp);
+    }
+    else
+    {
+        vp.ThisAccel = 0;
+        vp.ThisBrake = 0;
+    }
+
+    float fMaxDrive = MAX(vp.ThisAccel, vp.ThisBrake) / 255.0f;
+
+    float fRatio = MAX(0.0f, MIN(1.0f, fMaxDrive));
+
+    if (!bRecording)
+        fRatio = ((CPlane *)vp.pVehicle)->m_fEngineSpeed / 0.34f;
+    else
+        fRatio = fRatio * 0.3f + 0.7f;
+
+    if (fRatio > 1.0f)
+        fRatio = 1.0f;
+
+    if (fRatio < 0.2f)
+        fSpinNorm = 0.0f;
+    else
+        fSpinNorm = (fRatio - 0.2f) / 0.8f;
+
+    fSpinNorm2 = MAX(fSpinNorm, 0.2);
+
+    if (m_nStallCounter)
+        m_nStalledCount = AE_MAX_STALL_COUNT;
+
+    fStalledFreqFactor = 1.0f;
+    if (vp.pVehicle->m_nHealth < 250.0f)
+    {
+        fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_FIRE;
+        fStalledVolume = AE_STALLED_VOLUME_FIRE;
+    }
+    else if (vp.pVehicle->m_nHealth < 390.0f)
+    {
+        fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_PIPESBURST;
+        fStalledVolume = AE_STALLED_VOLUME_PIPESBURST;
+    }
+    else if (vp.pVehicle->m_nHealth < 460.0f)
+    {
+        fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_OVERHEAT;
+        fStalledVolume = AE_STALLED_VOLUME_OVERHEAT;
+    }
+    else if (vp.pVehicle->m_nHealth < 650.0f)
+    {
+        fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_RADBURST;
+        fStalledVolume = AE_STALLED_VOLUME_RADBURST;
+    }
+    else
+    {
+        bEngineShagged = FALSE;
+    }
+
+    if (bEngineShagged)
+    {
+        if (CTimer::GetTimeInMilliseconds() > m_nSwapStalledTime)
+        {
+            if (m_bSilentStalled)
+            {
+                m_bSilentStalled = FALSE;
+                if (CAEAudioUtility::ResolveProbability(AE_STALL_SHORT_ON_PROB))
+                    m_nSwapStalledTime = CTimer::GetTimeInMilliseconds() +
+                                         CAEAudioUtility::GetRandomNumberInRange(AE_MIN_STALL_SHORT_PLAYING_TIME,
+                                                                                 AE_MAX_STALL_SHORT_PLAYING_TIME);
+                else
+                    m_nSwapStalledTime = CTimer::GetTimeInMilliseconds() +
+                                         CAEAudioUtility::GetRandomNumberInRange(AE_MIN_STALL_LONG_PLAYING_TIME,
+                                                                                 AE_MAX_STALL_LONG_PLAYING_TIME);
+            }
+            else
+            {
+                m_bSilentStalled = TRUE;
+                if (CAEAudioUtility::ResolveProbability(AE_STALL_SHORT_OFF_PROB))
+                    m_nSwapStalledTime = CTimer::GetTimeInMilliseconds() +
+                                         CAEAudioUtility::GetRandomNumberInRange(AE_MIN_STALL_SHORT_SILENT_TIME,
+                                                                                 AE_MAX_STALL_SHORT_SILENT_TIME);
+                else
+                    m_nSwapStalledTime = CTimer::GetTimeInMilliseconds() +
+                                         CAEAudioUtility::GetRandomNumberInRange(AE_MIN_STALL_LONG_SILENT_TIME,
+                                                                                 AE_MAX_STALL_LONG_SILENT_TIME);
+            }
+        }
+
+        m_nStalledCount = MAX(0, m_nStalledCount - 1);
+    }
+
+    if (!bEngineShagged || !m_bSilentStalled)
+        fStalledVolume = 0.0f;
+
+    ProcessGenericJet(vp.pVehicle->m_nVehicleFlags.bEngineOn, vp, fSpinNorm2, vp.ThisAccel / 255.0f,
+                      vp.ThisBrake / 255.0f, fStalledVolume, fStalledFreqFactor);
 }

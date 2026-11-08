@@ -83,9 +83,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4fcf40,src/Game/Audio/AEVehicleAudioEntity.cpp,?JustGotOutOfVehicleAsDriver@CAEVehicleAudioEntity@@AAEXXZ,matching,368,90,,,,
 4fd0b0,src/Game/Audio/AEVehicleAudioEntity.cpp,?JustWreckedVehicle@CAEVehicleAudioEntity@@AAEXXZ,matching,480,90,,,,
 4ff7c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummySeaPlane@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,320,90,83c4a0,32,cc,83c4a0
+4ff900,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessGenericJet@CAEVehicleAudioEntity@@AAEXEAAVcVehicleParams@@MMMMM@Z,matching,1216,90,83c4c0,32,cc,83c4c0
 4ffdc0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummyBicycle@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,640,90,,,,
 500040,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessPlayerBicycle@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,640,90,,,,
 5002c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessVehicleSirenAlarmHorn@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,224,90,,,,
+5003a0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessBoatEngine@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,880,90,,,,
 500710,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummyTrainEngine@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,928,90,,,,
 500ab0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessPlayerTrainBrakes@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,560,90,,,,
 500ce0,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessPlayerCombine@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,matching,224,90,,,,
