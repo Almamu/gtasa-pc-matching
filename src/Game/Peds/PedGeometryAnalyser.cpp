@@ -1257,6 +1257,12 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
+#ifdef NONMATCHING
+// The two scanner loops match but for registers: the original keeps vStart in ebx and the counters in ebp, and this
+// swaps them because bClear takes bl. The original has no flag left in the last loop: it tests the counter at the top
+// against (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius) + 1 and leaves straight from each failed test.
+// Writing those tests as returns in a for loop fixes the registers (190-238 bytes off), but cl then rotates the loop
+// behind a guard. The fRadius local loads the radius once, as the original does
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;
@@ -1324,15 +1330,16 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     CVector wInitial;
     wInitial.FromSubtract(vStart, vClearTarget);
     wInitial.Normalise();
-    wInitial *= ms_fPedNominalRadius;
+    const float fRadius = ms_fPedNominalRadius;
+    wInitial *= fRadius;
     int nCountLoops = 0;
-    const int iMaxCountLoops = (int)(5.0f / ms_fPedNominalRadius);
+    const int iMaxCountLoops = (int)(ms_fClearTargetSearchDistance / ms_fPedNominalRadius);
     while (!bClear && nCountLoops <= iMaxCountLoops)
     {
         CVector w;
         w.FromSubtract(vStart, vClearTarget);
         const float f2 = w.MagnitudeSqr();
-        if (f2 < 25.0f && DotProduct(w, wInitial) >= 0.0f)
+        if (f2 < ms_fClearTargetSearchDistance * ms_fClearTargetSearchDistance && DotProduct(w, wInitial) >= 0.0f)
         {
             const int iNoOfHitPoints = ComputeBuildingHitPoints(vStart, vClearTarget);
             if (iNoOfHitPoints % 2 == 1)
@@ -1345,6 +1352,7 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
         nCountLoops++;
     }
 }
+#endif
 
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
 {
