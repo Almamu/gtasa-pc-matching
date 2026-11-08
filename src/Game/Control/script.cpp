@@ -2,16 +2,21 @@
 #include "../Animation/CutsceneMgr.h"
 #include "carctrl.h"
 #include "../Core/Camera.h"
+#include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
+#include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
+#include "../Maths/Maths.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedType.h"
+#include "../Renderer/sprite2d.h"
+#include "../RwStuff/TxdStore.h"
 #include "../Task/TaskBasic.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
@@ -37,6 +42,11 @@ static ScriptFunction processCommandFuncs[] = {
     &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
     &CRunningScript::ProcessCommands2600To2699,
 };
+
+CMissionCleanup::CMissionCleanup()
+{
+    Init();
+}
 
 void CMissionCleanup::Init()
 {
@@ -273,6 +283,40 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     pVehicle->SetHeading(NewHeading * PI / 180.0f);
     return true;
 }
+
+#ifdef NONMATCHING
+// The protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index
+// swapped from cl's `[eax + edx]`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
+void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckEvery, Bool8 bWarpCar, Bool8 bStuckFlag,
+                                   Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck)
+{
+    UInt16 loop;
+    CVehicle *pVehicle = CPools::GetVehiclePool().GetAt(NewCarID);
+
+    if (pVehicle == NULL)
+        return;
+
+    loop = 0;
+    while (loop < 16 && Cars[loop].CarID >= 0)
+        loop++;
+
+    if (loop < 16)
+    {
+        Cars[loop].CarID = NewCarID;
+        Cars[loop].LastPos = pVehicle->GetPosition();
+        Cars[loop].LastChecked = CTimer::GetTimeInMilliseconds();
+        Cars[loop].StuckRadius = StuckRad;
+        Cars[loop].CheckTime = CheckEvery;
+        Cars[loop].bStuck = false;
+
+        Cars[loop].bWarpCar = bWarpCar;
+        Cars[loop].bWarpIfStuckFlag = bStuckFlag;
+        Cars[loop].bWarpIfUpsideDownFlag = bUpsideDownFlag;
+        Cars[loop].bWarpIfInWaterFlag = bInWaterFlag;
+        Cars[loop].NumberOfNodesToCheck = NumberOfNodesToCheck;
+    }
+}
+#endif
 
 void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
 {
@@ -842,6 +886,109 @@ void CRunningScript::Init()
     ThisMustBeTheOnlyMissionRunning = false;
 }
 
+void CTheScripts::RemoveScriptTextureDictionary()
+{
+    UInt16 loop;
+    Int32 txdIndex;
+
+    for (loop = 0; loop < 128; loop++)
+    {
+        ScriptSprites[loop].Delete();
+    }
+
+    txdIndex = CTxdStore::FindTxdSlot("script");
+
+    if (txdIndex != -1)
+    {
+        if (CTxdStore::GetTxd(txdIndex))
+        {
+            CTxdStore::RemoveTxd(txdIndex);
+        }
+    }
+}
+
+void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
+{
+    UInt16 loop;
+    float CentreX, CentreY, Width, Height;
+    float x1, y1, x2, y2, x3, y3, x4, y4;
+    float sin_float, cos_float;
+
+    for (loop = 0; loop < 128; loop++)
+    {
+        if (IntroRectangles[loop].ScriptRectBeforeFade == bBeforeFade)
+        {
+            switch (IntroRectangles[loop].eWindowType)
+            {
+            case WINDOW_NONE:
+                break;
+
+            case WINDOW_HEADER_AND_TEXT:
+                FrontEndMenuManager.DrawWindowedText(IntroRectangles[loop].ScriptRectMinX,
+                                                     IntroRectangles[loop].ScriptRectMinY,
+                                                     IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].pTitle,
+                                                     IntroRectangles[loop].pMessage, IntroRectangles[loop].nAlignment);
+                break;
+
+            case WINDOW_HEADER_NO_TEXT:
+                FrontEndMenuManager.DrawWindow(
+                    CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
+                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
+                    IntroRectangles[loop].pTitle, 0, CRGBA(0, 0, 0, 190), IntroRectangles[loop].nSwirl, true);
+                break;
+
+            case WINDOW_SOLID_COLOUR:
+                CSprite2d::DrawRect(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
+                                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
+                                    IntroRectangles[loop].ScriptRectColour);
+                break;
+
+            case WINDOW_SPRITE_NO_ROTATION:
+                ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(
+                    CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
+                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
+                    IntroRectangles[loop].ScriptRectColour);
+                break;
+
+            case WINDOW_SPRITE_WITH_ROTATION:
+                CentreX = (IntroRectangles[loop].ScriptRectMinX + IntroRectangles[loop].ScriptRectMaxX) * 0.5f;
+                CentreY = (IntroRectangles[loop].ScriptRectMinY + IntroRectangles[loop].ScriptRectMaxY) * 0.5f;
+                Width = CentreX - IntroRectangles[loop].ScriptRectMinX;
+                Height = CentreY - IntroRectangles[loop].ScriptRectMinY;
+
+                cos_float = CMaths::Cos(IntroRectangles[loop].ScriptRectRotation);
+                sin_float = CMaths::Sin(IntroRectangles[loop].ScriptRectRotation);
+
+                // the parentheses keep -Width * cos_float and -Width * sin_float whole, so each is worked out once and
+                // added, as the original does: without them cl turns the additions into subtractions
+                x1 = (-Width * cos_float) + Height * sin_float;
+                y1 = (-Width * sin_float) - Height * cos_float;
+                x1 += CentreX;
+                y1 += CentreY;
+
+                x2 = Width * cos_float + Height * sin_float;
+                y2 = Width * sin_float - Height * cos_float;
+                x2 += CentreX;
+                y2 += CentreY;
+
+                x3 = (-Width * cos_float) - Height * sin_float;
+                y3 = (-Width * sin_float) + Height * cos_float;
+                x3 += CentreX;
+                y3 += CentreY;
+
+                x4 = Width * cos_float - Height * sin_float;
+                y4 = Width * sin_float + Height * cos_float;
+                x4 += CentreX;
+                y4 += CentreY;
+
+                ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(x1, y1, x2, y2, x3, y3, x4, y4,
+                                                                            IntroRectangles[loop].ScriptRectColour);
+                break;
+            }
+        }
+    }
+}
+
 void CTheScripts::WipeLocalVariableMemoryForMissionScript()
 {
     UInt32 loop;
@@ -1121,5 +1268,23 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedTyp
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = 7;
         break;
+    }
+}
+
+void CMissionCleanup::DoFadeScrewUpCheck()
+{
+    CPlayerInfo *pPlayer;
+
+    if (CTheScripts::bScriptHasFadedOut)
+    {
+        CTheScripts::bScriptHasFadedOut = false;
+
+        pPlayer = &CWorld::Players[0];
+        if (pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASBEENARRESTED &&
+            pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASDIED)
+        {
+            TheCamera.Fade(0.5f, CCamera::FADE_IN);
+            CPad::GetPad(0)->EnableControlsScript();
+        }
     }
 }
