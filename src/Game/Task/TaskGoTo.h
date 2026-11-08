@@ -4,6 +4,7 @@
 #include "Task.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
+#include "TaskAnims.h"
 #include "../Control/pathfind.h"
 #include "../Maths/Vector.h"
 
@@ -564,6 +565,65 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CPatrolRoute;
+
+// Android's; PC's layout isn't checked, as only the constructor is called (CRunningScript::ProcessCommands2000To2099).
+// Clone and GetTaskType are inline in Android: declared here without bodies, as their inline copies changed
+// CEventHandler::ComputePotentialPedCollideResponse's scheduling
+class CTaskComplexFollowPatrolRoute : public CTaskComplex
+{
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fSlowDownDistance;
+    static CPatrolRoute ms_patrolRoute;
+private:
+    int16 m_iMode;
+    int16 m_iRouteTraversals;
+    int16 m_iMoveState;
+    int16 m_iProgress;
+    float m_fTargetRadius;
+    float m_fSlowDownDistance;
+    CPatrolRoute *m_pRoute;
+    uint32 m_bNewRoute : 1;
+    uint32 m_bIsAborting : 1;
+    CVector m_PedPositionWhenAborted;
+public:
+    CTaskComplexFollowPatrolRoute(const int, const CPatrolRoute &, const int, const float, const float);
+    virtual ~CTaskComplexFollowPatrolRoute();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 2 (inline in Android)
+    virtual int GetTaskType() const;  // vtable 5 (inline in Android)
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+};
+
+// Android's; PC's layout isn't checked, as only the constructor is called (CRunningScript::ProcessCommands2000To2099).
+// Clone and GetTaskType are inline in Android: declared here without bodies, as their inline copies changed
+// CEventHandler::ComputePotentialPedCollideResponse's scheduling
+class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
+{
+public:
+    static const float ms_fPosAccuracy;
+    static const float ms_fHeadingAccuracy;
+private:
+    CVector m_vPos;
+    float m_fHeading;
+    float m_fSpeed;
+    uint8 m_bFirstTime : 1;
+    uint8 m_bRunningAnim : 1;
+    int m_iTimer;
+public:
+    CTaskSimpleSlideToCoord(const CVector &, const float, const float);
+    CTaskSimpleSlideToCoord(const CVector &, const float, const float, const char *, const char *, const int32,
+                            const float, const bool, const int);
+    virtual ~CTaskSimpleSlideToCoord();  // vtable 0
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *Clone() const;  // vtable 2 (inline in Android)
+    virtual int GetTaskType() const;  // vtable 5 (inline in Android)
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
 };
 
 class CPedAttractor;
