@@ -10,6 +10,16 @@ class CObject;
 class CPed;
 class CVector;
 
+// The DWARF's anonymous enum (population.h:62): a ped model's race (CPopulation::FindPedRaceFromName)
+enum
+{
+    RACE_UNKNOWN,
+    RACE_BLACK,
+    RACE_WHITE,
+    RACE_ORIENTAL,
+    RACE_HISPANIC,
+};
+
 class CLoadedCarGroup
 {
 public:
@@ -38,6 +48,7 @@ public:
     static float PedDensityMultiplier;
     static CLoadedCarGroup m_LoadedGangCars[11];
     static void Initialise();
+    static Int32 FindPedRaceFromName(char *NameString);
     static void ManageAllPopulation();
     static void LoadPedGroups();
     static void LoadCarGroups();

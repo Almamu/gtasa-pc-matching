@@ -177,6 +177,7 @@ public:
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
@@ -208,6 +209,7 @@ public:
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
     int32 GetLodIndex() { return (int32)m_pLod; }
+    void SetLodIndex(int32 index) { m_pLod = (CEntity *)index; }
     void AddLodChild() { numLodChildren++; }
     void RemoveLodChild() { numLodChildren--; }
     void GetBoundCentre(CVector &centre) const;
