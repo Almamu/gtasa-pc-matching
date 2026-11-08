@@ -90,7 +90,7 @@ extern _ZN9CSprite2d6DeleteEv:near
 extern _ZN9CTxdStore11FindTxdSlotEPKc:near
 extern _ZN9CTxdStore11ms_pTxdPoolE:byte
 extern _ZN9CTxdStore9RemoveTxdEi:near
-extern _textures:byte
+extern _ZN11CTheScripts13ScriptSpritesE:byte
 extern aDataScript:byte
 extern aMain_scm:byte
 extern aMpackMpackDScr:byte
@@ -463,7 +463,7 @@ add esi, 03Ch
 cmp esi, offset unk_a94b86
 jl short loc_4691b0
 mov word ptr ds:[_ZN11CTheScripts32NumberOfIntroRectanglesThisFrameE], bx
-mov esi, offset _textures
+mov esi, offset _ZN11CTheScripts13ScriptSpritesE
 mov edi, 080h
 loc_469220:
 mov ecx, esi

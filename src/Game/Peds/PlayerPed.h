@@ -38,6 +38,7 @@ public:
     static void RemovePlayerPed(int32 nPlayerNum);
     static void DeactivatePlayerPed(int32 nPlayerNum);
     static void ReactivatePlayerPed(int32 nPlayerNum);
+    void KeepAreaAroundPlayerClear();
     void SetInitialState(bool bReplay);
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int32 weaponSlot);
@@ -89,6 +90,7 @@ public:
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();
     void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
+    void SetDisablePlayerSprint(bool8 bSprintFlag) { m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag; }
     void SetWantedLevelNoDrop(Int32 NewLevel);
     void PickWeaponAllowedFor2Player();
     Int32 GetWantedLevel() { return GetPlayerWanted()->GetWantedLevel(); }

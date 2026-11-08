@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN14CTaskSequences15ms_taskSequenceE:byte
 extern _ZN20CTaskComplexSequence5FlushEv:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern unk_c17898:byte
 extern unk_c188f0:byte
 public _ZN14CTaskSequences4InitEv
@@ -14,7 +14,7 @@ public loc_632db0
 _ZN14CTaskSequences4InitEv:
 push esi
 push edi
-mov dword ptr ds:[_currentTaskSequence], 0FFFFFFFFh
+mov dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE], 0FFFFFFFFh
 xor edi, edi
 mov esi, offset _ZN14CTaskSequences15ms_taskSequenceE
 jmp short loc_632db0

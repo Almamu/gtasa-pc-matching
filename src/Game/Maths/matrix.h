@@ -73,6 +73,16 @@ public:
         }
     }
     void Scale(float sx, float sy, float sz);
+    // Scale's loop over all four rows, position included: an inline, as replay.cpp's copy of it (45af40) sits before
+    // that file's functions and its callers keep registers across the call
+    void ScaleAll(float s)
+    {
+        for (int32 i = 0; i < 4; i++)
+        {
+            for (int32 j = 0; j < 3; j++)
+                (&xx)[i * 4 + j] *= s;
+        }
+    }
 
     void Translate(float tx, float ty, float tz)
     {

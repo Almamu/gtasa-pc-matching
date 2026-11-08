@@ -8,7 +8,7 @@ extern CEventDanger__dtor:near
 extern CPed__GetWantedLevel:near
 extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CPlaceable__SetPositionVector:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern _CPool_CVehicle__atIndex:near
 extern _Z13FindPlayerPedi:near
 extern _Z15FindPlayerCoorsi:near
@@ -217,7 +217,7 @@ mov ecx, esi
 mov byte ptr [esi + 042Ch], bl
 mov word ptr [esi + 04A6h], 0FFh
 mov byte ptr [esi + 03D0h], 032h
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 call near ptr _rand
 and eax, 080000001h
 jns short loc_6cd49c
@@ -466,7 +466,7 @@ loc_6cd7cc:
 mov ecx, esi
 call near ptr _ZN6CPlane9SetGearUpEv
 push 1
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov edx, dword ptr ds:[modelID]
 push edx
 call near ptr _ZN10CStreaming19SetModelIsDeletableEi

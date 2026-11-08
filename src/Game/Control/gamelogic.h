@@ -50,6 +50,8 @@ public:
     static float AfterDeathStartPointOrientations[16];
     static bool bLimitPlayerDistance;
     static float MaxPlayerDistance;
+    static bool bPlayersCannotTargetEachother;
+    static bool bPlayersCanBeInSeparateCars;
     static uint32 n2PlayerPedInFocus;
     static uint32 nPrintFocusHelpTimer;
     static uint32 nPrintFocusHelpCounter;
@@ -84,3 +86,5 @@ public:
     static bool Save();
     static bool Load();
 };
+
+extern bool gbLARiots;

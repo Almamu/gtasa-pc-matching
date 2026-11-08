@@ -200,6 +200,7 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     bool AddTask(CTask *pTask);
     bool IsEmpty() const { return m_tasks[0] == NULL; }
+    void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -814,6 +815,61 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskSimpleTogglePedThreatScanner : public CTaskSimple
+{
+    bool m_bActivatedEverywhere;
+    bool m_bActivatedInVehicle;
+    bool m_bActivatedDuringScriptCommands;
+public:
+    CTaskSimpleTogglePedThreatScanner(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                                      const bool bActivatedDuringScriptCommands)
+        : m_bActivatedEverywhere(bActivatedEverywhere),
+          m_bActivatedInVehicle(bActivatedInVehicle),
+          m_bActivatedDuringScriptCommands(bActivatedDuringScriptCommands)
+    {
+    }
+    virtual ~CTaskSimpleTogglePedThreatScanner() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleTogglePedThreatScanner(m_bActivatedEverywhere, m_bActivatedInVehicle,
+                                                     m_bActivatedDuringScriptCommands);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TOGGLE_PED_THREAT_SCANNER; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleTriggerLookAt : public CTaskSimple
+{
+    CEntity *m_pEntity;
+    int32 m_time;
+    int32 m_offsetBoneTag;
+    RwV3d m_offsetPos;
+    bool8 m_useTorso;
+    float m_speed;
+    int32 m_blendTime;
+    bool8 m_nonNullEntity;
+    int8 m_priority;
+public:
+    CTaskSimpleTriggerLookAt(CEntity *, int32, int32, RwV3d, bool8, float, int32, int32);
+    virtual ~CTaskSimpleTriggerLookAt();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TRIGGER_LOOK_AT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleClearLookAt : public CTaskSimple
+{
+public:
+    CTaskSimpleClearLookAt();
+    virtual ~CTaskSimpleClearLookAt();
+    virtual CTask *Clone() const { return new CTaskSimpleClearLookAt(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CLEAR_LOOK_AT; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 class CTaskComplexOnFire : public CTaskComplex

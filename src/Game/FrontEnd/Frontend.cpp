@@ -13,9 +13,12 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
+#include "../Core/player.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+#include "../Peds/PlayerPed.h"
 #include "Radar.h"
+#include "menusystem.h"
 #include "hud.h"
 #include "hud_colour.h"
 #include "../Renderer/Streaming.h"
@@ -26,6 +29,7 @@
 #include "../RwStuff/setup.h"
 #include "../SaveLoad/GenericGameStorage.h"
 #include "../SaveLoad/pcsave.h"
+#include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
@@ -45,7 +49,33 @@ public:
 extern CGamma gamma;
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
 
+// the asm's labels; the names are PC's (osw.cpp)
+RwUInt8 isCurrentModeFullscreen();
+long DInput_InitMouseDevice(bool exclusive);  // an HRESULT
+void DIReleaseMouse();
+// defined in Main.cpp
+bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
+                           Int16 BottomBlue, Int16 alpha);
+void DoRWStuffEndOfFrame();
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
 #define strcasecmp _stricmp
+
+// PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
+class CUserTracksStuff
+{
+public:
+    uint8 _pad00[0x18];
+    int32 m_field18;  // 0x18: the media scan's result, 2 when it worked and 3 when it failed
+    bool startUtraxThread();
+    void InitializeUtrax();
+};
+extern CUserTracksStuff userTracksStuff;
 
 // Android's MIN_HORIZONTAL_ACCEL is a constant (Camera.h): PC works it out when the game starts
 // (MAX_HORIZ_MOUSE_ACCEL / 16, at 0x84ed80), so it's a global here
@@ -698,7 +728,7 @@ void CMenuManager::Initialise()
     }
     CentreMousePointer();
     DisplayTheMouse = false;
-    m_field8 = 3;
+    BriefDisplay = 3;
     NEW_MAP_SCALE = 1100.0f;
 
     float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
@@ -769,6 +799,153 @@ void CMenuManager::PrintRadioIcons()
                                                   StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
 }
 
+// PC only: Android's is empty. The current category's stats scroll up the screen (m_field0 picks the way, m_field4
+// the speed) and fade in and out at the edges, with the criminal rating above them
+void CMenuManager::PrintStats()
+{
+    static uint8 OldStatCategory = 15;
+    static float StatScroll = -120.0f;
+    static UInt32 LastScrollTime;
+
+    uint8 StatCategory = MIN(CurrentOption, 8.0f);
+    if (OldStatCategory != StatCategory)
+    {
+        StatScroll = -120.0f;
+        OldStatCategory = StatCategory;
+    }
+
+    Int32 NumLines = CStats::ConstructStatLine(99999, StatCategory);
+    CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+    CFont::SetScale(StretchX(0.3f), StretchY(0.75f));
+
+    if (CTimer::m_snTimeInMillisecondsPauseMode - LastScrollTime > 40)
+    {
+        if (m_field4 > 0.0f)
+        {
+            if (m_field0)
+                StatScroll += StretchY(100.0f) / m_field4;
+            else
+                StatScroll -= StretchY(100.0f) / m_field4;
+        }
+        LastScrollTime = CTimer::m_snTimeInMillisecondsPauseMode;
+    }
+
+    for (Int32 i = 0; i < NumLines; i++)
+    {
+        float y = StretchY(54.0f) * i + StretchY(50.0f) - StatScroll;
+        // the lines wrap round, with a gap of seven lines
+        while (y < StretchY(50.0f))
+            y += StretchY((NumLines + 7) * 54.0f);
+        while (y > RsGlobal.screenHeight - StretchY(50.0f))
+            y -= StretchY((NumLines + 7) * 54.0f);
+
+        float fAlpha = 0.0f;
+        if (y > StretchY(50.0f) && y < StretchY(360.0f))
+        {
+            CStats::ConstructStatLine(i, StatCategory);
+            if (gGxtString[0] == '\0')
+                y -= StretchY(37.0f);
+
+            if (y < StretchY(330.0f) && y > StretchY(300.0f))
+                fAlpha = (StretchY(330.0f) - y) * 8.0f;
+            if (y > StretchY(80.0f) && y < StretchY(110.0f))
+                fAlpha = (y - StretchY(80.0f)) * 8.0f;
+            if (y >= StretchY(110.0f) && y <= StretchY(300.0f))
+                fAlpha = 255.0f;
+            if (fAlpha > 255.0f)
+                fAlpha = 255.0f;
+
+            CFont::SetDropColor(CRGBA(0, 0, 0, (uint8)fAlpha));
+            CFont::SetEdge(1);
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetColor(CRGBA(225, 225, 225, (uint8)fAlpha));
+            CFont::PrintString(StretchX(450.0f), y, gGxtString);
+            if (!CStats::m_ThisStatIsABarChart)
+            {
+                CFont::SetColor(CRGBA(172, 203, 241, (uint8)fAlpha));
+                CFont::PrintString(StretchX(450.0f), StretchY(17.0f) + y, gGxtString2);
+            }
+            else
+            {
+                float Value = CStats::GetStatValue(CStats::m_ThisStatIsABarChart) / 1000.0f;
+                float Percentage = MIN(Value * 100.0f, 1000.0f);
+                CSprite2d::DrawBarChart(StretchX(400.0f), StretchY(17.0f) + y, (RsGlobal.screenWidth / 640.0f) * 100.0f,
+                                        (RsGlobal.screenHeight / 448.0f) * 10.0f, Percentage, 0, false, true,
+                                        CRGBA(172, 203, 241, (uint8)fAlpha), CRGBA(0, 0, 0, 0));
+            }
+        }
+    }
+
+    CFont::SetEdge(1);
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+    CFont::SetScale(StretchX(0.6f), StretchY(0.8f));
+    CFont::SetOrientation(FO_CENTRE);
+    char RatingNumber[80];
+    sprintf(gString, "%d", CStats::FindCriminalRatingNumber());
+    AsciiToGxtChar(gString, RatingNumber);
+    GxtCharStrcpy(gGxtString, (char *)CStats::FindCriminalRatingString());
+    CFont::PrintString(StretchX(450.0f), StretchY(40.0f), gGxtString);
+    CFont::PrintString(StretchX(450.0f), StretchY(57.0f), RatingNumber);
+}
+
+// the brief history's arrows blink: they're drawn while this is set (the asm's label)
+bool8 bBriefHistoryAllowedToUpdate = true;
+
+// PC only: Android's is empty. The last four briefs, newest at the top, with arrows when there are more either way
+void CMenuManager::PrintBrief()
+{
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    CFont::SetOrientation(FO_LEFT);
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    // 0.7f squared (0x3efae147), one ulp under 0.49f
+    CFont::SetScaleLang(StretchX(0.7f * 0.7f), StretchY(0.7f));
+    CFont::SetWrapx(StretchX(560.0f));
+    CFont::SetDropShadowPosition(1);
+    CFont::SetJustify(false);
+
+    float y = 100.0f;
+    for (Int32 i = BriefDisplay; i >= BriefDisplay - 3; i--)
+    {
+        if (CMessages::PreviousBriefs[i].pMessage)
+        {
+            CMessages::InsertNumberInString(
+                CMessages::PreviousBriefs[i].pMessage, CMessages::PreviousBriefs[i].NumberToInsert,
+                CMessages::PreviousBriefs[i].NumberToInsert2, CMessages::PreviousBriefs[i].NumberToInsert3,
+                CMessages::PreviousBriefs[i].NumberToInsert4, CMessages::PreviousBriefs[i].NumberToInsert5,
+                CMessages::PreviousBriefs[i].NumberToInsert6, gGxtString);
+            CMessages::InsertStringInString(gGxtString, CMessages::PreviousBriefs[i].pShortMessage);
+            CMessages::InsertPlayerControlKeysInString(gGxtString);
+            CFont::PrintString(StretchX(70.0f), StretchY(y), gGxtString);
+            y += 70.0f;
+        }
+    }
+    CFont::SetJustify(false);
+
+    if (m_field78)
+    {
+        static UInt32 LastFlash;
+        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 700)
+        {
+            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
+            bBriefHistoryAllowedToUpdate = !bBriefHistoryAllowedToUpdate;
+        }
+        if (bBriefHistoryAllowedToUpdate)
+        {
+            if (BriefDisplay < 19 && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
+                CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(100.0f), StretchX(55.0f), StretchY(110.0f),
+                                         StretchX(45.0f), StretchY(110.0f), StretchX(50.0f), StretchY(100.0f),
+                                         CRGBA(225, 225, 225, 255));
+            if (BriefDisplay > 3)
+                CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(348.0f), StretchX(55.0f), StretchY(338.0f),
+                                         StretchX(45.0f), StretchY(338.0f), StretchX(50.0f), StretchY(348.0f),
+                                         CRGBA(225, 225, 225, 255));
+        }
+    }
+}
+
 #ifdef NONMATCHING
 // Only the scheduling differs: in the second DrawRect the original stores the rectangle's left before its bottom,
 // this the other way round (two instructions swapped). The first rectangle's top only matched as
@@ -825,6 +1002,143 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
     strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, ErrorText, 8);
 }
 
+// PC only: Android's is empty
+void CMenuManager::SwitchMenuOnAndOff()
+{
+    static UInt16 SavedDisablePlayerControls;
+
+    if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
+          CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
+         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != 1 &&
+         (!TheCamera.m_WideScreenOn || m_field34)) ||
+        m_field32 || m_field33)
+    {
+        if (!AudioEngine.IsRadioRetuneInProgress())
+        {
+            if (CurrentScreen == SCR_SAVE_WARNING_SCR || CurrentScreen == SCR_DELETE_WARNING)
+            {
+                m_field32 = false;
+                return;
+            }
+            if ((!m_field35 || !m_field33) && !WantsToLoad)
+            {
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_START, 0.0f, 1.0f);
+                AudioEngine.Service();
+            }
+
+            m_field5c = !m_field5c;
+            if (m_field32)
+                m_field5c = false;
+            if (m_field33)
+                m_field5c = true;
+
+            if (!m_field5c)
+            {
+                AudioEngine.StopRadio(NULL, false);
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+                if (m_field30 >= 0)
+                {
+                    CMenuSystem::SwitchOffMenu(m_field30);
+                    m_field30 = -99;
+                }
+                CPad::GetPad(CurrentPadInUse)->Clear(false, true);
+                CPad::GetPad(CurrentPadInUse)->ClearKeyBoardHistory();
+                CPad::GetPad(CurrentPadInUse)->ClearMouseHistory();
+                if (isCurrentModeFullscreen())
+                {
+                    DIReleaseMouse();
+                    DInput_InitMouseDevice(true);
+                }
+                m_field4 = 150.0f;
+                SaveSettings();
+                pControlEdit = NULL;
+                m_fieldec = NULL;
+                m_field1ae8 = false;
+                m_field32 = false;
+                m_field33 = false;
+                m_EditingControlOptions = false;
+                m_field5f = false;
+                UnloadTextures();
+                CTimer::EndUserPause();
+                CTimer::Update();
+                CPad::GetPad(CurrentPadInUse)->JustOutOfFrontEnd = true;
+                CPad::GetPad(CurrentPadInUse)->LastTimeTouched = 0;
+                CPad::GetPad(1)->LastTimeTouched = 0;
+                gamma.setGamma(m_field3c / 512.0f, true);
+                if (m_fieldf4)
+                {
+                    CPlayerPed *pPlayer = FindPlayerPed();
+                    if (pPlayer->GetWeapon()->m_eWeaponType != WEAPONTYPE_CAMERA ||
+                        CTimer::m_snTimeInMilliseconds >= pPlayer->GetWeapon()->m_nTimer)
+                    {
+                        TheCamera.SetFadeColour(0, 0, 0);
+                        TheCamera.Fade(0.0f, 0);
+                        TheCamera.ProcessFade();
+                        TheCamera.Fade(0.2f, 1);
+                    }
+                }
+                m_fieldf4 = false;
+                CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = SavedDisablePlayerControls;
+            }
+            else if (!m_fieldf4)
+            {
+                DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+                DoRWStuffEndOfFrame();
+                DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+                DoRWStuffEndOfFrame();
+                SavedDisablePlayerControls = CPad::GetPad(CurrentPadInUse)->DisablePlayerControls;
+                CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = 1;
+                CPad::GetPad(CurrentPadInUse)->Clear(false, true);
+                CPad::GetPad(CurrentPadInUse)->ClearKeyBoardHistory();
+                CPad::GetPad(CurrentPadInUse)->ClearMouseHistory();
+                if (isCurrentModeFullscreen())
+                {
+                    DIReleaseMouse();
+                    DInput_InitMouseDevice(false);
+                }
+                Initialise();
+                LoadAllTextures();
+                gamma.setGamma(m_field3c / 512.0f, true);
+            }
+        }
+    }
+
+    if (m_field5f)
+    {
+        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+        DoRWStuffEndOfFrame();
+        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+        DoRWStuffEndOfFrame();
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_START, 0.0f, 1.0f);
+        AudioEngine.Service();
+        SavedDisablePlayerControls = CPad::GetPad(CurrentPadInUse)->DisablePlayerControls;
+        CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = 1;
+        m_field5f = false;
+        m_field5c = true;
+        m_fieldf4 = true;
+        if (isCurrentModeFullscreen())
+        {
+            DIReleaseMouse();
+            DInput_InitMouseDevice(false);
+        }
+        Initialise();
+        LoadAllTextures();
+        // FAKEMATCH (#1108): both arms reset the option; hoisted above the test, the store and the test swap
+        if (CCheat::m_bHasPlayerCheated)
+        {
+            CurrentScreen = SCR_SAVE_AND_CHEAT_SCR;
+            CurrentOption = 0;
+        }
+        else
+        {
+            CurrentScreen = SCR_SAVEGAMELIST;
+            CurrentOption = 0;
+        }
+    }
+    m_field33 = false;
+    m_field32 = false;
+}
+
 CMenuManager::~CMenuManager()
 {
     UnloadTextures();
@@ -862,6 +1176,234 @@ void CMenuManager::DrawFrontEnd()
         CurrentOption = 1;
     DrawBackground();
 }
+
+#ifdef NONMATCHING
+// Same size and shape as the original, except one case: the original's three cases that draw the background at the top
+// right, (w - StretchX(256), 0, w, StretchY(256)), come out as three blocks with the screen width in ecx, eax and edx,
+// and BACKGROUND3's shares its tail with BACKGROUND8's, while cl merges BACKGROUND3's into BACKGROUND2's. Every order of
+// the five case groups (120) and several spellings of BACKGROUND3's rectangle kept the merge, and the scratch registers
+// of the rest of the function are rotated from there on
+void CMenuManager::DrawBackground()
+{
+    if (!TexturesLoaded)
+        return;
+
+    static uint8 backgroundToDraw;
+
+    switch (CurrentScreen)
+    {
+    case SCR_MAP:
+    case SCR_CONTROLLER_REDEFINE:
+        backgroundToDraw = 0;
+        break;
+    case SCR_BRIEF:
+    case SCR_LOADGAME:
+    case SCR_DELETEGAME:
+    case SCR_SAVEGAMELIST:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND2;
+        break;
+    case SCR_GAME:
+    case SCR_AUDIO_MP3:
+    case SCR_OPTIONS:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND3;
+        break;
+    case SCR_STATS:
+    case SCR_LANGUAGE:
+    case SCR_QUIT:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND4;
+        break;
+    case SCR_CONTROLLER_CONFIG_PC:
+    case SCR_CONTROLLER_MOUSESETTINGS:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND6;
+        break;
+    case SCR_AUDIO:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND5;
+        break;
+    case SCR_DISPLAY:
+    case SCR_DISPLAY_ADVANCED:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND7;
+        break;
+    default:
+        backgroundToDraw = SPRITEI_MENU_BACKGROUND8;
+        break;
+    }
+
+    CRect BackGroundBox;
+    if (backgroundToDraw)
+    {
+        switch (backgroundToDraw)
+        {
+        case SPRITEI_MENU_BACKGROUND2:
+        case SPRITEI_MENU_BACKGROUND7:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND3:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND5:
+            BackGroundBox = CRect(RsGlobal.screenWidth / 2 - StretchX(128.0f), 0.0f,
+                                  RsGlobal.screenWidth / 2 + StretchX(128.0f), StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND4:
+        case SPRITEI_MENU_BACKGROUND6:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND8:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(300.0f), 0.0f, RsGlobal.screenWidth, StretchY(200.0f));
+            break;
+        }
+    }
+
+    CSprite2d::DrawRect(CRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5), CRGBA(0, 0, 0, 255));
+    if (backgroundToDraw)
+        FrontEndSprites[backgroundToDraw].Draw(BackGroundBox, CRGBA(255, 255, 255, 255));
+
+    if (CurrentScreen == SCR_MAP)
+    {
+        // PrintMap moves the map: the menu keeps where it was
+        float OldMapOffsetX = MAP_OFFSET_X;
+        float OldMapScale = NEW_MAP_SCALE;
+        float OldMapOffsetY = MAP_OFFSET_Y;
+        PrintMap();
+        NEW_MAP_SCALE = OldMapScale;
+        MAP_OFFSET_X = OldMapOffsetX;
+        MAP_OFFSET_Y = OldMapOffsetY;
+    }
+
+    switch (CurrentScreen)
+    {
+    case SCR_CONTROLLER_REDEFINE:
+        DrawControllerSetupScreen();
+        break;
+    case SCR_QUITTING_TO_OS:
+        DrawQuitGameScreen();
+        break;
+    default:
+        DrawStandardMenus(true);
+        break;
+    }
+
+    if (DisplayWarningScreenForUnboundControls)
+    {
+        static UInt32 LastFrame = GETTIMEINMILLISECONDS();
+        static bool8 GetNewTime;
+        if (GetNewTime)
+        {
+            LastFrame = GETTIMEINMILLISECONDS();
+            GetNewTime = false;
+        }
+
+        switch (DisplayWarningScreenForUnboundControls)
+        {
+        case REDEFINE_ERROR_UNBOUND_FOOT:
+            MessageScreen("FEC_ER3", false, false);
+            break;
+        case REDEFINE_ERROR_UNBOUND_VEHICLE:
+            MessageScreen("FEC_ER2", false, false);
+            break;
+        default:
+            MessageScreen("FEC_ERI", false, false);
+            break;
+        }
+
+        RenderFontBuffer();
+        if (GETTIMEINMILLISECONDS() - LastFrame > 7000 ||
+            (CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && GETTIMEINMILLISECONDS() - LastFrame > 1000))
+        {
+            DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_OK;
+            GetNewTime = true;
+        }
+    }
+    else if (DisplayWarningScreenForUserTrackScanning)
+    {
+        static UInt32 LastFrame = GETTIMEINMILLISECONDS();
+        static bool8 GetNewTime = true;
+        MessageScreen("FEA_SMP", false, false);
+
+        static int anim_x = 320;
+        static int dir = -1;
+        if (CTimer::m_FrameCounter & 4)
+        {
+            anim_x -= dir;
+            if (anim_x >= 370)
+                dir = 1;
+            if (anim_x <= 270)
+                dir = -1;
+        }
+        CSprite2d::DrawRect(CRect(StretchX(270.0f), StretchY(245.0f), StretchX(375.0f), StretchY(250.0f)),
+                            CRGBA(50, 50, 50, 255));
+        CSprite2d::DrawRect(CRect(StretchX(anim_x), StretchY(245.0f), StretchX(anim_x + 5), StretchY(250.0f)),
+                            CRGBA(225, 225, 225, 255));
+        RenderFontBuffer();
+        ResetHelperText();
+        if (GetNewTime)
+        {
+            LastFrame = GETTIMEINMILLISECONDS();
+            GetNewTime = false;
+        }
+
+        if (userTracksStuff.startUtraxThread() || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+        {
+            if (GETTIMEINMILLISECONDS() - LastFrame > 3000 || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+            {
+                // the scan's result is read and cleared twice, as by an inline of the user track player's
+                int32 ScanResult = userTracksStuff.m_field18;
+                if (ScanResult >= 2 && ScanResult <= 3)
+                    userTracksStuff.m_field18 = 0;
+                if (ScanResult == 2 && !CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+                {
+                    userTracksStuff.InitializeUtrax();
+                    DisplayWarningScreenForUserTrackScanning = false;
+                    GetNewTime = true;
+                    SetHelperText(HELPER_SCAN_SUCCESS);
+                }
+                else
+                {
+                    ScanResult = userTracksStuff.m_field18;
+                    if (ScanResult >= 2 && ScanResult <= 3)
+                        userTracksStuff.m_field18 = 0;
+                    if (ScanResult == 3 || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+                    {
+                        DisplayWarningScreenForUserTrackScanning = false;
+                        GetNewTime = true;
+                        SetHelperText(HELPER_SCAN_FAILED);
+                    }
+                }
+                DisplayHelperText(NULL);
+            }
+        }
+    }
+    else if (DisplayTheMouse)
+    {
+        CFont::RenderFontBuffer();
+        Int32 MouseTop = StretchY(60.0f);
+        Int32 MouseBottom = RsGlobal.screenHeight - StretchY(60.0f);
+        Int32 MouseLeft = StretchX(60.0f);
+        Int32 MouseRight = RsGlobal.screenWidth - StretchX(60.0f);
+        // the map's crosshair, while it's being dragged
+        if (CurrentScreen == SCR_MAP && CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn() && MousePosY > MouseTop &&
+            MousePosY < MouseBottom && MousePosX > MouseLeft && MousePosX < MouseRight)
+        {
+            FrontEndSprites[SPRITEI_MOUSE_POINTER_CROSSHAIR].Draw(
+                CRect(MousePosX + StretchX(6.0f), MousePosY + StretchY(3.0f), MousePosX + StretchX(24.0f),
+                      MousePosY + StretchY(21.0f)),
+                CRGBA(100, 100, 100, 50));
+            FrontEndSprites[SPRITEI_MOUSE_POINTER_CROSSHAIR].Draw(
+                CRect(MousePosX, MousePosY, MousePosX + StretchX(18.0f), MousePosY + StretchY(18.0f)),
+                CRGBA(255, 255, 255, 255));
+        }
+        else
+        {
+            FrontEndSprites[SPRITEI_MOUSE_POINTER].Draw(CRect(MousePosX + StretchX(6.0f), MousePosY + StretchY(3.0f),
+                                                              MousePosX + StretchX(24.0f), MousePosY + StretchY(21.0f)),
+                                                        CRGBA(100, 100, 100, 50));
+            FrontEndSprites[SPRITEI_MOUSE_POINTER].Draw(
+                CRect(MousePosX, MousePosY, MousePosX + StretchX(18.0f), MousePosY + StretchY(18.0f)),
+                CRGBA(255, 255, 255, 255));
+        }
+    }
+}
+#endif
 
 void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption)
 {
