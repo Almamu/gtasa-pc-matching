@@ -454,7 +454,6 @@ public:
     bool DoGunFlash(int32 nDuration, bool bLHand);
     float GetBikeRidingSkill();
     void SetLookTimer(uint32 nTime);
-    void SetRadioStation();
     void Undress(char *ModelFilename);
     void UpdateStatEnteringVehicle();
     void UpdateStatLeavingVehicle();
