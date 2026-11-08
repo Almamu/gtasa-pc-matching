@@ -60,6 +60,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 566c10,src/Game/Core/World.cpp,?StopAllLawEnforcersInTheirTracks@CWorld@@SAXXZ,matching,128,90,,,,
 566c90,src/Game/Core/World.cpp,?FindUnsuspectingTargetCar@CWorld@@SAPAVCVehicle@@VCVector@@0@Z,matching,272,90,,,,
 566da0,src/Game/Core/World.cpp,?FindUnsuspectingTargetPed@CWorld@@SAPAVCPed@@VCVector@@0@Z,matching,320,90,,,,
+566ee0,src/Game/Core/World.cpp,?ProcessLineOfSightSectorList@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N55@Z,nonmatching,1536,90,83cd00,32,cc,83cd00
 5674e0,src/Game/Core/World.cpp,?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,nonmatching,320,90,,,,
 567620,src/Game/Core/World.cpp,?ProcessVerticalLine_FillGlobeColPoints@CWorld@@SA_NABVCVector@@MAAPAVCEntity@@_N22222PAVCStoredCollPoly@@@Z,matching,304,90,,,,
 568ad0,src/Game/Core/World.cpp,?GetIsLineOfSightSectorClear@CWorld@@SA_NAAVCSector@@AAVCRepeatSector@@ABVCColLine@@_N333333@Z,matching,176,90,,,,
@@ -75,6 +76,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 569850,src/Game/Core/World.cpp,?RepositionOneObject@CWorld@@SAXPAVCEntity@@@Z,matching,1488,90,,,,
 569e20,src/Game/Core/World.cpp,?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,matching,688,90,,,,
 56a0d0,src/Game/Core/World.cpp,?ClearExcitingStuffFromArea@CWorld@@SAXABVCVector@@ME@Z,matching,960,90,,,,
+56a490,src/Game/Core/World.cpp,?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,nonmatching,4432,90,,,,
+56b5e0,src/Game/Core/World.cpp,?ProcessLineOfSightSector@CWorld@@SA_NAAVCSector@@AAVCRepeatSector@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N6666666@Z,matching,432,90,,,,
 56b790,src/Game/Core/World.cpp,?TriggerExplosion@CWorld@@SAXABVCVector@@MMPAVCEntity@@1_NM@Z,matching,384,90,,,,
 56b910,src/Game/Core/World.cpp,?SetWorldOnFire@CWorld@@SAXMMMMPAVCEntity@@@Z,matching,176,90,,,,
 56b9c0,src/Game/Core/World.cpp,?RepositionCertainDynamicObjects@CWorld@@SAXXZ,matching,64,90,,,,
+56ba00,src/Game/Core/World.cpp,?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,nonmatching,5088,90,,,,

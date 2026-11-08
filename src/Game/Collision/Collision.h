@@ -34,6 +34,8 @@ public:
     static uint32 ms_iProcessLineNumCrossings;
     static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
                                 bool bShootThroughStuff);
+    static bool ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
+                                   float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff);
     static bool ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
                                     float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff,
                                     CStoredCollPoly *pStoredPoly);

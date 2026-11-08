@@ -14,6 +14,7 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColBox.h"
@@ -794,6 +795,275 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
                                                         refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
                                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, pStoredPoly);
 }
+
+
+#ifdef NONMATCHING
+// Register and stack-slot allocation only: everything up to the diagonal walk is the original's code with each local
+// one slot (4 bytes) lower, and in the diagonal walk the original keeps LoopXTile in vecEnd's argument slot and the inner
+// LoopYTile in ebx, where cl keeps LoopXTile in ebx and LoopYTile in the argument slot (0x1103 bytes against 0x1150).
+// DiCo worked out before the `if`, and LoopXTile/LoopYTile (or every local) declared once per branch or at the top,
+// didn't help. GetSector's first call stays a call to its out-of-line copy (407260) on both sides
+// Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
+// otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
+// tested. ProcessLineOfSight walks the same way.
+bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
+                                   bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                   bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+{
+    AdvanceCurrentScanCode();
+
+    int32 nStartX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+    int32 nStartY = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+    int32 nEndX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
+    int32 nEndY = CMaths::Floor(vecEnd.y / 50.0f + 60.0f);
+
+    if (nStartX == nEndX && nStartY == nEndY)
+    {
+        bool ret = GetIsLineOfSightSectorClear(
+            GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY), CColLine(vecStart, vecEnd), bCheckBuildings,
+            bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera);
+        return ret;
+    }
+    else if (nStartX == nEndX)
+    {
+        if (nStartY < nEndY)
+        {
+            for (int32 y = nStartY; y <= nEndY; y++)
+            {
+                if (!GetIsLineOfSightSectorClear(GetSector(nStartX, y), GetRepeatSector(nStartX, y),
+                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
+                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
+                                                 bIgnoreSomeObjectsForCamera))
+                    return false;
+            }
+        }
+        else
+        {
+            for (int32 y = nStartY; y >= nEndY; y--)
+            {
+                if (!GetIsLineOfSightSectorClear(GetSector(nStartX, y), GetRepeatSector(nStartX, y),
+                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
+                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
+                                                 bIgnoreSomeObjectsForCamera))
+                    return false;
+            }
+        }
+    }
+    else if (nStartY == nEndY)
+    {
+        if (nStartX < nEndX)
+        {
+            for (int32 x = nStartX; x <= nEndX; x++)
+            {
+                if (!GetIsLineOfSightSectorClear(GetSector(x, nStartY), GetRepeatSector(x, nStartY),
+                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
+                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
+                                                 bIgnoreSomeObjectsForCamera))
+                    return false;
+            }
+        }
+        else
+        {
+            for (int32 x = nStartX; x >= nEndX; x--)
+            {
+                if (!GetIsLineOfSightSectorClear(GetSector(x, nStartY), GetRepeatSector(x, nStartY),
+                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
+                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
+                                                 bIgnoreSomeObjectsForCamera))
+                    return false;
+            }
+        }
+    }
+    else
+    {
+        if (vecEnd.x > vecStart.x)
+        {
+            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+
+            int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+            int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
+            int32 CurrentYTile = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+            int32 LastYTile = CMaths::Floor(vecEnd.y / 50.0f + 60.0f);
+
+            float YWithThisX = vecStart.y + ((StartTileX + 1 - 60) * 50.0f - vecStart.x) * DiCo;
+            int32 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+            if (NextYTile > CurrentYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
+                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
+                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+
+            CurrentYTile = NextYTile;
+
+            for (int32 LoopXTile = StartTileX + 1; LoopXTile < EndTileX; LoopXTile++)
+            {
+                YWithThisX = vecStart.y + ((LoopXTile + 1 - 60) * 50.0f - vecStart.x) * DiCo;
+                NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+                if (CurrentYTile < NextYTile)
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                    {
+                        if (!GetIsLineOfSightSectorClear(
+                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                            return false;
+                    }
+                }
+                else
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                    {
+                        if (!GetIsLineOfSightSectorClear(
+                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                            return false;
+                    }
+                }
+
+                CurrentYTile = NextYTile;
+            }
+
+            if (CurrentYTile < LastYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
+                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
+                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+        }
+        else
+        {
+            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+
+            int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+            int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
+            int32 CurrentYTile = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+            int32 LastYTile = CMaths::Floor(vecEnd.y / 50.0f + 60.0f);
+
+            float YWithThisX = vecStart.y + ((StartTileX - 60) * 50.0f - vecStart.x) * DiCo;
+            int32 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+            if (NextYTile > CurrentYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
+                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
+                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+
+            CurrentYTile = NextYTile;
+
+            for (int32 LoopXTile = StartTileX - 1; LoopXTile > EndTileX; LoopXTile--)
+            {
+                YWithThisX = vecStart.y + ((LoopXTile - 60) * 50.0f - vecStart.x) * DiCo;
+                NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+                if (CurrentYTile < NextYTile)
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                    {
+                        if (!GetIsLineOfSightSectorClear(
+                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                            return false;
+                    }
+                }
+                else
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                    {
+                        if (!GetIsLineOfSightSectorClear(
+                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                            return false;
+                    }
+                }
+
+                CurrentYTile = NextYTile;
+            }
+
+            if (CurrentYTile < LastYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
+                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
+                {
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
+                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
+                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+#endif
 
 bool CWorld::GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector, const CColLine &line,
                                          bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
@@ -2787,3 +3057,492 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
         }
     }
 }
+
+#ifdef NONMATCHING
+// The same walk as GetIsLineOfSightClear's, with the same kind of difference: in the diagonal walk the original keeps
+// CurrentYTile and the loop's Y tile in memory and NextYTile in ebp, and tests the first column's loop condition again
+// after the `if` (cmp eax, ebp; jg), where cl keeps CurrentYTile in ebp and drops that test (0x136b bytes against
+// 0x13e0)
+// The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
+// nearest one, and colPoint and refEntityPtr are that hit's.
+bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
+                                CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
+{
+    AdvanceCurrentScanCode();
+
+    ms_iProcessLineNumCrossings = 0;
+    refEntityPtr = NULL;
+
+    int32 nStartX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+    int32 nStartY = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+    int32 nEndX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
+    int32 nEndY = CMaths::Floor(vecEnd.y / 50.0f + 60.0f);
+
+    float fRatio = 1.0f;
+
+    if (nStartX == nEndX && nStartY == nEndY)
+    {
+        bool ret = ProcessLineOfSightSector(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY),
+                                            CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
+                                            bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
+                                            bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+        return ret;
+    }
+    else if (nStartX == nEndX)
+    {
+        if (nStartY < nEndY)
+        {
+            for (int32 y = nStartY; y <= nEndY; y++)
+            {
+                ProcessLineOfSightSector(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd),
+                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                         bShootThroughStuff);
+            }
+        }
+        else
+        {
+            for (int32 y = nStartY; y >= nEndY; y--)
+            {
+                ProcessLineOfSightSector(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd),
+                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                         bShootThroughStuff);
+            }
+        }
+        return fRatio < 1.0f;
+    }
+    else if (nStartY == nEndY)
+    {
+        if (nStartX < nEndX)
+        {
+            for (int32 x = nStartX; x <= nEndX; x++)
+            {
+                ProcessLineOfSightSector(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd),
+                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                         bShootThroughStuff);
+            }
+        }
+        else
+        {
+            for (int32 x = nStartX; x >= nEndX; x--)
+            {
+                ProcessLineOfSightSector(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd),
+                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                         bShootThroughStuff);
+            }
+        }
+        return fRatio < 1.0f;
+    }
+    else
+    {
+        if (vecEnd.x > vecStart.x)
+        {
+            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+
+            int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+            int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
+            int32 CurrentYTile = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+            int32 LastYTile = CMaths::Floor(vecEnd.y / 50.0f + 60.0f);
+
+            float YWithThisX = vecStart.y + ((StartTileX + 1 - 60) * 50.0f - vecStart.x) * DiCo;
+            int32 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+            if (NextYTile > CurrentYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                {
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                {
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+
+            CurrentYTile = NextYTile;
+
+            for (int32 LoopXTile = StartTileX + 1; LoopXTile < EndTileX; LoopXTile++)
+            {
+                YWithThisX = vecStart.y + ((LoopXTile + 1 - 60) * 50.0f - vecStart.x) * DiCo;
+                NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+                if (CurrentYTile < NextYTile)
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                    {
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                                 bShootThroughStuff);
+                    }
+                }
+                else
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                    {
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                                 bShootThroughStuff);
+                    }
+                }
+
+                CurrentYTile = NextYTile;
+            }
+
+            if (CurrentYTile < LastYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
+                {
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
+                {
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+        }
+        else
+        {
+            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+
+            int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
+            int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
+            int32 CurrentYTile = CMaths::Floor(vecStart.y / 50.0f + 60.0f);
+            int32 LastYTile = CMaths::Floor(vecEnd.y / 50.0f + 60.0f);
+
+            float YWithThisX = vecStart.y + ((StartTileX - 60) * 50.0f - vecStart.x) * DiCo;
+            int32 NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+            if (NextYTile > CurrentYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                {
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                {
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+
+            CurrentYTile = NextYTile;
+
+            for (int32 LoopXTile = StartTileX - 1; LoopXTile > EndTileX; LoopXTile--)
+            {
+                YWithThisX = vecStart.y + ((LoopXTile - 60) * 50.0f - vecStart.x) * DiCo;
+                NextYTile = CMaths::Floor(YWithThisX / 50.0f + 60.0f);
+
+                if (CurrentYTile < NextYTile)
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
+                    {
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                                 bShootThroughStuff);
+                    }
+                }
+                else
+                {
+                    for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
+                    {
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
+                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
+                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                                 bShootThroughStuff);
+                    }
+                }
+
+                CurrentYTile = NextYTile;
+            }
+
+            if (CurrentYTile < LastYTile)
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
+                {
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+            else
+            {
+                for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
+                {
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
+                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
+                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                }
+            }
+        }
+    }
+
+    return fRatio < 1.0f;
+}
+
+#endif
+
+bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, const CColLine &line,
+                                      CColPoint &colPoint, float &fCollisionRatio, CEntity *&refEntityPtr,
+                                      bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                      bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera,
+                                      bool bShootThroughStuff)
+{
+    float fRatio = fCollisionRatio;
+
+    // The line test options only apply to some lists: the weapon spread to all but the buildings, dead peds and bikers
+    // to the ped list. They're back as they were at the end.
+    bool bDeadPeds = bIncludeDeadPeds;
+    bool bBikers = bIncludeBikers;
+    float fSpread = fWeaponSpreadRate;
+    bIncludeDeadPeds = false;
+    bIncludeBikers = false;
+
+    fWeaponSpreadRate = 0.0f;
+
+    if (bCheckBuildings)
+    {
+        ProcessLineOfSightSectorList(sector.GetOverlapBuildingPtrList(), line, colPoint, fRatio, refEntityPtr,
+                                     bSeeThroughStuff, false, bShootThroughStuff);
+    }
+
+    if (fSpread > 0.0f)
+        fWeaponSpreadRate = fSpread;
+
+    if (bCheckVehicles)
+    {
+        ProcessLineOfSightSectorList(rsector.GetOverlapVehiclePtrList(), line, colPoint, fRatio, refEntityPtr,
+                                     bSeeThroughStuff, false, bShootThroughStuff);
+    }
+
+    if (bCheckPeds)
+    {
+        if (bDeadPeds)
+            bIncludeDeadPeds = true;
+        if (bBikers)
+            bIncludeBikers = true;
+        ProcessLineOfSightSectorList(rsector.GetOverlapPedPtrList(), line, colPoint, fRatio, refEntityPtr,
+                                     bSeeThroughStuff, false, bShootThroughStuff);
+        bIncludeDeadPeds = false;
+        bIncludeBikers = false;
+    }
+
+    if (bCheckObjects)
+    {
+        ProcessLineOfSightSectorList(rsector.GetOverlapObjectPtrList(), line, colPoint, fRatio, refEntityPtr,
+                                     bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+    }
+
+    if (bCheckDummies)
+    {
+        ProcessLineOfSightSectorList(sector.GetOverlapDummyPtrList(), line, colPoint, fRatio, refEntityPtr,
+                                     bSeeThroughStuff, false, bShootThroughStuff);
+    }
+
+    bIncludeDeadPeds = bDeadPeds;
+    bIncludeBikers = bBikers;
+
+    if (fRatio < fCollisionRatio)
+    {
+        fCollisionRatio = fRatio;
+        return true;
+    }
+    return false;
+}
+
+#ifdef NONMATCHING
+// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list. One instruction from matching: in the
+// tyre test's fDotProdHit the original keeps a dead copy of the hit vector's x on the FPU stack (fld st(0), fmul
+// [right.x], faddp st(2), fstp st(0)) where cl multiplies it in place (fmul [right.x], faddp st(1)). The cracked exe
+// has the same bytes there. A named CVector for either operand, swapped operands, GetRight() of the placeable and a
+// written-out sum all change more
+bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
+                                          float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
+{
+    float fRatio = fCollisionRatio;
+    bool8 bProcessDeadPeds = false;
+    bool8 bProcessBikers = false;
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    CColPoint TempColPoint;
+    bool bDoingCarTyres = false;
+    CColModel TempCol;
+    CCollisionData TempColData;
+    CColSphere TempColSpheres[6];
+
+    // A list holds one kind of entity, so its head tells which. Tyres are a col model of their own, of six spheres that
+    // SetUpWheelColModel fills in for each vehicle.
+    if (bIncludeCarTyres && pNode && ((CEntity *)pNode->GetPtr())->GetIsTypeVehicle())
+    {
+        bDoingCarTyres = true;
+        TempCol.m_pColData = &TempColData;
+        TempColData.m_pSphereArray = TempColSpheres;
+        TempColData.m_nNoOfSpheres = 6;
+        TempColData.m_nNoOfLines = 0;
+        TempColData.m_nNoOfBoxes = 0;
+        TempColData.m_nNoOfTriangles = 0;
+    }
+
+    if (pNode && bIncludeDeadPeds && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
+        bProcessDeadPeds = true;
+    if (pNode && bIncludeBikers && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
+        bProcessBikers = true;
+
+    while (pNode)
+    {
+        CEntity *pEntity8 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity8->GetScanCode() != GetCurrentScanCode() && pEntity8 != pIgnoreEntity &&
+            (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers))
+        {
+            if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity8)))
+            {
+                CColModel *pColModel = NULL;
+                float fStoredRatio;
+
+                pEntity8->SetScanCode(GetCurrentScanCode());
+                fStoredRatio = fRatio;
+
+                // A ped is tested against its animated spheres; the options reach peds with their collision off
+                if (pEntity8->GetIsTypePed())
+                {
+                    if (pEntity8->GetUsesCollision() || ((CPed *)pEntity8)->m_pAttachToEntity ||
+                        (bProcessDeadPeds && !((CPed *)pEntity8)->IsAlive()) ||
+                        (bProcessBikers && ((CPed *)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
+                        pColModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))
+                                        ->AnimatePedColModelSkinned((RpClump *)pEntity8->m_pRwObject);
+                }
+                else if (pEntity8->GetUsesCollision())
+                    pColModel = &pEntity8->GetColModel();
+
+                CCollisionData *pColData;
+                if (pColModel && (pColData = pColModel->GetCollisionData()) != NULL)
+                {
+                    float fConeRadius = 0.0f;
+                    // Weapon spread makes the shot a cone: the model grows by the cone's radius at the
+                    // entity's distance while the line is tested, and shrinks back after
+                    if (fWeaponSpreadRate > 0.0f)
+                    {
+                        fConeRadius = fWeaponSpreadRate * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
+                        pColModel->m_boxBound.m_vecMin.x -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.y -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.z -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.x += fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.y += fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.z += fConeRadius;
+                        pColModel->m_sphereBound.m_fRadius += fConeRadius;
+                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+                            pColData->m_pSphereArray[i].m_fRadius += fConeRadius;
+                    }
+
+                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio,
+                                                       bSeeThroughStuff, bShootThroughStuff))
+                    {
+                        refEntityPtr = pEntity8;
+                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
+                    }
+
+                    if (fConeRadius > 0.0f)
+                    {
+                        pColModel->m_boxBound.m_vecMin.x += fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.y += fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.z += fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.x -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.y -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.z -= fConeRadius;
+                        pColModel->m_sphereBound.m_fRadius -= fConeRadius;
+                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+                            pColData->m_pSphereArray[i].m_fRadius -= fConeRadius;
+                    }
+                }
+
+                if (bDoingCarTyres && ((CVehicle *)pEntity8)->SetUpWheelColModel(&TempCol))
+                {
+                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), TempCol, TempColPoint, fStoredRatio,
+                                                       false, bShootThroughStuff))
+                    {
+                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
+
+                        if (fStoredRatio < fRatio)
+                        {
+                            fRatio = fStoredRatio;
+                            colPoint = TempColPoint;
+                            refEntityPtr = pEntity8;
+                        }
+                        else
+                        {
+                            // A tyre behind what the shot hit still counts if it's on the side the shot comes
+                            // from, and the shot comes in at least 30 degrees off the car's length
+                            float fDotProdShot =
+                                DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
+                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
+                                                           pEntity8->GetMatrix().GetRight());
+                            if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
+                                (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
+                            {
+                                if (CMaths::Abs(fDotProdShot) / (line.m_vecEnd - line.m_vecStart).Magnitude() > 0.5f)
+                                {
+                                    fRatio = fStoredRatio;
+                                    colPoint = TempColPoint;
+                                    refEntityPtr = pEntity8;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    TempCol.m_pColData = NULL;
+
+    if (fRatio < fCollisionRatio)
+    {
+        fCollisionRatio = fRatio;
+        return true;
+    }
+
+    return false;
+}
+#endif
