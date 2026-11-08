@@ -106,6 +106,8 @@ public:
     void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
     void GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity *&pEntity) const;
     static CPed *GetNearestPedNotUsingAttractor(const C2dEffect &effect);
+    static const int ms_iScanPeriod;
+    static const int ms_iScanLatency;
 };
 
 class CBuildingPotentialCollisionScanner
@@ -141,6 +143,9 @@ public:
     void SetTimer(int32 msTime);
     bool IsScanPermitted(const CPed &ped) const;
     static bool CanJoinLARiot(const CPed &ped, const CPed &otherPed);
+    static int ms_iAcquaintanceScanPeriod;
+    static int ms_iAcquaintanceLatencyPeriodDefinite;
+    static int ms_iAcquaintanceLatencyPeriodMaybe;
 };
 
 class CSexyPedScanner
@@ -167,6 +172,11 @@ private:
     CTaskTimer m_timer;
 public:
     void ScanForVehiclePotentialCollisionEvents(const CPed &ped, CEntity **ppNearbyVehicles, const int iMaxNumVehicles);
+    void ResetTimer()
+    {
+        if (m_timer.IsSet())
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
+    }
 };
 
 class CNearbyFireScanner
@@ -266,6 +276,7 @@ public:
     CEventScanner();
     ~CEventScanner();
     void Clear();
+    void ScanForEventsNow(const CPed &ped, const int iScanType);
 };
 
 class CPedStuckChecker
@@ -361,6 +372,7 @@ public:
     void InvalidateNonVisibleEvents();
     void Add(CInterestingEvents::EType eType, CEntity *pEntity);
     bool IsActive() { return m_bIsActive; }
+    static const uint32 ms_iScanFrequency;
 };
 
 extern CInterestingEvents g_InterestingEvents;
@@ -531,4 +543,12 @@ public:
     static void operator delete(void *pVoid);
     static void operator delete(void *pVoid, int32 index);
     friend class CDecisionMakerTypes;
+    bool IsInSeeingRange(CEntity *entity) const;
+    float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
+    static const uint32 ms_iNumCollisionFramesTolerance;
+    static const float ms_iStaticCountColPosToleranceSqr;
+private:
+    void ProcessStaticCounter();
+public:
+    static void SortAndStaggerAllPedsEventScannerTimers();
 };

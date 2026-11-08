@@ -104,6 +104,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 604490,src/Game/Peds/PedIntelligence.cpp,?FlushDecisionMakerEventResponse@CDecisionMakerTypes@@QAEXHH@Z,matching,48,90,,,,
 6044c0,src/Game/Peds/PedIntelligence.cpp,?AddEventResponse@CDecisionMakerTypes@@QAEXHHHPAMPAH@Z,matching,64,90,,,,
 605300,src/Game/Peds/PedIntelligence.cpp,??0CEventScanner@@QAE@XZ,matching,208,90,,,,
+6053d0,src/Game/Peds/PedIntelligence.cpp,?ScanForEventsNow@CEventScanner@@QAEXABVCPed@@H@Z,matching,80,90,,,,
+605420,src/Game/Peds/PedIntelligence.cpp,?IsInSeeingRange@CPedIntelligence@@QBE_NPAVCEntity@@@Z,matching,304,90,,,,
+605550,src/Game/Peds/PedIntelligence.cpp,?CanSeeEntityWithLights@CPedIntelligence@@QBEMPBVCEntity@@_N@Z,matching,256,90,,,,
+605650,src/Game/Peds/PedIntelligence.cpp,?ProcessStaticCounter@CPedIntelligence@@AAEXXZ,matching,416,90,,,,
+6057f0,src/Game/Peds/PedIntelligence.cpp,?SortAndStaggerAllPedsEventScannerTimers@CPedIntelligence@@SAXXZ,matching,576,90,,,,
+605a30,src/Game/Peds/PedIntelligence.cpp,?ScanForNearbyEntities@CInterestingEvents@@QAEXXZ,nonmatching,1136,90,,,,
 605ea0,src/Game/Peds/PedIntelligence.cpp,?New@?$CPool@VCPedIntelligence@@V1@@@QAEPAVCPedIntelligence@@H@Z,matching,32,90,,,,
 605ec0,src/Game/Peds/PedIntelligence.cpp,?New@?$CPool@VCPedIntelligence@@V1@@@QAEPAVCPedIntelligence@@XZ,matching,112,90,,,,
 605f30,src/Game/Peds/PedIntelligence.cpp,?Delete@?$CPool@VCPedIntelligence@@V1@@@QAEXPAVCPedIntelligence@@@Z,matching,64,90,,,,
@@ -111,7 +117,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 605fb0,src/Game/Peds/PedIntelligence.cpp,??1CVehicleScanner@@QAE@XZ,matching,16,90,,,,
 605fc0,src/Game/Peds/PedIntelligence.cpp,??0CPedScanner@@QAE@XZ,matching,64,90,,,,
 606000,src/Game/Peds/PedIntelligence.cpp,??1CPedScanner@@QAE@XZ,matching,16,90,,,,
+606010,src/Game/Peds/PedIntelligence.cpp,??0CObjectScanner@@QAE@XZ,matching,64,90,,,,
+606050,src/Game/Peds/PedIntelligence.cpp,??1CObjectScanner@@QAE@XZ,matching,16,90,,,,
 606060,src/Game/Peds/PedIntelligence.cpp,?MakeDecision@CDecisionMaker@@ABEXHH_NHHHHAAF1@Z,matching,64,90,,,,
+6060a0,src/Game/Peds/PedIntelligence.cpp,?ScanForAttractorsInRange@CAttractorScanner@@QAEXABVCPed@@@Z,nonmatching,1248,90,83e9b0,32,cc,83e9b0
+606580,src/Game/Peds/PedIntelligence.cpp,?ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV2@@Z,matching,784,90,83e9d0,32,cc,83e9d0
+606890,src/Game/Peds/PedIntelligence.cpp,?ScanForObjectPotentialCollisionEvents@CObjectPotentialCollisionScanner@@QAEXABVCPed@@@Z,matching,784,90,83e9f0,32,cc,83e9f0
 606e70,src/Game/Peds/PedIntelligence.cpp,?MakeDecision@CDecisionMakerTypes@@QBEXABVCPed@@HH_NHHHH1AAF2@Z,matching,272,90,,,,
 606f80,src/Game/Peds/PedIntelligence.cpp,?MakeDecision@CDecisionMakerTypes@@QBEHABVCPedGroup@@HH_NHHHH@Z,matching,208,90,,,,
 607050,src/Game/Peds/PedIntelligence.cpp,?AddDecisionMaker@CDecisionMakerTypes@@QAEHABVCDecisionMaker@@EE@Z,matching,160,90,,,,
