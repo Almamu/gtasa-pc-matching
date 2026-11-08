@@ -628,8 +628,8 @@ extern _ZNK16CTaskSimpleTired11GetTaskTypeEv:near
 extern CTaskSimpleTired__m18:near
 extern CTaskSimpleTired__m1C:near
 extern CTaskSimpleTired__scalar_dtor:near
-extern CTaskSimpleTriggerLookAt__clone:near
-extern CTaskSimpleTriggerLookAt__getId:near
+extern _ZNK24CTaskSimpleTriggerLookAt5CloneEv:near
+extern _ZNK24CTaskSimpleTriggerLookAt11GetTaskTypeEv:near
 extern CTaskSimpleTriggerLookAt__m18:near
 extern CTaskSimpleTriggerLookAt__m1C:near
 extern CTaskSimpleTriggerLookAt__scalar_dtor:near
@@ -8275,10 +8275,10 @@ dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 dd offset CTask_86E3A4__m24
 __vt__CTaskSimpleTriggerLookAt:
 dd offset CTaskSimpleTriggerLookAt__scalar_dtor
-dd offset CTaskSimpleTriggerLookAt__clone
+dd offset _ZNK24CTaskSimpleTriggerLookAt5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleTriggerLookAt__getId
+dd offset _ZNK24CTaskSimpleTriggerLookAt11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleTriggerLookAt__m18
 dd offset CTaskSimpleTriggerLookAt__m1C
