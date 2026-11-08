@@ -1,4 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+6946a0,src/Game/Task/TaskSeekEntity.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorXYOffset@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,nonmatching,80,90,,,,
+6946f0,src/Game/Task/TaskSeekEntity.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorRadiusAngleOffset@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,nonmatching,240,90,,,,
+6947e0,src/Game/Task/TaskSeekEntity.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorDriving@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,48,90,,,,
+694810,src/Game/Task/TaskSeekEntity.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorEntitySurface@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,32,90,,,,
+694830,src/Game/Task/TaskSeekEntity.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorFixedPos@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,32,90,,,,
+694850,src/Game/Task/TaskSeekEntity.cpp,??0CFollowLeaderOffSets@@AAE@XZ,matching,336,90,,,,
 6949a0,src/Game/Task/TaskSeekEntity.cpp,??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCPed@@ABVCVector@@M@Z,matching,144,90,847510,32,cc,847510
 694a30,src/Game/Task/TaskSeekEntity.cpp,?GetTaskType@CTaskComplexFollowLeaderInFormation@@UBEHXZ,matching,16,90,,,,
 694a40,src/Game/Task/TaskSeekEntity.cpp,??1CTaskComplexFollowLeaderInFormation@@UAE@XZ,matching,96,90,847530,32,cc,847530
@@ -24,6 +30,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6957b0,src/Game/Task/TaskSeekEntity.cpp,?Clone@CTaskComplexFollowLeaderAnyMeans@@UBEPAVCTask@@XZ,matching,112,90,847670,32,cc,847670
 695820,src/Game/Task/TaskSeekEntity.cpp,?Clone@CTaskComplexSeekEntityAiming@@UBEPAVCTask@@XZ,matching,112,90,847690,32,cc,847690
 695890,src/Game/Task/TaskSeekEntity.cpp,?Clone@CTaskComplexFollowPedFootsteps@@UBEPAVCTask@@XZ,matching,96,90,8476b0,32,cc,8476b0
+6958f0,src/Game/Task/TaskSeekEntity.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorVehicleId@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,560,90,,,,
 695b20,src/Game/Task/TaskSeekEntity.cpp,??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCPed@@HHM@Z,matching,160,90,8476d0,32,cc,8476d0
 695bc0,src/Game/Task/TaskSeekEntity.cpp,??_GCTaskComplexFollowLeaderInFormation@@UAEPAXI@Z,matching,32,90,,,,
 695be0,src/Game/Task/TaskSeekEntity.cpp,??_GCTaskComplexFollowLeaderAnyMeans@@UAEPAXI@Z,matching,32,90,,,,

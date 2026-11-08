@@ -272,16 +272,19 @@ CTask *CTaskComplexFleeEntity::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_FLEE_POINT);
 }
 
-#ifdef NONMATCHING
-// the original pushes edi only after IsOutOfTime, and ours at the first test, which moves every [esp + N] until then
+// the original saves edi only once past the first two tests, which needs the early return (Android has an else if),
+// and it subtracts x, y, z in that order, which FromSubtract gives and Android's operator- doesn't
 CTask *CTaskComplexFleeEntity::ControlSubTask(CPed *pPed)
 {
     if (m_pFleeEntity == NULL)
+    {
         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FLEE_POINT && m_timer.IsOutOfTime())
+        return m_pSubTask;
+    }
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FLEE_POINT && m_timer.IsOutOfTime())
     {
         CVector vDiff;
-        vDiff = m_vFleePos - m_pFleeEntity->GetPosition();
+        vDiff.FromSubtract(m_vFleePos, m_pFleeEntity->GetPosition());
         if (vDiff.MagnitudeSqr() > m_fEntityPosChangeThreshold * m_fEntityPosChangeThreshold)
         {
             m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iEntityPosCheckPeriod);
@@ -294,7 +297,6 @@ CTask *CTaskComplexFleeEntity::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-#endif
 
 const float CTaskComplexSmartFleePoint::ms_fSafeDistance = 60.0f;
 const int CTaskComplexSmartFleePoint::ms_iFleeTime = 1000000;
@@ -404,7 +406,12 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
-// the original saves ebx and ebp inside the wander block and ours at the top, and ours is 0x1b bytes longer
+// 76 bytes differ. The original tests m_timer.IsSet() and then calls IsOutOfTime out of line (420e30), which the
+// IsSet() && gives (Android has IsOutOfTime alone, inlined). Left: it keeps pReturnTask in edi and pPed in ebx, loaded
+// and pushed only inside the wander block (the other branch loads pPed into edi again), where ours keeps them in ebx and
+// edi for the whole function; and it squares the first vDiff z, y, x where ours gives z, x, y. Tried: an early return or
+// an inverted if for the other branch, a copy of pPed, the vDiff as an assignment, FromSubtract, a squared-distance
+// local, DotProduct and moving pTaskWander up
 CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
@@ -420,18 +427,19 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
             if (m_timer.IsSet())
                 m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iFleeTime);
             const UINT8 iNewFleeDir = ComputeFleeDir(pPed);
-            if (iNewFleeDir != m_iFleeDir)
+            if (m_iFleeDir != iNewFleeDir)
             {
                 m_iFleeDir = iNewFleeDir;
                 pTaskWander->SetDir(iNewFleeDir);
             }
             pReturnTask = m_pSubTask;
         }
-        else if (m_timer.IsOutOfTime())
+        else if (m_timer.IsSet() && m_timer.IsOutOfTime())
             pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         else
         {
-            CVector vDiff = m_vFleePos - pPed->GetPosition();
+            CVector vDiff;
+            vDiff.FromSubtract(m_vFleePos, pPed->GetPosition());
             if (vDiff.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
             {
                 vDiff = m_vStartPos - pPed->GetPosition();
@@ -545,8 +553,7 @@ CTask *CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-#ifdef NONMATCHING
-// only the tail differs: the original has mov ecx, edi before push 38Eh, and ours after it
+// two CreateSubTask calls, which cl merges: written once, the shared call sets ecx after the push, not before
 CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pFleeEntity == NULL)
@@ -558,31 +565,35 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
             g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, 5, NULL, true, 0.25f, 500, 3, false);
         else
             g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
     }
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
 }
-#endif
 
-#ifdef NONMATCHING
-// the original pushes edi only after IsOutOfTime, and ours at the first test, which moves every [esp + N] until then
+// the original saves edi only once past the first two tests, which needs the early return (Android has an else if),
+// and it subtracts x, y, z in that order, which FromSubtract gives and Android's operator- doesn't
 CTask *CTaskComplexSmartFleeEntity::ControlSubTask(CPed *pPed)
 {
     if (m_pFleeEntity == NULL)
+    {
         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT)
+        return m_pSubTask;
+    }
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT)
     {
         CTaskComplexSmartFleePoint *pTaskComplexSmartFleePoint = (CTaskComplexSmartFleePoint *)m_pSubTask;
         pTaskComplexSmartFleePoint->SetMoveState(m_iMoveState);
         if (m_timer.IsOutOfTime())
         {
             CVector vDiff;
-        vDiff = m_vFleePos - m_pFleeEntity->GetPosition();
+            vDiff.FromSubtract(m_vFleePos, m_pFleeEntity->GetPosition());
             if (vDiff.MagnitudeSqr() > m_fEntityPosChangeThreshold * m_fEntityPosChangeThreshold)
             {
                 m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iEntityPosCheckPeriod);
                 m_vFleePos = m_pFleeEntity->GetPosition();
                 pTaskComplexSmartFleePoint->SetFleePosition(m_vFleePos, m_fSafeDistance, m_bScream);
-                if (m_iMoveState >= PEDMOVE_JOG)
+                // the original compares with 4 (Android: >= PEDMOVE_JOG)
+                if (m_iMoveState > PEDMOVE_WALK)
                 {
                     CEventSeenPanickedPed event(pPed);
                     GetEventGlobalGroup()->Add(event, false);
@@ -592,7 +603,6 @@ CTask *CTaskComplexSmartFleeEntity::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-#endif
 
 const int CTaskComplexFleeShooting::ms_iShootTime = 4000;
 const int CTaskComplexFleeShooting::ms_iShootRecoverTime = 4000;
@@ -639,8 +649,6 @@ CTask *CTaskComplexFleeShooting::CreateFirstSubTask(CPed *pPed)
     return CTaskComplexSmartFleeEntity::CreateFirstSubTask(pPed);
 }
 
-#ifdef NONMATCHING
-// the original reads the weapon type into edi before GetWeaponSkill, and ours keeps its address, and is two bytes longer
 CTask *CTaskComplexFleeShooting::ControlSubTask(CPed *pPed)
 {
     CTask *p = pPed->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(TASK_SECONDARY_ATTACK);
@@ -650,7 +658,7 @@ CTask *CTaskComplexFleeShooting::ControlSubTask(CPed *pPed)
         if (m_gunTimer.IsOutOfTime())
         {
             CWeaponInfo *pWeaponInfo =
-                CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->m_eWeaponType, pPed->GetWeaponSkill());
+                CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
             if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
             {
                 m_gunTimer.Set(CTimer::GetTimeInMilliseconds(), m_iShootTime);
@@ -680,7 +688,6 @@ CTask *CTaskComplexFleeShooting::ControlSubTask(CPed *pPed)
     }
     return CTaskComplexSmartFleeEntity::ControlSubTask(pPed);
 }
-#endif
 
 const int CTaskComplexFleeAnyMeans::ms_iShootTime = 4000;
 const int CTaskComplexFleeAnyMeans::ms_iShootRecoverTime = 4000;
@@ -792,8 +799,9 @@ CTask *CTaskComplexFleeAnyMeans::CreateFirstSubTask(CPed *pPed)
     }
 }
 
-#ifdef NONMATCHING
-// the original keeps this in ebp, and ours in ebx, which shifts registers through the function
+// the original's unwind states for the two events are 5 and 6: states 0 to 4 are the five news of a CreateSubTask
+// inlined at the first return and folded to NULL, as TASK_FINISHED gives. It stores GO_TO_POINT_SHOOTING ahead of the
+// driver's event, and tests both bool results without == true
 CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
 {
     int newTaskType = CTaskTypes::TASK_NONE;
@@ -801,7 +809,7 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
     if (m_pFleeEntity == NULL)
     {
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL))
-            return NULL;
+            return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
     }
     else
     {
@@ -816,7 +824,7 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
                 vDiff.FromSubtract(pVehicle->GetPosition(), pPed->GetPosition());
                 vDiff.Normalise();
                 if (DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
-                    CCarEnterExit::IsVehicleStealable(*pVehicle, *pPed) == true)
+                    CCarEnterExit::IsVehicleStealable(*pVehicle, *pPed))
                 {
                     if (m_pStealVehicle)
                         m_pStealVehicle->CleanUpOldReference((CEntity **)&m_pStealVehicle);
@@ -824,6 +832,7 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
                     pVehicle->RegisterReference((CEntity **)&m_pStealVehicle);
                     if (m_bAttackWhileFleeing)
                     {
+                        newTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING;
                         if (m_pStealVehicle->pDriver && !m_pStealVehicle->pDriver->IsPlayer())
                         {
                             CEventVehicleDamageWeapon event(m_pStealVehicle, pPed, WEAPONTYPE_PISTOL);
@@ -839,7 +848,6 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
                                 m_pStealVehicle->pPassengers[i]->GetPedIntelligence()->AddEvent(event, false);
                             }
                         }
-                        newTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING;
                     }
                     else if (pVehicle->CanPedStepOutCar(false))
                     {
@@ -850,9 +858,8 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
         }
 
         if (newTaskType != CTaskTypes::TASK_NONE &&
-            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL) == true)
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL))
             return CreateSubTask(newTaskType, pPed);
     }
     return m_pSubTask;
 }
-#endif
