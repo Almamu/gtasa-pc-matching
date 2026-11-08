@@ -156,6 +156,7 @@ public:
     static int16 ms_upgradeWheels[4][15];
     static uint8 ms_currentCol[4];
     static RwTexture *ms_pRemapTexture;
+    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     static bool ms_lightsOn[4];

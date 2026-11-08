@@ -635,3 +635,90 @@ bool IsObjectPointerValid_NotInWorld(CObject *pObject)
 {
     return CPools::GetObjectPool().IsValidPtr(pObject);
 }
+
+void CObject::Render()
+{
+    if (m_nObjectFlags.bDoPreRenderButDontRender)
+        return;
+
+    if (m_nParentModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && m_nObjectFlags.bParentIsACar)
+    {
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nParentModelIndex);
+        pModelInfo->SetRemapTexture(m_pRemapTexture);
+        pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
+    }
+
+    CEntity::Render();
+}
+
+void CObject::DoBurnEffect()
+{
+    CVector bbMin = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin();
+    CVector bbMax = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax();
+
+    float volume = (bbMax.x - bbMin.x) * (bbMax.y - bbMin.y) * (bbMax.z - bbMin.z);
+
+    int32 numParticles = m_burnMult * volume / 20.0f;
+
+    for (int32 i = 0; i < numParticles; i++)
+    {
+        CVector randPos;
+        randPos.x = CGeneral::GetRandomNumberInRange(bbMin.x, bbMax.x);
+        randPos.y = CGeneral::GetRandomNumberInRange(bbMin.y, bbMax.y);
+        randPos.z = CGeneral::GetRandomNumberInRange(bbMin.z, bbMax.z);
+
+        randPos = GetMatrix() * randPos;
+
+        FxPrtMult_c fxMults;
+        fxMults = FxPrtMult_c(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f);
+
+        CVector vel(0.0f, 0.0f, 0.02f);
+
+        g_fx.m_fxSysSmoke2->AddParticle(&randPos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+    }
+}
+
+void CObject::PreRender()
+{
+    if (m_nObjectFlags.bCalculateLighting)
+        GetLightingFromCollisionBelow();
+
+    if (m_burnTimer > CTimer::GetTimeInMilliseconds())
+        DoBurnEffect();
+
+    if (m_pAttachToEntity == NULL)
+        m_lightingFromCollision = CColTriangle::CalculateLighting(m_storedCollisionLighting, 0.5f);
+
+    if (GetRwObject() && RwObjectGetType(GetRwObject()) == rpCLUMP && m_nObjectFlags.bFadeOut)
+    {
+        int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
+        alpha -= 16;
+        if (alpha < 0)
+            alpha = 0;
+
+        CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
+    }
+
+    CEntity::PreRender();
+
+    if (m_fScale != 1.0f || m_nObjectFlags.bScaled)
+    {
+        RwV3d scale;
+        scale.x = m_fScale;
+        scale.y = m_fScale;
+        scale.z = m_fScale;
+        RwFrame *pFrame = RwFrameGetParent(m_pRwObject);
+        RwMatrix *pRwMatrix = RwFrameGetMatrix(pFrame);
+        UpdateRwMatrix();
+        RwMatrixScale(pRwMatrix, &scale, rwCOMBINEPRECONCAT);
+        RwFrameUpdateObjects(pFrame);
+        // Android clears bScaled here. PC sets it, then converts the bit to float and clears it again if that is 1.0f
+        // (fild of the bit, fcomp fOne)
+        m_nObjectFlags.bScaled = true;
+        if (m_nObjectFlags.bScaled == 1.0f)
+            m_nObjectFlags.bScaled = false;
+    }
+
+    if (m_pRwObject && RwObjectGetType(GetRwObject()) == rpCLUMP)
+        UpdateRpHAnim();
+}
