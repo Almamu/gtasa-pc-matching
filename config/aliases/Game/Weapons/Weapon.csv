@@ -25,6 +25,8 @@ name,label
 ?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,_ZN7CWeapon14FireProjectileEP7CEntityP7CVectorS1_S3_f
 ?FireSniper@CWeapon@@QAE_NPAVCPed@@PAVCEntity@@PAVCVector@@@Z,_ZN7CWeapon10FireSniperEP4CPedP7CEntityP7CVector
 ?GetCrouchReloadAnim@CWeaponInfo@@QAE?AW4AnimationId@@XZ,sub_685700
+?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
+?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetPlaneGunsAutoAimAngle@CVehicle@@QAEMXZ,sub_6d3e00
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetReloadSampleTimeA@CWeaponInfo@@QAEG_N@Z,sub_73a280
@@ -54,6 +56,7 @@ name,label
 ?bIncludeCarTyres@CWorld@@2EA,_ZN6CWorld16bIncludeCarTyresE
 ?bIncludeDeadPeds@CWorld@@2EA,_ZN6CWorld16bIncludeDeadPedsE
 ?fWeaponSpreadRate@CWorld@@2MA,_ZN6CWorld17fWeaponSpreadRateE
+?gCrossHair@@3PAVCWeaponEffects@@A,gCrossHair
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan

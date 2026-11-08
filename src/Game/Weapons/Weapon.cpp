@@ -2,6 +2,8 @@
 #include "Weapon.h"
 #include "BulletInfo.h"
 #include "ShotInfo.h"
+#include "ProjectileInfo.h"
+#include "WeaponEffects.h"
 #include "WeaponInfo.h"
 #include "explosion.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -59,14 +61,6 @@ inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
-
-class CProjectileInfo
-{
-public:
-    static void Initialise();
-    static void Shutdown();
-    static void Update();
-};
 
 bool CWeapon::ms_bPhotographHasBeenTaken;
 bool CWeapon::ms_bTakePhoto;
@@ -426,6 +420,181 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
     }
     else
         StopWeaponEffect();
+}
+
+bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
+                             float fThrowForce)
+{
+    CVector vecStart;
+    CVector vecEnd;
+    eWeaponType FireWeaponType;
+
+    FireWeaponType = m_eWeaponType;
+
+    if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER || m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+    {
+        vecStart = *pPosn;
+
+        if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+        {
+            FireWeaponType = WEAPONTYPE_ROCKET_HS;
+        }
+        else
+        {
+            FireWeaponType = WEAPONTYPE_ROCKET;
+        }
+
+        if (pEntity->GetIsTypePed() && ((CPed *)pEntity)->IsPlayer())
+        {
+            if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
+                return false;
+
+            *pPosn += TheCamera.Cams[TheCamera.ActiveCam].Front;
+        }
+        else
+            *pPosn += pEntity->GetMatrix().GetForward();
+
+        if (pEntity->GetIsTypePed())
+        {
+            if (((CPed *)pEntity)->IsPlayer())
+            {
+                CPlayerPedData *pPlayerPedData = ((CPed *)pEntity)->GetPlayerData();
+
+                if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS && CWeaponEffects::IsLockedOn(0) &&
+                    pPlayerPedData->m_FireHSMissilePressedTime)
+                {
+                    CEntity *pTargetEntity =
+                        PickTargetForHeatSeekingMissile(pEntity->GetPosition(), pEntity->GetMatrix().GetForward(), 1.2f,
+                                                        pEntity, false, pPlayerPedData->m_LastHSMissileTarget);
+
+                    uint32 delta_ms = CTimer::GetTimeInMilliseconds() - pPlayerPedData->m_FireHSMissilePressedTime;
+                    if (pTargetEntity && pTargetEntity == pPlayerPedData->m_LastHSMissileTarget && delta_ms > 1500)
+                    {
+                        gCrossHair[0].m_red = 255;
+                        gCrossHair[0].m_green = 0;
+                        gCrossHair[0].m_blue = 0;
+                        gCrossHair[0].m_bLockedOn = true;
+                        gCrossHair[0].clearTargetTimer = 0;
+
+                        pTargetEnt = pTargetEntity;
+                    }
+                    else
+                    {
+                        FireWeaponType = WEAPONTYPE_ROCKET;
+                        pTargetEnt = NULL;
+                    }
+                }
+                else
+                {
+                    FireWeaponType = WEAPONTYPE_ROCKET;
+                    pTargetEnt = NULL;
+                }
+            }
+            else if (pTargetEnt || pTargetPosn)
+            {
+                CVector vecDirn;
+                if (pTargetEnt)
+                    vecDirn = pTargetEnt->GetPosition() - vecStart;
+                else
+                    vecDirn = *pTargetPosn - vecStart;
+
+                vecDirn.Normalise();
+                vecDirn *= 8.0f;
+                vecDirn += vecStart;
+
+                CWorld::pIgnoreEntity = pEntity;
+                if (!CWorld::GetIsLineOfSightClear(vecStart, vecDirn, true, false, false, false, false, false, false))
+                {
+                    CWorld::pIgnoreEntity = NULL;
+                    return false;
+                }
+                CWorld::pIgnoreEntity = NULL;
+            }
+        }
+
+        vecEnd = *pPosn;
+    }
+    else
+    {
+        float fIniForwardPos = DotProduct(*pPosn - pEntity->GetPosition(), pEntity->GetMatrix().GetForward());
+        if (fIniForwardPos < 0.3f)
+            *pPosn += (0.3f - fIniForwardPos) * pEntity->GetMatrix().GetForward();
+
+        vecEnd = *pPosn;
+
+        if (pPosn->z - pEntity->GetPosition().z > 0.0f)
+            vecEnd += 0.6f * pEntity->GetMatrix().GetForward();
+
+        vecStart = *pPosn - pEntity->GetPosition();
+        float fDotForward = DotProduct(vecStart, pEntity->GetMatrix().GetForward());
+        vecStart = *pPosn - fDotForward * pEntity->GetMatrix().GetForward();
+    }
+
+    CWorld::pIgnoreEntity = pEntity;
+
+    if (!CWorld::GetIsLineOfSightClear(vecStart, vecEnd, true, true, false, true, false, false, false))
+    {
+        if (FireWeaponType != WEAPONTYPE_GRENADE && FireWeaponType != WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+            CProjectileInfo::RemoveNotAdd(pEntity, FireWeaponType, *pPosn);
+        else if (pEntity->GetIsTypePed())
+        {
+            vecStart = pEntity->GetPosition() - pEntity->GetMatrix().GetForward();
+            vecStart.z -= 0.4f;
+            if (!CWorld::TestSphereAgainstWorld(vecStart, 0.3f, NULL, false, false, true, false, false, false))
+                CProjectileInfo::AddProjectile(pEntity, FireWeaponType, vecStart, 0.0f, NULL, pTargetEnt);
+            else
+                CProjectileInfo::RemoveNotAdd(pEntity, FireWeaponType, *pPosn);
+        }
+    }
+    else if (FireWeaponType == WEAPONTYPE_ROCKET && (pTargetEnt || pTargetPosn))
+    {
+        CVector vecDirn;
+        if (pTargetEnt)
+            vecDirn = pTargetEnt->GetPosition() - vecStart;
+        else
+            vecDirn = *pTargetPosn - vecStart;
+
+        vecDirn.Normalise();
+        CProjectileInfo::AddProjectile(pEntity, WEAPONTYPE_ROCKET, *pPosn, fThrowForce, &vecDirn, pTargetEnt);
+    }
+    else
+    {
+        CProjectileInfo::AddProjectile(pEntity, FireWeaponType, *pPosn, fThrowForce, NULL, pTargetEnt);
+    }
+
+    CWorld::pIgnoreEntity = NULL;
+
+    if (pEntity->GetIsTypePed())
+    {
+        CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, pEntity, (CPed *)pEntity);
+        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
+    }
+    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
+    {
+        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
+        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, ((CVehicle *)pEntity)->pDriver);
+    }
+
+    CVector vecShotVector;
+    if (pTargetEnt)
+        vecShotVector = pTargetEnt->GetPosition();
+    else if (pTargetPosn)
+        vecShotVector = *pTargetPosn;
+    else
+        vecShotVector = *pPosn;
+
+    CEventGunShot eventGunShot(pEntity, *pPosn, vecShotVector,
+                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
+    GetEventGlobalGroup()->Add(eventGunShot, false);
+
+    return true;
 }
 
 bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn)
