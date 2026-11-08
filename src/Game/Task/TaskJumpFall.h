@@ -58,12 +58,15 @@ class CTaskSimpleInAir
 {
 public:
     static void DeleteInAirAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    void ApplyRollAndPitch(CPed *pPed);
 };
 
 class CTaskSimpleLand
 {
 public:
     static void FinishAnimLandCB(CAnimBlendAssociation *pAnim, void *pData);
+    bool8 LeftFootLanded();
+    bool8 RightFootLanded();
 };
 
 class CTaskComplexFallAndGetUp : public CTaskComplex
@@ -170,4 +173,11 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
+};
+
+class CTaskSimpleJetPack
+{
+public:
+    void RenderJetPack(CPed *pPed);
+    void ApplyRollAndPitch(CPed *pPed);
 };
