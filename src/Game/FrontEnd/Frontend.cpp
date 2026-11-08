@@ -14,6 +14,9 @@
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
+#include "../Control/script.h"
+#include "../Core/zones.h"
+#include "../Core/user.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
@@ -892,6 +895,248 @@ void CMenuManager::PrintStats()
     CFont::PrintString(StretchX(450.0f), StretchY(40.0f), gGxtString);
     CFont::PrintString(StretchX(450.0f), StretchY(57.0f), RatingNumber);
 }
+
+#ifdef NONMATCHING
+// Everything but the x87 stack in the four tests of the full map's section loop agrees: the original loads each
+// converted index (float(i), float(j), i + 1, j + 1) onto the stack and multiplies it by the stretched scale there
+// (fld; fmul st(2), or fild; fst; fmul st(2)), and pops one more copy after the compare, where this exchanges and
+// multiplies from memory (fxch; fmul [mem]). Operand order, casts, nested ifs and the loop variables' scope made no
+// difference
+// PC only: Android's is empty (its map is MobileMenuMap.cpp's Menu_MapRender, whose names these are). Until the menu
+// is open (m_field78) the map is a small frame round the player; then the whole map, with the zones not yet visited
+// shaded, the blips, the place under the cursor and the legend. Z hides the menu
+void CMenuManager::PrintMap()
+{
+    static bool8 status;
+    static UInt32 MapTimeUpdater;
+
+    if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['Z'] ||
+        CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['z'])
+    {
+        m_field78 = false;
+        DisplayTheMouse = false;
+    }
+
+    DisplayingMap = true;
+    CRadar::InitFrontEndMap();
+
+    if (!m_field78)
+    {
+        if (m_field30 >= 0)
+        {
+            CMenuSystem::SwitchOffMenu(m_field30);
+            m_field30 = -99;
+        }
+        MAP_OFFSET_X = 320.0f;
+        MAP_OFFSET_Y = 206.0f;
+        NEW_MAP_SCALE = 140.0f;
+
+        // the map zooms out until the player is on it
+        CVector PlayerCoors = FindPlayerCentreOfWorld_NoSniperShift(0);
+        CVector2D PlayerPos(PlayerCoors);
+        CVector2D RadarPos;
+        CRadar::TransformRealWorldPointToRadarSpace(RadarPos, PlayerPos);
+        CRadar::LimitRadarPoint(RadarPos);
+        CVector2D ScreenPos;
+        CRadar::TransformRadarPointToScreenSpace(ScreenPos, RadarPos);
+        if (ScreenPos.x > MAP_OFFSET_X + 140.0f)
+            NEW_MAP_SCALE -= ScreenPos.x - (MAP_OFFSET_X + 140.0f);
+        else if (ScreenPos.y > MAP_OFFSET_Y + 140.0f)
+            NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + 140.0f);
+        else if (ScreenPos.x < MAP_OFFSET_X - 140.0f)
+            NEW_MAP_SCALE -= (MAP_OFFSET_X - 140.0f) - ScreenPos.x;
+        else if (ScreenPos.y < MAP_OFFSET_Y - 140.0f)
+            NEW_MAP_SCALE -= (MAP_OFFSET_Y - 140.0f) - ScreenPos.y;
+        if (NEW_MAP_SCALE < 70.0f)
+            NEW_MAP_SCALE = 70.0f;
+    }
+
+    float SECTION_SCALE = NEW_MAP_SCALE / 6.0f;
+    float SECTION_BLANK_SCALE = NEW_MAP_SCALE / 5.0f;
+
+    Int32 max_n = StretchY(60.0f);
+    Int32 max_s = StretchY(388.0f);
+    Int32 max_w = StretchX(60.0f);
+    Int32 max_e = StretchX(580.0f);
+
+    float xxx = StretchX(MAP_OFFSET_X - NEW_MAP_SCALE);
+    float yyy = StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE);
+
+    // the full map waits 400ms after the menu opens, with a message
+    if (m_field78)
+    {
+        if (m_field5a && !m_field5b)
+        {
+            MapTimeUpdater = CTimer::m_snTimeInMillisecondsPauseMode;
+            status = false;
+        }
+        if (CTimer::m_snTimeInMillisecondsPauseMode - MapTimeUpdater > 400)
+            status = true;
+    }
+    else
+    {
+        MapTimeUpdater = CTimer::m_snTimeInMillisecondsPauseMode;
+        status = false;
+    }
+
+    Int32 i, j;
+    if (m_field78)
+    {
+        if (m_field5b)
+            m_field5a = false;
+        if (!status)
+        {
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(0, 0, 0, 255));
+            SmallMessageScreen("FEM_PWT");
+            m_field5b = true;
+        }
+        else
+        {
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight),
+                                CRGBA(111, 137, 170, 255));
+            for (i = 0; i < 12; i++)
+            {
+                for (j = 0; j < 12; j++)
+                {
+                    if (xxx + StretchX(SECTION_SCALE) * i > max_w - StretchX(SECTION_SCALE) &&
+                        yyy + StretchY(SECTION_SCALE) * j > max_n - StretchY(SECTION_SCALE) &&
+                        xxx + StretchX(SECTION_SCALE) * (i + 1) < max_e + StretchX(SECTION_SCALE) &&
+                        yyy + StretchY(SECTION_SCALE) * (j + 1) < max_s + StretchY(SECTION_SCALE))
+                    {
+                        CRadar::DrawRadarSectionMap(
+                            i, j,
+                            CRect(xxx + StretchX(SECTION_SCALE) * i, yyy + StretchY(SECTION_SCALE) * j,
+                                  xxx + StretchX(SECTION_SCALE) * (i + 1), yyy + StretchY(SECTION_SCALE) * (j + 1)));
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        CSprite2d::DrawRect(CRect(StretchX(MAP_OFFSET_X - 145.0f), StretchY(MAP_OFFSET_Y - 145.0f),
+                                  StretchX(MAP_OFFSET_X + 145.0f), StretchY(MAP_OFFSET_Y + 145.0f)),
+                            CRGBA(100, 100, 100, 255));
+        CSprite2d::DrawRect(CRect(StretchX(MAP_OFFSET_X - 141.0f), StretchY(MAP_OFFSET_Y - 141.0f),
+                                  StretchX(MAP_OFFSET_X + 141.0f), StretchY(MAP_OFFSET_Y + 141.0f)),
+                            CRGBA(0, 0, 0, 255));
+        CSprite2d::DrawRect(CRect(StretchX(MAP_OFFSET_X - 140.0f), StretchY(MAP_OFFSET_Y - 140.0f),
+                                  StretchX(MAP_OFFSET_X + 140.0f), StretchY(MAP_OFFSET_Y + 140.0f)),
+                            CRGBA(111, 137, 170, 255));
+        FrontEndSprites[SPRITEI_MAP].Draw(CRect(StretchX(MAP_OFFSET_X - NEW_MAP_SCALE),
+                                                StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE),
+                                                StretchX(MAP_OFFSET_X + NEW_MAP_SCALE),
+                                                StretchY(MAP_OFFSET_Y + NEW_MAP_SCALE)),
+                                          CRGBA(255, 255, 255, 255));
+    }
+
+    if (status || !m_field78)
+    {
+        CRadar::DrawRadarGangOverlay(true);
+        if (CTheZones::ZonesRevealed < 80)
+        {
+            for (i = 0; i < 10; i++)
+            {
+                for (j = 0; j < 10; j++)
+                {
+                    if (!CTheZones::ZonesVisited[i][j])
+                        CSprite2d::DrawRect(CRect(xxx + StretchX(SECTION_BLANK_SCALE) * i,
+                                                  yyy + StretchY(SECTION_BLANK_SCALE) * j,
+                                                  xxx + StretchX(SECTION_BLANK_SCALE) * (i + 1),
+                                                  yyy + StretchY(SECTION_BLANK_SCALE) * (j + 1)),
+                                            CRGBA(111, 137, 170, 200));
+                }
+            }
+        }
+        if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
+            CRadar::DrawBlips();
+    }
+
+    if (m_field78)
+    {
+        char *AreaName = (char *)CUserDisplay::PlaceName.GetForMap(m_field70, m_field74);
+        uint8 BorderX = StretchX(4.0f);
+        uint8 BorderY = StretchY(4.0f);
+
+        // grey round the map, then black borders inside it
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, max_n), CRGBA(100, 100, 100, 255));
+        CSprite2d::DrawRect(CRect(0.0f, max_s, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(100, 100, 100, 255));
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, max_w, RsGlobal.screenHeight), CRGBA(100, 100, 100, 255));
+        CSprite2d::DrawRect(CRect(max_e, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(100, 100, 100, 255));
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, max_n - BorderY), CRGBA(0, 0, 0, 255));
+        CSprite2d::DrawRect(CRect(0.0f, max_s + BorderY, RsGlobal.screenWidth, RsGlobal.screenHeight),
+                            CRGBA(0, 0, 0, 255));
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, max_w - BorderX, RsGlobal.screenHeight), CRGBA(0, 0, 0, 255));
+        CSprite2d::DrawRect(CRect(max_e + BorderX, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight),
+                            CRGBA(0, 0, 0, 255));
+
+        if (status)
+        {
+            if (CTheZones::ZonesRevealed >= 80 ||
+                (CTheZones::GetCurrentZoneLockedOrUnlocked(m_field70, m_field74) &&
+                 !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()))
+            {
+                CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+                CFont::SetWrapx(640.0f);
+                CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+                CFont::SetScale(StretchX(0.8f), StretchY(0.8f));
+                CFont::SetColor(CRGBA(225, 225, 225, 255));
+                CFont::SetEdge(2);
+                CFont::SetOrientation(FO_RIGHT);
+                CFont::PrintString(max_e - StretchX(30.0f), max_s - StretchY(30.0f), AreaName);
+            }
+
+            if (m_field4a)
+            {
+                Int32 halfy = (CRadar::MapLegendCounter - 1) / 2;
+                Int32 y_position = StretchY(100.0f);
+                for (i = 0; i < halfy + 3; i++)
+                    y_position += StretchY(19.0f);
+                DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_position), "FE_MLG", 0,
+                           CRGBA(0, 0, 0, 190), 3, true);
+
+                CFont::SetWrapx(RsGlobal.screenWidth - 40);
+                CFont::SetRightJustifyWrap(84.0f);
+                CFont::SetDropShadowPosition(1);
+                CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+                CFont::SetOrientation(FO_LEFT);
+                CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+                CFont::SetScale(StretchX(0.3f), StretchY(0.55f));
+                CFont::SetColor(CRGBA(172, 203, 241, 255));
+
+                y_position = StretchY(127.0f);
+                Int32 x_position = StretchX(160.0f);
+                for (i = 0; i < CRadar::MapLegendCounter; i++)
+                {
+                    CRadar::DrawLegend(x_position, y_position, CRadar::MapLegendList[i]);
+                    // two columns
+                    if (i == halfy)
+                    {
+                        x_position = StretchX(350.0f);
+                        y_position = StretchY(127.0f);
+                    }
+                    else
+                        y_position += StretchY(19.0f);
+                }
+            }
+        }
+    }
+
+    if (status && m_field30 >= 0)
+        CMenuSystem::Process(m_field30);
+    DisplayingMap = false;
+    CFont::SetWrapx(RsGlobal.screenWidth - 10);
+    CFont::SetRightJustifyWrap(10.0f);
+    if (m_field78)
+    {
+        if (m_field30 >= 0)
+            DisplayHelperText("FEH_MPB");
+        else
+            DisplayHelperText("FEH_MPH");
+    }
+    m_field78 = true;
+}
+#endif
 
 // the brief history's arrows blink: they're drawn while this is set (the asm's label)
 bool8 bBriefHistoryAllowedToUpdate = true;
