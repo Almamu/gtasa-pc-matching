@@ -5330,9 +5330,11 @@ bool CCarCtrl::CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddres
     }
 }
 
-// `pLeader->GetMatrix()` (not `*pLeader->m_pMat`): the inline's `this` (pLeader, an argument) has no use left in its
-// block, so its dbg.value dangles until the GetStatus load reads pLeader again, which emits it between the vehicle type
-// test's cmp #0 and beq (no cbz); as in CreatePoliceChase's copy of the leader's matrix.
+#ifdef NONMATCHING
+// Register allocation differs throughout: the original keeps 0 in ebp (for the NULL tests, veh's start and the
+// pushed false arguments), so the frame has one more saved register, and it builds the new position and the speed
+// clamp at the end in other registers and stack slots. Only Android's form has been tried, with the ProcessVerticalLine
+// test written without == true as CreatePoliceChase's matched.
 bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 {
     int32 numVehiclesInConvoy;
@@ -5372,7 +5374,7 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                 ClosestZ = TestColPoint.GetPosition().z;
             }
             if (CWorld::ProcessVerticalLine(newPos, -1000.0f, TestColPoint, pTestEntity, true, false, false, false,
-                                            true, false, NULL) == true)
+                                            true, false, NULL))
             {
                 if (ABS(TestColPoint.GetPosition().z - newPos.z) < ABS(ClosestZ - newPos.z))
                     ClosestZ = TestColPoint.GetPosition().z;
@@ -5449,3 +5451,4 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
 
     return bManagedToCreateConvoy;
 }
+#endif
