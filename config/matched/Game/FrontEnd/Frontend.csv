@@ -26,6 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5746f0,src/Game/FrontEnd/Frontend.cpp,?PrintRadioIcons@CMenuManager@@QAEXXZ,matching,528,90,,,,
 576860,src/Game/FrontEnd/Frontend.cpp,?DisplaySlider@CMenuManager@@QAEHMMMMMMH@Z,nonmatching,640,90,,,,
 576ae0,src/Game/FrontEnd/Frontend.cpp,?JumpToGenericMessageScreen@CMenuManager@@QAEXCPBD0@Z,matching,144,90,,,,
+576b70,src/Game/FrontEnd/Frontend.cpp,?SwitchMenuOnAndOff@CMenuManager@@QAEXXZ,matching,1136,90,,,,
 576fe0,src/Game/FrontEnd/Frontend.cpp,?ProcessMenuOptions@CMenuManager@@QAEXCPAEE@Z,matching,1008,90,,,,
 578d60,src/Game/FrontEnd/Frontend.cpp,?ProcessFileActions@CMenuManager@@QAEXXZ,nonmatching,496,90,,,,
 578f50,src/Game/FrontEnd/Frontend.cpp,?DrawWindowedText@CMenuManager@@QAEXMMMPAD0E@Z,matching,992,90,,,,

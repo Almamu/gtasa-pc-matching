@@ -89,7 +89,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 541260,src/Game/Core/Pad.cpp,?GroupControlBackJustDown@CPad@@QAE_NXZ,matching,48,90,,,,
 541490,src/Game/Core/Pad.cpp,?EditCodesForControls@CPad@@SAPAHPAHH@Z,matching,1488,90,,,,
 541a70,src/Game/Core/Pad.cpp,?Clear@CPad@@QAEX_N0@Z,matching,352,90,,,,
-541bd0,src/Game/Core/Pad.cpp,?ClearMouseHistory@CPad@@SAXXZ,matching,112,90,,,,
+541bd0,src/Game/Core/Pad.cpp,?ClearMouseHistory@CPad@@QAEXXZ,matching,112,90,,,,
 541c40,src/Game/Core/Pad.cpp,?Update@CPad@@QAEXF@Z,nonmatching,304,90,,,,
 541d70,src/Game/Core/Pad.cpp,?StopPadsShaking@CPad@@SAXXZ,matching,16,90,,,,
 541dd0,src/Game/Core/Pad.cpp,?UpdatePads@CPad@@SAXXZ,matching,128,90,,,,

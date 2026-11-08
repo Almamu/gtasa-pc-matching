@@ -13,9 +13,12 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
+#include "../Core/player.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+#include "../Peds/PlayerPed.h"
 #include "Radar.h"
+#include "menusystem.h"
 #include "hud.h"
 #include "hud_colour.h"
 #include "../Renderer/Streaming.h"
@@ -44,6 +47,21 @@ public:
 };
 extern CGamma gamma;
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
+
+// the asm's labels; the names are PC's (osw.cpp)
+RwUInt8 isCurrentModeFullscreen();
+long DInput_InitMouseDevice(bool exclusive);  // an HRESULT
+void DIReleaseMouse();
+// defined in Main.cpp
+bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
+                           Int16 BottomBlue, Int16 alpha);
+void DoRWStuffEndOfFrame();
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
 
 #define strcasecmp _stricmp
 
@@ -823,6 +841,143 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
     }
     strncpy(aScreens[CurrentScreen].m_szTitle, HeadingText, 8);
     strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, ErrorText, 8);
+}
+
+// PC only: Android's is empty
+void CMenuManager::SwitchMenuOnAndOff()
+{
+    static UInt16 SavedDisablePlayerControls;
+
+    if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
+          CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
+         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != 1 &&
+         (!TheCamera.m_WideScreenOn || m_field34)) ||
+        m_field32 || m_field33)
+    {
+        if (!AudioEngine.IsRadioRetuneInProgress())
+        {
+            if (CurrentScreen == SCR_SAVE_WARNING_SCR || CurrentScreen == SCR_DELETE_WARNING)
+            {
+                m_field32 = false;
+                return;
+            }
+            if ((!m_field35 || !m_field33) && !WantsToLoad)
+            {
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_START, 0.0f, 1.0f);
+                AudioEngine.Service();
+            }
+
+            m_field5c = !m_field5c;
+            if (m_field32)
+                m_field5c = false;
+            if (m_field33)
+                m_field5c = true;
+
+            if (!m_field5c)
+            {
+                AudioEngine.StopRadio(NULL, false);
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+                if (m_field30 >= 0)
+                {
+                    CMenuSystem::SwitchOffMenu(m_field30);
+                    m_field30 = -99;
+                }
+                CPad::GetPad(CurrentPadInUse)->Clear(false, true);
+                CPad::GetPad(CurrentPadInUse)->ClearKeyBoardHistory();
+                CPad::GetPad(CurrentPadInUse)->ClearMouseHistory();
+                if (isCurrentModeFullscreen())
+                {
+                    DIReleaseMouse();
+                    DInput_InitMouseDevice(true);
+                }
+                m_field4 = 150.0f;
+                SaveSettings();
+                pControlEdit = NULL;
+                m_fieldec = NULL;
+                m_field1ae8 = false;
+                m_field32 = false;
+                m_field33 = false;
+                m_EditingControlOptions = false;
+                m_field5f = false;
+                UnloadTextures();
+                CTimer::EndUserPause();
+                CTimer::Update();
+                CPad::GetPad(CurrentPadInUse)->JustOutOfFrontEnd = true;
+                CPad::GetPad(CurrentPadInUse)->LastTimeTouched = 0;
+                CPad::GetPad(1)->LastTimeTouched = 0;
+                gamma.setGamma(m_field3c / 512.0f, true);
+                if (m_fieldf4)
+                {
+                    CPlayerPed *pPlayer = FindPlayerPed();
+                    if (pPlayer->GetWeapon()->m_eWeaponType != WEAPONTYPE_CAMERA ||
+                        CTimer::m_snTimeInMilliseconds >= pPlayer->GetWeapon()->m_nTimer)
+                    {
+                        TheCamera.SetFadeColour(0, 0, 0);
+                        TheCamera.Fade(0.0f, 0);
+                        TheCamera.ProcessFade();
+                        TheCamera.Fade(0.2f, 1);
+                    }
+                }
+                m_fieldf4 = false;
+                CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = SavedDisablePlayerControls;
+            }
+            else if (!m_fieldf4)
+            {
+                DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+                DoRWStuffEndOfFrame();
+                DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+                DoRWStuffEndOfFrame();
+                SavedDisablePlayerControls = CPad::GetPad(CurrentPadInUse)->DisablePlayerControls;
+                CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = 1;
+                CPad::GetPad(CurrentPadInUse)->Clear(false, true);
+                CPad::GetPad(CurrentPadInUse)->ClearKeyBoardHistory();
+                CPad::GetPad(CurrentPadInUse)->ClearMouseHistory();
+                if (isCurrentModeFullscreen())
+                {
+                    DIReleaseMouse();
+                    DInput_InitMouseDevice(false);
+                }
+                Initialise();
+                LoadAllTextures();
+                gamma.setGamma(m_field3c / 512.0f, true);
+            }
+        }
+    }
+
+    if (m_field5f)
+    {
+        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+        DoRWStuffEndOfFrame();
+        DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+        DoRWStuffEndOfFrame();
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_START, 0.0f, 1.0f);
+        AudioEngine.Service();
+        SavedDisablePlayerControls = CPad::GetPad(CurrentPadInUse)->DisablePlayerControls;
+        CPad::GetPad(CurrentPadInUse)->DisablePlayerControls = 1;
+        m_field5f = false;
+        m_field5c = true;
+        m_fieldf4 = true;
+        if (isCurrentModeFullscreen())
+        {
+            DIReleaseMouse();
+            DInput_InitMouseDevice(false);
+        }
+        Initialise();
+        LoadAllTextures();
+        // both arms reset the option: hoisting it above the test changes the order of the store and the test
+        if (CCheat::m_bHasPlayerCheated)
+        {
+            CurrentScreen = SCR_SAVE_AND_CHEAT_SCR;
+            CurrentOption = 0;
+        }
+        else
+        {
+            CurrentScreen = SCR_SAVEGAMELIST;
+            CurrentOption = 0;
+        }
+    }
+    m_field33 = false;
+    m_field32 = false;
 }
 
 CMenuManager::~CMenuManager()
