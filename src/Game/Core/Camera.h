@@ -184,7 +184,7 @@ public:
     int m_iFrameNumWereAt;  // 0x1c
     uint8 _pad20[0x28 - 0x20];  // 0x20: not declared yet (two more than Android's)
     Int32 DirectionWasLooking;  // 0x28
-    // PC's floats up to m_fTimeElapsedFloat aren't Android's: seven more, and only those placed by Init are named.
+    // PC's floats up to m_fTimeElapsedFloat aren't Android's: eight more, and only those placed by Init are named.
     // The others are numbered by offset until a function shows which they are.
     float field_2c;  // 0x2c: Init sets it to 2 degrees
     float field_30;  // 0x30
