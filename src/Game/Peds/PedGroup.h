@@ -84,9 +84,11 @@ public:
     CPedTaskPair m_pedTaskPairs[8];  // 0xc
     CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
 private:
-    uint8 _pad14c[0x2a0 - 0x14c];
+    uint8 _pad14c[0x29c - 0x14c];
 public:
+    int m_iSequenceTaskID;  // 0x29c
     CPedGroup *GetPedGroup() { return m_pPedGroup; }
+    void SetGroupSequenceTaskID(const int iSequenceID) { m_iSequenceTaskID = iSequenceID; }
     bool AddEvent(CEvent &rEvent);
     const CEventGroupEvent *GetCurrentEvent() const { return m_pCurrentEvent; }
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,

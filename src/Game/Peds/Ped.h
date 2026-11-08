@@ -337,7 +337,11 @@ public:
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x1];  // 0x755: not declared yet
     UInt16 m_MoneyCarried;  // 0x756
-    uint8 _pad758[0x784 - 0x758];  // 0x758: not declared yet
+    uint8 _pad758[0x778 - 0x758];  // 0x758: not declared yet
+    uint16 m_nAttachLookDirn;  // 0x778
+    uint8 _pad77a[0x2];  // 0x77a: not declared yet
+    float m_fAttachHeadingLimit;  // 0x77c
+    uint8 _pad780[0x784 - 0x780];  // 0x780: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c

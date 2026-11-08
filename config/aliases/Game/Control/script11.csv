@@ -11,3 +11,7 @@ name,label
 ?ValueToCheckInSwitchStatement@CTheScripts@@2HA,_ZN11CTheScripts29ValueToCheckInSwitchStatementE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 __stricmp,strcasecmp
+?DoCamBump@CCam@@QAEXMM@Z,dummy_50CB30
+?GetEntryExit@CEntryExitManager@@SAPAVCEntryExit@@H@Z,_EntryExitPool__atIndex
+?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,sub_470150
+__local_src_Game_Control_script11__GAME_AIR_RESISTANCE_MASS,unk_859e80
