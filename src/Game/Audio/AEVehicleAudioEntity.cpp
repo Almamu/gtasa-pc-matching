@@ -20,6 +20,7 @@
 #include "../Vehicles/Boat.h"
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
 
@@ -436,9 +437,18 @@ static float AE_MAX_Z_OVER_SPEED = 0.2f;
 static float AE_MIN_Z_OVER_SPEED = -0.2f;
 static Int16 TailRotorID = 14;
 static float AE_DUMMY_VEHICLE_VOLUME_REDUCTION = 1.5f;
+static float AE_BICYCLE_TYRE_MIN_FREQ = 0.95f;
+static float AE_BICYCLE_TYRE_MAX_FREQ = 1.05f;
+static float AE_BICYCLE_TYRE_FREQ_RANGE = AE_BICYCLE_TYRE_MAX_FREQ - AE_BICYCLE_TYRE_MIN_FREQ;
+static float AE_BICYCLE_TYRE_MAX_FREQ_LEAN_INCREASE = 0.2f;
+static float AE_BICYCLE_SPROCKET_MIN_FREQ = 0.4f;
+static float AE_BICYCLE_SPROCKET_MAX_FREQ = 1.1f;
+static float AE_BICYCLE_SPROCKET_FREQ_RANGE = AE_BICYCLE_SPROCKET_MAX_FREQ - AE_BICYCLE_SPROCKET_MIN_FREQ;
 static float AE_BIKE_ENGINE_MAX_FREQ_LEAN_INCREASE = 0.12f;
 static float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
+static float AE_RELATIVE_BIKE_TYRE_VOL = -8.0f;
+static float AE_RELATIVE_BIKE_SPROCKET_VOL = -15.0f;
 static float AE_HORN_DOPPLER = 0.17f;
 static float AE_SIREN_DOPPLER = 0.25f;
 static float AE_BIKE_BELL_VOLUME_DEC = 1.5f;
@@ -458,13 +468,25 @@ static float AE_TRAIN_TRACK_ROLL_OFF = 4.5f;
 static float AE_TRAIN_MAX_FREQ = 1.2f;
 static float AE_TRAIN_MIN_FREQ = 0.8f;
 static float AE_TRAIN_FREQ_RANGE = AE_TRAIN_MAX_FREQ - AE_TRAIN_MIN_FREQ;
+static float AE_TRAIN_ENGINE_MIN_VOLUME = 0.0f;
+static float AE_TRAIN_ENGINE_PLAYER_VOLUME_BOOST = 3.0f;
 static float AE_TRAIN_TRACK_VOLUME = 6.0f;
 static float AE_TRAM_ENGINE_ROLL_OFF = 4.0f;
 static float AE_TRAM_TRACK_ROLL_OFF = 5.0f;
+static float AE_TRAM_MAX_FREQ = 1.1f;
+static float AE_TRAM_MIN_FREQ = 0.9f;
+static float AE_TRAM_FREQ_RANGE = AE_TRAM_MAX_FREQ - AE_TRAM_MIN_FREQ;
 static float AE_TRAM_TRACK_MAX_FREQ = 1.2f;
 static float AE_TRAM_TRACK_MIN_FREQ = 0.8f;
 static float AE_TRAM_TRACK_FREQ_RANGE = AE_TRAM_TRACK_MAX_FREQ - AE_TRAM_TRACK_MIN_FREQ;
+static float AE_TRAM_ENGINE_VOLUME = 11.0f;
 static float AE_TRAM_TRACK_VOLUME = 10.0f;
+static float AE_TRAIN_BRAKE_MAX_VOLUME = 9.0f;
+static float AE_TRAIN_BRAKE_MIN_FREQUENCY = 0.68f;
+static float AE_TRAIN_BRAKE_MAX_FREQUENCY = 1.0f;
+static float AE_TRAIN_BRAKE_FREQUENCY_RANGE = AE_TRAIN_BRAKE_MAX_FREQUENCY - AE_TRAIN_BRAKE_MIN_FREQUENCY;
+static float AE_TRAIN_PITCH_ON_HILL = -0.6f;
+static float AE_TRAM_PITCH_ON_HILL = -0.35f;
 float gfCarriageFrequencyVariations[5] = {1.08f, 0.96f, 1.04f, 0.92f, 1.0f};
 static float AE_RC_HELI_MAX_VOL = -6.0f;
 static float AE_MAX_RC_ANGLE = 0.07f;
@@ -4457,4 +4479,319 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams &VehiclePar
     }
 
     ProcessDummyStateTransition(NewState, fRatio, VehicleParams);
+}
+
+void CAEVehicleAudioEntity::ProcessDummyBicycle(cVehicleParams &vp)
+{
+    float LinearTyreVolume, TyreVolume;
+    float fRatio;
+    int16 NumContactWheels;
+    float TyreFrequency;
+    float SprocketFrequency;
+    float LinearSprocketVolume, SprocketVolume;
+    Bool8 bFreeWheel;
+    static Bool8 s_bFreeWheelLastFrame = FALSE;
+    float FreqShift, LeanAngle;
+
+    if (m_DummySlot == -1)
+    {
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+    {
+        if (DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
+            return;
+
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        m_State = AE_STATE_CAR_OFF;
+        return;
+    }
+
+    NumContactWheels = ((CBike *)vp.pVehicle)->nNoOfContactWheels;
+    fRatio = MIN(ABS(vp.fSpeed / vp.pTransmission->m_fMaxVelocity), 1.0);
+    fRatio = MAX(fRatio, 0.0f);
+
+    LinearTyreVolume = fRatio * (NumContactWheels * 0.25f);
+    TyreVolume = 20.0f * CAEAudioUtility::AudioLog10(LinearTyreVolume) + m_fEventVolume + AE_RELATIVE_BIKE_TYRE_VOL;
+
+    TyreFrequency =
+        (NumContactWheels * AE_BICYCLE_TYRE_FREQ_RANGE) * 0.125f + AE_BICYCLE_TYRE_FREQ_RANGE * fRatio + AE_BICYCLE_TYRE_MAX_FREQ;
+
+    LeanAngle = ((CBike *)vp.pVehicle)->RideAnimData.m_fLeanAngle;
+    FreqShift = ABS(CMaths::Sin(LeanAngle)) * AE_BICYCLE_TYRE_MAX_FREQ_LEAN_INCREASE;
+    TyreFrequency *= 1.0f + FreqShift;
+
+    if (((CBmx *)vp.pVehicle)->m_bIsFreewheeling)
+    {
+        LinearSprocketVolume = GetBaseVolumeForBicycleTyre(fRatio);
+        bFreeWheel = TRUE;
+    }
+    else
+    {
+        LinearSprocketVolume = 0.0f;
+        bFreeWheel = FALSE;
+    }
+
+    SprocketVolume =
+        (20.0f * CAEAudioUtility::AudioLog10(LinearSprocketVolume)) + m_fEventVolume + AE_RELATIVE_BIKE_SPROCKET_VOL;
+    SprocketFrequency = (AE_BICYCLE_SPROCKET_FREQ_RANGE * fRatio) + AE_BICYCLE_SPROCKET_MIN_FREQ;
+
+    // SND_GENRL_BICYCLE_D_BICYCLE_TYRE_LOOP
+    PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, 0, TyreVolume, TyreFrequency);
+
+    // SND_GENRL_BICYCLE_D_SPROCKET_LOOP_SLOW
+    PlayBicycleSound(AE_SOUND_BICYCLE_SPROCKET_1, m_DummySlot, 1, SprocketVolume, SprocketFrequency);
+
+    if (!bFreeWheel && s_bFreeWheelLastFrame)
+    {
+        // SND_GENRL_BICYCLE_D_SPROCKET_LOOP_SLOW
+        PlayBicycleSound(AE_SOUND_BICYCLE_CHAIN_CLANG, m_DummySlot, 1, TyreVolume, 1.0f);
+    }
+
+    s_bFreeWheelLastFrame = bFreeWheel;
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerBicycle(cVehicleParams &vp)
+{
+    float LinearTyreVolume, TyreVolume;
+    float fRatio;
+    int16 NumContactWheels;
+    float TyreFrequency;
+    float SprocketFrequency;
+    float LinearSprocketVolume, SprocketVolume;
+    Bool8 bFreeWheel;
+    static Bool8 s_bFreeWheelLastFrame = FALSE;
+    static float s_fPrevCrankAngle = 0.0f;
+    static float s_VolumeSprintIncrease = 0.0f;
+    float FreqShift, LeanAngle;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+        return;
+
+    if (((CBmx *)vp.pVehicle)->m_fControlPedaling > 5.0f)
+    {
+        if (s_fPrevCrankAngle * ((CBmx *)vp.pVehicle)->m_fCrankAngle < 0.0f && s_VolumeSprintIncrease == 0.0f)
+        {
+            s_VolumeSprintIncrease = 6.0f;
+        }
+    }
+
+    s_VolumeSprintIncrease = MAX(0.0f, s_VolumeSprintIncrease - 0.7f);
+
+    NumContactWheels = ((CBike *)vp.pVehicle)->nNoOfContactWheels;
+    fRatio = MIN(ABS(vp.fSpeed / vp.pTransmission->m_fMaxVelocity), 1.0);
+    fRatio = MAX(fRatio, 0.0f);
+
+    LinearTyreVolume = fRatio * (NumContactWheels * 0.25f);
+    TyreVolume = 20.0f * CAEAudioUtility::AudioLog10(LinearTyreVolume) + m_fEventVolume + AE_RELATIVE_BIKE_TYRE_VOL;
+
+    TyreFrequency =
+        (NumContactWheels * AE_BICYCLE_TYRE_FREQ_RANGE) * 0.125f + AE_BICYCLE_TYRE_FREQ_RANGE * fRatio + AE_BICYCLE_TYRE_MAX_FREQ;
+
+    LeanAngle = ((CBike *)vp.pVehicle)->RideAnimData.m_fLeanAngle;
+    FreqShift = ABS(CMaths::Sin(LeanAngle)) * AE_BICYCLE_TYRE_MAX_FREQ_LEAN_INCREASE;
+    TyreFrequency *= 1.0f + FreqShift;
+
+    if (((CBmx *)vp.pVehicle)->m_bIsFreewheeling)
+    {
+        LinearSprocketVolume = GetBaseVolumeForBicycleTyre(fRatio);
+        bFreeWheel = TRUE;
+    }
+    else
+    {
+        LinearSprocketVolume = 0.0f;
+        bFreeWheel = FALSE;
+    }
+
+    SprocketVolume =
+        (20.0f * CAEAudioUtility::AudioLog10(LinearSprocketVolume)) + m_fEventVolume + AE_RELATIVE_BIKE_SPROCKET_VOL;
+    SprocketFrequency = (AE_BICYCLE_SPROCKET_FREQ_RANGE * fRatio) + AE_BICYCLE_SPROCKET_MIN_FREQ;
+
+    // SND_GENRL_BICYCLE_D_BICYCLE_TYRE_LOOP
+    PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, 0, TyreVolume, TyreFrequency);
+
+    // SND_GENRL_BICYCLE_D_SPROCKET_LOOP_SLOW
+    PlayBicycleSound(AE_SOUND_BICYCLE_SPROCKET_1, m_DummySlot, 1, SprocketVolume, SprocketFrequency);
+
+    if (!bFreeWheel && s_bFreeWheelLastFrame)
+    {
+        // SND_GENRL_BICYCLE_D_SPROCKET_LOOP_SLOW
+        PlayBicycleSound(AE_SOUND_BICYCLE_CHAIN_CLANG, m_DummySlot, 1, TyreVolume, 1.0f);
+    }
+
+    s_fPrevCrankAngle = ((CBmx *)vp.pVehicle)->m_fCrankAngle;
+    s_bFreeWheelLastFrame = bFreeWheel;
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehicleParams)
+{
+    static float fTrainBrakeVolume[4][2] = {{0.0f, 0.0f}, {0.001f, 0.0f}, {0.1f, 1.0f}, {1.0001f, 1.0f}};
+
+    CPad *pPad = CPad::GetPad(0);
+
+    CTrain *pTrain = (CTrain *)VehicleParams.pVehicle;
+
+    float fLinearSpeed;
+
+    if (!pTrain->m_nTrainFlags.bDerailed)
+        fLinearSpeed = pTrain->LinearSpeed;
+    else
+        fLinearSpeed = 0.0f;
+
+    // the speed is along the track; make it relative to the way the train faces
+    if (!pTrain->m_nTrainFlags.bDirection)
+        fLinearSpeed = -fLinearSpeed;
+
+    float fRatio = MAX(0.0f, MIN(1.0f, ABS(fLinearSpeed)));
+    // Unlike Android's, Brake doesn't start at 0: when the train isn't the player's, it's read uninitialised
+    float Brake;
+    float Gas = 0.0f;
+
+    if (pTrain->GetStatus() == STATUS_PLAYER)
+    {
+        if (ABS(fLinearSpeed) < 0.001f)
+        {
+            Brake = 0.0f;
+            Gas = pPad->GetAccelerate();
+            Gas = pPad->GetBrake();
+        }
+        else if (fLinearSpeed > 0.0f)
+        {
+            Brake = pPad->GetBrake();
+            Gas = pPad->GetAccelerate();
+        }
+        else
+        {
+            Gas = pPad->GetBrake();
+            Brake = pPad->GetAccelerate();
+        }
+    }
+
+    if (pTrain->m_nTrainFlags.bDerailed)
+    {
+        PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+        return;
+    }
+
+    if (!pTrain->m_nTrainFlags.bEngine)
+    {
+        PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+        return;
+    }
+
+    float fFrequency = fRatio * AE_TRAIN_BRAKE_FREQUENCY_RANGE + AE_TRAIN_BRAKE_MIN_FREQUENCY;
+    float fLinearVolume = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fTrainBrakeVolume);
+    float fNormalisedBrake = Brake / 255.0f;
+    fLinearVolume = fNormalisedBrake * fLinearVolume;
+
+    if (fLinearVolume < -100.0f)
+    {
+        PlayTrainBrakeSound(-1, fFrequency, -100.0f);
+    }
+    else
+    {
+        float fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_TRAIN_BRAKE_MAX_VOLUME;
+        // SND_GENRL_TRAIN_P_TRAIN_BRAKES_A
+        PlayTrainBrakeSound(0, fFrequency, fVolume);
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams &VehicleParams)
+{
+    CTrain *pTrain;
+    float fRatio;
+    float fVolume;
+    float fFrequency;
+    float fLinearSpeed;
+    float Gas;
+    float PitchWithHeightAdj;
+    float fCosAngle;
+
+    float fMinEngineVolume;
+    float fEngineVolumeRange;
+    float fMinEngineFrequency;
+    float fEngineFrequencyRange;
+    float fPitchOnHill;
+
+    CVector vUp(0.0f, 0.0f, 1.0f);
+    CPad *pPad = CPad::GetPad(0);
+
+    if (m_DummySlot == -1)
+    {
+        m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        if (m_DummySlot == -1)
+            return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+    {
+        if (!DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
+            m_DummySlot = RequestBankSlot(m_DummyEngineBank);
+        return;
+    }
+
+    if (m_DummyEngineBank == SND_BANK_GENRL_TRAM_D)
+    {
+        fMinEngineVolume = AE_TRAM_ENGINE_VOLUME;
+        fMinEngineFrequency = AE_TRAM_MIN_FREQ;
+        fEngineFrequencyRange = AE_TRAM_FREQ_RANGE;
+        fPitchOnHill = AE_TRAM_PITCH_ON_HILL;
+    }
+    else
+    {
+        fMinEngineVolume = AE_TRAIN_ENGINE_MIN_VOLUME;
+        fMinEngineFrequency = AE_TRAIN_MIN_FREQ;
+        fEngineFrequencyRange = AE_TRAIN_FREQ_RANGE;
+        fPitchOnHill = AE_TRAIN_PITCH_ON_HILL;
+    }
+
+    pTrain = (CTrain *)VehicleParams.pVehicle;
+
+    if (!pTrain->m_nTrainFlags.bEngine)
+    {
+        StopGenericEngineSound(AE_SOUND_CAR_REV);
+        return;
+    }
+
+    fCosAngle = DotProduct(pTrain->GetMatrix().GetForward(), vUp);
+    PitchWithHeightAdj = fPitchOnHill * MIN(MAX(fCosAngle, -0.3), 0.3);
+
+    if (!pTrain->m_nTrainFlags.bDerailed)
+        fLinearSpeed = pTrain->LinearSpeed;
+    else
+        fLinearSpeed = 0.0f;
+
+    if (pTrain->m_nTrainFlags.bDirection == 0)
+        fLinearSpeed = -fLinearSpeed;
+
+    if (!pTrain->m_nTrainFlags.bDerailed)
+        fRatio = MAX(0.0f, MIN(1.0f, ABS(fLinearSpeed)));
+    else
+        fRatio = 0.0f;
+
+    if (m_DummyEngineBank == SND_BANK_GENRL_TRAM_D)
+        fVolume = fMinEngineVolume + CAEAudioUtility::AudioLog10(fRatio) * 20.0f;
+    else
+        fVolume = fMinEngineVolume;
+
+    if (pTrain->GetStatus() == STATUS_PLAYER)
+    {
+        if (ABS(fLinearSpeed) < 0.001f)
+            Gas = pPad->GetAccelerate() - pPad->GetBrake();
+        else if (fLinearSpeed > 0.0f)
+            Gas = pPad->GetAccelerate();
+        else
+            Gas = -pPad->GetBrake();
+
+        fVolume += (Gas / 255.0f) * AE_TRAIN_ENGINE_PLAYER_VOLUME_BOOST;
+    }
+
+    fFrequency = (fRatio * fEngineFrequencyRange) + fMinEngineFrequency;
+    fFrequency = fFrequency * (PitchWithHeightAdj + 1.0f);
+
+    // SND_GENRL_TRAIN_D_TRAIN_ENGINE_SLOW
+    UpdateTrainSound(AE_SOUND_TRAIN_ENGINE, m_DummySlot, 0, fFrequency, fVolume);
 }
