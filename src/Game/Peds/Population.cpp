@@ -46,7 +46,11 @@
 #include "EmergencyPed.h"
 #include "PedAttractor.h"
 #include "pedplacement.h"
+#include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Vehicles/Automobile.h"
+#include "../Control/carctrl.h"
 #include "../Task/TaskPartner.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Control/gamelogic.h"
@@ -2099,4 +2103,248 @@ void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccup
             CVisibilityPlugins::SetClumpAlpha((RpClump *)pWomanPed->GetRwObject(), 0);
         }
     }
+}
+
+void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientation)
+{
+    Int32 NumberCopPeds = 0;
+    Int32 NumberCopCars = 0;
+    float Distance, Random, Angle, PedOrientation;
+    CVector PedCoors;
+
+    SpawnCoors.z += 1.0f;
+
+    switch (FindPlayerPed(-1)->GetWantedLevel())
+    {
+    case WANTED_LEVEL1:
+        NumberCopPeds = 1;
+        NumberCopCars = 0;
+        break;
+    case WANTED_LEVEL2:
+        NumberCopPeds = 2;
+        NumberCopCars = 0;
+        break;
+    case WANTED_LEVEL3:
+        NumberCopPeds = 4;
+        NumberCopCars = 1;
+        break;
+    case WANTED_LEVEL4:
+        NumberCopPeds = 5;
+        NumberCopCars = 1;
+        break;
+    case WANTED_LEVEL5:
+        NumberCopPeds = 6;
+        NumberCopCars = 2;
+        break;
+    case WANTED_LEVEL6:
+        NumberCopPeds = 7;
+        NumberCopCars = 2;
+        break;
+    }
+
+    if (NumberCopCars > 0)
+    {
+        Int32 ModelIndex = CStreaming::GetDefaultCopCarModel(true);
+
+        if (ModelIndex > 0)
+        {
+            CNodeAddress Nodes[3];
+            Nodes[0] =
+                ThePaths.FindNthNodeClosestToCoors(SpawnCoors, 0, 30.0f, false, false, 3, false, true, &Nodes[1]);
+
+            for (Int32 Attempts = 0; Attempts < 3; Attempts++)
+            {
+                if (NumberCopCars != 0 && !Nodes[Attempts].IsEmpty())
+                {
+                    CAutomobile *pNewCar = new CAutomobile(ModelIndex, 1, true);
+                    pNewCar->SetStatus(STATUS_ABANDONED);
+                    pNewCar->SetPosition(ThePaths.FindNodePointer(Nodes[Attempts])->GetCoors());
+
+                    CVector Facing = SpawnCoors - pNewCar->GetPosition();
+                    Facing.z = 0.0f;
+                    Facing.Normalise();
+                    pNewCar->GetMatrix().GetForward() = Facing;
+                    pNewCar->GetMatrix().GetRight() = CVector(-Facing.y, Facing.x, 0.0f);
+                    pNewCar->PlaceOnRoadProperly();
+                    pNewCar->SetIsStatic(false);
+                    pNewCar->UpdateRwMatrix();
+                    CCarCtrl::JoinCarWithRoadSystem(pNewCar);
+                    if (pNewCar->UsesSiren())
+                    {
+                        if (CGeneral::GetRandomNumber() & 1)
+                            pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+                    }
+                    CWorld::Add(pNewCar);
+                    NumberCopCars--;
+                }
+            }
+        }
+    }
+
+    for (Int32 Attempts = 0; Attempts < 20; Attempts++)
+    {
+        if (NumberCopPeds != 0)
+        {
+            Distance = CGeneral::GetRandomNumberInRange(8.0f, 10.0f);
+            Angle = CGeneral::GetRandomNumberInRange(-Attempts * 0.2f, Attempts * 0.2f);
+            Angle += SpawnOrientation;
+
+            PedCoors = SpawnCoors;
+            PedCoors.x += CMaths::Sin(Angle) * Distance;
+            PedCoors.y += Distance * CMaths::Cos(Angle);
+
+            if (CWorld::GetIsLineOfSightClear(SpawnCoors, PedCoors, true, true, false, true, false, false, false))
+            {
+                Int16 Num;
+                CEntity *pDummy;
+                CWorld::FindObjectsInRange(PedCoors, 1.0f, true, &Num, 1, &pDummy, false, true, true, false, false);
+                if (Num == 0)
+                {
+                    bool bGround;
+                    PedCoors.z =
+                        CWorld::FindGroundZFor3DCoord(PedCoors.x, PedCoors.y, PedCoors.z, &bGround, NULL) + 1.0f;
+                    if (bGround)
+                    {
+                        CCopPed *pPed = new CCopPed(COPTYPE_NORMAL);
+                        pPed->SetPosition(PedCoors);
+
+                        CVector Temp = SpawnCoors - PedCoors;
+                        Temp.Normalise();
+                        // the angle goes into the headings first and the local is read back from them (fst to both)
+                        pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = CMaths::ATan2(-Temp.x, Temp.y);
+                        PedOrientation = pPed->m_fCurrentHeading;
+                        pPed->SetHeading(PedOrientation);
+                        CWorld::Add(pPed);
+
+                        if (FindPlayerPed(-1)->GetWantedLevel() > 1)
+                        {
+                            pPed->GiveWeapon(WEAPONTYPE_PISTOL, 30000, true);
+                            pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+                        }
+
+                        CPed *pTargetPed = FindPlayerPed(-1);
+                        CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 2);
+                        pTask->SetAimImmediate(true);
+                        pTask->SetWaitForPlayerToBeSafe(true);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+                        pPed->GetPedIntelligence()->AddEvent(event, false);
+                        pPed->GetPedIntelligence()->Process();
+                        NumberCopPeds--;
+                    }
+                }
+            }
+        }
+    }
+}
+
+CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
+                               bool bCriminal)
+{
+    ePedType NewPedType;
+    Int32 NewPedOccupation;
+    bool assumePedIsAvailable = true;
+    CVector vecDriverPosition;
+    int32 defaultPed = 7;
+    int door = -1;
+    CVector posn = FindPlayerCoors(-1);
+
+    vecDriverPosition = pVehicle->GetPosition();
+
+    Int32 DriverMI = FindSpecificDriverModelForCar_ToUse(pVehicle->GetModelIndex());
+
+    if (bDriver && DriverMI >= 0 && CStreaming::HasModelLoaded(DriverMI))
+    {
+        NewPedOccupation = DriverMI;
+        NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(DriverMI))->GetDefaultPedType();
+    }
+    else
+    {
+        // the vehicle model IDs are literals: there's no enum for them in the DWARF
+        switch (pVehicle->GetModelIndex())
+        {
+        case 430:  // predator
+        case 497:  // polmav
+        case 596:  // copcarla
+        case 597:  // copcarsf
+        case 598:  // copcarvg
+        case 599:  // copcarru
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_NORMAL;
+            break;
+        // the copbike's case comes first: the case blocks follow the cop types' order
+        case 523:  // copbike
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_MOTORCYCLE;
+            break;
+        case 427:  // enforcer
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_SWAT;
+            break;
+        case 490:  // fbiranch
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_FBI;
+            break;
+        case 432:  // rhino
+        case 433:  // barracks
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_ARMY;
+            break;
+        case 416:  // ambulan
+            NewPedType = PEDTYPE_MEDIC;
+            NewPedOccupation = CStreaming::GetDefaultMedicModel();
+            break;
+        case 407:  // firetruk
+            NewPedType = PEDTYPE_FIRE;
+            NewPedOccupation = CStreaming::GetDefaultFiremanModel();
+            break;
+        case 570:
+            NewPedOccupation = ChooseCivilianOccupation(false, false, -1, -1, -1, false, true, false, NULL);
+            if (NewPedOccupation == -1)
+                NewPedOccupation = defaultPed;
+            NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
+            break;
+        default:
+            assumePedIsAvailable = false;
+            if (CarRating >= 14 && CarRating <= 23)
+            {
+                NewPedType = (ePedType)(CarRating - 7);
+                NewPedOccupation = ChooseGangOccupation(CarRating - 14);
+            }
+            else
+            {
+                NewPedOccupation = ChooseCivilianOccupationForVehicle(bMustBeMale, pVehicle);
+                if (NewPedOccupation < 0)
+                    NewPedOccupation = defaultPed;
+                NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
+            }
+            break;
+        }
+    }
+
+    if (NewPedOccupation < 0)
+        NewPedOccupation = defaultPed;
+
+    if (!assumePedIsAvailable && !CModelInfo::GetModelInfo(NewPedOccupation)->GetRwObject())
+    {
+        NewPedOccupation = defaultPed;
+        NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
+    }
+
+    CPed *pPed = AddPed(NewPedType, NewPedOccupation, vecDriverPosition, false);
+
+    if (seat_num < 0)
+        door = 0;
+    else
+        door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, seat_num);
+
+    CCarEnterExit::SetPedInCarDirect(pPed, pVehicle, door, bDriver);
+
+    if (bCriminal)
+    {
+        UpdatePedCount(pPed, 1);
+        pPed->SetPedType(PEDTYPE_CRIMINAL);
+        UpdatePedCount(pPed, 0);
+    }
+
+    return pPed;
 }

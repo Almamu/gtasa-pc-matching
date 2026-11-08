@@ -46,6 +46,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 612710,src/Game/Peds/Population.cpp,?AddPed@CPopulation@@SAPAVCPed@@W4ePedType@@IABVCVector@@_N@Z,matching,1472,90,83edc0,128,cc,83edc0
 613180,src/Game/Peds/Population.cpp,?ChooseCivilianCoupleOccupations@CPopulation@@SAXAAH0@Z,matching,224,90,,,,
 613260,src/Game/Peds/Population.cpp,?ChooseCivilianOccupationForVehicle@CPopulation@@SAH_NPAVCVehicle@@@Z,matching,400,90,,,,
+6133f0,src/Game/Peds/Population.cpp,?CreateWaitingCoppers@CPopulation@@SAXVCVector@@M@Z,matching,1552,90,83ee70,64,cc,83ee70
+613a00,src/Game/Peds/Population.cpp,?AddPedInCar@CPopulation@@SAPAVCPed@@PAVCVehicle@@_NHH11@Z,matching,720,90,,,,
 613cd0,src/Game/Peds/Population.cpp,?PlaceMallPedsAsStationaryGroup@CPopulation@@SAXABVCVector@@H@Z,matching,144,90,,,,
 613d60,src/Game/Peds/Population.cpp,?PlaceCouple@CPopulation@@SAXW4ePedType@@H0HVCVector@@@Z,matching,1200,90,83eeb0,64,cc,83eeb0
 6143e0,src/Game/Peds/Population.cpp,?FindDistanceToNearestPedOfType@CPopulation@@SAMW4ePedType@@VCVector@@@Z,matching,176,90,,,,
