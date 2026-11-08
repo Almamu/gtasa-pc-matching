@@ -12,6 +12,15 @@ class CPtrList;
 class CQuadTreeNode;
 class CVector2D;
 
+// CEntryExit::flags (Android's names)
+#define EEFLAG_RUBBISH_VISIBLE 0x0001
+#define EEFLAG_SKIP_WALK_IN 0x0002
+#define EEFLAG_LINK_TO_PAIR 0x0004
+#define EEFLAG_SHOP 0x0008
+#define EEFLAG_LEAVE_SHOP 0x0010
+#define EEFLAG_CARS_ALLOWED 0x0020
+#define EEFLAG_BIKES_ALLOWED 0x0040
+
 class CEntryExit
 {
 public:
