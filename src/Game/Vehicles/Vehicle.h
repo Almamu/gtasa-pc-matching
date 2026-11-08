@@ -206,19 +206,21 @@ public:
     UInt8 WinchType : 2;
     uint8 _pad4a9[0x2];  // 0x4a9: not declared yet
     UInt8 AmmoInClip;  // 0x4ab
-    uint8 _pad4ac[0x8];  // 0x4ac: not declared yet
+    uint8 _pad4ac[0x4];  // 0x4ac: not declared yet
+    float nBodyDirtLevel;  // 0x4b0
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
-    uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
+    CEntity *pBombOwner;  // 0x4cc
     UInt32 DontUseSmallerRemovalRange;  // 0x4d0
     UInt32 TimeOfLastShotFired;  // 0x4d4
     uint32 m_nTimeOfDeath;  // 0x4d8
     UInt16 GetOutOfCarTimer;  // 0x4dc
     UInt16 DelayedExplosion;  // 0x4de
-    uint8 _pad4e0[0x18];  // 0x4e0: not declared yet
+    CEntity *pDelayedExplosionInflictor;  // 0x4e0
+    uint8 _pad4e4[0x14];  // 0x4e4: not declared yet
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
@@ -226,7 +228,9 @@ public:
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
-    uint8 _pad51a[0x5a];  // 0x51a: not declared yet
+    uint8 _pad51a;  // 0x51a: not declared yet
+    uint8 m_hassleStatus;  // 0x51b
+    uint8 _pad51c[0x58];  // 0x51c: not declared yet
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
@@ -240,7 +244,9 @@ public:
     float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
-    uint8 _pad598[0x8];  // 0x598: not declared yet
+    Int16 m_remapTxd;  // 0x598
+    Int16 m_newRemapTxd;  // 0x59a
+    RwTexture *m_pRemapTexture;  // 0x59c
 
     CVehicle(UInt8 CreatedBy);
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
@@ -319,8 +325,33 @@ public:
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
     bool IsPassenger(const CPed *pPed) const;
+    bool IsPassenger(int iModelIndex) const;
+    bool IsDriver(int iModelIndex) const;
     int32 GetRemapIndex();
+    void SetRemapTexDictionary(int32 index);
     void SetRemap(int32 index);
+    void SetCollisionLighting(uint8 light);
+    void CustomCarPlate_TextureDestroy();
+    void ProcessDelayedExplosion();
+    Bool8 CanDoorsBeDamaged() const;
+    bool CanPedEnterCar() const;
+    void ProcessCarAlarm();
+    bool IsVehicleNormal() const;
+    void ActivateBomb();
+    void ActivateBombWhenEntered();
+    float HeightAboveCeiling(float Height, eFlightModel nType);
+    void UpdateClumpAlpha();
+    void SetGettingInFlags(uint8 nGettingIn);
+    void SetGettingOutFlags(uint8 nGettingOut);
+    int32 GetSpareHasslePosId();
+    void SetHasslePosId(int32 posId, bool used);
+    void InitWinch(Int32 ArgWinchType);
+    void RemoveWinch();
+    void ReleasePickedUpEntityWithWinch();
+    CPhysical *QueryPickedUpEntityWithWinch();
+    float GetRopeHeightForHeli();
+    void SetRopeHeightForHeli(float RopeHeight);
+    void PreRenderDriverAndPassengers();
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);

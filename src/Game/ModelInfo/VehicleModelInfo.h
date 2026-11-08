@@ -61,7 +61,7 @@ public:
     int16 m_wheelId;  // 0x48
     int16 m_handlingId;  // 0x4a
     int8 m_numDoors;  // 0x4c
-    uint8 _pad4d[0x4e - 0x4d];  // not declared yet
+    int8 m_inList;  // 0x4d
     int8 m_flags;  // 0x4e
     int8 m_wheelUpgradeClass;  // 0x4f
     Int8 m_NumTimesUsed;  // 0x50
@@ -85,6 +85,7 @@ public:
     RpMaterial *m_aDirtMaterials[16];  // 0x230
     uint8 _pad270[0x2d6 - 0x270];  // not declared yet
     int16 m_upgradeModels[18];  // 0x2d6
+    int16 m_remaps[4];  // 0x2fa
 
     bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) != 0; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
@@ -93,6 +94,10 @@ public:
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
+    int32 GetVehicleList() { return m_inList; }
+    int32 GetNumRemaps();
+    int16 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
+    static void ResetEditableMaterials(RpClump *pClump);
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
     static int32 GetNumWheelUpgrades(int32 wheelClass);

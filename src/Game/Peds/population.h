@@ -8,6 +8,7 @@
 class C2dEffect;
 class CObject;
 class CPed;
+class CVehicle;
 class CVector;
 
 class CLoadedCarGroup
@@ -26,6 +27,8 @@ public:
 class CPopulation
 {
 public:
+    static CPed *AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, Int32 seat_num, bool bMustBeMale,
+                             bool bCriminal);
     static Int32 ms_nNumEmergency;
     static Int32 ms_nTotalCarPassengerPeds;
     static Int32 ms_nTotalCivPeds;
