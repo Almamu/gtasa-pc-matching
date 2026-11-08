@@ -63,3 +63,6 @@ public:
     bool ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce,
                              bool bCollidingWithMap);
 };
+
+// declared only: defined, it would get a dynamic initialiser of its own
+extern cBuoyancy mod_Buoyancy;
