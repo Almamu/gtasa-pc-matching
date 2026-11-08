@@ -79,7 +79,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 669f30,src/Game/Task/TaskGoTo.cpp,?ValidNodes@CTaskComplexWander@@ABE_NXZ,matching,48,90,,,,
 669f60,src/Game/Task/TaskGoTo.cpp,?ComputeTargetPos@CTaskComplexWander@@IBEXPBVCPed@@AAVCVector@@ABVCNodeAddress@@@Z,matching,80,90,,,,
 669fb0,src/Game/Task/TaskGoTo.cpp,?CanJoinGang@CTaskComplexWanderGang@@QAEEXZ,matching,64,90,,,,
-669ff0,src/Game/Task/TaskGoTo.cpp,?GetDistanceSqToNode@CTaskComplexWanderGang@@QAEMPAVCPed@@@Z,nonmatching,272,90,,,,
+669ff0,src/Game/Task/TaskGoTo.cpp,?GetDistanceSqToNode@CTaskComplexWanderGang@@QAEMPAVCPed@@@Z,matching,272,90,,,,
 66a100,src/Game/Task/TaskGoTo.cpp,??0CTaskComplexAvoidOtherPedWhileWandering@@QAE@PAVCPed@@ABVCVector@@H@Z,matching,192,90,845030,32,cc,845030
 66a1c0,src/Game/Task/TaskGoTo.cpp,?GetTaskType@CTaskComplexAvoidOtherPedWhileWandering@@UBEHXZ,matching,16,90,,,,
 66a1d0,src/Game/Task/TaskGoTo.cpp,??1CTaskComplexAvoidOtherPedWhileWandering@@UAE@XZ,matching,96,90,845050,32,cc,845050

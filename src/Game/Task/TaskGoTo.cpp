@@ -2259,27 +2259,29 @@ bool8 CTaskComplexWanderGang::CanJoinGang()
     return false;
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the first MagnitudeSqr sums its squares z, x, y where the original sums z, y, x; the second, written the
-// same, matches. The node's GetCoors is the out-of-line copy (420a10) in both.
+// FAKEMATCH (#1131): the squares written out over a local, where MagnitudeSqr() on the difference sums the first
+// one's squares z, x, y (the original sums z, y, x in both)
 float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
 {
     float distSqNext, distSqLast;
     if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
-        distSqNext =
-            (ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition())
-                .MagnitudeSqr();
+    {
+        CVector vDiff =
+            ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
+        distSqNext = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+    }
     else
         distSqNext = 999999.0f;
     if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
-        distSqLast =
-            (ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition())
-                .MagnitudeSqr();
+    {
+        CVector vDiff =
+            ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition();
+        distSqLast = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+    }
     else
         distSqLast = 999999.0f;
     return MIN(distSqLast, distSqNext);
 }
-#endif
 
 inline float CEntity::GetBoundRadius() const
 {
