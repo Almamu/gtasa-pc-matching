@@ -9,6 +9,7 @@
 
 class CEntity;
 class CObject;
+class CVehicle;
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -208,6 +209,35 @@ public:
     }
     virtual int GetWanderType() const { return 2; }
     virtual void ScanForStuff(CPed *pPed) {}
+};
+
+// 0x34 bytes
+class CTaskComplexGoToPointAnyMeans : public CTaskComplex
+{
+public:
+    static const float ms_fTargetRadius;
+    static const float ms_fOnFootDistance;
+private:
+    CVector m_vTarget;  // 0x0c
+    int m_iMoveState;  // 0x18
+    float m_fTargetRadius;  // 0x1c
+    CVehicle *m_pTargetVehicle;  // 0x20
+    int m_iDesiredCarModel;  // 0x24
+    CTaskTimer m_forceMakeCarTimer;  // 0x28
+public:
+    CTaskComplexGoToPointAnyMeans(const int, const CVector &, const float, const int);
+    CTaskComplexGoToPointAnyMeans(const int, const CVector &, CVehicle *, const float, const int);
+    virtual ~CTaskComplexGoToPointAnyMeans();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointAnyMeans(m_iMoveState, m_vTarget, m_pTargetVehicle, m_fTargetRadius,
+                                                 m_iDesiredCarModel);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_ANY_MEANS; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetTarget(const CVector &);
 };
 
 // 0x28 bytes
