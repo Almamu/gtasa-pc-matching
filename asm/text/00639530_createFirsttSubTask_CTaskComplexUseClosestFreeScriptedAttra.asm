@@ -11,14 +11,14 @@ extern _ZN5CTasknwEj:near
 extern _eh_handler_639530:near
 extern g_InterestingEvents:byte
 extern sub_634740:near
-public ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
+public _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed
 public loc_63959a
 public loc_6395d4
 public loc_63960a
 public loc_63961e
 public loc_639640
 .text segment byte public use32 'CODE'
-?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:
+_ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_639530

@@ -112,6 +112,9 @@ public:
     void ApplyTurnSpeed();
     bool CheckCollision();
     void ApplyMoveForce(CVector vecForce);
+    // out of line in other files (4abba0 and 65da70)
+    void ApplyMoveForce(float fx, float fy, float fz);
+    void ApplyTurnForce(float fx, float fy, float fz, float ox, float oy, float oz);
     float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);
     float GetDistanceTravelled() { return m_fTrueDistanceTravelled; }

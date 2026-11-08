@@ -5,12 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN4CPed3SayEtjfhhh:near
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-public ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z
+public _ZN14CTaskSimpleSay10ProcessPedEP4CPed
 public loc_48e45d
 public loc_48e494
 public loc_48e4ac
 .text segment byte public use32 'CODE'
-?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z:
+_ZN14CTaskSimpleSay10ProcessPedEP4CPed:
 push esi
 mov esi, ecx
 mov al, byte ptr [esi + 018h]

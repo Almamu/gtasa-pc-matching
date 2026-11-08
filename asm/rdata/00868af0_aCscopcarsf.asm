@@ -35,18 +35,18 @@ extern ?controlSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN30CTaskComplexPlayHandSignalAnim14ControlSubTaskEP4CPed:near
 extern ?controlSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern ?controlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor14ControlSubTaskEP4CPed:near
 extern _ZNK27CTaskComplexCarDriveMission8SetUpCarEv:near
 extern ?createFirstSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createFirstSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN30CTaskComplexPlayHandSignalAnim18CreateFirstSubTaskEP4CPed:near
 extern ?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed:near
 extern ?createNextSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createNextSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN30CTaskComplexPlayHandSignalAnim17CreateNextSubTaskEP4CPed:near
 extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern ?createNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed:near
 extern ?getId@CTaskComplexBeStill@@UAEI@Z:near
 extern _ZNK27CTaskComplexCarDriveMission11GetTaskTypeEv:near
 extern ?getId@CTaskComplexEvasiveDiveAndGetUp@@UAEI@Z:near
@@ -134,7 +134,7 @@ extern CEventSeenCop__getPriority:near
 extern CEventSeenCop__m14:near
 extern CEventSeenCop__m40:near
 extern CEventSeenCop__scalar_dtor:near
-extern CEventVehicleDamageWeapon__getId:near
+extern _ZNK25CEventVehicleDamageWeapon12GetEventTypeEv:near
 extern CEventVehicleDamageWeapon__m40:near
 extern CEventVehicleDamageWeapon__scalar_dtor:near
 extern CEventVehicleDamage__getPriority:near
@@ -7340,7 +7340,7 @@ unk_86d638:
 db 0CDh,0CCh,04Ch,03Dh,00h,00h,00h,00h
 __vt__CEventVehicleDamageWeapon:
 dd offset CEventVehicleDamageWeapon__scalar_dtor
-dd offset CEventVehicleDamageWeapon__getId
+dd offset _ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
 dd offset CEventVehicleDamage__getPriority
 dd offset CEventVehicleDamage__mC
 dd offset _ZNK22CEventEditableResponse5CloneEv
@@ -8315,9 +8315,9 @@ dd offset ?getId@CTaskComplexUseClosestFreeScriptedAttractor@@UAEI@Z
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset ?createNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?controlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor14ControlSubTaskEP4CPed
 __vt__CTaskComplexUseMobilePhone:
 dd offset CTaskComplexUseMobilePhone__scalar_dtor
 dd offset CTaskComplexUseMobilePhone__clone
