@@ -1952,7 +1952,9 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
                     float fVehicleMass = m_pPunterPed->m_pMyVehicle->m_fMass;
                     float fPunterMass = m_pPunterPed->m_fMass;
-                    float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
+                    const float fVehicleForce = fVehicleMass / 15.0f;
+                    float fForceVal = fVehicleForce < 150.0f ? fVehicleForce : 150.0f;
+                    fForceVal = fForceVal > fPunterMass ? fForceVal : fPunterMass;
 
                     fForceVal = fRand * fForceVal;
 
