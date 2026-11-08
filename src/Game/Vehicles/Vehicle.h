@@ -211,7 +211,10 @@ public:
     UInt8 WinchType : 2;
     uint8 _pad4a9[0x2];  // 0x4a9: not declared yet
     UInt8 AmmoInClip;  // 0x4ab
-    uint8 _pad4ac[0x8];  // 0x4ac: not declared yet
+    UInt8 PacMansCollected;  // 0x4ac
+    UInt8 PedsPositionForRoadBlock;  // 0x4ad
+    UInt8 NumPedsForRoadBlock;  // 0x4ae
+    uint8 _pad4af[0x5];  // 0x4af: not declared yet
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
@@ -360,6 +363,7 @@ public:
     CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
     void DoFixedMachineGuns();
     void FireFixedMachineGuns();
+    CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
     void SetMatrixForOrientation(float Orientation)
     {
         CMatrix &mat = *m_pMat;
