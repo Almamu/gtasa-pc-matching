@@ -10,7 +10,7 @@ extern CCheat__ToggleCheat:near
 extern CPed__ClearWeapon:near
 extern CPhysical__isCollidedWithEntity:near
 extern CPhysical__setSomething:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CVector__Add:near
 extern CVector__Scale_0:near
 extern CWeapon__AddGunshell:near
@@ -329,7 +329,7 @@ push 0
 push 0
 push 0
 mov ecx, esi
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 push 0
 push 0
 push 0

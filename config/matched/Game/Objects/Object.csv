@@ -50,6 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a1f20,src/Game/Objects/Object.cpp,??3CObject@@SAXPAX@Z,matching,64,90,,,,
 5a1f60,src/Game/Objects/Object.cpp,?Create@CObject@@SAPAV1@H_N@Z,matching,272,90,83d300,48,90,83d300
 5a2070,src/Game/Objects/Object.cpp,?Create@CObject@@SAPAV1@PAVCDummyObject@@@Z,matching,192,90,83d330,32,90,83d330
+5a2130,src/Game/Objects/Object.cpp,?ProcessControl@CObject@@UAEXXZ,matching,2160,90,,,,
 5a29a0,src/Game/Objects/Object.cpp,?ProcessControlLogic@CObject@@QAEXXZ,matching,496,90,,,,
 5a2b90,src/Game/Objects/Object.cpp,?IsObjectPointerValid_NotInWorld@@YA_NPAVCObject@@@Z,matching,64,90,,,,
 5a2bd0,src/Game/Objects/Object.cpp,??_GCObject@@UAEPAXI@Z,matching,80,90,,,,

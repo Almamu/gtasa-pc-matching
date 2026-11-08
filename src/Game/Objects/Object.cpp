@@ -44,6 +44,7 @@
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Floater.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/Automobile.h"
 #include "../Vehicles/train.h"
 #include "../Vehicles/WaterCreatures.h"
 
@@ -52,6 +53,14 @@ class CGarages
 public:
     static bool IsModelIndexADoor(int32 nModelIndex);
 };
+
+typedef const float TweakFloat;
+
+static TweakFloat BOMB_TAIL_FORCEMULT = -0.05f;
+static TweakFloat BOMB_TAIL_DAMPMULT = 0.2f;
+static TweakFloat OBJECT_AUTO_ATTACH_SPEED = 0.0001f;
+static TweakFloat OBJECT_AUTO_ATTACH_ROTSPEED = 0.0001f;
+static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f;  // PI / 6
 
 inline float CEntity::GetBoundRadius() const
 {
@@ -1384,5 +1393,169 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
 
         if (pFxSys)
             pFxSys->PlayAndKill();
+    }
+}
+
+// Android's, with PC's own test of the car below: a forklift (530) only counts with its word at 0x86c above 0
+void CObject::ProcessControl()
+{
+    bool bIsAnimated = false;
+
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
+    if (pModelInfo->GetRwModelType() == rpCLUMP && ((CClumpModelInfo *)pModelInfo)->GetIsAnimated() && GetRwObject())
+        bIsAnimated = true;
+
+    if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL &&
+        !IsMIMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
+        GetDamageEntity() &&
+        (GetDamageEntity()->GetModelIndex() == 406 ||
+         (GetDamageEntity()->GetModelIndex() == 530 &&
+          ((CAutomobile *)GetDamageEntity())->m_nSuspensionHydraulics > 0)) &&
+        !CRopes::IsCarriedByRope(this))
+    {
+        if (m_nCollisionDamageEffect && GetDamageImpulseMagnitude() > 5.0f)
+            ObjectDamage(GetDamageImpulseMagnitude(), &m_vecDamagePos, &m_vecDamageNormal, GetDamageEntity(),
+                         WEAPONTYPE_RAMMEDBYCAR);
+
+        if (m_vecDamageNormal.z > 0.3f)
+        {
+            CVehicle *pCar = (CVehicle *)GetDamageEntity();
+            m_nNoOfStaticFrames = 0;
+            CVector vecOffset = GetPosition() - pCar->GetPosition();
+            CVector vecSpeed = pCar->GetSpeed(vecOffset) - m_vecMoveSpeed;
+            if (vecSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_SPEED &&
+                m_vecTurnSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_ROTSPEED)
+            {
+                AttachEntityToEntity(pCar, (CVector *)NULL, (RtQuat *)NULL);
+                SetElasticity(0.2f);
+            }
+        }
+    }
+
+    m_nObjectFlags.bLandedOnMovingCol = false;
+
+    if (!GetIsStuck() && !GetIsStatic() && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
+        !m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
+        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
+        if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()) &&
+            m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()))
+        {
+            m_nNoOfStaticFrames++;
+            if (m_nNoOfStaticFrames > 10 && !GetNeverGoStatic())
+            {
+                m_nNoOfStaticFrames = 10;
+
+                if (!bIsAnimated)
+                    SetIsStatic(true);
+
+                m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+                return;
+            }
+        }
+        else
+        {
+            m_nNoOfStaticFrames = 0;
+        }
+    }
+
+    if (!GetIsStatic())
+        CPhysical::ProcessControl();
+
+    if (bIsAnimated)
+        SetIsStatic(false);
+
+    CVector CentreOfBuoyancy;
+    CVector BuoyancyForce;
+    if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
+    {
+        m_nPhysicalFlags.bForceFullWaterCheck = true;
+        m_nPhysicalFlags.bIsInWater = true;
+
+        SetIsStatic(false);
+
+        ApplyMoveForce(BuoyancyForce);
+        ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
+
+        float fPow = CMaths::Pow(0.97f, CTimer::GetTimeStep());
+        m_vecMoveSpeed *= fPow;
+        m_vecTurnSpeed *= fPow;
+    }
+    else if (m_nModelIndex != MI_BUOY)
+    {
+        m_nPhysicalFlags.bForceFullWaterCheck = false;
+    }
+
+    if (m_pObjectInfo->m_causesExplosion)
+    {
+        if (m_nObjectFlags.bHasExploded && m_nFlags.bIsVisible)
+        {
+            if ((CGeneral::GetRandomNumber() & 31) == 10)
+            {
+                m_nPhysicalFlags.bIgnoresExplosions = true;
+                m_nFlags.bIsVisible = false;
+                m_nFlags.bUsesCollision = false;
+                SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                m_nPhysicalFlags.bDoGravity = false;
+
+                DeleteRwObject();
+            }
+        }
+    }
+
+    if (GetModelIndex() == miRcbomb)
+    {
+        ApplyTurnForce(m_fTurnMass * BOMB_TAIL_FORCEMULT * m_vecMoveSpeed, -GetMatrix().GetForward());
+        m_vecMoveSpeed *= CMaths::Pow(1.0f - m_vecMoveSpeed.MagnitudeSqr() * BOMB_TAIL_DAMPMULT, CTimer::GetTimeStep());
+    }
+
+    if (m_nFlags.bIsBIGBuilding)
+        SetIsInSafePosition(true);
+
+    static float DOOR_PHYSICS_SPRING_ANGLE_LIMIT = 0.3f;
+    static float DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT = 0.02f;
+    static float DOOR_PHYSICS_SPRING_ROT_FORCE = 0.002f;
+
+    if (m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle > -1000.0f)
+    {
+        float fSwingSpring = GetHeading();
+        if (fSwingSpring > m_fOriginalAngle + PI)
+            fSwingSpring -= TWOPI;
+        else if (fSwingSpring < m_fOriginalAngle - PI)
+            fSwingSpring += TWOPI;
+        fSwingSpring = m_fOriginalAngle - fSwingSpring;
+
+        if (CMaths::Abs(fSwingSpring) > DOOR_MIN_OPEN_ANGLE)
+            m_nObjectFlags.bDoorOpenedEnough = true;
+
+        if (fSwingSpring > DOOR_PHYSICS_SPRING_ANGLE_LIMIT)
+            fSwingSpring = DOOR_PHYSICS_SPRING_ANGLE_LIMIT;
+        else if (fSwingSpring < -DOOR_PHYSICS_SPRING_ANGLE_LIMIT)
+            fSwingSpring = -DOOR_PHYSICS_SPRING_ANGLE_LIMIT;
+
+        if ((fSwingSpring > 0.0f && m_vecTurnSpeed.z < DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT) ||
+            (fSwingSpring < 0.0f && m_vecTurnSpeed.z > -DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT))
+        {
+            m_vecTurnSpeed.z += fSwingSpring * DOOR_PHYSICS_SPRING_ROT_FORCE * CTimer::GetTimeStep();
+        }
+
+        if (fSwingSpring != 0.0f && m_nObjectFlags.bWasDoorLocked)
+            AudioEngine.ReportDoorMovement(this);
+
+        if (GetIsStuck() || GetIsStatic())
+            return;
+
+        if (CMaths::Abs(fSwingSpring) < 0.01f &&
+            (m_nObjectFlags.bWasDoorLocked || CMaths::Abs(m_vecTurnSpeed.z) < 0.01f))
+        {
+            SetIsStatic(true);
+            m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+            if (m_nObjectFlags.bWasDoorLocked && m_nObjectFlags.bDoorOpenedEnough)
+                LockDoor();
+        }
     }
 }
