@@ -13,9 +13,8 @@ timers in locals 32 and 33; `CTheScripts::Init` reads 200000 bytes of `main.scm`
 `GivePedScriptedTask`'s `push ebp ... pop ebp` around one pool read is cl's own output, not a rewrite. The symptoms of
 this date have the source forms that closed `DrawScriptSpritesAndRectangles`, `CTheScripts::Init` and the cleanup drafts.
 
-**Decided:** `_textures` and `_currentTaskSequence` failed the name check, so they're renamed across `asm/` to
-`CTheScripts::ScriptSprites` and `CTaskSequences::ms_iActiveSequence` (as the open TaskBasic pull requests do for the
-second). `CDecisionMakerTypes` is declared in the file, as script4.cpp does, since no header has it yet.
+**Decided:** `_textures` and `_currentTaskSequence` failed the name check and were renamed to
+`CTheScripts::ScriptSprites` and `CTaskSequences::ms_iActiveSequence`, as main has since done too. `CDecisionMakerTypes` is declared in the file, as script4.cpp does, since no header has it yet.
 
 **Next:** `CMissionCleanup::Process` and `ProcessCommands100To199`/`200To299` weren't started; the decision-maker inline
 copies (4650a0 to 4652a0, 4684f0) need `CDecisionMakerTypes` in a header.
