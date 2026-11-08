@@ -96,8 +96,8 @@ void CPathFind::AddNodeToList(CPathNode *pNode, Int32 Dist)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): its loop padding is a 3-byte `lea esp, [esp]` where cl gives 4 bytes, so the rest sits a byte
-// early, with a stray `87` after the `ret`. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl
+// gives 4 bytes, so the rest sits a byte early, with a stray `87` after the `ret`. Otherwise the same.
 bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
 {
     CPathNode *pNode = ThePaths.FindNodePointer(Node1);
@@ -156,8 +156,8 @@ void CPathFind::RegisterMarker(CVector *pCoors)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): its loop padding is a 2-byte `lea ecx, [ecx]` where cl gives 3 bytes, so the rest sits a byte
-// early. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 2-byte `lea ecx, [ecx]` where cl
+// gives 3 bytes, so the rest sits a byte early. Otherwise the same.
 // Follows the road from pFromNode on through pToNode for as long as it doesn't fork (parking and other special nodes
 // don't count as a way on): true if it ends.
 bool CPathFind::ThisNodeWillLeadIntoADeadEnd(CPathNode *pToNode, CPathNode *pFromNode)
@@ -236,8 +236,8 @@ bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode *pNode)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): `and [esi + eax + 19h], bl` has base and index the other way round from cl's `[eax + esi +
-// 19h]`. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): `and [esi + eax + 19h], bl` has base and index the
+// other way round from cl's `[eax + esi + 19h]`. Otherwise the same.
 void CPathFind::UnMarkAllRoadNodesAsDontWander()
 {
     for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
@@ -268,9 +268,9 @@ void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): a 3-byte `lea esp, [esp]` for cl's 7, `mov al, [edx + esi]` / `shr al, 1` / `and al, 1` where
-// cl has `xor eax, eax` / `mov al, [esi + edx]` / `shr eax, 1` / `and eax, 1`, and junk after the `ret`. Otherwise the
-// same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): a 3-byte `lea esp, [esp]` for cl's 7, `mov al, [edx +
+// esi]` / `shr al, 1` / `and al, 1` where cl has `xor eax, eax` / `mov al, [esi + edx]` / `shr eax, 1` / `and eax, 1`,
+// and junk after the `ret`. Otherwise the same.
 bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 {
     Int16 Neighbours;
@@ -292,8 +292,9 @@ bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): a 3-byte `lea esp, [esp]` for cl's 7, `mov al, [edx + esi]` / `and al, 1` where cl has `xor
-// eax, eax` / `mov al, [esi + edx]` / `and eax, 1`, and junk after the `ret`. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): a 3-byte `lea esp, [esp]` for cl's 7, `mov al, [edx +
+// esi]` / `and al, 1` where cl has `xor eax, eax` / `mov al, [esi + edx]` / `and eax, 1`, and junk after the `ret`.
+// Otherwise the same.
 bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
 {
     Int16 Neighbours;
@@ -404,8 +405,8 @@ float CCarPathLink::OneWayLaneOffset()
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): base and index swapped in ten addresses, `66 83 FA FF` for `cmp dx, -1` where cl has `66 81 FA
-// FF FF`, and a `jmp` left after the `ret`. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses, `66 83 FA FF`
+// for `cmp dx, -1` where cl has `66 81 FA FF FF`, and a `jmp` left after the `ret`. Otherwise the same.
 bool CAutomobile::HasCarStoppedBecauseOfLight() const
 {
     if (GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS)
@@ -509,8 +510,9 @@ bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float 
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): `cmp byte ptr [esi + ebx], 0` has base and index the other way round from cl's `[ebx + esi]`.
-// Otherwise the same (a static ToBeStreamed and no RegionIndex local changed nothing).
+// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp byte ptr [esi + ebx], 0` has base and index the
+// other way round from cl's `[ebx + esi]`. Otherwise the same (a static ToBeStreamed and no RegionIndex local changed
+// nothing).
 void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 {
     Int32 RegionX, RegionY;
@@ -567,8 +569,8 @@ void CPathFind::StartNewInterior(UInt32 ID)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): the six reads and writes of ConnectsToGiven have base and index the other way round from cl's
-// (`[ecx + eax + ...]` against `[eax + ecx + ...]`). Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): the six reads and writes of ConnectsToGiven have base
+// and index the other way round from cl's (`[ecx + eax + ...]` against `[eax + ecx + ...]`). Otherwise the same.
 void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
 {
     Int32 FreeLink;
@@ -599,8 +601,8 @@ void CPathFind::AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalN
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): the two ConnectsToGiven accesses have base and index the other way round from cl's, and junk
-// follows the `ret`. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): the two ConnectsToGiven accesses have base and index
+// the other way round from cl's, and junk follows the `ret`. Otherwise the same.
 void CPathFind::RemoveInteriorLinks(Int32 Node)
 {
     Int32 TestNode, Link;
@@ -640,9 +642,9 @@ void MakeSureLinkExists(Int8 Node, Int8 LinkedTo)
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): base and index swapped in ten addresses (with the 4-byte `[ebp + edx + 0]` forms that brings),
-// `66 83 3E FF` for `cmp word ptr [esi], -1` where cl has `66 81 3E FF FF`, and junk after the `ret`. Otherwise the
-// same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses (with the
+// 4-byte `[ebp + edx + 0]` forms that brings), `66 83 3E FF` for `cmp word ptr [esi], -1` where cl has `66 81 3E FF
+// FF`, and junk after the `ret`. Otherwise the same.
 void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode)
 {
     CPathNode *pNode = &pNodes[Node.GetRegion()][Node.GetIndex()];
@@ -697,7 +699,8 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAdd
 
 #ifdef NONMATCHING
 // Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md): base and index swapped in two addresses, and a `jmp` left after the `ret`. Otherwise the same.
+// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in two addresses, and a `jmp`
+// left after the `ret`. Otherwise the same.
 void CPathFind::RemoveInterior(UInt32 ID)
 {
     Int32 Slot;
@@ -1175,7 +1178,8 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
 #ifdef NONMATCHING
 // Differs only in scheduling, in three places (14 bytes): the original loads pNodes[] of OtherNode's region before
 // OtherNode itself, stores Crs1.x after reading pNode's CoorsY, and pushes &Crs1 after the last `fmul`. MIN with the
-// distance in a local changed nothing, and no pOtherNode made it worse.
+// distance in a local changed nothing, and no pOtherNode made it worse, as did Crs2 first, Crs1 before pOtherNode,
+// an `if` for the minimum and the two declared ahead of their assignments; pOtherNode by `&pNodes[..][..]` is the same.
 float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCoors)
 {
     float SmallestDist = 999999.9f;
@@ -1811,7 +1815,8 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
 
 #ifdef NONMATCHING
 // Differs only in the Width test: the original has `cmp byte ptr [esi + 16h], bl`, where ours loads Width into al first
-// and compares that (2 bytes longer). `Width == 0` gives the same as `!Width`.
+// and compares that (2 bytes longer). `Width == 0` gives the same as `!Width`, and so do `<= 0`, `== false`, a cast
+// to Int8 and the arms swapped; float compares make it longer. The cracked exe has the same bytes there.
 CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float *pOrientation,
                                           bool *pSuccess)
 {
