@@ -7,7 +7,7 @@ extern _ZN9CSprite2d6DeleteEv:near
 extern _ZN9CTxdStore11FindTxdSlotEPKc:near
 extern _ZN9CTxdStore11ms_pTxdPoolE:byte
 extern _ZN9CTxdStore9RemoveTxdEi:near
-extern _textures:byte
+extern _ZN11CTheScripts13ScriptSpritesE:byte
 extern aScript:byte
 public _ZN11CTheScripts29RemoveScriptTextureDictionaryEv
 public loc_465a50
@@ -18,7 +18,7 @@ public loc_465a98
 _ZN11CTheScripts29RemoveScriptTextureDictionaryEv:
 push esi
 push edi
-mov esi, offset _textures
+mov esi, offset _ZN11CTheScripts13ScriptSpritesE
 mov edi, 080h
 db 08Dh,064h,024h,00h ; lea esp, [esp]
 loc_465a50:

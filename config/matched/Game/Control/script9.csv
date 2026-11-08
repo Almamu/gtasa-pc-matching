@@ -22,9 +22,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 493960,src/Game/Control/script9.cpp,?IsEntityWithinAnySearchLight@CTheScripts@@SAEPAVCEntity@@PAH@Z,nonmatching,144,90,,,,
 4939f0,src/Game/Control/script9.cpp,?ProcessAllSearchLights@CTheScripts@@SAXXZ,matching,1088,90,,,,
 493e30,src/Game/Control/script9.cpp,?RenderAllSearchLights@CTheScripts@@SAXXZ,nonmatching,432,90,,,,
+493fe0,src/Game/Control/script9.cpp,?ProcessCommands1600To1699@CRunningScript@@QAECH@Z,nonmatching,8112,90,838ae0,192,cc,838ae0
 495fb0,src/Game/Control/script9.cpp,?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UBEPAVCTask@@XZ,matching,176,90,838ba0,32,cc,838ba0
 496060,src/Game/Control/script9.cpp,?SetEntitySeekPosCalculator@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEXABVCEntitySeekPosCalculatorRadiusAngleOffset@@@Z,matching,32,90,,,,
 496080,src/Game/Control/script9.cpp,?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,496,90,838bc0,32,90,838bc0
 496270,src/Game/Control/script9.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@IBEPAVCTask@@HPAVCPed@@@Z,nonmatching,912,90,838be0,128,cc,838be0
 496600,src/Game/Control/script9.cpp,?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,matching,352,90,,,,
+496760,src/Game/Control/script9.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1632,90,838c60,64,90,838c60
 496dc0,src/Game/Control/script9.cpp,?ComputeSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@IBE?AVCVector@@PBVCPed@@@Z,matching,64,90,,,,
+496e00,src/Game/Control/script9.cpp,?ProcessCommands1700To1799@CRunningScript@@QAECH@Z,nonmatching,8992,90,838ca0,240,cc,838ca0

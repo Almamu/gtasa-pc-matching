@@ -56,6 +56,7 @@ class CCam
 {
 public:
     bool Using3rdPersonMouseCam();
+    bool GetWeaponFirstPersonOn();
     // the camera modes (an anonymous enum in the DWARF, Camera.h:101)
     enum
     {
@@ -390,6 +391,8 @@ public:
     void SetWideScreenOn();
     void SetWideScreenOff();
     void SetCamCutSceneOffSet(const CVector &CamCutSceneOffset);
+    void TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntity, CVector &vecOffset, CVector &vecLookAt,
+                                   float fTilt, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlWithSpline(Int16 CamSwitchStyle);
 };
 

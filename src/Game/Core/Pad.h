@@ -225,12 +225,13 @@ public:
     int16 GetSteeringUpDown();
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
+    bool GetPedWalk() { return NewState.m_bPedWalk != 0; }
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
-    static void ClearMouseHistory();
+    void ClearMouseHistory();  // not static on PC: every caller passes the pad in ecx
     bool8 GetConversationYes();
     bool8 GetConversationNo();
     bool8 GetGroupControlForward();
@@ -264,6 +265,8 @@ public:
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
     Int16 sub_540dc0(CPed *pPed);
     Int16 sub_540e20(CPed *pPed);
+    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
+    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }

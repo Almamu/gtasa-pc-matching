@@ -279,6 +279,7 @@ private:
     friend class CTaskSimpleCarSetPedOut;
     friend class CTaskSimpleCarSetPedSlowDraggedOut;
     friend class CTaskSimpleCarSlowDragPedOut;
+    friend class CEventHandler;  // ComputeReviveResponse stores m_nPedState
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
@@ -392,6 +393,13 @@ public:
     bool CanBeDeletedEvenInVehicle();
     bool IsPointerValid();
     void SetCharCreatedBy(const UInt8 a);
+    CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                               eWeaponType nWeaponType);
+    CEntity *AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, float fVerticalLimit,
+                             eWeaponType nWeaponType);
+    void DettachPedFromEntity();
+    void RemoveWeaponForScriptedCutscene();
+    void ReplaceWeaponForScriptedCutscene();
     CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
@@ -467,6 +475,7 @@ public:
     bool IsPedShootable();
     bool UseGroundColModel();
     bool CanBeArrested();
+    bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     bool DoGunFlash(int32 nDuration, bool bLHand);

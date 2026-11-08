@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 #include "../Collision/ColData.h"
+#include <rwcore.h>
 
 class CVector;
 class CVector2D;
@@ -149,7 +150,13 @@ public:
     static UInt32 m_nWaterTimeOffset;
     static bool m_bWaterFog;
     static bool m_bWaterFogScript;
+    static Int32 m_WaterFogHourOfDayStart;
+    static Int32 m_WaterFogHourOfDayEnd;
+    static Int32 m_WaterFogDensity;
     static float m_fWaterFogHeight;
+    // Android's are CRGBAs, but PC's hold their colours as static data, which CRGBA's out-of-line constructor can't give
+    static RwRGBA m_WaterFogCol;
+    static RwRGBA m_WaterFogInsideCol;
     static float m_fWaterFogInsideFadeSpeed;
     struct waterFog
     {
@@ -230,7 +237,7 @@ public:
     static void RenderBoatWakes();
     static void RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                   float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ);
-    static void RenderAndEmptyRenderBuffer();
+    static inline void RenderAndEmptyRenderBuffer();
     static void ChangeWaterConfiguration(Int32 NewWaterConfig);
     static void SyncWater();
     static void RenderShipsOnHorizon();

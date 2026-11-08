@@ -9,10 +9,23 @@
 #define PATHDIR_RIGHT 2
 #define PATHDIR_LEFT 4
 
+#define LANE_WIDTH 5.4f
+
 // A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
+#define CARRATING_NORMAL 0
+#define CARRATING_BIG 5
+#define CARRATING_COPS 13
 #define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
 #define CARRATING_GANG10 23
+#define CARRATING_DEALERS 25
 
+class CAutomobile;
+class CEntity;
+class CHeli;
+class CPhysical;
+class CPlane;
+class CPtrList;
+class CVector;
 class CVehicle;
 
 class CCarCtrl
@@ -39,12 +52,57 @@ public:
     static CVehicle *GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
     static bool bCarIsBeingCreated;
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
-    static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
+    static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
     static void InitSequence(Int32 Size);
     static Int32 FindSequenceElement(Int32 Index);
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
+    static int32 ChooseModel(int32 *CarRating);
+    static bool CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddress FromNode);
+    static bool CreateConvoy(CVehicle *pLeader, Int32 CarRating);
+    static CVehicle *CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup);
+    static void SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
+                                     Bool8 bAddOffset);
+    static bool GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
+                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
+                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
+                                          float *pFraction, bool bIgnoreSwitchedOff, bool bNoWater);
+    static CAutomobile *GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
+    static bool ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
+    static bool IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,
+                                        CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
+                                        bool bGoingDownOneWayStreet);
+    static void ReconsiderRoute(CVehicle *pVeh);
+    static float FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle);
+    static void ScanForPedDanger(CVehicle *pVehicle);
+    static void SlowCarOnRailsDownForTrafficAndLights(CVehicle *pVehicle);
+    static void SlowCarDownForCarsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                             float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
+    static void SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed);
+    static void SlowCarDownForObjectsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                                float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
+    static float FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pException, float Direction,
+                                                float CarOrientation, float CheckDistMult);
+    static void WeaveThroughCarsSectorList(CPtrList &list, CVehicle *pVehicle, CPhysical *pException, float MinX,
+                                           float MinY, float MaxX, float MaxY, float *pLeftAngle, float *pRightAngle);
+    static void WeaveThroughPedsSectorList(CPtrList &list, CVehicle *pVehicle, CPhysical *pException, float MinX,
+                                           float MinY, float MaxX, float MaxY, float *pLeftAngle, float *pRightAngle);
+    static void WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                              float MaxY, float *pLeftAngle, float *pRightAngle);
+    static void FindNodesThisCarIsNearestTo(CVehicle *pVeh, CNodeAddress &BestOldNode, CNodeAddress &BestNewNode);
+    static void FindLinksToGoWithTheseNodes(CVehicle *pVehicle);
+    static void WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
+    static void WeaveForObject(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
+    static void WeaveForPed(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
+    static void SlowCarDownForObject(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed);
+    static float TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
+                                                  CVector *pOurFront, CVector *pHisFront);
+    static float TestCollisionBetween2MovingRects_OnlyFrontBumper(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX,
+                                                                  float HisSpeedY, CVector *pOurFront,
+                                                                  CVector *pHisFront);
+    static void SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
+                                             float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
     static int32 ChooseBoatModel();
     static int32 ChoosePoliceCarModel(Bool bNoBikes);
     static int32 ChooseGangCarModel(int32 gang);
@@ -85,4 +143,38 @@ public:
     static void GenerateRandomCars();
     static void GenerateOneRandomCar();
     static void GenerateEmergencyServicesCar();
+    static void ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link, Int8 InvertDirLink,
+                                            float *pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
+    static void SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSteerAngle, float *pGas, float *pBrake,
+                                                       bool *pHandBrake);
+    static void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float TargetX, float TargetY,
+                                                       float *pSteerAngle, float *pGas, float *pBrake);
+    static void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas,
+                                                      float *pBrake, bool *pHandBrake);
+    static void SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas, float *pBrake,
+                                                     bool *pHandBrake);
+    static void FlyAIPlaneInCertainDirection(CPlane *pPlane);
+    static void TriggerDogFightMoves(CVehicle *pPlane, CVehicle *pTargetPlane);
+    static void TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEntity);
+    static void PossiblyFireHSMissile(CVehicle *pPlane, CEntity *pTargetEntity);
+    static void SteerAIPlaneTowardsTargetCoors(CAutomobile *pVeh);
+    static void GetAIPlaneToAttackPlayer(CAutomobile *pVeh);
+    static void GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh);
+    static void GetAIPlaneToDoDogFight(CAutomobile *pVeh);
+    static void GetAIPlaneToFlyInDirection(CAutomobile *pVeh);
+    static void SteerAIPlaneToFollowEntity(CAutomobile *pVeh);
+    static void SteerAIPlaneToCrashAndBurn(CAutomobile *pVeh);
+    static void SteerAIHeliToCrashAndBurn(CAutomobile *pVeh);
+    static void FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, float Distance, bool bSlowDownAtTarget);
+    static void FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientation, CVector Target,
+                                                   bool bSlowDownAtTarget);
+    static void SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh);
+    static void GetAIHeliToAttackPlayer(CAutomobile *pVeh);
+    static void GetAIHeliToFlyInDirection(CAutomobile *pVeh);
+    static void SteerAIHeliToFollowEntity(CAutomobile *pVeh);
+    static void SteerAIHeliAsPoliceHeli(CAutomobile *pVeh);
+    static void SteerAIHeliFlyingAwayFromPlayer(CAutomobile *pVeh);
+    static void SteerAIHeliToLand(CAutomobile *pVeh);
+    static void SteerAIHeliToKeepEntityInView(CAutomobile *pVeh);
+    static void FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget);
 };

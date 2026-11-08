@@ -6,12 +6,12 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN8CGarages10NumGaragesE:byte
 extern strcasecmp:near
 extern unk_96c08c:byte
-public CGarages__FindIndexByName
+public _ZN8CGarages15FindGarageIndexEPc
 public loc_447693
 public loc_4476ba
 public loc_4476c1
 .text segment byte public use32 'CODE'
-CGarages__FindIndexByName:
+_ZN8CGarages15FindGarageIndexEPc:
 mov eax, dword ptr ds:[_ZN8CGarages10NumGaragesE]
 push esi
 xor esi, esi

@@ -40,7 +40,7 @@ extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _ZN8CWeather4WindE:byte
 extern __ftol2:near
 extern _eh_handler_43b0f0:near
-extern _isPedTypeFemale:near
+extern _ZN8CPedType12IsFemaleTypeEi:near
 extern _rand:near
 extern aPed2pl_conve_0:byte
 extern dotProduct:near
@@ -1241,7 +1241,7 @@ loc_43be19:
 mov edx, dword ptr ds:[unk_9691c0]
 mov eax, dword ptr [edx + 0598h]
 push eax
-call near ptr _isPedTypeFemale
+call near ptr _ZN8CPedType12IsFemaleTypeEi
 add esp, 4
 test al, al
 push ebx
@@ -1280,7 +1280,7 @@ je short loc_43bee8
 mov edx, dword ptr ds:[unk_9691c0]
 mov eax, dword ptr [edx + 0598h]
 push eax
-call near ptr _isPedTypeFemale
+call near ptr _ZN8CPedType12IsFemaleTypeEi
 add esp, 4
 test al, al
 push ebx
@@ -1324,7 +1324,7 @@ loc_43bf1b:
 mov edx, dword ptr ds:[unk_9691c0]
 mov eax, dword ptr [edx + 0598h]
 push eax
-call near ptr _isPedTypeFemale
+call near ptr _ZN8CPedType12IsFemaleTypeEi
 add esp, 4
 test al, al
 push ebx

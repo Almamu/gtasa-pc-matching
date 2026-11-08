@@ -114,11 +114,11 @@ name,label
 ?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,_ZN11CAutomobile15SetBumperDamageE7ePanelsb
 ?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,_ZN8CVehicle22SetComponentVisibilityEP7RwFramej
 ?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,_ZN11CAutomobile13SetDoorDamageE6eDoorsb
-?SetEngineOn@CVehicle@@QAEX_N@Z,CVehicle__SetEngineState
+?SetEngineOn@CVehicle@@QAEX_N@Z,_ZN8CVehicle11SetEngineOnEb
 ?SetMatrixForOrientation@CVehicle@@QAEXM@Z,sub_6c4130
 ?SetModelIndex@CAutomobile@@UAEXI@Z,_ZN11CAutomobile13SetModelIndexEj
 ?SetModelIndexNoCreate@CEntity@@UAEXI@Z,_ZN7CEntity21SetModelIndexNoCreateEj
-?SetMoveSpeed@CPhysical@@QAEXMMM@Z,CPhysical__setSpeed
+?SetMoveSpeed@CPhysical@@QAEXMMM@Z,_ZN9CPhysical12SetMoveSpeedEfff
 ?SetTowLink@CAutomobile@@UAE_NPAVCVehicle@@_N@Z,_ZN11CAutomobile10SetTowLinkEP8CVehicleb
 ?SetupDamageAfterLoad@CPlane@@UAEXXZ,_ZN6CPlane20SetupDamageAfterLoadEv
 ?SetupLighting@CVehicle@@UAE_NXZ,_ZN8CVehicle13SetupLightingEv

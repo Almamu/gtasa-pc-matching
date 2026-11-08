@@ -15,7 +15,7 @@ extern _ZN23CScriptedBrainTaskStore7SetTaskEP4CPedP5CTask:near
 extern _ZN26CPedScriptedTaskRecordData3SetEP4CPediPK19CEventScriptCommand:near
 extern _ZN6CPools11ms_pPedPoolE:byte
 extern _ZNK4CPed8IsPlayerEv:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_465c20:near
 extern sub_5f8560:near
 extern sub_5f8690:near
@@ -219,7 +219,7 @@ mov dword ptr fs:[0], ecx
 add esp, 024h
 ret 0Ch
 loc_465e29:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 mov edx, dword ptr [esp + 038h]
 shl ecx, 6
 push edx

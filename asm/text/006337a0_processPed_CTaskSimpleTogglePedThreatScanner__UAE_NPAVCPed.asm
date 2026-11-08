@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public ?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z
+public _ZN33CTaskSimpleTogglePedThreatScanner10ProcessPedEP4CPed
 .text segment byte public use32 'CODE'
-?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z:
+_ZN33CTaskSimpleTogglePedThreatScanner10ProcessPedEP4CPed:
 mov dl, byte ptr [ecx + 0Ah]
 mov eax, dword ptr [esp + 4]
 mov eax, dword ptr [eax + 047Ch]

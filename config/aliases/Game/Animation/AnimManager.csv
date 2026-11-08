@@ -59,7 +59,7 @@ name,label
 ?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A,_ZN12CAnimManager14ms_aAnimationsE
 ?ms_animCache@CAnimManager@@1V?$CLinkList@PAVCAnimBlendHierarchy@@@@A,unk_b5eb20
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-?ms_numAnimAssocDefinitions@CAnimManager@@1HA,_animationStyleCount
+?ms_numAnimAssocDefinitions@CAnimManager@@1HA,_ZN12CAnimManager26ms_numAnimAssocDefinitionsE
 ?ms_numAnimBlocks@CAnimManager@@1HA,_ifpFilesAllocated
 ?ms_numAnimations@CAnimManager@@1HA,_ZN12CAnimManager16ms_numAnimationsE
 _RpClumpDestroy,_Z14RpClumpDestroyP7RpClump

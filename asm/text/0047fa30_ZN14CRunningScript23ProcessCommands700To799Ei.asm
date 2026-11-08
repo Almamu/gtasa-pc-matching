@@ -10,12 +10,12 @@ extern CCamera__IsSphereVisible:near
 extern CCutscene__getCutSceneTimeInMS:near
 extern CFireManager__startFire2:near
 extern CGarages__ChangeGarageType:near
-extern CGarages__FindIndexByName:near
+extern _ZN8CGarages15FindGarageIndexEPc:near
 extern CPathNode__GetCoors:near
 extern CSurfaceData__IsSWater:near
 extern CTheZones__PointLiesWithinZoneNamed:near
 extern CVector__Magnitude:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern MI_MONEY:byte
 extern ScriptParams:byte
 extern TheCamera:byte
@@ -458,7 +458,7 @@ or al, 018h
 push 1
 mov ecx, esi
 mov byte ptr [esi + 036h], al
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov al, byte ptr [esi + 03D0h]
 cmp al, 1
 movzx eax, al
@@ -710,7 +710,7 @@ push 1
 mov ecx, esi
 mov dword ptr [esi + 03ECh], eax
 mov byte ptr [esi + 036h], dl
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov al, byte ptr [esi + 03D0h]
 cmp al, 1
 movzx eax, al
@@ -1507,7 +1507,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea edx, [esp + 09Ch]
 push edx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 add esp, 4
 push 1
 mov ecx, esi
