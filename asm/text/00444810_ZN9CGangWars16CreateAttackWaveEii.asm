@@ -10,10 +10,10 @@ extern gaGangColoursB:byte
 extern gaGangColoursG:byte
 extern gaGangColoursR:byte
 extern GangPedsGrp:byte
-extern GangVehicle:byte
+extern pDriveByCar:byte
 extern MI_PICKUP_BODYARMOUR:byte
 extern MI_PICKUP_HEALTH:byte
-extern PctTerritoriesOwnedsBeforeWar:byte
+extern _ZN9CGangWars10DifficultyE:byte
 extern TheCamera:byte
 extern ThePaths:byte
 extern _CPool_CPed__handleOf:near
@@ -432,7 +432,7 @@ fstp dword ptr [esp + 03Ch]
 fld dword ptr [esp + 040h]
 fmul dword ptr ds:[unk_858f08]
 fstp dword ptr [esp + 040h]
-fld dword ptr ds:[PctTerritoriesOwnedsBeforeWar]
+fld dword ptr ds:[_ZN9CGangWars10DifficultyE]
 fmul dword ptr ds:[unk_858c24]
 fadd dword ptr ds:[unk_858cb0]
 fimul dword ptr [esp + 028h]
@@ -585,7 +585,7 @@ call near ptr _ZN11CEventGroup3AddER6CEventb
 push 03FA66666h
 push 0BE99999Ah
 call near ptr randomf
-fcomp dword ptr ds:[PctTerritoriesOwnedsBeforeWar]
+fcomp dword ptr ds:[_ZN9CGangWars10DifficultyE]
 mov edi, dword ptr [esp + 01Ch]
 add esp, 8
 push 0
@@ -601,7 +601,7 @@ call near ptr _ZN4CPed10GiveWeaponE11eWeaponTypejb
 mov ecx, esi
 push edi
 call near ptr _ZN4CPed16SetCurrentWeaponE11eWeaponType
-fld dword ptr ds:[PctTerritoriesOwnedsBeforeWar]
+fld dword ptr ds:[_ZN9CGangWars10DifficultyE]
 fmul dword ptr ds:[unk_858fe8]
 fadd dword ptr ds:[fVehicleLODDistance]
 call near ptr __ftol2
@@ -739,7 +739,7 @@ je near ptr loc_445396
 mov al, byte ptr ds:[_ZN9CGangWars16bTrainingMissionE]
 test al, al
 jne near ptr loc_44537f
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 test eax, eax
 jne near ptr loc_44537f
 mov edx, dword ptr ds:[_ZN9CGangWars5Gang1E]
@@ -768,9 +768,9 @@ mov dword ptr [edx + 8], eax
 call near ptr _ZN8CCarCtrl31GenerateOneEmergencyServicesCarEj7CVector
 add esp, 010h
 test eax, eax
-mov dword ptr ds:[GangVehicle], eax
+mov dword ptr ds:[pDriveByCar], eax
 je near ptr loc_44537f
-push offset GangVehicle
+push offset pDriveByCar
 mov ecx, eax
 call near ptr _ZN7CEntity17RegisterReferenceEPPS_
 push 0
@@ -779,45 +779,45 @@ lea ecx, [esp + 0B4h]
 push -1
 push ecx
 call near ptr _Z15FindPlayerCoorsi
-mov edx, dword ptr ds:[GangVehicle]
+mov edx, dword ptr ds:[pDriveByCar]
 add esp, 8
 push eax
 push edx
 call near ptr ?CCarCtrl__JoinCarWithRoadSystemGotoCoors
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 or byte ptr [eax + 042Dh], 8
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 mov byte ptr [eax + 03BAh], 03Dh
-mov ecx, dword ptr ds:[GangVehicle]
+mov ecx, dword ptr ds:[pDriveByCar]
 push -1
 mov byte ptr [ecx + 03D0h], 0Ah
 call near ptr _Z13FindPlayerPedi
-mov edx, dword ptr ds:[GangVehicle]
+mov edx, dword ptr ds:[pDriveByCar]
 mov dword ptr [edx + 041Ch], eax
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 mov byte ptr [eax + 03B9h], 2
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 mov cl, byte ptr [eax + 036h]
 and cl, 7
 or cl, 018h
 mov byte ptr [eax + 036h], cl
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 mov bl, byte ptr [eax + 042Ch]
 push 1
 or bl, 040h
 mov byte ptr [eax + 042Ch], bl
-mov edx, dword ptr ds:[GangVehicle]
+mov edx, dword ptr ds:[pDriveByCar]
 push 0
 mov byte ptr [edx + 03DDh], 01Eh
 mov eax, dword ptr ds:[_ZN9CGangWars5Gang1E]
-mov ecx, dword ptr ds:[GangVehicle]
+mov ecx, dword ptr ds:[pDriveByCar]
 push 0
 push 1
 add eax, 0Eh
 push eax
 push ecx
 call near ptr _ZN8CCarCtrl34SetUpDriverAndPassengersForVehicleEP8CVehicleiibbi
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 mov ecx, dword ptr [eax + 0460h]
 add esp, 02Ch
 test ecx, ecx
@@ -825,7 +825,7 @@ je short loc_445220
 mov ecx, dword ptr [ecx + 047Ch]
 push -1
 call near ptr _ZN16CPedIntelligence23SetPedDecisionMakerTypeEi
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 loc_445220:
 xor ebx, ebx
 mov esi, 0464h
@@ -838,7 +838,7 @@ je near ptr loc_4452f4
 push 05DCh
 push 01Ch
 call near ptr _ZN4CPed17GiveDelayedWeaponE11eWeaponTypej
-mov edx, dword ptr ds:[GangVehicle]
+mov edx, dword ptr ds:[pDriveByCar]
 mov ecx, dword ptr [esi + edx*1]
 push 01Ch
 call near ptr _ZN4CPed16SetCurrentWeaponE11eWeaponType
@@ -873,7 +873,7 @@ push 3
 lea ecx, [esp + 074h]
 mov dword ptr [esp + 0E4h], edi
 call near ptr _ZN19CEventScriptCommandC2EiP5CTaskb
-mov ecx, dword ptr ds:[GangVehicle]
+mov ecx, dword ptr ds:[pDriveByCar]
 mov edx, dword ptr [esi + ecx*1]
 mov eax, dword ptr [edx + 047Ch]
 push 0
@@ -885,7 +885,7 @@ call near ptr _ZN11CEventGroup3AddER6CEventb
 lea ecx, [esp + 068h]
 mov dword ptr [esp + 0D8h], edi
 call near ptr _ZN19CEventScriptCommandD2Ev
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 loc_4452f4:
 add esi, ebp
 inc ebx
@@ -918,7 +918,7 @@ call near ptr _ZN6CRadar15ChangeBlipScaleEii
 push esi
 push edi
 call near ptr _ZN6CRadar16ChangeBlipColourEij
-mov eax, dword ptr ds:[GangVehicle]
+mov eax, dword ptr ds:[pDriveByCar]
 mov eax, dword ptr [eax + 0460h]
 mov ecx, dword ptr [eax + 0474h]
 add esp, 024h

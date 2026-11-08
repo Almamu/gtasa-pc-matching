@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _CSurfaceData__isShootT:near
 extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
 extern _Z6InvertRK7CMatrixRS_:near
-extern _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox:near
+extern _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox:near
 extern _ZN10CCollision23CalculateTrianglePlanesEP14CCollisionData:near
 extern _ZN14SurfaceInfos_c12IsSeeThroughEj:near
 extern _ZN8CColLineC2ERK7CVectorS2_:near
@@ -96,7 +96,7 @@ call near ptr _ZN8CColLineC2ERK7CVectorS2_
 lea ecx, [esp + 028h]
 push ebp
 push ecx
-call near ptr _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox
+call near ptr _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox
 add esp, 8
 test al, al
 je near ptr loc_417be1

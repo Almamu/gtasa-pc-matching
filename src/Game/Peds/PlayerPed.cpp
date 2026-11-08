@@ -9,20 +9,101 @@
 #include "../Control/gamelogic.h"
 #include "../Control/tag.h"
 #include "../Core/Camera.h"
+#include "../Core/Fire.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "copped.h"
 #include "../Core/Stats.h"
+#include "../FrontEnd/Radar.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Event/EventTypes.h"
+#include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../Objects/Object.h"
+#include "../Renderer/mblur.h"
 #include "../Task/Task.h"
+#include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
+
+// Android's is in TaskPlayer.h, and only this much is needed here
+class CTaskSimplePlayerOnFoot : public CTaskSimple
+{
+    uint8 _pad08[0x1c - 0x8];  // 0x08: not declared yet
+public:
+    CTaskSimplePlayerOnFoot();
+    virtual ~CTaskSimplePlayerOnFoot();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+// Android's is in TaskBasic.h, and only this much is needed here
+class CTaskComplexBeInGroup : public CTaskComplex
+{
+    uint8 _pad0c[0x28 - 0xc];  // 0x0c: not declared yet
+public:
+    CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader);
+    virtual ~CTaskComplexBeInGroup();
+    virtual CTask *Clone() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+extern UInt8 gaGangColoursR[];
+extern UInt8 gaGangColoursG[];
+extern UInt8 gaGangColoursB[];
+
+// only written, in the constructor
+int unk_c0bc10;
+
+CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
+    : CPed(PEDTYPE_PLAYER1)
+{
+    m_pPlayerData = &CWorld::Players[nPlayerInfoIndex].PlayerPedData;
+
+    m_pPlayerData->AllocateData();
+
+    SetModelIndex(0);
+    SetInitialState(bForReplay);
+
+    SetWeaponLockOnTarget(NULL);
+
+    SetPedState(PED_IDLE);
+
+    // makes sure the idle anims are in memory
+    unk_c0bc10 = CAnimManager::GetAnimationBlockIndex("playidles");
+
+    if (!bForReplay)
+    {
+        GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(5);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(1);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(this);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
+        GetPlayerData()->m_GroupStuffDisabled = false;
+        GetPlayerData()->m_GroupAlwaysFollow = false;
+        GetPlayerData()->m_GroupNeverFollow = false;
+    }
+
+    m_nHealth = m_nMaxHealth = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH);
+    m_nExtraMeleeCombo = 15;
+    m_nExtraMeleeComboFlags = 15;
+
+    m_pMouseLockOnRecruitPed = NULL;
+    m_iMouseLockOnRecruitTimer = 0;
+
+    m_PedSpeechAudioEntity.Initialise(this);
+    GetPedIntelligence()->SetInformRespectedFriends(30.0f, 2);
+    m_nPedFlags.bUnknown117 = bForReplay;
+}
 
 CPlayerPed::~CPlayerPed()
 {
@@ -44,6 +125,25 @@ CPlayerPed::~CPlayerPed()
     }
     if (!m_nPedFlags.bUnknown117)
         CPedGroups::RemoveGroup(GetPlayerData()->m_PlayerGroup);
+}
+
+void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
+{
+    CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum, false);
+
+    // FAKEMATCH (#925): the original tests a copy with dec / jne, which the `if` Android has doesn't give
+    switch (nPlayerNum)
+    {
+    case 1:
+        CWorld::Players[nPlayerNum].pPed->SetPedType(PEDTYPE_PLAYER2);
+        break;
+    }
+
+    CWorld::Players[nPlayerNum].pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+
+    CWorld::Add(CWorld::Players[nPlayerNum].pPed);
+    CWorld::Players[nPlayerNum].pPed->SetShootingAccuracy(100);
+    CWorld::Players[nPlayerNum].PlayerState = 0;
 }
 
 void CPlayerPed::RemovePlayerPed(int32 nPlayerNum)
@@ -73,6 +173,57 @@ void CPlayerPed::DeactivatePlayerPed(int32 nPlayerNum)
 void CPlayerPed::ReactivatePlayerPed(int32 nPlayerNum)
 {
     CWorld::Add(CWorld::Players[nPlayerNum].pPed);
+}
+
+void CPlayerPed::SetInitialState(bool bReplay)
+{
+    CMBlur::ClearDrunkBlur();
+    CTimer::SetTimeScale(1.0f);
+
+    SetUsesCollision(true);
+    m_nPhysicalFlags.bDoGravity = true;
+
+    ClearAimFlag();
+    ClearLookFlag();
+
+    m_nPedFlags.bRenderPedInCar = true;
+
+    if (m_pFire)
+        m_pFire->Extinguish();
+
+    SetPedState(PED_IDLE);
+    SetMoveState(PEDMOVE_STILL);
+
+    m_nPedFlags.bIsDucking = false;
+    m_nPedFlags.bDontRender = false;
+    m_nPedFlags.bIsBeingArrested = false;
+    m_nPedFlags.bCanExitCar = true;
+
+    GetPedIntelligence()->FlushIntelligence();
+
+    RpAnimBlendClumpRemoveAllAssociations((RpClump *)m_pRwObject);
+
+    GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
+
+    m_motionAnimGroup = ANIM_PLAYER_PED;
+    m_nPedFlags.bIsPedDieAnimPlaying = false;
+    if (GetPlayerData())
+        GetPlayerData()->m_bAdrenaline = false;
+    SetRealMoveAnim();
+    m_pPedStats->m_nTemper = 50;
+
+    if (m_pAttachToEntity && !m_nFlags.bUsesCollision)
+        m_nFlags.bUsesCollision = true;
+    m_pAttachToEntity = NULL;
+    m_nOriginalWeaponAmmo = 0;
+
+    GetPedIntelligence()->AddTaskSecondaryFacialComplex(new CTaskComplexFacial());
+
+    if (!bReplay)
+        TellGroupToStartFollowingPlayer(true, false, true);
+
+    if (GetPlayerData())
+        GetPlayerData()->SetInitialState();
 }
 
 CPad *CPlayerPed::GetPadFromPlayer()
@@ -448,6 +599,60 @@ bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
     return false;
 }
 
+float CPlayerPed::ControlButtonSprint(eSprintType nSprintType)
+{
+    if (GetPlayerData() == NULL)
+        return 0.0f;
+
+    CPad *pPad = GetPadFromPlayer();
+    bool bCanSprint = false;
+
+    if (!GetPlayerData()->m_bPlayerSprintDisabled &&
+        (GetPlayerData()->m_fSprintControlCounter > 0.0f || GetPlayerData()->m_fSprintEnergy > 0.0f))
+        bCanSprint = true;
+
+    if (pPad->SprintJustDown() && bCanSprint)
+    {
+        GetPlayerData()->m_fSprintControlCounter =
+            CMaths::Min(PLAYER_SPRINT_SET[nSprintType].fMaxLimit,
+                        GetPlayerData()->m_fSprintControlCounter + PLAYER_SPRINT_SET[nSprintType].fTapAdd);
+    }
+    else if (pPad->GetSprint() && bCanSprint)
+    {
+        GetPlayerData()->m_fSprintControlCounter = MAX(
+            1.0f,
+            GetPlayerData()->m_fSprintControlCounter - PLAYER_SPRINT_SET[nSprintType].fHoldSub * CTimer::GetTimeStep());
+    }
+    else if (GetPlayerData()->m_fSprintControlCounter > 0.0f)
+    {
+        GetPlayerData()->m_fSprintControlCounter =
+            MAX(0.0f, GetPlayerData()->m_fSprintControlCounter -
+                          PLAYER_SPRINT_SET[nSprintType].fReleaseSub * CTimer::GetTimeStep());
+    }
+
+    float fSprintMult = 0.0f;
+    float fUseEnergyMult = 1.0f;
+
+    if (GetPlayerData()->m_fSprintControlCounter > PLAYER_SPRINT_SET[nSprintType].fThreshhold)
+    {
+        fSprintMult = GetPlayerData()->m_fSprintControlCounter / PLAYER_SPRINT_SET[nSprintType].fThreshhold;
+        fUseEnergyMult = PLAYER_SPRINT_SET[nSprintType].fEnergyRateBashing;
+    }
+    else if (GetPlayerData()->m_fSprintControlCounter > 0.0f && bCanSprint)
+    {
+        fSprintMult = 1.0f;
+        fUseEnergyMult = PLAYER_SPRINT_SET[nSprintType].fEnergyRateStd;
+    }
+
+    if (fSprintMult > 0.0f)
+    {
+        if (HandleSprintEnergy(true, fUseEnergyMult))
+            return 1.0f + MAX(0.0f, fSprintMult - 1.0f) * PLAYER_SPRINT_SET[nSprintType].fResultMult;
+        GetPlayerData()->m_fSprintControlCounter = 0.0f;
+    }
+    return 0.0f;
+}
+
 float CPlayerPed::GetButtonSprintResults(eSprintType nSprintType)
 {
     if (GetPlayerData()->m_fSprintControlCounter > PLAYER_SPRINT_THRESHOLD)
@@ -796,6 +1001,242 @@ void CPlayerPed::EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTar
         {
             *ppOldTarget = pTarget;
             *pOldTargetValue = TestTargetValue;
+        }
+    }
+}
+
+void CPlayerPed::MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage)
+{
+    CPed *pCulprit = (CPed *)eventDamage.GetInflictor();
+    if (pCulprit &&
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() >= 1 &&
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
+    {
+        CPedGroupIntelligence *pGroupIntelligence =
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence();
+        CEventGroupEvent groupEvent(this, eventDamage.Clone());
+        pGroupIntelligence->AddEvent(groupEvent);
+    }
+}
+
+void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty)
+{
+    if (GetPlayerData()->m_GroupAlwaysFollow && !bFollow)
+        return;
+    if (GetPlayerData()->m_GroupNeverFollow && bFollow)
+        return;
+
+    if (!bChangeFollowEvenWhenEmpty &&
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() == 0)
+        return;
+
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader = bFollow;
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(5);
+
+    if (bFollow)
+    {
+        CEventPlayerCommandToGroupAttack event(NULL);
+        event.ComputeResponseTaskType(&CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup]);
+        if (event.WillRespond())
+        {
+            CEventPlayerCommandToGroupGather *pEvent = new CEventPlayerCommandToGroupGather(NULL);
+            pEvent->SetResponseTaskType(event.GetResponseTaskType());
+            CEventGroupEvent eventGroupEvent(this, pEvent);
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->AddEvent(eventGroupEvent);
+        }
+    }
+
+    if (bPlaySound)
+    {
+        int NumInGroup =
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
+        if (NumInGroup > 0)
+        {
+            float FurthestDistance =
+                CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].FindDistanceToFurthestMember();
+            if (bFollow)
+            {
+                if (NumInGroup <= 1)
+                {
+                    if (FurthestDistance < 3.0f)
+                        Say(156, 0, 1.0f, false, false, false);
+                    else if (FurthestDistance < 10.0f)
+                        Say(154, 0, 1.0f, false, false, false);
+                    else
+                        Say(152, 0, 1.0f, false, false, false);
+                }
+                else
+                {
+                    if (FurthestDistance < 3.0f)
+                        Say(155, 0, 1.0f, false, false, false);
+                    else if (FurthestDistance < 10.0f)
+                        Say(153, 0, 1.0f, false, false, false);
+                    else
+                        Say(151, 0, 1.0f, false, false, false);
+                }
+            }
+            else
+            {
+                if (NumInGroup <= 1)
+                    Say(160, 0, 1.0f, false, false, false);
+                else
+                    Say(159, 0, 1.0f, false, false, false);
+            }
+        }
+    }
+}
+
+void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
+{
+    CEntity *pTargetEnt = m_pEntLockOnTarget;
+    if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
+        pTargetEnt = m_pMouseLockOnRecruitPed;
+
+    if (FindPlayerVehicle(-1, false) == NULL)
+    {
+        if (pPad->GetGroupControlForward())
+        {
+            GetPlayerData()->m_DPadUpPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
+            if (GetPlayerData()->m_DPadUpPressedInMilliseconds == 1200 && !GetPlayerData()->m_GroupStuffDisabled)
+                DisbandPlayerGroup();
+        }
+        else
+        {
+            if (GetPlayerData()->m_DPadUpPressedInMilliseconds != 0 &&
+                GetPlayerData()->m_DPadUpPressedInMilliseconds < 1200)
+            {
+                if (pTargetEnt && pTargetEnt->GetIsTypePed() &&
+                    (((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2 || CCheat::IsRecruitCheatActive()))
+                {
+                    if (!GetPlayerData()->m_GroupStuffDisabled)
+                        MakeThisPedJoinOurGroup((CPed *)pTargetEnt);
+                }
+                else
+                    TellGroupToStartFollowingPlayer(true, true, false);
+            }
+            GetPlayerData()->m_DPadUpPressedInMilliseconds = 0;
+        }
+    }
+
+    if (GetPlayerData()->m_GroupStuffDisabled)
+        return;
+
+    if (FindPlayerVehicle(-1, false) == NULL)
+    {
+        if (pPad->GetGroupControlBack())
+        {
+            GetPlayerData()->m_DPadDownPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
+            if (GetPlayerData()->m_DPadDownPressedInMilliseconds >= 1200)
+                DisbandPlayerGroup();
+        }
+        else
+        {
+            if (GetPlayerData()->m_DPadDownPressedInMilliseconds != 0 &&
+                GetPlayerData()->m_DPadDownPressedInMilliseconds < 1200)
+            {
+                if (pTargetEnt && pTargetEnt->GetIsTypePed() && ((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2)
+                    MakeThisPedJoinOurGroup((CPed *)pTargetEnt);
+                else
+                    TellGroupToStartFollowingPlayer(false, true, false);
+            }
+            GetPlayerData()->m_DPadDownPressedInMilliseconds = 0;
+        }
+    }
+
+    if ((CTimer::m_FrameCounter & 31) == 6)
+    {
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+        int32 i;
+
+        for (i = pool.GetSize(); i--;)
+        {
+            if ((pPed = pool.GetSlot(i)) != NULL && pPed->GetPedType() == PEDTYPE_GANG2)
+            {
+                if (FindPlayerPed(-1)->GetPlayerWanted()->GetWantedLevel() > 0)
+                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                            CPedType::GetPedFlag(PEDTYPE_COP));
+                else
+                    pPed->m_acquaintances.ClearAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                              CPedType::GetPedFlag(PEDTYPE_COP));
+            }
+        }
+    }
+}
+
+void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
+{
+    if (pCandidate->m_nPedFlags.bDruggedUp)
+    {
+        Say(82, 0, 1.0f, false, false, false);
+        return;
+    }
+
+    CTask *pActiveTask =
+        pCandidate->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+    if (pActiveTask)
+        return;
+
+    if ((pCandidate->GetPedType() == PEDTYPE_GANG2 || CCheat::IsRecruitCheatActive()) &&
+        !CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pCandidate))
+    {
+        CAEPedSpeechAudioEntity::SetCJMood(-1, 10000, 1, -1, -1);
+        Say(127, 0, 1.0f, true, false, false);
+
+        Int32 NumThatCanJoin = CStats::FindMaxNumberOfGroupMembers();
+        NumThatCanJoin = MIN(NumThatCanJoin, GetPlayerData()->m_nScriptLimitToGangSize);
+        if (CStats::GetStatValue(181) == 1.0f || CStats::GetStatValue(181) == 2.0f)
+            NumThatCanJoin = 0;
+
+        if ((CCheat::IsRecruitCheatActive() &&
+             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
+                 7) ||
+            (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
+                 NumThatCanJoin &&
+             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
+                 NumThatCanJoin))
+        {
+            CPedGroup *pCandidatesGroup = CPedGroups::GetPedsGroup(pCandidate);
+            if (pCandidatesGroup)
+                pCandidatesGroup->GetGroupMembership()->RemoveMember(pCandidate);
+
+            CEventScriptCommand event(
+                TASK_PRIMARY_PRIMARY,
+                new CTaskComplexBeInGroup(FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup, false), false);
+            pCandidate->GetPedIntelligence()->AddEvent(event, false);
+
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->AddFollower(pCandidate);
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
+
+            pCandidate->GiveWeaponWhenJoiningGang();
+
+            CEventNewGangMember *pNewGangMemberEvent = new CEventNewGangMember(pCandidate);
+            CEventGroupEvent groupEvent(this, pNewGangMemberEvent);
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->AddEvent(groupEvent);
+
+            pCandidate->m_nPedFlags.bDrownsInWater = false;
+
+            CStats::IncrementStat(238, 1.0f);
+            CStats::DisplayScriptStatUpdateMessage(true, 336, 1.0f);
+
+            UInt32 Colour = (gaGangColoursR[1] << 24) | (gaGangColoursG[1] << 16) | (gaGangColoursB[1] << 8) | 255;
+            Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pCandidate), Colour,
+                                               BLIPDISPLAY_BLIPONLY, (Char *)"CODEPLR");
+            CRadar::ChangeBlipScale(Blip, 2);
+            CRadar::ChangeBlipColour(Blip, Colour);
+            CRadar::SetBlipFriendly(Blip, true);
+            pCandidate->m_nPedFlags.bClearRadarBlipOnDeath = true;
+
+            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetMaxSeparation(
+                CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
+
+            pCandidate->Say(126, 2500, 1.0f, true, false, false);
+        }
+        else
+        {
+            pCandidate->Say(125, 2500, 1.0f, true, false, false);
+            CEventDontJoinPlayerGroup event(this);
+            pCandidate->GetPedIntelligence()->AddEvent(event, false);
         }
     }
 }
