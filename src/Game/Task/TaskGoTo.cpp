@@ -1065,10 +1065,8 @@ int CTaskComplexFollowPointRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     return iSubTaskType;
 }
 
-#ifdef NONMATCHING
-// The first loop's dot product sums its products z, x, y where the original sums z, y, x (547 bytes from there on,
-// as the frame differs too). Written out as w.x * vDiff.x + w.y * vDiff.y + w.z * vDiff.z the dot product matches,
-// but then w.Magnitude()'s squares come out x and y swapped (4 bytes); no order of them written out fixed both.
+// Android has w.Magnitude() and DotProduct(vDiff, w): the first sums the dot product's products z, x, y and the
+// second w's squares x, y swapped; the original sums both z, y, x, as these do
 CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -1100,11 +1098,11 @@ CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
                 const CVector &v1 = m_pRoute->Get(i1);
                 CVector w;
                 w.FromSubtract(v1, v0);
-                const float l = w.Magnitude();
+                const float l = CMaths::Sqrt(w.MagnitudeSqr());
                 w.Normalise();
                 CVector vDiff;
                 vDiff.FromSubtract(vPos, v0);
-                const float t = DotProduct(vDiff, w);
+                const float t = DotProduct(w, vDiff);
                 if (t > 0.0f && t < l)
                 {
                     CVector p = w;
@@ -1143,7 +1141,6 @@ CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
     }
 }
 
-#endif
 
 float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
 {
