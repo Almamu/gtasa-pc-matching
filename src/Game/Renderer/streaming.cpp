@@ -1708,8 +1708,6 @@ void CStreaming::FlushRequestList()
     FlushChannels();
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::LoadScene(const CVector &posn)
 {
     eLevelName level = CTheZones::GetLevelFromPosition(&posn);
@@ -1726,8 +1724,8 @@ void CStreaming::LoadScene(const CVector &posn)
     pToDelete = ms_pEndRequestedList->GetPrev();
     while (pToDelete != ms_pStartRequestedList)
     {
-        pPrev = pToDelete->GetPrev();
         index = pToDelete - ms_aInfoForModel;
+        pPrev = pToDelete->GetPrev();
         if (!pToDelete->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY |
                                   STREAMING_PRIORITY_REQUEST | 0x20))
             RemoveModel(index);
@@ -1762,16 +1760,14 @@ void CStreaming::LoadScene(const CVector &posn)
     if (CWorld::Players[0].pPed)
         CPopulation::ManageAllPopulation();
 }
-#endif
 
-#ifdef NONMATCHING
-// only the padding differs: the original has a jmp over three nops, which no source gives
+// a draft: only the padding differs, as the original has a jmp over three nops, which no source gives. It stays out of
+// #ifdef NONMATCHING, as LoadScene inlines it
 void CStreaming::ClearFlagForAll(uint32 flag)
 {
     for (int32 i = 0; i < 26316; i++)
         ms_aInfoForModel[i].ClearFlag(flag);
 }
-#endif
 
 void CStreaming::LoadSceneCollision(const CVector &posn)
 {

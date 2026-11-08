@@ -15,6 +15,7 @@ name,label
 ?ConvertBufferToObject@CStreaming@@SA_NPADHH@Z,_ZN10CStreaming21ConvertBufferToObjectEPcii
 ?CurrentGangMemberToLoad@@3HA,unk_9654d4
 ?CurrentWorldZone@CPopulation@@2HA,CPopulation__CurrentWorldZone
+?DeleteAllRwObjects@CStreaming@@SAXXZ,_ZN10CStreaming18DeleteAllRwObjectsEv
 ?DeleteLeastUsedEntityRwObject@CStreaming@@SA_N_NI@Z,_ZN10CStreaming29DeleteLeastUsedEntityRwObjectEbj
 ?DeleteRwObjectsBehindCamera@CStreaming@@SAXH@Z,_ZN10CStreaming27DeleteRwObjectsBehindCameraEi
 ?EnsureCollisionIsInMemory@CColStore@@SAXABVCVector@@@Z,_ZN9CColStore25EnsureCollisionIsInMemoryERK7CVector
@@ -31,10 +32,12 @@ name,label
 ?IsVisible@CEntity@@QAE_NXZ,_ZN7CEntity9IsVisibleEv
 ?LivesInThisNonOverlapSector@CEntity@@QAE_NHH@Z,_sub_533050
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
+?LoadSceneForPathNodes@CPathFind@@QAEXVCVector@@@Z,_ZN9CPathFind21LoadSceneForPathNodesE7CVector
 ?MI_HARVESTERBODYPART1@@3GA,MI_HARVESTERBODYPART1
 ?MI_HARVESTERBODYPART2@@3GA,_miKmbDeadleg
 ?MI_HARVESTERBODYPART3@@3GA,MI_HARVESTERBODYPART3
 ?MI_HARVESTERBODYPART4@@3GA,MI_HARVESTERBODYPART4
+?ManageAllPopulation@CPopulation@@SAXXZ,_ZN11CPopulation19ManageAllPopulationEv
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessLoadingChannel@CStreaming@@SA_NH@Z,_ZN10CStreaming21ProcessLoadingChannelEi
