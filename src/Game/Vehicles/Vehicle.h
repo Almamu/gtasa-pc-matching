@@ -532,4 +532,8 @@ public:
     void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
     void FillVehicleWithPeds(bool bBigPeds);
     void PreRenderDriverAndPassengers();
+    void InitWinch(Int32 ArgWinchType);
+    void ReleasePickedUpEntityWithWinch();
+    CPhysical *QueryPickedUpEntityWithWinch();
+    CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
 };

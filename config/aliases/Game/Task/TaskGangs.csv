@@ -202,6 +202,7 @@ name,label
 ?MakeAbortable@CTaskSimpleDoHandSignal@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86FA68__m18
 ?MakeAbortable@CTaskSimpleGoToPointFine@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86F964__m18
 ?Max@CMaths@@SAMMM@Z,_max_0
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?PlayAnim@CTaskSimpleHoldEntity@@QAEXW4AnimationId@@W4AssocGroupId@@@Z,dummy_691720
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE

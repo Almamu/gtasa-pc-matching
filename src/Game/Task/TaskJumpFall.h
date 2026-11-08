@@ -3,6 +3,7 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Maths/Vector.h"
 #include "Task.h"
 #include "TaskTypes.h"
 
@@ -194,9 +195,54 @@ public:
     void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
 };
 
-class CTaskSimpleJetPack
+// 0x14 bytes (ProcessCommands1900To1999's new)
+class CTaskComplexClimb : public CTaskComplexJump
 {
 public:
+    // inline in Android's, with Clone, GetTaskType and the destructor; ProcessCommands1900To1999 calls a copy (46a630)
+    CTaskComplexClimb();
+};
+
+class FxSystem_c;
+struct RpClump;
+
+// 0x70 bytes (ProcessCommands1900To1999's new)
+class CTaskSimpleJetPack : public CTaskSimple
+{
+    bool8 m_bIsFinished;
+    bool8 m_bAddedIdleAnim;
+    bool8 m_bAnimsReferenced;
+    bool8 m_bAttackButtonPressed;
+    bool8 m_bSwitchedWeapons;
+    int8 m_nThrustStop;
+    int8 m_nThrustFwd;
+    float m_fThrustStrafe;
+    float m_fThrustAngle;
+    float m_fLegSwingFwd;
+    float m_fLegSwingSide;
+    float m_fLegTwist;
+    float m_fLegSwingFwdSpeed;
+    float m_fLegSwingSideSpeed;
+    float m_fLegTwistSpeed;
+    CVector m_vecOldSpeed;  // 0x30
+    float m_fOldHeading;
+    RpClump *m_pJetPackClump;
+    CAnimBlendAssociation *m_pAnim;
+    CVector m_vecTargetPos;  // 0x48
+    float m_fCruiseHeight;
+    int32 m_nHoverTime;
+    uint32 m_nStartHover;
+    CEntity *m_pTargetEnt;  // 0x60
+    FxSystem_c *m_pFxSysL;
+    FxSystem_c *m_pFxSysR;
+    float m_fxKeyTime;  // 0x6c
+public:
+    CTaskSimpleJetPack(const CVector *, float, int32, CEntity *);
+    virtual ~CTaskSimpleJetPack();  // vtable 0
+    virtual CTask *Clone() const;  // inline in Android's
+    virtual int GetTaskType() const;  // inline in Android's
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
     void RenderJetPack(CPed *pPed);
     void ApplyRollAndPitch(CPed *pPed);
     void DropJetPack(CPed *pPed);

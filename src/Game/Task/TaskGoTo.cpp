@@ -10,6 +10,7 @@
 #include "TaskGangs.h"
 #include "TaskManager.h"
 #include "TaskPolice.h"
+#include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -162,6 +163,132 @@ bool CTaskSimpleGoToPoint::MakeAbortable(CPed *pPed, const int iPriority, const 
         return true;
     }
     m_bAborting = true;
+    return false;
+}
+
+bool CTaskSimpleGoToPoint::ProcessPed(CPed *pPed)
+{
+    pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+    if (HasCircledTarget(pPed) && !m_bDontCompleteThisFrame)
+    {
+        m_bSuccessful = true;
+        QuitIK(pPed);
+        return true;
+    }
+    if (pPed->m_nPedFlags.bHasJustLeftCar)
+    {
+        pPed->GetPedIntelligence()->GetEventScanner()->ScanForEventsNow(
+            *pPed, CEventScanner::VEHICLE_POTENTIAL_COLLISION_SCAN);
+        pPed->m_nPedFlags.bHasJustLeftCar = false;
+    }
+    else if (pPed->m_nPedFlags.bHasJustSoughtCover)
+    {
+        pPed->GetPedIntelligence()->GetEventScanner()->ScanForEventsNow(
+            *pPed, CEventScanner::BUILDING_POTENTIAL_COLLISION_SCAN);
+        pPed->m_nPedFlags.bHasJustSoughtCover = false;
+    }
+    else
+    {
+        const CVector &vPedPos = pPed->GetPosition();
+        const CVector &vTarget = m_vTarget;
+        CVector vDiff;
+        CVector2D vDir;
+        vDiff.FromSubtract(vTarget, vPedPos);
+        const float dz = CMaths::Abs(vPedPos.z - vTarget.z);
+        vDir.x = vDiff.x;
+        vDir.y = vDiff.y;
+        const float fDistSqr = vDir.MagnitudeSqr();
+        vDir.Normalise();
+        if (pPed->GetPedIntelligence()->GetTaskDuck(false))
+        {
+            float fSpeed = 1.1f;
+            if (m_iMoveState == PEDMOVE_WALK)
+                fSpeed = 0.75f;
+            pPed->GetPedIntelligence()->GetTaskDuck(false)->ControlDuckMove(CVector2D(0.0f, -fSpeed));
+        }
+        else
+        {
+            pPed->SetMoveState((eMoveState)m_iMoveState);
+            if (pPed->IsPlayer())
+            {
+                if (CPad::GetPad(0)->DisablePlayerControls)
+                {
+                    ((CPlayerPed *)pPed)->SetPlayerMoveBlendRatio(NULL);
+                    ((CPlayerPed *)pPed)->SetRealMoveAnim();
+                }
+                else
+                {
+                    bool bCanSprint = true;
+                    if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+                            ->IsWeaponFlagSet(WEAPONINFO_HEAVY) ||
+                        (pPed->GetPedIntelligence()->GetTaskHold(false) &&
+                         pPed->GetPedIntelligence()->GetTaskHold(false)->GetIsAnimPlaying()))
+                        bCanSprint = false;
+                    else
+                    {
+                        CAnimBlendAssocGroup *pAssocGroup = CAnimManager::GetAnimBlendAssoc(pPed->m_motionAnimGroup);
+                        if (pPed->GetPlayerData()->m_bPlayerSprintDisabled ||
+                            g_surfaceInfos.CantSprintOn(pPed->m_LastMaterialToHaveBeenStandingOn) ||
+                            pAssocGroup->GetAnimation(ANIM_STD_RUN)->GetAnimHierarchy() ==
+                                pAssocGroup->GetAnimation(ANIM_STD_RUNFAST)->GetAnimHierarchy())
+                            bCanSprint = false;
+                    }
+                    if (bCanSprint && ((CPlayerPed *)pPed)->ControlButtonSprint(SPRINT_ON_FOOT) >= 1.0f)
+                        pPed->SetMoveState(PEDMOVE_SPRINT);
+                    else if (pPed->GetMoveState() == PEDMOVE_SPRINT)
+                        pPed->SetMoveState(PEDMOVE_RUN);
+                    if (m_bSlowSmoothlyApproachTarget)
+                        ((CPlayerPed *)pPed)->SetPlayerMoveBlendRatio(&m_vTarget);
+                    else
+                        ((CPlayerPed *)pPed)->SetPlayerMoveBlendRatio(NULL);
+                    ((CPlayerPed *)pPed)->SetRealMoveAnim();
+                }
+            }
+            else
+                pPed->SetMoveAnim();
+        }
+        const bool bInRange = fDistSqr < m_fTargetRadius * m_fTargetRadius;
+        CVector vDiffLast;
+        vDiffLast.FromSubtract(vTarget, m_vLastPedPos);
+        const bool bHasOverShotTarget = vDiff.x * vDiffLast.x + vDiff.y * vDiffLast.y < 0.0f;
+        m_vLastPedPos = vPedPos;
+        if (bInRange && !m_bDontCompleteThisFrame &&
+            (pPed->m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask || dz < 2.0f) &&
+            (!m_bMustOverShootTarget || bHasOverShotTarget))
+        {
+            m_bSuccessful = true;
+            QuitIK(pPed);
+            return true;
+        }
+        if (!m_bMustOverShootTarget)
+        {
+            CVector projDiff;
+            projDiff.FromAdd(vPedPos, pPed->m_vecMoveSpeed * CTimer::GetTimeStep());
+            projDiff.FromSubtract(vTarget, projDiff);
+            float d1 = vDiff.x * projDiff.x + vDiff.y * projDiff.y;
+            if (d1 <= 0.0f && !m_bDontCompleteThisFrame)
+            {
+                m_bSuccessful = true;
+                QuitIK(pPed);
+                return true;
+            }
+        }
+        if (m_bAborting)
+        {
+            QuitIK(pPed);
+            return true;
+        }
+        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        pPed->SetDesiredHeading(fDesiredHeading);
+    }
+    if (m_bNewTarget)
+    {
+        QuitIK(pPed);
+        m_bNewTarget = false;
+    }
+    SetUpIK(pPed);
+    m_bDontCompleteThisFrame = false;
     return false;
 }
 
@@ -938,10 +1065,8 @@ int CTaskComplexFollowPointRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     return iSubTaskType;
 }
 
-#ifdef NONMATCHING
-// The first loop's dot product sums its products z, x, y where the original sums z, y, x (547 bytes from there on,
-// as the frame differs too). Written out as w.x * vDiff.x + w.y * vDiff.y + w.z * vDiff.z the dot product matches,
-// but then w.Magnitude()'s squares come out x and y swapped (4 bytes); no order of them written out fixed both.
+// Android has w.Magnitude() and DotProduct(vDiff, w): the first sums the dot product's products z, x, y and the
+// second w's squares x, y swapped; the original sums both z, y, x, as these do
 CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
@@ -973,11 +1098,11 @@ CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
                 const CVector &v1 = m_pRoute->Get(i1);
                 CVector w;
                 w.FromSubtract(v1, v0);
-                const float l = w.Magnitude();
+                const float l = CMaths::Sqrt(w.MagnitudeSqr());
                 w.Normalise();
                 CVector vDiff;
                 vDiff.FromSubtract(vPos, v0);
-                const float t = DotProduct(vDiff, w);
+                const float t = DotProduct(w, vDiff);
                 if (t > 0.0f && t < l)
                 {
                     CVector p = w;
@@ -1016,7 +1141,6 @@ CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
     }
 }
 
-#endif
 
 float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed *ped, bool slowing)
 {
@@ -2005,9 +2129,7 @@ CTask *CTaskComplexWander::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
-#ifdef NONMATCHING
-// Stack slots: the original keeps nextNode in pPed's argument slot (pPed lives in edi) and lastNode and iDir in its 8
-// bytes of locals; here iDir gets the argument slot (83 bytes). No order of the three declarations gave the original's.
+// PC passes the local iDir by value where Android passes m_iDir: the original pushes the dword at iDir's stack slot
 void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
 {
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && !m_NextNode.IsEmpty() &&
@@ -2017,12 +2139,11 @@ void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
         CNodeAddress lastNode = m_LastNode;
         CNodeAddress nextNode = m_NextNode;
         uint8 iDir = m_iDir;
-        UpdatePathNodes(pPed, m_iDir, lastNode, nextNode, iDir);
+        UpdatePathNodes(pPed, iDir, lastNode, nextNode, iDir);
         if (ScanForBlockedNode(pPed, nextNode) || nextNode == m_LastNode)
             m_bAllNodesBlocked = true;
     }
 }
-#endif
 
 bool CTaskComplexWander::ScanForBlockedNode(CPed *pPed, const CNodeAddress &nextNode) const
 {
@@ -2132,27 +2253,29 @@ bool8 CTaskComplexWanderGang::CanJoinGang()
     return false;
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the first MagnitudeSqr sums its squares z, x, y where the original sums z, y, x; the second, written the
-// same, matches. The node's GetCoors is the out-of-line copy (420a10) in both.
+// FAKEMATCH (#1131): the squares written out over a local, where MagnitudeSqr() on the difference sums the first
+// one's squares z, x, y (the original sums z, y, x in both)
 float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
 {
     float distSqNext, distSqLast;
     if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
-        distSqNext =
-            (ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition())
-                .MagnitudeSqr();
+    {
+        CVector vDiff =
+            ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
+        distSqNext = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+    }
     else
         distSqNext = 999999.0f;
     if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
-        distSqLast =
-            (ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition())
-                .MagnitudeSqr();
+    {
+        CVector vDiff =
+            ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition();
+        distSqLast = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+    }
     else
         distSqLast = 999999.0f;
     return MIN(distSqLast, distSqNext);
 }
-#endif
 
 inline float CEntity::GetBoundRadius() const
 {
@@ -3057,11 +3180,6 @@ CTask *CTaskComplexWanderProstitute::CreateFirstSubTask(CPed *pPed)
     return CTaskComplexWander::CreateFirstSubTask(pPed);
 }
 
-#ifdef NONMATCHING
-// The original calls an out-of-line copy of an accessor that returns the nearby peds (lea eax, [ecx + 0x130] at
-// 4893e0, called only from here and CTaskComplexProstituteSolicit::ControlSubTask) once, and indexes both loops from
-// it; GetNearbyPeds always inlines (the logging compiler scores it early=-6), also through Android's
-// m_pedScanner.GetEntitiesInRange(), so the loops come out 10 bytes shorter with other registers.
 void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
 {
     CTaskComplexWanderStandard::ScanForStuff(pPed);
@@ -3069,21 +3187,20 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
     {
         m_iTimeToNextScanForPunters = CTimer::GetTimeInMilliseconds() + ms_iPunterScanFreq;
         CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-        CEntity **ppNearbyPeds = pPedAI->GetNearbyPeds();
         int i;
         CEntity *pEntity;
         CPed *pNearbyPed;
         // no punters while a cop is about
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
-            pEntity = ppNearbyPeds[i];
+            pEntity = pPedAI->GetNearbyPeds()[i];
             pNearbyPed = (CPed *)pEntity;
             if (pNearbyPed && pNearbyPed->GetPedType() == PEDTYPE_COP)
                 return;
         }
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
-            pEntity = ppNearbyPeds[i];
+            pEntity = pPedAI->GetNearbyPeds()[i];
             pNearbyPed = (CPed *)pEntity;
             if (pNearbyPed && pNearbyPed->GetPlayerData() && pNearbyPed->m_pMyVehicle &&
                 pNearbyPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
@@ -3105,7 +3222,6 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
         }
     }
 }
-#endif
 
 CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor *pAttractor, const CVector &vAttractPos,
                                                      const float fAttractHeading, const float fAttractTime,
@@ -3571,10 +3687,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
     return p;
 }
 
-#ifdef NONMATCHING
-// The anim name test: the original keeps the inlined strcmp's int (sbb eax, eax / sbb eax, -1) and tests it, where cl
-// folds IsEmpty's compare into the flags of repe cmpsb (25 bytes short). `== 0`, `!strcmp` and a bool8 IsEmpty all
-// fold the same way.
+// the strcmp written out with the constant first, as the task type tests are: IsEmpty()'s `== 0` and `!strcmp`
+// fold the compare into repe cmpsb's flags, where the original keeps strcmp's int (sbb eax, eax / sbb eax, -1)
 CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 {
     if (CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE == m_pSubTask->GetTaskType())
@@ -3587,7 +3701,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
         return CreateSubTask(CTaskTypes::TASK_FINISHED);
     }
     else if (CTaskTypes::TASK_SIMPLE_NAMED_ANIM == m_pSubTask->GetTaskType() ||
-             m_pRoute->GetAnim(m_iProgress).IsEmpty())
+             0 == strcmp(m_pRoute->GetAnim(m_iProgress).GetName(), ""))
     {
         m_iProgress++;
         const int iSubTaskType = GetSubTaskType();
@@ -3599,7 +3713,6 @@ CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
         return CreateSubTask(iSubTaskType);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the

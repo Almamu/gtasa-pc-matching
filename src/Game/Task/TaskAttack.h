@@ -466,6 +466,7 @@ public:
     void ClearAnim(CPed *pPed);
     static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);
     void AbortIK(CPed *pPed);
+    bool GetSkipAim() const { return m_bSkipAim; }
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 private:
     void StartAnim(CPed *pPed);

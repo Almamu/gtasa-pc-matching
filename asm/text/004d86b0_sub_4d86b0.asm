@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CAEAudioChannel__UpdateEnvironmentWithSoundType:near
 extern _GetUnkAudioBankSlotPointer:near
-extern __floor:near
+extern _ZN6CMaths5FloorEf:near
 extern __ftol2:near
 extern sub_4e0380:near
 extern sub_4f0c40:near
@@ -91,7 +91,7 @@ fild dword ptr [esp + 02Ch]
 fmul dword ptr ds:[unk_858c58]
 fimul dword ptr [esp + 01Ch]
 fstp dword ptr [esp]
-call near ptr __floor
+call near ptr _ZN6CMaths5FloorEf
 add esp, 4
 call near ptr __ftol2
 mov ebp, eax

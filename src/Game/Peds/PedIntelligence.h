@@ -281,6 +281,19 @@ public:
 class CEventScanner
 {
     friend class CPedIntelligence;
+public:
+    // ScanForEventsNow's iScanType: which scanner to run at once (the DWARF's anonymous enum, PedIntelligence.h:844)
+    enum
+    {
+        VEHICLE_POTENTIAL_COLLISION_SCAN,
+        BUILDING_POTENTIAL_COLLISION_SCAN,
+        OBJECT_POTENTIAL_COLLISION_SCAN,
+        PED_POTENTIAL_COLLISION_SCAN,
+        ATTRACTOR_SCAN,
+        PED_ACQUAINTANCE_SCAN,
+        SEXY_PED_SCAN,
+    };
+private:
     int32 m_startTime;  // 0x00
     CVehiclePotentialCollisionScanner m_vehicleCollisionScanner;  // 0x04
     CObjectPotentialCollisionScanner m_objectCollisionScanner;  // 0x10
@@ -448,6 +461,7 @@ public:
     static int ms_iDesiredMoveState;
     void FlushIntelligence();
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
+    CEventScanner *GetEventScanner() { return &m_eventScanner; }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }

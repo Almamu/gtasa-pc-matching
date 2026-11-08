@@ -47,6 +47,21 @@ public:
     bool IsLeader(const CPed *pPed) const;
 };
 
+class CPedGroupDefaultTaskAllocatorTypes
+{
+public:
+    // the DWARF's anonymous enum, PedGroup.h:93
+    enum
+    {
+        DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS,
+        DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED,
+        DEFAULT_TASK_ALLOCATOR_STAND_STILL,
+        DEFAULT_TASK_ALLOCATOR_CHAT,
+        DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR,
+        DEFAULT_TASK_ALLOCATOR_RANDOM,
+    };
+};
+
 // 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's (Android has it in PedAttractor.h)
 class CPedTaskPair
 {

@@ -26,9 +26,11 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
+#include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+#include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include <rwcore.h>
 #include <stdio.h>
@@ -2235,6 +2237,284 @@ void CRadar::DrawBlips()
     }
 }
 #endif
+
+// PC's prints the entry's name next to its icon, which Android's doesn't. Original bug: the sprites without a name (0 to
+// 2, 4 and 56) leave pText unset, and PrintString still gets it (the original reads the slot it shares with y_position).
+// The cases are in the order the original lays out their code, which is also the order of its strings.
+void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num)
+{
+    char *pText;
+    switch (legend_list_num)
+    {
+    case 3:
+        pText = TheText.Get("LG_01");
+        break;
+    case 5:
+        pText = TheText.Get("LG_02");
+        break;
+    case 6:
+        pText = TheText.Get("LG_03");
+        break;
+    case 7:
+        pText = TheText.Get("LG_04");
+        break;
+    case 8:
+        pText = TheText.Get("LG_05");
+        break;
+    case 9:
+        pText = TheText.Get("LG_06");
+        break;
+    case 10:
+        pText = TheText.Get("LG_07");
+        break;
+    case 12:
+        pText = TheText.Get("LG_09");
+        break;
+    case 13:
+        pText = TheText.Get("LG_10");
+        break;
+    case 14:
+        pText = TheText.Get("LG_11");
+        break;
+    case 15:
+        pText = TheText.Get("LG_12");
+        break;
+    case 16:
+        pText = TheText.Get("LG_13");
+        break;
+    case 18:
+        pText = TheText.Get("LG_15");
+        break;
+    case 19:
+        pText = TheText.Get("LG_16");
+        break;
+    case 20:
+        pText = TheText.Get("LG_17");
+        break;
+    case 21:
+        pText = TheText.Get("LG_18");
+        break;
+    case 22:
+        pText = TheText.Get("LG_19");
+        break;
+    case 23:
+        pText = TheText.Get("LG_20");
+        break;
+    case 24:
+        pText = TheText.Get("LG_21");
+        break;
+    case 25:
+        pText = TheText.Get("LG_22");
+        break;
+    case 26:
+        pText = TheText.Get("LG_23");
+        break;
+    case 27:
+        pText = TheText.Get("LG_24");
+        break;
+    case 28:
+        pText = TheText.Get("LG_25");
+        break;
+    case 29:
+        pText = TheText.Get("LG_26");
+        break;
+    case 30:
+        pText = TheText.Get("LG_27");
+        break;
+    case 31:
+        pText = TheText.Get("LG_28");
+        break;
+    case 32:
+        pText = TheText.Get("LG_29");
+        break;
+    case 33:
+        pText = TheText.Get("LG_30");
+        break;
+    case 34:
+        pText = TheText.Get("LG_31");
+        break;
+    case 35:
+        pText = TheText.Get("LG_32");
+        break;
+    case 36:
+        pText = TheText.Get("LG_33");
+        break;
+    case 63:
+        pText = TheText.Get("LG_34");
+        break;
+    case 38:
+        pText = TheText.Get("LG_35");
+        break;
+    case 39:
+        pText = TheText.Get("LG_36");
+        break;
+    case 40:
+        pText = TheText.Get("LG_37");
+        break;
+    case 42:
+        pText = TheText.Get("LG_39");
+        break;
+    case 43:
+        pText = TheText.Get("LG_40");
+        break;
+    case 44:
+        pText = TheText.Get("LG_41");
+        break;
+    case 45:
+        pText = TheText.Get("LG_42");
+        break;
+    case 46:
+        pText = TheText.Get("LG_43");
+        break;
+    case 47:
+        pText = TheText.Get("LG_44");
+        break;
+    case 48:
+        pText = TheText.Get("LG_45");
+        break;
+    case 49:
+        pText = TheText.Get("LG_46");
+        break;
+    case 50:
+        pText = TheText.Get("LG_47");
+        break;
+    case 51:
+        pText = TheText.Get("LG_48");
+        break;
+    case 52:
+        pText = TheText.Get("LG_51");
+        break;
+    case 53:
+        pText = TheText.Get("LG_52");
+        break;
+    case 54:
+        pText = TheText.Get("LG_53");
+        break;
+    case 55:
+        pText = TheText.Get("LG_57");
+        break;
+    case 58:
+        pText = TheText.Get("LG_58");
+        break;
+    case 59:
+        pText = TheText.Get("LG_59");
+        break;
+    case 60:
+        pText = TheText.Get("LG_60");
+        break;
+    case 61:
+        pText = TheText.Get("LG_61");
+        break;
+    case 62:
+        pText = TheText.Get("LG_62");
+        break;
+    case 37:
+        pText = TheText.Get("LG_63");
+        break;
+    case 41:
+        pText = TheText.Get("LG_64");
+        break;
+    case 11:
+        pText = TheText.Get("LG_66");
+        break;
+    case 17:
+        pText = TheText.Get("LG_67");
+        break;
+    case 57:
+        pText = TheText.Get("LG_65");
+        break;
+    case -1:
+        pText = TheText.Get("LG_49");
+        break;
+    case -2:
+        pText = TheText.Get("LG_50");
+        break;
+    case -3:
+        pText = TheText.Get("LG_54");
+        break;
+    case -4:
+        pText = TheText.Get("LG_55");
+        break;
+    case -5:
+        pText = TheText.Get("LG_56");
+        break;
+    }
+
+    CFont::PrintString(x_position + (RsGlobal.screenWidth / 640.0f) * 20.0f,
+                       y_position + (RsGlobal.screenHeight / 448.0f) * 3.0f, pText);
+
+    if (legend_list_num >= 0)
+    {
+        RadarBlipSprites[legend_list_num].Draw(CRect(x_position, y_position,
+                                                     x_position + (RsGlobal.screenWidth / 640.0f) * 16.0f,
+                                                     y_position + (RsGlobal.screenWidth / 640.0f) * 16.0f),
+                                               CRGBA(255, 255, 255, 255));
+    }
+    else
+    {
+        static UInt32 LastFlash = 0;
+        static UInt8 WhichToDisplay = 0;
+        CRGBA thisBlipColour = ArrowBlipColour[-legend_list_num];
+
+        if (GETTIMEINMILLISECONDS() - LastFlash > 600)
+        {
+            LastFlash = GETTIMEINMILLISECONDS();
+            if (WhichToDisplay == 2)
+                WhichToDisplay = 0;
+            else
+                WhichToDisplay++;
+        }
+
+        // An arrow blip's icon cycles through its three shapes every 0.6 seconds: above the player (a triangle up),
+        // below (down) and level (a square)
+        x_position = x_position + (RsGlobal.screenWidth / 640.0f) * 8.0f;
+        y_position = y_position + (RsGlobal.screenHeight / 448.0f) * 8.0f;
+
+        switch (WhichToDisplay)
+        {
+        case 0:
+            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 6.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 6.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 7.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 7.0f, CRGBA(0, 0, 0, 255));
+            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, thisBlipColour);
+            break;
+        case 1:
+            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / 448.0f) * 7.0f, x_position,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 7.0f,
+                                     x_position + (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * -6.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * -6.0f, CRGBA(0, 0, 0, 255));
+            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
+                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                     x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                     x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, thisBlipColour);
+            break;
+        case 2:
+            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                      y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f,
+                                      x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
+                                      y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f),
+                                CRGBA(0, 0, 0, 255));
+            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / 640.0f) * 4.0f,
+                                      y_position - (RsGlobal.screenHeight / 448.0f) * 4.0f,
+                                      x_position + (RsGlobal.screenWidth / 640.0f) * 4.0f,
+                                      y_position + (RsGlobal.screenHeight / 448.0f) * 4.0f),
+                                thisBlipColour);
+            break;
+        }
+    }
+}
 
 void CRadar::SetMapCentreToPlayerCoords()
 {
