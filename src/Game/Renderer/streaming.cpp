@@ -2984,15 +2984,14 @@ Int32 CurrentGangMemberToLoad;
 void CStreaming::StreamZoneModels(const CVector &posn)
 {
     int32 index, i, index2;
-    CZoneInfo *pZoneInfo = CPopCycle::m_pCurrZoneInfo;
 
-    if (!pZoneInfo)
+    if (!CPopCycle::m_pCurrZoneInfo)
         return;
 
     if (CCheat::IsPopulationCheatActive())
         return;
 
-    if (pZoneInfo->ZonePopulationType != ms_currentZoneType)
+    if (CPopCycle::m_pCurrZoneInfo->ZonePopulationType != ms_currentZoneType)
     {
         int32 pedsLoaded = ms_numPedsLoaded;
 
