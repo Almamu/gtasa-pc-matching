@@ -202,6 +202,7 @@ public:
     float GetTargetRange() { return m_fTargetRange; }
     float GetWeaponRange() { return m_fWeaponRange; }
     float GetAccuracy() { return m_fAccuracy; }
+    float GetMoveSpeed() { return m_fMoveSpeed; }
     float GetTargetHeadRange();
     int32 GetWeaponReloadTime();
     int16 GetWeaponAmmo() { return m_nAmmo; }
@@ -237,9 +238,11 @@ public:
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
+    float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
     float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }
     float GetWeaponLifeSpan() { return m_fLifeSpan; }
     float GetWeaponSpread() { return m_fSpread; }
+    int8 GetMeleeCombo() { return m_defaultCombo; }
 };

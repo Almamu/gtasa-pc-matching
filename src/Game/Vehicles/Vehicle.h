@@ -386,6 +386,7 @@ public:
     int32 GetReplacementUpgrade(int32 component);
     void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
+    bool CanPedLeanOut(CPed *pPed) const;
     void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }

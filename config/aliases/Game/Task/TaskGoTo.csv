@@ -1,6 +1,6 @@
 name,label
 ??0CTaskComplexLeaveCar@@QAE@PAVCVehicle@@HH_N1@Z,_ZN20CTaskComplexLeaveCarC2EP8CVehicleiibb
-??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,_ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??0CTaskSimpleUseGun@@QAE@PAVCEntity@@VCVector@@CFE@Z,_ZN17CTaskSimpleUseGunC2EP7CEntity7CVectorash
 ??1CTaskComplexGoToPointShooting@@UAE@XZ,_CTask_86FE2C__destructor

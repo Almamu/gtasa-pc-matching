@@ -31,7 +31,7 @@ extern __ftol2:near
 extern _vectorOpPlus:near
 extern fZero:byte
 extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
-extern meleeLevels:byte
+extern _ZN16CTaskSimpleFight12m_aHitOffsetE:byte
 extern sub_61c7f0:near
 extern sub_61c9b0:near
 extern sub_623b10:near
@@ -579,7 +579,7 @@ je near ptr loc_629ff7
 movzx eax, cl
 lea ecx, [eax + eax*2]
 mov eax, dword ptr [ebx + 014h]
-lea edx, [ecx*4 + meleeLevels]
+lea edx, [ecx*4 + _ZN16CTaskSimpleFight12m_aHitOffsetE]
 push edx
 push eax
 lea ecx, [esp + 018h]
