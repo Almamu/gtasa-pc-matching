@@ -4368,7 +4368,12 @@ void CPed::PreRenderAfterTest()
                     CVector vecTorsoPos;
                     GetBonePosition(vecTorsoPos, BONETAG_SPINE1, false);
                     if (!IsAlive() || vecTorsoPos.z < GetPosition().z - 0.2f)
-                        shadowAllowed = m_nPedFlags.bIsDucking;
+                    {
+                        if (m_nPedFlags.bIsDucking)
+                            shadowAllowed = true;
+                        else
+                            shadowAllowed = false;
+                    }
 
                     if (shadowAllowed)
                     {
@@ -4618,9 +4623,11 @@ void CPed::PreRenderAfterTest()
                 {
                     CColSphere *sphere = &pColData->m_pSphereArray[i];
 
-                    if (sphere->m_data.m_nPieceType == PED_SPHERE_UPPERARM_L ||
-                        sphere->m_data.m_nPieceType == PED_SPHERE_UPPERARM_R ||
-                        sphere->m_data.m_nPieceType == PED_SPHERE_HEAD)
+                    switch (sphere->m_data.m_nPieceType)
+                    {
+                    case PED_SPHERE_UPPERARM_L:
+                    case PED_SPHERE_UPPERARM_R:
+                    case PED_SPHERE_HEAD:
                     {
                         const float SPREAD_RADIUS = 0.08f;
 
@@ -4631,9 +4638,12 @@ void CPed::PreRenderAfterTest()
                         pos.y += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
                         pos.z += sphere->m_fRadius * 0.75f;
 
-                        RwV3d vel = {playerSpeed.x * 50.0f, playerSpeed.y * 50.0f, playerSpeed.z * 50.0f};
+                        CVector vel;
+                        vel = playerSpeed * 50.0f;
 
                         g_fx.m_fxSysSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                        break;
+                    }
                     }
                 }
             }
@@ -4661,15 +4671,12 @@ void CPed::PreRenderAfterTest()
 }
 #endif
 
-#ifdef NONMATCHING
 static CColPoint aTempPedColPts[32];
 
 // PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
-// Pow and gun flash timers are the PC ones. 6 bytes differ: the original's !bIsStanding block clears only
-// bHeadStuckInCollision (and eax, 0xffdfffff on the copy of the flags it kept), where this also clears bIsDrowning
-// (0xffd7ffff); leaving that out changes the gun flash code's registers all through (over 1000 bytes), and with it the
-// second gun flash block has bx and bp the other way round. bIsInWater's clear after bFiringWeapon is the only place
-// that gives the original's register for each flag word.
+// Pow and gun flash timers are the PC ones. Its !bIsStanding block clears only bHeadStuckInCollision, through
+// GetIsStanding(): the bit field read straight gives other registers all through. bIsInWater's clear after
+// bFiringWeapon is the only place that gives the original's register for each flag word.
 void CPed::ProcessControl()
 {
     m_PedAudioEntity.Service();
@@ -4786,11 +4793,8 @@ void CPed::ProcessControl()
             m_nGunFlashBlendAmount2 = 0;
     }
 
-    if (!m_nPedFlags.bIsStanding)
-    {
+    if (!GetIsStanding())
         m_nPedFlags.bHeadStuckInCollision = false;
-        m_nPedFlags.bIsDrowning = false;
-    }
 
     if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed(-1) != this &&
         CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
@@ -4907,4 +4911,3 @@ void CPed::ProcessControl()
 
     m_PedWeaponAudioEntity.Service();
 }
-#endif

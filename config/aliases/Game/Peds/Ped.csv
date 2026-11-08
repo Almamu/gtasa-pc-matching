@@ -39,6 +39,7 @@ name,label
 ?ApplyRollAndPitch@CTaskSimpleInAir@@QAEXPAVCPed@@@Z,nullsub_100
 ?ApplyRollAndPitch@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,_ZN18CTaskSimpleJetPack17ApplyRollAndPitchEP4CPed
 ?ApplyRollAndPitch@CTaskSimpleSwim@@QAEXPAVCPed@@@Z,sub_68a8e0
+?CalculateNewVelocity@CPed@@QAEXXZ,_ZN4CPed20CalculateNewVelocityEv
 ?CanThrowEntity@CTaskSimpleHoldEntity@@QAE_NXZ,dummy_691700
 ?CloneEditable@CEventAcquaintancePedHate@@UBEPAVCEvent@@XZ,ZNK25CEventAcquaintancePedHate13CloneEditableEv
 ?ClumpOffset@@3HA,ClumpOffset
@@ -72,6 +73,7 @@ name,label
 ?PreRenderAfterTest@CPed@@QAEXXZ,_ZN4CPed18PreRenderAfterTestEv
 ?Process@CPedIntelligence@@QAEXXZ,_ZN16CPedIntelligence7ProcessEv
 ?ProcessBuoyancy@CPed@@QAEXXZ,_ZN4CPed15ProcessBuoyancyEv
+?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
 ?ProcessControl@CPed@@UAEXXZ,_ZN4CPed14ProcessControlEv
 ?ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z,_ZN4CPed22ProcessEntityCollisionEP7CEntityP9CColPoint
@@ -110,6 +112,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?gpShadowPedTex@@3PAURwTexture@@A,gpShadowPedTex
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
@@ -155,7 +158,9 @@ __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3951b718,unk_86c304
 __real@3a83126f,unk_858cdc
+__real@3ac49ba6,unk_863e38
 __real@3b03126f,unk_858f44
+__real@3be56042,unk_86c3c0
 __real@3c03126f,gravity
 __real@3c23d70a,unk_858c58
 __real@3c8efa35,unk_8595ec
@@ -181,8 +186,10 @@ __real@3f8ccccd,unk_858f14
 __real@3f99999a,unk_858f08
 __real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
+__real@3fd0000000000000,unk_862e38
 __real@3fe66666,unk_859bb4
 __real@3fecccccc0000000,unk_86c308
+__real@3fee666660000000,unk_86c3c8
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
@@ -203,7 +210,9 @@ __real@42c80000,unk_858628
 __real@437f0000,sniperZoomValue
 __real@43b40000,unk_859e2c
 __real@44340000,unk_86c2f8
+__real@446d8000,unk_858f4c
 __real@447a0000,unk_858c4c
+__real@451c4000,unk_8598b0
 __real@bc23d70a,unk_86c310
 __real@bdcccccd,unk_858ef4
 __real@be851eb8,unk_86c334
