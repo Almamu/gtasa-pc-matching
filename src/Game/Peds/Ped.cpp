@@ -2571,13 +2571,10 @@ static const float PED_SLOPE_PITCH_RATE_SLOW = 0.9f;
 static const float PED_SLOPE_RETURN_RATE = 0.9f;
 static const float PED_HEADING_RATE_ACCEL_MIN = 0.1f;
 static const float PED_HEADING_RATE_ACCEL_ADD = 0.1f;
-#ifdef NONMATCHING
 // PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
-// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value.
-// Not matching: two scheduling differences. The original loads m_fDesiredHeading before the multiply by the degree
-// constant, where this multiplies first (the brackets keep the rate loaded before the constant; without them the
-// constant comes first), and in the forward dot product's x term it loads m_vecGroundNormal.x before the matrix's,
-// which neither argument order nor writing the product out gives. Everything else is the same
+// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value. It reads the heading rate through
+// GetHeadingChangeRate(): the member read straight schedules the degree constant's multiply and the forward dot
+// product's x term differently. Without the brackets cl moves the degree constant after the time step
 void CPed::CalculateNewVelocity()
 {
     if (IsPedInControl())
@@ -2588,7 +2585,7 @@ void CPed::CalculateNewVelocity()
 
         fBestHeading = m_fDesiredHeading;
 
-        fMaxHeadingChange = (m_fHeadingChangeRate * (PI / 180.0f)) * CTimer::GetTimeStep();
+        fMaxHeadingChange = (GetHeadingChangeRate() * (PI / 180.0f)) * CTimer::GetTimeStep();
         m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
         fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
 
@@ -2713,7 +2710,6 @@ void CPed::CalculateNewVelocity()
     else
         m_vecCurrentVelocity /= CTimer::GetTimeStep();
 }
-#endif
 
 void CPed::ProcessBuoyancy()
 {
