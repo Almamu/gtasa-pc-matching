@@ -1534,6 +1534,277 @@ void CTaskSimpleUseGun::ClearAnim(CPed *pPed)
     AbortIK(pPed);
 }
 
+float USE_GUN_REQ_PISTOL_WHIP_RANGE = 1.0f;
+float USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN = 0.5773f;
+
+bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
+{
+    CPed *pTestPed = NULL;
+    CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
+    int i = 0;
+    if (pTargetEnt && pTargetEnt->GetIsTypePed())
+    {
+        // only the given target: one pass of the loop
+        pTestPed = (CPed *)pTargetEnt;
+        i = 16 - 1;
+    }
+
+    CTaskSimpleUseGun *pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun();
+    if (pTaskUseGun && pTaskUseGun->GetCurrentCommand() == GCOMMAND_PISTOLWHIP)
+        return false;
+
+    for (; i < 16; i++)
+    {
+        if (pTestPed == NULL && ppClosePeds[i])
+            pTestPed = (CPed *)ppClosePeds[i];
+        if (pTestPed)
+        {
+            CVector vecHeadPos;
+            pTestPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);
+            if (pTestPed->IsAlive() && vecHeadPos.z > pPed->GetPosition().z &&
+                vecHeadPos.z < pPed->GetPosition().z + 1.5f &&
+                (!pTestPed->m_nPedFlags.bFallenDown ||
+                 pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
+            {
+                // the target must be in front (fFwd) and within the whip's range and angle
+                float fFwd = DotProduct(pTestPed->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetForward());
+                if (fFwd > 0.0f &&
+                    (pTestPed->GetPosition() - pPed->GetPosition()).Magnitude2D() < USE_GUN_REQ_PISTOL_WHIP_RANGE)
+                {
+                    float fRight = DotProduct(pTestPed->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetRight());
+                    if (CMaths::Abs(fRight) / fFwd < USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN)
+                        return true;
+                }
+            }
+        }
+        pTestPed = NULL;
+    }
+    return false;
+}
+
+void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
+{
+    if (m_pAnim && !m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() < m_pAnim->GetTotalTime())
+    {
+        if (m_pWeaponInfo && m_pWeaponInfo->m_animLoopStart == m_pAnim->GetCurrentTime())
+            m_pAnim->SetCurrentTime(m_pWeaponInfo->m_animLoopEnd);
+        m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
+    }
+
+    bool bFoundAnim = false;
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE);
+    if (pAnim)
+    {
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        bFoundAnim = true;
+    }
+    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD);
+    if (pAnim)
+    {
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        bFoundAnim = true;
+    }
+    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT);
+    if (pAnim)
+    {
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        bFoundAnim = true;
+    }
+    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK);
+    if (pAnim)
+    {
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        bFoundAnim = true;
+    }
+    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT);
+    if (pAnim)
+    {
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        bFoundAnim = true;
+    }
+    pPed->SetMoveState(PEDMOVE_STILL);
+    pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+
+    if (bFoundAnim)
+    {
+        CPad *pPad;
+        if (pPed->IsPlayer() && (pPad = ((CPlayerPed *)pPed)->GetPadFromPlayer()) &&
+            (pPad->GetPedWalkUpDown() > 50.0f || pPad->GetPedWalkUpDown() < -50.0f ||
+             pPad->GetPedWalkLeftRight() > 50.0f || pPad->GetPedWalkLeftRight() < -50.0f))
+        {
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 8.0f)
+                ->SetFlag(ABA_FLAG_ISPLAYING);
+            pPed->SetMoveState(PEDMOVE_WALK);
+            pPed->m_eMoveStateAnim = PEDMOVE_WALK;
+            if (pPed->GetPlayerData())
+                pPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
+        }
+        else
+        {
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f)
+                ->SetFlag(ABA_FLAG_ISPLAYING);
+            if (m_nNextCommand == GCOMMAND_END_LEISURE && pPed->m_motionAnimGroup != ANIM_PLAYER_ROCKET_PED &&
+                pPed->m_motionAnimGroup != ANIM_PLAYER_FAT_ROCKET_PED &&
+                pPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_ROCKET_PED)
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_2IDLE, 8.0f);
+        }
+    }
+}
+
+// .rdata, among this file's vtables: Android's is a TweakFloat
+static const float FIRE_GUN_TWEAK_SHOTPOS_Z = 0.15f;
+
+void CTaskSimpleUseGun::FireGun(CPed *pPed, bool bLHand)
+{
+    CVector vecShotPos(0.0f, 0.0f, 0.0f);
+    CVector vecBarrelPos = m_pWeaponInfo->GetWeaponFireOffset();
+    if (!pPed->m_nPedFlags.bCalledPreRender)
+    {
+        vecShotPos = pPed->GetPosition();
+        vecShotPos.z += 0.7f;
+        vecBarrelPos = vecShotPos;
+        if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
+            pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
+    }
+    else
+    {
+        if (bLHand)
+        {
+            pPed->GetBonePosition(vecShotPos, BONETAG_L_HAND, false);
+            vecShotPos.z += vecBarrelPos.z + FIRE_GUN_TWEAK_SHOTPOS_Z;
+            pPed->GetTransformedBonePosition(vecBarrelPos, BONETAG_L_HAND, false);
+
+            if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
+            {
+                if (g_ikChainMan.IsFacingTarget(pPed, 2))
+                    pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
+                else
+                    pPed->m_ik.ClearFlag(PEDIK_GUN_REACHED_TARGET);
+            }
+        }
+        else
+        {
+            pPed->GetBonePosition(vecShotPos, BONETAG_R_HAND, false);
+            vecShotPos.z += vecBarrelPos.z + FIRE_GUN_TWEAK_SHOTPOS_Z;
+            pPed->GetTransformedBonePosition(vecBarrelPos, BONETAG_R_HAND, false);
+
+            if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
+            {
+                if (g_ikChainMan.IsFacingTarget(pPed, 1))
+                    pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
+                else
+                    pPed->m_ik.ClearFlag(PEDIK_GUN_REACHED_TARGET);
+            }
+        }
+    }
+
+    if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
+        pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, &m_vecCoords, NULL);
+    else
+        pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, NULL, NULL);
+
+    if (pPed->GetWeapon()->m_eState != WEAPONSTATE_FIRING)
+        return;
+    // in .data here (8d2e88)
+    static uint16 nDuration = 250;
+    pPed->DoGunFlash(nDuration, bLHand);
+}
+
+void CTaskSimpleUseGun::StartAnim(CPed *pPed)
+{
+    CTaskSimpleDuck *pDuck = NULL;
+    if (pPed->m_nPedFlags.bIsDucking)
+        pDuck = pPed->GetPedIntelligence()->GetTaskDuck(true);
+
+    if (m_pAnim)
+    {
+        if (m_nNextCommand == GCOMMAND_END_NOW && m_pAnim->GetBlendDelta() > -8.0f &&
+            m_pAnim->GetBlendAmount() > 0.0f && m_nLastCommand < GCOMMAND_RELOAD)
+            m_pAnim->SetBlendDelta(-8.0f);
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        m_pAnim = NULL;
+    }
+
+    switch (m_nNextCommand)
+    {
+    case GCOMMAND_AIM:
+    case GCOMMAND_FIRE:
+    case GCOMMAND_FIREBURST:
+        if (m_nNextCommand == GCOMMAND_AIM)
+        {
+            if (((m_vecMoveCommand.x != 0.0f || m_vecMoveCommand.y != 0.0f) &&
+                 !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_MOVEFIRE)) ||
+                (pDuck && pDuck->StopAimGun()))
+            {
+                if (m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST)
+                    m_nLastCommand = GCOMMAND_AIM;
+                return;
+            }
+        }
+        else
+        {
+            if (pDuck && pDuck->StopFireGun())
+                return;
+        }
+        if (m_nNextCommand == GCOMMAND_FIREBURST)
+            m_nBurstShots = m_nBurstLength;
+        if (pPed->m_nPedFlags.bIsDucking && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE))
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(),
+                                                   ANIM_WEAPON_ATTACK_CROUCH, 8.0f);
+        else
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(),
+                                                   ANIM_WEAPON_ATTACK, 8.0f);
+        if (m_nLastCommand == GCOMMAND_RELOAD && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_RELOAD2START))
+        {
+            m_pAnim->SetCurrentTime(m_pWeaponInfo->GetAnimLoopStart(pPed->m_nPedFlags.bIsDucking));
+            m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+        }
+        m_pAnim->SetFinishCallback(FinishGunAnimCB, this);
+        break;
+    case GCOMMAND_RELOAD:
+        if (pDuck && pDuck->StopFireGun())
+            return;
+        if (m_nLastCommand != GCOMMAND_RELOAD)
+            m_nBurstShots = m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) ? 2 : 1;
+        if (m_nBurstShots > 0)
+        {
+            if (pPed->m_nPedFlags.bIsDucking && m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE))
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(),
+                                                       ANIM_WEAPON_RELOAD_CROUCH, 8.0f);
+            else
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pWeaponInfo->GetAnimGroup(),
+                                                       ANIM_WEAPON_RELOAD, 8.0f);
+            m_pAnim->Start(0.0f);
+            m_pAnim->SetFinishCallback(FinishGunAnimCB, this);
+            m_nBurstShots--;
+        }
+        else
+            m_nNextCommand = GCOMMAND_NONE;
+        break;
+    case GCOMMAND_PISTOLWHIP:
+    {
+        if (pDuck && pDuck->StopAimGun())
+            return;
+        tMeleeComboSet &currentCombo = CTaskSimpleFight::m_aComboData[MCOMBO_PISTOL_WHIP - MCOMBO_UNARMED_1];
+        AnimationId animId = pPed->m_nPedFlags.bIsDucking ? ANIM_MELEE_ATTACK_2 : ANIM_MELEE_ATTACK_1;
+        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, currentCombo.nAnimGroup, animId, 8.0f);
+        m_pAnim->SetFinishCallback(FinishGunAnimCB, this);
+    }
+    break;
+    case GCOMMAND_NONE:
+    case GCOMMAND_END_LEISURE:
+        RemoveStanceAnims(pPed, 4.0f);
+        m_bIsFinished = true;
+        break;
+    case GCOMMAND_END_NOW:
+        RemoveStanceAnims(pPed, 8.0f);
+        m_bIsFinished = true;
+        break;
+    }
+    m_nLastCommand = m_nNextCommand;
+    m_nNextCommand = GCOMMAND_NONE;
+}
+
 void CTaskSimpleUseGun::FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {
     CTaskSimpleUseGun *pFightTask = (CTaskSimpleUseGun *)pData;

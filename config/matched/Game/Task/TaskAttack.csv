@@ -4,6 +4,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c320,src/Game/Task/TaskAttack.cpp,?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,matching,16,90,,,,
 61c330,src/Game/Task/TaskAttack.cpp,?CloneEditable@CEventVehicleDamageWeapon@@UBEPAVCEvent@@XZ,matching,96,90,83f2f0,32,cc,83f2f0
 61c390,src/Game/Task/TaskAttack.cpp,??_GCEventVehicleDamageWeapon@@UAEPAXI@Z,matching,32,90,,,,
+61c3d0,src/Game/Task/TaskAttack.cpp,?StopAimGun@CTaskSimpleDuck@@QAE_NXZ,matching,80,90,,,,
+61c420,src/Game/Task/TaskAttack.cpp,?StopFireGun@CTaskSimpleDuck@@QAE_NXZ,matching,64,90,,,,
 61c470,src/Game/Task/TaskAttack.cpp,??0CTaskSimpleFight@@QAE@PAVCEntity@@HI@Z,matching,176,90,83f310,32,cc,83f310
 61c520,src/Game/Task/TaskAttack.cpp,?GetTaskType@CTaskSimpleFight@@UBEHXZ,matching,16,90,,,,
 61c530,src/Game/Task/TaskAttack.cpp,??1CTaskSimpleFight@@UAE@XZ,matching,176,90,83f330,32,cc,83f330
@@ -33,6 +35,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61e0c0,src/Game/Task/TaskAttack.cpp,?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,matching,160,90,,,,
 61e160,src/Game/Task/TaskAttack.cpp,?StartCountDown@CTaskSimpleUseGun@@QAEXE_N@Z,matching,48,90,,,,
 61e190,src/Game/Task/TaskAttack.cpp,?ClearAnim@CTaskSimpleUseGun@@QAEXPAVCPed@@@Z,matching,112,90,,,,
+61e200,src/Game/Task/TaskAttack.cpp,?RequirePistolWhip@CTaskSimpleUseGun@@SA_NPAVCPed@@PAVCEntity@@@Z,matching,496,90,,,,
+61e8e0,src/Game/Task/TaskAttack.cpp,?RemoveStanceAnims@CTaskSimpleUseGun@@AAEXPAVCPed@@M@Z,matching,560,90,,,,
+61eb10,src/Game/Task/TaskAttack.cpp,?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,matching,512,90,,,,
 61f3a0,src/Game/Task/TaskAttack.cpp,?FinishGunAnimCB@CTaskSimpleUseGun@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,80,90,,,,
 61f3f0,src/Game/Task/TaskAttack.cpp,??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,matching,208,90,83f410,32,cc,83f410
 61f4c0,src/Game/Task/TaskAttack.cpp,?GetTaskType@CTaskSimpleGunControl@@UBEHXZ,matching,16,90,,,,
@@ -191,6 +196,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 624dc0,src/Game/Task/TaskAttack.cpp,?Reset@CTaskSimpleUseGun@@QAEXPAVCPed@@PAVCEntity@@VCVector@@CF@Z,matching,112,90,,,,
 624e30,src/Game/Task/TaskAttack.cpp,?MakeAbortable@CTaskSimpleUseGun@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,160,90,,,,
 624ed0,src/Game/Task/TaskAttack.cpp,?SetPedPosition@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,matching,96,90,,,,
+624f30,src/Game/Task/TaskAttack.cpp,?StartAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,800,90,,,,
 625250,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleGunControl@@UAEPAXI@Z,matching,32,90,,,,
 625270,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleGunControl@@UAE_NPAVCPed@@@Z,matching,1872,90,83fd20,32,cc,83fd20
 6259c0,src/Game/Task/TaskAttack.cpp,??_GCTaskSimpleThrowProjectile@@UAEPAXI@Z,matching,32,90,,,,
