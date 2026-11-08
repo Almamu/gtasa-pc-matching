@@ -26,6 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 600840,src/Game/Peds/PedIntelligence.cpp,?LoadEventIndices@CDecisionMakerTypes@@QAEXXZ,matching,32,90,,,,
 600860,src/Game/Peds/PedIntelligence.cpp,?GetPedDMName@CDecisionMakerTypesFileLoader@@SAXHPAD@Z,matching,32,90,,,,
 600880,src/Game/Peds/PedIntelligence.cpp,?GetGrpDMName@CDecisionMakerTypesFileLoader@@SAXHPAD@Z,matching,32,90,,,,
+6008a0,src/Game/Peds/PedIntelligence.cpp,?Process@CMentalState@@QAEXABVCPed@@@Z,matching,656,90,83e720,96,cc,83e720
 600b30,src/Game/Peds/PedIntelligence.cpp,??1CEventScanner@@QAE@XZ,matching,16,90,,,,
 600b40,src/Game/Peds/PedIntelligence.cpp,?Clear@CEventScanner@@QAEXXZ,matching,16,90,,,,
 600b50,src/Game/Peds/PedIntelligence.cpp,?SetPedDecisionMakerType@CPedIntelligence@@QAEXH@Z,matching,96,90,,,,

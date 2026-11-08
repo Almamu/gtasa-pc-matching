@@ -805,6 +805,84 @@ void CDecisionMakerTypesFileLoader::GetGrpDMName(const int index, char *pName)
     sprintf(pName, ms_grp_DM_Names[index]);
 }
 
+// PC keeps the healths in bytes, so the car health tests against 600 never pass
+void CMentalState::Process(const CPed &ped)
+{
+    m_iHealth = (uint8)ped.m_nHealth;
+
+    if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle)
+        m_iCarHealth = (uint8)ped.m_pMyVehicle->m_nHealth;
+
+    if (!ped.m_nPedFlags.bInVehicle)
+    {
+        if (m_iLastHealth >= HEALTH_LOW)
+        {
+            if (m_iHealth < HEALTH_REALLY_LOW)
+            {
+                CEventHealthReallyLow event;
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+            else if (m_iHealth < HEALTH_LOW)
+            {
+                CEventHealthLow event;
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+        else if (m_iLastHealth >= HEALTH_REALLY_LOW && m_iHealth < HEALTH_REALLY_LOW)
+        {
+            CEventHealthReallyLow event;
+            ped.GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+    else
+    {
+        if (m_iLastCarHealth >= CAR_HEALTH_LOW)
+        {
+            if (m_iCarHealth < CAR_HEALTH_REALLY_LOW)
+            {
+                CEventHealthReallyLow event;
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+            else if (m_iCarHealth < CAR_HEALTH_LOW)
+            {
+                CEventHealthLow event;
+                ped.GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+        else if (m_iLastCarHealth >= CAR_HEALTH_REALLY_LOW && m_iCarHealth < CAR_HEALTH_REALLY_LOW)
+        {
+            CEventHealthReallyLow event;
+            ped.GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+
+    if (m_iLastAngerAtPlayer <= ANGER_LOW)
+    {
+        if (m_iAngerAtPlayer > ANGER_HIGH)
+        {
+            CEventHighAngerAtPlayer event;
+            ped.GetPedIntelligence()->AddEvent(event, false);
+        }
+        else if (m_iAngerAtPlayer > ANGER_LOW)
+        {
+            CEventLowAngerAtPlayer event;
+            ped.GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+    else if (m_iLastAngerAtPlayer <= ANGER_HIGH)
+    {
+        if (m_iAngerAtPlayer > ANGER_HIGH)
+        {
+            CEventHighAngerAtPlayer event;
+            ped.GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+
+    m_iLastHealth = m_iHealth;
+    m_iLastCarHealth = m_iCarHealth;
+    m_iLastAngerAtPlayer = m_iAngerAtPlayer;
+}
+
 // nullsub_406: just before CEventScanner::Clear, as in Android's file
 CEventScanner::~CEventScanner()
 {

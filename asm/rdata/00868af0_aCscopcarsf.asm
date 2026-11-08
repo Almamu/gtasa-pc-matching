@@ -96,8 +96,8 @@ extern CEventAcquaintancePedRespect__scalar_dtor:near
 extern CEventAttractor__getPriority:near
 extern CEventAttractor__m14:near
 extern CEventAttractor__mC:near
-extern CEventHealthLow__getId:near
-extern CEventHealthLow__getPriority:near
+extern _ZNK15CEventHealthLow12GetEventTypeEv:near
+extern _ZNK15CEventHealthLow16GetEventPriorityEv:near
 extern CEventHealthLow__m14:near
 extern CEventHealthLow__m40:near
 extern CEventHealthLow__mC:near
@@ -6665,8 +6665,8 @@ dd offset CEventSeenCop__m40
 db 00h,00h,00h,00h
 __vt__CEventHealthLow:
 dd offset CEventHealthLow__scalar_dtor
-dd offset CEventHealthLow__getId
-dd offset CEventHealthLow__getPriority
+dd offset _ZNK15CEventHealthLow12GetEventTypeEv
+dd offset _ZNK15CEventHealthLow16GetEventPriorityEv
 dd offset CEventHealthLow__mC
 dd offset _ZNK22CEventEditableResponse5CloneEv
 dd offset CEventHealthLow__m14

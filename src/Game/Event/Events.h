@@ -1112,6 +1112,7 @@ class CEventHealthLow : public CEventEditableResponse
 {
 public:
     CEventHealthLow() {}
+    virtual ~CEventHealthLow() {}  // vtable 0
     virtual int GetEventType() const { return 53; }  // vtable 1
     virtual int GetEventPriority() const { return 68; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1123,6 +1124,7 @@ class CEventHealthReallyLow : public CEventEditableResponse
 {
 public:
     CEventHealthReallyLow() {}
+    virtual ~CEventHealthReallyLow() {}  // vtable 0
     virtual int GetEventType() const { return 52; }  // vtable 1
     virtual int GetEventPriority() const { return 69; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1134,6 +1136,7 @@ class CEventLowAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventLowAngerAtPlayer() {}
+    virtual ~CEventLowAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 50; }  // vtable 1
     virtual int GetEventPriority() const { return 33; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1145,6 +1148,7 @@ class CEventHighAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventHighAngerAtPlayer() {}
+    virtual ~CEventHighAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 51; }  // vtable 1
     virtual int GetEventPriority() const { return 34; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
