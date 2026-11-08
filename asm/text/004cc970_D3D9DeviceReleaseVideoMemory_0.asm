@@ -9,7 +9,7 @@ extern __RwD3DDevice:byte
 extern __imp__GetClientRect@8:byte
 extern __rwD3D9CheckValid??Format:near
 extern __rwD3D9PixelFormatInfo:byte
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_b4e7e1:byte
 extern unk_b4e7e3:byte
 extern unk_c97c2c:byte
@@ -21,7 +21,7 @@ extern unk_c9c048:byte
 extern unk_c9c050:byte
 extern unk_c9c054:byte
 extern unk_c9c068:byte
-extern winHandle:byte
+extern _WindowHandle:byte
 public _D3D9DeviceReleaseVideoMemory_0
 public loc_4cc990
 public loc_4cc9be
@@ -282,7 +282,7 @@ call dword ptr [esi + 074h]
 mov ebx, eax
 jmp near ptr loc_4ccd23
 loc_4ccbdb:
-mov edx, dword ptr ds:[winHandle]
+mov edx, dword ptr ds:[_WindowHandle]
 lea ecx, [esp + 018h]
 push ecx
 push edx
@@ -302,7 +302,7 @@ test eax, eax
 je near ptr loc_4ccca8
 mov eax, dword ptr [ebp + 020h]
 mov ecx, 0Eh
-mov esi, offset pD3D_presentationParams
+mov esi, offset _Present
 lea edi, [esp + 038h]
 rep movsd
 lea ecx, [esp + 028h]
@@ -352,7 +352,7 @@ mov edi, dword ptr ds:[unk_c9bee4]
 test edi, edi
 je short loc_4cccc9
 mov eax, dword ptr [esi + 0Ch]
-mov ecx, dword ptr ds:[pD3D_presentationParams]
+mov ecx, dword ptr ds:[_Present]
 cmp eax, ecx
 je short loc_4cccc9
 imul eax, ecx

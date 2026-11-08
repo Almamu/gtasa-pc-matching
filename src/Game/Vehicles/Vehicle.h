@@ -132,10 +132,12 @@ public:
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
     static bool m_bEnableMouseSteering;
+    static bool bDisableRemoteDetonation;
+    static bool bDisableRemoteDetonationOnContact;
     static bool m_bEnableMouseFlying;
-    static tHydraulicData m_aSpecialHydraulicData[4];
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
+    static tHydraulicData m_aSpecialHydraulicData[4];
     static CVehicle *m_aSpecialColVehicle[4];
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
@@ -271,7 +273,8 @@ public:
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519
-    uint8 _pad51a[0x2];  // 0x51a: not declared yet
+    UInt8 ComedyControlsState;  // 0x51a
+    uint8 m_hassleStatus;  // 0x51b
     CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
     uint8 _pad578[0x4];  // 0x578: not declared yet
@@ -286,7 +289,9 @@ public:
     float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
-    uint8 _pad598[0x8];  // 0x598: not declared yet
+    Int16 m_remapTxdIndex;  // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
+    Int16 m_newRemapTxdIndex;  // 0x59a: Android's m_newRemapTxdName
+    RwTexture *m_pRemapTexture;  // 0x59c
 
     CVehicle(UInt8 CreatedBy);
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
@@ -431,15 +436,20 @@ public:
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
     eVehicleAppearance GetVehicleAppearance() const;
-    bool GetSpecialColModel();
     // Android's PickRandomPassenger, which the label here calls this
     CPed *GetRandomPassenger();
+    void ReactToVehicleDamage(CPed *pInflictor);
+    void ReduceVehicleDamage(float &fDamage);
+    bool GetSpecialColModel();
+    void ProcessDelayedExplosion();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
     void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
                                  bool bFrontAxle);
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
     float GetSteerAngle() const { return m_fSteerAngle; }
+    void Set2ndSteerAngle(float fAngle) { m_f2ndSteerAngle = fAngle; }
+    float Get2ndSteerAngle() const { return m_f2ndSteerAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
     void SetGettingInFlags(uint8 nGettingIn);
@@ -469,6 +479,10 @@ public:
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
     void DoDriveByShootings();
     void ActivateBomb();
+    void ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                      int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                      float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
+                      uint16 nWheelDamage);
     float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
                                float fRadius);
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,

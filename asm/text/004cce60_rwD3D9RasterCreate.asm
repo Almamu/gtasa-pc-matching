@@ -14,7 +14,7 @@ extern _rwD3D9CreateTextureRaster:near
 extern _rwD3D9CreateZBufferRaster:near
 extern _rxD3D9VideoMemoryRasterListAdd:near
 extern unk_c9c048:byte
-extern winHandle:byte
+extern _WindowHandle:byte
 public __rwD3D9RasterCreate
 public loc_4cced9
 public loc_4ccefe
@@ -113,7 +113,7 @@ pop ebx
 add esp, 010h
 ret
 loc_4ccf42:
-mov ecx, dword ptr ds:[winHandle]
+mov ecx, dword ptr ds:[_WindowHandle]
 lea eax, [esp + 0Ch]
 push eax
 push ecx

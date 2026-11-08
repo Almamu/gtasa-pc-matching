@@ -201,6 +201,7 @@ public:
     static int32 GetNumWheelUpgrades(int32 wheelClass);
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
+    int32 GetWheelModelId() { return m_wheelId; }
     // a boat's front seat is in its first position slot (the slots' names are Android's)
     const CVector &GetFrontSeatPosn()
     {

@@ -32,6 +32,8 @@ public:
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
     void SetBoundBoxMin(const CVector &vec) { m_boxBound.m_vecMin = vec; }
     void SetBoundBoxMax(const CVector &vec) { m_boxBound.m_vecMax = vec; }
+    void SetBoundBoxMinZ(float z) { m_boxBound.m_vecMin.z = z; }
+    void SetBoundBoxMaxZ(float z) { m_boxBound.m_vecMax.z = z; }
 };
 
 struct CColModelSection

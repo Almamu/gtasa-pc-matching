@@ -2,6 +2,7 @@ name,label
 ??0CAutomobile@@QAE@HEE@Z,_ZN11CAutomobileC2Eihh
 ??0CBike@@QAE@HE@Z,_ZN5CBikeC2Eih
 ??0CTaskComplexCarDriveWander@@QAE@PAVCVehicle@@HM@Z,_ZN26CTaskComplexCarDriveWanderC2EP8CVehicleif
+??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,CTask_858EB0__constructor
 ??8CNodeAddress@@QBE_NABV0@@Z,sub_420920
 ??_7CEventAcquaintancePedHate@@6B@,_ZTV25CEventAcquaintancePedHate
 ??_C@_03CCIEDIJN@van?$AA@,unk_858ee0
@@ -13,6 +14,7 @@ name,label
 ?AddFiretruckOccupants@CCarAI@@SAXPAVCVehicle@@@Z,sub_41c600
 ?AddPoliceCarOccupants@CCarAI@@SAXPAVCVehicle@@_N@Z,_ZN6CCarAI21AddPoliceCarOccupantsEP8CVehicleb
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
+?CalcCurvePoint@CCurves@@SAXABVCVector@@000MHAAV2@1@Z,sub_43c900
 ?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CarDensityMultiplier@CCarCtrl@@2MA,_ZN8CCarCtrl20CarDensityMultiplierE
 ?CarHasReasonToStop@CCarAI@@SAXPAVCVehicle@@@Z,dummy_41C050
@@ -26,6 +28,7 @@ name,label
 ?DoPathSearch@CPathFind@@QAEXEVCVector@@VCNodeAddress@@0PAV3@PAFHPAMM2M_N155@Z,_ZN9CPathFind12DoPathSearchEh7CVector12CNodeAddressS0_PS1_PsiPffS2_fbS1_bb
 ?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,_ZN6CPlane27DoPlaneGenerationAndRemovalEv
 ?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,_ZN6CTrain27DoTrainGenerationAndRemovalEv
+?DragCarToPoint@CCarCtrl@@SAXPAVCVehicle@@PAVCVector@@@Z,sub_42ec90
 ?EmptyNodeAddress@@3VCNodeAddress@@A,EmptyNodeAddress
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
 ?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42b470
@@ -64,12 +67,14 @@ name,label
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetRight@CPlaceable@@QBE?AVCVector@@XZ,_ZNK10CPlaceable8GetRightEv
+?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GiveObjectToPedToHold@CPed@@QAEPAVCEntity@@HE@Z,_ZN4CPed21GiveObjectToPedToHoldEih
 ?HasCollisionLoaded@CColStore@@SA_NABVCVector@@H@Z,_ZN9CColStore18HasCollisionLoadedERK7CVectori
 ?IncrementAngerAtPlayer@CPedIntelligence@@QAEXH@Z,sub_421050
 ?IsAnyoneParking@CCarCtrl@@SA_NXZ,sub_42c250
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
+?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?IsSphereVisible@CCamera@@QAE_NABVCVector@@M@Z,CCamera__IsSphereVisible
 ?JoinCarWithRoadSystem@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
 ?JoinCarWithRoadSystemGotoCoors@CCarCtrl@@SAEPAVCVehicle@@ABVCVector@@_N2@Z,?CCarCtrl__JoinCarWithRoadSystemGotoCoors
@@ -97,6 +102,9 @@ name,label
 ?PickRandomCar@CLoadedCarGroup@@QAEH_N_N@Z,_ZN15CLoadedCarGroup13PickRandomCarEbb
 ?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,_ZN11CAutomobile19PlaceOnRoadProperlyEv
 ?PlaceOnRoadProperly@CBike@@QAEXXZ,_ZN5CBike19PlaceOnRoadProperlyEv
+?PlaybackBufferSize@CVehicleRecording@@2PAHA,_ZN17CVehicleRecording18PlaybackBufferSizeE
+?PlaybackIndex@CVehicleRecording@@2PAHA,_ZN17CVehicleRecording13PlaybackIndexE
+?PlaybackSpeed@CVehicleRecording@@2PAMA,_ZN17CVehicleRecording13PlaybackSpeedE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PossiblyFireHSMissile@CCarCtrl@@SAXPAVCVehicle@@PAVCEntity@@@Z,sub_429600
@@ -112,9 +120,12 @@ name,label
 ?SetUpDriver@CVehicle@@QAEPAVCPed@@H_N0@Z,_ZN8CVehicle11SetUpDriverEibb
 ?SetupPassenger@CVehicle@@QAEPAVCPed@@HH_N0@Z,_ZN8CVehicle14SetupPassengerEiibb
 ?SlowCarDownForOtherCar@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAMM@Z,sub_42d0e0
+?SteerAICarWithPhysicsFollowPath@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,_ZN8CCarCtrl31SteerAICarWithPhysicsFollowPathEP8CVehiclePfS2_S2_Pb
+?SteerAICarWithPhysicsFollowPath_Racing@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,sub_435830
 ?StreamFireEngineAndFireman@CStreaming@@SA_N_N@Z,_ZN10CStreaming26StreamFireEngineAndFiremanEb
 ?StuckCars@CTheScripts@@2VCStuckCarCheck@@A,_ZN11CTheScripts9StuckCarsE
 ?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
+?TellOccupantsToLeaveCar@CCarAI@@SAXPAVCVehicle@@@Z,sub_41c760
 ?Test2DLineAgainst2DLine@CCollision@@SA_NMMMMMMMM@Z,_ZN10CCollision23Test2DLineAgainst2DLineEffffffff
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
@@ -127,6 +138,7 @@ name,label
 ?apCarsToKeep@@3PAPAVCVehicle@@A,apCarsToKeep
 ?bAllowEmergencyServicesToBeCreated@CCarCtrl@@2_NA,_ZN8CCarCtrl34bAllowEmergencyServicesToBeCreatedE
 ?bCarsGeneratedAroundCamera@CCarCtrl@@2_NA,_ZN8CCarCtrl26bCarsGeneratedAroundCameraE
+?bPlaybackPaused@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording15bPlaybackPausedE
 ?bSequenceOtherWay@@3_NA,unk_969070
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gFireManager@@3VCFireManager@@A,gFireManager
@@ -161,6 +173,7 @@ name,label
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
+?pPlaybackBuffer@CVehicleRecording@@2PAPAEA,_ZN17CVehicleRecording15pPlaybackBufferE
 __local_src_Game_Control_carctrl_?AnglesToTest@?1??FindFlightHeight@@YAMPAVCPlane@@M@Z@4PAMA,unk_8a5b2c
 __local_src_Game_Control_carctrl_?Mult@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b48
 __local_src_Game_Control_carctrl_?TAKEOFFSPEED_RCBARON@?BN@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b54
@@ -172,6 +185,7 @@ __local_src_Game_Control_carctrl__PED_HORN_DISTANCE_SQR,unk_858d04
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@38800100,unk_858eac
 __real@3a83126f,unk_858cdc
 __real@3b03126f,unk_858f44
 __real@3bc0c0c1,unk_858f94
@@ -258,6 +272,7 @@ __real@446d8000,unk_858f4c
 __real@47afc800,unk_85900c
 __real@47c35000,unk_858ef8
 __real@4e6e6b28,unk_858fec
+__real@bd4ccccd,unk_85901c
 __real@bdcccccd,unk_858ef4
 __real@be4ccccd,unk_858fdc
 __real@be860a92,unk_858f18
