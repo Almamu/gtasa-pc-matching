@@ -96,6 +96,16 @@ enum eFlightModel
     FLIGHTMODEL_AUTOGYRO,
 };
 
+// CVehicle::m_SelectedWeapon (the DWARF's anonymous enum, Vehicle.h:165)
+enum
+{
+    SELECTEDWEAPON_NONE,
+    SELECTEDWEAPON_GUNS,
+    SELECTEDWEAPON_BOMBS,
+    SELECTEDWEAPON_HSMISSILES,
+    SELECTEDWEAPON_MISSILES,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -176,7 +186,7 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0x4];  // 0x430: not declared yet
+    UInt32 m_TimeOfCreation;  // 0x430
     uint8 m_colour1;  // 0x434
     uint8 m_colour2;  // 0x435
     uint8 m_colour3;  // 0x436
@@ -186,7 +196,7 @@ public:
     Int16 m_upgrades[15];  // 0x43a
     float m_wheelScale;  // 0x458
     UInt16 CarAlarmState;  // 0x45c
-    uint8 _pad45e[0x2];  // 0x45e: not declared yet
+    UInt16 ForcedRandomSeed;  // 0x45e
     CPed *pDriver;  // 0x460
     CPed *pPassengers[8];  // 0x464
     uint8 m_nNumPassengers;  // 0x484
@@ -232,7 +242,8 @@ public:
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
-    uint8 _pad508[0xc];  // 0x508: not declared yet
+    uint8 _pad508[0xb];  // 0x508: not declared yet
+    UInt8 m_SelectedWeapon;  // 0x513
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
     UInt8 m_NoHornCount;  // 0x519

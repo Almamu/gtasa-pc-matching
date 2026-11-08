@@ -67,6 +67,11 @@ public:
     bool IsEmpty() const { return Region == EMPTY_NODE_REGION; }
     bool operator==(const CNodeAddress &Other) const { return Region == Other.Region && Index == Other.Index; }
     bool operator!=(const CNodeAddress &Other) const { return Region != Other.Region || Index != Other.Index; }
+    // one expression: Android's ifs leave a setb behind in FindLinksToGoWithTheseNodes
+    bool operator<(const CNodeAddress &Other) const
+    {
+        return Region < Other.Region || (Region == Other.Region && Index < Other.Index);
+    }
 };
 
 class CLinkAddress

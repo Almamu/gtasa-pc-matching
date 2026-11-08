@@ -150,6 +150,7 @@ public:
     void Init();
     void ProcessControlLogic();
     static void SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle);
+    void ProcessSamSiteBehaviour();
     void ProcessTrainCrossingBehaviour();
     void ObjectFireDamage(float Amount, CEntity *pEntityResponsible);
     void GetLightingFromCollisionBelow();

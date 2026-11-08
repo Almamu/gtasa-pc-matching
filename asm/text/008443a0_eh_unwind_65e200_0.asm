@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _CEvent_86C6D0__destructor:near
+extern _ZN23CEventCreatePartnerTaskD2Ev:near
 extern _ZN16CEventGroupEventD2Ev:near
 extern _ZN19CEventScriptCommandD2Ev:near
 extern _ZN5CTaskdlEPv:near
@@ -38,10 +38,10 @@ lea ecx, [ebp - 05Ch]
 jmp near ptr _ZN19CEventScriptCommandD2Ev
 _eh_unwind_65e200_4:
 lea ecx, [ebp - 028h]
-jmp near ptr _CEvent_86C6D0__destructor
+jmp near ptr _ZN23CEventCreatePartnerTaskD2Ev
 _eh_unwind_65e200_5:
 lea ecx, [ebp - 044h]
-jmp near ptr _CEvent_86C6D0__destructor
+jmp near ptr _ZN23CEventCreatePartnerTaskD2Ev
 _eh_handler_65e200:
 mov eax, offset _eh_funcinfo_65e200
 jmp near ptr ___CxxFrameHandler

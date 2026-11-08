@@ -3,6 +3,8 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+#define ATTRZONE_TUNNELTRANSITION 0x80  // the outside is drawn too
+#define ATTRZONE_TUNNEL 0x800
 #define ATTRZONE_INTUNNELNESS 0x2000  // CWeather::UpdateInTunnelness darkens the camera's view
 
 class CZoneDef

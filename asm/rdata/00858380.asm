@@ -28,14 +28,14 @@ extern ?clone@CTaskComplexCarDriveMissionKillPed@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexClimb@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAVCTask@@@Z:near
+extern _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv:near
+extern _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint5CloneEv:near
 extern ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z:near
 extern _ZNK18CTaskSimpleHandsUp5CloneEv:near
 extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:near
+extern _ZNK22CTaskSimpleOnEscalator5CloneEv:near
 extern ?clone@CTaskSimplePause@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleSay@@UAEPAVCTask@@@Z:near
+extern _ZNK14CTaskSimpleSay5CloneEv:near
 extern ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleSetCharDecisionMaker@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAVCTask@@@Z:near
@@ -45,29 +45,29 @@ extern ?clone@CTaskSimpleUseAtm@@UAEPAVCTask@@@Z:near
 extern ?controlSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?controlSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern ?controlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor14ControlSubTaskEP4CPed:near
 extern _ZN23CTaskComplexLeaveAnyCar14ControlSubTaskEP4CPed:near
 extern _ZNK27CTaskComplexCarDriveMission8SetUpCarEv:near
 extern ?createFirstSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createFirstSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN23CTaskComplexLeaveAnyCar18CreateFirstSubTaskEP4CPed:near
-extern ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed:near
 extern ?createNextSubTask@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern ?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z:near
-extern ?createNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed:near
 extern _ZN23CTaskComplexLeaveAnyCar17CreateNextSubTaskEP4CPed:near
 extern ?getId@CTaskComplexCarDriveMissionFleeScene@@UAEI@Z:near
 extern ?getId@CTaskComplexCarDriveMissionKillPed@@UAEI@Z:near
 extern ?getId@CTaskComplexClimb@@UAEI@Z:near
 extern ?getId@CTaskComplexMoveSeekEntity@@UAEI@Z:near
-extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEI@Z:near
-extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEI@Z:near
-extern ?getId@CTaskSimpleOnEscalator@@UAEI@Z:near
+extern _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv:near
+extern _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint11GetTaskTypeEv:near
+extern _ZNK22CTaskSimpleOnEscalator11GetTaskTypeEv:near
 extern ?getId@CTaskSimplePause@@UAEI@Z:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
-extern ?getId@CTaskSimpleSay@@UAEI@Z:near
+extern _ZNK14CTaskSimpleSay11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleSetCharDecisionMaker@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z:near
 extern ?getId@CTaskSimpleTogglePedThreatScanner@@UAEI@Z:near
@@ -76,7 +76,7 @@ extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z:near
 extern ?makeAbortable@CTaskSimplePause@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
-extern ?makeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
+extern _ZN14CTaskSimpleSay13MakeAbortableEP4CPediPK6CEvent:near
 extern ?makeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@IPAVCEntity@@@Z:near
 extern _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent:near
@@ -88,7 +88,7 @@ extern ?process@CEntitySeekPosCalculatorStandard@@UAEXIPAVCEntity@@PAURwV3D@@@Z:
 extern ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z:near
 extern _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed:near
-extern ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z:near
+extern _ZN14CTaskSimpleSay10ProcessPedEP4CPed:near
 extern ?processPed@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z:near
@@ -4592,13 +4592,13 @@ dd offset CEventLeaderEnteredCarAsDriver__m3C
 dd offset CEventLeaderEnteredCarAsDriver__m40
 ??_7CTaskSimpleSay@@6B@:
 dd offset ??_GCTaskSimpleSay@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleSay@@UAEPAVCTask@@@Z
+dd offset _ZNK14CTaskSimpleSay5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleSay@@UAEI@Z
+dd offset _ZNK14CTaskSimpleSay11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@IPAVCEvent@@@Z
-dd offset ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z
+dd offset _ZN14CTaskSimpleSay13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN14CTaskSimpleSay10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTask_85A200:
 dd offset CTask_85A200__scalar_destructor
@@ -6178,10 +6178,10 @@ dd offset _ZNK6CEvent27CanBeInterruptedBySameEventEv
 dd offset CEventLeaderExitedCarAsDriver__m40
 ??0_7CTaskSimpleOnEscalator@@6B@:
 dd offset ??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z
+dd offset _ZNK22CTaskSimpleOnEscalator5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleOnEscalator@@UAEI@Z
+dd offset _ZNK22CTaskSimpleOnEscalator11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent
 dd offset ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z
@@ -6190,28 +6190,28 @@ unk_85b900:
 db 01h,00h,040h,03Fh
 ??_7CTaskComplexUseClosestFreeScriptedAttractorRun@@6B@:
 dd offset ??_GCTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAXI@Z
-dd offset ?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z
+dd offset _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset ?getId@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEI@Z
+dd offset _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset ?createNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?controlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor14ControlSubTaskEP4CPed
 ??_7CTaskComplexUseClosestFreeScriptedAttractorSprint@@6B@:
 dd offset ??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z
-dd offset ?clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAVCTask@@@Z
+dd offset _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset ?getId@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEI@Z
+dd offset _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset ?createNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?createFirsttSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
-dd offset ?controlSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed
+dd offset _ZN43CTaskComplexUseClosestFreeScriptedAttractor14ControlSubTaskEP4CPed
 ??_7CTaskComplexCarDriveMissionFleeScene@@6B@:
 dd offset ??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
 dd offset ?clone@CTaskComplexCarDriveMissionFleeScene@@UAEPAVCTask@@@Z

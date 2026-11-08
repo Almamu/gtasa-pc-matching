@@ -144,6 +144,7 @@ public:
     void ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker);
     void ComputeResponseTaskType(CPedGroup *pPedGroup);
     int GetResponseTaskType() const { return m_iTaskType; }
+    int GetFacialResponseTaskType() const { return m_iFacialTaskType; }
     bool ComputeResponseTaskOfType(CPed *pPed, const int iTaskTypeToSeek) const;
     bool WillRespond() const;
     bool InformGroup(CPed *pPed) const;

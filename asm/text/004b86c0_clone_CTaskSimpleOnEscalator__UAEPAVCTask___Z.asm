@@ -7,10 +7,10 @@ extern ??0_7CTaskSimpleOnEscalator@@6B@:byte
 extern _ZN21CTaskSimpleStandStillC2Eibbf:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_4b86c0:near
-public ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z
+public _ZNK22CTaskSimpleOnEscalator5CloneEv
 public loc_4b8709
 .text segment byte public use32 'CODE'
-?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:
+_ZNK22CTaskSimpleOnEscalator5CloneEv:
 push -1
 push offset _eh_handler_4b86c0
 mov eax, dword ptr fs:[0]

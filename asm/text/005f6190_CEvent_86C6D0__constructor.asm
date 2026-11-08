@@ -6,11 +6,11 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CEventC2Ev:near
 extern _ZN7CEntity17RegisterReferenceEPPS_:near
 extern _eh_handler_5f6190:near
-extern _vmt_CEvent_86C6D0:byte
-public _CEvent_86C6D0__constructor
+extern _ZTV23CEventCreatePartnerTask:byte
+public _ZN23CEventCreatePartnerTaskC2EiP4CPedhf
 public loc_5f61e8
 .text segment byte public use32 'CODE'
-_CEvent_86C6D0__constructor:
+_ZN23CEventCreatePartnerTaskC2EiP4CPedhf:
 push -1
 push offset _eh_handler_5f6190
 mov eax, dword ptr fs:[0]
@@ -30,7 +30,7 @@ mov byte ptr [esi + 014h], dl
 mov edx, dword ptr [esp + 024h]
 lea eax, [esi + 010h]
 mov dword ptr [esp + 010h], 0
-mov dword ptr [esi], offset _vmt_CEvent_86C6D0
+mov dword ptr [esi], offset _ZTV23CEventCreatePartnerTask
 mov dword ptr [eax], ecx
 mov dword ptr [esi + 018h], edx
 je short loc_5f61e8
