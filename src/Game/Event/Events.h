@@ -382,6 +382,14 @@ public:
     bool GetWasDriver() const { return m_bWasDriver; }
 };
 
+// Partial: of Android's eEventPriorityList, only what's been needed
+enum eEventPriorityList
+{
+    E_PRIORITY_IN_AIR = 61,
+    E_PRIORITY_KNOCK_OFF_BIKE = 70,
+    E_PRIORITY_SCRIPT_COMMAND_SP,
+};
+
 class CPedDamageResponse
 {
 public:

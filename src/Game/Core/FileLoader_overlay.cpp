@@ -1,0 +1,1529 @@
+#include "FileLoader.h"
+#include "Debug.h"
+#include "Entity.h"
+#include "TimeCycle.h"
+#include "FileMgr.h"
+#include "KeyGen.h"
+#include "World.h"
+#include "zones.h"
+#include "../Animation/AnimManager.h"
+#include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/audiozones.h"
+#include "../Buildings/IplStore.h"
+#include "../Collision/ColAccel.h"
+#include "../Collision/ColStore.h"
+#include "../Collision/TempColModels.h"
+#include "../Control/entryexits.h"
+#include "../Control/garages.h"
+#include "../Control/pathfind.h"
+#include "../Control/pickups.h"
+#include "../Control/stuntjump.h"
+#include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
+#include "../Peds/PedType.h"
+#include "../Peds/population.h"
+#include "../Renderer/occlusion.h"
+#include "../Renderer/Streaming.h"
+#include "../Renderer/zonecull.h"
+#include "../RwStuff/MemoryMgr.h"
+#include "../RwStuff/TxdStore.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include <stdio.h>
+#include <string.h>
+
+typedef struct
+{
+    char tag[4];
+    int32 size;
+} ColTag;
+
+// defined in FileLoader.cpp
+void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
+// defined in NodeNamePlugin.cpp
+const char *GetFrameNodeName(RwFrame *pFrame);
+// defined in TxdLoad.cpp
+RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
+// CAnimManager::ms_numAnimAssocDefinitions: this is its label, and try-func.py checks a reference to another file by
+// name (as Init_overlay.cpp does)
+extern int32 animationStyleCount;
+// defined in eecdstream_osw.cpp
+int32 GetGTA3ImgSize();
+// defined in Loadingscreen.cpp
+void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
+
+const char *GetFilename(const char *pPath)
+{
+    const char *pLastSlash = strrchr(pPath, '\\');
+    return pLastSlash ? pLastSlash + 1 : pPath;
+}
+
+void LoadingScreenLoadingFile(const char *pFilename)
+{
+    sprintf(gString, "Loading %s", GetFilename(pFilename));
+    LoadingScreen("Loading the Game", gString, NULL);
+}
+
+void PrintGapsInModelInfoArray()
+{
+    int32 start = -1;
+
+    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+    {
+        if (start == -1)
+        {
+            if (CModelInfo::GetModelInfo(i) == NULL)
+                start = i;
+        }
+        else if (CModelInfo::GetModelInfo(i) != NULL)
+            start = -1;
+    }
+}
+
+RwTexDictionary *CFileLoader::LoadTexDictionary(const char *pFilename)
+{
+    RwTexDictionary *pTxd = NULL;
+    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+
+    if (pStream)
+    {
+        if (RwStreamFindChunk(pStream, rwID_TEXDICTIONARY, NULL, NULL))
+            pTxd = RwTexDictionaryGtaStreamRead(pStream);
+        RwStreamClose(pStream, NULL);
+    }
+
+    if (pTxd == NULL)
+        pTxd = RwTexDictionaryCreate();
+    return pTxd;
+}
+
+void CFileLoader::SaveTexDictionary(RwTexDictionary *pTxd, const char *pFilename)
+{
+    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, pFilename);
+
+    if (pStream)
+    {
+        RwTexDictionaryStreamWrite(pTxd, pStream);
+        RwStreamClose(pStream, NULL);
+    }
+}
+
+static RwTexture *MoveTexturesCB(RwTexture *pTexture, void *pData)
+{
+    RwTexDictionary *pTxd = (RwTexDictionary *)pData;
+    RwTexDictionaryAddTexture(pTxd, pTexture);
+    return pTexture;
+}
+
+void CFileLoader::AddTexDictionaries(RwTexDictionary *pMasterTxd, RwTexDictionary *pTxd)
+{
+    RwTexDictionaryForAllTextures(pTxd, MoveTexturesCB, pMasterTxd);
+}
+
+RpAtomic *CFileLoader::FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data)
+{
+    RpClump *pClump = (RpClump *)data;
+    RwFrame *pFrame;
+    RwFrame *pNewFrame;
+    char objName[21];
+    int32 index;
+    CBaseModelInfo *pModel;
+    bool bDamage;
+
+    pFrame = RpAtomicGetFrame(pAtomic);
+    GetNameAndDamage(GetFrameNodeName(pFrame), objName, bDamage);
+    pModel = CModelInfo::GetModelInfo(objName, &index);
+    if (pModel)
+    {
+        CAtomicModelInfo *pAtomicModel = pModel->AsAtomicModelInfoPtr();
+        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, NULL);
+        if (bDamage)
+        {
+            CDamageAtomicModelInfo *pDamageModel = pAtomicModel->AsDamageAtomicModelInfoPtr();
+            pDamageModel->SetDamagedAtomic(pAtomic);
+        }
+        else
+            pAtomicModel->SetAtomic(pAtomic);
+
+        RpClumpRemoveAtomic(pClump, pAtomic);
+        pNewFrame = RwFrameCreate();
+        RpAtomicSetFrame(pAtomic, pNewFrame);
+        CVisibilityPlugins::SetModelInfoIndex(pAtomic, index);
+    }
+    return pAtomic;
+}
+
+void CFileLoader::LoadAtomicFile(const char *pFilename)
+{
+    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    RpClump *pClump;
+
+    if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+    {
+        pClump = RpClumpStreamRead(pStream);
+        if (pClump)
+        {
+            RpClumpForAllAtomics(pClump, FindRelatedModelInfoCB, pClump);
+            RpClumpDestroy(pClump);
+        }
+    }
+    RwStreamClose(pStream, NULL);
+}
+
+void CFileLoader::LoadClumpFile(const char *pFilename)
+{
+    RwStream *pStream;
+    RpClump *pClump;
+
+    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    while (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+    {
+        pClump = RpClumpStreamRead(pStream);
+        if (pClump)
+        {
+            RwFrame *pFrame = RpClumpGetFrame(pClump);
+            CClumpModelInfo *pModel = (CClumpModelInfo *)CModelInfo::GetModelInfo(GetFrameNodeName(pFrame), NULL);
+            if (pModel)
+                pModel->SetClump(pClump);
+            else
+                RpClumpDestroy(pClump);
+        }
+    }
+    RwStreamClose(pStream, NULL);
+}
+
+void CFileLoader::ReloadObjectTypes(const char *pFilename)
+{
+}
+
+void SetBaseModelInfoFlags(CBaseModelInfo *pModelInfo, uint32 flags)
+{
+    pModelInfo->SetDrawLast(flags & 0xc);  // 4 draws last; 8, additive, draws last too
+    pModelInfo->SetDrawAdditive(flags & 8);
+    pModelInfo->SetDontWriteZBuffer(flags & 0x40);
+    pModelInfo->SetDontCastShadowsOn(flags & 0x80);
+    pModelInfo->SetIsBackFaceCulled(!(flags & 0x200000));
+}
+
+void SetAtomicModelInfoFlags(CAtomicModelInfo *pModelInfo, uint32 flags)
+{
+    SetBaseModelInfoFlags(pModelInfo, flags);
+    pModelInfo->SetWetRoadReflection(flags & 1);
+    pModelInfo->SetIsCodeGlass(flags & 0x200);
+    pModelInfo->SetIsArtistGlass(flags & 0x400);
+    pModelInfo->SetIsGarageDoor(flags & 0x800);
+    pModelInfo->SetIsTree(flags & 0x2000);
+    pModelInfo->SetIsPalmTree(flags & 0x4000);
+    pModelInfo->SetDontCollideWithFlyer(flags & 0x8000);
+    pModelInfo->SetIsTag(flags & 0x100000);
+    pModelInfo->SetDoesNotProvideCover(flags & 0x400000);
+    pModelInfo->SetIsDisplayInWetOnly(flags & 0x80000);
+}
+
+void SetClumpModelInfoFlags(CClumpModelInfo *pModelInfo, uint32 flags)
+{
+    SetBaseModelInfoFlags(pModelInfo, flags);
+    pModelInfo->SetIsDoor(flags & 0x20);
+}
+
+int32 CFileLoader::LoadObject(const char *pLine)
+{
+    int32 modelIndex;
+    char name[21];
+    char txdName[21];
+    float lodDist;
+    uint32 flags;
+
+    if (sscanf(pLine, "%d %s %s %f %d", &modelIndex, name, txdName, &lodDist, &flags) != 5 || lodDist < 4.0f)
+    {
+        int32 numberLod;
+        float lodDists[2];
+
+        if (sscanf(pLine, "%d %s %s %d", &modelIndex, name, txdName, &numberLod) != 4)
+            return -1;
+
+        switch (numberLod)
+        {
+        case 1:
+            sscanf(pLine, "%d %s %s %d %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags);
+            break;
+        case 2:
+            sscanf(pLine, "%d %s %s %d %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0],
+                   &flags);
+            break;
+        case 3:
+            sscanf(pLine, "%d %s %s %d %f %f %f %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0],
+                   &lodDists[1], &flags);
+            break;
+        }
+    }
+
+    CAtomicModelInfo *pModelInfo;
+    if (flags & 0x1000)  // a damageable object: a second atomic for its damaged state
+        pModelInfo = CModelInfo::AddDamageAtomicModel(modelIndex);
+    else
+        pModelInfo = CModelInfo::AddAtomicModel(modelIndex);
+
+    pModelInfo->SetLodDistance(lodDist);
+    pModelInfo->SetModelName(name);
+    pModelInfo->SetTexDictionary(txdName);
+    SetAtomicModelInfoFlags(pModelInfo, flags);
+
+    return modelIndex;
+}
+
+int32 CFileLoader::LoadTimeObject(const char *pLine)
+{
+    int32 modelIndex;
+    char name[21];
+    char txdName[21];
+    float lodDist;
+    uint32 flags;
+    int32 timeOn, timeOff;
+
+    if (sscanf(pLine, "%d %s %s %f %d %d %d", &modelIndex, name, txdName, &lodDist, &flags, &timeOn, &timeOff) != 7 ||
+        lodDist < 4.0f)
+    {
+        int32 numberLod;
+        float lodDists[2];
+
+        if (sscanf(pLine, "%d %s %s %d", &modelIndex, name, txdName, &numberLod) != 4)
+            return -1;
+
+        switch (numberLod)
+        {
+        case 1:
+            sscanf(pLine, "%d %s %s %d %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &flags, &timeOn,
+                   &timeOff);
+            break;
+        case 2:
+            sscanf(pLine, "%d %s %s %d %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist, &lodDists[0],
+                   &flags, &timeOn, &timeOff);
+            break;
+        case 3:
+            sscanf(pLine, "%d %s %s %d %f %f %f %d %d %d", &modelIndex, name, txdName, &numberLod, &lodDist,
+                   &lodDists[0], &lodDists[1], &flags, &timeOn, &timeOff);
+            break;
+        }
+    }
+
+    CTimeModelInfo *pModelInfo = CModelInfo::AddTimeModel(modelIndex);
+    CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
+
+    pModelInfo->SetLodDistance(lodDist);
+    pModelInfo->SetModelName(name);
+    pModelInfo->SetTexDictionary(txdName);
+
+    pTimeInfo->SetTimes(timeOn, timeOff);
+
+    SetAtomicModelInfoFlags(pModelInfo, flags);
+
+    CTimeInfo *pOtherTimeInfo = pTimeInfo->FindOtherTimeModel(name);
+    if (pOtherTimeInfo)
+        pOtherTimeInfo->SetOtherTimeModel(modelIndex);
+
+    return modelIndex;
+}
+
+int32 CFileLoader::LoadWeaponObject(const char *pLine)
+{
+    int32 index;
+    char name[21];
+    char txdName[21];
+    char animFileName[16];
+    int32 numLods;
+    float lodDist;
+
+    sscanf(pLine, "%d %s %s %s %d %f", &index, name, txdName, animFileName, &numLods, &lodDist);
+
+    CWeaponModelInfo *pModelInfo = CModelInfo::AddWeaponModel(index);
+    pModelInfo->SetModelName(name);
+    pModelInfo->SetLodDistance(lodDist);
+    pModelInfo->SetTexDictionary(txdName);
+    pModelInfo->SetAnimFile(animFileName);
+    pModelInfo->SetColModel(&CTempColModels::ms_colModelWeapon, false);
+
+    return index;
+}
+
+int32 CFileLoader::LoadClumpObject(const char *pLine)
+{
+    int32 id = -1;
+    char name[24];
+    char txdname[24];
+    CClumpModelInfo *pModel;
+
+    if (sscanf(pLine, "%d %s %s", &id, name, txdname) != 3)
+        return -1;
+
+    pModel = CModelInfo::AddClumpModel(id);
+    pModel->SetModelName(name);
+    pModel->SetTexDictionary(txdname);
+    pModel->SetColModel(&CTempColModels::ms_colModelBBox, false);
+    return id;
+}
+
+int32 CFileLoader::LoadAnimatedClumpObject(const char *pLine)
+{
+    int32 id = -1;
+    char name[24];
+    char txdname[24];
+    char animFileName[16] = "null";
+    CClumpModelInfo *pModel;
+    float lodDistance = 2000.0f;
+    int flags;
+
+    if (sscanf(pLine, "%d %s %s %s %f %d", &id, name, txdname, animFileName, &lodDistance, &flags) != 6)
+        return -1;
+
+    pModel = CModelInfo::AddClumpModel(id);
+    pModel->SetModelName(name);
+    pModel->SetTexDictionary(txdname);
+    pModel->SetLodDistance(lodDistance);
+    pModel->SetAnimFile(animFileName);
+
+    SetClumpModelInfoFlags(pModel, flags);
+
+    if (strcmp(animFileName, "null"))
+        pModel->SetIsAnimated(true);
+    return id;
+}
+
+int32 CFileLoader::LoadPathHeader(const char *pLine, int32 &type)
+{
+    char *PathName[21];  // the DWARF's type: an array of pointers, used as the name's (large enough) buffer
+    int32 nPathIndex;
+
+    sscanf(pLine, "%d %d %s", &type, &nPathIndex, PathName);
+    return nPathIndex;
+}
+
+void CFileLoader::LoadGarage(const char *pLine)
+{
+    float x1, y1, z1;
+    float x2, y2;
+    float x3, y3;
+    float ztop;
+    int32 flag;
+    int32 type;
+    char cBuffer[8];
+
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %d %d %s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &ztop, &flag, &type,
+               cBuffer) == 11)
+        CGarages::AddOne(x1, y1, z1, x2, y2, x3, y3, ztop, type, 0, cBuffer, flag);
+}
+
+void CFileLoader::LoadStuntJump(const char *pLine)
+{
+    float fCamX, fCamY, fCamZ;
+    float fStartMinX, fStartMinY, fStartMinZ;
+    float fStartMaxX, fStartMaxY, fStartMaxZ;
+    float fEndMinX, fEndMinY, fEndMinZ;
+    float fEndMaxX, fEndMaxY, fEndMaxZ;
+    int32 iScore;
+
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &fStartMinX, &fStartMinY, &fStartMinZ,
+               &fStartMaxX, &fStartMaxY, &fStartMaxZ, &fEndMinX, &fEndMinY, &fEndMinZ, &fEndMaxX, &fEndMaxY, &fEndMaxZ,
+               &fCamX, &fCamY, &fCamZ, &iScore) == 16)
+    {
+        CStuntJumpManager::AddOne(
+            CBoundBox(CVector(fStartMinX, fStartMinY, fStartMinZ), CVector(fStartMaxX, fStartMaxY, fStartMaxZ)),
+            CBoundBox(CVector(fEndMinX, fEndMinY, fEndMinZ), CVector(fEndMaxX, fEndMaxY, fEndMaxZ)),
+            CVector(fCamX, fCamY, fCamZ), iScore);
+    }
+}
+
+void CFileLoader::LoadCarGenerator(const char *pLine, int32 level)
+{
+    CFileCarGenerator carGen;
+
+    if (sscanf(pLine, "%f %f %f %f %d %d %d %d %d %d %d %d", &carGen.m_x, &carGen.m_y, &carGen.m_z, &carGen.m_r,
+               &carGen.m_modelID, &carGen.m_col1, &carGen.m_col2, &carGen.m_flagVal, &carGen.m_alarmChance,
+               &carGen.m_lockedChance, &carGen.m_minDelay, &carGen.m_maxDelay) == 12)
+        LoadCarGenerator(&carGen, level);
+}
+
+void CFileLoader::LoadPickup(const char *pLine)
+{
+    float x, y, z;
+    int32 type;
+
+    if (sscanf(pLine, "%d %f %f %f", &type, &x, &y, &z) != 4)
+        return;
+
+    CVector vecSetPos(x, y, z);
+    int32 iModeID = -1;
+
+    switch (type)
+    {
+    case 0:
+        break;
+    case 4:
+        iModeID = 331;
+        break;
+    case 5:
+        iModeID = 334;
+        break;
+    case 6:
+        iModeID = 335;
+        break;
+    case 9:
+        iModeID = 333;
+        break;
+    case 10:
+        iModeID = 336;
+        break;
+    case 11:
+        iModeID = 337;
+        break;
+    case 12:
+        iModeID = 338;
+        break;
+    case 13:
+        iModeID = 339;
+        break;
+    case 14:
+        iModeID = 341;
+        break;
+    case 15:
+        iModeID = 344;
+        break;
+    case 16:
+        iModeID = 342;
+        break;
+    case 17:
+        iModeID = 363;
+        break;
+    case 18:
+        iModeID = 346;
+        break;
+    case 19:
+        iModeID = 347;
+        break;
+    case 20:
+        iModeID = 348;
+        break;
+    case 21:
+        iModeID = 349;
+        break;
+    case 22:
+        iModeID = 351;
+        break;
+    case 23:
+        iModeID = 372;
+        break;
+    case 24:
+        iModeID = 352;
+        break;
+    case 25:
+        iModeID = 353;
+        break;
+    case 26:
+        iModeID = 355;
+        break;
+    case 27:
+        iModeID = 356;
+        break;
+    case 28:
+        iModeID = 357;
+        break;
+    case 29:
+        iModeID = 358;
+        break;
+    case 31:
+        iModeID = 361;
+        break;
+    case 32:
+        iModeID = 362;
+        break;
+    case 33:
+        iModeID = 321;
+        break;
+    case 34:
+        iModeID = 322;
+        break;
+    case 35:
+        iModeID = 323;
+        break;
+    case 36:
+        iModeID = 324;
+        break;
+    case 37:
+        iModeID = 325;
+        break;
+    case 38:
+        iModeID = 326;
+        break;
+    case 39:
+        iModeID = 327;
+        break;
+    case 40:
+        iModeID = 328;
+        break;
+    case 41:
+        iModeID = 330;
+        break;
+    case 43:
+        iModeID = 343;
+        break;
+    case 44:
+        iModeID = 362;
+        break;
+    case 45:
+        iModeID = 351;
+        break;
+    case 46:
+        iModeID = 359;
+        break;
+    case 47:
+        iModeID = 360;
+        break;
+    case 48:
+        iModeID = 364;
+        break;
+    case 49:
+        iModeID = 365;
+        break;
+    case 50:
+        iModeID = 366;
+        break;
+    case 51:
+        iModeID = 367;
+        break;
+    case 52:
+        iModeID = 368;
+        break;
+    case 53:
+        iModeID = 369;
+        break;
+    case 54:
+        iModeID = 370;
+        break;
+    case 55:
+        iModeID = 371;
+        break;
+    }
+
+    if (iModeID != -1)
+        CPickups::GenerateNewOne(vecSetPos, iModeID, PICKUP_ON_STREET, 0, 0, false, NULL);
+}
+
+void CFileLoader::LoadZone(const char *pLine)
+{
+    char name[21];
+    char text_label[10];
+    RwV3d min, max;
+    int32 type;
+    int32 level;
+
+    if (sscanf(pLine, "%s %d %f %f %f %f %f %f %d %s", name, &type, &min.x, &min.y, &min.z, &max.x, &max.y, &max.z,
+               &level, text_label) == 10)
+        CTheZones::CreateZone(name, (eZoneType)type, min.x, min.y, min.z, max.x, max.y, max.z, (eLevelName)level,
+                              text_label);
+}
+
+void CFileLoader::LoadCullZone(const char *pLine)
+{
+    CVector posn;
+    float Vec1X, Vec1Y, MinZ, Vec2X, Vec2Y, MaxZ;
+    int32 Flags;
+    int32 wantedLevelDrop = 0;
+    float MirrorNormalX, MirrorNormalY, MirrorNormalZ, MirrorV;
+
+    if (sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d %f %f %f %f", &posn.x, &posn.y, &posn.z, &Vec1X, &Vec1Y, &MinZ,
+               &Vec2X, &Vec2Y, &MaxZ, &Flags, &MirrorNormalX, &MirrorNormalY, &MirrorNormalZ, &MirrorV) == 14)
+    {
+        CCullZones::AddMirrorAttributeZone(posn, Vec1X, Vec1Y, MinZ, Vec2X, Vec2Y, MaxZ, Flags, MirrorV, MirrorNormalX,
+                                           MirrorNormalY, MirrorNormalZ);
+    }
+    else
+    {
+        sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d %d", &posn.x, &posn.y, &posn.z, &Vec1X, &Vec1Y, &MinZ, &Vec2X,
+               &Vec2Y, &MaxZ, &Flags, &wantedLevelDrop);
+        CCullZones::AddCullZone(posn, Vec1X, Vec1Y, MinZ, Vec2X, Vec2Y, MaxZ, Flags, wantedLevelDrop);
+    }
+}
+
+void CFileLoader::LoadOcclusionVolume(const char *pLine, const char *pFilename)
+{
+    CVector posn;
+    float width, length, height;
+    float zRot, yRot = 0.0f, xRot = 0.0f;
+    Int32 flags = 0;
+
+    sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d ", &posn.x, &posn.y, &posn.z, &width, &length, &height, &zRot, &yRot,
+           &xRot, &flags);
+
+    posn.z += height * 0.5f;
+
+    bool bInterior = false;
+
+    Int32 StrLength = strlen(pFilename);
+    if (pFilename[StrLength - 7] == 'i' && pFilename[StrLength - 6] == 'n' && pFilename[StrLength - 5] == 't')
+        bInterior = true;
+
+    COcclusion::AddOne(posn.x, posn.y, posn.z, width, length, height, zRot, yRot, xRot, flags, bInterior);
+}
+
+void CFileLoader::LoadAudioZone(const char *pLine)
+{
+    char Name[16];
+    Int32 Sound, Active;
+    float MinCoorsX, MinCoorsY, MinCoorsZ;
+    float MaxCoorsX, MaxCoorsY, MaxCoorsZ;
+    float Range;
+
+    if (sscanf(pLine, "%s %d %d %f %f %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ,
+               &MaxCoorsX, &MaxCoorsY, &MaxCoorsZ) == 9)
+    {
+        CAudioZones::RegisterAudioBox(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, MaxCoorsX, MaxCoorsY,
+                                      MaxCoorsZ);
+    }
+    else
+    {
+        sscanf(pLine, "%s %d %d %f %f %f %f", Name, &Sound, &Active, &MinCoorsX, &MinCoorsY, &MinCoorsZ, &Range);
+        CAudioZones::RegisterAudioSphere(Name, Sound, Active != 0, MinCoorsX, MinCoorsY, MinCoorsZ, Range);
+    }
+}
+
+// iCollType below: the version of a collision file's record, from its tag
+enum
+{
+    COLLTYPE1,
+    COLLTYPE2,
+    COLLTYPE3,
+};
+
+void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
+{
+    static uint8 tempBuffer[32768];
+    ColTag tag;
+    int32 fileId;
+    CBaseModelInfo *pModel;
+    char colModelName[24];
+    int32 iCollType;
+    CColModel *pColModel;
+
+    fileId = CFileMgr::OpenFile(pFilename, "rb");
+
+    while (CFileMgr::Read(fileId, (char *)&tag, sizeof(ColTag)))
+    {
+        switch (*(uint32 *)tag.tag)
+        {
+        case 0x4c4c4f43:  // "COLL"
+            iCollType = COLLTYPE1;
+            break;
+        case 0x324c4f43:  // "COL2"
+            iCollType = COLLTYPE2;
+            break;
+        case 0x334c4f43:  // "COL3"
+            iCollType = COLLTYPE3;
+            break;
+        }
+
+        CFileMgr::Read(fileId, colModelName, 24);
+        CFileMgr::Read(fileId, (char *)tempBuffer, tag.size - 24);
+
+        pModel = CModelInfo::GetModelInfo(colModelName, NULL);
+        if (pModel && pModel->DoesItOwnTheColModel())
+        {
+            // the new CColModel goes into an inner pColModel, so the outer one keeps what it had (as in Android)
+            if (pModel->HasColModel())
+                pColModel = &pModel->GetColModel();
+            else
+            {
+                CColModel *pColModel = new CColModel;
+                pModel->SetColModel(pColModel, true);
+            }
+
+            switch (iCollType)
+            {
+            case COLLTYPE1:
+                LoadCollisionModel(tempBuffer, *pColModel, colModelName);
+                break;
+            case COLLTYPE2:
+                LoadCollisionModelVer2(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                break;
+            case COLLTYPE3:
+                LoadCollisionModelVer3(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                break;
+            }
+
+            pColModel->SetLevel(level);
+        }
+    }
+
+    CFileMgr::CloseFile(fileId);
+}
+
+bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 level)
+{
+    ColTag tag;
+    CBaseModelInfo *pModel = NULL;
+    char colModelName[24];
+    int32 index;
+    int32 iCollType;
+
+    while (size > 8)
+    {
+        tag = *(ColTag *)pBuffer;
+        pBuffer += sizeof(ColTag);
+        size -= sizeof(ColTag);
+
+        switch (*(uint32 *)tag.tag)
+        {
+        case 0x4c4c4f43:  // "COLL"
+            iCollType = COLLTYPE1;
+            break;
+        case 0x324c4f43:  // "COL2"
+            iCollType = COLLTYPE2;
+            break;
+        case 0x334c4f43:  // "COL3"
+            iCollType = COLLTYPE3;
+            break;
+        default:
+            return true;
+        }
+
+        memcpy(colModelName, pBuffer, 22);
+        pBuffer += 22;
+        index = *(uint16 *)pBuffer;
+        pBuffer += 2;
+        size -= 24;
+
+        if (index < NUM_MODEL_INFOS)
+            pModel = CModelInfo::GetModelInfo(index);
+
+        if (pModel == NULL || pModel->GetHashKey() != CKeyGen::GetUppercaseKey(colModelName))
+            pModel = CModelInfo::GetModelInfo(colModelName, &index);
+
+        if (pModel)
+        {
+            CColStore::IncludeModelIndex(level, index);
+
+            if (pModel->DoesItOwnTheColModel())
+            {
+                CColModel *pColModel = new CColModel;
+
+                switch (iCollType)
+                {
+                case COLLTYPE1:
+                    LoadCollisionModel(pBuffer, *pColModel, colModelName);
+                    break;
+                case COLLTYPE2:
+                    LoadCollisionModelVer2(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                case COLLTYPE3:
+                    LoadCollisionModelVer3(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                }
+
+                pColModel->SetLevel(level);
+                pModel->SetColModel(pColModel, true);
+                CColAccel::addCacheCol(index, *pColModel);
+            }
+        }
+
+        pBuffer += tag.size - 24;
+        size -= tag.size - 24;
+    }
+
+    return true;
+}
+
+static int32 gNumLoadedBuildings;
+static CEntity *gpLoadedBuildings[4096];
+
+static void AddBuildingInstancesToWorld(uint32 extra)
+{
+    int32 i;
+    CEntity *pEntity;
+    CEntity *pLod;
+
+    // an instance's LOD index counts this file's instances
+    for (i = 0; i < gNumLoadedBuildings; i++)
+    {
+        pEntity = gpLoadedBuildings[i];
+        if (pEntity->GetLodIndex() != -1)
+        {
+            pEntity->SetLod(gpLoadedBuildings[pEntity->GetLodIndex()]);
+            pEntity->GetLod()->AddLodChild();
+        }
+        else
+            pEntity->SetLod(NULL);
+    }
+
+    // extra: the related IPLs' instances SetupRelatedIpls put after this file's
+    for (i = 0; i < gNumLoadedBuildings + extra; i++)
+    {
+        if (!CColAccel::isCacheLoading() || i < gNumLoadedBuildings)
+        {
+            if (i >= gNumLoadedBuildings)
+                CColAccel::addIPLEntity(gpLoadedBuildings, gNumLoadedBuildings, i);
+
+            pEntity = gpLoadedBuildings[i];
+
+            if (pEntity->GetNumLodChildren() > 0 ||
+                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
+                pEntity->SetupBigBuilding();
+
+            pLod = pEntity->GetLod();
+            if (pLod)
+            {
+                CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+                CBaseModelInfo *pLodModelInfo = CModelInfo::GetModelInfo(pLod->GetModelIndex());
+
+                // a LOD standing for one building takes on its water flag and its collision
+                if (pLod->GetNumLodChildren() == 1)
+                {
+                    if (pEntity->m_nFlags.bUnderwater)
+                        pLod->m_nFlags.bUnderwater = true;
+
+                    if (&pLodModelInfo->GetColModel() != &pModelInfo->GetColModel() && pModelInfo->HasColModel())
+                    {
+                        pLodModelInfo->DeleteCollisionModel();
+                        pLodModelInfo->SetColModel(&pModelInfo->GetColModel(), false);
+                    }
+                }
+                else if (pModelInfo->GetIsLod())
+                    pModelInfo->SetLodDistance(400.0f);
+                else
+                {
+                    pLod->RemoveLodChild();
+                    pEntity->SetLod(NULL);
+                }
+            }
+        }
+    }
+
+    CColAccel::cacheIPLSection(gpLoadedBuildings, gNumLoadedBuildings);
+
+    for (i = 0; i < gNumLoadedBuildings; i++)
+    {
+        pEntity = gpLoadedBuildings[i];
+        CWorld::Add(pEntity);
+    }
+}
+
+void CFileLoader::LoadScene(const char *pFilename)
+{
+    enum IPLLoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_IGNORE,
+        LOADING_INSTANCES,
+        LOADING_MULTIBUILDINGS,
+        LOADING_ZONES,
+        LOADING_CULLZONES,
+        LOADING_OCCLUSION,
+        LOADING_PATHS,
+        LOADING_GARAGE,
+        LOADING_ENTRYEXIT,
+        LOADING_PICKUPS,
+        LOADING_CARGENERATORS,
+        LOADING_STUNTJUMPS,
+        LOADING_TIMECYCLEMODS,
+        LOADING_AUDIOZONES,
+    };
+
+    char *pLine;
+    IPLLoadingStatus status = LOADING_NOTHING;
+    int32 pathNode = -1;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+    CEntity *pEntity;
+    int32 id;
+
+    gNumLoadedBuildings = 0;
+
+    id = CFileMgr::OpenFile(pFilename, "rb");
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (*pLine == 'i' && *(pLine + 1) == 'n' && *(pLine + 2) == 's' && *(pLine + 3) == 't')
+                status = LOADING_INSTANCES;
+
+            if (*pLine == 'm' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 't')
+                status = LOADING_MULTIBUILDINGS;
+            else if (*pLine == 'z' && *(pLine + 1) == 'o' && *(pLine + 2) == 'n' && *(pLine + 3) == 'e')
+                status = LOADING_ZONES;
+            else if (*pLine == 'c' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 'l')
+                status = LOADING_CULLZONES;
+            else if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
+                status = LOADING_IGNORE;
+            else if (*pLine == 'o' && *(pLine + 1) == 'c' && *(pLine + 2) == 'c' && *(pLine + 3) == 'l')
+                status = LOADING_OCCLUSION;
+            else if (*pLine == 'g' && *(pLine + 1) == 'r' && *(pLine + 2) == 'g' && *(pLine + 3) == 'e')
+                status = LOADING_GARAGE;
+            else if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'e' && *(pLine + 3) == 'x')
+                status = LOADING_ENTRYEXIT;
+            else if (*pLine == 'p' && *(pLine + 1) == 'i' && *(pLine + 2) == 'c' && *(pLine + 3) == 'k')
+                status = LOADING_PICKUPS;
+            else if (*pLine == 'c' && *(pLine + 1) == 'a' && *(pLine + 2) == 'r' && *(pLine + 3) == 's')
+                status = LOADING_CARGENERATORS;
+            else if (*pLine == 'j' && *(pLine + 1) == 'u' && *(pLine + 2) == 'm' && *(pLine + 3) == 'p')
+                status = LOADING_STUNTJUMPS;
+            else if (*pLine == 't' && *(pLine + 1) == 'c' && *(pLine + 2) == 'y' && *(pLine + 3) == 'c')
+                status = LOADING_TIMECYCLEMODS;
+            else if (*pLine == 'a' && *(pLine + 1) == 'u' && *(pLine + 2) == 'z' && *(pLine + 3) == 'o')
+                status = LOADING_AUDIOZONES;
+        }
+        else
+        {
+            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
+                status = LOADING_NOTHING;
+            else
+            {
+                switch (status)
+                {
+                case LOADING_INSTANCES:
+                    pEntity = LoadObjectInstance(pLine);
+                    gpLoadedBuildings[gNumLoadedBuildings++] = pEntity;
+                    break;
+                case LOADING_MULTIBUILDINGS:
+                    break;
+                case LOADING_ZONES:
+                    LoadZone(pLine);
+                    break;
+                case LOADING_CULLZONES:
+                    LoadCullZone(pLine);
+                    break;
+                case LOADING_OCCLUSION:
+                    LoadOcclusionVolume(pLine, pFilename);
+                    break;
+                case LOADING_AUDIOZONES:
+                    LoadAudioZone(pLine);
+                    break;
+                case LOADING_ENTRYEXIT:
+                    LoadEntryExit(pLine);
+                    break;
+                case LOADING_GARAGE:
+                    LoadGarage(pLine);
+                    break;
+                case LOADING_PATHS:
+                    if (pathNode == -1)
+                    {
+                        LoadPathHeader(pLine, pathType);
+                        pathNode = 0;
+                    }
+                    else
+                    {
+                        if (pathType == LOADING_PED_PATH)
+                            LoadPedPathNode(pLine, -1, pathNode);
+                        else if (pathType == LOADING_CAR_PATH)
+                            LoadCarPathNode(pLine, -1, pathNode, false);
+                        else if (pathType == LOADING_WATER_PATH)
+                            LoadCarPathNode(pLine, -1, pathNode, true);
+                        pathNode++;
+                        if (pathNode == 12)
+                            pathNode = -1;
+                    }
+                    break;
+                case LOADING_PICKUPS:
+                    LoadPickup(pLine);
+                    break;
+                case LOADING_CARGENERATORS:
+                    LoadCarGenerator(pLine, 0);
+                    break;
+                case LOADING_STUNTJUMPS:
+                    LoadStuntJump(pLine);
+                    break;
+                case LOADING_TIMECYCLEMODS:
+                    LoadTimeCyclesModifier(pLine);
+                    break;
+                }
+
+                // "path" sections aren't read here: the first line of one ends the file
+                if (status == LOADING_IGNORE)
+                    break;
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+
+    {
+        int32 iplIndex = -1;
+        if (gNumLoadedBuildings > 0)
+        {
+            iplIndex = CIplStore::GetNewIplEntityIndexArray(gNumLoadedBuildings);
+            {
+                CEntity **pEntityArray = CIplStore::GetIplEntityIndexArray(iplIndex);
+                for (int32 i = 0; i < gNumLoadedBuildings; i++)
+                    pEntityArray[i] = gpLoadedBuildings[i];
+            }
+        }
+
+        int32 num = CIplStore::SetupRelatedIpls(pFilename, iplIndex, &gpLoadedBuildings[gNumLoadedBuildings]);
+        AddBuildingInstancesToWorld(num);
+        CIplStore::RemoveRelatedIpls(iplIndex);
+    }
+}
+
+void MatchModelStringUint16(char *pName, UInt16 ModelIndex)
+{
+}
+
+void CFileLoader::LoadTXDParent(const char *pLine)
+{
+    char txdName[32];
+    char txdParentName[32];
+
+    sscanf(pLine, "%s %s", txdName, txdParentName);
+
+    int32 txdSlot = CTxdStore::FindTxdSlot(txdName);
+    if (txdSlot == -1)
+        txdSlot = CTxdStore::AddTxdSlot(txdName);
+
+    int32 txdParentSlot = CTxdStore::FindTxdSlot(txdParentName);
+    if (txdParentSlot == -1)
+        txdParentSlot = CTxdStore::AddTxdSlot(txdParentName);
+
+    CTxdStore::SetParentTxdSlot(txdSlot, txdParentSlot);
+}
+
+void CFileLoader::LoadTimeCyclesModifier(const char *pLine)
+{
+    CBox bBox;
+    Int32 farClip;
+    Int32 index;
+    float fPercentage;
+    float fRange = 100.0f, fDirLightMult = 1.0f, fLODMult = 1.0f;
+    float fMinX, fMinY, fMinZ, fMaxX, fMaxY, fMaxZ;
+
+    Int32 NumArgs = sscanf(pLine, "%f %f %f %f %f %f %d %d %f %f %f %f", &fMinX, &fMinY, &fMinZ, &fMaxX, &fMaxY, &fMaxZ,
+                           &farClip, &index, &fPercentage, &fRange, &fDirLightMult, &fLODMult);
+
+    if (NumArgs < 12)
+        fLODMult = fDirLightMult;
+
+    bBox.Set(CVector(fMinX, fMinY, fMinZ), CVector(fMaxX, fMaxY, fMaxZ));
+
+    CTimeCycle::AddOne(bBox, farClip, index, fPercentage, fRange, fLODMult);
+}
+
+void CStreaming::Init()
+{
+    Init2();
+}
+
+void CStreaming::LoadCdDirectory()
+{
+    int32 i;
+
+    ms_imageOffsets[0] = 0;
+    for (i = 1; i < 6; i++)
+        ms_imageOffsets[i] = -1;
+
+    ms_imageSize = GetGTA3ImgSize();
+
+    // original bug: the name is read before the bound is tested, so with all eight images in use it reads past
+    // ms_files
+    i = 0;
+    while (ms_files[i].m_name[0] != '\0' && i < 8)
+    {
+        if (ms_files[i].m_bRegister)
+            LoadCdDirectory(ms_files[i].m_name, i);
+        i++;
+    }
+
+    ms_lastImageRead = 0;
+    ms_imageSize /= 2048;
+}
+
+RwTexture *CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
+{
+    RwImage *pImage = RwImageCreate(2, 2, 32);
+    int32 w, h, d, f;
+    uint8 *pPixels = (uint8 *)CMemoryMgr::Malloc(16, 0);
+    int32 i;
+
+    for (i = 0; i < 4; i++)
+    {
+        pPixels[i * 4 + 0] = r;
+        pPixels[i * 4 + 1] = g;
+        pPixels[i * 4 + 2] = b;
+        pPixels[i * 4 + 3] = 255;
+    }
+
+    RwImageSetPixels(pImage, pPixels);
+    RwImageSetStride(pImage, 8);
+
+    RwImageFindRasterFormat(pImage, rwRASTERTYPETEXTURE, &w, &h, &d, &f);
+
+    RwRaster *pRaster = RwRasterCreate(w, h, d, f);
+
+    RwRasterSetFromImage(pRaster, pImage);
+
+    RwImageDestroy(pImage);
+    CMemoryMgr::Free(pPixels);
+
+    RwTexture *pTexture = RwTextureCreate(pRaster);
+    pTexture->name[0] = '@';
+
+    return pTexture;
+}
+
+Int32 CPopulation::FindPedRaceFromName(char *NameString)
+{
+    // FAKEMATCH (#900): the original compares the character unsigned (jb/ja, and movzx for the switch), so it's a
+    // uint8 here where the DWARF has char
+    uint8 CharToInspect;
+
+    for (Int32 C = 0; C < 2; C++)
+    {
+        CharToInspect = NameString[C];
+
+        if (CharToInspect >= 'a' && CharToInspect <= 'z')
+            CharToInspect += 'A' - 'a';
+
+        switch (CharToInspect)
+        {
+        case 'B':
+            return RACE_BLACK;
+        case 'W':
+            return RACE_WHITE;
+        case 'I':
+        case 'O':
+            return RACE_ORIENTAL;
+        case 'H':
+            return RACE_HISPANIC;
+        }
+    }
+    return RACE_UNKNOWN;
+}
+
+void CFileLoader::ReloadPaths(const char *pFilename)
+{
+    enum IDELoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_PATHS,
+    };
+
+    char *pLine;
+    IDELoadingStatus status = LOADING_NOTHING;
+    int32 currentMlo = 0;
+    int32 pathNode = -1, pathId;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+
+    int32 id = CFileMgr::OpenFile(pFilename, "r");
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
+            {
+                status = LOADING_PATHS;
+                ThePaths.AllocatePathFindInfoMem();
+            }
+        }
+        else
+        {
+            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
+            {
+                status = LOADING_NOTHING;
+            }
+            else
+            {
+                switch (status)
+                {
+                case LOADING_PATHS:
+                    if (pathNode == -1)
+                    {
+                        pathId = LoadPathHeader(pLine, pathType);
+                        pathNode = 0;
+                    }
+                    else
+                    {
+                        if (pathType == LOADING_PED_PATH)
+                            LoadPedPathNode(pLine, pathId, pathNode);
+                        else if (pathType == LOADING_CAR_PATH)
+                            LoadCarPathNode(pLine, pathId, pathNode, false);
+                        else if (pathType == LOADING_WATER_PATH)
+                            LoadCarPathNode(pLine, pathId, pathNode, true);
+                        pathNode++;
+                        if (pathNode == 12)
+                            pathNode = -1;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+}
+
+void CFileLoader::LoadEntryExit(const char *pLine)
+{
+    float px, py, pz, prot;
+    float wx, wy, wz;
+    float spawnx, spawny, spawnz, spawnrot;
+    int32 areacode, flags, extracol;
+    char cTemp[32];
+    char *p_cIndex;
+    float posX, posY, posZ;
+    float normX, normY, normZ;
+    int32 numRandomPeds = 2;
+    int32 openTime = 0;
+    int32 shutTime = 24;
+
+    int32 iNumVals = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %s %d %d %d %d", &px, &py, &pz, &prot, &wx,
+                            &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode, &flags, cTemp, &extracol,
+                            &numRandomPeds, &openTime, &shutTime);
+
+    p_cIndex = strrchr(cTemp, '"');
+    if (p_cIndex)
+    {
+        *p_cIndex = '\0';
+        p_cIndex = &cTemp[1];
+    }
+
+    int32 index = CEntryExitManager::AddOne(px, py, pz, prot, wx, wy, wz, spawnx, spawny, spawnz, spawnrot, areacode,
+                                            flags, extracol, openTime, shutTime, numRandomPeds, p_cIndex);
+
+    CEntryExit *pEE = CEntryExitManager::GetEntryExit(index);
+
+    // AddOne has stored the flags already: setting the low byte's bits again changes nothing
+
+    if (flags & EEFLAG_RUBBISH_VISIBLE)
+        pEE->SetFlag(EEFLAG_RUBBISH_VISIBLE);
+    if (flags & EEFLAG_SKIP_WALK_IN)
+        pEE->SetFlag(EEFLAG_SKIP_WALK_IN);
+    if (flags & EEFLAG_LINK_TO_PAIR)
+        pEE->SetFlag(EEFLAG_LINK_TO_PAIR);
+    if (flags & EEFLAG_SHOP)
+        pEE->SetFlag(EEFLAG_SHOP);
+    if (flags & EEFLAG_LEAVE_SHOP)
+        pEE->SetFlag(EEFLAG_LEAVE_SHOP);
+    if (flags & EEFLAG_CARS_ALLOWED)
+        pEE->SetFlag(EEFLAG_CARS_ALLOWED);
+    if (flags & EEFLAG_BIKES_ALLOWED)
+        pEE->SetFlag(EEFLAG_BIKES_ALLOWED);
+    if (flags & 0x80)  // a bit nothing else tests
+        pEE->SetFlag(0x80);
+}
+
+int32 CFileLoader::LoadPedObject(const char *pLine)
+{
+    int32 id = -1;
+    char name[24];
+    char txdname[24];
+    char animtype[24];
+    char animFileName[16];
+    char pedtype[24];
+    char pedstats[24];
+    CPedModelInfo *pModel;
+    AssocGroupId animGrp = (AssocGroupId)animationStyleCount;
+    uint32 bDrivesCars, Flags;
+    int32 radio1, radio2;
+    char audioPedType[20];
+    Int16 audioPedTypeNum;
+    char firstVoice[60];
+    char lastVoice[60];
+
+    sscanf(pLine, "%d %s %s %s %s %s %x %x %s %d %d %s %s %s", &id, name, txdname, pedtype, pedstats, animtype,
+           &bDrivesCars, &Flags, animFileName, &radio1, &radio2, audioPedType, firstVoice, lastVoice);
+
+    pModel = CModelInfo::AddPedModel(id);
+    pModel->SetModelName(name);
+    pModel->SetTexDictionary(txdname);
+    pModel->SetAnimFile(animFileName);
+    pModel->SetColModel(&CTempColModels::ms_colModelPed1, false);
+
+    pModel->SetDefaultPedType(CPedType::FindPedType(pedtype));
+    pModel->SetDefaultPedStats(CPedStats::GetPedStatType(pedstats));
+
+    for (int32 i = 0; i < animationStyleCount; i++)
+    {
+        if (!strcmp(animtype, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+        {
+            animGrp = (AssocGroupId)i;
+            break;
+        }
+    }
+
+    pModel->SetMotionAnimGroup(animGrp);
+    pModel->SetCanDriveCars(bDrivesCars);
+    pModel->SetFlags(Flags);
+    pModel->SetRadioStations(radio1 + 1, radio2 + 1);
+    pModel->SetRace(CPopulation::FindPedRaceFromName(name));
+
+    audioPedTypeNum = CAEPedSpeechAudioEntity::GetAudioPedType(audioPedType);
+    pModel->SetAudioPedType(audioPedTypeNum);
+    pModel->SetFirstVoice(CAEPedSpeechAudioEntity::GetVoice(firstVoice, audioPedTypeNum));
+    pModel->SetLastVoice(CAEPedSpeechAudioEntity::GetVoice(lastVoice, audioPedTypeNum));
+    pModel->SetNextVoice(pModel->GetFirstVoice());
+
+    return id;
+}
+
+#ifdef NONMATCHING
+// The same code but for block layout: the original puts the shared index-tracking tail (after LoadObject's call) and
+// then the loop's latch and the epilogue right after the first case, with the other cases after the epilogue; this
+// puts every case first and the tail after them. Android's form (index = -1 before the switch and the tracking after
+// it, unconditionally) keeps index in a register and comes out further off; tracking in every case is worse still.
+void CFileLoader::LoadObjectTypes(const char *pFilename)
+{
+    enum IDELoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_OBJECTS,
+        LOADING_MLO,
+        LOADING_TIMEOBJS,
+        LOADING_WEAPONS,
+        LOADING_CLUMP,
+        LOADING_ANIMATED_CLUMP,
+        LOADING_VEHICLES,
+        LOADING_PEDS,
+        LOADING_PATHS,
+        LOADING_2DEFFECTS,
+        LOADING_TXDPARENTS,
+    };
+
+    char *pLine;
+    int32 lineNum = 0;
+    IDELoadingStatus status = LOADING_NOTHING;
+    int32 currentMlo = 0;
+    int32 pathNode = -1, pathId;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+    int32 maxIndex = -1;
+    int32 minIndex = 0x7ffffff;
+    int32 index;
+
+    int32 id = CFileMgr::OpenFile(pFilename, "rb");
+
+    char strFilename[255];
+    strcpy(strFilename, pFilename);
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (pLine[0] == 'o' && pLine[1] == 'b' && pLine[2] == 'j' && pLine[3] == 's')
+                status = LOADING_OBJECTS;
+            else if (pLine[0] == 't' && pLine[1] == 'o' && pLine[2] == 'b' && pLine[3] == 'j')
+                status = LOADING_TIMEOBJS;
+            else if (pLine[0] == 'w' && pLine[1] == 'e' && pLine[2] == 'a' && pLine[3] == 'p')
+                status = LOADING_WEAPONS;
+            else if (pLine[0] == 'h' && pLine[1] == 'i' && pLine[2] == 'e' && pLine[3] == 'r')
+                status = LOADING_CLUMP;
+            else if (pLine[0] == 'a' && pLine[1] == 'n' && pLine[2] == 'i' && pLine[3] == 'm')
+                status = LOADING_ANIMATED_CLUMP;
+            else if (pLine[0] == 'c' && pLine[1] == 'a' && pLine[2] == 'r' && pLine[3] == 's')
+                status = LOADING_VEHICLES;
+            else if (pLine[0] == 'p' && pLine[1] == 'e' && pLine[2] == 'd' && pLine[3] == 's')
+                status = LOADING_PEDS;
+            else if (pLine[0] == 'p' && pLine[1] == 'a' && pLine[2] == 't' && pLine[3] == 'h')
+                status = LOADING_PATHS;
+            else if (pLine[0] == '2' && pLine[1] == 'd' && pLine[2] == 'f' && pLine[3] == 'x')
+                status = LOADING_2DEFFECTS;
+            else if (pLine[0] == 't' && pLine[1] == 'x' && pLine[2] == 'd' && pLine[3] == 'p')
+                status = LOADING_TXDPARENTS;
+        }
+        else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
+        {
+            status = LOADING_NOTHING;
+        }
+        else
+        {
+            switch (status)
+            {
+            case LOADING_OBJECTS:
+                index = LoadObject(pLine);
+                break;
+            case LOADING_TIMEOBJS:
+                index = LoadTimeObject(pLine);
+                break;
+            case LOADING_WEAPONS:
+                index = LoadWeaponObject(pLine);
+                break;
+            case LOADING_CLUMP:
+                index = LoadClumpObject(pLine);
+                break;
+            case LOADING_ANIMATED_CLUMP:
+                index = LoadAnimatedClumpObject(pLine);
+                break;
+            case LOADING_VEHICLES:
+                index = LoadVehicleObject(pLine);
+                break;
+            case LOADING_PEDS:
+                index = LoadPedObject(pLine);
+                break;
+            case LOADING_PATHS:
+                if (pathNode == -1)
+                {
+                    pathId = LoadPathHeader(pLine, pathType);
+                    pathNode = 0;
+                }
+                else
+                {
+                    if (pathType == LOADING_PED_PATH)
+                        LoadPedPathNode(pLine, pathId, pathNode);
+                    else if (pathType == LOADING_CAR_PATH)
+                        LoadCarPathNode(pLine, pathId, pathNode, false);
+                    else if (pathType == LOADING_WATER_PATH)
+                        LoadCarPathNode(pLine, pathId, pathNode, true);
+                    pathNode++;
+                    // a path is its header line and 12 node lines
+                    if (pathNode == 12)
+                        pathNode = -1;
+                }
+                continue;
+            case LOADING_2DEFFECTS:
+                Load2dEffect(pLine);
+                continue;
+            case LOADING_TXDPARENTS:
+                LoadTXDParent(pLine);
+                continue;
+            default:
+                continue;
+            }
+
+            // nothing reads maxIndex or minIndex
+            if (index != -1)
+            {
+                if (index > maxIndex)
+                    maxIndex = index;
+                if (index < minIndex)
+                    minIndex = index;
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+}
+#endif
