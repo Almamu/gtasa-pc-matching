@@ -1,0 +1,7 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+757400,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,__rwD3D9AtomicDefaultLightingCallback,matching,496,90,,,,
+7575f0,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_D3D9AtomicAllInOneNode,nonmatching,672,00,,,,
+757890,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_D3D9AtomicAllInOnePipelineInit,matching,48,90,,,,
+758240,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_D3D9VertexElementSortCB,matching,48,90,,,,
+758270,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_D3D9AtomicDefaultReinstanceCallback,matching,112,90,,,,
+7582e0,src/RenderWare/driver/d3d9/nodeD3D9AtomicAllInOne.c,_RxNodeDefinitionGetD3D9AtomicAllInOne,matching,16,90,,,,

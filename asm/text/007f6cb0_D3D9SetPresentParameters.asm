@@ -10,7 +10,7 @@ extern __RwD3DAdapterIndex:byte
 extern __RwD3DAdapterType:byte
 extern __RwDirect3DObject:byte
 extern __imp__GetWindowRect@8:byte
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_c97c3c:byte
 extern unk_c9befc:byte
 extern unk_c9c044:byte
@@ -24,7 +24,7 @@ extern unk_c9c064:byte
 extern unk_c9c068:byte
 extern unk_c9c070:byte
 extern unk_c9c074:byte
-extern winHandle:byte
+extern _WindowHandle:byte
 public _D3D9SetPresentParameters
 public loc_7f6cf1
 public loc_7f6d18
@@ -75,13 +75,13 @@ mov dword ptr ds:[unk_c9c070], edx
 loc_7f6cf1:
 mov dword ptr ds:[unk_c9c074], 080000000h
 mov ecx, dword ptr [eax]
-mov dword ptr ds:[pD3D_presentationParams], ecx
+mov dword ptr ds:[_Present], ecx
 mov edx, dword ptr [eax + 4]
 mov dword ptr ds:[unk_c9c044], edx
 mov dword ptr ds:[unk_c9c058], 2
 jmp short loc_7f6d7d
 loc_7f6d18:
-mov ecx, dword ptr ds:[winHandle]
+mov ecx, dword ptr ds:[_WindowHandle]
 lea eax, [esp + 0Ch]
 push eax
 push ecx
@@ -103,7 +103,7 @@ mov esi, dword ptr [esp + 028h]
 inc edx
 neg eax
 sbb eax, eax
-mov dword ptr ds:[pD3D_presentationParams], edx
+mov dword ptr ds:[_Present], edx
 inc eax
 mov dword ptr ds:[unk_c9c044], eax
 loc_7f6d7d:

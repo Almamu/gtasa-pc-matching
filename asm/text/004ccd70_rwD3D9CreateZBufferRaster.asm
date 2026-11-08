@@ -10,7 +10,7 @@ extern unk_c97c2c:byte
 extern unk_c9befc:byte
 extern unk_c9c050:byte
 extern unk_c9c054:byte
-extern winHandle:byte
+extern _WindowHandle:byte
 public _rwD3D9CreateZBufferRaster
 public loc_4ccd93
 public loc_4ccdaf
@@ -65,7 +65,7 @@ mov dword ptr [esi + 018h], eax
 loc_4ccddd:
 db 08Dh,044h,024h,00h ; lea eax, [esp]
 mov byte ptr [esi + 8], 0
-mov ecx, dword ptr ds:[winHandle]
+mov ecx, dword ptr ds:[_WindowHandle]
 push eax
 push ecx
 call dword ptr ds:[__imp__GetClientRect@8]
