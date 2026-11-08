@@ -80,5 +80,6 @@ extern UInt16 MI_KMB_BOMB;
 extern UInt16 MI_MINI_MAGNET;
 // Android's MI_GANG_DRINK
 extern UInt16 miCjBearBottle;
+extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

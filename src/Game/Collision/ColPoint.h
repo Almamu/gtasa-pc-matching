@@ -57,5 +57,6 @@ public:
     uint8 GetSurfaceTypeA() { return m_dataA.m_nSurfaceType; }
     uint8 GetSurfaceTypeB() { return m_dataB.m_nSurfaceType; }
     uint8 GetLightingB() { return m_dataB.m_lighting; }
+    uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
     CColPoint &operator=(const CColPoint &p);
 };

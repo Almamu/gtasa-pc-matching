@@ -27,12 +27,33 @@ public:
     static void FinishAnimLaunchCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
+// Android's eClimbHeights
+enum
+{
+    CLIMB_NOT_READY,
+    CLIMB_GRAB,
+    CLIMB_PULLUP,
+    CLIMB_STANDUP,
+    CLIMB_FINISHED,
+    CLIMB_VAULT,
+    CLIMB_FINISHED_V,
+};
+
 class CTaskSimpleClimb
 {
 public:
     // sub_6803a0: it calls ScanToGrab (sub_67fd30) with the last three arguments false, as Android's does
     static CEntity *TestForClimb(CPed *pPed, CVector &vecTargetPos, float &fGrabHeading, uint8 &nSurfaceType,
                                  bool bLaunch);
+    // CPhysical::CheckCollision reads it inline, a byte at 0xe, as Android's
+    bool GetSkipLegCollision()
+    {
+        return m_nHeightForPos == CLIMB_GRAB || m_nHeightForPos == CLIMB_PULLUP || m_nHeightForPos == CLIMB_STANDUP ||
+               m_nHeightForPos == CLIMB_VAULT;
+    }
+private:
+    uint8 _pad0[0xe];  // 0x0: CTaskSimple and Android's flags, not declared yet
+    int8 m_nHeightForPos;  // 0xe
 };
 
 class CTaskSimpleInAir
