@@ -346,6 +346,9 @@ public:
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
     // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
+    // PC's are inline (Android's are out of line): the wheel's state this frame
+    bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
+    bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
     bool8 GetLeftMouseButtonJustUp()
     {
         return !NewMouseControllerState.m_bLeftButton && OldMouseControllerState.m_bLeftButton;

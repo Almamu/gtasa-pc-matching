@@ -158,7 +158,10 @@ enum
     TI_SLOT6,
     TI_SLOT7,
     TI_SLOT8,
-    TI_OPTION = 12,
+    TI_MPACK,
+    TI_MOUSEJOYPAD,
+    TI_ENTER,
+    TI_OPTION,
 };
 
 extern "C" sMenuScreen aScreens[];
