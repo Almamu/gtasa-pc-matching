@@ -1103,8 +1103,6 @@ void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity 
         vMoveDir = normals[3];
 }
 
-#ifdef NONMATCHING
-// the original calls CVector operators out of line (operator/, *, +, *=), where this inlines them
 bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity, const CVector &vContactNormal,
                                               const CVector &vContactPos)
 {
@@ -1136,7 +1134,8 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
             vecTestAheadPos.z = 0.0f;
             vecTestAheadPos /= fHorizontalNormalMag;
             vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
-            vecTestAheadPos *= MIN(2.0f / fHorizontalNormalMag, 4.0f);
+            // Android has MIN(2.0f / fHorizontalNormalMag, 4.0f): the original compares 4.0f against the quotient
+            vecTestAheadPos *= MIN(4.0f, 2.0f / fHorizontalNormalMag);
         }
         else
             vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
@@ -1161,7 +1160,6 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
 
     return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // 6 bytes: the original adds the forward vector's x to the position's (fld [ecx + 0x10]; fadd [eax]), and this loads

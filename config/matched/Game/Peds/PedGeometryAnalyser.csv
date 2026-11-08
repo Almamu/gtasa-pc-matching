@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f2c10,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeClosestSurfacePoint@CPedGeometryAnalyser@@SA_NABVCVector@@PBV2@AAV2@@Z,matching,752,90,,,,
 5f2f00,src/Game/Peds/PedGeometryAnalyser.cpp,?GetIsLineOfSightClear@CPedGeometryAnalyser@@SA_NABVCVector@@0AAVCEntity@@@Z,matching,112,90,,,,
 5f2f70,src/Game/Peds/PedGeometryAnalyser.cpp,?IsWanderPathClear@CPedGeometryAnalyser@@SAHABVCVector@@0MH@Z,matching,864,90,,,,
-5f32d0,src/Game/Peds/PedGeometryAnalyser.cpp,?CanPedJumpObstacle@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCEntity@@ABVCVector@@2@Z,nonmatching,704,90,,,,
+5f32d0,src/Game/Peds/PedGeometryAnalyser.cpp,?CanPedJumpObstacle@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCEntity@@ABVCVector@@2@Z,matching,704,90,,,,
 5f3590,src/Game/Peds/PedGeometryAnalyser.cpp,?GetNearestPed@CPedGeometryAnalyser@@SAPBVCPed@@ABVCVector@@@Z,matching,176,90,,,,
 5f3640,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputePedHitSide@CPedGeometryAnalyser@@SAHABVCPed@@ABVCPhysical@@@Z,matching,16,90,,,,
 5f3650,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxCorners@CPedGeometryAnalyser@@SAXMAAVCEntity@@PAVCVector@@@Z,matching,16,90,,,,
