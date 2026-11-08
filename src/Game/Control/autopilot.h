@@ -22,6 +22,7 @@ public:
     enum
     {
         MISSION_NONE,  // the rest not declared yet
+        MISSION_FOLLOW_RECORDED_PATH = 34,
     };
 
     enum
@@ -69,5 +70,7 @@ public:
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x24];  // 0x68: not declared yet
     CEntity *pTargetEntity;  // 0x8c
-    uint8 _pad90[0x8];  // 0x90: not declared yet
+    uint8 _pad90[0x4];  // 0x90: not declared yet
+    Int8 RecordingNumber;  // 0x94
+    uint8 _pad95[0x3];  // 0x95: not declared yet
 };
