@@ -22,6 +22,8 @@
 #include "ModelIndices.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../RwStuff/handy.h"
+#include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
 
@@ -809,6 +811,80 @@ CEntity *CCam::Get_TwoPlayer_AimVector(CVector &vecFront)
     vecFront.Normalise();
 
     return pLockOnTarget;
+}
+
+static float gTimeDWBustedCamStarted;
+
+// PC tests the cop alone, has a literal for Android's bustedDWFOV2 (no such static is in its data), takes t times a
+// positive tScale off, and tests both lines of sight on the first shot only
+bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
+{
+    if (bIsFirstTime && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.65f)
+        return false;
+
+    if (!TheCamera.pTargetEntity->GetIsTypePed())
+        return false;
+
+    if (pHandyCopPointer)
+    {
+        static float gTimeToStartDWBustedMotion = 0.0f;
+        static float gTimeToApplyMotion = 1000.0f;
+        float time = CTimer::GetTimeInMilliseconds();
+        float timeExpired = time - gTimeDWBustedCamStarted;
+        float timeInMotion = timeExpired - gTimeToStartDWBustedMotion;
+
+        {
+            float t = timeInMotion / gTimeToApplyMotion;
+            if (t > 1.0f)
+                t = 1.0f;
+            else if (t < 0.0f)
+                t = 0.0f;
+
+            static bool bKickOffBustedText = false;
+            if (t >= 1.0f && bKickOffBustedText)
+                bKickOffBustedText = false;
+            else
+                bKickOffBustedText = true;
+
+            static CVector offsetLookAt2(0.0f, 0.0f, 0.0f);
+            static CVector offsetPosAt2(0.0f, 0.0f, -0.5f);
+            static float headZOff = -0.06f;
+
+            CVector lastSource = Source;
+            Source = TheCamera.pTargetEntity->GetPosition();
+            CVector lookAt;
+
+            FOV = 100.0f;
+
+            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pHandyCopPointer->m_pRwObject);
+            RwMatrix *boneMat =
+                &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD)];
+            lookAt = boneMat->pos;
+            lookAt.z += headZOff;
+            static float tScale = 0.5f;
+            lookAt.z -= t * tScale;
+            Source += offsetPosAt2;
+
+            Front = lookAt - Source;
+            Front.Normalise();
+            Up = CVector(0.0f, 0.0f, 1.0f);
+            CVector TempRight = CrossProduct(Front, Up);
+            TempRight.Normalise();
+            Up = CrossProduct(TempRight, Front);
+
+            if (bIsFirstTime)
+            {
+                if (!CWorld::GetIsLineOfSightClear(Source, lookAt, true, true, false, true, false, false, true))
+                    return false;
+                if (!CWorld::GetIsLineOfSightClear(Source, lookAt, true, false, false, true, false, false, false))
+                    Source = lastSource;
+            }
+
+            TheCamera.pTargetEntity->SetIsVisible(false);
+            return true;
+        }
+    }
+    return false;
 }
 
 float ARRESTDIST_ALONG_GROUND = 5.0f;
