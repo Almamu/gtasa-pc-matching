@@ -23,6 +23,14 @@ enum
     MISSION_BRAIN_OBJECT
 };
 
+enum
+{
+    CAMERA_DISALLOW_COLLISION,
+    CAMERA_ALLOW_COLLISION_PED_ONLY,
+    CAMERA_ALLOW_COLLISION,
+    CAMERA_ALLOW_COLLISION_VEHICLE_ONLY,
+};
+
 // m_nCollisionDamageEffect values: an anonymous enum in the DWARF (Object.h:42)
 enum
 {
