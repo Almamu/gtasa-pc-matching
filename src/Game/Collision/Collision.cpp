@@ -2326,10 +2326,11 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // bodies (try-func --draft), the frame and every instruction are the original's but 29 bytes: the inlined
 // TestSphereBox loads the centre before the radius in the second model's sphere loop (x, y and z) and its disk loop
 // (y), where the original loads the radius first, the wheel test loads the radius before 0.35f, and the sections'
-// loop loads sphereBoundA.x after the section's address, not before. Neither operand order in the source changes it,
-// but the callees' bodies do: without ProcessSphereTriangle's the first disk loop's y and z flip too, and without
-// TestSphereTriangle's the frame is 12 bytes bigger (the line and final loops' temporaries get a slot of their own),
-// so the drafts of those two (Android's ProcessSphereTriangle above all) are the likely cause
+// loop loads sphereBoundA.x after the section's address, not before. Neither operand order in the source changes it.
+// Whether the callees' bodies are compiled does: without ProcessSphereTriangle's the first disk loop's y and z flip
+// too (a small change to its body didn't), and without TestSphereTriangle's the frame is 12 bytes bigger (the line
+// and final loops' temporaries get a slot of their own). The guard's bits 1, 2 and 4 are the two sphere arrays and
+// the line array, which is why CColSphere has a constructor here
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                    bool bReturnAllCollisions)
