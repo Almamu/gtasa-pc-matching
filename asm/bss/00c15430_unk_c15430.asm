@@ -106,7 +106,7 @@ public unk_c177c0
 public unk_c177c4
 public unk_c177c8
 public unk_c177cc
-public meleeLevels
+public _ZN16CTaskSimpleFight12m_aHitOffsetE
 public unk_c177d4
 public unk_c177d8
 public unk_c177dc
@@ -822,7 +822,7 @@ unk_c177c8:
 db 4 dup (?)
 unk_c177cc:
 db 4 dup (?)
-meleeLevels:
+_ZN16CTaskSimpleFight12m_aHitOffsetE:
 db 4 dup (?)
 unk_c177d4:
 db 4 dup (?)

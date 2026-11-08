@@ -1,6 +1,7 @@
 name,label
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTask_85A388__constructor
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTaskComplexMoveSeekEntity__ctor
+??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??0CTaskComplexDestroyCar@@QAE@PAVCVehicle@@III@Z,CTaskComplexDestroyCar__ctor
 ??0CTaskComplexDestroyCarArmed@@QAE@PAVCVehicle@@III@Z,CTaskComplexDestroyCarArmed__ctor
@@ -28,6 +29,7 @@ name,label
 ??0CTaskSimpleUseGun@@QAE@PAVCEntity@@VCVector@@CFE@Z,_ZN17CTaskSimpleUseGunC2EP7CEntity7CVectorash
 ??0CVector@@QAE@XZ,dummy_404350
 ??1CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@XZ,_859DC4__destructor_2
+??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??1CTaskSimpleBeHit@@UAE@XZ,_ZN16CTaskSimpleBeHitD2Ev
 ??9@YA_NABVCVector@@0@Z,sub_509760
@@ -97,10 +99,14 @@ name,label
 ?ANIM_LOOP_FIRE@CTaskSimpleGangDriveBy@@0MA,unk_8d2e84
 ?ANIM_LOOP_START@CTaskSimpleGangDriveBy@@0MA,_ZN22CTaskSimpleGangDriveBy15ANIM_LOOP_STARTE
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
+?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
+?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,_ZN4Fx_c8AddBloodER7CVectorS1_if
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
+?AddToMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical15AddToMovingListEv
 ?AddWeaponModel@CPed@@QAEXH@Z,_ZN4CPed14AddWeaponModelEi
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
+?ApplyForce@CPhysical@@QAEXVCVector@@0_N@Z,_ZN9CPhysical10ApplyForceE7CVectorS0_b
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
 ?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,_ZNK8CVehicle13CanPedLeanOutEP4CPed
 ?CanPedOpenLocks@CVehicle@@QBEEPBVCPed@@@Z,sub_6d1e20
@@ -135,6 +141,7 @@ name,label
 ?CloneEditable@CEventVehicleDamageWeapon@@UBEPAVCEvent@@XZ,CEventVehicleDamageWeapon__m40
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ComputeEntitySeekPos@CEntitySeekPosCalculatorRadiusAngleOffset@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK41CEntitySeekPosCalculatorRadiusAngleOffset20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
+?ComputePedShotSide@CPedGeometryAnalyser@@SAHABVCPed@@ABVCVector@@@Z,sub_5f13f0
 ?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,_ZN16CTaskSimpleFight12ControlFightEP7CEntitya
 ?ControlGun@CTaskSimpleUseGun@@QAE_NPAVCPed@@PAVCEntity@@C@Z,sub_61e040
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
@@ -192,10 +199,12 @@ name,label
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?FindTargetOnGround@CTaskSimpleFight@@AAE_NPAVCPed@@@Z,sub_61d6f0
 ?Fire@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011@Z,_ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3_
+?GenerateDamageEvent@CWeapon@@SAEPAVCPed@@PAVCEntity@@W4eWeaponType@@HW4ePedPieceTypes@@H@Z,_ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi
 ?GetBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed15GetBonePositionER5RwV3djb
 ?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,_ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
+?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
@@ -257,6 +266,7 @@ name,label
 ?MakeAbortable@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleThrowProjectile__m18
 ?ManageAnim@CTaskSimpleGangDriveBy@@AAE_NPAVCPed@@@Z,_ZN22CTaskSimpleGangDriveBy10ManageAnimEP4CPed
 ?Normalise@CVector2D@@QAEXXZ,sub_44e480
+?ObjectDamage@CObject@@QAEXMPAVCVector@@0PAVCEntity@@W4eWeaponType@@@Z,_ZN7CObject12ObjectDamageEfP7CVectorS1_P7CEntity11eWeaponType
 ?ProcessPed@CTaskSimpleBeKickedOnGround@@UAE_NPAVCPed@@@Z,CTask_86D7D8__m1C
 ?ProcessPed@CTaskSimpleChoking@@UAE_NPAVCPed@@@Z,CTask_86D820__m1C
 ?ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z,_ZN16CTaskSimpleFight10ProcessPedEP4CPed
@@ -286,8 +296,10 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
+?g_fx@@3VFx_c@@A,g_fx
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
+?m_aHitOffset@CTaskSimpleFight@@2PAVCVector@@A,_ZN16CTaskSimpleFight12m_aHitOffsetE
 ?m_sStrikeColData@CTaskSimpleFight@@2VCCollisionData@@A,unk_c17854
 ?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A,unk_c17824
 ?m_sStrikeSpheres@CTaskSimpleFight@@2PAVCColSphere@@A,unk_c17884
@@ -312,10 +324,12 @@ name,label
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?unk_8d2e90@@3GA,unk_8d2e90
 _AudioEngine,AudioEngine
+__local_src_Game_Task_TaskAttack__AE_DOUBLE_HIT_DELAYS_MS,unk_8d2e3c
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_ERROR,unk_86d634
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_MOVERATE,unk_86d638
 __local_src_Game_Task_TaskAttack__STEALTH_KILL_RANGE_OFFSET,unk_86d630
 __real@00000000,fZero
+__real@0000000000000000,unk_859ef8
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3a83126f,unk_858cdc
@@ -331,6 +345,7 @@ __real@3e800000,unk_858c84
 __real@3e860a92,unk_858f1c
 __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c
+__real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
 __real@3f19999a,unk_858cc8
 __real@3f22f983,unk_858fb8
@@ -341,12 +356,14 @@ __real@3f490fdb,unk_859ab0
 __real@3f4ccccd,unk_858c98
 __real@3f666666,unk_858c20
 __real@3f800000,fOne
+__real@3f860a92,unk_8630f8
 __real@3f8ccccd,unk_858f14
 __real@3fa78d36,unk_86db08
 __real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
 __real@3fea9280,unk_86db00
 __real@4016cbe4,unk_86daf4
+__real@40333333,unk_86d6a8
 __real@40384e89,unk_86db10
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
@@ -360,6 +377,7 @@ __real@41a00000,g_blendDist_
 __real@41b80000,unk_858f84
 __real@41f00000,unk_858ca4
 __real@42480000,unk_858b40
+__real@42c7cccd,unk_86d6b0
 __real@42c80000,unk_858628
 __real@43c80000,unk_85a700
 __real@43fa0000,unk_858b58
@@ -369,6 +387,7 @@ __real@45fa0000,unk_859c38
 __real@4f800000,unk_858c54
 __real@bdcccccd,unk_858ef4
 __real@be860a92,unk_858f18
+__real@bf000000,unk_858f40
 __real@bf490fdb,unk_86daf8
 __real@bf800000,fMinusOne
 __real@bfa78d36,unk_86db04

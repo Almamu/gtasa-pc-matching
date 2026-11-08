@@ -4,6 +4,7 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "Task.h"
+#include "TaskTypes.h"
 
 class CTaskSimpleGetUp
 {
@@ -11,9 +12,26 @@ public:
     static void FinishAnimGetUpCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleFall
+class CTaskSimpleFall : public CTaskSimple
 {
 public:
+    static const float ms_fFallingLoopStart;
+    static const float ms_fFallingLoopEnd;
+private:
+    bool m_bIsFinished;  // 0x08
+    AnimationId m_animID;  // 0x0c
+    AssocGroupId m_animGroup;  // 0x10
+    CAnimBlendAssociation *m_pAnim;  // 0x14
+    uint32 m_nPauseLength;
+    uint32 m_nPauseCountdown;
+public:
+    CTaskSimpleFall(const AnimationId, const AssocGroupId, uint32);
+    virtual ~CTaskSimpleFall();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleFall(m_animID, m_animGroup, m_nPauseLength); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_FALL; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    CAnimBlendAssociation *GetAnim() { return m_pAnim; }
     static void FinishAnimFallCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 

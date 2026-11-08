@@ -21,7 +21,7 @@ extern aStart_combo:byte
 extern aStart_levels:byte
 extern fZero:byte
 extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
-extern meleeLevels:byte
+extern _ZN16CTaskSimpleFight12m_aHitOffsetE:byte
 extern mode:byte
 extern sscanf:near
 extern strncmp:near
@@ -165,7 +165,7 @@ push offset mode
 mov dword ptr [esp + 048h], eax
 mov dword ptr [esp + 050h], eax
 push offset aDataMelee_dat
-mov dword ptr ds:[meleeLevels], eax
+mov dword ptr ds:[_ZN16CTaskSimpleFight12m_aHitOffsetE], eax
 mov dword ptr ds:[unk_c177d8], edx
 mov dword ptr ds:[unk_c177dc], eax
 mov dword ptr ds:[unk_c177e4], edx
@@ -271,7 +271,7 @@ push esi
 call near ptr sscanf
 mov eax, dword ptr [esp + 05Ch]
 lea ecx, [ebx + ebx*2]
-lea edx, [ecx*4 + meleeLevels]
+lea edx, [ecx*4 + _ZN16CTaskSimpleFight12m_aHitOffsetE]
 mov ecx, dword ptr [esp + 060h]
 mov dword ptr [edx], eax
 mov eax, dword ptr [esp + 064h]
