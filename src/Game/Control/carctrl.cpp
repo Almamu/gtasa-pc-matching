@@ -4131,6 +4131,10 @@ void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
+// Only the first lines differ: the original loads the matrix's xy onto the x87 stack before copying yy into OurFront.y
+// and squares y before x; here x is loaded after the copy and squared first. Assigning y first and the sqrt's terms
+// in Android's order is the nearest found (Magnitude2D or the terms the other way round give the same).
+// It stays outside NONMATCHING: without it FindMaximumSpeedForThisCarInTraffic's frame changes in the matching build.
 void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed)
 {
     float Length, DotPr;
@@ -4138,8 +4142,8 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
     float CollisionT, CollisionT2;
     CVector OurFront, HisFront;
 
-    OurFront.x = pVehicle->GetMatrix().xy;
     OurFront.y = pVehicle->GetMatrix().yy;
+    OurFront.x = pVehicle->GetMatrix().xy;
     Length = CMaths::Sqrt(OurFront.x * OurFront.x + OurFront.y * OurFront.y);
 
     if (Length != 0.0f)
@@ -4203,7 +4207,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
         }
         else
         {
-            CollisionT = MAX((CollisionT - 0.2f) * (1.0f / 1.3f), 0.0f);
+            CollisionT = MAX(0.0f, (CollisionT - 0.2f) * (1.0f / 1.3f));
             *pMaxSpeed = MIN(*pMaxSpeed, CollisionT * OriginalMaxSpeed);
         }
     }
@@ -4218,7 +4222,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
                 DotPr = pVehicle->GetMatrix().GetForward().x * pEntity->GetMatrix().GetForward().x +
                         pVehicle->GetMatrix().GetForward().y * pEntity->GetMatrix().GetForward().y;
 
-                if (FindPlayerVehicle(-1, false) != pEntity && DotPr < -0.5f && pVehicle < pEntity)
+                if (pEntity != FindPlayerVehicle(-1, false) && DotPr < -0.5f && pVehicle < pEntity)
                 {
                     *pMaxSpeed = MAX(*pMaxSpeed, OriginalMaxSpeed * 0.2f);
 
