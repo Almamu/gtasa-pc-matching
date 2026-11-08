@@ -3537,8 +3537,6 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector &posn)
     }
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamVehiclesAndPeds()
 {
     static int32 timeBeforeNextLoad;
@@ -3557,11 +3555,9 @@ void CStreaming::StreamVehiclesAndPeds()
     else
     {
         SetModelIsDeletable(427);
-        SetModelTxdIsDeletable(427);
         if (!HasModelLoaded(427))
         {
             SetModelIsDeletable(285);
-            SetModelTxdIsDeletable(285);
         }
     }
 
@@ -3573,11 +3569,9 @@ void CStreaming::StreamVehiclesAndPeds()
     else
     {
         SetModelIsDeletable(490);
-        SetModelTxdIsDeletable(490);
         if (!HasModelLoaded(490))
         {
             SetModelIsDeletable(286);
-            SetModelTxdIsDeletable(286);
         }
     }
 
@@ -3590,13 +3584,10 @@ void CStreaming::StreamVehiclesAndPeds()
     else
     {
         SetModelIsDeletable(433);
-        SetModelTxdIsDeletable(433);
         SetModelIsDeletable(432);
-        SetModelTxdIsDeletable(432);
         if (!HasModelLoaded(433) && !HasModelLoaded(432))
         {
             SetModelIsDeletable(287);
-            SetModelTxdIsDeletable(287);
         }
     }
 
@@ -3608,15 +3599,12 @@ void CStreaming::StreamVehiclesAndPeds()
         else
         {
             SetModelIsDeletable(488);
-            SetModelTxdIsDeletable(488);
         }
     }
     else
     {
         SetModelIsDeletable(488);
-        SetModelTxdIsDeletable(488);
         SetModelIsDeletable(497);
-        SetModelTxdIsDeletable(497);
     }
 
     Int32 WhichDealer = -1;
@@ -3642,7 +3630,6 @@ void CStreaming::StreamVehiclesAndPeds()
         else
         {
             SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, 0));
-            SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(28, C, 0));
         }
     }
 
@@ -3675,7 +3662,6 @@ void CStreaming::StreamVehiclesAndPeds()
     }
     m_bStreamHarvesterModelsThisFrame = false;
 }
-#endif
 
 void CStreaming::PossiblyStreamCarOutAfterCreation(Int32 MI)
 {

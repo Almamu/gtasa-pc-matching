@@ -27,6 +27,10 @@ name,label
 ?IsVisible@CEntity@@QAE_NXZ,_ZN7CEntity9IsVisibleEv
 ?LivesInThisNonOverlapSector@CEntity@@QAE_NHH@Z,_sub_533050
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
+?MI_HARVESTERBODYPART1@@3GA,MI_HARVESTERBODYPART1
+?MI_HARVESTERBODYPART2@@3GA,_miKmbDeadleg
+?MI_HARVESTERBODYPART3@@3GA,MI_HARVESTERBODYPART3
+?MI_HARVESTERBODYPART4@@3GA,MI_HARVESTERBODYPART4
 ?ProcessLoadingChannel@CStreaming@@SA_NH@Z,_ZN10CStreaming21ProcessLoadingChannelEi
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RemoveCarModel@CStreaming@@SAXH@Z,_ZN10CStreaming14RemoveCarModelEi
@@ -47,8 +51,11 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?UnLoadPathFindData@CPathFind@@QAEXH@Z,sub_44d0f0
+?WeatherRegion@CWeather@@2FA,_ZN8CWeather13WeatherRegionE
 ?bLoadingScene@@3_NA,unk_9654bd
+?bUseNewsHeliInAdditionToPolice@CWanted@@2_NA,unk_b7cb8c
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
+?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?gString@@3PADA,gString
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
@@ -57,10 +64,13 @@ name,label
 ?m_InAppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation25m_InAppropriateLoadedCarsE
 ?m_LoadedBoats@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation13m_LoadedBoatsE
 ?m_LoadedGangCars@CPopulation@@2PAVCLoadedCarGroup@@A,_ZN11CPopulation16m_LoadedGangCarsE
+?m_NumDealers_Peds@CPopCycle@@2MA,unk_c0e978
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
 ?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bBoatsNeeded@CStreaming@@2_NA,unk_9654bc
+?m_bHarvesterModelsRequested@CStreaming@@2_NA,unk_8e4b9c
+?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
@@ -113,6 +123,7 @@ __local_src_Game_Renderer_streaming_?LoadCarPopType@?8??StreamVehiclesAndPeds_Al
 __local_src_Game_Renderer_streaming_?bInsideLoadAll@?1??LoadAllRequestedModels@CStreaming@@SAX_N@Z@4_NA,unk_965538
 __local_src_Game_Renderer_streaming_?currentChannel@?1??LoadRequestedModels@CStreaming@@SAXXZ@4HA,CurrentChannel
 __local_src_Game_Renderer_streaming_?lastCabbie@?1??GetDefaultCabDriverModel@CStreaming@@SAHXZ@4HA,CabDriverModelRandomizedIndex
+__local_src_Game_Renderer_streaming_?timeBeforeNextLoad@?1??StreamVehiclesAndPeds@CStreaming@@SAXXZ@4HA,unk_965530
 __local_src_Game_Renderer_streaming__bLoadVehiclesWhenLoadingScene,unk_8a5a88
 __local_src_Game_Renderer_streaming__gAmbulanceList,_ambulanceByTown
 __local_src_Game_Renderer_streaming__gCabDriverList,_taxiDriverModelsByTown
@@ -131,6 +142,7 @@ __local_src_Game_Renderer_streaming__pCurrentRenderLink,unk_8e48a0
 __real@38000000,unk_858b14
 __real@3ba3d70a,unk_858b4c
 __real@3ca3d70a,unk_858b38
+__real@3cf5c28f,unk_858b10
 __real@3dcccccd,unk_858b1c
 __real@40400000,unk_858b3c
 __real@40c00000,unk_858b44
