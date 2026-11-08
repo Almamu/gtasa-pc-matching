@@ -6,6 +6,11 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/mblur.h"
+#include "../Maths/Maths.h"
+#include "TimeCycle.h"
+#include "World.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Vehicles/Vehicle.h"
 
 // without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
@@ -340,5 +345,185 @@ void CCamera::ProcessFOVLerp()
     else if (m_bPersistFOV)
     {
         m_bFOVScript = true;
+    }
+}
+
+// Android's CIdleCam lives in Camera.cpp: only what CCam::Init calls is declared yet
+class CIdleCam
+{
+public:
+    void Reset(bool bResetControls);
+};
+
+extern CIdleCam gIdleCam;
+
+bool gPlayerPedVisible = true;
+int8 gbCineyCamMessageDisplayed = 2;
+static int32 DirectionIsLooking = LOOKING_FORWARD;
+static int32 gLastCamMode = -1;
+static uint32 gLastTime2PlayerCameraWasOK;
+static uint32 gLastTime2PlayerCameraCollided;
+
+int BOAT_UNDERWATER_CAM_BLUR = 20;
+float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
+int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
+float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
+
+extern "C" bool gAllowScriptedFixedCameraCollision;
+
+bool CCam::Using3rdPersonMouseCam()
+{
+    if (CCamera::m_bUseMouse3rdPerson && Mode == MODE_FOLLOWPED)
+        return true;
+    return false;
+}
+
+void CCam::Init()
+{
+    gIdleCam.Reset(true);
+
+    Mode = MODE_FOLLOWPED;
+
+    Front = CVector(0.0f, 0.0f, -1.0f);
+    Up = CVector(0.0f, 0.0f, 1.0f);
+
+    Rotating = false;
+    m_iDoCollisionChecksOnFrameNum = 1;
+    m_iDoCollisionCheckEveryNumOfFrames = 9;
+    m_iFrameNumWereAt = 0;
+    m_bCollisionChecksOn = true;
+    m_fRealGroundDist = 0.0f;
+    BetaSpeed = 0.0f;
+    AlphaSpeed = 0.0f;
+
+    m_fCameraHeightMultiplier = 0.75f;
+    field_2c = 2.0f * PI / 180.0f;
+    Distance = 30.0f;
+    DistanceSpeed = 0.0f;
+    m_pLastCarEntered = NULL;
+    m_pLastPedLookedAt = NULL;
+    ResetStatics = true;
+    Beta = 0.0f;
+    m_fTilt = 0.0f;
+    m_fTiltSpeed = 0.0f;
+    m_bFixingBeta = false;
+    CA_MIN_DISTANCE = 0.0f;
+    CA_MAX_DISTANCE = 0.0f;
+
+    LookingBehind = false;
+    LookingLeft = false;
+    LookingRight = false;
+    m_fPlayerInFrontSyphonAngleOffSet = 20.0f * PI / 180.0f;
+    m_fSyphonModeTargetZOffSet = 0.5f;
+    m_fRadiusForDead = 1.5f;
+    DirectionWasLooking = LOOKING_FORWARD;
+    LookBehindCamWasInFront = false;
+    field_30 = 0.0f;
+    field_34 = 0.0f;
+    field_5c = 0.0f;
+    field_60 = 0.0f;
+    field_64 = 0.0f;
+    field_68 = 0.0f;
+    field_7c = 0.0f;
+    field_8c = 0.0f;
+    field_48 = 0.0f;
+    field_4c = 0.0f;
+    field_50 = 0.0f;
+    field_6c = 0.0f;
+
+    Beta_Targeting = 0.0f;
+    // PC stores Y_Targetting before X_Targetting
+    Y_Targetting = 0.0f;
+    X_Targetting = 0.0f;
+    CarWeAreFocussingOn = 0;
+    CarWeAreFocussingOnI = 0.0f;
+    m_fCamBumpedHorz = 1.0f;
+    m_fCamBumpedVert = 0.0f;
+    m_nCamBumpedTime = 0;
+
+    for (int i = 0; i < 4; i++)
+    {
+        m_aTargetHistoryPos[i] = CVector(0.0f, 0.0f, 0.0f);
+        m_nTargetHistoryTime[i] = 0;
+    }
+    m_nCurrentHistoryPoints = 0;
+
+    gPlayerPedVisible = true;
+    gbCineyCamMessageDisplayed = 2;
+    DirectionIsLooking = LOOKING_FORWARD;
+    gLastCamMode = -1;
+
+    gLastTime2PlayerCameraWasOK = 0;
+    gLastTime2PlayerCameraCollided = 0;
+
+    TheCamera.m_bForceCinemaCam = false;
+}
+
+void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
+{
+    if (DirectionWasLooking != LOOKING_FORWARD)
+        DirectionWasLooking = LOOKING_FORWARD;
+
+    Source = m_cvecCamFixedModeSource;
+    Front = ThisCamsTarget - Source;
+    Front.Normalise();
+    m_cvecTargetCoorsForFudgeInter = ThisCamsTarget;
+    GetVectorsReadyForRW();
+
+    Up = CVector(0.0f, 0.0f, 1.0f);
+    Up += m_cvecCamFixedModeUpOffSet;
+    Up.Normalise();
+    CVector TempRight = CrossProduct(Front, Up);
+    TempRight.Normalise();
+    Up = CrossProduct(TempRight, Front);
+
+    FOV = 70.0f;
+    if (TheCamera.m_bUseSpecialFovTrain == true)
+    {
+        FOV = TheCamera.m_fFovForTrain;
+    }
+
+    float fCamWaterLevel = 0.0f;
+    if (CWaterLevel::GetWaterLevel(Source.x, Source.y, Source.z, &fCamWaterLevel, true, NULL))
+    {
+        if (Source.z < fCamWaterLevel)
+        {
+            float fWaterColourMag = CMaths::Sqrt(CTimeCycle::GetWaterRed() * CTimeCycle::GetWaterRed() +
+                                                 CTimeCycle::GetWaterGreen() * CTimeCycle::GetWaterGreen() +
+                                                 CTimeCycle::GetWaterBlue() * CTimeCycle::GetWaterBlue());
+            if (fWaterColourMag > BOAT_UNDERWATER_CAM_COLORMAG_LIMIT)
+            {
+                fWaterColourMag = BOAT_UNDERWATER_CAM_COLORMAG_LIMIT / fWaterColourMag;
+                TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed() * fWaterColourMag,
+                                        CTimeCycle::GetWaterGreen() * fWaterColourMag,
+                                        CTimeCycle::GetWaterBlue() * fWaterColourMag, BOAT_UNDERWATER_CAM_BLUR, 2);
+            }
+            else
+            {
+                TheCamera.SetMotionBlur(CTimeCycle::GetWaterRed(), CTimeCycle::GetWaterGreen(),
+                                        CTimeCycle::GetWaterBlue(), BOAT_UNDERWATER_CAM_BLUR, 2);
+            }
+        }
+    }
+
+    if (gAllowScriptedFixedCameraCollision)
+    {
+        float dist = 1.0f;
+        float rad = 2.0f;
+        float minDist = 0.1f;
+        CVector resultPos;
+
+        CVector v = ThisCamsTarget;
+
+        CEntity *pOldEntity = CWorld::pIgnoreEntity;
+
+        CWorld::pIgnoreEntity = FindPlayerVehicle(-1, false);
+
+        if (TheCamera.ConeCastCollisionResolve(&Source, &v, &resultPos, rad, minDist, &dist))
+        {
+            Source = resultPos;
+        }
+
+        CWorld::pIgnoreEntity = pOldEntity;
     }
 }

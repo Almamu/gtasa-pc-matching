@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+50a850,src/Game/Core/Camera.cpp,?Using3rdPersonMouseCam@CCam@@QAE_NXZ,matching,32,90,,,,
 50ab10,src/Game/Core/Camera.cpp,?ClearPlayerWeaponMode@CCamera@@QAEXXZ,matching,48,90,,,,
 50ad20,src/Game/Core/Camera.cpp,?FindCamFOV@CCamera@@QAEMXZ,matching,32,90,,,,
 50ad90,src/Game/Core/Camera.cpp,?GetCutSceneFinishTime@CCamera@@QAEIXZ,matching,80,90,,,,
@@ -31,7 +32,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50cae0,src/Game/Core/Camera.cpp,?TakeControlWithSpline@CCamera@@QAEXF@Z,matching,48,90,,,,
 50cb10,src/Game/Core/Camera.cpp,?UpdateAimingCoors@CCamera@@QAEXABVCVector@@@Z,matching,32,90,,,,
 50d2d0,src/Game/Core/Camera.cpp,?InitialiseScriptableComponents@CCamera@@QAEXXZ,matching,128,90,,,,
+50e490,src/Game/Core/Camera.cpp,?Init@CCam@@QAEXXZ,matching,512,90,,,,
 514950,src/Game/Core/Camera.cpp,?FinishCutscene@CCamera@@QAEXXZ,matching,32,90,,,,
 516440,src/Game/Core/Camera.cpp,?ProcessVectorTrackLinear@CCamera@@QAEXXZ,matching,96,90,,,,
 5164a0,src/Game/Core/Camera.cpp,?ProcessVectorMoveLinear@CCamera@@QAEXXZ,matching,96,90,,,,
 516500,src/Game/Core/Camera.cpp,?ProcessFOVLerp@CCamera@@QAEXXZ,matching,96,90,,,,
+51d470,src/Game/Core/Camera.cpp,?Process_Fixed@CCam@@QAEXABVCVector@@MMM@Z,matching,768,90,,,,

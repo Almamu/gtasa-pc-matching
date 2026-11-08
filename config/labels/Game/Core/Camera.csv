@@ -3,6 +3,9 @@ CCamera__GetFadeStage,__placed_f50ae20,0
 CCamera__GetFading,__placed_f50ade0,0
 CCamera__GetFadingDirection,__placed_f50adf0,0
 CCamera__GetZoomFactor,__placed_f50ad20,0
+_ZN4CCam13Process_FixedERK7CVectorfff,__placed_f51d470,0
+_ZN4CCam22Using3rdPersonMouseCamEv,__placed_f50a850,0
+_ZN4CCam4InitEv,__placed_f50e490,0
 _ZN7CCamera11SetRwCameraEP8RwCamera,__placed_f50c100,0
 _ZN7CCamera13SetFadeColourEhhh,__placed_f50bf00,0
 _ZN7CCamera13SetMotionBlurEiiiii,__placed_f50bf40,0
@@ -35,6 +38,7 @@ _ZN7CCamera30InitialiseScriptableComponentsEv,__placed_f50d2d0,0
 _ZN7CCamera35SetParametersForScriptInterpolationEffj,__placed_f50c030,0
 _ZN7CCamera48SetCameraDirectlyBehindForFollowPed_CamOnAStringEv,__placed_f50bd40,0
 _ZN7CCamera49SetCameraDirectlyInFrontForFollowPed_CamOnAStringEv,__placed_f50bd70,0
+loc_50a863,__placed_f50a850,19
 loc_50adaf,__placed_f50ad90,31
 loc_50adbc,__placed_f50ad90,44
 loc_50add5,__placed_f50ad90,69
@@ -53,6 +57,7 @@ loc_50c024,__placed_f50bff0,52
 loc_50c17b,__placed_f50c160,27
 loc_50c195,__placed_f50c160,53
 loc_50c1a5,__placed_f50c160,69
+loc_50e630,__placed_f50e490,416
 loc_516456,__placed_f516440,22
 loc_516482,__placed_f516440,66
 loc_516495,__placed_f516440,85
@@ -62,3 +67,10 @@ loc_5164f5,__placed_f5164a0,85
 loc_516516,__placed_f516500,22
 loc_516542,__placed_f516500,66
 loc_516555,__placed_f516500,85
+loc_51d488,__placed_f51d470,24
+loc_51d5c9,__placed_f51d470,345
+loc_51d693,__placed_f51d470,547
+loc_51d6cf,__placed_f51d470,607
+loc_51d6d9,__placed_f51d470,617
+loc_51d752,__placed_f51d470,738
+loc_51d758,__placed_f51d470,744
