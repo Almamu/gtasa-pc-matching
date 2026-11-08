@@ -180,4 +180,5 @@ class CTaskSimpleJetPack
 public:
     void RenderJetPack(CPed *pPed);
     void ApplyRollAndPitch(CPed *pPed);
+    void DropJetPack(CPed *pPed);
 };
