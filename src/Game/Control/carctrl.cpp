@@ -3760,10 +3760,10 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
     }
 }
 
-#ifdef NONMATCHING
 // One instruction scheduled differently: the original works out the second node's pointer (add eax, ecx) before
 // storing the first node's coordinates, here after the first two stores. The cracked exe has the same bytes there.
 // RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
+// It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle)
 {
     Int32 RandomLinkIndex;
@@ -3844,12 +3844,11 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle)
     else
         pVehicle->AutoPilot.InvertDirOldLink = 1;
 }
-#endif
 
-#ifdef NONMATCHING
 // Two instructions scheduled differently, both in building a node's coordinates: a store of x and the load of y's
 // integer swap places (42bfac), and esp's adjustment after DistToLine comes before the second node's z (42c0b1).
 // The region clamps against 0 are MAX(0, x) (setl/dec/and), those against 7 ifs.
+// It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 void CCarCtrl::FindNodesThisCarIsNearestTo(CVehicle *pVeh, CNodeAddress &BestOldNode, CNodeAddress &BestNewNode)
 {
     float ClosestDist = 99999.9f;
@@ -3950,7 +3949,6 @@ void CCarCtrl::FindNodesThisCarIsNearestTo(CVehicle *pVeh, CNodeAddress &BestOld
     BestOldNode = BestNode1;
     BestNewNode = BestNode2;
 }
-#endif
 
 float CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle)
 {
@@ -4587,5 +4585,98 @@ UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector
         JoinCarWithRoadSystem(pVehicle);
         pVehicle->AutoPilot.NumPathNodes = 0;
         return true;
+    }
+}
+
+void CCarCtrl::ReconsiderRoute(CVehicle *pVeh)
+{
+    // Only do this every now and then
+    if ((CTimer::GetTimeInMilliseconds() + pVeh->RandomSeed) / 2000 ==
+        (CTimer::GetPreviousTimeInMilliseconds() + pVeh->RandomSeed) / 2000)
+        return;
+
+    switch (pVeh->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_GOTOCOORDINATES:
+    case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+    case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_FOLLOWCAR_FARAWAY:
+    case CAutoPilot::MISSION_KILLPED_FARAWAY:
+    case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
+    {
+        CNodeAddress BestOldNode, BestNewNode;
+
+        FindNodesThisCarIsNearestTo(pVeh, BestOldNode, BestNewNode);
+        if (BestOldNode.IsEmpty())
+            return;
+
+        if ((pVeh->AutoPilot.OldNode == BestOldNode && pVeh->AutoPilot.NewNode == BestNewNode) ||
+            (pVeh->AutoPilot.OldNode == BestNewNode && pVeh->AutoPilot.NewNode == BestOldNode) ||
+            (pVeh->AutoPilot.VeryOldNode == BestOldNode && pVeh->AutoPilot.OldNode == BestNewNode) ||
+            (pVeh->AutoPilot.VeryOldNode == BestNewNode && pVeh->AutoPilot.OldNode == BestOldNode) ||
+            pVeh->AutoPilot.OldNode == BestNewNode || pVeh->AutoPilot.VeryOldNode == BestNewNode)
+        {
+            pVeh->AutoPilot.NumTimesWantingToChangeNodes = 0;
+        }
+        else
+        {
+            // The car seems to be on a different bit of road. Do a new path search from here.
+            pVeh->AutoPilot.NumTimesWantingToChangeNodes++;
+
+            if (pVeh->AutoPilot.NumTimesWantingToChangeNodes > 4)
+            {
+                CVector TargetCoors;
+
+                switch (pVeh->AutoPilot.Mission)
+                {
+                case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+                case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+                case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+                    TargetCoors = FindPlayerCoors(-1);
+                    break;
+                case CAutoPilot::MISSION_GOTOCOORDINATES:
+                    TargetCoors = pVeh->AutoPilot.TargetCoors;
+                    break;
+                case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+                case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+                case CAutoPilot::MISSION_FOLLOWCAR_FARAWAY:
+                case CAutoPilot::MISSION_KILLPED_FARAWAY:
+                case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
+                    TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
+                    break;
+                }
+
+                Int16 Temp;
+                float Dist;
+
+                ThePaths.DoPathSearch(PFGRAPH_CARS, pVeh->GetPosition(), BestNewNode, TargetCoors, NULL, &Temp, 0,
+                                      &Dist, 999999.9f, NULL, 999999.9f, pVeh->AutoPilot.bDontGoAgainstTraffic,
+                                      pVeh->AutoPilot.OldNode, pVeh->GetModelIndex() == 539, false);
+
+                if (Dist < 90000.0f && Temp >= 2)
+                {
+                    pVeh->AutoPilot.OldNode = BestOldNode;
+                    pVeh->AutoPilot.NewNode = BestNewNode;
+                    FindLinksToGoWithTheseNodes(pVeh);
+
+                    ThePaths.DoPathSearch(PFGRAPH_CARS, pVeh->GetPosition(), BestNewNode, TargetCoors,
+                                          pVeh->AutoPilot.aPathNodeList, &pVeh->AutoPilot.NumPathNodes,
+                                          CAutoPilot::CAR_NUM_PATHNODES_LOOKAHEAD, NULL, 999999.9f, NULL, 999999.9f,
+                                          pVeh->AutoPilot.bDontGoAgainstTraffic, pVeh->AutoPilot.OldNode,
+                                          pVeh->GetModelIndex() == 539, false);
+
+                    pVeh->AutoPilot.RemoveOnePathNode();
+                }
+                pVeh->AutoPilot.NumTimesWantingToChangeNodes = 0;
+            }
+        }
+        break;
+    }
+    default:
+        pVeh->AutoPilot.NumTimesWantingToChangeNodes = 0;
+        break;
     }
 }

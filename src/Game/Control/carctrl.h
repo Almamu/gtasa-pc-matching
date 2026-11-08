@@ -57,6 +57,7 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static void ReconsiderRoute(CVehicle *pVeh);
     static float FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle);
     static void ScanForPedDanger(CVehicle *pVehicle);
     static void SlowCarOnRailsDownForTrafficAndLights(CVehicle *pVehicle);
