@@ -32,6 +32,9 @@
 #include "../Renderer/birds.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Sprite.h"
+#include "../Control/pickups.h"
+#include "../Objects/Object.h"
+#include "../Objects/CutsceneObject.h"
 #include "../Renderer/Shadows.h"
 #include "../skeleton/skeleton.h"
 #include "../Core/Camera.h"
@@ -811,6 +814,117 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
     }
 }
 #endif
+
+bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
+{
+    CVector vecShotOrigin, vecShotVelocity;
+
+    if (cameraPos)
+    {
+        CVector offset;
+        FxSystem_c *pFxSys = g_fxMan.CreateFxSystem("camflash", (RwV3d *)cameraPos, NULL, false);
+        if (pFxSys)
+        {
+            pFxSys->PlayAndKill();
+        }
+    }
+
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA)
+        return false;
+
+    CPickups::PictureTaken();
+
+    ms_bPhotographHasBeenTaken = true;
+    ms_bTakePhoto = true;
+
+    CStats::IncrementStat(PHOTOS_TAKEN, 1.0f);
+
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i;
+    float Distance, ScaleX, ScaleY;
+    RwV3d ScreenCoors, PedCoors, ObjectCoors;
+    CColPoint colPoint;
+    CEntity *pHitEntity;
+
+    i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed)
+        {
+            // FAKEMATCH (#1164): Android's (ped - camera).Magnitude() sums y*y first here
+            CVector vecDist = pPed->GetPosition() - TheCamera.GetPosition();
+            Distance = CMaths::Sqrt(vecDist.x * vecDist.x + vecDist.y * vecDist.y + vecDist.z * vecDist.z);
+
+            if (Distance < 125.0f)
+            {
+                // the head
+                pPed->GetBonePosition(PedCoors, BONETAG_HEAD, false);
+
+                if (CSprite::CalcScreenCoors(PedCoors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+                {
+                    if (ScreenCoors.x > RsGlobal.screenWidth * 0.1f && ScreenCoors.x < RsGlobal.screenWidth * 0.9f &&
+                        ScreenCoors.y > RsGlobal.screenHeight * 0.1f && ScreenCoors.y < RsGlobal.screenHeight * 0.9f)
+                    {
+                        CVector PullIn = TheCamera.GetPosition() - CVector(PedCoors);
+                        PullIn.Normalise();
+                        PullIn *= 1.5f;
+                        PedCoors.x += PullIn.x;
+                        PedCoors.y += PullIn.y;
+                        PedCoors.z += PullIn.z;
+
+                        if (!CWorld::ProcessLineOfSight(TheCamera.GetPosition() +
+                                                            TheCamera.m_cameraMatrix.GetForward() * 2.0f,
+                                                        CVector(PedCoors), colPoint, pHitEntity, true, true, true, true,
+                                                        true, true, false, false) ||
+                            pHitEntity == pPed)
+                        {
+                            pPed->m_nPedFlags.bHasBeenPhotographed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CObjectPool &obj_pool = CPools::GetObjectPool();
+    CObject *pObject;
+
+    i = obj_pool.GetSize();
+    while (i--)
+    {
+        pObject = obj_pool.GetSlot(i);
+        if (pObject)
+        {
+            ObjectCoors = pObject->GetPosition();
+            // FAKEMATCH (#1164): Android's CVector(ObjectCoors) temporary is copied after the camera's position is read
+            CVector vecObjectCoors = ObjectCoors;
+            Distance = (vecObjectCoors - TheCamera.GetPosition()).Magnitude();
+
+            if (Distance < 125.0f)
+            {
+                if (CSprite::CalcScreenCoors(ObjectCoors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
+                {
+                    if (ScreenCoors.x > RsGlobal.screenWidth * 0.1f && ScreenCoors.x < RsGlobal.screenWidth * 0.9f &&
+                        ScreenCoors.y > RsGlobal.screenHeight * 0.1f && ScreenCoors.y < RsGlobal.screenHeight * 0.9f)
+                    {
+                        if (!CWorld::ProcessLineOfSight(TheCamera.GetPosition() +
+                                                            TheCamera.m_cameraMatrix.GetForward() * 2.0f,
+                                                        CVector(ObjectCoors), colPoint, pHitEntity, true, true, true,
+                                                        true, true, true, false, false) ||
+                            pHitEntity == pObject)
+                        {
+                            pObject->m_nObjectFlags.bHasBeenPhotographed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return true;
+}
 
 void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEntity, CVector &vecStart,
                              CColPoint &colPoint, CMatrix &testMat)

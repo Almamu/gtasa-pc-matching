@@ -104,6 +104,7 @@ public:
     bool FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn);
     void SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEntity, CVector &vecStart, CColPoint &colPoint,
                         CMatrix &testMat);
+    bool TakePhotograph(CEntity *pEntity, CVector *cameraPos);
     bool FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn);
     bool FireM16_1stPerson(CPed *pEntity);
     static void DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget);
