@@ -782,6 +782,15 @@ void CAEPedSpeechAudioEntity::EnableAllPedSpeech()
     s_bAllSpeechDisabled = false;
 }
 
+// PC reads CJ's mood thresholds from data where Android has constants: the clothes respect and fashion budget for
+// dressing well (650, 10000), and the fat and fat-over-muscle margin for being fat (600, 200)
+extern float unk_8c80f8;
+extern float unk_8c80fc;
+extern float unk_8c8100;
+extern float unk_8c8104;
+
+#ifdef NONMATCHING
+// Doesn't match: the original keeps bFat in dl, and its stack slots for the time and the player differ
 Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
 {
     CPlayerPed *pPlayerPed;
@@ -798,11 +807,12 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     if (!pPlayerPed)
         return MOOD_CR;
 
-    if (CStats::GetStatValue(RESPECT_CLOTHES) >= 650.0f && CStats::GetStatValue(FASHION_BUDGET) >= 10000.0f)
+    if (CStats::GetStatValue(RESPECT_CLOTHES) >= unk_8c80f8 && CStats::GetStatValue(FASHION_BUDGET) >= unk_8c80fc)
         bWellDressed = true;
     else
         bWellDressed = false;
 
+    bGangBanging = false;
     nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
                           .GetGroupMembership()
                           ->CountMembersExcludingLeader();
@@ -814,7 +824,6 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     {
         CPedGroupMembership *pMembership =
             CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
-        bGangBanging = false;
         for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
             CPed *pMember = pMembership->GetMember(i);
@@ -825,29 +834,24 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
                 // CJ's homies count as gang members too. The voice pairs start on line 1292, column 7, in the
                 // original, with m_VoiceID's load at column 39 and the first pair's `&&` at 66: VOICE_GNG_RYDER
                 // fits with no spaces around its `==`. Only Ryder first gives the original's code (armv7 and arm64);
-                // the other two pairs' order can't be told apart (their compares are on line 0 in both).
+                // the other two pairs' order can't be told apart (their compares are on line 0 in both). PC's has
+                // Sweet before Smoke.
                 else if ((pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_RYDER &&
                           pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
-                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SMOKE &&
-                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
                          (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SWEET &&
+                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
+                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SMOKE &&
                           pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG))
                     bGangBanging = true;
             }
         }
     }
-    else
-    {
-        bGangBanging = false;
-    }
 
     if (IsCJDressedInForGangSpeech())
         bGangBanging = true;
 
-    if (CStats::GetStatValue(FAT) >= 600.0f && CStats::GetStatValue(BODY_MUSCLE) < CStats::GetStatValue(FAT) - 200.0f)
-        bFat = true;
-    else
-        bFat = false;
+    bFat = CStats::GetStatValue(FAT) >= unk_8c8100 &&
+           CStats::GetStatValue(BODY_MUSCLE) < CStats::GetStatValue(FAT) - unk_8c8104;
 
     if (pPlayerPed->GetWantedLevel() > 3)
     {
@@ -924,6 +928,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
 
     return nMood;
 }
+#endif
 
 void CAEPedSpeechAudioEntity::SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat,
                                         Int16 nWellDressed)
@@ -1687,58 +1692,67 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(UInt32 StartTimeDelay)
     }
 }
 
+// PC reads the speech volumes and roll-offs from data where Android has constants: the front end and forced-audible
+// volume (3), and the roll-off with and without the player in a vehicle (3, 2)
+extern float unk_8c80ec;
+extern float unk_8c80f0;
+extern float unk_8c80f4;
+
+#ifdef NONMATCHING
+// Doesn't match: cl loads -1 into edi before the sound's set up, where the original does it after RequestNewSound, so
+// the exits share their end
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);
-    CVector Position;
     CAESound newSound;
 
-    if (!m_pGameEntity)
-        return;
-
-    Position = m_pGameEntity->GetPosition();
-
-    if (m_bFrontEnd)
+    if (m_pGameEntity)
     {
-        newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, 3.0f, 1.0f, 1.0f, 1.0f,
-                            0, 0, 0.0f, 0);
-        newSound.SetEnvironment(0x307);
-    }
-    else
-    {
-        newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, m_fEventVolume, 1.0f,
-                            1.0f, 1.0f, 0, 0, 0.0f, 0);
-        newSound.SetEnvironment(6);
-        if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
-            newSound.SetRollOffFactor(3.0f);
+        const CVector &Position = m_pGameEntity->GetPosition();
+
+        if (m_bFrontEnd)
+        {
+            newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, unk_8c80ec, 1.0f,
+                                1.0f, 1.0f, 0, 0, 0.0f, 0);
+            newSound.SetEnvironment(0x307);
+        }
         else
-            newSound.SetRollOffFactor(2.0f);
-    }
+        {
+            newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, m_fEventVolume,
+                                1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            newSound.SetEnvironment(6);
+            if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
+                newSound.SetRollOffFactor(unk_8c80f0);
+            else
+                newSound.SetRollOffFactor(unk_8c80f4);
+        }
 
-    if (m_bForceAudible)
-        newSound.SetEmittedVolume(3.0f);
+        if (m_bForceAudible)
+            newSound.SetEmittedVolume(unk_8c80ec);
 
-    m_pSound = AESoundManager.RequestNewSound(&newSound);
+        m_pSound = AESoundManager.RequestNewSound(&newSound);
 
-    if (m_pSound)
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
+        if (m_pSound)
+        {
+            s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
+            s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
 
-        if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE &&
-            m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING)
-            ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
-                ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
-    }
-    else
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        m_bPlayingSpeech = false;
-        if (m_PedType == PED_TYPE_PLAYER)
-            s_bAPlayerSpeaking = false;
-        m_PedSpeechSlotID = -1;
+            if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING &&
+                m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
+                ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
+                    ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
+        }
+        else
+        {
+            s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
+            m_bPlayingSpeech = false;
+            if (m_PedType == PED_TYPE_PLAYER)
+                s_bAPlayerSpeaking = false;
+            m_PedSpeechSlotID = -1;
+        }
     }
 }
+#endif
 
 Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechContext)
 {
@@ -1876,25 +1890,32 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
     }
 }
 
+// PC reads the volumes from this table where Android has constants: the CJ strains' quiet ends, then the stomach
+// rumble, drowning and breathing
+extern float unk_8c8120[5];
+// the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
+extern float unk_b61c14;
+extern float unk_b61c18;
+
 float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(Int16 GlobalSpeechContext)
 {
     float fRatio;
 
     switch (GlobalSpeechContext)
     {
-    case CONTEXT_GLOBAL_STOMACH_RUMBLE:
-        return -6.0f;
-    case CONTEXT_GLOBAL_BREATHING:
-        return -12.0f;
     // CJ's strain is louder the fatter he is than muscular
     case CONTEXT_GLOBAL_PAIN_CJ_STRAIN:
         fRatio = MAX(-1.0f, MIN(1.0f, (CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f));
-        return -18.0f + 18.0f * (float)(fRatio * 0.5 + 0.5);
+        return unk_8c8120[0] + (unk_b61c14 - unk_8c8120[0]) * ((fRatio + 1.0) * 0.5);
     case CONTEXT_GLOBAL_PAIN_CJ_STRAIN_EXHALE:
         fRatio = MAX(-1.0f, MIN(1.0f, (CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f));
-        return -21.0f + 21.0f * (float)(fRatio * 0.5 + 0.5);
+        return unk_8c8120[1] + (unk_b61c18 - unk_8c8120[1]) * ((fRatio + 1.0) * 0.5);
+    case CONTEXT_GLOBAL_STOMACH_RUMBLE:
+        return unk_8c8120[2];
     case CONTEXT_GLOBAL_PAIN_CJ_DROWNING:
-        return 3.0f;
+        return unk_8c8120[3];
+    case CONTEXT_GLOBAL_BREATHING:
+        return unk_8c8120[4];
     default:
         return 0.0f;
     }
@@ -2071,58 +2092,67 @@ void CAEPedlessSpeechAudioEntity::Terminate()
     }
 }
 
+// the pedless speech's volume and roll-off, which PC reads from data where Android has constants (12, 3.5)
+extern float unk_8c8134;
+extern float unk_8c8138;
+
+#ifdef NONMATCHING
+// Doesn't match: the original loads the roll-off before it stores the environment. Neither order of the two setters
+// gives that
 void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
 {
-    CVector vFront;  // unused, as in the original
-
-    if (!m_pEntityAttachedTo)
-    {
-        StopCurrentSpeech();
-        return;
-    }
-
-    CVector Position = m_pEntityAttachedTo->GetPosition();
-
-    if (m_bFrontEnd)
-    {
-        ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, CVector(0.0f, 1.0f, 0.0f),
-                                3.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        ScratchSound.SetEnvironment(0x387);
-    }
-    else
-    {
-        ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, 12.0f, 1.0f, 1.0f,
-                                1.0f, 0, 0, 0.0f, 0);
-        ScratchSound.SetRollOffFactor(3.5f);
-        ScratchSound.SetEnvironment(0x86);
-    }
-
-    if (m_bForceAudible)
-        ScratchSound.SetEmittedVolume(3.0f);
+    CVector vFront(0.0f, 1.0f, 0.0f);
 
     if (m_pEntityAttachedTo)
     {
-        ScratchSound.RegisterWithPhysicalEntity(m_pEntityAttachedTo);
-        m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
-        m_pEntityAttachedTo = NULL;
-    }
+        const CVector &Position = m_pEntityAttachedTo->GetPosition();
 
-    m_pSound = AESoundManager.RequestNewSound(&ScratchSound);
+        if (m_bFrontEnd)
+        {
+            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront,
+                                    unk_8c80ec, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            ScratchSound.SetEnvironment(0x387);
+        }
+        else
+        {
+            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, unk_8c8138,
+                                    1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            ScratchSound.SetEnvironment(0x86);
+            ScratchSound.SetRollOffFactor(unk_8c8134);
+        }
 
-    if (m_pSound)
-    {
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
-        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
+        if (m_bForceAudible)
+            ScratchSound.SetEmittedVolume(unk_8c80ec);
+
+        if (m_pEntityAttachedTo)
+        {
+            ScratchSound.RegisterWithPhysicalEntity(m_pEntityAttachedTo);
+            m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
+            m_pEntityAttachedTo = NULL;
+        }
+
+        m_pSound = AESoundManager.RequestNewSound(&ScratchSound);
+
+        if (m_pSound)
+        {
+            s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
+            s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
+        }
+        else
+        {
+            s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
+            m_bPlayingSpeech = false;
+            if (m_PedType == PED_TYPE_PLAYER)
+                s_bAPlayerSpeaking = false;
+            m_PedSpeechSlotID = -1;
+        }
     }
     else
     {
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        m_bPlayingSpeech = false;
-        if (m_PedType == PED_TYPE_PLAYER)
-            s_bAPlayerSpeaking = false;
-        m_PedSpeechSlotID = -1;
+        StopCurrentSpeech();
     }
 }
+#endif
 
 void CAEPedlessSpeechAudioEntity::StopCurrentSpeech()
 {
