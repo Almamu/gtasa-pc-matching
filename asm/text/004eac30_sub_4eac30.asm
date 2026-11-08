@@ -10,7 +10,7 @@ extern _ZN6CClock17ms_nGameClockDaysE:byte
 extern _ZN6CClock18ms_nGameClockHoursE:byte
 extern _ZN6CClock19ms_nGameClockMonthsE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-extern daysInMonth:byte
+extern _ZN6CClock11daysInMonthE:byte
 extern sub_4f3250:near
 extern unk_ba67f8:byte
 extern userTracksStuff:byte
@@ -83,7 +83,7 @@ jns short loc_4eac87
 add dl, 0Ch
 loc_4eac87:
 movsx edx, dl
-movzx edx, byte ptr [edx + daysInMonth]
+movzx edx, byte ptr [edx + _ZN6CClock11daysInMonthE]
 add edi, edx
 loc_4eac93:
 movsx ecx, cl

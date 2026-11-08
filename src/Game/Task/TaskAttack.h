@@ -2,10 +2,17 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Audio/AEBasicDefinitions.h"
 #include "../Maths/Vector.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../Weapons/WeaponInfo.h"
 #include "Task.h"
+#include "TaskTimer.h"
+#include "TaskTypes.h"
 
 class CEntity;
+class CVector2D;
 class CPed;
 class CVehicle;
 
@@ -32,34 +39,311 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
-class CTaskSimpleThrowProjectile
+// 0x24 bytes
+class CTaskSimpleThrowProjectile : public CTaskSimple
 {
+    bool m_bIsFinished;
+    bool m_bStartThrowFinished;
+    bool m_bButtonReleased;
+    CAnimBlendAssociation *m_pAnim;
+    CEntity *m_pTargetEntity;
+    CVector m_vecTargetPos;
+    int32 m_nButtonCounter;
 public:
+    CTaskSimpleThrowProjectile(CEntity *, CVector);
+    virtual ~CTaskSimpleThrowProjectile();  // vtable 0
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleThrowProjectile(m_pTargetEntity, m_vecTargetPos);
+    }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_THROW; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    bool ControlThrow(bool bButtonReleased, CEntity *pEntity, CVector *pVecCoords);
     static void FinishAnimThrowProjectileCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
 };
 
-class CTaskSimpleBeKickedOnGround
+// 0x1c bytes
+class CTaskSimpleThrowControl : public CTaskSimple
 {
+    bool m_bIsFinished;
+    bool m_bStartedThrowTask;
+    CEntity *m_pTargetEntity;
+    CVector m_vecTargetPos;
 public:
+    CTaskSimpleThrowControl(CEntity *, const CVector *);
+    virtual ~CTaskSimpleThrowControl();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleThrowControl(m_pTargetEntity, &m_vecTargetPos); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_THROW_CTRL; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+};
+
+// 0x10 bytes
+class CTaskSimpleBeKickedOnGround : public CTaskSimple
+{
+    bool m_bIsFinished;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    CTaskSimpleBeKickedOnGround();
+    virtual ~CTaskSimpleBeKickedOnGround();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleBeKickedOnGround(); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_BE_KICKED_ON_GROUND; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
     static void FinishAnimBeKickedOnGroundCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
 };
 
-class CTaskSimpleBeHitWhileMoving
+// 0x18 bytes
+class CTaskSimpleBeHitWhileMoving : public CTaskSimple
 {
+    bool m_bIsFinished;
+    int m_nHitLevel;
+    int m_nDirn;
+    CAnimBlendAssociation *m_pAnim;
 public:
+    CTaskSimpleBeHitWhileMoving(int, int);
+    virtual ~CTaskSimpleBeHitWhileMoving();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleBeHitWhileMoving(m_nHitLevel, m_nDirn); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_BE_HIT_WHILE_MOVING; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
     static void FinishAnimBeHitWhileMovingCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
 };
 
-class CTaskSimpleBeHit
+// 0x1c bytes
+class CTaskSimpleChoking : public CTaskSimple
 {
+    CPed *m_pAttacker;
+    CAnimBlendAssociation *m_pAnim;
+    uint32 m_nTimeRemaining;
+    uint32 m_nTimeStarted;
+    bool8 m_bIsTeargas;
+    bool m_bIsFinished;
 public:
+    CTaskSimpleChoking(CPed *, bool8);
+    virtual ~CTaskSimpleChoking();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleChoking(m_pAttacker, m_bIsTeargas); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CHOKING; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    void UpdateChoke(CPed *pPed, CPed *pAttacker, bool8 isTeargas);
+    static void DeleteAnimChokeCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x28 bytes
+class CTaskSimpleBeHit : public CTaskSimple
+{
+    CPed *m_pAttacker;
+    bool m_bIsFinished;
+    bool m_bAnimAdded;
+    AnimationId m_nAnimId;
+    AssocGroupId m_nAnimGroup;
+    const ePedPieceTypes m_eHitZone;
+    int m_nHitPower;
+    int m_nDirn;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    CTaskSimpleBeHit(CPed *, const ePedPieceTypes, const int, const int);
+    virtual ~CTaskSimpleBeHit();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        CTaskSimpleBeHit *pTask = new CTaskSimpleBeHit(m_pAttacker, m_eHitZone, m_nDirn, m_nHitPower);
+        pTask->AnimAdded(m_nAnimId, m_nAnimGroup, m_bAnimAdded);
+        return pTask;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_BE_HIT; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    void AnimAdded(AnimationId nAnimId, AssocGroupId nAnimGroup, bool bAnimAdded)
+    {
+        m_nAnimId = nAnimId;
+        m_nAnimGroup = nAnimGroup;
+        m_bAnimAdded = bAnimAdded;
+    }
     static void FinishAnimBeHitCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
 };
 
-class CTaskSimpleFight
+// 0x24 bytes
+class CTaskComplexReactToAttack : public CTaskComplex
+{
+    bool m_bNewTarget;
+    bool m_bHasAborted;
+    const eWeaponType m_eWeaponUsed;
+    CEntity *m_pInflictor;
+    float m_fDamage;
+    const int m_iPedHitDir;
+    const ePedPieceTypes m_eHitZone;
+public:
+    CTaskComplexReactToAttack(const eWeaponType, CEntity *, float, const int, const ePedPieceTypes);
+    virtual ~CTaskComplexReactToAttack();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        return new CTaskComplexReactToAttack(m_eWeaponUsed, m_pInflictor, m_fDamage, m_iPedHitDir, m_eHitZone);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_REACT_TO_ATTACK; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+private:
+    CTask *CreateSubTask(const int iSubTaskType);
+};
+
+typedef struct
+{
+    AssocGroupId nAnimGroup;
+    float fGroupRange;
+    float aFireTime[5];
+    float aComboTime[5];
+    float aRadius[5];
+    float aGroundLoopStart;
+    float aBlockLoopStart;
+    float aBlockLoopEnd;
+    uint8 aHitLevel[5];
+    uint8 aDamage[5];
+    tAudioEvent aHitSound[5];
+    tAudioEvent aAltHitSound[5];
+    uint16 nFlags;
+} tMeleeComboSet;
+
+enum eMeleeCombo
+{
+    MCOMBO_IDLE,
+    MCOMBO_MOVE,
+    MCOMBO_BLOCK,
+    MCOMBO_END,
+    MCOMBO_UNARMED_1,
+    MCOMBO_UNARMED_2,
+    MCOMBO_UNARMED_3,
+    MCOMBO_UNARMED_4,
+    MCOMBO_BBALLBAT,
+    MCOMBO_KNIFE,
+    MCOMBO_GOLFCLUB,
+    MCOMBO_SWORD,
+    MCOMBO_CHAINSAW,
+    MCOMBO_DILDO,
+    MCOMBO_FLOWERS,
+    MCOMBO_KICK_STD,
+    MCOMBO_PISTOL_WHIP,
+    MCOMBO_NUM,
+};
+
+enum eMeleeCommand
+{
+    MCOMMAND_IDLE,
+    MCOMMAND_END_SLOW,
+    MCOMMAND_BLOCK,
+    MCOMMAND_MOVE_FWD,
+    MCOMMAND_MOVE_LEFT,
+    MCOMMAND_MOVE_BACK,
+    MCOMMAND_MOVE_RIGHT,
+    MCOMMAND_SHUFFLE_FWD,
+    MCOMMAND_SHUFFLE_LEFT,
+    MCOMMAND_SHUFFLE_BACK,
+    MCOMMAND_SHUFFLE_RIGHT,
+    MCOMMAND_ATTACK_1,
+    MCOMMAND_ATTACK_2,
+    MCOMMAND_ATTACK_3,
+    MCOMMAND_ATTACK_4,
+    MCOMMAND_END_QUICK,
+    MCOMMAND_END_RUNAWAY,
+    MCOMMAND_END_SPRINTAWAY,
+    MCOMMAND_END_DUCK,
+    MCOMMAND_STEALTH_KILL,
+};
+
+enum eMeleeAttacks
+{
+    MATTACK_1,
+    MATTACK_2,
+    MATTACK_3,
+    MATTACK_GROUND,
+    MATTACK_MOVING,
+};
+
+enum eMeleeHitLevel
+{
+    MHIT_LEVEL_HIGH,
+    MHIT_LEVEL_LOW,
+    MHIT_LEVEL_GROUND,
+    MHIT_LEVEL_BEHIND,
+    MHIT_LEVEL_HIGH_LONG,
+    MHIT_LEVEL_LOW_LONG,
+    MHIT_LEVEL_GROUND_LONG,
+    MHIT_LEVEL_NUM,
+};
+
+class CTaskSimpleFight : public CTaskSimple
 {
 public:
+    static tMeleeComboSet m_aComboData[MCOMBO_NUM - MCOMBO_UNARMED_1];
+private:
+    bool m_bIsFinished;  // 0x08
+    bool m_bIsInControl;  // 0x09
+    bool m_bAnimsReferenced;  // 0x0a
+    AssocGroupId m_nRequiredAnimGroup;  // 0x0c
+    uint16 m_nIdlePeriod;  // 0x10
+    uint16 m_nIdleCounter;  // 0x12
+    int8 m_nContinueStrike;  // 0x14
+    int8 m_nChainCounter;  // 0x15
+    CEntity *m_pTargetEntity;  // 0x18
+    CAnimBlendAssociation *m_pAnim;  // 0x1c
+    CAnimBlendAssociation *m_pIdleAnim;  // 0x20
+public:
+    int8 m_nComboSet;  // 0x24
+    int8 m_nCurrentMove;  // 0x25
+    int8 m_nNextCommand;  // 0x26
+    int8 m_nLastCommand;  // 0x27
+    CTaskSimpleFight(CEntity *, int, uint32);
+    virtual ~CTaskSimpleFight();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    bool ControlFight(CEntity *pTargetEntity, int8 nCommand);
+    float GetRange() const;
+    int8 GetCurrentCombo() const { return m_nComboSet; }
+    float GetAttackRange() const
+    {
+        return m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].fGroupRange;
+    }
+    int8 GetCurrentMove() const { return m_nCurrentMove; }
+    int8 GetCurrentCommand() const { return m_nLastCommand; }
     static void FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+// 0x24 bytes
+class CTaskSimpleFightingControl : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    int16 m_nComboSet;  // 0x0a
+    CEntity *m_pTargetEntity;  // 0x0c
+    float m_fAttackAngle;  // 0x10
+    float m_fAttackRange;  // 0x14
+    float m_fAttackFreq;  // 0x18
+    uint32 m_nNextAttackTime;  // 0x1c
+    uint32 m_nBlockCounter;  // 0x20
+public:
+    CTaskSimpleFightingControl(CEntity *, float, float);
+    virtual ~CTaskSimpleFightingControl();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    void SetAttackOffset(float fAngle, float fRange)
+    {
+        m_fAttackAngle = fAngle;
+        m_fAttackRange = fRange;
+    }
 };
 
 enum eGunCommand
@@ -78,7 +362,9 @@ class CTaskSimpleUseGun : public CTaskSimple
 {
     uint8 _pad08[0x10 - 8];
     int8 m_nLastCommand;  // 0x10
-    uint8 _pad11[0x3c - 0x11];
+    uint8 _pad11[0x30 - 0x11];
+    CWeaponInfo *m_pWeaponInfo; // 0x30
+    uint8 _pad34[0x3c - 0x34];
 public:
     CTaskSimpleUseGun(CEntity *, CVector, int8, int16, bool8);
     virtual ~CTaskSimpleUseGun();
@@ -87,6 +373,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
+    bool ControlGunMove(CVector2D *pMoveVec);
+    CWeaponInfo *GetWeaponInfo() { return m_pWeaponInfo; }
     void ClearAnim(CPed *pPed);
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
@@ -95,19 +383,162 @@ public:
 // 0x38 bytes
 class CTaskComplexKillPedOnFoot : public CTaskComplex
 {
-    uint8 _pad0c[0x10 - 0xc];
+public:
+    // m_nDuckingConditions' bits (the DWARF's anonymous enum, TaskAttack.h:779)
+    enum
+    {
+        NO_DUCKING = 0,
+        DUCK_WHEN_PLAYER_SHOOTING = 1,
+        DUCK_WHEN_I_SHOOT = 2,
+        DUCK_RANDOMLY = 4,
+    };
+    // m_nCompetence's values (the DWARF's anonymous enum, TaskAttack.h:787)
+    enum
+    {
+        COMPETENCE_CRAP,
+        COMPETENCE_AVERAGE,
+        COMPETENCE_GOOD,
+    };
+    static const uint32 ms_iCheckRoomToLeaveCarFreq;
+protected:
+    uint8 m_bShotFiredByPlayerFlag : 1;  // 0x0c
+    uint8 m_bNewTarget : 1;
+    uint8 m_bRoomToDragPedOutOfCar : 1;
+    uint8 m_bTargetKilled : 1;
+    uint8 m_bAimImmediate : 1;
+    uint8 m_bWaitForPlayerToBeSafe : 1;
+    uint8 m_bWaitingForPlayerToBeSafe : 1;
     CPed *m_pTargetPed;  // 0x10
-    uint8 _pad14[0x38 - 0x14];
+    uint32 m_nDuckingConditions;  // 0x14
+    uint32 m_nTimeToDuck;  // 0x18
+    uint32 m_nPercentageDuckChance;  // 0x1c
+    int8 m_nCompetence;  // 0x20
+    uint32 m_nStartTime;  // 0x24
+    int32 m_nDuration;  // 0x28
+    CTaskTimer m_RoomToLeaveCarTimer;  // 0x2c
 public:
     CTaskComplexKillPedOnFoot(CPed *, int32, uint32, uint32, uint32, int32);
-    virtual ~CTaskComplexKillPedOnFoot();
+    virtual ~CTaskComplexKillPedOnFoot();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        CTaskComplexKillPedOnFoot *p = new CTaskComplexKillPedOnFoot(
+            m_pTargetPed, m_nDuration, m_nDuckingConditions, m_nTimeToDuck, m_nPercentageDuckChance, m_nCompetence);
+        p->m_bAimImmediate = m_bAimImmediate;
+        p->m_bWaitForPlayerToBeSafe = m_bWaitForPlayerToBeSafe;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
     CPed *GetTargetPed() { return m_pTargetPed; }
+    void SetShotFiredByPlayerFlag(bool bValue) { m_bShotFiredByPlayerFlag = bValue; }
+    void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
+    void SetWaitForPlayerToBeSafe(const bool b) { m_bWaitForPlayerToBeSafe = b; }
+    void AbortIK(CPed *pPed);
+protected:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x48 bytes
+class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot
+{
+    CVector m_vecLastPositionSeen;
+    int m_iCantSeePedStartTime;
+public:
+    CTaskComplexKillPedOnFootStealth(CPed *);
+    virtual ~CTaskComplexKillPedOnFootStealth();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexKillPedOnFootStealth(m_pTargetPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_STEALTH; }  // vtable 5
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+};
+
+// 0x38 bytes
+class CTaskComplexKillPedOnFootMelee : public CTaskComplex
+{
+    CPed *m_pTargetPed;
+    CVector m_vecTargetPos;
+    float m_fArriveRange;
+    float m_fAttackRange;
+    float m_fAttackAngle;
+    int m_nAttackPointIndex;
+    uint32 m_nLastAttackTime;
+    bool m_bShotFiredByPlayerFlag;
+    bool m_bNewTarget;
+    int32 m_pauseTimer;
+public:
+    CTaskComplexKillPedOnFootMelee(CPed *);
+    virtual ~CTaskComplexKillPedOnFootMelee();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexKillPedOnFootMelee(m_pTargetPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    void CalculateSearchPositionAndRanges(CPed *pPed);
+    void SetShotFiredByPlayerFlag(bool bValue) { m_bShotFiredByPlayerFlag = bValue; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x5c bytes
+class CTaskComplexKillPedOnFootArmed : public CTaskComplex
+{
+    CPed *m_pTargetPed;
+    uint32 m_nShootTimer;
+    uint32 m_nLastAttackTime;
+    uint32 m_nTimeOfLastRoll;
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
+    uint32 m_nDuckTimer;
+    uint32 m_nStrafeTimer;
+    int8 m_nCompetence;
+    uint8 m_StrafeDirection;
+    bool m_bStrafeBack;
+    bool m_bShotFiredByPlayerFlag;
+    bool m_bNewTarget;
+    bool8 m_bAimImmediate;
+    CVector m_vecLosBlockedOurPos;
+    CVector m_vecLosBlockedTargetPos;
+    uint32 m_nLosBlockedTime;
+    uint32 m_nLosClearTime;
+    int32 m_iNeedToMoveInCloserTime;
+public:
+    CTaskComplexKillPedOnFootArmed(CPed *, uint32, uint32, uint32, int32);
+    virtual ~CTaskComplexKillPedOnFootArmed();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
+    void SetShotFiredByPlayerFlag(bool bValue) { m_bShotFiredByPlayerFlag = bValue; }
+};
+
+// 0x18 bytes
+class CTaskComplexKillAllThreats : public CTaskComplex
+{
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
+public:
+    CTaskComplexKillAllThreats(const uint32, const uint32, const uint32);
+    virtual ~CTaskComplexKillAllThreats();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        return new CTaskComplexKillAllThreats(m_nDuckingConditions, m_nTimeToDuck, m_nPercentageDuckChance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_KILL_ALL_THREATS; }  // vtable 5
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+private:
+    CPed *GetNextThreatPed(CPed &ped) const;
 };
 
 // 0x14 bytes
@@ -117,12 +548,77 @@ class CTaskComplexKillPedGroupOnFoot : public CTaskComplex
     CPed *m_pCurrentPed;
 public:
     CTaskComplexKillPedGroupOnFoot(const int, CPed *);
-    virtual ~CTaskComplexKillPedGroupOnFoot();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual ~CTaskComplexKillPedGroupOnFoot();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexKillPedGroupOnFoot(m_iGroupID, m_pCurrentPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_KILL_PED_GROUP_ON_FOOT; }  // vtable 5
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+    CPed *ComputeNearestLivingGroupPed(const CPed &ped, const bool bFlag) const;
+};
+
+// 0x20 bytes
+class CTaskSimpleStealthKill : public CTaskSimple
+{
+    bool m_bAttacker;
+    CPed *m_pOtherPed;
+    AssocGroupId m_nAnimGroup;
+    bool m_bIsFinished;
+    bool m_bAnimAdded;
+    CAnimBlendAssociation *m_pAnim;
+    uint32 m_nWaitForAnimCounter;
+public:
+    CTaskSimpleStealthKill(bool, CPed *, AssocGroupId);
+    virtual ~CTaskSimpleStealthKill();  // vtable 0
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleStealthKill(m_bAttacker, m_pOtherPed, m_nAnimGroup);
+    }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_STEALTH_KILL; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    static void FinishAnimStealthKillCB(CAnimBlendAssociation *pAnim, void *pData);
+    const bool GetIsAttacker() const { return m_bAttacker; }
+    const CPed *GetOtherPed() const;
+    const AssocGroupId GetAnimGroup() const { return m_nAnimGroup; }
+    CAnimBlendAssociation *GetCurrentAnim() const;
+private:
+    void ManageAnim(CPed *pPed);
+};
+
+// 0x10 bytes
+class CTaskComplexKillPedFromBoat : public CTaskComplex
+{
+    CPed *m_pTargetPed;
+public:
+    CTaskComplexKillPedFromBoat(CPed *);
+    virtual ~CTaskComplexKillPedFromBoat();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexKillPedFromBoat(m_pTargetPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_KILL_PED_FROM_BOAT; }  // vtable 5
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+};
+
+class CTaskSimpleSetCharIgnoreWeaponRangeFlag : public CTaskSimple
+{
+    Bool8 m_bIgnoreRange;
+public:
+    CTaskSimpleSetCharIgnoreWeaponRangeFlag(const Bool8 bIgnoreRange)
+        : CTaskSimple(),
+          m_bIgnoreRange(bIgnoreRange)
+    {
+    }
+    virtual ~CTaskSimpleSetCharIgnoreWeaponRangeFlag() {}  // vtable 0
+    virtual CTask *Clone() const { return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(m_bIgnoreRange); }  // vtable 2
+    virtual int GetTaskType() const  // vtable 5
+    {
+        return CTaskTypes::TASK_SIMPLE_SET_CHAR_IGNORE_WEAPON_RANGE_FLAG;
+    }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
 };
 
 // 0x18 bytes
@@ -134,27 +630,129 @@ class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex
 public:
     CTaskComplexSeekCoverUntilTargetDead(const int);
     CTaskComplexSeekCoverUntilTargetDead(CPed *);
-    virtual ~CTaskComplexSeekCoverUntilTargetDead();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual ~CTaskComplexSeekCoverUntilTargetDead();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        if (m_iGroupId >= 0)
+            return new CTaskComplexSeekCoverUntilTargetDead(m_iGroupId);
+        return new CTaskComplexSeekCoverUntilTargetDead(m_pTargetPed);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SEEK_COVER_UNTIL_TARGET_DEAD; }  // vtable 5
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+private:
+    CPed *GetTargetPed() const;
+    CPed *GetCoverPed(CPed *pPed) const;
+    void SetPedCoverPoint(CPed *, CPed *, CVector &) const;
 };
 
 // 0x20 bytes
 class CTaskComplexDestroyCar : public CTaskComplex
 {
-    uint8 _pad0c[0x20 - 0xc];
+    bool m_bNewTarget;
+    CVehicle *m_pTargetVehicle;
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
 public:
     CTaskComplexDestroyCar(CVehicle *, uint32, uint32, uint32);
-    virtual ~CTaskComplexDestroyCar();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual ~CTaskComplexDestroyCar();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        return new CTaskComplexDestroyCar(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
+                                          m_nPercentageDuckChance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_DESTROY_CAR; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    CVehicle *GetTargetVehicle() { return m_pTargetVehicle; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x34 bytes
+class CTaskComplexDestroyCarMelee : public CTaskComplex
+{
+    bool m_bAbortAtLeisure;
+    bool m_bNewTarget;
+    CVehicle *m_pTargetVehicle;
+    CVector m_vecTargetPos;
+    float m_fAttackRange;
+    float m_fAttackAngle;
+    float m_fArriveRange;
+    uint32 m_nLastAttackTime;
+    int32 m_pauseTimer;
+public:
+    CTaskComplexDestroyCarMelee(CVehicle *);
+    virtual ~CTaskComplexDestroyCarMelee();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexDestroyCarMelee(m_pTargetVehicle); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    void CalculateSearchPositionAndRanges(CPed *pPed);
+    CVehicle *GetVehicle() { return m_pTargetVehicle; }
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x64 bytes
+class CTaskComplexDestroyCarArmed : public CTaskComplex
+{
+    bool m_bNewTarget;
+    CVehicle *m_pTargetVehicle;
+    CVector m_vecAttackerPos;
+    CVector m_vecTargetPos;
+    CVector m_vecToTarget;
+    float m_fAttackRange;
+    int32 m_nShootTimer;
+    float m_fArriveRange;
+    uint32 m_nLastAttackTime;
+    float m_fDistanceToTarget;
+    float m_fDistanceToAttackPoint;
+    bool m_bUsingAttackPoint;
+    int m_nAttackPointIndex;
+    uint32 m_nDuckingConditions;
+    uint32 m_nTimeToDuck;
+    uint32 m_nPercentageDuckChance;
+public:
+    CTaskComplexDestroyCarArmed(CVehicle *, uint32, uint32, uint32);
+    virtual ~CTaskComplexDestroyCarArmed();  // vtable 0
+    virtual CTask *Clone() const  // vtable 2
+    {
+        return new CTaskComplexDestroyCarArmed(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
+                                               m_nPercentageDuckChance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    void CalculateSearchPositionAndRanges(CPed *pPed);
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
+};
+
+// 0x10 bytes
+class CTaskComplexRoadRage : public CTaskComplex
+{
+    CPed *m_pTargetPed;
+public:
+    CTaskComplexRoadRage(CPed *);
+    virtual ~CTaskComplexRoadRage();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexRoadRage(m_pTargetPed); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ROAD_RAGE; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    void CalculateSearchPositionAndRanges(CPed *);
+private:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
 };
 
 // 0x44 bytes

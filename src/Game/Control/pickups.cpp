@@ -1,5 +1,13 @@
 #include "pickups.h"
 #include "gamelogic.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/AudioEngine.h"
+#include "../FrontEnd/Radar.h"
+#include "../Core/Stats.h"
+#include "garages.h"
+#include "../Weapons/explosion.h"
+#include "../Core/General.h"
+#include "../Collision/Collision.h"
 #include "../Core/localisation.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -8,6 +16,7 @@
 #include "../Collision/ColLine.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Text/text.h"
@@ -237,4 +246,193 @@ char *CPickup::FindStringForTextIndex(Int32 TextIndex)
         return "PROP_4";
     }
     return "FESZ_CA";
+}
+
+extern UInt16 AmmoForWeapon_OnStreet[47];
+
+eWeaponType CPickups::WeaponForModel(Int32 MI)
+{
+    if (MI == MI_PICKUP_BODYARMOUR)
+        return WEAPONTYPE_ARMOUR;
+    if (MI == MI_PICKUP_HEALTH)
+        return WEAPONTYPE_LAST_WEAPONTYPE;
+    if (MI == MI_PICKUP_ADRENALINE)
+        return WEAPONTYPE_ARMOUR;
+    // the jetpack's model, tested before -1 here, where Android tests it inside
+    if (MI == 370)
+        return WEAPONTYPE_LAST_WEAPONTYPE;
+    if (MI != -1)
+    {
+        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MI);
+        if (pModelInfo->GetModelType() == MI_TYPE_WEAPON)
+            return (eWeaponType)((CWeaponModelInfo *)pModelInfo)->GetWeaponInfo();
+    }
+    return WEAPONTYPE_UNARMED;
+}
+
+void CPickup::ExtractAmmoFromPickup(CPlayerPed *pPlayerPed)
+{
+    eWeaponType weaponType = CPickups::WeaponForModel(pObject->GetModelIndex());
+    int32 slot = CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
+
+    if (Type != PICKUP_IN_SHOP && CWeapon::WeaponGroupSharesAmmo(slot))
+    {
+        if (MonetaryValue)
+        {
+            pPlayerPed->GrantAmmo(weaponType, MonetaryValue);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
+        }
+        else if (!bNoAmmo)
+        {
+            pPlayerPed->GrantAmmo(weaponType, AmmoForWeapon_OnStreet[weaponType]);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
+        }
+        MonetaryValue = 0;
+        bNoAmmo = true;
+    }
+}
+
+void CPickups::PickedUpOyster()
+{
+    // stats 243 OYSTERS_COLLECTED and 244 TOTAL_OYSTERS
+    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
+
+    CStats::IncrementStat(243, 1.0f);
+
+    CWorld::Players[0].Score += 100;
+
+    if (CStats::GetStatValue(243) == CStats::GetStatValue(244))
+    {
+        CGarages::TriggerMessage("OY_ALL", -1, 5000, -1);
+        CWorld::Players[0].Score += 100000;
+    }
+    else
+    {
+        CGarages::TriggerMessage("OY_ONE", CStats::GetStatValue(243), 5000,
+                                 CStats::GetStatValue(244));
+    }
+}
+
+void CPickups::PickedUpHorseShoe()
+{
+    // stats 241 HORSESHOES_COLLECTED, 242 TOTAL_HORSESHOES and 233 LUCK
+    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
+
+    CStats::IncrementStat(241, 1.0f);
+    CStats::IncrementStat(233, 1000.0f / CStats::GetStatValue(242));
+
+    CWorld::Players[0].Score += 100;
+
+    if (CStats::GetStatValue(241) == CStats::GetStatValue(242))
+    {
+        CGarages::TriggerMessage("HO_ALL", -1, 5000, -1);
+        CWorld::Players[0].Score += 100000;
+    }
+    else
+    {
+        CGarages::TriggerMessage("HO_ONE", CStats::GetStatValue(241), 5000,
+                                 CStats::GetStatValue(242));
+    }
+}
+
+void CPickup::Remove()
+{
+    Int32 UniqueIndex, ActualIndex;
+
+    ActualIndex = this - CPickups::aPickUps;
+    UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
+    GetRidOfObjects();
+    Type = PICKUP_NONE;
+    State = PICKUP_STATE_OFF;
+}
+
+void CPickups::RemoveMissionPickUps()
+{
+    for (Int32 C = 0; C < NUMPICKUPS; C++)
+    {
+        if (aPickUps[C].Type == PICKUP_ONCE_FOR_MISSION)
+            aPickUps[C].Remove();
+    }
+}
+
+void CPickups::ReInit()
+{
+    Int32 C;
+
+    NumMessages = 0;
+    for (C = 0; C < NUMPICKUPS; C++)
+    {
+        if (aPickUps[C].Type != PICKUP_NONE)
+            aPickUps[C].Remove();
+    }
+
+    Init();
+}
+
+void CPickup::ProcessGunShot(CVector *pStart, CVector *pEnd)
+{
+    CColLine TempLine(*pStart, *pEnd);
+    CColSphere TempSphere;
+
+    if (pObject)
+    {
+        TempSphere.m_vecCentre = pObject->GetPosition();
+        TempSphere.m_fRadius = 4.0f;
+
+        if (CCollision::TestLineSphere(TempLine, TempSphere))  // no == true here
+        {
+            CExplosion::AddExplosion(NULL, NULL, EXP_TYPE_MINE, pObject->GetPosition(), 0, true, -1.0f, false);
+            Remove();
+        }
+    }
+}
+
+void CPickups::CreateSomeMoney(CVector PickUpCoors, Int32 Amount)
+{
+    Int32 Number, i;
+    bool bOnGround;
+
+    Number = Amount / 20 + 1;
+    Number = MIN(Number, 7);
+    Amount /= Number;  // each pickup's share
+
+    for (i = 0; i < Number; i++)
+    {
+        PickUpCoors.x += CMaths::Sin((CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f)) * 1.5f;
+        PickUpCoors.y += CMaths::Cos((CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f)) * 1.5f;
+        PickUpCoors.z =
+            CWorld::FindGroundZFor3DCoord(PickUpCoors.x, PickUpCoors.y, PickUpCoors.z, &bOnGround, NULL) + 0.5f;
+
+        if (bOnGround)
+        {
+            GenerateNewOne(PickUpCoors, MI_MONEY, PICKUP_MONEY, Amount + (CGeneral::GetRandomNumber() & 3), 0,
+                           false, NULL);
+        }
+    }
+}
+
+void CPed::CreateDeadPedMoney()
+{
+    CVector PickUpCoors;
+
+    if (!CLocalisation::StealFromDeadPed())
+        return;
+
+    if (GetPedType() == PEDTYPE_COP || GetPedType() == PEDTYPE_MEDIC || GetPedType() == PEDTYPE_FIRE)
+        return;
+
+    if (CharCreatedBy == MISSION_CHAR && !m_nPedFlags.bMoneyHasBeenGivenByScript)
+        return;
+
+    if (m_nPedFlags.bInVehicle)
+        return;
+
+    if (m_MoneyCarried >= 10)
+    {
+        PickUpCoors = GetPosition();
+        CPickups::CreateSomeMoney(PickUpCoors, m_MoneyCarried);
+        m_MoneyCarried = 0;
+    }
 }

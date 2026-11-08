@@ -16,14 +16,6 @@
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
-// unconfirmed: none of these names is in the DWARF; the values are the ones the original uses
-enum
-{
-    PEDIK_GUN_POINTED_SUCCESSFULLY = 1,
-    PEDIK_LOOKING = 2,
-    PEDIK_SLOPE_PITCH = 8,
-};
-
 enum
 {
     PED_FRAME_MID = 1,
@@ -232,8 +224,8 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
     yaw = yaw - m_pPed->GetCurrentHeading();
     yaw = CGeneral::LimitRadianAngle(yaw);
 
-    ClearFlag(PEDIK_GUN_POINTED_SUCCESSFULLY);
-    SetFlag(PEDIK_LOOKING);
+    ClearFlag(PEDIK_GUN_REACHED_TARGET);
+    SetFlag(PEDIK_TORSO_USED);
 
     {
         RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->m_pRwObject);
@@ -251,7 +243,7 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
         if (bodyRt == CANT_REACH_TARGET)
             rt = false;
         else if (bodyRt == REACHED_TARGET)
-            SetFlag(PEDIK_GUN_POINTED_SUCCESSFULLY);
+            SetFlag(PEDIK_GUN_REACHED_TARGET);
     }
 
     RpHAnimHierarchy *pHierarchy2 = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->m_pRwObject);

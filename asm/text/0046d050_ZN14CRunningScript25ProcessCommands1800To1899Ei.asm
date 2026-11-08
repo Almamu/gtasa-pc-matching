@@ -11,7 +11,7 @@ extern ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z:near
 extern CEntity__isBreakable?:near
 extern CObject__isDamaged:near
 extern CPedIntelligence__IsRespondingToEvent:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CStuckCarCheck__AddCarToCheck:near
 extern CTaskComplexDie__ctor:near
 extern CTaskComplexUseEffect__ctor:near
@@ -1336,7 +1336,7 @@ mov dword ptr [esp + 044h], ecx
 mov edx, dword ptr [eax + 8]
 mov ecx, esi
 mov dword ptr [esp + 048h], edx
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 push ecx
 mov ecx, dword ptr [esi + 014h]
 fstp dword ptr [esp]

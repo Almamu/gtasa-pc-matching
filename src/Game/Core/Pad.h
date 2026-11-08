@@ -200,8 +200,26 @@ public:
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
     Int16 CarGunJustDown();
+    int16 GetLeftStickX() { return NewState.LeftStickX; }
+    int16 GetLeftStickY() { return NewState.LeftStickY; }
+    int16 GetRightStickX() { return NewState.RightStickX; }
+    int16 GetRightStickY() { return NewState.RightStickY; }
+    int16 GetLeftShoulder1() { return NewState.LeftShoulder1; }
+    int16 GetLeftShoulder2() { return NewState.LeftShoulder2; }
+    int16 GetRightShoulder1() { return NewState.RightShoulder1; }
+    int16 GetRightShoulder2() { return NewState.RightShoulder2; }
+    int32 GetDPadUp() { return NewState.DPadUp; }
+    int32 GetDPadDown() { return NewState.DPadDown; }
+    int32 GetDPadLeft() { return NewState.DPadLeft; }
+    int32 GetDPadRight() { return NewState.DPadRight; }
+    int32 GetStart() { return NewState.Start; }
+    int32 GetSelect() { return NewState.Select; }
     int32 GetButtonSquare() { return NewState.ButtonSquare; }
+    int32 GetButtonTriangle() { return NewState.ButtonTriangle; }
     int32 GetButtonCross() { return NewState.ButtonCross; }
+    int32 GetButtonCircle() { return NewState.ButtonCircle; }
+    int32 GetShockButtonL() { return NewState.ShockButtonL; }
+    int32 GetShockButtonR() { return NewState.ShockButtonR; }
     Int16 GetCarGunFired();
     int16 GetSteeringLeftRight();
     int16 GetSteeringUpDown();
@@ -238,16 +256,25 @@ public:
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
     bool IsDisabled() { return DisablePlayerControls != 0; }
+    // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
+    // calls)
+    UInt32 InputHowLongAgo();
+    void SetInputOccured();
+    // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
+    // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
+    Int16 sub_540dc0(CPed *pPed);
+    Int16 sub_540e20(CPed *pPed);
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
+    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
-    Int16 GetStart() { return NewState.Start; }
     bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
     bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
     bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
@@ -322,6 +349,8 @@ public:
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
     }
+    bool GetUpArrowJustDown() { return NewKeyState.kUP && !OldKeyState.kUP; }
+    bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
     bool DPadLeftDown() { return NewState.DPadLeft != 0; }
@@ -331,3 +360,5 @@ public:
     bool GetEscapeJustDown() { return NewKeyState.kESC && !OldKeyState.kESC; }
     static void FixPadsAfterSave();
 };
+
+extern CPad Pads[];

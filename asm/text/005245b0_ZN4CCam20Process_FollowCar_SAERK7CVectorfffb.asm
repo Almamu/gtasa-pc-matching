@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern TheCamera:byte
 extern _Pi:byte
 extern _Z12CrossProductRK7CVectorS1_:near
@@ -1170,7 +1170,7 @@ fsub dword ptr [eax + 8]
 fadd st(0), st(1)
 fstp dword ptr [esp + 040h]
 fstp st(0)
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[unk_858fe4]
 fsubr dword ptr [esi + 0BCh]
 fsin
@@ -1216,7 +1216,7 @@ lea ebx, [ebp + 010h]
 mov dword ptr [esp + 03Ch], ecx
 mov ecx, edi
 mov dword ptr [esp + 08Ch], edx
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[unk_858fe4]
 mov eax, dword ptr [edi + 0590h]
 test eax, eax
@@ -1257,7 +1257,7 @@ mov edx, dword ptr [ebp]
 mov dword ptr [esp + 03Ch], ecx
 mov ecx, edi
 mov dword ptr [esp + 08Ch], edx
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[unk_858fe4]
 fsubr dword ptr [esi + 0BCh]
 fadd dword ptr ds:[unk_858fe4]

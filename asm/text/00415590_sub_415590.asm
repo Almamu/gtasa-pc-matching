@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox:near
+extern _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox:near
 extern _ZN8CColLineC2ERK7CVectorS2_:near
 public sub_415590
 .text segment byte public use32 'CODE'
@@ -45,7 +45,7 @@ lea edx, [esp + 8]
 push edx
 lea eax, [esp + 028h]
 push eax
-call near ptr _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox
+call near ptr _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox
 add esp, 8
 test al, al
 pop edi

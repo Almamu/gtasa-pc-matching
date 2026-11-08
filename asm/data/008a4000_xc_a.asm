@@ -2692,7 +2692,7 @@ public unk_8a621c
 public unk_8a6230
 public unk_8a6234
 public _ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E
-public fDamage
+public _ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE
 public unk_8a6264
 public pedComponents
 public _ZN13CPedModelInfo15m_pColNodeInfosE
@@ -4892,7 +4892,7 @@ db 06h,00h,00h,00h,07h,00h,00h,00h,08h,00h,00h,00h,09h,00h,00h,00h
 db 0Ah,00h,00h,00h,0Bh,00h,00h,00h
 _ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E:
 db 00h,00h,080h,0BFh
-fDamage:
+_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE:
 db 066h,09Ch,0ADh,045h
 unk_8a6264:
 db 00h,00h,00h,040h

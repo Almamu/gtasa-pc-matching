@@ -7,7 +7,7 @@ extern AIMWEAPON_DRIVE_CLOSE_ENOUGH:byte
 extern AIMWEAPON_RIFLE1_ZOOM:byte
 extern AIMWEAPON_RIFLE2_ZOOM:byte
 extern CCamera__Find3rdPersonQuickAimPitch:near
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CEntity__updateRwMatrix:near
 extern CVector__Add:near
 extern CVector__Magnitude:near
@@ -1529,7 +1529,7 @@ mov eax, dword ptr [esp + 02Ch]
 fst dword ptr [edi + 055Ch]
 push eax
 fstp dword ptr [edi + 0558h]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, edi
 call near ptr CEntity__updateRwMatrix
 loc_5226ba:
@@ -1963,7 +1963,7 @@ push edx
 mov ecx, edi
 fst dword ptr [edi + 0558h]
 fstp dword ptr [edi + 055Ch]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, edi
 call near ptr CEntity__updateRwMatrix
 loc_522c4f:

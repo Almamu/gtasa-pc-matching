@@ -14,6 +14,10 @@ class CPed;
 enum eWeaponState
 {
     WEAPONSTATE_READY,
+    WEAPONSTATE_FIRING,
+    WEAPONSTATE_RELOADING,
+    WEAPONSTATE_OUT_OF_AMMO,
+    WEAPONSTATE_MELEE_MADECONTACT,
 };
 
 // 0x1c bytes, CPed's constructor builds its 13 m_WeaponSlots with that stride
@@ -28,6 +32,15 @@ public:
     bool m_bFirstPersonWeaponModeSelected;  // 0x14
     bool m_bDontPlaceInHand;  // 0x15
     FxSystem_c *m_pWeaponFxSys;  // 0x18
+    CWeapon()
+        : m_bFirstPersonWeaponModeSelected(false),
+          m_bDontPlaceInHand(false),
+          m_pWeaponFxSys(NULL)
+    {
+    }
+    CWeapon(eWeaponType, int32);
+    ~CWeapon() {}
+    void SetFirstPersonWeaponMode(bool bMode) { m_bFirstPersonWeaponModeSelected = bMode; }
     static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
@@ -43,14 +56,24 @@ public:
     static bool CanBeUsedFor2Player(eWeaponType WeaponType);
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
+    void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
+    // the shotgun, SMG and rifle slots: three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
+    static bool WeaponGroupSharesAmmo(Int32 nSlot) { return nSlot == 3 || nSlot == 4 || nSlot == 5; }
     void Update(CPed *pOwnerPed);
+    bool Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
+              CVector *pAltPosn);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();
     static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
                                      ePedPieceTypes PieceType, Int32 dir);
+    bool FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt,
+                        CVector *pTargetPosn, CVector *pAltPosn, bool bCrossHairGun, bool bCreateGunFx);
+    static CEntity *PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,
+                                                    CEntity *pException, bool bPlanesPriority,
+                                                    CEntity *pPreferredExistingTarget);
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);

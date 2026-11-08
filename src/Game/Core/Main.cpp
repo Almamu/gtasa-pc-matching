@@ -17,6 +17,7 @@
 #include "../Renderer/Draw.h"
 #include "../Renderer/color.h"
 #include "../Renderer/pointlights.h"
+#include "../Renderer/sprite2d.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
@@ -100,14 +101,6 @@ class CRopes { public: static void Render(); };
 class CShadows { public: static void RenderStaticShadows(); static void RenderStoredShadows(); static void UpdateStaticShadows(); };
 class CSkidmarks { public: static void Render(); };
 class CSpecialFX { public: static void Render(); static void Render2DFXs(); };
-class CSprite2d
-{
-public:
-    static void DrawRect(const CRect &rect, const CRGBA &colour);
-    static void DrawRect(const CRect &rect, const CRGBA &bl, const CRGBA &br, const CRGBA &tl, const CRGBA &tr);
-    static void InitPerFrame();
-    static void SetRecipNearClip();
-};
 class CTheScripts
 {
 public:
@@ -818,7 +811,7 @@ void Idle(void *param)
     if (param == NULL)
         return;
 
-    if (!FrontEndMenuManager.m_field5c && TheCamera.GetFadeStage() != 2)
+    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != 2)
     {
         RwV2d pos;
         pos.x = RsGlobal.screenWidth * 0.5f;

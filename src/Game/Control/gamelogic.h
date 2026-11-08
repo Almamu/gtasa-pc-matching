@@ -22,6 +22,17 @@ public:
         GAMESTATE_PASSEDMISSION,
     };
 
+    // From the DWARF: an anonymous enum in the original's CGameLogic (gamelogic.h line 88), SkipState's values
+    enum
+    {
+        SK_INACTIVE,
+        SK_READY_TO_GO,
+        SK_FADEOUT,
+        SK_FADEIN,
+        SK_READY_TO_GO_AFTER_MISSION,
+        SK_WAITING_FOR_SCRIPT_TO_FADE_IN,
+    };
+
     static UInt8 ActivePlayers;
     static UInt8 GameState;
     static UInt32 TimeOfLastEvent;
@@ -52,6 +63,9 @@ public:
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
+    static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector Posn, float Orientation);
+    static void UpdateSkip();
+    static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);
     static void SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
                           bool bScriptToFinish);

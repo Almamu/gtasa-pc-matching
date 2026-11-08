@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ScriptParams:byte
-extern _ZN11CTheScripts13DrawDebugCubeEffffff:near
+extern _ZN11CTheScripts15DrawDebugSquareEffff:near
 extern _ZN11CTheScripts22HighlightImportantAreaEjfffff:near
 extern _ZN11CTheScripts7DbgFlagE:byte
 extern _ZN14CRunningScript17CollectParametersEs:near
@@ -278,7 +278,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr [esp + 01Ch]
 fsub dword ptr [esp + 014h]
 fstp dword ptr [esp]
-call near ptr _ZN11CTheScripts13DrawDebugCubeEffffff
+call near ptr _ZN11CTheScripts15DrawDebugSquareEffff
 add esp, 010h
 loc_487cff:
 add esp, 028h

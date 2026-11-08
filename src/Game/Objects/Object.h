@@ -23,6 +23,17 @@ enum
     MISSION_BRAIN_OBJECT
 };
 
+// m_nCollisionDamageEffect values: an anonymous enum in the DWARF (Object.h:42)
+enum
+{
+    D_EFFECT_NONE = 0,
+    D_EFFECT_CHANGE_MODEL = 1,
+    D_EFFECT_SMASH_COMPLETELY = 20,
+    D_EFFECT_CHANGE_THEN_SMASH = 21,
+    D_EFFECT_BREAKABLE = 200,
+    D_EFFECT_BREAKABLE_REMOVE = 202,
+};
+
 // CObjectInfo::m_nCollisionSpecial values: an anonymous enum in the DWARF (Object.h:57)
 enum
 {
@@ -136,6 +147,8 @@ public:
     void GetLightingFromCollisionBelow();
     bool8 TryToExplode();
     void Explode();
+    void ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
+                      eWeaponType WeaponUsed);
     bool8 IsObjectDamaged()
     {
         if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)

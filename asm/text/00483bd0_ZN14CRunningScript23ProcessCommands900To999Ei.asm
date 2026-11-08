@@ -9,7 +9,7 @@ extern AudioEngine:byte
 extern CAudio__isWavEnded:near
 extern CAudio__isWavLoaded:near
 extern CAudio__playWav:near
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CGarages__FindIndexByName:near
 extern CGarages__IsGarageClosed:near
 extern CGarages__IsGarageOpen:near
@@ -1002,7 +1002,7 @@ loc_48454f:
 mov edx, dword ptr [esp + 018h]
 push edx
 mov ecx, esi
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 xor al, al
 db 0E9h,039h,011h,00h,00h ; jmp 0x48569b
 @@opcode_03A1:
@@ -1795,7 +1795,7 @@ fmul dword ptr ds:[unk_8595ec]
 push ecx
 mov ecx, esi
 fstp dword ptr [esp]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 lea ecx, [esp + 050h]
 push esi
 push ecx

@@ -59,7 +59,7 @@ extern _ZN17CVehicleModelInfo21SetCustomCarPlateTextEPc:near
 extern _ZN20CTaskComplexSequence7AddTaskEP5CTask:near
 extern _ZN22CPedScriptedTaskRecord9GetStatusEPK4CPedi:near
 extern _ZN24CTaskComplexShuffleSeatsC2EP8CVehicle:near
-extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
+extern _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector:near
 extern _ZN29CDecisionMakerTypesFileLoader19UnloadDecisionMakerEi:near
 extern _ZN4Fx_c16CreateMatFromVecEP11RwMatrixTagP7CVectorS3_:near
 extern _ZN5CTasknwEj:near
@@ -1017,7 +1017,7 @@ lea ecx, [esp + 024h]
 push ecx
 push 0
 mov ecx, eax
-call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
+call near ptr _ZN23CTaskSimpleThrowControlC2EP7CEntityPK7CVector
 jmp short loc_494984
 loc_494982:
 xor eax, eax

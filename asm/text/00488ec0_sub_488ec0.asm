@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CTheScripts__IsVehicleStopped:near
 extern ScriptParams:byte
-extern _ZN11CTheScripts13DrawDebugCubeEffffff:near
+extern _ZN11CTheScripts15DrawDebugSquareEffff:near
 extern _ZN11CTheScripts22HighlightImportantAreaEjfffff:near
 extern _ZN11CTheScripts7DbgFlagE:byte
 extern _ZN14CRunningScript17CollectParametersEs:near
@@ -261,7 +261,7 @@ push eax
 push ebx
 push ebp
 push edi
-call near ptr _ZN11CTheScripts13DrawDebugCubeEffffff
+call near ptr _ZN11CTheScripts15DrawDebugSquareEffff
 add esp, 010h
 loc_48913a:
 pop edi
