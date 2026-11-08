@@ -119,3 +119,30 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 };
+
+class CTaskComplexInAirAndLand : public CTaskComplex
+{
+    uint8 m_bIsJumping;
+    uint8 m_bIsFallingToDeath;
+    uint8 m_bDisableClimb;
+public:
+    CTaskComplexInAirAndLand(bool, bool);
+    virtual ~CTaskComplexInAirAndLand();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexStuckInAir : public CTaskComplex
+{
+public:
+    CTaskComplexStuckInAir();
+    virtual ~CTaskComplexStuckInAir();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};

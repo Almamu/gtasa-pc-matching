@@ -48,12 +48,16 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4bc4b0,src/Game/EventHandler/EventHandler.cpp,?RecordCurrentEvent@CEventHandlerHistory@@QAEXPAVCPed@@ABVCEvent@@@Z,matching,160,90,,,,
 4bc550,src/Game/EventHandler/EventHandler.cpp,?ClearAllEvents@CEventHandlerHistory@@QAEXXZ,matching,48,90,,,,
 4bc580,src/Game/EventHandler/EventHandler.cpp,?TakesPriorityOverCurrentEvent@CEventHandlerHistory@@QAE_NABVCEvent@@@Z,matching,128,90,,,,
+4bc600,src/Game/EventHandler/EventHandler.cpp,?SetEventResponseTask@CEventHandler@@ABEXABVCEvent@@@Z,matching,272,90,,,,
+4c1910,src/Game/EventHandler/EventHandler.cpp,?ComputePedToChaseResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83b7c0,32,cc,83b7c0
 4c3430,src/Game/EventHandler/EventHandler.cpp,?ComputeGotKnockedOverByCarResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,448,90,83bb60,80,cc,83bb60
 4c35f0,src/Game/EventHandler/EventHandler.cpp,?ComputeSeenPanickedPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,336,90,83bbb0,48,cc,83bbb0
 4c3740,src/Game/EventHandler/EventHandler.cpp,?Flush@CEventHandlerHistory@@QAEXXZ,matching,80,90,,,,
 4c3790,src/Game/EventHandler/EventHandler.cpp,?Flush@CEventHandler@@QAEXXZ,matching,144,90,,,,
 4c3820,src/Game/EventHandler/EventHandler.cpp,?FlushImmediately@CEventHandler@@QAEXXZ,matching,80,90,,,,
+4c3870,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@@Z,matching,1472,90,83bbe0,32,90,83bbe0
 4c3e30,src/Game/EventHandler/EventHandler.cpp,??1CEventHandlerHistory@@QAE@XZ,matching,80,90,,,,
 4c3e80,src/Game/EventHandler/EventHandler.cpp,??0CEventHandler@@QAE@PAVCPed@@@Z,matching,64,90,,,,
 4c3ec0,src/Game/EventHandler/EventHandler.cpp,??1CEventHandler@@QAE@XZ,matching,80,90,,,,
+4c3f10,src/Game/EventHandler/EventHandler.cpp,?HandleEvents@CEventHandler@@QAEXXZ,matching,784,90,,,,
 4c4220,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@SAPAVCTask@@ABVCPed@@ABVCEvent@@@Z,nonmatching,208,90,83bc00,32,cc,83bc00

@@ -224,6 +224,16 @@ public:
     bool IsThreatenedBy(const CPed &otherPed) const;
     bool IsPedGoingForCarDoor();
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
+    void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
+    void RemoveEvent(CEvent *pEvent) { m_eventGroup.Remove(pEvent); }
+    void TickEvents() { m_eventGroup.TickEvents(); }
+    void RemoveInvalidEvents(bool bEverythingButScriptEvents)
+    {
+        m_eventGroup.RemoveInvalidEvents(bEverythingButScriptEvents);
+    }
+    void ReorganiseEvents() { m_eventGroup.Reorganise(); }
+    CEvent *GetHighestPriorityEvent() const { return m_eventGroup.GetHighestPriorityEvent(); }
+    void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
     void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {
