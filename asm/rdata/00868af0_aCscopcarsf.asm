@@ -134,7 +134,7 @@ extern CEventSeenCop__getPriority:near
 extern CEventSeenCop__m14:near
 extern CEventSeenCop__m40:near
 extern CEventSeenCop__scalar_dtor:near
-extern CEventVehicleDamageWeapon__getId:near
+extern _ZNK25CEventVehicleDamageWeapon12GetEventTypeEv:near
 extern CEventVehicleDamageWeapon__m40:near
 extern CEventVehicleDamageWeapon__scalar_dtor:near
 extern CEventVehicleDamage__getPriority:near
@@ -7340,7 +7340,7 @@ unk_86d638:
 db 0CDh,0CCh,04Ch,03Dh,00h,00h,00h,00h
 __vt__CEventVehicleDamageWeapon:
 dd offset CEventVehicleDamageWeapon__scalar_dtor
-dd offset CEventVehicleDamageWeapon__getId
+dd offset _ZNK25CEventVehicleDamageWeapon12GetEventTypeEv
 dd offset CEventVehicleDamage__getPriority
 dd offset CEventVehicleDamage__mC
 dd offset _ZNK22CEventEditableResponse5CloneEv
