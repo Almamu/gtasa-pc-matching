@@ -1,0 +1,584 @@
+#include "TaskPlayer.h"
+#include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
+#include "../Core/Camera.h"
+#include "../Core/General.h"
+#include "../Core/Pad.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Event/EventTypes.h"
+#include "../Event/Events.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Maths/matrix.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Renderer/Streaming.h"
+#include "../Peds/PlayerPed.h"
+#include "TaskAttack.h"
+#include "TaskJumpFall.h"
+#include "TaskSecondary.h"
+#include "../Control/gamelogic.h"
+#include "../Maths/Maths.h"
+#include "../Peds/PedGroup.h"
+#include "../Weapons/WeaponEffects.h"
+#include "../Weapons/WeaponInfo.h"
+
+CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
+    : CTaskSimple(),
+      m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),
+      m_fControlSprint(0.0f)
+{
+    m_nLastFrameProcessed = CTimer::m_FrameCounter;
+    m_nFightIdleMoveCount = 0;
+    m_lastLookAtEntity = NULL;
+}
+
+CTaskSimplePlayerOnFoot::~CTaskSimplePlayerOnFoot()
+{
+}
+
+bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    bool bReturn = false;
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        bReturn = true;
+    }
+    else if (iPriority == ABORT_PRIORITY_URGENT)
+    {
+        if (pPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+        {
+            if (pEvent && pEvent->GetEventPriority() < E_PRIORITY_IN_AIR)
+                bReturn = false;
+            else if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
+            {
+                if (pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->GetTaskType() ==
+                        CTaskTypes::TASK_SIMPLE_THROW ||
+                    ((CEventDamage *)pEvent)->GetFallDown())
+                    pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(pPed, ABORT_PRIORITY_URGENT,
+                                                                                        pEvent);
+                bReturn = true;
+            }
+            else if (pPed->GetPedIntelligence()->GetTaskSecondaryAttack())
+                bReturn = pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(
+                    pPed, ABORT_PRIORITY_URGENT, pEvent);
+            else
+                bReturn = true;
+        }
+        else
+            bReturn = true;
+    }
+
+    if (bReturn == true)
+    {
+        if (pPed->GetWeaponLockOnTarget() || pPed->GetPlayerData()->m_bFreeAiming ||
+            TheCamera.Using1stPersonWeaponMode())
+        {
+            if (pEvent && (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE ||
+                           pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER))
+            {
+                CEventDamage *pDamageEvent = (CEventDamage *)pEvent;
+                if (pEvent->GetEventType() != CEventTypes::EVENT_DAMAGE ||
+                    (pDamageEvent->HasKilledPed() && pDamageEvent->m_bWitnessedFirstHand) ||
+                    (!pPed->m_pAttachToEntity &&
+                     (pDamageEvent->GetFallDown() || (pDamageEvent->GetWeaponUsed() > WEAPONTYPE_LAST_WEAPONTYPE &&
+                                                      pDamageEvent->GetWeaponUsed() != WEAPONTYPE_UZI_DRIVEBY))))
+                {
+                    TheCamera.ClearPlayerWeaponMode();
+                    CWeaponEffects::ClearCrossHair(pPed->GetPedType());
+                    pPed->SetWeaponLockOnTarget(NULL);
+                }
+            }
+        }
+    }
+    return bReturn;
+}
+
+CTaskSimpleSwim::CTaskSimpleSwim(const CVector *pTargetPos, CPed *pTargetPed)
+    : CTaskSimple(),
+      m_bAddedIdleAnim(false),
+      m_bAnimsReferenced(false),
+      m_fControlSpeed(-1.0f),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_pTargetPed(pTargetPed),
+      m_fDiveAngle(0.0f),
+      m_fRollAngle(0.0f),
+      m_fPitchTorso(0.0f),
+      m_fRollTorso(0.0f),
+      m_fDiveSurfaceSpeed(0.0f),
+      m_pClimbEnt(NULL),
+      m_fStopTimer(0.0f),
+      m_nSwimTimer(0)
+{
+    m_nSwimState = SWIM_IDLE;
+    m_nSwimAnim = ANIM_STD_NUM;
+    if (pTargetPos)
+        m_vecTargetPos = *pTargetPos;
+    if (m_pTargetPed)
+        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+    m_pFxSys = NULL;
+    m_playedDiveSplash = false;
+    fDistanceOffset = 0.0f;
+}
+
+CTaskSimpleSwim::~CTaskSimpleSwim()
+{
+    if (m_bAnimsReferenced)
+    {
+        CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(ANIM_SWIM_PED)->GetAnimBlock();
+        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+    }
+    if (m_pClimbEnt)
+        m_pClimbEnt->CleanUpOldReference(&m_pClimbEnt);
+    if (m_pTargetPed)
+        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+}
+
+void CTaskSimpleSwim::ApplyRollAndPitch(CPed *pPed)
+{
+    LimbOrientation torso;
+    torso.yaw = m_fRollTorso;
+    torso.pitch = m_fPitchTorso;
+    pPed->m_ik.RotateTorso(pPed->m_aPedFrames[PED_TORSO], torso, false);
+
+    CMatrix bodyMat(pPed->GetRwMatrix(), false);
+    CMatrix rotMat;
+    rotMat.SetTranslate(0.0f, 0.0f, 0.0f);
+    rotMat.RotateY(m_fRollAngle);
+    rotMat.RotateX(m_fDiveAngle);
+    bodyMat *= rotMat;
+    bodyMat.UpdateRW();
+    pPed->UpdateRwFrame();
+}
+
+void CTaskSimpleSwim::CreateFxSystem(CPed *pPed, RwMatrix *pMat)
+{
+    CVector offset(0.0f, 0.0f, 0.0f);
+    m_pFxSys = g_fxMan.CreateFxSystem("water_ripples", &offset, pMat, false);
+    if (m_pFxSys)
+    {
+        m_pFxSys->CopyParentMatrix();
+        m_pFxSys->Play();
+    }
+}
+
+void CTaskSimpleSwim::DestroyFxSystem()
+{
+    if (m_pFxSys)
+    {
+        m_pFxSys->Kill();
+        m_pFxSys = NULL;
+    }
+}
+
+bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        // Android calls SetMoveState, which is out of line on PC (CPed::SetMoveState): this stores it directly
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        if (m_nSwimAnim != ANIM_STD_NUM)
+        {
+            CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+            if (pAnim)
+                pAnim->SetBlendDelta(-1000.0f);
+        }
+        pPed->RestoreHeadingRate();
+    }
+    else if (pEvent)
+    {
+        // Android has `> E_PRIORITY_KNOCK_OFF_BIKE`, which cl compiles to `cmp 0x46; jg`: PC's `cmp 0x47; jge` is this
+        if (pEvent->GetEventPriority() >= E_PRIORITY_SCRIPT_COMMAND_SP ||
+            (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage *)pEvent)->HasKilledPed() &&
+             ((CEventDamage *)pEvent)->m_bWitnessedFirstHand))
+        {
+            DestroyFxSystem();
+            return true;
+        }
+        return false;
+    }
+    else
+        return false;
+    DestroyFxSystem();
+    return true;
+}
+
+#ifdef NONMATCHING
+// cl inlines CGeneral::GetRandomNumberInRange(0, 4) (weighted 49 against inlT 74, the same with the loop written as a
+// while or a goto, or the condition split into nested ifs), where the original calls its copy at 407180 (random). With
+// the call kept out of line everything else matches.
+void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
+{
+    CAnimBlendAssociation *pAnim;
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+
+    if (CWorld::Players[0].pPed && CWorld::Players[1].pPed)
+        return;
+
+    if (TheCamera.m_WideScreenOn || pPlayerPed->m_nPedFlags.bIsDucking || pPlayerPed->m_nPedFlags.bUsingMobilePhone ||
+        pPlayerPed->GetPedIntelligence()->GetTaskHold(false) || pPad->IsDisabled() ||
+        pPlayerPed->GetMoveState() > PEDMOVE_STILL ||
+        (pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_PED && pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_FAT_PED &&
+         pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
+        pPad->SetInputOccured();
+
+    int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};
+    static int32 timeLastIdlePlayed = 0;
+    static int32 lastIdlePlayed = -1;
+    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[m_nPlayerIdlesAnimBlock];
+    bool bFoundAnim;
+    int32 howLongAgo = pPad->InputHowLongAgo();
+
+    if (howLongAgo > 10000)
+    {
+        CStreaming::RequestAnimations(m_nPlayerIdlesAnimBlock, STRFLAG_DONTDELETE);
+        if (pAnimBlock->m_loaded)
+        {
+            bFoundAnim = false;
+            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
+                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            {
+                CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
+                int32 index = pHier - CAnimManager::ms_aAnimations;
+                if (index >= pAnimBlock->m_animIndex && index < pAnimBlock->m_animIndex + pAnimBlock->m_numAnims)
+                {
+                    bFoundAnim = true;
+                    break;
+                }
+            }
+            if (!bFoundAnim)
+            {
+                if (!pPlayerPed->m_nPedFlags.bIsLooking && !pPlayerPed->m_nPedFlags.bIsRestoringLook &&
+                    howLongAgo - timeLastIdlePlayed > 20000)
+                {
+                int32 anim;
+                do
+                {
+                    anim = CGeneral::GetRandomNumberInRange(0, 4);
+                } while (lastIdlePlayed == anim);
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
+                                                     (AssocGroupId)aIdleAnims[anim][1],
+                                                     (AnimationId)aIdleAnims[anim][0], 8.0f);
+                pAnim->SetFlag(ASSOC_IDLE);
+                timeLastIdlePlayed = howLongAgo;
+                lastIdlePlayed = anim;
+                // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
+                if (CStats::GetStatValue(303) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
+                    pPlayerPed->Say(336, 0, 0.2f, 0, 0, 0);
+                }
+            }
+        }
+    }
+    else
+    {
+        if (pAnimBlock->m_loaded)
+        {
+            CStreaming::SetAnimationsAreDeletable(m_nPlayerIdlesAnimBlock);
+            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
+                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            {
+                if (pAnim->IsFlagSet(ASSOC_IDLE))
+                    pAnim->SetBlendDelta(-8.0f);
+            }
+        }
+        timeLastIdlePlayed = 0;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Two differences: the original reads bFirstPerson with a shift (`shr ecx, 2; test cl, 1`, as through a bool), where
+// cl tests the bit (`test byte ptr [eax + 0x18], 4`); and it keeps the stick in the FPU, sharing one fxch and the two
+// multiplies by 1/128 between the three ways the stick is read, where cl stores a CVector2D in each. The rest is the
+// same.
+void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
+{
+    CTaskSimpleUseGun *pGunTask = pPlayerPed->GetPedIntelligence()->GetTaskUseGun();
+    if (pGunTask == NULL)
+        return;
+    if (pPlayerPed->m_pAttachToEntity)
+        return;
+
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    CVector2D vec2dStickVector(0.0f, 0.0f);
+    if (pGunTask->GetWeaponInfo()->bFirstPerson && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    {
+        // Android leaves the stick at 0 here
+        if (TheCamera.Using1stPersonWeaponMode())
+            vec2dStickVector = CVector2D(pPad->sub_540dc0(pPlayerPed), pPad->sub_540e20(pPlayerPed));
+    }
+    else
+        vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
+    vec2dStickVector /= 128.0f;
+
+    if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    {
+        float moveBlendRatio = vec2dStickVector.Magnitude();
+        if (moveBlendRatio > 0.0f)
+        {
+            float fStickAngle =
+                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
+                TheCamera.Orientation;
+            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            if (pPlayerPed->GetWeaponLockOnTarget())
+            {
+                if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
+                    moveBlendRatio = 0.0f;
+                vec2dStickVector.x =
+                    moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
+                vec2dStickVector.y =
+                    -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
+            }
+            else
+            {
+                pPlayerPed->m_fDesiredHeading = fStickAngle;
+                if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
+                    moveBlendRatio = 0.0f;
+                vec2dStickVector.x = 0.0f;
+                vec2dStickVector.y = -moveBlendRatio;
+            }
+        }
+        if (pPlayerPed->GetWeaponLockOnTarget())
+        {
+            CVector vecToTarget = pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition();
+            pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-vecToTarget.x, vecToTarget.y);
+        }
+    }
+
+    float fTempMag = vec2dStickVector.Magnitude();
+    if (fTempMag > 1.0f)
+        vec2dStickVector /= fTempMag;
+    pGunTask->ControlGunMove(&vec2dStickVector);
+
+    if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
+        pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
+}
+#endif
+
+bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
+{
+    CPlayerPed *pPlayerPed = (CPlayerPed *)pPed;
+    if (pPlayerPed->GetPadFromPlayer())
+    {
+        bool bWasMoving = pPlayerPed->GetMoveState() >= PEDMOVE_WALK;
+        if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW &&
+            pPlayerPed->GetPedIntelligence()->GetTaskFighting() &&
+            pPlayerPed->GetPedIntelligence()->GetTaskFighting()->GetCurrentMove() == MATTACK_MOVING)
+            bWasMoving = true;
+
+        pPlayerPed->SetMoveState(PEDMOVE_STILL);
+
+        if (pPlayerPed->m_nPedFlags.bIsDucking)
+            PlayerControlDucked(pPlayerPed);
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskFighting() && !bWasMoving)
+            PlayerControlFighter(pPlayerPed);
+        else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
+                 pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() &&
+                 !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+            PlayerControlZeldaWeapon(pPlayerPed);
+        else
+            PlayerControlZelda(pPlayerPed, false);
+
+        ProcessPlayerWeapon(pPlayerPed);
+    }
+    m_nLastFrameProcessed = CTimer::m_FrameCounter;
+    return false;
+}
+
+// .rdata, by this file's vtables: Android's are TweakFloats
+static const float SWIM_AI_TARGET_RANGE = 1.0f;
+static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
+// Android's is a local of ProcessControlAI
+static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
+
+void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
+{
+    m_nSwimState = SWIM_IDLE;
+    if (m_pTargetPed)
+    {
+        CVector vecDirn = m_pTargetPed->GetPosition() - pPed->GetPosition();
+        vecDirn.Normalise();
+        if (fDistanceOffset == 0.0f)
+            fDistanceOffset = (CGeneral::GetRandomNumber() & 3) * 0.5f + 1.5f;
+        m_vecTargetPos = m_pTargetPed->GetPosition() - fDistanceOffset * vecDirn;
+    }
+
+    bool bFollowingPlayer = false;
+    if (m_vecTargetPos.x != 0.0f || m_vecTargetPos.y != 0.0f || m_vecTargetPos.z != 0.0f)
+    {
+        pPed->m_fDesiredHeading =
+            CMaths::ATan2(-(m_vecTargetPos - pPed->GetPosition()).x, (m_vecTargetPos - pPed->GetPosition()).y);
+        float fTargetRange = SWIM_AI_TARGET_RANGE;
+        if (pPed->IsPlayer())
+            fTargetRange = SWIM_PLAYER_TARGET_RANGE;
+        if ((m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > fTargetRange)
+        {
+            m_nSwimState = SWIM_BREAST;
+            if (m_pTargetPed && CPedGroups::GetPedsGroup(pPed) &&
+                CPedGroups::GetPedsGroup(pPed)->GetGroupMembership()->GetLeader() == m_pTargetPed)
+            {
+                bFollowingPlayer = true;
+                if (m_pTargetPed->GetPedIntelligence()->GetTaskSwim() &&
+                    m_pTargetPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState == SWIM_CRAWL &&
+                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 5.0f)
+                    m_nSwimState = SWIM_CRAWL;
+            }
+            else if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 2.0f)
+                m_nSwimState = SWIM_CRAWL;
+        }
+    }
+
+    if (m_pTargetPed && m_pTargetPed->GetIsStanding() && !m_pTargetPed->m_nPhysicalFlags.bIsInWater)
+    {
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
+            m_nSwimState = SWIM_JUMP;
+    }
+    else if (pPed->m_nPedFlags.bCanClimbOntoBoat && !m_pTargetPed->m_nPhysicalFlags.bIsInWater &&
+             (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < 1.0f)
+    {
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
+            m_nSwimState = SWIM_JUMP;
+    }
+
+    m_fRollTorso = 0.0f;
+    m_fPitchTorso = 0.0f;
+    if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
+        pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
+}
+
+#ifdef NONMATCHING
+// The original keeps 0 in ebp from the top (`xor ebp, ebp; cmp eax, ebp` for m_pClimbEnt, and `push ebp` for the
+// damage event's NULLs and falses), where cl uses immediates; the rest is the same code. Android returns from each
+// branch: the original shares the inlined DestroyFxSystem and its `mov al, bl` between the first two, as here.
+bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
+{
+    if (m_pClimbEnt)
+    {
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+    }
+    else if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
+    {
+        CAnimBlendAssociation *pAnim = NULL;
+        if (m_nSwimAnim != ANIM_STD_NUM)
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        AnimationId nAddAnimId = ANIM_STD_IDLE;
+        if (pAnim)
+        {
+            if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
+                pAnim->SetFlag(ASSOC_FADEOUTWHENDONE);
+            else
+                pAnim->SetBlendDelta(-4.0f);
+
+            if (m_nSwimAnim == ANIM_SWIM_BREAST)
+            {
+                pPed->m_eMoveStateAnim = PEDMOVE_WALK;
+                pPed->m_eMoveState = PEDMOVE_WALK;
+                nAddAnimId = ANIM_STD_WALK;
+            }
+            else if (m_nSwimAnim == ANIM_SWIM_CRAWL)
+            {
+                pPed->m_eMoveStateAnim = PEDMOVE_RUN;
+                pPed->m_eMoveState = PEDMOVE_RUN;
+                nAddAnimId = ANIM_STD_RUN;
+            }
+        }
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
+        pPed->RestoreHeadingRate();
+    }
+    else
+    {
+    pPed->m_nPedFlags.bIsInTheAir = false;
+
+    if (pPed->IsPlayer())
+    {
+        if (m_nSwimTimer > 0 && m_nSwimState != SWIM_UNDERWATER)
+        {
+            ProcessControlAI(pPed);
+            if (m_nSwimTimer > CTimer::GetTimeElapsedInMilliseconds())
+                m_nSwimTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            else
+                m_nSwimTimer = 0;
+            pPed->GetPlayerData()->m_moveBlendRatio = (m_vecTargetPos - pPed->GetPosition()).Magnitude2D();
+            if (pPed->GetPlayerData()->m_moveBlendRatio < 0.5f)
+            {
+                pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                             4.0f);
+                pPed->RestoreHeadingRate();
+                DestroyFxSystem();
+                return true;
+            }
+            if (pPed->GetPlayerData()->m_moveBlendRatio > 1.0)
+                pPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
+        }
+        else
+        {
+            ProcessControlInput((CPlayerPed *)pPed);
+            m_nSwimTimer = 0;
+        }
+
+        bool bUnderWater = false;
+        float fUseBreathRate = 1.0f;
+        if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            bUnderWater = true;
+            CAnimBlendAssociation *pAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_UWATER);
+            if (pAnim)
+                fUseBreathRate = 1.0f + pAnim->GetSpeed() * pAnim->GetBlendAmount();
+        }
+        ((CPlayerPed *)pPed)->HandlePlayerBreath(bUnderWater, fUseBreathRate);
+
+        // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
+        if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
+            pPed->GetPlayerData()->m_fBreath < CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f)
+            pPed->Say(356, 0, 1.0f, 0, 0, 0);
+
+        pPed->SetMoveState(PEDMOVE_NONE);
+    }
+    else
+    {
+        ProcessControlAI(pPed);
+        if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            CPedDamageResponseCalculator damageResponseCalculator(NULL, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING,
+                                                                  PED_SPHERE_CHEST, false);
+            CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, 0, false,
+                               pPed->m_nPedFlags.bInVehicle);
+            if (event.AffectsPed(pPed))
+                damageResponseCalculator.ComputeDamageResponse(pPed, event.GetDamageResponseData(), true);
+            else
+                event.GetDamageResponseData().SetDamageCalculated();
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+
+    ProcessSwimAnims(pPed);
+    ProcessSwimmingResistance(pPed);
+    ProcessEffects(pPed);
+    return false;
+    }
+    DestroyFxSystem();
+    return true;
+}
+#endif
