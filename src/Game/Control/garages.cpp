@@ -53,6 +53,11 @@ extern "C" char gGxtString[550];
 
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);
 
+static void SetBodyDirtLevel(CVehicle *vehicle, float level)
+{
+    *reinterpret_cast<float *>(reinterpret_cast<uint8 *>(vehicle) + 0x4B0) = level;
+}
+
 class CReplay
 {
 public:
@@ -1951,7 +1956,7 @@ void CGarage::Update(Int32 MyIndex)
                         {
                             SetState(GSTATE_CLOSING);
                             CPad::GetPad(0)->DisableControlsGarages();
-                            FindPlayerVehicle(-1, false)->nBodyDirtLevel = 0.0f;
+                            SetBodyDirtLevel(FindPlayerVehicle(-1, false), 0.0f);
                         }
                         else
                         {
@@ -2120,7 +2125,7 @@ void CGarage::Update(Int32 MyIndex)
                                 }
                             }
 
-                            pPlayerVehicle->nBodyDirtLevel = 0.0f;
+                            SetBodyDirtLevel(pPlayerVehicle, 0.0f);
 
                             pPlayerVehicle->m_nVehicleFlags.bDisableParticles = false;
                         }
