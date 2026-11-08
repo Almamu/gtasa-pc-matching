@@ -425,13 +425,11 @@ void CObject::SetObjectTargettable(Bool8 bTargettable)
     m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
 }
 
-#ifdef NONMATCHING
-// the original ends in shr eax, 9; and al, 1, and this has and eax, 1. bool, char and Bool8 all give and eax, 1
+// != 0: returning the bit as it is gives and eax, 1 where the original has and al, 1
 Bool8 CObject::CanBeTargetted()
 {
-    return m_nObjectFlags.bCanBeTargettedByPlayer;
+    return m_nObjectFlags.bCanBeTargettedByPlayer != 0;
 }
-#endif
 
 void CObject::RefModelInfo(int32 nModelIdx)
 {
