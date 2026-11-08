@@ -1099,16 +1099,11 @@ public MI_OBJECTFORMAGNOCRANE5
 public MI_OBJECTFORBUILDINGSITECRANE1
 public _miMagnocrane5SFS
 public _miKmbDeadarm
-public MI_HARVESTERBODYPART1
 public _miKmbDeadleg
-public MI_HARVESTERBODYPART2
 public _miKmbDeadhead
-public MI_HARVESTERBODYPART3
 public _miKmbDeadtorso
-public MI_HARVESTERBODYPART4
 public MI_GRASSHOUSE
 public _miGrassplant
-public MI_GRASSPLANT
 public MI_CRANE_HARNESS
 public MI_CRANE_MAGNET
 public MI_QUARY_ROCK1
@@ -3274,21 +3269,16 @@ db 0FFh,0FFh,00h,00h
 _miMagnocrane5SFS:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadarm:
-MI_HARVESTERBODYPART1:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadleg:
-MI_HARVESTERBODYPART2:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadhead:
-MI_HARVESTERBODYPART3:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadtorso:
-MI_HARVESTERBODYPART4:
 db 0FFh,0FFh,00h,00h
 MI_GRASSHOUSE:
 db 0FFh,0FFh,00h,00h
 _miGrassplant:
-MI_GRASSPLANT:
 db 0FFh,0FFh,00h,00h
 MI_CRANE_HARNESS:
 db 0FFh,0FFh,00h,00h
