@@ -333,7 +333,9 @@ public:
     uint8 _pad23[0x2b - 0x23];  // 0x23: not declared yet
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
-    uint8 _pad2d[0x31 - 0x2d];  // 0x2d: not declared yet
+    uint8 _pad2d[0x2f - 0x2d];  // 0x2d: not declared yet
+    bool m_bObbeCinematicCarCamOn;  // 0x2f
+    uint8 _pad30[0x31 - 0x30];  // 0x30: not declared yet
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
     bool m_bUseNearClipScript;  // 0x31
     bool m_bStartInterScript;  // 0x32

@@ -95,6 +95,14 @@ public:
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);
+    static CEntity *FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange,
+                                                           CVector vecSource, float *pTargetScreenX,
+                                                           float *pTargetScreenY);
+    bool FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn);
+    bool FireM16_1stPerson(CPed *pEntity);
+    static void DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget);
+    static void DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector *pShotOrigin, CVector *pShotTarget,
+                                    bool bDoVehicles);
 };
 
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage);

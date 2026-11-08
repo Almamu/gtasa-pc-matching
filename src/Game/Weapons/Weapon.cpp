@@ -17,6 +17,7 @@
 #include "../Renderer/specialfx.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Control/cheat.h"
+#include "../Control/darkel.h"
 #include "../Core/General.h"
 #include "../Core/Stats.h"
 #include "../Core/SurfaceTable.h"
@@ -26,6 +27,7 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Shadows.h"
+#include "../skeleton/skeleton.h"
 #include "../Core/Camera.h"
 #include "../Core/Pools.h"
 #include "../Core/Pad.h"
@@ -35,7 +37,10 @@
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../Peds/copped.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PlayerPed.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
@@ -625,4 +630,274 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CWorld::ResetLineTestOptions();
 
     DoBulletImpact(pShotOwner, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
+}
+
+CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange, CVector vecSource,
+                                                         float *pTargetScreenX, float *pTargetScreenY)
+{
+    CVector ScreenCoords;
+    CEntity *pResult = NULL;
+    float TestDist = RsGlobal.screenWidth / 15.0f, ScaleX, ScaleY, Distance;
+
+    ScreenX = (ScreenX + 1.0f) * RsGlobal.screenWidth * 0.5f;
+    ScreenY = (ScreenY + 1.0f) * RsGlobal.screenHeight * 0.5f;
+
+    CPedPool &PedPool = CPools::GetPedPool();
+    CPed *pPed;
+    Int32 i = PedPool.GetSize();
+
+    while (i--)
+    {
+        pPed = PedPool.GetSlot(i);
+        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle)
+        {
+            if (CDarkel::ThisPedShouldBeKilledForFrenzy(pPed))
+            {
+                if (CSprite::CalcScreenCoors(pPed->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
+                {
+                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
+                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
+
+                    if (Distance < TestDist && (pPed->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
+                    {
+                        TestDist = Distance;
+                        pResult = pPed;
+
+                        if (pTargetScreenX)
+                        {
+                            *pTargetScreenX = ScreenCoords.x / (RsGlobal.screenWidth * 0.5f) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (RsGlobal.screenHeight * 0.5f) - 1.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = VehiclePool.GetSlot(i);
+        if (pVehicle && pVehicle != FindPlayerVehicle(-1, false))
+        {
+            if (CDarkel::ThisVehicleShouldBeKilledForFrenzy(pVehicle))
+            {
+                if (CSprite::CalcScreenCoors(pVehicle->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
+                {
+                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
+                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
+
+                    if (Distance < TestDist && (pVehicle->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
+                    {
+                        TestDist = Distance;
+                        pResult = pVehicle;
+
+                        if (pTargetScreenX)
+                        {
+                            *pTargetScreenX = ScreenCoords.x / (RsGlobal.screenWidth * 0.5f) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (RsGlobal.screenHeight * 0.5f) - 1.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return pResult;
+}
+
+void CVehicle::FireFixedMachineGuns()
+{
+    CVector Temp, StartCoors, EndCoors;
+
+    if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 150)
+    {
+        float ForwardX = GetMatrix().GetForward().x;
+        float ForwardY = GetMatrix().GetForward().y;
+        float Length = MAX(0.1f, CMaths::Sqrt(ForwardX * ForwardX + ForwardY * ForwardY));
+        ForwardX /= Length;
+        ForwardY /= Length;
+
+        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+
+        Temp = CVector(2.0f, 2.5f, 1.0f);
+        StartCoors = GetMatrix() * Temp;
+        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
+        EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
+        CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
+        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
+
+        Temp = CVector(-2.0f, 2.5f, 1.0f);
+        StartCoors = GetMatrix() * Temp;
+        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
+        EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
+        CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
+        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
+
+        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, WEAPONTYPE_M4, this);
+
+        AmmoInClip--;
+        if (AmmoInClip == 0)
+        {
+            AmmoInClip = 20;
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds() + 1400;
+        }
+    }
+}
+
+// Not in AnimManager.h's enum yet (Bike.cpp has the bike ones the same way)
+static const AnimationId ANIM_STD_CAR_DRIVEBY_LEFT = static_cast<AnimationId>(74);
+static const AnimationId ANIM_STD_CAR_DRIVEBY_RIGHT = static_cast<AnimationId>(75);
+static const AnimationId ANIM_STD_CAR_DRIVEBY_LEFT_LO = static_cast<AnimationId>(76);
+static const AnimationId ANIM_STD_CAR_DRIVEBY_RIGHT_LO = static_cast<AnimationId>(77);
+static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
+static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
+static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);
+
+// nAnimIds' slots: the left, right and forward drive-by animations
+enum
+{
+    DB_LHS,
+    DB_RHS,
+    DB_FWD,
+};
+
+void CVehicle::DoDriveByShootings()
+{
+    bool bLookLeft = false;
+    bool bLookRight = false;
+    bool bCanShootFwd = false;
+    bool bFireWeapon = false;
+
+    CPlayerPed *pPlayerPed = (CPlayerPed *)pDriver;
+    if (pPlayerPed == NULL)
+        return;
+
+    CPlayerInfo *pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
+    if (pPlayer == NULL || !pPlayer->bCanDoDriveBy)
+        return;
+
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    if (pPad == NULL)
+        return;
+
+    CWeapon *pWeapon = pPlayerPed->GetWeapon();
+
+    if (CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot != WEAPONSLOT_TYPE_SMG)
+        return;
+
+    if (GetVehicleType() == VEHICLE_TYPE_BMX)
+    {
+        if (pPad->GetCarGunFired() == 1)
+            bFireWeapon = true;
+    }
+    else if (pPad->GetCarGunFired())
+        bFireWeapon = true;
+
+    AnimationId nAnimIds[3];
+    AssocGroupId nAnimGroup = ANIM_STD_PED;
+
+    if (GetRideAnimData())
+    {
+        bCanShootFwd = true;
+        nAnimGroup = GetRideAnimData()->m_animGroup;
+        nAnimIds[DB_LHS] = ANIM_BIKE_DRIVEBY_LHS;
+        nAnimIds[DB_RHS] = ANIM_BIKE_DRIVEBY_RHS;
+        nAnimIds[DB_FWD] = ANIM_BIKE_DRIVEBY_FORWARD;
+    }
+    else if (m_nVehicleFlags.bLowVehicle)
+    {
+        nAnimIds[DB_LHS] = ANIM_STD_CAR_DRIVEBY_LEFT_LO;
+        nAnimIds[DB_RHS] = ANIM_STD_CAR_DRIVEBY_RIGHT_LO;
+        nAnimIds[DB_FWD] = ANIM_STD_NUM;
+    }
+    else
+    {
+        nAnimIds[DB_LHS] = ANIM_STD_CAR_DRIVEBY_LEFT;
+        nAnimIds[DB_RHS] = ANIM_STD_CAR_DRIVEBY_RIGHT;
+        nAnimIds[DB_FWD] = ANIM_STD_NUM;
+    }
+
+    pWeapon->Update(NULL);
+
+    CAnimBlendAssociation *pAnim = NULL;
+
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+    {
+        if (pPad->GetLookLeft())
+            bLookLeft = true;
+        if (pPad->GetLookRight())
+            bLookRight = true;
+    }
+    else
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
+            bLookLeft = true;
+        if (TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
+            bLookRight = true;
+    }
+
+    if (((bCanShootFwd && bFireWeapon) || (!bCanShootFwd && (bLookLeft || bLookRight))) && pWeapon->m_nAmmoTotal > 0)
+    {
+        if (bLookLeft)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_LHS]);
+            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_LHS],
+                                                     16.0f);
+        }
+        else if (bLookRight)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_RHS]);
+            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_RHS],
+                                                     16.0f);
+        }
+        else if (bCanShootFwd)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
+            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_FWD],
+                                                     16.0f);
+        }
+
+        if (pAnim == NULL || (!pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && pAnim->GetBlendAmount() > 0.99f))
+        {
+            if (bFireWeapon)
+            {
+                if (CTimer::GetTimeInMilliseconds() > pWeapon->m_nTimer)
+                {
+                    pWeapon->FireFromCar(this, bLookLeft, bLookRight);
+                    pWeapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 70;
+
+                    pPlayerPed->DoGunFlash(250, false);
+                }
+            }
+        }
+    }
+    else
+    {
+        pWeapon->Reload(NULL);
+
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_LHS]);
+        if (pAnim)
+            pAnim->SetBlendDelta(-8.0f);
+
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_RHS]);
+        if (pAnim)
+            pAnim->SetBlendDelta(-8.0f);
+
+        if (bCanShootFwd)
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
+        if (pAnim)
+            pAnim->SetBlendDelta(-8.0f);
+    }
 }
