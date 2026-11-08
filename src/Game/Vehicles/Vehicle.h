@@ -243,7 +243,9 @@ public:
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
-    uint8 _pad508[0xb];  // 0x508: not declared yet
+    Int8 LastDamagedWeaponType;  // 0x508
+    CEntity *pLastDamageEntity;  // 0x50c
+    uint8 _pad510[0x3];  // 0x510: not declared yet
     UInt8 m_SelectedWeapon;  // 0x513
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
@@ -441,6 +443,7 @@ public:
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
     void DoDriveByShootings();
+    void ActivateBomb();
     float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
                                float fRadius);
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,

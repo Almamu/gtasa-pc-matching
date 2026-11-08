@@ -236,6 +236,15 @@ public:
     unsigned int bUnknown117 : 1;  // PC only: ~CPlayerPed keeps the group when it's set
 };
 
+// CantBeKnockedOffBike values: the DWARF's anonymous enum of Ped.h
+enum
+{
+    KNOCKOFFBIKE_DEFAULT,
+    KNOCKOFFBIKE_NEVER,
+    KNOCKOFFBIKE_ALWAYSNORMAL,
+    KNOCKOFFBIKE_EASY,
+};
+
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
 

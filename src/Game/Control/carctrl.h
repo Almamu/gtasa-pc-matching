@@ -31,6 +31,8 @@ class CVehicle;
 class CCarCtrl
 {
 public:
+    static void UpdateCarOnRails(CVehicle *pVehicle);
+    static void SteerAICarWithPhysics(CVehicle *pVehicle);
     static Int32 MaxNumberOfCarsInUse;
     static Int32 NumLawEnforcerCars;
     static int32 NumAmbulancesOnDuty;
