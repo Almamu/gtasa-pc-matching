@@ -14,6 +14,7 @@ name,label
 ?CalculateWavesForCoordinate@CWaterLevel@@SAXHHMMPAM00PAVCVector@@@Z,sub_6e6ef0
 ?FindNearestWaterAndItsFlow@CWaterLevel@@SAXXZ,_ZN11CWaterLevel26FindNearestWaterAndItsFlowEv
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
+?Interpolate@CRenPar@@SA?AV1@V1@0M@Z,sub_6e5280
 ?InterpolateAll@CRenPar@@SA?AV1@V1@0M@Z,_sub_6E52D0
 ?IsSphereVisible@CCamera@@QAE_NABVCVector@@MPBVCMatrix@@@Z,CCamera__IsSphereVisible_Internal
 ?LittleTest@@YAXXZ,_Z10LittleTestv

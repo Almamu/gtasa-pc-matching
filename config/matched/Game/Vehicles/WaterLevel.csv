@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 6e51f0,src/Game/Vehicles/WaterLevel.cpp,??0CRenPar@@QAE@XZ,matching,16,90,,,,
 6e5250,src/Game/Vehicles/WaterLevel.cpp,??0CRenPar@@QAE@MMMCC@Z,matching,48,90,,,,
+6e5280,src/Game/Vehicles/WaterLevel.cpp,?Interpolate@CRenPar@@SA?AV1@V1@0M@Z,matching,80,90,,,,
 6e5380,src/Game/Vehicles/WaterLevel.cpp,?SetOutSideWorldValues@CRenPar@@QAEXXZ,matching,32,90,,,,
 6e53a0,src/Game/Vehicles/WaterLevel.cpp,?GetBigWaves@CRenPar@@QAEMXZ,matching,16,90,,,,
 6e53b0,src/Game/Vehicles/WaterLevel.cpp,?GetSmallWaves@CRenPar@@QAEMXZ,matching,16,90,,,,
@@ -48,6 +49,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6eae80,src/Game/Vehicles/WaterLevel.cpp,?WaterLevelInitialise@CWaterLevel@@SAXXZ,matching,2064,90,,,,
 6eb690,src/Game/Vehicles/WaterLevel.cpp,?GetWaterLevel@CWaterLevel@@SA_NMMMPAM_NPAVCVector@@@Z,matching,128,90,,,,
 6eb710,src/Game/Vehicles/WaterLevel.cpp,?PreRenderWater@CWaterLevel@@SAXXZ,matching,256,90,,,,
+6ebec0,src/Game/Vehicles/WaterLevel.cpp,?RenderFlatWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,matching,1808,90,,,,
 6ed6d0,src/Game/Vehicles/WaterLevel.cpp,?SplitWaterRectangleAlongYLine@CWaterLevel@@SAXHHHHHVCRenPar@@000@Z,nonmatching,720,90,,,,
 6edda0,src/Game/Vehicles/WaterLevel.cpp,?ChangeWaterConfiguration@CWaterLevel@@SAXH@Z,matching,32,90,,,,
 6eddc0,src/Game/Vehicles/WaterLevel.cpp,?RenderHighDetailWaterTriangle@CWaterLevel@@SAXHHVCRenPar@@HH0HH0@Z,matching,704,90,,,,

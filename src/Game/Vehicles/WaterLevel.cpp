@@ -2442,3 +2442,34 @@ void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, 
     RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND, PolysNeeded,
                                            VerticesNeeded, SizeInPolys);
 }
+
+void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
+                                           CRenPar P3, CRenPar P4)
+{
+    if (bSplitBigPolys)
+    {
+        if (MaxX - MinX > 168)
+        {
+            Int32 SplitX = (MinX + MaxX) / 2;
+            RenderFlatWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, 0.5f), P3,
+                                     CRenPar::Interpolate(P3, P4, 0.5f));
+            RenderFlatWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, 0.5f), P2,
+                                     CRenPar::Interpolate(P3, P4, 0.5f), P4);
+            return;
+        }
+
+        if (Y2 - Y1 > 168)
+        {
+            Int32 SplitY = (Y1 + Y2) / 2;
+            RenderFlatWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, 0.5f),
+                                     CRenPar::Interpolate(P2, P4, 0.5f));
+            // The original passes P2 as the third corner (not P3): its tail-call loop carries the old P2 there.
+            RenderFlatWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, 0.5f),
+                                     CRenPar::Interpolate(P2, P4, 0.5f), P2, P4);
+            return;
+        }
+    }
+
+    RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_MAIN);
+    RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND);
+}
