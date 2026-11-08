@@ -2581,6 +2581,199 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
 }
 #endif
 
+bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        pPed->SetUsesCollision(true);
+        return true;
+    }
+    return false;
+}
+
+bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed *pPed)
+{
+    const bool b = CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(pPed);
+    if (b)
+        pPed->SetUsesCollision(true);
+    else if (!m_b && pPed->GetPedIntelligence()->FindTaskActiveByType(GetTaskType()))
+    {
+        m_b = true;
+        pPed->SetUsesCollision(false);
+    }
+    return b;
+}
+
+// CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE]; (c188f0) is only
+// declared: the functions below reach it at two offsets, which the data check can't place
+
+CTask *CScriptedBrainTaskStore::SetTask(CPed *pPed, CTask *pTask)
+{
+    bool bFound = false;
+    int iFreeSlot = -1;
+    int i;
+    for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
+    {
+        if (ms_entries[i].m_pPed == NULL && iFreeSlot == -1)
+            iFreeSlot = i;
+
+        if (ms_entries[i].m_pPed == pPed)
+        {
+            if (ms_entries[i].m_pTask)
+                delete ms_entries[i].m_pTask;
+            ms_entries[i].m_pTask = pTask;
+            return pTask;
+        }
+    }
+
+    if (iFreeSlot != -1)
+    {
+        ms_entries[iFreeSlot].m_pPed = pPed;
+        pPed->RegisterReference((CEntity **)&ms_entries[iFreeSlot].m_pPed);
+        if (ms_entries[iFreeSlot].m_pTask)
+            delete ms_entries[iFreeSlot].m_pTask;
+        ms_entries[iFreeSlot].m_pTask = pTask;
+        return pTask;
+    }
+    else
+    {
+        if (pTask)
+            delete pTask;
+    }
+
+    return NULL;
+}
+
+CTask *CScriptedBrainTaskStore::GetTask(const CPed *pPed)
+{
+    CTask *p = NULL;
+    int i;
+    for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
+    {
+        if (ms_entries[i].m_pPed == pPed)
+        {
+            p = ms_entries[i].m_pTask;
+            break;
+        }
+    }
+    return p;
+}
+
+void CScriptedBrainTaskStore::Clear(CTask *pTask)
+{
+    int i;
+    for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
+    {
+        if (pTask == ms_entries[i].m_pTask)
+        {
+            // PC reads the entry's task again here, where Android tests and deletes pTask
+            if (ms_entries[i].m_pTask)
+                delete ms_entries[i].m_pTask;
+            ms_entries[i].m_pTask = NULL;
+            if (ms_entries[i].m_pPed)
+            {
+                ms_entries[i].m_pPed->CleanUpOldReference((CEntity **)&ms_entries[i].m_pPed);
+                ms_entries[i].m_pPed = NULL;
+            }
+            return;
+        }
+    }
+}
+
+void CScriptedBrainTaskStore::Clear(CPed *pPed)
+{
+    int i;
+    for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
+    {
+        if (pPed == ms_entries[i].m_pPed)
+        {
+            if (ms_entries[i].m_pTask)
+                delete ms_entries[i].m_pTask;
+            ms_entries[i].m_pTask = NULL;
+            if (ms_entries[i].m_pPed)
+            {
+                ms_entries[i].m_pPed->CleanUpOldReference((CEntity **)&ms_entries[i].m_pPed);
+                ms_entries[i].m_pPed = NULL;
+            }
+            return;
+        }
+    }
+}
+
+CTaskComplexUseScriptedBrain::CTaskComplexUseScriptedBrain(const char *pName)
+    : m_bIsAborting(false),
+      m_pTaskBeingPerformed(NULL)
+{
+    strcpy(m_name, pName);
+}
+
+CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain()
+{
+    if (m_pTaskBeingPerformed)
+    {
+        CScriptedBrainTaskStore::Clear(m_pTaskBeingPerformed);
+        m_pTaskBeingPerformed = NULL;
+    }
+}
+
+bool CTaskComplexUseScriptedBrain::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
+    {
+        CEventScriptCommand *pEventSC = (CEventScriptCommand *)pEvent;
+        if (pEventSC->GetTask() && pEventSC->GetTask()->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_EFFECT)
+        {
+            m_bIsAborting = true;
+            return false;
+        }
+    }
+    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+}
+
+CTask *CTaskComplexUseScriptedBrain::CreateNextSubTask(CPed *pPed)
+{
+    if (m_pTaskBeingPerformed)
+    {
+        CScriptedBrainTaskStore::Clear(m_pTaskBeingPerformed);
+        m_pTaskBeingPerformed = NULL;
+    }
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FINISH_BRAIN)
+        return NULL;
+    CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
+    m_pTaskBeingPerformed = pTask;
+    if (pTask)
+        return pTask->Clone();
+    return new CTaskSimplePause(2000);
+}
+
+CTask *CTaskComplexUseScriptedBrain::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
+    // PC stores m_pTaskBeingPerformed in each branch, NULL first
+    if (!pTask)
+    {
+        m_pTaskBeingPerformed = NULL;
+        return new CTaskSimplePause(2000);
+    }
+    m_pTaskBeingPerformed = pTask;
+    return pTask->Clone();
+}
+
+CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
+{
+    CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
+    if (pTask == m_pTaskBeingPerformed)
+        return m_pSubTask;
+    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    {
+        m_pTaskBeingPerformed = pTask;
+        if (!pTask)
+            return NULL;
+        return pTask->Clone();
+    }
+    return m_pSubTask;
+}
+
 // Draft, but outside #ifdef NONMATCHING: cl only emits CTaskComplexUseEffectRunning/Sprinting's out-of-line copies
 // (636780-636930) for this function's `new`s, so the matching build has to compile it. It differs only in the block
 // the walk and default cases share, where the original pushes pClosestFreeScriptedEffect before `mov ecx, eax` and

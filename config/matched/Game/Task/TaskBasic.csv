@@ -305,6 +305,19 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6355d0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 6355e0,src/Game/Task/TaskBasic.cpp,??1CTaskSimpleWaitUntilAreaCodesMatch@@UAE@XZ,matching,96,90,8409f0,32,cc,8409f0
 635640,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleWaitUntilAreaCodesMatch@@UAE_NPAVCPed@@@Z,nonmatching,96,90,,,,
+6356a0,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
+6356c0,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE_NPAVCPed@@@Z,matching,96,90,,,,
+635720,src/Game/Task/TaskBasic.cpp,?SetTask@CScriptedBrainTaskStore@@SAPAVCTask@@PAVCPed@@PAV2@@Z,matching,160,90,,,,
+6357c0,src/Game/Task/TaskBasic.cpp,?GetTask@CScriptedBrainTaskStore@@SAPAVCTask@@PBVCPed@@@Z,matching,48,90,,,,
+6357f0,src/Game/Task/TaskBasic.cpp,?Clear@CScriptedBrainTaskStore@@SAXPAVCTask@@@Z,matching,96,90,,,,
+635850,src/Game/Task/TaskBasic.cpp,?Clear@CScriptedBrainTaskStore@@SAXPAVCPed@@@Z,matching,96,90,,,,
+6358b0,src/Game/Task/TaskBasic.cpp,??0CTaskComplexUseScriptedBrain@@QAE@PBD@Z,matching,64,90,,,,
+6358f0,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexUseScriptedBrain@@UBEHXZ,matching,16,90,,,,
+635900,src/Game/Task/TaskBasic.cpp,??1CTaskComplexUseScriptedBrain@@UAE@XZ,matching,112,90,840a10,32,cc,840a10
+635970,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskComplexUseScriptedBrain@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,80,90,,,,
+6359c0,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexUseScriptedBrain@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,840a30,32,cc,840a30
+635a90,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUseScriptedBrain@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,840a50,32,cc,840a50
+635b60,src/Game/Task/TaskBasic.cpp,?ControlSubTask@CTaskComplexUseScriptedBrain@@UAEPAVCTask@@PAVCPed@@@Z,matching,112,90,,,,
 635bd0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleSetStayInSamePlace@@UBEPAVCTask@@XZ,matching,96,90,840a70,32,cc,840a70
 635c30,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleSetKindaStayInSamePlace@@UBEPAVCTask@@XZ,matching,96,90,840a90,32,cc,840a90
 635c90,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleDuckToggle@@UBEPAVCTask@@XZ,matching,96,90,840ab0,32,cc,840ab0
@@ -361,6 +374,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6370b0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskComplexInWater@@UBEPAVCTask@@XZ,matching,80,90,840fd0,32,cc,840fd0
 637100,src/Game/Task/TaskBasic.cpp,?Clone@CTaskComplexUseSequence@@UBEPAVCTask@@XZ,matching,144,90,840ff0,32,cc,840ff0
 637190,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleWaitUntilAreaCodesMatch@@UBEPAVCTask@@XZ,matching,96,90,841010,32,cc,841010
+6371f0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskComplexUseScriptedBrain@@UBEPAVCTask@@XZ,matching,96,90,841030,32,cc,841030
 6374e0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleDuckToggle@@UAEPAXI@Z,matching,32,90,,,,
 637500,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleDie@@UAEPAXI@Z,matching,32,90,,,,
 637520,src/Game/Task/TaskBasic.cpp,?StartAnim@CTaskSimpleDie@@QAEXPAVCPed@@@Z,matching,144,90,,,,
@@ -439,6 +453,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6396c0,src/Game/Task/TaskBasic.cpp,??1CTaskComplexUseSequence@@UAE@XZ,matching,112,90,841300,32,cc,841300
 639730,src/Game/Task/TaskBasic.cpp,?MakeAbortable@CTaskComplexUseSequence@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,112,90,,,,
 6397a0,src/Game/Task/TaskBasic.cpp,??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z,matching,32,90,,,,
+6397c0,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseScriptedBrain@@UAEPAXI@Z,matching,32,90,,,,
 6397e0,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDie@@UAE_NPAVCPed@@@Z,matching,272,90,841320,32,cc,841320
 6398f0,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDieInCar@@UAE_NPAVCPed@@@Z,matching,16,90,,,,
 639900,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDrown@@UAE_NPAVCPed@@@Z,matching,96,90,,,,

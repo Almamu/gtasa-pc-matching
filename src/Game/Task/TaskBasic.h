@@ -62,7 +62,10 @@ class CTaskSimplePause : public CTaskSimple
     CTaskTimer m_timer;
     int m_iPauseTime;
 public:
-    CTaskSimplePause(const int iPauseTime);
+    CTaskSimplePause(const int iPauseTime)
+        : m_iPauseTime(iPauseTime)
+    {
+    }
     virtual ~CTaskSimplePause();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
@@ -742,15 +745,37 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
+class CScriptedBrainTaskStoreEntry
+{
+public:
+    CPed *m_pPed;
+    char m_name[8];
+    CTask *m_pTask;
+    CScriptedBrainTaskStoreEntry()
+        : m_pPed(NULL),
+          m_pTask(NULL)
+    {
+    }
+    ~CScriptedBrainTaskStoreEntry() {}
+};
+
 class CScriptedBrainTaskStore
 {
 public:
+    // the DWARF's anonymous enum (TaskBasic.h:3388)
+    enum
+    {
+        MAX_SCRIPTED_BRAIN_STORE_SIZE = 48,
+    };
+private:
+    static CScriptedBrainTaskStoreEntry ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
+public:
+    static void Clear(CTask *pTask);
     static void Clear(CPed *pPed);
     static CTask *GetTask(const CPed *pPed);
     static CTask *SetTask(CPed *pPed, CTask *pTask);
 };
 
-// Partial: only its constructor is called yet
 // 0x1c bytes, as CTaskComplexUseAttractor::CreateFirstSubTask allocates it
 class CTaskComplexUseScriptedBrain : public CTaskComplex
 {
@@ -760,8 +785,8 @@ class CTaskComplexUseScriptedBrain : public CTaskComplex
 public:
     CTaskComplexUseScriptedBrain(const char *);
     virtual ~CTaskComplexUseScriptedBrain();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const { return new CTaskComplexUseScriptedBrain(m_name); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_BRAIN; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
@@ -1072,6 +1097,25 @@ public:
     {
         return iPriority == ABORT_PRIORITY_IMMEDIATE;
     }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleWaitUntilLeaderAreaCodesMatch : public CTaskSimpleWaitUntilAreaCodesMatch
+{
+    bool m_bGrabbedStartPos;
+    CVector m_vStartPos;
+    bool m_b;
+public:
+    CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed *pTargetPed)
+        : CTaskSimpleWaitUntilAreaCodesMatch(pTargetPed)
+    {
+        m_bGrabbedStartPos = false;
+        m_b = false;
+    }
+    virtual ~CTaskSimpleWaitUntilLeaderAreaCodesMatch() {}
+    virtual CTask *Clone() const { return new CTaskSimpleWaitUntilLeaderAreaCodesMatch(m_pTargetPed); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_WAIT_FOR_MATCHING_LEADER_AREA_CODES; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
 };
 
