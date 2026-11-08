@@ -7,13 +7,13 @@ extern _ZN8CGeneral16LimitRadianAngleEf:near
 extern _ZN8CGeneral27GetRadianAngleBetweenPointsEffff:near
 extern fZero:byte
 extern sub_5f5d80:near
-public ?process@CEntitySeekPosCalculatorRadiusAngleOffset@@UAEXPAVCPed@@PAVCEntity@@PAURwV3D@@@Z
+public _ZNK41CEntitySeekPosCalculatorRadiusAngleOffset20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 public loc_694715
 public loc_694731
 public loc_694799
 public loc_69479c
 .text segment byte public use32 'CODE'
-?process@CEntitySeekPosCalculatorRadiusAngleOffset@@UAEXPAVCPed@@PAVCEntity@@PAURwV3D@@@Z:
+_ZNK41CEntitySeekPosCalculatorRadiusAngleOffset20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector:
 sub esp, 018h
 push esi
 mov esi, dword ptr [esp + 024h]

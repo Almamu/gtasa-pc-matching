@@ -1,13 +1,21 @@
+#include <string.h>
 #include "Weapon.h"
 #include "BulletInfo.h"
 #include "ShotInfo.h"
 #include "WeaponInfo.h"
 #include "explosion.h"
+#include "../Collision/Collision.h"
 #include "../Core/Camera.h"
+#include "../Core/Pools.h"
+#include "../Core/Pad.h"
+#include "../Core/Timer.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
 class CProjectileInfo
@@ -186,4 +194,193 @@ void CWeapon::StopWeaponEffect()
         m_pWeaponFxSys->Kill();
         m_pWeaponFxSys = NULL;
     }
+}
+
+CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
+{
+    m_eWeaponType = WeaponType;
+    m_eState = WEAPONSTATE_READY;
+    // FAKEMATCH (#962): stored twice, as in Initialise (#804)
+    m_nAmmoTotal = nAmmoTotal;
+    m_nAmmoTotal = m_nAmmoTotal > 99999 ? 99999 : m_nAmmoTotal;
+    m_nAmmoInClip = 0;
+    Reload(NULL);
+    m_nTimer = 0;
+    SetFirstPersonWeaponMode(false);
+    m_pWeaponFxSys = NULL;
+    m_bDontPlaceInHand = false;
+}
+
+float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)
+{
+    if (pTarget && pOwner)
+    {
+        if (pTarget->GetIsTypeVehicle())
+        {
+            CVehicle *pVeh = (CVehicle *)pTarget;
+            if (pVeh->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+                return 3.0f;
+        }
+        if (pTarget->GetType() == ENTITY_TYPE_PED)
+        {
+            CPed *pPed = (CPed *)pTarget;
+            if (pPed->m_pMyVehicle)
+            {
+                if (pPed->m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+                    return 3.0f;
+            }
+            if (pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetIsTypeVehicle())
+            {
+                CVehicle *pVeh = (CVehicle *)pPed->m_pAttachToEntity;
+                if (pVeh->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+                    return 3.0f;
+            }
+        }
+
+        if (pOwner->GetIsTypePed() && ((CPed *)pOwner)->IsPlayer())
+        {
+            // two ifs here, where Android has one ?: (and the ped test isn't an else): the 3.0f returns share one block
+            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+                return 2.0f;
+            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
+                return 3.0f;
+        }
+    }
+    return 1.0f;
+}
+
+void CVehicle::DoFixedMachineGuns()
+{
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_FORWARD)
+    {
+        CPad *pPad = CPad::GetPad(0);
+        if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
+            pPad = CPad::GetPad(1);
+
+        if (pPad->GetCarGunFired() && !m_nVehicleFlags.bGunSwitchedOff)
+            FireFixedMachineGuns();
+        else
+        {
+            if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 1400)
+                AmmoInClip = 20;
+        }
+    }
+}
+
+float CWeapon::EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin, CVector &vAimingVector,
+                                                   float fTolerance, bool bPlanesPriority,
+                                                   CEntity *pPreferredExistingTarget)
+{
+    float Distance = (pPotentialTarget->GetPosition() - vOrigin).Magnitude();
+    CVector EndOfTestLine = vOrigin + 250.0f * vAimingVector;
+    CVector TestPos = pPotentialTarget->GetPosition();
+    float DistanceFromLine = CCollision::DistToLine(&vOrigin, &EndOfTestLine, &TestPos);
+    float TestVal = DistanceFromLine / Distance + CMaths::Sqrt(Distance) * 0.1f;
+
+    if (DistanceFromLine * fTolerance < Distance)
+    {
+        if (bPlanesPriority && pPotentialTarget->GetType() == ENTITY_TYPE_VEHICLE)
+        {
+            CVehicle *pVehicle = (CVehicle *)pPotentialTarget;
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+            {
+                TestVal *= 0.25f;
+            }
+        }
+
+        if (pPreferredExistingTarget && pPreferredExistingTarget == pPotentialTarget)
+        {
+            TestVal *= 0.25f;
+        }
+        return TestVal;
+    }
+    return -1.0f;
+}
+
+CEntity *CWeapon::PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,
+                                                  CEntity *pException, bool bPlanesPriority,
+                                                  CEntity *pPreferredExistingTarget)
+{
+    CEntity *pResult = NULL;
+    float BestValSoFar = 99999.9f, TestVal;
+
+    Origin += AimingVector * 5.0f;
+
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    Int32 i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = VehiclePool.GetSlot(i);
+        if (pVehicle && pVehicle != pException && pVehicle->m_nVehicleFlags.bVehicleCanBeTargettedByHS &&
+            pVehicle->m_nHealth > 0.0f)
+        {
+            TestVal = EvaluateTargetForHeatSeekingMissile(pVehicle, Origin, AimingVector, Tolerance, bPlanesPriority,
+                                                          pPreferredExistingTarget);
+
+            if (TestVal >= 0.0f)
+            {
+                if (TestVal < BestValSoFar)
+                {
+                    BestValSoFar = TestVal;
+                    pResult = pVehicle;
+                }
+            }
+        }
+    }
+    return pResult;
+}
+
+void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
+{
+    char fxName[32];
+    bool8 createFx = false;
+    eWeaponType weaponType = GetWeaponType();
+
+    if (weaponType == WEAPONTYPE_FLAMETHROWER)
+    {
+        strcpy(fxName, "flamethrower");
+        createFx = true;
+    }
+    else if (weaponType == WEAPONTYPE_SPRAYCAN)
+    {
+        strcpy(fxName, "spraycan");
+        createFx = true;
+    }
+    else if (weaponType == WEAPONTYPE_EXTINGUISHER)
+    {
+        strcpy(fxName, "extinguisher");
+        createFx = true;
+    }
+
+    if (createFx)
+    {
+        if (m_pWeaponFxSys == NULL)
+        {
+            RwMatrix *pAimMat = RwMatrixCreate();
+            g_fx.CreateMatFromVec(pAimMat, &shotOrigin, &shotVector);
+            CVector offset(0.0f, 0.0f, 0.0f);
+            m_pWeaponFxSys = g_fxMan.CreateFxSystem(fxName, (RwV3d *)&offset, pAimMat, false);
+
+            if (m_pWeaponFxSys)
+            {
+                m_pWeaponFxSys->CopyParentMatrix();
+                m_pWeaponFxSys->Play();
+                m_pWeaponFxSys->SetMustCreatePrts(true);
+                m_pWeaponFxSys->SetConstTime(true, 1.0f);
+            }
+            RwMatrixDestroy(pAimMat);
+        }
+        else
+        {
+            RwMatrix *pAimMat = RwMatrixCreate();
+            g_fx.CreateMatFromVec(pAimMat, &shotOrigin, &shotVector);
+            m_pWeaponFxSys->SetMatrix(pAimMat);
+            m_pWeaponFxSys->SetConstTime(true, 1.0f);
+            RwMatrixDestroy(pAimMat);
+        }
+    }
+    else
+        StopWeaponEffect();
 }

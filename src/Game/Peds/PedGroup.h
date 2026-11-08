@@ -30,6 +30,10 @@ private:
 public:
     void Flush();
     void RemoveMember(const int iSlot);
+    void RemoveMember(CPed *pPed);
+    void AddFollower(CPed *pPed);
+    void SetMaxSeparation(const float f) { m_fMaxSeparation = f; }
+    static const float ms_fPlayerGroupMaxSeparation;
     bool IsFollower(const CPed *pFollower) const;
     int CountMembersExcludingLeader() const;
     void SetLeader(CPed *pLeader);
@@ -41,7 +45,7 @@ public:
     bool IsLeader(const CPed *pPed) const;
 };
 
-// 0x14 bytes, the stride of CPedGroupIntelligence's arrays
+// 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's (Android has it in PedAttractor.h)
 class CPedTaskPair
 {
 public:
@@ -50,6 +54,23 @@ public:
     int m_iSlot;
     int m_matchID;
     bool m_bUsedTask;
+    CPedTaskPair()
+        : m_pPed(NULL),
+          m_pTask(NULL),
+          m_iSlot(-1),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    CPedTaskPair(CPed *pPed, CTask *pTask, const int iSlot)
+        : m_pPed(pPed),
+          m_pTask(pTask),
+          m_iSlot(iSlot),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    void Flush();
 };
 
 class CPedGroupIntelligence
@@ -68,11 +89,14 @@ public:
     bool AddEvent(CEvent &rEvent);
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
                               const CTask &TaskSecondary, const int iSlot);
+    void SetDefaultTaskAllocatorType(const int iType);
     void ReportAllBarScriptTasksFinished();
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
+    void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void ComputeDefaultTasks(CPed *pPed);
 };
 
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups
@@ -85,12 +109,17 @@ public:
 private:
     CPedGroupMembership m_membership;  // 0x08
     CPedGroupIntelligence m_intelligence;  // 0x30
-    uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
+    int8 m_iGroupCreatedBy;  // 0x2d0
+    uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
+    void SetGroupCreatedBy(const int iGroupCreatedBy) { m_iGroupCreatedBy = iGroupCreatedBy; }
+    float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
+    void Teleport(const CVector &vNewPos);
+    float FindDistanceToNearestMember(CPed **ppNearestPed);
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
 };

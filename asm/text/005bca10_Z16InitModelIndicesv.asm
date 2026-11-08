@@ -81,7 +81,7 @@ extern _miHtlFanRotateDy:byte
 extern _miHtlFanRotateNt:byte
 extern _miImyBbox:byte
 extern _miImySmashWall:byte
-extern _miKPoolballcue:byte
+extern MI_POOL_CUE_BALL:byte
 extern _miKillfrenzy2plyr:byte
 extern _miLODnetopa0:byte
 extern _miLamppost1:byte
@@ -236,7 +236,7 @@ mov word ptr ds:[_miImySmashWall], ax
 mov word ptr ds:[MI_HYDRAULICS], ax
 mov word ptr ds:[MI_STEREO_UPGRADE], ax
 mov word ptr ds:[_miBballCol], ax
-mov word ptr ds:[_miKPoolballcue], ax
+mov word ptr ds:[MI_POOL_CUE_BALL], ax
 mov word ptr ds:[_miPunchbagnu], ax
 mov word ptr ds:[_miImyBbox], ax
 ret

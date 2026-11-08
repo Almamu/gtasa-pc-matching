@@ -5,13 +5,22 @@
 #include "../Templates/Store.h"
 
 class C2dEffect;
+class CAtomicModelInfo;
 class CBaseModelInfo;
+class CClumpModelInfo;
 class CBoundingBox;
 class CColModel;
+class CDamageAtomicModelInfo;
+class CPedModelInfo;
+class CTimeModelInfo;
+class CVehicleModelInfo;
+class CWeaponModelInfo;
+
+#define NUM_MODEL_INFOS 20000
 
 class CModelInfo
 {
-    static CBaseModelInfo *ms_modelInfoPtrs[20000];
+    static CBaseModelInfo *ms_modelInfoPtrs[NUM_MODEL_INFOS];
     static int32 ms_lastPositionSearched;
 
 public:
@@ -21,6 +30,13 @@ public:
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 start, int32 end);
     static CBaseModelInfo *GetModelInfoFromHashKey(uint32 key, int32 *pIndex);
     static CStore<C2dEffect, 100> &Get2dEffectStore();
+    static CAtomicModelInfo *AddAtomicModel(int32 index);
+    static CDamageAtomicModelInfo *AddDamageAtomicModel(int32 index);
+    static CTimeModelInfo *AddTimeModel(int32 index);
+    static CWeaponModelInfo *AddWeaponModel(int32 index);
+    static CClumpModelInfo *AddClumpModel(int32 index);
+    static CVehicleModelInfo *AddVehicleModel(int32 index);
+    static CPedModelInfo *AddPedModel(int32 index);
     static Bool8 IsCarModel(int32 index);
     static Bool8 IsHeliModel(int32 index);
     static Bool8 IsPlaneModel(int32 index);

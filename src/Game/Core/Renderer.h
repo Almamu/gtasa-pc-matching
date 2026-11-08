@@ -26,6 +26,8 @@ public:
     static float ms_fFarClipPlane;
     static bool ms_bRenderOutsideTunnels;
     static bool ms_bRenderTunnels;
+    static float ms_lodDistScale;
+    static void SetLodDistanceScale(float scale) { ms_lodDistScale = scale; }
 protected:
     static int32 ms_nNoOfVisibleEntities;
     static int32 ms_nNoOfVisibleLods;

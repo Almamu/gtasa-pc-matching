@@ -38,7 +38,7 @@ class CAEAmbienceTrackManager
     Bool8 m_bLastAmbienceOverrodeRadio;
     Bool8 m_bStartAmbienceAtBeginning;
     Int8 m_nAmbienceRadioStation;
-    UInt16 m_nHardwareClientHandle;
+    int m_nHardwareClientHandle;  // PC stores it as 4 bytes (Initialise)
     int m_nAmbienceStatus;
     int m_nSpecialMissionAmbienceTrackID;
     int m_nPreviousAmbiencePlayTimeMs;
@@ -48,6 +48,7 @@ class CAEAmbienceTrackManager
     tAmbienceSettings m_RequestedSettings;
     tAmbienceSettings m_ActiveSettings;
 public:
+    Bool8 Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
     void Reset();
     Bool8 DoesAmbienceTrackOverrideRadio() { return m_bOverrideRadio; }
