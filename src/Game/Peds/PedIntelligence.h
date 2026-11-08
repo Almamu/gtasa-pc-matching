@@ -5,20 +5,98 @@
 #include "../Event/EventGroup.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Task/TaskManager.h"
+#include "../Task/TaskTimer.h"
 
+class C2dEffect;
 class CEntity;
+class CObject;
 class CPed;
 class CTaskSimpleSwim;
+class CVector;
 class CVehicle;
 
-// from 0x238 of CPedIntelligence: only what's used here, and its end isn't known
+class CEntityScanner
+{
+    friend class CPedIntelligence;
+public:
+    // ScanForEntitiesInRange's iScanType: which sector list it scans (the DWARF's anonymous enum, PedIntelligence.h:87)
+    enum
+    {
+        VEHICLE_SCAN,
+        PED_SCAN,
+        OBJECT_SCAN,
+    };
+    enum
+    {
+        MAX_NUM_ENTITIES = 16
+    };
+protected:
+    CTickCounter m_timer;  // 0x04
+    CEntity *m_entities[MAX_NUM_ENTITIES];  // 0x0c
+    CEntity *m_pClosestEntity;  // 0x4c
+public:
+    ~CEntityScanner();
+    CEntity **GetEntitiesInRange() { return m_entities; }
+protected:
+    virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);  // vtable 0
+    CEntity *GetClosestEntity() const { return m_pClosestEntity; }
+public:
+    void Clear();
+};
+
+class CVehicleScanner : public CEntityScanner
+{
+public:
+    void ScanForVehiclesInRange(const CPed &ped);
+    CVehicle *GetClosestVehicleInRange() const;
+};
+
+class CPedScanner : public CEntityScanner
+{
+public:
+    void ScanForPedsInRange(const CPed &ped);
+    CPed *GetClosestPedInRange() const;
+};
+
+class CObjectScanner : public CEntityScanner
+{
+public:
+    void ScanForObjectsInRange(const CPed &ped);
+    CObject *GetClosestObjectInRange() const;
+};
+
+class CAttractorScanner
+{
+    friend class CPedIntelligence;
+    bool m_bActivated;  // 0x00
+    CTaskTimer m_timer;  // 0x04
+    C2dEffect *m_pPreviousEffect;  // 0x10
+    CEntity *m_pPreviousEntity;  // 0x14
+    CEntity *m_entities[10];  // 0x18
+    C2dEffect *m_effects[10];  // 0x40
+    float m_minDistanceSquared[10];  // 0x68
+public:
+    ~CAttractorScanner();
+    void Clear();
+    void SetEffectInUse(C2dEffect *pEffect) { m_pPreviousEffect = pEffect; }
+    C2dEffect *GetEffectInUse() const { return m_pPreviousEffect; }
+};
+
+class CBuildingPotentialCollisionScanner
+{
+    CTaskTimer m_timer;
+public:
+    void ScanForBuildingPotentialCollisionEvents(const CPed &ped);
+};
+
 class CPedAcquaintanceScanner
 {
-    uint8 _pad00[0xc];
+    friend class CPedIntelligence;
+protected:
+    CTaskTimer m_timer;  // 0x00
     bool m_bActivatedEverywhere;  // 0x0c
     bool m_bActivatedInVehicle;  // 0x0d
     bool m_bActivatedDuringScriptCommands;  // 0x0e
-    uint8 _pad0f[0x1];
 public:
     void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                             const bool bActivatedDuringScriptCommands)
@@ -27,6 +105,38 @@ public:
         m_bActivatedInVehicle = bActivatedInVehicle;
         m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
     }
+    void SetTimer(int32 msTime);
+};
+
+class CSexyPedScanner
+{
+    friend class CPedIntelligence;
+    CTaskTimer m_timer;
+private:
+    bool IsScanPermitted(const CPed &ped) const;
+};
+
+class CVehicleThreats;
+
+class CVehicleThreatScanner
+{
+public:
+    void ScanForVehicleThreatEvents(const CPed &ped, const CVehicleThreats &vehicleThreats, CEntity **ppNearbyVehicles,
+                                    const int iMaxNumVehicles, CEventGroup *pEventGroup) const;
+};
+
+// 0xd4 bytes, from 0x18c of CPedIntelligence
+class CEventScanner
+{
+    friend class CPedIntelligence;
+    int32 m_startTime;  // 0x00
+    uint8 _pad04[0x18];  // 0x04: m_vehicleCollisionScanner and m_objectCollisionScanner, not declared yet
+    CAttractorScanner m_attractorScanner;  // 0x1c
+    CPedAcquaintanceScanner m_acquaintanceScanner;  // 0xac
+    uint8 _padBC[0x18];  // 0xbc: m_sexyPedScanner and m_fireScanner, not declared yet
+public:
+    ~CEventScanner();
+    void Clear();
 };
 
 class CInterestingEvents
@@ -50,51 +160,39 @@ public:
 
 extern CInterestingEvents g_InterestingEvents;
 
-// Only what's used yet of the 0x4c bytes up to CPedIntelligence's next member
-class CVehicleScanner
-{
-    uint8 _pad00[0xc];
-public:
-    class CEntity *m_entities[16];  // 0x0c
-    CVehicle *GetClosestVehicleInRange() const;
-};
-
 class CPedIntelligence
 {
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
-    CEventGroup m_eventGroup;
-    uint8 _padB4[0xC4 - 0xB4];  // 0xB4: not declared yet
+    CEventGroup m_eventGroup;  // 0x68
+    int m_iDecisionMakerType;  // 0xB4
+    int m_iDecisionMakerTypeInGroup;  // 0xB8
+    float m_fHearingRange;  // 0xBC
+    float m_fSeeingRange;  // 0xC0
     int m_iMaxNumFriendsToInform;  // 0xC4
     float m_fMaxInformFriendDistance;  // 0xC8
     uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
     CVehicleScanner m_vehicleScanner;  // 0xD4
-    uint8 _pad120[0x130 - 0x120];  // 0x120: not declared yet
-    class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
-    uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
-    CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
-    uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
+    CPedScanner m_pedScanner;  // 0x124
+    uint8 _pad174[0x18C - 0x174];  // 0x174: m_mentalState, not declared yet
+    CEventScanner m_eventScanner;  // 0x18C
+    uint8 _pad260[0x274 - 0x260];  // 0x260: not declared yet
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
     static const int ms_iStaticCounterStuckCount;
     void FlushIntelligence();
-    void SetInformRespectedFriends(const float f, const int N)
-    {
-        m_fMaxInformFriendDistance = f;
-        m_iMaxNumFriendsToInform = N;
-    }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
-    class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
     }
-    class CEntity **GetNearbyVehicles() { return m_vehicleScanner.m_entities; }
+    class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
@@ -141,6 +239,15 @@ public:
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTaskSimpleFight *GetTaskFighting() const;
+    CTask *FindTaskEventResponseByType(const int iType) const
+    {
+        CTask *p = m_taskManager.FindTaskByType(TASK_PRIMARY_EVENT_RESPONSE_TEMP, iType);
+        if (!p)
+            p = m_taskManager.FindTaskByType(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP, iType);
+        return p;
+    }
+    CTask *FindTaskPrimaryByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_PRIMARY, iType); }
+    CTask *FindTaskDefaultByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_DEFAULT, iType); }
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
@@ -151,8 +258,8 @@ public:
     void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                                             const bool bActivatedDuringScriptCommands)
     {
-        m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle,
-                                                 bActivatedDuringScriptCommands);
+        m_eventScanner.m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle,
+                                                                bActivatedDuringScriptCommands);
     }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
@@ -160,4 +267,30 @@ public:
     class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    void SetPedDecisionMakerTypeInGroup(const int iType);
+    void RestorePedDecisionMakerType();
+    void SetInformRespectedFriends(const float f, const int N)
+    {
+        m_fMaxInformFriendDistance = f;
+        m_iMaxNumFriendsToInform = N;
+    }
+    void SetHearingRange(const float fRange);
+    void SetSeeingRange(const float fRange);
+    bool IsInHearingRange(const CVector &vTarget) const;
+    bool IsInSeeingRange(const CVector &vTarget) const;
+    int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    bool FindRespectedFriendInInformRange();
+    bool IsRespondingToEvent(const int iEventType) const;
+    void AddTaskPhysResponse(CTask *pTask, const bool bForce);
+    void AddTaskEventResponseTemp(CTask *pTask, const bool bForce);
+    void AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce);
+    void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
+    class CTaskSimpleThrowProjectile *GetTaskThrow() const;
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
+    class CTaskSimpleInAir *GetTaskInAir() const;
+    class CTaskSimpleClimb *GetTaskClimb() const;
+    bool GetUsingParachute() const;
+    void ClearTaskDuckSecondary();
+    C2dEffect *GetEffectInUse() const;
+    void SetEffectInUse(C2dEffect *pEffect);
 };
