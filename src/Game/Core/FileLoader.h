@@ -18,6 +18,16 @@ public:
     float quatz;
     float quatw;
     int32 instanceIndex;
+    // aaf.flags
+    enum
+    {
+        FLAG_NONE,
+        FLAG_LOWPRIORITY,
+        FLAG_FULLMATRIX,
+        FLAG_UNDERWATER = 4,
+        FLAG_TUNNEL = 8,
+        FLAG_TUNNELTRANSITION = 16,
+    };
     union
     {
         int32 areaCodeAndFlags;
@@ -81,6 +91,19 @@ struct CIPLFileBinaryHeader
 class CFileLoader
 {
 public:
+    static char ms_line[512];
+
+    static void LoadObjectTypes(const char *pFilename);
+    static void ReloadObjectTypes(const char *pFilename);
+    static void ReloadPaths(const char *pFilename);
+    static void LoadScene(const char *pFilename);
+    static void LoadLevel(const char *pDatFilename);
+    static void LoadAtomicFile(const char *pFilename);
+    static RpClump *LoadAtomicFile2Return(const char *pFilename);
+    static void LoadClumpFile(const char *pFilename);
+    static RwTexDictionary *LoadTexDictionary(const char *pFilename);
+    static void AddTexDictionaries(RwTexDictionary *pMasterTxd, RwTexDictionary *pTxd);
+    static void SaveTexDictionary(RwTexDictionary *pTxd, const char *pFilename);
     static bool LoadAtomicFile(RwStream *pStream, uint32 index);
     static bool LoadClumpFile(RwStream *pStream, uint32 index);
     static bool StartLoadClumpFile(RwStream *pStream, uint32 index);
@@ -95,10 +118,33 @@ public:
     static void LoadCollisionModelVer4(uint8 *pBuffer, uint32 size, CColModel &colModel, const char *pModelName);
     static char *LoadLine(int32 fid);
 private:
+    static RpAtomic *FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data);
     static RpAtomic *SetRelatedModelInfoCB(RpAtomic *pAtomic, void *data);
     static void LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox);
+    static int32 LoadObject(const char *pLine);
+    static int32 LoadTimeObject(const char *pLine);
+    static int32 LoadWeaponObject(const char *pLine);
+    static int32 LoadAnimatedClumpObject(const char *pLine);
+    static int32 LoadClumpObject(const char *pLine);
+    static int32 LoadVehicleObject(const char *pLine);
+    static int32 LoadPedObject(const char *pLine);
+    static int32 LoadPathHeader(const char *pLine, int32 &type);
+    static void LoadPedPathNode(const char *pLine, int32 pathId, int32 nodeId);
+    static void LoadCarPathNode(const char *pLine, int32 pathId, int32 nodeId, bool bOnWater);
+    static void LoadGarage(const char *pLine);
+    static void LoadEntryExit(const char *pLine);
+    static void Load2dEffect(const char *pLine);
+    static void LoadTXDParent(const char *pLine);
+    static void LoadCullZone(const char *pLine);
+    static void LoadOcclusionVolume(const char *pLine, const char *pFilename);
+    static void LoadAudioZone(const char *pLine);
 public:
     static CEntity *LoadObjectInstance(const char *pLine);
     static CEntity *LoadObjectInstance(CFileObjectInstance *pObject, const char *pName);
+    static void LoadZone(const char *pLine);
+    static void LoadPickup(const char *pLine);
+    static void LoadCarGenerator(const char *pLine, int32 level);
     static void LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level);
+    static void LoadStuntJump(const char *pLine);
+    static void LoadTimeCyclesModifier(const char *pLine);
 };

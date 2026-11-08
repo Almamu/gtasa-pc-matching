@@ -80,6 +80,17 @@ private:
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
 
+class CTaskComplexLeaveCarAndDie : public CTaskComplexLeaveCar
+{
+public:
+    // not inline here, as Android's is: CTaskComplexDieInCar::CreateSubTask calls a copy (62f1a0)
+    CTaskComplexLeaveCarAndDie(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime);
+    virtual ~CTaskComplexLeaveCarAndDie() {}
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+};
+
 class CTaskSimpleCarDrive : public CTaskSimple
 {
 public:
@@ -102,8 +113,16 @@ class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive
     int m_iTime;
     CTaskTimer m_timer;
 public:
-    CTaskSimpleCarDriveTimed(CVehicle *pTargetVehicle, const int iTime);
+    // inline: CTaskComplexSeekEntity::CreateSubTask (script9.cpp) inlines it, and others call a copy (5ff940)
+    CTaskSimpleCarDriveTimed(CVehicle *pTargetVehicle, const int iTime)
+        : CTaskSimpleCarDrive(pTargetVehicle, NULL, false),
+          m_iTime(iTime)
+    {
+    }
     virtual ~CTaskSimpleCarDriveTimed();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool ProcessPed(CPed *pPed);
 };
 
 class CTaskComplexStealCar : public CTaskComplex

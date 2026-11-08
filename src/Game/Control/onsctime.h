@@ -17,6 +17,7 @@ private:
 
 public:
     void ProcessForDisplayCounter(UInt16 CounterDisplayMethod);
+    uint8 GetColourID() { return iColour_id; }
     void SetColourID(uint8 iCol_id);
 };
 

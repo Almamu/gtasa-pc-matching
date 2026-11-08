@@ -16,6 +16,8 @@
 #define MI_ATOMIC_CRANE 9
 #define MI_ATOMIC_NO_COVER 11
 #define MI_DONT_COLLIDE_WITH_FLYER 0x400
+#define MI_ATOMIC_DISPLAY_WET_ONLY 10
+#define MI_WET_ROAD_REFLECTION 0x100
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
@@ -39,16 +41,43 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CODEGLASS << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    void SetIsCodeGlass(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_CODEGLASS << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsArtistGlass() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    void SetIsArtistGlass(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsTree() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT; }
+    void SetIsTree(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsPalmTree() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_PALMTREE << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    void SetIsPalmTree(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_PALMTREE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetDontCollideWithFlyer() const { return m_flags & MI_DONT_COLLIDE_WITH_FLYER; }
+    void SetDontCollideWithFlyer(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags |= MI_DONT_COLLIDE_WITH_FLYER;
+        else
+            m_flags &= ~MI_DONT_COLLIDE_WITH_FLYER;
+    }
     uint32 GetIsAnyTree() const { return GetIsTree() || GetIsPalmTree(); }
     uint32 GetIsCrane() const
     {
@@ -58,7 +87,28 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    void SetDoesNotProvideCover(uint32 Arg)
+    {
+        if (Arg)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetIsDisplayInWetOnly() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_DISPLAY_WET_ONLY << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    void SetIsDisplayInWetOnly(uint32 isDisplayWet)
+    {
+        if (isDisplayWet)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_DISPLAY_WET_ONLY << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
+    void SetWetRoadReflection(uint32 useWetRoadReflection)
+    {
+        if (useWetRoadReflection)
+            m_flags |= MI_WET_ROAD_REFLECTION;
+        else
+            m_flags &= ~MI_WET_ROAD_REFLECTION;
+    }
     uint32 GetIsPlantFriendly() const { return m_flags & MI_PLANT_FRIENDLY; }
     void SetIsPlantFriendly(uint32 isPFriendly)
     {
@@ -68,9 +118,19 @@ public:
             m_flags &= ~MI_PLANT_FRIENDLY;
     }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
+    void SetIsTag(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsGarageDoor() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    void SetIsGarageDoor(uint32 isGarageDoor)
+    {
+        if (isGarageDoor)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
     }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
     uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }

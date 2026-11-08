@@ -9,7 +9,21 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
-#define QT_TRIGGER_SCRIPT 5
+// CPedQueueAttr::m_type
+enum ePedQueueType
+{
+    QT_ATM,
+    QT_SEAT,
+    QT_BUS_STOP,
+    QT_PIZZA,
+    QT_SHELTER,
+    QT_TRIGGER_SCRIPT,
+    QT_LOOK_AT,
+    QT_SCRIPTED,
+    QT_PARK,
+    QT_STEP,
+    MAX_NUM_QUEUE_TYPES,
+};
 
 enum e2dEffectType
 {

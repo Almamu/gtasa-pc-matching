@@ -766,7 +766,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
     if (bCameraAvailable)
     {
         // 2: Android's DARK_SCREEN
-        if (TheCamera.GetFadeStage() == 2)
+        if (TheCamera.GetScreenFadeStatus() == 2)
             CGame::DrasticTidyUpMemory(true);
         else
             CGame::DrasticTidyUpMemory(false);

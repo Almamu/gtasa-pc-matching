@@ -8,7 +8,7 @@ extern _Z29GetAnimHierarchyFromSkinClumpP7RpClump:near
 extern _Z30RpHAnimHierarchyGetMatrixArrayP16RpHAnimHierarchy:near
 extern _ZN7CEntity13UpdateRpHAnimEv:near
 extern _ZmlRK7CMatrixRK7CVector:near
-extern unkBonePosStuff:byte
+extern aStdBonePosisions:byte
 public _ZN4CPed15GetBonePositionER5RwV3djb
 public loc_5e42a9
 public loc_5e42e6
@@ -58,7 +58,7 @@ jne short loc_5e42a9
 mov eax, dword ptr [esp + 01Ch]
 mov esi, dword ptr [esi + 014h]
 lea eax, [eax + eax*2]
-lea ecx, [eax*4 + unkBonePosStuff]
+lea ecx, [eax*4 + aStdBonePosisions]
 push ecx
 lea edx, [esp + 0Ch]
 push esi

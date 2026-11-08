@@ -1,6 +1,8 @@
 #include "gangwars.h"
 #include "script.h"
 #include "../Core/General.h"
+#include "../FrontEnd/Radar.h"
+#include "../FrontEnd/hud.h"
 #include "../Core/Stats.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
@@ -8,6 +10,27 @@
 #include "../Peds/PedType.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
+#include "carctrl.h"
+#include "../Core/Pools.h"
+#include "../Core/Timer.h"
+#include "../Peds/Ped.h"
+#include "../Peds/copped.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskTypes.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/Heli.h"
+#include <string.h>
+
+#define strcasecmp _stricmp
+
+extern UInt8 gaGangColoursR[10];
+extern UInt8 gaGangColoursG[10];
+extern UInt8 gaGangColoursB[10];
 
 bool CGangWars::bGangWarsActive;
 bool CGangWars::bTrainingMission;
@@ -19,6 +42,7 @@ Int32 CGangWars::State;
 float CGangWars::Provocation;
 float CGangWars::TimeTillNextAttack;
 bool CGangWars::bIsPlayerOnAMission;
+CAutomobile *pDriveByCar;
 
 void CGangWars::InitAtStartOfGame()
 {
@@ -105,6 +129,77 @@ bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
     return false;
 }
 
+#ifdef NONMATCHING
+// 111 bytes differ: the inner loop steps a pointer to the zone's x2 (+0x16) where the original's points at x1 (+0x10),
+// so every field's displacement and the registers after it differ. A CZone * local got it from 341 bytes to this, and
+// Android's >= 16 is > 15 here; UInt16 counters, the stores to pZoneToFightOver and pZoneInfoToFightOver before Gang1,
+// and x2 + x1 didn't help
+bool CGangWars::PickZoneToAttack()
+{
+    CCarCtrl::InitSequence(CTheZones::TotalNumberOfNavigationZones);
+
+    for (Int32 Zone = 0; Zone < CTheZones::TotalNumberOfNavigationZones; Zone++)
+    {
+        Int32 ZoneToTry = CCarCtrl::FindSequenceElement(Zone);
+
+        if (CTheZones::NavigationZoneArray[ZoneToTry].ZoneInfoIndex)
+        {
+            UInt32 InfoZoneToTry = CTheZones::NavigationZoneArray[ZoneToTry].ZoneInfoIndex;
+
+            Int32 TotalEnemyStrength = CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[0] +
+                                       CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[2];
+
+            if (TotalEnemyStrength >= 20)
+            {
+                for (Int32 PlayerZone = 0; PlayerZone < CTheZones::TotalNumberOfNavigationZones; PlayerZone++)
+                {
+                    CZone *pPlayerZone = &CTheZones::NavigationZoneArray[PlayerZone];
+                    if (pPlayerZone->ZoneInfoIndex)
+                    {
+                        // float constants here (fild and fcomp), where Android compares the Int16s with ints
+                        if (pPlayerZone->x1 > 2500.0f ||
+                            pPlayerZone->x2 < 2500.0f ||
+                            pPlayerZone->y1 > -1666.0f ||
+                            pPlayerZone->y2 < -1666.0f)
+                        {
+                            UInt32 PlayerInfoZoneToTry = pPlayerZone->ZoneInfoIndex;
+
+                            if (CTheZones::ZoneInfoArray[PlayerInfoZoneToTry].aGangStrengths[1] > 15)
+                            {
+                                if (CTheZones::Calc2DDistanceBetween2Zones(
+                                        &CTheZones::NavigationZoneArray[ZoneToTry],
+                                        pPlayerZone) < 10.0f)
+                                {
+                                    if (CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[0] >
+                                        CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[2])
+                                        Gang1 = 0;
+                                    else
+                                        Gang1 = 2;
+
+                                    pZoneInfoToFightOver = &CTheZones::ZoneInfoArray[PlayerInfoZoneToTry];
+                                    pZoneToFightOver = pPlayerZone;
+                                    PointOfAttack = CVector((pPlayerZone->x1 +
+                                                             pPlayerZone->x2) *
+                                                                0.5f,
+                                                            (pPlayerZone->y1 +
+                                                             pPlayerZone->y2) *
+                                                                0.5f,
+                                                            10.0f);
+
+                                    if ((PointOfAttack - FindPlayerCoors(-1)).Magnitude2D() > 60.0f)
+                                        return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+#endif
+
 void CGangWars::TellStreamingWhichGangsAreNeeded(Int32 *pRequiredGangs)
 {
     if (State2 != 0)
@@ -119,6 +214,85 @@ void CGangWars::TellStreamingWhichGangsAreNeeded(Int32 *pRequiredGangs)
 UInt32 CGangWars::CalculateTimeTillNextAttack()
 {
     return CGeneral::GetRandomNumberInRange(0.6f, 1.5f) * 1080000;
+}
+
+void CGangWars::UpdateTerritoryUnderControlPercentage()
+{
+    Int32 PlayerControlledZones = 0;
+    Int32 Enemy1ControlledZones = 0;
+    Int32 Enemy2ControlledZones = 0;
+
+    for (Int32 Zone = 0; Zone < CTheZones::TotalNumberOfNavigationZones; Zone++)
+    {
+        if (CTheZones::NavigationZoneArray[Zone].ZoneInfoIndex)
+        {
+            UInt32 InfoZoneToTry = CTheZones::NavigationZoneArray[Zone].ZoneInfoIndex;
+
+            Int32 TotalEnemyStrength = CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[0] +
+                                       CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[2];
+            Int32 PlayerStrength = CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[1];
+
+            if (TotalEnemyStrength != 0 || PlayerStrength != 0)
+            {
+                if (TotalEnemyStrength > PlayerStrength)
+                {
+                    if (CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[0] >
+                        CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[2])
+                    {
+                        Enemy1ControlledZones++;
+                    }
+                    else
+                    {
+                        Enemy2ControlledZones++;
+                    }
+                }
+                else
+                {
+                    PlayerControlledZones++;
+                }
+            }
+        }
+    }
+
+    // NUMBER_TERRITORIES_HELD and HIGHEST_NUMBER_TERRITORIES_HELD
+    CStats::SetStatValue(236, PlayerControlledZones);
+    CStats::SetStatValue(237, MAX((float)PlayerControlledZones, CStats::GetStatValue(237)));
+
+    if (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones == 0)
+    {
+        TerritoryUnderControlPercentage = 0.0f;
+    }
+    else
+    {
+        TerritoryUnderControlPercentage =
+            (float)PlayerControlledZones / (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones);
+
+        GangRatings[0] = 1;
+        GangRatingStrength[0] = PlayerControlledZones;
+        GangRatings[1] = 0;
+        GangRatingStrength[1] = Enemy1ControlledZones;
+        GangRatings[2] = 2;
+        GangRatingStrength[2] = Enemy2ControlledZones;
+
+        bool bChangeMade = true;
+        while (bChangeMade)
+        {
+            bChangeMade = false;
+            for (Int32 C = 0; C < 2; C++)
+            {
+                if (GangRatingStrength[C] < GangRatingStrength[C + 1])
+                {
+                    Int32 Temp = GangRatings[C];
+                    GangRatings[C] = GangRatings[C + 1];
+                    GangRatings[C + 1] = Temp;
+                    Temp = GangRatingStrength[C];
+                    GangRatingStrength[C] = GangRatingStrength[C + 1];
+                    GangRatingStrength[C + 1] = Temp;
+                    bChangeMade = true;
+                }
+            }
+        }
+    }
 }
 
 #ifdef NONMATCHING
@@ -150,6 +324,162 @@ void CGangWars::SetSpecificZoneToTriggerGangWar(Int32 Zone)
 {
     aSpecificZones[NumSpecificZones++] = Zone;
     CTheZones::FillZonesWithGangColours(false);
+}
+
+void CGangWars::CheerVictory()
+{
+    CPed *pPed = NULL;
+
+    CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(&pPed);
+
+    // CONTEXT_GLOBAL_TAKE_TURF_LAS_COLINAS (208) to CONTEXT_GLOBAL_TAKE_TURF_TEMPLE (219)
+    if (pPed)
+    {
+        if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "CHC"))
+            pPed->Say(208, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LFL"))
+            pPed->Say(209, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "EBE"))
+            pPed->Say(210, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "ELS"))
+            pPed->Say(211, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "JEF"))
+            pPed->Say(212, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "GLN"))
+            pPed->Say(213, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "IWD"))
+            pPed->Say(214, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "GAN"))
+            pPed->Say(215, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LMEX"))
+            pPed->Say(216, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LIND"))
+            pPed->Say(217, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "PLS"))
+            pPed->Say(218, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "SUN"))
+            pPed->Say(219, 0, 1.0f, false, false, false);
+    }
+}
+
+void CGangWars::StartDefensiveGangWar()
+{
+    // no IsPlayerOnAMission test here, where Android has one, and no == true
+    if (PickZoneToAttack())
+    {
+        Difficulty = TerritoryUnderControlPercentage;
+        CHud::SetHelpMessage(TheText.Get("GW_ATK"), true, false, true);
+        State2 = GW2_WAITINGFORPLAYER;
+
+        FightTimer = (FindPlayerCoors(-1) - PointOfAttack).Magnitude2D() * 200.0f + 240000.0f;
+        RadarBlip = CRadar::SetCoordBlip(BLIPTYPE_COORDS, PointOfAttack,
+                                         (gaGangColoursR[Gang1] << 24) | (gaGangColoursG[Gang1] << 16) |
+                                             (gaGangColoursB[Gang1] << 8) | 255,
+                                         BLIPDISPLAY_BLIPONLY, (Char *)"CODEGW1");
+
+        switch (Gang1)
+        {
+        case 0:
+            CRadar::SetBlipSprite(RadarBlip, 59);  // RADAR_SPRITE_GANG_P
+            break;
+        case 2:
+            CRadar::SetBlipSprite(RadarBlip, 60);  // RADAR_SPRITE_GANG_Y
+            break;
+        case 3:
+            CRadar::SetBlipSprite(RadarBlip, 58);  // RADAR_SPRITE_GANG_B
+            break;
+        case 4:
+            CRadar::SetBlipSprite(RadarBlip, 60);  // RADAR_SPRITE_GANG_Y
+            break;
+        default:
+            CRadar::SetBlipSprite(RadarBlip, 19);  // RADAR_SPRITE_ENEMYATTACK
+            break;
+        }
+
+        bPlayerIsCloseby = false;
+
+        pZoneInfoToFightOver->RadarMode = 2;  // RADARMODE_FLASHING
+        pZoneInfoToFightOver->RadarRed = 255;
+        pZoneInfoToFightOver->RadarGreen = 0;
+        pZoneInfoToFightOver->RadarBlue = 0;
+        pZoneInfoToFightOver->RadarAlpha = 160;
+    }
+    else
+    {
+        TimeTillNextAttack = CalculateTimeTillNextAttack();
+    }
+}
+
+#ifdef NONMATCHING
+// Right but for bytes rewritten in the shipped exe after compiling (decompiling.md, "some of the original isn't what cl
+// emits"): a 3-byte lea esp, [esp] before the loop where cl pads with 7, a swapped SIB byte in the in-use flag read
+// ([eax + edi - 1]) and four bytes of junk after the ret
+void CGangWars::ClearTheStreets()
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && !pPed->IsPlayer())
+        {
+            if (pPed->GetPedType() == PEDTYPE_CIVMALE || pPed->GetPedType() == PEDTYPE_CIVFEMALE)
+            {
+                CTaskComplexWander *p = (CTaskComplexWander *)pPed->GetPedIntelligence()->FindTaskActiveByType(
+                    CTaskTypes::TASK_COMPLEX_WANDER);
+                if (p)
+                    p->SetMoveState(PEDMOVE_SPRINT);
+            }
+        }
+    }
+}
+#endif
+
+bool CGangWars::AttackWaveOvercome()
+{
+    Int32 PedsInWave = 0;
+    Int32 PedsInWaveNearby = 0;
+
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && pPed->m_nPedFlags.bPartOfAttackWave)
+        {
+            if (pPed->GetPedState() != PED_DEAD && pPed->GetPedState() != PED_DIE)
+            {
+                PedsInWave++;
+                if ((pPed->GetPosition() - FindPlayerCoors(-1)).Magnitude2D() < 45.0f)
+                    PedsInWaveNearby++;
+            }
+            else
+            {
+                pPed->m_nPedFlags.bPartOfAttackWave = false;
+                pPed->SetCharCreatedBy(RANDOM_CHAR);
+            }
+        }
+    }
+
+    return PedsInWave <= 1 && PedsInWaveNearby == 0;
+}
+
+void CGangWars::ReleaseCarsInAttackWave()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && pVehicle->m_nVehicleFlags.bPartOfAttackWave)
+        {
+            pVehicle->m_nVehicleFlags.bPartOfAttackWave = false;
+            pVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+        }
+    }
 }
 
 void CGangWars::StrengthenPlayerInfluenceInZone(Int32 Amount)
@@ -205,6 +535,104 @@ bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
         CStats::IncrementStat(234, 1.0f);
 
     return TotalEnemyStrengthRemaining == 0;
+}
+
+void CGangWars::StartOffensiveGangWar()
+{
+    CoorsOfPlayerAtStartOfWar = FindPlayerCoors(-1);
+    // a local here, where Android uses the static throughout: the loop reads the zone through the register
+    CZoneInfo *pZoneInfo = CTheZones::GetZoneInfo(&CoorsOfPlayerAtStartOfWar, &pZoneToFightOver);
+    pZoneInfoToFightOver = pZoneInfo;
+    Difficulty = TerritoryUnderControlPercentage;
+
+    if (CanPlayerStartAGangWarHere(pZoneInfo))
+    {
+        Int32 TotalEnemyGangStrength = 0;
+        Int32 HighestGangStrength = 0, SecondHighestGangStrength = 0;
+        for (Int32 Gang = 0; Gang < 10; Gang++)
+        {
+            if (Gang != 1)
+            {
+                TotalEnemyGangStrength += pZoneInfo->aGangStrengths[Gang];
+                if (pZoneInfo->aGangStrengths[Gang] > HighestGangStrength)
+                {
+                    Gang2 = Gang1;
+                    SecondHighestGangStrength = HighestGangStrength;
+                    Gang1 = Gang;
+                    HighestGangStrength = pZoneInfo->aGangStrengths[Gang];
+                }
+                else if (pZoneInfo->aGangStrengths[Gang] > SecondHighestGangStrength)
+                {
+                    SecondHighestGangStrength = pZoneInfo->aGangStrengths[Gang];
+                    Gang2 = Gang;
+                }
+            }
+        }
+
+        Provocation = 0.0f;
+
+        if (TotalEnemyGangStrength > 0 && (Gang1 == 0 || Gang1 == 2) && State2 == GW2_INACTIVE)
+        {
+            CMessages::AddMessage(TheText.Get("GW_PROV"), 4500, 1, true);
+            CMessages::AddToPreviousBriefArray(TheText.Get("GW_PROV"), -1, -1, -1, -1, -1, -1, NULL);
+
+            TimeStarted = CTimer::GetTimeInMilliseconds();
+            State = GW_CLEARINGSTREETS;
+            ClearTheStreets();
+
+            WarFerocity = MIN(2, TotalEnemyGangStrength / 15);
+
+            if (CStats::GetStatValue(181) < 0.0f)  // CITIES_PASSED: never true, the stat counts up from 0
+            {
+                if (TerritoryUnderControlPercentage <= 0.4f)
+                {
+                    WarFerocity = 0;
+                }
+                else if (TerritoryUnderControlPercentage >= 0.5f)
+                {
+                    WarFerocity = 5;
+                }
+            }
+
+            if (bTrainingMission)
+                WarFerocity = 0;
+
+            if (HighestGangStrength > SecondHighestGangStrength / 3)
+            {
+                Gang2 = Gang1;
+            }
+
+            TellGangMembersTo(0);  // attack the player
+
+            pZoneInfoToFightOver->RadarMode = 2;  // RADARMODE_FLASHING
+            pZoneInfoToFightOver->RadarRed = 255;
+            pZoneInfoToFightOver->RadarGreen = 0;
+            pZoneInfoToFightOver->RadarBlue = 0;
+            pZoneInfoToFightOver->RadarAlpha = 160;
+
+            pDriveByCar = NULL;
+        }
+    }
+    else
+    {
+        Provocation = 0.0f;
+    }
+}
+
+void CGangWars::DoStuffWhenPlayerVictorious()
+{
+    ReleasePedsInAttackWave(true, false);
+    ReleaseCarsInAttackWave();
+    CheerVictory();
+    State = GW_INACTIVE;
+    CMessages::AddMessage(TheText.Get("GW_YRS"), 4500, 1, true);
+    CMessages::AddToPreviousBriefArray(TheText.Get("GW_YRS"), -1, -1, -1, -1, -1, -1, NULL);
+    Provocation = 0.0f;
+    TellGangMembersTo(1);  // back to wandering
+    CStats::IncrementStat(68, 45.0f);
+    CTheZones::FillZonesWithGangColours(false);
+
+    TimeTillNextAttack = CMaths::Max(TimeTillNextAttack - 240000.0f, 30000.0f);
 }
 
 void CGangWars::EndGangWar(const bool bMakePedsWanderAway)

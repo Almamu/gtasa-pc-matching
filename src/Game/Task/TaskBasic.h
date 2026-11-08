@@ -65,6 +65,52 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+class CTaskSimpleSetStayInSamePlace : public CTaskSimple
+{
+    bool m_bStayInSamePlace;
+public:
+    CTaskSimpleSetStayInSamePlace(const bool bStayInSamePlace);
+    virtual ~CTaskSimpleSetStayInSamePlace();
+    virtual CTask *Clone() const { return new CTaskSimpleSetStayInSamePlace(m_bStayInSamePlace); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_STAY_IN_SAME_PLACE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleSetKindaStayInSamePlace : public CTaskSimple
+{
+    bool m_bKindaStayInSamePlace;
+public:
+    CTaskSimpleSetKindaStayInSamePlace(const bool bKindaStayInSamePlace);
+    virtual ~CTaskSimpleSetKindaStayInSamePlace();
+    virtual CTask *Clone() const { return new CTaskSimpleSetKindaStayInSamePlace(m_bKindaStayInSamePlace); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_KINDA_STAY_IN_SAME_PLACE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleDuckToggle : public CTaskSimple
+{
+public:
+    // m_nToggleType (the DWARF's anonymous enum, TaskBasic.h:279): AUTO toggles, stopping a duck the ped is doing
+    // and starting one otherwise
+    enum
+    {
+        TOGGLE_DUCK_AUTO = -1,
+        TOGGLE_DUCK_OFF,
+        TOGGLE_DUCK_ON,
+    };
+private:
+    int m_nToggleType;
+public:
+    CTaskSimpleDuckToggle(int);
+    virtual ~CTaskSimpleDuckToggle();
+    virtual CTask *Clone() const { return new CTaskSimpleDuckToggle(m_nToggleType); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DUCK_TOGGLE; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
 class CTaskSimpleStandStill : public CTaskSimple
 {
 protected:
@@ -76,10 +122,43 @@ protected:
 public:
     CTaskSimpleStandStill(const int, const bool, const bool, float);
     virtual ~CTaskSimpleStandStill();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleStandStill(m_iDuration, m_bForever, m_bTillStopped, m_fIdleBlendDelta);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_STAND_STILL; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+    {
+        if (iPriority == ABORT_PRIORITY_LEISURE)
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
+        return true;
+    }
     virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskSimpleOnEscalator : public CTaskSimpleStandStill
+{
+public:
+    CTaskSimpleOnEscalator()
+        : CTaskSimpleStandStill(0, true, false, 8.0f)
+    {
+    }
+    virtual ~CTaskSimpleOnEscalator() {}
+    virtual CTask *Clone() const { return new CTaskSimpleOnEscalator(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_ON_ESCALATOR; }
+    virtual bool ProcessPed(CPed *pPed);
+};
+
+class CTaskComplexBeStill : public CTaskComplex
+{
+public:
+    CTaskComplexBeStill() {}
+    virtual ~CTaskComplexBeStill() {}
+    virtual CTask *Clone() const { return new CTaskComplexBeStill(); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_BE_STILL; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
 
 class CTaskSimpleUninterruptable : public CTaskSimple
@@ -307,4 +386,56 @@ public:
     void BlendOut(int32 slotID, int32 blendOutTime);
     bool8 IsSlotEmpty(int32 slotID);
     CTaskSimpleIKChain *GetTaskAtSlot(int32 slotID);
+};
+
+class CPedAttractor;
+class CScriptedEffectPair;
+
+// Partial: Clone and GetTaskType are inline in Android's, which needs TaskTypes.h's values for them
+// 0x14 bytes, as CPedAttractor::BroadcastArrival allocates it
+class CTaskComplexWaitAtAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pAttractor;
+    int m_iSlot;
+public:
+    CTaskComplexWaitAtAttractor(CPedAttractor *, const int);
+    virtual ~CTaskComplexWaitAtAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x10 bytes, as CPedAttractor::BroadcastArrival allocates it
+class CTaskComplexUseAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pAttractor;
+public:
+    CTaskComplexUseAttractor(CPedAttractor *);
+    virtual ~CTaskComplexUseAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x24 bytes, as CPedAttractor::BroadcastArrival allocates it
+class CTaskComplexUsePairedAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pPedAttractor;
+    CPed *m_pPartnerPed;
+    bool m_bIsLeader;
+    const CScriptedEffectPair *m_pCurrentEffectPair;
+    int m_iPartnerProgress;
+    int m_iSoloProgress;
+public:
+    CTaskComplexUsePairedAttractor(CPedAttractor *);
+    virtual ~CTaskComplexUsePairedAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
