@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CPhysical__setSpeed
+public _ZN9CPhysical12SetMoveSpeedEfff
 .text segment byte public use32 'CODE'
-CPhysical__setSpeed:
+_ZN9CPhysical12SetMoveSpeedEfff:
 sub esp, 0Ch
 mov eax, dword ptr [esp + 010h]
 mov edx, dword ptr [esp + 014h]

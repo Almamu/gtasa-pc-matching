@@ -56,3 +56,26 @@ enum
     PED_JAW,
     MAX_PED_NODES,
 };
+
+// the trains' frames (CTrain::m_aTrainNodes' indices), from Android's HierarchyIds.h
+enum
+{
+    TRAIN_NULL = 0,
+    TRAIN_DOORLHS,
+    TRAIN_DOORRHS,
+    TRAIN_WHEEL_RF1,
+    TRAIN_WHEEL_RF2,
+    TRAIN_WHEEL_RF3,
+    TRAIN_WHEEL_RR1,
+    TRAIN_WHEEL_RR2,
+    TRAIN_WHEEL_RR3,
+    TRAIN_WHEEL_LF1,
+    TRAIN_WHEEL_LF2,
+    TRAIN_WHEEL_LF3,
+    TRAIN_WHEEL_LR1,
+    TRAIN_WHEEL_LR2,
+    TRAIN_WHEEL_LR3,
+    TRAIN_BOGIE_FRONT,
+    TRAIN_BOGIE_REAR,
+    MAX_TRAIN_NODES,
+};

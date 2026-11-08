@@ -52,6 +52,7 @@ REL32 = 20
 # what pads a function up to the next one
 PADDING = (0xcc, 0x90, 0x00)
 STRING_PREFIX = "??_C@"
+FLOAT_PREFIX = "__real@"
 FULL_DIFF = False
 CONTEXT = 3
 MATCHING = "matching"
@@ -398,8 +399,8 @@ def main():
             # a draft's references can't be told from bytes that don't match
             if status != NONMATCHING or options.accept:
                 for name, target in targets_now.items():
-                    # the original has some strings twice, in the game and in RenderWare
-                    if not name.startswith(STRING_PREFIX) and targets.setdefault(name, target) != target:
+                    # the original can keep identical constants in different objects at different addresses
+                    if not name.startswith((STRING_PREFIX, FLOAT_PREFIX)) and targets.setdefault(name, target) != target:
                         problems.append(f"{name} goes to {target:x}, and to {targets[name]:x} from another function")
             print(f"{address:08x} {original.sizes.get(address, (0, '?'))[1]}: {'matches' if not problems else 'DIFFERS'}")
             if status == NONMATCHING and not options.accept:

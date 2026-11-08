@@ -370,7 +370,9 @@ def script_lines(files, placed, readies, fixed, padded):
                 name = funclet_name(int(row["address"], 16))
                 lines += placement(readies[row["source"]], name, int(row["funclet_size"]) * padded, row["funclet_fill"])
             elif start not in funclet_files:
-                lines += [f'    "{os.path.relpath(object_path(path), ROOT)}"({section})' for section in inputs]
+                # the same spelling as the response file's, or ld on Windows loads the object a second time
+                obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
+                lines += [f'    "{obj}"({section})' for section in inputs]
         lines.append("  }")
     if not fixed:
         lines.append("  .idata ALIGN(0x1000) : {")

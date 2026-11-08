@@ -119,3 +119,55 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 };
+
+class CTaskComplexInAirAndLand : public CTaskComplex
+{
+    uint8 m_bIsJumping;
+    uint8 m_bIsFallingToDeath;
+    uint8 m_bDisableClimb;
+public:
+    CTaskComplexInAirAndLand(bool, bool);
+    virtual ~CTaskComplexInAirAndLand();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexStuckInAir : public CTaskComplex
+{
+public:
+    CTaskComplexStuckInAir();
+    virtual ~CTaskComplexStuckInAir();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexJump : public CTaskComplex
+{
+    int32 m_nForceClimb;
+    bool m_bUsePlayerLaunchForce;
+public:
+    // m_nForceClimb's values (the DWARF's anonymous enum, TaskJumpFall.h:597): no climbing, climb if an edge is found,
+    // always try to climb
+    enum
+    {
+        CLIMB_DISABLE = -1,
+        CLIMB_OK,
+        CLIMB_FORCE,
+    };
+
+    CTaskComplexJump(int32);
+    virtual ~CTaskComplexJump();
+    virtual CTask *Clone() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
+};

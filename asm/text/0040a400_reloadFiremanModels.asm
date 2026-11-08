@@ -16,11 +16,11 @@ extern unk_8a5ae8:byte
 extern unk_8a5aec:byte
 extern unk_8a5af0:byte
 extern unk_8e4cd0:byte
-public _reloadFiremanModels
+public _ZN10CStreaming26StreamFireEngineAndFiremanEb
 public loc_40a557
 public loc_40a559
 .text segment byte public use32 'CODE'
-_reloadFiremanModels:
+_ZN10CStreaming26StreamFireEngineAndFiremanEb:
 mov eax, dword ptr ds:[unk_8a5ae8]
 push edi
 mov edi, dword ptr ds:[_ZN9CTheZones11m_CurrLevelE]

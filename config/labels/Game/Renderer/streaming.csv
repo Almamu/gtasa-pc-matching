@@ -72,7 +72,7 @@ _getAmbulanceModelId,__placed_f407d30,0
 _getFiretruckModelId,__placed_f407dc0,0
 _isModelExists,__placed_f407800,0
 _releaseExternalScript,__placed_f40c1c0,0
-_reloadFiremanModels,__placed_f40a400,0
+_ZN10CStreaming26StreamFireEngineAndFiremanEb,__placed_f40a400,0
 _reloadMedicModels,__placed_f40a2a0,0
 _sub_407540,__placed_f407540,0
 _sub_407560,__placed_f407560,0

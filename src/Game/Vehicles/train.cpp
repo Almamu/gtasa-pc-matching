@@ -24,6 +24,47 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Event/EventGroup.h"
+#include "../Event/Events.h"
+#include "../Maths/matrix.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/population.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskCar.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Task/TaskSeekEntity.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/copped.h"
+#include "../Core/Camera.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Control/carctrl.h"
+#include "../Core/Pad.h"
+#include "Floater.h"
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+// Frontend.cpp's, which no header declares yet
+extern bool gbModelViewer;
+// Floater.cpp's
+extern cBuoyancy mod_Buoyancy;
+
+// Android's PedIntelligence.h declares it; no header here does yet
+class CDecisionMakerTypes
+{
+public:
+    enum
+    {
+        DECISION_MAKER_PED_EMPTY = 6,
+    };
+};
 
 CVector CTrain::aStationCoors[6] = {
     CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),
@@ -32,6 +73,10 @@ CVector CTrain::aStationCoors[6] = {
 
 bool CTrain::bDisableRandomTrains;
 Int32 CTrain::GenTrain_Status;
+Int32 CTrain::GenTrain_GenerationNode;
+bool CTrain::GenTrain_Direction;
+UInt32 CTrain::GenTrain_TrainConfig;
+Int32 CTrain::GenTrain_Track;
 
 Int32 NumTrackNodes[4];
 CTrainNode *pTrackNodes[4];
@@ -271,6 +316,531 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
     return ClosestNode;
 }
 
+#ifdef NONMATCHING
+// Android's locals DerailSpeed (0.95 there) and BendyLimit are data on PC, after aStationCoors
+static float BendyLimit = 0.996f;
+static float DerailSpeed = 1.0f;
+
+// 12 bytes short of the original's 0x1710, with the same calls and branches. What's left: the bend test's dot product
+// sums z, x, y in the original (written out or as DotProduct, it's z, y, x here), the node loops keep TempCurrentNode
+// and NextDist in other registers and slots, the average move and turn speeds add their operands the other way round,
+// three static-frame compares test `ah, 1` where this has `ah, 5`, and the buoyancy tail has an epilogue of its own here.
+// PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
+// the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
+// clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
+void CTrain::ProcessControl()
+{
+    float CurrentDist, NextDist, SegmentLength;
+    UInt16 NextNode, TempCurrentNode;
+    float Inter, PositionOnTrackFront, RearZ, RearY, RearX, FrontX, FrontY, FrontZ;
+    CVector TempUp, TempFront, TempRight, OldPosition;
+    float fOldHeading;
+    float TotalLengthOfTrack_T;
+    CTrainNode *pTrackNodes_T;
+    Int16 NumTrackNodes_T;
+
+    m_nVehicleFlags.bWarnedPeds = false;
+    m_VehicleAudioEntity.Service();
+
+    if (gbModelViewer)
+        return;
+
+    OldPosition = GetPosition();
+    fOldHeading = GetHeading();
+    TotalLengthOfTrack_T = TotalLengthOfTrack[TrainType];
+    pTrackNodes_T = pTrackNodes[TrainType];
+    NumTrackNodes_T = NumTrackNodes[TrainType];
+
+    if (!m_nTrainFlags.bDerailed)
+    {
+        if (m_nTrainFlags.bEngine)
+        {
+            CPad *pPad = CPad::GetPad(0);
+            if (pDriver && pDriver->IsPlayer())
+                pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+
+            Int32 NumWagons = FindNumCarriagesPulled();
+
+            if (!m_nTrainFlags.bDirection)
+                LinearSpeed = -LinearSpeed;
+
+            if (GetStatus() == STATUS_PLAYER)
+            {
+                if (ABS(LinearSpeed) < 0.001f)
+                {
+                    Brake = 0.0f;
+                    Gas = pPad->GetAccelerate() - pPad->GetBrake();
+                }
+                else if (LinearSpeed > 0.0f)
+                {
+                    Brake = pPad->GetBrake();
+                    Gas = pPad->GetAccelerate();
+                }
+                else
+                {
+                    Gas = -pPad->GetBrake();
+                    Brake = pPad->GetAccelerate();
+                }
+            }
+            else
+            {
+                float DesiredSpeed = AutoPilot.CruiseSpeed;
+                int iStopAtStationDuration = m_nTrainFlags.bHasPassengerCarriages ? 20000 : 10000;
+
+                // A stop at a station: the doors stay open for iStopAtStationDuration, close over the next 8 s, and
+                // the train stands 4 s more before it moves off; otherwise it slows down for the next station.
+                if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (UInt32)iStopAtStationDuration)
+                {
+                    DesiredSpeed = 0.0f;
+                    if (!m_nTrainFlags.bAtStation)
+                    {
+                        CTrain *train = this;
+                        while (train)
+                        {
+                            train->m_nTrainFlags.bAtStation = true;
+                            train->m_nTrainFlags.bPassengersCanBoard = true;
+                            train->m_PassengersMode = EReadyToDisembark;
+                            train = train->pLinkedToBackward;
+                        }
+                    }
+                }
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (UInt32)iStopAtStationDuration + 8000)
+                {
+                    DesiredSpeed = 0.0f;
+                    if (m_nTrainFlags.bAtStation)
+                    {
+                        CTrain *train = this;
+                        while (train)
+                        {
+                            train->m_nTrainFlags.bPassengersCanBoard = false;
+                            train->m_PassengersMode = EFinishedBoarding;
+                            train = train->pLinkedToBackward;
+                        }
+                    }
+                }
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer <
+                         (UInt32)iStopAtStationDuration + 12000)
+                {
+                    if (m_nTrainFlags.bAtStation)
+                    {
+                        CTrain *train = this;
+                        while (train)
+                        {
+                            train->m_nTrainFlags.bAtStation = false;
+                            train->m_PassengersMode = EFinishedBoarding;
+                            train = train->pLinkedToBackward;
+                        }
+                    }
+                }
+                else if (m_nTrainFlags.bStopForStations)
+                {
+                    float SlowDownSpeed;
+                    if (FindMaximumSpeedToStopAtStations(&SlowDownSpeed))
+                    {
+                        m_StopAtStationTimer = CTimer::GetTimeInMilliseconds();
+                        DesiredSpeed = 0.0f;
+                    }
+                    else
+                    {
+                        DesiredSpeed = MIN(DesiredSpeed, SlowDownSpeed);
+                    }
+                }
+
+                float SpeedDiff = DesiredSpeed / 50.0f - LinearSpeed;
+                if (SpeedDiff > 0.0f)
+                {
+                    Gas = MIN(SpeedDiff * 30.0f, 1.0f);
+                    Gas *= 255.0f;
+                    Brake = 0.0f;
+                }
+                else
+                {
+                    Gas = 0.0f;
+                    Brake = MIN(SpeedDiff * -30.0f, 1.0f);
+                    Brake *= 255.0f;
+                }
+            }
+
+            if (m_nTrainFlags.bIsForcedToSlowDown)
+            {
+                CVector VecToBarrier;
+                if (CGameLogic::CalcDistanceToForbiddenTrainCrossing(GetPosition(), m_vecMoveSpeed, true,
+                                                                     &VecToBarrier) < 230.0f)
+                {
+                    if (DotProduct(VecToBarrier, GetForward()) > 0.0f)
+                        Gas = CMaths::Min(0.0f, Gas);
+                    else
+                        Gas = CMaths::Max(0.0f, Gas);
+
+                    if (CGameLogic::CalcDistanceToForbiddenTrainCrossing(GetPosition(), m_vecMoveSpeed, false,
+                                                                         &VecToBarrier) < 230.0f)
+                        Brake = 512.0f;
+                }
+            }
+
+            // Gas and Brake run 0-255 (512 for a forced stop at a crossing), scaled by 1/256
+            LinearSpeed += ((Gas * 0.00390625f) * CTimer::GetTimeStep()) * 0.002f / (NumWagons + 3);
+            if (Brake != 0.0f)
+            {
+                float AbsSpeed = ABS(LinearSpeed);
+                float BrakingThisFrame = ((Brake * 0.00390625f) * CTimer::GetTimeStep()) * 0.006f / (NumWagons + 3);
+                if (AbsSpeed < BrakingThisFrame)
+                    LinearSpeed = 0.0f;
+                else if (LinearSpeed < 0.0f)
+                    LinearSpeed += BrakingThisFrame;
+                else
+                    LinearSpeed -= BrakingThisFrame;
+            }
+            LinearSpeed *= CMaths::Pow(0.99975f, CTimer::GetTimeStep());
+
+            if (!m_nTrainFlags.bDirection)
+                LinearSpeed = -LinearSpeed;
+
+            PositionOnTrack += LinearSpeed * CTimer::GetTimeStep();
+
+            if (GetStatus() == STATUS_PLAYER)
+            {
+                if (ABS(LinearSpeed) > DerailSpeed * 0.95f)
+                {
+                    CPad::GetPad(0)->StartShake(300, 70, 0);
+                    TheCamera.CamShake(0.1f, GetPosition().x, GetPosition().y, GetPosition().z);
+                }
+                if (ABS(LinearSpeed) > DerailSpeed)
+                {
+                    Int32 OldNode = CurrentNode - 1;
+                    if (OldNode < 0)
+                        OldNode = NumTrackNodes_T;
+                    Int32 VeryOldNode = OldNode - 1;
+                    if (VeryOldNode < 0)
+                        VeryOldNode = NumTrackNodes_T;
+                    CVector Vector1 = pTrackNodes_T[CurrentNode].GetCoors() - pTrackNodes_T[OldNode].GetCoors();
+                    CVector Vector2 = pTrackNodes_T[OldNode].GetCoors() - pTrackNodes_T[VeryOldNode].GetCoors();
+                    Vector1.Normalise();
+                    Vector2.Normalise();
+                    float DotPr = DotProduct(Vector1, Vector2);
+                    if (DotPr < BendyLimit)
+                    {
+                        CTrain *pNextOne = this;
+                        bool bInTunnel = false;
+                        while (pNextOne && !bInTunnel)
+                        {
+                            bInTunnel = pNextOne->IsInTunnel();
+                            pNextOne = pNextOne->pLinkedToBackward;
+                        }
+
+                        if (!bInTunnel)
+                        {
+                            CTrain *pNextOne = this;
+                            while (pNextOne)
+                            {
+                                pNextOne->m_nTrainFlags.bDerailed = true;
+                                pNextOne->m_nPhysicalFlags.bDontProcessCollisionOurSelves = false;
+                                pNextOne->m_nPhysicalFlags.bInfiniteMass = false;
+                                pNextOne->SetIsStatic(false);
+                                pNextOne = pNextOne->pLinkedToBackward;
+                            }
+                            CPhysical::ProcessControl();
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (pLinkedToForward)
+            {
+                LinearSpeed = pLinkedToForward->LinearSpeed;
+                PositionOnTrack = pLinkedToForward->PositionOnTrack + OffsetFromLeader;
+            }
+            else
+            {
+                LinearSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStep());
+                PositionOnTrack += LinearSpeed * CTimer::GetTimeStep();
+            }
+
+            if (m_nTrainFlags.bDoorsReady && m_nTrainFlags.bAtStation && !m_nTrainFlags.bEngine &&
+                m_nModelIndex == 570 && !m_nTrainFlags.bMissionTrain)
+            {
+                if (m_PassengersMode == EReadyToDisembark)
+                {
+                    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+                    if (pPlayerPed->m_pMyVehicle == this)
+                        m_NumPassengersOnTrain = 0;
+                    else
+                        m_NumPassengersOnTrain = (CGeneral::GetRandomNumber() & 3) + 1;
+                    m_PassengersMode = EDisembarking;
+                }
+                if (m_PassengersMode == EDisembarking)
+                {
+                    RemoveRandomPassenger();
+                    if (m_NumPassengersOnTrain == 0)
+                        m_PassengersMode = EReadyToBoard;
+                }
+                if (m_PassengersMode == EReadyToBoard)
+                {
+                    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+                    if (pPlayerPed->m_pMyVehicle == this)
+                        m_NumPassengersToBoard = 0;
+                    else
+                        m_NumPassengersToBoard = (CGeneral::GetRandomNumber() & 3) + 1;
+                    m_PassengersMode = EBoarding;
+                }
+                if (m_PassengersMode == EBoarding)
+                {
+                    if (m_nTrainFlags.bPassengersCanBoard)
+                    {
+                        AddNearbyPedAsRandomPassenger();
+                        if (m_NumPassengersOnTrain == m_NumPassengersToBoard)
+                            m_PassengersMode = EFinishedBoarding;
+                    }
+                }
+            }
+        }
+
+        while (PositionOnTrack < 0.0f)
+            PositionOnTrack += TotalLengthOfTrack_T;
+        while (PositionOnTrack >= TotalLengthOfTrack_T)
+            PositionOnTrack -= TotalLengthOfTrack_T;
+
+        CurrentDist = pTrackNodes_T[CurrentNode].GetLengthFromStart();
+        NextNode = CurrentNode + 1;
+        if (NextNode < NumTrackNodes_T)
+            NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
+        else
+        {
+            NextNode = 0;
+            NextDist = TotalLengthOfTrack_T;
+        }
+        while (PositionOnTrack < CurrentDist || PositionOnTrack > NextDist)
+        {
+            if (PositionOnTrack < CurrentDist)
+            {
+                CurrentNode = (CurrentNode - 1) % NumTrackNodes_T;
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TRAIN_CLACK, 0.0f);
+            }
+            else
+            {
+                CurrentNode = (CurrentNode + 1) % NumTrackNodes_T;
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TRAIN_CLACK, 0.0f);
+            }
+            CurrentDist = pTrackNodes_T[CurrentNode].GetLengthFromStart();
+            NextNode = CurrentNode + 1;
+            if (NextNode < NumTrackNodes_T)
+                NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
+            else
+            {
+                NextNode = 0;
+                NextDist = TotalLengthOfTrack_T;
+            }
+        }
+
+        SegmentLength = pTrackNodes_T[NextNode].GetLengthFromStart() - pTrackNodes_T[CurrentNode].GetLengthFromStart();
+        if (SegmentLength < 0.0f)
+            SegmentLength += TotalLengthOfTrack_T;
+        Inter = (PositionOnTrack - pTrackNodes_T[CurrentNode].GetLengthFromStart()) / SegmentLength;
+        RearX = (pTrackNodes_T[NextNode].GetCoorsX() * Inter) +
+                (pTrackNodes_T[CurrentNode].GetCoorsX() * (1.0f - Inter));
+        RearY = (pTrackNodes_T[NextNode].GetCoorsY() * Inter) +
+                (pTrackNodes_T[CurrentNode].GetCoorsY() * (1.0f - Inter));
+        RearZ = (pTrackNodes_T[NextNode].GetCoorsZ() * Inter) +
+                (pTrackNodes_T[CurrentNode].GetCoorsZ() * (1.0f - Inter));
+
+        float WagonLength = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y -
+                            CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+        PositionOnTrackFront = PositionOnTrack + WagonLength;
+        if (PositionOnTrackFront > TotalLengthOfTrack_T)
+            PositionOnTrackFront -= TotalLengthOfTrack_T;
+
+        TempCurrentNode = CurrentNode;
+        CurrentDist = pTrackNodes_T[TempCurrentNode].GetLengthFromStart();
+        NextNode = TempCurrentNode + 1;
+        if (NextNode < NumTrackNodes_T)
+            NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
+        else
+        {
+            NextNode = 0;
+            NextDist = TotalLengthOfTrack_T;
+        }
+        while (PositionOnTrackFront > NextDist || PositionOnTrackFront < CurrentDist)
+        {
+            TempCurrentNode = (TempCurrentNode + 1) % NumTrackNodes_T;
+            CurrentDist = pTrackNodes_T[TempCurrentNode].GetLengthFromStart();
+            NextNode = TempCurrentNode + 1;
+            if (NextNode < NumTrackNodes_T)
+                NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
+            else
+            {
+                NextNode = 0;
+                NextDist = TotalLengthOfTrack_T;
+            }
+        }
+
+        SegmentLength =
+            pTrackNodes_T[NextNode].GetLengthFromStart() - pTrackNodes_T[TempCurrentNode].GetLengthFromStart();
+        if (SegmentLength < 0.0f)
+            SegmentLength += TotalLengthOfTrack_T;
+        Inter = (PositionOnTrackFront - pTrackNodes_T[TempCurrentNode].GetLengthFromStart()) / SegmentLength;
+        FrontX = (pTrackNodes_T[NextNode].GetCoorsX() * Inter) +
+                 (pTrackNodes_T[TempCurrentNode].GetCoorsX() * (1.0f - Inter));
+        FrontY = (pTrackNodes_T[NextNode].GetCoorsY() * Inter) +
+                 (pTrackNodes_T[TempCurrentNode].GetCoorsY() * (1.0f - Inter));
+        FrontZ = (pTrackNodes_T[NextNode].GetCoorsZ() * Inter) +
+                 (pTrackNodes_T[TempCurrentNode].GetCoorsZ() * (1.0f - Inter));
+
+        GetMatrix().tx = (RearX + FrontX) * 0.5f;
+        GetMatrix().ty = (RearY + FrontY) * 0.5f;
+        GetMatrix().tz = (RearZ + FrontZ) * 0.5f;
+
+        float WheelHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
+        WheelHeight = pHandling->fSuspensionLowerLimit - WheelHeight;
+        GetMatrix().tz += WheelHeight;
+
+        TempFront = CVector(FrontX - RearX, FrontY - RearY, FrontZ - RearZ);
+        TempFront.Normalise();
+        if (!m_nTrainFlags.bDirection)
+            TempFront = -TempFront;
+        TempUp = CVector(0.0f, 0.0f, 1.0f);
+        TempRight = CrossProduct(TempFront, TempUp);
+        TempRight.Normalise();
+        TempUp = CrossProduct(TempRight, TempFront);
+
+        GetMatrix().xx = TempRight.x;
+        GetMatrix().yx = TempRight.y;
+        GetMatrix().zx = TempRight.z;
+        GetMatrix().xz = TempUp.x;
+        GetMatrix().yz = TempUp.y;
+        GetMatrix().zz = TempUp.z;
+        GetMatrix().xy = TempFront.x;
+        GetMatrix().yy = TempFront.y;
+        GetMatrix().zy = TempFront.z;
+
+        float light1 = CColTriangle::CalculateLighting(pTrackNodes_T[TempCurrentNode].GetLightingFromCollision(), 0.5f);
+        float light2 = CColTriangle::CalculateLighting(pTrackNodes_T[NextNode].GetLightingFromCollision(), 0.5f);
+        m_lightingFromCollision = light1 + (light2 - light1) * Inter;
+
+        SetMoveSpeed((GetPosition() - OldPosition) / CTimer::GetTimeStep());
+        float fHeadingDiff = GetHeading() - fOldHeading;
+        if (fHeadingDiff > PI)
+            fHeadingDiff -= TWOPI;
+        else if (fHeadingDiff < -PI)
+            fHeadingDiff += TWOPI;
+        SetTurnSpeed(0.0f, 0.0f, fHeadingDiff / CTimer::GetTimeStep());
+
+        if (m_nTrainFlags.bDerailed)
+        {
+            SetMoveSpeed(-1.0f * m_vecMoveSpeed);
+            m_vecTurnSpeed = -1.0f * m_vecTurnSpeed;
+            this->ApplyMoveSpeed();
+            SetMoveSpeed(-1.0f * m_vecMoveSpeed);
+            m_vecTurnSpeed = -1.0f * m_vecTurnSpeed;
+            CPhysical::ProcessControl();
+        }
+        else
+        {
+            m_vecMoveSpeed.x = CMaths::Max(m_vecMoveSpeed.x, -2.0f);
+            m_vecMoveSpeed.x = CMaths::Min(m_vecMoveSpeed.x, 2.0f);
+            m_vecMoveSpeed.y = CMaths::Max(m_vecMoveSpeed.y, -2.0f);
+            m_vecMoveSpeed.y = CMaths::Min(m_vecMoveSpeed.y, 2.0f);
+            m_vecMoveSpeed.z = CMaths::Max(m_vecMoveSpeed.z, -2.0f);
+            m_vecMoveSpeed.z = CMaths::Min(m_vecMoveSpeed.z, 2.0f);
+            m_vecTurnSpeed.x = CMaths::Max(m_vecTurnSpeed.x, -0.1f);
+            m_vecTurnSpeed.x = CMaths::Min(m_vecTurnSpeed.x, 0.1f);
+            m_vecTurnSpeed.y = CMaths::Max(m_vecTurnSpeed.y, -0.1f);
+            m_vecTurnSpeed.y = CMaths::Min(m_vecTurnSpeed.y, 0.1f);
+            m_vecTurnSpeed.z = CMaths::Max(m_vecTurnSpeed.z, -0.1f);
+            m_vecTurnSpeed.z = CMaths::Min(m_vecTurnSpeed.z, 0.1f);
+        }
+    }
+    else
+    {
+        bool bSkipPhysics = false;
+        if (!GetIsStuck())
+        {
+            float fMoveSpeedLimit, fTurnSpeedLimit, fDistanceLimit;
+            if (GetStatus() == STATUS_PLAYER)
+            {
+                fMoveSpeedLimit = 0.003f;
+                fTurnSpeedLimit = 0.003f * 0.3f;  // one ulp above 0.0009f, as in CAutomobile::ProcessControl
+                fDistanceLimit = 0.005f;
+            }
+            else
+            {
+                fMoveSpeedLimit = 0.006f;
+                fTurnSpeedLimit = 0.0015f;
+                fDistanceLimit = 0.015f;
+            }
+
+            m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
+            m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
+            if (!(m_vecAverageMoveSpeed.MagnitudeSqr() > CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) ||
+                  m_vecAverageTurnSpeed.MagnitudeSqr() > CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) ||
+                  GetDistanceTravelled() >= fDistanceLimit ||
+                  (GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed())))
+            {
+                m_nNoOfStaticFrames++;
+                if (m_nNoOfStaticFrames > 10)
+                {
+                    if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
+                    {
+                        if (m_nNoOfStaticFrames > 10)
+                            m_nNoOfStaticFrames = 10;
+                        m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                        m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+                        bSkipPhysics = true;
+                    }
+                }
+            }
+            else
+                m_nNoOfStaticFrames = 0;
+        }
+
+        if (bSkipPhysics)
+            CPhysical::SkipPhysics();
+        else
+        {
+            CPhysical::ProcessControl();
+
+            CVector CentreOfBuoyancy;
+            CVector BuoyancyForce;
+            if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
+            {
+                float fBuoyancyFraction, fPow;
+
+                m_nPhysicalFlags.bForceFullWaterCheck = true;
+                fBuoyancyFraction = BuoyancyForce.z / (MAX(CTimer::GetTimeStep(), 0.01f) * m_fMass * 0.008f);
+                fPow = CMaths::Pow(1.0f - fBuoyancyFraction * 0.05f, CTimer::GetTimeStep());
+                m_vecMoveSpeed *= fPow;
+                m_vecTurnSpeed *= fPow;
+
+                ApplyMoveForce(BuoyancyForce);
+                ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
+            }
+        }
+        return;
+    }
+
+    UpdateRwMatrix();
+    UpdateRwFrame();
+    RemoveAndAdd();
+    SetIsStuck(false);
+    SetIsInSafePosition(true);
+    SetWasPostponed(false);
+    m_fTrueDistanceTravelled = (OldPosition - GetPosition()).Magnitude();
+
+    if (m_nTrainFlags.bEngine || m_nTrainFlags.bCaboose)
+    {
+        CVector vecFrontPos =
+            GetPosition() +
+            GetMatrix().GetForward() * CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundBox().m_vecMax.y;
+        vecFrontPos += m_vecMoveSpeed * CTimer::GetTimeStep();
+        MarkSurroundingEntitiesForCollisionWithTrain(vecFrontPos, 3.0f, this, false);
+    }
+
+    if (!m_nVehicleFlags.bWarnedPeds)
+        CCarCtrl::ScanForPedDanger(this);
+}
+#endif
+
 float CTrain::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
     float f = 0.0f;
@@ -299,6 +869,66 @@ float CTrain::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 float CTrain::GetDooorAngleOpenRatio(const eDoors DoorId) const
 {
     return Door[DoorId].GetAngleOpenRatio();
+}
+
+void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
+{
+    if (DoorID != FRONT_LEFT_DOOR && DoorID != FRONT_RIGHT_DOOR)
+        return;
+
+    if (DoorID == FRONT_LEFT_DOOR)
+        index = TRAIN_DOORLHS;
+    else
+        index = TRAIN_DOORRHS;
+
+    if (m_aTrainNodes[index] == NULL)
+        return;
+
+    CMatrix matrix(RwFrameGetMatrix(m_aTrainNodes[index]), false);
+    CVector posn = matrix.GetTranslate();
+    float orien[3] = {0.0f, 0.0f, 0.0f};
+    bool bClosedAtStart = false;
+
+    if (Door[DoorID].IsClosed())
+    {
+        RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::ClearAtomicFlagCB, (void *)0x400);
+        bClosedAtStart = true;
+    }
+
+    Door[DoorID].Open(timeRatio);
+
+    if (bClosedAtStart)
+    {
+        if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
+        {
+            RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void *)0x400);
+            if (pPed)
+            {
+                CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+            }
+        }
+    }
+    else if (timeRatio == 0.0f && pPed)
+    {
+        CEventSoundQuiet eventFootstepNoise(pPed, 120.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+        GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+    }
+
+    if (GetModelIndex() != 570)
+    {
+        orien[Door[DoorID].m_nAxis] = Door[DoorID].RetDoorAngle();
+        matrix.SetRotate(orien[0], orien[1], orien[2]);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+    }
+    else
+    {
+        posn.y = Door[DoorID].RetAngleWhenClosed() +
+                 timeRatio * (Door[DoorID].RetAngleWhenOpen() - Door[DoorID].RetAngleWhenClosed());
+        matrix.SetTranslate(posn);
+        matrix.UpdateRW();
+    }
 }
 
 #ifdef NONMATCHING
@@ -459,10 +1089,343 @@ void CTrain::RemovePassenger(CPed *pPed)
 {
 }
 
+void CTrain::RemoveRandomPassenger()
+{
+    if (CReplay::Mode == 1)
+        return;
+
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+
+    if (pPlayerPed->m_pMyVehicle == this)
+        return;
+
+    CTask *pTaskPlayer = pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
+    if (pTaskPlayer && (pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+                        pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
+    {
+        CTaskComplexEnterCar *pTaskEnterCar = (CTaskComplexEnterCar *)pTaskPlayer;
+        if (pTaskEnterCar->GetTargetVehicle() == this)
+            return;
+    }
+
+    int iSide = FindSideStationIsOn();
+    CPlayerPed *player = FindPlayerPed(-1);
+    if (player->m_nPedFlags.bInVehicle && player->m_pMyVehicle == this)
+    {
+        if (iSide == 1)
+        {
+            if (pDriver == player)
+                return;
+        }
+        else if (iSide == 0)
+        {
+            if (pDriver != player)
+                return;
+        }
+    }
+
+    if (m_NumPassengersOnTrain == 0)
+        return;
+
+    if (m_pRandomPedForTrain)
+    {
+        if (m_pRandomPedForTrain->m_nPedFlags.bInVehicle)
+            return;
+        m_pRandomPedForTrain->CleanUpOldReference((CEntity **)&m_pRandomPedForTrain);
+        m_pRandomPedForTrain = NULL;
+    }
+
+    int iCarRating = CGeneral::GetRandomNumberInRange(0, 12);
+    if (iCarRating == 12)
+        iCarRating = 11;
+    if ((CGeneral::GetRandomNumber() & 0xFFFF) < 100)
+        iCarRating = 25;
+
+    CPed *pPed = CPopulation::AddPedInCar(this, iSide == 0, iCarRating, 0, false, false);
+    if (pPed)
+    {
+        pPed->m_nPedFlags.bJustGotOffTrain = true;
+        m_NumPassengersOnTrain--;
+        m_pRandomPedForTrain = pPed;
+        pPed->RegisterReference((CEntity **)&m_pRandomPedForTrain);
+
+        CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
+        CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
+        pPedAI->AddTaskPrimary(pTaskLeaveCarAndWander, false);
+    }
+}
+
+
+// The DWARF's file-scope constant (train.cpp:2053): peds farther than 25 m don't board
+const float fMaxBoardingDistanceSqr = 625.0f;
+
+void CTrain::AddNearbyPedAsRandomPassenger()
+{
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+
+    if (pPlayerPed->m_pMyVehicle == this)
+        return;
+
+    CTask *pTaskPlayer = pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
+    if (pTaskPlayer && (pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+                        pTaskPlayer->GetTaskType() == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER))
+    {
+        CTaskComplexEnterCar *pTaskEnterCar = (CTaskComplexEnterCar *)pTaskPlayer;
+        if (pTaskEnterCar->GetTargetVehicle() == this)
+            return;
+    }
+
+    int iSide = FindSideStationIsOn();
+
+    if (m_NumPassengersOnTrain == m_NumPassengersToBoard)
+        return;
+
+    if (m_pRandomPedForTrain)
+    {
+        if ((!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && !m_pRandomPedForTrain->m_nPedFlags.bInVehicle) ||
+            (m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle))
+            return;
+        if (m_pRandomPedForTrain->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_WANDER))
+            return;
+
+        if (m_pRandomPedForTrain)
+            m_pRandomPedForTrain->CleanUpOldReference((CEntity **)&m_pRandomPedForTrain);
+        if (!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle &&
+            m_pRandomPedForTrain->m_pMyVehicle == this)
+            CPopulation::RemovePed(m_pRandomPedForTrain);
+        m_pRandomPedForTrain = NULL;
+    }
+
+    float fRightPlaneDist = -DotProduct(GetPosition(), GetMatrix().GetRight());
+
+    CPed *pClosestFreePed = NULL;
+    float fClosestDistSqr = 999999.0f;
+    CVector vDiff;
+    CPedPool &pool = CPools::GetPedPool();
+    int32 k = pool.GetSize();
+
+    while (k--)
+    {
+        CPed *pPed = pool.GetSlot(k);
+        if (pPed == NULL || pPed->GetCharCreatedBy() != RANDOM_CHAR || CPedGroups::GetPedsGroup(pPed) ||
+            pPed->GetPlayerData())
+            continue;
+        if (pPed->GetPedType() == PEDTYPE_COP)
+            continue;
+        if (pPed->m_nPedFlags.bInVehicle || pPed->m_nPedFlags.bJustGotOffTrain)
+            continue;
+        if (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD ||
+            pPed->GetPedState() == PED_DIE_BY_STEALTH)
+            continue;
+        CTaskComplexEnterCarAsPassenger *pTask =
+            (CTaskComplexEnterCarAsPassenger *)pPed->GetPedIntelligence()->FindTaskByType(
+                CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+        if (pTask)
+            continue;
+
+        vDiff = pPed->GetPosition() - GetPosition();
+        vDiff.z = 0.0f;
+        float fDistSqr = vDiff.MagnitudeSqr();
+        if (fDistSqr > fMaxBoardingDistanceSqr)
+            continue;
+
+        float fPedDist = DotProduct(pPed->GetPosition(), GetMatrix().GetRight()) + fRightPlaneDist;
+        if ((iSide == 0 && fPedDist > 0) || (iSide == 1 && fPedDist < 0))
+            continue;
+
+        if (fDistSqr < fClosestDistSqr)
+        {
+            fClosestDistSqr = fDistSqr;
+            pClosestFreePed = pPed;
+        }
+    }
+
+    // an if around the rest where Android returns early: the block lets iDoor share fRightPlaneDist's stack slot
+    if (pClosestFreePed)
+    {
+        CVector vWorldDoorPos, vLocalDoorPos;
+        int iDoor = 0;
+        bool ret = CCarEnterExit::GetNearestCarDoor(*pClosestFreePed, *this, vWorldDoorPos, iDoor);
+        CMatrix mInvTrainMat;
+        Invert(GetMatrix(), mInvTrainMat);
+        vLocalDoorPos = mInvTrainMat * vWorldDoorPos;
+        if (iSide == 0)
+            vLocalDoorPos -= GetMatrix().GetRight();
+        else
+            vLocalDoorPos += GetMatrix().GetRight();
+
+        TTaskComplexSeekEntityXYOffset *pTaskSeekEntity = new TTaskComplexSeekEntityXYOffset(
+            this, 50000, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius,
+            TTaskComplexSeekEntityXYOffset::ms_fSlowDownDistance,
+            TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange, true, true);
+        CEntitySeekPosCalculatorXYOffset seekPosCalculator(vLocalDoorPos);
+        pTaskSeekEntity->SetEntitySeekPosCalculator(seekPosCalculator);
+        pTaskSeekEntity->SetMaximumMoveState(PEDMOVE_SPRINT);
+
+        CTaskComplexSequence *pTaskSequence = new CTaskComplexSequence();
+        pTaskSequence->AddTask(pTaskSeekEntity);
+        if (iSide == 0)
+        {
+            CTaskComplexEnterCarAsDriver *pTaskEnterCar = new CTaskComplexEnterCarAsDriver(this);
+            pTaskSequence->AddTask(pTaskEnterCar);
+        }
+        else
+        {
+            CTaskComplexEnterCarAsPassenger *pTaskEnterCar = new CTaskComplexEnterCarAsPassenger(this, 0, false);
+            pTaskSequence->AddTask(pTaskEnterCar);
+        }
+
+        CPedIntelligence *pPedAI = pClosestFreePed->GetPedIntelligence();
+        pPedAI->AddTaskPrimary(pTaskSequence, false);
+
+        m_NumPassengersOnTrain++;
+        m_pRandomPedForTrain = pClosestFreePed;
+        pClosestFreePed->RegisterReference((CEntity **)&m_pRandomPedForTrain);
+    }
+}
 
 void CTrain::DisableRandomTrains(bool bDisable)
 {
     bDisableRandomTrains = bDisable;
+}
+
+// Each configuration's model indices, engine first, zero-terminated: the random trains on the main track take
+// configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (449, the tram); 538 is the passenger engine (with
+// 570's carriages), 537 the freight one (569's).
+static Int32 TrainConfigs[16][16] = {
+    {537, 569, 569, 569, 569},
+    {538, 570, 570},
+    {538, 570, 570},
+    {537, 569, 569, 569},
+    {538, 570, 570},
+    {538, 570, 570, 570},
+    {537, 569, 569},
+    {538, 570, 570},
+    {449, 449},
+    {449},
+    {537, 569},
+    {538, 570, 570},
+    {537, 569, 569, 569, 537},
+    {537, 569, 569, 569, 569, 569},
+    {449},
+    {538},
+};
+
+void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain **ppEngine,
+                                CTrain **ppLastCarriage, Int32 Node, Int32 TrackType, bool bIsMissionTrain)
+{
+    Int32 CarriageIndex = 0, *pTrainConfig;
+    CTrain *pTrainsToBeAdded[16];
+    UInt32 NumTrainsToBeAdded = 0;
+
+    if (Node < 0)
+        Node = FindClosestTrackNode(StartCoors, &TrackType);
+    float TrackDist = pTrackNodes[TrackType][Node].GetLengthFromStart();
+
+    CTrain *pNewTrain, *pPreviousTrain = NULL;
+    pTrainConfig = TrainConfigs[TrainConfig];
+    while (pTrainConfig[CarriageIndex])
+    {
+        pNewTrain = new CTrain(pTrainConfig[CarriageIndex], PERMANENT_VEHICLE);
+        pNewTrain->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
+
+        pNewTrain->SetStatus(STATUS_ABANDONED);
+        pNewTrain->m_nVehicleFlags.bIsLocked = true;
+        pNewTrain->CurrentNode = Node;
+        pNewTrain->PositionOnTrack = TrackDist;
+        pNewTrain->m_nTrainFlags.bMissionTrain = bIsMissionTrain;
+        pNewTrain->m_nTrainFlags.bDirection = bDirection;
+        pNewTrain->TrainType = TrackType;
+        if (bIsMissionTrain)
+            pNewTrain->m_nTrainFlags.bStopForStations = false;
+
+        if (bIsMissionTrain && !pPreviousTrain)
+        {
+            pNewTrain->SetPosition(StartCoors);
+            pNewTrain->FindPositionOnTrackFromCoors();
+        }
+
+        if (!pPreviousTrain)
+            pNewTrain->OffsetFromLeader = 0.0f;
+        else
+        {
+            if (bDirection)
+            {
+                float Offset = CModelInfo::GetColModel(pNewTrain->GetModelIndex()).GetBoundBoxMax().y -
+                               CModelInfo::GetColModel(pNewTrain->GetModelIndex()).GetBoundBoxMin().y;
+                pNewTrain->OffsetFromLeader = -Offset;
+                TrackDist -= Offset;
+            }
+            else
+            {
+                float Offset = CModelInfo::GetColModel(pPreviousTrain->GetModelIndex()).GetBoundBoxMax().y -
+                               CModelInfo::GetColModel(pPreviousTrain->GetModelIndex()).GetBoundBoxMin().y;
+                pNewTrain->OffsetFromLeader = Offset;
+                TrackDist += Offset;
+            }
+        }
+
+        pTrainsToBeAdded[NumTrainsToBeAdded++] = pNewTrain;
+
+        if (pPreviousTrain == NULL)
+        {
+            pNewTrain->m_nTrainFlags.bEngine = true;
+            if (ppEngine)
+                *ppEngine = pNewTrain;
+        }
+        else
+        {
+            pNewTrain->m_nTrainFlags.bEngine = false;
+            pNewTrain->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+            pPreviousTrain->m_nTrainFlags.bCaboose = false;
+        }
+        pNewTrain->m_nTrainFlags.bCaboose = true;
+        if (ppLastCarriage)
+            *ppLastCarriage = pNewTrain;
+
+        pNewTrain->pLinkedToForward = pPreviousTrain;
+        if (pPreviousTrain)
+            pPreviousTrain->RegisterReference((CEntity **)&pNewTrain->pLinkedToForward);
+        pNewTrain->pLinkedToBackward = NULL;
+
+        if (pPreviousTrain)
+        {
+            pPreviousTrain->pLinkedToBackward = pNewTrain;
+            pNewTrain->RegisterReference((CEntity **)&pPreviousTrain->pLinkedToBackward);
+        }
+
+        pNewTrain->ProcessControl();
+        pPreviousTrain = pNewTrain;
+        CarriageIndex++;
+    }
+
+    for (Int32 C = NumTrainsToBeAdded - 1; C >= 0; C--)
+    {
+        CWorld::Remove(pTrainsToBeAdded[C]);
+        CWorld::Add(pTrainsToBeAdded[C]);
+    }
+
+    if ((*ppEngine)->GetModelIndex() != 449)
+    {
+        CPopulation::AddPedInCar(*ppEngine, true, -1, 0, false, false);
+        if (*ppEngine && (*ppEngine)->pDriver)
+            (*ppEngine)->pDriver->GetPedIntelligence()->SetPedDecisionMakerType(
+                CDecisionMakerTypes::DECISION_MAKER_PED_EMPTY);
+    }
+
+    bool bPassenger = false;
+    CTrain *pHead = *ppEngine;
+    while (pHead)
+    {
+        if (pHead->GetModelIndex() == 538)
+        {
+            bPassenger = true;
+            break;
+        }
+        pHead = pHead->pLinkedToBackward;
+    }
+    for (pHead = *ppEngine; pHead; pHead = pHead->pLinkedToBackward)
+        pHead->m_nTrainFlags.bHasPassengerCarriages = bPassenger;
 }
 
 
@@ -609,6 +1572,239 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
     }
     return pTrain;
 }
+
+#ifdef NONMATCHING
+// the same code but for two things: cl inlines SetTrainSpeed here (the logging compiler scores it weighted=49 against
+// inlT=74), where the original calls it, and the frame is 4 bytes bigger, as pEngine doesn't share
+// CamFromTrackToCreateTrain's slot as it does in the original. Declaring pEngine and MaxSpeed elsewhere, moving
+// SetTrainSpeed below this function and taking the MIN into MaxSpeed first don't change either
+void CTrain::DoTrainGenerationAndRemoval()
+{
+    float CamFromTrackToCreateTrain, Dist;
+    Int32 SearchFreq;
+    static bool bPlayerNearStation;
+
+    if (CTimer::GetTimeInMilliseconds() / 3000 != CTimer::GetPreviousTimeInMilliseconds() / 3000)
+    {
+        float Dist;
+        bPlayerNearStation = false;
+        for (Int32 S = 0; S < 6; S++)
+        {
+            Dist = (aStationCoors[S] - FindPlayerCoors(-1)).Magnitude2D();
+            if (Dist < 60.0f)
+                bPlayerNearStation = true;
+        }
+    }
+
+    if (bPlayerNearStation)
+    {
+        CamFromTrackToCreateTrain = 100.0f;
+        SearchFreq = 1;
+    }
+    else
+    {
+        CamFromTrackToCreateTrain = 70.0f;
+        SearchFreq = 950;
+    }
+
+    if (CTimer::GetTimeInMilliseconds() / SearchFreq == CTimer::GetPreviousTimeInMilliseconds() / SearchFreq)
+        return;
+
+    bool bAllFarAway;
+    bool bTrainPresent = false;
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN &&
+            ((CTrain *)pVehicle)->m_nTrainFlags.bEngine && !((CTrain *)pVehicle)->m_nTrainFlags.bMissionTrain)
+        {
+            bTrainPresent = true;
+            bAllFarAway = true;
+            for (CTrain *pTrain = (CTrain *)pVehicle; pTrain; pTrain = pTrain->pLinkedToBackward)
+            {
+                float Dist = (TheCamera.GetPosition() - pTrain->GetPosition()).Magnitude2D();
+                if (pTrain == FindPlayerVehicle(-1, false) || Dist < 220.0f)
+                    bAllFarAway = false;
+            }
+            if (bAllFarAway)
+            {
+                CTrain *pTrain = (CTrain *)pVehicle;
+                while (pTrain)
+                {
+                    CTrain *pNextWagon = pTrain->pLinkedToBackward;
+                    CWorld::Remove(pTrain);
+                    delete pTrain;
+                    pTrain = pNextWagon;
+                }
+            }
+        }
+    }
+
+    if (bDisableRandomTrains)
+        return;
+
+    switch (GenTrain_Status)
+    {
+    case TGEN_NOTRAINPENDING:
+    {
+        if (!bTrainPresent)
+        {
+            CVector Center = TheCamera.GetPosition();
+
+            {
+                GenTrain_Track = TTYPE_MAIN;
+                GenTrain_GenerationNode = CGeneral::GetRandomNumber() % NumTrackNodes[GenTrain_Track];
+                CVector TrackCoors(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                                   pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
+                                   pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ());
+                Dist = (TrackCoors - Center).Magnitude2D();
+                if (Dist < CamFromTrackToCreateTrain)
+                {
+                    // not where the train would appear out of a tunnel in view: the track's node in a tunnel while the
+                    // player is outside any (and not well below the track)
+                    if ((FindPlayerCoors(-1).z < TrackCoors.z + 6.0f) ||
+                        (CCullZones::FindTunnelAttributesForCoors(FindPlayerCoors(-1)) &
+                         (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) ||
+                        !(CCullZones::FindTunnelAttributesForCoors(TrackCoors) & ATTRZONE_TUNNEL))
+                    {
+                        GenTrain_Direction = CGeneral::GetRandomNumber() & 1;
+                        Int32 PreviousNode;
+                        while (Dist < 170.0f)
+                        {
+                            PreviousNode = GenTrain_GenerationNode;
+                            if (GenTrain_Direction)
+                            {
+                                GenTrain_GenerationNode--;
+                                if (GenTrain_GenerationNode < 0)
+                                    GenTrain_GenerationNode += NumTrackNodes[GenTrain_Track];
+                            }
+                            else
+                            {
+                                GenTrain_GenerationNode++;
+                                GenTrain_GenerationNode = GenTrain_GenerationNode % NumTrackNodes[GenTrain_Track];
+                            }
+                            Dist = (CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                                            pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
+                                            pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
+                                    Center)
+                                       .Magnitude2D();
+                        }
+                        GenTrain_Status = TGEN_TRAINPENDING;
+                        static Int32 DeterministicTrainConfig;
+                        DeterministicTrainConfig++;
+                        DeterministicTrainConfig = DeterministicTrainConfig % 8;
+                        GenTrain_TrainConfig = DeterministicTrainConfig;
+
+                        if (Dist > 220.0f)
+                        {
+                            GenTrain_GenerationNode = PreviousNode;
+                        }
+                    }
+                }
+            }
+
+            if (GenTrain_Status == TGEN_NOTRAINPENDING && CWeather::WeatherRegion == WEATHER_REGION_SF)
+            {
+                GenTrain_Track = TTYPE_SF;
+                GenTrain_GenerationNode = CGeneral::GetRandomNumber() % NumTrackNodes[GenTrain_Track];
+                Dist = (CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                                pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
+                                pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
+                        Center)
+                           .Magnitude2D();
+                if (Dist < CamFromTrackToCreateTrain)
+                {
+                    GenTrain_Direction = CGeneral::GetRandomNumber() & 1;
+                    while (Dist < 170.0f)
+                    {
+                        if (GenTrain_Direction)
+                        {
+                            GenTrain_GenerationNode--;
+                            if (GenTrain_GenerationNode < 0)
+                                GenTrain_GenerationNode += NumTrackNodes[GenTrain_Track];
+                        }
+                        else
+                        {
+                            GenTrain_GenerationNode++;
+                            GenTrain_GenerationNode = GenTrain_GenerationNode % NumTrackNodes[GenTrain_Track];
+                        }
+                        Dist = (CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                                        pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
+                                        pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
+                                Center)
+                                   .Magnitude2D();
+                    }
+                    if (Dist < 220.0f)
+                    {
+                        GenTrain_Status = TGEN_TRAINPENDING;
+                        GenTrain_TrainConfig = 8 + CGeneral::GetRandomNumber() % 2;
+                    }
+                }
+            }
+        }
+    }
+    break;
+    case TGEN_TRAINPENDING:
+    {
+        Int32 *pCarriages = &TrainConfigs[GenTrain_TrainConfig][0];
+        bool bAllInMem = true;
+        while (*pCarriages)
+        {
+            if (!CStreaming::HasModelLoaded(*pCarriages))
+            {
+                CStreaming::RequestModel(*pCarriages, STRFLAG_FORCE_LOAD);
+                bAllInMem = false;
+            }
+            pCarriages++;
+        }
+        if (bAllInMem)
+        {
+            CVector Center = TheCamera.GetPosition();
+            if ((CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                         pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
+                         pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
+                 Center)
+                    .Magnitude2D() > 60.0f)
+            {
+                CTrain *pEngine;
+                CreateMissionTrain(CVector(0.0f, 0.0f, 0.0f), GenTrain_Direction, GenTrain_TrainConfig, &pEngine, NULL,
+                                   GenTrain_GenerationNode, GenTrain_Track, false);
+                Int32 NewSpeed;
+                if (GenTrain_Track == TTYPE_MAIN)
+                {
+                    NewSpeed = CGeneral::GetRandomNumber() % 30 + 15;
+                    if ((CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                                 pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
+                                 pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
+                         CVector(2222.0f, -1750.0f, 0.0f))
+                            .Magnitude2D() < 300.0f)
+                        NewSpeed /= 2;
+                }
+                else
+                    NewSpeed = CGeneral::GetRandomNumber() % 7 + 7;
+                float MaxSpeed;
+                pEngine->FindMaximumSpeedToStopAtStations(&MaxSpeed);
+                SetTrainSpeed(pEngine, MIN((float)NewSpeed, MaxSpeed));
+                SetTrainCruiseSpeed(pEngine, NewSpeed);
+            }
+
+            Int32 *pCarriages = &TrainConfigs[GenTrain_TrainConfig][0];
+            while (*pCarriages)
+            {
+                CStreaming::SetModelIsDeletable(*pCarriages);
+                CStreaming::SetModelTxdIsDeletable(*pCarriages);
+                pCarriages++;
+            }
+            GenTrain_Status = TGEN_NOTRAINPENDING;
+        }
+    }
+    break;
+    }
+}
+#endif
 
 bool CTrain::IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset)
 {
