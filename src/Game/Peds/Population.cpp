@@ -355,26 +355,25 @@ void CPopulation::DealWithZoneChange(eLevelName OldLevel, eLevelName NewLevel, b
 {
 }
 
-#ifdef NONMATCHING
-// one branch differs: the jp of the 1.5f test goes to the ret after the last `fld 1.0f` in the original, and to the ret before
-// that here, as the two rets merge the other way. Tried: a Mult that starts at 1.0f, CMaths::Clamp and Android's MAX and MIN.
 float CPopulation::PedCreationDistMultiplier()
 {
+    float Mult;
     if (FindPlayerVehicle(-1, false))
     {
-        float Mult = CMaths::Sqrt(
+        Mult = CMaths::Sqrt(
             FindPlayerVehicle(-1, false)->GetMoveSpeed().x * FindPlayerVehicle(-1, false)->GetMoveSpeed().x +
             FindPlayerVehicle(-1, false)->GetMoveSpeed().y * FindPlayerVehicle(-1, false)->GetMoveSpeed().y) - 0.1f + 1.0f;
         if (1.0f > Mult)
             return 1.0f;
         if (1.5f < Mult)
             return 1.5f;
-        return Mult;
     }
+    // the no-vehicle 1.0f goes through Mult, so that its ret is shared with the unclamped one's
+    else
+        Mult = 1.0f;
 
-    return 1.0f;
+    return Mult;
 }
-#endif
 
 bool CPopulation::IsSunbather(const Int32 iModelID)
 {
@@ -1338,6 +1337,10 @@ void CPopulation::ManagePopulation()
     }
 }
 
+#ifdef NONMATCHING
+// The end differs: the original tests bTestForUsedOccupations with jne to its own `or eax, -1` epilogue and returns 7 from
+// another, where cl computes the result without branches (sete; lea eax, [eax*8 - 1]) whichever way the two returns are
+// written (if/else, ?:, a local set before or in the if, == false or != true): 13 bytes short.
 Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
                                             Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat,
                                             bool bOnlyOnFoots, bool bTestForUsedOccupations, bool bAtAttractor,
@@ -1403,6 +1406,7 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
         return 7;
     return -1;
 }
+#endif
 
 void CPopulation::ChooseCivilianCoupleOccupations(Int32 &iPedMaleOccupation, Int32 &iPedFemaleOccupation)
 {
@@ -1568,6 +1572,11 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     return CStreaming::GetDefaultCopCarModel(true);
 }
 
+#ifdef NONMATCHING
+// 7 bytes: in the first of nRight's two evaluations (the MIN macro's test), the original loads the bound radius after
+// the position's matrix test and adds the position's x to it (fld [ebx + 24h]; fadd [eax]), where this loads x and adds
+// the radius; the second evaluation, and nTop's, match. Swapping the operands, the cast, the order of the declarations,
+// a local reference for the sector's list (kept: it gives the original's lea) and member access were tried.
 bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
 {
     CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
@@ -1609,6 +1618,7 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
 
     return true;
 }
+#endif
 
 Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
                                             float maxRadClose, int32 decisionMaker, Int32 NumToCreate)
@@ -1704,6 +1714,10 @@ Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float m
     return PedsCreated;
 }
 
+#ifdef NONMATCHING
+// 9 bytes: the 2D distance's differences come y first here (fld [esp + 50h]; fsub [eax + 4]), where the original does x
+// first, the same commutative load order as docs/symptoms/2026-11-07-1121-*. A CVector2D, a component-wise vector,
+// MagnitudeSqr written out either way round, DotProduct and the subtraction the other way round were tried.
 bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, CEntity *pEntity,
                                      int32 decisionMaker)
 {
@@ -1753,6 +1767,7 @@ bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CV
 
     return false;
 }
+#endif
 
 void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 {
@@ -2348,3 +2363,66 @@ CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating
 
     return pPed;
 }
+
+#ifdef NONMATCHING
+// The original inlines TheCamera.IsSphereVisible(vPedPos, 2.0f): two calls of the three-argument form (the inverse matrix,
+// then the mirror's when it's active), where PC's Camera.h declares the two-argument form only and this calls the
+// out-of-line copy (420d40). GeneratePedsAtAttractors and PlaceCouple call that copy, so it is an inline that this site
+// alone takes; making it one in the contested Camera.h was left alone. The rest is Android's code.
+CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle)
+{
+    const float fRadius = 2.0f;
+    if (TheCamera.IsSphereVisible(vPedPos, fRadius))
+    {
+        if ((vPedPos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+            return NULL;
+    }
+
+    bool bFoundGround;
+    const float fGroundZ =
+        CWorld::FindGroundZFor3DCoord(vPedPos.x, vPedPos.y, vPedPos.z + 1.0f, &bFoundGround, NULL) + 1.0f;
+    if (!bFoundGround)
+        return NULL;
+
+    const float z = MAX(vPedPos.z, fGroundZ);
+
+    const int iOccupation = 7;
+    if (!CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
+        return NULL;
+
+    CPed *pPed = AddPed(PEDTYPE_CIVMALE, iOccupation, CVector(vPedPos.x, vPedPos.y, z), false);
+    CTask *pTask =
+        new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, (AnimationId)15, 4.0f, 0.0f, false, false, 0, false);
+    CEventScriptCommand event(TASK_PRIMARY_DEFAULT, pTask, false);
+    pPed->GetPedIntelligence()->AddEvent(event, false);
+    pPed->m_MoneyCarried = 0;
+    pPed->m_nPedFlags.bDeadPedInFrontOfCar = true;
+    pPed->m_pMyAccidentVehicle = pVehicle;
+    pVehicle->RegisterReference((CEntity **)&pPed->m_pMyAccidentVehicle);
+
+    CEntity *pCollidingObjects[3] = {NULL, NULL, NULL};
+    if (!CPedPlacement::IsPositionClearForPed(vPedPos, fRadius, 3, pCollidingObjects, true, true, true))
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            CEntity *pHit = pCollidingObjects[i];
+            if (pHit && pHit != pVehicle && pHit != pPed)
+            {
+                RemovePed(pPed);
+                return NULL;
+            }
+        }
+    }
+
+    CColPoint colPoints[32];
+    if (CCollision::ProcessColModels(pVehicle->GetMatrix(), pVehicle->GetColModel(), pPed->GetMatrix(),
+                                     CModelInfo::GetColModel(pPed->GetModelIndex()), colPoints, NULL, NULL, false))
+    {
+        RemovePed(pPed);
+        return NULL;
+    }
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)pPed->GetRwObject(), 0);
+    return pPed;
+}
+#endif

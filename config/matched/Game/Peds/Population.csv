@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 611570,src/Game/Peds/Population.cpp,?UpdatePedCount@CPopulation@@SAXPAVCPed@@E@Z,matching,304,90,,,,
 6116a0,src/Game/Peds/Population.cpp,?MoveCarsAndPedsOutOfAbandonedZones@CPopulation@@SAXXZ,matching,16,90,,,,
 6116b0,src/Game/Peds/Population.cpp,?DealWithZoneChange@CPopulation@@SAXW4eLevelName@@0_N@Z,matching,16,90,,,,
-6116c0,src/Game/Peds/Population.cpp,?PedCreationDistMultiplier@CPopulation@@SAMXZ,nonmatching,160,90,,,,
+6116c0,src/Game/Peds/Population.cpp,?PedCreationDistMultiplier@CPopulation@@SAMXZ,matching,160,90,,,,
 611760,src/Game/Peds/Population.cpp,?IsSunbather@CPopulation@@SA_NH@Z,matching,32,90,,,,
 611780,src/Game/Peds/Population.cpp,?CanSolicitPlayerOnFoot@CPopulation@@SA_NH@Z,matching,16,90,,,,
 611790,src/Game/Peds/Population.cpp,?CanSolicitPlayerInCar@CPopulation@@SA_NH@Z,matching,32,90,,,,
@@ -43,13 +43,17 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 612240,src/Game/Peds/Population.cpp,?FindNumberOfPedsWeCanPlaceOnBenches@CPopulation@@SAHXZ,matching,128,90,,,,
 6122c0,src/Game/Peds/Population.cpp,?RemoveAllRandomPeds@CPopulation@@SAXXZ,matching,96,90,,,,
 612320,src/Game/Peds/Population.cpp,?TestRoomForDummyObject@CPopulation@@SA_NPAVCObject@@@Z,matching,128,90,,,,
+6123a0,src/Game/Peds/Population.cpp,?TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z,nonmatching,880,90,,,,
 612710,src/Game/Peds/Population.cpp,?AddPed@CPopulation@@SAPAVCPed@@W4ePedType@@IABVCVector@@_N@Z,matching,1472,90,83edc0,128,cc,83edc0
+612cd0,src/Game/Peds/Population.cpp,?AddDeadPedInFrontOfCar@CPopulation@@SAPAVCPed@@ABVCVector@@PAVCVehicle@@@Z,nonmatching,704,90,83ee40,48,cc,83ee40
+612f90,src/Game/Peds/Population.cpp,?ChooseCivilianOccupation@CPopulation@@SAH_N0HHH000PAD@Z,nonmatching,496,90,,,,
 613180,src/Game/Peds/Population.cpp,?ChooseCivilianCoupleOccupations@CPopulation@@SAXAAH0@Z,matching,224,90,,,,
 613260,src/Game/Peds/Population.cpp,?ChooseCivilianOccupationForVehicle@CPopulation@@SAH_NPAVCVehicle@@@Z,matching,400,90,,,,
 6133f0,src/Game/Peds/Population.cpp,?CreateWaitingCoppers@CPopulation@@SAXVCVector@@M@Z,matching,1552,90,83ee70,64,cc,83ee70
 613a00,src/Game/Peds/Population.cpp,?AddPedInCar@CPopulation@@SAPAVCPed@@PAVCVehicle@@_NHH11@Z,matching,720,90,,,,
 613cd0,src/Game/Peds/Population.cpp,?PlaceMallPedsAsStationaryGroup@CPopulation@@SAXABVCVector@@H@Z,matching,144,90,,,,
 613d60,src/Game/Peds/Population.cpp,?PlaceCouple@CPopulation@@SAXW4ePedType@@H0HVCVector@@@Z,matching,1200,90,83eeb0,64,cc,83eeb0
+614210,src/Game/Peds/Population.cpp,?AddPedAtAttractor@CPopulation@@SAEHPAVC2dEffect@@VCVector@@PAVCEntity@@H@Z,nonmatching,464,90,83eef0,32,cc,83eef0
 6143e0,src/Game/Peds/Population.cpp,?FindDistanceToNearestPedOfType@CPopulation@@SAMW4ePedType@@VCVector@@@Z,matching,176,90,,,,
 614490,src/Game/Peds/Population.cpp,?PickGangCar@CPopulation@@SAHH@Z,matching,32,90,,,,
 6144b0,src/Game/Peds/Population.cpp,?PickRiotRoadBlockCar@CPopulation@@SAHXZ,matching,208,90,,,,
