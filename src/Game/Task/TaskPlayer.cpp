@@ -613,10 +613,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 #endif
 
 #ifdef NONMATCHING
-// Two differences: the original reads bFirstPerson with a shift (`shr ecx, 2; test cl, 1`, as through a bool), where
-// cl tests the bit (`test byte ptr [eax + 0x18], 4`); and it keeps the stick in the FPU, sharing one fxch and the two
-// multiplies by 1/128 between the three ways the stick is read, where cl stores a CVector2D in each. The rest is the
-// same.
+// The original keeps the stick in the FPU, sharing one fxch and the two multiplies by 1/128 between the three ways the
+// stick is read, where cl stores a CVector2D in each (0x20 bytes shorter and a 4-byte smaller frame here). Its
+// bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool.
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleUseGun *pGunTask = pPlayerPed->GetPedIntelligence()->GetTaskUseGun();
@@ -627,7 +626,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CVector2D vec2dStickVector(0.0f, 0.0f);
-    if (pGunTask->GetWeaponInfo()->bFirstPerson && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    if (pGunTask->GetWeaponInfo()->GetFirstPerson() && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
     {
         // Android leaves the stick at 0 here
         if (TheCamera.Using1stPersonWeaponMode())
