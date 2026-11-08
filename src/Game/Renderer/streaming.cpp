@@ -2497,14 +2497,11 @@ bool CStreaming::sub_409a90(int32 txd)
 }
 #endif
 
-#ifdef NONMATCHING
-// lea eax, [edi + edx] and a test in the original, add eax, edi here
 bool CStreaming::sub_40D270(int32 memory)
 {
     for (int32 i = 0; i < 5000; i++)
     {
-        TxdDef *pDef = CTxdStore::ms_pTxdPool->GetSlot(i);
-        if (pDef && pDef->pTxd && CTxdStore::GetNumRefs(i) == 0 && !sub_409a90(i))
+        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !sub_409a90(i))
         {
             RemoveModel(i + RESOURCE_ID_TXD);
             if (ms_memoryUsed < memory)
@@ -2514,7 +2511,6 @@ bool CStreaming::sub_40D270(int32 memory)
 
     return false;
 }
-#endif
 
 bool CStreaming::sub_40d2f0(int32 memory)
 {
