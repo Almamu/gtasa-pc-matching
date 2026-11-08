@@ -382,6 +382,14 @@ public:
     bool GetWasDriver() const { return m_bWasDriver; }
 };
 
+// Partial: of Android's eEventPriorityList, only what's been needed
+enum eEventPriorityList
+{
+    E_PRIORITY_IN_AIR = 61,
+    E_PRIORITY_KNOCK_OFF_BIKE = 70,
+    E_PRIORITY_SCRIPT_COMMAND_SP,
+};
+
 class CPedDamageResponse
 {
 public:
@@ -1759,6 +1767,7 @@ public:
         : CEventPlayerCommandToGroup(0, pPed)
     {
     }
+    virtual ~CEventPlayerCommandToGroupAttack() {}  // vtable 0
     virtual int GetEventType() const { return 71; }  // vtable 1
     virtual int GetEventPriority() const { return 44; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventPlayerCommandToGroupAttack(m_pPed); }  // vtable 16

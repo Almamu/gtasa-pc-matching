@@ -31,3 +31,28 @@ enum
     CAR_MISC_E,
     MAX_CAR_NODES,
 };
+
+// the peds' frames (CPed::m_aPedFrames' indices), from Android's HierarchyIds.h
+enum
+{
+    PED_NULL = 0,
+    PED_TORSO,
+    PED_HEAD,
+    PED_UPPERARML,
+    PED_UPPERARMR,
+    PED_HANDL,
+    PED_HANDR,
+    PED_UPPERLEGL,
+    PED_UPPERLEGR,
+    PED_FOOTL,
+    PED_FOOTR,
+    PED_KNEER,
+    PED_KNEEL,
+    PED_LOWERARML,
+    PED_LOWERARMR,
+    PED_UPPERCLAVICLEL,
+    PED_UPPERCLAVICLER,
+    PED_NECK,
+    PED_JAW,
+    MAX_PED_NODES,
+};

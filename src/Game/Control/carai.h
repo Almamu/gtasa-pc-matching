@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 
+class CVector;
 class CVehicle;
 
 class CCarAI
@@ -11,4 +12,12 @@ public:
     static void AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger);
     static Int8 FindPoliceCarMissionForWantedLevel();
     static Int32 FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle);
+    static float GetCarToGoToCoors(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                   const bool bSetCruiseSpeed);
+    static float GetCarToGoToCoorsStraightLine(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                               const bool bSetCruiseSpeed);
+    static float GetCarToGoToCoorsAccurate(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                           const bool bSetCruiseSpeed);
+    static float GetCarToGoToCoorsRacing(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
+                                         const bool bSetCruiseSpeed);
 };

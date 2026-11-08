@@ -6,12 +6,16 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
 #include "../Control/cheat.h"
 #include "../Control/gangwars.h"
 #include "../Control/tag.h"
 #include "../Control/stuntjump.h"
 #include "../Control/gamelogic.h"
 #include "FileLoader.h"
+#include "FileMgr.h"
+#include "localisation.h"
+#include "../Weapons/WeaponInfo.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
 #include "../Audio/AudioEngine.h"
@@ -65,6 +69,23 @@ extern const float fDrivingSpeedSlow;
 extern const float fDrivingRateSlow;
 extern const float fDrivingSpeedFast;
 extern const float fDrivingRateFast;
+// UpdateStatsWhenFlying's and UpdateStatsWhenOnMotorBike's, likewise in blocks of their own (863e78 and 863e88), with
+// Android's names (TweakFloats there)
+extern const float FLYING_STD_STAT_SPEED;
+extern const float FLYING_STD_STAT_RATE;
+extern const float FLYING_FAST_STAT_SPEED;
+extern const float FLYING_FAST_STAT_RATE;
+extern const float MOTORBIKE_STD_STAT_SPEED;
+extern const float MOTORBIKE_STD_STAT_RATE;
+extern const float MOTORBIKE_FAST_STAT_SPEED;
+extern const float MOTORBIKE_FAST_STAT_RATE;
+extern const float MOTORBIKE_STD_STAT_SPEED_MIN;
+// UpdateStatsWhenCycling's, at 863e54
+extern const float CYCLE_SKILL_SPEED_STD;
+extern const float CYCLE_SKILL_SPEED_INAIR;
+extern const float CYCLE_SKILL_INC_STD;
+extern const float CYCLE_SKILL_INC_SPRINT;
+extern const float CYCLE_SKILL_INC_SPECIAL;
 
 void CStats::Init()
 {
@@ -489,3 +510,272 @@ const float fDrivingSpeedSlow = 0.2f;
 const float fDrivingRateSlow = 0.5f;
 const float fDrivingSpeedFast = 0.8f;
 const float fDrivingRateFast = 1.5f;
+
+Int32 CStats::FindCriminalRatingNumber()
+{
+    // PC sums these in another order than Android. 1 and 0 are TOTAL_PROGRESS and PROGRESS_MADE, the float stats
+    Int32 CriminalRating = GetStatValue(TOTAL_LEGITIMATE_KILLS) - GetStatValue(TIMES_ARRESTED) * 3 -
+                           GetStatValue(TIMES_DIED) * 3 +
+                           (GetStatValue(AMBULANCE_LEVEL) + GetStatValue(FIREFIGHTER_LEVEL)) * 10 +
+                           CWorld::Players[CWorld::PlayerInFocus].Score / 5000 +
+                           GetStatValue(HELICOPTORS_DESTROYED) * 30 + GetStatValue(LIVES_SAVED) +
+                           GetStatValue(CRIMINALS_CAUGHT) + GetStatValue(FIRES_EXTINGUISHED);
+
+    if (CCheat::m_bHasPlayerCheated || GetStatValue(TIMES_CHEATED) > 0)
+    {
+        CriminalRating -= GetStatValue(TIMES_CHEATED) * 10;
+        CriminalRating = MAX(CriminalRating, -10000);
+    }
+    else
+        CriminalRating = MAX(CriminalRating, 0);
+
+    if (GetStatValue(ROUNDS_FIRED) > 100)
+        CriminalRating += GetStatValue(BULLETS_HIT) / GetStatValue(ROUNDS_FIRED) * 500.0f;
+
+    if (GetStatValue(1) != 0)
+        CriminalRating += GetStatValue(0) / GetStatValue(1) * 1000.0f;
+
+    return CriminalRating;
+}
+
+bool8 CStats::SafeToShowThisStat(uint8 index)
+{
+    if (CLocalisation::GermanGame())
+    {
+        switch (index)
+        {
+        case HIGHEST_PED_KILLS_ON_SPREE:
+        case HIGHEST_POLICE_KILLS_ON_SPREE:
+        case HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE:
+        case HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE:
+        case HIGHEST_TANKS_DESTROYED_ON_SPREE:
+        case KILL_FRENZIES_ATTEMPTED:
+        case KILL_FRENZIES_PASSED:
+        case TOTAL_LEGITIMATE_KILLS:
+            return false;
+        }
+    }
+    return true;
+}
+
+void CStats::LoadActionReactionStats()
+{
+    char name[80];
+    float value = 0.0f;
+    int32 num = 0;
+    char *pLine;
+
+    CFileMgr::SetDir("");
+    int32 fid = CFileMgr::OpenFile("DATA\\AR_STATS.DAT", "rb");
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+        sscanf(pLine, "%d %s %f", &num, name, &value);
+        StatReactionValue[num] = value;
+    }
+    CFileMgr::CloseFile(fid);
+}
+
+#ifdef NONMATCHING
+// 7 bytes long: in the two inlined DecrementStats the original picks the clamped value on the FPU and stores it once
+// (fstp st(0); fld fZero, then one fstp), where this stores in each arm. DecrementStat's own copy matches as it is
+void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
+{
+    static uint8 dispMessage;
+
+    // StatReactionValue: [42] STAT_TIMELIMIT_FAT_ADJUST, [23] STAT_DEC_FAT, [9] STAT_INC_BODY_MUSCLE,
+    // [24] STAT_DEC_BODY_MUSCLE, [45] STAT_TIMELIMIT_MAX_HEALTH, [11] STAT_INC_MAX_HEALTH; stats 21 FAT, 23 BODY_MUSCLE
+    // and 24 MAX_HEALTH
+    if (m_FatCounter > StatReactionValue[42] * 1000.0f)
+    {
+        m_FatCounter = 0;
+
+        if (GetStatValue(21) > 0.0f)
+        {
+            DecrementStat(21, StatReactionValue[23]);
+            IncrementStat(23, StatReactionValue[9]);
+
+            if (dispMessage == 1)
+                dispMessage = 2;
+            else
+                dispMessage = 1;
+
+            if (dispMessage == 1)
+                DisplayScriptStatUpdateMessage(0, 21, StatReactionValue[23]);
+            else
+                DisplayScriptStatUpdateMessage(1, 23, StatReactionValue[9]);
+        }
+        else
+        {
+            DecrementStat(23, StatReactionValue[24]);
+            dispMessage = 3;
+            DisplayScriptStatUpdateMessage(0, 23, StatReactionValue[24]);
+        }
+    }
+    else
+        m_FatCounter += CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10;
+
+    if (m_MaxHealthCounter > StatReactionValue[45] * 1000.0f)
+    {
+        IncrementStat(24, StatReactionValue[11]);
+        DisplayScriptStatUpdateMessage(1, 24, StatReactionValue[11]);
+        m_MaxHealthCounter = 0;
+    }
+    else
+        m_MaxHealthCounter += CTimer::GetTimeElapsedInMilliseconds();
+}
+#endif
+
+void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
+{
+    // StatReactionValue: [27] and [26] STAT_EXERCISE_RATE_CYCLE_SPRINT and _CYCLE, [33] STAT_TIMELIMIT_CYCLE_STAMINA,
+    // [0] STAT_INC_CYCLE_STAMINA, [39] STAT_TIMELIMIT_CYCLE_SKILL, [6] STAT_INC_CYCLE_SKILL; stats 22 STAMINA and 230
+    // CYCLE_SKILL. PC takes the gas pedal's absolute value, and tests fIncMult before adding it
+    if (CMaths::Abs(pBmx->m_fGasPedal) > 0.0f || bSprinting)
+    {
+        UpdateFatAndMuscleStats(bSprinting ? StatReactionValue[27] : StatReactionValue[26]);
+
+        if (m_CycleStaminaCounter > StatReactionValue[33] * 1000.0f)
+        {
+            m_CycleStaminaCounter = 0;
+            IncrementStat(22, StatReactionValue[0]);
+            DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[0]);
+        }
+        else
+            m_CycleStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
+    }
+
+    if (m_CycleSkillCounter > StatReactionValue[39] * 1000.0f)
+    {
+        m_CycleSkillCounter = 0;
+        IncrementStat(230, StatReactionValue[6]);
+        DisplayScriptStatUpdateMessage(1, 230, StatReactionValue[6]);
+    }
+    else
+    {
+        float fIncMult = 0.0f;
+        if (pBmx->nNoOfContactWheels < 2 &&
+            pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_INAIR * CYCLE_SKILL_SPEED_INAIR)
+            fIncMult = CYCLE_SKILL_INC_SPECIAL;
+        else if (pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_STD * CYCLE_SKILL_SPEED_STD)
+            fIncMult = bSprinting ? CYCLE_SKILL_INC_SPRINT : CYCLE_SKILL_INC_STD;
+
+        if (fIncMult > 0.0f)
+            m_CycleSkillCounter += (UInt32)CMaths::Ceil(fIncMult * CTimer::GetTimeElapsedInMilliseconds());
+    }
+}
+
+const float CYCLE_SKILL_SPEED_STD = 0.2f;
+const float CYCLE_SKILL_SPEED_INAIR = 0.05f;
+const float CYCLE_SKILL_INC_STD = 1.0f;
+const float CYCLE_SKILL_INC_SPRINT = 1.5f;
+const float CYCLE_SKILL_INC_SPECIAL = 3.0f;
+
+void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
+{
+    // StatReactionValue[29] and [28]: STAT_EXERCISE_RATE_SWIM_SPRINT and STAT_EXERCISE_RATE_SWIM
+    UpdateFatAndMuscleStats((bUnderWater || bSprinting) ? StatReactionValue[29] : StatReactionValue[28]);
+
+    if (m_SwimStaminaCounter > StatReactionValue[34] * 1000.0f)
+    {
+        m_SwimStaminaCounter = 0;
+        IncrementStat(22, StatReactionValue[1]);
+        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[1]);
+    }
+    else
+        m_SwimStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
+
+    if (bUnderWater)  // no == true here
+    {
+        if (m_SwimUnderWaterCounter > StatReactionValue[44] * 1000.0f)
+        {
+            m_SwimUnderWaterCounter = 0;
+            IncrementStat(UNDERWATER_BREATH_STAMINA, StatReactionValue[10]);
+            DisplayScriptStatUpdateMessage(1, UNDERWATER_BREATH_STAMINA, StatReactionValue[10]);
+        }
+        else
+            m_SwimUnderWaterCounter += CTimer::GetTimeElapsedInMilliseconds();
+    }
+}
+
+void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
+{
+    if (pVehicle->GetBaseVehicleType() == 0)
+    {
+        CAutomobile *pCar = (CAutomobile *)pVehicle;
+
+        if (m_FlyingCounter > StatReactionValue[38] * 1000.0f)
+        {
+            m_FlyingCounter = 0;
+            IncrementStat(FLYING_SKILL, StatReactionValue[5]);
+            DisplayScriptStatUpdateMessage(1, FLYING_SKILL, StatReactionValue[5]);
+        }
+        else if (pCar->nNoOfContactWheels == 0)
+        {
+            float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
+            if (fSpeed > FLYING_FAST_STAT_SPEED || pVehicle->GetMatrix().GetUp().z < 0.0f)
+                m_FlyingCounter += FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            else if (fSpeed > FLYING_STD_STAT_SPEED)
+                m_FlyingCounter += FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+        }
+    }
+}
+
+void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
+{
+    if (m_BikeCounter > StatReactionValue[40] * 1000.0f)
+    {
+        m_BikeCounter = 0;
+        IncrementStat(BIKE_SKILL, StatReactionValue[7]);
+        DisplayScriptStatUpdateMessage(1, BIKE_SKILL, StatReactionValue[7]);
+    }
+    else
+    {
+        // the wheels before the speed here, where Android tests the speed first
+        float fSpeed = pBike->m_vecMoveSpeed.Magnitude();
+        if (fSpeed > MOTORBIKE_FAST_STAT_SPEED ||
+            (pBike->nNoOfContactWheels < 3 && fSpeed > MOTORBIKE_STD_STAT_SPEED_MIN))
+            m_BikeCounter += MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+        else if (fSpeed > MOTORBIKE_STD_STAT_SPEED)
+            m_BikeCounter += MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+    }
+}
+
+const float FLYING_STD_STAT_SPEED = 0.5f;
+const float FLYING_STD_STAT_RATE = 0.5f;
+const float FLYING_FAST_STAT_SPEED = 1.3f;
+const float FLYING_FAST_STAT_RATE = 1.5f;
+const float MOTORBIKE_STD_STAT_SPEED = 0.2f;
+const float MOTORBIKE_STD_STAT_RATE = 0.5f;
+const float MOTORBIKE_FAST_STAT_SPEED = 0.6f;
+const float MOTORBIKE_FAST_STAT_RATE = 1.5f;
+const float MOTORBIKE_STD_STAT_SPEED_MIN = 0.1f;
+
+void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
+{
+    int32 nStatIndex = CWeaponInfo::GetSkillStatIndex((eWeaponType)nWeaponType);
+    int32 nWeaponIndex = nStatIndex - 69;  // WEAPONTYPE_PISTOL_SKILL
+    float fOldSkill = GetStatValue(nStatIndex);
+
+    if (!CGameLogic::IsCoopGameGoingOn() && fOldSkill < 1000.0f)
+    {
+        // the skill's STAT_INC_*_SKILL and STAT_TIMELIMIT_*_SKILL rows, by weapon index here where Android counts back
+        // from nStatIndex (- 57 and - 23), and the miss first
+        IncrementStat(nStatIndex, StatReactionValue[nWeaponIndex + 12]);
+
+        if (m_LastWeaponTypeFired != nWeaponIndex)
+        {
+            m_WeaponCounter = 0;
+            m_LastWeaponTypeFired = nWeaponIndex;
+        }
+        else if (m_WeaponCounter > StatReactionValue[nWeaponIndex + 46])
+        {
+            DisplayScriptStatUpdateMessage(1, nStatIndex, StatReactionValue[nWeaponIndex + 12] * m_WeaponCounter);
+            m_WeaponCounter = 0;
+        }
+        else
+            m_WeaponCounter++;
+    }
+}

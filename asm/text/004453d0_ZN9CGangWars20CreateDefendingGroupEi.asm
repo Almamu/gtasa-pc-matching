@@ -11,7 +11,7 @@ extern gaGangColoursR:byte
 extern GangPedsGrp:byte
 extern MI_PICKUP_BODYARMOUR:byte
 extern MI_PICKUP_HEALTH:byte
-extern PctTerritoriesOwnedsBeforeWar:byte
+extern _ZN9CGangWars10DifficultyE:byte
 extern ThePaths:byte
 extern _Z13FindPlayerPedi:near
 extern _Z15FindPlayerCoorsi:near
@@ -201,7 +201,7 @@ fcomp dword ptr ds:[unk_858a10]
 fnstsw ax
 test ah, 041h
 jne near ptr loc_44541e
-fld dword ptr ds:[PctTerritoriesOwnedsBeforeWar]
+fld dword ptr ds:[_ZN9CGangWars10DifficultyE]
 fmul dword ptr ds:[unk_858ee8]
 fadd dword ptr ds:[unk_858cc8]
 fmul dword ptr ds:[unk_85862c]
@@ -363,7 +363,7 @@ push edx
 lea ecx, [eax + 068h]
 mov dword ptr [esp + 07Ch], 2
 call near ptr _ZN11CEventGroup3AddER6CEventb
-fld dword ptr ds:[PctTerritoriesOwnedsBeforeWar]
+fld dword ptr ds:[_ZN9CGangWars10DifficultyE]
 fmul dword ptr ds:[unk_858b34]
 fsubr dword ptr ds:[unk_85991c]
 call near ptr __ftol2

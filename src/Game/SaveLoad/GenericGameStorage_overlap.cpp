@@ -647,7 +647,7 @@ bool CGenericGameStorage::CloseFile()
     return true;
 }
 
-bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber, bool DeleteRwObjects)
+bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber)
 {
     char fileName[260];
 
@@ -655,7 +655,6 @@ bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber, bool DeleteRwObject
 
     if (CheckDataNotCorrupt(SlotNumber, fileName))
     {
-        // PC's doesn't look at DeleteRwObjects
         CStreaming::DeleteAllRwObjects();
         return true;
     }

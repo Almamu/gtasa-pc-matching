@@ -7,6 +7,12 @@ extern UInt16 MI_HARVESTERBODYPART2;
 extern UInt16 MI_HARVESTERBODYPART3;
 extern UInt16 MI_HARVESTERBODYPART4;
 extern UInt16 MI_MONEY;
+extern UInt16 MI_NITRO_BOTTLE_SMALL;
+extern UInt16 MI_NITRO_BOTTLE_LARGE;
+extern UInt16 MI_NITRO_BOTTLE_DOUBLE;
+extern UInt16 MI_HYDRAULICS;
+extern UInt16 MI_STEREO_UPGRADE;
+extern UInt16 MI_OFFROAD_WHEEL;
 extern UInt16 MI_PICKUP_ADRENALINE;
 extern UInt16 MI_JELLYFISH;
 extern UInt16 MI_JELLYFISH01;
@@ -39,6 +45,8 @@ extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
 extern UInt16 miTwrCraneM02;
 extern UInt16 miQuarryCranearm;
+// Android's MI_GANG_SMOKE
+extern UInt16 miCjCiggy;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
 extern UInt16 MI_ESCALATORSTEP8;
@@ -70,5 +78,8 @@ extern UInt16 MI_KMB_ROCK;
 extern UInt16 MI_KMB_PLANK;
 extern UInt16 MI_KMB_BOMB;
 extern UInt16 MI_MINI_MAGNET;
+// Android's MI_GANG_DRINK
+extern UInt16 miCjBearBottle;
+extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

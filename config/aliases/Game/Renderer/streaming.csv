@@ -5,7 +5,7 @@ name,label
 ??_C@_0BD@JEHKILGN@MODELS?2GTA_INT?4IMG?$AA@,aModelsGta_int_
 ??_C@_0BP@DPIKILBB@Requested?5?$CFd?0?5memory?5size?5?$CFdK?6?$AA@,aRequestedDMemo
 ?AddModelsToRequestList@CStreaming@@SAXABVCVector@@I@Z,_ZN10CStreaming22AddModelsToRequestListERK7CVectorj
-?CanBeDeletedEvenInVehicle@CPed@@QAEEXZ,sub_5df150
+?CanBeDeletedEvenInVehicle@CPed@@QAE_NXZ,sub_5df150
 ?CdStreamGetStatus@@YAHH@Z,_Z17CdStreamGetStatusi
 ?CdStreamOpen@@YAHPBD_N@Z,_Z12CdStreamOpenPKcb
 ?CdStreamRead@@YAHHPAXII@Z,_Z12CdStreamReadiPvjj
