@@ -2850,7 +2850,8 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
 #endif
 
 #ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
+// only the encoding of one instruction differs, which no source gives: the original's cmp al, cl at 40a1f1 is 38 c8,
+// where cl emits 3a c1. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamCopModels(int32 level)
 {
     if (CGame::currArea != 0)
@@ -2862,8 +2863,7 @@ void CStreaming::StreamCopModels(int32 level)
         if (gTimeBeforeChangeVehicles < CTimer::GetTimeInMilliseconds())
         {
             gGenerateCopsOnBikes = !gGenerateCopsOnBikes;
-            gTimeBeforeChangeVehicles =
-                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(0, 20000) + 30000;
+            gTimeBeforeChangeVehicles = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(30000, 50000);
         }
         if (gGenerateCopsOnBikes)
             level = 4;
@@ -2881,8 +2881,12 @@ void CStreaming::StreamCopModels(int32 level)
             if (i != level)
             {
                 if (level != 4)
+                {
                     SetModelIsDeletable(gCopList[i]);
+                    SetModelTxdIsDeletable(gCopList[i]);
+                }
                 SetModelIsDeletable(gCopCarList[i]);
+                SetModelTxdIsDeletable(gCopCarList[i]);
             }
         }
     }

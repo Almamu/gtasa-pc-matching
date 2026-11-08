@@ -18,6 +18,7 @@ _ZN10CStreaming14RemoveCarModelEi,__placed_f4080f0,0
 _ZN10CStreaming15ClearFlagForAllEj,__placed_f407a40,0
 _ZN10CStreaming15DisableCopBikesEb,__placed_f407d10,0
 _ZN10CStreaming15LoadInitialPedsEv,__placed_f40d3d0,0
+_ZN10CStreaming15StreamCopModelsEi,__placed_f40a150,0
 _ZN10CStreaming16FlushRequestListEv,__placed_f40e4e0,0
 _ZN10CStreaming16PurgeRequestListEv,__placed_f40c1e0,0
 _ZN10CStreaming16RequestAllModelsEv,__placed_f4095c0,0
@@ -433,6 +434,14 @@ loc_409f99,__placed_f409d10,649
 loc_409f9a,__placed_f409d10,650
 loc_40a06b,__placed_f409ff0,123
 loc_40a0de,__placed_f40a080,94
+loc_40a1c7,__placed_f40a150,119
+loc_40a1d7,__placed_f40a150,135
+loc_40a1de,__placed_f40a150,142
+loc_40a210,__placed_f40a150,192
+loc_40a247,__placed_f40a150,247
+loc_40a275,__placed_f40a150,293
+loc_40a27b,__placed_f40a150,299
+loc_40a29e,__placed_f40a150,334
 loc_40a3f7,__placed_f40a2a0,343
 loc_40a3f9,__placed_f40a2a0,345
 loc_40a557,__placed_f40a400,343
