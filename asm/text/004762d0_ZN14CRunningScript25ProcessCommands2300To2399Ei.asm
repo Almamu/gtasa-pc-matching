@@ -17,7 +17,7 @@ extern CObject__LockDoorObject:near
 extern _ZN4CPed16DisablePedSpeechEs:near
 extern CPhysical__AttachEntityToEntity:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern HudColour:byte
 extern MI_HORSESHOE:byte
 extern MI_OYSTER:byte
@@ -743,7 +743,7 @@ mov ecx, dword ptr ds:[_ZN6CPools15ms_pVehiclePoolE]
 push edx
 call near ptr ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z
 mov ecx, eax
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 xor al, al
 pop edi
 pop esi

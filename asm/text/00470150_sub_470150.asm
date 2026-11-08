@@ -10,7 +10,7 @@ extern _ZN14CRunningScript17CollectParametersEs:near
 extern _ZN14CRunningScript19GivePedScriptedTaskEiP5CTaski:near
 extern _ZN14CRunningScript23ReadTextLabelFromScriptEPch:near
 extern _ZN5CTasknwEj:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_470150:near
 extern unk_a43c7c:byte
 extern unk_a43c80:byte
@@ -129,7 +129,7 @@ cmp dword ptr [esp + 05Ch], 0A1Ah
 jne short loc_470258
 or edi, 0400h
 loc_470258:
-mov eax, dword ptr ds:[_currentTaskSequence]
+mov eax, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 test eax, eax
 mov byte ptr [esp + 014h], 0
 jl short loc_47026b

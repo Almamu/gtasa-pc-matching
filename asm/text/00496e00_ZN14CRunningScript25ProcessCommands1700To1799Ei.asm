@@ -21,7 +21,7 @@ extern CTask_85A388__constructor:near
 extern _ZN21CTaskComplexArrestPedC2EP4CPed:near
 extern CVector__Magnitude:near
 extern CVector__MagnitudeSqr:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern ScriptParams:byte
 extern TheCamera:byte
 extern ThePaths:byte
@@ -103,9 +103,9 @@ extern _ZNK19CPedGroupMembership8IsLeaderEPK4CPed:near
 extern _ZNK19CPedGroupMembership8IsMemberEPK4CPed:near
 extern __addScriptObject:near
 extern _attachSearchlight:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_496e00:near
-extern _walkSpeed:byte
+extern _ZN16CPedIntelligence20ms_iDesiredMoveStateE:byte
 extern aCommand_task_2:byte
 extern dummy_600880:near
 extern gFireManager:byte
@@ -502,13 +502,13 @@ mov dword ptr [eax + 048h], ecx
 mov ecx, dword ptr [esp + 01DCh]
 push ecx
 mov dword ptr [eax + 044h], edx
-mov edx, dword ptr ds:[_walkSpeed]
+mov edx, dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE]
 push eax
 mov dword ptr [eax + 04Ch], edx
 push ebp
 mov ecx, esi
 mov dword ptr [esp + 01E0h], 3
-mov dword ptr ds:[_walkSpeed], 6
+mov dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE], 6
 call near ptr _ZN14CRunningScript19GivePedScriptedTaskEiP5CTaski
 xor al, al
 db 0E9h,076h,01Eh,00h,00h ; jmp 0x498ef3
@@ -595,7 +595,7 @@ jmp short loc_497191
 loc_49718f:
 xor eax, eax
 loc_497191:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE
@@ -2791,7 +2791,7 @@ or cl, 018h
 mov byte ptr [esi + 036h], cl
 push 1
 mov ecx, esi
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov al, byte ptr [esi + 03D0h]
 cmp al, 1
 movzx eax, al

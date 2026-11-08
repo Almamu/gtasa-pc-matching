@@ -85,14 +85,14 @@ extern _ZN9CPhysical15AddToMovingListEv:near
 extern __CIacos:near
 extern __ftol2:near
 extern _currentCardNum:byte
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_48eaa0:near
 extern _radToDeg:byte
 extern _rand:near
 extern _scriptCardDecks:byte
 extern _vectorOpDiv:near
 extern _vectorOpPlus:near
-extern _walkSpeed:byte
+extern _ZN16CPedIntelligence20ms_iDesiredMoveStateE:byte
 extern aCommand_task_0:byte
 extern aCommand_task_l:byte
 extern dummy_4633E0:near
@@ -1812,7 +1812,7 @@ xor eax, eax
 loc_48fef2:
 mov dword ptr [esp + 0450h], 0FFFFFFFFh
 loc_48fefd:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE
@@ -2204,7 +2204,7 @@ jmp short loc_490431
 loc_49042f:
 xor eax, eax
 loc_490431:
-mov edx, dword ptr ds:[_walkSpeed]
+mov edx, dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE]
 mov ecx, dword ptr [esp + 0458h]
 push ecx
 mov dword ptr [eax + 01Ch], edx
@@ -2213,7 +2213,7 @@ push eax
 push edx
 mov ecx, esi
 mov dword ptr [esp + 045Ch], 0FFFFFFFFh
-mov dword ptr ds:[_walkSpeed], 6
+mov dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE], 6
 call near ptr _ZN14CRunningScript19GivePedScriptedTaskEiP5CTaski
 xor al, al
 jmp near ptr loc_490c11
@@ -2279,9 +2279,9 @@ loc_49052e:
 mov dword ptr [esp + 0450h], ebp
 mov ebp, dword ptr [esp + 0458h]
 loc_49053c:
-mov ecx, dword ptr ds:[_walkSpeed]
+mov ecx, dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE]
 mov dword ptr [eax + 014h], ecx
-mov dword ptr ds:[_walkSpeed], 6
+mov dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE], 6
 jmp near ptr loc_4908f6
 @@opcode_05CD:
 push 2

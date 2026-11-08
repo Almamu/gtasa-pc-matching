@@ -20,7 +20,7 @@ extern CTaskSimpleCarSetPedInVehicle__ctor:near
 extern CTask_86F7F0__constructor:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
 extern CVector__Magnitude:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern PS2Keyboard:byte
 extern ScriptParams:byte
 extern _CPool_CObject__atHandle:near
@@ -564,7 +564,7 @@ mov dword ptr [esi], ebx
 call near ptr _ZN7CEntity17RegisterReferenceEPPS_
 push 1
 mov ecx, edi
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov edx, dword ptr [esp + 010h]
 mov dword ptr [edi + 09B0h], edx
 xor al, al

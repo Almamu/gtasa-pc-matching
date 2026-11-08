@@ -94,7 +94,7 @@ extern __addScriptObject:near
 extern __ftol2:near
 extern _carFollowCar:near
 extern _controlledCraneNumber:byte
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_472310:near
 extern _isModelExists:near
 extern _scaleVector:near
@@ -1640,7 +1640,7 @@ test eax, eax
 jne short loc_47347c
 or ebx, 8
 loc_47347c:
-mov eax, dword ptr ds:[_currentTaskSequence]
+mov eax, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 test eax, eax
 mov byte ptr [esp + 01Ch], 0
 jl short loc_47348f

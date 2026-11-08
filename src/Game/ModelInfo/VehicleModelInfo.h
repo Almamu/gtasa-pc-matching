@@ -263,6 +263,7 @@ public:
     static RpAtomic *SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pData);
     static RpMaterial *SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData);
     static RwTexture *FindTextureCB(const char *pTexname);
+    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     const char *GetGameName() { return m_gameName; }
     float GetSteerAngle() { return m_steerAngle; }

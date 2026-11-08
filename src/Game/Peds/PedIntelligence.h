@@ -209,7 +209,9 @@ class CPedIntelligence
 public:
     float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
     static const int ms_iStaticCounterStuckCount;
+    static int ms_iDesiredMoveState;
     void FlushIntelligence();
+    void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
