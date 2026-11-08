@@ -146,6 +146,15 @@ public:
     }
 };
 
+// the out-of-line copy is streaming.cpp's (407410); Population.cpp's ChooseCivilianOccupationForVehicle inlines it
+inline bool CCheat::IsPopulationCheatActive()
+{
+    return m_aCheatsActive[ELVISLIVES_CHEAT] || m_aCheatsActive[VILLAGEPEOPLE_CHEAT] ||
+           m_aCheatsActive[BEACHPARTY_CHEAT] || m_aCheatsActive[GANGS_CHEAT] || m_aCheatsActive[NINJA_CHEAT] ||
+           m_aCheatsActive[LOVECONQUERSALL_CHEAT] || m_aCheatsActive[FUNHOUSE_CHEAT] ||
+           m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
+}
+
 inline bool8 CCheat::IsRecruitCheatActive()
 {
     return m_aCheatsActive[RECRUITME_CHEAT] || m_aCheatsActive[RECRUITME_AK47_CHEAT] ||
