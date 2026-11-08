@@ -35,7 +35,7 @@ RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type)
     return atomic;
 }
 
-RwBool _rwD3D9SkinNeedsAManagedVertexBuffer(const RpAtomic *atomic)
+RwBool _rwD3D9SkinNeedsAManagedVertexBuffer(const RpAtomic *atomic, const RxD3D9ResEntryHeader *resEntryHeader)
 {
     if (_rpSkinGlobals.platform.hardwareTL)
     {

@@ -78,19 +78,19 @@ _rxSkinD3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
 
     if (_rpSkinGlobals.platform.hardwareVS)
     {
-        instanceData->vertexShaderBeginCallback = _rpD3D9SkinVertexShaderBeginCallBack;
-        instanceData->vertexShaderLightingCallback = _rxD3D9VertexShaderDefaultLightingCallBack;
-        instanceData->vertexShaderGetMaterialShaderCallback = _rxD3D9VertexShaderDefaultGetMaterialShaderCallBack;
-        instanceData->vertexShaderMeshRenderCallback = _rxD3D9VertexShaderDefaultMeshRenderCallBack;
-        instanceData->vertexShaderEndCallback = _rxD3D9VertexShaderDefaultEndCallBack;
+        instanceData->vertexShaderNode.beginCallback = _rpD3D9SkinVertexShaderBeginCallBack;
+        instanceData->vertexShaderNode.lightingCallback = _rxD3D9VertexShaderDefaultLightingCallBack;
+        instanceData->vertexShaderNode.getMaterialShaderCallback = _rxD3D9VertexShaderDefaultGetMaterialShaderCallBack;
+        instanceData->vertexShaderNode.meshRenderCallback = _rxD3D9VertexShaderDefaultMeshRenderCallBack;
+        instanceData->vertexShaderNode.endCallback = _rxD3D9VertexShaderDefaultEndCallBack;
     }
     else
     {
-        instanceData->vertexShaderBeginCallback = NULL;
-        instanceData->vertexShaderLightingCallback = NULL;
-        instanceData->vertexShaderGetMaterialShaderCallback = NULL;
-        instanceData->vertexShaderMeshRenderCallback = NULL;
-        instanceData->vertexShaderEndCallback = NULL;
+        instanceData->vertexShaderNode.beginCallback = NULL;
+        instanceData->vertexShaderNode.lightingCallback = NULL;
+        instanceData->vertexShaderNode.getMaterialShaderCallback = NULL;
+        instanceData->vertexShaderNode.meshRenderCallback = NULL;
+        instanceData->vertexShaderNode.endCallback = NULL;
     }
 
     return TRUE;

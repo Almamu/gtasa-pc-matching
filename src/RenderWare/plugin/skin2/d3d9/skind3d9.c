@@ -118,6 +118,583 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
 }
 #endif
 
+/* skind3d9generic.obj's and ssematbl.obj's */
+RwMatrix *_rwD3D9SkinPrepareMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy);
+RwMatrix *_rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy);
+void _rpSkinIntelSSEMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
+                                const RwUInt32 *matrixIndexMap, const RwMatrix *matrixArray, RwUInt8 *vertices,
+                                const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
+                                RwUInt32 stride);
+void _rpSkinIntelSSEMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
+                                        const RwUInt32 *matrixIndexMap, const RwMatrix *matrixArray, RwUInt8 *vertices,
+                                        const RwV3d *originalVertices, RwUInt8 *normals,
+                                        const RwV3d *originalNormals, RwUInt32 stride);
+void _rpSkinIntelSSEMatrixBlend1Matrix(RwInt32 numVertices, const RwMatrix *matrix, RwUInt8 *vertices,
+                                       const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
+                                       RwUInt32 stride);
+void _rpSkinIntelSSEMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap,
+                                       const RwMatrix *matrixArray, RwUInt8 *vertices, const RwV3d *originalVertices,
+                                       RwUInt8 *normals, const RwV3d *originalNormals, RwUInt32 stride);
+void _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
+                                   const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
+                                   const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
+                                   RwUInt32 stride);
+void _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
+                                           const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray,
+                                           RwUInt8 *vertices, const RwV3d *originalVertices, RwUInt8 *normals,
+                                           const RwV3d *originalNormals, RwUInt32 stride);
+void _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
+                                          const RwV3d *originalVertices, RwUInt8 *normals,
+                                          const RwV3d *originalNormals, RwUInt32 stride);
+void _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap,
+                                          const D3DMATRIX *matrixArray, RwUInt8 *vertices,
+                                          const RwV3d *originalVertices, RwUInt8 *normals,
+                                          const RwV3d *originalNormals, RwUInt32 stride);
+
+/* d3d9device.c's */
+extern RwBool _rwD3D9CPUSupportsSSE;
+
+#ifdef NONMATCHING
+/* Registers: the original keeps the atomic in ebp and the resource entry in ebx, where cl swaps them, and with them
+   the slots of the CPU skinning path's locals; declaring the locals in another order changed nothing. The flow and the
+   calls are the original's (0x4c4 bytes against 0x4d0) */
+RwBool
+_rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
+{
+    _rxD3D9SkinInstanceNodeData *privateData;
+    RpAtomic *atomic;
+    RpGeometry *geometry;
+    RwResEntry *resEntry;
+    RpMeshHeader *meshHeader;
+    RwUInt32 geomFlags;
+    RpSkin *skin;
+    RpHAnimHierarchy *hierarchy;
+
+    atomic = (RpAtomic *)RxPipelineNodeParamGetData(params);
+    privateData = (_rxD3D9SkinInstanceNodeData *)self->privateData;
+    geometry = RpAtomicGetGeometry(atomic);
+
+    /* If there aren't any vertices or meshes there's nothing to render */
+    if (geometry->numVertices > 0)
+    {
+        meshHeader = geometry->mesh;
+        if (meshHeader->numMeshes > 0)
+        {
+            /* Morphing atomics keep their own instance data */
+            if (RpGeometryGetNumMorphTargets(geometry) != 1)
+            {
+                resEntry = atomic->repEntry;
+            }
+            else
+            {
+                resEntry = geometry->repEntry;
+            }
+
+            /* If the meshes have changed we should re-instance */
+            if (resEntry)
+            {
+                RxD3D9ResEntryHeader *resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
+
+                if (resEntryHeader->serialNumber != meshHeader->serialNum)
+                {
+                    /* Destroy resources to force reinstance */
+                    RwResourcesFreeResEntry(resEntry);
+                    resEntry = NULL;
+                }
+            }
+
+            geomFlags = RpGeometryGetFlags(geometry);
+
+            if (!resEntry)
+            {
+                void *owner;
+                RwResEntry **resEntryPointer;
+
+                if (RpGeometryGetNumMorphTargets(geometry) != 1)
+                {
+                    owner = (void *)atomic;
+                    resEntryPointer = &atomic->repEntry;
+                }
+                else
+                {
+                    owner = (void *)geometry;
+                    resEntryPointer = &geometry->repEntry;
+                }
+
+                /* Create vertex buffers and instance */
+                resEntry = _rxD3D9SkinInstance(atomic, owner, resEntryPointer, geometry->mesh);
+                if (!resEntry)
+                {
+                    return FALSE;
+                }
+
+                /* The geometry is up to date */
+                geometry->lockedSinceLastInst = 0;
+            }
+            else
+            {
+                /* We have a resEntry so use it */
+                RwResourcesUseResEntry(resEntry);
+            }
+
+            skin = *RPSKINGEOMETRYGETDATA(geometry);
+            hierarchy = RPSKINATOMICGETDATA(atomic)->hierarchy;
+
+            /* Skinned by the CPU: blend the vertices into the vertex buffer */
+            if (skin && !skin->platformData.useVertexShader && hierarchy)
+            {
+                RxD3D9ResEntryHeader *resEntryHeader;
+                const RwV3d *originalNormals;
+                const RwV3d *originalVertices;
+                LPDIRECT3DVERTEXBUFFER9 vertexBuffer;
+                RwUInt8 *lockedVertexBuffer;
+                RwUInt32 stride;
+
+                if (RpGeometryGetNumMorphTargets(geometry) != 1)
+                {
+                    resEntryHeader = (RxD3D9ResEntryHeader *)(atomic->repEntry + 1);
+                }
+                else
+                {
+                    resEntryHeader = (RxD3D9ResEntryHeader *)(geometry->repEntry + 1);
+                }
+
+                originalVertices = geometry->morphTarget[0].verts;
+
+                if (RpGeometryGetFlags(geometry) & rpGEOMETRYNORMALS)
+                {
+                    originalNormals = geometry->morphTarget[0].normals;
+                }
+                else
+                {
+                    originalNormals = NULL;
+                }
+
+                lockedVertexBuffer = NULL;
+
+                if (_rwD3D9SkinNeedsAManagedVertexBuffer(atomic, resEntryHeader))
+                {
+                    if (!resEntryHeader->vertexStream[0].managed)
+                    {
+                        _rpD3D9SkinAtomicCreateVertexBuffer(atomic, resEntryHeader, TRUE);
+
+                        geometry->lockedSinceLastInst = rpGEOMETRYLOCKALL;
+                    }
+
+                    vertexBuffer = (LPDIRECT3DVERTEXBUFFER9)resEntryHeader->vertexStream[0].vertexBuffer;
+                    stride = resEntryHeader->vertexStream[0].stride;
+
+                    IDirect3DVertexBuffer9_Lock(vertexBuffer, resEntryHeader->vertexStream[0].offset,
+                                                geometry->numVertices * stride, (void **)&lockedVertexBuffer,
+                                                D3DLOCK_NOSYSLOCK);
+                }
+                else
+                {
+                    if (resEntryHeader->vertexStream[0].managed)
+                    {
+                        _rpD3D9SkinAtomicCreateVertexBuffer(atomic, resEntryHeader, TRUE);
+
+                        geometry->lockedSinceLastInst = rpGEOMETRYLOCKALL;
+                    }
+
+                    vertexBuffer = (LPDIRECT3DVERTEXBUFFER9)resEntryHeader->vertexStream[0].vertexBuffer;
+                    stride = resEntryHeader->vertexStream[0].stride;
+
+                    /* A dynamic vertex buffer of its own is discarded, a shared one is appended to */
+                    if (vertexBuffer && resEntryHeader->vertexStream[0].offset == 0 &&
+                        !resEntryHeader->vertexStream[0].dynamicLock)
+                    {
+                        IDirect3DVertexBuffer9_Lock(vertexBuffer, 0, 0, (void **)&lockedVertexBuffer,
+                                                    D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
+                    }
+                    else
+                    {
+                        RwUInt32 baseIndex;
+
+                        RwD3D9DynamicVertexBufferLock(stride, geometry->numVertices, (void **)&vertexBuffer,
+                                                      (void **)&lockedVertexBuffer, &baseIndex);
+
+                        resEntryHeader->vertexStream[0].vertexBuffer = vertexBuffer;
+                        resEntryHeader->vertexStream[0].offset = baseIndex * stride;
+
+                        if (!resEntryHeader->useOffsets)
+                        {
+                            RxD3D9InstanceData *instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+                            RwUInt32 numMeshes = resEntryHeader->numMeshes;
+
+                            do
+                            {
+                                instancedData->baseIndex = instancedData->minVert +
+                                                           (resEntryHeader->vertexStream[0].offset / stride);
+
+                                instancedData++;
+                            }
+                            while (--numMeshes);
+                        }
+                    }
+
+                    geometry->lockedSinceLastInst |= resEntryHeader->vertexStream[0].geometryFlags;
+                }
+
+                if (lockedVertexBuffer)
+                {
+                    RwUInt8 *vertices = lockedVertexBuffer;
+                    RwUInt8 *normals;
+
+                    if (originalNormals)
+                    {
+                        normals = vertices + sizeof(RwV3d);
+                    }
+                    else
+                    {
+                        normals = NULL;
+                    }
+
+                    if (_rwD3D9CPUSupportsSSE)
+                    {
+                        const RwMatrix *matrixArray = _rwD3D9SkinPrepareMatrix(atomic, skin, hierarchy);
+
+                        if (skin->vertexMaps.maxWeights > 2)
+                        {
+                            _rpSkinIntelSSEMatrixBlend(geometry->numVertices, skin->vertexMaps.matrixWeights,
+                                                       skin->vertexMaps.matrixIndices, matrixArray, vertices,
+                                                       originalVertices, normals, originalNormals, stride);
+                        }
+                        else if (skin->vertexMaps.maxWeights > 1)
+                        {
+                            _rpSkinIntelSSEMatrixBlend2Weights(geometry->numVertices, skin->vertexMaps.matrixWeights,
+                                                               skin->vertexMaps.matrixIndices, matrixArray, vertices,
+                                                               originalVertices, normals, originalNormals, stride);
+                        }
+                        else if (skin->boneData.numUsedBones == 1)
+                        {
+                            _rpSkinIntelSSEMatrixBlend1Matrix(geometry->numVertices,
+                                                              &matrixArray[skin->boneData.usedBoneList[0]], vertices,
+                                                              originalVertices, normals, originalNormals, stride);
+                        }
+                        else
+                        {
+                            _rpSkinIntelSSEMatrixBlend1Weight(geometry->numVertices, skin->vertexMaps.matrixIndices,
+                                                              matrixArray, vertices, originalVertices, normals,
+                                                              originalNormals, stride);
+                        }
+                    }
+                    else
+                    {
+                        const D3DMATRIX *matrixArray =
+                            (const D3DMATRIX *)_rwD3D9SkinPrepareMatrixTransposed(atomic, skin, hierarchy);
+
+                        if (skin->vertexMaps.maxWeights > 2)
+                        {
+                            _rpD3D9SkinGenericMatrixBlend(geometry->numVertices, skin->vertexMaps.matrixWeights,
+                                                          skin->vertexMaps.matrixIndices, matrixArray, vertices,
+                                                          originalVertices, normals, originalNormals, stride);
+                        }
+                        else if (skin->vertexMaps.maxWeights > 1)
+                        {
+                            _rpD3D9SkinGenericMatrixBlend2Weights(geometry->numVertices,
+                                                                  skin->vertexMaps.matrixWeights,
+                                                                  skin->vertexMaps.matrixIndices, matrixArray,
+                                                                  vertices, originalVertices, normals,
+                                                                  originalNormals, stride);
+                        }
+                        else if (skin->boneData.numUsedBones == 1)
+                        {
+                            _rpD3D9SkinGenericMatrixBlend1Matrix(geometry->numVertices,
+                                                                 &matrixArray[skin->boneData.usedBoneList[0]],
+                                                                 vertices, originalVertices, normals,
+                                                                 originalNormals, stride);
+                        }
+                        else
+                        {
+                            _rpD3D9SkinGenericMatrixBlend1Weight(geometry->numVertices,
+                                                                 skin->vertexMaps.matrixIndices, matrixArray,
+                                                                 vertices, originalVertices, normals,
+                                                                 originalNormals, stride);
+                        }
+                    }
+
+                    IDirect3DVertexBuffer9_Unlock(vertexBuffer);
+                }
+
+                /* The vertices and normals are up to date */
+                geometry->lockedSinceLastInst &= ~(rpGEOMETRYLOCKVERTICES | rpGEOMETRYLOCKNORMALS);
+            }
+
+            if (geometry->lockedSinceLastInst)
+            {
+                _rpD3D9SkinGeometryReinstance(atomic, (RxD3D9ResEntryHeader *)(resEntry + 1), hierarchy,
+                                              geometry->lockedSinceLastInst);
+
+                geometry->lockedSinceLastInst = 0;
+            }
+
+            /* The interpolator is up to date */
+            atomic->interpolator.flags &= ~rpINTERPOLATORDIRTYINSTANCE;
+
+            if (skin && skin->platformData.useVertexShader && hierarchy)
+            {
+                _rpD3D9SkinVertexShaderAtomicRender(&privateData->vertexShaderNode, atomic, geometry, skin, hierarchy);
+            }
+            else
+            {
+                _rpD3D9SkinFFPAtomicRender(privateData, resEntry, atomic, geomFlags);
+            }
+        }
+    }
+
+    return TRUE;
+}
+
+/* Uploads the bone matrices a run of used bones at a time: to their own constants (byBone), or packed one after
+   another */
+#define D3D9SKINUPLOADUSEDBONES(_byBone)                                                                               \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        const RwUInt8 *usedBoneList = skin->boneData.usedBoneList;                                                     \
+        RwUInt32 numUsedBones = skin->boneData.numUsedBones;                                                           \
+        RwUInt32 i = 0;                                                                                                \
+                                                                                                                       \
+        do                                                                                                             \
+        {                                                                                                              \
+            RwUInt32 start = i;                                                                                        \
+                                                                                                                       \
+            while (i < numUsedBones - 1 && (RwUInt32)(usedBoneList[i] + 1) == usedBoneList[i + 1])                     \
+            {                                                                                                          \
+                i++;                                                                                                   \
+            }                                                                                                          \
+            i++;                                                                                                       \
+                                                                                                                       \
+            IDirect3DDevice9_SetVertexShaderConstantF(                                                                 \
+                _RwD3DDevice, dispatch.offsetBoneMatrices + ((_byBone) ? usedBoneList[start] : start) * 3,             \
+                (const float *)&matrixCache[usedBoneList[start] * 3], (i - start) * 3);                                \
+        }                                                                                                              \
+        while (i < numUsedBones);                                                                                      \
+    }                                                                                                                  \
+    while (0)
+
+/* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
+static RwV4d _rpD3D9SkinVertexShaderConstants[128];
+
+/* The 9044 compiler's bitfield arithmetic: it decrements numPointLights with and/not/dec/xor on the whole byte, where
+   cl shifts the nibble down and back, and inserts numWeights in another register; and the frame: the original keeps
+   the resource entry header in a local and the material colour's pointer in geometry's dead argument slot, which cl
+   swaps. The flow and the calls are the original's */
+void
+_rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShaderNode, RpAtomic *atomic,
+                                    RpGeometry *geometry, RpSkin *skin, RpHAnimHierarchy *hierarchy)
+{
+    _rpD3D9VertexShaderDescriptor desc;
+    _rpD3D9VertexShaderDispatchDescriptor dispatch;
+    RxD3D9ResEntryHeader *resEntryHeader;
+    RxD3D9InstanceData *instancedData;
+    const RwUInt8 *meshRLECount;
+    const RwUInt8 *meshRLE;
+    RwV4d *shaderConstantPtr;
+    RwUInt32 numMeshes;
+    RwUInt32 lastMaterialColor;
+    RwReal lastAmbient = 1.0f;
+    RwReal lastDiffuse = 1.0f;
+    RwUInt8 lastOffsetMaterialColor = 0xff;
+    RwUInt8 lastOffsetFogRange = 0xff;
+    RwUInt8 lastOffsetBoneMatrices = 0xff;
+
+    vertexShaderNode->beginCallback(atomic, rpATOMIC, &desc);
+
+    desc.numWeights = skin->vertexMaps.maxWeights;
+
+    RwD3D9SetRenderState(D3DRS_CLIPPING, TRUE);
+
+    _rwD3D9VSSetActiveWorldMatrix(RwFrameGetLTM(RpAtomicGetFrame(atomic)));
+
+    _rwD3D9VSGetComposedTransformMatrix(_rpD3D9SkinVertexShaderConstants);
+
+    shaderConstantPtr = vertexShaderNode->lightingCallback(atomic, rpATOMIC, _rpD3D9SkinVertexShaderConstants + 4, &desc);
+
+    IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, 0, (const float *)_rpD3D9SkinVertexShaderConstants,
+                                              ((RwUInt32)shaderConstantPtr - (RwUInt32)_rpD3D9SkinVertexShaderConstants) /
+                                                  sizeof(RwV4d));
+
+    _rpD3D9SkinVertexShaderMatrixUpdate((RwV4d *)_rpSkinGlobals.matrixCache.aligned, atomic, skin);
+
+    if (RpGeometryGetNumMorphTargets(geometry) != 1)
+    {
+        resEntryHeader = (RxD3D9ResEntryHeader *)(atomic->repEntry + 1);
+    }
+    else
+    {
+        resEntryHeader = (RxD3D9ResEntryHeader *)(geometry->repEntry + 1);
+    }
+
+    /* Set the index buffer */
+    if (resEntryHeader->indexBuffer != NULL)
+    {
+        RwD3D9SetIndices(resEntryHeader->indexBuffer);
+    }
+
+    /* Set the streams */
+    _rwD3D9SetStreams(resEntryHeader->vertexStream, resEntryHeader->useOffsets);
+
+    /* Vertex Declaration */
+    RwD3D9SetVertexDeclaration(resEntryHeader->vertexDeclaration);
+
+    meshRLECount = skin->skinSplitData.meshRLECount;
+    meshRLE = skin->skinSplitData.meshRLE;
+
+    /* Get the instanced data */
+    instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+
+    lastMaterialColor = *((const RwUInt32 *)&instancedData->material->color);
+
+    /* Data shared between meshes */
+    numMeshes = resEntryHeader->numMeshes;
+    while (numMeshes--)
+    {
+        const RpMaterial *material = instancedData->material;
+        const RwRGBA *color = &material->color;
+
+        if (color->alpha != 0xff || instancedData->vertexAlpha)
+        {
+            _rwD3D9RenderStateVertexAlphaEnable(TRUE);
+        }
+        else
+        {
+            _rwD3D9RenderStateVertexAlphaEnable(FALSE);
+        }
+
+        instancedData->vertexShader = vertexShaderNode->getMaterialShaderCallback(material, &desc, &dispatch);
+
+        /* Too many constants for the bones: drop lights, then the fog, until they fit */
+        if (_rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3 >
+            _rpSkinGlobals.platform.maxNumConstants)
+        {
+            do
+            {
+                if (desc.numSpotLights)
+                {
+                    desc.numSpotLights--;
+                }
+                else if (desc.numPointLights)
+                {
+                    desc.numPointLights--;
+                }
+                else if (desc.numDirectionalLights)
+                {
+                    desc.numDirectionalLights--;
+                }
+                else if (desc.fogMode)
+                {
+                    desc.fogMode = 0;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            while (_rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3 >
+                   _rpSkinGlobals.platform.maxNumConstants);
+
+            instancedData->vertexShader = vertexShaderNode->getMaterialShaderCallback(material, &desc, &dispatch);
+
+            /* The lights' colors need setting again */
+            lastAmbient = 1.0f - material->surfaceProps.ambient;
+        }
+
+        if (lastAmbient != material->surfaceProps.ambient || lastDiffuse != material->surfaceProps.diffuse)
+        {
+            _rpD3D9VertexShaderUpdateLightsColors(_rpD3D9SkinVertexShaderConstants + 4, &desc,
+                                                  material->surfaceProps.ambient / lastAmbient,
+                                                  material->surfaceProps.diffuse / lastDiffuse);
+
+            lastAmbient = material->surfaceProps.ambient;
+            lastDiffuse = material->surfaceProps.diffuse;
+        }
+
+        if (lastOffsetMaterialColor != dispatch.offsetMaterialColor ||
+            lastMaterialColor != *((const RwUInt32 *)color))
+        {
+            lastOffsetMaterialColor = dispatch.offsetMaterialColor;
+            lastMaterialColor = *((const RwUInt32 *)color);
+
+            _rpD3D9VertexShaderUpdateMaterialColor(color, &dispatch);
+        }
+
+        if (lastOffsetFogRange != dispatch.offsetFogRange)
+        {
+            lastOffsetFogRange = dispatch.offsetFogRange;
+
+            _rpD3D9VertexShaderUpdateFogData(&desc, &dispatch);
+        }
+
+        /* The bone matrices: the mesh's own when the skin is split */
+        if (meshRLECount)
+        {
+            const RwV4d *matrixCache = (const RwV4d *)_rpSkinGlobals.matrixCache.aligned;
+            RwUInt32 startRLE = meshRLECount[0];
+            RwUInt32 numRLE = meshRLECount[1];
+
+            meshRLECount += 2;
+
+            lastOffsetBoneMatrices = dispatch.offsetBoneMatrices;
+
+            if (numRLE)
+            {
+                const RwUInt8 *rle = &meshRLE[startRLE * 2];
+
+                do
+                {
+                    RwUInt32 bone = rle[0];
+                    RwUInt32 numBones = rle[1];
+                    const RwV4d *matrix = &matrixCache[bone * 3];
+
+                    do
+                    {
+                        IDirect3DDevice9_SetVertexShaderConstantF(
+                            _RwD3DDevice, dispatch.offsetBoneMatrices + skin->skinSplitData.matrixRemapIndices[bone] * 3,
+                            (const float *)matrix, 3);
+
+                        bone++;
+                        matrix += 3;
+                    }
+                    while (--numBones);
+
+                    rle += 2;
+                }
+                while (--numRLE);
+            }
+        }
+        else if (lastOffsetBoneMatrices != dispatch.offsetBoneMatrices)
+        {
+            const RwV4d *matrixCache = (const RwV4d *)_rpSkinGlobals.matrixCache.aligned;
+
+            lastOffsetBoneMatrices = dispatch.offsetBoneMatrices;
+
+            if (hierarchy->numNodes > (RwInt32)_rpSkinGlobals.platform.maxNumBones)
+            {
+                D3D9SKINUPLOADUSEDBONES(FALSE);
+            }
+            else if (skin->boneData.numUsedBones < (RwUInt32)hierarchy->numNodes)
+            {
+                D3D9SKINUPLOADUSEDBONES(TRUE);
+            }
+            else
+            {
+                IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, dispatch.offsetBoneMatrices,
+                                                          (const float *)matrixCache, hierarchy->numNodes * 3);
+            }
+        }
+
+        vertexShaderNode->meshRenderCallback(resEntryHeader, instancedData, &desc, &dispatch);
+
+        instancedData->vertexShader = NULL;
+
+        instancedData++;
+    }
+
+    vertexShaderNode->endCallback(atomic, rpATOMIC, &desc);
+}
+#endif
+
 void _rpD3D9SkinFFPAtomicRender(_rxD3D9SkinInstanceNodeData *privateData, RwResEntry *resEntry, RpAtomic *atomic,
                                  RwUInt32 flags)
 {

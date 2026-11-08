@@ -58,7 +58,8 @@ struct SkinPlatformData
 {
     /* how many bone matrices the vertex shader needs: the split data's boneLimit, or numUsedBones (_rxD3D9SkinInstance) */
     RwUInt32 numShaderBones;
-    RwUInt8 pad[4];
+    /* whether the atomic is skinned by the vertex shader (_rwD3D9SkinUseVertexShader, set by _rxD3D9SkinInstance) */
+    RwBool useVertexShader;
 };
 
 typedef void *SkinUnaligned;
