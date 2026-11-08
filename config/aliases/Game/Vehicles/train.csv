@@ -33,6 +33,7 @@ name,label
 ?AddToMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical15AddToMovingListEv
 ?BlowUpCarCutSceneNoExtras@CVehicle@@UAEX_N000@Z,_ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
 ?BreakTowLink@CVehicle@@UAE_NXZ,_ZN8CVehicle12BreakTowLinkEv
+?CalculateLighting@CColTriangle@@SAMEM@Z,sub_59f0c0
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
 ?ChooseVehicleColour@CVehicleModelInfo@@QAEXAAE000H@Z,_ZN17CVehicleModelInfo19ChooseVehicleColourERhS0_S0_S0_i
@@ -45,8 +46,13 @@ name,label
 ?FindPositionOnTrackFromCoors@CTrain@@QAEXXZ,sub_6f6cc0
 ?FindWheelWidth@CVehicle@@UAEM_N@Z,_ZN8CVehicle14FindWheelWidthEb
 ?FlagToDestroyWhenNextProcessed@CVehicle@@UAEXXZ,_ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+?GenTrain_Direction@CTrain@@2_NA,unk_c38004
+?GenTrain_GenerationNode@CTrain@@2HA,unk_c38008
 ?GenTrain_Status@CTrain@@2HA,unk_c3800c
+?GenTrain_Track@CTrain@@2HA,unk_c37ffc
+?GenTrain_TrainConfig@CTrain@@2IA,unk_c38000
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
+?GetCoors@CTrainNode@@QAE?AVCVector@@XZ,sub_6f5440
 ?GetDooorAngleOpenRatio@CTrain@@UBEMI@Z,_ZNK6CTrain22GetDooorAngleOpenRatioEj
 ?GetDooorAngleOpenRatio@CTrain@@UBEMW4eDoors@@@Z,_ZNK6CTrain22GetDooorAngleOpenRatioE6eDoors
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
@@ -81,6 +87,8 @@ name,label
 ?Render@CTrain@@UAEXXZ,_ZN6CTrain6RenderEv
 ?Render@CVehicle@@UAEXXZ,_ZN8CVehicle6RenderEv
 ?Save@CVehicle@@UAE_NXZ,_ZN8CVehicle4SaveEv
+?ScanForPedDanger@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42ce40
+?Service@CAEVehicleAudioEntity@@QAEXXZ,_ZN21CAEVehicleAudioEntity7ServiceEv
 ?SetModelIndex@CTrain@@UAEXI@Z,_ZN6CTrain13SetModelIndexEj
 ?SetModelIndex@CVehicle@@UAEXI@Z,_ZN8CVehicle13SetModelIndexEj
 ?SetModelIndexNoCreate@CEntity@@UAEXI@Z,_ZN7CEntity21SetModelIndexNoCreateEj
@@ -97,8 +105,10 @@ name,label
 ?aStationCoors@CTrain@@2PAVCVector@@A,_ZN6CTrain13aStationCoorsE
 ?bDisableRandomTrains@CTrain@@2_NA,_ZN6CTrain20bDisableRandomTrainsE
 ?gString@@3PADA,gString
+?gbModelViewer@@3_NA,unk_ba6728
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,unk_86fc30
 ?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,unk_86fc28
@@ -109,6 +119,10 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?pTrackNodes@@3PAPAVCTrainNode@@A,pTrackNodes
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
+__local_src_Game_Vehicles_train_?DeterministicTrainConfig@?DG@??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4HA,unk_c38064
+__local_src_Game_Vehicles_train_?bPlayerNearStation@?1??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4_NA,unk_c38068
+__local_src_Game_Vehicles_train__BendyLimit,unk_8d4940
+__local_src_Game_Vehicles_train__DerailSpeed,unk_8d4944
 __local_src_Game_Vehicles_train__GAME_AIR_RESISTANCE_MASS,unk_872364
 __local_src_Game_Vehicles_train__TotalLengthOfTrack,fRailTrackOneLength
 __local_src_Game_Vehicles_train__TrainConfigs,_trainCarriageModels

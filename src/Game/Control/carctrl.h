@@ -55,6 +55,7 @@ public:
     static UInt8 IsThisVehicleOnRadar(CVehicle *pVeh, int32 *pColourCode);
     static bool ThisRoadObjectCouldMove(UInt32 ModelIndex);
     static bool MapCouldMoveInThisArea(float TestX, float TestY);
+    static void ScanForPedDanger(CVehicle *pVehicle);
     static bool BoatWithTallMast(UInt32 MI);
     static float FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes);
     static bool ThisVehicleShouldTryNotToTurn(CVehicle *pVehicle);
