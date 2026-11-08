@@ -661,8 +661,6 @@ void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
 }
 #endif
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::InstanceLoadedModels(const CVector &posn)
 {
     float MinX, MinY, MaxX, MaxY;
@@ -679,14 +677,12 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     MinY = posn.y - radius;
     MaxY = posn.y + radius;
 
-    nLeft = CMaths::Floor(MinX / 50.0f + 60.0f);
-    nLeft = nLeft > 0 ? nLeft : 0;
-    nBottom = CMaths::Floor(MinY / 50.0f + 60.0f);
-    nBottom = nBottom > 0 ? nBottom : 0;
-    nRight = CMaths::Floor(MaxX / 50.0f + 60.0f);
-    nRight = nRight < 119 ? nRight : 119;
-    nTop = CMaths::Floor(MaxY / 50.0f + 60.0f);
-    nTop = nTop < 119 ? nTop : 119;
+    nMiddleX = CMaths::Floor(posn.x / 50.0f + 60.0f);
+    nMiddleY = CMaths::Floor(posn.y / 50.0f + 60.0f);
+    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
@@ -700,7 +696,6 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
         }
     }
 }
-#endif
 
 void CStreaming::InstanceLoadedModelsInSectorList(CPtrList &list)
 {
@@ -894,17 +889,19 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 #endif
 
 #ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
+// written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
+// it) in ebp, where this swaps them, and two of its failure blocks are merged. The `index >= RESOURCE_ID_TXD &&` that
+// vanishes from the bytes is what keeps the parent's CTxdStore::GetTxd a call (the copy at 408340), as in the original:
+// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
-    CStreamingInfo *pHasLoaded = &ms_aInfoForModel[index];
     RwMemory memInfo;
     int32 size;
     bool rt;
 
     memInfo.start = (RwUInt8 *)pBuffer;
-    size = pHasLoaded->GetCdSize() * 2048;
+    size = ms_aInfoForModel[index].GetCdSize() * 2048;
     memInfo.length = size;
 
     RwStream *pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
@@ -954,14 +951,14 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
                 CTxdStore::RemoveRefWithoutDelete(pModelInfo->GetTexDictionary());
                 if (animBlockIndex != -1)
                     CAnimManager::RemoveAnimBlockRefWithoutDelete(animBlockIndex);
-                if (rt == true && pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+                if (rt && pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
                     rt = AddToLoadedVehiclesList(index);
             }
 
             if (!rt)
             {
                 RemoveModel(index);
-                RequestModel(index, pHasLoaded->GetFlags());
+                RequestModel(index, ms_aInfoForModel[index].GetFlags());
                 RwStreamClose(pStream, &memInfo);
                 return false;
             }
@@ -969,21 +966,19 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         else
         {
             RemoveModel(index);
-            RequestModel(index, pHasLoaded->GetFlags());
+            RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
         }
     }
-    else if (index < RESOURCE_ID_COL)
+    else if (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL)
     {
         int32 txd = index - RESOURCE_ID_TXD;
         int32 parent = CTxdStore::GetParentTxdSlot(txd);
 
-        if (parent != -1 && CTxdStore::GetTxd(parent) == NULL)
-            rt = false;
-        else
+        if (parent == -1 || CTxdStore::GetTxd(parent))
         {
-            if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
+            if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
                 !sub_409a90(txd))
             {
                 RemoveModel(index);
@@ -994,46 +989,48 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
             {
                 rt = CTxdStore::StartLoadTxd(txd, pStream);
                 if (rt)
-                    pHasLoaded->SetStatus(STREAMING_BIGFILE);
+                    ms_aInfoForModel[index].SetStatus(STREAMING_BIGFILE);
             }
             else
                 rt = CTxdStore::LoadTxd(txd, pStream);
         }
+        else
+            rt = false;
         if (!rt)
         {
             RemoveModel(index);
-            RequestModel(index, pHasLoaded->GetFlags());
+            RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
         }
     }
-    else if (index < RESOURCE_ID_IPL)
+    else if (index >= RESOURCE_ID_COL && index < RESOURCE_ID_IPL)
     {
         if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size))
         {
             RemoveModel(index);
-            RequestModel(index, pHasLoaded->GetFlags());
+            RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
         }
     }
-    else if (index < RESOURCE_ID_DAT)
+    else if (index >= RESOURCE_ID_IPL && index < RESOURCE_ID_DAT)
     {
         if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size))
         {
             RemoveModel(index);
-            RequestModel(index, pHasLoaded->GetFlags());
+            RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
         }
     }
-    else if (index < RESOURCE_ID_IFP)
+    else if (index >= RESOURCE_ID_DAT && index < RESOURCE_ID_IFP)
     {
         ThePaths.LoadPathFindData(pStream, index - RESOURCE_ID_DAT);
     }
-    else if (index < RESOURCE_ID_RRR)
+    else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
     {
-        if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
+        if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
             !AreAnimsUsedByRequestedModels(index - RESOURCE_ID_IFP))
         {
             RemoveModel(index);
@@ -1043,11 +1040,11 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         CAnimManager::LoadAnimFile(pStream, true, NULL);
         CAnimManager::CreateAnimAssocGroups();
     }
-    else if (index < RESOURCE_ID_SCM)
+    else if (index >= RESOURCE_ID_RRR && index < RESOURCE_ID_SCM)
     {
         CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size);
     }
-    else
+    else if (index >= RESOURCE_ID_SCM)
     {
         CTheScripts::StreamedScripts.LoadStreamedScript(pStream, index - RESOURCE_ID_SCM);
     }
@@ -1060,22 +1057,22 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         {
             CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
             if (pAtomicModelInfo)
-                pAtomicModelInfo->SetAlpha(pHasLoaded->GetFlags() & (0x20 | STREAMING_MISSION_REQUIRED) ? 255 : 0);
-            if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
-                pHasLoaded->AddToList(ms_pStartLoadedList);
+                pAtomicModelInfo->SetAlpha(ms_aInfoForModel[index].GetFlags() & (0x20 | STREAMING_MISSION_REQUIRED) ? 255 : 0);
+            if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
+                ms_aInfoForModel[index].AddToList(ms_pStartLoadedList);
         }
     }
     else if (index < RESOURCE_ID_COL || (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR) ||
              index >= RESOURCE_ID_SCM)
     {
-        if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
-            pHasLoaded->AddToList(ms_pStartLoadedList);
+        if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
+            ms_aInfoForModel[index].AddToList(ms_pStartLoadedList);
     }
 
-    if (pHasLoaded->GetStatus() != STREAMING_BIGFILE)
+    if (ms_aInfoForModel[index].GetStatus() != STREAMING_BIGFILE)
     {
-        pHasLoaded->SetStatus(STREAMING_LOADED);
-        ms_memoryUsed += pHasLoaded->GetCdSize() * 2048;
+        ms_aInfoForModel[index].SetStatus(STREAMING_LOADED);
+        ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * 2048;
     }
 
     return true;
