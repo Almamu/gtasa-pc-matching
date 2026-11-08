@@ -1,4 +1,5 @@
 name,label
+??0CEventInWater@@QAE@M@Z,CEvent_85B4C8__ctor
 ??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
 ??0CPedIntelligence@@QAE@PAVCPed@@@Z,_ZN16CPedIntelligenceC2EP4CPed
 ??0CPhysical@@QAE@XZ,_ZN9CPhysicalC2Ev
@@ -110,6 +111,7 @@ name,label
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
 ?m_sGunFlashBlendStart@CPed@@2GA,_ZN4CPed21m_sGunFlashBlendStartE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A,_ZN12CAnimManager14ms_aAnimationsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
@@ -134,6 +136,7 @@ __local_src_Game_Peds_Ped__aTempPedColPts,unk_c092a8
 __local_src_Game_Peds_Ped__unk_8d1378,unk_8d1378
 __local_src_Game_Peds_Ped__unk_8d137c,unk_8d137c
 __local_src_Game_Peds_Ped__unk_8d1380,unk_8d1380
+__local_src_Game_Peds_Ped__unk_8d21e0,unk_8d21e0
 __local_src_Game_Peds_Ped__unk_8d21f0,unk_8d21f0
 __real@00000000,fZero
 __real@38000000,unk_858b14
@@ -189,5 +192,3 @@ __real@be99999a,unk_858ee4
 __real@bf800000,fMinusOne
 __real@c0800000,unk_859c3c
 _g_bUsingAnimViewer,unk_b72c70
-??0CEventInWater@@QAE@M@Z,CEvent_85B4C8__ctor
-?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy

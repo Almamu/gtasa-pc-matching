@@ -469,6 +469,65 @@ float CPed::GetBikeRidingSkill()
     return fBikeSkill;
 }
 
+// PC only, in this file's .data after aStdBonePosisions: halves the shoulders' x rotation while set. No name known
+static bool unk_8d21e0 = true;
+
+void CPed::ShoulderBoneRotation(RpClump *pClump)
+{
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    RwMatrix *pMatrix;
+    int32 nBone;
+    const int32 rotationOrder = 21;
+    float rx, ry, rz;
+    RwMatrix *pMatrix2;
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
+    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    *pMatrix = *pMatrix2;
+
+    CMatrix mat(pMatrix, false);
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    CMatrix pedMat(pMatrix, false);
+    CMatrix invPedMat(Invert(pedMat));
+
+    mat = invPedMat * mat;
+    mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
+
+    if (unk_8d21e0)
+        rx *= 0.5f;
+
+    mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
+    mat = pedMat * mat;
+    mat.UpdateRW();
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
+    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    *pMatrix = *pMatrix2;
+
+    mat.Attach(pMatrix, false);
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CLAVICLE);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    pedMat.Attach(pMatrix, false);
+    invPedMat = Invert(pedMat);
+
+    mat = invPedMat * mat;
+    mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
+
+    if (unk_8d21e0)
+        rx *= 0.5f;
+
+    mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
+    mat = pedMat * mat;
+    mat.UpdateRW();
+}
+
 void CPed::SetLookTimer(uint32 nTime)
 {
     if (CTimer::GetTimeInMilliseconds() > m_nLookTimer)

@@ -53,6 +53,7 @@ _ZN4CPed18ResetGunFlashAlphaEv,__placed_f5df4e0,0
 _ZN4CPed18RestoreHeadingRateEv,__placed_f5dfd60,0
 _ZN4CPed20CalculateNewVelocityEv,__placed_f5e4c50,0
 _ZN4CPed20RestoreHeadingRateCBEP21CAnimBlendAssociationPv,__placed_f5dfd70,0
+_ZN4CPed20ShoulderBoneRotationEP7RpClump,__placed_f5df560,0
 _ZN4CPed21GiveObjectToPedToHoldEih,__placed_f5e4390,0
 _ZN4CPed23CanStrafeOrMouseControlEv,__placed_f5df090,0
 _ZN4CPed23DoWeHaveWeaponAvailableE11eWeaponType,__placed_f5df300,0
@@ -81,11 +82,20 @@ _ZN4CPednwEj,__placed_f5e4720,0
 _ZN4CPednwEji,__placed_f5e4730,0
 _ZNK4CPed7IsAliveEv,__placed_f5e0170,0
 _ZNK4CPed8IsPlayerEv,__placed_f5df8f0,0
+_eh_handler_5df560,__placed_x5df560,85
 _eh_handler_5e1fa0,__placed_x5e1fa0,16
 _eh_handler_5e4390,__placed_x5e4390,22
 _eh_handler_5e57f0,__placed_x5e57f0,8
 _eh_handler_5e8030,__placed_x5e8030,115
 _eh_handler_5e8620,__placed_x5e8620,74
+_eh_unwind_5df560_0,__placed_x5df560,0
+_eh_unwind_5df560_1,__placed_x5df560,11
+_eh_unwind_5df560_2,__placed_x5df560,22
+_eh_unwind_5df560_3,__placed_x5df560,30
+_eh_unwind_5df560_4,__placed_x5df560,41
+_eh_unwind_5df560_5,__placed_x5df560,52
+_eh_unwind_5df560_6,__placed_x5df560,63
+_eh_unwind_5df560_7,__placed_x5df560,74
 _eh_unwind_5e1fa0_0,__placed_x5e1fa0,0
 _eh_unwind_5e1fa0_1,__placed_x5e1fa0,8
 _eh_unwind_5e4390_0,__placed_x5e4390,0
@@ -183,6 +193,8 @@ loc_5df4d1,__placed_f5df400,209
 loc_5df506,__placed_f5df4e0,38
 loc_5df54d,__placed_f5df510,61
 loc_5df55e,__placed_f5df510,78
+loc_5df69c,__placed_f5df560,316
+loc_5df819,__placed_f5df560,697
 loc_5df8e9,__placed_f5df8d0,25
 loc_5df902,__placed_f5df8f0,18
 loc_5dfd01,__placed_f5dfce0,33
