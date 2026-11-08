@@ -2,6 +2,7 @@
 #include "../Animation/CutsceneMgr.h"
 #include "carctrl.h"
 #include "pathfind.h"
+#include "replay.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
@@ -52,12 +53,6 @@ class CDecisionMakerTypes
 {
 public:
     static CDecisionMakerTypes *GetDecisionMakerTypes();
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 inline float CEntity::GetBoundRadius() const
