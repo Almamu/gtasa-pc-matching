@@ -175,8 +175,6 @@ class CCamera : public CPlaceable
 public:
     void CamShake(float Power, float xCoor, float yCoor, float zCoor);
     void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
-    void SetMotionBlur(Int32 Red, Int32 Green, Int32 Blue, Int32 Alpha, Int32 Type);
-    float FindCamFOV();
     static float m_fMouseAccelHorzntl;
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet
@@ -356,14 +354,12 @@ public:
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
     void SetCameraDirectlyInFrontForFollowPed_CamOnAString();
     void SetZoomValueFollowPedScript(Int16 ZoomVal);
-    Bool8 GetFading();
     int GetFadingDirection();
     void ProcessObbeCinemaCameraPed();
     void StartCooperativeCamMode();
     void StopCooperativeCamMode();
     void AllowShootingWith2PlayersInCar(bool bArg);
     void UpdateAimingCoors(const CVector &NewAimingCoors);
-    float FindCamFOV();
     void SetPercentAlongCutScene(float Percent);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
@@ -374,7 +370,6 @@ public:
     void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
                                                  CMatrix *pMat);
     void RestoreCameraAfterMirror();
-    bool Using1stPersonWeaponMode();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
