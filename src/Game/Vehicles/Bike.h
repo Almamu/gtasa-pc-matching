@@ -130,4 +130,5 @@ public:
                                   tBikeHandlingData *pBikeHandData, int16 nFlags);
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);
     void PlaceOnRoadProperly();
+    void FixHandsToBars(CPed *pPed);
 };

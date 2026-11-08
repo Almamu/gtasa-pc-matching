@@ -9,7 +9,7 @@ extern _ZN9CDecision10SetDefaultEv:near
 extern _ZN9CDecisionC2Ev:near
 extern __vector_constructor:near
 extern _eh_handler_4650f0:near
-extern g_decisionMakers:byte
+extern _ZN19CDecisionMakerTypes7m_typesE:byte
 extern unk_c0afe4:byte
 extern unk_c0afe8:byte
 extern unk_c0afec:byte
@@ -145,7 +145,7 @@ add esi, 03Ch
 dec edi
 jne short loc_46521c
 xor ecx, ecx
-mov dword ptr ds:[g_decisionMakers], ecx
+mov dword ptr ds:[_ZN19CDecisionMakerTypes7m_typesE], ecx
 mov dword ptr ds:[unk_c0afe4], ecx
 mov dword ptr ds:[unk_c0afe8], ecx
 mov dword ptr ds:[unk_c0afec], ecx

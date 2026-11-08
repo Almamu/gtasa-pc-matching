@@ -959,6 +959,8 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
     int GetTimeSpotted() const { return m_iTimeSpotted; }
     const CVector &GetTargetPosAtSpotTime() const { return m_vTargetPosAtSpotTime; }
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
 };
 
 class CEventSeenCop : public CEventAcquaintancePed
@@ -972,6 +974,8 @@ public:
     virtual int GetEventType() const { return 72; }  // vtable 1
     virtual int GetEventPriority() const { return 21; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }  // vtable 16
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventSeenCop() {}  // vtable 0
 };
 
 class CEventVehicleThreat : public CEventEditableResponse
@@ -1211,6 +1215,8 @@ public:
     virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor
+    virtual ~CEventOnFire() {}  // vtable 0
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse

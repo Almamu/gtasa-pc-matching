@@ -41,7 +41,10 @@ public:
 
 class CTaskSimpleCarDrive : public CTaskSimple
 {
-    uint8 _pad08[0x60 - 8];
+public:
+    CVehicle *m_pTargetVehicle;  // 0x08
+private:
+    uint8 _pad0c[0x60 - 0xc];
 public:
     CTaskSimpleCarDrive(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility, const bool bAsDriver);
     virtual ~CTaskSimpleCarDrive();
@@ -178,6 +181,7 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual CTask *CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed);
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
 };
 
 class CTaskComplexEnterCarAsDriver : public CTaskComplexEnterCar

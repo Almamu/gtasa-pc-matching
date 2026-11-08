@@ -6,6 +6,7 @@
 #include "PedType.h"
 
 class CEvent;
+class CEventGroupEvent;
 class CPed;
 class CPedGroup;
 class CTask;
@@ -60,16 +61,20 @@ class CPedGroupIntelligence
 {
 public:
     CPedGroup *m_pPedGroup;  // 0x0
-private:
-    uint8 _pad4[0xc - 0x4];
-public:
+    CEventGroupEvent *m_pCurrentEvent;  // 0x4
+    CEventGroupEvent *m_pHighestPriorityEvent;  // 0x8
     CPedTaskPair m_pedTaskPairs[8];  // 0xc
     CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
 private:
-    uint8 _pad14c[0x2a0 - 0x14c];
+    uint8 _pad14c[0x298 - 0x14c];
+    int m_iDecisionMaker;  // 0x298
+    uint8 _pad29c[0x2a0 - 0x29c];
 public:
     CPedGroup *GetPedGroup() { return m_pPedGroup; }
+    void SetGroupDecisionMakerType(const int iDecisionMaker);
+    int GetGroupDecisionMakerType() const { return m_iDecisionMaker; }
     bool AddEvent(CEvent &rEvent);
+    const CEventGroupEvent *GetCurrentEvent() const { return m_pCurrentEvent; }
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
                               const CTask &TaskSecondary, const int iSlot);
     void SetDefaultTaskAllocatorType(const int iType);
@@ -78,6 +83,8 @@ public:
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
+    void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void ComputeDefaultTasks(CPed *pPed);
 };
 
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups
@@ -85,6 +92,12 @@ class CPedGroup
 {
     friend class CPedGroups;
 public:
+    // GetGroupCreatedBy's values (the DWARF's anonymous enum, PedGroup.h:426)
+    enum
+    {
+        RANDOM_GROUP,
+        MISSION_GROUP,
+    };
     CPed *m_lastPedRespondedTo;
     bool8 m_followLeader;
 private:
@@ -94,6 +107,7 @@ private:
     uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
     void SetGroupCreatedBy(const int iGroupCreatedBy) { m_iGroupCreatedBy = iGroupCreatedBy; }
+    int GetGroupCreatedBy() const { return m_iGroupCreatedBy; }
     float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
@@ -103,6 +117,7 @@ public:
     float FindDistanceToNearestMember(CPed **ppNearestPed);
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
+    friend class CDecisionMakerTypes;
 };
 
 class CPedGroupPlacer
