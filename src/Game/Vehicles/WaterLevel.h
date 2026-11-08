@@ -237,7 +237,7 @@ public:
     static void RenderBoatWakes();
     static void RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                   float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ);
-    static void RenderAndEmptyRenderBuffer();
+    static inline void RenderAndEmptyRenderBuffer();
     static void ChangeWaterConfiguration(Int32 NewWaterConfig);
     static void SyncWater();
     static void RenderShipsOnHorizon();
