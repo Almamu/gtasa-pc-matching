@@ -59,6 +59,7 @@ name,label
 ?m_LoadedGangCars@CPopulation@@2PAVCLoadedCarGroup@@A,_ZN11CPopulation16m_LoadedGangCarsE
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
 ?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
+?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bBoatsNeeded@CStreaming@@2_NA,unk_9654bc
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
@@ -80,6 +81,7 @@ name,label
 ?ms_lastImageRead@CStreaming@@2IA,_ZN10CStreaming16ms_lastImageReadE
 ?ms_layerStart@CFileMgr@@2IA,unk_b71b64
 ?ms_linkedUpgrades@CVehicleModelInfo@@2VCLinkedUpgradeList@1@A,_ZN17CVehicleModelInfo17ms_linkedUpgradesE
+?ms_loadedGangCars@CStreaming@@2FA,unk_8e4ba8
 ?ms_loadedGangs@CStreaming@@2FA,unk_8e4bac
 ?ms_lowLodDistScale@CRenderer@@1MA,_ZN9CRenderer18ms_lowLodDistScaleE
 ?ms_memoryAvailable@CStreaming@@2IA,_ZN10CStreaming18ms_memoryAvailableE

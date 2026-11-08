@@ -3121,8 +3121,6 @@ void CStreaming::StreamZoneModels(const CVector &posn)
         timeBeforeNextGangLoad--;
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
 {
     Int32 i;
@@ -3173,7 +3171,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
                 ms_loadedGangs &= ~mask;
             }
 
-            if (CPopulation::m_LoadedGangCars[i].CountMembers() > 0)
+            if (CPopulation::m_LoadedGangCars[i].CountMembers() >= 1)
                 continue;
 
             if ((requiredGangCars & mask) && !(ms_loadedGangCars & mask))
@@ -3227,7 +3225,6 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
         ms_loadedGangCars = requiredGangCars;
     }
 }
-#endif
 
 void CStreaming::ReclassifyLoadedCars()
 {
