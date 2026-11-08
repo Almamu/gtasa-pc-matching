@@ -16,6 +16,7 @@ name,label
 ?Clone@CTaskSimpleSwim@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleSwim5CloneEv
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ControlDuckMove@CTaskSimpleDuck@@QAE_NVCVector2D@@@Z,_ZN15CTaskSimpleDuck15ControlDuckMoveE9CVector2D
+?ControlFight@CTaskSimpleFight@@QAE_NPAVCEntity@@C@Z,requirePistolWhip???
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
 ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
 ?GetLeader@CPedGroupMembership@@QBEPAVCPed@@XZ,_ZNK19CPedGroupMembership9GetLeaderEv
@@ -56,6 +57,7 @@ name,label
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
+?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
@@ -64,6 +66,8 @@ name,label
 __local_src_Game_Task_TaskPlayer_?fBlendDelta@?O@??PlayerControlDucked@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4MA,unk_8d2ff0
 __local_src_Game_Task_TaskPlayer_?lastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_8d2fec
 __local_src_Game_Task_TaskPlayer_?timeLastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,unk_c19664
+__local_src_Game_Task_TaskPlayer__FIGHTER_LOCKON_BREAKFIGHT_DISTSQR,unk_87086c
+__local_src_Game_Task_TaskPlayer__FIGHTER_NOLOCK_BREAKFIGHT_COUNTER,unk_870870
 __local_src_Game_Task_TaskPlayer__SWIM_AI_PED_MOVESPEED_MULT,unk_8d2ff4
 __local_src_Game_Task_TaskPlayer__SWIM_AI_TARGET_RANGE,unk_870874
 __local_src_Game_Task_TaskPlayer__SWIM_PLAYER_TARGET_RANGE,unk_870878
@@ -71,9 +75,13 @@ __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@3c000000,unk_858b88
 __real@3c888889,unk_859044
+__real@3ca3d70a,unk_858b38
 __real@3d8f5c29,unk_858ca8
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@3fc00000,unk_858ce8
 __real@40000000,unk_858ca0
 __real@40a00000,unk_858c80
+__real@447a0000,unk_858c4c
+__real@4f800000,unk_858c54
+__real@bf000000,unk_858f40

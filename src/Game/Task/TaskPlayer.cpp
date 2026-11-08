@@ -301,6 +301,182 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
 }
 #endif
 
+// .rdata, before the swim ranges
+const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
+const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
+
+#ifdef NONMATCHING
+// One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
+// product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
+// original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
+// bytes longer. Both argument orders of each DotProduct and the terms written out in every order were tried.
+void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
+{
+    CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();
+    if (pFightTask == NULL)
+        return;
+
+    bool bForceEndFight = false;
+    if (CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+        FIRETYPE_MELEE)
+        bForceEndFight = true;
+    float fStickX, fStickY, fStickAngle;
+    float moveBlendRatio, diff;
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    fStickX = pPad->GetPedWalkLeftRight();
+    fStickY = pPad->GetPedWalkUpDown();
+    CVector2D vec2dStickVector(fStickX, fStickY);
+    vec2dStickVector /= 128.0f;
+    float maxAccel = CTimer::GetTimeStep() * 0.07f;
+    uint32 nBreakOutCommand = 0;
+
+    if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    {
+        moveBlendRatio = vec2dStickVector.Magnitude();
+        if (moveBlendRatio > 0.0f)
+        {
+            float fStickAngle =
+                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
+                TheCamera.Orientation;
+            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            if (CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
+            {
+                vec2dStickVector.x =
+                    moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
+                vec2dStickVector.y =
+                    -(moveBlendRatio * DotProduct(pPlayerPed->GetMatrix().GetForward(), vecDesiredDirection));
+            }
+            else
+                vec2dStickVector = CVector2D(0.0f, 0.0f);
+        }
+    }
+    // PC's mouse aiming where Android tests for a keyboard
+    else if (pPlayerPed->GetWeaponLockOnTarget() || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
+    {
+        moveBlendRatio = vec2dStickVector.Magnitude();
+        if (moveBlendRatio > 0.0f)
+        {
+            if (moveBlendRatio > 1.0f)
+                moveBlendRatio = 1.0f;
+            float fStickAngle =
+                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
+                TheCamera.Orientation;
+            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
+            vec2dStickVector.y =
+                -(moveBlendRatio * DotProduct(pPlayerPed->GetMatrix().GetForward(), vecDesiredDirection));
+        }
+    }
+
+    if (pPlayerPed->GetWeaponLockOnTarget() || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
+    {
+        diff = vec2dStickVector.y - pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
+        if (CMaths::Abs(diff) > maxAccel)
+        {
+            if (diff > 0.0f)
+                pPlayerPed->GetPlayerData()->m_vecFightMovement.y += maxAccel;
+            else
+                pPlayerPed->GetPlayerData()->m_vecFightMovement.y -= maxAccel;
+        }
+        else
+            pPlayerPed->GetPlayerData()->m_vecFightMovement.y = vec2dStickVector.y;
+        diff = vec2dStickVector.x - pPlayerPed->GetPlayerData()->m_vecFightMovement.x;
+        if (CMaths::Abs(diff) > maxAccel)
+        {
+            if (diff > 0.0f)
+                pPlayerPed->GetPlayerData()->m_vecFightMovement.x += maxAccel;
+            else
+                pPlayerPed->GetPlayerData()->m_vecFightMovement.x -= maxAccel;
+        }
+        else
+            pPlayerPed->GetPlayerData()->m_vecFightMovement.x = vec2dStickVector.x;
+
+        if ((pPlayerPed->GetWeaponLockOnTarget() &&
+             (pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
+                 FIGHTER_LOCKON_BREAKFIGHT_DISTSQR &&
+             pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1) ||
+            pPad->GetSprint() || bForceEndFight)
+        {
+            // PC has no block test for the quick end
+            if (pPad->GetSprint())
+                nBreakOutCommand = MCOMMAND_END_SPRINTAWAY;
+            else if (vec2dStickVector.y < -0.5f)
+                nBreakOutCommand = MCOMMAND_END_RUNAWAY;
+            else
+                nBreakOutCommand = MCOMMAND_END_QUICK;
+        }
+    }
+    else
+    {
+        fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
+        moveBlendRatio = vec2dStickVector.Magnitude();
+        if (moveBlendRatio > 1.0f)
+            moveBlendRatio = 1.0f;
+        if (moveBlendRatio == 0.0f)
+        {
+            pPlayerPed->GetPlayerData()->m_vecFightMovement.x = 0.0f;
+            pPlayerPed->GetPlayerData()->m_vecFightMovement.y = 0.0f;
+        }
+        else if (vec2dStickVector.y <= 0.0f)
+        {
+            diff = -moveBlendRatio - pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
+            if (CMaths::Abs(diff) > maxAccel)
+            {
+                if (diff > 0.0f)
+                    pPlayerPed->GetPlayerData()->m_vecFightMovement.y += maxAccel;
+                else
+                    pPlayerPed->GetPlayerData()->m_vecFightMovement.y -= maxAccel;
+            }
+            else
+                pPlayerPed->GetPlayerData()->m_vecFightMovement.y = -moveBlendRatio;
+            pPlayerPed->GetPlayerData()->m_vecFightMovement.x = 0.0f;
+            fStickAngle -= TheCamera.Orientation;
+            pPlayerPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(fStickAngle);
+        }
+
+        if (!pPlayerPed->GetWeaponLockOnTarget() && vec2dStickVector.y <= 0.0f &&
+            pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1)
+            m_nFightIdleMoveCount += CTimer::GetTimeElapsedInMilliseconds();
+        else
+            m_nFightIdleMoveCount = 0;
+
+        if (pPad->GetSprint() || pPad->GetDuck() || bForceEndFight || vec2dStickVector.y > 0.0f ||
+            m_nFightIdleMoveCount >= FIGHTER_NOLOCK_BREAKFIGHT_COUNTER)
+        {
+            pPad->GetSprint();  // result unused: the original calls it here too
+            nBreakOutCommand = moveBlendRatio > 0.5f ? MCOMMAND_END_RUNAWAY : MCOMMAND_END_QUICK;
+            if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
+            {
+                pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
+                nBreakOutCommand = MCOMMAND_END_DUCK;
+            }
+        }
+    }
+
+    if (nBreakOutCommand)
+        pFightTask->ControlFight(NULL, nBreakOutCommand);
+    // PC tests the absolute value against 0
+    else if (CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y) > 0.0f &&
+             CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y) >
+                 CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.x))
+    {
+        if (pPlayerPed->GetPlayerData()->m_vecFightMovement.y < 0.0f)
+            pFightTask->ControlFight(NULL, MCOMMAND_MOVE_FWD);
+        else
+            pFightTask->ControlFight(NULL, MCOMMAND_MOVE_BACK);
+    }
+    else if (CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.x) > 0.0f)
+    {
+        if (pPlayerPed->GetPlayerData()->m_vecFightMovement.x > 0.0f)
+            pFightTask->ControlFight(NULL, MCOMMAND_MOVE_RIGHT);
+        else
+            pFightTask->ControlFight(NULL, MCOMMAND_MOVE_LEFT);
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Two differences: the original reads bFirstPerson with a shift (`shr ecx, 2; test cl, 1`, as through a bool), where
 // cl tests the bit (`test byte ptr [eax + 0x18], 4`); and it keeps the stick in the FPU, sharing one fxch and the two
