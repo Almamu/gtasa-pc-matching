@@ -19,6 +19,7 @@ class CVehicle;
 class CTaskComplexGangLeader
 {
 public:
+    static void DoGangAttackSpeech(CPed *pPed1, CPed *pPed2);
     static AnimationId GetRandomGangAmbientAnim(CPed *pPed, CEntity *objectBeingHeld);
     static AnimationId GetDrinkAnim(CPed *pPed);
     static AnimationId GetSmokeAnim(CPed *pPed);

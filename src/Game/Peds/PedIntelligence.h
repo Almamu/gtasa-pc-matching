@@ -196,6 +196,7 @@ class CPedIntelligence
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
+    float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
     static const int ms_iStaticCounterStuckCount;
     void FlushIntelligence();
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
