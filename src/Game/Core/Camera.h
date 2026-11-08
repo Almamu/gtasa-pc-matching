@@ -311,6 +311,7 @@ public:
                                       float *targetAngVel, class CColSphere *sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck);
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+    CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
 };
 
 class CQueuedMode
@@ -560,6 +561,7 @@ public:
     int GetScreenFadeStatus();
     float CalculateGroundHeight(uint32 nBoundBoxPos);
     void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
+    bool Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector &vecSource, CVector &vecTarget);
     void ClearPlayerWeaponMode();
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 457), Fade's OutOrIn
     enum

@@ -466,8 +466,8 @@ public:
     }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
-    void RemoveWeaponModel(int32 ModelIndex);
     void AddWeaponModel(int32 weaponId);
+    void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void CreateDeadPedWeaponPickups();
     void DeadPedMakesTyresBloody();

@@ -65,4 +65,6 @@ public:
     uint8 GetLightingB() { return m_dataB.m_lighting; }
     uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
     CColPoint &operator=(const CColPoint &p);
+    ColData GetDataA() { return m_dataA; }
+    ColData GetDataB() { return m_dataB; }
 };

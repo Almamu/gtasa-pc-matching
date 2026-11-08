@@ -268,8 +268,12 @@ public:
         }
         return false;
     }
+    // !m_bUseList first, as in IsUserModel: CAttractorScanner::GetNearestPedNotUsingAttractor tests it again after
+    // IsUserModel's loop (cmp byte ptr [eax + 20h]), where Android's has no test
     bool IsUserType(const int iPedType)
     {
+        if (!m_bUseList)
+            return true;
         for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
         {
             if (m_userTypes[i] == SLOT_IS_PEDTYPE && m_userTypesByPedType[i] == iPedType)

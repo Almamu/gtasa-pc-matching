@@ -8,6 +8,21 @@
 
 class CVehicleAnimGroup
 {
+public:
+    // the door offsets' indices (anonymous in the DWARF, VehicleAnimGroupData.h:41)
+    enum
+    {
+        ANIM_OFFSET_GET_IN_FRONT_DOOR,
+        ANIM_OFFSET_GET_IN_REAR_DOOR,
+        ANIM_OFFSET_GET_IN_WINDOW,
+        ANIM_OFFSET_GET_OUT_FRONT_DOOR,
+        ANIM_OFFSET_GET_OUT_REAR_DOOR,
+        ANIM_OFFSET_JACKED_LHS,
+        ANIM_OFFSET_JACKED_RHS,
+        MAX_ANIM_OFFSETS,
+    };
+
+private:
     int8 m_firstGroup;
     int8 m_secondGroup;
     int m_flags;
@@ -72,7 +87,7 @@ public:
     bool DoCloseDoorAfterGettingOut() const { return (m_specialFlags & 0x1) == 0; }
     bool DoCloseDoorAfterGettingIn() const { return (m_specialFlags & 0x2) == 0; }
     bool DoOpenDoorBeforeGettingIn() const { return (m_specialFlags & 0x40) == 0; }
-    bool RunSpecialLockedDoor() const { return (m_specialFlags & 0x20) != 0; }
+    bool RunSpecialLockedDoor() const { return (m_specialFlags & 0x20) ? true : false; }
     // from ProcessDrivingAnims's inlined copy (CVehicle)
     bool UseKartDriveAnims() const { return (m_specialFlags & 0x4) != 0; }
     // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
