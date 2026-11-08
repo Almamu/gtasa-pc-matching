@@ -65,7 +65,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e1950,src/Game/Peds/Ped.cpp,?ClearLookFlag@CPed@@QAEXXZ,matching,176,90,,,,
 5e1a00,src/Game/Peds/Ped.cpp,?WorkOutHeadingForMovingFirstPerson@CPed@@QAEMM@Z,matching,272,90,,,,
 5e1b10,src/Game/Peds/Ped.cpp,?UpdatePosition@CPed@@QAEXXZ,matching,1168,90,,,,
-5e1fa0,src/Game/Peds/Ped.cpp,?ProcessBuoyancy@CPed@@QAEXXZ,nonmatching,1424,90,83d900,32,cc,83d900
+5e1fa0,src/Game/Peds/Ped.cpp,?ProcessBuoyancy@CPed@@QAEXXZ,matching,1424,90,83d900,32,cc,83d900
 5e2530,src/Game/Peds/Ped.cpp,?ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z,nonmatching,4352,90,83d920,48,90,83d920
 5e3630,src/Game/Peds/Ped.cpp,?particleProduceFootSplash@@YAXPAVCPed@@ABVCVector@@MH@Z,matching,400,90,,,,
 5e37c0,src/Game/Peds/Ped.cpp,?particleProduceFootDust@@YAXPAVCPed@@ABVCVector@@MH@Z,matching,416,90,,,,
@@ -94,6 +94,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e4730,src/Game/Peds/Ped.cpp,??2CPed@@SAPAXIH@Z,matching,48,90,,,,
 5e4760,src/Game/Peds/Ped.cpp,??3CPed@@SAXPAX@Z,matching,64,90,,,,
 5e47a0,src/Game/Peds/Ped.cpp,??3CPed@@SAXPAXH@Z,matching,64,90,,,,
+5e47e0,src/Game/Peds/Ped.cpp,?SetCharCreatedBy@CPed@@QAEXE@Z,matching,160,90,,,,
 5e4880,src/Game/Peds/Ped.cpp,?SetModelIndex@CPed@@UAEXI@Z,matching,384,90,,,,
 5e4a00,src/Game/Peds/Ped.cpp,?SetMoveAnim@CPed@@UAEXXZ,matching,592,90,,,,
 5e4c50,src/Game/Peds/Ped.cpp,?CalculateNewVelocity@CPed@@QAEXXZ,nonmatching,1680,90,,,,

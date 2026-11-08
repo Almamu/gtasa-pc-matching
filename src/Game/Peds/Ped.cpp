@@ -2715,15 +2715,6 @@ void CPed::CalculateNewVelocity()
 }
 #endif
 
-// PC's GRAVITY is a global (ObjectData.cpp declares it the same way)
-extern float gravity;
-
-#ifdef NONMATCHING
-// 3 bytes differ: the original multiplies by gravity before the second argument's push (lea ecx; fmul gravity; push
-// ecx) and this after it. The brackets keep the original's factor order (fB, mass, gravity): without them cl
-// reassociates to gravity, mass, fB whatever the order written. Tried: the three orders with and without brackets,
-// GetMass(), the product in a local or folded into fBuoyancyConstant, the vectors and the constant declared in other
-// orders, and the call's result in a local.
 void CPed::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -2740,7 +2731,7 @@ void CPed::ProcessBuoyancy()
     if (m_nPedState == PED_DEAD || m_nPedState == PED_DIE)
         fBuoyancyConstant = 1.8f;
 
-    if (mod_Buoyancy.ProcessBuoyancy(this, (fBuoyancyConstant * m_fMass) * gravity, &CentreOfBuoyancy, &BuoyancyForce))
+    if (mod_Buoyancy.ProcessBuoyancy(this, m_fMass * 0.008f * fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
         if (GetIsStanding() && m_pEntityStandingOn && m_pEntityStandingOn->GetIsTypeVehicle() &&
             ((CVehicle *)m_pEntityStandingOn)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
@@ -2799,7 +2790,7 @@ void CPed::ProcessBuoyancy()
         ApplyMoveForce(BuoyancyForce);
 
         float fPow;
-        if (BuoyancyForce.z / m_fMass > CTimer::GetTimeStep() * gravity ||
+        if (BuoyancyForce.z / m_fMass > 0.008f * CTimer::GetTimeStep() ||
             mod_Buoyancy.GetWaterLevel() > GetPosition().z + 0.6f)
         {
             bool bIsSwimming = false;
@@ -2818,7 +2809,7 @@ void CPed::ProcessBuoyancy()
                 }
                 else
                 {
-                    CEventInWater event(BuoyancyForce.z / (CTimer::GetTimeStep() * m_fMass * gravity));
+                    CEventInWater event(BuoyancyForce.z / (m_fMass * 0.008f * CTimer::GetTimeStep()));
                     GetPedIntelligence()->AddEvent(event, false);
                 }
 
@@ -2860,7 +2851,6 @@ void CPed::ProcessBuoyancy()
             ((CTaskSimpleSwim *)GetPedIntelligence()->GetTaskActiveSimplest())->SetStopTimer(1000.0f);
     }
 }
-#endif
 
 // landing faster than these (horizontally, vertically) hurts, by the speed over the threshold times the multipliers;
 // below FALL_HURT_SPEED_DIE it kills (Android's TweakFloats: PC keeps them in this file's .rdata and reads them there)
