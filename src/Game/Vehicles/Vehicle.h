@@ -524,13 +524,11 @@ public:
     float GetFiringRateMultiplier();
     UInt32 FindTyreNearestPoint(float PointX, float PointY);
     bool IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius);
-    void AddDamagedVehicleParticles();
     void MakeDirty(CColPoint &WheelColPoint);
     bool8 GetVehicleLightsStatus();
     void DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight);
     void DoHeadLightReflectionTwin(CMatrix &matVehicle);
     void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
-    void ProcessSirenAndHorn(bool bHornAvailable);
     void FillVehicleWithPeds(bool bBigPeds);
     void PreRenderDriverAndPassengers();
 };
