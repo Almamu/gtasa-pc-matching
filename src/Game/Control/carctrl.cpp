@@ -4457,3 +4457,135 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList &list, CVehicle *pVehicle,
         }
     }
 }
+
+#ifdef NONMATCHING
+// One byte differs: the closest node FindNodeClosestToCoorsFavourDirection returns is also stored, never to be read, in
+// the stack slot ClosestDistance uses later ([esp + 0x68], pVehicle's own slot) where this puts it in CandidateNode's
+// ([esp + 0x14]). The swap and the lanes are written as the original stores them. Tried: other declaration orders and
+// scopes, and setting SecondClosestNode before ClosestDistance.
+void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
+{
+    CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
+    Int16 NeighLoop, Neighbours;
+    float ClosestDistance, Distance;
+    float CarFrontX, CarFrontY;
+
+    pVehicle->AutoPilot.VeryOldNode.SetEmpty();
+    pVehicle->AutoPilot.OldNode.SetEmpty();
+    pVehicle->AutoPilot.NewNode.SetEmpty();
+    pVehicle->AutoPilot.OldLink.SetEmpty();
+    pVehicle->AutoPilot.VeryOldLink.SetEmpty();
+    pVehicle->AutoPilot.NewLink.SetEmpty();
+    pVehicle->AutoPilot.NumPathNodes = 0;
+
+    // Find the closest node and the one connected to it that is closest. Join the car with the road system
+    // in between those two.
+
+    ClosestNode = ThePaths.FindNodeClosestToCoorsFavourDirection(pVehicle->GetPosition(), PFGRAPH_CARS,
+                                                                 pVehicle->GetMatrix().GetForward().x,
+                                                                 pVehicle->GetMatrix().GetForward().y);
+
+    if (ClosestNode.IsEmpty() || !ThePaths.IsRegionLoaded(ClosestNode))
+    {
+        return;
+    }
+
+    ClosestDistance = 999999.9f;
+    SecondClosestNode.SetEmpty();
+    Neighbours = ThePaths.FindNodePointer(ClosestNode)->NumberAdjNodes;
+
+    for (NeighLoop = 0; NeighLoop < Neighbours; NeighLoop++)
+    {
+        CandidateNode = ThePaths.pAdjacentNodes[ClosestNode.GetRegion()]
+                                               [ThePaths.FindNodePointer(ClosestNode)->IndexAdjacentNodes + NeighLoop];
+
+        if (ThePaths.IsRegionLoaded(CandidateNode))
+        {
+            Distance = CMaths::Sqrt((ThePaths.FindNodePointer(CandidateNode)->GetCoors().x -
+                                     ThePaths.FindNodePointer(ClosestNode)->GetCoors().x) *
+                                        (ThePaths.FindNodePointer(CandidateNode)->GetCoors().x -
+                                         ThePaths.FindNodePointer(ClosestNode)->GetCoors().x) +
+                                    (ThePaths.FindNodePointer(CandidateNode)->GetCoors().y -
+                                     ThePaths.FindNodePointer(ClosestNode)->GetCoors().y) *
+                                        (ThePaths.FindNodePointer(CandidateNode)->GetCoors().y -
+                                         ThePaths.FindNodePointer(ClosestNode)->GetCoors().y));
+
+            if (Distance < ClosestDistance)
+            {
+                ClosestDistance = Distance;
+                SecondClosestNode = CandidateNode;
+            }
+        }
+    }
+
+    if (SecondClosestNode.IsEmpty())
+    {
+        return;
+    }
+
+    CarFrontX = pVehicle->GetMatrix().GetForward().x;
+    CarFrontY = pVehicle->GetMatrix().GetForward().y;
+
+    if (CarFrontX == 0.0f && CarFrontY == 0.0f)
+    {
+        CarFrontX = 1.0f;
+    }
+
+    if ((ThePaths.FindNodePointer(ClosestNode)->GetCoors().x -
+         ThePaths.FindNodePointer(SecondClosestNode)->GetCoors().x) *
+                CarFrontX +
+            (ThePaths.FindNodePointer(ClosestNode)->GetCoors().y -
+             ThePaths.FindNodePointer(SecondClosestNode)->GetCoors().y) *
+                CarFrontY <
+        0.0f)
+    {
+        Buffer = SecondClosestNode;
+        SecondClosestNode = ClosestNode;
+        ClosestNode = Buffer;
+    }
+
+    pVehicle->AutoPilot.VeryOldNode.SetEmpty();
+    pVehicle->AutoPilot.OldNode = SecondClosestNode;
+    pVehicle->AutoPilot.NewNode = ClosestNode;
+
+    FindLinksToGoWithTheseNodes(pVehicle);
+
+    pVehicle->AutoPilot.OldLane = 0;
+    pVehicle->AutoPilot.NewLane = 0;
+}
+#endif
+
+UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector &TargetCoors, bool bUseClosestLane,
+                                               bool bBoat)
+{
+    pVehicle->AutoPilot.TargetCoors = TargetCoors;
+
+    ThePaths.DoPathSearch(
+        PFGRAPH_CARS, pVehicle->GetPosition(), EmptyNodeAddress, TargetCoors, pVehicle->AutoPilot.aPathNodeList,
+        &pVehicle->AutoPilot.NumPathNodes, CAutoPilot::CAR_NUM_PATHNODES_LOOKAHEAD, NULL, 999999.9f, NULL, 999999.9f,
+        pVehicle->AutoPilot.bDontGoAgainstTraffic, EmptyNodeAddress, pVehicle->GetModelIndex() == 539, bBoat);
+
+    ThePaths.RemoveBadStartNode(pVehicle->GetPosition(), pVehicle->AutoPilot.aPathNodeList,
+                                &pVehicle->AutoPilot.NumPathNodes);
+
+    if (pVehicle->AutoPilot.NumPathNodes >= 2)
+    {
+        pVehicle->AutoPilot.VeryOldNode.SetEmpty();
+        pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.aPathNodeList[0];
+        pVehicle->AutoPilot.RemoveOnePathNode();
+        pVehicle->AutoPilot.NewNode = pVehicle->AutoPilot.aPathNodeList[0];
+        pVehicle->AutoPilot.RemoveOnePathNode();
+
+        FindLinksToGoWithTheseNodes(pVehicle);
+
+        pVehicle->AutoPilot.OldLane = 0;
+        pVehicle->AutoPilot.NewLane = 0;
+        return false;
+    }
+    else
+    {
+        JoinCarWithRoadSystem(pVehicle);
+        pVehicle->AutoPilot.NumPathNodes = 0;
+        return true;
+    }
+}

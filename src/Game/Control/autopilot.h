@@ -122,6 +122,11 @@ public:
         TEMPACT_BRAKE,
     };
 
+    enum
+    {
+        CAR_NUM_PATHNODES_LOOKAHEAD = 8,
+    };
+
     CNodeAddress OldNode;
     CNodeAddress NewNode;
     CNodeAddress VeryOldNode;
@@ -167,11 +172,14 @@ public:
     uint8 TargetReachedDist;  // 0x4f
     uint8 _pad50[0xc];  // 0x50: not declared yet
     CVector TargetCoors;  // 0x5c
-    uint8 _pad68[0x24];  // 0x68: not declared yet
+    CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD];  // 0x68
+    Int16 NumPathNodes;  // 0x88
+    uint8 _pad8a[0x2];  // 0x8a: not declared yet
     CEntity *pTargetEntity;  // 0x8c
     CEntity *pObstructingEntity;  // 0x90
     Int8 RecordingNumber;  // 0x94
     Int8 Diversion;  // 0x95
     uint8 _pad96[0x2];  // 0x96: not declared yet
     void ModifySpeed(float NewSpeed);
+    void RemoveOnePathNode();
 };

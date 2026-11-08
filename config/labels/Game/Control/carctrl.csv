@@ -1,4 +1,5 @@
 label,base,offset
+?CCarCtrl__JoinCarWithRoadSystemGotoCoors,__placed_f42f870,0
 _CPool_CVehicle__handleOf,__placed_f424160,0
 _ZN8CCarCtrl11ChooseModelEPi,__placed_f424ce0,0
 _ZN8CCarCtrl12InitSequenceEi,__placed_f421740,0
@@ -8,6 +9,7 @@ _ZN8CCarCtrl18GenerateRandomCarsEv,__placed_f4341c0,0
 _ZN8CCarCtrl19FindSequenceElementEi,__placed_f421770,0
 _ZN8CCarCtrl20ChooseCarModelToLoadEi,__placed_f421900,0
 _ZN8CCarCtrl20ChoosePoliceCarModelEj,__placed_f421980,0
+_ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle,__placed_f42f5a0,0
 _ZN8CCarCtrl21PossiblyRemoveVehicleEP8CVehicle,__placed_f424f80,0
 _ZN8CCarCtrl23PruneVehiclesOfInterestEv,__placed_f423f10,0
 _ZN8CCarCtrl24StopCarIfNodesAreInvalidEP8CVehicle,__placed_f422590,0
@@ -1000,6 +1002,19 @@ loc_42f529,__placed_f42f3c0,361
 loc_42f539,__placed_f42f3c0,377
 loc_42f551,__placed_f42f3c0,401
 loc_42f55f,__placed_f42f3c0,415
+loc_42f5f5,__placed_f42f5a0,85
+loc_42f690,__placed_f42f5a0,240
+loc_42f758,__placed_f42f5a0,440
+loc_42f75a,__placed_f42f5a0,442
+loc_42f7ad,__placed_f42f5a0,525
+loc_42f836,__placed_f42f5a0,662
+loc_42f83a,__placed_f42f5a0,666
+loc_42f864,__placed_f42f5a0,708
+loc_42f8a0,__placed_f42f870,48
+loc_42f8a3,__placed_f42f870,51
+loc_42f933,__placed_f42f870,195
+loc_42f936,__placed_f42f870,198
+loc_42f9a4,__placed_f42f870,308
 loc_430040,__placed_f430030,16
 loc_430047,__placed_f430030,23
 loc_43004c,__placed_f430030,28

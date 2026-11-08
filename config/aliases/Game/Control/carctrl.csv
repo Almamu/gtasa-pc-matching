@@ -10,8 +10,11 @@ name,label
 ?CountDownToCarsAtStart@CCarCtrl@@2EA,_ZN8CCarCtrl22CountDownToCarsAtStartE
 ?DistAlongLine2D@CCollision@@SAMMMMMMM@Z,sub_412a80
 ?DistToMathematicalLine@CCollision@@SAMPBVCVector@@00@Z,sub_412970
+?DoPathSearch@CPathFind@@QAEXEVCVector@@VCNodeAddress@@0PAV3@PAFHPAMM2M_N155@Z,_ZN9CPathFind12DoPathSearchEh7CVector12CNodeAddressS0_PS1_PsiPffS2_fbS1_bb
 ?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,_ZN6CPlane27DoPlaneGenerationAndRemovalEv
 ?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,_ZN6CTrain27DoTrainGenerationAndRemovalEv
+?EmptyNodeAddress@@3VCNodeAddress@@A,EmptyNodeAddress
+?FindLinksToGoWithTheseNodes@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42b470
 ?FindMaximumSpeedForThisCarInTraffic@CCarCtrl@@SAMPAVCVehicle@@@Z,sub_434400
 ?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
 ?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
@@ -68,6 +71,8 @@ name,label
 ?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21PossiblyRemoveVehicleEP8CVehicle
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?RemoveBadStartNode@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@PAF@Z,_ZN9CPathFind18RemoveBadStartNodeE7CVectorP12CNodeAddressPs
+?RemoveOnePathNode@CAutoPilot@@QAEXXZ,sub_41b950
 ?SequenceElements@@3HA,unk_969078
 ?SequenceRandomOffset@@3HA,unk_969074
 ?SetUpDriver@CVehicle@@QAEPAVCPed@@H_N0@Z,_ZN8CVehicle11SetUpDriverEibb
