@@ -109,7 +109,7 @@ extern _miHtlFanRotateDy:byte
 extern _miHtlFanRotateNt:byte
 extern _miImyBbox:byte
 extern _miImySmashWall:byte
-extern _miKPoolballcue:byte
+extern MI_POOL_CUE_BALL:byte
 extern _miKillfrenzy2plyr:byte
 extern _miKmbAtm3:byte
 extern MI_OBJECTFORMAGNOCRANE3:byte
@@ -813,7 +813,7 @@ call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miBballCol
 push offset aBball_col
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
-push offset _miKPoolballcue
+push offset MI_POOL_CUE_BALL
 push offset aK_poolballcue
 call near ptr _ZN10CModelInfo18GetModelInfoUInt16EPKcPt
 push offset _miPunchbagnu

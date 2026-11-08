@@ -23,6 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a29a0,src/Game/Vehicles/Automobile.cpp,?ReduceHornCounter@CAutomobile@@QAEXXZ,matching,32,90,,,,
 6a29c0,src/Game/Vehicles/Automobile.cpp,?ProcessControlCollisionCheck@CAutomobile@@UAEX_N@Z,matching,288,90,847ec0,32,cc,847ec0
 6a2ae0,src/Game/Vehicles/Automobile.cpp,?ResetSuspension@CAutomobile@@UAEXXZ,matching,48,90,,,,
+6a2b10,src/Game/Vehicles/Automobile.cpp,?Render@CAutomobile@@UAEXXZ,matching,1008,90,,,,
 6a2f00,src/Game/Vehicles/Automobile.cpp,?CustomCarPlate_BeforeRenderingStart@CAutomobile@@QAEXPAVCVehicleModelInfo@@@Z,matching,48,90,,,,
 6a2f30,src/Game/Vehicles/Automobile.cpp,?CustomCarPlate_AfterRenderingStop@CAutomobile@@QAEXPAVCVehicleModelInfo@@@Z,matching,64,90,,,,
 6a2f70,src/Game/Vehicles/Automobile.cpp,?GetAllWheelsOffGround@CAutomobile@@QBEEXZ,matching,16,90,,,,
@@ -45,6 +46,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a3bd0,src/Game/Vehicles/Automobile.cpp,?DoNitroEffect@CAutomobile@@QAEXM@Z,matching,656,90,,,,
 6a3e60,src/Game/Vehicles/Automobile.cpp,?StopNitroEffect@CAutomobile@@QAEXXZ,matching,64,90,,,,
 6a3ea0,src/Game/Vehicles/Automobile.cpp,?NitrousControl@CAutomobile@@QAEXC@Z,matching,592,90,,,,
+6a40f0,src/Game/Vehicles/Automobile.cpp,?TowTruckControl@CAutomobile@@QAEXXZ,matching,784,90,,,,
 6a4400,src/Game/Vehicles/Automobile.cpp,?BreakTowLink@CAutomobile@@UAE_NXZ,matching,192,90,,,,
 6a44c0,src/Game/Vehicles/Automobile.cpp,?KnockPedOutCar@CAutomobile@@QAEPAVCPed@@W4eWeaponType@@GPAV2@@Z,matching,16,90,,,,
 6a44d0,src/Game/Vehicles/Automobile.cpp,?PopBootUsingPhysics@CAutomobile@@QAEXXZ,matching,80,90,,,,
@@ -67,7 +69,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a6470,src/Game/Vehicles/Automobile.cpp,?IsDoorClosed@CAutomobile@@UBE_NI@Z,nonmatching,144,90,,,,
 6a6500,src/Game/Vehicles/Automobile.cpp,?IsDoorMissing@CAutomobile@@UBE_NI@Z,matching,144,90,,,,
 6a6590,src/Game/Vehicles/Automobile.cpp,?SetModelIndex@CAutomobile@@UAEXI@Z,matching,64,90,,,,
+6a65d0,src/Game/Vehicles/Automobile.cpp,?SetupSuspensionLines@CAutomobile@@UAEXXZ,matching,1296,90,,,,
 6a6ae0,src/Game/Vehicles/Automobile.cpp,?OpenDoor@CAutomobile@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,matching,736,90,847f80,48,cc,847f80
+6a6dc0,src/Game/Vehicles/Automobile.cpp,?dmgDrawCarCollidingParticles@CAutomobile@@QAEXABVCVector@@MW4eWeaponType@@@Z,matching,720,90,,,,
 6a8500,src/Game/Vehicles/Automobile.cpp,?ProcessFlyingCarStuff@CAutomobile@@UAEXXZ,matching,128,90,,,,
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080
@@ -78,12 +82,15 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6af110,src/Game/Vehicles/Automobile.cpp,?BlowUpCarsInPath@CAutomobile@@QAEXXZ,matching,192,90,,,,
 6af1d0,src/Game/Vehicles/Automobile.cpp,?GetTowHitchPos@CAutomobile@@UAE_NAAVCVector@@_NPAVCVehicle@@@Z,matching,128,90,,,,
 6af250,src/Game/Vehicles/Automobile.cpp,?GetTowBarPos@CAutomobile@@UAE_NAAVCVector@@_NPAVCVehicle@@@Z,nonmatching,464,00,,,,
+6af420,src/Game/Vehicles/Automobile.cpp,?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,nonmatching,1264,90,,,,
 6af910,src/Game/Vehicles/Automobile.cpp,?PopBoot@CAutomobile@@QAEXXZ,matching,272,90,8480e0,32,cc,8480e0
 6afa20,src/Game/Vehicles/Automobile.cpp,?CloseBoot@CAutomobile@@QAEXXZ,matching,240,90,848100,32,cc,848100
 6b1330,src/Game/Vehicles/Automobile.cpp,??_GCAutomobile@@UAEPAXI@Z,matching,32,90,,,,
 6b1350,src/Game/Vehicles/Automobile.cpp,?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,304,90,,,,
 6b1480,src/Game/Vehicles/Automobile.cpp,?SetPanelDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,384,90,,,,
 6b1600,src/Game/Vehicles/Automobile.cpp,?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,nonmatching,640,90,848170,32,cc,848170
+6b3780,src/Game/Vehicles/Automobile.cpp,?BlowUpCar@CAutomobile@@UAEXPAVCEntity@@E@Z,matching,1072,90,,,,
+6b3bb0,src/Game/Vehicles/Automobile.cpp,?BlowUpCarCutSceneNoExtras@CAutomobile@@UAEX_N000@Z,matching,736,90,,,,
 6b3e90,src/Game/Vehicles/Automobile.cpp,?SetupDamageAfterLoad@CAutomobile@@UAEXXZ,matching,224,90,,,,
 6b3f70,src/Game/Vehicles/Automobile.cpp,?RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z,matching,656,90,,,,
 6b4410,src/Game/Vehicles/Automobile.cpp,?SetTowLink@CAutomobile@@UAE_NPAVCVehicle@@_N@Z,matching,464,90,,,,

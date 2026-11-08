@@ -150,10 +150,17 @@ public:
     Int16 MaxZoom;
 };
 
+// the mouse's horizontal speed, from Android's: PC's code loads it from memory (MIN_HORIZONTAL_ACCEL is worked out from
+// it when the game starts, in Frontend.cpp)
+const float MAX_HORIZ_MOUSE_ACCEL = 0.005f;
+
 class CCamera : public CPlaceable
 {
 public:
     void CamShake(float Power, float xCoor, float yCoor, float zCoor);
+    void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
+    void SetMotionBlur(Int32 Red, Int32 Green, Int32 Blue, Int32 Alpha, Int32 Type);
+    float FindCamFOV();
     static float m_fMouseAccelHorzntl;
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x5];  // 0x18: not declared yet
@@ -187,7 +194,9 @@ public:
         TRANS_JUMP_CUT,
     };
     float GenerationDistMultiplier;  // 0xf4
-    uint8 _padf8[0x48];  // 0xf8: not declared yet
+    uint8 _padf8[0x12c - 0xf8];  // 0xf8: not declared yet
+    float m_fCamShakeForce;  // 0x12c
+    uint8 _pad130[0x140 - 0x130];  // 0x130: not declared yet
     float m_fPositionAlongSpline;  // 0x140
     float m_ScreenReductionPercentage;  // 0x144
     uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
@@ -232,7 +241,9 @@ public:
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
+    void Restore();
     void RestoreWithJumpCut();
+    Bool8 GetFading();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void DrawBordersForWideScreen();
     Int32 GetFadeStage();
@@ -248,6 +259,7 @@ public:
     void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
                                                  CMatrix *pMat);
     void RestoreCameraAfterMirror();
+    bool Using1stPersonWeaponMode();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
@@ -271,3 +283,5 @@ public:
 };
 
 extern CCamera TheCamera;
+
+void CamShakeNoPos(CCamera *pCam, float Power);

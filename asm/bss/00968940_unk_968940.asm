@@ -333,7 +333,7 @@ public unk_96a9b0
 public unk_96a9b4
 public _ZN10CGameLogic16SavedWeaponSlotsE
 public unk_96ab24
-public GangVehicle
+public pDriveByCar
 public _ZN9CGangWars18GangRatingStrengthE
 public unk_96ab30
 public unk_96ab34
@@ -350,7 +350,7 @@ public _ZN9CGangWars11ProvocationE
 public _ZN9CGangWars11TimeStartedE
 public _ZN9CGangWars5StateE
 public _ZN9CGangWars14aSpecificZonesE
-public PctTerritoriesOwnedsBeforeWar
+public _ZN9CGangWars10DifficultyE
 public _ZN9CGangWars5Gang1E
 public _ZN9CGangWars16pZoneToFightOverE
 public _ZN9CGangWars20pZoneInfoToFightOverE
@@ -1136,7 +1136,7 @@ _ZN10CGameLogic16SavedWeaponSlotsE:
 db 364 dup (?)
 unk_96ab24:
 db 4 dup (?)
-GangVehicle:
+pDriveByCar:
 db 4 dup (?)
 _ZN9CGangWars18GangRatingStrengthE:
 db 4 dup (?)
@@ -1170,7 +1170,7 @@ _ZN9CGangWars5StateE:
 db 4 dup (?)
 _ZN9CGangWars14aSpecificZonesE:
 db 24 dup (?)
-PctTerritoriesOwnedsBeforeWar:
+_ZN9CGangWars10DifficultyE:
 db 4 dup (?)
 _ZN9CGangWars5Gang1E:
 db 4 dup (?)
