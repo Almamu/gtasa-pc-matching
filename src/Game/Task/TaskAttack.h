@@ -150,7 +150,6 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);
-    bool ControlGunMove(CVector2D *pMoveVec);
     void ClearAnim(CPed *pPed);
     bool ControlGunMove(CVector2D *pMoveVec);
     int8 GetCurrentCommand() const { return m_nLastCommand; }
