@@ -17,12 +17,15 @@ struct _rwD3D9RasterExt
         RwUInt32 globalindex; /* as IDirect3DDevice9_SetCurrentTexturePalette takes it */
     } *palette;
     RwUInt8 alpha; /* the pixels aren't all opaque */
-    RwUInt8 pad09;
+    RwUInt8 cube : 4; /* a cube texture, whose surface is the face below */
+    RwUInt8 face : 4; /* D3DCUBEMAP_FACES */
     RwUInt8 pad0a : 4;
     RwUInt8 compressed : 4; /* a DXT format, which d3d9convrt can't convert to or from */
     RwUInt8 unk0b; /* the palette is only copied while this is 0 */
     RwUInt8 pad0c[0xc];
     D3DFORMAT d3dFormat;
+    LPDIRECT3DSWAPCHAIN9 swapChain; /* a camera raster attached to a window (RwD3D9CameraAttachWindow) */
+    HWND window; /* that window */
 };
 
 #define RASTEREXTFROMRASTER(raster) ((_rwD3D9RasterExt *)(((RwUInt8 *)(raster)) + _RwD3D9RasterExtOffset))
@@ -33,7 +36,9 @@ typedef struct _rwD3D9FormatInfo _rwD3D9FormatInfo;
 struct _rwD3D9FormatInfo
 {
     RwUInt8 alpha;
-    RwUInt8 pad[3];
+    RwUInt8 depth; /* bits per pixel */
+    RwUInt8 pad02;
+    RwUInt8 rwFormat; /* its RwRasterFormat >> 8, as RwRaster's cFormat keeps it */
 };
 
 /* Per RenderWare pixel format (rwRASTERFORMAT1555 >> 8 and the rest), its D3D format */

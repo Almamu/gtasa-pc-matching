@@ -131,10 +131,13 @@ public:
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
     void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
     void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
+    void SetTurnSpeed(const CVector &vecTurnSpeed) { m_vecTurnSpeed = vecTurnSpeed; }
+    const CVector &GetTurnSpeed() const { return m_vecTurnSpeed; }
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
     // inline here (declared only in Android's header): the original reads the bit through a bool, shr then test
     bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
     float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
+    uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);

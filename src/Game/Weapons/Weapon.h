@@ -6,6 +6,7 @@
 #include "../Collision/ColModel.h"
 #include "../ModelInfo/PedModelInfo.h"
 
+class CVector2D;
 class CColModel;
 class CEntity;
 class FxSystem_c;
@@ -62,11 +63,17 @@ public:
     bool Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
               CVector *pAltPosn);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
+    void SetWeaponAmmoInClip(int32 nAmmoInClip) { m_nAmmoInClip = nAmmoInClip; }
+    void SetWeaponAmmoTotal(int32 nAmmoTotal) { m_nAmmoTotal = nAmmoTotal; }
+    int32 GetWeaponAmmoTotal() { return m_nAmmoTotal; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();
     static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
                                      ePedPieceTypes PieceType, Int32 dir);
+    void AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell, float fGunshellSize);
+    static void DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin,
+                                 CVector *pShotTarget);
     bool FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt,
                         CVector *pTargetPosn, CVector *pAltPosn, bool bCrossHairGun, bool bCreateGunFx);
     static CEntity *PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,

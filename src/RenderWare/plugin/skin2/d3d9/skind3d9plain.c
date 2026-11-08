@@ -3,13 +3,11 @@
 #include <rpskin.h>
 
 #include "../skin.h"
+#include "skind3d9.h"
 
 /* The skin plugin's plain D3D9 pipeline (the SDK's plugin/skin2/d3d9/skind3d9plain.obj in rpskin.lib, which has the
    game's bytes). Android's skinmbrmatfx.cpp is its OpenGL driver's, so only the names and signatures come from it, and
    the bodies come from the asm. */
-
-/* skind3d9pipesshared.obj */
-extern RxPipeline *_rpSkinD3D9CreatePlainPipe(void);
 
 RwBool _rpSkinPipelinesCreate(RwUInt32 pipes)
 {
@@ -35,4 +33,35 @@ RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type)
     RpAtomicSetPipeline(atomic, _rpSkinGlobals.platform.pipelines[rpSKIND3D9PIPELINEGENERIC - 1]);
 
     return atomic;
+}
+
+RwBool _rwD3D9SkinNeedsAManagedVertexBuffer(const RpAtomic *atomic)
+{
+    if (_rpSkinGlobals.platform.hardwareTL)
+    {
+        if (_rpSkinGlobals.platform.hardwareVS)
+        {
+            const RpSkin *skin = *RPSKINGEOMETRYGETCONSTDATA(atomic->geometry);
+
+            if (skin && skin->platformData.numShaderBones <= _rpSkinGlobals.platform.maxNumBones)
+                return TRUE;
+        }
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+RwBool _rwD3D9SkinUseVertexShader(const RpAtomic *atomic)
+{
+    if (_rpSkinGlobals.platform.hardwareTL && _rpSkinGlobals.platform.hardwareVS)
+    {
+        const RpSkin *skin = *RPSKINGEOMETRYGETCONSTDATA(atomic->geometry);
+
+        if (skin && skin->platformData.numShaderBones <= _rpSkinGlobals.platform.maxNumBones)
+            return TRUE;
+    }
+
+    return FALSE;
 }

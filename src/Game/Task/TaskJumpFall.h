@@ -58,12 +58,15 @@ class CTaskSimpleInAir
 {
 public:
     static void DeleteInAirAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    void ApplyRollAndPitch(CPed *pPed);
 };
 
 class CTaskSimpleLand
 {
 public:
     static void FinishAnimLandCB(CAnimBlendAssociation *pAnim, void *pData);
+    bool8 LeftFootLanded();
+    bool8 RightFootLanded();
 };
 
 class CTaskComplexFallAndGetUp : public CTaskComplex

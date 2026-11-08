@@ -25,4 +25,5 @@ public:
                                            const bool bSetCruiseSpeed);
     static float GetCarToGoToCoorsRacing(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
                                          const bool bSetCruiseSpeed);
+    static void TellOccupantsToLeaveCar(CVehicle *pVehicle);
 };

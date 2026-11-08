@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <stddef.h>
+
 #include "../Core/dma.h"
 #include "../Event/EventGroup.h"
 #include "../EventHandler/EventHandler.h"
@@ -168,6 +170,7 @@ public:
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
+        ECarCrash = 17,
         ERoadRage = 18,
         EFistFight,
         ECarJacking,
@@ -208,7 +211,15 @@ class CPedIntelligence
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
     float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
+    CPedIntelligence(CPed *pPed);
+    void ProcessFirst();
+    ~CPedIntelligence();
+    static void *operator new(size_t nSize);
+    static void *operator new(size_t nSize, int32 index);
+    static void operator delete(void *pVoid);
+    static void operator delete(void *pVoid, int32 index);
     static const int ms_iStaticCounterStuckCount;
+    static const float ms_fSenseRangeOfMissionPeds;
     static int ms_iDesiredMoveState;
     void FlushIntelligence();
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
@@ -226,6 +237,7 @@ public:
     // inline in Android; PC calls an out-of-line copy (421050)
     void IncrementAngerAtPlayer(const int iAnger);
     CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
+    // inline in Android; PC calls an out-of-line copy (421050)
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
@@ -279,6 +291,7 @@ public:
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    void AddTaskSecondary(CTask *pTask, const int iType) { m_taskManager.SetTaskSecondary(pTask, iType); }
     void AddTaskSecondaryPartialAnim(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_PARTIAL_ANIM); }
     CTask *GetTaskSecondaryPartialAnim() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM); }
     void AddTaskSecondaryIK(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_IK); }
@@ -315,6 +328,8 @@ public:
     void SetTaskDuckSecondary(uint16 nTime);
     class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
+    class CTaskSimpleInAir *GetTaskInAir() const;
+    class CTaskSimpleClimb *GetTaskClimb() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
     void SetPedDecisionMakerTypeInGroup(const int iType);
     void RestorePedDecisionMakerType();
@@ -335,8 +350,6 @@ public:
     void AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce);
     void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
     class CTaskSimpleThrowProjectile *GetTaskThrow() const;
-    class CTaskSimpleInAir *GetTaskInAir() const;
-    class CTaskSimpleClimb *GetTaskClimb() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
     C2dEffect *GetEffectInUse() const;
