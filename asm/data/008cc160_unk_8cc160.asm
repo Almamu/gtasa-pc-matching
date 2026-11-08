@@ -1099,11 +1099,16 @@ public MI_OBJECTFORMAGNOCRANE5
 public MI_OBJECTFORBUILDINGSITECRANE1
 public _miMagnocrane5SFS
 public _miKmbDeadarm
+public MI_HARVESTERBODYPART1
 public _miKmbDeadleg
+public MI_HARVESTERBODYPART2
 public _miKmbDeadhead
+public MI_HARVESTERBODYPART3
 public _miKmbDeadtorso
+public MI_HARVESTERBODYPART4
 public MI_GRASSHOUSE
 public _miGrassplant
+public MI_GRASSPLANT
 public MI_CRANE_HARNESS
 public MI_CRANE_MAGNET
 public MI_QUARY_ROCK1
@@ -1392,7 +1397,7 @@ public unk_8d235c
 public unk_8d2360
 public _ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE
 public unk_8d2378
-public _walkSpeed
+public _ZN16CPedIntelligence20ms_iDesiredMoveStateE
 public unk_8d2380
 public unk_8d2384
 public unk_8d2388
@@ -1479,7 +1484,7 @@ public unk_8d2e88
 public unk_8d2e8c
 public unk_8d2e90
 public unk_8d2e94
-public _currentTaskSequence
+public _ZN14CTaskSequences18ms_iActiveSequenceE
 public unk_8d2e9c
 public unk_8d2ecc
 public unk_8d2ed0
@@ -3269,16 +3274,21 @@ db 0FFh,0FFh,00h,00h
 _miMagnocrane5SFS:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadarm:
+MI_HARVESTERBODYPART1:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadleg:
+MI_HARVESTERBODYPART2:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadhead:
+MI_HARVESTERBODYPART3:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadtorso:
+MI_HARVESTERBODYPART4:
 db 0FFh,0FFh,00h,00h
 MI_GRASSHOUSE:
 db 0FFh,0FFh,00h,00h
 _miGrassplant:
+MI_GRASSPLANT:
 db 0FFh,0FFh,00h,00h
 MI_CRANE_HARNESS:
 db 0FFh,0FFh,00h,00h
@@ -5546,7 +5556,7 @@ dd offset aM_weak_ped
 dd offset aM_steal_ped
 unk_8d2378:
 dd offset aMission_grp
-_walkSpeed:
+_ZN16CPedIntelligence20ms_iDesiredMoveStateE:
 db 06h,00h,00h,00h
 unk_8d2380:
 db 09Ah,099h,099h,03Eh
@@ -5891,7 +5901,7 @@ unk_8d2e90:
 db 0FAh,00h,00h,00h
 unk_8d2e94:
 db 0CDh,0CCh,0CCh,03Eh
-_currentTaskSequence:
+_ZN14CTaskSequences18ms_iActiveSequenceE:
 db 0FFh,0FFh,0FFh,0FFh
 unk_8d2e9c:
 db 067h,01h,00h,00h,068h,01h,00h,00h,069h,01h,00h,00h,06Ah,01h,00h,00h

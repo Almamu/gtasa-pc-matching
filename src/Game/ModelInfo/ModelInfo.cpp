@@ -1,9 +1,22 @@
 #include "BaseModelInfo.h"
 #include "ModelInfo.h"
+#include "PedModelInfo.h"
+#include "TimeModelInfo.h"
 #include "VehicleModelInfo.h"
+#include "WeaponModelInfo.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2dEffect.h"
 #include "../Vehicles/Vehicle.h"
+
+static CStore<CAtomicModelInfo, 14000> ms_atomicModelStore;
+static CStore<CDamageAtomicModelInfo, 70> ms_damageAtomicModelStore;
+static CStore<CLodAtomicModelInfo, 1> ms_lodModelStore;
+static CStore<CTimeModelInfo, 169> ms_timeModelStore;
+static CStore<CLodTimeModelInfo, 1> ms_lodTimeModelStore;
+static CStore<CWeaponModelInfo, 51> ms_weaponModelStore;
+static CStore<CClumpModelInfo, 92> ms_clumpModelStore;
+static CStore<CVehicleModelInfo, 212> ms_vehicleModelStore;
+static CStore<CPedModelInfo, 278> ms_pedModelStore;
 
 // Android's ms_2dEffectStore; this binary's label is d2fxModels
 CStore<C2dEffect, 100> d2fxModels;
@@ -290,4 +303,94 @@ int32 CModelInfo::IsVehicleModelType(int32 index)
         return ((CVehicleModelInfo *)pModelInfo)->GetVehicleClass();
 
     return -1;
+}
+
+CAtomicModelInfo *CModelInfo::AddAtomicModel(int32 index)
+{
+    CAtomicModelInfo *pModel = ms_atomicModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CDamageAtomicModelInfo *CModelInfo::AddDamageAtomicModel(int32 index)
+{
+    CDamageAtomicModelInfo *pModel = ms_damageAtomicModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CLodAtomicModelInfo *CModelInfo::AddLodAtomicModel(int32 index)
+{
+    CLodAtomicModelInfo *pModel = ms_lodModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CTimeModelInfo *CModelInfo::AddTimeModel(int32 index)
+{
+    CTimeModelInfo *pModel = ms_timeModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CLodTimeModelInfo *CModelInfo::AddLodTimeModel(int32 index)
+{
+    CLodTimeModelInfo *pModel = ms_lodTimeModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CWeaponModelInfo *CModelInfo::AddWeaponModel(int32 index)
+{
+    CWeaponModelInfo *pModel = ms_weaponModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CClumpModelInfo *CModelInfo::AddClumpModel(int32 index)
+{
+    CClumpModelInfo *pModel = ms_clumpModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CVehicleModelInfo *CModelInfo::AddVehicleModel(int32 index)
+{
+    CVehicleModelInfo *pModel = ms_vehicleModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
+}
+
+CPedModelInfo *CModelInfo::AddPedModel(int32 index)
+{
+    CPedModelInfo *pModel = ms_pedModelStore.GetNextItem();
+
+    pModel->Init();
+    SetModelInfo(index, pModel);
+
+    return pModel;
 }

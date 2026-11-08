@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CTask_870754__destructor:near
 extern CVector__Sub:near
-extern _CEvent_86C6D0__constructor:near
-extern _CEvent_86C6D0__destructor:near
+extern _ZN23CEventCreatePartnerTaskC2EiP4CPedhf:near
+extern _ZN23CEventCreatePartnerTaskD2Ev:near
 extern _ZN11CEventGroup3AddER6CEventb:near
 extern _ZN11CTaskSimpleC2Ev:near
 extern _ZN11CTaskSimpleD2Ev:near
@@ -172,7 +172,7 @@ push 0
 push edi
 push 0
 lea ecx, [esp + 038h]
-call near ptr _CEvent_86C6D0__constructor
+call near ptr _ZN23CEventCreatePartnerTaskC2EiP4CPedhf
 mov eax, dword ptr [ebx + 047Ch]
 push 0
 lea edx, [esp + 02Ch]
@@ -216,7 +216,7 @@ mov eax, dword ptr [esp + 0C8h]
 lea ecx, [esp + 028h]
 mov dword ptr [eax], ebx
 mov byte ptr [esp + 0C0h], 0
-call near ptr _CEvent_86C6D0__destructor
+call near ptr _ZN23CEventCreatePartnerTaskD2Ev
 lea ecx, [esp + 044h]
 mov dword ptr [esp + 0C0h], 0FFFFFFFFh
 call near ptr CTask_870754__destructor

@@ -38,6 +38,9 @@ class CColPoint
     ColData m_dataB;
     float m_fDepth;
 public:
+    // empty: CBike::ProcessEntityCollision builds its static array with it through the vector constructor iterator
+    // (its out-of-line copy is dummy_4217B0)
+    CColPoint() {}
     void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
     void SetPosition(const CVector &vec) { m_vecPosition = vec; }
     void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }

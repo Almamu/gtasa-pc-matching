@@ -231,7 +231,7 @@ public:
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
-    static void ClearMouseHistory();
+    void ClearMouseHistory();  // not static on PC: every caller passes the pad in ecx
     bool8 GetConversationYes();
     bool8 GetConversationNo();
     bool8 GetGroupControlForward();
@@ -265,6 +265,8 @@ public:
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
     Int16 sub_540dc0(CPed *pPed);
     Int16 sub_540e20(CPed *pPed);
+    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
+    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
@@ -341,6 +343,9 @@ public:
     }
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
+    // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
+    bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
+    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     bool8 GetLeftMouseButtonJustUp()
     {
         return !NewMouseControllerState.m_bLeftButton && OldMouseControllerState.m_bLeftButton;

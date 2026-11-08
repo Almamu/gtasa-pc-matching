@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CPhysical__setSomething:near
+extern _ZN9CPhysical12SetTurnSpeedEfff:near
 extern CPlaceable__SetPositionVector:near
 extern MI_GRASSHOUSE:byte
 extern _ZN10CPlaceable9SetMatrixERK7CMatrix:near
@@ -480,7 +480,7 @@ fmul dword ptr ds:[unk_858c7c]
 fmul dword ptr ds:[unk_859018]
 fsub dword ptr ds:[unk_858cec]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSomething
+call near ptr _ZN9CPhysical12SetTurnSpeedEfff
 mov eax, dword ptr [esi + 018h]
 test eax, eax
 mov byte ptr [esi + 013Ch], 3

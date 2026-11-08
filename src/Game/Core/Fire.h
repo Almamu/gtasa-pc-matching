@@ -66,6 +66,7 @@ public:
     int32 GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
     bool PlentyFiresAvailable();
     void DestroyAllFxSystems();
+    void sub_539d50();
 };
 
 class CCreepingFire

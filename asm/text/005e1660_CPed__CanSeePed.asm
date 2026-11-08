@@ -7,7 +7,7 @@ extern _ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 extern fOne:byte
 extern fZero:byte
 extern unk_858a10:byte
-public CPed__CanSeePed
+public _ZN4CPed22OurPedCanSeeThisEntityEP7CEntityb
 public loc_5e1678
 public loc_5e1685
 public loc_5e1697
@@ -20,7 +20,7 @@ public loc_5e1790
 public loc_5e179c
 public loc_5e17cc
 .text segment byte public use32 'CODE'
-CPed__CanSeePed:
+_ZN4CPed22OurPedCanSeeThisEntityEP7CEntityb:
 sub esp, 044h
 push ebx
 push ebp

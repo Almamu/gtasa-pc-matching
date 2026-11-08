@@ -10,6 +10,20 @@ class CTask;
 class CPedScriptedTaskRecordData
 {
 public:
+    // where the task is (CPedScriptedTaskRecord::Process): its event is still queued, it's the active task, it's
+    // waiting in another primary slot, none (a free record), a group's task, a scripted brain's task, secondary
+    // (the DWARF's anonymous enum, PedTaskRecord.h:16)
+    enum
+    {
+        EVENT_STAGE,
+        ACTIVE_TASK_STAGE,
+        DORMANT_TASK_STAGE,
+        VACANT_STAGE,
+        GROUP_TASK_STAGE,
+        ATTRACTOR_SCRIPT_TASK_STAGE,
+        SECONDARY_TASK_STAGE,
+        MAX_NUM_STAGES,
+    };
     int m_iCommandType;
     const CEventScriptCommand *m_pEvent;
     const CTask *m_pTask;

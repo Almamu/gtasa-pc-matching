@@ -106,6 +106,14 @@ enum
     SELECTEDWEAPON_MISSILES,
 };
 
+// SetComponentRotation's axis (anonymous in the DWARF, Vehicle.h:199)
+enum
+{
+    ROT_AXIS_X,
+    ROT_AXIS_Y,
+    ROT_AXIS_Z,
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -184,6 +192,7 @@ public:
         UInt8 bHasBeenResprayed : 1;
         UInt8 bUseCarCheats : 1;
         UInt8 bDontSetColourWhenRemapping : 1;
+        UInt8 bUnknown59 : 1;  // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
     UInt32 m_TimeOfCreation;  // 0x430
@@ -242,7 +251,9 @@ public:
     eCarLockState m_eDoorLockState;  // 0x4f8
     uint8 _pad4fc[0x8];  // 0x4fc: not declared yet
     UInt32 m_LastTimeGunFired;  // 0x504
-    uint8 _pad508[0xb];  // 0x508: not declared yet
+    Int8 LastDamagedWeaponType;  // 0x508
+    CEntity *pLastDamageEntity;  // 0x50c
+    uint8 _pad510[0x3];  // 0x510: not declared yet
     UInt8 m_SelectedWeapon;  // 0x513
     UInt32 m_cHorn;  // 0x514
     UInt8 m_nHornPattern;  // 0x518
@@ -372,6 +383,7 @@ public:
     void ProcessWeapons();
     void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                        float fThrottleControl);
+    float HeightAboveCeiling(float Height, eFlightModel nType);
     bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
     CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
     void DoFixedMachineGuns();
@@ -413,6 +425,7 @@ public:
     void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
                                  bool bFrontAxle);
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
+    float GetSteerAngle() const { return m_fSteerAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
     void SetGettingInFlags(uint8 nGettingIn);
@@ -440,6 +453,7 @@ public:
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
     void DoDriveByShootings();
+    void ActivateBomb();
     float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
                                float fRadius);
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,

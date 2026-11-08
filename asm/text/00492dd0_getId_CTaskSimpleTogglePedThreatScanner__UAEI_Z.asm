@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public ?getId@CTaskSimpleTogglePedThreatScanner@@UAEI@Z
+public _ZNK33CTaskSimpleTogglePedThreatScanner11GetTaskTypeEv
 .text segment byte public use32 'CODE'
-?getId@CTaskSimpleTogglePedThreatScanner@@UAEI@Z:
+_ZNK33CTaskSimpleTogglePedThreatScanner11GetTaskTypeEv:
 mov eax, 0515h
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
