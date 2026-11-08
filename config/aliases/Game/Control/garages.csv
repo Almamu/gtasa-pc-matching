@@ -15,6 +15,7 @@ name,label
 ?CarsCollected@CGarages@@2HA,_ZN8CGarages13CarsCollectedE
 ?CrossProduct@@YA?AVCVector@@ABV1@0@Z,_Z12CrossProductRK7CVectorS1_
 ?CrushedCarId@CGarages@@2HA,_ZN8CGarages12CrushedCarIdE
+?DestroyVehicleAndDriverAndPassengers@@YAXPAVCVehicle@@@Z,_Z36DestroyVehicleAndDriverAndPassengersP8CVehicle
 ?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,_ZN6CWorld27FindObjectsIntersectingCubeERK7CVectorS2_PssPP7CEntitybbbbb
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
