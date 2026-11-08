@@ -39,6 +39,7 @@
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
@@ -5211,4 +5212,240 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 
         return pNewVehicle;
     }
+}
+
+bool CCarCtrl::CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddress FromNode)
+{
+    int32 CarModel;
+    CVehicle *pNewCopCar;
+    CVector copPos;
+    float ClosestZ;
+    CColPoint TestColPoint;
+    CEntity *pTestEntity;
+    Int16 Num;
+    float boundRadius;
+
+    // Gang cars get chased less often
+    if (CPopCycle::m_NumGangs_Cars != 0.0f && !(CarRating >= CARRATING_GANG1 && CarRating <= CARRATING_GANG10) &&
+        CGeneral::GetRandomNumberInRange(0, 4) != 0)
+        return false;
+
+    CarModel = ChoosePoliceCarModel(true);
+
+    if (CarModel <= -1 || !CStreaming::HasModelLoaded(CarModel))
+        return false;
+
+    pNewCopCar = GetNewVehicleDependingOnCarModel(CarModel, RANDOM_VEHICLE);
+
+    if (!pNewCopCar)
+        return false;
+
+    copPos = ThePaths.FindNodePointer(FromNode)->GetCoors();
+
+    // Find the height of the road at this point
+    ClosestZ = 1.0e9f;
+    if (CWorld::ProcessVerticalLine(copPos, 1000.0f, TestColPoint, pTestEntity, true, false, false, false, true, false,
+                                    NULL))
+    {
+        ClosestZ = TestColPoint.GetPosition().z;
+    }
+    if (CWorld::ProcessVerticalLine(copPos, -1000.0f, TestColPoint, pTestEntity, true, false, false, false, true, false,
+                                    NULL))
+    {
+        if (ABS(TestColPoint.GetPosition().z - copPos.z) < ABS(ClosestZ - copPos.z))
+            ClosestZ = TestColPoint.GetPosition().z;
+    }
+
+    if (ClosestZ > 1.0e9f)
+    {
+        delete pNewCopCar;
+        return false;
+    }
+
+    copPos.z = ClosestZ + pNewCopCar->GetHeightAboveRoad();
+
+    boundRadius = CModelInfo::GetColModel(pNewCopCar->GetModelIndex()).GetBoundRadius();
+
+    // Don't create the cop car where the player can see it or where it would collide with something
+    if (!pLeader->GetIsOnScreen() && TheCamera.IsSphereVisible(copPos, boundRadius))
+        Num = 1;
+    else
+        CWorld::FindObjectsKindaColliding(copPos, boundRadius, true, &Num, 2, NULL, false, true, true, false, false);
+
+    if (Num != 0)
+    {
+        delete pNewCopCar;
+        return false;
+    }
+    else
+    {
+        // The leader becomes a mad driver
+        pLeader->SetStatus(STATUS_PHYSICS);
+        pLeader->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+        pLeader->AutoPilot.CruiseSpeed += 10.0f;
+        pLeader->m_nVehicleFlags.bMadDriver = true;
+
+        pLeader->SetMoveSpeed(pLeader->GetForward() * pLeader->AutoPilot.CruiseSpeed * 0.02f);
+
+        SetUpDriverAndPassengersForVehicle(pLeader, CarRating, 2, true, true, 99);
+
+        pNewCopCar->GetMatrix() = pLeader->GetMatrix();
+        pNewCopCar->SetPosition(copPos);
+        pNewCopCar->SetMoveSpeed(pLeader->m_vecMoveSpeed);
+        pNewCopCar->SetStatus(STATUS_PHYSICS);
+
+        pNewCopCar->m_nVehicleFlags.bCreatedAsPoliceVehicle = true;
+        pNewCopCar->ChangeLawEnforcerState(true);
+
+        CWorld::Add(pNewCopCar);
+
+        if (pNewCopCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            ((CBike *)pNewCopCar)->PlaceOnRoadProperly();
+        else
+            ((CAutomobile *)pNewCopCar)->PlaceOnRoadProperly();
+
+        CCarAI::AddPoliceCarOccupants(pNewCopCar, true);
+
+        // The cops are after the leader and his passengers
+        pLeader->pDriver->m_nPedFlags.bWantedByPolice = true;
+
+        for (int32 i = 0; i < pLeader->m_nMaxPassengers; i++)
+        {
+            if (pLeader->pPassengers[i])
+                pLeader->pPassengers[i]->m_nPedFlags.bWantedByPolice = true;
+        }
+
+        pNewCopCar->pDriver->GetPedIntelligence()->AddTaskDefault(
+            new CTaskComplexCarDriveWander(pNewCopCar, CAutoPilot::DRIVINGMODE_STOPFORCARS, 10.0f), false);
+
+        CEventAcquaintancePedHate eventHate(pLeader->pDriver);
+        eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
+
+        pNewCopCar->pDriver->GetPedIntelligence()->AddEvent(eventHate, false);
+
+        pNewCopCar->ExtendedRemovalRange = 255;
+        pNewCopCar->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+
+        return true;
+    }
+}
+
+// `pLeader->GetMatrix()` (not `*pLeader->m_pMat`): the inline's `this` (pLeader, an argument) has no use left in its
+// block, so its dbg.value dangles until the GetStatus load reads pLeader again, which emits it between the vehicle type
+// test's cmp #0 and beq (no cbz); as in CreatePoliceChase's copy of the leader's matrix.
+bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
+{
+    int32 numVehiclesInConvoy;
+    int32 veh;
+    CVehicle *pNewConvoyMember;
+    CVector newPos;
+    float ClosestZ;
+    CColPoint TestColPoint;
+    CEntity *pTestEntity;
+    CEntity *pLastVehicleInConvoy = pLeader;
+    Int16 Num;
+    bool bManagedToCreateConvoy = false;
+
+    int32 rand = CGeneral::GetRandomNumberInRange(0, 100);
+
+    // Two or three cars follow the leader
+    numVehiclesInConvoy = rand <= 50 ? 2 : 3;
+
+    // Space the cars out by the leader's size
+    float radiusOfLeader = CModelInfo::GetColModel(pLeader->GetModelIndex()).GetBoundRadius();
+    pLeader->ForcedRandomSeed = pLeader->RandomSeed;
+
+    for (veh = 0; veh < numVehiclesInConvoy; veh++)
+    {
+        pNewConvoyMember = GetNewVehicleDependingOnCarModel(pLeader->GetModelIndex(), RANDOM_VEHICLE);
+
+        if (pNewConvoyMember)
+        {
+            newPos = pLeader->GetPosition() -
+                     pLeader->m_pMat->GetForward() * (float)(veh + 1) * (radiusOfLeader * 2.0f + 2.5f);
+
+            // Find the height of the road at this point
+            ClosestZ = 1.0e9f;
+            if (CWorld::ProcessVerticalLine(newPos, 1000.0f, TestColPoint, pTestEntity, true, false, false, false, true,
+                                            false, NULL))
+            {
+                ClosestZ = TestColPoint.GetPosition().z;
+            }
+            if (CWorld::ProcessVerticalLine(newPos, -1000.0f, TestColPoint, pTestEntity, true, false, false, false,
+                                            true, false, NULL) == true)
+            {
+                if (ABS(TestColPoint.GetPosition().z - newPos.z) < ABS(ClosestZ - newPos.z))
+                    ClosestZ = TestColPoint.GetPosition().z;
+            }
+
+            // original bug: ClosestZ is never above its 1.0e9f start (GenerateOneRandomCar tests `== 1.0e9f`), so a car
+            // with no ground under it isn't deleted but put 1.0e9f up
+            if (ClosestZ > 1.0e9f)
+            {
+                delete pNewConvoyMember;
+            }
+            else
+            {
+                newPos.z = ClosestZ + pNewConvoyMember->GetHeightAboveRoad();
+
+                CWorld::FindObjectsKindaColliding(newPos, radiusOfLeader, true, &Num, 2, NULL, false, true, true, false,
+                                                  false);
+
+                if (Num)
+                {
+                    delete pNewConvoyMember;
+                }
+                else
+                {
+                    if (!bManagedToCreateConvoy)
+                    {
+                        pLeader->SetStatus(STATUS_PHYSICS);
+                        pLeader->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+
+                        // Get the leader going
+                        pLeader->SetMoveSpeed(pLeader->GetForward() * pLeader->AutoPilot.CruiseSpeed * 0.02f);
+                    }
+
+                    pNewConvoyMember->GetMatrix() = pLeader->GetMatrix();
+                    pNewConvoyMember->SetPosition(newPos);
+                    pNewConvoyMember->SetMoveSpeed(pLeader->m_vecMoveSpeed);
+                    pNewConvoyMember->SetStatus(pLeader->GetStatus());
+                    pNewConvoyMember->m_nVehicleFlags.bPartOfConvoy = true;
+
+                    CWorld::Add(pNewConvoyMember);
+
+                    if (pNewConvoyMember->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                        ((CBike *)pNewConvoyMember)->PlaceOnRoadProperly();
+                    else if (pNewConvoyMember->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                        ((CAutomobile *)pNewConvoyMember)->PlaceOnRoadProperly();
+
+                    SetUpDriverAndPassengersForVehicle(pNewConvoyMember, CarRating, 0, true, false, 99);
+
+                    pNewConvoyMember->pDriver->GetPedIntelligence()->AddTaskDefault(
+                        new CTaskComplexCarDriveWander(pNewConvoyMember, CAutoPilot::DRIVINGMODE_STOPFORCARS, 10.0f),
+                        false);
+
+                    // Follow the car in front
+                    pNewConvoyMember->AutoPilot.CruiseSpeed = pLeader->AutoPilot.CruiseSpeed;
+
+                    // Slightly slower than the leader so the cars don't bunch up
+                    pNewConvoyMember->AutoPilot.ActualSpeed = pLeader->AutoPilot.ActualSpeed - veh;
+                    pNewConvoyMember->AutoPilot.ActualSpeed = MAX(pNewConvoyMember->AutoPilot.ActualSpeed, 0.0f);
+
+                    pNewConvoyMember->AutoPilot.DrivingMode = pLeader->AutoPilot.DrivingMode;
+
+                    pNewConvoyMember->AutoPilot.Mission = pLeader->AutoPilot.Mission;
+                    pNewConvoyMember->RandomSeed = pLeader->RandomSeed;
+                    pNewConvoyMember->ForcedRandomSeed = pLeader->ForcedRandomSeed;
+                    pNewConvoyMember->AutoPilot.pTargetEntity = pLastVehicleInConvoy;
+                    pLastVehicleInConvoy->RegisterReference(&pNewConvoyMember->AutoPilot.pTargetEntity);
+
+                    pLastVehicleInConvoy = pNewConvoyMember;
+                    bManagedToCreateConvoy = true;
+                }
+            }
+        }
+    }
+
+    return bManagedToCreateConvoy;
 }
