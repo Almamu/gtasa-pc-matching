@@ -1778,8 +1778,6 @@ void CStreaming::DeleteFarAwayRwObjects(const CVector &posn)
 {
 }
 
-#ifdef NONMATCHING
-// after the second floor the original has add esp, 8 before fstp st(0), and this the other way round
 void CStreaming::DeleteAllRwObjects()
 {
     CVector cameraPosn;
@@ -1787,8 +1785,8 @@ void CStreaming::DeleteAllRwObjects()
     int32 i;
 
     cameraPosn = TheCamera.GetPosition();
-    posnSectorX = CMaths::Floor(cameraPosn.x / 50.0f + 60.0f);
-    posnSectorY = CMaths::Floor(cameraPosn.y / 50.0f + 60.0f);
+    posnSectorX = floor(cameraPosn.x / 50.0f + 60.0f);
+    posnSectorY = floor(cameraPosn.y / 50.0f + 60.0f);
 
     for (i = 0; i < 120; i++)
     {
@@ -1800,7 +1798,6 @@ void CStreaming::DeleteAllRwObjects()
         }
     }
 }
-#endif
 
 void CStreaming::DeleteRwObjectsAfterDeath(const CVector &posn)
 {
