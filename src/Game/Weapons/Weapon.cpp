@@ -53,6 +53,11 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 class CProjectileInfo
 {
 public:
@@ -1747,6 +1752,81 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 
             pShotTarget->z = pShotOrigin->z + (TargetZ - pShotOrigin->z) * (ShotDist / TargetDist);
         }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Differs only in scheduling: the original stores ShotGoingUpPerMeter after the loop's first test and i's
+// initialisation, and cl 13 stores it before them. The rest matches with vecShot kept for the second Magnitude (the
+// original recomputes it from the stack after FindObjectsInRange, so it isn't Android's ShotLength) and BestDist set
+// after the call. Tried: ShotGoingUpPerMeter declared at its assignment or in other places in the list, BestDist
+// before or after it, ShotLength for the second Magnitude, a /= split, i declared in the for, ++i, nNum > i, i set
+// before the division.
+void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
+{
+    CEntity *ppResults[16];
+    int16 nNum, i, BestOne;
+    float Dist;
+    float ShotDist, TargetDist, TargetZ;
+    float HorizontalDist, VerticalDist;
+    float ShotGoingUpPerMeter;
+    CVector FlatOrigin, FlatTarget, FlatPoint;
+
+    FlatOrigin = *pShotOrigin;
+    FlatOrigin.z = 0.0f;
+    FlatTarget = *pShotTarget;
+    FlatTarget.z = 0.0f;
+
+    CVector vecShot = *pShotTarget - *pShotOrigin;
+
+    CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,
+                               false, true, false, false, false);
+
+    float BestDist = 10000.0f;
+    ShotGoingUpPerMeter = (pShotTarget->z - pShotOrigin->z) / vecShot.Magnitude();
+
+    for (i = 0; i < nNum; i++)
+    {
+        if (pTankEntity != ppResults[i] && pDriverEntity != ppResults[i] &&
+            ppResults[i]->GetStatus() != STATUS_TRAIN_MOVING && ppResults[i]->GetStatus() != STATUS_TRAIN_NOT_MOVING &&
+            !(ppResults[i]->GetIsTypeVehicle() && ((CVehicle *)ppResults[i])->m_nPhysicalFlags.bRenderScorched))
+        {
+            HorizontalDist = CMaths::Sqrt((pTankEntity->GetMatrix().tx - ppResults[i]->GetMatrix().tx) *
+                                              (pTankEntity->GetMatrix().tx - ppResults[i]->GetMatrix().tx) +
+                                          (pTankEntity->GetMatrix().ty - ppResults[i]->GetMatrix().ty) *
+                                              (pTankEntity->GetMatrix().ty - ppResults[i]->GetMatrix().ty));
+            VerticalDist = ABS(pTankEntity->GetMatrix().tz -
+                               (ppResults[i]->GetMatrix().tz + ShotGoingUpPerMeter * HorizontalDist));
+
+            if (VerticalDist * 3.0f < HorizontalDist)
+            {
+                FlatPoint = ppResults[i]->GetPosition();
+                FlatPoint.z = 0.0f;
+                if (CCollision::DistToLine(&FlatOrigin, &FlatTarget, &FlatPoint) <
+                    ppResults[i]->GetBoundRadius() * 3.0f)
+                {
+                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
+                    if (Dist < BestDist)
+                    {
+                        BestDist = Dist;
+                        BestOne = i;
+                    }
+                }
+            }
+        }
+    }
+
+    if (BestDist < 9000.0f)
+    {
+        ShotDist = CMaths::Sqrt((pShotTarget->x - pShotOrigin->x) * (pShotTarget->x - pShotOrigin->x) +
+                                (pShotTarget->y - pShotOrigin->y) * (pShotTarget->y - pShotOrigin->y));
+        TargetDist = CMaths::Sqrt((ppResults[BestOne]->GetPosition().x - pShotOrigin->x) *
+                                      (ppResults[BestOne]->GetPosition().x - pShotOrigin->x) +
+                                  (ppResults[BestOne]->GetPosition().y - pShotOrigin->y) *
+                                      (ppResults[BestOne]->GetPosition().y - pShotOrigin->y));
+        TargetZ = ppResults[BestOne]->GetPosition().z + 0.3f;
+        pShotTarget->z = pShotOrigin->z + (TargetZ - pShotOrigin->z) * (ShotDist / TargetDist);
     }
 }
 #endif
