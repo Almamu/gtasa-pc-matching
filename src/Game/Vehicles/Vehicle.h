@@ -364,6 +364,8 @@ public:
     void DoFixedMachineGuns();
     void FireFixedMachineGuns();
     CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    int32 GetSpareHasslePosId();
+    void SetHasslePosId(int32 posId, bool used);
     void SetMatrixForOrientation(float Orientation)
     {
         CMatrix &mat = *m_pMat;

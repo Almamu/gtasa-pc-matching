@@ -404,6 +404,7 @@ public:
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    bool8 IsPlayingHandSignal();
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
