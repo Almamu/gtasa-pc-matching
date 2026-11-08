@@ -6,6 +6,8 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/Wanted.h"
+#include "../Core/Clock.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Camera.h"
@@ -1095,6 +1097,176 @@ void CHud::DrawWanted()
         CFont::SetEdge(0);
     }
 }
+
+#ifdef NONMATCHING
+// 4 bytes off: the ammo's x is the weapon icon's x plus half its width, and the original computes the sum in it as
+// RsGlobal.screenWidth * 0.17343046f first, then HUD_X(32.0f), where cl puts HUD_X(32.0f) first (as it does, and the
+// original too, for the icon). Writing the sum either way round, either factor first, as a chain of subtractions or
+// with the macro spelled out didn't change cl's order. Everything else matches
+void CHud::DrawPlayerInfo()
+{
+    CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    float alpha;
+
+    char TempString[200];
+    char GxtTempString[200];
+
+    if (m_ClockState == 1)
+    {
+        CFont::SetBackground(false, false);
+        CFont::SetScale(HUD_X(0.55f), HUD_Y(1.1f));
+        CFont::SetProportional(false);
+        CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+        CFont::SetOrientation(FO_RIGHT);
+        CFont::SetRightJustifyWrap(0.0f);
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+        sprintf(TempString, "%02d:%02d", CClock::GetGameClockHours(), CClock::GetGameClockMinutes());
+        AsciiToGxtChar(TempString, GxtTempString);
+
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), HUD_Y(22.0f), GxtTempString);
+        CFont::SetEdge(0);
+    }
+
+    // health, armour and breath, shown for a while after the player is hurt
+    if (CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost != m_LastTimeEnergyLost)
+    {
+        DrawFadeState(DS_ENERGY_LOST, true);
+        m_LastTimeEnergyLost = CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost;
+    }
+    else
+    {
+        DrawFadeState(DS_ENERGY_LOST, false);
+    }
+
+    if (m_EnergyLostState != ZONE_OFF)
+    {
+        PrintHealthForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_X(141.0f),
+                             GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(77.0f), 10));
+        if (CWorld::Players[1].pPed)
+            PrintHealthForPlayer(
+                1, RsGlobal.screenWidth - HUD_X(141.0f),
+                GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(194.0f), 12), 12));
+
+        PrintArmourForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_X(94.0f),
+                             GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(48.0f), 3));
+        if (CWorld::Players[1].pPed)
+            PrintArmourForPlayer(
+                1, RsGlobal.screenWidth - HUD_X(94.0f),
+                GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(164.0f), 12), 12));
+
+        // breath while swimming, in a sinking vehicle, or for half a second after it was last used
+        bool8 bDrawBreath = false;
+        bool8 bDrawBreath2 = false;
+
+        if (pPlayerPed->GetPedIntelligence()->GetTaskSwim() ||
+            (pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle &&
+             pPlayerPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&
+             pPlayerPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning) ||
+            (pPlayerPed->GetPlayerData()->m_fBreath <
+                 CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) &&
+             m_LastBreathTime + 500 > CTimer::GetTimeInMilliseconds()))
+        {
+            bDrawBreath = true;
+            m_LastBreathTime = CTimer::GetTimeInMilliseconds();
+        }
+
+        if (CWorld::Players[1].pPed)
+        {
+            if (CWorld::Players[1].pPed->GetPedIntelligence()->GetTaskSwim() ||
+                (CWorld::Players[1].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_pMyVehicle &&
+                 CWorld::Players[1].pPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&
+                 CWorld::Players[1].pPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning) ||
+                CWorld::Players[1].pPed->GetPlayerData()->m_fBreath <
+                    CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER))
+            {
+                bDrawBreath2 = true;
+                m_LastBreathTime = CTimer::GetTimeInMilliseconds();
+            }
+        }
+
+        if (bDrawBreath)
+            PrintBreathForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_X(94.0f),
+                                 GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(62.0f), 6));
+        if (bDrawBreath2 && CWorld::Players[1].pPed)
+            PrintBreathForPlayer(
+                1, RsGlobal.screenWidth - HUD_X(94.0f),
+                GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(179.0f), 12), 12));
+    }
+
+    // the money, shown for a while after it changes
+    if (m_LastDisplayScore != CWorld::Players[CWorld::PlayerInFocus].DisplayScore)
+    {
+        alpha = DrawFadeState(DS_DISPLAY_SCORE, true);
+        m_LastDisplayScore = CWorld::Players[CWorld::PlayerInFocus].DisplayScore;
+    }
+    else
+    {
+        alpha = DrawFadeState(DS_DISPLAY_SCORE, false);
+    }
+
+    if (m_DisplayScoreState != ZONE_OFF)
+    {
+        if (CWorld::Players[CWorld::PlayerInFocus].DisplayScore >= 0)
+        {
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, alpha));
+            sprintf(TempString, "$%08d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
+        }
+        else
+        {
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_RED, alpha));
+            sprintf(TempString, "-$%07d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
+        }
+
+        AsciiToGxtChar(TempString, GxtTempString);
+
+        CFont::SetProportional(false);
+        CFont::SetBackground(false, false);
+        CFont::SetScale(HUD_X(0.55f), HUD_Y(1.1f));
+        CFont::SetOrientation(FO_RIGHT);
+        CFont::SetRightJustifyWrap(0.0f);
+        CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+        CFont::SetDropShadowPosition(0);
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
+        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f),
+                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(89.0f), 12), GxtTempString);
+        CFont::SetEdge(0);
+    }
+
+    // the weapon and its ammo, shown for a while after it changes
+    if (m_LastWeapon != pPlayerPed->GetWeapon()->m_eWeaponType)
+    {
+        alpha = DrawFadeState(DS_WEAPON, true);
+        m_LastWeapon = pPlayerPed->GetWeapon()->m_eWeaponType;
+    }
+    else
+    {
+        alpha = DrawFadeState(DS_WEAPON, false);
+    }
+
+    if (m_WeaponState != ZONE_OFF)
+    {
+        DrawWeaponIcon(pPlayerPed, RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f),
+                       HUD_Y(20.0f), alpha);
+        if (CWorld::Players[1].pPed)
+            DrawWeaponIcon(CWorld::Players[1].pPed, RsGlobal.screenWidth - (HUD_X(32.0f) + 111.0f),
+                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f), 12), alpha);
+
+        DrawWeaponAmmo(pPlayerPed,
+                       RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f) +
+                           HUD_X(47.0f) * 0.5f,
+                       HUD_Y(20.0f) + HUD_Y(43.0f), alpha);
+        if (CWorld::Players[1].pPed)
+            DrawWeaponAmmo(CWorld::Players[1].pPed,
+                           RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f) +
+                               HUD_X(47.0f) * 0.5f,
+                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f) + HUD_Y(43.0f), 12), alpha);
+    }
+}
+#endif
 
 void CHud::DrawVehicleName()
 {
