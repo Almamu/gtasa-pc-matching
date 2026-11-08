@@ -493,4 +493,25 @@ public:
     }
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
     Bool8 CanDoorsBeDamaged() const;
+    static void *operator new(size_t nSize, int32 index);
+    static void operator delete(void *pVoid, int32 index);
+    void SetCollisionLighting(uint8 light);
+    void UpdateLightingFromStoredPolys();
+    void CalculateLightingFromCollision();
+    bool IsPassenger(int iModelIndex) const;
+    bool IsDriver(int iModelIndex) const;
+    bool CanPedLeanOut(CPed *pPed) const;
+    float GetPlaneGunsAutoAimAngle();
+    void SetFiringRateMultiplier(float val);
+    float GetFiringRateMultiplier();
+    UInt32 FindTyreNearestPoint(float PointX, float PointY);
+    bool IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius);
+    void AddDamagedVehicleParticles();
+    void MakeDirty(CColPoint &WheelColPoint);
+    bool8 GetVehicleLightsStatus();
+    void DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight);
+    void DoHeadLightReflectionTwin(CMatrix &matVehicle);
+    void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
+    void ProcessSirenAndHorn(bool bHornAvailable);
+    void FillVehicleWithPeds(bool bBigPeds);
 };
