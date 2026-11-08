@@ -59,6 +59,7 @@
 #include "../FrontEnd/Radar.h"
 #include "../Core/ropes.h"
 #include "../Objects/Object.h"
+#include "../Renderer/Coronas.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -2912,4 +2913,134 @@ void CVehicle::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingS
     {
         bForceBuildingCol = true;
     }
+}
+
+bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff,
+                                  uint32 nLightFlags, bool8 lightsOn)
+{
+    bool8 isLightOn = false;
+    if (GetModelIndex() == 439 || GetModelIndex() == 475)
+    {
+        CAutomobile *pAuto = (CAutomobile *)this;
+        if (pAuto->Damage.GetPanelStatus(REAR_BUMPER) != DT_PANEL_INTACT)
+            return false;
+    }
+
+    CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))
+                              ->GetPosnOnVehicle((VehiclePartPosn)(VEHICLE_TAILLIGHTS_POSN + lightId * 2));
+    if (lightId == 1 && lightPosLcl.x == 0.0f && lightPosLcl.y == 0.0f && lightPosLcl.z == 0.0f)
+        return false;
+
+    CVector lightPos = lightPosLcl;
+    if (!isRight)
+        lightPos.x -= lightPos.x * 2.0f;
+
+    CVector lightToCam = TheCamera.GetPosition() - matVehicle * lightPos;
+    float lightToCamDist = lightToCam.NormaliseAndMag();
+    float dotProd = DotProduct(lightToCam, -matVehicle.GetForward());
+    uintptr_t lightFxId = (uintptr_t)this + lightId * 2 + isRight + 8;
+    if (!forcedOff && dotProd > 0.0f &&
+        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle(-1, false)))
+    {
+        float lightIntensity = dotProd * 0.5f + 0.2f;
+        static float lightSizeMult = 0.2f;
+        float lightSize = (1.0f - lightToCamDist / 150.0f) * lightSizeMult * dotProd;
+        if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != 449)
+        {
+            lightIntensity = MIN(1.0f, lightIntensity * 3.0f);
+            lightSize *= 4.0f;
+        }
+        int32 colR = 0;
+        dotProd = CMaths::Sqrt(dotProd);
+        if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
+        {
+            colR = 128 * lightIntensity;
+            isLightOn = true;
+        }
+        else if (lightsOn)
+        {
+            colR = 96 * lightIntensity;
+            isLightOn = true;
+        }
+        CCoronas::RegisterCorona(lightFxId, this, colR, 0, 0, 128, lightPos, lightSize,
+                                 150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
+                                 15.0f, false, false);
+    }
+    return isLightOn && !forcedOff;
+}
+
+bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff)
+{
+    CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))
+                              ->GetPosnOnVehicle((VehiclePartPosn)(VEHICLE_HEADLIGHTS_POSN + lightId * 2));
+    if (lightId == 1 && lightPosLcl.x == 0.0f && lightPosLcl.y == 0.0f && lightPosLcl.z == 0.0f)
+        return false;
+
+    CVector lightPos = lightPosLcl + GetForward() * 0.05f;
+    if (!isRight)
+        lightPos.x -= lightPosLcl.x * 2.0f;
+
+    CVector lightToCam = TheCamera.GetPosition() - matVehicle * lightPos;
+    float lightToCamDist = lightToCam.NormaliseAndMag();
+
+    float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
+
+    uintptr_t lightFxId1 = (uintptr_t)this + lightId * 2 + isRight + 4;
+    uintptr_t lightFxId2 = (uintptr_t)this + lightId * 2 + isRight;
+
+    if (!forcedOff && dotProd > 0.0f &&
+        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle(-1, false)))
+    {
+        int32 colR, colG, colB;
+        dotProd = CMaths::Sqrt(dotProd);
+
+        float dotProdTest = 0.9f;
+        if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != 449)
+            dotProdTest = 0.85f;
+
+        if (dotProd > dotProdTest && lightToCamDist < 40.0f)
+        {
+            if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
+            {
+                colR = colG = 150;
+                colB = 195;
+            }
+            else
+            {
+                colR = colG = 160;
+                colB = 140;
+            }
+            float lightSize = 0.075f;
+            if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != 449)
+                lightSize = 0.3f;
+            CCoronas::RegisterCorona(lightFxId1, this, colR, colG, colB, 255, lightPos, lightSize,
+                                     150.0f * TheCamera.LODDistMultiplier, 4, 0, 0, 0, 0, dotProd, false, 0.3f, false,
+                                     15.0f, false, false);
+        }
+
+        float lightIntensity = dotProd * 0.5f + 0.3f;
+        static float lightSizeMult = 0.4f;
+        float lightSize = (1.0f - lightToCamDist / 150.0f) * lightSizeMult * dotProd;
+        if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != 449)
+        {
+            lightIntensity = MIN(1.0f, lightIntensity * 2.0f);
+            lightSize *= 4.0f;
+        }
+        if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
+        {
+            colR = lightIntensity * 190.0f;
+            colG = lightIntensity * 190.0f;
+            colB = lightIntensity * 255.0f;
+        }
+        else
+        {
+            colR = lightIntensity * 210.0f;
+            colG = lightIntensity * 210.0f;
+            colB = lightIntensity * 195.0f;
+        }
+        CCoronas::RegisterCorona(lightFxId2, this, colR, colG, colB, 128, lightPos, lightSize,
+                                 150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
+                                 15.0f, false, false);
+    }
+    return !forcedOff;
 }

@@ -579,6 +579,9 @@ public:
     bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo *pModelInfo);
     void CustomCarPlate_TextureDestroy();
     static bool s_bPlaneGunsEjectShellCasings;
+    bool8 DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags,
+                            bool8 lightsOn);
+    bool8 DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff);
     void ApplyBoatWaterResistance(struct tBoatHandlingData *pBoatHandling, float fVolumeUnderWater);
     bool32 AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                 bool8 bWheelInWater);
