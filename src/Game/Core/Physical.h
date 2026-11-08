@@ -137,6 +137,7 @@ public:
     // inline here (declared only in Android's header): the original reads the bit through a bool, shr then test
     bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
     float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
+    uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
