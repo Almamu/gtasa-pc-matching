@@ -28,6 +28,7 @@
 #include "../Maths/Maths.h"
 #include "../Peds/PedGroup.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
 
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
@@ -547,6 +548,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 }
 #endif
 
+// .data: PC's blend delta for standing up, where Android has 4.0f
+static float unk_8d2ff0 = 4.0f;
+
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleDuck *pDuckTask = (CTaskSimpleDuck *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryDuck();
@@ -569,8 +573,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
     if (pPad->DuckJustDown() || pPad->GetSprint() || pPad->JumpJustDown() || pPad->ExitVehicleJustDown() ||
         !CTaskSimpleDuck::CanPedDuck(pPlayerPed))
     {
-        // PC's blend delta is a writable static where Android has 4.0f
-        static float fBlendDelta = 4.0f;
         CAnimBlendAssociation *pAnim;
         pPlayerPed->GetPedIntelligence()->ClearTaskDuckSecondary();
         float TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED = 1.5f;
@@ -580,7 +582,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             if (moveBlendRatio > 0.5f)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
-                                                     ANIM_STD_WEAPON_FWD, fBlendDelta);
+                                                     ANIM_STD_WEAPON_FWD, unk_8d2ff0);
                 pAnim->SetFlag(ASSOC_RUNNING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
                 CVector2D vecTempGunMove(1.0f, 0.0f);
@@ -592,7 +594,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             if (pPad->GetSprint() && moveBlendRatio > 0.5f)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
-                                                     ANIM_STD_RUN, fBlendDelta);
+                                                     ANIM_STD_RUN, unk_8d2ff0);
                 pAnim->SetFlag(ASSOC_RUNNING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_RUN;
@@ -601,7 +603,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             else if (moveBlendRatio > 0.5f)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
-                                                     ANIM_STD_WALK, fBlendDelta);
+                                                     ANIM_STD_WALK, unk_8d2ff0);
                 pAnim->SetFlag(ASSOC_RUNNING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_WALK;
@@ -832,6 +834,144 @@ void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
     m_fPitchTorso = 0.0f;
     if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
         pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
+}
+
+// .rdata, the swim heights and resistance tweaks (Android's TweakFloats)
+static const float SWIM_IDLE_HEIGHT_BELOW_WATER = 0.55f;
+static const float SWIM_BREAST_HEIGHT_BELOW_WATER = 0.4f;
+static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
+// Android's is 0.0075f
+static const float SWIM_UWATER_FLOAT_UP = 0.01f;
+// not in Android: the base of PC's water resistance
+static const float unk_8708d0 = 0.9f;
+static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;
+static const float SWIM_BUOYANCY_BOB_RATE = 0.02f;
+static const float SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE = 0.3f;
+static const float SWIM_SURFACE_ROT_MULT = 0.002f;
+static const float SWIM_SURFACE_ROT_CAP = 0.05f;
+static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
+
+void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
+{
+    CVector vecNewSpeed(0.0f, 0.0f, 0.0f);
+    float fHeightBelowWater = -1.0f;
+    CAnimBlendAssociation *pAnim;
+
+    // PC doesn't divide the extracted velocity by the time step
+    switch (m_nSwimState)
+    {
+    case SWIM_IDLE:
+    case SWIM_BREAST:
+    case SWIM_CRAWL:
+    {
+        CAnimBlendAssociation *pBreast = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_BREAST);
+        CAnimBlendAssociation *pCrawl = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
+        float fIdleBlend = 1.0f;
+        fHeightBelowWater = 0.0f;
+        if (pBreast)
+        {
+            fHeightBelowWater = SWIM_BREAST_HEIGHT_BELOW_WATER * pBreast->GetBlendAmount();
+            fIdleBlend -= pBreast->GetBlendAmount();
+        }
+        if (pCrawl)
+        {
+            fHeightBelowWater += SWIM_CRAWL_HEIGHT_BELOW_WATER * pCrawl->GetBlendAmount();
+            fIdleBlend -= pCrawl->GetBlendAmount();
+        }
+        fHeightBelowWater += CMaths::Max(0.0f, fIdleBlend) * SWIM_IDLE_HEIGHT_BELOW_WATER;
+        vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
+        vecNewSpeed += pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
+        break;
+    }
+    case SWIM_JUMP:
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
+        if (pAnim == NULL)
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_JUMP);
+        if (pAnim && pAnim->GetCurrentTime() < pAnim->GetTotalTime() &&
+            (pAnim->GetBlendAmount() >= 1.0f || pAnim->GetBlendDelta() > 0.0f))
+            pPed->ApplyMoveForce(0.0f, 0.0f,
+                                 CTimer::GetTimeStep() * pPed->m_fMass * SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE * 0.008f);
+        return;
+    case SWIM_DIVE:
+        vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
+        vecNewSpeed += pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_DIVE);
+        if (pAnim)
+            vecNewSpeed.z = pAnim->GetCurrentTime() / pAnim->GetTotalTime() * -0.1f;
+        break;
+    case SWIM_UNDERWATER:
+        vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
+        vecNewSpeed += CMaths::Cos(m_fDiveAngle) * pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
+        vecNewSpeed.z += pPed->m_extractedVelocity.y * CMaths::Sin(m_fDiveAngle);
+        vecNewSpeed.z += SWIM_UWATER_FLOAT_UP;
+        break;
+    }
+
+    // PC's water resistance, where Android sets the speed
+    float fResistance = CMaths::Pow(unk_8708d0, CTimer::GetTimeStep());
+    pPed->m_vecMoveSpeed = fResistance * pPed->m_vecMoveSpeed + (1.0f - fResistance) * vecNewSpeed;
+    CVector vecNewPos = pPed->GetPosition() + pPed->m_vecMoveSpeed * CTimer::GetTimeStep();
+    float fWaterZPos = 0.0f;
+    if (CWaterLevel::GetWaterLevel(vecNewPos.x, vecNewPos.y, pPed->GetPosition().z, &fWaterZPos, true, NULL))
+    {
+        if (m_nSwimState == SWIM_UNDERWATER && !(m_fDiveSurfaceSpeed < 0.0f))
+        {
+            if (fWaterZPos < pPed->GetPosition().z + SWIM_SURFACE_UWATER_HEIGHT && m_fDiveAngle > PI / 4.0f)
+            {
+                m_nSwimState = SWIM_IDLE;
+                m_fDiveSurfaceSpeed = 0.0f;
+            }
+            else if (m_fDiveAngle < 0.0f)
+            {
+                float fFootPos = -CMaths::Sin(m_fDiveAngle) + pPed->GetPosition().z;
+                if (fWaterZPos < fFootPos + SWIM_SURFACE_UWATER_HEIGHT)
+                {
+                    m_fDiveSurfaceSpeed += CTimer::GetTimeStep() * SWIM_SURFACE_ROT_MULT;
+                    if (m_fDiveSurfaceSpeed > SWIM_SURFACE_ROT_CAP)
+                        m_fDiveSurfaceSpeed = SWIM_SURFACE_ROT_CAP;
+                }
+                else if (m_fDiveSurfaceSpeed > 0.001f)
+                    m_fDiveSurfaceSpeed *= 0.95f;
+                else
+                    m_fDiveSurfaceSpeed = 0.0f;
+                m_fDiveAngle += CTimer::GetTimeStep() * m_fDiveSurfaceSpeed;
+            }
+            else if (fWaterZPos < pPed->GetPosition().z + SWIM_SURFACE_UWATER_HEIGHT)
+            {
+                // PC's half of the cap, where Android has 0.025f
+                float fHalfCap = SWIM_SURFACE_ROT_CAP * 0.5f;
+                if (m_fDiveSurfaceSpeed > fHalfCap)
+                    m_fDiveSurfaceSpeed *= 0.95f;
+                if (m_fDiveSurfaceSpeed < fHalfCap)
+                    m_fDiveSurfaceSpeed =
+                        CMaths::Min(fHalfCap, m_fDiveSurfaceSpeed + CTimer::GetTimeStep() * SWIM_SURFACE_ROT_MULT);
+                m_fDiveAngle += CTimer::GetTimeStep() * m_fDiveSurfaceSpeed;
+                fHeightBelowWater = (SWIM_IDLE_HEIGHT_BELOW_WATER - SWIM_CRAWL_HEIGHT_BELOW_WATER) * (m_fDiveAngle / (PI / 4.0f)) * 0.75f + SWIM_CRAWL_HEIGHT_BELOW_WATER;
+            }
+            else if (m_fDiveSurfaceSpeed > 0.001f)
+                m_fDiveSurfaceSpeed *= 0.95f;
+            else
+                m_fDiveSurfaceSpeed = 0.0f;
+        }
+
+        if (fHeightBelowWater > 0.0f)
+        {
+            fWaterZPos -= fHeightBelowWater + pPed->GetPosition().z;
+            float fReqZSpeed = fWaterZPos / CTimer::GetTimeStep();
+            fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_SPEED_LIMIT * CTimer::GetTimeStep(),
+                                     CMaths::Min(SWIM_BUOYANCY_BOB_SPEED_LIMIT * CTimer::GetTimeStep(), fReqZSpeed));
+            fReqZSpeed -= pPed->m_vecMoveSpeed.z;
+            fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_RATE * CTimer::GetTimeStep(),
+                                     CMaths::Min(SWIM_BUOYANCY_BOB_RATE * CTimer::GetTimeStep(), fReqZSpeed));
+            pPed->m_vecMoveSpeed.z += fReqZSpeed;
+        }
+    }
+
+    if (pPed->GetPosition().z < -69.0f)
+    {
+        pPed->GetPosition().z = -69.0f;
+        pPed->m_vecMoveSpeed.z = CMaths::Max(0.0f, pPed->m_vecMoveSpeed.z);
+    }
 }
 
 #ifdef NONMATCHING
