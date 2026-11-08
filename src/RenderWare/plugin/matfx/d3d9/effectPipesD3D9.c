@@ -12,6 +12,12 @@
 /* The D3D9 driver's render state cache (d3d9rendst.c) */
 void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 RwBool _rwD3D9RenderStateIsVertexAlphaEnable(void);
+void _rwD3D9RenderStateSrcBlend(RwBlendFunction srcBlend);
+void _rwD3D9RenderStateDestBlend(RwBlendFunction dstBlend);
+
+/* The D3D9 driver's rasters and textures (d3d9raster.c, d3d9texdic.c) */
+RwBool _rwD3D9RasterIsCubeRaster(const RwRaster *raster);
+RwBool _rwD3D9TextureHasAlpha(const RwTexture *texture);
 
 /* The pixel shaders' byte code */
 const DWORD dwBumpMapPixelShader[] = {
@@ -197,6 +203,88 @@ void _rpMatFXD3D9AtomicMatFXRenderBlack(RxD3D9ResEntryHeader *resEntryHeader, Rx
 
 void _rpMatFXD3D9AtomicMatFXDefaultRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                           RwUInt32 flags, RwTexture *baseTexture);
+
+#ifdef NONMATCHING
+/* Sets a texture stage to an environment map: a cube map from the camera's reflection vectors, or a sphere map from
+   the camera-space normals, turned by the map's frame if it has one. Not recorded: its only users, the env map render
+   functions, are still in asm, and a static nothing calls isn't compiled. Made external to compare it, it differs in
+   its prologue: the original pushes ebx with esi and edi on entry, where cl pushes it only on the sphere map path,
+   which moves the cube map path's slots by 4 */
+static RwBool ApplyEnvMapTextureMatrix(RwTexture *texture, RwUInt32 stage, RwFrame *frame)
+{
+    static const RwMatrix texMat = {{0.5f, 0.0f, 0.0f}, 0, {0.0f, -0.5f, 0.0f}, 0,
+                                    {0.0f, 0.0f, 1.0f}, 0, {0.5f, 0.5f, 0.0f}, 0};
+
+    RwD3D9SetTexture(texture, stage);
+
+    if (_rwD3D9RasterIsCubeRaster(RwTextureGetRaster(texture)))
+    {
+        const RwMatrix *camMtx;
+        D3DMATRIX invMtx;
+
+        RwD3D9SetTextureStageState(stage, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT3);
+        RwD3D9SetTextureStageState(stage, D3DTSS_TEXCOORDINDEX, D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR);
+
+        camMtx = RwFrameGetLTM(RwCameraGetFrame((RwCamera *)RWSRCGLOBAL(curCamera)));
+
+        invMtx._11 = -camMtx->right.x;
+        invMtx._12 = -camMtx->right.y;
+        invMtx._13 = -camMtx->right.z;
+        invMtx._21 = camMtx->up.x;
+        invMtx._22 = camMtx->up.y;
+        invMtx._23 = camMtx->up.z;
+        invMtx._31 = camMtx->at.x;
+        invMtx._32 = camMtx->at.y;
+        invMtx._33 = camMtx->at.z;
+        invMtx._41 = 0.0f;
+        invMtx._42 = 0.0f;
+        invMtx._43 = 0.0f;
+        invMtx._14 = 0.0f;
+        invMtx._24 = 0.0f;
+        invMtx._34 = 0.0f;
+        invMtx._44 = 1.0f;
+
+        RwD3D9SetTransform(D3DTS_TEXTURE0 + stage, &invMtx);
+    }
+    else
+    {
+        RwD3D9SetTextureStageState(stage, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
+        RwD3D9SetTextureStageState(stage, D3DTSS_TEXCOORDINDEX, D3DTSS_TCI_CAMERASPACENORMAL);
+
+        if (frame != NULL)
+        {
+            const RwMatrix *camMtx = RwFrameGetLTM(RwCameraGetFrame((RwCamera *)RWSRCGLOBAL(curCamera)));
+            const RwMatrix *envMtx = RwFrameGetLTM(frame);
+            RwMatrix invMtx;
+            RwMatrix tmpMtx;
+            RwMatrix result;
+
+            RwMatrixInvert(&invMtx, envMtx);
+            RwMatrixMultiply(&tmpMtx, &invMtx, camMtx);
+
+            tmpMtx.right.x = -tmpMtx.right.x;
+            tmpMtx.right.y = -tmpMtx.right.y;
+            tmpMtx.right.z = -tmpMtx.right.z;
+
+            tmpMtx.flags = 0;
+
+            tmpMtx.pos.x = 0.0f;
+            tmpMtx.pos.y = 0.0f;
+            tmpMtx.pos.z = 0.0f;
+
+            RwMatrixMultiply(&result, &tmpMtx, &texMat);
+
+            RwD3D9SetTransform(D3DTS_TEXTURE0 + stage, &result);
+        }
+        else
+        {
+            RwD3D9SetTransform(D3DTS_TEXTURE0 + stage, &texMat);
+        }
+    }
+
+    return TRUE;
+}
+#endif
 
 /* Still in asm */
 void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
