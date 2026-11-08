@@ -5,6 +5,7 @@
 #include "../Maths/matrix.h"
 #include "../Renderer/skidmarks.h"
 #include "Vehicle.h"
+
 #include "handlingMgr.h"
 
 class CColModel;
@@ -126,8 +127,13 @@ public:
     void DebugCode();
     void PlayHornIfNecessary();
     void CalculateLeanMatrix();
+    static bool DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPieceType, CEntity *pDamageEntity,
+                                    CVector &vecDamagePos, CVector &vecDamageNormal);
     static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
                                   tBikeHandlingData *pBikeHandData, int16 nFlags);
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);
     void PlaceOnRoadProperly();
+    void FixHandsToBars(CPed *pPed);
+    void DoSoftGroundResistance(uint32 &nProcContFlags);
+    void ProcessBuoyancy();
 };

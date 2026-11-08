@@ -1145,7 +1145,7 @@ void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
                                    nColour);
 }
 
-void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos, float opacity)
+void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
 {
     int32 tex;
     RwTexDictionary *pTxd;

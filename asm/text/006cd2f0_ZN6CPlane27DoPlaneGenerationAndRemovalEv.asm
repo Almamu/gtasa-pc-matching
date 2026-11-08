@@ -47,7 +47,7 @@ extern _ZNK4CPed8IsPlayerEv:near
 extern _ZNK8CVehicle20GetVehicleAppearanceEv:near
 extern _eh_handler_6cd2f0:near
 extern _rand:near
-extern modelID:byte
+extern _ZN6CPlane19GenPlane_ModelIndexE:byte
 extern sub_566c90:near
 extern sub_566da0:near
 extern sub_6c4130:near
@@ -126,7 +126,7 @@ mov dword ptr [esp + 014h], ecx
 je near ptr loc_6cd81d
 dec eax
 db 0Fh,085h,0ACh,08h,00h,00h ; jne 0x6cdbf6
-mov eax, dword ptr ds:[modelID]
+mov eax, dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE]
 lea ecx, [eax + eax*4]
 cmp byte ptr [ecx*4 + unk_8e4cd0], 1
 je short loc_6cd37a
@@ -162,7 +162,7 @@ mov dword ptr [esp + 018h], eax
 cmp eax, ebp
 mov dword ptr [esp + 07Ch], ebp
 je short loc_6cd3cc
-mov ecx, dword ptr ds:[modelID]
+mov ecx, dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE]
 push 1
 push ecx
 mov ecx, eax
@@ -391,7 +391,7 @@ mov dword ptr [esp + 018h], eax
 cmp eax, ebp
 mov dword ptr [esp + 07Ch], 3
 je short loc_6cd6df
-mov edx, dword ptr ds:[modelID]
+mov edx, dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE]
 push 1
 push edx
 mov ecx, eax
@@ -448,7 +448,7 @@ test bl, bl
 mov byte ptr [esi + 042Ch], dl
 mov eax, 0208h
 jne short loc_6cd7a5
-cmp dword ptr ds:[modelID], eax
+cmp dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], eax
 je short loc_6cd7a5
 mov word ptr [esi + 04A6h], 096h
 jmp short loc_6cd7b6
@@ -458,7 +458,7 @@ mov word ptr [esi + 04A6h], 0168h
 je short loc_6cd7b6
 and dword ptr [esi + 01Ch], 0FFFFFFFEh
 loc_6cd7b6:
-cmp dword ptr ds:[modelID], eax
+cmp dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], eax
 jne short loc_6cd7cc
 mov byte ptr [esi + 03BAh], 03Bh
 mov word ptr [esi + 086Ch], bp
@@ -467,10 +467,10 @@ mov ecx, esi
 call near ptr _ZN6CPlane9SetGearUpEv
 push 1
 call near ptr _ZN8CVehicle11SetEngineOnEb
-mov edx, dword ptr ds:[modelID]
+mov edx, dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE]
 push edx
 call near ptr _ZN10CStreaming19SetModelIsDeletableEi
-mov eax, dword ptr ds:[modelID]
+mov eax, dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE]
 push eax
 call near ptr _ZN10CStreaming22SetModelTxdIsDeletableEi
 add esp, 8
@@ -576,7 +576,7 @@ jmp short loc_6cd93c
 loc_6cd937:
 mov edi, 1
 loc_6cd93c:
-mov dword ptr ds:[modelID], 0208h
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 0208h
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
 jmp short loc_6cd953
 loc_6cd94e:
@@ -633,7 +633,7 @@ db 077h,057h ; ja 0x6cda5e
 db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6cdc0c]
 dd offset jpt_6CDA07
 loc_6cda0e:
-mov dword ptr ds:[modelID], 01DCh
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 01DCh
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
 mov ecx, dword ptr [esp + 074h]
 mov dword ptr fs:[0], ecx
@@ -644,7 +644,7 @@ pop ebx
 add esp, 070h
 ret
 loc_6cda31:
-mov dword ptr ds:[modelID], 0200h
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 0200h
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
 mov ecx, dword ptr [esp + 074h]
 mov dword ptr fs:[0], ecx
@@ -655,7 +655,7 @@ pop ebx
 add esp, 070h
 ret
 loc_6cda54:
-mov dword ptr ds:[modelID], 01FFh
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 01FFh
 def_6CDA07:
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
 mov ecx, dword ptr [esp + 074h]
@@ -684,7 +684,7 @@ cmp eax, ecx
 jbe short loc_6cdace
 loc_6cdaab:
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
-mov dword ptr ds:[modelID], 01F1h
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 01F1h
 mov ecx, dword ptr [esp + 074h]
 mov dword ptr fs:[0], ecx
 pop edi
@@ -753,7 +753,7 @@ sub eax, 0
 je short loc_6cdbc9
 dec eax
 jne short loc_6cdbd3
-mov dword ptr ds:[modelID], 0250h
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 0250h
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
 mov ecx, dword ptr [esp + 074h]
 mov dword ptr fs:[0], ecx
@@ -764,7 +764,7 @@ pop ebx
 add esp, 070h
 ret
 loc_6cdbc9:
-mov dword ptr ds:[modelID], 0241h
+mov dword ptr ds:[_ZN6CPlane19GenPlane_ModelIndexE], 0241h
 loc_6cdbd3:
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
 mov ecx, dword ptr [esp + 074h]

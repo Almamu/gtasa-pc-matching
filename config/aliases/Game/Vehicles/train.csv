@@ -1,4 +1,5 @@
 name,label
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTask_86FBB4__constructor
 ??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
 ??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev

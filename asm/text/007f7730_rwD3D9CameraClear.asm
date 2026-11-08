@@ -24,7 +24,7 @@ extern __rwD3D9DynamicVertexBufferRestore:near
 extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
 extern __rwD3D9RenderStateReset:near
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_8847e0:byte
 extern unk_c97c2c:byte
 extern unk_c97c30:byte
@@ -37,7 +37,7 @@ extern unk_c9bee8:byte
 extern unk_c9bff4:byte
 extern unk_c9c044:byte
 extern unk_c9c060:byte
-extern winHandle:byte
+extern _WindowHandle:byte
 public __rwD3D9CameraClear
 public loc_7f776b
 public loc_7f77da
@@ -240,7 +240,7 @@ push esi
 push esi
 jmp near ptr loc_7f7f46
 loc_7f78fd:
-mov ecx, dword ptr ds:[winHandle]
+mov ecx, dword ptr ds:[_WindowHandle]
 lea eax, [esp + 018h]
 push eax
 push ecx
@@ -251,7 +251,7 @@ je near ptr loc_7f7f61
 mov eax, dword ptr [esp + 024h]
 test eax, eax
 je near ptr loc_7f7f61
-mov edx, dword ptr ds:[winHandle]
+mov edx, dword ptr ds:[_WindowHandle]
 push edx
 call dword ptr ds:[__imp__IsIconic@4]
 test eax, eax
@@ -277,11 +277,11 @@ test eax, eax
 je short loc_7f798b
 mov eax, dword ptr [esp + 020h]
 mov ecx, dword ptr [esp + 024h]
-mov dword ptr ds:[pD3D_presentationParams], eax
+mov dword ptr ds:[_Present], eax
 mov dword ptr ds:[unk_c9c044], ecx
 loc_7f798b:
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]
@@ -368,10 +368,10 @@ test eax, eax
 je near ptr loc_7f7f61
 mov eax, dword ptr ds:[unk_c9bee4]
 mov ecx, dword ptr ds:[unk_c9bee8]
-mov dword ptr ds:[pD3D_presentationParams], eax
+mov dword ptr ds:[_Present], eax
 mov eax, dword ptr ds:[__RwD3DDevice]
 mov dword ptr ds:[unk_c9c044], ecx
-push offset pD3D_presentationParams
+push offset _Present
 mov edx, dword ptr [eax]
 push eax
 call dword ptr [edx + 040h]
@@ -384,7 +384,7 @@ mov esi, dword ptr ds:[__imp__GetWindowLongA@8]
 add ecx, eax
 mov eax, dword ptr ds:[unk_c9bee8]
 mov dword ptr [esp + 020h], ecx
-mov ecx, dword ptr ds:[winHandle]
+mov ecx, dword ptr ds:[_WindowHandle]
 add eax, edx
 push -010h
 push ecx
@@ -392,22 +392,22 @@ mov dword ptr [esp + 02Ch], eax
 call esi
 test eax, 01000000h
 je short loc_7f7b0d
-mov edx, dword ptr ds:[winHandle]
+mov edx, dword ptr ds:[_WindowHandle]
 push -010h
 push edx
 call esi
 and eax, 0FEFFFFFFh
 push eax
-mov eax, dword ptr ds:[winHandle]
+mov eax, dword ptr ds:[_WindowHandle]
 push -010h
 push eax
 call dword ptr ds:[__imp__SetWindowLongA@12]
 loc_7f7b0d:
-mov ecx, dword ptr ds:[winHandle]
+mov ecx, dword ptr ds:[_WindowHandle]
 push -014h
 push ecx
 call esi
-mov edx, dword ptr ds:[winHandle]
+mov edx, dword ptr ds:[_WindowHandle]
 push eax
 push edx
 call dword ptr ds:[__imp__GetMenu@4]
@@ -415,7 +415,7 @@ neg eax
 sbb eax, eax
 neg eax
 push eax
-mov eax, dword ptr ds:[winHandle]
+mov eax, dword ptr ds:[_WindowHandle]
 push -010h
 push eax
 call esi
@@ -434,7 +434,7 @@ mov edx, dword ptr [esp + 028h]
 sub edx, ecx
 push edx
 push eax
-mov eax, dword ptr ds:[winHandle]
+mov eax, dword ptr ds:[_WindowHandle]
 push ecx
 push 0
 push eax

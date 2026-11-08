@@ -187,6 +187,7 @@ public:
     Bool8 GetHorn();
     bool HornJustDown();
     Bool8 GetHydraulicsJump();
+    bool UseBomb();
     Int16 GetHandBrake();
     Int16 GetBrake();
     Bool8 GetExitVehicle();
@@ -342,10 +343,13 @@ public:
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
+    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
     // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
-    RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
+    // PC's are inline (Android's are out of line): the wheel's state this frame
+    bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
+    bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
     bool8 GetLeftMouseButtonJustUp()
     {
         return !NewMouseControllerState.m_bLeftButton && OldMouseControllerState.m_bLeftButton;

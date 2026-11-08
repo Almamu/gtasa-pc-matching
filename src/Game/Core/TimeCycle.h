@@ -133,6 +133,9 @@ public:
     static UInt8 m_nDirectionalMult[8][23];
     static CColourSet m_CurrentColours;
     static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
+    static float GetWaterRed() { return m_CurrentColours.m_fWaterRed; }
+    static float GetWaterGreen() { return m_CurrentColours.m_fWaterGreen; }
+    static float GetWaterBlue() { return m_CurrentColours.m_fWaterBlue; }
     static CTimeCycleBox m_aBoxes[32];
     static Int32 m_NumBoxes;
     static Int32 m_FogReduction;
@@ -193,6 +196,9 @@ public:
     static void SetConstantParametersForPostFX();
 
     static uint16 GetWaterFogIntensityPercent() { return m_CurrentColours.m_nWaterFogAlpha; }
+    static float GetDirectionalRed() { return m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f; }
+    static float GetDirectionalGreen() { return m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f; }
+    static float GetDirectionalBlue() { return m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f; }
     static float GetAmbientRed();
     static float GetAmbientGreen();
     static float GetAmbientBlue();

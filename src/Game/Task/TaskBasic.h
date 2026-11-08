@@ -125,6 +125,7 @@ protected:
     bool m_bTillStopped;
     float m_fIdleBlendDelta;
 public:
+    static const int ms_iStandStillTime;
     CTaskSimpleStandStill(const int, const bool, const bool, float);
     virtual ~CTaskSimpleStandStill();
     virtual CTask *Clone() const

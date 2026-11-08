@@ -40,6 +40,7 @@ name,label
 ?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
 ?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
+?TestSphereTriangle@CCollision@@SA_NABVCColSphere@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@@Z,_ZN10CCollision18TestSphereTriangleERK10CColSpherePK16CompressedVectorRK12CColTriangleRK17CColTrianglePlane
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdateMatrix@CSimpleTransform@@QBEXPAVCMatrix@@@Z,_ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix
 ?VerticesToBeStored@RenderBuffer@@0HA,_ZN12RenderBuffer18VerticesToBeStoredE
@@ -73,11 +74,22 @@ name,label
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?pEmptyBunchList@CShadows@@2PAUCPolyBunch@@A,unk_c403d8
 ?sub_70f9b0@@YA_NXZ,sub_70f9b0
+_RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
+_RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
+_RwMatrixScale,_Z13RwMatrixScaleP11RwMatrixTagPK5RwV3d15RwOpCombineType
+_RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
+__local_src_Game_Renderer_Shadows_?$S9@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4IA,unk_c4b8c8
+__local_src_Game_Renderer_Shadows_?IntersectEntityRenderTriangleCB@@YAPAVCVector@@PAV1@0PAX@Z,sub_709cf0
+__local_src_Game_Renderer_Shadows_?List@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAY09V4@A,unk_c4b7a8
+__local_src_Game_Renderer_Shadows_?Points@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAV4@A,unk_c4b898
+__local_src_Game_Renderer_Shadows_?Texture@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAY09V4@A,unk_c4b6b8
 __real@00000000,fZero
+__real@39800000,unk_858bfc
 __real@3ba3d70a,unk_858b4c
 __real@3ca3d70a,unk_858b38
+__real@3ce56042,unk_872720
 __real@3d088889,unk_858f10
 __real@3d75c28f,unk_859934
 __real@3dcccccd,unk_858b1c
@@ -112,3 +124,5 @@ __real@44364000,unk_872748
 __real@46a20000,unk_87273c
 __real@47a20000,unk_872738
 __real@4f800000,unk_858c54
+__real@bf000000,unk_858f40
+__real@bf8ccccd,unk_871654

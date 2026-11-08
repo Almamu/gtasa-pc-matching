@@ -90,6 +90,7 @@ public:
     static bool TestSafeForRealObject(class CDummyObject *pDummy);
     static Int32 PickGangCar(Int32 Gang);
     static Int32 MaxNumberOfPedsInUse;
+    static Int32 NumMiamiViceCops;
     static UInt16 m_PedGroups[57][21];
     static Int16 m_nNumPedsInGroup[57];
     static UInt32 m_TranslationArray[33][3];
