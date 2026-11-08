@@ -5,17 +5,22 @@
 #include "PedGroup.h"
 #include "PopCycle.h"
 #include "../Collision/ColPoint.h"
+#include "../Collision/Collision.h"
+#include "../Animation/AnimManager.h"
 #include "../Animation/CutsceneMgr.h"
+#include "../Collision/ColStore.h"
 #include "../Control/cheat.h"
 #include "../Control/darkel.h"
 #include "../Control/script.h"
 #include "../Control/gangwars.h"
+#include "../Control/pathfind.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Dummy.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
+#include "../Core/Sector.h"
 #include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -37,11 +42,20 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
+#include "PedAttractor.h"
 #include "PedIntelligence.h"
+#include "../Event/Events.h"
+#include "../Task/TaskGoTo.h"
+#include <float.h>
 #include "PlayerPed.h"
 #include <string.h>
 
 #define strcasecmp _stricmp
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
 
 class CReplay
 {
@@ -1540,4 +1554,259 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     }
 
     return CStreaming::GetDefaultCopCarModel(true);
+}
+
+bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
+{
+    CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
+    int32 nLeft = MAX((Int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((Int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((Int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
+    int32 nTop = MIN((Int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
+
+    CVector centre;
+    float radius = pDummy->GetBoundRadius();
+    pDummy->GetBoundCentre(centre);
+
+    int32 nNoOfCollisions;
+    static CColPoint aTempColPoints[32];
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CPtrListDoubleLink &list = CWorld::GetRepeatSector(x, y).GetOverlapVehiclePtrList();
+            CPtrNode *pNode = list.GetHeadPtr();
+            while (pNode)
+            {
+                CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetIsTouching(centre, radius))
+                {
+                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                    nNoOfCollisions =
+                        CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity->GetMatrix(),
+                                                     pEntity->GetColModel(), aTempColPoints, NULL, NULL, false);
+                    if (nNoOfCollisions > 0)
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
+                                            float maxRadClose, int32 decisionMaker, Int32 NumToCreate)
+{
+    Int32 PedsCreated = 0;
+    Int32 Tries = 0;
+
+    if (NumToCreate == 0)
+        return 0;
+
+    int16 numNearEntities = -1;
+    CEntity *pNearEntities[512];
+
+    CWorld::FindObjectsInRange(Coors, maxRad, false, &numNearEntities, 512, pNearEntities, true, false, false, true,
+                               false);
+
+    // PC tests the count first: NumToCreate stays in a register and is tested once ahead of the loop
+    while (NumToCreate > 0 && Tries < 12)
+    {
+        Tries++;
+
+        for (int32 i = 0; i < numNearEntities; i++)
+        {
+            if (NumToCreate == 0)
+                return PedsCreated;
+
+            uint32 modelIndex = pNearEntities[i]->GetModelIndex();
+            CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(modelIndex);
+
+            if (!pNearEntities[i]->GetRwObject())
+                continue;
+
+            if (CGame::currArea != pNearEntities[i]->GetAreaCode())
+                continue;
+
+            C2dEffect *pEffect = pNearEntities[i]->GetRandom2dEffect(3, true);
+            if (pEffect && IsCorrectTimeOfDayForEffect(pEffect))
+            {
+                if (!(pEffect->attr.q.m_flags & 1) ||
+                    (pNearEntities[i]->GetIsTypeObject() &&
+                     ((CObject *)pNearEntities[i])->m_nObjectFlags.bEnableDisabledAttractors))
+                {
+                    CVector effectPos = pEffect->m_posn;
+                    effectPos = pNearEntities[i]->GetMatrix() * effectPos;
+                    CVector vec = Coors - effectPos;
+                    float dist = vec.Magnitude();
+
+                    float minDist, maxDist;
+                    if (TheCamera.IsSphereVisible(effectPos, 2.0f))
+                    {
+                        minDist = minRad;
+                        maxDist = maxRad;
+                    }
+                    else
+                    {
+                        minDist = minRadClose;
+                        maxDist = maxRadClose;
+                    }
+
+                    if (dist > minDist && dist < maxDist)
+                    {
+                        Int32 MI;
+                        if (!bInPoliceStation || CGeneral::GetRandomNumberInRange(0, 100) > 70 ||
+                            !PedMICanBeCreatedAtThisAttractor(CStreaming::GetDefaultCopModel(),
+                                                              pEffect->attr.q.m_scriptName))
+                        {
+                            MI = ChooseCivilianOccupation(false, false, -1, -1, -1, true, true, true,
+                                                          pEffect->attr.q.m_scriptName);
+                        }
+                        else
+                        {
+                            MI = CStreaming::GetDefaultCopModel();
+                            decisionMaker = 1;
+                        }
+
+                        if (MI > 0 && MI != 7)
+                        {
+                            if (AddPedAtAttractor(MI, pEffect, effectPos, pNearEntities[i], decisionMaker))
+                            {
+                                PedsCreated++;
+                                if (decisionMaker == -1)
+                                    return PedsCreated;
+                                NumToCreate--;
+                                Tries = 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return PedsCreated;
+}
+
+bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, CEntity *pEntity,
+                                     int32 decisionMaker)
+{
+    CPed *pClosestPed = NULL;
+    float fClosest2 = FLT_MAX;
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed)
+        {
+            CVector vDiff = effectPos - pPed->GetPosition();
+            vDiff.z = 0.0f;
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 < fClosest2)
+                fClosest2 = f2;
+        }
+    }
+
+    if (fClosest2 > 0.35f * 0.35f)
+    {
+        if (GetPedAttractorManager()->HasQueueTailArrivedAtSlot(pEffect, pEntity))
+        {
+            pPed = AddPed(((CPedModelInfo *)CModelInfo::GetModelInfo(pedModelIndex))->GetDefaultPedType(),
+                          pedModelIndex, effectPos, false);
+            if (pPed)
+            {
+                pPed->SetCharCreatedBy(RANDOM_CHAR);
+                if (decisionMaker == -1)
+                    decisionMaker = 2;
+                pPed->GetPedIntelligence()->SetPedDecisionMakerType(decisionMaker);
+                pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
+                CPedAttractorPedPlacer::PlacePedAtEffect(*pEffect, pEntity, pPed, 0.02f);
+                pPed->m_nPedFlags.bUseAttractorInstantly = true;
+
+                CEventAttractor event(pEffect, pEntity, true);
+                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_USE_EFFECT);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+                pPed->GetPedIntelligence()->ProcessEventHandler();
+                pPed->GetPedIntelligence()->Process();
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
+{
+    float PedMult;
+
+    if (Coors.z < 900.0f)
+        return;
+
+    RemoveAllRandomPeds();
+
+    CColStore::LoadCollision(Coors, true);
+    CStreaming::LoadAllRequestedModels(false);
+
+    if (NumPeds > 0)
+    {
+        NumPeds -= GeneratePedsAtAttractors(Coors, 0.0f, 150.0f, 0.0f, 150.0f, 7, NumPeds * 0.95f);
+
+        // the count is incremented at the top of the loop (after the locals), where Android has a for
+        Int32 Tries = 0;
+        while (NumPeds > 0 && Tries < 25)
+        {
+            CVector PedCoors;
+            CNodeAddress Node1, Node2;
+            float Fraction;
+
+            Tries++;
+
+            if (ThePaths.GeneratePedCreationCoors_Interior(Coors.x, Coors.y, &PedCoors, &Node1, &Node2,
+                                                           &Fraction))
+            {
+                ePedType NewPedType;
+                Int32 NewPedOccupation;
+                if (CPopCycle::FindNewPedType(&NewPedType, &NewPedOccupation, true, true))
+                {
+                    PedCoors.z += 0.9f;
+                    CPed *pNewPed = AddPed(NewPedType, NewPedOccupation, PedCoors, true);
+                    NumPeds--;
+                    pNewPed->GetPedIntelligence()->SetPedDecisionMakerType(7);
+
+                    Int32 Loop = 0;
+                    bool bFound = false;
+                    while (Loop < CAnimManager::GetNumAnimAssocDefinitions() && !bFound)
+                    {
+                        if (!strcasecmp("jogger", CAnimManager::GetAnimGroupName((AssocGroupId)Loop)))
+                            bFound = true;
+                        else
+                            Loop++;
+                    }
+
+                    if (pNewPed->m_motionAnimGroup == Loop)
+                    {
+                        Loop = 0;
+                        bFound = false;
+                        while (Loop < CAnimManager::GetNumAnimAssocDefinitions() && !bFound)
+                        {
+                            if (!strcasecmp("man", CAnimManager::GetAnimGroupName((AssocGroupId)Loop)))
+                                bFound = true;
+                            else
+                                Loop++;
+                        }
+
+                        if (bFound)
+                            pNewPed->m_motionAnimGroup = (AssocGroupId)Loop;
+                    }
+                }
+            }
+        }
+    }
 }

@@ -50,6 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6144b0,src/Game/Peds/Population.cpp,?PickRiotRoadBlockCar@CPopulation@@SAHXZ,matching,208,90,,,,
 614580,src/Game/Peds/Population.cpp,?ConvertToRealObject@CPopulation@@SAXPAVCDummyObject@@@Z,matching,240,90,,,,
 614670,src/Game/Peds/Population.cpp,?ConvertToDummyObject@CPopulation@@SAXPAVCObject@@@Z,matching,176,90,,,,
+615970,src/Game/Peds/Population.cpp,?GeneratePedsAtAttractors@CPopulation@@SAHVCVector@@MMMMHH@Z,matching,768,90,,,,
 615c70,src/Game/Peds/Population.cpp,?GetNoOfFreeSpaces@?$CPool@VCPed@@VCCopPed@@@@QAEHXZ,matching,32,90,,,,
 615c90,src/Game/Peds/Population.cpp,?GeneratePedsAtStartOfGame@CPopulation@@SAXXZ,matching,304,90,,,,
 615dc0,src/Game/Peds/Population.cpp,?ManageObject@CPopulation@@SAXPAVCObject@@ABVCVector@@@Z,matching,576,90,,,,
@@ -58,4 +59,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 616190,src/Game/Peds/Population.cpp,?ManagePopulation@CPopulation@@SAXXZ,matching,368,90,,,,
 616300,src/Game/Peds/Population.cpp,?RemovePedsIfThePoolGetsFull@CPopulation@@SAXXZ,matching,288,90,,,,
 616420,src/Game/Peds/Population.cpp,?ConvertAllObjectsToDummyObjects@CPopulation@@SAXXZ,matching,80,90,,,,
+616470,src/Game/Peds/Population.cpp,?PopulateInterior@CPopulation@@SAXHVCVector@@@Z,matching,480,90,,,,
 616650,src/Game/Peds/Population.cpp,?Update@CPopulation@@SAX_N@Z,matching,528,90,,,,
