@@ -8,10 +8,10 @@ extern _ZN5CTasknwEj:near
 extern __vt__CTaskSimpleCower:byte
 extern _eh_handler_48deb0:near
 extern aCower:byte
-public ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z
+public _ZNK16CTaskSimpleCower5CloneEv
 public loc_48df06
 .text segment byte public use32 'CODE'
-?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z:
+_ZNK16CTaskSimpleCower5CloneEv:
 push -1
 push offset _eh_handler_48deb0
 mov eax, dword ptr fs:[0]

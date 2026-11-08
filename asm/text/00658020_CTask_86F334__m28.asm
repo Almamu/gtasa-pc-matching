@@ -10,7 +10,7 @@ extern sub_654c80:near
 extern sub_657ba0:near
 extern unk_86c938:byte
 extern unk_86f150:byte
-public _ZN36CTaskComplexWalkRoundBuildingAttempt14ControlSubTaskEP4CPed
+public CTask_86F334__m28
 public loc_658037
 public loc_658061
 public loc_65807b
@@ -20,7 +20,7 @@ public loc_658146
 public loc_658151
 public loc_65818c
 .text segment byte public use32 'CODE'
-_ZN36CTaskComplexWalkRoundBuildingAttempt14ControlSubTaskEP4CPed:
+CTask_86F334__m28:
 sub esp, 0Ch
 push esi
 mov esi, ecx

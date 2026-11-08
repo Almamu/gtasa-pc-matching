@@ -30,7 +30,7 @@ extern ?clone@CTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z:near
+extern _ZNK16CTaskSimpleCower5CloneEv:near
 extern _ZNK18CTaskSimpleHandsUp5CloneEv:near
 extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:near
@@ -4522,7 +4522,7 @@ unk_85a0cc:
 db 00h,00h,048h,042h
 __vt__CTaskSimpleCower:
 dd offset ??_GCTaskSimpleCower@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z
+dd offset _ZNK16CTaskSimpleCower5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
 dd offset _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv

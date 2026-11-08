@@ -18,7 +18,7 @@ extern unk_858b44:byte
 extern unk_858b90:byte
 extern unk_858ca0:byte
 extern unk_86f420:byte
-public _ZN27CTaskComplexWalkRoundObject18CreateFirstSubTaskEP4CPed
+public CTask_86F364__m24
 public loc_6573b6
 public loc_6573ec
 public loc_65740c
@@ -35,7 +35,7 @@ public loc_65754c
 public loc_657556
 public loc_6575d7
 .text segment byte public use32 'CODE'
-_ZN27CTaskComplexWalkRoundObject18CreateFirstSubTaskEP4CPed:
+CTask_86F364__m24:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_657380

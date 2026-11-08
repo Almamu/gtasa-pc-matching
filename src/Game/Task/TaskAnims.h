@@ -266,6 +266,7 @@ public:
     {
     }
     virtual CTask *Clone() const;
+    virtual bool IsInterruptable(const CPed *) const;
 };
 
 // 0x20 bytes

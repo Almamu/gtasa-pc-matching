@@ -13,7 +13,7 @@ extern sub_5f3b70:near
 extern sub_655140:near
 extern unk_86fc84:byte
 extern unk_86fc88:byte
-public _ZN27CTaskComplexWalkRoundObject17CreateNextSubTaskEP4CPed
+public CTask_86F364__m20
 public loc_65725a
 public loc_65728e
 public loc_6572a1
@@ -23,7 +23,7 @@ public loc_657356
 public loc_65735d
 public loc_65735f
 .text segment byte public use32 'CODE'
-_ZN27CTaskComplexWalkRoundObject17CreateNextSubTaskEP4CPed:
+CTask_86F364__m20:
 mov eax, dword ptr fs:[0]
 push -1
 push offset _eh_handler_657220

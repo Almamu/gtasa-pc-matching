@@ -345,6 +345,9 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(CPed *pPed)
     return pTask;
 }
 
+#ifdef NONMATCHING
+// the original writes the sub task type straight into its argument slot (`mov [esp+4], 0x386` then `0x1f7`) before
+// the tail jump to CreateSubTask; this goes through a register first.
 CTask *CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
     int iSubTaskType = CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING;
@@ -352,6 +355,7 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(CPed *pPed)
         iSubTaskType = CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE;
     return CreateSubTask(iSubTaskType);
 }
+#endif
 
 CTask *CTaskComplexEvasiveDiveAndGetUp::ControlSubTask(CPed *pPed)
 {
@@ -363,9 +367,6 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(const int iSubTaskType) co
     CTask *pTask = NULL;
     switch (iSubTaskType)
     {
-    case CTaskTypes::TASK_SIMPLE_GET_UP:
-        pTask = new CTaskSimpleGetUp();
-        break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
         pTask = new CTaskSimpleAchieveHeading(ComputeTargetHeading(), 2.0f,
                                               CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
@@ -375,6 +376,9 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(const int iSubTaskType) co
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
         pTask = new CTaskSimplePause(m_iUnconsciousTime);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GET_UP:
+        pTask = new CTaskSimpleGetUp();
         break;
     case CTaskTypes::TASK_FINISHED:
         pTask = NULL;
@@ -405,6 +409,9 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
+#ifdef NONMATCHING
+// the original puts the TASK_FINISHED block right after the first compares and the hurt case last; this puts the
+// default return first, whatever order the cases are written in.
 CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pTask = NULL;
@@ -425,6 +432,7 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     }
     return pTask;
 }
+#endif
 
 CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
 {
@@ -448,17 +456,17 @@ CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
         AnimationId animID;
         switch (m_iPedHitSide)
         {
-        case 1:
-            animID = ANIM_STD_HIGHIMPACT_LEFT;
+        case 0:
+            animID = ANIM_STD_HIGHIMPACT_BACK;
             break;
         case 2:
             animID = ANIM_STD_HIGHIMPACT_FRONT;
             break;
+        case 1:
+            animID = ANIM_STD_HIGHIMPACT_LEFT;
+            break;
         case 3:
             animID = ANIM_STD_HIGHIMPACT_RIGHT;
-            break;
-        default:
-            animID = ANIM_STD_HIGHIMPACT_BACK;
             break;
         }
         pSubTask = new CTaskComplexFallAndGetUp(animID, ANIM_STD_PED, m_iDownTime);
@@ -498,6 +506,9 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed *pPed) const
     return false;
 }
 
+#ifdef NONMATCHING
+// the original keeps the first test's `return true` inline, right after it (`jp` past it), and the second test jumps
+// back to it; written as two ifs or as one `||`, cl puts the true return after the second test (`jnp`).
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
 {
     const float fMinImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
@@ -506,29 +517,34 @@ bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
         return true;
     return false;
 }
+#endif
 
+#ifdef NONMATCHING
+// the original tail-merges the four cases in pairs (right/forward, negated or not) and lays them out as cases 1, 2,
+// 3, 0, 0xd0 bytes; every case order tried gives 0xd4 or 0xe8 bytes with other merges.
 CVector CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle)
 {
     CVector vMoveDir;
     switch (CPedGeometryAnalyser::ComputeEntityHitSide(ped, *pVehicle))
     {
-    case 0:
-        vMoveDir = pVehicle->m_pMat->GetForward();
-        break;
-    case 3:
+    case 1:
         vMoveDir = pVehicle->m_pMat->GetRight();
+        vMoveDir *= -1.0f;
         break;
     case 2:
         vMoveDir = pVehicle->m_pMat->GetForward();
         vMoveDir *= -1.0f;
         break;
-    case 1:
+    case 3:
         vMoveDir = pVehicle->m_pMat->GetRight();
-        vMoveDir *= -1.0f;
+        break;
+    case 0:
+        vMoveDir = pVehicle->m_pMat->GetForward();
         break;
     }
     return vMoveDir;
 }
+#endif
 
 const float CTaskSimpleKillPedWithCar::ms_fDamage = 1000.0f;
 
@@ -546,6 +562,8 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
+#ifdef NONMATCHING
+// the original reloads 250.0f for the clamp and converts the time once; differs from +15.
 void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
     if (FindPlayerVehicle(-1, false) != m_pVehicle)
@@ -557,7 +575,10 @@ void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
         nTime = m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f;
     CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);
 }
+#endif
 
+#ifdef NONMATCHING
+// not worked through: the frame and the order of the constants differ (data at 31bb).
 bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
 {
     const CVector &vPedPos = pPed->GetPosition();
@@ -708,7 +729,11 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     m_pVehicle->ApplyMoveForce(vForce);
     return true;
 }
+#endif
 
+#ifdef NONMATCHING
+// the original's frame is 0x34 to this 0x28: it computes 0.5f * up between the rand() compare and the branch, and
+// keeps more temporaries on the stack.
 void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
 {
     if (m_pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR)
@@ -724,6 +749,7 @@ void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
     pBonnet->m_vecMoveSpeed = vSpeed;
     pBonnet->ApplyTurnForce(10.0f * m_pVehicle->m_pMat->GetUp(), m_pVehicle->m_pMat->GetForward());
 }
+#endif
 
 const float CTaskSimpleHurtPedWithCar::ms_fDamage = 30.0f;
 
@@ -742,6 +768,8 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar()
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
 
+#ifdef NONMATCHING
+// not worked through: differs from +ca, around the damage event and the 0.75f move speed.
 bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
 {
     const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(*pPed, *m_pVehicle);
@@ -764,6 +792,7 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
     m_pVehicle->ApplyMoveForce(vForce);
     return true;
 }
+#endif
 
 const int CTaskComplexWalkRoundCar::ms_iWalkRoundTimeWalking = 20000;
 const int CTaskComplexWalkRoundCar::ms_iWalkRoundTimeRunning = 15000;
@@ -830,6 +859,8 @@ CTask *CTaskComplexWalkRoundCar::CreateRouteTask(CPed *pPed)
     return NULL;
 }
 
+#ifdef NONMATCHING
+// not worked through: differs after the first `new`, around the route's first point.
 CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
 {
     m_pPointRoute->Clear();
@@ -878,6 +909,7 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
     fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
     return new CTaskSimpleAchieveHeading(fTargetHeading, 1.0f, 0.1f);
 }
+#endif
 
 CTask *CTaskComplexWalkRoundCar::ControlSubTask(CPed *pPed)
 {
@@ -944,6 +976,8 @@ float CTaskComplexWalkRoundCar::ComputeRoute(const CPed *pPed)
     return ComputeRouteRoundSmallCar(pPed);
 }
 
+#ifdef NONMATCHING
+// not worked through: differs from +a, around the saved nominal radius.
 float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
 {
     const int iSide = CPedGeometryAnalyser::ComputeEntityHitSide(*pPed, *m_pVehicle);
@@ -990,7 +1024,11 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
     }
     return 0.0f;
 }
+#endif
 
+#ifdef NONMATCHING
+// the plane distances add up in another order: the original adds dists[side] after the whole dot product, cl adds it
+// before the last term here, and the door loop's normal reads differ from +92.
 float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
 {
     float distToClosestSide;
@@ -1030,6 +1068,7 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar(const CPed *pPed)
         *pPed, *m_pVehicle, m_vTargetPos, *m_pPointRoute, m_iForceThisDirectionRoundCar);
     return distToClosestSide;
 }
+#endif
 
 const bool CTaskComplexWalkRoundCar::GoingForDoor() const
 {
@@ -1207,6 +1246,8 @@ void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir)
     vMoveDir += 0.35f * m_vNormal;
 }
 
+#ifdef NONMATCHING
+// not worked through: the frame differs from the start.
 void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
 {
     const CVector vHeightOffset(0.0f, 0.0f, 0.5f);
@@ -1293,6 +1334,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
         m_bRouteComplete = true;
     }
 }
+#endif
 
 void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(const CPed &ped)
 {
@@ -1337,6 +1379,8 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(const CPed &ped)
     }
 }
 
+#ifdef NONMATCHING
+// not worked through: differs around the stuck check's constants.
 CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
 {
     if (m_bGivingUp)
@@ -1398,6 +1442,7 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
     }
     return pReturnTask;
 }
+#endif
 
 CTask *CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
@@ -1434,6 +1479,9 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(const int iSubTaskTyp
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         pSubTask = new CTaskSimpleStandStill(1000, false, false, 8.0f);
         break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
     }
     return pSubTask;
 }
@@ -1463,6 +1511,8 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
         delete m_pPointRoute;
 }
 
+#ifdef NONMATCHING
+// ebx and ebp are swapped for pPed and the hit side, otherwise the same.
 CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1471,28 +1521,26 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-    {
         if (m_pPointRoute->GetSize())
-        {
             pSubTask = CreateRouteTask(pPed);
-            break;
-        }
-        CVector vClosestPoint;
-        CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pObject, vClosestPoint);
-        if (CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject) ==
-            CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject))
-        {
-            m_pPointRoute->Add(vClosestPoint);
-            CPedGeometryAnalyser::ComputeClosestSurfacePoint(m_vTargetPos, *m_pObject, vClosestPoint);
-            m_pPointRoute->Add(vClosestPoint);
-            pSubTask = CreateRouteTask(pPed);
-        }
         else
-            pSubTask = new CTaskComplexGoToPointAndStandStill(
-                PEDMOVE_WALK, vClosestPoint, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
-                CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false);
+        {
+            CVector vClosestPoint;
+            CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pObject, vClosestPoint);
+            if (CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject) ==
+                CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject))
+            {
+                m_pPointRoute->Add(vClosestPoint);
+                CPedGeometryAnalyser::ComputeClosestSurfacePoint(m_vTargetPos, *m_pObject, vClosestPoint);
+                m_pPointRoute->Add(vClosestPoint);
+                pSubTask = CreateRouteTask(pPed);
+            }
+            else
+                pSubTask = new CTaskComplexGoToPointAndStandStill(
+                    PEDMOVE_WALK, vClosestPoint, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                    CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false);
+        }
         break;
-    }
 
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
         pSubTask = CreateRouteTask(pPed);
@@ -1505,7 +1553,10 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
     }
     return pSubTask;
 }
+#endif
 
+#ifdef NONMATCHING
+// ebx and ebp are swapped as in CreateNextSubTask, and the original is 5 bytes shorter.
 CTask *CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed *pPed)
 {
     if (!m_pObject)
@@ -1536,6 +1587,7 @@ CTask *CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed *pPed)
         CGeneral::LimitRadianAngle(CGeneral::GetRadianAngleBetweenPoints(vToFirst.x, vToFirst.y, 0.0f, 0.0f));
     return new CTaskSimpleAchieveHeading(fHeading, 1.0f, 0.2f);
 }
+#endif
 
 CTask *CTaskComplexWalkRoundObject::CreateRouteTask(const CPed *pPed) const
 {
@@ -1732,6 +1784,9 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed *pPed)
     return CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(pPed);
 }
 
+#ifdef NONMATCHING
+// 0x276 bytes against the original's 0x1d0: not worked through, the bounding-box plane distances come out much longer
+// here.
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->m_pAttachToEntity)
@@ -1763,6 +1818,7 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
         pPed->m_fAttachHeadingLimit = TWOPI;
     return CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(pPed);
 }
+#endif
 
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::ControlSubTask(CPed *pPed)
 {
