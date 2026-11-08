@@ -78,6 +78,7 @@ name,label
 ?SetModelIsDeletable@CStreaming@@SAXH@Z,_ZN10CStreaming19SetModelIsDeletableEi
 ?SetModelTxdIsDeletable@CStreaming@@SAXH@Z,_ZN10CStreaming22SetModelTxdIsDeletableEi
 ?SetOrientation@CPlaceable@@QAEXMMM@Z,_ZN10CPlaceable14SetOrientationEfff
+?SetPosition@CPlaceable@@QAEXMMM@Z,CPlaceable__SetPosition
 ?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
 ?TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z,_ZN11CPopulation21TestSafeForRealObjectEP12CDummyObject
 ?TheCamera@@3VCCamera@@A,TheCamera
@@ -118,12 +119,15 @@ name,label
 ?ms_nTotalMissionPeds@CPopulation@@2HA,_ZN11CPopulation20ms_nTotalMissionPedsE
 ?ms_nTotalPeds@CPopulation@@2HA,_ZN11CPopulation13ms_nTotalPedsE
 ?ms_numAnimAssocDefinitions@CAnimManager@@1HA,_ZN12CAnimManager26ms_numAnimAssocDefinitionsE
+?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
 ?ms_pDummyPool@CPools@@2PAV?$CPool@VCDummy@@V1@@@A,_ZN6CPools13ms_pDummyPoolE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pedsLoaded@CStreaming@@2PAHA,unk_8e4c00
 __real@38000000,unk_858b14
+__real@3ee66666,unk_8631d0
 __real@3f19999a,unk_858cc8
+__real@3f400000,unk_858f34
 __real@3f666666,unk_858c20
 __real@3f733333,unk_858ef0
 __real@3f800000,fOne

@@ -193,62 +193,35 @@ class CFollowLeaderOffSets
     CVector2D m_movingOffsets[8];
     float m_fScale;
 public:
+    // an if chain: the out-of-line copy (611f20, filed under Population.cpp) compares one value after another with the
+    // index preset to 0, where Android has switches
     const CVector2D &GetOffSet(const int x, const int y) const
     {
         int index = 0;
-        switch (x)
+        if (x == -1)
         {
-        case -1:
-            switch (y)
-            {
-            case -1:
+            if (y == -1)
                 index = 5;
-                break;
-            case 0:
+            else if (y == 0)
                 index = 3;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 0;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        case 0:
-            switch (y)
-            {
-            case -1:
+        }
+        else if (x == 0)
+        {
+            if (y == -1)
                 index = 6;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 1;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        case 1:
-            switch (y)
-            {
-            case -1:
+        }
+        else if (x == 1)
+        {
+            if (y == -1)
                 index = 7;
-                break;
-            case 0:
+            else if (y == 0)
                 index = 4;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 2;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        default:
-            index = 0;
-            break;
         }
         return GetOffSet(index);
     }
