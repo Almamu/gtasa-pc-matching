@@ -17,6 +17,8 @@ class CLink;
 // 0x28 bytes: the box, then the sphere
 class CBoundingBox
 {
+    // CWorld::ProcessLineOfSightSectorList grows and shrinks a col model's box and sphere directly
+    friend class CWorld;
     CBox m_boxBound;  // 0x0
     CSphere m_sphereBound;  // 0x18
 public:

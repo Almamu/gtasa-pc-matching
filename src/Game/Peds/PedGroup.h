@@ -183,4 +183,5 @@ public:
     static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
     static bool IsInPlayersGroup(const CPed *pPed);
+    static void Process();
 };

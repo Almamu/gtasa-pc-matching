@@ -512,4 +512,5 @@ public:
     }
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
     Bool8 CanDoorsBeDamaged() const;
+    void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
 };

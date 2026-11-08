@@ -119,6 +119,14 @@ public:
                                    CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                    bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
                                    bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
+    static bool ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, const CColLine &line,
+                                         CColPoint &colPoint, float &fCollisionRatio, CEntity *&refEntityPtr,
+                                         bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                         bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera,
+                                         bool bShootThroughStuff);
+    static bool ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
+                                             float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                             bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool8 bDoingCarCollisions;
     static CSector ms_aSectors[14400];
     static CRepeatSector ms_aRepeatSectors[256];
@@ -150,6 +158,7 @@ public:
     }
     static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static void ClearScanCodes();
+    static void CheckBlockListIntegrity();
     static void ClearForRestart();
     static void Process();
     static void ShutDown();
