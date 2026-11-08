@@ -72,6 +72,11 @@ int32 CdStreamGetLastPosn();
 // defined in ClumpLoad.cpp
 void RpClumpGtaCancelStream();
 
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 
 CStreamingInfo *CStreamingInfo::ms_pArrayBase;
 bool CStreaming::ms_disableStreaming;
@@ -2140,8 +2145,6 @@ void CStreaming::RemoveEntity(CLink<CEntity *> *pLink)
     }
 }
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreFlags)
 {
     CLink<CEntity *> *pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
@@ -2160,12 +2163,8 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
             if (pEntity->m_nFlags.bIsBIGBuilding)
                 lodDist *= CRenderer::GetLowLodDistanceScale();
 
-            CVector distV;
             CEntity *pLod = pEntity->GetLod();
-            if (!pLod)
-                pLod = pEntity;
-
-            distV = pLod->GetPosition();
+            CVector distV = pLod ? pLod->GetPosition() : pEntity->GetPosition();
             distV -= TheCamera.GetPosition();
 
             float dist = distV.Magnitude();
@@ -2175,7 +2174,7 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
                 pLod = pLod->m_pLod;
 
             if (bLoadingScene || (bVisibleOnly && !pLod->GetIsOnScreen()) || !pEntity->IsInCurrentArea() ||
-                dist > lodDist + 22.0f * GetFadeDistMult() + (22.0f * GetFadeDistMult() + 10.0f) ||
+                dist > lodDist + 50.0f ||
                 dist > farPlane + pEntity->GetBoundRadius())
             {
                 if (ms_aInfoForModel[index].InList() && !ms_aInfoForModel[index].IsFlagSet(ignoreFlags))
@@ -2197,7 +2196,6 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
 
     return false;
 }
-#endif
 
 #ifdef NONMATCHING
 // Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
