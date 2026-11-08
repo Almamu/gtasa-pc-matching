@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskSimpleLookAbout@@QAE@H@Z:near
 extern ??0CTaskSimpleScratchHead@@QAE@XZ:near
-extern CTaskComplexMoveFollowPointRoute__ctor:near
+extern _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb:near
 extern CTaskSimpleHitWall__ctor:near
 extern CTaskSimpleMoveAchieveHeading__ctor:near
 extern _ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb:near
@@ -177,7 +177,7 @@ push 0
 push ecx
 push edx
 mov ecx, eax
-call near ptr CTaskComplexMoveFollowPointRoute__ctor
+call near ptr _ZN28CTaskComplexFollowPointRouteC2EiRK11CPointRouteiffbbb
 pop esi
 mov ecx, dword ptr [esp + 0Ch]
 mov dword ptr fs:[0], ecx

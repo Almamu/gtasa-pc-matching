@@ -74,4 +74,6 @@ public:
     CVector GetPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend, CAnimBlendAssociation *pAnim);
     CVector GetLocalPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend, CAnimBlendAssociation *pAnim);
     void SetPedAndCarLinkState(int nState) { m_nZFlag = nState; }
+    int GetZFlag() { return m_nZFlag; }
+    int GetTargetDoor() { return m_iTargetDoor; }
 };

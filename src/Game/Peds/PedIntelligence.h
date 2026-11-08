@@ -187,6 +187,18 @@ public:
 
 extern CInterestingEvents g_InterestingEvents;
 
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+};
+
+class CObjectPotentialCollisionScanner
+{
+public:
+    static const float ms_fObjectAvoidDistance;
+};
+
 class CPedIntelligence
 {
     friend class CRunningScript;
@@ -229,6 +241,7 @@ public:
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
     class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
+    float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
@@ -359,4 +372,5 @@ public:
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
+    static bool8 AreFriends(const CPed &ped1, const CPed &ped2);
 };

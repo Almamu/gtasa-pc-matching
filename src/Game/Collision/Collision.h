@@ -20,14 +20,66 @@ class CColTriangle;
 class CColTrianglePlane;
 class CVector;
 class CStoredCollPoly;
+class CEntity;
+class CMatrix;
+class CVehicle;
+
+// CColCacheEntry::type: which of the ids the entry holds (pEnt is set on every entry: NULL for one more volume of the
+// previous entry's entity). Names Android's, not the original's (unconfirmed)
+#define CACHE_ENTRY_ENT 0
+#define CACHE_ENTRY_TRI 1  // triId; a triangle hit from behind is stored as 0xffff - its index
+#define CACHE_ENTRY_SPH 2
+#define CACHE_ENTRY_BOX 3
+
+// the camera's caches (CCollision::CameraConeCastVsWorldCollision's two arrays); name Android's (unconfirmed)
+#define NUM_COL_CACHE_ENTRIES 100
+
+// 0x10 bytes
+class CColCacheEntry
+{
+public:
+    uint8 type;  // 0x0
+    CEntity *pEnt;  // 0x4
+    uint16 triId;  // 0x8
+    uint16 sphId;  // 0xa
+    uint16 boxId;  // 0xc
+    bool AddNewEnt(CEntity *pNewEnt)
+    {
+        pEnt = pNewEnt;
+        type = CACHE_ENTRY_ENT;
+        return true;
+    }
+    bool AddNewTri(int32 id)
+    {
+        triId = id;
+        type = CACHE_ENTRY_TRI;
+        return true;
+    }
+    bool AddNewSph(int32 id)
+    {
+        sphId = id;
+        type = CACHE_ENTRY_SPH;
+        return true;
+    }
+    bool AddNewBox(int32 id)
+    {
+        boxId = id;
+        type = CACHE_ENTRY_BOX;
+        return true;
+    }
+};
 
 class CCollision
 {
 public:
+    static bool bCamCollideWithVehicles;
+    static bool bCamCollideWithObjects;
+    static bool bCamCollideWithBuildings;
+    static bool bCamCollideWithPeds;
+    static float relVelCamCollisionVehiclesSqr;
     static uint32 ms_iProcessLineNumCrossings;
 
 protected:
-    // its constructor makes it a global with an initialiser, so it's only declared here (unk_96592c)
     static CLinkList<CCollisionData *> ms_colModelCache;
     static eLevelName ms_collisionInMemory;
 
@@ -35,11 +87,6 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
-    static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel,
-                                bool bSeeThroughStuff, bool bShootThroughStuff);
-    static bool ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel,
-                                    CColPoint &colPoint, float &fCollisionRatio, bool bSeeThroughStuff,
-                                    bool bShootThroughStuff, CStoredCollPoly *pStoredPoly);
     static void CalculateTrianglePlanes(CColModel *pModel);
     static void RemoveTrianglePlanes(CColModel *pModel);
     static void CalculateTrianglePlanes(CCollisionData *pColData);
@@ -83,7 +130,41 @@ public:
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
                                               CColSphere *pB);
     static void SortOutCollisionAfterLoad();
+    static bool IsStoredPolyStillValidVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint,
+                                                   CStoredCollPoly *pStoredPoly);
+    static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
+                                bool bShootThroughStuff);
+    static bool ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
+                                   float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff);
+    static bool ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
+                                    float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff,
+                                    CStoredCollPoly *pStoredPoly);
     static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                   CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                   bool bReturnAllCollisions);
+    static bool CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, float *pDist, float minDist);
+    static bool CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
+                                            CColSphere *pB);
+    static bool CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
+                                             CColSphere *pB, CVector *pMyVel);
+    static bool BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB);
+    static void GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CColSphere *pB);
+    static bool SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *pS);
+    static bool SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
+                                       CollisionVector *pVerts);
+    static bool SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEntity);
+    static bool SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest, CColCacheEntry *pTest,
+                                   int32 *pNumWrite, CColCacheEntry *pWrite);
+    static bool SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox);
+    static int32 RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert);
+    static int32 GetPrincipleAxis(CVector *pNormal);
+    static bool PointInPoly(CVector *pP, CColTriangle *pPoly, CVector *pNormal, CVector *pV);
+    static void ClosestPointOnLine(CVector *pP, CVector *pS, CVector *pE, CVector *pClosest);
+    static void ClosestPointsOnPoly(CColTriangle *pP, CVector *pV, CVector *pClosest, CVector *pVec);
+    static void Closest3(CVector *pP, CVector *pClosest);
+    static void ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *pClosest);
+    static bool CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVector *pNorm, float *pNearestDist);
+    static bool CheckPeds(CVector *pSource, CVector *pNorm, float *pNearest);
+    static bool SphereVsEntity(CColSphere *pA, CEntity *pEntity);
+    static bool IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehicleTest);
 };

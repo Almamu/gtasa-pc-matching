@@ -255,6 +255,28 @@ public:
             i++;
         }
     }
+    bool IsUserModel(const int iModelIndex)
+    {
+        if (!m_bUseList)
+            return true;
+        for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
+        {
+            // the model index first: CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect
+            // compares `cmp ecx, [esi + eax*4]`
+            if (iModelIndex == m_userTypes[i])
+                return true;
+        }
+        return false;
+    }
+    bool IsUserType(const int iPedType)
+    {
+        for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
+        {
+            if (m_userTypes[i] == SLOT_IS_PEDTYPE && m_userTypesByPedType[i] == iPedType)
+                return true;
+        }
+        return false;
+    }
 };
 
 // 0x24 bytes
