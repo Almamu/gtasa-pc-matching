@@ -3981,7 +3981,7 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
         break;
     case 441:  // rcbandit
     case 564:  // rctiger
-        // FAKEMATCH (#FM1): the original reads m_bPlayerDriven here and drops it, as if both arms were the same call;
+        // FAKEMATCH (#1058): the original reads m_bPlayerDriven here and drops it, as if both arms were the same call;
         // Android calls ProcessDummyRCCar alone
         if (m_bPlayerDriven)
             ProcessDummyRCCar(VehicleParams);
@@ -3998,7 +3998,7 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
         ProcessVehicleSkidding(VehicleParams);
         ProcessVehicleFlatTyre(VehicleParams);
         ProcessVehicleSirenAlarmHorn(VehicleParams);
-        // FAKEMATCH (#FM1): as for the RC cars above
+        // FAKEMATCH (#1058): as for the RC cars above
         if (m_bPlayerDriven)
             ProcessDummyGolfCart(VehicleParams);
         else
@@ -4133,7 +4133,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver()
         m_CurrentRotorFrequency = -1.0f;
         m_CurrentDummyEngineVolume = -100.0f;
     }
-    // FAKEMATCH (#FM1): the original tests AE_BMX here and does nothing, which an empty arm reproduces
+    // FAKEMATCH (#1058): the original tests AE_BMX here and does nothing, which an empty arm reproduces
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
     {
     }
@@ -5445,7 +5445,7 @@ void CAEVehicleAudioEntity::ProcessDummyStateTransition(Int16 NewState, float fR
             m_State = AE_SOUND_ENGINE_OFF;
             CancelVehicleEngineSound(AE_SOUND_CAR_REV);
             CancelVehicleEngineSound(AE_SOUND_CAR_ID);
-            // FAKEMATCH (#FM1): only this return puts the shared CancelVehicleEngineSound(AE_SOUND_CAR_ID) tail
+            // FAKEMATCH (#1058): only this return puts the shared CancelVehicleEngineSound(AE_SOUND_CAR_ID) tail
             // after this arm, where the original has it
             return;
         }
