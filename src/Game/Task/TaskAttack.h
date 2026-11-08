@@ -360,7 +360,17 @@ enum eGunCommand
 
 class CTaskSimpleUseGun : public CTaskSimple
 {
-    uint8 _pad08[0x10 - 8];
+public:
+    static float WEAPON_RE_AIM_RATE;
+private:
+    bool m_bIsFinished;  // 0x08
+    bool m_bIsInControl;  // 0x09
+    bool m_bMoveControl;  // 0x0a
+    bool m_bFiredGun;  // 0x0b
+    bool8 m_bBlockedLOS;  // 0x0c: a byte, as CTaskSimpleGunControl::ProcessPed converts it to bool
+    uint8 m_nFireGunThisFrame;  // 0x0d
+    bool8 m_bSkipAim;  // 0x0e
+    int8 m_nNextCommand;  // 0x0f
     int8 m_nLastCommand;  // 0x10
     uint8 _pad11[0x30 - 0x11];
     CWeaponInfo *m_pWeaponInfo; // 0x30
@@ -377,6 +387,7 @@ public:
     CWeaponInfo *GetWeaponInfo() { return m_pWeaponInfo; }
     void ClearAnim(CPed *pPed);
     int8 GetCurrentCommand() const { return m_nLastCommand; }
+    bool GetSkipAim() const { return m_bSkipAim; }
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 

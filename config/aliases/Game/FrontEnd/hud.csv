@@ -119,6 +119,8 @@ name,label
 ?m_ZoneNameTimer@CHud@@2HA,_ZN4CHud15m_ZoneNameTimerE
 ?m_ZoneState@CHud@@2HA,_ZN4CHud11m_ZoneStateE
 ?m_ZoneToPrint@CHud@@2PADA,_ZN4CHud13m_ZoneToPrintE
+?m_f3rdPersonCHairMultX@CCamera@@2MA,unk_b6ec14
+?m_f3rdPersonCHairMultY@CCamera@@2MA,unk_b6ec10
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_pLastVehicleName@CHud@@2PADA,_ZN4CHud18m_pLastVehicleNameE
 ?m_pLastZoneName@CHud@@2PADA,_ZN4CHud15m_pLastZoneNameE
@@ -134,11 +136,11 @@ name,label
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?num_menus_in_use@CMenuSystem@@0EA,_ZN11CMenuSystem16num_menus_in_useE
-?statid@@3FA,statid
+?statid@@3GA,statid
 ?textBoxWidth@@3MA,textBoxWidth
 ?textBoxYOffset@@3MA,textBoxYOffset
 ?unk_baa468@@3MA,unk_baa468
-?unk_baa46c@@3FA,unk_baa46c
+?unk_baa46c@@3GA,unk_baa46c
 _HudColour,HudColour
 __local_src_Game_FrontEnd_hud_?$S1@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,unk_bab224
 __local_src_Game_FrontEnd_hud_?$S2@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,unk_bab21c
