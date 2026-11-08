@@ -40,6 +40,9 @@ public:
         ALLCARSARESHIT_CHEAT = 46,
         ALLCARSAREGREAT_CHEAT = 47,
         FLYINGCARS_CHEAT = 48,
+        VEHICLEOFDEATH_CHEAT = 52,
+        // Cars float away when hit (used by CPhysical's collision response).
+        SUPERPOWERCAR_CHEAT = 54,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
         SCUBA_CHEAT = 62,
@@ -145,6 +148,15 @@ public:
             CountrysideInvasionCheat();
     }
 };
+
+// the out-of-line copy is streaming.cpp's (407410); Population.cpp's ChooseCivilianOccupationForVehicle inlines it
+inline bool CCheat::IsPopulationCheatActive()
+{
+    return m_aCheatsActive[ELVISLIVES_CHEAT] || m_aCheatsActive[VILLAGEPEOPLE_CHEAT] ||
+           m_aCheatsActive[BEACHPARTY_CHEAT] || m_aCheatsActive[GANGS_CHEAT] || m_aCheatsActive[NINJA_CHEAT] ||
+           m_aCheatsActive[LOVECONQUERSALL_CHEAT] || m_aCheatsActive[FUNHOUSE_CHEAT] ||
+           m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
+}
 
 inline bool8 CCheat::IsRecruitCheatActive()
 {

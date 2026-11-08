@@ -6,6 +6,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Control/Route.h"
@@ -19,6 +20,129 @@
 inline float GetVehicleBoundRadius(CVehicle *pVehicle)
 {
     return CModelInfo::GetModelInfo(pVehicle->GetModelIndex())->GetColModel().GetBoundRadius();
+}
+
+#ifdef NONMATCHING
+// 8 bytes: the original adds the x components as position + offset and y and z as offset + position; cl gives
+// offset + position for all three, whichever order FromAdd's arguments, or a sum written per component, are in
+// (docs/symptoms/2026-11-07-1121-a-commutative-load-order-from-one-pointer-wont-move.md)
+void CEntitySeekPosCalculatorXYOffset::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                            CVector &vSeekPos) const
+{
+    CVector vTarget;
+    vTarget.FromAdd(entity.GetPosition(), m_vOffset);
+
+    CPedGeometryAnalyser::ComputeClearTarget(ped, vTarget, vSeekPos);
+}
+#endif
+
+#ifdef NONMATCHING
+// 2 bytes: the original multiplies y as m_fRadius * cos, loading m_fRadius first; vDir *= m_fRadius, FromMultiply,
+// vDir * m_fRadius and m_fRadius * vDir all load cos first
+// (docs/symptoms/2026-11-07-1121-a-commutative-load-order-from-one-pointer-wont-move.md)
+void CEntitySeekPosCalculatorRadiusAngleOffset::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                                     CVector &vSeekPos) const
+{
+    const CVector &vForward = entity.GetForward();
+    float fEntityHeading = CGeneral::GetRadianAngleBetweenPoints(vForward.x, vForward.y, 0.0f, 0.0f);
+    fEntityHeading = CGeneral::LimitRadianAngle(fEntityHeading);
+    float fTargetHeading = fEntityHeading + m_fAngle;
+    fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
+
+    CVector vDir(-CMaths::Sin(fTargetHeading), CMaths::Cos(fTargetHeading), 0.0f);
+    vDir *= m_fRadius;
+
+    CVector vTarget;
+    vTarget.FromAdd(entity.GetPosition(), vDir);
+
+    CPedGeometryAnalyser::ComputeClearTarget(ped, vTarget, vSeekPos);
+}
+#endif
+
+void CEntitySeekPosCalculatorDriving::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                           CVector &vSeekPos) const
+{
+    CPedGeometryAnalyser::ComputeClearTarget(ped, entity.GetPosition(), vSeekPos);
+}
+
+void CEntitySeekPosCalculatorEntitySurface::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                                 CVector &vSeekPos) const
+{
+    CPedGeometryAnalyser::ComputeClosestSurfacePoint(ped, (CEntity &)entity, vSeekPos);
+}
+
+void CEntitySeekPosCalculatorFixedPos::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                            CVector &vSeekPos) const
+{
+    CPedGeometryAnalyser::ComputeClearTarget(ped, m_vecPos, vSeekPos);
+}
+
+// FAKEMATCH (#1078): CPlaceable::GetRight is out of line in Placeable.h, but the original has its body in VehicleId's
+// ComputeEntitySeekPos, shaped like GetForward, where Android calls entity.GetRight()
+inline CVector GetPlaceableRight(const CPlaceable &placeable)
+{
+    if (placeable.m_pMat)
+        return placeable.m_pMat->GetRight();
+    return placeable.m_transform.GetRight();
+}
+
+void CEntitySeekPosCalculatorVehicleId::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                             CVector &vSeekPos) const
+{
+    CVector pos = entity.GetPosition();
+    CVector forward = entity.GetForward();
+    CVector right = GetPlaceableRight(entity);
+
+    CColModel *colModel = &CModelInfo::GetColModel(entity.GetModelIndex());
+    CVector bBoxMin = colModel->GetBoundBoxMin();
+    CVector bBoxMax = colModel->GetBoundBoxMax();
+
+    // m_posId 0 to 2: beside the left side, at its front, middle and back; 3 to 5: the same beside the right side
+    CVector vTarget;
+    if (m_posId < 3)
+    {
+        vTarget.FromAdd(pos, right * (bBoxMin.x - 0.5f));
+
+        if (m_posId == 0)
+            vTarget.FromAdd(forward * (bBoxMax.y * 0.5f), vTarget);
+        else if (m_posId == 2)
+            vTarget.FromAdd(forward * (bBoxMin.y * 0.5f), vTarget);
+    }
+    else
+    {
+        vTarget.FromAdd(pos, right * (bBoxMax.x + 0.5f));
+
+        if (m_posId == 3)
+            vTarget.FromAdd(forward * (bBoxMax.y * 0.5f), vTarget);
+        else if (m_posId == 5)
+            vTarget.FromAdd(forward * (bBoxMin.y * 0.5f), vTarget);
+    }
+
+    vSeekPos = vTarget;
+}
+
+CFollowLeaderOffSets::CFollowLeaderOffSets()
+{
+    m_fScale = 1.0f;
+    float offset = 0.25f;
+
+    m_offsets[0] = CVector2D(-m_fScale, m_fScale);
+    m_offsets[1] = CVector2D(m_fScale, m_fScale);
+    m_offsets[2] = CVector2D(0.0f, m_fScale);
+    m_offsets[3] = CVector2D(-m_fScale, 0.0f);
+    m_offsets[4] = CVector2D(m_fScale, 0.0f);
+    m_offsets[5] = CVector2D(-m_fScale, -m_fScale);
+    m_offsets[6] = CVector2D(0.0f, -m_fScale);
+    m_offsets[7] = CVector2D(m_fScale, -m_fScale);
+
+    m_movingOffsets[0] = CVector2D(-m_fScale, 0.0f);
+    m_movingOffsets[1] = CVector2D(m_fScale, 0.0f);
+    m_movingOffsets[2] = CVector2D(0.0f, -(m_fScale + offset));
+    m_movingOffsets[3] = CVector2D(-(m_fScale + offset), -(m_fScale + offset));
+    m_movingOffsets[4] = CVector2D(m_fScale + offset, -(m_fScale + offset));
+    m_movingOffsets[5] = CVector2D(0.0f, -2.0f * (m_fScale + offset));
+    m_movingOffsets[6] = CVector2D(-m_fScale, -2.0f * (m_fScale + offset));
+    m_movingOffsets[7] = CVector2D(m_fScale, -2.0f * (m_fScale + offset));
 }
 
 const CFollowLeaderOffSets CTaskComplexFollowLeaderInFormation::ms_offsets;

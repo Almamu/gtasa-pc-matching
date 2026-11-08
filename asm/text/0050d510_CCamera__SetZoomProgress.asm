@@ -8,10 +8,10 @@ extern unk_858b8c:byte
 extern unk_859070:byte
 extern unk_8595ec:byte
 extern unk_85a994:byte
-public CCamera__SetZoomProgress
+public _ZN7CCamera14ProcessFOVLerpEf
 public loc_50d562
 .text segment byte public use32 'CODE'
-CCamera__SetZoomProgress:
+_ZN7CCamera14ProcessFOVLerpEf:
 mov al, byte ptr [ecx + 0CB4h]
 test al, al
 mov byte ptr [ecx + 0CB5h], 1

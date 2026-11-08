@@ -958,7 +958,7 @@ public unk_8ccf18
 public unk_8ccf1c
 public unk_8ccf20
 public unk_8ccf23
-public daysInMonth
+public _ZN6CClock11daysInMonthE
 public unk_8ccf2c
 public unk_8ccf30
 public unk_8ccf6c
@@ -2859,7 +2859,7 @@ unk_8ccf20:
 db 066h,066h,0A6h
 unk_8ccf23:
 db 03Fh
-daysInMonth:
+_ZN6CClock11daysInMonthE:
 db 01Fh,01Dh,01Fh,01Eh,01Fh,01Eh,01Fh,01Fh
 unk_8ccf2c:
 db 01Eh,01Fh,01Eh,01Fh

@@ -36,7 +36,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f6030,src/Game/Vehicles/train.cpp,??0CTrain@@QAE@HE@Z,matching,720,90,848ac0,32,cc,848ac0
 6f6300,src/Game/Vehicles/train.cpp,??_GCTrain@@UAEPAXI@Z,matching,32,90,,,,
 6f6320,src/Game/Vehicles/train.cpp,?IsInTunnel@CTrain@@QAE_NXZ,matching,80,90,,,,
+6f6370,src/Game/Vehicles/train.cpp,?OpenDoor@CTrain@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,matching,720,90,848ae0,48,cc,848ae0
 6f6640,src/Game/Vehicles/train.cpp,?MarkSurroundingEntitiesForCollisionWithTrain@@YAXVCVector@@MPAVCEntity@@_N@Z,matching,528,90,,,,
+6f6850,src/Game/Vehicles/train.cpp,?RemoveRandomPassenger@CTrain@@QAEXXZ,matching,464,90,848b10,32,cc,848b10
 6f6a20,src/Game/Vehicles/train.cpp,?RemoveMissionTrains@CTrain@@SAXXZ,matching,128,90,,,,
 6f6aa0,src/Game/Vehicles/train.cpp,?RemoveAllTrains@CTrain@@SAXXZ,matching,192,90,,,,
 6f6b60,src/Game/Vehicles/train.cpp,?ReleaseMissionTrains@CTrain@@SAXXZ,matching,112,90,,,,
@@ -48,3 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f7260,src/Game/Vehicles/train.cpp,?IsNextStationAllowed@CTrain@@SA_NPAV1@@Z,matching,144,90,,,,
 6f72f0,src/Game/Vehicles/train.cpp,?SkipToNextAllowedStation@CTrain@@SAXPAV1@@Z,matching,336,90,,,,
 6f7440,src/Game/Vehicles/train.cpp,?InitTrains@CTrain@@SAXXZ,matching,272,90,,,,
+6f7550,src/Game/Vehicles/train.cpp,?CreateMissionTrain@CTrain@@SAXVCVector@@_NIPAPAV1@2HH1@Z,matching,944,90,848b30,32,cc,848b30
+6f7900,src/Game/Vehicles/train.cpp,?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,nonmatching,2160,90,,,,
+6f8170,src/Game/Vehicles/train.cpp,?AddNearbyPedAsRandomPassenger@CTrain@@QAEXXZ,matching,1328,90,848b50,96,cc,848b50
+6f86a0,src/Game/Vehicles/train.cpp,?ProcessControl@CTrain@@UAEXXZ,nonmatching,5904,90,,,,

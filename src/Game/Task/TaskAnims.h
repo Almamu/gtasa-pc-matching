@@ -204,6 +204,55 @@ public:
     bool8 UseFatHands(CPed *pPed);
 };
 
+// Inline in Android, where CTaskComplexHit(ByGun)Response::CreateFirstSubTask inlines them: PC calls them
+class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromFront();
+};
+
+class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromBack();
+};
+
+class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromLeft();
+};
+
+class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromRight();
+};
+
+class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromFront();
+};
+
+class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromRear();
+};
+
+class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromLeft();
+};
+
+class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitByGunFromRight();
+};
+
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
@@ -233,6 +282,18 @@ public:
     virtual CTask *Clone() const;
 };
 
+class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
+{
+public:
+    CTaskSimpleLookAbout(const int iDuration)
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)9, 4.0f, -4.0f, iDuration,
+                                  CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
+    {
+    }
+    virtual CTask *Clone() const;
+    virtual bool IsInterruptable(const CPed *) const;
+};
+
 // 0x20 bytes
 class CTaskSimpleScratchHead : public CTaskSimple
 {
@@ -244,4 +305,11 @@ public:
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+};
+
+// Inline in Android, where CTaskComplexUseAttractor::CreateFirstSubTask inlines it: PC calls it
+class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleUseAtm();
 };

@@ -17,3 +17,8 @@ order the element types are first used in the header: the five constructors, the
 the members and statics are declared. A copy only comes out if this file uses it: the `const CTask *` and `CVector`
 constructors are only used by the static initialisers of `ms_tasks` and `ms_displacements`, which have destructors and
 can't be defined here (PR #548), so `5edd10` and `5edd20` stay in asm.
+
+**Later (#235's second part):** with `ms_tasks` and `ms_displacements` defined (globals with constructors link since
+`b9447f5a`), the file emits the `const CTask *` and `CVector` copies too: `5edd10` and `5edd20` matched, and so did their
+`_Buy`s, allocators, `_Vector_val` constructors and the `const CTask *` destructor, which only the static initialisers and
+destructors use.

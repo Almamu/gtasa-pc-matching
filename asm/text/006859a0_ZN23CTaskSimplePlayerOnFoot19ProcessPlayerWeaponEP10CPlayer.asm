@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CPedDamageResponseCalculator__dtor:near
 extern CPedIntelligence__TestForStealthKill:near
 extern CPlaceable__getTopVector:near
-extern CTaskSimpleThrowProjectile__ctor:near
+extern _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector:near
 extern CTask_86DA74__constructor:near
 extern TheCamera:byte
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
@@ -1118,7 +1118,7 @@ mov ecx, dword ptr [esp + 028h]
 mov dword ptr [edx + 8], ecx
 push 0
 mov ecx, eax
-call near ptr CTaskSimpleThrowProjectile__ctor
+call near ptr _ZN26CTaskSimpleThrowProjectileC2EP7CEntity7CVector
 jmp short loc_686532
 loc_686530:
 xor eax, eax

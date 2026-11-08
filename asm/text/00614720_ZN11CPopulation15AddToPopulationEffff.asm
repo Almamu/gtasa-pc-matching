@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CCamera__IsSphereVisible:near
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CEntity__updateRwMatrix:near
 extern CPlaceable__SetPosition:near
 extern CTaskComplexSunbathe__CanSunbathe:near
@@ -1394,7 +1394,7 @@ mov edi, dword ptr [esp + 014h]
 fst dword ptr [ebp + 055Ch]
 push edi
 fstp dword ptr [ebp + 0558h]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov al, byte ptr [esp + 01Bh]
 xor esi, esi
 test al, al
@@ -1412,7 +1412,7 @@ test esi, esi
 je near ptr loc_615729
 push edi
 mov ecx, esi
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [esp + 0B8h]
 add eax, 020h

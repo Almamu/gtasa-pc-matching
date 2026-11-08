@@ -241,10 +241,13 @@ class CPedIntelligence;
 
 class CPed : public CPhysical
 {
+    // CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores m_nPedState without SetPedState
+    friend class CTaskComplexLeaveCarAndDie;
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
     void SetWasStanding(bool bWasStanding) { m_nPedFlags.bWasStanding = bWasStanding; }
+    void KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims);
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
@@ -273,6 +276,10 @@ public:
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
+    friend class CTaskSimpleCarSetPedOut;
+    friend class CTaskSimpleCarSetPedSlowDraggedOut;
+    friend class CTaskSimpleCarSlowDragPedOut;
+    friend class CEventHandler;  // ComputeReviveResponse stores m_nPedState
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
@@ -288,7 +295,8 @@ public:
     float m_fHeadingChangeRate;  // 0x560
     uint8 _pad564[0x4];  // 0x564: not declared yet
     CPhysical *m_pGroundPhysical;  // 0x568
-    uint8 _pad56c[0x18];  // 0x56c: not declared yet
+    CVector m_vecGroundOffset;  // 0x56c
+    CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
     uint8 _pad588[0x4];  // 0x588: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
@@ -300,7 +308,7 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
@@ -312,12 +320,15 @@ public:
     uint8 _pad734[0x4];  // 0x734: not declared yet
     CEntity *m_pEntLookEntity;  // 0x738
     float m_fLookHeading;  // 0x73c
-    uint8 _pad740[0x8];  // 0x740: not declared yet
+    uint8 _pad740[0x4];  // 0x740: not declared yet
+    uint32 m_nUnconsciousTimer;  // 0x744
     uint32 m_nLookTimer;  // 0x748
-    uint8 _pad74c[0x4];  // 0x74c: not declared yet
+    uint32 m_nAttackTimer;  // 0x74c
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x2f];  // 0x755: not declared yet
+    uint8 _pad755[0x1];  // 0x755: not declared yet
+    UInt16 m_MoneyCarried;  // 0x756
+    uint8 _pad758[0x784 - 0x758];  // 0x758: not declared yet
     int32 m_nOriginalWeaponAmmo;  // 0x784
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
@@ -355,12 +366,12 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void ClearAll();
     void ClearAimFlag();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
     void SetPedType(int32 nPedType) { m_nPedType = nPedType; }
-    void ClearAll();
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);
@@ -390,6 +401,7 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    bool GetWasStanding() const { return m_nPedFlags.bWasStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
     bool PedIsReadyForConversation(bool bRandomConversation);
@@ -399,13 +411,17 @@ public:
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
     bool IsAlive() const;
+    void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     void RestoreHeadingRate();
+    void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();
+    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
+    void CreateDeadPedMoney();
     void SetCurrentWeapon(eWeaponType Type);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {
@@ -419,10 +435,19 @@ public:
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    void CreateDeadPedWeaponPickups();
+    void DeadPedMakesTyresBloody();
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
+    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void ReplaceWeaponWhenExitingVehicle();
+    void CalculateNewOrientation();
+    bool PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes);
+    void SetPedPositionInCar();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
+    void SetHeadingChangeRate(const float fRate) { m_fHeadingChangeRate = fRate; }
+    float GetHeadingChangeRate() const { return m_fHeadingChangeRate; }
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
@@ -445,11 +470,9 @@ public:
     bool CanBeArrested();
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
-    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
     bool DoGunFlash(int32 nDuration, bool bLHand);
     float GetBikeRidingSkill();
     void SetLookTimer(uint32 nTime);
-    void SetRadioStation();
     void Undress(char *ModelFilename);
     void UpdateStatEnteringVehicle();
     void UpdateStatLeavingVehicle();

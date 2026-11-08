@@ -10,6 +10,8 @@
 class CEntity;
 class CObject;
 class CVehicle;
+class CColSphere;
+class CPed;
 
 class CTaskSimpleGoTo : public CTaskSimple
 {
@@ -36,6 +38,12 @@ public:
         }
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
+    const CVector &GetTarget() const { return m_vTarget; }
+    int GetMoveState() const { return m_iMoveState; }
+protected:
+    bool HasCircledTarget(CPed *pPed);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
 };
 
 class CTaskSimpleGoToPoint : public CTaskSimpleGoTo
@@ -49,10 +57,16 @@ class CTaskSimpleGoToPoint : public CTaskSimpleGoTo
 public:
     CTaskSimpleGoToPoint(const int, const CVector &, const float, const bool, const bool);
     virtual ~CTaskSimpleGoToPoint();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleGoToPoint(m_iMoveState, m_vTarget, m_fTargetRadius, m_bSlowSmoothlyApproachTarget,
+                                        m_bMustOverShootTarget);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GO_TO_POINT; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    bool WasTaskSuccessful() { return m_bSuccessful; }
+    void SetDontCompleteThisFrame() { m_bDontCompleteThisFrame = true; }
 };
 
 class CTaskSimpleAchieveHeading : public CTaskSimple
@@ -68,10 +82,27 @@ private:
 public:
     CTaskSimpleAchieveHeading(const float, const float, const float);
     virtual ~CTaskSimpleAchieveHeading();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleAchieveHeading(m_fDesiredHeading, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    void SetHeading(const float fDesiredHeading, const float fHeadingChangeRateFrac, const float fHeadingTolerance,
+                    const bool bForce)
+    {
+        if (bForce || m_fDesiredHeading != fDesiredHeading || m_fHeadingChangeRateFrac != fHeadingChangeRateFrac ||
+            m_fHeadingTolerance != fHeadingTolerance)
+        {
+            m_fDesiredHeading = fDesiredHeading;
+            m_fHeadingChangeRateFrac = fHeadingChangeRateFrac;
+            m_fHeadingTolerance = fHeadingTolerance;
+        }
+    }
+private:
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
 };
 
 // 0x28 bytes: what CSetPiece::Update's new asks for
@@ -94,18 +125,116 @@ public:
     const CVector &GetTarget() const { return m_vTarget; }
     CTaskComplexGoToPointAndStandStill(const int, const CVector &, const float, const float, const bool, const bool);
     virtual ~CTaskComplexGoToPointAndStandStill();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_vTarget, m_fTargetRadius, m_fSlowDownDistance,
+                                                      m_bMustOverShootTarget, m_bStopExactly);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // inline, but its out-of-line copy is sub_46fe60. PC compares m_fTargetRadius with itself where Android has no
+    // radius test (fcomp st(0) in both copies)
+    void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
+                   const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false)
+    {
+        if (bForce || m_vTarget != vTarget || m_fTargetRadius != m_fTargetRadius ||
+            m_fSlowDownDistance != fSlowDownDistance)
+        {
+            m_vTarget = vTarget;
+            m_fTargetRadius = fTargetRadius;
+            m_fSlowDownDistance = fSlowDownDistance;
+            m_bNewTarget = true;
+        }
+    }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     int GetMoveState() const { return m_iMoveState; }
-    // out of line in the original (sub_46fe60)
-    void SetTarget(const CVector &vTarget, const float fTargetRadius = ms_fTargetRadius,
-                   const float fSlowDownDistance = ms_fSlowDownDistance, const bool bForce = false);
+    void SelectMoveState(CTaskSimpleGoToPoint *pGoToPoint, CPed *pPed, float fRunDistance, float fSprintDistance) const;
     void SetTrackingEntity(bool b) { m_bTrackingEntity = b; }
     bool WasTaskSuccessful() { return m_bWasSuccessful; }
+protected:
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
+};
+
+class CTaskComplexGoToPointAndStandStillTimed : public CTaskComplexGoToPointAndStandStill
+{
+public:
+    static const int ms_iTime;
+private:
+    int m_iTime;  // 0x28
+    CTaskTimer m_timer;  // 0x2c
+public:
+    CTaskComplexGoToPointAndStandStillTimed(const int, const CVector &, const float, const float, const int);
+    virtual ~CTaskComplexGoToPointAndStandStillTimed();
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointAndStandStillTimed(m_iMoveState, m_vTarget, m_fTargetRadius,
+                                                           m_fSlowDownDistance, m_iTime);
+    }
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual void StopTimer(const CEvent *pEvent);
+};
+
+class CTaskComplexGoToPointUntilCollisionAndStandStill : public CTaskComplexGoToPointAndStandStill
+{
+public:
+    CTaskComplexGoToPointUntilCollisionAndStandStill(const int iMoveState, const CVector &vTarget,
+                                                     const float fTargetRadius, const float fSlowDownDistance)
+        : CTaskComplexGoToPointAndStandStill(iMoveState, vTarget, fTargetRadius, fSlowDownDistance, false, false)
+    {
+    }
+    virtual ~CTaskComplexGoToPointUntilCollisionAndStandStill() {}
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointUntilCollisionAndStandStill(m_iMoveState, m_vTarget, m_fTargetRadius,
+                                                                    m_fSlowDownDistance);
+    }
+};
+
+// 0x30 bytes
+class CTaskComplexGoToPointAndStandStillAndAchieveHeading : public CTaskComplex
+{
+    int m_iMoveState;  // 0xc
+    CVector m_vTarget;  // 0x10
+    float m_fTargetRadius;  // 0x1c
+    float m_fDesiredHeading;  // 0x20
+    float m_fHeadingChangeRateFrac;  // 0x24
+    float m_fHeadingTolerance;  // 0x28
+    uint8 m_bNewTarget : 1;  // 0x2c
+public:
+    CTaskComplexGoToPointAndStandStillAndAchieveHeading(const int, const CVector &, const float, const float,
+                                                        const float, const float);
+    virtual ~CTaskComplexGoToPointAndStandStillAndAchieveHeading();
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointAndStandStillAndAchieveHeading(
+            m_iMoveState, m_vTarget, m_fDesiredHeading, m_fTargetRadius, m_fHeadingChangeRateFrac, m_fHeadingTolerance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL_AND_ACHIEVE_HEADING; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void SetTargetAndHeading(const CVector &vTarget, const float fTargetRadius, const float fDesiredHeading,
+                             const float fHeadingChangeRateFrac, const float fHeadingTolerance, const bool bForce)
+    {
+        if (bForce || m_vTarget != vTarget || m_fTargetRadius != fTargetRadius ||
+            m_fDesiredHeading != fDesiredHeading || m_fHeadingChangeRateFrac != fHeadingChangeRateFrac ||
+            m_fHeadingTolerance != fHeadingTolerance)
+        {
+            m_vTarget = vTarget;
+            m_fTargetRadius = fTargetRadius;
+            m_fDesiredHeading = fDesiredHeading;
+            m_fHeadingChangeRateFrac = fHeadingChangeRateFrac;
+            m_fHeadingTolerance = fHeadingTolerance;
+            m_bNewTarget = true;
+        }
+    }
+private:
+    CTask *CreateSubTask(const int iSubTaskType);
 };
 
 // 0x60 bytes
@@ -138,25 +267,58 @@ public:
 
 class CEntity;
 
+// 0x38 bytes
 class CTaskComplexGoToPointAiming : public CTaskComplex
 {
-    uint8 _pad0c[0x38 - 0xc];
 public:
     static const float ms_fTargetRadius;
     static const float ms_fSlowDownDistance;
+protected:
+    int m_iMoveState;  // 0xc
+    CEntity *m_pAimEntity;  // 0x10
+    CVector m_vecAimPos;  // 0x14
+    CVector m_vecMovePos;  // 0x20
+    float m_fMoveTargetRadius;  // 0x2c
+    float m_fSlowDownDistance;  // 0x30
+    uint8 m_bNewTarget : 1;  // 0x34
+public:
     CTaskComplexGoToPointAiming(const int, const CVector &, CEntity *, CVector, const float, const float);
     virtual ~CTaskComplexGoToPointAiming();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointAiming(m_iMoveState, m_vecMovePos, m_pAimEntity, m_vecAimPos,
+                                               m_fMoveTargetRadius, m_fSlowDownDistance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AIMING; }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    void SetTarget(const CVector &vTarget, const float fTargetRadius, const float fSlowDownDistance, const bool bForce)
+    {
+        if (bForce || m_vecMovePos != vTarget || m_fMoveTargetRadius != fTargetRadius ||
+            m_fSlowDownDistance != fSlowDownDistance)
+        {
+            m_vecMovePos = vTarget;
+            m_fMoveTargetRadius = fTargetRadius;
+            m_fSlowDownDistance = fSlowDownDistance;
+            m_bNewTarget = true;
+        }
+    }
+private:
+    CTask *CreateSubTask(const int iSubTaskType) const;
 };
 
+// The destructor is the implicit one: its copy only jumps to CTaskComplexGoToPointAiming's (66dfa0)
 class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming
 {
 public:
     CTaskComplexGoToPointShooting(const int, const CVector &, CEntity *, CVector, const float, const float);
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToPointShooting(m_iMoveState, m_vecMovePos, m_pAimEntity, m_vecAimPos,
+                                                 m_fMoveTargetRadius, m_fSlowDownDistance);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING; }
 };
 
 class CTaskComplexWander : public CTaskComplex
@@ -325,6 +487,21 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
+class CTaskComplexInvestigateDisturbance : public CTaskComplex
+{
+    CVector m_vTargetPos;
+    CEntity *m_pSourceEntity;
+public:
+    CTaskComplexInvestigateDisturbance(const CVector &, CEntity *);
+    virtual ~CTaskComplexInvestigateDisturbance();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 class CPedAttractor;
 
 // 0x2c bytes (its constructor, 66b640)
@@ -345,4 +522,51 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    const CVector &GetAttractPos() const { return m_vAttractPos; }
+};
+
+// 0x60 bytes (Clone's new); its asm labels say CTaskComplexMoveAvoidOtherPedWhileWandering
+class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex
+{
+public:
+    static const float ms_fPedAvoidRadius;
+    static const int ms_iPeriod;
+private:
+    CPed *m_pOtherPed;  // 0x0c
+    CVector m_vStartPoint;  // 0x10
+    CVector m_vTarget;  // 0x1c
+    CVector m_vDetourTarget;  // 0x28
+    CVector m_vNewTarget;  // 0x34
+    CTaskTimer m_Timer;  // 0x40
+    CTaskTimer m_DontQuitYetTimer;  // 0x4c
+    int m_iMoveState;  // 0x58
+    uint8 m_bDoingIK : 1;  // 0x5c
+    uint8 m_bWantsToQuit : 1;
+    uint8 m_bMovingTarget : 1;
+public:
+    CTaskComplexAvoidOtherPedWhileWandering(CPed *, const CVector &, const int);
+    virtual ~CTaskComplexAvoidOtherPedWhileWandering();
+    virtual CTask *Clone() const
+    {
+        CTask *p = new CTaskComplexAvoidOtherPedWhileWandering(m_pOtherPed, m_vTarget, m_iMoveState);
+        if (m_bMovingTarget)
+            ((CTaskComplexAvoidOtherPedWhileWandering *)p)->SetMovingTarget();
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetOtherPed() const { return m_pOtherPed; }
+    void SetMovingTarget() { m_bMovingTarget = true; }
+    void SetQuitFlag() { m_bWantsToQuit = true; }
+private:
+    void ComputeAvoidSphere(const CPed &ped, CColSphere &sphere);
+    bool ComputeDetourTarget(const CPed &ped);
+    bool ComputeDetourTarget(const CPed &ped, CColSphere &sphere);
+    bool NearbyPedsInSphere(const CPed &ped, const CColSphere &sphere, CPed **nearbyPeds, CPed **accountedPeds);
+    void ComputeSphere(CColSphere &sphere, CPed **accountedPeds);
+    void SetUpIK(CPed *pPed);
+    void QuitIK(CPed *pPed);
 };

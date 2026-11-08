@@ -811,7 +811,7 @@ void Idle(void *param)
     if (param == NULL)
         return;
 
-    if (!FrontEndMenuManager.m_field5c && TheCamera.GetFadeStage() != 2)
+    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != 2)
     {
         RwV2d pos;
         pos.x = RsGlobal.screenWidth * 0.5f;

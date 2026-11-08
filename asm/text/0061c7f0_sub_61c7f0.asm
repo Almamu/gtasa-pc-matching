@@ -11,7 +11,7 @@ extern _ZN12CAnimManager16GetAnimBlockNameE12AssocGroupId:near
 extern _ZN12CAnimManager17GetAnimationBlockEPKc:near
 extern _ZN12CAnimManager18RemoveAnimBlockRefEi:near
 extern _ZN12CAnimManager19ms_aAnimAssocGroupsE:byte
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern unk_c17155:byte
 public sub_61c7f0
 public loc_61c82a
@@ -118,9 +118,9 @@ loc_61c8d1:
 movsx esi, al
 sub esi, 4
 imul esi, esi, 088h
-mov edx, dword ptr [esi + meleeData]
+mov edx, dword ptr [esi + _ZN16CTaskSimpleFight12m_aComboDataE]
 cmp edx, 021h
-lea esi, [esi + meleeData]
+lea esi, [esi + _ZN16CTaskSimpleFight12m_aComboDataE]
 je near ptr loc_61c99c
 mov ecx, dword ptr [edi + 0Ch]
 cmp edx, ecx

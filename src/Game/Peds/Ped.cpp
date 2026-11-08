@@ -456,9 +456,9 @@ void CPed::SetRadioStation()
     if (!IsPlayer() && m_pMyVehicle && m_pMyVehicle->pDriver == this)
     {
         if (CGeneral::GetRandomTrueFalse())
-            m_pMyVehicle->m_VehicleAudioEntity.RadioStation = pModelInfo->GetFirstRadioStation();
+            m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = pModelInfo->GetFirstRadioStation();
         else
-            m_pMyVehicle->m_VehicleAudioEntity.RadioStation = pModelInfo->GetSecondRadioStation();
+            m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = pModelInfo->GetSecondRadioStation();
     }
 }
 

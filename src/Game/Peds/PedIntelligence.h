@@ -98,12 +98,21 @@ public:
 class CPedAcquaintanceScanner
 {
     friend class CPedIntelligence;
+public:
+    static float ms_fThresholdDotProduct;
 protected:
     CTaskTimer m_timer;  // 0x00
     bool m_bActivatedEverywhere;  // 0x0c
     bool m_bActivatedInVehicle;  // 0x0d
     bool m_bActivatedDuringScriptCommands;  // 0x0e
 public:
+    CPedAcquaintanceScanner(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
+                            const bool bActivatedDuringScriptCommands)
+    {
+        m_bActivatedEverywhere = bActivatedEverywhere;
+        m_bActivatedInVehicle = bActivatedInVehicle;
+        m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
+    }
     void SetActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                             const bool bActivatedDuringScriptCommands)
     {
@@ -111,6 +120,8 @@ public:
         m_bActivatedInVehicle = bActivatedInVehicle;
         m_bActivatedDuringScriptCommands = bActivatedDuringScriptCommands;
     }
+    void FindClosestAcquaintance(CPed &ped, const int iAcquaintanceScanTypeExclusive, CEntity **ppNearbyPeds,
+                                 const int iMaxNumPeds, CPed *&pAcquaintancePed, int &iAcquaintancePedScanType);
     void SetTimer(int32 msTime);
 };
 
@@ -151,9 +162,15 @@ public:
     enum EType
     {
         EPedsChatting = 1,
+        EPedSunbathing,
+        EPedUsingAttractor,
+        ESexyCar = 8,
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
+        ERoadRage = 18,
+        EFistFight,
+        ECarJacking,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,
@@ -178,7 +195,10 @@ class CPedIntelligence
     float m_fSeeingRange;  // 0xC0
     int m_iMaxNumFriendsToInform;  // 0xC4
     float m_fMaxInformFriendDistance;  // 0xC8
-    uint8 _padCC[0xD4 - 0xCC];  // 0xCC: not declared yet
+    float m_fFollowNodeThresholdDistance;  // 0xCC
+    int8 m_iNextEventResponseSequence;  // 0xD0
+    uint8 m_iHighestPriorityEventType;  // 0xD1
+    uint8 m_iHighestPriorityEventPriority;  // 0xD2
     CVehicleScanner m_vehicleScanner;  // 0xD4
     CPedScanner m_pedScanner;  // 0x124
     uint8 _pad174[0x18C - 0x174];  // 0x174: m_mentalState, not declared yet
@@ -187,6 +207,7 @@ class CPedIntelligence
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
+    float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
     static const int ms_iStaticCounterStuckCount;
     void FlushIntelligence();
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
@@ -202,6 +223,7 @@ public:
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     // inline in Android; PC calls an out-of-line copy (421050)
     void IncrementAngerAtPlayer(const int iAnger);
+    CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
@@ -211,6 +233,20 @@ public:
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
+    bool IsPedGoingForCarDoor();
+    void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
+    void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
+    void RemoveEvent(CEvent *pEvent) { m_eventGroup.Remove(pEvent); }
+    void TickEvents() { m_eventGroup.TickEvents(); }
+    void RemoveInvalidEvents(bool bEverythingButScriptEvents)
+    {
+        m_eventGroup.RemoveInvalidEvents(bEverythingButScriptEvents);
+    }
+    void ReorganiseEvents() { m_eventGroup.Reorganise(); }
+    CEvent *GetHighestPriorityEvent() const { return m_eventGroup.GetHighestPriorityEvent(); }
+    void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
+    int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
+    void IncrementAngerAtPlayer(const int iAnger);
     void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {
@@ -222,10 +258,14 @@ public:
         return p;
     }
     void SetPedDecisionMakerType(const int iType);
+    int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
     void AddTaskSecondaryFacialComplex(CTask *pTask)
     {
         m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
     }
+    void ProcessAfterPreRender();
+    void ProcessEventHandler();
+    void Process();
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {

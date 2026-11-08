@@ -1,6 +1,9 @@
 #include "GenericGameStorage.h"
 #include "SaveStructures.h"
 #include "../Control/gangwars.h"
+#include "../Control/garages.h"
+#include "../Control/pathfind.h"
+#include "../Vehicles/Automobile.h"
 #include "../Control/stuntjump.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
@@ -19,8 +22,10 @@
 #include "../Control/shopping.h"
 #include "../Control/tag.h"
 #include "../Peds/Gangs.h"
+#include "../Peds/Ped.h"
 #include "../Peds/PedType.h"
 #include "../Renderer/specialfx.h"
+#include <string.h>
 
 bool CGameLogic::Save()
 {
@@ -800,5 +805,205 @@ bool CRadar::Load()
             ms_RadarTrace[loop].pEntryExit =
                 CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
     }
+    return true;
+}
+
+bool CVehicle::Save()
+{
+    // PC sets the size before the structure's made
+    int32 SizeOfSaveStructure = sizeof(CVehicleSaveStructure);
+    CVehicleSaveStructure VehicleSaveStructure;
+    VehicleSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::SaveDataToWorkBuffer(&VehicleSaveStructure, sizeof(CVehicleSaveStructure));
+    return true;
+}
+
+bool CVehicle::Load()
+{
+    int32 SizeOfSaveStructure;
+    CVehicleSaveStructure VehicleSaveStructure;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&VehicleSaveStructure, sizeof(CVehicleSaveStructure));
+    VehicleSaveStructure.Extract(this);
+    return true;
+}
+
+bool CAutomobile::Save()
+{
+    CVehicle::Save();
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&Damage, sizeof(Damage));
+    return true;
+}
+
+bool CAutomobile::Load()
+{
+    CVehicle::Load();
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&Damage, sizeof(Damage));
+    return true;
+}
+
+void CSaveGarage::CopyGarageIntoSaveGarage(CGarage *pGarage)
+{
+    Type = pGarage->Type;
+    State = pGarage->State;
+
+    Flags = pGarage->Flags;
+    BaseX = pGarage->BaseX;
+    BaseY = pGarage->BaseY;
+    BaseZ = pGarage->BaseZ;
+    Delta1X = pGarage->Delta1X;
+    Delta1Y = pGarage->Delta1Y;
+    Delta2X = pGarage->Delta2X;
+    Delta2Y = pGarage->Delta2Y;
+    CeilingZ = pGarage->CeilingZ;
+    Delta1Length = pGarage->Delta1Length;
+    Delta2Length = pGarage->Delta2Length;
+    MinX = pGarage->MinX;
+    MaxX = pGarage->MaxX;
+    MinY = pGarage->MinY;
+    MaxY = pGarage->MaxY;
+    Openness = pGarage->Openness;
+    TimeOfNextEvent = pGarage->TimeOfNextEvent;
+    strcpy(Name, pGarage->Name);
+    OriginalType = pGarage->OriginalType;
+}
+
+void CSaveGarage::CopyGarageOutOfSaveGarage(CGarage *pGarage)
+{
+    pGarage->Type = Type;
+    pGarage->State = State;
+
+    pGarage->Flags = Flags;
+    pGarage->BaseX = BaseX;
+    pGarage->BaseY = BaseY;
+    pGarage->BaseZ = BaseZ;
+    pGarage->Delta1X = Delta1X;
+    pGarage->Delta1Y = Delta1Y;
+    pGarage->Delta2X = Delta2X;
+    pGarage->Delta2Y = Delta2Y;
+    pGarage->CeilingZ = CeilingZ;
+    pGarage->Delta1Length = Delta1Length;
+    pGarage->Delta2Length = Delta2Length;
+    pGarage->MinX = MinX;
+    pGarage->MaxX = MaxX;
+    pGarage->MinY = MinY;
+    pGarage->MaxY = MaxY;
+    pGarage->Openness = Openness;
+    pGarage->TimeOfNextEvent = TimeOfNextEvent;
+    pGarage->pCarToCollect = NULL;
+    strcpy(pGarage->Name, Name);
+    pGarage->OriginalType = OriginalType;
+}
+
+bool CGarages::Save()
+{
+    Int32 C, G, Garage;
+    CSaveGarage SaveGarage;
+
+    CloseHideOutGaragesBeforeSave();
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumGarages, sizeof(NumGarages));
+    CGenericGameStorage::SaveDataToWorkBuffer(&BombsAreFree, sizeof(BombsAreFree));
+    CGenericGameStorage::SaveDataToWorkBuffer(&RespraysAreFree, sizeof(RespraysAreFree));
+    CGenericGameStorage::SaveDataToWorkBuffer(&NoResprays, sizeof(NoResprays));
+    CGenericGameStorage::SaveDataToWorkBuffer(&CarsCollected, sizeof(CarsCollected));
+    CGenericGameStorage::SaveDataToWorkBuffer(&BankVansCollected, sizeof(BankVansCollected));
+    CGenericGameStorage::SaveDataToWorkBuffer(&PoliceCarsCollected, sizeof(PoliceCarsCollected));
+    for (C = 0; C < 4; C++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&CarTypesCollected[C], sizeof(CarTypesCollected[C]));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LastTimeHelpMessage, sizeof(LastTimeHelpMessage));
+
+    for (C = 0; C < 4; C++)
+    {
+        for (G = 0; G < 20; G++)
+        {
+            CGenericGameStorage::SaveDataToWorkBuffer(&aCarsInSafeHouse[G][C], sizeof(CStoredCar));
+        }
+    }
+
+    for (Garage = 0; Garage < NumGarages; Garage++)
+    {
+        SaveGarage.CopyGarageIntoSaveGarage(&aGarages[Garage]);
+        CGenericGameStorage::SaveDataToWorkBuffer(&SaveGarage, sizeof(SaveGarage));
+    }
+
+    return true;
+}
+
+bool CGarages::Load()
+{
+    Int32 C, G, Garage;
+    CSaveGarage SaveGarage;
+
+    CloseHideOutGaragesBeforeSave();
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumGarages, sizeof(NumGarages));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&BombsAreFree, sizeof(BombsAreFree));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&RespraysAreFree, sizeof(RespraysAreFree));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NoResprays, sizeof(NoResprays));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&CarsCollected, sizeof(CarsCollected));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&BankVansCollected, sizeof(BankVansCollected));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceCarsCollected, sizeof(PoliceCarsCollected));
+    for (C = 0; C < 4; C++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&CarTypesCollected[C], sizeof(CarTypesCollected[C]));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&LastTimeHelpMessage, sizeof(LastTimeHelpMessage));
+
+    for (C = 0; C < 4; C++)
+    {
+        for (G = 0; G < 20; G++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&aCarsInSafeHouse[G][C], sizeof(CStoredCar));
+        }
+    }
+
+    for (Garage = 0; Garage < NumGarages; Garage++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SaveGarage, sizeof(SaveGarage));
+        SaveGarage.CopyGarageOutOfSaveGarage(&aGarages[Garage]);
+    }
+
+    MessageStartTime = MessageEndTime = 0;
+    bCamShouldBeOutside = false;
+
+    return true;
+}
+
+bool CPathFind::Save()
+{
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumNodeSwitches, 4);
+    for (Int32 C = 0; C < NumNodeSwitches; C++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&NodeSwitches[C], sizeof(CNodesSwitchedOnOrOff));
+    return true;
+}
+
+bool CPathFind::Load()
+{
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumNodeSwitches, 4);
+    for (Int32 C = 0; C < NumNodeSwitches; C++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&NodeSwitches[C], sizeof(CNodesSwitchedOnOrOff));
+    return true;
+}
+
+bool CPed::Save()
+{
+    // PC sets the size before the structure's made, as CVehicle::Save does
+    int32 SizeOfSaveStructure = sizeof(CPedSaveStructure);
+    CPedSaveStructure PedSaveStructure;
+    PedSaveStructure.Construct(this);
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::SaveDataToWorkBuffer(&PedSaveStructure, sizeof(CPedSaveStructure));
+    return true;
+}
+
+bool CPed::Load()
+{
+    int32 SizeOfSaveStructure;
+    CPedSaveStructure PedSaveStructure;
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PedSaveStructure, sizeof(CPedSaveStructure));
+    PedSaveStructure.Extract(this);
     return true;
 }

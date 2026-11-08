@@ -171,6 +171,8 @@ public:
     virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
+    bool GetHasContacted() const { return m_nFlags.bHasContacted; }
+    bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
@@ -180,6 +182,9 @@ public:
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
+    bool GetIsStuck() const { return m_nFlags.bIsStuck; }
+    bool TreatAsPlayerForCollisions() { return m_info.nStatus == STATUS_PLAYER; }
     void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
