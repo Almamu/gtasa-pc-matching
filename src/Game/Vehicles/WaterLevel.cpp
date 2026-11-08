@@ -1903,3 +1903,168 @@ CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
 
     return pComponent;
 }
+
+// PC's texture shifts and water colour; the second and third layers' alphas (90 and 255) are variables here, names
+// unknown
+static int32 AlphaMain = 160;
+extern "C"
+{
+    int32 unk_8d380c = 90;
+    int32 unk_8d3810 = 255;
+    float TextureShiftU;
+    float TextureShiftV;
+    float TextureShiftSecondU;
+    float TextureShiftSecondV;
+    float TextureShiftHighLightU;
+    float TextureShiftHighLightV;
+    RwRGBA WaterColor;
+    RwRGBA WaterColorDebug;
+}
+
+void CWaterLevel::RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
+                                                    CRenPar P3, CRenPar P4, Int32 WaterLayer)
+{
+    float BaseTextureU, BaseTextureV;
+    float HeightOffset, DiffTexture;
+    uint8 Alpha;
+
+    if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 4)
+    {
+        RenderAndEmptyRenderBuffer();
+    }
+
+    switch (WaterLayer)
+    {
+    case WATERLAYER_MAIN:
+        BaseTextureU = MinX * 0.08f + TextureShiftU;
+        BaseTextureV = Y1 * 0.08f + TextureShiftV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.08f;
+        Alpha = AlphaMain;
+        HeightOffset = 0.0f;
+        break;
+    case WATERLAYER_SECOND:
+        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
+        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.04f;
+        Alpha = unk_8d380c;
+        HeightOffset = 0.0f;
+        break;
+    }
+
+    const int32 Try = 7;
+    BaseTextureU -= Try;
+    if (Y2 - Y1 > 0)
+        BaseTextureV -= Try;
+    else
+        BaseTextureV += Try;
+
+    const float Shading = 0.577f;
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureU);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureV);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], MinX, Y1, P1.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureU + (MaxX - MinX) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureV);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], MaxX, Y1, P2.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureU);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureV + (Y2 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], MinX, Y2, P3.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], BaseTextureU + (MaxX - MinX) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], BaseTextureV + (Y2 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], MaxX, Y2, P4.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored + 3;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 1;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 2;
+
+    TempBufferVerticesStored += 4;
+    TempBufferIndicesStored += 6;
+}
+
+void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
+                                                   Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer)
+{
+    const int32 Try = 7;
+
+    if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 3 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 3)
+    {
+        RenderAndEmptyRenderBuffer();
+    }
+
+    float BaseTextureU, BaseTextureV;
+    float DiffTexture, HeightOffset;
+    uint8 Alpha;
+
+    switch (WaterLayer)
+    {
+    case WATERLAYER_MAIN:
+        BaseTextureU = X1 * 0.08f + TextureShiftU;
+        BaseTextureV = Y1 * 0.08f + TextureShiftV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.08f;
+        Alpha = AlphaMain;
+        HeightOffset = 0.0f;
+        break;
+    case WATERLAYER_SECOND:
+        BaseTextureU = X1 * 0.04f + TextureShiftSecondU;
+        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.04f;
+        Alpha = unk_8d380c;
+        HeightOffset = 0.0f;
+        break;
+    }
+
+    BaseTextureU -= Try;
+    if (Y3 - Y1 > 0)
+        BaseTextureV -= Try;
+    else
+        BaseTextureV += Try;
+
+    const float Shading = 0.577f;
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureU);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureV);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], X1, Y1, P1.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], (UInt8)(WaterColorDebug.red * Shading),
+                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureU + (X2 - X1) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureV + (Y2 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], X2, Y2, P2.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], (UInt8)(WaterColorDebug.red * Shading),
+                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureU + (X3 - X1) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureV + (Y3 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], X3, Y3, P3.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], (UInt8)(WaterColorDebug.red * Shading),
+                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
+
+    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
+
+    TempBufferVerticesStored += 3;
+    TempBufferIndicesStored += 3;
+}
