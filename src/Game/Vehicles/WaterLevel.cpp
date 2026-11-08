@@ -40,6 +40,10 @@ Int32 CWaterLevel::m_ElementsOnQuadsAndTrianglesList;
 Int32 CWaterLevel::m_NumBlocksOutsideWorldToBeRendered;
 Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldX[70];
 Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldY[70];
+float CWaterLevel::m_CurrentFlowX;
+float CWaterLevel::m_CurrentFlowY;
+float CWaterLevel::m_CurrentDesiredFlowX;
+float CWaterLevel::m_CurrentDesiredFlowY;
 Int32 CWaterLevel::m_nWaterConfiguration;
 UInt32 CWaterLevel::m_nWaterTimeOffset;
 bool CWaterLevel::m_bWaterFog = true;
@@ -1334,4 +1338,64 @@ void CWaterLevel::RenderTransparentWater()
         return;
     }
 
+}
+
+extern "C"
+{
+    Int32 CameraRangeMinX;
+    Int32 CameraRangeMaxX;
+    Int32 CameraRangeMinY;
+    Int32 CameraRangeMaxY;
+}
+
+void CWaterLevel::SetCameraRange()
+{
+    CameraRangeMinX = 2 * (Int32)CMaths::Floor((TheCamera.GetPosition().x - DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMaxX = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().x + DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMinY = 2 * (Int32)CMaths::Floor((TheCamera.GetPosition().y - DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMaxY = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().y + DETAILEDWATERDIST) * 0.5f);
+}
+
+void CWaterLevel::PreRenderWater()
+{
+    if (CGame::CanSeeWaterFromCurrArea())
+    {
+        ScanThroughBlocks();
+
+        if ((CTimer::m_FrameCounter & 31) == 29)
+        {
+            FindNearestWaterAndItsFlow();
+        }
+
+        float MaxChange = CTimer::GetTimeStep() * 0.001f;
+        float Diff = m_CurrentDesiredFlowX - m_CurrentFlowX;
+        if (ABS(Diff) < MaxChange)
+        {
+            m_CurrentFlowX = m_CurrentDesiredFlowX;
+        }
+        else if (Diff < 0.0f)
+        {
+            m_CurrentFlowX -= MaxChange;
+        }
+        else
+        {
+            m_CurrentFlowX += MaxChange;
+        }
+
+        Diff = m_CurrentDesiredFlowY - m_CurrentFlowY;
+        if (ABS(Diff) < MaxChange)
+        {
+            m_CurrentFlowY = m_CurrentDesiredFlowY;
+        }
+        else if (Diff < 0.0f)
+        {
+            m_CurrentFlowY -= MaxChange;
+        }
+        else
+        {
+            m_CurrentFlowY += MaxChange;
+        }
+
+        HandleBeachToysStuff();
+    }
 }
