@@ -36,6 +36,7 @@
 #include "../Text/text.h"
 #include "../Renderer/sprite2d.h"
 #include "../Maths/Maths.h"
+#include "../Maths/Vector2D.h"
 #include "../Weapons/WeaponInfo.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -1380,6 +1381,110 @@ void CHud::DrawVehicleName()
         }
     }
 }
+
+#ifdef NONMATCHING
+// Close, but 0x6f0 bytes against 0x710: (1) the original evaluates the roll's two matrix reads, then constructs
+// verts, then does the fpatan from the spilled values, where cl constructs verts first (or, with the angle first, does
+// the fpatan before it); local copies of zz and zx put the matrix loads in the wrong place. (2) The original fills the
+// altimeter bar's rect left first, then calls CMaths::Min for the bottom and adds 2 for the top; assigning a named CRect
+// field by field gives that order, but cl then doesn't share its slot with verts and the frame grows to 0x44.
+// (3) Register choices around the four disc quarters' rects follow from those
+void CHud::DrawRadar()
+{
+    if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
+        return;
+
+    // the menu's radar mode: 2 is off, 1 the blips only
+    if (FrontEndMenuManager.m_field24 == 2)
+        return;
+
+    // flashing
+    if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_FrameCounter & 8))
+        return;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+
+    CRadar::DrawMap();
+
+    if (FrontEndMenuManager.m_field24 != 1)
+    {
+        // a square round the radar, turned with the plane's roll (not the Vortex, 539)
+        if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+            FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+        {
+            CVector2D verts[4];
+            float angle = -CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetRight().z,
+                                         FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) -
+                          PI / 4.0f;
+
+            for (Int32 i = 0; i < 4; i++)
+            {
+                float fSin = CMaths::Sin(angle + i * HALFPI);
+                float fCos = CMaths::Cos(angle + i * HALFPI);
+
+                verts[i].x = (0.0f * fCos + fSin) * (HUD_X(94.0f) - HUD_X(18.0f)) + HUD_X(40.0f) + HUD_X(94.0f) * 0.5f;
+                verts[i].y = (fCos - 0.0f * fSin) * (HUD_Y(76.0f) - HUD_Y(18.0f)) + HUD_Y(76.0f) * 0.5f +
+                             (RsGlobal.screenHeight - HUD_Y(104.0f));
+            }
+
+            Sprites[HUD_AVIATION_RADAR].Draw(verts[1].x, verts[1].y, verts[0].x, verts[0].y, verts[2].x, verts[2].y,
+                                             verts[3].x, verts[3].y, CRGBA(255, 255, 255, 255));
+        }
+
+        // the altimeter beside the radar, in an aircraft other than the Vortex or with the parachute: the scale runs
+        // to 200, or 950 above 200
+        if ((FindPlayerVehicle(-1, false) &&
+             (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+              FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI) &&
+             FindPlayerVehicle(-1, false)->GetModelIndex() != 539) ||
+            FindPlayerPed(-1)->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+        {
+            CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(20.0f), RsGlobal.screenHeight - HUD_Y(104.0f),
+                                      HUD_X(40.0f) - HUD_X(10.0f),
+                                      RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f)),
+                                CRGBA(10, 10, 10, 100));
+
+            float fCurrentHeight = FindPlayerVehicle(-1, false) ? FindPlayerVehicle(-1, false)->GetPosition().z
+                                                                : FindPlayerPed(-1)->GetPosition().z;
+            float fBar;
+            if (fCurrentHeight > 200.0f)
+                fBar = HUD_Y(76.0f) * (fCurrentHeight / 950.0f);
+            else
+                fBar = HUD_Y(76.0f) * (fCurrentHeight / 200.0f);
+
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+            float fThumbY = RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar);
+            CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(25.0f), fThumbY, HUD_X(40.0f) - 5.0f, fThumbY + 2.0f),
+                                CRGBA(200, 200, 200, 200));
+        }
+
+        // the disc round the radar, a quarter at a time
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) - HUD_X(4.0f), RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) - HUD_X(4.0f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) + HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) + HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+    }
+
+    CRadar::DrawBlips();
+}
+#endif
 
 void CHud::DrawAreaName()
 {

@@ -139,6 +139,9 @@ public:
     static void ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A,
                                          uint8 h);
     static void DrawMap();
+    // PC's takes no argument: CHud::DrawRadar jumps to it with nothing pushed, and it reads none (Android's takes the
+    // circle size)
+    static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);
     static void DrawRadarMap();
     static void DrawRadarGangOverlay(bool bFullMap);
