@@ -1,8 +1,10 @@
 #include "carctrl.h"
 #include "carai.h"
 #include "cheat.h"
+#include "curves.h"
 #include "gamelogic.h"
 #include "gangwars.h"
+#include "record.h"
 #include "garages.h"
 #include "roadblocks.h"
 #include "script.h"
@@ -5910,5 +5912,552 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
     }
 
     *pSteerAngle = AngleDiff;
+}
+#endif
+
+void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                          float *pBrakePedal, bool *pHandBrake)
+{
+    Int32 Recording = pVehicle->AutoPilot.RecordingNumber;
+    if (Recording < 0)
+    {
+        *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
+        *pHandBrake = false;
+        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+        return;
+    }
+
+    if (CVehicleRecording::pPlaybackBuffer[Recording] == NULL)
+    {
+        *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
+        *pHandBrake = false;
+        pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+        return;
+    }
+
+    if (CVehicleRecording::bPlaybackPaused[Recording])
+    {
+        *pSteerAngle = *pGasPedal = 0.0f;
+        *pBrakePedal = 0.5f;
+        *pHandBrake = false;
+        return;
+    }
+
+    CVehicleStateEachFrame *pVehState =
+        (CVehicleStateEachFrame *)&CVehicleRecording::pPlaybackBuffer[Recording]
+                                                                     [CVehicleRecording::PlaybackIndex[Recording]];
+    float Dist =
+        (pVehicle->GetPosition() - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
+    float NextDist =
+        (pVehicle->GetPosition() - CVector((pVehState + 1)->CoorsX, (pVehState + 1)->CoorsY, (pVehState + 1)->CoorsZ))
+            .Magnitude();
+    // move on through the recording past the frames within 10 m and those the next frame is closer than; the end of
+    // the recording stops the car
+    while (Dist < 10.0f || NextDist < Dist)
+    {
+        CVehicleRecording::PlaybackIndex[Recording] += sizeof(CVehicleStateEachFrame);
+        if (CVehicleRecording::PlaybackIndex[Recording] >=
+            CVehicleRecording::PlaybackBufferSize[Recording] - sizeof(CVehicleStateEachFrame))
+        {
+            CVehicleRecording::StopPlaybackWithIndex(Recording);
+            pVehicle->AutoPilot.RecordingNumber = -1;
+            *pSteerAngle = *pGasPedal = *pBrakePedal = 0.0f;
+            *pHandBrake = false;
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
+            return;
+        }
+        // original bug: this pVehState hides the one above, which keeps the frame the car started at: the steering and
+        // speed below follow that frame, not the one the loop moved on to
+        CVehicleStateEachFrame *pVehState =
+            (CVehicleStateEachFrame *)&CVehicleRecording::pPlaybackBuffer[Recording]
+                                                                         [CVehicleRecording::PlaybackIndex[Recording]];
+        Dist = (pVehicle->GetPosition() - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
+        NextDist = (pVehicle->GetPosition() -
+                    CVector((pVehState + 1)->CoorsX, (pVehState + 1)->CoorsY, (pVehState + 1)->CoorsZ))
+                       .Magnitude();
+    }
+
+    float CarOrientation =
+        CGeneral::GetATanOfXY(pVehicle->GetMatrix().GetForward().x, pVehicle->GetMatrix().GetForward().y);
+    float TargetOrientation = CGeneral::GetATanOfXY(pVehState->CoorsX - pVehicle->GetPosition().x,
+                                                    pVehState->CoorsY - pVehicle->GetPosition().y);
+
+    TargetOrientation = FindAngleToWeaveThroughTraffic(pVehicle, NULL, TargetOrientation, CarOrientation, 2.0f);
+    float AngleDiff = TargetOrientation - CarOrientation;
+
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+
+    float MaxSteerAngle = FindMaxSteerAngle(pVehicle);
+    if (AngleDiff < -MaxSteerAngle)
+        AngleDiff = -MaxSteerAngle;
+    if (AngleDiff > MaxSteerAngle)
+        AngleDiff = MaxSteerAngle;
+
+    // FAKEMATCH (#1084): the original loads the y speed first; two locals, y declared first, as #691
+    float SpeedY = pVehState->GetSpeedY();
+    float SpeedX = pVehState->GetSpeedX();
+    float RecordingSpeed = CVehicleRecording::PlaybackSpeed[Recording] * 60.0f * CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
+
+    if (CVehicleRecording::PlaybackIndex[Recording] <= 25 * sizeof(CVehicleStateEachFrame))
+    {
+        RecordingSpeed = MAX(RecordingSpeed, 5.0f);
+    }
+
+    float Speed = CMaths::Sqrt(pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
+                               pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y) *
+                  60.0f;
+
+    float SpeedDiff = RecordingSpeed - Speed;
+
+    *pBrakePedal = 0.0f;
+
+    if (SpeedDiff > 0.0f)
+    {
+        if (Speed < 2.0f)
+        {
+            *pGasPedal = MIN(1.0f, SpeedDiff * 0.25f);
+        }
+        else
+        {
+            *pGasPedal = MIN(1.0f, SpeedDiff * 0.125f);
+        }
+    }
+    else
+    {
+        *pGasPedal = 0.0f;
+        *pBrakePedal = MIN(0.5f, SpeedDiff / -20.0f);
+    }
+
+    *pSteerAngle = AngleDiff;
+    *pHandBrake = false;
+}
+
+#ifdef NONMATCHING
+// Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
+// GetIndex() mask) to RandomSeed as a signed int (the cast stands for that: CLinkAddress's Address is private). Still
+// differs: the original works out the x and y wobble sums separately (cl merges ours), stores DirVec1.z and DirVec2.z
+// later, and keeps the second OneWayLaneOffset's link pointer in another register
+void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
+{
+    float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
+    CVector ThingyCoors, ThingySpeed, Result;
+    float OldLaneOffset, NewLaneOffset;
+
+    StopCarIfNodesAreInvalid(pVehicle);
+
+    if (pVehicle->AutoPilot.bWaitForValidNodes)
+    {
+        return;
+    }
+
+    switch (pVehicle->AutoPilot.TempAction)
+    {
+    case CAutoPilot::TEMPACT_WAIT:
+    case CAutoPilot::TEMPACT_BRAKE:
+        pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+        pVehicle->AutoPilot.ModifySpeed(0.0f);
+
+        if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+        {
+            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+            pVehicle->AutoPilot.LastTimeMoving = CTimer::GetTimeInMilliseconds();
+        }
+        break;
+    case CAutoPilot::TEMPACT_STUCKINTRAFFIC:
+        pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+        pVehicle->AutoPilot.ModifySpeed(0.0f);
+        break;
+    default:
+        SlowCarOnRailsDownForTrafficAndLights(pVehicle);
+
+        if ((Int64)CTimer::GetTimeInMilliseconds() >=
+            (Int64)(pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink))
+        {
+            PickNextNodeAccordingStrategy(pVehicle);
+        }
+
+        if (pVehicle->GetStatus() == STATUS_PHYSICS)
+        {
+            return;
+        }
+
+        Interp = (float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink) /
+                 (float)pVehicle->AutoPilot.TimeToGetToNextLink;
+
+        OldDirX =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        OldDirY =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        NewDirX =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        NewDirY =
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+
+        OldLaneOffset =
+            (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
+            LANE_WIDTH;
+        NewLaneOffset =
+            (pVehicle->AutoPilot.NewLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->OneWayLaneOffset()) *
+            LANE_WIDTH;
+
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+        {
+            OldLaneOffset += 0.27f * LANE_WIDTH;
+            NewLaneOffset += 0.27f * LANE_WIDTH;
+        }
+
+        {
+            CVector DirVec1, DirVec2;
+            DirVec1.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f;
+            DirVec1.y =
+                ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) >> 3) & 7) - 3) * 0.009f;
+            DirVec2.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) & 7) - 3) * 0.009f;
+            DirVec2.y =
+                ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) >> 3) & 7) - 3) * 0.009f;
+            DirVec1.x += OldDirX;
+            DirVec1.y += OldDirY;
+            DirVec2.x += NewDirX;
+            DirVec2.y += NewDirY;
+            DirVec1.z = DirVec2.z = 0.0f;
+            DirVec1.Normalise();
+            DirVec2.Normalise();
+
+            CCurves::CalcCurvePoint(
+                CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY,
+                        ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX,
+                        0.0f),
+                CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY,
+                        ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX,
+                        0.0f),
+                DirVec1, DirVec2, Interp, pVehicle->AutoPilot.TimeToGetToNextLink, ThingyCoors, ThingySpeed);
+        }
+
+        ThingyCoors.z = 15.0f;
+
+        DragCarToPoint(pVehicle, &ThingyCoors);
+
+        ThingySpeed /= 60.0f;
+
+        if (pVehicle->AutoPilot.OldLink != pVehicle->AutoPilot.NewLink)
+        {
+            pVehicle->SetMoveSpeed(ThingySpeed);
+        }
+        break;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Unlike Android's: the reverse-first test compares the mission with MISSION_STOP_FOREVER before MISSION_NONE
+// Still differs (16 bytes longer): the original keeps HandBrake in bl on every path to the end and reloads it right
+// after each SteerAICarWithPhysics_OnlyMission call, where this stores bl back to the stack before the calls and reloads
+// it at the end; and it stores BrakePedal and SteerAngle before the handbrake flag. Tried: the setters in five orders,
+// the declarations split and reordered, no HandBrake = false in the wait branch
+void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
+{
+    float SteerAngle = 0.0f, GasPedal = 0.0f, BrakePedal = 0.0f;
+    bool HandBrake = false;
+
+    if (pVehicle->AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[pVehicle->AutoPilot.RecordingNumber])
+        return;
+
+    SwitchBetweenPhysicsAndGhost(pVehicle);
+    pVehicle->AutoPilot.pObstructingEntity = NULL;
+
+    switch (pVehicle->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+    case CAutoPilot::MISSION_RAMCAR_CLOSE:
+    case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKCAR_CLOSE:
+    case CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP:
+    case CAutoPilot::MISSION_PROTECTION_REAR:
+    case CAutoPilot::MISSION_PROTECTION_FRONT:
+    case CAutoPilot::MISSION_ESCORT_LEFT:
+    case CAutoPilot::MISSION_ESCORT_RIGHT:
+    case CAutoPilot::MISSION_ESCORT_REAR:
+    case CAutoPilot::MISSION_ESCORT_FRONT:
+    case CAutoPilot::MISSION_PLANE_FOLLOW_ENTITY:
+    case CAutoPilot::MISSION_FOLLOWCAR_FARAWAY:
+    case CAutoPilot::MISSION_FOLLOWCAR_CLOSE:
+    case CAutoPilot::MISSION_KILLPED_FARAWAY:
+    case CAutoPilot::MISSION_KILLPED_CLOSE:
+        if (pVehicle->AutoPilot.pTargetEntity == NULL)
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        break;
+    case CAutoPilot::MISSION_HELI_FOLLOW_ENTITY:
+        if (pVehicle->AutoPilot.pTargetEntity == NULL)
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
+        break;
+    }
+
+    if (pVehicle->AutoPilot.bWaitForValidNodes)
+    {
+        // wait for the nodes around the car to be loaded
+        SteerAngle = 0.0f;
+        GasPedal = 0.0f;
+        BrakePedal = 0.2f;
+
+        if (ThePaths.AreNodesLoadedForArea(pVehicle->GetPosition().x - 270.0f, pVehicle->GetPosition().x + 270.0f,
+                                           pVehicle->GetPosition().y - 270.0f, pVehicle->GetPosition().y + 270.0f))
+        {
+            pVehicle->AutoPilot.bWaitForValidNodes = false;
+
+            JoinCarWithRoadAccordingToMission(pVehicle);
+        }
+    }
+    else
+    {
+        if (pVehicle->AutoPilot.bCarHasToReverseFirst && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_STOP_FOREVER &&
+            pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_NONE)
+        {
+            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE_STRAIGHT;
+            pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+            pVehicle->AutoPilot.bCarHasToReverseFirst = false;
+
+            CNodeAddress Temp1 = pVehicle->AutoPilot.NewNode;
+            CNodeAddress Temp2 = pVehicle->AutoPilot.OldNode;
+            pVehicle->AutoPilot.NewNode = Temp2;
+            pVehicle->AutoPilot.OldNode = Temp1;
+            pVehicle->AutoPilot.VeryOldNode = Temp2;
+        }
+
+        switch (pVehicle->AutoPilot.TempAction)
+        {
+        case CAutoPilot::TEMPACT_WAIT:
+            HandBrake = false;
+            SteerAngle = GasPedal = 0.0f;
+            BrakePedal = 0.2f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+                pVehicle->AutoPilot.LastTimeMoving = CTimer::GetTimeInMilliseconds();
+            }
+            break;
+        case CAutoPilot::TEMPACT_BRAKE:
+            HandBrake = false;
+            SteerAngle = GasPedal = 0.0f;
+            BrakePedal = 1.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+                pVehicle->AutoPilot.LastTimeMoving = CTimer::GetTimeInMilliseconds();
+            }
+            break;
+        case CAutoPilot::TEMPACT_REVERSE:
+            SteerAICarWithPhysics_OnlyMission(pVehicle, &SteerAngle, &GasPedal, &BrakePedal, &HandBrake);
+            HandBrake = false;
+            SteerAngle = -SteerAngle;
+
+            // reverse, braking first if still going forwards
+            if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) > 0.04f)
+            {
+                GasPedal = 0.0f;
+                BrakePedal = 0.5f;
+            }
+            else
+            {
+                GasPedal = -0.5f;
+                BrakePedal = 0.0f;
+            }
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+            }
+            break;
+        case CAutoPilot::TEMPACT_REVERSE_LEFT:
+            GasPedal = -0.75f;
+            BrakePedal = 0.0f;
+            HandBrake = false;
+            SteerAngle = FindMaxSteerAngle(pVehicle);
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+            }
+            break;
+        case CAutoPilot::TEMPACT_REVERSE_RIGHT:
+            GasPedal = -0.75f;
+            BrakePedal = 0.0f;
+            HandBrake = false;
+            SteerAngle = -FindMaxSteerAngle(pVehicle);
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+            }
+            break;
+        case CAutoPilot::TEMPACT_HANDBRAKETURNLEFT:
+            HandBrake = true;
+            SteerAngle = 1.0f;
+            GasPedal = 0.0f;
+            BrakePedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_HANDBRAKETURNRIGHT:
+            HandBrake = true;
+            SteerAngle = -1.0f;
+            GasPedal = 0.0f;
+            BrakePedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_HANDBRAKESTRAIGHT:
+            HandBrake = true;
+            SteerAngle = 0.0f;
+            GasPedal = 0.0f;
+            BrakePedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_TURNLEFT:
+            HandBrake = false;
+            SteerAngle = 1.0f;
+            GasPedal = 1.0f;
+            BrakePedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_TURNRIGHT:
+            HandBrake = false;
+            SteerAngle = -1.0f;
+            GasPedal = 1.0f;
+            BrakePedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_GOFORWARD:
+            HandBrake = false;
+            SteerAngle = 0.0f;
+            GasPedal = 0.5f;
+            BrakePedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_SWIRVELEFT:
+        case CAutoPilot::TEMPACT_SWIRVERIGHT:
+        case CAutoPilot::TEMPACT_SWIRVELEFT_STOP:
+        case CAutoPilot::TEMPACT_SWIRVERIGHT_STOP:
+            HandBrake = false;
+            SteerAngle = -0.25f;
+            if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT ||
+                pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
+                SteerAngle = 0.25f;
+            GasPedal = 0.0f;
+            BrakePedal = 0.001f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish - 1250)
+            {
+                SteerAngle = -SteerAngle;
+            }
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVELEFT_STOP ||
+                    pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
+                {
+                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
+                }
+                else
+                {
+                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                }
+            }
+            break;
+        case CAutoPilot::TEMPACT_HEADON_COLLISION:
+            HandBrake = false;
+            GasPedal = 0.0f;
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+                BrakePedal = 1.0f;
+            else
+                BrakePedal = 0.0f;
+
+            if (pVehicle->GetSteerAngle() > 0.0f)
+                SteerAngle = MIN(0.5, pVehicle->GetSteerAngle() + CTimer::GetTimeStep() * 0.05);
+            else
+                SteerAngle = MAX(-0.5, pVehicle->GetSteerAngle() - CTimer::GetTimeStep() * 0.05);
+
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_REVERSE_STRAIGHT:
+            HandBrake = false;
+            SteerAngle = 0.0f;
+
+            if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) > 0.1f)
+            {
+                GasPedal = 0.0f;
+                BrakePedal = 0.5f;
+            }
+            else
+            {
+                GasPedal = -0.5f;
+                BrakePedal = 0.0f;
+            }
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_BOOST_USE_STEERING_ANGLE:
+            HandBrake = false;
+            SteerAngle = pVehicle->GetSteerAngle();
+            GasPedal = 1.0f;
+            BrakePedal = 0.0f;
+
+            pVehicle->SetMoveSpeed(pVehicle->GetMoveSpeed() +
+                                   pVehicle->GetForward() * (CTimer::GetTimeStep() * 0.012f));
+
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            break;
+        case CAutoPilot::TEMPACT_PLANE_FLY_UP:
+        case CAutoPilot::TEMPACT_PLANE_FLY_STRAIGHT:
+        case CAutoPilot::TEMPACT_PLANE_SHARP_LEFT:
+        case CAutoPilot::TEMPACT_PLANE_SHARP_RIGHT:
+            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            {
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+            }
+            // fall through: the plane manoeuvres only time out here; the mission still steers
+        default:
+            SteerAICarWithPhysics_OnlyMission(pVehicle, &SteerAngle, &GasPedal, &BrakePedal, &HandBrake);
+            break;
+        }
+    }
+
+    pVehicle->SetIsHandbrakeOn(HandBrake);
+    pVehicle->SetSteerAngle(SteerAngle);
+    pVehicle->SetGasPedal(GasPedal);
+    pVehicle->SetBrakePedal(BrakePedal);
+
+    if (pVehicle->GetModelIndex() == 539)  // MI_VORTEX
+    {
+        ((CPlane *)pVehicle)->m_fThrottleControl = GasPedal;
+        ((CPlane *)pVehicle)->m_fYawControl = SteerAngle;
+    }
 }
 #endif
