@@ -7,6 +7,8 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/AEPedWeaponAudioEntity.h"
+#include "../Collision/StoredCollPoly.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
 #include "PedIK.h"
@@ -261,7 +263,9 @@ public:
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
-    uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
+    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity;  // 0x394
+    CStoredCollPoly m_storedCollPoly;  // 0x43c
+    float m_distTravelledSinceLastHeightCheck;  // 0x468
     CPedFlags m_nPedFlags;  // 0x46c
     CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
@@ -284,7 +288,7 @@ public:
     static uint16 m_sGunFlashBlendStart;
     static uint16 m_sGunFlashBlendOutRate;
     CPedIK m_ik;  // 0x50c
-    uint8 _pad52c[0x4];  // 0x52c: not declared yet
+    uint32 m_nAntiSpazTimer;  // 0x52c
 private:
     friend class CTaskSimpleCarSetPedOut;
     friend class CTaskSimpleCarSetPedSlowDraggedOut;
@@ -299,33 +303,35 @@ public:
     float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x8];  // 0x550: not declared yet
+    CVector2D m_vecCurrentVelocity;  // 0x550
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
     float m_fHeadingChangeRate;  // 0x560
-    uint8 _pad564[0x4];  // 0x564: not declared yet
+    float m_fHeadingChangeRateAccel;  // 0x564
     CPhysical *m_pGroundPhysical;  // 0x568
     CVector m_vecGroundOffset;  // 0x56c
     CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
-    uint8 _pad588[0x4];  // 0x588: not declared yet
+    float m_fHitHeadHeight;  // 0x588
     CVehicle *m_pMyVehicle;  // 0x58c
     CVehicle *m_pMyAccidentVehicle;  // 0x590
-    uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
+    class CAccident *m_pAccident;  // 0x594
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
     eWeaponType m_eStoredWeapon;  // 0x70c
-    uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
+    eWeaponType m_eDelayedWeapon;  // 0x710
+    uint32 m_delayedAmmo;  // 0x714
     int8 m_nCurrentWeapon;  // 0x718
     uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
-    uint8 _pad720[0xd];  // 0x720: not declared yet
+    uint8 _pad720[0xc];  // 0x720: not declared yet
+    uint8 m_nWeaponSkill;  // 0x72c
     uint8 m_nExtraMeleeCombo;  // 0x72d
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
-    uint8 _pad72f;  // 0x72f: not declared yet
+    UInt8 BleedingFrames;  // 0x72f
     class CFire *m_pFire;  // 0x730
     float FireDamageMultiplier;  // 0x734
     CEntity *m_pEntLookEntity;  // 0x738
@@ -336,15 +342,24 @@ public:
     uint32 m_nAttackTimer;  // 0x74c
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x1];  // 0x755: not declared yet
+    uint8 _pad755;  // 0x755: not declared yet
     UInt16 m_MoneyCarried;  // 0x756
-    uint8 _pad758[0x784 - 0x758];  // 0x758: not declared yet
+    float m_wobble;  // 0x758
+    float m_wobbleSpeed;  // 0x75c
+    int8 LastDamagedWeaponType;  // 0x760
+    CEntity *pLastDamageEntity;  // 0x764
+    UInt32 LastDamagedTime;  // 0x768
+    CVector m_vecAttachOffset;  // 0x76c
+    uint16 m_nAttachLookDirn;  // 0x778
+    uint8 _pad77a[0x2];  // 0x77a: not declared yet
+    float m_fAttachHeadingLimit;  // 0x77c
+    float m_fAttachVerticalLimit;  // 0x780
     int32 m_nOriginalWeaponAmmo;  // 0x784
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
     Int16 StreamedScriptBrainToLoad;  // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
-    uint8 _pad796[0x6];  // 0x796: the rest of CPed's members, not declared yet
+    UInt32 LastTalkSfx;  // 0x798
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);
@@ -487,7 +502,20 @@ public:
     bool IsPedShootable();
     bool UseGroundColModel();
     bool CanBeArrested();
+    bool PositionAnyPedOutOfCollision();
     bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);
+    void SortPeds(CPed **apPeds, int32 nStartIndex, int32 nEndIndex);
+    float WorkOutHeadingForMovingFirstPerson(float CurrentHeading);
+    void ClearLook();
+    bool TurnBody();
+    void DoFootLanded(bool left, bool8 doWobble);
+    void AddGogglesModel(int32 weaponId, bool *pbEffectFlag);
+    void PutOnGoggles();
+    void SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill);
+    void UpdatePosition();
+    void CalculateNewVelocity();
+    void TakeOffGoggles();
+    void ClearWeapon(eWeaponType weaponType);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     bool DoGunFlash(int32 nDuration, bool bLHand);
@@ -501,9 +529,23 @@ public:
     bool8 CanThrowEntityThatThisPedIsHolding();
     bool8 IsPlayingHandSignal();
     float GetWalkAnimSpeed();
+    void ProcessBuoyancy();
+    void SetIdle();
+    void SetLook(float fLookHeading);
+    void SetLook(CEntity *pLookEntity);
+    void Look();
+    bool CanWeRunAndFireWithWeapon();
+    void RequestDelayedWeapon();
+    void PreRenderAfterTest();
+    bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
+    void PositionAttachedPed();
+    void GiveWeaponAtStartOfFight();
+    void PlayFootSteps();
 };
 
 RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data);
+bool IsPedPointerValid(CPed *pPed);
+bool IsPedPointerValid_NotInWorld(CPed *pPed);
 void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock);
 void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims);
 

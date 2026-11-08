@@ -32,6 +32,8 @@ public:
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
     void SetBoundBoxMin(const CVector &vec) { m_boxBound.m_vecMin = vec; }
     void SetBoundBoxMax(const CVector &vec) { m_boxBound.m_vecMax = vec; }
+    void SetBoundBoxMinZ(float z) { m_boxBound.m_vecMin.z = z; }
+    void SetBoundBoxMaxZ(float z) { m_boxBound.m_vecMax.z = z; }
 };
 
 struct CColModelSection
@@ -80,6 +82,7 @@ public:
     CCollisionData();
     int32 GetNoOfLines() { return m_useDisksNotLines ? 0 : m_nNoOfLines; }
     CColLine &GetLine(int32 index) { return m_pLineArray[index]; }
+    CColDisk &GetDisk(int32 index) { return m_pDiskArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
     void GetTrianglePoint(CVector &pt, int32 index) const;
