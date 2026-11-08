@@ -12,6 +12,11 @@ name,label
 ?CacheLastSettingsDWCineyCam@CCam@@QAEXXZ,sub_50d7a0
 ?CameraConeCastVsWorldCollision@CCollision@@SA_NPAVCColSphere@@0PAMM@Z,sub_41b000
 ?ConeCastCollisionResolve@CCamera@@QAE_NPAVCVector@@00MMPAM@Z,sub_51a5d0
+?DEADCAM_HEIGHT_RATE@@3MA,unk_8cc808
+?DEADCAM_HEIGHT_START@@3MA,unk_8cc804
+?DEADCAM_WAFT_AMPLITUDE@@3MA,unk_8cc80c
+?DEADCAM_WAFT_RATE@@3MA,unk_8cc810
+?DEADCAM_WAFT_TILT_AMP@@3MA,unk_8cc814
 ?DWCineyCamLastFov@@3MA,unk_b6ec0c
 ?DWCineyCamLastFwd@@3VCVector@@A,unk_b6feb0
 ?DWCineyCamLastNearClip@@3MA,unk_b6ec08
@@ -74,6 +79,7 @@ name,label
 ?miStreetlamp2@@3GA,_miStreetlamp2
 ?miTelgrphpole02@@3GA,_miTelgrphpole02
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
@@ -92,6 +98,7 @@ __local_src_Game_Core_Camera_?PreviousTarget@?1??KeepTrackOfTheSpeed@CCam@@QAEXA
 __local_src_Game_Core_Camera_?PreviousUp@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4V3@A,unk_b6ff68
 __local_src_Game_Core_Camera_?TOPDOWNANGLE@?BO@??Process_Cam_TwoPlayer_Separate_Cars_TopDown@CCam@@QAEXXZ@4MA,unk_8cccb8
 __local_src_Game_Core_Camera_?bKickOffBustedText@?P@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4_NA,unk_b70020
+__local_src_Game_Core_Camera_?cameraRot@?9??ProcessPedsDeadBaby@CCam@@QAEXXZ@4MA,unk_b70050
 __local_src_Game_Core_Camera_?dirMove2@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_b700d0
 __local_src_Game_Core_Camera_?dirMove3@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_b700cc
 __local_src_Game_Core_Camera_?dirMove@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_b700c0
@@ -128,6 +135,7 @@ __local_src_Game_Core_Camera_?planeSpotterLocation@?3??Process_DW_PlaneSpotterCa
 __local_src_Game_Core_Camera_?randSign2@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N@Z@4MA,unk_8ccdd8
 __local_src_Game_Core_Camera_?randSign@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_8ccdb4
 __local_src_Game_Core_Camera_?startFOV@?BI@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_b700a0
+__local_src_Game_Core_Camera_?startTimeDWDeadCam@?9??ProcessPedsDeadBaby@CCam@@QAEXXZ@4MA,unk_b70054
 __local_src_Game_Core_Camera_?tScale@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4MA,unk_8ccca8
 __local_src_Game_Core_Camera_?timeToZoomInAtStart@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd7c
 __local_src_Game_Core_Camera_?timeoutPlaneCam1@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4HA,unk_b700b8
@@ -145,6 +153,8 @@ __local_src_Game_Core_Camera__gLastTime2PlayerCameraWasOK,unk_b6ec24
 __local_src_Game_Core_Camera__gTimeDWBustedCamStarted,unk_b6ec60
 __real@00000000,fZero
 __real@38000100,unk_858c7c
+__real@3a03126f,unk_859978
+__real@3a83126f,unk_858cdc
 __real@3b6bedfa,unk_8630e4
 __real@3ba3d70a,unk_858b4c
 __real@3c0efa35,unk_8631d4
@@ -153,6 +163,7 @@ __real@3c6a0ea1,unk_85b328
 __real@3c8efa35,unk_8595ec
 __real@3d0efa35,unk_8630dc
 __real@3dcccccd,unk_858b1c
+__real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e99999a,unk_858c24
 __real@3eb2b8c0,unk_8630e0
@@ -164,6 +175,7 @@ __real@3f400000,unk_858f34
 __real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@3fb50565,unk_8631e4
+__real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
 __real@40000000,unk_858ca0
 __real@4024000000000000,unk_859ea8
@@ -177,6 +189,8 @@ __real@41f00000,unk_858ca4
 __real@43340000,unk_85a994
 __real@43870000,unk_859070
 __real@43b40000,unk_859e2c
+__real@447a0000,unk_858c4c
+__real@44fa0000,unk_8631f0
 __real@4f800000,unk_858c54
 __real@bf350481,unk_8631e8
 __real@bf800000,fMinusOne

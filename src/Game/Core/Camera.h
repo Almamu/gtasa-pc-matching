@@ -397,7 +397,8 @@ public:
     bool8 m_bJust_Switched;  // 0x2a: Get_Just_Switched_Status (50ae10) reads it
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
-    uint8 _pad2d[0x31 - 0x2d];  // 0x2d: not declared yet
+    bool m_bMoveCamToAvoidGeom;  // 0x2d
+    uint8 _pad2e[0x31 - 0x2e];  // 0x2e: not declared yet
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
     bool m_bUseNearClipScript;  // 0x31
     bool m_bStartInterScript;  // 0x32
@@ -426,7 +427,9 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     UInt32 m_uiCamShakeStart;  // 0x5c
-    uint8 _pad60[0x84 - 0x60];  // 0x60: not declared yet
+    uint8 _pad60[0x6c - 0x60];  // 0x60: not declared yet
+    UInt32 m_uiTimeLastChange;  // 0x6c
+    uint8 _pad70[0x84 - 0x70];  // 0x70: not declared yet
     int m_BlurBlue;  // 0x84
     int m_BlurGreen;  // 0x88
     int m_BlurRed;  // 0x8c

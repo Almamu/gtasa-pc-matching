@@ -1001,6 +1001,107 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
 }
 #endif
 
+float DEADCAM_HEIGHT_START = 2.0f;
+float DEADCAM_HEIGHT_RATE = 0.04f;
+float DEADCAM_WAFT_AMPLITUDE = 2.0f;
+float DEADCAM_WAFT_RATE = 600.0f;
+float DEADCAM_WAFT_TILT_AMP = -0.35f;
+
+// PC also starts startTimeDWDeadCam and clears cameraRot on the first frame, which Android doesn't
+void CCam::ProcessPedsDeadBaby()
+{
+    CVector PlayerPosition;
+    CVector DeadCamPos;
+    CVector vecTempRight;
+
+    if (TheCamera.pTargetEntity->GetIsTypePed())
+    {
+        ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+    }
+    else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
+    {
+        PlayerPosition = TheCamera.pTargetEntity->GetPosition();
+        PlayerPosition.z += TheCamera.pTargetEntity->GetColModel().GetBoundBoxMax().z;
+    }
+    else
+        return;
+
+    static float startTimeDWDeadCam;
+    static float cameraRot;
+
+    if (ResetStatics)
+    {
+        startTimeDWDeadCam = CTimer::GetTimeInMilliseconds();
+        TheCamera.m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
+        cameraRot = 0.0f;
+        DeadCamPos = PlayerPosition;
+        DeadCamPos.z += DEADCAM_HEIGHT_START;
+
+        float fCamWaterLevel = 0.0f;
+        if (CWaterLevel::GetWaterLevelNoWaves(DeadCamPos.x, DeadCamPos.y, DeadCamPos.z, &fCamWaterLevel, NULL, NULL))
+        {
+            if (fCamWaterLevel + 1.5f > DeadCamPos.z)
+                DeadCamPos.z = fCamWaterLevel + 1.5f;
+        }
+
+        vecTempRight = CrossProduct(TheCamera.pTargetEntity->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        vecTempRight.z = 0.0f;
+        vecTempRight.Normalise();
+
+        Front = PlayerPosition - DeadCamPos;
+        Front.Normalise();
+
+        Up = CrossProduct(vecTempRight, Front);
+        Up.Normalise();
+
+        ResetStatics = false;
+    }
+    else
+    {
+        DeadCamPos = Source;
+
+        if (!CWorld::TestSphereAgainstWorld(DeadCamPos + CVector(0.0f, 0.0f, 0.2f), 0.3f, TheCamera.pTargetEntity, true,
+                                            true, false, true, false, true))
+            DeadCamPos.z += DEADCAM_HEIGHT_RATE * CTimer::GetTimeStep();
+
+        vecTempRight = CrossProduct(TheCamera.pTargetEntity->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        vecTempRight.z = 0.0f;
+        vecTempRight.Normalise();
+
+        float fTimeOffset = CTimer::GetTimeInMilliseconds() - TheCamera.m_uiTimeLastChange;
+        float fWaftOffset = (MIN(1000.0f, fTimeOffset) / 1000.0f) * CMaths::Sin(fTimeOffset / DEADCAM_WAFT_RATE);
+        CVector vecWaftPos = vecTempRight * DEADCAM_WAFT_AMPLITUDE * fWaftOffset;
+        vecWaftPos.x += PlayerPosition.x;
+        vecWaftPos.y += PlayerPosition.y;
+        vecWaftPos.z = DeadCamPos.z;
+
+        CVector vecTempTest = vecWaftPos - DeadCamPos;
+        vecTempTest.Normalise();
+
+        if (!CWorld::TestSphereAgainstWorld(DeadCamPos + 0.2f * vecTempTest, 0.3f, TheCamera.pTargetEntity, true, true,
+                                            false, true, false, true))
+        {
+            DeadCamPos = vecWaftPos;
+        }
+
+        Front = CVector(0.0f, 0.0f, -1.0f);
+
+        Front += vecTempRight * DEADCAM_WAFT_TILT_AMP * (MIN(2000.0f, fTimeOffset) / 2000.0f) *
+                 CMaths::Cos(fTimeOffset / DEADCAM_WAFT_RATE);
+
+        Front.Normalise();
+
+        Up = CrossProduct(vecTempRight, Front);
+        Up.Normalise();
+    }
+
+    // the source before the change is passed as a temporary copy
+    Source = DeadCamPos;
+    TheCamera.AvoidTheGeometry(CVector(Source), PlayerPosition, Source, FOV);
+
+    TheCamera.m_bMoveCamToAvoidGeom = false;
+}
+
 float ARRESTDIST_ALONG_GROUND = 5.0f;
 float ARRESTDIST_SIDE_GROUND = 10.0f;
 float ARRESTDIST_ABOVE_GROUND = 0.7f;
@@ -1377,6 +1478,98 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
 }
+
+#ifdef NONMATCHING
+// 38 bytes off, in three places: the original takes Source's address after loading the third product for Source and
+// Front's before its last copy, and sums DotPr as x, z, y (the x term's operands the other way round); ours always sums
+// z last, whichever order the terms are written in
+void CCam::Process_Cam_TwoPlayer_Separate_Cars()
+{
+    CVector Front0, Front1, InterSide, Source0, Source1;
+
+    FOV = 80.0f;
+
+    CVehicle *pCar0 = CWorld::Players[0].pPed->m_pMyVehicle;
+    CVehicle *pCar1 = CWorld::Players[1].pPed->m_pMyVehicle;
+
+    CVector VecTo2ndCar = pCar1->GetPosition() - pCar0->GetPosition();
+    VecTo2ndCar.Normalise();
+
+    Source0 = pCar0->GetPosition();
+    Source0.z += CModelInfo::GetBoundingBox(pCar0->GetModelIndex()).GetBoundBoxMax().z + 1.0f;
+    Source0 -= VecTo2ndCar * 6.0f;
+
+    Source1 = pCar1->GetPosition();
+    Source1.z += CModelInfo::GetBoundingBox(pCar1->GetModelIndex()).GetBoundBoxMax().z + 1.0f;
+    Source1 += VecTo2ndCar * 6.0f;
+
+    Front0 = pCar1->GetPosition() - Source0;
+    Front0.Normalise();
+
+    Front1 = pCar0->GetPosition() - Source1;
+    Front1.Normalise();
+
+    InterSide.x = Source0.y - Source1.y;
+    InterSide.y = Source1.x - Source0.x;
+    InterSide.z = 0.0f;
+    InterSide.Normalise();
+    InterSide.z = -0.1f;
+    InterSide.Normalise();
+
+    float InterVal = CMaths::Sin(CarWeAreFocussingOnI * PI);
+    float InterVal2 = CMaths::Cos(CarWeAreFocussingOnI * PI) * 0.5f + 0.5f;
+
+    float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    Source = Source0 * InterVal2 + Source1 * (1.0f - InterVal2) - InterSide * InterVal * DistApart * 0.75f;
+    Front = (Front0 * InterVal2 + Front1 * (1.0f - InterVal2)) * (1.0f - InterVal) + InterSide * InterVal;
+    Front.Normalise();
+
+    if (CarWeAreFocussingOn)
+    {
+        m_cvecTargetCoorsForFudgeInter = pCar0->GetPosition();
+    }
+    else
+    {
+        m_cvecTargetCoorsForFudgeInter = pCar1->GetPosition();
+    }
+
+    Up = CVector(0.0f, 0.0f, 1.0f);
+    Up.Normalise();
+    CVector TempRight = CrossProduct(Up, Front);
+    TempRight.Normalise();
+    Up = CrossProduct(Front, TempRight);
+    Up.Normalise();
+
+    CVehicle *pMainCar = CWorld::Players[CarWeAreFocussingOn].pPed->m_pMyVehicle;
+    CVehicle *p2ndCar = CWorld::Players[(CarWeAreFocussingOn + 1) & 1].pPed->m_pMyVehicle;
+    CVector MainSpeed = pMainCar->m_vecMoveSpeed;
+    CVector FrontHor = Front;
+    FrontHor.z = 0.0f;
+    FrontHor.Normalise();
+    float DotPr = DotProduct(MainSpeed, FrontHor);
+    if (DotPr < -0.13f)
+    {
+        CVector OtherSpeed = p2ndCar->m_vecMoveSpeed;
+        FrontHor = -FrontHor;
+        float DotPr2 = DotProduct(OtherSpeed, FrontHor);
+        if (DotPr < DotPr2)
+        {
+            CarWeAreFocussingOn = (CarWeAreFocussingOn + 1) & 1;
+        }
+    }
+
+    // the DWARF's TimeS (line 8454) has no location: the time step is read in each arm (inlined at 8457)
+    float TimeS;
+    if (CarWeAreFocussingOn)
+    {
+        CarWeAreFocussingOnI = MIN(CarWeAreFocussingOnI + CTimer::GetTimeStep() * 0.04f, 1.0f);
+    }
+    else
+    {
+        CarWeAreFocussingOnI = MAX(CarWeAreFocussingOnI - CTimer::GetTimeStep() * 0.04f, 0.0f);
+    }
+}
+#endif
 
 extern int32 gDWLastModeForCineyCam;
 extern int32 gLastFrameProcessedDWCineyCam;
