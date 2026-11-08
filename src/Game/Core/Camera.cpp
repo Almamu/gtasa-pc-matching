@@ -768,8 +768,56 @@ bool CCam::GetLookFromLampPostPos(CEntity *pTargetEntity, CPed *pCopPed, CVector
         return false;
 }
 
+#ifdef NONMATCHING
+// 15 bytes off, all at the angle's wrap: the original stores DeltaChange to TheTarget's slot before the test, then
+// drops it and loads it again on entering the loops (fstp st(0); fld; fcom). Android's loops on DeltaChange keep it in
+// st(0) and store nothing; working on a copy, as here, gives the store and the load but enters the first loop with a
+// popping test and a jmp. Inlining MakeAngleLessThan180 (`inline`, `/d2inlS100`, `__forceinline`), a by-value helper,
+// a reference, a pointer, TheTarget itself, do-while and for forms of the loops changed nothing or made it worse
+void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
+                  bool IsAnAngle)
+{
+    float DeltaChange = 0.0f;
+    float ReqSpeed;
+
+    DeltaChange = TheTarget - *TheValueToChange;
+
+    if (IsAnAngle == true)
+    {
+        float a = DeltaChange;
+        while (a >= PI)
+            a -= TWOPI;
+        while (a < -PI)
+            a += TWOPI;
+        DeltaChange = a;
+    }
+
+    ReqSpeed = DeltaChange * TopSpeed;
+
+    if (ReqSpeed - *ValueSpeedSoFar > 0.0f)
+        *ValueSpeedSoFar += SpeedStep * CMaths::Abs(ReqSpeed - *ValueSpeedSoFar) * CTimer::GetTimeStep();
+    else
+        *ValueSpeedSoFar -= SpeedStep * CMaths::Abs(ReqSpeed - *ValueSpeedSoFar) * CTimer::GetTimeStep();
+
+    if (ReqSpeed < 0.0f && *ValueSpeedSoFar < ReqSpeed)
+        *ValueSpeedSoFar = ReqSpeed;
+    else if (ReqSpeed > 0.0f && *ValueSpeedSoFar > ReqSpeed)
+        *ValueSpeedSoFar = ReqSpeed;
+
+    *TheValueToChange += *ValueSpeedSoFar * MIN(10.0f, CTimer::GetTimeStep());
+}
+#else
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle);
+#endif
+
+void MakeAngleLessThan180(float &AngleToChange)
+{
+    while (AngleToChange >= PI)
+        AngleToChange -= TWOPI;
+    while (AngleToChange < -PI)
+        AngleToChange += TWOPI;
+}
 
 // PC reads the pad itself, tests the dot product without keeping it, sets TheCamera's directly-behind and in-front
 // flags without their accessors and clears both on the way out, and works the new source out from the negated offset
@@ -985,3 +1033,19 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     return true;
 }
 #endif
+
+void CCam::GetVectorsReadyForRW()
+{
+    CVector TempRight;
+    Up = CVector(0.0f, 0.0f, 1.0f);
+    Front.Normalise();
+    if (Front.x == 0.0f && Front.y == 0.0f)
+    {
+        Front.x = 0.0001f;
+        Front.y = 0.0001f;
+    }
+
+    TempRight = CrossProduct(Front, Up);
+    TempRight.Normalise();
+    Up = CrossProduct(TempRight, Front);
+}
