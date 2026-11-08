@@ -6,6 +6,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/ModelIndices.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -13,6 +14,7 @@
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
+#include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"
@@ -1508,3 +1510,125 @@ void CWaterLevel::FindNearestWaterAndItsFlow()
     TheCamera.HeightOfNearestWater = HeightOfNearestWaterIgnoringFlatWater;
 }
 
+
+CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
+{
+    if (CObject::nNoTempObjects >= 150)
+        return NULL;
+
+    UInt16 ModelIndex = MI_BEACHBALL;
+    bool bObjectStatic = false;
+
+    switch (beachToy)
+    {
+    case BEACHTOY_BEACHTOWEL_ANY:
+    {
+        const int32 b = CGeneral::GetRandomNumber() & 7;
+        switch (b)
+        {
+        case 1:
+        case 7:
+            beachToy = BEACHTOY_BEACHTOWEL02;
+            break;
+        case 2:
+        case 6:
+            beachToy = BEACHTOY_BEACHTOWEL03;
+            break;
+        case 3:
+        case 5:
+            beachToy = BEACHTOY_BEACHTOWEL04;
+            break;
+        default:
+            beachToy = BEACHTOY_BEACHTOWEL01;
+            break;
+        }
+
+        if (CObject::nNoTempObjects >= 145)
+            return NULL;
+        break;
+    }
+    case BEACHTOY_LOUNGE_ANY:
+    {
+        const int32 l = CGeneral::GetRandomNumber() & 7;
+        switch (l)
+        {
+        case 1:
+        case 7:
+            beachToy = BEACHTOY_LOUNGE_WOOD_UP;
+            break;
+        case 3:
+        case 5:
+            beachToy = BEACHTOY_LOUNGE_WOOD_DN;
+            break;
+        case 2:  // the original's jump table has an entry for each case, so 2, 4 and 6 are listed
+        case 4:
+        case 6:
+            beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
+            break;
+        default:
+            beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
+            break;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    switch (beachToy)
+    {
+    case BEACHTOY_BEACHBALL:
+        ModelIndex = MI_BEACHBALL;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOUNGE_WOOD_UP:
+        ModelIndex = miLoungeWoodUp;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOUNGE_TOWEL_UP:
+        ModelIndex = miLoungeTowelUp;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOUNGE_WOOD_DN:
+        ModelIndex = miLoungeWoodDn;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOTION:
+        ModelIndex = miLotion;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL01:
+        ModelIndex = MI_BEACHTOWEL01;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL02:
+        ModelIndex = miBeachtowel02;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL03:
+        ModelIndex = miBeachtowel03;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL04:
+        ModelIndex = MI_BEACHTOWEL04;
+        bObjectStatic = true;
+        break;
+    }
+
+    CObject *pComponent = new CObject(ModelIndex, true);
+
+    if (!pComponent)
+        return NULL;
+
+    pComponent->SetPosition(pos);
+    pComponent->UpdateRwMatrix();
+    pComponent->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    pComponent->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+    pComponent->ObjectCreatedBy = TEMP_OBJECT;
+    pComponent->SetIsStatic(bObjectStatic);
+    CObject::nNoTempObjects++;
+    pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 43200000;
+    CWorld::Add(pComponent);
+
+    return pComponent;
+}

@@ -3,6 +3,9 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?InterpolateAll@CRenPar@@SA?AV1@V1@0M@Z,_sub_6E52D0
 ?LittleTest@@YAXXZ,_Z10LittleTestv
+?MI_BEACHBALL@@3GA,MI_BEACHBALL
+?MI_BEACHTOWEL01@@3GA,MI_BEACHTOWEL01
+?MI_BEACHTOWEL04@@3GA,MI_BEACHTOWEL04
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,_ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_
 ?ScanThroughBlocks@CWaterLevel@@SAXXZ,_ZN11CWaterLevel17ScanThroughBlocksEv
@@ -37,9 +40,16 @@ name,label
 ?m_nWaterConfiguration@CWaterLevel@@2HA,_ZN11CWaterLevel21m_nWaterConfigurationE
 ?m_nWaterTimeOffset@CWaterLevel@@2IA,unk_c228a4
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?miBeachtowel02@@3GA,_miBeachtowel02
+?miBeachtowel03@@3GA,_miBeachtowel03
+?miLotion@@3GA,_miLotion
+?miLoungeTowelUp@@3GA,_miLoungeTowelUp
+?miLoungeWoodDn@@3GA,_miLoungeWoodDn
+?miLoungeWoodUp@@3GA,_miLoungeWoodUp
 ?ms_SinTable@CMaths@@0PAMA,unk_bb3e00
 ?ms_WaterFog@CWaterLevel@@2UwaterFog@1@A,unk_c21188
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?nNoTempObjects@CObject@@2GA,_ZN7CObject14nNoTempObjectsE
 ?unk_8d3920@@3MA,unk_8d3920
 ?unk_8d3924@@3MA,unk_8d3924
 _CameraRangeMaxX,unk_c1f958
