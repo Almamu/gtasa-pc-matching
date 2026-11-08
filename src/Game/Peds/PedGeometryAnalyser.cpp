@@ -928,7 +928,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
-// the original has the flag on the stack and keeps f1 in a register
+// 16 bytes: the original sums every dot product in the loop x, y, z; the inline DotProduct gives z, y, x for f1 and f2
+// and y, x, z for fDot. Written out, z + (y + x) fixes f1 and f2, but then no order of fDot's terms keeps them (the 36
+// orders of both written out are 38 to 56 bytes off). Recomputing t from the dot product, as Android does, rather
+// than from f1 is what keeps f1 on the FPU stack and gives f2 its stack slot
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {
@@ -983,7 +986,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
             const float fDot = DotProduct(normals[i], w);
             if (fDot > 0.001f)
             {
-                const float t = -f1 / fDot;
+                const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
                 CVector wt = w;
                 wt *= t;
                 v1.FromAdd(v1, wt);
@@ -994,7 +997,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
             const float fDot = DotProduct(normals[i], w);
             if (fDot > 0.001f)
             {
-                const float t = -f1 / fDot;
+                const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
                 CVector wt = w;
                 wt *= t;
                 v2.FromAdd(v1, wt);
