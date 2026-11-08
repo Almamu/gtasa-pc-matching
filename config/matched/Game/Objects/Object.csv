@@ -24,6 +24,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 59fd00,src/Game/Objects/Object.cpp,?GetLightingFromCollisionBelow@CObject@@QAEXXZ,matching,80,90,,,,
 59fd50,src/Game/Objects/Object.cpp,?PreRender@CObject@@UAEXXZ,matching,400,90,,,,
 5a0760,src/Game/Objects/Object.cpp,?SetIsStatic@CObject@@UAEX_N@Z,matching,112,90,,,,
+5a1340,src/Game/Objects/Object.cpp,?Explode@CObject@@QAEXXZ,matching,576,90,83d280,32,cc,83d280
+5a1580,src/Game/Objects/Object.cpp,?ObjectFireDamage@CObject@@QAEXMPAVCEntity@@@Z,matching,560,90,,,,
 5a17b0,src/Game/Objects/Object.cpp,?Teleport@CObject@@UAEXVCVector@@E@Z,matching,144,90,,,,
 5a1840,src/Game/Objects/Object.cpp,?TryToFreeUpTempObjects@CObject@@SAXH@Z,matching,112,90,,,,
 5a18b0,src/Game/Objects/Object.cpp,?DeleteAllTempObjects@CObject@@SAXXZ,matching,96,90,,,,

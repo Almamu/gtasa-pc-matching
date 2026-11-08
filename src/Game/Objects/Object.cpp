@@ -722,3 +722,114 @@ void CObject::PreRender()
     if (m_pRwObject && RwObjectGetType(GetRwObject()) == rpCLUMP)
         UpdateRpHAnim();
 }
+
+void CObject::ObjectFireDamage(float Amount, CEntity *pEntityResponsible)
+{
+    if (GetModelIndex() == miGrassplant || GetModelIndex() == MI_GRASSHOUSE)
+    {
+        m_fHealth -= Amount;
+        if (m_fHealth < 0.0f)
+            m_fHealth = 0.0f;
+
+        if (m_nCollisionDamageEffect)
+        {
+            if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pEntityResponsible != FindPlayerPed(-1) &&
+                pEntityResponsible != FindPlayerVehicle(-1, false))
+            {
+                return;
+            }
+
+            if (GetModelIndex() == miGrassplant)
+            {
+                m_burnTimer = CTimer::GetTimeInMilliseconds() + 3000;
+                m_burnMult = 1.0f - m_fHealth / 2000.0f;
+            }
+
+            if (m_fHealth == 0.0f)
+            {
+                m_burnTimer = 0;
+
+                switch (m_nCollisionDamageEffect)
+                {
+                case D_EFFECT_CHANGE_MODEL:
+                    if (!m_nFlags.bRenderDamaged)
+                    {
+                        m_nFlags.bRenderDamaged = true;
+                        DeleteRwObject();
+                        CVector TempCoors = GetPosition();
+                        CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpShadowHeliTex, &TempCoors, 3.0f, 0.0f, 0.0f,
+                                                     -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+                    }
+                    break;
+                case D_EFFECT_BREAKABLE:
+                case D_EFFECT_BREAKABLE_REMOVE:
+                {
+                    if (!m_nObjectFlags.bHasBeenShattered)
+                        AudioEngine.ReportObjectDestruction(this);
+
+                    RwV3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
+                    g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_SMASH);
+
+                    m_nFlags.bUsesCollision = false;
+                    m_nFlags.bIsVisible = false;
+                    if (!GetIsStatic())
+                        RemoveFromMovingList();
+                    m_nFlags.bIsStatic = true;
+                    SetIgnoresExplosions(true);
+                    // Android's CVector(0.0f, 0.0f, 0.0f) temporaries go through the stack here
+                    m_vecMoveSpeed.x = 0.0f;
+                    m_vecMoveSpeed.y = 0.0f;
+                    m_vecMoveSpeed.z = 0.0f;
+                    m_vecTurnSpeed.x = 0.0f;
+                    m_vecTurnSpeed.y = 0.0f;
+                    m_vecTurnSpeed.z = 0.0f;
+                    m_nObjectFlags.bHasBeenShattered = true;
+
+                    DeleteRwObject();
+                    break;
+                }
+                }
+            }
+        }
+    }
+}
+
+void CObject::Explode()
+{
+    CVector Coors;
+    Coors = GetPosition();
+    Coors.z += 0.5f;
+    CExplosion::AddExplosion(this, FindPlayerPed(-1), EXP_TYPE_OBJECT, Coors, 100, true, -1.0f, false);
+
+    if (m_nCollisionDamageEffect == D_EFFECT_BREAKABLE_REMOVE || m_nCollisionDamageEffect == D_EFFECT_BREAKABLE)
+    {
+        Coors.z -= 1.0f;
+        CVector vecUp(0.0f, 0.0f, 1.0f);
+        ObjectDamage(10000.0f, &Coors, &vecUp, this, WEAPONTYPE_EXPLOSION);
+    }
+    else if (!m_nPhysicalFlags.bInfiniteMass)
+    {
+        m_vecMoveSpeed.z += 0.5f;
+        m_vecMoveSpeed.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.0002f;
+        m_vecMoveSpeed.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.0002f;
+
+        if (GetIsStatic())
+        {
+            SetIsStatic(false);
+            AddToMovingList();
+        }
+    }
+
+    if (m_pObjectInfo->m_fxMode == 2)
+    {
+        FxSystem_c *pFxSys;
+        CVector fxPos;
+        CMatrix objMat(GetMatrix());
+        fxPos = Multiply3x3(objMat, CVector(m_pObjectInfo->m_fxOffset));
+        fxPos += GetPosition();
+
+        pFxSys = g_fxMan.CreateFxSystem(m_pObjectInfo->m_pFxSysBP, &fxPos, NULL, false);
+        if (pFxSys)
+            pFxSys->PlayAndKill();
+    }
+}
