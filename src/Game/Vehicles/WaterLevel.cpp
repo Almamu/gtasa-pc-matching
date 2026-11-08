@@ -2378,14 +2378,67 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
                 TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored - XSizeInPolys - 1;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored - 1;
-                TempBufferIndicesStored += 6;
+                TempBufferIndicesStored += 3;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                TempBufferIndicesStored += 3;
             }
 
             TempBufferVerticesStored++;
             }
         }
     }
+}
+
+extern "C"
+{
+    bool bSplitBigPolys = true;
+}
+
+// PC draws the second layer too, and tests bSplitBigPolys first
+void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
+                                          Int32 Y3, CRenPar P3)
+{
+    if (bSplitBigPolys && X2 - X1 > 168)
+    {
+        Int32 SplitX = (X1 + X2) / 2;
+        SplitWaterTriangleAlongXLine(SplitX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN);
+    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND);
+}
+
+// PC draws the second layer too, and counts the vertices from 1
+void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
+                                                Int32 X3, Int32 Y3, CRenPar P3)
+{
+    CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
+    float Radius = (X2 - X1) * 0.71f;
+    // FAKEMATCH (#745): CCamera::IsSphereVisible(CenterPos, Radius) written out, as the original inlines it here
+    if (!TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matInverse) &&
+        (!TheCamera.m_bMirrorActive || !TheCamera.IsSphereVisible(CenterPos, Radius, &TheCamera.m_matMirrorInverse)))
+        return;
+
+    Int32 SizeInPolys = (X2 - X1) / 2;
+
+    Int32 PolysNeeded = SizeInPolys * SizeInPolys;
+    Int32 VerticesNeeded = 0;
+    for (Int32 C = 1; C <= SizeInPolys + 1; C++)
+    {
+        VerticesNeeded += C;
+    }
+
+    if (PolysNeeded * 3 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
+    {
+        SplitWaterTriangleAlongXLine(X1 + 2 * (SizeInPolys / 2), X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN, PolysNeeded,
+                                           VerticesNeeded, SizeInPolys);
+    RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND, PolysNeeded,
+                                           VerticesNeeded, SizeInPolys);
 }
