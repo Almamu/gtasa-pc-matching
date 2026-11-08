@@ -7,9 +7,10 @@
 #include "../Templates/LinkList.h"
 
 class CColLine;
+class CColPoint;
+class CMatrix;
 class CColModel;
 class CColBox;
-class CColPoint;
 class CColSphere;
 class CBox;
 class CCollisionData;
@@ -19,7 +20,6 @@ class CColTrianglePlane;
 class CVector;
 class CStoredCollPoly;
 class CEntity;
-class CMatrix;
 class CVehicle;
 
 // CColCacheEntry::type: which of the ids the entry holds (pEnt is set on every entry: NULL for one more volume of the
