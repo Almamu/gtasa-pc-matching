@@ -250,6 +250,7 @@ public:
     void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
                                                  CMatrix *pMat);
     void RestoreCameraAfterMirror();
+    bool Using1stPersonWeaponMode();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
