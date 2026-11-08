@@ -4,7 +4,15 @@
 #include "ShotInfo.h"
 #include "WeaponInfo.h"
 #include "explosion.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/Collision.h"
+#include "../Control/cheat.h"
+#include "../Core/General.h"
+#include "../Core/Stats.h"
+#include "../Core/World.h"
+#include "../Effects/fxUtils.h"
+#include "../Renderer/birds.h"
+#include "../Renderer/Shadows.h"
 #include "../Core/Camera.h"
 #include "../Core/Pools.h"
 #include "../Core/Pad.h"
@@ -383,4 +391,87 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
     }
     else
         StopWeaponEffect();
+}
+
+void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell,
+                          float fGunshellSize)
+{
+    if (pEntity == NULL)
+        return;
+
+    if (!pEntity->GetIsOnScreen())
+        return;
+
+    CVector vec = TheCamera.GetPosition() - pEntity->GetPosition();
+    if (vec.MagnitudeSqr() > 100.0f)
+        return;
+
+    CVector gunshellSpeed;
+    gunshellSpeed.x = dirGunshell.x * 20.0f * 0.05f;
+    gunshellSpeed.y = dirGunshell.y * 20.0f * 0.05f;
+    gunshellSpeed.z = CGeneral::GetRandomNumberInRange(0.02f, 0.08f) * 20.0f;
+
+    const int32 rot_spd = CGeneral::GetRandomNumberInRange(-20, 20);
+
+    FxPrtMult_c fxMults(0.5f, 0.5f, 0.5f, 1.0f, fGunshellSize, 1.0f, 1.0f);
+    if (m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN)
+    {
+        fxMults.m_red = 0.6f;
+        fxMults.m_green = 0.1f;
+        fxMults.m_blue = 0.1f;
+    }
+
+    g_fx.m_fxSysGunshell->AddParticle((RwV3d *)&posGunshell, (RwV3d *)&gunshellSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
+                                      0);
+}
+
+bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
+                                 CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
+                                 bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                 bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+{
+    CBirds::HandleGunShot(&vecShotOrigin, &vecShotVector);
+    CShadows::GunShotSetsOilOnFire(&vecShotOrigin, &vecShotVector);
+
+    return CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, bCheckBuildings,
+                                      bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, false,
+                                      bIgnoreSomeObjectsForCamera, true);
+}
+
+bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
+{
+    if (m_eState != WEAPONSTATE_READY && m_eState != WEAPONSTATE_FIRING)
+        return false;
+
+    if (m_nAmmoInClip <= 0)
+        return false;
+
+    // PC's FireInstantHitFromCar says whether it fired, and nothing else happens when it didn't (no haptics either)
+    if (!FireInstantHitFromCar(pVehicle, LeftIsTrue_FalseIsRight, RightIsTrue_ForceForBikes))
+        return true;
+
+    if (pVehicle->pDriver)
+        pVehicle->pDriver->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE);
+
+    if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
+    {
+        if (m_nAmmoInClip > 0)
+            m_nAmmoInClip--;
+        if (m_nAmmoTotal < 25000 && m_nAmmoTotal > 0 &&
+            (pVehicle->GetStatus() != STATUS_PLAYER || CStats::GetPercentageProgress() < 100.0f))
+            m_nAmmoTotal--;
+    }
+
+    m_eState = WEAPONSTATE_FIRING;
+    if (m_nAmmoInClip == 0)
+    {
+        if (m_nAmmoTotal == 0)
+            return true;
+        m_eState = WEAPONSTATE_RELOADING;
+        m_nTimer = CTimer::GetTimeInMilliseconds() +
+                   CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetWeaponReloadTime();
+        return true;
+    }
+    m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+    return true;
 }

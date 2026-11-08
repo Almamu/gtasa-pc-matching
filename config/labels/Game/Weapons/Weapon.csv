@@ -1,5 +1,7 @@
 label,base,offset
+CWeapon__AddGunshell,__placed_f73a3e0,0
 _ZN7CWeapon10InitialiseE11eWeaponTypeiP4CPed,__placed_f73b4a0,0
+_ZN7CWeapon11FireFromCarEP8CVehiclebb,__placed_f73fa20,0
 _ZN7CWeapon13IsType2HandedEv,__placed_f73b1e0,0
 _ZN7CWeapon13UpdateWeaponsEv,__placed_f73a360,0
 _ZN7CWeapon14DoWeaponEffectE7CVectorS0_,__placed_f73e690,0
@@ -22,6 +24,12 @@ _loc_73b488,__placed_f73b430,88
 _loc_73b48b,__placed_f73b430,91
 loc_73a3a4,__placed_f73a380,36
 loc_73a3c5,__placed_f73a380,69
+loc_73a40f,__placed_f73a3e0,47
+loc_73a41d,__placed_f73a3e0,61
+loc_73a422,__placed_f73a3e0,66
+loc_73a4e3,__placed_f73a3e0,259
+loc_73a4fb,__placed_f73a3e0,283
+loc_73a528,__placed_f73a3e0,328
 loc_73aed0,__placed_f73aeb0,32
 loc_73aed5,__placed_f73aeb0,37
 loc_73aeef,__placed_f73aeb0,63
@@ -75,4 +83,14 @@ loc_73f982,__placed_f73f910,114
 loc_73fa01,__placed_f73f910,241
 loc_73fa03,__placed_f73f910,243
 loc_73fa11,__placed_f73f910,257
+loc_73fa2f,__placed_f73fa20,15
+loc_73fa36,__placed_f73fa20,22
+loc_73fa3c,__placed_f73fa20,28
+loc_73fa75,__placed_f73fa20,85
+loc_73fa89,__placed_f73fa20,105
+loc_73faaf,__placed_f73fa20,143
+loc_73fab2,__placed_f73fa20,146
+loc_73faf4,__placed_f73fa20,212
+loc_73fb01,__placed_f73fa20,225
+sub_73b300,__placed_f73b300,0
 sub_73b360,__placed_f73b360,0

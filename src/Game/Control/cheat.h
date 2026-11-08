@@ -54,6 +54,7 @@ public:
         RIOT_CHEAT = 69,
         FUNHOUSE_CHEAT = 70,
         ADRENALINE_CHEAT = 71,
+        AMMO_CHEAT = 72,
         DRIVEBY_CHEAT = 73,
         WASTELAND_CHEAT = 74,
         COUNTRYSIDEINVASION_CHEAT = 75,

@@ -11,6 +11,8 @@ class CColModel;
 class CEntity;
 class FxSystem_c;
 class CPed;
+class CColPoint;
+class CVehicle;
 
 enum eWeaponState
 {
@@ -57,6 +59,13 @@ public:
     void StopWeaponEffect();
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
+    bool FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
+    // PC's returns whether it fired (FireFromCar tests it)
+    bool FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
+    static bool ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
+                                   CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
+                                   bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                   bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     // the shotgun, SMG and rifle slots: three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
     static bool WeaponGroupSharesAmmo(Int32 nSlot) { return nSlot == 3 || nSlot == 4 || nSlot == 5; }
     void Update(CPed *pOwnerPed);
