@@ -32,6 +32,18 @@ public:
     }
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    bool operator==(const CPointRoute &src) const
+    {
+        if (m_iRouteSize != src.m_iRouteSize)
+            return false;
+        for (int i = 0; i < m_iRouteSize; i++)
+        {
+            if (m_routePoints[i] != src.m_routePoints[i])
+                return false;
+        }
+        return true;
+    }
+    bool operator!=(const CPointRoute &src) const { return !(*this == src); }
     void Clear() { m_iRouteSize = 0; }
     bool Add(const CVector &routeElement)
     {
@@ -45,6 +57,19 @@ public:
     }
     const CVector &Get(const int i) const { return m_routePoints[i]; }
     int GetSize() const { return m_iRouteSize; }
+    void Reverse()
+    {
+        int i0 = 0;
+        int i1 = m_iRouteSize - 1;
+        while (i0 < i1)
+        {
+            CVector a = m_routePoints[i0];
+            m_routePoints[i0] = m_routePoints[i1];
+            m_routePoints[i1] = a;
+            i0++;
+            i1--;
+        }
+    }
     void Remove(const int index)
     {
         for (int i = index; i < m_iRouteSize - 1; i++)
@@ -68,6 +93,12 @@ class CNodeRoute
     int m_iRouteSize;
     CNodeAddress m_routePoints[8];
 public:
+    CNodeRoute()
+        : m_iRouteSize(0)
+    {
+    }
+    // not in Android's header: PC has a scalar deleting destructor for it (6694c0)
+    ~CNodeRoute() {}
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     void Clear() { m_iRouteSize = 0; }
@@ -80,5 +111,25 @@ public:
             return true;
         }
         return false;
+    }
+    const CNodeAddress &Get(const int i) const { return m_routePoints[i]; }
+    int GetSize() const { return m_iRouteSize; }
+    void SetSize(const int iSize)
+    {
+        if (iSize <= 8)
+            m_iRouteSize = iSize;
+    }
+    void Reverse()
+    {
+        int i0 = 0;
+        int i1 = m_iRouteSize - 1;
+        while (i0 < i1)
+        {
+            CNodeAddress a = m_routePoints[i0];
+            m_routePoints[i0] = m_routePoints[i1];
+            m_routePoints[i1] = a;
+            i0++;
+            i1--;
+        }
     }
 };

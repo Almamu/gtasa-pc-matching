@@ -38,9 +38,13 @@ public:
             m_bNewTarget = true;
         }
     }
+    void SetTargetRadius(float r) { m_fTargetRadius = r; }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     const CVector &GetTarget() const { return m_vTarget; }
     int GetMoveState() const { return m_iMoveState; }
+    float GetTargetRadius() const { return m_fTargetRadius; }
+    uint8 GetTargetSideFlags() { return m_TargetSideFlags; }
+    void SetTargetSideFlags(uint8 sf) { m_TargetSideFlags = sf; }
 protected:
     bool HasCircledTarget(CPed *pPed);
     void SetUpIK(CPed *pPed);
@@ -238,7 +242,6 @@ private:
     CTask *CreateSubTask(const int iSubTaskType);
 };
 
-// 0x60 bytes
 class CPointRoute;
 
 // 0x3c bytes
@@ -300,11 +303,16 @@ private:
     CVector GetNextWaypoint(CPed *ped);
 };
 
+class CNodeRoute;
+
+// 0x60 bytes
 class CTaskComplexFollowNodeRoute : public CTaskComplex
 {
 public:
+    static const float ms_fTargetRadius;
     static const float ms_fSlowDownDistance;
     static const float ms_fFollowNodeThresholdHeightChange;
+    static const int ms_iDefaultTime;
 protected:
     CVector m_vTarget;  // 0xc
     int m_iMoveState;  // 0x18
@@ -312,21 +320,56 @@ protected:
     float m_fSlowDownDistance;  // 0x20
     float m_fFollowNodeThresholdHeightChange;  // 0x24
     CNodeAddress m_startNode;  // 0x28
-    uint8 _pad2c[0x60 - 0x2c];  // 0x2c: not declared yet
+    CNodeRoute *m_pNodeRoute;  // 0x2c
+    CPointRoute *m_pPointRoute;  // 0x30
+    CNodeAddress m_CurrentNode;  // 0x34
+    int m_iProgress;  // 0x38
+    int m_iTime;  // 0x3c
+    CTaskTimer m_timer;  // 0x40
+    uint32 m_bKeepNodesHeadingAwayFromTarget : 1;  // 0x4c
+    uint32 m_bLastRoutePointIsTarget : 1;
+    uint32 m_bNewTarget : 1;
+    uint32 m_bUseBlending : 1;
+    uint32 m_bWillSlowDown : 1;
+    uint32 m_bSlowingDown : 1;
+    uint32 m_bSpeedingUp : 1;
+    float m_SpeedDecreaseDistance;  // 0x50
+    float m_SpeedIncreaseDistance;  // 0x54
+    float m_SpeedDecreaseAmt;  // 0x58
+    float m_SpeedIncreaseAmt;  // 0x5c
 public:
     CTaskComplexFollowNodeRoute(const int, const CVector &, const float, const float, const float, const bool,
                                 const int, const bool);
     virtual ~CTaskComplexFollowNodeRoute();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        CTaskComplexFollowNodeRoute *p = new CTaskComplexFollowNodeRoute(
+            m_iMoveState, m_vTarget, m_fTargetRadius, m_fSlowDownDistance, m_fFollowNodeThresholdHeightChange,
+            m_bKeepNodesHeadingAwayFromTarget, m_iTime, m_bUseBlending);
+        p->SetStartNode(m_startNode);
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual void StopTimer(const CEvent *pEvent);
+    int GetRouteSize();
     void SetTarget(const CPed *pPed, const CVector &vTarget, const float fTargetRadius, const float fSlowDownDistance,
                    const float fFollowNodeThresholdHeightChange, const bool bForce);
     void SetStartNode(const CNodeAddress &startNode) { m_startNode = startNode; }
+protected:
+    int CalcGoToTaskType(CPed *pPed, int iSubTaskType);
+    float CalcBlendRatio(CPed *ped, bool slowing);
+    CVector GetLastWaypoint(CPed *ped);
+    CVector GetNextWaypoint(CPed *ped);
+    void ComputePathNodes(const CPed *pPed);
+    void ComputeRoute();
+    bool CanGoStraightThere(const CPed &ped, const CVector &vStart, const CVector &vTarget,
+                            const float fFollowNodeThresholdDistance) const;
+    static int GetSubTaskType(const int iProgress, const bool bLastRoutePointIsTarget, const CPointRoute &route);
+    CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
 };
 
 class CEntity;
@@ -388,7 +431,22 @@ public:
 class CTaskComplexWander : public CTaskComplex
 {
 public:
+    // GetWanderType's values
+    enum
+    {
+        WANDER_TYPE_STANDARD,
+        WANDER_TYPE_COP,
+        WANDER_TYPE_MEDIC,
+        WANDER_TYPE_CRIMINAL,
+        WANDER_TYPE_GANG,
+        WANDER_TYPE_SHOP,
+        WANDER_TYPE_FLEE,
+        WANDER_TYPE_PROSTITUTE,
+    };
     static const float ms_fTargetRadius;
+    static const int ms_iTrafficLightWaitTime;
+    static const int ms_iCrossRoadLookTime;
+    static const float ms_fBlockedNodeDistance;
 protected:
     int m_iMoveState;  // 0xc
     UINT8 m_iDir;  // 0x10
@@ -419,6 +477,14 @@ protected:
     virtual void UpdateDir(const CPed *pPed);
     virtual void UpdatePathNodes(const CPed *pPed, const uint8 iDir, CNodeAddress &lastNode, CNodeAddress &nextNode,
                                  uint8 &iNewDir);
+    void ComputeTargetPos(const CPed *pPed, CVector &vTargetPos, const CNodeAddress &nextNode) const;
+private:
+    bool ValidNodes() const;
+    float ComputeTargetHeading(const CPed *pPed) const;
+    void ScanForBlockedNodes(CPed *pPed);
+    bool ScanForBlockedNode(CPed *pPed, const CNodeAddress &nextNode) const;
+    bool ScanForBlockedNode(const CVector &vTarget, const CEntity *pBlockEntity) const;
+    CTask *CreateSubTask(const CPed *pPed, const int iSubTaskType);
 };
 
 class CTaskComplexWanderMedic : public CTaskComplexWander
@@ -531,6 +597,23 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual int GetWanderType() const { return 1; }
     virtual void ScanForStuff(CPed *pPed);
+};
+
+class CTaskComplexWanderGang : public CTaskComplexWander
+{
+public:
+    CTaskTimer m_timer;  // 0x28
+    int32 m_minWanderTime;  // 0x34
+    CTaskComplexWanderGang(const int, const UINT8, int32, const bool = true, float = ms_fTargetRadius);
+    virtual ~CTaskComplexWanderGang() {}
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWanderGang(m_iMoveState, m_iDir, m_minWanderTime, m_bWanderSensibly);
+    }
+    virtual int GetWanderType() const { return WANDER_TYPE_GANG; }
+    virtual void ScanForStuff(CPed *pPed) {}
+    bool8 CanJoinGang();
+    float GetDistanceSqToNode(CPed *pPed);
 };
 
 // 0x38 bytes, what CEntryExit::TransitionStarted allocates

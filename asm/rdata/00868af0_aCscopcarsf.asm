@@ -321,13 +321,13 @@ extern CTaskComplexMoveAvoidOtherPedWhileWandering__m20:near
 extern CTaskComplexMoveAvoidOtherPedWhileWandering__m24:near
 extern CTaskComplexMoveAvoidOtherPedWhileWandering__m28:near
 extern CTaskComplexMoveAvoidOtherPedWhileWandering__scalar_dtor:near
-extern CTaskComplexMoveFollowPointRoute__clone:near
-extern CTaskComplexMoveFollowPointRoute__getId:near
-extern CTaskComplexMoveFollowPointRoute__m18:near
-extern CTaskComplexMoveFollowPointRoute__m20:near
-extern CTaskComplexMoveFollowPointRoute__m24:near
-extern CTaskComplexMoveFollowPointRoute__m28:near
-extern CTaskComplexMoveFollowPointRoute__scalar_dtor:near
+extern _ZNK28CTaskComplexFollowPointRoute5CloneEv:near
+extern _ZNK28CTaskComplexFollowPointRoute11GetTaskTypeEv:near
+extern _ZN28CTaskComplexFollowPointRoute13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN28CTaskComplexFollowPointRoute17CreateNextSubTaskEP4CPed:near
+extern _ZN28CTaskComplexFollowPointRoute18CreateFirstSubTaskEP4CPed:near
+extern _ZN28CTaskComplexFollowPointRoute14ControlSubTaskEP4CPed:near
+extern _ZN28CTaskComplexFollowPointRouteD0Ev:near
 extern _ZNK34CTaskComplexGoToPointAndStandStill5CloneEv:near
 extern _ZNK34CTaskComplexGoToPointAndStandStill11GetTaskTypeEv:near
 extern _ZN34CTaskComplexGoToPointAndStandStill17CreateNextSubTaskEP4CPed:near
@@ -3172,7 +3172,7 @@ public unk_86db14
 public unk_86db18
 public unk_86db1c
 public unk_86db20
-public nTime
+public _ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 public unk_86db28
 public unk_86db2c
 public unk_86db3c
@@ -3571,7 +3571,7 @@ public __vt__CTaskSimpleSlideToCoord
 public __vt__CTask_870010
 public aTaskinvdisturb
 public __vt__CTask_87004C
-public __vt__CTaskComplexMoveFollowPointRoute
+public _ZTV28CTaskComplexFollowPointRoute
 public unk_8700a4
 public __vt__CTask_8700A8
 public __vt__CTask_8700D4
@@ -7689,7 +7689,7 @@ unk_86db1c:
 db 066h,066h,066h,040h
 unk_86db20:
 db 00h,00h,048h,042h
-nTime:
+_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE:
 db 020h,04Eh,00h,00h
 unk_86db28:
 db 020h,04Eh,00h,00h
@@ -10295,18 +10295,18 @@ dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
 dd offset CTask_87004C__m20
 dd offset CTask_87004C__m24
 dd offset CTask_87004C__m28
-__vt__CTaskComplexMoveFollowPointRoute:
-dd offset CTaskComplexMoveFollowPointRoute__scalar_dtor
-dd offset CTaskComplexMoveFollowPointRoute__clone
+_ZTV28CTaskComplexFollowPointRoute:
+dd offset _ZN28CTaskComplexFollowPointRouteD0Ev
+dd offset _ZNK28CTaskComplexFollowPointRoute5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexMoveFollowPointRoute__getId
+dd offset _ZNK28CTaskComplexFollowPointRoute11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset CTaskComplexMoveFollowPointRoute__m18
+dd offset _ZN28CTaskComplexFollowPointRoute13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset CTaskComplexMoveFollowPointRoute__m20
-dd offset CTaskComplexMoveFollowPointRoute__m24
-dd offset CTaskComplexMoveFollowPointRoute__m28
+dd offset _ZN28CTaskComplexFollowPointRoute17CreateNextSubTaskEP4CPed
+dd offset _ZN28CTaskComplexFollowPointRoute18CreateFirstSubTaskEP4CPed
+dd offset _ZN28CTaskComplexFollowPointRoute14ControlSubTaskEP4CPed
 unk_8700a4:
 db 080h,0F8h,015h,03Fh
 __vt__CTask_8700A8:
