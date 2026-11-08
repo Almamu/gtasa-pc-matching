@@ -319,6 +319,8 @@ class CCollisionEventScanner
 {
 public:
     bool m_bAlreadyHitByCar;  // 0x00
+    static const float ms_fMinVelToDamagePedSqr;
+    static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
@@ -577,5 +579,7 @@ public:
     void Process();
     CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
     CMentalState &GetMentalState() { return m_mentalState; }
+    // inline in Android; PC calls an out-of-line copy here (421050, in carctrl.cpp's chunk)
+    void IncrementAngerAtPlayer(const int iAnger);
     bool HasEventOfType(const CEvent *pEvent) const { return m_eventGroup.HasEventOfType(pEvent); }
 };

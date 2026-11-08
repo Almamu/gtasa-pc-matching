@@ -11,6 +11,8 @@
 #include "PedType.h"
 #include "PlayerPed.h"
 #include "../Animation/AnimBlendHierarchy.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Clothes/clothes.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Control/cheat.h"
@@ -2615,6 +2617,291 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
         }
     }
 }
+
+#ifdef NONMATCHING
+const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
+const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
+
+// The flow is the original's, and the function is one byte short of it, but three things differ:
+// - The last arm of the player's hit-speed choice: after fHitSpeed, PC tests fVehicleSpeedSqr > 0.1f * 0.1f,
+//   fHitSpeed < 0.1f and DotProduct(the vehicle's right, the ped's forward) < 0.0f, calling DotProduct out of line,
+//   and then stores ebx (&pVehicle->m_vecMoveSpeed) into cornerAngle's stack slot, which nothing reads afterwards.
+//   cl drops the test with an empty body, inlines that DotProduct, and drops a pointer local assigned there as a dead
+//   store. What the original said there is unknown (Android's has nothing either; compare TestPedStuck's #1067).
+// - The second attached-to-a-vehicle damage block (fVehicleSpeedSqr <= fMinVel) isn't tail-merged with the first
+//   into one destructor sequence, as the original's is (`mov byte ptr [esp + 12Ch], 3; jmp 6049D6`).
+// - Register choices in the events' constructor arguments (which register gets m_fDamageImpulseMagnitude, the piece
+//   type and the normal), and the stack slots of iMoveState, fVehicleSpeedSqr, fImpMag and theta2 differ by four.
+// PC tests m_pTowingVehicle where Android tests for a trailer, compares 0 first in the standing impulse's MAX, divides
+// before multiplying in the object case, and clears m_bAlreadyHitByCar at the end. Tried for the store: a pointer
+// local assigned in that arm, at the player block's scope (dropped as dead). Not tried much past that: it's the
+// biggest function in the file, and the next step would be the event arguments' register choices.
+void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup)
+{
+    if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
+    {
+        const int iMoveState = ped.GetPedIntelligence()->GetMoveStateFromGoToTask();
+        switch (ped.GetDamageEntity()->GetType())
+        {
+        case ENTITY_TYPE_VEHICLE:
+            if (!m_bAlreadyHitByCar)
+            {
+                CVehicle *pVehicle = (CVehicle *)ped.GetDamageEntity();
+                float fVehicleSpeedSqr = pVehicle->m_vecMoveSpeed.MagnitudeSqr();
+                float fMinVel;
+                if (pVehicle->m_pTowingVehicle)
+                    fMinVel = ms_fTrailerMinVelToDamagePedSqr;
+                else
+                    fMinVel = ms_fMinVelToDamagePedSqr;
+
+                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN && pVehicle->m_nPhysicalFlags.bInfiniteMass &&
+                    ped.GetIsStuck() && ped.GetIsStanding() && !ped.m_pGroundPhysical && fVehicleSpeedSqr > 0.0001f)
+                {
+                    ped.KillPedWithCar(pVehicle, 15.0f, false);
+                }
+
+                if (fVehicleSpeedSqr > fMinVel)
+                {
+                    float fImpMag = ped.GetDamageImpulseMagnitude();
+                    if (ped.GetIsStanding())
+                    {
+                        float fPedVelAlongCol = DotProduct(ped.m_vecCurrentVelocity, CVector2D(ped.m_vecDamageNormal));
+                        if (fPedVelAlongCol < 0.0f)
+                            fImpMag = MAX(0.0f, fImpMag + fPedVelAlongCol * ped.m_fMass);
+                    }
+
+                    if (ped.IsPlayer())
+                    {
+                        if (fImpMag > 20.0f)
+                            fImpMag = 20.0f;
+
+                        float fVehicleHeading = pVehicle->GetHeading();
+                        CVector bBoxVMin = pVehicle->GetColModel().GetBoundBoxMin();
+                        CVector bBoxVMax = pVehicle->GetColModel().GetBoundBoxMax();
+                        CVector bBoxCentre = (bBoxVMin + bBoxVMax) / 2.0f;
+                        bBoxCentre = pVehicle->GetMatrix() * bBoxCentre;
+                        bBoxCentre = bBoxCentre - ped.GetPosition();
+
+                        float theta = CMaths::ATan2(-bBoxCentre.x, bBoxCentre.y);
+                        float theta2 = CGeneral::LimitRadianAngle(fVehicleHeading - theta);
+                        float cornerAngle = CMaths::ATan2(bBoxVMax.x - bBoxVMin.x, bBoxVMax.y - bBoxVMin.y);
+
+                        CVector vecHitOffset = ped.GetPosition() - pVehicle->GetPosition();
+                        vecHitOffset.Normalise();
+                        float fHitSpeed;
+                        if (CMaths::Abs(theta2) < cornerAngle || CMaths::Abs(theta2) > PI - cornerAngle)
+                            fHitSpeed = DotProduct(vecHitOffset, pVehicle->m_vecMoveSpeed);
+                        else if (theta2 > 0.0f)
+                            fHitSpeed = DotProduct(-1.0f * pVehicle->GetMatrix().GetRight(), pVehicle->m_vecMoveSpeed);
+                        else
+                        {
+                            fHitSpeed = DotProduct(pVehicle->GetMatrix().GetRight(), pVehicle->m_vecMoveSpeed);
+                            // PC's has this test, and its body stores &pVehicle->m_vecMoveSpeed in a stack slot that
+                            // nothing reads (see the comment above the function)
+                            if (fVehicleSpeedSqr > 0.1f * 0.1f && fHitSpeed < 0.1f &&
+                                DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
+                            {
+                            }
+                        }
+
+                        if (fHitSpeed > 0.1f)
+                            ped.KillPedWithCar(pVehicle, fImpMag, false);
+                    }
+                    else if (!ped.m_pAttachToEntity || ped.m_pAttachToEntity->GetType() != ENTITY_TYPE_VEHICLE)
+                    {
+                        ped.KillPedWithCar(pVehicle, ped.GetDamageImpulseMagnitude(), false);
+                    }
+                    else
+                    {
+                        const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(ped, *pVehicle);
+                        CPedDamageResponseCalculator damageResponseCalculator(
+                            pVehicle, ped.GetDamageImpulseMagnitude(), WEAPONTYPE_RAMMEDBYCAR, PED_SPHERE_CHEST, false);
+                        CEventDamage event(pVehicle, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_RAMMEDBYCAR,
+                                           PED_SPHERE_CHEST, iPedHitDir, false, ped.m_nPedFlags.bInVehicle);
+                        if (event.AffectsPed(&ped))
+                            damageResponseCalculator.ComputeDamageResponse(&ped, event.GetDamageResponseData(), true);
+                    }
+                }
+                else if (!ped.m_pAttachToEntity || ped.m_pAttachToEntity->GetType() != ENTITY_TYPE_VEHICLE)
+                {
+                    if (!ped.IsPlayer())
+                    {
+                        CEventVehicleCollision event(ped.m_nDamagedPieceType, ped.m_fDamageImpulseMagnitude,
+                                                     (CVehicle *)ped.m_pDamageEntity, ped.m_vecDamageNormal,
+                                                     ped.m_vecDamagePos,
+                                                     ped.GetPedIntelligence()->GetMoveStateFromGoToTask());
+                        pEventGroup->Add(event, false);
+                    }
+                }
+                else
+                {
+                    const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(ped, *pVehicle);
+                    CPedDamageResponseCalculator damageResponseCalculator(
+                        pVehicle, ped.GetDamageImpulseMagnitude(), WEAPONTYPE_RAMMEDBYCAR, PED_SPHERE_CHEST, false);
+                    CEventDamage event(pVehicle, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_RAMMEDBYCAR,
+                                       PED_SPHERE_CHEST, iPedHitDir, false, ped.m_nPedFlags.bInVehicle);
+                    if (event.AffectsPed(&ped))
+                        damageResponseCalculator.ComputeDamageResponse(&ped, event.GetDamageResponseData(), true);
+                }
+            }
+            break;
+        case ENTITY_TYPE_PED:
+        {
+            CPed *pOtherPed = (CPed *)ped.GetDamageEntity();
+            const int iOtherPedMoveState = pOtherPed->GetPedIntelligence()->GetMoveStateFromGoToTask();
+            if (ped.IsPlayer())
+            {
+                CEventPlayerCollisionWithPed event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(),
+                                                   (CPed *)ped.GetDamageEntity(), ped.m_vecDamageNormal,
+                                                   ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
+                pEventGroup->Add(event, false);
+                pOtherPed->Say(CONTEXT_GLOBAL_BUMP, 0, 1.0f, false, false, false);
+            }
+            else if (pOtherPed->IsPlayer())
+            {
+                CEventPedCollisionWithPlayer event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(),
+                                                   (CPed *)ped.GetDamageEntity(), ped.m_vecDamageNormal,
+                                                   ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
+                pEventGroup->Add(event, false);
+                ped.GetPedIntelligence()->IncrementAngerAtPlayer(1);
+                ped.Say(CONTEXT_GLOBAL_BUMP, 0, 1.0f, false, false, false);
+                const int32 nAcquaintanceBitField = ped.m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
+                if (CPedType::GetPedFlag(pOtherPed->GetPedType()) & nAcquaintanceBitField)
+                {
+                    CEventAcquaintancePedHate eventHate(pOtherPed);
+                    pEventGroup->Add(eventHate, false);
+                }
+            }
+            else
+            {
+                CEventPedCollisionWithPed event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(),
+                                                (CPed *)ped.GetDamageEntity(), ped.m_vecDamageNormal,
+                                                ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
+                pEventGroup->Add(event, false);
+            }
+
+            if (!pOtherPed->m_pDamageEntity)
+            {
+                CVector vOtherNorm = ped.m_vecDamageNormal;
+                vOtherNorm *= -1.0f;
+                if (pOtherPed->IsPlayer())
+                {
+                    CEventPlayerCollisionWithPed event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(), &ped,
+                                                       vOtherNorm, ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
+                    pOtherPed->GetPedIntelligence()->AddEvent(event, false);
+                }
+                else if (ped.IsPlayer())
+                {
+                    CEventPedCollisionWithPlayer event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(), &ped,
+                                                       vOtherNorm, ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
+                    pOtherPed->GetPedIntelligence()->AddEvent(event, false);
+                    pOtherPed->GetPedIntelligence()->IncrementAngerAtPlayer(1);
+                    const int32 nAcquaintanceBitField =
+                        pOtherPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_HATE);
+                    if (CPedType::GetPedFlag(ped.GetPedType()) & nAcquaintanceBitField)
+                    {
+                        CEventAcquaintancePedHate eventHate(&ped);
+                        pOtherPed->GetPedIntelligence()->AddEvent(eventHate, false);
+                    }
+                }
+                else
+                {
+                    CEventPedCollisionWithPed event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(), &ped,
+                                                    vOtherNorm, ped.m_vecDamagePos, iMoveState, iOtherPedMoveState);
+                    pOtherPed->GetPedIntelligence()->AddEvent(event, false);
+                }
+            }
+            break;
+        }
+        case ENTITY_TYPE_OBJECT:
+        {
+            CObject *pDamageObj = (CObject *)ped.GetDamageEntity();
+            float fTempDamageImpuse = ped.m_fDamageImpulseMagnitude;
+            if (ped.GetIsStanding() && !pDamageObj->GetIsStatic())
+            {
+                float fPedVelAlongCol = DotProduct(ped.m_vecCurrentVelocity, CVector2D(ped.m_vecDamageNormal));
+                if (fPedVelAlongCol < 0.0f)
+                    fTempDamageImpuse = CMaths::Max(0.0f, fTempDamageImpuse + fPedVelAlongCol * ped.m_fMass);
+            }
+
+            static float PED_OBJECT_COLLISION_DAMAGE_THRESHOLD = 1.0f;
+            static float PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD = 2.0f;
+            float fCollisionDamageThreshold = PED_OBJECT_COLLISION_DAMAGE_THRESHOLD;
+            if (ped.GetPlayerData())
+                fCollisionDamageThreshold = PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD;
+
+            if (fTempDamageImpuse > fCollisionDamageThreshold && !pDamageObj->GetIsStatic() && ped.GetIsStanding() &&
+                pDamageObj != ped.m_pEntityStandingOn &&
+                !(pDamageObj->m_pAttachToEntity && pDamageObj == pDamageObj->m_pAttachToEntity))
+            {
+                static float OBJECT_COLLISION_DAMAGE_MULTIPLIER = 10.0f;
+                fTempDamageImpuse = fTempDamageImpuse / fCollisionDamageThreshold * OBJECT_COLLISION_DAMAGE_MULTIPLIER;
+
+                int32 dir = ped.GetLocalDirection(-CVector2D::ConvertTo2D(ped.m_vecDamageNormal));
+                CWeapon::GenerateDamageEvent(&ped, ped.m_pDamageEntity, WEAPONTYPE_FALL, (int32)fTempDamageImpuse,
+                                             PED_SPHERE_CHEST, dir);
+                ped.m_pNOCollisionVehicle = ped.m_pDamageEntity;
+            }
+            else
+            {
+                CEventObjectCollision event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(), pDamageObj,
+                                            ped.m_vecDamageNormal, ped.m_vecDamagePos, iMoveState);
+                pEventGroup->Add(event, false);
+            }
+            break;
+        }
+        case ENTITY_TYPE_BUILDING:
+        {
+            CEventBuildingCollision event(ped.m_nDamagedPieceType, ped.GetDamageImpulseMagnitude(),
+                                          (CBuilding *)ped.GetDamageEntity(), ped.m_vecDamageNormal, ped.m_vecDamagePos,
+                                          iMoveState);
+            pEventGroup->Add(event, false);
+            break;
+        }
+        }
+
+        if (ped.GetPlayerData() &&
+            (ped.GetDamageEntity()->GetIsTypeBuilding() || ped.GetDamageEntity()->GetIsTypeObject()) &&
+            ped.GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
+        {
+            static float PLAYER_BUMP_SOUND_THRESHOLD_MED = 3.0f;
+            static float PLAYER_BUMP_SOUND_THRESHOLD_LOW = 1.0f;
+            static float PLAYER_DOOR_SOUND_THRESHOLD = 0.04f;
+            static uint32 nLastBumpSoundEvent = 0;
+            static uint32 nLastDoorSoundEvent = 0;
+
+            float vol = 0.0f;
+            if (ped.GetDamageEntity()->GetIsPhysical() &&
+                ((CPhysical *)ped.GetDamageEntity())->m_nPhysicalFlags.bDoorPhysics)
+            {
+                if (CMaths::Abs(((CPhysical *)ped.GetDamageEntity())->m_vecTurnSpeed.z) > PLAYER_DOOR_SOUND_THRESHOLD &&
+                    CTimer::GetTimeInMilliseconds() > nLastDoorSoundEvent + 2000)
+                {
+                    nLastDoorSoundEvent = CTimer::GetTimeInMilliseconds();
+                    vol = 40.0f;
+                }
+            }
+            else if (ped.GetDamageImpulseMagnitude() > PLAYER_BUMP_SOUND_THRESHOLD_LOW &&
+                     CTimer::GetTimeInMilliseconds() > nLastBumpSoundEvent + 1000)
+            {
+                if (ped.GetDamageImpulseMagnitude() > PLAYER_BUMP_SOUND_THRESHOLD_MED)
+                    vol = 40.0f;
+                else
+                    vol = 30.0f;
+                nLastBumpSoundEvent = CTimer::GetTimeInMilliseconds();
+            }
+
+            if (vol > 0.0f)
+            {
+                CEventSoundQuiet eventNoise(&ped, vol, -1, CVector(0.0f, 0.0f, 0.0f));
+                GetEventGlobalGroup()->Add(eventNoise, false);
+            }
+        }
+    }
+
+    m_bAlreadyHitByCar = false;
+}
+#endif
 
 CEventScanner::CEventScanner()
     : m_acquaintanceScanner(true, false, false)

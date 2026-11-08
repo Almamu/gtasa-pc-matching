@@ -274,7 +274,7 @@ public:
     float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x8];  // 0x550: not declared yet
+    CVector2D m_vecCurrentVelocity;  // 0x550
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
     uint8 _pad560[0x8];  // 0x560: not declared yet
@@ -369,6 +369,7 @@ public:
     void SetCharCreatedBy(const UInt8 a);
     CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
+    void KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims);
     static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
