@@ -307,7 +307,7 @@ public:
     eWeaponType m_eStoredWeapon;  // 0x70c
     uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
@@ -322,7 +322,7 @@ public:
     uint8 _pad740[0x4];  // 0x740: not declared yet
     uint32 m_nUnconsciousTimer;  // 0x744
     uint32 m_nLookTimer;  // 0x748
-    uint8 _pad74c[0x4];  // 0x74c: not declared yet
+    uint32 m_nAttackTimer;  // 0x74c
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
     uint8 _pad755[0x1];  // 0x755: not declared yet
