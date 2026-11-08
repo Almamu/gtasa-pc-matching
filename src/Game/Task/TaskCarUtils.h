@@ -29,6 +29,8 @@ public:
     static int ComputeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags);
     static int ComputeOppositeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags);
     static bool CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor);
+    static bool IsCarDoorReady(const CVehicle &vehicle, const int iDoor);
+    static bool CarHasPartiallyOpenDoor(const CVehicle &vehicle, const int iDoor);
     static bool IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset);
     static CVector GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor);
     static bool CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped);

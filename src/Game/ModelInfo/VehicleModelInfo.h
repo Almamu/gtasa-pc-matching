@@ -156,6 +156,7 @@ public:
     static int16 ms_upgradeWheels[4][15];
     static uint8 ms_currentCol[4];
     static RwTexture *ms_pRemapTexture;
+    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     static bool ms_lightsOn[4];
@@ -268,4 +269,7 @@ public:
         return (m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex)) != 0;
     }
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
+    int32 GetVehicleList() { return m_inList; }
+    int32 GetVehicleFreq() { return m_freq; }
+    Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
 };

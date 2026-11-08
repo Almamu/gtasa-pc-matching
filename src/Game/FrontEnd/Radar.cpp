@@ -12,8 +12,16 @@
 #include "../Control/gamelogic.h"
 #include "../Control/gangwars.h"
 #include "../Control/script.h"
+#include "../Control/pickups.h"
+#include "../Core/Pools.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
+#include "../Peds/copped.h"
+#include "../Renderer/specialfx.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
@@ -1218,6 +1226,125 @@ void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap
         RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
 #endif
+
+// COLMISSIONMARKER (Android: 255, 0, 0) is written out for the contact marker: it has no PC definition yet
+void CRadar::Draw3dMarkers()
+{
+    CEntity *pEntity;
+    int32 ActualPickupIndex;
+
+    for (int32 nTrace = 0; nTrace < NUM_RADAR_TRACES; nTrace++)
+    {
+        if (ms_RadarTrace[nTrace].bTrackingBlip)
+        {
+            UInt32 BlipColour = GetRadarTraceColour(ms_RadarTrace[nTrace].nColour, ms_RadarTrace[nTrace].bBright,
+                                                    ms_RadarTrace[nTrace].bFriendly);
+            switch (ms_RadarTrace[nTrace].BlipType)
+            {
+            case BLIPTYPE_CONTACT:
+                if (!CTheScripts::IsPlayerOnAMission())
+                {
+                    if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                        ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                    {
+                        if (FindPlayerPed(-1) &&
+                            ((ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP) ||
+                             (!ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)))
+                        {
+                            C3dMarkers::PlaceMarkerSet(
+                                nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16),
+                                MARKER3D_CYLINDER2, ms_RadarTrace[nTrace].position, 2.0f, 255, 0, 0, 228, 2048, 0.2f, 0);
+                        }
+                    }
+                }
+                break;
+            // unconfirmed which: three or four empty cases here are needed for the original's block order (literal
+            // pool), and the line table leaves about eight lines between the contact and car cases
+            case BLIPTYPE_UNUSED:
+            case BLIPTYPE_COORDS:
+            case BLIPTYPE_SEARCHLIGHT:
+            case BLIPTYPE_AIRSTRIP:
+                break;
+            case BLIPTYPE_CAR:
+            {
+                CVehicle *pVehicle = CPools::GetVehiclePool().GetAt(ms_RadarTrace[nTrace].PoolIndex);
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                {
+                    float fArrowSize = 2.0f;
+                    float fVehicleTop = pVehicle->GetColModel().GetBoundBoxMax().z;
+                    CVector vecPos = pVehicle->GetPosition();
+                    // the original multiplies in each arm and adds the result straight in, where Android scales
+                    // fVehicleTop first
+                    vecPos.z += (pVehicle->GetModelIndex() == 553 ? fVehicleTop * 0.6f : fVehicleTop * 1.2f) + fArrowSize;
+                    C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
+                                                fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
+                                                1024, 0.2f, 5, true);
+                }
+                break;
+            }
+            case BLIPTYPE_CHAR:
+            {
+                CPed *pPed = CPools::GetPedPool().GetAt(ms_RadarTrace[nTrace].PoolIndex);
+                if (pPed)
+                {
+                    if (pPed->m_nPedFlags.bInVehicle)
+                        pEntity = pPed->m_pMyVehicle;
+                    else
+                        pEntity = pPed;
+                }
+                else
+                    pEntity = NULL;
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                {
+                    float fArrowSize = 1.2f;
+                    CVector vecPos = pEntity->GetPosition();
+                    vecPos.z += 2.7f;
+                    C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
+                                                fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
+                                                1024, 0.2f, 5, true);
+                }
+                break;
+            }
+            case BLIPTYPE_OBJECT:
+            case BLIPTYPE_PICKUP:
+                if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
+                    ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
+                {
+                    float fArrowSize = 0.8f;
+                    float fVehicleTop;
+                    CVector vecPos(0.0f, 0.0f, 0.0f);
+
+                    if (ms_RadarTrace[nTrace].BlipType == BLIPTYPE_OBJECT)
+                    {
+                        pEntity = CPools::GetObjectPool().GetAt(ms_RadarTrace[nTrace].PoolIndex);
+                        fVehicleTop = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMax().z;
+                        vecPos = pEntity->GetPosition();
+                    }
+                    else
+                    {
+                        fVehicleTop = 2.0f;  // Android sets it with the declaration, but the original stores it here
+                        ActualPickupIndex = CPickups::GetActualPickupIndex(ms_RadarTrace[nTrace].PoolIndex);
+                        if (ActualPickupIndex >= 0)
+                            vecPos = CPickups::aPickUps[ActualPickupIndex].GetCoors();
+                    }
+
+                    // the original has the whole sum in each arm, its constants folded to 1.8 and 1.6; Android adds 1.0 or 0.8
+                    // to fVehicleTop first
+                    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)
+                        vecPos.z += fVehicleTop + 1.0f + fArrowSize;
+                    else
+                        vecPos.z += fVehicleTop + 0.8f + fArrowSize;
+                    C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
+                                                fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
+                                                1024, 0.2f, 5, true);
+                }
+                break;
+            }
+        }
+    }
+}
 
 void CRadar::SetupAirstripBlips()
 {

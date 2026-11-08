@@ -7,10 +7,10 @@ extern ??0CTaskComplexUseClosestFreeScriptedAttractor@@QAE@XZ:near
 extern ??_7CTaskComplexUseClosestFreeScriptedAttractorRun@@6B@:byte
 extern _ZN5CTasknwEj:near
 extern _eh_handler_4b87b0:near
-public ?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z
+public _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv
 public loc_4b87f8
 .text segment byte public use32 'CODE'
-?clone@CTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAVCTask@@@Z:
+_ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun5CloneEv:
 push -1
 push offset _eh_handler_4b87b0
 mov eax, dword ptr fs:[0]
