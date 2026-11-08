@@ -125,3 +125,36 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 };
+
+class CTaskComplexEvasiveStep : public CTaskComplex
+{
+    CVector m_vMoveDir;
+    CEntity *m_pTargetEntity;
+public:
+    CTaskComplexEvasiveStep(CEntity *, const CVector &);
+    virtual ~CTaskComplexEvasiveStep();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x28 bytes (ComputeVehicleCollisionResponse's operator new)
+class CTaskComplexHitPedWithCar : public CTaskComplex
+{
+    CVehicle *m_pVehicle;
+    float m_fImpulseMagnitude;
+    int m_iPedHitSide;
+    int m_iDownTime;
+    CVector m_vMoveDir;
+public:
+    CTaskComplexHitPedWithCar(CVehicle *, const float);
+    virtual ~CTaskComplexHitPedWithCar();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    static CVector ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle);
+};

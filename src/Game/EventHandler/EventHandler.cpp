@@ -2379,3 +2379,118 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent *pEvent, CTask *pTaskActive
         break;
     }
 }
+
+void CEventHandler::ComputeVehicleCollisionResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
+{
+    CEventVehicleCollision *pEventVehicleCollision = (CEventVehicleCollision *)pEvent;
+    CVehicle *pVehicle = (CVehicle *)pEventVehicleCollision->GetVehicle();
+    if (pVehicle == NULL)
+    {
+        return;
+    }
+
+    bool bWasHitByCarLastFrame = m_pPed->m_nPedFlags.bPushedAlongByCar;
+    m_pPed->m_nPedFlags.bPushedAlongByCar = false;
+
+    const float fVehicleSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
+    float fImpMag = pEventVehicleCollision->GetDamageImpulseMagnitude();
+
+    // no name in the DWARF for the reaction
+    if (pEventVehicleCollision->GetForceReaction() == 1)
+    {
+        m_pTaskEventResponse = new CTaskComplexEvasiveStep(
+            pVehicle, CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(*m_pPed, pVehicle));
+    }
+    else if (fVehicleSpeed > CEventVehicleCollision::ms_fDamageThresholdSpeed)
+    {
+        if (m_pPed->IsPlayer() && m_pPed->GetIsStanding())
+        {
+            float fPedVelAlongCol = DotProduct(m_pPed->m_extractedVelocity.y * m_pPed->GetMatrix().GetForward(),
+                                               pEventVehicleCollision->GetNormal());
+            if (fPedVelAlongCol < 0.0f)
+            {
+                fImpMag = MAX(0.0f, fImpMag + fPedVelAlongCol * m_pPed->m_fMass);
+            }
+        }
+
+        if (m_pPed->IsPlayer())
+        {
+            if (fImpMag > CEventVehicleCollision::ms_fMaxPlayerImpulse)
+            {
+                fImpMag = CEventVehicleCollision::ms_fMaxPlayerImpulse;
+            }
+            m_pTaskEventResponse = new CTaskComplexHitPedWithCar(pVehicle, fImpMag);
+        }
+        else
+        {
+            m_pTaskEventResponse =
+                new CTaskComplexHitPedWithCar(pVehicle, pEventVehicleCollision->GetDamageImpulseMagnitude());
+        }
+
+        if (m_pPed->m_pNOCollisionVehicle != pVehicle)
+        {
+            m_pPed->m_nPedFlags.bPushedAlongByCar = true;
+        }
+    }
+    else if (((m_pPed->IsPlayer() && m_pPed->GetPedIntelligence()->GetTaskPrimary()) || !m_pPed->IsPlayer()) &&
+             pTaskActiveSimplest && CTask::IsGoToTask(pTaskActiveSimplest))
+    {
+        CTaskSimpleGoTo *pTaskSimpleGoTo = (CTaskSimpleGoTo *)pTaskActiveSimplest;
+        if (pVehicle == m_pPed->m_pGroundPhysical)
+        {
+            // PC passes the vehicle, the same entity as the ground physical here
+            if (CMaths::Abs(m_pPed->m_fCurrentHeading - m_pPed->m_fDesiredHeading) < 0.01f &&
+                CPedGeometryAnalyser::CanPedJumpObstacle(*m_pPed, *pVehicle))
+            {
+                m_pTaskEventResponse = new CTaskComplexJump(0);
+            }
+        }
+        else
+        {
+            const CVector &vTargetPos = pTaskSimpleGoTo->GetTarget();
+            int iMoveState = pEventVehicleCollision->GetMoveState();
+            if (iMoveState == PEDMOVE_STILL)
+            {
+                return;
+            }
+            if (CPedGroups::GetPedsGroup(m_pPed))
+            {
+                iMoveState = PEDMOVE_RUN;
+            }
+            bool bGoForDoor = m_pPed->GetPedIntelligence()->IsPedGoingForCarDoor();
+            m_pTaskEventResponse = new CTaskComplexWalkRoundCar(iMoveState, vTargetPos, pVehicle, bGoForDoor,
+                                                                pEventVehicleCollision->GetDirectionToWalkRoundCar());
+        }
+    }
+    else if (m_pPed->IsPlayer() && !m_pPed->m_nPedFlags.bIsInTheAir)
+    {
+        CPlayerPed *pPlayerPed = (CPlayerPed *)m_pPed;
+        if (pPlayerPed->GetPlayerData()->m_moveBlendRatio == 0.0f && pVehicle->pDriver)
+        {
+            pPlayerPed->AnnoyPlayerPed(false);
+            g_ikChainMan.LookAt("CompVehicleCollResp", m_pPed, pVehicle, 1300, -1, NULL, true, 0.25f, 500, 3, false);
+            if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED ||
+                pPlayerPed->GetWeaponSlot(pPlayerPed->GetWeapon()->GetWeaponType()) == WEAPONSLOT_TYPE_HANDGUN ||
+                pPlayerPed->GetWeaponSlot(pPlayerPed->GetWeapon()->GetWeaponType()) == WEAPONSLOT_TYPE_SMG ||
+                pPlayerPed->GetWeaponSlot(pPlayerPed->GetWeapon()->GetWeaponType()) == WEAPONSLOT_TYPE_MELEE)
+            {
+                m_pTaskSecondaryPartialAnim = new CTaskSimpleShakeFist();
+            }
+        }
+        else
+        {
+            g_ikChainMan.LookAt("CompVehicleCollResp", m_pPed, pVehicle, 800, -1, NULL, true, 0.25f, 500, 3, false);
+        }
+    }
+    else if (fVehicleSpeed > 0.001f)
+    {
+        m_pTaskEventResponse =
+            new CTaskComplexHitPedWithCar(pVehicle, pEventVehicleCollision->GetDamageImpulseMagnitude());
+    }
+
+    if (m_pTaskEventResponse && m_pTaskEventResponse->GetTaskType() == CTaskTypes::TASK_COMPLEX_HIT_PED_WITH_CAR &&
+        pVehicle->pDriver && pVehicle->pDriver->IsPlayer())
+    {
+        m_pPed->GetPedIntelligence()->IncrementAngerAtPlayer(2);
+    }
+}
