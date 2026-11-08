@@ -12,6 +12,7 @@
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
 #include "../Core/zones.h"
 #include "../Core/Fire.h"
@@ -4910,3 +4911,135 @@ void CCarCtrl::GenerateEmergencyServicesCar()
         }
     }
 }
+
+#ifdef NONMATCHING
+// Stack layout differs: the original puts ToNode right after FromNode ([esp + 0x14] after the first two pushes), here
+// it's 4 bytes further up, which moves every slot above it (Fraction, the node coordinates' temporaries); one int load
+// of the nodes' coordinates is scheduled earlier too. Declaration orders don't change it. The code is otherwise the
+// same.
+CAutomobile *CCarCtrl::GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
+{
+    CEntity *TestEntity;
+    CColPoint TestColPoint;
+    float Fraction, Length, ClosestZ;
+    CVector SetCoors, Dir, Diff, ResultSpeed, TempVec, RelSpeed, RelCoors;
+    CAutomobile *pNewCar;
+    CNodeAddress FromNode, ToNode;
+    CPlayerInfo *pPlayer;
+    CVector PlayerPos;
+    Int16 Tries, Num;
+    bool bFoundOne;
+
+    PlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+    // Try to find a suitable position for the car
+    Tries = 0;
+    bFoundOne = false;
+
+    while (!bFoundOne && Tries < 5)
+    {
+        if (GenerateCarCreationCoors2(PlayerPos, 0.707f, 0.707f, -1.0f, true, 160.0f, 160.0f, &SetCoors, &FromNode,
+                                      &ToNode, &Fraction, false, false))
+        {
+            // Make sure we're not on water
+            if (!ThePaths.FindNodePointer(FromNode)->WaterNode)
+            {
+                CWorld::FindObjectsKindaColliding(SetCoors, 10.0f, true, &Num, 2, NULL, false, true, true, false,
+                                                  false);
+                if (Num == 0)
+                    bFoundOne = true;
+            }
+        }
+
+        Tries++;
+    }
+
+    // original bug: a place found on the fifth try is dropped (Tries is 5 then too)
+    if (Tries < 5)
+    {
+        pNewCar = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
+
+        pNewCar->SetPosition(SetCoors);
+
+        Diff = TargetCoors - SetCoors;
+        Length = CMaths::Sqrt(Diff.x * Diff.x + Diff.y * Diff.y);
+        if (Length == 0.0f)
+        {
+            Diff.x = 1.0f;
+        }
+        else
+        {
+            Diff.x /= Length;
+            Diff.y /= Length;
+        }
+
+        pNewCar->GetMatrix().GetForward().x = Diff.x;
+        pNewCar->GetMatrix().GetForward().y = Diff.y;
+        pNewCar->GetMatrix().GetForward().z = 0.0f;
+        pNewCar->GetMatrix().GetRight().x = Diff.y;
+        pNewCar->GetMatrix().GetRight().y = -Diff.x;
+        pNewCar->GetMatrix().GetRight().z = 0.0f;
+        pNewCar->GetMatrix().GetUp().x = 0.0f;
+        pNewCar->GetMatrix().GetUp().y = 0.0f;
+        pNewCar->GetMatrix().GetUp().z = 1.0f;
+
+        // Find the height of the road at this point
+        SetCoors.z = ThePaths.FindNodePointer(FromNode)->GetCoors().z * (1.0f - Fraction) +
+                     Fraction * ThePaths.FindNodePointer(ToNode)->GetCoors().z;
+
+        ClosestZ = 1.0e9f;
+        if (CWorld::ProcessVerticalLine(SetCoors, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
+                                        false, NULL))
+            ClosestZ = TestColPoint.GetPosition().z;
+
+        if (CWorld::ProcessVerticalLine(SetCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
+                                        false, NULL) == true)
+        {
+            if (ABS(TestColPoint.GetPosition().z - SetCoors.z) < ABS(ClosestZ - SetCoors.z))
+                ClosestZ = TestColPoint.GetPosition().z;
+        }
+
+        if (ClosestZ == 1.0e9f)
+        {
+            delete pNewCar;
+            return NULL;
+        }
+
+        SetCoors.z = ClosestZ + pNewCar->GetDistanceFromCentreOfMassToBaseOfModel();
+        pNewCar->SetPosition(SetCoors);
+        pNewCar->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+
+        pNewCar->PlaceOnRoadProperly();
+
+        CWorld::Add(pNewCar);
+
+        switch (ModelIndex)
+        {
+        case 416:  // ambulan
+            pNewCar->m_nVehicleFlags.bIsAmbulanceOnDuty = true;
+            NumAmbulancesOnDuty++;
+            CCarAI::AddAmbulanceOccupants(pNewCar);
+            pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+            break;
+        case 407:  // firetruk
+            pNewCar->m_nVehicleFlags.bIsFireTruckOnDuty = true;
+            NumFireTrucksOnDuty++;
+            CCarAI::AddFiretruckOccupants(pNewCar);
+            pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+            break;
+        case 427:  // enforcer
+        case 523:  // copbike
+        case 596:  // copcarla
+        case 597:  // copcarsf
+        case 598:  // copcarvg
+        case 599:  // copcarru
+            CCarAI::AddPoliceCarOccupants(pNewCar, false);
+            pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+            break;
+        }
+
+        return pNewCar;
+    }
+    return NULL;
+}
+#endif

@@ -58,6 +58,10 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static bool GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
+                                          bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
+                                          CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
+                                          float *pFraction, bool bIgnoreSwitchedOff, bool bNoWater);
     static CAutomobile *GenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
     static bool ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors);
     static bool IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode,

@@ -12,4 +12,6 @@ public:
     static Int8 FindPoliceCarMissionForWantedLevel();
     static Int32 FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle);
     static void CarHasReasonToStop(CVehicle *pVehicle);
+    static void AddAmbulanceOccupants(CVehicle *pVehicle);
+    static void AddFiretruckOccupants(CVehicle *pVehicle);
 };
