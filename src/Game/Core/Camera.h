@@ -322,9 +322,9 @@ public:
     void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
     float FindCamFOV();
     static float m_fMouseAccelHorzntl;
-    static bool m_bUseMouse3rdPerson;
     static float m_f3rdPersonCHairMultX;
     static float m_f3rdPersonCHairMultY;
+    static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet
     bool m_bCamDirectlyBehind;  // 0x1a
     bool m_bCamDirectlyInFront;  // 0x1b
