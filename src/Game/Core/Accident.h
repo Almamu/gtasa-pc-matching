@@ -42,11 +42,11 @@ class CAccidentManager
 
     CAccident m_accidents[MAX_NUM_ACCIDENTS];
 public:
-    ~CAccidentManager();
     void ReportAccident(CPed *pInjuredPed);
-    int ComputeNoOfFreeAccidents() const;
     CAccident *GetNearestFreeAccident(const CVector &vPos, bool bCorpseMustHaveHead);
     CAccident *GetNearestFreeAccidentExceptThisOne(const CVector &vPos, CAccident *exclude, bool bCorpseMustHaveHead);
+    ~CAccidentManager();
+    int ComputeNoOfFreeAccidents() const;
 private:
     CAccidentManager();
 };
