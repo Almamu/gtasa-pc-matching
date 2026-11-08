@@ -310,6 +310,7 @@ enum eMeleeHitLevel
 
 class CTaskSimpleFight : public CTaskSimple
 {
+    friend class CTaskSimpleUseGun;  // its ProcessPed strikes with a temporary fight task
 public:
     static tMeleeComboSet m_aComboData[MCOMBO_NUM - MCOMBO_UNARMED_1];
     static CVector m_aHitOffset[MHIT_LEVEL_NUM];
