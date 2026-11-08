@@ -203,6 +203,7 @@ public:
     float GetWeaponRange() { return m_fWeaponRange; }
     float GetAccuracy() { return m_fAccuracy; }
     float GetTargetHeadRange();
+    int32 GetWeaponFiringRate() { return (m_animLoopEnd - m_animLoopStart) * 900.0f; }
     int32 GetWeaponReloadTime();
     int16 GetWeaponAmmo() { return m_nAmmo; }
     int32 GetModelId() { return m_modelId; }
