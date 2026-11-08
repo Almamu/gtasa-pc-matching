@@ -23,6 +23,7 @@ class CEntity;
 class CHeli;
 class CPlane;
 class CPtrList;
+class CVector;
 class CVehicle;
 
 class CCarCtrl
@@ -55,6 +56,15 @@ public:
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
     static int32 ChooseModel(int32 *CarRating);
+    static void WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
+    static void WeaveForObject(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
+    static void WeaveForPed(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAngle, float *pRightAngle);
+    static void SlowCarDownForObject(CEntity *pEntity, CVehicle *pVehicle, float *pMaxSpeed, float OriginalMaxSpeed);
+    static float TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
+                                                  CVector *pOurFront, CVector *pHisFront);
+    static float TestCollisionBetween2MovingRects_OnlyFrontBumper(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX,
+                                                                  float HisSpeedY, CVector *pOurFront,
+                                                                  CVector *pHisFront);
     static void SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
                                              float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
     static int32 ChooseBoatModel();
