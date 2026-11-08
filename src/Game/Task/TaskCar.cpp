@@ -28,6 +28,11 @@
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 // Out of line in the original (6402f0); its body has to be seen here for
 // CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask to inline it
 CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle *pTargetVehicle)
