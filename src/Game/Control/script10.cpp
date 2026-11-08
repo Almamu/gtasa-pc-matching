@@ -1970,6 +1970,18 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
     }
 }
 
+// a draft, compiled outside NONMATCHING as it is what emits the CMatrix::Translate, CAnimNameDescriptor and
+// CPatrolRoute::Add copies (46ae00-46ae80). Android's, with PC's changes: 1805 restarts the replay buffer; 1808 turns
+// the engine on before it stores the height; 1814, 1818, 1839, 1845-1847 and 1857 set the compare flag false and then
+// true in ifs; 1827's break velocity is a block's own CVector and the speeds are cleared member by member; 1833
+// tests state > 0; 1845 and 1846 have no script bypass cheat; 1854 has its own CentreVec, and both sphere searches go
+// through VecDiff and store the index before the distance; 1870 and 1871 read their last parameter first; 1891
+// switches on who created the car; 1895 and 1898 store under ZoneIndex >= 0. Every instruction is the original's;
+// 23 bytes differ, all in which of the scalar slots at esp+0x14 to esp+0x20 cl gives five cases' values: 1811's
+// bSeatRHS and pSecondPed (with the new task, and so the funclet at 837f60), 1814's NewY and Radius, 1839's first
+// two flags, 1867's screen-height factor and 1873's two distances. Declaration order and block scope changed
+// nothing; which variables are shared between cases moves them all (1854's own CentreVec put every frame-sized
+// local where the original has it)
 Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -2554,8 +2566,8 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CentreVec.y = *(float *)&ScriptParams[1];
         CentreVec.z = *(float *)&ScriptParams[2];
         Radius = *(float *)&ScriptParams[3];
-        ClosestDistance = 9999.9f;
         RandomPedIndex = -1;
+        ClosestDistance = 9999.9f;
         PedPoolIndex = CPools::GetPedPool().GetSize();
         while (PedPoolIndex--)
         {
@@ -2684,8 +2696,9 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
             WINDOW_SPRITE_WITH_ROTATION;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptSpriteIndex =
             ScriptParams[0] - 1;
+        // FAKEMATCH (#1166): without the cast cl clears ecx for the colour's byte earlier, as in script4.cpp's 909
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinX =
-            (CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f));
+            (float)((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / 640.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinY =
             (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / 448.0f));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxX =

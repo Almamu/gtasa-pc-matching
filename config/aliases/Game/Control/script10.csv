@@ -1,4 +1,5 @@
 name,label
+??0CAnimNameDescriptor@@QAE@PBD0@Z,sub_46a340
 ??0CTaskComplexFollowNodeRoute@@QAE@HABVCVector@@MMM_NH1@Z,CTask_8700A8__constructor
 ??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev
 ??0CTaskComplexTurnToFaceEntityOrCoord@@QAE@PAVCEntity@@MM@Z,_ZN35CTaskComplexTurnToFaceEntityOrCoordC2EP7CEntityff
@@ -15,6 +16,7 @@ name,label
 ??_C@_04HIBGFPH@NULL?$AA@,aNull_0
 ??_E?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXI@Z,??_GCTaskComplexMoveSeekEntity@@UAEPAXI@Z
 ??_ECTaskSimpleCarDriveTimed@@UAEPAXI@Z,_ZN24CTaskSimpleCarDriveTimedD0Ev
+?AddEventResponse@CDecisionMakerTypes@@QAEXHHHPAMPAH@Z,sub_6044c0
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AddToWaitingForScriptBrainArray@CTheScripts@@SAXPAVCEntity@@F@Z,_ZN11CTheScripts31AddToWaitingForScriptBrainArrayEP7CEntitys
 ?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UBEPAVCTask@@XZ,?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z
@@ -26,15 +28,19 @@ name,label
 ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z
 ?EntitiesWaitingForScriptBrain@CTheScripts@@2PAUentity_waiting_for_script_brain@@A,_ZN11CTheScripts29EntitiesWaitingForScriptBrainE
 ?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
+?FlameInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,sub_488780
+?FlushDecisionMakerEventResponse@CDecisionMakerTypes@@QAEXHH@Z,sub_604490
 ?GetIndexOfScriptBrainWithThisName@CScriptsForBrains@@QAEFPBDC@Z,_ZN17CScriptsForBrains33GetIndexOfScriptBrainWithThisNameEPKca
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UBEHXZ,?getId@CTaskComplexMoveSeekEntity@@UAEI@Z
 ?GetTaskType@CTaskSimpleCarDriveTimed@@UBEHXZ,_ZNK24CTaskSimpleCarDriveTimed11GetTaskTypeEv
 ?GetUniqueScriptThingIndex@CTheScripts@@SAHHE@Z,sub_4810c0
 ?InitWinch@CVehicle@@QAEXH@Z,_CVehicleHeli__toggleMagnet
+?IsObjectGlass@CGlass@@SA_NPAVCEntity@@@Z,CEntity__isBreakable?
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z
 ?MakeAbortable@CTaskSimpleCarDrive@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN19CTaskSimpleCarDrive13MakeAbortableEP4CPediPK6CEvent
+?PS2Keyboard@@3VCPCKeyboard@@A,PS2Keyboard
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessPed@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,_ZN19CTaskSimpleCarDrive10ProcessPedEP4CPed

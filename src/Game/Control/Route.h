@@ -128,14 +128,17 @@ public:
         }
     }
     void Clear() { m_iRouteSize = 0; }
+    // the full case first, as CPointRoute's: script10.cpp's copy (46ae80) keeps the false return at its end
     bool Add(const CVector &routeElement, const CAnimNameDescriptor &animNameDescriptor)
     {
-        if (m_iRouteSize >= MAX_NUM_ROUTE_ELEMENTS)
-            return false;
-        m_routePoints[m_iRouteSize] = routeElement;
-        m_anims[m_iRouteSize] = animNameDescriptor;
-        m_iRouteSize++;
-        return true;
+        if (m_iRouteSize < MAX_NUM_ROUTE_ELEMENTS)
+        {
+            m_routePoints[m_iRouteSize] = routeElement;
+            m_anims[m_iRouteSize] = animNameDescriptor;
+            m_iRouteSize++;
+            return true;
+        }
+        return false;
     }
     const CVector &Get(const int i) const { return m_routePoints[i]; }
     const CAnimNameDescriptor &GetAnim(const int i) const { return m_anims[i]; }
