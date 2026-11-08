@@ -88,6 +88,23 @@ enum
     NOT_IN_OBBE_MODE_YET,
 };
 
+// gCurCamColVars, the camera collision settings in use: the DWARF's anonymous enum (camera.h:1146); the first ten
+// are the player's on foot
+enum
+{
+    CAM_COL_VARS_PLAYER_AIM_WEAP_ONFOOT,
+    CAM_COL_VARS_PLAYER_AIM_WEAP_ONBIKE,
+    CAM_COL_VARS_PLAYER_AIM_WEAP_INCAR,
+    CAM_COL_VARS_PLAYER_AIM_WEAP_MELEE,
+    CAM_COL_VARS_PLAYER_OUTSIDE_NEAR_RANGE,
+    CAM_COL_VARS_PLAYER_OUTSIDE_MED_RANGE,
+    CAM_COL_VARS_PLAYER_OUTSIDE_FAR_RANGE,
+    CAM_COL_VARS_PLAYER_INSIDE_NEAR_RANGE,
+    CAM_COL_VARS_PLAYER_INSIDE_MED_RANGE,
+    CAM_COL_VARS_PLAYER_INSIDE_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE,
+};
+
 // CCamera::GetLookDirection()'s directions
 enum
 {
@@ -294,6 +311,9 @@ public:
     void Process_AttachedCam();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
+    bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
+    void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
+    CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
     bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);

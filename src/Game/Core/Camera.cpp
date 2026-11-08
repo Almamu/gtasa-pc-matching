@@ -741,6 +741,76 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 }
 #endif
 
+extern uint8 gCurCamColVars;
+
+bool CCam::Process_Cam_TwoPlayer_TestLOSs(CVector TempSource)
+{
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+    gCurCamColVars = CAM_COL_VARS_PLAYER_OUTSIDE_MED_RANGE;
+
+    if (CWorld::ProcessLineOfSight(TempSource, CWorld::Players[0].pPed->GetPosition(), colPoint, pHitEntity, true,
+                                   false, false, false, false, true, true, false))
+        return false;
+    if (CWorld::ProcessLineOfSight(TempSource, CWorld::Players[1].pPed->GetPosition(), colPoint, pHitEntity, true,
+                                   false, false, false, false, true, true, false))
+        return false;
+
+    return true;
+}
+
+void CCam::Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget)
+{
+    float Player0Weight, PlayersApart, CamDist;
+
+    *pLookAt =
+        CVector(-CMaths::Cos(Beta) * CMaths::Cos(Alpha), -CMaths::Sin(Beta) * CMaths::Cos(Alpha), CMaths::Sin(Alpha));
+    CVector CamLookAtHor = CVector(pLookAt->x, pLookAt->y, 0.0f);
+    CamLookAtHor.Normalise();
+
+    PlayersApart = (CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition()).Magnitude();
+    CamDist = PlayersApart * 0.67f + 7.0f;
+
+    CVector Vec1To2 = CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition();
+    Vec1To2.z = 0.0f;
+    Vec1To2.Normalise();
+
+    Player0Weight = 0.5f - DotProduct(Vec1To2, CamLookAtHor) * 0.25f;
+
+    *pTarget = CWorld::Players[0].pPed->GetPosition() * Player0Weight +
+               CWorld::Players[1].pPed->GetPosition() * (1.0f - Player0Weight);
+
+    *pSource = *pTarget - CamDist * *pLookAt;
+
+    pSource->z += CamDist * 0.1f;
+}
+
+CEntity *CCam::Get_TwoPlayer_AimVector(CVector &vecFront)
+{
+    CPed *p2ndPed = CWorld::Players[0].pPed;
+    if (p2ndPed->m_pMyVehicle && p2ndPed->m_pMyVehicle->pDriver != p2ndPed)
+        p2ndPed = CWorld::Players[1].pPed;
+
+    CWeaponInfo *pWeaponInfo =
+        CWeaponInfo::GetWeaponInfo(p2ndPed->GetWeapon()->GetWeaponType(), p2ndPed->GetWeaponSkill());
+    CEntity *pLockOnTarget = CWeapon::FindNearestTargetEntityWithScreenCoors(
+        X_Targetting, Y_Targetting, 2.0f * pWeaponInfo->GetWeaponRange(), p2ndPed->GetPosition(), NULL, NULL);
+
+    if (pLockOnTarget)
+    {
+        vecFront = pLockOnTarget->GetPosition() - Source;
+    }
+    else
+    {
+        CVector TempRight = CrossProduct(Front, Up);
+        vecFront = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) -
+                   Up * (CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) * Y_Targetting / CDraw::GetAspectRatio());
+    }
+    vecFront.Normalise();
+
+    return pLockOnTarget;
+}
+
 bool bIsLampPost(int32 idx)
 {
     return idx == miLamppost1 || idx == miLamppost2 || idx == miLamppost3 || idx == miBollardlight ||

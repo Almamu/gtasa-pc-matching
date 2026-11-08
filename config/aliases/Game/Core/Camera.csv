@@ -16,6 +16,7 @@ name,label
 ?FadeGreen@CDraw@@2EA,unk_c3efa9
 ?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
 ?Finalise_DW_CineyCams@CCam@@QAEXPAVCVector@@0MMMM@Z,sub_50dd70
+?FindNearestTargetEntityWithScreenCoors@CWeapon@@SAPAVCEntity@@MMMVCVector@@PAM1@Z,_ZN7CWeapon38FindNearestTargetEntityWithScreenCoorsEfff7CVectorPfS1_
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?GetCoreDataForDWCineyCamMode@CCam@@QAEXPAPAVCEntity@@PAPAVCVehicle@@PAVCVector@@22222PAM23PAVCColSphere@@@Z,sub_517130
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
@@ -29,6 +30,7 @@ name,label
 ?MI_TRAFFICLIGHTS_GAY@@3GA,MI_TRAFFICLIGHTS_GAY
 ?MI_TRAFFICLIGHTS_MIAMI@@3GA,MI_TRAFFICLIGHTS_MIAMI
 ?MI_TRAFFICLIGHTS_TWOVERTICAL@@3GA,MI_TRAFFICLIGHTS_TWOVERTICAL
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CHandShaker@@QAEXM@Z,_ZN11CHandShaker7ProcessEf
 ?ProcessFOVLerp@CCamera@@QAEXM@Z,_ZN7CCamera14ProcessFOVLerpEf
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
@@ -40,6 +42,7 @@ name,label
 ?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?WellBufferMe@@YAXMPAM0MM_N@Z,sub_509ae0
+?gCurCamColVars@@3EA,unk_8ccb80
 ?gDWCamMaxDurationMs@@3PAHA,unk_8ccba8
 ?gDWCineyCamEndTime@@3HA,unk_8ccba4
 ?gDWCineyCamStartTime@@3HA,unk_8ccba0
@@ -64,6 +67,7 @@ name,label
 ?miStreetlamp1@@3GA,_miStreetlamp1
 ?miStreetlamp2@@3GA,_miStreetlamp2
 ?miTelgrphpole02@@3GA,_miTelgrphpole02
+?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
@@ -121,15 +125,18 @@ __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3b6bedfa,unk_8630e4
 __real@3ba3d70a,unk_858b4c
+__real@3c0efa35,unk_8631d4
 __real@3c23d70a,unk_858c58
 __real@3c6a0ea1,unk_85b328
 __real@3c8efa35,unk_8595ec
 __real@3d0efa35,unk_8630dc
 __real@3dcccccd,unk_858b1c
+__real@3e800000,unk_858c84
 __real@3e99999a,unk_858c24
 __real@3eb2b8c0,unk_8630e0
 __real@3ee66666,unk_8631d0
 __real@3f000000,unk_858b8c
+__real@3f2b851f,unk_8631c8
 __real@3f400000,unk_858f34
 __real@3f666666,unk_858c20
 __real@3f800000,fOne
@@ -139,6 +146,7 @@ __real@4024000000000000,unk_859ea8
 __real@40490fdb,_Pi
 __real@40a00000,unk_858c80
 __real@40c90fdb,_twoPi
+__real@40e00000,unk_858f48
 __real@411b3333,unk_863200
 __real@41200000,unk_85862c
 __real@41f00000,unk_858ca4
