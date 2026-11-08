@@ -11,3 +11,10 @@ way round. `try-func.py` still says it matches, as it compares against the last 
 `CTaskComplexStealCar`'s `m_pTargetVehicle` and inline `GetTargetVehicle` in `TaskCar.h` was enough to break it, and
 reverting both made it match again (#50 part 4, `CPlayerInfo::Process` uses a literal 1 and `CTaskComplexEnterCar`'s
 getter instead). A `void DropJetPack(CPed *)` added to `CTaskSimpleJetPack` in `TaskJumpFall.h` didn't move it.
+
+`Camera.h` does it too (EventHandler.cpp includes it): `CCam::KeepTrackOfTheSpeed`'s declaration, six parameters by
+reference, broke it wherever it went in the class, without parameter names too, while one with no parameters or with a
+single reference didn't (#26 part 3). Declaring five more of CCam's members (`Process_1stPerson`, `Process_Editor`,
+`Process_Rocket`, `ProcessPedsDeadBaby` and `Process_Cam_TwoPlayer_Separate_Cars`) made it match again, so it's the
+whole set of declarations that counts, not any one of them. To test a header against the original rather than the last
+failed build, copy `deps/compact/gta_sa_compact.exe` over `build/gta_sa.exe` and run `try-func.py` on 4c2610.

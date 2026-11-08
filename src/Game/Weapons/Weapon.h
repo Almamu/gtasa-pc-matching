@@ -82,6 +82,9 @@ public:
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);
+    static CEntity *FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange,
+                                                           CVector vecSource, float *pfMinRange,
+                                                           float *pfMinScreenRange);
 };
 
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage);
