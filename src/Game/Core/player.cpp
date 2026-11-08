@@ -936,11 +936,13 @@ void CPlayerPedData::DeAllocateData()
 }
 
 #ifdef NONMATCHING
-// Draft: close, but for register allocation in four places: the taxi fare's Score takes ecx where the original takes
-// ebx (and reloads ebx with 0x100 after), the car's two-wheel record blocks merge only two of three copies, the
-// two-player block keeps &CWorld::Players[OtherPlayer] on the stack where the original keeps it in ebx, and the
-// upside-down health clamp writes through eax where the original has ecx. MIN and MAX take the constant first, as the
-// original compares that way round.
+// Draft: close, but for registers and scheduling in four places. The taxi fare's Score takes ecx where the original
+// takes ebx (and reloads ebx with 0x100 after); Android's while loop gives the same division, with other registers. The
+// car's nTempBufferCounter is loaded one instruction early, in edx. Of the car's three two-wheel record blocks, cl
+// merges only two, as the third is scheduled differently (the original merges all three at the record calls). The
+// upside-down health clamp writes through eax where the original has ecx (CMaths::Min and a ternary didn't change
+// it). MIN and MAX take the constant first, as the original compares that way round, and the other player's vehicle
+// goes to the driver or the passenger with an if/else, as the original reloads the passenger's NULL.
 // PC's differs from Android's: it does nothing while a replay plays back, has no touch widgets, no co-op passenger or
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
@@ -1369,12 +1371,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                         TaskType1 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE ||
                                         TaskType2 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
                                     {
-                                        pOtherGuyIsPassengerInThis = CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
-                                        if (pOtherGuyIsPassengerInThis->pDriver == CWorld::Players[OtherPlayer].pPed)
-                                        {
-                                            pOtherGuyIsDriverInThis = pOtherGuyIsPassengerInThis;
-                                            pOtherGuyIsPassengerInThis = NULL;
-                                        }
+                                        if (CWorld::Players[OtherPlayer].pPed->m_pMyVehicle->pDriver ==
+                                            CWorld::Players[OtherPlayer].pPed)
+                                            pOtherGuyIsDriverInThis = CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
+                                        else
+                                            pOtherGuyIsPassengerInThis = CWorld::Players[OtherPlayer].pPed->m_pMyVehicle;
                                     }
                                     if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
                                         pOtherGuyIsPassengerInThis =
