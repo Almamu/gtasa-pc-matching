@@ -51,6 +51,7 @@ _ZN10CStreaming23HasVehicleUpgradeLoadedEi,__placed_f407820,0
 _ZN10CStreaming24GetDefaultCabDriverModelEv,__placed_f407d50,0
 _ZN10CStreaming24IHaveUsedStreamingMemoryEv,__placed_f407bf0,0
 _ZN10CStreaming24RemoveBuildingsNotInAreaEi,__placed_f4094b0,0
+_ZN10CStreaming24RemoveCurrentZonesModelsEv,__placed_f40b080,0
 _ZN10CStreaming25ImGonnaUseStreamingMemoryEv,__placed_f407be0,0
 _ZN10CStreaming26SetLoadVehiclesInLoadSceneEb,__placed_f407a30,0
 _ZN10CStreaming28RemoveInappropriatePedModelsEv,__placed_f40b3a0,0
@@ -452,6 +453,18 @@ loc_40b027,__placed_f40afa0,135
 loc_40b036,__placed_f40afa0,150
 loc_40b05a,__placed_f40afa0,186
 loc_40b06d,__placed_f40afa0,205
+loc_40b08c,__placed_f40b080,12
+loc_40b0d5,__placed_f40b080,85
+loc_40b0e3,__placed_f40b080,99
+loc_40b137,__placed_f40b080,183
+loc_40b145,__placed_f40b080,197
+loc_40b14b,__placed_f40b080,203
+loc_40b17b,__placed_f40b080,251
+loc_40b17d,__placed_f40b080,253
+loc_40b227,__placed_f40b080,423
+loc_40b235,__placed_f40b080,437
+loc_40b2e3,__placed_f40b080,611
+loc_40b2f1,__placed_f40b080,625
 loc_40b357,__placed_f40b340,23
 loc_40b383,__placed_f40b340,67
 loc_40b38e,__placed_f40b340,78

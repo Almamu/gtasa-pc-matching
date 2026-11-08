@@ -3301,7 +3301,9 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 #endif
 
 #ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
+// only padding differs, which no source gives: the original's two loop-alignment leas are 8d 1b and 8d 09, where cl
+// emits 8d 9b 00000000 and 8d 49 00, and the five bytes this saves sit after its ret as ff eb 99 eb 81. The cracked exe
+// jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveCurrentZonesModels()
 {
     int32 i;
