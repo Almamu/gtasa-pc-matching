@@ -252,7 +252,8 @@ public:
     UInt8 PacMansCollected;  // 0x4ac
     UInt8 PedsPositionForRoadBlock;  // 0x4ad
     UInt8 NumPedsForRoadBlock;  // 0x4ae
-    uint8 _pad4af[0x5];  // 0x4af: not declared yet
+    uint8 _pad4af[0x1];  // 0x4af: not declared yet
+    float nBodyDirtLevel;  // 0x4b0
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0x3];  // 0x4b5: not declared yet
     float m_fGearChangeCount;  // 0x4b8
@@ -478,6 +479,7 @@ public:
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
+    void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
     Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
