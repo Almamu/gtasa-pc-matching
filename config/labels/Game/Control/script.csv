@@ -10,6 +10,7 @@ _ZN11CTheScripts26CheckStreamedScriptVersionEP8RwStreamPc,__placed_f464ff0,0
 _ZN11CTheScripts29RemoveScriptTextureDictionaryEv,__placed_f465a40,0
 _ZN11CTheScripts30DrawScriptSpritesAndRectanglesEh,__placed_f464980,0
 _ZN11CTheScripts39WipeLocalVariableMemoryForMissionScriptEv,__placed_f464bb0,0
+_ZN11CTheScripts7ProcessEv,__placed_f46a000,0
 _ZN14CRunningScript15AddScriptToListEPPS_,__placed_f464c00,0
 _ZN14CRunningScript15StoreParametersEs,__placed_f464370,0
 _ZN14CRunningScript17CollectParametersEs,__placed_f464080,0
@@ -338,3 +339,13 @@ loc_469f8f,__placed_f469f00,143
 loc_469f9d,__placed_f469f00,157
 loc_469fb0,__placed_f469f00,176
 loc_469ffb,__placed_f469f00,251
+loc_46a07c,__placed_f46a000,124
+loc_46a0a0,__placed_f46a000,160
+loc_46a1a0,__placed_f46a000,416
+loc_46a1c1,__placed_f46a000,449
+loc_46a1f0,__placed_f46a000,496
+loc_46a22e,__placed_f46a000,558
+loc_46a248,__placed_f46a000,584
+loc_46a277,__placed_f46a000,631
+loc_46a27b,__placed_f46a000,635
+loc_46a27f,__placed_f46a000,639

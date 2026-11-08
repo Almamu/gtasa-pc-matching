@@ -11,6 +11,7 @@
 #include "../Core/World.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
+#include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
@@ -19,6 +20,8 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedType.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Task/TaskBasic.h"
@@ -27,6 +30,12 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
 
 inline float CEntity::GetBoundRadius() const
 {
@@ -1593,5 +1602,108 @@ void CMissionCleanup::DoFadeScrewUpCheck()
             TheCamera.Fade(0.5f, CCamera::FADE_IN);
             CPad::GetPad(0)->EnableControlsScript();
         }
+    }
+}
+
+void CTheScripts::Process()
+{
+    CRunningScript *pCurrent, *pNextOne;
+    UInt32 TimeStep;
+    UInt16 loop, loop2;
+
+    if (CReplay::Mode == 1)
+        return;
+
+    CommandsExecuted = 0;
+    ScriptsUpdated = 0;
+    TimeStep = CTimer::GetTimeElapsedInMillisecondsNonClipped();
+
+    UpsideDownCars.UpdateTimers();
+
+    StuckCars.Process();
+
+    MissionCleanUp.CheckIfCollisionHasLoadedForMissionObjects();
+
+    DrawScriptSpheres();
+
+    ProcessAllSearchLights();
+
+    ProcessWaitingForScriptBrainArray();
+
+    if (FailCurrentMission > 0)
+        FailCurrentMission--;
+
+    if (UseTextCommands)
+    {
+        for (loop = 0; loop < 96; loop++)
+        {
+            IntroTextLines[loop].ScriptTextXScale = 0.48f;
+            IntroTextLines[loop].ScriptTextYScale = 1.12f;
+            IntroTextLines[loop].ScriptTextColor = CRGBA(225, 225, 225, 255);
+            IntroTextLines[loop].ScriptTextJustify = FALSE;
+            IntroTextLines[loop].ScriptTextRightJustify = FALSE;
+            IntroTextLines[loop].ScriptTextCentre = FALSE;
+            IntroTextLines[loop].ScriptTextBackgrnd = FALSE;
+            IntroTextLines[loop].ScriptTextBackgrndOnlyText = FALSE;
+            IntroTextLines[loop].ScriptTextWrapX = 182.0f;
+            IntroTextLines[loop].ScriptTextCentreSize = 640.0f;
+            IntroTextLines[loop].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
+            IntroTextLines[loop].ScriptTextProportional = TRUE;
+            IntroTextLines[loop].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
+            IntroTextLines[loop].ScriptTextDropShadow = 2;
+            IntroTextLines[loop].ScriptTextEdge = 0;
+            IntroTextLines[loop].ScriptTextBeforeFade = FALSE;
+            IntroTextLines[loop].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
+            IntroTextLines[loop].ScriptTextAtX = 0.0f;
+            IntroTextLines[loop].ScriptTextAtY = 0.0f;
+            for (loop2 = 0; loop2 < 8; loop2++)
+                IntroTextLines[loop].ScriptTextLabel[loop2] = 0;
+            IntroTextLines[loop].NumberToInsert1 = -1;
+            IntroTextLines[loop].NumberToInsert2 = -1;
+        }
+        NumberOfIntroTextLinesThisFrame = 0;
+
+        for (loop = 0; loop < 128; loop++)
+        {
+            IntroRectangles[loop].eWindowType = WINDOW_NONE;
+            IntroRectangles[loop].ScriptRectBeforeFade = FALSE;
+        }
+        NumberOfIntroRectanglesThisFrame = 0;
+
+        if (UseTextCommands == 1)
+            UseTextCommands = 0;
+    }
+
+    LocalVariablesForCurrentMission[32] += TimeStep;
+    LocalVariablesForCurrentMission[33] += TimeStep;
+
+    pCurrent = pActiveScripts;
+
+    CLoadingScreen::NewChunkLoaded();
+
+    while (pCurrent != NULL)
+    {
+        ScriptsUpdated++;
+        pNextOne = pCurrent->pNext;
+        pCurrent->Locals[32] += TimeStep;
+        pCurrent->Locals[33] += TimeStep;
+
+        pCurrent->Process();
+
+        pCurrent = pNextOne;
+        if (pCurrent && !pCurrent->bActive)
+            break;
+    }
+
+    CLoadingScreen::NewChunkLoaded();
+
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && pPed->GetCharCreatedBy() == MISSION_CHAR)
+            pPed->GetPedIntelligence()->RecordEventForScript(0, 0);
     }
 }
