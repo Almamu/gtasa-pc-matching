@@ -52,6 +52,24 @@ public:
 
 class CPathNode
 {
+public:
+    // SpecialFunction's values
+    enum
+    {
+        SPECIAL_NONE,
+        SPECIAL_PARKING_PARALLEL,
+        SPECIAL_PARKING_PERPENDICULAR,
+        SPECIAL_VALET,
+        SPECIAL_NIGHTCLUB,
+        SPECIAL_DELIVERIES,
+        SPECIAL_VALET_UNLOAD,
+        SPECIAL_NIGHTCLUB_UNLOAD,
+        SPECIAL_DRIVE_THROUGH,
+        SPECIAL_DRIVE_THROUGH_WINDOW,
+        SPECIAL_DELIVERIES_UNLOAD
+    };
+
+private:
     CPathNode *pNext;
     CPathNode *pPrevious;
 public:
@@ -63,7 +81,23 @@ public:
     CNodeAddress Address;
     UInt8 Width;
     UInt8 Group;
-    UInt8 Flags[4];
+    UInt8 NumberAdjNodes : 4;
+    UInt8 OnDeadEnd : 1;
+    UInt8 SwitchedOff : 1;
+    UInt8 RoadBlock : 1;
+    UInt8 WaterNode : 1;
+    UInt8 SwitchedOffOriginal : 1;
+    UInt8 AlreadyFound : 1;
+    UInt8 DontWanderHere : 1;
+    UInt8 InteriorNode : 1;
+    UInt8 Speed : 2;
+    UInt8 Dummy : 2;
+    UInt8 Density : 4;
+    UInt8 SpecialFunction : 4;
+    CPathNode *GetPrevious() { return pPrevious; }
+    CPathNode *GetNext() { return pNext; }
+    void SetPrevious(CPathNode *pPtr) { pPrevious = pPtr; }
+    void SetNext(CPathNode *pPtr) { pNext = pPtr; }
     CVector GetCoors() { return CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
 };
 
@@ -94,6 +128,7 @@ public:
     void CompleteNewInterior(CNodeAddress *pNearestExteriorNode);
     void RemoveInterior(UInt32 ID);
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
+    bool IsRegionLoaded(CNodeAddress Node) { return pNodes[Node.GetRegion()] != NULL; }
     bool IsRegionLoaded(CLinkAddress Link) { return pNodes[Link.GetRegion()] != NULL; }
     CPathNode *FindNodePointer(CNodeAddress Node) { return &pNodes[Node.GetRegion()][Node.GetIndex()]; }
     CCarPathLink *FindLinkPointer(CLinkAddress Link) { return &pLinks[Link.GetRegion()][Link.GetIndex()]; }

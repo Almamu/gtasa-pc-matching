@@ -33,4 +33,7 @@ public:
     static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                   CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                   bool bReturnAllCollisions);
+    static bool Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Delta1X, float Delta1Y, float Start2X,
+                                        float Start2Y, float Delta2X, float Delta2Y);
+    static float DistToMathematicalLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint);
 };
