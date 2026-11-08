@@ -40,6 +40,8 @@ public:
         ALLCARSARESHIT_CHEAT = 46,
         ALLCARSAREGREAT_CHEAT = 47,
         FLYINGCARS_CHEAT = 48,
+        STRONGGRIP_CHEAT = 28,
+        BACKTOTHEFUTURE_CHEAT = 34,
         VEHICLEOFDEATH_CHEAT = 52,
         // Cars float away when hit (used by CPhysical's collision response).
         SUPERPOWERCAR_CHEAT = 54,

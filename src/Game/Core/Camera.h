@@ -209,7 +209,8 @@ public:
     bool m_bFading;  // 0x51
     uint8 _pad52[0x55 - 0x52];  // 0x52: not declared yet
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
-    uint8 _pad56[0x59 - 0x56];  // 0x56: not declared yet
+    bool WorldViewerBeingUsed;  // 0x56
+    uint8 _pad57[0x59 - 0x57];  // 0x57: not declared yet
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     UInt32 m_uiCamShakeStart;  // 0x5c

@@ -13,6 +13,13 @@ class FxSystem_c;
 class CPlane : public CAutomobile
 {
 public:
+    // GenPlane_Status
+    enum
+    {
+        PGEN_NOPLANE,
+        PGEN_PLANEPENDING,
+    };
+
     static float ANDROM_COL_ANGLE_MULT;
     float m_fYawControl;  // 0x988
     float m_fPitchControl;  // 0x98c
@@ -49,6 +56,11 @@ public:
     static UInt32 GenPlane_LastTimeGenerated;
     static bool GenPlane_Active;
     static int16 HARRIER_NOZZLE_ROTATE_LIMIT;
+    static int16 HARRIER_NOZZLE_SWITCH_LIMIT;
+    static float PLANE_MIN_PROP_SPEED;
+    static float PLANE_STD_PROP_SPEED;
+    static float PLANE_MAX_PROP_SPEED;
+    static float PLANE_ROC_PROP_SPEED;
 
     CPlane(int, UInt8);
     virtual ~CPlane();  // vtable 0
