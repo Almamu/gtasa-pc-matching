@@ -1257,8 +1257,6 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
-#ifdef NONMATCHING
-// ebx and ebp swap: vStart in ebx in the original
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;
@@ -1347,7 +1345,6 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
         nCountLoops++;
     }
 }
-#endif
 
 bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
 {
