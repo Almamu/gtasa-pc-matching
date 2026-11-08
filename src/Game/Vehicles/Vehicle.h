@@ -248,7 +248,8 @@ public:
     UInt8 PacMansCollected;  // 0x4ac
     UInt8 PedsPositionForRoadBlock;  // 0x4ad
     UInt8 NumPedsForRoadBlock;  // 0x4ae
-    uint8 _pad4af[0x5];  // 0x4af: not declared yet
+    uint8 _pad4af;  // 0x4af: not declared yet
+    float nBodyDirtLevel;  // 0x4b0
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
@@ -276,7 +277,7 @@ public:
     uint8 m_hassleStatus;  // 0x51b
     CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
-    uint8 _pad578[0x4];  // 0x578: not declared yet
+    class FxSystem_c *m_fxSysEngOverheat;  // 0x578
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
     class FxSystem_c *m_fxSysHeliDust;  // 0x580
     uint8 m_bLightOnFR : 1;  // 0x584

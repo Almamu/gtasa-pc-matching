@@ -31,6 +31,16 @@
 #include "../Core/General.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Shadows.h"
+#include "../Renderer/Streaming.h"
+#include "../Core/Stats.h"
+#include "../Clothes/clothes.h"
+#include "../Peds/population.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Core/SurfaceTable.h"
+#include "../Core/Timer.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Core/Pad.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -1226,4 +1236,183 @@ void CVehicle::DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bo
         DoHeadLightReflectionTwin(matVehicle);
     else
         DoHeadLightReflectionSingle(matVehicle, true);
+}
+
+// PC negates the angle and adds PI for a front axle, where Android takes it from PI there and negates it otherwise
+void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
+                                       bool bFrontAxle)
+{
+    if (pFrame == NULL)
+        return;
+
+    CMatrix matrix;
+    CVector posn;
+    matrix.Attach(RwFrameGetMatrix(pFrame), false);
+    posn = matrix.GetTranslate();
+
+    float fAveWheelZ = 0.5f * (fHeightLeft + fHeightRight);
+    float fDiffWheelZ = fHeightLeft - fHeightRight;
+
+    float fAngX = -CMaths::ATan2(fAveWheelZ - vecWheelPos.z, posn.y - vecWheelPos.y);
+    float fAngY = CMaths::ATan2(fDiffWheelZ, 2.0f * CMaths::Abs(vecWheelPos.x));
+
+    if (bFrontAxle)
+        fAngX += PI;
+
+    matrix.SetRotateX(fAngX);
+    matrix.RotateY(fAngY);
+    matrix.Translate(posn);
+    matrix.UpdateRW();
+}
+
+// PC sets the model to 0 before the big ped's clothes and tests for the model not being loaded first
+void CVehicle::FillVehicleWithPeds(bool bBigPeds)
+{
+    CPed *pNewPed;
+    int32 i;
+    bool bAddOne;
+    int32 MI;
+    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
+    if (bBigPeds)
+    {
+        MI = 0;
+        CStats::SetStatValue(FAT, 1000.0f);
+        pPlayer->GetPlayerData()->m_pClothes->SetModel("afro", CLOTHES_HEAD);
+        CClothes::RebuildPlayer(pPlayer, false);
+    }
+    else
+        MI = 95;
+    for (i = -1; i < m_nMaxPassengers; i++)
+    {
+        bAddOne = true;
+        if (i == -1 && pDriver && pDriver == pPlayer)
+            bAddOne = false;
+        if (bAddOne)
+        {
+            if (!CStreaming::HasModelLoaded(MI))
+                CStreaming::RequestModel(MI, STRFLAG_FORCE_LOAD);
+            else
+            {
+                pNewPed = CPopulation::AddPed(PEDTYPE_CIVFEMALE, MI, GetPosition(), false);
+                if (i == -1)
+                {
+                    if (pDriver)
+                        delete pDriver;
+                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, 0, true);
+                }
+                else
+                {
+                    if (pPassengers[i])
+                        delete pPassengers[i];
+                    int door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*this, i);
+                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, door, false);
+                }
+            }
+        }
+    }
+}
+
+// PC subtracts the cleaning rates where Android adds negative ones, and has the limits first in MIN and MAX
+void CVehicle::MakeDirty(CColPoint &WheelColPoint)
+{
+    if (g_surfaceInfos.IsWater(WheelColPoint.GetSurfaceTypeB()) || CWeather::IsRaining())
+    {
+        if (nBodyDirtLevel > 1.0f)
+            nBodyDirtLevel -= CTimer::GetTimeStep() * 0.01f;
+    }
+    else if (g_surfaceInfos.MakesCarDirty(WheelColPoint.GetSurfaceTypeB()))
+    {
+        if (m_vecMoveSpeed.Magnitude2D() > 0.06f)
+            nBodyDirtLevel = MIN(15.0f, nBodyDirtLevel + CTimer::GetTimeStep() * 0.003f);
+    }
+    else if (g_surfaceInfos.MakesCarClean(WheelColPoint.GetSurfaceTypeB()))
+    {
+        if (m_vecMoveSpeed.Magnitude2D() > 0.04f)
+        {
+            if (nBodyDirtLevel > 4.0f)
+                nBodyDirtLevel = MAX(4.0f, nBodyDirtLevel - CTimer::GetTimeStep() * 0.02f);
+        }
+    }
+}
+
+// PC multiplies by 1/400 where Android divides by -400, tests the effect before the matrix, and its 250 test is a
+// `<` turned round (`test ah, 5; jnp`), where `>=` gives `test ah, 1`
+void CVehicle::AddDamagedVehicleParticles()
+{
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+        return;
+
+    if (m_nHealth < 650.0f)
+    {
+        bool bElectric = false;
+        if (pHandling->Transmission.m_nEngineType == 'E')
+            bElectric = true;
+
+        if (!(m_nHealth < 250.0f) && !m_nPhysicalFlags.bIsInWater)
+        {
+            RwMatrix *pParentMat = GetRwMatrix();
+            if (m_fxSysEngOverheat == NULL)
+            {
+                if (pParentMat)
+                {
+                    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+                    CVector engineOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_ENGINE_POSN);
+                    if (bElectric)
+                        m_fxSysEngOverheat =
+                            g_fxMan.CreateFxSystem("overheat_car_electric", (RwV3d *)&engineOffset, pParentMat, false);
+                    else
+                        m_fxSysEngOverheat =
+                            g_fxMan.CreateFxSystem("overheat_car", (RwV3d *)&engineOffset, pParentMat, false);
+                    if (m_fxSysEngOverheat)
+                        m_fxSysEngOverheat->Play();
+                }
+            }
+            if (m_fxSysEngOverheat)
+            {
+                float ratio = 1.0f - (m_nHealth - 250.0f) * (1.0f / 400.0f);
+                m_fxSysEngOverheat->SetConstTime(true, ratio);
+                RwV3d velAdd = m_vecMoveSpeed * 50.0f;
+                m_fxSysEngOverheat->SetVelAdd(&velAdd);
+            }
+            return;
+        }
+    }
+    if (m_fxSysEngOverheat)
+    {
+        m_fxSysEngOverheat->Kill();
+        m_fxSysEngOverheat = NULL;
+    }
+}
+
+// PC's siren toggles on a tap of the horn, read from the pad's horn history (field_111, the frame's slot in
+// field_116): released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn.
+// Android reads the touch interface's horn widget instead
+void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
+{
+    if (UsesSiren())
+    {
+        if (!Pads[0].field_111[Pads[0].field_116])
+        {
+            if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
+            {
+                m_cHorn = 0;
+                if (m_nVehicleFlags.bSirenOrAlarm)
+                    m_nVehicleFlags.bSirenOrAlarm = false;
+                else
+                    m_nVehicleFlags.bSirenOrAlarm = true;
+                return;
+            }
+        }
+        else if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && Pads[0].field_111[(Pads[0].field_116 + 3) % 5])
+        {
+            m_cHorn = 1;
+            return;
+        }
+        m_cHorn = 0;
+    }
+    else if (bHornAvailable)
+    {
+        if (!IsAlarmActivated())
+            m_cHorn = Pads[0].GetHorn() != false;
+    }
 }
