@@ -32,6 +32,7 @@ public:
     static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
+class CEntity;
 class CPointRoute;
 class CVehicle;
 
@@ -86,4 +87,41 @@ class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiv
 public:
     CTaskComplexDiveFromAttachedEntityAndGetUp(const int iUnconsciousTime);
     virtual ~CTaskComplexDiveFromAttachedEntityAndGetUp();
+};
+
+class CTaskComplexWalkRoundObject : public CTaskComplex
+{
+    int m_iMoveState;
+    CVector m_vTargetPos;
+    CEntity *m_pObject;
+    CPointRoute *m_pPointRoute;
+    CTaskTimer m_timer;
+    CVector m_ObjectPos;
+    CVector m_ObjectForwardsVec;
+    CVector m_ObjectRightVec;
+public:
+    CTaskComplexWalkRoundObject(const int, const CVector &, CEntity *);
+    virtual ~CTaskComplexWalkRoundObject();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexWalkRoundFire : public CTaskComplex
+{
+    const int m_iMoveState;
+    CVector m_vFirePos;
+    float m_fFireRadius;
+    CVector m_vTarget;
+    CVector m_vStartPos;
+public:
+    CTaskComplexWalkRoundFire(const int, const CVector &, const float, const CVector &);
+    virtual ~CTaskComplexWalkRoundFire();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };

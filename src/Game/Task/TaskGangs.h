@@ -256,3 +256,20 @@ private:
         m_bHadEnough = true;
     }
 };
+
+// 0x14 bytes
+class CTaskComplexGangJoinRespond : public CTaskComplex
+{
+    bool8 m_response;  // 0xc
+    bool8 m_animsReferenced;  // 0xd
+    int32 m_attempts;  // 0x10
+public:
+    CTaskComplexGangJoinRespond(bool8);
+    virtual ~CTaskComplexGangJoinRespond();
+    virtual CTask *Clone() const { return new CTaskComplexGangJoinRespond(m_response); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GANG_JOIN_RESPOND; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};

@@ -33,7 +33,7 @@ extern _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint5CloneEv:near
 extern ?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z:near
 extern _ZNK18CTaskSimpleHandsUp5CloneEv:near
 extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:near
+extern _ZNK22CTaskSimpleOnEscalator5CloneEv:near
 extern ?clone@CTaskSimplePause@@UAEPAVCTask@@@Z:near
 extern _ZNK14CTaskSimpleSay5CloneEv:near
 extern ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z:near
@@ -64,7 +64,7 @@ extern ?getId@CTaskComplexClimb@@UAEI@Z:near
 extern ?getId@CTaskComplexMoveSeekEntity@@UAEI@Z:near
 extern _ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv:near
 extern _ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint11GetTaskTypeEv:near
-extern ?getId@CTaskSimpleOnEscalator@@UAEI@Z:near
+extern _ZNK22CTaskSimpleOnEscalator11GetTaskTypeEv:near
 extern ?getId@CTaskSimplePause@@UAEI@Z:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
 extern _ZNK14CTaskSimpleSay11GetTaskTypeEv:near
@@ -6178,10 +6178,10 @@ dd offset _ZNK6CEvent27CanBeInterruptedBySameEventEv
 dd offset CEventLeaderExitedCarAsDriver__m40
 ??0_7CTaskSimpleOnEscalator@@6B@:
 dd offset ??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z
+dd offset _ZNK22CTaskSimpleOnEscalator5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleOnEscalator@@UAEI@Z
+dd offset _ZNK22CTaskSimpleOnEscalator11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent
 dd offset ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z
