@@ -77,6 +77,7 @@ public:
 class CPedGroupIntelligence
 {
 public:
+    void SetGroupDecisionMakerType(const int iDecisionMaker);
     CPedGroup *m_pPedGroup;  // 0x0
     CEventGroupEvent *m_pCurrentEvent;  // 0x4
     CEventGroupEvent *m_pHighestPriorityEvent;  // 0x8

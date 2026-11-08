@@ -7,7 +7,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CEntity__updateRwMatrix:near
-extern CPed__RemoveFromTurretMode:near
+extern _ZN4CPed20DettachPedFromEntityEv:near
 extern _ZN4CPed16DisablePedSpeechEs:near
 extern CPickup__GetPickupCoords:near
 extern CVector__Magnitude:near
@@ -616,7 +616,7 @@ mov ecx, dword ptr [eax + 0FCh]
 test ecx, ecx
 je near ptr loc_48b3a2
 mov ecx, eax
-call near ptr CPed__RemoveFromTurretMode
+call near ptr _ZN4CPed20DettachPedFromEntityEv
 xor al, al
 pop edi
 pop esi

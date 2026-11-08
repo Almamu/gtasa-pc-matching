@@ -13,7 +13,7 @@ extern ??0CTaskSimpleScratchHead@@QAE@XZ:near
 extern ??0CTaskSimpleUseAtm@@QAE@XZ:near
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
-extern CPhysical__setSomething:near
+extern _ZN9CPhysical12SetTurnSpeedEfff:near
 extern CTaskComplexDie__ctor:near
 extern CTaskComplexFallAndGetUp__ctor_0:near
 extern CTaskComplexFleeEntity__ctor:near
@@ -92,7 +92,7 @@ extern _rand:near
 extern _scriptCardDecks:byte
 extern _vectorOpDiv:near
 extern _vectorOpPlus:near
-extern _walkSpeed:byte
+extern _ZN16CPedIntelligence20ms_iDesiredMoveStateE:byte
 extern aCommand_task_0:byte
 extern aCommand_task_l:byte
 extern dummy_4633E0:near
@@ -879,7 +879,7 @@ fstp dword ptr [esp + 4]
 fld dword ptr [esp + 070h]
 fmul dword ptr ds:[unk_858b38]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSomething
+call near ptr _ZN9CPhysical12SetTurnSpeedEfff
 xor al, al
 jmp near ptr loc_490c11
 @@opcode_05A3:
@@ -2204,7 +2204,7 @@ jmp short loc_490431
 loc_49042f:
 xor eax, eax
 loc_490431:
-mov edx, dword ptr ds:[_walkSpeed]
+mov edx, dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE]
 mov ecx, dword ptr [esp + 0458h]
 push ecx
 mov dword ptr [eax + 01Ch], edx
@@ -2213,7 +2213,7 @@ push eax
 push edx
 mov ecx, esi
 mov dword ptr [esp + 045Ch], 0FFFFFFFFh
-mov dword ptr ds:[_walkSpeed], 6
+mov dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE], 6
 call near ptr _ZN14CRunningScript19GivePedScriptedTaskEiP5CTaski
 xor al, al
 jmp near ptr loc_490c11
@@ -2279,9 +2279,9 @@ loc_49052e:
 mov dword ptr [esp + 0450h], ebp
 mov ebp, dword ptr [esp + 0458h]
 loc_49053c:
-mov ecx, dword ptr ds:[_walkSpeed]
+mov ecx, dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE]
 mov dword ptr [eax + 014h], ecx
-mov dword ptr ds:[_walkSpeed], 6
+mov dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE], 6
 jmp near ptr loc_4908f6
 @@opcode_05CD:
 push 2

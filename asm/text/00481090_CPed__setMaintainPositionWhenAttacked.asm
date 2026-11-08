@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CPed__setMaintainPositionWhenAttacked
+public _ZN4CPed22SetStayInSamePlaceFlagEb
 .text segment byte public use32 'CODE'
-CPed__setMaintainPositionWhenAttacked:
+_ZN4CPed22SetStayInSamePlaceFlagEb:
 movzx eax, byte ptr [esp + 4]
 mov edx, dword ptr [ecx + 046Ch]
 shl eax, 015h

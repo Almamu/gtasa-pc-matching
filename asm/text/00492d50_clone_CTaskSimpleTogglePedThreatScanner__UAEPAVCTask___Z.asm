@@ -7,10 +7,10 @@ extern ??_7CTaskSimpleTogglePedThreatScanner@@6B@:byte
 extern _ZN11CTaskSimpleC2Ev:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_492d50:near
-public ?clone@CTaskSimpleTogglePedThreatScanner@@UAEPAVCTask@@@Z
+public _ZNK33CTaskSimpleTogglePedThreatScanner5CloneEv
 public loc_492db9
 .text segment byte public use32 'CODE'
-?clone@CTaskSimpleTogglePedThreatScanner@@UAEPAVCTask@@@Z:
+_ZNK33CTaskSimpleTogglePedThreatScanner5CloneEv:
 push -1
 push offset _eh_handler_492d50
 mov eax, dword ptr fs:[0]

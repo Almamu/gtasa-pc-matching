@@ -160,6 +160,11 @@ public:
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     static bool ms_lightsOn[4];
+    static void SetComponentsToUse(int8 comp1, int8 comp2)
+    {
+        ms_compsToUse[0] = comp1;
+        ms_compsToUse[1] = comp2;
+    }
 
     class CLinkedUpgradeList
     {
@@ -258,6 +263,7 @@ public:
     static RpAtomic *SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pData);
     static RpMaterial *SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData);
     static RwTexture *FindTextureCB(const char *pTexname);
+    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     const char *GetGameName() { return m_gameName; }
     float GetSteerAngle() { return m_steerAngle; }

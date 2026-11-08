@@ -1397,7 +1397,7 @@ public unk_8d235c
 public unk_8d2360
 public _ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE
 public unk_8d2378
-public _walkSpeed
+public _ZN16CPedIntelligence20ms_iDesiredMoveStateE
 public unk_8d2380
 public unk_8d2384
 public unk_8d2388
@@ -5556,7 +5556,7 @@ dd offset aM_weak_ped
 dd offset aM_steal_ped
 unk_8d2378:
 dd offset aMission_grp
-_walkSpeed:
+_ZN16CPedIntelligence20ms_iDesiredMoveStateE:
 db 06h,00h,00h,00h
 unk_8d2380:
 db 09Ah,099h,099h,03Eh
