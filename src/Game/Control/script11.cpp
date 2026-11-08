@@ -24,7 +24,6 @@ void CTheScripts::AddToSwitchJumpTable(Int32 NewValue, Int32 NewAddress)
     NumberOfEntriesInSwitchTable++;
 }
 
-#ifdef NONMATCHING
 // cl puts a nop before the loop's head to align it, where the original goes straight in and leaves a stray 0xFF after its
 // ret: bytes the copy protection put back (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
 void CTheScripts::UseSwitchJumpTable(Int32 *pJumpAddress)
@@ -74,9 +73,7 @@ void CTheScripts::UseSwitchJumpTable(Int32 *pJumpAddress)
 
     ReinitialiseSwitchStatementData();
 }
-#endif
 
-#ifdef NONMATCHING
 // the loop's padding is a 2-byte lea ebx, [ebx] where cl's is 6 bytes, with junk after the ret: protection-rewritten
 void CScriptResourceManager::Initialise()
 {
@@ -89,7 +86,6 @@ void CScriptResourceManager::Initialise()
         ScriptResources[loop].pUsedBy = NULL;
     }
 }
-#endif
 
 void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRunningScript *pScriptUsingThisResource)
 {
@@ -173,7 +169,6 @@ Bool8 CScriptResourceManager::HasResourceBeenRequested(Int32 Index, UInt32 Type)
     return FALSE;
 }
 
-#ifdef NONMATCHING
 // the loop's padding is three nops where cl has lea ecx, [ecx]: protection-rewritten
 void CStreamedScripts::Initialise()
 {
@@ -191,7 +186,6 @@ void CStreamedScripts::Initialise()
     SizeOfLargestStreamedScript = 0;
     NumberOfStreamedScripts = 0;
 }
-#endif
 
 void CStreamedScripts::ReInitialise()
 {
@@ -203,7 +197,6 @@ void CStreamedScripts::ReInitialise()
     }
 }
 
-#ifdef NONMATCHING
 // lea esi, [ecx + eax + 8] where cl has [eax + ecx + 8]: a base and index the copy protection turned round
 int32 CStreamedScripts::RegisterScript(const char *pName)
 {
@@ -211,7 +204,6 @@ int32 CStreamedScripts::RegisterScript(const char *pName)
     NumberOfStreamedScripts++;
     return NumberOfStreamedScripts - 1;
 }
-#endif
 
 int32 CStreamedScripts::FindStreamedScriptQuiet(const char *pName)
 {
@@ -312,7 +304,6 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
 }
 #endif
 
-#ifdef NONMATCHING
 // lea esi, [ecx + edx] where cl has [edx + ecx]: a base and index the copy protection turned round
 // PC has no IsMissionSave path, which Android's requests and loads the script by
 CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptIndex)
@@ -330,9 +321,7 @@ CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptInd
     }
     return pNewOne;
 }
-#endif
 
-#ifdef NONMATCHING
 // [ecx + esi] where cl has [esi + ecx]: a base and index the copy protection turned round
 void CStreamedScripts::RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex)
 {
@@ -341,7 +330,6 @@ void CStreamedScripts::RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex)
     delete[] pScript->pStreamedScriptMemory;
     pScript->pStreamedScriptMemory = NULL;
 }
-#endif
 
 const char *CStreamedScripts::GetStreamedScriptFilename(UInt16 StreamedScriptIndex)
 {
@@ -373,7 +361,6 @@ void CTheScripts::InitialiseConnectLodObjects(UInt16 ArrayIndex)
     ScriptConnectLodsObjects[ArrayIndex].Object2ID = -1;
 }
 
-#ifdef NONMATCHING
 // the loop's padding is a 2-byte lea ecx, [ecx] where cl's is 3 bytes, and a second ret follows: protection-rewritten
 void CTheScripts::InitialiseAllConnectLodObjects()
 {
@@ -384,7 +371,6 @@ void CTheScripts::InitialiseAllConnectLodObjects()
         InitialiseConnectLodObjects(loop);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // the original keeps free_index on the stack (push ecx) and the loop counter in ebp, reading each Object1ID into ecx,
@@ -419,7 +405,6 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
 }
 #endif
 
-#ifdef NONMATCHING
 // cmp [edx + eax], cl where cl has [eax + edx]: a base and index the copy protection turned round
 // PC tests neither object and returns nothing, where Android returns whether both exist
 void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
@@ -433,4 +418,3 @@ void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
     pSecondObj->SetupBigBuilding();
     CWorld::Add(pSecondObj);
 }
-#endif
