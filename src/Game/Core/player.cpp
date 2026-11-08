@@ -397,8 +397,8 @@ CWanted *FindPlayerWanted(Int32 Player)
 #ifdef NONMATCHING
 // The second inlined FindPlayerVehicle's result comes out in eax here, where the original has ecx: the vehicle's and
 // the ped's GetPosition then tail-merge into one copy, where the original keeps three. Tried else-if chains, a const
-// GetPosition for the vehicle and an inverted vehicle test. FindPlayerCentreOfWorld_NoSniperShift and
-// FindPlayerHeading, of the same shape, match.
+// GetPosition for the vehicle, an inverted vehicle test, the vehicle cast to CEntity or kept in a local, and
+// FindPlayerPed for the ped. FindPlayerCentreOfWorld_NoSniperShift and FindPlayerHeading, of the same shape, match.
 const CVector &FindPlayerCentreOfWorld(Int32 Player)
 {
     if (Player < 0)

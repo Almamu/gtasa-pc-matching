@@ -1158,7 +1158,8 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
 
 // Draft (29 bytes): the same code with the registers permuted (the buffer in ecx, the offset in edx, the packet
 // pointer in esi and Index in edi in the original). Not moved, so it's the source; the comparisons turned round, an
-// int offset, the declarations' order and nested ifs didn't change it.
+// int offset, the declarations' order (in or out of the loops), nested ifs, Buffers[i] with no pBuffer, the type and
+// index read through pBuffer with no pPacket, and a local vehicle index compared once didn't change it.
 #ifdef NONMATCHING
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
