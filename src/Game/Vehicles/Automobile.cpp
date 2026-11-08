@@ -61,6 +61,11 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
@@ -5432,6 +5437,185 @@ void CAutomobile::ProcessBuoyancy()
                 vecWheelSpeed = GetSpeed(vecWheelPos);
                 // the rest of the loop body (splash particles, using fTemp and radius) left no code
             }
+        }
+    }
+}
+#endif
+
+// not in Android's source: PC's replay mode, 1 the playback (as AERadioTrackManager.cpp declares it)
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
+
+#ifdef NONMATCHING
+/* 0xb86 bytes against the original's 0xb80. PC's (done): the rhino's three passes are skipped during a replay, and the
+   hydraulics test checks its three flags one at a time. Still different: the arrays' stack slots (their declaration
+   order changes nothing), from which most of the rest follows, and the forward speed's dot product loads the move
+   speed first for its last product */
+void CAutomobile::ProcessSuspension()
+{
+    float aWheelSpringForces[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    float aWheelRatios[4] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3]};
+    CVector aWheelSpeeds[4];
+    CVector aWheelDirections[4];
+    CVector aWheelOffsets[4];
+
+    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()));
+
+    int32 nLoops = 1;
+    // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
+    // wheel positions and collision lines 5-10, below)
+    // not during a replay, on PC
+    if (GetModelIndex() == 432 && CReplay::Mode != 1)
+        nLoops = 3;
+
+    while (nLoops > 0)
+    {
+        for (int32 i = 0; i < 4; i++)
+        {
+            aWheelDirections[i] = -1.0f * GetMatrix().GetUp();
+
+            if (aWheelRatios[i] < 1.0f)
+                aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
+            else
+                aWheelOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
+        }
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            if (aWheelRatios[i] < 1.0f)
+            {
+                float fSusBias = pHandling->fSuspensionBias;
+                if (i == REAR_LEFT_WHEEL || i == REAR_RIGHT_WHEEL)
+                    fSusBias = 1.0f - fSusBias;
+
+                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && (hFlagsLocal & HF_HYDRAULICS_GEOMETRY) &&
+                    (hFlagsLocal & HF_NPC_NEUTRAL_HANDLING) && GetStatus() == STATUS_PHYSICS)
+                    fSusBias = 0.5f;
+
+                float fSusForce = pHandling->fSuspensionForce;
+                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && fForwardSpeed < 0.15f)
+                {
+                    if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
+                        fSusForce *= 1.5f;
+                }
+                else if (GetModelIndex() == 539)
+                {
+                    fSusForce *= 1.0f + 0.25f * CMaths::Abs(((CPlane *)this)->m_fThrottleControl);
+                }
+
+                if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539)
+                    ApplySpringCollision(fSusForce, aWheelDirections[i], aWheelOffsets[i], aWheelRatios[i], fSusBias,
+                                         aWheelSpringForces[i]);
+                else
+                    ApplySpringCollisionAlt(fSusForce, aWheelDirections[i], aWheelOffsets[i], aWheelRatios[i], fSusBias,
+                                            m_aWheelColPoints[i].GetNormal(), aWheelSpringForces[i]);
+            }
+        }
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            aWheelSpeeds[i] = GetSpeed(aWheelOffsets[i]);
+            if (m_aGroundPhysicalPtrs[i])
+            {
+                aWheelSpeeds[i] -= m_aGroundPhysicalPtrs[i]->GetSpeed(m_aGroundOffsets[i]);
+            }
+
+            if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[i].GetNormal().z > 0.35f)
+                aWheelDirections[i] = -m_aWheelColPoints[i].GetNormal();
+        }
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            float fSusDamping = pHandling->fSuspensionDamping;
+            if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && fSusDamping > HYDRAULIC_DAMPING && fForwardSpeed < 0.15f)
+                fSusDamping = HYDRAULIC_DAMPING;
+
+            if (aWheelRatios[i] < 0.99999f && !m_nAutomobileFlags.bIsMonsterTruck)
+                ApplySpringDampening(fSusDamping, aWheelSpringForces[i], aWheelDirections[i], aWheelOffsets[i],
+                                     aWheelSpeeds[i]);
+        }
+
+        nLoops--;
+
+        // the model test comes first: the line table has one row for the whole condition (the two tests were folded
+        // into one branch, so the rhino test's false edges reach the loop test instead of being threaded past it)
+        if (GetModelIndex() == 432 && nLoops > 0)
+        {
+            CColModel &colModel = GetColModel();
+            CCollisionData *pColData = colModel.GetCollisionData();
+            float fDummy1, fDummy2;
+            int nLineIndex[4] = {4, 7, 8, 11};
+
+            if (nLoops == 2)
+            {
+                Door[REAR_LEFT_DOOR].GetExtraWheelPositions(aWheelRatios[0], fDummy1, fDummy2, aWheelRatios[1]);
+                Door[REAR_RIGHT_DOOR].GetExtraWheelPositions(aWheelRatios[2], fDummy1, fDummy2, aWheelRatios[3]);
+            }
+            else if (nLoops == 1)
+            {
+                Door[REAR_LEFT_DOOR].GetExtraWheelPositions(fDummy1, aWheelRatios[0], aWheelRatios[1], fDummy2);
+                Door[REAR_RIGHT_DOOR].GetExtraWheelPositions(fDummy1, aWheelRatios[2], aWheelRatios[3], fDummy2);
+                nLineIndex[0] = 5;
+                nLineIndex[1] = 6;
+                nLineIndex[2] = 9;
+                nLineIndex[3] = 10;
+            }
+            else
+                continue;  // the original skips the wheel loop here and goes back to the loop test
+
+            for (int i = 0; i < 4; i++)
+            {
+                aWheelOffsets[i] = pColData->m_pLineArray[nLineIndex[i]].m_vecStart +
+                                   CVector(0.0f, 0.0f, -aWheelRatios[i] * m_fLineLength[i]);
+                aWheelOffsets[i] = Multiply3x3(GetMatrix(), aWheelOffsets[i]);
+                fDummy1 = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
+                aWheelRatios[i] = (aWheelRatios[i] - fDummy1) / (1.0f - fDummy1);
+            }
+        }
+    }
+
+    float fRoll = -1111.1f;  // the DWARF's location list starts with this value: "no roll"
+    float fSpeedLimit = 0.02f;
+    float fRollForce = ROLL_ONTO_WHEELS_FORCE;
+    if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
+    {
+        fSpeedLimit = 0.04f;
+        fRollForce *= 2.0f;
+    }
+
+    // roll a car stuck on its side (only one side's wheels touching, nearly stopped) back onto its wheels
+    if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[0] == BILLS_EXTENSION_LIMIT &&
+        m_aWheelRatios[1] == BILLS_EXTENSION_LIMIT &&
+        (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT))
+    {
+        fRoll = 1.0f;
+    }
+    else if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[2] == BILLS_EXTENSION_LIMIT &&
+             m_aWheelRatios[3] == BILLS_EXTENSION_LIMIT &&
+             (m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT))
+    {
+        fRoll = -1.0f;
+    }
+
+    // vecTempRight is in a block of its own in the DWARF (from line 11501, 21 lines after fRollForce's): the test
+    // of fRoll fits those lines, and jump threading folds it into the two tests above
+    if (fRoll != -1111.1f)
+    {
+        CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        if (CMaths::Abs(DotProduct(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
+        {
+            CVector vecRollForce = fRollForce * fRoll * m_fTurnMass * GetMatrix().GetUp();
+            CVector vecRollPoint =
+                CModelInfo::GetBoundingBox(GetModelIndex()).GetBoundBoxMax().x * GetMatrix().GetRight();
+            ApplyTurnForce(vecRollForce, vecRollPoint);
+            vecRollForce =
+                fRollForce * fRoll * m_fMass * CrossProduct(CVector(0.0f, 0.0f, 1.0f), GetMatrix().GetForward());
+            ApplyMoveForce(vecRollForce);
         }
     }
 }

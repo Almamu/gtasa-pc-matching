@@ -1,4 +1,5 @@
 name,label
+??0CEventKnockOffBike@@QAE@PAVCVehicle@@ABVCVector@@1MMW4eWeaponType@@CHPAVCPed@@_N4@Z,sub_4afcf0
 ??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
 ??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
@@ -131,6 +132,7 @@ name,label
 ?ProcessShift@CPhysical@@UAEXXZ,_ZN9CPhysical12ProcessShiftEv
 ?ProcessSuspension@CAutomobile@@UAEXXZ,_ZN11CAutomobile17ProcessSuspensionEv
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
+?ROLL_ONTO_WHEELS_FORCE@@3MA,unk_8d3170
 ?RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z,_ZNK11CAutomobile23RcbanditCheck1CarWheelsER8CPtrList
 ?ReactToVehicleDamage@CVehicle@@QAEXPAVCPed@@@Z,sub_6d5490
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
@@ -188,6 +190,7 @@ name,label
 ?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
 ?m_sAllTaxiLights@CAutomobile@@2EA,taxiLightFlag
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_fRailTrackResistance@CVehicle@@2MA,unk_8d34ac
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
