@@ -1805,6 +1805,9 @@ void CVehicle::SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, 
     matrix.UpdateRW();
 }
 
+#ifdef NONMATCHING
+// 5 bytes: in the double exhaust's offset the original adds 0x10 for the extra atomic's matrix between the parent's
+// pos.x load and the multiply by -2, where this multiplies first (six forms of those lines tried, all the same)
 void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
 {
     RwFrame *pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, component);
@@ -1837,6 +1840,7 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
             SetComponentVisibility(pParentFrame, VEHICLE_ATOMIC_OK);
     }
 }
+#endif
 
 void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
 {
@@ -1907,6 +1911,10 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseF
     }
 }
 
+#ifdef NONMATCHING
+// The original keeps bFireGun and iFireOrdnance in registers (cl, edi) with only stack copies for
+// GetPlaneWeaponFiringStatus, uses ebx for pTarget and pushes ebp and edi after the bRenderScorched return; this keeps
+// them in memory and uses edi (an if block for the body, and other declaration places, changed nothing)
 void CVehicle::ProcessWeapons()
 {
     CEntity *pTarget = NULL;
@@ -2000,6 +2008,7 @@ void CVehicle::ProcessWeapons()
         }
     }
 }
+#endif
 
 void CVehicle::SetModelIndex(uint32 index)
 {
@@ -2145,6 +2154,10 @@ CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExi
     return pTarget;
 }
 
+#ifdef NONMATCHING
+// The frame is 0x30 bytes against the original's 0x24: the original shares fireDir's slots with the temporary of the
+// speed term and keeps the negated x offset and the y and z sums in x87 registers (PossiblyDropFreeFallBombForPlayer's
+// FAKEMATCH form, a block for fireDir and component-wise sums didn't shrink it)
 void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
@@ -2175,6 +2188,7 @@ void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, boo
             m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
     }
 }
+#endif
 
 static const CVector s_HunterGunPos(0.0f, 4.41f, -1.27f);
 static const CVector s_MaverickGunPos(0.0f, 2.85f, -0.5f);
@@ -2404,6 +2418,9 @@ void CVehicle::SetDriver(CPed *pPed)
                        pPed->GetMatrix().GetTranslate().y - GetMatrix().GetTranslate().y, 0.0f);
 }
 
+#ifdef NONMATCHING
+// 4 bytes: before both AddWheelSpray calls the original pushes `this` and then sets ecx to g_fx, where this sets ecx
+// first (the other AddWheel* calls come out in the original's order)
 bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                       bool8 bWheelInWater)
 {
@@ -2445,6 +2462,7 @@ bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceW
     }
     return NO_BURNING_RUBBER;
 }
+#endif
 
 void CVehicle::AddWaterSplashParticles()
 {
@@ -2677,6 +2695,8 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
     }
 }
 
+static const float fSeaPlaneWaterResistance = 30.0f;
+
 void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float fVolumeUnderWater)
 {
     CVector vecDeltaV;
@@ -2684,7 +2704,7 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     float fWaterResistance = pHandling->fSuspensionForce * 0.001f * fVolumeUnderWater * fVolumeUnderWater * m_fMass;
 
     if (m_nModelIndex == 460)
-        fWaterResistance *= 30.0f;
+        fWaterResistance *= fSeaPlaneWaterResistance;
 
     float fDragDv = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
     fDragDv = fWaterResistance * (fDragDv * fDragDv + 0.05f);
@@ -3044,3 +3064,4 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     }
     return !forcedOff;
 }
+

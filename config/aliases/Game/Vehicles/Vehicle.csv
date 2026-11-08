@@ -29,6 +29,7 @@ name,label
 ?GetIsStatic@CEntity@@QBE_NXZ,dummy_4633E0
 ?GetMaximumNumberOfPassengersFromNumberOfDoors@CVehicleModelInfo@@SAHH@Z,_ZN17CVehicleModelInfo45GetMaximumNumberOfPassengersFromNumberOfDoorsEi
 ?GetPlaneOrdnancePosition@CVehicle@@QAE?AVCVector@@W4eOrdnanceType@@@Z,_ZN8CVehicle24GetPlaneOrdnancePositionE13eOrdnanceType
+?GetPlaneWeaponFiringStatus@CVehicle@@QAEPAVCEntity@@AA_NAAW4eOrdnanceType@@@Z,_ZN8CVehicle26GetPlaneWeaponFiringStatusERbR13eOrdnanceType
 ?HasAlphaMaterialCB@CVehicleModelInfo@@SAPAURpMaterial@@PAU2@PAX@Z,_ZN17CVehicleModelInfo18HasAlphaMaterialCBEP10RpMaterialPv
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
@@ -101,6 +102,7 @@ _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?BF@??DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z@4MA,unk_8d3684
 __local_src_Game_Vehicles_Vehicle_?lightSizeMult@?O@??DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z@4MA,unk_8d3688
+__local_src_Game_Vehicles_Vehicle__fSeaPlaneWaterResistance,unk_871ddc
 __local_src_Game_Vehicles_Vehicle__gpClumpToAddTo,unk_c1cb58
 __local_src_Game_Vehicles_Vehicle__s_CargoBobAutoAimAngle,unk_871e1c
 __local_src_Game_Vehicles_Vehicle__s_CargoBobGunPos,unk_8d3604
@@ -171,7 +173,6 @@ __real@40d55555,unk_866fbc
 __real@41700000,unk_858b48
 __real@417f0000,unk_871e64
 __real@41800000,unk_8599d0
-__real@41f00000,unk_871ddc
 __real@42200000,unk_858a10
 __real@42c00000,unk_863218
 __real@43000000,unk_858bf4
