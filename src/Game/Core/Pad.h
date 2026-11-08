@@ -256,12 +256,22 @@ public:
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
     bool IsDisabled() { return DisablePlayerControls != 0; }
+    // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
+    // calls)
+    UInt32 InputHowLongAgo();
+    void SetInputOccured();
+    // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
+    // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
+    Int16 sub_540dc0(CPed *pPed);
+    Int16 sub_540e20(CPed *pPed);
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
+    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
@@ -339,6 +349,8 @@ public:
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
     }
+    bool GetUpArrowJustDown() { return NewKeyState.kUP && !OldKeyState.kUP; }
+    bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
     bool DPadLeftDown() { return NewState.DPadLeft != 0; }

@@ -6,6 +6,10 @@
 #include "Task.h"
 #include "TaskTypes.h"
 
+class CEntity;
+class CPed;
+class CVector;
+
 class CTaskSimpleGetUp
 {
 public:
@@ -39,6 +43,14 @@ class CTaskSimpleJump
 {
 public:
     static void FinishAnimLaunchCB(CAnimBlendAssociation *pAnim, void *pData);
+};
+
+class CTaskSimpleClimb
+{
+public:
+    // sub_6803a0: it calls ScanToGrab (sub_67fd30) with the last three arguments false, as Android's does
+    static CEntity *TestForClimb(CPed *pPed, CVector &vecTargetPos, float &fGrabHeading, uint8 &nSurfaceType,
+                                 bool bLaunch);
 };
 
 class CTaskSimpleInAir

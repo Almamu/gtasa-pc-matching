@@ -8,6 +8,7 @@ class CTaskTypes
 public:
     enum eTaskType
     {
+        TASK_SIMPLE_PLAYER_ON_FOOT = 0,
         TASK_COMPLEX_MEDIC_TREAT_INJURED_PED = 100,
         TASK_COMPLEX_TREAT_ACCIDENT,
         TASK_SIMPLE_GIVE_CPR,
@@ -144,6 +145,7 @@ public:
         TASK_COMPLEX_BE_IN_COUPLE,
         TASK_COMPLEX_CHAT = 1218,
         TASK_FINISHED = 1302,
+        TASK_SIMPLE_SWIM = 1304,
         TASK_INTERIOR_USE_INFO = 1400,
         TASK_INTERIOR_GOTO_INFO,
         TASK_INTERIOR_BE_IN_HOUSE,

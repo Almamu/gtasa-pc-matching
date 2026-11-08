@@ -118,6 +118,7 @@ public:
     }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
     void FlushImmediately(const bool bLocked);
+    void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
     void RecordEventForScript(const int iEventType, const int iEventPriority);
@@ -175,6 +176,7 @@ public:
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     void SetTaskDuckSecondary(uint16 nTime);
     void ClearTaskDuckSecondary();
+    class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
 };

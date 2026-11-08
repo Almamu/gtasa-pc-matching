@@ -1,5 +1,8 @@
 #include "FileLoader.h"
+#include "FileMgr.h"
 #include "KeyGen.h"
+#include "ModelIndices.h"
+#include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/ColTriangle.h"
@@ -8,7 +11,11 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Maths/Quaternion.h"
+#include "../Objects/DummyObject.h"
+#include "../Objects/Object.h"
 #include "../Pipes/PC_PlantsMgr.h"
+#include "../Renderer/glass.h"
 #include "../RwStuff/ClumpLoad.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -16,6 +23,7 @@
 #include <stdio.h>
 #include <string.h>
 
+extern int32 PC_Scratch[16384];
 const char *GetFrameNodeName(RwFrame *pFrame);
 
 typedef struct
@@ -53,6 +61,8 @@ typedef struct
     uint8 lighting;
 } FileColTriangle;
 
+char CFileLoader::ms_line[512];
+
 static int32 gpRelatedModelInfoIndex;
 
 // Android's is an inline in CompressedFloat.h. Here LoadCollisionModel has it inlined, and its out-of-line copy (536e90),
@@ -62,6 +72,72 @@ void CompressTranslationVector(CollisionVector &cv, const CVector &v)
     cv.x = v.x * 128.0f;
     cv.y = v.y * 128.0f;
     cv.z = v.z * 128.0f;
+}
+
+char *CFileLoader::LoadLine(int32 fid)
+{
+    int32 linePosn;
+    char *pLineStart = ms_line;
+
+    if (!CFileMgr::ReadLine(fid, ms_line, 512))
+        return NULL;
+
+    for (linePosn = 0; ms_line[linePosn] != '\0'; linePosn++)
+    {
+        // FAKEMATCH (#900): the original compares the characters unsigned (jb/ja), and only these casts give that
+        if ((uint8)ms_line[linePosn] < ' ' || ms_line[linePosn] == ',')
+            ms_line[linePosn] = ' ';
+    }
+
+    while ((uint8)*pLineStart <= ' ' && *pLineStart != '\0')
+        pLineStart++;
+
+    return pLineStart;
+}
+
+char *CFileLoader::LoadLine(uint8 **ppData, int32 &size)
+{
+    char *pLineStart = (char *)PC_Scratch;
+    uint8 *pData = *ppData;
+
+    if (size <= 0 || *pData == '\0')
+        return NULL;
+
+    while (size > 0 && *pData != '\n' && *pData != '\0')
+    {
+        if (*pData < ' ' || *pData == ',')
+            *pLineStart = ' ';
+        else
+            *pLineStart = *pData;
+        pLineStart++;
+        pData++;
+        size--;
+    }
+    pData++;
+    *ppData = pData;
+    *pLineStart = '\0';
+
+    pLineStart = (char *)PC_Scratch;
+    // FAKEMATCH (#900): compared unsigned, as in LoadLine(int32)
+    while ((uint8)*pLineStart <= ' ' && *pLineStart != '\0')
+        pLineStart++;
+
+    return pLineStart;
+}
+
+RpClump *CFileLoader::LoadAtomicFile2Return(const char *pFilename)
+{
+    RwStream *pStream;
+    RpClump *pClump = NULL;
+
+    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+
+    if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+        pClump = RpClumpStreamRead(pStream);
+
+    RwStreamClose(pStream, NULL);
+
+    return pClump;
 }
 
 void GetNameAndDamage(const char *pName, char *pObjName, bool &bIsDamageModel)
@@ -869,3 +945,93 @@ void CFileLoader::LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level)
     }
 }
 #endif
+
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
+CEntity *CFileLoader::LoadObjectInstance(CFileObjectInstance *pObject, const char *pName)
+{
+    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(pObject->instanceIndex);
+
+    if (pModel == NULL)
+        return NULL;
+
+    CEntity *pEntity;
+
+    if (pModel->IsDynamic())
+    {
+        pEntity = new CDummyObject;
+        pEntity->SetModelIndexNoCreate(pObject->instanceIndex);
+        if (CGlass::IsObjectGlass(pEntity) && !CGlass::GlassObjectKeepsOwnModel(pEntity))
+            pEntity->m_nFlags.bIsVisible = false;
+    }
+    else
+    {
+        if (pModel->GetModelType() == MI_TYPE_CLUMP && ((CClumpModelInfo *)pModel)->GetIsAnimated())
+            pEntity = new CAnimatedBuilding;
+        else
+            pEntity = new CBuilding;
+
+        pEntity->SetModelIndexNoCreate(pObject->instanceIndex);
+
+        if (pModel->GetDontCastShadowsOn())
+            pEntity->m_nFlags.bDontCastShadowsOn = true;
+        if (pModel->GetLodDistanceUnscaled() < 2.0f)
+            pEntity->m_nFlags.bIsVisible = false;
+    }
+
+    if (CMaths::Abs(pObject->quatx) > 0.05f || CMaths::Abs(pObject->quaty) > 0.05f ||
+        ((pObject->aaf.flags & CFileObjectInstance::FLAG_FULLMATRIX) && pObject->quatx != 0.0f &&
+         pObject->quaty != 0.0f))
+    {
+        pObject->quatx = -pObject->quatx;
+        pObject->quaty = -pObject->quaty;
+        pObject->quatz = -pObject->quatz;
+        pEntity->AllocateStaticMatrix();
+        pEntity->GetMatrix().SetRotate(CQuaternion(pObject->quatx, pObject->quaty, pObject->quatz, pObject->quatw));
+    }
+    else
+    {
+        if (pObject->quatz < 0.0f)
+            pEntity->SetHeading(2.0f * CMaths::ACos(pObject->quatw));
+        else
+            pEntity->SetHeading(-2.0f * CMaths::ACos(pObject->quatw));
+    }
+
+    pEntity->SetPosition(pObject->posx, pObject->posy, pObject->posz);
+
+    if (pObject->aaf.flags & CFileObjectInstance::FLAG_UNDERWATER)
+        pEntity->m_nFlags.bUnderwater = true;
+    if (pObject->aaf.flags & CFileObjectInstance::FLAG_TUNNEL)
+        pEntity->m_nFlags.bTunnel = true;
+    if (pObject->aaf.flags & CFileObjectInstance::FLAG_TUNNELTRANSITION)
+        pEntity->m_nFlags.bTunnelTransition = true;
+    if (pObject->aaf.flags & CFileObjectInstance::FLAG_LOWPRIORITY)
+        pEntity->SetIsUnimportantStream(true);
+
+    pEntity->SetAreaCode(pObject->aaf.areacode);
+    pEntity->SetLodIndex(pObject->lodIndex);
+
+    if (pObject->instanceIndex == MI_TRAINCROSSING)
+    {
+        pEntity->GetMatrix();
+        pEntity->AllocateStaticMatrix();
+        CObject::SetMatrixForTrainCrossing(&pEntity->GetMatrix(), PI * 0.43f);
+    }
+
+    if (CModelInfo::GetModelInfo(pEntity->GetModelIndex())->HasColModel())
+    {
+        CColModel &colModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel();
+        if (!colModel.m_hasCollisionVolumes)
+            pEntity->SetUsesCollision(false);
+        else if (colModel.GetLevel() != 0)
+            CColStore::GetBoundingBox(colModel.GetLevel()) += pEntity->GetBoundRect();
+
+        if (pEntity->GetPosition().z + pModel->GetBoundingBox().GetBoundBoxMin().z < 0.0f)
+            pEntity->m_nFlags.bUnderwater = true;
+    }
+
+    return pEntity;
+}

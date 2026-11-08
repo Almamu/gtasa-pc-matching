@@ -316,7 +316,8 @@ public:
     class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
-    uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
+    Int16 StreamedScriptBrainToLoad;  // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
+    uint8 _pad796[0x6];  // 0x796: the rest of CPed's members, not declared yet
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);
@@ -396,6 +397,7 @@ public:
     bool IsAlive() const;
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void RestoreHeadingRate();
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     float GetHealth() const { return m_nHealth; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
