@@ -12,6 +12,7 @@ protected:
     uint8 m_off;
     int16 m_otherModel;
 public:
+    CTimeInfo() { m_otherModel = -1; }
     void SetTimes(uint8 timeOn, uint8 timeOff)
     {
         m_on = timeOn;

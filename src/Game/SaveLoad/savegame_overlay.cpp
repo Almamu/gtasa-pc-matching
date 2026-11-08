@@ -815,19 +815,31 @@ bool CRadar::Load()
 
 bool CPools::SaveObjectPool()
 {
+    int SlotNo;
     int NumObjects = 0;
-    const UInt32 NoOfSlots = ms_pObjectPool->GetSize();
-    for (UInt32 SlotNo = 0; SlotNo < NoOfSlots; SlotNo++) {
-        CObject* pObject = ms_pObjectPool->GetSlot(SlotNo);
+    int32 PoolIndex;
+    int32 ModelIndex;
+    CObject *pObject;
+
+    UInt32 NoOfSlots = ms_pObjectPool->GetSize();
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pObject = GetObjectPool().GetSlot(SlotNo);
         if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT)
             NumObjects++;
     }
+
+    // unlike Android's, there's no data fence and no failing on no objects
     CGenericGameStorage::SaveDataToWorkBuffer(&NumObjects, sizeof(NumObjects));
-    for (UInt32 SlotNo = 0; SlotNo < NoOfSlots; SlotNo++) {
-        CObject* pObject = ms_pObjectPool->GetSlot(SlotNo);
-        if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT) {
-            Int32 PoolIndex = GetObjectRef(pObject);
-            Int32 ModelIndex = pObject->GetModelIndex();
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pObject = ms_pObjectPool->GetSlot(SlotNo);
+        if (pObject && pObject->ObjectCreatedBy == MISSION_OBJECT)
+        {
+            PoolIndex = GetObjectRef(pObject);
+            ModelIndex = pObject->GetModelIndex();
             CGenericGameStorage::SaveDataToWorkBuffer(&PoolIndex, sizeof(PoolIndex));
             CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
             pObject->Save();
@@ -838,21 +850,30 @@ bool CPools::SaveObjectPool()
 
 bool CPools::LoadObjectPool()
 {
-    Int32 PoolIndex, ModelIndex;
+    int32 PoolIndex;
+    int32 ModelIndex;
     int NumOfObjectsToLoad = 0;
+    int NumOfObjectsLoaded = 0;
+    CObject *pNewObject;
+
+    // unlike Android's, there's no failing on no objects and no checking for objects loaded on top of each other
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfObjectsToLoad, sizeof(NumOfObjectsToLoad));
-    for (int NumOfObjectsLoaded = 0; NumOfObjectsLoaded < NumOfObjectsToLoad; NumOfObjectsLoaded++) {
+
+    for (; NumOfObjectsLoaded < NumOfObjectsToLoad; NumOfObjectsLoaded++)
+    {
         CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
         CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
-        if (ms_pObjectPool->GetSlot(PoolIndex >> 8) != NULL)
+
+        if ((pNewObject = ms_pObjectPool->GetSlot(PoolIndex >> 8)) != NULL)
             CPopulation::ConvertToDummyObject(ms_pObjectPool->GetSlot(PoolIndex >> 8));
-        CObject* pNewObject = new (PoolIndex) CObject(ModelIndex, false);
+
+        pNewObject = new (PoolIndex) CObject(ModelIndex, false);
         pNewObject->Load();
         CWorld::Add(pNewObject);
     }
+
     return true;
 }
-
 bool CVehicle::Save()
 {
     // PC sets the size before the structure's made

@@ -34,11 +34,14 @@ public:
     static CStore<C2dEffect, 100> &Get2dEffectStore();
     static CAtomicModelInfo *AddAtomicModel(int32 index);
     static CDamageAtomicModelInfo *AddDamageAtomicModel(int32 index);
+    static CLodAtomicModelInfo *AddLodAtomicModel(int32 index);
     static CTimeModelInfo *AddTimeModel(int32 index);
+    static CLodTimeModelInfo *AddLodTimeModel(int32 index);
     static CWeaponModelInfo *AddWeaponModel(int32 index);
     static CClumpModelInfo *AddClumpModel(int32 index);
     static CVehicleModelInfo *AddVehicleModel(int32 index);
     static CPedModelInfo *AddPedModel(int32 index);
+    static void SetModelInfo(int32 index, CBaseModelInfo *pModelInfo) { ms_modelInfoPtrs[index] = pModelInfo; }
     static Bool8 IsCarModel(int32 index);
     static Bool8 IsHeliModel(int32 index);
     static Bool8 IsPlaneModel(int32 index);
