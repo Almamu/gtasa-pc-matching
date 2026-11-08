@@ -9,10 +9,12 @@
 #include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
 #include "../Core/Crime.h"
+#include "../Core/localisation.h"
 #include "../Core/player.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Task/TaskTypes.h"
 #include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
 #include "../Vehicles/WaterLevel.h"
@@ -753,6 +755,7 @@ void CVehicle::FireFixedMachineGuns()
 }
 
 // Not in AnimManager.h's enum yet (Bike.cpp has the bike ones the same way)
+static const AnimationId ANIM_DOOR_OPENLEFT = static_cast<AnimationId>(192);
 static const AnimationId ANIM_STD_CAR_DRIVEBY_LEFT = static_cast<AnimationId>(74);
 static const AnimationId ANIM_STD_CAR_DRIVEBY_RIGHT = static_cast<AnimationId>(75);
 static const AnimationId ANIM_STD_CAR_DRIVEBY_LEFT_LO = static_cast<AnimationId>(76);
@@ -899,5 +902,233 @@ void CVehicle::DoDriveByShootings()
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
         if (pAnim)
             pAnim->SetBlendDelta(-8.0f);
+    }
+}
+
+bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
+                                   ePedPieceTypes PieceType, Int32 dir)
+{
+    bool8 bReturnVal = true;
+
+    CPedDamageResponseCalculator damageResponseCalculator(pEntity, (float)WeaponDamage, WeaponType, PieceType, false);
+    CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WeaponType, PieceType, dir, false,
+                       pHitPed->m_nPedFlags.bInVehicle);
+
+    // one return of bReturnVal at the end here, where Android returns true from the first two branches
+    if (pHitPed->m_nHealth <= 0.0f && CLocalisation::Blood() && CLocalisation::KickingWhenDown() &&
+        pHitPed->GetPedIntelligence()->GetTaskActiveSimplest() &&
+        pHitPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_DEAD)
+    {
+        CAnimBlendAssociation *pNewAnim;
+        if (RpAnimBlendClumpGetFirstAssociation((RpClump *)pHitPed->m_pRwObject, ABA_FLAG_USER4))
+            pNewAnim = CAnimManager::BlendAnimation((RpClump *)pHitPed->m_pRwObject, ANIM_STD_PED,
+                                                    ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+        else
+            pNewAnim =
+                CAnimManager::BlendAnimation((RpClump *)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 8.0f);
+        if (pNewAnim)
+        {
+            pNewAnim->SetCurrentTime(0.0f);
+            pNewAnim->SetFlag(ABA_FLAG_ISPLAYING);
+            pNewAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+        }
+    }
+    else if (pHitPed->IsAlive())
+    {
+        if (!event.AffectsPed(pHitPed))
+            return false;
+
+        if (pEntity == FindPlayerPed(-1))
+            CCrime::ReportCrime(CRIME_HIT_PED, pHitPed, (CPed *)pEntity);
+
+        damageResponseCalculator.ComputeDamageResponse(pHitPed, event.GetDamageResponseData(), true);
+
+        if (CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetWeaponFireType() == FIRETYPE_MELEE ||
+            (WeaponType == WEAPONTYPE_FALL && pEntity && pEntity->GetIsTypeObject()))
+        {
+            if (!pHitPed->m_nPedFlags.bInVehicle)
+            {
+                if (pHitPed->m_nHealth <= 0.0f)
+                    event.ComputeDeathAnim(pHitPed, true);
+                else
+                    event.ComputeDamageAnim(pHitPed, true);
+
+                CAnimBlendAssociation *pAnim;
+                if (event.GetAnimId() >= ANIM_STD_HITBYGUN_FRONT && event.GetAnimId() <= ANIM_STD_HITBYGUN_RIGHT)
+                {
+                    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pHitPed->m_pRwObject, event.GetAnimId());
+                    if (pAnim == NULL)
+                        pAnim = CAnimManager::AddAnimation((RpClump *)pHitPed->m_pRwObject, event.GetAnimGroup(),
+                                                           event.GetAnimId());
+                    pAnim->SetBlendAmount(0.0f);
+                    pAnim->SetBlendDelta(event.GetAnimBlend());
+                    pAnim->SetSpeed(event.GetAnimSpeed());
+                    pAnim->SetCurrentTime(0.0f);
+                    event.SetAnimAdded();
+                }
+                // ANIM_STD_NUM: no animation; ANIM_DOOR_OPENLEFT: ComputeDamageAnim's marker for an active task that
+                // refused to abort (the damage isn't taken)
+                else if (event.GetAnimId() != ANIM_STD_NUM)
+                {
+                    if (event.GetAnimId() != ANIM_DOOR_OPENLEFT)
+                    {
+                        pAnim = CAnimManager::BlendAnimation((RpClump *)pHitPed->m_pRwObject, event.GetAnimGroup(),
+                                                             event.GetAnimId(), event.GetAnimBlend());
+                        pAnim->SetSpeed(event.GetAnimSpeed());
+                        event.SetAnimAdded();
+                    }
+                    else
+                        bReturnVal = false;
+                }
+            }
+        }
+
+        {
+            bool bIsStealthKill = false;
+            if (pEntity && pEntity->GetType() == ENTITY_TYPE_PED)
+            {
+                CPed *pInflictorPed = (CPed *)pEntity;
+                CTask *pTaskActive = pInflictorPed->GetPedIntelligence()->GetTaskActive();
+                if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
+                    bIsStealthKill = true;
+                else if (WeaponType == WEAPONTYPE_PISTOL_SILENCED)
+                    bIsStealthKill = true;
+            }
+            event.SetIsStealthMode(bIsStealthKill);
+        }
+
+        if (!(pHitPed->m_nPedFlags.bInVehicle && pHitPed->m_nHealth > 0.0f &&
+              pHitPed->GetPedIntelligence()->GetTaskActive() &&
+              pHitPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY))
+            pHitPed->GetPedIntelligence()->AddEvent(event, false);
+    }
+
+    return bReturnVal;
+}
+
+void CWeapon::Update(CPed *pOwnerPed)
+{
+    CWeaponInfo *pWeaponInfo;
+    if (pOwnerPed)
+        pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, pOwnerPed->GetWeaponSkill(m_eWeaponType));
+    else
+        pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+
+    switch (m_eState)
+    {
+    case WEAPONSTATE_MELEE_MADECONTACT:
+        m_eState = WEAPONSTATE_READY;
+        StopWeaponEffect();
+        break;
+    case WEAPONSTATE_OUT_OF_AMMO:
+        StopWeaponEffect();
+        break;
+    default:
+        StopWeaponEffect();
+        break;
+
+    case WEAPONSTATE_FIRING:
+        if (pOwnerPed && (m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN || m_eWeaponType == WEAPONTYPE_SHOTGUN))
+        {
+            uint16 SampleTimer = pWeaponInfo->GetReloadSampleTimeA(pOwnerPed->m_nPedFlags.bIsDucking);
+
+            if (SampleTimer > 0 && CTimer::GetPreviousTimeInMilliseconds() < m_nTimer + SampleTimer &&
+                CTimer::GetTimeInMilliseconds() >= m_nTimer + SampleTimer)
+            {
+                pOwnerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_RELOAD_A);
+            }
+
+            SampleTimer = pWeaponInfo->GetReloadSampleTimeB(pOwnerPed->m_nPedFlags.bIsDucking);
+
+            if (SampleTimer > 0 && CTimer::GetPreviousTimeInMilliseconds() < m_nTimer + SampleTimer &&
+                CTimer::GetTimeInMilliseconds() >= m_nTimer + SampleTimer)
+            {
+                pOwnerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_RELOAD_B);
+            }
+        }
+
+        if (CTimer::GetTimeInMilliseconds() > m_nTimer)
+        {
+            if (pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE && m_nAmmoTotal == 0)
+                m_eState = WEAPONSTATE_OUT_OF_AMMO;
+            else
+                m_eState = WEAPONSTATE_READY;
+        }
+        break;
+
+    case WEAPONSTATE_RELOADING:
+        if (pOwnerPed && m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
+        {
+            bool bForceUseAnim = false;
+            CAnimBlendAssociation *pReloadAnim = NULL;
+
+            if (pWeaponInfo->GetReloadAnim() &&
+                !(CWorld::Players[CWorld::PlayerInFocus].FastReload && pOwnerPed->IsPlayer()))
+            {
+                pReloadAnim =
+                    RpAnimBlendClumpGetAssociation((RpClump *)pOwnerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
+                if (pReloadAnim == NULL)
+                    pReloadAnim = RpAnimBlendClumpGetAssociation((RpClump *)pOwnerPed->m_pRwObject,
+                                                                 pWeaponInfo->GetCrouchReloadAnim());
+
+                if (pOwnerPed->GetPedIntelligence()->GetTaskUseGun())
+                    bForceUseAnim = true;
+            }
+
+            if (pReloadAnim)
+            {
+                float fSampleTime = pWeaponInfo->GetReloadSampleTimeA(pOwnerPed->m_nPedFlags.bIsDucking) * 0.001f;
+                if (pReloadAnim->GetCurrentTime() >= fSampleTime &&
+                    pReloadAnim->GetCurrentTime() - pReloadAnim->GetTimeStep() < fSampleTime)
+                {
+                    pOwnerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_RELOAD_A);
+                }
+
+                fSampleTime = pWeaponInfo->GetReloadSampleTimeB(pOwnerPed->m_nPedFlags.bIsDucking) * 0.001f;
+                if (pReloadAnim->GetCurrentTime() >= fSampleTime &&
+                    pReloadAnim->GetCurrentTime() - pReloadAnim->GetTimeStep() < fSampleTime)
+                {
+                    pOwnerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_RELOAD_B);
+                }
+
+                if (CTimer::GetTimeInMilliseconds() > m_nTimer &&
+                    pReloadAnim->GetCurrentTime() / pReloadAnim->GetTotalTime() < 0.9f)
+                {
+                    m_nTimer = CTimer::GetTimeInMilliseconds();
+                }
+            }
+            else if (bForceUseAnim)
+            {
+                if (CTimer::GetTimeInMilliseconds() > m_nTimer)
+                    m_nTimer = CTimer::GetTimeInMilliseconds();
+            }
+            else
+            {
+                UInt32 CurrentTimer = m_nTimer - pWeaponInfo->GetWeaponReloadTime();
+                uint16 SampleTimer = pWeaponInfo->GetReloadSampleTimeA(pOwnerPed->m_nPedFlags.bIsDucking);
+
+                if (SampleTimer > 0 && CTimer::GetPreviousTimeInMilliseconds() < CurrentTimer + SampleTimer &&
+                    CTimer::GetTimeInMilliseconds() >= CurrentTimer + SampleTimer)
+                {
+                    pOwnerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_RELOAD_A);
+                }
+
+                SampleTimer = pWeaponInfo->GetReloadSampleTimeB(pOwnerPed->m_nPedFlags.bIsDucking);
+
+                if (SampleTimer > 0 && CTimer::GetPreviousTimeInMilliseconds() < CurrentTimer + SampleTimer &&
+                    CTimer::GetTimeInMilliseconds() >= CurrentTimer + SampleTimer)
+                {
+                    pOwnerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_RELOAD_B);
+                }
+            }
+        }
+
+        if (CTimer::GetTimeInMilliseconds() > m_nTimer)
+        {
+            Reload(pOwnerPed);
+            m_eState = WEAPONSTATE_READY;
+        }
+        StopWeaponEffect();
+        break;
     }
 }

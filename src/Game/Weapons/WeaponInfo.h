@@ -235,6 +235,12 @@ public:
     bool GetFirstPerson() { return bFirstPerson; }
     bool GetHeavy() { return bHeavy; }
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
+    AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }
+    AnimationId GetCrouchReloadAnim()
+    {
+        return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
+                                                                                            : ANIM_STD_WALK;
+    }
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
     float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
