@@ -151,3 +151,8 @@ __real@4f800000,unk_858c54
 __real@c0490fdb,_minusPi
 __real@c3fa0000,unk_85ab78
 __real@c47a0000,unk_859948
+?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
+?Invert@@YAAAVCMatrix@@ABV1@AAV1@@Z,_Z6InvertRK7CMatrixRS_
+??4CMatrix@@QAEAAV0@ABV0@@Z,_ZN7CMatrixaSERKS_
+??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
+__real@3f28f5c3,unk_85ba50
