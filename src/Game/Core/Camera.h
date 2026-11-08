@@ -408,7 +408,9 @@ public:
     bool m_bcutsceneFinished;  // 0x1d
     uint8 _pad1e[0x4];  // 0x1e: not declared yet
     bool m_bInATunnelAndABigVehicle;  // 0x22
-    uint8 _pad23[0x2a - 0x23];  // 0x23: not declared yet
+    uint8 _pad23[0x25 - 0x23];  // 0x23: not declared yet
+    bool m_bIgnoreFadingStuffForMusic;  // 0x25
+    uint8 _pad26[0x2a - 0x26];  // 0x26: not declared yet
     bool8 m_bJust_Switched;  // 0x2a: Get_Just_Switched_Status (50ae10) reads it
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
@@ -425,7 +427,9 @@ public:
     uint8 _pad39[0x3c - 0x39];  // 0x39: not declared yet
     bool m_bWantsToSwitchWidescreenOff;  // 0x3c
     bool m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0x43 - 0x3e];  // 0x3e: not declared yet
+    uint8 _pad3e[0x41 - 0x3e];  // 0x3e: not declared yet
+    bool m_bEnable1rstPersonCamCntrlsScript;  // 0x41
+    bool m_bAllow1rstPersonWeaponsCamera;  // 0x42
     bool m_bCooperativeCamMode;  // 0x43
     bool m_bAllowShootingWith2PlayersInCar;  // 0x44
     bool m_bDisableFirstPersonInCar;  // 0x45
@@ -434,7 +438,8 @@ public:
     uint8 _pad4f[0x50 - 0x4f];  // 0x4f: not declared yet
     bool m_bScriptParametersSetForInterPol;  // 0x50
     bool m_bFading;  // 0x51
-    uint8 _pad52[0x55 - 0x52];  // 0x52: not declared yet
+    bool m_bMusicFading;  // 0x52
+    uint8 _pad53[0x55 - 0x53];  // 0x53: not declared yet
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
     bool WorldViewerBeingUsed;  // 0x56
     uint8 _pad57[0x58 - 0x57];  // 0x57: not declared yet
@@ -526,16 +531,22 @@ public:
     float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
     uint8 _padbd4[0xbfc - 0xbd4];  // 0xbd4: not declared yet
     float m_fFloatingFade;  // 0xbfc
-    uint8 _padc00[0xc24 - 0xc00];  // 0xc00: not declared yet
+    uint8 _padc00[0xc04 - 0xc00];  // 0xc00: not declared yet
+    float m_fTimeToFadeOut;  // 0xc04
+    float m_fTimeToFadeMusic;  // 0xc08
+    float m_fTimeToWaitToFadeMusic;  // 0xc0c
+    uint8 _padc10[0xc24 - 0xc10];  // 0xc10: not declared yet
     float m_fScriptPercentageInterToStopMoving;  // 0xc24
     float m_fScriptPercentageInterToCatchUp;  // 0xc28
     UInt32 m_fScriptTimeForInterPolation;  // 0xc2c
     Int16 m_iFadingDirection;  // 0xc30
     uint8 _padc32[0xc38 - 0xc32];  // 0xc32: not declared yet
     Int16 m_iModeToGoTo;  // 0xc38
-    uint8 _padc3a[0xc3c - 0xc3a];  // 0xc3a: not declared yet
+    Int16 m_iMusicFadingDirection;  // 0xc3a
     Int16 m_iTypeOfSwitch;  // 0xc3c
-    uint8 _padc3e[0xc48 - 0xc3e];  // 0xc3e: not declared yet
+    uint8 _padc3e[0xc40 - 0xc3e];  // 0xc3e: not declared yet
+    UInt32 m_uiFadeTimeStarted;  // 0xc40
+    UInt32 m_uiFadeTimeStartedMusic;  // 0xc44
     int32 m_numExtrasEntitysToIgnore;  // 0xc48
     CEntity *m_pExtrasEntitysToIgnore[2];  // 0xc4c
     float m_duckZMod;  // 0xc54
@@ -682,11 +693,18 @@ public:
     void ProcessShake(float time);
     void LerpFOV(float from, float to, float time, bool bSetSmoothEnds);
     void VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds);
+    void DontProcessObbeCinemaCamera();
+    void GetScreenRect(class CRect &rect);
+    void Enable1rstPersonCamCntrlsScript();
+    void Enable1rstPersonWeaponsCamera();
+    bool GetArrPosForVehicleType(int eTypeOfVehicle, int &ArrPosResult);
+    void InitialiseCameraForDebugMode();
 };
 
 extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera *pCam, float Power);
+bool CameraObscuredByWaterLevel();
 // defined in Camera.cpp
 extern "C" float gPedCylinderWidth;
 

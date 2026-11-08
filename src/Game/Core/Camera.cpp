@@ -35,6 +35,10 @@
 #include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
+#include "../Maths/Rect.h"
+#include "../Renderer/sprite2d.h"
+#include "../Renderer/color.h"
+#include "../skeleton/skeleton.h"
 
 // without Android's taking the player out of PED_SNIPER_MODE
 void CCamera::ClearPlayerWeaponMode()
@@ -3192,4 +3196,232 @@ void CCamera::ProcessShake()
         float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
         ProcessShake(t);
     }
+}
+
+void CamShakeNoPos(CCamera *pCam, float Power)
+{
+    float CurrentShakeForce =
+        pCam->m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - pCam->m_uiCamShakeStart) * 0.001f;
+    CurrentShakeForce = MIN(CurrentShakeForce, 2.0f);
+    CurrentShakeForce = MAX(CurrentShakeForce, 0.0f);
+    if (Power > CurrentShakeForce)
+    {
+        pCam->m_fCamShakeForce = Power;
+        pCam->m_uiCamShakeStart = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+void CCamera::CamShake(float Power, float xCoor, float yCoor, float zCoor)
+{
+    CVector WorkingDist;
+    float DistOnGround = 0.0f;
+    float DistFromCam = 0.0f;
+    WorkingDist.x = Cams[ActiveCam].Source.x - xCoor;
+    WorkingDist.y = Cams[ActiveCam].Source.y - yCoor;
+    WorkingDist.z = Cams[ActiveCam].Source.z - zCoor;
+
+    DistOnGround = CMaths::Sqrt(WorkingDist.x * WorkingDist.x + WorkingDist.y * WorkingDist.y);
+    DistFromCam = CMaths::Sqrt(DistOnGround * DistOnGround + WorkingDist.z * WorkingDist.z);
+
+    // PC also clamps it at 0, which Android doesn't
+    if (DistFromCam > 100.0f)
+        DistFromCam = 100.0f;
+    else if (DistFromCam < 0.0f)
+        DistFromCam = 0.0f;
+
+    float CurrentShakeForce = 0.0f;
+    float DistanceFactor = 1.0 - DistFromCam * 0.01;
+
+    CurrentShakeForce = m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart) * 0.001f;
+    CurrentShakeForce *= DistanceFactor;
+    CurrentShakeForce = MIN(CurrentShakeForce, 2.0f);
+    CurrentShakeForce = MAX(CurrentShakeForce, 0.0f);
+
+    Power = DistanceFactor * 0.35f * Power;
+    if (Power > CurrentShakeForce)
+    {
+        m_fCamShakeForce = Power;
+        m_uiCamShakeStart = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+static bool bDidWeProcessAnyCinemaCam;
+
+void CCamera::DontProcessObbeCinemaCamera()
+{
+    bDidWeProcessAnyCinemaCam = false;
+}
+
+void CCamera::GetScreenRect(CRect &rect)
+{
+    rect.left = 0.0f;
+    rect.right = RsGlobal.screenWidth;
+    if (m_WideScreenOn)
+    {
+        rect.top = m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
+                   22.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+        rect.bottom = RsGlobal.screenHeight - m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
+                      14.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+    }
+    else
+    {
+        rect.top = 0.0f;
+        rect.bottom = RsGlobal.screenHeight;
+    }
+}
+
+void CCamera::Enable1rstPersonCamCntrlsScript()
+{
+    m_bEnable1rstPersonCamCntrlsScript = true;
+}
+
+void CCamera::Enable1rstPersonWeaponsCamera()
+{
+    m_bAllow1rstPersonWeaponsCamera = true;
+}
+
+void CCamera::Fade(float FadeOutTime, Int16 OutOrIn)
+{
+    m_bFading = true;
+    m_iFadingDirection = OutOrIn;
+    m_fTimeToFadeOut = FadeOutTime;
+    m_uiFadeTimeStarted = CTimer::GetTimeInMilliseconds();
+
+    if (!m_bIgnoreFadingStuffForMusic || OutOrIn == FADE_IN)
+    {
+        m_bMusicFading = true;
+        m_iMusicFadingDirection = OutOrIn;
+        m_fTimeToFadeMusic = MIN(MAX(FadeOutTime * 0.3f, 0.3f), FadeOutTime);
+
+        if (OutOrIn == FADE_OUT)
+        {
+            m_fTimeToWaitToFadeMusic = FadeOutTime - m_fTimeToFadeMusic;
+            m_fTimeToFadeMusic = MAX(m_fTimeToFadeMusic - 0.1f, 0.0f);
+        }
+        else
+        {
+            m_fTimeToWaitToFadeMusic = 0.0f;
+        }
+        m_uiFadeTimeStartedMusic = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+Bool8 CCamera::Get_Just_Switched_Status()
+{
+    return m_bJust_Switched;
+}
+
+bool CCamera::GetLookingLRBFirstPerson()
+{
+    if (Cams[ActiveCam].Mode == CCam::MODE_1STPERSON && Cams[ActiveCam].DirectionWasLooking != LOOKING_FORWARD)
+        return true;
+    return false;
+}
+
+bool CCamera::GetLookingForwardFirstPerson()
+{
+    if (Cams[ActiveCam].Mode == CCam::MODE_1STPERSON && Cams[ActiveCam].DirectionWasLooking == LOOKING_FORWARD)
+        return true;
+    return false;
+}
+
+bool CCamera::GetArrPosForVehicleType(int eTypeOfVehicle, int &ArrPosResult)
+{
+    switch (eTypeOfVehicle)
+    {
+    case APR_CAR:
+        ArrPosResult = 0;
+        break;
+    case APR_BIKE:
+        ArrPosResult = 1;
+        break;
+    case APR_HELI:
+        ArrPosResult = 2;
+        break;
+    case APR_PLANE:
+        ArrPosResult = 3;
+        break;
+    case APR_BOAT:
+        ArrPosResult = 4;
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
+
+float CCamera::GetPositionAlongSpline()
+{
+    return m_fPositionAlongSpline;
+}
+
+void CCamera::InitialiseCameraForDebugMode()
+{
+}
+
+void CCamera::ProcessFade()
+{
+    // the original compares with 1 (cmp byte ptr, 1)
+    if (m_bFading == true)
+    {
+        if (m_iFadingDirection == FADE_IN)
+        {
+            if (m_fTimeToFadeOut == 0.0f)
+                m_fFloatingFade = 0.0f;
+            else
+                // FAKEMATCH (#1173): GetTimeStepInSeconds() here has cl divide by m_fTimeToFadeOut before the 1/50
+                m_fFloatingFade -= 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+            if (m_fFloatingFade <= 0.0f)
+            {
+                m_bFading = false;
+                m_fFloatingFade = 0.0f;
+            }
+        }
+        else if (m_iFadingDirection == FADE_OUT)
+        {
+            if (m_fFloatingFade >= 255.0f)
+                m_bFading = false;
+            if (m_fTimeToFadeOut == 0.0f)
+                m_fFloatingFade = 255.0f;
+            else
+                // FAKEMATCH (#1173): as above
+                m_fFloatingFade += 255.0f * ((CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeOut);
+            if (m_fFloatingFade >= 255.0f)
+            {
+                m_fFloatingFade = 255.0f;
+            }
+        }
+
+        CDraw::FadeValue = m_fFloatingFade;
+    }
+}
+
+bool CameraObscuredByWaterLevel()
+{
+    CVector *pCamPos = &TheCamera.Cams[TheCamera.ActiveCam].Source;
+    float LocalWaterHeight;
+    bool bWaterFound = CWaterLevel::GetWaterLevel(pCamPos->x, pCamPos->y, pCamPos->z, &LocalWaterHeight, true, NULL);
+    if (!bWaterFound)
+        return false;
+    if (LocalWaterHeight < pCamPos->z)
+        return false;
+    return true;
+}
+
+// PC's has no GetCutsceneBarHeight: it fills the screen's edges outside GetScreenRect's top and bottom, 5 pixels over.
+// CRect's constructor takes (left, bottom, right, top), and PC's top is the smaller y, so the bars go from -5 down to the
+// rect's top and from its bottom to the screen's height + 5
+void CCamera::DrawBordersForWideScreen()
+{
+    CRect screenRect;
+    GetScreenRect(screenRect);
+
+    if (m_BlurType == 0 || m_BlurType == 2)
+        SetMotionBlurAlpha(80);
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    CSprite2d::DrawRect(CRect(-5.0f, screenRect.top, RsGlobal.screenWidth + 5, -5.0f), CRGBA(0, 0, 0, 255));
+    CSprite2d::DrawRect(CRect(-5.0f, RsGlobal.screenHeight + 5, RsGlobal.screenWidth + 5, screenRect.bottom),
+                        CRGBA(0, 0, 0, 255));
 }

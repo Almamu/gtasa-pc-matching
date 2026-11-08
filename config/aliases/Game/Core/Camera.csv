@@ -30,6 +30,7 @@ name,label
 ?FadeBlue@CDraw@@2EA,unk_c3efaa
 ?FadeGreen@CDraw@@2EA,unk_c3efa9
 ?FadeRed@CDraw@@2EA,_ZN5CDraw7FadeRedE
+?FadeValue@CDraw@@2EA,unk_c3efab
 ?Finalise_DW_CineyCams@CCam@@QAEXPAVCVector@@0MMMM@Z,sub_50dd70
 ?FindNearestTargetEntityWithScreenCoors@CWeapon@@SAPAVCEntity@@MMMVCVector@@PAM1@Z,_ZN7CWeapon38FindNearestTargetEntityWithScreenCoorsEfff7CVectorPfS1_
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -55,6 +56,7 @@ name,label
 ?ProcessVectorTrackLinear@CCamera@@QAEXM@Z,sub_50d350
 ?Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z,_ZN4CCam16Process_WheelCamERK7CVectorfff
 ?Reset@CIdleCam@@QAEX_N@Z,_ZN8CIdleCam5ResetEb
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetPercentAlongCutScene@CCamera@@QAEXM@Z,_ZN7CCamera23SetPercentAlongCutSceneEf
@@ -181,6 +183,7 @@ __local_src_Game_Core_Camera_?unk_b6fffc@?4??Process_Rocket@CCam@@QAEXABVCVector
 __local_src_Game_Core_Camera_?unk_b70000@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4_NA,unk_b70000
 __local_src_Game_Core_Camera_?up1@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4MA,unk_8ccde4
 __local_src_Game_Core_Camera__DirectionIsLooking,unk_8cc384
+__local_src_Game_Core_Camera__bDidWeProcessAnyCinemaCam,unk_b6ec2d
 __local_src_Game_Core_Camera__gDuckBugFixLo,unk_8ccb94
 __local_src_Game_Core_Camera__gDuckBugFixMed,unk_8ccb98
 __local_src_Game_Core_Camera__gLastCamMode,unk_8cc388
@@ -192,6 +195,7 @@ __real@358637be,unk_8630ec
 __real@38000100,unk_858c7c
 __real@3a03126f,unk_859978
 __real@3a83126f,unk_858cdc
+__real@3b124925,unk_859524
 __real@3b6bedfa,unk_8630e4
 __real@3ba3d70a,unk_858b4c
 __real@3c0efa35,unk_8631d4
@@ -210,6 +214,7 @@ __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e99999a,unk_858c24
 __real@3eb2b8c0,unk_8630e0
+__real@3eb33333,unk_858f9c
 __real@3ee66666,unk_8631d0
 __real@3f000000,unk_858b8c
 __real@3f1eb852,unk_8631ec
@@ -218,10 +223,12 @@ __real@3f2b851f,unk_8631c8
 __real@3f400000,unk_858f34
 __real@3f666666,unk_858c20
 __real@3f800000,fOne
+__real@3f847ae147ae147b,unk_85a308
 __real@3fb50565,unk_8631e4
 __real@3fc00000,unk_858ce8
 __real@3fc7f1e7,unk_8631a0
 __real@3fc90fdb,unk_858fe4
+__real@3ff0000000000000,unk_85a310
 __real@40000000,unk_858ca0
 __real@4024000000000000,unk_859ea8
 __real@40490fdb,_Pi
@@ -231,11 +238,15 @@ __real@40c90fdb,_twoPi
 __real@40e00000,unk_858f48
 __real@411b3333,unk_863200
 __real@41200000,unk_85862c
+__real@41600000,unk_859030
+__real@41b00000,unk_858f8c
 __real@41f00000,unk_858ca4
 __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
+__real@42c80000,unk_858628
 __real@42e60000,unk_863194
 __real@43340000,unk_85a994
+__real@437f0000,sniperZoomValue
 __real@43870000,unk_859070
 __real@43b40000,unk_859e2c
 __real@447a0000,unk_858c4c
