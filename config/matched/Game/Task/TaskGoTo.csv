@@ -15,6 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 667930,src/Game/Task/TaskGoTo.cpp,??0CEntitySeekPosCalculatorFixedPos@@QAE@XZ,matching,32,90,,,,
 667950,src/Game/Task/TaskGoTo.cpp,??0CEntitySeekPosCalculatorFixedPos@@QAE@ABVCVector@@@Z,matching,48,90,,,,
 667980,src/Game/Task/TaskGoTo.cpp,??1CEntitySeekPosCalculatorFixedPos@@QAE@XZ,matching,16,90,,,,
+6679b0,src/Game/Task/TaskGoTo.cpp,?GetFollowNodeThresholdDistance@CPedIntelligence@@QBEMXZ,matching,16,90,,,,
 6679c0,src/Game/Task/TaskGoTo.cpp,??0CTaskSimpleGoTo@@QAE@HABVCVector@@M@Z,matching,64,90,,,,
 667a00,src/Game/Task/TaskGoTo.cpp,??1CTaskSimpleGoTo@@UAE@XZ,matching,16,90,,,,
 667a10,src/Game/Task/TaskGoTo.cpp,?HasCircledTarget@CTaskSimpleGoTo@@IAE_NPAVCPed@@@Z,matching,192,90,,,,
