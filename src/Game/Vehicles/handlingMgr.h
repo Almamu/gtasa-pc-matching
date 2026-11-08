@@ -276,6 +276,7 @@ enum VehModelFlags
 {
     MF_IS_VAN = 1,
     MF_IS_BIG = 8,
+    MF_SIT_IN_BOAT = 1024,
     MF_CONVERTIBLE = 2048,
     MF_FORCE_DOORS_CHECK = 32768,
     MF_IS_BIKE = 16777216,

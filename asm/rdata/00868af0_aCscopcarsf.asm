@@ -484,14 +484,14 @@ extern CTaskSimpleCarGetIn__m18:near
 extern CTaskSimpleCarGetIn__m1C:near
 extern CTaskSimpleCarGetIn__m20:near
 extern CTaskSimpleCarGetIn__scalar_dtor:near
-extern CTaskSimpleCarGetOut__clone:near
-extern CTaskSimpleCarGetOut__getId:near
+extern _ZNK20CTaskSimpleCarGetOut5CloneEv:near
+extern _ZNK20CTaskSimpleCarGetOut11GetTaskTypeEv:near
 extern CTaskSimpleCarGetOut__m18:near
 extern CTaskSimpleCarGetOut__m1C:near
 extern CTaskSimpleCarGetOut__m20:near
 extern CTaskSimpleCarGetOut__scalar_dtor:near
-extern CTaskSimpleCarJumpOut__clone:near
-extern CTaskSimpleCarJumpOut__getId:near
+extern _ZNK21CTaskSimpleCarJumpOut5CloneEv:near
+extern _ZNK21CTaskSimpleCarJumpOut11GetTaskTypeEv:near
 extern CTaskSimpleCarJumpOut__m18:near
 extern CTaskSimpleCarJumpOut__m1C:near
 extern CTaskSimpleCarJumpOut__m20:near
@@ -519,8 +519,8 @@ extern CTaskSimpleCarShuffle__m18:near
 extern CTaskSimpleCarShuffle__m1C:near
 extern CTaskSimpleCarShuffle__m20:near
 extern CTaskSimpleCarShuffle__scalar_dtor:near
-extern CTaskSimpleCarSlowDragPedOut__clone:near
-extern CTaskSimpleCarSlowDragPedOut__getId:near
+extern _ZNK28CTaskSimpleCarSlowDragPedOut5CloneEv:near
+extern _ZNK28CTaskSimpleCarSlowDragPedOut11GetTaskTypeEv:near
 extern CTaskSimpleCarSlowDragPedOut__m18:near
 extern CTaskSimpleCarSlowDragPedOut__m1C:near
 extern CTaskSimpleCarSlowDragPedOut__m20:near
@@ -9001,20 +9001,20 @@ dd offset _ZN30CTaskSimpleCarSetPedInAsDriver10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTaskSimpleCarGetOut:
 dd offset CTaskSimpleCarGetOut__scalar_dtor
-dd offset CTaskSimpleCarGetOut__clone
+dd offset _ZNK20CTaskSimpleCarGetOut5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleCarGetOut__getId
+dd offset _ZNK20CTaskSimpleCarGetOut11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleCarGetOut__m18
 dd offset CTaskSimpleCarGetOut__m1C
 dd offset CTaskSimpleCarGetOut__m20
 __vt__CTaskSimpleCarJumpOut:
 dd offset CTaskSimpleCarJumpOut__scalar_dtor
-dd offset CTaskSimpleCarJumpOut__clone
+dd offset _ZNK21CTaskSimpleCarJumpOut5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleCarJumpOut__getId
+dd offset _ZNK21CTaskSimpleCarJumpOut11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleCarJumpOut__m18
 dd offset CTaskSimpleCarJumpOut__m1C
@@ -9044,10 +9044,10 @@ unk_86eee0:
 db 09Ah,099h,099h,099h,099h,099h,0B9h,03Fh
 __vt__CTaskSimpleCarSlowDragPedOut:
 dd offset CTaskSimpleCarSlowDragPedOut__scalar_dtor
-dd offset CTaskSimpleCarSlowDragPedOut__clone
+dd offset _ZNK28CTaskSimpleCarSlowDragPedOut5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset CTaskSimpleCarSlowDragPedOut__getId
+dd offset _ZNK28CTaskSimpleCarSlowDragPedOut11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskSimpleCarSlowDragPedOut__m18
 dd offset CTaskSimpleCarSlowDragPedOut__m1C

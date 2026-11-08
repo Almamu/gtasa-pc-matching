@@ -40,6 +40,7 @@ enum AssocGroupId
     ANIM_VEH_COACH = 103,
     ANIM_VEH_BUS,
     ANIM_VEH_CONVERTIBLE = 107,
+    ANIM_VEH_TANK = 112,
 };
 
 // From Android's list, where these come after 351 others

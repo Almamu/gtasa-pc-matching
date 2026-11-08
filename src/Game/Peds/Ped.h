@@ -275,6 +275,9 @@ public:
     CPedIK m_ik;  // 0x50c
     uint8 _pad52c[0x4];  // 0x52c: not declared yet
 private:
+    friend class CTaskSimpleCarSetPedOut;
+    friend class CTaskSimpleCarSetPedSlowDraggedOut;
+    friend class CTaskSimpleCarSlowDragPedOut;
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
@@ -436,6 +439,9 @@ public:
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
     void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void ReplaceWeaponWhenExitingVehicle();
+    void CalculateNewOrientation();
+    bool PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes);
     void SetPedPositionInCar();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     void SetHeadingChangeRate(const float fRate) { m_fHeadingChangeRate = fRate; }

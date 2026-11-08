@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CPlaceable__GetRotation
+public _ZNK10CPlaceable10GetHeadingEv
 public loc_441dc2
 .text segment byte public use32 'CODE'
-CPlaceable__GetRotation:
+_ZNK10CPlaceable10GetHeadingEv:
 mov eax, dword ptr [ecx + 014h]
 test eax, eax
 je short loc_441dc2

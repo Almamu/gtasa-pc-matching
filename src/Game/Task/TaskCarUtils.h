@@ -25,6 +25,8 @@ public:
                                            const bool bRequireDoorNotBlocked);
     static bool GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor);
     static int ComputeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags);
+    static int ComputeOppositeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags);
+    static bool CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor);
     static bool IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset);
     static CVector GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor);
     static bool CarHasDoorToClose(const CVehicle &vehicle, const int iDoor);
