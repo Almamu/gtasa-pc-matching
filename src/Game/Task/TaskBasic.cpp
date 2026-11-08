@@ -2594,13 +2594,9 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::MakeAbortable(CPed *pPed, const i
 bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed *pPed)
 {
     const bool b = CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(pPed);
-    if (b == true)
-    {
+    if (b)
         pPed->SetUsesCollision(true);
-        return b;
-    }
-
-    if (!m_b && pPed->GetPedIntelligence()->FindTaskActiveByType(GetTaskType()))
+    else if (!m_b && pPed->GetPedIntelligence()->FindTaskActiveByType(GetTaskType()))
     {
         m_b = true;
         pPed->SetUsesCollision(false);
@@ -2668,10 +2664,11 @@ void CScriptedBrainTaskStore::Clear(CTask *pTask)
     int i;
     for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
     {
-        if (ms_entries[i].m_pTask == pTask)
+        if (pTask == ms_entries[i].m_pTask)
         {
-            if (pTask)
-                delete pTask;
+            // PC reads the entry's task again here, where Android tests and deletes pTask
+            if (ms_entries[i].m_pTask)
+                delete ms_entries[i].m_pTask;
             ms_entries[i].m_pTask = NULL;
             if (ms_entries[i].m_pPed)
             {
@@ -2752,10 +2749,14 @@ CTask *CTaskComplexUseScriptedBrain::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexUseScriptedBrain::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
+    // PC stores m_pTaskBeingPerformed in each branch, NULL first
+    if (!pTask)
+    {
+        m_pTaskBeingPerformed = NULL;
+        return new CTaskSimplePause(2000);
+    }
     m_pTaskBeingPerformed = pTask;
-    if (pTask)
-        return pTask->Clone();
-    return new CTaskSimplePause(2000);
+    return pTask->Clone();
 }
 
 CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
@@ -2763,12 +2764,12 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
     CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
     if (pTask == m_pTaskBeingPerformed)
         return m_pSubTask;
-    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL) == true)
+    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
     {
         m_pTaskBeingPerformed = pTask;
-        if (pTask)
-            return pTask->Clone();
-        return NULL;
+        if (!pTask)
+            return NULL;
+        return pTask->Clone();
     }
     return m_pSubTask;
 }
