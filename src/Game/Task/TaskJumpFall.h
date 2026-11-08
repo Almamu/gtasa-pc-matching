@@ -171,3 +171,11 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
 };
+
+class CTaskSimpleJetPack
+{
+public:
+    void RenderJetPack(CPed *pPed);
+    void ApplyRollAndPitch(CPed *pPed);
+    void DropJetPack(CPed *pPed);
+};

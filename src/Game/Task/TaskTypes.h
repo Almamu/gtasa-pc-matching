@@ -9,6 +9,7 @@ public:
     enum eTaskType
     {
         TASK_SIMPLE_PLAYER_ON_FOOT = 0,
+        TASK_SIMPLE_PLAYER_IN_CAR,
         TASK_COMPLEX_MEDIC_TREAT_INJURED_PED = 100,
         TASK_COMPLEX_TREAT_ACCIDENT,
         TASK_SIMPLE_GIVE_CPR,
