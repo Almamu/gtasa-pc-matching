@@ -2129,9 +2129,7 @@ CTask *CTaskComplexWander::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
-#ifdef NONMATCHING
-// Stack slots: the original keeps nextNode in pPed's argument slot (pPed lives in edi) and lastNode and iDir in its 8
-// bytes of locals; here iDir gets the argument slot (83 bytes). No order of the three declarations gave the original's.
+// PC passes the local iDir by value where Android passes m_iDir: the original pushes the dword at iDir's stack slot
 void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
 {
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT && !m_NextNode.IsEmpty() &&
@@ -2141,12 +2139,11 @@ void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
         CNodeAddress lastNode = m_LastNode;
         CNodeAddress nextNode = m_NextNode;
         uint8 iDir = m_iDir;
-        UpdatePathNodes(pPed, m_iDir, lastNode, nextNode, iDir);
+        UpdatePathNodes(pPed, iDir, lastNode, nextNode, iDir);
         if (ScanForBlockedNode(pPed, nextNode) || nextNode == m_LastNode)
             m_bAllNodesBlocked = true;
     }
 }
-#endif
 
 bool CTaskComplexWander::ScanForBlockedNode(CPed *pPed, const CNodeAddress &nextNode) const
 {

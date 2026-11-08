@@ -30,6 +30,7 @@ name,label
 ??3CPatrolRoute@@SAXPAX@Z,_ZN12CPatrolRoutedlEPv
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
 ??8CAnimNameDescriptor@@QBE_NABV0@@Z,sub_6673b0
+??8CNodeAddress@@QBE_NABV0@@Z,sub_420920
 ??8CPatrolRoute@@QBE_NABV0@@Z,sub_6677c0
 ??8CPointRoute@@QBE_NABV0@@Z,_sub_667690
 ??9@YA_NABVCVector@@0@Z,sub_509760
