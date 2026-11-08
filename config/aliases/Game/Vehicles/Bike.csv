@@ -143,6 +143,7 @@ name,label
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_fRailTrackResistance@CVehicle@@2MA,unk_8d34ac
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?vecBmxHandleBarPos@@3VCVector@@A,unk_8d3244
 ?vecChopperHandleBarPos@@3VCVector@@A,unk_8d325c

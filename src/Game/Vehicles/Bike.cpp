@@ -3154,7 +3154,6 @@ void CBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
         ProcessRiderAnims(pPed, this, &RideAnimData, pBikeHandling, 0);
 }
 
-#ifdef NONMATCHING
 // ProcessRiderAnims's tweak constants, Android's
 static const float PED_BIKE_FOOTDOWN_SPEED = 0.02f;
 static const float PED_BIKE_HEAD_WOBBLE = 6.0f;
@@ -3172,12 +3171,9 @@ static const float PED_BIKE_FWDBLENDOUTSTART = 0.3f;
 static const float PED_BIKE_MINBLENDSCALE = 0.01f;
 
 
-// Android's, with PC's forms where found (no NULLs for the lean animations of a ped that isn't the player, the
-// stop anim's blend first, a double 0.0 for the fourth wheel count, MAX(0.0f, ...), the left lean squared first).
-// Still 0xd02 bytes against 0xd10: the blend-time products load the anim's delta first where the original multiplies
-// the time step by 0.02f and then by the delta; the original keeps the two lean blends in FPU registers and divides
-// by fTempTotal through its reciprocal, where this stores them; and it stores fBlendMult's products to the anims
-// from a temporary. The parts not reached yet may differ too.
+// Android's, with PC's forms (no NULLs for the lean animations of a ped that isn't the player, the stop anim's blend
+// first, a double 0.0 for the fourth wheel count, MAX(0.0f, ...), the left lean squared first), and fBlendMult applied
+// to the two lean blends once, with the forward one set first
 void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
                               tBikeHandlingData *pBikeHandData, int16 nFlags)
 {
@@ -3297,17 +3293,18 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
             pAnimWalkBack->SetBlendDelta(-4.0f);
     }
 
+    // FAKEMATCH (#1136): GetTimeStepInSecondsNonClipped() written out, as the inline's product loads the delta first
     if (pAnimStop)
         fBlendMult = 1.0f - MIN(1.0f, pAnimStop->GetBlendAmount() +
-                                          CTimer::GetTimeStepInSecondsNonClipped() * pAnimStop->GetBlendDelta());
+                                          (CTimer::GetTimeStepNonClipped() / 50.0f) * pAnimStop->GetBlendDelta());
 
     if (pAnimDriveBy)
         fBlendMult -= MIN(fBlendMult, pAnimDriveBy->GetBlendAmount() +
-                                          CTimer::GetTimeStepInSecondsNonClipped() * pAnimDriveBy->GetBlendDelta());
+                                          (CTimer::GetTimeStepNonClipped() / 50.0f) * pAnimDriveBy->GetBlendDelta());
 
     if (pAnimWalkBack)
         fBlendMult -= MIN(fBlendMult, pAnimWalkBack->GetBlendAmount() +
-                                          CTimer::GetTimeStepInSecondsNonClipped() * pAnimWalkBack->GetBlendDelta());
+                                          (CTimer::GetTimeStepNonClipped() / 50.0f) * pAnimWalkBack->GetBlendDelta());
 
     fReqLeanLeft = pRideData->m_fLeanAngle / pBikeHandData->fFullAnimAngle;
 
@@ -3395,13 +3392,13 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
     float fLeanFwdBlend, fLeanLeftBlend;
     if (CMaths::Abs(pRideData->m_fAnimLeanLeft) > PED_BIKE_LEANBLENDLIMIT || !bIsPlayer)
     {
-        fLeanLeftBlend = 1.0f;
         fLeanFwdBlend = 0.0f;
+        fLeanLeftBlend = 1.0f;
     }
     else if (CMaths::Abs(pRideData->m_fAnimLeanFwd) > PED_BIKE_LEANBLENDLIMIT)
     {
-        fLeanLeftBlend = 0.0f;
         fLeanFwdBlend = 1.0f;
+        fLeanLeftBlend = 0.0f;
     }
     else
     {
@@ -3420,6 +3417,9 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
         }
     }
 
+    fLeanFwdBlend *= fBlendMult;
+    fLeanLeftBlend *= fBlendMult;
+
     if (bIsPlayer)
     {
         if (!pAnimFwd)
@@ -3431,14 +3431,14 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
 
         if (pRideData->m_fAnimLeanFwd >= 0.0f)
         {
-            pAnimFwd->SetBlendAmount(fBlendMult * fLeanFwdBlend);
+            pAnimFwd->SetBlendAmount(fLeanFwdBlend);
             pAnimFwd->SetCurrentTime(pAnimFwd->GetTotalTime() * pRideData->m_fAnimLeanFwd);
             pAnimFwd->ClearFlag(ABA_FLAG_ISPLAYING);
             pAnimBack->SetBlendAmount(0.0f);
         }
         else
         {
-            pAnimBack->SetBlendAmount(fBlendMult * fLeanFwdBlend);
+            pAnimBack->SetBlendAmount(fLeanFwdBlend);
             pAnimBack->SetCurrentTime(-(pAnimBack->GetTotalTime() * pRideData->m_fAnimLeanFwd));
             pAnimBack->ClearFlag(ABA_FLAG_ISPLAYING);
             pAnimFwd->SetBlendAmount(0.0f);
@@ -3452,14 +3452,14 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
 
     if (pRideData->m_fAnimLeanLeft >= 0.0f)
     {
-        pAnimRight->SetBlendAmount(fBlendMult * fLeanLeftBlend);
+        pAnimRight->SetBlendAmount(fLeanLeftBlend);
         pAnimRight->SetCurrentTime(pAnimRight->GetTotalTime() * pRideData->m_fAnimLeanLeft);
         pAnimRight->ClearFlag(ABA_FLAG_ISPLAYING);
         pAnimLeft->SetBlendAmount(0.0f);
     }
     else
     {
-        pAnimLeft->SetBlendAmount(fBlendMult * fLeanLeftBlend);
+        pAnimLeft->SetBlendAmount(fLeanLeftBlend);
         pAnimLeft->SetCurrentTime(-(pAnimLeft->GetTotalTime() * pRideData->m_fAnimLeanLeft));
         pAnimLeft->ClearFlag(ABA_FLAG_ISPLAYING);
         pAnimRight->SetBlendAmount(0.0f);
@@ -3480,7 +3480,6 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
     }
 }
 
-#endif
 
 CVector vecBmxHandleBarPos(0.25f, 0.29f, 0.525f);
 CVector vecMtbHandleBarPos(0.25f, 0.29f, 0.525f);

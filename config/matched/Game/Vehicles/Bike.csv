@@ -42,7 +42,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b7130,src/Game/Vehicles/Bike.cpp,?PlayHornIfNecessary@CBike@@QAEXXZ,matching,32,90,,,,
 6b7150,src/Game/Vehicles/Bike.cpp,?CalculateLeanMatrix@CBike@@QAEXXZ,matching,288,90,848250,32,cc,848250
 6b7270,src/Game/Vehicles/Bike.cpp,?IsRoomForPedToLeaveCar@CBike@@UAE_NIPAVCVector@@@Z,matching,16,90,,,,
-6b7280,src/Game/Vehicles/Bike.cpp,?ProcessRiderAnims@CBike@@SAXPAVCPed@@PAVCVehicle@@PAVCRideAnimData@@PAUtBikeHandlingData@@F@Z,nonmatching,3344,00,848270,64,cc,848270
+6b7280,src/Game/Vehicles/Bike.cpp,?ProcessRiderAnims@CBike@@SAXPAVCPed@@PAVCVehicle@@PAVCRideAnimData@@PAUtBikeHandlingData@@F@Z,matching,3344,90,848270,64,cc,848270
 6b7f90,src/Game/Vehicles/Bike.cpp,?FixHandsToBars@CBike@@QAEXPAVCPed@@@Z,matching,2480,90,8482b0,48,cc,8482b0
 6b8940,src/Game/Vehicles/Bike.cpp,?FindWheelWidth@CBike@@UAEM_N@Z,matching,16,90,,,,
 6b8950,src/Game/Vehicles/Bike.cpp,??_GCBike@@UAEPAXI@Z,matching,32,90,,,,
