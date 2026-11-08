@@ -975,6 +975,21 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+// 0xc bytes (ProcessCommands1900To1999's new)
+class CTaskSimpleSetCharDecisionMaker : public CTaskSimple
+{
+    int m_iDM;
+
+public:
+    // inline in Android's, with the virtuals but ProcessPed; ProcessCommands1900To1999 calls a copy (46a470)
+    CTaskSimpleSetCharDecisionMaker(const int iDM);
+    virtual ~CTaskSimpleSetCharDecisionMaker();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+};
+
 class CTaskComplexUseSequence : public CTaskComplex
 {
     int m_id;

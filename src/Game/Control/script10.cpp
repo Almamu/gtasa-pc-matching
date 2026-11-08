@@ -1,5 +1,45 @@
+#include <stdlib.h>
 #include <string.h>
 #include "script.h"
+#include "record.h"
+#include "shopping.h"
+#include "tag.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Buildings/IplStore.h"
+#include "../Clothes/clothes.h"
+#include "../Core/Fire.h"
+#include "../Core/Game.h"
+#include "../Core/Pad.h"
+#include "../Core/ropes.h"
+#include "../Core/zones.h"
+#include "../FrontEnd/Radar.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Quaternion.h"
+#include "../Maths/matrix.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PedTaskRecord.h"
+#include "../Peds/PedType.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/pedplacement.h"
+#include "../Renderer/font.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskCar.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskJumpFall.h"
+#include "../Task/TaskSecondary.h"
+#include "../Task/TaskSeekEntity.h"
+#include "../Task/TaskTypes.h"
+#include "../Text/messages.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Vehicles/train.h"
+#include "../Weapons/WeaponInfo.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
@@ -17,6 +57,91 @@ void CTheScripts::ClearAllSuppressedCarModels()
 {
     for (UInt8 loop = 0; loop < 40; loop++)
         SuppressedVehicleModels[loop] = -1;
+}
+
+void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainIndex)
+{
+    for (Int16 loop = 0; loop < 150; loop++)
+    {
+        if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
+        {
+            // PC has no IsMissionLoad test here, as Android has
+            if (EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex == ScriptBrainIndex)
+            {
+                // PC tests and calls through the entry, where Android uses pEntity
+                if (EntitiesWaitingForScriptBrain[loop].pEntity)
+                    EntitiesWaitingForScriptBrain[loop].pEntity->CleanUpOldReference(
+                        &EntitiesWaitingForScriptBrain[loop].pEntity);
+                EntitiesWaitingForScriptBrain[loop].pEntity = NULL;
+                EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex = -1;
+            }
+        }
+    }
+}
+
+void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
+{
+    CObject *pObj;
+    CPed *pPed;
+    float NewX, NewY, NewZ;
+    CVector TempVec;
+    Char AnimName[24], AnimGroupName[16];
+    CTask *pTask, *pTaskSecond;
+
+    CollectParameters(7);
+
+    const int iPedID = ScriptParams[0];
+    pObj = CPools::GetObjectPool().GetAt(ScriptParams[1]);
+    NewX = *(float *)&ScriptParams[2];
+    NewY = *(float *)&ScriptParams[3];
+    NewZ = *(float *)&ScriptParams[4];
+    TempVec = CVector(NewX, NewY, NewZ);
+    const uint8 nBone = ScriptParams[5];
+    const uint8 nOrientateFlags = ScriptParams[6];
+    const AnimationId nAnimId = ANIM_STD_NUM;
+
+    ReadTextLabelFromScript(AnimName, 24);
+    ReadTextLabelFromScript(AnimGroupName, 16);
+
+    bool bUseBlankId = false;
+    if (strcmp(AnimName, "NULL") == 0)
+        bUseBlankId = true;
+    else if (strcmp(AnimGroupName, "NULL") == 0)
+        bUseBlankId = true;
+
+    Int32 flags;
+    CollectParameters(1);
+    // PC sets it and then overrides it, where Android has an if/else
+    flags = ABA_FLAG_ISPARTIAL;
+    if (!ScriptParams[0])
+        flags = ABA_FLAG_ISPARTIAL | ABA_FLAG_ISFINISHAUTOREMOVE;
+
+    if (bUseBlankId)
+        pTask = new CTaskSimpleHoldEntity(pObj, &TempVec, nBone, nOrientateFlags, nAnimId, ANIM_STD_PED, false);
+    else
+        pTask = new CTaskSimpleHoldEntity(pObj, &TempVec, nBone, nOrientateFlags, AnimName, AnimGroupName, flags);
+
+    if (iPedID != -1)
+    {
+        pPed = CPools::GetPedPool().GetAt(iPedID);
+        if (CurrCommand == 1802)
+            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
+        else
+            pPed->GetPedIntelligence()->AddTaskSecondaryAttack(pTask);
+        {
+            const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
+        }
+    }
+    else
+    {
+        if (CurrCommand == 1802)
+        {
+            pTaskSecond =
+                new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTask);
+            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTaskSecond);
+        }
+    }
 }
 
 void CTheScripts::AddToSuppressedCarModelArray(Int32 NewCarModel)
@@ -486,6 +611,1265 @@ Bool8 CScriptsForBrains::IsObjectWithinBrainActivationRange(CObject *pObject, co
         }
     }
     return false;
+}
+
+// CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h, as script9.cpp has them: this file's copies of the
+// CEntitySeekPosCalculatorStandard instance (46ac10 to 46ad70 and 46ef50 to 46fee0) are the original's, as
+// ProcessCommands1900To1999's new instantiates them
+template <typename T>
+CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity *pEntity, const int iMaxSeekTime, const int iPeriod,
+                                                  const float fTargetRadius, const float fSlowDownDistance,
+                                                  const float fFollowNodeThresholdHeightChange,
+                                                  const bool8 bPlayTiredAnim, const bool8 bFaceEntityWhenDone)
+    : m_pEntity(pEntity),
+      m_iMaxSeekTime(iMaxSeekTime),
+      m_iPeriod(iPeriod),
+      m_fTargetRadius(fTargetRadius),
+      m_fSlowDownDistance(fSlowDownDistance),
+      m_fGoToPointDistance(0.0f),
+      m_fFollowNodeThresholdHeightChange(fFollowNodeThresholdHeightChange),
+      m_bPlayTiredAnim(bPlayTiredAnim),
+      m_bFaceEntityWhenDone(bFaceEntityWhenDone),
+      m_bAchievedSeekEntity(false),
+      m_bTrackingEntity(false)
+{
+    m_iMoveState = PEDMOVE_RUN;
+    if (m_pEntity)
+    {
+        m_pEntity->RegisterReference(&m_pEntity);
+    }
+}
+
+template <typename T>
+CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity()
+{
+    if (m_pEntity)
+    {
+        m_pEntity->CleanUpOldReference(&m_pEntity);
+    }
+}
+
+template <typename T>
+int CTaskComplexSeekEntity<T>::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_SEEK_ENTITY;
+}
+
+template <typename T>
+CTask *CTaskComplexSeekEntity<T>::Clone() const
+{
+    CTask *p = new CTaskComplexSeekEntity<T>(m_pEntity, m_iMaxSeekTime, m_iPeriod, m_fTargetRadius, m_fSlowDownDistance,
+                                             m_fFollowNodeThresholdHeightChange, m_bPlayTiredAnim);
+    ((CTaskComplexSeekEntity<T> *)p)->m_entitySeekPosCalculator = m_entitySeekPosCalculator;
+    ((CTaskComplexSeekEntity<T> *)p)->m_iMoveState = m_iMoveState;
+    ((CTaskComplexSeekEntity<T> *)p)->SetTrackingEntity(m_bTrackingEntity);
+    ((CTaskComplexSeekEntity<T> *)p)->SetGoToPointDistance(m_fGoToPointDistance);
+    ((CTaskComplexSeekEntity<T> *)p)->SetMaximumMoveState(m_iMoveState);
+    return p;
+}
+
+template <typename T>
+bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_LEISURE)
+    {
+        m_iMaxSeekTime = -1;
+        m_seekTimer.Set(CTimer::GetTimeInMilliseconds(), m_iMaxSeekTime);
+    }
+    bool bAbort = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    if (bAbort)
+    {
+        m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
+    }
+    return bAbort;
+}
+
+// a draft, compiled outside NONMATCHING as it and ControlSubTask are what emit ComputeSeekPos's and
+// CTaskComplexGoToPointAndStandStill::SetTarget's copies: as script9.cpp's copy, cl inlines CreateSubTask at some of
+// the calls (0x20f bytes against 0x1f0), and the original calls it at each and inlines ComputeSeekPos. The rest is the
+// original's: PC creates TASK_FINISHED's (NULL) subtask where Android leaves NULL
+template <typename T>
+CTask *CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    if (m_pEntity == NULL)
+    {
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+    }
+    else
+    {
+        switch (m_pSubTask->GetTaskType())
+        {
+        case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+            if (pPed->m_nPedFlags.bInVehicle)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED, pPed);
+            break;
+        case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        {
+            CVector vSeekPos = ComputeSeekPos(pPed);
+            CVector vDiff;
+            vDiff.FromSubtract(pPed->GetPosition(), vSeekPos);
+            vDiff.z = 0.0f;
+            const float fDistSqr = vDiff.MagnitudeSqr();
+            if (fDistSqr > m_fTargetRadius * m_fTargetRadius)
+            {
+                if (m_fGoToPointDistance != 0.0f)
+                {
+                    if (fDistSqr > m_fGoToPointDistance * m_fGoToPointDistance)
+                        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+                    else
+                        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+                }
+                else
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+            }
+            else
+            {
+                m_bAchievedSeekEntity = true;
+                pNextSubTask = CreateSubTask(!m_bFaceEntityWhenDone ? CTaskTypes::TASK_FINISHED
+                                                                    : CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY,
+                                             pPed);
+            }
+            break;
+        }
+        case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+        case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_TIRED:
+        {
+            CTaskSimpleStandStill standStill(-1, false, false, 8.0f);
+            standStill.ProcessPed(pPed);
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        }
+        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            if (pPed->m_pAttachToEntity)
+            {
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+            }
+            else
+            {
+                pNextSubTask = CreateFirstSubTask(pPed);
+            }
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+            pNextSubTask = CreateFirstSubTask(pPed);
+            break;
+        }
+    }
+    return pNextSubTask;
+}
+
+template <typename T>
+CTask *CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed *pPed)
+{
+    CTask *pFirstSubTask;
+    m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), m_iPeriod);
+    if (m_iMaxSeekTime != -1)
+        m_seekTimer.Set(CTimer::GetTimeInMilliseconds(), m_iMaxSeekTime);
+    if (m_pEntity == NULL)
+    {
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_TIRED, pPed);
+    }
+    else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+    {
+        pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+    }
+    else
+    {
+        CVector vSeekPos = ComputeSeekPos(pPed);
+        CVector vecDiff;
+        vecDiff.FromSubtract(pPed->GetPosition(), vSeekPos);
+        vecDiff.z = 0.0f;
+        const float f2 = vecDiff.MagnitudeSqr();
+        if (f2 < m_fTargetRadius * m_fTargetRadius)
+        {
+            m_bAchievedSeekEntity = true;
+            pPed->SetMoveState(PEDMOVE_STILL);
+            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEQUENCE, pPed);
+        }
+        else if (m_fGoToPointDistance != 0.0f)
+        {
+            if (f2 > m_fGoToPointDistance * m_fGoToPointDistance)
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+            else
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+        }
+        else
+            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+    }
+    return pFirstSubTask;
+}
+
+// it inlines CTaskSimpleCarDriveTimed's constructor and ComputeSeekPos as the original does
+template <typename T>
+CTask *CTaskComplexSeekEntity<T>::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        pSubTask =
+            new CTaskComplexFollowNodeRoute(m_iMoveState, ComputeSeekPos(pPed), m_fTargetRadius, m_fSlowDownDistance,
+                                            m_fFollowNodeThresholdHeightChange, false, -1, true);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pSubTask = new CTaskComplexGoToPointAndStandStill(m_iMoveState, ComputeSeekPos(pPed), m_fTargetRadius,
+                                                          m_fSlowDownDistance, false, false);
+        ((CTaskComplexGoToPointAndStandStill *)pSubTask)->SetTrackingEntity(m_bTrackingEntity);
+        break;
+    case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+        pSubTask =
+            new CTaskComplexTurnToFaceEntityOrCoord(m_pEntity, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                    CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+        pSubTask = new CTaskComplexSequence();
+        if (m_bFaceEntityWhenDone)
+        {
+            ((CTaskComplexSequence *)pSubTask)
+                ->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(m_pEntity,
+                                                                  CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+        }
+        ((CTaskComplexSequence *)pSubTask)->AddTask(new CTaskSimpleStandStill(100, false, false, 8.0f));
+        break;
+    case CTaskTypes::TASK_SIMPLE_TIRED:
+        pSubTask = new CTaskSimpleTired(1000);
+        break;
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        pSubTask = new CTaskSimpleCarDriveTimed(pPed->m_pMyVehicle, 2000);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
+// a draft, compiled outside NONMATCHING (see CreateNextSubTask). As script9.cpp's copy (0x654 bytes against 0x660):
+// the original inlines CreateSubTask at four of the five calls and calls it for TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL,
+// though its EH states (5, 0x1d, 0x2a: 1, 11, 21, 31 and 41 for the five copies) and its frame (0xa0, 12 bytes more:
+// that copy's ComputeSeekPos result) are those of all five inlined; cl inlines that one too (early=6). It also inlines
+// the first boat FromSubtract and m_seekTimer's IsOutOfTime, and calls the scan's FromSubtract and m_scanTimer's
+// IsOutOfTime, where cl does the opposite of each (early 15 against 12)
+template <typename T>
+CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (m_pEntity && m_pEntity->GetIsTypePed())
+    {
+        CVehicle *pBoatStandingOn = NULL;
+        CPed *pTargetPed = (CPed *)m_pEntity;
+        if (CPedGroups::AreInSameGroup(pPed, pTargetPed))
+        {
+            if (!pTargetPed->m_nPhysicalFlags.bIsInWater)
+            {
+                if (pTargetPed->m_pGroundPhysical && pTargetPed->m_pGroundPhysical->GetIsTypeVehicle() &&
+                    (pPed->m_pGroundPhysical == pTargetPed->m_pGroundPhysical ||
+                     pPed->m_pEntityStandingOn == pTargetPed->m_pGroundPhysical))
+                {
+                    CVehicle *pVehicleStandingOn = (CVehicle *)pTargetPed->m_pGroundPhysical;
+
+                    if (pVehicleStandingOn->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                    {
+                        pBoatStandingOn = pVehicleStandingOn;
+                    }
+                }
+                else if (pTargetPed->m_pEntityStandingOn && pTargetPed->m_pEntityStandingOn->GetIsTypeVehicle() &&
+                         (pPed->m_pGroundPhysical == pTargetPed->m_pEntityStandingOn ||
+                          pPed->m_pEntityStandingOn == pTargetPed->m_pEntityStandingOn))
+                {
+                    CVehicle *pVehicleStandingOn = (CVehicle *)pTargetPed->m_pEntityStandingOn;
+
+                    if (pVehicleStandingOn->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                    {
+                        pBoatStandingOn = pVehicleStandingOn;
+                    }
+                }
+            }
+            if (pPed->m_pAttachToEntity && pBoatStandingOn == NULL)
+            {
+                pPed->DettachPedFromEntity();
+            }
+            else if (pBoatStandingOn && pPed->m_pAttachToEntity == NULL &&
+                     m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL &&
+                     m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                CVector v1;
+                v1.FromSubtract(pBoatStandingOn->GetPosition(), pPed->GetPosition());
+                CVector v1Norm = v1;
+                v1Norm.Normalise();
+                v1 -= v1Norm * 0.25f;
+                v1.FromSubtract(pBoatStandingOn->GetPosition(), v1);
+                CVector v2 = v1;
+                if (CPedPlacement::FindZCoorForPed(&v2))
+                {
+                    v1 = v2;
+                }
+                v1.FromSubtract(v1, pBoatStandingOn->GetPosition());
+                CMatrix matInverse;
+                Invert(*pBoatStandingOn->m_pMat, matInverse);
+                CVector vPos;
+                vPos.FromMultiply3X3(matInverse, v1);
+                float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(v1Norm.x, v1Norm.y, 0.0f, 0.0f);
+                fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+                pPed->AttachPedToEntity(pBoatStandingOn, vPos, fDesiredHeading, 0.2f,
+                                        pPed->GetWeapon()->GetWeaponType());
+                return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+            }
+        }
+    }
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE ||
+        m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
+    {
+        if (m_pEntity == NULL)
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                pReturnTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
+        else if (m_seekTimer.IsSet() && m_seekTimer.IsOutOfTime())
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                if (m_bPlayTiredAnim)
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_TIRED, pPed);
+                else
+                    pReturnTask = NULL;
+            }
+        }
+        else if (m_scanTimer.IsOutOfTime())
+        {
+            m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), m_iPeriod);
+            CVector vSeekPos = ComputeSeekPos(pPed);
+            CVector vecDiff;
+            vecDiff.FromSubtract(pPed->GetPosition(), vSeekPos);
+            vecDiff.z = 0.0f;
+            const float f2 = vecDiff.MagnitudeSqr();
+            if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
+            {
+                if (m_fGoToPointDistance != 0.0f && f2 < (m_fGoToPointDistance - 1.0f) * (m_fGoToPointDistance - 1.0f))
+                {
+                    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                        return CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+                }
+                else
+                {
+                    CTaskComplexFollowNodeRoute *p = (CTaskComplexFollowNodeRoute *)m_pSubTask;
+                    p->SetTarget(pPed, vSeekPos, m_fTargetRadius, m_fSlowDownDistance,
+                                 m_fFollowNodeThresholdHeightChange, false);
+                }
+            }
+            else if (!((CTaskComplexGoToPointAndStandStill *)m_pSubTask)->WasTaskSuccessful())
+            {
+                if (m_fGoToPointDistance != 0.0f && f2 > (m_fGoToPointDistance + 1.0f) * (m_fGoToPointDistance + 1.0f))
+                {
+                    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+                }
+                else
+                {
+                    CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
+                    p->SetTarget(vSeekPos, m_fTargetRadius, m_fSlowDownDistance);
+                }
+            }
+            pReturnTask = m_pSubTask;
+        }
+    }
+
+    if (m_pEntity && m_pEntity->GetIsTypePed() && ((CPed *)m_pEntity)->IsPlayer() &&
+        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+            pPed) &&
+        (pPed->GetMoveState() == PEDMOVE_JOG || pPed->GetMoveState() == PEDMOVE_RUN ||
+         pPed->GetMoveState() == PEDMOVE_SPRINT) &&
+        ((CTimer::m_FrameCounter + pPed->RandomSeed) & 0x3FFF) == 0)
+    {
+        pPed->Say(CONTEXT_GLOBAL_FOLLOW_CONSTANT, 0, 1.0f, false, false, false);
+    }
+    return pReturnTask;
+}
+
+template <typename T>
+CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
+{
+    CVector vSeekPos;
+    m_entitySeekPosCalculator.ComputeEntitySeekPos(*pPed, *m_pEntity, vSeekPos);
+    return vSeekPos;
+}
+
+// a draft, compiled outside NONMATCHING as its new is what emits CTaskComplexSeekEntity<Standard>'s copies (as
+// setpieces.cpp does with CSetPiece::Update). Android's, with PC's changes: the GivePedScriptedTask calls pass
+// CurrCommand; 1906 passes the seek task's own slow-down and height-change distances; 1917 stores the pitch through
+// memory; 1920 clears its target first; 1932 and 1968 take the script variable's address before strncpy; 1949 doesn't
+// clear the wanted level; 1963 and 1964 pick the cab and trailer with if/else and 1964 breaks the tow link (a virtual
+// on PC) from two branches; 1969 tests its three conditions in one if with the CRT's abs; 1972 goes through a
+// CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
+// are set in ifs. 0x1980 bytes against 0x1920, from what cl does with the tails: it duplicates the GivePedScriptedTask
+// joins of 1906, 1935 and 1957 where the original keeps them joined, and cross-jumps 1903 into 1985, 1952 into 1980
+// and 1958's two StoreParameters, where the original cross-jumps 1957 into 1906, 1967 into 1923, 1985 into 1903,
+// 1931 into 1944 and 1988 into 1990's CMatrix destructor; from 1923 on the scratch registers rotate. Which
+// joins it duplicates moves with unrelated cases (removing 1917 or 1952 keeps 1906 joined), as if over a budget for
+// the whole function. 1969 also differs: the original works out the beat window's index once (lea edi, [eax + 0xa] or
+// [eax + 9]) and shares one body for both signs, which only a goto between the two cases reproduced
+Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
+{
+    Bool8 LatestCmpFlagResult;
+    Int16 ZoneIndex;
+    Char ZoneLabel[10];
+    CPed *pPed;
+    CVehicle *pVehicle, *pTrailer;
+    CObject *pObj;
+    CEntity *pTargetEntity;
+    CEntity *pTagEntity;
+    CPhysical *pPhysical;
+    CBaseModelInfo *pModelInfo;
+    CVehicleModelInfo *pVehicleModelInfo;
+    CPlayerInfo *pPlayer;
+    CTask *pTask;
+    float NewX, NewY, NewZ;
+    float tempfloat;
+    Int32 ActualIndex;
+    CVector TempCoors;
+    Int32 IPLSlotIndex;
+    Char IPLName[18];
+    float temp_float, fMinHeightAboveTerrain;
+    CTrain *pTrainEngine, *pTrainCarriage;
+    Int32 *pGlobalVar;
+    UInt32 ItemID;
+    float fRopeHeight;
+    Int32 SearchLightIndex;
+    tBeatInfo *pBeatInfo;
+    Int32 TimeTillNextBeat, TimeSinceLastBeat;
+    float MinX, MinY, MinZ;
+    float MaxX, MaxY, MaxZ;
+    CQuaternion temp_quat(0.0f, 0.0f, 0.0f, 0.0f);
+    RwMatrix *pRwMatrix;
+    RwMatrix temp_matrix;
+
+    bool bFoundBeatInfo = false;
+
+    switch (CurrCommand)
+    {
+    case 1900:  // COMMAND_SET_ZONE_GANG_STRENGTH
+        ReadTextLabelFromScript(ZoneLabel, 8);
+        CollectParameters(2);
+        ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
+        if (ZoneIndex < 0)
+            return 0;
+        CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
+            .aGangStrengths[ScriptParams[0]] = ScriptParams[1];
+        return 0;
+    case 1901:  // COMMAND_GET_ZONE_GANG_STRENGTH
+        ReadTextLabelFromScript(ZoneLabel, 8);
+        CollectParameters(1);
+        ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
+        ScriptParams[0] = CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
+                              .aGangStrengths[ScriptParams[0]];
+        StoreParameters(1);
+        return 0;
+    case 1903:  // COMMAND_IS_MESSAGE_BEING_DISPLAYED
+        LatestCmpFlagResult = FALSE;
+        if (CMessages::BriefMessages[0].pMessage)
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 1904:  // COMMAND_SET_CHAR_IS_TARGET_PRIORITY
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (ScriptParams[1])
+            pPed->m_nPedFlags.bThisPedIsATargetPriority = true;
+        else
+            pPed->m_nPedFlags.bThisPedIsATargetPriority = false;
+        return 0;
+    case 1905:  // COMMAND_CUSTOM_PLATE_DESIGN_FOR_NEXT_CAR
+        CollectParameters(2);
+        pModelInfo = CModelInfo::GetModelInfo(ScriptParams[0]);
+        if (pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+        {
+            pVehicleModelInfo = (CVehicleModelInfo *)pModelInfo;
+            if (pVehicleModelInfo->CustomCarPlatingAvailable())
+                pVehicleModelInfo->SetCustomCarPlateDesign(ScriptParams[1]);
+        }
+        return 0;
+    case 1906:  // COMMAND_TASK_GOTO_CAR
+    {
+        CollectParameters(4);
+        const int iPedID = ScriptParams[0];
+
+        int iMaxSeekTime = ScriptParams[2];
+        const float fSeekRadius = *(float *)&ScriptParams[3];
+
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
+
+        if (iMaxSeekTime < 0)
+            iMaxSeekTime = 50000;
+        // PC passes the task's own slow-down and height-change distances where Android has 2.0f
+        pTask = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(
+            pVehicle, iMaxSeekTime, 1000, fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+            TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        return 0;
+    }
+    case 1910:  // COMMAND_REQUEST_IPL
+        ReadTextLabelFromScript(IPLName, 18);
+        IPLSlotIndex = CIplStore::FindIplSlot(IPLName);
+        CIplStore::RequestIplAndIgnore(IPLSlotIndex);
+        return 0;
+    case 1911:  // COMMAND_REMOVE_IPL
+        ReadTextLabelFromScript(IPLName, 18);
+        IPLSlotIndex = CIplStore::FindIplSlot(IPLName);
+        CIplStore::RemoveIplAndIgnore(IPLSlotIndex);
+        return 0;
+    case 1912:  // COMMAND_REMOVE_IPL_DISCREETLY
+        ReadTextLabelFromScript(IPLName, 18);
+        IPLSlotIndex = CIplStore::FindIplSlot(IPLName);
+        CIplStore::RemoveIplWhenFarAway(IPLSlotIndex);
+        return 0;
+    case 1914:  // COMMAND_SET_CHAR_RELATIONSHIP
+    {
+        CollectParameters(3);
+        const int iPedID = ScriptParams[0];
+        const int iRelationshipType = ScriptParams[1];
+        const int iAcquaintancePedType = ScriptParams[2];
+        CPed *pPed = CPools::GetPedPool().GetAt(iPedID);
+        pPed->m_acquaintances.SetAsAcquaintance(iRelationshipType, CPedType::GetPedFlag(iAcquaintancePedType));
+        return 0;
+    }
+    case 1915:  // COMMAND_CLEAR_CHAR_RELATIONSHIP
+    {
+        CollectParameters(3);
+        const int iPedID = ScriptParams[0];
+        const int iRelationshipType = ScriptParams[1];
+        const int iAcquaintancePedType = ScriptParams[2];
+        CPed *pPed = CPools::GetPedPool().GetAt(iPedID);
+        pPed->m_acquaintances.ClearAsAcquaintance(iRelationshipType, CPedType::GetPedFlag(iAcquaintancePedType));
+        return 0;
+    }
+    case 1916:  // COMMAND_CLEAR_ALL_CHAR_RELATIONSHIPS
+    {
+        CollectParameters(2);
+        const int iRelationshipType = ScriptParams[1];
+        CPools::GetPedPool().GetAt(ScriptParams[0])->m_acquaintances.ClearAcquaintances(iRelationshipType);
+        return 0;
+    }
+    case 1917:  // COMMAND_GET_CAR_PITCH
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        temp_float = ((CAutomobile *)pVehicle)->GetCarPitch() * RADTODEG;
+        if (temp_float < 0.0f)
+            temp_float += 360.0f;
+        if (temp_float > 360.0f)
+            temp_float -= 360.0f;
+        ScriptParams[0] = *(Int32 *)&temp_float;
+        StoreParameters(1);
+        return 0;
+    case 1918:  // COMMAND_GET_AREA_VISIBLE
+        ScriptParams[0] = CGame::currArea;
+        StoreParameters(1);
+        return 0;
+    case 1920:  // COMMAND_HELI_KEEP_ENTITY_IN_VIEW
+        CollectParameters(5);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pTargetEntity = NULL;
+        if (ScriptParams[1] >= 0)
+            pTargetEntity = CPools::GetPedPool().GetAt(ScriptParams[1]);
+        if (ScriptParams[2] >= 0)
+            pTargetEntity = CPools::GetVehiclePool().GetAt(ScriptParams[2]);
+        temp_float = *(float *)&ScriptParams[3];
+        fMinHeightAboveTerrain = *(float *)&ScriptParams[4];
+        pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_KEEP_ENTITY_IN_VIEW);
+        if (pVehicle->AutoPilot.pTargetEntity)
+            pVehicle->AutoPilot.pTargetEntity->CleanUpOldReference(&pVehicle->AutoPilot.pTargetEntity);
+        pVehicle->AutoPilot.pTargetEntity = pTargetEntity;
+        pTargetEntity->RegisterReference(&pVehicle->AutoPilot.pTargetEntity);
+        ((CHeli *)pVehicle)->m_MinHeightAboveTerrain = fMinHeightAboveTerrain;
+        pVehicle->AutoPilot.CruiseSpeed = 100;
+        pVehicle->AutoPilot.HooverDistFromTarget = temp_float;
+        return 0;
+    case 1921:  // COMMAND_GET_WEAPONTYPE_MODEL
+        CollectParameters(1);
+        ScriptParams[0] = CWeaponInfo::GetWeaponInfo((eWeaponType)ScriptParams[0], 1)->GetModelId();
+        StoreParameters(1);
+        return 0;
+    case 1922:  // COMMAND_GET_WEAPONTYPE_SLOT
+        CollectParameters(1);
+        ScriptParams[0] = CWeaponInfo::GetWeaponInfo((eWeaponType)ScriptParams[0], 1)->m_nWeaponSlot;
+        StoreParameters(1);
+        return 0;
+    case 1923:  // COMMAND_GET_SHOPPING_EXTRA_INFO
+        CollectParameters(2);
+        ScriptParams[0] = CShopping::GetExtraInfo(ScriptParams[0], ScriptParams[1]);
+        StoreParameters(1);
+        return 0;
+    case 1924:  // COMMAND_GIVE_PLAYER_CLOTHES
+        CollectParameters(4);
+        CWorld::Players[ScriptParams[0]].PlayerPedData.m_pClothes->SetTextureAndModel(ScriptParams[1], ScriptParams[2],
+                                                                                      ScriptParams[3]);
+        return 0;
+    case 1926:  // COMMAND_GET_NUMBER_OF_FIRES_IN_AREA
+        CollectParameters(6);
+        MinX = *(float *)&ScriptParams[0];
+        MinY = *(float *)&ScriptParams[1];
+        MinZ = *(float *)&ScriptParams[2];
+
+        MaxX = *(float *)&ScriptParams[3];
+        MaxY = *(float *)&ScriptParams[4];
+        MaxZ = *(float *)&ScriptParams[5];
+
+        if (MinX > MaxX)
+        {
+            tempfloat = MinX;
+            MinX = MaxX;
+            MaxX = tempfloat;
+        }
+
+        if (MinY > MaxY)
+        {
+            tempfloat = MinY;
+            MinY = MaxY;
+            MaxY = tempfloat;
+        }
+
+        if (MinZ > MaxZ)
+        {
+            tempfloat = MinZ;
+            MinZ = MaxZ;
+            MaxZ = tempfloat;
+        }
+
+        ScriptParams[0] = gFireManager.GetNumFiresInArea(MinX, MinY, MinZ, MaxX, MaxY, MaxZ);
+        StoreParameters(1);
+        return 0;
+    case 1928:  // COMMAND_ATTACH_WINCH_TO_HELI
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->InitWinch(ScriptParams[1]);
+        return 0;
+    case 1929:  // COMMAND_RELEASE_ENTITY_FROM_WINCH
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->ReleasePickedUpEntityWithWinch();
+        return 0;
+    case 1930:  // COMMAND_GET_TRAIN_CARRIAGE
+        CollectParameters(2);
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pTrainCarriage = CTrain::FindCarriage(pTrainEngine, ScriptParams[1]);
+        if (pTrainCarriage)
+            ScriptParams[0] = CPools::GetVehiclePool().GetIndex(pTrainCarriage);
+        else
+            ScriptParams[0] = -1;
+        StoreParameters(1);
+        return 0;
+    case 1931:  // COMMAND_GRAB_ENTITY_ON_WINCH
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        ScriptParams[0] = -1;
+        ScriptParams[1] = -1;
+        ScriptParams[2] = -1;
+        pPhysical = pVehicle->QueryPickedUpEntityWithWinch();
+        if (pPhysical)
+        {
+            switch (pPhysical->GetType())
+            {
+            case ENTITY_TYPE_VEHICLE:
+                ScriptParams[0] = CPools::GetVehiclePool().GetIndex((CVehicle *)pPhysical);
+                break;
+            case ENTITY_TYPE_PED:
+                ScriptParams[1] = CPools::GetPedPool().GetIndex((CPed *)pPhysical);
+                break;
+            case ENTITY_TYPE_OBJECT:
+                ScriptParams[2] = CPools::GetObjectPool().GetIndex((CObject *)pPhysical);
+                break;
+            }
+        }
+        StoreParameters(3);
+        return 0;
+    case 1932:  // COMMAND_GET_NAME_OF_ITEM
+    {
+        CollectParameters(1);
+        const char *pItemName = CShopping::GetNameTag(ScriptParams[0]);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        strncpy((char *)pGlobalVar, pItemName, 8);
+        return 0;
+    }
+    case 1935:  // COMMAND_TASK_CLIMB
+    {
+        CollectParameters(2);
+        const int iPedID = ScriptParams[0];
+        const bool bUsePlayerLaunchForce = ScriptParams[1] != 0;
+        pTask = new CTaskComplexClimb();
+        ((CTaskComplexClimb *)pTask)->SetUsePlayerLaunchForce(bUsePlayerLaunchForce);
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        return 0;
+    }
+    case 1936:  // COMMAND_BUY_ITEM
+        CollectParameters(1);
+        CShopping::Buy(ScriptParams[0], 0);
+        return 0;
+    case 1938:  // COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        pPed->GetPedIntelligence()->FlushImmediately(true);
+        return 0;
+    case 1939:  // COMMAND_STORE_CLOTHES_STATE
+        CShopping::StoreClothesState();
+        return 0;
+    case 1940:  // COMMAND_RESTORE_CLOTHES_STATE
+        CShopping::RestoreClothesState();
+        return 0;
+    case 1942:  // COMMAND_GET_ROPE_HEIGHT_FOR_OBJECT
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        fRopeHeight = pObj->GetRopeHeight();
+        *(float *)&ScriptParams[0] = fRopeHeight;
+        StoreParameters(1);
+        return 0;
+    case 1943:  // COMMAND_SET_ROPE_HEIGHT_FOR_OBJECT
+        CollectParameters(2);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        pObj->SetRopeHeight(*(float *)&ScriptParams[1]);
+        return 0;
+    case 1944:  // COMMAND_GRAB_ENTITY_ON_ROPE_FOR_OBJECT
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        ScriptParams[0] = -1;
+        ScriptParams[1] = -1;
+        ScriptParams[2] = -1;
+        pPhysical = pObj->GetObjectCarriedWithRope();
+        if (pPhysical)
+        {
+            switch (pPhysical->GetType())
+            {
+            case ENTITY_TYPE_VEHICLE:
+                ScriptParams[0] = CPools::GetVehiclePool().GetIndex((CVehicle *)pPhysical);
+                break;
+            case ENTITY_TYPE_PED:
+                ScriptParams[1] = CPools::GetPedPool().GetIndex((CPed *)pPhysical);
+                break;
+            case ENTITY_TYPE_OBJECT:
+                ScriptParams[2] = CPools::GetObjectPool().GetIndex((CObject *)pPhysical);
+                break;
+            }
+        }
+        StoreParameters(3);
+        return 0;
+    case 1945:  // COMMAND_RELEASE_ENTITY_FROM_ROPE_FOR_OBJECT
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        pObj->ReleaseObjectCarriedWithRope();
+        return 0;
+    case 1949:  // COMMAND_PLAYER_ENTERED_DOCK_CRANE
+        // PC doesn't clear the wanted level on a mission here, as Android does
+        CRopes::GetPlayerToControlDockCrane();
+        CWaterLevel::ScriptWaterFogToggle(false);
+        return 0;
+    case 1950:  // COMMAND_PLAYER_ENTERED_BUILDINGSITE_CRANE
+        CRopes::GetPlayerToControlBuildingSiteCrane();
+        CWaterLevel::ScriptWaterFogToggle(false);
+        return 0;
+    case 1951:  // COMMAND_PLAYER_LEFT_CRANE
+        CRopes::GetPlayerToNotControlAnyCranes();
+        CWaterLevel::ScriptWaterFogToggle(true);
+        return 0;
+    case 1952:  // COMMAND_PERFORM_SEQUENCE_TASK_FROM_PROGRESS
+    {
+        CollectParameters(4);
+        const int iPedID = ScriptParams[0];
+        const int iTaskID = CTheScripts::GetActualScriptThingIndex(ScriptParams[1], SCRIPT_THING_SEQUENCE_TASK);
+        const int iProgress1 = ScriptParams[2];
+        const int iProgress2 = ScriptParams[3];
+        if (iTaskID >= 0 && iTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
+        {
+            CTaskComplexUseSequence *pTask = new CTaskComplexUseSequence(iTaskID);
+            pTask->SetProgress(iProgress1, iProgress2);
+            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        }
+        return 0;
+    }
+    case 1953:  // COMMAND_SET_NEXT_DESIRED_MOVE_STATE
+    {
+        CollectParameters(1);
+        const int iNextDesiredEnterCarMoveState = ScriptParams[0];
+        CPedIntelligence::ms_iDesiredMoveState = iNextDesiredEnterCarMoveState;
+        return 0;
+    }
+    case 1955:  // COMMAND_TASK_GOTO_CHAR_AIMING
+    {
+        CollectParameters(4);
+        const int iPedID = ScriptParams[0];
+        const int iOtherPedID = ScriptParams[1];
+        const float fSeekRadius = *(float *)&ScriptParams[2];
+        const float fAimRadius = *(float *)&ScriptParams[3];
+
+        CPed *pSecondPed = CPools::GetPedPool().GetAt(iOtherPedID);
+        pTask = new CTaskComplexSeekEntityAiming(pSecondPed, fSeekRadius, fAimRadius);
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        return 0;
+    }
+    case 1956:  // COMMAND_GET_SEQUENCE_PROGRESS_RECURSIVE
+    {
+        CollectParameters(1);
+        const int iPedID = ScriptParams[0];
+
+        pPed = CPools::GetPedPool().GetAt(iPedID);
+
+        int iProgress1 = -1;
+        int iProgress2 = -1;
+        const int iStage = CPedScriptedTaskRecord::GetStatus(pPed, 1560 /* COMMAND_PERFORM_SEQUENCE_TASK */);
+        // as in COMMAND_GET_SEQUENCE_PROGRESS (script9), with its original bug: a ped with no record (-1) passes too
+        if (iStage != CPedScriptedTaskRecordData::EVENT_STAGE)
+        {
+            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+
+            CTaskComplexUseSequence *pTaskSequence = (CTaskComplexUseSequence *)pTask;
+            iProgress1 = pTaskSequence->GetProgress1();
+
+            const CTask *pSubTask = pTaskSequence->GetSubTask();
+            if (pSubTask && pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
+            {
+                iProgress2 = ((const CTaskComplexUseSequence *)pSubTask)->GetProgress1();
+            }
+        }
+        ScriptParams[0] = iProgress1;
+        ScriptParams[1] = iProgress2;
+        StoreParameters(2);
+        return 0;
+    }
+    case 1957:  // COMMAND_TASK_KILL_CHAR_ON_FOOT_TIMED
+    {
+        CollectParameters(3);
+        const int iPedID = ScriptParams[0];
+        const int iOtherPedID = ScriptParams[1];
+        const int iTime = ScriptParams[2];
+        CPed *pSecondPed = CPools::GetPedPool().GetAt(iOtherPedID);
+        pTask = new CTaskComplexKillPedOnFoot(pSecondPed, iTime, 0, 0, 0, 1);
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        return 0;
+    }
+    case 1958:  // COMMAND_GET_NEAREST_TAG_POSITION
+        CollectParameters(3);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+
+        pTagEntity = CTagManager::GetNearestTag(CVector(NewX, NewY, NewZ));
+
+        if (pTagEntity)
+        {
+            TempCoors = pTagEntity->GetPosition();
+            ScriptParams[0] = *(Int32 *)&TempCoors.x;
+            ScriptParams[1] = *(Int32 *)&TempCoors.y;
+            ScriptParams[2] = *(Int32 *)&TempCoors.z;
+            StoreParameters(3);
+        }
+        else
+        {
+            tempfloat = -4000.0f;
+            ScriptParams[0] = *(Int32 *)&tempfloat;
+            ScriptParams[1] = *(Int32 *)&tempfloat;
+            ScriptParams[2] = *(Int32 *)&tempfloat;
+            StoreParameters(3);
+        }
+        return 0;
+    case 1959:  // COMMAND_TASK_JETPACK
+    {
+        CollectParameters(1);
+        const int iPedID = ScriptParams[0];
+        pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        return 0;
+    }
+    case 1960:  // COMMAND_SET_AREA51_SAM_SITE
+        CollectParameters(1);
+        CObject::bArea51SamSiteDisabled = (ScriptParams[0] == 0);
+        return 0;
+    case 1961:  // COMMAND_IS_CHAR_IN_ANY_SEARCHLIGHT
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        ScriptParams[0] = -1;
+        if (CTheScripts::IsEntityWithinAnySearchLight(pPed, &SearchLightIndex))
+        {
+            ScriptParams[0] = SearchLightIndex;
+            LatestCmpFlagResult = TRUE;
+        }
+        StoreParameters(1);
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 1963:  // COMMAND_IS_TRAILER_ATTACHED_TO_CAB
+        CollectParameters(2);
+        if (ScriptParams[0] == -1)
+            pTrailer = NULL;
+        else
+            pTrailer = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (ScriptParams[1] == -1)
+            pVehicle = NULL;
+        else
+            pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
+        LatestCmpFlagResult = FALSE;
+        if (pTrailer)
+        {
+            if (pVehicle)
+            {
+                if (pTrailer->m_pTowingVehicle == pVehicle)
+                    LatestCmpFlagResult = TRUE;
+            }
+            else
+            {
+                if (pTrailer->m_pTowingVehicle != NULL)
+                    LatestCmpFlagResult = TRUE;
+            }
+        }
+        else
+        {
+            if (pVehicle->GetVehicleTowedByThisOne() != NULL)
+                LatestCmpFlagResult = TRUE;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 1964:  // COMMAND_DETACH_TRAILER_FROM_CAB
+        CollectParameters(2);
+        if (ScriptParams[0] == -1)
+            pTrailer = NULL;
+        else
+            pTrailer = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (ScriptParams[1] == -1)
+            pVehicle = NULL;
+        else
+            pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
+        if (pTrailer)
+        {
+            // PC calls it from two branches, on whether a cab was given
+            if (pVehicle)
+                pTrailer->BreakTowLink();
+            else
+                pTrailer->BreakTowLink();
+        }
+        else
+        {
+            pTrailer = pVehicle->GetVehicleTowedByThisOne();
+            if (pTrailer)
+                pTrailer->BreakTowLink();
+        }
+        return 0;
+    case 1967:  // COMMAND_GET_PLAYER_GROUP
+        CollectParameters(1);
+        ScriptParams[0] = CTheScripts::GetUniqueScriptThingIndex(
+            CWorld::Players[ScriptParams[0]].pPed->GetPlayerData()->m_PlayerGroup, SCRIPT_THING_PED_GROUP);
+        StoreParameters(1);
+        return 0;
+    case 1968:  // COMMAND_GET_LOADED_SHOP
+    {
+        const char *pShopName = CShopping::GetShopLoaded();
+        char UpperCaseShopName[8];
+        strncpy(UpperCaseShopName, pShopName, 8);
+        MakeUpperCase(UpperCaseShopName);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        strncpy((char *)pGlobalVar, UpperCaseShopName, 8);
+        return 0;
+    }
+    case 1969:  // COMMAND_GET_BEAT_PROXIMITY
+        CollectParameters(1);
+        ActualIndex = ScriptParams[0];
+
+        if (ActualIndex < 0)
+        {
+            pBeatInfo = AudioEngine.GetBeatInfo();
+
+            if (pBeatInfo->bBeatInfoPresent)
+            {
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 10].Time;
+                ScriptParams[0] = TimeTillNextBeat;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 10].Type;
+                ScriptParams[2] = pBeatInfo->BeatNumber;
+                bFoundBeatInfo = true;
+            }
+        }
+        else if (ActualIndex != 0)
+        {
+            pBeatInfo = AudioEngine.GetBeatInfo();
+
+            if (pBeatInfo->bBeatInfoPresent)
+            {
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 9].Time;
+                ScriptParams[0] = TimeTillNextBeat;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 9].Type;
+                ScriptParams[2] = pBeatInfo->BeatNumber;
+                bFoundBeatInfo = true;
+            }
+        }
+        else
+        {
+            pBeatInfo = AudioEngine.GetBeatInfo();
+
+            if (pBeatInfo->bBeatInfoPresent)
+            {
+                TimeTillNextBeat = pBeatInfo->BeatWindow[10].Time;
+                TimeSinceLastBeat = pBeatInfo->BeatWindow[9].Time;
+
+                // PC tests the three conditions in one if, with the CRT's abs
+                if (TimeTillNextBeat != 0 && pBeatInfo->BeatNumber != 0 &&
+                    abs(TimeSinceLastBeat) < abs(TimeTillNextBeat))
+                {
+                    ScriptParams[0] = TimeSinceLastBeat;
+                    ScriptParams[1] = pBeatInfo->BeatWindow[9].Type;
+                    ScriptParams[2] = pBeatInfo->BeatNumber - 1;
+                }
+                else
+                {
+                    ScriptParams[0] = TimeTillNextBeat;
+                    ScriptParams[1] = pBeatInfo->BeatWindow[10].Type;
+                    ScriptParams[2] = pBeatInfo->BeatNumber;
+                }
+                bFoundBeatInfo = true;
+            }
+        }
+
+        if (!bFoundBeatInfo)
+        {
+            ScriptParams[0] = -1;
+            ScriptParams[1] = -1;
+            ScriptParams[2] = -1;
+        }
+        StoreParameters(3);
+        return 0;
+    case 1971:  // COMMAND_SET_GROUP_DEFAULT_TASK_ALLOCATOR
+    {
+        CollectParameters(2);
+        const int iGroupID = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_PED_GROUP);
+        if (iGroupID >= 0 && iGroupID < CPedGroups::MAX_NUM_GROUPS)
+            CPedGroups::ms_groups[iGroupID].GetGroupIntelligence()->SetDefaultTaskAllocatorType(ScriptParams[1]);
+        return 0;
+    }
+    case 1972:  // COMMAND_SET_PLAYER_GROUP_RECRUITMENT
+        CollectParameters(2);
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+        if (ScriptParams[1])
+            pPlayer->pPed->GetPlayerData()->m_GroupStuffDisabled = false;
+        else
+            pPlayer->pPed->GetPlayerData()->m_GroupStuffDisabled = true;
+        return 0;
+    case 1979:  // COMMAND_ACTIVATE_HELI_SPEED_CHEAT
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->AutoPilot.SpeedCheat = ScriptParams[1];
+        return 0;
+    case 1980:  // COMMAND_TASK_SET_CHAR_DECISION_MAKER
+    {
+        CollectParameters(2);
+        const int iPedID = ScriptParams[0];
+        int iDecisionMakerIndex = -1;
+        if (ScriptParams[1] != -1)
+            iDecisionMakerIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[1], SCRIPT_THING_DECISION_MAKER);
+
+        if (iPedID != -1)
+        {
+            pPed = CPools::GetPedPool().GetAt(iPedID);
+            pPed->GetPedIntelligence()->SetPedDecisionMakerType(iDecisionMakerIndex);
+        }
+        else
+        {
+            pTask = new CTaskSimpleSetCharDecisionMaker(iDecisionMakerIndex);
+            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        }
+        return 0;
+    }
+    case 1981:  // COMMAND_DELETE_MISSION_TRAIN
+        CollectParameters(1);
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pTrainEngine)
+            CTrain::RemoveOneMissionTrain(pTrainEngine);
+        return 0;
+    case 1982:  // COMMAND_MARK_MISSION_TRAIN_AS_NO_LONGER_NEEDED
+        CollectParameters(1);
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pTrainEngine)
+            CTrain::ReleaseOneMissionTrain(pTrainEngine);
+        return 0;
+    case 1983:  // COMMAND_SET_BLIP_ALWAYS_DISPLAY_ON_ZOOMED_RADAR
+        CollectParameters(2);
+        CRadar::SetBlipAlwaysDisplayInZoom(ScriptParams[0], ScriptParams[1]);
+        return 0;
+    case 1984:  // COMMAND_REQUEST_CAR_RECORDING
+        CollectParameters(1);
+        CVehicleRecording::RequestRecordingFile(ScriptParams[0]);
+        return 0;
+    case 1985:  // COMMAND_HAS_CAR_RECORDING_BEEN_LOADED
+        CollectParameters(1);
+        LatestCmpFlagResult = FALSE;
+        if (CVehicleRecording::HasRecordingFileBeenLoaded(ScriptParams[0]))
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 1987:  // COMMAND_GET_OBJECT_QUATERNION
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        pRwMatrix = pObj->GetRwMatrix();
+        temp_quat.Set(*pRwMatrix);
+        *(float *)&ScriptParams[0] = temp_quat.x;
+        *(float *)&ScriptParams[1] = temp_quat.y;
+        *(float *)&ScriptParams[2] = temp_quat.z;
+        *(float *)&ScriptParams[3] = temp_quat.w;
+        StoreParameters(4);
+        return 0;
+    case 1988:  // COMMAND_SET_OBJECT_QUATERNION
+        CollectParameters(5);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        temp_quat.Set(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                      *(float *)&ScriptParams[4]);
+        temp_quat.Get(&temp_matrix);
+        TempCoors = pObj->GetPosition();
+        pObj->SetMatrix(CMatrix(&temp_matrix, false));
+        pObj->SetPosition(TempCoors);
+        return 0;
+    case 1989:  // COMMAND_GET_VEHICLE_QUATERNION
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pRwMatrix = pVehicle->GetRwMatrix();
+        temp_quat.Set(*pRwMatrix);
+        *(float *)&ScriptParams[0] = temp_quat.x;
+        *(float *)&ScriptParams[1] = temp_quat.y;
+        *(float *)&ScriptParams[2] = temp_quat.z;
+        *(float *)&ScriptParams[3] = temp_quat.w;
+        StoreParameters(4);
+        return 0;
+    case 1990:  // COMMAND_SET_VEHICLE_QUATERNION
+        CollectParameters(5);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        temp_quat.Set(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                      *(float *)&ScriptParams[4]);
+        temp_quat.Get(&temp_matrix);
+        TempCoors = pVehicle->GetPosition();
+        pVehicle->SetMatrix(CMatrix(&temp_matrix, false));
+        pVehicle->SetPosition(TempCoors);
+        return 0;
+    case 1991:  // COMMAND_SET_MISSION_TRAIN_COORDINATES
+        CollectParameters(4);
+        pTrainEngine = (CTrain *)CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        CTrain::SetNewTrainPosition(
+            pTrainEngine, CVector(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3]));
+        return 0;
+    case 1993:  // COMMAND_TASK_COMPLEX_PICKUP_OBJECT
+    {
+        CollectParameters(2);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[1]);
+        pTask = new CTaskComplexGoPickUpEntity(pObj, ANIM_CARRY_BOX);
+        GivePedScriptedTask(ScriptParams[0], pTask, CurrCommand);
+        return 0;
+    }
+    case 1995:  // COMMAND_LISTEN_TO_PLAYER_GROUP_COMMANDS
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (ScriptParams[1])
+            pPed->m_nPedFlags.bDoesntListenToPlayerGroupCommands = false;
+        else
+            pPed->m_nPedFlags.bDoesntListenToPlayerGroupCommands = true;
+        return 0;
+    case 1996:  // COMMAND_SET_PLAYER_ENTER_CAR_BUTTON
+        CollectParameters(2);
+        // PC stores the flag on two branches, where Android stores the compare
+        if (ScriptParams[1])
+            CPad::GetPad(ScriptParams[0])->bDisablePlayerEnterCar = FALSE;
+        else
+            CPad::GetPad(ScriptParams[0])->bDisablePlayerEnterCar = TRUE;
+        return 0;
+    case 1997:  // COMMAND_TASK_CHAR_SLIDE_TO_COORD
+    {
+        CollectParameters(6);
+        const int iPedID = ScriptParams[0];
+        const float x = *(float *)&ScriptParams[1];
+        const float y = *(float *)&ScriptParams[2];
+        const float z = *(float *)&ScriptParams[3];
+        const float heading = *(float *)&ScriptParams[4] * (PI / 180.0f);
+        float speed = *(float *)&ScriptParams[5];
+        if (speed < 0.0f)
+            speed = 0.1f;
+
+        CVector v(x, y, z);
+
+        pTask = new CTaskComplexSequence;
+        ((CTaskComplexSequence *)pTask)
+            ->AddTask(new CTaskComplexGoToPointAndStandStill(
+                PEDMOVE_WALK, v, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
+        ((CTaskComplexSequence *)pTask)->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed));
+
+        GivePedScriptedTask(iPedID, pTask, CurrCommand);
+        return 0;
+    }
+    case 1902:  // COMMAND_SET_NO_POLICE_DURING_LA_RIOTS
+        return 0;
+    case 1907:  // COMMAND_CLEAR_HELP_WITH_THIS_LABEL
+        return 0;
+    case 1908:  // COMMAND_IS_SEARCHLIGHT_BULB_ON
+        return 0;
+    case 1909:  // COMMAND_CREATE_OIL_PUDDLE
+        return 0;
+    case 1913:  // COMMAND_TASK_OPEN_PASSENGER_DOOR
+        return 0;
+    case 1919:  // COMMAND_ADD_INT_TO_VAR_CONSOLE
+        return 0;
+    case 1925:  // COMMAND_GIVE_PLAYER_TATTOO
+        return 0;
+    case 1927:  // COMMAND_SET_CHAR_TYRES_CAN_BE_BURST
+        return 0;
+    case 1933:  // COMMAND_ADD_FLOAT_TO_VAR_CONSOLE
+        return 0;
+    case 1934:  // COMMAND_TASK_DRAG_CHAR_FROM_CAR
+        return 0;
+    case 1937:  // COMMAND_BUY_TATTOO
+        return 0;
+    case 1941:  // COMMAND_DELETE_WINCH_FOR_HELI
+        return 0;
+    case 1946:  // COMMAND_ATTACH_CAR_TO_ROPE_FOR_OBJECT
+        return 0;
+    case 1947:  // COMMAND_ATTACH_CHAR_TO_ROPE_FOR_OBJECT
+        return 0;
+    case 1948:  // COMMAND_ATTACH_OBJECT_TO_ROPE_FOR_OBJECT
+        return 0;
+    case 1954:  // COMMAND_SET_NEXT_EVENT_RESPONSE_SEQUENCE
+        return 0;
+    case 1962:  // COMMAND_GET_SEARCHLIGHT_COORDS
+        return 0;
+    case 1965:  // COMMAND_GET_TRAILER_ATTACHED_TO_CAB
+        return 0;
+    case 1966:  // COMMAND_GET_CAB_ATTACHED_TO_TRAILER
+        return 0;
+    case 1970:  // COMMAND_SET_BEAT_ZONE_SIZE
+        return 0;
+    case 1973:  // COMMAND_DISPLAY_TWO_ONSCREEN_COUNTERS
+        return 0;
+    case 1974:  // COMMAND_DISPLAY_TWO_ONSCREEN_COUNTERS_WITH_STRING
+        return 0;
+    case 1975:  // COMMAND_DISPLAY_NTH_TWO_ONSCREEN_COUNTERS
+        return 0;
+    case 1976:  // COMMAND_DISPLAY_NTH_TWO_ONSCREEN_COUNTERS_WITH_STRING
+        return 0;
+    case 1978:  // COMMAND_HELI_AIM_AHEAD_OF_TARGET_ENTITY
+        return 0;
+    case 1986:  // COMMAND_DISPLAY_PLAYBACK_RECORDED_CAR
+        return 0;
+    case 1992:  // COMMAND_DISPLAY_DEBUG_MESSAGE
+        return 0;
+    case 1994:  // COMMAND_TASK_SIMPLE_PUTDOWN_OBJECT
+        return 0;
+    case 1998:  // COMMAND_SET_BULLET_WHIZZ_BY_DISTANCE
+        return 0;
+    case 1999:  // COMMAND_SET_TWO_PLAYER_CAM_MODE_SEPARATE_CARS
+        return 0;
+    }
+    return -1;
 }
 
 void CTheScripts::ProcessWaitingForScriptBrainArray()
