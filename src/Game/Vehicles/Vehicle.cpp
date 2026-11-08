@@ -1885,7 +1885,7 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseF
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
     if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
-        // FAKEMATCH (#FM1): Android negates vecOffset.x in place and adds with +=; the original keeps the matrix pointer
+        // FAKEMATCH (#1161): Android negates vecOffset.x in place and adds with +=; the original keeps the matrix pointer
         // across the call, the x offset in a register and loads each sum's left side first
         CMatrix &mat = GetMatrix();
         CVector vecFirePos = GetPosition();
@@ -2080,7 +2080,7 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
 
         {
             CColModel &CarCol = GetColModel();
-            // FAKEMATCH (#FM2): m_pMat, not GetMatrix(): with GetMatrix() cl loads two of the x products the other way round
+            // FAKEMATCH (#1162): m_pMat, not GetMatrix(): with GetMatrix() cl loads two of the x products the other way round
             float fDivisor = CTimer::GetTimeStep() * CMaths::Abs(DotProduct(m_vecMoveSpeed, m_pMat->GetForward())) /
                              (CarCol.GetBoundBoxMax().y - CarCol.GetBoundBoxMin().y);
             fDivisor =
@@ -2156,8 +2156,8 @@ CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExi
 
 #ifdef NONMATCHING
 // The frame is 0x30 bytes against the original's 0x24: the original shares fireDir's slots with the temporary of the
-// speed term and keeps the negated x offset and the y and z sums in x87 registers (PossiblyDropFreeFallBombForPlayer's
-// FAKEMATCH form, a block for fireDir and component-wise sums didn't shrink it)
+// speed term and keeps the negated x offset and the y and z sums in x87 registers (the form that matched
+// PossiblyDropFreeFallBombForPlayer, #1161, a block for fireDir and component-wise sums didn't shrink it)
 void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
@@ -2488,7 +2488,7 @@ void CVehicle::AddWaterSplashParticles()
 
         CVector p12 = p2 - p1;
         CVector p23 = p3 - p2;
-        // FAKEMATCH (#FM3): Android counts j from 0 to Rain * 2 inclusive; the original works out 1 - ftol(Rain * -2) as
+        // FAKEMATCH (#1163): Android counts j from 0 to Rain * 2 inclusive; the original works out 1 - ftol(Rain * -2) as
         // the count, which only this form gives
         int32 splashCount = CWeather::Rain * -2.0f;
         for (int32 j = 0; j < 1 - splashCount; j++)
