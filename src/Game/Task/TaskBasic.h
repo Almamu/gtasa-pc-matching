@@ -387,3 +387,55 @@ public:
     bool8 IsSlotEmpty(int32 slotID);
     CTaskSimpleIKChain *GetTaskAtSlot(int32 slotID);
 };
+
+class CPedAttractor;
+class CScriptedEffectPair;
+
+// Partial: Clone and GetTaskType are inline in Android's, which needs TaskTypes.h's values for them
+// 0x14 bytes, as CPedAttractor::BroadcastArrival allocates it
+class CTaskComplexWaitAtAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pAttractor;
+    int m_iSlot;
+public:
+    CTaskComplexWaitAtAttractor(CPedAttractor *, const int);
+    virtual ~CTaskComplexWaitAtAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x10 bytes, as CPedAttractor::BroadcastArrival allocates it
+class CTaskComplexUseAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pAttractor;
+public:
+    CTaskComplexUseAttractor(CPedAttractor *);
+    virtual ~CTaskComplexUseAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// 0x24 bytes, as CPedAttractor::BroadcastArrival allocates it
+class CTaskComplexUsePairedAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pPedAttractor;
+    CPed *m_pPartnerPed;
+    bool m_bIsLeader;
+    const CScriptedEffectPair *m_pCurrentEffectPair;
+    int m_iPartnerProgress;
+    int m_iSoloProgress;
+public:
+    CTaskComplexUsePairedAttractor(CPedAttractor *);
+    virtual ~CTaskComplexUsePairedAttractor();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};

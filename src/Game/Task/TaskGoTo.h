@@ -324,3 +324,25 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 };
+
+class CPedAttractor;
+
+// 0x2c bytes (its constructor, 66b640)
+class CTaskComplexGoToAttractor : public CTaskComplex
+{
+    CPedAttractor *m_pAttractor;
+    CVector m_vAttractPos;
+    float m_fAttractHeading;
+    float m_fAttractTime;
+    int m_iSlot;
+    int m_iMoveState;
+public:
+    CTaskComplexGoToAttractor(CPedAttractor *, const CVector &, const float, const float, const int, const int);
+    virtual ~CTaskComplexGoToAttractor();
+    virtual CTask *Clone() const;  // inline in Android's
+    virtual int GetTaskType() const;  // inline in Android's
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
