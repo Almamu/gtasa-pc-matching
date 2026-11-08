@@ -339,6 +339,10 @@ static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
 
 // The file's tuning values, with Android's names and this build's values. Those that are worked out from others are
 // set at startup by the file's static initializers (sub_84ce30 to sub_84d0d0, in Game/Static initializers)
+static float AE_FADE_OUT_IDLE_STEP = 0.05f;
+static float AE_FADE_IN_IDLE_STEP = 0.1f;
+static float AE_FADE_OUT_REV_STEP = 0.1f;
+static float AE_FADE_IN_REV_STEP = 0.05f;
 static float AE_ENGINE_UPPER_IDLE = 0.2f;
 static float AE_ENGINE_LOWER_REV = 0.15f;
 static float AE_DUMMY_IDLE_MIN_FREQ = 0.85f;
@@ -994,7 +998,8 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
     return fFrequency;
 }
 
-#ifdef NONMATCHING
+// A draft, though it's compiled in every build: ProcessDummyStateTransition and ProcessDummyGolfCart inline it, as the
+// original does (NONMATCHING only decides which builds link it, through config/matched).
 // 4 bytes longer, and only the clamp of the play proportion to [0, 1] differs. The original compares 0 with the
 // proportion straight from the x87 stack (fld 0; fcomp st(1)), where this copies it first (fld st(0) ... fstp st(0)),
 // as GetVolumeForDummyIdle's original does for the same macros. Android's MIN statement and ternary, a local for the
@@ -1039,7 +1044,6 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
         }
     }
 }
-#endif
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
@@ -4369,16 +4373,15 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(cVehicleParams &vp)
 
     if (fRatio < 0.05)
     {
-        StopGenericEngineSound(AE_SOUND_CAR_REV);
+        CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+        return;
     }
-    else
-    {
-        fVolumeLinear = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fGolfcartDummyVolume);
-        fVolume = CAEAudioUtility::AudioLog10(fVolumeLinear) * 20.0f + AE_GOLFCART_MAX_VOL;
-        fFrequency = fRatio * AE_GOLFCART_FREQ_RANGE + AE_GOLFCART_MIN_FREQ;
-        // SND_GENRL_GOLF_D_GOL_CRZ
-        UpdateGenericVehicleSound(AE_SOUND_CAR_REV, m_DummySlot, m_DummyEngineBank, 0, fFrequency, fVolume, 2.0f);
-    }
+
+    fVolumeLinear = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fGolfcartDummyVolume);
+    fVolume = CAEAudioUtility::AudioLog10(fVolumeLinear) * 20.0f + AE_GOLFCART_MAX_VOL;
+    fFrequency = (fRatio * AE_GOLFCART_FREQ_RANGE) + AE_GOLFCART_MIN_FREQ;
+    // SND_GENRL_GOLF_D_GOL_CRZ
+    UpdateGenericVehicleSound(AE_SOUND_CAR_REV, m_DummySlot, m_DummyEngineBank, 0, fFrequency, fVolume, 2.0f);
 }
 
 void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams &vp)
@@ -5175,4 +5178,287 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 
     ProcessGenericJet(vp.pVehicle->m_nVehicleFlags.bEngineOn, vp, fSpinNorm2, vp.ThisAccel / 255.0f,
                       vp.ThisBrake / 255.0f, fStalledVolume, fStalledFreqFactor);
+}
+
+void CAEVehicleAudioEntity::ProcessVehicle(CPhysical *pObject)
+{
+    cVehicleParams VehicleParams;
+    tHandlingData *pHandlingData;
+
+    VehicleParams.pVehicle = (CVehicle *)pObject;
+    pHandlingData = VehicleParams.pVehicle->pHandling;
+    VehicleParams.pTransmission = pHandlingData ? &pHandlingData->Transmission : NULL;
+    VehicleParams.nModelIndexMinusOffset = pObject->GetModelIndex() - 400;
+
+    if (VehicleParams.pVehicle->GetStatus() == STATUS_SIMPLE)
+    {
+        VehicleParams.fSpeed = VehicleParams.pVehicle->AutoPilot.ActualSpeed / 50.0f;
+    }
+    else
+    {
+        VehicleParams.fSpeed = DotProduct(pObject->m_vecMoveSpeed, pObject->GetMatrix().GetForward());
+    }
+
+    VehicleParams.nBaseVehicleType = VehicleParams.pVehicle->GetBaseVehicleType();
+    VehicleParams.nSpecificVehicleType = VehicleParams.pVehicle->GetVehicleType();
+
+    switch (m_VehicleAudioSetting.VehicleAudioType)
+    {
+    case AE_SPECIAL:
+        ProcessSpecialVehicle(VehicleParams);
+        break;
+
+    case AE_BOAT:
+        ProcessBoatEngine(VehicleParams);
+        ProcessRainOnVehicle(VehicleParams);
+        ProcessBoatMovingOverWater(VehicleParams);
+        break;
+
+    case AE_TRAIN:
+        ProcessTrainTrackSound(VehicleParams);
+        if (m_bPlayerDriven)
+        {
+            ProcessDummyTrainEngine(VehicleParams);
+            ProcessPlayerTrainBrakes(VehicleParams);
+        }
+        else
+        {
+            ProcessDummyTrainEngine(VehicleParams);
+        }
+        break;
+
+    case AE_BIKE:
+        if (m_bWreckedVehicle == TRUE)
+        {
+            break;
+        }
+        UpdateGasPedalAudio(VehicleParams.pVehicle, VehicleParams.nBaseVehicleType);
+        ProcessVehicleRoadNoise(VehicleParams);
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
+        {
+            ProcessVehicleSkidding(VehicleParams);
+        }
+        ProcessVehicleSirenAlarmHorn(VehicleParams);
+        if (m_bPlayerDriven)
+        {
+            ProcessPlayerVehicleEngine(VehicleParams);
+        }
+        else
+        {
+            ProcessDummyVehicleEngine(VehicleParams);
+        }
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
+        {
+            ProcessEngineDamage(VehicleParams);
+        }
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
+        {
+            ProcessVehicleFlatTyre(VehicleParams);
+        }
+        ProcessRainOnVehicle(VehicleParams);
+        ((CBike *)pObject)->fPrevSpeed = VehicleParams.fSpeed;
+        break;
+
+    case AE_BMX:
+        if (m_bWreckedVehicle == TRUE)
+        {
+            break;
+        }
+        UpdateGasPedalAudio(VehicleParams.pVehicle, VehicleParams.nBaseVehicleType);
+        ProcessVehicleSkidding(VehicleParams);
+        ProcessVehicleSirenAlarmHorn(VehicleParams);
+        if (m_bPlayerDriven)
+        {
+            ProcessPlayerBicycle(VehicleParams);
+        }
+        else
+        {
+            ProcessDummyBicycle(VehicleParams);
+        }
+        ((CBike *)pObject)->fPrevSpeed = VehicleParams.fSpeed;
+        break;
+
+    case AE_AIRCRAFT_PLANE:
+        UpdateGasPedalAudio(VehicleParams.pVehicle, VehicleParams.nBaseVehicleType);
+        ProcessAircraft(VehicleParams);
+        ProcessRainOnVehicle(VehicleParams);
+        ProcessMovingParts(VehicleParams);
+        break;
+
+    case AE_AIRCRAFT_HELICOPTOR:
+        UpdateGasPedalAudio(VehicleParams.pVehicle, VehicleParams.nBaseVehicleType);
+        ProcessAircraft(VehicleParams);
+        ProcessRainOnVehicle(VehicleParams);
+        break;
+
+    case AE_AIRCRAFT_SEAPLANE:
+        ProcessAircraft(VehicleParams);
+        ProcessRainOnVehicle(VehicleParams);
+        ProcessBoatMovingOverWater(VehicleParams);
+        break;
+
+    case AE_CAR:
+        UpdateGasPedalAudio(VehicleParams.pVehicle, VehicleParams.nBaseVehicleType);
+        if (m_bWreckedVehicle == TRUE)
+        {
+            break;
+        }
+        ProcessVehicleRoadNoise(VehicleParams);
+        if (m_bPlayerDriven)
+        {
+            ProcessReverseGear(VehicleParams);
+        }
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
+        {
+            ProcessVehicleSkidding(VehicleParams);
+        }
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
+        {
+            ProcessVehicleFlatTyre(VehicleParams);
+        }
+        ProcessVehicleSirenAlarmHorn(VehicleParams);
+        if (m_bPlayerDriven)
+        {
+            ProcessPlayerVehicleEngine(VehicleParams);
+        }
+        else
+        {
+            ProcessDummyVehicleEngine(VehicleParams);
+        }
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
+        {
+            ProcessEngineDamage(VehicleParams);
+        }
+        ProcessRainOnVehicle(VehicleParams);
+        if (VehicleParams.pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+        {
+            ProcessNitro(VehicleParams);
+        }
+        ProcessMovingParts(VehicleParams);
+        if (VehicleParams.pVehicle->GetModelIndex() == 532)
+        {
+            ProcessPlayerCombine(VehicleParams);
+        }
+        ((CAutomobile *)pObject)->fPrevSpeed = VehicleParams.fSpeed;
+        break;
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessDummyStateTransition(Int16 NewState, float fRatio, cVehicleParams &vp)
+{
+    float Volume;
+    float Frequency;
+
+    m_TimeLastServiced = CTimer::GetTimeInMilliseconds();
+
+    if (m_State == AE_STATE_DUMMY_ID)
+    {
+        if (NewState == 1)
+        {
+            m_State = AE_STATE_DUMMY_ID;
+            m_fFadeIn = MIN(AE_FADE_IN_IDLE_STEP + m_fFadeIn, 1.0f);
+            Volume = GetVolumeForDummyIdle(fRatio, m_fFadeIn);
+            Frequency = GetFrequencyForDummyIdle(fRatio, m_fFadeIn);
+            UpdateVehicleEngineSound(AE_SOUND_CAR_ID, Frequency, Volume);
+            m_fFadeOut = MIN(AE_FADE_OUT_REV_STEP + m_fFadeOut, 1.0f);
+            if (m_fFadeOut < 0.99)
+            {
+                Volume = GetVolumeForDummyRev(fRatio, m_fFadeOut);
+                Frequency = GetFrequencyForDummyRev(fRatio, m_fFadeOut);
+                UpdateVehicleEngineSound(AE_SOUND_CAR_REV, Frequency, Volume);
+            }
+            else
+                CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+        }
+        else if (NewState == 2)
+        {
+            m_State = AE_STATE_DUMMY_CRZ;
+            m_fFadeOut = 0.0f;
+            Volume = GetVolumeForDummyIdle(fRatio, m_fFadeOut);
+            Frequency = GetFrequencyForDummyIdle(fRatio, m_fFadeOut);
+            UpdateVehicleEngineSound(AE_SOUND_CAR_ID, Frequency, Volume);
+            m_fFadeIn = 0.0f;
+            Volume = GetVolumeForDummyRev(fRatio, m_fFadeIn);
+            Frequency = GetFrequencyForDummyRev(fRatio, m_fFadeIn);
+            StartVehicleEngineSound(AE_SOUND_CAR_REV, Frequency, Volume);
+        }
+        else
+        {
+            m_State = AE_SOUND_ENGINE_OFF;
+            CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+            CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+        }
+    }
+    else if (m_State == AE_STATE_DUMMY_CRZ)
+    {
+        if (NewState == 1)
+        {
+            m_State = AE_STATE_DUMMY_ID;
+            m_fFadeOut = 0.0f;
+            Volume = GetVolumeForDummyRev(fRatio, m_fFadeOut);
+            Frequency = GetFrequencyForDummyRev(fRatio, m_fFadeOut);
+            UpdateVehicleEngineSound(AE_SOUND_CAR_REV, Frequency, Volume);
+            m_fFadeIn = 0.0f;
+            Volume = GetVolumeForDummyIdle(fRatio, m_fFadeIn);
+            Frequency = GetFrequencyForDummyIdle(fRatio, m_fFadeIn);
+            StartVehicleEngineSound(AE_SOUND_CAR_ID, Frequency, Volume);
+        }
+        else if (NewState == 2)
+        {
+            m_State = AE_STATE_DUMMY_CRZ;
+            m_fFadeIn = MIN(AE_FADE_IN_REV_STEP + m_fFadeIn, 1.0f);
+            Volume = GetVolumeForDummyRev(fRatio, m_fFadeIn);
+            Frequency = GetFrequencyForDummyRev(fRatio, m_fFadeIn);
+            UpdateVehicleEngineSound(AE_SOUND_CAR_REV, Frequency, Volume);
+            m_fFadeOut = MIN(AE_FADE_OUT_IDLE_STEP + m_fFadeOut, 1.0f);
+            if (m_fFadeOut < 0.99)
+            {
+                if (m_fFadeOut > 0.65 && m_fFadeOut < 0.75)
+                    vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = true;
+                Volume = GetVolumeForDummyIdle(fRatio, m_fFadeOut);
+                Frequency = GetFrequencyForDummyIdle(fRatio, m_fFadeOut);
+                UpdateVehicleEngineSound(AE_SOUND_CAR_ID, Frequency, Volume);
+            }
+            else
+                CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+        }
+        else
+        {
+            m_State = AE_SOUND_ENGINE_OFF;
+            CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+            CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+            // FAKEMATCH (#FM1): only this return puts the shared CancelVehicleEngineSound(AE_SOUND_CAR_ID) tail
+            // after this arm, where the original has it
+            return;
+        }
+    }
+    else if (m_State == AE_SOUND_ENGINE_OFF || m_State == AE_SOUND_FUCKED)
+    {
+        if (NewState == 1)
+        {
+            if (m_State == AE_SOUND_ENGINE_OFF)
+                AddAudioEvent(AUDIO_EVENT_START_ENGINE, 0.0f);
+            m_State = AE_STATE_DUMMY_ID;
+            m_fFadeOut = 1.0f;
+            m_fFadeIn = 1.0f;
+            Volume = GetVolumeForDummyIdle(fRatio, 1.0f);
+            Frequency = GetFrequencyForDummyIdle(fRatio, 1.0f);
+            StartVehicleEngineSound(AE_SOUND_CAR_ID, Frequency, Volume);
+        }
+        else if (NewState == 2)
+        {
+            if (m_State == AE_SOUND_ENGINE_OFF)
+                AddAudioEvent(AUDIO_EVENT_START_ENGINE, 0.0f);
+            m_State = AE_STATE_DUMMY_CRZ;
+            m_fFadeOut = 1.0f;
+            m_fFadeIn = 1.0f;
+            Volume = GetVolumeForDummyRev(fRatio, 1.0f);
+            Frequency = GetFrequencyForDummyRev(fRatio, 1.0f);
+            StartVehicleEngineSound(AE_SOUND_CAR_REV, Frequency, Volume);
+        }
+        else
+            m_State = AE_SOUND_ENGINE_OFF;
+    }
+    else
+        m_State = AE_SOUND_ENGINE_OFF;
 }
