@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN9CColStore11ms_pColPoolE:byte
-public CollisionFilePool__atIndex
+public _ZN9CColStore14GetBoundingBoxEi
 public loc_410816
 .text segment byte public use32 'CODE'
-CollisionFilePool__atIndex:
+_ZN9CColStore14GetBoundingBoxEi:
 mov ecx, dword ptr ds:[_ZN9CColStore11ms_pColPoolE]
 mov edx, dword ptr [ecx + 4]
 mov eax, dword ptr [esp + 4]

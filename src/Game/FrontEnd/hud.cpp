@@ -1175,7 +1175,7 @@ void CHud::DrawAreaName()
             switch (m_ZoneState)
             {
             case ZONE_FADEIN:
-                if (!TheCamera.GetFading() && TheCamera.GetFadeStage() != 2)
+                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != 2)
                     m_ZoneFadeTimer += CTimer::GetTimeElapsedInMilliseconds();
 
                 if (m_ZoneFadeTimer > 1000.0f)
@@ -1184,7 +1184,7 @@ void CHud::DrawAreaName()
                     m_ZoneState = ZONE_ON;
                 }
 
-                if (TheCamera.GetFadeStage() == 2)
+                if (TheCamera.GetScreenFadeStatus() == 2)
                 {
                     ZoneTextAlpha = 255.0f;
                     m_ZoneState = ZONE_FADEOUT;
@@ -1194,7 +1194,7 @@ void CHud::DrawAreaName()
                     ZoneTextAlpha = 255.0f * (m_ZoneFadeTimer / 1000.0f);
                 break;
             case ZONE_FADEOUT:
-                if (!TheCamera.GetFading() && TheCamera.GetFadeStage() != 2)
+                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != 2)
                     m_ZoneFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
 
                 if (m_ZoneFadeTimer < 0.0f)
@@ -1203,7 +1203,7 @@ void CHud::DrawAreaName()
                     m_ZoneState = ZONE_OFF;
                 }
 
-                if (TheCamera.GetFadeStage() == 2)
+                if (TheCamera.GetScreenFadeStatus() == 2)
                 {
                     m_ZoneFadeTimer = 1000;
                     ZoneTextAlpha = 255.0f;

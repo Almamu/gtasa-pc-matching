@@ -30,5 +30,7 @@ public:
                                      const float &v, float *pEngineRevs, float *pEngineForce,
                                      uint8 nDriveWheelsOnGround, uint8 nFasterCheat);
     void CalculateGearForSimpleCar(float CurrentVel, uint8 &nCurrentGear);
+    float GetGearChangeUpVel(uint8 Gear) { return m_GearRatio[Gear].fChangeUpVelocity; }
+    float GetGearChangeDownVel(uint8 Gear) { return m_GearRatio[Gear].fChangeDownVelocity; }
     void DisplayGearRatios();
 };

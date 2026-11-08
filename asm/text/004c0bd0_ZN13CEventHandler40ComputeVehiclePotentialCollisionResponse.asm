@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??0CTaskComplexEvasiveDiveAndGetUp@@QAE@PAVCEntity@@HPAURwV3D@@_N@Z:near
 extern ??0CTaskSimpleHandsUp@@QAE@H@Z:near
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CTaskComplexEvasiveStep__ctor:near
 extern CTaskComplexFleeEntity__ctor:near
 extern CTaskSimpleMoveAchieveHeading__ctor:near
@@ -553,7 +553,7 @@ add esp, 014h
 fstp dword ptr [edx + 0558h]
 mov ecx, dword ptr [esi]
 push eax
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 push 034h
 call near ptr _ZN5CTasknwEj
 add esp, 4

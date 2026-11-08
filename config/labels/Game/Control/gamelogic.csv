@@ -12,6 +12,7 @@ _ZN10CGameLogic23IsScriptCoopGameGoingOnEv,__placed_f4413b0,0
 _ZN10CGameLogic24Remove2ndPlayerIfPresentEv,__placed_f4413c0,0
 _ZN10CGameLogic25SortOutStreamingAndMemoryERK7CVectorf,__placed_f441440,0
 _ZN10CGameLogic26IsPlayerUse2PlayerControlsEP10CPlayerPed,__placed_f442020,0
+_ZN10CGameLogic26ResetStuffUponResurrectionEv,__placed_f442980,0
 _ZN10CGameLogic29StopPlayerMovingFromDirectionEi7CVector,__placed_f441290,0
 _ZN10CGameLogic30IsSkipWaitingForScriptToFadeInEv,__placed_f4416c0,0
 _ZN10CGameLogic33DoWeaponStuffAtStartOf2PlayerGameEb,__placed_f4428b0,0
@@ -104,3 +105,9 @@ loc_4428c6,__placed_f4428b0,22
 loc_4428ef,__placed_f4428b0,63
 loc_44293b,__placed_f4428b0,139
 loc_44297a,__placed_f4428b0,202
+loc_4429db,__placed_f442980,91
+loc_4429de,__placed_f442980,94
+loc_442a25,__placed_f442980,165
+loc_442a2c,__placed_f442980,172
+loc_442a38,__placed_f442980,184
+loc_442a3b,__placed_f442980,187

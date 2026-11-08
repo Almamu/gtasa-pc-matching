@@ -330,16 +330,16 @@ bool CVehicle::SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32 &repla
     }
     if (upgrade == VEH_UPGRADE_STEREO)
     {
-        if (m_VehicleAudioEntity.RadioType == 0 && !m_nVehicleFlags.bUpgradedStereo)
+        if (m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 && !m_nVehicleFlags.bUpgradedStereo)
         {
-            if (m_VehicleAudioEntity.BassSetting == 1)
+            if (m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting == 1)
                 return true;
-            if (m_VehicleAudioEntity.BassSetting == 0)
-                m_VehicleAudioEntity.BassSetting = 1;
-            else if (m_VehicleAudioEntity.BassSetting == 2)
-                m_VehicleAudioEntity.BassSetting = 0;
+            if (m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting == 0)
+                m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = 1;
+            else if (m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting == 2)
+                m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = 0;
 
-            AudioEngine.SetRadioBassSetting(m_VehicleAudioEntity.BassSetting);
+            AudioEngine.SetRadioBassSetting(m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting);
             m_nVehicleFlags.bUpgradedStereo = true;
         }
         else
@@ -381,14 +381,14 @@ bool CVehicle::ClearVehicleUpgradeFlags(int32 modelId, int32 upgrade)
     }
     if (upgrade == VEH_UPGRADE_STEREO)
     {
-        if (m_VehicleAudioEntity.RadioType == 0 && m_nVehicleFlags.bUpgradedStereo)
+        if (m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 && m_nVehicleFlags.bUpgradedStereo)
         {
-            if (m_VehicleAudioEntity.BassSetting == 0)
-                m_VehicleAudioEntity.BassSetting = 2;
-            else if (m_VehicleAudioEntity.BassSetting == 1)
-                m_VehicleAudioEntity.BassSetting = 0;
+            if (m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting == 0)
+                m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = 2;
+            else if (m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting == 1)
+                m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = 0;
 
-            AudioEngine.SetRadioBassSetting(m_VehicleAudioEntity.BassSetting);
+            AudioEngine.SetRadioBassSetting(m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting);
             m_nVehicleFlags.bUpgradedStereo = false;
         }
         return true;

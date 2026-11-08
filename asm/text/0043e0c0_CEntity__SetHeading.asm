@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN7CMatrix14SetRotateZOnlyEf:near
-public CEntity__SetHeading
+public _ZN10CPlaceable10SetHeadingEf
 public loc_43e0ce
 .text segment byte public use32 'CODE'
-CEntity__SetHeading:
+_ZN10CPlaceable10SetHeadingEf:
 mov eax, ecx
 mov ecx, dword ptr [eax + 014h]
 test ecx, ecx

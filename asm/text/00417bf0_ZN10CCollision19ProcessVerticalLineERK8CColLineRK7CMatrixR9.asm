@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z11Multiply3x3RK7CMatrixRK7CVector:near
-extern _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox:near
+extern _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox:near
 extern _ZN10CCollision23CalculateTrianglePlanesEP14CCollisionData:near
 extern _ZN14SurfaceInfos_c12IsSeeThroughEj:near
 extern _ZmlRK7CMatrixRK7CVector:near
@@ -121,7 +121,7 @@ faddp st(2), st(0)
 fmul dword ptr [ebp + 024h]
 faddp st(1), st(0)
 fstp dword ptr [esp + 03Ch]
-call near ptr _ZN10CCollision11TestLineBoxERK8CColLineRK4CBox
+call near ptr _ZN10CCollision14TestLineBox_DWERK8CColLineRK4CBox
 add esp, 8
 test al, al
 je near ptr loc_417ee9

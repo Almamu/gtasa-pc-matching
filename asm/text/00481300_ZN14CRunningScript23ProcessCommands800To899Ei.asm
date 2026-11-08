@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CEntity__updateRwMatrix:near
 extern CExplosion__isExplosionInTheCube:near
@@ -19,7 +19,7 @@ extern CPedDamageResponseCalculator__dtor:near
 extern CPed__CanSeePed:near
 extern CPed__setMaintainPositionWhenAttacked:near
 extern CPhysical__setSpeed:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CPlaceable__SetPositionVector:near
 extern CWorld__findObjectsIntersectingAngledCollisionBox:near
 extern ScriptParams:byte
@@ -1084,7 +1084,7 @@ mov ecx, dword ptr ds:[_ZN6CPools14ms_pObjectPoolE]
 call near ptr _CPool_CObject__atHandle
 mov edi, eax
 mov ecx, edi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fmul dword ptr ds:[_radToDeg]
 fcom dword ptr ds:[fZero]
 fnstsw ax
@@ -1612,7 +1612,7 @@ push ecx
 fmul dword ptr ds:[unk_8595ec]
 mov ecx, edi
 fstp dword ptr [esp]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 mov ecx, edi
 call near ptr CEntity__updateRwMatrix
 mov ecx, edi
