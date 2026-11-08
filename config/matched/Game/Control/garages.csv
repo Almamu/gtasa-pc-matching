@@ -22,6 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 447d70,src/Game/Control/garages.cpp,?CloseThisGarage@CGarage@@QAEXXZ,matching,16,90,,,,
 447d80,src/Game/Control/garages.cpp,?CalcDistToGarageRectangleSquared@CGarage@@QAEMMM@Z,matching,144,90,,,,
 447e10,src/Game/Control/garages.cpp,?HasResprayHappened@CGarages@@SA_NF@Z,matching,48,90,,,,
+447e40,src/Game/Control/garages.cpp,?RestoreCar@CStoredCar@@QAEPAVCVehicle@@XZ,matching,1264,90,837930,112,cc,837930
 448330,src/Game/Control/garages.cpp,?NeatlyLineUpStoredCars@CGarage@@QAEXPAVCStoredCar@@@Z,matching,544,90,,,,
 448550,src/Game/Control/garages.cpp,?RestoreCarsForThisHideOut@CGarage@@QAE_NPAVCStoredCar@@@Z,nonmatching,112,90,,,,
 4485c0,src/Game/Control/garages.cpp,?RestoreCarsForThisImpoundingGarage@CGarage@@QAE_NPAVCStoredCar@@@Z,matching,144,90,,,,
@@ -70,4 +71,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 44a750,src/Game/Control/garages.cpp,?SlideDoorClosed@CGarage@@QAE_NXZ,matching,224,90,,,,
 44a830,src/Game/Control/garages.cpp,?IsStaticPlayerCarEntirelyInside@CGarage@@QAE_NXZ,matching,400,90,,,,
 44a9c0,src/Game/Control/garages.cpp,?IsGarageEmpty@CGarage@@QAE_NXZ,matching,144,90,,,,
+44aa50,src/Game/Control/garages.cpp,?Update@CGarage@@QAEXH@Z,nonmatching,7792,90,,,,
 44c8c0,src/Game/Control/garages.cpp,?Update@CGarages@@SAXXZ,matching,384,90,,,,

@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 406360,src/Game/IOP/cdstream/eecdstream_osw.cpp,?GetGTA3ImgSize@@YAHXZ,matching,16,90,,,,
 406370,src/Game/IOP/cdstream/eecdstream_osw.cpp,?CdStreamShutdown@@YAXXZ,matching,112,90,,,,
-4063e0,src/Game/IOP/cdstream/eecdstream_osw.cpp,?CdStreamGetStatus@@YAHH@Z,nonmatching,112,90,,,,
+4063e0,src/Game/IOP/cdstream/eecdstream_osw.cpp,?CdStreamGetStatus@@YAHH@Z,equivalent,112,90,,,,
 406450,src/Game/IOP/cdstream/eecdstream_osw.cpp,?CdStreamGetLastPosn@@YAHXZ,matching,16,90,,,,
 406460,src/Game/IOP/cdstream/eecdstream_osw.cpp,?CdStreamSync@@YAHH@Z,nonmatching,128,90,,,,
 4064e0,src/Game/IOP/cdstream/eecdstream_osw.cpp,?AddToQueue@@YAXPAUQueue@@H@Z,matching,32,90,,,,

@@ -16,6 +16,7 @@
 #include "PedIK.h"
 #include "PedType.h"
 
+class CPtrList;
 class CPedIntelligence;
 class CPlayerPedData;
 class CPedStats;
@@ -114,15 +115,6 @@ enum
     RANDOM_CHAR,
     MISSION_CHAR,
     REPLAY_CHAR,
-};
-
-// CantBeKnockedOffBike values: the DWARF's anonymous enum of Ped.h
-enum
-{
-    KNOCKOFFBIKE_DEFAULT,
-    KNOCKOFFBIKE_NEVER,
-    KNOCKOFFBIKE_ALWAYSNORMAL,
-    KNOCKOFFBIKE_EASY,
 };
 
 class CPedFlags
@@ -245,6 +237,15 @@ public:
     unsigned int bDeathPickupsPersist : 1;
     unsigned int bTestForShotInVehicle : 1;
     unsigned int bUnknown117 : 1;  // PC only: ~CPlayerPed keeps the group when it's set
+};
+
+// CantBeKnockedOffBike values: the DWARF's anonymous enum of Ped.h
+enum
+{
+    KNOCKOFFBIKE_DEFAULT,
+    KNOCKOFFBIKE_NEVER,
+    KNOCKOFFBIKE_ALWAYSNORMAL,
+    KNOCKOFFBIKE_EASY,
 };
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
@@ -417,6 +418,13 @@ public:
     bool CanBeDeletedEvenInVehicle();
     bool IsPointerValid();
     void SetCharCreatedBy(const UInt8 a);
+    CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                               eWeaponType nWeaponType);
+    CEntity *AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, float fVerticalLimit,
+                             eWeaponType nWeaponType);
+    void DettachPedFromEntity();
+    void RemoveWeaponForScriptedCutscene();
+    void ReplaceWeaponForScriptedCutscene();
     CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
@@ -458,9 +466,11 @@ public:
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
+    void AddWeaponModel(int32 weaponId);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void CreateDeadPedWeaponPickups();
     void DeadPedMakesTyresBloody();
+    void MakeTyresMuddySectorList(CPtrList &list);
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
@@ -504,11 +514,8 @@ public:
     void SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill);
     void UpdatePosition();
     void CalculateNewVelocity();
-    void AddWeaponModel(int32 weaponId);
     void TakeOffGoggles();
     void ClearWeapon(eWeaponType weaponType);
-    void RemoveWeaponForScriptedCutscene();
-    void ReplaceWeaponForScriptedCutscene();
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     bool DoGunFlash(int32 nDuration, bool bLHand);
@@ -531,11 +538,6 @@ public:
     void RequestDelayedWeapon();
     void PreRenderAfterTest();
     bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
-    CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
-                               eWeaponType nWeaponType);
-    CEntity *AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
-                             float fVerticalLimit, eWeaponType nWeaponType);
-    void DettachPedFromEntity();
     void PositionAttachedPed();
     void GiveWeaponAtStartOfFight();
     void PlayFootSteps();

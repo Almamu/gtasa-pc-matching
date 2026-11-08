@@ -105,7 +105,7 @@ extern _ZNK19CPedGroupMembership27CountMembersExcludingLeaderEv:near
 extern _ZNK19CPedGroupMembership9GetLeaderEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern __addScriptObject:near
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_490db0:near
 extern _getPedDecisionFileName:near
 extern _radToDeg:byte
@@ -1153,7 +1153,7 @@ mov byte ptr [edi + unk_c17898], 1
 call near ptr _ZN20CTaskComplexSequence5FlushEv
 push 4
 push edi
-mov dword ptr ds:[_currentTaskSequence], edi
+mov dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE], edi
 call near ptr __addScriptObject
 mov dword ptr ds:[ScriptParams], eax
 mov cl, byte ptr [esi + 0C6h]
@@ -1191,7 +1191,7 @@ db 0Fh,08Ch,0D9h,08h,00h,00h ; jl 0x492203
 cmp eax, 040h
 db 0Fh,08Dh,0D0h,08h,00h,00h ; jge 0x492203
 mov byte ptr [eax + unk_c17898], 0
-mov dword ptr ds:[_currentTaskSequence], 0FFFFFFFFh
+mov dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE], 0FFFFFFFFh
 xor al, al
 db 0E9h,060h,011h,00h,00h ; jmp 0x492aab
 @@opcode_0618:
@@ -2448,7 +2448,7 @@ jmp short loc_492a16
 loc_492a14:
 xor eax, eax
 loc_492a16:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE

@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CTask_86E22C__constructor:near
 extern CVector__MagnitudeSqr:near
 extern CVector__Sub:near
-extern _CEvent_86C6D0__constructor:near
-extern _CEvent_86C6D0__destructor:near
+extern _ZN23CEventCreatePartnerTaskC2EiP4CPedhf:near
+extern _ZN23CEventCreatePartnerTaskD2Ev:near
 extern _CEvent_86F878__constructor:near
 extern _Z13FindPlayerPedi:near
 extern _ZN10CPedGroups10GetGroupIdEP9CPedGroup:near
@@ -417,7 +417,7 @@ mov edi, eax
 push ebp
 push edi
 lea ecx, [esp + 060h]
-call near ptr _CEvent_86C6D0__constructor
+call near ptr _ZN23CEventCreatePartnerTaskC2EiP4CPedhf
 mov eax, dword ptr [esi + 047Ch]
 push 0
 lea ecx, [esp + 054h]
@@ -430,7 +430,7 @@ push 0
 push esi
 push edi
 lea ecx, [esp + 044h]
-call near ptr _CEvent_86C6D0__constructor
+call near ptr _ZN23CEventCreatePartnerTaskC2EiP4CPedhf
 mov eax, dword ptr [ebp + 047Ch]
 push 0
 lea edx, [esp + 038h]
@@ -440,10 +440,10 @@ mov byte ptr [esp + 07Ch], 5
 call near ptr _ZN11CEventGroup3AddER6CEventb
 lea ecx, [esp + 034h]
 mov byte ptr [esp + 074h], 4
-call near ptr _CEvent_86C6D0__destructor
+call near ptr _ZN23CEventCreatePartnerTaskD2Ev
 lea ecx, [esp + 050h]
 mov dword ptr [esp + 074h], 0FFFFFFFFh
-call near ptr _CEvent_86C6D0__destructor
+call near ptr _ZN23CEventCreatePartnerTaskD2Ev
 loc_65e6c2:
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 mov eax, dword ptr [esp + 018h]

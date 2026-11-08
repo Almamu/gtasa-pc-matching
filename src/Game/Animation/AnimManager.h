@@ -20,6 +20,8 @@ struct RpClump;
 enum AssocGroupId
 {
     ANIM_STD_PED,
+    ANIM_BIKE_PED = 2,
+    ANIM_BIKEW_PED = 6,
     ANIM_BMX_PED = 7,
     ANIM_MTB_PED,
     ANIM_CHOPPA_PED,

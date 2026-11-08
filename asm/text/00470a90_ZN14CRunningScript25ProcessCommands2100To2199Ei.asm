@@ -85,7 +85,7 @@ extern _ZN9CShopping18SetPlayerHasBoughtEj:near
 extern _ZN9CTheZones11m_CurrLevelE:byte
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZN11CTheScripts29ValueToCheckInSwitchStatementE:byte
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_470a90:near
 extern _ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE:byte
 extern _ZN11CTheScripts20SwitchDefaultAddressE:byte
@@ -976,7 +976,7 @@ jmp short loc_47144d
 loc_47144b:
 xor eax, eax
 loc_47144d:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE

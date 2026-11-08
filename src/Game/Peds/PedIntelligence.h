@@ -170,6 +170,7 @@ public:
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
+        ECarCrash = 17,
         ERoadRage = 18,
         EFistFight,
         ECarJacking,
@@ -219,7 +220,9 @@ public:
     static void operator delete(void *pVoid, int32 index);
     static const int ms_iStaticCounterStuckCount;
     static const float ms_fSenseRangeOfMissionPeds;
+    static int ms_iDesiredMoveState;
     void FlushIntelligence();
+    void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
