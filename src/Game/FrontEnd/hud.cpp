@@ -1594,6 +1594,122 @@ void CHud::DrawVehicleName()
     }
 }
 
+// PC only (Android draws a CWidgetVitalStats): the stats window shown while the vital stats key is held
+void CHud::DrawVitalStats()
+{
+    if (CReplay::Mode == 1 || TheCamera.m_WideScreenOn)
+        return;
+
+    eWeaponType CurrentWeaponType = FindPlayerPed()->GetWeapon()->m_eWeaponType;
+
+    if (CurrentWeaponType == WEAPONTYPE_TEC9)
+        CurrentWeaponType = WEAPONTYPE_MICRO_UZI;
+
+    CFont::SetBackground(false, false);
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetWrapx(HUD_X(640.0f));
+    CFont::SetRightJustifyWrap(0.0f);
+    CFont::SetProportional(true);
+
+    Int16 nTextX = HUD_X(10.0f) + 40.0f;
+    Int16 nBarX = HUD_X(90.0f) + 40.0f;
+    Int16 nBarOffsetY = HUD_Y(5.0f);
+    Int16 nY;
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedIntelligence()->GetTaskSwim() ||
+        (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9))
+    {
+        FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - HUD_Y(140.0f), HUD_X(170.0f) + 40.0f,
+                                             RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(127.0f)),
+                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), 0, true);
+        nY = RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f);
+    }
+    else
+    {
+        FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f),
+                                             HUD_X(170.0f) + 40.0f,
+                                             RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(127.0f)),
+                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), 0, true);
+        nY = RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f) * 2;
+    }
+
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    CFont::SetOrientation(FO_LEFT);
+    CFont::SetScale(HUD_X(0.35f), HUD_Y(0.9f));
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetEdge(0);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT068"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(RESPECT_TOTAL) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedIntelligence()->GetTaskSwim())
+    {
+        CFont::PrintString(nTextX, nY, TheText.Get("STAT225"));
+        CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                                100.0f * (CStats::GetStatValue(UNDERWATER_BREATH_STAMINA) / 1000.0f), 0, false, true,
+                                CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+        nY += HUD_Y(15.0f);
+    }
+    else if (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9)
+    {
+        CFont::PrintString(nTextX, nY, TheText.Get("CURWSKL"));
+
+        // the weapon's skill from the pistol's on: StatReactionValue holds each skill's time limit from 46 and its
+        // increment from 12 (Android's STAT_TIMELIMIT_PISTOL_SKILL and STAT_INC_PISTOL_SKILL)
+        Int32 nSkill = CWeaponInfo::GetSkillStatIndex(CurrentWeaponType) - WEAPONTYPE_PISTOL_SKILL;
+        float fWeaponStatIncrement = CStats::StatReactionValue[nSkill + 46] * CStats::StatReactionValue[nSkill + 12];
+        float fSkillRatio = CStats::GetStatValue(nSkill + WEAPONTYPE_PISTOL_SKILL);
+
+        if (fSkillRatio > 999.0f)
+            fSkillRatio = 1.0f;
+        else
+        {
+            fSkillRatio = (fSkillRatio + CStats::StatReactionValue[nSkill + 12] * 0.1f) / fWeaponStatIncrement;
+            fSkillRatio = CMaths::Floor(fSkillRatio) * fWeaponStatIncrement * 0.001f;
+        }
+
+        CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f), fSkillRatio * 100.0f, 0, false,
+                                true, CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+        nY += HUD_Y(15.0f);
+    }
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT022"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(STAMINA) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT023"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(BODY_MUSCLE) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT021"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(FAT) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT025"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(SEX_APPEAL) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f) + HUD_Y(3.0f);
+
+    CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+    CFont::SetOrientation(FO_RIGHT);
+    CFont::SetScale(HUD_X(0.7f), HUD_Y(0.7f));
+    CFont::SetEdge(1);
+    CFont::SetColor(CRGBA(200, 200, 200, 255));
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    sprintf(gString, "DAY_%d", CClock::CurrentDay);
+    CFont::PrintString(HUD_X(160.0f) + 40.0f, nY, TheText.Get(gString));
+}
+
 #ifdef NONMATCHING
 // Close, but 0x6f0 bytes against 0x710: (1) the original evaluates the roll's two matrix reads, then constructs
 // verts, then does the fpatan from the spilled values, where cl constructs verts first (or, with the angle first, does

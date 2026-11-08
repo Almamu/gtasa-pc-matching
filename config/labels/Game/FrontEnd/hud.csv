@@ -16,6 +16,7 @@ _ZN4CHud13SetBigMessageEPtt,__placed_f588fc0,0
 _ZN4CHud14DrawCrossHairsEv,__placed_f58e020,0
 _ZN4CHud14DrawPlayerInfoEv,__placed_f58eaf0,0
 _ZN4CHud14DrawScriptTextEh,__placed_f58c080,0
+_ZN4CHud14DrawVitalStatsEv,__placed_f589650,0
 _ZN4CHud14DrawWeaponIconEP4CPediif,__placed_f58d7d0,0
 _ZN4CHud14SetHelpMessageEPcbbb,__placed_f588be0,0
 _ZN4CHud14SetVehicleNameEPc,__placed_f588f50,0
@@ -81,6 +82,16 @@ loc_58948e,__placed_f5893b0,222
 loc_5895ae,__placed_f5893b0,510
 loc_589640,__placed_f5893b0,656
 loc_589642,__placed_f5893b0,658
+loc_5896a1,__placed_f589650,81
+loc_589780,__placed_f589650,304
+loc_589834,__placed_f589650,484
+loc_5898d7,__placed_f589650,647
+loc_589b50,__placed_f589650,1280
+loc_589bdb,__placed_f589650,1419
+loc_589c0b,__placed_f589650,1467
+loc_589c95,__placed_f589650,1605
+loc_589cbf,__placed_f589650,1647
+loc_58a155,__placed_f589650,2821
 loc_58a36e,__placed_f58a330,62
 loc_58a4b0,__placed_f58a330,384
 loc_58a556,__placed_f58a330,550
