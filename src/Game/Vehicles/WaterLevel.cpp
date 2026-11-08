@@ -74,6 +74,120 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane);
 void DefinedState();
 void LittleTest();
 
+// PC keeps each texture's raster too (names unknown; Android reads them from the textures)
+extern "C"
+{
+    RwRaster *unk_c228a8;
+    RwRaster *unk_c228b0;
+    RwRaster *texWaterwakeRaster;
+}
+
+// unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
+void CWaterLevel::WaterLevelInitialise()
+{
+    int32 FileID;
+    CVector ScanStart;
+
+    m_nNumOfWaterTriangles = 0;
+    m_nNumOfWaterQuads = 0;
+    m_nNumOfWaterVertices = 0;
+    m_ElementsOnQuadsAndTrianglesList = 0;
+
+    for (Int32 C1 = 0; C1 < 12; C1++)
+    {
+        for (Int32 C2 = 0; C2 < 12; C2++)
+        {
+            m_QuadsAndTrianglesInEachBlock[C1][C2] = 0;
+        }
+    }
+
+    char FileName[32];
+
+    switch (m_nWaterConfiguration)
+    {
+    case 0:
+        strcpy(FileName, "DATA\\water.dat");
+        break;
+    case 1:
+        strcpy(FileName, "DATA\\water1.dat");
+        break;
+    }
+
+    do
+    {
+        FileID = CFileMgr::OpenFile(FileName, "rb");
+    } while (FileID < 0);
+
+    m_nNumOfWaterTriangles = 0;
+    m_nNumOfWaterQuads = 0;
+    m_nNumOfWaterVertices = 0;
+
+    bool bAlreadyProcessed = false;
+    char *pLine;
+    while ((pLine = CFileLoader::LoadLine(FileID)))
+    {
+        if (*pLine != ';' && *pLine != '\0' && *pLine != '*' && *pLine != 'p')
+        {
+            float X1, Y1, X2, Y2, X3, Y3, X4, Y4;
+            float Z1, Z2, Z3, Z4, Big1, Big2, Big3, Big4, Small1, Small2, Small3, Small4;
+            float flowX1, flowX2, flowX3, flowX4, flowY1, flowY2, flowY3, flowY4;
+            Int32 Flags = 1;
+
+            if (sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d",
+                       &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2, &flowX2, &flowY2, &Big2, &Small2,
+                       &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &X4, &Y4, &Z4, &flowX4, &flowY4, &Big4, &Small4,
+                       &Flags) == 29 ||
+                sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f",
+                       &X1, &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2, &flowX2, &flowY2, &Big2, &Small2,
+                       &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &X4, &Y4, &Z4, &flowX4, &flowY4, &Big4,
+                       &Small4) == 28)
+            {
+                // original bug: the first corner takes the second's flowY (flowY1 is read and never used)
+                CWaterLevel::AddWaterLevelQuad(X1, Y1, CRenPar(Z1, Big1, Small1, flowX1, flowY2), X2, Y2,
+                                               CRenPar(Z2, Big2, Small2, flowX2, flowY2), X3, Y3,
+                                               CRenPar(Z3, Big3, Small3, flowX3, flowY3), X4, Y4,
+                                               CRenPar(Z4, Big4, Small4, flowX4, flowY4), Flags);
+            }
+            else
+            {
+                Int32 Test = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &X1,
+                                    &Y1, &Z1, &flowX1, &flowY1, &Big1, &Small1, &X2, &Y2, &Z2, &flowX2, &flowY2, &Big2,
+                                    &Small2, &X3, &Y3, &Z3, &flowX3, &flowY3, &Big3, &Small3, &Flags);
+
+                CWaterLevel::AddWaterLevelTriangle(X1, Y1, CRenPar(Z1, Big1, Small1, flowX1, flowY1), X2, Y2,
+                                                   CRenPar(Z2, Big2, Small2, flowX2, flowY2), X3, Y3,
+                                                   CRenPar(Z3, Big3, Small3, flowX3, flowY3), Flags);
+            }
+        }
+    }
+    CFileMgr::CloseFile(FileID);
+
+    FillQuadsAndTrianglesList();
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
+
+    if (!gpWaterTex)
+    {
+        gpWaterTex = RwTextureRead("waterclear256", NULL);
+    }
+    unk_c228a8 = RwTextureGetRaster(gpWaterTex);
+
+    if (!gpSeaBedTex)
+    {
+        gpSeaBedTex = RwTextureRead("seabd32", NULL);
+    }
+    unk_c228b0 = RwTextureGetRaster(gpSeaBedTex);
+
+    if (!gpWaterWakeTex)
+    {
+        gpWaterWakeTex = RwTextureRead("waterwake", NULL);
+    }
+    texWaterwakeRaster = RwTextureGetRaster(gpWaterWakeTex);
+
+    CTxdStore::PopCurrentTxd();
+}
+
 void CWaterLevel::FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVertex1, CWaterVertex *pLineVertex2,
                                     float *pTotalChange)
 {

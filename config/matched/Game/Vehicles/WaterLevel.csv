@@ -41,6 +41,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6ea9f0,src/Game/Vehicles/WaterLevel.cpp,?SetUpWaterFog@CWaterLevel@@SAXHHHH@Z,nonmatching,352,90,,,,
 6eab50,src/Game/Vehicles/WaterLevel.cpp,?HandleBeachToysStuff@CWaterLevel@@SAXXZ,matching,80,90,,,,
 6eaba0,src/Game/Vehicles/WaterLevel.cpp,?CreateBeachToy@CWaterLevel@@SAPAVCObject@@ABVCVector@@W4eBeachToy@@@Z,matching,736,90,8488d0,32,cc,8488d0
+6eae80,src/Game/Vehicles/WaterLevel.cpp,?WaterLevelInitialise@CWaterLevel@@SAXXZ,matching,2064,90,,,,
 6eb690,src/Game/Vehicles/WaterLevel.cpp,?GetWaterLevel@CWaterLevel@@SA_NMMMPAM_NPAVCVector@@@Z,matching,128,90,,,,
 6eb710,src/Game/Vehicles/WaterLevel.cpp,?PreRenderWater@CWaterLevel@@SAXXZ,matching,256,90,,,,
 6ed6d0,src/Game/Vehicles/WaterLevel.cpp,?SplitWaterRectangleAlongYLine@CWaterLevel@@SAXHHHHHVCRenPar@@000@Z,nonmatching,720,90,,,,
