@@ -28,7 +28,6 @@ name,label
 ?FinalShutdown@CGame@@SAXXZ,_ZN5CGame13FinalShutdownEv
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
-?GetFadeStage@CCamera@@QAEHXZ,CCamera__GetFadeStage
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?InitPerFrame@CFont@@SAXXZ,_ZN5CFont12InitPerFrameEv
 ?InitPerFrame@CSprite2d@@SAXXZ,_ZN9CSprite2d12InitPerFrameEv

@@ -5,6 +5,7 @@
 #include "../Renderer/color.h"
 #include "../Core/controllerconfig.h"
 #include "../Core/Timer.h"
+#include "../Renderer/sprite2d.h"
 #include <rwcore.h>
 
 class CRect;
@@ -72,32 +73,68 @@ enum
     REDEFINE_ERROR_UNBOUND_GENERAL,
 };
 
+// FrontEndSprites's indices (Android's): PC loads them from four TXDs, frontend1 (to SPRITEI_MENU_BACKGROUND2),
+// frontend2 (to SPRITEI_MENU_BACKGROUND8_A), frontend3 (to SPRITEI_MOUSE_POINTER) and frontend_pc
+enum
+{
+    SPRITEI_MENU_ARROW,
+    SPRITEI_FE_RADIO_1,
+    SPRITEI_FE_RADIO_2,
+    SPRITEI_FE_RADIO_3,
+    SPRITEI_FE_RADIO_4,
+    SPRITEI_FE_RADIO_5,
+    SPRITEI_FE_RADIO_6,
+    SPRITEI_FE_RADIO_7,
+    SPRITEI_FE_RADIO_8,
+    SPRITEI_FE_RADIO_9,
+    SPRITEI_FE_RADIO_10,
+    SPRITEI_FE_RADIO_11,
+    SPRITEI_FE_RADIO_MP3,
+    SPRITEI_MENU_BACKGROUND2,
+    SPRITEI_MENU_BACKGROUND3,
+    SPRITEI_MENU_BACKGROUND4,
+    SPRITEI_MENU_BACKGROUND5,
+    SPRITEI_MENU_BACKGROUND6,
+    SPRITEI_MENU_BACKGROUND7,
+    SPRITEI_MENU_BACKGROUND8,
+    SPRITEI_MAP,
+    SPRITEI_MENU_BACKGROUND8_A,
+    SPRITEI_MENU_BACKGROUND8_B,
+    SPRITEI_MOUSE_POINTER,
+    SPRITEI_MOUSE_POINTER_CROSSHAIR,
+    SPRITEI_MAX_NUM,
+};
+
 // Android's members in Android's order, at the offsets PC's code uses (Frontend_PC.cpp). PC has members Android
 // doesn't (m_fieldNN) and lacks some of Android's mobile ones.
 class CMenuManager
 {
 public:
-    uint8 _pad00[0x20];  // 0x00: not declared yet
+    bool8 m_field0;  // 0x00: the stats' scroll direction (ProcessMenuOptions)
+    uint8 _pad01[0x04 - 0x01];  // 0x01: not declared yet
+    float m_field4;  // 0x04: the stats' scroll speed: 150, 20 faster, 0 stopped
+    uint8 m_field8;  // 0x08: Initialise sets it to 3, as Android's sets BriefDisplay
+    uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
     bool8 m_PrefsUseVibration;  // 0x20
     int8 m_field21;  // 0x21: saved with the settings
     uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
-    uint8 _pad28[0x30 - 0x28];  // 0x28: not declared yet
+    uint8 _pad28[0x2c - 0x28];  // 0x28: not declared yet
+    int32 m_field2c;  // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (Android's gMobileMenu.waypoint_blip)
     Int8 m_field30;  // 0x30: a CMenuSystem menu, -99 for none (SwitchMenuOnAndOff)
-    uint8 _pad31;  // 0x31: not declared yet
+    bool8 m_field31;  // 0x31
     bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
-    uint8 _pad34[0x38 - 0x34];  // 0x34: not declared yet
+    bool8 m_field34;  // 0x34
+    uint8 _pad35[0x38 - 0x35];  // 0x35: not declared yet
     RwInt32 m_KeyPressedCode;  // 0x38
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
                       // the gamma to it / 512
     float m_PrefsLOD;  // 0x40
     bool8 m_PrefsShowSubtitles;  // 0x44
-    bool8 m_field45;  // 0x45: CRadar::DisplayThisBlip's first legend group
-    bool8 m_field46;  // 0x46: its second
-    bool8 m_field47;  // 0x47: CRadar::DrawCoordBlip's normal blips on the frontend map
-    bool8 m_field48;  // 0x48: its third
-    bool8 m_field49;  // 0x49: CRadar::DrawRadarGangOverlay draws only with it set
+    bool8 m_field45[5];  // 0x45: the legend's groups, which SetDefaultPreferences sets in a loop (one dword and one
+                         // byte store): CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
+                         // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     bool8 m_field4a;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
     bool8 m_PrefsFrameLimiter;  // 0x4c
@@ -111,11 +148,12 @@ public:
     Int32 CurrentOption;  // 0x54
     bool8 ExitToOS;  // 0x58
     bool8 DisplayingMap;  // 0x59: Android's name
-    uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
+    bool8 m_field5a;  // 0x5a
+    bool8 m_field5b;  // 0x5b: what Process passes ProcessStreaming
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
     int8 m_field5e;  // 0x5e: WinMain's game state after a restart, 1 for the menu
-    uint8 _pad5f;  // 0x5f: not declared yet
+    bool8 m_field5f;  // 0x5f
     bool8 WantsToLoad;  // 0x60
     uint8 _pad61[0x64 - 0x61];  // 0x61: not declared yet
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
@@ -125,10 +163,12 @@ public:
     float m_field74;  // 0x74
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
     uint8 _pad79[0x7c - 0x79];  // 0x79: not declared yet
-    int32 m_field7c;  // 0x7c: InitialiseLanguage's system language
+    int32 m_field7c;  // 0x7c: InitialiseLanguage's system language; the constructor sets it to 9
     int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
-    uint8 _pad85[0x8c - 0x85];  // 0x85: not declared yet
+    int8 m_previousLanguage;  // 0x85
+    uint8 _pad86[0x88 - 0x86];  // 0x86: not declared yet
+    LANGUAGE m_SystemLanguage;  // 0x88
     bool8 LoadedLanguage;  // 0x8c
     uint8 _pad8d[0x90 - 0x8d];  // 0x8d: not declared yet
     Int32 ListSelection;  // 0x90
@@ -159,13 +199,17 @@ public:
     Int32 WinMousePosY;  // 0xe4
     bool m_PrefsSavePhotosToGallery;  // 0xe8
     bool8 m_MainMenu;  // 0xe9
-    uint8 _padea;  // 0xea: not declared yet
+    uint8 CurrentPadInUse;  // 0xea
     bool8 bFrontEnd_ReloadObrTxtGxt;  // 0xeb
     void *m_fieldec;  // 0xec: CheckRedefineControlInput tests it with pControlEdit
     RwInt32 *pControlEdit;  // 0xf0
-    uint8 _padf4[0x15d - 0xf4];  // 0xf4: not declared yet
+    bool8 m_fieldf4;  // 0xf4: Initialise only goes back to the first screen when it's clear
+    CSprite2d FrontEndSprites[SPRITEI_MAX_NUM];  // 0xf8
+    bool8 TexturesLoaded;  // 0x15c
     Int8 CurrentScreen;  // 0x15d
-    uint8 _pad15e[0x161 - 0x15e];  // 0x15e: not declared yet
+    Int8 PreviousScreen;  // 0x15e
+    int8 m_field15f;  // 0x15f: the save slot chosen (Android's gMobileMenu.SelectedSlot)
+    uint8 CurrentSelectedMissionPack;  // 0x160
 
     struct MissionPackStruct
     {
@@ -197,13 +241,38 @@ public:
     bool8 CanBeDefined;  // 0x1b14
     bool8 JustExitedRedefine;  // 0x1b15
     int CurrentHelperMessage;  // 0x1b18
+    uint32 TimeToStopPadShaking;  // 0x1b1c
 
+    CMenuManager();
+    ~CMenuManager();
+    void Initialise();
+    void LoadAllTextures();
+    void SwapTexturesRound(bool8 loadMap);
+    void ScrollRadioStations(Int8 direction);
+    void SetFrontEndRenderStates();
+    bool8 HasLanguageChanged();
+    void ProcessStreaming(bool8 bLoadAllModels);
+    void SmallMessageScreen(const char *pMsg);
+    void PrintRadioIcons();
+    void PrintStats();
+    void PrintMap();
+    void PrintBrief();
+    Int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value,
+                        int seg_size);
+    void JumpToGenericMessageScreen(int8 NewScreen, const char *HeadingText, const char *ErrorText);
+    void SwitchMenuOnAndOff();
+    void ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption);
+    void ProcessFileActions();
+    void DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align);
+    void DrawStandardMenus(bool8 DrawingCurrentScreen);
+    void DrawBackground();
+    void CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight);
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
                     uint8 background);
     void DrawFrontEnd();
     void Process();
     void UnloadTextures();
-    void MessageScreen(const char *pText, bool bFullScreen, bool bPushBack);
+    void MessageScreen(const char *pMsg, bool bClearScreen, bool bLoadingScreen);
     bool8 CheckMissionPackValidMenu();
     void ProcessMissionPackNewGame();
     void UserInput();

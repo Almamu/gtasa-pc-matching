@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CTaskComplexUseEffectRunning__getId
+public _ZNK28CTaskComplexUseEffectRunning11GetTaskTypeEv
 .text segment byte public use32 'CODE'
-CTaskComplexUseEffectRunning__getId:
+_ZNK28CTaskComplexUseEffectRunning11GetTaskTypeEv:
 mov eax, 0103h
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

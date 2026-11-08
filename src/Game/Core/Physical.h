@@ -114,6 +114,7 @@ public:
     void ApplyMoveForce(CVector vecForce);
     float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);
+    float GetDistanceTravelled() { return m_fTrueDistanceTravelled; }
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
@@ -140,12 +141,6 @@ public:
     void AddCollisionRecord(CEntity *pEntity);
     void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }
     bool ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude);
-    bool ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude);
-    bool ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
-                            float &fImpulseMagnitudeB);
-    bool ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA, float &fImpulseMagnitudeB);
-    bool ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude, CVector &vecMoveInc,
-                           CVector &vecTurnInc);
     bool ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset, float fCompressionRatio,
                               float fSuspensionBias, float &fImpulseMagnitude);
     bool ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
@@ -153,8 +148,6 @@ public:
                                  float &fImpulseMagnitude);
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
                               CVector &vecSpeed);
-    bool ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
-                                 CVector &vecSpeed);
     void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
     void ApplyGravity();
     void ApplyFrictionMoveForce(CVector vecForce);
@@ -163,7 +156,6 @@ public:
     void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
     bool GetHasCollidedWithAnyObject();
     void RemoveRefsToEntity(CEntity *pEntity);
-    void DettachEntityFromEntity(float height, float direction, float strength, bool bMakeSpin);
     void DettachAutoAttachedEntity();
     Bool8 CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
     void ApplyAirResistance();
@@ -174,12 +166,10 @@ public:
     void ApplySpeed();
     void ApplyFriction();
     bool ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint);
-    bool ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint);
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt);
     void PositionAttachedEntity();
     bool CheckCollision_SimpleCar();
     bool ProcessCollisionSectorList(Int32 x, Int32 y);
-    bool ProcessShiftSectorList(Int32 x, Int32 y);
     bool ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList);
     void FlushDamagedPieceRecord()
     {

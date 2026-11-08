@@ -20,7 +20,7 @@ extern aSX:byte
 extern aStart_combo:byte
 extern aStart_levels:byte
 extern fZero:byte
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern meleeLevels:byte
 extern mode:byte
 extern sscanf:near
@@ -338,7 +338,7 @@ cmp edi, eax
 jl short loc_5bf0c0
 db 0E9h,0B7h,01h,00h,00h ; jmp 0x5bf2c3
 loc_5bf10c:
-mov dword ptr [ebp + meleeData], edi
+mov dword ptr [ebp + _ZN16CTaskSimpleFight12m_aComboDataE], edi
 db 0E9h,0ACh,01h,00h,00h ; jmp 0x5bf2c3
 loc_5bf117:
 lea eax, [esp + 028h]

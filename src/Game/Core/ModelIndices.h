@@ -14,6 +14,8 @@ extern UInt16 MI_HYDRAULICS;
 extern UInt16 MI_STEREO_UPGRADE;
 extern UInt16 MI_OFFROAD_WHEEL;
 extern UInt16 MI_PICKUP_ADRENALINE;
+extern UInt16 MI_PICKUP_BODYARMOUR;
+extern UInt16 MI_PICKUP_HEALTH;
 extern UInt16 MI_JELLYFISH;
 extern UInt16 MI_JELLYFISH01;
 extern UInt16 MI_COLLECTABLE1;
@@ -34,8 +36,6 @@ extern UInt16 MI_TRAINCROSSING;
 // Android calls these MI_FIRE_HYDRANT, MI_MLAMPPOST, MI_SINGLESTREETLIGHTS1 to 3, MI_DOUBLESTREETLIGHTS, MI_TRAINCROSSING1, MI_MAGNOCRANE,
 // MI_CRANETROLLEY and MI_QUARRYCRANE_ARM: these are the binary's names for them
 extern UInt16 miFireHydrant;
-extern UInt16 MI_PARKINGMETER;
-extern UInt16 miParkingmeterG;  // Android's MI_PARKINGMETER2
 extern UInt16 miMagnocrane5SFS;
 extern UInt16 miBonyrdwindsock;
 extern UInt16 miMlamppost;
@@ -47,6 +47,8 @@ extern UInt16 miTraincross1;
 extern UInt16 miMagnoCrane03;
 extern UInt16 miTwrCraneM02;
 extern UInt16 miQuarryCranearm;
+// Android's MI_GANG_SMOKE
+extern UInt16 miCjCiggy;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
 extern UInt16 MI_ESCALATORSTEP8;
@@ -78,6 +80,8 @@ extern UInt16 MI_KMB_ROCK;
 extern UInt16 MI_KMB_PLANK;
 extern UInt16 MI_KMB_BOMB;
 extern UInt16 MI_MINI_MAGNET;
+// Android's MI_GANG_DRINK
+extern UInt16 miCjBearBottle;
 extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

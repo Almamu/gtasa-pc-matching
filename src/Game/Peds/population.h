@@ -10,6 +10,16 @@ class CObject;
 class CPed;
 class CVector;
 
+// The DWARF's anonymous enum (population.h:62): a ped model's race (CPopulation::FindPedRaceFromName)
+enum
+{
+    RACE_UNKNOWN,
+    RACE_BLACK,
+    RACE_WHITE,
+    RACE_ORIENTAL,
+    RACE_HISPANIC,
+};
+
 class CLoadedCarGroup
 {
 public:
@@ -20,6 +30,7 @@ public:
     Int32 GetMember(Int32 Member);
     Int32 CountMembers();
     Int32 PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars);
+    Int32 PickLeastUsedModel(Int32 MaxUsage);
     void SortBasedOnUsage();
 };
 
@@ -38,6 +49,7 @@ public:
     static float PedDensityMultiplier;
     static CLoadedCarGroup m_LoadedGangCars[11];
     static void Initialise();
+    static Int32 FindPedRaceFromName(char *NameString);
     static void ManageAllPopulation();
     static void LoadPedGroups();
     static void LoadCarGroups();
@@ -102,6 +114,21 @@ public:
                                           bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
     static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
+    static void SetPedGroupPed(Int32 TotalPedGroup, Int32 PedWithinGroup, Int32 MI)
+    {
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = MI;
+    }
+    static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
+    {
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = 2000;
+    }
+    static void SetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup, Int32 MI) { m_CarGroups[CarGroup][CarWithinGroup] = MI; }
+    static void SetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
+    {
+        m_CarGroups[CarGroup][CarWithinGroup] = 2000;
+    }
+    static void SetNumPedsInGroup(Int32 TotalPedGroup, Int32 Num) { m_nNumPedsInGroup[TotalPedGroup] = Num; }
+    static void SetNumCarsInGroup(Int32 CarGroup, Int32 Num) { m_nNumCarsInGroup[CarGroup] = Num; }
     static Int32 GetNumCarsInGroup(Int32 CarGroup) { return m_nNumCarsInGroup[CarGroup]; }
     static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
     {

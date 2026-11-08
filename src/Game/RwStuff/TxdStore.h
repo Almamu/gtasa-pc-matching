@@ -30,6 +30,7 @@ public:
     static void RemoveTxdSlot(int32 index);
     static bool IsValidSlot(int32 index) { return ms_pTxdPool->GetSlot(index) != NULL; }
     static RwTexDictionary *GetTxd(int32 index) { return ms_pTxdPool->GetSlot(index)->pTxd; }
+    static void SetParentTxdSlot(int32 index, int32 parent) { ms_pTxdPool->GetSlot(index)->parentId = parent; }
     static int32 GetParentTxdSlot(int32 index) { return ms_pTxdPool->GetSlot(index)->parentId; }
     static int32 FindTxdSlot(const char *pName);
     static int32 FindTxdSlotFromHashKey(const int32 hashKey);
