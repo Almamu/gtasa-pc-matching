@@ -8,6 +8,9 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
+#include "../Collision/ColTriangle.h"
+#include "../RwStuff/handy.h"
+#include "../Animation/AnimBlendClumpData.h"
 #include "../Core/Crime.h"
 #include "../Core/Fire.h"
 #include "../Core/localisation.h"
@@ -520,6 +523,127 @@ void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CV
 
     g_fx.m_fxSysGunshell->AddParticle((RwV3d *)&posGunshell, (RwV3d *)&gunshellSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
                                       0);
+}
+
+void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *pColPoint, eWeaponType nWeaponType,
+                                              const CVector &vecShotStart, const CVector &vecShotEnd)
+{
+    CColPoint TempColPoint;
+
+    CVehicle *pHitVehicle;
+
+    CColLine BulletLine;
+    CColSphere HeadSphere;
+    float CollisionRatio;
+
+    UInt16 passenger_loop;
+
+    if (!(*ppHitEntity)->GetIsTypeVehicle())
+        return;
+
+    pHitVehicle = (CVehicle *)*ppHitEntity;
+
+    TempColPoint = *pColPoint;
+
+    CollisionRatio = 1.0f;
+    bool bHitAPedInAVehicle = false;
+
+    BulletLine = CColLine(vecShotStart, vecShotEnd);
+
+    if (pHitVehicle->pDriver && pHitVehicle->pDriver->m_nPedFlags.bCanBeShotInVehicle)
+    {
+        CVector vec(0.0f, 0.0f, 0.0f);
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pHitVehicle->pDriver->m_pRwObject);
+        int32 nBone = RpHAnimIDGetIndex(pHierarchy, pHitVehicle->pDriver->m_aPedFrames[PED_HEAD]->boneTag);
+
+        RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+
+        RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
+
+        HeadSphere.Set(0.2f, CVector(vec.x, vec.y, vec.z + 0.1f), 0, PED_SPHERE_HEAD, 255);
+
+        if (CCollision::ProcessLineSphere(BulletLine, HeadSphere, *pColPoint, CollisionRatio))
+        {
+            *ppHitEntity = pHitVehicle->pDriver;
+            bHitAPedInAVehicle = true;
+        }
+    }
+
+    for (passenger_loop = 0; passenger_loop < 8; passenger_loop++)
+    {
+        if (pHitVehicle->pPassengers[passenger_loop] &&
+            pHitVehicle->pPassengers[passenger_loop]->m_nPedFlags.bCanBeShotInVehicle)
+        {
+            CVector vec(0.0f, 0.0f, 0.0f);
+            RpHAnimHierarchy *pHierarchy =
+                GetAnimHierarchyFromSkinClump((RpClump *)pHitVehicle->pPassengers[passenger_loop]->m_pRwObject);
+            int32 nBone = RpHAnimIDGetIndex(pHierarchy,
+                                            pHitVehicle->pPassengers[passenger_loop]->m_aPedFrames[PED_HEAD]->boneTag);
+
+            RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+
+            RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
+
+            HeadSphere.Set(0.2f, CVector(vec.x, vec.y, vec.z + 0.1f), 0, PED_SPHERE_HEAD, 255);
+
+            if (CCollision::ProcessLineSphere(BulletLine, HeadSphere, *pColPoint, CollisionRatio))
+            {
+                *ppHitEntity = pHitVehicle->pPassengers[passenger_loop];
+                bHitAPedInAVehicle = true;
+            }
+        }
+    }
+
+    if (pHitVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+        DotProduct(vecShotEnd - vecShotStart, pHitVehicle->GetMatrix().GetForward()) < 0.0f &&
+        (DotProduct(vecShotEnd - vecShotStart, pHitVehicle->GetMatrix().GetUp()) <= 0.0f ||
+         pHitVehicle->m_nVehicleFlags.bIsBig))
+    {
+        CColModel &VehicleCol = pHitVehicle->GetColModel();
+        CCollisionData *pColData = VehicleCol.GetCollisionData();
+
+        if (pColData->m_nNoOfTriangles > 0)
+        {
+            bool bHitWindScreen = false;
+
+            CMatrix &matA = pHitVehicle->GetMatrix();
+            CMatrix matBA = Invert(matA, matBA);
+
+            BulletLine.m_vecStart = matBA * BulletLine.m_vecStart;
+            BulletLine.m_vecEnd = matBA * BulletLine.m_vecEnd;
+
+            CCollision::CalculateTrianglePlanes(&VehicleCol);
+            for (int16 i = 0; i < pColData->m_nNoOfTriangles; i++)
+            {
+                if (g_surfaceInfos.IsGlass(pColData->m_pTriangleArray[i].m_nSurfaceType))
+                {
+                    if (CCollision::TestLineTriangle(BulletLine, pColData->m_pTriCompressedVectorArray,
+                                                     pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i]))
+                    {
+                        bHitWindScreen = true;
+                        break;
+                    }
+                }
+            }
+
+            if (bHitWindScreen)
+            {
+                CAutomobile *pCar = (CAutomobile *)pHitVehicle;
+                if (pCar->Damage.ProgressPanelDamage(WINDSCREEN_PANEL))
+                {
+                    if (pCar->Damage.GetPanelStatus(WINDSCREEN_PANEL) == DT_PANEL_BASHED2)
+                        pCar->Damage.ProgressPanelDamage(WINDSCREEN_PANEL);
+                    pCar->SetPanelDamage(WINDSCREEN_PANEL, true);
+                }
+            }
+        }
+    }
+
+    if (!bHitAPedInAVehicle)
+    {
+        *ppHitEntity = pHitVehicle;
+        *pColPoint = TempColPoint;
+    }
 }
 
 bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,

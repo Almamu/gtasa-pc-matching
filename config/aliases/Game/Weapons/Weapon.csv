@@ -1,6 +1,7 @@
 name,label
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ??K@YA?AVCVector@@ABV0@M@Z,_scaleVector
 ??_C@_08KLONKFEB@spraycan?$AA@,aSpraycan_0
 ??_C@_0N@GOMJCMDH@extinguisher?$AA@,aExtinguisher_0
@@ -36,6 +37,7 @@ name,label
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?Shutdown@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo8ShutdownEv
+?TestLineTriangle@CCollision@@SA_NABVCColLine@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@@Z,sub_413ac0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThisPedShouldBeKilledForFrenzy@CDarkel@@SA_NPBVCPed@@@Z,_ZN7CDarkel30ThisPedShouldBeKilledForFrenzyEPK4CPed
 ?ThisVehicleShouldBeKilledForFrenzy@CDarkel@@SA_NPBVCVehicle@@@Z,_ZN7CDarkel34ThisVehicleShouldBeKilledForFrenzyEPK8CVehicle
@@ -50,6 +52,7 @@ name,label
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
+?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
