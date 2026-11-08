@@ -102,6 +102,10 @@ _rpD3D9VertexShaderCachePurge(void)
     LastVertexShaderDesc = &VertexShaderCache[0];
 }
 
+#ifdef NONMATCHING
+/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the descriptor in esi and
+   the search's low bound in edi, and work out memmove's size as two products; cl 13 swaps the two registers and
+   subtracts first (`(n - position) * 20`, whatever form the source has). The flow is the same */
 /* Where desc is in the cache, or -1 - where it would go */
 static RwInt32
 D3D9VertexShaderCacheFind(RwUInt32 desc)
@@ -227,6 +231,7 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 
     return LastVertexShaderDesc->shader;
 }
+#endif
 
 /* How many constants the vertex shaders can use, at most 256 */
 #define D3D9VERTEXSHADERSETMAXCONSTANTS()                                                                              \
@@ -239,6 +244,10 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
         }                                                                                                              \
     } while (0)
 
+#ifdef NONMATCHING
+/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which pop edi right after the
+   memset's rep stosd and store LastVertexShaderDesc before the last three constants; cl 13 pops it at each return and
+   stores it after them. It also clears DeclTypes' bits with a dword `and`, where the original has `and al, 0C1h` */
 void
 _rpD3D9VertexShaderCacheOpen(void)
 {
@@ -295,11 +304,17 @@ _rpD3D9VertexShaderCacheOpen(void)
         D3D9UseVersion = 0;
     }
 }
+#endif
 
 /* Whether a vector's squared length (a float, compared by its bits) is outside [min, max] */
 #define D3D9LENGTHSQOUTSIDE(v, minBits, maxBits)                                                                       \
     (*(const RwInt32 *)&(v) > (maxBits) || *(const RwInt32 *)&(v) < (minBits))
 
+#ifdef NONMATCHING
+/* Not matching: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the 1.1f and 0.9f
+   limits and the length in argument slots and its one local for fogEnabled; cl 13 uses the slots for other locals and
+   a frame of 8. It also inserts numTexCoords with xor/and/xor where cl has and/or, and sets normals after
+   RpD3D9GeometryGetUsageFlags, where cl sets it before the call */
 void
 _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)
 {
@@ -432,6 +447,7 @@ _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9Vert
         }
     }
 }
+#endif
 
 void
 _rxD3D9VertexShaderDefaultEndCallBack(void *object, RwUInt32 type, _rpD3D9VertexShaderDescriptor *desc)

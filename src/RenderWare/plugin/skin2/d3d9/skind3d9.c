@@ -31,8 +31,27 @@ while (0)
 
 SkinGlobals _rpSkinGlobals;
 
-/* qsort's comparison of two used bone indices, the next function in skind3d9.obj (7c8720, still in asm) */
-extern int BonesUsedSort(const void *a, const void *b);
+RwBool _rpSkinPipelinesDestroy(void)
+{
+    RwInt32 i;
+
+    for (i = 0; i < rpSKIND3D9PIPELINEMAX - 1; i++)
+    {
+        if (_rpSkinGlobals.platform.pipelines[i])
+        {
+            RxPipelineDestroy(_rpSkinGlobals.platform.pipelines[i]);
+            _rpSkinGlobals.platform.pipelines[i] = NULL;
+        }
+    }
+
+    return TRUE;
+}
+
+/* qsort's comparison of two used bone indices */
+int BonesUsedSort(const void *a, const void *b)
+{
+    return *(const RwUInt8 *)a - *(const RwUInt8 *)b;
+}
 
 #ifdef NONMATCHING
 /* Not matching: the SDK's skind3d9.obj (48 build 9044) has the game's bytes, which push esi on entry and ebx only once
