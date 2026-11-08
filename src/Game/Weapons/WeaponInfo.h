@@ -157,7 +157,9 @@ public:
             uint32 bAimWithArm : 1;  // WEAPONINFO_AIMWITHARM
             uint32 bFirstPerson : 1;  // WEAPONINFO_FIRSTPERSON
             uint32 bOnlyFreeAim : 1;  // WEAPONINFO_ONLYFREEAIM
-            uint32 : 9;
+            uint32 : 5;
+            uint32 bHeavy : 1;  // WEAPONINFO_HEAVY
+            uint32 : 3;
             uint32 bCrouchFire : 1;  // WEAPONINFO_CROUCHFIRE
         };
     };
@@ -226,6 +228,8 @@ public:
     bool GetCanAim() { return bCanAim; }
     bool GetAimWithArm() { return bAimWithArm; }
     bool GetOnlyFreeAim() { return bOnlyFreeAim; }
+    bool GetFirstPerson() { return bFirstPerson; }
+    bool GetHeavy() { return bHeavy; }
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }

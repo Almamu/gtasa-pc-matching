@@ -24,6 +24,22 @@ public:
     static void FinishAnimLaunchCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
+// 0x14 bytes (operator new in CTaskSimplePlayerOnFoot::PlayerControlZelda)
+class CTaskComplexJump : public CTaskComplex
+{
+    int32 m_nForceClimb;  // 0x0c
+    bool m_bUsePlayerLaunchForce;  // 0x10
+public:
+    CTaskComplexJump(int32 nForceClimb);
+    virtual ~CTaskComplexJump();
+    virtual CTask *Clone() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
 // Android's eClimbHeights
 enum
 {

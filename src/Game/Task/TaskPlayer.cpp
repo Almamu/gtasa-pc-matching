@@ -1,4 +1,5 @@
 #include "TaskPlayer.h"
+#include "../Animation/AnimBlendAssocGroup.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -6,6 +7,7 @@
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
+#include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -368,6 +370,200 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 }
 #endif
+
+void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
+{
+    CTaskSimpleDuck *pDuckTask = (CTaskSimpleDuck *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryDuck();
+    if (pDuckTask == NULL)
+        return;
+
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    CVector2D vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
+    vec2dStickVector /= 128.0f;
+    float moveBlendRatio = vec2dStickVector.Magnitude();
+    if (pPlayerPed->m_pAttachToEntity)
+        moveBlendRatio = 0.0f;
+    else if (moveBlendRatio > 1.0f)
+        moveBlendRatio = 1.0f;
+
+    if (pDuckTask->GetIsFinished() || pDuckTask->GetIsAborting())
+        return;
+
+    // PC also stands up on sprint, and its pad calls take no arguments
+    if (pPad->DuckJustDown() || pPad->GetSprint() || pPad->JumpJustDown() || pPad->ExitVehicleJustDown() ||
+        !CTaskSimpleDuck::CanPedDuck(pPlayerPed))
+    {
+        // PC's blend delta is a writable static where Android has 4.0f
+        static float fBlendDelta = 4.0f;
+        CAnimBlendAssociation *pAnim;
+        pPlayerPed->GetPedIntelligence()->ClearTaskDuckSecondary();
+        float TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED = 1.5f;
+        if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
+            !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+        {
+            if (moveBlendRatio > 0.5f)
+            {
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
+                                                     ANIM_STD_WEAPON_FWD, fBlendDelta);
+                pAnim->SetFlag(ASSOC_RUNNING);
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
+                CVector2D vecTempGunMove(1.0f, 0.0f);
+                pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->ControlGunMove(&vecTempGunMove);
+            }
+        }
+        else
+        {
+            if (pPad->GetSprint() && moveBlendRatio > 0.5f)
+            {
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
+                                                     ANIM_STD_RUN, fBlendDelta);
+                pAnim->SetFlag(ASSOC_RUNNING);
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
+                pPlayerPed->m_eMoveState = PEDMOVE_RUN;
+                pPlayerPed->m_eMoveStateAnim = PEDMOVE_RUN;
+            }
+            else if (moveBlendRatio > 0.5f)
+            {
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
+                                                     ANIM_STD_WALK, fBlendDelta);
+                pAnim->SetFlag(ASSOC_RUNNING);
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
+                pPlayerPed->m_eMoveState = PEDMOVE_WALK;
+                pPlayerPed->m_eMoveStateAnim = PEDMOVE_WALK;
+            }
+        }
+    }
+    // PC aims only with the target button
+    else if (pPad->GetTarget() && !pPlayerPed->GetWeapon()->IsTypeMelee())
+    {
+        if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+        {
+            float fStickAngle =
+                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
+                TheCamera.Orientation;
+            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
+            if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
+                moveBlendRatio = 0.0f;
+            vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
+            vec2dStickVector.y =
+                -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
+            if (pPlayerPed->GetWeaponLockOnTarget())
+            {
+                CVector vecToTarget = pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition();
+                pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-vecToTarget.x, vecToTarget.y);
+            }
+            else
+                pPlayerPed->m_fDesiredHeading = fStickAngle;
+        }
+        pDuckTask->ControlDuckMove(vec2dStickVector);
+        pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+    }
+    else
+    {
+        if (moveBlendRatio > 0.0)
+        {
+            float fStickAngle =
+                CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
+                TheCamera.Orientation;
+            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            pPlayerPed->m_fDesiredHeading = fStickAngle;
+            if (!CGameLogic::IsPlayerAllowedToGoInThisDirection(
+                    pPlayerPed, CVector(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f), 0.0f))
+                moveBlendRatio = 0.0f;
+        }
+        pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
+        pDuckTask->ControlDuckMove(CVector2D(0.0f, -moveBlendRatio));
+    }
+}
+
+void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const bool bMoveOnly)
+{
+    // PC reads the camera's orientation before anything else
+    float fCamOrientation = TheCamera.Orientation;
+    pPlayerPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    float fStickX = pPad->GetPedWalkLeftRight();
+    float fStickY = pPad->GetPedWalkUpDown();
+    CVector2D vec2DStickVector(fStickX, fStickY);
+    float moveBlendRatio = vec2DStickVector.Magnitude() / 60.0f;
+    // PC keeps the stick when attached
+    if (pPlayerPed->m_pAttachToEntity)
+        moveBlendRatio = 0.0f;
+    if (pPad->GetPedWalk() && moveBlendRatio > 1.0f)
+        moveBlendRatio = 1.0f;
+
+    if (moveBlendRatio > 0.0f)
+    {
+        float fStickAngle =
+            CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY) - fCamOrientation;
+        fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+        pPlayerPed->m_fDesiredHeading = fStickAngle;
+        if (CGameLogic::IsPlayerAllowedToGoInThisDirection(
+                pPlayerPed, CVector(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f), 0.0f))
+        {
+            float maxAccel = 0.07f * CTimer::GetTimeStep();
+            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
+            else if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio < -maxAccel)
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio -= maxAccel;
+            else
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
+        }
+        else
+            pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+    }
+    else
+        pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+
+    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
+        !(pPlayerPed->m_pGroundPhysical && pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass &&
+          !pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed) &&
+        !(pPlayerPed->GetPedIntelligence()->GetTaskHold(false) &&
+          pPlayerPed->GetPedIntelligence()->GetTaskHold(false)->GetIsAnimPlaying()))
+    {
+        CAnimBlendAssocGroup *pAssocGroup = CAnimManager::GetAnimBlendAssoc(pPlayerPed->m_motionAnimGroup);
+        if (!pPlayerPed->GetPlayerData()->m_bPlayerSprintDisabled &&
+            !g_surfaceInfos.CantSprintOn(pPlayerPed->m_LastMaterialToHaveBeenStandingOn) &&
+            pAssocGroup->GetAnimation(ANIM_STD_RUN)->GetAnimHierarchy() !=
+                pAssocGroup->GetAnimation(ANIM_STD_RUNFAST)->GetAnimHierarchy())
+        {
+            if (pPlayerPed->ControlButtonSprint(SPRINT_ON_FOOT) >= 1.0f)
+                pPlayerPed->m_eMoveState = PEDMOVE_SPRINT;
+        }
+        else if (pPad->GetSprint())
+            pPlayerPed->m_eMoveState = PEDMOVE_RUN;
+    }
+
+    pPlayerPed->SetRealMoveAnim();
+    // The DWARF's names, both unused: leftovers of a skating move
+    CAnimBlendAssociation *pSkateLeft = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->GetRwObject(), 11);
+    CAnimBlendAssociation *pSkateRight = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->GetRwObject(), 12);
+
+    if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed) && !bMoveOnly)
+        pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
+
+    if (!bMoveOnly && !pPlayerPed->m_nPedFlags.bIsInTheAir &&
+        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
+        pPad->JumpJustDown() && !pPad->GetTarget() && !pPlayerPed->m_pAttachToEntity)
+    {
+        if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA))
+        {
+            pPlayerPed->ClearWeaponTarget();
+            if (pPlayerPed->GetPedIntelligence()->GetTaskActive() &&
+                pPlayerPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() != CTaskTypes::TASK_COMPLEX_JUMP)
+                pPlayerPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexJump(0), false);
+        }
+    }
+
+    PlayIdleAnimations(pPlayerPed);
+    pPlayerPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+}
 
 bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
 {
