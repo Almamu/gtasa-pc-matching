@@ -211,7 +211,9 @@ public:
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
     uint8 _pad56[0x59 - 0x56];  // 0x56: not declared yet
     UInt8 ActiveCam;  // 0x59
-    uint8 _pad5a[0x84 - 0x5a];  // 0x5a: not declared yet
+    uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
+    UInt32 m_uiCamShakeStart;  // 0x5c
+    uint8 _pad60[0x84 - 0x60];  // 0x60: not declared yet
     int m_BlurBlue;  // 0x84
     int m_BlurGreen;  // 0x88
     int m_BlurRed;  // 0x8c
@@ -323,6 +325,7 @@ public:
     // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
     const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
     CVector *GetGameCamPosition();
+    void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
     void Init();
     void Process();
     void ProcessFade();
