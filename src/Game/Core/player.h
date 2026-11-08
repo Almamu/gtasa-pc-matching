@@ -109,7 +109,6 @@ public:
 class CPlayerInfo
 {
 public:
-    CVector GetPos();
     // PlayerState: playing, or why the player is being restarted. From the DWARF: an anonymous enum in the
     // original's CPlayerInfo (player.h line 204)
     enum
