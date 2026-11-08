@@ -16,11 +16,13 @@
 #include "../Maths/matrix.h"
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/PostEffects.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/worldscan.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
+#include "../skeleton/skeleton.h"
 #include <rwcore.h>
 #include <stdio.h>
 #include <string.h>
@@ -50,7 +52,13 @@ Int32 CWaterLevel::m_nWaterConfiguration;
 UInt32 CWaterLevel::m_nWaterTimeOffset;
 bool CWaterLevel::m_bWaterFog = true;
 bool CWaterLevel::m_bWaterFogScript = true;
+Int32 CWaterLevel::m_WaterFogHourOfDayStart = 4;
+Int32 CWaterLevel::m_WaterFogHourOfDayEnd = 9;
+Int32 CWaterLevel::m_WaterFogDensity = 26;
 float CWaterLevel::m_fWaterFogHeight = 12.0f;
+RwRGBA CWaterLevel::m_WaterFogCol = {255, 255, 255, 5};
+RwRGBA CWaterLevel::m_WaterFogInsideCol = {255, 255, 255, 40};
+float CWaterLevel::m_fWaterFogInsideFadeSpeed = 0.04f;
 CWaterLevel::waterFog CWaterLevel::ms_WaterFog;
 
 extern "C"
@@ -1321,6 +1329,155 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     gWaterFogIndex++;
 }
 #endif
+
+// unlike Android's, PC's inner loop has no n > 0 test around the buffer flush
+void CWaterLevel::RenderWaterFog()
+{
+    if (!m_bWaterFog || !m_bWaterFogScript)
+        return;
+
+    if (CWeather::UnderWaterness >= CPostEffects::GetWaterFXStartUnderWaterness())
+    {
+        gWaterFogIndex = 0;
+        return;
+    }
+
+    Int32 volumeDensity;
+
+    volumeDensity = CWeather::WaterFogFXControl * m_WaterFogDensity;
+
+    if (volumeDensity == 0)
+    {
+        gWaterFogIndex = 0;
+        return;
+    }
+
+    float fNextLayerHeightStep = m_fWaterFogHeight / volumeDensity;
+
+    Int32 numWaterFogVolumes = gWaterFogIndex;
+
+    gWaterFogIndex = 0;
+
+    if (gbPlayerIsInsideWaterFog)
+    {
+        fWaterFogInsideFader += m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
+        if (fWaterFogInsideFader > 1.0f)
+        {
+            fWaterFogInsideFader = 1.0f;
+        }
+        fWaterFogVolumeLeaveFadeWaitTimer = 40.0f;
+    }
+    else
+    {
+        fWaterFogVolumeLeaveFadeWaitTimer -= CTimer::GetTimeStep();
+        if (fWaterFogVolumeLeaveFadeWaitTimer <= 0.0f)
+        {
+            fWaterFogVolumeLeaveFadeWaitTimer = 0.0f;
+            fWaterFogInsideFader -= m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
+            if (fWaterFogInsideFader < 0.0f)
+            {
+                fWaterFogInsideFader = 0.0f;
+            }
+        }
+    }
+
+    gbPlayerIsInsideWaterFog = false;
+
+    if (fWaterFogInsideFader > 0.0f)
+    {
+        Int32 waterFogInsideAlpha = m_WaterFogInsideCol.alpha * fWaterFogInsideFader;
+
+        waterFogInsideAlpha = waterFogInsideAlpha * CWeather::WaterFogFXControl;
+
+        CPostEffects::ImmediateModeRenderStatesStore();
+        CPostEffects::ImmediateModeRenderStatesSet();
+
+        CPostEffects::DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, m_WaterFogInsideCol.red,
+                               m_WaterFogInsideCol.green, m_WaterFogInsideCol.blue, waterFogInsideAlpha, NULL);
+
+        CPostEffects::ImmediateModeRenderStatesReStore();
+
+        if (fWaterFogInsideFader == 1.0f)
+            return;
+    }
+
+    CPostEffects::ImmediateModeRenderStatesStore();
+    CPostEffects::ImmediateModeRenderStatesSet();
+
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    Int32 n = 0;
+    RwUInt32 transformFlags = rwIM3D_VERTEXXYZ;
+    Int32 maxVertices = 2046;
+
+    const Int32 alpha = m_WaterFogCol.alpha;
+    volumeDensity = (1.0f - fWaterFogInsideFader) * volumeDensity;
+
+    for (Int32 i = 0; i < numWaterFogVolumes; i++)
+    {
+        Int32 minX = ms_WaterFog.minX[i];
+        Int32 minY = ms_WaterFog.minY[i];
+        Int32 maxX = ms_WaterFog.maxX[i];
+        Int32 maxY = ms_WaterFog.maxY[i];
+        float z = ms_WaterFog.z[i];
+
+        RwReal fx[6];
+        RwReal fy[6];
+
+        fx[0] = minX;
+        fy[0] = minY;
+
+        fx[1] = maxX;
+        fy[1] = minY;
+
+        fx[2] = maxX;
+        fy[2] = maxY;
+
+        fx[3] = minX;
+        fy[3] = minY;
+
+        fx[4] = maxX;
+        fy[4] = maxY;
+
+        fx[5] = minX;
+        fy[5] = maxY;
+
+        for (int32 d = 0; d < volumeDensity; d++)
+        {
+            for (int32 i = 0; i < 6; i++)
+            {
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], fx[i], fy[i], z);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], m_WaterFogCol.red, m_WaterFogCol.green,
+                                    m_WaterFogCol.blue, alpha);
+                n++;
+
+                if (n == maxVertices)
+                {
+                    if (RwIm3DTransform(TempVertexBuffer.m_3d, maxVertices, NULL, transformFlags))
+                    {
+                        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                        RwIm3DEnd();
+                    }
+                    n = 0;
+                }
+            }
+
+            z += fNextLayerHeightStep;
+        }
+    }
+
+    if (n > 0)
+    {
+        if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+        {
+            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+            RwIm3DEnd();
+        }
+    }
+
+    CPostEffects::ImmediateModeRenderStatesReStore();
+}
 
 void CWaterLevel::RenderShipsOnHorizon()
 {

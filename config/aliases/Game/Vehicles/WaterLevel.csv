@@ -8,6 +8,7 @@ name,label
 ?MI_BEACHTOWEL04@@3GA,MI_BEACHTOWEL04
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,_ZN11CWaterLevel20RenderWaterRectangleEiiii7CRenParS0_S0_S0_
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScanThroughBlocks@CWaterLevel@@SAXXZ,_ZN11CWaterLevel17ScanThroughBlocksEv
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?TempBufferIndicesStored@@3HA,TempBufferIndicesStored
@@ -15,6 +16,8 @@ name,label
 ?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?TheCamera@@3VCCamera@@A,TheCamera
+?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
+?WaterFogFXControl@CWeather@@2MA,unk_c81338
 ?WaterLevelInitialise@CWaterLevel@@SAXXZ,_ZN11CWaterLevel20WaterLevelInitialiseEv
 ?Wavyness@CWeather@@2MA,_ZN8CWeather8WavynessE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
@@ -29,11 +32,17 @@ name,label
 ?m_NumBlocksOutsideWorldToBeRendered@CWaterLevel@@2HA,_ZN11CWaterLevel35m_NumBlocksOutsideWorldToBeRenderedE
 ?m_QuadsAndTrianglesInEachBlock@CWaterLevel@@2PAY0M@GA,unk_c21b70
 ?m_QuadsAndTrianglesList@CWaterLevel@@2PAGA,unk_c215f8
+?m_WaterFogCol@CWaterLevel@@2URwRGBA@@A,unk_8d37e8
+?m_WaterFogDensity@CWaterLevel@@2HA,unk_8d37e0
+?m_WaterFogInsideCol@CWaterLevel@@2URwRGBA@@A,unk_8d37ec
 ?m_aQuads@CWaterLevel@@2PAUCWaterQuad@@A,_ZN11CWaterLevel8m_aQuadsE
 ?m_aTriangles@CWaterLevel@@2PAUCWaterTriangle@@A,_ZN11CWaterLevel12m_aTrianglesE
 ?m_aVertices@CWaterLevel@@2PAUCWaterVertex@@A,_ZN11CWaterLevel11m_aVerticesE
 ?m_bWaterFog@CWaterLevel@@2_NA,unk_8d37d4
+?m_bWaterFogScript@CWaterLevel@@2_NA,_ZN11CWaterLevel17m_bWaterFogScriptE
+?m_fWaterFXStartUnderWaterness@CPostEffects@@2MA,_ZN12CPostEffects29m_fWaterFXStartUnderWaternessE
 ?m_fWaterFogHeight@CWaterLevel@@2MA,unk_8d37e4
+?m_fWaterFogInsideFadeSpeed@CWaterLevel@@2MA,unk_8d37f0
 ?m_nNumOfWaterQuads@CWaterLevel@@2HA,_ZN11CWaterLevel18m_nNumOfWaterQuadsE
 ?m_nNumOfWaterTriangles@CWaterLevel@@2HA,_ZN11CWaterLevel22m_nNumOfWaterTrianglesE
 ?m_nNumOfWaterVertices@CWaterLevel@@2HA,_ZN11CWaterLevel21m_nNumOfWaterVerticesE
@@ -64,6 +73,8 @@ __local_src_Game_Vehicles_WaterLevel__MultX,unk_8d38c8
 __local_src_Game_Vehicles_WaterLevel__MultY,unk_8d38e8
 __local_src_Game_Vehicles_WaterLevel__SmallWavesMult1,unk_871ffc
 __local_src_Game_Vehicles_WaterLevel__SmallWavesMult2,unk_872000
+__local_src_Game_Vehicles_WaterLevel__fWaterFogInsideFader,unk_c228ec
+__local_src_Game_Vehicles_WaterLevel__fWaterFogVolumeLeaveFadeWaitTimer,unk_c228f0
 __local_src_Game_Vehicles_WaterLevel__gWaterFogIndex,unk_c228e4
 __local_src_Game_Vehicles_WaterLevel__gbPlayerIsInsideWaterFog,unk_c228e8
 __real@00000000,fZero
