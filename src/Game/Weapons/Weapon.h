@@ -11,6 +11,8 @@ class CColModel;
 class CEntity;
 class FxSystem_c;
 class CPed;
+class CColPoint;
+class CVehicle;
 
 enum eWeaponState
 {
@@ -57,6 +59,17 @@ public:
     void StopWeaponEffect();
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
+    void DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
+                        CColPoint *pColPoint, int nIncrementalHit);
+    void FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle, CEntity *pShotOwner);
+    bool LaserScopeDot(CVector *ScreenCoords, float *fScale);
+    bool FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
+    // PC's returns whether it fired (FireFromCar tests it)
+    bool FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
+    static bool ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
+                                   CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
+                                   bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                   bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     // the shotgun, SMG and rifle slots: three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
     static bool WeaponGroupSharesAmmo(Int32 nSlot) { return nSlot == 3 || nSlot == 4 || nSlot == 5; }
     void Update(CPed *pOwnerPed);
@@ -82,6 +95,16 @@ public:
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);
+    static CEntity *FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange,
+                                                           CVector vecSource, float *pTargetScreenX,
+                                                           float *pTargetScreenY);
+    static void CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *pColPoint, eWeaponType nWeaponType,
+                                                const CVector &vecShotStart, const CVector &vecShotEnd);
+    bool FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn);
+    bool FireM16_1stPerson(CPed *pEntity);
+    static void DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget);
+    static void DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector *pShotOrigin, CVector *pShotTarget,
+                                    bool bDoVehicles);
 };
 
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage);
