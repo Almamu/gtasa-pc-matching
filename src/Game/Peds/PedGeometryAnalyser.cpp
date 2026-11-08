@@ -1018,20 +1018,20 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CV
                                         CModelInfo::GetModelInfo(entity.GetModelIndex())->GetColModel(), false, false);
 }
 
-#ifdef NONMATCHING
-// the two CVector temporaries of GetIsLineOfSightClear fill in another order
 int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,
                                             const int iMaxNoOfSamples)
 {
     if (CMaths::Abs(vStart.z - vEnd.z) > fMaxHeightChange)
-        return 0;
+        return WANDER_PATH_BLOCKED_HEIGHT;
 
     const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
-    CVector startPos = vStart;
-    CVector endPos = vEnd;
-    if (!CWorld::GetIsLineOfSightClear(CVector(startPos.x, startPos.y, fHeight), CVector(endPos.x, endPos.y, fHeight),
-                                       true, false, false, false, false, false, false))
-        return 1;
+    // FAKEMATCH (#1095): Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight); the original
+    // builds each end with fHeight first and then passes a whole copy of it
+    CVector startPos(vStart.x, vStart.y, fHeight);
+    CVector endPos(vEnd.x, vEnd.y, fHeight);
+    if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,
+                                       false))
+        return WANDER_PATH_BLOCKED_LOS;
 
     CVector w = vEnd - vStart;
     const float l = w.Magnitude();
@@ -1039,7 +1039,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     if (iNoOfSamples > iMaxNoOfSamples)
         iNoOfSamples = iMaxNoOfSamples;
     if (iNoOfSamples == 0)
-        return 4;
+        return WANDER_PATH_CLEAR;
 
     w.Normalise();
     int i;
@@ -1055,7 +1055,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
             CEntity *pHitEntity = NULL;
             if (!CWorld::ProcessVerticalLine(vWaterPos, fEndZ, colPoint, pHitEntity, true, false, false, false, false,
                                              false, NULL))
-                return 2;
+                return WANDER_PATH_BLOCKED_WATER;
         }
     }
 
@@ -1063,24 +1063,23 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     CEntity *pHitEntity = NULL;
     if (!CWorld::ProcessVerticalLine(vStart, vStart.z - 5.0f, colPoint, pHitEntity, true, false, false, false, false,
                                      false, NULL))
-        return 3;
+        return WANDER_PATH_BLOCKED_SHARP_DROP;
 
-    float z = colPoint.GetPosition().z;
+    float z = colPoint.GetPosition().z + 0.5f;
     for (i = 1; i < iNoOfSamples; i++)
     {
         CVector v1 = vStart + w * (float)i;
-        v1.z = z + 0.5f;
+        v1.z = z;
         if (!CWorld::ProcessVerticalLine(v1, v1.z - 2.0f, colPoint, pHitEntity, true, false, false, false, false, false,
                                          NULL))
-            return 3;
-        if (CMaths::Abs(colPoint.GetPosition().z - (z + 0.5f)) > 1.0f)
-            return 3;
-        z = colPoint.GetPosition().z;
+            return WANDER_PATH_BLOCKED_SHARP_DROP;
+        if (CMaths::Abs(colPoint.GetPosition().z - z) > 1.0f)
+            return WANDER_PATH_BLOCKED_SHARP_DROP;
+        z = colPoint.GetPosition().z + 0.5f;
     }
 
-    return 4;
+    return WANDER_PATH_CLEAR;
 }
-#endif
 
 void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity &entity, CVector &vMoveDir)
 {
