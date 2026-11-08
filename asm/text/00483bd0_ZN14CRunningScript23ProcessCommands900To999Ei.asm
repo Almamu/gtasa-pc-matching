@@ -10,11 +10,11 @@ extern CAudio__isWavEnded:near
 extern CAudio__isWavLoaded:near
 extern CAudio__playWav:near
 extern _ZN10CPlaceable10SetHeadingEf:near
-extern CGarages__FindIndexByName:near
+extern _ZN8CGarages15FindGarageIndexEPc:near
 extern CGarages__IsGarageClosed:near
 extern CGarages__IsGarageOpen:near
 extern CPhysical__setSomething:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CPlaceable__SetPositionVector:near
 extern CStuckCarCheck__AddCarToCheck:near
 extern CVector__Magnitude:near
@@ -1205,7 +1205,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea edx, [esp + 070h]
 push edx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 add esp, 4
 test ax, ax
 mov byte ptr [esp + 010h], 0
@@ -1222,7 +1222,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea edx, [esp + 070h]
 push edx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 add esp, 4
 test ax, ax
 mov byte ptr [esp + 010h], 0
@@ -2176,7 +2176,7 @@ mov byte ptr ds:[unk_ba67a7], 1
 call near ptr _Z13FindPlayerPedi
 add esp, 4
 mov ecx, eax
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 push 0
 push 0
 push 0

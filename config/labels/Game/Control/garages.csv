@@ -24,7 +24,7 @@ CGarages__ChangeGarageType,__placed_f4476d0,0
 CGarages__CountCarsInGarage,__placed_f44a210,0
 CGarages__DeActivateGarage,__placed_f447cb0,0
 CGarages__FindGarageForThisDoor,__placed_f44a240,0
-CGarages__FindIndexByName,__placed_f447680,0
+_ZN8CGarages15FindGarageIndexEPc,__placed_f447680,0
 CGarages__GetGarageDoorMoveMultiplier,__placed_f449c30,0
 CGarages__GivePlayerDetonator,__placed_f448660,0
 CGarages__HasResprayHappened,__placed_f447e10,0

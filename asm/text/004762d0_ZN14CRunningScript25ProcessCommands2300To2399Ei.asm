@@ -11,7 +11,7 @@ extern CCamera__IsPositionManipulated:near
 extern CCamera__IsTargetManipulated:near
 extern CCamera__setZoomFactors:near
 extern CCamera__transverse:near
-extern CGarages__FindIndexByName:near
+extern _ZN8CGarages15FindGarageIndexEPc:near
 extern CHud__HelpMessageShown:near
 extern CObject__LockDoorObject:near
 extern _ZN4CPed16DisablePedSpeechEs:near
@@ -1537,7 +1537,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript17CollectParametersEs
 lea eax, [esp + 02Ch]
 push eax
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 movsx eax, ax
 add esp, 4
 test eax, eax

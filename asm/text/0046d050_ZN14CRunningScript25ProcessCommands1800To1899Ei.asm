@@ -9,7 +9,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z:near
 extern CEntity__isBreakable?:near
-extern CObject__isDamaged:near
+extern _ZN7CObject15IsObjectDamagedEv:near
 extern CPedIntelligence__IsRespondingToEvent:near
 extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CStuckCarCheck__AddCarToCheck:near
@@ -767,7 +767,7 @@ je short loc_46d632
 mov byte ptr [esp + 010h], 1
 loc_46d632:
 mov ecx, eax
-call near ptr CObject__isDamaged
+call near ptr _ZN7CObject15IsObjectDamagedEv
 test al, al
 je short loc_46d64b
 mov eax, dword ptr ds:[unk_a43c90]

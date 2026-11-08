@@ -409,6 +409,7 @@ public:
     uint8 DoesLOSBulletHitPed(CColPoint &colPoint);
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
+    bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);
     bool IsAlive() const;
     void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }

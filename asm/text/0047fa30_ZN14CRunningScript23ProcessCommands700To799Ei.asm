@@ -10,7 +10,7 @@ extern CCamera__IsSphereVisible:near
 extern CCutscene__getCutSceneTimeInMS:near
 extern CFireManager__startFire2:near
 extern CGarages__ChangeGarageType:near
-extern CGarages__FindIndexByName:near
+extern _ZN8CGarages15FindGarageIndexEPc:near
 extern CPathNode__GetCoors:near
 extern CSurfaceData__IsSWater:near
 extern CTheZones__PointLiesWithinZoneNamed:near
@@ -1507,7 +1507,7 @@ mov ecx, esi
 call near ptr _ZN14CRunningScript23ReadTextLabelFromScriptEPch
 lea edx, [esp + 09Ch]
 push edx
-call near ptr CGarages__FindIndexByName
+call near ptr _ZN8CGarages15FindGarageIndexEPc
 add esp, 4
 push 1
 mov ecx, esi

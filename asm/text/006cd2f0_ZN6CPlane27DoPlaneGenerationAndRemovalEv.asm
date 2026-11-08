@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CEventDanger__ctor:near
 extern CEventDanger__dtor:near
 extern CPed__GetWantedLevel:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CPlaceable__SetPositionVector:near
 extern CVehicle__SetEngineState:near
 extern _CPool_CVehicle__atIndex:near
@@ -209,7 +209,7 @@ fmul dword ptr ds:[unk_862d68]
 fstp dword ptr [esp + 4]
 fmul dword ptr ds:[unk_862d68]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 mov bl, byte ptr [esi + 042Ch]
 or bl, 040h
 push 1
@@ -441,7 +441,7 @@ fld dword ptr [esp + 01Ch]
 fcos
 fmul dword ptr ds:[unk_862d68]
 fstp dword ptr [esp]
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 mov dl, byte ptr [esi + 042Ch]
 or dl, 040h
 test bl, bl

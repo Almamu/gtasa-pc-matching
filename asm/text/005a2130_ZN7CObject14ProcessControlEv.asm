@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern AudioEngine:byte
 extern CObject__LockDoorObject:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CVector__Add:near
 extern CVector__MagnitudeSqr:near
 extern CVector__Sub:near
@@ -466,7 +466,7 @@ push 0
 mov ecx, esi
 mov dword ptr [esi + 040h], ebp
 mov dword ptr [esi + 01Ch], ebx
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 and dword ptr [esi + 040h], 0FFFFFFFDh
 mov eax, dword ptr [esi]
 mov ecx, esi
