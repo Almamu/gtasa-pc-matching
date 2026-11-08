@@ -1842,6 +1842,7 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
             RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
 
+            // FAKEMATCH (#1120): the block lets Xaxis share the slot center and collNormal use later, as the original's does
             {
                 const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
                 RwMatrixRotate(&shadowMatrix, &Xaxis, -45.0f, rwCOMBINEPRECONCAT);
