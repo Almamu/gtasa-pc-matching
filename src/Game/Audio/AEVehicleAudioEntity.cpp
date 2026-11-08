@@ -1,0 +1,1375 @@
+#include "AEVehicleAudioEntity.h"
+#include "PC/GameAudioEvents.h"
+#include "PC/SoundBankSlots.h"
+#include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AESoundManager.h"
+#include "AudioEngine.h"
+#include "../Core/Physical.h"
+#include "../Core/Timer.h"
+#include "../Maths/Maths.h"
+#include "../Peds/PlayerPed.h"
+#include "../Core/Pad.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Vehicle.h"
+
+class CReplay
+{
+public:
+    static uint8 Mode;
+};
+
+enum
+{
+    AE_DUMMY_CRZ,
+    AE_DUMMY_ID
+};
+
+enum
+{
+    AE_STATE_CAR_OFF,
+    AE_STATE_DUMMY_ID,
+    AE_STATE_DUMMY_CRZ,
+    AE_STATE_PLAYER_AC_FULL,
+    AE_STATE_PLAYER_WHEEL_SPIN,
+    AE_STATE_PLAYER_CRZ,
+    AE_STATE_PLAYER_ID,
+    AE_STATE_PLAYER_REVERSE,
+    AE_STATE_PLAYER_REVERSE_OFF,
+    AE_STATE_PLAYER_FAILING_TO_AC,
+    AE_CAR_ENGINE_STATE_MAX
+};
+
+// Each vehicle model's audio settings, model 400 on (GetVehicleAudioSettings). Android's table, which has this build's
+// bytes. The columns are tVehicleAudioSettings' members, and their values belong to these enums:
+// - VehicleAudioType: AE_CAR..
+// - PlayerBank and DummyBank: SND_BANK_* (-1 for none)
+// - BassSetting: BASS_*
+// - HornType: the SND_GENRL_HORN_* sound in the horn bank
+// - DoorType: which door open/shut sounds AddAudioEvent plays (0 light, 1 old, 2 new, 3 truck, 4 van)
+// - RadioStation: RS_*
+// - RadioType: AE_RADIO..
+// - VehicleAudioTypeForName: AE_VAT_*
+static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
+    {0, 99, 98, 0, 0.78f, 1.0f, 7, 1.0f, 2, 0, 8, 0, 0, 0.0f},
+    {0, 8, 7, 0, 0.7f, 1.0f, 2, 1.1892071f, 2, 0, 5, 0, 1, 0.0f},
+    {0, 38, 37, 1, 0.9f, 1.0f, 2, 1.0594631f, 2, 0, 7, 0, 2, 0.0f},
+    {0, 84, 83, 0, 0.0f, 1.0f, 9, 0.8408964f, 3, 0, 2, 0, 3, 6.0f},
+    {0, 95, 94, 0, 0.78f, 1.0f, 7, 1.122462f, 1, 0, 9, 0, 4, 0.0f},
+    {0, 87, 86, 0, 0.85f, 1.0f, 3, 0.9438743f, 2, 0, 4, 0, 45, 0.0f},
+    {0, 84, 83, 0, 0.7f, 0.8408964f, 4, 0.7937005f, 3, 0, 2, 0, 6, 6.0f},
+    {0, 84, 83, 0, 0.7f, 1.0f, 4, 0.8908987f, 3, 0, 13, 3, 7, 5.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 5, 0.8908987f, 3, 0, 3, 0, 8, 0.0f},
+    {0, 87, 86, 0, 0.85f, 1.0f, 2, 1.0f, 2, 0, 10, 0, 9, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 1, 1.0594631f, 1, 0, 4, 0, 1, 0.0f},
+    {0, 38, 37, 1, 0.9f, 1.0f, 8, 1.122462f, 2, 0, 6, 0, 2, 0.0f},
+    {0, 46, 45, 0, 1.0f, 1.0f, 2, 1.122462f, 1, 0, 6, 0, 10, 0.0f},
+    {0, 137, 136, 0, 0.78f, 1.0f, 2, 1.2599211f, 4, 0, 1, 0, 11, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.3348398f, 7, 0.9438743f, 4, 0, 2, 0, 11, 5.0f},
+    {0, 103, 102, 1, 0.9f, 1.0f, 8, 1.0f, 2, 0, 5, 0, 2, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 7, 0.9438743f, 4, 0, 13, 3, 12, 0.0f},
+    {4, 12, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 1, 0.8908987f, 4, 0, 11, 0, 11, 0.0f},
+    {0, 93, 92, 0, 0.7f, 1.0f, 2, 1.0594631f, 1, 0, 10, 0, 1, 0.0f},
+    {0, 87, 86, 0, 0.85f, 1.0f, 5, 1.122462f, 2, 0, 8, 0, 14, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 3, 0.8908987f, 2, 0, 11, 0, 45, 0.0f},
+    {0, 95, 94, 0, 0.78f, 1.0f, 7, 1.0f, 4, 0, 7, 0, 15, 0.0f},
+    {0, 79, 141, 0, 0.7f, 1.0f, 5, 0.9438743f, 4, 0, 13, 0, 16, 0.0f},
+    {0, 76, 75, 0, 0.9f, 1.0f, 6, 0.8908987f, -1, 0, 6, 0, 17, 0.0f},
+    {4, 12, -1, 0, 0.85f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {0, 87, 86, 0, 0.78f, 1.0f, 8, 1.0f, 2, 0, 8, 0, 45, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.3348398f, 9, 1.122462f, 3, 0, 13, 3, 18, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 4, 0.8908987f, 4, 0, 4, 0, 11, 0.0f},
+    {0, 103, 102, 1, 1.0f, 1.0f, 3, 1.0594631f, 2, 0, 7, 0, 2, 0.0f},
+    {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 7, 0, 19, 0.0f},
+    {0, 33, 32, 0, 0.7f, 1.0f, 5, 0.8408964f, -1, 0, 10, 0, 20, 0.0f},
+    {0, 84, 83, 0, 0.9f, 1.0f, 9, 0.8908987f, 3, 0, 13, -1, 21, 6.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 13, -1, 6, 0.0f},
+    {0, 76, 75, 0, 0.7f, 1.0f, 3, 1.122462f, 1, 0, 1, 0, 17, 0.0f},
+    {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 1, 0.8908987f, 2, 0, 8, 0, 1, 0.0f},
+    {0, 33, 32, 0, 0.7f, 1.0f, 5, 0.8908987f, -1, 0, 11, 0, 20, 0.0f},
+    {0, 26, 25, 0, 0.78f, 1.0f, 4, 1.0594631f, 1, 0, 4, 0, 14, 0.0f},
+    {0, 46, 45, 0, 0.85f, 1.0f, 7, 1.122462f, 1, 0, 3, 0, 22, 0.0f},
+    {0, 142, 141, 0, 0.78f, 1.0f, 1, 0.8408964f, 4, 0, 1, 0, 11, 0.0f},
+    {9, 36, 118, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {0, 95, 94, 0, 0.9f, 1.0f, 5, 1.122462f, 4, 0, 13, 0, 23, 0.0f},
+    {0, 84, 83, 0, 0.78f, 1.0f, 9, 1.0f, 3, 0, 3, 0, 6, 6.0f},
+    {0, 71, 70, 0, 0.9f, 1.0f, 9, 1.0594631f, 2, 0, 7, 0, 24, 6.0f},
+    {0, 87, 86, 0, 0.85f, 1.0f, 3, 1.0f, 2, 0, 8, 0, 45, 0.0f},
+    {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
+    {4, 104, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {1, 119, 118, 2, 1.0f, 1.0f, 1, 1.0594631f, -1, 0, 9, 0, 25, 0.0f},
+    {8, 132, 133, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, 26, 0.0f},
+    {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {0, 103, 102, 1, 0.9f, 1.0f, 8, 1.0f, 2, 0, 5, 0, 2, 0.0f},
+    {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
+    {3, 22, 21, 2, 0.85f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
+    {3, 22, 21, 2, 0.85f, 1.0f, -1, 1.0f, -1, 0, 9, 0, 19, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 3, 0, 6, 0.0f},
+    {0, 142, 141, 0, 0.7f, 1.0f, 4, 0.9438743f, 3, 0, 2, 0, 11, 0.0f},
+    {9, 64, 63, 2, 0.9f, 1.0f, 1, 1.2599211f, -1, 0, 2, 0, 27, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 3, 1.122462f, 2, 0, 11, 0, 4, 0.0f},
+    {0, 137, 136, 0, 0.85f, 1.0f, 2, 1.0594631f, 4, 0, 1, 0, 11, 0.0f},
+    {5, 120, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 8, 0, 42, 0.0f},
+    {1, 125, 124, 2, 0.7f, 1.1892071f, 6, 1.122462f, -1, 0, 7, 0, 29, 0.0f},
+    {1, 119, 118, 2, 1.0f, 1.0f, 1, 1.0594631f, -1, 0, 10, 0, 25, 0.0f},
+    {1, 140, 139, 2, 0.65f, 1.0f, 1, 0.8408964f, -1, 0, 3, 0, 29, 0.0f},
+    {9, 107, 106, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {9, 109, 108, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {0, 17, 16, 0, 0.85f, 1.0f, 5, 0.9438743f, 1, 0, 6, 0, 45, 0.0f},
+    {0, 17, 16, 0, 0.78f, 1.0f, 2, 1.0f, 1, 0, 4, 0, 45, 0.0f},
+    {1, 48, 47, 2, 0.85f, 1.0f, 6, 0.8908987f, -1, 0, 2, 0, 29, 0.0f},
+    {4, 104, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {0, 99, 98, 0, 0.9f, 1.1892071f, 9, 1.2599211f, 4, 0, 3, 0, 0, 0.0f},
+    {0, 48, 47, 2, 0.3f, 1.0f, 1, 1.0f, -1, 0, 2, 0, 30, 0.0f},
+    {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 3, 19, 0.0f},
+    {3, 22, 21, 2, 0.9f, 1.0f, -1, 1.0f, -1, 0, 8, 0, 43, 0.0f},
+    {0, 35, 34, 0, 1.0f, 1.0f, 4, 1.0594631f, 1, 0, 6, 0, 1, 0.0f},
+    {0, 46, 45, 0, 0.85f, 1.0f, 8, 0.9438743f, 1, 0, 10, 0, 1, 0.0f},
+    {5, 53, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {0, 8, 7, 1, 0.9f, 1.0f, 3, 1.122462f, 2, 0, 5, 0, 31, 0.0f},
+    {0, 89, 88, 0, 0.65f, 1.0f, 2, 0.9438743f, 4, 0, 2, 0, 15, 0.0f},
+    {0, 95, 94, 0, 0.65f, 1.0f, 7, 1.1892071f, 2, 0, 9, 0, 4, 0.0f},
+    {0, 103, 102, 1, 0.9f, 1.0f, 8, 1.122462f, 2, 0, 8, 0, 2, 0.0f},
+    {2, 19, 18, 2, 0.7f, 1.0f, 0, 1.0f, -1, 0, 13, 1, 41, 0.0f},
+    {0, 137, 136, 0, 0.78f, 1.0f, 7, 1.122462f, 4, 0, 6, 0, 11, 0.0f},
+    {0, 142, 141, 0, 0.7f, 1.0f, 2, 1.122462f, 4, 0, 9, 0, 44, 0.0f},
+    {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
+    {0, 11, 10, 2, 1.0f, 1.0f, 1, 1.122462f, -1, 0, 9, 0, 6, 0.0f},
+    {0, 89, 88, 0, 0.7f, 1.0f, 9, 1.0f, -1, 0, 13, -1, 32, 0.0f},
+    {4, 85, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {4, 85, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {0, 99, 98, 0, 0.85f, 1.0f, 5, 0.9438743f, 2, 0, 3, 0, 0, 0.0f},
+    {0, 99, 98, 0, 0.7f, 1.0f, 5, 1.0f, 2, 0, 13, 3, 0, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 3, 0.9438743f, 2, 0, 4, 0, 1, 0.0f},
+    {0, 95, 94, 0, 0.85f, 1.0f, 7, 1.122462f, 2, 0, 6, 0, 45, 0.0f},
+    {3, 22, 21, 1, 0.85f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
+    {0, 38, 37, 0, 0.9f, 1.0f, 3, 1.122462f, 2, 0, 7, 0, 2, 0.0f},
+    {0, 99, 98, 0, 0.7f, 1.1892071f, 5, 0.9438743f, 2, 0, 3, 0, 0, 0.0f},
+    {0, 93, 92, 0, 0.78f, 1.0f, 8, 1.122462f, 2, 0, 5, 0, 31, 0.0f},
+    {4, 85, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 13, 3, 13, 0.0f},
+    {0, 142, 141, 0, 0.7f, 1.0f, 3, 0.8408964f, 3, 0, 6, 0, 11, 0.0f},
+    {0, 84, 83, 0, 0.65f, 1.3348398f, 2, 0.9438743f, 3, 0, 2, 0, 11, 3.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 6, 1.0f, 2, 0, 11, 0, 0, 0.0f},
+    {9, 109, 108, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {0, 38, 37, 0, 0.9f, 1.0f, 3, 0.9438743f, 2, 0, 3, 0, 2, 0.0f},
+    {0, 101, 100, 0, 0.9f, 1.0f, 7, 1.122462f, 2, 0, 7, 0, 2, 0.0f},
+    {0, 71, 70, 0, 0.7f, 1.0f, 2, 0.9438743f, 1, 0, 2, 0, 1, 0.0f},
+    {0, 99, 98, 0, 0.7f, 1.0f, 5, 0.9438743f, 2, 0, 3, 0, 0, 0.0f},
+    {0, 103, 102, 1, 0.9f, 1.0f, 4, 1.0f, 2, 0, 8, 0, 2, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 7, 1.1892071f, 2, 0, 11, 0, 45, 0.0f},
+    {0, 137, 136, 0, 0.65f, 1.0f, 4, 1.1892071f, 0, 0, 9, 0, 44, 0.0f},
+    {2, 19, 18, 2, 0.7f, 1.0f, 0, 1.0f, -1, 0, 13, 1, 41, 0.0f},
+    {2, 19, 18, 2, 0.7f, 1.0f, 0, 1.0f, -1, 0, 13, 1, 41, 0.0f},
+    {5, 134, 135, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {5, 120, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {5, 53, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {0, 84, 83, 0, 0.85f, 1.0f, 9, 0.7937005f, 3, 0, 3, 0, 3, 6.0f},
+    {0, 84, 83, 0, 0.78f, 1.0f, 9, 0.8408964f, 3, 0, 2, 0, 3, 6.0f},
+    {0, 8, 7, 0, 0.7f, 1.0f, 4, 1.2599211f, 2, 0, 10, 0, 45, 0.0f},
+    {0, 93, 92, 0, 0.78f, 1.0f, 8, 1.122462f, 2, 0, 4, 0, 1, 0.0f},
+    {0, 46, 45, 0, 0.7f, 1.0f, 3, 1.0f, 1, 0, 1, 0, 1, 0.0f},
+    {5, -1, -1, 0, 0.85f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {5, -1, -1, 0, 0.78f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {1, 115, 114, 2, 0.78f, 1.0594631f, 7, 1.2599211f, -1, 0, 7, 0, 29, 0.0f},
+    {1, 125, 124, 2, 0.65f, 1.0f, 6, 1.1892071f, -1, 0, 5, 0, 29, 0.0f},
+    {1, 41, 40, 2, 0.9f, 1.0f, 6, 1.0f, -1, 0, 13, 3, 29, 0.0f},
+    {0, 84, 83, 0, 0.65f, 1.0f, 4, 0.9438743f, 3, 0, 3, 0, 6, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 4, 1.0f, 4, 0, 3, 0, 6, 0.0f},
+    {0, 26, 25, 0, 0.78f, 1.0f, 3, 0.9438743f, 2, 0, 8, 0, 1, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 8, 1.0f, 2, 0, 4, 0, 1, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.1892071f, 5, 0.9438743f, 4, 0, 13, 3, 18, 0.0f},
+    {0, 26, 25, 0, 0.7f, 1.0f, 2, 1.1892071f, 2, 0, 1, 0, 45, 0.0f},
+    {0, 58, 57, 2, 1.0f, 1.0f, 1, 1.0594631f, -1, 0, 13, 1, 33, 0.0f},
+    {0, 89, 88, 2, 0.65f, 1.0f, 7, 0.8908987f, -1, 0, 13, -1, 34, 0.0f},
+    {0, 69, 68, 0, 0.7f, 1.0f, 4, 0.8408964f, 0, 0, 2, 0, 35, 0.0f},
+    {0, 93, 92, 0, 0.85f, 1.0f, 2, 1.1892071f, 2, 0, 6, 0, 22, 0.0f},
+    {0, 35, 34, 0, 0.9f, 1.0f, 3, 1.0594631f, 1, 0, 6, 0, 10, 0.0f},
+    {0, 76, 75, 0, 1.0f, 1.0f, 7, 1.122462f, 2, 0, 1, 0, 10, 0.0f},
+    {0, 46, 45, 0, 0.9f, 1.0f, 2, 1.1892071f, 1, 1, 6, 0, 10, 0.0f},
+    {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, 3, 0, 13, -1, 39, 0.0f},
+    {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, 3, 0, 13, -1, 39, 0.0f},
+    {9, 78, 77, 0, 0.85f, 1.0f, -1, 1.0f, -1, 0, 7, 0, 40, 0.0f},
+    {0, 26, 25, 0, 0.85f, 1.0f, 3, 0.9438743f, 2, 0, 1, 0, 45, 0.0f},
+    {0, 17, 16, 1, 1.0f, 1.1892071f, 2, 1.2599211f, 2, 0, 5, 0, 2, 0.0f},
+    {0, 46, 45, 0, 0.65f, 1.0f, 7, 1.1892071f, 1, 0, 9, 0, 1, 0.0f},
+    {0, 95, 94, 0, 0.78f, 1.0f, 7, 1.0594631f, 1, 0, 7, 0, 15, 0.0f},
+    {0, 84, 83, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 13, 3, 7, 5.0f},
+    {0, 76, 75, 0, 0.85f, 1.0f, 8, 0.9438743f, 1, 0, 3, 0, 1, 0.0f},
+    {0, 26, 25, 0, 0.78f, 1.0f, 3, 0.8908987f, 2, 0, 8, 0, 45, 0.0f},
+    {0, 8, 7, 0, 0.7f, 1.0f, 1, 0.9438743f, 2, 0, 4, 0, 45, 0.0f},
+    {4, 12, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {0, 95, 94, 0, 0.65f, 1.0f, 2, 0.9438743f, 1, 0, 9, 0, 1, 0.0f},
+    {0, 26, 25, 0, 0.7f, 1.0f, 8, 0.9438743f, 2, 0, 8, 0, 45, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 6, 0.8408964f, 2, 0, 11, 0, 45, 0.0f},
+    {0, 137, 136, 0, 0.65f, 1.0f, 7, 1.122462f, 4, 0, 2, 0, 11, 0.0f},
+    {5, 134, 135, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {0, 26, 25, 0, 0.85f, 1.0f, 7, 1.0594631f, 2, 0, 3, 0, 15, 0.0f},
+    {0, 101, 100, 0, 0.78f, 1.0f, 2, 1.2599211f, 1, 0, 10, 0, 1, 0.0f},
+    {0, 71, 70, 1, 0.9f, 1.1892071f, 9, 1.0594631f, 2, 0, 3, 0, 24, 6.0f},
+    {0, 71, 70, 1, 0.9f, 1.1892071f, 9, 1.122462f, 2, 0, 7, 0, 24, 6.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 8, 1.0594631f, 2, 2, 3, 0, 31, 0.0f},
+    {0, 93, 92, 1, 0.9f, 1.0f, 3, 1.122462f, 2, 2, 8, 0, 31, 0.0f},
+    {0, 87, 86, 0, 1.0f, 1.0f, 7, 1.1892071f, 2, 2, 6, 0, 45, 0.0f},
+    {0, 87, 86, 0, 0.78f, 1.0f, 3, 1.0594631f, 2, 2, 4, 0, 4, 0.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 3, 1.122462f, 2, 2, 8, 0, 1, 0.0f},
+    {4, 12, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
+    {9, 113, 112, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {0, 93, 92, 0, 0.9f, 1.0f, 2, 1.2599211f, 2, 2, 5, 0, 31, 0.0f},
+    {0, 93, 92, 0, 0.85f, 1.0f, 3, 0.9438743f, 2, 0, 1, 0, 45, 0.0f},
+    {0, 46, 45, 0, 0.9f, 1.0f, 7, 0.9438743f, 1, 1, 6, 0, 10, 0.0f},
+    {0, 115, 114, 0, 0.7f, 1.0f, 7, 1.2599211f, -1, 0, 13, -1, 17, 0.0f},
+    {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {0, 62, 61, 2, 0.78f, 1.0f, 1, 1.122462f, -1, 0, 7, 0, 36, 0.0f},
+    {0, 62, 61, 2, 0.9f, 1.0f, 1, 0.9438743f, -1, 0, 2, 0, 37, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.1892071f, 4, 0.8908987f, 3, 0, 9, 0, 0, 0.0f},
+    {0, 127, 126, 2, 0.85f, 1.0f, 5, 1.1892071f, 4, 0, 1, 0, 11, 0.0f},
+    {0, 35, 34, 0, 0.9f, 1.0f, 3, 0.8908987f, 1, 1, 10, 0, 10, 0.0f},
+    {0, 17, 16, 0, 0.78f, 1.0f, 5, 1.122462f, 1, 1, 6, 0, 10, 0.0f},
+    {5, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {0, 33, 32, 0, 0.78f, 1.0f, 4, 0.8408964f, 3, 0, 1, 0, 6, 0.0f},
+    {0, 99, 98, 0, 0.78f, 1.0f, 7, 1.0f, 2, 0, 11, 0, 0, 0.0f},
+    {0, 87, 86, 1, 0.85f, 1.0f, 2, 0.8908987f, 2, 0, 11, 0, 45, 0.0f},
+    {1, 125, 124, 2, 0.78f, 1.0f, 6, 0.8908987f, -1, 0, 1, 0, 29, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 4, 1.0594631f, 4, 0, 11, 0, 11, 0.0f},
+    {0, 11, 10, 2, 0.65f, 1.0f, 1, 0.8408964f, 4, 0, 3, 0, 11, 0.0f},
+    {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, 3, 0, 13, 1, -1, 0.0f},
+    {0, 87, 86, 0, 0.78f, 1.0f, 8, 1.0f, 2, 0, 8, 0, 45, 0.0f},
+    {1, 41, 40, 2, 0.3f, 0.8908987f, 7, 1.1892071f, -1, 0, 2, 0, 29, 0.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 5, 1.2599211f, 2, 0, 9, 0, 31, 0.0f},
+    {0, 142, 141, 0, 0.65f, 1.0f, 4, 0.9438743f, 4, 0, 3, 0, 11, 0.0f},
+    {0, 93, 92, 0, 1.0f, 1.0f, 6, 0.9438743f, 2, 0, 5, 0, 31, 0.0f},
+    {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
+    {5, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, -1, 0.0f},
+    {5, 120, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 3, 19, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 2, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 2, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 7, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
+    {0, 99, 98, 0, 0.7f, 1.0f, 4, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
+    {0, 26, 25, 0, 0.7f, 1.0f, 7, 1.122462f, 2, 0, 6, 0, 15, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 13, 3, 18, 0.0f},
+    {0, 38, 37, 0, 0.85f, 1.0f, 3, 1.0f, 2, 0, 6, 0, 31, 0.0f},
+    {0, 101, 100, 0, 0.9f, 1.0f, 8, 1.0594631f, 1, 0, 1, 0, 2, 0.0f},
+    {0, 17, 16, 0, 0.65f, 1.0f, 5, 1.0594631f, 1, 0, 1, 0, 45, 0.0f},
+    {0, 95, 94, 0, 0.65f, 1.0f, 7, 1.0594631f, 1, 0, 3, 0, 15, 0.0f},
+    {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 3, 0.8408964f, -1, 0, 6, 0, -1, 0.0f},
+    {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+    {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
+};
+
+// The file's tuning values, with Android's names and this build's values. Those that are worked out from others are
+// set at startup by the file's static initializers (sub_84ce30 to sub_84d0d0, in Game/Static initializers)
+static float AE_ENGINE_UPPER_IDLE = 0.2f;
+static float AE_ENGINE_LOWER_REV = 0.15f;
+static float AE_DUMMY_IDLE_MIN_FREQ = 0.85f;
+static float AE_DUMMY_IDLE_MAX_FREQ = 1.2f;
+static float AE_DUMMY_IDLE_FREQ_RANGE = AE_DUMMY_IDLE_MAX_FREQ - AE_DUMMY_IDLE_MIN_FREQ;
+static float AE_DUMMY_IDLE_MIN_VOL = -3.0f;
+static float AE_DUMMY_IDLE_MAX_VOL = 0.0f;
+static float AE_DUMMY_IDLE_VOL_RANGE = AE_DUMMY_IDLE_MAX_VOL - AE_DUMMY_IDLE_MIN_VOL;
+static float AE_DUMMY_REV_MIN_FREQ = 0.9f;
+static float AE_DUMMY_REV_MAX_FREQ = 1.5f;
+static float AE_DUMMY_REV_FREQ_RANGE = AE_DUMMY_REV_MAX_FREQ - AE_DUMMY_REV_MIN_FREQ;
+static float AE_DUMMY_REV_MIN_VOL = -4.5f;
+static float AE_DUMMY_REV_MAX_VOL = 0.0f;
+static float AE_DUMMY_REV_VOL_RANGE = AE_DUMMY_REV_MAX_VOL - AE_DUMMY_REV_MIN_VOL;
+// UpdateGasPedalAudio's steps, which Android has as literals. They sit where Android's unused
+// AE_CAR_ENGINE_IN_AIR_STEP_UP and AE_CAR_ENGINE_IN_AIR_STEP_DOWN would be, which is unconfirmed
+static float unk_8cbc24 = 0.09f;
+static float unk_8cbc28 = 0.07f;
+static float AE_TOWING_VOLUME_INCREASE = 6.0f;
+static float AE_DROWNING_VOLUME_DECREASE = 6.0f;
+static float AE_DROWNING_FREQ_FACTOR = 0.7f;
+static float AE_NITRO_VOLUME_BOOST = 3.0f;
+static float AE_PLAYER_AC_BASE_VOL = -2.0f;
+static float AE_PLAYER_AC_MAX_VOL = 0.0f;
+static float AE_PLAYER_AC_VOL_RANGE = AE_PLAYER_AC_MAX_VOL - AE_PLAYER_AC_BASE_VOL;
+static float AE_PLAYER_AC_GEAR_VOL_OFFSET = AE_PLAYER_AC_VOL_RANGE * 0.2f;
+static float AE_PLAYER_AC_SINGLE_GEAR_VOL = AE_PLAYER_AC_BASE_VOL;
+static float AE_PLAYER_ID_BASE_VOL = -3.0f;
+static float AE_PLAYER_ID_MAX_VOL = -1.5f;
+static float AE_PLAYER_ID_VOL_RANGE = AE_PLAYER_ID_MAX_VOL - AE_PLAYER_ID_BASE_VOL;
+static float AE_PLAYER_CRZ_BASE_VOL = 0.0f;
+static float AE_PLAYER_CRZ_MAX_VOL = 2.0f;
+static float AE_PLAYER_CRZ_VOL_RANGE = AE_PLAYER_CRZ_MAX_VOL - AE_PLAYER_CRZ_BASE_VOL;
+static Int16 AE_CRZ_MODE_FRAMES_TO_MAX_OUT = 150;
+static float AE_CRZ_MODE_VOL_INCREMENT = AE_PLAYER_CRZ_VOL_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
+static float AE_PLAYER_REV_BASE_VOL = -4.0f;
+static float AE_PLAYER_REV_MAX_VOL = 0.0f;
+static float AE_PLAYER_REV_VOL_RANGE = AE_PLAYER_REV_MAX_VOL - AE_PLAYER_REV_BASE_VOL;
+static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
+static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
+static float AE_MIN_ACC_SPEED = 0.1f;
+
+// s_DummyEngineSlots is only declared: defined, the check finds its slots at several offsets of .bss
+tVehicleAudioSettings *CAEVehicleAudioEntity::s_pVehicleAudioSettingsForRadio;
+Int16 CAEVehicleAudioEntity::s_NextDummyEngineSlot;
+Bool8 CAEVehicleAudioEntity::s_HelicoptorsDisabled;
+CPlayerPed *CAEVehicleAudioEntity::s_pPlayerDriver;
+CVehicle *CAEVehicleAudioEntity::s_pPlayerAttachedForRadio;
+
+Int16 CAEVehicleAudioEntity::RequestBankSlot(Int16 BankId)
+{
+    Int16 i;
+    Int16 FreeSlot;
+    Int16 Slot;
+
+    // Is the bank already loaded in one of the dummy engine slots? If not, is there a slot nobody uses?
+    FreeSlot = -1;
+    for (i = 0; i < 10; i++)
+    {
+        if (s_DummyEngineSlots[i].BankId == BankId)
+        {
+            s_DummyEngineSlots[i].NumberOfUsers++;
+            return i + SND_BANK_SLOT_DUMMY_ENGINE_0;
+        }
+
+        if (s_DummyEngineSlots[i].NumberOfUsers <= 0)
+        {
+            FreeSlot = i;
+        }
+    }
+
+    if (FreeSlot == -1)
+    {
+        return -1;
+    }
+
+    // Take the unused slots in turn
+    for (i = 0; i < 10; i++)
+    {
+        Slot = (s_NextDummyEngineSlot + i) % 10;
+        if (s_DummyEngineSlots[Slot].NumberOfUsers <= 0)
+        {
+            s_DummyEngineSlots[Slot].NumberOfUsers++;
+            s_NextDummyEngineSlot = (Slot + 1) % 10;
+            FreeSlot = Slot;
+            break;
+        }
+    }
+
+    AESoundManager.CancelSoundsInBankSlot(FreeSlot + SND_BANK_SLOT_DUMMY_ENGINE_0, TRUE);
+    AEAudioHardware.LoadSoundBank(BankId, FreeSlot + SND_BANK_SLOT_DUMMY_ENGINE_0);
+    s_DummyEngineSlots[FreeSlot].NumberOfUsers = 1;
+    s_DummyEngineSlots[FreeSlot].BankId = BankId;
+
+    return FreeSlot + SND_BANK_SLOT_DUMMY_ENGINE_0;
+}
+
+void CAEVehicleAudioEntity::StoppedUsingBankSlot(Int16 AbsoluteBankSlotId)
+{
+    Int16 BankSlotId = AbsoluteBankSlotId - SND_BANK_SLOT_DUMMY_ENGINE_0;
+
+    if (BankSlotId < 0 || BankSlotId >= 10)
+    {
+        return;
+    }
+
+    if (s_DummyEngineSlots[BankSlotId].NumberOfUsers > 0)
+    {
+        s_DummyEngineSlots[BankSlotId].NumberOfUsers--;
+    }
+    else
+    {
+        s_DummyEngineSlots[BankSlotId].NumberOfUsers = 0;
+    }
+}
+
+Bool8 CAEVehicleAudioEntity::DoesBankSlotContainThisBank(Int16 AbsoluteBankSlotId, Int16 DummyEngineBank)
+{
+    Int16 BankSlotId = AbsoluteBankSlotId - SND_BANK_SLOT_DUMMY_ENGINE_0;
+
+    if (BankSlotId < 0 || BankSlotId >= 10)
+    {
+        return FALSE;
+    }
+
+    return s_DummyEngineSlots[BankSlotId].BankId == DummyEngineBank;
+}
+
+Int16 CAEVehicleAudioEntity::DemandBankSlot(Int16 BankId)
+{
+    Int16 MinUsersSlot;
+    Int16 i;
+    Int16 FreeSlot;
+    Int16 MinUsers;
+
+    FreeSlot = RequestBankSlot(BankId);
+    if (FreeSlot == -1)
+    {
+        // No free slot: take the first one with fewer users than the first slot
+        MinUsers = s_DummyEngineSlots[0].NumberOfUsers;
+        MinUsersSlot = 0;
+        for (i = 1; i < 10; i++)
+        {
+            if (s_DummyEngineSlots[i].NumberOfUsers < MinUsers)
+            {
+                MinUsersSlot = i;
+                break;
+            }
+        }
+
+        s_DummyEngineSlots[MinUsersSlot].NumberOfUsers = 0;
+        return RequestBankSlot(BankId);
+    }
+
+    return FreeSlot;
+}
+
+void CAEVehicleAudioEntity::StaticService()
+{
+}
+
+tVehicleAudioSettings *CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()
+{
+    return s_pVehicleAudioSettingsForRadio;
+}
+
+void CAEVehicleAudioEntity::DisableHelicoptors()
+{
+    s_HelicoptorsDisabled = TRUE;
+}
+
+void CAEVehicleAudioEntity::EnableHelicoptors()
+{
+    s_HelicoptorsDisabled = FALSE;
+}
+
+Int16 CAEVehicleAudioEntity::GetVehicleTypeForAudio()
+{
+    if (!m_bInitialised || !m_pGameEntity)
+    {
+        return AE_VEHICLE_AUDIO_TYPE_GENERIC;
+    }
+
+    switch (m_VehicleAudioSetting.VehicleAudioTypeForName)
+    {
+    case AE_VAT_OFFROAD:
+    case AE_VAT_TWO_DOOR:
+    case AE_VAT_SPORTS_CAR:
+    case AE_VAT_STATION_WAGON:
+    case AE_VAT_SEDAN:
+    case AE_VAT_STRETCH:
+    case AE_VAT_LOWRIDER:
+    case AE_VAT_TAXI:
+    case AE_VAT_CONVERTIBLE:
+    case AE_VAT_HEARSE:
+    case AE_VAT_COUPE:
+    case AE_VAT_POLICE_CAR:
+        return AE_VEHICLE_AUDIO_TYPE_CAR;
+    case AE_VAT_MOPED:
+    case AE_VAT_BIKE:
+    case AE_VAT_QUADBIKE:
+        return AE_VEHICLE_AUDIO_TYPE_BIKE;
+    default:
+        return AE_VEHICLE_AUDIO_TYPE_GENERIC;
+    }
+}
+
+Bool8 CAEVehicleAudioEntity::IsAccInhibited(cVehicleParams &vp)
+{
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+    {
+        return TRUE;
+    }
+
+    return vp.ThisBrake > 0 || vp.bHandbrakeOn || vp.fWheelSpin > 5.0f || vp.NumDriveWheelsOnGround == 0;
+}
+
+Bool8 CAEVehicleAudioEntity::IsAccInhibitedBackwards(cVehicleParams &vp)
+{
+    return vp.fWheelSpin > 5.0f || vp.NumDriveWheelsOnGround == 0;
+}
+
+Bool8 CAEVehicleAudioEntity::IsAccInhibitedForLowSpeed(cVehicleParams &vp)
+{
+    return !m_bSingleGear && vp.fSpeed < AE_MIN_ACC_SPEED;
+}
+
+Bool8 CAEVehicleAudioEntity::IsAccInhibitedForTime()
+{
+    return m_TimeBeforeAllowAccelerate < CTimer::GetTimeInMilliseconds();
+}
+
+void CAEVehicleAudioEntity::InhibitAccForTime(UInt32 Time)
+{
+    m_TimeBeforeAllowAccelerate = CTimer::GetTimeInMilliseconds() + Time;
+}
+
+Bool8 CAEVehicleAudioEntity::IsCrzInhibitedForTime()
+{
+    return m_TimeBeforeAllowCruise < CTimer::GetTimeInMilliseconds();
+}
+
+void CAEVehicleAudioEntity::InhibitCrzForTime(UInt32 Time)
+{
+    m_TimeBeforeAllowCruise = CTimer::GetTimeInMilliseconds() + Time;
+}
+
+void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams &vp)
+{
+    // a replay plays back the vehicle's pedals, as there's no pad to read (CReplay::Mode 1)
+    if (CReplay::Mode == 1)
+    {
+        vp.ThisAccel = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fGasPedal)) * 255.0f;
+        vp.ThisBrake = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fBrakePedal)) * 255.0f;
+        return;
+    }
+
+    if (!s_pPlayerDriver)
+    {
+        vp.ThisAccel = 0;
+        vp.ThisBrake = 0;
+        return;
+    }
+
+    if (m_bPlayerDriverAboutToExit || s_pPlayerDriver->GetPedState() == PED_ARRESTED || !s_pPlayerDriver->IsAlive())
+    {
+        vp.ThisAccel = 0;
+        vp.ThisBrake = 0;
+        return;
+    }
+
+    CPad *pPad = s_pPlayerDriver->GetPadFromPlayer();
+    vp.ThisAccel = pPad->GetAccelerate();
+    vp.ThisBrake = pPad->GetBrake();
+}
+
+float CAEVehicleAudioEntity::GetVolumeForDummyIdle(float fRatio, float fFadeRatio)
+{
+    static float fIdleVolumeChangeUp[5][2] = {
+        {0.0f, 1.0f}, {0.3f, 1.0f}, {0.5f, 1.0f}, {0.7f, 0.707f}, {1.0001f, 0.0f}};
+    float fVolume;
+    float fFadeVolume;
+    float fRatioRanged;
+    float fFadeLinearVolume;
+
+    if (m_pGameEntity->GetModelIndex() == 457)
+    {
+        return AE_DUMMY_IDLE_MIN_VOL - 30.0f;
+    }
+
+    fRatioRanged = MAX(0.0f, MIN(fRatio / AE_ENGINE_UPPER_IDLE, 1.0f));
+    fVolume = AE_DUMMY_IDLE_MIN_VOL + fRatioRanged * AE_DUMMY_IDLE_VOL_RANGE;
+
+    if (m_State == AE_STATE_DUMMY_CRZ)
+    {
+        fFadeLinearVolume = CAEAudioUtility::GetPiecewiseLinear(fFadeRatio, 5, fIdleVolumeChangeUp);
+        fFadeVolume = 20.0f * CAEAudioUtility::AudioLog10(fFadeLinearVolume);
+    }
+    else if (fFadeRatio > 0.99f)
+    {
+        fFadeVolume = 0.0f;
+    }
+    else
+    {
+        fFadeVolume = 10.0f * CAEAudioUtility::AudioLog10(fFadeRatio);
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+    {
+        fVolume -= AE_DROWNING_VOLUME_DECREASE;
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_pVehicleBeingTowed)
+    {
+        fVolume += AE_TOWING_VOLUME_INCREASE;
+    }
+
+    return fFadeVolume + m_VehicleAudioSetting.EngineVolumeOffset + fVolume;
+}
+
+float CAEVehicleAudioEntity::GetFrequencyForDummyIdle(float fRatio, float fFadeRatio)
+{
+    static float fIdleFrequencyChangeUp[5][2] = {
+        {0.0f, 1.0f}, {0.3f, 1.0f}, {0.5f, 0.85f}, {0.7f, 0.85f}, {1.0001f, 0.85f}};
+    float fFrequency;
+    float fFadeFreq;
+    float fRatioRanged;
+
+    if (m_pGameEntity->GetModelIndex() == 457)
+    {
+        return 1.0f;
+    }
+
+    fRatioRanged = MAX(0.0f, MIN(fRatio / AE_ENGINE_UPPER_IDLE, 1.0f));
+    fFrequency = AE_DUMMY_IDLE_MIN_FREQ + fRatioRanged * AE_DUMMY_IDLE_FREQ_RANGE;
+
+    if (m_State == AE_STATE_DUMMY_CRZ)
+    {
+        fFadeFreq = CAEAudioUtility::GetPiecewiseLinear(fFadeRatio, 5, fIdleFrequencyChangeUp);
+    }
+    else
+    {
+        fFadeFreq = 1.0f;
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+    {
+        fFrequency *= AE_DROWNING_FREQ_FACTOR;
+    }
+
+    return fFadeFreq * fFrequency;
+}
+
+float CAEVehicleAudioEntity::GetVolumeForDummyRev(float fRatio, float fFadeRatio)
+{
+    static float fRevVolumeChangeUp[5][2] = {{0.0f, 0.0f}, {0.3f, 0.0f}, {0.5f, 0.707f}, {0.7f, 1.0f}, {1.0001f, 1.0f}};
+    float fVolume;
+    float fFadeLinearVolume;
+    float fFadeVolume;
+    float fRatioRanged;
+
+    fRatioRanged = MAX(0.0f, MIN((fRatio - AE_ENGINE_LOWER_REV) / (1.0f - AE_ENGINE_LOWER_REV), 1.0f));
+    fVolume = AE_DUMMY_REV_MIN_VOL + fRatioRanged * AE_DUMMY_REV_VOL_RANGE;
+
+    if (m_State == AE_STATE_DUMMY_CRZ)
+    {
+        if (fFadeRatio > 0.99)
+        {
+            fFadeVolume = 0.0f;
+        }
+        else
+        {
+            fFadeLinearVolume = CAEAudioUtility::GetPiecewiseLinear(fFadeRatio, 5, fRevVolumeChangeUp);
+            fFadeVolume = 20.0f * CAEAudioUtility::AudioLog10(fFadeLinearVolume);
+        }
+    }
+    else
+    {
+        fFadeVolume = 10.0f * CAEAudioUtility::AudioLog10(1.0f - fFadeRatio);
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+    {
+        fVolume -= AE_DROWNING_VOLUME_DECREASE;
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_pVehicleBeingTowed)
+    {
+        fVolume += AE_TOWING_VOLUME_INCREASE;
+    }
+
+    return fFadeVolume + m_VehicleAudioSetting.EngineVolumeOffset + fVolume;
+}
+
+float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRatio)
+{
+    static float fRevFrequencyChangeUp[5][2] = {
+        {0.0f, 1.0f}, {0.5f, 1.0f}, {0.7f, 1.2f}, {0.85f, 1.0f}, {1.0001f, 1.0f}};
+    float fFrequency;
+    float fFadeFreq;
+    float fRatioRanged;
+
+    fRatioRanged = MAX(0.0f, MIN((fRatio - AE_ENGINE_LOWER_REV) / (1.0f - AE_ENGINE_LOWER_REV), 1.0f));
+    fFrequency = AE_DUMMY_REV_MIN_FREQ + fRatioRanged * AE_DUMMY_REV_FREQ_RANGE;
+
+    if (m_State != AE_STATE_DUMMY_CRZ || fFadeRatio > 0.99)
+    {
+        fFadeFreq = 1.0f;
+    }
+    else
+    {
+        fFadeFreq = CAEAudioUtility::GetPiecewiseLinear(fFadeRatio, 5, fRevFrequencyChangeUp);
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+    {
+        fFrequency *= AE_DROWNING_FREQ_FACTOR;
+    }
+
+    fFrequency *= fFadeFreq;
+
+    return fFrequency;
+}
+
+#ifdef NONMATCHING
+// 4 bytes longer, and only the clamp of the play proportion to [0, 1] differs. The original compares 0 with the
+// proportion straight from the x87 stack (fld 0; fcomp st(1)), where this copies it first (fld st(0) ... fstp st(0)),
+// as GetVolumeForDummyIdle's original does for the same macros. Android's MIN statement and ternary, a local for the
+// proportion, MIN then MAX in two statements, CMaths::Min/Max and Clamp, the product written the other way round, explicit
+// casts and 1 to 7 dead locals were all as far off or further
+void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
+{
+    Int16 SoundLength = -1;
+
+    if (m_EngineSounds[SoundType].SoundPtr)
+    {
+        SoundLength = m_EngineSounds[SoundType].SoundPtr->GetLength();
+    }
+
+    if (SoundType < 0 || SoundType >= AE_SOUND_ENGINE_MAX)
+    {
+        return;
+    }
+
+    if (m_EngineSounds[SoundType].SoundPtr)
+    {
+        m_EngineSounds[SoundType].SoundPtr->SetIndividualEnvironment(4, false);  // SOUND_REQUEST_UPDATES
+        m_EngineSounds[SoundType].SoundPtr->StopSound();
+        m_EngineSounds[SoundType].SoundPtr = NULL;
+    }
+
+    if (SoundType == AE_SOUND_PLAYER_AC)
+    {
+        m_ACPlayPositionWhenStopped = m_ACPlayPositionThisFrame;
+        m_TimeACStopped = CTimer::GetTimeInMilliseconds();
+        m_ACPlayPositionThisFrame = -1;
+        m_ACPlayPositionLastFrame = -1;
+
+        if (SoundLength > 0)
+        {
+            m_ACPlayPercentWhenStopped =
+                MAX(0.0f, MIN((float)m_ACPlayPositionWhenStopped / (float)SoundLength, 1.0f)) * 100.0f;
+        }
+        else
+        {
+            m_ACPlayPercentWhenStopped = 0;
+        }
+    }
+}
+#endif
+
+void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
+{
+    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    CAESound *pS = m_EngineSounds[SoundType].SoundPtr;
+
+    if (pS)
+    {
+        pS->SetRelativeFrequency(Frequency);
+        pS->SetEmittedVolume(Volume);
+    }
+}
+
+void CAEVehicleAudioEntity::JustGotInVehicleAsDriver()
+{
+    Int16 i;
+
+    m_bPlayerDriverAboutToExit = FALSE;
+
+    s_pPlayerDriver = (CPlayerPed *)((CVehicle *)m_pGameEntity)->pDriver;
+
+    if (m_VehicleAudioSetting.VehicleAudioType == AE_CAR || m_VehicleAudioSetting.VehicleAudioType == AE_BIKE)
+    {
+        m_AudioGear = 0;
+        m_CrzCount = 0.0f;
+
+        m_ACPlayPositionThisFrame = -1;
+        m_ACPlayPositionLastFrame = -1;
+
+        m_fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_VEHICLE_SOUND];
+
+        if (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P, FALSE);
+
+        if (m_DummyEngineBank != -1 && m_PlayerEngineBank != -1)
+        {
+            if (m_DummySlot == -1)
+            {
+                m_DummySlot = DemandBankSlot(m_DummyEngineBank);
+            }
+
+            if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+                AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P);
+
+            if (m_State == AE_STATE_DUMMY_ID && m_DummySlot != -1)
+            {
+                for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+                {
+                    if (i != AE_SOUND_CAR_ID)
+                        CancelVehicleEngineSound(i);
+                }
+                m_State = AE_STATE_PLAYER_ID;
+            }
+            else
+            {
+                for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+                    CancelVehicleEngineSound(i);
+                m_State = AE_STATE_CAR_OFF;
+            }
+        }
+    }
+    else if (m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_PLANE ||
+             m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_HELICOPTOR ||
+             m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_SEAPLANE)
+    {
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            CancelVehicleEngineSound(i);
+
+        if (m_PlayerEngineBank != -1)
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+            {
+                if (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P))
+                    AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P, FALSE);
+                AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P);
+            }
+        }
+
+        if (m_DummyEngineBank != -1)
+        {
+            if (m_DummySlot == -1)
+            {
+                m_DummySlot = DemandBankSlot(m_DummyEngineBank);
+            }
+        }
+
+        m_CurrentRotorFrequency = -1.0f;
+        m_CurrentDummyEngineVolume = -100.0f;
+    }
+    else if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
+    {
+        m_fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_VEHICLE_SOUND];
+
+        if (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P, FALSE);
+
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            CancelVehicleEngineSound(i);
+
+        if (m_DummySlot == -1)
+        {
+            m_DummySlot = DemandBankSlot(m_DummyEngineBank);
+        }
+
+        if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P);
+    }
+    else if (m_VehicleAudioSetting.VehicleAudioType == AE_BOAT)
+    {
+        m_fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_VEHICLE_SOUND];
+
+        if (m_DummySlot == -1)
+        {
+            m_DummySlot = DemandBankSlot(m_DummyEngineBank);
+        }
+    }
+    else if (m_VehicleAudioSetting.VehicleAudioType == AE_TRAIN)
+    {
+        m_fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_VEHICLE_SOUND];
+
+        if (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P, FALSE);
+
+        if (m_DummySlot == -1)
+        {
+            m_DummySlot = DemandBankSlot(m_DummyEngineBank);
+        }
+
+        if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P);
+    }
+    else if (m_VehicleAudioSetting.VehicleAudioType == AE_SPECIAL)
+    {
+        m_fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_VEHICLE_SOUND];
+
+        if (AESoundManager.AreSoundsPlayingInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AESoundManager.CancelSoundsInBankSlot(SND_BANK_SLOT_PLAYER_ENGINE_P, FALSE);
+
+        for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            CancelVehicleEngineSound(i);
+
+        if (m_DummySlot == -1 && m_DummyEngineBank != -1)
+        {
+            m_DummySlot = DemandBankSlot(m_DummyEngineBank);
+        }
+
+        if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
+            AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P);
+    }
+}
+
+void CAEVehicleAudioEntity::TurnOnRadioForVehicle()
+{
+    s_pPlayerAttachedForRadio = (CVehicle *)((CVehicle *)m_pGameEntity)->pDriver;
+    s_pVehicleAudioSettingsForRadio = &m_VehicleAudioSetting;
+
+    switch (m_VehicleAudioSetting.RadioType)
+    {
+    case AE_RADIO_NONE:
+        break;
+    case AE_RADIO_ES:
+        AudioEngine.StartRadio(&m_VehicleAudioSetting);
+        break;
+    case AE_RADIO:
+    case AE_RADIO_OFF:
+        AudioEngine.StartRadio(&m_VehicleAudioSetting);
+        break;
+    }
+}
+
+void CAEVehicleAudioEntity::TurnOffRadioForVehicle()
+{
+    switch (m_VehicleAudioSetting.RadioType)
+    {
+    case AE_RADIO_NONE:
+        break;
+    case AE_RADIO_ES:
+        AudioEngine.StopRadio(&m_VehicleAudioSetting, false);
+        break;
+    case AE_RADIO:
+    case AE_RADIO_OFF:
+        AudioEngine.StopRadio(&m_VehicleAudioSetting, false);
+        break;
+    }
+
+    s_pPlayerAttachedForRadio = NULL;
+    s_pVehicleAudioSettingsForRadio = NULL;
+}
+
+void CAEVehicleAudioEntity::PlayerAboutToExitVehicleAsDriver()
+{
+    m_bPlayerDriverAboutToExit = true;
+
+    if (m_bPlayerDriven)
+    {
+        TurnOffRadioForVehicle();
+    }
+}
+
+void CAEVehicleAudioEntity::DisableHelicoptor()
+{
+    m_bHelicoptorDisabled = true;
+}
+
+void CAEVehicleAudioEntity::EnableHelicoptor()
+{
+    m_bHelicoptorDisabled = false;
+}
+
+tVehicleAudioSettings CAEVehicleAudioEntity::GetVehicleAudioSettings(Int16 ModelId)
+{
+    return gVehicleAudioSettings[ModelId - 400];
+}
+
+Bool8 CAEVehicleAudioEntity::CopHeli()
+{
+    Int16 ModelID = m_pGameEntity->GetModelIndex();
+
+    return ModelID == 487 || ModelID == 488;
+}
+
+float CAEVehicleAudioEntity::GetFreqForIdle(float fRatio)
+{
+    static float IdleFreqAdj[5][2] = {{0.0f, 0.0f}, {0.075f, 0.7f}, {0.15f, 1.1f}, {0.25f, 1.25f}, {1.0001f, 1.7f}};
+    Int16 i;
+    float fLinearRatio;
+    float fFreqShift;
+
+    for (i = 0; i < 5; i++)
+    {
+        if (IdleFreqAdj[i][0] > fRatio)
+        {
+            break;
+        }
+    }
+
+    if (fRatio > 1.0 || i == 5)
+    {
+        return IdleFreqAdj[4][1];
+    }
+
+    if (fRatio < 0.0f || i == 0)
+    {
+        return IdleFreqAdj[0][1];
+    }
+
+    fLinearRatio = (fRatio - IdleFreqAdj[i - 1][0]) / (IdleFreqAdj[i][0] - IdleFreqAdj[i - 1][0]);
+
+    fFreqShift = IdleFreqAdj[i - 1][1] + fLinearRatio * (IdleFreqAdj[i][1] - IdleFreqAdj[i - 1][1]);
+
+    return fFreqShift;
+}
+
+float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams &vp, Int16 SoundType)
+{
+    float Vol;
+
+    switch (SoundType)
+    {
+    case AE_SOUND_CAR_REV:
+        Vol = AE_PLAYER_REV_BASE_VOL + vp.fRealRevsRatio * AE_PLAYER_REV_VOL_RANGE;
+        break;
+    case AE_SOUND_CAR_ID:
+        if (vp.pVehicle->GetModelIndex() == 457)
+        {
+            Vol = AE_PLAYER_ID_BASE_VOL - 30.0f;
+        }
+        else
+        {
+            Vol = AE_PLAYER_ID_BASE_VOL + vp.fSpeedRatio * AE_PLAYER_ID_VOL_RANGE;
+        }
+        break;
+    case AE_SOUND_PLAYER_CRZ:
+        if (m_bSingleGear)
+        {
+            Vol = AE_PLAYER_AC_SINGLE_GEAR_VOL;
+        }
+        else
+        {
+            Vol = AE_PLAYER_CRZ_BASE_VOL + m_CrzCount * AE_CRZ_MODE_VOL_INCREMENT;
+        }
+        break;
+    case AE_SOUND_PLAYER_AC:
+        if (m_bSingleGear)
+        {
+            Vol = AE_PLAYER_AC_SINGLE_GEAR_VOL;
+        }
+        else
+        {
+            Vol = AE_PLAYER_AC_BASE_VOL + m_AudioGear * AE_PLAYER_AC_GEAR_VOL_OFFSET;
+        }
+        break;
+    case AE_SOUND_PLAYER_OFF:
+        // the engine-off sound plays at the idle sound's volume
+        Vol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+        return Vol;
+    default:
+        break;
+    }
+
+    if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
+    {
+        Vol -= AE_DROWNING_VOLUME_DECREASE;
+    }
+
+    Vol = m_VehicleAudioSetting.EngineVolumeOffset + Vol;
+
+    if (((CVehicle *)m_pGameEntity)->m_pVehicleBeingTowed)
+    {
+        Vol += AE_TOWING_VOLUME_INCREASE;
+    }
+
+    if (m_bNitroOnLastFrame && m_CurrentNitroRatio <= 1.0f && m_CurrentNitroRatio >= 0.0f)
+    {
+        Vol += m_CurrentNitroRatio * AE_NITRO_VOLUME_BOOST;
+    }
+
+    return Vol;
+}
+
+Bool8 CAEVehicleAudioEntity::JustFinishedAccelerationLoop()
+{
+    if (m_FramesAgoACLooped < AE_MIN_FRAMES_BETWEEN_AC_LOOPS)
+    {
+        m_FramesAgoACLooped++;
+        return false;
+    }
+
+    if (m_ACPlayPositionThisFrame < 0 || m_ACPlayPositionLastFrame < 0)
+    {
+        return false;
+    }
+
+    if (m_EngineSounds[AE_SOUND_PLAYER_AC].SoundPtr == NULL)
+    {
+        return false;
+    }
+
+    if (m_ACPlayPositionThisFrame >
+        m_EngineSounds[AE_SOUND_PLAYER_AC].SoundPtr->m_nLength - AE_TIME_BEFORE_END_TO_STOP_ACC)
+    {
+        m_FramesAgoACLooped = 0;
+        return true;
+    }
+
+    return false;
+}
+
+void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle *pVehicle, Int32 nVehicleType)
+{
+    float fAbsGas = CMaths::Abs(pVehicle->m_fGasPedal);
+
+    float *p_fVehicleGasPedalAudioRevs;
+
+    switch (nVehicleType)
+    {
+    case VEHICLE_TYPE_CAR:
+        p_fVehicleGasPedalAudioRevs = &((CAutomobile *)pVehicle)->m_fGasPedalAudioRevs;
+        break;
+    case VEHICLE_TYPE_BIKE:
+        p_fVehicleGasPedalAudioRevs = &((CBike *)pVehicle)->m_fGasPedalAudioRevs;
+        break;
+    default:
+        return;
+    }
+
+    if (fAbsGas > *p_fVehicleGasPedalAudioRevs)
+        *p_fVehicleGasPedalAudioRevs = MIN(*p_fVehicleGasPedalAudioRevs + unk_8cbc24, fAbsGas);
+    else
+        *p_fVehicleGasPedalAudioRevs = MAX(*p_fVehicleGasPedalAudioRevs - unk_8cbc28, fAbsGas);
+}
+
+static bool bDriveSkidOn = true;
+static bool bNonDriveSkidOn = true;
+static float fSkiddingFactor = 1.0f;
+static float fSpinningFactor = 1.0f;
+static float fLockedFactor = 1.2f;
+
+float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, int32 WheelState,
+                                                           float fGasPedalAudioRevs, cTransmission *pTransmission,
+                                                           float fSpeed)
+{
+    float fRatio = 0.0f;
+    float fAbsVel;
+
+    if (!bDriveSkidOn)
+    {
+        return 0.0f;
+    }
+
+    switch (WheelState)
+    {
+    case WS_SPINNING:
+        if (fGasPedalAudioRevs > 0.4f)
+        {
+            fRatio = (fGasPedalAudioRevs - 0.4f) / 0.6f;
+            fRatio *= 0.75f;
+        }
+        fRatio *= fSpinningFactor;
+        break;
+    case WS_LOCKED:
+        fAbsVel = CMaths::Abs(fSpeed);
+        if (fAbsVel > 0.04f)
+        {
+            fRatio = MIN(1.0f, fAbsVel * 5.0f);
+        }
+        fRatio *= fLockedFactor;
+        break;
+    case WS_SKIDDING:
+        fRatio = MIN(1.0f, CMaths::Abs(fSpeed)) * 0.75f;
+        fRatio *= fSkiddingFactor;
+        break;
+    }
+
+    return fRatio;
+}
+
+float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle, int32 WheelState,
+                                                              cTransmission *pTransmission, float fSpeed)
+{
+    float fRatio = 0.0f;
+    float fAbsVel;
+
+    if (!bNonDriveSkidOn)
+    {
+        return 0.0f;
+    }
+
+    switch (WheelState)
+    {
+    case WS_SKIDDING:
+        fRatio = MIN(1.0f, CMaths::Abs(fSpeed)) * 0.75f;
+        fRatio *= fSkiddingFactor;
+        if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
+            fRatio *= 0.2f;
+        break;
+    case WS_LOCKED:
+        fAbsVel = CMaths::Abs(fSpeed);
+        if (fAbsVel > 0.04f)
+        {
+            fRatio = MIN(1.0f, fAbsVel * 5.0f);
+        }
+        fRatio *= fLockedFactor;
+        break;
+    }
+
+    return fRatio;
+}
+
+float CAEVehicleAudioEntity::GetBaseVolumeForBicycleTyre(float fRatio)
+{
+    static float BicycleTyreVol[5][2] = {{0.0f, 0.0f}, {0.1f, 0.3f}, {0.2f, 0.45f}, {0.5f, 0.85f}, {1.0001f, 1.0f}};
+    Int16 i;
+    float fLinearRatio;
+
+    for (i = 0; i < 5; i++)
+    {
+        if (BicycleTyreVol[i][0] > fRatio)
+            break;
+    }
+
+    if (fRatio > 1.0 || i == 5)
+        return BicycleTyreVol[4][1];
+
+    if (fRatio < 0.0f || i == 0)
+        return BicycleTyreVol[0][1];
+
+    fLinearRatio = (fRatio - BicycleTyreVol[i - 1][0]) / (BicycleTyreVol[i][0] - BicycleTyreVol[i - 1][0]);
+
+    return BicycleTyreVol[i - 1][1] + fLinearRatio * (BicycleTyreVol[i][1] - BicycleTyreVol[i - 1][1]);
+}
+
+float CAEVehicleAudioEntity::GetFlyingMetalVolume(CPhysical *pPhysical)
+{
+    float fTurnSpeedSqr;
+    float Volume;
+
+    fTurnSpeedSqr = MIN(pPhysical->m_vecTurnSpeed.MagnitudeSqr(), 0.75f * 0.75f);
+    fTurnSpeedSqr = fTurnSpeedSqr / (0.75f * 0.75f);
+
+    if (fTurnSpeedSqr < 0.00001f * 0.00001f)
+        Volume = -100.0f;
+    else
+        Volume = 10.0f * CAEAudioUtility::AudioLog10(fTurnSpeedSqr);
+
+    return Volume;
+}
+
+static const Bool8 HornPattern[8][44] = {
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+     0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0,
+     0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0},
+    {0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0,
+     0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0},
+    {0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1,
+     1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0},
+    {0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0,
+     1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1,
+     0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0},
+    {0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1,
+     1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0},
+};
+
+void CAEVehicleAudioEntity::GetHornState(Bool8 *pbHornOn, cVehicleParams &VehicleParams)
+{
+    if (m_bWreckedVehicle)
+    {
+        *pbHornOn = FALSE;
+        return;
+    }
+
+    if (VehicleParams.pVehicle->IsAlarmActivated())
+    {
+        *pbHornOn = FALSE;
+    }
+    else if (VehicleParams.pVehicle->m_cHorn > 0)
+    {
+        if (VehicleParams.pVehicle->GetStatus() != STATUS_PLAYER)
+        {
+            if (VehicleParams.pVehicle->m_cHorn > 44)
+                VehicleParams.pVehicle->m_cHorn = 44;
+
+            if (VehicleParams.pVehicle->m_cHorn == 44)
+                VehicleParams.pVehicle->m_nHornPattern = CAEAudioUtility::GetRandomNumberInRange(0, 7);
+
+            if (!HornPattern[VehicleParams.pVehicle->m_nHornPattern][44 - VehicleParams.pVehicle->m_cHorn])
+            {
+                *pbHornOn = FALSE;
+                return;
+            }
+        }
+        *pbHornOn = TRUE;
+    }
+    else
+    {
+        *pbHornOn = FALSE;
+    }
+}
+
+void CAEVehicleAudioEntity::GetSirenState(Bool8 *pbSirenOn, Bool8 *pbFastSirenOn, cVehicleParams &VehicleParams)
+{
+    if (!m_bWreckedVehicle && m_bUsesSiren)
+    {
+        if (VehicleParams.pVehicle->m_nVehicleFlags.bSirenOrAlarm)
+        {
+            *pbSirenOn = TRUE;
+
+            if (VehicleParams.pVehicle->GetStatus() == STATUS_ABANDONED)
+            {
+                *pbSirenOn = FALSE;
+                return;
+            }
+
+            if (VehicleParams.pVehicle->m_cHorn && VehicleParams.pVehicle->GetModelIndex() != 423)
+            {
+                *pbFastSirenOn = TRUE;
+            }
+            else
+            {
+                *pbFastSirenOn = FALSE;
+            }
+        }
+        else
+        {
+            *pbSirenOn = FALSE;
+        }
+    }
+    else
+    {
+        *pbSirenOn = FALSE;
+    }
+}
+
+void CAEVehicleAudioEntity::StopGenericEngineSound(Int16 SoundType)
+{
+    if (m_EngineSounds[SoundType].SoundPtr)
+    {
+        m_EngineSounds[SoundType].SoundPtr->SetIndividualEnvironment(4, FALSE);  // SOUND_REQUEST_UPDATES
+        m_EngineSounds[SoundType].SoundPtr->StopSound();
+        m_EngineSounds[SoundType].SoundPtr = NULL;
+    }
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerTrainEngine(cVehicleParams &VehicleParams)
+{
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerRCPlane(cVehicleParams &vp)
+{
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerRCHeli(cVehicleParams &vp)
+{
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerRCCar(cVehicleParams &vp)
+{
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerHovercraft(cVehicleParams &vp)
+{
+}
+
+void CAEVehicleAudioEntity::ProcessPlayerGolfCart(cVehicleParams &vp)
+{
+}
+
+CAEVehicleAudioEntity::CAEVehicleAudioEntity()
+{
+    m_bInitialised = FALSE;
+    m_pGameEntity = NULL;
+}

@@ -266,7 +266,7 @@ CTask *CTaskComplexKillPedFromBoat::ControlSubTask(CPed *pPed)
         {
             if (m_pTargetPed->m_nPedFlags.bInVehicle && m_pTargetPed->m_pMyVehicle)
             {
-                if (m_pTargetPed->m_pMyVehicle->m_VehicleAudioEntity.VehicleAudioType == AE_BOAT)
+                if (m_pTargetPed->m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.VehicleAudioType == AE_BOAT)
                     AudioEngine.SayPedless(AUDIO_EVENT_SPEECH_PED, CONTEXT_GLOBAL_POLICE_BOAT, pPed, 0, 1.0f, false,
                                            false, false);
             }
