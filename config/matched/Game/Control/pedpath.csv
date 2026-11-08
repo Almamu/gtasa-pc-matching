@@ -1,0 +1,9 @@
+address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+452fa0,src/Game/Control/pedpath.cpp,?RemoveNodeFromList@CPedPath@@SAXPAVCPedPathNode@@@Z,matching,32,90,,,,
+452fc0,src/Game/Control/pedpath.cpp,?AddNodeToList@CPedPath@@SAXPAVCPedPathNode@@F0@Z,matching,64,90,,,,
+453000,src/Game/Control/pedpath.cpp,?PossiblyAddThisNode@CPedPath@@SAXPAVCPedPathNode@@F0@Z,matching,96,90,,,,
+453060,src/Game/Control/pedpath.cpp,?AddBlockade@CPedPath@@SAXPAVCEntity@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,704,90,,,,
+453320,src/Game/Control/pedpath.cpp,?AddBlockadeSectorList@CPedPath@@SAXAAVCPtrList@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,80,90,,,,
+453370,src/Game/Control/pedpath.cpp,?AddBuildingBlockade@CPedPath@@SAXPAVCEntity@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,720,90,,,,
+453640,src/Game/Control/pedpath.cpp,?AddBuildingBlockadeSectorList@CPedPath@@SAXAAVCPtrList@@PAY0CI@VCPedPathNode@@PAVCVector@@@Z,matching,80,90,,,,
+453690,src/Game/Control/pedpath.cpp,?CalcPedRoute@CPedPath@@SAEEVCVector@@0PAV2@PAFF@Z,nonmatching,1856,90,,,,

@@ -15,7 +15,7 @@ extern __rwD3D9DynamicVertexBufferRestore:near
 extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
 extern __rwD3D9RenderStateReset:near
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_c97c2c:byte
 extern unk_c97c30:byte
 extern unk_c97c54:byte
@@ -64,7 +64,7 @@ mov dword ptr ds:[unk_c9c074], 080000000h
 loc_7f9a0c:
 call near ptr _D3D9DeviceReleaseVideoMemory
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]
@@ -168,7 +168,7 @@ cmp ebx, 088760869h
 jne near ptr loc_7f9c0d
 call near ptr _D3D9DeviceReleaseVideoMemory
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]

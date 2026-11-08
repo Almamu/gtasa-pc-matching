@@ -27,6 +27,7 @@ name,label
 ?ZCoorGiven@@3PAMA,unk_96ec80
 ?aExteriorNodeLinkedTo@@3PAVCNodeAddress@@A,unk_977b7c
 ?aInteriorNodeLinkedToExterior@@3PAHA,unk_96ea98
+?aNodesToBeCleared@@3PAVCNodeAddress@@A,unk_972cd0
 ?bInteriorBeingBuilt@@3_NA,unk_96f031
 ?gString@@3PADA,gString
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
