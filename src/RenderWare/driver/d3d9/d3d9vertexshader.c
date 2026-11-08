@@ -3,6 +3,9 @@
 
 #include <string.h>
 
+/* D3DX's matrix types, from the DirectX 9.0b SDK in deps, as d3d9device.h reaches d3d9.h */
+#include "../../../../deps/dx90bsdk/sdk/Include/d3dx9math.h"
+
 /* The D3D9 vertex shader cache and the default vertex shader pipeline callbacks (the SDK's
    world/pipe/p2/d3d9/d3d9vertexshader.c, rpworld.lib's d3d9vertexshader.obj, which has the game's bytes but for
    _rpD3D9GenerateVertexShader and _rpD3D9VertexShaderUpdateFogData). Android's driver is OpenGL, so only RenderWare's
@@ -563,6 +566,47 @@ _rpD3D9VertexShaderUpdateMaterialColor(const RwRGBA *color, const _rpD3D9VertexS
     RwD3D9SetVertexShaderConstant(dispatch->offsetMaterialColor, &materialColor, 1);
 }
 
+/* Rockstar's: the SDK's tests the device's D3DPRASTERCAPS_FOGRANGE first, and works out the linear fog's terms with the
+   other signs */
+void
+_rpD3D9VertexShaderUpdateFogData(const _rpD3D9VertexShaderDescriptor *desc,
+                                 const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
+{
+    RwV4d fogData;
+
+    switch (desc->fogMode)
+    {
+    case rwD3D9VERTEXSHADERFOG_LINEAR:
+    {
+        const RwCamera *camera = (const RwCamera *)RWSRCGLOBAL(curCamera);
+
+        const RwReal fogPlane = camera->fogPlane;
+
+        fogData.x = 1.0f / (camera->farPlane - fogPlane);
+        fogData.y = -(fogData.x * fogPlane);
+        fogData.z = 0.0f;
+        fogData.w = 1.0f;
+        break;
+    }
+
+    case rwD3D9VERTEXSHADERFOG_EXP:
+    case rwD3D9VERTEXSHADERFOG_EXP2:
+    {
+        RwReal fogDensity;
+
+        RwD3D9GetRenderState(D3DRS_FOGDENSITY, &fogDensity);
+
+        fogData.x = fogDensity * 1.442695f; /* log2(e) */
+        fogData.y = 0.0f;
+        fogData.z = 0.0f;
+        fogData.w = 1.0f;
+        break;
+    }
+    }
+
+    RwD3D9SetVertexShaderConstant(dispatch->offsetFogRange, &fogData, 1);
+}
+
 void
 _rpD3D9VertexShaderUpdateMorphingCoef(RwReal morphingCoef, const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
@@ -592,4 +636,102 @@ _rpD3DVertexShaderSetUVAnimMatrix(RwMatrix *matrix, const _rpD3D9VertexShaderDis
     uvAnimMatrix[1].w = matrix->pos.y;
 
     RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, uvAnimMatrix, 2);
+}
+
+void
+_rpD3D9VertexShaderSetEnvMatrix(RwFrame *frame, const _rpD3D9VertexShaderDescriptor *desc,
+                                const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
+{
+    /* Takes a normal's x and y in camera space from [-1, 1] to texture coordinates */
+    static const RwMatrix texMat = {
+        {0.5f, 0.0f, 0.0f}, 0,
+        {0.0f, -0.5f, 0.0f}, 0,
+        {0.0f, 0.0f, 1.0f}, 0,
+        {0.0f, 0.0f, 0.0f}, 0};
+
+    const RwUInt32 effect = desc->effect;
+
+    if (effect == rwD3D9VERTEXSHADEREFFECT_ENVMAP || effect == rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP)
+    {
+        D3DXMATRIXA16 result;
+
+        if (frame)
+        {
+            RwMatrix invMtx;
+            RwMatrix tmpMtx;
+
+            RwMatrixInvert(&invMtx, RwFrameGetLTM(frame));
+            RwMatrixMultiply(&tmpMtx, &invMtx, &texMat);
+
+            _rwD3D9VSGetWorldNormalizedMultiplyTransposeMatrix(&result, &tmpMtx);
+        }
+        else
+        {
+            _rwD3D9VSGetWorldNormalizedViewMultiplyTransposeMatrix(&result, &texMat);
+        }
+
+        result._14 = 0.5f;
+        result._24 = 0.5f;
+
+        if (effect == rwD3D9VERTEXSHADEREFFECT_ENVMAP)
+        {
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &result, 2);
+        }
+        else
+        {
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 2, &result, 2);
+        }
+    }
+    else
+    {
+        RwFrame *cameraFrame;
+        const RwMatrix *cameraLTM;
+        RwV3d cameraPosition;
+        D3DXMATRIXA16 result;
+
+        cameraFrame = RwCameraGetFrame((RwCamera *)RWSRCGLOBAL(curCamera));
+        cameraLTM = RwFrameGetLTM(cameraFrame);
+        _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(cameraLTM), &cameraPosition);
+
+        _rwD3D9VSGetWorldNormalizedTransposeMatrix(&result);
+
+        if (effect == rwD3D9VERTEXSHADEREFFECT_CUBEMAP)
+        {
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &cameraPosition, 1);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 1, &result, 3);
+        }
+        else
+        {
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 2, &cameraPosition, 1);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 3, &result, 3);
+        }
+    }
+}
+
+void
+_rpD3D9VertexShaderSetBumpMatrix(RwFrame *frame, RwReal factor, const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
+{
+    RwMatrix invMtx;
+    D3DXMATRIXA16 result;
+
+    if (frame == NULL)
+    {
+        frame = RwCameraGetFrame(RWSRCGLOBAL(curCamera));
+    }
+
+    RwMatrixInvert(&invMtx, RwFrameGetLTM(frame));
+
+    _rwD3D9VSGetWorldMultiplyTransposeMatrix(&result, &invMtx);
+
+    result._11 *= factor;
+    result._12 *= factor;
+    result._13 *= factor;
+    result._14 = 0.0f;
+
+    result._21 *= factor;
+    result._22 *= factor;
+    result._23 *= factor;
+    result._24 = 0.0f;
+
+    RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &result, 2);
 }

@@ -52,10 +52,13 @@ struct SkinVertexMaps
 
 typedef struct SkinPlatformData SkinPlatformData;
 
-/* D3D9's is 8 bytes here (Android's OpenGL one has a single maxWeights); its fields aren't known yet */
+/* D3D9's is 8 bytes here (Android's OpenGL one has a single maxWeights). The SDK's headers don't have it, so the field
+   names are ours */
 struct SkinPlatformData
 {
-    RwUInt8 pad[8];
+    /* how many bone matrices the vertex shader needs: the split data's boneLimit, or numUsedBones (_rxD3D9SkinInstance) */
+    RwUInt32 numShaderBones;
+    RwUInt8 pad[4];
 };
 
 typedef void *SkinUnaligned;
@@ -86,14 +89,24 @@ struct SkinMatrixCache
 
 typedef struct SkinGlobalPlatform SkinGlobalPlatform;
 
-/* D3D9's is 0x2c bytes here (Android's OpenGL one has its four pipelines and two more fields); its fields past the
-   pipelines aren't known yet */
+/* D3D9's is 0x2c bytes here (Android's OpenGL one has its four pipelines and two more fields). The SDK's headers don't
+   have it, so the field names past the pipelines are ours */
 struct SkinGlobalPlatform
 {
     /* indexed by RpSkinD3D9Pipeline - 1, as Android's are by its OpenGL one: _rpSkinPipelinesDestroy (7c86f0) clears
        all four, c978c4-c978d3 */
     RxPipeline *pipelines[rpSKIND3D9PIPELINEMAX - 1];
-    RwUInt8 pad[0x1c];
+
+    /* what the bone matrices in the cache were last prepared for (_rwD3D9SkinPrepareMatrix) */
+    const RpHAnimHierarchy *lastHierarchy;
+    RwUInt32 lastRenderFrame;
+    const RwFrame *lastFrame;
+
+    /* the device's capabilities, as _rpSkinD3D9CreatePlainPipe found them */
+    RwBool hardwareTL; /* D3DDEVCAPS_HWTRANSFORMANDLIGHT */
+    RwBool hardwareVS; /* vertex and pixel shaders 1.1 */
+    RwUInt32 maxNumBones; /* how many bone matrices fit in the vertex shader's constants */
+    RwUInt32 maxNumConstants; /* MaxVertexShaderConst */
 };
 
 typedef struct SkinGlobals SkinGlobals;
