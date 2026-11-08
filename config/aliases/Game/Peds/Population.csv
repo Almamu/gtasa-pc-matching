@@ -1,4 +1,14 @@
 name,label
+??_C@_06DABNGLHB@BARGUY?$AA@,aBarguy
+??_C@_06GKBFANKO@STRIPM?$AA@,aStripm
+??_C@_06IGGNMJCE@DANCER?$AA@,aDancer
+??_C@_06JPMMDOAH@BROWSE?$AA@,aBrowse
+??_C@_06KJEJLGEE@COPSIT?$AA@,aCopsit
+??_C@_06NKDIPHHF@STRIPW?$AA@,aStripw
+??_C@_07EGGBMBMH@PEDSLOT?$AA@,aPedslot
+??_C@_07IKNHKMOK@PEDCARD?$AA@,aPedcard
+??_C@_07LFDNEJOP@COPLOOK?$AA@,aCoplook
+??_C@_07PKBOPJGG@PEDROUL?$AA@,aPedroul
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddToMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical15AddToMovingListEv
 ?CanBeDeleted@CPed@@QAE_NXZ,_ZN4CPed12CanBeDeletedEv
@@ -83,3 +93,4 @@ __real@42820000,unk_866c14
 __real@42a00000,unk_858a14
 __real@42f00000,unk_858bb0
 __real@443b8000,unk_859a98
+__stricmp,strcasecmp

@@ -6,6 +6,7 @@
 #include "PopCycle.h"
 #include "../Collision/ColPoint.h"
 #include "../Control/darkel.h"
+#include "../Control/script.h"
 #include "../Control/gangwars.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -21,6 +22,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Core/ModelIndices.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
@@ -31,6 +33,8 @@
 #include "../Renderer/zonecull.h"
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
+
+#define strcasecmp _stricmp
 
 void CPopulation::Initialise()
 {
@@ -66,6 +70,10 @@ void CPopulation::Initialise()
     LoadCarGroups();
 }
 
+void CPopulation::Shutdown()
+{
+}
+
 float CPopulation::FindDummyDistForModel(Int32 ModelIndex)
 {
     if (ModelIndex == MI_SAMSITE || ModelIndex == MI_SAMSITE2)
@@ -91,6 +99,38 @@ Int32 CPopulation::ChoosePolicePedOccupation()
     return 0;
 }
 
+bool8 CPopulation::ArePedStatsCompatible(int32 pedStat1, int32 pedStat2)
+{
+    if (pedStat1 == PEDSTAT_PLAYER || pedStat2 == PEDSTAT_PLAYER || pedStat1 == PEDSTAT_COP ||
+        pedStat2 == PEDSTAT_COP || pedStat1 == PEDSTAT_MEDIC || pedStat2 == PEDSTAT_MEDIC || pedStat1 == PEDSTAT_FIRE ||
+        pedStat2 == PEDSTAT_FIRE || pedStat1 == PEDSTAT_TRAMP_MALE || pedStat2 == PEDSTAT_TRAMP_MALE ||
+        pedStat1 == PEDSTAT_TRAMP_FEMALE || pedStat2 == PEDSTAT_TRAMP_FEMALE || pedStat1 == PEDSTAT_TOURIST ||
+        pedStat2 == PEDSTAT_TOURIST || pedStat1 == PEDSTAT_PROSTITUTE || pedStat2 == PEDSTAT_PROSTITUTE ||
+        pedStat1 == PEDSTAT_CRIMINAL || pedStat2 == PEDSTAT_CRIMINAL || pedStat1 == PEDSTAT_BUSKER ||
+        pedStat2 == PEDSTAT_BUSKER || pedStat1 == PEDSTAT_TAXIDRIVER || pedStat2 == PEDSTAT_TAXIDRIVER ||
+        pedStat1 == PEDSTAT_PSYCHO || pedStat2 == PEDSTAT_PSYCHO || pedStat1 == PEDSTAT_STEWARD ||
+        pedStat2 == PEDSTAT_STEWARD || pedStat1 == PEDSTAT_SPORTSFAN || pedStat2 == PEDSTAT_SPORTSFAN ||
+        pedStat1 == PEDSTAT_SHOPPER || pedStat2 == PEDSTAT_SHOPPER || pedStat1 == PEDSTAT_OLDSHOPPER ||
+        pedStat2 == PEDSTAT_OLDSHOPPER || pedStat1 == PEDSTAT_BEACH_GUY || pedStat2 == PEDSTAT_BEACH_GUY ||
+        pedStat1 == PEDSTAT_BEACH_GIRL || pedStat2 == PEDSTAT_BEACH_GIRL || pedStat1 == PEDSTAT_SKATER ||
+        pedStat2 == PEDSTAT_SKATER || pedStat1 == PEDSTAT_STD_MISSION || pedStat2 == PEDSTAT_STD_MISSION ||
+        pedStat1 == PEDSTAT_COWARD || pedStat2 == PEDSTAT_COWARD)
+        return false;
+
+    if ((pedStat1 >= PEDSTAT_GANG1 && pedStat1 <= PEDSTAT_GANG7) ||
+        (pedStat2 >= PEDSTAT_GANG1 && pedStat2 <= PEDSTAT_GANG7))
+        return false;
+
+    if (pedStat1 == PEDSTAT_OLD_GUY || pedStat1 == PEDSTAT_OLD_GIRL)
+    {
+        if (pedStat2 == PEDSTAT_OLD_GUY || pedStat2 == PEDSTAT_OLD_GIRL)
+            return true;
+        return false;
+    }
+
+    return true;
+}
+
 bool CPopulation::PedMICanBeCreatedAtAttractor(Int32 MI)
 {
     switch (((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetDefaultPedType())
@@ -105,6 +145,100 @@ bool CPopulation::PedMICanBeCreatedAtAttractor(Int32 MI)
     default:
         return true;
     }
+}
+
+bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
+{
+    if (pBrain == NULL)
+        return true;
+
+    ePedType PedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetDefaultPedType();
+
+    // the model indices are literals: the DWARF has no names for them
+    if (!strcasecmp(pBrain, "COPSIT") || !strcasecmp(pBrain, "COPLOOK") || !strcasecmp(pBrain, "BROWSE"))
+    {
+        // FAKEMATCH (#848): the local only gets the sete without a zeroed eax
+        bool bResult = PedType == PEDTYPE_COP;
+        return bResult;
+    }
+    else if (PedType == PEDTYPE_COP)
+    {
+        return false;
+    }
+    else if (!strcasecmp(pBrain, "DANCER"))
+    {
+        switch (MI)
+        {
+        case 12:
+        case 20:
+        case 22:
+        case 40:
+        case 46:
+        case 56:
+        case 58:
+        case 59:
+        case 60:
+        case 91:
+        case 93:
+        case 98:
+        case 101:
+            return true;
+        }
+        return false;
+    }
+    else if (!strcasecmp(pBrain, "BARGUY") || !strcasecmp(pBrain, "PEDROUL") || !strcasecmp(pBrain, "PEDCARD") ||
+             !strcasecmp(pBrain, "PEDSLOT"))
+    {
+        switch (MI)
+        {
+        case 27:
+        case 35:
+        case 50:
+        case 69:
+        case 71:
+        case 72:
+        case 73:
+        case 77:
+        case 134:
+        case 135:
+        case 136:
+        case 137:
+        case 142:
+        case 153:
+        case 170:
+        case 218:
+        case 225:
+        case 226:
+        case 229:
+        case 230:
+        case 232:
+        case 233:
+        case 236:
+        case 239:
+            return false;
+        }
+        return true;
+    }
+    else if (!strcasecmp(pBrain, "STRIPW"))
+    {
+        switch (MI)
+        {
+        case 87:
+        case 244:
+        case 246:
+        case 256:
+        case 257:
+            return true;
+        }
+        return false;
+    }
+    else if (!strcasecmp(pBrain, "STRIPM"))
+    {
+        // PC reads the model's ped type again here and returns the comparison (setne), as an inlined IsFemale does
+        return !IsFemale(MI);
+    }
+
+    return true;
 }
 
 bool CPopulation::PedMICanBeCreatedInInterior(Int32 MI)
@@ -167,6 +301,19 @@ bool CPopulation::IsSkateable(const CVector &vPos)
 Int32 CPopulation::ChooseGangOccupation(Int32 gang)
 {
     return CGangs::ChooseGangPedModel(gang);
+}
+
+CPed *CPopulation::AddExistingPedInCar(CPed *pPed, CVehicle *pVehicle)
+{
+    return pPed;
+}
+
+void CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
+{
+}
+
+void CPopulation::DealWithZoneChange(eLevelName OldLevel, eLevelName NewLevel, bool bAtStart)
+{
 }
 
 #ifdef NONMATCHING
@@ -418,6 +565,133 @@ Int32 CLoadedCarGroup::CountMembers()
     }
 
     return Result;
+}
+
+Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars)
+{
+    Int32 Num = CountMembers();
+    if (Num == 0)
+        return -1;
+
+    Int32 TotalFreq = 0;
+    Int32 C;
+    Int16 aNormalMembers[23];
+    Int32 NumberOfNormalCars;
+    int32 VehicleClass;
+
+    if (bOnlyPickNormalCars)
+    {
+        for (C = 0; C < 23; C++)
+        {
+            aNormalMembers[C] = -1;
+        }
+        NumberOfNormalCars = 0;
+        for (C = 0; C < Num; C++)
+        {
+            VehicleClass = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleList();
+            switch (VehicleClass)
+            {
+            case 0:
+            case 1:
+            case 2:
+            case 8:
+                aNormalMembers[NumberOfNormalCars] = aMembers[C];
+                TotalFreq += ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleFreq();
+                NumberOfNormalCars++;
+                break;
+            }
+        }
+    }
+    else
+    {
+        for (C = 0; C < Num; C++)
+        {
+            TotalFreq += ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleFreq();
+        }
+    }
+
+    if (TotalFreq == 0)
+        return -1;
+
+    for (C = 0; C < 10; C++)
+    {
+        Int32 Member = 0, MI;
+        Int32 FreqRandom = CGeneral::GetRandomNumberInRange(0, TotalFreq);
+
+        if (bOnlyPickNormalCars)
+            MI = aNormalMembers[Member];
+        else
+            MI = aMembers[Member];
+
+        while (FreqRandom > ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleFreq())
+        {
+            FreqRandom -= ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleFreq();
+            Member++;
+            if (bOnlyPickNormalCars)
+                MI = aNormalMembers[Member];
+            else
+                MI = aMembers[Member];
+        }
+
+        if (!CTheScripts::HasCarModelBeenSuppressed(MI) && !CTheScripts::HasVehicleModelBeenBlockedByScript(MI))
+        {
+            if (!CStreaming::WeAreTryingToPhaseVehicleOut(MI))
+            {
+                if (!bNotTooMany || CModelInfo::GetModelInfo(MI)->GetNumRefs() < 3)
+                    return MI;
+            }
+        }
+    }
+
+    return -1;
+}
+
+void CLoadedCarGroup::SortBasedOnUsage()
+{
+    Int32 Num = CountMembers();
+
+    bool bChangeMade = true;
+    while (bChangeMade)
+    {
+        bChangeMade = false;
+        for (Int32 C = 0; C < Num - 1; C++)
+        {
+            if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetNumTimesUsed() <
+                ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C + 1]))->GetNumTimesUsed())
+            {
+                Int32 Temp = aMembers[C];
+                aMembers[C] = aMembers[C + 1];
+                aMembers[C + 1] = Temp;
+                bChangeMade = true;
+            }
+        }
+    }
+}
+
+Int32 CLoadedCarGroup::PickLeastUsedModel(Int32 MaxUsage)
+{
+    Int32 Num = CountMembers();
+
+    Int32 MI = -1;
+    Int32 BestRefs = 999;
+    Int32 BestUsage = 999;
+
+    for (Int32 C = 0; C < Num; C++)
+    {
+        if (CModelInfo::GetModelInfo(aMembers[C])->GetNumRefs() < BestRefs ||
+            (CModelInfo::GetModelInfo(aMembers[C])->GetNumRefs() == BestRefs &&
+             ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetNumTimesUsed() < BestUsage))
+        {
+            MI = aMembers[C];
+            BestRefs = CModelInfo::GetModelInfo(MI)->GetNumRefs();
+            BestUsage = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetNumTimesUsed();
+        }
+    }
+
+    if (BestUsage > MaxUsage)
+        MI = -1;
+
+    return MI;
 }
 
 Int32 CPopulation::FindNumberOfPedsWeCanPlaceOnBenches()

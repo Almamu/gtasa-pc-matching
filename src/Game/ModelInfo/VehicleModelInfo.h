@@ -268,4 +268,7 @@ public:
         return (m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex)) != 0;
     }
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
+    int32 GetVehicleList() { return m_inList; }
+    int32 GetVehicleFreq() { return m_freq; }
+    Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
 };
