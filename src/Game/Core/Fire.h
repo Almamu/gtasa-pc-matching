@@ -65,11 +65,29 @@ public:
     int32 GetNumFiresInRange(CVector *pos, float range);
     int32 GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
     bool PlentyFiresAvailable();
+    void DestroyAllFxSystems();
 };
 
 class CCreepingFire
 {
 public:
+    // the DWARF's anonymous enums (Fire.h:149 and 150), as Android has them
+    enum
+    {
+        CRFIRE_GRIDSIZE = 32,
+    };
+
+    enum
+    {
+        CRFRSTAT_READY,
+        CRFRSTAT_ALMOSTBURNING1,
+        CRFRSTAT_ALMOSTBURNING2,
+        CRFRSTAT_ALMOSTBURNING3,
+        CRFRSTAT_BURNT1,
+        CRFRSTAT_BURNT2,
+        CRFRSTAT_BURNT3,
+    };
+
     static UInt8 m_aFireStatus[32][32];
     static void SetReadyToBurn();
     static void Update();

@@ -6,6 +6,7 @@
 #include "PedType.h"
 
 class CEvent;
+class CEventGroupEvent;
 class CPed;
 class CPedGroup;
 class CTask;
@@ -45,7 +46,7 @@ public:
     bool IsLeader(const CPed *pPed) const;
 };
 
-// 0x14 bytes, the stride of CPedGroupIntelligence's arrays
+// 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's (Android has it in PedAttractor.h)
 class CPedTaskPair
 {
 public:
@@ -54,15 +55,31 @@ public:
     int m_iSlot;
     int m_matchID;
     bool m_bUsedTask;
+    CPedTaskPair()
+        : m_pPed(NULL),
+          m_pTask(NULL),
+          m_iSlot(-1),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    CPedTaskPair(CPed *pPed, CTask *pTask, const int iSlot)
+        : m_pPed(pPed),
+          m_pTask(pTask),
+          m_iSlot(iSlot),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    void Flush();
 };
 
 class CPedGroupIntelligence
 {
 public:
     CPedGroup *m_pPedGroup;  // 0x0
-private:
-    uint8 _pad4[0xc - 0x4];
-public:
+    CEventGroupEvent *m_pCurrentEvent;  // 0x4
+    CEventGroupEvent *m_pHighestPriorityEvent;  // 0x8
     CPedTaskPair m_pedTaskPairs[8];  // 0xc
     CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
 private:
@@ -70,6 +87,7 @@ private:
 public:
     CPedGroup *GetPedGroup() { return m_pPedGroup; }
     bool AddEvent(CEvent &rEvent);
+    const CEventGroupEvent *GetCurrentEvent() const { return m_pCurrentEvent; }
     void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
                               const CTask &TaskSecondary, const int iSlot);
     void SetDefaultTaskAllocatorType(const int iType);
@@ -78,6 +96,8 @@ public:
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
+    void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void ComputeDefaultTasks(CPed *pPed);
 };
 
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups

@@ -25,6 +25,7 @@ enum eSprintType
 class CPlayerPed : public CPed
 {
 public:
+    static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed *m_pMouseLockOnRecruitPed;  // 0x79c
     int m_iMouseLockOnRecruitTimer;  // 0x7a0
     CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay);
@@ -49,6 +50,8 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
+    // the body is from its inlined copy (CTaskComplexWaitForBus::CreateNextSubTask)
+    void CollectBusFare() { m_pPlayerData->m_busFaresCollected += 5; }
     void DisbandPlayerGroup();
     void ProcessGroupBehaviour(CPad *pPad);
     void MakeThisPedJoinOurGroup(CPed *pCandidate);
@@ -85,6 +88,7 @@ public:
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();
+    void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
     void SetWantedLevelNoDrop(Int32 NewLevel);
     void PickWeaponAllowedFor2Player();
     Int32 GetWantedLevel() { return GetPlayerWanted()->GetWantedLevel(); }

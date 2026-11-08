@@ -4,6 +4,10 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
+#include "../Control/script.h"
+#include "../Collision/ColPoint.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxUtils.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Vector2D.h"
@@ -385,6 +389,62 @@ void CFireManager::ExtinguishPoint(CVector Coors, float Radius)
     }
 }
 
+#ifdef NONMATCHING
+// 97 bytes differ, 0x11 short. PC has no firetru boost and no frame counter test, subtracts from m_Strength itself and
+// compares (Int32)m_Strength first. What's left: the original loads fStrength before the 0.02 it scales by, sets
+// m_bBeingExtinguished with a load, or and store split around the next test, and converts m_Strength before
+// OldStrength. fStrength * 0.02f and swapping the comparison back didn't change it
+bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength)
+{
+    bool8 foundFireToExtinguish = false;
+
+    for (int32 FireIndex = 0; FireIndex < 60; FireIndex++)
+    {
+        if (m_Fires[FireIndex].m_bActive)
+        {
+            const float DistSqr =
+                (Coors.x - m_Fires[FireIndex].m_vLocation.x) * (Coors.x - m_Fires[FireIndex].m_vLocation.x) +
+                (Coors.y - m_Fires[FireIndex].m_vLocation.y) * (Coors.y - m_Fires[FireIndex].m_vLocation.y) +
+                (Coors.z - m_Fires[FireIndex].m_vLocation.z) * (Coors.z - m_Fires[FireIndex].m_vLocation.z);
+
+            if (DistSqr < Radius * Radius)
+            {
+                float OldStrength = m_Fires[FireIndex].m_Strength;
+
+                // no firetru boost and no frame counter test here, where Android has both
+                m_Fires[FireIndex].m_Strength -= fStrength / 50.0f * CTimer::GetTimeStep();
+
+                {
+                    RwV3d pos = m_Fires[FireIndex].m_vLocation;
+                    pos.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
+                    pos.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
+                    pos.z += (CGeneral::GetRandomNumber() & 255) * 0.005f;
+
+                    RwV3d vel1 = {0.0f, 0.0f, 0.8f};
+                    RwV3d vel2 = {0.0f, 0.0f, 1.4f};
+
+                    FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.4f);
+
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+                    m_Fires[FireIndex].m_bBeingExtinguished = true;
+                }
+
+                if (m_Fires[FireIndex].m_Strength < 0.0f)
+                    m_Fires[FireIndex].Extinguish();
+                else if ((Int32)m_Fires[FireIndex].m_Strength != (Int32)OldStrength)
+                    m_Fires[FireIndex].CreateFxSysForStrength(&m_Fires[FireIndex].m_vLocation, NULL);
+
+                foundFireToExtinguish = true;
+            }
+        }
+    }
+
+    return foundFireToExtinguish;
+}
+#endif
+
 bool8 CFireManager::IsScriptFireExtinguished(Int16 FireNum)
 {
     return !m_Fires[FireNum].m_bActive;
@@ -475,4 +535,164 @@ void CCreepingFire::Update()
         m_aFireStatus[X][Y]--;
         break;
     }
+}
+
+void CFireManager::DestroyAllFxSystems()
+{
+    // PC only: Android has no such function
+    for (Int32 i = 0; i < 60; i++)
+    {
+        if (m_Fires[i].m_bActive && m_Fires[i].m_fxSysPtr)
+        {
+            g_fxMan.DestroyFxSystem(m_Fires[i].m_fxSysPtr);
+            m_Fires[i].m_fxSysPtr = NULL;
+        }
+    }
+}
+
+bool CCreepingFire::TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial,
+                                          bool bCreatedByScript, float MaxDownDist)
+{
+    bool bSuccess = false;
+
+    Int32 X = (Int32)NewFireCoors.x & (CRFIRE_GRIDSIZE - 1);
+    Int32 Y = (Int32)NewFireCoors.y & (CRFIRE_GRIDSIZE - 1);
+
+    if (m_aFireStatus[X][Y] == CRFRSTAT_READY && gFireManager.PlentyFiresAvailable())
+    {
+        CColPoint TestColPoint;
+        CEntity *TestEntity;
+        CVector TestCoors = NewFireCoors;
+
+        if (CWorld::ProcessVerticalLine(TestCoors, NewFireCoors.z - MaxDownDist, TestColPoint, TestEntity, true, false,
+                                        false, false, false, false, NULL))
+        {
+            m_aFireStatus[X][Y] = CRFRSTAT_BURNT3;
+
+            TestCoors.z = TestColPoint.GetPosition().z;
+
+            // extinguishable, and reported unless a script started it, where Android passes false for both
+            CFire *pFire = gFireManager.StartFire(TestCoors, 0.8f, true, NULL, 20000, NewNumGenerationsAllowed,
+                                                  !bCreatedByScript);
+            if (pFire)
+            {
+                pFire->m_bFirstGeneration = false;
+                pFire->m_bCreatedByScript = bCreatedByScript;
+                bSuccess = true;
+            }
+        }
+    }
+
+    return bSuccess;
+}
+
+Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, float fFireSize, bool8 bExtinguishEnabled,
+                                    Int8 NumGenerationsAllowed, Int32 Strength)
+{
+    CFire *pNewFire;
+    CPed *pBurningPed;
+    CVehicle *pBurningVehicle;
+    Int32 FireIndex, UniqueID;
+
+    if (pEntity)
+    {
+        if (pEntity->GetIsTypePed())
+        {
+            pBurningPed = (CPed *)pEntity;
+            if (pBurningPed->m_pFire)
+            {
+                pBurningPed->m_pFire->m_bCreatedByScript = false;
+                pBurningPed->m_pFire->Extinguish();
+            }
+        }
+        else if (pEntity->GetIsTypeVehicle())
+        {
+            pBurningVehicle = (CVehicle *)pEntity;
+            if (pBurningVehicle->m_pFire)
+            {
+                pBurningVehicle->m_pFire->m_bCreatedByScript = false;
+                pBurningVehicle->m_pFire->Extinguish();
+            }
+
+            if (pBurningVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            {
+                if (((CAutomobile *)pBurningVehicle)->Damage.GetEngineStatus() >= 225)
+                    ((CAutomobile *)pBurningVehicle)->Damage.SetEngineStatus(215);
+            }
+        }
+    }
+
+    pNewFire = GetNextFreeFire(true);
+    if (pNewFire == NULL)
+        return -1;
+
+    pNewFire->m_bActive = true;
+    pNewFire->m_bCreatedByScript = true;
+    pNewFire->m_bMakesNoise = true;
+    pNewFire->m_vLocation = Coors;
+    pNewFire->m_bBeingExtinguished = false;
+    pNewFire->m_bFirstGeneration = true;
+    pNewFire->m_nNumGenerationsAllowed = NumGenerationsAllowed < gFireManager.m_nMaxGenerationsAllowed
+                                             ? NumGenerationsAllowed
+                                             : gFireManager.m_nMaxGenerationsAllowed;
+
+    if (pNewFire->m_pEntityOnFire)
+        pNewFire->m_pEntityOnFire->CleanUpOldReference(&pNewFire->m_pEntityOnFire);
+    pNewFire->m_pEntityOnFire = pEntity;
+    if (pEntity)
+        pEntity->RegisterReference(&pNewFire->m_pEntityOnFire);
+
+    if (pNewFire->m_pEntityStartedFire)
+        pNewFire->m_pEntityStartedFire->CleanUpOldReference(&pNewFire->m_pEntityStartedFire);
+    pNewFire->m_pEntityStartedFire = NULL;
+
+    pNewFire->m_Strength = Strength;
+
+    if (pEntity)
+    {
+        CVector posFire;
+        posFire.x = posFire.y = posFire.z = 0.0f;
+
+        if (pEntity->GetIsTypePed())
+        {
+            ((CPed *)pEntity)->m_pFire = pNewFire;
+            posFire = pEntity->GetPosition();
+            pNewFire->CreateFxSysForStrength(&posFire, NULL);
+        }
+        else if (pEntity->GetIsTypeVehicle())
+        {
+            ((CVehicle *)pEntity)->m_pFire = pNewFire;
+            posFire = pEntity->GetPosition();
+            pNewFire->CreateFxSysForStrength(&posFire, NULL);
+        }
+    }
+    else
+        pNewFire->CreateFxSysForStrength((RwV3d *)&Coors, NULL);
+
+    FireIndex = pNewFire - m_Fires;
+    UniqueID = CTheScripts::GetNewUniqueScriptThingIndex(FireIndex, 5);
+
+    return UniqueID;
+}
+
+int32 CFireManager::GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int numFiresInRange = 0;
+
+    for (int32 i = 0; i < 60; i++)
+    {
+        if (m_Fires[i].m_bActive && !m_Fires[i].m_bCreatedByScript)
+        {
+            if (m_Fires[i].m_vLocation.x >= MinX && m_Fires[i].m_vLocation.x <= MaxX)
+            {
+                if (m_Fires[i].m_vLocation.y >= MinY && m_Fires[i].m_vLocation.y <= MaxY)
+                {
+                    if (m_Fires[i].m_vLocation.z >= MinZ && m_Fires[i].m_vLocation.z <= MaxZ)
+                        numFiresInRange++;
+                }
+            }
+        }
+    }
+
+    return numFiresInRange;
 }

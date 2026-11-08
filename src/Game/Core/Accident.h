@@ -22,6 +22,7 @@ public:
 class CAccidentManager
 {
 public:
+    void ReportAccident(CPed *pInjuredPed);
     CAccident *GetNearestFreeAccident(const CVector &vPos, bool bCorpseMustHaveHead);
     CAccident *GetNearestFreeAccidentExceptThisOne(const CVector &vPos, CAccident *exclude, bool bCorpseMustHaveHead);
 };

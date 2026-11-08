@@ -9,6 +9,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5bb890,src/Game/Core/Init_overlay.cpp,?LoadPedStats@CPedStats@@SAXXZ,matching,352,90,,,,
 5bb9f0,src/Game/Core/Init_overlay.cpp,?LoadEventIndices@CDecisionMakerTypes@@QAEXPAHPBD@Z,matching,208,90,,,,
 5bcf30,src/Game/Core/Init_overlay.cpp,?FindWeaponFireType@CWeaponInfo@@SA?AW4eFireType@@PBD@Z,matching,176,90,,,,
+5bcfe0,src/Game/Core/Init_overlay.cpp,?LoadPedGroups@CPopulation@@SAXXZ,matching,448,90,,,,
+5bd1a0,src/Game/Core/Init_overlay.cpp,?LoadCarGroups@CPopulation@@SAXXZ,matching,448,90,,,,
 5bd7b0,src/Game/Core/Init_overlay.cpp,?ReadPlayerCoordsFile@@YAXXZ,matching,128,90,,,,
 5bf390,src/Game/Core/Init_overlay.cpp,?Initialise3D@@YAHPAX@Z,matching,32,90,,,,
 5bf3b0,src/Game/Core/Init_overlay.cpp,?GameInit@@YAXXZ,matching,32,90,,,,

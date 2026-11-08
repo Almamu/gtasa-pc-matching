@@ -1,5 +1,6 @@
 label,base,offset
 _MatrixInvertGeneric,__placed_f7f2160,0
+_MatrixMultiply,__placed_f7f12f0,0
 _MatrixQueryRotateDegenerateUnitAxis,__placed_f7f2930,0
 _RwEngineGetMatrixTolerances,__placed_f7f1780,0
 _RwEngineSetMatrixTolerances,__placed_f7f17b0,0
@@ -17,7 +18,11 @@ _Z17RwMatrixTransformP11RwMatrixTagPKS_15RwOpCombineType,__placed_f7f25a0,0
 _Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType,__placed_f7f2450,0
 _Z32RwMatrixRotateOneMinusCosineSineP11RwMatrixTagPK5RwV3dff15RwOpCombineType,__placed_f7f1d00,0
 __rwMatrixClose,__placed_f7f1660,0
+__rwMatrixDeterminant,__placed_f7f1450,0
+__rwMatrixIdentityError,__placed_f7f1590,0
+__rwMatrixNormalError,__placed_f7f1500,0
 __rwMatrixOpen,__placed_f7f16c0,0
+__rwMatrixOrthogonalError,__placed_f7f14a0,0
 __rwMatrixSetMultFn,__placed_f7f12c0,0
 __rwMatrixSetOptimizations,__placed_f7f1430,0
 loc_7f12d9,__placed_f7f12c0,25

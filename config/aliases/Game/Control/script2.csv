@@ -21,7 +21,7 @@ name,label
 ?GetAt@?$CPool@VCObject@@VCCutsceneObject@@@@QAEPAVCObject@@H@Z,_CPool_CObject__atHandle
 ?GetFading@CCamera@@QAEEXZ,CCamera__GetFading
 ?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,CPhysical__isCollidedWithEntity
-?GetHeading@CPlaceable@@QBEMXZ,CPlaceable__GetRotation
+?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
 ?GetIndexOfGlobalVariable@CRunningScript@@QAEGXZ,_ZN14CRunningScript24GetIndexOfGlobalVariableEv
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?HasCarBeenUpsideDownForAWhile@CUpsideDownCarCheck@@QAEEH@Z,_ZN19CUpsideDownCarCheck29HasCarBeenUpsideDownForAWhileEi
@@ -39,7 +39,7 @@ name,label
 ?SetCoordBlip@CRadar@@SAHW4eBlipType@@VCVector@@IW4eBlipDisplay@@PAD@Z,_ZN6CRadar12SetCoordBlipE9eBlipType7CVectorj12eBlipDisplayPc
 ?SetEntityBlip@CRadar@@SAHW4eBlipType@@HIW4eBlipDisplay@@PAD@Z,_ZN6CRadar13SetEntityBlipE9eBlipTypeij12eBlipDisplayPc
 ?SetFadeColour@CCamera@@QAEXEEE@Z,_ZN7CCamera13SetFadeColourEhhh
-?SetHeading@CPlaceable@@QAEXM@Z,CEntity__SetHeading
+?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetRotateZOnly@CMatrix@@QAEXM@Z,_ZN7CMatrix14SetRotateZOnlyEf
 ?StartShake@CPad@@QAEXFEI@Z,_ZN4CPad10StartShakeEshj
 ?StoreParameters@CRunningScript@@QAEXF@Z,_ZN14CRunningScript15StoreParametersEs

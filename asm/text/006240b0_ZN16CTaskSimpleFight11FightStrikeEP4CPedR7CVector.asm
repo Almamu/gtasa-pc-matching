@@ -25,7 +25,7 @@ extern _ZNK4CPed7IsAliveEv:near
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZNK7CEntity14GetBoundCentreEv:near
 extern _eh_handler_6240b0:near
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern sub_4185c0:near
 extern sub_4c7170:near
 extern sub_61d5f0:near
@@ -90,7 +90,7 @@ movsx ebx, byte ptr [ebp + 024h]
 sub ebx, 4
 imul ebx, ebx, 088h
 xor eax, eax
-add ebx, offset meleeData
+add ebx, offset _ZN16CTaskSimpleFight12m_aComboDataE
 mov dword ptr [esp + 013Ch], eax
 mov dword ptr [esp + 0140h], eax
 push -1

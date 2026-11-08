@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetHeading:near
-extern CPlaceable__GetRotation:near
+extern _ZN10CPlaceable10SetHeadingEf:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CVector__Scale_0:near
 extern TheCamera:byte
 extern TheText:byte
@@ -222,7 +222,7 @@ push -1
 call near ptr _Z17FindPlayerVehicleib
 add esp, 8
 mov ecx, eax
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 push 0
 push -1
 call near ptr _Z17FindPlayerVehicleib
@@ -276,7 +276,7 @@ mov dword ptr [eax + 8], ecx
 call near ptr _Z17FindPlayerVehicleib
 add esp, 024h
 mov ecx, eax
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[unk_858fe4]
 movzx edx, byte ptr ds:[unk_b6f081]
 imul edx, edx, 0238h

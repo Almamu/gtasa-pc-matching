@@ -1,0 +1,11 @@
+name,label
+?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
+?AESoundManager@@3VCAESoundManager@@A,AESoundManager
+?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
+?gfRocketFrequencyVariations@@3PAMA,unk_8ae5ac
+?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
+?pFogHorn@@3PAVCAESound@@A,unk_b612fc
+?pWaterfall@@3PAPAVCAESound@@A,unk_b612f0
+_AudioEngine,AudioEngine
+__real@3fa00000,unk_8595f0
+__real@41000000,unk_859000

@@ -19,7 +19,7 @@ extern _ZN4CCam22Using3rdPersonMouseCamEv:near
 extern _ZN4CPed14GetWeaponSkillEv:near
 extern _ZN4CPed23CanStrafeOrMouseControlEv:near
 extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
-extern meleeData:byte
+extern _ZN16CTaskSimpleFight12m_aComboDataE:byte
 extern sub_5a81b0:near
 extern unk_86d1d0:byte
 extern unk_86d1d4:byte
@@ -207,7 +207,7 @@ movsx ecx, al
 mov eax, dword ptr [edx + 048h]
 sub ecx, 4
 imul ecx, ecx, 088h
-mov edi, dword ptr [ecx + meleeData]
+mov edi, dword ptr [ecx + _ZN16CTaskSimpleFight12m_aComboDataE]
 cmp edi, eax
 je short loc_609b3e
 cmp eax, ebp
@@ -261,7 +261,7 @@ mov eax, dword ptr [esi + 0480h]
 mov eax, dword ptr [eax + 04Ch]
 sub edx, 4
 imul edx, edx, 088h
-mov edi, dword ptr [edx + meleeData]
+mov edi, dword ptr [edx + _ZN16CTaskSimpleFight12m_aComboDataE]
 cmp edi, eax
 je short loc_609bbb
 cmp eax, ebp
