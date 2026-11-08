@@ -169,6 +169,7 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     virtual CTask *CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed);
+    CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
 };
 
 class CTaskComplexEnterCarAsDriver : public CTaskComplexEnterCar

@@ -331,6 +331,7 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void GiveObjectToPedToHold(int32 modelIndex, Bool8 bDeleteOnDrop);
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);

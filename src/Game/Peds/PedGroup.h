@@ -8,13 +8,18 @@
 class CEvent;
 class CPed;
 class CPedGroup;
+class CEventGroupEvent;
+class CPedGroupDefaultTaskAllocator;
 class CTask;
+class CTaskAllocator;
 class CVector;
 class CVehicle;
 
 class CPedGroupMembership
 {
 public:
+    static const float ms_fMaxSeparation;
+    static const float ms_fPlayerGroupMaxSeparation;
     enum
     {
         MAX_NUM_MEMBERS = 8,
@@ -28,26 +33,184 @@ private:
     CPed *m_pMembers[MAX_NUM_MEMBERS];
     float m_fMaxSeparation;
 public:
+    CPedGroupMembership();
+    CPedGroupMembership(const CPedGroupMembership &src);
+    ~CPedGroupMembership();
+    void SetPedGroup(CPedGroup *pPedGroup) { m_pPedGroup = pPedGroup; }
     void Flush();
     void RemoveMember(const int iSlot);
+    void RemoveMember(CPed *pMember);
     bool IsFollower(const CPed *pFollower) const;
     int CountMembersExcludingLeader() const;
+    void SetMaxSeparation(float fNewSeparationRange) { m_fMaxSeparation = fNewSeparationRange; }
     void SetLeader(CPed *pLeader);
+    void AddFollower(CPed *pFollower);
     CPed *GetLeader() const;
     CPed *GetMember(const int iMember) const;
     int CountMembers() const;
     void RemoveAllFollowers(bool bCreatedByMissionOnly);
+    void RemoveNFollowers(Int32 N);
     bool IsMember(const CPed *pPed) const;
     bool IsLeader(const CPed *pPed) const;
+    void Process();
+    void AppointNewLeader();
+    static int32 GetObjectForPedToHold();
+private:
+    void AddMember(CPed *pPed, const int iSlot);
+    void From(const CPedGroupMembership &src);
+};
+
+// 0x14 bytes, the stride of CPedGroupIntelligence's arrays
+class CPedTaskPair
+{
+public:
+    CPed *m_pPed;
+    CTask *m_pTask;
+    int m_iSlot;
+    int m_matchID;
+    bool m_bUsedTask;
+    CPedTaskPair()
+        : m_pPed(NULL),
+          m_pTask(NULL),
+          m_iSlot(-1),
+          m_matchID(0),
+          m_bUsedTask(false)
+    {
+    }
+    void Flush();
+};
+
+class CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocator() {}
+    ~CPedGroupDefaultTaskAllocator() {}
+    virtual void AllocateDefaultTasks(CPedGroup *, CPed *) const = 0;  // vtable 0
+    virtual int GetType() const = 0;  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const { return 0; }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorFollowLimited() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const { return 1; }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorStandStill() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const { return 2; }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorChat() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const { return 3; }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorRandom() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const { return 5; }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const { return 4; }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocators
+{
+public:
+    static CPedGroupDefaultTaskAllocatorFollowAnyMeans ms_followAnyMeansAllocator;
+    static CPedGroupDefaultTaskAllocatorFollowLimited ms_followLimitedAllocator;
+    static CPedGroupDefaultTaskAllocatorStandStill ms_standStillAllocator;
+    static CPedGroupDefaultTaskAllocatorChat ms_chatAllocator;
+    static CPedGroupDefaultTaskAllocatorRandom ms_randomAllocator;
+    static CPedGroupDefaultTaskAllocatorSitInLeaderCar ms_sitInLeaderCarAllocator;
+    static const CPedGroupDefaultTaskAllocator *Get(const int iType);
 };
 
 class CPedGroupIntelligence
 {
-    uint8 _pad0[0x2a0];
 public:
+    CPedGroup *m_pPedGroup;  // 0x00
+    CEventGroupEvent *m_pCurrentEvent;  // 0x04
+    CEventGroupEvent *m_pHighestPriorityEvent;  // 0x08
+    CPedTaskPair m_pedTaskPairs[8];  // 0x0c
+    CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
+    CPedTaskPair m_scriptCommandPedTaskPairs[8];  // 0x14c
+    CPedTaskPair m_defaultPedTaskPairs[8];  // 0x1ec
+    const CPedGroupDefaultTaskAllocator *m_pDefaultTaskAllocator;  // 0x28c
+    CTaskAllocator *m_pPrimaryTaskAllocator;  // 0x290
+    CTaskAllocator *m_pEventResponseTaskAllocator;  // 0x294
+    int m_iDecisionMaker;  // 0x298
+    int m_iSequenceTaskID;  // 0x29c
+    CPedGroupIntelligence();
+    ~CPedGroupIntelligence();
+    void SetPedGroup(CPedGroup *pPedGroup) { m_pPedGroup = pPedGroup; }
+    CPedGroup *GetPedGroup() { return m_pPedGroup; }
+    void Flush();
     bool AddEvent(CEvent &rEvent);
-    void ReportAllBarScriptTasksFinished();
+    void Process();
+    void SetEventResponseTask(CPed *pPed, const bool bMain, const CTask &TaskMain, const bool bSecondary,
+                              const CTask &TaskSecondary, const int iSlot);
+    void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void SetDefaultTask(CPed *pPed, const CTask &Task);
+    const CTask *GetTaskMain(CPed *pPed) const;
+    const CTask *GetTaskSecondary(CPed *pPed) const;
+    const CTask *GetTaskDefault(CPed *pPed) const;
+    int GetTaskSecondarySlot(CPed *pPed) const;
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
+    bool ReportFinishedTask(const CPed *pPed, const CTask &finishedTask);
+    void ReportAllTasksFinished();
+    void ReportAllBarScriptTasksFinished();
+    void SetGroupDecisionMakerType(const int iDecisionMaker);
+    int GetGroupDecisionMakerType() const { return m_iDecisionMaker; }
+    void SetGroupSequenceTaskID(const int iSequenceID) { m_iSequenceTaskID = iSequenceID; }
+    int GetGroupSequenceTaskID() const { return m_iSequenceTaskID; }
+    void SetDefaultTaskAllocatorType(const int iType);
+    void SetDefaultTaskAllocator(const CPedGroupDefaultTaskAllocator *p);
+    void SetPrimaryTaskAllocator(CTaskAllocator *p);
+    void SetEventResponseTaskAllocator(CTaskAllocator *p);
+    void ComputeDefaultTasks(CPed *pPed);
+    void ComputeScriptCommandTasks();
+    CTaskAllocator *ComputeEventResponseTasks();
+    void FlushTasks(CPedTaskPair *a, CPed *pPed);
+    bool IsGroupResponding() const;
+    bool IsCurrentEventValid() const;
+    void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
+    void SetTask(Int32 Index, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
+    CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
+    int GetTaskSlot(CPed *pPed, const CPedTaskPair *p) const;
+    bool ReportFinishedTask(const CPed *pPed, const CTask &finishedTask, CPedTaskPair *pPedTaskPairs);
+    void ReportAllTasksFinished(CPedTaskPair *pPedTaskPairs);
+    void ProcessIgnorePlayerGroup();
+};
+
+class CGroupEventHandler
+{
+public:
+    static CTaskAllocator *ComputeEventResponseTasks(const CEventGroupEvent &rEventGroupEvent, CPedGroup *pPedGroup);
+    static bool IsKillTaskAppropriate(CPedGroup *pPedGroup, CPed *pOtherPed);
 };
 
 // 0x2d4 bytes, the stride of CPedGroups::ms_groups
@@ -60,12 +223,20 @@ public:
 private:
     CPedGroupMembership m_membership;  // 0x08
     CPedGroupIntelligence m_intelligence;  // 0x30
-    uint8 _pad2d0[0x4];  // 0x2d0: m_iGroupCreatedBy, not declared yet
+    int8 m_iGroupCreatedBy;  // 0x2d0
+    uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
+    CPedGroup();
+    ~CPedGroup();
+    void SetGroupCreatedBy(const int iGroupCreatedBy) { m_iGroupCreatedBy = iGroupCreatedBy; }
+    int GetGroupCreatedBy() const { return m_iGroupCreatedBy; }
     void Process();
+    void RemoveAllFollowers();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
+    float FindDistanceToFurthestMember();
+    float FindDistanceToNearestMember(CPed **ppNearestPed);
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
 };
@@ -102,6 +273,8 @@ public:
     static int ms_iNoOfPlayerKills;
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
+    static void RemoveAllFollowersFromGroup(const int iGroupID);
+    static void Init();
     static void RegisterKillByPlayer();
     static void CleanUpForShutDown();
     static bool IsGroupLeader(CPed *pPed);
