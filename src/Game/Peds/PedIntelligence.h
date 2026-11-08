@@ -178,7 +178,12 @@ public:
     }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
+    void SetTaskDuckSecondary(uint16 nTime);
+    class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
+    class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
+    CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);
 };
