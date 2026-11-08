@@ -279,6 +279,7 @@ private:
     friend class CTaskSimpleCarSetPedOut;
     friend class CTaskSimpleCarSetPedSlowDraggedOut;
     friend class CTaskSimpleCarSlowDragPedOut;
+    friend class CEventHandler;  // ComputeReviveResponse stores m_nPedState
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534

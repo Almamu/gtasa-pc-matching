@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CTaskComplexStuckInAir__ctor:near
 extern _ZN13CEventHandler21ComputeDamageResponseEP6CEventP5CTaskS3_S3_:near
 extern _ZN13CEventHandler21ComputeOnFireResponseEP6CEventP5CTaskS3_:near
-extern _ZN13CEventHandler22ComputeDeadPedResponseEP6CEventP5CTaskS3_:near
+extern _ZN13CEventHandler20ComputeDeathResponseEP6CEventP5CTaskS3_:near
 extern _ZN13CEventHandler24ComputePedFriendResponseEP6CEventP5CTaskS3_:near
 extern _ZN13CEventHandler27ComputeKnockOffBikeResponseEP6CEventP5CTaskS3_:near
 extern _ZN13CEventHandler32ComputeCreatePartnerTaskResponseEP6CEventP5CTaskS3_:near
@@ -243,7 +243,7 @@ push ebp
 push ebx
 push edi
 mov ecx, esi
-call near ptr _ZN13CEventHandler22ComputeDeadPedResponseEP6CEventP5CTaskS3_
+call near ptr _ZN13CEventHandler20ComputeDeathResponseEP6CEventP5CTaskS3_
 jmp near ptr def_4C38E7
 loc_4c397a:
 push ebp

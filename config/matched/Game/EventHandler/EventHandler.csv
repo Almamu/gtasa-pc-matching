@@ -1,7 +1,17 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4b9340,src/Game/EventHandler/EventHandler.cpp,?RegisterKill@CEventHandler@@SAXPBVCPed@@PBVCEntity@@W4eWeaponType@@_N@Z,matching,192,90,,,,
+4b9400,src/Game/EventHandler/EventHandler.cpp,?ComputeDeathResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,112,90,83a940,32,cc,83a940
+4b9470,src/Game/EventHandler/EventHandler.cpp,?ComputeDeadPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,608,90,83a960,48,cc,83a960
+4b96d0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehiclePotentialPassiveCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,208,90,83a990,32,cc,83a990
 4b97a0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleHitAndRunResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,16,90,,,,
+4b97b0,src/Game/EventHandler/EventHandler.cpp,?ComputeReviveResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,304,90,83a9b0,32,90,83a9b0
+4b98e0,src/Game/EventHandler/EventHandler.cpp,?ComputeChatPartnerResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,272,90,83a9d0,32,cc,83a9d0
+4b99f0,src/Game/EventHandler/EventHandler.cpp,?ComputeSexyPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,176,90,83a9f0,32,cc,83a9f0
+4b9aa0,src/Game/EventHandler/EventHandler.cpp,?ComputeSexyVehicleResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,176,90,83aa10,32,cc,83aa10
 4b9b50,src/Game/EventHandler/EventHandler.cpp,?ComputePedToFleeResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83aa30,32,cc,83aa30
+4b9be0,src/Game/EventHandler/EventHandler.cpp,?ComputeAttractorResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,176,90,83aa50,32,cc,83aa50
+4b9c90,src/Game/EventHandler/EventHandler.cpp,?ComputePedThreatBadlyLitResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,176,90,83aa70,32,cc,83aa70
+4b9d40,src/Game/EventHandler/EventHandler.cpp,?ComputePedSoundQuietResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83aa90,32,cc,83aa90
 4b9f80,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleToStealResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,112,90,83aaf0,32,cc,83aaf0
 4bae20,src/Game/EventHandler/EventHandler.cpp,?ComputeBuildingCollisionPassiveResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,16,90,,,,
 4bae30,src/Game/EventHandler/EventHandler.cpp,?ComputeWaterCannonResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,336,90,83aca0,32,cc,83aca0

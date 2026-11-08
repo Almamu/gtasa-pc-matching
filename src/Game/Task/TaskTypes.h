@@ -245,6 +245,7 @@ public:
         TASK_SIMPLE_IN_AIR = 241,
         TASK_SIMPLE_JETPACK = 1303,
         TASK_SIMPLE_FIGHT = 1016,
+        TASK_SIMPLE_DUCK_FOREVER = 427,
     };
 };
 

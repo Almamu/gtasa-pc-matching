@@ -158,11 +158,13 @@ public:
         EPedsChatting = 1,
         EPedSunbathing,
         EPedUsingAttractor,
+        ESexyCar = 8,
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
         ERoadRage = 18,
         EFistFight,
+        ECarJacking,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,
@@ -220,6 +222,7 @@ public:
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
+    bool IsPedGoingForCarDoor();
     void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {

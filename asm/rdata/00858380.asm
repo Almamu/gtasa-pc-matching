@@ -35,7 +35,7 @@ extern _ZNK18CTaskSimpleHandsUp5CloneEv:near
 extern ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleOnEscalator@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimplePause@@UAEPAVCTask@@@Z:near
-extern ?clone@CTaskSimpleSay@@UAEPAVCTask@@@Z:near
+extern _ZNK14CTaskSimpleSay5CloneEv:near
 extern ?clone@CTaskSimpleScratchHead@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleSetCharDecisionMaker@@UAEPAVCTask@@@Z:near
 extern ?clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAVCTask@@@Z:near
@@ -67,7 +67,7 @@ extern ?getId@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEI@Z:near
 extern ?getId@CTaskSimpleOnEscalator@@UAEI@Z:near
 extern ?getId@CTaskSimplePause@@UAEI@Z:near
 extern _ZNK18CTaskSimpleRunAnim11GetTaskTypeEv:near
-extern ?getId@CTaskSimpleSay@@UAEI@Z:near
+extern _ZNK14CTaskSimpleSay11GetTaskTypeEv:near
 extern ?getId@CTaskSimpleSetCharDecisionMaker@@UAEI@Z:near
 extern ?getId@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEI@Z:near
 extern ?getId@CTaskSimpleTogglePedThreatScanner@@UAEI@Z:near
@@ -76,7 +76,7 @@ extern ?makeAbortable@CTaskComplexEvasiveDiveAndGetUp@@UAE_NPAVCPed@@IPAVCEvent@
 extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z:near
 extern ?makeAbortable@CTaskSimplePause@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
-extern ?makeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
+extern _ZN14CTaskSimpleSay13MakeAbortableEP4CPediPK6CEvent:near
 extern ?makeAbortable@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
 extern ?makeAbortable@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@IPAVCEntity@@@Z:near
 extern _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent:near
@@ -88,7 +88,7 @@ extern ?process@CEntitySeekPosCalculatorStandard@@UAEXIPAVCEntity@@PAURwV3D@@@Z:
 extern ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimplePause@@UAE_NPAVCPed@@@Z:near
 extern _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed:near
-extern ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z:near
+extern _ZN14CTaskSimpleSay10ProcessPedEP4CPed:near
 extern ?processPed@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@@Z:near
 extern ?processPed@CTaskSimpleTogglePedThreatScanner@@UAE_NPAVCPed@@@Z:near
@@ -4592,13 +4592,13 @@ dd offset CEventLeaderEnteredCarAsDriver__m3C
 dd offset CEventLeaderEnteredCarAsDriver__m40
 ??_7CTaskSimpleSay@@6B@:
 dd offset ??_GCTaskSimpleSay@@UAEPAXI@Z
-dd offset ?clone@CTaskSimpleSay@@UAEPAVCTask@@@Z
+dd offset _ZNK14CTaskSimpleSay5CloneEv
 dd offset _ZNK11CTaskSimple10GetSubTaskEv
 dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
-dd offset ?getId@CTaskSimpleSay@@UAEI@Z
+dd offset _ZNK14CTaskSimpleSay11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
-dd offset ?makeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@IPAVCEvent@@@Z
-dd offset ?processPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z
+dd offset _ZN14CTaskSimpleSay13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN14CTaskSimpleSay10ProcessPedEP4CPed
 dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 __vt__CTask_85A200:
 dd offset CTask_85A200__scalar_destructor
