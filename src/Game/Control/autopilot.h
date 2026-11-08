@@ -93,10 +93,33 @@ public:
         MISSION_ESCORT_REAR_FARAWAY,
         MISSION_ESCORT_FRONT_FARAWAY,
     };
-
     enum
     {
-        TEMPACT_NONE,  // the rest not declared yet
+        TEMPACT_NONE,
+        TEMPACT_WAIT,
+        TEMPACT_EMPTYTOBEREUSED,
+        TEMPACT_REVERSE,
+        TEMPACT_HANDBRAKETURNLEFT,
+        TEMPACT_HANDBRAKETURNRIGHT,
+        TEMPACT_HANDBRAKESTRAIGHT,
+        TEMPACT_TURNLEFT,
+        TEMPACT_TURNRIGHT,
+        TEMPACT_GOFORWARD,
+        TEMPACT_SWIRVELEFT,
+        TEMPACT_SWIRVERIGHT,
+        TEMPACT_STUCKINTRAFFIC,
+        TEMPACT_REVERSE_LEFT,
+        TEMPACT_REVERSE_RIGHT,
+        TEMPACT_PLANE_FLY_UP,
+        TEMPACT_PLANE_FLY_STRAIGHT,
+        TEMPACT_PLANE_SHARP_LEFT,
+        TEMPACT_PLANE_SHARP_RIGHT,
+        TEMPACT_HEADON_COLLISION,
+        TEMPACT_SWIRVELEFT_STOP,
+        TEMPACT_SWIRVERIGHT_STOP,
+        TEMPACT_REVERSE_STRAIGHT,
+        TEMPACT_BOOST_USE_STEERING_ANGLE,
+        TEMPACT_BRAKE,
     };
 
     CNodeAddress OldNode;
@@ -124,7 +147,8 @@ public:
     float ActualSpeed;  // 0x38
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
-    uint8 _pad41[0xa];  // 0x41: not declared yet
+    Int8 SpeedFromNodes;  // 0x41
+    uint8 _pad42[0x9];  // 0x42: not declared yet
     UInt8 SlowingDownForCar : 1;  // 0x4b
     UInt8 SlowingDownForPed : 1;
     UInt8 AvoidLevelTransitions : 1;
@@ -142,7 +166,9 @@ public:
     CVector TargetCoors;  // 0x5c
     uint8 _pad68[0x24];  // 0x68: not declared yet
     CEntity *pTargetEntity;  // 0x8c
-    uint8 _pad90[0x8];  // 0x90: not declared yet
+    uint8 _pad90[0x4];  // 0x90: not declared yet
+    Int8 RecordingNumber;  // 0x94
+    uint8 _pad95[0x3];  // 0x95: not declared yet
     void SetMission(Int8 NewMission)
     {
         // missions 57 and 58 can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)

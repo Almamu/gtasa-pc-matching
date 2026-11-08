@@ -105,6 +105,17 @@ struct script_brain_struct
 class CScriptsForBrains
 {
 public:
+    // script_brain_struct::TypeOfBrain values used by the script brain registry.
+    enum
+    {
+        PED_STREAMED,
+        OBJECT_STREAMED,
+        PED_GENERATOR_STREAMED,
+        CODE_PED,
+        CODE_OBJECT,
+        CODE_ATTRACTOR_PED,
+    };
+
     script_brain_struct ScriptBrainArray[70];
     CScriptsForBrains();
     void Init();

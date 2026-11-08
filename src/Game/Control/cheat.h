@@ -44,6 +44,7 @@ public:
         DUSK_CHEAT = 56,
         SCUBA_CHEAT = 62,
         NOTWANTED_CHEAT = 65,
+        NOFOOD_CHEAT = 68,
         RIOT_CHEAT = 69,
         FUNHOUSE_CHEAT = 70,
         ADRENALINE_CHEAT = 71,

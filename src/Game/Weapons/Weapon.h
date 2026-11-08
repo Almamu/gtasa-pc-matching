@@ -29,9 +29,6 @@ public:
     bool m_bFirstPersonWeaponModeSelected;  // 0x14
     bool m_bDontPlaceInHand;  // 0x15
     FxSystem_c *m_pWeaponFxSys;  // 0x18
-    static bool ms_bPhotographHasBeenTaken;
-    static bool ms_bTakePhoto;
-    static CColModel ms_PelletTestCol;
     CWeapon()
         : m_bFirstPersonWeaponModeSelected(false),
           m_bDontPlaceInHand(false),
@@ -39,6 +36,11 @@ public:
     {
     }
     CWeapon(eWeaponType, int32);
+    ~CWeapon() {}
+    void SetFirstPersonWeaponMode(bool bMode) { m_bFirstPersonWeaponModeSelected = bMode; }
+    static bool ms_bPhotographHasBeenTaken;
+    static bool ms_bTakePhoto;
+    static CColModel ms_PelletTestCol;
     void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerPed);
     void Shutdown();
     void Reload(CPed *pOwnerPed);
@@ -49,6 +51,7 @@ public:
     static bool CanBeUsedFor2Player(eWeaponType WeaponType);
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
+    void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
     static float TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner);
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
@@ -60,6 +63,9 @@ public:
     bool FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt,
                         CVector *pTargetPosn, CVector *pAltPosn, bool bCrossHairGun, bool bCreateGunFx);
     void AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell, float fGunshellSize);
+    static CEntity *PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,
+                                                    CEntity *pException, bool bPlanesPriority,
+                                                    CEntity *pPreferredExistingTarget);
     static float EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin,
                                                      CVector &vAimingVector, float fTolerance, bool bPlanesPriority,
                                                      CEntity *pPreferredExistingTarget);

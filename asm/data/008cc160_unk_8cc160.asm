@@ -1390,7 +1390,7 @@ public unk_8d2354
 public unk_8d2358
 public unk_8d235c
 public unk_8d2360
-public _pedDecisionFileNames
+public _ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE
 public unk_8d2378
 public _walkSpeed
 public unk_8d2380
@@ -5538,7 +5538,7 @@ unk_8d235c:
 db 0B8h,0Bh,00h,00h
 unk_8d2360:
 db 0C8h,00h,00h,00h
-_pedDecisionFileNames:
+_ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE:
 dd offset aM_empty_ped
 dd offset aM_norm_ped
 dd offset aM_tough_ped

@@ -31,6 +31,7 @@ public:
     Int32 GetMember(Int32 Member);
     Int32 CountMembers();
     Int32 PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars);
+    Int32 PickLeastUsedModel(Int32 MaxUsage);
     void SortBasedOnUsage();
 };
 
