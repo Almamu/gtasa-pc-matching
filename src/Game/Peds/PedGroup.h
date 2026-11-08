@@ -155,6 +155,7 @@ public:
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     static bool ms_bIsPlayerOnAMission;
     static int ms_iNoOfPlayerKills;
+    static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
     static void RegisterKillByPlayer();

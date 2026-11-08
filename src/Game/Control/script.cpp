@@ -5,6 +5,9 @@
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
+#include "../Core/Debug.h"
+#include "../Core/FileMgr.h"
+#include "../Core/Game.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -20,16 +23,31 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedType.h"
+#include "../Event/Events.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
+#include "../Text/text.h"
+#include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include <stdio.h>
 #include <string.h>
+
+// Camera.cpp
+extern "C" bool gAllowScriptedFixedCameraCollision;
+
+// Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
+class CDecisionMakerTypes
+{
+public:
+    static CDecisionMakerTypes *GetDecisionMakerTypes();
+};
 
 class CReplay
 {
@@ -1303,6 +1321,285 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
             }
         }
     }
+}
+
+void CTheScripts::Init()
+{
+    Int32 Counter, Counter2;
+
+    for (Counter = 0; Counter < 269000; Counter++)
+    {
+        ScriptSpace[Counter] = 0;
+    }
+
+    WipeLocalVariableMemoryForMissionScript();
+
+    pActiveScripts = pIdleScripts = NULL;
+
+    for (Counter = 0; Counter < 96; Counter++)
+    {
+        ScriptsArray[Counter].Init();
+        ScriptsArray[Counter].AddScriptToList(&pIdleScripts);
+    }
+
+    MissionCleanUp.Init();
+    UpsideDownCars.Init();
+    StuckCars.Init();
+
+    ScriptsForBrains.Init();
+
+    ScriptResourceManager.Initialise();
+
+    for (Counter = 0; Counter < 150; Counter++)
+    {
+        EntitiesWaitingForScriptBrain[Counter].pEntity = NULL;
+        EntitiesWaitingForScriptBrain[Counter].ScriptBrainIndex = -1;
+    }
+
+    if (CGame::bMissionPackGame)
+    {
+        Int32 SizeRead = 0;
+
+        while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
+        {
+            CFileMgr::SetDirMyDocuments();
+
+            sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
+            Int32 gFileId = CFileMgr::OpenFile(gString, "rb");
+
+            if (gFileId > 0)
+            {
+                SizeRead = CFileMgr::Read(gFileId, (char *)ScriptSpace, 200000);
+                CFileMgr::CloseFile(gFileId);
+            }
+
+            if (SizeRead >= 1)
+            {
+                TheText.Load(false);
+            }
+        }
+
+        CFileMgr::SetDir("");
+    }
+
+    if (!CGame::bMissionPackGame)
+    {
+        CFileMgr::SetDir("data\\script");
+        Int32 id = CFileMgr::OpenFile("main.scm", "rb");
+        CFileMgr::Read(id, (char *)ScriptSpace, 200000);
+        CFileMgr::CloseFile(id);
+    }
+
+    CFileMgr::SetDir("");
+
+    StoreVehicleIndex = -1;
+    StoreVehicleWasRandom = true;
+    OnAMissionFlag = 0;
+    LastMissionPassedTime = -1;
+    LastRandomPedId = -1;
+
+    for (Counter = 0; Counter < 395; Counter++)
+    {
+        for (Counter2 = 0; Counter2 < 24; Counter2++)
+        {
+            UsedObjectArray[Counter].Name[Counter2] = 0;
+        }
+        UsedObjectArray[Counter].Index = 0;
+    }
+
+    NumberOfUsedObjects = 0;
+
+    ReadObjectNamesFromScript();
+    UpdateObjectIndices();
+
+    bAlreadyRunningAMissionScript = false;
+    bUsingAMultiScriptFile = true;
+
+    for (Counter = 0; Counter < 200; Counter++)
+    {
+        MultiScriptArray[Counter].StartOfScriptIndex = 0;
+    }
+
+    MainScriptSize = 0;
+    LargestMissionScriptSize = 0;
+    NumberOfMissionScripts = 0;
+    NumberOfExclusiveMissionScripts = 0;
+    LargestNumberOfMissionScriptLocalVariables = 0;
+
+    ReadMultiScriptFileOffsetsFromScript();
+
+    if (!CGame::bMissionPackGame)
+    {
+        StreamedScripts.ReadStreamedScriptData();
+    }
+
+    FailCurrentMission = 0;
+    ScriptPickupCycleIndex = 0;
+
+    bMiniGameInProgress = false;
+    bDisplayNonMiniGameHelpMessages = true;
+
+    bPlayerHasMetDebbieHarry = false;
+    RiotIntensity = 0;
+    bPlayerIsOffTheMap = false;
+    RadarZoomValue = 0;
+    RadarShowBlipOnAllLevels = false;
+    HideAllFrontEndMapBlips = false;
+    bDisplayHud = true;
+    fCameraHeadingWhenPlayerIsAttached = 0.0f;
+    fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+
+    bEnableCraneRaise = true;
+    bEnableCraneLower = true;
+    bEnableCraneRelease = true;
+
+    bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
+
+    gAllowScriptedFixedCameraCollision = false;
+
+    ForceRandomCarModel = -1;
+
+    bAddNextMessageToPreviousBriefs = true;
+    bScriptHasFadedOut = false;
+
+    bDrawOddJobTitleBeforeFade = true;
+    bDrawSubtitlesBeforeFade = true;
+
+    for (Counter = 0; Counter < 16; Counter++)
+    {
+        ScriptSphereArray[Counter].bUsed = false;
+        ScriptSphereArray[Counter].ReferenceIndex = 1;
+        ScriptSphereArray[Counter].UniqueId = 0;
+        ScriptSphereArray[Counter].Centre = CVector(0.0f, 0.0f, 0.0f);
+        ScriptSphereArray[Counter].Radius = 0.0f;
+    }
+
+    for (Counter = 0; Counter < 96; Counter++)
+    {
+        IntroTextLines[Counter].ScriptTextXScale = 0.48f;
+        IntroTextLines[Counter].ScriptTextYScale = 1.12f;
+        IntroTextLines[Counter].ScriptTextColor = CRGBA(225, 225, 225, 255);
+        IntroTextLines[Counter].ScriptTextJustify = false;
+        IntroTextLines[Counter].ScriptTextRightJustify = false;
+        IntroTextLines[Counter].ScriptTextCentre = false;
+        IntroTextLines[Counter].ScriptTextBackgrnd = false;
+        IntroTextLines[Counter].ScriptTextBackgrndOnlyText = false;
+        IntroTextLines[Counter].ScriptTextWrapX = (float)RsGlobal.screenWidth;
+        IntroTextLines[Counter].ScriptTextCentreSize = (float)RsGlobal.screenWidth;
+        IntroTextLines[Counter].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
+        IntroTextLines[Counter].ScriptTextProportional = true;
+        IntroTextLines[Counter].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
+        IntroTextLines[Counter].ScriptTextDropShadow = 2;
+        IntroTextLines[Counter].ScriptTextEdge = 0;
+        IntroTextLines[Counter].ScriptTextBeforeFade = false;
+        IntroTextLines[Counter].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
+        IntroTextLines[Counter].ScriptTextAtX = 0.0f;
+        IntroTextLines[Counter].ScriptTextAtY = 0.0f;
+        for (Counter2 = 0; Counter2 < 8; Counter2++)
+        {
+            IntroTextLines[Counter].ScriptTextLabel[Counter2] = 0;
+        }
+        IntroTextLines[Counter].NumberToInsert1 = -1;
+        IntroTextLines[Counter].NumberToInsert2 = -1;
+    }
+
+    NumberOfIntroTextLinesThisFrame = 0;
+
+    UseTextCommands = 0;
+
+    bUseMessageFormatting = false;
+    MessageCentre = 0;
+    MessageWidth = 0;
+
+    for (Counter = 0; Counter < 128; Counter++)
+    {
+        IntroRectangles[Counter].eWindowType = WINDOW_NONE;
+        IntroRectangles[Counter].ScriptRectBeforeFade = false;
+        IntroRectangles[Counter].ScriptSpriteIndex = -1;
+        IntroRectangles[Counter].ScriptRectMinX = 0.0f;
+        IntroRectangles[Counter].ScriptRectMinY = 0.0f;
+        IntroRectangles[Counter].ScriptRectMaxX = 0.0f;
+        IntroRectangles[Counter].ScriptRectMaxY = 0.0f;
+        IntroRectangles[Counter].ScriptRectRotation = 0.0f;
+        IntroRectangles[Counter].ScriptRectColour = CRGBA(255, 255, 255, 255);
+        IntroRectangles[Counter].pTitle[0] = 0;
+        IntroRectangles[Counter].nSwirl = 3;
+    }
+
+    NumberOfIntroRectanglesThisFrame = 0;
+
+    RemoveScriptTextureDictionary();
+
+    for (Counter = 0; Counter < 25; Counter++)
+    {
+        BuildingSwapArray[Counter].pBuilding = NULL;
+        BuildingSwapArray[Counter].NewModelIndex = -1;
+        BuildingSwapArray[Counter].OldModelIndex = -1;
+    }
+
+    for (Counter = 0; Counter < 20; Counter++)
+    {
+        InvisibilitySettingArray[Counter].pEntity = NULL;
+    }
+
+    ClearAllSuppressedCarModels();
+    ClearAllVehicleModelsBlockedByScript();
+
+    InitialiseAllConnectLodObjects();
+    InitialiseSpecialAnimGroupsAttachedToCharModels();
+
+    for (Counter = 0; Counter < 32; Counter++)
+    {
+        ScriptEffectSystemArray[Counter].bUsed = false;
+        ScriptEffectSystemArray[Counter].ReferenceIndex = 1;
+        ScriptEffectSystemArray[Counter].pFXSystem = NULL;
+    }
+
+    for (Counter = 0; Counter < 8; Counter++)
+    {
+        ScriptSearchLightArray[Counter].bUsed = false;
+        ScriptSearchLightArray[Counter].bClipIfColliding = false;
+        ScriptSearchLightArray[Counter].bRenderGroundLight = true;
+        ScriptSearchLightArray[Counter].SearchLightState = SEARCHLIGHT_STATIONARY;
+        ScriptSearchLightArray[Counter].ReferenceIndex = 1;
+        ScriptSearchLightArray[Counter].SearchLightSource.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].SearchLightPointAt.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].Radius = 0.0f;
+        ScriptSearchLightArray[Counter].SourceRadius = 0.0f;
+        ScriptSearchLightArray[Counter].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].MoveSpeed = 0.0f;
+        ScriptSearchLightArray[Counter].pSearchLightSourceEntity = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightTargetEntity = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightBase = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightHousing = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightBulb = NULL;
+    }
+
+    NumberOfScriptSearchLights = 0;
+
+    for (Counter = 0; Counter < 20; Counter++)
+    {
+        ScriptCheckpointArray[Counter].bUsed = false;
+        ScriptCheckpointArray[Counter].ReferenceIndex = 1;
+        ScriptCheckpointArray[Counter].pCheckpoint = NULL;
+    }
+
+    NumberOfScriptCheckpoints = 0;
+
+    for (Counter = 0; Counter < CTaskSequences::MAX_NUM_SEQUENCE_TASKS; Counter++)
+    {
+        ScriptSequenceTaskArray[Counter].bUsed = false;
+        ScriptSequenceTaskArray[Counter].ReferenceIndex = 1;
+    }
+
+    CScripted2dEffects::Init();
+    CTaskSequences::Init();
+    CPedGroups::Init();
+    CInformFriendsEventQueue::Init();
+    CInformGroupEventQueue::Init();
+
+    CDecisionMakerTypes::GetDecisionMakerTypes();
 }
 
 void CTheScripts::WipeLocalVariableMemoryForMissionScript()
