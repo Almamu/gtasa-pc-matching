@@ -192,6 +192,7 @@ class CTaskComplexSequence : public CTaskComplex
 public:
     CTaskComplexSequence();
     virtual ~CTaskComplexSequence();
+    void Flush();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
@@ -201,6 +202,18 @@ public:
     bool AddTask(CTask *pTask);
     bool IsEmpty() const { return m_tasks[0] == NULL; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
+    void SetCanBeEmptied(const bool b)
+    {
+        if (b && 0 == m_iRefCount)
+        {
+            m_bCanBeEmptied = false;
+            Flush();
+        }
+        else
+        {
+            m_bCanBeEmptied = b;
+        }
+    }
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -815,6 +828,25 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexUseMobilePhone : public CTaskComplex
+{
+    int m_iDuration;  // 0xc
+    CTaskTimer m_timer;  // 0x10
+    bool m_bIsAborting;  // 0x1c
+    bool m_bQuit;  // 0x1d
+public:
+    CTaskComplexUseMobilePhone(const int);
+    virtual ~CTaskComplexUseMobilePhone();
+    virtual CTask *Clone() const { return new CTaskComplexUseMobilePhone(m_iDuration); }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    void Stop(CPed *pPed);
+    void RemovePhoneModel(CPed *pPed);
 };
 
 class CTaskSimpleTogglePedThreatScanner : public CTaskSimple

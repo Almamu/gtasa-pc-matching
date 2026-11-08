@@ -117,6 +117,8 @@ public:
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[4];
     static CVehicle *m_aSpecialColVehicle[4];
+    static bool bDisableRemoteDetonation;
+    static bool bDisableRemoteDetonationOnContact;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384

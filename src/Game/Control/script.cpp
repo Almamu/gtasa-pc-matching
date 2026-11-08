@@ -1,20 +1,35 @@
 #include "script.h"
 #include "../Animation/CutsceneMgr.h"
+#include "../Audio/AudioEngine.h"
 #include "carctrl.h"
+#include "entryexits.h"
+#include "gamelogic.h"
+#include "gangwars.h"
+#include "garages.h"
 #include "pathfind.h"
+#include "pickups.h"
+#include "record.h"
 #include "replay.h"
+#include "restart.h"
+#include "roadblocks.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
+#include "../Core/Fire.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
+#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
+#include "../Core/user.h"
 #include "../Core/World.h"
+#include "../Core/zones.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/loadingscreen.h"
@@ -28,12 +43,17 @@
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
+#include "../Effects/fxSystem.h"
 #include "../Event/Events.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/specialfx.h"
 #include "../Renderer/sprite2d.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
@@ -48,17 +68,32 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/train.h"
 #include "../Vehicles/Vehicle.h"
 #include <stdio.h>
 #include <string.h>
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
+extern float gCurDistForCam;
+// hud.cpp
+extern float textBoxWidth;
+
+class CDecisionMakerTypesFileLoader
+{
+public:
+    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
+};
 
 // Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
 class CDecisionMakerTypes
 {
 public:
+    enum
+    {
+        DEFAULT_DECISION_MAKER = -1,
+    };
     static CDecisionMakerTypes *GetDecisionMakerTypes();
 };
 
@@ -294,6 +329,331 @@ void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
     }
 }
 #endif
+
+void CMissionCleanup::Process()
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+    CPlayerInfo *pPlayer;
+    Int32 PlayersGroup;
+    Int32 ActualIndex;
+
+    DoFadeScrewUpCheck();
+
+    CTrain::DisableRandomTrains(false);
+    CTrain::ReleaseMissionTrains();
+
+    CPlane::SwitchAmbientPlanes(true);
+
+    CPopulation::PedDensityMultiplier = 1.0f;
+    CCarCtrl::CarDensityMultiplier = 1.0f;
+    if (CGangWars::bTrainingMission)
+    {
+        CGangWars::bTrainingMission = false;
+        CTheZones::FillZonesWithGangColours(!CGangWars::bGangWarsActive);
+    }
+
+    CPopulation::m_AllRandomPedsThisType = -1;
+
+    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
+    CGangWars::ClearSpecificZonesToTriggerGangWar();
+    CPopulation::m_bDontCreateRandomGangMembers = false;
+    CPopulation::m_bOnlyCreateRandomGangMembers = false;
+    CPopulation::m_bDontCreateRandomCops = false;
+    CGarages::NoResprays = false;
+    CGarages::AllRespraysCloseOrOpen(true);
+    CCullZones::bMilitaryZonesDisabled = false;
+
+    FindPlayerWanted(-1)->m_fMultiplier = 1.0f;
+    CPickups::RemoveMissionPickUps();
+
+    CRoadBlocks::ClearScriptRoadBlocks();
+
+    CStreaming::DisableCopBikes(false);
+
+    g_LoadMonitor.EnableAmbientCrime();
+    CObject::bArea51SamSiteDisabled = false;
+    CObject::bAircraftCarrierSamSiteDisabled = true;
+
+    ThePaths.ReleaseRequestedNodes();
+    ThePaths.UnMarkAllRoadNodesAsDontWander();
+    ThePaths.TidyUpNodeSwitchesAfterMission();
+
+    CVehicleRecording::RemoveAllRecordingsThatArentUsed();
+
+    TheCamera.SetWideScreenOff();
+    TheCamera.m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
+    TheCamera.m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
+    TheCamera.m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
+    TheCamera.m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
+    TheCamera.m_bDisableFirstPersonInCar = false;
+    TheCamera.ForceCinemaCam(false);
+    TheCamera.InitialiseScriptableComponents();
+    TheCamera.ResetDuckingSystem(NULL);
+    gCurDistForCam = 1.0f;
+    gAllowScriptedFixedCameraCollision = false;
+    CGameLogic::bScriptCoopGameGoingOn = false;
+
+    CTheScripts::bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
+    CSpecialFX::bVideoCam = false;
+    CSpecialFX::bLiftCam = false;
+
+    CPostEffects::ScriptResetForEffects();
+
+    CEntryExitManager::DisableAllEntryExits(false);
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+    {
+        CTimeCycle::StopExtraColour(false);
+    }
+
+    for (loop = 0; loop < 4; loop++)
+        AudioEngine.ClearMissionAudio(loop);
+
+    CWeather::ReleaseWeather();
+
+    gFireManager.m_nMaxGenerationsAllowed = 99999;
+
+    for (loop = 0; loop < 10; loop++)
+        CStreaming::SetMissionDoesntRequireSpecialChar(loop);
+
+    CTheScripts::ClearAllSuppressedCarModels();
+
+    CTheScripts::ForceRandomCarModel = -1;
+
+    CStreaming::EnableStreaming();
+
+    CHud::m_ItemToFlash = -1;
+    CHud::bScriptDontDisplayRadar = false;
+    CHud::bScriptDontDisplayVehicleName = false;
+    CHud::bScriptDontDisplayAreaName = false;
+    CHud::bScriptForceDisplayWithCounters = false;
+
+    FrontEndMenuManager.m_field34 = false;
+
+    CTheScripts::RadarZoomValue = 0;
+    CTheScripts::RadarShowBlipOnAllLevels = false;
+    CTheScripts::HideAllFrontEndMapBlips = false;
+
+    C3dMarkers::ForceRender(false);
+
+    CTheScripts::bDisplayHud = true;
+    CTheScripts::fCameraHeadingWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+
+    CTheScripts::bEnableCraneRaise = true;
+    CTheScripts::bEnableCraneLower = true;
+    CTheScripts::bEnableCraneRelease = true;
+
+    CUserDisplay::OnscnTimer.FreezeTimers = false;
+
+    CTheScripts::bUseMessageFormatting = false;
+    CTheScripts::MessageCentre = 0;
+    CTheScripts::MessageWidth = 0;
+
+    CTheScripts::bDrawOddJobTitleBeforeFade = true;
+    CTheScripts::bDrawSubtitlesBeforeFade = true;
+
+    pPlayer = &CWorld::Players[0];
+    PlayersGroup = pPlayer->pPed->GetPlayerData()->m_PlayerGroup;
+    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED);
+    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetGroupDecisionMakerType(
+        CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
+    CPedGroups::ms_groups[PlayersGroup].GetGroupMembership()->SetMaxSeparation(
+        CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
+    pPlayer->pPed->GetPlayerData()->m_GroupStuffDisabled = false;
+    pPlayer->pPed->ForceGroupToAlwaysFollow(false);
+    pPlayer->pPed->ForceGroupToNeverFollow(false);
+    pPlayer->pPed->MakePlayerGroupReappear();
+
+    pPlayer->pPed->GetPlayerData()->m_nScriptLimitToGangSize = 99;
+
+    pPlayer->pPed->FireDamageMultiplier = 1.0f;
+
+    pPlayer->PlayerPedData.m_bFadeDrunkenness = true;
+    pPlayer->PlayerPedData.m_nDrugLevel = 0;
+
+    pPlayer->pPed->EnablePedSpeech();
+    pPlayer->pPed->EnablePedSpeechForScriptSpeech();
+
+    CPad::GetPad(0)->SetDrunkInputDelay(0);
+    CPad::GetPad(0)->bApplyBrakes = false;
+    CPad::GetPad(0)->bDisablePlayerEnterCar = false;
+    CPad::GetPad(0)->bDisablePlayerDuck = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeaponWithL1 = false;
+    CPad::GetPad(0)->bDisablePlayerCycleWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerJump = false;
+    CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = false;
+    pPlayer->bCanDoDriveBy = true;
+
+    CTask *pTaskPrimary =
+        pPlayer->pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
+    if (pTaskPrimary && pTaskPrimary->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
+    {
+        CTaskComplexUseMobilePhone *pTaskPhone = (CTaskComplexUseMobilePhone *)pTaskPrimary;
+        pTaskPhone->Stop(CWorld::Players[0].pPed);
+    }
+
+    CVehicle::bDisableRemoteDetonation = false;
+    CVehicle::bDisableRemoteDetonationOnContact = false;
+
+    CGameLogic::ClearSkip(true);
+
+    if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
+        FindPlayerPed(-1)->GetPedState() != PED_DEAD && FindPlayerPed(-1)->GetPedState() != PED_DIE)
+    {
+        CRestart::ClearRespawnPointForDurationOfMission();
+    }
+
+    CTheScripts::RiotIntensity = 0;
+
+    gFireManager.ClearAllScriptFireFlags();
+
+    CTheScripts::StoreVehicleIndex = -1;
+    CTheScripts::StoreVehicleWasRandom = true;
+
+    CTheScripts::UpsideDownCars.Init();
+    CTheScripts::StuckCars.Init();
+
+    CStats::bShowUpdateStats = true;
+
+    CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
+
+    textBoxWidth = 200.0f;
+
+    CVehicle::ms_forceVehicleLightsOff = false;
+
+    if (!CTheScripts::bMiniGameInProgress)
+    {
+        if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL)
+        {
+            TheCamera.Restore();
+        }
+        CWorld::Players[0].pPed->GetPlayerWanted()->m_PoliceBackOff = false;
+        CWorld::Players[0].pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
+
+        CWorld::Players[0].MakePlayerSafe(false, 10000.0f);
+
+        CHud::SetHelpMessage(NULL, true, false, false);
+    }
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++)
+    {
+        if (Curr->Type != CLEANUP_UNUSED)
+        {
+            switch (Curr->Type)
+            {
+            case CLEANUP_CAR:
+                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+                if (pVehicle)
+                {
+                    CTheScripts::CleanUpThisVehicle(pVehicle);
+                }
+                break;
+            case CLEANUP_CHAR:
+                pPed = CPools::GetPedPool().GetAt(Curr->Id);
+                if (pPed)
+                {
+                    CTheScripts::CleanUpThisPed(pPed);
+                }
+                break;
+            case CLEANUP_OBJECT:
+                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+                if (pObject)
+                {
+                    CTheScripts::CleanUpThisObject(pObject);
+                }
+                break;
+            case CLEANUP_EFFECT_SYSTEM:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_EFFECT_SYSTEM);
+                if (ActualIndex >= 0)
+                {
+                    if (CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem)
+                    {
+                        CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem->Kill();
+                        CTheScripts::RemoveScriptEffectSystem(Curr->Id);
+                    }
+                }
+                break;
+            case CLEANUP_DECISION_MAKER:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_DECISION_MAKER);
+                if (ActualIndex >= 0)
+                {
+                    CDecisionMakerTypesFileLoader::UnloadDecisionMaker(ActualIndex);
+                }
+                break;
+            case CLEANUP_PEDGROUP:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_PED_GROUP);
+                if (ActualIndex >= 0)
+                {
+                    CPedGroups::RemoveGroup(ActualIndex);
+                }
+                break;
+            case CLEANUP_SEQUENCE_TASK:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEQUENCE_TASK);
+                if (ActualIndex >= 0)
+                {
+                    CTaskSequences::ms_taskSequence[ActualIndex].SetCanBeEmptied(true);
+                    CTaskSequences::ms_bIsOpened[ActualIndex] = false;
+                    CTheScripts::ScriptSequenceTaskArray[ActualIndex].bUsed = false;
+                }
+                break;
+            case CLEANUP_ATTRACTOR:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_2D_EFFECT);
+                if (ActualIndex >= 0)
+                {
+                    CScripted2dEffects::ms_activated[ActualIndex] = false;
+                }
+                break;
+            case CLEANUP_SEARCHLIGHT:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEARCHLIGHT);
+                if (ActualIndex >= 0)
+                {
+                    CTheScripts::RemoveScriptSearchLight(Curr->Id);
+                }
+                break;
+            case CLEANUP_CHECKPOINT:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_CHECKPOINT);
+                if (ActualIndex >= 0)
+                {
+                    CTheScripts::RemoveScriptCheckpoint(Curr->Id);
+                }
+                break;
+            case CLEANUP_TEXTURE_DICTIONARY:
+                CTheScripts::RemoveScriptTextureDictionary();
+                break;
+            }
+            RemoveEntityFromList(Curr->Id, Curr->Type);
+        }
+        Curr++;
+    }
+
+    int pedtype;
+    for (pedtype = PEDTYPE_PLAYER1; pedtype < PEDTYPE_MISSION1; pedtype++)
+    {
+        for (int otherpedtype = PEDTYPE_MISSION1; otherpedtype <= PEDTYPE_MISSION8; otherpedtype++)
+        {
+            for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
+            {
+                CPedType::ClearPedTypeAsAcquaintance(acquaintancetype, pedtype, CPedType::GetPedFlag(otherpedtype));
+            }
+        }
+    }
+
+    for (pedtype = PEDTYPE_MISSION1; pedtype <= PEDTYPE_MISSION8; pedtype++)
+    {
+        for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
+        {
+            CPedType::ClearPedTypeAcquaintances(acquaintancetype, pedtype);
+        }
+    }
+}
 
 void CUpsideDownCarCheck::Init()
 {
