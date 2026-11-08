@@ -13,6 +13,7 @@ class FxSystem_c;
 class CPed;
 class CColPoint;
 class CVehicle;
+class CMatrix;
 
 enum eWeaponState
 {
@@ -101,6 +102,8 @@ public:
     static void CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *pColPoint, eWeaponType nWeaponType,
                                                 const CVector &vecShotStart, const CVector &vecShotEnd);
     bool FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn);
+    void SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEntity, CVector &vecStart, CColPoint &colPoint,
+                        CMatrix &testMat);
     bool FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn);
     bool FireM16_1stPerson(CPed *pEntity);
     static void DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget);

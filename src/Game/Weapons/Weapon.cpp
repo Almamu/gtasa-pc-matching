@@ -58,6 +58,7 @@ public:
 bool CWeapon::ms_bPhotographHasBeenTaken;
 bool CWeapon::ms_bTakePhoto;
 CColModel CWeapon::ms_PelletTestCol;
+float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
 
 void CWeapon::InitialiseWeapons()
 {
@@ -686,6 +687,79 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
     }
 }
 #endif
+
+void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEntity, CVector &vecStart,
+                             CColPoint &colPoint, CMatrix &testMat)
+{
+    if (ms_PelletTestCol.GetCollisionData() == NULL)
+    {
+        ms_PelletTestCol.AllocateData(0, 0, 15, 0, 0, false);
+
+        // the original stores the radius, the offset and the level in this order (Android sets the level first)
+        ms_PelletTestCol.SetBoundRadius(1.0f);
+        ms_PelletTestCol.SetBoundOffset(CVector(0.0f, 0.0f, 0.0f));
+        ms_PelletTestCol.m_level = 0;
+    }
+
+    CCollisionData *pColData = ms_PelletTestCol.GetCollisionData();
+    CVector vecShot = colPoint.GetPosition() - vecStart;
+
+    float fRad = PELLET_COL_SCALE_RATIO_MULT * CWorld::fWeaponSpreadRate * vecShot.Magnitude();
+
+    CVector vecPos(0.0f, -fRad, 0.0f);
+    pColData->m_pLineArray[0].m_vecStart = vecPos;
+    vecPos.y = fRad;
+    pColData->m_pLineArray[0].m_vecEnd = vecPos;
+
+    for (int i = 1; i < nNumPellets; i++)
+    {
+        float fAngle = CGeneral::GetRandomNumberInRange(-PI, PI);
+        float fMag = CGeneral::GetRandomNumberInRange(fRad * 0.2f, fRad);
+
+        vecPos.x = CMaths::Cos(fAngle) * fMag;
+        vecPos.y = fRad * -2.0f;
+        vecPos.z = CMaths::Sin(fAngle) * fMag;
+        pColData->m_pLineArray[i].m_vecStart = vecPos;
+        vecPos.y = fRad * 2.0f;
+        pColData->m_pLineArray[i].m_vecEnd = vecPos;
+    }
+
+    pColData->m_nNoOfLines = nNumPellets;
+
+    ms_PelletTestCol.SetBoundRadius(fRad * 2.5f);
+    ms_PelletTestCol.SetBoundBoxMin(CVector(-fRad, fRad * -2.0f, -fRad));
+    ms_PelletTestCol.SetBoundBoxMax(CVector(fRad, fRad * 2.0f, fRad));
+
+    if (pHitEntity->GetIsTypeBuilding())
+    {
+        testMat.GetForward() = -colPoint.GetNormal();
+        if (CMaths::Abs(colPoint.GetNormal().x) < 0.9f)
+            testMat.GetRight() = CrossProduct(colPoint.GetNormal(), CVector(1.0f, 0.0f, 0.0f));
+        else
+            testMat.GetRight() = CrossProduct(colPoint.GetNormal(), CVector(0.0f, 1.0f, 0.0f));
+    }
+    else
+    {
+        vecShot.Normalise();
+        testMat.GetForward() = vecShot;
+        if (CMaths::Abs(vecShot.z) > 0.9f)
+        {
+            if (pEntity->GetIsTypePed())
+                testMat.GetRight() = CrossProduct(pEntity->GetMatrix().GetForward(), vecShot);
+            else
+                testMat.GetRight() = CrossProduct(vecShot, CVector(1.0f, 0.0f, 0.0f));
+        }
+        else
+            testMat.GetRight() = CrossProduct(vecShot, CVector(0.0f, 0.0f, 1.0f));
+    }
+
+    testMat.GetRight().Normalise();
+    testMat.GetUp() = CrossProduct(testMat.GetRight(), testMat.GetForward());
+    testMat.GetTranslate() = colPoint.GetPosition();
+
+    if (!pHitEntity->GetIsTypeBuilding())
+        testMat.GetTranslate() += -fRad * testMat.GetForward() * DotProduct(colPoint.GetNormal(), testMat.GetForward());
+}
 
 void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle,
                                      CEntity *pShotOwner)

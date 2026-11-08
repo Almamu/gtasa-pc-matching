@@ -10,6 +10,7 @@ _ZN7CWeapon13LaserScopeDotEP7CVectorPf,__placed_f73a8d0,0
 _ZN7CWeapon13UpdateWeaponsEv,__placed_f73a360,0
 _ZN7CWeapon14DoWeaponEffectE7CVectorS0_,__placed_f73e690,0
 _ZN7CWeapon14FireAreaEffectEP7CEntityP7CVectorS1_S3_,__placed_f73e800,0
+_ZN7CWeapon14SetUpPelletColEiP7CEntityS1_R7CVectorR9CColPointR7CMatrix,__placed_f73c710,0
 _ZN7CWeapon15ShutdownWeaponsEv,__placed_f73a330,0
 _ZN7CWeapon16IsTypeProjectileEv,__placed_f73b210,0
 _ZN7CWeapon17FireM16_1stPersonEP4CPed,__placed_f741c00,0
@@ -124,6 +125,18 @@ loc_73b4fc,__placed_f73b4a0,92
 loc_73b4ff,__placed_f73b4a0,95
 loc_73b531,__placed_f73b4a0,145
 loc_73b543,__placed_f73b4a0,163
+loc_73c778,__placed_f73c710,104
+loc_73c870,__placed_f73c710,352
+loc_73c90e,__placed_f73c710,510
+loc_73ca00,__placed_f73c710,752
+loc_73ca15,__placed_f73c710,773
+loc_73ca75,__placed_f73c710,869
+loc_73ca88,__placed_f73c710,888
+loc_73ca9a,__placed_f73c710,906
+loc_73caaa,__placed_f73c710,922
+loc_73cab9,__placed_f73c710,937
+loc_73cac1,__placed_f73c710,945
+loc_73cb89,__placed_f73c710,1145
 loc_73cbff,__placed_f73cba0,95
 loc_73cc01,__placed_f73cba0,97
 loc_73cc17,__placed_f73cba0,119
