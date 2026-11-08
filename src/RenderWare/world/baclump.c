@@ -93,6 +93,197 @@ extern RwInt32 _rpClumpFreeListPreallocBlocks;
 extern RwInt32 _rpClumpCameraExtOffset;
 extern RwInt32 _rpClumpLightExtOffset;
 
+/* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
+typedef struct rpClumpGlobals rpClumpGlobals;
+
+struct rpClumpGlobals
+{
+    RwFreeList *atomicFreeList;
+    RwFreeList *clumpFreeList;
+};
+
+extern RwModuleInfo clumpModule;
+
+#define RWCLUMPGLOBAL(var) (RWPLUGINOFFSET(rpClumpGlobals, RwEngineInstance, clumpModule.globalsOffset)->var)
+
+void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
+static RpClump *ClumpCallBack(RpClump *clump, void *data);
+extern RwFreeList _rpAtomicFreeList;
+extern RwFreeList _rpClumpFreeList;
+
+static RwObjectHasFrame *AtomicSync(RwObjectHasFrame *object)
+{
+    RpAtomic *atomic = (RpAtomic *)object;
+    RpInterpolator *interpolator = &atomic->interpolator;
+
+    if (interpolator->flags & rpINTERPOLATORDIRTYSPHERE)
+    {
+        _rpAtomicResyncInterpolatedSphere(atomic);
+    }
+
+    rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) | rpATOMICPRIVATEWORLDBOUNDDIRTY);
+
+    return object;
+}
+
+static RpLight *DestroyClumpLight(RpLight *light, void *data)
+{
+    RpClumpRemoveLight(CLUMPLIGHTEXT(light)->clump, light);
+    RpLightDestroy(light);
+
+    return light;
+}
+
+static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
+{
+    RpClumpRemoveCamera(CLUMPCAMERAEXT(camera)->clump, camera);
+    RwCameraDestroy(camera);
+
+    return camera;
+}
+
+/* Draft, needed by RpClumpDestroy: the original (0x80 bytes) has RpAtomicDestroy inlined */
+static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *pData)
+{
+    RpAtomicDestroy(atomic);
+
+    return atomic;
+}
+
+/* Draft, left out of #ifdef NONMATCHING as AtomicSync is only referenced from here: 0x14 bytes short. The original cleans the
+   stack straight after each call and interleaves the stores, the RenderWare compiler's scheduling */
+RpAtomic *RpAtomicCreate(void)
+{
+    RpAtomic *atomic;
+
+    atomic = (RpAtomic *)RwFreeListAlloc(RWCLUMPGLOBAL(atomicFreeList), rwMEMHINTDUR_EVENT | rwID_ATOMIC);
+    if (!atomic)
+    {
+        return NULL;
+    }
+
+    rwObjectHasFrameInitialize(atomic, rpATOMIC, 0, AtomicSync);
+    atomic->repEntry = NULL;
+
+    rwObjectSetFlags(atomic, rpATOMICCOLLISIONTEST | rpATOMICRENDER);
+    rwObjectSetPrivateFlags(atomic, rpATOMICPRIVATEWORLDBOUNDDIRTY);
+
+    RpAtomicSetFrame(atomic, NULL);
+
+    atomic->geometry = NULL;
+
+    atomic->boundingSphere.center.x = 0.0f;
+    atomic->boundingSphere.center.y = 0.0f;
+    atomic->boundingSphere.center.z = 0.0f;
+    atomic->boundingSphere.radius = 0.0f;
+    atomic->worldBoundingSphere.center.x = 0.0f;
+    atomic->worldBoundingSphere.center.y = 0.0f;
+    atomic->worldBoundingSphere.center.z = 0.0f;
+    atomic->worldBoundingSphere.radius = 0.0f;
+
+    atomic->renderCallBack = AtomicDefaultRenderCallBack;
+
+    atomic->interpolator.time = 1.0f;
+    atomic->interpolator.recipTime = 1.0f;
+    atomic->interpolator.position = 0.0f;
+    atomic->interpolator.flags = rpINTERPOLATORDIRTYINSTANCE | rpINTERPOLATORDIRTYSPHERE;
+    atomic->interpolator.startMorphTarget = 0;
+    atomic->interpolator.endMorphTarget = 0;
+
+    rwLLLinkInitialize(&atomic->inClumpLink);
+    atomic->clump = NULL;
+
+    atomic->pipeline = NULL;
+
+    rwLinkListInitialize(&atomic->llWorldSectorsInAtomic);
+
+    _rwPluginRegistryInitObject(&atomicTKList, atomic);
+
+    return atomic;
+}
+
+RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags)
+{
+    if (geometry != atomic->geometry)
+    {
+        if (geometry)
+        {
+            _rpGeometryAddRef(geometry);
+        }
+
+        if (atomic->geometry)
+        {
+            RpGeometryDestroy(atomic->geometry);
+        }
+
+        atomic->geometry = geometry;
+
+        if (!(flags & rpATOMICSAMEBOUNDINGSPHERE))
+        {
+            if (geometry)
+            {
+                atomic->boundingSphere = geometry->morphTarget[0].boundingSphere;
+            }
+
+            {
+                RwFrame *frame = RpAtomicGetFrame(atomic);
+
+                if (frame && RpAtomicGetWorld(atomic))
+                {
+                    RwFrameUpdateObjects(frame);
+                }
+            }
+        }
+    }
+
+    return atomic;
+}
+
+/* Draft: the original inlines RpAtomicSetGeometry(atomic, NULL, 0) and saves edi up front. cl keeps the call, and
+   with __forceinline it inlines but still saves edi later */
+RwBool RpAtomicDestroy(RpAtomic *atomic)
+{
+    _rwPluginRegistryDeInitObject(&atomicTKList, atomic);
+
+    if (atomic->repEntry)
+    {
+        RwResourcesFreeResEntry(atomic->repEntry);
+    }
+
+    RpAtomicSetGeometry(atomic, NULL, 0);
+
+    _rwObjectHasFrameReleaseFrame(atomic);
+
+    RwFreeListFree(RWCLUMPGLOBAL(atomicFreeList), atomic);
+
+    return TRUE;
+}
+
+RpClump *RpClumpCreate(void)
+{
+    RpClump *clump;
+
+    clump = (RpClump *)RwFreeListAlloc(RWCLUMPGLOBAL(clumpFreeList), rwMEMHINTDUR_EVENT | rwID_CLUMP);
+    if (!clump)
+    {
+        return NULL;
+    }
+
+    rwObjectInitialize(clump, rpCLUMP, 0);
+
+    rwLinkListInitialize(&clump->atomicList);
+    rwLinkListInitialize(&clump->lightList);
+    rwLinkListInitialize(&clump->cameraList);
+
+    rwLLLinkInitialize(&clump->inWorldLink);
+
+    clump->callback = ClumpCallBack;
+
+    _rwPluginRegistryInitObject(&clumpTKList, clump);
+
+    return clump;
+}
+
 
 RpAtomic *AtomicDefaultRenderCallBack(RpAtomic *atomic)
 {
@@ -552,6 +743,220 @@ RwBool RpAtomicInstance(RpAtomic *atomic)
         RpAtomicRender(atomic);
         geometry->flags = (geometry->flags & ~rpGEOMETRYNATIVEINSTANCE) | rpGEOMETRYNATIVE;
     }
+
+    return TRUE;
+}
+
+/* Draft, needed by _rpClumpClose: the original (0x180 bytes) has RpClumpDestroy inlined, with its three ForAll loops */
+static void ClumpTidyDestroyClump(void *object, void *data)
+{
+    RpClumpDestroy((RpClump *)object);
+}
+
+/* Draft, needed by _rpClumpClose: the original (0x80 bytes) has RpAtomicDestroy inlined */
+static void ClumpTidyDestroyAtomic(void *object, void *data)
+{
+    RpAtomicDestroy((RpAtomic *)object);
+}
+
+/* Draft: 8 bytes short, with the same tests and arithmetic in another register allocation */
+void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
+{
+    RpGeometry *geom;
+
+    geom = RpAtomicGetGeometry(atomic);
+    if (geom)
+    {
+        RpInterpolator *interpolator = &atomic->interpolator;
+
+        if ((interpolator->startMorphTarget == interpolator->endMorphTarget) ||
+            (interpolator->startMorphTarget >= geom->numMorphTargets) ||
+            (interpolator->endMorphTarget >= geom->numMorphTargets))
+        {
+            if ((interpolator->startMorphTarget >= geom->numMorphTargets) ||
+                (interpolator->endMorphTarget >= geom->numMorphTargets))
+            {
+                atomic->boundingSphere = geom->morphTarget[0].boundingSphere;
+            }
+            else
+            {
+                atomic->boundingSphere = geom->morphTarget[interpolator->startMorphTarget].boundingSphere;
+            }
+        }
+        else
+        {
+            RpMorphTarget *startMorphTarget;
+            RpMorphTarget *endMorphTarget;
+            RwReal scale;
+
+            startMorphTarget = &geom->morphTarget[interpolator->startMorphTarget];
+            endMorphTarget = &geom->morphTarget[interpolator->endMorphTarget];
+
+            scale = interpolator->recipTime * interpolator->position;
+
+            atomic->boundingSphere.radius =
+                (endMorphTarget->boundingSphere.radius - startMorphTarget->boundingSphere.radius) * scale +
+                startMorphTarget->boundingSphere.radius;
+
+            RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center,
+                     &startMorphTarget->boundingSphere.center);
+            RwV3dScale(&atomic->boundingSphere.center, &atomic->boundingSphere.center, scale);
+            RwV3dAdd(&atomic->boundingSphere.center, &atomic->boundingSphere.center,
+                     &startMorphTarget->boundingSphere.center);
+        }
+
+        interpolator->flags &= ~rpINTERPOLATORDIRTYSPHERE;
+
+        rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) | rpATOMICPRIVATEWORLDBOUNDDIRTY);
+    }
+}
+
+/* Draft: 0x2f bytes short. The original computes the scale differently around the orthonormal test */
+const RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic)
+{
+    RwMatrix *matrix;
+    RwFrame *frame;
+
+    frame = RpAtomicGetFrame(atomic);
+
+    if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE)
+    {
+        _rpAtomicResyncInterpolatedSphere(atomic);
+    }
+
+    if (RwFrameDirty(frame) || (rwObjectGetPrivateFlags(atomic) & rpATOMICPRIVATEWORLDBOUNDDIRTY))
+    {
+        RwReal atomicXScale2;
+        RwReal atomicYScale2;
+        RwReal atomicZScale2;
+        RwReal atomicScale;
+        RwReal atomicScale2;
+        RwV3d *right, *up, *at;
+
+        matrix = RwFrameGetLTM(frame);
+        RwV3dTransformPoints(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, 1, matrix);
+
+        if (rwMatrixTestFlags(matrix, rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL)
+        {
+            right = &matrix->right;
+            up = &matrix->up;
+            at = &matrix->at;
+
+            atomicXScale2 = RwV3dDotProduct(right, right);
+            atomicYScale2 = RwV3dDotProduct(up, up);
+            atomicZScale2 = RwV3dDotProduct(at, at);
+
+            atomicScale2 = (atomicYScale2 >= atomicZScale2) ? atomicYScale2 : atomicZScale2;
+            atomicScale2 = (atomicXScale2 >= atomicScale2) ? atomicXScale2 : atomicScale2;
+            rwSqrt(&atomicScale, atomicScale2);
+
+            atomicScale = atomicScale * atomic->boundingSphere.radius;
+        }
+        else
+        {
+            atomicScale = atomic->boundingSphere.radius;
+        }
+
+        atomic->worldBoundingSphere.radius = atomicScale;
+
+        rwObjectSetPrivateFlags(atomic, rwObjectGetPrivateFlags(atomic) & ~rpATOMICPRIVATEWORLDBOUNDDIRTY);
+    }
+
+    return &atomic->worldBoundingSphere;
+}
+
+void *_rpClumpClose(void *instance, RwInt32 offset, RwInt32 size)
+{
+    RwFreeListForAllUsed(RWCLUMPGLOBAL(clumpFreeList), ClumpTidyDestroyClump, NULL);
+    RwFreeListForAllUsed(RWCLUMPGLOBAL(atomicFreeList), ClumpTidyDestroyAtomic, NULL);
+
+    RwFreeListDestroy(RWCLUMPGLOBAL(atomicFreeList));
+    RwFreeListDestroy(RWCLUMPGLOBAL(clumpFreeList));
+
+    RWCLUMPGLOBAL(atomicFreeList) = NULL;
+    RWCLUMPGLOBAL(clumpFreeList) = NULL;
+
+    clumpModule.numInstances--;
+
+    return instance;
+}
+
+void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    clumpModule.globalsOffset = offset;
+
+    RWCLUMPGLOBAL(atomicFreeList) =
+        RwFreeListCreateAndPreallocateSpace(atomicTKList.sizeOfStruct, _rpAtomicFreeListBlockSize, sizeof(RwUInt32),
+                                            _rpAtomicFreeListPreallocBlocks, &_rpAtomicFreeList,
+                                            rwMEMHINTDUR_GLOBAL | rwID_CLUMP);
+    if (!RWCLUMPGLOBAL(atomicFreeList))
+    {
+        return NULL;
+    }
+
+    RWCLUMPGLOBAL(clumpFreeList) =
+        RwFreeListCreateAndPreallocateSpace(clumpTKList.sizeOfStruct, _rpClumpFreeListBlockSize, sizeof(RwUInt32),
+                                            _rpClumpFreeListPreallocBlocks, &_rpClumpFreeList,
+                                            rwMEMHINTDUR_GLOBAL | rwID_ATOMIC);
+    if (RWCLUMPGLOBAL(clumpFreeList))
+    {
+        clumpModule.numInstances++;
+
+        return instance;
+    }
+
+    RwFreeListDestroy(RWCLUMPGLOBAL(atomicFreeList));
+    RWCLUMPGLOBAL(atomicFreeList) = NULL;
+
+    return NULL;
+}
+
+RpAtomic *RpAtomicClone(RpAtomic *atomic)
+{
+    RpAtomic *newAtomic;
+
+    newAtomic = RpAtomicCreate();
+    if (!newAtomic)
+    {
+        return NULL;
+    }
+
+    rwObjectCopy(newAtomic, atomic);
+    RpAtomicSetFlags(newAtomic, RpAtomicGetFlags(atomic));
+
+    RpAtomicSetFrame(newAtomic, NULL);
+
+    RpAtomicSetGeometry(newAtomic, atomic->geometry, 0);
+
+    newAtomic->boundingSphere = atomic->boundingSphere;
+    newAtomic->renderCallBack = atomic->renderCallBack;
+    newAtomic->pipeline = atomic->pipeline;
+    newAtomic->interpolator = atomic->interpolator;
+
+    _rwPluginRegistryCopyObject(&atomicTKList, newAtomic, atomic);
+
+    return newAtomic;
+}
+
+/* Draft, needed for DestroyClumpLight and DestroyClumpCamera: the original (0x180 bytes) has the three ForAll loops
+   and their callbacks inlined */
+RwBool RpClumpDestroy(RpClump *clump)
+{
+    RwFrame *frame;
+
+    _rwPluginRegistryDeInitObject(&clumpTKList, clump);
+
+    RpClumpForAllAtomics(clump, DestroyClumpAtomic, NULL);
+    RpClumpForAllLights(clump, DestroyClumpLight, NULL);
+    RpClumpForAllCameras(clump, DestroyClumpCamera, NULL);
+
+    frame = RpClumpGetFrame(clump);
+    if (frame)
+    {
+        RwFrameDestroyHierarchy(frame);
+    }
+
+    RwFreeListFree(RWCLUMPGLOBAL(clumpFreeList), clump);
 
     return TRUE;
 }

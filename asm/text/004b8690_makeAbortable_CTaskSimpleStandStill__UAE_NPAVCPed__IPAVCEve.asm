@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
-public ?makeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@IPAVCEvent@@@Z
+public _ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent
 public loc_4b86af
 .text segment byte public use32 'CODE'
-?makeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@IPAVCEvent@@@Z:
+_ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent:
 mov eax, dword ptr [esp + 8]
 test eax, eax
 jne short loc_4b86af

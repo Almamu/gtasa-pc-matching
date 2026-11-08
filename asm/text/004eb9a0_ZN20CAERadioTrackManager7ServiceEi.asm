@@ -29,7 +29,7 @@ extern _ZN6CTimer11m_CodePauseE:byte
 extern _ZN6CTimer11m_UserPauseE:byte
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern _ZN6CTimer31m_snTimeInMillisecondsPauseModeE:byte
-extern _getUserTracksMode:near
+extern _sub_4F3330:near
 extern dummy_4D8F50:near
 extern dummy_4D8F70:near
 extern dummy_4D8F90:near
@@ -411,7 +411,7 @@ jne near ptr loc_4ebe8e
 cmp byte ptr [ebp + 0F0h], 7
 je short loc_4ebe14
 mov ecx, offset userTracksStuff
-call near ptr _getUserTracksMode
+call near ptr _sub_4F3330
 test al, al
 jne near ptr loc_4ebe8e
 loc_4ebe14:

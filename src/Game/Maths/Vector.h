@@ -77,6 +77,13 @@ public:
         y = a.y * f;
         z = a.z * f;
     }
+
+    void Set(const float xx, const float yy, const float zz)
+    {
+        x = xx;
+        y = yy;
+        z = zz;
+    }
 };
 
 inline float DotProduct(const CVector &v1, const CVector &v2)
@@ -89,9 +96,10 @@ inline bool operator==(const CVector &v1, const CVector &v2)
     return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
 }
 
+// Android's: the out-of-line copy (509760) inlines operator==
 inline bool operator!=(const CVector &v1, const CVector &v2)
 {
-    return v1.x != v2.x || v1.y != v2.y || v1.z != v2.z;
+    return !(v1 == v2);
 }
 
 inline CVector operator+(const CVector &v1, const CVector &v2)

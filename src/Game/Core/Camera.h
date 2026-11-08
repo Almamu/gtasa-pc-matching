@@ -166,10 +166,17 @@ public:
     Int16 MaxZoom;
 };
 
+// the mouse's horizontal speed, from Android's: PC's code loads it from memory (MIN_HORIZONTAL_ACCEL is worked out from
+// it when the game starts, in Frontend.cpp)
+const float MAX_HORIZ_MOUSE_ACCEL = 0.005f;
+
 class CCamera : public CPlaceable
 {
 public:
     void CamShake(float Power, float xCoor, float yCoor, float zCoor);
+    void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
+    void SetMotionBlur(Int32 Red, Int32 Green, Int32 Blue, Int32 Alpha, Int32 Type);
+    float FindCamFOV();
     static float m_fMouseAccelHorzntl;
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet
@@ -230,7 +237,9 @@ public:
     float GenerationDistMultiplier;  // 0xf4
     uint8 _padf8[0x120 - 0xf8];  // 0xf8: not declared yet
     float m_PedOrientForBehindOrInFront;  // 0x120
-    uint8 _pad124[0x134 - 0x124];  // 0x124: not declared yet
+    uint8 _pad124[0x12c - 0x124];  // 0x124: not declared yet
+    float m_fCamShakeForce;  // 0x12c
+    uint8 _pad130[0x134 - 0x130];  // 0x130: not declared yet
     float m_fFOV_Wide_Screen;  // 0x134
     float m_fNearClipScript;  // 0x138
     uint8 _pad13c[0x140 - 0x13c];  // 0x13c: not declared yet
@@ -324,7 +333,9 @@ public:
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
+    void Restore();
     void RestoreWithJumpCut();
+    Bool8 GetFading();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void DrawBordersForWideScreen();
     void ProcessMusicFade();
@@ -363,6 +374,7 @@ public:
     void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
                                                  CMatrix *pMat);
     void RestoreCameraAfterMirror();
+    bool Using1stPersonWeaponMode();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
@@ -386,3 +398,5 @@ public:
 };
 
 extern CCamera TheCamera;
+
+void CamShakeNoPos(CCamera *pCam, float Power);

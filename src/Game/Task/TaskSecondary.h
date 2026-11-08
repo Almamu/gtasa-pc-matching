@@ -6,8 +6,8 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "Task.h"
-#include "TaskTimer.h"
 #include "TaskTypes.h"
+#include "TaskTimer.h"
 #include "../Peds/Ped.h"
 
 class CAccident;
@@ -19,7 +19,6 @@ class CObject;
 class CPed;
 class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
-
 class CTaskSimpleHoldEntity : public CTaskSimple
 {
 protected:
@@ -162,6 +161,19 @@ private:
 class CTaskSimpleFacial : public CTaskSimple
 {
 public:
+    // m_type's values, from TaskSecondary.h's anonymous enum.
+    enum
+    {
+        FACIAL_SURPRISEPANIC,
+        FACIAL_SURPRISEMILD,
+        FACIAL_CURIOSITY,
+        FACIAL_ANGER,
+        FACIAL_HAPPINESS,
+        FACIAL_SADNESS,
+        MAX_NUM_EMOTIONS,
+        FACIAL_TALKING,
+        FACIAL_CHEWING,
+    };
     CTaskTimer m_timer;
 private:
     int32 m_type;
