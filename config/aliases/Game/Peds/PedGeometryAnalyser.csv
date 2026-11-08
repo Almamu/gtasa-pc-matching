@@ -16,10 +16,12 @@ name,label
 ?Normalise@CVector@@QAEXXZ,_ZN7CVector9NormaliseEv
 ?NormaliseAndMag@CVector@@QAEMXZ,_ZN7CVector15NormaliseAndMagEv
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
+?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z,sub_417730
 ?TestSphereAgainstWorld@CWorld@@SAPAVCEntity@@VCVector@@MPAV2@_N22222@Z,_ZN6CWorld22TestSphereAgainstWorldE7CVectorfP7CEntitybbbbbb
 ?UpdateMatrix@CSimpleTransform@@QBEXPAVCMatrix@@@Z,_ZNK16CSimpleTransform12UpdateMatrixEP7CMatrix
 ?ms_fClearTargetSearchDistance@CPedGeometryAnalyser@@2MB,unk_86c6a4
+?ms_fInAirOffset@CPedGeometryAnalyser@@2MB,unk_86c6a0
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0
 ?ms_fTargetRange@CPedGeometryAnalyser@@2MB,unk_86c69c
 ?ms_iProcessLineNumCrossings@CWorld@@2IA,unk_b7cd60

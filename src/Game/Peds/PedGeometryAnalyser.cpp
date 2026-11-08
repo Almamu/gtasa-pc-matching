@@ -31,6 +31,14 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
+// Placeable.h declares it out of line, as other files call 41cc70; here the original inlines Android's body
+inline CVector CPlaceable::GetRight() const
+{
+    if (m_pMat)
+        return m_pMat->GetRight();
+    return m_transform.GetRight();
+}
+
 class CCollision
 {
 public:
@@ -131,8 +139,6 @@ int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, const CVecto
     return iDir;
 }
 
-#ifdef NONMATCHING
-// the same operations, but with ebx, edi and esi where the original gets by on eax, ecx and edx
 void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity &entity, CVector *dirs)
 {
     CVector vEntityForward = entity.GetForward();
@@ -142,7 +148,6 @@ void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity &entity, CVector *dir
     dirs[2].FromMultiply(vEntityForward, -1.0f);
     dirs[3] = vEntityRight;
 }
-#endif
 
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, CEntity &entity, CVector &vCentre)
 {
@@ -1157,16 +1162,17 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
 #endif
 
 #ifdef NONMATCHING
-// y and z add in the other order, 13 bytes
+// 6 bytes: the original adds the forward vector's x to the position's (fld [ecx + 0x10]; fadd [eax]), and this loads
+// the position's x first. Android's FromAdd(v1, vDir) and FromAdd(vDir, v1) also flip y and z (13 bytes); operator+,
+// += and the sum written out are further off
 bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity)
 {
     if (entity.m_nFlags.bIsTempBuilding)
         return false;
 
     const CVector &v1 = ped.GetPosition();
-    const CVector &vDir = ped.GetMatrix().GetForward();
     CVector v2;
-    v2.FromAdd(vDir, v1);
+    v2.FromAdd(v1, ped.GetMatrix().GetForward());
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
 }
 #endif
@@ -1193,8 +1199,6 @@ bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, con
     return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }
 
-#ifdef NONMATCHING
-// bIsJumping is on the stack in the original, in bl here
 bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
 {
     if (ped.m_nPedFlags.bInVehicle ||
@@ -1204,26 +1208,28 @@ bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
         return false;
     else
     {
+        // the PC code sets bIsJumping in an if, reads ms_fInAirOffset where Android has 1.5f, tests bGetGround first and
+        // sets it only when the sphere test hits
         bool bIsJumping = false;
         if (ped.GetPedIntelligence()->GetTaskActive() &&
             ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
             bIsJumping = true;
         CVector vecStart = ped.GetPosition();
-        float fEndZ = ped.GetPosition().z - 1.5f;
+        float fEndZ = ped.GetPosition().z - ms_fInAirOffset;
         CColPoint colPoint;
         CEntity *pEntity;
         bool bGetGround = CWorld::ProcessVerticalLine(vecStart, fEndZ, colPoint, pEntity, true, true, false, true,
                                                       false, false, NULL);
-        if (!bIsJumping && !bGetGround)
+        if (!bGetGround && !bIsJumping)
         {
             vecStart.z -= 1.0f;
-            bGetGround = CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false,
-                                                        false, false) != NULL;
+            if (CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false, false,
+                                               false))
+                bGetGround = true;
         }
         return !bGetGround;
     }
 }
-#endif
 
 const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
 {
