@@ -418,8 +418,11 @@ public:
     void AddWeaponModel(int32 weaponId);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    bool8 IsPlayingHandSignal();
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
+    CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
+    void UpdateStatEnteringVehicle();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);

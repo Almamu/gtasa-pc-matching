@@ -240,11 +240,11 @@ extern CTaskComplexFollowPatrolRoute__m18:near
 extern CTaskComplexFollowPatrolRoute__m20:near
 extern CTaskComplexFollowPatrolRoute__m24:near
 extern CTaskComplexFollowPatrolRoute__m28:near
-extern CTaskComplexGangHasslePed__clone:near
-extern CTaskComplexGangHasslePed__getId:near
-extern CTaskComplexGangHasslePed__m20:near
-extern CTaskComplexGangHasslePed__m24:near
-extern CTaskComplexGangHasslePed__m28:near
+extern _ZNK18CTaskGangHasslePed5CloneEv:near
+extern _ZNK18CTaskGangHasslePed11GetTaskTypeEv:near
+extern _ZN18CTaskGangHasslePed17CreateNextSubTaskEP4CPed:near
+extern _ZN18CTaskGangHasslePed18CreateFirstSubTaskEP4CPed:near
+extern _ZN18CTaskGangHasslePed14ControlSubTaskEP4CPed:near
 extern CTaskComplexGangHasslePed__scalar_dtor:near
 extern CTaskComplexGetOffBoat__clone:near
 extern CTaskComplexGetOffBoat__getId:near
@@ -369,8 +369,8 @@ extern CTaskComplexSunbathe__m20:near
 extern CTaskComplexSunbathe__m24:near
 extern CTaskComplexSunbathe__m28:near
 extern CTaskComplexSunbathe__scalar_destructor:near
-extern CTaskComplexTrackEntity__clone:near
-extern CTaskComplexTrackEntity__getId:near
+extern _ZNK23CTaskComplexTrackEntity5CloneEv:near
+extern _ZNK23CTaskComplexTrackEntity11GetTaskTypeEv:near
 extern CTaskComplexTrackEntity__m18:near
 extern CTaskComplexTrackEntity__m20:near
 extern CTaskComplexTrackEntity__m24:near
@@ -9809,10 +9809,10 @@ unk_86f990:
 db 00h,00h,00h,00h,00h,00h,00h,040h
 __vt__CTaskComplexTrackEntity:
 dd offset CTaskComplexTrackEntity__scalar_dtor
-dd offset CTaskComplexTrackEntity__clone
+dd offset _ZNK23CTaskComplexTrackEntity5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexTrackEntity__getId
+dd offset _ZNK23CTaskComplexTrackEntity11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset CTaskComplexTrackEntity__m18
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
@@ -9841,16 +9841,16 @@ dd offset CTask_86F9D4__m24
 dd offset CTask_86F9D4__m28
 __vt__CTaskComplexGangHasslePed:
 dd offset CTaskComplexGangHasslePed__scalar_dtor
-dd offset CTaskComplexGangHasslePed__clone
+dd offset _ZNK18CTaskGangHasslePed5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset CTaskComplexGangHasslePed__getId
+dd offset _ZNK18CTaskGangHasslePed11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
-dd offset CTaskComplexGangHasslePed__m20
-dd offset CTaskComplexGangHasslePed__m24
-dd offset CTaskComplexGangHasslePed__m28
+dd offset _ZN18CTaskGangHasslePed17CreateNextSubTaskEP4CPed
+dd offset _ZN18CTaskGangHasslePed18CreateFirstSubTaskEP4CPed
+dd offset _ZN18CTaskGangHasslePed14ControlSubTaskEP4CPed
 __vt__CTask_86FA2C:
 dd offset CTask_86FA2C__scalar_destructor
 dd offset CTask_86FA2C__clone

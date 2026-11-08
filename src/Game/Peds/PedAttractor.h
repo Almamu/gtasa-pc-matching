@@ -7,6 +7,7 @@ class CEntity;
 class CPedAttractorManager
 {
 public:
+    static const float ms_fSearchDistance;
     bool RemoveEffect(const C2dEffect *pEffect) const;
     bool HasEmptySlot(const C2dEffect *pEffect, const CEntity *pEntity);
 };
