@@ -59,9 +59,4 @@ public:
     uint8 GetLightingB() { return m_dataB.m_lighting; }
     uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
     CColPoint &operator=(const CColPoint &p);
-    uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
-    float GetDepth() { return m_fDepth; }
-    void SetNormal(const CVector &vec) { m_vecNormal = vec; }
-    void SetSurfaceTypeA(uint8 nSurfaceType) { m_dataA.m_nSurfaceType = nSurfaceType; }
-    void SetDepth(float fDepth) { m_fDepth = fDepth; }
 };
