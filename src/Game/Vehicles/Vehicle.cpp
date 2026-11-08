@@ -47,6 +47,9 @@
 #include "../Renderer/HierarchyIds.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxUtils.h"
+#include "../Core/Camera.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -2078,4 +2081,395 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
         }
     }
     return nNumChecks;
+}
+
+// The original reads CPlane's 31-bit LOS time as a flag and stores `now > 1` into it, as Android has it: the read is a
+// `< 1` (cmp 1 / sbb / neg; `== 0` gives neg / sbb / inc) with the 0 set in an else
+CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget)
+{
+    CEntity *pTarget = CWeapon::PickTargetForHeatSeekingMissile(GetPosition(), GetMatrix().GetForward(), 1.2f, this,
+                                                                true, pPreferredExistingTarget);
+    uint32 iLastLosTime;
+    CPlane *plane = NULL;
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+    {
+        plane = (CPlane *)this;
+        iLastLosTime = plane->m_LastHSMissileLOSTime < 1;
+    }
+    else
+        iLastLosTime = 0;
+    bool bLOS = true;
+    if (pTarget && CTimer::GetTimeInMilliseconds() - iLastLosTime > 1000)
+    {
+        bool bThisUsesCollision = m_nFlags.bUsesCollision;
+        bool bTargetUsesCollision = pTarget->m_nFlags.bUsesCollision;
+        m_nFlags.bUsesCollision = false;
+        pTarget->m_nFlags.bUsesCollision = false;
+        bLOS = CWorld::GetIsLineOfSightClear(GetPosition(), pTarget->GetPosition(), true, true, false, true, false,
+                                             true, false);
+        m_nFlags.bUsesCollision = bThisUsesCollision;
+        pTarget->m_nFlags.bUsesCollision = bTargetUsesCollision;
+        if (plane)
+        {
+            plane->m_LastHSMissileLOSTime = CTimer::GetTimeInMilliseconds() > 1;
+            plane->m_bLastHSMissileLOS = bLOS;
+        }
+    }
+    else
+    {
+        if (plane)
+            bLOS = plane->m_bLastHSMissileLOS;
+    }
+
+    if (!bLOS)
+        pTarget = NULL;
+
+    if (pTarget && GetStatus() == STATUS_PLAYER)
+    {
+        CWeaponEffects::MarkTarget(0, pTarget->GetPosition(), 255, 255, 255, 100, 1.3f, TARGET_FLIGHT);
+    }
+    else
+    {
+        CWeaponEffects::ClearCrossHairImmediately(0);
+    }
+    return pTarget;
+}
+
+void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
+{
+    uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    {
+        CMatrix &mat = GetMatrix();
+        CVector vecFirePos = GetPosition();
+        CVector vecOffset = GetPlaneOrdnancePosition(iType);
+        if (m_OrdnanceCycleIndex)
+            vecOffset.x = -vecOffset.x;
+        m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
+        vecOffset += MAX(0.0f, DotProduct(m_vecMoveSpeed, mat.GetForward())) * mat.GetForward() *
+                     CTimer::GetTimeStep();
+        vecFirePos += vecOffset;
+        CVector fireDir = mat.GetForward();
+        CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, vecFirePos, 0.0f, &fireDir, pTarget);
+        int iShakeFreq = 160;
+        if (pDriver && pDriver->IsPlayer())
+        {
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
+                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
+        }
+        if (iType == ORDNANCE_TYPE_PRIMARY)
+            m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
+        else
+            m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+static const CVector s_HunterGunPos(0.0f, 4.41f, -1.27f);
+static const CVector s_MaverickGunPos(0.0f, 2.85f, -0.5f);
+static const CVector s_PoliceMaverickGunPos(0.0f, 2.85f, -0.5f);
+static const CVector s_SeaSparrowGunPos(-0.5f, 2.4f, -0.785f);
+static const CVector s_CargoBobGunPos(0.0f, 6.87f, -1.65f);
+static const CVector s_MustangGunPos1(2.19f, 1.5f, -0.58f);
+static const CVector s_MustangGunOffset(0.2f, 0.0f, 0.0f);
+static const CVector s_HarrierGunPos(1.48f, 0.44f, -0.52f);
+static const CVector s_TornadoGunPos(0.0f, 0.0f, 0.0f);
+static const CVector s_RCBaronGunPos(0.0f, 0.45f, 0.0f);
+
+CVector CVehicle::GetPlaneGunsPosition(int num)
+{
+    CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVector pos = mi->GetPosnOnVehicle(VEHICLE_MISC_A_POSN);
+    if (pos.x == 0.0f && pos.y == 0.0f && pos.z == 0.0f)
+    {
+        switch (GetModelIndex())
+        {
+        case 425:
+            pos = s_HunterGunPos;
+            break;
+        case 487:
+            pos = s_MaverickGunPos;
+            break;
+        case 497:
+            pos = s_PoliceMaverickGunPos;
+            break;
+        case 548:
+            pos = s_CargoBobGunPos;
+            break;
+        case 447:
+            pos = s_SeaSparrowGunPos;
+            break;
+        case 476:
+            pos = s_MustangGunPos1;
+            break;
+        case 520:
+            pos = s_HarrierGunPos;
+            break;
+        case 576:
+            pos = s_TornadoGunPos;
+            break;
+        case 464:
+            pos = s_RCBaronGunPos;
+            break;
+        default:
+            pos = CVector(0.0f, 0.0f, 0.0f);
+            break;
+        }
+    }
+
+    if (GetModelIndex() == 476)
+        pos += s_MustangGunOffset * (float)(num - 1);
+    return pos;
+}
+
+static const CVector s_HunterOrdnancePos(2.17f, 1.0f, -0.8f);
+static const CVector s_SeaSparrowOrdnancePos(0.0f, 0.0f, 0.0f);
+static const CVector s_MustangOrdnancePos(2.19f, 1.5f, -0.58f);
+static const CVector s_HarrierOrdnancePos1(3.7f, 0.98f, -1.02f);
+static const CVector s_HarrierOrdnancePos2(3.92f, 0.98f, -1.02f);
+static const CVector s_TornadoOrdnancePos(0.0f, 0.0f, 0.0f);
+static const CVector s_RCBaronOrdnancePos(0.0f, 0.0f, 0.0f);
+
+CVector CVehicle::GetPlaneOrdnancePosition(eOrdnanceType iType)
+{
+    CVehicleModelInfo *mi = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVector pos = mi->GetPosnOnVehicle(VEHICLE_MISC_A_POSN);
+    if (pos.x == 0.0f && pos.y == 0.0f && pos.z == 0.0f)
+    {
+        switch (GetModelIndex())
+        {
+        case 425:
+            pos = s_HunterOrdnancePos;
+            break;
+        case 447:
+            pos = s_SeaSparrowOrdnancePos;
+            break;
+        case 476:
+            pos = s_MustangOrdnancePos;
+            break;
+        case 520:
+            if (iType == ORDNANCE_TYPE_PRIMARY)
+                pos = s_HarrierOrdnancePos1;
+            else if (iType == ORDNANCE_TYPE_SECONDARY)
+                pos = s_HarrierOrdnancePos2;
+            break;
+        case 576:
+            pos = s_TornadoOrdnancePos;
+            break;
+        case 464:
+            pos = s_RCBaronOrdnancePos;
+            break;
+        default:
+            pos = CVector(0.0f, 0.0f, 0.0f);
+            break;
+        }
+    }
+    return pos;
+}
+
+void CVehicle::SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance)
+{
+    switch (GetModelIndex())
+    {
+    case 425:
+        m_SelectedWeapon = bFireGun ? SELECTEDWEAPON_GUNS : m_SelectedWeapon;
+        m_SelectedWeapon = iFireOrdnance == ORDNANCE_TYPE_PRIMARY ? SELECTEDWEAPON_MISSILES : m_SelectedWeapon;
+        break;
+    case 476:
+        m_SelectedWeapon = bFireGun ? SELECTEDWEAPON_GUNS : m_SelectedWeapon;
+        m_SelectedWeapon = iFireOrdnance == ORDNANCE_TYPE_PRIMARY ? SELECTEDWEAPON_BOMBS : m_SelectedWeapon;
+        break;
+    case 520:
+        m_SelectedWeapon = bFireGun ? SELECTEDWEAPON_GUNS : m_SelectedWeapon;
+        switch (iFireOrdnance)
+        {
+        case ORDNANCE_TYPE_PRIMARY:
+            m_SelectedWeapon = SELECTEDWEAPON_MISSILES;
+            break;
+        case ORDNANCE_TYPE_SECONDARY:
+            m_SelectedWeapon = SELECTEDWEAPON_HSMISSILES;
+            break;
+        }
+        break;
+    case 576:
+        m_SelectedWeapon = bFireGun ? SELECTEDWEAPON_GUNS : m_SelectedWeapon;
+        m_SelectedWeapon = iFireOrdnance == ORDNANCE_TYPE_PRIMARY ? SELECTEDWEAPON_MISSILES : m_SelectedWeapon;
+        break;
+    case 447:
+        m_SelectedWeapon = bFireGun ? SELECTEDWEAPON_GUNS : m_SelectedWeapon;
+        break;
+    case 464:
+        m_SelectedWeapon = bFireGun ? SELECTEDWEAPON_GUNS : m_SelectedWeapon;
+        break;
+    }
+}
+
+void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
+{
+    CVector lightPos =
+        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+    if (!isRight)
+        lightPos.x = -lightPos.x;
+
+    CVector groundPos = GetPosition();
+    float frontX = matVehicle.GetForward().x;
+    float frontY = matVehicle.GetForward().y;
+    float lengthR = frontX * frontX + frontY * frontY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    frontX *= lengthR;
+    frontY *= lengthR;
+
+    float rightX = matVehicle.GetRight().x;
+    float rightY = matVehicle.GetRight().y;
+    lengthR = rightX * rightX + rightY * rightY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    rightX *= lengthR;
+    rightY *= lengthR;
+
+    float lightWidth, lightDepth, lightShift;
+    RwTexture *pTexture = gpShadowHeadLightsTex2;
+    lightWidth = CMaths::Abs(lightPos.x) * 4.0f;
+    if (GetVehicleType() == VEHICLE_TYPE_BIKE || GetModelIndex() == 471)
+        lightWidth = 1.25f;
+    lightDepth = lightWidth * 2.0f;
+    lightShift = lightDepth + 1.0f;
+
+    groundPos.x += frontX * (lightPos.y + lightShift);
+    groundPos.y += frontY * (lightPos.y + lightShift);
+    groundPos.z += 2.0f;
+    groundPos.x += lightPos.x * rightX;
+    groundPos.y += lightPos.x * rightY;
+
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+                                  frontY * lightDepth, frontY * lightWidth, -lightWidth * frontX, 45, 45, 45, 7.0f);
+}
+
+void CVehicle::SetDriver(CPed *pPed)
+{
+    if (pDriver)
+        pDriver->CleanUpOldReference((CEntity **)&pDriver);
+    pDriver = pPed;
+    pDriver->RegisterReference((CEntity **)&pDriver);
+
+    if (m_nVehicleFlags.bFreebies && pPed == FindPlayerPed(-1))
+    {
+        m_nVehicleFlags.bFreebies = false;
+        switch (GetModelIndex())
+        {
+        case 596:
+        case 597:
+        case 598:
+        case 599:
+            CStreaming::RequestModel(349, STRFLAG_DONTDELETE);
+            m_nVehicleFlags.bFreebies = true;
+            break;
+        case 420:  // taxi
+        case 438:  // cabbie
+            CWorld::Players[CWorld::PlayerInFocus].Score += 12;
+            break;
+        case 416:  // ambulance
+            CWorld::Players[0].AddHealth(20);
+            break;
+        case 427:  // enforcer
+            pPed->m_nArmour = MAX((float)CWorld::Players[0].MaxArmour, pPed->m_nArmour);
+            break;
+        case 457:  // caddy
+            if (!pPed->IsPlayer() || ((CPlayerPed *)pPed)->DoesPlayerWantNewWeapon(WEAPONTYPE_GOLFCLUB, true))
+                CStreaming::RequestModel(333, STRFLAG_DONTDELETE);
+            break;
+        case 588:  // hotdog
+            CStats::IncrementStat(CALORIES, 40.0f);
+            break;
+        }
+    }
+
+    if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        ApplyMoveForce(-0.02f * pPed->m_fMass * GetMatrix().GetUp());
+    else
+        ApplyTurnForce(0.0f, 0.0f, -0.02f * pPed->m_fMass,
+                       pPed->GetMatrix().GetTranslate().x - GetMatrix().GetTranslate().x,
+                       pPed->GetMatrix().GetTranslate().y - GetMatrix().GetTranslate().y, 0.0f);
+}
+
+bool32 CVehicle::AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
+                                      bool8 bWheelInWater)
+{
+    // what the caller does next: burning rubber smoke where this added no particles (or gravel's)
+    enum
+    {
+        ADD_BURNING_RUBBER = 1,
+        NO_BURNING_RUBBER = 0
+    };
+
+    if (bProduceWheelDrops || g_surfaceInfos.IsSand(WheelColPoint.GetSurfaceTypeB()))
+    {
+        if (bWheelInWater)
+            g_fx.AddWheelSpray(this, WheelColPoint.GetPosition(), bWheelsSpinning, true, m_lightingFromCollision);
+        else if (g_surfaceInfos.CreatesWheelGrass(WheelColPoint.GetSurfaceTypeB()))
+            g_fx.AddWheelGrass(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
+        else if (g_surfaceInfos.CreatesWheelGravel(WheelColPoint.GetSurfaceTypeB()))
+        {
+            g_fx.AddWheelGravel(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
+            return ADD_BURNING_RUBBER;
+        }
+        else if (g_surfaceInfos.CreatesWheelMud(WheelColPoint.GetSurfaceTypeB()))
+            g_fx.AddWheelMud(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
+        else if (g_surfaceInfos.CreatesWheelDust(WheelColPoint.GetSurfaceTypeB()))
+        {
+            if (!(CWeather::WetRoads > 0.0f) || !(CGeneral::GetRandomNumberInRange(CWeather::WetRoads, 1.01f) > 0.5f))
+                g_fx.AddWheelDust(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
+        }
+        else if (g_surfaceInfos.CreatesWheelSand(WheelColPoint.GetSurfaceTypeB()))
+        {
+            if (!(CWeather::WetRoads > 0.0f) || !(CGeneral::GetRandomNumberInRange(CWeather::WetRoads, 1.01f) > 0.5f))
+                g_fx.AddWheelSand(this, WheelColPoint.GetPosition(), bWheelsSpinning, m_lightingFromCollision);
+        }
+        else if (g_surfaceInfos.CreatesWheelSpray(WheelColPoint.GetSurfaceTypeB()) && CWeather::WetRoads > 0.4f &&
+                 !CCullZones::CamNoRain())
+            g_fx.AddWheelSpray(this, WheelColPoint.GetPosition(), bWheelsSpinning, false, m_lightingFromCollision);
+        else
+            return ADD_BURNING_RUBBER;
+    }
+    return NO_BURNING_RUBBER;
+}
+
+void CVehicle::AddWaterSplashParticles()
+{
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    if (vec.MagnitudeSqr() > 100.0)
+        return;
+
+    CVehicleModelInfo *pModelInfo;
+    CColModel *pColModel = &GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    int32 numTr = pColData->m_nNoOfTriangles;
+    for (int32 i = 0; i < numTr; i++)
+    {
+        CVector v1, v2, v3;
+        pColData->GetTrianglePoint(v1, pColData->m_pTriangleArray[i].m_nIndex1);
+        CVector p1 = GetMatrix() * v1;
+        pColData->GetTrianglePoint(v2, pColData->m_pTriangleArray[i].m_nIndex2);
+        CVector p2 = GetMatrix() * v2;
+        pColData->GetTrianglePoint(v3, pColData->m_pTriangleArray[i].m_nIndex3);
+        CVector p3 = GetMatrix() * v3;
+
+        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.35f, 0.02f, 0.0f, 0.03f);
+
+        CVector p12 = p2 - p1;
+        CVector p23 = p3 - p2;
+        // FAKEMATCH (#FM3): Android counts j from 0 to Rain * 2 inclusive; the original works out 1 - ftol(Rain * -2) as
+        // the count, which only this form gives
+        int32 splashCount = CWeather::Rain * -2.0f;
+        for (int32 j = 0; j < 1 - splashCount; j++)
+        {
+            float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+            float beta = CGeneral::GetRandomNumberInRange(0.0f, alpha);
+            CVector pos = p1 + alpha * p12 + beta * p23;
+            RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
+            g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        }
+    }
 }

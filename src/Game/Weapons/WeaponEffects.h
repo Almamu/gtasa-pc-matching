@@ -6,6 +6,14 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+// from the DWARF (Weapons/WeaponEffects.h:23): CWeaponEffects::m_type, the crosshair's kind (on foot, or a
+// flying vehicle's lock-on)
+enum
+{
+    TARGET_STANDARD,
+    TARGET_FLIGHT,
+};
+
 class CWeaponEffects
 {
 public:
