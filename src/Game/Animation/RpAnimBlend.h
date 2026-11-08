@@ -23,6 +23,7 @@ void RpAnimBlendAllocateData(RpClump *pClump);
 void RpAnimBlendClumpInit(RpClump *pClump);
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
 class CAnimBlendAssociation;
+CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, const char *pName);
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump);
 CAnimBlendAssociation *RpAnimBlendClumpExtractAssociations(RpClump *pClump);
 void RpAnimBlendClumpGiveAssociations(RpClump *pClump, CAnimBlendAssociation *pAnims);
