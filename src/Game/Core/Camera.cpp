@@ -575,6 +575,11 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
     }
 }
 
+#ifdef NONMATCHING
+// 12 bytes off: the original stores tiltAngle after pushing edi where ours stores it before, and in Source += and
+// Front += the entity's position it loads Source's (Front's) component first, where ours loads the position's. Binding
+// the position to a const reference first fixes the first sum, but declaring Android's unused debugSource, debugFront
+// and debugUp undoes it again, so it isn't the reason
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -630,7 +635,13 @@ void CCam::Process_AttachedCam()
 
     CWorld::pIgnoreEntity = NULL;
 }
+#endif
 
+#ifdef NONMATCHING
+// 2 bytes off: in LookAtCoors the original loads the second car's x before the first's (fld [edx]; fadd [eax]) and
+// ours the other way round; y and z, and the distance below, come out the same. Swapping the operands, scaling first
+// (0.5f * (...)), an operator*= after, other types for pCar0 and pCar1 and declaring LookAtCoors at the top changed
+// nothing or made it worse
 void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 {
     CVector TopDownVec;
@@ -702,6 +713,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 
     m_cvecTargetCoorsForFudgeInter = Source;
 }
+#endif
 
 bool bIsLampPost(int32 idx)
 {
@@ -867,6 +879,11 @@ extern int32 gDWCineyCamEndTime;
 extern int32 gDWCamMaxDurationMs[9];
 extern bool gbExitCam[9];
 
+#ifdef NONMATCHING
+// The frame (0xd4) only comes out the original's size with GetCoreDataForDWCineyCamMode's unused results in a block of
+// their own: the original keeps the first line-of-sight test's pHitEntity in pVehicle's slot and a temporary of src's
+// sum in targetAngMotion's. The slots still come out in another order, and the original keeps this in ebp and pEntity
+// in edi from the height test on, where ours keeps this in edi and reloads pEntity
 // PC works t out from the camera's start and end times, and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
 {
@@ -876,12 +893,15 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         return false;
 
     CEntity *pEntity;
-    CVehicle *pVehicle;
-    CVector dst, src, targetUp, targetRight, targetForward, targetMotion, targetAngMotion;
-    float targetVel, targetAngVel;
-    CColSphere sph;
-    GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
-                                 &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    CVector dst, src, targetUp, targetForward;
+    {
+        CVehicle *pVehicle;
+        CVector targetRight, targetMotion, targetAngMotion;
+        float targetVel, targetAngVel;
+        CColSphere sph;
+        GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
+                                     &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    }
     int32 curTime = CTimer::GetTimeInMilliseconds();
     int32 camId = MODE_DW_PLANECAM3 - MODE_DW_HELI_CHASE;
 
@@ -964,3 +984,4 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
     return true;
 }
+#endif
