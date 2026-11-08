@@ -456,4 +456,8 @@ public:
     }
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
     Bool8 CanDoorsBeDamaged() const;
+    void InitWinch(Int32 ArgWinchType);
+    void ReleasePickedUpEntityWithWinch();
+    CPhysical *QueryPickedUpEntityWithWinch();
+    CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
 };
