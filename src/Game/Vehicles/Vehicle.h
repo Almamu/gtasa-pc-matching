@@ -96,6 +96,14 @@ enum eFlightModel
     FLIGHTMODEL_AUTOGYRO,
 };
 
+// SetComponentRotation's axis (anonymous in the DWARF, Vehicle.h:199)
+enum
+{
+    ROT_AXIS_X,
+    ROT_AXIS_Y,
+    ROT_AXIS_Z,
+};
+
 class CVehicle : public CPhysical
 {
 public:
