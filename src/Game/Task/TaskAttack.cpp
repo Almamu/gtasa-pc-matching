@@ -1582,6 +1582,187 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     return false;
 }
 
+#ifdef NONMATCHING
+// Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
+// of fMoveLength). The block layout matches; the original keeps fMoveLength on the FP stack from its sum to the
+// 1.0f / fMoveLength (fcom, no store), where cl spills it to [esp+20h] and reloads it, which shifts the rest.
+void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
+{
+    float fMoveLength, fRealMoveLength;
+    CAnimBlendAssociation *pAnimStance =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE);
+    CAnimBlendAssociation *pAnimFwd = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD);
+    CAnimBlendAssociation *pAnimLeft =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT);
+    CAnimBlendAssociation *pAnimBack =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK);
+    CAnimBlendAssociation *pAnimRight =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT);
+
+    if (pPed->m_nPedFlags.bIsDucking)
+    {
+        CTaskSimpleDuck *pDuck = pPed->GetPedIntelligence()->GetTaskDuck(true);
+        if (pDuck && (m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST ||
+                      m_nLastCommand == GCOMMAND_RELOAD))
+            pDuck->ForceStopMove();
+        m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+        m_bMoveControl = false;
+        return;
+    }
+    if (m_bMoveControl && (m_nLastCommand != GCOMMAND_FIRE || m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_MOVEFIRE)))
+    {
+        fMoveLength = CMaths::Abs(m_vecMoveCommand.x) + CMaths::Abs(m_vecMoveCommand.y);
+        fRealMoveLength = m_vecMoveCommand.Magnitude();
+    }
+    else
+    {
+        fMoveLength = 0.0f;
+        fRealMoveLength = 0.0f;
+    }
+
+    float fBlendAmountForMovement = 1.0f;
+    if (fMoveLength < 0.1f)
+    {
+        if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
+        {
+            pPed->SetMoveState(PEDMOVE_STILL);
+            if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG9) ||
+                pPed->GetPedType() == PEDTYPE_COP)
+                pAnimStance = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
+                                                           ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
+            else
+                pAnimStance = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup,
+                                                           ANIM_STD_IDLE, 8.0f);
+        }
+        else
+            pAnimStance =
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_STANCE, 8.0f);
+
+        if (pAnimFwd)
+            pAnimFwd->ClearFlag(ABA_FLAG_ISPLAYING);
+        if (pAnimLeft)
+            pAnimLeft->ClearFlag(ABA_FLAG_ISPLAYING);
+        if (pAnimBack)
+            pAnimBack->ClearFlag(ABA_FLAG_ISPLAYING);
+        if (pAnimRight)
+            pAnimRight->ClearFlag(ABA_FLAG_ISPLAYING);
+
+        if (pAnimStance && pAnimStance->GetBlendAmount() > 0.95f)
+        {
+            if (pAnimFwd)
+                pAnimFwd->SetCurrentTime(0.0f);
+            if (pAnimLeft)
+                pAnimLeft->SetCurrentTime(0.0f);
+            if (pAnimBack)
+                pAnimBack->SetCurrentTime(0.0f);
+            if (pAnimRight)
+                pAnimRight->SetCurrentTime(0.0f);
+        }
+        m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+        m_bMoveControl = false;
+        return;
+    }
+    else if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
+    {
+        // pAnimFwd holds whichever move anim is blended in (its location list and the line table's columns)
+        if (m_vecMoveCommand.x > 0.75f)
+            pAnimFwd =
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT, 8.0f);
+        else if (m_vecMoveCommand.x < -0.75f)
+            pAnimFwd =
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_LEFT, 8.0f);
+        else if (m_vecMoveCommand.y > 0.0f)
+            pAnimFwd =
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_BACK, 8.0f);
+        else
+            pAnimFwd =
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD, 8.0f);
+        pAnimFwd->SetFlag(ABA_FLAG_ISPLAYING);
+        pPed->SetMoveState(PEDMOVE_NONE);
+        return;
+    }
+    if (pAnimStance)
+    {
+        if (pAnimStance->GetBlendDelta() >= 0.0f)
+        {
+            pAnimStance->SetBlendDelta(0.0f);
+            pAnimStance->SetBlendAmount(
+                CMaths::Max(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
+        }
+        fBlendAmountForMovement =
+            1.0f - MAX(0.0f, MIN(1.0f, pAnimStance->GetBlendAmount() +
+                                           CTimer::GetTimeStep() * pAnimStance->GetBlendDelta() * (1.0f / 50.0f)));
+    }
+
+    float fBlendScale = 1.0f / fMoveLength;
+    float fBlendX = fBlendScale * m_vecMoveCommand.x * fBlendAmountForMovement;
+    float fBlendY = fBlendScale * m_vecMoveCommand.y * fBlendAmountForMovement;
+
+    if (fBlendX > 0.0f)
+    {
+        if (pAnimLeft)
+        {
+            pAnimLeft->SetBlendAmount(0.0f);
+            pAnimLeft->SetBlendDelta(0.0f);
+        }
+        if (pAnimRight == NULL)
+            pAnimRight = CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_RIGHT);
+        pAnimRight->SetBlendAmount(fBlendX);
+        pAnimRight->SetBlendDelta(0.0f);
+        pAnimRight->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
+        pAnimRight->SetFlag(ABA_FLAG_ISPLAYING);
+    }
+    else if (fBlendX < 0.0f)
+    {
+        if (pAnimRight)
+        {
+            pAnimRight->SetBlendAmount(0.0f);
+            pAnimRight->SetBlendDelta(0.0f);
+        }
+        if (pAnimLeft == NULL)
+            pAnimLeft = CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_LEFT);
+        pAnimLeft->SetBlendAmount(-fBlendX);
+        pAnimLeft->SetBlendDelta(0.0f);
+        pAnimLeft->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
+        pAnimLeft->SetFlag(ABA_FLAG_ISPLAYING);
+    }
+
+    if (fBlendY < 0.0f)
+    {
+        if (pAnimBack)
+        {
+            pAnimBack->SetBlendAmount(0.0f);
+            pAnimBack->SetBlendDelta(0.0f);
+        }
+        if (pAnimFwd == NULL)
+            pAnimFwd = CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD);
+        pAnimFwd->SetBlendAmount(-fBlendY);
+        pAnimFwd->SetBlendDelta(0.0f);
+        pAnimFwd->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
+        pAnimFwd->SetFlag(ABA_FLAG_ISPLAYING);
+    }
+    else if (fBlendY > 0.0f)
+    {
+        if (pAnimFwd)
+        {
+            pAnimFwd->SetBlendAmount(0.0f);
+            pAnimFwd->SetBlendDelta(0.0f);
+        }
+        if (pAnimBack == NULL)
+            pAnimBack = CAnimManager::AddAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_BACK);
+        pAnimBack->SetBlendAmount(fBlendY);
+        pAnimBack->SetBlendDelta(0.0f);
+        pAnimBack->SetSpeed(m_pWeaponInfo->GetMoveSpeed() * fRealMoveLength);
+        pAnimBack->SetFlag(ABA_FLAG_ISPLAYING);
+    }
+
+    if (m_nLastCommand == GCOMMAND_AIM && m_pAnim && m_pAnim->GetBlendAmount() > 0.0f &&
+        m_pAnim->GetBlendDelta() >= 0.0f && !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_MOVEAIM))
+        m_pAnim->SetBlendDelta(-4.0f);
+    m_bMoveControl = false;
+}
+#endif
+
 void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
 {
     if (m_pAnim && !m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() < m_pAnim->GetTotalTime())

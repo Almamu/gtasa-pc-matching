@@ -316,6 +316,7 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
 ?m_aHitOffset@CTaskSimpleFight@@2PAVCVector@@A,_ZN16CTaskSimpleFight12m_aHitOffsetE
+?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_sStrikeColData@CTaskSimpleFight@@2VCCollisionData@@A,unk_c17854
 ?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A,unk_c17824
 ?m_sStrikeSpheres@CTaskSimpleFight@@2PAVCColSphere@@A,unk_c17884
