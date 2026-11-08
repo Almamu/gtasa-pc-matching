@@ -317,10 +317,10 @@ public:
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
     uint8 _pad72f;  // 0x72f: not declared yet
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x4];  // 0x734: not declared yet
+    float FireDamageMultiplier;  // 0x734
     CEntity *m_pEntLookEntity;  // 0x738
     float m_fLookHeading;  // 0x73c
-    uint8 _pad740[0x4];  // 0x740: not declared yet
+    Int32 WeaponModelInHand;  // 0x740
     uint32 m_nUnconsciousTimer;  // 0x744
     uint32 m_nLookTimer;  // 0x748
     uint32 m_nAttackTimer;  // 0x74c
@@ -441,6 +441,7 @@ public:
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
+    void AddWeaponModel(int32 weaponId);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void CreateDeadPedWeaponPickups();
     void DeadPedMakesTyresBloody();
