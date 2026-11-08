@@ -14,6 +14,33 @@
 #include "../Audio/AudioEngine.h"
 #include "../Core/ModelIndices.h"
 #include "../ModelInfo/AtomicModelInfo.h"
+#include "../Collision/ColTriangle.h"
+#include "Planes.h"
+#include "train.h"
+#include "../Control/darkel.h"
+#include "../Control/gamelogic.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
+#include "../Collision/Collision.h"
+#include "../Core/Clock.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
+#include "../Peds/PopCycle.h"
+#include "../Peds/PedType.h"
+#include "../Core/General.h"
+#include "../Ragdoll/IKChain.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/Streaming.h"
+#include "../Core/Stats.h"
+#include "../Clothes/clothes.h"
+#include "../Peds/population.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Core/SurfaceTable.h"
+#include "../Core/Timer.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Core/Pad.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -737,5 +764,655 @@ void CVehicle::RemoveVehicleUpgrade(int32 modelId)
     {
         if (m_upgrades[i] == modelId)
             m_upgrades[i] = -1;
+    }
+}
+
+void *CVehicle::operator new(size_t nSize, int32 index)
+{
+    return CPools::GetVehiclePool().New(index);
+}
+
+void CVehicle::SetCollisionLighting(uint8 light)
+{
+    for (int32 i = 0; i < 4; i++)
+        m_storedCollisionLighting[i] = light;
+}
+
+void CVehicle::UpdateLightingFromStoredPolys()
+{
+    m_storedCollisionLighting[0] = StoredCollPolys[0].lighting;
+    m_storedCollisionLighting[1] = StoredCollPolys[0].lighting;
+    m_storedCollisionLighting[2] = StoredCollPolys[1].lighting;
+    m_storedCollisionLighting[3] = StoredCollPolys[1].lighting;
+}
+
+void CVehicle::CalculateLightingFromCollision()
+{
+    float lighting = 0.0f;
+    float wheelLighting;
+    for (int32 i = 0; i < 4; i++)
+    {
+        wheelLighting = CColTriangle::CalculateLighting(m_storedCollisionLighting[i], 0.5f);
+        lighting += wheelLighting;
+    }
+    m_lightingFromCollision = lighting * 0.25f;
+}
+
+bool CVehicle::IsPassenger(const CPed *pPed) const
+{
+    int i;
+
+    if (pPed == NULL)
+        return false;
+
+    for (i = 0; i < 8; i++)
+    {
+        if (pPassengers[i] == pPed)
+            return true;
+    }
+    return false;
+}
+
+bool CVehicle::IsPassenger(int iModelIndex) const
+{
+    int i;
+
+    for (i = 0; i < 8; i++)
+    {
+        if (pPassengers[i] && pPassengers[i]->GetModelIndex() == iModelIndex)
+            return true;
+    }
+    return false;
+}
+
+bool CVehicle::IsDriver(int iModelIndex) const
+{
+    if (pDriver && pDriver->GetModelIndex() == iModelIndex)
+        return true;
+    return false;
+}
+
+Bool8 CVehicle::CanPedOpenLocks(const CPed *pEnteringPed) const
+{
+    // LOCKED_INITIALLY before LOCKED_PLAYER_INSIDE on PC, where Android has them the other way round
+    if (m_eDoorLockState == CARLOCK_LOCKED || m_eDoorLockState == CARLOCK_LOCKED_INITIALLY ||
+        m_eDoorLockState == CARLOCK_LOCKED_PLAYER_INSIDE || m_eDoorLockState == CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED)
+        return false;
+    if (pEnteringPed->IsPlayer() && m_eDoorLockState == CARLOCK_LOCKOUT_PLAYER_ONLY)
+        return false;
+    return true;
+}
+
+void CVehicle::SetGettingInFlags(uint8 nGettingIn)
+{
+    m_nGettingInFlags |= nGettingIn;
+}
+
+void CVehicle::SetGettingOutFlags(uint8 nGettingOut)
+{
+    m_nGettingOutFlags |= nGettingOut;
+}
+
+void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
+{
+    Int32 Passenger;
+
+    if (pVehicle->pDriver)
+    {
+        if (!CGameLogic::IsCoopGameGoingOn())
+            CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
+        pVehicle->pDriver->FlagToDestroyWhenNextProcessed();
+    }
+
+    for (Passenger = 0; Passenger < pVehicle->m_nMaxPassengers; Passenger++)
+    {
+        if (pVehicle->pPassengers[Passenger])
+        {
+            if (!CGameLogic::IsCoopGameGoingOn())
+                CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
+            pVehicle->pPassengers[Passenger]->FlagToDestroyWhenNextProcessed();
+        }
+    }
+
+    CWorld::Remove(pVehicle);
+    delete pVehicle;
+}
+
+bool IsVehiclePointerValid_NotInWorld(CVehicle *pVehicle);
+
+bool IsVehiclePointerValid(CVehicle *pVehicle)
+{
+    if (!IsVehiclePointerValid_NotInWorld(pVehicle))
+        return false;
+    return pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_FAKE_PLANE || pVehicle->m_listEntryInfo.GetHeadPtr() != NULL;
+}
+
+bool IsVehiclePointerValid_NotInWorld(CVehicle *pVehicle)
+{
+    return CPools::GetVehiclePool().IsValidPtr(pVehicle);
+}
+
+bool CVehicle::CanPedLeanOut(CPed *pPed) const
+{
+    // the group as an animation group id here, as elsewhere on PC (`pHandling->AnimGroup + ANIM_VEH_STD`), and tests
+    // where Android has a switch
+    const int AnimGroup = pHandling->AnimGroup + ANIM_VEH_STD;
+    if (AnimGroup == ANIM_VEH_STD + 13)
+        return pPed == pPassengers[0] || pPed == pDriver;
+    if (AnimGroup == ANIM_VEH_STD + 14 || AnimGroup == ANIM_VEH_STD + 15 || AnimGroup == ANIM_VEH_STD + 16 ||
+        AnimGroup == ANIM_VEH_STD + 17 || AnimGroup == ANIM_VEH_STD + 18)
+        return false;
+    if (GetVehicleType() == VEHICLE_TYPE_HELI || GetVehicleType() == VEHICLE_TYPE_PLANE ||
+        GetVehicleType() == VEHICLE_TYPE_TRAIN || GetVehicleType() == VEHICLE_TYPE_BOAT)
+        return false;
+    return true;
+}
+
+static const float s_HunterAutoAimAngle = 25.0f;
+static const float s_SeaSparrowAutoAimAngle = 10.0f;
+static const float s_MustangAutoAimAngle = 15.0f;
+static const float s_HarrierAutoAimAngle = 15.0f;
+static const float s_TornadoAutoAimAngle = 15.0f;
+static const float s_MaverickAutoAimAngle = 15.0f;
+static const float s_PoliceMaverickAutoAimAngle = 15.0f;
+static const float s_CargoBobAutoAimAngle = 15.0f;
+static const float s_RcTigerAutoAimAngle = 20.0f;
+static const float s_RcBaronAutoAimAngle = 30.0f;
+
+float CVehicle::GetPlaneGunsAutoAimAngle()
+{
+    switch (GetModelIndex())
+    {
+    // the cases in the order of the angles' definitions, Hunter first (Android has it second to last)
+    case 425:
+        return s_HunterAutoAimAngle;
+    case 447:
+        return s_SeaSparrowAutoAimAngle;
+    case 476:
+        return s_MustangAutoAimAngle;
+    case 520:
+        return s_HarrierAutoAimAngle;
+    case 576:
+        return s_TornadoAutoAimAngle;
+    case 487:
+        return s_MaverickAutoAimAngle;
+    case 497:
+        return s_PoliceMaverickAutoAimAngle;
+    case 548:
+        return s_CargoBobAutoAimAngle;
+    case 564:
+        return s_RcTigerAutoAimAngle;
+    case 464:
+        return s_RcBaronAutoAimAngle;
+    default:
+        return 0.0f;
+    }
+}
+
+int CVehicle::GetPlaneNumGuns()
+{
+    switch (GetModelIndex())
+    {
+    case 425:
+    case 447:
+    case 464:
+    case 487:
+    case 497:
+    case 548:
+        return 1;
+    case 476:
+        return 6;
+    case 520:
+    case 576:
+        return 2;
+    default:
+        return 0;
+    }
+}
+
+void CVehicle::SetFiringRateMultiplier(float val)
+{
+    if (val < 0.0f)
+        val = 0.0f;
+    else if (val > 15.9375f)
+        val = 15.9375f;
+
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+        ((CPlane *)this)->m_FiringRateMultiplier = (uint8)(val * 16.0f);
+    else if (GetVehicleType() == VEHICLE_TYPE_HELI)
+        ((CHeli *)this)->m_FiringRateMultiplier = (uint8)(val * 16.0f);
+}
+
+float CVehicle::GetFiringRateMultiplier()
+{
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+        return ((CPlane *)this)->m_FiringRateMultiplier / 16.0f;
+    else if (GetVehicleType() == VEHICLE_TYPE_HELI)
+        return ((CHeli *)this)->m_FiringRateMultiplier / 16.0f;
+    return 1.0f;
+}
+
+bool CVehicle::CanBeDriven() const
+{
+    if (GetVehicleType() == VEHICLE_TYPE_TRAILER)
+        return false;
+    if (GetVehicleType() == VEHICLE_TYPE_TRAIN && ((CTrain *)this)->TrainType != TTYPE_MAIN)
+        return false;
+    if (m_nVehicleFlags.bIsRCVehicle)
+        return false;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    const CVector vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+    return vecLocalSeatPosition.MagnitudeSqr() > 0.0f;
+}
+
+// PC's keeps the tyre's piece type and returns its offset from the front left wheel's, where Android returns the
+// offset in each branch
+UInt32 CVehicle::FindTyreNearestPoint(float PointX, float PointY)
+{
+    UInt32 ReturnVal = COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
+    CVector Diff;
+    float DotFront, DotRight;
+    Diff.x = PointX - GetPosition().x;
+    Diff.y = PointY - GetPosition().y;
+    Diff.z = 0.0f;
+
+    DotFront = DotProduct(Diff, GetMatrix().GetForward());
+    DotRight = DotProduct(Diff, GetMatrix().GetRight());
+
+    if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        if (DotFront > 0.0f)
+            ReturnVal = COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
+        else
+            ReturnVal = COLPOINT_PIECETYPE_REARLEFTWHEEL;
+    }
+    else if (DotFront > 0.0f)
+    {
+        if (DotRight > 0.0f)
+            ReturnVal = COLPOINT_PIECETYPE_FRONTRIGHTWHEEL;
+        else
+            ReturnVal = COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
+    }
+    else
+    {
+        if (DotRight > 0.0f)
+            ReturnVal = COLPOINT_PIECETYPE_REARRIGHTWHEEL;
+        else
+            ReturnVal = COLPOINT_PIECETYPE_REARLEFTWHEEL;
+    }
+    return ReturnVal - COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
+}
+
+Bool8 CVehicle::CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed, Bool8 *pBeingShotAt)
+{
+    if (!m_nVehicleFlags.bCanBeDamaged)
+        return false;
+
+    if (GetStatus() != STATUS_PLAYER && m_nPhysicalFlags.bOnlyDamagedByPlayer && pInflictor != FindPlayerPed(-1) &&
+        pInflictor != FindPlayerVehicle(-1, false))
+        return false;
+
+    if (FindPlayerPed(-1) && pInflictor == FindPlayerPed(-1) && FindPlayerPed(-1)->m_pAttachToEntity == this)
+        return false;
+
+    *pBeingShotAt = false;
+    if (!CanPhysicalBeDamaged(WeaponUsed, pBeingShotAt))
+        return false;
+
+    if (*pBeingShotAt && GetStatus() == STATUS_PLAYER && m_nHealth < 250.0f)
+        return false;
+
+    return true;
+}
+
+bool CVehicle::IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius)
+{
+    CVector Delta;
+    float RelCoor;
+
+    Delta.x = CenterX - GetPosition().x;
+    Delta.y = CenterY - GetPosition().y;
+    Delta.z = CenterZ - GetPosition().z;
+
+    CColModel &colModel = GetColModel();
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetRight());
+    if (RelCoor < colModel.GetBoundBoxMin().x - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.x + Radius)
+        return false;
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetForward());
+    if (RelCoor < colModel.GetBoundBoxMin().y - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.y + Radius)
+        return false;
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetUp());
+    if (RelCoor < colModel.GetBoundBoxMin().z - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.z + Radius)
+        return false;
+
+    return true;
+}
+
+bool CVehicle::GetSpecialColModel()
+{
+    int32 i;
+
+    if (m_nSpecialColModel > -1 && m_aSpecialColVehicle[m_nSpecialColModel] == this)
+        return true;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aSpecialColVehicle[i] == NULL)
+        {
+            m_nSpecialColModel = i;
+            m_nPhysicalFlags.bUsingSpecialColModel = true;
+            m_aSpecialColVehicle[i] = this;
+            RegisterReference((CEntity **)&m_aSpecialColVehicle[i]);
+            CCollision::RemoveTrianglePlanes(&m_aSpecialColModel[i]);
+            if (m_aSpecialColModel[i].GetCollisionData() == NULL)
+                m_aSpecialColModel[i].AllocateData();
+            m_aSpecialColModel[i] = CModelInfo::GetColModel(m_nModelIndex);
+            m_aSpecialHydraulicData[i].fJackedUpper = 100.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[0] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[1] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[2] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[3] = 0.0f;
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC's turns the lights on for the gang drivers' test, then returns the flag: Android returns true or false in each
+// branch, with a switch over the gang types
+bool8 CVehicle::GetVehicleLightsStatus()
+{
+    bool8 lightsOn = false;
+    if (CClock::GetGameClockHours() > 20 ||
+        (CClock::GetGameClockHours() > 19 && CClock::GetGameClockMinutes() > (RandomSeed & 63)) ||
+        CClock::GetGameClockHours() < 6 ||
+        (CClock::GetGameClockHours() < 7 && CClock::GetGameClockMinutes() < (RandomSeed & 63)) || CWeather::Foggyness > RandomSeed / 50000.0f ||
+        CWeather::WetRoads > RandomSeed / 50000.0f)
+        lightsOn = true;
+    if (m_lightingFromCollision < 0.05f && CCullZones::CamNoRain())
+        lightsOn = true;
+    if (lightsOn && pDriver && CPedType::IsGangType(pDriver->GetPedType()) && (pDriver->RandomSeed & 1) &&
+        CPopCycle::m_bCurrentZoneIsGangArea)
+        return false;
+    return lightsOn;
+}
+
+void CVehicle::ReactToVehicleDamage(CPed *pInflictor)
+{
+    int32 time = CGeneral::GetRandomNumberInRange(2000, 5000);
+    if (pDriver)
+    {
+        if (pPassengers[0])
+        {
+            if (CGeneral::GetRandomTrueFalse())
+                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pPassengers[0], time, BONETAG_HEAD, NULL, false, 0.25f,
+                                    500, 3, false);
+            else
+                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f, 500,
+                                    3, false);
+        }
+        else
+            g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
+                                false);
+    }
+    time = CGeneral::GetRandomNumberInRange(2000, 5000);
+    if (pPassengers[0])
+    {
+        if (CGeneral::GetRandomTrueFalse())
+            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pDriver, time, BONETAG_HEAD, NULL, false, 0.25f, 500,
+                                3, false);
+        else
+            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f,
+                                500, 3, false);
+    }
+}
+
+void CVehicle::PreRender()
+{
+    if (m_baseVehicleType != VEHICLE_TYPE_TRAIN)
+        CalculateLightingFromCollision();
+
+    PreRenderDriverAndPassengers();
+
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
+    if (pBaseModel->GetNum2dEffects() != 0)
+        ProcessLightsForEntity();
+
+    m_bLightOnFR = false;
+    m_bLightOnFL = false;
+    m_bLightOnRR = false;
+    m_bLightOnRL = false;
+
+    float envMapCoeff = GetLightingFromCol(false) * 0.4f;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    pModelInfo->SetEnvMapCoeff(envMapCoeff);
+}
+
+void CVehicle::DoHeadLightReflectionTwin(CMatrix &matVehicle)
+{
+    CVector lightPosFront =
+        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+    CVector groundPos = GetPosition();
+    float frontX = matVehicle.GetForward().x;
+    float frontY = matVehicle.GetForward().y;
+    float lengthR = frontX * frontX + frontY * frontY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    frontX *= lengthR;
+    frontY *= lengthR;
+
+    float lightWidth = lightPosFront.x * 4.0f, lightDepth = lightWidth * 2.0f, lightShift = lightDepth + 1.0f;
+    RwTexture *pTexture = gpShadowHeadLightsTex;
+
+    groundPos.x += frontX * (lightPosFront.y + lightShift);
+    groundPos.y += frontY * (lightPosFront.y + lightShift);
+    groundPos.z += 2.0f;
+
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+                                  frontY * lightDepth, lightWidth * frontY, -lightWidth * frontX, 45, 45, 45, 7.0f);
+}
+
+void CVehicle::DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight)
+{
+    if (nLightFlags & 1)
+    {
+        if (doLeft && doRight)
+            DoHeadLightReflectionTwin(matVehicle);
+        else if (doLeft)
+            DoHeadLightReflectionSingle(matVehicle, false);
+        else if (doRight)
+            DoHeadLightReflectionSingle(matVehicle, true);
+    }
+    else if (GetModelIndex() == 532)
+        DoHeadLightReflectionTwin(matVehicle);
+    else
+        DoHeadLightReflectionSingle(matVehicle, true);
+}
+
+// PC negates the angle and adds PI for a front axle, where Android takes it from PI there and negates it otherwise
+void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
+                                       bool bFrontAxle)
+{
+    if (pFrame == NULL)
+        return;
+
+    CMatrix matrix;
+    CVector posn;
+    matrix.Attach(RwFrameGetMatrix(pFrame), false);
+    posn = matrix.GetTranslate();
+
+    float fAveWheelZ = 0.5f * (fHeightLeft + fHeightRight);
+    float fDiffWheelZ = fHeightLeft - fHeightRight;
+
+    float fAngX = -CMaths::ATan2(fAveWheelZ - vecWheelPos.z, posn.y - vecWheelPos.y);
+    float fAngY = CMaths::ATan2(fDiffWheelZ, 2.0f * CMaths::Abs(vecWheelPos.x));
+
+    if (bFrontAxle)
+        fAngX += PI;
+
+    matrix.SetRotateX(fAngX);
+    matrix.RotateY(fAngY);
+    matrix.Translate(posn);
+    matrix.UpdateRW();
+}
+
+// PC sets the model to 0 before the big ped's clothes and tests for the model not being loaded first
+void CVehicle::FillVehicleWithPeds(bool bBigPeds)
+{
+    CPed *pNewPed;
+    int32 i;
+    bool bAddOne;
+    int32 MI;
+    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
+    if (bBigPeds)
+    {
+        MI = 0;
+        CStats::SetStatValue(FAT, 1000.0f);
+        pPlayer->GetPlayerData()->m_pClothes->SetModel("afro", CLOTHES_HEAD);
+        CClothes::RebuildPlayer(pPlayer, false);
+    }
+    else
+        MI = 95;
+    for (i = -1; i < m_nMaxPassengers; i++)
+    {
+        bAddOne = true;
+        if (i == -1 && pDriver && pDriver == pPlayer)
+            bAddOne = false;
+        if (bAddOne)
+        {
+            if (!CStreaming::HasModelLoaded(MI))
+                CStreaming::RequestModel(MI, STRFLAG_FORCE_LOAD);
+            else
+            {
+                pNewPed = CPopulation::AddPed(PEDTYPE_CIVFEMALE, MI, GetPosition(), false);
+                if (i == -1)
+                {
+                    if (pDriver)
+                        delete pDriver;
+                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, 0, true);
+                }
+                else
+                {
+                    if (pPassengers[i])
+                        delete pPassengers[i];
+                    int door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*this, i);
+                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, door, false);
+                }
+            }
+        }
+    }
+}
+
+// PC subtracts the cleaning rates where Android adds negative ones, and has the limits first in MIN and MAX
+void CVehicle::MakeDirty(CColPoint &WheelColPoint)
+{
+    if (g_surfaceInfos.IsWater(WheelColPoint.GetSurfaceTypeB()) || CWeather::IsRaining())
+    {
+        if (nBodyDirtLevel > 1.0f)
+            nBodyDirtLevel -= CTimer::GetTimeStep() * 0.01f;
+    }
+    else if (g_surfaceInfos.MakesCarDirty(WheelColPoint.GetSurfaceTypeB()))
+    {
+        if (m_vecMoveSpeed.Magnitude2D() > 0.06f)
+            nBodyDirtLevel = MIN(15.0f, nBodyDirtLevel + CTimer::GetTimeStep() * 0.003f);
+    }
+    else if (g_surfaceInfos.MakesCarClean(WheelColPoint.GetSurfaceTypeB()))
+    {
+        if (m_vecMoveSpeed.Magnitude2D() > 0.04f)
+        {
+            if (nBodyDirtLevel > 4.0f)
+                nBodyDirtLevel = MAX(4.0f, nBodyDirtLevel - CTimer::GetTimeStep() * 0.02f);
+        }
+    }
+}
+
+// PC multiplies by 1/400 where Android divides by -400, tests the effect before the matrix, and its 250 test is a
+// `<` turned round (`test ah, 5; jnp`), where `>=` gives `test ah, 1`
+void CVehicle::AddDamagedVehicleParticles()
+{
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+        return;
+
+    if (m_nHealth < 650.0f)
+    {
+        bool bElectric = false;
+        if (pHandling->Transmission.m_nEngineType == 'E')
+            bElectric = true;
+
+        if (!(m_nHealth < 250.0f) && !m_nPhysicalFlags.bIsInWater)
+        {
+            RwMatrix *pParentMat = GetRwMatrix();
+            if (m_fxSysEngOverheat == NULL)
+            {
+                if (pParentMat)
+                {
+                    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+                    CVector engineOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_ENGINE_POSN);
+                    if (bElectric)
+                        m_fxSysEngOverheat =
+                            g_fxMan.CreateFxSystem("overheat_car_electric", (RwV3d *)&engineOffset, pParentMat, false);
+                    else
+                        m_fxSysEngOverheat =
+                            g_fxMan.CreateFxSystem("overheat_car", (RwV3d *)&engineOffset, pParentMat, false);
+                    if (m_fxSysEngOverheat)
+                        m_fxSysEngOverheat->Play();
+                }
+            }
+            if (m_fxSysEngOverheat)
+            {
+                float ratio = 1.0f - (m_nHealth - 250.0f) * (1.0f / 400.0f);
+                m_fxSysEngOverheat->SetConstTime(true, ratio);
+                RwV3d velAdd = m_vecMoveSpeed * 50.0f;
+                m_fxSysEngOverheat->SetVelAdd(&velAdd);
+            }
+            return;
+        }
+    }
+    if (m_fxSysEngOverheat)
+    {
+        m_fxSysEngOverheat->Kill();
+        m_fxSysEngOverheat = NULL;
+    }
+}
+
+// PC's siren toggles on a tap of the horn, read from the pad's horn history (field_111, the frame's slot in
+// field_116): released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn.
+// Android reads the touch interface's horn widget instead
+void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
+{
+    if (UsesSiren())
+    {
+        if (!Pads[0].field_111[Pads[0].field_116])
+        {
+            if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
+            {
+                m_cHorn = 0;
+                if (m_nVehicleFlags.bSirenOrAlarm)
+                    m_nVehicleFlags.bSirenOrAlarm = false;
+                else
+                    m_nVehicleFlags.bSirenOrAlarm = true;
+                return;
+            }
+        }
+        else if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && Pads[0].field_111[(Pads[0].field_116 + 3) % 5])
+        {
+            m_cHorn = 1;
+            return;
+        }
+        m_cHorn = 0;
+    }
+    else if (bHornAvailable)
+    {
+        if (!IsAlarmActivated())
+            m_cHorn = Pads[0].GetHorn() != false;
     }
 }

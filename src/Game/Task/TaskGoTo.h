@@ -833,7 +833,11 @@ class CTaskComplexGotoDoorAndOpen : public CTaskComplex
     CObject *m_pDoor;
     CVector m_target1;
     CVector m_target2;
-    uint8 _pad28[0x10];  // 0x28: m_timer and the flags, not declared yet
+    CTaskTimer m_timer;  // 0x28
+    uint8 m_bDoor : 1;  // 0x34
+    uint8 m_bOpenedDoor : 1;
+    uint8 m_bDoorWasLocked : 1;
+    uint8 m_bPlayerControlDisabled : 1;
 public:
     CTaskComplexGotoDoorAndOpen(CObject *);
     CTaskComplexGotoDoorAndOpen(const CVector &, const CVector &);
@@ -844,6 +848,32 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CEntryExit;
+
+// nothing on PC constructs it, so only its out-of-line members are in the binary
+class CTaskComplexUseEntryExit : public CTaskComplex
+{
+    CEntryExit *m_pEE;  // 0x0c
+    CEntryExit *m_pSpawnEE;  // 0x10
+    uint8 m_bUsingEntryExit : 1;  // 0x14
+public:
+    CTaskComplexUseEntryExit(CEntryExit *pEE)
+        : m_pEE(pEE),
+          m_pSpawnEE(NULL),
+          m_bUsingEntryExit(false)
+    {
+    }
+    virtual ~CTaskComplexUseEntryExit() {}
+    virtual CTask *Clone() const { return new CTaskComplexUseEntryExit(m_pEE); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_ENTRYEXIT; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+private:
+    void UseEntryExit(CPed *pPed);
 };
 
 class CTaskComplexInvestigateDisturbance : public CTaskComplex
@@ -908,4 +938,26 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     const CVector &GetAttractPos() const { return m_vAttractPos; }
+};
+
+class CTaskComplexFollowNodeRouteShooting : public CTaskComplexFollowNodeRoute
+{
+public:
+    static int ms_iShootTime;
+    static int ms_iShootRecoverTime;
+private:
+    CPed *m_pTargetPed;  // 0x60
+    CTaskTimer m_gunTimer;  // 0x64
+public:
+    // inline in Android's, and in none of this file's code
+    CTaskComplexFollowNodeRouteShooting(const int iMoveState, const CVector &vTarget, CPed *pTargetPed,
+                                        const float fTargetRadius, const float fSlowDownDistance,
+                                        const float fFollowNodeThresholdHeightChange,
+                                        const bool bKeepNodesHeadingAwayFromTarget, const int iTime);
+    virtual ~CTaskComplexFollowNodeRouteShooting();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE_SHOOTING; }
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };

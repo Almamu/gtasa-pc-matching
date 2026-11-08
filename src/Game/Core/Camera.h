@@ -311,6 +311,7 @@ public:
                                       float *targetAngVel, class CColSphere *sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck);
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+    CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
 };
 
 class CQueuedMode

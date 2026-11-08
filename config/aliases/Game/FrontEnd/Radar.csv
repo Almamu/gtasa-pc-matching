@@ -68,8 +68,13 @@ name,label
 ?vec2DRadarOrigin@CRadar@@2VCVector2D@@A,_ZN6CRadar16vec2DRadarOriginE
 _HudColour,HudColour
 __local_src_Game_FrontEnd_Radar_?$S13@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4IA,unk_baa36c
+__local_src_Game_FrontEnd_Radar_?$S14@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,unk_baa380
 __local_src_Game_FrontEnd_Radar_?LastFlash@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4IA,unk_baa358
+__local_src_Game_FrontEnd_Radar_?RunwayLightCounter@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,unk_baa374
 __local_src_Game_FrontEnd_Radar_?ToDisplayPlayer@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4EA,unk_8d0930
+__local_src_Game_FrontEnd_Radar_?dont_display@?BA@??DrawEntityBlip@CRadar@@SAXHE@Z@4EA,unk_baa370
+__local_src_Game_FrontEnd_Radar_?offset_pos@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4FA,unk_baa37c
+__local_src_Game_FrontEnd_Radar_?old_offset_pos@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4FA,unk_baa378
 __local_src_Game_FrontEnd_Radar_?rect@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4VCRect@@A,unk_baa35c
 __local_src_Game_FrontEnd_Radar__gTransformCos,fRadarRotationCos
 __local_src_Game_FrontEnd_Radar__gTransformHeading,unk_ba8310
@@ -80,6 +85,7 @@ __real@3b03126f,unk_858f44
 __real@3b124925,unk_859524
 __real@3ba3d70a,unk_858b4c
 __real@3bc90fdb,unk_865034
+__real@3c8efa35,unk_8595ec
 __real@3dcccccd,unk_858b1c
 __real@3e2aaaab,unk_85f0a0
 __real@3e860a92,unk_858f1c
@@ -91,6 +97,7 @@ __real@3f666666,unk_858c20
 __real@3f800000,fOne
 __real@3f99999a,unk_858f08
 __real@3fb33333,unk_859994
+__real@3fb504f3,unk_866ba4
 __real@3fc90fdb,unk_858fe4
 __real@3fcccccd,unk_858fa8
 __real@3fe66666,unk_859bb4
@@ -101,12 +108,15 @@ __real@40490fdb,_Pi
 __real@40800000,unk_858b90
 __real@41000000,unk_859000
 __real@41300000,unk_858fbc
+__real@41800000,unk_8599d0
 __real@41855556,unk_866b8c
 __real@41880000,unk_85f100
 __real@41c80000,unk_858fe8
 __real@42652ee0,_radToDeg
+__real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
 __real@42980000,unk_866b74
+__real@42b40000,unk_85991c
 __real@42bc0000,unk_866b78
 __real@42d00000,unk_866b70
 __real@43340000,unk_85a994
@@ -115,6 +125,7 @@ __real@437f0000,sniperZoomValue
 __real@438daaab,unk_866b88
 __real@43a00000,unk_8653f4
 __real@43aa0000,unk_85f074
+__real@43fa0000,unk_858b58
 __real@447a0000,unk_858c4c
 __real@44fa0000,unk_8631f0
 __real@453b8000,unk_859a94

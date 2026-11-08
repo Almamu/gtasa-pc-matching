@@ -229,7 +229,7 @@ public:
     CTaskComplexStealCar(CVehicle *);
     virtual ~CTaskComplexStealCar();  // vtable 0
     // FAKEMATCH: inline in Android, but their inline bodies swap two loads in
-    // CEventHandler::ComputeGunAimedAtResponse (4c2840), so TaskCar.cpp defines them
+    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so TaskCar.cpp defines them
     virtual CTask *Clone() const;  // vtable 1
     virtual int GetTaskType() const;  // vtable 4
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8

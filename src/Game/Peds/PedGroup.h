@@ -42,6 +42,7 @@ public:
     CPed *GetMember(const int iMember) const;
     int CountMembers() const;
     void RemoveAllFollowers(bool bCreatedByMissionOnly);
+    void RemoveNFollowers(Int32 N);
     bool IsMember(const CPed *pPed) const;
     bool IsLeader(const CPed *pPed) const;
 };
@@ -97,11 +98,17 @@ public:
                               const CTask &TaskSecondary, const int iSlot);
     void SetDefaultTaskAllocatorType(const int iType);
     void ReportAllBarScriptTasksFinished();
+    const CTask *GetTaskMain(CPed *pPed) const;
+    const CTask *GetTaskSecondary(CPed *pPed) const;
+    int GetTaskSecondarySlot(CPed *pPed) const;
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
+    bool ReportFinishedTask(const CPed *pPed, const CTask &finishedTask);
     void FlushTasks(CPedTaskPair *a, CPed *pPed);
     void SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce);
     CTask *GetTask(CPed *pPed, const CPedTaskPair *p) const;
     void SetScriptCommandTask(CPed *pPed, const CTask &Task);
+    void SetDefaultTask(CPed *pPed, const CTask &Task);
+    const CTask *GetTaskDefault(CPed *pPed) const;
     void ComputeDefaultTasks(CPed *pPed);
 };
 
@@ -129,12 +136,14 @@ public:
     float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
+    CPed *GetClosestGroupPed(CPed *pPed, float *retDistSqr);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     void Teleport(const CVector &vNewPos);
     float FindDistanceToNearestMember(CPed **ppNearestPed);
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
+    friend class CDecisionMakerTypes;
 };
 
 class CPedGroupPlacer
@@ -170,6 +179,7 @@ public:
     static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
+    static void RemoveAllFollowersFromGroup(const int iGroupID);
     static void RegisterKillByPlayer();
     static void CleanUpForShutDown();
     static bool IsGroupLeader(CPed *pPed);
@@ -177,4 +187,5 @@ public:
     static bool AreInSameGroup(const CPed *pPed1, const CPed *pPed2);
     static CPedGroup *GetPedsGroup(const CPed *pPed);
     static bool IsInPlayersGroup(const CPed *pPed);
+    static void Process();
 };

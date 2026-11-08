@@ -12,9 +12,28 @@ public:
     static void FinishAnimGetUpCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 
-class CTaskSimpleFall
+class CTaskSimpleFall : public CTaskSimple
 {
 public:
+    static const float ms_fFallingLoopStart;
+    static const float ms_fFallingLoopEnd;
+private:
+    bool m_bIsFinished;  // 0x08
+    AnimationId m_animID;  // 0x0c
+    AssocGroupId m_animGroup;  // 0x10
+    CAnimBlendAssociation *m_pAnim;  // 0x14
+    uint32 m_nPauseLength;
+    uint32 m_nPauseCountdown;
+public:
+    CTaskSimpleFall(const AnimationId, const AssocGroupId, uint32);
+    virtual ~CTaskSimpleFall();  // vtable 0
+    // FAKEMATCH (#1157): Clone and GetTaskType are inline in Android, but their inline bodies swap two loads in
+    // CEventHandler::ComputePotentialPedCollideResponse (4c2610), so they're declared out of line
+    virtual CTask *Clone() const;  // vtable 2
+    virtual int GetTaskType() const;  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    CAnimBlendAssociation *GetAnim() { return m_pAnim; }
     static void FinishAnimFallCB(CAnimBlendAssociation *pAnim, void *pData);
 };
 

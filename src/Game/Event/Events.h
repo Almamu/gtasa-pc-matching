@@ -960,6 +960,8 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
     int GetTimeSpotted() const { return m_iTimeSpotted; }
     const CVector &GetTargetPosAtSpotTime() const { return m_vTargetPosAtSpotTime; }
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
 };
 
 class CEventSeenCop : public CEventAcquaintancePed
@@ -973,6 +975,8 @@ public:
     virtual int GetEventType() const { return 72; }  // vtable 1
     virtual int GetEventPriority() const { return 21; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }  // vtable 16
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventSeenCop() {}  // vtable 0
 };
 
 class CEventVehicleThreat : public CEventEditableResponse
@@ -1109,6 +1113,7 @@ class CEventHealthLow : public CEventEditableResponse
 {
 public:
     CEventHealthLow() {}
+    virtual ~CEventHealthLow() {}  // vtable 0
     virtual int GetEventType() const { return 53; }  // vtable 1
     virtual int GetEventPriority() const { return 68; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1120,6 +1125,7 @@ class CEventHealthReallyLow : public CEventEditableResponse
 {
 public:
     CEventHealthReallyLow() {}
+    virtual ~CEventHealthReallyLow() {}  // vtable 0
     virtual int GetEventType() const { return 52; }  // vtable 1
     virtual int GetEventPriority() const { return 69; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1131,6 +1137,7 @@ class CEventLowAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventLowAngerAtPlayer() {}
+    virtual ~CEventLowAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 50; }  // vtable 1
     virtual int GetEventPriority() const { return 33; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1142,6 +1149,7 @@ class CEventHighAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventHighAngerAtPlayer() {}
+    virtual ~CEventHighAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 51; }  // vtable 1
     virtual int GetEventPriority() const { return 34; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1212,6 +1220,8 @@ public:
     virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor
+    virtual ~CEventOnFire() {}  // vtable 0
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse

@@ -283,7 +283,7 @@ public:
     uint8 m_hassleStatus;  // 0x51b
     CStoredCollPoly StoredCollPolys[2];  // 0x51c
     uint8 m_storedCollisionLighting[4];  // 0x574
-    uint8 _pad578[0x4];  // 0x578: not declared yet
+    class FxSystem_c *m_fxSysEngOverheat;  // 0x578
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
     class FxSystem_c *m_fxSysHeliDust;  // 0x580
     uint8 m_bLightOnFR : 1;  // 0x584
@@ -513,5 +513,23 @@ public:
     void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
     Bool8 CanDoorsBeDamaged() const;
     void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
+    static void *operator new(size_t nSize, int32 index);
+    static void operator delete(void *pVoid, int32 index);
+    void SetCollisionLighting(uint8 light);
+    void UpdateLightingFromStoredPolys();
+    void CalculateLightingFromCollision();
+    bool IsPassenger(int iModelIndex) const;
+    bool IsDriver(int iModelIndex) const;
     float GetPlaneGunsAutoAimAngle();
+    void SetFiringRateMultiplier(float val);
+    float GetFiringRateMultiplier();
+    UInt32 FindTyreNearestPoint(float PointX, float PointY);
+    bool IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius);
+    void MakeDirty(CColPoint &WheelColPoint);
+    bool8 GetVehicleLightsStatus();
+    void DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight);
+    void DoHeadLightReflectionTwin(CMatrix &matVehicle);
+    void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
+    void FillVehicleWithPeds(bool bBigPeds);
+    void PreRenderDriverAndPassengers();
 };

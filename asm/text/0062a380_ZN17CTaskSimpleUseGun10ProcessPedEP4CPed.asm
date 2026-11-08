@@ -33,7 +33,7 @@ extern dummy_406D70:near
 extern dummy_61C150:near
 extern fZero:byte
 extern g_ikChainMan:byte
-extern meleeLevels:byte
+extern _ZN16CTaskSimpleFight12m_aHitOffsetE:byte
 extern sub_50e420:near
 extern sub_608f00:near
 extern sub_608f20:near
@@ -430,7 +430,7 @@ jp near ptr loc_62a771
 movzx eax, byte ptr [ebx + unk_c17780]
 mov ecx, dword ptr [edi + 014h]
 lea edx, [eax + eax*2]
-lea eax, [edx*4 + meleeLevels]
+lea eax, [edx*4 + _ZN16CTaskSimpleFight12m_aHitOffsetE]
 push eax
 push ecx
 lea ecx, [esp + 034h]

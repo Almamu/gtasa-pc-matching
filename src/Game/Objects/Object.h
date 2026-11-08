@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "../Core/Physical.h"
 #include "../Core/dma.h"
+#include "../Weapons/WeaponInfo.h"
 
 class CDummyObject;
 class CFire;

@@ -9,3 +9,8 @@ pPed->SetHeading(pPed->m_fDesiredHeading);`.
 
 **Try:** pass the assignment itself, `pPed->SetHeading(pPed->m_fCurrentHeading = pPed->m_fDesiredHeading);`, which
 matched: its value is a float expression, so `cl` loads it on the x87 stack instead of copying the bits.
+
+**Also seen:** `CRadar::DrawEntityBlip` (`587000`, #184) copies the map runway's direction into a local with `fld`/`fstp`
+before a conditional `-= 90.0f`, where ours goes through `edx`. The extra integer register then shifts which of
+`eax`/`ecx`/`edx` cl picks for everything after it. A nested assignment inside the `if`'s condition, `dir = cond ? dir : dir
+- 90.0f`, `-=` or `= dir -` didn't help. It's still a draft.

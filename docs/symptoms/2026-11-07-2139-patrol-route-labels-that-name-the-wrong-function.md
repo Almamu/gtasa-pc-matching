@@ -10,3 +10,8 @@ is `sub_672bd0`. `460c80`, labelled `_ZN18CTaskComplexWanderC2Eih`, is `CTaskCom
 
 **Try:** check a label's name against the body (argument count, vtable stores) before trusting it. `66d4b0`'s was renamed to
 `_ZN12CPatrolRoute4FromERKS_` across `asm/` (#52, part 4). `460c80`'s stays, as its function stays in asm.
+
+`5e7ec0`, labelled `CPed__RemoveFromTurretMode`, is `CPed::DettachPedFromEntity`: it saves and clears `m_pAttachToEntity`
+(`0xfc`) first and tests for `PED_DIE`, as Android's does, and the seek task's `ControlSubTask` calls it where Android calls
+`DettachPedFromEntity`. Renamed to `_ZN4CPed20DettachPedFromEntityEv` across `asm/` (#52, part 5). Name-like vtable labels
+such as `CTaskSimpleSlideToCoord__clone` and `__getId` fail the name check too: renamed to their Itanium names.

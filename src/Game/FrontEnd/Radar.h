@@ -136,6 +136,7 @@ public:
     static void DrawRadarMask();
     static void SetMapCentreToPlayerCoords();
     static void DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
+    static void DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
     static void ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A,
                                          uint8 h);
     static void DrawMap();

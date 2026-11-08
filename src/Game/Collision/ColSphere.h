@@ -19,6 +19,8 @@ class CColSphere : public CSphere
 {
 public:
     ColData m_data;
+    // Android has none; ProcessColModels' two static sphere arrays each take a bit of its guard, so PC's has one
+    CColSphere() {}
     void Set(float fRadius, const CVector &vecCentre, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting);
     bool IntersectRay(const CVector &v, const CVector &w, CVector &v1, CVector &v2) const;
     bool IntersectEdge(const CVector &start, const CVector &end, CVector &v1, CVector &v2) const;

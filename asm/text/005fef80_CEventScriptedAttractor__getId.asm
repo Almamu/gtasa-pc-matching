@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CEventScriptedAttractor__getId
+public _ZNK23CEventScriptedAttractor12GetEventTypeEv
 .text segment byte public use32 'CODE'
-CEventScriptedAttractor__getId:
+_ZNK23CEventScriptedAttractor12GetEventTypeEv:
 mov eax, 030h
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

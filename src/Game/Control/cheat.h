@@ -65,6 +65,7 @@ public:
         RECRUITME_ROCKET_CHEAT = 78,
     };
     static void ActivateCheat(uint32 ch);
+    static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }
     static void DoCheats();
     static void ResetCheats();
     static void AddToCheatString(char NewChar);

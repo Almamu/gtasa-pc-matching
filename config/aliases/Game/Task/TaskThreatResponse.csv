@@ -9,7 +9,7 @@ name,label
 ??0CTaskComplexWanderStandard@@QAE@HE_N@Z,CTask_wander__constructor
 ??0CTaskSimpleAchieveHeading@@QAE@MMM@Z,CTaskSimpleMoveAchieveHeading__ctor
 ??0CTaskSimpleGoToPoint@@QAE@HABVCVector@@M_N1@Z,_ZN20CTaskSimpleGoToPointC2EiRK7CVectorfbb
-??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,_ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 ??0CTaskSimpleRunAnim@@QAE@W4AssocGroupId@@W4AnimationId@@M_N@Z,_ZN18CTaskSimpleRunAnimC2E12AssocGroupId11AnimationIdfb
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CTaskComplexExtinguishFires@@UAE@XZ,CTaskComplexExtinguishFires__dtor

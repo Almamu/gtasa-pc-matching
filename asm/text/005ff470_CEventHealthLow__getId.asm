@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public CEventHealthLow__getId
+public _ZNK15CEventHealthLow12GetEventTypeEv
 .text segment byte public use32 'CODE'
-CEventHealthLow__getId:
+_ZNK15CEventHealthLow12GetEventTypeEv:
 mov eax, 035h
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
