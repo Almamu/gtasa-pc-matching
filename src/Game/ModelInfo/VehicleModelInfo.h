@@ -219,6 +219,11 @@ public:
     int32 ChooseComponent();
     int32 ChooseSecondComponent();
     static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
+    static void GetComponentsUsed(int8 &comp1, int8 &comp2)
+    {
+        comp1 = ms_compsUsed[0];
+        comp2 = ms_compsUsed[1];
+    }
     static void DeleteVehicleColourTextures();
     void FindEditableMaterialList();
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);

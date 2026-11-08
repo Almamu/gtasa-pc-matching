@@ -96,6 +96,13 @@ enum eFlightModel
     FLIGHTMODEL_AUTOGYRO,
 };
 
+enum eOrdnanceType
+{
+    ORDNANCE_TYPE_NONE,
+    ORDNANCE_TYPE_PRIMARY,
+    ORDNANCE_TYPE_SECONDARY,
+};
+
 // CVehicle::m_SelectedWeapon (the DWARF's anonymous enum, Vehicle.h:165)
 enum
 {
@@ -557,4 +564,18 @@ public:
     void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
     void FillVehicleWithPeds(bool bBigPeds);
     void PreRenderDriverAndPassengers();
+    CEntity *GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance);
+    void SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance);
+    void DoPlaneGunFireFX(class CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex);
+    void FirePlaneGuns();
+    void FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate);
+    CEntity *ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget);
+    void FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate);
+    void PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate);
+    uint32 GetPlaneGunsRateOfFire();
+    CVector GetPlaneGunsPosition(int num);
+    uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
+    CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
+    bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo *pModelInfo);
+    void CustomCarPlate_TextureDestroy();
 };
