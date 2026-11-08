@@ -183,7 +183,6 @@ public:
     bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
-    bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     bool TreatAsPlayerForCollisions() { return m_info.nStatus == STATUS_PLAYER; }
     void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
     void UpdateRwFrame();

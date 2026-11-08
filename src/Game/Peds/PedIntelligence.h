@@ -246,7 +246,6 @@ public:
     CEvent *GetHighestPriorityEvent() const { return m_eventGroup.GetHighestPriorityEvent(); }
     void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
     int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
-    void IncrementAngerAtPlayer(const int iAnger);
     void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {
