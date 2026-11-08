@@ -20,11 +20,13 @@ name,label
 ?CustomCarPlate_TextureCreate@CVehicle@@QAEEPAVCVehicleModelInfo@@@Z,_ZN8CVehicle28CustomCarPlate_TextureCreateEP17CVehicleModelInfo
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoHeadLightReflectionSingle@CVehicle@@QAEXAAVCMatrix@@E@Z,_ZN8CVehicle27DoHeadLightReflectionSingleER7CMatrixh
+?DoesNotCollideWithFlyers@CEntity@@QAE_NXZ,sub_532d40
 ?FindOtherUpgrade@CLinkedUpgradeList@CVehicleModelInfo@@QBEFF@Z,_ZNK17CVehicleModelInfo18CLinkedUpgradeList16FindOtherUpgradeEs
 ?FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z,_ZN7CWeapon14FireInstantHitEP7CEntityP7CVectorS3_S1_S3_S3_bb
 ?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,_ZN7CWeapon14FireProjectileEP7CEntityP7CVectorS1_S3_f
 ?Foggyness@CWeather@@2MA,_ZN8CWeather9FoggynessE
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
+?GetIsStatic@CEntity@@QBE_NXZ,dummy_4633E0
 ?GetMaximumNumberOfPassengersFromNumberOfDoors@CVehicleModelInfo@@SAHH@Z,_ZN17CVehicleModelInfo45GetMaximumNumberOfPassengersFromNumberOfDoorsEi
 ?GetPlaneOrdnancePosition@CVehicle@@QAE?AVCVector@@W4eOrdnanceType@@@Z,_ZN8CVehicle24GetPlaneOrdnancePositionE13eOrdnanceType
 ?HasAlphaMaterialCB@CVehicleModelInfo@@SAPAURpMaterial@@PAU2@PAX@Z,_ZN17CVehicleModelInfo18HasAlphaMaterialCBEP10RpMaterialPv
@@ -145,6 +147,7 @@ __real@3e800000,unk_858c84
 __real@3ea3d70b,unk_871e30
 __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
+__real@3f28f5c3,unk_85ba50
 __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
 __real@3fa00000,unk_8595f0

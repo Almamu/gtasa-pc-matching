@@ -58,6 +58,7 @@
 #include "../Control/replay.h"
 #include "../FrontEnd/Radar.h"
 #include "../Core/ropes.h"
+#include "../Objects/Object.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -2800,5 +2801,115 @@ CVehicle::~CVehicle()
     if (!m_nPhysicalFlags.bRenderScorched && m_nHealth < 250.0f)
     {
         CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+    }
+}
+
+void CVehicle::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
+                                              bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
+{
+    if (pPhysical->GetIsTypePed() && ((CPed *)pPhysical)->m_nPedFlags.bKnockedOffBike &&
+        ((CPed *)pPhysical)->m_pMyVehicle == this)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE &&
+             pPhysical->DoesNotCollideWithFlyers())
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (m_pAttachToEntity == pPhysical)
+    {
+        bSkipCol = true;
+    }
+    else if (pPhysical->m_pAttachToEntity == this)
+    {
+        bSkipTestEntirely = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (m_nPhysicalFlags.bInfiniteMass && pPhysical->m_nPhysicalFlags.bInfiniteMass)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (GetIsStuck() && pPhysical->GetIsTypeVehicle() && pPhysical->m_nPhysicalFlags.bInfiniteMass &&
+             !pPhysical->m_nPhysicalFlags.bInfiniteMassFixed)
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical->m_nPhysicalFlags.bDoorPhysics || pPhysical->m_nPhysicalFlags.bHangingPhysics ||
+             pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        if (bDoingShift)
+            bSkipCol = true;
+        else if (GetIsStuck() || pPhysical->GetIsStuck())
+            bForceSoftCol = true;
+    }
+    else if (pPhysical->GetIsTypeObject())
+    {
+        CObject *pObject = (CObject *)pPhysical;
+
+        if (pObject->m_nObjectFlags.bLampPostCollision && pObject->GetMatrix().GetUp().z < 0.66f)
+        {
+            bSkipTestEntirely = true;
+            pObject->m_pNOCollisionVehicle = this;
+        }
+        else if (pObject->GetModelIndex() >= 374 && pObject->GetModelIndex() <= 381)
+        {
+            bSkipTestEntirely = true;
+        }
+        else if (pObject->ObjectCreatedBy == TEMP_OBJECT || pObject->m_nObjectFlags.bHasExploded ||
+                 !pObject->GetIsStatic())
+        {
+            if (GetModelIndex() == 406 || GetModelIndex() == 486 || GetModelIndex() == 530)
+            {
+                if (GetIsStuck() || pObject->GetIsStuck())
+                    bForceSoftCol = true;
+            }
+            else if (pObject->m_nCollisionDamageEffect < D_EFFECT_SMASH_COMPLETELY &&
+                     GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+            {
+                CColModel &objCol = pObject->GetColModel();
+                if (objCol.GetBoundBoxMax().x < 1.0f && objCol.GetBoundBoxMax().y < 1.0f &&
+                    objCol.GetBoundBoxMax().z < 1.0f)
+                {
+                    CMatrix matInv;
+                    CVector vecCentre = objCol.GetBoundBoxMax() - objCol.GetBoundBoxMin();
+                    vecCentre = pObject->GetMatrix() * vecCentre;
+                    if (GetPosition().z > vecCentre.z)
+                        bSkipCol = true;
+                    else
+                    {
+                        matInv = Invert(GetMatrix(), matInv);
+                        if ((matInv * vecCentre).z < 0.0f)
+                            bSkipCol = true;
+                    }
+                }
+            }
+        }
+
+        if (!bSkipCol && !bSkipTestEntirely && !bForceSoftCol && pObject->GetIsStuck())
+            bForceBuildingCol = true;
+    }
+    else if (pPhysical->GetModelIndex() == 441 || pPhysical->GetModelIndex() == 564 ||
+             pPhysical->GetModelIndex() == 594 ||
+             ((GetModelIndex() == 441 || GetModelIndex() == 564 || GetModelIndex() == 594) &&
+              (pPhysical->GetIsTypeVehicle() || pPhysical->GetIsTypePed())))
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical == m_pTowingVehicle || pPhysical == m_pVehicleBeingTowed)
+    {
+        m_nPhysicalFlags.bSkipLineCol = true;
+        bForceSoftCol = true;
+    }
+    else if (pPhysical->GetIsStuck())
+    {
+        bForceBuildingCol = true;
     }
 }
