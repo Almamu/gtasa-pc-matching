@@ -13,6 +13,7 @@
 #include "../Control/entryexits.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
+#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
@@ -43,6 +44,9 @@
 #include "../Weapons/explosion.h"
 #include "../skeleton/skeleton.h"
 
+// FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing names the packet
+// types to give their order.
+
 // What these globals are isn't known, so they keep their labels
 extern uint8 unk_97fb7c[8];  // each buffer's state: 0 unused, 1 full, 2 being recorded
 extern uint32 unk_a43240;  // CReplay::Display's frame counter
@@ -64,8 +68,6 @@ extern uint8 unk_97fb30;  // TriggerPlayback's first four arguments
 extern float unk_97fb2c, unk_97fb28, unk_97fb24;
 extern uint32 unk_97fb40;  // when Update last recorded a frame
 extern bool8 unk_c3efab;
-extern CVector *unk_b6f03c;
-extern CVector unk_b6f02c;
 
 void sub_721d30();
 
@@ -76,6 +78,10 @@ bool CReplay::bPlayingBackFromFile;
 uint8 *CReplay::pStoredCam;
 CAddressInReplayBuffer CReplay::Record;
 uint8 CReplay::Buffers[8][100000];
+// Copying it here is what emits CPlayerInfo's and CPlayerPedData's implicit operator=s (45def0 and 45c4b0), both
+// drafts: CPlayerInfo's differs only in base and index swapped in m_skinName's copy loop (45e1b6), and
+// CPlayerPedData's bit field copies at 0x34 read an esi that's never set and skip bits 0 to 8, then end in stray bytes.
+// Both are moved in the cracked exe, so these are rewritten bytes.
 CPlayerInfo CReplay::PlayerInfo;
 int32 CReplay::m_PedPoolConversion[140];
 int32 CReplay::m_VehiclePoolConversion[110];
@@ -251,6 +257,9 @@ void CReplay::MarkEverythingAsNew()
     }
 }
 
+// Draft: the only difference is the padding before the loop, three nops where cl has lea ecx, [ecx] (45d4bd). The
+// function is moved in the cracked exe, so those are rewritten bytes (docs/decompiling.md, moved functions).
+#ifdef NONMATCHING
 void CReplay::StreamAllNecessaryCarsAndPeds()
 {
     for (int32 i = 0; i < 8; i++)
@@ -279,7 +288,13 @@ void CReplay::StreamAllNecessaryCarsAndPeds()
     }
     CStreaming::LoadAllRequestedModels(false);
 }
+#endif
 
+// Draft (19 bytes): the packet reads have base and index the other way round ([edi + esi] where cl gives
+// [esi + edi]), and the two stores of Address come after the second GetSlot's flag test where cl puts them before
+// it. The function isn't moved, so it's the source; a pointer to the packet, Address as the loop's state, and reading
+// through Buffers[Slot] didn't change it.
+#ifdef NONMATCHING
 CPed *CReplay::CreatePlayerPed()
 {
     CPed *pPlayerPed = NULL;
@@ -301,15 +316,17 @@ CPed *CReplay::CreatePlayerPed()
                     break;
                 case 4:
                     // the ped update packet's class isn't known: its byte at 1 is the ped's index in the recording
-                    if (pPlayerPed &&
-                        CPools::GetPedPool().GetSlot(m_PedPoolConversion[pBuffer[Offset + 1]]) == pPlayerPed)
+                    if (pPlayerPed)
                     {
-                        CAddressInReplayBuffer Address;
-                        Address.field_0 = Offset;
-                        Address.field_4 = pBuffer;
-                        ProcessPedUpdate(CPools::GetPedPool().GetSlot(m_PedPoolConversion[pBuffer[Offset + 1]]), 1.0f,
-                                         &Address);
-                        return pPlayerPed;
+                        int32 PedIndex = m_PedPoolConversion[pBuffer[Offset + 1]];
+                        if (CPools::GetPedPool().GetSlot(PedIndex) == pPlayerPed)
+                        {
+                            CAddressInReplayBuffer Address;
+                            Address.field_4 = pBuffer;
+                            Address.field_0 = Offset;
+                            ProcessPedUpdate(CPools::GetPedPool().GetSlot(PedIndex), 1.0f, &Address);
+                            return pPlayerPed;
+                        }
                     }
                     break;
                 }
@@ -319,6 +336,7 @@ CPed *CReplay::CreatePlayerPed()
     }
     return NULL;
 }
+#endif
 
 int32 CReplay::NumberFramesAvailableToPlay()
 {
@@ -339,6 +357,10 @@ int32 CReplay::NumberFramesAvailableToPlay()
     return NumFrames;
 }
 
+// Draft (18 bytes): the original copies the vector with [edx + ecx + 4c] for each word where cl takes its address
+// with a lea first, and the type read has base and index swapped. The function is moved in the cracked exe, so the
+// swap at least is rewritten bytes.
+#ifdef NONMATCHING
 void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 {
     *pCoors = CVector(0.0f, 0.0f, 0.0f);
@@ -360,7 +382,11 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
         }
     }
 }
+#endif
 
+// Draft: the only difference is base and index swapped in the index read ([ecx + edx + 1], 45de08), in a function
+// that's moved in the cracked exe, so rewritten bytes.
+#ifdef NONMATCHING
 bool CReplay::IsThisPedUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)
@@ -379,7 +405,12 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
     }
     return false;
 }
+#endif
 
+// Draft (29 bytes): the same code with the registers permuted (the buffer in ecx, the offset in edx, the packet
+// pointer in esi and Index in edi in the original). Not moved, so it's the source; the comparisons turned round, an
+// int offset, the declarations' order and nested ifs didn't change it.
+#ifdef NONMATCHING
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)
@@ -413,6 +444,7 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
     }
     return false;
 }
+#endif
 
 void CReplay::RestorePlayerInfoVariables()
 {
@@ -461,6 +493,9 @@ void CReplay::GoToNextBlock()
     MarkEverythingAsNew();
 }
 
+// Draft: the only difference is base and index swapped in the two packet addresses (45ebd9, 45ebe3), which the
+// cracked exe has elsewhere: rewritten bytes.
+#ifdef NONMATCHING
 void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
 {
     if (Mode == 0)
@@ -475,7 +510,10 @@ void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
         Record.field_4[Record.field_0] = 0;
     }
 }
+#endif
 
+// Draft: as RecordVehicleDeleted, base and index swapped at 45ec49 and 45ec53, rewritten bytes.
+#ifdef NONMATCHING
 void CReplay::RecordPedDeleted(CPed *pPed)
 {
     if (Mode == 0)
@@ -490,6 +528,7 @@ void CReplay::RecordPedDeleted(CPed *pPed)
         Record.field_4[Record.field_0] = 0;
     }
 }
+#endif
 
 void CReplay::EmptyReplayBuffer()
 {
@@ -540,7 +579,7 @@ void CReplay::RestoreStuffFromMem()
         }
     }
 
-    // 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
+    // FAKEMATCH (#1050): 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
     memcpy(&TheCamera, pStoredCam, 0xd78);
     delete pStoredCam;
     pStoredCam = NULL;
@@ -573,6 +612,9 @@ void CReplay::RestoreStuffFromMem()
     CPopulation::ms_nTotalMissionPeds = unk_97fa68;
 }
 
+// Draft: the only difference is base and index swapped in the flag read (45ef43), rewritten bytes in a function
+// that's moved in the cracked exe.
+#ifdef NONMATCHING
 void CReplay::InitialisePedPoolConversionTable()
 {
     int32 i;
@@ -597,6 +639,7 @@ void CReplay::InitialisePedPoolConversionTable()
         }
     }
 }
+#endif
 
 void CReplay::InitialiseVehiclePoolConversionTable()
 {
@@ -634,7 +677,7 @@ void CReplay::StorePlayerInfoVariables()
 
 void CReplay::StoreStuffInMem()
 {
-    // 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
+    // FAKEMATCH (#1050): 0xd78 is sizeof(CCamera), which Camera.h doesn't declare that far yet
     pStoredCam = new uint8[0xd78];
     memcpy(pStoredCam, &TheCamera, 0xd78);
     StorePlayerInfoVariables();
@@ -732,5 +775,157 @@ void CReplay::PlayBackThisFrame()
         ProcessLookAroundCam();
         AudioEngine.SetEffectsMasterVolume(0);
         AudioEngine.SetMusicMasterVolume(0);
+    }
+}
+
+// Draft: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
+// and 4601cd) where cl uses 3a, and a 6-byte jne at 460259 where cl's short one fits. The function is moved in the
+// cracked exe, so these are rewritten bytes.
+#ifdef NONMATCHING
+void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
+{
+    if (Mode != 0)
+        return;
+
+    sub_721d30();
+    unk_97fb30 = CamMode;
+    Mode = 1;
+    unk_97fb2c = CamX;
+    unk_97fb28 = CamY;
+    unk_97fb24 = CamZ;
+    bPlayingBackFromFile = false;
+    bAllowLookAroundCam = true;
+    unk_97fad0 = 0;
+    if (FindPlayerVehicle(-1, false))
+    {
+        unk_97fabc = AERadioTrackManager.GetCurrentRadioStationID();
+        AudioEngine.StopRadio(NULL, false);
+    }
+    else
+        unk_97fabc = 0;
+    unk_97fab8 = CGame::currArea;
+
+    int32 i;
+    for (i = 0; i < 8; i++)
+    {
+        if (unk_97fb7c[i] == 2)
+            break;
+    }
+    int32 Current = (i + 1) % 8;
+    while (unk_97fb7c[Current] != 2 && unk_97fb7c[Current] != 1)
+        Current = (Current + 1) % 8;
+    unk_97fb64.field_8 = Current;
+    unk_97fb64.field_4 = Buffers[unk_97fb64.field_8];
+    unk_97fb64.field_0 = 0;
+
+    CObject::DeleteAllTempObjectsInArea(CVector(0.0f, 0.0f, 0.0f), 999999.9f);
+    StoreStuffInMem();
+    InitialisePedPoolConversionTable();
+    InitialiseVehiclePoolConversionTable();
+    EmptyPedsAndVehiclePools_NoDestructors();
+    CSkidmarks::Clear();
+    StreamAllNecessaryCarsAndPeds();
+    CWorld::Players[0].pPed = (CPlayerPed *)CreatePlayerPed();
+
+    if (!bDontLoadScene)
+    {
+        unk_97facc = true;
+        unk_97fac8 = TheCamera.GetPosition().x;
+        unk_97fac4 = TheCamera.GetPosition().y;
+        unk_97fac0 = TheCamera.GetPosition().z;
+        CVector Coors;
+        FindFirstFocusCoordinate(&Coors);
+        CGame::currLevel = CTheZones::GetLevelFromPosition(&Coors);
+        CCollision::SortOutCollisionAfterLoad();
+        CStreaming::LoadScene(Coors);
+    }
+    else
+        unk_97facc = false;
+
+    CWeaponEffects::ClearCrossHairs();
+    CExplosion::ClearAllExplosions();
+    CPlaneBanners::Init();
+    gFireManager.DestroyAllFxSystems();
+    TheCamera.Restore();
+    CDraw::SetFOV(70.0f);
+    TheCamera.SetFadeColour(0, 0, 0);
+    TheCamera.Fade(0.0f, 0);
+    TheCamera.ProcessFade();
+    TheCamera.Fade(1.5f, 1);
+}
+#endif
+
+void PlayReplayFromHD()
+{
+    CFileMgr::SetDirMyDocuments();
+    int32 fid = CFileMgr::OpenFile("replay.rep", "rb");
+    if (fid)
+    {
+        CFileMgr::Read(fid, gString, 8);
+        if (strncmp(gString, "GtaSA29", 8))
+        {
+            CFileMgr::CloseFile(fid);
+            CFileMgr::SetDir("");
+            return;
+        }
+
+        int32 i = 0;
+        while (CFileMgr::Read(fid, (char *)CReplay::Buffers[i], 100000))
+            unk_97fb7c[i++] = 1;
+        unk_97fb7c[i - 1] = 2;
+        for (; i < 8; i++)
+            unk_97fb7c[i] = 0;
+        CFileMgr::CloseFile(fid);
+        CFileMgr::SetDir("");
+        CReplay::TriggerPlayback(0, 0.0f, 0.0f, 0.0f, false);
+        CReplay::bPlayingBackFromFile = true;
+        CReplay::bAllowLookAroundCam = true;
+        CReplay::StreamAllNecessaryCarsAndPeds();
+    }
+    CFileMgr::SetDir("");
+}
+
+void CReplay::Update()
+{
+    if (CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->DisablePlayerControls ||
+        FrontEndMenuManager.m_field5c || CEntryExitManager::ms_exitEnterState)
+    {
+        Init();
+        return;
+    }
+
+    if (CTimer::m_CodePause || CTimer::m_UserPause)
+        return;
+
+    switch (Mode)
+    {
+    case 0:
+        if (CTimer::m_snTimeInMilliseconds - unk_97fb40 > 26)
+        {
+            unk_97fb40 = CTimer::m_snTimeInMilliseconds;
+            RecordThisFrame();
+        }
+        break;
+    case 1:
+        PlayBackThisFrame();
+        break;
+    }
+
+    if (unk_c3efab || !bReplayEnabled)
+        return;
+
+    if (Mode == 0)
+    {
+        if (ControlsManager.GetIsKeyboardKeyJustDown(rsF1))
+            TriggerPlayback(0, 0.0f, 0.0f, 0.0f, false);
+        else if (ControlsManager.GetIsKeyboardKeyJustDown(rsF2))
+            SaveReplayToHD();
+        else if (ControlsManager.GetIsKeyboardKeyJustDown(rsF3))
+            PlayReplayFromHD();
+    }
+    else if (Mode == 1)
+    {
+        if (ControlsManager.GetIsKeyboardKeyJustDown(rsF1) || ControlsManager.GetIsKeyboardKeyJustDown(rsF3))
+            FinishPlayback();
     }
 }

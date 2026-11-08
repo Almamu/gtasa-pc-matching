@@ -71,7 +71,7 @@ public:
     static void MarkEverythingAsNew();
     static void EmptyReplayBuffer();
     static void SaveReplayToHD();
-    static void TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bLoadScene);
+    static void TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene);
     static void FinishPlayback();
     static void PlayBackThisFrame();
     static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, float Interpolation,
