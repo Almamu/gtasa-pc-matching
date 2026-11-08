@@ -1008,6 +1008,17 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// a draft, compiled outside NONMATCHING as its new is what emits CTaskComplexSeekEntity<Standard>'s copies (as
+// setpieces.cpp does with CSetPiece::Update). Android's, with PC's changes: the GivePedScriptedTask calls pass
+// CurrCommand; 1906 passes the seek task's own slow-down and height-change distances; 1917 stores the pitch through
+// memory; 1920 clears its target first; 1932 and 1968 take the script variable's address before strncpy; 1949 doesn't
+// clear the wanted level; 1963 and 1964 pick the cab and trailer with if/else and 1964 breaks the tow link (a virtual
+// on PC) from two branches; 1969 indexes the beat window through one index and uses the CRT's abs; 1972 goes through
+// a CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
+// are set in ifs. Every case's code is the original's, but cl tail-duplicates the GivePedScriptedTask joins of 1906,
+// 1935 and 1957 (0x1980 bytes against 0x1920), where the original keeps them joined and cross-jumps 1957 into 1906,
+// 1967 into 1923 and 1985 into 1903, and from 1923 on the scratch registers rotate. Which joins it duplicates moves
+// with unrelated cases (removing 1917 or 1952 keeps 1906 joined), so it seems to be a budget over the whole function
 Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

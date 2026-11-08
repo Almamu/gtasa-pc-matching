@@ -3,6 +3,9 @@ name,label
 ??0CTaskComplexSequence@@QAE@XZ,_ZN20CTaskComplexSequenceC2Ev
 ??0CTaskComplexTurnToFaceEntityOrCoord@@QAE@PAVCEntity@@MM@Z,_ZN35CTaskComplexTurnToFaceEntityOrCoordC2EP7CEntityff
 ??0CTaskSimpleCarDrive@@QAE@PAVCVehicle@@PAVCTaskUtilityLineUpPedWithCar@@_N@Z,_ZN19CTaskSimpleCarDriveC2EP8CVehicleP28CTaskUtilityLineUpPedWithCarb
+??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,_ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity
+??0CTaskSimpleSetCharDecisionMaker@@QAE@H@Z,??0CTaskSimpleSetCharDecisionMaker@@QAE@I@Z
+??0CTaskSimpleSlideToCoord@@QAE@ABVCVector@@MM@Z,CTaskSimpleSlideToCoord__ctor
 ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE@XZ,??1CTaskComplexMoveSeekEntity@@UAE@XZ
 ??1CEntitySeekPosCalculatorStandard@@QAE@XZ,??1CEntitySeekPosCalculator@@QAE@XZ
 ??1CTaskSimpleCarDrive@@UAE@XZ,_ZN19CTaskSimpleCarDriveD2Ev
@@ -27,6 +30,8 @@ name,label
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UBEHXZ,?getId@CTaskComplexMoveSeekEntity@@UAEI@Z
 ?GetTaskType@CTaskSimpleCarDriveTimed@@UBEHXZ,_ZNK24CTaskSimpleCarDriveTimed11GetTaskTypeEv
+?GetUniqueScriptThingIndex@CTheScripts@@SAHHE@Z,sub_4810c0
+?InitWinch@CVehicle@@QAEXH@Z,_CVehicleHeli__toggleMagnet
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE_NPAVCPed@@HPBVCEvent@@@Z,?makeAbortable@CTaskComplexMoveSeekEntity@@UAE_NPAVCPed@@IPAVCEntity@@@Z
 ?MakeAbortable@CTaskSimpleCarDrive@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN19CTaskSimpleCarDrive13MakeAbortableEP4CPediPK6CEvent
@@ -34,7 +39,9 @@ name,label
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessPed@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,_ZN19CTaskSimpleCarDrive10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleCarDriveTimed@@UAE_NPAVCPed@@@Z,_ZN24CTaskSimpleCarDriveTimed10ProcessPedEP4CPed
+?QueryPickedUpEntityWithWinch@CVehicle@@QAEPAVCPhysical@@XZ,sub_6d3cf0
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
+?ReleasePickedUpEntityWithWinch@CVehicle@@QAEXXZ,_CVehicleHeli__releaseMagnet
 ?RemoveFromWaitingForScriptBrainArray@CTheScripts@@SAXPAVCEntity@@F@Z,_ZN11CTheScripts36RemoveFromWaitingForScriptBrainArrayEP7CEntitys
 ?ScriptParams@@3PAHA,ScriptParams
 ?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A,_ZN11CTheScripts16ScriptsForBrainsE
@@ -55,5 +62,8 @@ name,label
 __local_src_Game_Control_script10__default_object_activation_range,unk_859d9c
 __real@00000000,fZero
 __real@38000000,unk_858b14
+__real@3c8efa35,unk_8595ec
+__real@42652ee0,_radToDeg
 __real@42c80000,unk_858628
+__real@43b40000,unk_859e2c
 __stricmp,strcasecmp
