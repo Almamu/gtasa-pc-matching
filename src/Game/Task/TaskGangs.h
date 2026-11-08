@@ -273,3 +273,44 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
 };
+
+class CTaskComplexGangFollower : public CTaskComplex
+{
+public:
+    static const float ms_fDistFromLeaderCanStop;
+    static const float ms_fDistFromLeaderCanStopSqr;
+    static const float ms_fTargetSlowDownDist;
+    static const float ms_fTargetSlowDownDistSqr;
+    static const float ms_fLeaderIsMovingDeltaDistSqr;
+    static const int ms_iMaxStaticCounter;
+    static uint32 ms_nUseClimbing;
+private:
+    // only m_pLeader's offset is checked (CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask)
+    CPedGroup *m_pPedGroup;  // 0x0c
+    CPed *m_pLeader;  // 0x10
+    CVector m_leaderInitialPos;
+    CVector m_offsetPos;
+    CVector m_initialOffsetPos;
+    float m_targetRadius;
+    uint8 m_groupMembershipIndex;
+    uint8 m_animsReferenced : 1;
+    uint8 m_leaveGroup : 1;
+    uint8 m_followLeader : 1;
+    uint8 m_inPlayersGroup : 1;
+    uint8 m_usingStandingStillOffsets : 1;
+    CTaskTimer m_exhaleTimer;
+public:
+    CTaskComplexGangFollower(CPedGroup *, CPed *, uint8, CVector, float);
+    virtual ~CTaskComplexGangFollower();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GANG_FOLLOWER; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetLeader() { return m_pLeader; }
+    void SetFollowLeader(bool8 val);
+    CVector GetOffset();
+    void SetOffset(CVector offset) { m_offsetPos = offset; }
+    void CalculateOffsetPosition(CVector &outVec);
+};

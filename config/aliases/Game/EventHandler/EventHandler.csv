@@ -1,5 +1,6 @@
 name,label
 ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMMEE@Z,CTaskComplexMoveSeekEntity__ctor
+??0CTaskComplexAvoidOtherPedWhileWandering@@QAE@PAVCPed@@ABVCVector@@H@Z,CTaskComplexMoveAvoidOtherPedWhileWandering__ctor
 ??0CTaskComplexFallAndGetUp@@QAE@HH@Z,CTaskComplexFallAndGetUp__ctor_0
 ??0CTaskComplexGangJoinRespond@@QAE@E@Z,CTask_86FB5C__constructor
 ??0CTaskComplexGetUpAndStandStill@@QAE@XZ,CTaskComplexGetUpAndStandStill__ctor
@@ -23,6 +24,7 @@ name,label
 ??_7CTaskSimpleOnEscalator@@6B@,??0_7CTaskSimpleOnEscalator@@6B@
 ??_C@_0BA@IGLFBDJE@CompDeadPedResp?$AA@,aCompdeadpedres
 ??_C@_0BB@GBLJCNKI@CompSexyVhclResp?$AA@,aCompsexyvhclre
+??_C@_0BD@GFBOCKKP@CompPotPedCollResp?$AA@,aComppotpedcoll
 ??_C@_0BE@NJNPBKNN@CompPartnerTaskResp?$AA@,aComppartnertas
 ??_C@_0BJ@OAFOEHOA@EventChatPartnerResponse?$AA@,aEventchatpartn
 ??_ECTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAXI@Z,??_GCTaskComplexUseClosestFreeScriptedAttractorRun@@UAEPAXI@Z
@@ -58,6 +60,7 @@ name,label
 ?CreateFirstSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,_ZN43CTaskComplexUseClosestFreeScriptedAttractor18CreateFirstSubTaskEP4CPed
 ?CreateNextSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,_ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
+?GetMoveStateFromGoToTask@CPedIntelligence@@QBEHXZ,sub_601d70
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorRun@@UBEHXZ,_ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv
