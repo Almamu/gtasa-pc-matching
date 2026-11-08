@@ -347,6 +347,7 @@ public:
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
     void SetPedType(int32 nPedType) { m_nPedType = nPedType; }
+    void ClearAll();
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);
@@ -406,8 +407,11 @@ public:
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    bool8 IsPlayingHandSignal();
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
+    CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
+    void UpdateStatEnteringVehicle();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
