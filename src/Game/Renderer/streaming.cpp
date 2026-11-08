@@ -1071,14 +1071,10 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 }
 #endif
 
-#ifdef NONMATCHING
-// Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds
 bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 {
-    CStreamingInfo *pHasLoaded = &ms_aInfoForModel[index];
     RwMemory memInfo;
-    int32 size;
-    bool fail, rt;
+    bool rt;
     CBaseModelInfo *pModelInfo;
 
     if (ms_aInfoForModel[index].GetStatus() != STREAMING_BIGFILE)
@@ -1088,9 +1084,8 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
         return false;
     }
 
-    size = ms_aInfoForModel[index].GetCdSize() * 2048;
     memInfo.start = (RwUInt8 *)pBuffer;
-    memInfo.length = size;
+    memInfo.length = ms_aInfoForModel[index].GetCdSize() * 2048;
 
     RwStream *pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
 
@@ -1099,7 +1094,7 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
         pModelInfo = CModelInfo::GetModelInfo(index);
         CTxdStore::SetCurrentTxd(pModelInfo->GetTexDictionary());
         rt = CFileLoader::FinishLoadClumpFile(pStream, index);
-        if (rt == true)
+        if (rt)
             rt = AddToLoadedVehiclesList(index);
         pModelInfo->RemoveRef();
         CTxdStore::RemoveRefWithoutDelete(pModelInfo->GetTexDictionary());
@@ -1115,19 +1110,18 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 
     RwStreamClose(pStream, &memInfo);
 
-    pHasLoaded->SetStatus(STREAMING_LOADED);
-    ms_memoryUsed += pHasLoaded->GetCdSize() * 2048;
+    ms_aInfoForModel[index].SetStatus(STREAMING_LOADED);
+    ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * 2048;
 
     if (!rt)
     {
         RemoveModel(index);
-        RequestModel(index, pHasLoaded->GetFlags());
+        RequestModel(index, ms_aInfoForModel[index].GetFlags());
         return false;
     }
 
     return true;
 }
-#endif
 
 #ifdef NONMATCHING
 // Android's and not checked against this build's asm: it isn't recorded, and stays in asm in both builds

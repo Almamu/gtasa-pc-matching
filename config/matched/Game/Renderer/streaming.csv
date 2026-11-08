@@ -49,6 +49,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4087e0,src/Game/Renderer/streaming.cpp,?RequestModel@CStreaming@@SAXHH@Z,matching,448,90,,,,
 4089a0,src/Game/Renderer/streaming.cpp,?RemoveModel@CStreaming@@SAXH@Z,matching,720,90,,,,
 408c70,src/Game/Renderer/streaming.cpp,?RequestVehicleUpgrade@CStreaming@@SAXHH@Z,matching,64,90,,,,
+408cb0,src/Game/Renderer/streaming.cpp,?FinishLoadingLargeFile@CStreaming@@SA_NPADH@Z,matching,368,90,,,,
 408e20,src/Game/Renderer/streaming.cpp,?GetNextFileOnCd@CStreaming@@SAHH_N@Z,nonmatching,560,90,,,,
 409050,src/Game/Renderer/streaming.cpp,?RequestFilesInChannel@CStreaming@@SAXH@Z,matching,80,90,,,,
 4090a0,src/Game/Renderer/streaming.cpp,?DeleteAllRwObjects@CStreaming@@SAXXZ,nonmatching,368,90,,,,
