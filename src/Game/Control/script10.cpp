@@ -1013,12 +1013,15 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 // CurrCommand; 1906 passes the seek task's own slow-down and height-change distances; 1917 stores the pitch through
 // memory; 1920 clears its target first; 1932 and 1968 take the script variable's address before strncpy; 1949 doesn't
 // clear the wanted level; 1963 and 1964 pick the cab and trailer with if/else and 1964 breaks the tow link (a virtual
-// on PC) from two branches; 1969 indexes the beat window through one index and uses the CRT's abs; 1972 goes through
-// a CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
-// are set in ifs. Every case's code is the original's, but cl tail-duplicates the GivePedScriptedTask joins of 1906,
-// 1935 and 1957 (0x1980 bytes against 0x1920), where the original keeps them joined and cross-jumps 1957 into 1906,
-// 1967 into 1923 and 1985 into 1903, and from 1923 on the scratch registers rotate. Which joins it duplicates moves
-// with unrelated cases (removing 1917 or 1952 keeps 1906 joined), so it seems to be a budget over the whole function
+// on PC) from two branches; 1969 tests its three conditions in one if with the CRT's abs; 1972 goes through a
+// CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
+// are set in ifs. 0x1980 bytes against 0x1920, from what cl does with the tails: it duplicates the GivePedScriptedTask
+// joins of 1906, 1935 and 1957 where the original keeps them joined, and cross-jumps 1903 into 1985, 1952 into 1980
+// and 1958's two StoreParameters, where the original cross-jumps 1957 into 1906, 1967 into 1923, 1985 into 1903,
+// 1931 into 1944 and 1988 into 1990's CMatrix destructor; from 1923 on the scratch registers rotate. Which
+// joins it duplicates moves with unrelated cases (removing 1917 or 1952 keeps 1906 joined), as if over a budget for
+// the whole function. 1969 also differs: the original works out the beat window's index once (lea edi, [eax + 0xa] or
+// [eax + 9]) and shares one body for both signs, which only a goto between the two cases reproduced
 Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -1048,7 +1051,6 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     Int32 SearchLightIndex;
     tBeatInfo *pBeatInfo;
     Int32 TimeTillNextBeat, TimeSinceLastBeat;
-    Int32 BeatIndex;  // ours: PC's beat window index (Android adds to ActualIndex in each use)
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     CQuaternion temp_quat(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1583,28 +1585,26 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
         if (ActualIndex < 0)
         {
-            BeatIndex = ActualIndex + 10;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[BeatIndex].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 10].Time;
                 ScriptParams[0] = TimeTillNextBeat;
-                ScriptParams[1] = pBeatInfo->BeatWindow[BeatIndex].Type;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 10].Type;
                 ScriptParams[2] = pBeatInfo->BeatNumber;
                 bFoundBeatInfo = true;
             }
         }
         else if (ActualIndex != 0)
         {
-            BeatIndex = ActualIndex + 9;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[BeatIndex].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 9].Time;
                 ScriptParams[0] = TimeTillNextBeat;
-                ScriptParams[1] = pBeatInfo->BeatWindow[BeatIndex].Type;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 9].Type;
                 ScriptParams[2] = pBeatInfo->BeatNumber;
                 bFoundBeatInfo = true;
             }
