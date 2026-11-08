@@ -1216,6 +1216,522 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
     }
 }
 
+#ifdef NONMATCHING
+// Android's, but for the normal's compressed z, PointsOnToList zeroed before InOrOut, and Distance tested before InOrOut
+// when closing each edge. 0x25 bytes short of the original, all in the x87 code that interpolates a cut point: in the
+// first and third edges' cases the original works out the list's x as Point's term first (fld st(1) twice), where this
+// and every texture line take Point - 1's first, and in the second edge it schedules one store pair earlier, with an
+// fxch more; the loop paddings after them then differ. Writing the terms the other way round, either factor first, or
+// the list lines before the texture ones changed nothing. With Android's InOrOut-first test in the third edge it comes
+// out the original's size, but that block then sits after the loop instead of inside it
+void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, float XMax, float YMax, CVector *pShadowPos,
+                                  float ForwardX, float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red,
+                                  UInt8 Green, UInt8 Blue, float ShadowDepth, float TextureScale, CPolyBunch **ppBunch,
+                                  UInt8 *lightingMult, Int32 ShadowType)
+{
+    static CVector List[2][10];
+    static CVector Texture[2][10];
+    static CVector Points[4];
+    CVector *pToList, *pFromList, *pToTexture, *pFromTexture;
+    CVector Vtx1, Vtx2, Vtx3;
+    Int32 i, PointsOnToList, PointsOnFromList;
+    float DeltaX, DeltaY, Distance, OldDistance, Interp;
+    Int16 InOrOut, ToList, FromList;
+    // InOrOut's values: the DWARF's anonymous enum, declared in this function (Shadows.cpp:2579)
+    enum
+    {
+        INOROUT_FIRST,  // the polygon's first point
+        INOROUT_IN,
+        INOROUT_OUT,
+    };
+
+    CColModel *pColModel = &CModelInfo::GetColModel(pEntity->GetModelIndex());
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    if (!pColData || pColData->m_nNoOfTriangles == 0)
+        return;
+
+    CCollision::CalculateTrianglePlanes(pColModel);
+
+    const float ForwardTX = ForwardX * pEntity->GetMatrix().GetRight().x + ForwardY * pEntity->GetMatrix().GetRight().y;
+    const float ForwardTY =
+        ForwardX * pEntity->GetMatrix().GetForward().x + ForwardY * pEntity->GetMatrix().GetForward().y;
+    const float SideTX = SideX * pEntity->GetMatrix().GetRight().x + SideY * pEntity->GetMatrix().GetRight().y;
+    const float SideTY = SideX * pEntity->GetMatrix().GetForward().x + SideY * pEntity->GetMatrix().GetForward().y;
+    const float BaseX = pShadowPos->x - pEntity->GetPosition().x;
+    const float BaseY = pShadowPos->y - pEntity->GetPosition().y;
+    const float BaseTX = BaseX * pEntity->GetMatrix().GetRight().x + BaseY * pEntity->GetMatrix().GetRight().y;
+    const float BaseTY = BaseX * pEntity->GetMatrix().GetForward().x + BaseY * pEntity->GetMatrix().GetForward().y;
+
+    Points[0].x = BaseTX + ForwardTX - SideTX;
+    Points[0].y = BaseTY + ForwardTY - SideTY;
+    Points[1].x = BaseTX + ForwardTX + SideTX;
+    Points[1].y = BaseTY + ForwardTY + SideTY;
+    Points[2].x = BaseTX - ForwardTX + SideTX;
+    Points[2].y = BaseTY - ForwardTY + SideTY;
+    Points[3].x = BaseTX - ForwardTX - SideTX;
+    Points[3].y = BaseTY - ForwardTY - SideTY;
+
+    const float ShadowZXFormed = pShadowPos->z - pEntity->GetPosition().z;
+
+    float MinTX, MaxTX, MinTY, MaxTY;
+
+    MinTX = CMaths::Min(CMaths::Min(Points[0].x, Points[1].x), CMaths::Min(Points[2].x, Points[3].x));
+    MaxTX = CMaths::Max(CMaths::Max(Points[0].x, Points[1].x), CMaths::Max(Points[2].x, Points[3].x));
+    MinTY = CMaths::Min(CMaths::Min(Points[0].y, Points[1].y), CMaths::Min(Points[2].y, Points[3].y));
+    MaxTY = CMaths::Max(CMaths::Max(Points[0].y, Points[1].y), CMaths::Max(Points[2].y, Points[3].y));
+
+    Int32 NumSect = pColData->m_useColModelSections ? pColData->GetNoOfColModelSections() : 1;
+
+    for (i = 0; i < NumSect; i++)
+    {
+        bool bDoThisSegment = true;
+        Int32 StartTri, EndTri;
+        if (pColData->m_useColModelSections)
+        {
+            const CColModelSection &section = pColData->GetColModelSection(i);
+            if (MaxTX > section.bb.m_vecMin.x && MinTX < section.bb.m_vecMax.x && MaxTY > section.bb.m_vecMin.y &&
+                MinTY < section.bb.m_vecMax.y)
+            {
+                StartTri = section.startIndex;
+                EndTri = section.endIndex + 1;
+            }
+            else
+                bDoThisSegment = false;
+        }
+        else
+        {
+            StartTri = 0;
+            EndTri = pColData->m_nNoOfTriangles;
+        }
+
+        if (bDoThisSegment)
+        {
+            for (int32 Tri = StartTri; Tri < EndTri; Tri++)
+            {
+                if (CMaths::Abs(DecompressNormalFloat(pColData->m_pTrianglePlaneArray[Tri].m_compressedNormal.z)) > 0.1f)
+                {
+                    CColTriangle &tri = pColData->m_pTriangleArray[Tri];
+                    pColData->GetTrianglePoint(Vtx1, tri.m_nIndex1);
+                    pColData->GetTrianglePoint(Vtx2, tri.m_nIndex2);
+                    pColData->GetTrianglePoint(Vtx3, tri.m_nIndex3);
+
+                    if (Vtx1.x > MinTX || Vtx2.x > MinTX || Vtx3.x > MinTX)
+                        if (Vtx1.x < MaxTX || Vtx2.x < MaxTX || Vtx3.x < MaxTX)
+                            if (Vtx1.y > MinTY || Vtx2.y > MinTY || Vtx3.y > MinTY)
+                                if (Vtx1.y < MaxTY || Vtx2.y < MaxTY || Vtx3.y < MaxTY)
+                                    if (Vtx1.z < ShadowZXFormed || Vtx2.z < ShadowZXFormed || Vtx3.z < ShadowZXFormed)
+                                        if (Vtx1.z > (ShadowZXFormed - ShadowDepth) ||
+                                            Vtx2.z > (ShadowZXFormed - ShadowDepth) ||
+                                            Vtx3.z > (ShadowZXFormed - ShadowDepth))
+                                        {
+                                            List[0][0].x = Points[0].x;
+                                            List[0][0].y = Points[0].y;
+                                            List[0][1].x = Points[1].x;
+                                            List[0][1].y = Points[1].y;
+                                            List[0][2].x = Points[2].x;
+                                            List[0][2].y = Points[2].y;
+                                            List[0][3].x = Points[3].x;
+                                            List[0][3].y = Points[3].y;
+                                            Texture[0][0].x = 0.0f;
+                                            Texture[0][0].y = 0.0f;
+                                            Texture[0][1].x = 1.0f;
+                                            Texture[0][1].y = 0.0f;
+                                            Texture[0][2].x = 1.0f;
+                                            Texture[0][2].y = 1.0f;
+                                            Texture[0][3].x = 0.0f;
+                                            Texture[0][3].y = 1.0f;
+
+                                            PointsOnToList = 0;
+                                            InOrOut = INOROUT_FIRST;
+                                            PointsOnFromList = 4;
+                                            ToList = 1;
+                                            FromList = 0;
+
+                                            pToList = List[ToList];
+                                            pFromList = List[FromList];
+                                            pToTexture = Texture[ToList];
+                                            pFromTexture = Texture[FromList];
+
+                                            for (Int32 Point = 0; Point < PointsOnFromList; Point++)
+                                            {
+                                                DeltaX = Vtx2.x - Vtx1.x;
+                                                DeltaY = Vtx2.y - Vtx1.y;
+                                                Distance = (pFromList[Point].x - Vtx1.x) * DeltaY -
+                                                           (pFromList[Point].y - Vtx1.y) * DeltaX;
+                                                if (Distance > 0.0f)
+                                                {
+                                                    switch (InOrOut)
+                                                    {
+                                                    case INOROUT_FIRST:
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    case INOROUT_IN:
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    case INOROUT_OUT:
+                                                        OldDistance = (pFromList[Point - 1].x - Vtx1.x) * DeltaY -
+                                                                      (pFromList[Point - 1].y - Vtx1.y) * DeltaX;
+                                                        Interp = CMaths::Abs(OldDistance) /
+                                                                 (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                        pToTexture[PointsOnToList].x =
+                                                            pFromTexture[Point].x * Interp +
+                                                            pFromTexture[Point - 1].x * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].y =
+                                                            pFromTexture[Point].y * Interp +
+                                                            pFromTexture[Point - 1].y * (1.0f - Interp);
+                                                        pToList[PointsOnToList].x =
+                                                            pFromList[Point].x * Interp +
+                                                            pFromList[Point - 1].x * (1.0f - Interp);
+                                                        pToList[PointsOnToList++].y =
+                                                            pFromList[Point].y * Interp +
+                                                            pFromList[Point - 1].y * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    }
+                                                    InOrOut = INOROUT_IN;
+                                                }
+                                                else
+                                                {
+                                                    switch (InOrOut)
+                                                    {
+                                                    case INOROUT_IN:
+                                                        OldDistance = (pFromList[Point - 1].x - Vtx1.x) * DeltaY -
+                                                                      (pFromList[Point - 1].y - Vtx1.y) * DeltaX;
+                                                        Interp = CMaths::Abs(OldDistance) /
+                                                                 (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                        pToTexture[PointsOnToList].x =
+                                                            pFromTexture[Point].x * Interp +
+                                                            pFromTexture[Point - 1].x * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].y =
+                                                            pFromTexture[Point].y * Interp +
+                                                            pFromTexture[Point - 1].y * (1.0f - Interp);
+                                                        pToList[PointsOnToList].x =
+                                                            pFromList[Point].x * Interp +
+                                                            pFromList[Point - 1].x * (1.0f - Interp);
+                                                        pToList[PointsOnToList++].y =
+                                                            pFromList[Point].y * Interp +
+                                                            pFromList[Point - 1].y * (1.0f - Interp);
+                                                        break;
+                                                    }
+                                                    InOrOut = INOROUT_OUT;
+                                                }
+                                            }
+                                            Distance =
+                                                (pFromList[0].x - Vtx1.x) * DeltaY - (pFromList[0].y - Vtx1.y) * DeltaX;
+                                            if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
+                                                (Distance <= 0.0f && InOrOut == INOROUT_IN))
+                                            {
+                                                OldDistance = (pFromList[PointsOnFromList - 1].x - Vtx1.x) * DeltaY -
+                                                              (pFromList[PointsOnFromList - 1].y - Vtx1.y) * DeltaX;
+                                                Interp = CMaths::Abs(OldDistance) /
+                                                         (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                pToTexture[PointsOnToList].x =
+                                                    pFromTexture[0].x * Interp +
+                                                    pFromTexture[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToTexture[PointsOnToList].y =
+                                                    pFromTexture[0].y * Interp +
+                                                    pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
+                                                pToList[PointsOnToList].x =
+                                                    pFromList[0].x * Interp +
+                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToList[PointsOnToList++].y =
+                                                    pFromList[0].y * Interp +
+                                                    pFromList[PointsOnFromList - 1].y * (1.0f - Interp);
+                                            }
+
+                                            PointsOnFromList = PointsOnToList;
+                                            FromList = ToList;
+                                            ToList = 1 - ToList;
+                                            pFromList = List[FromList];
+                                            pToList = List[ToList];
+                                            pFromTexture = Texture[FromList];
+                                            pToTexture = Texture[ToList];
+
+                                            PointsOnToList = 0;
+                                            InOrOut = INOROUT_FIRST;
+                                            for (Int32 Point = 0; Point < PointsOnFromList; Point++)
+                                            {
+                                                DeltaX = Vtx3.x - Vtx2.x;
+                                                DeltaY = Vtx3.y - Vtx2.y;
+                                                Distance = (pFromList[Point].x - Vtx2.x) * DeltaY -
+                                                           (pFromList[Point].y - Vtx2.y) * DeltaX;
+                                                if (Distance > 0.0f)
+                                                {
+                                                    switch (InOrOut)
+                                                    {
+                                                    case INOROUT_FIRST:
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    case INOROUT_IN:
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    case INOROUT_OUT:
+                                                        OldDistance = (pFromList[Point - 1].x - Vtx2.x) * DeltaY -
+                                                                      (pFromList[Point - 1].y - Vtx2.y) * DeltaX;
+                                                        Interp = CMaths::Abs(OldDistance) /
+                                                                 (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                        pToTexture[PointsOnToList].x =
+                                                            pFromTexture[Point].x * Interp +
+                                                            pFromTexture[Point - 1].x * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].y =
+                                                            pFromTexture[Point].y * Interp +
+                                                            pFromTexture[Point - 1].y * (1.0f - Interp);
+                                                        pToList[PointsOnToList].x =
+                                                            pFromList[Point].x * Interp +
+                                                            pFromList[Point - 1].x * (1.0f - Interp);
+                                                        pToList[PointsOnToList++].y =
+                                                            pFromList[Point].y * Interp +
+                                                            pFromList[Point - 1].y * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    }
+                                                    InOrOut = INOROUT_IN;
+                                                }
+                                                else
+                                                {
+                                                    switch (InOrOut)
+                                                    {
+                                                    case INOROUT_IN:
+                                                        OldDistance = (pFromList[Point - 1].x - Vtx2.x) * DeltaY -
+                                                                      (pFromList[Point - 1].y - Vtx2.y) * DeltaX;
+                                                        Interp = CMaths::Abs(OldDistance) /
+                                                                 (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                        pToTexture[PointsOnToList].x =
+                                                            pFromTexture[Point].x * Interp +
+                                                            pFromTexture[Point - 1].x * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].y =
+                                                            pFromTexture[Point].y * Interp +
+                                                            pFromTexture[Point - 1].y * (1.0f - Interp);
+                                                        pToList[PointsOnToList].x =
+                                                            pFromList[Point].x * Interp +
+                                                            pFromList[Point - 1].x * (1.0f - Interp);
+                                                        pToList[PointsOnToList++].y =
+                                                            pFromList[Point].y * Interp +
+                                                            pFromList[Point - 1].y * (1.0f - Interp);
+                                                        break;
+                                                    }
+                                                    InOrOut = INOROUT_OUT;
+                                                }
+                                            }
+                                            Distance =
+                                                (pFromList[0].x - Vtx2.x) * DeltaY - (pFromList[0].y - Vtx2.y) * DeltaX;
+                                            if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
+                                                (Distance <= 0.0f && InOrOut == INOROUT_IN))
+                                            {
+                                                OldDistance = (pFromList[PointsOnFromList - 1].x - Vtx2.x) * DeltaY -
+                                                              (pFromList[PointsOnFromList - 1].y - Vtx2.y) * DeltaX;
+                                                Interp = CMaths::Abs(OldDistance) /
+                                                         (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                pToTexture[PointsOnToList].x =
+                                                    pFromTexture[0].x * Interp +
+                                                    pFromTexture[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToTexture[PointsOnToList].y =
+                                                    pFromTexture[0].y * Interp +
+                                                    pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
+                                                pToList[PointsOnToList].x =
+                                                    pFromList[0].x * Interp +
+                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToList[PointsOnToList++].y =
+                                                    pFromList[0].y * Interp +
+                                                    pFromList[PointsOnFromList - 1].y * (1.0f - Interp);
+                                            }
+
+                                            PointsOnFromList = PointsOnToList;
+                                            FromList = ToList;
+                                            ToList = 1 - ToList;
+                                            pFromList = List[FromList];
+                                            pToList = List[ToList];
+                                            pFromTexture = Texture[FromList];
+                                            pToTexture = Texture[ToList];
+
+                                            PointsOnToList = 0;
+                                            InOrOut = INOROUT_FIRST;
+                                            for (Int32 Point = 0; Point < PointsOnFromList; Point++)
+                                            {
+                                                DeltaX = Vtx1.x - Vtx3.x;
+                                                DeltaY = Vtx1.y - Vtx3.y;
+                                                Distance = (pFromList[Point].x - Vtx3.x) * DeltaY -
+                                                           (pFromList[Point].y - Vtx3.y) * DeltaX;
+                                                if (Distance > 0.0f)
+                                                {
+                                                    switch (InOrOut)
+                                                    {
+                                                    case INOROUT_FIRST:
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    case INOROUT_IN:
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    case INOROUT_OUT:
+                                                        OldDistance = (pFromList[Point - 1].x - Vtx3.x) * DeltaY -
+                                                                      (pFromList[Point - 1].y - Vtx3.y) * DeltaX;
+                                                        Interp = CMaths::Abs(OldDistance) /
+                                                                 (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                        pToTexture[PointsOnToList].x =
+                                                            pFromTexture[Point].x * Interp +
+                                                            pFromTexture[Point - 1].x * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].y =
+                                                            pFromTexture[Point].y * Interp +
+                                                            pFromTexture[Point - 1].y * (1.0f - Interp);
+                                                        pToList[PointsOnToList].x =
+                                                            pFromList[Point].x * Interp +
+                                                            pFromList[Point - 1].x * (1.0f - Interp);
+                                                        pToList[PointsOnToList++].y =
+                                                            pFromList[Point].y * Interp +
+                                                            pFromList[Point - 1].y * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].x = pFromTexture[Point].x;
+                                                        pToTexture[PointsOnToList].y = pFromTexture[Point].y;
+                                                        pToList[PointsOnToList].x = pFromList[Point].x;
+                                                        pToList[PointsOnToList++].y = pFromList[Point].y;
+                                                        break;
+                                                    }
+                                                    InOrOut = INOROUT_IN;
+                                                }
+                                                else
+                                                {
+                                                    switch (InOrOut)
+                                                    {
+                                                    case INOROUT_IN:
+                                                        OldDistance = (pFromList[Point - 1].x - Vtx3.x) * DeltaY -
+                                                                      (pFromList[Point - 1].y - Vtx3.y) * DeltaX;
+                                                        Interp = CMaths::Abs(OldDistance) /
+                                                                 (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                        pToTexture[PointsOnToList].x =
+                                                            pFromTexture[Point].x * Interp +
+                                                            pFromTexture[Point - 1].x * (1.0f - Interp);
+                                                        pToTexture[PointsOnToList].y =
+                                                            pFromTexture[Point].y * Interp +
+                                                            pFromTexture[Point - 1].y * (1.0f - Interp);
+                                                        pToList[PointsOnToList].x =
+                                                            pFromList[Point].x * Interp +
+                                                            pFromList[Point - 1].x * (1.0f - Interp);
+                                                        pToList[PointsOnToList++].y =
+                                                            pFromList[Point].y * Interp +
+                                                            pFromList[Point - 1].y * (1.0f - Interp);
+                                                        break;
+                                                    }
+                                                    InOrOut = INOROUT_OUT;
+                                                }
+                                            }
+                                            Distance =
+                                                (pFromList[0].x - Vtx3.x) * DeltaY - (pFromList[0].y - Vtx3.y) * DeltaX;
+                                            if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
+                                                (Distance <= 0.0f && InOrOut == INOROUT_IN))
+                                            {
+                                                OldDistance = (pFromList[PointsOnFromList - 1].x - Vtx3.x) * DeltaY -
+                                                              (pFromList[PointsOnFromList - 1].y - Vtx3.y) * DeltaX;
+                                                Interp = CMaths::Abs(OldDistance) /
+                                                         (CMaths::Abs(OldDistance) + CMaths::Abs(Distance));
+                                                pToTexture[PointsOnToList].x =
+                                                    pFromTexture[0].x * Interp +
+                                                    pFromTexture[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToTexture[PointsOnToList].y =
+                                                    pFromTexture[0].y * Interp +
+                                                    pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
+                                                pToList[PointsOnToList].x =
+                                                    pFromList[0].x * Interp +
+                                                    pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToList[PointsOnToList++].y =
+                                                    pFromList[0].y * Interp +
+                                                    pFromList[PointsOnFromList - 1].y * (1.0f - Interp);
+                                            }
+
+                                            if (PointsOnToList >= 3)
+                                            {
+                                                CVector normal;
+                                                pColData->m_pTrianglePlaneArray[Tri].GetNormal(normal);
+                                                const float NormOffSet = DotProduct(normal, Vtx1);
+                                                for (int32 C = 0; C < PointsOnToList; C++)
+                                                    pToList[C].z = -(normal.x * pToList[C].x + normal.y * pToList[C].y -
+                                                                     NormOffSet) /
+                                                                   normal.z;
+
+                                                for (int32 C = 0; C < PointsOnToList; C++)
+                                                {
+                                                    const float TempListX = pToList[C].x;
+                                                    pToList[C].x = TempListX * pEntity->GetMatrix().GetRight().x +
+                                                                   pToList[C].y * pEntity->GetMatrix().GetForward().x +
+                                                                   pEntity->GetPosition().x;
+                                                    pToList[C].y = TempListX * pEntity->GetMatrix().GetRight().y +
+                                                                   pToList[C].y * pEntity->GetMatrix().GetForward().y +
+                                                                   pEntity->GetPosition().y;
+                                                    pToList[C].z = pEntity->GetPosition().z + pToList[C].z;
+                                                }
+
+                                                *lightingMult = pColData->m_pTriangleArray[Tri].m_nLighting;
+
+                                                if (ppBunch)
+                                                {
+                                                    if (pEmptyBunchList)
+                                                    {
+                                                        CPolyBunch *pOurBunch = pEmptyBunchList;
+                                                        pEmptyBunchList = pEmptyBunchList->pNext;
+                                                        pOurBunch->pNext = *ppBunch;
+                                                        *ppBunch = pOurBunch;
+                                                        pOurBunch->NumPoints = PointsOnToList;
+                                                        for (int32 C = 0; C < PointsOnToList; C++)
+                                                        {
+                                                            pOurBunch->Coors[C] = pToList[C];
+                                                            pOurBunch->nTextureX[C] = pToTexture[C].x * 200.0f;
+                                                            pOurBunch->nTextureY[C] = pToTexture[C].y * 200.0f;
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    RwIm3DVertex *pVertices;
+                                                    RwImVertexIndex *pIndices;
+                                                    RenderBuffer::StartStoring((PointsOnToList - 2) * 3, PointsOnToList,
+                                                                               &pIndices, &pVertices);
+                                                    uint8 colR, colG, colB;
+                                                    AffectColourWithLighting(ShadowType, *lightingMult, Red, Green,
+                                                                             Blue, &colR, &colG, &colB);
+                                                    for (int32 C = 0; C < PointsOnToList; C++)
+                                                    {
+                                                        RwIm3DVertexSetRGBA(&pVertices[C], colR, colG, colB,
+                                                                            Brightness);
+                                                        RwIm3DVertexSetU(&pVertices[C], pToTexture[C].x * TextureScale);
+                                                        RwIm3DVertexSetV(&pVertices[C], pToTexture[C].y * TextureScale);
+                                                        RwIm3DVertexSetPos(&pVertices[C], pToList[C].x, pToList[C].y,
+                                                                           pToList[C].z + 0.06f);
+                                                    }
+                                                    for (int32 C = 0; C < (PointsOnToList - 2) * 3; C++)
+                                                        pIndices[C] = ShadowIndexList[C];
+                                                    RenderBuffer::StopStoring();
+                                                }
+                                            }
+                                        }
+                }
+            }
+        }
+    }
+}
+#endif
+
 struct ProjectionParam
 {
     RwV3d at;  // 0x0
