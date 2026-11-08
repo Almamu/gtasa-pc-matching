@@ -2520,6 +2520,461 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 }
 
 #ifdef NONMATCHING
+// Four bytes differ: in the first CalculateMapLimits, inlined, the original adds map_limit_right as MAP_OFFSET_X +
+// NEW_MAP_SCALE (fld [0x68]; fadd [0x64]) and this as NEW_MAP_SCALE + MAP_OFFSET_X; the second one, the same inline at
+// the end, comes out like the original's. The sum's operand order, the four limits written out in any order, the
+// centre's lines before the limits and an explicit reciprocal made no difference
+// Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
+// Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
+// m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
+void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
+{
+    switch (CurrentScreen)
+    {
+    case SCR_MAP:
+        if (!m_field5b)
+        {
+            static UInt32 LastMapPress;
+            CVector2D radarPt;
+            CVector2D screenPt;
+            Int32 max_n = 60;
+            Int32 max_s = 388;
+            Int32 max_w = 60;
+            Int32 max_e = 580;
+
+            FrontEndMenuManager.DisplayingMap = true;
+
+            float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
+            CalculateMapLimits(&map_limit_top, &map_limit_bottom, &map_limit_left, &map_limit_right);
+
+            float centre_pos_x = 320.0f - MAP_OFFSET_X;
+            float centre_pos_y = 224.0f - MAP_OFFSET_Y;
+            float percentage_x = centre_pos_x / NEW_MAP_SCALE;
+            float percentage_y = centre_pos_y / NEW_MAP_SCALE;
+
+            if (m_field30 < 0)
+            {
+                // the waypoint
+                if (CPad::GetPad(CurrentPadInUse)->CircleJustDown() ||
+                    (CPad::GetPad(CurrentPadInUse)->GetRightMouseButtonJustDown() &&
+                     !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()) ||
+                    (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['T'] &&
+                     !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['T']) ||
+                    (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['t'] &&
+                     !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['t']))
+                {
+                    if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
+                    {
+                        if (m_field2c)
+                        {
+                            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
+                            CRadar::ClearBlip(m_field2c);
+                            m_field2c = 0;
+                        }
+                        else
+                        {
+                            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+                            // 41 is the waypoint's sprite (Android's RADAR_SPRITE_WAYPOINT)
+                            m_field2c = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(m_field70, m_field74, 0.0f), 0,
+                                                             BLIPDISPLAY_BLIPONLY, "CODEWAY");
+                            CRadar::SetBlipSprite(m_field2c, 41);
+                        }
+                    }
+                }
+
+                // zooming out
+                if (((CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2 &&
+                      !CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2) ||
+                     CPad::GetPad(CurrentPadInUse)->GetMsWheelForward() ||
+                     CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGUP) &&
+                    GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                {
+                    if (NEW_MAP_SCALE < 1100.0f)
+                    {
+                        NEW_MAP_SCALE += 7.0f;
+                        if (CPad::GetPad(CurrentPadInUse)->GetMsWheelForward())
+                            NEW_MAP_SCALE += 21.0f;
+                        float amount_to_adjust_x = percentage_x * NEW_MAP_SCALE - centre_pos_x;
+                        float amount_to_adjust_y = percentage_y * NEW_MAP_SCALE - centre_pos_y;
+                        MAP_OFFSET_X -= amount_to_adjust_x;
+                        MAP_OFFSET_Y -= amount_to_adjust_y;
+                    }
+                    else
+                        NEW_MAP_SCALE = 1100.0f;
+
+                    CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                    CRadar::LimitRadarPoint(radarPt);
+                    CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+                    while (screenPt.x > max_e - 4)
+                    {
+                        m_field70 -= 1.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                    }
+                    while (screenPt.x < max_w + 4)
+                    {
+                        m_field70 += 1.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                    }
+                    while (screenPt.y < max_n + 4)
+                    {
+                        m_field74 -= 1.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                    }
+                    while (screenPt.y > max_s - 4)
+                    {
+                        m_field74 += 1.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                    }
+                }
+
+                // zooming in
+                if (((CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2 &&
+                      !CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2) ||
+                     CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward() ||
+                     CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGDN) &&
+                    GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                {
+                    if (NEW_MAP_SCALE > 300.0f)
+                    {
+                        NEW_MAP_SCALE -= 7.0f;
+                        if (CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward())
+                            NEW_MAP_SCALE -= 21.0f;
+                        float amount_to_adjust_x = percentage_x * NEW_MAP_SCALE - centre_pos_x;
+                        float amount_to_adjust_y = percentage_y * NEW_MAP_SCALE - centre_pos_y;
+                        MAP_OFFSET_X -= amount_to_adjust_x;
+                        MAP_OFFSET_Y -= amount_to_adjust_y;
+                    }
+                    else
+                        NEW_MAP_SCALE = 300.0f;
+                }
+
+                CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                CRadar::LimitRadarPoint(radarPt);
+                CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+
+                int16 XAxis;
+                int16 YAxis;
+
+                XAxis = 0;
+                YAxis = 0;
+                if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kUP)
+                    YAxis = -128;
+                if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kDOWN)
+                    YAxis = 128;
+                if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kLEFT)
+                    XAxis = -128;
+                if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kRIGHT)
+                    XAxis = 128;
+                if (CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX)
+                    XAxis = CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX;
+                if (CPad::GetPad(CurrentPadInUse)->NewState.LeftStickY)
+                    YAxis = CPad::GetPad(CurrentPadInUse)->NewState.LeftStickY;
+                if (CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX)
+                    XAxis = CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX;
+                if (CPad::GetPad(CurrentPadInUse)->NewState.DPadUp)
+                    YAxis = -(CPad::GetPad(CurrentPadInUse)->NewState.DPadUp * 0.6f);
+                if (CPad::GetPad(CurrentPadInUse)->NewState.DPadDown)
+                    YAxis = CPad::GetPad(CurrentPadInUse)->NewState.DPadDown * 0.6f;
+                if (CPad::GetPad(CurrentPadInUse)->NewState.DPadLeft)
+                    XAxis = -(CPad::GetPad(CurrentPadInUse)->NewState.DPadLeft * 0.6f);
+                if (CPad::GetPad(CurrentPadInUse)->NewState.DPadRight)
+                    XAxis = CPad::GetPad(CurrentPadInUse)->NewState.DPadRight * 0.6f;
+
+                // the mouse: held down on the map it moves the map, else the cursor follows it
+                uint8 ScrollSpeed = 2;
+                bool8 bMoveMap = false;
+                if (DisplayTheMouse)
+                {
+                    ScrollSpeed = 50;
+                    if (MousePosY > StretchY(60.0f) && MousePosY < StretchY(388.0f) && MousePosX > StretchX(60.0f) &&
+                        MousePosX < StretchX(580.0f))
+                    {
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        if (CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn())
+                        {
+                            bMoveMap = true;
+                            if (MousePosX < RsGlobal.screenWidth / 2)
+                                XAxis = -(128.0f - MousePosX / StretchX(320.0f) * 128.0f);
+                            else if (MousePosX > RsGlobal.screenWidth / 2)
+                                XAxis = (MousePosX - StretchX(320.0f)) / StretchX(320.0f) * 128.0f;
+                            if (MousePosY < RsGlobal.screenHeight / 2)
+                                YAxis = -(128.0f - MousePosY / StretchY(224.0f) * 128.0f);
+                            else if (MousePosY > RsGlobal.screenHeight / 2)
+                                YAxis = (MousePosY - StretchY(224.0f)) / StretchY(224.0f) * 128.0f;
+                        }
+                        else
+                        {
+                            XAxis = 0;
+                            YAxis = 0;
+                            while (MousePosX < StretchX(screenPt.x) && screenPt.x > max_w + 4)
+                            {
+                                m_field70 -= 14.0f;
+                                CRadar::TransformRealWorldPointToRadarSpace(
+                                    radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                                CRadar::LimitRadarPoint(radarPt);
+                                CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                            }
+                            while (MousePosX > StretchX(screenPt.x) && screenPt.x < max_e - 4)
+                            {
+                                m_field70 -= -14.0f;
+                                CRadar::TransformRealWorldPointToRadarSpace(
+                                    radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                                CRadar::LimitRadarPoint(radarPt);
+                                CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                            }
+                            while (MousePosY < StretchY(screenPt.y) && screenPt.y > max_n + 4)
+                            {
+                                m_field74 += 14.0f;
+                                CRadar::TransformRealWorldPointToRadarSpace(
+                                    radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                                CRadar::LimitRadarPoint(radarPt);
+                                CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                            }
+                            while (MousePosY > StretchY(screenPt.y) && screenPt.y < max_s - 4)
+                            {
+                                m_field74 -= 14.0f;
+                                CRadar::TransformRealWorldPointToRadarSpace(
+                                    radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                                CRadar::LimitRadarPoint(radarPt);
+                                CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                            }
+                        }
+                    }
+                }
+                else
+                    bMoveMap = true;
+
+                // the map moves until it reaches its edge, then the cursor does
+                if (XAxis > 0)
+                {
+                    if (map_limit_right <= max_e || screenPt.x < 320.0f || !bMoveMap)
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.x < max_e - 4)
+                            m_field70 -= (-XAxis / 128.0f) * (ScrollSpeed * 7);
+                    }
+                    else
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                            MAP_OFFSET_X -= (XAxis / 128.0f) * 7.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        while (map_limit_right > max_e && screenPt.x < 320.0f)
+                        {
+                            m_field70 += 1.0f;
+                            CRadar::TransformRealWorldPointToRadarSpace(
+                                radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                            CRadar::LimitRadarPoint(radarPt);
+                            CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        }
+                    }
+                }
+                if (XAxis < 0)
+                {
+                    if (map_limit_left >= max_w || screenPt.x > 320.0f || !bMoveMap)
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.x > max_w + 4)
+                            m_field70 += ScrollSpeed * 7 * (XAxis / 128.0f);
+                    }
+                    else
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                            MAP_OFFSET_X += (-XAxis / 128.0f) * 7.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        while (map_limit_left < max_w && screenPt.x > 320.0f)
+                        {
+                            m_field70 -= 1.0f;
+                            CRadar::TransformRealWorldPointToRadarSpace(
+                                radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                            CRadar::LimitRadarPoint(radarPt);
+                            CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        }
+                    }
+                }
+                if (YAxis > 0)
+                {
+                    if (map_limit_bottom <= max_s || screenPt.y < 224.0f || !bMoveMap)
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.y < max_s - 4)
+                            m_field74 -= ScrollSpeed * 7 * (YAxis / 128.0f);
+                    }
+                    else
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                            MAP_OFFSET_Y -= (YAxis / 128.0f) * 7.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        while (map_limit_bottom > max_s && screenPt.y < 224.0f)
+                        {
+                            m_field74 -= 1.0f;
+                            CRadar::TransformRealWorldPointToRadarSpace(
+                                radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                            CRadar::LimitRadarPoint(radarPt);
+                            CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        }
+                    }
+                }
+                if (YAxis < 0)
+                {
+                    if (map_limit_top >= max_n || screenPt.y > 224.0f || !bMoveMap)
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.y > max_n + 4)
+                            m_field74 += (-YAxis / 128.0f) * (ScrollSpeed * 7);
+                    }
+                    else
+                    {
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                            MAP_OFFSET_Y += (-YAxis / 128.0f) * 7.0f;
+                        CRadar::TransformRealWorldPointToRadarSpace(radarPt,
+                                                                    CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                        CRadar::LimitRadarPoint(radarPt);
+                        CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        while (map_limit_top < max_n && screenPt.y > 224.0f)
+                        {
+                            m_field74 += 1.0f;
+                            CRadar::TransformRealWorldPointToRadarSpace(
+                                radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
+                            CRadar::LimitRadarPoint(radarPt);
+                            CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
+                        }
+                    }
+                }
+
+                CalculateMapLimits(&map_limit_top, &map_limit_bottom, &map_limit_left, &map_limit_right);
+                if (map_limit_left > max_w)
+                    MAP_OFFSET_X -= map_limit_left - max_w;
+                if (map_limit_right < max_e)
+                    MAP_OFFSET_X += max_e - map_limit_right;
+                if (map_limit_top > max_n)
+                    MAP_OFFSET_Y -= map_limit_top - max_n;
+                if (map_limit_bottom < max_s)
+                    MAP_OFFSET_Y += max_s - map_limit_bottom;
+
+                if (m_field70 > 3000.0f)
+                    m_field70 = 3000.0f;
+                if (m_field70 < -3000.0f)
+                    m_field70 = -3000.0f;
+                if (m_field74 > 3000.0f)
+                    m_field74 = 3000.0f;
+                if (m_field74 < -3000.0f)
+                    m_field74 = -3000.0f;
+            }
+
+            // space held shows the legend's groups (m_field45) as a menu of their own, to switch on and off
+            char BlipText[5][10];
+            Int32 i;
+            if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii[' '] &&
+                CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii[' '] && m_field30 == -99)
+            {
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+                m_field30 = CMenuSystem::CreateNewMenu(0, "FEP_OPT", StretchX(77.0f), StretchY(250.0f),
+                                                       StretchX(100.0f), 2, true, true, true);
+                CMenuSystem::InsertMenu(m_field30, 0, NULL, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5",
+                                        NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+                for (i = 0; i < 5; i++)
+                {
+                    if (m_field45[i])
+                        strcpy(BlipText[i], "FEM_ON");
+                    else
+                        strcpy(BlipText[i], "FEM_OFF");
+                }
+                CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3],
+                                        BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+            }
+            if (m_field30 >= 0)
+            {
+                Int8 Accepted = CMenuSystem::CheckForAccept(m_field30);
+                if (Accepted >= 0)
+                {
+                    m_field45[Accepted] = !m_field45[Accepted];
+                    for (i = 0; i < 5; i++)
+                    {
+                        if (m_field45[i])
+                            strcpy(BlipText[i], "FEM_ON");
+                        else
+                            strcpy(BlipText[i], "FEM_OFF");
+                    }
+                    CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3],
+                                            BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+                    if (CMenuSystem::CheckForSelected(m_field30) == 4)
+                        CMenuSystem::SetActiveMenuItem(m_field30, 0);
+                    else
+                        CMenuSystem::SetActiveMenuItem(m_field30, CMenuSystem::CheckForSelected(m_field30) + 1);
+                }
+                if (!CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii[' '] &&
+                    !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii[' '])
+                {
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
+                    CMenuSystem::SwitchOffMenu(m_field30);
+                    m_field30 = -99;
+                }
+            }
+
+            // L shows and hides the legend
+            if ((CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['L'] &&
+                 !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['L']) ||
+                (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['l'] &&
+                 !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['l']))
+                m_field4a = !m_field4a;
+
+            if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                LastMapPress = GETTIMEINMILLISECONDS();
+
+            FrontEndMenuManager.DisplayingMap = false;
+        }
+        break;
+    case SCR_BRIEF:
+        if (CheckFrontEndUpInput())
+        {
+            if (BriefDisplay < 19 && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
+            {
+                BriefDisplay++;
+                *pGoUpMenu = true;
+            }
+        }
+        if (CheckFrontEndDownInput())
+        {
+            if (BriefDisplay > 3)
+            {
+                BriefDisplay--;
+                *pGoDownMenu = true;
+            }
+        }
+        break;
+    case SCR_STATS:
+        if ((CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['S'] &&
+             !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['S']) ||
+            (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['s'] &&
+             !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['s']))
+            SaveStatsToFile();
+        break;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Register allocation: the original keeps found_pack in ebx (saved for the whole function, and used for the load
 // case's `true` too) and spills SaveSucessFull, where this keeps SaveSucessFull in bl and spills found_pack. Tried the
 // two declarations in either order, no initial value, bool and int32 types, and the cases in the asm's order

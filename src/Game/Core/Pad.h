@@ -341,6 +341,9 @@ public:
     }
     static RwInt32 *EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength);
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
+    // PC's are inline (Android's are out of line): the wheel's state this frame
+    bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
+    bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
     bool8 GetLeftMouseButtonJustUp()
     {
         return !NewMouseControllerState.m_bLeftButton && OldMouseControllerState.m_bLeftButton;
