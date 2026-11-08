@@ -5,6 +5,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a0660,src/Game/Vehicles/Automobile.cpp,?GetEventType@CEventVehicleDamageCollision@@UBEHXZ,matching,16,90,,,,
 6a0670,src/Game/Vehicles/Automobile.cpp,?CloneEditable@CEventVehicleDamageCollision@@UBEPAVCEvent@@XZ,matching,96,90,847e80,32,cc,847e80
 6a06d0,src/Game/Vehicles/Automobile.cpp,??_GCEventVehicleDamageCollision@@UAEPAXI@Z,matching,32,90,,,,
+6a06f0,src/Game/Vehicles/Automobile.cpp,?GetWheelScale@CVehicleModelInfo@@QAEM_N@Z,matching,32,90,,,,
+6a0710,src/Game/Vehicles/Automobile.cpp,?GetWheelModelId@CVehicleModelInfo@@QAEHXZ,matching,16,90,,,,
 6a0750,src/Game/Vehicles/Automobile.cpp,?GetCurrentAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6a0770,src/Game/Vehicles/Automobile.cpp,?SetupModelNodes@CAutomobile@@QAEXXZ,matching,48,90,,,,
 6a07a0,src/Game/Vehicles/Automobile.cpp,?HydraulicControl@CAutomobile@@QAEXXZ,nonmatching,3264,90,,,,
@@ -82,6 +84,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a7650,src/Game/Vehicles/Automobile.cpp,?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,nonmatching,3760,90,847fd0,32,cc,847fd0
 6a8500,src/Game/Vehicles/Automobile.cpp,?ProcessFlyingCarStuff@CAutomobile@@UAEXXZ,matching,128,90,,,,
 6a8580,src/Game/Vehicles/Automobile.cpp,?SpawnFlyingComponent@CAutomobile@@QAEPAVCPhysical@@HI@Z,matching,1664,90,847ff0,32,cc,847ff0
+6a8c00,src/Game/Vehicles/Automobile.cpp,?ProcessBuoyancy@CAutomobile@@QAEXXZ,nonmatching,2688,90,848010,80,cc,848010
 6a9680,src/Game/Vehicles/Automobile.cpp,?ProcessHarvester@CAutomobile@@QAEXXZ,matching,1568,90,848060,32,cc,848060
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080

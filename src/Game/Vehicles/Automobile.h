@@ -165,6 +165,7 @@ public:
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
     void HydraulicControl();
+    void ProcessBuoyancy();
     void TankControl();
     void ProcessHarvester();
     void ProcessCarOnFireAndExplode(bool8 bExplodeImmediately);

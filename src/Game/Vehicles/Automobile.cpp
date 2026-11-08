@@ -1,5 +1,6 @@
 #include "Automobile.h"
 #include "Bike.h"
+#include "Floater.h"
 #include "Heli.h"
 #include "MonsterTruck.h"
 #include "Planes.h"
@@ -22,6 +23,7 @@
 #include "../Core/PtrList.h"
 #include "../Core/SurfaceTable.h"
 #include "../Core/Stats.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -35,6 +37,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/color.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/glass.h"
 #include <rpmatfx.h>
@@ -4973,6 +4976,466 @@ void CAutomobile::TankControl()
         }
     }
 }
+
+static const float PLAYERCAR_WHEELTILT_MULT = -1.0f;
+static const float PLAYERCAR_WHEELSTEER_MULT = 0.6f;
+static const float KART_WHEEL_WIDTH_MULT = 3.0f;
+
+/* Android's, not recorded, so not linked: PC's (6aa290) is laid out differently from the start (the splash colour is
+   built later, the steering and wheel-type branches go another way), and needs writing from the asm. It stays in the
+   file as it's what makes cl emit this file's out-of-line CVehicleModelInfo::GetWheelScale (6a06f0) and
+   GetWheelModelId (6a0710) */
+void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
+{
+    if (m_aCarNodes[nWheelIndex] == NULL)
+        return;
+
+    bool bFrontWheel = false;
+    bool bRearWheel = false;
+    bool bSteeringWheel = false;
+    int32 nWheelNumber;
+    float fRhsWheel;
+    float fAckermanSteer = 0.0f;
+    CMatrix matrix;
+    CVector posn, pos;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    const CRGBA rgbaSplashWaterColor(255, 255, 255, 32);
+
+    switch (nWheelIndex)
+    {
+    case CAR_WHEEL_LF:
+        bFrontWheel = true;
+        nWheelNumber = FRONT_LEFT_WHEEL;
+        fRhsWheel = -1.0f;
+        if (!(hFlagsLocal & HF_STEER_REARWHEELS))
+            fAckermanSteer = m_fSteerAngle;
+        break;
+    case CAR_WHEEL_RF:
+        bFrontWheel = true;
+        nWheelNumber = FRONT_RIGHT_WHEEL;
+        fRhsWheel = 1.0f;
+        if (!(hFlagsLocal & HF_STEER_REARWHEELS))
+            fAckermanSteer = m_fSteerAngle;
+        break;
+    case CAR_WHEEL_LM:
+    case CAR_WHEEL_LR:
+        bRearWheel = true;
+        nWheelNumber = REAR_LEFT_WHEEL;
+        fRhsWheel = -1.0f;
+        if (hFlagsLocal & HF_STEER_REARWHEELS)
+            fAckermanSteer = -m_fSteerAngle;
+        else if (hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER)
+            fAckermanSteer = m_f2ndSteerAngle;
+        break;
+    case CAR_WHEEL_RM:
+    case CAR_WHEEL_RR:
+        bRearWheel = true;
+        nWheelNumber = REAR_RIGHT_WHEEL;
+        fRhsWheel = 1.0f;
+        if (hFlagsLocal & HF_STEER_REARWHEELS)
+            fAckermanSteer = -m_fSteerAngle;
+        else if (hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER)
+            fAckermanSteer = m_f2ndSteerAngle;
+        break;
+    default:
+        return;
+    }
+
+    if (!(nOptionFlags & 2) && fAckermanSteer != 0.0f)
+    {
+        if (fRhsWheel < 0.0f)
+        {
+            if (bRearWheel == true)
+            {
+                if (fAckermanSteer > 0.0f)
+                    fAckermanSteer *= PLAYERCAR_WHEELSTEER_MULT;
+            }
+            else
+            {
+                if (fAckermanSteer < 0.0f)
+                    fAckermanSteer *= PLAYERCAR_WHEELSTEER_MULT;
+            }
+
+            fAckermanSteer += PI;
+        }
+        else
+        {
+            if (bRearWheel == true)
+            {
+                if (fAckermanSteer < 0.0f)
+                    fAckermanSteer *= PLAYERCAR_WHEELSTEER_MULT;
+            }
+            else
+            {
+                if (fAckermanSteer > 0.0f)
+                    fAckermanSteer *= PLAYERCAR_WHEELSTEER_MULT;
+            }
+        }
+    }
+    else
+        fAckermanSteer = (fRhsWheel < 0.0f) ? PI : 0.0f;
+
+    matrix.Attach(RwFrameGetMatrix(m_aCarNodes[nWheelIndex]), false);
+    posn = matrix.GetTranslate();
+    posn.z = m_aWheelSuspensionHeights[nWheelNumber];
+
+    float fScale = m_wheelScale;
+    float fWidth = 1.0f;
+    if (pModelInfo->GetWheelModelId() == -1)
+    {
+        if (bRearWheel)
+            fScale *= pModelInfo->m_wheelScaleRear / pModelInfo->m_wheelScale;
+
+        fWidth = pModelInfo->m_wheelScale / (m_wheelScale * 0.7f);
+    }
+    else
+    {
+        if (bRearWheel)
+            fScale = pModelInfo->m_wheelScaleRear;
+        else
+            fScale = pModelInfo->m_wheelScale;
+    }
+
+    if (GetModelIndex() == 532 && (nWheelIndex == CAR_WHEEL_LM || nWheelIndex == CAR_WHEEL_RM))
+    {
+        static float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;
+        static float COMBINE_MIDDLE_WHEEL_POS = 0.45f;
+
+        fScale = COMBINE_MIDDLE_WHEEL_SIZE / pModelInfo->m_wheelScale;
+        posn.z += (COMBINE_MIDDLE_WHEEL_SIZE - pModelInfo->m_wheelScaleRear) * COMBINE_MIDDLE_WHEEL_POS;
+        if (fRhsWheel < 0.0f)
+            fAckermanSteer -= PI;
+        fAckermanSteer *= 0.5f;
+        if (fRhsWheel < 0.0f)
+            fAckermanSteer += PI;
+    }
+    else if (GetModelIndex() == 513 && nWheelIndex == CAR_WHEEL_LF)
+        fAckermanSteer = 0.0f;
+
+    if (GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK || GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        fWidth = 1.0f;
+    else if (bRearWheel &&
+             (hFlagsLocal & (HF_WHEEL_R_NARROW_X2 | HF_WHEEL_R_NARROW | HF_WHEEL_R_WIDE | HF_WHEEL_R_WIDE_X2)))
+    {
+        if (hFlagsLocal & HF_WHEEL_R_NARROW_X2)
+            fWidth *= 0.65f;
+        else if (hFlagsLocal & HF_WHEEL_R_NARROW)
+            fWidth *= 0.8f;
+        else if (hFlagsLocal & HF_WHEEL_R_WIDE)
+            fWidth *= 1.1f;
+        else if (hFlagsLocal & HF_WHEEL_R_WIDE_X2)
+            fWidth *= 1.25f;
+    }
+    else if (bFrontWheel &&
+             (hFlagsLocal & (HF_WHEEL_F_NARROW_X2 | HF_WHEEL_F_NARROW | HF_WHEEL_F_WIDE | HF_WHEEL_F_WIDE_X2)))
+    {
+        if (hFlagsLocal & HF_WHEEL_F_NARROW_X2)
+            fWidth *= 0.65f;
+        else if (hFlagsLocal & HF_WHEEL_F_NARROW)
+            fWidth *= 0.8f;
+        else if (hFlagsLocal & HF_WHEEL_F_WIDE)
+            fWidth *= 1.1f;
+        else if (hFlagsLocal & HF_WHEEL_F_WIDE_X2)
+            fWidth *= 1.25f;
+    }
+
+    if (GetModelIndex() == 571)
+        fWidth *= KART_WHEEL_WIDTH_MULT;
+
+    matrix.SetScale(fScale * fWidth, fScale, fScale);
+
+    if (GetVehicleType() == VEHICLE_TYPE_HELI)
+        matrix.Rotate(0.0f, 0.0f, fAckermanSteer);
+    else if (Damage.GetWheelStatus(nWheelNumber) == DT_WHEEL_BURST)
+        matrix.Rotate(fRhsWheel * m_aWheelPitchAngles[nWheelNumber], 0.0f,
+                      fAckermanSteer + 0.3f * CMaths::Sin(fRhsWheel * m_aWheelPitchAngles[nWheelNumber]));
+    else
+        matrix.Rotate(fRhsWheel * m_aWheelPitchAngles[nWheelNumber], 0.0f, fAckermanSteer);
+
+    if (m_nAutomobileFlags.bIsMonsterTruck ||
+        ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) || ((pHandling->mFlags & MF_AXLE_F_SOLID) && bFrontWheel) ||
+         ((pHandling->mFlags & MF_AXLE_R_SOLID) && bRearWheel)))
+    {
+        int32 nOppositeWheel;
+        nOppositeWheel = nWheelNumber > 1 ? nWheelNumber - 2 : nWheelNumber + 2;
+
+        float fTiltAngle = m_aWheelSuspensionHeights[nWheelNumber] - m_aWheelSuspensionHeights[nOppositeWheel];
+        matrix.RotateY(CMaths::ATan2(PLAYERCAR_WHEELTILT_MULT * fRhsWheel * fTiltAngle, 2.0f * CMaths::Abs(posn.y)));
+    }
+    else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539) &&
+             m_aRatioHistory[nWheelNumber] < BILLS_EXTENSION_LIMIT && !m_nVehicleFlags.bIsDrowning)
+    {
+        if (!(nOptionFlags & 4))
+            matrix.RotateY(fRhsWheel * -HALFPI);
+
+        if (!(nOptionFlags & 8))
+        {
+            FxPrtMult_c fxMultsWater(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
+
+            CVector pos = m_aWheelColPoints[nWheelNumber].GetPosition();
+            CVector vel = 0.5f * m_vecMoveSpeed + fRhsWheel * GetMatrix().GetRight();
+
+            if (g_surfaceInfos.IsWater(m_aWheelColPoints[nWheelNumber].GetSurfaceTypeB()))
+            {
+                if ((CTimer::m_FrameCounter & 1) == 0)
+                {
+                    vel.z += 2.0f;
+                    g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, -1.0f, 1.2f, 0.6f, false);
+                }
+                else
+                {
+                    g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, -1.0f, 1.2f, 0.6f, false);
+                }
+            }
+            else if (g_surfaceInfos.IsSand(m_aWheelColPoints[nWheelNumber].GetSurfaceTypeB()))
+            {
+                FxPrtMult_c fxMultsSand(0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.0f, 0.05f);
+
+                g_fx.m_fxSysSand->AddParticle(&pos, &vel, 0.0f, &fxMultsSand, -1.0f, 1.2f, 0.6f, false);
+            }
+        }
+    }
+    else if (!(nOptionFlags & 1) && !(bFrontWheel && (pHandling->mFlags & MF_AXLE_F_NOTILT)) &&
+             !(bRearWheel && (pHandling->mFlags & MF_AXLE_R_NOTILT)))
+    {
+        float fNewOffset = m_fHeightAboveRoad + posn.z - 0.5f * pModelInfo->GetWheelScale(bFrontWheel);
+
+        if ((bFrontWheel && (pHandling->mFlags & MF_AXLE_F_REVERSETILT)) ||
+            (bRearWheel && (pHandling->mFlags & MF_AXLE_R_REVERSETILT)))
+            matrix.RotateY(-CMaths::ASin(MIN(1.0f, MAX(-1.0f, -fRhsWheel * fNewOffset))));
+        else
+            matrix.RotateY(CMaths::ASin(MIN(1.0f, MAX(-1.0f, -fRhsWheel * fNewOffset))));
+    }
+
+    matrix.Translate(posn);
+    matrix.UpdateRW();
+}
+
+#ifdef NONMATCHING
+/* 0xab8 bytes against the original's 0xa80. PC computes the splash colour and throws it away, so only the three
+   CTimeCycle calls and the rand are left: no conversion of the colours to bytes, and no dummyColor (done). Still
+   different: the original keeps m_fMass * 0.008f on the FPU from the test of m_fBuoyancyConstant (fcom) into the
+   multiply, where cl loads m_fMass again, and its test of model 447 comes before 417 in another place in the chain;
+   from there the stack slots of two locals are the other way round */
+void CAutomobile::ProcessBuoyancy()
+{
+    CVector CentreOfBuoyancy;
+    CVector BuoyancyForce;
+    bool bMessingAboutInWater = false;
+
+    // PC throws the colour away and only the calls are left: no conversion to bytes, so floats here
+    const float COLOR_SCALE = 0.45f;
+    float Red = (CTimeCycle::GetAmbientRed_Obj() + CTimeCycle::GetDirectionalRed() * 0.5f) * (COLOR_SCALE * 255.0f);
+    float Green =
+        (CTimeCycle::GetAmbientGreen_Obj() + CTimeCycle::GetDirectionalGreen() * 0.5f) * (COLOR_SCALE * 255.0f);
+    float Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
+
+    uint8 Alpha = CGeneral::GetRandomNumberInRange(128, 160);
+
+    if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
+    {
+        if (GetVehicleType() == VEHICLE_TYPE_PLANE && m_vecMoveSpeed.z < -1.0f)
+        {
+            BlowUpCar(this, false);
+        }
+
+        m_nPhysicalFlags.bForceFullWaterCheck = true;
+
+        float fBuoyancyFraction =
+            BuoyancyForce.z / (m_fMass * 0.008f * (CTimer::GetTimeStep() > 0.01f ? CTimer::GetTimeStep() : 0.01f));
+
+        if (m_fBuoyancyConstant < m_fMass * 0.008f)
+        {
+            fBuoyancyFraction *= m_fMass * 0.008f * 1.05f / m_fBuoyancyConstant;
+        }
+
+        if (m_nPhysicalFlags.bExtraHeavy)
+            fBuoyancyFraction *= 1.5f;
+
+        float fPow = CMaths::Pow(CMaths::Max(0.5f, 1.0f - 0.05f * fBuoyancyFraction), CTimer::GetTimeStep());
+
+        if (GetModelIndex() == 539 && GetMatrix().GetUp().z > 0.3f && !m_nVehicleFlags.bIsDrowning)
+        {
+            // the vortex hovercraft keeps its speed on water
+        }
+        else
+        {
+            m_vecMoveSpeed *= fPow;
+            m_vecTurnSpeed *= fPow;
+        }
+
+        bool bDoBigHeliSplash = false;
+        // a heli's m_aWheelAngularVelocity[1] is its rotor speed (it flies above 0.15f, Heli.cpp)
+        if ((pHandling->mFlags & MF_IS_HELI) && m_aWheelAngularVelocity[1] > 0.15f)
+        {
+            if (GetModelIndex() != 417 && GetModelIndex() != 447)
+            {
+                float fSuckDownMult = MAX(8.0f * fBuoyancyFraction, 1.0f);
+                ApplyMoveForce(-2.0f * BuoyancyForce / fSuckDownMult);
+                m_vecTurnSpeed *= fPow;
+
+                if (fBuoyancyFraction > 0.9f)
+                {
+                    m_aWheelAngularVelocity[1] = 0.0f;
+                    bDoBigHeliSplash = true;
+                }
+                else
+                {
+                    return;
+                }
+            }
+            else if (fBuoyancyFraction > 3.0f)
+            {
+                m_aWheelAngularVelocity[1] = 0.0f;
+                bDoBigHeliSplash = true;
+            }
+        }
+
+        m_nPhysicalFlags.bForceFullWaterCheck = true;
+        ApplyMoveForce(BuoyancyForce);
+        ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
+
+        if ((GetModelIndex() == 447 || GetModelIndex() == 417) && fBuoyancyFraction < 3.0f &&
+            (GetMatrix().GetUp().z > -0.5f || fBuoyancyFraction < 0.6f))
+        {
+            m_nPhysicalFlags.bIsInWater = false;
+            m_nVehicleFlags.bIsDrowning = false;
+        }
+        else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539) &&
+                 GetStatus() == STATUS_PLAYER && GetMatrix().GetUp().z > 0.3f && !m_nVehicleFlags.bIsDrowning)
+        {
+            m_nPhysicalFlags.bIsInWater = false;
+            m_nVehicleFlags.bIsDrowning = false;
+        }
+        else if (bDoBigHeliSplash || fBuoyancyFraction >= 1.0f ||
+                 (fBuoyancyFraction > 0.6f &&
+                  (m_aWheelRatios[0] == BILLS_EXTENSION_LIMIT || m_aWheelRatios[1] == BILLS_EXTENSION_LIMIT ||
+                   m_aWheelRatios[2] == BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] == BILLS_EXTENSION_LIMIT)))
+        {
+            m_nPhysicalFlags.bIsInWater = true;
+            m_nVehicleFlags.bIsDrowning = true;
+            if (m_vecMoveSpeed.z < -0.1f)
+                m_vecMoveSpeed.z = -0.1f;
+
+            if (m_fBuoyancyConstant > m_fMass * 0.008f * 100.0f / 125.0f)
+                m_fBuoyancyConstant -= m_fMass * 0.001f * 0.008f;
+
+            if (m_fBuoyancyConstant < m_fMass * 0.008f)
+                m_nVehicleFlags.bEngineOn = false;
+
+            if (pDriver)
+            {
+                pDriver->m_nPhysicalFlags.bForceFullWaterCheck = true;
+                if (pDriver->IsPlayer() || !m_nAutomobileFlags.bWaterTight)
+                {
+                    if (GetVehicleType() == VEHICLE_TYPE_QUADBIKE && m_aWheelRatios[0] == BILLS_EXTENSION_LIMIT &&
+                        m_aWheelRatios[1] == BILLS_EXTENSION_LIMIT && m_aWheelRatios[2] == BILLS_EXTENSION_LIMIT &&
+                        m_aWheelRatios[3] == BILLS_EXTENSION_LIMIT)
+                    {
+                        CVector vecNorm = -m_vecMoveSpeed;
+                        vecNorm.Normalise();
+                        CEventKnockOffBike event(this, m_vecMoveSpeed, vecNorm, m_fMass * m_vecMoveSpeed.Magnitude(),
+                                                 0.0f, WEAPONTYPE_DROWNING, 0, 0, NULL, false, false);
+                        pDriver->GetPedIntelligence()->AddEvent(event, false);
+                        if (pDriver->IsPlayer() == true)
+                            ((CPlayerPed *)pDriver)->HandlePlayerBreath(true, 1.0f);
+                        m_nVehicleFlags.bEngineOn = false;
+                    }
+                    else if (pDriver->IsPlayer() == true)
+                    {
+                        ((CPlayerPed *)pDriver)->HandlePlayerBreath(true, 1.0f);
+                    }
+                    else
+                    {
+                        CPedDamageResponseCalculator damageResponseCalculator(
+                            this, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, false);
+                        CEventDamage event(this, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST,
+                                           0, false, true);
+                        if (event.AffectsPed(pDriver) == true)
+                            damageResponseCalculator.ComputeDamageResponse(pDriver, event.GetDamageResponseData(),
+                                                                           true);
+                        else
+                            event.GetDamageResponseData().SetDamageCalculated();
+                        pDriver->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                }
+            }
+
+            for (int32 i = 0; i < m_nMaxPassengers; i++)
+            {
+                if (pPassengers[i])
+                {
+                    pPassengers[i]->m_nPhysicalFlags.bForceFullWaterCheck = true;
+                    if (pPassengers[i]->IsPlayer() || !m_nAutomobileFlags.bWaterTight)
+                    {
+                        if (GetVehicleType() == VEHICLE_TYPE_QUADBIKE && m_aWheelRatios[0] == BILLS_EXTENSION_LIMIT &&
+                            m_aWheelRatios[1] == BILLS_EXTENSION_LIMIT && m_aWheelRatios[2] == BILLS_EXTENSION_LIMIT &&
+                            m_aWheelRatios[3] == BILLS_EXTENSION_LIMIT)
+                        {
+                            CVector vecNorm = -m_vecMoveSpeed;
+                            vecNorm.Normalise();
+                            CEventKnockOffBike event(this, m_vecMoveSpeed, vecNorm,
+                                                     m_fMass * m_vecMoveSpeed.Magnitude(), 0.0f, WEAPONTYPE_DROWNING, 0,
+                                                     0, NULL, false, false);
+                            pPassengers[i]->GetPedIntelligence()->AddEvent(event, false);
+                            if (pPassengers[i]->IsPlayer() == true)
+                                ((CPlayerPed *)pPassengers[i])->HandlePlayerBreath(true, 1.0f);
+                        }
+                        else if (pPassengers[i]->IsPlayer() == true)
+                        {
+                            ((CPlayerPed *)pPassengers[i])->HandlePlayerBreath(true, 1.0f);
+                        }
+                        else
+                        {
+                            CPedDamageResponseCalculator damageResponseCalculator(
+                                this, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, false);
+                            CEventDamage event(this, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING,
+                                               PED_SPHERE_CHEST, 0, false, true);
+                            if (event.AffectsPed(pPassengers[i]) == true)
+                                damageResponseCalculator.ComputeDamageResponse(pPassengers[i],
+                                                                               event.GetDamageResponseData(), true);
+                            else
+                                event.GetDamageResponseData().SetDamageCalculated();
+                            pPassengers[i]->GetPedIntelligence()->AddEvent(event, false);
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            m_nPhysicalFlags.bIsInWater = false;
+            m_nVehicleFlags.bIsDrowning = false;
+        }
+    }
+    else
+    {
+        m_nPhysicalFlags.bIsInWater = false;
+        m_nVehicleFlags.bIsDrowning = false;
+        m_nPhysicalFlags.bForceFullWaterCheck = false;
+
+        m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
+
+        const CRGBA rgbaSplashWaterColor(155, 155, 185, 196);
+        const CRGBA rgbaSplashWaterColor2(255, 255, 255, 255);
+        CVector vecWheelSpeed;
+        CVector vecWheelPos;
+        float fTemp;
+        float radius;
+
+        for (int32 i = 0; i < 4; i++)
+        {
+            if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT &&
+                g_surfaceInfos.IsWater(m_aWheelColPoints[i].GetSurfaceTypeB()))
+            {
+                vecWheelPos = m_aWheelColPoints[i].GetPosition() + 0.3f * GetMatrix().GetUp() - GetPosition();
+                vecWheelSpeed = GetSpeed(vecWheelPos);
+                // the rest of the loop body (splash particles, using fTemp and radius) left no code
+            }
+        }
+    }
+}
+#endif
 
 /* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as DeadPedMakesTyresBloody after it matched with it
    in the file. 0x784 bytes against the original's 0x780: the original keeps pCar in edi and reloads it from the stack in
