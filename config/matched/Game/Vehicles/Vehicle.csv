@@ -24,6 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d2690,src/Game/Vehicles/Vehicle.cpp,?SetVehicleAtomicVisibilityCB@@YAPAURwObject@@PAU1@PAX@Z,matching,64,90,,,,
 6d26d0,src/Game/Vehicles/Vehicle.cpp,?SetVehicleAtomicVisibilityCB@@YAPAURwFrame@@PAU1@PAX@Z,matching,48,90,,,,
 6d2700,src/Game/Vehicles/Vehicle.cpp,?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,matching,64,90,,,,
+6d2740,src/Game/Vehicles/Vehicle.cpp,?ApplyBoatWaterResistance@CVehicle@@QAEXPAUtBoatHandlingData@@M@Z,matching,528,90,,,,
 6d2950,src/Game/Vehicles/Vehicle.cpp,?SetCompAlphaCB@@YAPAURpMaterial@@PAU1@PAX@Z,matching,16,90,,,,
 6d2960,src/Game/Vehicles/Vehicle.cpp,?SetComponentAtomicAlpha@CVehicle@@SAXPAURpAtomic@@H@Z,matching,32,90,,,,
 6d29e0,src/Game/Vehicles/Vehicle.cpp,?UpdatePassengerList@CVehicle@@QAEXXZ,matching,48,90,,,,
@@ -97,6 +98,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e1720,src/Game/Vehicles/Vehicle.cpp,?DoHeadLightReflection@CVehicle@@QAEXAAVCMatrix@@IEE@Z,matching,96,90,,,,
 6e2900,src/Game/Vehicles/Vehicle.cpp,?FillVehicleWithPeds@CVehicle@@QAEX_N@Z,matching,304,90,,,,
 6e2a30,src/Game/Vehicles/Vehicle.cpp,?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,matching,32,90,,,,
+6e2b40,src/Game/Vehicles/Vehicle.cpp,??1CVehicle@@UAE@XZ,matching,528,90,848810,32,90,848810
 6e2d50,src/Game/Vehicles/Vehicle.cpp,??2CVehicle@@SAPAXI@Z,matching,16,90,,,,
 6e2d60,src/Game/Vehicles/Vehicle.cpp,??2CVehicle@@SAPAXIH@Z,matching,48,90,,,,
 6e2d90,src/Game/Vehicles/Vehicle.cpp,??3CVehicle@@SAXPAX@Z,matching,64,90,,,,

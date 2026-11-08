@@ -39,6 +39,8 @@ name,label
 ?MI_STEREO_UPGRADE@@3GA,MI_STEREO_UPGRADE
 ?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,_ZN5CPoolI8CVehicle5CHeliE3NewEv
 ?NitrousControl@CAutomobile@@QAEXC@Z,_ZN11CAutomobile14NitrousControlEa
+?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
+?NumFireTrucksOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumFireTrucksOnDutyE
 ?NumLawEnforcerCars@CCarCtrl@@2HA,_ZN8CCarCtrl18NumLawEnforcerCarsE
 ?Pads@@3PAVCPad@@A,Pads
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
@@ -48,6 +50,7 @@ name,label
 ?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,_ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
+?RecordVehicleDeleted@CReplay@@SAXPAVCVehicle@@@Z,_ZN7CReplay20RecordVehicleDeletedEP8CVehicle
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Render@CVehicle@@UAEXXZ,_ZN8CVehicle6RenderEv
 ?SetAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo15SetAtomicFlagCBEP8RwObjectPv
@@ -62,6 +65,7 @@ name,label
 ?UpdateCarCount@CCarCtrl@@SAXPAVCVehicle@@E@Z,_ZN8CCarCtrl14UpdateCarCountEP8CVehicleh
 ?VehicleDamage@CVehicle@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
+?aRopes@CRopes@@2PAVCRope@@A,_ZN6CRopes6aRopesE
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
@@ -125,6 +129,7 @@ __real@00000000,fZero
 __real@37a7c5ac,unk_871e78
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
+__real@3a83126f,unk_858cdc
 __real@3b23d70a,unk_86c340
 __real@3b449ba6,unk_859cd8
 __real@3c23d70a,unk_858c58
@@ -144,6 +149,7 @@ __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
 __real@3fa00000,unk_8595f0
 __real@3fc00000,unk_858ce8
+__real@3fe0000000000000,unk_859060
 __real@40000000,unk_858ca0
 __real@40200000,unk_858fa0
 __real@40490fdb,_Pi
@@ -155,6 +161,7 @@ __real@40d55555,unk_866fbc
 __real@41700000,unk_858b48
 __real@417f0000,unk_871e64
 __real@41800000,unk_8599d0
+__real@41f00000,unk_871ddc
 __real@437a0000,unk_859f80
 __real@43960000,unk_858fd8
 __real@44228000,unk_862d20
@@ -163,5 +170,6 @@ __real@bdcccccd,unk_858ef4
 __real@be4ccccd,unk_858fdc
 __real@bf4ccccd,unk_858c9c
 __real@bf666666,unk_858cac
+__real@bf800000,fMinusOne
 __real@c0000000,unk_858b18
 __real@c53b8000,unk_859a90

@@ -14,6 +14,7 @@ CAutomobile__SetTaxiLight,__placed_f6a3740,0
 CAutomobile__createNitroParticles,__placed_f6a3bd0,0
 CAutomobile__releaseForcedHeading,__placed_f6a2460,0
 CAutomobile__setForcedHeading,__placed_f6a2450,0
+CVehicle__GetExtraPartsAngle,__placed_f6a2150,0
 _CEvent_8710D0__constructor,__placed_f6a0620,0
 _CEvent_8710D0__destructor,__placed_f6a0650,0
 _CEvent_8710D0__scalar_destructor,__placed_f6a06d0,0
@@ -294,6 +295,11 @@ loc_6a20fe,__placed_f6a1ed0,558
 loc_6a2100,__placed_f6a1ed0,560
 loc_6a210c,__placed_f6a1ed0,572
 loc_6a2125,__placed_f6a1ed0,597
+loc_6a218a,__placed_f6a2150,58
+loc_6a21a4,__placed_f6a2150,84
+loc_6a21c8,__placed_f6a2150,120
+loc_6a21ec,__placed_f6a2150,156
+loc_6a2206,__placed_f6a2150,182
 loc_6a223f,__placed_f6a2210,47
 loc_6a22bf,__placed_f6a2290,47
 loc_6a22ff,__placed_f6a22d0,47

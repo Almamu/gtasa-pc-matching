@@ -2148,6 +2148,36 @@ CVector CAutomobile::AddMovingCollisionSpeed(CVector &vecOffset)
     return vecResult;
 }
 
+// CVehicle__GetExtraPartsAngle (6a2150): filed under Vehicle.cpp (#22), but it's CAutomobile's and sits among its
+// moving-collision functions
+float CAutomobile::GetMovingCollisionOffset()
+{
+    if (m_nSuspensionHydraulics > 0)
+    {
+        if (GetModelIndex() == 406 && m_aCarNodes[CAR_MISC_C])
+        {
+            return CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics;
+        }
+        else if (GetModelIndex() == 443)
+        {
+            return PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics;
+        }
+        else if (GetModelIndex() == 486 && m_aCarNodes[CAR_MISC_A])
+        {
+            return DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics;
+        }
+        else if (GetModelIndex() == 592 && m_aCarNodes[CAR_MISC_E])
+        {
+            return CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics;
+        }
+        else if (GetModelIndex() == 530)
+        {
+            return FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics;
+        }
+    }
+    return 0.0f;
+}
+
 static const float SAND_WHEEL_MOVERES_MULT = 0.005f;
 static const float SAND_WHEEL_BOGDOWN_LIMIT = 0.3f;
 

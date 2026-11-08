@@ -13,6 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a07a0,src/Game/Vehicles/Automobile.cpp,?HydraulicControl@CAutomobile@@QAEXXZ,nonmatching,3264,90,,,,
 6a1460,src/Game/Vehicles/Automobile.cpp,?UpdateMovingCollision@CAutomobile@@QAE_NM@Z,nonmatching,2672,90,847ea0,32,cc,847ea0
 6a1ed0,src/Game/Vehicles/Automobile.cpp,?AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV2@@Z,matching,640,90,,,,
+6a2150,src/Game/Vehicles/Automobile.cpp,?GetMovingCollisionOffset@CAutomobile@@QAEMXZ,matching,192,90,,,,
 6a2210,src/Game/Vehicles/Automobile.cpp,?GetComponentWorldPosition@CAutomobile@@UAEXHAAVCVector@@@Z,matching,64,90,,,,
 6a2250,src/Game/Vehicles/Automobile.cpp,?IsComponentPresent@CAutomobile@@UBE_NH@Z,matching,32,90,,,,
 6a2270,src/Game/Vehicles/Automobile.cpp,?GetDooorAngleOpenRatio@CAutomobile@@UBEMW4eDoors@@@Z,matching,32,90,,,,

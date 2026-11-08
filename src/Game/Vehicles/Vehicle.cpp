@@ -55,6 +55,9 @@
 #include "../Maths/Vector2D.h"
 #include "../Weapons/Weapon.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Control/replay.h"
+#include "../FrontEnd/Radar.h"
+#include "../Core/ropes.h"
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -2669,5 +2672,133 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
             m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
         else
             m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float fVolumeUnderWater)
+{
+    CVector vecDeltaV;
+
+    float fWaterResistance = pHandling->fSuspensionForce * 0.001f * fVolumeUnderWater * fVolumeUnderWater * m_fMass;
+
+    if (m_nModelIndex == 460)
+        fWaterResistance *= 30.0f;
+
+    float fDragDv = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+    fDragDv = fWaterResistance * (fDragDv * fDragDv + 0.05f);
+
+    fDragDv = 1.0f / ABS(1.0f + fDragDv);
+
+    vecDeltaV.x = CMaths::Pow(pBoatHandling->vecMoveResistance.x * fDragDv, 0.5f * CTimer::GetTimeStep());
+    vecDeltaV.y = CMaths::Pow(pBoatHandling->vecMoveResistance.y * fDragDv, 0.5f * CTimer::GetTimeStep());
+    vecDeltaV.z = CMaths::Pow(pBoatHandling->vecMoveResistance.z * fDragDv, 0.5f * CTimer::GetTimeStep());
+
+    m_vecMoveSpeed = Multiply3x3(m_vecMoveSpeed, GetMatrix());
+    m_vecMoveSpeed.x *= vecDeltaV.x;
+    m_vecMoveSpeed.y *= vecDeltaV.y;
+    m_vecMoveSpeed.z *= vecDeltaV.z;
+    fDragDv = (vecDeltaV.y - 1.0f) * m_vecMoveSpeed.y;
+    m_vecMoveSpeed = Multiply3x3(GetMatrix(), m_vecMoveSpeed);
+
+    ApplyTurnForce(fDragDv * m_fMass * GetMatrix().GetForward(), -1.0f * GetMatrix().GetUp());
+
+    if (m_vecMoveSpeed.z > 0.0f)
+        m_vecMoveSpeed.z *= vecDeltaV.z;
+    else
+    {
+        float fTemp = 1.0f - vecDeltaV.z;
+        m_vecMoveSpeed.z *= fTemp * 0.5 + vecDeltaV.z;
+    }
+}
+
+// Almamu's (#22, his 09:07 claim): here only so that the destructor below inlines it, as the original does
+void CVehicle::CustomCarPlate_TextureDestroy()
+{
+    if (pCustomPlateTexture)
+    {
+        RwTextureDestroy(pCustomPlateTexture);
+        pCustomPlateTexture = NULL;
+    }
+}
+
+CVehicle::~CVehicle()
+{
+    UInt16 passenger_loop;
+
+    CReplay::RecordVehicleDeleted(this);
+
+    CarAlarmState = 0;
+
+    CVehicle::DeleteRwObject();
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_CAR, CPools::GetVehiclePool().GetIndex(this));
+
+    if (pDriver)
+    {
+        pDriver->FlagToDestroyWhenNextProcessed();
+    }
+
+    for (passenger_loop = 0; passenger_loop < m_nMaxPassengers; passenger_loop++)
+    {
+        if (pPassengers[passenger_loop])
+        {
+            pPassengers[passenger_loop]->FlagToDestroyWhenNextProcessed();
+        }
+    }
+
+    if (m_pFire)
+    {
+        m_pFire->Extinguish();
+        m_pFire = NULL;
+    }
+
+    CCarCtrl::UpdateCarCount(this, true);
+
+    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
+    {
+        CCarCtrl::NumAmbulancesOnDuty--;
+        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+    }
+    if (m_nVehicleFlags.bIsFireTruckOnDuty)
+    {
+        CCarCtrl::NumFireTrucksOnDuty--;
+        m_nVehicleFlags.bIsFireTruckOnDuty = false;
+    }
+
+    if (m_nSpecialColModel > -1)
+    {
+        m_aSpecialColVehicle[m_nSpecialColModel] = NULL;
+        m_nSpecialColModel = -1;
+    }
+
+    if (m_fxSysEngOverheat)
+    {
+        g_fxMan.DestroyFxSystem(m_fxSysEngOverheat);
+        m_fxSysEngOverheat = NULL;
+    }
+
+    if (m_fxSysEngFire)
+    {
+        g_fxMan.DestroyFxSystem(m_fxSysEngFire);
+        m_fxSysEngFire = NULL;
+    }
+
+    if (m_fxSysHeliDust)
+    {
+        g_fxMan.DestroyFxSystem(m_fxSysHeliDust);
+        m_fxSysHeliDust = NULL;
+    }
+
+    CustomCarPlate_TextureDestroy();
+
+    Int32 RopeIndex = CRopes::FindRope((uintptr_t)this + 29);
+    if (RopeIndex >= 0)
+    {
+        CRopes::aRopes[RopeIndex].Remove();
+    }
+
+    if (!m_nPhysicalFlags.bRenderScorched && m_nHealth < 250.0f)
+    {
+        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     }
 }
