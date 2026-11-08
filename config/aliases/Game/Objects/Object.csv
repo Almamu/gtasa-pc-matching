@@ -12,6 +12,7 @@ name,label
 ?AddRef@CColStore@@SAXH@Z,dummy_4107A0
 ?AllocateMatrix@CPlaceable@@QAEXXZ,_ZN10CPlaceable14AllocateMatrixEv
 ?AttachToRwObject@CEntity@@QAEXPAURwObject@@_N@Z,_ZN7CEntity16AttachToRwObjectEP8RwObjectb
+?Ceil@CMaths@@SAMM@Z,sub_538ad0
 ?ClearBlipForEntity@CRadar@@SAXW4eBlipType@@H@Z,_ZN6CRadar18ClearBlipForEntityE9eBlipTypei
 ?CreateRwObject@CEntity@@UAEXXZ,_ZN7CEntity14CreateRwObjectEv
 ?CrossProduct@@YA?AVCVector@@ABV1@0@Z,_Z12CrossProductRK7CVectorS1_
@@ -95,13 +96,16 @@ name,label
 ?nNoTempObjects@CObject@@2GA,_ZN7CObject14nNoTempObjectsE
 _AudioEngine,AudioEngine
 _RwMatrixScale,_Z13RwMatrixScaleP11RwMatrixTagPK5RwV3d15RwOpCombineType
+__local_src_Game_Objects_Object_?TEST_STEALABLE_SPEED_LIMIT_MULT@?CG@??SpecialEntityCalcCollisionSteps@CObject@@UAEEAA_N0@Z@4MA,unk_8d0a28
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3951b717,unk_85a7d0
 __real@3a03126f,unk_859978
 __real@3ba3d70a,unk_858b4c
+__real@3cb851ec,unk_866fc0
 __real@3d088889,unk_858f10
 __real@3d4ccccd,g_blendDistInv_
+__real@3db851ec,unk_85b324
 __real@3dcccccd,unk_858b1c
 __real@3f000000,unk_858b8c
 __real@3f400000,unk_858f34
@@ -112,7 +116,10 @@ __real@3face9cc,unk_866fc8
 __real@3fc90fdb,unk_858fe4
 __real@40000000,unk_858ca0
 __real@40490fdb,_Pi
+__real@40555555,unk_859f60
 __real@40c90fdb,_twoPi
+__real@40d55555,unk_866fbc
+__real@41200000,unk_85862c
 __real@41400000,unk_858ccc
 __real@42000000,unk_85950c
 __real@42f00000,unk_858bb0

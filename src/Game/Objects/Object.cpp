@@ -53,6 +53,11 @@ public:
     static bool IsModelIndexADoor(int32 nModelIndex);
 };
 
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 uint16 CObject::nNoTempObjects;
 int16 CObject::nBodyCastHealth = 1000;
 float CObject::fDistToNearestTree = 999999.9f;
@@ -1017,4 +1022,186 @@ void CObject::ProcessControlLogic()
 
     if (CGarages::IsModelIndexADoor(GetModelIndex()))
         ProcessGarageDoorBehaviour();
+}
+
+#ifdef NONMATCHING
+// the logic is the original's, but the blocks that set a flag are shared differently: the original keeps three copies of
+// bSkipTestEntirely = true, loading the reference into eax, ecx and edx (the attach, pool-ball and ped 342 cases go to
+// one, the 374 to 381 models and the door to another), where this merges more of them and lays the end out differently
+void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
+                                             bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
+{
+    if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
+    {
+        bSkipCol = true;
+    }
+    else if (m_pAttachToEntity == pPhysical || pPhysical->m_pAttachToEntity == this ||
+             (m_pAttachToEntity && m_pAttachToEntity == pPhysical->m_pAttachToEntity) ||
+             (m_nPhysicalFlags.bPoolBallPhysics && !m_nPhysicalFlags.bDoGravity &&
+              !pPhysical->m_nPhysicalFlags.bPoolBallPhysics))
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        if (bDoingShift)
+            bSkipTestEntirely = true;
+        else if (GetIsStuck() || pPhysical->GetIsStuck())
+            bForceSoftCol = true;
+    }
+    else if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics)
+    {
+        if (bDoingShift || GetIsStuck())
+            bSkipTestEntirely = true;
+        else if (pPhysical->GetIsStuck())
+        {
+            if (pPhysical->GetHasHitWall())
+                bForceBuildingCol = true;
+            else
+                bForceSoftCol = true;
+        }
+    }
+    else if (m_nObjectFlags.bLampPostCollision && (GetMatrix().zz < 0.66f || GetIsStuck()) &&
+             (pPhysical->GetIsTypeVehicle() || pPhysical->GetIsTypePed()))
+    {
+        bSkipCol = true;
+        if (pPhysical->GetIsTypeVehicle())
+            m_pNOCollisionVehicle = pPhysical;
+    }
+    else if (pPhysical->GetIsTypeVehicle())
+    {
+        if (GetModelIndex() >= 374 && GetModelIndex() <= 381)
+        {
+            bSkipTestEntirely = true;
+        }
+        else if (ObjectCreatedBy == TEMP_OBJECT || m_nObjectFlags.bHasExploded || !GetIsStatic())
+        {
+            if (pPhysical->GetModelIndex() == 406 || pPhysical->GetModelIndex() == 486 ||
+                pPhysical->GetModelIndex() == 530)
+            {
+                if (GetIsStuck() || pPhysical->GetIsStuck())
+                    bForceSoftCol = true;
+            }
+            else if (m_nCollisionDamageEffect < D_EFFECT_SMASH_COMPLETELY)
+            {
+                CColModel &objCol = GetColModel();
+                if (objCol.GetBoundBoxMax().x < 1.0f && objCol.GetBoundBoxMax().y < 1.0f &&
+                    objCol.GetBoundBoxMax().z < 1.0f)
+                {
+                    CMatrix matInv;
+                    // max - min is the box's size, not its centre ((max + min) / 2)
+                    CVector vecCentre = objCol.GetBoundBoxMax() - objCol.GetBoundBoxMin();
+                    vecCentre = GetMatrix() * vecCentre;
+                    if (vecCentre.z < pPhysical->GetPosition().z)
+                    {
+                        bSkipCol = true;
+                        m_pNOCollisionVehicle = pPhysical;
+                    }
+                    else
+                    {
+                        matInv = Invert(pPhysical->GetMatrix(), matInv);
+                        if ((matInv * vecCentre).z < 0.0f)
+                        {
+                            bSkipCol = true;
+                            m_pNOCollisionVehicle = pPhysical;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    else if (GetModelIndex() == 342 && pPhysical->GetIsTypePed() && GetMatrix().tz < pPhysical->GetMatrix().tz)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (pPhysical->GetIsTypeObject())
+    {
+        CObject *pOtherObject = (CObject *)pPhysical;
+        if (pOtherObject->m_pObjectInfo->m_fUprootLimit > 0.0f && pOtherObject->m_pAttachToEntity == NULL &&
+            !(pOtherObject->m_nPhysicalFlags.bInfiniteMass && !pOtherObject->m_nPhysicalFlags.bInfiniteMassFixed) &&
+            m_fMass < pOtherObject->m_fMass * 10.0f)
+        {
+            bForceBuildingCol = true;
+        }
+    }
+
+    if (bSkipCol == false && (bDoingShift || GetIsStuck()))
+        bForceSoftCol = true;
+}
+#endif
+
+// PC only raises nNumChecks from 1 (test ah, 1 for each >=, and no store for the temp objects), where Android sets 1 in
+// an else of each test, and its stealable branch has no Min(fNumChecks, 255.0f)
+uint8 CObject::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)
+{
+    uint8 nNumChecks = 1;
+    float fStepDistSqr, fStepDist;
+
+    if (m_nPhysicalFlags.bPoolBallPhysics || m_pObjectInfo->m_nCollisionSpecial == OB_COL_GRENADE)
+    {
+        if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >=
+            GetBoundRadius() * GetBoundRadius())
+            nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius());
+    }
+    else if (m_nPhysicalFlags.bDoorPhysics)
+    {
+        fStepDist = MAX(GetColModel().GetBoundBoxMax().x, GetColModel().GetBoundBoxMax().y);
+        fStepDistSqr = MIN(GetColModel().GetBoundBoxMin().x, GetColModel().GetBoundBoxMin().y);
+        if (fStepDist < -fStepDistSqr)
+            fStepDist = fStepDistSqr;
+
+        if ((fStepDist = CMaths::Abs(m_vecTurnSpeed.z * fStepDist)) > 0.1f)
+            nNumChecks = CMaths::Ceil(fStepDist / 0.1f);
+    }
+    else if (m_nPhysicalFlags.bHangingPhysics)
+    {
+        CVector vecSpeed = Multiply3x3(GetMatrix(), GetColModel().GetBoundBoxMin());
+        vecSpeed = GetSpeed(vecSpeed);
+        if ((fStepDistSqr = vecSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >= 0.0225f)
+            nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / 0.15f);
+    }
+    else if (ObjectCreatedBy != TEMP_OBJECT || m_nObjectFlags.bIsStealable)
+    {
+        if (m_pObjectInfo->m_nCollisionSpecial == OB_COL_LPOST)
+        {
+            CColModel &LampCol = CModelInfo::GetColModel(GetModelIndex());
+            CVector vecTemp(0.0f, 0.0f, 0.0f);
+            CVector vecTemp2 = vecTemp;
+            vecTemp.z = LampCol.GetBoundBoxMax().z;
+            vecTemp2.z = LampCol.GetBoundBoxMin().z;
+            vecTemp = Multiply3x3(GetMatrix(), vecTemp);
+            vecTemp2 = Multiply3x3(GetMatrix(), vecTemp2);
+            vecTemp = GetSpeed(vecTemp);
+            vecTemp2 = GetSpeed(vecTemp2);
+            fStepDistSqr =
+                MAX(vecTemp.MagnitudeSqr(), vecTemp2.MagnitudeSqr()) * CTimer::GetTimeStep() * CTimer::GetTimeStep();
+            if (fStepDistSqr >= 0.09f)
+                nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / 0.3f);
+        }
+        else if (m_nObjectFlags.bIsStealable || m_pObjectInfo->m_nCollisionSpecial == OB_COL_SMALLBOX ||
+                 m_pObjectInfo->m_nCollisionSpecial == OB_COL_FENCE)
+        {
+            CColModel &col = GetColModel();
+            float fMinDimension = col.GetBoundBoxMax().x - col.GetBoundBoxMin().x;
+            if (col.GetBoundBoxMax().y - col.GetBoundBoxMin().y < fMinDimension)
+                fMinDimension = col.GetBoundBoxMax().y - col.GetBoundBoxMin().y;
+            if (col.GetBoundBoxMax().z - col.GetBoundBoxMin().z < fMinDimension)
+                fMinDimension = col.GetBoundBoxMax().z - col.GetBoundBoxMin().z;
+
+            static float TEST_STEALABLE_SPEED_LIMIT_MULT = 0.5f;
+            fMinDimension *= TEST_STEALABLE_SPEED_LIMIT_MULT;
+
+            if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >=
+                fMinDimension * fMinDimension)
+                nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / fMinDimension);
+        }
+        else
+        {
+            fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep();
+            if (fStepDistSqr >= 0.09f)
+                nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / 0.3f);
+        }
+    }
+
+    return nNumChecks;
 }
