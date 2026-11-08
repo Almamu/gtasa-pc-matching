@@ -7,6 +7,7 @@
 #include "EntryInfoList.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
+#include "../Weapons/WeaponInfo.h"
 
 class CColPoint;
 class CPtrNodeDoubleLink;
@@ -121,6 +122,7 @@ public:
     void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
     bool GetNeverGoStatic() const { return m_nPhysicalFlags.bNeverGoStatic; }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
+    bool GetIgnoresExplosions() const { return m_nPhysicalFlags.bIgnoresExplosions; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
     void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
     void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }

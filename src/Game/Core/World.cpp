@@ -3,6 +3,7 @@
 #include "Debug.h"
 #include "Dummy.h"
 #include "Entity.h"
+#include "Crime.h"
 #include "Fire.h"
 #include "LoadMonitor.h"
 #include "Physical.h"
@@ -32,6 +33,7 @@
 #include "../Control/pickups.h"
 #include "../Control/record.h"
 #include "../Control/tag.h"
+#include "../Effects/fx.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
@@ -48,6 +50,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/glass.h"
 #include "../Renderer/Shadows.h"
 #include "../Text/messages.h"
 #include "../Weapons/explosion.h"
@@ -2042,6 +2045,283 @@ void CWorld::TriggerExplosion(const CVector &vecPosition, float fEffectRadius, f
                                        pExplodingEntity, pExplosionOwner, BlowUpQuick, DamagePercentage);
             TriggerExplosionSectorList(rsector.GetOverlapObjectPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude,
                                        pExplodingEntity, pExplosionOwner, BlowUpQuick, DamagePercentage);
+        }
+    }
+}
+
+// the binary's names for Android's MI_FENCE, MI_FENCE2 and MI_ATM
+extern UInt16 miBarBarrier10;
+extern UInt16 miBarBarrier12;
+extern UInt16 miKmbAtm3;
+extern float gravity;
+
+// Android's, with what PC's asm shows: the barrier and ATM models, (r - d) / r * 2 for LocalStrength, the damage as
+// LocalStrength * DamagePercentage * 1100, the vehicle's matrix read without allocating one, the vehicle's push as
+// Min(1, mass / std) * LocalStrength * impulse, and a ped's fall as time step * mass * gravity. Android's unused
+// vecPhysicalPosition stays: without it cl keeps vecDistance.x in memory instead of on the FPU stack
+void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPosition, float fEffectRadius,
+                                        float fImpulseMagnitude, CEntity *pExplodingEntity, CEntity *pExplosionOwner,
+                                        bool BlowUpQuick, float DamagePercentage)
+{
+    float LocalStrength;
+
+    CPtrNode *pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CPhysical *pPhysical = (CPhysical *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        CVector vecPhysicalPosition = pPhysical->GetPosition();
+        CVector vecDistance = pPhysical->GetPosition() - vecPosition;
+        float fDistance = vecDistance.Magnitude();
+
+        if (fDistance < fEffectRadius)
+        {
+            if (pPhysical->GetIsTypeObject())
+                ((CObject *)pPhysical)->TryToExplode();
+
+            if (!pPhysical->GetIgnoresExplosions())
+            {
+                if (!pPhysical->GetIsTypePed() || !((CPed *)pPhysical)->m_nPedFlags.bInVehicle)
+                {
+                    if (pPhysical->GetIsStatic())
+                    {
+                        if (pPhysical->GetIsTypeObject())
+                        {
+                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass &&
+                                (fImpulseMagnitude > ((CObject *)pPhysical)->m_pObjectInfo->m_fUprootLimit ||
+                                 pPhysical->GetModelIndex() == miBarBarrier10 ||
+                                 pPhysical->GetModelIndex() == miBarBarrier12))
+                            {
+                                if (CGlass::IsObjectGlass(pPhysical))
+                                {
+                                    CGlass::WindowRespondsToExplosion(pPhysical, vecPosition);
+                                }
+                                else
+                                {
+                                    pPhysical->SetIsStatic(false);
+                                    pPhysical->AddToMovingList();
+
+                                    if (pPhysical->GetModelIndex() == miFireHydrant &&
+                                        !((CObject *)pPhysical)->m_nObjectFlags.bHasExploded)
+                                    {
+                                        g_fx.TriggerWaterHydrant(pPhysical->GetPosition());
+                                        ((CObject *)pPhysical)->m_nObjectFlags.bHasExploded = true;
+                                    }
+                                    else if (pPhysical->GetIsTypeObject() &&
+                                             !((CObject *)pPhysical)->m_pObjectInfo->m_causesExplosion)
+                                    {
+                                        ((CObject *)pPhysical)->m_nObjectFlags.bHasExploded = true;
+                                    }
+                                }
+                            }
+
+                            if (pPhysical->GetModelIndex() == miKmbAtm3 && pExplosionOwner == FindPlayerPed(-1))
+                            {
+                                // original bug: LocalStrength isn't set for this entity yet, so this is whatever the
+                                // last entity left in it, or garbage for the first
+                                ((CObject *)pPhysical)->m_fHealth -= 2.0f * LocalStrength;
+                            }
+
+                            if (pPhysical->GetIsStatic())
+                            {
+                                LocalStrength = MIN((fEffectRadius - fDistance) / fEffectRadius * 2.0f, 1.0f);
+                                ((CObject *)pPhysical)
+                                    ->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner,
+                                                   WEAPONTYPE_EXPLOSION);
+                            }
+                        }
+                        else if (pPhysical->GetUsesCollision())
+                        {
+                            pPhysical->SetIsStatic(false);
+                            pPhysical->AddToMovingList();
+                        }
+                    }
+
+                    if (!pPhysical->GetIsStatic() && pPhysical->m_nFlags.bUsesCollision)
+                    {
+                        LocalStrength = MIN((fEffectRadius - fDistance) / fEffectRadius * 2.0f, 1.0f);
+                        float fForce = LocalStrength * fImpulseMagnitude * (pPhysical->m_fMass / 1400.0f);
+
+                        CVector vecForce = vecDistance / CMaths::Max(0.01f, fDistance);
+                        if (vecForce.z < 0.0f)
+                            vecForce.z = 0.0f;
+
+                        if (pPhysical->GetIsTypeVehicle())
+                        {
+                            CVehicle *pVehicle = (CVehicle *)pPhysical;
+
+                            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && pVehicle->pDriver)
+                            {
+                                CEventKnockOffBike event(pVehicle, pVehicle->m_vecMoveSpeed, vecForce, 0.0f, 0.0f,
+                                                         WEAPONTYPE_EXPLOSION, 0, 0, NULL, true, false);
+                                pVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
+
+                                int32 dir = pVehicle->pDriver->GetLocalDirection(CVector2D(vecForce.x, vecForce.y));
+                                CWeapon::GenerateDamageEvent(pVehicle->pDriver, pVehicle, WEAPONTYPE_EXPLOSION,
+                                                             (int32)(LocalStrength * DamagePercentage * 1100.0f),
+                                                             PED_SPHERE_CHEST, dir);
+                            }
+
+                            if (pVehicle->GetStatus() == STATUS_SIMPLE)
+                                CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+
+                            pVehicle->InflictDamage(pExplosionOwner, WEAPONTYPE_EXPLOSION,
+                                                    LocalStrength * DamagePercentage * 1100.0f,
+                                                    CVector(0.0f, 0.0f, 0.0f));
+
+                            if (BlowUpQuick && pVehicle->DelayedExplosion > 0)
+                                pVehicle->DelayedExplosion = pVehicle->DelayedExplosion / 10 + 1;
+
+                            // The force acts where a sphere around the explosion, reaching the car's origin, meets
+                            // the car's box (both in the car's axes), not at the car's centre
+                            CColSphere sphere;
+                            sphere.Set(fDistance, Multiply3x3(-vecDistance, ((const CVehicle *)pVehicle)->GetMatrix()), 0, 0, 255);
+                            CColBox box;
+                            box.Set(pVehicle->GetColModel().GetBoundBoxMin(), pVehicle->GetColModel().GetBoundBoxMax(),
+                                    0, 0, 255);
+                            float fDistanceSqr = 100000.0f;
+                            CColPoint colPoint;
+
+                            CVector vecApplyPoint(0.0f, 0.0f, 0.0f);
+                            if (CCollision::ProcessSphereBox(sphere, box, colPoint, fDistanceSqr))
+                            {
+                                vecApplyPoint = Multiply3x3(((const CVehicle *)pVehicle)->GetMatrix(), colPoint.GetPosition());
+                                vecForce = Multiply3x3(((const CVehicle *)pVehicle)->GetMatrix(), -colPoint.GetNormal());
+
+                                if (vecForce.z < -0.2f)
+                                    vecForce.z = -0.2f;
+                                else if (vecForce.z < 0.2f && vecForce.z > 0.0f)
+                                    vecForce.z += 0.2f;
+
+                                fDistance = (vecApplyPoint + pVehicle->GetPosition() - vecPosition).Magnitude();
+                                LocalStrength = MIN((fEffectRadius - fDistance) / fEffectRadius * 2.0f, 1.0f);
+
+                                static float VEHICLE_EXPLOSION_THIS_EXPLODING_MULT = 0.2f;
+                                if (pVehicle == pExplodingEntity)
+                                    LocalStrength *= VEHICLE_EXPLOSION_THIS_EXPLODING_MULT;
+
+                                static float VEHICLE_EXPLOSION_STD_MASS = 3000.0f;
+                                LocalStrength = CMaths::Min(1.0f, pVehicle->m_fMass / VEHICLE_EXPLOSION_STD_MASS) *
+                                                LocalStrength * fImpulseMagnitude;
+
+                                float fDrag =
+                                    DotProduct(vecForce, pVehicle->GetSpeed(vecApplyPoint)) * pVehicle->m_fMass;
+                                if (fDrag > LocalStrength * 3.0f)
+                                    LocalStrength = CMaths::Max(0.0f, LocalStrength - fDrag);
+
+                                vecForce *= LocalStrength;
+
+                                if (!pVehicle->m_nPhysicalFlags.bInfiniteMass)
+                                    pVehicle->ApplyForce(vecForce, vecApplyPoint, true);
+                            }
+
+                            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+                            {
+                                vecApplyPoint += pVehicle->GetPosition();
+                                CVector vecNormal = -colPoint.GetNormal();
+
+                                pVehicle->VehicleDamage(1000.0f, 0, pExplosionOwner, &vecApplyPoint, &vecNormal,
+                                                        WEAPONTYPE_EXPLOSION);
+                            }
+                        }
+                        else if (pPhysical->GetIsTypePed())
+                        {
+                            CPed *pPed = (CPed *)pPhysical;
+                            int32 dir = pPed->GetLocalDirection(CVector2D(-vecForce.x, -vecForce.y));
+
+                            if (pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetIsTypeVehicle() &&
+                                pPed->m_pAttachToEntity->GetStatus() == STATUS_WRECKED)
+                            {
+                                CPedDamageResponseCalculator damageResponseCalculator(
+                                    pExplosionOwner, 1000.0f, WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, false);
+                                CEventDamage event(pExplosionOwner, CTimer::GetTimeInMilliseconds(),
+                                                   WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, dir, false,
+                                                   pPed->m_nPedFlags.bInVehicle);
+                                if (event.AffectsPed(pPed))
+                                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse,
+                                                                                   true);
+                                else
+                                    event.m_pedDamageResponse.SetDamageCalculated();
+                                pPed->GetPedIntelligence()->AddEvent(event, false);
+                            }
+                            else
+                            {
+                                if (pPed->m_pAttachToEntity == NULL)
+                                {
+                                    if (fForce > pPed->m_fMass * 0.25f)
+                                        fForce = pPed->m_fMass * 0.25f;
+
+                                    float fDrag = DotProduct(vecForce, pPed->m_vecMoveSpeed) * pPed->m_fMass;
+                                    if (fDrag > 2.0f * fForce)
+                                        fForce = CMaths::Max(0.0f, fForce - fDrag);
+
+                                    vecForce *= fForce;
+
+                                    if (pPed->GetIsStanding() && pPed->GetUsesCollision())
+                                    {
+                                        vecForce.z += 4.0f;
+                                        pPed->SetIsStanding(false);
+                                    }
+                                    else
+                                    {
+                                        vecForce.z += CTimer::GetTimeStep() * pPed->m_fMass * gravity;
+                                    }
+
+                                    pPed->ApplyMoveForce(vecForce);
+                                }
+
+                                CPedDamageResponseCalculator damageResponseCalculator(
+                                    pExplosionOwner, LocalStrength * 250.0f, WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST,
+                                    false);
+                                CEventDamage event(pExplosionOwner, CTimer::GetTimeInMilliseconds(),
+                                                   WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, dir, false,
+                                                   pPed->m_nPedFlags.bInVehicle);
+                                if (event.AffectsPed(pPed))
+                                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse,
+                                                                                   true);
+                                else
+                                    event.m_pedDamageResponse.SetDamageCalculated();
+                                pPed->GetPedIntelligence()->AddEvent(event, false);
+                            }
+
+                            if (pExplosionOwner && pExplosionOwner->GetIsTypePed())
+                            {
+                                if (pPed->GetPedType() == PEDTYPE_COP)
+                                    CCrime::ReportCrime(CRIME_SHOOT_COP, pPed, (CPed *)pExplosionOwner);
+                                else
+                                    CCrime::ReportCrime(CRIME_SHOOT_PED, pPed, (CPed *)pExplosionOwner);
+                            }
+                        }
+                        else if (pPhysical->GetIsTypeObject())
+                        {
+                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass &&
+                                !pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
+                            {
+                                if (vecForce.z < 0.1f)
+                                    vecForce.z = 0.2f;
+
+                                float fDrag = DotProduct(vecForce, pPhysical->m_vecMoveSpeed) * pPhysical->m_fMass;
+                                if (fDrag > fForce * 4.0f)
+                                    fForce = CMaths::Max(0.0f, fForce - fDrag);
+
+                                vecForce *= fForce;
+                                pPhysical->ApplyMoveForce(vecForce);
+
+                                float fHeight = pPhysical->GetBoundRadius() * 0.5f;
+                                CVector vecOffset(0.0f, 0.0f, fHeight);
+
+                                vecForce *= CMaths::Min(1.0f, pPhysical->m_fTurnMass / pPhysical->m_fMass);
+                                pPhysical->ApplyTurnForce(vecForce, vecOffset);
+                            }
+
+                            ((CObject *)pPhysical)
+                                ->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner,
+                                               WEAPONTYPE_EXPLOSION);
+                        }
+                    }
+                }
+            }
         }
     }
 }

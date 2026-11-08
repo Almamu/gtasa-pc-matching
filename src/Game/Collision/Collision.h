@@ -32,6 +32,8 @@ public:
                                               CColSphere *pB);
     static void SortOutCollisionAfterLoad();
     static uint32 ms_iProcessLineNumCrossings;
+    static bool ProcessSphereBox(const CColSphere &sphere, const CColBox &box, CColPoint &colPoint,
+                                 float &fDistanceSqr);
     static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
                                 bool bShootThroughStuff);
     static bool ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,

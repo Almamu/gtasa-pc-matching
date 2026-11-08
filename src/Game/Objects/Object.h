@@ -146,6 +146,8 @@ public:
     void GetLightingFromCollisionBelow();
     bool8 TryToExplode();
     void Explode();
+    void ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
+                      eWeaponType WeaponUsed);
     bool8 IsObjectDamaged()
     {
         if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)
