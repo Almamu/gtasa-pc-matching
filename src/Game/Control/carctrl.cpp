@@ -10,6 +10,7 @@
 #include "script.h"
 #include "trafficlights.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
@@ -490,9 +491,9 @@ bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
 }
 
 #ifdef NONMATCHING
-// Only the x87 scheduling differs: in the x term the original subtracts the first GetPosition()'s x from the copy on top
-// of the stack (`fld st(0); fsub [ebx]; fxch; fsub [edi]`), where this subtracts the second one first. Writing the y
-// term first, or the terms the other way round (position minus link), moved more
+// Only the x87 scheduling differs: in the x term the original subtracts the first GetPosition()'s x from the copy on
+// top of the stack (`fld st(0); fsub [ebx]; fxch; fsub [edi]`), where this subtracts the second one first. Writing the
+// y term first, or the terms the other way round (position minus link), moved more
 float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
 {
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
@@ -2911,8 +2912,8 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
 // One tail merge differs: the not-on-screen removal after IsThisVehicleInteresting keeps its copy of
 // CWorld::Remove/delete/return, and the stuck plane/heli test jumps back to it, where the original keeps the stuck
 // test's copy and jumps forward to it (the not-on-screen test is `je` to 425220); the status is then in al rather than
-// cl. Writing the status tests as an else-if chain fixed the same merge for the fade-out removal. Tried: returns in each
-// arm, the on-screen test inverted or nested, the distance test and the stuck tests as one condition.
+// cl. Writing the status tests as an else-if chain fixed the same merge for the fade-out removal. Tried: returns in
+// each arm, the on-screen test inverted or nested, the distance test and the stuck tests as one condition.
 void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 {
     CVector Player, TempVec;
@@ -5554,7 +5555,8 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
 #ifdef NONMATCHING
 // the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
 // [edx]), 2 bytes; the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
-// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra parentheses
+// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra
+// parentheses
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEntity *pTargetEntity, float TargetX,
                                                         float TargetY, float TargetVelX, float TargetVelY,
                                                         float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
@@ -5590,9 +5592,9 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
 
 // the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
 // [edx]), 2 bytes; the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
-// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra parentheses
-// A draft compiled outside NONMATCHING (not linked): GetTaskManager's out-of-line copy (421040) is only emitted while
-// a function of this file calls it.
+// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra
+// parentheses A draft compiled outside NONMATCHING (not linked): GetTaskManager's out-of-line copy (421040) is only
+// emitted while a function of this file calls it.
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
                                                              float TargetVelX, float TargetVelY, float *pSteerAngle,
                                                              float *pGasPedal, float *pBrakePedal, bool *pHandBrake)
@@ -5796,10 +5798,10 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
 
 #ifdef NONMATCHING
 // the squared distance's x term: the original loads the two GetPosition() factors the other way round ([edi] then
-// [edx]), 8 bytes here (with a pop edi between them); the same shows in FindPercDependingOnDistToLink, GetAIHeliToAttackPlayer and the other block/escort
-// steering. Tried: the terms the other way round, CVector2D and CMaths::Sqr forms, a local per difference, extra parentheses
-// The offset is a scoped local: with Android's temporary the CVector's stores are scheduled differently, and
-// TargetPoint_Ahead.x goes to another slot.
+// [edx]), 8 bytes here (with a pop edi between them); the same shows in FindPercDependingOnDistToLink,
+// GetAIHeliToAttackPlayer and the other block/escort steering. Tried: the terms the other way round, CVector2D and
+// CMaths::Sqr forms, a local per difference, extra parentheses The offset is a scoped local: with Android's temporary
+// the CVector's stores are scheduled differently, and TargetPoint_Ahead.x goes to another slot.
 void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
                                               float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
                                               bool *pHandBrake)
@@ -5999,7 +6001,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle *pVehicle, fl
     // FAKEMATCH (#1084): the original loads the y speed first; two locals, y declared first, as #691
     float SpeedY = pVehState->GetSpeedY();
     float SpeedX = pVehState->GetSpeedX();
-    float RecordingSpeed = CVehicleRecording::PlaybackSpeed[Recording] * 60.0f * CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
+    float RecordingSpeed =
+        CVehicleRecording::PlaybackSpeed[Recording] * 60.0f * CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY);
 
     if (CVehicleRecording::PlaybackIndex[Recording] <= 25 * sizeof(CVehicleStateEachFrame))
     {
@@ -6089,13 +6092,17 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
                  (float)pVehicle->AutoPilot.TimeToGetToNextLink;
 
         OldDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+                  pVehicle->AutoPilot.InvertDirOldLink;
         OldDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+                  pVehicle->AutoPilot.InvertDirOldLink;
         NewDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+                  pVehicle->AutoPilot.InvertDirNewLink;
         NewDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+                  pVehicle->AutoPilot.InvertDirNewLink;
 
         OldLaneOffset =
             (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
@@ -6152,11 +6159,11 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 #endif
 
 #ifdef NONMATCHING
-// Unlike Android's: the reverse-first test compares the mission with MISSION_STOP_FOREVER before MISSION_NONE
-// Still differs (16 bytes longer): the original keeps HandBrake in bl on every path to the end and reloads it right
-// after each SteerAICarWithPhysics_OnlyMission call, where this stores bl back to the stack before the calls and reloads
-// it at the end; and it stores BrakePedal and SteerAngle before the handbrake flag. Tried: the setters in five orders,
-// the declarations split and reordered, no HandBrake = false in the wait branch
+// Unlike Android's: the reverse-first test compares the mission with MISSION_STOP_FOREVER before MISSION_NONE Still
+// differs (16 bytes longer): the original keeps HandBrake in bl on every path to the end and reloads it right after
+// each SteerAICarWithPhysics_OnlyMission call, where this stores bl back to the stack before the calls and reloads it
+// at the end; and it stores BrakePedal and SteerAngle before the handbrake flag. Tried: the setters in five orders, the
+// declarations split and reordered, no HandBrake = false in the wait branch
 void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
 {
     float SteerAngle = 0.0f, GasPedal = 0.0f, BrakePedal = 0.0f;
@@ -6212,7 +6219,8 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
     }
     else
     {
-        if (pVehicle->AutoPilot.bCarHasToReverseFirst && pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_STOP_FOREVER &&
+        if (pVehicle->AutoPilot.bCarHasToReverseFirst &&
+            pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_STOP_FOREVER &&
             pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_NONE)
         {
             pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE_STRAIGHT;
@@ -6458,6 +6466,371 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
     {
         ((CPlane *)pVehicle)->m_fThrottleControl = GasPedal;
         ((CPlane *)pVehicle)->m_fYawControl = SteerAngle;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Unlike Android's: GOTOCOORDINATES_STRAIGHTLINE and _ACCURATE are one case (the original's jump table gives them one
+// target). Still 0x4f bytes short: the original keeps the identical bodies of MISSION_NONE and EMERGENCYVEHICLE_STOP /
+// STOP_FOREVER, and of the straight-line cases and SLOWLY_DRIVE_TOWARDS_PLAYER_1, apart, each with its own registers
+// (cl merges ours; return for break and the cases reordered or merged change nothing), and the ram distance's x term
+// loads its two GetPosition() factors the other way round
+void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
+                                                 float *pBrakePedal, bool *pHandBrake)
+{
+    switch (pVehicle->AutoPilot.Mission)
+    {
+    case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
+    {
+        CVector RamCoors = FindPlayerCoors(-1);
+        if (FindPlayerVehicle(-1, false))
+        {
+            float DotPr =
+                DotProduct(FindPlayerVehicle(-1, false)->GetMatrix().GetForward(), pVehicle->GetMatrix().GetForward());
+
+            // ram the player's car from the side
+            if ((pVehicle->RandomSeed & 1) && DotPr > 0.5f)
+            {
+                float PlayerCarWidth =
+                    CModelInfo::GetColModel(FindPlayerVehicle(-1, false)->GetModelIndex()).GetBoundBoxMax().x;
+                float OurCarWidth = CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x;
+
+                if (pVehicle->RandomSeed & 2)
+                {
+                    RamCoors.x +=
+                        FindPlayerVehicle(-1, false)->GetMatrix().GetRight().x * (PlayerCarWidth + OurCarWidth - 0.2f);
+                    RamCoors.y +=
+                        FindPlayerVehicle(-1, false)->GetMatrix().GetRight().y * (PlayerCarWidth + OurCarWidth - 0.2f);
+                }
+                else
+                {
+                    RamCoors.x -=
+                        FindPlayerVehicle(-1, false)->GetMatrix().GetRight().x * (PlayerCarWidth + OurCarWidth - 0.2f);
+                    RamCoors.y -=
+                        FindPlayerVehicle(-1, false)->GetMatrix().GetRight().y * (PlayerCarWidth + OurCarWidth - 0.2f);
+                }
+
+                float DistCheck =
+                    (FindPlayerVehicle(-1, false)->GetMoveSpeed() - pVehicle->GetMoveSpeed()).Magnitude() * 12.0f +
+                    2.0f;
+                if (CMaths::Sqrt((pVehicle->GetPosition().x - RamCoors.x) * (pVehicle->GetPosition().x - RamCoors.x) +
+                                 (pVehicle->GetPosition().y - RamCoors.y) * (pVehicle->GetPosition().y - RamCoors.y)) <
+                        DistCheck &&
+                    pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
+                {
+                    // close enough: swerve into it
+                    if (pVehicle->RandomSeed & 2)
+                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_TURNLEFT;
+                    else
+                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_TURNRIGHT;
+                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 250;
+                }
+            }
+            else
+            {
+                RamCoors.x += FindPlayerVehicle(-1, false)->GetMatrix().GetRight().x * 0.00625f *
+                              ((pVehicle->RandomSeed & 255) - 128);
+                RamCoors.y += FindPlayerVehicle(-1, false)->GetMatrix().GetRight().y * 0.00625f *
+                              ((pVehicle->RandomSeed & 255) - 128);
+            }
+
+            if (DotPr < 0.0f)
+            {
+                RamCoors.x += FindPlayerSpeed(-1).x * (DotPr * -0.02f);
+                RamCoors.y += FindPlayerSpeed(-1).y * (DotPr * -0.02f);
+            }
+
+            if (pVehicle->GetIsLawEnforcer() && FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude2D() > 0.4f)
+            {
+                CPed *pPassenger = FindPlayerVehicle(-1, false)->GetRandomPassenger();
+                if (pPassenger)
+                {
+                    pPassenger->Say(CONTEXT_GLOBAL_CAR_POLICE_PURSUIT, 0, 1.0f, false, false, false);
+                }
+            }
+        }
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(-1, false), RamCoors.x, RamCoors.y,
+                                              pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+    }
+    break;
+    case CAutoPilot::MISSION_RAMCAR_CLOSE:
+    case CAutoPilot::MISSION_KILLPED_CLOSE:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, (CPhysical *)pVehicle->AutoPilot.pTargetEntity,
+                                              pVehicle->AutoPilot.pTargetEntity->GetPosition().x,
+                                              pVehicle->AutoPilot.pTargetEntity->GetPosition().y, pSteerAngle,
+                                              pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_FOLLOWCAR_CLOSE:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, (CPhysical *)pVehicle->AutoPilot.pTargetEntity,
+                                              pVehicle->AutoPilot.pTargetEntity->GetPosition().x,
+                                              pVehicle->AutoPilot.pTargetEntity->GetPosition().y, pSteerAngle,
+                                              pGasPedal, pBrakePedal, pHandBrake);
+        {
+            float DistToTarget =
+                (pVehicle->GetPosition() - pVehicle->AutoPilot.pTargetEntity->GetPosition()).Magnitude();
+            if (DistToTarget < pVehicle->AutoPilot.FollowCarDistance + 10.0f)
+            {
+                // match the target's speed to keep the following distance
+                float HisSpeed = ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().Magnitude2D() * 60.0f;
+                float OurSpeed = pVehicle->GetMoveSpeed().Magnitude2D() * 60.0f;
+                float DistDiff = DistToTarget - pVehicle->AutoPilot.FollowCarDistance;
+                float ReqSpeed, SpeedDiff;
+
+                if (DistDiff < 0.0f)
+                    ReqSpeed = HisSpeed + DistDiff * 5.0f;
+                else
+                    ReqSpeed = HisSpeed + DistDiff * 2.0f;
+
+                SpeedDiff = ReqSpeed - OurSpeed;
+
+                if (SpeedDiff < 0.0f)
+                {
+                    *pGasPedal = 0.0f;
+                    *pBrakePedal = MIN(1.0f, SpeedDiff / -10.0f);
+                }
+                else
+                {
+                    *pGasPedal = MIN(1.0f, SpeedDiff / 20.0f);
+                    *pBrakePedal = 0.0f;
+                }
+            }
+        }
+        break;
+    case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
+    {
+        float Dist = (FindPlayerCoors(-1) - pVehicle->GetPosition()).Magnitude();
+        if (Dist < 10.0f)
+        {
+            *pSteerAngle = 0.0f;
+            *pGasPedal = 0.0f;
+            *pBrakePedal = 1.0f;
+            *pHandBrake = false;
+        }
+        else
+        {
+            CVector Target = FindPlayerCoors(-1);
+            if (FindPlayerVehicle(-1, false))
+            {
+                CVector Delta = pVehicle->GetPosition() - FindPlayerCoors(-1);
+                // original bug: the second product uses Delta.x where Delta.y is meant
+                if (Delta.x * FindPlayerVehicle(-1, false)->GetMatrix().GetForward().x +
+                        Delta.x * FindPlayerVehicle(-1, false)->GetMatrix().GetForward().y >
+                    0.0f)
+                {
+                    // we're in front of the player's car: aim for the closer side of it
+                    CVector Candidate1 = FindPlayerVehicle(-1, false)->GetMatrix() * CVector(4.0f, 0.0f, 0.0f);
+                    CVector Candidate2 = FindPlayerVehicle(-1, false)->GetMatrix() * CVector(-4.0f, 0.0f, 0.0f);
+                    if ((pVehicle->GetPosition() - Candidate1).Magnitude() <
+                        (pVehicle->GetPosition() - Candidate2).Magnitude())
+                    {
+                        Target = Candidate1;
+                    }
+                    else
+                    {
+                        Target = Candidate2;
+                    }
+                }
+            }
+            SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(-1, false), Target.x, Target.y,
+                                                  pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        }
+    }
+    break;
+    case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
+        SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, FindPlayerEntity(-1), FindPlayerCoors(-1).x,
+                                                 FindPlayerCoors(-1).y, FindPlayerSpeed(-1).x, FindPlayerSpeed(-1).y,
+                                                 pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_BLOCKCAR_CLOSE:
+        SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, pVehicle->AutoPilot.pTargetEntity,
+                                                 pVehicle->AutoPilot.pTargetEntity->GetPosition().x,
+                                                 pVehicle->AutoPilot.pTargetEntity->GetPosition().y,
+                                                 ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().x,
+                                                 ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().y,
+                                                 pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+        SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, FindPlayerCoors(-1).x, FindPlayerCoors(-1).y,
+                                                      FindPlayerSpeed(-1).x, FindPlayerSpeed(-1).y, pSteerAngle,
+                                                      pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP:
+        SteerAICarWithPhysicsTryingToBlockTarget_Stop(
+            pVehicle, pVehicle->AutoPilot.pTargetEntity->GetPosition().x,
+            pVehicle->AutoPilot.pTargetEntity->GetPosition().y,
+            ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().x,
+            ((CPhysical *)pVehicle->AutoPilot.pTargetEntity)->GetMoveSpeed().y, pSteerAngle, pGasPedal, pBrakePedal,
+            pHandBrake);
+        break;
+    case CAutoPilot::MISSION_NONE:
+        *pSteerAngle = 0.0f;
+        *pGasPedal = 0.0f;
+        *pHandBrake = true;
+        *pBrakePedal = 0.5f;
+        break;
+    case CAutoPilot::MISSION_EMERGENCYVEHICLE_STOP:
+    case CAutoPilot::MISSION_STOP_FOREVER:
+        *pSteerAngle = 0.0f;
+        *pGasPedal = 0.0f;
+        *pHandBrake = true;
+        *pBrakePedal = 0.5f;
+        break;
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                              pHandBrake);
+        break;
+    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, pVehicle->AutoPilot.TargetCoors.x,
+                                              pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal,
+                                              pHandBrake);
+        break;
+    case CAutoPilot::MISSION_CRUISE:
+    case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_GOTOCOORDINATES:
+    case CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE:
+    case CAutoPilot::MISSION_RAMCAR_FARAWAY:
+    case CAutoPilot::MISSION_BLOCKCAR_FARAWAY:
+    case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
+    case CAutoPilot::MISSION_FOLLOWCAR_FARAWAY:
+    case CAutoPilot::MISSION_KILLPED_FARAWAY:
+    case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_LEFT_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_RIGHT_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_REAR_FARAWAY:
+    case CAutoPilot::MISSION_ESCORT_FRONT_FARAWAY:
+        SteerAICarWithPhysicsFollowPath(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_GOTOCOORDINATES_RACING:
+        SteerAICarWithPhysicsFollowPath_Racing(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_FOLLOW_RECORDED_PATH:
+        SteerAICarWithPhysicsFollowPreRecordedPath(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_HELI_FLYTOCOORS:
+        SteerAIHeliTowardsTargetCoors((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_PLANE_FLYTOCOORS:
+        SteerAIPlaneTowardsTargetCoors((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_GOTOCOORDINATES_ASTHECROWSWIMS:
+        SteerAIBoatWithPhysicsHeadingForTarget(pVehicle, pVehicle->AutoPilot.TargetCoors.x,
+                                               pVehicle->AutoPilot.TargetCoors.y, pSteerAngle, pGasPedal, pBrakePedal);
+        *pHandBrake = false;
+        break;
+    case CAutoPilot::MISSION_BOAT_ATTACKPLAYER:
+        SteerAIBoatWithPhysicsAttackingPlayer(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_BOAT_CIRCLEPLAYER:
+        SteerAIBoatWithPhysicsCirclingPlayer(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2:
+        SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, FindPlayerCoors(-1).x, FindPlayerCoors(-1).y, pSteerAngle,
+                                              pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_BLOCKPLAYER_FORWARDANDBACK:
+        SteerAICarBlockingPlayerForwardAndBack(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_ESCORT_REAR:
+        SteerAICarTowardsPointInEscort(
+            pVehicle, (CVehicle *)pVehicle->AutoPilot.pTargetEntity, 0.0f,
+            -(CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().y +
+              CModelInfo::GetColModel(pVehicle->AutoPilot.pTargetEntity->GetModelIndex()).GetBoundBoxMax().y + 7.0f),
+            pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_ESCORT_FRONT:
+        SteerAICarTowardsPointInEscort(
+            pVehicle, (CVehicle *)pVehicle->AutoPilot.pTargetEntity, 0.0f,
+            CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().y +
+                CModelInfo::GetColModel(pVehicle->AutoPilot.pTargetEntity->GetModelIndex()).GetBoundBoxMax().y + 7.0f,
+            pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_ESCORT_LEFT:
+        SteerAICarTowardsPointInEscort(
+            pVehicle, (CVehicle *)pVehicle->AutoPilot.pTargetEntity,
+            -(CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x +
+              CModelInfo::GetColModel(pVehicle->AutoPilot.pTargetEntity->GetModelIndex()).GetBoundBoxMax().x + 2.0f),
+            0.0f, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_ESCORT_RIGHT:
+        SteerAICarTowardsPointInEscort(
+            pVehicle, (CVehicle *)pVehicle->AutoPilot.pTargetEntity,
+            CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x +
+                CModelInfo::GetColModel(pVehicle->AutoPilot.pTargetEntity->GetModelIndex()).GetBoundBoxMax().x + 2.0f,
+            0.0f, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
+    case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
+        GetAIPlaneToAttackPlayer((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_PLANE_FLYINDIRECTION:
+        GetAIPlaneToFlyInDirection((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_PLANE_FOLLOW_ENTITY:
+        SteerAIPlaneToFollowEntity((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_PLANE_CRASH_AND_BURN:
+        SteerAIPlaneToCrashAndBurn((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_CRASH_AND_BURN:
+        SteerAIHeliToCrashAndBurn((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
+    case CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY:
+        GetAIHeliToAttackPlayer((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_FLYINDIRECTION:
+        GetAIHeliToFlyInDirection((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_FOLLOW_ENTITY:
+    case CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR:
+        SteerAIHeliToFollowEntity((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR:
+        SteerAIHeliAsPoliceHeli((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER:
+        SteerAIHeliFlyingAwayFromPlayer((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_PARK_PERPENDICULAR:
+    case CAutoPilot::MISSION_PARK_PERPENDICULAR_2:
+        SteerAICarParkPerpendicular(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_PARK_PARALLEL:
+    case CAutoPilot::MISSION_PARK_PARALLEL_2:
+        SteerAICarParkParallel(pVehicle, pSteerAngle, pGasPedal, pBrakePedal, pHandBrake);
+        break;
+    case CAutoPilot::MISSION_HELI_LAND:
+    case CAutoPilot::MISSION_HELI_LAND_TOUCHING_DOWN:
+        SteerAIHeliToLand((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_HELI_KEEP_ENTITY_IN_VIEW:
+        SteerAIHeliToKeepEntityInView((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_DO_DRIVEBY_CLOSE:
+        if (pVehicle->AutoPilot.pTargetEntity)
+        {
+            // circle the target entity
+            CVector TargetCoors = pVehicle->AutoPilot.pTargetEntity->GetPosition();
+            CVector Perp(TargetCoors.y - pVehicle->GetPosition().y, pVehicle->GetPosition().x - TargetCoors.x, 0.0f);
+            Perp.Normalise();
+            Perp *= 10.0f;
+            if (pVehicle->RandomSeed & 1)
+                Perp = -Perp;
+            TargetCoors += Perp;
+            SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, TargetCoors.x, TargetCoors.y, pSteerAngle, pGasPedal,
+                                                  pBrakePedal, pHandBrake);
+        }
+        break;
+    case CAutoPilot::MISSION_PLANE_DOG_FIGHT_ENTITY:
+        GetAIPlaneToDoDogFight((CAutomobile *)pVehicle);
+        break;
+    case CAutoPilot::MISSION_PLANE_DOG_FIGHT_PLAYER:
+        GetAIPlaneToDoDogFightAgainstPlayer((CAutomobile *)pVehicle);
+        break;
     }
 }
 #endif
