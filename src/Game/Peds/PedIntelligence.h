@@ -157,6 +157,7 @@ public:
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
+        ECarCrash = 17,
         ERoadRage = 18,
         EGangAttackingPed = 23,
         EGangFight,

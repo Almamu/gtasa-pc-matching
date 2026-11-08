@@ -15,6 +15,14 @@ typedef struct
 } tDummyEngineSlot;
 
 // 0x24c bytes: what's between CPhysical and pHandling in CVehicle
+// GetVehicleTypeForAudio's values (Android's, an anonymous enum)
+enum
+{
+    AE_VEHICLE_AUDIO_TYPE_CAR,
+    AE_VEHICLE_AUDIO_TYPE_BIKE,
+    AE_VEHICLE_AUDIO_TYPE_GENERIC
+};
+
 class CAEVehicleAudioEntity : public CAEAudioEntity
 {
 public:
@@ -55,5 +63,6 @@ public:
     void AddAudioEvent(tAudioEvent AudioEvent, CEntity *pEntity);
     void Terminate();
     void PlayerAboutToExitVehicleAsDriver();
+    Int16 GetVehicleTypeForAudio();
     static tVehicleAudioSettings *StaticGetPlayerVehicleAudioSettingsForRadio();
 };

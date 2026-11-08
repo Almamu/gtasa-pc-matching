@@ -126,6 +126,8 @@ public:
     void DebugCode();
     void PlayHornIfNecessary();
     void CalculateLeanMatrix();
+    static bool DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPieceType, CEntity *pDamageEntity,
+                                    CVector &vecDamagePos, CVector &vecDamageNormal);
     static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
                                   tBikeHandlingData *pBikeHandData, int16 nFlags);
     void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);

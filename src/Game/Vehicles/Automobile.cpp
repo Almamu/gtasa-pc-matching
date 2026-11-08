@@ -1,10 +1,12 @@
 #include "Automobile.h"
+#include "Bike.h"
 #include "Heli.h"
 #include "MonsterTruck.h"
 #include "Planes.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColData.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
@@ -2651,6 +2653,451 @@ void CAutomobile::SetupSuspensionLines()
         }
     }
 }
+
+float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
+float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
+float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
+
+// PC's, inlined into VehicleDamage: no test of the strap3 script, and the damage halved once the game is all done
+inline void CVehicle::ReduceVehicleDamage(float &fDamage)
+{
+    if (GetStatus() != STATUS_PLAYER)
+        return;
+
+    if (CStats::GetPercentageProgress() >= 100.0f)
+        fDamage *= 0.5f;
+}
+
+/* A draft (recorded with --draft), left outside #ifdef NONMATCHING, as the five CEventVehicleDamageCollision functions at
+   6a0620 to 6a06d0 are this file's out-of-line copies of what it inlines, and only this function makes cl emit them.
+   What still differs from the original:
+   - fDamageFwd's last product loads the normal before the forward vector, where the original loads the forward vector
+     for all three (no order of either dot product's arguments gives that);
+   - the police test calls FindPlayerVehicle before taking this car's speed, keeping it in ebp, where cl takes this car's
+     speed first (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude()`);
+   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`
+     and a uint8 cast too;
+   - the health loss is subtracted with `fsubr [m_nHealth]`, where cl loads m_nHealth and keeps the loss on the FPU stack.
+   Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
+   arguments of its MIN and MAX, has no fSideForce for the rear bumper and doesn't make the rc vehicles' test an else */
+void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
+                                CVector *pVecDamageNormal, eWeaponType weaponType)
+{
+    float fPanelDamageMultiplier = 4.0f;
+    bool bDamageDone = false;
+    float fAffectHealthMult = 0.333f;
+    float fDamageThreshhold = 25.0f;
+
+    if (!m_nVehicleFlags.bCanBeDamaged)
+        return;
+
+    if (fImpulse == 0.0f)
+    {
+        fImpulse = GetDamageImpulseMagnitude();
+        nPieceType = GetDamagedPieceType();
+
+        fDamageThreshhold = (m_fMass / 1500.0f) * 25.0f;
+
+        pDamageEntity = GetDamageEntity();
+
+        fAffectHealthMult = 1.0f;
+
+        pVecDamagePos = &m_vecDamagePos;
+        pVecDamageNormal = &m_vecDamageNormal;
+
+        if (GetMatrix().GetUp().z < 0.0f && this != FindPlayerVehicle(-1, false))
+        {
+            if (m_nAutomobileFlags.bDoesNotGetDamagedUpsideDown || GetStatus() == STATUS_PLAYER_REMOTE ||
+                m_nPhysicalFlags.bIsInWater)
+                return;
+
+            if (GetStatus() != STATUS_WRECKED)
+                m_nHealth = MAX(0.0f, m_nHealth - 4.0f * CTimer::GetTimeStep());
+        }
+
+        if (fImpulse == 0.0f)
+            return;
+
+        if (m_nPhysicalFlags.bNotDamagedByCollisions)
+            return;
+
+        if (GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        {
+            if (CBike::DamageKnockOffRider(this, GetDamageImpulseMagnitude(), GetDamagedPieceType(), GetDamageEntity(),
+                                           *pVecDamagePos, *pVecDamageNormal))
+                return;
+        }
+
+        static float VEH_DAMAGE_TEMPACT_DOTLIM = 0.4f;
+        static float VEH_DAMAGE_TEMPACT_IMPLIM = 0.1f;
+        float fDamageFwd = DotProduct(GetMatrix().GetForward(), m_vecDamageNormal);
+
+        if (GetStatus() == STATUS_PHYSICS && VehicleCreatedBy != MISSION_VEHICLE &&
+            fDamageFwd < -VEH_DAMAGE_TEMPACT_DOTLIM && fImpulse / m_fMass > VEH_DAMAGE_TEMPACT_IMPLIM)
+        {
+            AutoPilot.TempAction = CAutoPilot::TEMPACT_HEADON_COLLISION;
+            AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
+        }
+
+        if (CGame::currArea != AREA_MAIN_MAP && CMaths::Abs(fDamageFwd) > VEH_DAMAGE_TEMPACT_DOTLIM && pDamageEntity &&
+            pDamageEntity->GetIsTypeVehicle())
+            fImpulse *= 0.333f;
+
+        if (pDamageEntity && pDamageEntity->GetIsTypePed() && ((CPed *)pDamageEntity)->GetIsStanding())
+        {
+            CPed *pHitPed = (CPed *)pDamageEntity;
+            float fPedVelAlongCol =
+                DotProduct(pHitPed->m_extractedVelocity.y * pHitPed->GetMatrix().GetForward(), m_vecDamageNormal);
+            if (fPedVelAlongCol < 0.0f)
+                fImpulse = MAX(0.0f, fImpulse + fPedVelAlongCol * pHitPed->m_fMass);
+        }
+    }
+    else
+    {
+        bool8 bIgnore = false;
+        if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
+            return;
+    }
+
+    if (pDamageEntity && pDamageEntity->GetIsTypeBuilding() &&
+        DotProduct(*pVecDamageNormal, GetMatrix().GetUp()) > 0.6f)
+        return;
+
+    if (GetStatus() != STATUS_PLAYER)
+    {
+        if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pDamageEntity && pDamageEntity != FindPlayerPed(-1) &&
+            pDamageEntity != FindPlayerVehicle(-1, false))
+            return;
+    }
+
+    ReduceVehicleDamage(fImpulse);
+
+    CVector DamagePosition;
+    UInt32 LightDamage[4];
+
+    if (pDamageEntity && (pDamageEntity == m_pTowingVehicle || pDamageEntity == m_pVehicleBeingTowed))
+        return;
+
+    if (fImpulse > fDamageThreshhold && GetStatus() != STATUS_WRECKED)
+    {
+        if (GetIsLawEnforcer() && FindPlayerVehicle(-1, false) && pDamageEntity == FindPlayerVehicle(-1, false) &&
+            GetStatus() != STATUS_ABANDONED &&
+            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() &&
+            FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() > 0.1f)
+        {
+            FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL1);
+        }
+
+        if (GetStatus() == STATUS_PLAYER && fImpulse > 50.0f)
+        {
+            uint8 nFreq = MIN(250.0f, fImpulse / m_fMass * 800.0f + 100.0f);
+            uint16 nLength = 40000 / nFreq;
+
+            CPad::GetPad(0)->StartShake(nLength, nFreq, 2000);
+        }
+
+        if (pDamageEntity)
+        {
+            if (pDamageEntity->GetIsTypeVehicle())
+            {
+                LastDamagedWeaponType = WEAPONTYPE_RAMMEDBYCAR;
+                pLastDamageEntity = pDamageEntity;
+
+                pLastDamageEntity->RegisterReference(&pLastDamageEntity);
+            }
+        }
+
+        for (int32 iLight = 0; iLight < 4; iLight++)
+        {
+            LightDamage[iLight] = Damage.GetLightStatus((eLights)iLight);
+        }
+
+        if (GetStatus() == STATUS_PLAYER)
+        {
+            CWorld::Players[CWorld::PlayerInFocus].vehicle_time_counter = CTimer::GetTimeInMilliseconds();
+        }
+
+        float speedSqr = m_vecMoveSpeed.MagnitudeSqr();
+
+        if (speedSqr > 0.0004f)
+        {
+            dmgDrawCarCollidingParticles(*pVecDamagePos, fAffectHealthMult * fImpulse, weaponType);
+        }
+
+        if (GetMatrix().GetUp().z > 0.0f || speedSqr > 0.3f)
+        {
+            // the front bumper's hit spreads to what's behind it, one bit each: 1 the bonnet, 2 the windscreen, 4 the
+            // left wing, 8 the right wing (none set: only the piece hit takes damage)
+            uint32 nDamageChoices = 0;
+            float fSideForce;
+            float fSideOffset;
+
+            switch (nPieceType)
+            {
+            case COLPOINT_PIECETYPE_FRONTBUMPER:
+                Damage.ApplyDamage(this, CT_PANEL_FRONT_BUMPER, fImpulse * fPanelDamageMultiplier,
+                                   pHandling->fCollisionDamageMultiplier);
+
+                fSideForce = DotProduct(*pVecDamageNormal, GetMatrix().GetRight());
+                fSideOffset = DotProduct(*pVecDamagePos - GetPosition(), GetMatrix().GetRight());
+                fSideOffset /= GetColModel().GetBoundBox().m_vecMax.x;
+
+                if (fSideOffset > 0.7f ||
+                    (fSideOffset > 0.5f && fSideForce < -0.5f && fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass))
+                    nDamageChoices = 8;
+                else if (fSideOffset < -0.7f ||
+                         (fSideOffset < -0.5f && fSideForce > 0.5f && fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass))
+                    nDamageChoices = 4;
+
+                if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
+                    (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
+                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && (CGeneral::GetRandomNumber() & 3) == 0)))
+                    nDamageChoices |= 1;
+                if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 &&
+                    fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
+                    nDamageChoices |= 2;
+
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_BONNET:
+                if (nDamageChoices == 0 || (nDamageChoices & 1))
+                {
+                    Damage.ApplyDamage(this, CT_DOOR_BONNET, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_FRONTLEFTWING:
+                if (nDamageChoices == 0 || (nDamageChoices & 4))
+                {
+                    Damage.ApplyDamage(this, CT_PANEL_FRONT_LEFT, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_FRONTRIGHTWING:
+                if (nDamageChoices == 0 || (nDamageChoices & 8))
+                {
+                    Damage.ApplyDamage(this, CT_PANEL_FRONT_RIGHT, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_WINDSCREEN:
+                if (nDamageChoices == 0 || (nDamageChoices & 2))
+                {
+                    Damage.ApplyDamage(this, CT_PANEL_WINDSCREEN, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                break;
+
+            case COLPOINT_PIECETYPE_REARBUMPER:
+                Damage.ApplyDamage(this, CT_PANEL_REAR_BUMPER, fImpulse * fPanelDamageMultiplier,
+                                   pHandling->fCollisionDamageMultiplier);
+                fSideOffset = DotProduct(*pVecDamagePos - GetPosition(), GetMatrix().GetRight());
+                fSideOffset /= GetColModel().GetBoundBox().m_vecMax.x;
+
+                // the rear bumper's spread: 0x10 the boot, 0x20 the rear left door, 0x40 the rear right door (vans)
+                if (m_nVehicleFlags.bIsVan && fSideOffset > 0.1f && fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass)
+                    nDamageChoices = 0x40;
+                else if (m_nVehicleFlags.bIsVan && fSideOffset < -0.1f &&
+                         fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass)
+                    nDamageChoices = 0x20;
+
+                if (Damage.GetPanelStatus(REAR_BUMPER) < DT_PANEL_BASHED2)
+                    nDamageChoices |= 0x10;
+
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_TRUNK:
+                if (nDamageChoices == 0 || (nDamageChoices & 0x10))
+                {
+                    Damage.ApplyDamage(this, CT_DOOR_BOOT, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_REARLEFTDOOR:
+                if (nDamageChoices == 0 || (nDamageChoices & 0x20))
+                {
+                    Damage.ApplyDamage(this, CT_DOOR_REAR_LEFT, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                if (nDamageChoices == 0)
+                    break;
+
+            case COLPOINT_PIECETYPE_REARRIGHTDOOR:
+                if (nDamageChoices == 0 || (nDamageChoices & 0x40))
+                {
+                    Damage.ApplyDamage(this, CT_DOOR_REAR_RIGHT, fImpulse * fPanelDamageMultiplier,
+                                       pHandling->fCollisionDamageMultiplier);
+                }
+                break;
+
+            case COLPOINT_PIECETYPE_FRONTLEFTDOOR:
+                Damage.ApplyDamage(this, CT_DOOR_FRONT_LEFT, fImpulse * fPanelDamageMultiplier,
+                                   pHandling->fCollisionDamageMultiplier);
+                break;
+
+            case COLPOINT_PIECETYPE_FRONTRIGHTDOOR:
+                Damage.ApplyDamage(this, CT_DOOR_FRONT_RIGHT, fImpulse * fPanelDamageMultiplier,
+                                   pHandling->fCollisionDamageMultiplier);
+                break;
+            }
+        }
+
+        fImpulse -= fDamageThreshhold;
+        fImpulse *= pHandling->fCollisionDamageMultiplier;
+        fImpulse *= 0.6f;
+
+        fImpulse = fAffectHealthMult * fImpulse;
+
+        if (m_nModelIndex == 428)  // securica
+        {
+            if (GetDamageEntity() && GetDamageEntity()->GetStatus() == STATUS_PLAYER)
+                fImpulse *= 7.0f;
+        }
+
+        if (m_nModelIndex == 465 || m_nModelIndex == 501 || m_nModelIndex == 564)  // rcraider, rcgoblin, rctiger
+        {
+            fImpulse *= 30.0f;
+        }
+
+        if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == 432)  // rhino
+            fImpulse *= 15.0f;
+
+        if (fImpulse > 0.0f)
+        {
+            if (GetDamageEntity() && GetDamageEntity()->GetIsTypeVehicle() &&
+                ((CVehicle *)GetDamageEntity())->pDriver && pDriver && fImpulse > 5.0f)
+            {
+                CVehicle *pVehicle = (CVehicle *)GetDamageEntity();
+                CVehicle *pOtherVehicle = this;
+                CVector v;
+                v.FromSubtract(pVehicle->m_vecMoveSpeed, m_vecMoveSpeed);
+
+                if (DotProduct(v, m_vecDamageNormal) < 0.0f)
+                {
+                    pVehicle = this;
+                    pOtherVehicle = (CVehicle *)GetDamageEntity();
+                }
+
+                CEventVehicleDamageCollision event(pVehicle, pOtherVehicle, WEAPONTYPE_RAMMEDBYCAR);
+                pVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
+                ReactToVehicleDamage(pVehicle->pDriver);
+            }
+
+            if (fImpulse > 5.0f)
+            {
+                CEntity *pEnt = GetDamageEntity();
+                if (this->pDriver)
+                {
+                    if (pEnt && pEnt->GetIsTypeVehicle())
+                    {
+                        if (!(FindPlayerVehicle(-1, false) == this &&
+                              ((CVehicle *)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
+                        {
+                            if (((CVehicle *)pEnt)->pDriver)
+                            {
+                                switch (m_VehicleAudioEntity.GetVehicleTypeForAudio())
+                                {
+                                case AE_VEHICLE_AUDIO_TYPE_CAR:
+                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_CAR, 0, 0.66f, false, false, false);
+                                    break;
+                                case AE_VEHICLE_AUDIO_TYPE_BIKE:
+                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 0.66f, false, false, false);
+                                    break;
+                                default:
+                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 0.66f, false, false, false);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (this == FindPlayerVehicle(-1, false) && pEnt)
+                {
+                    CPed *pPassenger = GetRandomPassenger();
+                    if (pPassenger)
+                    {
+                        if (pEnt->GetIsTypePed())
+                            pPassenger->Say(CONTEXT_GLOBAL_CAR_HIT_PED, 0, 1.0f, false, false, false);
+                        else
+                            pPassenger->Say(CONTEXT_GLOBAL_CAR_CRASH, 0, 1.0f, false, false, false);
+                    }
+                }
+
+                g_InterestingEvents.Add(CInterestingEvents::ECarCrash, this);
+            }
+
+            Int16 OldHealth;
+            OldHealth = m_nHealth;
+
+            m_nHealth = m_nHealth - ((this == FindPlayerVehicle(-1, false))
+                             ? (!m_nVehicleFlags.bTakeLessDamage ? fImpulse / 2.0f : fImpulse / 6.0f)
+                             : (!m_nVehicleFlags.bTakeLessDamage
+                                    ? ((GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+                                           ? fImpulse / 1.5f
+                                           : fImpulse * 0.25f)
+                                    : fImpulse / 12.0f));
+
+            if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && GetDamageEntity() &&
+                GetDamageEntity() == FindPlayerVehicle(-1, false))
+            {
+                BlowUpCar(GetDamageEntity(), false);
+            }
+            else if (m_nHealth <= 0 && OldHealth > 0)
+            {
+                m_nHealth = 1.0f;
+
+                if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == 432 &&  // rhino
+                    FindPlayerVehicle(-1, false) != this)
+                    BlowUpCar(GetDamageEntity(), false);
+            }
+        }
+
+        for (int32 iLight = 0; iLight < 4; iLight++)
+        {
+            if (LightDamage[iLight] != DT_LIGHT_SMASHED && Damage.GetLightStatus((eLights)iLight) == DT_LIGHT_SMASHED)
+            {
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_LIGHT_SMASH, 0.0f);
+                break;
+            }
+        }
+    }
+
+    if (m_nHealth < 250.0f)
+    {
+        if (Damage.GetEngineStatus() < 225)
+        {
+            Damage.SetEngineStatus(225);
+            m_BlowUpTimer = 0.0f;
+
+            pEntityThatSetUsOnFire = GetDamageEntity();
+            if (pEntityThatSetUsOnFire)
+                pEntityThatSetUsOnFire->RegisterReference(&pEntityThatSetUsOnFire);
+
+            CPed *pPassenger = GetRandomPassenger();
+            if (pPassenger)
+                pPassenger->Say(CONTEXT_GLOBAL_CAR_FIRE, 1500, 1.0f, false, false, false);
+        }
+    }
+    else if (m_nModelIndex == 424)  // bfinject
+    {
+        if (m_nHealth < 400.0f)
+            Damage.SetEngineStatus(200);
+        else if (m_nHealth < 600.0f)
+            Damage.SetEngineStatus(100);
+    }
+}
+
 
 void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType)
 {
