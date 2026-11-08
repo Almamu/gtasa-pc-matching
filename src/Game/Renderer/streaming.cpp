@@ -1289,8 +1289,6 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 }
 #endif
 
-#ifdef NONMATCHING
-// one register pair differs in the second loop, 50 bytes
 int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 {
     int32 nearestImg = -1;
@@ -1317,8 +1315,8 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
                 {
                     if (dist < nearestDist)
                     {
-                        nearestImg = i;
                         nearestDist = dist;
+                        nearestImg = i;
                     }
                 }
             }
@@ -1338,8 +1336,8 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 
                 if (dist < nearestDist)
                 {
-                    nearestImg = i;
                     nearestDist = dist;
+                    nearestImg = i;
                 }
             }
         }
@@ -1348,7 +1346,6 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
     ms_lastImageRead = nearestImg;
     return ms_imageOffsets[nearestImg];
 }
-#endif
 
 void CStreaming::ForceLayerToRead(int32 layer)
 {
