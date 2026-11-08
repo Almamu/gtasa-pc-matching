@@ -9,6 +9,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5fff70,src/Game/Peds/PedIntelligence.cpp,?GetClosestObjectInRange@CObjectScanner@@QBEPAVCObject@@XZ,matching,16,90,,,,
 5fff80,src/Game/Peds/PedIntelligence.cpp,??1CAttractorScanner@@QAE@XZ,matching,16,90,,,,
 5fff90,src/Game/Peds/PedIntelligence.cpp,?Clear@CAttractorScanner@@QAEXXZ,matching,64,90,,,,
+5fffd0,src/Game/Peds/PedIntelligence.cpp,?AddEffect@CAttractorScanner@@QAEXPAVC2dEffect@@PAVCEntity@@ABVCPed@@@Z,matching,432,90,83e700,32,cc,83e700
+600180,src/Game/Peds/PedIntelligence.cpp,?GetNearestAttractorInRange@CAttractorScanner@@QBEXAAPAVC2dEffect@@AAPAVCEntity@@@Z,matching,368,90,,,,
+6002f0,src/Game/Peds/PedIntelligence.cpp,?GetClosestAttractorOfType@CAttractorScanner@@SA_NABVCVector@@MHHPBD_NPBVC2dEffect@@AAPAV3@AAPAVCEntity@@@Z,matching,480,90,,,,
 6004d0,src/Game/Peds/PedIntelligence.cpp,?ScanForBuildingPotentialCollisionEvents@CBuildingPotentialCollisionScanner@@QAEXABVCPed@@@Z,matching,16,90,,,,
 6004e0,src/Game/Peds/PedIntelligence.cpp,?SetTimer@CPedAcquaintanceScanner@@QAEXH@Z,matching,32,90,,,,
 600500,src/Game/Peds/PedIntelligence.cpp,?IsScanPermitted@CSexyPedScanner@@ABE_NABVCPed@@@Z,matching,32,90,,,,

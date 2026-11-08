@@ -34,6 +34,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Renderer/2DEffect.h"
+#include "../Renderer/weather.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
@@ -458,6 +459,139 @@ void CAttractorScanner::Clear()
         if (i != 4 && i != 7)
             m_minDistanceSquared[i] = 5.0f * 5.0f;
     }
+}
+
+// 4 is QT_SHELTER and 7 QT_SCRIPTED (Android's ePedQueueType)
+void CAttractorScanner::AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped)
+{
+    const int iEffectType = pEffect->attr.q.m_type;
+
+    if ((CWeather::IsRaining() && iEffectType == 4) || (!CWeather::IsRaining() && iEffectType != 4))
+    {
+        CVector vEffectPos;
+        if (pEntity)
+            pEntity->TransformIntoWorldSpace(vEffectPos, pEffect->m_posn);
+        else
+            vEffectPos = pEffect->m_posn;
+
+        CVector vDiff;
+        vDiff.FromSubtract(ped.GetPosition(), vEffectPos);
+        const float fDistanceSquared = vDiff.MagnitudeSqr();
+
+        if (fDistanceSquared < m_minDistanceSquared[iEffectType])
+        {
+            float fRadius = -1.0f;
+            if (pEffect->attr.q.m_type == 7)
+            {
+                fRadius = CScripted2dEffects::ms_radii[CScripted2dEffects::GetIndex(pEffect)];
+                if (!(fRadius < 0.0f || fDistanceSquared < fRadius * fRadius))
+                    return;
+            }
+
+            if (GetPedAttractorManager()->HasEmptySlot(pEffect, pEntity))
+            {
+                CMatrix mat;
+                if (pEntity)
+                    mat = pEntity->GetMatrix();
+                else
+                    mat.SetScale(1.0f);
+
+                const bool bIsApproachable = CPedAttractorManager::IsApproachable(pEffect, mat, 0, (CPed *)&ped);
+                if (bIsApproachable)
+                {
+                    m_entities[iEffectType] = pEntity;
+                    m_effects[iEffectType] = pEffect;
+                    m_minDistanceSquared[iEffectType] = fDistanceSquared;
+                }
+            }
+        }
+    }
+}
+
+// A shelter in range wins over any nearer attractor.
+void CAttractorScanner::GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity *&pEntity) const
+{
+    pEffect = NULL;
+    pEntity = NULL;
+
+    if (m_entities[4])
+    {
+        pEffect = m_effects[4];
+        pEntity = m_entities[4];
+    }
+    else
+    {
+        float fMaxDistSqr = FLT_MAX;
+        int i;
+        for (i = 0; i < 10; i++)
+        {
+            if (m_minDistanceSquared[i] < fMaxDistSqr && m_effects[i])
+            {
+                fMaxDistSqr = m_minDistanceSquared[i];
+                pEffect = m_effects[i];
+                pEntity = m_entities[i];
+            }
+        }
+    }
+}
+
+bool CAttractorScanner::GetClosestAttractorOfType(const CVector &pos, const float radius, const Int32 ModelIndexToFind,
+                                                  const int32 queueType, const char *pTriggeredScriptName,
+                                                  const bool bMustBeFree, const C2dEffect *pEffectToNeglect,
+                                                  C2dEffect *&pClosestEffect, CEntity *&pClosestEntity)
+{
+    CVector vecEffectPosInWorldCoords;
+
+    pClosestEffect = NULL;
+    pClosestEntity = NULL;
+
+    bool bFoundAMatch = false;
+    float closestDistSq = 100000000.0f;
+
+    int16 numNearEntities = -1;
+    CEntity *pNearEntities[1024];
+    CWorld::FindObjectsInRange(pos, radius, false, &numNearEntities, 1024, pNearEntities, true, false, false, true,
+                               false);
+
+    for (int32 i = 0; i < numNearEntities; i++)
+    {
+        const uint32 modelIndex = pNearEntities[i]->GetModelIndex();
+        if (ModelIndexToFind == -1 || ModelIndexToFind == modelIndex)
+        {
+            CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(modelIndex);
+            for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
+            {
+                C2dEffect *pEffect = pBaseModel->Get2dEffect(j);
+
+                if (pEffectToNeglect && pEffectToNeglect == pEffect)
+                    continue;
+
+                if (pEffect->m_type != ET_PEDQUEUE)
+                    continue;
+
+                if (pEffect->attr.q.m_type != queueType)
+                    continue;
+
+                if (pTriggeredScriptName && strcasecmp(pTriggeredScriptName, pEffect->attr.q.m_scriptName) != 0)
+                    continue;
+
+                if (!bMustBeFree || GetPedAttractorManager()->HasEmptySlot(pEffect, pNearEntities[i]))
+                {
+                    pNearEntities[i]->TransformIntoWorldSpace(vecEffectPosInWorldCoords, pEffect->m_posn);
+                    float dist = (pos - vecEffectPosInWorldCoords).MagnitudeSqr();
+                    if (dist < closestDistSq)
+                    {
+                        closestDistSq = dist;
+                        pClosestEffect = pEffect;
+                        pClosestEntity = pNearEntities[i];
+                        bFoundAMatch = true;
+                    }
+                }
+            }
+        }
+    }
+
+    return bFoundAMatch;
 }
 
 // nullsub_404 (ret 4): Android's only empty one-argument function before SetTimer
