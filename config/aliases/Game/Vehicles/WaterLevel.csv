@@ -11,6 +11,7 @@ name,label
 ??_C@_0P@IEEMKKCK@DATA?2water?4dat?$AA@,aDataWater_dat
 ?AddWaterLevelQuad@CWaterLevel@@SAXHHVCRenPar@@HH0HH0HH0I@Z,_ZN11CWaterLevel17AddWaterLevelQuadEii7CRenPariiS0_iiS0_iiS0_j
 ?AddWaterLevelTriangle@CWaterLevel@@SAXHHVCRenPar@@HH0HH0I@Z,_ZN11CWaterLevel21AddWaterLevelTriangleEii7CRenPariiS0_iiS0_j
+?CalculateWavesForCoordinate@CWaterLevel@@SAXHHMMPAM00PAVCVector@@@Z,sub_6e6ef0
 ?FindNearestWaterAndItsFlow@CWaterLevel@@SAXXZ,_ZN11CWaterLevel26FindNearestWaterAndItsFlowEv
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?InterpolateAll@CRenPar@@SA?AV1@V1@0M@Z,_sub_6E52D0
@@ -79,10 +80,17 @@ _CameraRangeMinX,unk_c1f95c
 _CameraRangeMinY,unk_c1f954
 _DETAILEDWATERDIST,unk_8d37d0
 _RwTextureRead,_Z13RwTextureReadPKcS0_
+_TempColourBufferB,unk_c1f968
+_TempColourBufferG,unk_c20168
+_TempColourBufferIndex,unk_c1f960
+_TempColourBufferR,unk_c20968
+_TextureShiftHighLightU,unk_c21174
+_TextureShiftHighLightV,unk_c21170
 _TextureShiftSecondU,unk_c2117c
 _TextureShiftSecondV,unk_c21178
 _TextureShiftU,unk_c21184
 _TextureShiftV,unk_c21180
+_VecForWaterNormalCalculation,unk_c278d4
 _WaterColor,unk_c2116c
 _WaterColorDebug,unk_c21168
 __local_src_Game_Vehicles_WaterLevel_?$S3@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4IA,unk_c278f0
@@ -108,11 +116,13 @@ __real@3ca3d70a,unk_858b38
 __real@3d23d70a,unk_858cec
 __real@3da3d70a,unk_859018
 __real@3dc90fdb,unk_87201c
+__real@3dcccccd,unk_858b1c
 __real@3df775fa,unk_872014
 __real@3e7775fa,unk_872010
 __real@3ea0d97c,unk_872008
 __real@3f000000,unk_858b8c
 __real@3f13b646,unk_872004
+__real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@40400000,unk_858b3c
 __real@40800000,unk_858b90
@@ -135,5 +145,7 @@ _gpWaterWakeTex,_texWaterwake
 _sscanf,sscanf
 _texWaterwakeRaster,texWaterwakeRaster
 _unk_8d380c,unk_8d380c
+_unk_8d3810,unk_8d3810
+_unk_8d3834,unk_8d3834
 _unk_c228a8,unk_c228a8
 _unk_c228b0,unk_c228b0

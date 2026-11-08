@@ -2068,3 +2068,324 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P
     TempBufferVerticesStored += 3;
     TempBufferIndicesStored += 3;
 }
+
+extern "C"
+{
+    CVector VecForWaterNormalCalculation;
+    UInt8 TempColourBufferR[TEMPBUFFERVERTSIZE];
+    UInt8 TempColourBufferG[TEMPBUFFERVERTSIZE];
+    UInt8 TempColourBufferB[TEMPBUFFERVERTSIZE];
+    Int32 TempColourBufferIndex;
+    // a flag PC tests before storing each vertex of the detailed rectangles; nothing writes it, name unknown
+    extern bool unk_c278e0;
+}
+// the highlight layer's texture scale (Android's 0.1f), a variable on PC; name unknown
+extern "C" float unk_8d3834;
+void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
+                                                         Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
+                                                         Int32 PolysNeeded, Int32 VerticesNeeded, Int32 SizeInPolys)
+{
+    TempColourBufferIndex = 0;
+
+    RenderAndEmptyRenderBuffer();
+
+    const float invSizeInPolys = 1.0f / SizeInPolys;
+
+    int32 StartCoorsX, StartCoorsY;
+    float StartCoorsZ;
+    float StartBigWaves, StartSmallWaves;
+    int32 DeltaCoorsXDirX, DeltaCoorsYDirY;
+    float DeltaCoorsXDirZ, DeltaCoorsYDirZ;
+    // Declared in the order they're assigned (the DWARF has them on one line, in no particular order: its listing
+    // follows the first dbg.values); the order sets the merge block's phis, and the deltas' schedule after it.
+    float DeltaBigWavesXDir, DeltaBigWavesYDir, DeltaSmallWavesXDir, DeltaSmallWavesYDir;
+
+    if (X1 == X3)
+    {
+        StartCoorsX = X1;
+        StartCoorsY = Y1;
+        StartCoorsZ = P1.m_Z;
+        DeltaCoorsXDirX = (X2 - X1) / SizeInPolys;
+        DeltaCoorsYDirY = (Y3 - Y1) / SizeInPolys;
+        DeltaCoorsXDirZ = (P2.m_Z - P1.m_Z) * invSizeInPolys;
+        DeltaCoorsYDirZ = (P3.m_Z - P1.m_Z) * invSizeInPolys;
+        StartBigWaves = P1.GetBigWaves();
+        StartSmallWaves = P1.GetSmallWaves();
+        DeltaBigWavesXDir = (P2.GetBigWaves() - P1.GetBigWaves()) * invSizeInPolys;
+        DeltaBigWavesYDir = (P3.GetBigWaves() - P1.GetBigWaves()) * invSizeInPolys;
+        DeltaSmallWavesXDir = (P2.GetSmallWaves() - P1.GetSmallWaves()) * invSizeInPolys;
+        DeltaSmallWavesYDir = (P3.GetSmallWaves() - P1.GetSmallWaves()) * invSizeInPolys;
+    }
+    else
+    {
+        StartCoorsX = X2;
+        StartCoorsY = Y2;
+        StartCoorsZ = P2.m_Z;
+        DeltaCoorsXDirX = (X1 - X2) / SizeInPolys;
+        DeltaCoorsYDirY = (Y3 - Y2) / SizeInPolys;
+        DeltaCoorsXDirZ = (P1.m_Z - P2.m_Z) * invSizeInPolys;
+        DeltaCoorsYDirZ = (P3.m_Z - P2.m_Z) * invSizeInPolys;
+        StartBigWaves = P2.GetBigWaves();
+        StartSmallWaves = P2.GetSmallWaves();
+        DeltaBigWavesXDir = (P1.GetBigWaves() - P2.GetBigWaves()) * invSizeInPolys;
+        DeltaBigWavesYDir = (P3.GetBigWaves() - P2.GetBigWaves()) * invSizeInPolys;
+        DeltaSmallWavesXDir = (P1.GetSmallWaves() - P2.GetSmallWaves()) * invSizeInPolys;
+        DeltaSmallWavesYDir = (P3.GetSmallWaves() - P2.GetSmallWaves()) * invSizeInPolys;
+    }
+
+    uint8 Alpha;
+    float BaseTextureU, BaseTextureV;
+
+    switch (WaterLayer)
+    {
+    case WATERLAYER_MAIN:
+        BaseTextureU = StartCoorsX * 0.08f + TextureShiftU;
+        BaseTextureV = StartCoorsY * 0.08f + TextureShiftV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        break;
+    case WATERLAYER_SECOND:
+        BaseTextureU = StartCoorsX * 0.04f + TextureShiftSecondU;
+        BaseTextureV = StartCoorsY * 0.04f + TextureShiftSecondV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        break;
+    }
+
+    CVector CamPos = TheCamera.GetPosition();
+
+    for (Int32 YLoop = 0; YLoop <= SizeInPolys; YLoop++)
+    {
+        for (Int32 XLoop = 0; XLoop <= SizeInPolys - YLoop; XLoop++)
+        {
+            const int32 CalculatedCoorsX = StartCoorsX + XLoop * DeltaCoorsXDirX;
+            const int32 CalculatedCoorsY = StartCoorsY + YLoop * DeltaCoorsYDirY;
+            float CalculatedCoorsZ = StartCoorsZ + XLoop * DeltaCoorsXDirZ + YLoop * DeltaCoorsYDirZ;
+            const float BigWaves = StartBigWaves + XLoop * DeltaBigWavesXDir + YLoop * DeltaBigWavesYDir;
+            const float SmallWaves = StartSmallWaves + XLoop * DeltaSmallWavesXDir + YLoop * DeltaSmallWavesYDir;
+
+            const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
+            const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
+
+            float Shading, HighLight;
+
+            switch (WaterLayer)
+            {
+            case WATERLAYER_MAIN:
+                CalculateWavesForCoordinate(CalculatedCoorsX, CalculatedCoorsY, BigWaves * Amplitude,
+                                            SmallWaves * Amplitude, &CalculatedCoorsZ, &Shading, &HighLight,
+                                            &VecForWaterNormalCalculation);
+                Shading = 0.577f;
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDirX * 0.08f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDirY * 0.08f);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
+                                   CalculatedCoorsZ);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(Shading * WaterColor.red),
+                                    (UInt8)(Shading * WaterColor.green), (UInt8)(Shading * WaterColor.blue), AlphaMain);
+                TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
+                TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
+                TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
+                TempColourBufferIndex++;
+                break;
+            case WATERLAYER_SECOND:
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDirX * 0.04f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDirY * 0.04f);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                    TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
+                                    TempColourBufferB[TempColourBufferIndex], unk_8d380c);
+                TempColourBufferIndex++;
+                break;
+            case WATERLAYER_HIGHLIGHT:
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 XLoop * DeltaCoorsXDirX * unk_8d3834 + TextureShiftHighLightU);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 YLoop * DeltaCoorsYDirY * unk_8d3834 + TextureShiftHighLightV);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
+                                   CalculatedCoorsZ + 0.1f);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(HighLight * unk_8d3810),
+                                    (UInt8)(HighLight * unk_8d3810), (UInt8)(HighLight * unk_8d3810), 255);
+                break;
+            }
+
+            if (YLoop != 0 && XLoop != 0)
+            {
+                TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] =
+                    TempBufferVerticesStored - (SizeInPolys - YLoop + 3);
+                TempBufferIndicesStored += 3;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] =
+                    TempBufferVerticesStored - (SizeInPolys - YLoop) - 2;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] =
+                    TempBufferVerticesStored - (SizeInPolys - YLoop + 3);
+                TempBufferIndicesStored += 3;
+            }
+
+            TempBufferVerticesStored++;
+        }
+
+        if (YLoop != 0)
+        {
+            TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - 1;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 1] =
+                TempBufferVerticesStored - (SizeInPolys - YLoop) - 2;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 2] =
+                TempBufferVerticesStored - (SizeInPolys - YLoop) - 3;
+            TempBufferIndicesStored += 3;
+        }
+    }
+}
+
+
+void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                          CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
+                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
+                                                          Int32 YSizeInPolys)
+{
+    TempColourBufferIndex = 0;
+
+    RenderAndEmptyRenderBuffer();
+
+    const int32 Corner1CoorsX = MinX;
+    const int32 Corner1CoorsY = Y1;
+    const float Corner1CoorsZ = P1.m_Z;
+
+    const float invXSizeInPolys = 1.0f / XSizeInPolys;
+    const float invYSizeInPolys = 1.0f / YSizeInPolys;
+
+    const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
+    const int32 DeltaCoorsYDir1Y = (Y2 - Y1) / YSizeInPolys;
+    const float DeltaCoorsXDir1Z = (P2.m_Z - P1.m_Z) * invXSizeInPolys;
+    const float DeltaCoorsYDir1Z = (P3.m_Z - P1.m_Z) * invYSizeInPolys;
+
+    const float StartBigWaves_1 = P1.GetBigWaves();
+    const float DeltaBigWavesXDir_1 = (P2.GetBigWaves() - P1.GetBigWaves()) * invXSizeInPolys;
+    const float DeltaBigWavesYDir_1 = (P3.GetBigWaves() - P1.GetBigWaves()) * invYSizeInPolys;
+
+    const float StartSmallWaves_1 = P1.GetSmallWaves();
+    const float DeltaSmallWavesXDir_1 = (P2.GetSmallWaves() - P1.GetSmallWaves()) * invXSizeInPolys;
+    const float DeltaSmallWavesYDir_1 = (P3.GetSmallWaves() - P1.GetSmallWaves()) * invYSizeInPolys;
+
+    const int32 Corner2CoorsX = MaxX;
+    const int32 Corner2CoorsY = Y2;
+    const float Corner2CoorsZ = P4.m_Z;
+
+    const int32 DeltaCoorsXDir2X = (MinX - MaxX) / XSizeInPolys;
+    const int32 DeltaCoorsYDir2Y = (Y1 - Y2) / YSizeInPolys;
+    const float DeltaCoorsXDir2Z = (P3.m_Z - P4.m_Z) * invXSizeInPolys;
+    const float DeltaCoorsYDir2Z = (P2.m_Z - P4.m_Z) * invYSizeInPolys;
+
+    const float StartBigWaves_2 = P4.GetBigWaves();
+    const float DeltaBigWavesXDir_2 = (P3.GetBigWaves() - P4.GetBigWaves()) * invXSizeInPolys;
+    const float DeltaBigWavesYDir_2 = (P2.GetBigWaves() - P4.GetBigWaves()) * invYSizeInPolys;
+
+    const float StartSmallWaves_2 = P4.GetSmallWaves();
+    const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
+    const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
+
+    uint8 Alpha;
+    float BaseTextureU, BaseTextureV;
+
+    switch (WaterLayer)
+    {
+    case WATERLAYER_MAIN:
+        BaseTextureU = MinX * 0.08f + TextureShiftU;
+        BaseTextureV = Y1 * 0.08f + TextureShiftV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        break;
+    case WATERLAYER_SECOND:
+        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
+        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        break;
+    }
+
+    const CVector CamPos = TheCamera.GetPosition();
+    int32 CalculatedCoorsX, CalculatedCoorsY;
+    float CalculatedCoorsZ, BigWaves, SmallWaves;
+
+    for (Int32 YLoop = 0; YLoop <= YSizeInPolys; YLoop++)
+    {
+        for (Int32 XLoop = 0; XLoop <= XSizeInPolys; XLoop++)
+        {
+            if (XLoop * invXSizeInPolys + YLoop * invYSizeInPolys < 1.0f)
+            {
+                CalculatedCoorsX = Corner1CoorsX + XLoop * DeltaCoorsXDir1X;
+                CalculatedCoorsY = Corner1CoorsY + YLoop * DeltaCoorsYDir1Y;
+                CalculatedCoorsZ = Corner1CoorsZ + XLoop * DeltaCoorsXDir1Z + YLoop * DeltaCoorsYDir1Z;
+                BigWaves = StartBigWaves_1 + XLoop * DeltaBigWavesXDir_1 + YLoop * DeltaBigWavesYDir_1;
+                SmallWaves = StartSmallWaves_1 + XLoop * DeltaSmallWavesXDir_1 + YLoop * DeltaSmallWavesYDir_1;
+            }
+            else
+            {
+                CalculatedCoorsX = Corner2CoorsX + (XSizeInPolys - XLoop) * DeltaCoorsXDir2X;
+                CalculatedCoorsY = Corner2CoorsY + (YSizeInPolys - YLoop) * DeltaCoorsYDir2Y;
+                CalculatedCoorsZ = Corner2CoorsZ + (XSizeInPolys - XLoop) * DeltaCoorsXDir2Z +
+                                   (YSizeInPolys - YLoop) * DeltaCoorsYDir2Z;
+                BigWaves = StartBigWaves_2 + (XSizeInPolys - XLoop) * DeltaBigWavesXDir_2 +
+                           (YSizeInPolys - YLoop) * DeltaBigWavesYDir_2;
+                SmallWaves = StartSmallWaves_2 + (XSizeInPolys - XLoop) * DeltaSmallWavesXDir_2 +
+                             (YSizeInPolys - YLoop) * DeltaSmallWavesYDir_2;
+            }
+
+            const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
+            const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
+
+            float Shading, HighLight;
+
+            switch (WaterLayer)
+            {
+            case WATERLAYER_MAIN:
+                CalculateWavesForCoordinate(CalculatedCoorsX, CalculatedCoorsY, BigWaves * Amplitude,
+                                            SmallWaves * Amplitude, &CalculatedCoorsZ, &Shading, &HighLight,
+                                            &VecForWaterNormalCalculation);
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.08f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.08f);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
+                                   CalculatedCoorsZ);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(Shading * WaterColor.red),
+                                    (UInt8)(Shading * WaterColor.green), (UInt8)(Shading * WaterColor.blue), AlphaMain);
+                TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
+                TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
+                TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
+                TempColourBufferIndex++;
+                break;
+            case WATERLAYER_SECOND:
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.04f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                    TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
+                                    TempColourBufferB[TempColourBufferIndex], unk_8d380c);
+                TempColourBufferIndex++;
+                break;
+            }
+
+            if (!unk_c278e0)
+            {
+            if (XLoop != 0 && YLoop != 0)
+            {
+                TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored - XSizeInPolys - 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored - 1;
+                TempBufferIndicesStored += 6;
+            }
+
+            TempBufferVerticesStored++;
+            }
+        }
+    }
+}
