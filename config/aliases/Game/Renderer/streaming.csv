@@ -132,7 +132,7 @@ name,label
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pedsLoaded@CStreaming@@2PAHA,unk_8e4c00
 ?ms_rwObjectInstances@CStreaming@@2V?$CLinkList@PAVCEntity@@@@A,_ZN10CStreaming20ms_rwObjectInstancesE
-?ms_streamingBufferSize@CStreaming@@2IA,_ZN10CStreaming22ms_streamingBufferSizeE
+?ms_streamingBufferSize@CStreaming@@2HA,_ZN10CStreaming22ms_streamingBufferSizeE
 ?ms_vehiclesLoaded@CStreaming@@2VCLoadedCarGroup@@A,_ZN10CStreaming17ms_vehiclesLoadedE
 ?timeBeforeNextGangLoad@@3HA,unk_9654d0
 ?timeBeforeNextLoad@@3HA,unk_9654cc
