@@ -112,6 +112,7 @@ public:
     void ApplyMoveForce(CVector vecForce);
     float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);
+    float GetDistanceTravelled() { return m_fTrueDistanceTravelled; }
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }

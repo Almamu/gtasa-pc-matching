@@ -1,0 +1,1076 @@
+#include "script.h"
+#include "carctrl.h"
+#include "record.h"
+#include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
+#include "../Collision/ColModel.h"
+#include "../Collision/ColPoint.h"
+#include "../Collision/Collision.h"
+#include "../Core/Pad.h"
+#include "../Core/Pools.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Objects/Object.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedType.h"
+#include "../Peds/copped.h"
+#include "../Peds/population.h"
+#include "../Renderer/Shadows.h"
+#include "../RwStuff/handy.h"
+#include "../Text/messages.h"
+#include "../Vehicles/Vehicle.h"
+
+// Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
+extern "C" UInt16 DbgLineColour;
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
+// AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
+// 21-28 while an OR does (the last one, 21, ends it)
+void CRunningScript::UpdateCompareFlag(Bool8 LatestResult)
+{
+    Bool8 UseResult;
+
+    if (NotForLatestExpression)
+        UseResult = (LatestResult == FALSE);
+    else
+        UseResult = LatestResult;
+
+    if (AndOrState == 0)
+    {
+        CmpFlag = UseResult;
+    }
+    else if (AndOrState >= 1 && AndOrState <= 8)
+    {
+        CmpFlag &= UseResult;
+
+        if (AndOrState == 1)
+            AndOrState = 0;
+        else
+            AndOrState--;
+    }
+    else if (AndOrState >= 21 && AndOrState <= 28)
+    {
+        CmpFlag |= UseResult;
+
+        if (AndOrState == 21)
+            AndOrState = 0;
+        else
+            AndOrState--;
+    }
+}
+
+// PC's has no AllowMissionReplay test
+void CRunningScript::DoDeatharrestCheck()
+{
+    if (DeatharrestCheckEnabled && CTheScripts::OnAMissionFlag &&
+        *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1)
+    {
+        if (CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterDeath() ||
+            CWorld::Players[CWorld::PlayerInFocus].IsRestartingAfterArrest())
+        {
+            // return to where the outermost gosub was called from, and leave the mission
+            while (StackDepth > 1)
+                StackDepth--;
+
+            StackDepth--;
+            PCPointer = PCStack[StackDepth];
+
+            CMessages::ClearSmallMessagesOnly();
+
+            *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] = 0;
+
+            DoneDeatharrest = TRUE;
+
+            ActivateTime = 0;
+        }
+    }
+}
+
+Int16 CRunningScript::GetPadState(UInt16 PadNumber, UInt16 ButtonNumber)
+{
+    CPad *pPad = CPad::GetPad(PadNumber);
+
+    switch (ButtonNumber)
+    {
+    case 0:
+        return pPad->GetLeftStickX();
+    case 1:
+        return pPad->GetLeftStickY();
+    case 2:
+        return pPad->GetRightStickX();
+    case 3:
+        return pPad->GetRightStickY();
+    case 4:
+        return pPad->GetLeftShoulder1();
+    case 5:
+        return pPad->GetLeftShoulder2();
+    case 6:
+        return pPad->GetRightShoulder1();
+    case 7:
+        return pPad->GetRightShoulder2();
+    case 8:
+        return pPad->GetDPadUp();
+    case 9:
+        return pPad->GetDPadDown();
+    case 10:
+        return pPad->GetDPadLeft();
+    case 11:
+        return pPad->GetDPadRight();
+    case 12:
+        return pPad->GetStart();
+    case 13:
+        return pPad->GetSelect();
+    case 14:
+        return pPad->GetButtonSquare();
+    case 15:
+        return pPad->GetButtonTriangle();
+    case 16:
+        return pPad->GetButtonCross();
+    case 17:
+        return pPad->GetButtonCircle();
+    case 18:
+        return pPad->GetShockButtonL();
+    case 19:
+        return pPad->GetShockButtonR();
+    }
+
+    return 0;
+}
+
+void CTheScripts::ScriptDebugCircle2D(float x, float y, float radiusX, float radiusY, int32 color)
+{
+    float x1, y1, x2, y2;
+    Int16 DarkLine;
+
+    RwIm2DVertex vertexbuffer[2];
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+
+    DarkLine = (CTimer::GetTimeInMilliseconds() / 64) % 16;
+
+    for (int32 i = 0; i < 16; i++)
+    {
+        x1 = CMaths::Sin(i * (TWOPI / 16.0f)) * radiusX + x;
+        y1 = CMaths::Cos(i * (TWOPI / 16.0f)) * radiusY + y;
+        x2 = CMaths::Sin((i + 1) * (TWOPI / 16.0f)) * radiusX + x;
+        y2 = CMaths::Cos((i + 1) * (TWOPI / 16.0f)) * radiusY + y;
+        RwIm2DVertexSetScreenX(&vertexbuffer[0], x1);
+        RwIm2DVertexSetScreenY(&vertexbuffer[0], y1);
+        RwIm2DVertexSetScreenX(&vertexbuffer[1], x2);
+        RwIm2DVertexSetScreenY(&vertexbuffer[1], y2);
+        if (DarkLine == i)
+        {
+            RwIm2DVertexSetIntRGBA(&vertexbuffer[0], ((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
+                                   ((color >> 8) & 0xff) * 3 / 4, (color & 0xff) * 3 / 4);
+            RwIm2DVertexSetIntRGBA(&vertexbuffer[1], ((color >> 24) & 0xff) * 3 / 4, ((color >> 16) & 0xff) * 3 / 4,
+                                   ((color >> 8) & 0xff) * 3 / 4, (color & 0xff) * 3 / 4);
+        }
+        else
+        {
+            RwIm2DVertexSetIntRGBA(&vertexbuffer[0], (color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
+                                   color & 0xff);
+            RwIm2DVertexSetIntRGBA(&vertexbuffer[1], (color >> 24) & 0xff, (color >> 16) & 0xff, (color >> 8) & 0xff,
+                                   color & 0xff);
+        }
+
+        RwIm2DRenderLine_BUGFIX(vertexbuffer, 2, 0, 1);
+    }
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+}
+
+void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
+                                    UInt32 Colour2)
+{
+}
+
+void CTheScripts::RenderTheScriptDebugLines()
+{
+}
+
+void CTheScripts::HighlightImportantArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)
+{
+    float MinX, MaxX, MinY, MaxY;
+    CVector Temp;
+
+    if (X1 > X2)
+    {
+        MinX = X2;
+        MaxX = X1;
+    }
+    else
+    {
+        MinX = X1;
+        MaxX = X2;
+    }
+
+    if (Y1 > Y2)
+    {
+        MinY = Y2;
+        MaxY = Y1;
+    }
+    else
+    {
+        MinY = Y1;
+        MaxY = Y2;
+    }
+
+    Temp.x = (MinX + MaxX) * 0.5f;
+    Temp.y = (MinY + MaxY) * 0.5f;
+
+    if (CentreZ <= -100.0f)
+        Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y) + 2.0f;
+    else
+        Temp.z = CentreZ;
+
+    CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY,
+                                    0);
+}
+
+void CTheScripts::HighlightImportantAngledArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float X3,
+                                               float Y3, float X4, float Y4, float CentreZ)
+{
+    float MinX, MaxX, MinY, MaxY;
+    CVector Temp;
+
+    float Centre1X, Centre1Y;
+    float Centre2X, Centre2Y;
+    float Centre3X, Centre3Y;
+    float Centre4X, Centre4Y;
+
+    Centre1X = (X1 + X2) * 0.5f;
+    Centre1Y = (Y1 + Y2) * 0.5f;
+
+    MinX = Centre1X;
+    MaxX = Centre1X;
+    MinY = Centre1Y;
+    MaxY = Centre1Y;
+
+    Centre2X = (X2 + X3) * 0.5f;
+    Centre2Y = (Y2 + Y3) * 0.5f;
+
+    if (Centre2X < MinX)
+    {
+        MinX = Centre2X;
+    }
+    else
+    {
+        if (Centre2X > MaxX)
+            MaxX = Centre2X;
+    }
+
+    if (Centre2Y < MinY)
+    {
+        MinY = Centre2Y;
+    }
+    else
+    {
+        if (Centre2Y > MaxY)
+            MaxY = Centre2Y;
+    }
+
+    Centre3X = (X3 + X4) * 0.5f;
+    Centre3Y = (Y3 + Y4) * 0.5f;
+
+    if (Centre3X < MinX)
+    {
+        MinX = Centre3X;
+    }
+    else
+    {
+        if (Centre3X > MaxX)
+            MaxX = Centre3X;
+    }
+
+    if (Centre3Y < MinY)
+    {
+        MinY = Centre3Y;
+    }
+    else
+    {
+        if (Centre3Y > MaxY)
+            MaxY = Centre3Y;
+    }
+
+    Centre4X = (X1 + X4) * 0.5f;
+    Centre4Y = (Y1 + Y4) * 0.5f;
+
+    if (Centre4X < MinX)
+    {
+        MinX = Centre4X;
+    }
+    else
+    {
+        if (Centre4X > MaxX)
+            MaxX = Centre4X;
+    }
+
+    if (Centre4Y < MinY)
+    {
+        MinY = Centre4Y;
+    }
+    else
+    {
+        if (Centre4Y > MaxY)
+            MaxY = Centre4Y;
+    }
+
+    Temp.x = (MinX + MaxX) * 0.5f;
+    Temp.y = (MinY + MaxY) * 0.5f;
+
+    if (CentreZ <= -100.0f)
+        Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y);
+    else
+        Temp.z = CentreZ;
+
+    CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY,
+                                    0);
+}
+
+Bool8 CTheScripts::IsPedStopped(CPed *pPedToCheck)
+{
+    eMoveState PedMoveState;
+
+    if (pPedToCheck->m_nPedFlags.bInVehicle && pPedToCheck->m_pMyVehicle)
+    {
+        if (pPedToCheck->m_pMyVehicle->GetDistanceTravelled() <= 0.01f * CTimer::GetTimeStep())
+            return TRUE;
+    }
+    else
+    {
+        if (pPedToCheck->IsPlayer())
+        {
+            CAnimBlendAssociation *pTempAnim;
+
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+            if (pTempAnim)
+                return FALSE;
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            if (pTempAnim)
+                return FALSE;
+        }
+
+        PedMoveState = pPedToCheck->GetMoveState();
+
+        if (PedMoveState >= PEDMOVE_WALK)
+            return FALSE;
+
+        if (!pPedToCheck->m_nPedFlags.bIsInTheAir && !pPedToCheck->m_nPedFlags.bIsLanding &&
+            pPedToCheck->m_nPedFlags.bIsStanding)
+        {
+            if (pPedToCheck->m_extractedVelocity.x == 0.0f && pPedToCheck->m_extractedVelocity.y == 0.0f)
+                return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+Bool8 CTheScripts::IsVehicleStopped(CVehicle *pVehicleToCheck)
+{
+    if (pVehicleToCheck->GetDistanceTravelled() <= 0.01f * CMaths::Min(CTimer::GetTimeStep(), CTimer::GetOldTimeStep()))
+        return TRUE;
+    return FALSE;
+}
+
+// PC's has no loop over ScriptEffectSystemArray
+void CTheScripts::RemoveThisPed(CPed *pPed)
+{
+    if (pPed)
+    {
+        bool bIsMissionPed = (pPed->GetCharCreatedBy() == MISSION_CHAR);
+
+        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        {
+            if (pPed->m_pMyVehicle->pDriver == pPed)
+            {
+                pPed->m_pMyVehicle->RemoveDriver(false);
+                pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
+                    pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+                if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+                    pPed->m_pMyVehicle->ChangeLawEnforcerState(FALSE);
+            }
+            else
+            {
+                pPed->m_pMyVehicle->RemovePassenger(pPed);
+            }
+        }
+
+        CWorld::RemoveReferencesToDeletedObject(pPed);
+
+        delete pPed;
+
+        if (bIsMissionPed)
+            CPopulation::ms_nTotalMissionPeds--;
+    }
+}
+
+void CTheScripts::CleanUpThisVehicle(CVehicle *pVehicle)
+{
+    if (pVehicle)
+    {
+        if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            pVehicle->m_nVehicleFlags.bIsLocked = FALSE;
+            pVehicle->m_nPhysicalFlags.bInfiniteMass = FALSE;
+            pVehicle->m_nPhysicalFlags.bCoorsFrozenByScript = FALSE;
+            CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+            CVehicleRecording::StopPlaybackRecordedCar(pVehicle);
+
+            pVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+        }
+    }
+}
+
+void CTheScripts::CleanUpThisObject(CObject *pObj)
+{
+    if (pObj)
+    {
+        if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+        {
+            pObj->ObjectCreatedBy = TEMP_OBJECT;
+            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000;  // about five and a half hours
+            pObj->m_nParentModelIndex = -1;
+            pObj->m_nObjectFlags.bParentIsACar = FALSE;
+            CObject::nNoTempObjects++;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// the original loads NumberOfUsedObjects through [JumpTo + ScriptSpace + 8] in ax before it makes the pointer in ecx,
+// where cl makes the pointer first and reads through it (JumpTo in eax): direct reads, pointer steps and a single
+// lea didn't change that. Its padding also has a stray 0xee after the ret
+void CTheScripts::ReadObjectNamesFromScript()
+{
+    UInt8 *pCurrentProgramCounter;
+    Int16 CurrentCommand;
+    Int8 CurrentInt8;
+    Int16 CurrentInt16;
+    Int32 JumpTo;
+    UInt16 ObjectLoop, CharLoop;
+
+    // the main script opens with a GOTO (command, argument type, address) over each header segment: past the global
+    // variables to the object names, which follow the second GOTO and a segment byte
+    pCurrentProgramCounter = ScriptSpace;
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+
+    pCurrentProgramCounter = &ScriptSpace[JumpTo];
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+
+    NumberOfUsedObjects = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt16 = ReadInt16FromScript(pCurrentProgramCounter);
+
+    for (ObjectLoop = 0; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
+    {
+        for (CharLoop = 0; CharLoop < 24; CharLoop++)
+            UsedObjectArray[ObjectLoop].Name[CharLoop] = ReadInt8FromScript(pCurrentProgramCounter);
+
+        UsedObjectArray[ObjectLoop].Index = 0;
+    }
+}
+#endif
+
+void CTheScripts::UpdateObjectIndices()
+{
+    UInt16 ObjectLoop;
+
+    for (ObjectLoop = 1; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
+    {
+        UsedObjectArray[ObjectLoop].Index = -1;
+        CModelInfo::GetModelInfo(UsedObjectArray[ObjectLoop].Name, &UsedObjectArray[ObjectLoop].Index);
+    }
+}
+
+#ifdef NONMATCHING
+// the code matches: only the loop's padding differs, three nops in the original where cl puts lea ecx, [ecx]
+// (protection-rewritten, as in CStreamedScripts::ReadStreamedScriptData)
+void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
+{
+    UInt8 *pCurrentProgramCounter;
+    Int16 CurrentCommand;
+    Int8 CurrentInt8;
+    Int32 JumpTo;
+    UInt16 loop;
+
+    // follow the header's GOTOs past the global variables and the object names to the mission scripts' segment
+    pCurrentProgramCounter = ScriptSpace;
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+
+    pCurrentProgramCounter = &ScriptSpace[JumpTo];
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+
+    pCurrentProgramCounter = &ScriptSpace[JumpTo];
+
+    CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+    CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
+
+    MainScriptSize = ReadInt32FromScript(pCurrentProgramCounter);
+    LargestMissionScriptSize = ReadInt32FromScript(pCurrentProgramCounter);
+    NumberOfMissionScripts = ReadInt16FromScript(pCurrentProgramCounter);
+    NumberOfExclusiveMissionScripts = ReadInt16FromScript(pCurrentProgramCounter);
+    LargestNumberOfMissionScriptLocalVariables = ReadInt32FromScript(pCurrentProgramCounter);
+
+    for (loop = 0; loop < NumberOfMissionScripts; loop++)
+        MultiScriptArray[loop].StartOfScriptIndex = ReadInt32FromScript(pCurrentProgramCounter);
+}
+#endif
+
+void CTheScripts::DrawDebugSquare(float X1, float Y1, float X2, float Y2)
+{
+    CVector LinePoint1;
+    CVector LinePoint2;
+    CVector LinePoint3;
+    CVector LinePoint4;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+
+    LinePoint1.x = X1;
+    LinePoint1.y = Y1;
+    LinePoint1.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint1, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint1.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint2.x = X2;
+    LinePoint2.y = Y1;
+    LinePoint2.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint2, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint2.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint3.x = X2;
+    LinePoint3.y = Y2;
+    LinePoint3.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint3, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint3.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint4.x = X1;
+    LinePoint4.y = Y2;
+    LinePoint4.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint4, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint4.z = TestColPoint.GetPosition().z + 2.0f;
+
+    ScriptDebugLine3D(LinePoint1.x, LinePoint1.y, LinePoint1.z, LinePoint2.x, LinePoint2.y, LinePoint2.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint2.x, LinePoint2.y, LinePoint2.z, LinePoint3.x, LinePoint3.y, LinePoint3.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint3.x, LinePoint3.y, LinePoint3.z, LinePoint4.x, LinePoint4.y, LinePoint4.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint4.x, LinePoint4.y, LinePoint4.z, LinePoint1.x, LinePoint1.y, LinePoint1.z, DbgLineColour,
+                      DbgLineColour);
+}
+
+void CTheScripts::DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4)
+{
+    CVector LinePoint1;
+    CVector LinePoint2;
+    CVector LinePoint3;
+    CVector LinePoint4;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+
+    LinePoint1.x = X1;
+    LinePoint1.y = Y1;
+    LinePoint1.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint1, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint1.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint2.x = X2;
+    LinePoint2.y = Y2;
+    LinePoint2.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint2, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint2.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint3.x = X3;
+    LinePoint3.y = Y3;
+    LinePoint3.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint3, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint3.z = TestColPoint.GetPosition().z + 2.0f;
+
+    LinePoint4.x = X4;
+    LinePoint4.y = Y4;
+    LinePoint4.z = -1000.0f;
+    CWorld::ProcessVerticalLine(LinePoint4, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false,
+                                NULL);
+    LinePoint4.z = TestColPoint.GetPosition().z + 2.0f;
+
+    ScriptDebugLine3D(LinePoint1.x, LinePoint1.y, LinePoint1.z, LinePoint2.x, LinePoint2.y, LinePoint2.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint2.x, LinePoint2.y, LinePoint2.z, LinePoint3.x, LinePoint3.y, LinePoint3.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint3.x, LinePoint3.y, LinePoint3.z, LinePoint4.x, LinePoint4.y, LinePoint4.z, DbgLineColour,
+                      DbgLineColour);
+    ScriptDebugLine3D(LinePoint4.x, LinePoint4.y, LinePoint4.z, LinePoint1.x, LinePoint1.y, LinePoint1.z, DbgLineColour,
+                      DbgLineColour);
+}
+
+// the drawing code left no code, only its locals in the DWARF (nullsub_86)
+void CTheScripts::DrawDebugCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2)
+{
+    CVector LinePointTop1;
+    CVector LinePointTop2;
+    CVector LinePointTop3;
+    CVector LinePointTop4;
+
+    CVector LinePointBottom1;
+    CVector LinePointBottom2;
+    CVector LinePointBottom3;
+    CVector LinePointBottom4;
+}
+
+// the drawing code left no code, only its locals in the DWARF (nullsub_241)
+void CTheScripts::DrawDebugAngledCube(float X1, float Y1, float Z1, float X2, float Y2, float Z2, float X3, float Y3,
+                                      float X4, float Y4)
+{
+    CVector LinePointTop1;
+    CVector LinePointTop2;
+    CVector LinePointTop3;
+    CVector LinePointTop4;
+
+    CVector LinePointBottom1;
+    CVector LinePointBottom2;
+    CVector LinePointBottom3;
+    CVector LinePointBottom4;
+}
+
+void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt)
+{
+    static CColPoint aTempColPoints[32];
+
+    float Range;
+    Int16 NumberOfCollisions;
+    Int32 NumOfCollisionsForCurrentEnt;
+    CEntity *pCollidingEnts[16];
+    CEntity *pCurrentEnt;
+
+    CPed *pPed;
+    CVehicle *pVehicle;
+    UInt16 loop;
+
+    CBaseModelInfo *pModelInfo;  // unused
+
+    Range = pEnt->GetBoundRadius();
+
+    NumberOfCollisions = 0;
+
+    CWorld::FindObjectsKindaColliding(Coors, Range, false, &NumberOfCollisions, 16, pCollidingEnts, false, true, true,
+                                      false, false);
+
+    if (NumberOfCollisions > 0)
+    {
+        for (loop = 0; loop < NumberOfCollisions; loop++)
+        {
+            pCurrentEnt = pCollidingEnts[loop];
+
+            if (pCurrentEnt != pEnt)
+            {
+                // 3 is ENTITY_TYPE_PED: the original spelled the entity types as numbers here (the unit's DWARF has
+                // no entity type enum)
+                if (pCurrentEnt->GetType() == 3)
+                {
+                    pPed = (CPed *)pCurrentEnt;
+
+                    if (pPed->m_nPedFlags.bInVehicle)
+                        pCollidingEnts[loop] = NULL;
+                }
+            }
+        }
+
+        for (loop = 0; loop < NumberOfCollisions; loop++)
+        {
+            pCurrentEnt = pCollidingEnts[loop];
+
+            if (pCurrentEnt != pEnt && pCurrentEnt != NULL)
+            {
+                CColModel &colModel = pEnt->GetColModel();
+                CCollisionData *pColData = colModel.GetCollisionData();
+
+                if (pColData)
+                {
+                    float nStoreLines = pColData->m_nNoOfLines;
+                    if (pColData->m_nNoOfLines > 0)
+                        pColData->m_nNoOfLines = 0;
+
+                    NumOfCollisionsForCurrentEnt =
+                        CCollision::ProcessColModels(pEnt->GetMatrix(), colModel, pCurrentEnt->GetMatrix(),
+                                                     pCurrentEnt->GetColModel(), aTempColPoints, NULL, NULL, false);
+
+                    if (nStoreLines > 0)
+                        pColData->m_nNoOfLines = nStoreLines;
+
+                    if (NumOfCollisionsForCurrentEnt > 0)
+                    {
+                        switch (pCurrentEnt->GetType())
+                        {
+                        case 2:  // ENTITY_TYPE_VEHICLE
+                            pVehicle = (CVehicle *)pCurrentEnt;
+
+                            if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                            {
+                                if (pVehicle->pDriver)
+                                {
+                                    CPopulation::RemovePed(pVehicle->pDriver);
+                                    if (pVehicle->pDriver)
+                                        pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                                    pVehicle->pDriver = NULL;
+                                }
+
+                                for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                                {
+                                    if (pVehicle->pPassengers[i])
+                                    {
+                                        CPed *pTempPed = pVehicle->pPassengers[i];
+
+                                        pVehicle->RemovePassenger(pTempPed);
+                                        CPopulation::RemovePed(pTempPed);
+                                    }
+                                }
+
+                                CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                                CWorld::Remove(pVehicle);
+                                delete pVehicle;
+                            }
+                            break;
+
+                        case 3:  // ENTITY_TYPE_PED
+                            pPed = (CPed *)pCurrentEnt;
+
+                            if (!pPed->IsPlayer() && pPed->CanBeDeleted())
+                                CPopulation::RemovePed(pPed);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// PC's has neither of Android's desert5 checks, and highlights the area with the script's address plus its program
+// counter. Up to the range checks it matches (with LatestCmpFlagResult cleared on each path, as the original stores it
+// there); then cl merges the 3D check's last compare with the 2D check's, where the original ends the 3D one with its
+// own je to the switch and a jmp to the failure
+void CRunningScript::LocateCharCommand(Int32 CurrCommand)
+{
+    CPed *pPed;
+    CVector CharPos;
+    float TargetX, TargetY, TargetZ;
+    float TargetWidth, TargetDepth, TargetHeight;
+    Bool8 LatestCmpFlagResult;
+    Bool8 Do3dCheck;
+    Bool8 IsWithinRange = FALSE;
+    Bool8 SkipRestOfCheck = FALSE;
+    Int32 HighlightArea;
+
+    switch (CurrCommand)
+    {
+    case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
+    case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
+    case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
+    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+        Do3dCheck = TRUE;
+        break;
+    default:
+        Do3dCheck = FALSE;
+        break;
+    }
+
+    if (Do3dCheck)
+        CollectParameters(8);
+    else
+        CollectParameters(6);
+
+    pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        CharPos = pPed->m_pMyVehicle->GetPosition();
+    else
+        CharPos = pPed->GetPosition();
+
+    switch (CurrCommand)
+    {
+    case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
+    case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
+    case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
+    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+        if (CTheScripts::IsPedStopped(pPed) == FALSE)
+        {
+            LatestCmpFlagResult = FALSE;
+            SkipRestOfCheck = TRUE;
+        }
+        break;
+    }
+
+    TargetX = *(float *)&ScriptParams[1];
+    TargetY = *(float *)&ScriptParams[2];
+
+    if (Do3dCheck)
+    {
+        TargetZ = *(float *)&ScriptParams[3];
+        TargetWidth = *(float *)&ScriptParams[4];
+        TargetDepth = *(float *)&ScriptParams[5];
+        TargetHeight = *(float *)&ScriptParams[6];
+        HighlightArea = ScriptParams[7];
+    }
+    else
+    {
+        TargetWidth = *(float *)&ScriptParams[3];
+        TargetDepth = *(float *)&ScriptParams[4];
+        HighlightArea = ScriptParams[5];
+    }
+
+    if (SkipRestOfCheck == FALSE)
+    {
+        LatestCmpFlagResult = FALSE;
+
+        if (Do3dCheck)
+        {
+            if (CharPos.x >= TargetX - TargetWidth && CharPos.x <= TargetX + TargetWidth &&
+                CharPos.y >= TargetY - TargetDepth && CharPos.y <= TargetY + TargetDepth &&
+                CharPos.z >= TargetZ - TargetHeight && CharPos.z <= TargetZ + TargetHeight)
+            {
+                IsWithinRange = TRUE;
+            }
+        }
+        else
+        {
+            if (CharPos.x >= TargetX - TargetWidth && CharPos.x <= TargetX + TargetWidth &&
+                CharPos.y >= TargetY - TargetDepth && CharPos.y <= TargetY + TargetDepth)
+            {
+                IsWithinRange = TRUE;
+            }
+        }
+    }
+
+    if (IsWithinRange)
+    {
+        switch (CurrCommand)
+        {
+        case 236:  // COMMAND_LOCATE_CHAR_ANY_MEANS_2D
+        case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
+        case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
+        case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+            LatestCmpFlagResult = TRUE;
+            break;
+        case 237:  // COMMAND_LOCATE_CHAR_ON_FOOT_2D
+        case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
+        case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
+        case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+            if (!pPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        case 238:  // COMMAND_LOCATE_CHAR_IN_CAR_2D
+        case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
+        case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
+        case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+            if (pPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        }
+    }
+
+    UpdateCompareFlag(LatestCmpFlagResult);
+
+    // the script and its program counter give each highlighted area a unique id
+    if (HighlightArea)
+    {
+        if (Do3dCheck)
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                TargetZ);
+        else
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetX - TargetWidth,
+                                                TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+                                                -100.0f);
+    }
+
+    if (CTheScripts::DbgFlag)
+    {
+        if (Do3dCheck)
+            CTheScripts::DrawDebugCube(TargetX - TargetWidth, TargetY - TargetDepth, TargetZ - TargetHeight,
+                                       TargetX + TargetWidth, TargetY + TargetDepth, TargetZ + TargetHeight);
+        else
+            CTheScripts::DrawDebugSquare(TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
+                                         TargetY + TargetDepth);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// the original reads CurrCommand before it makes its frame and keeps Do3dCheck in a byte of it, and indexes the ped
+// pool's flags the other way round (esi + eax); after the two GetAt calls the register use drifts from there. The
+// same code as LocateCharCommand otherwise, and PC's has no desert5 check here either
+void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
+{
+    CPed *pFirstPed;
+    CVector FirstCharPos;
+    CPed *pTargetPed;
+    CVector TargetCharPos;
+    float WidthFromTarget, DepthFromTarget, HeightFromTarget;
+    Bool8 LatestCmpFlagResult = FALSE;
+    Bool8 Do3dCheck;
+    Bool8 IsWithinRange = FALSE;
+    Int32 HighlightArea;
+
+    switch (CurrCommand)
+    {
+    case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
+    case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
+    case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+        Do3dCheck = TRUE;
+        break;
+    default:
+        Do3dCheck = FALSE;
+        break;
+    }
+
+    if (Do3dCheck)
+        CollectParameters(6);
+    else
+        CollectParameters(5);
+
+    pFirstPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+    pTargetPed = CPools::GetPedPool().GetAt(ScriptParams[1]);
+
+    if (pFirstPed->m_nPedFlags.bInVehicle && pFirstPed->m_pMyVehicle)
+        FirstCharPos = pFirstPed->m_pMyVehicle->GetPosition();
+    else
+        FirstCharPos = pFirstPed->GetPosition();
+
+    if (pTargetPed->m_nPedFlags.bInVehicle && pTargetPed->m_pMyVehicle)
+        TargetCharPos = pTargetPed->m_pMyVehicle->GetPosition();
+    else
+        TargetCharPos = pTargetPed->GetPosition();
+
+    WidthFromTarget = *(float *)&ScriptParams[2];
+    DepthFromTarget = *(float *)&ScriptParams[3];
+
+    if (Do3dCheck)
+    {
+        HeightFromTarget = *(float *)&ScriptParams[4];
+        HighlightArea = ScriptParams[5];
+    }
+    else
+    {
+        HighlightArea = ScriptParams[4];
+    }
+
+    if (Do3dCheck)
+    {
+        if (FirstCharPos.x >= TargetCharPos.x - WidthFromTarget &&
+            FirstCharPos.x <= TargetCharPos.x + WidthFromTarget &&
+            FirstCharPos.y >= TargetCharPos.y - DepthFromTarget &&
+            FirstCharPos.y <= TargetCharPos.y + DepthFromTarget &&
+            FirstCharPos.z >= TargetCharPos.z - HeightFromTarget &&
+            FirstCharPos.z <= TargetCharPos.z + HeightFromTarget)
+        {
+            IsWithinRange = TRUE;
+        }
+    }
+    else
+    {
+        if (FirstCharPos.x >= TargetCharPos.x - WidthFromTarget &&
+            FirstCharPos.x <= TargetCharPos.x + WidthFromTarget &&
+            FirstCharPos.y >= TargetCharPos.y - DepthFromTarget && FirstCharPos.y <= TargetCharPos.y + DepthFromTarget)
+        {
+            IsWithinRange = TRUE;
+        }
+    }
+
+    if (IsWithinRange)
+    {
+        switch (CurrCommand)
+        {
+        case 242:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D
+        case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
+            LatestCmpFlagResult = TRUE;
+            break;
+        case 243:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D
+        case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
+            if (!pFirstPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        case 244:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D
+        case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+            if (pFirstPed->m_nPedFlags.bInVehicle)
+                LatestCmpFlagResult = TRUE;
+            break;
+        }
+    }
+
+    UpdateCompareFlag(LatestCmpFlagResult);
+
+    if (HighlightArea)
+    {
+        if (Do3dCheck)
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetCharPos.x - WidthFromTarget,
+                                                TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
+                                                TargetCharPos.y + DepthFromTarget, TargetCharPos.z);
+        else
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, TargetCharPos.x - WidthFromTarget,
+                                                TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
+                                                TargetCharPos.y + DepthFromTarget, -100.0f);
+    }
+
+    if (CTheScripts::DbgFlag)
+    {
+        if (Do3dCheck)
+            CTheScripts::DrawDebugCube(TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
+                                       TargetCharPos.z - HeightFromTarget, TargetCharPos.x + WidthFromTarget,
+                                       TargetCharPos.y + DepthFromTarget, TargetCharPos.z + HeightFromTarget);
+        else
+            CTheScripts::DrawDebugSquare(TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
+                                         TargetCharPos.x + WidthFromTarget, TargetCharPos.y + DepthFromTarget);
+    }
+}
+#endif

@@ -122,6 +122,8 @@ public:
     bool IsPlayerInRemoteMode();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    Bool8 IsRestartingAfterDeath();
+    Bool8 IsRestartingAfterArrest();
     bool Save();
     bool Load();
 };

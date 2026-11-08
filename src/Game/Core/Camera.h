@@ -150,6 +150,10 @@ public:
     Int16 MaxZoom;
 };
 
+// the mouse's horizontal speed, from Android's: PC's code loads it from memory (MIN_HORIZONTAL_ACCEL is worked out from
+// it when the game starts, in Frontend.cpp)
+const float MAX_HORIZ_MOUSE_ACCEL = 0.005f;
+
 class CCamera : public CPlaceable
 {
 public:
