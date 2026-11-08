@@ -1861,12 +1861,9 @@ Int8 CRunningScript::ProcessOneCommand()
     return (this->*fn)(CurrentCommand);
 }
 
-#ifdef NONMATCHING
-// 0xf14 bytes against the original's 0xf80. The first difference: in ADD_VAL_TO_INT_VAR and the other `*p op=
-// ScriptParams[0]` cases the original loads ScriptParams[0] before the variable and jumps to SET_VAR_INT's
-// `mov [edi], eax` and epilogue, where cl loads the variable first and gives each case its own store and epilogue
-// (`*p = *p op v`, `v op *p` and a local for the parameter didn't change it). PC has no 1234 test in WAIT, no mission
-// replay in TERMINATE_THIS_SCRIPT, and START_NEW_SCRIPT only takes a non-negative address.
+// PC has no 1234 test in WAIT, no mission replay in TERMINATE_THIS_SCRIPT, and START_NEW_SCRIPT only takes a
+// non-negative address. Its float compares go through LatestCmpFlagResult, set by an if/else, where the int ones
+// pass the compare straight to UpdateCompareFlag.
 Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
 {
     Int32 PlayerIndex;
@@ -2035,42 +2032,74 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case 32:  // COMMAND_IS_FLOAT_VAR_GREATER_THAN_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pGlobalVar > *(float *)&ScriptParams[0]);
+        if (*(float *)pGlobalVar > *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 33:  // COMMAND_IS_FLOAT_LVAR_GREATER_THAN_NUMBER
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pLocalVar > *(float *)&ScriptParams[0]);
+        if (*(float *)pLocalVar > *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 34:  // COMMAND_IS_NUMBER_GREATER_THAN_FLOAT_VAR
         CollectParameters(1);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] > *(float *)pGlobalVar);
+        if (*(float *)&ScriptParams[0] > *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 35:  // COMMAND_IS_NUMBER_GREATER_THAN_FLOAT_LVAR
         CollectParameters(1);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] > *(float *)pLocalVar);
+        if (*(float *)&ScriptParams[0] > *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 36:  // COMMAND_IS_FLOAT_VAR_GREATER_THAN_FLOAT_VAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pGlobalVar > *(float *)pGlobalVar2);
+        if (*(float *)pGlobalVar > *(float *)pGlobalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 37:  // COMMAND_IS_FLOAT_LVAR_GREATER_THAN_FLOAT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pLocalVar > *(float *)pLocalVar2);
+        if (*(float *)pLocalVar > *(float *)pLocalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 38:  // COMMAND_IS_FLOAT_VAR_GREATER_THAN_FLOAT_LVAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pGlobalVar > *(float *)pLocalVar);
+        if (*(float *)pGlobalVar > *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 39:  // COMMAND_IS_FLOAT_LVAR_GREATER_THAN_FLOAT_VAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pLocalVar > *(float *)pGlobalVar);
+        if (*(float *)pLocalVar > *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 40:  // COMMAND_IS_INT_VAR_GREATER_OR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -2115,42 +2144,74 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case 48:  // COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pGlobalVar >= *(float *)&ScriptParams[0]);
+        if (*(float *)pGlobalVar >= *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 49:  // COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_NUMBER
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pLocalVar >= *(float *)&ScriptParams[0]);
+        if (*(float *)pLocalVar >= *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 50:  // COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_FLOAT_VAR
         CollectParameters(1);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] >= *(float *)pGlobalVar);
+        if (*(float *)&ScriptParams[0] >= *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 51:  // COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_FLOAT_LVAR
         CollectParameters(1);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] >= *(float *)pLocalVar);
+        if (*(float *)&ScriptParams[0] >= *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 52:  // COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_FLOAT_VAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pGlobalVar >= *(float *)pGlobalVar2);
+        if (*(float *)pGlobalVar >= *(float *)pGlobalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 53:  // COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_FLOAT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pLocalVar >= *(float *)pLocalVar2);
+        if (*(float *)pLocalVar >= *(float *)pLocalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 54:  // COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_FLOAT_LVAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pGlobalVar >= *(float *)pLocalVar);
+        if (*(float *)pGlobalVar >= *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 55:  // COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_FLOAT_VAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pLocalVar >= *(float *)pGlobalVar);
+        if (*(float *)pLocalVar >= *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 56:  // COMMAND_IS_INT_VAR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -2180,27 +2241,47 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case 66:  // COMMAND_IS_FLOAT_VAR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pGlobalVar == *(float *)&ScriptParams[0]);
+        if (*(float *)pGlobalVar == *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 67:  // COMMAND_IS_FLOAT_LVAR_EQUAL_TO_NUMBER
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pLocalVar == *(float *)&ScriptParams[0]);
+        if (*(float *)pLocalVar == *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 68:  // COMMAND_IS_FLOAT_VAR_EQUAL_TO_FLOAT_VAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pGlobalVar == *(float *)pGlobalVar2);
+        if (*(float *)pGlobalVar == *(float *)pGlobalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 69:  // COMMAND_IS_FLOAT_LVAR_EQUAL_TO_FLOAT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pLocalVar == *(float *)pLocalVar2);
+        if (*(float *)pLocalVar == *(float *)pLocalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 70:  // COMMAND_IS_FLOAT_VAR_EQUAL_TO_FLOAT_LVAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pGlobalVar == *(float *)pLocalVar);
+        if (*(float *)pGlobalVar == *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 77:  // COMMAND_GOTO_IF_FALSE
         CollectParameters(1);
@@ -2268,9 +2349,10 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         *pGlobalVar += *pGlobalVar2;
         return 0;
     case 89:  // COMMAND_ADD_FLOAT_VAR_TO_FLOAT_VAR
-        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        *(float *)pGlobalVar += *(float *)pGlobalVar2;
+        // FAKEMATCH (#1118): Android's pGlobalVar and pGlobalVar2 load the source first, the other way round from the original
+        pLocalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar += *(float *)pLocalVar2;
         return 0;
     case 90:  // COMMAND_ADD_INT_LVAR_TO_INT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
@@ -2325,7 +2407,6 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 
 #ifdef NONMATCHING
