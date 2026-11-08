@@ -18,7 +18,7 @@ name,label
 ?FindCamFOV@CCamera@@QAEMXZ,CCamera__GetZoomFactor
 ?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
 ?FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z,_ZN7CWeapon14FireInstantHitEP7CEntityP7CVectorS3_S1_S3_S3_bb
-?Floor@CMaths@@SAMM@Z,__floor
+?Floor@CMaths@@SAMM@Z,_ZN6CMaths5FloorEf
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetRepeatSector@CWorld@@SAAAVCRepeatSector@@HH@Z,sub_4072a0
