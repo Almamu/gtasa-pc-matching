@@ -344,7 +344,8 @@ public:
     bool m_bFading;  // 0x51
     uint8 _pad52[0x55 - 0x52];  // 0x52: not declared yet
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
-    uint8 _pad56[0x58 - 0x56];  // 0x56: not declared yet
+    bool WorldViewerBeingUsed;  // 0x56
+    uint8 _pad57[0x58 - 0x57];  // 0x57: not declared yet
     UInt8 m_uiTransitionState;  // 0x58
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
@@ -385,7 +386,9 @@ public:
     float m_ScreenReductionPercentage;  // 0x144
     uint8 _pad148[0x150 - 0x148];  // 0x148: not declared yet
     float Orientation;  // 0x150
-    uint8 _pad154[0x16c - 0x154];  // 0x154: not declared yet
+    uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
+    float SoundDistUp;  // 0x158
+    uint8 _pad15c[0x16c - 0x15c];  // 0x15c: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
     uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
     CCam Cams[3];  // 0x174

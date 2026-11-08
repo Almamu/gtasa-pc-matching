@@ -9,6 +9,8 @@ class CVehicle;
 class CCarAI
 {
 public:
+    static void UpdateCarAI(CVehicle *pVehicle);
+    static float GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTargetCoors);
     static void AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger);
     static Int8 FindPoliceCarMissionForWantedLevel();
     static Int32 FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle);
@@ -23,4 +25,5 @@ public:
                                            const bool bSetCruiseSpeed);
     static float GetCarToGoToCoorsRacing(CVehicle *pVehicle, CVector *pTargetCoors, const int iDrivingStyle,
                                          const bool bSetCruiseSpeed);
+    static void TellOccupantsToLeaveCar(CVehicle *pVehicle);
 };

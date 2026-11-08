@@ -1,4 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+7c78a0,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,__rpD3D9SkinVertexShaderMatrixUpdate,nonmatching,752,90,,,,
+7c85b0,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,__rpD3D9SkinFFPAtomicRender,matching,320,90,,,,
+7c86f0,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,__rpSkinPipelinesDestroy,matching,48,90,,,,
+7c8720,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,_BonesUsedSort,matching,32,90,,,,
 7c8740,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,__rpSkinInitialize,nonmatching,224,90,,,,
 7c8820,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,__rpSkinDeinitialize,matching,16,90,,,,
 7c8830,src/RenderWare/plugin/skin2/d3d9/skind3d9.c,__rpSkinGeometryNativeSize,matching,16,90,,,,

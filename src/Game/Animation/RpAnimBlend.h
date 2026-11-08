@@ -21,6 +21,7 @@ struct AnimBlendFrameData *RpAnimBlendClumpFindBone(RpClump *pClump, uint32 bone
 struct AnimBlendFrameData *RpAnimBlendClumpFindFrameFromHashKey(RpClump *pClump, uint32 key);
 void RpAnimBlendAllocateData(RpClump *pClump);
 void RpAnimBlendClumpInit(RpClump *pClump);
+void RpAnimBlendClumpFillFrameArray(RpClump *pClump, struct AnimBlendFrameData **ppFrameArray);
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump);
 void RpAnimBlendClumpSetBlendDeltas(RpClump *pClump, uint32 flags, float fBlendDelta);
 class CAnimBlendAssociation;
