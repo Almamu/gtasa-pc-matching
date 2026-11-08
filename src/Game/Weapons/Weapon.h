@@ -44,6 +44,8 @@ public:
     static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
+    CWeapon();
+    ~CWeapon();
     void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerPed);
     void Shutdown();
     void Reload(CPed *pOwnerPed);
@@ -62,6 +64,9 @@ public:
     bool Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
               CVector *pAltPosn);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
+    void SetWeaponAmmoInClip(int32 nAmmoInClip) { m_nAmmoInClip = nAmmoInClip; }
+    void SetWeaponAmmoTotal(int32 nAmmoTotal) { m_nAmmoTotal = nAmmoTotal; }
+    int32 GetWeaponAmmoTotal() { return m_nAmmoTotal; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();

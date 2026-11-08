@@ -196,6 +196,9 @@ public:
     static float GetAmbientRed();
     static float GetAmbientGreen();
     static float GetAmbientBlue();
+    static float GetDirectionalRed() { return m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f; }
+    static float GetDirectionalGreen() { return m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f; }
+    static float GetDirectionalBlue() { return m_CurrentColours.m_fDirectionalLightMultiplier * 255.0f / 256.0f; }
     static float GetAmbientRed_Obj();
     static float GetAmbientGreen_Obj();
     static float GetAmbientBlue_Obj();
