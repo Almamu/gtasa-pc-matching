@@ -75,6 +75,7 @@
 #include "../Peds/copped.h"
 #include "../Animation/RpAnimBlend.h"
 #include "VehicleAnimGroupData.h"
+#include "../Core/Crime.h"
 
 CColModel CVehicle::m_aSpecialColModel[4];
 
@@ -4654,5 +4655,199 @@ void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
             if (pAnimRev)
                 pAnimRev->SetBlendDelta(-4.0f);
         }
+    }
+}
+
+// PC's, as in Automobile.cpp: no test of the strap3 script, and the damage halved once the game is all done
+inline void CVehicle::ReduceVehicleDamage(float &fDamage)
+{
+    if (GetStatus() != STATUS_PLAYER)
+        return;
+
+    if (CStats::GetPercentageProgress() >= 100.0f)
+        fDamage *= 0.5f;
+}
+
+void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos)
+{
+    Bool8 bBeingShotAt = false;
+    float OldHealth;
+
+    if (!CanVehicleBeDamaged(pInflictor, WeaponUsed, &bBeingShotAt))
+        return;
+
+    ReduceVehicleDamage(damage);
+
+    if (damage > 10.0f && (pInflictor == FindPlayerPed(-1) || pInflictor == FindPlayerVehicle(-1, false)))
+    {
+        if (GetStatus() != STATUS_WRECKED)
+        {
+            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
+            CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 1.0f;
+            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 20 + 5);
+        }
+    }
+
+    if (pInflictor && pInflictor->GetIsTypePed() &&
+        (GetBaseVehicleType() == VEHICLE_TYPE_CAR || GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
+    {
+        int32 nHitTyreChance = 0;
+        switch (WeaponUsed)
+        {
+        case WEAPONTYPE_PISTOL:
+        case WEAPONTYPE_PISTOL_SILENCED:
+        case WEAPONTYPE_SHOTGUN:
+        case WEAPONTYPE_MICRO_UZI:
+        case WEAPONTYPE_MP5:
+        case WEAPONTYPE_TEC9:
+        case WEAPONTYPE_UZI_DRIVEBY:
+            nHitTyreChance = 5;
+            break;
+        case WEAPONTYPE_DESERT_EAGLE:
+            nHitTyreChance = 64;
+            break;
+        case WEAPONTYPE_AK47:
+        case WEAPONTYPE_M4:
+            nHitTyreChance = 10;
+            break;
+        }
+
+        if (((CPed *)pInflictor)->IsPlayer())
+            nHitTyreChance = 0;
+
+        if (((CPed *)pInflictor)->m_pMyVehicle &&
+            ((CPed *)pInflictor)->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            if (nHitTyreChance > 1)
+                nHitTyreChance = 1;
+        }
+        else if (GetModelIndex() == 523 && pDriver && pDriver->GetPedType() == PEDTYPE_COP)  // copbike
+        {
+            nHitTyreChance = 0;
+        }
+
+        if (nHitTyreChance != 0 && !m_nVehicleFlags.bTyresDontBurst &&
+            (CGeneral::GetRandomNumber() & 127) < nHitTyreChance)
+        {
+            if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            {
+                BurstTyre(FindTyreNearestPoint(Pos.x, Pos.y) + COLPOINT_PIECETYPE_FRONTLEFTWHEEL, false);
+            }
+            else if (GetVehicleAppearance() == APR_CAR)
+            {
+                BurstTyre(FindTyreNearestPoint(Pos.x, Pos.y) + COLPOINT_PIECETYPE_FRONTLEFTWHEEL, true);
+            }
+        }
+    }
+
+    if (m_nVehicleFlags.bPetrolTankIsWeakPoint)
+    {
+        if (bBeingShotAt && pInflictor && pInflictor->GetIsTypePed() && ((CPed *)pInflictor)->IsPlayer())
+        {
+            CVector petrolCapPosL = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))
+                                        ->GetPosnOnVehicle(VEHICLE_PETROLCAP_POSN);
+
+            if (petrolCapPosL != CVector(0.0f, 0.0f, 0.0f))
+            {
+                CVector petrolCapPosW;
+                petrolCapPosW = GetMatrix() * petrolCapPosL;
+                CVector diff;
+                diff = Pos - petrolCapPosW;
+
+                if (diff.Magnitude() < 0.25f)
+                    damage = CMaths::Min(m_nHealth, 1100.0f);
+            }
+        }
+    }
+
+    if ((GetVehicleType() == VEHICLE_TYPE_HELI || GetVehicleType() == VEHICLE_TYPE_PLANE) &&
+        !m_nVehicleFlags.bIsRCVehicle)
+    {
+        if (WeaponUsed != WEAPONTYPE_EXPLOSION && WeaponUsed != WEAPONTYPE_GRENADE && WeaponUsed != WEAPONTYPE_ROCKET &&
+            WeaponUsed != WEAPONTYPE_ROCKET_HS)
+            damage *= 0.4f;
+    }
+
+    if (m_nHealth > 0.0f)
+    {
+        LastDamagedWeaponType = WeaponUsed;
+        if (pInflictor)
+        {
+            pLastDamageEntity = pInflictor;
+            pInflictor->RegisterReference(&pLastDamageEntity);
+        }
+
+        if (m_nHealth > damage)
+        {
+            OldHealth = m_nHealth;
+            m_nHealth -= damage;
+
+            switch (GetStatus())
+            {
+            case STATUS_PLAYER:
+            case STATUS_SIMPLE:
+            case STATUS_PHYSICS:
+                if (pInflictor && pInflictor->GetType() == ENTITY_TYPE_PED)
+                {
+                    if (pDriver)
+                    {
+                        CEventVehicleDamageWeapon event(this, pInflictor, WeaponUsed);
+                        pDriver->GetPedIntelligence()->AddEvent(event, false);
+                    }
+
+                    for (int loop = 0; loop < m_nMaxPassengers; loop++)
+                    {
+                        if (pPassengers[loop])
+                        {
+                            CEventVehicleDamageWeapon event(this, pInflictor, WeaponUsed);
+                            pPassengers[loop]->GetPedIntelligence()->AddEvent(event, false);
+                        }
+                    }
+                }
+                break;
+            }
+
+            if (OldHealth >= 250.0f && m_nHealth < 250.0f)
+            {
+                if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                {
+                    ((CAutomobile *)this)->Damage.SetEngineStatus(225);
+                    ((CAutomobile *)this)->pEntityThatSetUsOnFire = pInflictor;
+                    if (pInflictor)
+                        pInflictor->RegisterReference(&((CAutomobile *)this)->pEntityThatSetUsOnFire);
+                }
+            }
+        }
+        else
+        {
+            m_nHealth = 0.0f;
+
+            if (pInflictor == FindPlayerPed(-1))
+            {
+                if (GetVehicleType() == VEHICLE_TYPE_HELI && !m_nVehicleFlags.bIsRCVehicle)
+                    CCrime::ReportCrime(CRIME_DESTROY_HELI, this, (CPed *)pInflictor);
+                else if (GetVehicleType() == VEHICLE_TYPE_PLANE && !m_nVehicleFlags.bIsRCVehicle)
+                    CCrime::ReportCrime(CRIME_DESTROY_PLANE, this, (CPed *)pInflictor);
+                else
+                    CCrime::ReportCrime(CRIME_DESTROY_VEHICLE, this, (CPed *)pInflictor);
+            }
+
+            if (WeaponUsed == WEAPONTYPE_EXPLOSION)
+            {
+                DelayedExplosion = (CGeneral::GetRandomNumber() & 2047) + 1000;
+                pDelayedExplosionInflictor = pInflictor;
+                if (pInflictor)
+                    pInflictor->RegisterReference(&pDelayedExplosionInflictor);
+            }
+            else
+            {
+                BlowUpCar(pInflictor, false);
+            }
+        }
+    }
+
+    if (GetIsLawEnforcer() && pInflictor == FindPlayerPed(-1))
+    {
+        FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
     }
 }

@@ -125,6 +125,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d6640,src/Game/Vehicles/Vehicle.cpp,?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,matching,1024,90,848710,32,cc,848710
 6d6a40,src/Game/Vehicles/Vehicle.cpp,?SetModelIndex@CVehicle@@UAEXI@Z,matching,448,90,,,,
 6d7bc0,src/Game/Vehicles/Vehicle.cpp,?FindTyreNearestPoint@CVehicle@@QAEIMM@Z,matching,208,90,,,,
+6d7c90,src/Game/Vehicles/Vehicle.cpp,?InflictDamage@CVehicle@@QAEXPAVCEntity@@W4eWeaponType@@MVCVector@@@Z,matching,1632,90,848730,32,cc,848730
 6d82f0,src/Game/Vehicles/Vehicle.cpp,?KillPedsGettingInVehicle@CVehicle@@QAEXXZ,matching,384,90,848750,32,cc,848750
 6d8470,src/Game/Vehicles/Vehicle.cpp,?UsesSiren@CVehicle@@QBE_NXZ,matching,96,90,,,,
 6d84d0,src/Game/Vehicles/Vehicle.cpp,?IsSphereTouchingVehicle@CVehicle@@QAE_NMMMM@Z,matching,288,90,,,,

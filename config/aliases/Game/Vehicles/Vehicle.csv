@@ -3,7 +3,9 @@ name,label
 ??1CAEVehicleAudioEntity@@QAE@XZ,_ZN21CAEVehicleAudioEntityD2Ev
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
+??9@YA_NABVCVector@@0@Z,sub_509760
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
+??_7CEventVehicleDamageWeapon@@6B@,__vt__CEventVehicleDamageWeapon
 ??_7CVehicle@@6B@,_ZTV8CVehicle
 ??_C@_04DGNCDFJG@afro?$AA@,aAfro
 ??_C@_05GCEENBFD@GA_12?$AA@,aGa_12
@@ -21,6 +23,7 @@ name,label
 ?AddUpgrade@CVehicle@@QAEXHH@Z,_ZN8CVehicle10AddUpgradeEii
 ?AddVehicleUpgrade@CVehicle@@QAEHH@Z,_ZN8CVehicle17AddVehicleUpgradeEi
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
+?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
 ?ApplyTurnForce@CPhysical@@QAEXMMMMMM@Z,sub_65da70
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
@@ -52,6 +55,7 @@ name,label
 ?MI_NITRO_BOTTLE_SMALL@@3GA,MI_NITRO_BOTTLE_SMALL
 ?MI_OFFROAD_WHEEL@@3GA,MI_OFFROAD_WHEEL
 ?MI_STEREO_UPGRADE@@3GA,MI_STEREO_UPGRADE
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?New@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@XZ,_ZN5CPoolI8CVehicle5CHeliE3NewEv
 ?NitrousControl@CAutomobile@@QAEXC@Z,_ZN11CAutomobile14NitrousControlEa
 ?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
