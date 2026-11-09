@@ -33,6 +33,9 @@ _ZN14CTimeModelInfo12GetModelTypeEv,__placed_f4c5660,0
 _ZN14CTimeModelInfoC2Ev,__placed_f4c5640,0
 _ZN14CTimeModelInfoD0Ev,__placed_f4c6270,0
 _ZN14CTimeModelInfoD2Ev,__placed_f4c5680,0
+_ZN16CWeaponModelInfo12GetModelTypeEv,__placed_f4c5780,0
+_ZN16CWeaponModelInfoC2Ev,__placed_f4c5760,0
+_ZN16CWeaponModelInfoD2Ev,__placed_f4c5790,0
 _ZN17CLodTimeModelInfo11GetTimeInfoEv,__placed_f4c56d0,0
 _ZN17CLodTimeModelInfo12GetModelTypeEv,__placed_f4c56c0,0
 _ZN17CLodTimeModelInfoC2Ev,__placed_f4c5690,0
@@ -76,10 +79,10 @@ loc_4c5c8f,__placed_f4c5c80,15
 loc_4c5cab,__placed_f4c5c80,43
 loc_4c6288,__placed_f4c6270,24
 loc_4c62a8,__placed_f4c6290,24
-sub_84bbd0,__placed_f84bbd0,0
 lodAtomicModels_init,__placed_f84bc30,0
 modelinfo_cpp,__placed_f84bc90,0
 pedModels_init,__placed_f84bcf0,0
+sub_84bbd0,__placed_f84bbd0,0
 sub_856280,__placed_f856280,0
 sub_8562a0,__placed_f8562a0,0
 sub_8562b0,__placed_f8562b0,0
