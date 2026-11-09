@@ -15,6 +15,17 @@
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
+#include "../Collision/Collision.h"
+#include "../Core/TimeCycle.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/audiozones.h"
+#include "../Core/Fire.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/mblur.h"
+#include "../Vehicles/WaterLevel.h"
+#include "entryexits.h"
+#include "garages.h"
+#include "shopping.h"
 #include "../FrontEnd/hud.h"
 #include "script.h"
 #include "../Task/TaskTypes.h"
@@ -32,23 +43,10 @@
 
 extern bool gbLARiots;
 
-class CCollision
-{
-public:
-    static bool Test2DLineAgainst2DLine(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2,
-                                        float dy2);
-};
-
 class CRenderer
 {
 public:
     static void RequestObjectsInDirection(const CVector &Pos, float Heading, Int32 Flags);
-};
-
-class CTimeCycle
-{
-public:
-    static float FindFarClipForCoors(CVector Pos);
 };
 
 UInt8 CGameLogic::ActivePlayers;
@@ -468,6 +466,116 @@ Bool8 CGameLogic::IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed)
     }
 
     return false;
+}
+
+void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading)
+{
+    CPlayerInfo *pPlayer;
+
+    ClearSkip(false);
+
+    if (pPlayerPed->m_nHealth <= 0.0f)
+        CStats::UpdateStatsOnRespawn();
+
+    pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
+    pPlayerPed->m_nHealth = pPlayer->MaxHealth;
+    pPlayerPed->m_nArmour = 0.0f;
+    pPlayerPed->m_nFlags.bIsVisible = true;
+    pPlayerPed->m_nTimeOfDeath = 0;
+    pPlayerPed->m_nPedFlags.bDoBloodyFootprints = false;
+    pPlayerPed->m_nPhysicalFlags.bRenderScorched = false;
+
+    pPlayerPed->GetPlayerData()->m_nDrunkenness = 0;
+    pPlayerPed->GetPlayerData()->m_bFadeDrunkenness = false;
+    CMBlur::ClearDrunkBlur();
+    pPlayerPed->GetPlayerData()->m_nDrugLevel = 0;
+
+    pPlayerPed->ClearAdrenaline();
+    pPlayerPed->ResetSprintEnergy();
+
+    if (pPlayerPed->m_pFire)
+    {
+        pPlayerPed->m_pFire->m_bCreatedByScript = false;
+        pPlayerPed->m_pFire->Extinguish();
+        pPlayerPed->m_pFire = NULL;
+    }
+
+    pPlayerPed->m_PedAudioEntity.TurnOffJetPack();
+
+    pPlayerPed->m_nPedFlags.bInVehicle = false;
+    if (pPlayerPed->m_pMyVehicle)  // CLEAR_REFERENCE
+        pPlayerPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPlayerPed->m_pMyVehicle);
+    pPlayerPed->m_pMyVehicle = NULL;
+
+    pPlayerPed->GetPlayerWanted()->Reset();
+
+    pPlayerPed->RestartNonPartialAnims();
+
+    pPlayer->MakePlayerSafe(false, 10000.0f);
+
+    pPlayerPed->m_nFlags.bRemoveFromWorld = false;
+    pPlayerPed->ClearWeaponTarget();
+    pPlayerPed->SetInitialState(false);
+    pPlayerPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPlayerPed->GetPedType());
+
+    CCarCtrl::ClearInterestingVehicleList();
+
+    pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
+    pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+
+    // a local for the two headings and the conversion again for SetHeading, where Android converts NewHeading in
+    // place: the original keeps the value on the x87 stack for both stores and copies it to a local of its own
+    float Heading = NewHeading * (PI / 180.0f);
+    pPlayerPed->m_fCurrentHeading = Heading;
+    pPlayerPed->m_fDesiredHeading = Heading;
+    pPlayerPed->SetHeading(NewHeading * (PI / 180.0f));
+
+    CTheScripts::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
+    CWorld::ClearExcitingStuffFromArea(NewCoors, 4000.0f, true);
+    pPlayerPed->RestoreHeadingRate();
+
+    pPlayerPed->SetAreaCode(0);  // AREA_MAIN_MAP
+    pPlayerPed->m_pLastEntryExit = NULL;
+    CEntryExitManager::ClearEntryExitStack();
+
+    CGame::currArea = 0;
+    CPopulation::bInPoliceStation = false;
+    CStreaming::RemoveBuildingsNotInArea(0);
+
+    TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+    TheCamera.RestoreWithJumpCut();
+
+    CReferences::RemoveReferencesToPlayer();
+    CGarages::PlayerArrestedOrDied();
+    CStats::SetStatValue(176, 0.0f);  // KILLS_SINCE_LAST_CHECKPOINT
+
+    CShopping::RemoveLoadedShop();
+
+    CWorld::Remove(pPlayerPed);
+    CWorld::Add(pPlayerPed);
+
+    CHud::ResetWastedText();
+
+    CStreaming::StreamZoneModels(NewCoors);
+    CPostEffects::m_waterEnable = false;
+
+    CTimeCycle::StopExtraColour(false);
+    CPostEffects::ScriptResetForEffects();  // where Android has EffectsOff
+
+    CPedClothesDesc *pClothes = pPlayerPed->GetPlayerData()->m_pClothes;
+
+    if (pClothes->GetModel(CLOTHES_EXTRA1))
+    {
+        pClothes->SetTextureAndModel((UInt32)0, (UInt32)0, CLOTHES_TEX_EXTRA1);
+        CClothes::RebuildPlayer(pPlayerPed, false);
+    }
+    else
+        CClothes::RebuildPlayerIfNeeded(pPlayerPed);
+
+    CAudioZones::Update(true, NewCoors);
+    AudioEngine.StopPoliceScanner(true);
+    CWaterLevel::FindNearestWaterAndItsFlow();
+    TheCamera.DistanceToWater = 99999.9f;
 }
 
 void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,

@@ -44,6 +44,7 @@ name,label
 ?RemoveUnusedModelsInLoadedList@CStreaming@@SAXXZ,_ZN10CStreaming30RemoveUnusedModelsInLoadedListEv
 ?RequestObjectsInDirection@CRenderer@@SAXABVCVector@@MH@Z,_ZN9CRenderer25RequestObjectsInDirectionERK7CVectorfi
 ?RestorePlayerStuffDuringResurrection@CGameLogic@@SAXPAVCPlayerPed@@VCVector@@M@Z,_ZN10CGameLogic36RestorePlayerStuffDuringResurrectionEP10CPlayerPed7CVectorf
+?RestoreWithJumpCut@CCamera@@QAEXXZ,_ZN7CCamera18RestoreWithJumpCutEv
 ?SavedWeaponSlots@CGameLogic@@2PAVCWeapon@@A,_ZN10CGameLogic16SavedWeaponSlotsE
 ?SetFadeColour@CCamera@@QAEXEEE@Z,_ZN7CCamera13SetFadeColourEhhh
 ?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
@@ -59,6 +60,7 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?TimeOfLastEvent@CGameLogic@@2IA,_ZN10CGameLogic15TimeOfLastEventE
+?bInPoliceStation@CPopulation@@2_NA,_ZN11CPopulation16bInPoliceStationE
 ?bLimitPlayerDistance@CGameLogic@@2_NA,_ZN10CGameLogic20bLimitPlayerDistanceE
 ?bScriptCoopGameGoingOn@CGameLogic@@2_NA,_ZN10CGameLogic22bScriptCoopGameGoingOnE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
@@ -66,12 +68,15 @@ name,label
 ?m_CountDownToPedsAtStart@CPopulation@@2EA,_ZN11CPopulation24m_CountDownToPedsAtStartE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?m_waterEnable@CPostEffects@@2_NA,_ZN12CPostEffects13m_waterEnableE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_entryExitStackPosn@CEntryExitManager@@2HA,_ZN17CEntryExitManager21ms_entryExitStackPosnE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?nPrintFocusHelpCounter@CGameLogic@@2IA,_ZN10CGameLogic22nPrintFocusHelpCounterE
 ?nPrintFocusHelpTimer@CGameLogic@@2IA,_ZN10CGameLogic20nPrintFocusHelpTimerE
+_AudioEngine,AudioEngine
 __local_src_Game_Control_gamelogic__$Ed[?SavedWeaponSlots@CGameLogic@@2PAVCWeapon@@A],sub_856110
 __local_src_Game_Control_gamelogic__GAME_ACCELERATION_CONST,unk_96a8c8
 __local_src_Game_Control_gamelogic__GAME_VELOCITY_CONST,unk_96a8d0

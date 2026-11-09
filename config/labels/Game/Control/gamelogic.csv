@@ -20,6 +20,7 @@ _ZN10CGameLogic30IsSkipWaitingForScriptToFadeInEv,__placed_f4416c0,0
 _ZN10CGameLogic33DoWeaponStuffAtStartOf2PlayerGameEb,__placed_f4428b0,0
 _ZN10CGameLogic34IsPlayerAllowedToGoInThisDirectionEP10CPlayerPed7CVectorf,__placed_f441e10,0
 _ZN10CGameLogic36CalcDistanceToForbiddenTrainCrossingE7CVectorS0_bPS0_,__placed_f4418e0,0
+_ZN10CGameLogic36RestorePlayerStuffDuringResurrectionEP10CPlayerPed7CVectorf,__placed_f442060,0
 _ZN10CGameLogic43SetPlayerWantedLevelForForbiddenTerritoriesEb,__placed_f441770,0
 _ZN10CGameLogic8PassTimeEj,__placed_f4414c0,0
 _ZN10CGameLogic9ClearSkipEb,__placed_f441560,0
@@ -101,6 +102,17 @@ loc_441fff,__placed_f441e10,495
 loc_44200a,__placed_f441e10,506
 loc_44203f,__placed_f442020,31
 loc_442053,__placed_f442020,51
+loc_442091,__placed_f442060,49
+loc_4420c3,__placed_f442060,99
+loc_442162,__placed_f442060,258
+loc_442191,__placed_f442060,305
+loc_4421a1,__placed_f442060,321
+loc_4421a3,__placed_f442060,323
+loc_4421f0,__placed_f442060,400
+loc_442299,__placed_f442060,569
+loc_4422a0,__placed_f442060,576
+loc_44236a,__placed_f442060,778
+loc_442373,__placed_f442060,787
 loc_4423ea,__placed_f4423c0,42
 loc_44246b,__placed_f4423c0,171
 loc_4424d0,__placed_f442480,80
