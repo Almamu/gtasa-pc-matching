@@ -496,24 +496,24 @@ CVector &CFireManager::GetScriptFireCoords(Int16 FireNum)
     return m_Fires[FireNum].m_vLocation;
 }
 
-#ifdef NONMATCHING
-// the original copies each CVector2D's y through the x87 stack, where this copies it through eax
 int32 CFireManager::GetNumFiresInRange(CVector *pos, float range)
 {
-    int32 numFires = 0;
+    // the locals and inlined calls are the arm64 DWARF's (vecNewFire from two ConvertTo2D calls, lines 1539-1540)
+    int numFiresInRange = 0;
 
     for (int32 i = 0; i < 60; i++)
     {
         if (m_Fires[i].m_bActive && !m_Fires[i].m_bCreatedByScript)
         {
-            if ((CVector2D(m_Fires[i].m_vLocation) - CVector2D(*pos)).Magnitude() <= range)
-                numFires++;
+            CVector2D vecNewFire = CVector2D::ConvertTo2D(m_Fires[i].m_vLocation) - CVector2D::ConvertTo2D(*pos);
+
+            if (vecNewFire.Magnitude() <= range)
+                numFiresInRange++;
         }
     }
 
-    return numFires;
+    return numFiresInRange;
 }
-#endif
 
 void CCreepingFire::SetReadyToBurn()
 {
@@ -553,6 +553,16 @@ void CFireManager::DestroyAllFxSystems()
             g_fxMan.DestroyFxSystem(m_Fires[i].m_fxSysPtr);
             m_Fires[i].m_fxSysPtr = NULL;
         }
+    }
+}
+
+// Not in Android's file: gives every burning fire that has lost its effect a new one (CReplay::FinishPlayback calls it)
+void CFireManager::sub_539d50()
+{
+    for (int32 i = 0; i < 60; i++)
+    {
+        if (m_Fires[i].m_bActive && !m_Fires[i].m_fxSysPtr)
+            m_Fires[i].CreateFxSysForStrength(&m_Fires[i].m_vLocation, NULL);
     }
 }
 
