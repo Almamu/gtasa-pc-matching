@@ -5965,6 +5965,176 @@ bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
     return bCollided;
 }
 
+#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
+
+#ifdef NONMATCHING
+// two bytes off: the original adds dst.z + vecTestLosTarget.z, the other way round from x and y, after Normalise, where
+// ours adds all three as vecTestLosTarget + dst. Writing the three adds out (in either order), operator+ with either
+// side first and a separate direction vector all came out further off.
+// After every other function with statics, for its guard ($S). PC tests a height tolerance of its own against a
+// constant 0 (a double, compared as a float), clamps both zoom fractions to 0 and 1 and eases from the near FOV to the
+// far one, sets BestDist after the scan, works t out with an integer divisor, clamps the shake to 0 and 1 and passes a
+// near clip that shrinks with the FOV
+bool CCam::Process_DW_CamManCam(bool bCheckValid)
+{
+    TheCamera.m_bUseNearClipScript = false;
+
+    if (!CamTargetEntity || !CamTargetEntity->GetIsTypeVehicle())
+        return false;
+
+    CEntity *pEntity;
+    CVehicle *pVehicle;
+    CVector dst, src, targetUp, targetRight, targetForward, targetMotion, targetAngMotion;
+    float targetVel, targetAngVel;
+    CColSphere sph;
+    GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
+                                 &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    int32 curTime = CTimer::GetTimeInMilliseconds();
+
+    int32 camId = MODE_DW_CAM_MAN - MODE_DW_HELI_CHASE;
+    static CVector persistantLampPostPos;
+    static int32 gTimeOutDefault = 100;
+    static int32 timeout = gTimeOutDefault;
+
+    if (gDWLastModeForCineyCam != MODE_DW_CAM_MAN || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
+    {
+        gbExitCam[camId] = false;
+        gDWLastModeForCineyCam = MODE_DW_CAM_MAN;
+        gDWCineyCamStartTime = curTime;
+        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+
+        timeout = gTimeOutDefault;
+
+        gHandShaker[0].Reset();
+
+        static float distToScanForLampPosts = 50.0f;
+        static float distToAcceptLampPosts = 5.0f;
+
+        {
+            CEntity *ppResults[16];
+            CEntity *pFoundEntity = NULL;
+            int16 nNum, i;
+            float BestDist, Dist;
+            CVector vecTestLosTarget, vecTestLosStart;
+
+            CVector scanPos = dst + targetForward * distToScanForLampPosts;
+
+            CWorld::FindObjectsInRange(scanPos, distToScanForLampPosts, true, &nNum, 15, ppResults, false, false, false,
+                                       true, true);
+            BestDist = 10000.0f;
+
+            for (i = 0; i < nNum; i++)
+            {
+                if (ppResults[i]->GetIsStatic() && ppResults[i]->GetMatrix().GetUp().z > 0.9f &&
+                    bIsLampPost(ppResults[i]->GetModelIndex()))
+                {
+                    Dist = (ppResults[i]->GetPosition() - dst).Magnitude2D();
+
+                    if (Dist < BestDist && Dist > distToAcceptLampPosts)
+                    {
+                        vecTestLosStart = ppResults[i]->GetColModel().GetBoundBoxMax();
+                        vecTestLosStart = ppResults[i]->GetMatrix() * vecTestLosStart;
+
+                        vecTestLosStart.z -= ppResults[i]->GetColModel().GetBoundBoxMax().z;
+                        vecTestLosStart.z += ppResults[i]->GetColModel().GetBoundBoxMin().z * 0.5f;
+
+                        vecTestLosTarget = vecTestLosStart - dst;
+                        vecTestLosTarget.Normalise();
+                        vecTestLosTarget += dst;
+
+                        static float heightToleranceToAcceptLampPosts = 6.0f;
+
+                        if ((float)fabs(0.0) < heightToleranceToAcceptLampPosts &&
+                            CWorld::GetIsLineOfSightClear(vecTestLosStart, vecTestLosTarget, true, false, false, false,
+                                                          false, true, true))
+                        {
+                            BestDist = Dist;
+                            pFoundEntity = ppResults[i];
+                            src = vecTestLosStart;
+                            persistantLampPostPos = vecTestLosStart;
+                        }
+                    }
+                }
+            }
+
+            if (!pFoundEntity)
+            {
+                gbExitCam[camId] = true;
+                return false;
+            }
+        }
+    }
+
+    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+
+    if (!gbExitCam[camId])
+    {
+        static float gRadiusAroundLampost = 1.0f;
+        src = persistantLampPostPos;
+        CVector toCar = dst - src;
+        toCar.Normalise();
+        src += toCar * gRadiusAroundLampost;
+    }
+
+    CVector distVec = dst - src;
+    float len = distVec.Magnitude();
+    static float lenDiv = 30.0f;
+    static float nearFOV = 70.0f;
+    static float farFOV = 15.0f;
+
+    float nt = len / lenDiv;
+    nt = nt < 0.0f ? 0.0f : (nt > 1.0f ? 1.0f : nt);
+    float newFOV = nearFOV + ((CMaths::Sin((270.0f - nt * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (farFOV - nearFOV);
+
+    static float timeToZoomInAtStart = 0.1f;
+    if (t < timeToZoomInAtStart)
+    {
+        static float startFOV = 70.0f;
+        float tToZoom = t / timeToZoomInAtStart;
+        tToZoom = tToZoom < 0.0f ? 0.0f : (tToZoom > 1.0f ? 1.0f : tToZoom);
+        newFOV = startFOV + ((CMaths::Sin((270.0f - tToZoom * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (newFOV - startFOV);
+    }
+
+    if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
+    {
+        gbExitCam[camId] = true;
+        return false;
+    }
+
+    CColPoint colPoint;
+    CEntity *pHitEntity;
+
+    CWorld::pIgnoreEntity = pEntity;
+    bool bLineOfSightToVehicleIsClear = !CWorld::ProcessLineOfSight(dst, src, colPoint, pHitEntity, true, true, false,
+                                                                    false, false, false, false, false);
+    CWorld::pIgnoreEntity = NULL;
+
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        if (timeout-- == 0)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeout++ > gTimeOutDefault)
+            timeout = gTimeOutDefault;
+    }
+
+    float tmLen = targetMotion.Magnitude();
+    static float tmMul = 8.0f;
+    static float minTmLen = 0.2f;
+    float degree = CLAMP(CMaths::Max(tmLen * tmMul, minTmLen), 0.0f, 1.0f);
+
+    float nearClip = newFOV / 70.0f;
+    Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, degree);
+
+    return true;
+}
+#endif
+
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
 

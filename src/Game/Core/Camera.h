@@ -343,6 +343,7 @@ public:
     bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
     void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+    bool Process_DW_CamManCam(bool bCheckValid);
     bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);
     bool Process_DW_PlaneCam2(bool bCheckValid);
