@@ -972,7 +972,8 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(Int8 Station, int (*DJBa
 
         for (DJBanterOffsetIndex = 0; DJBanterOffsetIndex < NumDJBanterVariations; DJBanterOffsetIndex++)
         {
-            DJBanterIndex = DJBanterList[Station][0] + (DJBanterOffsetIndex + DJBanterStartOffset) % NumDJBanterVariations;
+            DJBanterIndex =
+                DJBanterList[Station][0] + (DJBanterOffsetIndex + DJBanterStartOffset) % NumDJBanterVariations;
             bDuplicateTrack = FALSE;
             // the history check bounds itself by the general banter list's size, whatever list it was given
             for (i = 0; i < MIN(15, gRadioDJBanterGN[Station][1] - gRadioDJBanterGN[Station][0] - 1); i++)
