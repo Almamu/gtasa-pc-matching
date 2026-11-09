@@ -524,6 +524,73 @@ void CPickups::DoCollectableEffects(CEntity *pEntity)
     pEntity->GetMatrix().GetUp().z = 1.0f;
 }
 
+void CPickup::GiveUsAPickUpObject(CObject **ppObject, Int32 ForcedObjectIndex)
+{
+    *ppObject = NULL;
+
+    int16 MI2 = -1;
+
+    if (CCutsceneMgr::IsCutsceneLoaded())
+        return;
+
+    if (CModelInfo::GetModelInfo(MI)->GetModelType() == MI_TYPE_WEAPON)
+    {
+        CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(
+            (eWeaponType)((CWeaponModelInfo *)CModelInfo::GetModelInfo(MI))->GetWeaponInfo(), WEAPONSKILL_STD);
+    }
+
+    if (ForcedObjectIndex >= 0)
+    {
+        CPools::MakeSureSlotInObjectPoolIsEmpty(ForcedObjectIndex);
+        if (*ppObject == NULL)
+            *ppObject = new (ForcedObjectIndex << 8) CObject(MI, false);
+    }
+    else
+    {
+        *ppObject = CObject::Create(MI, false);
+    }
+
+    if (*ppObject)
+    {
+        (*ppObject)->ObjectCreatedBy = GAME_OBJECT;
+        (*ppObject)->SetPosition(GetCoors());
+        if ((*ppObject)->GetModelIndex() == MI_OYSTER)
+            (*ppObject)->m_nFlags.bUnderwater = true;
+        (*ppObject)->SetOrientation(0.0f, 0.0f, -HALFPI);
+        (*ppObject)->UpdateRwMatrix();
+        (*ppObject)->UpdateRwFrame();
+        (*ppObject)->m_nPhysicalFlags.bDoGravity = false;
+        (*ppObject)->SetIgnoresExplosions(true);
+        (*ppObject)->m_nFlags.bUsesCollision = false;
+        (*ppObject)->m_nObjectFlags.bIsPickUp = true;
+        (*ppObject)->m_nObjectFlags.bNoPickUpEffects = bNoAmmo;
+        (*ppObject)->m_nFlags.bHasPreRenderEffects = true;
+        (*ppObject)->m_nObjectFlags.bDoPreRenderButDontRender = PickUpShouldBeInvisible();
+        (*ppObject)->m_nFlags.bTunnelTransition = true;
+
+        (*ppObject)->RegisterReference((CEntity **)ppObject);
+
+        if (MI == MI_PICKUP_BONUS)
+            (*ppObject)->ObjectMessage = MonetaryValue;
+        else if (MI == MI_PICKUP_CLOTHES)
+            (*ppObject)->ObjectMessage = MonetaryValue;
+        else
+            (*ppObject)->ObjectMessage = 0;
+
+        switch (Type)
+        {
+        case PICKUP_IN_SHOP_OUT_OF_STOCK:
+            (*ppObject)->m_nObjectFlags.bPickUpOutOfStock = true;
+            (*ppObject)->m_nPhysicalFlags.bRenderScorched = true;
+            break;
+        case PICKUP_PROPERTY_FORSALE:
+            (*ppObject)->m_nObjectFlags.bPickUpCostsMoney = true;
+            (*ppObject)->ObjectMessageAmount = MonetaryValue / 5;
+            break;
+        }
+    }
+}
+
 void CPickups::DoMineEffects(CEntity *pEntity)
 {
     CVector Coors;
