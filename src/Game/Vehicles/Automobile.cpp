@@ -6185,11 +6185,14 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
-/* 0xab8 bytes against the original's 0xa80. PC computes the splash colour and throws it away, so only the three
-   CTimeCycle calls and the rand are left: no conversion of the colours to bytes, and no dummyColor (done). Still
-   different: the original keeps m_fMass * 0.008f on the FPU from the test of m_fBuoyancyConstant (fcom) into the
-   multiply, where cl loads m_fMass again, and its test of model 447 comes before 417 in another place in the chain;
-   from there the stack slots of two locals are the other way round */
+/* 75 bytes off, the same size as the original. PC computes the splash colour and throws it away, so only the three
+   CTimeCycle calls and the rand are left: no conversion of the colours to bytes, and no dummyColor; nor do Android's two
+   splash colours in the dry branch leave any code (done). Bike.cpp's forms (MAX(0.01f, time step), the mass ratio
+   divided before the 1.05f, IsPlayer() and AffectsPed() with no == true), MAX(1.0f, ...) for the heli's suck-down and
+   447 tested before 417 (done). Still different: stack slots only. The original puts the dry branch's GetSpeed result
+   at [esp+0x40] and the heli's -2.0f * BuoyancyForce / fSuckDownMult at [esp+0x5c]; cl puts the first just under the EH
+   record and the second at [esp+0x3c], with the event objects 12 bytes lower. Where vecWheelSpeed and vecWheelPos are
+   declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them */
 void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -6215,11 +6218,11 @@ void CAutomobile::ProcessBuoyancy()
         m_nPhysicalFlags.bForceFullWaterCheck = true;
 
         float fBuoyancyFraction =
-            BuoyancyForce.z / (m_fMass * 0.008f * (CTimer::GetTimeStep() > 0.01f ? CTimer::GetTimeStep() : 0.01f));
+            BuoyancyForce.z / (m_fMass * 0.008f * MAX(0.01f, CTimer::GetTimeStep()));
 
         if (m_fBuoyancyConstant < m_fMass * 0.008f)
         {
-            fBuoyancyFraction *= m_fMass * 0.008f * 1.05f / m_fBuoyancyConstant;
+            fBuoyancyFraction *= m_fMass * 0.008f / m_fBuoyancyConstant * 1.05f;
         }
 
         if (m_nPhysicalFlags.bExtraHeavy)
@@ -6241,9 +6244,9 @@ void CAutomobile::ProcessBuoyancy()
         // a heli's m_aWheelAngularVelocity[1] is its rotor speed (it flies above 0.15f, Heli.cpp)
         if ((pHandling->mFlags & MF_IS_HELI) && m_aWheelAngularVelocity[1] > 0.15f)
         {
-            if (GetModelIndex() != 417 && GetModelIndex() != 447)
+            if (GetModelIndex() != 447 && GetModelIndex() != 417)
             {
-                float fSuckDownMult = MAX(8.0f * fBuoyancyFraction, 1.0f);
+                float fSuckDownMult = MAX(1.0f, 8.0f * fBuoyancyFraction);
                 ApplyMoveForce(-2.0f * BuoyancyForce / fSuckDownMult);
                 m_vecTurnSpeed *= fPow;
 
@@ -6310,11 +6313,11 @@ void CAutomobile::ProcessBuoyancy()
                         CEventKnockOffBike event(this, m_vecMoveSpeed, vecNorm, m_fMass * m_vecMoveSpeed.Magnitude(),
                                                  0.0f, WEAPONTYPE_DROWNING, 0, 0, NULL, false, false);
                         pDriver->GetPedIntelligence()->AddEvent(event, false);
-                        if (pDriver->IsPlayer() == true)
+                        if (pDriver->IsPlayer())
                             ((CPlayerPed *)pDriver)->HandlePlayerBreath(true, 1.0f);
                         m_nVehicleFlags.bEngineOn = false;
                     }
-                    else if (pDriver->IsPlayer() == true)
+                    else if (pDriver->IsPlayer())
                     {
                         ((CPlayerPed *)pDriver)->HandlePlayerBreath(true, 1.0f);
                     }
@@ -6324,7 +6327,7 @@ void CAutomobile::ProcessBuoyancy()
                             this, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, false);
                         CEventDamage event(this, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST,
                                            0, false, true);
-                        if (event.AffectsPed(pDriver) == true)
+                        if (event.AffectsPed(pDriver))
                             damageResponseCalculator.ComputeDamageResponse(pDriver, event.GetDamageResponseData(),
                                                                            true);
                         else
@@ -6351,10 +6354,10 @@ void CAutomobile::ProcessBuoyancy()
                                                      m_fMass * m_vecMoveSpeed.Magnitude(), 0.0f, WEAPONTYPE_DROWNING, 0,
                                                      0, NULL, false, false);
                             pPassengers[i]->GetPedIntelligence()->AddEvent(event, false);
-                            if (pPassengers[i]->IsPlayer() == true)
+                            if (pPassengers[i]->IsPlayer())
                                 ((CPlayerPed *)pPassengers[i])->HandlePlayerBreath(true, 1.0f);
                         }
-                        else if (pPassengers[i]->IsPlayer() == true)
+                        else if (pPassengers[i]->IsPlayer())
                         {
                             ((CPlayerPed *)pPassengers[i])->HandlePlayerBreath(true, 1.0f);
                         }
@@ -6364,7 +6367,7 @@ void CAutomobile::ProcessBuoyancy()
                                 this, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, false);
                             CEventDamage event(this, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING,
                                                PED_SPHERE_CHEST, 0, false, true);
-                            if (event.AffectsPed(pPassengers[i]) == true)
+                            if (event.AffectsPed(pPassengers[i]))
                                 damageResponseCalculator.ComputeDamageResponse(pPassengers[i],
                                                                                event.GetDamageResponseData(), true);
                             else
@@ -6389,8 +6392,7 @@ void CAutomobile::ProcessBuoyancy()
 
         m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
 
-        const CRGBA rgbaSplashWaterColor(155, 155, 185, 196);
-        const CRGBA rgbaSplashWaterColor2(255, 255, 255, 255);
+        // Android's rgbaSplashWaterColor (155, 155, 185, 196) and rgbaSplashWaterColor2 (white) left no code
         CVector vecWheelSpeed;
         CVector vecWheelPos;
         float fTemp;
