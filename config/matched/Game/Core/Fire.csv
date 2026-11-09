@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 539360,src/Game/Core/Fire.cpp,?CreateFxSysForStrength@CFire@@QAEXPAURwV3d@@PAURwMatrixTag@@@Z,matching,144,90,,,,
 5393f0,src/Game/Core/Fire.cpp,?Extinguish@CFire@@QAEXXZ,matching,96,90,,,,
 539450,src/Game/Core/Fire.cpp,?ExtinguishPoint@CFireManager@@QAEXVCVector@@M@Z,matching,112,90,,,,
-5394c0,src/Game/Core/Fire.cpp,?ExtinguishPointWithWater@CFireManager@@QAE_NVCVector@@MM@Z,nonmatching,544,90,,,,
+5394c0,src/Game/Core/Fire.cpp,?ExtinguishPointWithWater@CFireManager@@QAE_NVCVector@@MM@Z,matching,544,90,,,,
 5396e0,src/Game/Core/Fire.cpp,?IsScriptFireExtinguished@CFireManager@@QAEEF@Z,matching,32,90,,,,
 539700,src/Game/Core/Fire.cpp,?RemoveScriptFire@CFireManager@@QAEXF@Z,matching,32,90,,,,
 539720,src/Game/Core/Fire.cpp,?RemoveAllScriptFires@CFireManager@@QAEXXZ,matching,128,90,,,,

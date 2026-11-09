@@ -394,11 +394,9 @@ void CFireManager::ExtinguishPoint(CVector Coors, float Radius)
     }
 }
 
-#ifdef NONMATCHING
-// 97 bytes differ, 0x11 short. PC has no firetru boost and no frame counter test, subtracts from m_Strength itself and
-// compares (Int32)m_Strength first. What's left: the original loads fStrength before the 0.02 it scales by, sets
-// m_bBeingExtinguished with a load, or and store split around the next test, and converts m_Strength before
-// OldStrength. fStrength * 0.02f and swapping the comparison back didn't change it
+// PC has no firetru boost and no frame counter test, and subtracts from m_Strength itself. The parentheses around the
+// division keep fStrength first (`fld fStrength; fmul 0.02`): without them cl loads the 0.02 first, and the bitfield
+// store and the two conversions come out in another order too
 bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength)
 {
     bool8 foundFireToExtinguish = false;
@@ -417,7 +415,7 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
                 float OldStrength = m_Fires[FireIndex].m_Strength;
 
                 // no firetru boost and no frame counter test here, where Android has both
-                m_Fires[FireIndex].m_Strength -= fStrength / 50.0f * CTimer::GetTimeStep();
+                m_Fires[FireIndex].m_Strength -= (fStrength / 50.0f) * CTimer::GetTimeStep();
 
                 {
                     RwV3d pos = m_Fires[FireIndex].m_vLocation;
@@ -438,7 +436,7 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
 
                 if (m_Fires[FireIndex].m_Strength < 0.0f)
                     m_Fires[FireIndex].Extinguish();
-                else if ((Int32)m_Fires[FireIndex].m_Strength != (Int32)OldStrength)
+                else if ((Int32)OldStrength != (Int32)m_Fires[FireIndex].m_Strength)
                     m_Fires[FireIndex].CreateFxSysForStrength(&m_Fires[FireIndex].m_vLocation, NULL);
 
                 foundFireToExtinguish = true;
@@ -448,7 +446,6 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
 
     return foundFireToExtinguish;
 }
-#endif
 
 bool8 CFireManager::IsScriptFireExtinguished(Int16 FireNum)
 {

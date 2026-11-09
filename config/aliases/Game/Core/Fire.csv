@@ -17,6 +17,7 @@ name,label
 ?StartFire@CFireManager@@QAEPAVCFire@@PAVCEntity@@0MEIC@Z,_ZN12CFireManager9StartFireEP7CEntityS1_fhja
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?gFireManager@@3VCFireManager@@A,gFireManager
+?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aFireStatus@CCreepingFire@@2PAY0CA@EA,unk_b71b68
@@ -35,11 +36,15 @@ __local_src_Game_Core_Fire__HEADER_CONST_3_6,unk_863a34
 __local_src_Game_Core_Fire__HEADER_CONST_50,unk_863a38
 __local_src_Game_Core_Fire__MAX_HORIZ_MOUSE_ACCEL,unk_863a30
 __local_src_Game_Core_Fire__MIN_HORIZONTAL_ACCEL,unk_b71f68
+__real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3995cbec,unk_863a48
 __real@3b000000,unk_863a44
 __real@3b03126f,unk_858f44
+__real@3ba3d70a,unk_858b4c
+__real@3c23d70a,unk_858c58
+__real@3ca3d70a,unk_858b38
 __real@3d800000,unk_858620
 __real@3e19999a,unk_858fcc
 __real@3e8e38eb,unk_858630
