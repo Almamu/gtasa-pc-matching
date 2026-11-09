@@ -14,6 +14,7 @@ name,label
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
 ??_7CAECollisionAudioEntity@@6B@,_ZTV23CAECollisionAudioEntity
 ??_7CAEDoorAudioEntity@@6B@,_ZTV18CAEDoorAudioEntity
+??_7CAEExplosionAudioEntity@@6B@,_ZTV23CAEExplosionAudioEntity
 ??_7CAEFrontendAudioEntity@@6B@,_ZTV22CAEFrontendAudioEntity
 ??_7CAETwinLoopSoundEntity@@6B@,_ZTV22CAETwinLoopSoundEntity
 ??_V@YAXPAX@Z,_ZdaPv
