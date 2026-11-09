@@ -76,6 +76,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "VehicleAnimGroupData.h"
 #include "../Core/Crime.h"
+#include "../Renderer/Sprite.h"
 
 CColModel CVehicle::m_aSpecialColModel[4];
 
@@ -3516,9 +3517,83 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return !forcedOff;
 }
 
-// DoBladeCollision's (6e2e50, not here yet) test model; only their static initialisers are matched so far
 static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
+static CColSphere TestBladeColSphere;
+float ROTOR_SEMI_THICKNESS = 0.05f;
+
+bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult)
+{
+    CVector vecMin(-fRadius, -fRadius, -fRadius);
+    CVector vecMax(fRadius, fRadius, fRadius);
+
+    switch (nAxisDirn)
+    {
+    case 1:
+    case -1:
+        vecMin.x = -ROTOR_SEMI_THICKNESS;
+        vecMax.x = ROTOR_SEMI_THICKNESS;
+        break;
+    case 2:
+    case -2:
+        vecMin.y = -ROTOR_SEMI_THICKNESS;
+        vecMax.y = ROTOR_SEMI_THICKNESS;
+        break;
+    case 3:
+    case -3:
+        vecMin.z = -ROTOR_SEMI_THICKNESS;
+        vecMax.z = ROTOR_SEMI_THICKNESS;
+        break;
+    }
+
+    vecMin += vecPos;
+    vecMax += vecPos;
+
+    TestBladeCol.GetBoundBox().Set(vecMin, vecMax);
+    TestBladeCol.GetBoundSphere().Set(fRadius, vecPos);
+    TestBladeCol.m_pColData = &TestBladeColData;
+
+    TestBladeColSphere.Set(fRadius, vecPos, 0, 0, 255);
+    TestBladeColData.m_pSphereArray = &TestBladeColSphere;
+    TestBladeColData.m_nNoOfSpheres = 1;
+
+    CVector vecCenterPos = mat * vecPos;
+
+    bool bHitSomething = false;
+    int32 nLeft = MAX((Int32)CMaths::Floor((vecCenterPos.x - fRadius) / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((Int32)CMaths::Floor((vecCenterPos.y - fRadius) / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((Int32)CMaths::Floor((vecCenterPos.x + fRadius) / 50.0f + 60.0f), 120);
+    int32 nTop = MIN((Int32)CMaths::Floor((vecCenterPos.y + fRadius) / 50.0f + 60.0f), 120);
+
+    CWorld::AdvanceCurrentScanCode();
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CSector &sector = CWorld::GetSector(x, y);
+            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+
+            if (BladeColSectorList(sector.GetOverlapBuildingPtrList(), TestBladeCol, mat, nAxisDirn, fImpactMult))
+                bHitSomething = true;
+
+            if (BladeColSectorList(rsector.GetOverlapVehiclePtrList(), TestBladeCol, mat, nAxisDirn, fImpactMult))
+                bHitSomething = true;
+
+            if (BladeColSectorList(rsector.GetOverlapPedPtrList(), TestBladeCol, mat, nAxisDirn, 0.0f))
+                bHitSomething = true;
+
+            if (BladeColSectorList(rsector.GetOverlapObjectPtrList(), TestBladeCol, mat, nAxisDirn, fImpactMult))
+                bHitSomething = true;
+        }
+    }
+
+    TestBladeColData.m_pSphereArray = NULL;
+    TestBladeColData.m_nNoOfSpheres = 0;
+    TestBladeCol.m_pColData = NULL;
+
+    return bHitSomething;
+}
 
 float AUTOGYRO_ROTORSPIN_MULT = 0.006f;
 float AUTOGYRO_ROTORSPIN_MULTLIMIT = 0.25f;
@@ -4851,3 +4926,98 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
     }
 }
+
+#ifdef NONMATCHING
+// Right up to the five vertices: the original interleaves verts[4]'s sum, the index list and the vertex stores of the
+// unrolled loop in another order (same instructions, scheduled differently)
+void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight)
+{
+    CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))
+                              ->GetPosnOnVehicle((VehiclePartPosn)(VEHICLE_HEADLIGHTS_POSN + lightId * 2));
+    if (lightId == 1 && lightPosLcl.x == 0.0f && lightPosLcl.y == 0.0f && lightPosLcl.z == 0.0f)
+        return;
+
+    CVector lightPos = matVehicle * lightPosLcl;
+    if (!isRight)
+        lightPos -= 2.0f * lightPosLcl.x * matVehicle.GetRight();
+
+    CVector lightToCam = TheCamera.GetPosition() - lightPos;
+    float lightToCamDist = lightToCam.NormaliseAndMag();
+
+    float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
+
+    uint8 col = (1.0f - CMaths::Abs(dotProd)) * 32.0f;
+
+    float tilt = 0.15f;
+    if (GetModelIndex() == 530)
+        tilt = 0.5f;
+
+    CVector lightForward = matVehicle.GetForward() - tilt * matVehicle.GetUp();
+    lightForward.Normalise();
+    CVector lightUpVec = CrossProduct(lightForward, lightToCam);
+    lightUpVec.Normalise();
+
+    lightPos -= matVehicle.GetForward() * 0.1f;
+
+    CVector verts[5];
+    verts[0] = lightPos - lightUpVec * 0.05f;
+    verts[1] = lightPos + lightUpVec * 0.05f;
+    verts[2] = lightPos + lightForward * 3.0f - lightUpVec * 0.5f;
+    verts[3] = lightPos + lightForward * 3.0f + lightUpVec * 0.5f;
+    verts[4] = lightPos + lightForward * 0.2f;
+
+    TempBufferRenderIndexList[0] = 0;
+    TempBufferRenderIndexList[1] = 1;
+    TempBufferRenderIndexList[2] = 4;
+
+    TempBufferRenderIndexList[3] = 1;
+    TempBufferRenderIndexList[4] = 3;
+    TempBufferRenderIndexList[5] = 4;
+
+    TempBufferRenderIndexList[6] = 2;
+    TempBufferRenderIndexList[7] = 3;
+    TempBufferRenderIndexList[8] = 4;
+
+    TempBufferRenderIndexList[9] = 0;
+    TempBufferRenderIndexList[10] = 2;
+    TempBufferRenderIndexList[11] = 4;
+
+    TempBufferIndicesStored = 12;
+
+    for (int32 i = 0; i < 5; i++)
+    {
+        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[i], verts[i].x, verts[i].y, verts[i].z);
+        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], 255, 255, 255, (i == 2 || i == 3) ? 0 : col);
+    }
+
+    TempBufferVerticesStored = 5;
+
+    if (RwIm3DTransform(TempVertexBuffer.m_3d, 5, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    {
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+        RwIm3DEnd();
+    }
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+}
+#endif

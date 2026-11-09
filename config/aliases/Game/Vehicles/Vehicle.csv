@@ -25,6 +25,7 @@ name,label
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
 ?ApplyTurnForce@CPhysical@@QAEXMMMMMM@Z,sub_65da70
+?BladeColSectorList@CVehicle@@QAE_NAAVCPtrList@@AAVCColModel@@AAVCMatrix@@FM@Z,_ZN8CVehicle18BladeColSectorListER8CPtrListR9CColModelR7CMatrixsf
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
 ?ClearAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo17ClearAtomicFlagCBEP8RwObjectPv
@@ -70,6 +71,7 @@ name,label
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
 ?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,_ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
 ?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,_ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+?ROTOR_SEMI_THICKNESS@@3MA,unk_8d34ec
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RecordVehicleDeleted@CReplay@@SAXPAVCVehicle@@@Z,_ZN7CReplay20RecordVehicleDeletedEP8CVehicle
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
@@ -118,10 +120,13 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A,_ZN21CVehicleAnimGroupData19m_vehicleAnimGroupsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
+?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_compsUsed@CVehicleModelInfo@@2PACA,_ZN17CVehicleModelInfo12ms_compsUsedE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_linkedUpgrades@CVehicleModelInfo@@2VCLinkedUpgradeList@1@A,_ZN17CVehicleModelInfo17ms_linkedUpgradesE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
@@ -151,6 +156,7 @@ __local_src_Game_Vehicles_Vehicle__MAX_HORIZ_MOUSE_ACCEL,unk_871d88
 __local_src_Game_Vehicles_Vehicle__MIN_HORIZONTAL_ACCEL,unk_c1cc5c
 __local_src_Game_Vehicles_Vehicle__TestBladeCol,unk_c1cd38
 __local_src_Game_Vehicles_Vehicle__TestBladeColData,unk_c1cd68
+__local_src_Game_Vehicles_Vehicle__TestBladeColSphere,unk_c1cd98
 __local_src_Game_Vehicles_Vehicle__fSeaPlaneWaterResistance,unk_871ddc
 __local_src_Game_Vehicles_Vehicle__gpClumpToAddTo,unk_c1cb58
 __local_src_Game_Vehicles_Vehicle__s_CargoBobAutoAimAngle,unk_871e1c
@@ -235,6 +241,7 @@ __real@41855555,unk_858cf0
 __real@42000000,unk_85950c
 __real@42200000,unk_858a10
 __real@42480000,unk_858b40
+__real@42700000,unk_858b34
 __real@42c00000,unk_863218
 __real@42c80000,unk_858628
 __real@43000000,unk_858bf4

@@ -608,4 +608,5 @@ public:
     bool32 AddWheelDirtAndWater(CColPoint &WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning,
                                 bool8 bWheelInWater);
     void PickUpEntityWithWinch(CEntity *pToBePickedUp);
+    bool BladeColSectorList(class CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult);
 };
