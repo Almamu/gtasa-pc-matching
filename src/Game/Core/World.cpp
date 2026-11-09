@@ -57,6 +57,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 
+CPlayerInfo CWorld::Players[2];
 bool8 CWorld::bDoingCarCollisions;
 bool8 CWorld::bNoMoreCollisionTorque;
 bool8 CWorld::bIncludeDeadPeds;
@@ -70,6 +71,10 @@ float CWorld::fWeaponSpreadRate;
 uint32 CWorld::ms_iProcessLineNumCrossings;
 uint16 CWorld::ms_nCurrentScanCode;
 CSector CWorld::ms_aSectors[14400];
+CRepeatSector CWorld::ms_aRepeatSectors[256];
+CPtrListSingleLink CWorld::ms_aLodPtrLists[900];
+CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
+CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
 
 int FilledColPointIndex;
 

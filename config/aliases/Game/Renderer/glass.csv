@@ -2,6 +2,8 @@ name,label
 ??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
 ??D@YA?AVCVector@@ABVCMatrix@@ABV0@@Z,_ZmlRK7CMatrixRK7CVector
 ??_H@YGXPAXIHP6EPAX0@Z@Z,vector_constructor_403D60
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddGlass@Fx_c@@QAEXAAVCVector@@AAURwRGBA@@MH@Z,_ZN4Fx_c8AddGlassER7CVectorR6RwRGBAfi
 ?AllocateMatrix@CPlaceable@@QAEXXZ,_ZN10CPlaceable14AllocateMatrixEv
 ?CalcAlphaWithNormal@CGlass@@SAEPAVCVector@@@Z,_ZN6CGlass19CalcAlphaWithNormalEP7CVector
@@ -42,6 +44,7 @@ name,label
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _AudioEngine,AudioEngine
 __local_src_Game_Renderer_glass_?LastTimeGlassBroken@?1??BreakGlassPhysically@CGlass@@SAXVCVector@@M@Z@4IA,unk_c72fa8
+__local_src_Game_Renderer_glass__$Ed[?aGlassPanes@CGlass@@2PAVCFallingGlassPane@@A],sub_856ba0
 __local_src_Game_Renderer_glass__CoorsWithTriangle,unk_8d5cd8
 __local_src_Game_Renderer_glass__GAME_ACCELERATION_CONST,unk_c71be8
 __local_src_Game_Renderer_glass__GAME_VELOCITY_CONST,unk_c71bf0

@@ -22,3 +22,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84fd60,src/Game/Objects/ProcObjects.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84fd80,src/Game/Objects/ProcObjects.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84fda0,src/Game/Objects/ProcObjects.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84fdc0,src/Game/Objects/ProcObjects.cpp,_$E[?g_procObjMan@@3VProcObjectMan_c@@A],matching,32,90,,,,
+856670,src/Game/Objects/ProcObjects.cpp,_$Ed[?g_procObjMan@@3VProcObjectMan_c@@A],matching,16,90,,,,

@@ -33,6 +33,7 @@ CGarages__IsGarageOpen,__placed_f447d00,0
 CGarages__IsThisCarWithinGarageArea,__placed_f449740,0
 CGarages__SetTargetCarForMissionGarage,__placed_f447c40,0
 CGarages__StoreCarAtImpoundLot,__placed_f44a3c0,0
+Garages_Init,__placed_f849e90,0
 _ZN10CStoredCar10RestoreCarEv,__placed_f447e40,0
 _ZN10CStoredCar8StoreCarEP8CVehicle,__placed_f449760,0
 _ZN7CGarage13SlideDoorOpenEv,__placed_f44a660,0
@@ -713,3 +714,4 @@ sub_849e10,__placed_f849e10,0
 sub_849e30,__placed_f849e30,0
 sub_849e50,__placed_f849e50,0
 sub_849e70,__placed_f849e70,0
+sub_856130,__placed_f856130,0

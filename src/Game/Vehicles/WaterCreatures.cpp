@@ -6,6 +6,8 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853e50-853ef0, #383)
 #include "handlingMgr.h"
 
+WaterCreatureManager_c g_waterCreatureMan;
+
 WaterCreature_c::WaterCreature_c()
 {
     m_pObject = NULL;

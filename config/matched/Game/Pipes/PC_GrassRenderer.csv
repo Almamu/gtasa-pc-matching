@@ -21,3 +21,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 850860,src/Game/Pipes/PC_GrassRenderer.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 850880,src/Game/Pipes/PC_GrassRenderer.cpp,_$E[_G_fGravity],matching,32,90,,,,
 8508a0,src/Game/Pipes/PC_GrassRenderer.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+8508c0,src/Game/Pipes/PC_GrassRenderer.cpp,_$E[_PPTriPlantBuffer],matching,48,90,,,,
+856700,src/Game/Pipes/PC_GrassRenderer.cpp,_$Ed[_PPTriPlantBuffer],matching,16,90,,,,

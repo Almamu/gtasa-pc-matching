@@ -500,3 +500,4 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     return false;
 }
 
+cBuoyancy mod_Buoyancy;

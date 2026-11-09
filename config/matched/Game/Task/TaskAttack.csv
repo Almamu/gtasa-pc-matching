@@ -283,3 +283,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 851f90,src/Game/Task/TaskAttack.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 851fb0,src/Game/Task/TaskAttack.cpp,_$E[_G_fGravity],matching,32,90,,,,
 851fd0,src/Game/Task/TaskAttack.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+851ff0,src/Game/Task/TaskAttack.cpp,_$E[?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A],matching,32,90,,,,
+852010,src/Game/Task/TaskAttack.cpp,_$E[?m_sStrikeColData@CTaskSimpleFight@@2VCCollisionData@@A],matching,16,90,,,,
+8568f0,src/Game/Task/TaskAttack.cpp,_$Ed[?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A],matching,16,90,,,,

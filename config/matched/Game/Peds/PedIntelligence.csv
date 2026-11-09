@@ -157,3 +157,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 851480,src/Game/Peds/PedIntelligence.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 8514a0,src/Game/Peds/PedIntelligence.cpp,_$E[_G_fGravity],matching,32,90,,,,
 8514c0,src/Game/Peds/PedIntelligence.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+8514e0,src/Game/Peds/PedIntelligence.cpp,_$E[?g_InterestingEvents@@3VCInterestingEvents@@A],matching,32,90,,,,
+856880,src/Game/Peds/PedIntelligence.cpp,_$Ed[?g_InterestingEvents@@3VCInterestingEvents@@A],matching,48,90,,,,

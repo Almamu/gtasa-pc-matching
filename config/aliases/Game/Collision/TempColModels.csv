@@ -1,4 +1,6 @@
 name,label
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?RemoveCollisionVolumes@CColModel@@QAEXXZ,_ZN9CColModel22RemoveCollisionVolumesEv
 ?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
 ?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A,unk_968f70
@@ -16,3 +18,16 @@ name,label
 __local_src_Game_Collision_TempColModels__MAX_HORIZ_MOUSE_ACCEL,unk_858c38
 __local_src_Game_Collision_TempColModels__MIN_HORIZONTAL_ACCEL,unk_9689fc
 __real@3d800000,unk_858620
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelBBox@CTempColModels@@2VCColModel@@A],unknown_libname_140
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A],unknown_libname_149
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelBodyPart2@CTempColModels@@2VCColModel@@A],unknown_libname_150
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelBonnet1@CTempColModels@@2VCColModel@@A],unknown_libname_146
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelBoot1@CTempColModels@@2VCColModel@@A],unknown_libname_147
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelBumper1@CTempColModels@@2VCColModel@@A],unknown_libname_144
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelCutObj@CTempColModels@@2PAVCColModel@@A],sub_856040
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelDoor1@CTempColModels@@2VCColModel@@A],unknown_libname_143
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelPanel1@CTempColModels@@2VCColModel@@A],unknown_libname_145
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelPed1@CTempColModels@@2VCColModel@@A],unknown_libname_141
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelPed2@CTempColModels@@2VCColModel@@A],unknown_libname_142
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelWeapon@CTempColModels@@2VCColModel@@A],sub_856100
+__local_src_Game_Collision_TempColModels__$Ed[?ms_colModelWheel1@CTempColModels@@2VCColModel@@A],unknown_libname_148

@@ -57,3 +57,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 852eb0,src/Game/Task/TaskSeekEntity.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 852ed0,src/Game/Task/TaskSeekEntity.cpp,_$E[_G_fGravity],matching,32,90,,,,
 852ef0,src/Game/Task/TaskSeekEntity.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+852f10,src/Game/Task/TaskSeekEntity.cpp,_$E[?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B],matching,32,90,,,,
+8569b0,src/Game/Task/TaskSeekEntity.cpp,_$Ed[?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B],matching,16,90,,,,

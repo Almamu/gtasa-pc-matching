@@ -25,6 +25,7 @@ __local_src_Game_Core_Fire__HEADER_CONST_3_6,unk_863a34
 __local_src_Game_Core_Fire__HEADER_CONST_50,unk_863a38
 __local_src_Game_Core_Fire__MAX_HORIZ_MOUSE_ACCEL,unk_863a30
 __local_src_Game_Core_Fire__MIN_HORIZONTAL_ACCEL,unk_b71f68
+__local_src_Game_Core_Fire__$Ed[?gFireManager@@3VCFireManager@@A],unknown_libname_173
 __real@38000100,unk_858c7c
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630

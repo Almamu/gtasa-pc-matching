@@ -16,3 +16,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 855cc0,src/Game/Weapons/WeaponEffects.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 855ce0,src/Game/Weapons/WeaponEffects.cpp,_$E[_G_fGravity],matching,32,90,,,,
 855d00,src/Game/Weapons/WeaponEffects.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+855d20,src/Game/Weapons/WeaponEffects.cpp,_$E[?gCrossHair@@3PAVCWeaponEffects@@A],matching,48,90,,,,
+856c40,src/Game/Weapons/WeaponEffects.cpp,_$Ed[?gCrossHair@@3PAVCWeaponEffects@@A],matching,32,90,,,,

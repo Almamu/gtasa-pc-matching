@@ -1,4 +1,7 @@
 name,label
+??1CPedScriptedTaskRecordData@@QAE@XZ,CPedTaskAssignment__dtor
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
 ?GetActiveTask@CTaskManager@@QBEPAVCTask@@XZ,_ZNK12CTaskManager13GetActiveTaskEv
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
@@ -8,6 +11,7 @@ name,label
 ?HasTaskSecondary@CTaskManager@@QBE_NPBVCTask@@@Z,sub_681820
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ms_scriptedTasks@CPedScriptedTaskRecord@@2PAVCPedScriptedTaskRecordData@@A,_ZN22CPedScriptedTaskRecord16ms_scriptedTasksE
+__local_src_Game_Peds_PedTaskRecord__$Ed[?ms_scriptedTasks@CPedScriptedTaskRecord@@2PAVCPedScriptedTaskRecordData@@A],sub_8568b0
 __local_src_Game_Peds_PedTaskRecord__GAME_ACCELERATION_CONST,unk_c0b1dc
 __local_src_Game_Peds_PedTaskRecord__GAME_VELOCITY_CONST,unk_c0b1e4
 __local_src_Game_Peds_PedTaskRecord__G_fGravity,unk_c0b1e0

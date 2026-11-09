@@ -26,6 +26,8 @@ public:
 
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
+CSprite2d CFont::Sprite[2];
+CSprite2d CFont::PS2Sprite[15];
 
 extern "C" UInt16 foreign_table[128];
 

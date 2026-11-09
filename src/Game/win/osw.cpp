@@ -1908,6 +1908,9 @@ CJoySticks::CJoySticks()
     }
 }
 
+// after the constructor, which its static initialiser (855fd0) inlines
+CJoySticks AllValidWinJoys;
+
 extern psGlobalType PsGlobal;
 extern "C" DWORD DXVersion;
 extern DWORD dwTotalPhysMemory;
