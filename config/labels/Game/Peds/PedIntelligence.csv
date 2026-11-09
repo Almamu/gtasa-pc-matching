@@ -14,6 +14,8 @@ _PedIntelligencePool__release_0,__placed_f607520,0
 _ZN13CEventScanner13ScanForEventsER4CPed,__placed_f607e30,0
 _ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed,__placed_f5ffa20,0
 _ZN14CEntityScanner5ClearEv,__placed_f5ff9d0,0
+_ZN15CEventEscalatorC2Ev,__placed_f5ff820,0
+_ZN15CEventEscalatorD2Ev,__placed_f5ff860,0
 _ZN16CPedIntelligence10ClearTasksEbb,__placed_f601420,0
 _ZN16CPedIntelligence12ProcessFirstEv,__placed_f6073a0,0
 _ZN16CPedIntelligence14SetEffectInUseEP9C2dEffect,__placed_f6018e0,0
@@ -46,6 +48,10 @@ _ZN9CDecision10SetDefaultEv,__placed_f600530,0
 _ZN9CDecision4FromERKS_,__placed_f6006b0,0
 _ZN9CDecisionC2Ev,__placed_f6040c0,0
 _ZNK11CPedScanner20GetClosestPedInRangeEv,__placed_f5fff20,0
+_ZNK15CEventEscalator11GetLifeTimeEv,__placed_f5ff850,0
+_ZNK15CEventEscalator12GetEventTypeEv,__placed_f5ff840,0
+_ZNK15CEventEscalator16GetEventPriorityEv,__placed_f5ff870,0
+_ZNK15CEventEscalator5CloneEv,__placed_f602b90,0
 _ZNK16CPedIntelligence11GetTaskDuckEb,__placed_f6010a0,0
 _ZNK16CPedIntelligence11GetTaskHoldEb,__placed_f600ff0,0
 _ZNK16CPedIntelligence11GetTaskSwimEv,__placed_f601070,0
@@ -60,6 +66,7 @@ _eh_handler_600e20,__placed_x600e20,8
 _eh_handler_601230,__placed_x601230,11
 _eh_handler_601420,__placed_x601420,57
 _eh_handler_601640,__placed_x601640,22
+_eh_handler_602b90,__placed_x602b90,11
 _eh_handler_602c00,__placed_x602c00,8
 _eh_handler_603570,__placed_x603570,8
 _eh_handler_603720,__placed_x603720,8
@@ -93,6 +100,7 @@ _eh_unwind_601420_4,__placed_x601420,38
 _eh_unwind_601420_5,__placed_x601420,49
 _eh_unwind_601640_0,__placed_x601640,0
 _eh_unwind_601640_1,__placed_x601640,11
+_eh_unwind_602b90_0,__placed_x602b90,0
 _eh_unwind_602c00_0,__placed_x602c00,0
 _eh_unwind_603570_0,__placed_x603570,0
 _eh_unwind_603720_0,__placed_x603720,0
@@ -493,6 +501,7 @@ loc_602ac5,__placed_f602a90,53
 loc_602ad5,__placed_f602a90,69
 loc_602b60,__placed_f602b50,16
 loc_602b72,__placed_f602b50,34
+loc_602bd0,__placed_f602b90,64
 loc_602c91,__placed_f602c00,145
 loc_602caf,__placed_f602c00,175
 loc_602d14,__placed_f602c00,276
