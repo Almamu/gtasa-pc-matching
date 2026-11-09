@@ -56,6 +56,7 @@ extern LPDIRECT3D9 _RwDirect3DObject;
 extern RwUInt32 _RwD3DAdapterIndex;
 extern D3DPRESENT_PARAMETERS Present;
 extern RwUInt32 _RwD3D9ZBufferDepth;
+extern HWND WindowHandle;
 
 /* A palette's entries, as D3D9's PALETTEENTRYs, and its number with D3D9 (rasExt->palette) */
 typedef struct _rwD3D9Palette _rwD3D9Palette;
@@ -2426,4 +2427,495 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
     raster->depth = _rwRasterConvTable[FMT2TBL(format)].depth;
 
     return TRUE;
+}
+
+/* Sets the raster's type, flags, format and depth from the flags it's created with, if the device has the format */
+static RwBool
+sub_4cc5c0(RwRaster *raster, RwInt32 flags)
+{
+    RwUInt32 format;
+    RwUInt32 pixelFormat;
+
+    raster->cType = (RwUInt8)(flags & rwRASTERTYPEMASK);
+    raster->cFlags = (RwUInt8)(flags & ~rwRASTERTYPEMASK);
+
+    format = flags & rwRASTERFORMATMASK;
+
+    switch (raster->cType)
+    {
+    case rwRASTERTYPENORMAL:
+    case rwRASTERTYPETEXTURE:
+        pixelFormat = format & rwRASTERFORMATPIXELFORMATMASK;
+
+        if (pixelFormat == rwRASTERFORMATDEFAULT)
+        {
+            if (format & rwRASTERFORMATPAL8)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_P8))
+                {
+                    return FALSE;
+                }
+
+                if (_RwD3D9DeviceCaps.TextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE)
+                {
+                    format |= rwRASTERFORMAT8888;
+                    raster->depth = 8;
+                }
+                else
+                {
+                    format |= rwRASTERFORMAT888;
+                    raster->depth = 8;
+                }
+            }
+            else if (_RwD3D9AdapterInformation.colorDepth > 16 && _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+            {
+                format |= rwRASTERFORMAT8888;
+                raster->depth = 32;
+            }
+            else if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
+            {
+                format |= rwRASTERFORMAT4444;
+                raster->depth = 16;
+            }
+            else
+            {
+                format |= rwRASTERFORMAT1555;
+                raster->depth = 16;
+            }
+        }
+        else
+        {
+            if (format & rwRASTERFORMATPAL4)
+            {
+                return FALSE;
+            }
+
+            if (format & rwRASTERFORMATPAL8)
+            {
+                if (!_rwD3D9CheckValidTextureFormat(D3DFMT_P8))
+                {
+                    return FALSE;
+                }
+
+                if (pixelFormat != rwRASTERFORMAT888 &&
+                    (pixelFormat != rwRASTERFORMAT8888 ||
+                     !(_RwD3D9DeviceCaps.TextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE)))
+                {
+                    return FALSE;
+                }
+
+                raster->depth = 8;
+            }
+            else
+            {
+                D3DFORMAT d3dFormat = _rwRasterConvTable[FMT2TBL(format)].format;
+
+                if (d3dFormat >= D3DFMT_D16_LOCKABLE && d3dFormat <= D3DFMT_D16)
+                {
+                    if (!_rwD3D9CheckValidZBufferTextureFormat(d3dFormat))
+                    {
+                        return FALSE;
+                    }
+
+                    raster->depth = _rwRasterConvTable[FMT2TBL(format)].depth;
+                }
+                else
+                {
+                    if (!_rwD3D9CheckValidTextureFormat(d3dFormat))
+                    {
+                        return FALSE;
+                    }
+
+                    raster->depth = _rwRasterConvTable[FMT2TBL(format)].depth;
+                }
+            }
+        }
+
+        if (!(format & rwRASTERFORMATPAL8) &&
+            (flags & (rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP)) ==
+                (rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP) &&
+            _rwD3D9CheckAutoMipmapGenTextureFormat(_rwRasterConvTable[FMT2TBL(format)].format))
+        {
+            RASTEREXTFROMRASTER(raster)->autoMipmap = 1;
+        }
+        break;
+
+    case rwRASTERTYPECAMERATEXTURE:
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
+        {
+            if (_RwD3D9AdapterInformation.colorDepth != 16 &&
+                _rwD3D9CheckValidCameraTextureFormat(D3DFMT_X8R8G8B8))
+            {
+                format |= rwRASTERFORMAT888;
+                raster->depth = 32;
+            }
+            else
+            {
+                format |= rwRASTERFORMAT565;
+                raster->depth = 16;
+            }
+        }
+        else
+        {
+            RwInt32 depth = _rwRasterConvTable[FMT2TBL(format)].depth;
+
+            if (!_rwD3D9CheckValidCameraTextureFormat(_rwRasterConvTable[FMT2TBL(format)].format))
+            {
+                return FALSE;
+            }
+
+            raster->depth = depth;
+        }
+
+        if ((flags & (rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP)) ==
+                (rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP) &&
+            _rwD3D9CheckAutoMipmapGenCameraTextureFormat(_rwRasterConvTable[FMT2TBL(format)].format))
+        {
+            RASTEREXTFROMRASTER(raster)->autoMipmap = 1;
+        }
+        break;
+
+    case rwRASTERTYPECAMERA:
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
+        {
+            format = sub_4c9e80(Present.BackBufferFormat);
+        }
+        else if (sub_4c9e80(Present.BackBufferFormat) != format)
+        {
+            return FALSE;
+        }
+
+        raster->depth = _RwD3D9AdapterInformation.colorDepth;
+        break;
+
+    case rwRASTERTYPEZBUFFER:
+        pixelFormat = format & rwRASTERFORMATPIXELFORMATMASK;
+
+        if (pixelFormat == rwRASTERFORMATDEFAULT)
+        {
+            if (_RwD3D9ZBufferDepth == 16)
+            {
+                format = rwRASTERFORMAT16;
+                raster->depth = 16;
+            }
+            else if (_RwD3D9ZBufferDepth == 32)
+            {
+                format = rwRASTERFORMAT32;
+                raster->depth = 32;
+            }
+        }
+        else if (pixelFormat == rwRASTERFORMAT16 && _RwD3D9ZBufferDepth == 16)
+        {
+            raster->depth = 16;
+        }
+        else if (pixelFormat == rwRASTERFORMAT32 && _RwD3D9ZBufferDepth == 32)
+        {
+            raster->depth = 32;
+        }
+        else
+        {
+            return FALSE;
+        }
+        break;
+
+    default:
+        return FALSE;
+    }
+
+    raster->cFormat = (RwUInt8)(format >> 8);
+
+    return TRUE;
+}
+
+static RwBool
+rwD3D9CreateZBufferRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
+{
+    RECT rect;
+    HRESULT hr;
+
+    if (_RwD3D9ZBufferDepth == 16)
+    {
+        rasExt->d3dFormat = _rwD3D9CheckValidZBufferFormat(D3DFMT_D15S1) ? D3DFMT_D15S1 : D3DFMT_D16;
+    }
+    else if (_RwD3D9ZBufferDepth == 32)
+    {
+        if (_rwD3D9CheckValidZBufferFormat(D3DFMT_D24S8))
+        {
+            rasExt->d3dFormat = D3DFMT_D24S8;
+        }
+        else if (_rwD3D9CheckValidZBufferFormat(D3DFMT_D24X4S4))
+        {
+            rasExt->d3dFormat = D3DFMT_D24X4S4;
+        }
+        else
+        {
+            rasExt->d3dFormat = _rwD3D9CheckValidZBufferFormat(D3DFMT_D32) ? D3DFMT_D32 : D3DFMT_D24X8;
+        }
+    }
+
+    rasExt->alpha = 0;
+
+    /* The size of the window shares the device's own */
+    GetClientRect(WindowHandle, &rect);
+
+    if (rect.right == raster->width && rect.bottom == raster->height)
+    {
+        rasExt->texture = _RwD3D9DepthStencilSurface;
+
+        return TRUE;
+    }
+
+    IDirect3DDevice9_EvictManagedResources(_RwD3DDevice);
+
+    hr = IDirect3DDevice9_CreateDepthStencilSurface(_RwD3DDevice, raster->width, raster->height, rasExt->d3dFormat,
+                                                    Present.MultiSampleType, Present.MultiSampleQuality, FALSE,
+                                                    (LPDIRECT3DSURFACE9 *)&rasExt->texture, NULL);
+    if (hr != D3DERR_OUTOFVIDEOMEMORY && SUCCEEDED(hr))
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+RwBool
+_rwD3D9RasterCreate(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 flags)
+{
+    RwRaster *raster = (RwRaster *)rasterIn;
+    _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
+    RECT rect;
+
+    raster->cpPixels = NULL;
+    raster->palette = NULL;
+    raster->cType = (RwUInt8)(flags & rwRASTERTYPEMASK);
+    raster->cFlags = (RwUInt8)(flags & ~rwRASTERTYPEMASK);
+
+    rasExt->texture = NULL;
+    rasExt->palette = NULL;
+    rasExt->alpha = 0;
+    rasExt->autoMipmap = 0;
+    rasExt->compressed = 0;
+    rasExt->cube = 0;
+    rasExt->face = 0;
+    rasExt->lockedMipLevel = 0xFF;
+    rasExt->lockedSurface = NULL;
+    rasExt->d3dFormat = (D3DFORMAT)0;
+
+    if (!sub_4cc5c0(raster, flags))
+    {
+        return FALSE;
+    }
+
+    if (raster->width == 0 || raster->height == 0)
+    {
+        raster->cFlags = rwRASTERDONTALLOCATE;
+        raster->stride = 0;
+
+        if (raster->depth == 0)
+        {
+            raster->depth = 16;
+        }
+
+        if (raster->cType == rwRASTERTYPECAMERA)
+        {
+            rxD3D9VideoMemoryRasterListAdd(raster);
+        }
+
+        return TRUE;
+    }
+
+    switch (raster->cType)
+    {
+    case rwRASTERTYPENORMAL:
+    case rwRASTERTYPETEXTURE:
+        if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+        {
+            if (!rwD3D9CreateTextureRaster(raster, rasExt))
+            {
+                return FALSE;
+            }
+        }
+        break;
+
+    case rwRASTERTYPECAMERATEXTURE:
+        if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+        {
+            if (!rwD3D9CreateCameraTextureRaster(raster, rasExt))
+            {
+                return FALSE;
+            }
+
+            rxD3D9VideoMemoryRasterListAdd(raster);
+        }
+        break;
+
+    case rwRASTERTYPEZBUFFER:
+        if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+        {
+            if (!rwD3D9CreateZBufferRaster(raster, rasExt))
+            {
+                return FALSE;
+            }
+
+            rxD3D9VideoMemoryRasterListAdd(raster);
+        }
+        break;
+
+    case rwRASTERTYPECAMERA:
+        GetClientRect(WindowHandle, &rect);
+
+        if (!(raster->cFlags & rwRASTERDONTALLOCATE) && (rect.right < raster->width || rect.bottom < raster->height))
+        {
+            return FALSE;
+        }
+
+        if (Present.BackBufferFormat == D3DFMT_A8R8G8B8 || Present.BackBufferFormat == D3DFMT_X8R8G8B8 ||
+            Present.BackBufferFormat == D3DFMT_A2R10G10B10)
+        {
+            raster->depth = 32;
+        }
+        else if (Present.BackBufferFormat == D3DFMT_R5G6B5 || Present.BackBufferFormat == D3DFMT_X1R5G5B5 ||
+                 Present.BackBufferFormat == D3DFMT_A1R5G5B5)
+        {
+            raster->depth = 16;
+        }
+        else
+        {
+            raster->depth = 0;
+        }
+
+        raster->cFlags = rwRASTERDONTALLOCATE;
+        raster->stride = 0;
+        raster->cpPixels = NULL;
+        raster->originalWidth = raster->width;
+        raster->originalHeight = raster->height;
+
+        rasExt->d3dFormat = Present.BackBufferFormat;
+
+        rxD3D9VideoMemoryRasterListAdd(raster);
+
+        return TRUE;
+    }
+
+    return TRUE;
+}
+
+RwRaster *
+RwD3D9RasterCreate(RwUInt32 width, RwUInt32 height, RwUInt32 d3dFormat, RwUInt32 flags)
+{
+    RwRaster *raster;
+    _rwD3D9RasterExt *rasExt;
+    const D3DFORMAT format = (D3DFORMAT)d3dFormat;
+    RwUInt32 usage;
+    D3DPOOL pool;
+
+    if ((flags & rwRASTERTYPEMASK) == rwRASTERTYPENORMAL || (flags & rwRASTERTYPEMASK) == rwRASTERTYPEZBUFFER)
+    {
+        flags &= ~(rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP);
+    }
+
+    raster = RwRasterCreate(width, height, 0, flags | rwRASTERDONTALLOCATE);
+    if (raster == NULL)
+    {
+        return NULL;
+    }
+
+    rasExt = RASTEREXTFROMRASTER(raster);
+
+    if ((flags & (rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP)) ==
+            (rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP) &&
+        _rwD3D9CheckAutoMipmapGenTextureFormat(format))
+    {
+        rasExt->autoMipmap = 1;
+    }
+
+    usage = rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0;
+
+    if ((flags & rwRASTERTYPECAMERATEXTURE) == rwRASTERTYPECAMERATEXTURE)
+    {
+        pool = D3DPOOL_DEFAULT;
+
+        if (!_rwD3D9CheckValidCameraTextureFormat(format))
+        {
+            RwRasterDestroy(raster);
+
+            return NULL;
+        }
+
+        usage |= D3DUSAGE_RENDERTARGET;
+    }
+    else if (format >= D3DFMT_D16_LOCKABLE && format <= D3DFMT_D16)
+    {
+        pool = D3DPOOL_DEFAULT;
+
+        if (!_rwD3D9CheckValidZBufferTextureFormat(format))
+        {
+            RwRasterDestroy(raster);
+
+            return NULL;
+        }
+
+        usage |= D3DUSAGE_DEPTHSTENCIL;
+    }
+    else
+    {
+        pool = D3DPOOL_MANAGED;
+
+        if (!_rwD3D9CheckValidTextureFormat(format))
+        {
+            RwRasterDestroy(raster);
+
+            return NULL;
+        }
+    }
+
+    if (FAILED(IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height,
+                                              (flags & rwRASTERFORMATMIPMAP) ? 0 : 1, usage, format,
+                                              pool, (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL)))
+    {
+        RwRasterDestroy(raster);
+
+        return NULL;
+    }
+
+    if (pool == D3DPOOL_DEFAULT)
+    {
+        rxD3D9VideoMemoryRasterListAdd(raster);
+    }
+
+    raster->cFlags &= ~rwRASTERDONTALLOCATE;
+    raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
+
+    rasExt->d3dFormat = format;
+
+    if (format >= D3DFMT_DXT1 && format <= D3DFMT_DXT5)
+    {
+        rasExt->compressed = 1;
+
+        if (format == D3DFMT_DXT1)
+        {
+            rasExt->alpha = 0;
+            raster->cFormat |= rwRASTERFORMAT565 >> 8;
+        }
+        else
+        {
+            rasExt->alpha = 1;
+            raster->cFormat |= rwRASTERFORMAT4444 >> 8;
+        }
+
+        raster->depth = 16;
+    }
+    else
+    {
+        rasExt->compressed = 0;
+
+        if (format < MAX_PIXEL_FORMATS)
+        {
+            rasExt->alpha = _rwD3D9PixelFormatInfo[format].alpha;
+            raster->depth = _rwD3D9PixelFormatInfo[format].depth;
+            raster->cFormat |= _rwD3D9PixelFormatInfo[format].rwFormat;
+        }
+    }
+
+    return raster;
 }
