@@ -151,3 +151,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 607d80,src/Game/Peds/PedIntelligence.cpp,?ScanForPedAcquaintanceEvents@CPedAcquaintanceScanner@@QAEXAAVCPed@@PAPAVCEntity@@H@Z,matching,176,90,,,,
 607e30,src/Game/Peds/PedIntelligence.cpp,?ScanForEvents@CEventScanner@@QAEXAAVCPed@@@Z,matching,1072,90,83ead0,64,cc,83ead0
 608260,src/Game/Peds/PedIntelligence.cpp,?Process@CPedIntelligence@@QAEXXZ,matching,128,90,,,,
+851420,src/Game/Peds/PedIntelligence.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+851440,src/Game/Peds/PedIntelligence.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+851460,src/Game/Peds/PedIntelligence.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+851480,src/Game/Peds/PedIntelligence.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+8514a0,src/Game/Peds/PedIntelligence.cpp,_$E[_G_fGravity],matching,32,90,,,,
+8514c0,src/Game/Peds/PedIntelligence.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

@@ -18,6 +18,8 @@
 #include "../Task/Task.h"
 #include <stdlib.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // stat indices (their names aren't in the DWARF)
 #define STAT_FAT 21
