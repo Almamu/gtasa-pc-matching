@@ -1,4 +1,5 @@
 #include <string.h>
+#include <utility>
 #include "script.h"
 #include "conversations.h"
 #include "darkel.h"
@@ -115,7 +116,18 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
     return TRUE;
 }
 
-#ifndef S12_SKIP2200
+// a draft, compiled outside NONMATCHING as it is what emits this file's copies of CPedClothesDesc::GetTexture,
+// CObject::SetObjectScale, CPedModelInfo::GetFlag, CGangWars::GetTerritoryUnderControlPercentage,
+// CCutsceneMgr::GetCutsceneOffset and CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
+// Android's, with PC's differences: 2203, 2215, 2219, 2256, 2297 and 2298 go through LatestCmpFlagResult (2219, 2297
+// and 2298 clear it first, 2256 sets it with if/else); 2206 and 2277 copy the difference into VecDiff before
+// Magnitude; 2208 sets the flag on both branches and passes CurrCommand; 2221 and 2268 read the range into fRadius
+// first, and 2221 links the exit back through pLink, tests IsPlayer() as is and extracol <= 0; 2257 copies the
+// offset's members as ints; 2283 builds its zero velocity before normalising. Every instruction is the original's
+// but the frame is 0x160 bytes against 0x168: the scalars and short arrays under the big ones sit lower (2208's NewX,
+// NewY and NewZ at 0x14, 0x18 and 0x38 where the original has 0x24, 0x48 and 0x64, TextLabel at 0x54 against 0x58),
+// so every big array is 8 bytes lower too. Declaration order, and not going through NewX/NewY/NewZ in 2206, 2271,
+// 2272 and 2277, changed nothing.
 Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 {
     CPed *pPed;
@@ -962,7 +974,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
     return -1;
 }
 
-#endif
 
 // Android has these two in Camera.h, which doesn't see CTimer here; the original emits its copies of them from this
 // file (474870, 4748a0) and calls them out of line
@@ -976,7 +987,16 @@ inline bool CCamera::IsCamMoveScriptRunning()
     return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
 }
 
-#ifndef S12_SKIP2300
+// a draft, compiled outside NONMATCHING as it is what emits this file's copies of CCamera's PersistLookAt,
+// PersistPosition, PersistFOV, IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass,
+// SetTurnMass and GetTurnMass and CDoor::RetDoorAngle (474560 to 474580, 4745a0 to 4745d0, 4745f0, 474870, 4748a0).
+// Android's, with PC's differences: 2302 asks CHud::HelpMessageShown (Android asks the touch interface's help widget)
+// and 2381 goes through LatestCmpFlagResult; 2303 sets the flag only when CheckDamagedWeaponType says so; 2305, 2369
+// and 2395 assign per branch; 2363 and 2374 convert to bool; 2380 zeroes the position and heading before testing for
+// an entry exit; 2392 to 2394 switch on the command and set the pickup type before the stat; 2398 compares with
+// MAX_DOORS. Only ATTACH_CAR_TO_OBJECT (2361) differs (37 bytes): the original stores the rotation's z before making
+// room for the position argument, ours after. Assigning the vectors whole or in the other order, a block-local copy,
+// a separate z or (PI / 180.0f) changed nothing or more.
 Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -1790,7 +1810,6 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     return -1;
 }
 
-#endif
 
 bool IsVecIn2dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float TargetX2, float TargetY2,
                          float DistanceFrom1To4)
@@ -1855,7 +1874,13 @@ bool IsVecIn3dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float 
     return false;
 }
 
-#ifndef S12_SKIP2400
+// Android's, with PC's differences: 2400 and 2450 call GetPad on each branch; 2404 scales the column size by the
+// screen's width as CREATE_MENU does; 2405 and 2491 set the compare flag with if/else, 2419 clears it first; 2418 and
+// 2492 pass GetAt straight to SetCharCoordinates (cl shares their tail); 2421 tests AMBULAN first; 2424 adds the
+// copy to the cleanup by ScriptParams[0]; 2429 goes through GetNumPossibleColours (whose copy, 4746d0, comes from
+// here); 2441 (SET_HELP_MESSAGE_BOX_SIZE) isn't in Android's; 2443 and 2444 compare with 16 and 8; 2463 truncates
+// the flag to a byte; the char flags convert with (bool); 2484 reads the range into fRadius; 2487 returns early;
+// 2488 passes ScriptParams[6] as is; 2496 tests IsVecIn2dAngledArea's result as is
 Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
 {
     CPed *pPed;
@@ -2759,11 +2784,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         float fY2 = *(float *)&ScriptParams[4];
         float fZ2 = *(float *)&ScriptParams[5];
 
-        // Each swap is one line (the line table has the tests two lines apart) and an inline function taking the
-        // floats by reference (#1014): their addresses escape until the inliner, so InstCombine first turns the
-        // parameter loads, only stored then, into integer copies, and the swaps become integer selects on both
-        // builds. Any such inline function gives the same code and DWARF (it leaves no inlined-call entry); a macro
-        // or an open-coded body gives float loads.
+        // std::swap, whose copy (474850) comes from here
         if (fX1 > fX2)
             std::swap(fX1, fX2);
         if (fY1 > fY2)
@@ -2772,8 +2793,6 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
             std::swap(fZ1, fZ2);
 
         int32 CarPoolIndex = CPools::GetVehiclePool().GetSize();
-        // A bool set to true in the loop (an i1 `orr` and a final `and #1`): the DWARF's `DW_AT_const_value(1)` for
-        // bFound is what this gives too (the initial false's DBG_VALUE is dropped).
         bool bFound = false;
         CVector VehiclePos;
 
@@ -2800,4 +2819,3 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
