@@ -143,6 +143,7 @@ public:
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
     float GetMass() { return m_fMass; }
+    float GetTurnMass() { return m_fTurnMass; }
     void RemoveFromMovingList();
     void AddCollisionRecord(CEntity *pEntity);
     void SetHasHitWall(bool bHasHitWall) { m_nFlags.bHasHitWall = bHasHitWall; }

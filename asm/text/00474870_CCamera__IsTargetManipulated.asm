@@ -5,11 +5,11 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern unk_858c54:byte
-public CCamera__IsTargetManipulated
+public _ZN7CCamera23IsCamTrackScriptRunningEv
 public loc_474886
 public loc_47489a
 .text segment byte public use32 'CODE'
-CCamera__IsTargetManipulated:
+_ZN7CCamera23IsCamTrackScriptRunningEv:
 push ecx
 mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 fild dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
