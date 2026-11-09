@@ -20,6 +20,7 @@ _ZN20CAERadioTrackManager24InitialiseRadioStationIDEa,__placed_f4e8330,0
 _ZN20CAERadioTrackManager25HasRadioRetuneJustStartedEv,__placed_f4e8370,0
 _ZN20CAERadioTrackManager26GetRadioStationListenTimesEv,__placed_f4e83e0,0
 _ZN20CAERadioTrackManager27AddMusicTrackIndexToHistoryEaa,__placed_f4e96c0,0
+_ZN20CAERadioTrackManager27ChooseDJBanterIndexFromListEaPA2_i,__placed_f4e95e0,0
 _ZN20CAERadioTrackManager5ResetEv,__placed_f4e7f80,0
 _ZN20CAERadioTrackManager9IsRadioOnEv,__placed_f4e8350,0
 loc_4e7fd0,__placed_f4e7f80,80
@@ -41,6 +42,14 @@ loc_4e955e,__placed_f4e94c0,158
 loc_4e9582,__placed_f4e9570,18
 loc_4e95a0,__placed_f4e9570,48
 loc_4e95c0,__placed_f4e9570,80
+loc_4e9640,__placed_f4e95e0,96
+loc_4e9654,__placed_f4e95e0,116
+loc_4e9660,__placed_f4e95e0,128
+loc_4e9677,__placed_f4e95e0,151
+loc_4e9690,__placed_f4e95e0,176
+loc_4e969d,__placed_f4e95e0,189
+loc_4e96a4,__placed_f4e95e0,196
+loc_4e96ad,__placed_f4e95e0,205
 loc_4e96f0,__placed_f4e96c0,48
 loc_4e970f,__placed_f4e96c0,79
 loc_4e9710,__placed_f4e96c0,80

@@ -13,6 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e8400,src/Game/Audio/AERadioTrackManager.cpp,?PlayRadioAnnouncement@CAERadioTrackManager@@QAEXI@Z,matching,16,90,,,,
 4e94c0,src/Game/Audio/AERadioTrackManager.cpp,?ChooseIdentIndex@CAERadioTrackManager@@AAEHC@Z,nonmatching,176,90,,,,
 4e9570,src/Game/Audio/AERadioTrackManager.cpp,?ChooseAdvertIndex@CAERadioTrackManager@@AAEHC@Z,matching,112,90,,,,
+4e95e0,src/Game/Audio/AERadioTrackManager.cpp,?ChooseDJBanterIndexFromList@CAERadioTrackManager@@AAEHCPAY01H@Z,matching,224,90,,,,
 4e96c0,src/Game/Audio/AERadioTrackManager.cpp,?AddMusicTrackIndexToHistory@CAERadioTrackManager@@AAEXCC@Z,matching,96,90,,,,
 4e9720,src/Game/Audio/AERadioTrackManager.cpp,?AddIdentIndexToHistory@CAERadioTrackManager@@AAEXCH@Z,matching,64,90,,,,
 4e9760,src/Game/Audio/AERadioTrackManager.cpp,?AddAdvertIndexToHistory@CAERadioTrackManager@@AAEXCH@Z,matching,80,90,,,,

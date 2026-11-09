@@ -14,6 +14,7 @@ name,label
 ?UpdateRadioVolumes@CAERadioTrackManager@@AAEXXZ,_ZN20CAERadioTrackManager18UpdateRadioVolumesEv
 ?daysInMonth@CClock@@2PAEA,_ZN6CClock11daysInMonthE
 ?gRadioAdverts@@3PAHA,gRadioAdverts
+?gRadioDJBanterGN@@3PAY01HA,gRadioDJBanterGN
 ?gRadioIdents@@3PAY01HA,gRadioIdents
 ?gRadioNumMusicTracksPerStation@@3PAHA,gRadioNumMusicTracksPerStation
 ?gnRadioStationRestrictedAdverts@@3PAY0BH@HA,gnRadioStationRestrictedAdverts

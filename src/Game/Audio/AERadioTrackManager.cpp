@@ -46,6 +46,7 @@ public:
 
 // the radio lookup tables
 extern Int32 gRadioAdverts[2];
+extern Int32 gRadioDJBanterGN[12][2];
 extern Int32 gRadioIdents[12][2];
 extern Int32 gRadioNumMusicTracksPerStation[12];
 extern Int32 gnRadioStationRestrictedAdverts[14][23];
@@ -335,6 +336,40 @@ Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
     } while (bDuplicateTrack);
 
     return AdvertIndex;
+}
+
+Int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(Int8 Station, int (*DJBanterList)[2])
+{
+    Bool8 bDuplicateTrack;  // not initialised: with no variations the original reads whatever is in its slot
+    Int32 DJBanterIndex = -1, DJBanterOffsetIndex, DJBanterStartOffset, NumDJBanterVariations, i;
+
+    // NUM_AUDIO_TRACKS marks a station with no banter of this kind
+    if (DJBanterList[Station][0] != NUM_AUDIO_TRACKS)
+    {
+        NumDJBanterVariations = DJBanterList[Station][1] - DJBanterList[Station][0] + 1;
+        DJBanterStartOffset = CAEAudioUtility::GetRandomNumberInRange(0, NumDJBanterVariations - 1);
+
+        for (DJBanterOffsetIndex = 0; DJBanterOffsetIndex < NumDJBanterVariations; DJBanterOffsetIndex++)
+        {
+            DJBanterIndex = DJBanterList[Station][0] + (DJBanterOffsetIndex + DJBanterStartOffset) % NumDJBanterVariations;
+            bDuplicateTrack = FALSE;
+            // the history check bounds itself by the general banter list's size, whatever list it was given
+            for (i = 0; i < MIN(15, gRadioDJBanterGN[Station][1] - gRadioDJBanterGN[Station][0] - 1); i++)
+            {
+                if (DJBanterIndex == m_nDJBanterIndexHistory[Station][i])
+                {
+                    bDuplicateTrack = TRUE;
+                    break;
+                }
+            }
+            if (!bDuplicateTrack)
+                break;
+        }
+
+        if (bDuplicateTrack)
+            DJBanterIndex = -1;
+    }
+    return DJBanterIndex;
 }
 
 void CAERadioTrackManager::AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicTrackIndex)
