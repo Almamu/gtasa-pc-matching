@@ -1079,6 +1079,41 @@ bool CEventDamage::IsSameEventForAI(CEventDamage *pOther)
     return false;
 }
 
+// a stealth kill only alerts the group if a member can see the killer (lit) in front of them. Android returns true from
+// the loop; here bAccept is set and the loop left, and bAccept is what's returned
+bool CEventDamage::AffectsPedGroup(CPedGroup *pPedGroup) const
+{
+    if (m_eWeaponUsed == WEAPONTYPE_PISTOL_SILENCED)
+        return false;
+    if (m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_PED &&
+        ((CPed *)m_pInflictor)->GetPedIntelligence()->GetTaskActive() &&
+        ((CPed *)m_pInflictor)->GetPedIntelligence()->GetTaskActive()->GetTaskType() ==
+            CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
+    {
+        bool bAccept = false;
+        int i;
+        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+        {
+            CPed *pPed = pPedGroup->GetGroupMembership()->GetMember(i);
+            if (pPed)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
+                vDiff.Normalise();
+                float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
+                if (fLightLevel > 0.0f && DotProduct(pPed->GetMatrix().GetForward(), vDiff) >
+                                              CPedAcquaintanceScanner::ms_fThresholdDotProduct)
+                {
+                    bAccept = true;
+                    break;
+                }
+            }
+        }
+        return bAccept;
+    }
+    return true;
+}
+
 void CEventDamage::ProcessDamage(CPed *pPed) const
 {
     int iBodyPartToRemove = 0;
@@ -1131,6 +1166,9 @@ void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
         {
             switch (m_eHitZone)
             {
+            case PED_SPHERE_HEAD:
+                iBodyPartToRemove = 2;
+                break;
             case PED_SPHERE_UPPERARM_L:
                 iBodyPartToRemove = 3;
                 break;
@@ -1142,9 +1180,6 @@ void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
                 break;
             case PED_SPHERE_LEG_R:
                 iBodyPartToRemove = 8;
-                break;
-            case PED_SPHERE_HEAD:
-                iBodyPartToRemove = 2;
                 break;
             default:
                 break;
@@ -2516,7 +2551,9 @@ bool CEventLeaderEntryExit::AffectsPedGroup(CPedGroup *pPedGroup) const
 
 bool CEventEscalator::TakesPriorityOver(const CEvent &otherEvent) const
 {
-    return otherEvent.GetEventType() != GetEventType();
+    if (otherEvent.GetEventType() != GetEventType())
+        return true;
+    return false;
 }
 
 bool CEventEscalator::AffectsPed(CPed *pPed) const

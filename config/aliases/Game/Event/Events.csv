@@ -230,6 +230,7 @@ name,label
 ?GetLocalSoundLevel@CEventGroupEvent@@UBEMXZ,_ZNK16CEventGroupEvent18GetLocalSoundLevelEv
 ?GetMember@CPedGroupMembership@@QBEPAVCPed@@H@Z,_ZNK19CPedGroupMembership9GetMemberEi
 ?GetPedsGroup@CPedGroups@@SAPAVCPedGroup@@PBVCPed@@@Z,_ZN10CPedGroups12GetPedsGroupEPK4CPed
+?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetSoundLevel@CEvent@@QBEMPBVCEntity@@ABVCVector@@@Z,sub_4b2850
 ?GetSourceEntity@CEventAcquaintancePed@@UBEPAVCEntity@@XZ,_ZNK21CEventAcquaintancePed15GetSourceEntityEv
 ?GetSourceEntity@CEventDamage@@UBEPAVCEntity@@XZ,_ZNK12CEventDamage15GetSourceEntityEv
@@ -265,6 +266,7 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_activeGroups@CPedGroups@@2PAEA,unk_c098e0
 ?ms_fThresholdDist@CEventGunShotWhizzedBy@@2MA,unk_8a6264
+?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_informFriendsEvents@CInformFriendsEventQueue@@0PAVCInformFriendsEvent@@A,CInformFriendsEvent_obj
 ?ms_informGroupEvents@CInformGroupEventQueue@@0PAVCInformGroupEvent@@A,_ZN22CInformGroupEventQueue20ms_informGroupEventsE
