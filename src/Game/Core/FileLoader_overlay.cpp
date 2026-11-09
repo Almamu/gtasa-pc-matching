@@ -418,6 +418,47 @@ int32 CFileLoader::LoadPathHeader(const char *pLine, int32 &type)
     return nPathIndex;
 }
 
+void CFileLoader::LoadPedPathNode(const char *pLine, int32 pathId, int32 nodeId)
+{
+    int32 type, linkedTo, linkType, lanesIn, lanesOut, speed, flags, special;
+    float x, y, z, width, density;
+    int32 numArgs;
+
+    density = 1.0f;
+    special = 0;
+
+    numArgs = sscanf(pLine, "%d %d %d %f %f %f %f %d %d %d %d %f %d", &type, &linkedTo, &linkType, &x, &y, &z, &width,
+                     &lanesIn, &lanesOut, &speed, &flags, &density, &special);
+
+    if (pathId == -1)
+        ThePaths.StoreDetachedNodeInfoPed(nodeId, type, linkedTo, (Int16)x, (Int16)y, (Int16)z, width, linkType,
+                                          flags & 1, flags & 4, density * 15.0f, flags & 0x800, special, false);
+    else
+        ThePaths.StoreNodeInfoPed(pathId, nodeId, type, linkedTo, x, y, z, width, linkType, density * 15.0f, special,
+                                  0);
+}
+
+void CFileLoader::LoadCarPathNode(const char *pLine, int32 pathId, int32 nodeId, bool bOnWater)
+{
+    int32 type, linkedTo, linkType, lanesIn, lanesOut, speed, flags, special;
+    float x, y, z, islandWidth, density;
+    int32 numArgs;
+
+    density = 1.0f;
+    special = 0;
+
+    numArgs = sscanf(pLine, "%d %d %d %f %f %f %f %d %d %d %d %f %d", &type, &linkedTo, &linkType, &x, &y, &z,
+                     &islandWidth, &lanesIn, &lanesOut, &speed, &flags, &density, &special);
+
+    if (pathId == -1)
+        ThePaths.StoreDetachedNodeInfoCar(nodeId, type, linkedTo, (Int16)x, (Int16)y, (Int16)z, islandWidth, lanesIn,
+                                          lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater, density * 15.0f,
+                                          false, special);
+    else
+        ThePaths.StoreNodeInfoCar(pathId, nodeId, type, linkedTo, x, y, z, islandWidth, lanesIn, lanesOut, flags & 1,
+                                  flags & 4, speed, flags & 2, bOnWater, density * 15.0f, special);
+}
+
 void CFileLoader::LoadGarage(const char *pLine)
 {
     float x1, y1, z1;

@@ -19,6 +19,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b4040,src/Game/Core/FileLoader_overlay.cpp,?LoadClumpObject@CFileLoader@@CAHPBD@Z,matching,128,90,,,,
 5b40c0,src/Game/Core/FileLoader_overlay.cpp,?LoadAnimatedClumpObject@CFileLoader@@CAHPBD@Z,matching,256,90,,,,
 5b41c0,src/Game/Core/FileLoader_overlay.cpp,?LoadPathHeader@CFileLoader@@CAHPBDAAH@Z,matching,48,90,,,,
+5b41f0,src/Game/Core/FileLoader_overlay.cpp,?LoadPedPathNode@CFileLoader@@CAXPBDHH@Z,matching,400,90,,,,
+5b4380,src/Game/Core/FileLoader_overlay.cpp,?LoadCarPathNode@CFileLoader@@CAXPBDHH_N@Z,matching,432,90,,,,
 5b4530,src/Game/Core/FileLoader_overlay.cpp,?LoadGarage@CFileLoader@@CAXPBD@Z,matching,160,90,,,,
 5b45d0,src/Game/Core/FileLoader_overlay.cpp,?LoadStuntJump@CFileLoader@@SAXPBD@Z,matching,368,90,,,,
 5b4740,src/Game/Core/FileLoader_overlay.cpp,?LoadCarGenerator@CFileLoader@@SAXPBDH@Z,matching,112,90,,,,
@@ -31,6 +33,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b5000,src/Game/Core/FileLoader_overlay.cpp,?LoadCollisionFileFirstTime@CFileLoader@@SA_NPAEIE@Z,matching,480,90,83d510,32,cc,83d510
 5b51e0,src/Game/Core/FileLoader_overlay.cpp,?AddBuildingInstancesToWorld@@YAXI@Z,matching,384,90,,,,
 5b6160,src/Game/Core/FileLoader_overlay.cpp,?MatchModelStringUint16@@YAXPADG@Z,matching,16,90,,,,
+5b6170,src/Game/Core/FileLoader_overlay.cpp,?LoadCdDirectory@CStreaming@@SAXPBDH@Z,nonmatching,880,90,,,,
 5b64e0,src/Game/Core/FileLoader_overlay.cpp,?CreateCarColourTexture@@YAPAURwTexture@@EEE@Z,matching,192,90,,,,
 5b65a0,src/Game/Core/FileLoader_overlay.cpp,?LoadVehicleUpgrades@CVehicleModelInfo@@SAXXZ,matching,752,90,,,,
 5b6890,src/Game/Core/FileLoader_overlay.cpp,?LoadVehicleColours@CVehicleModelInfo@@SAXXZ,matching,1200,90,,,,
