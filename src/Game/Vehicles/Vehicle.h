@@ -400,7 +400,13 @@ public:
     bool IsPassenger(const CPed *pPed) const;
     bool CanPedLeanOut(CPed *pPed) const;
     int32 GetRemapIndex();
+    void SetRemapTexDictionary(int32 index);
     void SetRemap(int32 index);
+    void CustomCarPlate_TextureDestroy();
+    bool IsVehicleNormal() const;
+    void RemoveWinch();
+    float GetRopeHeightForHeli();
+    void SetRopeHeightForHeli(float RopeHeight);
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
