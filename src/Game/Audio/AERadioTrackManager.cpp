@@ -11,6 +11,7 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
+#include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud_colour.h"
 #include "../Renderer/font.h"
 #include "../Text/text.h"
@@ -558,6 +559,73 @@ void CAERadioTrackManager::StartTrackPlayback()
     AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL, 0x37);
     AEAudioHardware.StartTrackPlayback();
     UpdateRadioVolumes();
+}
+
+void CAERadioTrackManager::ChooseTracksForStation(Int8 Station)
+{
+    Int8 TrackIndex = 0;
+
+    for (int i = 0; i < 5; i++)
+    {
+        m_RequestedSettings.TrackIDs[i] = -1;
+        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_TYPE_NONE;
+        m_RequestedSettings.MusicTrackIndices[i] = -1;
+    }
+
+    if (CAEAudioUtility::ResolveProbability(0.95f))
+    {
+        if (Station == RS_MP3)
+        {
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_RequestedSettings);
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_RequestedSettings);
+            if (FrontEndMenuManager.m_PrefsPlayMode == AE_PLAY_MODE_RADIO && CAEAudioUtility::ResolveProbability(0.17f))
+                QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_ADVERT, &m_RequestedSettings);
+        }
+        else if (CAEAudioUtility::ResolveProbability(0.9f))
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_RequestedSettings);
+        else if (CAEAudioUtility::ResolveProbability(0.5f))
+        {
+            if (CAEAudioUtility::ResolveProbability(0.5f))
+                QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_IDENT, &m_RequestedSettings);
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_INTRO, &m_RequestedSettings);
+        }
+        else
+        {
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_OUTRO, &m_RequestedSettings);
+            AddMusicTrackIndexToHistory(Station, m_RequestedSettings.MusicTrackIndices[TrackIndex - 1]);
+            if (Station == RS_POLICE_BAND)
+                QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_DJ, &m_RequestedSettings);
+            else if (CAEAudioUtility::ResolveProbability(0.5f))
+            {
+                if (CAEAudioUtility::ResolveProbability(0.5f))
+                    QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_IDENT, &m_RequestedSettings);
+                QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_INTRO, &m_RequestedSettings);
+            }
+            else
+            {
+                if (CAEAudioUtility::ResolveProbability(0.5f))
+                    QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_IDENT, &m_RequestedSettings);
+                if (!QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_DJ, &m_RequestedSettings))
+                    QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_ADVERT, &m_RequestedSettings);
+            }
+        }
+    }
+    else
+    {
+        if (Station == RS_POLICE_BAND)
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_DJ, &m_RequestedSettings);
+        else
+        {
+            if (CAEAudioUtility::ResolveProbability(0.5f))
+                QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_IDENT, &m_RequestedSettings);
+            if (!QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_DJ, &m_RequestedSettings))
+                QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_ADVERT, &m_RequestedSettings);
+        }
+        if (Station == RS_MP3)
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_RequestedSettings);
+        else
+            QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_INTRO, &m_RequestedSettings);
+    }
 }
 
 void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, Bool8 bSkipTrack)

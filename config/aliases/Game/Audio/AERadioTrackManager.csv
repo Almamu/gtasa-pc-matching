@@ -5,8 +5,10 @@ name,label
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?ChooseTalkRadioShow@CAERadioTrackManager@@AAECXZ,_ZN20CAERadioTrackManager19ChooseTalkRadioShowEv
 ?ChooseTracksForStation@CAERadioTrackManager@@AAEXC@Z,_ZN20CAERadioTrackManager22ChooseTracksForStationEa
+?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetStatValue@CStats@@SAMG@Z,_ZN6CStats12GetStatValueEt
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
+?QueueUpTracksForStation@CAERadioTrackManager@@AAEECPACCPAUtRadioSettings@@@Z,_ZN20CAERadioTrackManager23QueueUpTracksForStationEaPaaP14tRadioSettings
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?StaticGetPlayerVehicleAudioSettingsForRadio@CAEVehicleAudioEntity@@SAPAUtVehicleAudioSettings@@XZ,_ZN21CAEVehicleAudioEntity43StaticGetPlayerVehicleAudioSettingsForRadioEv
 ?StopRadio@CAERadioTrackManager@@QAEXPAUtVehicleAudioSettings@@E@Z,_ZN20CAERadioTrackManager9StopRadioEP21tVehicleAudioSettingsh
