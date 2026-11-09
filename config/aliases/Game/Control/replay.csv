@@ -156,6 +156,7 @@ name,label
 ?unk_b6ec20@@3EA,unk_b6ec20
 ?unk_c3efab@@3EA,unk_c3efab
 _AudioEngine,AudioEngine
+__local_src_Game_Control_replay__$Ed[?PlayerInfo@CReplay@@2VCPlayerInfo@@A],unknown_libname_153
 __real@00000000,fZero
 __real@3903126f,unk_859c48
 __real@3acccccd,unk_859520

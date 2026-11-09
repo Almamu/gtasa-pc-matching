@@ -1,4 +1,5 @@
 label,base,offset
+SavedWeaponSlots_init,__placed_f849ce0,0
 _ZN10CGameLogic16StorePedsWeaponsEP4CPed,__placed_f441d00,0
 _ZN10CGameLogic17ForceDeathRestartEv,__placed_f441240,0
 _ZN10CGameLogic17InitAtStartOfGameEv,__placed_f441210,0
@@ -111,3 +112,4 @@ loc_442a25,__placed_f442980,165
 loc_442a2c,__placed_f442980,172
 loc_442a38,__placed_f442980,184
 loc_442a3b,__placed_f442980,187
+sub_856110,__placed_f856110,0

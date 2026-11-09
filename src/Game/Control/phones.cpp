@@ -78,6 +78,8 @@ CPhoneInfo::~CPhoneInfo()
 {
 }
 
+CPhoneInfo gPhoneInfo;
+
 CPhone::CPhone()
 {
 }

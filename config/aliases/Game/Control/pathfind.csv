@@ -14,6 +14,7 @@ name,label
 ?InteriorIDBeingBuilt@@3IA,unk_96ef88
 ?LoadPathFindData@CPathFind@@QAEXPAURwStream@@H@Z,_ZN9CPathFind16LoadPathFindDataEP8RwStreami
 ?NewInteriorSlot@@3HA,unk_96ef84
+?NodeList@@3PAVCNodeAddress@@A,unk_977af0
 ?NumLinksToExteriorNodes@@3HA,unk_96eab8
 ?NumNodesGiven@@3HA,unk_96ef80
 ?NumTempExternalNodes@@3HA,unk_96f02c
