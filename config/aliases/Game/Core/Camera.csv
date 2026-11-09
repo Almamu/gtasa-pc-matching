@@ -114,6 +114,7 @@ name,label
 ?miTelgrphpole02@@3GA,_miTelgrphpole02
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
@@ -204,6 +205,7 @@ __local_src_Game_Core_Camera__gLastTime2PlayerCameraWasOK,unk_b6ec24
 __local_src_Game_Core_Camera__gTimeDWBustedCamStarted,unk_b6ec60
 __real@00000000,fZero
 __real@358637be,unk_8630ec
+__real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3a03126f,unk_859978
 __real@3a83126f,unk_858cdc
@@ -217,6 +219,7 @@ __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3cd67750,unk_8631a8
 __real@3cf5c28f,unk_858b10
+__real@3cf5c290,unk_85a6ec
 __real@3d0efa35,unk_8630dc
 __real@3d579436,unk_8631a4
 __real@3da3d70a,unk_859018
@@ -248,6 +251,7 @@ __real@40a00000,unk_858c80
 __real@40c00000,unk_858b44
 __real@40c90fdb,_twoPi
 __real@40e00000,unk_858f48
+__real@41000000,unk_859000
 __real@411b3333,unk_863200
 __real@41200000,unk_85862c
 __real@41600000,unk_859030

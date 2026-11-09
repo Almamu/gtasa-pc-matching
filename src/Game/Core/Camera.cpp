@@ -35,6 +35,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
+#include "../Peds/PedType.h"
 #include "../Audio/AudioEngine.h"
 #include "../Maths/Rect.h"
 #include "../Renderer/sprite2d.h"
@@ -4157,6 +4158,361 @@ void CCamera::TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyl
     {
         CPlayerPed *pPlayer = FindPlayerPed(-1);
     }
+}
+
+void CIdleCam::ProcessTargetSelection()
+{
+    CEntity *pPlayer = FindPlayerPed(-1);
+
+    float time = CTimer::GetTimeInMilliseconds();
+    float tDelta = time - timeLastTargetSelected;
+    if (zoomState != ZOOMED_OUT && targetLOSCounter <= 0)
+        tDelta /= increaseMinimumTimeFactorforZoomedIn;
+
+    if (tDelta > timeMinimumToLookAtSomething)
+    {
+        g_InterestingEvents.InvalidateNonVisibleEvents();
+        const TInterestingEvent *pLatestEvent = g_InterestingEvents.GetInterestingEvent();
+        if (pLatestEvent == NULL)
+        {
+            if (pTarget == NULL || !IsTargetValid(pTarget))
+            {
+                if (pTarget != pPlayer)
+                {
+                    if (zoomState == ZOOMED_OUT)
+                        SetTargetPlayer();
+                    else
+                        bForceAZoomOut = true;
+                }
+            }
+        }
+        else
+        {
+            CEntity *pEntity = pLatestEvent->m_pEntity;
+
+            if (pTarget == pEntity)
+            {
+                if (!IsTargetValid(pEntity))
+                {
+                    g_InterestingEvents.InvalidateEvent(pLatestEvent);
+                }
+            }
+            else
+            {
+                if (IsTargetValid(pEntity))
+                {
+                    if (zoomState == ZOOMED_OUT)
+                        SetTarget(pEntity);
+                    else
+                        bForceAZoomOut = true;
+                }
+            }
+        }
+    }
+
+    if (pTarget == NULL)
+    {
+        bForceAZoomOut = true;
+        pTarget = pPlayer;
+        SetTargetPlayer();
+    }
+
+    if (!IsTargetValid(pTarget) && tDelta > timeMinimumToLookAtSomething)
+    {
+        if (zoomState == ZOOMED_OUT)
+            SetTargetPlayer();
+        else
+            bForceAZoomOut = true;
+
+        if (targetLOSCounter > 0)
+            SetTargetPlayer();
+    }
+
+    if (targetLOSCounter > targetLOSFramestoReject)
+    {
+        SetTargetPlayer();
+        bForceAZoomOut = true;
+    }
+}
+
+float CIdleCam::ProcessSlerp(float *pAngX, float *pAngZ)
+{
+    float time = CTimer::GetTimeInMilliseconds();
+
+    CVector targetToLookAtPos;
+    GetLookAtPositionOnTarget(pTarget, &targetToLookAtPos);
+
+    if (targetLOSCounter >= targetLOSFramestoReject)
+    {
+        targetToLookAtPos = lastIdlePos;
+    }
+
+    CVector rvFrom = positionToSlerpFrom - pCam->Source;
+    CVector rvTo = targetToLookAtPos - pCam->Source;
+    float SlerpToRotAngX, SlerpToRotAngZ;
+    float SlerpFromRotAngX, SlerpFromRotAngZ;
+    VectorToAnglesRotXRotZ(&rvFrom, &SlerpFromRotAngX, &SlerpFromRotAngZ);
+    VectorToAnglesRotXRotZ(&rvTo, &SlerpToRotAngX, &SlerpToRotAngZ);
+
+    if (SlerpToRotAngX - SlerpFromRotAngX > PI)
+        SlerpToRotAngX -= TWOPI;
+    else if (SlerpToRotAngX - SlerpFromRotAngX < -PI)
+        SlerpToRotAngX += TWOPI;
+    if (SlerpToRotAngZ - SlerpFromRotAngZ > PI)
+        SlerpToRotAngZ -= TWOPI;
+    else if (SlerpToRotAngZ - SlerpFromRotAngZ < -PI)
+        SlerpToRotAngZ += TWOPI;
+
+    float timeDeltaSlerp = time - timeLastTargetSelected;
+    float t = timeDeltaSlerp / slerpDuration;
+
+    if (t > 1.0f)
+        t = 1.0f;
+
+    *pAngX = SlerpFromRotAngX +
+             (0.5f * (CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f)) * (SlerpToRotAngX - SlerpFromRotAngX);
+    *pAngZ = SlerpFromRotAngZ +
+             (0.5f * (CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f)) * (SlerpToRotAngZ - SlerpFromRotAngZ);
+
+    return t;
+}
+
+void CIdleCam::ProcessFOVZoom(float t)
+{
+    float time = CTimer::GetTimeInMilliseconds();
+
+    bool bInFOVZoomRange = false;
+    float localZoomNearest = zoomNearest;
+
+    if (pTarget)
+    {
+        CVector target;
+        GetLookAtPositionOnTarget(pTarget, &target);
+        CVector delta = pCam->Source - target;
+        float dist = delta.Magnitude();
+
+        if (pTarget->GetIsTypePed())
+        {
+            CPed *pPed = (CPed *)pTarget;
+            // PC keeps one flag where Android has bWeHaveAFemale and bInFOVZoomRange (both in bl)
+            if (CPedType::IsFemaleType(pPed->GetPedType()))
+            {
+                bInFOVZoomRange = true;
+                localZoomNearest = localZoomNearest * 0.5f;
+            }
+
+            if (bInFOVZoomRange && dist < 8.0f)
+            {
+                bForceAZoomOut = true;
+            }
+        }
+
+        if (dist > distStartFOVZoom)
+            bInFOVZoomRange = true;
+    }
+
+    if (t >= 1.0f)
+    {
+        int32 origZoomState = zoomState;
+        if (bInFOVZoomRange)
+        {
+            float tDelta = time - timeLastZoomIn;
+            if (tDelta > timeBeforeNewZoomIn)
+            {
+                bool bLOSClear = true;
+
+                if (pTarget)
+                {
+                    CEntity *pOldIgnore = CWorld::pIgnoreEntity;
+                    CWorld::pIgnoreEntity = pTarget;
+                    CVector target;
+                    GetLookAtPositionOnTarget(pTarget, &target);
+                    bLOSClear = CWorld::GetIsLineOfSightClear(pCam->Source, target, true, false, false, true, false,
+                                                              false, true);
+                    CWorld::pIgnoreEntity = pOldIgnore;
+                }
+
+                if (targetLOSCounter > 10 && zoomState == ZOOMED_IN)
+                {
+                    zoomState = ZOOMING_OUT;
+                }
+                // a second if on PC, where Android has an else
+                if (zoomState == ZOOMED_OUT && !bHasZoomedIn && bLOSClear)
+                {
+                    zoomState = ZOOMING_IN;
+                    zoomTo = localZoomNearest;
+
+                    if (zoomState != origZoomState)
+                    {
+                        timeZoomStarted = time;
+                        zoomFrom = curFOV;
+                    }
+                }
+            }
+        }
+        else if (zoomState == ZOOMED_IN)
+        {
+            zoomState = ZOOMING_OUT;
+            zoomTo = zoomFarthest;
+
+            if (zoomState != origZoomState)
+            {
+                timeZoomStarted = time;
+                zoomFrom = curFOV;
+            }
+        }
+    }
+
+    if (zoomState == ZOOMED_IN)
+    {
+        timeLastZoomIn = time;
+    }
+
+    if (bForceAZoomOut && zoomState == ZOOMED_IN)
+    {
+        timeZoomStarted = time;
+        zoomFrom = curFOV;
+        zoomState = ZOOMING_OUT;
+        zoomTo = zoomFarthest;
+    }
+    bForceAZoomOut = false;
+
+    switch (zoomState)
+    {
+    case ZOOMING_IN:
+        if (CMaths::Abs(curFOV - localZoomNearest) < 1.0f)
+        {
+            zoomState = ZOOMED_IN;
+            curFOV = localZoomNearest;
+            bHasZoomedIn = true;
+        }
+        else
+        {
+            float t = (time - timeZoomStarted) / durationFOVZoom;
+            curFOV =
+                zoomFrom + (0.5f * (CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f)) * (zoomTo - zoomFrom);
+        }
+        break;
+    case ZOOMING_OUT:
+        if (CMaths::Abs(curFOV - zoomFarthest) < 1.0f)
+        {
+            zoomState = ZOOMED_OUT;
+            curFOV = zoomFarthest;
+        }
+        else
+        {
+            float t = (time - timeZoomStarted) / durationFOVZoom;
+            curFOV =
+                zoomFrom + (0.5f * (CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f)) * (zoomTo - zoomFrom);
+        }
+        break;
+    case ZOOMED_IN:
+        curFOV = localZoomNearest;
+        break;
+    case ZOOMED_OUT:
+        curFOV = zoomFarthest;
+        break;
+    }
+
+    pCam->FOV = curFOV;
+}
+
+void CIdleCam::FinaliseIdleCamera(float curAngleX, float curAngleZ, float shakeDegree)
+{
+    pCam->Front = CVector(-CMaths::Cos(curAngleZ) * CMaths::Cos(curAngleX),
+                          -CMaths::Cos(curAngleX) * CMaths::Sin(curAngleZ), CMaths::Sin(curAngleX));
+    pCam->Front.Normalise();
+
+    lastIdlePos = pCam->Source + pCam->Front;
+
+    CHandShaker *pS = &gHandShaker[0];
+    pS->Process(degreeShakeIdleCam * shakeDegree);
+    float roll = pS->ang.z * degreeShakeIdleCam * shakeDegree;
+    CVector temp = Multiply3x3(pCam->Front, pS->resultMat);
+    pCam->Front = temp;
+
+    pCam->Up = CVector(CMaths::Sin(roll), 0.0f, CMaths::Cos(roll));
+    CVector TempRight = CrossProduct(pCam->Front, pCam->Up);
+    TempRight.Normalise();
+    pCam->Up = CrossProduct(TempRight, pCam->Front);
+
+    if (pCam->Front.x == 0.0f && pCam->Front.y == 0.0f)
+    {
+        pCam->Front.x = 0.0001f;
+        pCam->Front.y = 0.0001f;
+    }
+
+    TempRight = CrossProduct(pCam->Front, pCam->Up);
+    TempRight.Normalise();
+    pCam->Up = CrossProduct(TempRight, pCam->Front);
+
+    pCam->Up = CVector(0.0f, 0.0f, 1.0f);
+    pCam->Front.Normalise();
+    if (pCam->Front.x == 0.0f && pCam->Front.y == 0.0f)
+    {
+        pCam->Front.x = 0.0001f;
+        pCam->Front.y = 0.0001f;
+    }
+
+    TempRight = CrossProduct(pCam->Front, pCam->Up);
+    TempRight.Normalise();
+    pCam->Up = CrossProduct(TempRight, pCam->Front);
+}
+
+void CHandShaker::Process(float degree)
+{
+    CVector scaleReaction;
+    scaleReaction.x = scaleReactionMin + CMaths::Abs(ang.x / lim.x) * (scaleReactionMax - scaleReactionMin);
+    scaleReaction.y = scaleReactionMin + (scaleReactionMax - scaleReactionMin) * CMaths::Abs(ang.y / lim.y);
+    scaleReaction.z = scaleReactionMin + (scaleReactionMax - scaleReactionMin) * CMaths::Abs(ang.z / lim.z);
+
+    if ((ang.x > 0.0f && vel.x > 0.0f) || (ang.x < 0.0f && vel.x < 0.0f))
+        scaleReaction.x *= slow.x;
+    if ((ang.y > 0.0f && vel.y > 0.0f) || (ang.y < 0.0f && vel.y < 0.0f))
+        scaleReaction.y *= slow.y;
+    if ((ang.z > 0.0f && vel.z > 0.0f) || (ang.z < 0.0f && vel.z < 0.0f))
+        scaleReaction.z *= slow.z;
+
+    // PC builds rDelta in one go and negates it with *= -1, where Android sets each component and negates it
+    CVector rDelta(scaleReaction.x * CGeneral::GetRandomNumberInRange(0.0f, motion.x),
+                   scaleReaction.y * CGeneral::GetRandomNumberInRange(0.0f, motion.y),
+                   scaleReaction.z * CGeneral::GetRandomNumberInRange(0.0f, motion.z));
+
+    if (ang.x > 0.0f)
+        rDelta.x *= -1.0f;
+    if (ang.y > 0.0f)
+        rDelta.y *= -1.0f;
+    if (ang.z > 0.0f)
+        rDelta.z *= -1.0f;
+
+    vel += rDelta;
+
+    float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / 33.333333f;
+    int32 twitch = CGeneral::GetRandomNumberInRange(1, (int32)(timeExpiredScale * twitchFreq));
+
+    if (twitch == 2)
+    {
+        vel += CVector(CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
+                       CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
+                       CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel));
+    }
+
+    ang += vel * timeExpiredScale;
+
+    if (ang.x > lim.x)
+        ang.x = lim.x;
+    else if (ang.x < -lim.x)
+        ang.x = -lim.x;
+    if (ang.y > lim.y)
+        ang.y = lim.y;
+    else if (ang.y < -lim.y)
+        ang.y = -lim.y;
+    if (ang.z > lim.z)
+        ang.z = lim.z;
+    else if (ang.z < -lim.z)
+        ang.z = -lim.z;
+
+    resultMat.SetRotate(ang.x * degree, ang.y * degree, ang.z * degree);
 }
 
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
