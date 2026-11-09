@@ -238,6 +238,106 @@ void CPickups::RemovePickupObjects()
     }
 }
 
+Int32 CPickups::GenerateNewOne(CVector Coors, UInt32 ModelIndex, UInt8 Type, UInt32 ArgMonetaryValue,
+                               UInt32 ArgMoneyPerDay, bool bPingOutOfPlayer, char *pString)
+{
+    Int32 FreeSlot;
+    bool bFoundFreeSlot = false;
+
+    if (!(Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_NAUTICAL_MINE_INACTIVE && bPingOutOfPlayer == false))
+    {
+        FreeSlot = NUMPICKUPS - 1;
+        while (FreeSlot >= 0 && aPickUps[FreeSlot].Type != PICKUP_NONE)
+            FreeSlot--;
+        if (FreeSlot >= 0)
+            bFoundFreeSlot = true;
+    }
+
+    if (!bFoundFreeSlot)
+    {
+        FreeSlot = 0;
+        while (FreeSlot < NUMPICKUPS && aPickUps[FreeSlot].Type != PICKUP_NONE)
+            FreeSlot++;
+        if (FreeSlot < NUMPICKUPS)
+            bFoundFreeSlot = true;
+    }
+
+    if (!bFoundFreeSlot)
+    {
+        FreeSlot = 0;
+        while (FreeSlot < NUMPICKUPS && aPickUps[FreeSlot].Type != PICKUP_MONEY)
+            FreeSlot++;
+
+        if (FreeSlot >= NUMPICKUPS)
+        {
+            FreeSlot = 0;
+            while (FreeSlot < NUMPICKUPS && aPickUps[FreeSlot].Type != PICKUP_ONCE_TIMEOUT &&
+                   aPickUps[FreeSlot].Type != PICKUP_ONCE_TIMEOUT_SLOW)
+                FreeSlot++;
+        }
+
+        // returning here, where Android tests FreeSlot < NUMPICKUPS, makes the call below rare enough that cl calls
+        // FindTextIndexForString as the original does, where it inlines it otherwise: the code is the same
+        if (FreeSlot >= NUMPICKUPS)
+            return -1;
+        aPickUps[FreeSlot].GetRidOfObjects();
+    }
+
+    if (FreeSlot >= NUMPICKUPS)
+        return -1;
+
+    aPickUps[FreeSlot].Type = Type;
+    aPickUps[FreeSlot].State = PICKUP_STATE_ON;
+    aPickUps[FreeSlot].MonetaryValue = ArgMonetaryValue;
+    aPickUps[FreeSlot].MoneyPerDay = ArgMoneyPerDay;
+    aPickUps[FreeSlot].CurrentValue = 0.0f;
+    aPickUps[FreeSlot].RegenerationTime = CTimer::GetTimeInMilliseconds();
+    aPickUps[FreeSlot].bHelpMessageDisplayed = false;
+    aPickUps[FreeSlot].bNoAmmo = bPingOutOfPlayer;
+
+    if (Type == PICKUP_ONCE_TIMEOUT)
+    {
+        aPickUps[FreeSlot].RegenerationTime = CTimer::GetTimeInMilliseconds() + 20000;
+    }
+    if (Type == PICKUP_ONCE_TIMEOUT_SLOW)
+    {
+        aPickUps[FreeSlot].RegenerationTime = CTimer::GetTimeInMilliseconds() + 120000;
+    }
+    if (Type == PICKUP_MONEY)
+    {
+        aPickUps[FreeSlot].RegenerationTime = CTimer::GetTimeInMilliseconds() + 30000;
+    }
+    if (Type == PICKUP_MINE_INACTIVE || Type == PICKUP_MINE_ARMED)
+    {
+        aPickUps[FreeSlot].Type = PICKUP_MINE_INACTIVE;
+        aPickUps[FreeSlot].RegenerationTime = CTimer::GetTimeInMilliseconds() + 1500;
+    }
+
+    if (Type == PICKUP_NAUTICAL_MINE_INACTIVE || Type == PICKUP_NAUTICAL_MINE_ARMED)
+    {
+        aPickUps[FreeSlot].Type = PICKUP_NAUTICAL_MINE_INACTIVE;
+        aPickUps[FreeSlot].RegenerationTime = CTimer::GetTimeInMilliseconds() + 1500;
+    }
+
+    aPickUps[FreeSlot].MI = ModelIndex;
+
+    aPickUps[FreeSlot].TextIndex = CPickup::FindTextIndexForString(pString);
+
+    aPickUps[FreeSlot].SetCoors(Coors);
+
+    aPickUps[FreeSlot].bIsPickupNearby = aPickUps[FreeSlot].IsPickUpCloseEnoughForObjects();
+    aPickUps[FreeSlot].pObject = NULL;
+
+    if (aPickUps[FreeSlot].bIsPickupNearby)
+    {
+        aPickUps[FreeSlot].GiveUsAPickUpObject(&aPickUps[FreeSlot].pObject, -1);
+        if (aPickUps[FreeSlot].pObject)
+            CWorld::Add(aPickUps[FreeSlot].pObject);
+    }
+
+    return GetNewUniquePickupIndex(FreeSlot);
+}
+
 void CPickups::RemovePickUpsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {
     for (Int32 C = 0; C < NUMPICKUPS; C++)
