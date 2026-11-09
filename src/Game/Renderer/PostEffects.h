@@ -25,6 +25,15 @@ public:
     static float m_fHeatHazeFXFadeSpeed;
     static float m_fHeatHazeFXInsideBuildingFadeSpeed;
     static bool IsVisionFXActive();
+    // stream.ini's pe_* settings (CStreaming::ReadIniFile)
+    static float SCREEN_EXTRA_MULT_CHANGE_RATE;
+    static float SCREEN_EXTRA_MULT_BASE_CAP;
+    static float SCREEN_EXTRA_MULT_BASE_MULT;
+    static int32 m_colourLeftUOffset;
+    static int32 m_colourRightUOffset;
+    static int32 m_colourTopVOffset;
+    static int32 m_colourBottomVOffset;
+    static bool m_bRadiosity;
     struct imf
     {
         RwReal screenZ;  // 0x0

@@ -105,7 +105,7 @@ extern __ftol2:near
 extern _eh_handler_474900:near
 extern _enableThermalVision:near
 extern aDummy:byte
-extern currentPopcycleGroup:byte
+extern _ZN9CPopCycle18m_nCurrentZoneTypeE:byte
 extern g_fx:byte
 extern strcasecmp:near
 extern strncmp:near
@@ -1186,7 +1186,7 @@ mov dword ptr [eax + 015Ch], edx
 xor al, al
 jmp near ptr loc_476122
 @@opcode_08D3:
-mov eax, dword ptr ds:[currentPopcycleGroup]
+mov eax, dword ptr ds:[_ZN9CPopCycle18m_nCurrentZoneTypeE]
 push 1
 mov ecx, esi
 mov dword ptr ds:[ScriptParams], eax

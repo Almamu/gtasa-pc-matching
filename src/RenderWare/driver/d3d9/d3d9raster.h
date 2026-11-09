@@ -19,10 +19,11 @@ struct _rwD3D9RasterExt
     RwUInt8 alpha; /* the pixels aren't all opaque */
     RwUInt8 cube : 4; /* a cube texture, whose surface is the face below */
     RwUInt8 face : 4; /* D3DCUBEMAP_FACES */
-    RwUInt8 pad0a : 4;
+    RwUInt8 autoMipmap : 4; /* D3D makes its mip levels (D3DUSAGE_AUTOGENMIPMAP), so they aren't made after a lock */
     RwUInt8 compressed : 4; /* a DXT format, which d3d9convrt can't convert to or from */
-    RwUInt8 unk0b; /* the palette is only copied while this is 0 */
-    RwUInt8 pad0c[0xc];
+    RwUInt8 lockedMipLevel; /* the mip level _rwD3D9RasterLock locked (the palette is only copied for level 0) */
+    LPDIRECT3DSURFACE9 lockedSurface; /* the surface _rwD3D9RasterLock locked */
+    D3DLOCKED_RECT lockedRect; /* and where its pixels are */
     D3DFORMAT d3dFormat;
     LPDIRECT3DSWAPCHAIN9 swapChain; /* a camera raster attached to a window (RwD3D9CameraAttachWindow) */
     HWND window; /* that window */
@@ -37,8 +38,15 @@ struct _rwD3D9FormatInfo
 {
     RwUInt8 alpha;
     RwUInt8 depth; /* bits per pixel */
-    RwUInt8 pad02;
-    RwUInt8 rwFormat; /* its RwRasterFormat >> 8, as RwRaster's cFormat keeps it */
+    union
+    {
+        RwUInt16 rasterFormat; /* its RwRasterFormat, which _rwD3D9RasterPluginAttach writes whole */
+        struct
+        {
+            RwUInt8 pad02;
+            RwUInt8 rwFormat; /* its RwRasterFormat >> 8, as RwRaster's cFormat keeps it */
+        };
+    };
 };
 
 /* Per RenderWare pixel format (rwRASTERFORMAT1555 >> 8 and the rest), its D3D format */

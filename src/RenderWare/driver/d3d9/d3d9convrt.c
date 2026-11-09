@@ -1647,7 +1647,7 @@ D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image)
             }
         }
 
-        if (!rasExt->unk0b && raster->palette)
+        if (!rasExt->lockedMipLevel && raster->palette)
         {
             memcpy(raster->palette, image->palette, (1 << image->depth) * sizeof(RwRGBA));
         }

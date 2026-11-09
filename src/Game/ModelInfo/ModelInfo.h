@@ -26,7 +26,9 @@ class CModelInfo
     static int32 ms_lastPositionSearched;
 
 public:
+    static void Initialise();
     static CBaseModelInfo *GetModelInfo(int32 nModelIndex) { return ms_modelInfoPtrs[nModelIndex]; }
+    static void ResetModelInfoSearch() { ms_lastPositionSearched = 0; }
     static CBaseModelInfo *GetModelInfoUInt16(const char *pName, UInt16 *pIndex);
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 *pIndex);
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 start, int32 end);
