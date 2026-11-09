@@ -17,11 +17,14 @@ name,label
 ??_C@_04JMOKAGMG@down?$AA@,aDown
 ??_C@_05DHJDAOHK@right?$AA@,aRight
 ??_C@_05DIALNFFA@?$CFs?5?$CFd?$AA@,aSD_0
+??_C@_05DNIIFBMG@?$CFs?5?$CFs?$AA@,aSS_1
 ??_C@_05EHHFIDDJ@MELEE?$AA@,aMelee
 ??_C@_05HOBDIAO@fonts?$AA@,aFonts
 ??_C@_05JLPJPDMH@downA?$AA@,aDowna
+??_C@_05KDNLHNC@?$CFs?5?$CFf?$AA@,aSF
 ??_C@_05MEAOHPFH@leftA?$AA@,aLefta
 ??_C@_05MFKOBFIJ@font1?$AA@,aFont1
+??_C@_05NOHMIIAN@?$CFs?5?$CFx?$AA@,aSX
 ??_C@_05OOIDEGEK@font2?$AA@,aFont2
 ??_C@_05POJDHNDD@fistm?$AA@,aFistm
 ??_C@_06DLPGJKHM@?$CFf?$CFf?$CFf?$AA@,aFFF_0
@@ -40,8 +43,10 @@ name,label
 ??_C@_08EHCDEKPE@siteM16m?$AA@,aSitem16m
 ??_C@_08HAIKMFBJ@vehicles?$AA@,aVehicles_0
 ??_C@_08JLFJPGN@Ped?5Init?$AA@,aPedInit
+??_C@_08NAPCHCCO@?$CFs?5?$CFf?5?$CFf?$AA@,aSFF
 ??_C@_08OCBIGBJ@SkipIcon?$AA@,aSkipicon
 ??_C@_08PKKGOGAD@particle?$AA@,aParticle
+??_C@_09DEBCOLGP@END_COMBO?$AA@,aEnd_combo
 ??_C@_09EFFMOPMD@pe_rightx?$AA@,aPe_rightx
 ??_C@_09INAHPHAC@SkipIconA?$AA@,aSkipicona
 ??_C@_09KIKAJFHI@radardisc?$AA@,aRadardisc
@@ -64,6 +69,7 @@ name,label
 ??_C@_0BF@DGLFOKLN@models?2coll?2peds?4col?$AA@,aModelsCollPeds
 ??_C@_0BF@FNDOENMA@Setup?5game?5variables?$AA@,aSetupGameVaria
 ??_C@_0BF@OIJMNHAJ@Procedural?5Interiors?$AA@,aProceduralInte
+??_C@_0BL@BIFKEKGD@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFs?5?$CFd?5?$CFd?5?$CFd?5?$CFf?$AA@,aSFFFSDDDF
 ??_C@_0CB@PFJFLOIO@?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFd?5?$CFd@,aSFFDDDDFFDD
 ??_C@_0EI@EHEJLNAE@?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aDDDDDDDDDDDD_0
 ??_C@_0L@BNEGFOHC@stream?4ini?$AA@,aStream_ini
@@ -80,6 +86,7 @@ name,label
 ??_C@_0L@LHBECHNP@radardiscA?$AA@,aRadardisca
 ??_C@_0L@LNNNJEPH@Load?5scene?$AA@,aLoadScene
 ??_C@_0L@NPJKNFNP@RANDOM?4grp?$AA@,aRandom_grp
+??_C@_0M@BAGLEDBI@START_COMBO?$AA@,aStart_combo
 ??_C@_0M@BELPEGBC@GangMbr?4ped?$AA@,aGangmbr_ped
 ??_C@_0M@CKACIBKA@AREA_EFFECT?$AA@,aArea_effect
 ??_C@_0M@GJGLGADO@siterocketm?$AA@,aSiterocketm
@@ -91,15 +98,19 @@ name,label
 ??_C@_0M@JKDHBIPD@Fireman?4ped?$AA@,aFireman_ped
 ??_C@_0M@MBMMFEDI@Setup?5paths?$AA@,aSetupPaths
 ??_C@_0M@MNAKMGJC@Setup?5water?$AA@,aSetupWater
+??_C@_0M@NBHKAEGK@?$CFs?5?$CFf?5?$CFf?5?$CFf?$AA@,aSFFF
 ??_C@_0M@NFFNHJFL@Indoors?4ped?$AA@,aIndoors_ped
 ??_C@_0M@PDCACLEI@INSTANT_HIT?$AA@,aInstant_hit
 ??_C@_0N@DAEBDONN@Load?5scripts?$AA@,aLoadScripts
+??_C@_0N@FNJIIOHO@START_LEVELS?$AA@,aStart_levels
 ??_C@_0N@NGBAFAFD@POPCYCLE?4DAT?$AA@,aPopcycle_dat
 ??_C@_0O@FOHBPMC@devkit_memory?$AA@,aDevkit_memory
 ??_C@_0O@FPLJLBOH@Add?5Particles?$AA@,aAddParticles
 ??_C@_0O@IBCNEPHL@pe_bRadiosity?$AA@,aPe_bradiosity
 ??_C@_0P@BFGPCCBJ@MODELS?2HUD?4TXD?$AA@,aModelsHud_txd
 ??_C@_0P@DJDFIJK@radarRingPlane?$AA@,aRadarringplane
+??_C@_0P@FIKBPCLK@DATA?2melee?4dat?$AA@,aDataMelee_dat
+??_C@_0P@LDNKNIEM@END_MELEE_DATA?$AA@,aEnd_melee_data
 ??_C@_0P@OKIGHMKK@data?2decision?2?$AA@,aDataDecision
 ??_C@_0P@PACANEKA@dontbuildpaths?$AA@,aDontbuildpaths
 ??_U@YAPAXI@Z,_Znaj
@@ -216,6 +227,8 @@ name,label
 ?ifpFilesAllocated@@3HA,_ifpFilesAllocated
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
+?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
+?m_aHitOffset@CTaskSimpleFight@@2PAVCVector@@A,_ZN16CTaskSimpleFight12m_aHitOffsetE
 ?m_bRadiosity@CPostEffects@@2_NA,_ZN12CPostEffects12m_bRadiosityE
 ?m_colourBottomVOffset@CPostEffects@@2HA,_ZN12CPostEffects21m_colourBottomVOffsetE
 ?m_colourLeftUOffset@CPostEffects@@2HA,_ZN12CPostEffects19m_colourLeftUOffsetE
@@ -308,6 +321,7 @@ name,label
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
 ?ms_fLODDistance@CDraw@@1MA,_ZN5CDraw15ms_fLODDistanceE
 ?ms_memoryAvailable@CStreaming@@2IA,_ZN10CStreaming18ms_memoryAvailableE
+?ms_numAnimAssocDefinitions@CAnimManager@@1HA,_animationStyleCount
 ?ms_numAnimations@CAnimManager@@1HA,_ZN12CAnimManager16ms_numAnimationsE
 ?pAmbient@@3PAURpLight@@A,pAmbient
 ?pDirect@@3PAURpLight@@A,pDirect
@@ -332,6 +346,8 @@ __local_src_Game_Core_Init_overlay__unk_86ab80,unk_86ab80
 __local_src_Game_Core_Init_overlay__unk_86ab84,unk_86ab84
 __local_src_Game_Core_Init_overlay__unk_bd0130,unk_bd0130
 __local_src_Game_Core_Init_overlay__unk_bd0134,unk_bd0134
+__real@00000000,fZero
+__real@3d088889,unk_858f10
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne

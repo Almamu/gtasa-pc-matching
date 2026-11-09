@@ -1581,3 +1581,164 @@ void CPopCycle::Initialise()
 
     CFileMgr::CloseFile(fid);
 }
+
+void CTaskSimpleFight::LoadMeleeData()
+{
+    for (int32 i = 0; i < MCOMBO_NUM - MCOMBO_UNARMED_1; i++)
+    {
+        m_aComboData[i].nAnimGroup = ANIM_MELEE_UNARMED_1;
+        m_aComboData[i].fGroupRange = 1.5f;
+        for (int32 j = 0; j < 5; j++)
+        {
+            m_aComboData[i].aFireTime[j] = 100.0f;
+            m_aComboData[i].aComboTime[j] = 100.0f;
+            m_aComboData[i].aRadius[j] = 1.0f;
+            m_aComboData[i].aHitLevel[j] = MHIT_LEVEL_NUM;
+            m_aComboData[i].aDamage[j] = 0;
+
+            m_aComboData[i].aHitSound[j] = 0;
+            m_aComboData[i].aAltHitSound[j] = 0;
+        }
+        m_aComboData[i].aGroundLoopStart = 0.0f;
+        m_aComboData[i].aBlockLoopStart = 100.0f;
+        m_aComboData[i].aBlockLoopEnd = 100.0f;
+        m_aComboData[i].nFlags = 0;
+    }
+
+    for (int32 i = 0; i < 7; i++)
+    {
+        m_aHitOffset[i] = CVector(0.0f, 0.75f, 0.0f);
+    }
+
+    uint32 filePosn = 0;
+    uint8 lineNo = 0;
+
+    char aDataType[32], aTempName[32];
+    float fRange;
+    float fHitTime, fChainTime, fRadius;
+    int32 nDamage, nFlags;
+    int32 nHitSound, nAltHitSound;
+    float fGroundLoop;
+    CVector vecHitLevel;
+
+    int32 fid = CFileMgr::OpenFile("DATA\\melee.dat", "rb");
+    char *pLine;
+
+    int32 nCurrentCombo = 0;
+    int32 nCurrentLine = 0;
+    int32 nCurrentAttack = 0;
+    bool bReadingCombo = false;
+    bool bReadingLevels = false;
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (!strncmp(pLine, "END_MELEE_DATA", 14))
+            break;
+
+        if (bReadingCombo || bReadingLevels)
+        {
+            if (!strncmp(pLine, "END_COMBO", 9))
+            {
+                if (bReadingCombo)
+                    nCurrentCombo++;
+                nCurrentLine = 0;
+                bReadingCombo = false;
+                bReadingLevels = false;
+            }
+            else if (bReadingLevels)
+            {
+                sscanf(pLine, "%s %f %f %f", aDataType, &vecHitLevel.x, &vecHitLevel.y, &vecHitLevel.z);
+                m_aHitOffset[nCurrentLine] = vecHitLevel;
+                nCurrentLine++;
+            }
+            else
+            {
+                nCurrentLine++;
+                switch (nCurrentLine)
+                {
+                case 1:
+                    sscanf(pLine, "%s %s", aDataType, aTempName);
+                    for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                    {
+                        if (!strcmp(aTempName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                        {
+                            m_aComboData[nCurrentCombo].nAnimGroup = (AssocGroupId)i;
+                            break;
+                        }
+                    }
+                    break;
+                case 2:
+                    sscanf(pLine, "%s %f", aDataType, &fRange);
+                    m_aComboData[nCurrentCombo].fGroupRange = fRange;
+                    break;
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    fGroundLoop = 0.0f;
+                    sscanf(pLine, "%s %f %f %f %s %d %d %d %f", aDataType, &fHitTime, &fChainTime, &fRadius, aTempName,
+                           &nDamage, &nHitSound, &nAltHitSound, &fGroundLoop);
+                    switch (nCurrentLine)
+                    {
+                    case 3:
+                        nCurrentAttack = 0;
+                        break;
+                    case 4:
+                        nCurrentAttack = 1;
+                        break;
+                    case 5:
+                        nCurrentAttack = 2;
+                        break;
+                    case 6:
+                        nCurrentAttack = 3;
+                        break;
+                    case 7:
+                        nCurrentAttack = 4;
+                        break;
+                    }
+
+                    m_aComboData[nCurrentCombo].aFireTime[nCurrentAttack] = fHitTime * (1.0f / 30.0f);
+                    m_aComboData[nCurrentCombo].aComboTime[nCurrentAttack] = fChainTime * (1.0f / 30.0f);
+                    m_aComboData[nCurrentCombo].aRadius[nCurrentAttack] = fRadius;
+                    m_aComboData[nCurrentCombo].aHitLevel[nCurrentAttack] = GetHitLevel(aTempName);
+                    m_aComboData[nCurrentCombo].aDamage[nCurrentAttack] = nDamage;
+                    m_aComboData[nCurrentCombo].aHitSound[nCurrentAttack] = GetHitSound(nHitSound);
+                    m_aComboData[nCurrentCombo].aAltHitSound[nCurrentAttack] = GetHitSound(nAltHitSound);
+
+                    if (fGroundLoop > 0.0f)
+                    {
+                        m_aComboData[nCurrentCombo].aGroundLoopStart = fGroundLoop * (1.0f / 30.0f);
+                    }
+                    break;
+                case 8:
+                    sscanf(pLine, "%s %f %f", aDataType, &fHitTime, &fChainTime);
+                    m_aComboData[nCurrentCombo].aBlockLoopStart = fHitTime * (1.0f / 30.0f);
+                    m_aComboData[nCurrentCombo].aBlockLoopEnd = fChainTime * (1.0f / 30.0f);
+                    break;
+                case 9:
+                    sscanf(pLine, "%s %x", aDataType, &nFlags);
+                    m_aComboData[nCurrentCombo].nFlags = nFlags;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            if (!strncmp(pLine, "START_COMBO", 11))
+                bReadingCombo = true;
+            else if (!strncmp(pLine, "START_LEVELS", 12))
+                bReadingLevels = true;
+        }
+
+        // the DWARF has lineNo as a constant 0: the increment is dead, but it gives every pass that doesn't
+        // `continue` one common tail (lines 5284-5291 have no code), which puts the loop's latch after the
+        // '#'/'\0' test as in the original (a dead filePosn++ compiles the same)
+        lineNo++;
+    }
+
+    CFileMgr::CloseFile(fid);
+}
