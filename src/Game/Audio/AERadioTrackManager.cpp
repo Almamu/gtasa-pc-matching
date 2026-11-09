@@ -47,6 +47,43 @@ enum
     NUM_AUDIO_TRACKS = 1922,
 };
 
+// the talk station's shows, from Android
+enum eTalkRadioShows
+{
+    TALK_SHOW_AREA53_1,
+    TALK_SHOW_AREA53_2,
+    TALK_SHOW_AREA53_3,
+    TALK_SHOW_ENTERTAIN_1,
+    TALK_SHOW_ENTERTAIN_2,
+    TALK_SHOW_ENTERTAIN_3,
+    TALK_SHOW_ENTERTAIN_LAZ_PROMO,
+    TALK_SHOW_I_SAY_U_SAY1,
+    TALK_SHOW_I_SAY_U_SAY2,
+    TALK_SHOW_LONELY_HEARTS1,
+    TALK_SHOW_LONELY_HEARTS2,
+    TALK_SHOW_LONELY_HEARTS3,
+    TALK_SHOW_MAURICE_PROMO1,
+    TALK_SHOW_MAURICE_PROMO2,
+    TALK_SHOW_MAURICE_SHOW1,
+    TALK_SHOW_MAURICE_SHOW2,
+    TALK_SHOW_NEWS_1,
+    TALK_SHOW_NEWS_2,
+    TALK_SHOW_NEWS_3,
+    TALK_SHOW_NEWS_4,
+    TALK_SHOW_NEWS_5,
+    TALK_SHOW_NEWS_6,
+    TALK_SHOW_NEWS_7,
+    TALK_SHOW_NEWS_8,
+    TALK_SHOW_NEWS_9,
+    TALK_SHOW_NEWS_10,
+    TALK_SHOW_NEWS_11,
+    TALK_SHOW_TIGHT_END1,
+    TALK_SHOW_TIGHT_END2,
+    TALK_SHOW_TRAVELLER1,
+    TALK_SHOW_TRAVELLER2,
+    NUM_TALK_SHOWS,
+};
+
 // CStats's stat index for the mission Truth 2 being passed
 #define STAT_PASSED_TRUTH2 338
 
@@ -89,7 +126,7 @@ extern Int32 gRadioMusicIntros[12][31][2];
 extern Int32 gRadioMusicOutros[12][31][2];
 extern Int32 gnRadioStationRestrictedAdverts[14][23];
 extern Int32 gnRadioStationSpecificNewsLookup[13][22];
-extern Int32 gnTalkRadioShowLengthsMs[31];
+extern Int32 gnTalkRadioShowLengthsMs[NUM_TALK_SHOWS];
 
 void CAERadioTrackManager::Reset()
 {
@@ -304,6 +341,198 @@ Int8 CAERadioTrackManager::GetCurrentRadioStationID()
 
 void CAERadioTrackManager::PlayRadioAnnouncement(UInt32 AnnouncementID)
 {
+}
+
+Int8 CAERadioTrackManager::ChooseTalkRadioShow()
+{
+    Bool8 bDuplicateTrack;
+    Int8 ShowHotList[NUM_TALK_SHOWS], i, ShowIndex = 0, SelectedShow;
+
+    for (i = 0; i < NUM_TALK_SHOWS; i++)
+        ShowHotList[i] = -1;
+
+    if (CStats::GetStatValue(PASSED_RYDER2) && !CStats::GetStatValue(PASSED_FARLIE3))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_MAURICE_SHOW1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_HEIST1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_MAURICE_SHOW2;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_SYNDICATE2))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_MAURICE_PROMO1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_SYNDICATE2) && !CStats::GetStatValue(PASSED_HEIST1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_MAURICE_PROMO2;
+        ShowIndex++;
+    }
+
+    if (CStats::GetStatValue(PASSED_CAT2) && !CStats::GetStatValue(PASSED_SYNDICATE1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_ENTERTAIN_LAZ_PROMO;
+        ShowIndex++;
+    }
+
+    if (CStats::GetStatValue(PASSED_SWEET2) && !CStats::GetStatValue(PASSED_LAFIN1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_ENTERTAIN_1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_SYNDICATE1) && !CStats::GetStatValue(PASSED_CASINO4))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_ENTERTAIN_2;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_CASINO4))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_ENTERTAIN_3;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_CAT1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_I_SAY_U_SAY1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_CAT1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_I_SAY_U_SAY2;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_BCRASH1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_LONELY_HEARTS1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_BCRASH1) && !CStats::GetStatValue(PASSED_ZERO1) &&
+             !CStats::GetStatValue(PASSED_DESERT1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_LONELY_HEARTS2;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_DESERT1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_LONELY_HEARTS3;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_GARAGE1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_TIGHT_END1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_GARAGE1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_TIGHT_END2;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_BCESAR4))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_TRAVELLER1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_BCESAR4))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_TRAVELLER2;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_LAFIN2))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_AREA53_1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_GARAGE2) && !CStats::GetStatValue(PASSED_DESERT4))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_AREA53_2;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_DESERT12))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_AREA53_3;
+        ShowIndex++;
+    }
+
+    if (!CStats::GetStatValue(PASSED_SWEET2))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_1;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_SWEET2) && !CStats::GetStatValue(PASSED_STRAP3))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_2;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_STRAP3) && !CStats::GetStatValue(PASSED_LAFIN2))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_3;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_LAFIN2) && !CStats::GetStatValue(PASSED_ZERO1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_4;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_ZERO1) && !CStats::GetStatValue(PASSED_SYNDICATE_AND_WOOZIE))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_5;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_SYNDICATE_AND_WOOZIE) && !CStats::GetStatValue(PASSED_CASINO7))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_6;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_CASINO7) && !CStats::GetStatValue(PASSED_HEIST8))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_7;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_HEIST8) && !CStats::GetStatValue(PASSED_MANSION2))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_8;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(PASSED_MANSION2) && !CStats::GetStatValue(STARTED_RIOT1))
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_9;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(STARTED_RIOT1) && CStats::GetStatValue(CITIES_PASSED) != 4.0f)
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_10;
+        ShowIndex++;
+    }
+    else if (CStats::GetStatValue(CITIES_PASSED) == 4.0f)
+    {
+        ShowHotList[ShowIndex] = TALK_SHOW_NEWS_11;
+        ShowIndex++;
+    }
+
+    // unlike Android's, there's no cap on the retries and no removed-track test
+    do
+    {
+        SelectedShow = ShowHotList[CAEAudioUtility::GetRandomNumberInRange(0, ShowIndex - 1)];
+        bDuplicateTrack = FALSE;
+        for (i = 0; i < ShowIndex - 1; i++)
+        {
+            if (SelectedShow == m_nMusicTrackIndexHistory[RS_TALK][i])
+            {
+                bDuplicateTrack = TRUE;
+                break;
+            }
+        }
+    } while (bDuplicateTrack);
+
+    return SelectedShow;
 }
 
 #ifdef NONMATCHING
