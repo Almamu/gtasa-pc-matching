@@ -83,6 +83,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 67b5b0,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskSimpleJetPack@@UBEHXZ,matching,16,90,,,,
 67b5c0,src/Game/Task/TaskJumpFall.cpp,?ProcessAnims@CTaskSimpleJetPack@@AAE_NPAVCPed@@@Z,matching,160,90,,,,
 67b660,src/Game/Task/TaskJumpFall.cpp,?DropJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,matching,176,90,,,,
+67b710,src/Game/Task/TaskJumpFall.cpp,?ProcessControlAI@CTaskSimpleJetPack@@AAEXPAVCPed@@@Z,matching,16,90,,,,
 67b720,src/Game/Task/TaskJumpFall.cpp,?ApplyRollAndPitch@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,matching,208,90,,,,
 67b7f0,src/Game/Task/TaskJumpFall.cpp,?DoJetPackEffect@CTaskSimpleJetPack@@AAEXPAVCPed@@@Z,matching,544,90,,,,
 67ba10,src/Game/Task/TaskJumpFall.cpp,?StopJetPackEffect@CTaskSimpleJetPack@@AAEXXZ,matching,48,90,,,,
