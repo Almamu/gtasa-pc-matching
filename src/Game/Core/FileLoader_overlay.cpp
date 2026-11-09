@@ -30,6 +30,7 @@
 #include "../Objects/ObjectData.h"
 #include "../Peds/PedType.h"
 #include "../Peds/population.h"
+#include "../Renderer/2DEffect.h"
 #include "../Renderer/occlusion.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/zonecull.h"
@@ -1084,6 +1085,262 @@ void CFileLoader::LoadScene(const char *pFilename)
 
 void MatchModelStringUint16(char *pName, UInt16 ModelIndex)
 {
+}
+
+void CFileLoader::Load2dEffect(const char *pLine)
+{
+    int32 id;
+    int32 type;
+    float x, y, z;
+
+    sscanf(pLine, "%d %f %f %f %d", &id, &x, &y, &z, &type);
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
+
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(id);
+
+    C2dEffect *pEffect = CModelInfo::Get2dEffectStore().GetNextItem();
+
+    pModelInfo->Add2dEffect(pEffect);
+    pEffect->m_posn.x = x;
+    pEffect->m_posn.y = y;
+    pEffect->m_posn.z = z;
+    pEffect->m_type = type;
+
+    switch (type)
+    {
+    case ET_ROADSIGN:
+    {
+        float rsWidth, rsHeight, rsRotX, rsRotY, rsRotZ;
+        uint32 flags32;
+        char text1[33] = {' '};
+        char text2[33] = {' '};
+        char text3[33] = {' '};
+        char text4[33] = {' '};
+
+        sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %d %s %s %s %s", &id, &x, &y, &z, &type, &rsWidth, &rsHeight,
+               &rsRotX, &rsRotY, &rsRotZ, &flags32, text1, text2, text3, text4);
+
+        pEffect->attr.rs.width = rsWidth;
+        pEffect->attr.rs.height = rsHeight;
+        pEffect->attr.rs.rotX = rsRotX;
+        pEffect->attr.rs.rotY = rsRotY;
+        pEffect->attr.rs.rotZ = rsRotZ;
+        pEffect->attr.rs.flags = flags32;
+
+        // the sign's four lines, 16 characters each, in one table
+        char *textTabPtr = (char *)CMemoryMgr::Malloc(64, 0);
+        pEffect->attr.rs.textTabPtr = textTabPtr;
+        char *dstText1 = textTabPtr;
+        char *dstText2 = textTabPtr + 16;
+        char *dstText3 = textTabPtr + 32;
+        char *dstText4 = textTabPtr + 48;
+        memcpy(dstText1, text1, 16);
+        memcpy(dstText2, text2, 16);
+        memcpy(dstText3, text3, 16);
+        memcpy(dstText4, text4, 16);
+
+        pEffect->attr.rs.m_rsAtomic = NULL;
+        break;
+    }
+    case ET_LIGHT:
+    {
+        char coronaName[32];
+        char shadowName[32];
+        char *pName;
+        int32 shadowAlpha, flashiness, reflectionType, lensFlareType, flags;
+        int32 colR, colG, colB, colA, shadowDepth, lightDirX, lightDirY, lightDirZ;
+
+        sscanf(pLine, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &type, &colR, &colG, &colB, &colA);
+
+        while (*pLine++ != '"')
+            ;
+        pName = coronaName;
+        while (*pLine != '"')
+            *pName++ = *pLine++;
+        *pName = '\0';
+        pLine++;
+        while (*pLine++ != '"')
+            ;
+        pName = shadowName;
+        while (*pLine != '"')
+            *pName++ = *pLine++;
+        *pName = '\0';
+        pLine++;
+
+        sscanf(pLine, "%f %f %f %f %d %d %d %d %d %d %d %d %d", &pEffect->attr.l.m_lodDistance, &pEffect->attr.l.m_size,
+               &pEffect->attr.l.m_coronaSize, &pEffect->attr.l.m_shadowSize, &shadowAlpha, &flashiness, &reflectionType,
+               &lensFlareType, &flags, &shadowDepth, &lightDirX, &lightDirY, &lightDirZ);
+
+        pEffect->attr.l.m_colour.red = colR;
+        pEffect->attr.l.m_colour.green = colG;
+        pEffect->attr.l.m_colour.blue = colB;
+        pEffect->attr.l.m_colour.alpha = colA;
+        pEffect->attr.l.m_shadowAlpha = shadowAlpha;
+        pEffect->attr.l.m_flashiness = flashiness;
+        pEffect->attr.l.m_reflectionType = reflectionType;
+        pEffect->attr.l.m_lensFlareType = lensFlareType;
+        pEffect->attr.l.m_flags = flags;
+        pEffect->attr.l.m_shadowDepth = shadowDepth;
+        pEffect->attr.l.m_lightDirX = lightDirX;
+        pEffect->attr.l.m_lightDirY = lightDirY;
+        pEffect->attr.l.m_lightDirZ = lightDirZ;
+
+        pEffect->attr.l.m_pCoronaTex = RwTextureRead(coronaName, NULL);
+        pEffect->attr.l.m_pShadowTex = RwTextureRead(shadowName, NULL);
+
+        if (flags & 4)
+            pEffect->attr.l.m_flags &= ~2;
+        break;
+    }
+    case ET_PARTICLE:
+        sscanf(pLine, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, pEffect->attr.p.m_name);
+        break;
+    case ET_PEDQUEUE:
+    {
+        int32 lookatType;
+        int32 interest, lookAt;
+        char scriptName[128];
+
+        sscanf(pLine, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %s", &id, &x, &y, &z, &type, &lookatType,
+               &pEffect->attr.q.m_queueDir.x, &pEffect->attr.q.m_queueDir.y, &pEffect->attr.q.m_queueDir.z,
+               &pEffect->attr.q.m_useDir.x, &pEffect->attr.q.m_useDir.y, &pEffect->attr.q.m_useDir.z,
+               &pEffect->attr.q.m_forwardDir.x, &pEffect->attr.q.m_forwardDir.y, &pEffect->attr.q.m_forwardDir.z,
+               &interest, &lookAt, scriptName);
+
+        pEffect->attr.q.m_type = lookatType;
+
+        strcpy(pEffect->attr.q.m_scriptName, scriptName);
+        pEffect->attr.q.m_interest = interest;
+        pEffect->attr.q.m_lookAt = lookAt;
+        break;
+    }
+    case ET_INTERIOR:
+    {
+        float width, depth, height;
+        int32 seed, door;
+        int32 group = -1;
+        int32 status = 50;
+        int32 lDoorStart = -1;
+        int32 lDoorEnd = -1;
+        int32 tDoorStart = -1;
+        int32 tDoorEnd = -1;
+        int32 rDoorStart = -1;
+        int32 rDoorEnd = -1;
+        int32 lWindowStart = -1;
+        int32 lWindowEnd = -1;
+        int32 tWindowStart = -1;
+        int32 tWindowEnd = -1;
+        int32 rWindowStart = -1;
+        int32 rWindowEnd = -1;
+
+        int32 noGoLeft[3] = {-1, -1, -1};
+        int32 noGoBottom[3] = {-1, -1, -1};
+        int32 noGoWidth[3] = {-1, -1, -1};
+        int32 noGoDepth[3] = {-1, -1, -1};
+
+        // the type is read with %d straight into the effect (a byte), so it writes the next three too, which are set below
+        sscanf(
+            pLine,
+            "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d %d %d %d "
+            " %d %d %d %d",
+            &id, &x, &y, &z, &type, &pEffect->attr.i.m_type, &width, &depth, &height, &pEffect->attr.i.m_rot,
+            &door, &seed, &group, &status, &lDoorStart, &lDoorEnd, &tDoorStart, &tDoorEnd, &rDoorStart, &rDoorEnd,
+            &lWindowStart, &lWindowEnd, &tWindowStart, &tWindowEnd, &rWindowStart, &rWindowEnd, &noGoLeft[0],
+            &noGoBottom[0], &noGoWidth[0], &noGoDepth[0], &noGoLeft[1], &noGoBottom[1], &noGoWidth[1], &noGoDepth[1],
+            &noGoLeft[2], &noGoBottom[2], &noGoWidth[2], &noGoDepth[2]);
+
+        pEffect->attr.i.m_width = width;
+        pEffect->attr.i.m_depth = depth;
+        pEffect->attr.i.m_height = height;
+        pEffect->attr.i.m_door = door;
+        pEffect->attr.i.m_seed = seed;
+
+        pEffect->attr.i.m_group = group;
+        pEffect->attr.i.m_status = status;
+        pEffect->attr.i.m_lDoorStart = lDoorStart;
+        pEffect->attr.i.m_lDoorEnd = lDoorEnd;
+        pEffect->attr.i.m_tDoorStart = tDoorStart;
+        pEffect->attr.i.m_tDoorEnd = tDoorEnd;
+        pEffect->attr.i.m_rDoorStart = rDoorStart;
+        pEffect->attr.i.m_rDoorEnd = rDoorEnd;
+        pEffect->attr.i.m_lWindowStart = lWindowStart;
+        pEffect->attr.i.m_lWindowEnd = lWindowEnd;
+        pEffect->attr.i.m_tWindowStart = tWindowStart;
+        pEffect->attr.i.m_tWindowEnd = tWindowEnd;
+        pEffect->attr.i.m_rWindowStart = rWindowStart;
+        pEffect->attr.i.m_rWindowEnd = rWindowEnd;
+
+        pEffect->attr.i.m_noGoLeft[0] = noGoLeft[0];
+        pEffect->attr.i.m_noGoBottom[0] = noGoBottom[0];
+        pEffect->attr.i.m_noGoWidth[0] = noGoWidth[0];
+        pEffect->attr.i.m_noGoDepth[0] = noGoDepth[0];
+
+        pEffect->attr.i.m_noGoLeft[1] = noGoLeft[1];
+        pEffect->attr.i.m_noGoBottom[1] = noGoBottom[1];
+        pEffect->attr.i.m_noGoWidth[1] = noGoWidth[1];
+        pEffect->attr.i.m_noGoDepth[1] = noGoDepth[1];
+
+        pEffect->attr.i.m_noGoLeft[2] = noGoLeft[2];
+        pEffect->attr.i.m_noGoBottom[2] = noGoBottom[2];
+        pEffect->attr.i.m_noGoWidth[2] = noGoWidth[2];
+        pEffect->attr.i.m_noGoDepth[2] = noGoDepth[2];
+        break;
+    }
+    case ET_ENTRYEXIT:
+    {
+        int32 areacode;
+        int32 flags;
+        int32 extracol;
+        char name[16];
+
+        sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, &pEffect->attr.e.prot,
+               &pEffect->attr.e.wx, &pEffect->attr.e.wy, &pEffect->attr.e.spawnx, &pEffect->attr.e.spawny,
+               &pEffect->attr.e.spawnz, &pEffect->attr.e.spawnrot, &areacode, &flags, name, &extracol);
+
+        pEffect->attr.e.areacode = areacode;
+        pEffect->attr.e.flags = flags;
+        pEffect->attr.e.extracol = extracol;
+        strncpy(pEffect->attr.e.cTitle, name, 8);
+        break;
+    }
+    case ET_SUNGLARE:
+        break;
+    case ET_TRIGGERPOINT:
+        Int32 ArgIndex;
+        sscanf(pLine, "%d %f %f %f %d %d", &id, &x, &y, &z, &type, &ArgIndex);
+        pEffect->attr.t.Index = ArgIndex;
+        break;
+    case ET_COVERPOINT:
+        Int32 Usage;
+        float DirX, DirY;
+        sscanf(pLine, "%d %f %f %f %d %f %f %d", &id, &x, &y, &z, &type, &DirX, &DirY, &Usage);
+        pEffect->attr.c.DirOfCoverX = DirX;
+        pEffect->attr.c.DirOfCoverY = DirY;
+        pEffect->attr.c.Usage = Usage;
+        break;
+    case ET_ESCALATOR:
+        float Crs1X, Crs1Y, Crs1Z, Crs2X, Crs2Y, Crs2Z, Crs3X, Crs3Y, Crs3Z;
+        Int32 GoingUp;
+        sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %f %f %f %f %d", &id, &x, &y, &z, &type, &Crs1X, &Crs1Y, &Crs1Z,
+               &Crs2X, &Crs2Y, &Crs2Z, &Crs3X, &Crs3Y, &Crs3Z, &GoingUp);
+        pEffect->attr.es.Coors1X = Crs1X;
+        pEffect->attr.es.Coors1Y = Crs1Y;
+        pEffect->attr.es.Coors1Z = Crs1Z;
+        pEffect->attr.es.Coors2X = Crs2X;
+        pEffect->attr.es.Coors2Y = Crs2Y;
+        pEffect->attr.es.Coors2Z = Crs2Z;
+        pEffect->attr.es.Coors3X = Crs3X;
+        pEffect->attr.es.Coors3Y = Crs3Y;
+        pEffect->attr.es.Coors3Z = Crs3Z;
+        pEffect->attr.es.bGoingUp = GoingUp != 0;
+        break;
+    default:
+        break;
+    }
+
+    CTxdStore::PopCurrentTxd();
 }
 
 void CFileLoader::LoadTXDParent(const char *pLine)
