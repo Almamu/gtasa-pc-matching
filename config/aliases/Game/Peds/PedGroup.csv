@@ -1,8 +1,10 @@
 name,label
 ??0CEventCreatePartnerTask@@QAE@HPAVCPed@@EM@Z,_ZN23CEventCreatePartnerTaskC2EiP4CPedhf
+??1CEntitySeekPosCalculatorStandard@@QAE@XZ,??1CEntitySeekPosCalculator@@QAE@XZ
 ??1CEventCreatePartnerTask@@UAE@XZ,_ZN23CEventCreatePartnerTaskD2Ev
 ??1CTaskSimpleNone@@UAE@XZ,_ZN15CTaskSimpleNoneD2Ev
 ??1CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE@XZ,??1CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAE@XZ
+??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@6B@,??_7CTaskComplexMoveSeekEntity@@6B@
 ??_7CEventPlayerCommandToGroupAttack@@6B@,__vt__CEventPlayerCommandToGroup
 ??_7CPedGroupDefaultTaskAllocator@@6B@,_ZTV29CPedGroupDefaultTaskAllocator
 ??_7CPedGroupDefaultTaskAllocatorChat@@6B@,_ZTV33CPedGroupDefaultTaskAllocatorChat
@@ -31,12 +33,15 @@ name,label
 ?Clone@CTaskComplexBeStill@@UBEPAVCTask@@XZ,_ZNK19CTaskComplexBeStill5CloneEv
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?Clone@CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UBEPAVCTask@@XZ,_ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch5CloneEv
+?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 ?ComputeEventResponseTask@CEventHandler@@SAPAVCTask@@ABVCPed@@ABVCEvent@@@Z,_ZN13CEventHandler24ComputeEventResponseTaskERK4CPedRK6CEvent
 ?ComputeEventResponseTasks@CGroupEventHandler@@SAPAVCTaskAllocator@@ABVCEventGroupEvent@@PAVCPedGroup@@@Z,sub_5fc200
 ?ComputeKillPlayerBasicResponse@CGroupEventHandler@@KAPAVCTaskAllocator@@PAVCPedGroup@@PAVCPed@@1E@Z,sub_5fb670
 ?ComputeResponseGather@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,sub_5f99f0
 ?ComputeResponseLeaderEnteredCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,sub_5f8900
 ?ComputeResponseLeaderExitedCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,sub_5f90a0
+?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,?controlSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z
+?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,?createNextSubTask@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@PAVCPed@@@Z
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
 ?FindTaskByType@CPedIntelligence@@QBEPAVCTask@@H@Z,_ZNK16CPedIntelligence14FindTaskByTypeEi
@@ -71,7 +76,9 @@ name,label
 ?ms_bIsPlayerOnAMission@CPedGroups@@2_NA,_ZN10CPedGroups22ms_bIsPlayerOnAMissionE
 ?ms_chatAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorChat@@A,_ZN30CPedGroupDefaultTaskAllocators16ms_chatAllocatorE
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
+?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e34
 ?ms_fMaxSeparation@CPedGroupMembership@@2MB,unk_86c6bc
+?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e30
 ?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_followAnyMeansAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowAnyMeans@@A,_ZN30CPedGroupDefaultTaskAllocators26ms_followAnyMeansAllocatorE
 ?ms_followLimitedAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowLimited@@A,_ZN30CPedGroupDefaultTaskAllocators25ms_followLimitedAllocatorE

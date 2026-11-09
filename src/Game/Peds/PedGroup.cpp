@@ -1202,6 +1202,17 @@ void CPedGroupIntelligence::FlushTasks(CPedTaskPair *a, CPed *pPed)
     }
 }
 
+// TaskSeekEntity.h declares CTaskComplexSeekEntity's members only, and the files that need them define them, as
+// TaskGangs.cpp does: ComputeResponseGather inlines this one
+template <typename T>
+CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity()
+{
+    if (m_pEntity)
+    {
+        m_pEntity->CleanUpOldReference(&m_pEntity);
+    }
+}
+
 CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupEvent &rEventGroupEvent,
                                                               CPedGroup *pPedGroup)
 {
@@ -2005,7 +2016,10 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseGather(const CEvent &rEvent, 
         CPed *pMember = membership.GetMember(i);
         if (pMember)
         {
-            TTaskComplexSeekEntityStandard task(pOriginatorPed, 50000, 1000, 7.5f, 2.0f, 2.0f, true, true);
+            TTaskComplexSeekEntityStandard task(pOriginatorPed, 50000, 1000, 7.5f,
+                                                TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true,
+                                                true);
             pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
         }
     }
