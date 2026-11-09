@@ -3,6 +3,8 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Weapons/Weapon.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c9d0-84ca70, #383)
+#include "../Vehicles/handlingMgr.h"
 
 void CAEPedWeaponAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {

@@ -88,9 +88,12 @@ name,label
 _AudioEngine,AudioEngine
 _HudColour,HudColour
 __local_src_Game_Audio_AERadioTrackManager_?OldPlayTime@?1??Service@CAERadioTrackManager@@QAEXH@Z@4HA,unk_8cba68
+__local_src_Game_Audio_AERadioTrackManager__MAX_HORIZ_MOUSE_ACCEL,unk_85f39c
+__local_src_Game_Audio_AERadioTrackManager__MIN_HORIZONTAL_ACCEL,unk_b62c88
 __real@00000000,fZero
 __real@3acccccd,unk_859520
 __real@3b124925,unk_859524
+__real@3d800000,unk_858620
 __real@3f19999a,unk_858cc8
 __real@3f666666,unk_858c20
 __real@3fc00000,unk_858ce8

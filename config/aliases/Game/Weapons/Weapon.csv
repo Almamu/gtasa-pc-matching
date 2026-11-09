@@ -93,6 +93,7 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
+__local_src_Game_Weapons_Weapon__$Ed[?ms_PelletTestCol@CWeapon@@2VCColModel@@A],sub_856c30
 __local_src_Game_Weapons_Weapon__GAME_ACCELERATION_CONST,unk_c8a7d0
 __local_src_Game_Weapons_Weapon__GAME_VELOCITY_CONST,unk_c8a7d8
 __local_src_Game_Weapons_Weapon__G_fGravity,unk_c8a7d4

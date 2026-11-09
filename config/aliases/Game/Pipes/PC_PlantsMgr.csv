@@ -1,4 +1,8 @@
 name,label
+??0CPlantColEntEntry@@QAE@XZ,dummy_5DB290
+??0CPlantLocTri@@QAE@XZ,dummy_5DB2B0
+??1CPlantColEntEntry@@QAE@XZ,nullsub_133
+??1CPlantLocTri@@QAE@XZ,nullsub_132
 ??_C@_08FIMLHMDA@grass_pc?$AA@,aGrass_pc
 ??_C@_08HJOOJBHG@gras07Si?$AA@,aGras07si
 ??_C@_0BA@CJNJCBEN@models?2grass?2?$CFs?$AA@,aModelsGrassS
@@ -19,6 +23,8 @@ name,label
 ??_C@_0N@KFCMMHFP@grass1_3?4dff?$AA@,aGrass1_3_dff
 ??_C@_0N@LICJPHOH@grass1_4?4dff?$AA@,aGrass1_4_dff
 ??_C@_0N@OIOEGGFE@grass1_1?4dff?$AA@,aGrass1_1_dff
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Add@CPlantLocTri@@QAEPAV1@ABURwV3d@@00EEEE@Z,_ZN12CPlantLocTri3AddERK5RwV3dS2_S2_hhhh
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
 ?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
@@ -50,6 +56,8 @@ name,label
 ?m_AmbientColor@CPlantMgr@@0VCRGBA@@A,_ZN9CPlantMgr14m_AmbientColorE
 ?m_CloseColEntListHead@CPlantMgr@@0PAVCPlantColEntEntry@@A,_ZN9CPlantMgr21m_CloseColEntListHeadE
 ?m_CloseLocTriListHead@CPlantMgr@@0PAPAVCPlantLocTri@@A,unk_c03988
+?m_ColEntCacheTab@CPlantMgr@@0PAVCPlantColEntEntry@@A,unk_c08e48
+?m_LocTrisTab@CPlantMgr@@0PAVCPlantLocTri@@A,unk_c03a48
 ?m_UnusedColEntListHead@CPlantMgr@@0PAVCPlantColEntEntry@@A,unk_c03998
 ?m_UnusedLocTriListHead@CPlantMgr@@0PAVCPlantLocTri@@A,unk_c03984
 ?m_scanCode@CPlantMgr@@0GA,_ZN9CPlantMgr10m_scanCodeE
@@ -66,6 +74,9 @@ __local_src_Game_Pipes_PC_PlantsMgr_?RandomSeed@?1??CalculateWindBending@CPlantM
 __local_src_Game_Pipes_PC_PlantsMgr_?loadGrassModelSet@@YAEPAPAURpAtomic@@PAPBD@Z,loadGrassModelSet_
 __local_src_Game_Pipes_PC_PlantsMgr_?nLocTriSkipCounter@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,unk_c09170
 __local_src_Game_Pipes_PC_PlantsMgr_?nUpdateEntCache@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,unk_c09171
+__local_src_Game_Pipes_PC_PlantsMgr__$Ed[?m_AmbientColor@CPlantMgr@@0VCRGBA@@A],nullsub_131
+__local_src_Game_Pipes_PC_PlantsMgr__$Ed[?m_ColEntCacheTab@CPlantMgr@@0PAVCPlantColEntEntry@@A],sub_856740
+__local_src_Game_Pipes_PC_PlantsMgr__$Ed[?m_LocTrisTab@CPlantMgr@@0PAVCPlantLocTri@@A],sub_856720
 __local_src_Game_Pipes_PC_PlantsMgr__MAX_HORIZ_MOUSE_ACCEL,unk_86bf10
 __local_src_Game_Pipes_PC_PlantsMgr__MIN_HORIZONTAL_ACCEL,unk_c03a40
 __local_src_Game_Pipes_PC_PlantsMgr__tex_gras07Si,g_texture_gras07Si_

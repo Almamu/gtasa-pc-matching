@@ -39,3 +39,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4eb660,src/Game/Audio/AERadioTrackManager.cpp,?CheckForStationRetune@CAERadioTrackManager@@AAEXXZ,matching,560,90,,,,
 4eb890,src/Game/Audio/AERadioTrackManager.cpp,?CheckForStationRetuneDuringPause@CAERadioTrackManager@@AAEXXZ,matching,272,90,,,,
 4eb9a0,src/Game/Audio/AERadioTrackManager.cpp,?Service@CAERadioTrackManager@@QAEXH@Z,matching,1424,90,,,,
+84cc10,src/Game/Audio/AERadioTrackManager.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

@@ -7,6 +7,8 @@ name,label
 ??D@YA?AVCVector@@ABVCMatrix@@ABV0@@Z,_ZmlRK7CMatrixRK7CVector
 ??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
 ??_7CAEWaterCannonAudioEntity@@6B@,_ZTV25CAEWaterCannonAudioEntity
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Add@CEventGroup@@QAEPAVCEvent@@AAV2@_N@Z,_ZN11CEventGroup3AddER6CEventb
 ?AddParticle@FxSystem_c@@QAEXPAURwV3d@@0MPAVFxPrtMult_c@@MMME@Z,_ZN10FxSystem_c11AddParticleEP5RwV3dS1_fP11FxPrtMult_cfffh
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
@@ -44,6 +46,7 @@ __local_src_Game_Renderer_watercannon__HEADER_CONST_3_6,unk_872a20
 __local_src_Game_Renderer_watercannon__HEADER_CONST_50,unk_872a24
 __local_src_Game_Renderer_watercannon__MAX_HORIZ_MOUSE_ACCEL,unk_872a1c
 __local_src_Game_Renderer_watercannon__MIN_HORIZONTAL_ACCEL,unk_c80724
+__local_src_Game_Renderer_watercannon__$Ed[?aCannons@CWaterCannons@@2PAVCWaterCannon@@A],sub_856bf0
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3a83126f,unk_858cdc

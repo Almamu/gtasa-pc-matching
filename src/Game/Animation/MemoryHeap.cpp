@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (855630, #383)
+#include "../Core/Camera.h"
 
 extern "C" uint32 memMoved;
 

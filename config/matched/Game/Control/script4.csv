@@ -10,3 +10,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 483b30,src/Game/Control/script4.cpp,?AddScriptSphere@CTheScripts@@SAHIVCVector@@M@Z,nonmatching,112,90,,,,
 483ba0,src/Game/Control/script4.cpp,?RemoveScriptSphere@CTheScripts@@SAXH@Z,matching,48,90,,,,
 483bd0,src/Game/Control/script4.cpp,?ProcessCommands900To999@CRunningScript@@QAECH@Z,matching,7312,90,8383c0,128,cc,8383c0
+84ac60,src/Game/Control/script4.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84ac80,src/Game/Control/script4.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84aca0,src/Game/Control/script4.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84acc0,src/Game/Control/script4.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84ace0,src/Game/Control/script4.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84ad00,src/Game/Control/script4.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

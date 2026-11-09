@@ -23,6 +23,7 @@ name,label
 _GxtErrorString,GxtErrorString
 __local_src_Game_Text_text_?aStr@?1??GxtCharToAscii@@YAPADPADE@Z@4PADA,unk_c1bdd0
 __local_src_Game_Text_text_?aStr@?1??GxtCharToAsciiForSaveLoad@@YAPADPAD@Z@4PADA,unk_c1bed0
+__local_src_Game_Text_text__$Ed[?TheText@@3VCText@@A],unknown_libname_203
 __local_src_Game_Text_text__FrenchUpperCaseTable,unk_8d3038 + 128
 __local_src_Game_Text_text__GAME_ACCELERATION_CONST,unk_c1b334
 __local_src_Game_Text_text__GAME_VELOCITY_CONST,unk_c1b33c

@@ -1,7 +1,7 @@
 #include "AEDataStream.h"
 #include "AEStreamTransformer.h"
 
-extern CAEStreamTransformer AEStreamTransformer;
+CAEStreamTransformer AEStreamTransformer;
 
 CAEDataStream::CAEDataStream(int ID, char *pFileName, int start, int size, bool bEncrypted)
     : m_pFileName(pFileName),

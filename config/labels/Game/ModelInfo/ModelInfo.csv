@@ -1,5 +1,6 @@
 label,base,offset
 CLodTimeModelInfo_init,__placed_f4c5e30,0
+CLodTimeModelInfo_init2,__placed_f84bc70,0
 ModelTobjData__constructor,__placed_f4c5dd0,0
 _ZN10CModelInfo10IsBmxModelEi,__placed_f4c5c20,0
 _ZN10CModelInfo10IsCarModelEi,__placed_f4c5aa0,0
@@ -39,6 +40,9 @@ _ZN17CLodTimeModelInfoD0Ev,__placed_f4c6290,0
 _ZN17CLodTimeModelInfoD2Ev,__placed_f4c56e0,0
 _ZN6CStoreI14CTimeModelInfoLi169EED2Ev,__placed_f4c58a0,0
 _ZN6CStoreI17CLodTimeModelInfoLi1EED2Ev,__placed_f4c58c0,0
+atomicModels_init,__placed_f84bbf0,0
+clumpModels_init,__placed_f84bcb0,0
+damageAtomicModels_init,__placed_f84bc10,0
 loc_4c5960,__placed_f4c5940,32
 loc_4c5970,__placed_f4c5940,48
 loc_4c5979,__placed_f4c5940,57
@@ -73,3 +77,17 @@ loc_4c5cab,__placed_f4c5c80,43
 loc_4c6288,__placed_f4c6270,24
 loc_4c62a8,__placed_f4c6290,24
 sub_84bbd0,__placed_f84bbd0,0
+lodAtomicModels_init,__placed_f84bc30,0
+modelinfo_cpp,__placed_f84bc90,0
+pedModels_init,__placed_f84bcf0,0
+sub_856280,__placed_f856280,0
+sub_8562a0,__placed_f8562a0,0
+sub_8562b0,__placed_f8562b0,0
+timeModels_init,__placed_f84bc50,0
+unknown_libname_156,__placed_f856230,0
+unknown_libname_157,__placed_f856240,0
+unknown_libname_158,__placed_f856250,0
+unknown_libname_159,__placed_f856260,0
+unknown_libname_160,__placed_f856270,0
+unknown_libname_162,__placed_f856290,0
+vehicleModels_int,__placed_f84bcd0,0

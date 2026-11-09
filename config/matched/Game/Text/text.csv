@@ -29,3 +29,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 853400,src/Game/Text/text.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 853420,src/Game/Text/text.cpp,_$E[_G_fGravity],matching,32,90,,,,
 853440,src/Game/Text/text.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+853460,src/Game/Text/text.cpp,_$E[?TheText@@3VCText@@A],matching,32,90,,,,
+856a00,src/Game/Text/text.cpp,_$Ed[?TheText@@3VCText@@A],matching,16,90,,,,

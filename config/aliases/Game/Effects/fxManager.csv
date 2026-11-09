@@ -33,6 +33,7 @@ name,label
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 __local_src_Game_Effects_fxManager__MAX_HORIZ_MOUSE_ACCEL,unk_85a990
 __local_src_Game_Effects_fxManager__MIN_HORIZONTAL_ACCEL,unk_a9ae78
+__local_src_Game_Effects_fxManager__$Ed[?g_fxMan@@3VFxManager_c@@A],sub_8561e0
 __real@3c8efa2e,unk_85a7bc
 __real@3d800000,unk_858620
 __real@3ecccccd,unk_858ee8

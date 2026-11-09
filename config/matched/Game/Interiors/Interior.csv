@@ -29,3 +29,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 593910,src/Game/Interiors/Interior.cpp,?ResetTiles@Interior_c@@AAEXXZ,matching,736,90,,,,
 593bf0,src/Game/Interiors/Interior.cpp,?Init@Interior_c@@QAEHPAURwV3d@@@Z,matching,448,90,83d060,32,cc,83d060
 593db0,src/Game/Interiors/Interior.cpp,?GetBoundingBox@Interior_c@@QAEEPAVFurnitureEntity_c@@PAVCVector@@@Z,matching,352,90,,,,
+84f380,src/Game/Interiors/Interior.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84f3a0,src/Game/Interiors/Interior.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84f3c0,src/Game/Interiors/Interior.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84f3e0,src/Game/Interiors/Interior.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84f400,src/Game/Interiors/Interior.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84f420,src/Game/Interiors/Interior.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

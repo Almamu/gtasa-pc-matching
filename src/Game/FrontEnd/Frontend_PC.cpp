@@ -1,8 +1,13 @@
 #include "Frontend.h"
 #include "Menus.h"
+// the settings file's version (6), a const with no name. Defined before Camera.h, as the original's .rdata has it right
+// before Camera.h's MAX_HORIZ_MOUSE_ACCEL, which comes before handlingMgr.h's constants (AudioEngine.h brings that): any
+// other order leaves padding after the last of them before ControllerActionsAvailableOnFoot, and the data check of
+// 84ee60 or 84eea0 (#383) fails
+const int32 unk_865588 = 6;
+#include "../Core/Camera.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Core/Camera.h"
 #include "../Core/controllerconfig.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
@@ -52,8 +57,6 @@ public:
     static float ms_lodDistScale;
 };
 
-// the settings file's version (6), a const in .rdata with no name
-extern "C" const int32 unk_865588;
 
 // the actions the redefine screens list, in order (CONT_*: rows of the controls list)
 static const int ControllerActionsAvailableOnFoot[28] = {CONT_FIRE,

@@ -63,6 +63,8 @@ public:
     tBeatInfo gBeatInfo;  // 0xf64
     Int8 m_cTrackFlags;  // 0x1010
 
+    CAEAudioHardware();
+    ~CAEAudioHardware();
     Bool8 Initialise();
     void Service();
     void Terminate();

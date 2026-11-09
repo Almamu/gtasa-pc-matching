@@ -8,7 +8,6 @@
 #include "AudioEngine.h"
 #include "RadioStations.h"
 #include "PC/GameAudioEvents.h"
-#include "../Core/Camera.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
@@ -25,6 +24,8 @@
 #include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (84cc10, #383)
+#include "../Core/Camera.h"
 
 // AEStreamingChannel's bass settings, from Android
 enum BassEQMode
