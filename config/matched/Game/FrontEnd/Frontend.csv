@@ -3,6 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 53ee60,src/Game/FrontEnd/Frontend.cpp,?DPadUpJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 53eea0,src/Game/FrontEnd/Frontend.cpp,?DPadDownJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 53eee0,src/Game/FrontEnd/Frontend.cpp,?DPadLeftJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
+572db0,src/Game/FrontEnd/Frontend.cpp,?GetEscapeJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 572ec0,src/Game/FrontEnd/Frontend.cpp,?LoadAllTextures@CMenuManager@@QAEXXZ,matching,480,90,,,,
 5730a0,src/Game/FrontEnd/Frontend.cpp,?SwapTexturesRound@CMenuManager@@QAEXE@Z,matching,448,90,,,,
 573260,src/Game/FrontEnd/Frontend.cpp,?InitialiseChangedLanguageSettings@CMenuManager@@QAEX_N@Z,matching,208,90,,,,
