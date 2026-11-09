@@ -127,6 +127,7 @@ _eh_handler_47e090,__placed_x47e090,19
 _eh_unwind_47e090_0,__placed_x47e090,0
 _eh_unwind_47e090_1,__placed_x47e090,11
 _sub_47E060,__placed_f47e060,0
+dummy_47E050,__placed_f47e050,0
 loc_47e123,__placed_f47e090,147
 loc_47e206,__placed_f47e090,374
 loc_47e227,__placed_f47e090,407

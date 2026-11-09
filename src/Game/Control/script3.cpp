@@ -768,8 +768,8 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
                                                      false, false, false);
         if (ResultNode.IsEmpty())
         {
-            // the zero goes through a float's bits as the success path's coordinates do; which float the
-            // original used is a guess (any address-taken float local gives the same code)
+            // FAKEMATCH (#1273): the zero goes through a float's bits; which float the original used is a guess (any
+            // address-taken float local gives the same code), and Android stores 0 directly
             temp_float = 0.0f;
             ScriptParams[0] = *(Int32 *)&temp_float;
             ScriptParams[1] = *(Int32 *)&temp_float;
@@ -808,8 +808,8 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         }
         else
         {
-            // the zero goes through a float's bits as the success path's coordinates do; which float the
-            // original used is a guess (any address-taken float local gives the same code)
+            // FAKEMATCH (#1273): the zero goes through a float's bits; which float the original used is a guess (any
+            // address-taken float local gives the same code), and Android stores 0 directly
             temp_float = 0.0f;
             ScriptParams[0] = *(Int32 *)&temp_float;
             ScriptParams[1] = *(Int32 *)&temp_float;
