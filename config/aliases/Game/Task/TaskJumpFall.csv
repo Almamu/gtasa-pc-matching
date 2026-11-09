@@ -37,6 +37,7 @@ name,label
 ?CreateSubTask@CTaskComplexGetUpAndStandStill@@AAEPAVCTask@@H@Z,sub_678170
 ?CreateSubTask@CTaskComplexStuckInAir@@AAEPAVCTask@@HPAVCPed@@@Z,sub_67ba80
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
+?GetCurrentEventType@CEventHandler@@QBEHXZ,sub_4b8cc0
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexFallAndStayDown@@UBEHXZ,CTask_870480__getId

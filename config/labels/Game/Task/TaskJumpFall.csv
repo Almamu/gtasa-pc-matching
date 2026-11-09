@@ -1,4 +1,5 @@
 label,base,offset
+CPedIntelligence__GetCurrentEventType,__placed_f4abe60,0
 CTaskComplexFallAndGetUp__getId,__placed_f6786f0,0
 CTaskComplexFallAndGetUp__m20,__placed_f67cb70,0
 CTaskComplexFallAndGetUp__m28,__placed_f6788f0,0

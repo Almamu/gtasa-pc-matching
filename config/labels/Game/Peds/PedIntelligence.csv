@@ -1,9 +1,12 @@
 label,base,offset
 ??0CObjectScanner@@QAE@XZ,__placed_f606010,0
 CEntityScanner__dtor,__placed_f603480,0
+CEventScriptedAttractor__ctor,__placed_f5fef40,0
+CEventScriptedAttractor__dtor,__placed_f5fef70,0
 CMentalState?Process,__placed_f603bf0,0
 CObjectScanner__dtor,__placed_f606050,0
 CPedIntelligence__?ScanPedsForAction,__placed_f600cf0,0
+CPedIntelligence__GetCurrentEvent,__placed_f4abe70,0
 CPedIntelligence__IsRespondingToEvent,__placed_f600db0,0
 CPedIntelligence__TestForStealthKill,__placed_f601e00,0
 CPedIntelligence__initDefaultDecisionMaker,__placed_f600bc0,0
