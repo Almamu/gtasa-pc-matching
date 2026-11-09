@@ -97,6 +97,23 @@ enum
     NOT_IN_OBBE_MODE_YET,
 };
 
+// gCurCamColVars, the camera collision settings in use: the DWARF's anonymous enum (camera.h:1146); the first ten
+// are the player's on foot
+enum
+{
+    CAM_COL_VARS_PLAYER_AIM_WEAP_ONFOOT,
+    CAM_COL_VARS_PLAYER_AIM_WEAP_ONBIKE,
+    CAM_COL_VARS_PLAYER_AIM_WEAP_INCAR,
+    CAM_COL_VARS_PLAYER_AIM_WEAP_MELEE,
+    CAM_COL_VARS_PLAYER_OUTSIDE_NEAR_RANGE,
+    CAM_COL_VARS_PLAYER_OUTSIDE_MED_RANGE,
+    CAM_COL_VARS_PLAYER_OUTSIDE_FAR_RANGE,
+    CAM_COL_VARS_PLAYER_INSIDE_NEAR_RANGE,
+    CAM_COL_VARS_PLAYER_INSIDE_MED_RANGE,
+    CAM_COL_VARS_PLAYER_INSIDE_FAR_RANGE,
+    CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE,
+};
+
 // CCamera::GetLookDirection()'s directions
 enum
 {
@@ -212,7 +229,9 @@ public:
     float field_30;  // 0x30
     float field_34;  // 0x34
     float m_fSyphonModeTargetZOffSet;  // 0x38
-    uint8 _pad3c[0x48 - 0x3c];  // 0x3c: not declared yet
+    uint8 _pad3c[0x40 - 0x3c];  // 0x3c: not declared yet
+    float m_fAlphaSpeedOverOneFrame;  // 0x40: KeepTrackOfTheSpeed
+    float m_fBetaSpeedOverOneFrame;  // 0x44
     float field_48;  // 0x48
     float field_4c;  // 0x4c
     float field_50;  // 0x50
@@ -222,7 +241,9 @@ public:
     float field_64;  // 0x64
     float field_68;  // 0x68
     float field_6c;  // 0x6c
-    uint8 _pad70[0x7c - 0x70];  // 0x70: not declared yet
+    uint8 _pad70[0x74 - 0x70];  // 0x70: not declared yet
+    float m_fFovSpeedOverOneFrame;  // 0x74: KeepTrackOfTheSpeed
+    uint8 _pad78[0x7c - 0x78];  // 0x78: not declared yet
     float field_7c;  // 0x7c
     float m_fPlayerInFrontSyphonAngleOffSet;  // 0x80
     float m_fRadiusForDead;  // 0x84
@@ -295,14 +316,32 @@ public:
     CCam() { Init(); }
     ~CCam() {}
     void Init();
+    void ClipBeta();
+    bool GetBoatLook_L_R_HeightOffset(float &HeightOffset);
     void GetVectorsReadyForRW();
+    void KeepTrackOfTheSpeed(const CVector &TheSource, const CVector &TheTargetToLookAt, const CVector &TheUpVector,
+                             const float &TrueAlpha, const float &TrueBeta, const float &TheFOV);
     bool RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientation);
     void Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                        float SpeedVarDesired);
+    void Process_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                           float SpeedVarDesired);
+    bool Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                          float SpeedVarDesired);
+    void Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+    void Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
+                        bool bHeatSeeking);
     void Process_AttachedCam();
+    void ProcessPedsDeadBaby();
+    void Process_Cam_TwoPlayer_Separate_Cars();
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
+    bool ProcessDWBustedCam1(class CPed *pHandyCopPointer, bool bIsFirstTime);
+    bool GetLookOverShoulderPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
+    bool GetLookAlongGroundPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
+    bool Process_Cam_TwoPlayer_TestLOSs(CVector TempSource);
+    void Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVector *pLookAt, CVector *pTarget);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
     bool Process_DW_PlaneSpotterCam(bool bCheckValid);
     bool Process_DW_PlaneCam1(bool bCheckValid);
@@ -338,22 +377,27 @@ public:
     void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
     float FindCamFOV();
     static float m_fMouseAccelHorzntl;
+    static float m_fMouseAccelVertical;
     static float m_f3rdPersonCHairMultX;
     static float m_f3rdPersonCHairMultY;  // a static here, where Android's is a member
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet
     bool m_bCamDirectlyBehind;  // 0x1a
     bool m_bCamDirectlyInFront;  // 0x1b
-    uint8 _pad1c[0x1d - 0x1c];  // 0x1c: not declared yet
+    bool m_bCameraJustRestored;  // 0x1c
     bool m_bcutsceneFinished;  // 0x1d
     uint8 _pad1e[0x4];  // 0x1e: not declared yet
     bool m_bInATunnelAndABigVehicle;  // 0x22
-    uint8 _pad23[0x2b - 0x23];  // 0x23: not declared yet
+    uint8 _pad23[0x25 - 0x23];  // 0x23: not declared yet
+    bool m_bIgnoreFadingStuffForMusic;  // 0x25
+    uint8 _pad26[0x2a - 0x26];  // 0x26: not declared yet
+    bool8 m_bJust_Switched;  // 0x2a: Get_Just_Switched_Status (50ae10) reads it
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
-    uint8 _pad2d[0x2f - 0x2d];  // 0x2d: not declared yet
+    bool m_bMoveCamToAvoidGeom;  // 0x2d
+    uint8 _pad2e[0x2f - 0x2e];  // 0x2e: not declared yet
     bool m_bObbeCinematicCarCamOn;  // 0x2f
-    uint8 _pad30[0x31 - 0x30];  // 0x30: not declared yet
+    bool m_bRestoreByJumpCut;  // 0x30
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
     bool m_bUseNearClipScript;  // 0x31
     bool m_bStartInterScript;  // 0x32
@@ -362,10 +406,13 @@ public:
     bool m_bUseSpecialFovTrain;  // 0x36
     bool m_bUseTransitionBeta;  // 0x37
     bool m_bUseScriptZoomValuePed;  // 0x38
-    uint8 _pad39[0x3c - 0x39];  // 0x39: not declared yet
+    bool m_bUseScriptZoomValueCar;  // 0x39
+    uint8 _pad3a[0x3c - 0x3a];  // 0x3a: not declared yet
     bool m_bWantsToSwitchWidescreenOff;  // 0x3c
     bool m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0x43 - 0x3e];  // 0x3e: not declared yet
+    uint8 _pad3e[0x41 - 0x3e];  // 0x3e: not declared yet
+    bool m_bEnable1rstPersonCamCntrlsScript;  // 0x41
+    bool m_bAllow1rstPersonWeaponsCamera;  // 0x42
     bool m_bCooperativeCamMode;  // 0x43
     bool m_bAllowShootingWith2PlayersInCar;  // 0x44
     bool m_bDisableFirstPersonInCar;  // 0x45
@@ -377,7 +424,9 @@ public:
     uint8 _pad4f[0x50 - 0x4f];  // 0x4f: not declared yet
     bool m_bScriptParametersSetForInterPol;  // 0x50
     bool m_bFading;  // 0x51
-    uint8 _pad52[0x55 - 0x52];  // 0x52: not declared yet
+    bool m_bMusicFading;  // 0x52
+    bool m_bMusicFadedOut;  // 0x53
+    uint8 _pad54[0x55 - 0x54];  // 0x54: not declared yet
     bool8 m_FadeTargetIsSplashScreen;  // 0x55
     bool WorldViewerBeingUsed;  // 0x56
     uint8 _pad57[0x58 - 0x57];  // 0x57: not declared yet
@@ -385,7 +434,9 @@ public:
     UInt8 ActiveCam;  // 0x59
     uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     UInt32 m_uiCamShakeStart;  // 0x5c
-    uint8 _pad60[0x84 - 0x60];  // 0x60: not declared yet
+    uint8 _pad60[0x6c - 0x60];  // 0x60: not declared yet
+    UInt32 m_uiTimeLastChange;  // 0x6c
+    uint8 _pad70[0x84 - 0x70];  // 0x70: not declared yet
     int m_BlurBlue;  // 0x84
     int m_BlurGreen;  // 0x88
     int m_BlurRed;  // 0x8c
@@ -396,13 +447,15 @@ public:
     uint8 _pada8[0xb0 - 0xa8];  // 0xa8: not declared yet
     int WhoIsInControlOfTheCamera;  // 0xb0
     int32 m_nCarZoom;  // 0xb4
-    uint8 _padb8[0xd8 - 0xb8];  // 0xb8: not declared yet
+    uint8 _padb8[0xc4 - 0xb8];  // 0xb8: not declared yet
+    float m_fCarZoomValueScript;  // 0xc4
+    uint8 _padc8[0xd8 - 0xc8];  // 0xc8: not declared yet
     float m_fPedZoomValueScript;  // 0xd8
     float CamFrontXNorm;  // 0xdc
     float CamFrontYNorm;  // 0xe0
     float DistanceToWater;  // 0xe4
     float HeightOfNearestWater;  // 0xe8
-    uint8 _padec[0x4];  // 0xec: not declared yet
+    float FOVDuringInter;  // 0xec
     float LODDistMultiplier;  // 0xf0
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 455), TakeControl's CamSwitchStyle
     enum
@@ -412,7 +465,10 @@ public:
         TRANS_JUMP_CUT,
     };
     float GenerationDistMultiplier;  // 0xf4
-    uint8 _padf8[0x120 - 0xf8];  // 0xf8: not declared yet
+    uint8 _padf8[0x100 - 0xf8];  // 0xf8: not declared yet
+    float m_fAlphaDuringInterPol;  // 0x100
+    float m_fBetaDuringInterPol;  // 0x104
+    uint8 _pad108[0x120 - 0x108];  // 0x108: not declared yet
     float m_PedOrientForBehindOrInFront;  // 0x120
     uint8 _pad124[0x12c - 0x124];  // 0x124: not declared yet
     float m_fCamShakeForce;  // 0x12c
@@ -426,7 +482,9 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x158 - 0x154];  // 0x154: not declared yet
     float SoundDistUp;  // 0x158
-    uint8 _pad15c[0x16c - 0x15c];  // 0x15c: not declared yet
+    uint8 _pad15c[0x164 - 0x15c];  // 0x15c: not declared yet
+    float m_fAvoidTheGeometryProbsTimer;  // 0x164: Process_1stPerson
+    uint8 _pad168[0x16c - 0x168];  // 0x168: not declared yet
     float m_fWideScreenReductionAmount;  // 0x16c
     uint8 _pad170[0x174 - 0x170];  // 0x170: not declared yet
     CCam Cams[3];  // 0x174
@@ -442,7 +500,9 @@ public:
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0x908 - 0x890];  // 0x890: not declared yet
     CVector m_vecGameCamPos;  // 0x908
-    uint8 _pad914[0x938 - 0x914];  // 0x914: not declared yet
+    CVector SourceDuringInter;  // 0x914
+    CVector TargetDuringInter;  // 0x920
+    CVector UpDuringInter;  // 0x92c
     CVector m_vecAttachedCamOffset;  // 0x938
     CVector m_vecAttachedCamLookAt;  // 0x944
     float m_fAttachedCamAngle;  // 0x950
@@ -457,7 +517,7 @@ public:
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
-    uint8 _padadc[0xb24 - 0xadc];  // 0xadc: not declared yet
+    CMatrix m_matMirror;  // 0xadc: SetCameraUpForMirror
     CVector m_vecFrustumNormals[4];  // 0xb24
     CVector m_vecFrustumWorldNormals[4];  // 0xb54
     CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
@@ -465,16 +525,27 @@ public:
     float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
     uint8 _padbd4[0xbfc - 0xbd4];  // 0xbd4: not declared yet
     float m_fFloatingFade;  // 0xbfc
-    uint8 _padc00[0xc24 - 0xc00];  // 0xc00: not declared yet
+    float m_fFloatingFadeMusic;  // 0xc00
+    float m_fTimeToFadeOut;  // 0xc04
+    float m_fTimeToFadeMusic;  // 0xc08
+    float m_fTimeToWaitToFadeMusic;  // 0xc0c
+    uint8 _padc10[0xc24 - 0xc10];  // 0xc10: not declared yet
     float m_fScriptPercentageInterToStopMoving;  // 0xc24
     float m_fScriptPercentageInterToCatchUp;  // 0xc28
     UInt32 m_fScriptTimeForInterPolation;  // 0xc2c
     Int16 m_iFadingDirection;  // 0xc30
-    uint8 _padc32[0xc38 - 0xc32];  // 0xc32: not declared yet
+    uint8 _padc32[0xc34 - 0xc32];  // 0xc32: not declared yet
+    int m_iModeObbeCamIsInForCar;  // 0xc34
     Int16 m_iModeToGoTo;  // 0xc38
-    uint8 _padc3a[0xc3c - 0xc3a];  // 0xc3a: not declared yet
+    Int16 m_iMusicFadingDirection;  // 0xc3a
     Int16 m_iTypeOfSwitch;  // 0xc3c
-    uint8 _padc3e[0xc5c - 0xc3e];  // 0xc3e: not declared yet
+    uint8 _padc3e[0xc40 - 0xc3e];  // 0xc3e: not declared yet
+    UInt32 m_uiFadeTimeStarted;  // 0xc40
+    UInt32 m_uiFadeTimeStartedMusic;  // 0xc44
+    int32 m_numExtrasEntitysToIgnore;  // 0xc48
+    CEntity *m_pExtrasEntitysToIgnore[2];  // 0xc4c
+    float m_duckZMod;  // 0xc54
+    float m_duckZMod_Aim;  // 0xc58
     float m_vectorTrackStartTime;  // 0xc5c
     float m_vectorTrackEndTime;  // 0xc60
     CVector m_vectorTrackFrom;  // 0xc64
@@ -483,10 +554,12 @@ public:
     uint8 _padc7d[0xc80 - 0xc7d];  // 0xc7d: not declared yet
     CVector m_VectorTrackScript;  // 0xc80
     bool m_bVectorTrackScript;  // 0xc8c
-    uint8 _padc8d[0xc94 - 0xc8d];  // 0xc8d: not declared yet
+    uint8 _padc8d[0xc90 - 0xc8d];  // 0xc8d: not declared yet
+    float m_DegreeHandShake;  // 0xc90
     float m_shakeStartTime;  // 0xc94
     float m_shakeEndTime;  // 0xc98
-    uint8 _padc9c[0xca4 - 0xc9c];  // 0xc9c: not declared yet
+    uint8 _padc9c[0xca0 - 0xc9c];  // 0xc9c: not declared yet
+    int32 m_CurShakeCam;  // 0xca0
     float m_FOVLerpStartTime;  // 0xca4
     float m_FOVLerpEndTime;  // 0xca8
     float m_FOVLerpStart;  // 0xcac
@@ -507,6 +580,37 @@ public:
     bool m_bPersistCamPos;  // 0xcee
     bool m_bPersistCamLookAt;  // 0xcef
     bool m_bForceCinemaCam;  // 0xcf0
+    // InitCameraVehicleTweaks' and ApplyVehicleCameraTweaks' settings: one per model, 0x10 bytes
+    class CVehicleCamTweak
+    {
+    public:
+        int32 m_ModelId;
+        float m_LenMod;
+        float m_TargetZMod;
+        float m_PitchMod;
+        CVehicleCamTweak() { Reset(); }
+        ~CVehicleCamTweak() {}
+        void Reset()
+        {
+            m_ModelId = -1;
+            m_LenMod = 1.0f;
+            m_TargetZMod = 1.0f;
+            m_PitchMod = 0.0f;
+        }
+        void Set(int32 mid, float len, float targetZMod, float pitchMod)
+        {
+            m_ModelId = mid;
+            m_LenMod = len;
+            m_TargetZMod = targetZMod;
+            m_PitchMod = pitchMod;
+        }
+    };
+    CCamera::CVehicleCamTweak m_VehicleTweaks[5];  // 0xcf4
+    bool m_bInitedVehicleCamTweaks;  // 0xd44
+    float m_VehicleTweakLenMod;  // 0xd48
+    float m_VehicleTweakTargetZMod;  // 0xd4c
+    float m_VehicleTweakPitchMod;  // 0xd50
+    int32 m_VehicleTweakLastModelId;  // 0xd54
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
@@ -595,13 +699,54 @@ public:
                                   float *pDist);
     void AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                           float fFOV);
-    bool IsExtraEntityToIgnore(CEntity *pEntity);
     float GetRoughDistanceToGround();
+    bool IsExtraEntityToIgnore(CEntity *pEntity);
+    void CopyCameraMatrixToRWCam(bool bMirrorCam);
+    void SetNearClipBasedOnPedCollision(float nearestDist);
+    void CameraGenericModeSpecialCases(CPed *pPed);
+    void CameraVehicleModeSpecialCases(class CVehicle *pVehicle);
+    void CameraPedAimModeSpecialCases(CPed *pPed);
+    void CameraPedModeSpecialCases(CPed *pPed);
+    static void SetCamCollisionVarDataSet(int32 id);
+    static void SetColVarsAimWeapon(int32 nAimType);
+    static void SetColVarsPed(int32 nType, int32 nPedZoom);
+    static void SetColVarsVehicle(int32 nType, int32 nCarZoom);
+    void HandleCameraMotionForDucking(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind);
+    void HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind);
+    void VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds);
+    void AddShake(float durationMs, float scaleShake, float twitchFreq, float twitchScale, float dummy);
+    void AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake);
+    void ProcessShake();
+    void ProcessShake(float time);
+    void LerpFOV(float from, float to, float time, bool bSetSmoothEnds);
+    void VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds);
+    void DontProcessObbeCinemaCamera();
+    void GetScreenRect(class CRect &rect);
+    void Enable1rstPersonCamCntrlsScript();
+    void Enable1rstPersonWeaponsCamera();
+    bool GetArrPosForVehicleType(int eTypeOfVehicle, int &ArrPosResult);
+    void InitialiseCameraForDebugMode();
+    void InitCameraVehicleTweaks();
+    void ApplyVehicleCameraTweaks(class CVehicle *pVehicle);
+    void SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPed);
+    void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed *pPed);
+    void StoreValuesDuringInterPol(CVector &TheSource, CVector &TheTarget, CVector &TheUp, float &TheFOV);
+    // declared for EventHandler.cpp: without it, the three above move 4c27d4 (CEventHandler::ComputePotentialPedCollideResponse)
+    void UpdateSoundDistances();
+    void CalculateFrustumPlanes(bool bMirrored);
+    bool TryToStartNewCamMode(Int32 MovieCamMode);
+    bool IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted);
+    void ProcessObbeCinemaCameraCar();
+    void ProcessObbeCinemaCameraTrain();
+    void ProcessObbeCinemaCameraHeli();
+    void ProcessObbeCinemaCameraPlane();
+    void ProcessObbeCinemaCameraBoat();
 };
 
 extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera *pCam, float Power);
+bool CameraObscuredByWaterLevel();
 // defined in Camera.cpp
 extern "C" float gPedCylinderWidth;
 
