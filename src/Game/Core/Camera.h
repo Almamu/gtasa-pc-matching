@@ -753,6 +753,13 @@ public:
     // declared for EventHandler.cpp: without it, the three above move 4c27d4 (CEventHandler::ComputePotentialPedCollideResponse)
     void UpdateSoundDistances();
     void CalculateFrustumPlanes(bool bMirrored);
+    bool TryToStartNewCamMode(Int32 MovieCamMode);
+    bool IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted);
+    void ProcessObbeCinemaCameraCar();
+    void ProcessObbeCinemaCameraTrain();
+    void ProcessObbeCinemaCameraHeli();
+    void ProcessObbeCinemaCameraPlane();
+    void ProcessObbeCinemaCameraBoat();
 };
 
 extern CCamera TheCamera;

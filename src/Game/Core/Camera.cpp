@@ -35,6 +35,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
+#include "../Text/text.h"
 #include "../Peds/PedType.h"
 #include "../Audio/AudioEngine.h"
 #include "../Maths/Rect.h"
@@ -4739,6 +4740,378 @@ void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
         CamFrontXNorm /= Length;
         CamFrontYNorm /= Length;
     }
+}
+
+// the cinema camera's shot sequences, one per vehicle kind, cycled through by the ProcessObbeCinemaCamera* functions
+// below; the entry after the cycle is where they end up when no shot can start
+Int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3,  MOVIECAM22, MOVIECAM1,
+                               MOVIECAM21, MOVIECAM8,  MOVIECAM2, MOVIECAM22, MOVIECAM5,  MOVIECAM6};
+
+Int32 SequenceOfTrainCams[7] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21, MOVIECAM3, MOVIECAM0, MOVIECAM0};
+
+int32 SequenceOfHeliCams[8] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM23, MOVIECAM20,
+                               MOVIECAM22,     MOVIECAMPLANE3, MOVIECAM23, MOVIECAM0};
+
+int32 SequenceOfPlaneCams[7] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM20, MOVIECAM22,
+                                MOVIECAMPLANE3, MOVIECAM23,     MOVIECAM0};
+
+int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
+
+extern int8 gCinematicModeSwitchDir;
+
+// PC-only, with no name in Android: the cinema cameras set it when they start; CamControl reads it
+extern bool unk_b6ec34;
+
+// PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set unk_b6ec34
+// and show "CINCAM" (Android's text key is "CINCAMT")
+
+void CCamera::ProcessObbeCinemaCameraCar()
+{
+    static Int32 OldMode = -1;
+    static Int32 TimeForNext = 0;
+    Int32 InfiniteLoopSafetyCounterTwo = 0;
+
+    if (!bDidWeProcessAnyCinemaCam)
+    {
+        OldMode = -1;
+
+        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
+        {
+            gbCineyCamMessageDisplayed--;
+            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
+        }
+
+        unk_b6ec34 = true;
+    }
+
+    if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfCarCams[OldMode], TimeForNext))
+    {
+        OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
+        if (OldMode < 0)
+            OldMode = 11 - 1;
+        else if (OldMode > 11 - 1)
+            OldMode = 0;
+
+        while (!TryToStartNewCamMode(SequenceOfCarCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 11)
+        {
+            OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
+            if (OldMode < 0)
+                OldMode = 11 - 1;
+            else if (OldMode > 11 - 1)
+                OldMode = 0;
+            InfiniteLoopSafetyCounterTwo++;
+        }
+
+        TimeForNext = CTimer::GetTimeInMilliseconds();
+        if (InfiniteLoopSafetyCounterTwo >= 11)
+        {
+            OldMode = 11;
+            TryToStartNewCamMode(SequenceOfCarCams[OldMode]);
+        }
+    }
+
+    m_iModeObbeCamIsInForCar = OldMode;
+
+    bDidWeProcessAnyCinemaCam = true;
+}
+
+void CCamera::ProcessObbeCinemaCameraTrain()
+{
+    static Int32 OldMode = -1;
+    static Int32 TimeForNext = 0;
+    Int32 InfiniteLoopSafetyCounterTwo = 0;
+
+    if (!bDidWeProcessAnyCinemaCam)
+    {
+        OldMode = -1;
+
+        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
+        {
+            gbCineyCamMessageDisplayed--;
+            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
+        }
+
+        unk_b6ec34 = true;
+    }
+
+    if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfTrainCams[OldMode], TimeForNext))
+    {
+        OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+        if (OldMode < 0)
+            OldMode = 6 - 1;
+        else if (OldMode > 6 - 1)
+            OldMode = 0;
+
+        while (!TryToStartNewCamMode(SequenceOfTrainCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 6)
+        {
+            OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+            if (OldMode < 0)
+                OldMode = 6 - 1;
+            else if (OldMode > 6 - 1)
+                OldMode = 0;
+            InfiniteLoopSafetyCounterTwo++;
+        }
+
+        TimeForNext = CTimer::GetTimeInMilliseconds();
+        if (InfiniteLoopSafetyCounterTwo >= 6)
+        {
+            OldMode = 6;
+            TryToStartNewCamMode(SequenceOfTrainCams[OldMode]);
+        }
+    }
+
+    m_iModeObbeCamIsInForCar = OldMode;
+
+    bDidWeProcessAnyCinemaCam = true;
+}
+
+void CCamera::ProcessObbeCinemaCameraHeli()
+{
+    static Int32 OldMode = 14;
+    static Int32 TimeForNext = 0;
+    Int32 InfiniteLoopSafetyCounterTwo = 0;
+
+    if (!bDidWeProcessAnyCinemaCam)
+    {
+        OldMode = -1;
+
+        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
+        {
+            gbCineyCamMessageDisplayed--;
+            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
+        }
+
+        unk_b6ec34 = true;
+    }
+
+    if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfHeliCams[OldMode], TimeForNext))
+    {
+        OldMode = (OldMode + gCinematicModeSwitchDir) % 7;
+        if (OldMode < 0)
+            OldMode = 7 - 1;
+        else if (OldMode > 7 - 1)
+            OldMode = 0;
+
+        while (!TryToStartNewCamMode(SequenceOfHeliCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 7)
+        {
+            OldMode = (OldMode + gCinematicModeSwitchDir) % 7;
+            if (OldMode < 0)
+                OldMode = 7 - 1;
+            else if (OldMode > 7 - 1)
+                OldMode = 0;
+            InfiniteLoopSafetyCounterTwo++;
+        }
+
+        if (InfiniteLoopSafetyCounterTwo >= 7)
+        {
+            OldMode = 7;
+            if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
+            {
+                TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
+                TimeForNext = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        else
+        {
+            TimeForNext = CTimer::GetTimeInMilliseconds();
+        }
+    }
+
+    m_iModeObbeCamIsInForCar = OldMode;
+
+    bDidWeProcessAnyCinemaCam = true;
+}
+
+void CCamera::ProcessObbeCinemaCameraPlane()
+{
+    static Int32 OldMode = -1;
+    static Int32 TimeForNext = 0;
+    Int32 InfiniteLoopSafetyCounterTwo = 0;
+
+    if (!bDidWeProcessAnyCinemaCam)
+    {
+        OldMode = -1;
+        // set first here, where the other four set it after the message
+        unk_b6ec34 = true;
+
+        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
+        {
+            gbCineyCamMessageDisplayed--;
+            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
+        }
+    }
+
+    if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfPlaneCams[OldMode], TimeForNext))
+    {
+        OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+        if (OldMode < 0)
+            OldMode = 6 - 1;
+        else if (OldMode > 6 - 1)
+            OldMode = 0;
+
+        while (!TryToStartNewCamMode(SequenceOfPlaneCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 6)
+        {
+            OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+            if (OldMode < 0)
+                OldMode = 6 - 1;
+            else if (OldMode > 6 - 1)
+                OldMode = 0;
+            InfiniteLoopSafetyCounterTwo++;
+        }
+
+        if (InfiniteLoopSafetyCounterTwo >= 6)
+        {
+            OldMode = 6;
+            if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
+            {
+                TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
+                TimeForNext = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        else
+        {
+            TimeForNext = CTimer::GetTimeInMilliseconds();
+        }
+    }
+
+    m_iModeObbeCamIsInForCar = OldMode;
+
+    bDidWeProcessAnyCinemaCam = true;
+}
+
+void CCamera::ProcessObbeCinemaCameraBoat()
+{
+    static Int32 OldMode = 14;
+    static Int32 TimeForNext = 0;
+    Int32 InfiniteLoopSafetyCounterTwo = 0;
+
+    if (!bDidWeProcessAnyCinemaCam)
+    {
+        OldMode = -1;
+
+        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
+        {
+            gbCineyCamMessageDisplayed--;
+            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
+        }
+
+        unk_b6ec34 = true;
+    }
+
+    if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfBoatCams[OldMode], TimeForNext))
+    {
+        OldMode = (OldMode + gCinematicModeSwitchDir) % 3;
+        if (OldMode < 0)
+            OldMode = 3 - 1;
+        else if (OldMode > 3 - 1)
+            OldMode = 0;
+
+        while (!TryToStartNewCamMode(SequenceOfBoatCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 3)
+        {
+            OldMode = (OldMode + gCinematicModeSwitchDir) % 3;
+            if (OldMode < 0)
+                OldMode = 3 - 1;
+            else if (OldMode > 3 - 1)
+                OldMode = 0;
+            InfiniteLoopSafetyCounterTwo++;
+        }
+
+        if (InfiniteLoopSafetyCounterTwo >= 3)
+        {
+            OldMode = 3;
+            if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
+            {
+                TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
+                TimeForNext = CTimer::GetTimeInMilliseconds();
+            }
+        }
+        else
+        {
+            TimeForNext = CTimer::GetTimeInMilliseconds();
+        }
+    }
+
+    m_iModeObbeCamIsInForCar = OldMode;
+
+    bDidWeProcessAnyCinemaCam = true;
+}
+
+void CCamera::ProcessShake(float time)
+{
+    CCam *pCam = &Cams[ActiveCam];
+
+    // the shakers' settings, set up once
+    static bool gInitShakeCams = false;
+    if (!gInitShakeCams)
+    {
+        gInitShakeCams = true;
+        gHandShaker[1].lim = CVector(0.02f, 0.02f, 0.01f);
+        gHandShaker[1].motion = CVector(0.0002f, 0.0002f, 0.0001f);
+        gHandShaker[1].slow = CVector(1.3f, 1.3f, 1.4f);
+
+        gHandShaker[1].scaleReactionMin = 0.3f;
+        gHandShaker[1].scaleReactionMax = 1.0f;
+        gHandShaker[1].twitchFreq = 15;
+        gHandShaker[1].twitchVel = 0.001f;
+
+        gHandShaker[2].lim = CVector(0.02f, 0.02f, 0.04f);
+        gHandShaker[2].motion = CVector(0.0002f, 0.0002f, 0.0001f);
+        gHandShaker[2].slow = CVector(1.3f, 1.3f, 1.4f);
+
+        gHandShaker[2].scaleReactionMin = 0.3f;
+        gHandShaker[2].scaleReactionMax = 1.0f;
+        gHandShaker[2].twitchFreq = 20;
+        gHandShaker[2].twitchVel = 0.001f;
+
+        gHandShaker[3].lim = CVector(0.02f, 0.02f, 0.01f);
+        gHandShaker[3].motion = CVector(0.0002f, 0.0002f, 0.0001f);
+        gHandShaker[3].slow = CVector(1.3f, 1.3f, 1.4f);
+
+        gHandShaker[3].scaleReactionMin = 0.3f;
+        gHandShaker[3].scaleReactionMax = 1.0f;
+        gHandShaker[3].twitchFreq = 10;
+        gHandShaker[3].twitchVel = 0.0005f;
+
+        gHandShaker[4].lim = CVector(0.02f, 0.02f, 0.01f);
+        gHandShaker[4].motion = CVector(0.0002f, 0.0002f, 0.0001f);
+        gHandShaker[4].slow = CVector(1.3f, 1.3f, 1.4f);
+
+        gHandShaker[4].scaleReactionMin = 0.3f;
+        gHandShaker[4].scaleReactionMax = 1.0f;
+        gHandShaker[4].twitchFreq = 20;
+        gHandShaker[4].twitchVel = 0.002f;
+
+        gHandShaker[5].lim = CVector(0.02f, 0.02f, 0.01f);
+        gHandShaker[5].motion = CVector(0.0002f, 0.0002f, 0.0001f);
+        gHandShaker[5].slow = CVector(1.3f, 1.3f, 1.4f);
+
+        gHandShaker[5].scaleReactionMin = 0.3f;
+        gHandShaker[5].scaleReactionMax = 1.0f;
+        gHandShaker[5].twitchFreq = 2;
+        gHandShaker[5].twitchVel = 0.003f;
+    }
+
+    CHandShaker *pS = &gHandShaker[m_CurShakeCam];
+    pS->Process(m_DegreeHandShake);
+    float roll = pS->ang.z * m_DegreeHandShake;
+    CVector temp = Multiply3x3(pCam->Front, pS->resultMat);
+    pCam->Front = temp;
+    pCam->Front.Normalise();
+
+    pCam->Up = CVector(CMaths::Sin(roll), 0.0f, CMaths::Cos(roll));
+    CVector TempRight = CrossProduct(pCam->Front, pCam->Up);
+    TempRight.Normalise();
+    pCam->Up = CrossProduct(TempRight, pCam->Front);
+
+    if (pCam->Front.x == 0.0f && pCam->Front.y == 0.0f)
+    {
+        pCam->Front.x = 0.0001f;
+        pCam->Front.y = 0.0001f;
+    }
+
+    TempRight = CrossProduct(pCam->Front, pCam->Up);
+    TempRight.Normalise();
+    pCam->Up = CrossProduct(TempRight, pCam->Front);
 }
 
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
