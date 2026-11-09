@@ -5,6 +5,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
+#include "../Control/carctrl.h"
 #include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Control/tag.h"
@@ -24,6 +25,7 @@
 #include "../Objects/Object.h"
 #include "../Renderer/mblur.h"
 #include "../Task/Task.h"
+#include "../Task/TaskFlee.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
@@ -995,6 +997,114 @@ void CPlayerPed::EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTar
         {
             *ppOldTarget = pTarget;
             *pOldTargetValue = TestTargetValue;
+        }
+    }
+}
+
+void CPlayerPed::KeepAreaAroundPlayerClear()
+{
+    CEntity **ppNearbyPeds = GetPedIntelligence()->GetNearbyPeds();
+    const int N = CEntityScanner::MAX_NUM_ENTITIES;
+    int i;
+
+    for (i = 0; i < N; i++)
+    {
+        CEntity *pNearbyEntity = ppNearbyPeds[i];
+        if (pNearbyEntity)
+        {
+            CPed *pNearbyPed = (CPed *)pNearbyEntity;
+            if (pNearbyPed->GetCharCreatedBy() == RANDOM_CHAR && !pNearbyPed->m_nPedFlags.bInVehicle &&
+                pNearbyPed->IsAlive() && !CPedGroups::ms_groups[0].GetGroupMembership()->IsMember(pNearbyPed))
+            {
+                if (pNearbyPed->GetIsOnScreen() && !pNearbyPed->m_nPedFlags.bKeepTasksAfterCleanUp)
+                {
+                    bool bHasAddedEvent = false;
+
+                    CTask *pTask =
+                        pNearbyPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
+                    if (pTask)
+                    {
+                        CTaskComplexSmartFleeEntity *pTaskFlee = (CTaskComplexSmartFleeEntity *)pTask;
+                        if (pTaskFlee->GetFleeEntity() == this)
+                            bHasAddedEvent = true;
+                    }
+
+                    if (!bHasAddedEvent)
+                    {
+                        CEvent *pEvent =
+                            pNearbyPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
+                        if (pEvent)
+                        {
+                            CEventScriptCommand *pEventScriptCommand = (CEventScriptCommand *)pEvent;
+                            if (pEventScriptCommand->GetTask() && pEventScriptCommand->GetTask()->GetTaskType() ==
+                                                                      CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY)
+                                bHasAddedEvent = true;
+                        }
+                    }
+
+                    if (!bHasAddedEvent)
+                    {
+                        const float fSafeDistance = 1000.0f;
+                        const int iFleeTime = 100000;
+                        CTaskComplexSmartFleeEntity *pTask =
+                            new CTaskComplexSmartFleeEntity(this, false, fSafeDistance, iFleeTime,
+                                                            CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                                                            CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+                        pTask->SetMoveState(PEDMOVE_WALK);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+                        pNearbyPed->GetPedIntelligence()->AddEvent(event, false);
+                    }
+                }
+                else
+                {
+                    pNearbyPed->FlagToDestroyWhenNextProcessed();
+                }
+            }
+        }
+    }
+
+    CEntity *ppResults[8];
+    CVehicle *pVehicle;
+    int16 Num;
+    CVector vecDistance, vecPosition;
+
+    if (m_nPedFlags.bInVehicle && m_pMyVehicle)
+        vecPosition = m_pMyVehicle->GetPosition();
+    else
+        vecPosition = GetPosition();
+
+    // the original copies the position into a temporary
+    CWorld::FindObjectsInRange(CVector(GetPosition()), 15.0f, true, &Num, 6, ppResults, false, true, false, false,
+                               false);
+
+    for (i = 0; i < Num; i++)
+    {
+        pVehicle = (CVehicle *)ppResults[i];
+        if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE && pVehicle->GetStatus() != STATUS_PLAYER &&
+            pVehicle->GetStatus() != STATUS_PLAYER_DISABLED)
+        {
+            vecDistance = pVehicle->GetPosition() - vecPosition;
+            if (vecDistance.MagnitudeSqr() > 25.0f)
+            {
+                // far enough away: let it wait
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 5000;
+            }
+            else if ((pVehicle->m_pMat->GetForward().x * (vecPosition.x - pVehicle->GetPosition().x)) +
+                         (pVehicle->m_pMat->GetForward().y * (vecPosition.y - pVehicle->GetPosition().y)) >
+                     0.0f)
+            {
+                // close and facing the player: back off
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_REVERSE;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+            }
+            else
+            {
+                // close with the player behind it: drive on
+                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_GOFORWARD;
+                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+            }
+            CCarCtrl::PossiblyRemoveVehicle(pVehicle);
         }
     }
 }

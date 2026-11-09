@@ -69,6 +69,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 60b460,src/Game/Peds/PlayerPed.cpp,?MakeChangesForNewWeapon@CPlayerPed@@QAEXW4eWeaponType@@@Z,matching,240,90,,,,
 60b550,src/Game/Peds/PlayerPed.cpp,?LOSBlockedBetweenPeds@@YA_NPAVCEntity@@0@Z,matching,240,90,,,,
 60c0c0,src/Game/Peds/PlayerPed.cpp,?DoesTargetHaveToBeBroken@CPlayerPed@@QAE_NPAVCEntity@@PAVCWeapon@@@Z,matching,288,90,,,,
+60c1e0,src/Game/Peds/PlayerPed.cpp,?KeepAreaAroundPlayerClear@CPlayerPed@@QAEXXZ,matching,832,90,83ecb0,32,cc,83ecb0
 60c520,src/Game/Peds/PlayerPed.cpp,?SetPlayerMoveBlendRatio@CPlayerPed@@QAEXPAVCVector@@@Z,matching,208,90,,,,
 60c5f0,src/Game/Peds/PlayerPed.cpp,?FindPedToAttack@CPlayerPed@@QAEPAVCPed@@XZ,matching,464,90,,,,
 60c7c0,src/Game/Peds/PlayerPed.cpp,?ForceGroupToAlwaysFollow@CPlayerPed@@QAEX_N@Z,matching,64,90,,,,

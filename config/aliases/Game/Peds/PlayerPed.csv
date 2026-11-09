@@ -83,6 +83,7 @@ name,label
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?PlayerWantsToAttack@CPlayerPed@@QAEXXZ,_ZN10CPlayerPed19PlayerWantsToAttackEv
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21PossiblyRemoveVehicleEP8CVehicle
 ?PreRender@CPed@@UAEXXZ,_ZN4CPed9PreRenderEv
 ?Process@CPedGroup@@QAEXXZ,_ZN9CPedGroup7ProcessEv
 ?ProcessCollision@CPhysical@@UAEXXZ,_ZN9CPhysical16ProcessCollisionEv
@@ -130,13 +131,16 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
+?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
 ?ms_fPlayerGroupMaxSeparation@CPedGroupMembership@@2MB,_ZN19CPedGroupMembership28ms_fPlayerGroupMaxSeparationE
 ?ms_fTimeScale@CTimer@@2MA,_ZN6CTimer13ms_fTimeScaleE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
+?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?unk_c0bc10@@3HA,unk_c0bc10
 __local_src_Game_Peds_PlayerPed_?SCOPE_BUTTON_COUNTER_MULT@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,unk_8d24e4
@@ -158,6 +162,7 @@ __real@40490fdb,_Pi
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
+__real@41c80000,unk_858fe8
 __real@42652ee0,_radToDeg
 __real@42c80000,unk_858628
 __real@447a0000,unk_858c4c
