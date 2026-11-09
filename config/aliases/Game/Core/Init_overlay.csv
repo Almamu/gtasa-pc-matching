@@ -77,6 +77,7 @@ name,label
 ??_C@_0CE@MHIFNKDK@?$CFs?5?$CFs?5?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFs?5?$CFd?5?$CFx@,aSSSFFDDDSDXS
 ??_C@_0EI@EHEJLNAE@?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aDDDDDDDDDDDD_0
 ??_C@_0FK@KOJKCPC@?$CFs?5?$CFs?5?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFs?5?$CFd?5?$CFd@,aSSSFFDDDSDDFFF
+??_C@_0JO@CCDKIOPG@?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aDDDDDDDDDDDDDD
 ??_C@_0L@BNEGFOHC@stream?4ini?$AA@,aStream_ini
 ??_C@_0L@CFJDNIFJ@RANDOM?4ped?$AA@,aRandom_ped
 ??_C@_0L@EJLPBHON@PEDGRP?4DAT?$AA@,aPedgrp_dat
@@ -101,6 +102,7 @@ name,label
 ??_C@_0M@IPJGMEEB@MISSION?4grp?$AA@,aMission_grp
 ??_C@_0M@JIEMEKJP@R_Tough?4ped?$AA@,aR_tough_ped
 ??_C@_0M@JKDHBIPD@Fireman?4ped?$AA@,aFireman_ped
+??_C@_0M@LEIIIFNB@TIMECYC?4DAT?$AA@,aTimecyc_dat
 ??_C@_0M@MBMMFEDI@Setup?5paths?$AA@,aSetupPaths
 ??_C@_0M@MNAKMGJC@Setup?5water?$AA@,aSetupWater
 ??_C@_0M@NBHKAEGK@?$CFs?5?$CFf?5?$CFf?5?$CFf?$AA@,aSFFF
@@ -381,10 +383,13 @@ __real@3d088889,unk_858f10
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
 __real@3e8e38eb,unk_858630
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
+__real@3fe921fb60000000,unk_86a6d0
 __real@41200000,unk_85862c
 __real@42480000,unk_858b40
 __real@42c80000,unk_858628
+__real@c002d97c80000000,unk_86a6c8
 __stricmp,strcasecmp
 _atoi,atoi
 _bDontBuildPaths,bDontBuildPaths

@@ -380,6 +380,8 @@ bool CGame::InitialiseRenderWare()
     return true;
 }
 
+// sub_5BA150: Android's DoHaspChecks sits here in its file (after InitialiseRenderWare, before
+// InitialiseEssentialsAfterRW), and the body is its `return true`
 bool DoHaspChecks()
 {
     return true;
@@ -730,6 +732,8 @@ void CPedStats::LoadPedStats()
     CFileMgr::CloseFile(fid);
 }
 
+// filed under PedIntelligence.cpp in functions.csv, but it's Android's Init_overlay.cpp function and sits among this
+// file's; compiling it here emits the Set*DecisionMaker copies at 5bd510-5bd5d0 and CDecisionMaker's operator= (5bd4e0)
 void CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker()
 {
     CDecisionMakerTypes::GetDecisionMakerTypes()->LoadEventIndices();
@@ -942,6 +946,7 @@ void CPopulation::LoadCarGroups()
     CFileMgr::CloseFile(fd);
 }
 
+// GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
 uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
 {
     if (pString[0] == 'H')
@@ -952,6 +957,8 @@ uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
         return MHIT_LEVEL_GROUND;
     else if (pString[0] == 'B')
         return MHIT_LEVEL_BEHIND;
+    // PC's compares the first character with multi-character constants where Android calls strcmp
+    // FAKEMATCH (#1202): the casts give the original's zero extension
     else if ((uint8)pString[0] == 'HL')
         return MHIT_LEVEL_HIGH_LONG;
     else if ((uint8)pString[0] == 'LL')
@@ -1029,7 +1036,7 @@ void CWeaponInfo::Initialise()
         aWeaponInfo[i].m_fLifeSpan = 0.0f;
         aWeaponInfo[i].m_fSpread = 0.0f;
         aWeaponInfo[i].m_nAimOffsetIndex = 0;
-        aWeaponInfo[i].m_nFlags = 0;
+        aWeaponInfo[i].m_nFlags = 0;  // PC stores it here, Android after m_fMoveSpeed
         aWeaponInfo[i].m_defaultCombo = 4;
         aWeaponInfo[i].m_nCombosAvailable = 1;
     }
@@ -1945,6 +1952,7 @@ void CWeaponInfo::LoadWeaponData()
             WeaponType = FindWeaponType(aWeaponName);
             if (WeaponType >= WEAPONTYPE_PISTOL && WeaponType <= WEAPONTYPE_TEC9)
             {
+                // an if chain on PC, where Android's is a switch
                 if (nSkillLevel == WEAPONSKILL_POOR)
                     WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL;
                 else if (nSkillLevel == WEAPONSKILL_STD)
@@ -2210,6 +2218,8 @@ void CTempColModels::Initialise()
 
 void CCamera::Init()
 {
+    // PC's clears m_pRwCamera again after the memset, sets only the vertical mouse acceleration below, scales
+    // m_cameraMatrix and assigns the zooms in chains (stored right to left)
     memset((uint8 *)this + sizeof(CPlaceable), 0, sizeof(CCamera) - sizeof(CPlaceable));
     m_pRwCamera = NULL;
 
