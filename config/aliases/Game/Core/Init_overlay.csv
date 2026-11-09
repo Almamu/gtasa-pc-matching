@@ -120,6 +120,7 @@ name,label
 ??_C@_0P@OKIGHMKK@data?2decision?2?$AA@,aDataDecision
 ??_C@_0P@PACANEKA@dontbuildpaths?$AA@,aDontbuildpaths
 ??_U@YAPAXI@Z,_Znaj
+?AllocateData@CColModel@@QAEXHHHHH_N@Z,_ZN9CColModel12AllocateDataEiiiiib
 ?Clear@CConversations@@SAXXZ,_ZN14CConversations5ClearEv
 ?Clear@CPad@@QAEX_N0@Z,_ZN4CPad5ClearEbb
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
@@ -325,6 +326,19 @@ name,label
 ?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE
 ?ms_animCache@CAnimManager@@1V?$CLinkList@PAVCAnimBlendHierarchy@@@@A,unk_b5eb20
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
+?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
+?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A,unk_968f70
+?ms_colModelBodyPart2@CTempColModels@@2VCColModel@@A,unk_968fa0
+?ms_colModelBonnet1@CTempColModels@@2VCColModel@@A,unk_968ee0
+?ms_colModelBoot1@CTempColModels@@2VCColModel@@A,unk_968f10
+?ms_colModelBumper1@CTempColModels@@2VCColModel@@A,unk_968e80
+?ms_colModelCutObj@CTempColModels@@2PAVCColModel@@A,_ZN14CTempColModels17ms_colModelCutObjE
+?ms_colModelDoor1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels16ms_colModelDoor1E
+?ms_colModelPanel1@CTempColModels@@2VCColModel@@A,unk_968eb0
+?ms_colModelPed1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelPed1E
+?ms_colModelPed2@CTempColModels@@2VCColModel@@A,unk_968e20
+?ms_colModelWeapon@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels17ms_colModelWeaponE
+?ms_colModelWheel1@CTempColModels@@2VCColModel@@A,unk_968f40
 ?ms_fLODDistance@CDraw@@1MA,_ZN5CDraw15ms_fLODDistanceE
 ?ms_memoryAvailable@CStreaming@@2IA,_ZN10CStreaming18ms_memoryAvailableE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
