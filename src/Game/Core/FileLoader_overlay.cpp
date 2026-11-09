@@ -2082,11 +2082,6 @@ int32 CFileLoader::LoadPedObject(const char *pLine)
     return id;
 }
 
-#ifdef NONMATCHING
-// The same code but for block layout: the original puts the shared index-tracking tail (after LoadObject's call) and
-// then the loop's latch and the epilogue right after the first case, with the other cases after the epilogue; this
-// puts every case first and the tail after them. Android's form (index = -1 before the switch and the tracking after
-// it, unconditionally) keeps index in a register and comes out further off; tracking in every case is worse still.
 void CFileLoader::LoadObjectTypes(const char *pFilename)
 {
     enum IDELoadingStatus
@@ -2160,6 +2155,8 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
         }
         else
         {
+            // nothing reads maxIndex or minIndex
+            index = -1;
             switch (status)
             {
             case LOADING_OBJECTS:
@@ -2202,18 +2199,14 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
                     if (pathNode == 12)
                         pathNode = -1;
                 }
-                continue;
+                break;
             case LOADING_2DEFFECTS:
                 Load2dEffect(pLine);
-                continue;
+                break;
             case LOADING_TXDPARENTS:
                 LoadTXDParent(pLine);
-                continue;
-            default:
-                continue;
+                break;
             }
-
-            // nothing reads maxIndex or minIndex
             if (index != -1)
             {
                 if (index > maxIndex)
@@ -2226,7 +2219,6 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
 
     CFileMgr::CloseFile(id);
 }
-#endif
 
 void CFileLoader::LoadLevel(const char *pDatFilename)
 {

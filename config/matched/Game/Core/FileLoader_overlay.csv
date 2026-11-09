@@ -49,7 +49,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b81d0,src/Game/Core/FileLoader_overlay.cpp,?LoadTimeCyclesModifier@CFileLoader@@SAXPBD@Z,matching,240,90,,,,
 5b82c0,src/Game/Core/FileLoader_overlay.cpp,?LoadCdDirectory@CStreaming@@SAXXZ,matching,128,90,,,,
 5b8340,src/Game/Core/FileLoader_overlay.cpp,??0?$CPool@VCVehicleStructure@CVehicleModelInfo@@V12@@@QAE@HPBD@Z,matching,96,90,,,,
-5b8400,src/Game/Core/FileLoader_overlay.cpp,?LoadObjectTypes@CFileLoader@@SAXPBD@Z,nonmatching,768,90,,,,
+5b8400,src/Game/Core/FileLoader_overlay.cpp,?LoadObjectTypes@CFileLoader@@SAXPBD@Z,matching,768,90,,,,
 5b8700,src/Game/Core/FileLoader_overlay.cpp,?LoadScene@CFileLoader@@SAXPBD@Z,matching,976,90,,,,
 5b8ad0,src/Game/Core/FileLoader_overlay.cpp,?Init2@CStreaming@@SAXXZ,matching,1072,90,83d530,32,cc,83d530
 5b8f00,src/Game/Core/FileLoader_overlay.cpp,?SetupCommonData@CVehicleModelInfo@@SAXXZ,matching,288,90,83d550,32,cc,83d550
