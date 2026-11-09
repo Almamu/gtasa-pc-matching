@@ -7262,19 +7262,25 @@ static const uint32 GEARCHANGE_INTERVAL = 1000;
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
-/* 0x1efc bytes against the original's 0x1f00. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
+/* 30 bytes off, same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
    if-chain (firetruck, tank, the moving collision models, tow trucks, then hydraulics and the boost jump); the bomb is
    used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
    ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
    before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
-   m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f. Still different: the original tests
-   m_aRatioHistory[3] against 1.0f four times, as integers, for bForceStatic; its frame is 4 bytes smaller, which moves
-   most stack slots */
+   m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f; bForceStatic tests m_aRatioHistory[3]
+   == 1.0f four times (integer compares, as CBike's); the taxi boost is `nCarFlags += 0x10` (an `add`); the passenger
+   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared, as 0.0f, just before the engine test (at the top
+   it costs a slot and a store); fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
+   mass in two statements; the throttle and steer angle tests compare with double zeros (`fcomp qword`);
+   fSteerLimitNotSkid is set to 1.0f in an else; the two water tests are `GetModelIndex() == 539 || cheat && (...)`
+   (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
+   different: fDriveForce and fFriction get edi and ebp the other way round for the three ProcessCarWheelPair calls
+   (their declarations' places and order change nothing), and the hydraulic damping's turn offset copies its x after
+   its z where cl copies it after its own store (passing the sum straight to ApplyTurnForce changes nothing) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;
     static float fThrust;
-    float fDriveForce = 0.0f;
     float fFriction = 0.0f;
     // nCarFlags (ProcessAI's nProcContFlags): 1 extra grip and drive force (the car cheats, AI cars chasing a wanted
     // player, the rc bandit), 2 more of both (a chaser far behind), 8 bogged down in soft ground (no bump shakes),
@@ -7314,7 +7320,7 @@ void CAutomobile::ProcessControl()
     if (CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT) && GetStatus() == STATUS_PLAYER &&
         (GetModelIndex() == 420 || GetModelIndex() == 438))
     {
-        nCarFlags |= 0x10;  // taxi boost: nitro, boost jump (horn) and no horn
+        nCarFlags += 0x10;  // taxi boost: nitro, boost jump (horn) and no horn
     }
 
     if (CCheat::IsCheatActive(CCheat::NITRO_CHEAT) || (nCarFlags & 0x10))
@@ -7348,7 +7354,7 @@ void CAutomobile::ProcessControl()
         m_nVehicleFlags.bDriverLastFrame = false;
     }
 
-    if (m_nNumPassengers && IsUpsideDown() && CanPedEnterCar())
+    if (m_nNumPassengers > 0 && IsUpsideDown() && CanPedEnterCar())
     {
         // the original keeps only the calls: whatever was here compiled to nothing
     }
@@ -7362,7 +7368,9 @@ void CAutomobile::ProcessControl()
     {
         bool bForceStatic = false;
         if (m_nVehicleFlags.bVehicleColProcessed == false && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f &&
-            m_vecMoveSpeed.z == 0.0f && !(m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT))
+            m_vecMoveSpeed.z == 0.0f &&
+            !(m_aRatioHistory[3] == 1.0f && m_aRatioHistory[3] == 1.0f && m_aRatioHistory[3] == 1.0f &&
+              m_aRatioHistory[3] == 1.0f))
             bForceStatic = true;
 
         float fMoveSpeedLimit, fTurnSpeedLimit, fDistanceLimit;
@@ -7427,15 +7435,16 @@ void CAutomobile::ProcessControl()
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
         }
-        else if ((GetModelIndex() == 539 || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT)) &&
-                 ((m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                  (m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                  (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                  (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
+        else if (GetModelIndex() == 539 ||
+                 CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
+                     ((m_aWheelRatios[0] < 1.0f &&
+                       m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                      (m_aWheelRatios[1] < 1.0f &&
+                       m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                      (m_aWheelRatios[2] < 1.0f &&
+                       m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                      (m_aWheelRatios[3] < 1.0f &&
+                       m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
         {
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
@@ -7655,7 +7664,7 @@ void CAutomobile::ProcessControl()
             }
         }
 
-        fFriction = GetBrakePedal() * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
+        fFriction = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 
         nNoOfContactWheels = 0;
         m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
@@ -7694,6 +7703,7 @@ void CAutomobile::ProcessControl()
         else if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             nDriveForceCheat = 1;
 
+        float fDriveForce = 0.0f;
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
         {
             // Columns: the call at 5573:42 and the vdiv at 5574:16 (`/=`) with the mass at 19 fit these two
@@ -7715,11 +7725,12 @@ void CAutomobile::ProcessControl()
         // which only lists the constants code uses; G_fGravity is the only use of its value here, the adhesion shared
         // out over the four wheels the likeliest of nNumWheels' (unconfirmed: any 4 compiles the same).
         // m_fMassMultiplier is the DWARF's name for the field at 0x98
-        fAdhesiveScalar = fAdhesiveScalar / nNumWheels / m_fMassMultiplier;
+        fAdhesiveScalar /= nNumWheels;
+        fAdhesiveScalar /= m_fMassMultiplier;
 
         if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             fAdhesiveScalar *= 4.0f;
-        else if (GetModelIndex() == 539 && ((CPlane *)this)->m_fThrottleControl == 0.0f)
+        else if (GetModelIndex() == 539 && ((CPlane *)this)->m_fThrottleControl == 0.0)
             fAdhesiveScalar *= 4.0f;
 
         if (this != FindPlayerVehicle(-1, false))
@@ -7740,7 +7751,7 @@ void CAutomobile::ProcessControl()
 
         if (fDoSpeepSteerFrac > 0.0f)
         {
-            float fSteerLimitNotSkid = 1.0f;
+            float fSteerLimitNotSkid;
             if (fSpeed > 0.01f && (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f) &&
                 GetStatus() == STATUS_PLAYER)
             {
@@ -7754,12 +7765,14 @@ void CAutomobile::ProcessControl()
                 fSteerLimitNotSkid = CMaths::ASin(CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed)));
                 fSteerLimitNotSkid /= pHandling->fSteeringLock * PI / 180.0f;
 
-                if ((m_fSteerAngle < 0.0f && fRightDotProd > 0.05f) ||
+                if ((m_fSteerAngle < 0.0 && fRightDotProd > 0.05f) ||
                     (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())
                     fSteerLimitNotSkid = 1.0f;
 
                 fSteerLimitNotSkid = CMaths::Min(1.0f, fSteerLimitNotSkid);
             }
+            else
+                fSteerLimitNotSkid = 1.0f;
             m_fSteerAngle *= fSteerLimitNotSkid;
         }
 
@@ -7838,7 +7851,7 @@ void CAutomobile::ProcessControl()
                 fBumpShakePad = fWheelRatioDiff;
         }
 
-        if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && GetStatus() == STATUS_PLAYER)
+        if (m_aWheelRatios[i] < 1.0f && GetStatus() == STATUS_PLAYER)
         {
             float fShake = g_surfaceInfos.GetRoughness(m_aWheelColPoints[i].GetSurfaceTypeB()) * 0.1f;
             fSurfaceShakePad = CMaths::Max(fSurfaceShakePad, fShake);
@@ -8012,25 +8025,23 @@ void CAutomobile::ProcessControl()
                         if (m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT ||
                             m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT)
                         {
-                            bool bOnWater = false;  // not in Android: without it cl puts the reset first
-                            if ((GetModelIndex() == 539 || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT)) &&
-                                ((m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                 (m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                 (m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                 (m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
-                                bOnWater = true;
-                            if (!bOnWater)
+                            if (GetModelIndex() == 539 ||
+                                CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
+                                    ((m_aRatioHistory[0] < 1.0f &&
+                                      m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                     (m_aRatioHistory[1] < 1.0f &&
+                                      m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                     (m_aRatioHistory[2] < 1.0f &&
+                                      m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                     (m_aRatioHistory[3] < 1.0f &&
+                                      m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
                             {
-                                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                                m_vecTurnSpeed.z = 0.0f;
+                                m_nNoOfStaticFrames = 0;
                             }
                             else
                             {
-                                m_nNoOfStaticFrames = 0;
+                                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                                m_vecTurnSpeed.z = 0.0f;
                             }
                         }
                     }
