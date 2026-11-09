@@ -2184,3 +2184,122 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
 
     CFileMgr::CloseFile(fd);
 }
+
+void CVehicleModelInfo::LoadVehicleColours()
+{
+    enum ColLoadingState
+    {
+        COLLOAD_NOTHING,
+        COLLOAD_COLOURS,
+        COLLOAD_CARS,
+        COLLOAD_CARS4,
+    };
+
+    ColLoadingState status = COLLOAD_NOTHING;
+    int32 fd;
+    char line[1024];
+    int32 lineStart;
+    int32 colNum = 0;
+    int32 r, g, b;
+    char carName[64];
+    int32 index[8][4];
+    CVehicleModelInfo *pModelInfo;
+    int32 num;
+    int32 i;
+
+    fd = CFileMgr::OpenFile("DATA\\CARCOLS.DAT", "r");
+
+    while (CFileMgr::ReadLine(fd, line, 1024))
+    {
+        // the original compares unsigned here (ja/jbe), so characters from 0x80 up aren't skipped as blanks
+        for (lineStart = 0; (uint8)line[lineStart] <= ' ' && line[lineStart] != '\0' && line[lineStart] != '\n';
+             lineStart++)
+            ;
+
+        for (i = lineStart; line[i] != '\n' && line[i] != '\0'; i++)
+        {
+            if (line[i] == ',' || line[i] == '\r')
+                line[i] = ' ';
+        }
+        line[i] = '\0';
+
+        if (line[lineStart] == '#' || line[lineStart] == '\0')
+            continue;
+
+        if (status == COLLOAD_NOTHING)
+        {
+            if (line[lineStart] == 'c' && line[lineStart + 1] == 'o' && line[lineStart + 2] == 'l')
+                status = COLLOAD_COLOURS;
+            else if (line[lineStart] == 'c' && line[lineStart + 1] == 'a' && line[lineStart + 2] == 'r' &&
+                     line[lineStart + 3] == '4')
+                status = COLLOAD_CARS4;
+            else if (line[lineStart] == 'c' && line[lineStart + 1] == 'a' && line[lineStart + 2] == 'r')
+                status = COLLOAD_CARS;
+        }
+        else if (line[lineStart] == 'e' && line[lineStart + 1] == 'n' && line[lineStart + 2] == 'd')
+        {
+            status = COLLOAD_NOTHING;
+        }
+        else if (status == COLLOAD_COLOURS)
+        {
+            sscanf(line, "%d %d %d", &r, &g, &b);
+            ms_vehicleColourTable[colNum].red = r;
+            ms_vehicleColourTable[colNum].green = g;
+            ms_vehicleColourTable[colNum].blue = b;
+            ms_vehicleColourTable[colNum].alpha = 255;
+
+            // finds the colour's comment (its name), but nothing uses it. original bug: a line without a '#' runs past
+            // its end
+            for (i = lineStart; line[i] != '#'; i++)
+                ;
+
+            colNum++;
+        }
+        else if (status == COLLOAD_CARS)
+        {
+            num = sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", carName, &index[0][0],
+                         &index[0][1], &index[1][0], &index[1][1], &index[2][0], &index[2][1], &index[3][0],
+                         &index[3][1], &index[4][0], &index[4][1], &index[5][0], &index[5][1], &index[6][0],
+                         &index[6][1], &index[7][0], &index[7][1]);
+
+            pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(carName, NULL);
+
+            num = num - 1;  // the values after the name, two colours per variation
+            pModelInfo->m_numPossibleColours = num / 2;
+
+            for (i = 0; i < pModelInfo->m_numPossibleColours; i++)
+            {
+                pModelInfo->m_possibleColours[0][i] = index[i][0];
+                pModelInfo->m_possibleColours[1][i] = index[i][1];
+                pModelInfo->m_possibleColours[2][i] = 0;
+                pModelInfo->m_possibleColours[3][i] = 0;
+            }
+        }
+        else if (status == COLLOAD_CARS4)
+        {
+            num = sscanf(
+                line,
+                "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
+                carName, &index[0][0], &index[0][1], &index[0][2], &index[0][3], &index[1][0], &index[1][1],
+                &index[1][2], &index[1][3], &index[2][0], &index[2][1], &index[2][2], &index[2][3], &index[3][0],
+                &index[3][1], &index[3][2], &index[3][3], &index[4][0], &index[4][1], &index[4][2], &index[4][3],
+                &index[5][0], &index[5][1], &index[5][2], &index[5][3], &index[6][0], &index[6][1], &index[6][2],
+                &index[6][3], &index[7][0], &index[7][1], &index[7][2], &index[7][3]);
+
+            pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(carName, NULL);
+
+            num = num - 1;  // the values after the name, four colours per variation
+            pModelInfo->m_numPossibleColours = num / 4;
+
+            for (i = 0; i < pModelInfo->m_numPossibleColours; i++)
+            {
+                pModelInfo->m_possibleColours[0][i] = index[i][0];
+                pModelInfo->m_possibleColours[1][i] = index[i][1];
+                pModelInfo->m_possibleColours[2][i] = index[i][2];
+                pModelInfo->m_possibleColours[3][i] = index[i][3];
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(fd);
+}
