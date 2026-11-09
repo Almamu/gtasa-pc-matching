@@ -1,5 +1,6 @@
 name,label
 ??3@YAXPAX@Z,_ZdlPv
+??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_07DCLBNMLN@generic?$AA@,aGeneric
 ??_C@_0BA@HBDDBMJG@MODELS?2GTA3?4IMG?$AA@,aModelsGta3_img
 ??_C@_0BD@JEHKILGN@MODELS?2GTA_INT?4IMG?$AA@,aModelsGta_int_
@@ -23,6 +24,7 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?GetParentTxdSlot@CTxdStore@@SAHH@Z,_ZN9CTxdStore16GetParentTxdSlotEi
+?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetTxd@CTxdStore@@SAPAURwTexDictionary@@H@Z,_getTexDictionary
 ?Insert@?$CLinkList@PAVCEntity@@@@QAEPAV?$CLink@PAVCEntity@@@@ABQAVCEntity@@@Z,_ZN9CLinkListIP7CEntityE6InsertERKS1_
 ?IsCarInCarGroup@CPopulation@@SA_NHH@Z,sub_406f50
@@ -44,6 +46,7 @@ name,label
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessLoadingChannel@CStreaming@@SA_NH@Z,_ZN10CStreaming21ProcessLoadingChannelEi
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?RemoveAllUnusedModels@CStreaming@@SAXXZ,_ZN10CStreaming21RemoveAllUnusedModelsEv
 ?RemoveCarModel@CStreaming@@SAXH@Z,_ZN10CStreaming14RemoveCarModelEi
 ?RemoveCol@CColStore@@SAXH@Z,sub_410730
 ?RemoveLeastUsedModel@CStreaming@@SA_NI@Z,_ZN10CStreaming20RemoveLeastUsedModelEj
@@ -86,9 +89,13 @@ name,label
 ?m_bHarvesterModelsRequested@CStreaming@@2_NA,unk_8e4b9c
 ?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
 ?m_loadingPriority@CRenderer@@2_NA,_ZN9CRenderer17m_loadingPriorityE
+?m_nCurrentTimeIndex@CPopCycle@@2HA,unk_c0bc74
+?m_nCurrentTimeOfWeek@CPopCycle@@2HA,unk_c0bc70
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
+?m_nPercTypeGroup@CPopCycle@@2PAY21BE@BC@EA,unk_c0bc78
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A,_ZN6CWorld15ms_aLodPtrListsE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
