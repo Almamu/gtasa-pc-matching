@@ -329,6 +329,14 @@ public:
     ~CPedGroupPlacer() {}
     bool PlaceGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
                     const int iDefaultTaskAllocatorType) const;
+private:
+    bool PlaceFormationGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
+                             const int iDefaultTaskAllocatorType) const;
+    bool PlaceChatGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
+                        const int iDefaultTaskAllocatorType) const;
+    bool PlaceRandomGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
+                          const int iDefaultTaskAllocatorType) const;
+public:
     static const int ms_minGangSize;
     static const int ms_maxGangSize;
     // FAKEMATCH (#849): CGeneral's int32 overload subtracts, and the original adds
