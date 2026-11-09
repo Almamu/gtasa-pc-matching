@@ -158,8 +158,8 @@ name,label
 ?unk_baa468@@3MA,unk_baa468
 ?unk_baa46c@@3GA,unk_baa46c
 _HudColour,HudColour
-__local_src_Game_FrontEnd_hud_?$S13@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,unk_bab224
-__local_src_Game_FrontEnd_hud_?$S14@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,unk_bab21c
+__local_src_Game_FrontEnd_hud_?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,unk_bab224
+__local_src_Game_FrontEnd_hud_?$S17@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,unk_bab21c
 __local_src_Game_FrontEnd_hud_?AreWeInCutScene@?8??DrawSubtitles@CHud@@SAXXZ@4EA,unk_bab214
 __local_src_Game_FrontEnd_hud_?DisplayedHelperTextForTripSkip@?BE@??Draw@CHud@@SAXXZ@4_NA,HelpTripSkipShown
 __local_src_Game_FrontEnd_hud_?complete_y_position@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4MA,unk_bab218

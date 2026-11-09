@@ -6,6 +6,8 @@
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
 
+CLoadMonitor g_LoadMonitor;
+
 CLoadMonitor::CLoadMonitor()
 {
     m_bInFrame = false;
@@ -35,9 +37,6 @@ CLoadMonitor::CLoadMonitor()
 CLoadMonitor::~CLoadMonitor()
 {
 }
-
-// After the destructor, which its atexit function then inlines (a bare ret, 856430); Android has it first
-CLoadMonitor g_LoadMonitor;
 
 void CLoadMonitor::BeginFrame()
 {
