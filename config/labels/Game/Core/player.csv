@@ -42,6 +42,7 @@ _ZN14CPlayerPedDataC2Ev,__placed_f56f810,0
 _ZN14CPlayerPedDataD2Ev,__placed_f571840,0
 _ZN16CPlayerCrossHair6RenderEi,__placed_f56ef90,0
 _ZN16CPlayerCrossHair6UpdateEiP4CPad,__placed_f56ec80,0
+_ZN27CAEPoliceScannerAudioEntityC2Ev,__placed_f56da00,0
 _ZN7CWantedC2Ev,__placed_f56f870,0
 _ZN7CWantedD0Ev,__placed_f56f850,0
 _ZN7CWantedD2Ev,__placed_f56f200,0

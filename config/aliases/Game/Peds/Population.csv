@@ -78,6 +78,7 @@ name,label
 ?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,_ZN11CAutomobile19PlaceOnRoadProperlyEv
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Process@CPedIntelligence@@QAEXXZ,_ZN16CPedIntelligence7ProcessEv
+?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessEventHandler@CPedIntelligence@@QAEXXZ,dummy_601BB0
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
@@ -111,10 +112,12 @@ name,label
 ?m_bOnlyCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
 ?ms_maxGangSize@CPedGroupPlacer@@2HB,unk_86c6c8
 ?ms_minGangSize@CPedGroupPlacer@@2HB,unk_86c6c4
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nNumCivFemale@CPopulation@@2HA,_ZN11CPopulation16ms_nNumCivFemaleE
 ?ms_nNumCivMale@CPopulation@@2HA,_ZN11CPopulation14ms_nNumCivMaleE

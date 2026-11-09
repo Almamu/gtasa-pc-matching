@@ -25,3 +25,17 @@ matched, +1/3/4/5/7 didn't), and no Android local could go. `FindPercDependingOn
 `Perc` locals, and `GetAIHeliToAttackPlayer` (42f3c0) with `DistSqr` and a `CAutoPilot &AutoPilot` reference. Both are
 marked FAKEMATCH (#1328). Removing `pHeli` counts -1 and `DistSqr` +1. A fast way to find the count a function wants is to add
 `int ddN = 0; ddN++;` lines one at a time with `try-func --flags /DNONMATCHING`. Each try takes about 2 s.
+
+**More (#6, #59, #174, #245, #305):** the same count decides whether `pos.x + radius` loads the position or the radius
+first (`FindMissionEntitiesIntersectingCubeSectorList` 565300, `TestSafeForRealObject` 6123a0), and the scheduling of
+unrelated x87 code far from any `GetPosition()` (`CPhysical::ProcessCollisionSectorList` 54ba60: a reciprocal's copy
+and two products). Five of the seven if/return drafts now match without touching `Placeable.h`:
+`DeleteAllTempObjectsInArea` (5a1980, Android's `DistSqr` written into the `if`), `TestSafeForRealObject` (Android's
+`nNoOfCollisions` written into the `if`), 565300 (Android's unused `CVector Diff` dropped), and 54ba60, where Android's
+own static inline `CModelInfo::GetBoundingBox(index)` in place of `GetModelInfo(index)->GetBoundingBox()` at the two
+bounding-box reads did it: an extra inline level counts like a local. What counts, measured on
+`CGlass::FindWindowSectorList` (71afc0): locals that get a value (`int32 a = 0;`, even if never read), modulo 4 there
+(3 and 7 match, 1, 2, 4, 5 and 6 don't); declared-only locals, unused `CVector`s, `sqrtf` for `CMaths::Sqrt` and static
+getters for globals count for nothing. Nothing natural was found for 71afc0, which matched with three dead locals
+(FAKEMATCH #1270). 54ba60 also needs its two callee drafts, `ApplyCollision(CPhysical *)` and
+`ApplySoftCollision(CPhysical *)`, compiled above it (outside `NONMATCHING`): `/DNONMATCHING` hides that difference.

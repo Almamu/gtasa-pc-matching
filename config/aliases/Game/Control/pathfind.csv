@@ -3,6 +3,7 @@ name,label
 ?AddDynamicLinkBetween2Nodes_For1Node@CPathFind@@QAEXVCNodeAddress@@0@Z,sub_44e000
 ?CalcDistToAnyConnectingLinks@CPathFind@@QAEMPAVCPathNode@@VCVector@@@Z,sub_44f190
 ?ConnectsToGiven@@3PAY05CA,unk_96eac0
+?CountNeighboursToBeSwitchedOff@CPathFind@@QAEHPAVCPathNode@@@Z,_ZN9CPathFind30CountNeighboursToBeSwitchedOffEP9CPathNode
 ?DistToLineSqr@CCollision@@SAMPBVCVector@@00@Z,sub_412850
 ?DoPathSearch@CPathFind@@QAEXEVCVector@@VCNodeAddress@@0PAV3@PAFHPAMM2M_N155@Z,_ZN9CPathFind12DoPathSearchEh7CVector12CNodeAddressS0_PS1_PsiPffS2_fbS1_bb
 ?DontWanderGiven@@3PA_NA,unk_96ec40
@@ -21,6 +22,7 @@ name,label
 ?SetOneAdjacentNodeForThisNode@@YAXHCHHHAAH@Z,sub_450fb0
 ?SwitchOffNodeAndNeighbours@CPathFind@@QAEXPAVCPathNode@@PAPAV2@1_N2@Z,_ZN9CPathFind26SwitchOffNodeAndNeighboursEP9CPathNodePS1_S2_bb
 ?ThePaths@@3VCPathFind@@A,ThePaths
+?These2NodesAreAdjacent@CPathFind@@QAE_NVCNodeAddress@@0@Z,sub_44d230
 ?ToBeStreamed@@3PAY07EA,unk_96efd0
 ?ToBeStreamedForScript@@3PAY07EA,unk_96ef90
 ?XCoorGiven@@3PAMA,unk_96ee80

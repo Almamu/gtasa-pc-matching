@@ -13,3 +13,11 @@ five dummy externs or inline functions added in the `.cpp` itself didn't flip it
 `int veh = 0;`, put both blocks back with the new header. It isn't stable: with `int veh;` the header from before the merge
 flips the `$` block alone. So expect such a function to break again when a header it includes grows, and look for the same
 kind of no-code change to the locals then.
+
+The same in `CEventHandler::ComputePotentialPedCollideResponse` (4c2610, `mov ebp, [esp + 0x14]` / `mov edi, [esp + 0x34]`
+at 4c27d3, #88): adding `CTaskComplexWalkRoundBuildingAttempt` and `CTaskComplexMoveBackAndJump` to `TaskCollisionResponse.h`
+flipped it, either class alone didn't, the two in other headers or in another order still did, and dropping members or
+virtuals from them didn't help. One more declaration anywhere did: a dummy class (only to test), or the inline
+`CPedIntelligence::GetTaskPhysResponse` that `ComputeDamageResponse` needed next, which is what the branch keeps. So it's
+the count of declarations, not what they are: when it flips, finish the declarations the rest of the work needs and test
+again before reaching for the function's locals.

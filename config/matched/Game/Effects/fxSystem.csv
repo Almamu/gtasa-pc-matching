@@ -47,6 +47,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4aac50,src/Game/Effects/fxSystem.cpp,?SetZTestEnable@FxSystem_c@@QAEXE@Z,matching,32,90,,,,
 4aac70,src/Game/Effects/fxSystem.cpp,?SetMustCreatePrts@FxSystem_c@@QAEXE@Z,matching,32,90,,,,
 4aac90,src/Game/Effects/fxSystem.cpp,?DoFxAudio@FxSystem_c@@AAEXVCVector@@@Z,matching,592,90,,,,
+4aaee0,src/Game/Effects/fxSystem.cpp,??0CAEFireAudioEntity@@QAE@XZ,matching,32,90,,,,
 4aaf00,src/Game/Effects/fxSystem.cpp,??0FxSystem_c@@QAE@XZ,matching,48,90,,,,
 4aaf30,src/Game/Effects/fxSystem.cpp,?IsVisible@FxSystem_c@@AAEEXZ,matching,64,90,,,,
 4aaf70,src/Game/Effects/fxSystem.cpp,?Update@FxSystem_c@@AAEEPAURwCamera@@M@Z,matching,720,90,,,,

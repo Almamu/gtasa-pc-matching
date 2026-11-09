@@ -117,11 +117,6 @@ uint8 CTrainNode::GetLightingFromCollision()
 CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
     : CVehicle(CreatedBy)
 {
-    // FAKEMATCH (#851): Android's CDoor has a constructor, and here the six of them are cleared in one go by something that
-    // loads edi before ecx as this loop does, where memset gets ecx first
-    for (int32 i = 0; i < 6 * sizeof(CDoor) / sizeof(uint32); i++)
-        ((uint32 *)Door)[i] = 0;
-
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
 
     m_vehicleType = VEHICLE_TYPE_TRAIN;

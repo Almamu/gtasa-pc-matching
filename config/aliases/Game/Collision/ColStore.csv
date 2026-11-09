@@ -4,6 +4,7 @@ name,label
 ??3@YAXPAX@Z,_ZdlPv
 ??_C@_07DCLBNMLN@generic?$AA@,aGeneric
 ??_C@_0P@PCEKCHJB@CollisionFiles?$AA@,aCollisionfiles
+??_U@YAPAXI@Z,_Znaj
 ?AddColSlot@CColStore@@SAHPBD@Z,_ZN9CColStore10AddColSlotEPKc
 ?LoadAllCollision@CColStore@@SAXXZ,_ZN9CColStore16LoadAllCollisionEv
 ?LoadCollisionFile@CFileLoader@@SAXPBDE@Z,_ZN11CFileLoader17LoadCollisionFileEPKch

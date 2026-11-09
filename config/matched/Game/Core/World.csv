@@ -38,7 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 565000,src/Game/Core/World.cpp,?FindObjectsKindaCollidingSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@M_NPAFFPAPAVCEntity@@@Z,matching,224,90,,,,
 5650e0,src/Game/Core/World.cpp,?FindObjectsIntersectingCubeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@1PAFFPAPAVCEntity@@@Z,matching,288,90,,,,
 565200,src/Game/Core/World.cpp,?FindObjectsIntersectingAngledCollisionBoxSectorList@CWorld@@SAXAAVCPtrList@@ABVCBox@@ABVCMatrix@@ABVCVector@@PAFFPAPAVCEntity@@@Z,matching,256,90,,,,
-565300,src/Game/Core/World.cpp,?FindMissionEntitiesIntersectingCubeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@1PAFFPAPAVCEntity@@_N44@Z,nonmatching,336,90,,,,
+565300,src/Game/Core/World.cpp,?FindMissionEntitiesIntersectingCubeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@1PAFFPAPAVCEntity@@_N44@Z,matching,336,90,,,,
 565450,src/Game/Core/World.cpp,?FindNearestObjectOfTypeSectorList@CWorld@@SAXHAAVCPtrList@@ABVCVector@@M_NPAPAVCEntity@@PAM@Z,matching,192,90,,,,
 565510,src/Game/Core/World.cpp,?RemoveReferencesToDeletedObject@CWorld@@SAXPAVCEntity@@@Z,matching,256,90,,,,
 565610,src/Game/Core/World.cpp,?SetPedsOnFire@CWorld@@SAXMMMMPAVCEntity@@@Z,matching,496,90,,,,
@@ -61,7 +61,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 566c90,src/Game/Core/World.cpp,?FindUnsuspectingTargetCar@CWorld@@SAPAVCVehicle@@VCVector@@0@Z,matching,272,90,,,,
 566da0,src/Game/Core/World.cpp,?FindUnsuspectingTargetPed@CWorld@@SAPAVCPed@@VCVector@@0@Z,matching,320,90,,,,
 566ee0,src/Game/Core/World.cpp,?ProcessLineOfSightSectorList@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N55@Z,nonmatching,1536,90,83cd00,32,cc,83cd00
-5674e0,src/Game/Core/World.cpp,?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,nonmatching,320,90,,,,
+5674e0,src/Game/Core/World.cpp,?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,equivalent,320,90,,,,
 567620,src/Game/Core/World.cpp,?ProcessVerticalLine_FillGlobeColPoints@CWorld@@SA_NABVCVector@@MAAPAVCEntity@@_N22222PAVCStoredCollPoly@@@Z,matching,304,90,,,,
 567750,src/Game/Core/World.cpp,?TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z,matching,3408,90,83cd20,64,cc,83cd20
 5684a0,src/Game/Core/World.cpp,?Process@CWorld@@SAXXZ,matching,1584,90,,,,
