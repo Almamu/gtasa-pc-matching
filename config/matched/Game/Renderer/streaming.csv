@@ -12,6 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4075e0,src/Game/Renderer/streaming.cpp,?SetCdPosnAndSize@CStreamingInfo@@QAEXII@Z,matching,32,90,,,,
 407600,src/Game/Renderer/streaming.cpp,?IsInitialised@CStreaming@@SA_NXZ,matching,16,90,,,,
 407610,src/Game/Renderer/streaming.cpp,?AddImageToList@CStreaming@@SAHPBD_N@Z,equivalent,96,90,,,,
+407670,src/Game/Renderer/streaming.cpp,??_GCDirectory@@QAEPAXI@Z,matching,32,90,,,,
 4076a0,src/Game/Renderer/streaming.cpp,?IsVeryBusy@CStreaming@@SAEXZ,matching,32,90,,,,
 4076c0,src/Game/Renderer/streaming.cpp,?RetryLoadFile@CStreaming@@SAXH@Z,matching,256,90,,,,
 4077c0,src/Game/Renderer/streaming.cpp,?InstanceLoadedModelsInSectorList@CStreaming@@SAXAAVCPtrList@@@Z,matching,64,90,,,,

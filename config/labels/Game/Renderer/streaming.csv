@@ -2,6 +2,7 @@ label,base,offset
 CStreaming__RequestAnimations,__placed_f407120,0
 CStreaming__isSpecialActorLoaded,__placed_f407f00,0
 CStreaming__requestSpecialActor,__placed_f40b450,0
+_ZN10CDirectoryD0Ev,__placed_f407670,0
 _ZN10CStreaming10IsVeryBusyEv,__placed_f4076a0,0
 _ZN10CStreaming11RemoveModelEi,__placed_f4089a0,0
 _ZN10CStreaming11RequestFileEiiiii,__placed_f40a080,0
@@ -114,6 +115,7 @@ loc_4075ac,__placed_f4075a0,12
 loc_407618,__placed_f407610,8
 loc_40762c,__placed_f407610,28
 loc_407642,__placed_f407610,50
+loc_407688,__placed_f407670,24
 loc_4076b5,__placed_f4076a0,21
 loc_4076f4,__placed_f4076c0,52
 loc_407738,__placed_f4076c0,120
