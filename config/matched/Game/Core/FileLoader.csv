@@ -17,6 +17,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 537570,src/Game/Core/FileLoader.cpp,??0CColModelFile@?1??LoadCollisionModelVer2@CFileLoader@@SAXPAEIAAVCColModel@@PBD@Z@QAE@XZ,matching,16,90,,,,
 537580,src/Game/Core/FileLoader.cpp,?LoadCollisionModel@CFileLoader@@SAXPAEAAVCColModel@@PBD@Z,matching,1040,90,83c8f0,32,cc,83c8f0
 537990,src/Game/Core/FileLoader.cpp,?LoadCarGenerator@CFileLoader@@SAXPAVCFileCarGenerator@@H@Z,nonmatching,128,90,,,,
+537a10,src/Game/Core/FileLoader.cpp,??0CAnimatedBuilding@@QAE@XZ,matching,32,90,,,,
+537a30,src/Game/Core/FileLoader.cpp,?ProcessControl@CAnimatedBuilding@@UAEXXZ,matching,16,90,,,,
+537a40,src/Game/Core/FileLoader.cpp,?ProcessCollision@CAnimatedBuilding@@UAEXXZ,matching,16,90,,,,
+537a70,src/Game/Core/FileLoader.cpp,??1CAnimatedBuilding@@UAE@XZ,matching,16,90,,,,
 537ae0,src/Game/Core/FileLoader.cpp,?LoadCollisionModelVer4@CFileLoader@@SAXPAEIAAVCColModel@@PBD@Z,matching,512,90,,,,
 537ce0,src/Game/Core/FileLoader.cpp,?LoadCollisionModelVer3@CFileLoader@@SAXPAEIAAVCColModel@@PBD@Z,matching,512,90,,,,
 537ee0,src/Game/Core/FileLoader.cpp,?LoadCollisionModelVer2@CFileLoader@@SAXPAEIAAVCColModel@@PBD@Z,matching,432,90,,,,
