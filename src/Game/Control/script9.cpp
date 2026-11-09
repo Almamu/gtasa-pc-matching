@@ -691,9 +691,9 @@ Bool8 CTheScripts::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearc
     return ReturnValue;
 }
 
-#ifdef NONMATCHING
-// the original loads x, y and z of the position before storing them, and encodes [esp] without a displacement
-// byte; cl stores y before loading z, and writes [esp + 0]. The rest is the same
+// Equivalent: the original encodes [esp] without a displacement byte where cl writes [esp + 0], in a function the crack
+// moved. try-func.py --equivalent compares it instruction by instruction and finds the rest the same, so this draft's old
+// note that cl stored y before loading z no longer holds
 Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
 {
     int32 ActualIndex;
@@ -712,7 +712,6 @@ Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnti
 
     return FALSE;
 }
-#endif
 
 #ifdef NONMATCHING
 // the original loads x, y and z of the position before storing any (into the variable whose address goes to
