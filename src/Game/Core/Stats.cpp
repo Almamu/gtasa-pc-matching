@@ -647,6 +647,148 @@ const float fDrivingRateSlow = 0.5f;
 const float fDrivingSpeedFast = 0.8f;
 const float fDrivingRateFast = 1.5f;
 
+char *CStats::FindCriminalRatingString()
+{
+    Int32 CriminalRating;
+
+    CriminalRating = FindCriminalRatingNumber();
+
+    if (CriminalRating < 0)
+    {
+        if (CriminalRating > -500)
+            return TheText.Get("RATNG53");
+        else if (CriminalRating > -2000)
+            return TheText.Get("RATNG54");
+        else if (CriminalRating > -4000)
+            return TheText.Get("RATNG55");
+        else if (CriminalRating > -6000)
+            return TheText.Get("RATNG56");
+        else
+            return TheText.Get("RATNG57");
+    }
+    else
+    {
+        if (CriminalRating < 20)
+            return TheText.Get("RATNG1");
+        else if (CriminalRating < 50)
+            return TheText.Get("RATNG2");
+        else if (CriminalRating < 75)
+            return TheText.Get("RATNG3");
+        else if (CriminalRating < 100)
+            return TheText.Get("RATNG4");
+        else if (CriminalRating < 120)
+            return TheText.Get("RATNG5");
+        else if (CriminalRating < 150)
+            return TheText.Get("RATNG6");
+        else if (CriminalRating < 200)
+            return TheText.Get("RATNG7");
+        else if (CriminalRating < 240)
+            return TheText.Get("RATNG8");
+        else if (CriminalRating < 270)
+            return TheText.Get("RATNG9");
+        else if (CriminalRating < 300)
+            return TheText.Get("RATNG10");
+        else if (CriminalRating < 335)
+            return TheText.Get("RATNG11");
+        else if (CriminalRating < 370)
+            return TheText.Get("RATNG12");
+        else if (CriminalRating < 400)
+            return TheText.Get("RATNG13");
+        else if (CriminalRating < 450)
+            return TheText.Get("RATNG14");
+        else if (CriminalRating < 500)
+            return TheText.Get("RATNG15");
+        else if (CriminalRating < 550)
+            return TheText.Get("RATNG16");
+        else if (CriminalRating < 600)
+            return TheText.Get("RATNG17");
+        else if (CriminalRating < 610)
+            return TheText.Get("RATNG18");
+        else if (CriminalRating < 650)
+            return TheText.Get("RATNG19");
+        else if (CriminalRating < 700)
+            return TheText.Get("RATNG20");
+        else if (CriminalRating < 850)
+            return TheText.Get("RATNG21");
+        else if (CriminalRating < 1000)
+            return TheText.Get("RATNG22");
+        else if (CriminalRating < 1005)
+            return TheText.Get("RATNG23");
+        else if (CriminalRating < 1150)
+            return TheText.Get("RATNG24");
+        else if (CriminalRating < 1300)
+        {
+            if (GetStatValue(TIMES_ARRESTED) > 0)
+                return TheText.Get("RATNG25");
+            else
+                return TheText.Get("RATNG24");
+        }
+        else if (CriminalRating < 1500)
+            return TheText.Get("RATNG26");
+        else if (CriminalRating < 1700)
+            return TheText.Get("RATNG27");
+        else if (CriminalRating < 2000)
+            return TheText.Get("RATNG28");
+        else if (CriminalRating < 2100)
+            return TheText.Get("RATNG29");
+        else if (CriminalRating < 2300)
+            return TheText.Get("RATNG30");
+        else if (CriminalRating < 2500)
+            return TheText.Get("RATNG31");
+        else if (CriminalRating < 2750)
+            return TheText.Get("RATNG32");
+        else if (CriminalRating < 3000)
+            return TheText.Get("RATNG33");
+        else if (CriminalRating < 3500)
+            return TheText.Get("RATNG34");
+        else if (CriminalRating < 4000)
+            return TheText.Get("RATNG35");
+        else if (CriminalRating < 5000)
+            return TheText.Get("RATNG36");
+        else if (CriminalRating < 7500)
+            return TheText.Get("RATNG37");
+        else if (CriminalRating < 10000)
+            return TheText.Get("RATNG38");
+        else if (CriminalRating < 20000)
+            return TheText.Get("RATNG39");
+        else if (CriminalRating < 30000)
+            return TheText.Get("RATNG40");
+        else if (CriminalRating < 40000)
+            return TheText.Get("RATNG41");
+        else if (CriminalRating < 50000)
+            return TheText.Get("RATNG42");
+        else if (CriminalRating < 65000)
+            return TheText.Get("RATNG43");
+        else if (CriminalRating < 80000)
+            return TheText.Get("RATNG44");
+        else if (CriminalRating < 100000)
+            return TheText.Get("RATNG45");
+        else if (CriminalRating < 150000)
+            return TheText.Get("RATNG46");
+        else if (CriminalRating < 200000)
+            return TheText.Get("RATNG47");
+        else if (CriminalRating < 300000)
+            return TheText.Get("RATNG48");
+        else if (CriminalRating < 375000)
+            return TheText.Get("RATNG49");
+        else if (CriminalRating < 500000)
+        {
+            // without the brackets, cl folds the two divisions into one multiply
+            Int32 FlightHours = (GetStatValue(FLIGHT_TIME) / 60000.0f) / 60.0f;
+            if (FlightHours > 10)
+                return TheText.Get("RATNG50");
+            else
+                return TheText.Get("RATNG49");
+        }
+        else if (CriminalRating < 1000000)
+            return TheText.Get("RATNG51");
+        else if (CWorld::Players[CWorld::PlayerInFocus].DisplayScore > 10000000)
+            return TheText.Get("RATNG52");
+        else
+            return TheText.Get("RATNG51");
+    }
+}
+
 Int32 CStats::FindCriminalRatingNumber()
 {
     // PC sums these in another order than Android. 1 and 0 are TOTAL_PROGRESS and PROGRESS_MADE, the float stats

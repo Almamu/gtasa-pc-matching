@@ -469,7 +469,8 @@ public:
     static Int32 ConstructStatLine(Int32 LineID, uint8 CurrentCategory);
     static Int32 ProcessStatDetails(uint16, Int32, Int32);
     static void BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, void *NumberPtr2, int32 Type);
-    static GxtChar *FindCriminalRatingString();
+    // char here: PC's text is 8-bit (Android: GxtChar *)
+    static char *FindCriminalRatingString();
     static Int32 FindCriminalRatingNumber();
     static bool Save();
     static bool Load();
