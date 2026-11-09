@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6ce340,src/Game/Vehicles/QuadBike.cpp,?SetupDamageAfterLoad@CQuadBike@@UAEXXZ,matching,48,90,,,,
 6ce370,src/Game/Vehicles/QuadBike.cpp,??0CQuadBike@@QAE@HE@Z,matching,208,90,848630,32,90,848630
 6ce440,src/Game/Vehicles/QuadBike.cpp,??_GCQuadBike@@UAEPAXI@Z,matching,32,90,,,,
+6ce460,src/Game/Vehicles/QuadBike.cpp,?ProcessAI@CQuadBike@@UAE_NAAI@Z,matching,1648,90,,,,
 6cead0,src/Game/Vehicles/QuadBike.cpp,?PreRender@CQuadBike@@UAEXXZ,matching,576,90,848650,32,cc,848650
 853ae0,src/Game/Vehicles/QuadBike.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 853b00,src/Game/Vehicles/QuadBike.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

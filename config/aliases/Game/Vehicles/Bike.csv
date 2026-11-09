@@ -49,7 +49,9 @@ name,label
 ?FindWheelWidth@CBike@@UAEM_N@Z,_ZN5CBike14FindWheelWidthEb
 ?Fix@CBike@@UAEXXZ,_ZN5CBike3FixEv
 ?FlagToDestroyWhenNextProcessed@CVehicle@@UAEXXZ,_ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+?GetAccelerate@CPad@@QAEFXZ,_ZN4CPad13GetAccelerateEv
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
+?GetBrake@CPad@@QAEFXZ,_ZN4CPad8GetBrakeEv
 ?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
 ?GetComponentWorldPosition@CBike@@UAEXHAAVCVector@@@Z,_ZN5CBike25GetComponentWorldPositionEiR7CVector
 ?GetDooorAngleOpenRatio@CVehicle@@UBEMI@Z,_ZNK8CVehicle22GetDooorAngleOpenRatioEj
@@ -79,6 +81,7 @@ name,label
 ?Load@CVehicle@@UAE_NXZ,_ZN8CVehicle4LoadEv
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?OpenDoor@CVehicle@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,_ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb
 ?PlayCarHorn@CBike@@UAEXXZ,_ZN5CBike11PlayCarHornEv
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
@@ -117,6 +120,7 @@ name,label
 ?SetupDamageAfterLoad@CBike@@UAEXXZ,_ZN5CBike20SetupDamageAfterLoadEv
 ?SetupSuspensionLines@CBike@@UAEXXZ,_ZN5CBike20SetupSuspensionLinesEv
 ?SkipPhysics@CPhysical@@QAEXXZ,_ZN9CPhysical11SkipPhysicsEv
+?SkipState@CGameLogic@@2HA,_ZN10CGameLogic9SkipStateE
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?SteerAICarWithPhysics@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl21SteerAICarWithPhysicsEP8CVehicle
@@ -138,6 +142,9 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
+?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_nLastControlInput@CVehicle@@2HA,unk_c1cc04
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE

@@ -58,7 +58,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6bd090,src/Game/Vehicles/Bike.cpp,?PreRender@CBike@@UAEXXZ,matching,3472,90,848300,48,cc,848300
 6bde20,src/Game/Vehicles/Bike.cpp,?Render@CBike@@UAEXXZ,matching,128,90,,,,
 6bdea0,src/Game/Vehicles/Bike.cpp,?ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z,matching,1136,90,848330,32,90,848330
-6be310,src/Game/Vehicles/Bike.cpp,?ProcessControlInputs@CBike@@UAEXE@Z,nonmatching,1792,90,,,,
+6be310,src/Game/Vehicles/Bike.cpp,?ProcessControlInputs@CBike@@UAEXE@Z,matching,1792,90,,,,
 6bea10,src/Game/Vehicles/Bike.cpp,?BlowUpCar@CBike@@UAEXPAVCEntity@@E@Z,matching,272,90,,,,
 6beb20,src/Game/Vehicles/Bike.cpp,?BurstTyre@CBike@@UAE_NE_N@Z,matching,912,90,848350,32,cc,848350
 6beeb0,src/Game/Vehicles/Bike.cpp,?PlaceOnRoadProperly@CBike@@QAEXXZ,matching,896,90,,,,
