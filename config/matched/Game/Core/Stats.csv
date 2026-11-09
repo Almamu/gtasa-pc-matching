@@ -25,6 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 55a0b0,src/Game/Core/Stats.cpp,?RegisterFastestTime@CStats@@SAXHH@Z,matching,176,90,,,,
 55a160,src/Game/Core/Stats.cpp,?RegisterBestPosition@CStats@@SAXHH@Z,matching,176,90,,,,
 55b900,src/Game/Core/Stats.cpp,?ProcessReactionStatsOnIncrement@CStats@@SAXE@Z,matching,128,90,,,,
+55bf20,src/Game/Core/Stats.cpp,?UpdateSexAppealStat@CStats@@SAXXZ,matching,416,90,,,,
 55c0c0,src/Game/Core/Stats.cpp,?Init@CStats@@SAXXZ,matching,192,90,,,,
 55c180,src/Game/Core/Stats.cpp,?IncrementStat@CStats@@SAXGM@Z,matching,656,90,,,,
 55c410,src/Game/Core/Stats.cpp,?SetNewRecordStat@CStats@@SAXGM@Z,matching,96,90,,,,

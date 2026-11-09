@@ -23,6 +23,8 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Text/text.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -680,6 +682,59 @@ void CStats::LoadActionReactionStats()
         StatReactionValue[num] = value;
     }
     CFileMgr::CloseFile(fid);
+}
+
+// PC has no loading screen test and no usingSexCheat, and sets the stat's value directly
+void CStats::UpdateSexAppealStat()
+{
+    static CVehicle *pLastVehicle;
+
+    float Added_Sex_Appeal_Clothes = GetStatValue(SEX_APPEAL_CLOTHES) * 0.5f;
+    float Added_Car = 0.0f;
+
+    if (FindPlayerVehicle(-1, false))
+    {
+        pLastVehicle = FindPlayerVehicle(-1, false);
+        pLastVehicle->RegisterReference((CEntity **)&pLastVehicle);
+    }
+
+    if (pLastVehicle && (pLastVehicle->GetPosition() - FindPlayerCoors(-1)).Magnitude2D() < 35.0f)
+    {
+        Added_Car = CMaths::Max(0.0f, CMaths::Min(1000.0f, pLastVehicle->m_nHealth * 2 - 1000.0f));
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pLastVehicle->GetModelIndex()))->GetVehicleList())
+        {
+        case 2:
+        case 3:
+        case 9:
+            break;
+        case 4:
+        case 6:
+        case 10:
+            Added_Car *= 0.3f;
+            break;
+        case 1:
+        case 5:
+        case 7:
+        case 11:
+            Added_Car *= 0.1f;
+            break;
+        default:
+            Added_Car *= 0.5f;
+            break;
+        }
+    }
+
+    float Sex_Appeal_Total = Added_Sex_Appeal_Clothes + Added_Car * 0.5f;
+    if (Sex_Appeal_Total < 0.0f)
+        Sex_Appeal_Total = 0.0f;
+    else if (Sex_Appeal_Total > 1000.0f)
+        Sex_Appeal_Total = 1000.0f;
+
+    if (CCheat::IsCheatActive(CCheat::SEXAPPEAL_CHEAT))
+        Sex_Appeal_Total = 1000.0f;
+
+    SetStatValue(SEX_APPEAL, Sex_Appeal_Total);
 }
 
 void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
