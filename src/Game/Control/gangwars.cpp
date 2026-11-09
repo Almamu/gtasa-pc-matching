@@ -12,6 +12,14 @@
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "carctrl.h"
+#include "pathfind.h"
+#include "pickups.h"
+#include "../Core/Camera.h"
+#include "../Core/Game.h"
+#include "../Core/ModelIndices.h"
+#include "../Core/World.h"
+#include "../Peds/CivilianPed.h"
+#include "../Vehicles/Automobile.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
@@ -496,6 +504,290 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
     }
 }
 #endif
+
+bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
+{
+    Int32 Gang, GuysInGroup;
+    CVector PlayerCoors = FindPlayerCoors(-1);
+    CPed *pPlayerPed = FindPlayerPed(-1);
+    Int32 WaveWeaponMI, WaveWeaponType, WaveWeaponMI2, WaveWeaponType2;
+
+    if (CGame::currArea != 0 || PlayerCoors.z > 950.0f)
+        return false;
+
+    if (!ThePaths.AreNodesLoadedForArea(PlayerCoors.x - 20.0f, PlayerCoors.x + 20.0f, PlayerCoors.y - 20.0f,
+                                        PlayerCoors.y + 20.0f))
+        return false;
+
+    if (!PedStreamedInForThisGang(Gang1))
+        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang1 + 18, 0, 0), 8);  // STRFLAG_FORCE_LOAD
+
+    if (Gang1 != Gang2 && !PedStreamedInForThisGang(Gang2))
+        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang2 + 18, 0, 0), 8);
+
+    // no default here, where Android's goes with case 0
+    switch (Ferocity)
+    {
+    case 0:
+        WaveWeaponMI = 336;
+        WaveWeaponType = WEAPONTYPE_BASEBALLBAT;
+        WaveWeaponMI2 = 346;
+        WaveWeaponType2 = WEAPONTYPE_PISTOL;
+        break;
+    case 1:
+        WaveWeaponMI = 346;
+        WaveWeaponType = WEAPONTYPE_PISTOL;
+        WaveWeaponMI2 = 352;
+        WaveWeaponType2 = WEAPONTYPE_MICRO_UZI;
+        break;
+    case 2:
+        WaveWeaponMI = 352;
+        WaveWeaponType = WEAPONTYPE_MICRO_UZI;
+        WaveWeaponMI2 = 353;
+        WaveWeaponType2 = WEAPONTYPE_MP5;
+        break;
+    case 3:
+        WaveWeaponMI = 353;
+        WaveWeaponType = WEAPONTYPE_MP5;
+        WaveWeaponMI2 = 355;
+        WaveWeaponType2 = WEAPONTYPE_AK47;
+        break;
+    case 4:
+        WaveWeaponMI = 355;
+        WaveWeaponType = WEAPONTYPE_AK47;
+        WaveWeaponMI2 = 355;
+        WaveWeaponType2 = WEAPONTYPE_AK47;
+        break;
+    case 5:
+        WaveWeaponMI = 348;
+        WaveWeaponType = WEAPONTYPE_DESERT_EAGLE;
+        WaveWeaponMI2 = 355;
+        WaveWeaponType2 = WEAPONTYPE_AK47;
+        break;
+    }
+
+    if (bTrainingMission)
+    {
+        switch (Ferocity)
+        {
+        case 0:
+            WaveWeaponMI = 336;
+            WaveWeaponType = WEAPONTYPE_BASEBALLBAT;
+            WaveWeaponMI2 = 336;
+            WaveWeaponType2 = WEAPONTYPE_BASEBALLBAT;
+            break;
+        case 1:
+            WaveWeaponMI = 346;
+            WaveWeaponType = WEAPONTYPE_PISTOL;
+            WaveWeaponMI2 = 346;
+            WaveWeaponType2 = WEAPONTYPE_PISTOL;
+            break;
+        default:
+            WaveWeaponMI = 372;
+            WaveWeaponType = WEAPONTYPE_TEC9;
+            WaveWeaponMI2 = 372;
+            WaveWeaponType2 = WEAPONTYPE_TEC9;
+            break;
+        }
+    }
+
+    if (!CStreaming::HasModelLoaded(WaveWeaponMI) || !CStreaming::HasModelLoaded(WaveWeaponMI2))
+    {
+        CStreaming::RequestModel(WaveWeaponMI, 0);
+        CStreaming::RequestModel(WaveWeaponMI2, 0);
+        return false;
+    }
+
+    if (!PedStreamedInForThisGang(Gang1) || !PedStreamedInForThisGang(Gang2))
+        return false;
+
+    CVector OtherGroup(999999.9f, 999999.9f, 999999.9f), BestSoFar;
+    bool bCreatedSome = false;
+    for (Int32 Group = 0; Group < 2; Group++)
+    {
+        bool bFoundPoint = false;
+
+        if (Group == 0)
+            Gang = Gang1;
+        else
+            Gang = Gang2;
+
+        Int32 Try = 0;
+        while (Try < 20)
+        {
+            CVector Result;
+            CNodeAddress FromNode, ToNode;
+            float Fraction;
+
+            Try++;
+
+            if (CCarCtrl::GenerateCarCreationCoors2(PlayerCoors, 1.0f, 0.0f, -1.0f, true, 50.0f, 50.0f, &Result,
+                                                    &FromNode, &ToNode, &Fraction, false, true))
+            {
+                if (!TheCamera.IsSphereVisible(Result, 7.0f))
+                {
+                    bFoundPoint = true;
+                    BestSoFar = Result;
+                    if ((OtherGroup - BestSoFar).Magnitude() > 15.0f)
+                        Try = 20;
+                }
+                else if (!bFoundPoint)
+                {
+                    BestSoFar = Result;
+                    bFoundPoint = true;
+                }
+            }
+        }
+
+        if (bFoundPoint)
+        {
+            // here, where Android has it at the end of the block
+            OtherGroup = BestSoFar;
+
+            CVector Side(PlayerCoors.y - BestSoFar.y, BestSoFar.x - PlayerCoors.x, 0.0f);
+            Side.Normalise();
+            Side *= 1.2f;
+
+            GuysInGroup = (Difficulty * 0.3f + 0.7f) * (Ferocity + 3);
+            if (bTrainingMission)
+                GuysInGroup = 2;
+            if (Ferocity == 5)
+                GuysInGroup = 10;
+
+            for (Int32 Members = 0; Members < GuysInGroup; Members++)
+            {
+                CVector CreationCoors = BestSoFar + Side * ((Members - GuysInGroup / 2) * 2);
+                CreationCoors.x += CGeneral::GetRandomNumberInRange(-1.5f, 1.5f);
+                CreationCoors.y += CGeneral::GetRandomNumberInRange(-1.5f, 1.5f);
+
+                Int32 MI;
+                if (PickStreamedInPedForThisGang(Gang, &MI))
+                {
+                    CreationCoors.z = CWorld::FindGroundZFor3DCoord(CreationCoors.x, CreationCoors.y,
+                                                                    CreationCoors.z + 2.0f, NULL, NULL) +
+                                      1.3f;
+                    CPed *pPed = new CCivilianPed((ePedType)(Gang1 + PEDTYPE_GANG1), MI);
+                    pPed->SetPosition(CreationCoors);
+                    pPed->SetCharCreatedBy(MISSION_CHAR);
+                    CWorld::Add(pPed);
+                    CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(pPlayerPed, -1, 0, 0, 0, 2);
+                    CEventScriptCommand event(3, pTask, false);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+
+                    if (CGeneral::GetRandomNumberInRange(-0.3f, 1.3f) > Difficulty)
+                    {
+                        pPed->GiveWeapon((eWeaponType)WaveWeaponType, 5000, false);
+                        pPed->SetCurrentWeapon((eWeaponType)WaveWeaponType);
+                    }
+                    else
+                    {
+                        pPed->GiveWeapon((eWeaponType)WaveWeaponType2, 5000, false);
+                        pPed->SetCurrentWeapon((eWeaponType)WaveWeaponType2);
+                    }
+
+                    pPed->SetShootingAccuracy(Difficulty * 25.0f + 70.0f);
+
+                    pPed->m_nPedFlags.bPartOfAttackWave = true;
+                    pPed->m_nPedFlags.bClearRadarBlipOnDeath = true;
+                    pPed->m_nHealth = pPed->m_nMaxHealth = 120.0f;
+
+                    UInt32 Colour =
+                        (gaGangColoursR[Gang] << 24) | (gaGangColoursG[Gang] << 16) | (gaGangColoursB[Gang] << 8) | 255;
+                    Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), Colour,
+                                                       BLIPDISPLAY_BLIPONLY, (Char *)"CODEGW2");
+                    CRadar::ChangeBlipScale(Blip, 2);
+                    CRadar::ChangeBlipColour(Blip, Colour);
+
+                    bCreatedSome = true;
+                }
+            }
+
+            CVector PickupCoors = BestSoFar;
+            PickupCoors.x += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+            PickupCoors.y += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+            PickupCoors.z =
+                CWorld::FindGroundZFor3DCoord(PickupCoors.x, PickupCoors.y, PickupCoors.z + 1.0f, NULL, NULL) + 0.75f;
+            switch (Number)
+            {
+            case 0:
+                if (Group == 0)
+                    CPickups::GenerateNewOne(PickupCoors, MI_PICKUP_HEALTH, 5, 0, 0, false, NULL);
+                break;
+            case 1:
+                if (Group == 0)
+                    CPickups::GenerateNewOne(PickupCoors, MI_PICKUP_BODYARMOUR, 5, 0, 0, false, NULL);
+                break;
+            case 2:
+                CPickups::GenerateNewOne(PickupCoors, Group == 0 ? MI_PICKUP_HEALTH : MI_PICKUP_BODYARMOUR, 5, 0, 0,
+                                         false, NULL);
+                break;
+            }
+        }
+    }
+
+    if (!bCreatedSome)
+        return false;
+
+    if (bTrainingMission)
+        return true;
+
+    if (pDriveByCar)
+        return true;
+
+    {
+        Int32 MI = CPopulation::PickGangCar(Gang1);
+
+        if (MI >= 0 && CStreaming::HasModelLoaded(MI))
+        {
+            pDriveByCar = CCarCtrl::GenerateOneEmergencyServicesCar(MI, FindPlayerCoors(-1));
+
+            if (pDriveByCar)
+            {
+                pDriveByCar->RegisterReference((CEntity **)&pDriveByCar);
+
+                CCarCtrl::JoinCarWithRoadSystemGotoCoors(pDriveByCar, FindPlayerCoors(-1), false, false);
+                pDriveByCar->m_nVehicleFlags.bPartOfAttackWave = true;
+                pDriveByCar->AutoPilot.Mission = CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY;
+                pDriveByCar->AutoPilot.CruiseSpeed = 10;
+                pDriveByCar->AutoPilot.pTargetEntity = FindPlayerPed(-1);
+                pDriveByCar->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                pDriveByCar->SetStatus(STATUS_PHYSICS);
+                pDriveByCar->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+                pDriveByCar->AutoPilot.AISwitchToStraightLineDistance = 30;
+
+                CCarCtrl::SetUpDriverAndPassengersForVehicle(pDriveByCar, Gang1 + 14, 1, false, false, 1);
+
+                if (pDriveByCar->pDriver)
+                    pDriveByCar->pDriver->GetPedIntelligence()->SetPedDecisionMakerType(-1);
+
+                for (Int32 Passenger = 0; Passenger < 8; Passenger++)
+                {
+                    if (pDriveByCar->pPassengers[Passenger])
+                    {
+                        pDriveByCar->pPassengers[Passenger]->GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 1500);
+                        pDriveByCar->pPassengers[Passenger]->SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
+
+                        CTask *pTask =
+                            new CTaskSimpleGangDriveBy(FindPlayerPed(-1), NULL, 100.0f, 50, 8, (Passenger & 1) == 0);
+                        CEventScriptCommand event(3, pTask, false);
+                        CEvent *pEvent = &event;
+                        pDriveByCar->pPassengers[Passenger]->GetPedIntelligence()->AddEvent(*pEvent, false);
+                    }
+                }
+
+                UInt32 Colour =
+                    (gaGangColoursR[Gang] << 24) | (gaGangColoursG[Gang] << 16) | (gaGangColoursB[Gang] << 8) | 255;
+                Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pDriveByCar->pDriver),
+                                                   Colour, BLIPDISPLAY_BLIPONLY, (Char *)"CODEGW3");
+                CRadar::ChangeBlipScale(Blip, 3);
+                CRadar::ChangeBlipColour(Blip, Colour);
+                pDriveByCar->pDriver->m_nPedFlags.bClearRadarBlipOnDeath = true;
+            }
+        }
+    }
+
+    return true;
+}
 
 bool CGangWars::AttackWaveOvercome()
 {
