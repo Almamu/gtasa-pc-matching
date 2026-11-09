@@ -776,8 +776,8 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
 }
 #endif
 
-// A draft, but compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
-// FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked)
+// Equivalent, and compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
+// FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked).
 // The original's scan-code test is `nop` and the 8-byte `cmp word ptr [ms_nCurrentScanCode], -1` (66 83 3D ... FF),
 // where cl emits the 9-byte `66 81 3D ... FF FF` that every other copy has: rewritten bytes, which nothing in the source
 // gives (docs/decompiling.md, `some-of-the-original-isnt-what-cl-emits`)
@@ -1765,16 +1765,12 @@ void CWorld::FindMissionEntitiesIntersectingCube(const CVector &CoorsMin, const 
     }
 }
 
-#ifdef NONMATCHING
-// 11 bytes off, in the first test only: the original loads the bound radius before the position's x
-// (`fld [radius]; fadd [pos.x]`), and the other five load the position first, as here. Writing that one test (or all
-// six) radius first, or keeping the radius in a local, changes the registers of the whole loop
+// Android's unused CVector Diff isn't declared: with it, the first test loads the position's x before the bound radius
 void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin,
                                                            const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
                                                            CEntity **ppResults, bool EntitiesAreVehicles,
                                                            bool EntitiesArePeds, bool EntitiesAreObjects)
 {
-    CVector Diff;
     CEntity *pEntity;
     Bool8 IsAMissionEntity;
 
@@ -1827,8 +1823,6 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const
         }
     }
 }
-
-#endif
 
 #ifdef NONMATCHING
 // 64 bytes off, all frame layout: the original's frame is 4 bytes bigger (0x24), keeps pResult and x in it and
