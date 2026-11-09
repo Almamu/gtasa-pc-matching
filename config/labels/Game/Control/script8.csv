@@ -1,10 +1,17 @@
 label,base,offset
+??0CTaskSimpleHandsUp@@QAE@H@Z,__placed_f48e970,0
 ??0CTaskSimpleLookAbout@@QAE@H@Z,__placed_f48e0a0,0
+??0CTaskSimplePause@@QAE@H@Z,__placed_f48e750,0
+??0CTaskSimpleSay@@QAE@IH@Z,__placed_f48e360,0
 ??0CTaskSimpleScratchHead@@QAE@XZ,__placed_f48df30,0
 ??0CTaskSimpleUseAtm@@QAE@XZ,__placed_f48dfe0,0
+??1CTaskSimpleCower@@UAE@XZ,__placed_f48e900,0
 ??1CTaskSimpleHandsUp@@UAE@XZ,__placed_f48ea60,0
 ??1CTaskSimpleRunAnim@@UAE@XZ,__placed_f48de60,0
 ??1CTaskSimpleRunTimedAnim@@UAE@XZ,__placed_f48e090,0
+??1CTaskSimpleSay@@UAE@XZ,__placed_f48e4e0,0
+??1CTaskSimpleScratchHead@@UAE@XZ,__placed_f48e930,0
+??1CTaskSimpleUseAtm@@UAE@XZ,__placed_f48e960,0
 ??_GCTaskSimpleHandsUp@@UAEPAXI@Z,__placed_f48ea40,0
 ?Clone@CTaskSimpleLookAbout@@UBEPAVCTask@@XZ,__placed_f48e0f0,0
 ?IsInterruptable@CTaskSimpleLookAbout@@UBE_NPBVCPed@@@Z,__placed_f48e160,0
@@ -138,6 +145,7 @@ label,base,offset
 @@opcode_default_15,__placed_f490db0,7417
 @@opcode_table_14,__placed_f48eaa0,8588
 @@opcode_table_15,__placed_f490db0,7448
+CPhysical__GetTurnSpeed,__placed_f470030,0
 CTaskSimpleCower__m24,__placed_f48df20,0
 CTaskSimpleHandsUp__m24,__placed_f48e9b0,0
 CTaskSimpleLookAbout__m24,__placed_f48e160,0
@@ -147,6 +155,9 @@ CTaskSimpleUseAtm__m24,__placed_f48e080,0
 _CTask_85A164__destructor,__placed_f48ea90,0
 _ZN14CRunningScript25ProcessCommands1400To1499Ei,__placed_f48eaa0,0
 _ZN14CRunningScript25ProcessCommands1500To1599Ei,__placed_f490db0,0
+_ZN14CTaskSimpleSay10ProcessPedEP4CPed,__placed_f48e440,0
+_ZN14CTaskSimpleSay13MakeAbortableEP4CPediPK6CEvent,__placed_f48e430,0
+_ZNK14CTaskSimpleSay5CloneEv,__placed_f48e390,0
 _ZNK17CTaskSimpleUseAtm5CloneEv,__placed_f48e010,0
 _ZNK18CTaskSimpleHandsUp5CloneEv,__placed_f48e9c0,0
 _ZNK22CTaskSimpleScratchHead5CloneEv,__placed_f48df60,0
@@ -155,6 +166,7 @@ _eh_handler_48deb0,__placed_x48deb0,11
 _eh_handler_48df60,__placed_x48df60,11
 _eh_handler_48e010,__placed_x48e010,11
 _eh_handler_48e0f0,__placed_x48e0f0,11
+_eh_handler_48e390,__placed_x48e390,11
 _eh_handler_48e9c0,__placed_x48e9c0,11
 _eh_handler_48eaa0,__placed_x48eaa0,560
 _eh_handler_490db0,__placed_x490db0,452
@@ -162,6 +174,7 @@ _eh_unwind_48deb0_0,__placed_x48deb0,0
 _eh_unwind_48df60_0,__placed_x48df60,0
 _eh_unwind_48e010_0,__placed_x48e010,0
 _eh_unwind_48e0f0_0,__placed_x48e0f0,0
+_eh_unwind_48e390_0,__placed_x48e390,0
 _eh_unwind_48e9c0_0,__placed_x48e9c0,0
 _eh_unwind_48eaa0_0,__placed_x48eaa0,0
 _eh_unwind_48eaa0_1,__placed_x48eaa0,14
@@ -246,6 +259,10 @@ loc_48dfb6,__placed_f48df60,86
 loc_48e066,__placed_f48e010,86
 loc_48e14f,__placed_f48e0f0,95
 loc_48e1ab,__placed_f48e180,43
+loc_48e400,__placed_f48e390,112
+loc_48e45d,__placed_f48e440,29
+loc_48e494,__placed_f48e440,84
+loc_48e4ac,__placed_f48e440,108
 loc_48ea22,__placed_f48e9c0,98
 loc_48ea58,__placed_f48ea40,24
 loc_48ea88,__placed_f48ea70,24

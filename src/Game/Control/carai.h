@@ -15,6 +15,8 @@ public:
     static void TellCarToFollowOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle, float FollowDistance);
     static void AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePassenger);
     static Int8 FindPoliceCarMissionForWantedLevel();
+    static Int8 FindPoliceBikeMissionForWantedLevel();
+    static Int8 FindPoliceBoatMissionForWantedLevel();
     static Int32 FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle);
     static void CarHasReasonToStop(CVehicle *pVehicle);
     static void AddAmbulanceOccupants(CVehicle *pVehicle);
