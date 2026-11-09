@@ -10,6 +10,7 @@ _ZN10CEntryExit18WarpGangWithPlayerEP4CPed,__placed_f43f1f0,0
 _ZN10CEntryExit19GenerateAmbientPedsERK7CVector,__placed_f43e8b0,0
 _ZN10CEntryExit23RequestObjectsInFrustumEv,__placed_f43e690,0
 _ZN10CEntryExit33GetPositionRelativeToOutsideWorldER7CVector,__placed_f43ea00,0
+_ZN10CPlaceable10SetHeadingEf,__placed_f43e0c0,0
 _ZN11CTaskSimple14SetPedPositionEP4CPed,__placed_f43e320,0
 _ZN17CEntryExitManager10SetEnabledEib,__placed_f43f9d0,0
 _ZN17CEntryExitManager16SetEnabledByNameEPKcb,__placed_f43f9b0,0
@@ -81,6 +82,7 @@ _sub_43FEF0,__placed_f43fef0,0
 _sub_43FF60,__placed_f43ff60,0
 dummy_43E3F0,__placed_f43e3f0,0
 dummy_43E400,__placed_f43e400,0
+loc_43e0ce,__placed_f43e0c0,14
 loc_43e370,__placed_f43e330,64
 loc_43e3c8,__placed_f43e3b0,24
 loc_43e41f,__placed_f43e410,15

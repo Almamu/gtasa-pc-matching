@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 420840,src/Game/Control/entryexits.cpp,??0CVector2D@@QAE@MM@Z,matching,32,90,,,,
 420860,src/Game/Control/entryexits.cpp,?Magnitude@CVector2D@@QBEMXZ,matching,32,90,,,,
 421180,src/Game/Control/entryexits.cpp,?StopTimer@CTask@@UAEXPBVCEvent@@@Z,matching,16,90,,,,
+43e0c0,src/Game/Control/entryexits.cpp,?SetHeading@CPlaceable@@QAEXM@Z,matching,32,90,,,,
 43e2e0,src/Game/Control/entryexits.cpp,??0CTaskSimpleUninterruptable@@QAE@XZ,matching,32,90,,,,
 43e300,src/Game/Control/entryexits.cpp,?GetSubTask@CTaskSimple@@UBEPAVCTask@@XZ,matching,16,90,,,,
 43e310,src/Game/Control/entryexits.cpp,?IsSimpleTask@CTaskSimple@@UBE_NXZ,matching,16,90,,,,
