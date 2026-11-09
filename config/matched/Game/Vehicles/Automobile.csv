@@ -109,7 +109,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6af420,src/Game/Vehicles/Automobile.cpp,?PlaceOnRoadProperly@CAutomobile@@QAEXXZ,nonmatching,1264,90,,,,
 6af910,src/Game/Vehicles/Automobile.cpp,?PopBoot@CAutomobile@@QAEXXZ,matching,272,90,8480e0,32,cc,8480e0
 6afa20,src/Game/Vehicles/Automobile.cpp,?CloseBoot@CAutomobile@@QAEXXZ,matching,240,90,848100,32,cc,848100
-6afb10,src/Game/Vehicles/Automobile.cpp,?ProcessSuspension@CAutomobile@@UAEXXZ,nonmatching,2944,90,,,,
+6afb10,src/Game/Vehicles/Automobile.cpp,?ProcessSuspension@CAutomobile@@UAEXXZ,matching,2944,90,,,,
 6b0690,src/Game/Vehicles/Automobile.cpp,?DoHeliDustEffect@CAutomobile@@QAEXMM@Z,matching,1024,90,848120,32,cc,848120
 6b1330,src/Game/Vehicles/Automobile.cpp,??_GCAutomobile@@UAEPAXI@Z,matching,32,90,,,,
 6b1350,src/Game/Vehicles/Automobile.cpp,?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,matching,304,90,,,,

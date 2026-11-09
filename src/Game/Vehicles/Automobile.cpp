@@ -6418,11 +6418,10 @@ public:
 
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
-#ifdef NONMATCHING
-/* 0xb86 bytes against the original's 0xb80. PC's (done): the rhino's three passes are skipped during a replay, and the
-   hydraulics test checks its three flags one at a time. Still different: the arrays' stack slots (their declaration
-   order changes nothing), from which most of the rest follows, and the forward speed's dot product loads the move
-   speed first for its last product */
+/* PC's: the rhino's three passes are skipped during a replay; the hydraulics test checks its three flags one at a time,
+   the geometry flag first; the hydraulic force is multiplied in both arms; the speed tests take CMaths::Abs of the
+   forward speed again (an out-of-line call); the wheel ratio loops compare with BILLS_EXTENSION_LIMIT and the roll's
+   tests with 1.0f (== as an integer compare) */
 void CAutomobile::ProcessSuspension()
 {
     float aWheelSpringForces[4] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -6431,7 +6430,8 @@ void CAutomobile::ProcessSuspension()
     CVector aWheelDirections[4];
     CVector aWheelOffsets[4];
 
-    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()));
+    // through the matrix pointer, as Android's carctrl.cpp reads it (GetMatrix() swaps the x product's operands)
+    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, m_pMat->GetForward()));
 
     int32 nLoops = 1;
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
@@ -6446,7 +6446,7 @@ void CAutomobile::ProcessSuspension()
         {
             aWheelDirections[i] = -1.0f * GetMatrix().GetUp();
 
-            if (aWheelRatios[i] < 1.0f)
+            if (aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
                 aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
             else
                 aWheelOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
@@ -6454,21 +6454,23 @@ void CAutomobile::ProcessSuspension()
 
         for (int32 i = 0; i < 4; i++)
         {
-            if (aWheelRatios[i] < 1.0f)
+            if (aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
             {
                 float fSusBias = pHandling->fSuspensionBias;
                 if (i == REAR_LEFT_WHEEL || i == REAR_RIGHT_WHEEL)
                     fSusBias = 1.0f - fSusBias;
 
-                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && (hFlagsLocal & HF_HYDRAULICS_GEOMETRY) &&
+                if ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
                     (hFlagsLocal & HF_NPC_NEUTRAL_HANDLING) && GetStatus() == STATUS_PHYSICS)
                     fSusBias = 0.5f;
 
                 float fSusForce = pHandling->fSuspensionForce;
-                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && fForwardSpeed < 0.15f)
+                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && CMaths::Abs(fForwardSpeed) < 0.15f)
                 {
                     if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
-                        fSusForce *= 1.5f;
+                        fSusForce *= LOWRIDER_HYDRAULIC_FORCE_MULT;
+                    else
+                        fSusForce *= HYDRAULIC_FORCE_MULT;
                 }
                 else if (GetModelIndex() == 539)
                 {
@@ -6499,7 +6501,8 @@ void CAutomobile::ProcessSuspension()
         for (int32 i = 0; i < 4; i++)
         {
             float fSusDamping = pHandling->fSuspensionDamping;
-            if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && fSusDamping > HYDRAULIC_DAMPING && fForwardSpeed < 0.15f)
+            if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && HYDRAULIC_DAMPING < fSusDamping &&
+                CMaths::Abs(fForwardSpeed) < 0.15f)
                 fSusDamping = HYDRAULIC_DAMPING;
 
             if (aWheelRatios[i] < 0.99999f && !m_nAutomobileFlags.bIsMonsterTruck)
@@ -6556,15 +6559,15 @@ void CAutomobile::ProcessSuspension()
     }
 
     // roll a car stuck on its side (only one side's wheels touching, nearly stopped) back onto its wheels
-    if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[0] == BILLS_EXTENSION_LIMIT &&
-        m_aWheelRatios[1] == BILLS_EXTENSION_LIMIT &&
-        (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT))
+    if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[0] == 1.0f &&
+        m_aWheelRatios[1] == 1.0f &&
+        (m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f))
     {
         fRoll = 1.0f;
     }
-    else if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[2] == BILLS_EXTENSION_LIMIT &&
-             m_aWheelRatios[3] == BILLS_EXTENSION_LIMIT &&
-             (m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT))
+    else if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[2] == 1.0f &&
+             m_aWheelRatios[3] == 1.0f &&
+             (m_aWheelRatios[0] < 1.0f || m_aWheelRatios[1] < 1.0f))
     {
         fRoll = -1.0f;
     }
@@ -6586,7 +6589,6 @@ void CAutomobile::ProcessSuspension()
         }
     }
 }
-#endif
 
 float CAR_BALANCE_MULT = 0.08f;
 static const float CAR_INAIR_ROTF = 0.0007f;

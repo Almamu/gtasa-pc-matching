@@ -35,6 +35,8 @@ name,label
 ?ApplyMoveForce@CPhysical@@QAEXMMM@Z,sub_4abba0
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
 ?ApplyMoveSpeed@CPhysical@@QAEXXZ,sub_542dd0
+?ApplySpringCollisionAlt@CPhysical@@QAE_NMAAVCVector@@0MM0AAM@Z,_ZN9CPhysical23ApplySpringCollisionAltEfR7CVectorS1_ffS1_Rf
+?ApplySpringDampening@CPhysical@@QAE_NMMAAVCVector@@00@Z,_ZN9CPhysical20ApplySpringDampeningEffR7CVectorS1_S1_
 ?ApplyTurnForce@CPhysical@@QAEXMMMMMM@Z,sub_65da70
 ?ApplyTurnForce@CPhysical@@QAEXVCVector@@0@Z,_ZN9CPhysical14ApplyTurnForceE7CVectorS0_
 ?ApplyTurnSpeed@CPhysical@@QAEXXZ,sub_542e20
@@ -139,6 +141,7 @@ name,label
 ?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI22MakeWayForCarWithSirenEP8CVehicle
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
 ?NumFireTrucksOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumFireTrucksOnDutyE
@@ -403,6 +406,7 @@ __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34
 __real@3f4ccccd,unk_858c98
 __real@3f733333,unk_858ef0
+__real@3f7fff58,unk_871258
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@3f933333,unk_863264
