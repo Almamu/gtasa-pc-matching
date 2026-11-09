@@ -24,6 +24,7 @@
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/TimeCycle.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
@@ -114,7 +115,7 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
     return TRUE;
 }
 
-#ifdef S12_DO2200
+#ifndef S12_SKIP2200
 Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 {
     CPed *pPed;
@@ -962,6 +963,18 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 }
 
 #endif
+
+// Android has these two in Camera.h, which doesn't see CTimer here; the original emits its copies of them from this
+// file (474870, 4748a0) and calls them out of line
+inline bool CCamera::IsCamTrackScriptRunning()
+{
+    return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime;
+}
+
+inline bool CCamera::IsCamMoveScriptRunning()
+{
+    return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
+}
 
 #ifndef S12_SKIP2300
 Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
@@ -2170,7 +2183,8 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-        ScriptParams[0] = pModelInfo->m_numPossibleColours;
+        // Android reads the member; the original's copy of the getter (4746d0) comes from here
+        ScriptParams[0] = pModelInfo->GetNumPossibleColours();
         StoreParameters(1);
     }
         return 0;

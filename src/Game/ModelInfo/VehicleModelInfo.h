@@ -285,4 +285,5 @@ public:
     int32 GetVehicleList() { return m_inList; }
     int32 GetVehicleFreq() { return m_freq; }
     Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
+    uint8 GetNumPossibleColours() { return m_numPossibleColours; }
 };

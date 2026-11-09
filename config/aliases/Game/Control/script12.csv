@@ -1,7 +1,9 @@
 name,label
 ??0CTaskSimpleSetCharIgnoreWeaponRangeFlag@@QAE@E@Z,??0CTaskSimpleSetCharIgnoreWeaponRangeFlag@@QAE@_N@Z
 ??_C@_05FAECCOPD@DUMMY?$AA@,aDummy
+??_ECTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z,??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z
 ?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,_ZN4Fx_c8AddBloodER7CVectorS1_if
+?Clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UBEPAVCTask@@XZ,_ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag5CloneEv
 ?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
 ?DrawDebugAngledSquare@CTheScripts@@SAXMMMMMMMM@Z,_ZN11CTheScripts21DrawDebugAngledSquareEffffffff
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
@@ -11,7 +13,9 @@ name,label
 ?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,_ZNK14CDamageManager13GetDoorStatusE6eDoors
 ?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,_CPool_CVehicle__handleOf
 ?GetSlot@?$CPool@VCVehicle@@VCHeli@@@@QAEPAVCVehicle@@H@Z,_CPool_CVehicle__atIndex
+?GetTaskType@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UBEHXZ,_ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag11GetTaskTypeEv
 ?HideAllFrontEndMapBlips@CTheScripts@@2EA,_ZN11CTheScripts23HideAllFrontEndMapBlipsE
+?MakeAbortable@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN39CTaskSimpleSetCharIgnoreWeaponRangeFlag13MakeAbortableEP4CPediPK6CEvent
 ?MarkRoadNodeAsDontWander@CPathFind@@QAEXMMM@Z,sub_450560
 ?MissionCleanUp@CTheScripts@@2VCMissionCleanup@@A,_ZN11CTheScripts14MissionCleanUpE
 ?NavigationZoneArray@CTheZones@@2PAVCZone@@A,_ZN9CTheZones19NavigationZoneArrayE
@@ -31,6 +35,7 @@ name,label
 ?SetCharCoordinates@CRunningScript@@QAEXPAVCPed@@MMM_N1@Z,_ZN14CRunningScript18SetCharCoordinatesEP4CPedfffbb
 ?SetEntryExitFlag@CEntryExitManager@@SAXPBDI_N@Z,_ZN17CEntryExitManager16SetEntryExitFlagEPKcjb
 ?SetEntryExitFlagWithIndex@CEntryExitManager@@SAXHI_N@Z,_ZN17CEntryExitManager25SetEntryExitFlagWithIndexEijb
+?TerritoryUnderControlPercentage@CGangWars@@2MA,_ZN9CGangWars31TerritoryUnderControlPercentageE
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?UnMarkAllRoadNodesAsDontWander@CPathFind@@QAEXXZ,_ZN9CPathFind30UnMarkAllRoadNodesAsDontWanderEv
@@ -49,8 +54,11 @@ name,label
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
 ?m_bOnlyCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_cutsceneOffset@CCutsceneMgr@@0VCVector@@A,_ZN12CCutsceneMgr17ms_cutsceneOffsetE
 ?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_numTagged@CTagManager@@0IA,_ZN11CTagManager12ms_numTaggedE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
@@ -76,6 +84,7 @@ __real@3fc90fdb,unk_858fe4
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__real@4f800000,unk_858c54
 __real@c2c80000,unk_859014
 __stricmp,strcasecmp
 _mod_HandlingManager,mod_HandlingManager
