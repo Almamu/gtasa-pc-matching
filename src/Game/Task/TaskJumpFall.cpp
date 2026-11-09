@@ -3529,6 +3529,9 @@ CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
         pSubTask = new CTaskComplexFleePoint(vecFleePos, false, 5.0f, 10000);
         break;
     }
+    case CTaskTypes::TASK_FINISHED:  // PC's
+        pSubTask = NULL;
+        break;
     }
     return pSubTask;
 }
