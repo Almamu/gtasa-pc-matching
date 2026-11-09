@@ -95,6 +95,7 @@ _ZN4CPad8GetBrakeEv,__placed_f540080,0
 _ZN4CPad9GetSprintEv,__placed_f5407a0,0
 _ZN4CPad9GetTargetEv,__placed_f540670,0
 _ZN4CPad9GetWeaponEP10CPlayerPed,__placed_f540180,0
+_ZN4CPadD2Ev,__placed_f53ed60,0
 loc_509854,__placed_f509840,20
 loc_53eda4,__placed_f53ed90,20
 loc_53edd4,__placed_f53edc0,20

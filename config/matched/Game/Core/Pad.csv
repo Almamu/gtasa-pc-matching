@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 509840,src/Game/Core/Pad.cpp,?LeftShockJustDown@CPad@@QAE_NXZ,matching,32,90,,,,
+53ed60,src/Game/Core/Pad.cpp,??1CPad@@QAE@XZ,matching,16,90,,,,
 53ed90,src/Game/Core/Pad.cpp,?RightStickJustMoved@CPad@@QAE_NXZ,matching,32,90,,,,
 53edc0,src/Game/Core/Pad.cpp,?LeftShoulder1JustDown@CPad@@QAE_NXZ,matching,32,90,,,,
 53ee20,src/Game/Core/Pad.cpp,?RightShoulder1JustDown@CPad@@QAE_NXZ,matching,32,90,,,,
