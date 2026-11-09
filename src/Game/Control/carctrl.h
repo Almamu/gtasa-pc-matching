@@ -207,6 +207,11 @@ public:
                                                 float *pBrakePedal, bool *pHandBrake);
     static void SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                        float *pBrakePedal, bool *pHandBrake);
+    static bool DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3,
+                                    CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2, Int8 InvertDirLink3,
+                                    Int8 InvertDirLink4, float Speed, float *pTargetOrientation,
+                                    float *pSpeedMultiplierBend, float *pBendAngle, float *pDistToBend,
+                                    CVector *pInPoint);
     static void SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                   float *pBrakePedal, bool *pHandBrake);
     static void DragCarToPoint(CVehicle *pVehicle, CVector *pCoors);
