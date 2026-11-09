@@ -84,6 +84,7 @@ name,label
 ?ms_followLimitedAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowLimited@@A,_ZN30CPedGroupDefaultTaskAllocators25ms_followLimitedAllocatorE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
+?ms_iFleeTime@CTaskComplexSmartFleeEntity@@2HB,unk_86f674
 ?ms_iNoOfPlayerKills@CPedGroups@@2HA,_ZN10CPedGroups19ms_iNoOfPlayerKillsE
 ?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE

@@ -1458,22 +1458,19 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderExitedCar(const CEvent 
                 CTaskComplexEnterCarAsPassengerWait *pEnterTask =
                     (CTaskComplexEnterCarAsPassengerWait *)pFollower->GetPedIntelligence()->FindTaskByType(
                         CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_WAIT);
-                if (pEnterTask && pEnterTask->GetTargetVehicle())
+                pVeh = NULL;
+                if (pEnterTask)
                 {
                     pVeh = pEnterTask->GetTargetVehicle();
                 }
-                else
+                if (pVeh == NULL)
                 {
                     CTaskComplexEnterCarAsPassenger *pEnterCarTask =
                         (CTaskComplexEnterCarAsPassenger *)pFollower->GetPedIntelligence()->FindTaskByType(
                             CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
-                    if (pEnterCarTask && pEnterCarTask->GetTargetVehicle())
+                    if (pEnterCarTask)
                     {
                         pVeh = pEnterCarTask->GetTargetVehicle();
-                    }
-                    else
-                    {
-                        pVeh = NULL;
                     }
                 }
             }
