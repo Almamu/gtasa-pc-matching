@@ -175,6 +175,7 @@ name,label
 ?CloneEditable@CEventSpecial@@UBEPAVCEvent@@XZ,dummy_4B7920
 ?CloneEditable@CEventVehicleThreat@@UBEPAVCEvent@@XZ,_ZNK19CEventVehicleThreat13CloneEditableEv
 ?CloneScriptTask@CEventScriptCommand@@UBEPAVCTask@@XZ,_ZNK19CEventScriptCommand15CloneScriptTaskEv
+?ComputeBodyPartToRemove@CEventDamage@@QBEXAAH@Z,_ZNK12CEventDamage23ComputeBodyPartToRemoveERi
 ?ComputeEventSourceType@CEventSource@@SAHABVCEvent@@ABVCPed@@@Z,sub_4abac0
 ?DoInformVehicleOccupants@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage24DoInformVehicleOccupantsEP4CPed
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi

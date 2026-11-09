@@ -141,4 +141,5 @@ public:
     static Int32 m_RadiosityFilterUCorrection;
     static Int32 m_RadiosityFilterVCorrection;
     static bool m_bRadiosityDebug;
+    static bool m_bSavePhotoFromScript;
 };

@@ -257,6 +257,8 @@ _ZN15CMissionCleanup7ProcessEv,__placed_f468560,0
 _ZN15CMissionCleanup8FindFreeEv,__placed_f4637c0,0
 _ZN15CTaskSimpleNone10ProcessPedEP4CPed,__placed_f4635e0,0
 _ZN15CTaskSimpleNone13MakeAbortableEP4CPediPK6CEvent,__placed_f4635d0,0
+_ZN15CTaskSimpleNoneC2Ev,__placed_f463540,0
+_ZN15CTaskSimpleNoneD2Ev,__placed_f463560,0
 _ZN19CUpsideDownCarCheck12UpdateTimersEv,__placed_f4655e0,0
 _ZN19CUpsideDownCarCheck13AddCarToCheckEi,__placed_f4638d0,0
 _ZN19CUpsideDownCarCheck15IsCarUpsideDownEPK8CVehicle,__placed_f463830,0
@@ -268,14 +270,18 @@ _ZN19CUpsideDownCarCheck4InitEv,__placed_f463810,0
 _ZN22CTaskSimpleFinishBrainC2Ev,__placed_f463640,0
 _ZN22CTaskSimpleFinishBrainD0Ev,__placed_f4636c0,0
 _ZN22CTaskSimpleFinishBrainD2Ev,__placed_f4636e0,0
+_ZNK15CTaskSimpleNone11GetTaskTypeEv,__placed_f4635c0,0
+_ZNK15CTaskSimpleNone5CloneEv,__placed_f463570,0
 _ZNK22CTaskSimpleFinishBrain11GetTaskTypeEv,__placed_f4636b0,0
 _ZNK22CTaskSimpleFinishBrain5CloneEv,__placed_f463660,0
+_eh_handler_463570,__placed_x463570,11
 _eh_handler_463660,__placed_x463660,11
 _eh_handler_465aa0,__placed_x465aa0,11
 _eh_handler_465c20,__placed_x465c20,8
 _eh_handler_465e60,__placed_x465e60,11
 _eh_handler_466de0,__placed_x466de0,44
 _eh_handler_469390,__placed_x469390,41
+_eh_unwind_463570_0,__placed_x463570,0
 _eh_unwind_463660_0,__placed_x463660,0
 _eh_unwind_465aa0_0,__placed_x465aa0,0
 _eh_unwind_465c20_0,__placed_x465c20,0
@@ -293,6 +299,7 @@ def_465AF8,__placed_f465aa0,330
 def_469537,__placed_f469390,511
 jpt_465AF8,__placed_f465aa0,348
 jpt_469537,__placed_f469390,2832
+loc_4635b0,__placed_f463570,64
 loc_4636a0,__placed_f463660,64
 loc_4636d8,__placed_f4636c0,24
 loc_4637b0,__placed_f4637a0,16

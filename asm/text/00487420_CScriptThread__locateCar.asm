@@ -16,7 +16,7 @@ extern unk_a43c80:byte
 extern unk_a43c84:byte
 extern unk_a43c88:byte
 extern unk_a43c8c:byte
-public CScriptThread__locateCar
+public _ZN14CRunningScript20LocateCharCarCommandEi
 public loc_487443
 public loc_48744a
 public loc_487478
@@ -43,7 +43,7 @@ public loc_4876ba
 public loc_4876fa
 public loc_487704
 .text segment byte public use32 'CODE'
-CScriptThread__locateCar:
+_ZN14CRunningScript20LocateCharCarCommandEi:
 mov eax, dword ptr [esp + 4]
 sub esp, 030h
 cmp eax, 0205h
