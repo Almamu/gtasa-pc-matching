@@ -49,6 +49,7 @@ name,label
 ?FindTargetPriority@CPlayerPed@@QAEMPAVCEntity@@@Z,sub_609de0
 ?FlagToDestroyWhenNextProcessed@CPed@@UAEXXZ,_ZN4CPed30FlagToDestroyWhenNextProcessedEv
 ?FlushIntelligence@CPedIntelligence@@QAEXXZ,sub_601da0
+?FrenzyOnGoing@CDarkel@@SA_NXZ,_ZN7CDarkel13FrenzyOnGoingEv
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
 ?GenerateDamageEvent@CWeapon@@SAEPAVCPed@@PAVCEntity@@W4eWeaponType@@HW4ePedPieceTypes@@H@Z,_ZN7CWeapon19GenerateDamageEventEP4CPedP7CEntity11eWeaponTypei14ePedPieceTypesi
 ?GetAlpha@CTagManager@@SAEPAVCEntity@@@Z,_ZN11CTagManager8GetAlphaEP7CEntity
@@ -98,6 +99,7 @@ name,label
 ?RemoveGroup@CPedGroups@@SAXH@Z,_ZN10CPedGroups11RemoveGroupEi
 ?RemoveLighting@CPed@@UAEX_N@Z,_ZN4CPed14RemoveLightingEb
 ?RemoveMember@CPedGroupMembership@@QAEXPAVCPed@@@Z,sub_5fb210
+?RemoveWeaponAnims@CPed@@QAEXHM@Z,_ZN4CPed17RemoveWeaponAnimsEif
 ?Render@CPed@@UAEXXZ,_ZN4CPed6RenderEv
 ?ReportAllBarScriptTasksFinished@CPedGroupIntelligence@@QAEXXZ,_ZN21CPedGroupIntelligence31ReportAllBarScriptTasksFinishedEv
 ?Save@CPlayerPed@@UAE_NXZ,_ZN10CPlayerPed4SaveEv

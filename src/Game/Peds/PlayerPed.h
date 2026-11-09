@@ -79,6 +79,7 @@ public:
                                     float OrientationToTarget, bool bDirection);
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
+    void ProcessWeaponSwitch(CPad *pPad);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
     void UpdateCameraWeaponModes(CPad *pPad);

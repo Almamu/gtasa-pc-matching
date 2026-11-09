@@ -66,6 +66,13 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
 };
 
+// a bool here, as its callers test al (darkel.h's returns int32, for its draft), as hud.cpp does
+class CDarkel
+{
+public:
+    static bool FrenzyOnGoing();
+};
+
 extern UInt8 gaGangColoursR[];
 extern UInt8 gaGangColoursG[];
 extern UInt8 gaGangColoursB[];
@@ -1514,5 +1521,121 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
             CEventDontJoinPlayerGroup event(this);
             pCandidate->GetPedIntelligence()->AddEvent(event, false);
         }
+    }
+}
+
+void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
+{
+    if (!CDarkel::FrenzyOnGoing() && m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
+    {
+        if (GetWeaponLockOnTarget() == NULL && !GetPlayerData()->m_bFreeAiming &&
+            !GetPlayerData()->m_bDontAllowWeaponChange && !GetPlayerData()->m_bInVehicleDontAllowWeaponChange)
+        {
+            if (pPad->CycleWeaponRightJustDown())
+            {
+                if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_HS &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA)
+                {
+                    GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon + 1;
+                    while (true)
+                    {
+                        // past the last slot: back to the fists
+                        if (GetPlayerData()->m_nChosenWeapon >= WEAPONSLOP_TYPE_DETONATOR + 1)
+                        {
+                            GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
+                            break;
+                        }
+
+                        if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType != WEAPONTYPE_UNARMED &&
+                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed() &&
+                            (!CGameLogic::IsCoopGameGoingOn() ||
+                             m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player()))
+                            break;
+
+                        GetPlayerData()->m_nChosenWeapon++;
+                    }
+                }
+            }
+            else if (pPad->CycleWeaponLeftJustDown())
+            {
+                if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_HS &&
+                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA)
+                {
+                    GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon - 1;
+                    while (true)
+                    {
+                        if (GetPlayerData()->m_nChosenWeapon < WEAPONSLOT_TYPE_UNARMED)
+                            GetPlayerData()->m_nChosenWeapon = WEAPONSLOP_TYPE_DETONATOR;
+
+                        if (GetPlayerData()->m_nChosenWeapon == WEAPONSLOT_TYPE_UNARMED)
+                            break;
+
+                        if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType != WEAPONTYPE_UNARMED &&
+                            m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].HasWeaponAmmoToBeUsed() &&
+                            (!CGameLogic::IsCoopGameGoingOn() ||
+                             m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].CanBeUsedFor2Player()))
+                            break;
+
+                        GetPlayerData()->m_nChosenWeapon--;
+                    }
+                }
+            }
+        }
+
+        if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+                FIRETYPE_MELEE &&
+            !(pPad->GetWeapon(this) && GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN) &&
+            GetWeapon()->m_nAmmoTotal <= 0)
+        {
+            if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
+                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
+                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
+                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER_HS)
+                return;
+
+            // out of ammo: pick another weapon, the slots below tried first
+            if (GetWeapon()->GetWeaponType() == WEAPONTYPE_DETONATOR &&
+                m_WeaponSlots[WEAPONSLOT_TYPE_THROWN].m_eWeaponType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+                GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_THROWN;
+            else
+                GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon - 1;
+
+            while (true)
+            {
+                if (GetPlayerData()->m_nChosenWeapon < 0)
+                {
+                    GetPlayerData()->m_nChosenWeapon = 0;
+                    break;
+                }
+                if (GetPlayerData()->m_nChosenWeapon == WEAPONSLOT_TYPE_RIFLE &&
+                    m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
+                    break;
+                if (m_WeaponSlots[GetPlayerData()->m_nChosenWeapon].m_nAmmoTotal > 0 &&
+                    GetPlayerData()->m_nChosenWeapon != WEAPONTYPE_MOLOTOV &&
+                    GetPlayerData()->m_nChosenWeapon != WEAPONTYPE_TEARGAS &&
+                    GetPlayerData()->m_nChosenWeapon != WEAPONTYPE_GRENADE)
+                    break;
+                GetPlayerData()->m_nChosenWeapon--;
+            }
+        }
+    }
+
+    if (GetPlayerData()->m_nChosenWeapon != m_nCurrentWeapon &&
+        (GetPedIntelligence()->GetTaskUseGun() == NULL ||
+         (!GetPedIntelligence()->GetTaskUseGun()->GetIsFiring() &&
+          !GetPedIntelligence()->GetTaskUseGun()->GetIsReloading())))
+    {
+        RemoveWeaponAnims(m_nCurrentWeapon, -1000.0f);
+        MakeChangesForNewWeapon(GetPlayerData()->m_nChosenWeapon);
     }
 }
