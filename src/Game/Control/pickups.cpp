@@ -27,6 +27,8 @@
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Text/text.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/Coronas.h"
 #include "../Text/messages.h"
 #include "../Renderer/font.h"
 #include "../skeleton/skeleton.h"
@@ -481,6 +483,82 @@ bool CPickup::PickUpShouldBeInvisible()
     }
 
     return false;
+}
+
+void CPickups::DoCollectableEffects(CEntity *pEntity)
+{
+    CVector Coors;
+    float Brightness, ColourMult, a, ca, sa;
+    float DistToPlayer;
+
+    Coors = pEntity->GetPosition();
+
+    DistToPlayer = (TheCamera.GetPosition() - Coors).Magnitude();
+
+    if (DistToPlayer < 14.0f)
+    {
+        Brightness = (CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (UInt32)pEntity) & 2047) * (6.28f / 2048.0f)) + 1.0f) *
+                     0.5f;
+        ColourMult = (14.0f - DistToPlayer) * Brightness / 14.0f;
+        CShadows::StoreStaticShadow((UInt32)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f,
+                                    -2.0f, 0, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f),
+                                    (UInt8)(ColourMult * 255.0f), 4.0f, 1.0f, 40.0f, false, 0.0f);
+        CCoronas::RegisterCorona((UInt32)pEntity, NULL, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f),
+                                 (UInt8)(ColourMult * 255.0f), 255, Coors, 0.6f, 40.0f, CCoronas::CORONATYPE_TORUS,
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
+                                 false, 1.5f, false, 15.0f, false, false);
+    }
+
+    a = (CTimer::GetTimeInMilliseconds() & 4095) * (6.26f / 4096.0f);
+    ca = CMaths::Cos(a);
+    sa = CMaths::Sin(a);
+
+    pEntity->GetMatrix().GetRight().x = ca;
+    pEntity->GetMatrix().GetRight().y = sa;
+    pEntity->GetMatrix().GetRight().z = 0.0f;
+    pEntity->GetMatrix().GetForward().x = -sa;
+    pEntity->GetMatrix().GetForward().y = ca;
+    pEntity->GetMatrix().GetForward().z = 0.0f;
+    pEntity->GetMatrix().GetUp().x = 0.0f;
+    pEntity->GetMatrix().GetUp().y = 0.0f;
+    pEntity->GetMatrix().GetUp().z = 1.0f;
+}
+
+void CPickups::DoMineEffects(CEntity *pEntity)
+{
+    CVector Coors;
+    float Brightness, ColourMult, a, ca, sa;
+    float DistToPlayer;
+
+    Coors = pEntity->GetPosition();
+
+    DistToPlayer = (TheCamera.GetPosition() - Coors).Magnitude();
+
+    if (DistToPlayer < 20.0f)
+    {
+        Brightness = (CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (UInt32)pEntity) & 511) * (6.28f / 512.0f)) + 1.0f) *
+                     0.5f;
+        ColourMult = (20.0f - DistToPlayer) * Brightness / 20.0f;
+        CShadows::StoreStaticShadow((UInt32)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f,
+                                    -2.0f, 0, (UInt8)(ColourMult * 64.0f), 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
+        CCoronas::RegisterCorona((UInt32)pEntity, NULL, (UInt8)(ColourMult * 64.0f), 0, 0, 255, Coors, 0.6f, 60.0f,
+                                 CCoronas::CORONATYPE_TORUS, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
+                                 CCoronas::LOSCHECK_OFF, 0, 0.0f, false, 1.5f, false, 15.0f, false, false);
+    }
+
+    a = (CTimer::GetTimeInMilliseconds() & 1023) * (6.26f / 1024.0f);
+    ca = CMaths::Cos(a);
+    sa = CMaths::Sin(a);
+
+    pEntity->GetMatrix().GetRight().x = ca;
+    pEntity->GetMatrix().GetRight().y = sa;
+    pEntity->GetMatrix().GetRight().z = 0.0f;
+    pEntity->GetMatrix().GetForward().x = -sa;
+    pEntity->GetMatrix().GetForward().y = ca;
+    pEntity->GetMatrix().GetForward().z = 0.0f;
+    pEntity->GetMatrix().GetUp().x = 0.0f;
+    pEntity->GetMatrix().GetUp().y = 0.0f;
+    pEntity->GetMatrix().GetUp().z = 1.0f;
 }
 
 void CPickups::DoMoneyEffects(CEntity *pEntity)
