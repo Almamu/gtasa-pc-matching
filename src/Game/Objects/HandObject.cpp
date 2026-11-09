@@ -7,6 +7,8 @@
 #include "../Peds/Ped.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fb60-84fc00, #383)
+#include "../Vehicles/handlingMgr.h"
 
 CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
 {

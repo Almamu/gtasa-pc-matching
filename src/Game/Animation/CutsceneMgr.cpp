@@ -12,6 +12,8 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../win/osw.h"
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c020-84c0c0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 int32 CCutsceneMgr::ms_cutsceneLoadStatus;
 bool CCutsceneMgr::ms_animLoaded;

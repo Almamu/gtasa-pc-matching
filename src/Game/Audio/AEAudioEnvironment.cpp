@@ -8,6 +8,8 @@
 #include "../Peds/PlayerPed.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/weather.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c1b0-84c250, #383)
+#include "../Vehicles/handlingMgr.h"
 
 typedef struct
 {

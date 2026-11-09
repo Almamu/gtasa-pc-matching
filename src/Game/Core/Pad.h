@@ -292,6 +292,8 @@ public:
     bool CycleCameraModeJustDown();
     bool ChangeStationUpJustUp();
     bool ChangeStationDownJustUp();
+    // PC only (4e7f20), not in Android: the name is the asm label's
+    bool UserTrackSkipButtonJustPressed();
     bool CycleWeaponLeftJustDown();
     bool CycleWeaponRightJustDown();
     Bool8 GetTarget();

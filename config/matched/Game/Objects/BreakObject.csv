@@ -25,5 +25,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 59e720,src/Game/Objects/BreakObject.cpp,?ResetAll@BreakManager_c@@QAEXXZ,matching,48,90,,,,
 59e750,src/Game/Objects/BreakObject.cpp,?Init@BreakObject_c@@QAEEPAVCObject@@PAURwV3d@@MH@Z,matching,608,90,,,,
 59e9b0,src/Game/Objects/BreakObject.cpp,?Add@BreakManager_c@@QAEEPAVCObject@@PAURwV3d@@MH@Z,matching,80,90,,,,
+84fa60,src/Game/Objects/BreakObject.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84fa80,src/Game/Objects/BreakObject.cpp,_$E[?g_breakMan@@3VBreakManager_c@@A],matching,32,90,,,,
 856660,src/Game/Objects/BreakObject.cpp,_$Ed[?g_breakMan@@3VBreakManager_c@@A],matching,16,90,,,,

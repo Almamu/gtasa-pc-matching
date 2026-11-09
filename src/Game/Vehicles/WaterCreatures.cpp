@@ -1,8 +1,17 @@
 #include "WaterCreatures.h"
+#include "WaterLevel.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
+#include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/Pools.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
+#include "../Peds/PlayerPed.h"
+#include "../Maths/Maths.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853e50-853ef0, #383)
 #include "handlingMgr.h"
 
@@ -17,6 +26,82 @@ WaterCreature_c::~WaterCreature_c()
 {
 }
 
+bool8 WaterCreature_c::Init(int32 id, CVector *pos, WaterCreature_c *pLeader, float waterLevel, float waterDepth)
+{
+    if (CObject::nNoTempObjects >= 150)
+        return false;
+
+    WaterCreatureInfo_t creatureInfo = WaterCreatureManager_c::ms_waterCreatureInfos[id];
+
+    if (pLeader == NULL)
+    {
+        float topZ = waterLevel - creatureInfo.minDepth;
+        float bottomZ = MAX(waterLevel - waterDepth + 2.0f, waterLevel - 50.0f);
+
+        if (topZ < bottomZ)
+            return false;
+
+        pos->z = CGeneral::GetRandomNumberInRange(bottomZ, topZ);
+    }
+
+    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
+    m_pObject = new CObject(*creatureInfo.pModelIndex, false);
+    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
+
+    if (m_pObject)
+    {
+        m_pObject->SetAreaCode(CGame::currArea);
+        m_pObject->SetIsStatic(true);
+        m_pObject->m_nFlags.bUnderwater = true;
+        m_pObject->m_nPhysicalFlags.bDoGravity = false;
+        m_pObject->m_nFlags.bUsesCollision = false;
+        m_pObject->ObjectCreatedBy = 5;
+
+        if (id == 3 || id == 4)
+            m_pObject->m_nFlags.bDrawLast = true;
+
+        m_id = id;
+        m_pLeader = pLeader;
+        m_delete = false;
+
+        if (pLeader)
+        {
+            CVector offset;
+            offset.x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+            offset.y = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+            offset.z = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+            float radius = CGeneral::GetRandomNumberInRange(creatureInfo.minGrouping, creatureInfo.maxGrouping);
+            CVector newPos = *pos + offset * radius;
+            m_offsetPos = *pos - newPos;
+            m_pObject->SetPosition(newPos);
+            m_targetHeading = pLeader->m_pObject->GetHeading();
+            m_speed = CGeneral::GetRandomNumberInRange(creatureInfo.minSpeed, pLeader->m_speed);
+        }
+        else
+        {
+            m_offsetPos.x = m_offsetPos.y = m_offsetPos.z = 0.0f;
+            m_pObject->SetPosition(*pos);
+            m_targetHeading = CGeneral::GetRandomNumberInRange(-PI, PI);
+            m_speed = CGeneral::GetRandomNumberInRange(creatureInfo.minSpeed, creatureInfo.maxSpeed);
+        }
+
+        m_speedBurstMult = 0;
+        m_processingCollision = true;
+
+        m_pObject->SetHeading(m_targetHeading);
+        m_pObject->UpdateRwMatrix();
+        m_pObject->UpdateRwFrame();
+
+        CWorld::Add(m_pObject);
+
+        CObject::nNoTempObjects++;
+
+        return true;
+    }
+
+    return false;
+}
+
 void WaterCreature_c::Exit()
 {
     g_waterCreatureMan.m_waterCreatureList.RemoveItem(this);
@@ -27,6 +112,160 @@ void WaterCreature_c::Exit()
     m_pObject = NULL;
 
     CObject::nNoTempObjects--;
+}
+
+void WaterCreature_c::Update(float deltaTime)
+{
+    WaterCreatureInfo_t creatureInfo = WaterCreatureManager_c::ms_waterCreatureInfos[m_id];
+
+    if (m_pLeader)
+    {
+        CVector targetPos = m_pLeader->m_pObject->GetPosition() + m_offsetPos;
+        CVector currToTarget = targetPos - m_pObject->GetPosition();
+        float dist = currToTarget.NormaliseAndMag();
+
+        if (dist > 0.0f)
+        {
+            float heading = CGeneral::GetRadianAngleBetweenPoints(currToTarget.x, currToTarget.y, 0.0f, 0.0f);
+            heading = CGeneral::LimitRadianAngle(heading);
+            m_pObject->SetHeading(heading);
+        }
+
+        if (CGeneral::GetRandomNumberInRange(0, 100) < 5)
+            m_speed = CGeneral::GetRandomNumberInRange(creatureInfo.minSpeed, m_pLeader->m_speed);
+
+        float speed = m_speed;
+        if (m_pLeader->m_speedBurstMult > 0)
+            speed = m_pLeader->m_speedBurst;
+
+        if (dist > 2.0f)
+        {
+            speed = speed * (dist - 2.0f) * 1.1f;
+        }
+
+        CVector pos = m_pObject->GetPosition();
+        float distToTravel = MIN(speed * deltaTime, MAX(dist - 0.01f, 0.0f));
+        pos += m_pObject->GetForward() * distToTravel;
+        m_pObject->SetPosition(pos);
+
+        if (dist > creatureInfo.maxGrouping * 5.0f)
+            m_pLeader = NULL;
+    }
+    else
+    {
+        bool8 changedDir = false;
+        if (!m_processingCollision && !m_speedBurstMult &&
+            CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < creatureInfo.turnFreq)
+        {
+            m_targetHeading = CGeneral::GetRandomNumberInRange(-PI, PI);
+            changedDir = true;
+        }
+
+        CVector currPos = m_pObject->GetPosition();
+        float randNum = CGeneral::GetRandomNumberInRange(0, 100);
+
+        if (creatureInfo.collCheckDist > 0.0f && (randNum < 10.0f || changedDir || m_processingCollision))
+        {
+            CVector collCheckPos = m_pObject->GetPosition() + m_pObject->GetForward() * creatureInfo.collCheckDist;
+            CColPoint colPoint;
+            CEntity *pEntity;
+
+            if (CWorld::ProcessLineOfSight(currPos, collCheckPos, colPoint, pEntity, true, false, false, false, false,
+                                           false, false, false))
+            {
+                CVector targetDir = colPoint.GetNormal();
+                float heading = CGeneral::GetRadianAngleBetweenPoints(targetDir.x, targetDir.y, 0.0f, 0.0f);
+                heading = CGeneral::LimitRadianAngle(heading);
+                m_targetHeading = heading;
+                m_processingCollision = true;
+            }
+            else
+            {
+                m_processingCollision = false;
+            }
+        }
+
+        float currHeading = m_pObject->GetHeading();
+
+        if (currHeading + PI < m_targetHeading)
+            m_targetHeading -= TWOPI;
+        else if (currHeading - PI > m_targetHeading)
+            m_targetHeading += TWOPI;
+
+        float headingChange = m_targetHeading - currHeading;
+        if (ABS(headingChange) > creatureInfo.maxTurnAngle)
+        {
+            if (headingChange >= 0.0f)
+                currHeading += creatureInfo.maxTurnAngle;
+            else
+                currHeading -= creatureInfo.maxTurnAngle;
+        }
+
+        m_pObject->SetHeading(currHeading);
+
+        if (!m_processingCollision)
+        {
+            CVector vec = currPos - FindPlayerPed(0)->GetPosition();
+            float distToPlayer = vec.NormaliseAndMag();
+            if (distToPlayer < 5.0f)
+            {
+                m_speedBurstMult = CGeneral::GetRandomNumberInRange(35, 50);
+                m_speedBurstTime = 0;
+                m_speedBurstLength = CGeneral::GetRandomNumberInRange(2000, 4500);
+                float heading = CGeneral::GetRadianAngleBetweenPoints(vec.x, vec.y, 0.0f, 0.0f);
+                m_targetHeading = CGeneral::LimitRadianAngle(heading);
+                if (m_id == 0 || m_id == 1 || m_id == 2)
+                    m_pObject->SetHeading(m_targetHeading);
+            }
+        }
+        else
+        {
+            if (!m_speedBurstMult && CGeneral::GetRandomNumberInRange(0, 1000) < 8)
+            {
+                m_speedBurstMult = CGeneral::GetRandomNumberInRange(5, 15);
+                m_speedBurstTime = 0;
+                m_speedBurstLength = CGeneral::GetRandomNumberInRange(1000, 2500);
+            }
+        }
+
+        float speed = m_speed;
+        if (m_speedBurstMult > 0)
+        {
+            m_speedBurstTime += (uint16)(deltaTime * 1000.0f);
+            float burstRatio = 1.0f - m_speedBurstTime / (float)m_speedBurstLength;
+            burstRatio = MAX(burstRatio, 0.0f);
+            // FAKEMATCH (#1188): only with the outer parentheses does cl not fold this into speed * (x + 1)
+            speed += (speed * (m_speedBurstMult * 0.1f) * burstRatio);
+            if (m_speedBurstTime >= m_speedBurstLength)
+                m_speedBurstMult = 0;
+            m_speedBurst = speed;
+        }
+
+        currPos += m_pObject->GetForward() * deltaTime * speed;
+        m_pObject->SetPosition(currPos);
+    }
+
+    if (m_id == 3 || m_id == 4)
+    {
+        float waterLevel;
+        CVector pos = m_pObject->GetPosition();
+        if (CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &waterLevel, true, NULL))
+        {
+            pos.z = waterLevel - 0.2f;
+            m_pObject->SetPosition(pos);
+        }
+    }
+
+    m_pObject->UpdateRwMatrix();
+    m_pObject->UpdateRwFrame();
+
+    CWorld::Remove(m_pObject);
+    CWorld::Add(m_pObject);
+
+    CVector vec = m_pObject->GetPosition() - TheCamera.GetPosition();
+    float distToPlayerSqr = vec.MagnitudeSqr();
+    if (distToPlayerSqr > 3600.0f)
+        g_waterCreatureMan.TryToExitGroup(this);
 }
 
 WaterCreatureManager_c::WaterCreatureManager_c()
@@ -59,6 +298,86 @@ void WaterCreatureManager_c::Exit()
     }
 
     m_waterCreaturePool.RemoveAll();
+}
+
+void WaterCreatureManager_c::Update(float deltaTime)
+{
+    if (FindPlayerPed(0)->GetPlayerData()->m_waterCoverPerc > 50)
+    {
+        int32 currTime = CTimer::GetTimeInMilliseconds();
+
+        if (currTime - m_lastUpdateTime > 1000 && m_waterCreaturePool.GetNumItems() > 0)
+        {
+            m_lastUpdateTime = currTime;
+
+            CVector creaturePos;
+            creaturePos.x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+            creaturePos.y = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+            creaturePos.z = 0.0f;
+            creaturePos.Normalise();
+            creaturePos *= CGeneral::GetRandomNumberInRange(25.0f, 40.0f);
+            creaturePos += TheCamera.GetPosition();
+
+            if (!TheCamera.IsSphereVisible(creaturePos, 3.0f))
+            {
+                float waterDepth, waterZ;
+
+                if (CWaterLevel::GetWaterDepth(creaturePos, &waterDepth, &waterZ, NULL))
+                {
+                    if (waterDepth > 4.5f)
+                    {
+                        int32 id = GetRandomWaterCreatureId();
+
+                        if (CanAddWaterCreatureAtPos(id, creaturePos))
+                        {
+                            WaterCreatureInfo_t creatureInfo = ms_waterCreatureInfos[id];
+                            int32 randNumToCreate =
+                                CGeneral::GetRandomNumberInRange(creatureInfo.minNum, creatureInfo.maxNum);
+                            int32 numToCreate = MIN(m_waterCreaturePool.GetNumItems(), randNumToCreate);
+                            WaterCreature_c *pLeader = NULL;
+
+                            for (int32 i = 0; i < numToCreate; i++)
+                            {
+                                WaterCreature_c *pCreature = (WaterCreature_c *)m_waterCreaturePool.RemoveHead();
+
+                                if (pCreature->Init(id, &creaturePos, pLeader, waterZ, waterDepth))
+                                {
+                                    m_waterCreatureList.AddItem(pCreature);
+                                }
+                                else
+                                {
+                                    numToCreate = i;
+                                    m_waterCreaturePool.AddItem(pCreature);
+                                }
+
+                                if (pLeader == NULL)
+                                    pLeader = pCreature;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    WaterCreature_c *pCreature = (WaterCreature_c *)m_waterCreatureList.GetHead();
+
+    while (pCreature)
+    {
+        WaterCreature_c *pNextCreature = (WaterCreature_c *)m_waterCreatureList.GetNext(pCreature);
+        pCreature->Update(deltaTime);
+        pCreature = pNextCreature;
+    }
+
+    pCreature = (WaterCreature_c *)m_waterCreatureList.GetHead();
+
+    while (pCreature)
+    {
+        WaterCreature_c *pNextCreature = (WaterCreature_c *)m_waterCreatureList.GetNext(pCreature);
+        if (pCreature->m_delete)
+            pCreature->Exit();
+        pCreature = pNextCreature;
+    }
 }
 
 int32 WaterCreatureManager_c::GetRandomWaterCreatureId()
