@@ -3,6 +3,12 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 420860,src/Game/Control/entryexits.cpp,?Magnitude@CVector2D@@QBEMXZ,matching,32,90,,,,
 421180,src/Game/Control/entryexits.cpp,?StopTimer@CTask@@UAEXPBVCEvent@@@Z,matching,16,90,,,,
 43e0c0,src/Game/Control/entryexits.cpp,?SetHeading@CPlaceable@@QAEXM@Z,matching,32,90,,,,
+43e200,src/Game/Control/entryexits.cpp,?GetEventType@CEventLeaderEntryExit@@UBEHXZ,matching,16,90,,,,
+43e210,src/Game/Control/entryexits.cpp,?GetLifeTime@CEventLeaderEntryExit@@UBEHXZ,matching,16,90,,,,
+43e220,src/Game/Control/entryexits.cpp,?Clone@CEventLeaderEntryExit@@UBEPAVCEvent@@XZ,matching,96,90,8376d0,32,cc,8376d0
+43e280,src/Game/Control/entryexits.cpp,?CanBeInterruptedBySameEvent@CEventLeaderEntryExit@@UBE_NXZ,matching,16,90,,,,
+43e290,src/Game/Control/entryexits.cpp,??_GCEventLeaderEntryExit@@UAEPAXI@Z,matching,32,90,,,,
+43e2b0,src/Game/Control/entryexits.cpp,??1CEventLeaderEntryExit@@UAE@XZ,matching,16,90,,,,
 43e2e0,src/Game/Control/entryexits.cpp,??0CTaskSimpleUninterruptable@@QAE@XZ,matching,32,90,,,,
 43e300,src/Game/Control/entryexits.cpp,?GetSubTask@CTaskSimple@@UBEPAVCTask@@XZ,matching,16,90,,,,
 43e310,src/Game/Control/entryexits.cpp,?IsSimpleTask@CTaskSimple@@UBE_NXZ,matching,16,90,,,,

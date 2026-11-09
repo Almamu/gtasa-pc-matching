@@ -31,6 +31,8 @@ _ZN17CEntryExitManager6AddOneEfffffffffffiiiiiiPKc,__placed_f43fa00,0
 _ZN17CEntryExitManager6UpdateEv,__placed_f440d10,0
 _ZN17CEntryExitManager8ShutdownEv,__placed_f440b90,0
 _ZN17CEntryExitManager9DeleteOneEi,__placed_f43fd50,0
+_ZN21CEventLeaderEntryExitD0Ev,__placed_f43e290,0
+_ZN21CEventLeaderEntryExitD2Ev,__placed_f43e2b0,0
 _ZN26CTaskSimpleUninterruptable10ProcessPedEP4CPed,__placed_f43e3a0,0
 _ZN26CTaskSimpleUninterruptable13MakeAbortableEP4CPediPK6CEvent,__placed_f43e390,0
 _ZN5CPoolI10CEntryExitS0_E3NewEv,__placed_f43f7d0,0
@@ -41,8 +43,13 @@ _ZN5CPoolI10CEntryExitS0_ED2Ev,__placed_f43f950,0
 _ZN5CTask9StopTimerEPK6CEvent,__placed_f421180,0
 _ZNK11CTaskSimple10GetSubTaskEv,__placed_f43e300,0
 _ZNK11CTaskSimple12IsSimpleTaskEv,__placed_f43e310,0
+_ZNK21CEventLeaderEntryExit11GetLifeTimeEv,__placed_f43e210,0
+_ZNK21CEventLeaderEntryExit12GetEventTypeEv,__placed_f43e200,0
+_ZNK21CEventLeaderEntryExit27CanBeInterruptedBySameEventEv,__placed_f43e280,0
+_ZNK21CEventLeaderEntryExit5CloneEv,__placed_f43e220,0
 _ZNK26CTaskSimpleUninterruptable11GetTaskTypeEv,__placed_f43e380,0
 _ZNK26CTaskSimpleUninterruptable5CloneEv,__placed_f43e330,0
+_eh_handler_43e220,__placed_x43e220,11
 _eh_handler_43e330,__placed_x43e330,11
 _eh_handler_43e460,__placed_x43e460,8
 _eh_handler_43f4b0,__placed_x43f4b0,8
@@ -51,6 +58,7 @@ _eh_handler_43fa00,__placed_x43fa00,8
 _eh_handler_43ffd0,__placed_x43ffd0,63
 _eh_handler_4404a0,__placed_x4404a0,38
 _eh_handler_440d10,__placed_x440d10,16
+_eh_unwind_43e220_0,__placed_x43e220,0
 _eh_unwind_43e330_0,__placed_x43e330,0
 _eh_unwind_43e460_0,__placed_x43e460,0
 _eh_unwind_43f4b0_0,__placed_x43f4b0,0
@@ -89,6 +97,8 @@ _sub_43FF60,__placed_f43ff60,0
 dummy_43E3F0,__placed_f43e3f0,0
 dummy_43E400,__placed_f43e400,0
 loc_43e0ce,__placed_f43e0c0,14
+loc_43e267,__placed_f43e220,71
+loc_43e2a8,__placed_f43e290,24
 loc_43e370,__placed_f43e330,64
 loc_43e3c8,__placed_f43e3b0,24
 loc_43e41f,__placed_f43e410,15

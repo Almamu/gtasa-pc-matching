@@ -4,6 +4,7 @@ name,label
 ??0CEventScriptCommand@@QAE@HPAVCTask@@_N@Z,_ZN19CEventScriptCommandC2EiP5CTaskb
 ??0CTaskComplexGotoDoorAndOpen@@QAE@ABVCVector@@0@Z,_ZN27CTaskComplexGotoDoorAndOpenC2ERK7CVectorS2_
 ??0CTaskComplexGotoDoorAndOpen@@QAE@PAVCObject@@@Z,_ZN27CTaskComplexGotoDoorAndOpenC2EP7CObject
+??1CEventLeaderEntryExit@@UAE@XZ,_ZN21CEventLeaderEntryExitD2Ev
 ??1CEventScriptCommand@@UAE@XZ,_ZN19CEventScriptCommandD2Ev
 ??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
 ??1CPtrListSingleLink@@QAE@XZ,dummy_43E1A0

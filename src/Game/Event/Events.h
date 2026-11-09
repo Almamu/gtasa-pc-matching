@@ -1749,6 +1749,7 @@ public:
         : CEventAreaCodes(pTargetPed)
     {
     }
+    virtual ~CEventLeaderEntryExit() {}  // vtable 0
     virtual int GetEventType() const { return 77; }  // vtable 1
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventLeaderEntryExit(m_pTargetPed); }  // vtable 4
