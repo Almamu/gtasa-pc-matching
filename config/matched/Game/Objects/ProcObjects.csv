@@ -16,3 +16,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a3ee0,src/Game/Objects/ProcObjects.cpp,?Exit@ProcObjectMan_c@@QAEXXZ,matching,64,90,,,,
 5a3f20,src/Game/Objects/ProcObjects.cpp,?ProcessTriangleAdded@ProcObjectMan_c@@QAEEPAVCPlantLocTri@@@Z,matching,80,90,,,,
 5a3f70,src/Game/Objects/ProcObjects.cpp,?ProcessTriangleRemoved@ProcObjectMan_c@@QAEXPAVCPlantLocTri@@@Z,matching,192,90,,,,
+84fdc0,src/Game/Objects/ProcObjects.cpp,_$E[?g_procObjMan@@3VProcObjectMan_c@@A],matching,32,90,,,,
+856670,src/Game/Objects/ProcObjects.cpp,_$Ed[?g_procObjMan@@3VProcObjectMan_c@@A],matching,16,90,,,,

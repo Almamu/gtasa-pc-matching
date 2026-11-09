@@ -1,5 +1,7 @@
 name,label
+??0CAnimBlendAssocGroup@@QAE@XZ,CPedAnimation__constructor
 ??0CTaskSimpleCarSetPedOut@@QAE@PAVCVehicle@@H_N@Z,_ZN23CTaskSimpleCarSetPedOutC2EP8CVehicleib
+??1CAnimBlendAssocGroup@@QAE@XZ,_ZN20CAnimBlendAssocGroupD2Ev
 ??1CTaskSimpleCarSetPedOut@@UAE@XZ,_ZN23CTaskSimpleCarSetPedOutD2Ev
 ??_C@_01IHBHIGKO@?0?$AA@,unk_8689c4
 ??_C@_02BMCALKD@?5?0?$AA@,unk_8689ec
@@ -299,6 +301,7 @@ _RpHAnimHierarchyGetMatrixArray,_Z30RpHAnimHierarchyGetMatrixArrayP16RpHAnimHier
 _RpHAnimIDGetIndex,_Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi
 _RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
 _RwStreamSkip,_Z12RwStreamSkipP8RwStreamj
+__local_src_Game_Animation_CutsceneMgr_overlay__$Ed[?ms_cutsceneAssociations@CCutsceneMgr@@0VCAnimBlendAssocGroup@@A],unknown_libname_186
 __local_src_Game_Animation_CutsceneMgr_overlay__bCameraAvailable,_?CSDatFileLoaded
 __local_src_Game_Animation_CutsceneMgr_overlay__bEverythingRemoved,unk_bc4005
 __local_src_Game_Animation_CutsceneMgr_overlay__gNumPlayerWeapons,unk_bc1cfc

@@ -16,6 +16,7 @@ _ZN14BreakManager_c8ResetAllEv,__placed_f59e720,0
 _ZN14BreakManager_cC2Ev,__placed_f59e620,0
 _sub_59E1F0,__placed_f59e1f0,0
 _sub_59E700,__placed_f59e700,0
+breakMgr_init,__placed_f84fa80,0
 loc_59cd85,__placed_f59cd70,21
 loc_59cdb0,__placed_f59cd90,32
 loc_59cdc3,__placed_f59cd90,51
@@ -148,3 +149,4 @@ sub_59e480,__placed_f59e480,0
 sub_59e640,__placed_f59e640,0
 sub_59e750,__placed_f59e750,0
 sub_59e9b0,__placed_f59e9b0,0
+unknown_libname_182,__placed_f856660,0

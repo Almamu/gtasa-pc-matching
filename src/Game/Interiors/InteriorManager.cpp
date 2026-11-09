@@ -8,6 +8,8 @@
 #include "../Renderer/2DEffect.h"
 #include "../Peds/Ped.h"
 
+InteriorManager_c g_interiorMan;
+
 void InteriorManager_c::Exit()
 {
     InteriorGroup_c *pInteriorGroup = (InteriorGroup_c *)m_interiorGroupList.GetHead();

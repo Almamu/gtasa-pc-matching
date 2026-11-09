@@ -15,3 +15,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5db1a0,src/Game/Pipes/PC_GrassRenderer.cpp,?IncreaseBufferIndex@CPPTriPlantBuffer@@QAEXHH@Z,matching,48,90,,,,
 5db1d0,src/Game/Pipes/PC_GrassRenderer.cpp,?AddTriPlant@CGrassRenderer@@SAXPAUPPTriPlant@@I@Z,matching,128,90,,,,
 5db250,src/Game/Pipes/PC_GrassRenderer.cpp,?FlushTriPlantBuffer@CGrassRenderer@@SAXXZ,matching,16,90,,,,
+8508c0,src/Game/Pipes/PC_GrassRenderer.cpp,_$E[_PPTriPlantBuffer],matching,48,90,,,,
+856700,src/Game/Pipes/PC_GrassRenderer.cpp,_$Ed[_PPTriPlantBuffer],matching,16,90,,,,

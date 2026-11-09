@@ -140,6 +140,8 @@ name,label
 ??_ECTaskSimpleWaitForBus@@UAEPAXI@Z,CTaskSimpleWaitForBus__scalar_dtor
 ??_ECTaskSimpleWaitForPizza@@UAEPAXI@Z,CTask_86E1DC__scalar_destructor
 ??_ECTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z,??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AbortBecauseOfOtherDuck@CTaskSimpleDuck@@QAE_NPAVCPed@@@Z,_ZN15CTaskSimpleDuck23AbortBecauseOfOtherDuckEP4CPed
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
@@ -489,6 +491,7 @@ name,label
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
 ?ms_useAgainFlags@CScripted2dEffects@@2PA_NA,unk_c39fe0
 ?ms_userLists@CScripted2dEffects@@2PAVCEffectUserList@@A,unk_c3a200
+__local_src_Game_Task_TaskBasic__$Ed[?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A],sub_856920
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

@@ -22,6 +22,7 @@ name,label
 ?g_procObjMan@@3VProcObjectMan_c@@A,g_procObjMan
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?nNoTempObjects@CObject@@2FA,_ZN7CObject14nNoTempObjectsE
+__local_src_Game_Objects_ProcObjects__$Ed[?g_procObjMan@@3VProcObjectMan_c@@A],unknown_libname_183
 __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
 __real@3f800000,fOne

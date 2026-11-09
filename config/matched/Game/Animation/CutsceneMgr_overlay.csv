@@ -36,3 +36,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b14d0,src/Game/Animation/CutsceneMgr_overlay.cpp,?SetupCutsceneToStart@CCutsceneMgr@@SAXXZ,matching,560,90,,,,
 5b1700,src/Game/Animation/CutsceneMgr_overlay.cpp,?SkipCutscene@CCutsceneMgr@@SAXXZ,matching,32,90,,,,
 5b1720,src/Game/Animation/CutsceneMgr_overlay.cpp,?Update_overlay@CCutsceneMgr@@CAXXZ,matching,608,90,,,,
+850040,src/Game/Animation/CutsceneMgr_overlay.cpp,_$E[?ms_cutsceneAssociations@CCutsceneMgr@@0VCAnimBlendAssocGroup@@A],matching,32,90,,,,
+8566f0,src/Game/Animation/CutsceneMgr_overlay.cpp,_$Ed[?ms_cutsceneAssociations@CCutsceneMgr@@0VCAnimBlendAssocGroup@@A],matching,16,90,,,,
