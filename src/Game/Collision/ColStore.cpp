@@ -225,31 +225,19 @@ void SetIfInteriorCollisionIsRequired(const CVector2D &posn, void *data)
         pColDef->required = true;
 }
 
-#ifdef NONMATCHING
-// the two early returns come out in the other order
 void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 {
     ColDef *pColDef = (ColDef *)data;
 
     if (pColDef->bb.DoesIntersect(posn, -80.0f))
     {
-        if (entityAreaCode != 0)
-        {
-            if (!pColDef->interior)
-                return;
-        }
-        else if (pColDef->interior)
-        {
-            return;
-        }
-
-        pColDef->required = true;
+        if (entityAreaCode != 0 && pColDef->interior || entityAreaCode == 0 && !pColDef->interior)
+            pColDef->required = true;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 28 bytes differ, not gone through
+// the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
+// recorded as equivalent
 void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
 {
     if (areaCode == -1)
@@ -268,25 +256,22 @@ void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
     else
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequiredReducedBB);
 }
-#endif
 
 // LoadCollision is still in asm: it needs CMissionCleanup, which isn't declared yet
 
-#ifdef NONMATCHING
-// the original has a static or a member where this has the local entityAreaCode, not gone through
+// with no player the area is the current one, where Android only tests the player's
 void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
 {
     if (CStreaming::IsStreamingDisabled())
         return;
 
     int32 entityAreaCode;
-    CEntity *pPlayer = FindPlayerPed(-1);
-    if (pPlayer)
-    {
+    if (FindPlayerPed(-1))
         entityAreaCode = FindPlayerPed(-1)->GetAreaCode();
-        if (entityAreaCode != CGame::currArea)
-            return;
-    }
+    else
+        entityAreaCode = CGame::currArea;
+    if (entityAreaCode != CGame::currArea)
+        return;
 
     SetCollisionRequired(posn, -1);
 
@@ -309,7 +294,6 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
         }
     }
 }
-#endif
 
 void CColStore::RequestCollision(const CVector &posn, int32 areaCode)
 {
@@ -328,8 +312,6 @@ void CColStore::RequestCollision(const CVector &posn, int32 areaCode)
     }
 }
 
-#ifdef NONMATCHING
-// the loop keeps a pool check where this folds it
 bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
 {
     SetCollisionRequired(posn, areaCode);
@@ -343,9 +325,9 @@ bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
             pColDef->required = false;
             if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f) && !pColDef->loaded)
             {
-                for (; i < 255; i++)
+                while (i < 255)
                 {
-                    pColDef = ms_pColPool->GetSlot(i);
+                    pColDef = ms_pColPool->GetSlot(i++);
                     if (pColDef)
                         pColDef->required = false;
                 }
@@ -356,7 +338,6 @@ bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
 
     return true;
 }
-#endif
 
 void CColStore::RemoveAllCollision()
 {
@@ -378,21 +359,19 @@ void CColStore::LoadAllBoundingBoxes()
         LoadAllCollision();
 }
 
-#ifdef NONMATCHING
-// 1 byte: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+// requested with no flags, where Android asks for a priority request
 void CColStore::LoadAllCollision()
 {
     for (int32 i = 1; i < 255; i++)
     {
         if (IsValidSlot(i))
         {
-            CStreaming::RequestCollisionModels(i, STREAMING_PRIORITY_REQUEST);
+            CStreaming::RequestCollisionModels(i, 0);
             CStreaming::LoadAllRequestedModels(false);
             CStreaming::RemoveCollisionModels(i);
         }
     }
 }
-#endif
 
 void CColStore::BoundingBoxesPostProcess()
 {
