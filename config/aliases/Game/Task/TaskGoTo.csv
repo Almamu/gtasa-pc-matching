@@ -93,6 +93,7 @@ name,label
 ??_ECTaskSimpleGoToPoint@@UAEPAXI@Z,CTask_86FD50__scalar_destructor
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
 ??_ECTaskSimpleSlideToCoord@@UAEPAXI@Z,CTaskSimpleSlideToCoord__scalar_dtor
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
@@ -335,6 +336,7 @@ __local_src_Game_Task_TaskGoTo_?$S18@?BL@??ControlSubTask@CTaskComplexAvoidOther
 __local_src_Game_Task_TaskGoTo_?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_c18d24
 __local_src_Game_Task_TaskGoTo_?fSmallVelAmountSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870144
 __local_src_Game_Task_TaskGoTo_?fTooCloseToQuitDistSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870140
+__local_src_Game_Task_TaskGoTo__$Ed[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],unknown_libname_196
 __local_src_Game_Task_TaskGoTo__GAME_ACCELERATION_CONST,unk_c18d3c
 __local_src_Game_Task_TaskGoTo__GAME_VELOCITY_CONST,unk_c18d44
 __local_src_Game_Task_TaskGoTo__G_fGravity,unk_c18d40
@@ -344,7 +346,6 @@ __local_src_Game_Task_TaskGoTo__HEADER_CONST_3_6,unk_86fc6c
 __local_src_Game_Task_TaskGoTo__HEADER_CONST_50,unk_86fc70
 __local_src_Game_Task_TaskGoTo__MAX_HORIZ_MOUSE_ACCEL,unk_86fc68
 __local_src_Game_Task_TaskGoTo__MIN_HORIZONTAL_ACCEL,unk_c18d30
-__local_src_Game_Task_TaskGoTo__$Ed[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],unknown_libname_196
 __local_src_Game_Task_TaskGoTo__g_PedIkDiffDot,unk_c18d48
 __local_src_Game_Task_TaskGoTo__g_VehicleAtRestSqr,unk_86fc74
 __real@00000000,fZero

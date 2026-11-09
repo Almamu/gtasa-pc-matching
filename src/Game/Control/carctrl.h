@@ -13,10 +13,15 @@
 
 // A random car's rating (ChooseModel's out-parameter, passed on to its occupants): Android's names, which are its own
 #define CARRATING_NORMAL 0
+#define CARRATING_POORFAMILY 1
+#define CARRATING_EXECUTIVE 3
+#define CARRATING_WORKER 4
 #define CARRATING_BIG 5
+#define CARRATING_TAXI 6
 #define CARRATING_COPS 13
 #define CARRATING_GANG1 14  // the ten gangs' cars: CARRATING_GANG1 + gang
 #define CARRATING_GANG10 23
+#define CARRATING_POLICEBOAT 24  // a cop car made on water
 #define CARRATING_DEALERS 25
 
 class CAutomobile;
@@ -202,6 +207,11 @@ public:
                                                 float *pBrakePedal, bool *pHandBrake);
     static void SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                        float *pBrakePedal, bool *pHandBrake);
+    static bool DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3,
+                                    CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2, Int8 InvertDirLink3,
+                                    Int8 InvertDirLink4, float Speed, float *pTargetOrientation,
+                                    float *pSpeedMultiplierBend, float *pBendAngle, float *pDistToBend,
+                                    CVector *pInPoint);
     static void SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSteerAngle, float *pGasPedal,
                                                   float *pBrakePedal, bool *pHandBrake);
     static void DragCarToPoint(CVehicle *pVehicle, CVector *pCoors);

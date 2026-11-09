@@ -29,7 +29,37 @@
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedType.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
+#include "../Vehicles/Boat.h"
+#include "../Vehicles/MonsterTruck.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/QuadBike.h"
+#include "../Vehicles/Trailer.h"
+#include "../Vehicles/train.h"
+#include "../Control/carctrl.h"
+#include "../Peds/copped.h"
 #include "../Renderer/specialfx.h"
+#include "../Core/Clock.h"
+#include "../Core/Game.h"
+#include "../Core/Camera.h"
+#include "../Core/Pad.h"
+#include "../Core/TimeCycle.h"
+#include "../Core/Timer.h"
+#include "../Core/Wanted.h"
+#include "../Core/localisation.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/font.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Control/cheat.h"
+#include "../FrontEnd/Frontend.h"
+#include "../Text/text.h"
+#include "../Peds/PlayerPed.h"
 #include <string.h>
 
 bool CGameLogic::Save()
@@ -1191,6 +1221,423 @@ bool CAERadioTrackManager::Load()
 }
 
 
+extern int8 gbCineyCamMessageDisplayed;
+extern bool gbLARiots;
+extern bool gbLARiots_NoPoliceCars;
+
+void CSimpleVariablesSaveStructure::Construct()
+{
+    // unlike Android's, the name is the text the key gives, and a mission pack game has its own
+    char *pMissionName;
+    if (CStats::LastMissionPassedName[0])
+        pMissionName = TheText.Get(CStats::LastMissionPassedName);
+    else if (CGame::bMissionPackGame)
+        pMissionName = TheText.Get("MPACKID");
+    else
+        pMissionName = TheText.Get("ITBEG");
+
+    // "..." (the apostrophe is cut off again), to end a name that's too long for the save slot's line
+    char Dots[5] = "...'";
+    char GxtCharDots[6];
+    int MissionNameLength;
+    AsciiToGxtChar(Dots, GxtCharDots);
+    GxtCharDots[3] = 0;
+
+    TextCopy(m_MissionName, pMissionName);
+
+    MissionNameLength = GxtCharStrlen(m_MissionName);
+    m_MissionName[MissionNameLength] = 0;
+
+    // more than 22 characters: keep 18 and the dots, ending at 21 (23 is always a terminator)
+    if (MissionNameLength > 22)
+    {
+        TextCopy(&m_MissionName[18], GxtCharDots);
+    }
+
+    m_MissionName[23] = 0;
+
+    m_VersionNumber = CGenericGameStorage::GetCurrentVersionNumber();
+    m_MissionPackGame = CGame::bMissionPackGame;
+    m_CurrLevel = CGame::currLevel;
+    m_CameraPosition = TheCamera.GetMatrix().GetTranslate();
+    m_MillisecondsPerGameMinute = CClock::ms_nMillisecondsPerGameMinute;
+    m_LastClockTick = CClock::ms_nLastClockTick;
+    m_GameClockMonths = CClock::ms_nGameClockMonths;
+    m_GameClockDays = CClock::ms_nGameClockDays;
+    m_GameClockHours = CClock::ms_nGameClockHours;
+    m_GameClockMinutes = CClock::ms_nGameClockMinutes;
+    m_CurrentDay = CClock::CurrentDay;
+    m_StoredGameClockMonths = CClock::ms_Stored_nGameClockMonths;
+    m_StoredGameClockDays = CClock::ms_Stored_nGameClockDays;
+    m_StoredGameClockHours = CClock::ms_Stored_nGameClockHours;
+    m_StoredGameClockMinutes = CClock::ms_Stored_nGameClockMinutes;
+    m_ClockStored = CClock::bClockHasBeenStored;
+    m_PadMode = CPad::GetPad(0)->Mode;
+    m_bHasPlayerCheated = CCheat::m_bHasPlayerCheated;
+    m_TimeInMilliseconds = CTimer::m_snTimeInMilliseconds;
+    m_TimeScale = CTimer::ms_fTimeScale;
+    m_TimeStep = CTimer::ms_fTimeStep;
+    m_TimeStepNonClipped = CTimer::ms_fTimeStepNonClipped;
+    m_FrameCounter = CTimer::m_FrameCounter;
+    m_OldWeatherType = CWeather::OldWeatherType;
+    m_NewWeatherType = CWeather::NewWeatherType;
+    m_ForcedWeatherType = CWeather::ForcedWeatherType;
+    m_InterpolationValue = CWeather::InterpolationValue;
+    m_WeatherTypeInList = CWeather::WeatherTypeInList;
+    m_Rain = CWeather::Rain;
+    m_CarZoom = TheCamera.m_nCarZoom;
+    m_PedZoom = TheCamera.m_nPedZoom;
+    m_bCineyCamMessageDisplayed = gbCineyCamMessageDisplayed;
+    m_CurrArea = CGame::currArea;
+    m_InvertLook4Pad = CPad::bInvertLook4Pad;
+    m_ExtraColour = CTimeCycle::m_ExtraColour;
+    m_ExtraColourOn = CTimeCycle::m_bExtraColourOn;
+    m_ExtraColourInter = CTimeCycle::m_ExtraColourInter;
+    m_ExtraColourWeatherType = CTimeCycle::m_ExtraColourWeatherType;
+    m_WaterConfiguration = CWaterLevel::m_nWaterConfiguration;
+    m_bLARiots = gbLARiots;
+    m_bLARiots_NoPoliceCars = gbLARiots_NoPoliceCars;
+
+    m_MaximumWantedLevel = CWanted::MaximumWantedLevel;
+    m_nMaximumWantedLevel = CWanted::nMaximumWantedLevel;
+
+    m_germanGame = CLocalisation::germanGame;
+    m_frenchGame = CLocalisation::frenchGame;
+    m_nastyGame = CLocalisation::nastyGame;
+
+    GetLocalTime(&m_SaveTime);
+
+    m_waypoint_blip = FrontEndMenuManager.m_field2c;
+    m_bHasDisplayedPlayerQuitEnterCarHelpText = CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
+    m_bTaxiNitroCheat = CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT);
+    m_bPimpCheat = CCheat::IsCheatActive(CCheat::PIMP_CHEAT);
+}
+
+void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
+{
+    versionNum = m_VersionNumber;
+    CGame::bMissionPackGame = m_MissionPackGame;
+    CGame::currLevel = (eLevelName)m_CurrLevel;
+    TheCamera.GetMatrix().SetTranslate(m_CameraPosition);
+    CClock::ms_nMillisecondsPerGameMinute = m_MillisecondsPerGameMinute;
+    CClock::ms_nLastClockTick = m_LastClockTick;
+    CClock::ms_nGameClockMonths = m_GameClockMonths;
+    CClock::ms_nGameClockDays = m_GameClockDays;
+    CClock::ms_nGameClockHours = m_GameClockHours;
+    CClock::ms_nGameClockMinutes = m_GameClockMinutes;
+    CClock::CurrentDay = m_CurrentDay;
+    CClock::ms_Stored_nGameClockMonths = m_StoredGameClockMonths;
+    CClock::ms_Stored_nGameClockDays = m_StoredGameClockDays;
+    CClock::ms_Stored_nGameClockHours = m_StoredGameClockHours;
+    CClock::ms_Stored_nGameClockMinutes = m_StoredGameClockMinutes;
+    CClock::bClockHasBeenStored = m_ClockStored;
+    CPad::GetPad(0)->Mode = m_PadMode;
+    CCheat::m_bHasPlayerCheated = m_bHasPlayerCheated;
+    CTimer::m_snTimeInMilliseconds = m_TimeInMilliseconds;
+
+    // within about 1.8 hours of the 32-bit millisecond counter wrapping (after about 49.7 days): start again at 1
+    if (m_TimeInMilliseconds > 4140000000u)
+    {
+        CClock::ms_nLastClockTick = 1;
+        CTimer::m_snTimeInMilliseconds = 1;
+    }
+
+    CTimer::ms_fTimeScale = m_TimeScale;
+    CTimer::ms_fTimeStep = m_TimeStep;
+    CTimer::ms_fTimeStepNonClipped = m_TimeStepNonClipped;
+    CTimer::m_FrameCounter = m_FrameCounter;
+    CWeather::OldWeatherType = m_OldWeatherType;
+    CWeather::NewWeatherType = m_NewWeatherType;
+    CWeather::ForcedWeatherType = m_ForcedWeatherType;
+    CWeather::InterpolationValue = m_InterpolationValue;
+    CWeather::WeatherTypeInList = m_WeatherTypeInList;
+    CWeather::Rain = m_Rain;
+    TheCamera.m_nCarZoom = m_CarZoom;
+    TheCamera.m_nPedZoom = m_PedZoom;
+    gbCineyCamMessageDisplayed = m_bCineyCamMessageDisplayed;
+    CGame::currArea = m_CurrArea;
+    CPad::bInvertLook4Pad = m_InvertLook4Pad;
+    CTimeCycle::m_ExtraColour = m_ExtraColour;
+    CTimeCycle::m_bExtraColourOn = m_ExtraColourOn;
+    CTimeCycle::m_ExtraColourInter = m_ExtraColourInter;
+    CTimeCycle::m_ExtraColourWeatherType = m_ExtraColourWeatherType;
+    CWaterLevel::m_nWaterConfiguration = m_WaterConfiguration;
+    gbLARiots = m_bLARiots;
+    gbLARiots_NoPoliceCars = m_bLARiots_NoPoliceCars;
+
+    CWanted::MaximumWantedLevel = (eWantedLevel)m_MaximumWantedLevel;
+    CWanted::nMaximumWantedLevel = m_nMaximumWantedLevel;
+
+    CLocalisation::germanGame = m_germanGame;
+    CLocalisation::frenchGame = m_frenchGame;
+    CLocalisation::nastyGame = m_nastyGame;
+
+    FrontEndMenuManager.m_field2c = m_waypoint_blip;
+
+    CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = m_bHasDisplayedPlayerQuitEnterCarHelpText;
+
+    // FAKEMATCH (#1319): CCheat::ActivateCheat written out; the original inlines it here, though PC's is out of line
+    if (m_bTaxiNitroCheat)
+    {
+        if (CCheat::m_aCheatFunctions[CCheat::TAXINITRO_CHEAT])
+            CCheat::m_aCheatFunctions[CCheat::TAXINITRO_CHEAT]();
+        else
+            CCheat::m_aCheatsActive[CCheat::TAXINITRO_CHEAT] = !CCheat::m_aCheatsActive[CCheat::TAXINITRO_CHEAT];
+    }
+
+    if (m_bPimpCheat)
+    {
+        if (CCheat::m_aCheatFunctions[CCheat::PIMP_CHEAT])
+            CCheat::m_aCheatFunctions[CCheat::PIMP_CHEAT]();
+        else
+            CCheat::m_aCheatsActive[CCheat::PIMP_CHEAT] = !CCheat::m_aCheatsActive[CCheat::PIMP_CHEAT];
+    }
+}
+
+// CObjectSaveStructure::m_FlagsNeededByScripts: the physical flags scripts set on an object, one bit each (names
+// ours, not the original's (unconfirmed); defines, as the unit's DWARF has no enum for them)
+#define OBJSAVE_INFINITE_MASS 1
+#define OBJSAVE_COORS_FROZEN_BY_SCRIPT 2
+#define OBJSAVE_NOT_DAMAGED_BY_BULLETS 4
+#define OBJSAVE_NOT_DAMAGED_BY_FLAMES 8
+#define OBJSAVE_NOT_DAMAGED_BY_COLLISIONS 16
+#define OBJSAVE_NOT_DAMAGED_BY_MELEE 32
+#define OBJSAVE_IGNORES_EXPLOSIONS 64
+
+void CObjectSaveStructure::Construct(CObject *pObject)
+{
+    // PC reads the matrix without allocating one
+    m_CompressedMatrix.CompressFromFullMatrix(*pObject->m_pMat);
+
+    m_ObjMessage = pObject->ObjectMessage;
+    m_ObjMessageAmount = pObject->ObjectMessageAmount;
+    m_nEndOfLifeTime = pObject->m_nEndOfLifeTime;
+    m_nEntityFlags = pObject->m_nFlags;
+
+    m_pad = 0;
+
+    m_nObjectFlags = pObject->m_nObjectFlags;
+    m_ObjectCreatedBy = pObject->ObjectCreatedBy;
+    m_CollisionDamageEffect = pObject->m_nCollisionDamageEffect;
+    m_StoredCollisionDamageEffect = pObject->m_nStoredCollisionDamageEffect;
+
+    m_FlagsNeededByScripts = 0;
+
+    if (pObject->m_nPhysicalFlags.bInfiniteMass)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_INFINITE_MASS;
+    }
+
+    if (pObject->m_nPhysicalFlags.bCoorsFrozenByScript)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_COORS_FROZEN_BY_SCRIPT;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByBullets)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_BULLETS;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByFlames)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_FLAMES;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByCollisions)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_COLLISIONS;
+    }
+
+    if (pObject->m_nPhysicalFlags.bNotDamagedByMelee)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_NOT_DAMAGED_BY_MELEE;
+    }
+
+    if (pObject->m_nPhysicalFlags.bIgnoresExplosions)
+    {
+        m_FlagsNeededByScripts |= OBJSAVE_IGNORES_EXPLOSIONS;
+    }
+}
+
+void CObjectSaveStructure::Extract(CObject *pObject)
+{
+    m_CompressedMatrix.DecompressIntoFullMatrix(*pObject->m_pMat);
+
+    pObject->ObjectMessage = m_ObjMessage;
+    pObject->ObjectMessageAmount = m_ObjMessageAmount;
+    pObject->m_nEndOfLifeTime = m_nEndOfLifeTime;
+    pObject->m_nFlags = m_nEntityFlags;
+
+    pObject->m_nObjectFlags = m_nObjectFlags;
+    pObject->ObjectCreatedBy = m_ObjectCreatedBy;
+
+    pObject->m_nCollisionDamageEffect = m_CollisionDamageEffect;
+    pObject->m_nStoredCollisionDamageEffect = m_StoredCollisionDamageEffect;
+
+    if (m_FlagsNeededByScripts & OBJSAVE_INFINITE_MASS)
+    {
+        pObject->m_nPhysicalFlags.bInfiniteMass = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bInfiniteMass = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_COORS_FROZEN_BY_SCRIPT)
+    {
+        pObject->m_nPhysicalFlags.bCoorsFrozenByScript = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bCoorsFrozenByScript = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_BULLETS)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByBullets = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByBullets = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_FLAMES)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByFlames = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByFlames = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_COLLISIONS)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByCollisions = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByCollisions = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_NOT_DAMAGED_BY_MELEE)
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByMelee = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bNotDamagedByMelee = false;
+    }
+
+    if (m_FlagsNeededByScripts & OBJSAVE_IGNORES_EXPLOSIONS)
+    {
+        pObject->m_nPhysicalFlags.bIgnoresExplosions = true;
+    }
+    else
+    {
+        pObject->m_nPhysicalFlags.bIgnoresExplosions = false;
+    }
+}
+
+void CPedSaveStructure::Construct(CPed *pPed)
+{
+    m_Position = pPed->GetPosition();
+    m_nHealth = pPed->m_nHealth;
+    m_nArmour = pPed->m_nArmour;
+    m_CharCreatedBy = pPed->GetCharCreatedBy();
+    m_nCurrentWeapon = pPed->m_nCurrentWeapon;
+    m_nAreaCode = pPed->GetAreaCode();
+    m_nExtraMeleeCombo = pPed->m_nExtraMeleeCombo;
+    m_nExtraMeleeComboFlags = pPed->m_nExtraMeleeComboFlags;
+
+    m_lastEntryExit = -1;
+
+    if (pPed->m_pLastEntryExit)
+    {
+        // the pool index is taken from the field again, not from a copy as Android's
+        CEntryExit *pLinkedEE = pPed->m_pLastEntryExit;
+        if (pLinkedEE->pLink)
+            pLinkedEE = pLinkedEE->pLink;
+
+        if (pLinkedEE->areacode)
+            m_lastEntryExit = CEntryExitManager::GetEntryExitPool().GetJustIndex(pPed->m_pLastEntryExit);
+    }
+
+    memcpy(m_WeaponSlots, pPed->m_WeaponSlots, sizeof(m_WeaponSlots));
+}
+
+void CPedSaveStructure::Extract(CPed *pPed)
+{
+    pPed->SetPosition(m_Position);
+
+    pPed->m_nHealth = m_nHealth;
+    pPed->m_nArmour = m_nArmour;
+    pPed->m_nCurrentWeapon = m_nCurrentWeapon;
+    pPed->SetCharCreatedBy(m_CharCreatedBy);
+    pPed->m_nExtraMeleeCombo = m_nExtraMeleeCombo;
+    pPed->m_nExtraMeleeComboFlags = m_nExtraMeleeComboFlags;
+
+    for (int32 i = 0; i < 13; i++)
+    {
+        CWeapon *pWeapon = &m_WeaponSlots[i];
+        if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED)
+        {
+            int32 modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
+            if (modelId != -1)
+            {
+                CStreaming::RequestModel(modelId, STRFLAG_FORCE_LOAD);
+                CStreaming::LoadAllRequestedModels(false);
+            }
+            modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId2();
+            if (modelId != -1)
+            {
+                CStreaming::RequestModel(modelId, STRFLAG_FORCE_LOAD);
+                CStreaming::LoadAllRequestedModels(false);
+            }
+            pPed->GiveWeapon(pWeapon->m_eWeaponType, pWeapon->m_nAmmoTotal, false);
+            pPed->m_WeaponSlots[i].m_nAmmoInClip = pWeapon->m_nAmmoInClip;
+        }
+    }
+
+    pPed->SetCurrentWeapon(m_nCurrentWeapon);
+
+    pPed->SetAreaCode(m_nAreaCode);
+    if (m_lastEntryExit != -1)
+        pPed->m_pLastEntryExit = CEntryExitManager::GetEntryExitPool().GetSlot(m_lastEntryExit);
+    else
+        pPed->m_pLastEntryExit = NULL;
+}
+
+void CVehicleSaveStructure::Construct(CVehicle *pVehicle)
+{
+    // PC reads the matrix without allocating one
+    m_Matrix = *pVehicle->m_pMat;
+    m_Colour1 = pVehicle->m_colour1;
+    m_Colour2 = pVehicle->m_colour2;
+    m_Colour3 = pVehicle->m_colour3;
+    m_Colour4 = pVehicle->m_colour4;
+    m_CarAlarmState = pVehicle->CarAlarmState;
+    m_nMaxPassengers = pVehicle->m_nMaxPassengers;
+    m_fSteerAngle = pVehicle->m_fSteerAngle;
+    m_fGasPedal = pVehicle->m_fGasPedal;
+    m_fBrakePedal = pVehicle->m_fBrakePedal;
+    m_nVehicleFlags = pVehicle->m_nVehicleFlags;
+}
+
+void CVehicleSaveStructure::Extract(CVehicle *pVehicle)
+{
+    pVehicle->SetMatrix(m_Matrix);
+    pVehicle->m_colour1 = m_Colour1;
+    pVehicle->m_colour2 = m_Colour2;
+    pVehicle->m_colour3 = m_Colour3;
+    pVehicle->m_colour4 = m_Colour4;
+    pVehicle->CarAlarmState = m_CarAlarmState;
+    pVehicle->m_nMaxPassengers = m_nMaxPassengers;
+    pVehicle->m_fSteerAngle = m_fSteerAngle;
+    pVehicle->m_fGasPedal = m_fGasPedal;
+    pVehicle->m_fBrakePedal = m_fBrakePedal;
+    pVehicle->m_nVehicleFlags = m_nVehicleFlags;
+}
+
 void CPlayerInfoSaveStructure::Construct(CPlayerInfo *pPlayerInfo)
 {
     m_Score = pPlayerInfo->Score;
@@ -1241,3 +1688,200 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo *pPlayerInfo)
     pPlayerInfo->m_nLastBustMessageNumber = m_nLastBustMessageNumber;
 }
 
+bool CPools::SaveVehiclePool()
+{
+    int NumVehiclesToSave = 0;
+    int SlotNo;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    UInt32 NoOfSlots;
+    CVehicle *pVehicle;
+    bool PassengerFound;
+    int PassengerNumber;
+
+    NoOfSlots = ms_pVehiclePool->GetSize();
+
+    // unlike Android's, only empty mission vehicles are saved: not the player's, and not everything in a mission save
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pVehicle = GetVehiclePool().GetSlot(SlotNo);
+        if (pVehicle && pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            PassengerFound = false;
+            PassengerNumber = 0;
+            while (PassengerNumber < 8 && !PassengerFound)
+            {
+                if (pVehicle->pPassengers[PassengerNumber])
+                    PassengerFound = true;
+                PassengerNumber++;
+            }
+            if (pVehicle->pDriver == NULL && !PassengerFound)
+                NumVehiclesToSave++;
+        }
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumVehiclesToSave, sizeof(NumVehiclesToSave));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pVehicle = ms_pVehiclePool->GetSlot(SlotNo);
+        if (pVehicle && pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            PassengerFound = false;
+            PassengerNumber = 0;
+            while (PassengerNumber < 8 && !PassengerFound)
+            {
+                if (pVehicle->pPassengers[PassengerNumber])
+                    PassengerFound = true;
+                PassengerNumber++;
+            }
+            if (pVehicle->pDriver == NULL && !PassengerFound)
+            {
+                PoolIndex = GetVehicleRef(pVehicle);
+                ModelIndex = pVehicle->GetModelIndex();
+                CGenericGameStorage::SaveDataToWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+                CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+                // unlike Android's, no train flags and no driver or passengers follow
+                pVehicle->Save();
+            }
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadVehiclePool()
+{
+    int NumOfVehiclesToLoad;
+    int NumOfVehiclesLoaded = 0;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    CVehicle *pNewVehicle;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfVehiclesToLoad, sizeof(NumOfVehiclesToLoad));
+
+    // unlike Android's, no player flag kept, no train flags, no driver or passengers and no mission cleanup
+    while (NumOfVehiclesLoaded < NumOfVehiclesToLoad)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+        CStreaming::RequestModel(ModelIndex, STRFLAG_FORCE_LOAD);
+        CStreaming::LoadAllRequestedModels(false);
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(ModelIndex))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new (PoolIndex) CBoat(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAIN:
+            pNewVehicle = new (PoolIndex) CTrain(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new (PoolIndex) CBike(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new (PoolIndex) CBmx(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new (PoolIndex) CMonsterTruck(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new (PoolIndex) CQuadBike(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new (PoolIndex) CHeli(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new (PoolIndex) CPlane(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new (PoolIndex) CTrailer(ModelIndex, RANDOM_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new (PoolIndex) CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
+            break;
+        }
+
+        pNewVehicle->Load();
+
+        CCarCtrl::NumRandomCars--;
+        CCarCtrl::UpdateCarCount(pNewVehicle, false);
+
+        CWorld::Add(pNewVehicle);
+
+        NumOfVehiclesLoaded++;
+    }
+    return true;
+}
+
+bool CPools::SavePedPool()
+{
+    int NumOfPeds = 0;
+    CPed *pPed;
+    int SlotNo;
+    int32 IndexNo;
+    int32 ModelIndex;
+    int32 PedType;
+    UInt32 NoOfSlots = ms_pPedPool->GetSize();
+
+    // unlike Android's, only the player on foot is saved, and with no special character names
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pPed = ms_pPedPool->GetSlot(SlotNo);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
+            NumOfPeds++;
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumOfPeds, sizeof(NumOfPeds));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pPed = ms_pPedPool->GetSlot(SlotNo);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
+        {
+            IndexNo = GetPedRef(pPed);
+            ModelIndex = pPed->GetModelIndex();
+            PedType = pPed->GetPedType();
+            CGenericGameStorage::SaveDataToWorkBuffer(&IndexNo, sizeof(IndexNo));
+            CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(&PedType, sizeof(PedType));
+            pPed->Save();
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadPedPool()
+{
+    int32 IndexNo;
+    int32 ModelIndex;
+    int32 PedType;
+    int NumOfPedToLoad;
+    int NumOfPedsLoaded = 0;
+    CPed *pNewPed = NULL;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfPedToLoad, sizeof(NumOfPedToLoad));
+
+    // unlike Android's, only the player is made again: no special characters, no models streamed, and no other peds
+    for (; NumOfPedsLoaded < NumOfPedToLoad; NumOfPedsLoaded++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&IndexNo, sizeof(IndexNo));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PedType, sizeof(PedType));
+
+        if (PedType == PEDTYPE_PLAYER1)
+        {
+            pNewPed = new (IndexNo) CPlayerPed(0, false);
+            pNewPed->SetShootingAccuracy(100);
+            CWorld::Players[0].pPed = (CPlayerPed *)pNewPed;
+        }
+
+        pNewPed->Load();
+
+        CWorld::Add(pNewPed);
+    }
+    return true;
+}

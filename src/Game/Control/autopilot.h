@@ -173,7 +173,14 @@ public:
     UInt8 FollowCarDistance;  // 0x4e
     uint8 TargetReachedDist;  // 0x4f
     Int8 LaneChangeCounter;  // 0x50
+#ifdef NONMATCHING
+    // only the DragCarToPoint draft uses it: any member added here changes
+    // CEventHandler::ComputePotentialPedCollideResponse (4c27d4) in the matching build
+    Int8 FramesFloating;  // 0x51
+    uint8 _pad52[0xa];  // 0x52: not declared yet
+#else
     uint8 _pad51[0xb];  // 0x51: not declared yet
+#endif
     CVector TargetCoors;  // 0x5c
     CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD];  // 0x68
     Int16 NumPathNodes;  // 0x88

@@ -60,48 +60,72 @@ public:
     void Extract();
 };
 
-class CObject;
+#include "../Objects/Object.h"
 
-// 0x30 bytes (CObject::Save writes it with that size)
+// 0x30 bytes (CObject::Save writes it with that size): Android's without StreamedScriptBrainToLoad, unpacked, and with
+// one dword of entity flags
 class CObjectSaveStructure
 {
-    uint8 _pad00[0x30];  // 0x00: not declared yet
 public:
+    CCompressedMatrixNotAligned m_CompressedMatrix;  // 0x00
+    uint8 _pad14[4];  // 0x14: neither function touches it; whether it belongs to the matrix is unconfirmed
+    UInt8 m_ObjMessage;  // 0x18
+    UInt16 m_ObjMessageAmount;  // 0x1a
+    uint32 m_nEndOfLifeTime;  // 0x1c
+    CEntity::CFlags m_nEntityFlags;  // 0x20
+    uint8 m_pad;  // 0x24
+    CObject::CObjectFlags m_nObjectFlags;  // 0x28
+    UInt8 m_ObjectCreatedBy;  // 0x2c
+    uint8 m_CollisionDamageEffect;  // 0x2d
+    UInt8 m_StoredCollisionDamageEffect;  // 0x2e
+    UInt8 m_FlagsNeededByScripts;  // 0x2f
+
     void Construct(CObject *pObject);
     void Extract(CObject *pObject);
 };
 
-class CVehicle;
+#include "../Vehicles/Vehicle.h"
 
-// 0x68 bytes (CVehicle::Save writes it with that size). PC's is smaller than Android's field list, so only its matrix
-// is declared yet
+// 0x68 bytes (CVehicle::Save writes it with that size): Android's up to the vehicle flags, without its health, lock
+// state, physical flags and masses
 class CVehicleSaveStructure
 {
 public:
     CMatrix m_Matrix;  // 0x00
-private:
-    uint8 _pad48[0x68 - 0x48];  // 0x48: not declared yet
+    UInt8 m_VehicleCreatedBy;  // 0x48: PC's Construct and Extract don't touch it
+    uint8 m_Colour1;  // 0x49
+    uint8 m_Colour2;  // 0x4a
+    uint8 m_Colour3;  // 0x4b
+    uint8 m_Colour4;  // 0x4c
+    UInt16 m_CarAlarmState;  // 0x4e
+    uint8 m_nMaxPassengers;  // 0x50
+    float m_fSteerAngle;  // 0x54
+    float m_fGasPedal;  // 0x58
+    float m_fBrakePedal;  // 0x5c
+    CVehicle::CVehicleFlags m_nVehicleFlags;  // 0x60
 
-public:
     void Construct(CVehicle *pVehicle);
     void Extract(CVehicle *pVehicle);
 };
 
-class CPed;
+#include "../Peds/Ped.h"
 
-// 0x18c bytes (CPed::Save writes it with that size). Only its weapons are declared yet: PC's has 0x14 bytes before
-// them, where Android's has 0x1c
+// 0x18c bytes (CPed::Save writes it with that size): Android's without the heading and the ped flags, laid out in
+// another order
 class CPedSaveStructure
 {
-private:
-    uint8 _pad00[0x14];  // 0x00: not declared yet
-
 public:
+    CVector m_Position;  // 0x00
+    float m_nHealth;  // 0x0c
+    float m_nArmour;  // 0x10
     CWeapon m_WeaponSlots[13];  // 0x14
-private:
-    uint8 _pad180[0x18c - 0x180];  // 0x180: not declared yet
+    UInt8 m_CharCreatedBy;  // 0x180
+    int8 m_nCurrentWeapon;  // 0x181
+    uint8 m_nAreaCode;  // 0x182
+    int32 m_lastEntryExit;  // 0x184
+    uint8 m_nExtraMeleeCombo;  // 0x188
+    uint8 m_nExtraMeleeComboFlags;  // 0x189
 
-public:
     void Construct(CPed *pPed);
     void Extract(CPed *pPed);
 };
