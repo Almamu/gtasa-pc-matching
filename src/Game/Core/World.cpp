@@ -776,8 +776,8 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
 }
 #endif
 
-// A draft, but compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
-// FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked)
+// Equivalent, and compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
+// FindGroundZFor3DCoord's TestEntity in a dead argument slot as the original does (the asm's copy is the one linked).
 // The original's scan-code test is `nop` and the 8-byte `cmp word ptr [ms_nCurrentScanCode], -1` (66 83 3D ... FF),
 // where cl emits the 9-byte `66 81 3D ... FF FF` that every other copy has: rewritten bytes, which nothing in the source
 // gives (docs/decompiling.md, `some-of-the-original-isnt-what-cl-emits`)
