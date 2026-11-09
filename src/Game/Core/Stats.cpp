@@ -19,8 +19,15 @@
 #include "../FrontEnd/hud.h"
 #include "Game.h"
 #include "../Audio/AudioEngine.h"
+#include "Pad.h"
+#include "../Animation/CutsceneMgr.h"
+#include "../FrontEnd/menusystem.h"
+#include "../Text/text.h"
 #include <stdio.h>
 #include <string.h>
+
+// PC only, unnamed: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
+extern "C" bool unk_b6f065;
 
 UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
@@ -576,6 +583,40 @@ bool8 CStats::SafeToShowThisStat(uint8 index)
         }
     }
     return true;
+}
+
+// PC's has no bInitialize, and doesn't show a message while another is up (it sets m_byteB794D4 when it shows one). It
+// doesn't re-arm the messages with the opposite condition either
+void CStats::CheckForStatsMessage()
+{
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || unk_b6f065 || CCutsceneMgr::IsCutsceneProcessing() ||
+        CHud::HelpMessageShown() || CMenuSystem::NumMenusInUse())
+        return;
+
+    for (uint32 c = 0; c < 128 && c < TotalNumStatMessages; c++)
+    {
+        if (StatMessage[c].processed)
+            continue;
+
+        if (StatMessage[c].condition)
+        {
+            if (GetStatValue(StatMessage[c].stat_num) >= StatMessage[c].value)
+            {
+                StatMessage[c].processed = true;
+                CHud::SetHelpMessage(TheText.Get(StatMessage[c].TextLabel), false, false, false);
+                m_byteB794D4 = true;
+            }
+        }
+        else
+        {
+            if (GetStatValue(StatMessage[c].stat_num) <= StatMessage[c].value)
+            {
+                StatMessage[c].processed = true;
+                CHud::SetHelpMessage(TheText.Get(StatMessage[c].TextLabel), false, false, false);
+                m_byteB794D4 = true;
+            }
+        }
+    }
 }
 
 void CStats::LoadActionReactionStats()

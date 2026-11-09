@@ -30,11 +30,15 @@ name,label
 ?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?StatMessage@CStats@@2PAUsStatMessageStruct@@A,_ZN6CStats11StatMessageE
 ?StatReactionValue@CStats@@2PAMA,_ZN6CStats17StatReactionValueE
 ?StatTypesFloat@CStats@@2PAMA,_ZN6CStats14StatTypesFloatE
 ?StatTypesInt@CStats@@2PAHA,_ZN6CStats12StatTypesIntE
+?TheText@@3VCText@@A,TheText
 ?TimesMissionAttempted@CStats@@2PAHA,_ZN6CStats21TimesMissionAttemptedE
+?TotalNumStatMessages@CStats@@2IA,_ZN6CStats20TotalNumStatMessagesE
 ?UpdateFatAndMuscleStats@CStats@@SAXI@Z,_ZN6CStats23UpdateFatAndMuscleStatsEj
+?bShowUpdateStats@CStats@@2EA,_ZN6CStats16bShowUpdateStatsE
 ?fDrivingRateFast@@3MB,unk_863e74
 ?fDrivingRateSlow@@3MB,unk_863e6c
 ?fDrivingSpeedFast@@3MB,unk_863e70
@@ -58,7 +62,9 @@ name,label
 ?m_bHasPlayerCheated@CCheat@@2EA,_ZN6CCheat19m_bHasPlayerCheatedE
 ?m_byteB794D4@CStats@@2EA,unk_b794d4
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?num_menus_in_use@CMenuSystem@@0EA,_ZN11CMenuSystem16num_menus_in_useE
 _AudioEngine,AudioEngine
 __local_src_Game_Core_Stats_?dispMessage@?1??UpdateFatAndMuscleStats@CStats@@SAXI@Z@4EA,unk_b79534
 __local_src_Game_Core_Stats__GAME_ACCELERATION_CONST,unk_b79524
@@ -96,3 +102,4 @@ __real@44480000,fAircraftMaxHeight
 __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 _sscanf,sscanf
+_unk_b6f065,unk_b6f065

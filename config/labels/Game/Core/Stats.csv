@@ -10,6 +10,7 @@ _ZN6CStats16SetNewRecordStatEtf,__placed_f55c410,0
 _ZN6CStats17CheckForThresholdEPff,__placed_f5595f0,0
 _ZN6CStats18SafeToShowThisStatEh,__placed_f559590,0
 _ZN6CStats19RegisterFastestTimeEii,__placed_f55a0b0,0
+_ZN6CStats20CheckForStatsMessageEb,__placed_f559760,0
 _ZN6CStats20RegisterBestPositionEii,__placed_f55a160,0
 _ZN6CStats20UpdateStatsOnRespawnEv,__placed_f55cfc0,0
 _ZN6CStats21GetPercentageProgressEv,__placed_f5591e0,0
@@ -80,6 +81,12 @@ loc_55961c,__placed_f5595f0,44
 loc_559625,__placed_f5595f0,53
 loc_559724,__placed_f559630,244
 loc_559759,__placed_f559730,41
+loc_5597d0,__placed_f559760,112
+loc_55980e,__placed_f559760,174
+loc_559830,__placed_f559760,208
+loc_55984c,__placed_f559760,236
+loc_55985c,__placed_f559760,252
+loc_55985f,__placed_f559760,255
 loc_5599f0,__placed_f5599b0,64
 loc_559a27,__placed_f5599b0,119
 loc_559a34,__placed_f5599b0,132
