@@ -347,11 +347,14 @@ float CStats::GetPercentageProgress()
     return Percentage;
 }
 
+// sub_559540 and sub_559560 in the asm: ConvertToMins and ConvertToSecs, between BuildStatLine and SafeToShowThisStat as in
+// Android's file, and ConstructStatLine calls them one after the other as Android's does. PC tests > 59 where Android has
+// >= 60: cl works the loop out as (TimeInSecs - 60) / 60 + 1 only from that form
 Int32 CStats::ConvertToMins(Int32 TimeInSecs)
 {
     Int32 theCurrentTime = 0;
 
-    while (TimeInSecs >= 60)
+    while (TimeInSecs > 59)
     {
         TimeInSecs -= 60;
         theCurrentTime++;
@@ -362,7 +365,7 @@ Int32 CStats::ConvertToMins(Int32 TimeInSecs)
 
 Int32 CStats::ConvertToSecs(Int32 TimeInSecs)
 {
-    while (TimeInSecs >= 60)
+    while (TimeInSecs > 59)
         TimeInSecs -= 60;
 
     return ABS(TimeInSecs);
