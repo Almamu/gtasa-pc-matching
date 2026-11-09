@@ -684,6 +684,83 @@ void CStats::LoadActionReactionStats()
     CFileMgr::CloseFile(fid);
 }
 
+// PC has no loading screen test and no usingRespectCheat
+void CStats::UpdateRespectStat(bool8 reset)
+{
+    static float old_diff_value = -99.0f;
+    static float oldRespect_Total = -99.0f;
+    float Respect_Total = 0.0f;
+
+    if (reset)
+    {
+        oldRespect_Total = -99.0f;
+        old_diff_value = -99.0f;
+        return;
+    }
+
+    float Added_Running_Respect = GetStatValue(RESPECT);
+    Respect_Total += Added_Running_Respect * 0.4f;
+
+    // in two statements: as one expression, cl multiplies by 1000 after the division's Max
+    float Added_Mission_Respect = GetStatValue(RESPECT_MISSION) * 1000.0f;
+    Added_Mission_Respect /= CMaths::Max(1.0f, GetStatValue(RESPECT_MISSION_TOTAL));
+    Respect_Total += Added_Mission_Respect * 0.36f;
+
+    float Added_Girlfriend = GetStatValue(RESPECT_GIRLFRIEND);
+    Respect_Total += Added_Girlfriend * 0.03f;
+
+    float Added_Territory = CMaths::Max(0.0f, CGangWars::GetTerritoryUnderControlPercentage() - 0.2f) * 1000.0f / 0.8f;
+    Respect_Total += Added_Territory * 0.05f;
+
+    float Added_Money = CMaths::Min(1.0f, CWorld::Players[CWorld::PlayerInFocus].Score / 10000000.0f) * 1000.0f;
+    Respect_Total += Added_Money * 0.05f;
+
+    float Added_Muscle = GetStatValue(BODY_MUSCLE);
+    Respect_Total += Added_Muscle * 0.03f;
+
+    float Added_Clothes = GetStatValue(RESPECT_CLOTHES);
+    Respect_Total += Added_Clothes * 0.03f;
+
+    float Added_Tags = CTagManager::GetPercentageTagged() * 10;
+    Respect_Total += Added_Tags * 0.05f;
+
+    if (Respect_Total < 0.0f)
+        Respect_Total = 0.0f;
+
+    if (CCheat::IsCheatActive(CCheat::RESPECT_CHEAT))
+        Respect_Total = 1000.0f;
+
+    if ((Int32)oldRespect_Total != (Int32)Respect_Total)
+    {
+        SetStatValue(RESPECT_TOTAL, Respect_Total);
+
+        if (Respect_Total > old_diff_value || oldRespect_Total < 2.0f)
+        {
+            if (oldRespect_Total != -99.0f && old_diff_value != -99.0f)
+            {
+                if (CheckForThreshold(&old_diff_value, Respect_Total) || oldRespect_Total < 2.0f)
+                    DisplayScriptStatUpdateMessage(1, RESPECT_TOTAL, Respect_Total);
+            }
+
+            if (Respect_Total < oldRespect_Total)
+                old_diff_value = Respect_Total;
+        }
+        else
+        {
+            if (oldRespect_Total != -99.0f && old_diff_value != -99.0f)
+            {
+                if (CheckForThreshold(&old_diff_value, Respect_Total) || Respect_Total < 2.0f)
+                    DisplayScriptStatUpdateMessage(0, RESPECT_TOTAL, Respect_Total);
+            }
+
+            if (Respect_Total > oldRespect_Total)
+                old_diff_value = Respect_Total;
+        }
+
+        oldRespect_Total = Respect_Total;
+    }
+}
+
 // PC has no loading screen test and no usingSexCheat, and sets the stat's value directly
 void CStats::UpdateSexAppealStat()
 {
