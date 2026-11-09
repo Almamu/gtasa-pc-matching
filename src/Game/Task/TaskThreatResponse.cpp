@@ -12,6 +12,8 @@
 #include "TaskFlee.h"
 #include "TaskGangs.h"
 #include "TaskGoTo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (852f30-852fd0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // FTASK_* values of CTaskSimpleGunControl
 enum
