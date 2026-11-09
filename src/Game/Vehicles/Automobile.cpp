@@ -4812,19 +4812,18 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
     }
 }
 
+// the steering's square, kept with its sign: only ProcessControlInputs uses it (unk_c1c218, in this file's .bss
+// after unk_c1c214), and nothing says what it was called, as Bike.cpp's unk_c1c804
+static float unk_c1c218;
+
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering (names ours: Android has none of it)
 static const float fConst_87105c = -0.0035f;
 static const float fConst_871060 = 0.7f;
 static const float fConst_871064 = 0.975f;
-// which steered last: 2 the mouse, 0 the pad (name ours)
-static int32 nLastSteeringInput_c1cc04;
 
-#ifdef NONMATCHING
-/* 0x7fe bytes against the original's 0x860. PC steers with the mouse where Android has GetNewSteeringAmt (written from
-   the asm, below) and compares the pedals against 150.0f. Still different: the original keeps the time step on the
-   stack for the pad's steering and multiplies by it before CAR_STEER_SMOOTH_RATE; its clamp copies fSteer to the stack
-   and tests 1.0f first; the comedy controls' switch and the gas and brake stores are laid out in another order */
+// PC steers with the mouse where Android has GetNewSteeringAmt (written from the asm, below), compares the pedals against
+// 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 {
     float Forwardness;
@@ -4849,34 +4848,34 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     // PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, when it's on for cars
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
     {
-        if (CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x != 0.0f ||
-            (CMaths::Abs(fSteer) > 0.0f && nLastSteeringInput_c1cc04 == 2 &&
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
+            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
              CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
         {
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer += CPad::GetPad(CtrlNum)->NewMouseControllerState.m_AmountMoved.x * fConst_87105c;
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_87105c;
 
-            nLastSteeringInput_c1cc04 = 2;
+            CVehicle::m_nLastControlInput = 2;
 
             // the steering comes back to the middle when the mouse is still, or looks around
             if (CMaths::Abs(fSteer) < fConst_871060 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
                 fSteer *= CMaths::Pow(fConst_871064, CTimer::GetTimeStep());
         }
-        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || nLastSteeringInput_c1cc04 != 2)
+        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
-            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * CTimer::GetTimeStep() *
+            fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer)) *
                       CAR_STEER_SMOOTH_RATE;
-            nLastSteeringInput_c1cc04 = 0;
+            CVehicle::m_nLastControlInput = 0;
         }
     }
     else
     {
         fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * CAR_STEER_SMOOTH_RATE *
                   CTimer::GetTimeStep();
-        nLastSteeringInput_c1cc04 = 0;
+        CVehicle::m_nLastControlInput = 0;
     }
 
-    fSteer = CMaths::Clamp(fSteer, -1.0f, 1.0f);
+    fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
 
     Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
 
@@ -4885,7 +4884,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
     {
         Forwardness =
-            (CPad::GetPad(CtrlNum)->NewState.RightShoulder2 - CPad::GetPad(CtrlNum)->NewState.LeftShoulder2) / 255.0f;
+            (CPad::GetPad(CtrlNum)->GetRightShoulder2() - CPad::GetPad(CtrlNum)->GetLeftShoulder2()) / 255.0f;
     }
 
     if (m_nModelIndex == -2 && Forwardness < 0.0f)
@@ -4968,7 +4967,9 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         SetGasPedal(0.0f);
     }
 
-    SetSteerAngle(fSteer * (pHandling->fSteeringLock * PI / 180.0f));
+    unk_c1c218 = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
+
+    SetSteerAngle(unk_c1c218 * (pHandling->fSteeringLock * PI / 180.0f));
 
     if (pHandling->hFlags & HF_HANDBRAKE_REARWHEELSTEER)
     {
@@ -5058,7 +5059,6 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     // Declared here in the original (line 8638, no location); nothing shows what it was set to, if anything
     float fSteerAngle;
 }
-#endif
 
 static const CVector vecTURRET_CENTRE(0.0f, -1.394f, 2.296f);
 static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
