@@ -200,8 +200,8 @@ void CGameLogic::ClearSkip(bool bLeaveAfterMission)
     CPad::GetPad(0)->EnableControlsShortCut();
 }
 
-#ifdef NONMATCHING
-// the code is right, but the original has a near je after cmp ecx, 9 at +56, where a short one reaches
+// Equivalent: the crack moved this function and reassembled it with a near je after cmp ecx, 9 at +56, where cl's is
+// short
 bool CGameLogic::SkipCanBeActivated()
 {
     if (CGame::currArea != 0)
@@ -230,7 +230,6 @@ bool CGameLogic::SkipCanBeActivated()
 
     return false;
 }
-#endif
 
 bool CGameLogic::IsSkipWaitingForScriptToFadeIn()
 {
@@ -397,9 +396,8 @@ void CGameLogic::StorePedsWeapons(CPed *pPed)
         SavedWeaponSlots[Slot] = pPed->m_WeaponSlots[Slot];
 }
 
-#ifdef NONMATCHING
-// the bytes are right but for the padding before the loop, 3 bytes in the original and 7 here. The function has junk
-// after its ret, or eax, 9000fffch, so it looks rewritten after compiling
+// Equivalent: the crack moved this function and reassembled it, with 3 bytes of padding before the loop where cl has 7
+// and junk after the ret
 void CGameLogic::RestorePedsWeapons(CPed *pPed)
 {
     pPed->ClearWeapons();
@@ -415,7 +413,6 @@ void CGameLogic::RestorePedsWeapons(CPed *pPed)
         }
     }
 }
-#endif
 
 bool CGameLogic::IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist)
 {
@@ -482,9 +479,8 @@ void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfter
     SkipToBeFinishedByScript = bScriptToFinish;
 }
 
-#ifdef NONMATCHING
-// the bytes are right but for the padding before the loop, 2 bytes against 3, and [esi + eax + 5a0h] for [eax + esi + 5a0h].
-// The function has junk after its ret, sub al, 90h, so it looks rewritten after compiling
+// Equivalent: the crack moved this function and reassembled it, with 2 bytes of padding before the loop against cl's 3,
+// [esi + eax + 5a0h] for [eax + esi + 5a0h] and junk after the ret
 void CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons)
 {
     StorePedsWeapons(FindPlayerPed(0));
@@ -504,7 +500,6 @@ void CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons)
         FindPlayerPed(1)->GetPlayerData()->m_nChosenWeapon = FindPlayerPed(0)->GetPlayerData()->m_nChosenWeapon;
     }
 }
-#endif
 
 void CGameLogic::ResetStuffUponResurrection()
 {

@@ -410,10 +410,8 @@ void CGangWars::StartDefensiveGangWar()
     }
 }
 
-#ifdef NONMATCHING
-// Right but for bytes rewritten in the shipped exe after compiling (decompiling.md, "some of the original isn't what cl
-// emits"): a 3-byte lea esp, [esp] before the loop where cl pads with 7, a swapped SIB byte in the in-use flag read
-// ([eax + edi - 1]) and four bytes of junk after the ret
+// Equivalent: the crack moved this function and reassembled it, with a 3-byte lea esp, [esp] before the loop where cl
+// pads with 7, a swapped SIB byte in the in-use flag read ([eax + edi - 1]) and four bytes of junk after the ret
 void CGangWars::ClearTheStreets()
 {
     CPedPool &pool = CPools::GetPedPool();
@@ -434,7 +432,6 @@ void CGangWars::ClearTheStreets()
         }
     }
 }
-#endif
 
 bool CGangWars::AttackWaveOvercome()
 {
