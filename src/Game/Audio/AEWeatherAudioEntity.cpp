@@ -7,11 +7,16 @@
 #include "../Maths/Maths.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+// for MIN_HORIZONTAL_ACCEL and handling.cfg's units: the original's file works them out at startup (84d410)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
 float CAEWeatherAudioEntity::m_sfRainVolume = -100.0f;
 Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = 2;
+CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
+CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundR;
 
 void CAEWeatherAudioEntity::StaticReset()
 {

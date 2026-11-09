@@ -12,12 +12,14 @@ name,label
 ?fBoatVolumeDistributionSail@@3PAY02MA,unk_8d3314
 ?fBoatVolumeDistributionSpeed@@3PAY02MA,unk_8d335c
 ?fVolMultiplier@@3MA,unk_8d32c8
+?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 __local_src_Game_Vehicles_Floater_?$S11@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4IA,unk_c1c870
 __local_src_Game_Vehicles_Floater_?AverageOfWaterLevel@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4V3@A,unk_c1c860
 __local_src_Game_Vehicles_Floater_?fFraction@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,unk_c1c85c
 __local_src_Game_Vehicles_Floater_?fRemainingSlice@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,unk_c1c858
 __local_src_Game_Vehicles_Floater_?fThisVolume@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,unk_c1c86c
+__local_src_Game_Vehicles_Floater__$Ed[?mod_Buoyancy@@3VcBuoyancy@@A],unknown_libname_205
 __local_src_Game_Vehicles_Floater__MellowNormal,unk_8d3384
 __real@00000000,fZero
 __real@3dcccccd,unk_858b1c

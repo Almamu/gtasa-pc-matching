@@ -465,3 +465,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 639e40,src/Game/Task/TaskBasic.cpp,?CreateNextSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,304,90,,,,
 639f70,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUsePairedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,matching,32,90,,,,
 639f90,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexUseSequence@@UAEPAXI@Z,matching,32,90,,,,
+8520e0,src/Game/Task/TaskBasic.cpp,_$E[?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A],matching,48,90,,,,
+852110,src/Game/Task/TaskBasic.cpp,_$E[?ms_entries@CScriptedBrainTaskStore@@0PAVCScriptedBrainTaskStoreEntry@@A],matching,48,90,,,,
+856900,src/Game/Task/TaskBasic.cpp,_$Ed[?ms_entries@CScriptedBrainTaskStore@@0PAVCScriptedBrainTaskStoreEntry@@A],matching,32,90,,,,
+856920,src/Game/Task/TaskBasic.cpp,_$Ed[?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A],matching,32,90,,,,

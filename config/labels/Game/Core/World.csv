@@ -1,6 +1,9 @@
 label,base,offset
 CWorld__clearPedsFromArea,__placed_f5667f0,0
 CWorld__findObjectsIntersectingAngledCollisionBox,__placed_f568ff0,0
+LodPtrLists_init,__placed_f84ea10,0
+WorldRepeatSectors_init,__placed_f84e9e0,0
+WorldSectors_init,__placed_f84e9b0,0
 _ZN6CWorld10InitialiseEv,__placed_f5631e0,0
 _ZN6CWorld12UseDetonatorEP7CEntity,__placed_f5660b0,0
 _ZN6CWorld14ClearScanCodesEv,__placed_f563470,0
@@ -70,6 +73,7 @@ _sub_564600,__placed_f564600,0
 _sub_5664A0,__placed_f5664a0,0
 _sub_566510,__placed_f566510,0
 _sub_567620,__placed_f567620,0
+createCWorld_Players,__placed_f84e980,0
 dummy_564040,__placed_f564040,0
 loc_563241,__placed_f563220,33
 loc_563249,__placed_f563220,41
@@ -1076,3 +1080,11 @@ sub_84e900,__placed_f84e900,0
 sub_84e920,__placed_f84e920,0
 sub_84e940,__placed_f84e940,0
 sub_84e960,__placed_f84e960,0
+sub_84ea40,__placed_f84ea40,0
+sub_84ea50,__placed_f84ea50,0
+sub_8564c0,__placed_f8564c0,0
+sub_856500,__placed_f856500,0
+sub_856520,__placed_f856520,0
+sub_856540,__placed_f856540,0
+unknown_libname_176,__placed_f8564e0,0
+unknown_libname_177,__placed_f8564f0,0

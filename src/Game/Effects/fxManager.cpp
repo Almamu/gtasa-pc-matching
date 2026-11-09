@@ -4,6 +4,8 @@
 #include "fxManager.h"
 #include "fx.h"
 #include "fxEmitter.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84b630)
+#include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../Maths/Maths.h"
 #include "../Pipes/CustomBuildingRenderer.h"

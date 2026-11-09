@@ -1,4 +1,6 @@
 name,label
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CurrentWorldZone@CPopulation@@2HA,CPopulation__CurrentWorldZone
 ?FindSequenceElement@CCarCtrl@@SAHH@Z,_ZN8CCarCtrl19FindSequenceElementEi
 ?Gang@CGangs@@2PAVCGangInfo@@A,_ZN6CGangs4GangE
@@ -8,3 +10,4 @@ name,label
 ?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+__local_src_Game_Peds_Gangs__$Ed[?Gang@CGangs@@2PAVCGangInfo@@A],sub_856760

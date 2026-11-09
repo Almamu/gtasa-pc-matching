@@ -13,6 +13,8 @@ CPedScriptedTaskRecordData::CPedScriptedTaskRecordData()
     m_iStage = 3;
 }
 
+CPedScriptedTaskRecordData CPedScriptedTaskRecord::ms_scriptedTasks[128];
+
 void CPedScriptedTaskRecordData::Flush()
 {
     if (m_pPed)

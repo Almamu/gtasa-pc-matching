@@ -7,6 +7,8 @@
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fd00-84fda0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // Partial: only what's read here
 class CPlantLocTri
@@ -15,6 +17,8 @@ public:
     uint8 _pad0[0x46];
     uint8 m_nSurfaceType;
 };
+
+ProcObjectMan_c g_procObjMan;
 
 ProcSurfaceInfo_c::ProcSurfaceInfo_c()
 {

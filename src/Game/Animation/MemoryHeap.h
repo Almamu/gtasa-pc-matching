@@ -53,7 +53,8 @@ class CMemoryHeap
     int32 m_id;  // 0x44
 
 public:
-    // the constructor stays out while a global's dynamic initialiser would have nowhere to go: the original's is in asm
+    // m_pHeap(NULL): still in asm (72e860)
+    CMemoryHeap();
     void Init(void *pBuffer, size_t size, bool bIncludeCommonSizes);
     void Shutdown();
     void PrintMemoryLeaks();

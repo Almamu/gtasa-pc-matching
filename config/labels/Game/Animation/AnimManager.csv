@@ -1,4 +1,5 @@
 label,base,offset
+AnimBlendHierarchy_init,__placed_f84bfd0,0
 CAnimManager__AddAnimation,__placed_f4d3aa0,0
 _ZN12CAnimManager12GetAnimationEjPK10CAnimBlock,__placed_f4d39f0,0
 _ZN12CAnimManager12LoadAnimFileEP8RwStreambPA32_Kc,__placed_f4d47f0,0
@@ -272,6 +273,7 @@ loc_4d5914,__placed_f4d58a0,116
 loc_4d591a,__placed_f4d58a0,122
 loc_4d591f,__placed_f4d58a0,127
 loc_4d5920,__placed_f4d58a0,128
+loc_84c010,__placed_f84c000,16
 sub_4d3a60,__placed_f4d3a60,0
 sub_4d3b30,__placed_f4d3b30,0
 sub_4d3ba0,__placed_f4d3ba0,0
@@ -285,3 +287,5 @@ sub_4d4330,__placed_f4d4330,0
 sub_4d56f0,__placed_f4d56f0,0
 sub_4d58a0,__placed_f4d58a0,0
 sub_84bfb0,__placed_f84bfb0,0
+sub_84c000,__placed_f84c000,0
+sub_8562c0,__placed_f8562c0,0

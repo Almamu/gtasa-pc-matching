@@ -21,10 +21,21 @@
 #include <math.h>
 #include <stdio.h>
 #include "../Core/General.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 // PC's scaling: Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
+
+// the globals set at startup (their static initialisers); the others are still only declared
+float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
+Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);
+Int32 CPostEffects::m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
+Int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(24.0f);
+Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
+Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
 void CPostEffects::ImmediateModeRenderStatesStore()
 {

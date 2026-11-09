@@ -1,5 +1,7 @@
 label,base,offset
 CWeaponInfo_ctor,__placed_f743c30,0
+CWeaponInfo_dtor,__placed_f743c40,0
+WeaponInfo_Init,__placed_f855e10,0
 _ZN11CWeaponInfo13GetWeaponInfoE11eWeaponTypea,__placed_f743c60,0
 _ZN11CWeaponInfo14FindWeaponTypeEPKc,__placed_f743d10,0
 _ZN11CWeaponInfo17GetSkillStatIndexE11eWeaponType,__placed_f743cd0,0
@@ -19,5 +21,12 @@ loc_743d9e,__placed_f743d70,46
 loc_743dd7,__placed_f743d70,103
 loc_743dda,__placed_f743d70,106
 loc_743dee,__placed_f743d70,126
+shitWeapon,__placed_f855d70,0
 sub_743d50,__placed_f743d50,0
 sub_743d70,__placed_f743d70,0
+sub_855d50,__placed_f855d50,0
+sub_855d90,__placed_f855d90,0
+sub_855db0,__placed_f855db0,0
+sub_855dd0,__placed_f855dd0,0
+sub_855df0,__placed_f855df0,0
+sub_856c60,__placed_f856c60,0

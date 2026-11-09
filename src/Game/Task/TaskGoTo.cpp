@@ -804,6 +804,7 @@ CTask *CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed 
 
 const float CTaskComplexFollowPointRoute::ms_fTargetRadius = 0.5f;
 const float CTaskComplexFollowPointRoute::ms_fSlowDownDistance = 5.0f;
+CPointRoute CTaskComplexFollowPointRoute::ms_pointRoute;
 
 CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(const int iMoveState, const CPointRoute &route,
                                                            const int iMode, const float fTargetRadius,
@@ -3533,6 +3534,10 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed *pPed) cons
 
 const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
 const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
+// A copy of CTaskSimpleGoTo::ms_fTargetRadius, set by its own dynamic initialiser (852860), that nothing else reads: its name
+// is unknown
+float unk_c18db4 = CTaskSimpleGoTo::ms_fTargetRadius;
+CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
                                                              const int iMode, const float fTargetRadius,

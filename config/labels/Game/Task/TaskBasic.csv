@@ -12,7 +12,6 @@ label,base,offset
 ?makeAbortable@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@IPAVCEvent@@@Z,__placed_f6356a0,0
 ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z,__placed_f62f520,0
 ?processPed@CTaskSimpleSetCharDecisionMaker@@UAE_NPAVCPed@@@Z,__placed_f635430,0
-_ZN33CTaskSimpleTogglePedThreatScanner10ProcessPedEP4CPed,__placed_f6337a0,0
 ?processPed@CTaskSimpleWaitForMatchingLeaderAreaCodes@@QAE_NPAVCPed@@@Z,__placed_f6356c0,0
 CTaskComplexDie__ctor,__placed_f630040,0
 CTaskComplexDie__dtor,__placed_f6300c0,0
@@ -356,6 +355,7 @@ _ZN24CTaskComplexUseAttractorD2Ev,__placed_f632720,0
 _ZN26CTaskComplexUseMobilePhone16RemovePhoneModelEP4CPed,__placed_f6348f0,0
 _ZN26CTaskComplexUseMobilePhone4StopEP4CPed,__placed_f634a40,0
 _ZN28CTaskComplexUseScriptedBrainC2EPKc,__placed_f6358b0,0
+_ZN33CTaskSimpleTogglePedThreatScanner10ProcessPedEP4CPed,__placed_f6337a0,0
 _ZN34CTaskSimpleWaitUntilAreaCodesMatch10ProcessPedEP4CPed,__placed_f635640,0
 _ZN34CTaskSimpleWaitUntilAreaCodesMatch13MakeAbortableEP4CPediPK6CEvent,__placed_f6355d0,0
 _ZN42CTaskComplexCrossRoadLookAndAchieveHeadingC2Eif,__placed_f631ae0,0
@@ -1515,3 +1515,7 @@ sub_638290,__placed_f638290,0
 sub_638ae0,__placed_f638ae0,0
 sub_638d30,__placed_f638d30,0
 sub_639410,__placed_f639410,0
+sub_8520e0,__placed_f8520e0,0
+sub_852110,__placed_f852110,0
+sub_856900,__placed_f856900,0
+sub_856920,__placed_f856920,0

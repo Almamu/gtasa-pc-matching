@@ -550,8 +550,7 @@ Int8 ConnectsToGiven[MAX_NUM_INTERIOR_NODES][MAX_NUM_INTERIOR_NODE_LINKS];  // -
 
 Int32 NumLinksToExteriorNodes;
 Int32 aInteriorNodeLinkedToExterior[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
-// CNodeAddress has a constructor, so defining it would bring in a static initialiser the build can't place yet
-extern CNodeAddress aExteriorNodeLinkedTo[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
+CNodeAddress aExteriorNodeLinkedTo[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
 
 void CPathFind::StartNewInterior(UInt32 ID)
 {
@@ -2181,10 +2180,10 @@ CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, flo
 }
 
 Int16 DummyResult2;
+CNodeAddress NodeList[32];
 
-// static in Android, with CNodeAddress's constructor run over it (84a040): declared only, as a static array written at
-// several offsets fails the data check, so the asm's copy at 972cd0 is the one linked
-extern CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
+// static in Android, but a static array written at several offsets fails the data check
+CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
 
 // Android's, but for the hash table's clearing loop, the neighbour's address, link and distance read straight from the
 // arrays each time (Android's iRegionIndex, pNodeAddress and iNeighbourIndex locals swap ebp and edi), the link through

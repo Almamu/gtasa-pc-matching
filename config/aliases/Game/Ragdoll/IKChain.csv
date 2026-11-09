@@ -23,10 +23,12 @@ name,label
 ?UpdatePointArmInfo@CTaskSimpleIKPointArm@@QAEXPADPAVCEntity@@HURwV3d@@MH@Z,sub_634370
 ?UpdateRpHAnim@CEntity@@QAEXXZ,_ZN7CEntity13UpdateRpHAnimEv
 ?g_boneNodeMan@@3VBoneNodeManager_c@@A,g_boneNodeMan
+?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?ms_boneInfos@BoneNodeManager_c@@0PAUBoneInfo_t@@A,unk_8d26d0
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _RpHAnimHierarchyGetMatrixArray,_Z30RpHAnimHierarchyGetMatrixArrayP16RpHAnimHierarchy
 _RpHAnimIDGetIndex,_Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi
+__local_src_Game_Ragdoll_IKChain__$Ed[?g_ikChainMan@@3VIKChainManager_c@@A],unknown_libname_194
 __local_src_Game_Ragdoll_IKChain__bTestReturnFromLookAt,unk_c1542c
 __local_src_Game_Ragdoll_IKChain__testClampStuff,unk_8d2bd2
 __real@00000000,fZero
