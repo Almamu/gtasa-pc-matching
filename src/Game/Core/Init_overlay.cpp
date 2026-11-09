@@ -590,6 +590,10 @@ void cHandlingDataMgr::Initialise()
     m_aResistanceTable[2] = 0.98f;
 }
 
+// PC's tests the first character with an if chain where Android has a switch, and builds the anim group's flags with
+// CMaths::Pow. Which of `this` and the block's handling pointer each block reloads first after its first strtok is a tie
+// that the number of declarations the file sees decides: two more externs in ModelIndices.h flipped both blocks, and
+// Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*)
 void cHandlingDataMgr::LoadHandlingData()
 {
     int32 fid;
@@ -598,7 +602,7 @@ void cHandlingDataMgr::LoadHandlingData()
     fid = CFileMgr::OpenFile("HANDLING.CFG", "rb");
     CFileMgr::SetDir("");
 
-    int veh = 0;
+    int veh;
     char *pLine;
     tHandlingData *pHand = NULL;
     tBikeHandlingData *pBikeHand = NULL;
