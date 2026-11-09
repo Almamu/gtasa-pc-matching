@@ -29,8 +29,10 @@ _ZN17CEntryExitManager8ShutdownEv,__placed_f440b90,0
 _ZN17CEntryExitManager9DeleteOneEi,__placed_f43fd50,0
 _ZN26CTaskSimpleUninterruptable10ProcessPedEP4CPed,__placed_f43e3a0,0
 _ZN26CTaskSimpleUninterruptable13MakeAbortableEP4CPediPK6CEvent,__placed_f43e390,0
+_ZN5CPoolI10CEntryExitS0_E3NewEv,__placed_f43f7d0,0
 _ZN5CPoolI10CEntryExitS0_E5FlushEv,__placed_f43f780,0
 _ZN5CPoolI10CEntryExitS0_E6DeleteEv,__placed_f43f840,0
+_ZN5CPoolI10CEntryExitS0_EC2EiPKc,__placed_f43f720,0
 _ZN5CPoolI10CEntryExitS0_ED2Ev,__placed_f43f950,0
 _ZN5CTask9StopTimerEPK6CEvent,__placed_f421180,0
 _ZNK11CTaskSimple10GetSubTaskEv,__placed_f43e300,0
@@ -184,8 +186,13 @@ loc_43f6c4,__placed_f43f630,148
 loc_43f703,__placed_f43f630,211
 loc_43f705,__placed_f43f630,213
 loc_43f70a,__placed_f43f630,218
+loc_43f755,__placed_f43f720,53
+loc_43f774,__placed_f43f720,84
 loc_43f7a5,__placed_f43f780,37
 loc_43f7c0,__placed_f43f780,64
+loc_43f7d7,__placed_f43f7d0,7
+loc_43f7f1,__placed_f43f7d0,33
+loc_43f832,__placed_f43f7d0,98
 loc_43f874,__placed_f43f840,52
 loc_43f8e1,__placed_f43f880,97
 loc_43f8e3,__placed_f43f880,99

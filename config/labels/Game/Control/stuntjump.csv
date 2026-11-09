@@ -9,6 +9,7 @@ _ZN17CStuntJumpManager6RenderEv,__placed_f49c360,0
 _ZN17CStuntJumpManager6UpdateEv,__placed_f49c490,0
 _ZN17CStuntJumpManager8ShutdownEv,__placed_f49cbc0,0
 _ZN17CStuntJumpManager9SetActiveEb,__placed_f49c370,0
+_ZN5CPoolI10CStuntJumpS0_E3NewEv,__placed_f49c9e0,0
 _ZN9CBoundBox13IsPointWithinERK7CVector,__placed_f49c300,0
 _eh_handler_49ca50,__placed_x49ca50,11
 _eh_unwind_49ca50_0,__placed_x49ca50,0
@@ -56,6 +57,9 @@ loc_49c975,__placed_f49c950,37
 loc_49c990,__placed_f49c950,64
 loc_49c9ac,__placed_f49c9a0,12
 loc_49c9cf,__placed_f49c9a0,47
+loc_49c9e7,__placed_f49c9e0,7
+loc_49ca01,__placed_f49c9e0,33
+loc_49ca42,__placed_f49c9e0,98
 loc_49ca92,__placed_f49ca50,66
 loc_49ca94,__placed_f49ca50,68
 loc_49cb53,__placed_f49cb40,19

@@ -20,6 +20,7 @@ name,label
 ??_C@_07GJGMJJKF@POLICE1?$AA@,aPolice1
 ??_C@_0M@PEOOFLDJ@Entry?5Exits?$AA@,aEntryExits
 ??_ECTaskSimpleUninterruptable@@UAEPAXI@Z,??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
+??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
 ?CanPlayerStartMission@CPlayerPed@@QAE_NXZ,_ZN10CPlayerPed21CanPlayerStartMissionEv
 ?Clone@CTaskSimpleUninterruptable@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleUninterruptable5CloneEv
