@@ -72,3 +72,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 726d40,src/Game/Renderer/specialfx.cpp,?PlaceMarkerCone@C3dMarkers@@SAXIAAVCVector@@MEEEEGMFE@Z,matching,176,90,,,,
 726df0,src/Game/Renderer/specialfx.cpp,?BeforeConstructRenderList@CMirrors@@SAXXZ,matching,848,90,848d10,32,cc,848d10
 727140,src/Game/Renderer/specialfx.cpp,?BeforeMainRender@CMirrors@@SAXXZ,matching,240,90,,,,
+855250,src/Game/Renderer/specialfx.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+855270,src/Game/Renderer/specialfx.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+855290,src/Game/Renderer/specialfx.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+8552b0,src/Game/Renderer/specialfx.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+8552d0,src/Game/Renderer/specialfx.cpp,_$E[_G_fGravity],matching,32,90,,,,
+8552f0,src/Game/Renderer/specialfx.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

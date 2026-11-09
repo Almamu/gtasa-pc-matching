@@ -681,12 +681,6 @@ void CBike::ProcessBuoyancy()
 }
 
 #ifdef NONMATCHING
-// handlingMgr.h's constants, which Android has as literals: here the file's own copies, worked out at startup by its
-// static initializers (in Game/Static initializers): G_fGravity (unk_c1c818, sub_853600) as GAME_ACCELERATION_CONST
-// (unk_c1c814) * 10.0f
-// FAKEMATCH (#608): defined with no initializer and not const, as handlingMgr.cpp's are
-static float G_fGravity;
-
 CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 
 // ProcessControl's tweak constants, in .rdata in Android's order (from 8712d8), with this binary's values
@@ -1995,12 +1989,6 @@ void CBike::ResetSuspension()
         m_aWheelCounts[i] = 0.0f;
     }
 }
-
-// handlingMgr.h's velocity constant, which Android has as a literal: here the file's own copy (unk_c1c81c), worked out
-// at startup by its static initializer (sub_853620, in Game/Static initializers) as 0.277778f / 50.0f, from a read-only
-// 50.0f of the file's own (unk_87127c)
-// FAKEMATCH (#608): defined with no initializer and not const, as handlingMgr.cpp's are
-static float GAME_VELOCITY_CONST;
 
 // Android's, with CBmx::PreRender's forms, but for the siren's tests in another order, the exhaust test's dot product
 // and the status test written out as CBmx's is

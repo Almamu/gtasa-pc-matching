@@ -10,7 +10,7 @@ name,label
 ?IsRestartingAfterDeath@CPlayerInfo@@QAEEXZ,_ZN11CPlayerInfo22IsRestartingAfterDeathEv
 ?LargestMissionScriptSize@CTheScripts@@2IA,_ZN11CTheScripts24LargestMissionScriptSizeE
 ?LargestNumberOfMissionScriptLocalVariables@CTheScripts@@2IA,_ZN11CTheScripts42LargestNumberOfMissionScriptLocalVariablesE
-__local_src_Game_Control_script5_?$S1@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4IA,unk_a95778
+__local_src_Game_Control_script5_?$S13@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4IA,unk_a95778
 __local_src_Game_Control_script5_?aTempColPoints@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4PAVCColPoint@@A,unk_a951f8
 ?MainScriptSize@CTheScripts@@2IA,_ZN11CTheScripts14MainScriptSizeE
 ?ms_fOldTimeStep@CTimer@@2MA,_ZN6CTimer15ms_fOldTimeStepE
