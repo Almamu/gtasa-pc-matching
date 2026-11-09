@@ -16,10 +16,13 @@ name,label
 ??1CTaskSimpleLookAbout@@UAE@XZ,_CTask_85A164__destructor
 ??2CPed@@SAPAXI@Z,_ZN4CPednwEj
 ??3CPed@@SAXPAX@Z,_ZN4CPeddlEPv
+??_7CTaskSimpleCower@@6B@,__vt__CTaskSimpleCower
+??_C@_05HJGOEMJI@Cower?$AA@,aCower
 ??_C@_06GPBJILPN@UseAtm?$AA@,aUseatm
 ??_C@_07CPOKJLOH@HandsUp?$AA@,aHandsup
 ??_C@_09MGIJJICC@LookAbout?$AA@,aLookabout
 ??_C@_0M@OFEBNODP@ScratchHead?$AA@,aScratchhead
+??_ECTaskSimpleCower@@UAEPAXI@Z,??_GCTaskSimpleCower@@UAEPAXI@Z
 ??_ECTaskSimpleHandsUp@@UAEPAXI@Z,??_GCTaskSimpleHandsUp@@UAEPAXI@Z
 ??_ECTaskSimpleLookAbout@@UAEPAXI@Z,CTaskSimpleLookAbout__scalar_dtor
 ??_ECTaskSimpleScratchHead@@UAEPAXI@Z,??_GCTaskSimpleScratchHead@@UAEPAXI@Z

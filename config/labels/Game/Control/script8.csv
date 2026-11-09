@@ -3,10 +3,12 @@ label,base,offset
 ??0CTaskSimpleScratchHead@@QAE@XZ,__placed_f48df30,0
 ??0CTaskSimpleUseAtm@@QAE@XZ,__placed_f48dfe0,0
 ??1CTaskSimpleHandsUp@@UAE@XZ,__placed_f48ea60,0
+??1CTaskSimpleRunAnim@@UAE@XZ,__placed_f48de60,0
 ??1CTaskSimpleRunTimedAnim@@UAE@XZ,__placed_f48e090,0
 ??_GCTaskSimpleHandsUp@@UAEPAXI@Z,__placed_f48ea40,0
 ?Clone@CTaskSimpleLookAbout@@UBEPAVCTask@@XZ,__placed_f48e0f0,0
 ?IsInterruptable@CTaskSimpleLookAbout@@UBE_NPBVCPed@@@Z,__placed_f48e160,0
+?clone@CTaskSimpleCower@@UAEPAVCTask@@@Z,__placed_f48deb0,0
 ?clone@CTaskSimpleLookAbout@@UAEPAVCTask@@@Z,__placed_f48e0f0,0
 @@opcode_057B,__placed_f48eaa0,8555
 @@opcode_057E,__placed_f48eaa0,62
@@ -149,12 +151,14 @@ _ZNK17CTaskSimpleUseAtm5CloneEv,__placed_f48e010,0
 _ZNK18CTaskSimpleHandsUp5CloneEv,__placed_f48e9c0,0
 _ZNK22CTaskSimpleScratchHead5CloneEv,__placed_f48df60,0
 _ZNK23CTaskSimpleRunTimedAnim11GetTaskTypeEv,__placed_f48e0e0,0
+_eh_handler_48deb0,__placed_x48deb0,11
 _eh_handler_48df60,__placed_x48df60,11
 _eh_handler_48e010,__placed_x48e010,11
 _eh_handler_48e0f0,__placed_x48e0f0,11
 _eh_handler_48e9c0,__placed_x48e9c0,11
 _eh_handler_48eaa0,__placed_x48eaa0,560
 _eh_handler_490db0,__placed_x490db0,452
+_eh_unwind_48deb0_0,__placed_x48deb0,0
 _eh_unwind_48df60_0,__placed_x48df60,0
 _eh_unwind_48e010_0,__placed_x48e010,0
 _eh_unwind_48e0f0_0,__placed_x48e0f0,0
@@ -237,6 +241,7 @@ _sub_48E170,__placed_f48e170,0
 _sub_48E1B0,__placed_f48e1b0,0
 def_491E1F,__placed_f490db0,4384
 jpt_491E1F,__placed_f490db0,7824
+loc_48df06,__placed_f48deb0,86
 loc_48dfb6,__placed_f48df60,86
 loc_48e066,__placed_f48e010,86
 loc_48e14f,__placed_f48e0f0,95
