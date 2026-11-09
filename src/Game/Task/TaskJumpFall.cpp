@@ -144,14 +144,15 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp()
 
 bool CTaskSimpleGetUp::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    switch (iPriority)
+    // PC's: an if-chain, where Android has a switch, and m_pAnim tested before bInvalidDamage
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-    case ABORT_PRIORITY_IMMEDIATE:
         if (m_pAnim)
             m_pAnim->SetBlendDelta(-1000.0f);
         pPed->m_nPedFlags.bStuckUnderCar = false;
         return true;
-    case ABORT_PRIORITY_URGENT:
+    }
+    else if (iPriority == ABORT_PRIORITY_URGENT)
     {
         bool bInvalidDamage = false;
         bool bKillDamage = false;
@@ -166,7 +167,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed *pPed, const int iPriority, const CEve
         else if (pEvent && pEvent->GetEventPriority() < E_PRIORITY_IN_AIR)
             return false;
 
-        if (!bInvalidDamage && m_pAnim)
+        if (m_pAnim && !bInvalidDamage)
         {
             m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             m_pAnim = NULL;
@@ -186,7 +187,6 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed *pPed, const int iPriority, const CEve
             return true;
         }
         return false;
-    }
     }
     return false;
 }
@@ -690,18 +690,18 @@ CTaskComplexFallAndStayDown::~CTaskComplexFallAndStayDown()
 
 bool CTaskComplexFallAndStayDown::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    switch (iPriority)
-    {
-    case ABORT_PRIORITY_IMMEDIATE:
+    // PC's: an if-chain, where Android has a switch
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
         return m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
-    case ABORT_PRIORITY_URGENT:
+    else if (iPriority == ABORT_PRIORITY_URGENT)
     {
         bool bAbort = false;
         if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_FALL)
-            bAbort = m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, pEvent);
+            bAbort = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
         return bAbort;
     }
-    default:
+    else
+    {
         if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_FALL)
             m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
         return false;

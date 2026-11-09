@@ -29,6 +29,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 678a00,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskComplexFallAndStayDown@@UBEHXZ,matching,16,90,,,,
 678a10,src/Game/Task/TaskJumpFall.cpp,??0CTaskComplexFallAndStayDown@@QAE@H@Z,matching,128,90,,,,
 678a90,src/Game/Task/TaskJumpFall.cpp,??1CTaskComplexFallAndStayDown@@UAE@XZ,matching,16,90,,,,
+678aa0,src/Game/Task/TaskJumpFall.cpp,?MakeAbortable@CTaskComplexFallAndStayDown@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,128,90,,,,
 678b20,src/Game/Task/TaskJumpFall.cpp,?CreateFirstSubTask@CTaskComplexFallAndStayDown@@UAEPAVCTask@@PAVCPed@@@Z,matching,160,90,845fa0,32,cc,845fa0
 678bc0,src/Game/Task/TaskJumpFall.cpp,?ControlSubTask@CTaskComplexFallAndStayDown@@UAEPAVCTask@@PAVCPed@@@Z,matching,16,90,,,,
 678bd0,src/Game/Task/TaskJumpFall.cpp,?CreateSubTask@CTaskComplexFallAndStayDown@@AAEPAVCTask@@H@Z,matching,176,90,845fc0,32,cc,845fc0

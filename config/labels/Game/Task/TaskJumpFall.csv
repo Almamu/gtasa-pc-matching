@@ -69,6 +69,7 @@ CTask_870480__constructor,__placed_f6789d0,0
 CTask_870480__constructor2,__placed_f678a10,0
 CTask_870480__destructor,__placed_f678a90,0
 CTask_870480__getId,__placed_f678a00,0
+CTask_870480__m18,__placed_f678aa0,0
 CTask_870480__m20,__placed_f67cbe0,0
 CTask_870480__m24,__placed_f678b20,0
 CTask_870480__m28,__placed_f678bc0,0
@@ -232,6 +233,10 @@ loc_678a56,__placed_f678a10,70
 loc_678a6a,__placed_f678a10,90
 loc_678a71,__placed_f678a10,97
 loc_678a80,__placed_f678a10,112
+loc_678abf,__placed_f678aa0,31
+loc_678ae8,__placed_f678aa0,72
+loc_678af0,__placed_f678aa0,80
+loc_678b0f,__placed_f678aa0,111
 loc_678b9c,__placed_f678b20,124
 loc_678c00,__placed_f678bd0,48
 loc_678c02,__placed_f678bd0,50
