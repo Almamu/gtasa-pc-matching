@@ -6,6 +6,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (853360, #383)
+#include "../Core/Camera.h"
 
 // Android's m_arrControllerActionName, which has the two joystick states before it here
 class CControllerConfigManager

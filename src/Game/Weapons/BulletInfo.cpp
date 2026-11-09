@@ -1,5 +1,8 @@
 #include "BulletInfo.h"
 #include "../Core/Timer.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855860-855900, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 static CBulletInfo gaBulletInfo[8];
 

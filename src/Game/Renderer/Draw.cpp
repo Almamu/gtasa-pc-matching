@@ -1,4 +1,6 @@
 #include "Draw.h"
+// the original's file works out Camera.h's constants at startup (8546d0, #383)
+#include "../Core/Camera.h"
 
 extern "C" bool unk_ba6793;
 extern "C" bool unk_b6f065;
