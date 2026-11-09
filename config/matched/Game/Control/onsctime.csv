@@ -7,7 +7,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 44cc20,src/Game/Control/onsctime.cpp,?ProcessForDisplay@COnscreenTimer@@QAEXXZ,nonmatching,272,90,,,,
 44cd30,src/Game/Control/onsctime.cpp,?Process@COnscreenTimer@@QAEXXZ,matching,32,90,,,,
 44cd50,src/Game/Control/onsctime.cpp,?AddClock@COnscreenTimer@@QAEXIPAD_N@Z,matching,80,90,,,,
-44cda0,src/Game/Control/onsctime.cpp,?AddCounter@COnscreenTimer@@QAEXIGPADG@Z,nonmatching,96,90,,,,
+44cda0,src/Game/Control/onsctime.cpp,?AddCounter@COnscreenTimer@@QAEXIGPADG@Z,equivalent,96,90,,,,
 44ce00,src/Game/Control/onsctime.cpp,?AddCounterCounter@COnscreenTimer@@QAEXIIPADG@Z,matching,96,90,,,,
 44ce60,src/Game/Control/onsctime.cpp,?ClearClock@COnscreenTimer@@QAEXI@Z,matching,32,90,,,,
 44ce80,src/Game/Control/onsctime.cpp,?ClearCounter@COnscreenTimer@@QAEXI@Z,matching,48,90,,,,

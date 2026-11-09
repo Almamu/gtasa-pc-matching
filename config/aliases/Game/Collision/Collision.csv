@@ -23,6 +23,7 @@ name,label
 ?SphereCastVersusVsPoly@CCollision@@SA_NPAVCColSphere@@0PAVCColTriangle@@PAVCColTrianglePlane@@PAUCompressedVector@@@Z,sub_415cf0
 ?SphereCastVsCaches@CCollision@@SA_NPAVCColSphere@@PAVCVector@@HPAVCColCacheEntry@@PAH2@Z,sub_4181b0
 ?TestLineSphere@CCollision@@SA_NABVCColLine@@ABVCColSphere@@@Z,_ZN10CCollision14TestLineSphereERK8CColLineRK10CColSphere
+?TestLineTriangle@CCollision@@SA_NABVCColLine@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@@Z,sub_413ac0
 ?TestSphereBox@CCollision@@SA_NABVCSphere@@ABVCBox@@@Z,_ZN10CCollision13TestSphereBoxERK7CSphereRK4CBox
 ?TestSphereTriangle@CCollision@@SA_NABVCColSphere@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@@Z,_ZN10CCollision18TestSphereTriangleERK10CColSpherePK16CompressedVectorRK12CColTriangleRK17CColTrianglePlane
 ?TheCamera@@3VCCamera@@A,TheCamera
@@ -53,6 +54,7 @@ name,label
 __local_src_Game_Collision_Collision_?$S15@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4IA,unk_9659f8
 __local_src_Game_Collision_Collision_?$S17@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4IA,unk_965a28
 __local_src_Game_Collision_Collision_?$S18@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4IA,unk_9689d0
+__local_src_Game_Collision_Collision_?$S18@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,unk_9659a8
 __local_src_Game_Collision_Collision_?$S21@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,unk_9659a8
 __local_src_Game_Collision_Collision_?TempStoredPoly@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4V7@A,unk_9659fc
 __local_src_Game_Collision_Collision_?aBoxIndicesA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4PAHA,unk_965a30

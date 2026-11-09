@@ -590,6 +590,535 @@ void cHandlingDataMgr::Initialise()
     m_aResistanceTable[2] = 0.98f;
 }
 
+// PC's tests the first character with an if chain where Android has a switch, and builds the anim group's flags with
+// CMaths::Pow. Which of `this` and the block's handling pointer each block reloads first after its first strtok is a tie
+// that the number of declarations the file sees decides: two more externs in ModelIndices.h flipped both blocks, and
+// Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*)
+void cHandlingDataMgr::LoadHandlingData()
+{
+    int32 fid;
+
+    CFileMgr::SetDir("DATA");
+    fid = CFileMgr::OpenFile("HANDLING.CFG", "rb");
+    CFileMgr::SetDir("");
+
+    int veh;
+    char *pLine;
+    tHandlingData *pHand = NULL;
+    tBikeHandlingData *pBikeHand = NULL;
+    tFlyingHandlingData *pFlyingHand = NULL;
+    tBoatHandlingData *pBoatHand = NULL;
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (!strcmp(pLine, ";the end"))
+            break;
+
+        if (pLine[0] == ';')
+        {
+        }
+        else if (pLine[0] == '!')
+        {
+            uint8 count = 0;
+            char seps[] = " \t";
+            char *token;
+
+            token = strtok(pLine, seps);
+            do
+            {
+                switch (count)
+                {
+                case 1:
+                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    pBikeHand = &m_aBikeHandlingData[veh - VT_BIKE];
+                    pBikeHand->nVehicleID = (tVehicleType)veh;
+                    break;
+                case 2:
+                    pBikeHand->fLeanFwdCOMMult = atof(token);
+                    break;
+                case 3:
+                    pBikeHand->fLeanFwdForceMult = atof(token);
+                    break;
+                case 4:
+                    pBikeHand->fLeanBakCOMMult = atof(token);
+                    break;
+                case 5:
+                    pBikeHand->fLeanBakForceMult = atof(token);
+                    break;
+                case 6:
+                    pBikeHand->fMaxBankAngle = atof(token);
+                    break;
+                case 7:
+                    pBikeHand->fFullAnimAngle = atof(token);
+                    break;
+                case 8:
+                    pBikeHand->fDesLeanReturnFrac = atof(token);
+                    break;
+                case 9:
+                    pBikeHand->fSpeedSteerFrac = atof(token);
+                    break;
+                case 10:
+                    pBikeHand->fSlippySpeedSteerMult = atof(token);
+                    break;
+                case 11:
+                    pBikeHand->fNoRiderCOMz = atof(token);
+                    break;
+                case 12:
+                    pBikeHand->fWheelieBalancePoint = atof(token);
+                    break;
+                case 13:
+                    pBikeHand->fStoppieBalancePoint = atof(token);
+                    break;
+                case 14:
+                    pBikeHand->fWheelieSteerMult = atof(token);
+                    break;
+                case 15:
+                    pBikeHand->fRearBalanceMult = atof(token);
+                    break;
+                case 16:
+                    pBikeHand->fFrontBalanceMult = atof(token);
+                    break;
+                }
+                token = strtok(NULL, seps);
+                count++;
+            } while (token);
+            ConvertBikeDataToGameUnits(pBikeHand);
+        }
+        else if (pLine[0] == '$')
+        {
+            uint8 count = 0;
+            char seps[] = " \t";
+            char *token;
+
+            token = strtok(pLine, seps);
+            do
+            {
+                switch (count)
+                {
+                case 1:
+                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    pFlyingHand = &m_aFlyingHandlingData[veh - VT_SEAPLANE];
+                    pFlyingHand->nVehicleID = (tVehicleType)veh;
+                    break;
+                case 2:
+                    pFlyingHand->fThrust = atof(token);
+                    break;
+                case 3:
+                    pFlyingHand->fThrustFallOff = atof(token);
+                    break;
+                case 4:
+                    pFlyingHand->fYawMult = atof(token);
+                    break;
+                case 5:
+                    pFlyingHand->fYawStabilise = atof(token);
+                    break;
+                case 6:
+                    pFlyingHand->fSideSlipMult = atof(token);
+                    break;
+                case 7:
+                    pFlyingHand->fRollMult = atof(token);
+                    break;
+                case 8:
+                    pFlyingHand->fRollStabilise = atof(token);
+                    break;
+                case 9:
+                    pFlyingHand->fPitchMult = atof(token);
+                    break;
+                case 10:
+                    pFlyingHand->fPitchStabilise = atof(token);
+                    break;
+                case 11:
+                    pFlyingHand->fFormLiftMult = atof(token);
+                    break;
+                case 12:
+                    pFlyingHand->fAttackLiftMult = atof(token);
+                    break;
+                case 13:
+                    pFlyingHand->fGearUpResMult = atof(token);
+                    break;
+                case 14:
+                    pFlyingHand->fGearDownLiftMult = atof(token);
+                    break;
+                case 15:
+                    pFlyingHand->fWindMult = atof(token);
+                    break;
+                case 16:
+                    pFlyingHand->fMoveRes = atof(token);
+                    break;
+                case 17:
+                    pFlyingHand->vecTurnRes.x = atof(token);
+                    break;
+                case 18:
+                    pFlyingHand->vecTurnRes.y = atof(token);
+                    break;
+                case 19:
+                    pFlyingHand->vecTurnRes.z = atof(token);
+                    break;
+                case 20:
+                    pFlyingHand->vecSpeedRes.x = atof(token);
+                    break;
+                case 21:
+                    pFlyingHand->vecSpeedRes.y = atof(token);
+                    break;
+                case 22:
+                    pFlyingHand->vecSpeedRes.z = atof(token);
+                    break;
+                }
+                token = strtok(NULL, seps);
+                count++;
+            } while (token);
+        }
+        else if (pLine[0] == '%')
+        {
+            uint8 count = 0;
+            char seps[] = " \t";
+            char *token;
+
+            token = strtok(pLine, seps);
+            do
+            {
+                switch (count)
+                {
+                case 1:
+                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    pBoatHand = GetBoatPointer(veh);
+                    pBoatHand->nVehicleID = (tVehicleType)veh;
+                    break;
+                case 2:
+                    pBoatHand->fThrustOffsetY = atof(token);
+                    break;
+                case 3:
+                    pBoatHand->fThrustOffsetZ = atof(token);
+                    break;
+                case 4:
+                    pBoatHand->fThrustAppOffsetZ = atof(token);
+                    break;
+                case 5:
+                    pBoatHand->fAquaplaneForce = atof(token);
+                    break;
+                case 6:
+                    pBoatHand->fAquaplaneLimit = atof(token);
+                    break;
+                case 7:
+                    pBoatHand->fAquaplaneOffsetY = atof(token);
+                    break;
+                case 8:
+                    pBoatHand->fWaveAudioMult = atof(token);
+                    break;
+                case 9:
+                    pBoatHand->vecMoveResistance.x = atof(token);
+                    break;
+                case 10:
+                    pBoatHand->vecMoveResistance.y = atof(token);
+                    break;
+                case 11:
+                    pBoatHand->vecMoveResistance.z = atof(token);
+                    break;
+                case 12:
+                    pBoatHand->vecTurnResistance.x = atof(token);
+                    break;
+                case 13:
+                    pBoatHand->vecTurnResistance.y = atof(token);
+                    break;
+                case 14:
+                    pBoatHand->vecTurnResistance.z = atof(token);
+                    break;
+                case 15:
+                    pBoatHand->Look_L_R_CamHeight = atof(token);
+                    break;
+                }
+                token = strtok(NULL, seps);
+                count++;
+            } while (token);
+        }
+        else if (pLine[0] == '^')
+        {
+            uint8 count = 0;
+            char seps[] = " \t";
+            char *token;
+
+            int index;
+            int firstGroup;
+            int secondGroup;
+            int flags;
+            int specialFlags;
+            float criticalAnimTimes[5];
+            float processDoorStartTimes[4];
+            float processDoorStopTimes[4];
+
+            token = strtok(pLine, seps);
+            flags = 0;
+            specialFlags = 0;
+            do
+            {
+                switch (count)
+                {
+                case 1:
+                    index = atoi(token);
+                    break;
+                case 2:
+                    firstGroup = atoi(token);
+                    break;
+                case 3:
+                    secondGroup = atoi(token);
+                    break;
+                case 4:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 0.0f);
+                    break;
+                case 5:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 1.0f);
+                    break;
+                case 6:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 2.0f);
+                    break;
+                case 7:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 3.0f);
+                    break;
+                case 8:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 4.0f);
+                    break;
+                case 9:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 5.0f);
+                    break;
+                case 10:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 6.0f);
+                    break;
+                case 11:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 7.0f);
+                    break;
+                case 12:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 8.0f);
+                    break;
+                case 13:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 9.0f);
+                    break;
+                case 14:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 10.0f);
+                    break;
+                case 15:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 11.0f);
+                    break;
+                case 16:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 12.0f);
+                    break;
+                case 17:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 13.0f);
+                    break;
+                case 18:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 14.0f);
+                    break;
+                case 19:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 15.0f);
+                    break;
+                case 20:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 16.0f);
+                    break;
+                case 21:
+                    if (atoi(token))
+                        flags |= (int)CMaths::Pow(2.0f, 17.0f);
+                    break;
+                case 22:
+                    criticalAnimTimes[0] = atof(token);
+                    break;
+                case 23:
+                    criticalAnimTimes[1] = atof(token);
+                    break;
+                case 24:
+                    criticalAnimTimes[2] = atof(token);
+                    break;
+                case 25:
+                    criticalAnimTimes[3] = atof(token);
+                    break;
+                case 26:
+                    criticalAnimTimes[4] = atof(token);
+                    break;
+                case 27:
+                    processDoorStartTimes[0] = atof(token);
+                    break;
+                case 28:
+                    processDoorStopTimes[0] = atof(token);
+                    break;
+                case 29:
+                    processDoorStartTimes[1] = atof(token);
+                    break;
+                case 30:
+                    processDoorStopTimes[1] = atof(token);
+                    break;
+                case 31:
+                    processDoorStartTimes[2] = atof(token);
+                    break;
+                case 32:
+                    processDoorStopTimes[2] = atof(token);
+                    break;
+                case 33:
+                    processDoorStartTimes[3] = atof(token);
+                    break;
+                case 34:
+                    processDoorStopTimes[3] = atof(token);
+                    break;
+                case 35:
+                    specialFlags = atoi(token);
+                    break;
+                }
+                token = strtok(NULL, seps);
+                count++;
+            } while (token);
+
+            CVehicleAnimGroup v;
+            v.Set(firstGroup + ANIM_VEH_STD, secondGroup + ANIM_VEH_STD, flags, specialFlags, criticalAnimTimes,
+                  processDoorStartTimes, processDoorStopTimes);
+            CVehicleAnimGroupData::Set(index, v);
+        }
+        else
+        {
+            uint8 count = 0;
+            char seps[] = " \t";
+            char *token;
+
+            token = strtok(pLine, seps);
+            do
+            {
+                switch (count)
+                {
+                case 0:
+                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    pHand = &m_aHandlingData[veh];
+                    pHand->nVehicleID = (tVehicleType)veh;
+                    break;
+                case 1:
+                    pHand->fMass = atof(token);
+                    break;
+                case 2:
+                    pHand->fTurnMass = atof(token);
+                    break;
+                case 3:
+                    pHand->fDragCoeff = atof(token);
+                    break;
+                case 4:
+                    pHand->CentreOfMass.x = atof(token);
+                    break;
+                case 5:
+                    pHand->CentreOfMass.y = atof(token);
+                    break;
+                case 6:
+                    pHand->CentreOfMass.z = atof(token);
+                    break;
+                case 7:
+                    pHand->nPercentSubmerged = atoi(token);
+                    break;
+                case 8:
+                    pHand->fTractionMultiplier = atof(token);
+                    break;
+                case 9:
+                    pHand->fTractionLoss = atof(token);
+                    break;
+                case 10:
+                    pHand->fTractionBias = atof(token);
+                    break;
+                case 11:
+                    pHand->Transmission.m_nNumberOfGears = atoi(token);
+                    break;
+                case 12:
+                    pHand->Transmission.m_fMaxVelocity = atof(token);
+                    break;
+                case 13:
+                    pHand->Transmission.m_fEngineAcceleration = atof(token) * 0.4;
+                    break;
+                case 14:
+                    pHand->Transmission.m_fEngineInertia = atof(token);
+                    break;
+                case 15:
+                    pHand->Transmission.m_nDriveType = token[0];
+                    break;
+                case 16:
+                    pHand->Transmission.m_nEngineType = token[0];
+                    break;
+                case 17:
+                    pHand->fBrakeDeceleration = atof(token);
+                    break;
+                case 18:
+                    pHand->fBrakeBias = atof(token);
+                    break;
+                case 19:
+                    pHand->bABS = atoi(token);
+                    break;
+                case 20:
+                    pHand->fSteeringLock = atof(token);
+                    break;
+                case 21:
+                    pHand->fSuspensionForce = atof(token);
+                    break;
+                case 22:
+                    pHand->fSuspensionDamping = atof(token);
+                    break;
+                case 23:
+                    pHand->fSuspensionHighSpdComDamp = atof(token);
+                    break;
+                case 24:
+                    pHand->fSuspensionUpperLimit = atof(token);
+                    break;
+                case 25:
+                    pHand->fSuspensionLowerLimit = atof(token);
+                    break;
+                case 26:
+                    pHand->fSuspensionBias = atof(token);
+                    break;
+                case 27:
+                    pHand->fSuspensionAntiDive = atof(token);
+                    break;
+                case 28:
+                    pHand->fSeatOffsetDist = atof(token);
+                    break;
+                case 29:
+                    pHand->fCollisionDamageMultiplier = atof(token);
+                    break;
+                case 30:
+                    pHand->nMonetaryValue = atoi(token);
+                    break;
+                case 31:
+                    sscanf(token, "%x", &pHand->mFlags);
+                    break;
+                case 32:
+                    sscanf(token, "%x", &pHand->hFlags);
+                    pHand->Transmission.m_nFlags = pHand->hFlags;
+                    break;
+                case 33:
+                    pHand->HeadLightType = atoi(token);
+                    break;
+                case 34:
+                    pHand->RearLightType = atoi(token);
+                    break;
+                case 35:
+                    pHand->AnimGroup = atoi(token);
+                    break;
+                }
+                token = strtok(NULL, seps);
+                count++;
+            } while (token);
+            ConvertDataToGameUnits(pHand);
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
 void CPedStats::Initialise()
 {
     ms_apPedStats = new CPedStats[PEDSTAT_NUM];
@@ -1755,10 +2284,9 @@ void CTaskSimpleFight::LoadMeleeData()
     CFileMgr::CloseFile(fid);
 }
 
-#ifdef NONMATCHING
-// PC's has no colorcycle.dat part and works the sun's direction out from two angles. What differs: the original keeps
-// the hour in two stack counters (the hour and twice it) with a third counting down, and lays the sscanf locals out
-// in another order (a 0xe0 frame against this 0xd8)
+// PC's has no colorcycle.dat part and works the sun's direction out from two angles. The hour is an Int16 here, where
+// Android has an int: that gives the original's two stack counters for it (the hour and twice it), with a third counting
+// down, and its frame
 void CTimeCycle::Initialise(bool bPalFile)
 {
     int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG,
@@ -1773,7 +2301,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fCloudAlpha;
     float fDirLightMult;
     int32 fid;
-    int i;
+    Int16 i;
     Int16 Weathers;
     char *pLine;
 
@@ -1867,7 +2395,6 @@ void CTimeCycle::Initialise(bool bPalFile)
 
     m_bExtraColourOn = false;
 }
-#endif
 
 void CWeaponInfo::LoadWeaponData()
 {

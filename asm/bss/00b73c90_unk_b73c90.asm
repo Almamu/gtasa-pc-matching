@@ -321,7 +321,7 @@ public unk_b79f10
 public unk_b79f50
 public unk_b79f90
 public _ZN10CTimeCycle20m_CurrentStoredValueE
-public timeCyc
+public _ZN10CTimeCycle18m_nDirectionalMultE
 public unk_b7a090
 public unk_b7a148
 public unk_b7a200
@@ -997,7 +997,7 @@ unk_b79f90:
 db 64 dup (?)
 _ZN10CTimeCycle20m_CurrentStoredValueE:
 db 8 dup (?)
-timeCyc:
+_ZN10CTimeCycle18m_nDirectionalMultE:
 db 184 dup (?)
 unk_b7a090:
 db 184 dup (?)
