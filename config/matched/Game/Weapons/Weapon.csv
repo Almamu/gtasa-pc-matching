@@ -38,6 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73f480,src/Game/Weapons/Weapon.cpp,?CheckForShootingVehicleOccupant@CWeapon@@SAXPAPAVCEntity@@PAVCColPoint@@W4eWeaponType@@ABVCVector@@3@Z,matching,1168,90,848e80,32,cc,848e80
 73f910,src/Game/Weapons/Weapon.cpp,?PickTargetForHeatSeekingMissile@CWeapon@@SAPAVCEntity@@VCVector@@0MPAV2@_N1@Z,matching,272,90,,,,
 73fa20,src/Game/Weapons/Weapon.cpp,?FireFromCar@CWeapon@@QAE_NPAVCVehicle@@_N1@Z,matching,240,90,,,,
+73fb10,src/Game/Weapons/Weapon.cpp,?FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z,matching,6224,90,848ea0,48,cc,848ea0
 741360,src/Game/Weapons/Weapon.cpp,?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,matching,2208,90,848ed0,18,90,848ed0
 741c00,src/Game/Weapons/Weapon.cpp,?FireM16_1stPerson@CWeapon@@QAE_NPAVCPed@@@Z,matching,976,90,,,,
 741fd0,src/Game/Weapons/Weapon.cpp,?DoDriveByShootings@CVehicle@@QAEXXZ,matching,816,90,,,,
