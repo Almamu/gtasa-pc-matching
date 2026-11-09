@@ -13,8 +13,10 @@ speed test reads `AE_ACC_FOR_CRZ_COUNT` (0.05, a static Android lists as unused)
 Declaring `cTransmission::GetGearMaxVel` moved the fragile 4c27d4 again, so `m_GearRatio` is public instead. Splitting
 an add into its own statement fixed two scheduling drafts; the `(float)` cast of #1103 fixed two more places (#1276).
 
-**Decided:** the jets' and `ProcessAIHeli`'s scheduling, `CancelVehicleEngineSound`'s clamp copy and `Initialise`'s tail
-merges stay drafts after about fifteen more tries each (casts, split statements, unused locals, `/G6`/`/G7`).
+**Decided:** the jets' and `ProcessAIHeli`'s scheduling (15 to 20 more variants each: casts, split statements, unused
+locals, Android's own text, `/G6`/`/G7`) and `CancelVehicleEngineSound`'s clamp copy (about ten) stay drafts;
+`Initialise`'s tail merges weren't retried. The Vorbis/WMA functions weren't touched: no unit for them exists yet and
+Android has no Vorbis source.
 
 **Next:** the Vorbis/WMA functions at `5023f0`..`502ee0` are filed under this unit but belong to `CAEVorbisDecoder`
 and `CAEWMADecoder`'s own files; they want a `functions.csv` move first.
