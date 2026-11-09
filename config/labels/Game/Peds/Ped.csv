@@ -7,6 +7,7 @@ _CPool_CPed__allocateAtHandle,__placed_f5e0540,0
 _Z17IsPedPointerValidP4CPed,__placed_f5e8a30,0
 _Z21SetAtomicVisibilityCBP8RwObjectPv,__placed_f5df0d0,0
 _ZN16CEventSoundQuietC2EP7CEntityfiR7CVector,__placed_f5e05b0,0
+_ZN16CEventSoundQuietD0Ev,__placed_f5deab0,0
 _ZN16CEventSoundQuietD2Ev,__placed_f5dea00,0
 _ZN4CPed10DoGunFlashEib,__placed_f5df340,0
 _ZN4CPed10GiveWeaponE11eWeaponTypejb,__placed_f5e6080,0
@@ -169,6 +170,7 @@ _sub_5E7A60,__placed_f5e7a60,0
 _sub_5E7B20,__placed_f5e7b20,0
 _sub_5E8830,__placed_f5e8830,0
 loc_5dea3b,__placed_f5dea00,59
+loc_5deac8,__placed_f5deab0,24
 loc_5dec5c,__placed_f5dec10,76
 loc_5dec86,__placed_f5dec10,118
 loc_5dec9d,__placed_f5dec10,141
