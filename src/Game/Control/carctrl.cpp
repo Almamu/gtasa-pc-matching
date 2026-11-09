@@ -508,10 +508,10 @@ bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
     return false;
 }
 
-// Android computes the distance straight into Sqrt and returns from each branch. Written that way only the x87 order
-// of the x term differs (the original subtracts the first GetPosition()'s x from the copy on top of the stack). The
-// squared distance and the result in their own locals give the original's order: it follows the function's count of
-// valued locals (docs/symptoms/2026-11-09-1505-*), so a header change that moves such counts can flip it again.
+// FAKEMATCH (#1328): Android computes the distance straight into Sqrt and returns from each branch. Written that way
+// only the x87 order of the x term differs (the original subtracts the first GetPosition()'s x from the copy on top of
+// the stack). That follows the function's count of valued locals (docs/symptoms/2026-11-09-1505-*): the DistSqr and
+// Perc locals are two more.
 float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
 {
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
@@ -2958,35 +2958,36 @@ void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
     GetAIPlaneToDoDogFight(pVeh);
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the distance's first two position pointers are spilled to each other's stack slots ([esp + 0x14] and
-// [esp + 0x18] swapped); the rest is the same
+// FAKEMATCH (#1328): Android computes the distance straight into Sqrt and reaches AutoPilot through pVeh. Written
+// that way the distance's first two position pointers are spilled to each other's stack slots: that follows the
+// function's count of valued locals (docs/symptoms/2026-11-09-1505-*), and the DistSqr and AutoPilot locals are two more.
 void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
+    CAutoPilot &AutoPilot = pVeh->AutoPilot;
 
     float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors(-1).x - pVeh->GetPosition().x,
                                                   FindPlayerCoors(-1).y - pVeh->GetPosition().y);
-    float Distance =
-        CMaths::Sqrt((FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
-                     (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y));
+    float DistSqr = (FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
+                    (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y);
+    float Distance = CMaths::Sqrt(DistSqr);
     pHeli->m_LowestFlightHeight = FindPlayerCoors(-1).z;
-    pVeh->AutoPilot.TargetCoors = FindPlayerCoors(-1);
+    AutoPilot.TargetCoors = FindPlayerCoors(-1);
 
     // Strafing runs: fly at (and past) the player, turn away once within 15 m and come back once 18 m away
-    switch (pVeh->AutoPilot.Mission)
+    switch (AutoPilot.Mission)
     {
     case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
         if (Distance < 15.0f)
         {
-            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
+            AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
         }
         Distance += 50.0f;
         break;
     case CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY:
         if (Distance > 18.0f)
         {
-            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
+            AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
         }
         FlightDirection += PI;
         break;
@@ -2998,7 +2999,6 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 
     FireHeliRocketsAtTarget(pVeh, FindPlayerEntity(-1));
 }
-#endif
 
 #ifdef NONMATCHING
 // Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
