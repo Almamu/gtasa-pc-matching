@@ -123,8 +123,7 @@ int CdStreamGetLastPosn()
     return lastPosnRead;
 }
 
-#ifdef NONMATCHING
-// Three differences: the original pushes GetOverlappedResult's TRUE as `68 01 00 00 00` (cl gives `6a 01`), its last
+// Equivalent: three differences: the original pushes GetOverlappedResult's TRUE as `68 01 00 00 00` (cl gives `6a 01`), its last
 // `xor eax, eax` is `31 c0` (cl gives `33 c0`, and it's the only `31 c0` in the binary), and it computes the channel's
 // address as `lea esi, [ecx + eax]` (base first) where this gives `lea esi, [eax + ecx]`. The first two look like a
 // site patched in the binary, which cl can't reproduce.
@@ -157,7 +156,6 @@ int CdStreamSync(int cid)
 
     return 0;
 }
-#endif
 
 void AddToQueue(Queue *pQ, int value)
 {
@@ -302,8 +300,7 @@ void CdStreamResume()
     }
 }
 
-#ifdef NONMATCHING
-// The original's first `je` out of the unrolled search (to the code after the loop, 0x76 bytes on) is the near form,
+// Equivalent: the original's first `je` out of the unrolled search (to the code after the loop, 0x76 bytes on) is the near form,
 // `0f 84`, where cl gives the short `74` it fits in; everything else is the same. The loop written as a for with a
 // break, with the test in its condition, as a while, or with a goto all give the short jump, and so do /Os, /Ox, /G5,
 // /G6 and /d2inlS100 (/Os changes more).
@@ -330,7 +327,6 @@ int CdStreamOpen(const char *pFilename, bool bUseHardDrive)
     // the handle is the image's index in the top 8 bits of a stream position
     return i << CDSTREAM_IMAGE_SHIFT;
 }
-#endif
 
 bool CdStreamClose(int32 image)
 {
@@ -388,8 +384,7 @@ void CdStreamInitThread()
     ResumeThread(cdThread);
 }
 
-#ifdef NONMATCHING
-// Two `lea`s have their registers the other way round: the original computes the channel's address as
+// Equivalent: two `lea`s have their registers the other way round: the original computes the channel's address as
 // `lea edi, [ebp + eax]` (offset first, so with a zero byte of displacement) and posn + size as `lea ecx, [ebx + esi]`,
 // where this gives `[eax + ebp]` and `[esi + ebx]`, and its overlapped branch's `[ebp + eax + 0x1c]` likewise. The
 // byte this saves turns the original's near `je`s into short ones. Swapping the operands, a non-volatile pointer, the
@@ -444,7 +439,6 @@ int CdStreamRead(int cid, void *pBuffer, unsigned int posn, unsigned int size)
         return ReadFile(hFile, pBuffer, size * CDSTREAM_SECTOR_SIZE, &BytesRead, NULL);
     }
 }
-#endif
 
 void CdStreamInit(int numChannels)
 {

@@ -274,6 +274,7 @@ public:
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
+    void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void DisableControlsShortCut() { DisablePlayerControls |= 0x100; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }

@@ -360,8 +360,7 @@ void CScriptsForBrains::AddNewScriptBrain(Int16 StreamedScriptIndex, Int16 PedMo
     }
 }
 
-#ifdef NONMATCHING
-// the original swaps base and index in the strcpy's two addresses (lea ecx, [ecx + eax + 0xc] and mov [edx + ecx], al):
+// Equivalent: the original swaps base and index in the strcpy's two addresses (lea ecx, [ecx + eax + 0xc] and mov [edx + ecx], al):
 // bytes the copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
 void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScriptIndex, Char *pScriptName,
                                                             Int8 BrainType)
@@ -389,10 +388,8 @@ void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScript
         ScriptBrainArray[loop].ObjectBrainActivationRange = default_object_activation_range;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// the original encodes cmp cl, bl as 38 d9 and or ax, 0xffff as 66 83 c8 ff, where cl emits 3a cb and 66 0d ff ff: bytes
+// Equivalent: the original encodes cmp cl, bl as 38 d9 and or ax, 0xffff as 66 83 c8 ff, where cl emits 3a cb and 66 0d ff ff: bytes
 // the copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
 Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptName, const Int8 BrainType)
 {
@@ -405,10 +402,8 @@ Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptNa
     }
     return -1;
 }
-#endif
 
-#ifdef NONMATCHING
-// the original pushes STRFLAG_PRIORITY_LOAD with the 5-byte push imm32, which cl never emits for a small constant: bytes the
+// Equivalent: the original pushes STRFLAG_PRIORITY_LOAD with the 5-byte push imm32, which cl never emits for a small constant: bytes the
 // copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
 void CScriptsForBrains::RequestAttractorScriptBrainWithThisName(const Char *pScriptName)
 {
@@ -427,7 +422,6 @@ void CScriptsForBrains::RequestAttractorScriptBrainWithThisName(const Char *pScr
             ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex) +
             1);
 }
-#endif
 
 void CScriptsForBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName)
 {
@@ -446,8 +440,7 @@ void CScriptsForBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(con
                                                                  CurrentNumberOfUsers - 1);
 }
 
-#ifdef NONMATCHING
-// the original encodes cmp cl, al as 38 c1, where cl emits 3a c8: bytes the copy protection rewrote
+// Equivalent: the original encodes cmp cl, al as 38 c1, where cl emits 3a c8: bytes the copy protection rewrote
 // (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same
 Bool8 CScriptsForBrains::HasAttractorScriptBrainWithThisNameLoaded(const Char *pScriptName)
 {
@@ -461,10 +454,8 @@ Bool8 CScriptsForBrains::HasAttractorScriptBrainWithThisNameLoaded(const Char *p
     }
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// the original aligns the loop's head with a 2-byte lea ebx, [ebx] where cl uses the 6-byte form, so the rest sits 4 bytes
+// Equivalent: the original aligns the loop's head with a 2-byte lea ebx, [ebx] where cl uses the 6-byte form, so the rest sits 4 bytes
 // earlier: bytes the copy protection rewrote (docs/symptoms/*the-protected-code-was-rewritten*), and otherwise the same.
 // free_index >= 0 is PC's test (test si, si; jl), where Android has free_index > -1
 void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad)
@@ -486,7 +477,6 @@ void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 Script
         EntitiesWaitingForScriptBrain[free_index].ScriptBrainIndex = ScriptBrainToLoad;
     }
 }
-#endif
 
 void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen)
 {

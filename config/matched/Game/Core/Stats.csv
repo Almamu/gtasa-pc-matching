@@ -27,6 +27,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 55a0b0,src/Game/Core/Stats.cpp,?RegisterFastestTime@CStats@@SAXHH@Z,matching,176,90,,,,
 55a160,src/Game/Core/Stats.cpp,?RegisterBestPosition@CStats@@SAXHH@Z,matching,176,90,,,,
 55a210,src/Game/Core/Stats.cpp,?FindCriminalRatingString@CStats@@SAPADXZ,matching,1392,90,,,,
+55a780,src/Game/Core/Stats.cpp,?ConstructStatLine@CStats@@SAHHE@Z,matching,4480,90,,,,
 55b900,src/Game/Core/Stats.cpp,?ProcessReactionStatsOnIncrement@CStats@@SAXE@Z,matching,128,90,,,,
 55b980,src/Game/Core/Stats.cpp,?DisplayScriptStatUpdateMessage@CStats@@SAXEIM@Z,matching,720,90,,,,
 55bc50,src/Game/Core/Stats.cpp,?UpdateRespectStat@CStats@@SAXE@Z,matching,720,90,,,,
