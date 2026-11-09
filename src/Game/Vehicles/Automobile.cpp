@@ -2333,7 +2333,9 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
 static float BONNET_DRAG_MULT = 0.05f;
 
 #ifdef NONMATCHING
-// exact but for the x term of the last DotProduct, which the original loads the other way round
+// exact but for the x term of the last DotProduct, which the original loads the other way round (m_vecMoveSpeed.x
+// first). Not changed by the operands' order, GetMoveSpeed(), Android's order for the first DotProduct, the product in
+// a local, 0.4f on the left or the drafts' bodies (docs/symptoms/*x87-operand-order-follows*)
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
     uint8 Status = Damage.GetDoorStatus(DoorID);
@@ -3870,7 +3872,9 @@ void CAutomobile::Render()
 
 #ifdef NONMATCHING
 // exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
-// from it, where ours copies it through memory as for the front wheels. A separate local for the rear doesn't change it
+// from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
+// in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order and the
+// lighting stored first don't change it
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
