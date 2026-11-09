@@ -325,6 +325,30 @@ enum
     MAX_INT_FLOAT_STATS,
 };
 
+// The stats screen's computed lines, as Android's anonymous enum has them: they reuse the integer stats' indices from 320
+enum
+{
+    PLAYING_TIME = 320,
+    NOT_USED_BLANK_1,
+    NUMBER_TAGS,
+    LEAST_FAVORITE_GANG,
+    GANG_MEMBERS_WASTED,
+    CRIMINALS_WASTED,
+    MOST_FAVORITE_RADIO_STATION,
+    LEAST_FAVORITE_RADIO_STATION,
+    CURRENT_WEAPON_SKILL,
+    WEAPON_SKILLS,
+    PILOT_RANKING,
+    STRONGEST_GANG_1,
+    STRONGEST_GANG_2,
+    STRONGEST_GANG_3,
+    MONEY_LOST_GAMBLING,
+    HEALTH,
+    GANG_MEMBER_COUNT,
+    TERRITORY_UNDER_CONTROL,
+    MAX_BLANK_STATS,
+};
+
 typedef struct
 {
     uint16 stat_num;  // 0x0

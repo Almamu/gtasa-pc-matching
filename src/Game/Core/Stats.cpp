@@ -149,9 +149,6 @@ void CStats::ModifyStat(UInt16 index, float amount)
         DecrementStat(index, -amount);
 }
 
-// Not matching yet, so it isn't linked and the asm's is used. DecrementStat only inlines ProcessReactionStatsOnDecrement
-// with this and ProcessReactionStatsOnIncrement in the file. What differs: the player's stats are reached through a pointer
-// the original keeps in esi, with the health part scheduled differently.
 void CStats::IncrementStat(UInt16 index, float amount)
 {
     if (amount > 0.0f)
@@ -168,18 +165,20 @@ void CStats::IncrementStat(UInt16 index, float amount)
 
             switch (index)
             {
-            case 245:
+            case CALORIES:
             {
-                Int32 healthNeeded = pPlayer->MaxHealth - pPlayer->pPed->m_nHealth;
-                IncrementStat(335, amount);
-                if (healthNeeded < amount)
-                    IncrementStat(21, (amount - healthNeeded) * 0.5f);
+                Int32 healthNeeded = CWorld::Players[CWorld::PlayerInFocus].MaxHealth - pPlayer->pPed->m_nHealth;
+                IncrementStat(HEALTH, amount);
+                if (amount > healthNeeded)  // Android: healthNeeded < amount
+                    IncrementStat(FAT, (amount - healthNeeded) * 0.5f);
                 break;
             }
-            case 335:
+            case HEALTH:
             {
                 pPlayer->TimeLastEaten = CMaths::Min(CMaths::Max(0.0f, pPlayer->TimeLastEaten + amount * -0.5f), 36.0f);
-                Int32 healthNeeded = pPlayer->MaxHealth - pPlayer->pPed->m_nHealth;
+                // the ped through CWorld::Players here, as CALORIES' MaxHealth is in Android: through pPlayer, pPed stays
+                // in a register to the end, where the original reads it again
+                Int32 healthNeeded = pPlayer->MaxHealth - CWorld::Players[CWorld::PlayerInFocus].pPed->m_nHealth;
                 if (amount >= healthNeeded)
                 {
                     amount = healthNeeded;
@@ -208,8 +207,11 @@ void CStats::DecrementStat(UInt16 index, float amount)
     {
         if (index < 82)
         {
+            // FAKEMATCH (#1191): this copy matches without fNew, but where it's inlined with a constant index
+            // (ProcessReactionStatsOnIncrement, UpdateFatAndMuscleStats) only the local keeps the clamp on the FPU
             StatTypesFloat[index] -= amount;
-            StatTypesFloat[index] = CMaths::Max(StatTypesFloat[index], 0.0f);
+            float fNew = CMaths::Max(StatTypesFloat[index], 0.0f);
+            StatTypesFloat[index] = fNew;
         }
         else
         {
@@ -371,8 +373,6 @@ Int32 CStats::ConvertToSecs(Int32 TimeInSecs)
     return ABS(TimeInSecs);
 }
 
-// Not matching yet, so it isn't linked and the asm's is used, and it's here for the same reason as IncrementStat. The original
-// has this DecrementStat's maximum written back at one place, with no out-of-line block.
 void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
 {
     switch (index)
@@ -398,6 +398,23 @@ bool8 CStats::CheckForThreshold(float *stored_value, float new_value)
         *stored_value = new_value;
     }
     return bResult;
+}
+
+// An if chain here, in this order, where Android has a switch
+bool8 CStats::IsStatCapped(UInt16 index)
+{
+    if (index == RESPECT_GIRLFRIEND || index == RESPECT_CLOTHES || index == RESPECT_FITNESS || index == FAT ||
+        index == STAMINA || index == BODY_MUSCLE || index == MAX_HEALTH || index == SEX_APPEAL ||
+        index == WEAPONTYPE_PISTOL_SKILL || index == WEAPONTYPE_PISTOL_SILENCED_SKILL ||
+        index == WEAPONTYPE_DESERT_EAGLE_SKILL || index == WEAPONTYPE_SHOTGUN_SKILL ||
+        index == WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL || index == WEAPONTYPE_SPAS12_SHOTGUN_SKILL ||
+        index == WEAPONTYPE_MICRO_UZI_SKILL || index == WEAPONTYPE_MP5_SKILL || index == WEAPONTYPE_AK47_SKILL ||
+        index == WEAPONTYPE_M4_SKILL || index == WEAPONTYPE_SNIPERRIFLE_SKILL || index == SEX_APPEAL_CLOTHES ||
+        index == ARMOUR || index == ENERGY || index == DRIVING_SKILL || index == FLYING_SKILL ||
+        index == UNDERWATER_BREATH_STAMINA || index == BIKE_SKILL || index == LUCK || index == HORSESHOES_COLLECTED ||
+        index == TOTAL_HORSESHOES || index == OYSTERS_COLLECTED || index == TOTAL_OYSTERS || index == CYCLE_SKILL)
+        return true;
+    return false;
 }
 
 void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
@@ -581,9 +598,6 @@ void CStats::LoadActionReactionStats()
     CFileMgr::CloseFile(fid);
 }
 
-#ifdef NONMATCHING
-// 7 bytes long: in the two inlined DecrementStats the original picks the clamped value on the FPU and stores it once
-// (fstp st(0); fld fZero, then one fstp), where this stores in each arm. DecrementStat's own copy matches as it is
 void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
 {
     static uint8 dispMessage;
@@ -629,7 +643,6 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
     else
         m_MaxHealthCounter += CTimer::GetTimeElapsedInMilliseconds();
 }
-#endif
 
 void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
 {
