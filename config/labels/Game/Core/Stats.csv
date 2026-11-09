@@ -26,6 +26,7 @@ _ZN6CStats23UpdateStatsWhenFightingEv,__placed_f55cfa0,0
 _ZN6CStats23UpdateStatsWhenSwimmingEbb,__placed_f55c990,0
 _ZN6CStats24FindCriminalRatingNumberEv,__placed_f559080,0
 _ZN6CStats24GetTimesMissionAttemptedEh,__placed_f558e70,0
+_ZN6CStats24LoadStatUpdateConditionsEv,__placed_f559860,0
 _ZN6CStats24RegisterMissionAttemptedEh,__placed_f558e80,0
 _ZN6CStats24UpdateStatsWhenSprintingEv,__placed_f55c660,0
 _ZN6CStats24UpdateStatsWhenWeaponHitEi,__placed_f55ceb0,0
@@ -87,6 +88,12 @@ loc_559830,__placed_f559760,208
 loc_55984c,__placed_f559760,236
 loc_55985c,__placed_f559760,252
 loc_55985f,__placed_f559760,255
+loc_5598d0,__placed_f559860,112
+loc_55992f,__placed_f559860,207
+loc_559947,__placed_f559860,231
+loc_559960,__placed_f559860,256
+loc_55997a,__placed_f559860,282
+loc_55998b,__placed_f559860,299
 loc_5599f0,__placed_f5599b0,64
 loc_559a27,__placed_f5599b0,119
 loc_559a34,__placed_f5599b0,132

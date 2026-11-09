@@ -619,6 +619,49 @@ void CStats::CheckForStatsMessage()
     }
 }
 
+// PC clears processed for both conditions, where Android sets it for "lessthan"
+void CStats::LoadStatUpdateConditions()
+{
+    char name[80];
+    char cond[9];
+    char textid[8];
+    float value = 0.0f;
+    int32 num = 0;
+    uint32 c;
+    char *pLine;
+
+    CFileMgr::SetDir("");
+    int32 fid = CFileMgr::OpenFile("DATA\\STATDISP.DAT", "rb");
+
+    TotalNumStatMessages = 0;
+    c = 0;
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine != '#' && *pLine != '\0')
+        {
+            sscanf(pLine, "%d %s %s %f %s", &num, name, cond, &value, textid);
+
+            StatMessage[c].stat_num = num;
+            StatMessage[c].processed = false;
+
+            if (!strcmp(cond, "lessthan"))
+                StatMessage[c].condition = 0;
+            else if (!strcmp(cond, "morethan"))
+                StatMessage[c].condition = 1;
+
+            StatMessage[c].value = value;
+            strcpy(StatMessage[c].TextLabel, textid);
+
+            c++;
+        }
+    }
+
+    TotalNumStatMessages = c;
+
+    CFileMgr::CloseFile(fid);
+}
+
 void CStats::LoadActionReactionStats()
 {
     char name[80];

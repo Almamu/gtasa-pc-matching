@@ -1,8 +1,12 @@
 name,label
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_02JDPG@rb?$AA@,mode
+??_C@_08CLDHPMDK@lessthan?$AA@,aLessthan
+??_C@_08NOHEBOID@morethan?$AA@,aMorethan
 ??_C@_08OIMFCOO@?$CFd?5?$CFs?5?$CFf?$AA@,aDSF
 ??_C@_0BC@MKIIJLON@DATA?2AR_STATS?4DAT?$AA@,aDataAr_stats_d
+??_C@_0BC@NDKEMMMM@DATA?2STATDISP?4DAT?$AA@,aDataStatdisp_d
+??_C@_0P@ODNPNDGL@?$CFd?5?$CFs?5?$CFs?5?$CFf?5?$CFs?$AA@,aDSSFS
 ?CYCLE_SKILL_INC_SPECIAL@@3MB,unk_863e64
 ?CYCLE_SKILL_INC_SPRINT@@3MB,unk_863e60
 ?CYCLE_SKILL_INC_STD@@3MB,unk_863e5c
