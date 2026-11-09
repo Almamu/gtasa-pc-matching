@@ -1,6 +1,7 @@
 label,base,offset
 _CPool_CVehicleStruct__constructor,__placed_f5b8340,0
 _Z11GetFilenamePKc,__placed_f5b3660,0
+_Z20MatchAllModelStringsv,__placed_f5b57c0,0
 _Z21SetBaseModelInfoFlagsP14CBaseModelInfoj,__placed_f5b3ad0,0
 _Z22CreateCarColourTexturehhh,__placed_f5b64e0,0
 _Z22MatchModelStringUint16Pct,__placed_f5b6160,0
