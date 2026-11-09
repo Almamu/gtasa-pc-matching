@@ -859,23 +859,12 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     return bBlocked;
 }
 
-#ifdef NONMATCHING
-// the blocks are all there, but the original puts the end of the switch's `fld fPriority` after the vehicle case, where the
-// compiler here keeps it ahead of the ped case, and the ped case's return shares its tail. Tried: other orders of the cases, a
-// default, a separate local for the ped's result and returning from the ped case in both orders.
 float CPlayerPed::FindTargetPriority(CEntity *pTarget)
 {
     float fPriority = 0.1f;
 
     switch (pTarget->GetType())
     {
-    case ENTITY_TYPE_OBJECT:
-    {
-        CObject *pObject = (CObject *)pTarget;
-        if (pObject->ObjectCreatedBy != MISSION_OBJECT && pObject->ObjectCreatedBy != 6)
-            return 0.0f;
-        break;
-    }
     case ENTITY_TYPE_PED:
     {
         CPed *pPed = (CPed *)pTarget;
@@ -885,22 +874,27 @@ float CPlayerPed::FindTargetPriority(CEntity *pTarget)
             fPriority = 0.06f;
         if (CPedGroups::AreInSameGroup(this, pPed))
             fPriority = 0.05f;
-        float fResult = pPed->GetPedIntelligence()->FindTaskActiveByType(1000) ||
-                                pPed->GetPedIntelligence()->FindTaskActiveByType(1101)
-                            ? 0.8f
-                            : fPriority;
-        if (!pPed->m_nPedFlags.bThisPedIsATargetPriority)
-            return fResult;
-        return 1.0f;
+        if (pPed->GetPedIntelligence()->FindTaskActiveByType(1000) ||
+            pPed->GetPedIntelligence()->FindTaskActiveByType(1101))
+            fPriority = 0.8f;
+        if (pPed->m_nPedFlags.bThisPedIsATargetPriority)
+            fPriority = 1.0f;
+        break;
     }
     case ENTITY_TYPE_VEHICLE:
-        return 0.03f;
-    default:
+        // Android's is 0.03f
+        fPriority = 0.1f;
         break;
+    case ENTITY_TYPE_OBJECT:
+    {
+        CObject *pObject = (CObject *)pTarget;
+        if (pObject->ObjectCreatedBy != MISSION_OBJECT && pObject->ObjectCreatedBy != 6)
+            fPriority = 0.0f;
+        break;
+    }
     }
     return fPriority;
 }
-#endif
 
 bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
 {

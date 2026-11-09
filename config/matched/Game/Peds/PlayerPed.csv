@@ -44,7 +44,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 609c80,src/Game/Peds/PlayerPed.cpp,?ClearWeaponTarget@CPlayerPed@@QAEXXZ,matching,80,90,,,,
 609cd0,src/Game/Peds/PlayerPed.cpp,?GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ,matching,192,90,,,,
 609d90,src/Game/Peds/PlayerPed.cpp,?PedCanBeTargettedVehicleWise@CPlayerPed@@SA_NPAVCPed@@@Z,matching,64,90,,,,
-609de0,src/Game/Peds/PlayerPed.cpp,?FindTargetPriority@CPlayerPed@@QAEMPAVCEntity@@@Z,nonmatching,240,00,,,,
+609de0,src/Game/Peds/PlayerPed.cpp,?FindTargetPriority@CPlayerPed@@QAEMPAVCEntity@@@Z,matching,240,90,,,,
 609ed0,src/Game/Peds/PlayerPed.cpp,?Clear3rdPersonMouseTarget@CPlayerPed@@QAEXXZ,matching,32,90,,,,
 609ef0,src/Game/Peds/PlayerPed.cpp,?Busted@CPlayerPed@@QAEXXZ,matching,32,90,,,,
 609f10,src/Game/Peds/PlayerPed.cpp,?SetWantedLevel@CPlayerPed@@QAEXH@Z,matching,32,90,,,,
