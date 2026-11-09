@@ -3208,7 +3208,8 @@ void CAEVehicleAudioEntity::PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int1
 #ifdef NONMATCHING
 // Only the layout differs: the bell's and the horn's shared tail (environment, roll-off, doppler, RequestNewSound) is
 // kept in the bell's arm in the original, with the horn's arm jumping to it, where cl keeps it in the horn's arm. The
-// horn's arms as one else-if or nested ifs, and the setters in three other orders, didn't move it
+// horn's arms as one else-if or nested ifs, the setters in three other orders, and the horn test before the bell's
+// didn't move it. (The fast siren's else-if tests !bFastSirenOn first, as the original only reloads m_bFastSirenOn)
 void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn,
                                             cVehicleParams &VehicleParams)
 {
@@ -3349,7 +3350,7 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
             m_FastSirenSoundPtr = AESoundManager.RequestNewSound(&ScratchSound);
         }
     }
-    else if (m_bFastSirenOn && !bFastSirenOn)
+    else if (!bFastSirenOn && m_bFastSirenOn)
     {
         if (m_FastSirenSoundPtr)
         {
