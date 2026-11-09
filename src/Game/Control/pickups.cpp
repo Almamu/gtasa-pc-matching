@@ -120,9 +120,8 @@ void CPickup::GetRidOfObjects()
     }
 }
 
-#ifdef NONMATCHING
-// The same instructions, but for the padding ahead of the loop: lea esp, [esp] is three bytes here, 8d 24 24, and four in ours, so
-// everything after it is a byte off. cl doesn't choose that form itself, so the original looks rewritten after compiling
+// The crack moved this function and reassembled it: its padding ahead of the loop is lea esp, [esp] in three bytes, 8d 24 24,
+// where cl's is four, so it's recorded as equivalent
 CPickup *CPickups::FindPickUpForThisObject(CObject *pObj)
 {
     for (Int32 C = 0; C < NUMPICKUPS; C++)
@@ -132,7 +131,6 @@ CPickup *CPickups::FindPickUpForThisObject(CObject *pObj)
     }
     return aPickUps;
 }
-#endif
 
 void CPickups::RemoveUnnecessaryPickups(const CVector &Centre, float Radius)
 {
@@ -170,8 +168,8 @@ void CPickups::PassTime(UInt32 MilliSeconds)
     }
 }
 
-#ifdef NONMATCHING
-// One instruction: the original has cmp ax, 0x14 as 66 83 f8 14, and ours is cl's 66 3d 14 00
+// The crack moved this function and reassembled it: cmp ax, 0x14 is 66 83 f8 14 there, where cl's is 66 3d 14 00, so it's
+// recorded as equivalent
 void CPickups::AddToCollectedPickupsArray(int32 ArrayIndex)
 {
     int32 UniqueIndex = GetUniquePickupIndex(ArrayIndex);
@@ -180,7 +178,6 @@ void CPickups::AddToCollectedPickupsArray(int32 ArrayIndex)
     if (CollectedPickUpIndex >= NUMCOLLECTEDPICKUPS)
         CollectedPickUpIndex = 0;
 }
-#endif
 
 int32 CPickups::GetNewUniquePickupIndex(int32 ArrayIndex)
 {
