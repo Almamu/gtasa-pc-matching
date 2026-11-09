@@ -95,7 +95,7 @@ name,label
 ?MakeAbortable@CTaskSimpleJetPack@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleLand@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleLand13MakeAbortableEP4CPediPK6CEvent
 ?Max@CMaths@@SAMMM@Z,_max_0
-?Min@CMaths@@SAMMM@Z,max
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
 ?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessControlInput@CTaskSimpleJetPack@@AAEXPAVCPlayerPed@@@Z,_ZN18CTaskSimpleJetPack19ProcessControlInputEP10CPlayerPed
 ?ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z,CTaskSimpleClimb__m1C

@@ -3541,34 +3541,40 @@ CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // the cases in the original's order (the line table): stand still, jump, then the fall and the flee
 CTask *CTaskComplexStuckInAir::CreateNextSubTask(CPed *pPed)
 {
+    // PC's lists the fall-and-get-up case first and the flee case on its own, and tests for the ped unstuck first
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
-        {
-            if (pPed->GetPlayerData())
-                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
-            else
-                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_JUMP, pPed);
-        }
-        else
+    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+        if (!pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        if (!pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        else if (!pPed->GetPlayerData())
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_JUMP, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_JUMP:
-        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
-        else if (pPed->GetPlayerData())
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        if (!pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
+        {
+            if (!pPed->GetPlayerData())
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FLEE_POINT, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        }
         else
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FLEE_POINT, pPed);
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         break;
-    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
     case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
-        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
-        else
+        if (!pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         break;
     }
     return pNextSubTask;

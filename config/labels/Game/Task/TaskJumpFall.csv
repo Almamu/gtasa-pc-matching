@@ -30,6 +30,7 @@ CTaskComplexStuckInAir__clone,__placed_f67c700,0
 CTaskComplexStuckInAir__ctor,__placed_f67ba40,0
 CTaskComplexStuckInAir__dtor,__placed_f67ba70,0
 CTaskComplexStuckInAir__getId,__placed_f67ba60,0
+CTaskComplexStuckInAir__m20,__placed_f67bd10,0
 CTaskComplexStuckInAir__m24,__placed_f67be20,0
 CTaskComplexStuckInAir__m28,__placed_f67be50,0
 CTaskComplexStuckInAir__scalar_dtor,__placed_f67fa60,0
@@ -460,6 +461,15 @@ loc_67bc3e,__placed_f67ba80,446
 loc_67bc41,__placed_f67ba80,449
 loc_67bc9f,__placed_f67ba80,543
 loc_67bcbd,__placed_f67ba80,573
+loc_67bd59,__placed_f67bd10,73
+loc_67bd6a,__placed_f67bd10,90
+loc_67bd7f,__placed_f67bd10,111
+loc_67bd92,__placed_f67bd10,130
+loc_67bdaf,__placed_f67bd10,159
+loc_67bde1,__placed_f67bd10,209
+loc_67bdfd,__placed_f67bd10,237
+loc_67bdff,__placed_f67bd10,239
+loc_67be0b,__placed_f67bd10,251
 loc_67be42,__placed_f67be20,34
 loc_67bee3,__placed_f67be50,147
 loc_67befa,__placed_f67be50,170

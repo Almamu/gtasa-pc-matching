@@ -90,6 +90,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 67ba60,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskComplexStuckInAir@@UBEHXZ,matching,16,90,,,,
 67ba70,src/Game/Task/TaskJumpFall.cpp,??1CTaskComplexStuckInAir@@UAE@XZ,matching,16,90,,,,
 67ba80,src/Game/Task/TaskJumpFall.cpp,?CreateSubTask@CTaskComplexStuckInAir@@AAEPAVCTask@@HPAVCPed@@@Z,matching,656,90,846120,64,cc,846120
+67bd10,src/Game/Task/TaskJumpFall.cpp,?CreateNextSubTask@CTaskComplexStuckInAir@@UAEPAVCTask@@PAVCPed@@@Z,matching,272,90,,,,
 67be20,src/Game/Task/TaskJumpFall.cpp,?CreateFirstSubTask@CTaskComplexStuckInAir@@UAEPAVCTask@@PAVCPed@@@Z,matching,48,90,,,,
 67be50,src/Game/Task/TaskJumpFall.cpp,?ControlSubTask@CTaskComplexStuckInAir@@UAEPAVCTask@@PAVCPed@@@Z,matching,624,90,,,,
 67c0c0,src/Game/Task/TaskJumpFall.cpp,?Clone@CTaskSimpleGetUp@@UBEPAVCTask@@XZ,matching,112,90,846160,32,cc,846160
