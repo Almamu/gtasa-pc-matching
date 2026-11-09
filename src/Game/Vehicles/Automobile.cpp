@@ -6620,12 +6620,17 @@ static const float CAR_INAIR_ROTLIM = 0.02f;
 static const float CAR_INAIR_MOUSE_MULT = 0.02f;
 
 #ifdef NONMATCHING
-/* 0xfac bytes against the original's 0xf50. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block
-   missions are tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android
-   asks CHID for a keyboard), and two tests of the driver's state and the models come in another order. Still different:
-   the original shares one ApplyTurnForce call, and one DoSoftGroundResistance and return, between branches, where cl keeps
-   a copy in each; its first FindPlayerSpeed(-1).Magnitude() is inlined, where cl calls it; and the stack slots of two
-   floats are the other way round */
+/* Same size, 182 bytes off. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block missions are
+   tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android asks CHID for
+   a keyboard), and two tests of the driver's state and the models come in another order; the crime scan's status
+   tests start with ABANDONED and WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on
+   `!(right.z > 0.0f)` (`je`, where `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the
+   stat in the else, then by the Min and the turn mass in two statements; the in-air tests take the turn speed first
+   (`fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f`); the soft-ground models are 441, 495, 424. Still different: in
+   the disabled case the original keeps the handbrake flag's store, and the shared steer/gas/alarm tail, in that case
+   and has the wrecked case jump back into it, where cl keeps the wrecked case's copy (putting WRECKED before
+   PLAYER_DISABLED gives the original's tail but places the wrecked case first); and one `mov edi, eax` is scheduled
+   two instructions later */
 bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 {
     CColModel *pColModel = &GetColModel();
@@ -6687,7 +6692,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
         m_vecCOM = pHandling->CentreOfMass;
     }
 
-    if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED &&
+    if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && GetStatus() != STATUS_PLAYER &&
         GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PLAYER_DISABLED)
     {
         if (GetIsLawEnforcer())
@@ -6726,7 +6731,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
     switch (GetStatus())
     {
     case STATUS_PLAYER_REMOTE:
-        if (!CVehicle::bDisableRemoteDetonation && CPad::GetPad(0)->CarGunJustDown())
+        if (CPad::GetPad(0)->CarGunJustDown() && !CVehicle::bDisableRemoteDetonation)
         {
             BlowUpCar(FindPlayerPed(-1), false);
             CRemote::TakeRemoteControlledCarFromPlayer(true);
@@ -6784,7 +6789,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             // the matrix test before pPad: picked from the bytes (the registers of the compare), unconfirmed
             if (GetMatrix().GetUp().z > -0.4f && pPad)
             {
-                if (GetMatrix().GetRight().z <= 0.0f)
+                if (!(GetMatrix().GetRight().z > 0.0f))
                     fCountScale *= -1.0f;
 
                 m_vecCOM.z = pHandling->CentreOfMass.z + fCountScale * CAR_BALANCE_MULT *
@@ -6808,13 +6813,14 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             GetVehicleType() != VEHICLE_TYPE_PLANE)
         {
             float fRotSpeed;
-            float fRotForce;
+            float fRotForce = CAR_INAIR_ROTF;
             if (GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK)
                 fRotForce = MTRUCK_INAIR_ROTF;
             else
-                fRotForce = CAR_INAIR_ROTF * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CAR_INAIR_BALANCE);
+                fRotForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CAR_INAIR_BALANCE);
 
-            fRotForce *= m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+            fRotForce *= CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+            fRotForce *= m_fTurnMass;
 
             float fStickX = pPad->GetSteeringLeftRight() / 128.0f;
             float fStickY = pPad->GetSteeringUpDown() / 128.0f;
@@ -6830,8 +6836,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             if (pPad->GetHandBrake())
             {
                 fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
-                if ((fStickX < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
-                    (fStickX > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f) ||
+                    (fRotSpeed > -CAR_INAIR_ROTLIM && fStickX > 0.0f))
                 {
                     ApplyTurnForce(fRotForce * (fStickX * CTimer::GetTimeStep()) * GetMatrix().GetRight(),
                                    m_vecCOM + GetMatrix().GetForward());
@@ -6840,8 +6846,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             else if (!pPad->GetAccelerate())
             {
                 fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
-                if ((fStickX < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
-                    (fStickX > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f) ||
+                    (fRotSpeed > -CAR_INAIR_ROTLIM && fStickX > 0.0f))
                 {
                     ApplyTurnForce(fRotForce * (fStickX * CTimer::GetTimeStep()) * GetMatrix().GetRight(),
                                    m_vecCOM + GetMatrix().GetUp());
@@ -6851,8 +6857,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             if (!pPad->GetAccelerate())
             {
                 fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetRight());
-                if ((fStickY < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
-                    (fStickY > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickY < 0.0f) ||
+                    (fRotSpeed > -CAR_INAIR_ROTLIM && fStickY > 0.0f))
                 {
                     ApplyTurnForce(fRotForce * (fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
                                    m_vecCOM + GetMatrix().GetForward());
@@ -6910,7 +6916,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
              g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[3].GetSurfaceTypeB()) == ADHESION_GROUP_SAND))
         {
-            if (GetModelIndex() != 424 && GetModelIndex() != 441 && GetModelIndex() != 495)
+            if (GetModelIndex() != 441 && GetModelIndex() != 495 && GetModelIndex() != 424)
             {
                 m_nAutomobileFlags.bIsBoggedDownInSand = true;
 
