@@ -495,6 +495,15 @@ name,label
 ?ms_userLists@CScripted2dEffects@@2PAVCEffectUserList@@A,unk_c3a200
 __local_src_Game_Task_TaskBasic__$Ed[?ms_entries@CScriptedBrainTaskStore@@0PAVCScriptedBrainTaskStoreEntry@@A],sub_856900
 __local_src_Game_Task_TaskBasic__$Ed[?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A],sub_856920
+__local_src_Game_Task_TaskBasic__GAME_ACCELERATION_CONST,unk_c178e4
+__local_src_Game_Task_TaskBasic__GAME_VELOCITY_CONST,unk_c178ec
+__local_src_Game_Task_TaskBasic__G_fGravity,unk_c178e8
+__local_src_Game_Task_TaskBasic__HEADER_CONST_100_3_6,unk_c178e0
+__local_src_Game_Task_TaskBasic__HEADER_CONST_1_50,unk_c178dc
+__local_src_Game_Task_TaskBasic__HEADER_CONST_3_6,unk_86db1c
+__local_src_Game_Task_TaskBasic__HEADER_CONST_50,unk_86db20
+__local_src_Game_Task_TaskBasic__MAX_HORIZ_MOUSE_ACCEL,unk_86db18
+__local_src_Game_Task_TaskBasic__MIN_HORIZONTAL_ACCEL,unk_c178d8
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
@@ -502,7 +511,9 @@ __real@391d4952,unk_86decc
 __real@3a83126f,unk_858cdc
 __real@3ca3d70a,unk_858b38
 __real@3d23d70b,unk_863244
+__real@3d800000,unk_858620
 __real@3e4ccccd,unk_858cc4
+__real@3e8e38eb,unk_858630
 __real@3f19999a,unk_858cc8
 __real@3f400001,unk_85b900
 __real@3f59999a,unk_862e1c
@@ -513,6 +524,7 @@ __real@3ff90e5604189375,unk_86e4a0
 __real@40100000,unk_86e104
 __real@40800000,unk_858b90
 __real@41000000,unk_859000
+__real@41200000,unk_85862c
 __real@42c80000,unk_858628
 __real@447a0000,unk_858c4c
 __real@b91d4952,unk_86dec8

@@ -42,3 +42,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 618b60,src/Game/Ragdoll/IKChain.cpp,?PointArm@IKChainManager_c@@QAEXPADHPAVCPed@@PAVCEntity@@HPAURwV3d@@MHM@Z,matching,400,90,83f0c0,32,90,83f0c0
 851b50,src/Game/Ragdoll/IKChain.cpp,_$E[?g_ikChainMan@@3VIKChainManager_c@@A],matching,32,90,,,,
 8568e0,src/Game/Ragdoll/IKChain.cpp,_$Ed[?g_ikChainMan@@3VIKChainManager_c@@A],matching,16,90,,,,
+851a90,src/Game/Ragdoll/IKChain.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+851ab0,src/Game/Ragdoll/IKChain.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+851ad0,src/Game/Ragdoll/IKChain.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+851af0,src/Game/Ragdoll/IKChain.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+851b10,src/Game/Ragdoll/IKChain.cpp,_$E[_G_fGravity],matching,32,90,,,,
+851b30,src/Game/Ragdoll/IKChain.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

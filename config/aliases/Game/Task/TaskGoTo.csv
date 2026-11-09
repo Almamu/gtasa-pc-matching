@@ -290,7 +290,6 @@ name,label
 ?UpdateDir@CTaskComplexWander@@MAEXPBVCPed@@@Z,_ZN18CTaskComplexWander9UpdateDirEPK4CPed
 ?UpdatePathNodes@CTaskComplexWander@@MAEXPBVCPed@@EAAVCNodeAddress@@1AAE@Z,_ZN18CTaskComplexWander15UpdatePathNodesEPK4CPedhR12CNodeAddressS4_Rh
 ?ValidNodes@CTaskComplexWander@@ABE_NXZ,dummy_669F30
-?g_PedIkDiffDot@@3MB,unk_c18d48
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
@@ -332,7 +331,7 @@ name,label
 ?unk_8d2ee4@@3MA,unk_8d2ee4
 ?unk_8d2ee8@@3MA,unk_8d2ee8
 ?unk_c18db4@@3MA,unk_c18db4
-__local_src_Game_Task_TaskGoTo_?$S16@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28
+__local_src_Game_Task_TaskGoTo_?$S18@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28
 __local_src_Game_Task_TaskGoTo_?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_c18d24
 __local_src_Game_Task_TaskGoTo_?fSmallVelAmountSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870144
 __local_src_Game_Task_TaskGoTo_?fTooCloseToQuitDistSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870140
@@ -346,6 +345,7 @@ __local_src_Game_Task_TaskGoTo__HEADER_CONST_50,unk_86fc70
 __local_src_Game_Task_TaskGoTo__MAX_HORIZ_MOUSE_ACCEL,unk_86fc68
 __local_src_Game_Task_TaskGoTo__MIN_HORIZONTAL_ACCEL,unk_c18d30
 __local_src_Game_Task_TaskGoTo__$Ed[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],unknown_libname_196
+__local_src_Game_Task_TaskGoTo__g_PedIkDiffDot,unk_c18d48
 __local_src_Game_Task_TaskGoTo__g_VehicleAtRestSqr,unk_86fc74
 __real@00000000,fZero
 __real@38000000,unk_858b14
@@ -366,6 +366,7 @@ __real@3f6c49ba,unk_86cd98
 __real@3f800000,fOne
 __real@3f8ccccd,unk_858f14
 __real@3fc00000,unk_858ce8
+__real@3fd921fb60000000,unk_870190
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi

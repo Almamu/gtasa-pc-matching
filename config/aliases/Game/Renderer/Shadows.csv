@@ -80,7 +80,7 @@ _RwMatrixScale,_Z13RwMatrixScaleP11RwMatrixTagPK5RwV3d15RwOpCombineType
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
-__local_src_Game_Renderer_Shadows_?$S21@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4IA,unk_c4b8c8
+__local_src_Game_Renderer_Shadows_?$S23@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4IA,unk_c4b8c8
 __local_src_Game_Renderer_Shadows_?IntersectEntityRenderTriangleCB@@YAPAVCVector@@PAV1@0PAX@Z,sub_709cf0
 __local_src_Game_Renderer_Shadows_?List@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAY09V4@A,unk_c4b7a8
 __local_src_Game_Renderer_Shadows_?Points@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAV4@A,unk_c4b898

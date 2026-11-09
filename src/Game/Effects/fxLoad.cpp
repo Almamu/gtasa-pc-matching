@@ -8,6 +8,8 @@
 #include "fxUtils.h"
 #include "../Core/KeyGen.h"
 #include "../RwStuff/TxdStore.h"
+// the original's file works out Camera.h's constants at startup (850540, #383)
+#include "../Core/Camera.h"
 
 int32 OpenFile(const char *pFilename, const char *pReadString);
 int32 CloseFile(int32 id);

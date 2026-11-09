@@ -30,22 +30,28 @@ enum
 
 // Not const: the DWARF types these file-scope tuning values as plain float (with `_ZL` linkage names), and here they're
 // loads from .data. PC's values aren't all Android's: the decrements are positive and subtracted, and the thrust's
-// frequencies are the other way round (1.0 at its minimum, 0.93 at its maximum), with the same range.
+// frequencies are the other way round (1.0 at its minimum, 0.93 at its maximum), with the same range. PC also works out a
+// range for each pair at startup (the file's static initializers, 84c780 to 84c820), where Android has only the thrust's;
+// those Android doesn't name keep placeholders, from the addresses of their values.
 static float AE_JETPACK_MASTER_VOLUME = 0.0f;
 static float AE_JETPACK_GAS_MIN_VOLUME = -100.0f;
 static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
+static float unk_b613a4 = AE_JETPACK_GAS_MAX_VOLUME - AE_JETPACK_GAS_MIN_VOLUME;
 static float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
+static float unk_8ae5fc = 0.56f;
+static float unk_b613a8 = unk_8ae5fc - AE_JETPACK_GAS_MIN_FREQ;
 static float AE_JETPACK_THRUST_MIN_VOLUME = -100.0f;
 static float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
+static float unk_b613ac = AE_JETPACK_THRUST_MAX_VOLUME - AE_JETPACK_THRUST_MIN_VOLUME;
 static float AE_JETPACK_THRUST_MIN_FREQ = 1.0f;
 static float AE_JETPACK_THRUST_MAX_FREQ = 0.93f;
-// AE_JETPACK_THRUST_MAX_FREQ - AE_JETPACK_THRUST_MIN_FREQ, set at startup by the original's initialiser, still in asm
-// (sub_84c7e0). Initialised here, cl would add an initialiser of its own in .CRT$XCU, which the link has nowhere to put.
-static float AE_JETPACK_THRUST_FREQ_RANGE;
+static float AE_JETPACK_THRUST_FREQ_RANGE = AE_JETPACK_THRUST_MAX_FREQ - AE_JETPACK_THRUST_MIN_FREQ;
 static float AE_JETPACK_ROAR_MIN_VOLUME = 2.0f;
 static float AE_JETPACK_ROAR_MAX_VOLUME = 11.0f;
+static float unk_b613b4 = AE_JETPACK_ROAR_MAX_VOLUME - AE_JETPACK_ROAR_MIN_VOLUME;
 static float AE_JETPACK_ROAR_MIN_FREQ = 0.4f;
 static float AE_JETPACK_ROAR_MAX_FREQ = 0.71f;
+static float unk_b613b8 = AE_JETPACK_ROAR_MAX_FREQ - AE_JETPACK_ROAR_MIN_FREQ;
 static float AE_JETPACK_ROAR_FREQ_RANGE_ANGLE = 0.2f;
 static float AE_ROAR_DEC = 0.3f;
 static float AE_ROAR_INC = 0.3f;
@@ -55,6 +61,23 @@ static float AE_GAS_DEC = 7.1f;
 static float AE_GAS_INC = 6.0f;
 static float AE_THRUST_DEC = 5.0f;
 static float AE_THRUST_INC = 15.0f;
+
+// More ranges worked out at startup (84c840 to 84c8c0), from values that only sub_4e2ee0 (still in asm) reads, which Android
+// has as literals. Only the values the ranges are made from are here.
+static float unk_8ae658 = 0.8f;
+static float unk_8ae65c = 1.2f;
+static float unk_b613bc = unk_8ae65c - unk_8ae658;
+static float unk_8ae668 = 0.8f;
+static float unk_8ae66c = 1.6f;
+static float unk_b613c0 = unk_8ae66c - unk_8ae668;
+static float unk_8ae67c = 0.8f;
+static float unk_8ae680 = 1.2f;
+static float unk_b613c4 = unk_8ae680 - unk_8ae67c;
+static float unk_8ae68c = 1.0f;
+static float unk_8ae690 = 1.6f;
+static float unk_b613c8 = unk_8ae690 - unk_8ae68c;
+static float unk_8ae69c = 0.5f;
+static float unk_b613cc = 1.0f - unk_8ae69c;
 
 void CAEPedAudioEntity::Initialise(CEntity *pPed)
 {

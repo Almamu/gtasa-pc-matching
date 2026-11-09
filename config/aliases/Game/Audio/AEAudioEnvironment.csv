@@ -1,4 +1,10 @@
 name,label
+??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
+??4CMatrix@@QAEAAV0@ABV0@@Z,_ZN7CMatrixaSERKS_
+?AE_1ST_PERSON_PULLBACK_DIST@@3MA,unk_8ac26c
+?AE_BOOM_MIKE_LENGTH@@3MA,unk_8ac264
+?AE_MIN_MIKE_DIST_TO_PLAYER@@3MA,unk_8ac268
+?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@0@Z,_ZN19CAEAudioEnvironment27GetPositionRelativeToCameraEP7CVectorS1_
 ?Get_Just_Switched_Status@CCamera@@QAEEXZ,dummy_50AE10
 ?Normalise@CVector@@QAEXXZ,_ZN7CVector9NormaliseEv

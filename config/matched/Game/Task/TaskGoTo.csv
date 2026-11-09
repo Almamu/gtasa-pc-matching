@@ -306,3 +306,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 852860,src/Game/Task/TaskGoTo.cpp,_$E[?unk_c18db4@@3MA],matching,16,90,,,,
 852870,src/Game/Task/TaskGoTo.cpp,_$E[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],matching,32,90,,,,
 856950,src/Game/Task/TaskGoTo.cpp,_$Ed[?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A],matching,16,90,,,,
+852840,src/Game/Task/TaskGoTo.cpp,_$E[_g_PedIkDiffDot],matching,16,90,,,,
