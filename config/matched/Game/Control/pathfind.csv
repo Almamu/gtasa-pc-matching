@@ -86,7 +86,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 452090,src/Game/Control/pathfind.cpp,?Find2NodesForCarCreation@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@1_N@Z,equivalent,208,90,,,,
 452160,src/Game/Control/pathfind.cpp,?SwitchOffNodeAndNeighbours@CPathFind@@QAEXPAVCPathNode@@PAPAV2@1_N2@Z,equivalent,272,90,,,,
 452270,src/Game/Control/pathfind.cpp,?CompleteNewInterior@CPathFind@@QAEXPAVCNodeAddress@@@Z,matching,1264,90,,,,
-452760,src/Game/Control/pathfind.cpp,?ComputeRoute@CPathFind@@QAEXEABVCVector@@0ABVCNodeAddress@@AAVCNodeRoute@@@Z,nonmatching,192,90,,,,
+452760,src/Game/Control/pathfind.cpp,?ComputeRoute@CPathFind@@QAEXEABVCVector@@0ABVCNodeAddress@@AAVCNodeRoute@@@Z,matching,192,90,,,,
 452820,src/Game/Control/pathfind.cpp,?SwitchRoadsOffInAreaForOneRegion@CPathFind@@QAEXMMMMMM_N0H0@Z,matching,464,90,,,,
 4529f0,src/Game/Control/pathfind.cpp,?LoadPathFindData@CPathFind@@QAEXPAURwStream@@H@Z,equivalent,656,90,,,,
 452c80,src/Game/Control/pathfind.cpp,?SwitchRoadsOffInArea@CPathFind@@QAEXMMMMMM_N00@Z,matching,640,90,,,,
