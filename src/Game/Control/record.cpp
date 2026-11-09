@@ -9,6 +9,8 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/train.h"
+#include "replay.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a300-84a3a0, #383)
 #include "../Core/Camera.h"
 
@@ -71,6 +73,88 @@ void CVehicleRecording::ShutDown()
     }
 }
 #endif
+
+void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
+{
+    if (CReplay::Mode == 1)
+        return;
+
+    for (Int32 C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C])
+        {
+            if (pVehicleForPlayback[C] == NULL || pVehicleForPlayback[C]->m_nPhysicalFlags.bRenderScorched)
+            {
+                StopPlaybackWithIndex(C);
+            }
+            else if (!bUseCarAI[C])
+            {
+                if (!bPlaybackPaused[C])
+                {
+                    if (PlaybackSpeed[C] * (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) *
+                            0.25f >
+                        500.0f)
+                        printf("That's a really big step\n");
+                    PlaybackRunningTime[C] +=
+                        PlaybackSpeed[C] *
+                        (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) * 0.25f;
+                }
+
+                CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackIndex[C]];
+                CVehicleStateEachFrame *pVehNextState = pVehState + 1;
+
+                while (PlaybackRunningTime[C] > pVehNextState->TimeInRecording &&
+                       pVehNextState < (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
+                {
+                    PlaybackIndex[C] += sizeof(CVehicleStateEachFrame);
+                    pVehState++;
+                    pVehNextState++;
+                }
+
+                while (PlaybackRunningTime[C] < pVehState->TimeInRecording &&
+                       pVehState > (CVehicleStateEachFrame *)pPlaybackBuffer[C])
+                {
+                    PlaybackIndex[C] -= sizeof(CVehicleStateEachFrame);
+                    pVehState--;
+                    pVehNextState--;
+                }
+
+                if (pVehNextState >= (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
+                {
+                    if (bPlaybackLooped[C])
+                    {
+                        PlaybackRunningTime[C] = 0.0f;
+                        PlaybackIndex[C] = 0;
+                    }
+                    else
+                    {
+                        StopPlaybackRecordedCar(pVehicleForPlayback[C]);
+                    }
+                }
+                else
+                {
+                    RestoreInfoForCar(pVehicleForPlayback[C], pVehState, false);
+                    float Interpolation = (PlaybackRunningTime[C] - pVehState->TimeInRecording) /
+                                          (pVehNextState->TimeInRecording - pVehState->TimeInRecording);
+                    InterpolateInfoForCar(pVehicleForPlayback[C], pVehNextState, Interpolation);
+
+                    if (pVehicleForPlayback[C]->GetVehicleType() == VEHICLE_TYPE_TRAIN)
+                    {
+                        ((CTrain *)pVehicleForPlayback[C])->FindPositionOnTrackFromCoors();
+                    }
+
+                    pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
+                    pVehicleForPlayback[C]->RemoveAndAdd();
+                    pVehicleForPlayback[C]->UpdateRwMatrix();
+                    pVehicleForPlayback[C]->UpdateRwFrame();
+
+                    MarkSurroundingEntitiesForCollisionWithTrain(pVehicleForPlayback[C]->GetPosition(), 5.0f,
+                                                                 pVehicleForPlayback[C], true);
+                }
+            }
+        }
+    }
+}
 
 void CVehicleRecording::RestoreInfoForMatrix(CMatrix &mat, CVehicleStateEachFrame *pCarState)
 {

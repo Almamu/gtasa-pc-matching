@@ -24,6 +24,7 @@ name,label
 ?CanPlayerStartMission@CPlayerPed@@QAE_NXZ,_ZN10CPlayerPed21CanPlayerStartMissionEv
 ?Clone@CTaskSimpleUninterruptable@@UBEPAVCTask@@XZ,_ZNK26CTaskSimpleUninterruptable5CloneEv
 ?CreateWaitingCoppers@CPopulation@@SAXVCVector@@M@Z,_ZN11CPopulation20CreateWaitingCoppersE7CVectorf
+?EnableBurglaryHouses@CEntryExitManager@@SAX_N@Z,_ZN17CEntryExitManager20EnableBurglaryHousesEb
 ?FindObjectsInRange@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld18FindObjectsInRangeERK7CVectorfbPssPP7CEntitybbbbb
 ?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
@@ -50,6 +51,7 @@ name,label
 ?ProcessPed@CTaskSimpleUninterruptable@@UAE_NPAVCPed@@@Z,_ZN26CTaskSimpleUninterruptable10ProcessPedEP4CPed
 ?RemoveDodgyPedsFromRandomSlots@CStreaming@@SAXXZ,_ZN10CStreaming30RemoveDodgyPedsFromRandomSlotsEv
 ?RequestObjectsInDirection@CRenderer@@SAXABVCVector@@MH@Z,_ZN9CRenderer25RequestObjectsInDirectionERK7CVectorfi
+?ResetAreaCodeForVisibleObjects@CEntryExitManager@@SAXXZ,_ZN17CEntryExitManager30ResetAreaCodeForVisibleObjectsEv
 ?SetCamPositionForFixedMode@CCamera@@QAEXABVCVector@@0@Z,_ZN7CCamera26SetCamPositionForFixedModeERK7CVectorS2_
 ?SetEntryExitFlag@CEntryExitManager@@SAXPBDI_N@Z,_ZN17CEntryExitManager16SetEntryExitFlagEPKcjb
 ?SetPedPosition@CTaskSimple@@UAE_NPAVCPed@@@Z,_ZN11CTaskSimple14SetPedPositionEP4CPed
