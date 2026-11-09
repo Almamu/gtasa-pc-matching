@@ -517,8 +517,114 @@ bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt
     return false;
 }
 
+// Draft, kept compiled: with it defined above, cl knows the coordinates' addresses CreateDeadPedWeaponPickups hands to
+// CreateDeadPedPickupCoors don't escape, keeps them in registers across its calls and matches. One difference: the
+// original copies Temp2's x after computing its y and z (mov ecx, [esp + 0x64] / mov [esp + 0x70], ecx), and ours copies
+// it as soon as it's computed, at 458c0f. Declaration orders, Temp2 initialised in place and without the dead
+// Temp2 = PickUpCoors didn't change it
+void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float *pResultX, float *pResultY,
+                                             float *pResultZ)
+{
+    const CVector StartCoors(InX, InY, InZ);
+    CVector Temp, Temp2, PickUpCoors;
+    Int32 i = 0;
+    float RandomAngle, Dist;
+    bool bOnGround;
+
+    for (i = 0; i < 32; i++)
+    {
+        PickUpCoors = StartCoors;
+        RandomAngle = (CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f);
+        PickUpCoors.x += 1.5f * CMaths::Sin(RandomAngle);
+        PickUpCoors.y += 1.5f * CMaths::Cos(RandomAngle);
+
+        PickUpCoors.z = 0.5f + CWorld::FindGroundZFor3DCoord(PickUpCoors.x, PickUpCoors.y, PickUpCoors.z, &bOnGround, NULL);
+
+        if (bOnGround)
+        {
+            Temp = StartCoors;
+            Temp.z += 0.3f;
+
+            Temp2 = PickUpCoors;
+            Temp2 = Temp + (PickUpCoors - Temp) *
+                               (((PickUpCoors - Temp).Magnitude() + 0.4f) / (PickUpCoors - Temp).Magnitude());
+
+            Dist = CMaths::Sqrt((PickUpCoors.x - FindPlayerCoors(-1).x) * (PickUpCoors.x - FindPlayerCoors(-1).x) +
+                                (PickUpCoors.y - FindPlayerCoors(-1).y) * (PickUpCoors.y - FindPlayerCoors(-1).y));
+
+            if (Dist > 2.0f || i > 16)
+            {
+                if (i > 16 || !TestForPickupsInBubble(PickUpCoors, 1.3f))
+                {
+                    if (CWorld::GetIsLineOfSightClear(Temp2, Temp, true, i < 16, false, i < 16, false, false, false))
+                    {
+                        if (i > 16 || !CWorld::TestSphereAgainstWorld(PickUpCoors, 1.2f, NULL, false, true, false,
+                                                                      false, false, false))
+                        {
+                            *pResultX = PickUpCoors.x;
+                            *pResultY = PickUpCoors.y;
+                            *pResultZ = PickUpCoors.z;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    *pResultX = InX;
+    *pResultY = InY;
+    *pResultZ = InZ + 0.4f;
+}
+
 void CPed::CreateDeadPedPickupCoors(float *pResultX, float *pResultY, float *pResultZ)
 {
     CPickups::CreatePickupCoorsCloseToCoors(GetPosition().x, GetPosition().y, GetPosition().z, pResultX, pResultY,
                                             pResultZ);
+}
+
+void CPed::CreateDeadPedWeaponPickups()
+{
+    Int16 WeaponIndex;
+    CVector PickUpCoors, Temp, Temp2;
+
+    if (m_nPedFlags.bInVehicle || m_nPedFlags.bDoesntDropWeaponsWhenDead)
+        return;
+
+    for (WeaponIndex = 0; WeaponIndex < 13; WeaponIndex++)
+    {
+        if (m_WeaponSlots[WeaponIndex].m_eWeaponType != WEAPONTYPE_UNARMED &&
+            m_WeaponSlots[WeaponIndex].m_eWeaponType != WEAPONTYPE_DETONATOR &&
+            (m_WeaponSlots[WeaponIndex].m_nAmmoTotal != 0 || m_WeaponSlots[WeaponIndex].IsTypeMelee()))
+        {
+            CreateDeadPedPickupCoors(&PickUpCoors.x, &PickUpCoors.y, &PickUpCoors.z);
+            PickUpCoors.z += 0.3f;
+
+            if (!CPickups::TryToMerge_WeaponType(
+                    PickUpCoors, m_WeaponSlots[WeaponIndex].m_eWeaponType, PICKUP_ONCE_TIMEOUT,
+                    MIN(m_WeaponSlots[WeaponIndex].m_nAmmoTotal,
+                        AmmoForWeapon_OnStreet[m_WeaponSlots[WeaponIndex].m_eWeaponType] / 2),
+                    false))
+            {
+                if (!m_nPedFlags.bDeathPickupsPersist)
+                {
+                    CPickups::GenerateNewOne_WeaponType(
+                        PickUpCoors, m_WeaponSlots[WeaponIndex].m_eWeaponType, PICKUP_ONCE_TIMEOUT,
+                        MIN(m_WeaponSlots[WeaponIndex].m_nAmmoTotal,
+                            AmmoForWeapon_OnStreet[m_WeaponSlots[WeaponIndex].m_eWeaponType] / 2),
+                        false, NULL);
+                }
+                else
+                {
+                    CPickups::GenerateNewOne_WeaponType(
+                        PickUpCoors, m_WeaponSlots[WeaponIndex].m_eWeaponType, PICKUP_ONCE_FOR_MISSION,
+                        MIN(m_WeaponSlots[WeaponIndex].m_nAmmoTotal,
+                            AmmoForWeapon_OnStreet[m_WeaponSlots[WeaponIndex].m_eWeaponType] / 2),
+                        false, NULL);
+                }
+            }
+        }
+    }
+
+    ClearWeapons();
 }
