@@ -1490,3 +1490,94 @@ void InitModelIndices()
     miPunchbagnu = -1;
     miImyBbox = -1;
 }
+
+void CPopCycle::Initialise()
+{
+    Int32 Zone, TimeOfWeek, Time;
+    char *pLine;
+
+    CFileMgr::SetDir("DATA");
+    int32 fid = CFileMgr::OpenFile("POPCYCLE.DAT", "rb");
+    CFileMgr::SetDir("");
+
+    for (Zone = 0; Zone < POPCYCLE_ZONETYPES; Zone++)
+    {
+        for (TimeOfWeek = 0; TimeOfWeek < POPCYCLE_TIMESOFWEEK; TimeOfWeek++)
+        {
+            for (Time = 0; Time < 12; Time++)
+            {
+                for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0');
+                     pLine = CFileLoader::LoadLine(fid))
+                    ;
+
+                Int32 nMaxNumPeds, nMaxNumCars, nPercDealers, nPercGang, nPercCops, nPercOther;
+                Int32 nPercTypeGroup0, nPercTypeGroup1, nPercTypeGroup2, nPercTypeGroup3, nPercTypeGroup4,
+                    nPercTypeGroup5, nPercTypeGroup6, nPercTypeGroup7, nPercTypeGroup8, nPercTypeGroup9;
+                Int32 nPercTypeGroup10, nPercTypeGroup11, nPercTypeGroup12, nPercTypeGroup13, nPercTypeGroup14,
+                    nPercTypeGroup15, nPercTypeGroup16, nPercTypeGroup17;
+
+                sscanf(pLine, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", &nMaxNumPeds,
+                       &nMaxNumCars, &nPercDealers, &nPercGang, &nPercCops, &nPercOther, &nPercTypeGroup0,
+                       &nPercTypeGroup1, &nPercTypeGroup2, &nPercTypeGroup3, &nPercTypeGroup4, &nPercTypeGroup5,
+                       &nPercTypeGroup6, &nPercTypeGroup7, &nPercTypeGroup8, &nPercTypeGroup9, &nPercTypeGroup10,
+                       &nPercTypeGroup11, &nPercTypeGroup12, &nPercTypeGroup13, &nPercTypeGroup14, &nPercTypeGroup15,
+                       &nPercTypeGroup16, &nPercTypeGroup17);
+
+                m_nMaxNumPeds[Time][TimeOfWeek][Zone] = nMaxNumPeds;
+                m_nMaxNumCars[Time][TimeOfWeek][Zone] = nMaxNumCars;
+                m_nPercDealers[Time][TimeOfWeek][Zone] = nPercDealers;
+                m_nPercGang[Time][TimeOfWeek][Zone] = nPercGang;
+                m_nPercCops[Time][TimeOfWeek][Zone] = nPercCops;
+                m_nPercOther[Time][TimeOfWeek][Zone] = nPercOther;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][0] = nPercTypeGroup0;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][1] = nPercTypeGroup1;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][2] = nPercTypeGroup2;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][3] = nPercTypeGroup3;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][4] = nPercTypeGroup4;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][5] = nPercTypeGroup5;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][6] = nPercTypeGroup6;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][7] = nPercTypeGroup7;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][8] = nPercTypeGroup8;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][9] = nPercTypeGroup9;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][10] = nPercTypeGroup10;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][11] = nPercTypeGroup11;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][12] = nPercTypeGroup12;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][13] = nPercTypeGroup13;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][14] = nPercTypeGroup14;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][15] = nPercTypeGroup15;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][16] = nPercTypeGroup16;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][17] = nPercTypeGroup17;
+                Int32 TotalVal = 0;
+                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                {
+                    TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
+                }
+                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                {
+                    m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] =
+                        m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] * (100.0f / TotalVal);
+                }
+
+                TotalVal = 0;
+                Int32 HighestVal = 0, HighestC = 0;
+                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                {
+                    TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
+                    if (m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] >= HighestVal)
+                    {
+                        HighestVal = m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
+                        HighestC = C;
+                    }
+                }
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][HighestC] += 100 - TotalVal;
+            }
+        }
+    }
+
+    m_nCurrentTimeIndex = 0;
+    m_nCurrentTimeOfWeek = 0;
+    m_pCurrZoneInfo = NULL;
+    m_nCurrentZoneType = -1;
+
+    CFileMgr::CloseFile(fid);
+}

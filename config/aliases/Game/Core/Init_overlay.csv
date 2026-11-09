@@ -11,6 +11,7 @@ name,label
 ??_C@_03JOBMILBA@?5?0?7?$AA@,unk_86a8c8
 ??_C@_03MBJMPENK@USE?$AA@,aUse
 ??_C@_03PKAJCHBH@ped?$AA@,aPed_0
+??_C@_04DFNBDBBL@DATA?$AA@,aData
 ??_C@_04GOOOJOPP@left?$AA@,aLeft
 ??_C@_04HEGFFIHN@fist?$AA@,aFist
 ??_C@_04JMOKAGMG@down?$AA@,aDown
@@ -64,6 +65,7 @@ name,label
 ??_C@_0BF@FNDOENMA@Setup?5game?5variables?$AA@,aSetupGameVaria
 ??_C@_0BF@OIJMNHAJ@Procedural?5Interiors?$AA@,aProceduralInte
 ??_C@_0CB@PFJFLOIO@?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFd?5?$CFd@,aSFFDDDDFFDD
+??_C@_0EI@EHEJLNAE@?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aDDDDDDDDDDDD_0
 ??_C@_0L@BNEGFOHC@stream?4ini?$AA@,aStream_ini
 ??_C@_0L@CFJDNIFJ@RANDOM?4ped?$AA@,aRandom_ped
 ??_C@_0L@EJLPBHON@PEDGRP?4DAT?$AA@,aPedgrp_dat
@@ -92,6 +94,7 @@ name,label
 ??_C@_0M@NFFNHJFL@Indoors?4ped?$AA@,aIndoors_ped
 ??_C@_0M@PDCACLEI@INSTANT_HIT?$AA@,aInstant_hit
 ??_C@_0N@DAEBDONN@Load?5scripts?$AA@,aLoadScripts
+??_C@_0N@NGBAFAFD@POPCYCLE?4DAT?$AA@,aPopcycle_dat
 ??_C@_0O@FOHBPMC@devkit_memory?$AA@,aDevkit_memory
 ??_C@_0O@FPLJLBOH@Add?5Particles?$AA@,aAddParticles
 ??_C@_0O@IBCNEPHL@pe_bRadiosity?$AA@,aPe_bradiosity
@@ -218,8 +221,19 @@ name,label
 ?m_colourLeftUOffset@CPostEffects@@2HA,_ZN12CPostEffects19m_colourLeftUOffsetE
 ?m_colourRightUOffset@CPostEffects@@2HA,_ZN12CPostEffects20m_colourRightUOffsetE
 ?m_colourTopVOffset@CPostEffects@@2HA,_ZN12CPostEffects18m_colourTopVOffsetE
+?m_nCurrentTimeIndex@CPopCycle@@2HA,unk_c0bc74
+?m_nCurrentTimeOfWeek@CPopCycle@@2HA,unk_c0bc70
+?m_nCurrentZoneType@CPopCycle@@2HA,_ZN9CPopCycle18m_nCurrentZoneTypeE
+?m_nMaxNumCars@CPopCycle@@2PAY11BE@EA,unk_c0e5b8
+?m_nMaxNumPeds@CPopCycle@@2PAY11BE@EA,unk_c0e798
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
 ?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
+?m_nPercCops@CPopCycle@@2PAY11BE@EA,unk_c0e018
+?m_nPercDealers@CPopCycle@@2PAY11BE@EA,unk_c0e3d8
+?m_nPercGang@CPopCycle@@2PAY11BE@EA,unk_c0e1f8
+?m_nPercOther@CPopCycle@@2PAY11BE@EA,unk_c0de38
+?m_nPercTypeGroup@CPopCycle@@2PAY21BE@BC@EA,unk_c0bc78
+?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_pWorkingMatrix1@CGame@@2PAURwMatrixTag@@A,_ZN5CGame17m_pWorkingMatrix1E
 ?m_pWorkingMatrix2@CGame@@2PAURwMatrixTag@@A,_ZN5CGame17m_pWorkingMatrix2E
 ?mi2player@@3GA,_mi2player
