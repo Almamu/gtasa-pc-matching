@@ -4,6 +4,8 @@
 #include "../Core/Game.h"
 #include "../Maths/Maths.h"
 #include "../Core/Placeable.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/weather.h"
 
@@ -55,6 +57,59 @@ float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float
         return 340.0f / (fRelativeVelocityMpS + 340.0f);
     }
 }
+
+#ifdef NONMATCHING
+// Android's source. The original keeps the mike position on the x87 stack across the end of the switch and starts the
+// first dot product in each case, while this copies `MikePosition` out of the operator's temporary through memory (a frame
+// 12 bytes bigger) and uses edi for pOriginalPosition. Writing the rest out in each case gives the right frame, but cl
+// then merges the cases from the mike position on, where the original only merges from the first dot product's second
+// add. A member-wise CVector::operator= and `+=`/`-=` forms were further off.
+void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition, CVector *pOriginalPosition)
+{
+    CMatrix CameraMatrix;
+    CVector TranslatedPosition;
+    CVector CamToPlayer;
+    CVector MikePosition;
+    float fDistToPlayer;
+    float fBoomMikeLength;
+
+    if (pOriginalPosition)
+    {
+        switch (TheCamera.Cams[TheCamera.ActiveCam].Mode)
+        {
+        case 7:
+        case 8:
+        case 16:
+            CameraMatrix = TheCamera.GetMatrix();
+            MikePosition = TheCamera.GetPosition() - AE_1ST_PERSON_PULLBACK_DIST * CameraMatrix.GetForward();
+            break;
+
+        default:
+        {
+            CPlayerPed *pPlayer = FindPlayerPed(-1);
+            if (pPlayer)
+            {
+                CamToPlayer = pPlayer->GetPosition() - TheCamera.GetPosition();
+                fDistToPlayer = CamToPlayer.Magnitude();
+            }
+            else
+                fDistToPlayer = AE_MIN_MIKE_DIST_TO_PLAYER;
+
+            fBoomMikeLength = MAX(0.0f, MIN(fDistToPlayer - AE_MIN_MIKE_DIST_TO_PLAYER, AE_BOOM_MIKE_LENGTH));
+            CameraMatrix = TheCamera.GetMatrix();
+            MikePosition = TheCamera.GetPosition() + fBoomMikeLength * CameraMatrix.GetForward();
+            break;
+        }
+        }
+
+        TranslatedPosition = *pOriginalPosition - MikePosition;
+
+        pRelativePosition->x = -DotProduct(TranslatedPosition, CameraMatrix.GetRight());
+        pRelativePosition->y = DotProduct(TranslatedPosition, CameraMatrix.GetForward());
+        pRelativePosition->z = DotProduct(TranslatedPosition, CameraMatrix.GetUp());
+    }
+}
+#endif
 
 void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition, CPlaceable *pPlaceableObject)
 {
