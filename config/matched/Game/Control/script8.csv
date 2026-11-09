@@ -19,6 +19,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e1b0,src/Game/Control/script8.cpp,?GetResponseTaskType@CEventEditableResponse@@QBEHXZ,matching,16,90,,,,
 48e360,src/Game/Control/script8.cpp,??0CTaskSimpleSay@@QAE@HH@Z,matching,48,90,,,,
 48e390,src/Game/Control/script8.cpp,?Clone@CTaskSimpleSay@@UBEPAVCTask@@XZ,matching,144,90,8385b0,32,cc,8385b0
+48e420,src/Game/Control/script8.cpp,?GetTaskType@CTaskSimpleSay@@UBEHXZ,matching,16,90,,,,
 48e430,src/Game/Control/script8.cpp,?MakeAbortable@CTaskSimpleSay@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 48e440,src/Game/Control/script8.cpp,?ProcessPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z,matching,128,90,,,,
 48e4e0,src/Game/Control/script8.cpp,??1CTaskSimpleSay@@UAE@XZ,matching,16,90,,,,
