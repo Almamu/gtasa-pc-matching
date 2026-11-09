@@ -3,6 +3,7 @@ name,label
 ??0CTaskComplexFallToDeath@@QAE@HABVCVector@@_N1@Z,CTaskComplex_870520__ctor
 ??0CTaskSimpleClimb@@QAE@PAVCEntity@@ABVCVector@@MEC_N@Z,CTaskSimpleClimb__ctor
 ??0CTaskSimpleDead@@QAE@H_N@Z,_ZN15CTaskSimpleDeadC2Eib
+??0CTaskSimpleHitHead@@QAE@XZ,CTaskSimpleHitHead__ctor
 ??0CTaskSimpleInAir@@QAE@_N00@Z,_ZN16CTaskSimpleInAirC2Ebbb
 ??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,_ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity
 ??1CTaskComplexFallAndGetUp@@UAE@XZ,CTaskComplexFallAndGetUp__dtor
@@ -31,6 +32,7 @@ name,label
 ?ClearTasks@CPedIntelligence@@QAEX_N0@Z,_ZN16CPedIntelligence10ClearTasksEbb
 ?Clone@CTaskComplexFallAndStayDown@@UBEPAVCTask@@XZ,CTask_870480__clone
 ?Clone@CTaskComplexInAirAndLand@@UBEPAVCTask@@XZ,_ZNK24CTaskComplexInAirAndLand5CloneEv
+?Clone@CTaskComplexJump@@UBEPAVCTask@@XZ,?clone@CTaskComplexJump@@UAEPAXCTask@@@Z
 ?Clone@CTaskSimpleLand@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleLand5CloneEv
 ?ControlSubTask@CTaskComplexFallAndStayDown@@UAEPAVCTask@@PAVCPed@@@Z,CTask_870480__m28
 ?ControlSubTask@CTaskComplexInAirAndLand@@UAEPAVCTask@@PAVCPed@@@Z,_ZN24CTaskComplexInAirAndLand14ControlSubTaskEP4CPed
@@ -38,13 +40,16 @@ name,label
 ?CreateFirstSubTask@CTaskComplexFallAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexFallAndGetUp__m24
 ?CreateFirstSubTask@CTaskComplexFallAndStayDown@@UAEPAVCTask@@PAVCPed@@@Z,CTask_870480__m24
 ?CreateFirstSubTask@CTaskComplexInAirAndLand@@UAEPAVCTask@@PAVCPed@@@Z,_ZN24CTaskComplexInAirAndLand18CreateFirstSubTaskEP4CPed
+?CreateFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
 ?CreateNextSubTask@CTaskComplexFallAndStayDown@@UAEPAVCTask@@PAVCPed@@@Z,CTask_870480__m20
 ?CreateNextSubTask@CTaskComplexInAirAndLand@@UAEPAVCTask@@PAVCPed@@@Z,_ZN24CTaskComplexInAirAndLand17CreateNextSubTaskEP4CPed
+?CreateNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
 ?CreateNextSubTask@CTaskComplexStuckInAir@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexStuckInAir__m20
 ?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,_ZN8CPickups29CreatePickupCoorsCloseToCoorsEfffPfS0_S0_
 ?CreateSubTask@CTaskComplexFallAndGetUp@@AAEPAVCTask@@H@Z,sub_678900
 ?CreateSubTask@CTaskComplexFallAndStayDown@@AAEPAVCTask@@H@Z,sub_678bd0
 ?CreateSubTask@CTaskComplexGetUpAndStandStill@@AAEPAVCTask@@H@Z,sub_678170
+?CreateSubTask@CTaskComplexJump@@AAEPAVCTask@@HPAVCPed@@@Z,CTaskComplexJump__createJumpSubtask
 ?CreateSubTask@CTaskComplexStuckInAir@@AAEPAVCTask@@HPAVCPed@@@Z,sub_67ba80
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
 ?GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z,_ZN6CStats23GetFatAndMuscleModifierE17eStatModAbilities
@@ -57,10 +62,12 @@ name,label
 ?MakeAbortable@CTaskComplexFallAndStayDown@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_870480__m18
 ?MakeAbortable@CTaskSimpleClimb@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleClimb__m18
 ?MakeAbortable@CTaskSimpleGetUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleGetUp__m18
+?MakeAbortable@CTaskSimpleInAir@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleJumpInAir__m18
 ?MakeAbortable@CTaskSimpleJetPack@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleLand@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleLand13MakeAbortableEP4CPediPK6CEvent
 ?ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z,CTaskSimpleClimb__m1C
 ?ProcessPed@CTaskSimpleFall@@UAE_NPAVCPed@@@Z,CTaskSimpleFall__m1C
+?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z,CTaskSimpleJumpInAir__m1C
 ?ProcessPed@CTaskSimpleJetPack@@UAE_NPAVCPed@@@Z,_ZN18CTaskSimpleJetPack10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleJump@@UAE_NPAVCPed@@@Z,CTaskSimpleJumpLaunch__m1C
 ?ProcessPed@CTaskSimpleLand@@UAE_NPAVCPed@@@Z,_ZN15CTaskSimpleLand10ProcessPedEP4CPed
@@ -83,9 +90,3 @@ __real@3e99999a,unk_858c24
 __real@3f400000,unk_858f34
 __real@3f800000,fOne
 __real@c1000000,unk_85b320
-?Clone@CTaskComplexJump@@UBEPAVCTask@@XZ,?clone@CTaskComplexJump@@UAEPAXCTask@@@Z
-?CreateFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
-?CreateNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z,?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
-?MakeAbortable@CTaskSimpleInAir@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleJumpInAir__m18
-?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z,CTaskSimpleJumpInAir__m1C
-?CreateSubTask@CTaskComplexJump@@AAEPAVCTask@@HPAVCPed@@@Z,CTaskComplexJump__createJumpSubtask
