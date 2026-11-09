@@ -7255,25 +7255,28 @@ static const uint32 GEARCHANGE_INTERVAL = 1000;
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
-/* 30 bytes off, same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
+/* 4 bytes off (one load's place), same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
    if-chain (firetruck, tank, the moving collision models, tow trucks, then hydraulics and the boost jump); the bomb is
    used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
    ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
    before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
    m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f; bForceStatic tests m_aRatioHistory[3]
    == 1.0f four times (integer compares, as CBike's); the taxi boost is `nCarFlags += 0x10` (an `add`); the passenger
-   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared, as 0.0f, just before the engine test (at the top
-   it costs a slot and a store); fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
+   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared at the top, as 0.0f, before fFriction, AND set to
+   0.0f again just before the engine test (only at the top it costs a slot and a store; only before the test, or with
+   no initialiser at the top, edi and ebp swap between fDriveForce and fFriction for the ProcessCarWheelPair calls);
+   fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
    mass in two statements; the throttle and steer angle tests compare with double zeros (`fcomp qword`);
    fSteerLimitNotSkid is set to 1.0f in an else; the two water tests are `GetModelIndex() == 539 || cheat && (...)`
    (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
-   different: fDriveForce and fFriction get edi and ebp the other way round for the three ProcessCarWheelPair calls
-   (their declarations' places and order change nothing), and the hydraulic damping's turn offset copies its x after
-   its z where cl copies it after its own store (passing the sum straight to ApplyTurnForce changes nothing) */
+   different: the hydraulic damping's turn offset copies its x after its z where cl copies it after its own store
+   (passing the sum straight to ApplyTurnForce, `m_pMat` for GetMatrix(), a `const CVector &`, `+=` or a local for
+   the Multiply3x3 change nothing or much more) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;
     static float fThrust;
+    float fDriveForce = 0.0f;
     float fFriction = 0.0f;
     // nCarFlags (ProcessAI's nProcContFlags): 1 extra grip and drive force (the car cheats, AI cars chasing a wanted
     // player, the rc bandit), 2 more of both (a chaser far behind), 8 bogged down in soft ground (no bump shakes),
@@ -7696,7 +7699,7 @@ void CAutomobile::ProcessControl()
         else if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             nDriveForceCheat = 1;
 
-        float fDriveForce = 0.0f;
+        fDriveForce = 0.0f;
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
         {
             // Columns: the call at 5573:42 and the vdiv at 5574:16 (`/=`) with the mass at 19 fit these two
