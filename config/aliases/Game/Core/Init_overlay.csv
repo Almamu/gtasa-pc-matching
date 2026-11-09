@@ -15,6 +15,7 @@ name,label
 ??_C@_04GOOOJOPP@left?$AA@,aLeft
 ??_C@_04HEGFFIHN@fist?$AA@,aFist
 ??_C@_04JMOKAGMG@down?$AA@,aDown
+??_C@_04MLLLIHIP@null?$AA@,aNull
 ??_C@_05DHJDAOHK@right?$AA@,aRight
 ??_C@_05DIALNFFA@?$CFs?5?$CFd?$AA@,aSD_0
 ??_C@_05DNIIFBMG@?$CFs?5?$CFs?$AA@,aSS_1
@@ -53,6 +54,7 @@ name,label
 ??_C@_0BA@GHAKPKJA@Invalid?5version?$AA@,aInvalidVersion
 ??_C@_0BA@HOLJFLJD@Setup?5streaming?$AA@,aSetupStreaming
 ??_C@_0BA@ICAONEBP@grandtheftauto3?$AA@,aGrandtheftauto
+??_C@_0BA@KAGBKIC@DATA?2WEAPON?4DAT?$AA@,aDataWeapon_dat
 ??_C@_0BA@KCBDNLNH@Load?5animations?$AA@,aLoadAnimations
 ??_C@_0BA@PJLLJHEG@radarRingPlaneA?$AA@,aRadarringplanea
 ??_C@_0BB@BIEJAEKF@Loading?5the?5Game?$AA@,aLoadingTheGame
@@ -70,8 +72,11 @@ name,label
 ??_C@_0BF@FNDOENMA@Setup?5game?5variables?$AA@,aSetupGameVaria
 ??_C@_0BF@OIJMNHAJ@Procedural?5Interiors?$AA@,aProceduralInte
 ??_C@_0BL@BIFKEKGD@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFs?5?$CFd?5?$CFd?5?$CFd?5?$CFf?$AA@,aSFFFSDDDF
+??_C@_0BO@ELBGGGJP@?$CFs?5?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFd?$AA@,aSSFFFFDDDD
 ??_C@_0CB@PFJFLOIO@?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFd?5?$CFd@,aSFFDDDDFFDD
+??_C@_0CE@MHIFNKDK@?$CFs?5?$CFs?5?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFs?5?$CFd?5?$CFx@,aSSSFFDDDSDXS
 ??_C@_0EI@EHEJLNAE@?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aDDDDDDDDDDDD_0
+??_C@_0FK@KOJKCPC@?$CFs?5?$CFs?5?$CFs?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFs?5?$CFd?5?$CFd@,aSSSFFDDDSDDFFF
 ??_C@_0L@BNEGFOHC@stream?4ini?$AA@,aStream_ini
 ??_C@_0L@CFJDNIFJ@RANDOM?4ped?$AA@,aRandom_ped
 ??_C@_0L@EJLPBHON@PEDGRP?4DAT?$AA@,aPedgrp_dat
@@ -107,6 +112,7 @@ name,label
 ??_C@_0O@FOHBPMC@devkit_memory?$AA@,aDevkit_memory
 ??_C@_0O@FPLJLBOH@Add?5Particles?$AA@,aAddParticles
 ??_C@_0O@IBCNEPHL@pe_bRadiosity?$AA@,aPe_bradiosity
+??_C@_0O@KBJELJIE@ENDWEAPONDATA?$AA@,aEndweapondata
 ??_C@_0P@BFGPCCBJ@MODELS?2HUD?4TXD?$AA@,aModelsHud_txd
 ??_C@_0P@DJDFIJK@radarRingPlane?$AA@,aRadarringplane
 ??_C@_0P@FIKBPCLK@DATA?2melee?4dat?$AA@,aDataMelee_dat
@@ -321,6 +327,7 @@ name,label
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
 ?ms_fLODDistance@CDraw@@1MA,_ZN5CDraw15ms_fLODDistanceE
 ?ms_memoryAvailable@CStreaming@@2IA,_ZN10CStreaming18ms_memoryAvailableE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numAnimAssocDefinitions@CAnimManager@@1HA,_animationStyleCount
 ?ms_numAnimations@CAnimManager@@1HA,_ZN12CAnimManager16ms_numAnimationsE
 ?pAmbient@@3PAURpLight@@A,pAmbient
@@ -347,11 +354,15 @@ __local_src_Game_Core_Init_overlay__unk_86ab84,unk_86ab84
 __local_src_Game_Core_Init_overlay__unk_bd0130,unk_bd0130
 __local_src_Game_Core_Init_overlay__unk_bd0134,unk_bd0134
 __real@00000000,fZero
+__real@3bc49ba6,unk_859cdc
+__real@3ca3d70a,unk_858b38
 __real@3d088889,unk_858f10
 __real@3d800000,unk_858620
+__real@3dcccccd,unk_858b1c
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
 __real@41200000,unk_85862c
+__real@42480000,unk_858b40
 __real@42c80000,unk_858628
 __stricmp,strcasecmp
 _atoi,atoi

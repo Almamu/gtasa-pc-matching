@@ -28,6 +28,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5bd5d0,src/Game/Core/Init_overlay.cpp,?SetDefaultMissionPedGroupDecisionMaker@CDecisionMakerTypes@@QAEXABVCDecisionMaker@@@Z,matching,48,90,,,,
 5bd600,src/Game/Core/Init_overlay.cpp,?InitialiseRenderWare@CGame@@SA_NXZ,matching,432,90,,,,
 5bd7b0,src/Game/Core/Init_overlay.cpp,?ReadPlayerCoordsFile@@YAXXZ,matching,128,90,,,,
+5be670,src/Game/Core/Init_overlay.cpp,?LoadWeaponData@CWeaponInfo@@SAXXZ,matching,1872,90,,,,
 5bedc0,src/Game/Core/Init_overlay.cpp,?LoadMeleeData@CTaskSimpleFight@@SAXXZ,matching,1392,90,,,,
 5bf330,src/Game/Core/Init_overlay.cpp,?Init@?$CLinkList@PAVCAnimBlendHierarchy@@@@QAEXH@Z,matching,96,90,,,,
 5bf390,src/Game/Core/Init_overlay.cpp,?Initialise3D@@YAHPAX@Z,matching,32,90,,,,

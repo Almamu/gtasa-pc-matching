@@ -75,6 +75,7 @@
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/ProcObjects.h"
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
@@ -1738,6 +1739,327 @@ void CTaskSimpleFight::LoadMeleeData()
         // `continue` one common tail (lines 5284-5291 have no code), which puts the loop's latch after the
         // '#'/'\0' test as in the original (a dead filePosn++ compiles the same)
         lineNo++;
+    }
+
+    CFileMgr::CloseFile(fid);
+}
+
+#ifdef NONMATCHING
+// PC's has no colorcycle.dat part and works the sun's direction out from two angles. What differs: the original keeps
+// the hour in two stack counters (the hour and twice it) with a third counting down, and lays the sscanf locals out
+// in another order (a 0xe0 frame against this 0xd8)
+void CTimeCycle::Initialise(bool bPalFile)
+{
+    int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG,
+        nSkyBotB;
+    int32 nDirR, nDirG, nDirB, nSunCoreR, nSunCoreG, nSunCoreB, nSunCoronaR, nSunCoronaG, nSunCoronaB;
+    float fSunSize, fSpriteSize, fSpriteBrightness, fFarClip, fFogStart, fLightsOnGroundBrightness;
+    Int32 nShadowStrength, nLightShadowStrength, nPoleShadowStrength, nCloudR, nCloudG, nCloudB;
+    Int32 nFluffBotR, nFluffBotG, nFluffBotB, nHighLightMinIntensity, nWaterFogAlpha;
+    float fWaterRed, fWaterGreen, fWaterBlue, fWaterAlpha;
+    float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
+    float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
+    float fCloudAlpha;
+    float fDirLightMult;
+    int32 fid;
+    int i;
+    Int16 Weathers;
+    char *pLine;
+
+    CFileMgr::SetDir("DATA");
+    fid = CFileMgr::OpenFile("TIMECYC.DAT", "rb");
+    CFileMgr::SetDir("");
+
+    for (i = 0; i < 23; i++)
+    {
+        for (Weathers = 0; Weathers < 8; Weathers++)
+        {
+            for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0');
+                 pLine = CFileLoader::LoadLine(fid))
+                ;
+
+            sscanf(pLine,
+                   "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %f %f %f %d %d %d %f %f %f %d %d %d "
+                   "%d %d %d %f %f %f %f  %f %f %f %f  %f %f %f %f %f %d %d %f",
+                   &nAmbR, &nAmbG, &nAmbB, &nAmbR_Obj, &nAmbG_Obj, &nAmbB_Obj, &nDirR, &nDirG, &nDirB, &nSkyTopR,
+                   &nSkyTopG, &nSkyTopB, &nSkyBotR, &nSkyBotG, &nSkyBotB, &nSunCoreR, &nSunCoreG, &nSunCoreB,
+                   &nSunCoronaR, &nSunCoronaG, &nSunCoronaB, &fSunSize, &fSpriteSize, &fSpriteBrightness,
+                   &nShadowStrength, &nLightShadowStrength, &nPoleShadowStrength, &fFarClip, &fFogStart,
+                   &fLightsOnGroundBrightness, &nCloudR, &nCloudG, &nCloudB, &nFluffBotR, &nFluffBotG, &nFluffBotB,
+                   &fWaterRed, &fWaterGreen, &fWaterBlue, &fWaterAlpha, &fPostFx1Alpha, &fPostFx1Red, &fPostFx1Green,
+                   &fPostFx1Blue, &fPostFx2Alpha, &fPostFx2Red, &fPostFx2Green, &fPostFx2Blue, &fCloudAlpha,
+                   &nHighLightMinIntensity, &nWaterFogAlpha, &fDirLightMult);
+
+            m_nAmbientRed[Weathers][i] = nAmbR;
+            m_nAmbientGreen[Weathers][i] = nAmbG;
+            m_nAmbientBlue[Weathers][i] = nAmbB;
+            m_nAmbientRed_Obj[Weathers][i] = nAmbR_Obj;
+            m_nAmbientGreen_Obj[Weathers][i] = nAmbG_Obj;
+            m_nAmbientBlue_Obj[Weathers][i] = nAmbB_Obj;
+            m_nSkyTopRed[Weathers][i] = nSkyTopR;
+            m_nSkyTopGreen[Weathers][i] = nSkyTopG;
+            m_nSkyTopBlue[Weathers][i] = nSkyTopB;
+            m_nSkyBottomRed[Weathers][i] = nSkyBotR;
+            m_nSkyBottomGreen[Weathers][i] = nSkyBotG;
+            m_nSkyBottomBlue[Weathers][i] = nSkyBotB;
+            m_nSunCoreRed[Weathers][i] = nSunCoreR;
+            m_nSunCoreGreen[Weathers][i] = nSunCoreG;
+            m_nSunCoreBlue[Weathers][i] = nSunCoreB;
+            m_nSunCoronaRed[Weathers][i] = nSunCoronaR;
+            m_nSunCoronaGreen[Weathers][i] = nSunCoronaG;
+            m_nSunCoronaBlue[Weathers][i] = nSunCoronaB;
+            m_fSunSize[Weathers][i] = fSunSize * 10.0f + 0.5f;
+            m_fSpriteSize[Weathers][i] = fSpriteSize * 10.0f + 0.5f;
+            m_fSpriteBrightness[Weathers][i] = fSpriteBrightness * 10.0f + 0.5f;
+            m_nShadowStrength[Weathers][i] = nShadowStrength;
+            m_nLightShadowStrength[Weathers][i] = nLightShadowStrength;
+            m_nPoleShadowStrength[Weathers][i] = nPoleShadowStrength;
+            m_fFarClip[Weathers][i] = fFarClip;
+            m_fFogStart[Weathers][i] = fFogStart;
+            m_fLightsOnGroundBrightness[Weathers][i] = fLightsOnGroundBrightness * 10.0f + 0.5f;
+            m_nLowCloudsRed[Weathers][i] = nCloudR;
+            m_nLowCloudsGreen[Weathers][i] = nCloudG;
+            m_nLowCloudsBlue[Weathers][i] = nCloudB;
+            m_nFluffyCloudsBottomRed[Weathers][i] = nFluffBotR;
+            m_nFluffyCloudsBottomGreen[Weathers][i] = nFluffBotG;
+            m_nFluffyCloudsBottomBlue[Weathers][i] = nFluffBotB;
+            m_fWaterRed[Weathers][i] = fWaterRed;
+            m_fWaterGreen[Weathers][i] = fWaterGreen;
+            m_fWaterBlue[Weathers][i] = fWaterBlue;
+            m_fWaterAlpha[Weathers][i] = fWaterAlpha;
+            m_fPostFx1Red[Weathers][i] = fPostFx1Red;
+            m_fPostFx1Green[Weathers][i] = fPostFx1Green;
+            m_fPostFx1Blue[Weathers][i] = fPostFx1Blue;
+            m_fPostFx2Red[Weathers][i] = fPostFx2Red;
+            m_fPostFx2Green[Weathers][i] = fPostFx2Green;
+            m_fPostFx2Blue[Weathers][i] = fPostFx2Blue;
+            m_fPostFx1Alpha[Weathers][i] = fPostFx1Alpha * 2.0f;
+            m_fPostFx2Alpha[Weathers][i] = fPostFx2Alpha * 2.0f;
+            m_fCloudAlpha[Weathers][i] = fCloudAlpha;
+            m_nHighLightMinIntensity[Weathers][i] = nHighLightMinIntensity;
+            m_nWaterFogAlpha[Weathers][i] = nWaterFogAlpha;
+            m_nDirectionalMult[Weathers][i] = fDirLightMult;
+            m_nDirectionalMult[Weathers][i] *= 100.0f;
+        }
+    }
+
+    CFileMgr::CloseFile(fid);
+
+    float fAzimuth = -3.0f * PI / 4.0f;
+    float fElevation = PI / 4.0f;
+    m_vecDirnLightToSun.x = cos(fAzimuth) * cos(fElevation);
+    m_vecDirnLightToSun.y = sin(fAzimuth) * cos(fElevation);
+    m_vecDirnLightToSun.z = sin(fElevation);
+    m_vecDirnLightToSun.Normalise();
+
+    m_FogReduction = 0;
+
+    m_bExtraColourOn = false;
+}
+#endif
+
+void CWeaponInfo::LoadWeaponData()
+{
+    eWeaponType WeaponType;
+    int16 WeaponTypeSlot;
+    char *pLine;
+    bool bAssocWeaponModel = false;
+    char aIdent[8];
+    char aWeaponName[32], aFireType[32];
+    float fRange1, fRange2;
+    int32 nModelId, nModelId2;
+    int32 nRSampleA, nRSampleB;
+    int32 nRSampleCrouchedA, nRSampleCrouchedB;
+    int32 nSlot;
+    char aComboName[32];
+    int32 nNumCombos;
+    char aAnimGroupName[32];
+    int32 nAmmo, nDamage;
+    CVector vecFireOffset;
+    int32 nSkillLevel, nReqStatLevel;
+    float fSkillAccuracy, fSkillMoveSpeed;
+    int32 nLoopStart, nLoopEnd, nFireTime;
+    int32 nLoopStart2, nLoopEnd2, nFireTime2;
+    int32 nBreakTime;
+    int32 nFlags;
+    float fSpeed, fRadius, fLifeSpan, fSpread;
+
+    int32 fid = CFileMgr::OpenFile("DATA\\WEAPON.DAT", "rb");
+
+    for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
+    {
+        if (*pLine == '\0' || *pLine == '#')
+            continue;
+
+        aWeaponName[0] = '\0';
+        aFireType[0] = '\0';
+        aComboName[0] = '\0';
+        aAnimGroupName[0] = '\0';
+
+        if (*pLine == '\xa3')
+        {
+            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %x %s", aIdent, aWeaponName, aFireType, &fRange1, &fRange2,
+                   &nModelId, &nModelId2, &nSlot, aComboName, &nNumCombos, &nFlags, aAnimGroupName);
+
+            WeaponType = FindWeaponType(aWeaponName);
+
+            aWeaponInfo[WeaponType].m_eFireType = FindWeaponFireType(aFireType);
+            aWeaponInfo[WeaponType].m_fTargetRange = fRange1;
+            aWeaponInfo[WeaponType].m_fWeaponRange = fRange2;
+            aWeaponInfo[WeaponType].m_modelId = nModelId;
+            aWeaponInfo[WeaponType].m_modelId2 = nModelId2;
+            aWeaponInfo[WeaponType].m_nWeaponSlot = nSlot;
+
+            aWeaponInfo[WeaponType].m_nCombosAvailable = nNumCombos;
+            aWeaponInfo[WeaponType].m_defaultCombo = CTaskSimpleFight::GetComboType(aComboName);
+
+            aWeaponInfo[WeaponType].m_nFlags = nFlags;
+
+            if (strncmp(aAnimGroupName, "null", 4))
+            {
+                for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                {
+                    if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                    {
+                        aWeaponInfo[WeaponType].m_animGroup = (AssocGroupId)i;
+                        break;
+                    }
+                }
+            }
+            bAssocWeaponModel = true;
+        }
+        else if (*pLine == '$')
+        {
+            fSpeed = fRadius = fLifeSpan = fSpread = 0.0f;
+
+            sscanf(pLine, "%s %s %s %f %f %d %d %d %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f",
+                   aIdent, aWeaponName, aFireType, &fRange1, &fRange2, &nModelId, &nModelId2, &nSlot, aAnimGroupName,
+                   &nAmmo, &nDamage, &vecFireOffset.x, &vecFireOffset.y, &vecFireOffset.z, &nSkillLevel, &nReqStatLevel,
+                   &fSkillAccuracy, &fSkillMoveSpeed, &nLoopStart, &nLoopEnd, &nFireTime, &nLoopStart2, &nLoopEnd2,
+                   &nFireTime2, &nBreakTime, &nFlags, &fSpeed, &fRadius, &fLifeSpan, &fSpread);
+
+            WeaponType = FindWeaponType(aWeaponName);
+            if (WeaponType >= WEAPONTYPE_PISTOL && WeaponType <= WEAPONTYPE_TEC9)
+            {
+                if (nSkillLevel == WEAPONSKILL_POOR)
+                    WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL;
+                else if (nSkillLevel == WEAPONSKILL_STD)
+                    WeaponTypeSlot = WeaponType;
+                else if (nSkillLevel == WEAPONSKILL_PRO)
+                    WeaponTypeSlot =
+                        WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + NUM_WEAPON_TYPES_WITH_SKILL;
+                else if (nSkillLevel == WEAPONSKILL_SPECIAL)
+                    WeaponTypeSlot =
+                        WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 2 * NUM_WEAPON_TYPES_WITH_SKILL;
+            }
+            else
+            {
+                WeaponTypeSlot = WeaponType;
+                nSkillLevel = WEAPONSKILL_STD;
+            }
+
+            aWeaponInfo[WeaponTypeSlot].m_eFireType = FindWeaponFireType(aFireType);
+            aWeaponInfo[WeaponTypeSlot].m_fTargetRange = fRange1;
+            aWeaponInfo[WeaponTypeSlot].m_fWeaponRange = fRange2;
+            aWeaponInfo[WeaponTypeSlot].m_modelId = nModelId;
+            aWeaponInfo[WeaponTypeSlot].m_modelId2 = nModelId2;
+            aWeaponInfo[WeaponTypeSlot].m_nWeaponSlot = nSlot;
+
+            aWeaponInfo[WeaponTypeSlot].m_nAmmo = nAmmo;
+            aWeaponInfo[WeaponTypeSlot].m_nDamage = nDamage;
+            aWeaponInfo[WeaponTypeSlot].m_vecFireOffset = vecFireOffset;
+            aWeaponInfo[WeaponTypeSlot].m_SkillLevel = (eWeaponSkill)nSkillLevel;
+            aWeaponInfo[WeaponTypeSlot].m_nReqStatLevel = nReqStatLevel;
+            aWeaponInfo[WeaponTypeSlot].m_fAccuracy = fSkillAccuracy;
+            aWeaponInfo[WeaponTypeSlot].m_fMoveSpeed = fSkillMoveSpeed;
+            aWeaponInfo[WeaponTypeSlot].m_animLoopStart = nLoopStart * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_animLoopEnd = nLoopEnd * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_animFireTime = nFireTime * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_anim2LoopStart = nLoopStart2 * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_anim2LoopEnd = nLoopEnd2 * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_anim2FireTime = nFireTime2 * (1.0f / 30.0f);
+
+            aWeaponInfo[WeaponTypeSlot].m_animBreakoutTime = nBreakTime * (1.0f / 30.0f);
+            aWeaponInfo[WeaponTypeSlot].m_nFlags = nFlags;
+
+            aWeaponInfo[WeaponTypeSlot].m_fSpeed = fSpeed;
+            aWeaponInfo[WeaponTypeSlot].m_fRadius = fRadius;
+            aWeaponInfo[WeaponTypeSlot].m_fLifeSpan = fLifeSpan;
+            aWeaponInfo[WeaponTypeSlot].m_fSpread = fSpread;
+
+            if (strncmp(aAnimGroupName, "null", 4))
+            {
+                for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
+                {
+                    if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
+                    {
+                        aWeaponInfo[WeaponTypeSlot].m_animGroup = (AssocGroupId)i;
+                        break;
+                    }
+                }
+            }
+
+            if (aWeaponInfo[WeaponTypeSlot].m_animGroup >= ANIM_ATTACK_PYTHON &&
+                aWeaponInfo[WeaponTypeSlot].m_animGroup <= ANIM_ATTACK_SPRAYCAN)
+                aWeaponInfo[WeaponTypeSlot].m_nAimOffsetIndex =
+                    aWeaponInfo[WeaponTypeSlot].m_animGroup - ANIM_ATTACK_PYTHON;
+
+            // a weapon's model takes the entry of the standard skill. The else and the reset at the loop's end, not at
+            // its start, leave the DWARF's one value for the flag: the constant 0 of its declaration
+            if (nSkillLevel == WEAPONSKILL_STD && WeaponType != WEAPONTYPE_DETONATOR)
+            {
+                bAssocWeaponModel = true;
+            }
+            else
+            {
+                bAssocWeaponModel = false;
+            }
+
+            // the loops' lengths, snapped to whole frames of BASE_FRAME and then shortened a little
+            float BASE_FRAME = 0.02f;
+            float fLoopLength = aWeaponInfo[WeaponTypeSlot].m_animLoopEnd - aWeaponInfo[WeaponTypeSlot].m_animLoopStart;
+            fLoopLength = CMaths::Floor(fLoopLength / BASE_FRAME + 0.1f) * BASE_FRAME;
+            fLoopLength -= 0.006f;
+            aWeaponInfo[WeaponTypeSlot].m_animLoopEnd = aWeaponInfo[WeaponTypeSlot].m_animLoopStart + fLoopLength;
+
+            fLoopLength = aWeaponInfo[WeaponTypeSlot].m_anim2LoopEnd - aWeaponInfo[WeaponTypeSlot].m_anim2LoopStart;
+            fLoopLength = CMaths::Floor(fLoopLength / BASE_FRAME + 0.1f) * BASE_FRAME;
+            fLoopLength -= 0.006f;
+            aWeaponInfo[WeaponTypeSlot].m_anim2LoopEnd = aWeaponInfo[WeaponTypeSlot].m_anim2LoopStart + fLoopLength;
+        }
+        else if (*pLine == '%')
+        {
+            sscanf(pLine, "%s %s %f %f %f %f %d %d %d %d", aIdent, aAnimGroupName, &vecFireOffset.x, &vecFireOffset.z,
+                   &fRange1, &fRange2, &nRSampleA, &nRSampleB, &nRSampleCrouchedA, &nRSampleCrouchedB);
+            int32 nFindAnimGroup;
+            for (nFindAnimGroup = 0; nFindAnimGroup < CAnimManager::GetNumAnimAssocDefinitions(); nFindAnimGroup++)
+            {
+                if (!strcmp(aAnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)nFindAnimGroup)))
+                    break;
+            }
+            nFindAnimGroup -= ANIM_ATTACK_PYTHON;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromX = vecFireOffset.x;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromZ = vecFireOffset.z;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fDuckAimX = fRange1;
+            ms_aWeaponAimOffsets[nFindAnimGroup].fDuckAimZ = fRange2;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleA = nRSampleA;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleB = nRSampleB;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleCrouchedA = nRSampleCrouchedA;
+            ms_aWeaponAimOffsets[nFindAnimGroup].nReloadSampleCrouchedB = nRSampleCrouchedB;
+        }
+        else
+        {
+            sscanf(pLine, "%s", aWeaponName);
+            if (!strncmp(aWeaponName, "ENDWEAPONDATA", 13))
+                break;
+        }
+
+        if (bAssocWeaponModel && nModelId > 0)
+        {
+            CWeaponModelInfo *pModelInfo = (CWeaponModelInfo *)CModelInfo::GetModelInfo(nModelId);
+            pModelInfo->SetWeaponInfo(WeaponType);
+        }
+        bAssocWeaponModel = false;
     }
 
     CFileMgr::CloseFile(fid);
