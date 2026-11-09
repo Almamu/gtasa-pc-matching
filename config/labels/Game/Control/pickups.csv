@@ -10,6 +10,7 @@ _ZN7CPickup21ExtractAmmoFromPickupEP10CPlayerPed,__placed_f454be0,0
 _ZN7CPickup22FindStringForTextIndexEi,__placed_f455540,0
 _ZN7CPickup23PickUpShouldBeInvisibleEv,__placed_f454d20,0
 _ZN7CPickup6RemoveEv,__placed_f4556c0,0
+_ZN8CPickups12PictureTakenEv,__placed_f456a70,0
 _ZN8CPickups12RemovePickUpEi,__placed_f4573d0,0
 _ZN8CPickups13DoMineEffectsEP7CEntity,__placed_f4560e0,0
 _ZN8CPickups14DoMoneyEffectsEP7CEntity,__placed_f454e80,0
@@ -176,6 +177,15 @@ loc_456a09,__placed_f4567e0,553
 loc_456a1b,__placed_f4567e0,571
 loc_456a1c,__placed_f4567e0,572
 loc_456a58,__placed_f456a30,40
+loc_456a90,__placed_f456a70,32
+loc_456aa8,__placed_f456a70,56
+loc_456aad,__placed_f456a70,61
+loc_456bbf,__placed_f456a70,335
+loc_456bd8,__placed_f456a70,360
+loc_456c3e,__placed_f456a70,462
+loc_456c45,__placed_f456a70,469
+loc_456ce6,__placed_f456a70,630
+loc_456d1e,__placed_f456a70,686
 loc_456d40,__placed_f456d30,16
 loc_456dcc,__placed_f456d30,156
 loc_456dce,__placed_f456d30,158

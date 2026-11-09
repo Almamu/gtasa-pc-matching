@@ -426,6 +426,55 @@ void CPickups::CreateSomeMoney(CVector PickUpCoors, Int32 Amount)
     }
 }
 
+void CPickups::PictureTaken()
+{
+    Int32 PickUpToBeRemoved = -1;
+    float ToBeRemovedDist = 999999.9f, Dist;
+
+    for (Int32 Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+    {
+        if (aPickUps[Pickup].Type == PICKUP_SNAPSHOT)
+        {
+            Dist = (aPickUps[Pickup].GetCoors() - TheCamera.GetPosition()).Magnitude();
+            if (Dist < 90.0f / TheCamera.FindCamFOV() * 20.0f)
+            {
+                // FAKEMATCH (#745): CCamera::IsSphereVisible(aPickUps[Pickup].GetCoors(), 0.2f) written out, as the
+                // original inlines it here, with a local for its centre
+                CVector Centre = aPickUps[Pickup].GetCoors();
+                if (TheCamera.IsSphereVisible(Centre, 0.2f, &TheCamera.m_matInverse) ||
+                    (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(Centre, 0.2f, &TheCamera.m_matMirrorInverse)))
+                    if (Dist < ToBeRemovedDist)
+                    {
+                        PickUpToBeRemoved = Pickup;
+                        ToBeRemovedDist = Dist;
+                    }
+            }
+        }
+    }
+
+    if (PickUpToBeRemoved >= 0)
+    {
+        aPickUps[PickUpToBeRemoved].Remove();
+
+        CWorld::Players[0].Score += 100;
+
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
+
+        // stats 231 SNAPSHOTS_TAKEN and 232 TOTAL_SNAPSHOTS
+        CStats::IncrementStat(231, 1.0f);
+
+        if (CStats::GetStatValue(231) == CStats::GetStatValue(232))
+        {
+            CGarages::TriggerMessage("SN_ALL", -1, 5000, -1);
+            CWorld::Players[CWorld::PlayerInFocus].Score += 100000;
+        }
+        else
+        {
+            CGarages::TriggerMessage("SN_ONE", CStats::GetStatValue(231), 5000, CStats::GetStatValue(232));
+        }
+    }
+}
+
 void CPed::CreateDeadPedMoney()
 {
     CVector PickUpCoors;
