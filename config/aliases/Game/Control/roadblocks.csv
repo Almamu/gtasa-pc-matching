@@ -4,6 +4,7 @@ name,label
 ?CanBeDeleted@CVehicle@@QBE_NXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?FindObjectsIntersectingCube@CWorld@@SAXABVCVector@@0PAFFPAPAVCEntity@@_N3333@Z,_ZN6CWorld27FindObjectsIntersectingCubeERK7CVectorS2_PssPP7CEntitybbbbb
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?RoadBlockNodes@CRoadBlocks@@2PAVCNodeAddress@@A,_ZN11CRoadBlocks14RoadBlockNodesE
 ?aScriptRoadBlocks@CRoadBlocks@@2PAVCScriptRoadBlock@@A,_ZN11CRoadBlocks17aScriptRoadBlocksE
 __local_src_Game_Control_roadblocks__GAME_ACCELERATION_CONST,unk_a43594
 __local_src_Game_Control_roadblocks__GAME_VELOCITY_CONST,unk_a4359c

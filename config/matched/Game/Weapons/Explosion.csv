@@ -15,3 +15,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 855980,src/Game/Weapons/Explosion.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 8559a0,src/Game/Weapons/Explosion.cpp,_$E[_G_fGravity],matching,32,90,,,,
 8559c0,src/Game/Weapons/Explosion.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+8559e0,src/Game/Weapons/Explosion.cpp,_$E[?m_ExplosionAudioEntity@CExplosion@@2VCAEExplosionAudioEntity@@A],matching,32,90,,,,
+856c20,src/Game/Weapons/Explosion.cpp,_$Ed[?m_ExplosionAudioEntity@CExplosion@@2VCAEExplosionAudioEntity@@A],matching,16,90,,,,

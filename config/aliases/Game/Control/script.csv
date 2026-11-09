@@ -1,6 +1,10 @@
 name,label
 ??0CTaskSimpleFinishBrain@@QAE@XZ,_ZN22CTaskSimpleFinishBrainC2Ev
+??0intro_script_rectangle@@QAE@XZ,CTextSprite_ctor_463770
+??0intro_text_line@@QAE@XZ,CTextDrawer__constructor
 ??1CTaskSimpleFinishBrain@@UAE@XZ,_ZN22CTaskSimpleFinishBrainD2Ev
+??1intro_script_rectangle@@QAE@XZ,CTextSprite_dtor
+??1intro_text_line@@QAE@XZ,CTextDrawer__destructor
 ??_7CTaskSimpleFinishBrain@@6B@,_ZTV22CTaskSimpleFinishBrain
 ??_7CTaskSimpleNone@@6B@,_ZTV15CTaskSimpleNone
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
@@ -13,6 +17,8 @@ name,label
 ??_C@_0M@BGJBJFF@data?2script?$AA@,aDataScript
 ??_ECTaskSimpleFinishBrain@@UAEPAXI@Z,_ZN22CTaskSimpleFinishBrainD0Ev
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?BuildingSwapArray@CTheScripts@@2PAUbuilding_swap_struct@@A,_ZN11CTheScripts17BuildingSwapArrayE
 ?CamShakeNoPos@@YAXPAVCCamera@@M@Z,_Z13CamShakeNoPosP7CCameraf
@@ -225,6 +231,9 @@ __local_src_Game_Control_script__HEADER_CONST_3_6,unk_859cf0
 __local_src_Game_Control_script__HEADER_CONST_50,unk_859cf4
 __local_src_Game_Control_script__MAX_HORIZ_MOUSE_ACCEL,unk_859cec
 __local_src_Game_Control_script__MIN_HORIZONTAL_ACCEL,unk_a90834
+__local_src_Game_Control_script__$Ed[?IntroRectangles@CTheScripts@@2PAUintro_script_rectangle@@A],sub_8561b0
+__local_src_Game_Control_script__$Ed[?IntroTextLines@CTheScripts@@2PAUintro_text_line@@A],sub_856190
+__local_src_Game_Control_script__$Ed[?ScriptSprites@CTheScripts@@2PAVCSprite2d@@A],sub_856170
 __local_src_Game_Control_script__processCommandFuncs,_opcodeHandlerTable
 __real@00000000,fZero
 __real@37800000,unk_859d5c

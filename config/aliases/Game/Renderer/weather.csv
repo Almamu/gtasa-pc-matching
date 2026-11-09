@@ -106,6 +106,7 @@ __local_src_Game_Renderer_weather_?rainAlphaMult@?CO@??AddRain@CWeather@@SAXXZ@4
 __local_src_Game_Renderer_weather_?xCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,unk_c81420
 __local_src_Game_Renderer_weather_?yCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,unk_c8141c
 __local_src_Game_Renderer_weather_?zCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,unk_c81418
+__local_src_Game_Renderer_weather__$Ed[?m_WeatherAudioEntity@CWeather@@0VCAEWeatherAudioEntity@@A],unknown_libname_210
 __local_src_Game_Renderer_weather__GAME_ACCELERATION_CONST,unk_c81350
 __local_src_Game_Renderer_weather__GAME_VELOCITY_CONST,unk_c81358
 __local_src_Game_Renderer_weather__G_fGravity,unk_c81354

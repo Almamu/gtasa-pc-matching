@@ -69,6 +69,9 @@ enum eFiringTasks
     FTASK_END,
 };
 
+CColModel CTaskSimpleFight::m_sStrikeColModel;
+CCollisionData CTaskSimpleFight::m_sStrikeColData;
+
 // In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
 

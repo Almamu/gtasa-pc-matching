@@ -23,3 +23,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84f270,src/Game/FrontEnd/loadingscreen.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84f290,src/Game/FrontEnd/loadingscreen.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84f2b0,src/Game/FrontEnd/loadingscreen.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84f2d0,src/Game/FrontEnd/loadingscreen.cpp,_$E[?m_aSplashes@CLoadingScreen@@0PAVCSprite2d@@A],matching,48,90,,,,
+8565e0,src/Game/FrontEnd/loadingscreen.cpp,_$Ed[?m_aSplashes@CLoadingScreen@@0PAVCSprite2d@@A],matching,32,90,,,,

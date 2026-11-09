@@ -153,3 +153,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 853d60,src/Game/Vehicles/Vehicle.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 853d80,src/Game/Vehicles/Vehicle.cpp,_$E[_G_fGravity],matching,32,90,,,,
 853da0,src/Game/Vehicles/Vehicle.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+853dc0,src/Game/Vehicles/Vehicle.cpp,_$E[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],matching,48,90,,,,
+853df0,src/Game/Vehicles/Vehicle.cpp,_$E[_TestBladeCol],matching,32,90,,,,
+853e10,src/Game/Vehicles/Vehicle.cpp,_$E[_TestBladeColData],matching,16,90,,,,
+856a30,src/Game/Vehicles/Vehicle.cpp,_$Ed[?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A],matching,32,90,,,,
+856a50,src/Game/Vehicles/Vehicle.cpp,_$Ed[_TestBladeCol],matching,16,90,,,,

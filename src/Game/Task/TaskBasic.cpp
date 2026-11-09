@@ -2604,8 +2604,7 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed *pPed)
     return b;
 }
 
-// CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE]; (c188f0) is only
-// declared: the functions below reach it at two offsets, which the data check can't place
+CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
 
 CTask *CScriptedBrainTaskStore::SetTask(CPed *pPed, CTask *pTask)
 {
@@ -2919,6 +2918,8 @@ void CTaskComplexSequence::AddTask(const int index, CTask *pTask)
     else if (pTask)
         delete pTask;
 }
+
+CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
 
 void CTaskSequences::Init()
 {

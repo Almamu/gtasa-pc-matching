@@ -147,7 +147,7 @@ name,label
 _AudioEngine,AudioEngine
 _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode
 _HudColour,HudColour
-__local_src_Game_FrontEnd_Frontend_?$S13@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
+__local_src_Game_FrontEnd_Frontend_?$S16@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
 __local_src_Game_FrontEnd_Frontend_?CurrentlyDeleting@?3??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8285
 __local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?BP@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8284
 __local_src_Game_FrontEnd_Frontend_?CurrentlySaving@?M@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8286
@@ -169,6 +169,7 @@ __local_src_Game_FrontEnd_Frontend_?dir@?CB@??DrawBackground@CMenuManager@@QAEXX
 __local_src_Game_FrontEnd_Frontend_?num_options@?1??GetNumberOfMenuOptions@CMenuManager@@QAEEXZ@4EA,unk_ba8269
 __local_src_Game_FrontEnd_Frontend_?oldCurrentScreen@?1??GetNumberOfMenuOptions@CMenuManager@@QAEEXZ@4HA,unk_8cdff0
 __local_src_Game_FrontEnd_Frontend_?status@?1??PrintMap@CMenuManager@@QAEXXZ@4EA,unk_ba8270
+__local_src_Game_FrontEnd_Frontend__$Ed[?FrontEndMenuManager@@3VCMenuManager@@A],unknown_libname_178
 __local_src_Game_FrontEnd_Frontend__GAME_ACCELERATION_CONST,unk_ba6738
 __local_src_Game_FrontEnd_Frontend__GAME_VELOCITY_CONST,unk_ba6740
 __local_src_Game_FrontEnd_Frontend__G_fGravity,unk_ba673c

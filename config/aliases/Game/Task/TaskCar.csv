@@ -357,6 +357,15 @@ __local_src_Game_Task_TaskCar_?BASE_GETIN_ALPHA@?DP@??GetCameraStickModifier@CTa
 __local_src_Game_Task_TaskCar_?xAxis@?CH@??ProcessHeadBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebd4
 __local_src_Game_Task_TaskCar_?zAxis@?CH@??ProcessHeadBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebc8
 __local_src_Game_Task_TaskCar_?zAxis@?EE@??ProcessArmBopping@CTaskSimpleCarDrive@@AAEXPAVCPed@@EM@Z@4URwV3d@@B,unk_86ebe0
+__local_src_Game_Task_TaskCar__GAME_ACCELERATION_CONST,unk_c18bfc
+__local_src_Game_Task_TaskCar__GAME_VELOCITY_CONST,unk_c18c04
+__local_src_Game_Task_TaskCar__G_fGravity,unk_c18c00
+__local_src_Game_Task_TaskCar__HEADER_CONST_100_3_6,unk_c18bf8
+__local_src_Game_Task_TaskCar__HEADER_CONST_1_50,unk_c18bf4
+__local_src_Game_Task_TaskCar__HEADER_CONST_3_6,unk_86e670
+__local_src_Game_Task_TaskCar__HEADER_CONST_50,unk_86e674
+__local_src_Game_Task_TaskCar__MAX_HORIZ_MOUSE_ACCEL,unk_86e66c
+__local_src_Game_Task_TaskCar__MIN_HORIZONTAL_ACCEL,unk_c18bf0
 __local_src_Game_Task_TaskCar__MOVEMENT_CAPS,unk_86e684
 __local_src_Game_Task_TaskCar__MOVEMENT_EXTRA_BETA_BIGVEH,unk_86e694
 __local_src_Game_Task_TaskCar__MOVEMENT_EXTRA_BETA_MULT,unk_86e690
@@ -368,8 +377,10 @@ __real@3c888889,unk_859044
 __real@3ca3d70a,unk_858b38
 __real@3ccccccd,unk_859038
 __real@3d4ccccd,g_blendDistInv_
+__real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
+__real@3e8e38eb,unk_858630
 __real@3ec7ae14,unk_86ebf0
 __real@3ecccccd,unk_858ee8
 __real@3ee147ae,unk_86ebf4
@@ -383,6 +394,7 @@ __real@3fc90fdb,unk_858fe4
 __real@3ff8000000000000,unk_86c680
 __real@40490fdb,_Pi
 __real@40c90fdb,_twoPi
+__real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
 __real@42340000,unk_858cb4
 __real@42800000,unk_859a44

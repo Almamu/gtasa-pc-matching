@@ -10,3 +10,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5b1b90,src/Game/Objects/CutsceneObject.cpp,?ProcessControl@CCutsceneObject@@UAEXXZ,matching,592,90,83d490,32,cc,83d490
 5b1de0,src/Game/Objects/CutsceneObject.cpp,??_GCCutsceneObject@@UAEPAXI@Z,matching,32,90,,,,
 5b1e00,src/Game/Objects/CutsceneObject.cpp,?PreRender@CCutsceneObject@@UAEXXZ,matching,656,90,83d4b0,32,cc,83d4b0
+850060,src/Game/Objects/CutsceneObject.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+850080,src/Game/Objects/CutsceneObject.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+8500a0,src/Game/Objects/CutsceneObject.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+8500c0,src/Game/Objects/CutsceneObject.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+8500e0,src/Game/Objects/CutsceneObject.cpp,_$E[_G_fGravity],matching,32,90,,,,
+850100,src/Game/Objects/CutsceneObject.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

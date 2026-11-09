@@ -36,3 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a6870,src/Game/Clothes/ClothesBuilder.cpp,?ReducePaletteSize@CClothesBuilder@@SAXPAURwTexture@@H@Z,matching,352,90,,,,
 5a69d0,src/Game/Clothes/ClothesBuilder.cpp,?CreateSkinnedClump@CClothesBuilder@@SAPAURpClump@@PAU2@PAURwTexDictionary@@AAVCPedClothesDesc@@PBV4@_N@Z,matching,992,90,,,,
 84fe00,src/Game/Clothes/ClothesBuilder.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84fe20,src/Game/Clothes/ClothesBuilder.cpp,_$E[_gOctTree],matching,32,90,,,,
+84fe40,src/Game/Clothes/ClothesBuilder.cpp,_$E[_gPlayerImageDir],matching,32,90,,,,
+856680,src/Game/Clothes/ClothesBuilder.cpp,_$Ed[_gPlayerImageDir],matching,16,90,,,,
+856690,src/Game/Clothes/ClothesBuilder.cpp,_$Ed[_gOctTree],matching,16,90,,,,

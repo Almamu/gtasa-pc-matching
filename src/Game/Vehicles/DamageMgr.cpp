@@ -1,3 +1,5 @@
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (853700-8537a0, #383)
+#include "../Core/Camera.h"
 #include "DamageMgr.h"
 #include "Automobile.h"
 #include "../Core/General.h"
