@@ -1,5 +1,7 @@
 #include "TempColModels.h"
 #include "ColModel.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (849450)
+#include "../Core/Camera.h"
 
 // The definitions stay out for now (docs/symptoms/*a-global-array-with-a-constructor-can-overflow-bss*): a CColModel has a
 // constructor and a destructor, so each one brings a dynamic initialiser (.text$yc), an atexit destructor (.text$yd) and a
