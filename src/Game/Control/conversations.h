@@ -92,6 +92,14 @@ public:
 class CPedToPlayerConversations
 {
 public:
+    enum
+    {
+        P2PSTATE_INACTIVE,
+        P2PSTATE_PEDHASOPENED,
+        P2PSTATE_WAITINGFORFINALWORD,
+        P2PSTATE_WAITINGTOFINISH,
+    };
+
     static UInt32 m_State;
     static CPed *m_pPed;
     static UInt32 m_Topic;

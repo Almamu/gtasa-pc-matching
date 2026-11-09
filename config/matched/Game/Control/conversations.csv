@@ -21,4 +21,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43adb0,src/Game/Control/conversations.cpp,?DoneSettingUpConversation@CConversations@@SAX_N@Z,nonmatching,592,90,,,,
 43b000,src/Game/Control/conversations.cpp,?IsConversationAtNode@CConversations@@SA_NPADPAVCPed@@@Z,nonmatching,176,90,,,,
 43b0b0,src/Game/Control/conversations.cpp,?IsPlayerInPositionForConversation@CConversations@@SA_NPAVCPed@@_N@Z,nonmatching,64,90,,,,
+43b0f0,src/Game/Control/conversations.cpp,?Update@CPedToPlayerConversations@@SAXXZ,matching,4256,90,837620,176,cc,837620
 43c190,src/Game/Control/conversations.cpp,?Update@CConversationForPed@@QAEXXZ,nonmatching,1024,00,,,,
