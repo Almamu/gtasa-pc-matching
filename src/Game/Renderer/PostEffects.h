@@ -34,6 +34,7 @@ public:
     static int32 m_colourTopVOffset;
     static int32 m_colourBottomVOffset;
     static bool m_bRadiosity;
+    static bool m_waterEnable;
     struct imf
     {
         RwReal screenZ;  // 0x0
