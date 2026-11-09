@@ -713,7 +713,6 @@ public:
     static void SetColVarsVehicle(int32 nType, int32 nCarZoom);
     void HandleCameraMotionForDucking(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind);
     void HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind);
-    void ResetDuckingSystem(CPed *pPed);
     void VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds);
     void AddShake(float durationMs, float scaleShake, float twitchFreq, float twitchScale, float dummy);
     void AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake);
