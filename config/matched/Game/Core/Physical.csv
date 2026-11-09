@@ -50,7 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5485e0,src/Game/Core/Physical.cpp,?ProcessControl@CPhysical@@UAEXXZ,matching,160,90,,,,
 548680,src/Game/Core/Physical.cpp,?ApplyCollision@CPhysical@@QAE_NPAV1@AAVCColPoint@@AAM2@Z,nonmatching,7232,00,,,,
 54a2c0,src/Game/Core/Physical.cpp,?ApplySoftCollision@CPhysical@@QAE_NPAV1@AAVCColPoint@@AAM2@Z,nonmatching,6048,90,,,,
-54ba60,src/Game/Core/Physical.cpp,?ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z,nonmatching,5520,90,83ca20,32,cc,83ca20
+54ba60,src/Game/Core/Physical.cpp,?ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z,matching,5520,90,83ca20,32,cc,83ca20
 54cff0,src/Game/Core/Physical.cpp,?ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z,matching,1408,90,,,,
 54d570,src/Game/Core/Physical.cpp,?AttachEntityToEntity@CPhysical@@QAEPAVCEntity@@PAV2@VCVector@@1@Z,matching,288,90,,,,
 54d690,src/Game/Core/Physical.cpp,?AttachEntityToEntity@CPhysical@@QAEPAVCEntity@@PAV2@PAVCVector@@PAURtQuat@@@Z,matching,656,90,83ca40,32,90,83ca40
