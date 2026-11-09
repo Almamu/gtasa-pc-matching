@@ -2813,6 +2813,236 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 }
 #endif
 
+#ifdef NONMATCHING
+// Register allocation: the original keeps the chosen CurrentNode in ebp before the loop (this, esi) and stores
+// CurrentNode = NewNode to its stack slot at the loop's end where this goes through esi; the sequence loop's counters
+// are reloaded in another order, and m_bMoreCarsAndFewerPeds' `= true` is stored after the speed compare. Tried:
+// declaration orders and scopes of the nodes and counters, if/else and Android's `= Speed > 1` for the flag (seta/sbb)
+bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float DirectionY, float RequiredDotProduct,
+                                         bool bRequiredInside, float CreationDistOnScreen, float CreationDistOffScreen,
+                                         CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
+                                         float *pFraction, bool bIgnoreSwitchedOff, bool bNoWater)
+{
+    CNodeAddress NewNode, CurrentNode;
+    CPathNode *pNewNode, *pCurrentNode;
+    float DistanceAlongRoad = 0.0f;
+    float Dist2, Dist1, Diff1, Diff2;
+    float VecToPointX, VecToPointY, Length, DotPr;
+    Int32 NeighbourToTest;
+
+    // Find the 2 nearest nodes now and then
+
+    static CNodeAddress StoredNearestNode, StoredSecondNearestNode;
+    static CNodeAddress StoredNearestNode_IncludingSwitchedOff, StoredSecondNearestNode_IncludingSwitchedOff;
+    static CVector UpdateCoors;
+    static UInt32 UpdateTime;
+
+    if ((Center - UpdateCoors).Magnitude2D() > 10.0f || CTimer::GetTimeInMilliseconds() > UpdateTime)
+    {
+        ThePaths.Find2NodesForCarCreation(Center, &StoredNearestNode, &StoredSecondNearestNode, true);
+        ThePaths.Find2NodesForCarCreation(Center, &StoredNearestNode_IncludingSwitchedOff,
+                                          &StoredSecondNearestNode_IncludingSwitchedOff, false);
+
+        UpdateCoors = Center;
+        UpdateTime = CTimer::GetTimeInMilliseconds() + 5000;
+
+        if (!StoredNearestNode.IsEmpty() && ThePaths.IsRegionLoaded(StoredNearestNode))
+        {
+            CPathNode *pNNode = ThePaths.FindNodePointer(StoredNearestNode);
+
+            // Are we on a big road? If so: more cars, fewer peds.
+
+            CLinkAddress FirstLink = ThePaths.pAdjacentLinks[pNNode->Address.GetRegion()][pNNode->IndexAdjacentNodes];
+            if (ThePaths.IsRegionLoaded(FirstLink))
+            {
+                CCarPathLink *pLink = ThePaths.FindLinkPointer(FirstLink);
+                if ((pLink->LanesTo >= 2 || pLink->LanesFro >= 2) && (pLink->GetCoors() - Center).Magnitude2D() < 40.0f)
+                {
+                    CPopulation::m_bMoreCarsAndFewerPeds = true;
+                    if (pNNode->Speed < 2)
+                        CPopulation::m_bMoreCarsAndFewerPeds = false;
+                }
+                else
+                {
+                    CPopulation::m_bMoreCarsAndFewerPeds = false;
+                }
+            }
+        }
+    }
+
+    if ((CGeneral::GetRandomNumber() & 15) == 4 && !bNoWater)
+    {
+        CurrentNode = ThePaths.FindNodeClosestToCoors(Center, PFGRAPH_CARS, 50.0f, false, false, false, true, true);
+        CreationDistOnScreen *= 1.5f;
+    }
+    else
+    {
+        if (CGeneral::GetRandomNumber() & 3)
+        {
+            if (bIgnoreSwitchedOff)
+            {
+                CurrentNode = StoredNearestNode;
+            }
+            else
+            {
+                CurrentNode = StoredNearestNode_IncludingSwitchedOff;
+            }
+        }
+        else
+        {
+            if (bIgnoreSwitchedOff)
+            {
+                CurrentNode = StoredSecondNearestNode;
+            }
+            else
+            {
+                CurrentNode = StoredSecondNearestNode_IncludingSwitchedOff;
+            }
+        }
+    }
+
+    if (!CurrentNode.IsEmpty() && ThePaths.IsRegionLoaded(CurrentNode))
+    {
+        CNodeAddress aNodesFoundSoFar[30];
+        aNodesFoundSoFar[0] = CurrentNode;
+        Int32 NodesFoundSoFar = 1;
+
+        while (NodesFoundSoFar < 30 && DistanceAlongRoad < 230.0f)
+        {
+            if (!ThePaths.IsRegionLoaded(CurrentNode))
+                return false;
+            pCurrentNode = ThePaths.FindNodePointer(CurrentNode);
+
+            Int32 NumNeighbours = pCurrentNode->NumberAdjNodes;
+
+            InitSequence(NumNeighbours);
+
+            for (Int32 NeighbourI = 0; NeighbourI < NumNeighbours; NeighbourI++)
+            {
+                NeighbourToTest = FindSequenceElement(NeighbourI);
+                NewNode =
+                    ThePaths
+                        .pAdjacentNodes[CurrentNode.GetRegion()][pCurrentNode->IndexAdjacentNodes + NeighbourToTest];
+                CLinkAddress ConnectingLink =
+                    ThePaths
+                        .pAdjacentLinks[CurrentNode.GetRegion()][pCurrentNode->IndexAdjacentNodes + NeighbourToTest];
+
+                if (ThePaths.IsRegionLoaded(NewNode) && ThePaths.IsRegionLoaded(ConnectingLink))
+                {
+                    pNewNode = ThePaths.FindNodePointer(NewNode);
+                    // Make sure we haven't visited this node yet
+                    bool bInList = false;
+
+                    for (Int32 C = 0; C < NodesFoundSoFar; C++)
+                    {
+                        if (aNodesFoundSoFar[C] == NewNode)
+                            bInList = true;
+                    }
+                    if (!bInList)
+                        goto FoundNewNode;
+                }
+            }
+            return false;
+
+        FoundNewNode:
+            Dist1 = (Center - pCurrentNode->GetCoors()).Magnitude2D();
+            Dist2 = (Center - pNewNode->GetCoors()).Magnitude2D();
+
+            bool bThisPointWillDo = false;
+
+            if ((!pNewNode->SwitchedOff && !pCurrentNode->SwitchedOff) || !bIgnoreSwitchedOff)
+            {
+                if ((Dist1 - CreationDistOnScreen) * (Dist2 - CreationDistOnScreen) < 0.0f)
+                {
+                    Diff1 = ABS(Dist1 - CreationDistOnScreen);
+                    Diff2 = ABS(Dist2 - CreationDistOnScreen);
+
+                    *pResult = (Diff1 * pNewNode->GetCoors() + Diff2 * pCurrentNode->GetCoors()) / (Diff1 + Diff2);
+
+                    if (TheCamera.IsSphereVisible(*pResult, 5.0f))
+                    {
+                        *pFraction = Diff1 / (Diff1 + Diff2);
+                        bThisPointWillDo = true;
+                    }
+                }
+                if (!bThisPointWillDo && (Dist1 - CreationDistOffScreen) * (Dist2 - CreationDistOffScreen) < 0.0f)
+                {
+                    Diff1 = ABS(Dist1 - CreationDistOffScreen);
+                    Diff2 = ABS(Dist2 - CreationDistOffScreen);
+
+                    *pResult = (Diff1 * pNewNode->GetCoors() + Diff2 * pCurrentNode->GetCoors()) / (Diff1 + Diff2);
+
+                    if (!TheCamera.IsSphereVisible(*pResult, 5.0f))
+                    {
+                        *pFraction = Diff1 / (Diff1 + Diff2);
+                        bThisPointWillDo = true;
+                    }
+                }
+            }
+
+            if (bThisPointWillDo)
+            {
+                float Dist = (pCurrentNode->GetCoors() - pNewNode->GetCoors()).Magnitude2D();
+                float HeightDiff = CMaths::Abs(pCurrentNode->GetCoors().z - pNewNode->GetCoors().z);
+                if (HeightDiff > Dist * 0.5f)
+                    bThisPointWillDo = false;
+            }
+
+            if (bThisPointWillDo)
+            {
+                if (CGeneral::GetRandomNumber() & 8)
+                {
+                    *pFromNode = CurrentNode;
+                    *pToNode = NewNode;
+                }
+                else
+                {
+                    *pFromNode = NewNode;
+                    *pToNode = CurrentNode;
+                    *pFraction = 1.0f - *pFraction;
+                }
+
+                CPathNode *pNewNode = ThePaths.FindNodePointer(*pToNode);
+                CPathNode *pOldNode = ThePaths.FindNodePointer(*pFromNode);
+                if (pNewNode->OnDeadEnd && ThePaths.ThisNodeWillLeadIntoADeadEnd(pNewNode, pOldNode) &&
+                    bIgnoreSwitchedOff)
+                    return false;
+
+                VecToPointX = pResult->x - Center.x;
+                VecToPointY = pResult->y - Center.y;
+                Length = CMaths::Sqrt(VecToPointX * VecToPointX + VecToPointY * VecToPointY);
+                VecToPointX /= Length;
+                VecToPointY /= Length;
+                DotPr = VecToPointX * DirectionX + VecToPointY * DirectionY;
+                if (!((bRequiredInside && DotPr > RequiredDotProduct) ||
+                      (!bRequiredInside && DotPr <= RequiredDotProduct)))
+                    return false;
+
+                {
+                    Int32 Link = 0;
+                    CLinkAddress TempNewLink;
+                    while (Link < ThePaths.FindNodePointer(*pFromNode)->NumberAdjNodes &&
+                           ThePaths.pAdjacentNodes[pFromNode->GetRegion()]
+                                                  [ThePaths.FindNodePointer(*pFromNode)->IndexAdjacentNodes + Link] !=
+                               *pToNode)
+                    {
+                        Link++;
+                    }
+                    sprintf(gString, "tell Obbe it happened again %d/%d %d/%d", pFromNode->GetRegion(),
+                            pFromNode->GetIndex(), pToNode->GetRegion(), pToNode->GetIndex());
+                }
+                return true;
+            }
+
+            DistanceAlongRoad += (pNewNode->GetCoors() - pCurrentNode->GetCoors()).Magnitude2D();
+            CurrentNode = NewNode;
+            aNodesFoundSoFar[NodesFoundSoFar++] = NewNode;
+        }
+    }
+    return false;
+}
+#endif
+
 int32 CCarCtrl::ChooseModel(int32 *CarRating)
 {
     Int32 MI, Tries;

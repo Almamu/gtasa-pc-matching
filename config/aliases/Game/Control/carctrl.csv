@@ -57,6 +57,7 @@ name,label
 ?GenerateOneRandomCar@CCarCtrl@@SAXXZ,_ZN8CCarCtrl20GenerateOneRandomCarEv
 ?GenerateRoadBlockPedsForCar@CRoadBlocks@@SA_NPAVCVehicle@@HW4ePedType@@@Z,_ZN11CRoadBlocks27GenerateRoadBlockPedsForCarEP8CVehiclei8ePedType
 ?GetAccidentManager@@YAPAVCAccidentManager@@XZ,sub_56cf20
+?GetCoors@CCarPathLink@@QAE?AVCVector@@XZ,sub_420a60
 ?GetCoors@CPathNode@@QAE?AVCVector@@XZ,CPathNode__GetCoors
 ?GetDefaultCopCarModel@CStreaming@@SAHI@Z,_ZN10CStreaming21GetDefaultCopCarModelEj
 ?GetEventPriority@CEventAcquaintancePedHate@@UBEHXZ,_ZNK25CEventAcquaintancePedHate16GetEventPriorityEv
@@ -174,12 +175,19 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?pPlaybackBuffer@CVehicleRecording@@2PAPAEA,_ZN17CVehicleRecording15pPlaybackBufferE
+__local_src_Game_Control_carctrl_?$S13@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4IA,unk_969108
 __local_src_Game_Control_carctrl_?AnglesToTest@?1??FindFlightHeight@@YAMPAVCPlane@@M@Z@4PAMA,unk_8a5b2c
 __local_src_Game_Control_carctrl_?Mult@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b48
+__local_src_Game_Control_carctrl_?StoredNearestNode@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,unk_969104
+__local_src_Game_Control_carctrl_?StoredNearestNode_IncludingSwitchedOff@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,unk_9690fc
+__local_src_Game_Control_carctrl_?StoredSecondNearestNode@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,unk_969100
+__local_src_Game_Control_carctrl_?StoredSecondNearestNode_IncludingSwitchedOff@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,unk_9690f8
 __local_src_Game_Control_carctrl_?TAKEOFFSPEED_RCBARON@?BN@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b54
 __local_src_Game_Control_carctrl_?Tweak2@?DH@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b50
 __local_src_Game_Control_carctrl_?Tweak3@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b44
 __local_src_Game_Control_carctrl_?Tweak@?EJ@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,unk_8a5b4c
+__local_src_Game_Control_carctrl_?UpdateCoors@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V3@A,unk_9690ec
+__local_src_Game_Control_carctrl_?UpdateTime@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4IA,unk_9690e8
 __local_src_Game_Control_carctrl__BILLS_EXTENSION_LIMIT,unk_858d00
 __local_src_Game_Control_carctrl__GAME_ACCELERATION_CONST,unk_9690dc
 __local_src_Game_Control_carctrl__GAME_VELOCITY_CONST,unk_9690e4
