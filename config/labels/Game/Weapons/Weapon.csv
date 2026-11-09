@@ -1,6 +1,7 @@
 label,base,offset
 CWeapon__AddGunshell,__placed_f73a3e0,0
 _Z22FireOneInstantHitRoundP7CVectorS0_i,__placed_f73af00,0
+_ZN11CWeaponInfo20GetReloadSampleTimeBEb,__placed_f73a2b0,0
 _ZN7CWeapon10FireSniperEP4CPedP7CEntityP7CVector,__placed_f73aac0,0
 _ZN7CWeapon10InitialiseE11eWeaponTypeiP4CPed,__placed_f73b4a0,0
 _ZN7CWeapon11FireFromCarEP8CVehiclebb,__placed_f73fa20,0
@@ -67,6 +68,7 @@ def_73BF46,__placed_f73b550,2581
 def_740C85,__placed_f73fb10,4906
 jpt_73BF46,__placed_f73b550,3200
 jpt_740C85,__placed_f73fb10,6180
+loc_73a2ca,__placed_f73a2b0,26
 loc_73a3a4,__placed_f73a380,36
 loc_73a3c5,__placed_f73a380,69
 loc_73a40f,__placed_f73a3e0,47

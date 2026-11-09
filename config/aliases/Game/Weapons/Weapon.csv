@@ -84,6 +84,7 @@ name,label
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_PelletTestCol@CWeapon@@2VCColModel@@A,_ZN7CWeapon16ms_PelletTestColE
+?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE
 ?ms_bPhotographHasBeenTaken@CWeapon@@2_NA,_ZN7CWeapon26ms_bPhotographHasBeenTakenE
 ?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
@@ -93,6 +94,7 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
+__local_src_Game_Weapons_Weapon_?counter@?HL@??FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z@4EA,unk_c8a80c
 __local_src_Game_Weapons_Weapon__$Ed[?ms_PelletTestCol@CWeapon@@2VCColModel@@A],sub_856c30
 __local_src_Game_Weapons_Weapon__GAME_ACCELERATION_CONST,unk_c8a7d0
 __local_src_Game_Weapons_Weapon__GAME_VELOCITY_CONST,unk_c8a7d8
@@ -103,7 +105,6 @@ __local_src_Game_Weapons_Weapon__HEADER_CONST_3_6,unk_872c14
 __local_src_Game_Weapons_Weapon__HEADER_CONST_50,unk_872c18
 __local_src_Game_Weapons_Weapon__MAX_HORIZ_MOUSE_ACCEL,unk_872c10
 __local_src_Game_Weapons_Weapon__MIN_HORIZONTAL_ACCEL,unk_c8a7c4
-__local_src_Game_Weapons_Weapon_?counter@?HL@??FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z@4EA,unk_c8a80c
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
