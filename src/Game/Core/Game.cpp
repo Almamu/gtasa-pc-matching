@@ -21,6 +21,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/color.h"
+#include "../Renderer/sprite2d.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
@@ -162,7 +163,6 @@ class CShadows { public: static void Shutdown(); static void UpdatePermanentShad
 class CShopping { public: static void ShutdownForRestart(); };
 class CSkidmarks { public: static void Clear(); static void Shutdown(); static void Update(); };
 class CSpecialFX { public: static void Init(); static void Shutdown(); static void Update(); };
-class CSprite2d { public: static void InitPerFrame(); static void SetRecipNearClip(); };
 class CStats { public: static void Init(); };
 class CStreaming
 {

@@ -8,6 +8,8 @@
 #include "../Core/Timer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/TxdStore.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855190-855230, #383)
+#include "../Vehicles/handlingMgr.h"
 
 class CReplay
 {

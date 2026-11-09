@@ -2,6 +2,8 @@
 #include "Lines.h"
 #include "Sprite.h"
 #include "../Maths/Maths.h"
+// the original's file works out Camera.h's constants at startup (8546f0, #383)
+#include "../Core/Camera.h"
 
 // defined in Pad.cpp (no header of its own is known)
 void LittleTest();

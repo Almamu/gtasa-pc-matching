@@ -7,6 +7,9 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+// Android's: constants the original could tune
+typedef const float TweakFloat;
+
 class C2dEffect;
 class CColModel;
 class CPhysical;
@@ -45,9 +48,6 @@ enum
 };
 
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
-// Android's: constants the original could tune
-typedef const float TweakFloat;
-
 class CEntity : public CPlaceable
 {
 public:
@@ -173,6 +173,11 @@ public:
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
+    void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
+    bool GetHasContacted() const { return m_nFlags.bHasContacted; }
+    bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
+    void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
+    bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
@@ -181,6 +186,9 @@ public:
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
+    bool TreatAsPlayerForCollisions() { return m_info.nStatus == STATUS_PLAYER; }
+    void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
@@ -212,6 +220,7 @@ public:
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
     int32 GetLodIndex() { return (int32)m_pLod; }
+    void SetLodIndex(int32 index) { m_pLod = (CEntity *)index; }
     void AddLodChild() { numLodChildren++; }
     void RemoveLodChild() { numLodChildren--; }
     void GetBoundCentre(CVector &centre) const;

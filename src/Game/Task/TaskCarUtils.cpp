@@ -51,6 +51,483 @@ CVector CCarEnterExit::ms_vecPedBedRAnimOffset;
 CVector CCarEnterExit::ms_vecPedDeskAnimOffset;
 CVector CCarEnterExit::ms_vecPedChairAnimOffset;
 
+// The door flags are CVehicle's m_nGettingInFlags/m_nGettingOutFlags bits, one per door: LF 1, LR 2, RF 4, RR 8. With
+// bSettingFlags, a bike's or tandem-seated vehicle's seat takes both its sides' bits (front 5, rear 10).
+int CCarEnterExit::ComputeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags)
+{
+    int iDoorFlag = 0;
+    if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_RF:
+            iDoorFlag = 5;
+            break;
+        case CAR_DOOR_RR:
+            iDoorFlag = 10;
+            break;
+        case CAR_DOOR_LF:
+            iDoorFlag = 5;
+            break;
+        case CAR_DOOR_LR:
+            iDoorFlag = 10;
+            break;
+        case CAR_WINDSCREEN:
+            iDoorFlag = 5;
+            break;
+        }
+    }
+    else
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+        case CAR_WINDSCREEN:
+            iDoorFlag = 1;
+            break;
+        case CAR_DOOR_LR:
+            iDoorFlag = 2;
+            break;
+        case CAR_DOOR_RF:
+            iDoorFlag = 4;
+            break;
+        case CAR_DOOR_RR:
+            iDoorFlag = 8;
+            break;
+        }
+    }
+    return iDoorFlag;
+}
+
+int CCarEnterExit::ComputeOppositeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags)
+{
+    int iDoorFlag = 0;
+    if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_RF:
+            iDoorFlag = 5;
+            break;
+        case CAR_DOOR_RR:
+            iDoorFlag = 10;
+            break;
+        case CAR_DOOR_LF:
+            iDoorFlag = 5;
+            break;
+        case CAR_DOOR_LR:
+            iDoorFlag = 10;
+            break;
+        case CAR_WINDSCREEN:
+            iDoorFlag = 5;
+            break;
+        }
+    }
+    else
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+        case CAR_WINDSCREEN:
+            iDoorFlag = 4;
+            break;
+        case CAR_DOOR_LR:
+            iDoorFlag = 8;
+            break;
+        case CAR_DOOR_RF:
+            iDoorFlag = 1;
+            break;
+        case CAR_DOOR_RR:
+            iDoorFlag = 2;
+            break;
+        }
+    }
+    return iDoorFlag;
+}
+
+bool CCarEnterExit::IsDriverDoorFlag(const CVehicle &vehicle, const uint8 flag, const bool bSettingFlags)
+{
+    bool bIsDoor = false;
+    if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+    {
+        switch (flag)
+        {
+        case 5:
+            bIsDoor = true;
+            break;
+        case 10:
+            bIsDoor = false;
+            break;
+        }
+    }
+    else
+    {
+        switch (flag)
+        {
+        case 1:
+            bIsDoor = true;
+            break;
+        case 2:
+        case 4:
+        case 8:
+            bIsDoor = false;
+            break;
+        }
+    }
+    return bIsDoor;
+}
+
+// PC's own version: Android's comments on this function are about arm64. The windscreen branch multiplies by the whole
+// matrix (operator*), the bike branch negates with a multiply by -1, the door tests are written the other way round,
+// the bike's branch doesn't return early, and iOffsetType is left unset for a door that isn't one of the five
+CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor)
+{
+    CVector vecLocalSeatPosition;
+    CVector vecAnimationOffset;
+    CVector vecPositionToRunAnim;
+    CVector vecPositionOfCar;
+    float fWideVehicleXBlendOffset = 0.0f;
+    CVehicle *pVehicle = (CVehicle *)&vehicle;
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+
+    if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+    {
+        if (iDoor == CAR_WINDSCREEN)
+        {
+            vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(
+                vehicle.pHandling->AnimGroup, CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW);
+            vecAnimationOffset.x = -vecAnimationOffset.x;
+            vecAnimationOffset.z = -vecAnimationOffset.z;
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecPositionToRunAnim = vecAnimationOffset + vecLocalSeatPosition;
+            vecPositionToRunAnim = vehicle.GetMatrix() * vecPositionToRunAnim;
+        }
+        else
+        {
+            vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(
+                vehicle.pHandling->AnimGroup, CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR);
+            if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
+                vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            else
+                vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+
+            if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            {
+                if (iDoor == CAR_DOOR_RR || iDoor == CAR_DOOR_RF)
+                    vecAnimationOffset.x *= -1.0f;
+                ((CBike *)pVehicle)
+                    ->GetCorrectedWorldDoorPosition(vecPositionToRunAnim, vecAnimationOffset, vecLocalSeatPosition);
+            }
+            else
+            {
+                fWideVehicleXBlendOffset = vehicle.pHandling->fSeatOffsetDist;
+                if (iDoor == CAR_DOOR_RR || iDoor == CAR_DOOR_RF)
+                {
+                    vecAnimationOffset.x *= -1.0f;
+                    vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+                }
+                else
+                    vecLocalSeatPosition.x -= fWideVehicleXBlendOffset;
+
+                vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+                vecPositionToRunAnim = vehicle.GetMatrix() * vecPositionToRunAnim;
+            }
+        }
+    }
+    else
+    {
+        if (vehicle.pHandling->AnimGroup == 101 && (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR))
+            fWideVehicleXBlendOffset = 0.0f;
+        else
+            fWideVehicleXBlendOffset = vehicle.pHandling->fSeatOffsetDist;
+
+        int iOffsetType;
+        if (iDoor == CAR_DOOR_LF || iDoor == CAR_DOOR_RF)
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
+        else if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_REAR_DOOR;
+        else if (iDoor == CAR_WINDSCREEN)
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW;
+        vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(vehicle.pHandling->AnimGroup, iOffsetType);
+
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
+            break;
+        case CAR_DOOR_RF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+            vecAnimationOffset.x = -vecAnimationOffset.x;
+            break;
+        case CAR_DOOR_LR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
+            break;
+        case CAR_DOOR_RR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+            vecAnimationOffset.x = -vecAnimationOffset.x;
+            break;
+        default:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecAnimationOffset = CVector(0.0f, 0.0f, 0.0f);
+            break;
+        }
+
+        vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+
+        if (vehicle.GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK ||
+            (vehicle.pHandling->mFlags & MF_IS_BIG && vehicle.GetVehicleType() != VEHICLE_TYPE_PLANE))
+            vecPositionToRunAnim.z = 0.95f - vehicle.GetHeightAboveRoad();
+
+        vecPositionToRunAnim = Multiply3x3(vehicle.GetMatrix(), vecPositionToRunAnim);
+        vecPositionOfCar = vehicle.GetPosition();
+        vecPositionToRunAnim += vecPositionOfCar;
+
+        vecLocalSeatPosition = Multiply3x3(vehicle.GetMatrix(), vecLocalSeatPosition);
+        vecPositionOfCar = vehicle.GetPosition();
+        vecLocalSeatPosition += vecPositionOfCar;
+    }
+
+    return vecPositionToRunAnim;
+}
+
+bool CCarEnterExit::IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, const int iDoorOpposite)
+{
+    bool b1 = false;
+    if (iDoor)
+    {
+        int iDoorFlag1 = 0;
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+        case CAR_WINDSCREEN:
+            iDoorFlag1 = 1;
+            break;
+        case CAR_DOOR_LR:
+            iDoorFlag1 = 2;
+            break;
+        case CAR_DOOR_RF:
+            iDoorFlag1 = 4;
+            break;
+        case CAR_DOOR_RR:
+            iDoorFlag1 = 8;
+            break;
+        }
+        b1 = (vehicle.m_nGettingInFlags & iDoorFlag1) || (vehicle.m_nGettingOutFlags & iDoorFlag1);
+    }
+
+    bool b2 = false;
+    if (iDoorOpposite)
+    {
+        int iDoorFlag2 = 0;
+        switch (iDoorOpposite)
+        {
+        case CAR_DOOR_LF:
+        case CAR_WINDSCREEN:
+            iDoorFlag2 = 1;
+            break;
+        case CAR_DOOR_LR:
+            iDoorFlag2 = 2;
+            break;
+        case CAR_DOOR_RF:
+            iDoorFlag2 = 4;
+            break;
+        case CAR_DOOR_RR:
+            iDoorFlag2 = 8;
+            break;
+        }
+        b2 = (vehicle.m_nGettingInFlags & iDoorFlag2) || (vehicle.m_nGettingOutFlags & iDoorFlag2);
+    }
+
+    return b1 || b2;
+}
+
+bool CCarEnterExit::IsCarDoorReady(const CVehicle &vehicle, const int iDoor)
+{
+    return vehicle.IsDoorReady(iDoor) || vehicle.IsDoorFullyOpen(iDoor);
+}
+
+bool CCarEnterExit::CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor)
+{
+    return !vehicle.IsDoorMissing(iDoor) && !vehicle.IsDoorFullyOpen(iDoor);
+}
+
+bool CCarEnterExit::CarHasDoorToClose(const CVehicle &vehicle, const int iDoor)
+{
+    return !vehicle.IsDoorMissing(iDoor) && !vehicle.IsDoorClosed(iDoor);
+}
+
+bool CCarEnterExit::CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped)
+{
+    return vehicle.CanPedOpenLocks(&ped);
+}
+
+bool CCarEnterExit::CarHasPartiallyOpenDoor(const CVehicle &vehicle, const int iDoor)
+{
+    return !vehicle.IsDoorMissing(iDoor) && !vehicle.IsDoorFullyOpen(iDoor) && !vehicle.IsDoorClosed(iDoor);
+}
+
+bool CCarEnterExit::IsVehicleHealthy(const CVehicle &vehicle)
+{
+    int i1 = vehicle.GetStatus();
+    int i2 = STATUS_WRECKED;
+    return i1 != i2;
+}
+
+bool CCarEnterExit::IsPedHealthy(const CPed &ped)
+{
+    return ped.m_nHealth > 0.0f;
+}
+
+// PC tests the driver and a flag after CanPedOpenLocks, where Android has nothing: the result is false either way
+bool CCarEnterExit::IsCarQuickJackPossible(const CVehicle &vehicle, const int iDoor, const CPed &ped)
+{
+    if (iDoor == CAR_DOOR_LF && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+        !vehicle.IsDoorMissing(CAR_DOOR_LF) && vehicle.IsDoorClosed(CAR_DOOR_LF) && vehicle.CanPedOpenLocks(&ped) &&
+        // FAKEMATCH (#1038): the original only loads the byte of m_nVehicleFlags at 0x429 here, the test of whichever
+        // bit it was being optimised away with the branch; bIsVan is a guess that gives the same load
+        vehicle.pDriver && vehicle.pDriver->GetCharCreatedBy() != MISSION_CHAR && !vehicle.m_nVehicleFlags.bIsVan)
+        return false;
+    return false;
+}
+
+// Each case is `if (...) { b = true; }`: the DWARF's b is const 0 then const 1 and the ifs are six lines apart. As
+// `b = ... != NULL` arm64's tails differ (cset w8 and a copy on every path, where one case has cset w0; ret).
+// The 15/16 test adds ANIM_VEH_STD to compare with the AssocGroupId: the add has two uses after EarlyCSE, so the first
+// InstCombine can't drop it and narrow the compares to i8 (a uxtb on armv7), and the chain merges on i32. The columns
+// fit: the group's start at 1144:31, after `ANIM_VEH_COACH == `, and the `||` at 1144:75, after `+ ANIM_VEH_STD`.
+bool CCarEnterExit::IsCarSlowJackRequired(const CVehicle &vehicle, const int iDoor, const CPed &ped)
+{
+    bool b = false;
+    if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_RF:
+        case CAR_DOOR_LF:
+        case CAR_WINDSCREEN:
+            if (vehicle.pDriver)
+            {
+                b = true;
+            }
+            break;
+        case CAR_DOOR_RR:
+        case CAR_DOOR_LR:
+            if (vehicle.pPassengers[0])
+            {
+                b = true;
+            }
+            break;
+        }
+    }
+    else if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD ||
+             ANIM_VEH_BUS == vehicle.pHandling->AnimGroup + ANIM_VEH_STD)
+    {
+        switch (iDoor)
+        {
+        // not in Android: PC tests for the front right door first, and returns from it on its own
+        case CAR_DOOR_RF:
+            b = false;
+            break;
+        case CAR_DOOR_LF:
+            if (vehicle.pDriver)
+            {
+                b = true;
+            }
+            break;
+        }
+    }
+    else
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+            if (vehicle.pDriver)
+            {
+                b = true;
+            }
+            break;
+        case CAR_DOOR_RF:
+            if (vehicle.pPassengers[0])
+            {
+                b = true;
+            }
+            break;
+        case CAR_DOOR_LR:
+            if (vehicle.pPassengers[1])
+            {
+                b = true;
+            }
+            break;
+        case CAR_DOOR_RR:
+            if (vehicle.pPassengers[2])
+            {
+                b = true;
+            }
+            break;
+        }
+    }
+    return b;
+}
+
+CPed *CCarEnterExit::ComputeQuickJackedPed(const CVehicle &vehicle, const int iTargetDoor)
+{
+    CPed *pPed = NULL;
+    switch (iTargetDoor)
+    {
+    case CAR_DOOR_LF:
+        pPed = vehicle.pDriver;
+        break;
+    case CAR_DOOR_LR:
+        pPed = vehicle.pPassengers[1];
+        break;
+    }
+    return pPed;
+}
+
+CPed *CCarEnterExit::ComputeSlowJackedPed(const CVehicle &vehicle, const int iTargetDoor)
+{
+    CPed *pPed = NULL;
+    if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+    {
+        switch (iTargetDoor)
+        {
+        case CAR_DOOR_RF:
+        case CAR_DOOR_LF:
+        case CAR_WINDSCREEN:
+            pPed = vehicle.pDriver;
+            break;
+        case CAR_DOOR_RR:
+        case CAR_DOOR_LR:
+            pPed = vehicle.pPassengers[0];
+            break;
+        }
+    }
+    else
+    {
+        switch (iTargetDoor)
+        {
+        case CAR_DOOR_LF:
+            pPed = vehicle.pDriver;
+            break;
+        case CAR_DOOR_RF:
+            pPed = vehicle.pPassengers[0];
+            break;
+        case CAR_DOOR_LR:
+            pPed = vehicle.pPassengers[1];
+            break;
+        case CAR_DOOR_RR:
+            pPed = vehicle.pPassengers[2];
+            break;
+        }
+    }
+    return pPed;
+}
+
 int CCarEnterExit::ComputeTargetDoorToExit(const CVehicle &vehicle, const CPed &ped)
 {
     int iTargetDoor = -1;

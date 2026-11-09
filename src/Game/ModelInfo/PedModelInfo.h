@@ -57,9 +57,21 @@ public:
     virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
     virtual void SetClump(RpClump *pClump);  // vtable 16
     virtual void DeleteRwObject();  // vtable 8
+    void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
     ePedType GetDefaultPedType() { return m_defaultPedType; }
+    void SetDefaultPedStats(ePedStats nType) { m_defaultPedStats = nType; }
     ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
+    AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
+    CColModel *GetHitColModel() { return m_pHitColModel; }
+    void SetCanDriveCars(uint32 drives) { m_drivesWhichCars = drives; }
+    bool CanPedDriveCars(uint32 type) { return (m_drivesWhichCars & (1 << type)) != 0; }
+    void SetFlags(uint32 flags) { m_flags = flags; }
+    void SetRadioStations(int32 radio1, int32 radio2)
+    {
+        m_radio1 = radio1;
+        m_radio2 = radio2;
+    }
     void SetRace(UInt8 Race) { m_Race = Race; }
     UInt8 GetRace() { return m_Race; }
     void SetAudioPedType(Int16 apt) { m_AudioPedType = apt; }
@@ -76,4 +88,6 @@ public:
     CColModel *AnimatePedColModelSkinned(RpClump *pClump);
     CColModel *AnimatePedColModelSkinnedWorld(RpClump *pClump);
     void IncrementVoice();
+    int32 GetFirstRadioStation() { return m_radio1; }
+    int32 GetSecondRadioStation() { return m_radio2; }
 };

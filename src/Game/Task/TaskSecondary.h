@@ -6,8 +6,8 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "Task.h"
-#include "TaskTimer.h"
 #include "TaskTypes.h"
+#include "TaskTimer.h"
 #include "../Peds/Ped.h"
 
 class CAccident;
@@ -19,7 +19,6 @@ class CObject;
 class CPed;
 class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
-
 class CTaskSimpleHoldEntity : public CTaskSimple
 {
 protected:
@@ -61,7 +60,13 @@ public:
     void PlayAnim(AnimationId nAnimId, AssocGroupId nAnimGroup);
     static void FinishAnimHoldEntityCB(CAnimBlendAssociation *pAnim, void *pData);
     CEntity *GetEntityBeingHeld() { return m_pHoldEntity; }
-    bool GetIsAnimPlaying() { return m_pAnim != NULL; }
+    // an if, not Android's return m_pAnim != NULL: its copy (667990) is a bare setne with no xor eax, eax first
+    bool GetIsAnimPlaying()
+    {
+        if (m_pAnim != NULL)
+            return true;
+        return false;
+    }
     bool GetIsFinished() { return m_bIsFinished; }
     bool CanThrowEntity();
     uint8 GetBoneId() { return m_nBoneId; }

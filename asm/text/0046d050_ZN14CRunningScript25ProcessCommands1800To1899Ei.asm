@@ -3,15 +3,15 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z:near
+extern _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi:near
 extern ?RpAnimBlendClumpIsInitialized:near
 extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern ?getInstance@CDecisionMakerMgr@@SAPAV1@@Z:near
 extern CEntity__isBreakable?:near
-extern CObject__isDamaged:near
+extern _ZN7CObject15IsObjectDamagedEv:near
 extern CPedIntelligence__IsRespondingToEvent:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern CStuckCarCheck__AddCarToCheck:near
 extern CTaskComplexDie__ctor:near
 extern CTaskComplexUseEffect__ctor:near
@@ -20,7 +20,7 @@ extern CTaskSimpleCarSetPedInVehicle__ctor:near
 extern CTask_86F7F0__constructor:near
 extern CTheZones__FindZoneByLabelAndReturnIndex:near
 extern CVector__Magnitude:near
-extern CVehicle__SetEngineState:near
+extern _ZN8CVehicle11SetEngineOnEb:near
 extern PS2Keyboard:byte
 extern ScriptParams:byte
 extern _CPool_CObject__atHandle:near
@@ -564,7 +564,7 @@ mov dword ptr [esi], ebx
 call near ptr _ZN7CEntity17RegisterReferenceEPPS_
 push 1
 mov ecx, edi
-call near ptr CVehicle__SetEngineState
+call near ptr _ZN8CVehicle11SetEngineOnEb
 mov edx, dword ptr [esp + 010h]
 mov dword ptr [edi + 09B0h], edx
 xor al, al
@@ -767,7 +767,7 @@ je short loc_46d632
 mov byte ptr [esp + 010h], 1
 loc_46d632:
 mov ecx, eax
-call near ptr CObject__isDamaged
+call near ptr _ZN7CObject15IsObjectDamagedEv
 test al, al
 je short loc_46d64b
 mov eax, dword ptr ds:[unk_a43c90]
@@ -1336,7 +1336,7 @@ mov dword ptr [esp + 044h], ecx
 mov edx, dword ptr [eax + 8]
 mov ecx, esi
 mov dword ptr [esp + 048h], edx
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 push ecx
 mov ecx, dword ptr [esi + 014h]
 fstp dword ptr [esp]
@@ -2093,7 +2093,7 @@ push 0
 push 0
 push ebx
 mov ecx, eax
-call near ptr ??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+call near ptr _ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 jmp short loc_46e759
 loc_46e757:
 xor eax, eax

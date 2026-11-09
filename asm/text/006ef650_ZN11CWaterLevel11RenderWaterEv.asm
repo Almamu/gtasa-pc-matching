@@ -31,7 +31,7 @@ extern _ZN6CTimer22m_snTimeInMillisecondsE:byte
 extern __ftol2:near
 extern _rand:near
 extern fOne:byte
-extern gpSeaBedTex:byte
+extern unk_c228b0:byte
 extern sniperZoomValue:byte
 extern sub_6e6870:near
 extern sub_6e6a10:near
@@ -136,7 +136,7 @@ test al, al
 je near ptr loc_6f00c3
 call near ptr _ZN11CWaterLevel14SetCameraRangeEv
 call near ptr _Z12DefinedStatev
-mov eax, dword ptr ds:[gpSeaBedTex]
+mov eax, dword ptr ds:[unk_c228b0]
 mov ecx, dword ptr ds:[_RwEngineInstance]
 push eax
 xor ebx, ebx

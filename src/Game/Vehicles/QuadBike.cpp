@@ -6,6 +6,12 @@
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "../Control/cheat.h"
+#include "../Control/record.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Task/TaskTypes.h"
 
 class CBike
 {
@@ -186,6 +192,144 @@ void CQuadBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     {
         CBike::ProcessRiderAnims(pPed, this, &RideAnimData, pBikeHandling, 0);
     }
+}
+
+// Android's TweakFloats, in .rdata here after ProcessControl's constants
+static const float QUAD_INAIR_ROTF = 0.0015f;
+static const float QUAD_INAIR_ROTLIM = 0.03f;
+static const float QUAD_INAIR_MOUSE_MULT = 0.01f;
+
+// PC's: the mouse turns the quad in the air when it's on for the camera (Android tests for a keyboard), each dot product
+// is taken once, and the lean angle subtracts the steering's share where Android divides by the negated lock. The lean
+// forces test for no wheels on the ground first, cap the speed with MIN and the constant first, and take the time step
+// in the call as Bike.cpp does (with Android's `fLeanForce *= CTimer::GetTimeStep();` the second one's fchs and fstp
+// are scheduled after the integer moves around them)
+bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
+{
+    if (GetStatus() != STATUS_PLAYER)
+    {
+        return CAutomobile::ProcessAI(nProcContFlags);
+    }
+
+    CColModel *pColModel = &GetColModel();
+
+    AutoPilot.SlowingDownForCar = false;
+    AutoPilot.SlowingDownForPed = false;
+
+    if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
+    {
+        return false;
+    }
+
+    m_vecCOM = pHandling->CentreOfMass;
+
+    if (pDriver && pDriver->IsPlayer())
+    {
+        PruneReferences();
+
+        if (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN) ||
+            pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
+            pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
+            pDriver->GetPedState() == PED_ARRESTED)
+        {
+            SetIsHandbrakeOn(true);
+            SetBrakePedal(1.0f);
+            SetGasPedal(0.0f);
+        }
+        else
+        {
+            CPad *pPad = NULL;
+
+            if (pDriver && pDriver->IsPlayer())
+            {
+                ProcessControlInputs(((CPlayerPed *)pDriver)->m_nPedType);
+                pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+            }
+
+            float fLeanForce = 0.0f;
+            float fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetRight());
+
+            if (RideAnimData.m_fLeanFwd < 0.0f && fRotSpeed < pBikeHandling->fLeanBakCOMMult)
+            {
+                if (nNoOfContactWheels == 0)
+                {
+                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * QUAD_INAIR_ROTF;
+                }
+                else if (GetBrakePedal() == 0.0f && !GetIsHandbrakeOn())
+                {
+                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * pBikeHandling->fLeanBakForceMult *
+                                 MIN(0.1f, m_vecMoveSpeed.Magnitude());
+                }
+
+                ApplyTurnForce(-fLeanForce * CTimer::GetTimeStep() * GetMatrix().GetUp(),
+                               m_vecCOM + GetMatrix().GetForward());
+            }
+            else if (RideAnimData.m_fLeanFwd > 0.0f && fRotSpeed > -pBikeHandling->fLeanFwdCOMMult)
+            {
+                if (nNoOfContactWheels == 0)
+                {
+                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * QUAD_INAIR_ROTF;
+                }
+                else if (GetBrakePedal() > 0.0f)
+                {
+                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * pBikeHandling->fLeanFwdForceMult *
+                                 MIN(0.1f, m_vecMoveSpeed.Magnitude());
+                }
+
+                ApplyTurnForce(-fLeanForce * CTimer::GetTimeStep() * GetMatrix().GetUp(),
+                               m_vecCOM + GetMatrix().GetForward());
+            }
+
+            if (m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f && m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f &&
+                m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f && m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f && pPad)
+            {
+                float fStickX = pPad->GetSteeringLeftRight() * (1.0f / 128.0f);
+
+                if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f)
+                {
+                    fStickX =
+                        CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));
+                }
+
+                if (GetIsHandbrakeOn())
+                {
+                    float fRotUp = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
+
+                    if ((fRotUp < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotUp > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
+                    {
+                        ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) *
+                                           GetMatrix().GetRight(),
+                                       m_vecCOM + GetMatrix().GetForward());
+                    }
+                }
+                else if (!pPad->GetAccelerate())
+                {
+                    float fRotFwd = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
+
+                    if ((fRotFwd < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotFwd > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
+                    {
+                        ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) *
+                                           GetMatrix().GetRight(),
+                                       m_vecCOM + GetMatrix().GetUp());
+                    }
+                }
+            }
+
+            float fLeanRateOfChange = CMaths::Pow(pBikeHandling->fDesLeanReturnFrac, CTimer::GetTimeStep());
+            RideAnimData.m_fLeanAngle = fLeanRateOfChange * RideAnimData.m_fLeanAngle -
+                                        (1.0f - fLeanRateOfChange) * (pBikeHandling->fFullAnimAngle * m_fSteerAngle /
+                                                                      (pHandling->fSteeringLock * (PI / 180.0f)));
+
+            DoDriveByShootings();
+
+            if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT))
+            {
+                DoHoverSuspensionRatios();
+            }
+        }
+    }
+
+    return false;
 }
 
 float QUAD_HBSTEER_ANIM_MULT = -0.4f;

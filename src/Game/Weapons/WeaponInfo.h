@@ -88,6 +88,8 @@ enum eWeaponType
     WEAPONTYPE_FLARE,
 };
 
+#define NUM_WEAPON_TYPES_WITH_SKILL (WEAPONTYPE_TEC9 - WEAPONTYPE_PISTOL + 1)
+
 enum eWeaponSkill
 {
     WEAPONSKILL_POOR,
@@ -157,7 +159,9 @@ public:
             uint32 bAimWithArm : 1;  // WEAPONINFO_AIMWITHARM
             uint32 bFirstPerson : 1;  // WEAPONINFO_FIRSTPERSON
             uint32 bOnlyFreeAim : 1;  // WEAPONINFO_ONLYFREEAIM
-            uint32 : 9;
+            uint32 : 5;
+            uint32 bHeavy : 1;  // WEAPONINFO_HEAVY
+            uint32 : 3;
             uint32 bCrouchFire : 1;  // WEAPONINFO_CROUCHFIRE
         };
     };
@@ -185,6 +189,8 @@ public:
     int8 m_nCombosAvailable;
     static char *ms_aWeaponNames[];
     static tAnimAimOffsets ms_aWeaponAimOffsets[21];
+    CWeaponInfo() {}
+    ~CWeaponInfo() {}
     static void Initialise();
     static void Shutdown();
     static void LoadWeaponData();
@@ -193,10 +199,17 @@ public:
     static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
     eFireType GetWeaponFireType() { return m_eFireType; }
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
+    static int32 GetRequiredSkillStat(eWeaponType WeaponType, int8 nSkillLevel)
+    {
+        return GetWeaponInfo(WeaponType, nSkillLevel)->m_nReqStatLevel;
+    }
     float GetTargetRange() { return m_fTargetRange; }
     float GetWeaponRange() { return m_fWeaponRange; }
+    int16 GetWeaponDamage() { return m_nDamage; }
     float GetAccuracy() { return m_fAccuracy; }
+    float GetMoveSpeed() { return m_fMoveSpeed; }
     float GetTargetHeadRange();
+    int32 GetWeaponFiringRate() { return (m_animLoopEnd - m_animLoopStart) * 900.0f; }
     int32 GetWeaponReloadTime();
     int16 GetWeaponAmmo() { return m_nAmmo; }
     int32 GetModelId() { return m_modelId; }
@@ -226,9 +239,22 @@ public:
     bool GetCanAim() { return bCanAim; }
     bool GetAimWithArm() { return bAimWithArm; }
     bool GetOnlyFreeAim() { return bOnlyFreeAim; }
+    bool GetFirstPerson() { return bFirstPerson; }
+    bool GetHeavy() { return bHeavy; }
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) != 0; }
+    AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }
+    AnimationId GetCrouchReloadAnim()
+    {
+        return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
+                                                                                            : ANIM_STD_WALK;
+    }
+    AssocGroupId GetAnimGroup() { return m_animGroup; }
+    CVector GetWeaponFireOffset() { return m_vecFireOffset; }
+    float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
+    float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }
     float GetWeaponLifeSpan() { return m_fLifeSpan; }
     float GetWeaponSpread() { return m_fSpread; }
+    int8 GetMeleeCombo() { return m_defaultCombo; }
 };

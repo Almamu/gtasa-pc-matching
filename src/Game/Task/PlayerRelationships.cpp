@@ -1,5 +1,11 @@
 #include "PlayerRelationships.h"
+#include "TaskTypes.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
 #include <stddef.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851cf0-851d90, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 CPlayerRelationshipRecorder *GetPlayerRelationshipRecorder()
 {
@@ -71,4 +77,42 @@ uint8 CPlayerRelationshipRecorder::GetRelationshipWithPlayer(const CPed *pPed) c
     }
 
     return iType;
+}
+
+void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed *pPed)
+{
+    ClearRelationshipWithPlayer(pPed);
+
+    const CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+    if (pTaskActive)
+    {
+        bool bIsKillPedTask = false;
+        bool bIsKillPlayerTask = false;
+        CTaskCategories::IsKillPedTask(pTaskActive, bIsKillPedTask, bIsKillPlayerTask);
+        if (bIsKillPlayerTask)
+        {
+            AddRelationship(pPed, 3);
+        }
+        else
+        {
+            bool bIsFollowPedTask = false;
+            bool bIsFollowPlayerTask = false;
+            CTaskCategories::IsFollowPedTask(pTaskActive, bIsFollowPedTask, bIsFollowPlayerTask);
+            if (bIsFollowPlayerTask)
+            {
+                AddRelationship(pPed, 3);
+            }
+            else
+            {
+                bool bIsFleePedTask = false;
+                bool bIsFleePlayerTask = false;
+                // the original asks IsKillPedTask again here, not IsFleePedTask
+                CTaskCategories::IsKillPedTask(pTaskActive, bIsFleePedTask, bIsFleePlayerTask);
+                if (bIsFleePlayerTask)
+                {
+                    AddRelationship(pPed, 7);
+                }
+            }
+        }
+    }
 }

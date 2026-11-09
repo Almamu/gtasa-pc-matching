@@ -82,7 +82,7 @@ public unk_c170c0
 public unk_c170c4
 public unk_c170c8
 public unk_c170cc
-public meleeData
+public _ZN16CTaskSimpleFight12m_aComboDataE
 public unk_c170d4
 public unk_c170d8
 public unk_c170ec
@@ -106,7 +106,7 @@ public unk_c177c0
 public unk_c177c4
 public unk_c177c8
 public unk_c177cc
-public meleeLevels
+public _ZN16CTaskSimpleFight12m_aHitOffsetE
 public unk_c177d4
 public unk_c177d8
 public unk_c177dc
@@ -523,7 +523,7 @@ public unk_c1cac8
 public unk_c1cacc
 public unk_c1cad0
 public unk_c1cad4
-public modelID
+public _ZN6CPlane19GenPlane_ModelIndexE
 public _ZN6CPlane15GenPlane_StatusE
 public _ZN6CPlane26GenPlane_LastTimeGeneratedE
 public unk_c1cae4
@@ -774,7 +774,7 @@ unk_c170c8:
 db 4 dup (?)
 unk_c170cc:
 db 4 dup (?)
-meleeData:
+_ZN16CTaskSimpleFight12m_aComboDataE:
 db 4 dup (?)
 unk_c170d4:
 db 4 dup (?)
@@ -822,7 +822,7 @@ unk_c177c8:
 db 4 dup (?)
 unk_c177cc:
 db 4 dup (?)
-meleeLevels:
+_ZN16CTaskSimpleFight12m_aHitOffsetE:
 db 4 dup (?)
 unk_c177d4:
 db 4 dup (?)
@@ -1656,7 +1656,7 @@ unk_c1cad0:
 db 4 dup (?)
 unk_c1cad4:
 db 4 dup (?)
-modelID:
+_ZN6CPlane19GenPlane_ModelIndexE:
 db 4 dup (?)
 _ZN6CPlane15GenPlane_StatusE:
 db 4 dup (?)

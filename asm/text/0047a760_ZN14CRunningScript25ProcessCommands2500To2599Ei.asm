@@ -10,7 +10,7 @@ extern AudioEngine:byte
 extern CAudio__ReportMissionAudioEvent_Vehicle:near
 extern CCarEnterExit__ComputeTargetDoorToExit:near
 extern CCarGenerator__SetLicensePlate:near
-extern CPed__CanSeePed:near
+extern _ZN4CPed22OurPedCanSeeThisEntityEP7CEntityb:near
 extern CPhysical__isCollidedWithEntity:near
 extern CPickup__GetPickupCoords:near
 extern CPlaceable__SetPositionVector:near
@@ -1138,7 +1138,7 @@ call near ptr ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z
 push 0
 push eax
 mov ecx, ebp
-call near ptr CPed__CanSeePed
+call near ptr _ZN4CPed22OurPedCanSeeThisEntityEP7CEntityb
 mov byte ptr [esp + 010h], al
 mov ecx, dword ptr [esp + 010h]
 push ecx

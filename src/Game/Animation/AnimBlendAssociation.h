@@ -94,6 +94,8 @@ enum
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
+    // replay.cpp's restore of a ped's animations writes m_cbType itself (45b4d0)
+    friend void sub_45b4d0(class CPed *pPed, uint8 *pState);
 
     ListLink m_list;
     int16 m_iNumAnimBlendNodes;
@@ -170,6 +172,7 @@ public:
     bool IsUnknown40() { return m_bUnknown40; }
     bool IsUnknown80() { return m_bUnknown80; }
     bool IsUnknown400() { return m_bUnknown400; }
+    bool IsUnknown800() { return m_bUnknown800; }
     bool IsUnknown2000() { return m_bUnknown2000; }
     bool IsFacial() { return m_bFacial; }
     bool HasReferencedAnimBlock() { return m_bReferencedAnimBlock; }

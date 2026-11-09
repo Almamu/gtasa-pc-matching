@@ -40,3 +40,6 @@ uint32 *GetStackPointer();
 
 // Android has char gString[352], but here the next label is 356 bytes on, so the size is left out
 extern char gString[];
+// tempStatsBuf in the asm before (renamed): 352 bytes just before gString, in Debug.cpp's data as Android's gString2 is, and the stats
+// screen builds its lines in it as Android's does in gString2
+extern char gString2[352];

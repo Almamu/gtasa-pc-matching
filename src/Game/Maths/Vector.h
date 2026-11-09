@@ -28,6 +28,7 @@ public:
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
+    float Magnitude2DSqr() const { return x * x + y * y; }
 
     CVector &operator+=(const CVector &v)
     {
@@ -96,9 +97,10 @@ inline bool operator==(const CVector &v1, const CVector &v2)
     return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
 }
 
+// Android's: the out-of-line copy (509760) inlines operator==
 inline bool operator!=(const CVector &v1, const CVector &v2)
 {
-    return v1.x != v2.x || v1.y != v2.y || v1.z != v2.z;
+    return !(v1 == v2);
 }
 
 inline CVector operator+(const CVector &v1, const CVector &v2)

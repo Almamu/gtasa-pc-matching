@@ -16,7 +16,7 @@ extern unk_b4e7e2:byte
 extern unk_c9befc:byte
 extern unk_c9bf3c:byte
 extern unk_c9c048:byte
-public __rwD3D9CheckTextureFormat
+public sub_4cc5c0
 public loc_4cc5ef
 public loc_4cc632
 public loc_4cc644
@@ -44,7 +44,7 @@ public loc_4cc934
 public loc_4cc945
 public loc_4cc94c
 .text segment byte public use32 'CODE'
-__rwD3D9CheckTextureFormat:
+sub_4cc5c0:
 push ebx
 mov ebx, eax
 mov al, bl

@@ -163,6 +163,7 @@ public:
     void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
     void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
     T *GetEntitySeekPosCalculator() { return &m_entitySeekPosCalculator; }
+    float GetSlowDownDistance() const { return m_fSlowDownDistance; }
 protected:
     CEntity *m_pEntity;
     int m_iMaxSeekTime;
@@ -183,6 +184,7 @@ protected:
     CVector ComputeSeekPos(const CPed *pPed) const;
 };
 
+typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculator> TTaskComplexSeekEntityBase;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> TTaskComplexSeekEntityXYOffset;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> TTaskComplexSeekEntityRadiusAngleOffset;
@@ -193,62 +195,35 @@ class CFollowLeaderOffSets
     CVector2D m_movingOffsets[8];
     float m_fScale;
 public:
+    // an if chain: the out-of-line copy (611f20, filed under Population.cpp) compares one value after another with the
+    // index preset to 0, where Android has switches
     const CVector2D &GetOffSet(const int x, const int y) const
     {
         int index = 0;
-        switch (x)
+        if (x == -1)
         {
-        case -1:
-            switch (y)
-            {
-            case -1:
+            if (y == -1)
                 index = 5;
-                break;
-            case 0:
+            else if (y == 0)
                 index = 3;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 0;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        case 0:
-            switch (y)
-            {
-            case -1:
+        }
+        else if (x == 0)
+        {
+            if (y == -1)
                 index = 6;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 1;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        case 1:
-            switch (y)
-            {
-            case -1:
+        }
+        else if (x == 1)
+        {
+            if (y == -1)
                 index = 7;
-                break;
-            case 0:
+            else if (y == 0)
                 index = 4;
-                break;
-            case 1:
+            else if (y == 1)
                 index = 2;
-                break;
-            default:
-                index = 0;
-                break;
-            }
-            break;
-        default:
-            index = 0;
-            break;
         }
         return GetOffSet(index);
     }
@@ -256,9 +231,10 @@ public:
     const CVector2D &GetMovingOffSet(const int i) const { return m_movingOffsets[i]; }
     float GetScale() const { return m_fScale; }
 private:
-    // the static initialiser registers no destructor, so it's trivial
     friend class CTaskComplexFollowLeaderInFormation;
     CFollowLeaderOffSets();
+    // empty, but the static initialiser (852f10) hands it to atexit (nullsub_138)
+    ~CFollowLeaderOffSets() {}
 };
 
 class CTaskComplexFollowLeaderInFormation : public CTaskComplex

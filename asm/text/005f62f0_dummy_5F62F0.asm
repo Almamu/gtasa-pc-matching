@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public dummy_5F62F0
+public _ZNK23CEventCreatePartnerTask10AffectsPedEP4CPed
 .text segment byte public use32 'CODE'
-dummy_5F62F0:
+_ZNK23CEventCreatePartnerTask10AffectsPedEP4CPed:
 mov al, 1
 ret 4
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

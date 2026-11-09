@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern CAutomobile__setForcedHeading:near
 extern CPlaceable__GetMatrix:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern Camera:byte
 extern ControlsManager:byte
 extern _Pi:byte
@@ -840,7 +840,7 @@ fld dword ptr [esp + 060h]
 call near ptr __CIasin
 mov ecx, dword ptr [ebp + 0FCh]
 fstp dword ptr [esp + 01Ch]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 jmp near ptr loc_511151
 loc_510f1b:
 mov ecx, dword ptr [ebp + 0FCh]
@@ -885,7 +885,7 @@ fld dword ptr [esp + 060h]
 call near ptr __CIasin
 mov ecx, dword ptr [ebp + 0FCh]
 fstp dword ptr [esp + 01Ch]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fadd dword ptr ds:[unk_858fe4]
 jmp near ptr loc_511151
 loc_510fc1:
@@ -927,7 +927,7 @@ fld dword ptr [esp + 060h]
 call near ptr __CIasin
 mov ecx, dword ptr [ebp + 0FCh]
 fstp dword ptr [esp + 01Ch]
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fsub dword ptr ds:[_Pi]
 jmp near ptr loc_511151
 loc_51105f:

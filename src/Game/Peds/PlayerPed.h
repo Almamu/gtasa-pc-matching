@@ -25,6 +25,7 @@ enum eSprintType
 class CPlayerPed : public CPed
 {
 public:
+    static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed *m_pMouseLockOnRecruitPed;  // 0x79c
     int m_iMouseLockOnRecruitTimer;  // 0x7a0
     CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay);
@@ -37,6 +38,7 @@ public:
     static void RemovePlayerPed(int32 nPlayerNum);
     static void DeactivatePlayerPed(int32 nPlayerNum);
     static void ReactivatePlayerPed(int32 nPlayerNum);
+    void KeepAreaAroundPlayerClear();
     void SetInitialState(bool bReplay);
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int32 weaponSlot);
@@ -49,6 +51,8 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
+    // the body is from its inlined copy (CTaskComplexWaitForBus::CreateNextSubTask)
+    void CollectBusFare() { m_pPlayerData->m_busFaresCollected += 5; }
     void DisbandPlayerGroup();
     void ProcessGroupBehaviour(CPad *pPad);
     void MakeThisPedJoinOurGroup(CPed *pCandidate);
@@ -74,10 +78,15 @@ public:
     void EvaluateNeighbouringTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,
                                     float OrientationToTarget, bool bDirection);
     void ReApplyMoveAnims();
+    void ProcessAnimGroups();
+    void ProcessWeaponSwitch(CPad *pPad);
+    bool FindWeaponLockOnTarget();
+    bool FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad *pPad);
     void UpdateCameraWeaponModes(CPad *pPad);
     float GetWeaponRadiusOnScreen();
+    void Compute3rdPersonMouseTarget(bool bUseCrosshair);
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad *GetPadFromPlayer();
@@ -85,6 +94,8 @@ public:
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();
+    void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
+    void SetDisablePlayerSprint(bool8 bSprintFlag) { m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag; }
     void SetWantedLevelNoDrop(Int32 NewLevel);
     void PickWeaponAllowedFor2Player();
     Int32 GetWantedLevel() { return GetPlayerWanted()->GetWantedLevel(); }

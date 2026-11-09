@@ -1,3 +1,5 @@
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850620-8506c0, #383)
+#include "../Core/Camera.h"
 #include <new>
 #include "GenericGameStorage.h"
 #include "pcsave.h"
@@ -647,7 +649,7 @@ bool CGenericGameStorage::CloseFile()
     return true;
 }
 
-bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber, bool DeleteRwObjects)
+bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber)
 {
     char fileName[260];
 
@@ -655,7 +657,6 @@ bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber, bool DeleteRwObject
 
     if (CheckDataNotCorrupt(SlotNumber, fileName))
     {
-        // PC's doesn't look at DeleteRwObjects
         CStreaming::DeleteAllRwObjects();
         return true;
     }

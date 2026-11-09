@@ -156,9 +156,15 @@ public:
     static int16 ms_upgradeWheels[4][15];
     static uint8 ms_currentCol[4];
     static RwTexture *ms_pRemapTexture;
+    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     static bool ms_lightsOn[4];
+    static void SetComponentsToUse(int8 comp1, int8 comp2)
+    {
+        ms_compsToUse[0] = comp1;
+        ms_compsToUse[1] = comp2;
+    }
 
     class CLinkedUpgradeList
     {
@@ -189,12 +195,14 @@ public:
     int16 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
+    int16 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
     static void AddWheelUpgrade(int32 wheelClass, int32 model);
     static int32 GetNumWheelUpgrades(int32 wheelClass);
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
+    int32 GetWheelModelId() { return m_wheelId; }
     // a boat's front seat is in its first position slot (the slots' names are Android's)
     const CVector &GetFrontSeatPosn()
     {
@@ -212,6 +220,11 @@ public:
     int32 ChooseComponent();
     int32 ChooseSecondComponent();
     static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
+    static void GetComponentsUsed(int8 &comp1, int8 &comp2)
+    {
+        comp1 = ms_compsUsed[0];
+        comp2 = ms_compsUsed[1];
+    }
     static void DeleteVehicleColourTextures();
     void FindEditableMaterialList();
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
@@ -257,6 +270,7 @@ public:
     static RpAtomic *SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pData);
     static RpMaterial *SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData);
     static RwTexture *FindTextureCB(const char *pTexname);
+    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     const char *GetGameName() { return m_gameName; }
     float GetSteerAngle() { return m_steerAngle; }
@@ -265,7 +279,10 @@ public:
     RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     bool IsCompDamageModelAvailable(uint32 nCompIndex)
     {
-        return (m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex)) != 0;
+        return m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex);
     }
     float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
+    int32 GetVehicleList() { return m_inList; }
+    int32 GetVehicleFreq() { return m_freq; }
+    Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
 };

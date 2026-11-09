@@ -1,3 +1,5 @@
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8537c0-853860, #383)
+#include "../Core/Camera.h"
 #include "Floater.h"
 #include "Vehicle.h"
 #include "WaterLevel.h"
@@ -498,3 +500,4 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     return false;
 }
 
+cBuoyancy mod_Buoyancy;

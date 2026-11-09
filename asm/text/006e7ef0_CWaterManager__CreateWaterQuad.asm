@@ -12,7 +12,7 @@ extern unk_c21c94:byte
 extern unk_c21c96:byte
 extern unk_c21c98:byte
 extern unk_c22912:byte
-public CWaterManager__CreateWaterQuad
+public _ZN11CWaterLevel17AddWaterLevelQuadEii7CRenPariiS0_iiS0_iiS0_j
 public loc_6e7f16
 public loc_6e7f39
 public loc_6e8041
@@ -35,7 +35,7 @@ public loc_6e81a7
 public loc_6e81c9
 public loc_6e81d7
 .text segment byte public use32 'CODE'
-CWaterManager__CreateWaterQuad:
+_ZN11CWaterLevel17AddWaterLevelQuadEii7CRenPariiS0_iiS0_iiS0_j:
 mov ecx, dword ptr [esp + 4]
 mov eax, dword ptr [esp + 01Ch]
 sub esp, 02Ch

@@ -3509,12 +3509,12 @@ CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
         pSubTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-        pPed->GetPedIntelligence()->ClearPedStuckInAir();
+        pPed->GetPedIntelligence()->m_stuckChecker.ClearPedStuck();
         pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_BACK, ANIM_STD_PED, 1000);
         break;
     case CTaskTypes::TASK_COMPLEX_JUMP:
         pPed->SetIsStanding(true);
-        pPed->GetPedIntelligence()->ClearPedStuckInAir();
+        pPed->GetPedIntelligence()->m_stuckChecker.ClearPedStuck();
         pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
         break;
     case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
@@ -3539,7 +3539,7 @@ CTask *CTaskComplexStuckInAir::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pPed->GetPedIntelligence()->IsPedStuckInAir())
+        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
         {
             if (pPed->GetPlayerData())
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
@@ -3550,7 +3550,7 @@ CTask *CTaskComplexStuckInAir::CreateNextSubTask(CPed *pPed)
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_JUMP:
-        if (pPed->GetPedIntelligence()->IsPedStuckInAir())
+        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         else if (pPed->GetPlayerData())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
@@ -3559,7 +3559,7 @@ CTask *CTaskComplexStuckInAir::CreateNextSubTask(CPed *pPed)
         break;
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
     case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
-        if (pPed->GetPedIntelligence()->IsPedStuckInAir())
+        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         else
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
@@ -3570,7 +3570,7 @@ CTask *CTaskComplexStuckInAir::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexStuckInAir::CreateFirstSubTask(CPed *pPed)
 {
-    if (pPed->GetPedIntelligence()->IsPedStuckInAir() == CPedStuckChecker::PED_STUCK_JUMP_FALLOFF_SIDE)
+    if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck() == CPedStuckChecker::PED_STUCK_JUMP_FALLOFF_SIDE)
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP, pPed);
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
 }
@@ -3581,7 +3581,7 @@ CTask *CTaskComplexStuckInAir::ControlSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pPed->GetPedIntelligence()->IsPedStuckInAir())
+        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
         {
             if (pPed->GetPlayerData())
             {
@@ -3621,19 +3621,19 @@ CTask *CTaskComplexStuckInAir::ControlSubTask(CPed *pPed)
         if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL &&
             ((CTaskSimpleFall *)m_pSubTask->GetSubTask())->GetIsFinished())
         {
-            if (pPed->GetPedIntelligence()->IsPedStuckInAir())
+            if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
                 pPed->SetIsStanding(true);
         }
         break;
     case CTaskTypes::TASK_COMPLEX_JUMP:
-        if (pPed->GetPedIntelligence()->IsPedStuckInAir() && m_pSubTask->GetSubTask() &&
+        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck() && m_pSubTask->GetSubTask() &&
             (m_pSubTask->GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_IN_AIR ||
              (m_pSubTask->GetSubTask()->GetSubTask() &&
               m_pSubTask->GetSubTask()->GetSubTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_IN_AIR)))
             pNewSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
-        if (pPed->GetPedIntelligence()->IsPedStuckInAir())
+        if (pPed->GetPedIntelligence()->m_stuckChecker.IsPedStuck())
             pNewSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         break;
     }

@@ -8,3 +8,6 @@ name,label
 ?OpenFileForWriting@CFileMgr@@SAHPBD@Z,_ZN8CFileMgr18OpenFileForWritingEPKc
 ?Read@CFileMgr@@SAHHPADH@Z,_ZN8CFileMgr4ReadEiPci
 ?Write@CFileMgr@@SAHHPADH@Z,_ZN8CFileMgr5WriteEiPci
+__local_src_Game_ModelInfo_ModelInfoAccel__MAX_HORIZ_MOUSE_ACCEL,unk_85be04
+__local_src_Game_ModelInfo_ModelInfoAccel__MIN_HORIZONTAL_ACCEL,unk_b4dbdc
+__real@3d800000,unk_858620

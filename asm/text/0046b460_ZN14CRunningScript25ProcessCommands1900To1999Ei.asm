@@ -90,7 +90,7 @@ extern __ftol2:near
 extern _controlledCraneNumber:byte
 extern _eh_handler_46b460:near
 extern _radToDeg:byte
-extern _walkSpeed:byte
+extern _ZN16CPedIntelligence20ms_iDesiredMoveStateE:byte
 extern fZero:byte
 extern gFireManager:byte
 extern strncpy:near
@@ -1089,7 +1089,7 @@ push 1
 mov ecx, esi
 call near ptr _ZN14CRunningScript17CollectParametersEs
 mov eax, dword ptr ds:[ScriptParams]
-mov dword ptr ds:[_walkSpeed], eax
+mov dword ptr ds:[_ZN16CPedIntelligence20ms_iDesiredMoveStateE], eax
 xor al, al
 jmp near ptr loc_46cbd1
 @@opcode_07A3:

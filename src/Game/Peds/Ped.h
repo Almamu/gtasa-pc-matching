@@ -7,6 +7,8 @@
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/AEPedWeaponAudioEntity.h"
+#include "../Collision/StoredCollPoly.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
 #include "PedIK.h"
@@ -14,6 +16,7 @@
 #include "PedIK.h"
 #include "PedType.h"
 
+class CPtrList;
 class CPedIntelligence;
 class CPlayerPedData;
 class CPedStats;
@@ -236,19 +239,33 @@ public:
     unsigned int bUnknown117 : 1;  // PC only: ~CPlayerPed keeps the group when it's set
 };
 
+// CantBeKnockedOffBike values: the DWARF's anonymous enum of Ped.h
+enum
+{
+    KNOCKOFFBIKE_DEFAULT,
+    KNOCKOFFBIKE_NEVER,
+    KNOCKOFFBIKE_ALWAYSNORMAL,
+    KNOCKOFFBIKE_EASY,
+};
+
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
 
 class CPed : public CPhysical
 {
+    // CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores m_nPedState without SetPedState
+    friend class CTaskComplexLeaveCarAndDie;
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
     void SetWasStanding(bool bWasStanding) { m_nPedFlags.bWasStanding = bWasStanding; }
+    void KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims);
     static void ShoulderBoneRotation(RpClump *pClump);
     CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
-    uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
+    CAEPedWeaponAudioEntity m_PedWeaponAudioEntity;  // 0x394
+    CStoredCollPoly m_storedCollPoly;  // 0x43c
+    float m_distTravelledSinceLastHeightCheck;  // 0x468
     CPedFlags m_nPedFlags;  // 0x46c
     CPedIntelligence *m_pPedIntelligence;  // 0x47c
 protected:
@@ -261,10 +278,22 @@ public:
     CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
     RpClump *m_pWeaponClump;  // 0x4f4
-    uint8 _pad4f8[0x14];  // 0x4f8: not declared yet
+    RwFrame *m_pWeaponFlashFrame;  // 0x4f8
+    RpClump *m_pGogglesClump;  // 0x4fc
+    bool *m_pbGogglesEffect;  // 0x500
+    int16 m_nGunFlashBlendAmount;  // 0x504
+    int16 m_nGunFlashBlendOutRate;  // 0x506
+    int16 m_nGunFlashBlendAmount2;  // 0x508
+    int16 m_nGunFlashBlendOutRate2;  // 0x50a
+    static uint16 m_sGunFlashBlendStart;
+    static uint16 m_sGunFlashBlendOutRate;
     CPedIK m_ik;  // 0x50c
-    uint8 _pad52c[0x4];  // 0x52c: not declared yet
+    uint32 m_nAntiSpazTimer;  // 0x52c
 private:
+    friend class CTaskSimpleCarSetPedOut;
+    friend class CTaskSimpleCarSetPedSlowDraggedOut;
+    friend class CTaskSimpleCarSlowDragPedOut;
+    friend class CEventHandler;  // ComputeReviveResponse stores m_nPedState
     ePedState m_nPedState;  // 0x530 (SetPedState)
 public:
     eMoveState m_eMoveState;  // 0x534
@@ -286,31 +315,51 @@ public:
     float m_fHitHeadHeight;  // 0x588
     CVehicle *m_pMyVehicle;  // 0x58c
     CVehicle *m_pMyAccidentVehicle;  // 0x590
-    uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
+    class CAccident *m_pAccident;  // 0x594
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
     CWeapon m_WeaponSlots[13];  // 0x5a0
     eWeaponType m_eStoredWeapon;  // 0x70c
-    uint8 _pad710[0x8];  // 0x710: m_eDelayedWeapon and m_delayedAmmo, not declared yet
+    eWeaponType m_eDelayedWeapon;  // 0x710
+    uint32 m_delayedAmmo;  // 0x714
     int8 m_nCurrentWeapon;  // 0x718
-    uint8 _pad719;  // 0x719: not declared yet
+    uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
     uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
-    uint8 _pad720[0xd];  // 0x720: not declared yet
+    CVector m_vecWeaponPrevPos;  // 0x720
+    uint8 m_nWeaponSkill;  // 0x72c
     uint8 m_nExtraMeleeCombo;  // 0x72d
     uint8 m_nExtraMeleeComboFlags;  // 0x72e
-    uint8 _pad72f;  // 0x72f: not declared yet
+    UInt8 BleedingFrames;  // 0x72f
     class CFire *m_pFire;  // 0x730
-    uint8 _pad734[0x1c];  // 0x734: not declared yet
+    float FireDamageMultiplier;  // 0x734
+    CEntity *m_pEntLookEntity;  // 0x738
+    float m_fLookHeading;  // 0x73c
+    Int32 WeaponModelInHand;  // 0x740
+    uint32 m_nUnconsciousTimer;  // 0x744
+    uint32 m_nLookTimer;  // 0x748
+    uint32 m_nAttackTimer;  // 0x74c
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755[0x2f];  // 0x755: not declared yet
+    uint8 _pad755;  // 0x755: not declared yet
+    UInt16 m_MoneyCarried;  // 0x756
+    float m_wobble;  // 0x758
+    float m_wobbleSpeed;  // 0x75c
+    int8 LastDamagedWeaponType;  // 0x760
+    CEntity *pLastDamageEntity;  // 0x764
+    UInt32 LastDamagedTime;  // 0x768
+    CVector m_vecAttachOffset;  // 0x76c
+    uint16 m_nAttachLookDirn;  // 0x778
+    uint8 _pad77a[0x2];  // 0x77a: not declared yet
+    float m_fAttachHeadingLimit;  // 0x77c
+    float m_fAttachVerticalLimit;  // 0x780
     int32 m_nOriginalWeaponAmmo;  // 0x784
-    uint8 _pad788[0x4];  // 0x788: not declared yet
+    class CCoverPoint *m_pCoverPoint;  // 0x788
     class CEntryExit *m_pLastEntryExit;  // 0x78c
     float fRemoveRangeMultiplier;  // 0x790
-    uint8 _pad794[0x8];  // 0x794: the rest of CPed's members, not declared yet
+    Int16 StreamedScriptBrainToLoad;  // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
+    UInt32 LastTalkSfx;  // 0x798
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);
@@ -342,6 +391,7 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void ClearAll();
     void ClearAimFlag();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
@@ -361,13 +411,21 @@ public:
     bool CanSetPedState();
     void SetPedDefaultDecisionMaker();
     void SetStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bStayInSamePlace = bValue; }
+    void SetKindaStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bKindaStayInSamePlace = bValue; }
     bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
     CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
     void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     bool CanBeDeleted();
-    Bool8 CanBeDeletedEvenInVehicle();
+    bool CanBeDeletedEvenInVehicle();
     bool IsPointerValid();
     void SetCharCreatedBy(const UInt8 a);
+    CEntity *AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit,
+                               eWeaponType nWeaponType);
+    CEntity *AttachPedToBike(CEntity *pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, float fVerticalLimit,
+                             eWeaponType nWeaponType);
+    void DettachPedFromEntity();
+    void RemoveWeaponForScriptedCutscene();
+    void ReplaceWeaponForScriptedCutscene();
     CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
@@ -386,14 +444,18 @@ public:
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
     bool IsAlive() const;
+    void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
+    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void RestoreHeadingRate();
+    void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
+    float GetHealth() const { return m_nHealth; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();
-    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
-    void ReplaceWeaponWhenExitingVehicle();
-    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
+    void CreateDeadPedMoney();
     void SetCurrentWeapon(eWeaponType Type);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {
@@ -405,11 +467,25 @@ public:
     }
     int32 GetWeaponSlot(eWeaponType weaponType);
     void SetCurrentWeapon(int32 Slot);
+    void AddWeaponModel(int32 weaponId);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    void CreateDeadPedWeaponPickups();
+    void CreateDeadPedPickupCoors(float *pResultX, float *pResultY, float *pResultZ);
+    bool PedCanPickUpPickUp();
+    void DeadPedMakesTyresBloody();
+    void MakeTyresMuddySectorList(CPtrList &list);
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
+    CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
+    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void ReplaceWeaponWhenExitingVehicle();
+    void CalculateNewOrientation();
+    bool PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes);
+    void SetPedPositionInCar();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
+    void SetHeadingChangeRate(const float fRate) { m_fHeadingChangeRate = fRate; }
+    float GetHeadingChangeRate() const { return m_fHeadingChangeRate; }
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
@@ -419,7 +495,63 @@ public:
     void SayScript(tAudioEvent ScriptID, Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible,
               Bool8 bFrontEnd);
+    void SetPedStats(ePedStats nIndex);
+    static void Update();
+    bool CanSeeEntity(CEntity *pEntity, float viewAngle);
+    bool CanUseTorsoWhenLooking();
+    void SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride);
+    void SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride);
+    void SetAimFlag(float fLookHeading);
+    void SetAimFlag(CEntity *pLookEntity);
+    bool IsPedShootable();
+    bool UseGroundColModel();
+    bool CanBeArrested();
+    bool PositionAnyPedOutOfCollision();
+    bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);
+    void SortPeds(CPed **apPeds, int32 nStartIndex, int32 nEndIndex);
+    float WorkOutHeadingForMovingFirstPerson(float CurrentHeading);
+    void ClearLook();
+    bool TurnBody();
+    void DoFootLanded(bool left, bool8 doWobble);
+    void AddGogglesModel(int32 weaponId, bool *pbEffectFlag);
+    void PutOnGoggles();
+    void SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill);
+    void UpdatePosition();
+    void CalculateNewVelocity();
+    void TakeOffGoggles();
+    void ClearWeapon(eWeaponType weaponType);
+    bool CanStrafeOrMouseControl();
+    void RemoveGogglesModel();
+    bool DoGunFlash(int32 nDuration, bool bLHand);
+    float GetBikeRidingSkill();
+    void SetLookTimer(uint32 nTime);
+    void Undress(char *ModelFilename);
+    void UpdateStatEnteringVehicle();
+    void UpdateStatLeavingVehicle();
+    void ReleaseCoverPoint();
+    class CTaskSimpleHoldEntity *GetHoldingTask();
+    bool8 CanThrowEntityThatThisPedIsHolding();
+    bool8 IsPlayingHandSignal();
+    float GetWalkAnimSpeed();
+    void ProcessBuoyancy();
+    void SetIdle();
+    void SetLook(float fLookHeading);
+    void SetLook(CEntity *pLookEntity);
+    void Look();
+    bool CanWeRunAndFireWithWeapon();
+    void RequestDelayedWeapon();
+    void PreRenderAfterTest();
+    bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
+    void PositionAttachedPed();
+    void GiveWeaponAtStartOfFight();
+    void PlayFootSteps();
 };
+
+RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data);
+bool IsPedPointerValid(CPed *pPed);
+bool IsPedPointerValid_NotInWorld(CPed *pPed);
+void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock);
+void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims);
 
 // an out-of-line copy lands where its address is taken (NetMessages.cpp's CBArray)
 inline void CPed::FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData)

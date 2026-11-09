@@ -349,7 +349,7 @@ public unk_8c8b8c
 public unk_8c8bf0
 public unk_8c8c50
 public unk_8c8c54
-public gRadioDJBanterBC
+public gRadioDJBanterGN
 public unk_8c8cb4
 public unk_8c8d70
 public unk_8c8dd0
@@ -2332,7 +2332,7 @@ db 01h,03h,00h,00h,0B3h,03h,00h,00h,0B4h,03h,00h,00h,026h,04h,00h,00h
 db 027h,04h,00h,00h,0BEh,04h,00h,00h,0BFh,04h,00h,00h,051h,05h,00h,00h
 db 052h,05h,00h,00h,0D3h,05h,00h,00h,0D4h,05h,00h,00h,074h,06h,00h,00h
 db 075h,06h,00h,00h,082h,07h,00h,00h,082h,07h,00h,00h
-gRadioDJBanterBC:
+gRadioDJBanterGN:
 db 00h,00h,00h,00h
 unk_8c8cb4:
 db 026h,00h,00h,00h,0BCh,00h,00h,00h,0CDh,00h,00h,00h,03Eh,01h,00h,00h

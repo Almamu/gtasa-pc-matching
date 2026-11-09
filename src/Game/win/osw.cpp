@@ -28,6 +28,8 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383)
+#include "../Core/Camera.h"
 
 extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
 extern "C" void *RwD3D9GetCurrentD3DDevice();
@@ -1905,6 +1907,9 @@ CJoySticks::CJoySticks()
         ClearJoyInfo(i);
     }
 }
+
+// after the constructor, which its static initialiser (855fd0) inlines
+CJoySticks AllValidWinJoys;
 
 extern psGlobalType PsGlobal;
 extern "C" DWORD DXVersion;

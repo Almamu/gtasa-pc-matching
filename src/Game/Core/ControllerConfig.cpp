@@ -9,6 +9,8 @@
 #include "Camera.h"
 #include "player.h"
 #include "../Peds/PlayerPed.h"
+// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84d880)
+#include "../Vehicles/handlingMgr.h"
 #include <string.h>
 
 struct JoyStruct

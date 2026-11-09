@@ -32,6 +32,26 @@ enum
     MAX_CAR_NODES,
 };
 
+// the planes' frames, after the car's first 11 (one enum with the car's in Android's HierarchyIds.h)
+enum
+{
+    PLANE_NULL = 11,
+    PLANE_STATIC_PROP,
+    PLANE_MOVING_PROP,
+    PLANE_STATIC_PROP2,
+    PLANE_MOVING_PROP2,
+    PLANE_RUDDER,
+    PLANE_ELEVATOR_L,
+    PLANE_ELEVATOR_R,
+    PLANE_AILERON_L,
+    PLANE_AILERON_R,
+    PLANE_GEAR_L,
+    PLANE_GEAR_R,
+    PLANE_MISC_A,
+    PLANE_MISC_B,
+    MAX_PLANE_NODES,
+};
+
 // the peds' frames (CPed::m_aPedFrames' indices), from Android's HierarchyIds.h
 enum
 {
@@ -55,4 +75,43 @@ enum
     PED_NECK,
     PED_JAW,
     MAX_PED_NODES,
+};
+
+// the trains' frames (CTrain::m_aTrainNodes' indices), from Android's HierarchyIds.h
+enum
+{
+    TRAIN_NULL = 0,
+    TRAIN_DOORLHS,
+    TRAIN_DOORRHS,
+    TRAIN_WHEEL_RF1,
+    TRAIN_WHEEL_RF2,
+    TRAIN_WHEEL_RF3,
+    TRAIN_WHEEL_RR1,
+    TRAIN_WHEEL_RR2,
+    TRAIN_WHEEL_RR3,
+    TRAIN_WHEEL_LF1,
+    TRAIN_WHEEL_LF2,
+    TRAIN_WHEEL_LF3,
+    TRAIN_WHEEL_LR1,
+    TRAIN_WHEEL_LR2,
+    TRAIN_WHEEL_LR3,
+    TRAIN_BOGIE_FRONT,
+    TRAIN_BOGIE_REAR,
+    MAX_TRAIN_NODES,
+};
+
+// the bikes' frames (CBike::m_aBikeNodes' indices), from Android's HierarchyIds.h
+enum
+{
+    BIKE_NULL = 0,
+    BIKE_CHASSIS,
+    BIKE_FORKS,
+    BIKE_SWINGARM,
+    BIKE_WHEEL_F,
+    BIKE_WHEEL_R,
+    BIKE_MUDGUARD_F,
+    BIKE_HANDLEBARS,
+    BIKE_MISC_A,
+    BIKE_MISC_B,
+    MAX_BIKE_NODES,
 };

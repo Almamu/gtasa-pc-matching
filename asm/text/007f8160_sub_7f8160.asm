@@ -16,7 +16,7 @@ extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
 extern __rwD3D9RenderStateReset:near
 extern colorDepth:byte
-extern pD3D_presentationParams:byte
+extern _Present:byte
 extern unk_c97c2c:byte
 extern unk_c97c30:byte
 extern unk_c9bef0:byte
@@ -47,7 +47,7 @@ cmp ebx, 088760869h
 db 0Fh,085h,05Ah,01h,00h,00h ; jne 0x7f82d7
 call near ptr _D3D9DeviceReleaseVideoMemory
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]
@@ -87,7 +87,7 @@ xor eax, eax
 loc_7f81f5:
 mov dword ptr ds:[colorDepth], eax
 mov eax, dword ptr ds:[__RwD3DDevice]
-push offset pD3D_presentationParams
+push offset _Present
 push eax
 mov edx, dword ptr [eax]
 call dword ptr [edx + 040h]

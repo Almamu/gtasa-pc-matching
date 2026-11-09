@@ -7,6 +7,8 @@
 #include "../../../RenderWare/plugin/matfx/effectPipes.h"
 #include <math.h>
 #include <string.h>
+// the original's file works out Camera.h's constants at startup (8507c0, #383)
+#include "../../Core/Camera.h"
 
 // What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it (they aren't on the include
 // path); the interfaces as src/RenderWare/world/pipe/p2/mbr/native.c has them

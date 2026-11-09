@@ -5,6 +5,9 @@
 #include "../Core/Game.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Core/Wanted.h"
+#include "../Core/Clock.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Camera.h"
@@ -33,7 +36,11 @@
 #include "../Text/text.h"
 #include "../Renderer/sprite2d.h"
 #include "../Maths/Maths.h"
+#include "../Maths/Vector2D.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Task/TaskAttack.h"
+#include "../Audio/AudioEngine.h"
+#include "../Peds/PedGroup.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,6 +68,7 @@ extern "C" int32 gbCineyCamProcessedOnFrame;
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
 
+CSprite2d CHud::Sprites[HUD_END];
 char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
 char *CHud::m_ZoneToPrint;
@@ -120,8 +128,8 @@ float OddJob2OffTimer;
 float CHud__HelpMessageDisplayTime;
 bool8 CHud__HelpMessagePermanence;
 bool8 CHud__HelpMessageSound;
-Int16 statid;
-Int16 unk_baa46c;
+UInt16 statid;
+UInt16 unk_baa46c;
 float unk_baa468;
 float textBoxWidth = 200.0f;
 float textBoxYOffset = 150.0f;
@@ -971,7 +979,11 @@ float CHud::DrawFadeState(DRAW_FADE_STATE flag, int32 change)
         break;
     }
 
-    return CMaths::Clamp(alpha, 0.0f, 255.0f);
+    if (alpha < 0.0f)
+        alpha = 0.0f;
+    else if (alpha > 255.0f)
+        alpha = 255.0f;
+    return alpha;
 }
 
 void CHud::DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha)
@@ -1008,6 +1020,467 @@ void CHud::DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha)
         Sprites[HUD_FIST].Draw(CRect(x, y, x + HUD_X(47.0f), y + HUD_Y(58.0f)), CRGBA(255, 255, 255, fAlpha));
     }
 }
+
+void CHud::DrawWanted()
+{
+    // the stars are hidden for the frame the wanted level changes in
+    static bool8 wait_frame;
+    float alpha;
+
+    Int32 nWantedLevel = FindPlayerWanted(-1)->m_WantedLevel;
+    Int32 nWantedParole = FindPlayerWanted(-1)->m_WantedLevelBeforeParole;
+
+    if (m_LastWanted != nWantedLevel)
+    {
+        alpha = DrawFadeState(DS_WANTED, true);
+        m_LastWanted = nWantedLevel;
+        wait_frame = false;
+    }
+    else
+    {
+        alpha = DrawFadeState(DS_WANTED, false);
+        wait_frame = true;
+    }
+
+    if (m_WantedState == ZONE_OFF)
+        return;
+
+    CFont::SetBackground(false, false);
+    CFont::SetScale(HUD_X(0.605f), HUD_Y(1.21f));
+    CFont::SetOrientation(FO_RIGHT);
+    CFont::SetProportional(true);
+    CFont::SetFontStyle(FO_FONT_STYLE_BANK);
+
+    char TempString[20];
+    char GxtTempString[20];
+
+    TempString[0] = ']';  // the font's star
+    TempString[1] = '\0';
+    AsciiToGxtChar(TempString, GxtTempString);
+
+    float fTextX = RsGlobal.screenWidth - HUD_X(29.0f);
+
+    if ((nWantedLevel > 0 && wait_frame) || nWantedParole > 0)
+    {
+        // right to left: the wanted level's stars in yellow (flashing for 2 seconds after a change), the stars the
+        // level drops back to after parole in a flashing dim yellow, and the rest as black outlines
+        for (Int32 ndxStar = 0; ndxStar < 6; ndxStar++)
+        {
+            CFont::SetEdge(1);
+            CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
+            CFont::SetScale(HUD_X(0.605f), HUD_Y(1.21f));
+
+            if (nWantedLevel > ndxStar &&
+                (CTimer::GetTimeInMilliseconds() > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 ||
+                 CTimer::m_FrameCounter & 4))
+            {
+                CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
+                CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(114.0f), 12),
+                                   GxtTempString);
+            }
+            else if (nWantedParole > ndxStar && CTimer::m_FrameCounter & 4)
+            {
+                CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_YELLOW].red * 0.8f,
+                                      HudColour.value[HUD_COLOUR_YELLOW].green * 0.8f,
+                                      HudColour.value[HUD_COLOUR_YELLOW].blue * 0.8f, alpha));
+                CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(114.0f), 12),
+                                   GxtTempString);
+            }
+            else if (nWantedLevel <= ndxStar)
+            {
+                CFont::SetEdge(0);
+                CFont::SetColor(CRGBA(0, 0, 0, alpha * 0.7f));
+                CFont::SetScale(HUD_X(0.605f) * 1.2f, HUD_Y(1.21f) * 1.2f);
+                CFont::PrintString(fTextX,
+                                   GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(114.0f), 12) - HUD_Y(2.0f),
+                                   GxtTempString);
+            }
+
+            fTextX -= HUD_X(18.0f);
+        }
+
+        CFont::SetEdge(0);
+    }
+}
+
+#ifdef NONMATCHING
+// 93 bytes off, same size. Branches 1 and 2 match but for the order of the stores of the third CRect (cl stores its right
+// before the pushes, the original after them); in branch 3 the original keeps fOffsetx in the stack slot cl gives the
+// CSE'd fSizey * 0.5f and vice versa, and holds the model info in eax where cl takes ecx. Declaration order and
+// placement of the offsets, the half sizes as locals, and the model info without a local didn't change either.
+// ch_pos_x/ch_pos_y subtract the size's expression, not ch_size_x/ch_size_y, as only that keeps the original's x87
+// register use (the size stays on the FPU stack after its store); Android has the variables there
+void CHud::DrawCrossHairs()
+{
+    CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+
+    bool bOrig1stPersonMode = false;
+    bool bExtraCrossHairMode = false;
+
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
+    {
+        // the Hydra (520) and the Hunter (425) aim from first person
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && FindPlayerVehicle(-1, false) &&
+            (FindPlayerVehicle(-1, false)->GetModelIndex() == 520 ||
+             FindPlayerVehicle(-1, false)->GetModelIndex() == 425))
+            bOrig1stPersonMode = true;
+
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON && pPlayerPed &&
+            !pPlayerPed->GetWeapon()->IsTypeMelee())
+            bOrig1stPersonMode = true;
+    }
+
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT)
+        bExtraCrossHairMode = true;
+
+    if (!pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetPlayerData()->m_bFreeAiming &&
+        (!pPlayerPed->GetPedIntelligence()->GetTaskUseGun() ||
+         !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetSkipAim()))
+    {
+        if ((TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON ||
+             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
+             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_ATTACHED) &&
+            pPlayerPed->GetPedState() != PED_ENTER_CAR && pPlayerPed->GetPedState() != PED_CARJACK &&
+            ((pPlayerPed->GetWeapon()->m_eWeaponType >= WEAPONTYPE_PISTOL &&
+              pPlayerPed->GetWeapon()->m_eWeaponType <= WEAPONTYPE_M4) ||
+             pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_TEC9 ||
+             pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_COUNTRYRIFLE ||
+             pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_MINIGUN ||
+             pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER))
+        {
+            bExtraCrossHairMode = TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON ||
+                                  TheCamera.m_uiTransitionState == CCamera::TRANS_NONE;
+        }
+    }
+
+    if (bOrig1stPersonMode || bExtraCrossHairMode || CTheScripts::bDrawCrossHair != SCRIPT_CROSSHAIR_OFF)
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+
+        if (bExtraCrossHairMode && (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON ||
+                                    TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
+                                    TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_ATTACHED))
+        {
+            float f3rdPersonAimX = RsGlobal.screenWidth * CCamera::m_f3rdPersonCHairMultX;
+            float f3rdPersonAimY = RsGlobal.screenHeight * CCamera::m_f3rdPersonCHairMultY;
+            float fScopeSizeMult = pPlayerPed->GetWeaponRadiusOnScreen();
+
+            if (fScopeSizeMult == 0.2f)
+                CSprite2d::DrawRect(
+                    CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f),
+                    CRGBA(255, 255, 255, 255));
+
+            float ch_size_x = HUD_X(64.0f) * fScopeSizeMult;
+            float ch_size_y = HUD_Y(64.0f) * fScopeSizeMult;
+
+            // the crosshair sprite is one quarter, drawn four times mirrored around the aim point
+            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - HUD_X(64.0f) * fScopeSizeMult;
+            float ch_pos_y = f3rdPersonAimY + ch_size_y * 0.5f - HUD_Y(64.0f) * fScopeSizeMult;
+
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(
+                CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                CRGBA(255, 255, 255, 255));
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(
+                CRect(ch_pos_x + ch_size_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                CRGBA(255, 255, 255, 255));
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(
+                CRect(ch_pos_x, ch_pos_y + ch_size_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                CRGBA(255, 255, 255, 255));
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(CRect(ch_pos_x + ch_size_x, ch_pos_y + ch_size_y,
+                                                       ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                                                 CRGBA(255, 255, 255, 255));
+        }
+        else if (CTheScripts::bDrawCrossHair != SCRIPT_CROSSHAIR_CAMERA &&
+                 (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON))
+        {
+            float ch_size_x = HUD_X(64.0f);
+            float ch_size_y = HUD_Y(64.0f);
+
+            float ch_pos_x = RsGlobal.screenWidth / 2 - HUD_X(64.0f) * 0.5f;
+            float ch_pos_y = RsGlobal.screenHeight / 2 - HUD_Y(64.0f) * 0.5f;
+
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(
+                CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                CRGBA(255, 255, 255, 255));
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(
+                CRect(ch_pos_x + ch_size_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                CRGBA(255, 255, 255, 255));
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(
+                CRect(ch_pos_x, ch_pos_y + ch_size_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                CRGBA(255, 255, 255, 255));
+            Sprites[HUD_STANDARD_CROSSHAIR].Draw(CRect(ch_pos_x + ch_size_x, ch_pos_y + ch_size_y,
+                                                       ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),
+                                                 CRGBA(255, 255, 255, 255));
+        }
+        else
+        {
+            float fSizex, fSizey;
+            float fOffsetx, fOffsety;
+            RwTexture *pTexture = NULL;
+
+            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+            if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA ||
+                FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE ||
+                CTheScripts::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA)
+            {
+                if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA ||
+                    CTheScripts::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA)
+                {
+                    fSizex = HUD_X(256.0f);
+                    fSizey = HUD_Y(192.0f);
+                }
+                else
+                {
+                    fSizex = HUD_X(210.0f);
+                    fSizey = HUD_Y(210.0f);
+                }
+
+                fOffsetx = fOffsety = 0.0f;
+
+                CWeaponInfo *pWeaponInfo =
+                    CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->m_eWeaponType, WEAPONSKILL_STD);
+
+                if (pWeaponInfo->m_modelId > 0)
+                {
+                    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pWeaponInfo->m_modelId);
+                    RwTexDictionary *pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
+
+                    if (pTxd)
+                        pTexture = RwTexDictionaryFindHashNamedTexture(
+                            pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "crosshair"));
+                }
+            }
+            else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+                     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
+                     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+                     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+                     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
+            {
+                fSizex = HUD_X(24.0f);
+                fSizey = HUD_Y(24.0f);
+                fOffsetx = HUD_X(20.0f);
+                fOffsety = HUD_Y(20.0f);
+                pTexture = Sprites[HUD_ROCKET_CROSSHAIR].mpTexture;
+            }
+
+            if (pTexture)
+            {
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+
+                CSprite::RenderOneXLUSprite(RsGlobal.screenWidth / 2 - fSizex * 0.5f - fOffsetx,
+                                            RsGlobal.screenHeight / 2 - fSizey * 0.5f - fOffsety, 1.0f,
+                                            fSizex * 0.5f, fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, false,
+                                            false);
+                CSprite::RenderOneXLUSprite(RsGlobal.screenWidth / 2 + fSizex * 0.5f + fOffsetx,
+                                            RsGlobal.screenHeight / 2 - fSizey * 0.5f - fOffsety, 1.0f,
+                                            fSizex * 0.5f, fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, true,
+                                            false);
+                CSprite::RenderOneXLUSprite(RsGlobal.screenWidth / 2 - fSizex * 0.5f - fOffsetx,
+                                            RsGlobal.screenHeight / 2 + fSizey * 0.5f + fOffsety, 1.0f,
+                                            fSizex * 0.5f, fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, false,
+                                            true);
+                CSprite::RenderOneXLUSprite(RsGlobal.screenWidth / 2 + fSizex * 0.5f + fOffsetx,
+                                            RsGlobal.screenHeight / 2 + fSizey * 0.5f + fOffsety, 1.0f,
+                                            fSizex * 0.5f, fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, true,
+                                            true);
+
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+            }
+        }
+
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    }
+}
+
+#endif
+
+#ifdef NONMATCHING
+// 4 bytes off: the ammo's x is the weapon icon's x plus half its width, and the original computes the sum in it as
+// RsGlobal.screenWidth * 0.17343046f first, then HUD_X(32.0f), where cl puts HUD_X(32.0f) first (as it does, and the
+// original too, for the icon). Writing the sum either way round, either factor first, as a chain of subtractions or
+// with the macro spelled out didn't change cl's order. Everything else matches
+void CHud::DrawPlayerInfo()
+{
+    CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    float alpha;
+
+    char TempString[200];
+    char GxtTempString[200];
+
+    if (m_ClockState == 1)
+    {
+        CFont::SetBackground(false, false);
+        CFont::SetScale(HUD_X(0.55f), HUD_Y(1.1f));
+        CFont::SetProportional(false);
+        CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+        CFont::SetOrientation(FO_RIGHT);
+        CFont::SetRightJustifyWrap(0.0f);
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+        sprintf(TempString, "%02d:%02d", CClock::GetGameClockHours(), CClock::GetGameClockMinutes());
+        AsciiToGxtChar(TempString, GxtTempString);
+
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), HUD_Y(22.0f), GxtTempString);
+        CFont::SetEdge(0);
+    }
+
+    // health, armour and breath, shown for a while after the player is hurt
+    if (CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost != m_LastTimeEnergyLost)
+    {
+        DrawFadeState(DS_ENERGY_LOST, true);
+        m_LastTimeEnergyLost = CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost;
+    }
+    else
+    {
+        DrawFadeState(DS_ENERGY_LOST, false);
+    }
+
+    if (m_EnergyLostState != ZONE_OFF)
+    {
+        PrintHealthForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_X(141.0f),
+                             GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(77.0f), 10));
+        if (CWorld::Players[1].pPed)
+            PrintHealthForPlayer(
+                1, RsGlobal.screenWidth - HUD_X(141.0f),
+                GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(194.0f), 12), 12));
+
+        PrintArmourForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_X(94.0f),
+                             GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(48.0f), 3));
+        if (CWorld::Players[1].pPed)
+            PrintArmourForPlayer(
+                1, RsGlobal.screenWidth - HUD_X(94.0f),
+                GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(164.0f), 12), 12));
+
+        // breath while swimming, in a sinking vehicle, or for half a second after it was last used
+        bool8 bDrawBreath = false;
+        bool8 bDrawBreath2 = false;
+
+        if (pPlayerPed->GetPedIntelligence()->GetTaskSwim() ||
+            (pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle &&
+             pPlayerPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&
+             pPlayerPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning) ||
+            (pPlayerPed->GetPlayerData()->m_fBreath <
+                 CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) &&
+             m_LastBreathTime + 500 > CTimer::GetTimeInMilliseconds()))
+        {
+            bDrawBreath = true;
+            m_LastBreathTime = CTimer::GetTimeInMilliseconds();
+        }
+
+        if (CWorld::Players[1].pPed)
+        {
+            if (CWorld::Players[1].pPed->GetPedIntelligence()->GetTaskSwim() ||
+                (CWorld::Players[1].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_pMyVehicle &&
+                 CWorld::Players[1].pPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&
+                 CWorld::Players[1].pPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning) ||
+                CWorld::Players[1].pPed->GetPlayerData()->m_fBreath <
+                    CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER))
+            {
+                bDrawBreath2 = true;
+                m_LastBreathTime = CTimer::GetTimeInMilliseconds();
+            }
+        }
+
+        if (bDrawBreath)
+            PrintBreathForPlayer(CWorld::PlayerInFocus, RsGlobal.screenWidth - HUD_X(94.0f),
+                                 GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(62.0f), 6));
+        if (bDrawBreath2 && CWorld::Players[1].pPed)
+            PrintBreathForPlayer(
+                1, RsGlobal.screenWidth - HUD_X(94.0f),
+                GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(179.0f), 12), 12));
+    }
+
+    // the money, shown for a while after it changes
+    if (m_LastDisplayScore != CWorld::Players[CWorld::PlayerInFocus].DisplayScore)
+    {
+        alpha = DrawFadeState(DS_DISPLAY_SCORE, true);
+        m_LastDisplayScore = CWorld::Players[CWorld::PlayerInFocus].DisplayScore;
+    }
+    else
+    {
+        alpha = DrawFadeState(DS_DISPLAY_SCORE, false);
+    }
+
+    if (m_DisplayScoreState != ZONE_OFF)
+    {
+        if (CWorld::Players[CWorld::PlayerInFocus].DisplayScore >= 0)
+        {
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, alpha));
+            sprintf(TempString, "$%08d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
+        }
+        else
+        {
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_RED, alpha));
+            sprintf(TempString, "-$%07d", ABS(CWorld::Players[CWorld::PlayerInFocus].DisplayScore));
+        }
+
+        AsciiToGxtChar(TempString, GxtTempString);
+
+        CFont::SetProportional(false);
+        CFont::SetBackground(false, false);
+        CFont::SetScale(HUD_X(0.55f), HUD_Y(1.1f));
+        CFont::SetOrientation(FO_RIGHT);
+        CFont::SetRightJustifyWrap(0.0f);
+        CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+        CFont::SetDropShadowPosition(0);
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
+        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f),
+                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(89.0f), 12), GxtTempString);
+        CFont::SetEdge(0);
+    }
+
+    // the weapon and its ammo, shown for a while after it changes
+    if (m_LastWeapon != pPlayerPed->GetWeapon()->m_eWeaponType)
+    {
+        alpha = DrawFadeState(DS_WEAPON, true);
+        m_LastWeapon = pPlayerPed->GetWeapon()->m_eWeaponType;
+    }
+    else
+    {
+        alpha = DrawFadeState(DS_WEAPON, false);
+    }
+
+    if (m_WeaponState != ZONE_OFF)
+    {
+        DrawWeaponIcon(pPlayerPed, RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f),
+                       HUD_Y(20.0f), alpha);
+        if (CWorld::Players[1].pPed)
+            DrawWeaponIcon(CWorld::Players[1].pPed, RsGlobal.screenWidth - (HUD_X(32.0f) + 111.0f),
+                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f), 12), alpha);
+
+        DrawWeaponAmmo(pPlayerPed,
+                       RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f) +
+                           HUD_X(47.0f) * 0.5f,
+                       HUD_Y(20.0f) + HUD_Y(43.0f), alpha);
+        if (CWorld::Players[1].pPed)
+            DrawWeaponAmmo(CWorld::Players[1].pPed,
+                           RsGlobal.screenWidth - (HUD_X(32.0f) + RsGlobal.screenWidth * 0.17343046f) +
+                               HUD_X(47.0f) * 0.5f,
+                           GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f) + HUD_Y(43.0f), 12), alpha);
+    }
+}
+#endif
 
 void CHud::DrawVehicleName()
 {
@@ -1122,6 +1595,226 @@ void CHud::DrawVehicleName()
     }
 }
 
+// PC only (Android draws a CWidgetVitalStats): the stats window shown while the vital stats key is held
+void CHud::DrawVitalStats()
+{
+    if (CReplay::Mode == 1 || TheCamera.m_WideScreenOn)
+        return;
+
+    eWeaponType CurrentWeaponType = FindPlayerPed()->GetWeapon()->m_eWeaponType;
+
+    if (CurrentWeaponType == WEAPONTYPE_TEC9)
+        CurrentWeaponType = WEAPONTYPE_MICRO_UZI;
+
+    CFont::SetBackground(false, false);
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetWrapx(HUD_X(640.0f));
+    CFont::SetRightJustifyWrap(0.0f);
+    CFont::SetProportional(true);
+
+    Int16 nTextX = HUD_X(10.0f) + 40.0f;
+    Int16 nBarX = HUD_X(90.0f) + 40.0f;
+    Int16 nBarOffsetY = HUD_Y(5.0f);
+    Int16 nY;
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedIntelligence()->GetTaskSwim() ||
+        (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9))
+    {
+        FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - HUD_Y(140.0f), HUD_X(170.0f) + 40.0f,
+                                             RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(127.0f)),
+                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), 0, true);
+        nY = RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f);
+    }
+    else
+    {
+        FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f),
+                                             HUD_X(170.0f) + 40.0f,
+                                             RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(127.0f)),
+                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), 0, true);
+        nY = RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f) * 2;
+    }
+
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    CFont::SetOrientation(FO_LEFT);
+    CFont::SetScale(HUD_X(0.35f), HUD_Y(0.9f));
+    CFont::SetColor(CRGBA(225, 225, 225, 255));
+    CFont::SetEdge(0);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT068"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(RESPECT_TOTAL) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedIntelligence()->GetTaskSwim())
+    {
+        CFont::PrintString(nTextX, nY, TheText.Get("STAT225"));
+        CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                                100.0f * (CStats::GetStatValue(UNDERWATER_BREATH_STAMINA) / 1000.0f), 0, false, true,
+                                CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+        nY += HUD_Y(15.0f);
+    }
+    else if (CurrentWeaponType >= WEAPONTYPE_PISTOL && CurrentWeaponType <= WEAPONTYPE_TEC9)
+    {
+        CFont::PrintString(nTextX, nY, TheText.Get("CURWSKL"));
+
+        // the weapon's skill from the pistol's on: StatReactionValue holds each skill's time limit from 46 and its
+        // increment from 12 (Android's STAT_TIMELIMIT_PISTOL_SKILL and STAT_INC_PISTOL_SKILL)
+        Int32 nSkill = CWeaponInfo::GetSkillStatIndex(CurrentWeaponType) - WEAPONTYPE_PISTOL_SKILL;
+        float fWeaponStatIncrement = CStats::StatReactionValue[nSkill + 46] * CStats::StatReactionValue[nSkill + 12];
+        float fSkillRatio = CStats::GetStatValue(nSkill + WEAPONTYPE_PISTOL_SKILL);
+
+        if (fSkillRatio > 999.0f)
+            fSkillRatio = 1.0f;
+        else
+        {
+            fSkillRatio = (fSkillRatio + CStats::StatReactionValue[nSkill + 12] * 0.1f) / fWeaponStatIncrement;
+            fSkillRatio = CMaths::Floor(fSkillRatio) * fWeaponStatIncrement * 0.001f;
+        }
+
+        CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f), fSkillRatio * 100.0f, 0, false,
+                                true, CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+        nY += HUD_Y(15.0f);
+    }
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT022"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(STAMINA) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT023"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(BODY_MUSCLE) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT021"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(FAT) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f);
+
+    CFont::PrintString(nTextX, nY, TheText.Get("STAT025"));
+    CSprite2d::DrawBarChart(nBarX, nY + nBarOffsetY, HUD_X(70.0f), HUD_Y(10.0f),
+                            100.0f * (CStats::GetStatValue(SEX_APPEAL) / 1000.0f), 0, false, true,
+                            CRGBA(200, 200, 200, 255), CRGBA(0, 0, 0, 0));
+    nY += HUD_Y(15.0f) + HUD_Y(3.0f);
+
+    CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+    CFont::SetOrientation(FO_RIGHT);
+    CFont::SetScale(HUD_X(0.7f), HUD_Y(0.7f));
+    CFont::SetEdge(1);
+    CFont::SetColor(CRGBA(200, 200, 200, 255));
+    CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+    sprintf(gString, "DAY_%d", CClock::CurrentDay);
+    CFont::PrintString(HUD_X(160.0f) + 40.0f, nY, TheText.Get(gString));
+}
+
+#ifdef NONMATCHING
+// Close, but 0x6f0 bytes against 0x710: (1) the original evaluates the roll's two matrix reads, then constructs
+// verts, then does the fpatan from the spilled values, where cl constructs verts first (or, with the angle first, does
+// the fpatan before it); local copies of zz and zx put the matrix loads in the wrong place. (2) The original fills the
+// altimeter bar's rect left first, then calls CMaths::Min for the bottom and adds 2 for the top; assigning a named CRect
+// field by field gives that order, but cl then doesn't share its slot with verts and the frame grows to 0x44.
+// (3) Register choices around the four disc quarters' rects follow from those
+void CHud::DrawRadar()
+{
+    if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
+        return;
+
+    // the menu's radar mode: 2 is off, 1 the blips only
+    if (FrontEndMenuManager.m_field24 == 2)
+        return;
+
+    // flashing
+    if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_FrameCounter & 8))
+        return;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+
+    CRadar::DrawMap();
+
+    if (FrontEndMenuManager.m_field24 != 1)
+    {
+        // a square round the radar, turned with the plane's roll (not the Vortex, 539)
+        if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+            FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+        {
+            CVector2D verts[4];
+            float angle = -CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetRight().z,
+                                         FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) -
+                          PI / 4.0f;
+
+            for (Int32 i = 0; i < 4; i++)
+            {
+                float fSin = CMaths::Sin(angle + i * HALFPI);
+                float fCos = CMaths::Cos(angle + i * HALFPI);
+
+                verts[i].x = (0.0f * fCos + fSin) * (HUD_X(94.0f) - HUD_X(18.0f)) + HUD_X(40.0f) + HUD_X(94.0f) * 0.5f;
+                verts[i].y = (fCos - 0.0f * fSin) * (HUD_Y(76.0f) - HUD_Y(18.0f)) + HUD_Y(76.0f) * 0.5f +
+                             (RsGlobal.screenHeight - HUD_Y(104.0f));
+            }
+
+            Sprites[HUD_AVIATION_RADAR].Draw(verts[1].x, verts[1].y, verts[0].x, verts[0].y, verts[2].x, verts[2].y,
+                                             verts[3].x, verts[3].y, CRGBA(255, 255, 255, 255));
+        }
+
+        // the altimeter beside the radar, in an aircraft other than the Vortex or with the parachute: the scale runs
+        // to 200, or 950 above 200
+        if ((FindPlayerVehicle(-1, false) &&
+             (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+              FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI) &&
+             FindPlayerVehicle(-1, false)->GetModelIndex() != 539) ||
+            FindPlayerPed(-1)->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+        {
+            CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(20.0f), RsGlobal.screenHeight - HUD_Y(104.0f),
+                                      HUD_X(40.0f) - HUD_X(10.0f),
+                                      RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f)),
+                                CRGBA(10, 10, 10, 100));
+
+            float fCurrentHeight = FindPlayerVehicle(-1, false) ? FindPlayerVehicle(-1, false)->GetPosition().z
+                                                                : FindPlayerPed(-1)->GetPosition().z;
+            float fBar;
+            if (fCurrentHeight > 200.0f)
+                fBar = HUD_Y(76.0f) * (fCurrentHeight / 950.0f);
+            else
+                fBar = HUD_Y(76.0f) * (fCurrentHeight / 200.0f);
+
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+            float fThumbY = RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar);
+            CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(25.0f), fThumbY, HUD_X(40.0f) - 5.0f, fThumbY + 2.0f),
+                                CRGBA(200, 200, 200, 200));
+        }
+
+        // the disc round the radar, a quarter at a time
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) - HUD_X(4.0f), RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) - HUD_X(4.0f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) + HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) + HUD_Y(4.0f),
+                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                     CRGBA(0, 0, 0, 255));
+    }
+
+    CRadar::DrawBlips();
+}
+#endif
+
 void CHud::DrawAreaName()
 {
     if (m_pZoneName)
@@ -1175,7 +1868,7 @@ void CHud::DrawAreaName()
             switch (m_ZoneState)
             {
             case ZONE_FADEIN:
-                if (!TheCamera.GetFading() && TheCamera.GetFadeStage() != 2)
+                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != 2)
                     m_ZoneFadeTimer += CTimer::GetTimeElapsedInMilliseconds();
 
                 if (m_ZoneFadeTimer > 1000.0f)
@@ -1184,7 +1877,7 @@ void CHud::DrawAreaName()
                     m_ZoneState = ZONE_ON;
                 }
 
-                if (TheCamera.GetFadeStage() == 2)
+                if (TheCamera.GetScreenFadeStatus() == 2)
                 {
                     ZoneTextAlpha = 255.0f;
                     m_ZoneState = ZONE_FADEOUT;
@@ -1194,7 +1887,7 @@ void CHud::DrawAreaName()
                     ZoneTextAlpha = 255.0f * (m_ZoneFadeTimer / 1000.0f);
                 break;
             case ZONE_FADEOUT:
-                if (!TheCamera.GetFading() && TheCamera.GetFadeStage() != 2)
+                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != 2)
                     m_ZoneFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
 
                 if (m_ZoneFadeTimer < 0.0f)
@@ -1203,7 +1896,7 @@ void CHud::DrawAreaName()
                     m_ZoneState = ZONE_OFF;
                 }
 
-                if (TheCamera.GetFadeStage() == 2)
+                if (TheCamera.GetScreenFadeStatus() == 2)
                 {
                     m_ZoneFadeTimer = 1000;
                     ZoneTextAlpha = 255.0f;
@@ -1650,5 +2343,200 @@ void CHud::DrawMissionTimers()
             }
         }
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// From the asm (PC only: Android draws its help text with a widget). The code is the original's but for register
+// allocation: cl keeps 0 in ebx for the whole function (cmp byte ptr [x], bl for every flag), where the original has it
+// in ebx only for case ZONE_OFF of the first switch and in ebp from the second switch on (mov al, [x] / test al, al), and
+// takes edi for m_HelpMessageQuick's sum where the original has ebx; 0x20 bytes shorter. An early return instead of
+// the else, and the order of the case bodies, didn't change it
+void CHud::DrawHelpText()
+{
+    if (m_HelpMessage[0])
+    {
+        if (!CMessages::GxtStringCompare(m_HelpMessage, m_LastHelpMessage, 400))
+        {
+            switch (m_HelpMessageState)
+            {
+            case ZONE_OFF:
+                m_HelpMessageState = ZONE_FADEIN;
+                m_HelpMessageQuick = 0;
+                m_HelpMessageTimer = 0;
+                CMessages::GxtStringCopy(m_HelpMessageToPrint, m_HelpMessage, 400);
+                CFont::SetOrientation(FO_LEFT);
+                CFont::SetJustify(false);
+                CFont::SetWrapx(HUD_X(34.0f) + HUD_X(200.0f) - HUD_X(4.0f));
+                CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+                CFont::SetBackground(true, true);
+                CFont::SetDropShadowPosition(0);
+                CHud__HelpMessageDisplayTime =
+                    CFont::GetNumberLines(HUD_X(34.0f), HUD_Y(28.0f), m_HelpMessageToPrint) + 3;
+                CFont::SetWrapx(RsGlobal.screenWidth);
+                AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+                break;
+            case ZONE_ON:
+                m_HelpMessageState = ZONE_FADEOUT_NEW_WAITING;
+                m_HelpMessageQuick = 5;
+                break;
+            case ZONE_FADEIN:
+                m_HelpMessageState = ZONE_FADEOUT_NEW_WAITING;
+                m_HelpMessageQuick = 5;
+                break;
+            case ZONE_FADEOUT:
+                m_HelpMessageState = ZONE_FADEOUT_NEW_WAITING;
+                m_HelpMessageQuick = 5;
+                break;
+            case ZONE_FADEOUT_NEW_WAITING:
+                m_HelpMessageState = ZONE_FADEOUT_NEW_WAITING;
+                m_HelpMessageQuick = 5;
+                break;
+            }
+
+            CMessages::GxtStringCopy(m_LastHelpMessage, m_HelpMessage, 400);
+        }
+
+        float fAlpha = 200.0f;
+
+        if (m_HelpMessageState == ZONE_OFF)
+            return;
+
+        switch (m_HelpMessageState)
+        {
+        case ZONE_FADEIN:
+            if (!TheCamera.m_WideScreenOn)
+            {
+                m_HelpMessageTimer += 2 * CTimer::GetTimeElapsedInMilliseconds();
+                if (m_HelpMessageTimer > 0.0f)
+                {
+                    m_HelpMessageTimer = 0;
+                    m_HelpMessageState = ZONE_ON;
+                }
+                fAlpha = m_HelpMessageTimer * 0.001f * 200.0f;
+            }
+            break;
+        case ZONE_FADEOUT:
+            m_HelpMessageTimer -= 2 * CTimer::GetTimeElapsedInMilliseconds();
+            if (m_HelpMessageTimer < 0.0f || TheCamera.m_WideScreenOn)
+            {
+                m_HelpMessageTimer = 0;
+                m_HelpMessageState = ZONE_OFF;
+            }
+            fAlpha = m_HelpMessageTimer * 0.001f * 200.0f;
+            break;
+        case ZONE_FADEOUT_NEW_WAITING:
+            m_HelpMessageTimer -= 2 * CTimer::GetTimeElapsedInMilliseconds();
+            if (m_HelpMessageTimer < 0.0f)
+            {
+                m_HelpMessageTimer = 0;
+                m_HelpMessageState = ZONE_FADEIN;
+                CMessages::GxtStringCopy(m_HelpMessageToPrint, m_LastHelpMessage, 400);
+            }
+            fAlpha = m_HelpMessageTimer * 0.001f * 200.0f;
+            break;
+        case ZONE_ON:
+            fAlpha = 200.0f;
+            m_HelpMessageTimer = 600;
+            if (!CHud__HelpMessagePermanence)
+            {
+                if (m_HelpMessageQuick > CHud__HelpMessageDisplayTime * 1000.0f ||
+                    (CHud__HelpMessageSound && m_HelpMessageQuick > 3000.0f))
+                {
+                    m_HelpMessageState = ZONE_FADEOUT;
+                    m_HelpMessageTimer = 600;
+                }
+            }
+            break;
+        }
+
+        if (CCutsceneMgr::IsCutsceneRunning())
+            return;
+
+        m_HelpMessageQuick += CTimer::GetTimeElapsedInMilliseconds();
+        CFont::SetAlphaFade(fAlpha);
+        CFont::SetProportional(true);
+        CFont::SetScaleLang(HUD_X(0.52f), HUD_Y(1.1f));
+
+        if (statid == 0)
+        {
+            if (!m_BigMessage[0][0] && !m_BigMessage[4][0] && !CGarages::MessageIDString[0])
+            {
+                CFont::SetOrientation(FO_LEFT);
+                CFont::SetJustify(false);
+                if (HUD_X(textBoxWidth) != HUD_X(200.0f))
+                    CFont::SetWrapx(HUD_X(34.0f) + HUD_X(textBoxWidth - 4.0f));
+                else
+                    CFont::SetWrapx(HUD_X(34.0f) + HUD_X(200.0f) - HUD_X(4.0f));
+                CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+                CFont::SetBackground(true, true);
+                CFont::SetDropShadowPosition(0);
+                CFont::SetBackgroundColor(CRGBA(0, 0, 0, fAlpha));
+                CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+
+                uint8 nWideScreenOffset = 0;
+                if (TheCamera.m_WideScreenOn && !FrontEndMenuManager.m_PrefsUseWideScreen)
+                    nWideScreenOffset = 56;
+
+                CFont::PrintString(HUD_X(34.0f),
+                                   HUD_Y(28.0f) + HUD_Y((150 + nWideScreenOffset - textBoxYOffset) * 0.6f),
+                                   m_HelpMessageToPrint);
+                CFont::SetWrapx(RsGlobal.screenWidth);
+            }
+        }
+        else if (!TheCamera.m_WideScreenOn)
+        {
+            if (statid < 10)
+                sprintf(gString, "STAT00%d", statid);
+            else if (statid < 100)
+                sprintf(gString, "STAT0%d", statid);
+            else
+                sprintf(gString, "STAT%d", statid);
+
+            CFont::SetOrientation(FO_LEFT);
+            CFont::SetJustify(false);
+            CFont::SetWrapx(RsGlobal.screenWidth);
+            CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+            CFont::SetBackground(true, true);
+            CFont::SetDropShadowPosition(0);
+
+            uint8 alpha = fAlpha;
+            CFont::SetBackgroundColor(CRGBA(0, 0, 0, alpha));
+            CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
+
+            float fTextWidth = HUD_X(34.0f) + CFont::GetStringWidth(TheText.Get(gString), true, false) + HUD_X(10.0f);
+            CFont::SetWrapx(fTextWidth + HUD_X(75.0f));
+            CFont::PrintString(HUD_X(34.0f), HUD_Y(28.0f) + HUD_Y((150.0f - textBoxYOffset) * 0.6f),
+                               TheText.Get(gString));
+            AsciiToGxtChar("+", gGxtString);
+
+            float fValue;
+            if (statid != 336)
+                fValue = CStats::GetStatValue(statid);
+            else
+                fValue = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
+                             .GetGroupMembership()
+                             ->CountMembersExcludingLeader();
+
+            if (m_HelpMessageToPrint[0] == gGxtString[0])
+                CSprite2d::DrawBarChart(fTextWidth, (155.0f - textBoxYOffset) * 0.6f + HUD_Y(28.0f), HUD_X(62.0f),
+                                        HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
+                                        CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
+                                        HudColour.GetRGB(HUD_COLOUR_WHITE, alpha), HudColour.GetRGB(HUD_COLOUR_GREEN, alpha));
+            else
+                CSprite2d::DrawBarChart(fTextWidth, (155.0f - textBoxYOffset) * 0.6f + HUD_Y(28.0f), HUD_X(62.0f),
+                                        HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
+                                        CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
+                                        HudColour.GetRGB(HUD_COLOUR_WHITE, alpha), HudColour.GetRGB(HUD_COLOUR_RED, alpha));
+
+            CFont::PrintString(fTextWidth + HUD_X(65.0f), HUD_Y(28.0f) + HUD_Y((150.0f - textBoxYOffset) * 0.6f),
+                               m_HelpMessageToPrint);
+            CFont::SetWrapx(RsGlobal.screenWidth);
+        }
+
+        CFont::SetAlphaFade(255.0f);
+    }
+    else
+        m_HelpMessageState = ZONE_OFF;
 }
 #endif

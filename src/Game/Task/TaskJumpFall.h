@@ -6,6 +6,7 @@
 #include "../Maths/Vector.h"
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
 #include "Task.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"

@@ -6,6 +6,8 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/localisation.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 class CVisibilityPlugins
 {

@@ -8,7 +8,7 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern _ZN10CPlaceable14SetOrientationEfff:near
 extern CPhysical__isCollidedWithEntity:near
-extern CPhysical__setSpeed:near
+extern _ZN9CPhysical12SetMoveSpeedEfff:near
 extern CRunningScript__SetIP:near
 extern CTaskComplexDie__ctor:near
 extern CTask_86DD74__constructor:near
@@ -85,7 +85,7 @@ extern _ZN9CShopping18SetPlayerHasBoughtEj:near
 extern _ZN9CTheZones11m_CurrLevelE:byte
 extern _ZNK4CPed8IsPlayerEv:near
 extern _ZN11CTheScripts29ValueToCheckInSwitchStatementE:byte
-extern _currentTaskSequence:byte
+extern _ZN14CTaskSequences18ms_iActiveSequenceE:byte
 extern _eh_handler_470a90:near
 extern _ZN11CTheScripts35NumberOfEntriesStillToReadForSwitchE:byte
 extern _ZN11CTheScripts20SwitchDefaultAddressE:byte
@@ -455,7 +455,7 @@ push ecx
 mov ecx, dword ptr ds:[_ZN6CPools11ms_pPedPoolE]
 call near ptr ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z
 mov ecx, eax
-call near ptr CPhysical__setSpeed
+call near ptr _ZN9CPhysical12SetMoveSpeedEfff
 xor al, al
 jmp near ptr loc_47215a
 @@opcode_083D:
@@ -976,7 +976,7 @@ jmp short loc_47144d
 loc_47144b:
 xor eax, eax
 loc_47144d:
-mov ecx, dword ptr ds:[_currentTaskSequence]
+mov ecx, dword ptr ds:[_ZN14CTaskSequences18ms_iActiveSequenceE]
 shl ecx, 6
 push eax
 add ecx, offset _ZN14CTaskSequences15ms_taskSequenceE

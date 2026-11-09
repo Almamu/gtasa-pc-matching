@@ -33,86 +33,6 @@ class Interior_c;
 class CVector;
 class CVehicle;
 
-enum eEventPriorityList
-{
-    E_PRIORITY_ATTRACTOR,
-    E_PRIORITY_PED_TO_CHASE,
-    E_PRIORITY_PED_TO_FLEE,
-    E_PRIORITY_SEXY_VEHICLE,
-    E_PRIORITY_SEXY_PED,
-    E_PRIORITY_CHAT_PARTNER,
-    E_PRIORITY_CREATE_PARTNER_TASK,
-    E_PRIORITY_VEHICLE_TO_STEAL,
-    E_PRIORITY_SOUND_QUIET,
-    E_PRIORITY_INTERIOR_USE_INFO,
-    E_PRIORITY_SIGNAL_AT_PED,
-    E_PRIORITY_PASS_OBJECT,
-    E_PRIORITY_LEAN_ON_VEHICLE,
-    E_PRIORITY_SEEN_PANICKED_PED,
-    E_PRIORITY_VEHICLE_HIT_AND_RUN,
-    E_PRIORITY_DEAD_PED,
-    E_PRIORITY_SOUND_LOUD,
-    E_PRIORITY_FIRE_NEARBY,
-    E_PRIORITY_CAR_UPSIDE_DOWN,
-    E_PRIORITY_VEHICLE_THREAT,
-    E_PRIORITY_DANGER,
-    E_PRIORITY_SEEN_COP,
-    E_PRIORITY_PED_LIKE,
-    E_PRIORITY_PED_RESPECT,
-    E_PRIORITY_PED_DISLIKE,
-    E_PRIORITY_PED_HATE_BADLY_LIT,
-    E_PRIORITY_PED_HATE,
-    E_PRIORITY_POTENTIAL_WALK_INTO_OBJECT,
-    E_PRIORITY_POTENTIAL_WALK_INTO_PED,
-    E_PRIORITY_POTENTIAL_WALK_INTO_VEHICLE,
-    E_PRIORITY_POTENTIAL_WALK_INTO_BUILDING,
-    E_PRIORITY_POTENTAIL_WALK_INTO_FIRE,
-    E_PRIORITY_INTERIOR_LEAVE,
-    E_PRIORITY_LOW_ANGER_AT_PLAYER,
-    E_PRIORITY_HIGH_ANGER_AT_PLAYER,
-    E_PRIORITY_SHOT_FIRED,
-    E_PRIORITY_SHOT_FIRED_WHIZZED_BY,
-    E_PRIORITY_GOT_KNOCKED_OVER_BY_CAR,
-    E_PRIORITY_COP_CAR_BEING_STOLEN,
-    E_PRIORITY_PED_ENTERED_MY_VEHICLE,
-    E_PRIORITY_DRAGGED_OUT_CAR,
-    E_PRIORITY_GROUP_EVENT,
-    E_PRIORITY_NEW_GROUP_MEMBER,
-    E_PRIORITY_DONT_JOIN_GROUP,
-    E_PRIORITY_LEADER_ISSUED_GROUP_COMMAND_ATTACK,
-    E_PRIORITY_LEADER_ISSUED_GROUP_COMMAND_GATHER,
-    E_PRIORITY_LEADER_ENTERED_CAR_AS_DRIVER,
-    E_PRIORITY_LEADER_EXITED_CAR_AS_DRIVER,
-    E_PRIORITY_LEADER_QUIT_ENTERING_CAR_AS_DRIVER,
-    E_PRIORITY_VEHICLE_DAMAGE,
-    E_PRIORITY_GUN_AIMED_AT,
-    E_PRIORITY_POTENTIAL_GET_RUN_OVER,
-    E_PRIORITY_SPECIAL,
-    E_PRIORITY_SCRIPT_COMMAND,
-    E_PRIORITY_VEHICLE_ON_FIRE,
-    E_PRIORITY_AREA_CODE,
-    E_PRIORITY_ON_ESCALATOR,
-    E_PRIORITY_BUILDING_COLLISION,
-    E_PRIORITY_VEHICLE_COLLISION,
-    E_PRIORITY_OBJECT_COLLISION,
-    E_PRIORITY_PED_COLLISION_WITH_PED,
-    E_PRIORITY_IN_AIR,
-    E_PRIORITY_IN_WATER,
-    E_PRIORITY_STUCK_IN_AIR,
-    E_PRIORITY_HIT_BY_WATER_CANNON,
-    E_PRIORITY_DAMAGE,
-    E_PRIORITY_ON_FIRE,
-    E_PRIORITY_PHYSICAL_DAMAGE,
-    E_PRIORITY_HEALTH_LOW,
-    E_PRIORITY_HEALTH_REALLY_LOW,
-    E_PRIORITY_KNOCK_OFF_BIKE,
-    E_PRIORITY_SCRIPT_COMMAND_SP,
-    E_PRIORITY_VEHICLE_DIED,
-    E_PRIORITY_DEATH,
-    E_PRIORITY_REVIVED,
-    E_PRIORITY_MAX,
-};
-
 class CEvent
 {
     int m_iAccumulatedTime;
@@ -224,6 +144,7 @@ public:
     void ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker);
     void ComputeResponseTaskType(CPedGroup *pPedGroup);
     int GetResponseTaskType() const { return m_iTaskType; }
+    int GetFacialResponseTaskType() const { return m_iFacialTaskType; }
     bool ComputeResponseTaskOfType(CPed *pPed, const int iTaskTypeToSeek) const;
     bool WillRespond() const;
     bool InformGroup(CPed *pPed) const;
@@ -460,6 +381,15 @@ public:
     // the body is from its inlined copy (CGroupEventHandler::ComputeResponseDraggedOutCar)
     CPed *GetDraggingPed() const { return m_pDraggingPed; }
     bool GetWasDriver() const { return m_bWasDriver; }
+};
+
+// Partial: of Android's eEventPriorityList, only what's been needed
+enum eEventPriorityList
+{
+    E_PRIORITY_IN_AIR = 61,
+    E_PRIORITY_KNOCK_OFF_BIKE = 70,
+    E_PRIORITY_SCRIPT_COMMAND_SP,
+    E_PRIORITY_STUCK_IN_AIR = 63,
 };
 
 class CPedDamageResponse
@@ -1031,6 +961,8 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
     int GetTimeSpotted() const { return m_iTimeSpotted; }
     const CVector &GetTargetPosAtSpotTime() const { return m_vTargetPosAtSpotTime; }
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
 };
 
 class CEventSeenCop : public CEventAcquaintancePed
@@ -1044,6 +976,8 @@ public:
     virtual int GetEventType() const { return 72; }  // vtable 1
     virtual int GetEventPriority() const { return 21; }  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }  // vtable 16
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
+    virtual ~CEventSeenCop() {}  // vtable 0
 };
 
 class CEventVehicleThreat : public CEventEditableResponse
@@ -1180,6 +1114,7 @@ class CEventHealthLow : public CEventEditableResponse
 {
 public:
     CEventHealthLow() {}
+    virtual ~CEventHealthLow() {}  // vtable 0
     virtual int GetEventType() const { return 53; }  // vtable 1
     virtual int GetEventPriority() const { return 68; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1191,6 +1126,7 @@ class CEventHealthReallyLow : public CEventEditableResponse
 {
 public:
     CEventHealthReallyLow() {}
+    virtual ~CEventHealthReallyLow() {}  // vtable 0
     virtual int GetEventType() const { return 52; }  // vtable 1
     virtual int GetEventPriority() const { return 69; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1202,6 +1138,7 @@ class CEventLowAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventLowAngerAtPlayer() {}
+    virtual ~CEventLowAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 50; }  // vtable 1
     virtual int GetEventPriority() const { return 33; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1213,6 +1150,7 @@ class CEventHighAngerAtPlayer : public CEventEditableResponse
 {
 public:
     CEventHighAngerAtPlayer() {}
+    virtual ~CEventHighAngerAtPlayer() {}  // vtable 0
     virtual int GetEventType() const { return 51; }  // vtable 1
     virtual int GetEventPriority() const { return 34; }  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
@@ -1283,6 +1221,8 @@ public:
     virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
+    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor
+    virtual ~CEventOnFire() {}  // vtable 0
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse

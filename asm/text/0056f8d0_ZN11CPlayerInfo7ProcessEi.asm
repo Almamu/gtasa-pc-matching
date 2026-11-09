@@ -70,7 +70,7 @@ extern _ZNK16CPedIntelligence11GetTaskSwimEv:near
 extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
 extern _ZNK16CPedIntelligence15GetTaskFightingEv:near
 extern _ZNK8CVehicle20GetVehicleAppearanceEv:near
-extern __floor:near
+extern _ZN6CMaths5FloorEf:near
 extern __ftol2:near
 extern _eh_handler_56f8d0:near
 extern fOne:byte
@@ -1314,28 +1314,28 @@ fld dword ptr [esp + 024h]
 fmul dword ptr ds:[unk_858b38]
 fadd dword ptr ds:[unk_858b34]
 fstp dword ptr [esp]
-call near ptr __floor
+call near ptr _ZN6CMaths5FloorEf
 call near ptr __ftol2
 fld dword ptr [esp + 020h]
 fmul dword ptr ds:[unk_858b38]
 mov dword ptr [esp + 02Ch], eax
 fadd dword ptr ds:[unk_858b34]
 fstp dword ptr [esp]
-call near ptr __floor
+call near ptr _ZN6CMaths5FloorEf
 call near ptr __ftol2
 fld dword ptr [esp + 01Ch]
 fmul dword ptr ds:[unk_858b38]
 mov ebp, eax
 fadd dword ptr ds:[unk_858b34]
 fstp dword ptr [esp]
-call near ptr __floor
+call near ptr _ZN6CMaths5FloorEf
 call near ptr __ftol2
 fld dword ptr [esp + 018h]
 fmul dword ptr ds:[unk_858b38]
 mov ebx, eax
 fadd dword ptr ds:[unk_858b34]
 fstp dword ptr [esp]
-call near ptr __floor
+call near ptr _ZN6CMaths5FloorEf
 add esp, 4
 call near ptr __ftol2
 mov edi, eax

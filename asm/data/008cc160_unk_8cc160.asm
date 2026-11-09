@@ -958,7 +958,7 @@ public unk_8ccf18
 public unk_8ccf1c
 public unk_8ccf20
 public unk_8ccf23
-public daysInMonth
+public _ZN6CClock11daysInMonthE
 public unk_8ccf2c
 public unk_8ccf30
 public unk_8ccf6c
@@ -1038,7 +1038,7 @@ public MI_PICKUP_SAVEGAME
 public MI_PICKUP_PROPERTY
 public MI_PICKUP_PROPERTY_FORSALE
 public MI_PICKUP_CLOTHES
-public _miKillfrenzy2plyr
+public MI_PICKUP_2P_KILLFRENZY
 public _mi2player
 public _miBollardlight
 public _miBarBarrier10
@@ -1099,11 +1099,16 @@ public MI_OBJECTFORMAGNOCRANE5
 public MI_OBJECTFORBUILDINGSITECRANE1
 public _miMagnocrane5SFS
 public _miKmbDeadarm
+public MI_HARVESTERBODYPART1
 public _miKmbDeadleg
+public MI_HARVESTERBODYPART2
 public _miKmbDeadhead
+public MI_HARVESTERBODYPART3
 public _miKmbDeadtorso
+public MI_HARVESTERBODYPART4
 public MI_GRASSHOUSE
 public _miGrassplant
+public MI_GRASSPLANT
 public MI_CRANE_HARNESS
 public MI_CRANE_MAGNET
 public MI_QUARY_ROCK1
@@ -1117,6 +1122,8 @@ public _miBomb
 public MI_WONG_DISH
 public _miCjBearBottle
 public _miCjCiggy
+public MI_GANG_SMOKE
+public MI_GANG_DRINK
 public unk_8cd734
 public unk_8cd738
 public unk_8cd73c
@@ -1134,7 +1141,7 @@ public MI_NITRO_BOTTLE_DOUBLE
 public MI_HYDRAULICS
 public MI_STEREO_UPGRADE
 public _miBballCol
-public _miKPoolballcue
+public MI_POOL_CUE_BALL
 public _miPunchbagnu
 public _miImyBbox
 public _ZN4CPad24bSniperAimWithRightStickE
@@ -1238,7 +1245,7 @@ public _ZN8CIniFile19CarNumberMultiplierE
 public unk_8cdf1c
 public unk_8cdf20
 public unk_8cdf21
-public frontend1TexNames
+public FrontEndFilenames
 public frontend2TexNames
 public frontend3TexNames
 public fronendpcTexNames
@@ -1369,7 +1376,7 @@ public unk_8d1378
 public unk_8d137c
 public unk_8d1380
 public a333?ff?
-public unkBonePosStuff
+public aStdBonePosisions
 public unk_8d21dc
 public unk_8d21e0
 public unk_8d21e4
@@ -1390,9 +1397,9 @@ public unk_8d2354
 public unk_8d2358
 public unk_8d235c
 public unk_8d2360
-public _pedDecisionFileNames
+public _ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE
 public unk_8d2378
-public _walkSpeed
+public _ZN16CPedIntelligence20ms_iDesiredMoveStateE
 public unk_8d2380
 public unk_8d2384
 public unk_8d2388
@@ -1479,7 +1486,7 @@ public unk_8d2e88
 public unk_8d2e8c
 public unk_8d2e90
 public unk_8d2e94
-public _currentTaskSequence
+public _ZN14CTaskSequences18ms_iActiveSequenceE
 public unk_8d2e9c
 public unk_8d2ecc
 public unk_8d2ed0
@@ -2859,7 +2866,7 @@ unk_8ccf20:
 db 066h,066h,0A6h
 unk_8ccf23:
 db 03Fh
-daysInMonth:
+_ZN6CClock11daysInMonthE:
 db 01Fh,01Dh,01Fh,01Eh,01Fh,01Eh,01Fh,01Fh
 unk_8ccf2c:
 db 01Eh,01Fh,01Eh,01Fh
@@ -3148,7 +3155,7 @@ MI_PICKUP_PROPERTY_FORSALE:
 db 0FFh,0FFh,00h,00h
 MI_PICKUP_CLOTHES:
 db 0FFh,0FFh,00h,00h
-_miKillfrenzy2plyr:
+MI_PICKUP_2P_KILLFRENZY:
 db 0FFh,0FFh,00h,00h
 _mi2player:
 db 0FFh,0FFh,00h,00h
@@ -3269,16 +3276,21 @@ db 0FFh,0FFh,00h,00h
 _miMagnocrane5SFS:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadarm:
+MI_HARVESTERBODYPART1:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadleg:
+MI_HARVESTERBODYPART2:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadhead:
+MI_HARVESTERBODYPART3:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadtorso:
+MI_HARVESTERBODYPART4:
 db 0FFh,0FFh,00h,00h
 MI_GRASSHOUSE:
 db 0FFh,0FFh,00h,00h
 _miGrassplant:
+MI_GRASSPLANT:
 db 0FFh,0FFh,00h,00h
 MI_CRANE_HARNESS:
 db 0FFh,0FFh,00h,00h
@@ -3303,8 +3315,10 @@ db 0FFh,0FFh,00h,00h
 MI_WONG_DISH:
 db 0FFh,0FFh,00h,00h
 _miCjBearBottle:
+MI_GANG_DRINK:
 db 0FFh,0FFh,00h,00h
 _miCjCiggy:
+MI_GANG_SMOKE:
 db 0FFh,0FFh,00h,00h,0FFh,0FFh,00h,00h
 unk_8cd734:
 db 0FFh,0FFh,00h,00h
@@ -3340,7 +3354,7 @@ MI_STEREO_UPGRADE:
 db 0FFh,0FFh,00h,00h
 _miBballCol:
 db 0FFh,0FFh,00h,00h
-_miKPoolballcue:
+MI_POOL_CUE_BALL:
 db 0FFh,0FFh,00h,00h
 _miPunchbagnu:
 db 0FFh,0FFh,00h,00h
@@ -3641,7 +3655,7 @@ unk_8cdf20:
 db 01h
 unk_8cdf21:
 db 01h,00h,00h,00h,00h,00h,00h
-frontend1TexNames:
+FrontEndFilenames:
 dd offset aArrow
 dd offset aArrowa
 dd offset aRadio_playback
@@ -5252,7 +5266,7 @@ a333?ff?:
 db 033h,033h,033h,03Fh,066h,066h,026h,03Fh,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,0BFh,00h,00h,080h,0BFh,00h,00h,080h,0BFh,00h,00h,080h,0BFh
 db 00h,00h,00h,00h
-unkBonePosStuff:
+aStdBonePosisions:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0CDh,0CCh,0CCh,03Eh
@@ -5538,7 +5552,7 @@ unk_8d235c:
 db 0B8h,0Bh,00h,00h
 unk_8d2360:
 db 0C8h,00h,00h,00h
-_pedDecisionFileNames:
+_ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE:
 dd offset aM_empty_ped
 dd offset aM_norm_ped
 dd offset aM_tough_ped
@@ -5546,7 +5560,7 @@ dd offset aM_weak_ped
 dd offset aM_steal_ped
 unk_8d2378:
 dd offset aMission_grp
-_walkSpeed:
+_ZN16CPedIntelligence20ms_iDesiredMoveStateE:
 db 06h,00h,00h,00h
 unk_8d2380:
 db 09Ah,099h,099h,03Eh
@@ -5891,7 +5905,7 @@ unk_8d2e90:
 db 0FAh,00h,00h,00h
 unk_8d2e94:
 db 0CDh,0CCh,0CCh,03Eh
-_currentTaskSequence:
+_ZN14CTaskSequences18ms_iActiveSequenceE:
 db 0FFh,0FFh,0FFh,0FFh
 unk_8d2e9c:
 db 067h,01h,00h,00h,068h,01h,00h,00h,069h,01h,00h,00h,06Ah,01h,00h,00h

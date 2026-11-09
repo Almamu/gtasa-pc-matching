@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CEntity__SetHeading:near
+extern _ZN10CPlaceable10SetHeadingEf:near
 extern CPedDamageResponseCalculator__dtor:near
-extern CPlaceable__GetRotation:near
+extern _ZNK10CPlaceable10GetHeadingEv:near
 extern _CSurfaceData__isSoftland:near
 extern _CSurfaceData__isSteepSl:near
 extern _Z30RpAnimBlendClumpGetAssociationP7RpClumpj:near
@@ -224,7 +224,7 @@ shr edx, 1
 test dl, 1
 je short loc_5e266b
 mov ecx, esi
-call near ptr CPlaceable__GetRotation
+call near ptr _ZNK10CPlaceable10GetHeadingEv
 fstp dword ptr [esp + 04Ch]
 movzx eax, byte ptr ds:[unk_b6f081]
 imul eax, eax, 0238h
@@ -236,7 +236,7 @@ fchs
 fxch st(1)
 fpatan
 fstp dword ptr [esp]
-call near ptr CEntity__SetHeading
+call near ptr _ZN10CPlaceable10SetHeadingEf
 loc_5e266b:
 mov edi, dword ptr ds:[unk_968e4c]
 mov ebp, offset unk_968e20

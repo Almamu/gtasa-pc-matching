@@ -109,7 +109,7 @@ struct CPickupMessage
     UInt8 bInsertAmountInString : 1;
     UInt8 MessageNumber;
     UInt32 Amount;
-    GxtChar *pGxtString;
+    char *pGxtString;  // PC text is 8-bit
 };
 
 class CPickups

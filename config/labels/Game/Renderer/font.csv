@@ -1,5 +1,6 @@
 label,base,offset
 CFont__struc_C71AA0__operator_assign,__placed_f718e50,0
+P2_SPRITE_INIT,__placed_f854df0,0
 RenderFontBuffer,__placed_f71a210,0
 _Z13GxtCharOvrStrPcS_i,__placed_f7186b0,0
 _Z13GxtCharStrcatPcS_,__placed_f718630,0
@@ -44,7 +45,9 @@ _ZN5CFont8SetScaleEf,__placed_f719380,0
 _ZN5CFont8SetSlantEf,__placed_f719420,0
 _ZN5CFont8SetWrapxEf,__placed_f7194d0,0
 _ZN5CFont8ShutdownEv,__placed_f7189b0,0
+_ZN5CFont9PrintCharEffs,__placed_f718a10,0
 _getCharacterWidth,__placed_f718770,0
+font_cpp_ctor,__placed_f854dc0,0
 loc_718610,__placed_f718600,16
 loc_71861e,__placed_f718600,30
 loc_718640,__placed_f718630,16
@@ -79,6 +82,15 @@ loc_718949,__placed_f7187c0,393
 loc_718989,__placed_f7187c0,457
 loc_71899c,__placed_f7187c0,476
 loc_7189e3,__placed_f7189b0,51
+loc_718aee,__placed_f718a10,222
+loc_718b01,__placed_f718a10,241
+loc_718b0c,__placed_f718a10,252
+loc_718b33,__placed_f718a10,291
+loc_718c37,__placed_f718a10,551
+loc_718d12,__placed_f718a10,770
+loc_718d8b,__placed_f718a10,891
+loc_718e41,__placed_f718a10,1073
+loc_718e42,__placed_f718a10,1074
 loc_718ee0,__placed_f718ed0,16
 loc_718ef2,__placed_f718ed0,34
 loc_718f28,__placed_f718f00,40
@@ -211,3 +223,6 @@ loc_71a7fd,__placed_f71a700,253
 loc_71a80c,__placed_f71a700,268
 loc_71a89c,__placed_f71a820,124
 sub_719750,__placed_f719750,0
+sub_854d80,__placed_f854d80,0
+sub_856b40,__placed_f856b40,0
+sub_856b60,__placed_f856b60,0

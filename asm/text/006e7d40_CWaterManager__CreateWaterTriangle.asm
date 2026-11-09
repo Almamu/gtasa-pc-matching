@@ -11,7 +11,7 @@ extern unk_c22856:byte
 extern unk_c22858:byte
 extern unk_c2285a:byte
 extern unk_c22912:byte
-public CWaterManager__CreateWaterTriangle
+public _ZN11CWaterLevel21AddWaterLevelTriangleEii7CRenPariiS0_iiS0_j
 public loc_6e7d5a
 public loc_6e7d72
 public loc_6e7e22
@@ -26,7 +26,7 @@ public loc_6e7eb6
 public loc_6e7ed7
 public loc_6e7ee6
 .text segment byte public use32 'CODE'
-CWaterManager__CreateWaterTriangle:
+_ZN11CWaterLevel21AddWaterLevelTriangleEii7CRenPariiS0_iiS0_j:
 mov ecx, dword ptr [esp + 4]
 push ebx
 push ebp

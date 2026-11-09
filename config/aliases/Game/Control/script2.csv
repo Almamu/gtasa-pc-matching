@@ -21,7 +21,7 @@ name,label
 ?GetAt@?$CPool@VCObject@@VCCutsceneObject@@@@QAEPAVCObject@@H@Z,_CPool_CObject__atHandle
 ?GetFading@CCamera@@QAEEXZ,CCamera__GetFading
 ?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,CPhysical__isCollidedWithEntity
-?GetHeading@CPlaceable@@QBEMXZ,CPlaceable__GetRotation
+?GetHeading@CPlaceable@@QBEMXZ,_ZNK10CPlaceable10GetHeadingEv
 ?GetIndexOfGlobalVariable@CRunningScript@@QAEGXZ,_ZN14CRunningScript24GetIndexOfGlobalVariableEv
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?HasCarBeenUpsideDownForAWhile@CUpsideDownCarCheck@@QAEEH@Z,_ZN19CUpsideDownCarCheck29HasCarBeenUpsideDownForAWhileEi
@@ -39,7 +39,7 @@ name,label
 ?SetCoordBlip@CRadar@@SAHW4eBlipType@@VCVector@@IW4eBlipDisplay@@PAD@Z,_ZN6CRadar12SetCoordBlipE9eBlipType7CVectorj12eBlipDisplayPc
 ?SetEntityBlip@CRadar@@SAHW4eBlipType@@HIW4eBlipDisplay@@PAD@Z,_ZN6CRadar13SetEntityBlipE9eBlipTypeij12eBlipDisplayPc
 ?SetFadeColour@CCamera@@QAEXEEE@Z,_ZN7CCamera13SetFadeColourEhhh
-?SetHeading@CPlaceable@@QAEXM@Z,CEntity__SetHeading
+?SetHeading@CPlaceable@@QAEXM@Z,_ZN10CPlaceable10SetHeadingEf
 ?SetRotateZOnly@CMatrix@@QAEXM@Z,_ZN7CMatrix14SetRotateZOnlyEf
 ?StartShake@CPad@@QAEXFEI@Z,_ZN4CPad10StartShakeEshj
 ?StoreParameters@CRunningScript@@QAEXF@Z,_ZN14CRunningScript15StoreParametersEs
@@ -60,3 +60,17 @@ name,label
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 _AudioEngine,AudioEngine
+__local_src_Game_Control_script2__GAME_ACCELERATION_CONST,unk_a951b8
+__local_src_Game_Control_script2__GAME_VELOCITY_CONST,unk_a951c0
+__local_src_Game_Control_script2__G_fGravity,unk_a951bc
+__local_src_Game_Control_script2__HEADER_CONST_100_3_6,unk_a951b4
+__local_src_Game_Control_script2__HEADER_CONST_1_50,unk_a951b0
+__local_src_Game_Control_script2__HEADER_CONST_3_6,unk_859f08
+__local_src_Game_Control_script2__HEADER_CONST_50,unk_859f0c
+__local_src_Game_Control_script2__MAX_HORIZ_MOUSE_ACCEL,unk_859f04
+__local_src_Game_Control_script2__MIN_HORIZONTAL_ACCEL,unk_a951ac
+__real@3d800000,unk_858620
+__real@3e8e38eb,unk_858630
+__real@3f800000,fOne
+__real@41200000,unk_85862c
+__real@42c80000,unk_858628

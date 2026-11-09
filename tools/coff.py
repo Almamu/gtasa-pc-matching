@@ -1,5 +1,6 @@
 """Reads COFF objects, and readies what cl compiled for a linker script to place function by function."""
 import os
+import re
 import struct
 
 HEADER_SIZE = 20
@@ -19,6 +20,11 @@ FUNCTION_TYPE = 0x20
 # what a compiled object has that isn't placed: data, tables and the functions nobody asked for are the asm's for now
 UNPLACED = (".text", ".rdata", ".data", ".bss", ".xdata$x", ".text$x", ".drectve", ".CRT$XCU", ".text$yc", ".text$yd")
 UNUSED = ".unused"
+# a dynamic initialiser, and what it has atexit call: cl's _$E<n>, numbered through the file, headers included
+INITIALISERS = ".text$yc"
+FINALISERS = ".text$yd"
+NUMBERED = re.compile(r"_\$E\d+$")
+KEY = re.compile(r"_\$Ed?\[(.+)\]$")
 TABLE = ".xdata$x"
 FUNCLETS = ".text$x"
 NOP = b"\x90"
@@ -57,10 +63,66 @@ class Object:
                 if selection == ASSOCIATIVE:
                     self.sections[section - 1]["parent"] = number - 1
             i += 1 + aux
+        self.keys = self.initialiser_keys()
+        # the numbered names that have a key of their own
+        self.stable = {names[0]: key for key, names in self.keys.items() if len(names) == 1}
 
     def local_name(self, name):
-        """The name a static variable goes by once it has to be reachable from outside its object."""
-        return f"__local_{self.stem}_{name}"
+        """The name a static variable goes by once it has to be reachable from outside its object, and a static function
+        too, an initialiser's by its key."""
+        return f"__local_{self.stem}_{self.stable.get(name, name)}"
+
+    def initialiser_keys(self):
+        """cl calls its dynamic initialisers (.text$yc) and the functions they hand atexit (.text$yd) _$E<n>, counting
+        every one in the file, a header's too, so one more above renumbers the rest. These are names that stay, as
+        {key: [_$E<n>, ...]}, and a key is only good with one: _$E[global] is the initialiser whose last reference to data
+        is that global, as what it builds or stores comes last, or if it has none, the global of the function it hands
+        atexit. _$Ed[global] is the function _$E[global] hands atexit, or for one no initialiser hands over (a function's
+        static object's destructor), the one whose own last reference to data is that global."""
+        numbered = {
+            s["section"] - 1: s["name"] for s in self.symbols.values() if s["section"] > 0 and NUMBERED.match(s["name"])
+        }
+
+        def last_data(section):
+            found = [self.symbols[index]["name"] for _, index, _ in sorted(self.sections[section]["relocations"])
+                     if not self.symbols[index]["type"] & FUNCTION_TYPE]
+            return found[-1] if found else None
+
+        def finaliser(section):
+            for _, index, _ in self.sections[section]["relocations"]:
+                home = self.symbols[index]["section"] - 1
+                if home in numbered and self.sections[home]["name"] == FINALISERS:
+                    return home
+            return None
+
+        keys = {}
+        registered = {}
+        for section, name in numbered.items():
+            if self.sections[section]["name"] == INITIALISERS:
+                thunk = finaliser(section)
+                target = last_data(section)
+                if target is None and thunk is not None:
+                    target = last_data(thunk)
+                if target:
+                    keys.setdefault(f"_$E[{target}]", []).append(name)
+                    if thunk is not None:
+                        registered[thunk] = target
+        for section, name in numbered.items():
+            if self.sections[section]["name"] == FINALISERS:
+                target = registered.get(section) or last_data(section)
+                if target:
+                    keys.setdefault(f"_$Ed[{target}]", []).append(name)
+        return keys
+
+    def missing(self, symbol):
+        """Why a key isn't one of functions(), or None for a name that isn't a key."""
+        key = KEY.match(symbol)
+        if not key:
+            return None
+        names = self.keys.get(symbol, [])
+        if not names:
+            return f"no initialiser or atexit function here is for {key[1]}"
+        return f"{len(names)} functions here are for {key[1]} ({', '.join(sorted(names))}): give its _$E<n> instead"
 
     def extent(self, section, value):
         """Where what starts at an offset of a section ends, going by the symbols in it."""
@@ -76,12 +138,14 @@ class Object:
         return raw.rstrip(b"\0").decode()
 
     def functions(self):
-        """Function symbols defined here, as {name: section index}."""
-        return {
+        """Function symbols defined here, as {name: section index}, initialisers by their keys too."""
+        found = {
             s["name"]: s["section"] - 1 for s in self.symbols.values()
             if s["section"] > 0 and s["storage"] in (EXTERNAL, STATIC) and s["type"] & FUNCTION_TYPE
             and self.sections[s["section"] - 1]["flags"] & EXECUTE
         }
+        found.update({key: found[name] for name, key in self.stable.items() if name in found})
+        return found
 
     def funclets(self, section):
         """The funclets section of the function in a section, or None."""

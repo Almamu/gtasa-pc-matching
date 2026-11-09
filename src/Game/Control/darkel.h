@@ -40,7 +40,7 @@ public:
     static void RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player);
     static bool ThisPedShouldBeKilledForFrenzy(const CPed *pPed);
     static bool ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh);
-    static int32 FrenzyOnGoing();
+    static bool FrenzyOnGoing();
     static void ResetOnPlayerDeath();
     static void FailKillFrenzy();
     static void ResetModelsKilledByPlayer(int32 PlayerIndex);
