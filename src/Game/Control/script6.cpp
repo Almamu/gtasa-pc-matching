@@ -1,5 +1,8 @@
 #include "script.h"
 #include "../Peds/PedType.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84ade0-84ae80, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 // MiamiViceFlag is unused: San Andreas has no Miami Vice cops
 bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, Int32 SwatFlag, Int32 FBIFlag,

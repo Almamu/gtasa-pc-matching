@@ -3,6 +3,8 @@
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "../Task/TaskBasic.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8515c0-851660, #383)
+#include "../Vehicles/handlingMgr.h"
 
 CPedScriptedTaskRecordData::CPedScriptedTaskRecordData()
 {
@@ -12,6 +14,8 @@ CPedScriptedTaskRecordData::CPedScriptedTaskRecordData()
     m_pPed = NULL;
     m_iStage = 3;
 }
+
+CPedScriptedTaskRecordData CPedScriptedTaskRecord::ms_scriptedTasks[128];
 
 void CPedScriptedTaskRecordData::Flush()
 {

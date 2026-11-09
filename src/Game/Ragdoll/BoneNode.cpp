@@ -204,6 +204,8 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     quat->real = qw * oneOverMag;
 }
 
+BoneNodeManager_c g_boneNodeMan;
+
 BoneNodeManager_c::BoneNodeManager_c()
 {
 }

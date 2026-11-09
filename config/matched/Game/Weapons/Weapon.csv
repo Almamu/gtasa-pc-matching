@@ -49,3 +49,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 855be0,src/Game/Weapons/Weapon.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 855c00,src/Game/Weapons/Weapon.cpp,_$E[_G_fGravity],matching,32,90,,,,
 855c20,src/Game/Weapons/Weapon.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+855c40,src/Game/Weapons/Weapon.cpp,_$E[?ms_PelletTestCol@CWeapon@@2VCColModel@@A],matching,32,90,,,,
+856c30,src/Game/Weapons/Weapon.cpp,_$Ed[?ms_PelletTestCol@CWeapon@@2VCColModel@@A],matching,16,90,,,,

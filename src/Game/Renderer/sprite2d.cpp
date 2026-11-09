@@ -9,6 +9,8 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+// the original's file works out Camera.h's constants at startup (855340, #383)
+#include "../Core/Camera.h"
 
 RwIm2DVertex CSprite2d::maVertices[8];
 float CSprite2d::RecipNearClip;

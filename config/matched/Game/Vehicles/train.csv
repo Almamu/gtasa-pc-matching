@@ -54,3 +54,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6f7900,src/Game/Vehicles/train.cpp,?DoTrainGenerationAndRemoval@CTrain@@SAXXZ,nonmatching,2160,90,,,,
 6f8170,src/Game/Vehicles/train.cpp,?AddNearbyPedAsRandomPassenger@CTrain@@QAEXXZ,matching,1328,90,848b50,96,cc,848b50
 6f86a0,src/Game/Vehicles/train.cpp,?ProcessControl@CTrain@@UAEXXZ,nonmatching,5904,90,,,,
+854410,src/Game/Vehicles/train.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+854430,src/Game/Vehicles/train.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+854450,src/Game/Vehicles/train.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+854470,src/Game/Vehicles/train.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+854490,src/Game/Vehicles/train.cpp,_$E[_G_fGravity],matching,32,90,,,,
+8544b0,src/Game/Vehicles/train.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

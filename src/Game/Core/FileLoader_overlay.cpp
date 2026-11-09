@@ -34,6 +34,8 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850200-8502a0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 typedef struct
 {

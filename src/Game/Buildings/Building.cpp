@@ -3,6 +3,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../Renderer/Streaming.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (848f10-848fb0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 CBuilding::CBuilding()
 {

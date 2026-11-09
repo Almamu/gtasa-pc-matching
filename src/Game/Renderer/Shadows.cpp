@@ -639,6 +639,7 @@ void CShadows::StoreCarLightShadow(CVehicle *pCar, Int32 ID, RwTexture *pTexture
 }
 
 float MAX_DISTANCE_PED_SHADOWS = 15.0f;
+float MAX_DISTANCE_PED_SHADOWS_SQR = MAX_DISTANCE_PED_SHADOWS * MAX_DISTANCE_PED_SHADOWS;
 
 void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX, float ShadowDisplacementY,
                                        float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)

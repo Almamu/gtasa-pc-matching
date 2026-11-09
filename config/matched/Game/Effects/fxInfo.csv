@@ -199,3 +199,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a7a90,src/Game/Effects/fxInfo.cpp,??_GFxInfoSmoke_c@@UAEPAXI@Z,matching,32,90,,,,
 4a7ab0,src/Game/Effects/fxInfo.cpp,??1FxInfoSmoke_c@@UAE@XZ,matching,80,90,839690,32,cc,839690
 4a7b00,src/Game/Effects/fxInfo.cpp,?AddFxInfo@FxInfoManager_c@@QAEPAVFxInfo_c@@H@Z,matching,2320,90,8396b0,368,cc,8396b0
+84b610,src/Game/Effects/fxInfo.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

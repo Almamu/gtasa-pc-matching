@@ -75,6 +75,14 @@ static const float BIKE_TUCK_TIME_END = 0.14f;
 
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
+RwObject *GetBikeAtomicObjectCB(RwObject *pObject, void *data)
+{
+    if (RpAtomicGetFlags((RpAtomic *)pObject) & rpATOMICRENDER)
+        *(RpAtomic **)data = (RpAtomic *)pObject;
+
+    return pObject;
+}
+
 // Android's, but for the order of the first wheel loop's stores, the literal 1.0f of the second (an immediate here, as
 // m_fExtraTractionMult reuses it), and the drag divided before it's halved, as CTrain's is
 CBike::CBike(int nModelIndex, UInt8 CreatedBy)

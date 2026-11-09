@@ -8,6 +8,8 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../skeleton/skeleton.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855010-8550b0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 typedef CVector COccVector;
 
