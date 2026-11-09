@@ -1,7 +1,9 @@
 #include "AERadioTrackManager.h"
+#include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AECutsceneTrackManager.h"
+#include "AEPedSpeechAudioEntity.h"
 #include "AudioEngine.h"
 #include "RadioStations.h"
 #include "PC/GameAudioEvents.h"
@@ -13,6 +15,7 @@
 #include "../Core/player.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud_colour.h"
+#include "../Maths/Maths.h"
 #include "../Renderer/font.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
@@ -501,6 +504,93 @@ void CAERadioTrackManager::DisplayRadioStationName()
             }
         }
     }
+}
+
+void CAERadioTrackManager::UpdateRadioVolumes()
+{
+    Bool8 bDialogueActive = FALSE, bInvertBass = TRUE;
+    float fRadioVolume = -4.0f;
+    CVector *pvMissionAudioPosition, vRelativeMissionAudioPosition;
+
+    // paused with the radio playing on, it keeps the plain volume
+    if (!((CTimer::m_UserPause || CTimer::m_CodePause) && m_bPlayRadioDuringPause))
+    {
+        if (CTimer::GetIsSlowMotionActive())
+            fRadioVolume = -100.0f;
+        else if (TheCamera.m_WideScreenOn)
+            fRadioVolume = -16.0f;
+        else if (AEAudioHardware.GetEffectsMasterScalingFactor() > 0.0f &&
+                 AEAudioHardware.GetMusicMasterScalingFactor() > 0.0f)
+        {
+            // Duck the radio under forced-audible speech and under mission audio that plays within 15 m of the
+            // camera (or with no position); release the ducking over 50 updates once it stops
+            if (CAEPedSpeechAudioEntity::s_bForceAudible)
+                bDialogueActive = TRUE;
+            else
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    if (!AudioEngine.IsMissionAudioSampleFinished(i) &&
+                        AudioEngine.GetMissionAudioEvent(i) != 0xffff)  // 0xffff: none loaded
+                    {
+                        pvMissionAudioPosition = AudioEngine.GetMissionAudioPosition(i);
+                        if (!pvMissionAudioPosition)
+                        {
+                            bDialogueActive = TRUE;
+                            break;
+                        }
+                        CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativeMissionAudioPosition,
+                                                                         pvMissionAudioPosition);
+                        if (vRelativeMissionAudioPosition.Magnitude() <= 15.0f)
+                        {
+                            bDialogueActive = TRUE;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (bDialogueActive)
+            {
+                m_fDialogueRadioDuckingVolume =
+                    MIN(20.0f * CMaths::Log10(AEAudioHardware.GetEffectsMasterScalingFactor() /
+                                              AEAudioHardware.GetMusicMasterScalingFactor()) -
+                            9.0f,
+                        0.0f);
+                m_fDialogueRadioDuckingReleaseStep = m_fDialogueRadioDuckingVolume * -0.02f;
+                fRadioVolume = m_fDialogueRadioDuckingVolume - 4.0f;
+            }
+            else if (m_fDialogueRadioDuckingVolume < 0.0f)
+            {
+                m_fDialogueRadioDuckingVolume =
+                    MIN(m_fDialogueRadioDuckingVolume + m_fDialogueRadioDuckingReleaseStep, 0.0f);
+                fRadioVolume = m_fDialogueRadioDuckingVolume - 4.0f;
+            }
+        }
+
+        if (AudioEngine.IsAmbienceRadioActive())
+            fRadioVolume -= 20.0f;
+    }
+
+    if (m_bUseBassEnhance)
+    {
+        switch (m_ActiveSettings.BassSetting)
+        {
+        case BASS_NORMAL:
+            // FAKEMATCH (#1196): a dead store keeps case 0's own test in the switch, as the original has it; nothing
+            // reads bInvertBass, left over from a bass channel this build doesn't have
+            bInvertBass = FALSE;
+            break;
+        case BASS_BOOST:
+            fRadioVolume -= 2.0f;
+            break;
+        case BASS_CUT:
+            fRadioVolume += 1.5f;
+            break;
+        }
+    }
+
+    AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, RADIO_STREAM_FULL, fRadioVolume, false);
 }
 
 Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
