@@ -1622,9 +1622,6 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     NoShakeFreq = 0;
 }
 
-// A draft, out of NONMATCHING's #ifdef so that UpdatePads sees it. The two temporaries for what Reconcile returns have a slot each,
-// where the original has them share one and a frame of 0x30, which is all that differs: blocks, chained assignments, a local, a reference
-// and an inline function for the assignment all gave the same frame.
 void CPad::Update(Int16 PadNum)
 {
     OldState = NewState;

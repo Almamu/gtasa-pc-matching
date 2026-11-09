@@ -135,6 +135,7 @@ public:
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_NAMED_ANIM; }
     virtual bool ProcessPed(CPed *pPed);
+    bool GetIsDontInterrupt() { return m_bDontInterrupt; }
 protected:
     void StartAnim(CPed *pPed);
     void OffsetPedPosition(CPed *pPed);

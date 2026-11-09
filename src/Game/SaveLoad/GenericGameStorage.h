@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 #include <windows.h>
 
 // PC's slot strings are a byte a character, not GxtChar: ms_SlotSaveDate's rows are 70 bytes apart (imul 46h), and
@@ -122,15 +123,66 @@ enum
     SLOT_DATA_OLD,
 };
 
-// PC's is 0x138 bytes (C_PcSave::PopulateSlotInfo reads that much), with a SYSTEMTIME at 0x11e that Android's hasn't
+// PC's is 0x138 bytes (C_PcSave::PopulateSlotInfo reads that much): Android's up to the radio positions, then the
+// cut-scene message flag, the time of the save (a SYSTEMTIME Android's hasn't) and Android's last four, without its
+// menu preferences and CPIndex
 class CSimpleVariablesSaveStructure
 {
 public:
-    uint32 m_VersionNumber;
-    char m_MissionName[100];  // a byte a character, as the 26-byte strncmp reads it; the size is Android's, unconfirmed here
-    char pad68[0xb6];
-    SYSTEMTIME unk11E;
-    char pad12E[0xa];
+    uint32 m_VersionNumber;  // 0x00
+    char m_MissionName[100];  // 0x04: a byte a character, as the 26-byte strncmp reads it
+    uint8 m_MissionPackGame;  // 0x68
+    int32 m_CurrLevel;  // 0x6c: an eLevelName
+    CVector m_CameraPosition;  // 0x70
+    UInt32 m_MillisecondsPerGameMinute;  // 0x7c
+    UInt32 m_LastClockTick;  // 0x80
+    UInt8 m_GameClockMonths;  // 0x84
+    UInt8 m_GameClockDays;  // 0x85
+    UInt8 m_GameClockHours;  // 0x86
+    UInt8 m_GameClockMinutes;  // 0x87
+    UInt8 m_CurrentDay;  // 0x88
+    UInt8 m_StoredGameClockMonths;  // 0x89
+    UInt8 m_StoredGameClockDays;  // 0x8a
+    UInt8 m_StoredGameClockHours;  // 0x8b
+    UInt8 m_StoredGameClockMinutes;  // 0x8c
+    UInt8 m_ClockStored;  // 0x8d
+    UInt16 m_PadMode;  // 0x8e
+    bool m_bHasPlayerCheated;  // 0x90
+    UInt32 m_TimeInMilliseconds;  // 0x94
+    float m_TimeScale;  // 0x98
+    float m_TimeStep;  // 0x9c
+    float m_TimeStepNonClipped;  // 0xa0
+    UInt32 m_FrameCounter;  // 0xa4
+    UInt16 m_OldWeatherType;  // 0xa8
+    UInt16 m_NewWeatherType;  // 0xaa
+    UInt16 m_ForcedWeatherType;  // 0xac
+    float m_InterpolationValue;  // 0xb0
+    Int32 m_WeatherTypeInList;  // 0xb4
+    float m_Rain;  // 0xb8
+    Int32 m_CarZoom;  // 0xbc
+    Int32 m_PedZoom;  // 0xc0
+    int32 m_CurrArea;  // 0xc4
+    bool m_InvertLook4Pad;  // 0xc8
+    Int32 m_ExtraColour;  // 0xcc
+    bool m_ExtraColourOn;  // 0xd0
+    float m_ExtraColourInter;  // 0xd4
+    Int32 m_ExtraColourWeatherType;  // 0xd8
+    Int32 m_WaterConfiguration;  // 0xdc
+    bool m_bLARiots;  // 0xe0
+    bool m_bLARiots_NoPoliceCars;  // 0xe1
+    int32 m_MaximumWantedLevel;  // 0xe4: an eWantedLevel
+    int32 m_nMaximumWantedLevel;  // 0xe8
+    bool8 m_frenchGame;  // 0xec
+    bool8 m_germanGame;  // 0xed
+    bool8 m_nastyGame;  // 0xee
+    UInt32 m_SavedRadioPosition[11];  // 0xf0: Android's; neither function here writes it
+    int8 m_bCineyCamMessageDisplayed;  // 0x11c
+    SYSTEMTIME m_SaveTime;  // 0x11e
+    int32 m_waypoint_blip;  // 0x130
+    bool m_bHasDisplayedPlayerQuitEnterCarHelpText;  // 0x134
+    bool m_bTaxiNitroCheat;  // 0x135
+    bool m_bPimpCheat;  // 0x136
+
     void Construct();
     void Extract(uint32 &versionNum);
 };

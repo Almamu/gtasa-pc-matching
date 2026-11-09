@@ -258,6 +258,7 @@ _ZN15CMissionCleanup8FindFreeEv,__placed_f4637c0,0
 _ZN15CTaskSimpleNone10ProcessPedEP4CPed,__placed_f4635e0,0
 _ZN15CTaskSimpleNone13MakeAbortableEP4CPediPK6CEvent,__placed_f4635d0,0
 _ZN15CTaskSimpleNoneC2Ev,__placed_f463540,0
+_ZN15CTaskSimpleNoneD0Ev,__placed_f4635f0,0
 _ZN15CTaskSimpleNoneD2Ev,__placed_f463560,0
 _ZN19CUpsideDownCarCheck12UpdateTimersEv,__placed_f4655e0,0
 _ZN19CUpsideDownCarCheck13AddCarToCheckEi,__placed_f4638d0,0
@@ -301,6 +302,7 @@ def_469537,__placed_f469390,511
 jpt_465AF8,__placed_f465aa0,348
 jpt_469537,__placed_f469390,2832
 loc_4635b0,__placed_f463570,64
+loc_463608,__placed_f4635f0,24
 loc_4636a0,__placed_f463660,64
 loc_4636d8,__placed_f4636c0,24
 loc_4637b0,__placed_f4637a0,16

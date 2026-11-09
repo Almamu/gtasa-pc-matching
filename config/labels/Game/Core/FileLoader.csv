@@ -17,6 +17,7 @@ _ZN11CFileLoader8LoadLineEi,__placed_f536f80,0
 _ZN17CAnimatedBuilding14ProcessControlEv,__placed_f537a30,0
 _ZN17CAnimatedBuilding16ProcessCollisionEv,__placed_f537a40,0
 _ZN17CAnimatedBuildingC2Ev,__placed_f537a10,0
+_ZN17CAnimatedBuildingD0Ev,__placed_f537a50,0
 _ZN17CAnimatedBuildingD2Ev,__placed_f537a70,0
 _ZNK14CCollisionData25GetNumOfShadTriangleVertsEv,__placed_f537510,0
 _eh_handler_537580,__placed_x537580,11
@@ -104,6 +105,7 @@ loc_53794f,__placed_f537580,975
 loc_537979,__placed_f537580,1017
 loc_53797d,__placed_f537580,1021
 loc_537a0f,__placed_f537990,127
+loc_537a68,__placed_f537a50,24
 loc_537be5,__placed_f537ae0,261
 loc_537beb,__placed_f537ae0,267
 loc_537bff,__placed_f537ae0,287

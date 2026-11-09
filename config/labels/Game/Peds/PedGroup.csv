@@ -1,4 +1,5 @@
 label,base,offset
+??1CTaskComplexBeStill@@UAE@XZ,__placed_f5f6700,0
 CPedGroup_related__ctor,__placed_f5fc150,0
 CPedGroup_related__dtor,__placed_f5fc190,0
 _ZN10CPedGroups10GetGroupIdEP9CPedGroup,__placed_f5f7ee0,0
@@ -47,6 +48,7 @@ _ZNK19CPedGroupMembership8IsLeaderEPK4CPed,__placed_f5f69c0,0
 _ZNK19CPedGroupMembership8IsMemberEPK4CPed,__placed_f5f6a10,0
 _ZNK19CPedGroupMembership9GetLeaderEv,__placed_f5f69a0,0
 _ZNK19CPedGroupMembership9GetMemberEi,__placed_f5f69b0,0
+_ZNK19CTaskComplexBeStill5CloneEv,__placed_f5f6680,0
 _ZNK33CPedGroupDefaultTaskAllocatorChat20AllocateDefaultTasksEP9CPedGroupP4CPed,__placed_f5f8180,0
 _ZNK33CPedGroupDefaultTaskAllocatorChat7GetTypeEv,__placed_f5f6500,0
 _ZNK35CPedGroupDefaultTaskAllocatorRandom20AllocateDefaultTasksEP9CPedGroupP4CPed,__placed_f5f6e90,0
@@ -59,6 +61,7 @@ _ZNK43CPedGroupDefaultTaskAllocatorFollowAnyMeans20AllocateDefaultTasksEP9CPedGr
 _ZNK43CPedGroupDefaultTaskAllocatorFollowAnyMeans7GetTypeEv,__placed_f5f6470,0
 _ZNK43CPedGroupDefaultTaskAllocatorSitInLeaderCar20AllocateDefaultTasksEP9CPedGroupP4CPed,__placed_f5f6fc0,0
 _ZNK43CPedGroupDefaultTaskAllocatorSitInLeaderCar7GetTypeEv,__placed_f5f6560,0
+_eh_handler_5f6680,__placed_x5f6680,11
 _eh_handler_5f6b40,__placed_x5f6b40,22
 _eh_handler_5f6c70,__placed_x5f6c70,22
 _eh_handler_5f6da0,__placed_x5f6da0,22
@@ -92,6 +95,7 @@ _eh_handler_5fc190,__placed_x5fc190,11
 _eh_handler_5fc9b0,__placed_x5fc9b0,22
 _eh_handler_5fce80,__placed_x5fce80,22
 _eh_handler_5fd330,__placed_x5fd330,22
+_eh_unwind_5f6680_0,__placed_x5f6680,0
 _eh_unwind_5f6b40_0,__placed_x5f6b40,0
 _eh_unwind_5f6b40_1,__placed_x5f6b40,11
 _eh_unwind_5f6c70_0,__placed_x5f6c70,0
@@ -203,6 +207,7 @@ _sub_5FAB60,__placed_f5fab60,0
 _sub_5FB140,__placed_f5fb140,0
 _sub_5FB160,__placed_f5fb160,0
 _sub_5FB240,__placed_f5fb240,0
+loc_5f66c0,__placed_f5f6680,64
 loc_5f6982,__placed_f5f6950,50
 loc_5f6990,__placed_f5f6950,64
 loc_5f69d5,__placed_f5f69c0,21
