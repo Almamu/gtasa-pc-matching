@@ -38,6 +38,6 @@ class CObjectData
 {
 public:
     static CObjectInfo ms_aObjectInfo[160];
-    static void Initialise(char *pFilename);
+    static void Initialise(char *pFilename, bool bReload);
     static void SetObjectData(int32 nModelIndex, CObject &obj);
 };

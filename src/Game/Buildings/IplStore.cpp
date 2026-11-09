@@ -63,8 +63,7 @@ void CIplStore::Initialise()
     ppEntityArrayToUpdate = NULL;
 }
 
-#ifdef NONMATCHING
-// one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
+// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
 // [ecx + esi], and this gives [esi + ecx]. It also has to wait for its ??_G, Flush and ~CPool at 405a60, 4049c0 and 405960
 void CIplStore::Shutdown()
 {
@@ -87,19 +86,18 @@ void CIplStore::Shutdown()
     delete ms_pQuadTree;
     ms_pQuadTree = NULL;
 }
-#endif
 
-#ifdef NONMATCHING
-// bytes cl doesn't give: the strcpy loop has `lea esp, [esp]` in 3 bytes as padding, [ecx + esi] and `cmp dl, bl` as 38 da,
-// and the function ends in junk after the ret (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*). The stores of loaded and
-// required also come ahead of those of left and bottom. It's what would emit CRect's constructor (404a10), which nothing else here does
+// Equivalent: bytes cl doesn't give: the strcpy loop has `lea esp, [esp]` in 3 bytes as padding, [ecx + esi] and `cmp dl, bl`
+// as 38 da, and the function ends in junk after the ret (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*). loaded and
+// required are cleared ahead of bb, as the original stores them ahead of left and bottom. CRect's constructor (404a10) may
+// come from this file too, though nothing here emits it
 int32 CIplStore::AddIplSlot(const char *pName)
 {
     IplDef *pIplDef = ms_pPool->New();
 
-    pIplDef->bb.Init();
     pIplDef->loaded = false;
     pIplDef->required = false;
+    pIplDef->bb.Init();
     pIplDef->firstBuilding = 32767;
     pIplDef->lastBuilding = -32768;
     pIplDef->firstDummy = 32767;
@@ -113,10 +111,8 @@ int32 CIplStore::AddIplSlot(const char *pName)
 
     return ms_pPool->GetJustIndex(pIplDef);
 }
-#endif
 
-#ifdef NONMATCHING
-// one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): all three
+// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): all three
 // GetSlot()s are [eax + esi] and [edx + esi], where this gives [esi + eax] and [esi + edx]
 void CIplStore::RemoveIplSlot(int32 index)
 {
@@ -128,7 +124,6 @@ void CIplStore::RemoveIplSlot(int32 index)
     ms_pQuadTree->DeleteItem(ms_pPool->GetSlot(index));
     ms_pPool->Delete(ms_pPool->GetSlot(index));
 }
-#endif
 
 const char *CIplStore::GetIplName(int32 index)
 {
@@ -435,8 +430,7 @@ CRect &CIplStore::GetBoundingBox(int32 index)
     return pIplDef->bb;
 }
 
-#ifdef NONMATCHING
-// one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
+// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
 // [edx + ecx], and this gives [ecx + edx]. The out-of-line GetJustIndex copies (4047e0, 404820, 404890) come with it
 void CIplStore::IncludeEntity(int32 index, CEntity *pEntity)
 {
@@ -459,7 +453,6 @@ void CIplStore::IncludeEntity(int32 index, CEntity *pEntity)
             pIplDef->lastDummy = index;
     }
 }
-#endif
 
 void CIplStore::AddIplsNeededAtPosn(const CVector &posn)
 {
@@ -836,8 +829,7 @@ void CIplStore::LoadAllRemainingIpls()
     }
 }
 
-#ifdef NONMATCHING
-// one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
+// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
 // [edx + eax], and this gives [eax + edx]
 void CIplStore::RequestIplAndIgnore(int32 index)
 {
@@ -846,10 +838,8 @@ void CIplStore::RequestIplAndIgnore(int32 index)
     pIplDef->ignore = true;
     pIplDef->ignoreWhenDeleted = false;
 }
-#endif
 
-#ifdef NONMATCHING
-// one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
+// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
 // [edx + eax], and this gives [eax + edx]
 void CIplStore::RemoveIplAndIgnore(int32 index)
 {
@@ -858,10 +848,8 @@ void CIplStore::RemoveIplAndIgnore(int32 index)
     pIplDef->ignore = true;
     pIplDef->ignoreWhenDeleted = false;
 }
-#endif
 
-#ifdef NONMATCHING
-// one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
+// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
 // [edx + eax], and this gives [eax + edx]
 void CIplStore::RemoveIplWhenFarAway(int32 index)
 {
@@ -869,7 +857,6 @@ void CIplStore::RemoveIplWhenFarAway(int32 index)
     pIplDef->ignore = false;
     pIplDef->ignoreWhenDeleted = true;
 }
-#endif
 
 int32 CIplStore::GetNewIplEntityIndexArray(int32 size)
 {

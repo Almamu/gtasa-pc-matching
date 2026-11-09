@@ -2,6 +2,7 @@ label,base,offset
 _ZN11CRoadBlocks21ClearScriptRoadBlocksEv,__placed_f460ec0,0
 _ZN11CRoadBlocks23RegisterScriptRoadBlockE7CVectorS0_b,__placed_f460df0,0
 _ZN11CRoadBlocks28ClearSpaceForRoadBlockObjectE7CVectorS0_,__placed_f461020,0
+_ZN11CRoadBlocks4InitEv,__placed_f461100,0
 loc_460df7,__placed_f460df0,7
 loc_460e47,__placed_f460df0,87
 loc_460e4a,__placed_f460df0,90
@@ -22,6 +23,8 @@ loc_4610dc,__placed_f461020,188
 loc_4610e4,__placed_f461020,196
 loc_4610ec,__placed_f461020,204
 loc_4610f7,__placed_f461020,215
+loc_46112c,__placed_f461100,44
+loc_46115c,__placed_f461100,92
 loc_84a650,__placed_f84a640,16
 sub_84a580,__placed_f84a580,0
 sub_84a5a0,__placed_f84a5a0,0

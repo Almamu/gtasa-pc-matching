@@ -133,7 +133,7 @@ void CDamageManager::SetDoorStatus(int32 iDoorIndex, uint32 Status)
     }
 }
 
-// Stays out of the #ifdef as the functions after it inline it, but it's a draft: one byte differs, the original's load being
+// Equivalent, in bytes the crack patched (the functions after it inline it too): one byte differs, the original's load being
 // [ecx + eax + 9] where this gives [eax + ecx + 9]. SetDoorStatus gets [eax + ecx + 9] in the original too. Tried without
 // change: a pointer local, this->, a uint8 or uint32 local, an (int32) cast, the subscript reversed, the tests reversed, else.
 uint32 CDamageManager::GetDoorStatus(eDoors DoorID) const

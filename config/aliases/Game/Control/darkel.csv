@@ -1,4 +1,7 @@
 name,label
+??_C@_02DPKJAMEF@?$CFd?$AA@,aD
+??_C@_06MFNHFIJP@KILLPA?$AA@,aKillpa
+??_C@_07COCHMHBB@?$CFd?3?$CF02d?$AA@,aD02d
 ??_C@_07MHIKIMOH@PAGE_00?$AA@,aPage_00
 ?AddKillToProvocation@CGangWars@@SAXH@Z,_ZN9CGangWars20AddKillToProvocationEi
 ?AmmoInterruptedWeapon@CDarkel@@2HA,_ZN7CDarkel21AmmoInterruptedWeaponE
@@ -62,8 +65,16 @@ __local_src_Game_Control_darkel__HEADER_CONST_3_6,unk_8594f8
 __local_src_Game_Control_darkel__HEADER_CONST_50,unk_8594fc
 __local_src_Game_Control_darkel__MAX_HORIZ_MOUSE_ACCEL,unk_8594f4
 __local_src_Game_Control_darkel__MIN_HORIZONTAL_ACCEL,unk_96a708
+__real@3acccccd,unk_859520
+__real@3b124925,unk_859524
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
+__real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
+__real@42000000,unk_85950c
+__real@42900000,unk_858c90
 __real@42c80000,unk_858628
+__real@43140000,unk_859518
+__real@44200000,unk_85951c

@@ -1,7 +1,8 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-460df0,src/Game/Control/roadblocks.cpp,?RegisterScriptRoadBlock@CRoadBlocks@@SAXVCVector@@0_N@Z,nonmatching,208,90,,,,
+460df0,src/Game/Control/roadblocks.cpp,?RegisterScriptRoadBlock@CRoadBlocks@@SAXVCVector@@0_N@Z,equivalent,208,90,,,,
 460ec0,src/Game/Control/roadblocks.cpp,?ClearScriptRoadBlocks@CRoadBlocks@@SAXXZ,matching,32,90,,,,
 461020,src/Game/Control/roadblocks.cpp,?ClearSpaceForRoadBlockObject@CRoadBlocks@@CA_NVCVector@@0@Z,matching,224,90,,,,
+461100,src/Game/Control/roadblocks.cpp,?Init@CRoadBlocks@@SAXXZ,equivalent,112,90,,,,
 84a580,src/Game/Control/roadblocks.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84a5a0,src/Game/Control/roadblocks.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84a5c0,src/Game/Control/roadblocks.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

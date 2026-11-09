@@ -87,7 +87,7 @@ void CEntryExitManager::Init()
     mp_poolEntryExits->SetCanDealWithNoMemory(true);
 }
 
-// Draft, out of the #ifdef as CPool's destructors and Flush only come out with it: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::Shutdown()
 {
     int32 i = mp_poolEntryExits->GetSize();
@@ -109,8 +109,7 @@ void CEntryExitManager::Shutdown()
     ms_entryExitStackPosn = 0;
 }
 
-#ifdef NONMATCHING
-// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
 void CEntryExitManager::ShutdownForRestart()
 {
     int32 i = mp_poolEntryExits->GetSize();
@@ -137,15 +136,13 @@ void CEntryExitManager::ShutdownForRestart()
 
     ms_entryExitStackPosn = 0;
 }
-#endif
 
 void CEntryExitManager::SetEnabledByName(const char *p_cName, bool enabled)
 {
     SetEntryExitFlag(p_cName, 0x4000, enabled);
 }
 
-#ifdef NONMATCHING
-// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only (docs/symptoms/2026-11-06-2348-pool-flag-reads-have-two-register-orders.md)
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only (docs/symptoms/2026-11-06-2348-pool-flag-reads-have-two-register-orders.md)
 void CEntryExitManager::SetEntryExitFlag(const char *pName, uint32 flag, bool bSet)
 {
     int32 iSize = mp_poolEntryExits->GetSize();
@@ -166,14 +163,13 @@ void CEntryExitManager::SetEntryExitFlag(const char *pName, uint32 flag, bool bS
         }
     }
 }
-#endif
 
 void CEntryExitManager::SetEnabled(int32 index, bool enabled)
 {
     SetEntryExitFlagWithIndex(index, 0x4000, enabled);
 }
 
-// Draft, out of the #ifdef as SetEnabled inlines it: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
 {
     CEntryExit *pEE = mp_poolEntryExits->GetSlot(index);
@@ -291,7 +287,7 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
     return mp_poolEntryExits->GetJustIndex(p_newEntryExit);
 }
 
-// Draft, out of the #ifdef as CPool::Delete only comes out with it: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::DeleteOne(int32 index)
 {
     if (!mp_poolEntryExits->GetIsFree(index))
@@ -335,8 +331,7 @@ void CEntryExitManager::LinkEntryExit(CEntryExit *pEntryExit)
     }
 }
 
-#ifdef NONMATCHING
-// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only, and its loop padding is three nops where cl has lea ecx, [ecx]
 void CEntryExitManager::PostEntryExitsCreation()
 {
     int32 i = mp_poolEntryExits->GetSize();
@@ -348,7 +343,6 @@ void CEntryExitManager::PostEntryExitsCreation()
             LinkEntryExit(pEE);
     }
 }
-#endif
 
 void CEntryExitManager::GotoEntryExit(CEntryExit *pEE)
 {
@@ -469,8 +463,7 @@ void CEntryExitManager::GetPositionRelativeToOutsideWorld(CVector &posn)
         ms_entryExitStack[i]->GetPositionRelativeToOutsideWorld(posn);
 }
 
-#ifdef NONMATCHING
-// the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::EnableBurglaryHouses(bool bEnable)
 {
     ms_bBurglaryHousesEnabled = bEnable;
@@ -488,7 +481,6 @@ void CEntryExitManager::EnableBurglaryHouses(bool bEnable)
         }
     }
 }
-#endif
 
 bool CEntryExit::IsInArea(const CVector &posn)
 {
@@ -974,14 +966,12 @@ void CEntryExitManager::SetAreaCodeForVisibleObjects()
     ms_oldAreaCode = CGame::currArea;
 }
 
-#ifdef NONMATCHING
-// the original's loop padding is a 3-byte lea esp, [esp] where cl has 7 bytes, and it has junk after its ret
+// Equivalent: the original's loop padding is a 3-byte lea esp, [esp] where cl has 7 bytes, and it has junk after its ret
 void CEntryExitManager::ResetAreaCodeForVisibleObjects()
 {
     while (ms_numVisibleEntities--)
         ms_visibleEntityList[ms_numVisibleEntities]->SetAreaCode(ms_oldAreaCode);
 }
-#endif
 
 void CEntryExitManager::Update()
 {
