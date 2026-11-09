@@ -59,6 +59,7 @@ public:
     static CVector vec2PlayerStartLocation;
     static float f2PlayerStartHeading;
     static void InitAtStartOfGame();
+    static void Update();
     static void ForceDeathRestart();
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);

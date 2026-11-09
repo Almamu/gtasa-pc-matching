@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-479da0,src/Game/Control/script13.cpp,?ProcessCommands2600To2699@CRunningScript@@QAECH@Z,nonmatching,2496,90,8382a0,32,cc,8382a0
+479da0,src/Game/Control/script13.cpp,?ProcessCommands2600To2699@CRunningScript@@QAECH@Z,matching,2496,90,8382a0,32,cc,8382a0
+47a760,src/Game/Control/script13.cpp,?ProcessCommands2500To2599@CRunningScript@@QAECH@Z,nonmatching,6528,90,8382c0,64,cc,8382c0
 84aa20,src/Game/Control/script13.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84aa40,src/Game/Control/script13.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84aa60,src/Game/Control/script13.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
