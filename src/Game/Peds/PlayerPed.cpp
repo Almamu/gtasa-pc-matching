@@ -2,6 +2,7 @@
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Clothes/clothes.h"
 #include "../Collision/ColPoint.h"
@@ -1075,6 +1076,97 @@ float CPlayerPed::FindTargetPriority(CEntity *pTarget)
     }
     }
     return fPriority;
+}
+
+void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
+{
+    CPed *pTarget = NULL;
+
+    if (CCamera::m_bUseMouse3rdPerson)
+    {
+        const float fRange =
+            CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->GetTargetRange();
+        CVector vecGunMuzzle = GetPosition();
+        CVector vecSource;
+        CVector vecTarget;
+
+        if (bUseCrosshair)
+        {
+            TheCamera.Find3rdPersonCamTargetVector(fRange, vecGunMuzzle, vecSource, vecTarget);
+        }
+        else
+        {
+            vecSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
+            vecTarget = TheCamera.Cams[TheCamera.ActiveCam].Front;
+
+            CVector vecSourceOffset = vecSource - vecGunMuzzle;
+            if (DotProduct(vecSourceOffset, vecTarget) < 0.0f)
+                vecSource -= vecTarget * DotProduct(vecSourceOffset, vecTarget);
+
+            vecTarget *= fRange;
+            vecTarget += vecSource;
+        }
+
+        {
+            CColPoint colPoint;
+            CEntity *pHitEntity = NULL;
+            CWorld::pIgnoreEntity = this;
+            CWorld::bIncludeBikers = true;
+            if (CWorld::ProcessLineOfSight(vecSource, vecTarget, colPoint, pHitEntity, false, false, true, false, false,
+                                           false, false, false))
+            {
+                CPed *pHitPed = (CPed *)pHitEntity;
+                if (pHitEntity != this && pHitPed->IsAlive())
+                    pTarget = pHitPed;
+            }
+            CWorld::ResetLineTestOptions();
+        }
+    }
+
+    if (pTarget)
+    {
+        if (pTarget != m_pMouseLockOnRecruitPed)
+        {
+            if (m_pMouseLockOnRecruitPed)
+                m_pMouseLockOnRecruitPed->CleanUpOldReference((CEntity **)&m_pMouseLockOnRecruitPed);
+            m_pMouseLockOnRecruitPed = pTarget;
+            pTarget->RegisterReference((CEntity **)&m_pMouseLockOnRecruitPed);
+        }
+        m_iMouseLockOnRecruitTimer = CTimer::GetTimeInMilliseconds() + 1000;
+
+        if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+                FIRETYPE_MELEE &&
+            (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->m_nFlags &
+             WEAPONINFO_CANAIM) &&
+            pTarget->GetPedIntelligence()->IsInSeeingRange(GetPosition()))
+        {
+            CTask *task = pTarget->GetPedIntelligence()->GetTaskEventResponse();
+            if (task == NULL || task->GetTaskType() != CTaskTypes::TASK_COMPLEX_REACT_TO_GUN_AIMED_AT)
+            {
+                if (GetWeapon()->GetWeaponType() != WEAPONTYPE_PISTOL_SILENCED)
+                    Say(CONTEXT_GLOBAL_PULL_GUN, 0, 1.0f, false, false, false);
+
+                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pTarget);
+                if (pPedGroup)
+                {
+                    if (!CPedGroups::AreInSameGroup(pTarget, this))
+                    {
+                        CEventGroupEvent groupEvent(pTarget, new CEventGunAimedAt(this));
+                        pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
+                    }
+                }
+                else
+                {
+                    CEventGunAimedAt event(this);
+                    pTarget->GetPedIntelligence()->AddEvent(event, false);
+                }
+            }
+        }
+    }
+    else if (m_pMouseLockOnRecruitPed && m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
+    {
+        m_pMouseLockOnRecruitPed = NULL;
+    }
 }
 
 bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)

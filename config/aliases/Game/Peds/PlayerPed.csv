@@ -41,6 +41,7 @@ name,label
 ?DeleteRwObject@CPed@@UAEXXZ,_ZN4CPed14DeleteRwObjectEv
 ?DisplayScriptStatUpdateMessage@CStats@@SAXEIM@Z,_ZN6CStats30DisplayScriptStatUpdateMessageEhjf
 ?DistToLine@CCollision@@SAMPBVCVector@@00@Z,_ZN10CCollision10DistToLineEPK7CVectorS2_S2_
+?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,_ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_
 ?FindDistanceToFurthestMember@CPedGroup@@QAEMXZ,sub_5fb010
 ?FindPedToAttack@CPlayerPed@@QAEPAVCPed@@XZ,sub_60c5f0
 ?FindPlayerCoors@@YA?AVCVector@@H@Z,_Z15FindPlayerCoorsi
@@ -127,6 +128,7 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?WiderTargetAngleCone@@3MA,unk_8d243c
 ?abTempNeverLeavesGroup@@3PA_NA,unk_c0bc08
+?bIncludeBikers@CWorld@@2EA,_ZN6CWorld14bIncludeBikersE
 ?gaGangColoursB@@3PAEA,gaGangColoursB
 ?gaGangColoursG@@3PAEA,gaGangColoursG
 ?gaGangColoursR@@3PAEA,gaGangColoursR
@@ -144,6 +146,7 @@ name,label
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
+?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?unk_c0bc10@@3HA,unk_c0bc10
 __local_src_Game_Peds_PlayerPed_?SCOPE_BUTTON_COUNTER_MULT@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,unk_8d24e4
 __local_src_Game_Peds_PlayerPed_?SCOPE_RANGE_BASE@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,unk_8d24e8
