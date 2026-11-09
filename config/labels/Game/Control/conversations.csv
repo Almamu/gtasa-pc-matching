@@ -8,6 +8,7 @@ _ZN19CConversationForPed33IsPlayerInPositionForConversationEb,__placed_f43ac40,0
 _ZN19CConversationForPed6UpdateEv,__placed_f43c190,0
 _ZN25CPedToPlayerConversations5ClearEv,__placed_f43aae0,0
 _ZN25CPedToPlayerConversations6UpdateEv,__placed_f43b0f0,0
+_ZN8CPedType12IsFemaleTypeEi,__placed_f43a6a0,0
 _assignActorToDialogueMode,__placed_f43a840,0
 _eh_handler_43b0f0,__placed_x43b0f0,156
 _eh_unwind_43b0f0_0,__placed_x43b0f0,0
@@ -36,6 +37,7 @@ jpt_43B157,__placed_f43b0f0,4124
 jpt_43B379,__placed_f43b0f0,4140
 jpt_43B3FF,__placed_f43b0f0,4180
 jpt_43BB48,__placed_f43b0f0,4204
+loc_43a6b1,__placed_f43a6a0,17
 loc_43a72e,__placed_f43a710,30
 loc_43a749,__placed_f43a710,57
 loc_43a78b,__placed_f43a770,27

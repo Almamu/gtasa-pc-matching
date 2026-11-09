@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+43a6a0,src/Game/Control/conversations.cpp,?IsFemaleType@CPedType@@SA_NH@Z,matching,32,90,,,,
 43a6f0,src/Game/Control/conversations.cpp,?Clear@CConversationNode@@QAEXXZ,matching,32,90,,,,
 43a710,src/Game/Control/conversations.cpp,?ClearRecursively@CConversationNode@@QAEXXZ,matching,96,90,,,,
 43a770,src/Game/Control/conversations.cpp,?Clear@CConversationForPed@@QAEX_N@Z,matching,64,90,,,,
