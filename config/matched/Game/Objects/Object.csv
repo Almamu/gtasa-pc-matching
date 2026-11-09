@@ -35,7 +35,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a1840,src/Game/Objects/Object.cpp,?TryToFreeUpTempObjects@CObject@@SAXH@Z,matching,112,90,,,,
 5a18b0,src/Game/Objects/Object.cpp,?DeleteAllTempObjects@CObject@@SAXXZ,matching,96,90,,,,
 5a1910,src/Game/Objects/Object.cpp,?DeleteAllMissionObjects@CObject@@SAXXZ,matching,112,90,,,,
-5a1980,src/Game/Objects/Object.cpp,?DeleteAllTempObjectsInArea@CObject@@SAXVCVector@@M@Z,nonmatching,304,90,,,,
+5a1980,src/Game/Objects/Object.cpp,?DeleteAllTempObjectsInArea@CObject@@SAXVCVector@@M@Z,matching,304,90,,,,
 5a1ab0,src/Game/Objects/Object.cpp,?GrabObjectToCarryWithRope@CObject@@QAEXPAVCPhysical@@@Z,matching,176,90,,,,
 5a1b60,src/Game/Objects/Object.cpp,?CanBeUsedToTakeCoverBehind@CObject@@QAE_NXZ,matching,160,90,,,,
 5a1c00,src/Game/Objects/Object.cpp,?New@?$CPool@VCObject@@VCCutsceneObject@@@@QAEPAVCObject@@H@Z,matching,32,90,,,,

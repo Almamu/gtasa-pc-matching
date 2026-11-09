@@ -1,4 +1,13 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4c5510,src/Game/ModelInfo/ModelInfo.cpp,??1CBaseModelInfo@@UAE@XZ,matching,16,90,,,,
+4c5540,src/Game/ModelInfo/ModelInfo.cpp,??0CAtomicModelInfo@@QAE@XZ,matching,32,90,,,,
+4c5560,src/Game/ModelInfo/ModelInfo.cpp,?AsAtomicModelInfoPtr@CAtomicModelInfo@@UAEPAV1@XZ,matching,16,90,,,,
+4c5570,src/Game/ModelInfo/ModelInfo.cpp,?GetModelType@CAtomicModelInfo@@UAEEXZ,matching,16,90,,,,
+4c5580,src/Game/ModelInfo/ModelInfo.cpp,?GetRwModelType@CAtomicModelInfo@@UAEHXZ,matching,16,90,,,,
+4c5590,src/Game/ModelInfo/ModelInfo.cpp,??1CAtomicModelInfo@@UAE@XZ,matching,16,90,,,,
+4c55a0,src/Game/ModelInfo/ModelInfo.cpp,??0CDamageAtomicModelInfo@@QAE@XZ,matching,32,90,,,,
+4c55c0,src/Game/ModelInfo/ModelInfo.cpp,?AsDamageAtomicModelInfoPtr@CDamageAtomicModelInfo@@UAEPAV1@XZ,matching,16,90,,,,
+4c55d0,src/Game/ModelInfo/ModelInfo.cpp,??1CDamageAtomicModelInfo@@UAE@XZ,matching,16,90,,,,
 4c5640,src/Game/ModelInfo/ModelInfo.cpp,??0CTimeModelInfo@@QAE@XZ,matching,32,90,,,,
 4c5660,src/Game/ModelInfo/ModelInfo.cpp,?GetModelType@CTimeModelInfo@@UAEEXZ,matching,16,90,,,,
 4c5670,src/Game/ModelInfo/ModelInfo.cpp,?GetTimeInfo@CTimeModelInfo@@UAEPAVCTimeInfo@@XZ,matching,16,90,,,,

@@ -150,8 +150,7 @@ void cHandlingDataMgr::ConvertBikeDataToGameUnits(tBikeHandlingData *pBikeHand)
     pBikeHand->fStoppieBalancePoint = CMaths::Sin(pBikeHand->fStoppieBalancePoint * (PI / 180.0f));
 }
 
-#ifdef NONMATCHING
-// Only the lea's registers are the other way round: the original has [ecx + eax + 7b24h], with this as the base, where
+// Equivalent: only the lea's registers are the other way round: the original has [ecx + eax + 7b24h], with this as the base, where
 // this has [eax + ecx + 7b24h], as GetBoatPointer has in the original (1 byte). Indexing, pointer arithmetic in either
 // order, casts, a local index, a ternary and 1 to 7 dead locals all give the same lea
 tFlyingHandlingData *cHandlingDataMgr::GetFlyingPointer(uint8 plane)
@@ -161,7 +160,6 @@ tFlyingHandlingData *cHandlingDataMgr::GetFlyingPointer(uint8 plane)
 
     return &m_aFlyingHandlingData[0];
 }
-#endif
 
 tBoatHandlingData *cHandlingDataMgr::GetBoatPointer(uint8 boat)
 {
