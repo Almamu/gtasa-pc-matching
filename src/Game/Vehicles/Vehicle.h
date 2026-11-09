@@ -529,7 +529,6 @@ public:
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
-    void SetCarDoorLocks(eCarLockState NewLockState) { m_eDoorLockState = NewLockState; }
     Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
