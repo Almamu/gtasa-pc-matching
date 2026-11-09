@@ -3,6 +3,7 @@ _ZN16CAtomicModelInfo14CreateInstanceEP11RwMatrixTag,__placed_f4c44d0,0
 _ZN16CAtomicModelInfo14CreateInstanceEv,__placed_f4c4530,0
 _ZN16CAtomicModelInfo14DeleteRwObjectEv,__placed_f4c4440,0
 _ZN16CAtomicModelInfo21GetAtomicFromDistanceEf,__placed_f4c44b0,0
+_ZN16CAtomicModelInfo24SetupVehicleUpgradeFlagsEPKc,__placed_f4c4570,0
 _ZN16CAtomicModelInfo4InitEv,__placed_f4c4430,0
 _ZN16CAtomicModelInfo9SetAtomicEP8RpAtomic,__placed_f4c4360,0
 _ZN22CDamageAtomicModelInfo14CreateInstanceEP11RwMatrixTag,__placed_f4c4910,0
@@ -26,6 +27,16 @@ loc_4c44a6,__placed_f4c4440,102
 loc_4c44ca,__placed_f4c44b0,26
 loc_4c44e0,__placed_f4c44d0,16
 loc_4c453e,__placed_f4c4530,14
+loc_4c4730,__placed_f4c4570,448
+loc_4c4735,__placed_f4c4570,453
+loc_4c475d,__placed_f4c4570,493
+loc_4c4765,__placed_f4c4570,501
+loc_4c4770,__placed_f4c4570,512
+loc_4c47a5,__placed_f4c4570,565
+loc_4c47b7,__placed_f4c4570,583
+loc_4c47c8,__placed_f4c4570,600
+loc_4c47d0,__placed_f4c4570,608
+loc_4c47d4,__placed_f4c4570,612
 loc_4c47f1,__placed_f4c47e0,17
 loc_4c481a,__placed_f4c47e0,58
 loc_4c4837,__placed_f4c47e0,87
