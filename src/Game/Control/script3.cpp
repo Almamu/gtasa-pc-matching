@@ -1,5 +1,6 @@
 #include "script.h"
 #include "darkel.h"
+#include "carctrl.h"
 #include "garages.h"
 #include "pathfind.h"
 #include "pickups.h"
@@ -10,9 +11,15 @@
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
+#include "../Core/Fire.h"
+#include "../Core/ModelIndices.h"
 #include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/SurfaceTable.h"
+#include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Event/Events.h"
+#include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
@@ -25,12 +32,17 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskBasic.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/population.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/explosion.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Weapons/ProjectileInfo.h"
+#include "../Weapons/Weapon.h"
 
 #define strcasecmp _stricmp
 
@@ -682,6 +694,573 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         if (GarageIndex >= 0)
             CGarages::DeActivateGarage(GarageIndex);
+        return 0;
+    }
+    return -1;
+}
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
+Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
+{
+    Bool8 LatestCmpFlagResult;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObj;
+    float NewX, NewY, NewZ;
+    float MinX, MinY, MinZ;
+    float MaxX, MaxY, MaxZ;
+    float temp_float;
+    Int32 ActualIndex, PickupIndex;
+    Int16 GarageIndex;
+    Char GarageName[10];
+    Char ZoneLabel[10];
+    UInt64 FindZoneInt;
+    Char *pString;
+    Char TextLabel[10];
+    CVector TempCoors;
+    CNodeAddress ResultNode;
+    float GroundZ;
+    bool FoundGround;
+    float WaterHeight = 0.0f;
+    Int32 PedPoolIndex, RandomPedIndex;
+    float CarSpeed;
+    Char FileName[15];
+    Char MissionName[10];
+    float XComp, YComp;
+    float Length;
+    float fResult;
+    float PlayerZ, PedZ;
+
+    switch (CurrCommand)
+    {
+    case 703:
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pVehicle)
+        {
+            if (pVehicle->m_nPhysicalFlags.bIsInWater)
+                LatestCmpFlagResult = true;
+            else if (pVehicle->GetModelIndex() == 539)
+            {
+                if (((CAutomobile *)pVehicle)->m_aWheelRatios[0] < 1.0f)
+                {
+                    if (g_surfaceInfos.IsShallowWater(
+                            ((CAutomobile *)pVehicle)->m_aWheelColPoints[0].GetSurfaceTypeB()))
+                        LatestCmpFlagResult = true;
+                }
+            }
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 704:
+        CollectParameters(3);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_PEDS, 999999.9f, true, false,
+                                                     false, false, false);
+        if (ResultNode.IsEmpty())
+        {
+            // the zero goes through a float's bits as the success path's coordinates do; which float the
+            // original used is a guess (any address-taken float local gives the same code)
+            temp_float = 0.0f;
+            ScriptParams[0] = *(Int32 *)&temp_float;
+            ScriptParams[1] = *(Int32 *)&temp_float;
+            ScriptParams[2] = *(Int32 *)&temp_float;
+            LatestCmpFlagResult = false;
+        }
+        else
+        {
+            CVector Te = ThePaths.FindNodePointer(ResultNode)->GetCoors();
+            *(float *)&ScriptParams[0] = Te.x;
+            *(float *)&ScriptParams[1] = Te.y;
+            *(float *)&ScriptParams[2] = Te.z;
+            LatestCmpFlagResult = true;
+        }
+        StoreParameters(3);
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 705:
+    {
+        CollectParameters(3);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_CARS, 999999.9f, false, true,
+                                                     false, false, false);
+        bool bSuccess;
+        CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+        if (bSuccess)
+        {
+            ScriptParams[0] = *(Int32 *)&Temp.x;
+            ScriptParams[1] = *(Int32 *)&Temp.y;
+            ScriptParams[2] = *(Int32 *)&Temp.z;
+            LatestCmpFlagResult = true;
+        }
+        else
+        {
+            // the zero goes through a float's bits as the success path's coordinates do; which float the
+            // original used is a guess (any address-taken float local gives the same code)
+            temp_float = 0.0f;
+            ScriptParams[0] = *(Int32 *)&temp_float;
+            ScriptParams[1] = *(Int32 *)&temp_float;
+            ScriptParams[2] = *(Int32 *)&temp_float;
+            LatestCmpFlagResult = false;
+        }
+        StoreParameters(3);
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    }
+    case 706:
+        CollectParameters(4);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+        if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, CVector(NewX, NewY, NewZ), false, false))
+            pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE);
+        else
+            pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE);
+        pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->SetEngineOn(true);
+        pVehicle->AutoPilot.CruiseSpeed = MAX(pVehicle->AutoPilot.CruiseSpeed, 1);
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        return 0;
+    case 714:
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        if (TheCamera.IsSphereVisible(pVehicle->GetBoundCentre(), pVehicle->GetBoundRadius()))
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 715:
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        if (TheCamera.IsSphereVisible(pPed->GetBoundCentre(), pPed->GetBoundRadius()))
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 716:
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = FALSE;
+        if (TheCamera.IsSphereVisible(pObj->GetBoundCentre(), pObj->GetBoundRadius()))
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 718:
+        CollectParameters(3);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        GroundZ = CWorld::FindGroundZFor3DCoord(NewX, NewY, NewZ, &FoundGround, NULL);
+        *(float *)&ScriptParams[0] = GroundZ;
+        StoreParameters(1);
+        return 0;
+    case 719:
+        CollectParameters(5);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        ScriptParams[0] =
+            gFireManager.StartScriptFire(CVector(NewX, NewY, NewZ), NULL, 0.8f, true, ScriptParams[3], ScriptParams[4]);
+        StoreParameters(1);
+        return 0;
+    case 720:
+        CollectParameters(1);
+        ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], 5);
+        LatestCmpFlagResult = false;
+        if (ActualIndex >= 0 && ActualIndex < 60)
+        {
+            if (gFireManager.IsScriptFireExtinguished(ActualIndex))
+                LatestCmpFlagResult = true;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 721:
+        CollectParameters(1);
+        ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], 5);
+        if (ActualIndex >= 0 && ActualIndex < 60)
+            gFireManager.RemoveScriptFire(ActualIndex);
+        return 0;
+    case 723:
+        CollectParameters(4);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        if (NewZ <= -100.0f)
+            CWaterLevel::GetWaterLevel(NewX, NewY, NewZ, &WaterHeight, true, NULL);
+        NewZ = WaterHeight;
+        pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_ASTHECROWSWIMS);
+        pVehicle->AutoPilot.TargetCoors.x = NewX;
+        pVehicle->AutoPilot.TargetCoors.y = NewY;
+        pVehicle->AutoPilot.TargetCoors.z = NewZ;
+        pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->SetEngineOn(true);
+        pVehicle->AutoPilot.CruiseSpeed = MAX(pVehicle->AutoPilot.CruiseSpeed, 1);
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        return 0;
+    case 724:
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_NONE);
+        pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->m_nVehicleFlags.bEngineOn = false;
+        pVehicle->AutoPilot.CruiseSpeed = 0;
+        return 0;
+    case 726:
+        CollectParameters(6);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pPed->m_nPedFlags.bFiringWeapon &&
+            pPed->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                               *(float *)&ScriptParams[4]))
+            LatestCmpFlagResult = true;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        if (ScriptParams[5])
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+                                                *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                                                *(float *)&ScriptParams[4], -100.0f);
+        if (CTheScripts::DbgFlag)
+            CTheScripts::DrawDebugSquare(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2],
+                                         *(float *)&ScriptParams[3], *(float *)&ScriptParams[4]);
+        return 0;
+    case 728:
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (ScriptParams[1] == WEAPONTYPE_ANYMELEE && pPed->GetWeapon()->IsTypeMelee())
+            LatestCmpFlagResult = true;
+        else if (pPed->GetWeapon()->m_eWeaponType == ScriptParams[1])
+            LatestCmpFlagResult = true;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 731:
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        CarSpeed = *(float *)&ScriptParams[1];
+        pVehicle->AutoPilot.CruiseSpeed = CarSpeed;
+        return 0;
+    case 733:
+        ReadTextLabelFromScript(ZoneLabel, 8);
+        FindZoneInt = 0;
+        strcpy((char *)&FindZoneInt, ZoneLabel);
+        CollectParameters(3);
+        RandomPedIndex = -1;
+        PedPoolIndex = CPools::GetPedPool().GetSize();
+        PlayerZ = FindPlayerCoors(-1).z;
+        while (PedPoolIndex-- && RandomPedIndex == -1)
+        {
+            pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
+            if (pPed)
+            {
+                if (CPools::GetPedPool().GetIndex(pPed) != CTheScripts::LastRandomPedId)
+                {
+                    if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->m_nFlags.bRemoveFromWorld &&
+                        !pPed->m_nPedFlags.bFadeOut && !IsPedDead(pPed) && pPed->m_pMyVehicle == NULL &&
+                        !pPed->m_nPedFlags.bInVehicle)
+                    {
+                        if (ThisIsAValidRandomPed(pPed->GetPedType(), ScriptParams[0], ScriptParams[1],
+                                                  ScriptParams[2]))
+                        {
+                            if (CPedGroups::GetPedsGroup(pPed) == NULL)
+                            {
+                                TempCoors = pPed->GetPosition();
+                                PedZ = TempCoors.z;
+                                if (CTheZones::DoesPointLieWithinZoneWithGivenName(&TempCoors, FindZoneInt,
+                                                                                   ZONE_NAVIGATION) &&
+                                    PedZ >= PlayerZ - 5.0f && PedZ <= PlayerZ + 5.0f)
+                                {
+                                    bool RoofFound = false;
+                                    float RoofPosZ =
+                                        CWorld::FindRoofZFor3DCoord(TempCoors.x, TempCoors.y, TempCoors.z, &RoofFound);
+                                    if (!RoofFound)
+                                    {
+                                        RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
+                                        CTheScripts::LastRandomPedId = RandomPedIndex;
+                                        pPed->SetCharCreatedBy(MISSION_CHAR);
+                                        CPopulation::ms_nTotalMissionPeds++;
+                                        if (IsThisAMissionScript)
+                                            CTheScripts::MissionCleanUp.AddEntityToList(RandomPedIndex, 2);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ScriptParams[0] = RandomPedIndex;
+        StoreParameters(1);
+        return 0;
+    case 736:
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pPed->m_nPedFlags.bFiringWeapon)
+            LatestCmpFlagResult = true;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 737:
+        CollectParameters(5);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
+        PickupIndex = CollectNextParameterWithoutIncreasingPC();
+        ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
+        if (ScriptParams[4])
+            ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MI_MONEY,
+                                                       PICKUP_MONEY_DOESNTDISAPPEAR, ScriptParams[3], 0, false, NULL);
+        else
+            ScriptParams[0] = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), MI_MONEY, PICKUP_MONEY,
+                                                       ScriptParams[3], 0, false, NULL);
+        StoreParameters(1);
+        return 0;
+    case 738:
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        pPed->SetShootingAccuracy(ScriptParams[1]);
+        return 0;
+    case 739:
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        *(float *)&ScriptParams[0] = pVehicle->GetMoveSpeed().Magnitude() * 50.0f;
+        StoreParameters(1);
+        return 0;
+    case 740:
+        ReadTextLabelFromScript(FileName, 8);
+        CCutsceneMgr::LoadCutsceneData(FileName);
+        return 0;
+    case 741:
+    case 742:
+        return 0;
+    case 743:
+        CCutsceneMgr::StartCutscene();
+        return 0;
+    case 744:
+        ScriptParams[0] = CCutsceneMgr::GetCutsceneTimeInMilleseconds();
+        StoreParameters(1);
+        return 0;
+    case 745:
+        if (CCutsceneMgr::HasCutsceneFinished())
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 746:
+        CCutsceneMgr::DeleteCutsceneData();
+        return 0;
+    case 747:
+        TheCamera.RestoreWithJumpCut();
+        return 0;
+    case 748:
+        CollectParameters(3);
+        return 0;
+    case 749:
+        CollectParameters(1);
+        CWorld::Players[CWorld::PlayerInFocus].TotalNumCollectables = ScriptParams[0];
+        return 0;
+    case 750:
+        CollectParameters(6);
+        MinX = *(float *)&ScriptParams[0];
+        MinY = *(float *)&ScriptParams[1];
+        MinZ = *(float *)&ScriptParams[2];
+        MaxX = *(float *)&ScriptParams[3];
+        MaxY = *(float *)&ScriptParams[4];
+        MaxZ = *(float *)&ScriptParams[5];
+        if (MinX > MaxX)
+        {
+            temp_float = MinX;
+            MinX = MaxX;
+            MaxX = temp_float;
+        }
+        if (MinY > MaxY)
+        {
+            temp_float = MinY;
+            MinY = MaxY;
+            MaxY = temp_float;
+        }
+        if (MinZ > MaxZ)
+        {
+            temp_float = MinZ;
+            MinZ = MaxZ;
+            MaxZ = temp_float;
+        }
+        LatestCmpFlagResult = false;
+        if (CProjectileInfo::IsProjectileInRange(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, false))
+            LatestCmpFlagResult = true;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        if (CTheScripts::DbgFlag)
+            CTheScripts::DrawDebugCube(MinX, MinY, MinZ, MaxX, MaxY, MaxZ);
+        return 0;
+    case 754:
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pPed->GetModelIndex() == ScriptParams[1])
+            LatestCmpFlagResult = true;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 755:
+        return 0;
+    case 758:
+        CollectParameters(1);
+        *(float *)&ScriptParams[0] = CMaths::Sin(*(float *)&ScriptParams[0] * (PI / 180.0f));
+        StoreParameters(1);
+        return 0;
+    case 759:
+        CollectParameters(1);
+        *(float *)&ScriptParams[0] = CMaths::Cos(*(float *)&ScriptParams[0] * (PI / 180.0f));
+        StoreParameters(1);
+        return 0;
+    case 760:
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        XComp = pVehicle->GetMatrix().GetForward().x;
+        YComp = pVehicle->GetMatrix().GetForward().y;
+        Length = CMaths::Sqrt(XComp * XComp + YComp * YComp);
+        fResult = XComp / Length;
+        *(float *)&ScriptParams[0] = fResult;
+        StoreParameters(1);
+        return 0;
+    case 761:
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        XComp = pVehicle->GetMatrix().GetForward().x;
+        YComp = pVehicle->GetMatrix().GetForward().y;
+        Length = CMaths::Sqrt(XComp * XComp + YComp * YComp);
+        fResult = YComp / Length;
+        *(float *)&ScriptParams[0] = fResult;
+        StoreParameters(1);
+        return 0;
+    case 762:
+        ReadTextLabelFromScript(GarageName, 8);
+        GarageIndex = CGarages::FindGarageIndex(GarageName);
+        CollectParameters(1);
+        if (GarageIndex >= 0)
+            CGarages::ChangeGarageType(GarageIndex, ScriptParams[0], 0);
+        return 0;
+    case 765:
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(4);
+        CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[2], ScriptParams[3], ScriptParams[0],
+                                             ScriptParams[1], -1, -1, -1, -1,
+                                             CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 767:
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(5);
+        CMessages::AddMessageWithNumber(pString, ScriptParams[3], ScriptParams[4], ScriptParams[0],
+                                        ScriptParams[1], ScriptParams[2], -1, -1, -1,
+                                        CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 770:
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(6);
+        CMessages::AddMessageWithNumber(pString, ScriptParams[4], ScriptParams[5], ScriptParams[0],
+                                        ScriptParams[1], ScriptParams[2], ScriptParams[3], -1, -1,
+                                        CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 771:
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(6);
+        CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[4], ScriptParams[5], ScriptParams[0],
+                                             ScriptParams[1], ScriptParams[2], ScriptParams[3], -1, -1,
+                                             CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 776:
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(8);
+        CMessages::AddMessageWithNumber(pString, ScriptParams[6], ScriptParams[7], ScriptParams[0],
+                                        ScriptParams[1], ScriptParams[2], ScriptParams[3], ScriptParams[4],
+                                        ScriptParams[5], CTheScripts::bAddNextMessageToPreviousBriefs);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 780:
+        CollectParameters(1);
+        CStats::IncrementStat(PROGRESS_MADE, ScriptParams[0]);
+        return 0;
+    case 781:
+        CollectParameters(1);
+        CStats::SetStatValue(TOTAL_PROGRESS, ScriptParams[0]);
+        return 0;
+    case 791:
+        CStats::IncrementStat(MISSIONS_ATTEMPTED, 1.0f);
+        return 0;
+    case 792:
+        ReadTextLabelFromScript(MissionName, 8);
+        TheText.Get(MissionName);
+        strncpy(CStats::LastMissionPassedName, MissionName, 8);
+        CStats::IncrementStat(MISSIONS_PASSED, 1.0f);
+        CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
+        CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
+        CTheScripts::LastMissionPassedTime = CTimer::GetTimeInMilliseconds();
+        return 0;
+    case 793:
+        return 0;
+    case 794:
+        gFireManager.RemoveAllScriptFires();
+        return 0;
+    case 797:
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pPed)
+        {
+            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
+            {
+                if (CDarkel::CheckDamagedWeaponType(pPed->LastDamagedWeaponType, ScriptParams[1]))
+                    LatestCmpFlagResult = true;
+            }
+            else if (pPed->LastDamagedWeaponType == ScriptParams[1])
+                LatestCmpFlagResult = true;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 798:
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        LatestCmpFlagResult = false;
+        if (pVehicle)
+        {
+            if (ScriptParams[1] == WEAPONTYPE_ANYMELEE || ScriptParams[1] == WEAPONTYPE_ANYWEAPON)
+            {
+                if (CDarkel::CheckDamagedWeaponType(pVehicle->LastDamagedWeaponType, ScriptParams[1]))
+                    LatestCmpFlagResult = true;
+            }
+            else if (pVehicle->LastDamagedWeaponType == ScriptParams[1])
+                LatestCmpFlagResult = true;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     }
     return -1;
