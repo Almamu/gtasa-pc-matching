@@ -15,6 +15,7 @@
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
 #include "../Core/Pad.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Boat.h"
@@ -372,6 +373,7 @@ static float AE_DROWNING_VOLUME_DECREASE = 6.0f;
 static float AE_DROWNING_FREQ_FACTOR = 0.7f;
 static float AE_NITRO_VOLUME_BOOST = 3.0f;
 static float AE_NITRO_FREQ_BOOST = 0.12f;
+static Int16 AE_FULL_ACCEL_MIN_THRESHOLD = 150;
 static float AE_PLAYER_AC_BASE_FREQ = 1.0f;
 static float unk_8cbc64 = 1.25f;
 static float unk_b6ba30 = unk_8cbc64 - AE_PLAYER_AC_BASE_FREQ;
@@ -398,6 +400,7 @@ static Int16 AE_CRZ_MODE_FRAMES_TO_MAX_OUT = 150;
 // does, so both divide by the frame count as Android's values say
 static float AE_CRZ_MODE_FREQ_INCREMENT = AE_PLAYER_CRZ_FREQ_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
 static float AE_CRZ_MODE_VOL_INCREMENT = AE_PLAYER_CRZ_VOL_RANGE / AE_CRZ_MODE_FRAMES_TO_MAX_OUT;
+static float AE_ACC_FOR_CRZ_COUNT = 0.05f;
 static float AE_PLAYER_CRZ_SINGLE_GEAR_FREQ = AE_PLAYER_AC_SINGLE_GEAR_FREQ;
 static float AE_PLAYER_OFF_BASE_FREQ = 0.75f;
 static float AE_PLAYER_OFF_MAX_FREQ = 1.25f;
@@ -444,6 +447,9 @@ static float AE_FLAT_TYRE_ROLL_OFF = 2.0f;
 static float AE_PLAYER_ENGINE_BASE_REVERSE_FREQ = 0.75f;
 static float AE_PLAYER_ENGINE_REVERSE_FREQ_RANGE = 0.2f;
 static float AE_VEHICLE_REVERSE_MAX_VOL = -6.0f;
+static float AE_CRZ_TO_ACC_SPEED_CHANGE = 0.0015f;
+static float AE_ACC_TO_CRZ_SPEED_CHANGE = 0.001f;
+static float AE_STEEP_HILL = 0.2f;
 static float AE_Z_OVER_SPEED_FREQ_RANGE = 0.15f;
 static float AE_MAX_Z_OVER_SPEED = 0.2f;
 static float AE_MIN_Z_OVER_SPEED = -0.2f;
@@ -3716,6 +3722,655 @@ void CAEVehicleAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     {
         m_ACPlayPositionLastFrame = m_ACPlayPositionThisFrame;
         m_ACPlayPositionThisFrame = PlayTime;
+    }
+}
+
+// Android's state machine, with what this build does differently: the full-throttle test is ThisAccel > 150 (Android:
+// >= 151), single-gear cars clamp RealGear to 1, the speed compare for the cruise count reads AE_ACC_FOR_CRZ_COUNT, and
+// each state asks IsAccInhibitedForLowSpeed a second time before the full-throttle test (the asm calls it twice in a row)
+void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
+{
+    CVehicle *pVehicle = vp.pVehicle;
+    Int16 i;
+    float fFreq = 1.0f;
+    float fVol = -100.0f;
+    Bool8 bBackwards = FALSE;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
+        return;
+
+    GetAccelAndBrake(vp);
+
+    vp.fAbsSpeed = CMaths::Abs(vp.fSpeed);
+    vp.fSpeedRatio = MAX(0.0f, MIN(1.0f, vp.fAbsSpeed / vp.pTransmission->m_fMaxVelocity));
+    vp.RealGear = vp.pVehicle->m_nCurrentGear;
+    vp.bHandbrakeOn = vp.pVehicle->GetIsHandbrakeOn();
+    // Android has GetGearMaxVel for the first term of the divisor (see Transmission.h)
+#define AE_REVS_RATIO \
+    ((vp.fAbsSpeed - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)) / \
+     (vp.pTransmission->m_GearRatio[vp.RealGear].fMaxVelocity - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)))
+    vp.fRealRevsRatio = MAX(0.0, MIN(1.0, AE_REVS_RATIO));
+#undef AE_REVS_RATIO
+    if (vp.RealGear == 0)
+        vp.fRealRevsRatio = 0.0f;
+    vp.fWheelSpin = pVehicle->m_fWheelSpinForAudio;
+    vp.NumGears = vp.pTransmission->m_nNumberOfGears;
+    bBackwards = vp.fSpeed < -0.001f;
+    if (vp.fSpeed != 0.0f)
+        vp.fZOverSpeed = vp.pVehicle->m_vecMoveSpeed.z / vp.fSpeed;
+    else
+        vp.fZOverSpeed = 0.0f;
+
+    switch (vp.nBaseVehicleType)
+    {
+    case VEHICLE_TYPE_CAR:
+        vp.NumDriveWheelsOnGround = ((CAutomobile *)vp.pVehicle)->m_nDriveWheelsOnGround;
+        vp.NumDriveWheelsOnGroundLastFrame = ((CAutomobile *)vp.pVehicle)->m_nDriveWheelsOnGroundLastFrame;
+        vp.p_fGasPedalAudioRevs = &((CAutomobile *)vp.pVehicle)->m_fGasPedalAudioRevs;
+        // the cast only because Automobile.h still declares m_aWheelState as uint32 (Planes.cpp stores 0 in it)
+        vp.pWheelState = (tWheelState *)((CAutomobile *)vp.pVehicle)->m_aWheelState;
+        vp.fPrevSpeed = ((CAutomobile *)vp.pVehicle)->fPrevSpeed;
+        break;
+    case VEHICLE_TYPE_BIKE:
+        vp.NumDriveWheelsOnGround = ((CBike *)vp.pVehicle)->m_nDriveWheelsOnGround;
+        vp.NumDriveWheelsOnGroundLastFrame = ((CBike *)vp.pVehicle)->m_nDriveWheelsOnGroundLastFrame;
+        vp.p_fGasPedalAudioRevs = &((CBike *)vp.pVehicle)->m_fGasPedalAudioRevs;
+        vp.pWheelState = ((CBike *)vp.pVehicle)->m_aWheelState;
+        vp.fPrevSpeed = ((CBike *)vp.pVehicle)->fPrevSpeed;
+        break;
+    default:
+        return;
+    }
+
+    if (m_bSingleGear)
+    {
+        vp.RealGear = MIN(vp.RealGear, 1);
+        vp.NumGears = 1;
+    }
+
+    // The player's engine as a state machine. Each state checks the engine, the direction and the throttle, then
+    // starts or updates its loop and picks the next state:
+    // - idle (AE_STATE_PLAYER_ID): the idle loop, with no throttle or part throttle;
+    // - full acceleration (AE_STATE_PLAYER_AC_FULL): the acceleration loop, which plays once per audio gear;
+    //   m_AudioGear counts the gears up each time the loop ends;
+    // - cruise (AE_STATE_PLAYER_CRZ): reached when the speed stops rising in a gear below the top one on a steep hill
+    //   (or once the gears run out). Its loop builds up with m_CrzCount while the speed holds;
+    // - revving (AE_STATE_PLAYER_WHEEL_SPIN): full throttle while acceleration is inhibited (braking, the handbrake,
+    //   wheel spin, no drive wheel on the ground) or while going backwards.
+    switch (m_State)
+    {
+    case AE_STATE_CAR_OFF:
+        if (!vp.pVehicle->m_nVehicleFlags.bEngineOn)
+        {
+            for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+            {
+                if (i != AE_SOUND_STEAM)
+                    CancelVehicleEngineSound(i);
+            }
+            m_State = AE_STATE_CAR_OFF;
+            break;
+        }
+
+        AddAudioEvent(AUDIO_EVENT_START_ENGINE, 0.0f);
+
+        if (bBackwards)
+        {
+            if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+            }
+            else
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else if (vp.ThisAccel > 0)
+        {
+            if (IsAccInhibited(vp) || IsAccInhibitedForLowSpeed(vp))
+            {
+                if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+                {
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+                }
+                else
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_ID;
+                }
+            }
+            else if (IsAccInhibitedForLowSpeed(vp))
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+            else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                    vp.fZOverSpeed > AE_STEEP_HILL)
+                {
+                    vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_CRZ;
+                }
+                else
+                {
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_AC_FULL;
+                }
+            }
+            else
+            {
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, 1.0f, -100.0f);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else
+        {
+            RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, 1.0f, -100.0f);
+            m_State = AE_STATE_PLAYER_ID;
+        }
+        break;
+
+    case AE_STATE_PLAYER_CRZ:
+        if (!vp.pVehicle->m_nVehicleFlags.bEngineOn)
+        {
+            for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+                CancelVehicleEngineSound(i);
+            m_State = AE_STATE_CAR_OFF;
+            break;
+        }
+
+        if (bBackwards)
+        {
+            CancelVehicleEngineSound(AE_SOUND_PLAYER_CRZ);
+            m_CrzCount = 0.0f;
+            if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+            }
+            else
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else if (vp.ThisAccel > 0)
+        {
+            if (IsAccInhibited(vp) || IsAccInhibitedForLowSpeed(vp))
+            {
+                m_CrzCount = 0.0f;
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_CRZ);
+                if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+                }
+                else
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_ID;
+                }
+            }
+            else if (IsAccInhibitedForLowSpeed(vp))
+            {
+                m_CrzCount = 0.0f;
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_CRZ);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+            else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                if (vp.fSpeed > vp.fPrevSpeed + AE_CRZ_TO_ACC_SPEED_CHANGE && vp.RealGear < vp.NumGears &&
+                    !IsAccInhibitedForTime() && !CCullZones::DoExtraAirResistanceForPlayer())
+                {
+                    m_CrzCount = 0.0f;
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_CRZ);
+                    if (m_bSingleGear)
+                        m_AudioGear = 1;
+                    else
+                        m_AudioGear =
+                            MIN(MIN(MAX(vp.RealGear, 1), m_AudioGear), vp.pTransmission->m_nNumberOfGears - 1);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                    InhibitCrzForTime(2000);
+                    m_State = AE_STATE_PLAYER_AC_FULL;
+                }
+                else
+                {
+                    if (vp.fSpeed > vp.fPrevSpeed - AE_ACC_FOR_CRZ_COUNT)
+                        m_CrzCount = MIN(m_CrzCount + 1.0f, AE_CRZ_MODE_FRAMES_TO_MAX_OUT);
+                    else
+                        m_CrzCount = MAX(m_CrzCount - 0.25f, 0.0f);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    UpdateVehicleEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_CRZ;
+                }
+            }
+            else
+            {
+                m_CrzCount = 0.0f;
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_CRZ);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else
+        {
+            m_CrzCount = 0.0f;
+            CancelVehicleEngineSound(AE_SOUND_PLAYER_CRZ);
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+            RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+            m_State = AE_STATE_PLAYER_ID;
+        }
+        break;
+
+    case AE_STATE_PLAYER_ID:
+        if (!vp.pVehicle->m_nVehicleFlags.bEngineOn)
+        {
+            for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+                CancelVehicleEngineSound(i);
+            m_State = AE_STATE_CAR_OFF;
+            break;
+        }
+
+        if (bBackwards)
+        {
+            if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+            }
+            else
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                UpdateVehicleEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else if (vp.ThisAccel > 0)
+        {
+            if (IsAccInhibited(vp) || IsAccInhibitedForLowSpeed(vp))
+            {
+                if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+                {
+                    CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+                }
+                else
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    UpdateVehicleEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_ID;
+                }
+            }
+            else if (IsAccInhibitedForLowSpeed(vp))
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                UpdateVehicleEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+            else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                    vp.fZOverSpeed > AE_STEEP_HILL)
+                {
+                    vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                    CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_CRZ;
+                }
+                else
+                {
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_OFF);
+                    CancelVehicleEngineSound(AE_SOUND_CAR_ID);
+                    if (m_bSingleGear)
+                        m_AudioGear = 1;
+                    else
+                        m_AudioGear =
+                            MIN(MIN(MAX(vp.RealGear, 1), m_AudioGear), vp.pTransmission->m_nNumberOfGears - 1);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_AC_FULL;
+                }
+            }
+            else
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                UpdateVehicleEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else
+        {
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            UpdateVehicleEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+            m_State = AE_STATE_PLAYER_ID;
+        }
+        break;
+
+    case AE_STATE_PLAYER_AC_FULL:
+        if (!vp.pVehicle->m_nVehicleFlags.bEngineOn)
+        {
+            for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+                CancelVehicleEngineSound(i);
+            m_State = AE_STATE_CAR_OFF;
+            break;
+        }
+
+        if (bBackwards)
+        {
+            if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+            }
+            else
+            {
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else if (vp.ThisAccel > 0)
+        {
+            if (IsAccInhibited(vp))
+            {
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+                }
+                else
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_ID;
+                }
+            }
+            // the second call as a second else-if gives the same calls but merges this branch with the one for no
+            // throttle (11 bytes off)
+            else if (IsAccInhibitedForLowSpeed(vp) || IsAccInhibitedForLowSpeed(vp))
+            {
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+            else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                    (vp.fZOverSpeed > AE_STEEP_HILL || CCullZones::DoExtraAirResistanceForPlayer()) &&
+                    !IsCrzInhibitedForTime())
+                {
+                    vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
+                    CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
+                    InhibitAccForTime(2000);
+                    m_State = AE_STATE_PLAYER_CRZ;
+                }
+                else if (JustFinishedAccelerationLoop())
+                {
+                    if (m_AudioGear + 2 > vp.NumGears &&
+                        (vp.RealGear >= vp.NumGears || CCullZones::DoExtraAirResistanceForPlayer()))
+                    {
+                        m_AudioGear = MIN(m_AudioGear + 1, 5);
+                        if (!m_bSingleGear)
+                            vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
+                        CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                        fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                        fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                        RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
+                        m_State = AE_STATE_PLAYER_CRZ;
+                    }
+                    else
+                    {
+                        m_AudioGear = MIN(m_AudioGear + 1, 5);
+                        vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
+                        fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                        fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                        UpdateVehicleEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                        m_State = AE_STATE_PLAYER_AC_FULL;
+                    }
+                }
+                else
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    if (!m_EngineSounds[AE_SOUND_PLAYER_AC].SoundPtr)
+                        RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                    else
+                        UpdateVehicleEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_AC_FULL;
+                }
+            }
+            else
+            {
+                CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else
+        {
+            CancelVehicleEngineSound(AE_SOUND_PLAYER_AC);
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+            RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+            m_State = AE_STATE_PLAYER_ID;
+        }
+        break;
+
+    case AE_STATE_PLAYER_WHEEL_SPIN:
+        if (!vp.pVehicle->m_nVehicleFlags.bEngineOn)
+        {
+            for (i = 0; i < AE_SOUND_ENGINE_MAX; i++)
+                CancelVehicleEngineSound(i);
+            m_State = AE_STATE_CAR_OFF;
+            break;
+        }
+
+        if (bBackwards)
+        {
+            if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                UpdateVehicleEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+            }
+            else
+            {
+                CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else if (vp.ThisAccel > 0)
+        {
+            if (IsAccInhibited(vp) || IsAccInhibitedForLowSpeed(vp))
+            {
+                if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+                {
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_REV);
+                    UpdateVehicleEngineSound(AE_SOUND_CAR_REV, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_WHEEL_SPIN;
+                }
+                else
+                {
+                    CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_ID;
+                }
+            }
+            else if (IsAccInhibitedForLowSpeed(vp))
+            {
+                CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+            else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
+            {
+                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                    vp.fZOverSpeed > AE_STEEP_HILL)
+                {
+                    vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
+                    CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_CRZ;
+                }
+                else
+                {
+                    CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+                    if (m_bSingleGear)
+                        m_AudioGear = 1;
+                    else
+                        m_AudioGear =
+                            MIN(MIN(MAX(vp.RealGear, 1), m_AudioGear), vp.pTransmission->m_nNumberOfGears - 1);
+                    fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_AC);
+                    RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_AC, fFreq, fVol);
+                    m_State = AE_STATE_PLAYER_AC_FULL;
+                }
+            }
+            else
+            {
+                CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+                RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+                fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+                m_State = AE_STATE_PLAYER_ID;
+            }
+        }
+        else
+        {
+            CancelVehicleEngineSound(AE_SOUND_CAR_REV);
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_OFF);
+            RequestNewPlayerCarEngineSound(AE_SOUND_PLAYER_OFF, fFreq, fVol);
+            fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+            RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, fFreq, fVol);
+            m_State = AE_STATE_PLAYER_ID;
+        }
+        break;
     }
 }
 
