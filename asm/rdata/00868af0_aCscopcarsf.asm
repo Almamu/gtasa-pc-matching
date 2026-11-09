@@ -17,7 +17,7 @@ extern ??_GCTaskSimpleRunTimedAnim@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleStandStill@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEPAXI@Z:near
 extern ??_GCTaskSimpleWaitUntilAreaCodesMatch@@UAEPAXI@Z:near
-extern ?clone@CTaskComplexBeStill@@UAEPAVCTask@@@Z:near
+extern _ZNK19CTaskComplexBeStill5CloneEv:near
 extern _ZNK27CTaskComplexCarDriveMission5CloneEv:near
 extern ?clone@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@@Z:near
 extern _ZNK30CTaskComplexPlayHandSignalAnim5CloneEv:near
@@ -47,7 +47,7 @@ extern ?createNextSubTask@CTaskComplexEvasiveDiveAndGetUp@@UAEPAVCTask@@PAVCPed@
 extern _ZN30CTaskComplexPlayHandSignalAnim17CreateNextSubTaskEP4CPed:near
 extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
 extern _ZN43CTaskComplexUseClosestFreeScriptedAttractor17CreateNextSubTaskEP4CPed:near
-extern ?getId@CTaskComplexBeStill@@UAEI@Z:near
+extern _ZNK19CTaskComplexBeStill11GetTaskTypeEv:near
 extern _ZNK27CTaskComplexCarDriveMission11GetTaskTypeEv:near
 extern ?getId@CTaskComplexEvasiveDiveAndGetUp@@UAEI@Z:near
 extern _ZNK30CTaskComplexPlayHandSignalAnim11GetTaskTypeEv:near
@@ -6391,10 +6391,10 @@ aChat:
 db 043h,068h,061h,074h,00h,00h,00h,00h
 ??_7CTaskComplexBeStill@@6B@:
 dd offset ??_GCTaskComplexBeStill@@UAEPAXI@Z
-dd offset ?clone@CTaskComplexBeStill@@UAEPAVCTask@@@Z
+dd offset _ZNK19CTaskComplexBeStill5CloneEv
 dd offset _ZNK12CTaskComplex10GetSubTaskEv
 dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
-dd offset ?getId@CTaskComplexBeStill@@UAEI@Z
+dd offset _ZNK19CTaskComplexBeStill11GetTaskTypeEv
 dd offset _ZN5CTask9StopTimerEPK6CEvent
 dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
 dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask

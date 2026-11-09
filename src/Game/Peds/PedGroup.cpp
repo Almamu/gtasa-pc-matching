@@ -9,7 +9,13 @@
 #include "../Event/Events.h"
 #include "../FrontEnd/Radar.h"
 #include "../Task/TaskAllocator/taskallocator.h"
+#include "../Task/TaskAnims.h"
+#include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Task/TaskGangs.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskSeekEntity.h"
 
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
@@ -333,6 +339,232 @@ void CPedGroupMembership::AddMember(CPed *pPed, const int iSlot)
     if (!m_pMembers[iSlot]->IsPlayer())
     {
         m_pMembers[iSlot]->GetPedIntelligence()->SetPedDecisionMakerType(0);
+    }
+}
+
+void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    {
+        if (pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed)
+        {
+            if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed == pPed)
+            {
+                const CVector2D &vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(i);
+                pGroupIntelligence->m_defaultPedTaskPairs[i].m_pTask = new CTaskComplexFollowLeaderAnyMeans(
+                    pPedGroup, membership.GetLeader(), CVector(vOffset.x, vOffset.y, 0.0f));
+            }
+        }
+    }
+
+    if (pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed)
+    {
+        if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed == pPed)
+            pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pTask = new CTaskComplexWanderGang(
+                PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), 5000, true, CTaskComplexWander::ms_fTargetRadius);
+    }
+}
+
+void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    {
+        if (pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed)
+        {
+            if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed == pPed)
+            {
+                const CVector2D &vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(i);
+                pGroupIntelligence->m_defaultPedTaskPairs[i].m_pTask = new CTaskComplexFollowLeaderInFormation(
+                    pPedGroup, membership.GetLeader(), CVector(vOffset.x, vOffset.y, 0.0f), 10.0f);
+            }
+        }
+    }
+
+    if (pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed)
+    {
+        if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed == pPed)
+            pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pTask = new CTaskComplexWanderGang(
+                PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), 5000, true, CTaskComplexWander::ms_fTargetRadius);
+    }
+}
+
+void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    {
+        if (pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed &&
+            (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed == pPed))
+        {
+            pGroupIntelligence->m_defaultPedTaskPairs[i].m_pTask = new CTaskComplexBeStill;
+        }
+    }
+
+    if (pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed &&
+        (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed == pPed))
+    {
+        pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pTask = new CTaskComplexBeStill;
+    }
+}
+
+void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+
+    int pedSlots[CPedGroupMembership::MAX_NUM_MEMBERS];
+    int iNoOfPeds = 0;
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    {
+        if (membership.GetMember(i))
+        {
+            pedSlots[iNoOfPeds] = i;
+            iNoOfPeds++;
+        }
+    }
+
+    // each member walks back to where it stands now and faces its current heading, then the members take turns:
+    // one chats while the others stand still, for as many turns as there are members (the sequence repeats)
+    CTaskComplexSequence tasks[CPedGroupMembership::MAX_NUM_MEMBERS];
+
+    for (i = 0; i < iNoOfPeds; i++)
+    {
+        const int iSlot = pedSlots[i];
+        const CPed *pMember = membership.GetMember(iSlot);
+        tasks[iSlot].AddTask(new CTaskComplexGoToPointAndStandStill(
+            PEDMOVE_WALK, pMember->GetPosition(), CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+            CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
+        tasks[iSlot].AddTask(new CTaskSimpleAchieveHeading(pMember->GetCurrentHeading(),
+                                                           CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                           CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+        tasks[iSlot].SetRepeatMode(CTaskComplexSequence::REPEAT_FOREVER);
+    }
+
+    for (i = 0; i < iNoOfPeds; i++)
+    {
+        const int iTalker = CGeneral::GetRandomNumberInRange(0, iNoOfPeds);
+        const int iTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+        int j;
+        for (j = 0; j < iNoOfPeds; j++)
+        {
+            const int iSlot = pedSlots[j];
+            if (iTalker == j)
+            {
+                tasks[iSlot].AddTask(new CTaskSimpleChat(iTime));
+            }
+            else
+            {
+                tasks[iSlot].AddTask(new CTaskSimpleStandStill(iTime, false, false, 8.0f));
+            }
+        }
+    }
+
+    for (i = 0; i < iNoOfPeds; i++)
+    {
+        const int iSlot = pedSlots[i];
+        if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[iSlot].m_pPed == pPed)
+        {
+            pGroupIntelligence->m_defaultPedTaskPairs[iSlot].m_pTask = tasks[iSlot].Clone();
+        }
+    }
+}
+
+void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    {
+        if (pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed)
+        {
+            if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[i].m_pPed == pPed)
+            {
+                const CVector2D &vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(i);
+                pGroupIntelligence->m_defaultPedTaskPairs[i].m_pTask = new CTaskComplexGangFollower(
+                    pPedGroup, membership.GetLeader(), i, CVector(vOffset.x, vOffset.y, 0.0f), 10.0f);
+
+                CTaskComplexGangFollower *pFollowTask =
+                    (CTaskComplexGangFollower *)pGroupIntelligence->m_defaultPedTaskPairs[i].m_pTask;
+                if (pPedGroup->m_followLeader)
+                {
+                    pFollowTask->SetFollowLeader(true);
+                }
+                else
+                {
+                    pFollowTask->SetFollowLeader(false);
+                }
+            }
+        }
+    }
+
+    if (pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed)
+    {
+        if (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed == pPed)
+            pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pTask =
+                new CTaskComplexGangLeader(pPedGroup);
+    }
+}
+
+void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
+{
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+
+    CPed *pLeader = membership.GetLeader();
+    if (pLeader)
+    {
+        CVehicle *pVehicle = pLeader->m_pMyVehicle;
+        if (pVehicle)
+        {
+            CTaskComplexSequence *pLeaderTask = new CTaskComplexSequence;
+            pLeaderTask->AddTask(new CTaskComplexEnterCarAsDriver(pVehicle));
+            pLeaderTask->AddTask(new CTaskSimpleCarDrive(pVehicle, NULL, false));
+            if (pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed &&
+                (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pPed == pPed))
+            {
+                pGroupIntelligence->m_defaultPedTaskPairs[CPedGroupMembership::LEADER].m_pTask = pLeaderTask;
+            }
+            else
+            {
+                delete pLeaderTask;
+            }
+
+            const int iNoOfSeats = pVehicle->m_nMaxPassengers;
+            int iSeat = 0;
+            int iMember;
+            for (iMember = 0; iMember < CPedGroupMembership::LEADER; iMember++)
+            {
+                CPed *pFollower = membership.GetMember(iMember);
+                if (pFollower && iSeat < iNoOfSeats)
+                {
+                    const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, iSeat);
+                    CTaskComplexSequence *pFollowerTask = new CTaskComplexSequence;
+                    pFollowerTask->AddTask(new CTaskComplexEnterCarAsPassenger(pVehicle, iTargetDoor, false));
+                    pFollowerTask->AddTask(new CTaskSimpleCarDrive(pVehicle, NULL, false));
+                    if (pGroupIntelligence->m_defaultPedTaskPairs[iMember].m_pPed &&
+                        (pPed == NULL || pGroupIntelligence->m_defaultPedTaskPairs[iMember].m_pPed == pPed))
+                    {
+                        pGroupIntelligence->m_defaultPedTaskPairs[iMember].m_pTask = pFollowerTask;
+                    }
+                    else
+                    {
+                        delete pFollowerTask;
+                    }
+                    iSeat++;
+                }
+            }
+        }
     }
 }
 

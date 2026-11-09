@@ -28,6 +28,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f6a50,src/Game/Peds/PedGroup.cpp,?CountMembers@CPedGroupMembership@@QBEHXZ,matching,80,90,,,,
 5f6aa0,src/Game/Peds/PedGroup.cpp,?CountMembersExcludingLeader@CPedGroupMembership@@QBEHXZ,matching,64,90,,,,
 5f6ae0,src/Game/Peds/PedGroup.cpp,?AddMember@CPedGroupMembership@@AAEXPAVCPed@@H@Z,matching,96,90,,,,
+5f6b40,src/Game/Peds/PedGroup.cpp,?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorFollowAnyMeans@@UBEXPAVCPedGroup@@PAVCPed@@@Z,matching,304,90,83df10,32,90,83df10
+5f6c70,src/Game/Peds/PedGroup.cpp,?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorFollowLimited@@UBEXPAVCPedGroup@@PAVCPed@@@Z,matching,304,90,83df30,32,90,83df30
+5f6da0,src/Game/Peds/PedGroup.cpp,?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorStandStill@@UBEXPAVCPedGroup@@PAVCPed@@@Z,matching,240,90,83df50,32,90,83df50
+5f6e90,src/Game/Peds/PedGroup.cpp,?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorRandom@@UBEXPAVCPedGroup@@PAVCPed@@@Z,matching,304,90,83df70,32,90,83df70
+5f6fc0,src/Game/Peds/PedGroup.cpp,?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorSitInLeaderCar@@UBEXPAVCPedGroup@@PAVCPed@@@Z,matching,576,90,83df90,80,cc,83df90
 5f7200,src/Game/Peds/PedGroup.cpp,?Get@CPedGroupDefaultTaskAllocators@@SAPBVCPedGroupDefaultTaskAllocator@@H@Z,matching,80,90,,,,
 5f7250,src/Game/Peds/PedGroup.cpp,??0CPedGroupIntelligence@@QAE@XZ,matching,240,90,,,,
 5f7340,src/Game/Peds/PedGroup.cpp,?SetGroupDecisionMakerType@CPedGroupIntelligence@@QAEXH@Z,matching,16,90,,,,

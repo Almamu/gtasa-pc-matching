@@ -7,6 +7,7 @@ name,label
 ??_7CPedGroupDefaultTaskAllocatorRandom@@6B@,_ZTV35CPedGroupDefaultTaskAllocatorRandom
 ??_7CPedGroupDefaultTaskAllocatorSitInLeaderCar@@6B@,_ZTV43CPedGroupDefaultTaskAllocatorSitInLeaderCar
 ??_7CPedGroupDefaultTaskAllocatorStandStill@@6B@,_ZTV39CPedGroupDefaultTaskAllocatorStandStill
+??_ECTaskComplexBeStill@@UAEPAXI@Z,??_GCTaskComplexBeStill@@UAEPAXI@Z
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorChat@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK33CPedGroupDefaultTaskAllocatorChat20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorFollowAnyMeans@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK43CPedGroupDefaultTaskAllocatorFollowAnyMeans20AllocateDefaultTasksEP9CPedGroupP4CPed
@@ -14,6 +15,7 @@ name,label
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorRandom@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK35CPedGroupDefaultTaskAllocatorRandom20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorSitInLeaderCar@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK43CPedGroupDefaultTaskAllocatorSitInLeaderCar20AllocateDefaultTasksEP9CPedGroupP4CPed
 ?AllocateDefaultTasks@CPedGroupDefaultTaskAllocatorStandStill@@UBEXPAVCPedGroup@@PAVCPed@@@Z,_ZNK39CPedGroupDefaultTaskAllocatorStandStill20AllocateDefaultTasksEP9CPedGroupP4CPed
+?Clone@CTaskComplexBeStill@@UBEPAVCTask@@XZ,_ZNK19CTaskComplexBeStill5CloneEv
 ?ComputeEventResponseTasks@CGroupEventHandler@@SAPAVCTaskAllocator@@ABVCEventGroupEvent@@PAVCPedGroup@@@Z,sub_5fc200
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerWanted@@YAPAVCWanted@@H@Z,_Z16FindPlayerWantedi
@@ -21,9 +23,12 @@ name,label
 ?Flush@CPedGroup@@QAEXXZ,sub_5fb790
 ?Flush@CPedTaskPair@@QAEXXZ,sub_5e95b0
 ?Get@CPedGroupDefaultTaskAllocators@@SAPBVCPedGroupDefaultTaskAllocator@@H@Z,_ZN30CPedGroupDefaultTaskAllocators3GetEi
+?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
+?GetTaskType@CTaskComplexBeStill@@UBEHXZ,_ZNK19CTaskComplexBeStill11GetTaskTypeEv
 ?GiveObjectToPedToHold@CPed@@QAEXHE@Z,_ZN4CPed21GiveObjectToPedToHoldEih
 ?IsAlive@CPed@@QBE_NXZ,_ZNK4CPed7IsAliveEv
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
+?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?MI_GANG_DRINK@@3GA,MI_GANG_DRINK
 ?MI_GANG_SMOKE@@3GA,MI_GANG_SMOKE
 ?Process@CPedGroupIntelligence@@QAEXXZ,_ZN21CPedGroupIntelligence7ProcessEv
@@ -37,10 +42,12 @@ name,label
 ?ms_bIsPlayerOnAMission@CPedGroups@@2_NA,_ZN10CPedGroups22ms_bIsPlayerOnAMissionE
 ?ms_chatAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorChat@@A,_ZN30CPedGroupDefaultTaskAllocators16ms_chatAllocatorE
 ?ms_fMaxSeparation@CPedGroupMembership@@2MB,unk_86c6bc
+?ms_fTargetRadius@CTaskComplexWander@@2MB,unk_86fcb0
 ?ms_followAnyMeansAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowAnyMeans@@A,_ZN30CPedGroupDefaultTaskAllocators26ms_followAnyMeansAllocatorE
 ?ms_followLimitedAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorFollowLimited@@A,_ZN30CPedGroupDefaultTaskAllocators25ms_followLimitedAllocatorE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iNoOfPlayerKills@CPedGroups@@2HA,_ZN10CPedGroups19ms_iNoOfPlayerKillsE
+?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_randomAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorRandom@@A,_ZN30CPedGroupDefaultTaskAllocators18ms_randomAllocatorE
 ?ms_sitInLeaderCarAllocator@CPedGroupDefaultTaskAllocators@@2VCPedGroupDefaultTaskAllocatorSitInLeaderCar@@A,_ZN30CPedGroupDefaultTaskAllocators26ms_sitInLeaderCarAllocatorE
@@ -59,6 +66,7 @@ __real@38000000,unk_858b14
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
+__real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
 __real@501502f9,unk_86c84c
