@@ -18,3 +18,10 @@ single reference didn't (#26 part 3). Declaring five more of CCam's members (`Pr
 `Process_Rocket`, `ProcessPedsDeadBaby` and `Process_Cam_TwoPlayer_Separate_Cars`) made it match again, so it's the
 whole set of declarations that counts, not any one of them. To test a header against the original rather than the last
 failed build, copy `deps/compact/gta_sa_compact.exe` over `build/gta_sa.exe` and run `try-func.py` on 4c2610.
+
+Enumerators count too (#26 part 4): extending Camera.h's anonymous `CAM_COL_VARS_*` enum by Android's eighteen
+`FOLLOW_*` values moved it, and only that; the rest went into a second enum in Camera.cpp starting at
+`CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE + 1`. Later, any one of three CCamera declarations
+(`SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *)`, its InFront twin, `StoreValuesDuringInterPol`)
+moved it, and adding a fourth, Android's `void UpdateSoundDistances();`, put it back: when a declaration you need flips
+it, try declaring one more of the class's Android functions with it before reworking anything else.
