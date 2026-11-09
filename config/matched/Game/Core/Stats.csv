@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 559010,src/Game/Core/Stats.cpp,?FindLeastFavoriteRadioStation@CStats@@SAHXZ,matching,112,90,,,,
 559080,src/Game/Core/Stats.cpp,?FindCriminalRatingNumber@CStats@@SAHXZ,matching,352,90,,,,
 5591e0,src/Game/Core/Stats.cpp,?GetPercentageProgress@CStats@@SAMXZ,matching,80,90,,,,
+559230,src/Game/Core/Stats.cpp,?BuildStatLine@CStats@@SAXPADPAXH1H@Z,matching,784,90,,,,
 559540,src/Game/Core/Stats.cpp,?ConvertToMins@CStats@@SAHH@Z,matching,32,90,,,,
 559560,src/Game/Core/Stats.cpp,?ConvertToSecs@CStats@@SAHH@Z,matching,48,90,,,,
 559590,src/Game/Core/Stats.cpp,?SafeToShowThisStat@CStats@@SAEE@Z,matching,96,90,,,,

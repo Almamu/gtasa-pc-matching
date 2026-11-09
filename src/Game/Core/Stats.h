@@ -366,6 +366,22 @@ typedef struct
     bool8 details;  // 0x4
 } sStatStruct;
 
+// sStatStruct's type: how ConstructStatLine and BuildStatLine show the value, as Android has it
+enum
+{
+    NUMBER_IS_INT,
+    NUMBER_IS_FLOAT,
+    NUMBER_IS_PERCENT,
+    NUMBER_IS_CASH,
+    NUMBER_IS_DEGREES,
+    NUMBER_IS_WEIGHT,
+    NUMBER_IS_MILES,
+    NUMBER_IS_METERS,
+    NUMBER_IS_FEET,
+    NUMBER_IS_SECONDS,
+    NUMBER_IS_CHART,
+};
+
 enum eStatModAbilities
 {
     STAT_MODIFIER_CLIMB_HEIGHT,

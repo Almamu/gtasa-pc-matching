@@ -23,6 +23,8 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Text/text.h"
+#include "../Renderer/font.h"
+#include "Debug.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <stdio.h>
@@ -356,6 +358,111 @@ float CStats::GetPercentageProgress()
 
     Percentage = MIN(100.0f, Percentage);
     return Percentage;
+}
+
+// PC's "%.2fm" and "%.2fft" have no space, and its weight in kilograms goes to sprintf as a double, with no (Int32).
+// Type is switched on, where Android has an if: the original tests it with a dec and puts the case last
+void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, void *NumberPtr2, Int32 Type)
+{
+    int32 inum1, inum2;
+    float fnum1, fnum2;
+
+    if (TEXT == NULL)
+        return;
+
+    gString2[0] = '\0';
+
+    switch (Type)
+    {
+    case 1:
+    {
+        int32 n1 = *(int32 *)NumberPtr;
+        int32 n2 = *(int32 *)NumberPtr2;
+        if (n2 < 10)
+            sprintf(gString2, "%d:0%d", n1, n2);
+        else
+            sprintf(gString2, "%d:%d", n1, n2);
+        break;
+    }
+    default:
+    if (NumberPtr2 != NULL)
+        {
+            switch (bNumberIsFloat)
+            {
+            case NUMBER_IS_INT:
+                inum1 = *(Int32 *)NumberPtr;
+                inum2 = *(Int32 *)NumberPtr2;
+                sprintf(gString2, " %d %s %d", inum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), inum2);
+                break;
+            case NUMBER_IS_FLOAT:
+                fnum1 = *(float *)NumberPtr;
+                fnum2 = *(float *)NumberPtr2;
+                sprintf(gString2, "%.2f %s %.2f", fnum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), fnum2);
+                break;
+            case NUMBER_IS_CASH:
+                fnum1 = *(float *)NumberPtr;
+                fnum2 = *(float *)NumberPtr2;
+                sprintf(gString2, "$%.2f %s $%.2f", fnum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), fnum2);
+                break;
+            }
+        }
+        else if (NumberPtr != NULL)
+        {
+            switch (bNumberIsFloat)
+            {
+            case NUMBER_IS_INT:
+                inum1 = *(Int32 *)NumberPtr;
+                sprintf(gString2, "%d", inum1);
+                break;
+            case NUMBER_IS_FLOAT:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2f", fnum1);
+                break;
+            case NUMBER_IS_PERCENT:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%0.2f%%", fnum1);
+                break;
+            case NUMBER_IS_DEGREES:
+                inum1 = *(Int32 *)NumberPtr;
+                sprintf(gString2, "%d|", inum1);
+                break;
+            case NUMBER_IS_WEIGHT:
+                inum1 = *(Int32 *)NumberPtr;
+                if (CLocalisation::Metric())
+                    sprintf(gString2, "%dkgs", inum1 * 0.4536f);
+                else
+                    sprintf(gString2, "%dlbs", inum1);
+                break;
+            case NUMBER_IS_CASH:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "$%.2f", fnum1);
+                break;
+            case NUMBER_IS_METERS:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2fm", fnum1);
+                break;
+            case NUMBER_IS_FEET:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2fft", fnum1 / 0.3f);
+                break;
+            case NUMBER_IS_MILES:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2f %s", fnum1, GxtCharToAscii(TheText.Get("ST_MILE"), 0));
+                break;
+            case NUMBER_IS_SECONDS:
+                inum1 = *(Int32 *)NumberPtr;
+                sprintf(gString2, "%d %s", inum1, GxtCharToAscii(TheText.Get("ST_SECS"), 0));
+                break;
+            }
+        }
+        break;
+    }
+
+    GxtCharStrcpy(gGxtString, TheText.Get(TEXT));
+
+    CFont::FilterOutTokensFromString(gGxtString);
+
+    AsciiToGxtChar(gString2, gGxtString2);
 }
 
 // sub_559540 and sub_559560 in the asm: ConvertToMins and ConvertToSecs, between BuildStatLine and SafeToShowThisStat as in
