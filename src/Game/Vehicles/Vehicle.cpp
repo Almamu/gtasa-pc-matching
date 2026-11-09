@@ -4327,3 +4327,29 @@ bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo *pModelInfo)
     }
     return false;
 }
+
+void CVehicle::UpdateWinch()
+{
+    if (WinchType == WINCHTYPE_NONE)
+        return;
+
+    UInt32 RopeID = (UInt32)this + 29;
+    UInt32 FixedAtNode = 0;
+
+    float RopeZOffset;
+    if (WinchType == WINCHTYPE_RCHELI)
+        RopeZOffset = -0.2f;
+    else
+        RopeZOffset = -0.6f;
+
+    Int32 RopeIndex = CRopes::FindRope(RopeID);
+    if (RopeIndex >= 0)
+    {
+        RopeZOffset += CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
+                       (float)((Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f)) *
+                           CRopes::aRopes[RopeIndex].m_SegmentLength;
+        FixedAtNode = (UInt32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f);
+    }
+    CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
+    CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
+}

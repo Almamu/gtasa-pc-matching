@@ -86,6 +86,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d3ae0,src/Game/Vehicles/Vehicle.cpp,?GetSpareHasslePosId@CVehicle@@QAEHXZ,matching,80,90,,,,
 6d3b30,src/Game/Vehicles/Vehicle.cpp,?SetHasslePosId@CVehicle@@QAEXH_N@Z,matching,48,90,,,,
 6d3b60,src/Game/Vehicles/Vehicle.cpp,?InitWinch@CVehicle@@QAEXH@Z,matching,32,90,,,,
+6d3b80,src/Game/Vehicles/Vehicle.cpp,?UpdateWinch@CVehicle@@QAEXXZ,matching,240,90,,,,
 6d3c70,src/Game/Vehicles/Vehicle.cpp,?RemoveWinch@CVehicle@@QAEXXZ,matching,64,90,,,,
 6d3cb0,src/Game/Vehicles/Vehicle.cpp,?ReleasePickedUpEntityWithWinch@CVehicle@@QAEXXZ,matching,32,90,,,,
 6d3cd0,src/Game/Vehicles/Vehicle.cpp,?PickUpEntityWithWinch@CVehicle@@QAEXPAVCEntity@@@Z,matching,32,90,,,,
