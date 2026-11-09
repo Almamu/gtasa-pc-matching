@@ -28,6 +28,7 @@ _ZN10CGameLogic9ClearSkipEb,__placed_f441560,0
 _ZN10CGameLogic9SetUpSkipE7CVectorfbP8CVehicleb,__placed_f4423c0,0
 _ZN7CWeaponC2Ev,__placed_f441e00,0
 _ZN7CWeaponD2Ev,__placed_f4411a0,0
+_ZNK10CPlaceable10GetHeadingEv,__placed_f441db0,0
 loc_4412b9,__placed_f441290,41
 loc_4412d7,__placed_f441290,71
 loc_4412f0,__placed_f441290,96
@@ -80,6 +81,7 @@ loc_441d4c,__placed_f441d30,28
 loc_441d78,__placed_f441d30,72
 loc_441d89,__placed_f441d30,89
 loc_441d98,__placed_f441d30,104
+loc_441dc2,__placed_f441db0,18
 loc_441ebf,__placed_f441e10,175
 loc_441ec7,__placed_f441e10,183
 loc_441ed3,__placed_f441e10,195

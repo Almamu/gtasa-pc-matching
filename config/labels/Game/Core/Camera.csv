@@ -127,6 +127,7 @@ _ZN8CIdleCam5ResetEb,__placed_f50a160,0
 _ZN8CIdleCam7ProcessEv,__placed_f522c80,0
 _ZN8CIdleCam9SetTargetEP7CEntity,__placed_f50a280,0
 _ZN8CIdleCamC2Ev,__placed_f517760,0
+_ZNK10CPlaceable8GetRightEv,__placed_f41cc70,0
 _eh_handler_50a870,__placed_x50a870,143
 _eh_handler_50b510,__placed_x50b510,8
 _eh_handler_5150e0,__placed_x5150e0,8
@@ -173,6 +174,7 @@ dummy_50AE10,__placed_f50ae10,0
 dummy_50AF80,__placed_f50af80,0
 dummy_50CB30,__placed_f50cb30,0
 dummy_5173F0,__placed_f5173f0,0
+loc_41cc92,__placed_f41cc70,34
 loc_420d2d,__placed_f420c40,237
 loc_420d36,__placed_f420c40,246
 loc_420d67,__placed_f420d40,39
