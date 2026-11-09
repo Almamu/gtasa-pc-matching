@@ -32,9 +32,11 @@ name,label
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
 ?aPickUps@CPickups@@2PAVCPickup@@A,_ZN8CPickups8aPickUpsE
 ?aPickUpsCollected@CPickups@@2PAHA,_ZN8CPickups17aPickUpsCollectedE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 _AudioEngine,AudioEngine
+__real@3b4851ec,unk_859b0c
 __real@3cc90fdb,unk_859bbc
 __real@3e000000,unk_858c48
 __real@3e99999a,unk_858c24
@@ -45,5 +47,6 @@ __real@41200000,unk_85862c
 __real@42c80000,unk_858628
 __real@447a0000,unk_858c4c
 __real@44b8e000,unk_859b08
+__real@4f800000,unk_858c54
 __real@c4cf4000,unk_859b04
 __stricmp,strcasecmp

@@ -27,8 +27,13 @@
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Text/text.h"
+#include "../Text/messages.h"
+#include "../Renderer/font.h"
+#include "../skeleton/skeleton.h"
+#include "../Core/Debug.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+#include <stdio.h>
 #include <string.h>
 
 #define strcasecmp _stricmp
@@ -477,6 +482,82 @@ bool CPickup::PickUpShouldBeInvisible()
 
     return false;
 }
+
+void CPickups::DoMoneyEffects(CEntity *pEntity)
+{
+    CVector Coors;
+    float a, ca, sa;
+
+    a = (CTimer::GetTimeInMilliseconds() & 2047) * (6.26f / 2048.0f);
+    ca = CMaths::Cos(a);
+    sa = CMaths::Sin(a);
+
+    pEntity->GetMatrix().GetRight().x = ca;
+    pEntity->GetMatrix().GetRight().y = sa;
+    pEntity->GetMatrix().GetRight().z = 0.0f;
+    pEntity->GetMatrix().GetForward().x = -sa;
+    pEntity->GetMatrix().GetForward().y = ca;
+    pEntity->GetMatrix().GetForward().z = 0.0f;
+    pEntity->GetMatrix().GetUp().x = 0.0f;
+    pEntity->GetMatrix().GetUp().y = 0.0f;
+    pEntity->GetMatrix().GetUp().z = 1.0f;
+}
+
+#ifdef NONMATCHING
+// Two differences. When a message has neither an amount nor a string, the original stores aMessages[Index].WeaponType
+// to a stack slot nobody reads (the slot the scale's int-to-float conversion uses) unless MessageNumber is set, and goes
+// on to the next message; cl drops that store here, so ecx doesn't keep Index. And the original lays the string path
+// out after the start of the shared code (A, shared head, B, C, shared tail), where ours keeps source order. The scale
+// computed into a variable shared with that store, as an int or a float, didn't keep it
+void CPickups::RenderPickUpText()
+{
+    Int16 Index;
+    char *StringToPrint;
+    CPickupMessage *pPickUpMsg;
+    eWeaponType WeaponType;
+
+    if (NumMessages >= 1)
+    {
+        pPickUpMsg = aMessages;
+        for (Index = 0; Index < NumMessages; Index++, pPickUpMsg++)
+        {
+            if (pPickUpMsg->Amount)
+            {
+                sprintf(gString, "$%d", pPickUpMsg->Amount);
+                AsciiToGxtChar(gString, gGxtString);
+                StringToPrint = gGxtString;
+            }
+            else if (pPickUpMsg->pGxtString)
+            {
+                StringToPrint = pPickUpMsg->pGxtString;
+                if (pPickUpMsg->bInsertAmountInString)
+                {
+                    CMessages::InsertNumberInString(StringToPrint, pPickUpMsg->Amount, 0, 0, 0, 0, 0, gGxtString);
+                    StringToPrint = gGxtString;
+                }
+            }
+            else
+            {
+                if (!pPickUpMsg->MessageNumber)
+                    WeaponType = aMessages[Index].WeaponType;
+                continue;
+            }
+
+            CFont::SetProportional(true);
+            CFont::SetBackground(false, false);
+            CFont::SetScale(MIN((float)(RsGlobal.screenWidth / 640), pPickUpMsg->ScaleX / 30.0f),
+                            MIN((float)(RsGlobal.screenWidth / 640), pPickUpMsg->ScaleY / 30.0f));
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetCentreSize(RsGlobal.screenWidth);
+            CFont::SetColor(CRGBA(pPickUpMsg->R, pPickUpMsg->G, pPickUpMsg->B, pPickUpMsg->A));
+            CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+            CFont::PrintString(pPickUpMsg->ScreenX, pPickUpMsg->ScreenY, StringToPrint);
+        }
+
+        NumMessages = 0;
+    }
+}
+#endif
 
 void ModifyStringLabelForControlSetting(char *pTextLabel)
 {
