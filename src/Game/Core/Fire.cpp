@@ -1,6 +1,7 @@
 #include "Fire.h"
 #include "Crime.h"
 #include "General.h"
+#include "Pools.h"
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
@@ -11,11 +12,16 @@
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Vector2D.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PedType.h"
+#include "../Renderer/pointlights.h"
 #include "../Vehicles/Automobile.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include <float.h>
@@ -696,3 +702,205 @@ int32 CFireManager::GetNumFiresInArea(float MinX, float MinY, float MinZ, float 
 
     return numFiresInRange;
 }
+
+void CFire::ProcessFire()
+{
+    float OldStrength = m_Strength;
+
+    m_Strength = MIN(3.0f, m_Strength + CTimer::GetTimeStep() * 0.002f);
+
+    if ((Int32)OldStrength != (Int32)m_Strength)
+        m_Strength = OldStrength;
+
+    if (m_pEntityOnFire)
+    {
+        m_vLocation = m_pEntityOnFire->GetPosition();
+
+        if (m_pEntityOnFire->GetIsTypePed())
+        {
+            CPed *pPed = (CPed *)m_pEntityOnFire;
+
+            if (pPed->m_pFire != this)
+            {
+                Extinguish();
+                return;
+            }
+
+            if (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD)
+                m_vLocation.z -= 1.0f;
+
+            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+            {
+                if (pPed->m_pMyVehicle->GetModelIndex() != 407 &&
+                    pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                    pPed->m_pMyVehicle->m_nHealth = 75.0f;
+            }
+            else if (!pPed->IsPlayer() && !pPed->IsAlive())
+            {
+                pPed->m_nPhysicalFlags.bRenderScorched = true;
+            }
+        }
+        else if (m_pEntityOnFire->GetIsTypeVehicle())
+        {
+            // no local here: the DWARF's only pVehicle is the vehicle loop's below
+            if (((CVehicle *)m_pEntityOnFire)->m_pFire != this)
+            {
+                Extinguish();
+                return;
+            }
+
+            if (!m_bCreatedByScript)
+                ((CVehicle *)m_pEntityOnFire)
+                    ->InflictDamage(m_pEntityStartedFire, WEAPONTYPE_FLAMETHROWER, CTimer::GetTimeStep() * 1.2f,
+                                    CVector(0.0f, 0.0f, 0.0f));
+
+            if (((CVehicle *)m_pEntityOnFire)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            {
+                CVector offsetVec = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pEntityOnFire->GetModelIndex()))
+                                        ->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+                offsetVec.z += 0.15f;
+                m_vLocation = m_pEntityOnFire->GetMatrix() * offsetVec;
+            }
+        }
+
+        if (m_fxSysPtr)
+        {
+            CVector pos = m_vLocation + ((CPhysical *)m_pEntityOnFire)->m_vecMoveSpeed * (CTimer::GetTimeStep() * 2.0f);
+            m_fxSysPtr->SetOffsetPos(&pos);
+        }
+    }
+
+    if (m_pEntityOnFire == NULL || m_pEntityOnFire->GetType() != ENTITY_TYPE_VEHICLE)
+    {
+        if (!FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire &&
+            !FindPlayerPed(-1)->m_nPhysicalFlags.bNotDamagedByFlames && !FindPlayerPed(-1)->m_pAttachToEntity)
+        {
+            CVector Diff;
+            Diff = FindPlayerPed(-1)->GetPosition() - m_vLocation;
+            if (Diff.MagnitudeSqr() < 1.2f)
+            {
+                FindPlayerPed(-1)->DoStuffToGoOnFire();
+                gFireManager.StartFire(FindPlayerPed(-1), m_pEntityStartedFire, 0.8f, true, 7000, 100);
+            }
+        }
+    }
+
+    if ((CGeneral::GetRandomNumber() & 31) == 0)
+    {
+        CVehiclePool &VehPool = CPools::GetVehiclePool();
+        CVehicle *pVehicle;
+
+        int32 i = VehPool.GetSize();
+        while (i--)
+        {
+            pVehicle = VehPool.GetSlot(i);
+            if (pVehicle && !pVehicle->m_pFire && pVehicle->GetModelIndex() != 407)
+            {
+                if ((pVehicle->GetPosition() - m_vLocation).Magnitude() < 2.0f)
+                {
+                    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+                    {
+                        FindPlayerPed(-1)->DoStuffToGoOnFire();
+                        gFireManager.StartFire(FindPlayerPed(-1), m_pEntityStartedFire, 0.8f, true, 7000, 100);
+                        pVehicle->BurstTyre(pVehicle->FindTyreNearestPoint(m_vLocation.x, m_vLocation.y) +
+                                                COLPOINT_PIECETYPE_FRONTLEFTWHEEL,
+                                            false);
+                    }
+                    else
+                        gFireManager.StartFire(pVehicle, m_pEntityStartedFire, 0.8f, true, 7000, 0);
+                }
+            }
+        }
+    }
+
+    if ((CGeneral::GetRandomNumber() & 3) == 0)
+    {
+        CObjectPool &ObjPool = CPools::GetObjectPool();
+        CObject *pObject;
+
+        int32 i = ObjPool.GetSize();
+        while (i--)
+        {
+            pObject = ObjPool.GetSlot(i);
+            if (pObject && (pObject->GetPosition() - m_vLocation).Magnitude() < 3.0f)
+                pObject->ObjectFireDamage(CTimer::GetTimeStep() * 8.0f, m_pEntityStartedFire);
+        }
+    }
+
+    if (m_nNumGenerationsAllowed > 0 && (CGeneral::GetRandomNumber() & 127) == 0)
+    {
+        int32 numFiresActive = 0;
+        for (int32 i = 0; i < 60; i++)
+        {
+            if (gFireManager.m_Fires[i].m_bActive)
+                numFiresActive++;
+        }
+
+        if (numFiresActive < 25)
+        {
+            CVector RandomOffset(CGeneral::GetRandomNumberInRange(-1.0f, 1.0f),
+                                 CGeneral::GetRandomNumberInRange(-1.0f, 1.0f), 0.0f);
+            RandomOffset.Normalise();
+            RandomOffset *= CGeneral::GetRandomNumberInRange(2.0f, 3.0f);
+            RandomOffset += m_vLocation;
+            RandomOffset.z += 2.0f;
+
+            CCreepingFire::TryToStartFireAtCoors(RandomOffset, m_nNumGenerationsAllowed - 1, false, m_bCreatedByScript,
+                                                 10.0f);
+        }
+    }
+
+    if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && (CGeneral::GetRandomNumber() & 15) == 0)
+    {
+        Int32 RandomFire = CGeneral::GetRandomNumberInRange(0, 60);
+
+        if (&gFireManager.m_Fires[RandomFire] != this && gFireManager.m_Fires[RandomFire].m_bActive &&
+            !gFireManager.m_Fires[RandomFire].m_bCreatedByScript && gFireManager.m_Fires[RandomFire].m_Strength <= 1.0f)
+        {
+            if ((m_vLocation - gFireManager.m_Fires[RandomFire].m_vLocation).Magnitude() < 3.5f)
+            {
+                m_vLocation = 0.7f * m_vLocation + 0.3f * gFireManager.m_Fires[RandomFire].m_vLocation;
+                m_Strength += 1.0f;
+                m_nTimeToBurn = m_nTimeToBurn > CTimer::GetTimeInMilliseconds() + 7000
+                                    ? m_nTimeToBurn
+                                    : CTimer::GetTimeInMilliseconds() + 7000;
+                CreateFxSysForStrength(&m_vLocation, NULL);
+                m_nNumGenerationsAllowed =
+                    m_nNumGenerationsAllowed < gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed
+                        ? m_nNumGenerationsAllowed
+                        : gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed;
+                gFireManager.m_Fires[RandomFire].Extinguish();
+            }
+        }
+    }
+
+    if (m_fxSysPtr)
+    {
+        float fireLevel = m_Strength - (Int32)m_Strength < (m_nTimeToBurn - CTimer::GetTimeInMilliseconds()) / 3500.0f
+                              ? m_Strength - (Int32)m_Strength
+                              : (m_nTimeToBurn - CTimer::GetTimeInMilliseconds()) / 3500.0f;
+        m_fxSysPtr->SetConstTime(true, fireLevel);
+    }
+
+    if ((CTimer::GetTimeInMilliseconds() < m_nTimeToBurn &&
+         (TheCamera.GetPosition() - m_vLocation).Magnitude2D() < m_RemovalDist) ||
+        m_bCreatedByScript)
+    {
+        int16 Brightness = CGeneral::GetRandomNumber() & 127;
+
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, m_vLocation, CVector(0.0f, 0.0f, 0.0f), 8.0f,
+                               Brightness / 512.0f, Brightness / 512.0f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+    }
+    else
+    {
+        if (m_Strength <= 1.0f)
+            Extinguish();
+        else
+        {
+            m_Strength -= 1.0f;
+            m_nTimeToBurn = CTimer::GetTimeInMilliseconds() + 7000;
+            CreateFxSysForStrength(&m_vLocation, NULL);
+        }
+    }
+}
+
