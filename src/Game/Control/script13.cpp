@@ -38,15 +38,12 @@ public:
     static void GetRidOfPlayerProstitute();
 };
 
-#ifdef NONMATCHING
-// One difference: in case 2606 the original has the `new` temporary at [esp+0x14] and vTarget at [esp+0x20], where cl puts
-// vTarget at [esp+0x14] and the temporary at [esp+0x20]. Declaring pTask first, building the vector in the call or using
-// a function-scope vector don't give that. Everything else, the exception funclet aside, is the same.
 Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
     CPed *pPed;
     CVehicle *pVehicle;
+    CVector vec;
     CPlayerInfo *pPlayer;
     Char *pString;
 
@@ -173,8 +170,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case 2613:
         CollectParameters(5);
+        vec.x = *(float *)&ScriptParams[0];
+        vec.y = *(float *)&ScriptParams[1];
+        vec.z = *(float *)&ScriptParams[2];
         {
-            CVector vec(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]);
             float fTemp = *(float *)&ScriptParams[3];
 
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[4]);
@@ -238,11 +237,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case 2622:
         CollectParameters(6);
+        vec.x = *(float *)&ScriptParams[0];
+        vec.y = *(float *)&ScriptParams[1];
+        vec.z = *(float *)&ScriptParams[2];
         {
-            CVector vec;
-            vec.x = *(float *)&ScriptParams[0];
-            vec.y = *(float *)&ScriptParams[1];
-            vec.z = *(float *)&ScriptParams[2];
             CVector vec2;
             vec2.x = *(float *)&ScriptParams[3];
             vec2.y = *(float *)&ScriptParams[4];
@@ -291,7 +289,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     case 2624:
         CollectParameters(4);
         {
-            CVector vec(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1], *(float *)&ScriptParams[2]);
+            vec.x = *(float *)&ScriptParams[0];
+            vec.y = *(float *)&ScriptParams[1];
+            vec.z = *(float *)&ScriptParams[2];
+
             int32 nColID = ScriptParams[3];
             int32 nMarkerIndex = C3dMarkers::User3dMarkerSet(vec.x, vec.y, vec.z, nColID);
 
@@ -317,7 +318,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         {
             float fMult = *(float *)&ScriptParams[0];
 
-            if (fMult > 0.0f)
+            if (fMult > 0.0)
             {
                 CVehicle::ms_fRailTrackResistance = fMult * CVehicle::ms_fRailTrackResistanceDefault;
             }
@@ -377,4 +378,3 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
