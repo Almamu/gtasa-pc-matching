@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e6ed0,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?PlayPoliceScannerDialogue@CAEPoliceScannerAudioEntity@@AAEXPAUtScannerSlot@@0@Z,matching,144,90,,,,
 4e6f60,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?PlayLoadedDialogue@CAEPoliceScannerAudioEntity@@AAEXXZ,matching,592,90,83c070,32,cc,83c070
 4e71b0,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?DisableScanner@CAEPoliceScannerAudioEntity@@SAXEE@Z,matching,48,90,,,,
+4e71e0,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?AddAudioEvent@CAEPoliceScannerAudioEntity@@QAEXHHABVCVector@@@Z,matching,944,90,,,,
 4e7590,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?UpdateParameters@CAEPoliceScannerAudioEntity@@UAEXPAVCAESound@@F@Z,matching,160,90,,,,
 4e7630,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?Service@CAEPoliceScannerAudioEntity@@SAXXZ,nonmatching,320,90,,,,
 84ca90,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
