@@ -49,6 +49,8 @@ name,label
 ?d2fxModels@@3V?$CStore@VC2dEffect@@$0GE@@@A,_d2fxModels
 ?ms_lastPositionSearched@CModelInfo@@0HA,unk_aae948
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+_RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic
+_RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 __local_src_Game_ModelInfo_ModelInfo__$Ed[_ms_atomicModelStore],unknown_libname_156
 __local_src_Game_ModelInfo_ModelInfo__$Ed[_ms_clumpModelStore],unknown_libname_162
 __local_src_Game_ModelInfo_ModelInfo__$Ed[_ms_damageAtomicModelStore],unknown_libname_157
