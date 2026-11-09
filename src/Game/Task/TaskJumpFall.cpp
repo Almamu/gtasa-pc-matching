@@ -736,6 +736,9 @@ CTask *CTaskComplexFallAndStayDown::CreateSubTask(const int iSubTaskType)
     case CTaskTypes::TASK_SIMPLE_FALL:
         pSubTask = new CTaskSimpleFall(m_animID, m_animGroup, 99999999);
         break;
+    case CTaskTypes::TASK_FINISHED:  // PC's: Android has only the fall
+        pSubTask = NULL;
+        break;
     }
     return pSubTask;
 }
@@ -1608,8 +1611,11 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed *pPed)
             fAnimTime -= 1.0f;
     }
 
-    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
-                                           fAnimTime < 0.5f ? ANIM_STD_JUMP_LAUNCH : ANIM_STD_JUMP_LAUNCH_R, 8.0f);
+    // PC's: a double 0.5, and two calls where Android picks the anim with ?:
+    if (fAnimTime < 0.5)
+        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH, 8.0f);
+    else
+        m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH_R, 8.0f);
 
     if (pPed->GetPlayerData())
         m_pAnim->SetSpeed(CStats::GetFatAndMuscleModifier(STAT_MODIFIER_JUMP_SPEED));
@@ -2283,9 +2289,13 @@ void CTaskSimpleClimb::StartAnim(CPed *pPed)
         if (m_pAnim)
             m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 
-        m_pAnim = CAnimManager::BlendAnimation(
-            (RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
-            m_nHeightForAnim == CLIMB_FINISHED_V ? ANIM_STD_CLIMB_VAULTFINISH : ANIM_STD_CLIMB_STANDFINISH, 1000.0f);
+        // PC's: two calls, where Android picks the anim with ?:
+        if (m_nHeightForAnim == CLIMB_FINISHED_V)
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTFINISH,
+                                                   1000.0f);
+        else
+            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDFINISH,
+                                                   1000.0f);
         m_bChangeAnimation = false;
         m_bChangePosition = true;
         break;
@@ -2297,14 +2307,10 @@ void CTaskSimpleClimb::StartAnim(CPed *pPed)
 
         if (pPed->GetPlayerData() && m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
         {
-            switch (m_pAnim->GetAnimId())
-            {
-            case ANIM_STD_CLIMB_PULLUP:
-            case ANIM_STD_CLIMB_STANDUP:
-            case ANIM_STD_CLIMB_VAULTOVER:
+            // PC's: tests of the 16-bit ID, where Android has a switch
+            if (m_pAnim->GetAnimId() == ANIM_STD_CLIMB_PULLUP || m_pAnim->GetAnimId() == ANIM_STD_CLIMB_STANDUP ||
+                m_pAnim->GetAnimId() == ANIM_STD_CLIMB_VAULTOVER)
                 m_pAnim->SetSpeed(CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CLIMB_SPEED));
-                break;
-            }
         }
     }
 }
