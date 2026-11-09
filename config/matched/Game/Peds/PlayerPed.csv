@@ -27,6 +27,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 609310,src/Game/Peds/PlayerPed.cpp,?GetEventPriority@CEventNewGangMember@@UBEHXZ,matching,16,90,,,,
 609320,src/Game/Peds/PlayerPed.cpp,?GetEventPriority@CEventDontJoinPlayerGroup@@UBEHXZ,matching,16,90,,,,
 609330,src/Game/Peds/PlayerPed.cpp,?GetEventPriority@CEventPlayerCommandToGroupGather@@UBEHXZ,matching,16,90,,,,
+609340,src/Game/Peds/PlayerPed.cpp,?GetIsReloading@CTaskSimpleUseGun@@QBE_NXZ,matching,32,90,,,,
+609370,src/Game/Peds/PlayerPed.cpp,?GetFleeEntity@CTaskComplexSmartFleeEntity@@QBEPBVCEntity@@XZ,matching,16,90,,,,
 609380,src/Game/Peds/PlayerPed.cpp,?IsRecruitCheatActive@CCheat@@SAEXZ,matching,48,90,,,,
 6093b0,src/Game/Peds/PlayerPed.cpp,??1CPlayerPed@@UAE@XZ,matching,224,90,83ec10,32,cc,83ec10
 609490,src/Game/Peds/PlayerPed.cpp,?SetMoveAnim@CPlayerPed@@UAEXXZ,matching,16,90,,,,
