@@ -102,6 +102,7 @@ name,label
 ?GetMoveStateFromGoToTask@CPedIntelligence@@QBEHXZ,sub_601d70
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
+?GetSenseRange@CPedIntelligence@@QBEMXZ,sub_4abea0
 ?GetSubTask@CTaskComplex@@UBEPAVCTask@@XZ,_ZNK12CTaskComplex10GetSubTaskEv
 ?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorRun@@UBEHXZ,_ZNK46CTaskComplexUseClosestFreeScriptedAttractorRun11GetTaskTypeEv
 ?GetTaskType@CTaskComplexUseClosestFreeScriptedAttractorSprint@@UBEHXZ,_ZNK49CTaskComplexUseClosestFreeScriptedAttractorSprint11GetTaskTypeEv
