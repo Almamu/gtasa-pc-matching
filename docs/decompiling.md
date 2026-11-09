@@ -219,6 +219,32 @@ like those in code, so each entry of a vtable has to go to the right function, b
 A global that doesn't exist in the original has nowhere to go yet, as there's no asm for it to stand in for, and a draft
 can't use one.
 
+## Static initialisers
+
+A global with a constructor, or one set from something `cl` doesn't fold (`const float b = a / 16.0f;`), gets a dynamic
+initialiser: a function of its own in `.text$yc`, which the CRT calls through `.CRT$XCU`, and for a destructor a second one
+in `.text$yd` that the first hands to `atexit`. They're all at the end of `.text` ("Static initializers", from `849580`),
+each file's together. `cl` calls both kinds `_$E<n>`, numbered through the whole file, headers included, so one more in a
+header renumbers the rest. `config/matched/` names them by the global they're for instead:
+
+- `_$E[<decorated global>]` is the initialiser whose last reference to data is that global, as what it builds or stores
+  to comes last. One with no reference to data (a trivial constructor and a real destructor) goes by its `atexit`
+  function's.
+- `_$Ed[<decorated global>]` is the function `_$E[<global>]` hands to `atexit`. One no initialiser hands over, the
+  destructor of a function's `static` object, goes by its own last reference to data.
+
+```sh
+python3 tools/try-func.py src/Game/Core/TimeCycle.cpp     # lists them by key
+python3 tools/try-func.py src/Game/Core/TimeCycle.cpp 84e7b0 --symbol '_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A]' --accept
+```
+
+`--symbol` takes the `_$E<n>` from `llvm-objdump -t` too, and `--accept` writes the key either way, as it does for the
+`__local_` alias of an `atexit` function that compiled code refers to. A key that names no function in the file, or more
+than one, stops `build.py` and `try-func.py` with the key, the unit and what it found. More than one takes two
+initialisers that end on the same address (`int *p = (f(), &g);` twice); give that one its `_$E<n>`, which is as fragile
+as it always was. The asm's `.CRT$XCU` table is what's linked, so they run in the original's order, and the build's own is
+thrown away.
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than the

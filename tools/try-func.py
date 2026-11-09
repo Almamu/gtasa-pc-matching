@@ -27,6 +27,11 @@ what other code calls its labels in config/labels/, so the build can link it. Ea
 Game/Core/KeyGen.csv for src/Game/Core/KeyGen.cpp. A draft's references can't be worked out from the bytes, so what the
 link says is missing goes in its config/aliases/ file by hand.
 
+cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included, so
+they're recorded by the global they're for, which doesn't change: _$E[?g@@3HA] for the initialiser whose last reference
+to data is g, _$Ed[?g@@3HA] for the function it hands atexit (coff.Object.initialiser_keys). Either name works for
+--symbol, and accepting one writes the key.
+
 An equivalent function is one config/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are cl's
 but for the forms the crack's assembler chose. It's compared instruction by instruction, only where the crack rewrote
 it, and everything else is held to the bytes as before. Its row says equivalent, and the build still links its asm.
@@ -533,8 +538,9 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     index = obj.functions()[symbol]
     size = original.sizes[address][0]
     used = obj.code_size(index)
+    # an initialiser's number changes with what's above it, and its key doesn't
     row = {
-        "address": f"{address:x}", "source": source, "symbol": symbol, "status": status, "size": size,
+        "address": f"{address:x}", "source": source, "symbol": obj.stable.get(symbol, symbol), "status": status, "size": size,
         "fill": fill_after(original, address, used, size),
         "funclets": "", "funclet_size": "", "funclet_fill": "", "funclet_files": "",
     }
@@ -637,12 +643,15 @@ def main():
             equivalent = options.equivalent or (was == EQUIVALENT and not options.accept)
             jobs = [(address, options.symbol, EQUIVALENT if equivalent else MATCHING)]
         elif not options.all:
-            print("\n".join(sorted(set(compiled(options.draft).functions()) - {symbol for _, symbol, _ in jobs})))
+            obj = compiled(options.draft)
+            # initialisers by their keys only
+            print("\n".join(sorted(set(obj.functions()) - set(obj.stable) - {symbol for _, symbol, _ in jobs})))
         for address, symbol, status in jobs:
             # accepting one goes by the matching build, which doesn't define NONMATCHING, so it has to have left its #ifdef
             obj = compiled(options.draft or (status == NONMATCHING and not options.accept))
             if symbol not in obj.functions():
-                print(f"{symbol} isn't in {source}")
+                why = obj.missing(symbol)
+                print(f"{symbol} isn't in {source}" + (f": {why}" if why else ""))
                 failed += 1
                 continue
             targets_now = {}

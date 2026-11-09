@@ -53,3 +53,7 @@ relocation is that global, and the `.text$yd` function it hands to `atexit` by t
 Until then, a header gaining the six `const float`s above (which could also replace Frontend.cpp's
 `extern float MIN_HORIZONTAL_ACCEL` and handlingMgr.cpp's `static float GAME_ACCELERATION_CONST`) breaks every accepted
 `_$E` row in the files that include it.
+
+**Since 2026-11-09:** they have that stable name, `_$E[global]` and `_$Ed[global]`, and the five rows above are recorded
+by it ([Static initialisers](../decompiling.md#static-initialisers)). A header gaining the six `const float`s now only
+renumbers `_$E<n>`, which no row uses.

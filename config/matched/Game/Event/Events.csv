@@ -454,5 +454,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b7c80,src/Game/Event/Events.cpp,??_GCEvent@@UAEPAXI@Z,matching,80,90,,,,
 4b7cd0,src/Game/Event/Events.cpp,?Add@CInformGroupEventQueue@@SA_NPAVCPed@@PAVCPedGroup@@PAVCEvent@@@Z,nonmatching,288,90,,,,
 4b7df0,src/Game/Event/Events.cpp,?InformGroup@CEventEditableResponse@@QBE_NPAVCPed@@@Z,matching,96,90,,,,
-84ba30,src/Game/Event/Events.cpp,_$E1,matching,48,90,,,,
-84ba60,src/Game/Event/Events.cpp,_$E4,matching,48,90,,,,
+84ba30,src/Game/Event/Events.cpp,_$E[?ms_informFriendsEvents@CInformFriendsEventQueue@@0PAVCInformFriendsEvent@@A],matching,48,90,,,,
+84ba60,src/Game/Event/Events.cpp,_$E[?ms_informGroupEvents@CInformGroupEventQueue@@0PAVCInformGroupEvent@@A],matching,48,90,,,,
