@@ -12,3 +12,8 @@ help, and neither did `Camera.h` or `PedIntelligence.h` changes, which weren't t
 `origin/main` was merged, and four more `CWeapon` declarations (`FireSniper`, `FireM16_1stPerson`, `DoDoomAiming`,
 `DoDriveByAutoAiming`) brought the full build back to `matches` with `FindNearestTargetEntityWithScreenCoors` still in
 (#39, Weapon.cpp part 2). It behaves like a count or hash of what EventHandler.cpp sees, not like any one name.
+
+Adding Android's one-line getter `cTransmission::GetGearMaxVel` to `Transmission.h` flipped it too, at the end of the
+class or in Android's place, and so did a second getter alongside it. Making the private `m_GearRatio` public and reading
+`m_GearRatio[Gear].fMaxVelocity` in the one caller (`CAEVehicleAudioEntity::ProcessPlayerVehicleEngine`, #137) adds no
+declaration and kept it matching.

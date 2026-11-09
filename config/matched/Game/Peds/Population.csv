@@ -43,7 +43,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 612240,src/Game/Peds/Population.cpp,?FindNumberOfPedsWeCanPlaceOnBenches@CPopulation@@SAHXZ,matching,128,90,,,,
 6122c0,src/Game/Peds/Population.cpp,?RemoveAllRandomPeds@CPopulation@@SAXXZ,matching,96,90,,,,
 612320,src/Game/Peds/Population.cpp,?TestRoomForDummyObject@CPopulation@@SA_NPAVCObject@@@Z,matching,128,90,,,,
-6123a0,src/Game/Peds/Population.cpp,?TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z,nonmatching,880,90,,,,
+6123a0,src/Game/Peds/Population.cpp,?TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z,matching,880,90,,,,
 612710,src/Game/Peds/Population.cpp,?AddPed@CPopulation@@SAPAVCPed@@W4ePedType@@IABVCVector@@_N@Z,matching,1472,90,83edc0,128,cc,83edc0
 612cd0,src/Game/Peds/Population.cpp,?AddDeadPedInFrontOfCar@CPopulation@@SAPAVCPed@@ABVCVector@@PAVCVehicle@@@Z,nonmatching,704,90,83ee40,48,cc,83ee40
 612f90,src/Game/Peds/Population.cpp,?ChooseCivilianOccupation@CPopulation@@SAH_N0HHH000PAD@Z,nonmatching,496,90,,,,

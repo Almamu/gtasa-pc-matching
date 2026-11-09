@@ -158,7 +158,7 @@ typedef struct
 class CVehicle : public CPhysical
 {
 public:
-    static bool ms_forceVehicleLightsOff;
+    static bool8 ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
     static float ms_fRailTrackResistanceDefault;

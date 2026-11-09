@@ -2433,11 +2433,6 @@ void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *Clos
     }
 }
 
-#ifdef NONMATCHING
-// Differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): a 1-byte `nop` for the loop padding and two `nop`s
-// after the `ret`. Besides those, the original reads iPathSize once, before route.Clear(), and keeps it in esi, where
-// ours reads it again on each pass after Add's stores.
 void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, const CVector &TargetCoors,
                              const CNodeAddress &StartNode, CNodeRoute &route)
 {
@@ -2452,7 +2447,6 @@ void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, c
     for (int i = 0; i < iPathSize; i++)
         route.Add(pathNodes[i]);
 }
-#endif
 
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
 // docs/decompiling.md; the cracked exe has a jmp at its start): `cmp dl, al` is `38 C2` where cl has `3A D0`. Otherwise

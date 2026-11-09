@@ -508,8 +508,6 @@ void CObject::DeleteAllMissionObjects()
     }
 }
 
-#ifdef NONMATCHING
-// the x term's two GetPosition()s are in ebp and ebx, the other way round from the original's, and nothing else differs
 void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
 {
     CObjectPool &pool = CPools::GetObjectPool();
@@ -520,11 +518,11 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
         CObject *pObject = pool.GetSlot(i);
         if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT)
         {
-            float fDistSqr = (Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
-                             (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
-                             (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z);
-
-            if (fDistSqr < Radius * Radius)
+            // Android's DistSqr local isn't kept: with it, the x term loads its two GetPosition()s the other way round
+            if ((Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
+                    (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
+                    (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z) <
+                Radius * Radius)
             {
                 CWorld::Remove(pObject);
                 delete pObject;
@@ -532,7 +530,6 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
         }
     }
 }
-#endif
 
 float CObject::GetRopeHeight()
 {

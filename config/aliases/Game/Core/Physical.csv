@@ -17,6 +17,7 @@ name,label
 ?ApplyFriction@CPhysical@@QAEXXZ,_ZN9CPhysical13ApplyFrictionEv
 ?ApplyFriction@CPhysical@@QAE_NMAAVCColPoint@@@Z,_ZN9CPhysical13ApplyFrictionEfR9CColPoint
 ?ApplyFriction@CPhysical@@QAE_NPAV1@MAAVCColPoint@@@Z,_ZN9CPhysical13ApplyFrictionEPS_fR9CColPoint
+?ApplySoftCollision@CPhysical@@QAE_NPAV1@AAVCColPoint@@AAM2@Z,_ZN9CPhysical18ApplySoftCollisionEPS_R9CColPointRfS3_
 ?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,_ZN9CPhysical18ApplySoftCollisionEP7CEntityR9CColPointRf
 ?ApplySpeed@CPhysical@@QAEXXZ,_ZN9CPhysical10ApplySpeedEv
 ?CheckCollision@CPhysical@@QAE_NXZ,_ZN9CPhysical14CheckCollisionEv

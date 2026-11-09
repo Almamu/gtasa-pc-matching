@@ -38,7 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 565000,src/Game/Core/World.cpp,?FindObjectsKindaCollidingSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@M_NPAFFPAPAVCEntity@@@Z,matching,224,90,,,,
 5650e0,src/Game/Core/World.cpp,?FindObjectsIntersectingCubeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@1PAFFPAPAVCEntity@@@Z,matching,288,90,,,,
 565200,src/Game/Core/World.cpp,?FindObjectsIntersectingAngledCollisionBoxSectorList@CWorld@@SAXAAVCPtrList@@ABVCBox@@ABVCMatrix@@ABVCVector@@PAFFPAPAVCEntity@@@Z,matching,256,90,,,,
-565300,src/Game/Core/World.cpp,?FindMissionEntitiesIntersectingCubeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@1PAFFPAPAVCEntity@@_N44@Z,nonmatching,336,90,,,,
+565300,src/Game/Core/World.cpp,?FindMissionEntitiesIntersectingCubeSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@1PAFFPAPAVCEntity@@_N44@Z,matching,336,90,,,,
 565450,src/Game/Core/World.cpp,?FindNearestObjectOfTypeSectorList@CWorld@@SAXHAAVCPtrList@@ABVCVector@@M_NPAPAVCEntity@@PAM@Z,matching,192,90,,,,
 565510,src/Game/Core/World.cpp,?RemoveReferencesToDeletedObject@CWorld@@SAXPAVCEntity@@@Z,matching,256,90,,,,
 565610,src/Game/Core/World.cpp,?SetPedsOnFire@CWorld@@SAXMMMMPAVCEntity@@@Z,matching,496,90,,,,
