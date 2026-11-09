@@ -158,3 +158,53 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     static CVector ComputeEvasiveStepMoveDir(const CPed &ped, CVehicle *pVehicle);
 };
+
+// 0x4c bytes (operator new's size in CEventHandler::ComputeBuildingCollisionResponse)
+class CTaskComplexWalkRoundBuildingAttempt : public CTaskComplex
+{
+public:
+    static const int ms_iMaxAttempts;
+    static const float ms_SmallMovedEpsSqr;
+    static const float ms_LargeMovedEpsSqr;
+private:
+    CPointRoute *m_pRoute;
+    CPointRoute *m_pCrapRoute;
+protected:
+    CVector m_vTarget;
+    CVector m_vPos;
+    CVector m_vNormal;
+    CEntity *m_TargetEntity;
+    CVector m_OffsetVector;
+    int8 m_iMoveState;
+    uint8 m_bIsHeadOnCollision : 1;
+    uint8 m_bRouteComplete : 1;
+    uint8 m_bTrackingEntity : 1;
+    uint8 m_bCrapRouteComplete : 1;
+    uint8 m_bGivingUp : 1;
+    uint8 m_bRouteTaskHasBeenSet : 1;
+private:
+    int8 m_iAttempts;
+public:
+    CTaskComplexWalkRoundBuildingAttempt(const int, const CVector &, const CVector &, const CVector &, const bool);
+    CTaskComplexWalkRoundBuildingAttempt(const int, CEntity *, const CVector &, const CVector &, const CVector &,
+                                         const bool);
+    virtual ~CTaskComplexWalkRoundBuildingAttempt();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+class CTaskComplexMoveBackAndJump : public CTaskComplex
+{
+public:
+    CTaskComplexMoveBackAndJump();
+    virtual ~CTaskComplexMoveBackAndJump();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};

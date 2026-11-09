@@ -150,6 +150,7 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetEntitySeekPosCalculator(const T &seekPosCalculator) { m_entitySeekPosCalculator = seekPosCalculator; }
+    CEntity *GetSeekEntity() const { return m_pEntity; }
     void SetTargetRadius(const float fTargetRadius)
     {
         if (fTargetRadius != m_fTargetRadius)

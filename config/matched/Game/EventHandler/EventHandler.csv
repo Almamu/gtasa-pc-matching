@@ -58,6 +58,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4bd6a0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,1248,90,83b210,96,cc,83b210
 4bdb80,src/Game/EventHandler/EventHandler.cpp,?ComputePedCollisionWithPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,3152,90,83b270,304,cc,83b270
 4be7d0,src/Game/EventHandler/EventHandler.cpp,?ComputePedCollisionWithPlayerResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,2784,90,83b3a0,192,90,83b3a0
+4bf2b0,src/Game/EventHandler/EventHandler.cpp,?ComputeBuildingCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,1792,90,83b460,176,cc,83b460
 4c1590,src/Game/EventHandler/EventHandler.cpp,?ComputePedEnteredVehicleResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,896,90,83b740,128,cc,83b740
 4c1910,src/Game/EventHandler/EventHandler.cpp,?ComputePedToChaseResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83b7c0,32,cc,83b7c0
 4c2610,src/Game/EventHandler/EventHandler.cpp,?ComputePotentialPedCollideResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,560,90,83b990,32,90,83b990

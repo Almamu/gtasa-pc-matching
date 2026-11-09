@@ -118,6 +118,9 @@ public:
 
 class CBuildingPotentialCollisionScanner
 {
+public:
+    static const float ms_fNormalZThreshold;
+private:
     CTaskTimer m_timer;
 public:
     void ScanForBuildingPotentialCollisionEvents(const CPed &ped);
