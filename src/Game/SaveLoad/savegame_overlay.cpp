@@ -45,6 +45,9 @@
 #include "../Control/carctrl.h"
 #include "../Peds/copped.h"
 #include "../Renderer/specialfx.h"
+#include "../Control/script.h"
+#include "../Buildings/Building.h"
+#include "../Core/Dummy.h"
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
 #include "../Core/Camera.h"
@@ -1884,4 +1887,329 @@ bool CPools::LoadPedPool()
         CWorld::Add(pNewPed);
     }
     return true;
+}
+
+bool CPlayerPed::Save()
+{
+    int32 SizeOfSaveStructure = sizeof(CPlayerPedDataSaveStructure);
+    CPlayerPedDataSaveStructure PlayerPedDataSaveStructure;
+    PlayerPedDataSaveStructure.Construct(GetPlayerData());
+    CPed::Save();
+    CGenericGameStorage::SaveDataToWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::SaveDataToWorkBuffer(&PlayerPedDataSaveStructure, sizeof(CPlayerPedDataSaveStructure));
+    return true;
+}
+
+bool CPlayerPed::Load()
+{
+    int32 SizeOfSaveStructure;
+    CPlayerPedDataSaveStructure PlayerPedDataSaveStructure;
+    CPed::Load();
+    CGenericGameStorage::LoadDataFromWorkBuffer(&SizeOfSaveStructure, sizeof(SizeOfSaveStructure));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&PlayerPedDataSaveStructure, sizeof(CPlayerPedDataSaveStructure));
+    PlayerPedDataSaveStructure.Extract(GetPlayerData());
+    return true;
+}
+
+// unlike Android's, no data fences, no mission script or its area, no streamed scripts, no script resources and no odd
+// job state, and the global variables go in 51200-byte pieces
+void CTheScripts::Save()
+{
+    Int32 NumberOfBytesForGlobalVariables, NumberOfActiveScripts;
+    UInt32 loop, EntType, BuildingIndex, EntityIndex;
+    UInt8 *pTempProgramCounter;
+    CRunningScript *pCurrActiveScript;
+    UInt32 StackPointer;
+    UInt16 ScriptIndex;
+    Int32 ScriptSpaceIndex, BytesToSave;
+
+    pTempProgramCounter = &ScriptSpace[3];
+    NumberOfBytesForGlobalVariables = ReadInt32FromScript(pTempProgramCounter);
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfBytesForGlobalVariables,
+                                              sizeof(NumberOfBytesForGlobalVariables));
+
+    ScriptSpaceIndex = 0;
+    BytesToSave = NumberOfBytesForGlobalVariables;
+    while (BytesToSave > 51200)
+    {
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptSpace[ScriptSpaceIndex], 51200);
+        ScriptSpaceIndex += 51200;
+        BytesToSave -= 51200;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&ScriptSpace[ScriptSpaceIndex], BytesToSave);
+
+    for (loop = 0; loop < 70; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptsForBrains.ScriptBrainArray[loop],
+                                                  sizeof(script_brain_struct));
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&OnAMissionFlag, sizeof(OnAMissionFlag));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LastMissionPassedTime, sizeof(LastMissionPassedTime));
+
+    // the swapped buildings and the invisible entities as a code (0 none, 2 a building, 3 an object, 4 a dummy: the
+    // script's own, not ENTITY_TYPE_*) and their pool index + 1 (0 for none)
+    for (loop = 0; loop < 25; loop++)
+    {
+        if (BuildingSwapArray[loop].pBuilding)
+        {
+            EntType = 2;
+            BuildingIndex = CPools::GetBuildingPool().GetJustIndex_NoFreeAssert(BuildingSwapArray[loop].pBuilding) + 1;
+        }
+        else
+        {
+            EntType = 0;
+            BuildingIndex = 0;
+        }
+        CGenericGameStorage::SaveDataToWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::SaveDataToWorkBuffer(&BuildingIndex, sizeof(BuildingIndex));
+        CGenericGameStorage::SaveDataToWorkBuffer(&BuildingSwapArray[loop].NewModelIndex, sizeof(Int32));
+        CGenericGameStorage::SaveDataToWorkBuffer(&BuildingSwapArray[loop].OldModelIndex, sizeof(Int32));
+    }
+
+    for (loop = 0; loop < 20; loop++)
+    {
+        if (InvisibilitySettingArray[loop].pEntity)
+        {
+            if (InvisibilitySettingArray[loop].pEntity->GetIsTypeBuilding())
+            {
+                EntType = 2;
+                EntityIndex = CPools::GetBuildingPool().GetJustIndex_NoFreeAssert(
+                                  (CBuilding *)InvisibilitySettingArray[loop].pEntity) +
+                              1;
+            }
+            else if (InvisibilitySettingArray[loop].pEntity->GetIsTypeObject())
+            {
+                EntType = 3;
+                EntityIndex = CPools::GetObjectPool().GetJustIndex_NoFreeAssert(
+                                  (CObject *)InvisibilitySettingArray[loop].pEntity) +
+                              1;
+            }
+            else if (InvisibilitySettingArray[loop].pEntity->GetIsTypeDummy())
+            {
+                EntType = 4;
+                EntityIndex =
+                    CPools::GetDummyPool().GetJustIndex_NoFreeAssert((CDummy *)InvisibilitySettingArray[loop].pEntity) +
+                    1;
+            }
+        }
+        else
+        {
+            EntType = 0;
+            EntityIndex = 0;
+        }
+        CGenericGameStorage::SaveDataToWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::SaveDataToWorkBuffer(&EntityIndex, sizeof(EntityIndex));
+    }
+
+    for (loop = 0; loop < 20; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&VehicleModelsBlockedByScript[loop], sizeof(Int32));
+
+    for (loop = 0; loop < 10; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptConnectLodsObjects[loop], sizeof(connect_lods_objects));
+
+    for (loop = 0; loop < 8; loop++)
+        CGenericGameStorage::SaveDataToWorkBuffer(&ScriptAttachedAnimGroups[loop], sizeof(anim_group_attached_to_char));
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&bUsingAMultiScriptFile, sizeof(bUsingAMultiScriptFile));
+    CGenericGameStorage::SaveDataToWorkBuffer(&bPlayerHasMetDebbieHarry, sizeof(bPlayerHasMetDebbieHarry));
+    CGenericGameStorage::SaveDataToWorkBuffer(&MainScriptSize, sizeof(MainScriptSize));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LargestMissionScriptSize, sizeof(LargestMissionScriptSize));
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfMissionScripts, sizeof(NumberOfMissionScripts));
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfExclusiveMissionScripts,
+                                              sizeof(NumberOfExclusiveMissionScripts));
+    CGenericGameStorage::SaveDataToWorkBuffer(&LargestNumberOfMissionScriptLocalVariables,
+                                              sizeof(LargestNumberOfMissionScriptLocalVariables));
+
+    NumberOfActiveScripts = 0;
+    pCurrActiveScript = pActiveScripts;
+    while (pCurrActiveScript)
+    {
+        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1)
+            NumberOfActiveScripts++;
+        pCurrActiveScript = pCurrActiveScript->pNext;
+    }
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfActiveScripts, sizeof(NumberOfActiveScripts));
+
+    // the scripts are saved from the last one back, so that loading them in order rebuilds the list
+    pCurrActiveScript = pActiveScripts;
+    while (pCurrActiveScript->pNext)
+        pCurrActiveScript = pCurrActiveScript->pNext;
+
+    while (pCurrActiveScript)
+    {
+        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1)
+        {
+            ScriptIndex = GetScriptIndexFromPointer(pCurrActiveScript);
+            CGenericGameStorage::SaveDataToWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(pCurrActiveScript, sizeof(CRunningScript));
+
+            StackPointer = pCurrActiveScript->PCPointer - ScriptSpace;
+            CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
+            for (loop = 0; loop < 8; loop++)
+            {
+                StackPointer = !pCurrActiveScript->PCStack[loop] ? 0 : pCurrActiveScript->PCStack[loop] - ScriptSpace;
+                CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
+            }
+        }
+        pCurrActiveScript = pCurrActiveScript->pPrevious;
+    }
+}
+
+// unlike Android's, no script globals cleared, no data fences, no mission script, area or streamed scripts, no script
+// resources and no odd job state, and the global variables come in 51200-byte pieces. The invisible entities are found
+// again and hidden
+void CTheScripts::Load()
+{
+    Int32 NumberOfBytesForGlobalVariables, NumberOfActiveScripts;
+    UInt32 loop, EntType, BuildingIndex, EntityIndex, loop2;
+    Int16 TempInt16;
+    Int32 TempInt32;
+    CRunningScript *pNewScript;
+    CRunningScript *pTempNext, *pTempPrevious;
+    UInt32 StackPointer;
+    UInt16 ScriptIndex;
+    Int32 ScriptSpaceIndex, BytesToLoad;
+
+    Init();
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfBytesForGlobalVariables,
+                                                sizeof(NumberOfBytesForGlobalVariables));
+
+    ScriptSpaceIndex = 0;
+    BytesToLoad = NumberOfBytesForGlobalVariables;
+    while (BytesToLoad > 51200)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptSpace[ScriptSpaceIndex], 51200);
+        ScriptSpaceIndex += 51200;
+        BytesToLoad -= 51200;
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptSpace[ScriptSpaceIndex], BytesToLoad);
+
+    for (loop = 0; loop < 70; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptsForBrains.ScriptBrainArray[loop],
+                                                    sizeof(script_brain_struct));
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&OnAMissionFlag, sizeof(OnAMissionFlag));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&LastMissionPassedTime, sizeof(LastMissionPassedTime));
+
+    for (loop = 0; loop < 25; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&BuildingIndex, sizeof(BuildingIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&BuildingSwapArray[loop].NewModelIndex, sizeof(Int32));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&BuildingSwapArray[loop].OldModelIndex, sizeof(Int32));
+
+        // the codes CTheScripts::Save writes (2 a building; 1 isn't written)
+        switch (EntType)
+        {
+        case 0:
+            BuildingSwapArray[loop].pBuilding = NULL;
+            break;
+        case 1:
+            BuildingIndex--;
+            break;
+        case 2:
+            BuildingIndex--;
+            BuildingSwapArray[loop].pBuilding = CPools::GetBuildingPool().GetSlot(BuildingIndex);
+            break;
+        }
+
+        if (BuildingSwapArray[loop].pBuilding)
+        {
+            CBuilding *pBuilding = BuildingSwapArray[loop].pBuilding;
+            CWorld::Remove(pBuilding);
+            pBuilding->ReplaceWithNewModel(BuildingSwapArray[loop].NewModelIndex);
+            CWorld::Add(pBuilding);
+        }
+    }
+
+    for (loop = 0; loop < 20; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&EntType, sizeof(EntType));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&EntityIndex, sizeof(EntityIndex));
+
+        // the codes CTheScripts::Save writes (2 a building, 3 an object, 4 a dummy; 1 isn't written)
+        switch (EntType)
+        {
+        case 0:
+            InvisibilitySettingArray[loop].pEntity = NULL;
+            break;
+        case 1:
+            EntityIndex--;
+            break;
+        case 2:
+            EntityIndex--;
+            InvisibilitySettingArray[loop].pEntity = CPools::GetBuildingPool().GetSlot(EntityIndex);
+            break;
+        case 3:
+            EntityIndex--;
+            InvisibilitySettingArray[loop].pEntity = CPools::GetObjectPool().GetSlot(EntityIndex);
+            break;
+        case 4:
+            EntityIndex--;
+            InvisibilitySettingArray[loop].pEntity = CPools::GetDummyPool().GetSlot(EntityIndex);
+            break;
+        }
+
+        if (InvisibilitySettingArray[loop].pEntity)
+        {
+            InvisibilitySettingArray[loop].pEntity->m_nFlags.bIsVisible = false;
+            InvisibilitySettingArray[loop].pEntity->m_nFlags.bUsesCollision = false;
+        }
+    }
+
+    for (loop = 0; loop < 20; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&VehicleModelsBlockedByScript[loop], sizeof(Int32));
+
+    for (loop = 0; loop < 10; loop++)
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptConnectLodsObjects[loop], sizeof(connect_lods_objects));
+
+    for (loop = 0; loop < 8; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptAttachedAnimGroups[loop],
+                                                    sizeof(anim_group_attached_to_char));
+        if (ScriptAttachedAnimGroups[loop].CharModelIndex != -1)
+            ScriptAttachAnimGroupToCharModel(ScriptAttachedAnimGroups[loop].CharModelIndex,
+                                             ScriptAttachedAnimGroups[loop].AnimGroupName);
+    }
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bUsingAMultiScriptFile, sizeof(bUsingAMultiScriptFile));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&bPlayerHasMetDebbieHarry, sizeof(bPlayerHasMetDebbieHarry));
+    // the script sizes stay those of the loaded script file
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt32, sizeof(TempInt32));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt32, sizeof(TempInt32));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt16, sizeof(TempInt16));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt16, sizeof(TempInt16));
+    CGenericGameStorage::LoadDataFromWorkBuffer(&TempInt32, sizeof(TempInt32));
+
+    NumberOfActiveScripts = 0;
+    CRunningScript *pCurrActiveScript = pActiveScripts;
+    while (pCurrActiveScript)
+    {
+        pCurrActiveScript = pCurrActiveScript->pNext;
+        NumberOfActiveScripts++;
+    }
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfActiveScripts, sizeof(NumberOfActiveScripts));
+
+    for (loop = 0; loop < NumberOfActiveScripts; loop++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+        pNewScript = StartNewScript(NULL, ScriptIndex);
+
+        pTempNext = pNewScript->pNext;
+        pTempPrevious = pNewScript->pPrevious;
+        CGenericGameStorage::LoadDataFromWorkBuffer(pNewScript, sizeof(CRunningScript));
+        pNewScript->pNext = pTempNext;
+        pNewScript->pPrevious = pTempPrevious;
+
+        CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
+        pNewScript->PCPointer = ScriptSpace + StackPointer;
+        for (loop2 = 0; loop2 < 8; loop2++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
+            if (StackPointer == 0)
+                pNewScript->PCStack[loop2] = NULL;
+            else
+                pNewScript->PCStack[loop2] = ScriptSpace + StackPointer;
+        }
+    }
 }

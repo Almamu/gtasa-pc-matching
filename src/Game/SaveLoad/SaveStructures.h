@@ -129,3 +129,33 @@ public:
     void Construct(CPed *pPed);
     void Extract(CPed *pPed);
 };
+
+#include "../Core/player.h"
+#include "../Core/Wanted.h"
+#include "../Clothes/clothes.h"
+
+// 0x84 bytes (CPlayerPed::Save writes it with that size): Android's without the wanted multiplier. PC has no copy of
+// Construct or Extract: both are inline in CPlayerPed's Save and Load
+class CPlayerPedDataSaveStructure
+{
+public:
+    int32 m_nWantedLevel;  // 0x00
+    uint8 m_WantedLevel;  // 0x04
+    CPedClothesDesc m_Clothes;  // 0x08
+    int8 m_nChosenWeapon;  // 0x80
+
+    void Construct(CPlayerPedData *pPlayerPedData)
+    {
+        m_nWantedLevel = pPlayerPedData->m_pWanted->m_nWantedLevel;
+        m_WantedLevel = pPlayerPedData->m_pWanted->m_WantedLevel;
+        m_Clothes = *pPlayerPedData->m_pClothes;
+        m_nChosenWeapon = pPlayerPedData->m_nChosenWeapon;
+    }
+    void Extract(CPlayerPedData *pPlayerPedData)
+    {
+        pPlayerPedData->m_pWanted->m_nWantedLevel = m_nWantedLevel;
+        pPlayerPedData->m_pWanted->m_WantedLevel = (eWantedLevel)m_WantedLevel;
+        *pPlayerPedData->m_pClothes = m_Clothes;
+        pPlayerPedData->m_nChosenWeapon = m_nChosenWeapon;
+    }
+};

@@ -1,4 +1,7 @@
 label,base,offset
+CPad__DPadDownJustDown,__placed_f53eea0,0
+CPad__DPadLeftJustDown,__placed_f53eee0,0
+CPad__DPadUpJustDown,__placed_f53ee60,0
 _ZN12CMenuManager10DrawWindowERK5CRectPch5CRGBAhh,__placed_f573ee0,0
 _ZN12CMenuManager10InitialiseEv,__placed_f5744d0,0
 _ZN12CMenuManager10PrintBriefEv,__placed_f576320,0
@@ -40,11 +43,16 @@ _ZN12CMenuManager8StretchXEf,__placed_f5733e0,0
 _ZN12CMenuManager8StretchYEf,__placed_f573410,0
 _ZN12CMenuManagerC2Ev,__placed_f574350,0
 _ZN12CMenuManagerD2Ev,__placed_f579440,0
+_ZN4CPad17DPadRightJustDownEv,__placed_f4410e0,0
 _eh_handler_574350,__placed_x574350,24
 _eh_handler_579440,__placed_x579440,24
 _eh_unwind_574350_0,__placed_x574350,0
 _eh_unwind_579440_0,__placed_x579440,0
 _sub_573C90,__placed_f573c90,0
+loc_4410f4,__placed_f4410e0,20
+loc_53ee74,__placed_f53ee60,20
+loc_53eeb4,__placed_f53eea0,20
+loc_53eef4,__placed_f53eee0,20
 loc_572f18,__placed_f572ec0,88
 loc_572f40,__placed_f572ec0,128
 loc_572faf,__placed_f572ec0,239

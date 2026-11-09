@@ -1,4 +1,8 @@
 label,base,offset
+CEventAcquaintancePedDislike__ctor,__placed_f5ff190,0
+CEventAcquaintancePedDislike__dtor,__placed_f5ff1b0,0
+CEventAcquaintancePedRespect__ctor,__placed_f5ff010,0
+CEventAcquaintancePedRespect__dtor,__placed_f5ff030,0
 CTaskComplexFollowPatrolRoute__m18,__placed_f66ba90,0
 CTaskComplexFollowPatrolRoute__m20,__placed_f670d80,0
 CTaskComplexFollowPatrolRoute__m24,__placed_f670e20,0

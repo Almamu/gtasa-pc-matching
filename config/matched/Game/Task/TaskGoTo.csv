@@ -1,6 +1,10 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 460ce0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexWanderCop@@UBEPAVCTask@@XZ,matching,112,90,837b60,32,cc,837b60
 460d60,src/Game/Task/TaskGoTo.cpp,??_GCTaskComplexWanderCop@@UAEPAXI@Z,matching,32,90,,,,
+5ff010,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedRespect@@QAE@PAVCPed@@@Z,matching,32,90,,,,
+5ff030,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedRespect@@UAE@XZ,matching,16,90,,,,
+5ff190,src/Game/Task/TaskGoTo.cpp,??0CEventAcquaintancePedDislike@@QAE@PAVCPed@@@Z,matching,32,90,,,,
+5ff1b0,src/Game/Task/TaskGoTo.cpp,??1CEventAcquaintancePedDislike@@UAE@XZ,matching,16,90,,,,
 6677a0,src/Game/Task/TaskGoTo.cpp,??1CPatrolRoute@@QAE@XZ,matching,32,90,,,,
 6677c0,src/Game/Task/TaskGoTo.cpp,??8CPatrolRoute@@QBE_NABV0@@Z,matching,176,90,,,,
 667870,src/Game/Task/TaskGoTo.cpp,??9CPatrolRoute@@QBE_NABV0@@Z,matching,32,90,,,,

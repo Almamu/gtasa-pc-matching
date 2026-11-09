@@ -18,6 +18,14 @@ functions (42a630, 53f9a0, 53fa70, 707b40, 71fa40, 7295e0), so Android's ternary
 Still open: `FindPercDependingOnDistToLink` (422620), `SteerAICarTowardsPointInEscort` (4336d0) and
 `GetAIHeliToAttackPlayer` (42f3c0), whose Android locals are all used.
 
+**Update (2026-11-09):** the three left open all match now. `SteerAICarTowardsPointInEscort` (4336d0) matched by dropping
+Android's unused `CarToTarget` (the `GetATanOfXY` call stays as a bare statement) and using Android's temporary
+`CVector(OffsetX, OffsetY, 0.0f)` again. The other two needed exactly two more valued locals (dummy probes: +2 and +6
+matched, +1/3/4/5/7 didn't), and no Android local could go. `FindPercDependingOnDistToLink` (422620) matched with `DistSqr` and
+`Perc` locals, and `GetAIHeliToAttackPlayer` (42f3c0) with `DistSqr` and a `CAutoPilot &AutoPilot` reference. Both are
+marked FAKEMATCH (#1328). Removing `pHeli` counts -1 and `DistSqr` +1. A fast way to find the count a function wants is to add
+`int ddN = 0; ddN++;` lines one at a time with `try-func --flags /DNONMATCHING`. Each try takes about 2 s.
+
 **More (#6, #59, #174, #245, #305):** the same count decides whether `pos.x + radius` loads the position or the radius
 first (`FindMissionEntitiesIntersectingCubeSectorList` 565300, `TestSafeForRealObject` 6123a0), and the scheduling of
 unrelated x87 code far from any `GetPosition()` (`CPhysical::ProcessCollisionSectorList` 54ba60: a reciprocal's copy

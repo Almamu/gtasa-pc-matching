@@ -3,14 +3,18 @@ label,base,offset
 CEntityScanner__dtor,__placed_f603480,0
 CEventHealthLow__ctor,__placed_f5ff440,0
 CEventHealthLow__dtor,__placed_f5ff460,0
+CEventScriptedAttractor__ctor,__placed_f5fef40,0
+CEventScriptedAttractor__dtor,__placed_f5fef70,0
 CMentalState?Process,__placed_f603bf0,0
 CObjectScanner__dtor,__placed_f606050,0
 CPedIntelligence__?ScanPedsForAction,__placed_f600cf0,0
+CPedIntelligence__GetCurrentEvent,__placed_f4abe70,0
 CPedIntelligence__IsRespondingToEvent,__placed_f600db0,0
 CPedIntelligence__TestForStealthKill,__placed_f601e00,0
 CPedIntelligence__initDefaultDecisionMaker,__placed_f600bc0,0
 CPedIntelligence__setMeleeAccuracyA,__placed_f600be0,0
 CPedIntelligence__setMeleeAccuracyB,__placed_f600bf0,0
+CWeather__IsRaining,__placed_f4abf50,0
 _CPool_CPedIntelligence__allocate,__placed_f605ec0,0
 _PedIntelligencePool__release_0,__placed_f607520,0
 _ZN13CEventScanner13ScanForEventsER4CPed,__placed_f607e30,0
@@ -196,6 +200,7 @@ dummy_601BB0,__placed_f601bb0,0
 dummy_6020A0,__placed_f6020a0,0
 jpt_604596,__placed_f604500,3556
 jpt_606BCA,__placed_f606ba0,696
+loc_4abf69,__placed_f4abf50,25
 loc_5ff9e0,__placed_f5ff9d0,16
 loc_5ff9f2,__placed_f5ff9d0,34
 loc_5ffa0e,__placed_f5ff9d0,62
