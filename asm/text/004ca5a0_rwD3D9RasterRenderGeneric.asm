@@ -50,7 +50,7 @@ extern unk_b4e7dc:byte
 extern unk_c97c2c:byte
 extern unk_c97c30:byte
 extern unk_c9bff4:byte
-public _rwD3D9RasterRenderGeneric
+public _rwD3D9RasterRenderQuad
 public loc_4ca5b3
 public loc_4ca5e4
 public loc_4ca5f5
@@ -67,7 +67,7 @@ public loc_4caa84
 public loc_4caab9
 public loc_4caad5
 .text segment byte public use32 'CODE'
-_rwD3D9RasterRenderGeneric:
+_rwD3D9RasterRenderQuad:
 sub esp, 068h
 mov eax, dword ptr [esi]
 push ebp
