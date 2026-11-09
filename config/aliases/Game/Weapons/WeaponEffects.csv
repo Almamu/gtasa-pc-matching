@@ -6,6 +6,8 @@ name,label
 ??_C@_0L@EFEBABPF@target256m?$AA@,aTarget256m
 ??_C@_0L@JHFHHAAH@lockonFire?$AA@,aLockonfire
 ??_C@_0M@HHJBLMJH@lockonFireA?$AA@,aLockonfirea
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?FindTxdSlot@CTxdStore@@SAHPBD@Z,_ZN9CTxdStore11FindTxdSlotEPKc
 ?PopCurrentTxd@CTxdStore@@SAXXZ,_ZN9CTxdStore13PopCurrentTxdEv
 ?PushCurrentTxd@CTxdStore@@SAXXZ,_ZN9CTxdStore14PushCurrentTxdEv
@@ -16,3 +18,4 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
+__local_src_Game_Weapons_WeaponEffects__$Ed[?gCrossHair@@3PAVCWeaponEffects@@A],sub_856c40

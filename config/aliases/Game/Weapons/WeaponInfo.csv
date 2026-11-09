@@ -1,4 +1,5 @@
 name,label
+??1CWeaponInfo@@QAE@XZ,CWeaponInfo_dtor
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_02MDNGMLIJ@M4?$AA@,aM4
 ??_C@_03HJEIEMAF@MP5?$AA@,aMp5
@@ -48,6 +49,8 @@ name,label
 ??_C@_0N@OLAFDJII@COUNTRYRIFLE?$AA@,aCountryrifle
 ??_C@_0O@PAHDKPHA@FREEFALL_BOMB?$AA@,aFreefall_bomb
 ??_C@_0P@CPKMAIDE@SATCHEL_CHARGE?$AA@,aSatchel_charge
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?aWeaponInfo@@3PAVCWeaponInfo@@A,aWeaponInfo
 ?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE
 ?ms_aWeaponNames@CWeaponInfo@@2PAPADA,_ZN11CWeaponInfo15ms_aWeaponNamesE

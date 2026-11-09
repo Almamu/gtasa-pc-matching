@@ -3,6 +3,7 @@
 #include "../Core/Timer.h"
 #include "../RwStuff/TxdStore.h"
 
+CWeaponEffects gCrossHair[2];
 RwTexture *gpCrossHairTex;
 RwTexture *gpCrossHairTexFlight[2];
 

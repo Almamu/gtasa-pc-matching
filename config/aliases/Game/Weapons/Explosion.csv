@@ -1,2 +1,6 @@
 name,label
+??0CAEExplosionAudioEntity@@QAE@XZ,_ZN23CAEExplosionAudioEntityC2Ev
+??1CAEExplosionAudioEntity@@QAE@XZ,_ZN23CAEExplosionAudioEntityD2Ev
 ?gaExplosion@@3PAVCExplosion@@A,unk_c88950
+?m_ExplosionAudioEntity@CExplosion@@2VCAEExplosionAudioEntity@@A,_ZN10CExplosion22m_ExplosionAudioEntityE
+__local_src_Game_Weapons_Explosion__$Ed[?m_ExplosionAudioEntity@CExplosion@@2VCAEExplosionAudioEntity@@A],unknown_libname_211

@@ -10,3 +10,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 742ca0,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairImmediately@CWeaponEffects@@SAXH@Z,matching,32,90,,,,
 742cc0,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairsImmediately@CWeaponEffects@@SAXXZ,matching,48,90,,,,
 743c20,src/Game/Weapons/WeaponEffects.cpp,?DrawCrossHair@CWeaponEffects@@SAXIM@Z,matching,16,90,,,,
+855d20,src/Game/Weapons/WeaponEffects.cpp,_$E[?gCrossHair@@3PAVCWeaponEffects@@A],matching,48,90,,,,
+856c40,src/Game/Weapons/WeaponEffects.cpp,_$Ed[?gCrossHair@@3PAVCWeaponEffects@@A],matching,32,90,,,,

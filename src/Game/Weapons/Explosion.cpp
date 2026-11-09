@@ -1,4 +1,7 @@
 #include "explosion.h"
+#include "../Audio/AEExplosionAudioEntity.h"
+
+CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
 
 void CExplosion::Initialise()
 {

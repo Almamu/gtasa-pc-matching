@@ -72,3 +72,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 726d40,src/Game/Renderer/specialfx.cpp,?PlaceMarkerCone@C3dMarkers@@SAXIAAVCVector@@MEEEEGMFE@Z,matching,176,90,,,,
 726df0,src/Game/Renderer/specialfx.cpp,?BeforeConstructRenderList@CMirrors@@SAXXZ,matching,848,90,848d10,32,cc,848d10
 727140,src/Game/Renderer/specialfx.cpp,?BeforeMainRender@CMirrors@@SAXXZ,matching,240,90,,,,
+855310,src/Game/Renderer/specialfx.cpp,_$E[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],matching,48,90,,,,
+856bd0,src/Game/Renderer/specialfx.cpp,_$Ed[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],matching,32,90,,,,
