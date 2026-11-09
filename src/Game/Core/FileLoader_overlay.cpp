@@ -4,6 +4,7 @@
 #include "Game.h"
 #include "TimeCycle.h"
 #include "FileMgr.h"
+#include "Directory.h"
 #include "KeyGen.h"
 #include "World.h"
 #include "zones.h"
@@ -18,6 +19,8 @@
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
 #include "../Control/pickups.h"
+#include "../Control/record.h"
+#include "../Control/script.h"
 #include "../Control/stuntjump.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -2302,4 +2305,237 @@ void CVehicleModelInfo::LoadVehicleColours()
     }
 
     CFileMgr::CloseFile(fd);
+}
+
+#ifdef NONMATCHING
+// The same code but for where one block goes: the original keeps the unknown extension's `*pDot = '.'` arm in place,
+// after the SCM arm, with a near jmp to the loop's `prevModel = -1`; cl moves it down to just before the name check's
+// failure block (a short jmp), which shifts everything after the SCM arm by 4 bytes. Writing the name check as
+// Android's negated form or as an if/else round the whole body, and the DFF arm's test the other way round, didn't
+// move it.
+void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
+{
+    int32 fid;
+    uint32 posn, size;
+    int32 index;
+    char *pDot;
+    int32 prevModel = -1;
+
+    fid = CFileMgr::OpenFile(pDirName, "rb");
+
+    if (fid > 0)
+    {
+        char tag[5] = "";
+        int32 numEntries;
+        CDirectory::DirectoryInfo info;
+
+        CFileMgr::Read(fid, tag, 4);
+        CFileMgr::Read(fid, (char *)&numEntries, 4);
+
+        while (numEntries--)
+        {
+            CFileMgr::Read(fid, (char *)&info, sizeof(info));
+
+            if (info.size > ms_streamingBufferSize)
+                ms_streamingBufferSize = info.size;
+
+            info.name[23] = '\0';
+            pDot = strchr(info.name, '.');
+
+            if (pDot == NULL || pDot - info.name > 20)
+            {
+                info.name[23] = '\0';
+                prevModel = -1;
+                continue;
+            }
+
+            *pDot = '\0';
+
+            if (!_strnicmp(pDot + 1, "DFF", 3))
+            {
+                if (CModelInfo::GetModelInfo(info.name, &index) == NULL)
+                {
+                    info.posn |= imgIndex << 24;  // the image's index in the position's top byte
+                    ms_pExtraObjectsDir->AddItem(info);
+                    prevModel = -1;
+                    continue;
+                }
+            }
+            else if (!_strnicmp(pDot + 1, "TXD", 3))
+            {
+                index = CTxdStore::FindTxdSlot(info.name);
+                if (index == -1)
+                {
+                    index = CTxdStore::AddTxdSlot(info.name);
+                    sub_4c9360(info.name, index);
+                }
+                index += RESOURCE_ID_TXD;
+            }
+            else if (!_strnicmp(pDot + 1, "COL", 3))
+            {
+                index = CColStore::FindColSlot(info.name);
+                if (index == -1)
+                    index = CColStore::AddColSlot(info.name);
+                index += RESOURCE_ID_COL;
+            }
+            else if (!_strnicmp(pDot + 1, "IPL", 3))
+            {
+                index = CIplStore::FindIplSlot(info.name);
+                if (index == -1)
+                    index = CIplStore::AddIplSlot(info.name);
+                index += RESOURCE_ID_IPL;
+            }
+            else if (!_strnicmp(pDot + 1, "DAT", 3))
+            {
+                sscanf(&info.name[5], "%d", &index);  // the path region's number, after "nodes"
+                index += RESOURCE_ID_DAT;
+            }
+            else if (!_strnicmp(pDot + 1, "IFP", 3))
+            {
+                index = CAnimManager::RegisterAnimBlock(info.name) + RESOURCE_ID_IFP;
+            }
+            else if (!_strnicmp(pDot + 1, "RRR", 3))
+            {
+                index = CVehicleRecording::RegisterRecordingFile(info.name) + RESOURCE_ID_RRR;
+            }
+            else if (!_strnicmp(pDot + 1, "SCM", 3))
+            {
+                index = CTheScripts::StreamedScripts.RegisterScript(info.name) + RESOURCE_ID_SCM;
+            }
+            else
+            {
+                *pDot = '.';
+                prevModel = -1;
+                continue;
+            }
+
+            if (!ms_aInfoForModel[index].GetCdPosnAndSize(posn, size))
+            {
+                ms_aInfoForModel[index].SetCdImage(imgIndex);
+                if (info.realSize != 0)
+                    info.size = info.realSize;
+                ms_aInfoForModel[index].SetCdPosnAndSize(info.posn, info.size);
+                ms_aInfoForModel[index].ClearFlags();
+                if (prevModel != -1)
+                    ms_aInfoForModel[prevModel].SetNextModelOnCd(index);
+                prevModel = index;
+            }
+            else
+                prevModel = -1;
+        }
+
+        CFileMgr::CloseFile(fid);
+    }
+}
+#endif
+
+void CStreaming::Init2()
+{
+    int32 i;
+
+    for (i = 0; i < NUM_RESOURCE_IDS; i++)
+        ms_aInfoForModel[i].Init();
+
+    CStreamingInfo::SetArrayBase(ms_aInfoForModel);
+
+    ms_pStartLoadedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 0];
+    ms_pEndLoadedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 1];
+    ms_pStartRequestedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 2];
+    ms_pEndRequestedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 3];
+
+    ms_pStartLoadedList->m_nextIndex = RESOURCE_ID_LISTS + 1;
+    ms_pStartLoadedList->m_prevIndex = -1;
+    ms_pEndLoadedList->m_nextIndex = -1;
+    ms_pEndLoadedList->m_prevIndex = RESOURCE_ID_LISTS;
+
+    ms_pStartRequestedList->m_nextIndex = RESOURCE_ID_LISTS + 3;
+    ms_pStartRequestedList->m_prevIndex = -1;
+    ms_pEndRequestedList->m_nextIndex = -1;
+    ms_pEndRequestedList->m_prevIndex = RESOURCE_ID_LISTS + 2;
+
+    ms_oldSectorX = 0;
+    ms_oldSectorY = 0;
+
+    // the models CModelInfo::Initialise adds itself (MODELID_CAR_DOOR to MODELID_BODYPART_2) are always loaded
+    ms_aInfoForModel[374].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[375].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[376].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[377].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[378].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[379].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[380].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[381].SetStatus(STREAMING_LOADED);
+
+    ms_streamingBufferSize = 0;
+    ms_disableStreaming = false;
+    ms_memoryUsed = 0;
+    ms_channelError = -1;
+    ms_bLoadingBigModel = false;
+    ms_bEnableRequestListPurge = true;
+    m_bStreamHarvesterModelsThisFrame = false;
+    m_bHarvesterModelsRequested = false;
+
+    ms_channel[0].status = STATUS_IDLE;
+    ms_channel[1].status = STATUS_IDLE;
+
+    for (i = 0; i < 16; i++)
+    {
+        ms_channel[0].currentLoading[i] = -1;
+        ms_channel[1].currentLoading[i] = -1;
+    }
+
+    // what's already loaded (the level's model and texture files) stays loaded
+    for (i = 0; i < NUM_MODEL_INFOS; i++)
+    {
+        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(i);
+        if (pModelInfo && pModelInfo->GetRwObject())
+        {
+            CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
+            ms_aInfoForModel[i].ClearFlags();
+            ms_aInfoForModel[i].SetFlag(STRFLAG_DONTDELETE);
+            ms_aInfoForModel[i].SetStatus(STREAMING_LOADED);
+            if (pAtomicModelInfo)
+                pAtomicModelInfo->SetAlpha(255);
+        }
+    }
+
+    for (i = 0; i < 5000; i++)
+    {
+        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i))
+            ms_aInfoForModel[i + RESOURCE_ID_TXD].SetStatus(STREAMING_LOADED);
+    }
+
+    ms_vehiclesLoaded.Clear();
+    ms_numPedsLoaded = 0;
+
+    for (i = 0; i < 8; i++)
+        ms_pedsLoaded[i] = -1;
+
+    for (i = 0; i < 18; i++)
+        ms_NextPedToLoadFromGroup[i] = 0;
+
+    ms_pExtraObjectsDir = new CDirectory(550);
+    ms_currentZoneType = -1;
+    ms_loadedGangs = 0;
+    ms_lastCullZone = -1;
+    ms_numPriorityRequests = 0;
+
+    CTheScripts::StreamedScripts.Initialise();
+
+    LoadCdDirectory();
+
+    if (ms_streamingBufferSize & 1)
+        ms_streamingBufferSize++;
+
+    // two buffers (one per channel) of half the largest file's sectors each, rounded up to even; sectors are 2048 bytes
+    ms_pStreamingBuffer[0] = (char *)CMemoryMgr::MallocAlign(ms_streamingBufferSize * 2048, 2048, 0);
+    ms_streamingBufferSize /= 2;
+    ms_pStreamingBuffer[1] = ms_pStreamingBuffer[0] + ms_streamingBufferSize * 2048;
+
+    ms_memoryAvailable = 50 * 1024 * 1024;
+    desiredNumVehiclesLoaded = 22;
+
+    ms_rwObjectInstances.Init(1000);
+
+    ms_bIsInitialised = true;
 }

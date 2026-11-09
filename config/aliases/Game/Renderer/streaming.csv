@@ -97,7 +97,7 @@ name,label
 ?ms_bIsInitialised@CStreaming@@2HA,_ZN10CStreaming17ms_bIsInitialisedE
 ?ms_bLoadingBigModel@CStreaming@@2_NA,_ZN10CStreaming19ms_bLoadingBigModelE
 ?ms_bRenderOutsideTunnels@CRenderer@@2_NA,_ZN9CRenderer24ms_bRenderOutsideTunnelsE
-?ms_channel@CStreaming@@2PAUStreamChannel@1@A,_streamingRequestsList
+?ms_channel@CStreaming@@2PAUStreamChannel@1@A,_ZN10CStreaming10ms_channelE
 ?ms_channelError@CStreaming@@2HA,_ZN10CStreaming15ms_channelErrorE
 ?ms_currentZoneType@CStreaming@@2HA,unk_8e4c20
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
