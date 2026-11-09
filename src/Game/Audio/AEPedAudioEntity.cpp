@@ -89,6 +89,19 @@ static float unk_b613c8 = unk_8ae690 - unk_8ae68c;
 static float unk_8ae69c = 0.5f;
 static float unk_b613cc = 1.0f - unk_8ae69c;
 
+// Service's other tuning values (8ae644 to 8ae6a4), also loads from .data where Android has literals
+static float unk_8ae644 = 0.5f;
+static float unk_8ae648 = 4.0f;
+static float unk_8ae64c = -6.0f;
+static float unk_8ae650 = -10.0f;
+static float unk_8ae654 = -17.0f;
+static float unk_8ae660 = -16.0f;
+static float unk_8ae664 = -7.0f;
+static float unk_8ae670 = 5.0f;
+static float unk_8ae674 = 2.0f;
+static float unk_8ae6a0 = -20.0f;
+static float unk_8ae6a4 = 0.7f;
+
 void CAEPedAudioEntity::Initialise(CEntity *pPed)
 {
     m_pParentPed = (CPed *)pPed;
@@ -166,6 +179,12 @@ void CAEPedAudioEntity::StopJetPackSound()
         m_pJetPackRoarSound->StopSoundAndForget();
         m_pJetPackRoarSound = NULL;
     }
+}
+
+// Empty in this build, as in Android's: nothing starts m_pWindRushSound. PC has it here (nullsub_266, a bare `ret 8` for
+// the two floats), where Android's file has it last.
+void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
+{
 }
 
 #ifdef NONMATCHING
@@ -268,6 +287,12 @@ void CAEPedAudioEntity::Terminate()
         m_ShirtFlapTwinLoopSound.StopSoundAndForget();
 }
 
+#ifdef NONMATCHING
+// 18 bytes differ, 3 in each of the six bank switches: where the slot is still playing, the original pushes both of
+// CancelSoundsInBankSlot's arguments before loading `this`, and here `this` is loaded between them. The two cases have
+// a block each and are merged (the original's `dec`/`je`/`dec`/`jne`; one case label for both gives a range test
+// instead); `if`s, a `default`, a `case` for AE_SOUND_NOT_PLAYING, `0` for `false` and the cases the other way round
+// didn't change the order.
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                                             UInt8 ForcedSurfaceType)
 {
@@ -520,6 +545,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
     ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
     AESoundManager.RequestNewSound(&ScratchSound);
 }
+#endif
 
 void CAEPedAudioEntity::HandleSkateEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency)
 {
@@ -1318,3 +1344,119 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
         break;
     }
 }
+
+#ifdef NONMATCHING
+// 77 bytes differ, all in the clamps to [0, 1]. The original compares the constant with the value (`fld 1.0; fcomp x`,
+// `test ah, 5`) where these compare the value with the constant, and its skydive, parachute and air-speed clamps test
+// the upper bound a second time on the way out (`MAX(lo, MIN(hi, x))`'s shape), while the bike's tests it once. Those
+// forms (and CMaths::Min/Max/Clamp, either nesting, either argument order) give either the right shape or the right
+// comparisons, not both; this is the closest with Maths.h's macros. The bike's also keeps the speed in st(0) where the
+// original stores it first. Everything else matches: PC's tuning values are loads from .data, its bike clamp has a
+// lower bound, the skydive and parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by
+// the startup range (unk_b613cc).
+void CAEPedAudioEntity::Service()
+{
+    float fRatio = 0.0f;
+    float fLogRatio = 0.0f;
+    float fShirtFlapVolume = -100.0f;
+    float fShirtFlapFrequency = 1.0f;
+    Bool8 bAllowAirNoise = true;
+    Bool8 bIsParachuting = false;
+    float fShirtFlapMaxVol;
+    float fSkydiveRatio = 0.0f;
+    float fParaDecelRatio = 0.0f;
+
+    if (!m_pParentPed->IsPlayer())
+        return;
+
+    if ((m_pParentPed->m_pAttachToEntity && m_pParentPed->m_pAttachToEntity->GetIsTypeVehicle()) ||
+        m_pParentPed->m_nPedFlags.bInVehicle)
+        bAllowAirNoise = false;
+
+    if (m_pParentPed->GetPedState() == PED_DRIVING && m_pParentPed->m_pMyVehicle &&
+        (m_pParentPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+         (m_pParentPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+          m_pParentPed->m_pMyVehicle->IsOpenTopCar())))
+    {
+        float fForwardSpeed = m_pParentPed->m_pMyVehicle->m_vecMoveSpeed.Magnitude();
+        fForwardSpeed = ABS(fForwardSpeed);
+
+        if (fForwardSpeed > 0.0f)
+        {
+            if (m_pParentPed->m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
+                fShirtFlapMaxVol = unk_8ae654;
+            else
+                fShirtFlapMaxVol = unk_8ae650;
+
+            fRatio = fForwardSpeed;
+            fRatio = MAX(0.0f, MIN(1.0f, fRatio));
+            fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
+
+            fShirtFlapVolume = fShirtFlapMaxVol + fLogRatio * 20.0f;
+            fShirtFlapFrequency = unk_b613bc * fRatio + unk_8ae658;
+        }
+    }
+
+    if (m_pParentPed->GetPedIntelligence())
+        bIsParachuting = m_pParentPed->GetPedIntelligence()->GetUsingParachute();
+
+    if (bAllowAirNoise)
+    {
+        fRatio = m_pParentPed->m_vecMoveSpeed.Magnitude() / unk_8ae6a4;
+        if (!bIsParachuting)
+        {
+            fShirtFlapMaxVol = unk_8ae660;
+            if (fRatio < unk_8ae69c)
+                fRatio = 0.0f;
+            else
+            {
+                fRatio = (fRatio - unk_8ae69c) / unk_b613cc;
+                fRatio = MAX(0.0f, MIN(fRatio, 1.0f));
+            }
+        }
+        else
+        {
+            fShirtFlapMaxVol = unk_8ae664;
+
+            CAnimBlendAssociation *pAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)m_pParentPed->m_pRwObject, "FALL_SkyDive_accel");
+            if (pAnim)
+            {
+                fSkydiveRatio = pAnim->GetBlendAmount();
+                fSkydiveRatio = MAX(0.0f, MIN(fSkydiveRatio, 1.0f));
+            }
+
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pParentPed->m_pRwObject, "Para_decel");
+            if (pAnim)
+            {
+                fParaDecelRatio = pAnim->GetBlendAmount();
+                fParaDecelRatio = MAX(0.0f, MIN(fParaDecelRatio, 1.0f));
+            }
+
+            fRatio = MAX(0.0f, MIN(fRatio, 1.0f));
+        }
+
+        fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
+
+        fShirtFlapVolume = fShirtFlapMaxVol + fLogRatio * 20.0f;
+        fShirtFlapFrequency = unk_b613c0 * fRatio + unk_8ae668;
+    }
+
+    fShirtFlapFrequency *= unk_8ae644 * fSkydiveRatio + 1.0f;
+    fShirtFlapVolume += unk_8ae648 * fSkydiveRatio;
+    fShirtFlapVolume += unk_8ae64c * fParaDecelRatio;
+
+    if (fShirtFlapVolume > m_fCurrentShirtFlapVolume)
+        m_fCurrentShirtFlapVolume = MIN(m_fCurrentShirtFlapVolume + unk_8ae670, fShirtFlapVolume);
+    else if (fShirtFlapVolume <= m_fCurrentShirtFlapVolume)
+        m_fCurrentShirtFlapVolume = MAX(m_fCurrentShirtFlapVolume - unk_8ae674, fShirtFlapVolume);
+
+    if (fShirtFlapVolume < unk_8ae6a0 && m_fCurrentShirtFlapVolume < unk_8ae6a0)
+        m_fCurrentShirtFlapVolume = fShirtFlapVolume;
+
+    if (m_fCurrentShirtFlapVolume <= -100.0f)
+        m_ShirtFlapTwinLoopSound.StopSoundAndForget();
+    else
+        PlayShirtFlap(m_fCurrentShirtFlapVolume, fShirtFlapFrequency);
+}
+#endif
