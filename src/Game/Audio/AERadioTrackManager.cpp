@@ -601,3 +601,33 @@ void CAERadioTrackManager::StartRadio(tVehicleAudioSettings *pSettings)
         StartRadio(pSettings->RadioStation, pSettings->BassSetting, pSettings->BassFactor, false);
     }
 }
+
+void CAERadioTrackManager::CheckForStationRetuneDuringPause()
+{
+    if (m_ActiveSettings.StationID == RS_POLICE_BAND && IsRadioOn())
+        return;
+
+    if (m_nRetuneStationID == RS_OFF)
+    {
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_OFF, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+        StartRadio(RS_OFF, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
+        m_nRetuneStationID = -1;
+    }
+    else if (m_nRetuneStationID >= 0)
+    {
+        if (m_ActiveSettings.StationID == RS_OFF)
+        {
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_ON, 0.0f, 1.0f);
+            m_ActiveSettings.StationID = -1;
+        }
+        else
+            AudioEngine.StopRadio(NULL, true);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_START, 0.0f, 1.0f);
+        if (CTimer::GetCurrentTimeInPauseMode() > m_nRetuneTimeMs + 700)
+        {
+            StartRadio(m_nRetuneStationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
+            m_nRetuneStationID = -1;
+        }
+    }
+}
