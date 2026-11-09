@@ -587,6 +587,77 @@ bool8 CStats::SafeToShowThisStat(uint8 index)
     return true;
 }
 
+// PC doesn't show one while the pad's just out of the front end, another help message is up or one was shown since the
+// last call (m_byteB794D4), and clears m_byteB794D4 when it doesn't
+void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, float fValue)
+{
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || unk_b6f065 || CHud::HelpMessageShown() ||
+        m_byteB794D4 || CMenuSystem::NumMenusInUse())
+    {
+        m_byteB794D4 = false;
+        return;
+    }
+
+    if (IsStatCapped(StatIndex) && GetStatValue(StatIndex) >= 1000.0f)
+        return;
+
+    // the girlfriends before RESPECT_TOTAL, where Android has them after: only in this order do the girlfriends' call
+    // and the skills' share their code, as the original's do. And !(<=), which is how the original tests fValue
+    switch (StatIndex)
+    {
+    case GIRLFRIEND_DENISE:
+    case GIRLFRIEND_MICHELLE:
+    case GIRLFRIEND_HELENA:
+    case GIRLFRIEND_BARBARA:
+    case GIRLFRIEND_KATIE:
+    case GIRLFRIEND_MILLIE:
+        CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 100.0f);
+        break;
+    case RESPECT_TOTAL:
+        CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 1000.0f);
+        break;
+    case PIMPING_LEVEL:
+        CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 10.0f);
+        break;
+    case GANG_MEMBER_COUNT:
+        if (FindPlayerPed(-1))
+        {
+            float max_members =
+                MIN(FindMaxNumberOfGroupMembers(), FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize);
+            CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, max_members);
+        }
+        break;
+    case FAT:
+    case STAMINA:
+    case BODY_MUSCLE:
+    case MAX_HEALTH:
+    case SEX_APPEAL:
+    case WEAPONTYPE_PISTOL_SKILL:
+    case WEAPONTYPE_PISTOL_SILENCED_SKILL:
+    case WEAPONTYPE_DESERT_EAGLE_SKILL:
+    case WEAPONTYPE_SHOTGUN_SKILL:
+    case WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL:
+    case WEAPONTYPE_SPAS12_SHOTGUN_SKILL:
+    case WEAPONTYPE_MICRO_UZI_SKILL:
+    case WEAPONTYPE_MP5_SKILL:
+    case WEAPONTYPE_AK47_SKILL:
+    case WEAPONTYPE_M4_SKILL:
+    case WEAPONTYPE_SNIPERRIFLE_SKILL:
+    case GAMBLING:
+    case DRIVING_SKILL:
+    case ARMOUR:
+    case ENERGY:
+    case FLYING_SKILL:
+    case UNDERWATER_BREATH_STAMINA:
+    case BIKE_SKILL:
+    case CYCLE_SKILL:
+    case LUCK:
+        if (!(fValue <= 1.0f))
+            CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 1000.0f);
+        break;
+    }
+}
+
 // PC's has no bInitialize, and doesn't show a message while another is up (it sets m_byteB794D4 when it shows one). It
 // doesn't re-arm the messages with the opposite condition either
 void CStats::CheckForStatsMessage()
