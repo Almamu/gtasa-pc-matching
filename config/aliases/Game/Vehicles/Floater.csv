@@ -1,6 +1,7 @@
 name,label
 ??1CMatrix@@QAE@XZ,_ZN7CMatrixD2Ev
 ??4CMatrix@@QAEAAV0@ABV0@@Z,_ZN7CMatrixaSERKS_
+?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,_ZN17CAEPedAudioEntity13AddAudioEventEiffP9CPhysicalhij
 ?AddSplashParticles@cBuoyancy@@AAEXPAVCPhysical@@VCVector@@11E@Z,sub_6c34e0
 ?ApplyTurnForce@CPhysical@@QAEXVCVector@@0@Z,_ZN9CPhysical14ApplyTurnForceE7CVectorS0_
 ?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
@@ -14,6 +15,9 @@ name,label
 ?fVolMultiplier@@3MA,unk_8d32c8
 ?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?pWakeFx@@3PAVFxSystem_c@@A,pWakeFx
+?pWatersplashFx@@3PAVFxSystem_c@@A,pWatersplashFx
+_AudioEngine,AudioEngine
 __local_src_Game_Vehicles_Floater_?$S13@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4IA,unk_c1c870
 __local_src_Game_Vehicles_Floater_?AverageOfWaterLevel@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4V3@A,unk_c1c860
 __local_src_Game_Vehicles_Floater_?fFraction@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,unk_c1c85c
@@ -30,7 +34,10 @@ __local_src_Game_Vehicles_Floater__HEADER_CONST_50,unk_871650
 __local_src_Game_Vehicles_Floater__MAX_HORIZ_MOUSE_ACCEL,unk_871648
 __local_src_Game_Vehicles_Floater__MIN_HORIZONTAL_ACCEL,unk_c1c878
 __local_src_Game_Vehicles_Floater__MellowNormal,unk_8d3384
+__local_src_Game_Vehicles_Floater__velCap,unk_8d3388
 __real@00000000,fZero
+__real@38000100,unk_858c7c
+__real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
@@ -54,7 +61,10 @@ __real@3fb33333,unk_859994
 __real@40800000,unk_858b90
 __real@41100000,unk_85eed4
 __real@41200000,unk_85862c
+__real@42700000,unk_858b34
 __real@42c80000,unk_858628
+__real@42f00000,unk_858bb0
+__real@43340000,unk_85a994
 __real@bf19999a,unk_871658
 __real@bf800000,fMinusOne
 __real@bf8ccccd,unk_871654

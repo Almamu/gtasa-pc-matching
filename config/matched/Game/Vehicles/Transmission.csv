@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 6d0450,src/Game/Vehicles/Transmission.cpp,??0cTransmission@@QAE@XZ,matching,16,90,,,,
-6d0460,src/Game/Vehicles/Transmission.cpp,?InitGearRatios@cTransmission@@QAEXXZ,nonmatching,208,90,,,,
+6d0460,src/Game/Vehicles/Transmission.cpp,?InitGearRatios@cTransmission@@QAEXXZ,matching,208,90,,,,
 6d0530,src/Game/Vehicles/Transmission.cpp,?CalculateGearForSimpleCar@cTransmission@@QAEXMAAE@Z,matching,96,90,,,,
 6d0590,src/Game/Vehicles/Transmission.cpp,?DisplayGearRatios@cTransmission@@QAEXXZ,matching,80,90,,,,
 6d05e0,src/Game/Vehicles/Transmission.cpp,?CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z,nonmatching,992,90,,,,

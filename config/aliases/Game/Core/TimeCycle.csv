@@ -47,7 +47,7 @@ name,label
 ?m_nAmbientGreen_Obj@CTimeCycle@@2PAY0BH@EA,unk_b7c0e8
 ?m_nAmbientRed@CTimeCycle@@2PAY0BH@EA,unk_b7c3c8
 ?m_nAmbientRed_Obj@CTimeCycle@@2PAY0BH@EA,unk_b7c1a0
-?m_nDirectionalMult@CTimeCycle@@2PAY0BH@EA,timeCyc
+?m_nDirectionalMult@CTimeCycle@@2PAY0BH@EA,_ZN10CTimeCycle18m_nDirectionalMultE
 ?m_nFluffyCloudsBottomBlue@CTimeCycle@@2PAY0BH@EA,unk_b7ab58
 ?m_nFluffyCloudsBottomGreen@CTimeCycle@@2PAY0BH@EA,unk_b7ac10
 ?m_nFluffyCloudsBottomRed@CTimeCycle@@2PAY0BH@EA,unk_b7acc8

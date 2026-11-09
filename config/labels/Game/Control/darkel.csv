@@ -1,6 +1,7 @@
 label,base,offset
 _ZN7CDarkel10ReadStatusEv,__placed_f43d1e0,0
 _ZN7CDarkel11StartFrenzyE11eWeaponTypeitiPtiiibb,__placed_f43d3b0,0
+_ZN7CDarkel12DrawMessagesEv,__placed_f43cec0,0
 _ZN7CDarkel13FrenzyOnGoingEv,__placed_f43d1f0,0
 _ZN7CDarkel14FailKillFrenzyEv,__placed_f43dc60,0
 _ZN7CDarkel18ResetOnPlayerDeathEv,__placed_f43dc10,0
@@ -17,6 +18,16 @@ _ZN7CDarkel34ThisVehicleShouldBeKilledForFrenzyEPK8CVehicle,__placed_f43d350,0
 _ZN7CDarkel4InitEv,__placed_f43ceb0,0
 _ZN7CDarkel6UpdateEv,__placed_f43dac0,0
 _ZN7CDarkel8CalcFadeEjjj,__placed_f43d740,0
+loc_43cee8,__placed_f43cec0,40
+loc_43cf0c,__placed_f43cec0,76
+loc_43cf13,__placed_f43cec0,83
+loc_43cf2e,__placed_f43cec0,110
+loc_43d095,__placed_f43cec0,469
+loc_43d0ff,__placed_f43cec0,575
+loc_43d12d,__placed_f43cec0,621
+loc_43d190,__placed_f43cec0,720
+loc_43d1ca,__placed_f43cec0,778
+loc_43d1d0,__placed_f43cec0,784
 loc_43d205,__placed_f43d1f0,21
 loc_43d27b,__placed_f43d210,107
 loc_43d2a7,__placed_f43d210,151

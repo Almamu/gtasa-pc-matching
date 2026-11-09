@@ -22,6 +22,8 @@ name,label
 ?SetZoomValueCamStringScript@CCamera@@QAEXF@Z,_ZN7CCamera27SetZoomValueCamStringScriptEs
 ?TakeControl@CCamera@@QAEXPAVCEntity@@FFH@Z,_ZN7CCamera11TakeControlEP7CEntityssi
 ?TheCamera@@3VCCamera@@A,TheCamera
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 __local_src_Game_Control_remote__GAME_ACCELERATION_CONST,unk_97f658
 __local_src_Game_Control_remote__GAME_VELOCITY_CONST,unk_97f660
 __local_src_Game_Control_remote__G_fGravity,unk_97f65c

@@ -252,7 +252,7 @@ void CStreaming::InitImageList()
     gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
 }
 
-// a draft, outside #ifdef NONMATCHING as InitImageList inlines it: its inlined strcpy addresses [eax + edx] in the original
+// Equivalent, and outside #ifdef NONMATCHING as InitImageList inlines it: its inlined strcpy addresses [eax + edx] in the original
 // and [edx + eax] here. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::AddImageToList(const char *pImageName, bool bRegisterFiles)
 {
@@ -276,7 +276,7 @@ void CStreaming::Shutdown()
     delete ms_pExtraObjectsDir;
 }
 
-// a draft, outside #ifdef NONMATCHING as RemoveScript's copy comes from here: only the padding differs (three nops in the
+// Equivalent, and outside #ifdef NONMATCHING as RemoveScript's copy comes from here: only the padding differs (three nops in the
 // original). The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ReInit()
 {
@@ -1752,7 +1752,7 @@ void CStreaming::LoadScene(const CVector &posn)
         CPopulation::ManageAllPopulation();
 }
 
-// a draft: only the padding differs, as the original has a jmp over three nops, which no source gives. It stays out of
+// Equivalent: only the padding differs, as the original has a jmp over three nops, which no source gives. It stays out of
 // #ifdef NONMATCHING, as LoadScene inlines it
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ClearFlagForAll(uint32 flag)
@@ -1952,8 +1952,7 @@ void CStreaming::RequestAllModels()
     }
 }
 
-#ifdef NONMATCHING
-// only the padding differs, and the original has junk after its ret, which no source gives
+// Equivalent: only the padding differs, and the original has junk after its ret, which no source gives
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveAllUnusedModels()
 {
@@ -1971,7 +1970,6 @@ void CStreaming::RemoveAllUnusedModels()
         }
     }
 }
-#endif
 
 void CStreaming::RemoveUnusedModelsInLoadedList()
 {
@@ -2431,10 +2429,9 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 m
     return false;
 }
 
-#ifdef NONMATCHING
-// written from the asm, 265 bytes differ: where the original keeps ms_pArrayBase in a register
-// also tests the loop's counter, not the model, for a txd in the channels: the original compares i with both ends of the
-// txd range, which its loop has turned into pointers
+// Equivalent: written from the asm. The crack moved it, and try-func.py --equivalent finds its instructions are cl's but
+// for how the crack encoded them. The original tests the loop's counter, not the model, for a txd in the channels: it
+// compares i with both ends of the txd range, which its loop has turned into pointers
 bool CStreaming::sub_409a90(int32 txd)
 {
     CStreamingInfo *pRequest = ms_pStartRequestedList->GetNext();
@@ -2490,7 +2487,6 @@ bool CStreaming::sub_409a90(int32 txd)
 
     return false;
 }
-#endif
 
 bool CStreaming::sub_40D270(int32 memory)
 {
@@ -2784,8 +2780,7 @@ void CStreaming::LoadInitialWeapons()
     RequestModel(345, STREAMING_GAME_REQUIRED);
 }
 
-#ifdef NONMATCHING
-// only an encoding differs: cmp bl, dl is 38 d3 in the original, where cl writes 3a da
+// Equivalent: only an encoding differs: cmp bl, dl is 38 d3 in the original, where cl writes 3a da
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::GetDefaultCopModel()
 {
@@ -2801,7 +2796,6 @@ int32 CStreaming::GetDefaultCopModel()
     }
     return -1;
 }
-#endif
 
 int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
 {
@@ -2830,8 +2824,7 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     return -1;
 }
 
-#ifdef NONMATCHING
-// only the encoding of one instruction differs, which no source gives: the original's cmp al, cl at 40a1f1 is 38 c8,
+// Equivalent: only the encoding of one instruction differs, which no source gives: the original's cmp al, cl at 40a1f1 is 38 c8,
 // where cl emits 3a c1. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamCopModels(int32 level)
 {
@@ -2875,7 +2868,6 @@ void CStreaming::StreamCopModels(int32 level)
     RequestModel(gCopList[level], STREAMING_GAME_REQUIRED);
     RequestModel(gCopCarList[level], STREAMING_GAME_REQUIRED);
 }
-#endif
 
 void CStreaming::DisableCopBikes(bool disable)
 {
@@ -2945,8 +2937,7 @@ bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
     return false;
 }
 
-#ifdef NONMATCHING
-// only an encoding differs, near the end, 2 bytes
+// Equivalent: only an encoding differs, near the end, 2 bytes
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
 {
@@ -2975,7 +2966,6 @@ bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
         return true;
     return false;
 }
-#endif
 
 Int32 timeBeforeNextLoad;
 Int32 timeBeforeNextGangLoad;
@@ -3234,8 +3224,7 @@ void CStreaming::ReclassifyLoadedCars()
     }
 }
 
-#ifdef NONMATCHING
-// only the padding differs: a 2-byte lea ebx, [ebx] in the original, which no source gives
+// Equivalent: only the padding differs: a 2-byte lea ebx, [ebx] in the original, which no source gives
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 {
@@ -3271,10 +3260,8 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// only padding differs, which no source gives: the original's two loop-alignment leas are 8d 1b and 8d 09, where cl
+// Equivalent: only padding differs, which no source gives: the original's two loop-alignment leas are 8d 1b and 8d 09, where cl
 // emits 8d 9b 00000000 and 8d 49 00, and the five bytes this saves sit after its ret as ff eb 99 eb 81. The cracked exe
 // jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveCurrentZonesModels()
@@ -3310,7 +3297,6 @@ void CStreaming::RemoveCurrentZonesModels()
     ms_loadedGangs = 0;
     ms_loadedGangCars = 0;
 }
-#endif
 
 bool CStreaming::RemoveLoadedZoneModel()
 {
@@ -3405,8 +3391,7 @@ void CStreaming::LoadZoneVehicle(const CVector &posn)
     }
 }
 
-#ifdef NONMATCHING
-// only the encoding of one instruction differs, which no source gives: the original's cmp cl, al at 40b5b0 is 38 c1,
+// Equivalent: only the encoding of one instruction differs, which no source gives: the original's cmp cl, al at 40b5b0 is 38 c1,
 // where cl emits 3a c8. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamOneNewCar()
 {
@@ -3483,7 +3468,6 @@ void CStreaming::StreamOneNewCar()
         CPopulation::LoadSpecificDriverModelsForCar(MI);
     }
 }
-#endif
 
 bool CStreaming::PlayerIsFlyingFast()
 {
@@ -3763,8 +3747,7 @@ bool CStreaming::AddToLoadedVehiclesList(int32 MI)
     return true;
 }
 
-#ifdef NONMATCHING
-// only encodings and padding differ, which no source gives: the original's loop-alignment lea is 8d 09 where cl
+// Equivalent: only encodings and padding differ, which no source gives: the original's loop-alignment lea is 8d 09 where cl
 // emits 8d 49 00, its [esi + edi] loads swap base and index (8b 04 3e, where cl emits 8b 04 37), and the byte this saves
 // sits after its ret. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
@@ -3796,7 +3779,6 @@ void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
         }
     }
 }
-#endif
 
 void CStreaming::RemoveDodgyPedsFromRandomSlots()
 {
@@ -3869,8 +3851,7 @@ bool CStreaming::RemoveLoadedVehicle()
     return false;
 }
 
-#ifdef NONMATCHING
-// only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
+// Equivalent: only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveCarModel(Int32 modelId)
 {
@@ -3882,7 +3863,6 @@ void CStreaming::RemoveCarModel(Int32 modelId)
     ms_vehiclesLoaded.RemoveMember(modelId);
     CPopulation::RemoveSpecificDriverModelsForCar(modelId);
 }
-#endif
 
 int32 CStreaming::GetGta3ImageIndex()
 {

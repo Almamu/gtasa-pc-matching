@@ -1572,11 +1572,8 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     return CStreaming::GetDefaultCopCarModel(true);
 }
 
-#ifdef NONMATCHING
-// 7 bytes: in the first of nRight's two evaluations (the MIN macro's test), the original loads the bound radius after
-// the position's matrix test and adds the position's x to it (fld [ebx + 24h]; fadd [eax]), where this loads x and adds
-// the radius; the second evaluation, and nTop's, match. Swapping the operands, the cast, the order of the declarations,
-// a local reference for the sector's list (kept: it gives the original's lea) and member access were tried.
+// Android's nNoOfCollisions isn't kept (the asm never stores it): with it, nRight's first evaluation loads the
+// position's x before the bound radius
 bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
 {
     CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
@@ -1589,7 +1586,6 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     float radius = pDummy->GetBoundRadius();
     pDummy->GetBoundCentre(centre);
 
-    int32 nNoOfCollisions;
     static CColPoint aTempColPoints[32];
 
     for (int32 y = nBottom; y <= nTop; y++)
@@ -1606,10 +1602,8 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
                 if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetIsTouching(centre, radius))
                 {
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-                    nNoOfCollisions =
-                        CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity->GetMatrix(),
-                                                     pEntity->GetColModel(), aTempColPoints, NULL, NULL, false);
-                    if (nNoOfCollisions > 0)
+                    if (CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity->GetMatrix(),
+                                                     pEntity->GetColModel(), aTempColPoints, NULL, NULL, false) > 0)
                         return false;
                 }
             }
@@ -1618,7 +1612,6 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
 
     return true;
 }
-#endif
 
 Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
                                             float maxRadClose, int32 decisionMaker, Int32 NumToCreate)

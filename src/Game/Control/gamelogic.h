@@ -56,7 +56,10 @@ public:
     static uint32 nPrintFocusHelpTimer;
     static uint32 nPrintFocusHelpCounter;
     static CWeapon SavedWeaponSlots[13];
+    static CVector vec2PlayerStartLocation;
+    static float f2PlayerStartHeading;
     static void InitAtStartOfGame();
+    static void Update();
     static void ForceDeathRestart();
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);

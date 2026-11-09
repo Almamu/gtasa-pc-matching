@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _CAnimGroup__initAnimGroup
+public _ZN17CVehicleAnimGroup3SetEaaiiPKfS1_S1_
 .text segment byte public use32 'CODE'
-_CAnimGroup__initAnimGroup:
+_ZN17CVehicleAnimGroup3SetEaaiiPKfS1_S1_:
 mov al, byte ptr [esp + 4]
 mov dl, byte ptr [esp + 8]
 mov byte ptr [ecx], al

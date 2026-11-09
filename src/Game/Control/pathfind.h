@@ -105,6 +105,11 @@ public:
     float OneWayLaneOffset();
     float GetCoorsX() { return CoorsX / 8.0f; }
     float GetCoorsY() { return CoorsY / 8.0f; }
+#ifdef NONMATCHING
+    // inline in Android; PC calls an out-of-line copy (420a60). Only GenerateCarCreationCoors2's draft uses it: one
+    // more member here changes CEventHandler::ComputePotentialPedCollideResponse (4c27d4) in the matching build
+    CVector GetCoors();
+#endif
 };
 
 class CPathNode
