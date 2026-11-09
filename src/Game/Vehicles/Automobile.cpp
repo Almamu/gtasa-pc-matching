@@ -3083,7 +3083,8 @@ void CAutomobile::HydraulicControl()
         else
             m_nSuspensionHydraulics++;
     }
-    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 && fPrevSpeed < MAX_LOWER_SPEED)
+    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 &&
+             fPrevSpeed < MAX_LOWER_SPEED)
     {
         m_nSuspensionHydraulics--;
         if (m_nSuspensionHydraulics == 0)
@@ -3319,8 +3320,8 @@ void CAutomobile::HydraulicControl()
      for all three (no order of either dot product's arguments gives that);
    - the police test calls FindPlayerVehicle before taking this car's speed, keeping it in ebp, where cl takes this car's
      speed first (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude()`);
-   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`,
-     `% 4`, and uint8 or int8 casts of the call or of the masked value too.
+   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here,
+     with `!`, `% 4`, and uint8 or int8 casts of the call or of the masked value too.
    Writing the police test `FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() >= m_vecMoveSpeed.Magnitude()`
    calls FindPlayerVehicle first, as the original does, but then takes its speed first and flips the compare. The health
    loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
