@@ -559,11 +559,11 @@ CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(const int iDir, const int iDo
     case 0:
         m_animID = ANIM_STD_HIGHIMPACT_FRONT;
         break;
-    case 1:
-        m_animID = ANIM_STD_HIGHIMPACT_LEFT;
-        break;
     case 2:
         m_animID = ANIM_STD_HIGHIMPACT_BACK;
+        break;
+    case 1:
+        m_animID = ANIM_STD_HIGHIMPACT_LEFT;
         break;
     case 3:
         m_animID = ANIM_STD_HIGHIMPACT_RIGHT;
@@ -668,11 +668,11 @@ CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(const int iDir)
     case 0:
         m_animID = ANIM_STD_HIGHIMPACT_FRONT;
         break;
-    case 1:
-        m_animID = ANIM_STD_HIGHIMPACT_LEFT;
-        break;
     case 2:
         m_animID = ANIM_STD_HIGHIMPACT_BACK;
+        break;
+    case 1:
+        m_animID = ANIM_STD_HIGHIMPACT_LEFT;
         break;
     case 3:
         m_animID = ANIM_STD_HIGHIMPACT_RIGHT;
@@ -1071,7 +1071,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
 
 void CTaskSimpleInAir::DeleteInAirAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    if (pAnim && pData)
+    if (pData && pAnim)
     {
         if (((CTaskSimpleInAir *)pData)->m_pAnim == pAnim)
             ((CTaskSimpleInAir *)pData)->m_pAnim = NULL;
@@ -1764,7 +1764,7 @@ bool CTaskComplexJump::MakeAbortable(CPed *pPed, const int iPriority, const CEve
     }
 
     bool bResult = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-    if (bResult)
+    if (bResult == true)
     {
         pPed->m_nPedFlags.bIsInTheAir = false;
         pPed->m_nPedFlags.bIsLanding = false;
@@ -1939,7 +1939,7 @@ void CTaskSimpleClimb::Shutdown()
 
 bool CTaskSimpleClimb::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    if (pEvent && pEvent->GetEventPriority() <= E_PRIORITY_KNOCK_OFF_BIKE && pPed->m_nHealth > 0.0f)
+    if (pEvent && pEvent->GetEventPriority() < E_PRIORITY_SCRIPT_COMMAND_SP && pPed->m_nHealth > 0.0f)
         return false;
 
     if (m_pAnim)
