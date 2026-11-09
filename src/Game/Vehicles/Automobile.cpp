@@ -4586,12 +4586,10 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 }
 
 CColPoint aAutomobileColPoints[12];
+// a .bss float only ProcessEntityCollision reads (unk_c1c214, after vecTURBAR): zero, as nothing writes it
+static float unk_c1c214;
 
-#ifdef NONMATCHING
-/* 0x80a bytes against the original's 0x820. PC tests STATUS_GHOST the other way round from Android's (done). What's left
-   is register choice: the wheel lines' loop counts in edi where cl uses ebp, with the pointer the other way round, and in
-   the forklift's loop the original stores i back and reloads it after the decrement where cl keeps it in a register;
-   the rest is the padding that follows from those */
+// PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     if (GetStatus() != STATUS_SIMPLE)
@@ -4679,7 +4677,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
         {
             for (int32 i = 0; i < 4; i++)
             {
-                if (aWheelRatios[i] < 1.0f && aWheelRatios[i] < m_aWheelRatios[i])
+                if (aWheelRatios[i] < BILLS_EXTENSION_LIMIT && aWheelRatios[i] < m_aWheelRatios[i])
                 {
                     m_aWheelRatios[i] = aWheelRatios[i];
                     m_aWheelColPoints[i] = aAutomobileColPoints[i];
@@ -4781,30 +4779,22 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
                 {
                     aColPoints[nNoOfCollisions] = m_aWheelColPoints[i];
 
-                    float fChange =
-                        MIN((oldRatio - m_aWheelRatios[i]) * m_fLineLength[i], TEST_CAR_LINE_COL_MAX_CHANGE);
-                    fChange *= CMaths::Abs(DotProduct(aColPoints[nNoOfCollisions].GetNormal(), GetMatrix().GetUp())) *
-                               MIN(CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())),
-                                   0.3f) /
+                    float fChange = MIN(TEST_CAR_LINE_COL_MAX_CHANGE,
+                                        (oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] - unk_c1c214);
+                    fChange *= CMaths::Abs(DotProduct(GetMatrix().GetUp(), aColPoints[nNoOfCollisions].GetNormal())) *
+                               MIN(0.3f, CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()))) /
                                0.3f;
                     aColPoints[nNoOfCollisions].SetDepth(1.0f *
                                                          pHandling->fSuspensionHighSpdComDamp * fChange);
 
-                    switch (i)
-                    {
-                    case FRONT_LEFT_WHEEL:
+                    if (i == FRONT_LEFT_WHEEL)
                         aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_FRONTLEFTWHEEL);
-                        break;
-                    case REAR_LEFT_WHEEL:
+                    else if (i == REAR_LEFT_WHEEL)
                         aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_REARLEFTWHEEL);
-                        break;
-                    case FRONT_RIGHT_WHEEL:
+                    else if (i == FRONT_RIGHT_WHEEL)
                         aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_FRONTRIGHTWHEEL);
-                        break;
-                    default:
+                    else
                         aColPoints[nNoOfCollisions].SetPieceTypeA(COLPOINT_PIECETYPE_REARRIGHTWHEEL);
-                        break;
-                    }
 
                     aColPoints[nNoOfCollisions].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
                     aColPoints[nNoOfCollisions].SetSurfaceTypeB(SURFACE_TYPE_WHEELBASE);
@@ -4821,7 +4811,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
         return nNoOfCollisions;
     }
 }
-#endif
 
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering (names ours: Android has none of it)

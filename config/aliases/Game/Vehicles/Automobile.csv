@@ -5,6 +5,7 @@ name,label
 ??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
 ??3CVehicle@@SAXPAX@Z,_ZN8CVehicledlEPv
+??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??ZCVector@@QAEAAV0@ABV0@@Z,dummy_406D70
 ??_7CAutomobile@@6B@,_ZTV11CAutomobile
@@ -353,6 +354,7 @@ __local_src_Game_Vehicles_Automobile__fConst_871060,unk_871060
 __local_src_Game_Vehicles_Automobile__fConst_871064,unk_871064
 __local_src_Game_Vehicles_Automobile__nLastSteeringInput_c1cc04,unk_c1cc04
 __local_src_Game_Vehicles_Automobile__pOldMatTexture,unk_c1bfd8
+__local_src_Game_Vehicles_Automobile__unk_c1c214,unk_c1c214
 __local_src_Game_Vehicles_Automobile__vecBARREL_END,unk_8d3198
 __local_src_Game_Vehicles_Automobile__vecTURBAR,unk_c1c208
 __local_src_Game_Vehicles_Automobile__vecTURRET_CENTRE,unk_8d318c
@@ -400,6 +402,7 @@ __real@3fc90fdb,unk_858fe4
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
+__real@40555555,unk_859f60
 __real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@40c00000,unk_858b44
