@@ -1,11 +1,13 @@
 #include "AERadioTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AECutsceneTrackManager.h"
 #include "AudioEngine.h"
 #include "RadioStations.h"
 #include "PC/GameAudioEvents.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
+#include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
@@ -652,6 +654,98 @@ void CAERadioTrackManager::StartRadio(tVehicleAudioSettings *pSettings)
             }
         }
         StartRadio(pSettings->RadioStation, pSettings->BassSetting, pSettings->BassFactor, false);
+    }
+}
+
+void CAERadioTrackManager::CheckForStationRetune()
+{
+    Int8 NewStationID;
+    UInt32 CurrentTimeMs, PlayStartDelayTimeMs;
+
+    if (m_ActiveSettings.StationID == RS_POLICE_BAND)
+        return;
+
+    m_bRetuneStartedThisFrame = false;
+
+    // PC doesn't retune in a replay
+    if ((m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY ||
+         m_nRadioStatus == RADIO_PLAYING || m_bStationChangePending || m_nRetunesPending || m_nPreviousRetunesPending ||
+         m_ActiveSettings.StationID == RS_OFF) &&
+        AudioEngine.GetCutsceneTrackStatus() == CUTSCENE_TRACK_STOPPED && IsVehicleRadioActive() && CReplay::Mode != 1)
+    {
+        if (CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()->RadioType != AE_RADIO)
+            return;
+
+        if (m_nScriptRetuneStationID >= 0)
+        {
+            m_nPreviousRetunesPending = m_nRetunesPending;
+            m_nRetunesPending = m_nScriptRetuneStationID - m_RequestedSettings.StationID;
+            m_nScriptRetuneStationID = -1;
+            m_nLastRetuneTimeMs = CTimer::GetTimeInMilliseconds();
+            m_bDisplayNewStationName = true;
+            m_bRetuneStartedThisFrame = true;
+        }
+        else if (CPad::GetPad(0)->ChangeStationUpJustUp())
+        {
+            m_nPreviousRetunesPending = m_nRetunesPending;
+            m_nRetunesPending++;
+            m_nLastRetuneTimeMs = CTimer::GetTimeInMilliseconds();
+            m_bDisplayNewStationName = true;
+            m_bRetuneStartedThisFrame = true;
+        }
+        else if (CPad::GetPad(0)->ChangeStationDownJustUp())
+        {
+            m_nPreviousRetunesPending = m_nRetunesPending;
+            m_nRetunesPending--;
+            m_nLastRetuneTimeMs = CTimer::GetTimeInMilliseconds();
+            m_bDisplayNewStationName = true;
+            m_bRetuneStartedThisFrame = true;
+        }
+    }
+
+    if (m_nRetunesPending || m_nPreviousRetunesPending)
+    {
+        NewStationID = m_RequestedSettings.StationID + m_nRetunesPending;
+        if (NewStationID <= 0)
+            NewStationID += RS_OFF;
+        else if (NewStationID >= NUM_RADIO_STATIONS)
+            NewStationID -= RS_OFF;
+
+        // PC turns the radio off on the MP3 player when there are no user tracks, where Android skips it
+        if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && unk_b6b976 <= 0))
+        {
+            StopRadio(NULL, false);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_OFF, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
+            StartRadio(NewStationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
+            m_nRetunesPending = 0;
+            m_nPreviousRetunesPending = 0;
+        }
+        else
+        {
+            if (m_ActiveSettings.StationID == RS_OFF)
+            {
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_ON, 0.0f, 1.0f);
+                m_ActiveSettings.StationID = -1;
+            }
+            else
+                StopRadio(NULL, false);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_START, 0.0f, 1.0f);
+            // the new station starts 1.5 s after the last press, and no sooner than 2 s (4 s when the camera moves
+            // fast) after the last one started playing
+            CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+            if (TheCamera.GetAverageCameraSpeed() > 0.9f)
+                PlayStartDelayTimeMs = 4000;
+            else
+                PlayStartDelayTimeMs = 2000;
+            if (CurrentTimeMs > m_nLastRetuneTimeMs + 1500 &&
+                CurrentTimeMs > m_nLastPlayStartTimeMs + PlayStartDelayTimeMs)
+            {
+                StartRadio(NewStationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
+                m_nRetunesPending = 0;
+                m_nPreviousRetunesPending = 0;
+            }
+        }
     }
 }
 
