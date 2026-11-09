@@ -499,8 +499,7 @@ void CShopping::RemoveLoadedShop()
     RemoveLoadedPrices();
 }
 
-#ifdef NONMATCHING
-// The same instructions, but for the padding ahead of the loop: lea ecx, [ecx] is two bytes here, 8d 09, and three in ours, so
+// Equivalent: The same instructions, but for the padding ahead of the loop: lea ecx, [ecx] is two bytes here, 8d 09, and three in ours, so
 // everything after it is a byte off. cl doesn't choose that form itself, so the original looks rewritten after compiling
 bool CShopping::FindSection(int32 fid, const char *pSectionName)
 {
@@ -535,10 +534,8 @@ bool CShopping::FindSection(int32 fid, const char *pSectionName)
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
-// The same instructions, but the original has shr ebp, 0 (c1 ed 00) at the start of the last block, which does nothing and which
+// Equivalent: The same instructions, but the original has shr ebp, 0 (c1 ed 00) at the start of the last block, which does nothing and which
 // cl wouldn't write, so it looks rewritten after compiling
 const char *CShopping::GetNextSection(int32 fid)
 {
@@ -561,7 +558,6 @@ const char *CShopping::GetNextSection(int32 fid)
 
     return NULL;
 }
-#endif
 
 bool CShopping::FindSectionInSection(int32 fid, const char *pParentSectionName, const char *pSectionName)
 {
@@ -613,9 +609,9 @@ void CShopping::UpdateStats(int32 index, bool bIncrement)
     }
 }
 
-// Not matching yet, and not under NONMATCHING as CVehicleModelInfo::GetWheelUpgradeClass is only emitted because this uses it.
-// One byte: the original has cmp cl, al as 38 c1 for BassSetting != 1, and ours is 3a c8. Also, its labels for GetWheelUpgrade and
-// GetNumWheelUpgrades look swapped: the one called GetWheelUpgrade takes one argument, so --accept refuses the calls
+// Equivalent (and CVehicleModelInfo::GetWheelUpgradeClass is only emitted because this uses it). One byte: the original has
+// cmp cl, al as 38 c1 for BassSetting != 1, and ours is 3a c8. Its labels for GetWheelUpgrade and GetNumWheelUpgrades look
+// swapped: the one called GetWheelUpgrade takes one argument, which this file's aliases follow
 bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
 {
     CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());

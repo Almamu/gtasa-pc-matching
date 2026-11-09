@@ -7,10 +7,12 @@ name,label
 ?AddColSlot@CColStore@@SAHPBD@Z,_ZN9CColStore10AddColSlotEPKc
 ?LoadAllCollision@CColStore@@SAXXZ,_ZN9CColStore16LoadAllCollisionEv
 ?LoadCollisionFile@CFileLoader@@SAXPBDE@Z,_ZN11CFileLoader17LoadCollisionFileEPKch
+?RemoveCol@CColStore@@SAXH@Z,sub_410730
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
 ?SetCollisionRequired@CColStore@@SAXABVCVector@@H@Z,sub_4104e0
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pColPool@CColStore@@0PAV?$CPool@UColDef@@U1@@@A,_ZN9CColStore11ms_pColPoolE
 ?ms_pQuadTree@CColStore@@0PAVCQuadTreeNode@@A,_ZN9CColStore12ms_pQuadTreeE
 __local_src_Game_Collision_ColStore__GAME_ACCELERATION_CONST,unk_965574

@@ -115,6 +115,7 @@ name,label
 ?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
 ?OldMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23OldMouseControllerStateE
 ?PCTempMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad26PCTempMouseControllerStateE
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?SetMouseButtonAssociatedWithAction@CControllerConfigManager@@QAEXW4e_ControllerAction@@H@Z,_ZN24CControllerConfigManager34SetMouseButtonAssociatedWithActionE18e_ControllerActioni
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText

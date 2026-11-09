@@ -17,6 +17,7 @@ _Z28SetVehicleAtomicVisibilityCBP8RwObjectPv,__placed_f6d2690,0
 _Z36DestroyVehicleAndDriverAndPassengersP8CVehicle,__placed_f6d2250,0
 _ZN13CRideAnimDataC2Ev,__placed_f6d0b10,0
 _ZN13CRideAnimDataD2Ev,__placed_f6d0b30,0
+_ZN5CPoolI8CVehicle5CHeliE3NewEv,__placed_f6e2a50,0
 _ZN8CVehicle10AddUpgradeEii,__placed_f6dfa20,0
 _ZN8CVehicle10GetUpgradeEi,__placed_f6d3650,0
 _ZN8CVehicle11SetUpDriverEibb,__placed_f6d1a50,0
@@ -136,6 +137,7 @@ _sub_6D4010,__placed_f6d4010,0
 _sub_6D4090,__placed_f6d4090,0
 _sub_6D5DB0,__placed_f6d5db0,0
 _sub_6E2A30,__placed_f6e2a30,0
+_sub_6E2B00,__placed_f6e2b00,0
 dummy_6D0CC0,__placed_f6d0cc0,0
 dummy_6D3000,__placed_f6d3000,0
 dummy_6D3020,__placed_f6d3020,0
@@ -731,6 +733,10 @@ loc_6e29e5,__placed_f6e2900,229
 loc_6e29f6,__placed_f6e2900,246
 loc_6e2a0a,__placed_f6e2900,266
 loc_6e2a1a,__placed_f6e2900,282
+loc_6e2a57,__placed_f6e2a50,7
+loc_6e2a71,__placed_f6e2a50,33
+loc_6e2ab5,__placed_f6e2a50,101
+loc_6e2b30,__placed_f6e2b00,48
 loc_6e2bc9,__placed_f6e2b40,137
 loc_6e2be0,__placed_f6e2b40,160
 loc_6e2bf3,__placed_f6e2b40,179
