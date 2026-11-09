@@ -27,6 +27,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Renderer/mblur.h"
 #include "../Renderer/Streaming.h"
@@ -36,6 +37,7 @@
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
 
@@ -1730,4 +1732,115 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
         RemoveWeaponAnims(m_nCurrentWeapon, -1000.0f);
         MakeChangesForNewWeapon(GetPlayerData()->m_nChosenWeapon);
     }
+}
+
+bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection)
+{
+    float fWeaponRange;
+    float TargetValue;
+    CEntity *pTargetEntity;
+    float OrientationOfPed;
+    float OrientationToTarget;
+
+    fWeaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->GetTargetRange();
+    pTargetEntity = NULL;
+    TargetValue = -10000.0f;
+    OrientationOfPed = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
+
+    if (pOldTarget)
+    {
+        OrientationToTarget = CGeneral::GetATanOfXY(pOldTarget->GetPosition().x - TheCamera.GetPosition().x,
+                                                    pOldTarget->GetPosition().y - TheCamera.GetPosition().y);
+    }
+    else
+    {
+        OrientationToTarget =
+            CGeneral::GetATanOfXY(TheCamera.m_cameraMatrix.GetForward().x, TheCamera.m_cameraMatrix.GetForward().y);
+    }
+
+    CPedPool &pool = CPools::GetPedPool();
+    // not initialised, where Android's is NULL: with an empty ped pool the original passes pOldTarget, which shares its
+    // register, to the object and vehicle loops' TargetWeaponRangeMultiplier
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && pPed != this && pPed != pOldTarget && pPed->GetPedState() != PED_DIE &&
+            pPed->GetPedState() != PED_DEAD && PedCanBeTargettedVehicleWise(pPed) &&
+            !pPed->m_nPedFlags.bNeverEverTargetThisPed && !CPedGroups::AreInSameGroup(pPed, this) &&
+            ((pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2) ||
+             !CGameLogic::bPlayersCannotTargetEachother) &&
+            !LOSBlockedBetweenPeds(this, pPed) && CanIKReachThisTarget(pPed->GetPosition(), GetWeapon(), true))
+        {
+            EvaluateNeighbouringTarget(pPed, &pTargetEntity, &TargetValue,
+                                       fWeaponRange * CWeapon::TargetWeaponRangeMultiplier(pPed, this),
+                                       OrientationToTarget, bDirection);
+        }
+    }
+
+    CObjectPool &object_pool = CPools::GetObjectPool();
+    CObject *pObj;
+    int32 j = object_pool.GetSize();
+    while (j--)
+    {
+        pObj = object_pool.GetSlot(j);
+        if (pObj && pObj->CanBeTargetted() && !pObj->m_nObjectFlags.bHasExploded && pObj->GetRwObject() &&
+            CanIKReachThisTarget(pObj->GetPosition(), GetWeapon(), true))
+        {
+            // the original multiplies by the range multiplier of the last ped of the loop above
+            EvaluateNeighbouringTarget(pObj, &pTargetEntity, &TargetValue,
+                                       fWeaponRange * CWeapon::TargetWeaponRangeMultiplier(pPed, this),
+                                       OrientationToTarget, bDirection);
+        }
+    }
+
+    if (CGameLogic::IsCoopGameGoingOn())
+    {
+        CVehiclePool &vehicle_pool = CPools::GetVehiclePool();
+        CVehicle *pVeh;
+        int32 j = vehicle_pool.GetSize();
+        while (j--)
+        {
+            pVeh = vehicle_pool.GetSlot(j);
+            if (pVeh && !pVeh->m_nPhysicalFlags.bRenderScorched && pVeh->GetVehicleType() != VEHICLE_TYPE_BMX &&
+                CanIKReachThisTarget(pVeh->GetPosition(), GetWeapon(), true))
+            {
+                EvaluateNeighbouringTarget(pVeh, &pTargetEntity, &TargetValue,
+                                           fWeaponRange * CWeapon::TargetWeaponRangeMultiplier(pPed, this),
+                                           OrientationToTarget, bDirection);
+            }
+        }
+    }
+
+    if (pTargetEntity)
+    {
+        if (pTargetEntity->GetIsTypePed())
+        {
+            CPed *pPed = (CPed *)pTargetEntity;
+            if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() !=
+                FIRETYPE_MELEE)
+            {
+                CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+                if (pPedGroup)
+                {
+                    if (!CPedGroups::AreInSameGroup(pPed, this))
+                    {
+                        CEventGroupEvent groupEvent(pPed, new CEventGunAimedAt(this));
+                        pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
+                    }
+                }
+                else
+                {
+                    CEventGunAimedAt event(this);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                }
+            }
+        }
+
+        SetWeaponLockOnTarget(pTargetEntity);
+        GetPlayerData()->m_bDontAllowWeaponChange = true;
+        return true;
+    }
+    return false;
 }
