@@ -230,6 +230,7 @@ __local_src_Game_FrontEnd_Frontend_PC__HEADER_CONST_3_6,unk_865590
 __local_src_Game_FrontEnd_Frontend_PC__HEADER_CONST_50,unk_865594
 __local_src_Game_FrontEnd_Frontend_PC__MAX_HORIZ_MOUSE_ACCEL,unk_86558c
 __local_src_Game_FrontEnd_Frontend_PC__MIN_HORIZONTAL_ACCEL,unk_ba82c0
+__local_src_Game_FrontEnd_Frontend_PC__unk_865588,unk_865588
 __real@3a83126f,unk_858cdc
 __real@3b000000,unk_863a44
 __real@3d800000,unk_858620
@@ -245,4 +246,3 @@ _gGxtString2,gGxtString2
 _sprintf,sprintf
 _strncmp,strncmp
 _strncpy,strncpy
-__local_src_Game_FrontEnd_Frontend_PC__unk_865588,unk_865588
