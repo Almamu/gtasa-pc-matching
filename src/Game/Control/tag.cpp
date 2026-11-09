@@ -20,8 +20,7 @@ void CTagManager::Init()
     ms_numTagged = 0;
 }
 
-#ifdef NONMATCHING
-// rewritten after compiling: three nops where cl pads with lea ecx, [ecx]. Nothing else differs
+// Equivalent: rewritten after compiling, with three nops where cl pads with lea ecx, [ecx]. Nothing else differs
 void CTagManager::ShutdownForRestart()
 {
     for (int32 i = ms_numTags; i--;)
@@ -30,7 +29,6 @@ void CTagManager::ShutdownForRestart()
     }
     ms_numTagged = 0;
 }
-#endif
 
 void CTagManager::AddTag(CEntity *pEntity)
 {
@@ -83,7 +81,7 @@ int CTagManager::GetPercentageTagged()
     return (float)ms_numTagged / (float)ms_numTags * 100.0f;
 }
 
-// A draft, but outside NONMATCHING as SetAlpha and SetAlphaInArea inline it. Rewritten after compiling: the original's own
+// Equivalent (SetAlpha and SetAlphaInArea inline it too). Rewritten after compiling: the original's own
 // copy has cmp bl, dl encoded as 38 d3, where cl and both inlined copies have 3a da. Nothing else differs
 void CTagManager::UpdateNumTagged()
 {
