@@ -93,6 +93,7 @@ name,label
 ??_ECTaskSimpleGoToPoint@@UAEPAXI@Z,CTask_86FD50__scalar_destructor
 ??_ECTaskSimpleNone@@UAEPAXI@Z,_ZN15CTaskSimpleNoneD0Ev
 ??_ECTaskSimpleSlideToCoord@@UAEPAXI@Z,CTaskSimpleSlideToCoord__scalar_dtor
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask

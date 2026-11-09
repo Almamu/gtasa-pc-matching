@@ -113,7 +113,7 @@ void C_PcSave::PopulateSlotInfo()
             }
             else
             {
-                SYSTEMTIME SaveTime = slotData.unk11E;
+                SYSTEMTIME SaveTime = slotData.m_SaveTime;
                 switch (SaveTime.wMonth)
                 {
                 case 1:

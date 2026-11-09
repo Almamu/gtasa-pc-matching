@@ -175,6 +175,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 66d250,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexTurnToFaceEntityOrCoord@@UBEPAVCTask@@XZ,matching,176,90,845480,32,90,845480
 66d300,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskSimpleSlideToCoord@@UBEPAVCTask@@XZ,matching,208,90,8454a0,32,90,8454a0
 66d3d0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexInvestigateDisturbance@@UBEPAVCTask@@XZ,matching,112,90,8454c0,32,cc,8454c0
+66d440,src/Game/Task/TaskGoTo.cpp,??0CPatrolRoute@@QAE@XZ,matching,112,90,,,,
 66d4b0,src/Game/Task/TaskGoTo.cpp,?From@CPatrolRoute@@QAEXABV1@@Z,matching,160,90,,,,
 66d550,src/Game/Task/TaskGoTo.cpp,?Reverse@CPatrolRoute@@QAEXXZ,matching,352,90,,,,
 66d6b0,src/Game/Task/TaskGoTo.cpp,??0CNodeRoute@@QAE@XZ,matching,32,90,,,,

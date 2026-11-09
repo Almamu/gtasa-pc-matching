@@ -96,6 +96,7 @@ _CTask_86FD50__destructor,__placed_f667d50,0
 _CTask_86FE2C__destructor,__placed_f66dfa0,0
 _CTask_8700A8__destructor,__placed_f66eb70,0
 _ZN12CPatrolRoute4FromERKS_,__placed_f66d4b0,0
+_ZN12CPatrolRouteC2Ev,__placed_f66d440,0
 _ZN12CPatrolRouteD2Ev,__placed_f6677a0,0
 _ZN15CTaskSimpleGoToC2EiRK7CVectorf,__placed_f6679c0,0
 _ZN18CTaskComplexWander13CreateSubTaskEPK4CPedi,__placed_f671cb0,0
