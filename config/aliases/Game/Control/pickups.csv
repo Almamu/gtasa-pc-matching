@@ -12,13 +12,16 @@ name,label
 ?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,_ZN8CPickups29CreatePickupCoorsCloseToCoorsEfffPfS0_S0_
 ?DisplayHelpMessage@CPickups@@2EA,_ZN8CPickups18DisplayHelpMessageE
 ?FindGroundZFor3DCoord@CWorld@@SAMMMMPA_NPAPAVCEntity@@@Z,_ZN6CWorld21FindGroundZFor3DCoordEfffPbPP7CEntity
+?FrenzyOnGoing@CDarkel@@SA_NXZ,_ZN7CDarkel13FrenzyOnGoingEv
 ?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,_ZN8CPickups14GenerateNewOneE7CVectorjhjjbPc
 ?GrantAmmo@CPed@@QAEXW4eWeaponType@@I@Z,_ZN4CPed9GrantAmmoE11eWeaponTypej
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?MI_MONEY@@3GA,MI_MONEY
+?MI_PICKUP_2P_KILLFRENZY@@3GA,MI_PICKUP_2P_KILLFRENZY
 ?MI_PICKUP_ADRENALINE@@3GA,MI_PICKUP_ADRENALINE
 ?MI_PICKUP_BODYARMOUR@@3GA,MI_PICKUP_BODYARMOUR
 ?MI_PICKUP_HEALTH@@3GA,MI_PICKUP_HEALTH
+?MI_PICKUP_KILLFRENZY@@3GA,MI_PICKUP_KILLFRENZY
 ?NumMessages@CPickups@@2GA,_ZN8CPickups11NumMessagesE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?ProcessGunShot@CPickup@@QAEXPAVCVector@@0@Z,_ZN7CPickup14ProcessGunShotEP7CVectorS1_
@@ -30,6 +33,7 @@ name,label
 ?aPickUps@CPickups@@2PAVCPickup@@A,_ZN8CPickups8aPickUpsE
 ?aPickUpsCollected@CPickups@@2PAHA,_ZN8CPickups17aPickUpsCollectedE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 _AudioEngine,AudioEngine
 __real@3cc90fdb,unk_859bbc
 __real@3e000000,unk_858c48
@@ -37,6 +41,9 @@ __real@3e99999a,unk_858c24
 __real@3f000000,unk_858b8c
 __real@3fc00000,unk_858ce8
 __real@40b00000,unk_859b4c
+__real@41200000,unk_85862c
 __real@42c80000,unk_858628
 __real@447a0000,unk_858c4c
+__real@44b8e000,unk_859b08
+__real@c4cf4000,unk_859b04
 __stricmp,strcasecmp

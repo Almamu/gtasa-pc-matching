@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 43ceb0,src/Game/Control/darkel.cpp,?Init@CDarkel@@SAXXZ,matching,16,90,,,,
 43d1e0,src/Game/Control/darkel.cpp,?ReadStatus@CDarkel@@SAGXZ,matching,16,90,,,,
-43d1f0,src/Game/Control/darkel.cpp,?FrenzyOnGoing@CDarkel@@SAHXZ,nonmatching,32,90,,,,
+43d1f0,src/Game/Control/darkel.cpp,?FrenzyOnGoing@CDarkel@@SA_NXZ,nonmatching,32,90,,,,
 43d210,src/Game/Control/darkel.cpp,?RegisterKillNotByPlayer@CDarkel@@SAXPBVCPed@@W4eWeaponType@@@Z,matching,224,90,,,,
 43d2f0,src/Game/Control/darkel.cpp,?ThisPedShouldBeKilledForFrenzy@CDarkel@@SA_NPBVCPed@@@Z,nonmatching,96,90,,,,
 43d350,src/Game/Control/darkel.cpp,?ThisVehicleShouldBeKilledForFrenzy@CDarkel@@SA_NPBVCVehicle@@@Z,nonmatching,96,90,,,,

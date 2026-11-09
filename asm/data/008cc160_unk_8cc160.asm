@@ -1038,7 +1038,7 @@ public MI_PICKUP_SAVEGAME
 public MI_PICKUP_PROPERTY
 public MI_PICKUP_PROPERTY_FORSALE
 public MI_PICKUP_CLOTHES
-public _miKillfrenzy2plyr
+public MI_PICKUP_2P_KILLFRENZY
 public _mi2player
 public _miBollardlight
 public _miBarBarrier10
@@ -3155,7 +3155,7 @@ MI_PICKUP_PROPERTY_FORSALE:
 db 0FFh,0FFh,00h,00h
 MI_PICKUP_CLOTHES:
 db 0FFh,0FFh,00h,00h
-_miKillfrenzy2plyr:
+MI_PICKUP_2P_KILLFRENZY:
 db 0FFh,0FFh,00h,00h
 _mi2player:
 db 0FFh,0FFh,00h,00h

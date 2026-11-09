@@ -1,5 +1,8 @@
 #include "pickups.h"
 #include "gamelogic.h"
+#include "darkel.h"
+#include "script.h"
+#include "../Animation/CutsceneMgr.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/AudioEngine.h"
 #include "../FrontEnd/Radar.h"
@@ -438,6 +441,41 @@ void CPed::CreateDeadPedMoney()
         CPickups::CreateSomeMoney(PickUpCoors, m_MoneyCarried);
         m_MoneyCarried = 0;
     }
+}
+
+bool CPickup::PickUpShouldBeInvisible()
+{
+    if (CCutsceneMgr::IsCutsceneRunning())
+        return true;
+
+    if (MI == MI_PICKUP_KILLFRENZY)
+    {
+        if (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CLocalisation::KillFrenzy())
+            return true;
+    }
+
+    if (Type == PICKUP_2P && FindPlayerPed(1))
+        return true;
+
+    if (MI == MI_PICKUP_2P_KILLFRENZY && CLocalisation::GermanGame())
+    {
+        if ((GetCoors() - CVector(1479.0f, -1658.0f, 0.0f)).Magnitude2D() < 10.0f)
+            return true;
+        if ((GetCoors() - CVector(2511.0f, 1208.0f, 0.0f)).Magnitude2D() < 10.0f)
+            return true;
+    }
+
+    if (TheCamera.m_WideScreenOn && Type != PICKUP_ASSET_REVENUE && MI != 366)
+        return true;
+
+    if (CGameLogic::IsCoopGameGoingOn())
+    {
+        eWeaponType weaponType = CPickups::WeaponForModel(MI);
+        if (!CWeapon::CanBeUsedFor2Player(weaponType))
+            return true;
+    }
+
+    return false;
 }
 
 void ModifyStringLabelForControlSetting(char *pTextLabel)

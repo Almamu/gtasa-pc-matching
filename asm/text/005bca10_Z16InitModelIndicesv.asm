@@ -82,7 +82,7 @@ extern _miHtlFanRotateNt:byte
 extern _miImyBbox:byte
 extern _miImySmashWall:byte
 extern MI_POOL_CUE_BALL:byte
-extern _miKillfrenzy2plyr:byte
+extern MI_PICKUP_2P_KILLFRENZY:byte
 extern _miLODnetopa0:byte
 extern _miLamppost1:byte
 extern _miLamppost1_1:byte
@@ -183,7 +183,7 @@ mov word ptr ds:[_miGunPara], ax
 mov word ptr ds:[MI_PICKUP_REVENUE], ax
 mov word ptr ds:[MI_PICKUP_SAVEGAME], ax
 mov word ptr ds:[MI_PICKUP_CLOTHES], ax
-mov word ptr ds:[_miKillfrenzy2plyr], ax
+mov word ptr ds:[MI_PICKUP_2P_KILLFRENZY], ax
 mov word ptr ds:[_mi2player], ax
 mov word ptr ds:[_miBollardlight], ax
 mov word ptr ds:[_miParaPack], ax

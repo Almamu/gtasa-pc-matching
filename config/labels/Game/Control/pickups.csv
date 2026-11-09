@@ -7,6 +7,7 @@ _ZN4CPed26CreateDeadPedWeaponPickupsEv,__placed_f4591d0,0
 _ZN7CPickup14ProcessGunShotEP7CVectorS1_,__placed_f4588b0,0
 _ZN7CPickup21ExtractAmmoFromPickupEP10CPlayerPed,__placed_f454be0,0
 _ZN7CPickup22FindStringForTextIndexEi,__placed_f455540,0
+_ZN7CPickup23PickUpShouldBeInvisibleEv,__placed_f454d20,0
 _ZN7CPickup6RemoveEv,__placed_f4556c0,0
 _ZN8CPickups12RemovePickUpEi,__placed_f4573d0,0
 _ZN8CPickups14ModelForWeaponE11eWeaponType,__placed_f454ac0,0
@@ -57,6 +58,12 @@ loc_454cae,__placed_f454c70,62
 loc_454cdd,__placed_f454c70,109
 loc_454d10,__placed_f454cf0,32
 loc_454d17,__placed_f454cf0,39
+loc_454d67,__placed_f454d20,71
+loc_454d7f,__placed_f454d20,95
+loc_454e34,__placed_f454d20,276
+loc_454e4b,__placed_f454d20,299
+loc_454e6b,__placed_f454d20,331
+loc_454e72,__placed_f454d20,338
 loc_4551cf,__placed_f4551c0,15
 loc_4551da,__placed_f4551c0,26
 loc_4551ed,__placed_f4551c0,45

@@ -33,7 +33,7 @@ name,label
 ?CurrentWorldZone@CPopulation@@2HA,CPopulation__CurrentWorldZone
 ?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb
 ?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
-?FrenzyOnGoing@CDarkel@@SAHXZ,_ZN7CDarkel13FrenzyOnGoingEv
+?FrenzyOnGoing@CDarkel@@SA_NXZ,_ZN7CDarkel13FrenzyOnGoingEv
 ?Gang@CGangs@@2PAVCGangInfo@@A,_ZN6CGangs4GangE
 ?GeneratePedCreationCoors_Interior@CPathFind@@QAE_NMMPAVCVector@@PAVCNodeAddress@@1PAM@Z,_ZN9CPathFind33GeneratePedCreationCoors_InteriorEffP7CVectorP12CNodeAddressS3_Pf
 ?GeneratePedsAtAttractors@CPopulation@@SAHVCVector@@MMMMHH@Z,_ZN11CPopulation24GeneratePedsAtAttractorsE7CVectorffffii
