@@ -59,8 +59,7 @@ typedef struct
 } AudioTrackNameIdAssoc;
 
 char CCutsceneMgr::ms_cutsceneName[8];
-// CCutsceneMgr::ms_cutsceneAssociations has a constructor and a destructor, so it isn't defined here yet: its static
-// initialiser belongs to the "Static initializers" chunk
+CAnimBlendAssocGroup CCutsceneMgr::ms_cutsceneAssociations;
 int32 CCutsceneMgr::ms_cutscenePlayStatus;
 float CCutsceneMgr::ms_cutsceneTimer;
 CVector CCutsceneMgr::ms_cutsceneOffset;

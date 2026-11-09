@@ -25,3 +25,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4dc5a0,src/Game/Audio/AEDataStream.cpp,??0IStream@@QAE@XZ,matching,16,90,,,,
 4dc5b0,src/Game/Audio/AEDataStream.cpp,?Release@CAEDataStream@@UAGKXZ,matching,112,90,,,,
 4dc620,src/Game/Audio/AEDataStream.cpp,??0CAEDataStream@@QAE@HPADHH_N@Z,matching,64,90,,,,
+84c500,src/Game/Audio/AEDataStream.cpp,_$E[?AEStreamTransformer@@3VCAEStreamTransformer@@A],matching,32,90,,,,
+856320,src/Game/Audio/AEDataStream.cpp,_$Ed[?AEStreamTransformer@@3VCAEStreamTransformer@@A],matching,16,90,,,,

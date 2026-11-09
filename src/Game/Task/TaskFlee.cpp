@@ -196,7 +196,7 @@ void CTaskComplexFleePoint::ComputeTargetPoint(const CPed *pPed)
     m_vTargetPoint.z = vPos.z;
 }
 
-const float CTaskComplexFleeEntity::ms_fSafeDistance = 60.0f;
+const float CTaskComplexFleeEntity::ms_fSafeDistance = CTaskComplexFleePoint::ms_fSafeDistance;
 const int CTaskComplexFleeEntity::ms_iFleeTime = 1000000;
 const int CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod = 1000;
 const float CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold = 1.0f;
@@ -298,7 +298,7 @@ CTask *CTaskComplexFleeEntity::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-const float CTaskComplexSmartFleePoint::ms_fSafeDistance = 60.0f;
+const float CTaskComplexSmartFleePoint::ms_fSafeDistance = CTaskComplexFleePoint::ms_fSafeDistance;
 const int CTaskComplexSmartFleePoint::ms_iFleeTime = 1000000;
 const int CTaskComplexSmartFleePoint::ms_iRecoveryTime = 2000;
 
@@ -474,10 +474,11 @@ void CTaskComplexSmartFleePoint::SetFleePosition(const CVector &vFleePos, const 
     m_bScream = bScream;
 }
 
-const float CTaskComplexSmartFleeEntity::ms_fSafeDistance = 60.0f;
+const float CTaskComplexSmartFleeEntity::ms_fSafeDistance = CTaskComplexFleePoint::ms_fSafeDistance;
 const int CTaskComplexSmartFleeEntity::ms_iFleeTime = 1000000;
 const int CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod = 1000;
-const float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold = 1.0f;
+const float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold =
+    CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold;
 
 CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CEntity *pFleeEntity, const bool bScream,
                                                          const float fSafeDistance, const int iFleeTime,

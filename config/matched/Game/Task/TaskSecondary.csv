@@ -97,3 +97,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6940a0,src/Game/Task/TaskSecondary.cpp,?SetPedPosition@CTaskSimpleHoldEntity@@UAE_NPAVCPed@@@Z,matching,752,90,8474f0,32,cc,8474f0
 694390,src/Game/Task/TaskSecondary.cpp,?ProcessPed@CTaskSimpleDuck@@UAE_NPAVCPed@@@Z,nonmatching,688,90,,,,
 694640,src/Game/Task/TaskSecondary.cpp,?ProcessPed@CTaskSimpleDuckWhileShotsWhizzing@@UAE_NPAVCPed@@@Z,matching,80,90,,,,
+852d90,src/Game/Task/TaskSecondary.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+852db0,src/Game/Task/TaskSecondary.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+852dd0,src/Game/Task/TaskSecondary.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+852df0,src/Game/Task/TaskSecondary.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+852e10,src/Game/Task/TaskSecondary.cpp,_$E[_G_fGravity],matching,32,90,,,,
+852e30,src/Game/Task/TaskSecondary.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

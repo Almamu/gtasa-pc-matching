@@ -5,6 +5,8 @@
 #include "../ModelInfo/ModelInfo.h"
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850480-850520, #383)
+#include "../Vehicles/handlingMgr.h"
 
 bool8 InteriorManager_c::Init()
 {

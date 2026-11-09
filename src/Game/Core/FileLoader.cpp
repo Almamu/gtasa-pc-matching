@@ -22,6 +22,8 @@
 #include "../Vehicles/cargen.h"
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
+#include "../Vehicles/handlingMgr.h"
 
 extern int32 PC_Scratch[16384];
 const char *GetFrameNodeName(RwFrame *pFrame);

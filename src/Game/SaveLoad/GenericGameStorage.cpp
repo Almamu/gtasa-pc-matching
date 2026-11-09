@@ -18,6 +18,8 @@
 #include "../Peds/PopCycle.h"
 #include "../Renderer/Streaming.h"
 #include "../Text/text.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (851b70-851c10, #383)
+#include "../Vehicles/handlingMgr.h"
 
 bool JustLoadedDontFadeInYet;
 bool StillToFadeOut;

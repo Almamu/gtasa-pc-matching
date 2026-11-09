@@ -31,3 +31,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 496760,src/Game/Control/script9.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1632,90,838c60,64,90,838c60
 496dc0,src/Game/Control/script9.cpp,?ComputeSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@IBE?AVCVector@@PBVCPed@@@Z,matching,64,90,,,,
 496e00,src/Game/Control/script9.cpp,?ProcessCommands1700To1799@CRunningScript@@QAECH@Z,nonmatching,8992,90,838ca0,240,cc,838ca0
+84b020,src/Game/Control/script9.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84b040,src/Game/Control/script9.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84b060,src/Game/Control/script9.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84b080,src/Game/Control/script9.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84b0a0,src/Game/Control/script9.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84b0c0,src/Game/Control/script9.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

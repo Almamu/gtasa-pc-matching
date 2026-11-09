@@ -14,6 +14,8 @@
 #include "../RwStuff/TxdStore.h"
 #include "../skeleton/skeleton.h"
 #include "../Text/messages.h"
+// the original's file works out Camera.h's constants at startup (854d80, #383)
+#include "../Core/Camera.h"
 
 class CSprite
 {
@@ -24,6 +26,8 @@ public:
 
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
+CSprite2d CFont::Sprite[2];
+CSprite2d CFont::PS2Sprite[15];
 
 extern "C" UInt16 foreign_table[128];
 

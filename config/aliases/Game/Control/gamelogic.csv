@@ -1,4 +1,8 @@
 name,label
+??0CWeapon@@QAE@XZ,_ZN7CWeaponC2Ev
+??1CWeapon@@QAE@XZ,_ZN7CWeaponD2Ev
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?ActivePlayers@CGameLogic@@2EA,_ZN10CGameLogic13ActivePlayersE
 ?AreaLasVegas@@3PAVCVector@@A,AreaLasVegas
 ?AreaSanFran@@3PAVCVector@@A,AreaSanFran
@@ -60,6 +64,7 @@ name,label
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?nPrintFocusHelpCounter@CGameLogic@@2IA,_ZN10CGameLogic22nPrintFocusHelpCounterE
 ?nPrintFocusHelpTimer@CGameLogic@@2IA,_ZN10CGameLogic20nPrintFocusHelpTimerE
+__local_src_Game_Control_gamelogic__$Ed[?SavedWeaponSlots@CGameLogic@@2PAVCWeapon@@A],sub_856110
 __local_src_Game_Control_gamelogic__GAME_ACCELERATION_CONST,unk_96a8c8
 __local_src_Game_Control_gamelogic__GAME_VELOCITY_CONST,unk_96a8d0
 __local_src_Game_Control_gamelogic__G_fGravity,unk_96a8cc

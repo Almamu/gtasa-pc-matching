@@ -1,17 +1,13 @@
 #include "FurnitureManager.h"
 #include "../Core/General.h"
 
-// The three class globals are only declared (FurnitureManager.h): defined, they bring in their static initialisers and
-// atexit destructors (.text$yc/.text$yd), which the build can't place yet (#548). Their initialisers are in
-// "Game/Static initializers", and the implicit constructors and destructors they emit (590de0 to 590ed0, 591260 and
-// 5912e0) stay in asm until then.
-// FurnitureManager_c g_furnitureMan;
+FurnitureManager_c g_furnitureMan;
 
 uint16 g_currSubGroupId;
-// FurnitureSubGroup_c g_subGroupStore[128];
+FurnitureSubGroup_c g_subGroupStore[128];
 
 uint16 g_currFurnitureId;
-// Furniture_c g_furnitureStore[256];
+Furniture_c g_furnitureStore[256];
 
 Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
 {

@@ -9,3 +9,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5c1f50,src/Game/Effects/fxLoad.cpp,?LoadFxSystemBP@FxManager_c@@AAEPAVFxSystemBP_c@@PADH@Z,matching,192,90,83d5b0,32,cc,83d5b0
 5c2420,src/Game/Effects/fxLoad.cpp,?LoadFxProject@FxManager_c@@QAEEPAD@Z,matching,464,90,,,,
 5c25f0,src/Game/Effects/fxLoad.cpp,?Load@FxEmitterBP_c@@UAEEHHPAUFxName32_t@@@Z,matching,192,90,,,,
+850540,src/Game/Effects/fxLoad.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

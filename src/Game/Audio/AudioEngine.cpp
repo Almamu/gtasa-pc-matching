@@ -1,4 +1,6 @@
 #include <new>
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84d510)
+#include "../Core/Camera.h"
 #include "AudioEngine.h"
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AEAmbienceTrackManager.h"

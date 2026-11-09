@@ -122,6 +122,12 @@ static ScriptFunction processCommandFuncs[] = {
     &CRunningScript::ProcessCommands2600To2699,
 };
 
+CMissionCleanup CTheScripts::MissionCleanUp;
+CScriptsForBrains CTheScripts::ScriptsForBrains;
+intro_text_line CTheScripts::IntroTextLines[96];
+intro_script_rectangle CTheScripts::IntroRectangles[128];
+CSprite2d CTheScripts::ScriptSprites[128];
+
 CMissionCleanup::CMissionCleanup()
 {
     Init();
