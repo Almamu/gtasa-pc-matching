@@ -12,7 +12,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a0750,src/Game/Vehicles/Automobile.cpp,?GetCurrentAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6a0770,src/Game/Vehicles/Automobile.cpp,?SetupModelNodes@CAutomobile@@QAEXXZ,matching,48,90,,,,
 6a07a0,src/Game/Vehicles/Automobile.cpp,?HydraulicControl@CAutomobile@@QAEXXZ,nonmatching,3264,90,,,,
-6a1460,src/Game/Vehicles/Automobile.cpp,?UpdateMovingCollision@CAutomobile@@QAE_NM@Z,nonmatching,2672,90,847ea0,32,cc,847ea0
+6a1460,src/Game/Vehicles/Automobile.cpp,?UpdateMovingCollision@CAutomobile@@QAE_NM@Z,matching,2672,90,847ea0,32,cc,847ea0
 6a1ed0,src/Game/Vehicles/Automobile.cpp,?AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV2@@Z,matching,640,90,,,,
 6a2150,src/Game/Vehicles/Automobile.cpp,?GetMovingCollisionOffset@CAutomobile@@QAEMXZ,matching,192,90,,,,
 6a2210,src/Game/Vehicles/Automobile.cpp,?GetComponentWorldPosition@CAutomobile@@UAEXHAAVCVector@@@Z,matching,64,90,,,,
@@ -94,10 +94,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,nonmatching,1168,90,848080,32,cc,848080
 6aa200,src/Game/Vehicles/Automobile.cpp,?RemoveBonnetInPedCollision@CAutomobile@@QAEPAVCPhysical@@XZ,matching,144,90,,,,
-6aa290,src/Game/Vehicles/Automobile.cpp,?UpdateWheelMatrix@CAutomobile@@QAEXHH@Z,nonmatching,2240,90,8480a0,32,cc,8480a0
+6aa290,src/Game/Vehicles/Automobile.cpp,?UpdateWheelMatrix@CAutomobile@@QAEXHH@Z,matching,2240,90,8480a0,32,cc,8480a0
 6aab50,src/Game/Vehicles/Automobile.cpp,?PreRender@CAutomobile@@UAEXXZ,nonmatching,8992,90,8480c0,32,90,8480c0
-6ace70,src/Game/Vehicles/Automobile.cpp,?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z,nonmatching,2080,90,,,,
-6ad690,src/Game/Vehicles/Automobile.cpp,?ProcessControlInputs@CAutomobile@@UAEXE@Z,nonmatching,2144,90,,,,
+6ace70,src/Game/Vehicles/Automobile.cpp,?ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z,matching,2080,90,,,,
+6ad690,src/Game/Vehicles/Automobile.cpp,?ProcessControlInputs@CAutomobile@@UAEXE@Z,matching,2144,90,,,,
 6adef0,src/Game/Vehicles/Automobile.cpp,?PopDoor@CAutomobile@@QAEXHW4eDoors@@_N@Z,matching,144,90,,,,
 6adf80,src/Game/Vehicles/Automobile.cpp,?PopPanel@CAutomobile@@QAEXHW4ePanels@@_N@Z,matching,112,90,,,,
 6adff0,src/Game/Vehicles/Automobile.cpp,?ScanForCrimes@CAutomobile@@QAEXXZ,matching,224,90,,,,

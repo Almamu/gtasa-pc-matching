@@ -7,10 +7,10 @@ extern ??_7CTaskComplexBeStill@@6B@:byte
 extern _ZN12CTaskComplexC2Ev:near
 extern _ZN5CTasknwEj:near
 extern _eh_handler_5f6680:near
-public ?clone@CTaskComplexBeStill@@UAEPAVCTask@@@Z
+public _ZNK19CTaskComplexBeStill5CloneEv
 public loc_5f66c0
 .text segment byte public use32 'CODE'
-?clone@CTaskComplexBeStill@@UAEPAVCTask@@@Z:
+_ZNK19CTaskComplexBeStill5CloneEv:
 push -1
 push offset _eh_handler_5f6680
 mov eax, dword ptr fs:[0]

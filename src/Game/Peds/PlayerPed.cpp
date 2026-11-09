@@ -8,6 +8,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
+#include "../Control/darkel.h"
 #include "../Control/cheat.h"
 #include "../Control/gamelogic.h"
 #include "../Control/tag.h"
@@ -73,13 +74,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-};
-
-// a bool here, as its callers test al (darkel.h's returns int32, for its draft), as hud.cpp does
-class CDarkel
-{
-public:
-    static bool FrenzyOnGoing();
 };
 
 extern UInt8 gaGangColoursR[];

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _rwD3D9RasterRenderGeneric_0:near
+extern _rwD3D9RasterRenderGeneric:near
 public __rwD3D9RasterRender
 .text segment byte public use32 'CODE'
 __rwD3D9RasterRender:
@@ -11,7 +11,7 @@ mov edx, dword ptr [esp + 8]
 mov eax, dword ptr [esp + 4]
 push 1
 xor ecx, ecx
-call near ptr _rwD3D9RasterRenderGeneric_0
+call near ptr _rwD3D9RasterRenderGeneric
 add esp, 4
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

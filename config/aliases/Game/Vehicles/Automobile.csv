@@ -5,6 +5,7 @@ name,label
 ??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
 ??1CVehicle@@UAE@XZ,_ZN8CVehicleD2Ev
 ??3CVehicle@@SAXPAX@Z,_ZN8CVehicledlEPv
+??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ??YCVector@@QAEAAV0@ABV0@@Z,_vectorOpPlus
 ??ZCVector@@QAEAAV0@ABV0@@Z,dummy_406D70
 ??_7CAutomobile@@6B@,_ZTV11CAutomobile
@@ -59,6 +60,7 @@ name,label
 ?DEFAULT_COLLISION_EXTENDLIMIT@@3FA,unk_8d314c
 ?DUMPER_COL_ANGLEMULT@CMonsterTruck@@2MA,unk_8d33a8
 ?DamageKnockOffRider@CBike@@SA_NPAVCVehicle@@MGPAVCEntity@@AAVCVector@@2@Z,_ZN5CBike19DamageKnockOffRiderEP8CVehicleftP7CEntityR7CVectorS5_
+?DecompressTranslationVector@@YAXAAVCVector@@ABUCompressedVector@@@Z,sub_411590
 ?DeleteRwObject@CVehicle@@UAEXXZ,_ZN8CVehicle14DeleteRwObjectEv
 ?DoBurstAndSoftGroundRatios@CAutomobile@@UAEXXZ,_ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
 ?DoDriveByShootings@CVehicle@@QAEXXZ,_ZN8CVehicle18DoDriveByShootingsEv
@@ -77,7 +79,9 @@ name,label
 ?FlagToDestroyWhenNextProcessed@CVehicle@@UAEXXZ,_ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
 ?FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z,_ZN8CVehicle13FlyingControlE12eFlightModelffff
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
+?GetAccelerate@CPad@@QAEFXZ,_ZN4CPad13GetAccelerateEv
 ?GetBoundRect@CPhysical@@UBE?AVCRect@@XZ,_ZNK9CPhysical12GetBoundRectEv
+?GetBrake@CPad@@QAEFXZ,_ZN4CPad8GetBrakeEv
 ?GetCarGunFired@CPad@@QAEFXZ,_ZN4CPad14GetCarGunFiredEv
 ?GetCarToParkAtCoors@CCarAI@@SAMPAVCVehicle@@PAVCVector@@@Z,sub_41d350
 ?GetColModel@CEntity@@QAEAAVCColModel@@XZ,_ZN7CEntity11GetColModelEv
@@ -134,7 +138,8 @@ name,label
 ?MakeTyresMuddySectorList@CPed@@QAEXAAVCPtrList@@@Z,_ZN4CPed24MakeTyresMuddySectorListER8CPtrList
 ?MakeWayForCarWithSiren@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI22MakeWayForCarWithSirenEP8CVehicle
 ?Max@CMaths@@SAMMM@Z,_max_0
-?Min@CMaths@@SAMMM@Z,_max
+?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?NumAmbulancesOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumAmbulancesOnDutyE
 ?NumFireTrucksOnDuty@CCarCtrl@@2HA,_ZN8CCarCtrl19NumFireTrucksOnDutyE
 ?ObjectDamage@CObject@@QAEXMPAVCVector@@0PAVCEntity@@W4eWeaponType@@@Z,_ZN7CObject12ObjectDamageEfP7CVectorS1_P7CEntity11eWeaponType
@@ -177,6 +182,7 @@ name,label
 ?Save@CAutomobile@@UAE_NXZ,_ZN11CAutomobile4SaveEv
 ?ScanForPedDanger@CCarCtrl@@SAXPAVCVehicle@@@Z,sub_42ce40
 ?Service@CAEVehicleAudioEntity@@QAEXXZ,_ZN21CAEVehicleAudioEntity7ServiceEv
+?Set@CColTrianglePlane@@QAEXPBUCompressedVector@@AAVCColTriangle@@@Z,sub_411660
 ?SetAtomicFlagCB@CVehicleModelInfo@@SAPAURwObject@@PAU2@PAX@Z,_ZN17CVehicleModelInfo15SetAtomicFlagCBEP8RwObjectPv
 ?SetBumperDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,_ZN11CAutomobile15SetBumperDamageE7ePanelsb
 ?SetComponentVisibility@CVehicle@@QAEXPAURwFrame@@I@Z,_ZN8CVehicle22SetComponentVisibilityEP7RwFramej
@@ -194,6 +200,7 @@ name,label
 ?SetupSuspensionLines@CAutomobile@@UAEXXZ,_ZN11CAutomobile20SetupSuspensionLinesEv
 ?Sin@CMaths@@SAMM@Z,_ZN6CMaths3SinEf
 ?SkipPhysics@CPhysical@@QAEXXZ,_ZN9CPhysical11SkipPhysicsEv
+?SkipState@CGameLogic@@2HA,_ZN10CGameLogic9SkipStateE
 ?SpawnFlyingComponent@CAutomobile@@QAEPAVCPhysical@@HI@Z,_ZN11CAutomobile20SpawnFlyingComponentEij
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
@@ -235,9 +242,13 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aSpecialColModel@CVehicle@@2PAVCColModel@@A,_ZN8CVehicle18m_aSpecialColModelE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
+?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
 ?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
+?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
+?m_nLastControlInput@CVehicle@@2HA,unk_c1cc04
 ?m_sAllTaxiLights@CAutomobile@@2EA,taxiLightFlag
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
@@ -351,8 +362,9 @@ __local_src_Game_Vehicles_Automobile__WHEEL_RATIO_SINK_IN_SAND_OA2,unk_8710bc
 __local_src_Game_Vehicles_Automobile__fConst_87105c,unk_87105c
 __local_src_Game_Vehicles_Automobile__fConst_871060,unk_871060
 __local_src_Game_Vehicles_Automobile__fConst_871064,unk_871064
-__local_src_Game_Vehicles_Automobile__nLastSteeringInput_c1cc04,unk_c1cc04
 __local_src_Game_Vehicles_Automobile__pOldMatTexture,unk_c1bfd8
+__local_src_Game_Vehicles_Automobile__unk_c1c214,unk_c1c214
+__local_src_Game_Vehicles_Automobile__unk_c1c218,unk_c1c218
 __local_src_Game_Vehicles_Automobile__vecBARREL_END,unk_8d3198
 __local_src_Game_Vehicles_Automobile__vecTURBAR,unk_c1c208
 __local_src_Game_Vehicles_Automobile__vecTURRET_CENTRE,unk_8d318c
@@ -362,8 +374,10 @@ __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@3a83126f,unk_858cdc
 __real@3b03126f,unk_858f44
+__real@3b808081,unk_859a3c
 __real@3c000000,unk_858b88
 __real@3c23d70a,unk_858c58
+__real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3d23d70a,unk_858cec
 __real@3d4ccccd,g_blendDistInv_
@@ -377,6 +391,7 @@ __real@3e19999a,unk_858fcc
 __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
+__real@3e8f5c29,unk_871254
 __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c
 __real@3eb6db6e,unk_87111c
@@ -400,6 +415,7 @@ __real@3fc90fdb,unk_858fe4
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
+__real@40555555,unk_859f60
 __real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@40c00000,unk_858b44
@@ -411,6 +427,7 @@ __real@42480000,unk_858b40
 __real@42652ee0,_radToDeg
 __real@42700000,unk_858b34
 __real@42c80000,unk_858628
+__real@43160000,fTrainPlaneLODDistance
 __real@437a0000,unk_859f80
 __real@43c80000,unk_85a700
 __real@447a0000,unk_858c4c
@@ -421,6 +438,7 @@ __real@459c4000,unk_86cd78
 __real@461c4000,unk_859aa4
 __real@4f800000,unk_858c54
 __real@bdcccccd,unk_858ef4
+__real@be19999a,unk_86c330
 __real@be99999a,unk_858ee4
 __real@bf000000,unk_858f40
 __real@bf800000,fMinusOne

@@ -67,14 +67,8 @@ char CFileLoader::ms_line[512];
 
 static int32 gpRelatedModelInfoIndex;
 
-// Android's is an inline in CompressedFloat.h. Here LoadCollisionModel has it inlined, and its out-of-line copy (536e90),
-// which CAutomobile::UpdateMovingCollision calls, sits just before this file's functions
-void CompressTranslationVector(CollisionVector &cv, const CVector &v)
-{
-    cv.x = v.x * 128.0f;
-    cv.y = v.y * 128.0f;
-    cv.z = v.z * 128.0f;
-}
+// CompressTranslationVector is an inline in CompressedFloat.h, as Android's: LoadCollisionModel has it inlined, and its
+// out-of-line copy (536e90), which CAutomobile::UpdateMovingCollision calls, sits just before this file's functions
 
 char *CFileLoader::LoadLine(int32 fid)
 {

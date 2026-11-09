@@ -63,7 +63,7 @@ extern _ZNK16CPedIntelligence14GetTaskJetPackEv:near
 extern _ZNK4CPed7IsAliveEv:near
 extern __ftol2:near
 extern _mi2player:byte
-extern _miKillfrenzy2plyr:byte
+extern MI_PICKUP_2P_KILLFRENZY:byte
 extern aProp_1:byte
 extern aProp_2:byte
 extern aPu_2pln:byte
@@ -624,7 +624,7 @@ loc_4577c3:
 movzx edx, word ptr ds:[MI_PICKUP_SAVEGAME]
 cmp eax, edx
 je short loc_4577e4
-movzx ecx, word ptr ds:[_miKillfrenzy2plyr]
+movzx ecx, word ptr ds:[MI_PICKUP_2P_KILLFRENZY]
 cmp eax, ecx
 je short loc_4577e4
 movzx edx, word ptr ds:[_mi2player]

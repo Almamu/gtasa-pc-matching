@@ -234,6 +234,53 @@ class CGroupEventHandler
 {
 public:
     static CTaskAllocator *ComputeEventResponseTasks(const CEventGroupEvent &rEventGroupEvent, CPedGroup *pPedGroup);
+protected:
+    static CTaskAllocator *ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                           CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseLeaderExitedCar(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                          CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponsLeaderQuitEnteringCar(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                               CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseLeaderEnterExit(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                          CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponsePedThreat(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponsePedFriend(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseSeenCop(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseDamage(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseSexyPed(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseGunAimedAt(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseShotFired(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseDraggedOutCar(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                        CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseVehicleDamage(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                        CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseNewGangMember(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                        CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponsePlayerCommand(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                        CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseDanger(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeLeanOnVehicleResponse(const CEvent &rEvent, CPedGroup *pPedGroup,
+                                                        CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeResponseGather(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeMemberResponses(const CEvent &rEvent, CPedGroup *pPedGroup, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeKillThreatsBasicResponse(CPedGroup *pPedGroup, CPed *pThreatPed, CPed *pOriginatorPed,
+                                                           bool8 bDamageOriginator);
+    static CTaskAllocator *ComputeKillPlayerBasicResponse(CPedGroup *pPedGroup, CPed *pThreatPed, CPed *pOriginatorPed,
+                                                          bool8 bDamageOriginator);
+    static CTaskAllocator *ComputeFleePedResponse(CPedGroup *pPedGroup, CPed *pThreatPed, CPed *pOriginatorPed,
+                                                  bool8 bDamageOriginator);
+    static CTaskAllocator *ComputeStareResponse(CPedGroup *pPedGroup, CPed *pPedToStareAt, CPed *pOriginatorPed,
+                                                int32 timeout, int32 timeoutBias);
+    static CTaskAllocator *ComputeHassleThreatResponse(CPedGroup *pPedGroup, CPed *pThreatPed, CPed *pOriginatorPed,
+                                                       const bool bBeAggressive);
+    static CTaskAllocator *ComputeHassleSexyPedResponse(CPedGroup *pPedGroup, CPed *pSexyPed, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeDoDealResponse(CPedGroup *pPedGroup, CPed *pFriendPed, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeGreetResponse(CPedGroup *pPedGroup, CPed *pFriendPed, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeHandSignalResponse(CPedGroup *pPedGroup, CPed *pThreatPed, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeDrivebyResponse(CPedGroup *pPedGroup, CPed *pThreatPed, CPed *pOriginatorPed);
+    static CTaskAllocator *ComputeWalkAlongsideResponse(CPedGroup *pPedGroup, CPed *pFriendPed, CPed *pOriginatorPed);
+    // public, as this file's first pull request accepted it (Android has it protected)
+public:
     static bool IsKillTaskAppropriate(CPedGroup *pPedGroup, CPed *pOtherPed);
 };
 
@@ -263,6 +310,7 @@ public:
     void Process();
     void RemoveAllFollowers();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
+    void PlayerGaveCommand_Gather(CPed *pOriginatorPed);
     CPed *GetClosestGroupPed(CPed *pPed, float *retDistSqr);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
@@ -281,6 +329,14 @@ public:
     ~CPedGroupPlacer() {}
     bool PlaceGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
                     const int iDefaultTaskAllocatorType) const;
+private:
+    bool PlaceFormationGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
+                             const int iDefaultTaskAllocatorType) const;
+    bool PlaceChatGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
+                        const int iDefaultTaskAllocatorType) const;
+    bool PlaceRandomGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
+                          const int iDefaultTaskAllocatorType) const;
+public:
     static const int ms_minGangSize;
     static const int ms_maxGangSize;
     // FAKEMATCH (#849): CGeneral's int32 overload subtracts, and the original adds

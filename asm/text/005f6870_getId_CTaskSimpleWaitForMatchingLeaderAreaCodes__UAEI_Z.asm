@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public ?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z
+public _ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch11GetTaskTypeEv
 .text segment byte public use32 'CODE'
-?getId@CTaskSimpleWaitForMatchingLeaderAreaCodes@@UAEI@Z:
+_ZNK40CTaskSimpleWaitUntilLeaderAreaCodesMatch11GetTaskTypeEv:
 mov eax, 0116h
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

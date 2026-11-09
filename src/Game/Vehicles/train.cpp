@@ -1,4 +1,6 @@
 #include <new>
+// FAKEMATCH (#1204): without a declaration ahead of the headers, CreateMissionTrain's two slots swap whenever a header gains one
+struct D1;
 #include "train.h"
 #include "Heli.h"
 #include "../Collision/ColPoint.h"

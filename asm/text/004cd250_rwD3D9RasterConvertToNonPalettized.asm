@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z13RwImageCreateiii:near
 extern _Z14RwImageDestroyP7RwImage:near
 extern _Z21RwImageAllocatePixelsP7RwImage:near
-extern __?rwD3D9ValidateTextureFormat:near
+extern sub_4cc0c0:near
 extern __RwD3D9RasterExtOffset:byte
 extern __rwD3D9ImageGetFromRaster:near
 extern __rwD3D9RasterCreate:near
@@ -57,7 +57,7 @@ xor eax, eax
 mov al, byte ptr [esi + 9]
 mov edx, 015h
 and eax, 0Fh
-call near ptr __?rwD3D9ValidateTextureFormat
+call near ptr sub_4cc0c0
 test eax, eax
 je short loc_4cd2c2
 mov esi, 0500h
@@ -69,7 +69,7 @@ xor eax, eax
 mov al, byte ptr [esi + 9]
 mov edx, 01Ah
 and eax, 0Fh
-call near ptr __?rwD3D9ValidateTextureFormat
+call near ptr sub_4cc0c0
 mov esi, eax
 neg esi
 sbb esi, esi
@@ -84,7 +84,7 @@ xor eax, eax
 mov al, byte ptr [esi + 9]
 mov edx, 016h
 and eax, 0Fh
-call near ptr __?rwD3D9ValidateTextureFormat
+call near ptr sub_4cc0c0
 mov esi, eax
 neg esi
 sbb esi, esi

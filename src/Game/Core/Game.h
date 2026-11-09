@@ -43,6 +43,7 @@ public:
     static eLevelName currLevel;
     static uint8 bMissionPackGame;
     static int32 currArea;
+    static char aDatFile[32];
     static RwMatrix *m_pWorkingMatrix1;
     static RwMatrix *m_pWorkingMatrix2;
     static bool InitialiseOnceBeforeRW();
