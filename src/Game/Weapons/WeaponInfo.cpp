@@ -1,5 +1,8 @@
 #include <string.h>
 #include "WeaponInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855d50-855df0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 // The original's class has an inline destructor too, as WeaponInfo_Init hands one to __vector_constructor. Declaring it here
 // makes a destructor call at exit of this definition, and that fails the link, so 743c40 stays in asm

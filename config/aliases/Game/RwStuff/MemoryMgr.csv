@@ -10,7 +10,10 @@ name,label
 ?m_memUsed@CMemoryMgr@@0HA,unk_c87b34
 ?m_pBlockArray@CMemoryMgr@@0PAHA,unk_c87b14
 ?m_pMemUsedArray@CMemoryMgr@@0PAHA,unk_c87b18
+__local_src_Game_RwStuff_MemoryMgr__MAX_HORIZ_MOUSE_ACCEL,unk_872ac0
+__local_src_Game_RwStuff_MemoryMgr__MIN_HORIZONTAL_ACCEL,unk_c87b38
 __local_src_Game_RwStuff_MemoryMgr__gMainHeap,unk_c87b40
 __local_src_Game_RwStuff_MemoryMgr__gScratchPadHeap,unk_c87bd0
 __local_src_Game_RwStuff_MemoryMgr__gSmallHeap,unk_c87b88
+__real@3d800000,unk_858620
 __real@4f800000,unk_858c54

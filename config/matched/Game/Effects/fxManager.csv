@@ -32,3 +32,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a9ae0,src/Game/Effects/fxManager.cpp,?UnloadFxProject@FxManager_c@@QAEXXZ,matching,208,90,8398e0,32,cc,8398e0
 4a9bb0,src/Game/Effects/fxManager.cpp,?CreateFxSystem@FxManager_c@@QAEPAVFxSystem_c@@PADPAURwMatrixTag@@1E@Z,matching,48,90,,,,
 4a9be0,src/Game/Effects/fxManager.cpp,?CreateFxSystem@FxManager_c@@QAEPAVFxSystem_c@@PADPAURwV3d@@PAURwMatrixTag@@E@Z,matching,48,90,,,,
+84b630,src/Game/Effects/fxManager.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
