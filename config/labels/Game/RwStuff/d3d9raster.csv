@@ -1,4 +1,5 @@
 label,base,offset
+_AddAvailablePaletteIndex,__placed_f4cb730,0
 _RwD3D9IndexBufferCreate,__placed_f4c9970,0
 __rwD3D9CheckAutoMipmapGenCameraCubeTextureFormat,__placed_f4cc070,0
 __rwD3D9CheckAutoMipmapGenCameraTextureFormat,__placed_f4cbfd0,0
@@ -15,6 +16,7 @@ __rwD3D9CubeRasterSelectFace,__placed_f4c9f40,0
 __rwD3D9RasterClear,__placed_f4cb4e0,0
 __rwD3D9RasterClearRect,__placed_f4cb4c0,0
 __rwD3D9RasterClose,__placed_f4cc170,0
+__rwD3D9RasterDestroy,__placed_f4cbb00,0
 __rwD3D9RasterGetMipLevels,__placed_f4cbcb0,0
 __rwD3D9RasterHasAlpha,__placed_f4c9e90,0
 __rwD3D9RasterIsCubeRaster,__placed_f4c9f70,0
@@ -54,6 +56,11 @@ loc_4ca526,__placed_f4ca4e0,70
 loc_4ca559,__placed_f4ca540,25
 loc_4ca55d,__placed_f4ca540,29
 loc_4ca583,__placed_f4ca540,67
+loc_4cb570,__placed_f4cb560,16
+loc_4cb57e,__placed_f4cb560,30
+loc_4cb58a,__placed_f4cb560,42
+loc_4cb597,__placed_f4cb560,55
+loc_4cb5ad,__placed_f4cb560,77
 loc_4cb5f0,__placed_f4cb5e0,16
 loc_4cb615,__placed_f4cb5e0,53
 loc_4cb631,__placed_f4cb5e0,81
@@ -65,6 +72,23 @@ loc_4cb6c3,__placed_f4cb640,131
 loc_4cb6d0,__placed_f4cb640,144
 loc_4cb6dc,__placed_f4cb640,156
 loc_4cb6e0,__placed_f4cb640,160
+loc_4cb781,__placed_f4cb730,81
+loc_4cb7ab,__placed_f4cb730,123
+loc_4cbb11,__placed_f4cbb00,17
+loc_4cbb29,__placed_f4cbb00,41
+loc_4cbb4b,__placed_f4cbb00,75
+loc_4cbb92,__placed_f4cbb00,146
+loc_4cbba4,__placed_f4cbb00,164
+loc_4cbbbd,__placed_f4cbb00,189
+loc_4cbc04,__placed_f4cbb00,260
+loc_4cbc16,__placed_f4cbb00,278
+loc_4cbc2e,__placed_f4cbb00,302
+loc_4cbc4f,__placed_f4cbb00,335
+loc_4cbc78,__placed_f4cbb00,376
+loc_4cbc7e,__placed_f4cbb00,382
+loc_4cbc84,__placed_f4cbb00,388
+loc_4cbc89,__placed_f4cbb00,393
+loc_4cbc94,__placed_f4cbb00,404
 loc_4cbcc0,__placed_f4cbcb0,16
 loc_4cbcc8,__placed_f4cbcb0,24
 loc_4cbce9,__placed_f4cbcb0,57
@@ -82,3 +106,5 @@ loc_4cc05e,__placed_f4cc020,62
 loc_4cc0ae,__placed_f4cc070,62
 loc_4cc1a8,__placed_f4cc170,56
 loc_4cc1c0,__placed_f4cc170,80
+sub_4cb560,__placed_f4cb560,0
+sub_4cb5b0,__placed_f4cb5b0,0

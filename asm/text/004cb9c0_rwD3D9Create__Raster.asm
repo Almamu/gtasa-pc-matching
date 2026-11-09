@@ -10,7 +10,7 @@ extern colorDepth:byte
 extern unk_85c675:byte
 extern unk_b4e7e3:byte
 extern unk_c9c048:byte
-public _rwD3D9Create??Raster
+public _rwD3D9CreateCameraTextureRaster
 public loc_4cba55
 public loc_4cba6f
 public loc_4cbab0
@@ -18,7 +18,7 @@ public loc_4cbac7
 public loc_4cbae7
 public loc_4cbaf0
 .text segment byte public use32 'CODE'
-_rwD3D9Create??Raster:
+_rwD3D9CreateCameraTextureRaster:
 mov ecx, dword ptr [esp + 4]
 xor eax, eax
 mov ah, byte ptr [ecx + 023h]

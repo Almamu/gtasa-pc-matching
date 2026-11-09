@@ -53,9 +53,22 @@ extern LPDIRECT3D9 _RwDirect3DObject;
 extern RwUInt32 _RwD3DAdapterIndex;
 extern D3DPRESENT_PARAMETERS Present;
 
+/* A palette's entries, as D3D9's PALETTEENTRYs, and its number with D3D9 (rasExt->palette) */
+typedef struct _rwD3D9Palette _rwD3D9Palette;
+
+struct _rwD3D9Palette
+{
+    PALETTEENTRY entries[256];
+    RwUInt32 globalindex;
+};
+
 /* The game's index buffers (RwCam.cpp's range of functions.csv) */
 HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, void **indexBuffer);
 void sub_730d30(void *indexBuffer);
+
+/* The game's textures (also RwCam.cpp's range) */
+HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwUInt32 levels, D3DFORMAT format, void **texture);
+void sub_730b70(void *texture);
 
 /* The game's own, in place of the SDK's (d3d9device.obj's, which isn't linked). Its index buffers come from the game */
 RwBool
@@ -1552,6 +1565,266 @@ AddAvailablePaletteIndex(RwUInt32 index)
     }
 
     PaletteIndexFree[MaxPaletteIndexFree++] = (RwUInt16)index;
+}
+
+static RwBool
+rwD3D9CreateTextureRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
+{
+    RwUInt32 rasFormat = RwRasterGetFormat(raster);
+    RwUInt32 pixelFormat = rasFormat & rwRASTERFORMATPIXELFORMATMASK;
+    HRESULT hr;
+
+    if (rasFormat & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+    {
+        if (pixelFormat != rwRASTERFORMAT888 && pixelFormat != rwRASTERFORMAT8888)
+        {
+            return FALSE;
+        }
+
+        if (PaletteFreeList == NULL)
+        {
+            PaletteFreeList = RwFreeListCreate(sizeof(_rwD3D9Palette), 64, 4, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
+        }
+
+        rasExt->palette = RwFreeListAlloc(PaletteFreeList, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
+        if (rasExt->palette != NULL)
+        {
+            rasExt->palette->globalindex = ReleasePalette();
+        }
+
+        rasExt->d3dFormat = D3DFMT_P8;
+    }
+    else
+    {
+        rasExt->d3dFormat = _rwRasterConvTable[FMT2TBL(rasFormat)].format;
+    }
+
+    rasExt->alpha = _rwRasterConvTable[FMT2TBL(rasFormat)].alpha;
+
+    _rwD3D9CheckRasterSize(&raster->width, &raster->height, raster->cType | rasFormat);
+
+    if (rasExt->cube)
+    {
+        hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width,
+                                                (rasFormat & rwRASTERFORMATMIPMAP) ? 0 : 1,
+                                                rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0, rasExt->d3dFormat,
+                                                D3DPOOL_MANAGED, (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
+    }
+    else if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
+    {
+        hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, 1, D3DUSAGE_DEPTHSTENCIL,
+                                            rasExt->d3dFormat, D3DPOOL_DEFAULT,
+                                            (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+        if (SUCCEEDED(hr))
+        {
+            rxD3D9VideoMemoryRasterListAdd(raster);
+        }
+    }
+    else
+    {
+        hr = gtaD3D9CreateTexture(raster->width, raster->height, (rasFormat & rwRASTERFORMATMIPMAP) ? 0 : 1,
+                                  rasExt->d3dFormat, &rasExt->texture);
+    }
+
+    if (FAILED(hr))
+    {
+        if (rasExt->d3dFormat == D3DFMT_P8 && rasExt->palette != NULL)
+        {
+            AddAvailablePaletteIndex(rasExt->palette->globalindex);
+
+            RwFreeListFree(PaletteFreeList, rasExt->palette);
+            rasExt->palette = NULL;
+        }
+
+        return FALSE;
+    }
+
+    if (rasExt->palette != NULL)
+    {
+        rxD3D9VideoMemoryRasterListAdd(raster);
+    }
+
+    return TRUE;
+}
+
+static RwBool
+rwD3D9CreateCameraTextureRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
+{
+    RwUInt32 rasFormat = RwRasterGetFormat(raster);
+    RwUInt32 levels;
+    HRESULT hr;
+
+    if (rasFormat & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+    {
+        return FALSE;
+    }
+
+    rasExt->d3dFormat = _rwRasterConvTable[FMT2TBL(rasFormat)].format;
+    rasExt->alpha = _rwRasterConvTable[FMT2TBL(rasFormat)].alpha;
+
+    _rwD3D9CheckRasterSize(&raster->width, &raster->height, raster->cType | rasFormat);
+
+    IDirect3DDevice9_EvictManagedResources(_RwD3DDevice);
+
+    levels = (rasFormat & rwRASTERFORMATMIPMAP) ? 0 : 1;
+
+    if (rasExt->cube)
+    {
+        hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) |
+                                                    D3DUSAGE_RENDERTARGET,
+                                                rasExt->d3dFormat, D3DPOOL_DEFAULT,
+                                                (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
+    }
+    else
+    {
+        hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
+                                            (rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) | D3DUSAGE_RENDERTARGET,
+                                            rasExt->d3dFormat, D3DPOOL_DEFAULT,
+                                            (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+    }
+
+    if (hr == D3DERR_OUTOFVIDEOMEMORY)
+    {
+        return FALSE;
+    }
+
+    if (FAILED(hr))
+    {
+        /* Try again in the display's format */
+        if (rasExt->cube)
+        {
+            hr = IDirect3DDevice9_CreateCubeTexture(_RwD3DDevice, raster->width, levels,
+                                                    rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                    Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                    (LPDIRECT3DCUBETEXTURE9 *)&rasExt->texture, NULL);
+        }
+        else
+        {
+            hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels,
+                                                rasExt->autoMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0,
+                                                Present.BackBufferFormat, D3DPOOL_DEFAULT,
+                                                (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+        }
+
+        if (FAILED(hr))
+        {
+            return FALSE;
+        }
+
+        raster->cFormat = _rwD3D9PixelFormatInfo[Present.BackBufferFormat].rwFormat;
+        raster->depth = _RwD3D9AdapterInformation.colorDepth;
+    }
+
+    return TRUE;
+}
+
+RwBool
+_rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3 __RWUNUSED__)
+{
+    RwRaster *raster = (RwRaster *)rasterIn;
+    _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
+    RwUInt32 i;
+
+    /* It can't stay set as a texture */
+    for (i = 0; i < 8; i++)
+    {
+        if (_rwD3D9RWGetRasterStage(i) == raster)
+        {
+            _rwD3D9RWSetRasterStage(NULL, i);
+        }
+    }
+
+    if (raster->parent == raster)
+    {
+        switch (raster->cType)
+        {
+        case rwRASTERTYPENORMAL:
+            if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+            {
+                if (rasExt->palette != NULL)
+                {
+                    sub_4cb560(raster);
+
+                    AddAvailablePaletteIndex(rasExt->palette->globalindex);
+
+                    RwFreeListFree(PaletteFreeList, rasExt->palette);
+                    rasExt->palette = NULL;
+                }
+                else if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
+                {
+                    sub_4cb560(raster);
+                }
+
+                if (rasExt->texture != NULL)
+                {
+                    IDirect3DTexture9_Release((LPDIRECT3DTEXTURE9)rasExt->texture);
+                }
+            }
+            break;
+
+        case rwRASTERTYPETEXTURE:
+            if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+            {
+                if (rasExt->palette != NULL)
+                {
+                    sub_4cb560(raster);
+
+                    AddAvailablePaletteIndex(rasExt->palette->globalindex);
+
+                    RwFreeListFree(PaletteFreeList, rasExt->palette);
+                    rasExt->palette = NULL;
+                }
+                else if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
+                {
+                    sub_4cb560(raster);
+                }
+
+                if (rasExt->texture != NULL)
+                {
+                    sub_730b70(rasExt->texture);
+                }
+            }
+            break;
+
+        case rwRASTERTYPECAMERATEXTURE:
+            if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+            {
+                sub_4cb560(raster);
+
+                if (rasExt->texture != NULL)
+                {
+                    IDirect3DTexture9_Release((LPDIRECT3DTEXTURE9)rasExt->texture);
+                }
+            }
+            break;
+
+        case rwRASTERTYPEZBUFFER:
+            if (!(raster->cFlags & rwRASTERDONTALLOCATE))
+            {
+                sub_4cb560(raster);
+
+                if (rasExt->texture != _RwD3D9DepthStencilSurface && rasExt->texture != NULL)
+                {
+                    IDirect3DSurface9_Release((LPDIRECT3DSURFACE9)rasExt->texture);
+                }
+            }
+            break;
+
+        case rwRASTERTYPECAMERA:
+            sub_4cb560(raster);
+            break;
+
+        default:
+            return FALSE;
+        }
+    }
+    else if (raster->cType == rwRASTERTYPECAMERA)
+    {
+        sub_4cb560(raster);
+    }
+
+    return TRUE;
 }
 
 RwBool

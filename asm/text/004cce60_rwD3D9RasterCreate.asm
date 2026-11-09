@@ -9,7 +9,7 @@ extern _VideoMemoryRastersFreeList:byte
 extern __RwD3D9RasterExtOffset:byte
 extern __imp__GetClientRect@8:byte
 extern __rwD3D9CheckTextureFormat:near
-extern _rwD3D9Create??Raster:near
+extern _rwD3D9CreateCameraTextureRaster:near
 extern _rwD3D9CreateTextureRaster:near
 extern _rwD3D9CreateZBufferRaster:near
 extern _rxD3D9VideoMemoryRasterListAdd:near
@@ -89,7 +89,7 @@ mov al, byte ptr [edi + 021h]
 test al, al
 js near ptr loc_4cd01d
 push edi
-call near ptr _rwD3D9Create??Raster
+call near ptr _rwD3D9CreateCameraTextureRaster
 add esp, 4
 test eax, eax
 jne near ptr loc_4ccfc4

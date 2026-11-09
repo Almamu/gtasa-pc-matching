@@ -9,13 +9,13 @@ extern __RwDirect3DObject:byte
 extern __rwD3D9CheckValidCameraCubeTextureFormat:near
 extern __rwD3D9CheckValidCameraTextureFormat:near
 extern unk_c9bef0:byte
-public __?rwD3D9ValidateTextureFormat
+public sub_4cc0c0
 public loc_4cc0e3
 public loc_4cc0ed
 public loc_4cc120
 public loc_4cc13f
 .text segment byte public use32 'CODE'
-__?rwD3D9ValidateTextureFormat:
+sub_4cc0c0:
 push esi
 mov esi, eax
 xor eax, eax
