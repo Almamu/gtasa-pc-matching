@@ -274,14 +274,16 @@ public:
     float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
     UInt32 DontUseSmallerRemovalRange;  // 0x54c
-    uint8 _pad550[0x8];  // 0x550: not declared yet
+    CVector2D m_vecCurrentVelocity;  // 0x550
     float m_fCurrentHeading;  // 0x558
     float m_fDesiredHeading;  // 0x55c
-    uint8 _pad560[0x8];  // 0x560: not declared yet
+    float m_fHeadingChangeRate;  // 0x560
+    float m_fHeadingChangeRateAccel;  // 0x564
     CPhysical *m_pGroundPhysical;  // 0x568
-    uint8 _pad56c[0x18];  // 0x56c: not declared yet
+    CVector m_vecGroundOffset;  // 0x56c
+    CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
-    uint8 _pad588[0x4];  // 0x588: not declared yet
+    float m_fHitHeadHeight;  // 0x588
     CVehicle *m_pMyVehicle;  // 0x58c
     CVehicle *m_pMyAccidentVehicle;  // 0x590
     uint8 _pad594[0x4];  // 0x594: m_pAccident, not declared yet
@@ -374,6 +376,7 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    bool GetWasStanding() const { return m_nPedFlags.bWasStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
     bool PedIsReadyForConversation(bool bRandomConversation);
@@ -388,6 +391,9 @@ public:
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();
+    void RemoveWeaponWhenEnteringVehicle(int32 nVehicleType);
+    void ReplaceWeaponWhenExitingVehicle();
+    CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     void SetCurrentWeapon(eWeaponType Type);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {

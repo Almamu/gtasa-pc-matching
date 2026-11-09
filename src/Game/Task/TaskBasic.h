@@ -4,6 +4,8 @@
 #include "Task.h"
 #include "TaskTypes.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Animation/AnimManager.h"
+#include "../Weapons/WeaponInfo.h"
 #include "Task.h"
 #include "TaskTimer.h"
 #include "../Core/dma.h"
@@ -224,4 +226,44 @@ public:
     void BlendOut(int32 slotID, int32 blendOutTime);
     bool8 IsSlotEmpty(int32 slotID);
     CTaskSimpleIKChain *GetTaskAtSlot(int32 slotID);
+};
+
+// Partial: what's created from outside the task
+class CTaskComplexDie : public CTaskComplex
+{
+    eWeaponType m_eMeansOfDeath;
+    AssocGroupId m_animGroup;
+    AnimationId m_animID;
+    float m_fBlendDelta;
+    float m_fAnimSpeed;
+    uint32 m_bBeingKilledByStealth : 1;
+    uint32 m_bFallingToDeath : 1;
+    uint32 m_bFallToDeathOverRailing : 1;
+    int m_iFallToDeathDir;
+public:
+    CTaskComplexDie(const eWeaponType, const AssocGroupId, const AnimationId, const float, const float, const bool,
+                    const bool, const int, const bool);
+    virtual ~CTaskComplexDie();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
+};
+
+// Partial: what's created from outside the task
+class CTaskSimpleDead : public CTaskSimple
+{
+    int m_iTimeOfDeath;
+    uint8 m_bFirstTime : 1;
+    uint8 m_bHasDrowned : 1;
+    uint8 m_bBloodPuddleCreated : 1;
+public:
+    CTaskSimpleDead(const int, const bool);
+    virtual ~CTaskSimpleDead();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
 };

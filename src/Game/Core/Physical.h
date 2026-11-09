@@ -109,6 +109,7 @@ public:
     void ApplyMoveSpeed();
     void ApplyTurnSpeed();
     bool CheckCollision();
+    void ApplyMoveForce(float xd, float yd, float zd) { ApplyMoveForce(CVector(xd, yd, zd)); }
     void ApplyMoveForce(CVector vecForce);
     float GetLightingTotal() const;
     CVector GetSpeed(CVector vecOffset);

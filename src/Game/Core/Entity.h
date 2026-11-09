@@ -45,6 +45,9 @@ enum
 };
 
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
+// Android's: constants the original could tune
+typedef const float TweakFloat;
+
 class CEntity : public CPlaceable
 {
 public:
@@ -176,6 +179,7 @@ public:
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
+    bool GetIsStuck() const { return m_nFlags.bIsStuck; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
     void RemoveEscalatorsForEntity();

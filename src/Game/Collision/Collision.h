@@ -6,6 +6,8 @@
 
 class CColLine;
 class CColModel;
+class CColPoint;
+class CMatrix;
 class CColBox;
 class CColSphere;
 class CBox;
@@ -18,6 +20,9 @@ class CVector;
 class CCollision
 {
 public:
+    static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
+                                  CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
+                                  bool bReturnAllCollisions);
     static void CalculateTrianglePlanes(CColModel *pModel);
     static bool TestSphereBox(const CSphere &sphere, const CBox &box);
     static bool TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,

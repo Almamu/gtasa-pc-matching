@@ -11,6 +11,9 @@ class CAEPedAudioEntity
 {
     uint8 _pad000[0x15c];  // 0x000: not declared yet
 public:
+    void TurnOnJetPack();
+    void TurnOffJetPack();
+    void UpdateJetPack(float fThrust, float fAngle);
     static void StaticInitialise();
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical *pPhysical,
                        UInt8 SurfaceType, int ClientVariable, UInt32 Delay);

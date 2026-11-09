@@ -59,8 +59,35 @@ public:
     CVehicle *GetClosestVehicleInRange() const;
 };
 
+class CPedStuckChecker
+{
+    CVector m_vecPreviousPos;
+    uint16 m_nStuckCounter;
+    uint16 m_nStuck;
+public:
+    CPedStuckChecker();
+    uint16 IsPedStuck() { return m_nStuck; }
+    void ClearPedStuck()
+    {
+        m_nStuckCounter = 0;
+        m_nStuck = 0;
+    }
+    // m_nStuck's values (the DWARF's anonymous enum, PedIntelligence.h:62)
+    enum
+    {
+        PED_NOT_STUCK,
+        PED_STUCK_STAND_FOR_JUMP,
+        PED_STUCK_JUMP_FALLOFF_SIDE,
+    };
+};
+
 class CPedIntelligence
 {
+public:
+    void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
+    uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
+    void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
+private:
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34
@@ -74,7 +101,8 @@ class CPedIntelligence
     class CEntity *m_nearbyPeds[16];  // 0x130: m_pedScanner's m_entities, and CPedScanner isn't declared yet
     uint8 _pad170[0x238 - 0x170];  // 0x170: not declared yet
     CPedAcquaintanceScanner m_acquaintanceScanner;  // 0x238: in m_eventScanner
-    uint8 _pad248[0x274 - 0x248];  // 0x248: not declared yet
+    uint8 _pad248[0x264 - 0x248];  // 0x248: not declared yet
+    CPedStuckChecker m_stuckChecker;  // 0x264
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:

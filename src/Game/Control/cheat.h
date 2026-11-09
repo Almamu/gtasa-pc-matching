@@ -53,6 +53,7 @@ public:
         RECRUITME_CHEAT = 76,
         RECRUITME_AK47_CHEAT = 77,
         RECRUITME_ROCKET_CHEAT = 78,
+            HIGHJUMP_CHEAT = 60,  // CTaskSimpleJump::Launch
     };
     static void ActivateCheat(uint32 ch);
     static void DoCheats();
