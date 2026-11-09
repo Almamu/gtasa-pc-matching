@@ -36,6 +36,7 @@ name,label
 ?ClearLookFlag@CPed@@QAEXXZ,sub_5e1950
 ?ClearPlayerWeaponMode@CCamera@@QAEXXZ,_ZN7CCamera21ClearPlayerWeaponModeEv
 ?CloneEditable@CEventPlayerCommandToGroupAttack@@UBEPAVCEvent@@XZ,CEventPlayerCommandToGroup__m40
+?ConeShift@@3MA,unk_8d2440
 ?CountMembersExcludingLeader@CPedGroupMembership@@QBEHXZ,_ZNK19CPedGroupMembership27CountMembersExcludingLeaderEv
 ?CreateRwObject@CEntity@@UAEXXZ,_ZN7CEntity14CreateRwObjectEv
 ?DeleteRwObject@CPed@@UAEXXZ,_ZN4CPed14DeleteRwObjectEv
@@ -121,6 +122,7 @@ name,label
 ?SpecialEntityCalcCollisionSteps@CPed@@UAEEAA_N0@Z,_ZN4CPed31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CPed@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN4CPed30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?StopWeaponEffect@CWeapon@@QAEXXZ,sub_73b360
+?TargetAngleCone@@3MA,unk_8d2438
 ?TargetWeaponRangeMultiplier@CWeapon@@SAMPAVCEntity@@0@Z,_ZN7CWeapon27TargetWeaponRangeMultiplierEP7CEntityS1_
 ?Teleport@CPed@@UAEXVCVector@@E@Z,_ZN4CPed8TeleportE7CVectorh
 ?TellGroupToStartFollowingPlayer@CPlayerPed@@QAEX_N00@Z,_ZN10CPlayerPed31TellGroupToStartFollowingPlayerEbbb
@@ -157,6 +159,7 @@ __local_src_Game_Peds_PlayerPed_?SCOPE_BUTTON_COUNTER_MULT@?8??GetWeaponRadiusOn
 __local_src_Game_Peds_PlayerPed_?SCOPE_RANGE_BASE@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,unk_8d24e8
 __local_src_Game_Peds_PlayerPed_?SCOPE_SHOTGUN_MULT@?6??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,unk_8d24e0
 __real@00000000,fZero
+__real@3c0efa35,unk_8631d4
 __real@3ca3d70a,unk_858b38
 __real@3d4ccccd,g_blendDistInv_
 __real@3dcccccd,unk_858b1c
@@ -168,17 +171,21 @@ __real@3f4ccccd,unk_858c98
 __real@3f533333,unk_86d1dc
 __real@3f5f66f3,unk_86d1d0
 __real@3f800000,fOne
+__real@3fc90fdb,unk_858fe4
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
 __real@40490fdb,_Pi
 __real@40c90fdb,_twoPi
+__real@41000000,unk_859000
 __real@41200000,unk_85862c
 __real@41a00000,g_blendDist_
 __real@41c80000,unk_858fe8
 __real@42652ee0,_radToDeg
+__real@42700000,unk_858b34
 __real@42c80000,unk_858628
 __real@437f0000,sniperZoomValue
 __real@447a0000,unk_858c4c
+__real@bf5f66f3,unk_86d1d4
 __real@c0490fdb,_minusPi
 __real@c3160000,unk_86d1d8
 __real@c7c35000,unk_86d1e8

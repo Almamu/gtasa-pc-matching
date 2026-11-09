@@ -1840,6 +1840,175 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
     }
 }
 
+#ifdef NONMATCHING
+// PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
+// 125 bytes differ, all registers, slots and scheduling: the pad's `if`s compare the type with esi and push esi for GetPad(0),
+// where this gives `test eax, eax` and `push eax`; FindObjectsInRange's five `false`s are pushed from esi, the zero that also
+// starts pBestTag; the ped loop keeps the pool and the slot offset in each other's spill slots ([esp+24h]/[esp+18h]); the
+// forward vector's copy and the CVector operator calls use other registers; and the last `m_bDontAllowWeaponChange = true`
+// goes after the pops. The tag's MagnitudeSqr also squares x, z, y where this squares z, x, y (written out as y, z, x it
+// matches). Tried: pPad and pBestTag declared in other places, a switch and GetPadFromPlayer for the pad, the pools'
+// variables declared at the top, and the end as an early return or an else.
+bool CPlayerPed::FindWeaponLockOnTarget()
+{
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
+    float fWeaponRange = pWeaponInfo->GetTargetRange();
+
+    if (m_pEntLockOnTarget)
+    {
+        float dx = m_pEntLockOnTarget->GetPosition().x - GetPosition().x;
+        float dy = m_pEntLockOnTarget->GetPosition().y - GetPosition().y;
+        float fPedDistance = CMaths::Sqrt(dx * dx + dy * dy);
+        if (fPedDistance <= pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(m_pEntLockOnTarget, this))
+            return true;
+        SetWeaponLockOnTarget(NULL);
+        return false;
+    }
+
+    CEntity *pTargetEntity = NULL;
+    float fTargetValue = -10000.0f;
+    float fOrientationOfPlayer = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
+
+    CPad *pPad = NULL;
+    if (GetPedType() == PEDTYPE_PLAYER1)
+        pPad = CPad::GetPad(0);
+    else if (GetPedType() == PEDTYPE_PLAYER2)
+        pPad = CPad::GetPad(1);
+    if (CMaths::Abs(pPad->GetPedWalkLeftRight()) > 60.0f || CMaths::Abs(pPad->GetPedWalkUpDown()) > 60.0f)
+    {
+        fOrientationOfPlayer = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -pPad->GetPedWalkLeftRight(),
+                                                                     pPad->GetPedWalkUpDown()) -
+                               TheCamera.Orientation + HALFPI;
+        fOrientationOfPlayer = CGeneral::LimitRadianAngle(fOrientationOfPlayer);
+    }
+
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_SPRAYCAN)
+    {
+        float fHeading = GetHeading();
+        float fBestAngle = PI;
+        CEntity *pBestTag;
+        CEntity *ppResults[16];
+        int16 Num;
+        CWorld::FindObjectsInRange(GetPosition() + m_pMat->GetForward() * 8.0f, 8.0f, false, &Num, 15, ppResults,
+                                   true, false, false, false, false);
+        pBestTag = NULL;
+        for (int32 i = 0; i < Num; i++)
+        {
+            if (CTagManager::IsTag(ppResults[i]) && CTagManager::GetAlpha(ppResults[i]) < 255)
+            {
+                CVector vecDiff = ppResults[i]->GetPosition() - GetPosition();
+                if (vecDiff.MagnitudeSqr() < fWeaponRange * fWeaponRange)
+                {
+                    float fAngle = CMaths::ATan2(-vecDiff.x, vecDiff.y) - fHeading;
+                    if (fAngle < -PI)
+                        fAngle += TWOPI;
+                    else if (fAngle > PI)
+                        fAngle -= TWOPI;
+                    if (fAngle < fBestAngle || pBestTag == NULL)
+                    {
+                        fBestAngle = fAngle;
+                        pBestTag = ppResults[i];
+                    }
+                }
+            }
+        }
+        if (pBestTag && !LOSBlockedBetweenPeds(this, pBestTag))
+        {
+            SetWeaponLockOnTarget(pBestTag);
+            GetPlayerData()->m_bDontAllowWeaponChange = true;
+            return true;
+        }
+    }
+
+    CPedPool &pool = CPools::GetPedPool();
+    int32 nPoolSize = pool.GetSize();
+    while (nPoolSize--)
+    {
+        CPed *pPed = pool.GetSlot(nPoolSize);
+        if (pPed && pPed != this && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD &&
+            PedCanBeTargettedVehicleWise(pPed) && !pPed->m_nPedFlags.bNeverEverTargetThisPed &&
+            ((pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2) ||
+             !CGameLogic::bPlayersCannotTargetEachother) &&
+            !CPedGroups::AreInSameGroup(pPed, this))
+        {
+            float fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - GetPosition().x,
+                                                 pPed->GetPosition().y - GetPosition().y) -
+                           fOrientationOfPlayer;
+            while (fAngle > PI)
+                fAngle -= TWOPI;
+            while (fAngle < -PI)
+                fAngle += TWOPI;
+            if (ABS(fAngle) < WiderTargetAngleCone * (PI / 360.0f))
+            {
+                CVector vecForward = m_pMat->GetForward();
+                vecForward.Normalise();
+                CVector vecConePos = GetPosition() - vecForward * ConeShift;
+                fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - vecConePos.x,
+                                               pPed->GetPosition().y - vecConePos.y) -
+                         fOrientationOfPlayer;
+                while (fAngle > PI)
+                    fAngle -= TWOPI;
+                while (fAngle < -PI)
+                    fAngle += TWOPI;
+                if (ABS(fAngle) < TargetAngleCone * (PI / 360.0f))
+                {
+                    float fPedDistance = (pPed->GetPosition() - GetPosition()).Magnitude();
+                    float fRange = pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(pPed, this);
+                    if (fPedDistance < fRange)
+                        EvaluateTarget(pPed, &pTargetEntity, &fTargetValue, fRange, fOrientationOfPlayer, false);
+                }
+            }
+        }
+    }
+
+    CObjectPool &object_pool = CPools::GetObjectPool();
+    CObject *pObject;
+    nPoolSize = object_pool.GetSize();
+    while (nPoolSize--)
+    {
+        pObject = object_pool.GetSlot(nPoolSize);
+        if (pObject && pObject->CanBeTargetted() && !pObject->m_nObjectFlags.bHasExploded && pObject->GetRwObject() &&
+            CanIKReachThisTarget(pObject->GetPosition(), GetWeapon(), true))
+        {
+            EvaluateTarget(pObject, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(),
+                           fOrientationOfPlayer, true);
+        }
+    }
+
+    if (CGameLogic::IsCoopGameGoingOn())
+    {
+        CVehiclePool &vehicle_pool = CPools::GetVehiclePool();
+        CVehicle *pVehicle;
+        nPoolSize = vehicle_pool.GetSize();
+        while (nPoolSize--)
+        {
+            pVehicle = vehicle_pool.GetSlot(nPoolSize);
+            if (pVehicle && !pVehicle->m_nPhysicalFlags.bRenderScorched &&
+                pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX &&
+                CanIKReachThisTarget(pVehicle->GetPosition(), GetWeapon(), true))
+            {
+                EvaluateTarget(pVehicle, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(),
+                               fOrientationOfPlayer, true);
+            }
+        }
+    }
+
+    if (pTargetEntity)
+    {
+        if (pTargetEntity->GetIsTypePed())
+        {
+            SetWeaponLockOnTarget(pTargetEntity);
+            GetPlayerData()->m_bDontAllowWeaponChange = true;
+            return true;
+        }
+        SetWeaponLockOnTarget(pTargetEntity);
+        GetPlayerData()->m_bDontAllowWeaponChange = true;
+        return true;
+    }
+    return false;
+}
+
+#endif
 bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection)
 {
     float fWeaponRange;
