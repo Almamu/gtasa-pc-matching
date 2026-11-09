@@ -14,8 +14,26 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/Occlusion.h"
-
-class CTrain;
+#include "Automobile.h"
+#include "Bike.h"
+#include "Bmx.h"
+#include "Boat.h"
+#include "MonsterTruck.h"
+#include "Planes.h"
+#include "QuadBike.h"
+#include "Trailer.h"
+#include "train.h"
+#include "../Collision/ColPoint.h"
+#include "../Control/carctrl.h"
+#include "../Control/pathfind.h"
+#include "../Control/script.h"
+#include "../Core/Clock.h"
+#include "../Core/General.h"
+#include "../Core/zones.h"
+#include "../Peds/Ped.h"
+#include "../Peds/population.h"
+#include "../Renderer/Streaming.h"
+#include "../RwStuff/VisibilityPlugins.h"
 
 // Partial: only the one member read here. Android has no replay, so 1 is just what this binary compares with
 class CReplay
@@ -94,6 +112,285 @@ void CCarGenerator::SwitchOn()
 UInt32 CCarGenerator::CalcNextGen()
 {
     return CTimer::GetTimeInMilliseconds() + 4;
+}
+
+void CCarGenerator::DoInternalProcessing()
+{
+    float NewZ, ZOffset;
+    CVehicle *pNewVehicle;
+    bool ZFound, bAtNight;
+    CVector TestCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CZoneInfo *pCurrZoneInfo;
+    int32 CarModelToUse;
+    CBaseModelInfo *pBaseModelInfo;
+    float fCarLength;
+
+    bAtNight = false;
+    if (CClock::GetGameClockHours() > 21 || CClock::GetGameClockHours() < 7)
+        bAtNight = true;
+
+    if (!bIgnorePopulationLimit)
+    {
+        if (bAtNight)
+        {
+            if (CCarCtrl::NumParkedCars >= 10)
+                return;
+        }
+        else
+        {
+            if (CCarCtrl::NumParkedCars >= 5)
+                return;
+        }
+    }
+
+    if (VisibleModel < 0)
+    {
+        if (VisibleModel != -1 && CStreaming::HasModelLoaded(-VisibleModel))
+        {
+            CarModelToUse = -VisibleModel;
+        }
+        else
+        {
+            CVector playerPosn = FindPlayerCoors(-1);
+
+            pCurrZoneInfo = CTheZones::GetZoneInfo(&playerPosn, NULL);
+
+            CarModelToUse = CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, true);
+
+            if (CarModelToUse < 0)
+                return;
+
+            pBaseModelInfo = CModelInfo::GetModelInfo(CarModelToUse);
+
+            if (((CVehicleModelInfo *)pBaseModelInfo)->GetVehicleList() == 5)
+                return;
+
+            if (pBaseModelInfo->HasColModel())
+            {
+                CColModel &colModel = pBaseModelInfo->GetColModel();
+                fCarLength = colModel.GetBoundBoxMax().y - colModel.GetBoundBoxMin().y;
+
+                if (fCarLength > 8.0f)
+                    return;
+            }
+
+            VisibleModel = -CarModelToUse;
+            car_remap1 = 0xff;
+            car_remap2 = 0xff;
+        }
+
+        if (CheckForBlockage(CarModelToUse))
+        {
+            NextGen += 4;
+            return;
+        }
+    }
+    else
+    {
+        if (CheckForBlockage(VisibleModel))
+        {
+            NextGen += 4;
+            return;
+        }
+
+        CStreaming::RequestModel(VisibleModel, STRFLAG_FORCE_LOAD);
+        CarModelToUse = VisibleModel;
+
+        if (VisibleModel == 588)
+        {
+            CStreaming::RequestModel(168, STRFLAG_FORCE_LOAD);
+        }
+    }
+
+    if (!CStreaming::HasModelLoaded(CarModelToUse))
+        return;
+
+    if (CarModelToUse == 588 && VisibleModel == 588 && !CStreaming::HasModelLoaded(168))
+        return;
+
+    if (CModelInfo::IsBoatModel(CarModelToUse) || CarModelToUse == 460 || CarModelToUse == 447 || CarModelToUse == 417)
+    {
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(CarModelToUse))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new CHeli(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new CPlane(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new CBoat(CarModelToUse, PARKED_VEHICLE);
+            break;
+        }
+
+        NewZ = GetZ();
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(GetX(), GetY());
+        pNewVehicle->ExtendedRemovalRange = 255;
+    }
+    else
+    {
+        TestCoors.z = GetZ();
+        TestCoors.x = GetX();
+        TestCoors.y = GetY();
+        if (TestCoors.z <= -100.0f)
+            TestCoors.z = 1000.0f;
+        else
+            TestCoors.z += 1.0f;
+        ZFound = CWorld::ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false,
+                                             false, false, NULL);
+        if (!ZFound)
+            return;
+
+        NewZ = TestColPoint.GetPosition().z;
+
+        {
+            uint32 nIndex = ((uint32)this - (uint32)CTheCarGenerators::CarGeneratorArray) / sizeof(CCarGenerator);
+            char str[9];
+            CTheCarGenerators::m_SpecialPlateHandler.Find(nIndex, str);
+            if (str[0])
+            {
+                CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(CarModelToUse);
+                CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)pModelInfo;
+                if (pVehicleModelInfo->CustomCarPlatingAvailable())
+                {
+                    pVehicleModelInfo->SetCustomCarPlateText(str);
+                }
+            }
+        }
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(CarModelToUse))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new CMonsterTruck(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new CQuadBike(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new CHeli(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new CPlane(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new CBike(CarModelToUse, PARKED_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new CBmx(CarModelToUse, PARKED_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new CTrailer(CarModelToUse, PARKED_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAIN:
+            pNewVehicle = new CTrain(CarModelToUse, PARKED_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new CAutomobile(CarModelToUse, PARKED_VEHICLE, true);
+            break;
+        }
+
+        ZOffset = pNewVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+
+        pNewVehicle->OverrideLights = NO_CAR_LIGHT_OVERRIDE;
+        pNewVehicle->m_nVehicleFlags.bLightsOn = false;
+        pNewVehicle->SetCollisionLighting(TestColPoint.GetLightingB());
+    }
+
+    pNewVehicle->SetIsStatic(false);
+    pNewVehicle->m_nVehicleFlags.bEngineOn = false;
+
+    ZOffset = pNewVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+
+    pNewVehicle->SetPosition(GetX(), GetY(), NewZ + ZOffset);
+    pNewVehicle->SetOrientation(0.0f, 0.0f, GetRot());
+    pNewVehicle->SetStatus(STATUS_ABANDONED);
+    pNewVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+    pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = bPlayerHasAlreadyOwnedCar;
+
+    // The DWARF gives iSetDriver -1 and 4: the occupants' setting passed below, not a flag
+    int32 iSetDriver = -1;
+
+    if (!bAtNight && (pNewVehicle->GetModelIndex() == 531 || pNewVehicle->GetModelIndex() == 532))
+    {
+        CNodeAddress NearestNode =
+            ThePaths.FindNodeClosestToCoors(pNewVehicle->GetPosition(), 0, 20.0f, false, false, false, false, true);
+        if (!NearestNode.IsEmpty())
+        {
+            CPathNode *pNode = ThePaths.FindNodePointer(NearestNode);
+            if (pNode->NumberAdjNodes > 0)
+            {
+                CNodeAddress OtherNode = ThePaths.pAdjacentNodes[NearestNode.GetRegion()][pNode->IndexAdjacentNodes];
+                if (ThePaths.IsRegionLoaded(OtherNode))
+                {
+                    pNewVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+
+                    pNewVehicle->AutoPilot.CruiseSpeed = 7;
+                    pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+                    pNewVehicle->SetStatus(STATUS_PHYSICS);
+                    pNewVehicle->AutoPilot.OldNode = NearestNode;
+                    pNewVehicle->AutoPilot.NewNode = OtherNode;
+                    pNewVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+                    pNewVehicle->ExtendedRemovalRange = 255;
+                    iSetDriver = 4;
+                    bWaitUntilFarFromPlayer = true;
+                }
+            }
+        }
+    }
+
+    CWorld::Add(pNewVehicle);
+
+    if (iSetDriver != -1)
+    {
+        CCarCtrl::SetUpDriverAndPassengersForVehicle(pNewVehicle, iSetDriver, 0, false, false, 99);
+    }
+
+    if (CarModelToUse == 588 && VisibleModel == 588 && CStreaming::HasModelLoaded(168))
+    {
+        CPed *pPed = CPopulation::AddPed(
+            PEDTYPE_CIVMALE, 168, pNewVehicle->GetPosition() - 3.0f * pNewVehicle->GetMatrix().GetRight(), false);
+        if (pPed)
+        {
+            static CVector vecHotDogPedOffset(0.0f, 0.0f, 0.6f);
+            pPed->AttachPedToEntity(pNewVehicle, vecHotDogPedOffset, 3, 0.0f, WEAPONTYPE_UNARMED);
+            CTheScripts::ScriptsForBrains.CheckIfNewEntityNeedsScript(pPed, CScriptsForBrains::PED_STREAMED, NULL);
+        }
+    }
+
+    if (CGeneral::GetRandomNumberInRange(0, 100) < ChanceOfCarAlarm)
+    {
+        pNewVehicle->CarAlarmState = 0xffff;
+    }
+
+    if (CGeneral::GetRandomNumberInRange(0, 100) < ChanceOfCarLocked)
+    {
+        pNewVehicle->m_eDoorLockState = CARLOCK_LOCKED;
+    }
+
+    if (car_remap1 != 0xff && car_remap2 != 0xff)
+    {
+        pNewVehicle->m_colour1 = car_remap1;
+        pNewVehicle->m_colour2 = car_remap2;
+    }
+    else if (VisibleModel < -1)
+    {
+        car_remap1 = pNewVehicle->m_colour1;
+        car_remap2 = pNewVehicle->m_colour2;
+    }
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewVehicle->GetRwObject(), 0);
+
+    LatestCarID = CPools::GetVehiclePool().GetIndex(pNewVehicle);
+
+    if (GenerateCount < -1)
+        GenerateCount--;
+
+    NextGen = CalcNextGen();
 }
 
 void CCarGenerator::Process()
