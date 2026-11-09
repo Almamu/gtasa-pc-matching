@@ -1,4 +1,7 @@
 label,base,offset
+_CPool_CStuntJump__atIndex,__placed_f49c3b0,0
+_CPool_CStuntJump__clear,__placed_f49c9a0,0
+_CPool_CStuntJump__constructor,__placed_f49c8f0,0
 _ZN17CStuntJumpManager18ShutdownForRestartEv,__placed_f49cb10,0
 _ZN17CStuntJumpManager4InitEv,__placed_f49ca50,0
 _ZN17CStuntJumpManager6AddOneERK9CBoundBoxS2_RK7CVectori,__placed_f49cb40,0
@@ -17,6 +20,7 @@ _sub_49C420,__placed_f49c420,0
 _sub_49C440,__placed_f49c440,0
 _sub_49C950,__placed_f49c950,0
 loc_49c354,__placed_f49c300,84
+loc_49c3c2,__placed_f49c3b0,18
 loc_49c407,__placed_f49c3f0,23
 loc_49c465,__placed_f49c440,37
 loc_49c480,__placed_f49c440,64
@@ -46,8 +50,12 @@ loc_49c87e,__placed_f49c490,1006
 loc_49c8d0,__placed_f49c490,1088
 loc_49c8dd,__placed_f49c490,1101
 loc_49c8e0,__placed_f49c490,1104
+loc_49c925,__placed_f49c8f0,53
+loc_49c944,__placed_f49c8f0,84
 loc_49c975,__placed_f49c950,37
 loc_49c990,__placed_f49c950,64
+loc_49c9ac,__placed_f49c9a0,12
+loc_49c9cf,__placed_f49c9a0,47
 loc_49ca92,__placed_f49ca50,66
 loc_49ca94,__placed_f49ca50,68
 loc_49cb53,__placed_f49cb40,19
