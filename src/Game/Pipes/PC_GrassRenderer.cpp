@@ -3,6 +3,9 @@
 #include "../Core/General.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850800-8508a0, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 // its name is unknown
 extern uint16 unk_8d1330;

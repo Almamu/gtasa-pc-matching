@@ -8,6 +8,8 @@
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
 #include "../Text/messages.h"
+// for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84a180)
+#include "../Vehicles/handlingMgr.h"
 
 static UInt32 PhoneEnableControlsTimer;
 static bool bDisplayingPhoneMessage;

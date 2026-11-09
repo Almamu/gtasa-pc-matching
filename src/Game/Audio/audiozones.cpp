@@ -2,6 +2,8 @@
 #include <string.h>
 
 #include "../Core/Timer.h"
+// for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84d5f0)
+#include "../Core/Camera.h"
 
 CAudioSphere CAudioZones::m_aSpheres[3];
 CAudioBox CAudioZones::m_aBoxes[158];

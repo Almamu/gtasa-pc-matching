@@ -2,6 +2,9 @@
 
 #include "../Core/Timer.h"
 #include "../RwStuff/TxdStore.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855c60-855d00, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 RwTexture *gpCrossHairTex;
 RwTexture *gpCrossHairTexFlight[2];

@@ -2,6 +2,7 @@ label,base,offset
 _ZN14CTempColModels8ShutdownEv,__placed_f41b360,0
 cutsceneObjColModels_init,__placed_f849490,0
 loc_41b3e4,__placed_f41b360,132
+sub_849450,__placed_f849450,0
 sub_849470,__placed_f849470,0
 sub_8494c0,__placed_f8494c0,0
 sub_8494e0,__placed_f8494e0,0

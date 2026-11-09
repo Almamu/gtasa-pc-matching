@@ -21,6 +21,7 @@ name,label
 ?ComputeDeathAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,sub_4b3a60
 ?DistToLine@CCollision@@SAMPBVCVector@@00@Z,_ZN10CCollision10DistToLineEPK7CVectorS2_S2_
 ?DoBulletImpact@CWeapon@@QAEXPAVCEntity@@0PAVCVector@@1PAVCColPoint@@H@Z,_ZN7CWeapon14DoBulletImpactEP7CEntityS1_P7CVectorS3_P9CColPointi
+?DoDoomAiming@CWeapon@@SAXPAVCEntity@@PAVCVector@@1@Z,_ZN7CWeapon12DoDoomAimingEP7CEntityP7CVectorS3_
 ?DoTankDoomAiming@CWeapon@@SAXPAVCEntity@@0PAVCVector@@1@Z,_ZN7CWeapon16DoTankDoomAimingEP7CEntityS1_P7CVectorS3_
 ?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,_ZN7CCamera28Find3rdPersonCamTargetVectorEf7CVectorRS0_S1_
 ?FireFixedMachineGuns@CVehicle@@QAEXXZ,_ZN8CVehicle20FireFixedMachineGunsEv
@@ -35,6 +36,7 @@ name,label
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetPlaneGunsAutoAimAngle@CVehicle@@QAEMXZ,sub_6d3e00
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
+?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
 ?GetReloadSampleTimeA@CWeaponInfo@@QAEG_N@Z,sub_73a280
 ?GetReloadSampleTimeB@CWeaponInfo@@QAEG_N@Z,_ZN11CWeaponInfo20GetReloadSampleTimeBEb
 ?GetWeaponSkill@CPed@@QAECW4eWeaponType@@@Z,_ZN4CPed14GetWeaponSkillE11eWeaponType
@@ -49,13 +51,18 @@ name,label
 ?PictureTaken@CPickups@@SAXXZ,_ZN8CPickups12PictureTakenEv
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessLineOfSight@CWorld@@SA_NABVCVector@@0AAVCColPoint@@AAPAVCEntity@@_N3333333@Z,_ZN6CWorld18ProcessLineOfSightERK7CVectorS2_R9CColPointRP7CEntitybbbbbbbb
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
+?SHOTGUN_NUM_PELLETS@@3HA,unk_8d6120
+?SHOTGUN_SPREAD_RATE@@3MA,unk_8d611c
+?SPAS_NUM_PELLETS@@3HA,unk_8d6124
 ?Shutdown@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo8ShutdownEv
 ?TestLineTriangle@CCollision@@SA_NABVCColLine@@PBUCompressedVector@@ABVCColTriangle@@ABVCColTrianglePlane@@@Z,sub_413ac0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThisPedShouldBeKilledForFrenzy@CDarkel@@SA_NPBVCPed@@@Z,_ZN7CDarkel30ThisPedShouldBeKilledForFrenzyEPK4CPed
 ?ThisVehicleShouldBeKilledForFrenzy@CDarkel@@SA_NPBVCVehicle@@@Z,_ZN7CDarkel34ThisVehicleShouldBeKilledForFrenzyEPK8CVehicle
+?TriggerGunshot@Fx_c@@QAEXPAVCEntity@@AAVCVector@@1_N@Z,_ZN4Fx_c14TriggerGunshotEP7CEntityR7CVectorS3_b
 ?Update@CBulletInfo@@SAXXZ,_ZN11CBulletInfo6UpdateEv
 ?Update@CExplosion@@SAXXZ,_ZN10CExplosion6UpdateEv
 ?Update@CProjectileInfo@@SAXXZ,_ZN15CProjectileInfo6UpdateEv
@@ -63,6 +70,9 @@ name,label
 ?bIncludeBikers@CWorld@@2EA,_ZN6CWorld14bIncludeBikersE
 ?bIncludeCarTyres@CWorld@@2EA,_ZN6CWorld16bIncludeCarTyresE
 ?bIncludeDeadPeds@CWorld@@2EA,_ZN6CWorld16bIncludeDeadPedsE
+?fPlayerAimRotRate@@3MA,unk_8d6118
+?fPlayerAimScale@@3MA,unk_8d6110
+?fPlayerAimScaleDist@@3MA,unk_8d6114
 ?fWeaponSpreadRate@CWorld@@2MA,_ZN6CWorld17fWeaponSpreadRateE
 ?gCrossHair@@3PAVCWeaponEffects@@A,gCrossHair
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
@@ -70,6 +80,7 @@ name,label
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_PelletTestCol@CWeapon@@2VCColModel@@A,_ZN7CWeapon16ms_PelletTestColE
@@ -91,6 +102,7 @@ __local_src_Game_Weapons_Weapon__HEADER_CONST_3_6,unk_872c14
 __local_src_Game_Weapons_Weapon__HEADER_CONST_50,unk_872c18
 __local_src_Game_Weapons_Weapon__MAX_HORIZ_MOUSE_ACCEL,unk_872c10
 __local_src_Game_Weapons_Weapon__MIN_HORIZONTAL_ACCEL,unk_c8a7c4
+__local_src_Game_Weapons_Weapon_?counter@?HL@??FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z@4EA,unk_c8a80c
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
@@ -101,6 +113,7 @@ __real@3c8efa0c,unk_872c60
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3d19999a,unk_862e40
+__real@3d23d70a,unk_858cec
 __real@3d4ccccd,g_blendDistInv_
 __real@3d75c28f,unk_859934
 __real@3d800000,unk_858620
@@ -113,6 +126,7 @@ __real@3e4ccccd,unk_858cc4
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
+__real@3ea8f5c3,unk_85ad74
 __real@3ecccccc,unk_862d50
 __real@3ecccccd,unk_858ee8
 __real@3f000000,unk_858b8c
@@ -122,6 +136,7 @@ __real@3f19999a,unk_858cc8
 __real@3f2147ae,unk_872c6c
 __real@3f4ccccd,unk_858c98
 __real@3f666666,unk_858c20
+__real@3f68ba2f,unk_872c70
 __real@3f7d4952,unk_872c1c
 __real@3f7d70a4,unk_862cd0
 __real@3f7f3b64,unk_86d2c8
@@ -156,6 +171,7 @@ __real@437a0000,unk_859f80
 __real@44610000,unk_858978
 __real@460ca000,unk_872c30
 __real@469c4000,unk_871260
+__real@4f800000,unk_858c54
 __real@bf800000,fMinusOne
 __real@c0000000,unk_858b18
 __real@c4610000,unk_86c2fc

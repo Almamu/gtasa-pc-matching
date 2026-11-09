@@ -35,3 +35,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 72f870,src/Game/RwStuff/MemoryMgr.cpp,?MallocFromScratchPad@CMemoryMgr@@SAPAXI@Z,matching,80,90,,,,
 72f8c0,src/Game/RwStuff/MemoryMgr.cpp,?MallocAlignFromScratchPad@CMemoryMgr@@SAPAXII@Z,matching,48,90,,,,
 72f8f0,src/Game/RwStuff/MemoryMgr.cpp,?InitMemoryTracking@CMemoryMgr@@SAXH@Z,matching,208,90,,,,
+855650,src/Game/RwStuff/MemoryMgr.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

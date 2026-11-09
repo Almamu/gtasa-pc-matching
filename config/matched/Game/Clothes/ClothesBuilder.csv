@@ -35,3 +35,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a6530,src/Game/Clothes/ClothesBuilder.cpp,?ConstructGeometryAndSkinArrays@CClothesBuilder@@SAXPAURpHAnimHierarchy@@PAPAURpGeometry@@PAPAURwMatrixWeights@@PAPAII1PAPAURpMaterial@@@Z,matching,832,90,,,,
 5a6870,src/Game/Clothes/ClothesBuilder.cpp,?ReducePaletteSize@CClothesBuilder@@SAXPAURwTexture@@H@Z,matching,352,90,,,,
 5a69d0,src/Game/Clothes/ClothesBuilder.cpp,?CreateSkinnedClump@CClothesBuilder@@SAPAURpClump@@PAU2@PAURwTexDictionary@@AAVCPedClothesDesc@@PBV4@_N@Z,matching,992,90,,,,
+84fe00,src/Game/Clothes/ClothesBuilder.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
