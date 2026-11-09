@@ -167,9 +167,18 @@ __local_src_Game_Vehicles_Planes_?SKIRT_LEAN_SHEAR_FWD_LIMIT@?JL@??PreRender@CPl
 __local_src_Game_Vehicles_Planes_?SKIRT_LEAN_SHEAR_SIDE_LIMIT@?KA@??PreRender@CPlane@@UAEXXZ@4MA,unk_8d3408
 __local_src_Game_Vehicles_Planes_?SKIRT_SCALE_Z_MAX_LIMIT@?KF@??PreRender@CPlane@@UAEXXZ@4MA,unk_8d3404
 __local_src_Game_Vehicles_Planes__ANDROM_UNDERCARRIGE_ANGLE,unk_87193c
+__local_src_Game_Vehicles_Planes__GAME_ACCELERATION_CONST,unk_c1caf0
+__local_src_Game_Vehicles_Planes__GAME_VELOCITY_CONST,unk_c1caf8
+__local_src_Game_Vehicles_Planes__G_fGravity,unk_c1caf4
 __local_src_Game_Vehicles_Planes__HARRIER_UNDERCARRIGE_ANGLE,unk_871930
 __local_src_Game_Vehicles_Planes__HARRIER_UNDERCARRIGE_ANGLE_F1,unk_871934
 __local_src_Game_Vehicles_Planes__HARRIER_UNDERCARRIGE_ANGLE_F2,unk_871938
+__local_src_Game_Vehicles_Planes__HEADER_CONST_100_3_6,unk_c1caec
+__local_src_Game_Vehicles_Planes__HEADER_CONST_1_50,unk_c1cae8
+__local_src_Game_Vehicles_Planes__HEADER_CONST_3_6,unk_8718f8
+__local_src_Game_Vehicles_Planes__HEADER_CONST_50,unk_8718fc
+__local_src_Game_Vehicles_Planes__MAX_HORIZ_MOUSE_ACCEL,unk_8718f4
+__local_src_Game_Vehicles_Planes__MIN_HORIZONTAL_ACCEL,unk_c1cae4
 __local_src_Game_Vehicles_Planes__MUSTANG_UNDERCARRIGE_ANGLE,unk_87192c
 __local_src_Game_Vehicles_Planes__NEVADA_UNDERCARRIGE_ANGLE,unk_871940
 __local_src_Game_Vehicles_Planes__PLANE_AILERON_ANGLE,unk_87191c
@@ -209,6 +218,7 @@ __real@3c000000,unk_858b88
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
 __real@3d23d70a,unk_858cec
+__real@3d800000,unk_858620
 __real@3daaaaab,unk_85f0fc
 __real@3dcccccd,unk_858b1c
 __real@3e19999a,unk_858fcc
@@ -216,6 +226,7 @@ __real@3e2aaaab,unk_85f0a0
 __real@3e4ccccd,unk_858cc4
 __real@3e4cccd0,unk_871a74
 __real@3e800000,unk_858c84
+__real@3e8e38eb,unk_858630
 __real@3e8f5c29,unk_871254
 __real@3e99999a,unk_858c24
 __real@3eb33333,unk_858f9c
@@ -234,6 +245,7 @@ __real@40a00000,unk_858c80
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
 __real@42480000,unk_858b40
+__real@42c80000,unk_858628
 __real@43480000,unk_858a48
 __real@437a0000,unk_859f80
 __real@44480000,fAircraftMaxHeight

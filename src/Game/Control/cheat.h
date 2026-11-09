@@ -63,6 +63,8 @@ public:
         RECRUITME_CHEAT = 76,
         RECRUITME_AK47_CHEAT = 77,
         RECRUITME_ROCKET_CHEAT = 78,
+        RESPECT_CHEAT = 79,
+        SEXAPPEAL_CHEAT = 80,
         PIMP_CHEAT = 90,
     };
     static void ActivateCheat(uint32 ch);

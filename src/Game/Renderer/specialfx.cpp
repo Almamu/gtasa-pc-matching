@@ -42,8 +42,7 @@ CBrightLight CBrightLights::aBrightLights[MAX_NUM_BRIGHTLIGHTS];
 Int32 CShinyTexts::NumShinyTexts;
 CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 RpClump *C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
-// C3dMarkers::m_aMarkerArray isn't defined here: C3dMarker's constructor and destructor give it a static
-// initialiser and an atexit destructor, which the build can't place yet
+C3dMarker C3dMarkers::m_aMarkerArray[32];
 int32 C3dMarkers::NumActiveMarkers;
 // C3dMarkers::m_colDiamond(255, 255, 255, 255) isn't defined here either: CRGBA's constructor isn't inline
 float C3dMarkers::m_angleDiamond;

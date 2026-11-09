@@ -15,6 +15,8 @@
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/Shadows.h"
 #include "../RwStuff/handy.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850060-850100, #383)
+#include "../Vehicles/handlingMgr.h"
 
 CCutsceneObject::CCutsceneObject()
     : m_vecInitialPos(0.0f, 0.0f, 0.0f),

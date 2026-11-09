@@ -1,4 +1,6 @@
 label,base,offset
+ArrowBlipColour_init,__placed_f84f0a0,0
+RadarBlipSprites_init,__placed_f84f0d0,0
 _Z17GetTextureCornersiiP9CVector2D,__placed_f584d90,0
 _Z18IsPointInsideRadarRK9CVector2D,__placed_f584d40,0
 _Z19ClipRadarTileCoordsRiS_,__placed_f584b00,0
@@ -538,3 +540,5 @@ sub_84f020,__placed_f84f020,0
 sub_84f040,__placed_f84f040,0
 sub_84f060,__placed_f84f060,0
 sub_84f080,__placed_f84f080,0
+sub_856570,__placed_f856570,0
+sub_856590,__placed_f856590,0

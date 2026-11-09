@@ -106,7 +106,7 @@ extern gString:byte
 extern sprintf:near
 extern sub_559540:near
 extern sub_559560:near
-extern tempStatsBuf:byte
+extern gString2:byte
 extern unk_858628:byte
 extern unk_859f60:byte
 extern unk_863f0c:byte
@@ -396,9 +396,9 @@ call near ptr __ftol2
 push eax
 push offset aD
 loc_55a8c0:
-mov byte ptr ds:[tempStatsBuf], 0
+mov byte ptr ds:[gString2], 0
 loc_55a8c7:
-push offset tempStatsBuf
+push offset gString2
 call near ptr sprintf
 add esp, 010h
 loc_55a8d4:
@@ -411,7 +411,7 @@ call near ptr _Z13GxtCharStrcpyPcPKc
 push offset gGxtString
 call near ptr _ZN5CFont25FilterOutTokensFromStringEPt
 push offset gGxtString2
-push offset tempStatsBuf
+push offset gString2
 call near ptr _Z14AsciiToGxtCharPKcPc
 add esp, 014h
 pop edi
@@ -430,7 +430,7 @@ add esp, 4
 call near ptr __ftol2
 mov esi, eax
 mov dword ptr [esp + 030h], esi
-mov byte ptr ds:[tempStatsBuf], 0
+mov byte ptr ds:[gString2], 0
 call near ptr _ZN13CLocalisation6MetricEv
 test al, al
 db 0Fh,084h,08Dh,0Ch,00h,00h ; je 0x55b5d1
@@ -508,7 +508,7 @@ add esp, 4
 push 0
 push offset aSt_mile
 mov ecx, offset TheText
-mov byte ptr ds:[tempStatsBuf], 0
+mov byte ptr ds:[gString2], 0
 call near ptr _ZN5CText3GetEPKc
 push eax
 call near ptr _Z14GxtCharToAsciiPch
@@ -518,7 +518,7 @@ push eax
 sub esp, 8
 fstp qword ptr [esp]
 push offset a_2fS
-push offset tempStatsBuf
+push offset gString2
 call near ptr sprintf
 add esp, 014h
 jmp near ptr loc_55a8d4
@@ -648,7 +648,7 @@ loc_55ac1f:
 push 0
 push offset aFest_oo
 mov ecx, offset TheText
-mov byte ptr ds:[tempStatsBuf], 0
+mov byte ptr ds:[gString2], 0
 call near ptr _ZN5CText3GetEPKc
 push eax
 call near ptr _Z14GxtCharToAsciiPch
@@ -656,7 +656,7 @@ add esp, 8
 push eax
 push esi
 push offset aDSD
-push offset tempStatsBuf
+push offset gString2
 call near ptr sprintf
 add esp, 014h
 db 0E9h,07Bh,0FCh,0FFh,0FFh ; jmp 0x55a8d4
@@ -969,8 +969,8 @@ mov eax, dword ptr ds:[unk_b78ee0]
 loc_55b087:
 push eax
 push offset aD
-push offset tempStatsBuf
-mov byte ptr ds:[tempStatsBuf], 0
+push offset gString2
+mov byte ptr ds:[gString2], 0
 call near ptr sprintf
 add esp, 0Ch
 db 0E9h,02Eh,0F8h,0FFh,0FFh ; jmp 0x55a8d4
@@ -1311,7 +1311,7 @@ jmp short loc_55b505
 loc_55b500:
 push offset aWs_std
 loc_55b505:
-push offset tempStatsBuf
+push offset gString2
 call near ptr sprintf
 add esp, 8
 cmp esi, ebx
@@ -1330,7 +1330,7 @@ test eax, eax
 jl short loc_55b5a6
 push eax
 push offset aSt_gngD
-push offset tempStatsBuf
+push offset gString2
 call near ptr sprintf
 push edi
 push offset aSt_labD
@@ -1376,7 +1376,7 @@ ret
 loc_55b5d1:
 push esi
 push offset aDlbs
-push offset tempStatsBuf
+push offset gString2
 call near ptr sprintf
 add esp, 0Ch
 db 0E9h,0EBh,0F2h,0FFh,0FFh ; jmp 0x55a8d4
@@ -1391,7 +1391,7 @@ fstp qword ptr [esp]
 push offset a_2f_0
 db 0E9h,0B3h,0F2h,0FFh,0FFh ; jmp 0x55a8c0
 loc_55b60d:
-mov byte ptr ds:[tempStatsBuf], 0
+mov byte ptr ds:[gString2], 0
 db 0E9h,0BBh,0F2h,0FFh,0FFh ; jmp 0x55a8d4
 loc_55b619:
 movzx dx, bl
@@ -1401,7 +1401,7 @@ db 0E9h,08Ah,0F2h,0FFh,0FFh ; jmp 0x55a8b0
 loc_55b626:
 push offset gString
 mov ecx, offset TheText
-mov byte ptr ds:[tempStatsBuf], 0
+mov byte ptr ds:[gString2], 0
 call near ptr _ZN5CText3GetEPKc
 push eax
 push offset gGxtString
@@ -1409,7 +1409,7 @@ call near ptr _Z13GxtCharStrcpyPcPKc
 push offset gGxtString
 call near ptr _ZN5CFont25FilterOutTokensFromStringEPt
 push offset gGxtString2
-push offset tempStatsBuf
+push offset gString2
 call near ptr _Z14AsciiToGxtCharPKcPc
 add esp, 014h
 pop edi
@@ -1428,7 +1428,7 @@ push eax
 push offset gGxtString
 call near ptr _Z13GxtCharStrcpyPcPKc
 add esp, 8
-push offset tempStatsBuf
+push offset gString2
 loc_55b68f:
 mov ecx, offset TheText
 call near ptr _ZN5CText3GetEPKc

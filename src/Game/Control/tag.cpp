@@ -6,6 +6,8 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../RwStuff/VisibilityPlugins.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84b390-84b430, #383)
+#include "../Vehicles/handlingMgr.h"
 
 CTagManager::TagDesc CTagManager::ms_tagDesc[150];
 uint32 CTagManager::ms_numTags;

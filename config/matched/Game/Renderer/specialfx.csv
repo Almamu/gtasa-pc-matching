@@ -78,3 +78,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8552b0,src/Game/Renderer/specialfx.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 8552d0,src/Game/Renderer/specialfx.cpp,_$E[_G_fGravity],matching,32,90,,,,
 8552f0,src/Game/Renderer/specialfx.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+855310,src/Game/Renderer/specialfx.cpp,_$E[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],matching,48,90,,,,
+856bd0,src/Game/Renderer/specialfx.cpp,_$Ed[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],matching,32,90,,,,

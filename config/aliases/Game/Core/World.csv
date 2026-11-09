@@ -1,8 +1,12 @@
 name,label
 ??0CEventKnockOffBike@@QAE@PAVCVehicle@@ABVCVector@@1MMW4eWeaponType@@CHPAVCPed@@_N4@Z,sub_4afcf0
 ??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
+??0CRepeatSector@@QAE@XZ,sub_563190
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
+??1CPtrListSingleLink@@QAE@XZ,dummy_43E1A0
+??1CRepeatSector@@QAE@XZ,sub_5631b0
+??1CSector@@QAE@XZ,sub_563130
 ??4CColPoint@@QAEAAV0@ABV0@@Z,sub_40fc80
 ??_C@_0CC@ENDENJDC@Ped?5overlap?5list?5?$CFd?0?$CFd?5not?5empty@,aPedOverlapList
 ??_C@_0CE@CLBMDBGM@Dummy?5overlap?5list?5?$CFd?0?$CFd?5not?5emp@,aDummyOverlapLi
@@ -11,6 +15,8 @@ name,label
 ??_C@_0CH@KGNDOHAO@Building?5overlap?5list?5?$CFd?0?$CFd?5not?5@,aBuildingOverla
 ??_C@_0DG@LNFNEJFI@Car?5ModelIndex?5?$CIslot?3?$CFd?$CJ?5has?5cha@,aCarModelindexSl
 ??_C@_0EN@LNHHOGFL@THERE?5IS?5NO?5MAP?5BELOW?5THE?5FOLLOW@,aThereIsNoMapBe
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddToMovingList@CPhysical@@QAEXXZ,_ZN9CPhysical15AddToMovingListEv
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyForce@CPhysical@@QAEXVCVector@@0_N@Z,_ZN9CPhysical10ApplyForceE7CVectorS0_b
@@ -159,6 +165,12 @@ name,label
 ?unk_8cdef0@@3FA,unk_8cdef0
 __local_src_Game_Core_World_?VEHICLE_EXPLOSION_STD_MASS@?EH@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,unk_8cdf0c
 __local_src_Game_Core_World_?VEHICLE_EXPLOSION_THIS_EXPLODING_MULT@?EF@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,unk_8cdf10
+__local_src_Game_Core_World__$Ed[?Players@CWorld@@2PAVCPlayerInfo@@A],sub_856500
+__local_src_Game_Core_World__$Ed[?ms_aLodPtrLists@CWorld@@2PAVCPtrListSingleLink@@A],sub_8564c0
+__local_src_Game_Core_World__$Ed[?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A],sub_856540
+__local_src_Game_Core_World__$Ed[?ms_aSectors@CWorld@@2PAVCSector@@A],sub_856520
+__local_src_Game_Core_World__$Ed[?ms_listMovingEntityPtrs@CWorld@@2VCPtrListDoubleLink@@A],unknown_libname_176
+__local_src_Game_Core_World__$Ed[?ms_listObjectsWithControlCode@CWorld@@2VCPtrListDoubleLink@@A],unknown_libname_177
 __local_src_Game_Core_World__GAME_ACCELERATION_CONST,unk_b7cd8c
 __local_src_Game_Core_World__GAME_VELOCITY_CONST,unk_b7cd94
 __local_src_Game_Core_World__G_fGravity,unk_b7cd90

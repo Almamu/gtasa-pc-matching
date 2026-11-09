@@ -1,4 +1,6 @@
 name,label
+??0C3dMarker@@QAE@XZ,dummy_720F60
+??1C3dMarker@@QAE@XZ,dummy_720F70
 ??XCMatrix@@QAEAAV0@ABV0@@Z,sub_411a80
 ??_C@_01KICIPPFI@?2?$AA@,unk_859f7c
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
@@ -7,6 +9,8 @@ name,label
 ??_C@_08PKKGOGAD@particle?$AA@,aParticle
 ??_C@_09DKPGJBDG@diamond_3?$AA@,aDiamond_3
 ??_C@_0L@KGCDCCNA@finishFlag?$AA@,aFinishflag
+??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
+??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?CalcScreenCoors@CSprite@@SA_NABURwV3d@@PAU2@PAM2_N3@Z,_ZN7CSprite15CalcScreenCoorsERK5RwV3dPS0_PfS4_bb
 ?Clear@?$CLinkList@PAVCPed@@@@QAEXXZ,sub_53e8d0
 ?DealWithMirrorBeforeConstructRenderList@CCamera@@QAEX_NVCVector@@MPAVCMatrix@@@Z,_ZN7CCamera39DealWithMirrorBeforeConstructRenderListEb7CVectorfP7CMatrix
@@ -103,12 +107,13 @@ _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpClumpRender,_Z13RpClumpRenderP7RpClump
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwTextureRead,_Z13RwTextureReadPKcS0_
-__local_src_Game_Renderer_specialfx_?$S29@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4IA,unk_c80430
+__local_src_Game_Renderer_specialfx_?$S32@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4IA,unk_c80430
 __local_src_Game_Renderer_specialfx_?AmbientL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,color
 __local_src_Game_Renderer_specialfx_?DirectL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,unk_c80434
 __local_src_Game_Renderer_specialfx_?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,unk_c803e8
 __local_src_Game_Renderer_specialfx_?unk_8d5e44@?1??Render@C3dMarker@@QAEXXZ@4EA,unk_8d5e44
 __local_src_Game_Renderer_specialfx__$Ed[?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A],unknown_libname_209
+__local_src_Game_Renderer_specialfx__$Ed[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],sub_856bd0
 __local_src_Game_Renderer_specialfx__GAME_ACCELERATION_CONST,unk_c7c738
 __local_src_Game_Renderer_specialfx__GAME_VELOCITY_CONST,unk_c7c740
 __local_src_Game_Renderer_specialfx__G_fGravity,unk_c7c73c

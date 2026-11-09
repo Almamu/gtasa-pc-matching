@@ -12,6 +12,9 @@
 #include <new>
 #include <rphanim.h>
 #include <stdlib.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84b670-84b710, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 

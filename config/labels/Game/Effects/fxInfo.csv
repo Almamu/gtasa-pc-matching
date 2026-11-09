@@ -17,7 +17,6 @@ _85A83C__m8,__placed_f4a5240,0
 _85A83C__scalar_destructor,__placed_f4a6df0,0
 _85A848__ctor,__placed_f4a5270,0
 _85A848__destructor,__placed_f4a6e80,0
-_ZN13FxInfoNoise_c8GetValueEffffhPv,__placed_f4a5300,0
 _85A848__scalar_destructor,__placed_f4a6e60,0
 _85A854__ctor,__placed_f4a5450,0
 _85A854__destructor,__placed_f4a6ef0,0
@@ -40,7 +39,6 @@ _85A878__scalar_destructor,__placed_f4a7020,0
 _85A884__ctor,__placed_f4a5980,0
 _85A884__destructor,__placed_f4a70b0,0
 _85A884__m4,__placed_f4a59f0,0
-_ZN21FxInfoGroundCollide_c8GetValueEffffhPv,__placed_f4a7100,0
 _85A884__scalar_destructor,__placed_f4a7090,0
 _85A890__ctor,__placed_f4a5a10,0
 _85A890__destructor,__placed_f4a73b0,0
@@ -50,7 +48,6 @@ _85A890__scalar_destructor,__placed_f4a7390,0
 _85A89C__ctor,__placed_f4a5b20,0
 _85A89C__destructor,__placed_f4a7420,0
 _85A89C__m4,__placed_f4a5b90,0
-_ZN14FxInfoJitter_c8GetValueEffffhPv,__placed_f4a5bb0,0
 _85A89C__scalar_destructor,__placed_f4a7400,0
 _85A8A8__ctor,__placed_f4a5cb0,0
 _85A8A8__destructor,__placed_f4a7490,0
@@ -126,11 +123,13 @@ _ZN13FxInfoEmDir_c8GetValueEffffhPv,__placed_f4a4e50,0
 _ZN13FxInfoEmDir_cC2Ev,__placed_f4a4dc0,0
 _ZN13FxInfoEmDir_cD0Ev,__placed_f4a6bc0,0
 _ZN13FxInfoEmDir_cD2Ev,__placed_f4a6be0,0
+_ZN13FxInfoNoise_c8GetValueEffffhPv,__placed_f4a5300,0
 _ZN14FxInfoEmSize_c4LoadEii,__placed_f4a4c90,0
 _ZN14FxInfoEmSize_c8GetValueEffffhPv,__placed_f4a4cb0,0
 _ZN14FxInfoEmSize_cC2Ev,__placed_f4a4c20,0
 _ZN14FxInfoEmSize_cD0Ev,__placed_f4a6ae0,0
 _ZN14FxInfoEmSize_cD2Ev,__placed_f4a6b00,0
+_ZN14FxInfoJitter_c8GetValueEffffhPv,__placed_f4a5bb0,0
 _ZN15FxInfoEmAngle_c4LoadEii,__placed_f4a4f00,0
 _ZN15FxInfoEmAngle_c8GetValueEffffhPv,__placed_f4a4f20,0
 _ZN15FxInfoEmAngle_cC2Ev,__placed_f4a4e90,0
@@ -154,6 +153,7 @@ _ZN18FxInfoSpriteRect_c8GetValueEffffhPv,__placed_f4a6140,0
 _ZN18FxInfoSpriteRect_cC2Ev,__placed_f4a60b0,0
 _ZN18FxInfoSpriteRect_cD0Ev,__placed_f4a76a0,0
 _ZN18FxInfoSpriteRect_cD2Ev,__placed_f4a76c0,0
+_ZN21FxInfoGroundCollide_c8GetValueEffffhPv,__placed_f4a7100,0
 _ZN8FxInfo_cC2Ev,__placed_f4a4b30,0
 _ZN8FxInfo_cD2Ev,__placed_f4a4940,0
 _eh_handler_4a4c20,__placed_x4a4c20,19
@@ -519,3 +519,4 @@ loc_4a83d0,__placed_f4a7b00,2256
 sub_4a4880,__placed_f4a4880,0
 sub_4a4a10,__placed_f4a4a10,0
 sub_4a4a80,__placed_f4a4a80,0
+sub_84b610,__placed_f84b610,0

@@ -24,3 +24,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 470a20,src/Game/Control/script11.cpp,?ScriptConnectLodsFunction@CTheScripts@@SAXHH@Z,equivalent,112,90,,,,
 470a90,src/Game/Control/script11.cpp,?ProcessCommands2100To2199@CRunningScript@@QAECH@Z,nonmatching,6272,90,838130,96,cc,838130
 472310,src/Game/Control/script11.cpp,?ProcessCommands2000To2099@CRunningScript@@QAECH@Z,nonmatching,8752,90,838190,160,cc,838190
+84a8a0,src/Game/Control/script11.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+84a8c0,src/Game/Control/script11.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+84a8e0,src/Game/Control/script11.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+84a900,src/Game/Control/script11.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+84a920,src/Game/Control/script11.cpp,_$E[_G_fGravity],matching,32,90,,,,
+84a940,src/Game/Control/script11.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

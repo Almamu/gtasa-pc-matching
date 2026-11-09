@@ -5,6 +5,8 @@
 #include "../Core/FileMgr.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850140-8501e0, #383)
+#include "../Vehicles/handlingMgr.h"
 
 CColAccel::CacheState CColAccel::m_iCacheState;
 char *CColAccel::mp_cCacheName = "MODELS\\CINFO.BIN";

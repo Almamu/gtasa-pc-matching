@@ -24,6 +24,12 @@ public:
     }
     CMatrix(const CMatrix &);
     CMatrix(RwMatrix *, bool);
+    explicit CMatrix(float s)
+    {
+        m_pRwMat = NULL;
+        m_owner = false;
+        SetScale(s);
+    }
     ~CMatrix();
 
     void Attach(RwMatrix *pRwMat, bool owner);
