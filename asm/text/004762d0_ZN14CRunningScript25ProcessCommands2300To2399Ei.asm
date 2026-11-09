@@ -7,8 +7,8 @@ extern ?atHandle@?$CPool@VCPed@@@@QAEPAVCVehicle@@I@Z:near
 extern ?atHandle@?$CPool@VCVehicle@@@@QAEPAVCVehicle@@I@Z:near
 extern ?updateWeatherTownID@CPlayer@@QAEX@Z:near
 extern AudioEngine:byte
-extern CCamera__IsPositionManipulated:near
-extern CCamera__IsTargetManipulated:near
+extern _ZN7CCamera22IsCamMoveScriptRunningEv:near
+extern _ZN7CCamera23IsCamTrackScriptRunningEv:near
 extern CCamera__setZoomFactors:near
 extern CCamera__transverse:near
 extern _ZN8CGarages15FindGarageIndexEPc:near
@@ -1324,7 +1324,7 @@ add esp, 084h
 ret 4
 @@opcode_0933:
 mov ecx, offset TheCamera
-call near ptr CCamera__IsPositionManipulated
+call near ptr _ZN7CCamera22IsCamMoveScriptRunningEv
 mov ecx, esi
 push eax
 call near ptr _ZN14CRunningScript17UpdateCompareFlagEh
@@ -1336,7 +1336,7 @@ add esp, 084h
 ret 4
 @@opcode_0934:
 mov ecx, offset TheCamera
-call near ptr CCamera__IsTargetManipulated
+call near ptr _ZN7CCamera23IsCamTrackScriptRunningEv
 mov ecx, esi
 push eax
 call near ptr _ZN14CRunningScript17UpdateCompareFlagEh

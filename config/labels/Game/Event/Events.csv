@@ -328,6 +328,7 @@ _ZN24CInformFriendsEventQueueC2Ev,__placed_f4ac1c0,0
 _ZN24CInformFriendsEventQueueD2Ev,__placed_f4ac1d0,0
 _ZN25CEventGotKnockedOverByCarC2EP8CVehicle,__placed_f4b1b60,0
 _ZN25CEventGotKnockedOverByCarD2Ev,__placed_f4b1c10,0
+_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb,__placed_f4ad3f0,0
 _ZN6CEventC2Ev,__placed_f4abfc0,0
 _ZN6CEventD0Ev,__placed_f4b7c80,0
 _ZN6CEventD2Ev,__placed_f4ac010,0
@@ -340,6 +341,7 @@ _ZNK11CEventInAir5CloneEv,__placed_f4b76a0,0
 _ZNK12CEventDamage11GetLifeTimeEv,__placed_f4ad920,0
 _ZNK12CEventDamage12GetEventTypeEv,__placed_f4ad910,0
 _ZNK12CEventDamage13CloneEditableEv,__placed_f4b5d40,0
+_ZNK12CEventDamage13ProcessDamageEP4CPed,__placed_f4b3a20,0
 _ZNK12CEventDamage15GetSourceEntityEv,__placed_f4ada70,0
 _ZNK12CEventDamage15IsCriminalEventEv,__placed_f4ada90,0
 _ZNK12CEventDamage16GetEventPriorityEv,__placed_f4ad950,0
@@ -395,6 +397,8 @@ _ZNK21CEventAcquaintancePed15AffectsPedGroupEP9CPedGroup,__placed_f4af970,0
 _ZNK21CEventAcquaintancePed15GetSourceEntityEv,__placed_f420f10,0
 _ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent,__placed_f4af8f0,0
 _ZNK21CEventAcquaintancePed27CanBeInterruptedBySameEventEv,__placed_f420f20,0
+_ZNK21CEventLeaderEntryExit15AffectsPedGroupEP9CPedGroup,__placed_f4b23a0,0
+_ZNK21CEventLeaderEntryExit17TakesPriorityOverERK6CEvent,__placed_f4b2390,0
 _ZNK22CEventEditableResponse11InformGroupEP4CPed,__placed_f4b7df0,0
 _ZNK22CEventEditableResponse11WillRespondEv,__placed_f4ac490,0
 _ZNK22CEventEditableResponse13TriggerLookAtEP4CPed,__placed_f4ac5a0,0
@@ -857,6 +861,7 @@ loc_4b20d2,__placed_f4b2080,82
 loc_4b216b,__placed_f4b2130,59
 loc_4b21d2,__placed_f4b2190,66
 loc_4b224b,__placed_f4b2210,59
+loc_4b23c4,__placed_f4b23a0,36
 loc_4b2429,__placed_f4b23d0,89
 loc_4b24ab,__placed_f4b2470,59
 loc_4b24f4,__placed_f4b24d0,36
@@ -920,6 +925,7 @@ loc_4b357e,__placed_f4b3440,318
 loc_4b3587,__placed_f4b3440,327
 loc_4b3598,__placed_f4b3440,344
 loc_4b3599,__placed_f4b3440,345
+loc_4b3a4e,__placed_f4b3a20,46
 loc_4b4840,__placed_f4b4830,16
 loc_4b487f,__placed_f4b4830,79
 loc_4b489b,__placed_f4b4830,107
