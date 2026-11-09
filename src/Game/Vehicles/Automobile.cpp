@@ -2960,11 +2960,16 @@ static const float LOWRIDER_HYDRAULIC_FORCE_MULT = 1.5f;
 static const float LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF = 0.4f;
 
 #ifdef NONMATCHING
-/* 0xcaa bytes against the original's 0xcc0, most of it in how the floats go through the FPU and the stack: the original
-   multiplies fStdLength by the force constant from memory in each branch, where cl loads the constant in each and
-   multiplies once after them, and it copies fStdLower to the stack with integer moves before subtracting it. The test of
-   the counter against ACTIVE_COUNTER is `cmp cx, 3Dh; jae` in the original and `cmp cx, 3Ch; ja` here. PC's MAX for
-   fJackedUpper has its arguments the other way round from Android's */
+/* 2 bytes off, same size. PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in
+   each arm makes cl pick the constant and multiply once); the jacked upper limit is CMaths::Max(fJackedUpper, ...);
+   the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the standard ones (Android
+   folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where `<= ACTIVE_COUNTER` gives
+   `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. Still different: the original's Max test is
+   `test ah, 5; jp` (fJackedUpper < X, keeping fJackedUpper when equal) where CMaths::Max gives `test ah, 41h; je`.
+   Writing it as `if (fJackedUpper < X) fJackedUpper = X;` (with or without a local for X) or as `fJackedUpper < X ? X :
+   fJackedUpper` gives the original's test but flips the operands of `m_aWheelRatios[i] * m_fLineLength[i]` and the
+   base and index of the line array in two of the four wheel loops (16 to 32 bytes); the source order of those
+   operands changes nothing */
 void CAutomobile::HydraulicControl()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -3015,11 +3020,10 @@ void CAutomobile::HydraulicControl()
 
         fStdUpper = pHandling->fSuspensionUpperLimit;
         fStdLower = pHandling->fSuspensionLowerLimit;
-        fStdLength = fStdUpper - fStdLower;
         if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
-            fStdLength *= LOWRIDER_HYDRAULIC_FORCE_MULT;
+            fStdLength = (fStdUpper - fStdLower) * LOWRIDER_HYDRAULIC_FORCE_MULT;
         else
-            fStdLength *= HYDRAULIC_FORCE_MULT;
+            fStdLength = (fStdUpper - fStdLower) * HYDRAULIC_FORCE_MULT;
 
         fStdUpper = fStdLower + fStdLength;
 
@@ -3037,14 +3041,16 @@ void CAutomobile::HydraulicControl()
             fJackedLower = fStdLower - HYDRAULIC_JACKED_MOVE_DIFF;
         }
 
-        fJackedUpper = MAX(fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP, fJackedUpper);
+        fJackedUpper = CMaths::Max(fJackedUpper, fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP);
         fJackedLength = fJackedUpper - fJackedLower;
 
         m_aSpecialHydraulicData[m_nSpecialColModel].fJackedUpper = fJackedUpper;
         m_aSpecialHydraulicData[m_nSpecialColModel].fJackedLower = fJackedLower;
 
-        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedUpper = fStdUpper - fStdLength * 0.15f;
-        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedLower = fStdLower + fStdLength * 0.15f;
+        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedUpper =
+            fStdUpper - (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f;
+        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedLower =
+            fStdLower + (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f;
 
         fLowestSphereZ = fWheelRad + fLowestSphereZ;
         if (m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedLower > fLowestSphereZ - HYDRAULIC_MIN_OVERLAP)
@@ -3077,7 +3083,7 @@ void CAutomobile::HydraulicControl()
         else
             m_nSuspensionHydraulics++;
     }
-    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics <= ACTIVE_COUNTER && fPrevSpeed < MAX_LOWER_SPEED)
+    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 && fPrevSpeed < MAX_LOWER_SPEED)
     {
         m_nSuspensionHydraulics--;
         if (m_nSuspensionHydraulics == 0)
@@ -3219,10 +3225,10 @@ void CAutomobile::HydraulicControl()
             {
                 if (m_nSuspensionHydraulics == 0)
                 {
-                    fControlArray[0] = 0.0f;
-                    fControlArray[1] = 0.0f;
-                    fControlArray[2] = 0.0f;
                     fControlArray[3] = 0.0f;
+                    fControlArray[2] = 0.0f;
+                    fControlArray[1] = 0.0f;
+                    fControlArray[0] = 0.0f;
                 }
                 m_nSuspensionHydraulics = ACTIVE_COUNTER;
             }
