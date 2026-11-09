@@ -733,7 +733,7 @@ public:
           m_bIgnoreRange(bIgnoreRange)
     {
     }
-    virtual ~CTaskSimpleSetCharIgnoreWeaponRangeFlag() {}  // vtable 0
+    // ~CTaskSimpleSetCharIgnoreWeaponRangeFlag() is the implicit one: its copy (4748f0) doesn't reset the vtable
     virtual CTask *Clone() const { return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(m_bIgnoreRange); }  // vtable 2
     virtual int GetTaskType() const  // vtable 5
     {

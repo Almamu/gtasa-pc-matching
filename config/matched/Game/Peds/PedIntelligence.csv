@@ -99,6 +99,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 602b50,src/Game/Peds/PedIntelligence.cpp,?HasResponse@CDecisionMaker@@QBE_NH@Z,matching,48,90,,,,
 602b80,src/Game/Peds/PedIntelligence.cpp,?GetClosestVehicleInRange@CPedIntelligence@@QBEPAVCVehicle@@XZ,matching,16,90,,,,
 602b90,src/Game/Peds/PedIntelligence.cpp,?Clone@CEventEscalator@@UBEPAVCEvent@@XZ,matching,80,90,83e830,32,cc,83e830
+602be0,src/Game/Peds/PedIntelligence.cpp,??_GCEventEscalator@@UAEPAXI@Z,matching,32,90,,,,
 602c00,src/Game/Peds/PedIntelligence.cpp,?TestPedStuck@CPedStuckChecker@@QAE_NPAVCPed@@PAVCEventGroup@@@Z,matching,2176,90,83e850,32,cc,83e850
 603480,src/Game/Peds/PedIntelligence.cpp,??1CEntityScanner@@QAE@XZ,matching,16,90,,,,
 603490,src/Game/Peds/PedIntelligence.cpp,??0CAttractorScanner@@QAE@XZ,matching,32,90,,,,

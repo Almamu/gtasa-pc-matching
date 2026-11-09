@@ -92,6 +92,7 @@ _CTask_86FD50__destructor,__placed_f667d50,0
 _CTask_86FE2C__destructor,__placed_f66dfa0,0
 _CTask_8700A8__destructor,__placed_f66eb70,0
 _ZN12CPatrolRoute4FromERKS_,__placed_f66d4b0,0
+_ZN12CPatrolRouteC2Ev,__placed_f66d440,0
 _ZN12CPatrolRouteD2Ev,__placed_f6677a0,0
 _ZN15CTaskSimpleGoToC2EiRK7CVectorf,__placed_f6679c0,0
 _ZN18CTaskComplexWander13CreateSubTaskEPK4CPedi,__placed_f671cb0,0
@@ -1673,7 +1674,7 @@ sub_8527c0,__placed_f8527c0,0
 sub_8527e0,__placed_f8527e0,0
 sub_852800,__placed_f852800,0
 sub_852820,__placed_f852820,0
+sub_852840,__placed_f852840,0
 sub_852860,__placed_f852860,0
 sub_852870,__placed_f852870,0
 unknown_libname_196,__placed_f856950,0
-sub_852840,__placed_f852840,0

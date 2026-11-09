@@ -9,6 +9,7 @@ name,label
 ??0CTaskSimpleDoHandSignal@@QAE@XZ,CTask_86FA68__constructor
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
 ??1CEventDeadPed@@UAE@XZ,CEventDeadPed__dtor
+??1CTaskSimpleChat@@UAE@XZ,_ZN15CTaskSimpleChatD2Ev
 ??_7CTaskComplexBeInCouple@@6B@,__vt__CTask_870724
 ??_7CTaskComplexChat@@6B@,__vt__CTask_8706A0
 ??_7CTaskComplexPartner@@6B@,_ZTV19CTaskComplexPartner
