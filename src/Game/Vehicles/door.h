@@ -113,6 +113,7 @@ public:
 class CBouncingPanel
 {
 public:
+    CBouncingPanel() { m_nComponentIndex = -1; }
     int16 m_nComponentIndex;
     int16 m_nBounceAxis;
     float m_fBounceApplyMult;

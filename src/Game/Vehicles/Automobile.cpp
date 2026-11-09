@@ -517,6 +517,258 @@ void CAutomobile::CloseAllDoors()
     }
 }
 
+CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLines)
+    : CVehicle(CreatedBy)
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+    int32 nHandlingIndex = pModelInfo->GetHandlingId();
+
+    m_baseVehicleType = m_vehicleType = VEHICLE_TYPE_CAR;
+    m_BlowUpTimer = 0.0f;
+    nBrakesOn = 0;
+
+    // PC tests the flag with an if/else, where Android converts it to a bool
+    if (m_sAllTaxiLights)
+        m_nAutomobileFlags.bTaxiLight = true;
+    else
+        m_nAutomobileFlags.bTaxiLight = false;
+    m_nAutomobileFlags.bShouldNotChangeColour = false;
+    m_nAutomobileFlags.bWaterTight = false;
+    m_nAutomobileFlags.bDoesNotGetDamagedUpsideDown = false;
+    m_nAutomobileFlags.bCanBeVisiblyDamaged = true;
+    m_nAutomobileFlags.bTankExplodesCars = true;
+    m_nAutomobileFlags.bIsBoggedDownInSand = false;
+    m_nAutomobileFlags.bIsMonsterTruck = false;
+
+    SetModelIndex(nModelIndex);
+
+    pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
+
+    hFlagsLocal = pHandling->hFlags;
+
+    if ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (CGeneral::GetRandomNumber() & 3) == 0)
+    {
+        AddVehicleUpgrade(MI_HYDRAULICS);
+    }
+
+    pFlyingHandling = mod_HandlingManager.GetFlyingPointer(nHandlingIndex);
+
+    fBrakeCount = BRAKE_TO_REVERSE_DURATION;
+    m_fGasPedalAudioRevs = 0.0f;
+    m_fEngineRevs = 0.0f;
+    m_fEngineForce = 0.0f;
+
+    pModelInfo->ChooseVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4, 1);
+
+    m_nVehicleFlags.bIsVan = false;
+    m_nVehicleFlags.bIsBus = false;
+    m_nVehicleFlags.bIsBig = false;
+    m_nVehicleFlags.bLowVehicle = false;
+
+    if (pHandling->mFlags & MF_IS_VAN)
+        m_nVehicleFlags.bIsVan = true;
+    if (pHandling->mFlags & MF_IS_BIG)
+        m_nVehicleFlags.bIsBig = true;
+    if (pHandling->mFlags & MF_IS_BUS)
+        m_nVehicleFlags.bIsBus = true;
+    if (pHandling->mFlags & MF_IS_LOW)
+        m_nVehicleFlags.bLowVehicle = true;
+
+    if (m_nVehicleFlags.bIsBus)
+    {
+        Door[FRONT_LEFT_DOOR].Init(-HALFPI, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[FRONT_RIGHT_DOOR].Init(HALFPI, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+    else
+    {
+        Door[FRONT_LEFT_DOOR].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[FRONT_RIGHT_DOOR].Init(PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+
+    if (GetModelIndex() == 432)
+    {
+        Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+        Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+
+        RwObject *pRwObject;
+
+        pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]);
+        rwObjectSetFlags(pRwObject, 0);
+        pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]);
+        rwObjectSetFlags(pRwObject, 0);
+    }
+    else if (m_nVehicleFlags.bIsVan)
+    {
+        Door[REAR_LEFT_DOOR].Init(-HALFPI, 0.0f, DOOR_DIRN_POS_X, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[REAR_RIGHT_DOOR].Init(HALFPI, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+    else
+    {
+        Door[REAR_LEFT_DOOR].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[REAR_RIGHT_DOOR].Init(PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+    }
+
+    if (pHandling->mFlags & MF_REVERSE_BONNET)
+        Door[BONNET].Init(-PI * 0.3f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_X, DOOR_FLAG_BONNET);
+    else
+        Door[BONNET].Init(PI * 0.3f, 0.0f, DOOR_DIRN_POS_Y, DOOR_AXIS_X, DOOR_FLAG_BONNET);
+
+    if (pHandling->mFlags & MF_HANGING_BOOT)
+        Door[BOOT].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Z, DOOR_AXIS_X, DOOR_FLAG_LATCHES);
+    else if (pHandling->mFlags & MF_TAILGATE_BOOT)
+        Door[BOOT].Init(HALFPI, 0.0f, DOOR_DIRN_POS_Z, DOOR_AXIS_X, DOOR_FLAG_LATCHES);
+    else
+        Door[BOOT].Init(-PI * 0.3f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_X, DOOR_FLAG_LATCHES);
+
+    if (pHandling->mFlags & MF_NO_DOORS)
+    {
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(FRONT_RIGHT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(REAR_LEFT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(REAR_RIGHT_DOOR, DT_DOOR_MISSING);
+    }
+
+    for (int i = 0; i < MAX_DOORS; i++)
+        DoorRotation[i] = CGeneral::GetRandomNumberInRange(-DAMAGED_DOOR_MAX_ANGLE, DAMAGED_DOOR_MAX_ANGLE);
+
+    if (GetModelIndex() == 525 && m_aCarNodes[CAR_MISC_B])
+    {
+        if (BouncingPanels[0].GetCompIndex() == -1)
+            BouncingPanels[0].SetPanel(CAR_MISC_B, 2, 1.0f);
+    }
+    else if (GetModelIndex() == 531 && m_aCarNodes[CAR_BOOT])
+    {
+        if (BouncingPanels[0].GetCompIndex() == -1)
+            BouncingPanels[0].SetPanel(CAR_BOOT, 1, 1.0f);
+    }
+
+    if (hFlagsLocal & HF_SWINGING_CHASSIS)
+    {
+        ChassisDoor.m_nDoorState = 1;
+
+        float fMaxAngle = 0.02f;
+        if (GetModelIndex() == 598 || GetModelIndex() == 419)
+            fMaxAngle = 0.03f;
+        else if (GetModelIndex() == 409)
+            fMaxAngle = 0.01f;
+
+        ChassisDoor.Init(fMaxAngle * PI, fMaxAngle * -PI, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z,
+                         DOOR_FLAG_SPRING | DOOR_FLAG_KEEP_STATE);
+    }
+    else if (GetModelIndex() == 544)
+    {
+        ChassisDoor.Init(PI * 0.1f, -PI * 0.1f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_KEEP_STATE | DOOR_FLAG_SLOW);
+        ChassisDoor.m_nDoorState = 1;
+    }
+
+    m_vecOldMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecOldTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+    m_fMass = pHandling->fMass;
+    m_fTurnMass = pHandling->fTurnMass;
+    m_vecCOM = pHandling->CentreOfMass;
+    m_fElasticity = 0.05f;
+    m_fBuoyancyConstant = pHandling->fBuoyancyConstant;
+
+    if (pHandling->fDragCoeff > 0.01f)
+        m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
+    else
+        m_fAirResistance = pHandling->fDragCoeff;
+
+    ZRot = ZRotSpeed = 0.0f;
+
+    m_nBusDoorTimer = 0;
+    m_nBusDoorStart = 0;
+
+    m_fSteerAngle = 0.0f;
+    m_fGasPedal = 0.0f;
+    m_fBrakePedal = 0.0f;
+
+    pEntityThatSetUsOnFire = NULL;
+
+    m_fGasPedalAudioRevs = 0.0f;
+
+    fPrevSpeed = 0.0f;
+    m_nSuspensionHydraulics = 0;
+    m_nOldSuspensionHydraulics = 0;
+
+    for (int32 i = 0; i < 4; i++)
+    {
+        m_aGroundPhysicalPtrs[i] = NULL;
+        m_aGroundOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
+        m_aWheelRatios[i] = 1.0f;
+        m_aRatioHistory[i] = 1.0f;
+        m_aWheelCounts[i] = 0.0f;
+        m_aWheelPitchAngles[i] = 0.0f;
+        m_aWheelAngularVelocity[i] = 0.0f;
+        m_aWheelLongitudinalSlip[i] = 0.0f;
+        m_aWheelState[i] = 0;
+
+        aWheelSkidmarkType[i] = SKIDMARKTYPE_DEFAULT;
+        bWheelBloody[i] = false;
+    }
+
+    nNoOfContactWheels = 0;
+    m_nDriveWheelsOnGround = 0;
+    m_nDriveWheelsOnGroundLastFrame = 0;
+    m_fHeightAboveRoad = 0.0f;
+    m_fRearHeightAboveRoad = 0.0f;
+    m_fExtraTractionMult = 1.0f;
+    m_fTyreTemp = 1.0f;
+
+    if (DoSuspensionLines)
+        SetupSuspensionLines();
+
+    SetStatus(STATUS_SIMPLE);
+    m_nNumPassengers = 0;
+
+    if (m_eDoorLockState == CARLOCK_UNLOCKED)
+    {
+        if (IsLawEnforcementVehicle())
+            m_eDoorLockState = CARLOCK_LOCKED_INITIALLY;
+    }
+
+    GunOrientation = 0.0f;
+    GunElevation = 0.05f;
+    PropRotate = 0.0f;
+    HeliRequestedOrientation = -1.0f;
+    m_HarvesterTimer = 0;
+    RightDoorOpenForDriveBys = 0.0f;
+    LeftDoorOpenForDriveBys = 0.0f;
+
+    // Model -2 isn't a real model, so this test is dead code in the original
+    if (m_nModelIndex == -2)
+    {
+        RwObject *pWheel = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
+        rwObjectSetFlags(pWheel, 0);
+
+        if (m_nModelIndex == -2)
+        {
+            CMatrix matrix;
+            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]), false);
+            CMatrix mat2(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]), false);
+            CVector vecFLeft = mat2.GetTranslate();
+            vecFLeft.y = 0.0f;
+            vecFLeft.x += 0.1f;
+            matrix.SetTranslate(vecFLeft);
+            matrix.UpdateRW();
+        }
+    }
+    else if (m_nModelIndex == 432)
+    {
+        m_nPhysicalFlags.bNotDamagedByBullets = true;
+        m_nPhysicalFlags.bIgnoresExplosions = true;
+    }
+
+    m_pFxSysNitro1 = NULL;
+    m_pFxSysNitro2 = NULL;
+
+    m_VehicleAudioEntity.Initialise(this);
+
+    m_heliDustRatio = 0.0f;
+    m_statusWhenEngineBlown = 0;
+}
+
 CAutomobile::~CAutomobile()
 {
     if (m_fxSysEngFire)
