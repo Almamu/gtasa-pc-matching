@@ -399,6 +399,7 @@ public:
     float FindCamFOV();
     static float m_fMouseAccelHorzntl;
     static float m_fMouseAccelVertical;
+    static float m_f3rdPersonCHairMultX;
     static float m_f3rdPersonCHairMultY;  // a static here, where Android's is a member
     static bool m_bUseMouse3rdPerson;
     uint8 _pad18[0x1a - 0x18];  // 0x18: not declared yet
@@ -751,6 +752,7 @@ public:
     void StoreValuesDuringInterPol(CVector &TheSource, CVector &TheTarget, CVector &TheUp, float &TheFOV);
     // declared for EventHandler.cpp: without it, the three above move 4c27d4 (CEventHandler::ComputePotentialPedCollideResponse)
     void UpdateSoundDistances();
+    void CalculateFrustumPlanes(bool bMirrored);
 };
 
 extern CCamera TheCamera;

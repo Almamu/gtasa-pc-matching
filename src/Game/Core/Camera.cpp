@@ -4515,5 +4515,231 @@ void CHandShaker::Process(float degree)
     resultMat.SetRotate(ang.x * degree, ang.y * degree, ang.z * degree);
 }
 
+void CCamera::TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntity, CVector &vecOffset,
+                                        CVector &vecLookAt, float fTilt, Int16 CamSwitchStyle, int WhoIsTakingControl)
+{
+    bool SafeToTakeControl = true;
+
+    if (WhoIsTakingControl == OBBE_CAM_CONTROL)
+    {
+        if (WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
+            SafeToTakeControl = false;
+    }
+
+    if (SafeToTakeControl)
+    {
+        WhoIsInControlOfTheCamera = WhoIsTakingControl;
+
+        if (AttachEntity == NULL)
+        {
+            if (FindPlayerVehicle(-1, false))
+                AttachEntity = FindPlayerVehicle(-1, false);
+            else
+                AttachEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        }
+
+        if (NewTarget)
+        {
+            if (pTargetEntity)
+                pTargetEntity->CleanUpOldReference(&pTargetEntity);
+            pTargetEntity = NewTarget;
+            NewTarget->RegisterReference(&pTargetEntity);
+            m_bLookingAtVector = false;
+        }
+        else
+        {
+            m_bLookingAtVector = true;
+            if (vecLookAt != vecOffset)
+            {
+                m_vecAttachedCamLookAt = vecLookAt;
+            }
+            else
+            {
+                m_vecAttachedCamLookAt = CVector(0.0f, 0.0f, 0.0f);
+            }
+        }
+
+        if (vecOffset != CVector(0.0f, 0.0f, 0.0f))
+        {
+            m_vecAttachedCamOffset = vecOffset;
+        }
+        else
+        {
+            m_vecAttachedCamOffset = CVector(0.0f, 0.0f, 2.0f);
+        }
+
+        m_fAttachedCamAngle = fTilt;
+        if (pAttachedEntity)
+            pAttachedEntity->CleanUpOldReference(&pAttachedEntity);
+        pAttachedEntity = AttachEntity;
+        AttachEntity->RegisterReference(&pAttachedEntity);
+        m_iModeToGoTo = CCam::MODE_ATTACHCAM;
+        m_iTypeOfSwitch = CamSwitchStyle;
+        m_bLookingAtPlayer = false;
+        m_bStartInterScript = true;
+        {
+            CPlayerPed *pPlayer = FindPlayerPed(-1);
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// Differs in the gun's dot product: the original multiplies its terms in the order x, z, y and pops a spare copy of the
+// difference's z, where DotProduct(vecGunMuzzle - vecSource, vecTarget) gives z, y, x (the same in any argument order,
+// or through a local), which also moves one fptan. Process_Cam_TwoPlayer_Separate_Cars' draft has the same.
+bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector &vecSource, CVector &vecTarget)
+{
+    float fScreenAngle, fScreenPosMult;
+
+    // FAKEMATCH (#1022): as in Find3rdPersonQuickAimPitch, the parentheses keep cl from folding 0.5 * PI / 180
+    fScreenAngle = (Cams[ActiveCam].FOV * 0.5f) * PI / 180.0f;
+    fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
+    float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult;
+
+    fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
+    float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
+
+    vecSource = Cams[ActiveCam].Source;
+    vecTarget = Cams[ActiveCam].Front;
+
+    if (Cams[ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+    {
+        Cams[ActiveCam].Get_TwoPlayer_AimVector(vecTarget);
+    }
+    else
+    {
+        vecTarget += Cams[ActiveCam].Up * fUpMult;
+        vecTarget += CrossProduct(Cams[ActiveCam].Front, Cams[ActiveCam].Up) * fRightMult;
+        vecTarget.Normalise();
+    }
+
+    float fGunVec = DotProduct(vecGunMuzzle - vecSource, vecTarget);
+    vecSource += fGunVec * vecTarget;
+
+    vecTarget = vecSource + fRange * vecTarget;
+
+    return true;
+}
+#endif
+
+float CCamera::CalculateGroundHeight(uint32 nBoundBoxPos)
+{
+    static float fGroundHeight;
+    static float fGroundHeightBase;
+    static float fGroundHeightTop;
+    static CVector fLastPosnCalcuation(0.0f, 0.0f, 0.0f);
+    CVector camPosn = GetPosition();
+
+    if (CMaths::Abs(fLastPosnCalcuation.x - camPosn.x) > 20.0f ||
+        CMaths::Abs(fLastPosnCalcuation.y - camPosn.y) > 20.0f ||
+        CMaths::Abs(fLastPosnCalcuation.z - camPosn.z) > 20.0f)
+    {
+        CColPoint TestColPoint;
+        CEntity *pTestEntity;
+
+        camPosn.z = 1000.0f;
+        if (CWorld::ProcessVerticalLine(camPosn, -1000.0f, TestColPoint, pTestEntity, true, false, false, false, true,
+                                        false, NULL))
+        {
+            fGroundHeight = TestColPoint.GetPosition().z;
+            fGroundHeightTop = pTestEntity->GetPosition().z +
+                               CModelInfo::GetColModel(pTestEntity->GetModelIndex()).GetBoundBox().m_vecMax.z;
+
+            if (CModelInfo::GetColModel(pTestEntity->GetModelIndex()).GetBoundBox().m_vecMax.x -
+                        CModelInfo::GetColModel(pTestEntity->GetModelIndex()).GetBoundBox().m_vecMin.x >
+                    120.0f ||
+                CModelInfo::GetColModel(pTestEntity->GetModelIndex()).GetBoundBox().m_vecMax.y -
+                        CModelInfo::GetColModel(pTestEntity->GetModelIndex()).GetBoundBox().m_vecMin.y >
+                    120.0f)
+            {
+                fGroundHeightBase = TestColPoint.GetPosition().z;
+            }
+            else
+            {
+                fGroundHeightBase = pTestEntity->GetPosition().z;
+                fGroundHeightBase += CModelInfo::GetColModel(pTestEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+            }
+
+            if (fGroundHeightBase < 0.0f)
+                fGroundHeightBase = 0.0f;
+        }
+        fLastPosnCalcuation = GetPosition();
+    }
+
+    // an if chain on PC, testing 2 first, where Android has a switch
+    if (nBoundBoxPos == 2)
+        return fGroundHeightTop;
+    if (nBoundBoxPos == 1)
+        return fGroundHeight;
+    return fGroundHeightBase;
+}
+
+// Android's CCamera enum (camera.h): m_vecFrustumNormals' rows
+enum
+{
+    FRUSTUM_LEFT,
+    FRUSTUM_RIGHT,
+    FRUSTUM_BOTTOM,
+    FRUSTUM_TOP,
+};
+
+void CCamera::CalculateFrustumPlanes(bool bMirrored)
+{
+    float fov = CDraw::GetFOV() * (3.1415f / 180.0f) * 0.5f;
+    float fCos = CMaths::Cos(fov);
+    float fSin = CMaths::Sin(fov);
+
+    m_vecFrustumNormals[FRUSTUM_LEFT] = CVector(fCos, -fSin, 0.0f);
+    m_vecFrustumNormals[FRUSTUM_RIGHT] = CVector(-fCos, -fSin, 0.0f);
+
+    fCos *= (float)RsGlobal.screenHeight / (float)RsGlobal.screenWidth;
+    fSin *= (float)RsGlobal.screenHeight / (float)RsGlobal.screenWidth;
+
+    m_vecFrustumNormals[FRUSTUM_BOTTOM] = CVector(0.0f, -fSin, -fCos);
+    m_vecFrustumNormals[FRUSTUM_TOP] = CVector(0.0f, -fSin, fCos);
+
+    if (!bMirrored)
+    {
+        TransformVectors(m_vecFrustumWorldNormals, 4, GetMatrix(), m_vecFrustumNormals);
+        for (int32 i = 0; i < 4; i++)
+            m_fFrustumPlaneOffsets[i] = DotProduct(CVector(m_vecFrustumWorldNormals[i]), GetPosition());
+    }
+    else
+    {
+        TransformVectors(m_vecFrustumWorldNormals_Mirror, 4, GetMatrix(), m_vecFrustumNormals);
+        for (int32 i = 0; i < 4; i++)
+            m_fFrustumPlaneOffsets_Mirror[i] = DotProduct(CVector(m_vecFrustumWorldNormals_Mirror[i]), GetPosition());
+    }
+}
+
+void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
+{
+    m_matInverse = Invert(GetMatrix());
+
+    CalculateFrustumPlanes(bMirror);
+
+    if (m_cameraMatrix.xy == 0.0f && m_cameraMatrix.yy == 0.0f)
+    {
+        m_cameraMatrix.xy = 0.0001f;
+    }
+    else if (bUpdateOrientation)
+    {
+        Orientation = CMaths::ATan2(m_cameraMatrix.xy, m_cameraMatrix.yy);
+    }
+
+    CamFrontXNorm = m_cameraMatrix.GetForward().x;
+    CamFrontYNorm = m_cameraMatrix.GetForward().y;
+    float Length = CMaths::Sqrt(CamFrontXNorm * CamFrontXNorm + CamFrontYNorm * CamFrontYNorm);
+    if (Length == 0.0f)
+    {
+        CamFrontXNorm = 1.0f;
+    }
+    else
+    {
+        CamFrontXNorm /= Length;
+        CamFrontYNorm /= Length;
+    }
+}
+
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;

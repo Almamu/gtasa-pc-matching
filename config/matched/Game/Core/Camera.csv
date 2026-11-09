@@ -73,6 +73,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50c290,src/Game/Core/Camera.cpp,?StoreValuesDuringInterPol@CCamera@@QAEXAAVCVector@@00AAM@Z,matching,208,90,,,,
 50c7c0,src/Game/Core/Camera.cpp,?TakeControl@CCamera@@QAEXPAVCEntity@@FFH@Z,matching,240,90,,,,
 50c8b0,src/Game/Core/Camera.cpp,?TakeControlNoEntity@CCamera@@QAEXABVCVector@@FH@Z,matching,96,90,,,,
+50c910,src/Game/Core/Camera.cpp,?TakeControlAttachToEntity@CCamera@@QAEXPAVCEntity@@0AAVCVector@@1MFH@Z,matching,464,90,,,,
 50cae0,src/Game/Core/Camera.cpp,?TakeControlWithSpline@CCamera@@QAEXF@Z,matching,48,90,,,,
 50cb10,src/Game/Core/Camera.cpp,?UpdateAimingCoors@CCamera@@QAEXABVCVector@@@Z,matching,32,90,,,,
 50cb30,src/Game/Core/Camera.cpp,?DoCamBump@CCam@@QAEXMM@Z,matching,48,90,,,,
@@ -120,6 +121,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 513e40,src/Game/Core/Camera.cpp,?Get_TwoPlayer_AimVector@CCam@@QAEPAVCEntity@@AAVCVector@@@Z,matching,464,90,,,,
 514860,src/Game/Core/Camera.cpp,?DrawBordersForWideScreen@CCamera@@QAEXXZ,matching,240,90,,,,
 514950,src/Game/Core/Camera.cpp,?FinishCutscene@CCamera@@QAEXXZ,matching,32,90,,,,
+514970,src/Game/Core/Camera.cpp,?Find3rdPersonCamTargetVector@CCamera@@QAE_NMVCVector@@AAV2@1@Z,nonmatching,528,90,,,,
+514b80,src/Game/Core/Camera.cpp,?CalculateGroundHeight@CCamera@@QAEMI@Z,matching,480,90,,,,
+514d60,src/Game/Core/Camera.cpp,?CalculateFrustumPlanes@CCamera@@QAEX_N@Z,matching,896,90,,,,
+5150e0,src/Game/Core/Camera.cpp,?CalculateDerivedValues@CCamera@@QAEX_N0@Z,matching,288,90,83c770,32,cc,83c770
 515d80,src/Game/Core/Camera.cpp,?GetLookOverShoulderPos@CCam@@QAE_NPAVCEntity@@PAVCPed@@AAVCVector@@2@Z,matching,656,90,,,,
 516010,src/Game/Core/Camera.cpp,?GetLookAlongGroundPos@CCam@@QAE_NPAVCEntity@@PAVCPed@@AAVCVector@@2@Z,matching,400,90,,,,
 5161a0,src/Game/Core/Camera.cpp,?GetLookFromLampPostPos@CCam@@QAE_NPAVCEntity@@PAVCPed@@AAVCVector@@2@Z,matching,608,90,,,,
