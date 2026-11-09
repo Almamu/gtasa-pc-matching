@@ -3,7 +3,7 @@
 #include "RenderWare/driver/d3d9/d3d9convrt.h"
 
 /* The D3D9 driver's rasters (the SDK's driver/d3d9/d3d9raster.c). The game's copy isn't rwcore.lib's d3d9raster.obj: it
-   was changed and built with the game's own compiler, among the game's objects (4c9a60-4cdddf). Android's driver is
+   was changed and built with the game's own compiler, among the game's objects (4c9970-4cd35f). Android's driver is
    OpenGL, so only RenderWare's names carry over: the names of functions and globals here are the SDK object's symbols,
    and the bodies come from the asm */
 
