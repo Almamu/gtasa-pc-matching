@@ -181,6 +181,8 @@ public:
 
     CVehicleModelInfo();
     static void SetupCommonData();
+    static void LoadVehicleColours();
+    static void LoadVehicleUpgrades();
     static void ShutdownLightTexture();
     virtual void Init();
     virtual uint8 GetModelType();

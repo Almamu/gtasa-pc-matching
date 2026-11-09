@@ -1,4 +1,6 @@
 name,label
+??2@YAPAXI@Z,_Znwj
+??3@YAXPAX@Z,_ZdlPv
 ??3CColModel@@SAXPAX@Z,_ZN9CColModeldlEPv
 ??_C@_01KDCPPGHE@r?$AA@,aR
 ??_C@_02JDPG@rb?$AA@,mode
@@ -40,12 +42,14 @@ name,label
 ??_C@_09HAEFPOCL@MODELFILE?$AA@,aModelfile
 ??_C@_0BA@CPAMMOGO@DATA?2OBJECT?4DAT?$AA@,aDataObject_dat
 ??_C@_0BB@BIEJAEKF@Loading?5the?5Game?$AA@,aLoadingTheGame
+??_C@_0BB@KJBMMMOO@vehiclelights128?$AA@,aVehiclelights1
 ??_C@_0BC@IIKOIJDH@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?$AA@,aDFFFDD
 ??_C@_0BC@INCNANKB@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFs?$AA@,aDFFFDS
 ??_C@_0BC@INPLOHKC@?$CFd?5?$CFs?5?$CFs?5?$CFd?5?$CFf?5?$CFd?$AA@,aDSSDFD
 ??_C@_0BC@LDHDOOHC@?$CFd?5?$CFs?5?$CFs?5?$CFs?5?$CFd?5?$CFf?$AA@,aDSSSDF
 ??_C@_0BC@PLIFNPJA@?$CFd?5?$CFs?5?$CFs?5?$CFs?5?$CFf?5?$CFd?$AA@,aDSSSFD
 ??_C@_0BD@JEHKILGN@MODELS?2GTA_INT?4IMG?$AA@,aModelsGta_int_
+??_C@_0BD@NEDAHACH@vehiclelightson128?$AA@,aVehiclelightso
 ??_C@_0BF@EEJBBMK@?$CFd?5?$CFs?5?$CFs?5?$CFd?5?$CFf?5?$CFf?5?$CFd?$AA@,aDSSDFFD
 ??_C@_0BF@FLCNLEKF@?$CFs?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFf?$AA@,aSDDFFFF
 ??_C@_0BF@GEMAPMBG@?$CFd?5?$CFs?5?$CFs?5?$CFf?5?$CFd?5?$CFd?5?$CFd?$AA@,aDSSFDDD
@@ -53,6 +57,7 @@ name,label
 ??_C@_0BI@CFAEBPEA@?$CFd?5?$CFs?5?$CFs?5?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?$AA@,aDSSDFFFD
 ??_C@_0BI@EDNCEPIB@Setup?5vehicle?5info?5data?$AA@,aSetupVehicleIn
 ??_C@_0BI@LELFGMOH@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFf?5?$CFf?5?$CFd?$AA@,aDFFFDFFD
+??_C@_0BL@FGDFHIAN@MODELS?2GENERIC?2VEHICLE?4TXD?$AA@,aModelsGenericV
 ??_C@_0BL@FLICJOBD@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?$AA@,aDFFFDDDDD
 ??_C@_0BL@GHKNMFIJ@?$CFd?5?$CFs?5?$CFs?5?$CFd?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd?$AA@,aDSSDFFDDD
 ??_C@_0BL@LNJKFANL@?$CFs?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?$AA@,aSDDFFFFFF
@@ -83,9 +88,11 @@ name,label
 ??_C@_0M@FGLHNFCC@?$CFd?5?$CFf?5?$CFf?5?$CFf?$AA@,aDFFF
 ??_C@_0M@FOEMMMGJ@Object?5Data?$AA@,aObjectData
 ??_C@_0M@PINKJABN@?$CFd?5?$CFs?5?$CFs?5?$CFd?$AA@,aDSSD
+??_C@_0O@KDKFCIHO@VehicleStruct?$AA@,aVehiclestruct
 ??_C@_0P@GFECFOJM@Streaming?5Init?$AA@,aStreamingInit
 ??_C@_0P@NKGAADL@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?$AA@,aDFFFD
 ??_C@_0P@OGFMFHPN@?$CFd?5?$CFs?5?$CFs?5?$CFf?5?$CFd?$AA@,aDSSFD
+??_U@YAPAXI@Z,_Znaj
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddAtomicModel@CModelInfo@@SAPAVCAtomicModelInfo@@H@Z,_ZN10CModelInfo14AddAtomicModelEi
 ?AddClumpModel@CModelInfo@@SAPAVCClumpModelInfo@@H@Z,_ZN10CModelInfo13AddClumpModelEi
@@ -109,7 +116,9 @@ name,label
 ?LoadObjectTypes@CFileLoader@@SAXPBD@Z,_ZN11CFileLoader15LoadObjectTypesEPKc
 ?LoadPedPathNode@CFileLoader@@CAXPBDHH@Z,_ZN11CFileLoader15LoadPedPathNodeEPKcii
 ?LoadTimeCyclesModifier@CFileLoader@@SAXPBD@Z,_ZN11CFileLoader22LoadTimeCyclesModifierEPKc
+?LoadVehicleColours@CVehicleModelInfo@@SAXXZ,_ZN17CVehicleModelInfo18LoadVehicleColoursEv
 ?LoadVehicleObject@CFileLoader@@CAHPBD@Z,_ZN11CFileLoader17LoadVehicleObjectEPKc
+?LoadVehicleUpgrades@CVehicleModelInfo@@SAXXZ,_ZN17CVehicleModelInfo19LoadVehicleUpgradesEv
 ?MatchAllModelStrings@@YAXXZ,_Z20MatchAllModelStringsv
 ?SetupBigBuilding@CEntity@@QAEXXZ,_ZN7CEntity16SetupBigBuildingEv
 ?SetupCommonData@CVehicleModelInfo@@SAXXZ,_ZN17CVehicleModelInfo15SetupCommonDataEv
@@ -117,6 +126,7 @@ name,label
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?animationStyleCount@@3HA,_animationStyleCount
 ?gString@@3PADA,gString
+?m_pInfoPool@CVehicleStructure@CVehicleModelInfo@@2PAV?$CPool@VCVehicleStructure@CVehicleModelInfo@@V12@@@A,_ZN17CVehicleModelInfo17CVehicleStructure11m_pInfoPoolE
 ?mp_poolEntryExits@CEntryExitManager@@2PAV?$CPool@VCEntryExit@@V1@@@A,_ZN17CEntryExitManager17mp_poolEntryExitsE
 ?ms_colModelBBox@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelBBoxE
 ?ms_colModelPed1@CTempColModels@@2VCColModel@@A,_ZN14CTempColModels15ms_colModelPed1E
@@ -126,7 +136,10 @@ name,label
 ?ms_imageSize@CStreaming@@2IA,_ZN10CStreaming12ms_imageSizeE
 ?ms_lastImageRead@CStreaming@@2IA,_ZN10CStreaming16ms_lastImageReadE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+?ms_pLightsOnTexture@CVehicleModelInfo@@2PAURwTexture@@A,_ZN17CVehicleModelInfo19ms_pLightsOnTextureE
+?ms_pLightsTexture@CVehicleModelInfo@@2PAURwTexture@@A,_ZN17CVehicleModelInfo17ms_pLightsTextureE
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
+?vehicleTxd@@3PAURwTexDictionary@@A,vehicleTxd
 _RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpClumpStreamRead,_Z17RpClumpStreamReadP8RwStream

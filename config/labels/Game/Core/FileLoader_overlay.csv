@@ -1,4 +1,5 @@
 label,base,offset
+_CPool_CVehicleStruct__constructor,__placed_f5b8340,0
 _Z11GetFilenamePKc,__placed_f5b3660,0
 _Z21SetBaseModelInfoFlagsP14CBaseModelInfoj,__placed_f5b3ad0,0
 _Z22CreateCarColourTexturehhh,__placed_f5b64e0,0
@@ -44,10 +45,13 @@ _ZN11CFileLoader8LoadZoneEPKc,__placed_f5b4ab0,0
 _ZN11CFileLoader9LoadLevelEPKc,__placed_f5b9030,0
 _ZN11CFileLoader9LoadSceneEPKc,__placed_f5b8700,0
 _ZN11CPopulation19FindPedRaceFromNameEPc,__placed_f5b6d40,0
+_ZN17CVehicleModelInfo15SetupCommonDataEv,__placed_f5b8f00,0
 _eh_handler_5b4e60,__placed_x5b4e60,11
 _eh_handler_5b5000,__placed_x5b5000,11
+_eh_handler_5b8f00,__placed_x5b8f00,11
 _eh_unwind_5b4e60_0,__placed_x5b4e60,0
 _eh_unwind_5b5000_0,__placed_x5b5000,0
+_eh_unwind_5b8f00_0,__placed_x5b8f00,0
 _sub_5B6DD0,__placed_f5b6dd0,0
 loc_5b3677,__placed_f5b3660,23
 loc_5b3697,__placed_f5b3680,23
@@ -333,6 +337,8 @@ loc_5b8301,__placed_f5b82c0,65
 loc_5b8318,__placed_f5b82c0,88
 loc_5b8323,__placed_f5b82c0,99
 loc_5b8324,__placed_f5b82c0,100
+loc_5b8378,__placed_f5b8340,56
+loc_5b8397,__placed_f5b8340,87
 loc_5b8440,__placed_f5b8400,64
 loc_5b8461,__placed_f5b8400,97
 loc_5b849d,__placed_f5b8400,157
@@ -405,6 +411,12 @@ loc_5b8a1f,__placed_f5b8700,799
 loc_5b8a60,__placed_f5b8700,864
 loc_5b8a6b,__placed_f5b8700,875
 loc_5b8a94,__placed_f5b8700,916
+loc_5b8f58,__placed_f5b8f00,88
+loc_5b8f83,__placed_f5b8f00,131
+loc_5b8f8b,__placed_f5b8f00,139
+loc_5b8f93,__placed_f5b8f00,147
+loc_5b8fee,__placed_f5b8f00,238
+loc_5b8ff0,__placed_f5b8f00,240
 loc_5b9054,__placed_f5b9030,36
 loc_5b9080,__placed_f5b9030,80
 loc_5b90c0,__placed_f5b9030,144

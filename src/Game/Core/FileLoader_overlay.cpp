@@ -29,6 +29,7 @@
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/PedType.h"
+#include "../Pipes/CarFXRenderer.h"
 #include "../Peds/population.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/occlusion.h"
@@ -38,6 +39,7 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Vehicles/train.h"
+#include <new>
 #include <stdio.h>
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850200-8502a0, #383)
@@ -64,6 +66,8 @@ int32 GetGTA3ImgSize();
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
 
 void MatchAllModelStrings();
+// defined in VehicleModelInfo.cpp
+extern RwTexDictionary *vehicleTxd;
 
 const char *GetFilename(const char *pPath)
 {
@@ -2047,4 +2051,33 @@ void CFileLoader::LoadLevel(const char *pDatFilename)
         CTrain::InitTrains();
         CColStore::RemoveAllCollision();
     }
+}
+
+void CVehicleModelInfo::SetupCommonData()
+{
+    LoadVehicleColours();
+    CLoadingScreen::NewChunkLoaded();
+
+    LoadVehicleUpgrades();
+    CLoadingScreen::NewChunkLoaded();
+
+    LoadEnvironmentMaps();
+    CLoadingScreen::NewChunkLoaded();
+
+    int32 txdSlot = CTxdStore::FindTxdSlot("vehicle");
+    if (txdSlot == -1)
+        txdSlot = CTxdStore::AddTxdSlot("vehicle");
+    CTxdStore::LoadTxd(txdSlot, "MODELS\\GENERIC\\VEHICLE.TXD");
+    CTxdStore::AddRef(txdSlot);
+
+    if (txdSlot != -1)
+        vehicleTxd = CTxdStore::GetTxd(txdSlot);
+    ms_pLightsTexture = RwTexDictionaryFindNamedTexture(vehicleTxd, "vehiclelights128");
+    ms_pLightsOnTexture = RwTexDictionaryFindNamedTexture(vehicleTxd, "vehiclelightson128");
+
+    CLoadingScreen::NewChunkLoaded();
+
+    CVehicleStructure::m_pInfoPool = new CPool<CVehicleStructure, CVehicleStructure>(50, "VehicleStruct");
+
+    CCarFXRenderer::InitialiseDirtTexture();
 }
