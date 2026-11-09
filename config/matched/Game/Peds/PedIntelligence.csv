@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5ff440,src/Game/Peds/PedIntelligence.cpp,??0CEventHealthLow@@QAE@XZ,matching,32,90,,,,
+5ff460,src/Game/Peds/PedIntelligence.cpp,??1CEventHealthLow@@UAE@XZ,matching,16,90,,,,
 5ff820,src/Game/Peds/PedIntelligence.cpp,??0CEventEscalator@@QAE@XZ,matching,32,90,,,,
 5ff840,src/Game/Peds/PedIntelligence.cpp,?GetEventType@CEventEscalator@@UBEHXZ,matching,16,90,,,,
 5ff850,src/Game/Peds/PedIntelligence.cpp,?GetLifeTime@CEventEscalator@@UBEHXZ,matching,16,90,,,,

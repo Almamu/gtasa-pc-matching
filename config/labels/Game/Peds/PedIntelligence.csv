@@ -1,6 +1,8 @@
 label,base,offset
 ??0CObjectScanner@@QAE@XZ,__placed_f606010,0
 CEntityScanner__dtor,__placed_f603480,0
+CEventHealthLow__ctor,__placed_f5ff440,0
+CEventHealthLow__dtor,__placed_f5ff460,0
 CMentalState?Process,__placed_f603bf0,0
 CObjectScanner__dtor,__placed_f606050,0
 CPedIntelligence__?ScanPedsForAction,__placed_f600cf0,0
