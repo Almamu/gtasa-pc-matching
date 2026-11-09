@@ -12,6 +12,7 @@ name,label
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?LoadAllCollision@CColStore@@SAXXZ,_ZN9CColStore16LoadAllCollisionEv
 ?LoadCollisionFile@CFileLoader@@SAXPBDE@Z,_ZN11CFileLoader17LoadCollisionFileEPKch
+?MissionCleanUp@CTheScripts@@2VCMissionCleanup@@A,_ZN11CTheScripts14MissionCleanUpE
 ?RemoveCol@CColStore@@SAXH@Z,sub_410730
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
@@ -23,7 +24,9 @@ name,label
 ?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pColPool@CColStore@@0PAV?$CPool@UColDef@@U1@@@A,_ZN9CColStore11ms_pColPoolE
+?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pQuadTree@CColStore@@0PAVCQuadTreeNode@@A,_ZN9CColStore12ms_pQuadTreeE
+?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 __local_src_Game_Collision_ColStore__GAME_ACCELERATION_CONST,unk_965574
 __local_src_Game_Collision_ColStore__GAME_VELOCITY_CONST,unk_96557c
 __local_src_Game_Collision_ColStore__G_fGravity,unk_965578
@@ -40,6 +43,7 @@ __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
 __real@42a00000,unk_858a14
 __real@42c80000,unk_858628
 __real@42dc0000,unk_858ba8

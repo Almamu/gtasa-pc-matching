@@ -257,7 +257,78 @@ void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequiredReducedBB);
 }
 
-// LoadCollision is still in asm: it needs CMissionCleanup, which isn't declared yet
+void CColStore::LoadCollision(CVector posn, bool bLoadScene)
+{
+    if (CStreaming::IsStreamingDisabled())
+        return;
+
+    CEntity *pPlayer = FindPlayerPed(-1);
+    if (pPlayer && !bLoadScene)
+    {
+        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        if (pVehicle)
+        {
+            CVector vel = pVehicle->GetMoveSpeed();
+            posn.x += vel.x * 20.0f;
+            posn.y += vel.y * 20.0f;
+        }
+    }
+
+    SetCollisionRequired(posn, -1);
+
+    if (gCheckCollisionPosn)
+        SetCollisionRequired(gCollisionPosn, CGame::currArea);
+
+    cleanup_entity_struct *pMissionEntities = CTheScripts::MissionCleanUp.GetMissionEntities();
+
+    for (int32 j = 0; j < 75; j++)
+    {
+        CPhysical *pEntity = NULL;
+
+        if (pMissionEntities[j].Type == CLEANUP_CAR)
+        {
+            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntities[j].Id);
+            if (pEntity && pEntity->GetStatus() == STATUS_WRECKED)
+                continue;
+        }
+        else if (pMissionEntities[j].Type == CLEANUP_CHAR)
+        {
+            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntities[j].Id);
+            if (pPed && (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD))
+                continue;
+            pEntity = pPed;
+        }
+        else
+            continue;
+
+        if (pEntity && !pEntity->m_nPhysicalFlags.bCoorsFrozenByScript && !pEntity->m_nPhysicalFlags.bDontLoadCollision)
+        {
+            entityAreaCode = pEntity->GetAreaCode();
+            ms_pQuadTree->ForAllMatching(CVector2D(pEntity->GetPosition()), SetIfCollisionIsRequiredReducedBB);
+        }
+    }
+
+    for (int32 i = 1; i < 255; i++)
+    {
+        if (IsValidSlot(i))
+        {
+            ColDef *pColDef = ms_pColPool->GetSlot(i);
+            if (pColDef->required || pColDef->inMemoryAlways || pColDef->refCount > 0)
+            {
+                if (!pColDef->loaded)
+                    CStreaming::RequestCollisionModels(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                pColDef->required = false;
+            }
+            else if (pColDef->loaded)
+            {
+                CStreaming::RemoveCollisionModels(i);
+            }
+        }
+    }
+
+    if (!bLoadScene)
+        gCheckCollisionPosn = false;
+}
 
 // with no player the area is the current one, where Android only tests the player's
 void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
