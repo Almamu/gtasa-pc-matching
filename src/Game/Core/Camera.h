@@ -359,6 +359,10 @@ public:
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck);
     void CacheLastSettingsDWCineyCam();
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+    void Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                              float SpeedVarDesired, bool bScriptSetAngles);
+    void Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                              float SpeedVarDesired, bool bScriptSetAngles);
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
