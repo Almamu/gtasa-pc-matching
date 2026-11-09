@@ -25,3 +25,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5603d0,src/Game/Core/TimeCycle.cpp,?CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z,nonmatching,4880,90,,,,
 5616e0,src/Game/Core/TimeCycle.cpp,?FindFarClipForCoors@CTimeCycle@@SAMVCVector@@@Z,matching,128,90,,,,
 561760,src/Game/Core/TimeCycle.cpp,?Update@CTimeCycle@@SAXXZ,matching,64,90,,,,
+84e7b0,src/Game/Core/TimeCycle.cpp,_$E7,matching,48,90,,,,
+84e7e0,src/Game/Core/TimeCycle.cpp,_$E12,matching,16,90,,,,
+84e7f0,src/Game/Core/TimeCycle.cpp,_$E14,matching,16,90,,,,
