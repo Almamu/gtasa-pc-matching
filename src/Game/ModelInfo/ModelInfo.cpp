@@ -24,6 +24,40 @@ CStore<C2dEffect, 100> d2fxModels;
 CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[20000];
 int32 CModelInfo::ms_lastPositionSearched;
 
+// FAKEMATCH (#1348): Android's CStore::ForAllItemsUsed and SetItemsUsed, written outside CStore, as members added to
+// Store.h swap two registers in CEventHandler::ComputePotentialPedCollideResponse
+template <typename T, int SIZE, typename C>
+static void ForAllItemsUsed(CStore<T, SIZE> &store, void (C::*func)())
+{
+    for (int32 i = 0; i < store.m_nextItem; i++)
+        (store[i].*func)();
+}
+
+void CModelInfo::ShutDown()
+{
+    ForAllItemsUsed(ms_atomicModelStore, &CAtomicModelInfo::Shutdown);
+    ForAllItemsUsed(ms_damageAtomicModelStore, &CDamageAtomicModelInfo::Shutdown);
+    ForAllItemsUsed(ms_lodModelStore, &CLodAtomicModelInfo::Shutdown);
+    ForAllItemsUsed(ms_timeModelStore, &CTimeModelInfo::Shutdown);
+    ForAllItemsUsed(ms_lodTimeModelStore, &CLodTimeModelInfo::Shutdown);
+    ForAllItemsUsed(ms_weaponModelStore, &CWeaponModelInfo::Shutdown);
+    ForAllItemsUsed(ms_clumpModelStore, &CClumpModelInfo::Shutdown);
+    ForAllItemsUsed(ms_vehicleModelStore, &CVehicleModelInfo::Shutdown);
+    ForAllItemsUsed(ms_pedModelStore, &CPedModelInfo::Shutdown);
+    ForAllItemsUsed(d2fxModels, &C2dEffect::Shutdown);
+
+    ms_atomicModelStore.m_nextItem = 0;
+    ms_damageAtomicModelStore.m_nextItem = 0;
+    ms_lodModelStore.m_nextItem = 0;
+    ms_timeModelStore.m_nextItem = 0;
+    ms_lodTimeModelStore.m_nextItem = 0;
+    ms_weaponModelStore.m_nextItem = 0;
+    ms_clumpModelStore.m_nextItem = 0;
+    ms_vehicleModelStore.m_nextItem = 0;
+    ms_pedModelStore.m_nextItem = 0;
+    d2fxModels.m_nextItem = 0;
+}
+
 CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 *pIndex)
 {
     CBaseModelInfo *pModelInfo;
