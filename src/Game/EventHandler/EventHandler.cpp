@@ -3560,6 +3560,345 @@ void CEventHandler::ComputePersonalityResponseToDamage(CEventDamage *pEventDamag
     }
 }
 
+// PC's forms, from the asm: HasKilledPed() alone (it tests m_bWitnessedFirstHand itself), the real-weapon test as
+// "< WEAPONTYPE_LAST_WEAPONTYPE", the gas weapons tested spray can first, the hit anim's speed and time set in each
+// branch, and the inflictor's vehicle found with an if/else rather than a switch
+void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest,
+                                          CTask *pAbortedTaskEventResponse)
+{
+    if (!m_pPed->IsAlive())
+    {
+        return;
+    }
+
+    CEventDamage *pEventDamage = (CEventDamage *)pEvent;
+
+    CEntity *pInflictor = pEventDamage->GetInflictor();
+    const eWeaponType eWeaponUsed = pEventDamage->GetWeaponUsed();
+
+    // damage done to someone else, passed on by the group or a friend (InformGroup, InformRespectedFriends): no
+    // physical response, at most a personality one
+    if (!pEventDamage->m_bWitnessedFirstHand)
+    {
+        bool bAlreadyReacting = false;
+        if (m_history.GetCurrentEvent() && m_history.GetCurrentEvent()->GetEventType() == CEventTypes::EVENT_DAMAGE)
+        {
+            if (pEventDamage->IsSameEventForAI((CEventDamage *)m_history.GetCurrentEvent()))
+            {
+                bAlreadyReacting = true;
+            }
+        }
+
+        if (m_pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_REACT_TO_ATTACK) == NULL &&
+            !m_pPed->IsPlayer() && !bAlreadyReacting && pInflictor && pInflictor->GetIsTypePed())
+        {
+            ComputePersonalityResponseToDamage(pEventDamage, pInflictor);
+        }
+        return;
+    }
+
+    pEventDamage->ProcessDamage(m_pPed);
+
+    bool bFallToDeath = false;
+    bool bOverRailing = false;
+    bool bTumble = false;
+    int iFallDir = 0;
+
+    if (eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR || eWeaponUsed == WEAPONTYPE_RUNOVERBYCAR)
+    {
+        g_InterestingEvents.Add(CInterestingEvents::EPedRunOver, m_pPed);
+    }
+
+    if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle &&
+        (m_pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+         m_pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))
+    {
+        if (pEventDamage->GetFallDown() || pEventDamage->HasKilledPed())
+        {
+            ComputeKnockOffBikeResponse(pEvent, pTaskActive, pTaskActiveSimplest);
+        }
+        else if (pInflictor && pInflictor->GetIsTypePed())
+        {
+            ComputePersonalityResponseToDamage(pEventDamage, pInflictor);
+        }
+    }
+    // killed (or knocked down inside a vehicle): a die task, with its death anim, a fall over a railing for a gun kill
+    // by the player or a mission ped, and the kill registered
+    else if (pEventDamage->HasKilledPed() || m_pPed->m_nHealth < 1.0f ||
+             (m_pPed->m_nPedFlags.bInVehicle && pEventDamage->GetFallDown()))
+    {
+        if (m_pPed->m_nPedFlags.bInVehicle && m_pPed->m_pMyVehicle &&
+            (m_pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+             m_pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))
+        {
+            ComputeKnockOffBikeResponse(pEvent, pTaskActive, pTaskActiveSimplest);
+            return;
+        }
+
+        // 192: one past ANIM_STD_NUM, no name in the headers
+        if (pEventDamage->GetAnimId() == ANIM_STD_NUM || pEventDamage->GetAnimId() == (AnimationId)(ANIM_STD_NUM + 1))
+        {
+            if (pTaskActiveSimplest && pTaskActiveSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL)
+            {
+                if (pEventDamage->GetWeaponUsed() == WEAPONTYPE_FALL && pEventDamage->GetDamageApplied() > 20.0f)
+                {
+                    CVector vel(0.0f, 0.0f, 2.0f);
+                    for (int32 i = 0; i < 10; i++)
+                    {
+                        CVector pos = m_pPed->GetPosition();
+                        pos.x += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+                        pos.y += CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+                        g_fx.AddBlood(pos, vel, 10, m_pPed->m_lightingFromCollision);
+                    }
+                }
+
+                CAnimBlendAssociation *pAnim = ((CTaskSimpleFall *)pTaskActiveSimplest)->GetAnim();
+                if (pAnim && pAnim->GetBlendAmount() > 0.5f && pAnim->GetBlendDelta() >= 0.0f &&
+                    pAnim->GetCurrentTime() < pAnim->GetTotalTime())
+                {
+                    pEventDamage->SetAnimInfo((AssocGroupId)pAnim->GetAnimGrp(), (AnimationId)pAnim->GetAnimId(), 4.0f,
+                                              1.0f);
+                }
+                else if (((CTaskSimpleFall *)pTaskActiveSimplest)->GetIsFinished())
+                {
+                    if (RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_USER4))
+                    {
+                        pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 4.0f, 1.0f);
+                    }
+                    else
+                    {
+                        pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 4.0f, 1.0f);
+                    }
+                }
+            }
+            else if (pTaskActiveSimplest && pTaskActiveSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP)
+            {
+                CAnimBlendAssociation *pAnim = ((CTaskSimpleGetUp *)pTaskActiveSimplest)->GetAnim();
+                if (pAnim && pAnim->GetCurrentTime() / pAnim->GetTotalTime() < 0.5f)
+                {
+                    if (pAnim->GetAnimId() == ANIM_STD_GET_UP_FRONT)
+                    {
+                        pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 4.0f, 1.0f);
+                    }
+                    else
+                    {
+                        pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 4.0f, 1.0f);
+                    }
+                }
+                else if (!((CTaskSimpleGetUp *)pTaskActiveSimplest)->HasPedGotUp())
+                {
+                    if (RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_USER4))
+                    {
+                        pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 4.0f, 1.0f);
+                    }
+                    else
+                    {
+                        pEventDamage->SetAnimInfo(ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 4.0f, 1.0f);
+                    }
+                }
+            }
+
+            if (pEventDamage->GetAnimId() == ANIM_STD_NUM ||
+                pEventDamage->GetAnimId() == (AnimationId)(ANIM_STD_NUM + 1))
+            {
+                pEventDamage->ComputeDeathAnim(m_pPed, false);
+            }
+
+            eWeaponType weapon = pEventDamage->GetWeaponUsed();
+            bool bKilledByGun =
+                (weapon >= WEAPONTYPE_PISTOL && weapon <= WEAPONTYPE_COUNTRYRIFLE) || weapon == WEAPONTYPE_MINIGUN;
+            if (!m_pPed->IsPlayer() && pInflictor && bKilledByGun && pInflictor->GetType() == ENTITY_TYPE_PED &&
+                (((CPed *)pInflictor)->IsPlayer() || ((CPed *)pInflictor)->GetCharCreatedBy() == MISSION_CHAR))
+            {
+                bFallToDeath = CTaskComplexFallToDeath::CalcFall(m_pPed, iFallDir, bOverRailing);
+            }
+        }
+
+        bool bBeingKilledByStealth = false;
+        if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
+        {
+            CTaskSimpleStealthKill *pTaskStealthKill = (CTaskSimpleStealthKill *)pTaskActive;
+            bBeingKilledByStealth = !pTaskStealthKill->GetIsAttacker();
+        }
+
+        m_pTaskEventResponse = new CTaskComplexDie(eWeaponUsed, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(),
+                                                   pEventDamage->GetAnimBlend(), pEventDamage->GetAnimSpeed(),
+                                                   bBeingKilledByStealth, bFallToDeath, iFallDir, bOverRailing);
+
+        g_InterestingEvents.Add(CInterestingEvents::EPedGotKilled, m_pPed);
+
+        if (m_pPed->GetPedIntelligence()->GetTaskPhysResponse())
+        {
+            if (m_pPed->GetPedIntelligence()->GetTaskPhysResponse()->GetTaskType() != CTaskTypes::TASK_SIMPLE_CHOKING ||
+                !(eWeaponUsed == WEAPONTYPE_SPRAYCAN || eWeaponUsed == WEAPONTYPE_EXTINGUISHER ||
+                  eWeaponUsed == WEAPONTYPE_TEARGAS))
+            {
+                m_pPed->GetPedIntelligence()->AddTaskPhysResponse(NULL, false);
+            }
+        }
+
+        bool bHeadShot = false;
+        pEventDamage->ComputeHeadShot(bHeadShot);
+        if (pInflictor)
+        {
+            RegisterKill(m_pPed, pInflictor, eWeaponUsed, bHeadShot);
+        }
+    }
+    // hurt by a real weapon: on foot, the physical response (stealth-killed, choking on gas, knocked down, a hit anim);
+    // then the personality response to the attacker
+    else if (pInflictor && eWeaponUsed < WEAPONTYPE_LAST_WEAPONTYPE)
+    {
+        if (!m_pPed->m_nPedFlags.bInVehicle)
+        {
+            CPed *pInflictorPed = NULL;
+            if (pInflictor->GetIsTypePed())
+            {
+                pInflictorPed = (CPed *)pInflictor;
+            }
+            if (pInflictorPed && pInflictorPed->GetPedIntelligence()->GetTaskActive() &&
+                pInflictorPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() ==
+                    CTaskTypes::TASK_SIMPLE_STEALTH_KILL)
+            {
+                m_pTaskPhysResponse = new CTaskSimpleStealthKill(
+                    false, pInflictorPed,
+                    ((CTaskSimpleStealthKill *)pInflictorPed->GetPedIntelligence()->GetTaskActive())->GetAnimGroup());
+                m_pPed->SetPedState(PED_DIE_BY_STEALTH);
+                return;
+            }
+
+            if (pEventDamage->GetAnimId() == ANIM_STD_NUM)
+            {
+                pEventDamage->ComputeDamageAnim(m_pPed, false);
+            }
+
+            // original bug: pInflictorPed is NULL if the gas didn't come from a ped
+            if ((eWeaponUsed == WEAPONTYPE_SPRAYCAN || eWeaponUsed == WEAPONTYPE_EXTINGUISHER ||
+                 eWeaponUsed == WEAPONTYPE_TEARGAS) &&
+                (!pInflictorPed->GetPedIntelligence()->GetTaskUseGun() ||
+                 pInflictorPed->GetPedIntelligence()->GetTaskUseGun()->GetCurrentCommand() != GCOMMAND_PISTOLWHIP))
+            {
+                if (m_pPed->GetPedIntelligence()->GetTaskPhysResponse() &&
+                    m_pPed->GetPedIntelligence()->GetTaskPhysResponse()->GetTaskType() ==
+                        CTaskTypes::TASK_SIMPLE_CHOKING)
+                {
+                    ((CTaskSimpleChoking *)m_pPed->GetPedIntelligence()->GetTaskPhysResponse())
+                        ->UpdateChoke(m_pPed, pInflictorPed, eWeaponUsed == WEAPONTYPE_TEARGAS);
+                }
+                else
+                {
+                    m_pTaskPhysResponse = new CTaskSimpleChoking(pInflictorPed, eWeaponUsed == WEAPONTYPE_TEARGAS);
+                }
+            }
+            else if (pEventDamage->GetFallDown())
+            {
+                m_pTaskPhysResponse =
+                    new CTaskComplexFallAndGetUp(pEventDamage->GetAnimId(), pEventDamage->GetAnimGroup(),
+                                                 (int)(1000.0f / (m_pPed->m_nShootRate / 40.0f)));
+            }
+            else if (pEventDamage->GetAnimId() != ANIM_STD_NUM &&
+                     pEventDamage->GetAnimId() != (AnimationId)(ANIM_STD_NUM + 1))
+            {
+                CAnimBlendStaticAssociation *pAssoc =
+                    CAnimManager::GetAnimAssociation(pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId());
+                // a hit anim flagged USER3 is just blended over what the ped is doing; the others play in a be-hit task
+                if (pAssoc->IsFlagSet(ABA_FLAG_USER3))
+                {
+                    if (!pEventDamage->GetAnimAdded())
+                    {
+                        CAnimBlendAssociation *pNewAnim;
+                        if (pEventDamage->GetAnimId() >= ANIM_STD_HITBYGUN_FRONT &&
+                            pEventDamage->GetAnimId() <= ANIM_STD_HITBYGUN_RIGHT)
+                        {
+                            pNewAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pPed->m_pRwObject,
+                                                                      pEventDamage->GetAnimId());
+                            if (pNewAnim == NULL)
+                            {
+                                pNewAnim =
+                                    CAnimManager::AddAnimation((RpClump *)m_pPed->m_pRwObject,
+                                                               pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId());
+                            }
+                            pNewAnim->SetBlendAmount(0.0f);
+                            pNewAnim->SetBlendDelta(pEventDamage->GetAnimBlend());
+                            pNewAnim->SetSpeed(pEventDamage->GetAnimSpeed());
+                            pNewAnim->SetCurrentTime(0.0f);
+                            pEventDamage->SetAnimAdded();
+                        }
+                        else
+                        {
+                            // the DWARF has a second pNewAnim in a block around this call, with no location: a
+                            // real shadow leaves the outer one unset and moves this block (what it was is unknown)
+                            pNewAnim = CAnimManager::BlendAnimation(
+                                (RpClump *)m_pPed->m_pRwObject, pEventDamage->GetAnimGroup(), pEventDamage->GetAnimId(),
+                                pEventDamage->GetAnimBlend());
+                            pNewAnim->SetSpeed(pEventDamage->GetAnimSpeed());
+                            pNewAnim->SetCurrentTime(0.0f);
+                            pEventDamage->SetAnimAdded();
+                        }
+                    }
+                }
+                else
+                {
+                    m_pTaskPhysResponse =
+                        new CTaskSimpleBeHit(pInflictorPed, pEventDamage->GetHitZone(), pEventDamage->GetPedHitDir(),
+                                             (int)pEventDamage->GetDamageApplied());
+                    ((CTaskSimpleBeHit *)m_pTaskPhysResponse)
+                        ->AnimAdded(pEventDamage->GetAnimId(), pEventDamage->GetAnimGroup(),
+                                    pEventDamage->GetAnimAdded());
+                }
+            }
+        }
+
+        bool bAlreadyReacting = false;
+        if (m_history.GetCurrentEvent() && m_history.GetCurrentEvent()->GetEventType() == CEventTypes::EVENT_DAMAGE)
+        {
+            if (pEventDamage->IsSameEventForAI((CEventDamage *)m_history.GetCurrentEvent()))
+            {
+                bAlreadyReacting = true;
+            }
+        }
+
+        if (m_pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_REACT_TO_ATTACK) == NULL &&
+            !m_pPed->IsPlayer() && !bAlreadyReacting)
+        {
+            if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetIsTypePed())
+            {
+                ComputePersonalityResponseToDamage(pEventDamage, pEvent->GetSourceEntity());
+            }
+        }
+    }
+    // hurt by a car or a fall (the pseudo weapons after WEAPONTYPE_PARACHUTE): knocked over, and told which car did it
+    else if (pInflictor && !m_pPed->m_nPedFlags.bInVehicle)
+    {
+        if (pEventDamage->GetAnimId() != ANIM_STD_NUM && pEventDamage->GetAnimId() != (AnimationId)(ANIM_STD_NUM + 1) &&
+            (eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR || eWeaponUsed == WEAPONTYPE_RUNOVERBYCAR ||
+             eWeaponUsed == WEAPONTYPE_FALL))
+        {
+            m_pTaskPhysResponse = new CTaskComplexFallAndGetUp(pEventDamage->GetAnimId(), pEventDamage->GetAnimGroup(),
+                                                               m_pPed->GetPlayerData() ? 500 : 1000);
+
+            CVehicle *pVehicleInflictor = NULL;
+            if (pInflictor->GetType() == ENTITY_TYPE_VEHICLE)
+            {
+                pVehicleInflictor = (CVehicle *)pInflictor;
+            }
+            else if (pInflictor->GetType() == ENTITY_TYPE_PED)
+            {
+                CPed *pPedInflictor = (CPed *)pInflictor;
+                if (pPedInflictor->m_nPedFlags.bInVehicle && pPedInflictor->m_pMyVehicle)
+                {
+                    pVehicleInflictor = pPedInflictor->m_pMyVehicle;
+                }
+            }
+
+            if (pVehicleInflictor)
+            {
+                CEventGotKnockedOverByCar event(pVehicleInflictor);
+                m_pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+}
+
 void CEventHandler::ComputeGunAimedAtResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     CEventGunAimedAt *pEventGunAimedAt = (CEventGunAimedAt *)pEvent;

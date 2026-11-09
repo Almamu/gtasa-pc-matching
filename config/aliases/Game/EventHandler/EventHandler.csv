@@ -56,10 +56,12 @@ name,label
 ??_ECTaskSimpleOnEscalator@@UAEPAXI@Z,??_GCTaskSimpleOnEscalator@@UAEPAXI@Z
 ??_ECTaskSimpleSay@@UAEPAXI@Z,??_GCTaskSimpleSay@@UAEPAXI@Z
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
+?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,_ZN4Fx_c8AddBloodER7CVectorS1_if
 ?AddEvent@CPedGroupIntelligence@@QAE_NAAVCEvent@@@Z,_ZN21CPedGroupIntelligence8AddEventER6CEvent
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?ApplyMoveForce@CPhysical@@QAEXVCVector@@@Z,_ZN9CPhysical14ApplyMoveForceE7CVector
+?CalcFall@CTaskComplexFallToDeath@@SA_NPAVCPed@@AAHAA_N@Z,sub_6796c0
 ?CalcForcesAndAnims@CEventKnockOffBike@@QAE?AW4AnimationId@@PAVCPed@@@Z,sub_4b0020
 ?CanPedJumpObstacle@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCEntity@@@Z,sub_5f1b00
 ?CanTreatBuildingAsObject@CEventBuildingCollision@@SA_NABVCBuilding@@@Z,sub_4b3120
@@ -68,12 +70,15 @@ name,label
 ?Clone@CTaskSimpleOnEscalator@@UBEPAVCTask@@XZ,_ZNK22CTaskSimpleOnEscalator5CloneEv
 ?Clone@CTaskSimpleSay@@UBEPAVCTask@@XZ,_ZNK14CTaskSimpleSay5CloneEv
 ?ComputeBuildingCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4bf2b0
+?ComputeDamageAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,_ZN12CEventDamage17ComputeDamageAnimEP4CPedb
 ?ComputeDamageResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@11@Z,_ZN13CEventHandler21ComputeDamageResponseEP6CEventP5CTaskS3_S3_
 ?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
+?ComputeDeathAnim@CEventDamage@@QAEXPAVCPed@@_N@Z,sub_4b3a60
 ?ComputeDraggedOutCarResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4bcc30
 ?ComputeEvasiveStepMoveDir@CTaskComplexHitPedWithCar@@SA?AVCVector@@ABVCPed@@PAVCVehicle@@@Z,sub_653b40
 ?ComputeEventResponseTask@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@@Z,_ZN13CEventHandler24ComputeEventResponseTaskEP6CEventP5CTask
 ?ComputeGunAimedAtResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4c2840
+?ComputeHeadShot@CEventDamage@@QBEXAA_N@Z,sub_4add60
 ?ComputeKnockOffBikeResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,_ZN13CEventHandler27ComputeKnockOffBikeResponseEP6CEventP5CTaskS3_
 ?ComputeObjectCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4b92b0
 ?ComputePedCollisionWithPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,sub_4bdb80
@@ -102,6 +107,7 @@ name,label
 ?GetTaskType@CTaskSimpleSay@@UBEHXZ,_ZNK14CTaskSimpleSay11GetTaskTypeEv
 ?GetWanderTaskByPedType@CTaskComplexWander@@SAPAV1@ABVCPed@@@Z,sub_673d00
 ?GetWeaponFirstPersonOn@CCam@@QAE_NXZ,sub_509dc0
+?HasKilledPed@CEventDamage@@QBE_NXZ,sub_4abca0
 ?IncrementAngerAtPlayer@CPedIntelligence@@QAEXH@Z,sub_421050
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?IsFriendlyWith@CPedIntelligence@@QBE_NABVCPed@@@Z,sub_601bc0
@@ -109,6 +115,7 @@ name,label
 ?IsKillTaskAppropriate@CEventHandler@@CA_NPAVCPed@@0ABVCEvent@@@Z,sub_4bc3e0
 ?IsPedGoingForCarDoor@CPedIntelligence@@QAE_NXZ,sub_602350
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
+?IsSameEventForAI@CEventDamage@@QAE_NPAV1@@Z,_ZN12CEventDamage16IsSameEventForAIEPS_
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?IsTemporaryEvent@CEventHandler@@SA_NABVCEvent@@@Z,_ZN13CEventHandler16IsTemporaryEventERK6CEvent
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
@@ -116,6 +123,7 @@ name,label
 ?MakeAbortable@CTaskSimpleStandStill@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN21CTaskSimpleStandStill13MakeAbortableEP4CPediPK6CEvent
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
+?ProcessDamage@CEventDamage@@QBEXPAVCPed@@@Z,_ZNK12CEventDamage13ProcessDamageEP4CPed
 ?ProcessPed@CTaskSimpleSay@@UAE_NPAVCPed@@@Z,_ZN14CTaskSimpleSay10ProcessPedEP4CPed
 ?SetPedOutCar@CEventKnockOffBike@@QAEXPAVCPed@@@Z,sub_4aff60
 ?SetPedSafePosition@CEventKnockOffBike@@QAE_NPAVCPed@@@Z,sub_4b4ac0
@@ -124,6 +132,7 @@ name,label
 ?TestForClimb@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N@Z,sub_6803a0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
+?g_fx@@3VFx_c@@A,g_fx
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fDamageThresholdSpeed@CEventVehicleCollision@@2MB,unk_85aad0
@@ -171,6 +180,7 @@ __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@3a83126f,unk_858cdc
 __real@3c23d70a,unk_858c58
+__real@3ccccccd,unk_859038
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
 __real@3e4ccccd,unk_858cc4
@@ -187,5 +197,7 @@ __real@3fe51eb851eb851f,unk_85ba68
 __real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@41200000,unk_85862c
+__real@41a00000,g_blendDist_
 __real@42c80000,unk_858628
+__real@447a0000,unk_858c4c
 __real@bf800000,fMinusOne
