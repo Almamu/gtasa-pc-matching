@@ -2280,10 +2280,9 @@ void CTaskSimpleFight::LoadMeleeData()
     CFileMgr::CloseFile(fid);
 }
 
-#ifdef NONMATCHING
-// PC's has no colorcycle.dat part and works the sun's direction out from two angles. What differs: the original keeps
-// the hour in two stack counters (the hour and twice it) with a third counting down, and lays the sscanf locals out
-// in another order (a 0xe0 frame against this 0xd8)
+// PC's has no colorcycle.dat part and works the sun's direction out from two angles. The hour is an Int16 here, where
+// Android has an int: that gives the original's two stack counters for it (the hour and twice it), with a third counting
+// down, and its frame
 void CTimeCycle::Initialise(bool bPalFile)
 {
     int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG,
@@ -2298,7 +2297,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fCloudAlpha;
     float fDirLightMult;
     int32 fid;
-    int i;
+    Int16 i;
     Int16 Weathers;
     char *pLine;
 
@@ -2392,7 +2391,6 @@ void CTimeCycle::Initialise(bool bPalFile)
 
     m_bExtraColourOn = false;
 }
-#endif
 
 void CWeaponInfo::LoadWeaponData()
 {
