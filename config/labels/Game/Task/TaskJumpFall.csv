@@ -86,6 +86,7 @@ _ZN15CTaskSimpleLandD0Ev,__placed_f67d360,0
 _ZN15CTaskSimpleLandD2Ev,__placed_f678ee0,0
 _ZN16CTaskSimpleClimb8ShutdownEv,__placed_f67a250,0
 _ZN16CTaskSimpleGetUp17FinishAnimGetUpCBEP21CAnimBlendAssociationPv,__placed_f678110,0
+_ZN16CTaskSimpleGetUp9StartAnimEP4CPed,__placed_f67c770,0
 _ZN16CTaskSimpleInAir17DeleteInAirAnimCBEP21CAnimBlendAssociationPv,__placed_f678e60,0
 _ZN18CTaskSimpleJetPack11DropJetPackEP4CPed,__placed_f67b660,0
 _ZN18CTaskSimpleJetPack12ProcessAnimsEP4CPed,__placed_f67b5c0,0
@@ -136,6 +137,7 @@ _eh_handler_67c5a0,__placed_x67c5a0,11
 _eh_handler_67c610,__placed_x67c610,11
 _eh_handler_67c690,__placed_x67c690,11
 _eh_handler_67c700,__placed_x67c700,11
+_eh_handler_67c770,__placed_x67c770,16
 _eh_handler_67cc30,__placed_x67cc30,11
 _eh_handler_67d230,__placed_x67d230,11
 _eh_handler_67d980,__placed_x67d980,55
@@ -180,6 +182,8 @@ _eh_unwind_67c5a0_0,__placed_x67c5a0,0
 _eh_unwind_67c610_0,__placed_x67c610,0
 _eh_unwind_67c690_0,__placed_x67c690,0
 _eh_unwind_67c700_0,__placed_x67c700,0
+_eh_unwind_67c770_0,__placed_x67c770,0
+_eh_unwind_67c770_1,__placed_x67c770,8
 _eh_unwind_67cc30_0,__placed_x67cc30,0
 _eh_unwind_67d230_0,__placed_x67d230,0
 _eh_unwind_67d980_0,__placed_x67d980,11
@@ -398,6 +402,17 @@ loc_67c678,__placed_f67c610,104
 loc_67c6ea,__placed_f67c690,90
 loc_67c740,__placed_f67c700,64
 loc_67c768,__placed_f67c750,24
+loc_67c7ca,__placed_f67c770,90
+loc_67c870,__placed_f67c770,256
+loc_67c8a9,__placed_f67c770,313
+loc_67c918,__placed_f67c770,424
+loc_67c939,__placed_f67c770,457
+loc_67c93e,__placed_f67c770,462
+loc_67c972,__placed_f67c770,514
+loc_67c988,__placed_f67c770,536
+loc_67c98c,__placed_f67c770,540
+loc_67c9ba,__placed_f67c770,586
+loc_67c9c2,__placed_f67c770,594
 loc_67ca18,__placed_f67ca00,24
 loc_67ca38,__placed_f67ca20,24
 loc_67ca59,__placed_f67ca40,25

@@ -238,13 +238,10 @@ bool CTaskSimpleGetUp::StartAnim(CPed *pPed)
     {
         pPed->m_nPedFlags.bStuckUnderCar = true;
         float fDamage = 0.0f;
-        if (!pPed->IsPlayer())
-        {
-            if (CPad::GetPad(0)->DisablePlayerControls)
-                fDamage = 1000.0f;
-        }
-        else
+        if (pPed->IsPlayer())  // PC's order
             fDamage = CTimer::GetTimeStep();
+        else if (CPad::GetPad(0)->DisablePlayerControls)
+            fDamage = 1000.0f;
         if (fDamage > 0.0f)
         {
             CPedDamageResponseCalculator damageResponseCalculator(pOffendingVehicle, fDamage, WEAPONTYPE_RUNOVERBYCAR,

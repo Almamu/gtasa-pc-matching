@@ -8,6 +8,7 @@ name,label
 ??0CTaskSimpleInAir@@QAE@_N00@Z,_ZN16CTaskSimpleInAirC2Ebbb
 ??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,_ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity
 ??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
+??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??1CTaskComplexFallAndGetUp@@UAE@XZ,CTaskComplexFallAndGetUp__dtor
 ??1CTaskComplexFallToDeath@@UAE@XZ,CTaskComplex_870520__dtor
 ??1CTaskComplexGetUpAndStandStill@@UAE@XZ,CTaskComplexGetUpAndStandStill__dtor
@@ -32,12 +33,14 @@ name,label
 ??_ECTaskComplexInAirAndLand@@UAEPAXI@Z,_ZN24CTaskComplexInAirAndLandD0Ev
 ??_ECTaskSimpleJetPack@@UAEPAXI@Z,_ZN18CTaskSimpleJetPackD0Ev
 ??_ECTaskSimpleLand@@UAEPAXI@Z,_ZN15CTaskSimpleLandD0Ev
+?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?AllocateData@CColModel@@QAEXHHHHH_N@Z,_ZN9CColModel12AllocateDataEiiiiib
 ?ClearTasks@CPedIntelligence@@QAEX_N0@Z,_ZN16CPedIntelligence10ClearTasksEbb
 ?Clone@CTaskComplexFallAndStayDown@@UBEPAVCTask@@XZ,CTask_870480__clone
 ?Clone@CTaskComplexInAirAndLand@@UBEPAVCTask@@XZ,_ZNK24CTaskComplexInAirAndLand5CloneEv
 ?Clone@CTaskComplexJump@@UBEPAVCTask@@XZ,?clone@CTaskComplexJump@@UAEPAXCTask@@@Z
 ?Clone@CTaskSimpleLand@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleLand5CloneEv
+?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?ControlSubTask@CTaskComplexFallAndStayDown@@UAEPAVCTask@@PAVCPed@@@Z,CTask_870480__m28
 ?ControlSubTask@CTaskComplexInAirAndLand@@UAEPAVCTask@@PAVCPed@@@Z,_ZN24CTaskComplexInAirAndLand14ControlSubTaskEP4CPed
 ?ControlSubTask@CTaskComplexStuckInAir@@UAEPAVCTask@@PAVCPed@@@Z,CTaskComplexStuckInAir__m28
@@ -73,6 +76,7 @@ name,label
 ?MakeAbortable@CTaskSimpleInAir@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleJumpInAir__m18
 ?MakeAbortable@CTaskSimpleJetPack@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent
 ?MakeAbortable@CTaskSimpleLand@@UAE_NPAVCPed@@HPBVCEvent@@@Z,_ZN15CTaskSimpleLand13MakeAbortableEP4CPediPK6CEvent
+?ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z,sub_4185c0
 ?ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z,CTaskSimpleClimb__m1C
 ?ProcessPed@CTaskSimpleFall@@UAE_NPAVCPed@@@Z,CTaskSimpleFall__m1C
 ?ProcessPed@CTaskSimpleInAir@@UAE_NPAVCPed@@@Z,CTaskSimpleJumpInAir__m1C
@@ -90,6 +94,7 @@ name,label
 ?ZaxisIK@CPedIK@@2URwV3d@@A,unk_8d2344
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_ClimbColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb16ms_ClimbColModelE
 ?ms_FallVerticalDistance@CTaskComplexFallToDeath@@2MA,unk_8d2f04
@@ -124,6 +129,7 @@ __local_src_Game_Task_TaskJumpFall__CLIMB_VAULT_DROP_DESIRED_ALPHA,unk_8703c8
 __local_src_Game_Task_TaskJumpFall__CLIMB_VAULT_DROP_STICK_X_CAP,unk_8703d0
 __local_src_Game_Task_TaskJumpFall__CLIMB_VAULT_DROP_STICK_X_RATE,unk_8703cc
 __local_src_Game_Task_TaskJumpFall__CLIMB_VAULT_STAND_DESIRED_ALPHA,unk_8703c4
+__local_src_Game_Task_TaskJumpFall__aTempPedColPts,unk_c18f98
 __real@00000000,fZero
 __real@3c23d70a,unk_858c58
 __real@3ca3d70a,unk_858b38
