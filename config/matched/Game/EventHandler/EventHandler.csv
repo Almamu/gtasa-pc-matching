@@ -48,6 +48,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4bc440,src/Game/EventHandler/EventHandler.cpp,?RecordPassiveEvent@CEventHandler@@AAEXABVCEvent@@@Z,matching,16,90,,,,
 4bc450,src/Game/EventHandler/EventHandler.cpp,?RecordActiveEvent@CEventHandler@@AAEXABVCEvent@@@Z,matching,16,90,,,,
 4bc460,src/Game/EventHandler/EventHandler.cpp,?GetStoredActiveEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,matching,16,90,,,,
+4bc470,src/Game/EventHandler/EventHandler.cpp,?SetTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculator@@@@QAEXM@Z,matching,48,90,,,,
 4bc4b0,src/Game/EventHandler/EventHandler.cpp,?RecordCurrentEvent@CEventHandlerHistory@@QAEXPAVCPed@@ABVCEvent@@@Z,matching,160,90,,,,
 4bc550,src/Game/EventHandler/EventHandler.cpp,?ClearAllEvents@CEventHandlerHistory@@QAEXXZ,matching,48,90,,,,
 4bc580,src/Game/EventHandler/EventHandler.cpp,?TakesPriorityOverCurrentEvent@CEventHandlerHistory@@QAE_NABVCEvent@@@Z,matching,128,90,,,,
@@ -55,6 +56,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4bc710,src/Game/EventHandler/EventHandler.cpp,?ComputeShotFiredResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,1312,90,83b020,144,cc,83b020
 4bcc30,src/Game/EventHandler/EventHandler.cpp,?ComputeDraggedOutCarResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,2672,90,83b0b0,352,cc,83b0b0
 4bd6a0,src/Game/EventHandler/EventHandler.cpp,?ComputeVehicleCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,1248,90,83b210,96,cc,83b210
+4bdb80,src/Game/EventHandler/EventHandler.cpp,?ComputePedCollisionWithPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,3152,90,83b270,304,cc,83b270
 4c1590,src/Game/EventHandler/EventHandler.cpp,?ComputePedEnteredVehicleResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,896,90,83b740,128,cc,83b740
 4c1910,src/Game/EventHandler/EventHandler.cpp,?ComputePedToChaseResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,144,90,83b7c0,32,cc,83b7c0
 4c2610,src/Game/EventHandler/EventHandler.cpp,?ComputePotentialPedCollideResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,matching,560,90,83b990,32,90,83b990

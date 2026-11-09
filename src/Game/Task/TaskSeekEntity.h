@@ -152,7 +152,7 @@ public:
     void SetEntitySeekPosCalculator(const T &seekPosCalculator) { m_entitySeekPosCalculator = seekPosCalculator; }
     void SetTargetRadius(const float fTargetRadius)
     {
-        if (m_fTargetRadius != fTargetRadius)
+        if (fTargetRadius != m_fTargetRadius)
         {
             m_fTargetRadius = fTargetRadius;
             m_scanTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
