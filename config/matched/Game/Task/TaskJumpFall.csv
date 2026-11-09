@@ -71,7 +71,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 67a890,src/Game/Task/TaskJumpFall.cpp,?CreateColModel@CTaskSimpleClimb@@SA_NXZ,matching,3152,90,,,,
 67b4e0,src/Game/Task/TaskJumpFall.cpp,??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,matching,208,90,846100,32,cc,846100
 67b5b0,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskSimpleJetPack@@UBEHXZ,matching,16,90,,,,
+67b5c0,src/Game/Task/TaskJumpFall.cpp,?ProcessAnims@CTaskSimpleJetPack@@AAE_NPAVCPed@@@Z,matching,160,90,,,,
 67b660,src/Game/Task/TaskJumpFall.cpp,?DropJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,matching,176,90,,,,
+67b720,src/Game/Task/TaskJumpFall.cpp,?ApplyRollAndPitch@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z,matching,208,90,,,,
 67ba10,src/Game/Task/TaskJumpFall.cpp,?StopJetPackEffect@CTaskSimpleJetPack@@AAEXXZ,matching,48,90,,,,
 67ba40,src/Game/Task/TaskJumpFall.cpp,??0CTaskComplexStuckInAir@@QAE@XZ,matching,32,90,,,,
 67ba60,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskComplexStuckInAir@@UBEHXZ,matching,16,90,,,,
@@ -125,3 +127,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6803a0,src/Game/Task/TaskJumpFall.cpp,?TestForClimb@CTaskSimpleClimb@@SAPAVCEntity@@PAVCPed@@AAVCVector@@AAMAAE_N@Z,matching,304,90,,,,
 6804d0,src/Game/Task/TaskJumpFall.cpp,?TestForVault@CTaskSimpleClimb@@QAE_NPAVCPed@@AAVCVector@@M@Z,matching,160,90,,,,
 680570,src/Game/Task/TaskJumpFall.cpp,?TestForStandUp@CTaskSimpleClimb@@QAE_NPAVCPed@@AAVCVector@@M@Z,matching,144,90,,,,
+680c60,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleJump@@UAE_NPAVCPed@@@Z,matching,352,90,846490,32,cc,846490

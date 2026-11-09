@@ -1,4 +1,5 @@
 name,label
+??0CEventSoundQuiet@@QAE@PAVCEntity@@MHABVCVector@@@Z,_ZN16CEventSoundQuietC2EP7CEntityfiR7CVector
 ??0CTaskComplexDie@@QAE@W4eWeaponType@@W4AssocGroupId@@W4AnimationId@@MM_N3H3@Z,CTaskComplexDie__ctor
 ??0CTaskComplexFallToDeath@@QAE@HABVCVector@@_N1@Z,CTaskComplex_870520__ctor
 ??0CTaskSimpleClimb@@QAE@PAVCEntity@@ABVCVector@@MEC_N@Z,CTaskSimpleClimb__ctor
@@ -6,6 +7,7 @@ name,label
 ??0CTaskSimpleHitHead@@QAE@XZ,CTaskSimpleHitHead__ctor
 ??0CTaskSimpleInAir@@QAE@_N00@Z,_ZN16CTaskSimpleInAirC2Ebbb
 ??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,_ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity
+??1CEventSoundQuiet@@UAE@XZ,_ZN16CEventSoundQuietD2Ev
 ??1CTaskComplexFallAndGetUp@@UAE@XZ,CTaskComplexFallAndGetUp__dtor
 ??1CTaskComplexFallToDeath@@UAE@XZ,CTaskComplex_870520__dtor
 ??1CTaskComplexGetUpAndStandStill@@UAE@XZ,CTaskComplexGetUpAndStandStill__dtor
@@ -63,6 +65,7 @@ name,label
 ?GetTaskType@CTaskSimpleLand@@UBEHXZ,_ZNK15CTaskSimpleLand11GetTaskTypeEv
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
+?Launch@CTaskSimpleJump@@AAEXPAVCPed@@@Z,sub_679b80
 ?MakeAbortable@CTaskComplexFallAndStayDown@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_870480__m18
 ?MakeAbortable@CTaskSimpleClimb@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleClimb__m18
 ?MakeAbortable@CTaskSimpleGetUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTaskSimpleGetUp__m18
@@ -80,6 +83,9 @@ name,label
 ?ScanToGrabSectorList@CTaskSimpleClimb@@SAPAVCEntity@@AAVCPtrList@@PAVCPed@@AAVCVector@@AAMAAE_N55@Z,sub_67de10
 ?StartAnim@CTaskSimpleGetUp@@AAE_NPAVCPed@@@Z,_ZN16CTaskSimpleGetUp9StartAnimEP4CPed
 ?TurnOffJetPack@CAEPedAudioEntity@@QAEXXZ,_ZN17CAEPedAudioEntity14TurnOffJetPackEv
+?YaxisIK@CPedIK@@2URwV3d@@A,unk_8d2338
+?ZaxisIK@CPedIK@@2URwV3d@@A,unk_8d2344
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_ClimbColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb16ms_ClimbColModelE
@@ -90,6 +96,7 @@ name,label
 ?ms_PedShinHeightOffset@CTaskComplexFallToDeath@@2MA,unk_8d2f0c
 ?ms_StandupColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb18ms_StandupColModelE
 ?ms_VaultColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb16ms_VaultColModelE
+?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_fAtEdgeOffsetHorz@CTaskSimpleClimb@@0MA,unk_8d2f24
@@ -123,6 +130,7 @@ __real@3f4ccccd,unk_858c98
 __real@3f800000,fOne
 __real@3fe0000000000000,unk_859060
 __real@41200000,unk_85862c
+__real@42652ee0,_radToDeg
 __real@42700000,unk_858b34
 __real@447a0000,unk_858c4c
 __real@bf800000,fMinusOne

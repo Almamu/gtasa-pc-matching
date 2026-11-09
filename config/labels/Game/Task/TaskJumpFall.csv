@@ -60,6 +60,7 @@ CTaskSimpleJumpLaunch__ctor,__placed_f679aa0,0
 CTaskSimpleJumpLaunch__dtor,__placed_f679af0,0
 CTaskSimpleJumpLaunch__getId,__placed_f679ae0,0
 CTaskSimpleJumpLaunch__m18,__placed_f679b60,0
+CTaskSimpleJumpLaunch__m1C,__placed_f680c60,0
 CTaskSimpleJumpLaunch__scalar_dtor,__placed_f67d570,0
 CTask_870430__destructor,__placed_f678310,0
 CTask_870430__scalar_destructor,__placed_f67ca20,0
@@ -86,7 +87,9 @@ _ZN16CTaskSimpleClimb8ShutdownEv,__placed_f67a250,0
 _ZN16CTaskSimpleGetUp17FinishAnimGetUpCBEP21CAnimBlendAssociationPv,__placed_f678110,0
 _ZN16CTaskSimpleInAir17DeleteInAirAnimCBEP21CAnimBlendAssociationPv,__placed_f678e60,0
 _ZN18CTaskSimpleJetPack11DropJetPackEP4CPed,__placed_f67b660,0
+_ZN18CTaskSimpleJetPack12ProcessAnimsEP4CPed,__placed_f67b5c0,0
 _ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent,__placed_f67e6e0,0
+_ZN18CTaskSimpleJetPack17ApplyRollAndPitchEP4CPed,__placed_f67b720,0
 _ZN18CTaskSimpleJetPack17StopJetPackEffectEv,__placed_f67ba10,0
 _ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity,__placed_f67b4e0,0
 _ZN18CTaskSimpleJetPackD0Ev,__placed_f6801d0,0
@@ -136,6 +139,7 @@ _eh_handler_67d230,__placed_x67d230,11
 _eh_handler_67d980,__placed_x67d980,55
 _eh_handler_67e600,__placed_x67e600,8
 _eh_handler_67fd30,__placed_x67fd30,8
+_eh_handler_680c60,__placed_x680c60,8
 _eh_unwind_677f80_0,__placed_x677f80,0
 _eh_unwind_678170_0,__placed_x678170,0
 _eh_unwind_678170_1,__placed_x678170,11
@@ -179,6 +183,7 @@ _eh_unwind_67d980_3,__placed_x67d980,22
 _eh_unwind_67d980_4,__placed_x67d980,33
 _eh_unwind_67e600_0,__placed_x67e600,0
 _eh_unwind_67fd30_0,__placed_x67fd30,0
+_eh_unwind_680c60_0,__placed_x680c60,0
 dummy_6787D0,__placed_f6787d0,0
 dummy_67A380,__placed_f67a380,0
 loc_677fbe,__placed_f677f80,62
@@ -316,11 +321,17 @@ loc_67a5a8,__placed_f67a390,536
 loc_67a5c0,__placed_f67a390,560
 loc_67b57b,__placed_f67b4e0,155
 loc_67b594,__placed_f67b4e0,180
+loc_67b5dd,__placed_f67b5c0,29
+loc_67b5fd,__placed_f67b5c0,61
+loc_67b60a,__placed_f67b5c0,74
+loc_67b62f,__placed_f67b5c0,111
+loc_67b652,__placed_f67b5c0,146
 loc_67b683,__placed_f67b660,35
 loc_67b68c,__placed_f67b660,44
 loc_67b691,__placed_f67b660,49
 loc_67b694,__placed_f67b660,52
 loc_67b6e6,__placed_f67b660,134
+loc_67b7de,__placed_f67b720,190
 loc_67ba26,__placed_f67ba10,22
 loc_67ba39,__placed_f67ba10,41
 loc_67be42,__placed_f67be20,34
@@ -511,6 +522,14 @@ loc_68045f,__placed_f6803a0,191
 loc_6804c0,__placed_f6803a0,288
 loc_6804c6,__placed_f6803a0,294
 loc_680562,__placed_f6804d0,146
+loc_680c9d,__placed_f680c60,61
+loc_680cc0,__placed_f680c60,96
+loc_680ccf,__placed_f680c60,111
+loc_680cf3,__placed_f680c60,147
+loc_680d58,__placed_f680c60,248
+loc_680d6d,__placed_f680c60,269
+loc_680d88,__placed_f680c60,296
+loc_680d9d,__placed_f680c60,317
 nullsub_100,__placed_f678e80,0
 sub_678170,__placed_f678170,0
 sub_6784c0,__placed_f6784c0,0

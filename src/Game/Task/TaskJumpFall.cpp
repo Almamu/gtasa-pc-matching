@@ -1504,6 +1504,7 @@ bool CTaskSimpleJump::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 
 bool CTaskSimpleJump::ProcessPed(CPed *pPed)
 {
+    // PC's: the launch tested first, and m_bIsFinished returned at the end
     if (m_bIsFinished)
     {
         if ((pPed->IsPlayer() || m_bForceEdgeSearch) && CGame::currArea == AREA_MAIN_MAP)
@@ -1512,33 +1513,27 @@ bool CTaskSimpleJump::ProcessPed(CPed *pPed)
         if (!m_pClimbEnt)
             HasPedHitHead(pPed);
 
-        if (m_bHasHitHead)
-        {
-            if (pPed->IsPlayer())
-            {
-                CEventSoundQuiet eventFootstepNoise(pPed, 45.0f, -1, CVector(0.0f, 0.0f, 0.0f));
-                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
-            }
-        }
-        else
+        if (!m_bHasHitHead)
             Launch(pPed);
+        else if (pPed->IsPlayer())
+        {
+            CEventSoundQuiet eventFootstepNoise(pPed, 45.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+            GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+        }
         return true;
     }
 
     if (!m_pAnim)
     {
         if (StartLaunchAnim(pPed))
-        {
             m_bHasPedJumped = true;
-            return m_bIsFinished;
-        }
         else
         {
             m_bHasPedJumped = false;
             return true;
         }
     }
-    return false;
+    return m_bIsFinished;
 }
 
 bool CTaskSimpleJump::HasPedHitHead(CPed *pPed)
@@ -2977,33 +2972,30 @@ bool CTaskSimpleJetPack::ProcessPed(CPed *pPed)
 
 bool CTaskSimpleJetPack::ProcessAnims(CPed *pPed)
 {
-    if (CStreaming::HasModelLoaded(370))
+    // PC's: the unloaded model tested first, and an early return without the clump
+    if (!CStreaming::HasModelLoaded(370))
+        CStreaming::RequestModel(370, STRFLAG_FORCE_LOAD);
+    else if (!m_pJetPackClump)
     {
-        if (!m_pJetPackClump)
-        {
-            CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(370);
-            m_pJetPackClump = (RpClump *)pModelInfo->CreateInstance();
-            pModelInfo->AddRef();
-        }
+        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(370);
+        m_pJetPackClump = (RpClump *)pModelInfo->CreateInstance();
+        pModelInfo->AddRef();
+    }
+
+    if (!m_pJetPackClump)
+        return false;
+
+    if (pPed->GetIsStanding())
+    {
+        if (pPed->IsPlayer())
+            ((CPlayerPed *)pPed)->SetRealMoveAnim();
     }
     else
-        CStreaming::RequestModel(370, STRFLAG_FORCE_LOAD);
-
-    if (m_pJetPackClump)
     {
-        if (pPed->GetIsStanding())
-        {
-            if (pPed->IsPlayer())
-                ((CPlayerPed *)pPed)->SetRealMoveAnim();
-        }
-        else
-        {
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
-            pPed->SetMoveState(PEDMOVE_STILL);
-        }
-        return true;
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+        pPed->SetMoveState(PEDMOVE_STILL);
     }
-    return false;
+    return true;
 }
 
 #if 0  // Android's touch input: PC's is still to be written from the asm
@@ -3306,7 +3298,7 @@ void CTaskSimpleJetPack::ProcessThrust(CPed *pPed)
 
 void CTaskSimpleJetPack::ApplyRollAndPitch(CPed *pPed)
 {
-    if (!pPed->GetIsStanding() && !pPed->m_nPedFlags.bWasStanding)
+    if (!pPed->GetIsStanding() && !pPed->GetWasStanding())
     {
         RpHAnimBlendInterpFrame *iFrame = pPed->m_aPedFrames[PED_UPPERLEGL]->pStdKeyFrame;
         RtQuatRotate(&iFrame->q, &CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rwCOMBINEPOSTCONCAT);
