@@ -90,6 +90,7 @@ _ZN11CAutomobile9ProcessAIERj,__placed_f6b4800,0
 _ZN11CAutomobileC2Eihh,__placed_f6b0a90,0
 _ZN11CAutomobileD0Ev,__placed_f6b1330,0
 _ZN11CAutomobileD2Ev,__placed_f6a61e0,0
+_ZN14CDamageManagerC2Ev,__placed_f6a04e0,0
 _ZN4CPed23DeadPedMakesTyresBloodyEv,__placed_f6b4200,0
 _ZN4CPed24MakeTyresMuddySectorListER8CPtrList,__placed_f6ae0d0,0
 _ZN8CVehicle15GetRideAnimDataEv,__placed_f6a6280,0

@@ -29,6 +29,21 @@
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedType.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Bike.h"
+#include "../Vehicles/Bmx.h"
+#include "../Vehicles/Boat.h"
+#include "../Vehicles/MonsterTruck.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/QuadBike.h"
+#include "../Vehicles/Trailer.h"
+#include "../Vehicles/train.h"
+#include "../Control/carctrl.h"
+#include "../Peds/copped.h"
 #include "../Renderer/specialfx.h"
 #include <string.h>
 
@@ -1241,3 +1256,200 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo *pPlayerInfo)
     pPlayerInfo->m_nLastBustMessageNumber = m_nLastBustMessageNumber;
 }
 
+bool CPools::SaveVehiclePool()
+{
+    int NumVehiclesToSave = 0;
+    int SlotNo;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    UInt32 NoOfSlots;
+    CVehicle *pVehicle;
+    bool PassengerFound;
+    int PassengerNumber;
+
+    NoOfSlots = ms_pVehiclePool->GetSize();
+
+    // unlike Android's, only empty mission vehicles are saved: not the player's, and not everything in a mission save
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pVehicle = GetVehiclePool().GetSlot(SlotNo);
+        if (pVehicle && pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            PassengerFound = false;
+            PassengerNumber = 0;
+            while (PassengerNumber < 8 && !PassengerFound)
+            {
+                if (pVehicle->pPassengers[PassengerNumber])
+                    PassengerFound = true;
+                PassengerNumber++;
+            }
+            if (pVehicle->pDriver == NULL && !PassengerFound)
+                NumVehiclesToSave++;
+        }
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumVehiclesToSave, sizeof(NumVehiclesToSave));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pVehicle = ms_pVehiclePool->GetSlot(SlotNo);
+        if (pVehicle && pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+        {
+            PassengerFound = false;
+            PassengerNumber = 0;
+            while (PassengerNumber < 8 && !PassengerFound)
+            {
+                if (pVehicle->pPassengers[PassengerNumber])
+                    PassengerFound = true;
+                PassengerNumber++;
+            }
+            if (pVehicle->pDriver == NULL && !PassengerFound)
+            {
+                PoolIndex = GetVehicleRef(pVehicle);
+                ModelIndex = pVehicle->GetModelIndex();
+                CGenericGameStorage::SaveDataToWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+                CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+                // unlike Android's, no train flags and no driver or passengers follow
+                pVehicle->Save();
+            }
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadVehiclePool()
+{
+    int NumOfVehiclesToLoad;
+    int NumOfVehiclesLoaded = 0;
+    int32 PoolIndex;
+    int32 ModelIndex;
+    CVehicle *pNewVehicle;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfVehiclesToLoad, sizeof(NumOfVehiclesToLoad));
+
+    // unlike Android's, no player flag kept, no train flags, no driver or passengers and no mission cleanup
+    while (NumOfVehiclesLoaded < NumOfVehiclesToLoad)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+
+        CStreaming::RequestModel(ModelIndex, STRFLAG_FORCE_LOAD);
+        CStreaming::LoadAllRequestedModels(false);
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(ModelIndex))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new (PoolIndex) CBoat(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAIN:
+            pNewVehicle = new (PoolIndex) CTrain(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new (PoolIndex) CBike(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new (PoolIndex) CBmx(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new (PoolIndex) CMonsterTruck(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new (PoolIndex) CQuadBike(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new (PoolIndex) CHeli(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new (PoolIndex) CPlane(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new (PoolIndex) CTrailer(ModelIndex, RANDOM_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new (PoolIndex) CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
+            break;
+        }
+
+        pNewVehicle->Load();
+
+        CCarCtrl::NumRandomCars--;
+        CCarCtrl::UpdateCarCount(pNewVehicle, false);
+
+        CWorld::Add(pNewVehicle);
+
+        NumOfVehiclesLoaded++;
+    }
+    return true;
+}
+
+bool CPools::SavePedPool()
+{
+    int NumOfPeds = 0;
+    CPed *pPed;
+    int SlotNo;
+    int32 IndexNo;
+    int32 ModelIndex;
+    int32 PedType;
+    UInt32 NoOfSlots = ms_pPedPool->GetSize();
+
+    // unlike Android's, only the player on foot is saved, and with no special character names
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pPed = ms_pPedPool->GetSlot(SlotNo);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
+            NumOfPeds++;
+    }
+
+    CGenericGameStorage::SaveDataToWorkBuffer(&NumOfPeds, sizeof(NumOfPeds));
+
+    for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)
+    {
+        pPed = ms_pPedPool->GetSlot(SlotNo);
+        if (pPed && !pPed->m_nPedFlags.bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
+        {
+            IndexNo = GetPedRef(pPed);
+            ModelIndex = pPed->GetModelIndex();
+            PedType = pPed->GetPedType();
+            CGenericGameStorage::SaveDataToWorkBuffer(&IndexNo, sizeof(IndexNo));
+            CGenericGameStorage::SaveDataToWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+            CGenericGameStorage::SaveDataToWorkBuffer(&PedType, sizeof(PedType));
+            pPed->Save();
+        }
+    }
+    return true;
+}
+
+bool CPools::LoadPedPool()
+{
+    int32 IndexNo;
+    int32 ModelIndex;
+    int32 PedType;
+    int NumOfPedToLoad;
+    int NumOfPedsLoaded = 0;
+    CPed *pNewPed = NULL;
+
+    CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfPedToLoad, sizeof(NumOfPedToLoad));
+
+    // unlike Android's, only the player is made again: no special characters, no models streamed, and no other peds
+    for (; NumOfPedsLoaded < NumOfPedToLoad; NumOfPedsLoaded++)
+    {
+        CGenericGameStorage::LoadDataFromWorkBuffer(&IndexNo, sizeof(IndexNo));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&PedType, sizeof(PedType));
+
+        if (PedType == PEDTYPE_PLAYER1)
+        {
+            pNewPed = new (IndexNo) CPlayerPed(0, false);
+            pNewPed->SetShootingAccuracy(100);
+            CWorld::Players[0].pPed = (CPlayerPed *)pNewPed;
+        }
+
+        pNewPed->Load();
+
+        CWorld::Add(pNewPed);
+    }
+    return true;
+}

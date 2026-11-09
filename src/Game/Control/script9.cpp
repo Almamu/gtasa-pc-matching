@@ -709,9 +709,6 @@ Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnti
     return FALSE;
 }
 
-#ifdef NONMATCHING
-// the original loads x, y and z of the position before storing any (into the variable whose address goes to
-// IsPointWithinSearchLight); cl stores each as it loads it. The rest is the same
 Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex)
 {
     Int32 ArrayIndex;
@@ -734,7 +731,6 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
 
     return FALSE;
 }
-#endif
 
 #ifdef NONMATCHING
 // the original stores SearchLightPoint2.y two instructions earlier, ahead of the faddp and fxch of the second distance;

@@ -15,6 +15,7 @@ _ZN13CEventScanner13ScanForEventsER4CPed,__placed_f607e30,0
 _ZN14CEntityScanner22ScanForEntitiesInRangeEiRK4CPed,__placed_f5ffa20,0
 _ZN14CEntityScanner5ClearEv,__placed_f5ff9d0,0
 _ZN15CEventEscalatorC2Ev,__placed_f5ff820,0
+_ZN15CEventEscalatorD0Ev,__placed_f602be0,0
 _ZN15CEventEscalatorD2Ev,__placed_f5ff860,0
 _ZN16CPedIntelligence10ClearTasksEbb,__placed_f601420,0
 _ZN16CPedIntelligence12ProcessFirstEv,__placed_f6073a0,0
@@ -503,6 +504,7 @@ loc_602ad5,__placed_f602a90,69
 loc_602b60,__placed_f602b50,16
 loc_602b72,__placed_f602b50,34
 loc_602bd0,__placed_f602b90,64
+loc_602bf8,__placed_f602be0,24
 loc_602c91,__placed_f602c00,145
 loc_602caf,__placed_f602c00,175
 loc_602d14,__placed_f602c00,276

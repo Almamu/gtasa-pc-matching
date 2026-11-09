@@ -3,6 +3,7 @@ name,label
 ??1CPedSaveStructure@@QAE@XZ,sub_5d28b0
 ??1CVehicleSaveStructure@@QAE@XZ,j_dummy_59ACD0_0
 ??1CWeapon@@QAE@XZ,_ZN7CWeaponD2Ev
+??3CVehicle@@SAXPAXH@Z,_ZN5CPoolI8CVehicle5CHeliE6DeleteEPS0_
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
@@ -59,11 +60,13 @@ name,label
 ?NumGarages@CGarages@@2IA,_ZN8CGarages10NumGaragesE
 ?NumMessages@CPickups@@2GA,_ZN8CPickups11NumMessagesE
 ?NumOfCarGenerators@CTheCarGenerators@@0HA,_ZN17CTheCarGenerators18NumOfCarGeneratorsE
+?NumRandomCars@CCarCtrl@@2HA,_ZN8CCarCtrl13NumRandomCarsE
 ?NumSetPieces@CSetPieces@@2HA,_ZN10CSetPieces12NumSetPiecesE
 ?NumberOfHospitalRestarts@CRestart@@2GA,_ZN8CRestart24NumberOfHospitalRestartsE
 ?NumberOfPoliceRestarts@CRestart@@2GA,_ZN8CRestart22NumberOfPoliceRestartsE
 ?OverridePosition@CRestart@@2VCVector@@A,_ZN8CRestart16OverridePositionE
 ?PedsKilledOfThisType@CStats@@2PAHA,_ZN6CStats20PedsKilledOfThisTypeE
+?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?PointOfAttack@CGangWars@@2VCVector@@A,_ZN9CGangWars13PointOfAttackE
 ?PoliceCarsCollected@CGarages@@2HA,_ZN8CGarages19PoliceCarsCollectedE
 ?PoliceRestartHeadings@CRestart@@2PAMA,_ZN8CRestart21PoliceRestartHeadingsE
@@ -149,11 +152,14 @@ name,label
 ?ms_bHasBought@CShopping@@0PA_NA,_ZN9CShopping13ms_bHasBoughtE
 ?ms_entryExitStack@CEntryExitManager@@2PAPAVCEntryExit@@A,_ZN17CEntryExitManager17ms_entryExitStackE
 ?ms_entryExitStackPosn@CEntryExitManager@@2HA,_ZN17CEntryExitManager21ms_entryExitStackPosnE
+?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numBuyableItems@CShopping@@0IA,_ZN9CShopping18ms_numBuyableItemsE
 ?ms_numPriceModifiers@CShopping@@0HA,_ZN9CShopping20ms_numPriceModifiersE
 ?ms_numTags@CTagManager@@0IA,_ZN11CTagManager10ms_numTagsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
+?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pPool@CIplStore@@2PAV?$CPool@UIplDef@@U1@@@A,_ZN9CIplStore8ms_pPoolE
+?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_priceModifiers@CShopping@@0PAUPriceModifier@1@A,_ZN9CShopping17ms_priceModifiersE
 ?ms_tagDesc@CTagManager@@0PAUTagDesc@1@A,_ZN11CTagManager10ms_tagDescE
 ?ms_user3dMarkers@C3dMarkers@@2PAUuser3dMarkers@1@A,_ZN10C3dMarkers16ms_user3dMarkersE

@@ -1,6 +1,7 @@
 label,base,offset
 AnimBlendHierarchy_init,__placed_f84bfd0,0
 CAnimManager__AddAnimation,__placed_f4d3aa0,0
+_ZN10CModelInfo12GetModelInfoE,__placed_f403da0,0
 _ZN12CAnimManager12GetAnimationEjPK10CAnimBlock,__placed_f4d39f0,0
 _ZN12CAnimManager12LoadAnimFileEP8RwStreambPA32_Kc,__placed_f4d47f0,0
 _ZN12CAnimManager12LoadAnimFileEPKc,__placed_f4d55d0,0
