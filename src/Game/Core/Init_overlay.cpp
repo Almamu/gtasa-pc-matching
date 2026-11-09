@@ -123,6 +123,13 @@
 extern char version_name[64];
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
 void CameraDestroy(RwCamera *camera);
+// defined in RwCam.cpp
+void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
+// defined in handy.cpp
+void CreateDebugFont();
+void sub_730830();  // PC only: called before CTxdStore::Initialise
+RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
+RpWorld *LightsCreate(RpWorld *world);
 int RsRwInitialize(void *param);
 void dummy_730AC0(int);  // no references say what it is
 // CAnimManager's ms_numAnimBlocks and ms_numAnimAssocDefinitions: these are their labels, and try-func.py checks a reference to
@@ -130,15 +137,120 @@ void dummy_730AC0(int);  // no references say what it is
 extern int32 ifpFilesAllocated;
 extern int32 animationStyleCount;
 
+// As in PedIntelligence.cpp (they belong in PedIntelligence.h, where Android has them), as far as this file needs them
+class CDecision
+{
+    friend class CDecisionMaker;
+private:
+    int m_tasks[6];  // 0x00
+    uint8 m_probs[6][4];  // 0x18
+    bool m_bools[6][2];  // 0x30
+public:
+    CDecision();
+    CDecision &operator=(const CDecision &src)
+    {
+        From(src);
+        return *this;
+    }
+    void SetDefault();
+private:
+    void From(const CDecision &src);
+};
+
+class CDecisionMaker
+{
+    friend class CDecisionMakerTypes;
+public:
+    enum
+    {
+        MAX_NUM_DECISIONS = 41
+    };
+private:
+    CDecision m_decisions[MAX_NUM_DECISIONS];
+public:
+    CDecisionMaker() { SetDefault(); }
+    CDecisionMaker &operator=(const CDecisionMaker &src)
+    {
+        From(src);
+        return *this;
+    }
+    void SetDefault()
+    {
+        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+        {
+            m_decisions[i].SetDefault();
+        }
+    }
+private:
+    void From(const CDecisionMaker &src)
+    {
+        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+        {
+            m_decisions[i] = src.m_decisions[i];
+        }
+    }
+};
+
 class CDecisionMakerTypes
 {
 public:
+    enum
+    {
+        MAX_NUM_DECISION_MAKER_TYPES = 20
+    };
+    int m_iNoOfDecisionMakers;  // 0x0000
+    CDecisionMaker m_decisionMakers[MAX_NUM_DECISION_MAKER_TYPES];  // 0x0004
+private:
+    int m_eventIndices[96];  // 0xc034
+    CDecisionMaker m_defaultRandomPedDecisionMaker;  // 0xc1b4
+    CDecisionMaker m_defaultMissionPedDecisionMaker;  // 0xcb50
+    CDecisionMaker m_defaultPlayerPedDecisionMaker;  // 0xd4ec
+    CDecisionMaker m_defaultRandomPedGroupDecisionMaker;  // 0xde88
+    CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
+public:
+    void LoadEventIndices();
     void LoadEventIndices(int *pMap, const char *pName);
+    // out of line on PC (004684f0, script.cpp's chunk)
+    static CDecisionMakerTypes *GetDecisionMakerTypes();
+    void SetDefaultRandomPedDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultMissionPedDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultPlayerPedDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultRandomPedGroupDecisionMaker(const CDecisionMaker &decisionMaker);
+    void SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker &decisionMaker);
 };
+
+inline void CDecisionMakerTypes::SetDefaultRandomPedDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultRandomPedDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultMissionPedDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultMissionPedDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultPlayerPedDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultPlayerPedDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultRandomPedGroupDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultRandomPedGroupDecisionMaker = decisionMaker;
+}
+
+inline void CDecisionMakerTypes::SetDefaultMissionPedGroupDecisionMaker(const CDecisionMaker &decisionMaker)
+{
+    m_defaultMissionPedGroupDecisionMaker = decisionMaker;
+}
 
 class CDecisionMakerTypesFileLoader
 {
 public:
+    // PC's has no indexToReplace (its callers push three arguments)
+    static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const bool8 bDecisionMakerForMission);
+    static bool LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker);
+    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
     static void LoadDefaultDecisionMaker();
 };
 
@@ -173,6 +285,79 @@ void ValidateVersion()
     LoadingScreen("Invalid version", NULL, NULL);
     while (true)
         ;
+}
+
+// PC only: InitialiseRenderWare chains this in front of the callback RenderWare had
+static rwD3D9DeviceRestoreCallBack savedD3DDeviceRestoreCallback;
+
+static void D3DDeviceRestoreCallback()
+{
+    if (savedD3DDeviceRestoreCallback)
+        savedD3DDeviceRestoreCallback();
+
+    if (g_realTimeShadowMan.m_initialised)
+        g_realTimeShadowMan.m_needReinit = true;
+    CMirrors::d3dRestored = true;
+}
+
+bool CGame::InitialiseRenderWare()
+{
+    RwBBox bbox;
+
+    ValidateVersion();
+    sub_730830();
+
+    CTxdStore::Initialise();
+    CVisibilityPlugins::Initialise();
+
+    Scene.camera = CameraCreate(RsGlobal.screenWidth, RsGlobal.screenHeight, TRUE);
+    if (Scene.camera == NULL)
+        return false;
+
+    TheCamera.Init();
+    TheCamera.SetRwCamera(Scene.camera);
+
+    RwCameraSetFarClipPlane(Scene.camera, 2000.0f);
+    RwCameraSetNearClipPlane(Scene.camera, 0.9f);
+
+    CameraSize(Scene.camera, NULL, 0.7f, 4.0f / 3.0f);
+
+    bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
+    bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
+
+    Scene.world = RpWorldCreate(&bbox);
+    if (Scene.world == NULL)
+    {
+        CameraDestroy(Scene.camera);
+        Scene.camera = NULL;
+        return false;
+    }
+
+    RpWorldAddCamera(Scene.world, Scene.camera);
+
+    LightsCreate(Scene.world);
+
+    CreateDebugFont();
+
+    CFont::Initialise();
+    CHud::Initialise();
+
+    CPlayerSkin::Initialise();
+
+    CPostEffects::Initialise();
+
+    m_pWorkingMatrix1 = RwMatrixCreate();
+    m_pWorkingMatrix2 = RwMatrixCreate();
+
+    savedD3DDeviceRestoreCallback = _rwD3D9DeviceGetRestoreCallback();
+    _rwD3D9DeviceSetRestoreCallback(D3DDeviceRestoreCallback);
+
+    return true;
+}
+
+bool DoHaspChecks()
+{
+    return true;
 }
 
 bool CGame::InitialiseEssentialsAfterRW()
@@ -520,6 +705,50 @@ void CPedStats::LoadPedStats()
     CFileMgr::CloseFile(fid);
 }
 
+void CDecisionMakerTypesFileLoader::LoadDefaultDecisionMaker()
+{
+    CDecisionMakerTypes::GetDecisionMakerTypes()->LoadEventIndices();
+
+    for (int8 i = 0; i < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES; i++)
+    {
+        UnloadDecisionMaker(i);
+    }
+
+    CDecisionMaker d;
+
+    d.SetDefault();
+    LoadDecisionMaker("RANDOM.ped", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultRandomPedDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("m_norm.ped", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultMissionPedDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("m_plyr.ped", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultPlayerPedDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("RANDOM.grp", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultRandomPedGroupDecisionMaker(d);
+
+    d.SetDefault();
+    LoadDecisionMaker("MISSION.grp", d);
+    CDecisionMakerTypes::GetDecisionMakerTypes()->SetDefaultMissionPedGroupDecisionMaker(d);
+
+    LoadDecisionMaker("GangMbr.ped", 0, false);
+    LoadDecisionMaker("Cop.ped", 0, false);
+    LoadDecisionMaker("R_Norm.ped", 0, false);
+    LoadDecisionMaker("R_Tough.ped", 0, false);
+    LoadDecisionMaker("R_Weak.ped", 0, false);
+    LoadDecisionMaker("Fireman.ped", 0, false);
+    LoadDecisionMaker("m_empty.ped", 0, false);
+    LoadDecisionMaker("Indoors.ped", 0, false);
+
+    LoadDecisionMaker("RANDOM.grp", 1, false);
+    LoadDecisionMaker("RANDOM2.grp", 1, false);
+}
+
 void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
 {
     int i;
@@ -686,4 +915,61 @@ void CPopulation::LoadCarGroups()
     }
 
     CFileMgr::CloseFile(fd);
+}
+
+uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
+{
+    if (pString[0] == 'H')
+        return MHIT_LEVEL_HIGH;
+    else if (pString[0] == 'L')
+        return MHIT_LEVEL_LOW;
+    else if (pString[0] == 'G')
+        return MHIT_LEVEL_GROUND;
+    else if (pString[0] == 'B')
+        return MHIT_LEVEL_BEHIND;
+    else if ((uint8)pString[0] == 'HL')
+        return MHIT_LEVEL_HIGH_LONG;
+    else if ((uint8)pString[0] == 'LL')
+        return MHIT_LEVEL_LOW_LONG;
+    else if ((uint8)pString[0] == 'GL')
+        return MHIT_LEVEL_GROUND_LONG;
+
+    return MHIT_LEVEL_NUM;
+}
+
+Int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
+{
+    tAudioEvent AudioEvent;
+    switch (nHitSound)
+    {
+    case 1:
+        AudioEvent = AUDIO_EVENT_PED_HIT_HIGH;
+        break;
+    case 2:
+        AudioEvent = AUDIO_EVENT_PED_HIT_LOW;
+        break;
+    case 3:
+        AudioEvent = AUDIO_EVENT_PED_HIT_GROUND;
+        break;
+    case 4:
+        AudioEvent = AUDIO_EVENT_PED_HIT_GROUND_KICK;
+        break;
+    case 5:
+        AudioEvent = AUDIO_EVENT_PED_HIT_HIGH_UNARMED;
+        break;
+    case 6:
+        AudioEvent = AUDIO_EVENT_PED_HIT_LOW_UNARMED;
+        break;
+    case 7:
+        AudioEvent = AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH;
+        break;
+    case 8:
+        AudioEvent = AUDIO_EVENT_PED_HIT_MARTIAL_KICK;
+        break;
+    default:
+        AudioEvent = AUDIO_EVENT_PED_HIT_LOW;
+        break;
+    }
+
+    return AudioEvent;
 }

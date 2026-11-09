@@ -354,6 +354,9 @@ public:
     float GetStrikeDamage(CPed *pPed);
     bool BeHitWhileBlocking(CPed *pPed, CPed *pAttacker, int8 nAttackCombo, int8 nAttackMove);
     static eMeleeCombo GetComboType(char *pComboName);
+    static void LoadMeleeData();
+    static uint8 GetHitLevel(const char *pString);
+    static Int16 GetHitSound(const int32 nHitSound);
 private:
     void StartAnim(CPed *pPed, int nNewMove);
     int8 GetAvailableComboSet(CPed *pPed, int8 nNextCommand);
