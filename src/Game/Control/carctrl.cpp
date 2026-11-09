@@ -2760,6 +2760,188 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
     }
 }
 
+#ifdef NONMATCHING
+// 137 bytes off, scheduling only: in the CColLine/CColSphere setup (42ed6e-42ee23) cl puts the integer copies (FrontPoint
+// and the temporaries' x, y and 0) before the x87 multiplies where the original puts them after; every instruction and
+// stack slot is the same. Tried: the temporaries in locals, `CVector * 1.5f`, moving Ratio, Sphere and FrontPoint, extra
+// locals. Unlike Android: FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
+// second vertical line test stores its low end in the point again, and the front's successful tests set FrontPoint.z last
+// (cl then merges them with the stored poly case as the original does). Android's ThisRoadObjectCouldMove stand-in
+// (#1184 there) has no trace here.
+void CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pCoors)
+{
+    CVector FrontPoint, RearPoint;
+    CVector VecAlongLength, ResultCoors;
+    float Elevation, SinElevation, CosElevation;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CVector HighPoint, Up;
+    float CarLength = (CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().y -
+                       CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMin().y) *
+                      0.95f;
+    float HeightSampleRangeUp = 3.0f;
+    float HeightSampleRangeDown = 3.0f;
+
+    if (pVehicle->AutoPilot.FramesFloating > 16)
+    {
+        HeightSampleRangeUp = 100.0f;
+        HeightSampleRangeDown = 100.0f;
+    }
+
+    CVector OldForward = pVehicle->GetMatrix().GetForward();
+
+    VecAlongLength = pVehicle->GetMatrix().GetForward();
+
+    RearPoint.x = pVehicle->GetPosition().x - CarLength * VecAlongLength.x * 0.5f;
+    RearPoint.y = pVehicle->GetPosition().y - CarLength * VecAlongLength.y * 0.5f;
+
+    FrontPoint.x = pCoors->x;
+    FrontPoint.y = pCoors->y;
+
+    CColLine Line;
+    Line.m_vecStart = CVector(RearPoint.x, RearPoint.y, 0.0f);
+    Line.m_vecEnd = Line.m_vecStart + 1.5f * CVector(VecAlongLength.x, VecAlongLength.y, 0.0f);
+    CColSphere Sphere;
+    Sphere.m_vecCentre = CVector(FrontPoint.x, FrontPoint.y, 0.0f);
+    Sphere.m_fRadius = CarLength;
+    float Ratio = 1.0f;
+    CColPoint Result;
+
+    if (CCollision::ProcessLineSphere(Line, Sphere, Result, Ratio))
+    {
+        RearPoint.x = Result.GetPosition().x;
+        RearPoint.y = Result.GetPosition().y;
+    }
+    else
+    {
+        float Length = CMaths::Sqrt((FrontPoint.x - RearPoint.x) * (FrontPoint.x - RearPoint.x) +
+                                    (FrontPoint.y - RearPoint.y) * (FrontPoint.y - RearPoint.y));
+
+        RearPoint.x = (RearPoint.x - FrontPoint.x) * (CarLength / Length) + FrontPoint.x;
+        RearPoint.y = (RearPoint.y - FrontPoint.y) * (CarLength / Length) + FrontPoint.y;
+    }
+
+    float TestHeight = CarLength * VecAlongLength.z * 0.5f + pVehicle->GetPosition().z;
+    FrontPoint.z = TestHeight - HeightSampleRangeDown;
+    HighPoint = FrontPoint;
+    HighPoint.z = TestHeight + HeightSampleRangeUp;
+    pVehicle->AutoPilot.FramesFloating++;
+
+    if (!CCollision::IsStoredPolyStillValidVerticalLine(HighPoint, FrontPoint.z, TestColPoint,
+                                                        &pVehicle->StoredCollPolys[0]))
+    {
+        HighPoint.z = TestHeight + 1.5f;
+        FrontPoint.z = TestHeight - 2.0f;
+        if (CWorld::ProcessVerticalLine(HighPoint, FrontPoint.z, TestColPoint, TestEntity, true, false, false, false,
+                                        false, false, &pVehicle->StoredCollPolys[0]))
+        {
+            pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+            pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+            pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+            pVehicle->AutoPilot.FramesFloating = 0;
+            FrontPoint.z = TestColPoint.GetPosition().z;
+        }
+        else
+        {
+            HighPoint.z = TestHeight + HeightSampleRangeUp;
+            FrontPoint.z = TestHeight - HeightSampleRangeDown;
+            if (CWorld::ProcessVerticalLine(HighPoint, FrontPoint.z, TestColPoint, TestEntity, true, false, false,
+                                            false, false, false, &pVehicle->StoredCollPolys[0]))
+            {
+                pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+                pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+                pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+                pVehicle->AutoPilot.FramesFloating = 0;
+                FrontPoint.z = TestColPoint.GetPosition().z;
+            }
+            else
+            {
+                FrontPoint.z = pVehicle->LastFrontHeight;
+            }
+        }
+    }
+    else
+    {
+        FrontPoint.z = TestColPoint.GetPosition().z;
+    }
+    pVehicle->LastFrontHeight = FrontPoint.z;
+
+    TestHeight = pVehicle->GetPosition().z - CarLength * VecAlongLength.z * 0.5f;
+    RearPoint.z = TestHeight - HeightSampleRangeDown;
+    HighPoint = RearPoint;
+    HighPoint.z = TestHeight + HeightSampleRangeUp;
+
+    if (!CCollision::IsStoredPolyStillValidVerticalLine(HighPoint, RearPoint.z, TestColPoint,
+                                                        &pVehicle->StoredCollPolys[1]))
+    {
+        RearPoint.z = TestHeight - 2.0f;
+        HighPoint.z = TestHeight + 1.5f;
+        if (CWorld::ProcessVerticalLine(HighPoint, RearPoint.z, TestColPoint, TestEntity, true, false, false, false,
+                                        false, false, &pVehicle->StoredCollPolys[1]))
+        {
+            RearPoint.z = TestColPoint.GetPosition().z;
+            pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+            pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+            pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+            pVehicle->AutoPilot.FramesFloating = 0;
+        }
+        else
+        {
+            RearPoint.z = TestHeight - HeightSampleRangeDown;
+            HighPoint.z = TestHeight + HeightSampleRangeUp;
+            if (CWorld::ProcessVerticalLine(HighPoint, RearPoint.z, TestColPoint, TestEntity, true, false, false,
+                                            false, false, false, &pVehicle->StoredCollPolys[1]))
+            {
+                RearPoint.z = TestColPoint.GetPosition().z;
+                pVehicle->pEntityWeAreOnForVisibilityCheck = TestEntity;
+                pVehicle->m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+                pVehicle->m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+                pVehicle->AutoPilot.FramesFloating = 0;
+            }
+            else
+            {
+                RearPoint.z = pVehicle->LastRearHeight;
+            }
+        }
+    }
+    else
+    {
+        RearPoint.z = TestColPoint.GetPosition().z;
+    }
+    pVehicle->LastRearHeight = RearPoint.z;
+
+    Elevation = CMaths::ATan((FrontPoint.z - RearPoint.z) / CarLength);
+    CosElevation = CMaths::Cos(Elevation);
+    SinElevation = CMaths::Sin(Elevation);
+
+    pVehicle->GetMatrix().GetRight().x = (FrontPoint.y - RearPoint.y) / CarLength;
+    pVehicle->GetMatrix().GetRight().y = -(FrontPoint.x - RearPoint.x) / CarLength;
+    pVehicle->GetMatrix().GetRight().z = 0.0f;
+
+    pVehicle->GetMatrix().GetForward().x = -CosElevation * pVehicle->GetMatrix().GetRight().y;
+    pVehicle->GetMatrix().GetForward().y = CosElevation * pVehicle->GetMatrix().GetRight().x;
+    pVehicle->GetMatrix().GetForward().z = SinElevation;
+
+    Up = CrossProduct(pVehicle->GetMatrix().GetRight(), pVehicle->GetMatrix().GetForward());
+    pVehicle->GetMatrix().GetUp().x = Up.x;
+    pVehicle->GetMatrix().GetUp().y = Up.y;
+    pVehicle->GetMatrix().GetUp().z = Up.z;
+
+    ResultCoors = (RearPoint + FrontPoint) * 0.5f;
+    ResultCoors.z += pVehicle->GetHeightAboveRoad();
+
+    pVehicle->UpdateLightingFromStoredPolys();
+
+    pVehicle->SetPosition(ResultCoors);
+
+    CVector CrossP = CrossProduct(pVehicle->GetMatrix().GetForward(), OldForward);
+    float SteerAngle = CrossP.z * -10.0f;
+    SteerAngle = MIN(SteerAngle, 0.5f);
+    SteerAngle = MAX(SteerAngle, -0.5f);
+    pVehicle->SetSteerAngle(SteerAngle);
+}
+#endif
+
 void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
 {
     if (FindPlayerVehicle(-1, false))
@@ -7360,6 +7542,200 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP;
     }
 }
+
+#ifdef NONMATCHING
+// 7 bytes off: in the distance to the bend cl stores Link1X (`fstp [esp+0x10]`) before the first GetPosition()'s
+// `lea ebp, [eax+0x30]`, the original after it. Tried: dropping SteerIn, Orientation1/2, DiffLength or Link2X/Y's
+// initialisers, an if/return GetPosition(), m_vehicleType, sqrtf, a DistToBend local, the link order. Unlike Android: the
+// angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test returns on its own
+// (the first one before the registers are saved), the direction products are bracketed, and SteerInForBend isn't a
+// local: the original computes `2 * OrientationDiff / PI` again at each use.
+bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3,
+                                   CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2, Int8 InvertDirLink3,
+                                   Int8 InvertDirLink4, float Speed, float *pTargetOrientation,
+                                   float *pSpeedMultiplierBend, float *pBendAngle, float *pDistToBend,
+                                   CVector *pInPoint)
+{
+    float MinimumTurn, MinimumTurn_WideRoad, SlowdownForBend;
+
+    if (Link1.IsEmpty())
+        return false;
+    if (Link2.IsEmpty())
+        return false;
+
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+    {
+        MinimumTurn = 20.0f * PI / 180.0f;
+        MinimumTurn_WideRoad = 40.0f * PI / 180.0f;
+        SlowdownForBend = 50.0f;
+    }
+    else
+    {
+        MinimumTurn = 30.0f * PI / 180.0f;
+        MinimumTurn_WideRoad = 60.0f * PI / 180.0f;
+        SlowdownForBend = 40.0f;
+    }
+
+    *pSpeedMultiplierBend = 1.0f;
+
+    if (!ThePaths.IsRegionLoaded(Link1))
+        return false;
+    if (!ThePaths.IsRegionLoaded(Link2))
+        return false;
+
+    CCarPathLink *pLink1 = ThePaths.FindLinkPointer(Link1);
+    CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
+
+    // how far away is the bend?
+    float Link1X = pLink1->GetCoorsX();
+    float Link1Y = pLink1->GetCoorsY();
+    *pDistToBend = CMaths::Sqrt((Link1X - pVehicle->GetPosition().x) * (Link1X - pVehicle->GetPosition().x) +
+                                (Link1Y - pVehicle->GetPosition().y) * (Link1Y - pVehicle->GetPosition().y));
+
+    if (*pDistToBend > 60.0f)
+        return false;
+
+    // skip very short links
+    if (!Link3.IsEmpty())
+    {
+        CCarPathLink *pLink3 = ThePaths.FindLinkPointer(Link3);
+        if ((pLink2->GetCoorsX() - pLink3->GetCoorsX()) * (pLink2->GetCoorsX() - pLink3->GetCoorsX()) +
+                (pLink2->GetCoorsY() - pLink3->GetCoorsY()) * (pLink2->GetCoorsY() - pLink3->GetCoorsY()) <
+            10.0f * 10.0f)
+        {
+            pLink2 = pLink3;
+            InvertDirLink2 = InvertDirLink3;
+        }
+
+        if (!Link4.IsEmpty())
+        {
+            CCarPathLink *pLink4 = ThePaths.FindLinkPointer(Link4);
+            if ((pLink2->GetCoorsX() - pLink4->GetCoorsX()) * (pLink2->GetCoorsX() - pLink4->GetCoorsX()) +
+                    (pLink2->GetCoorsY() - pLink4->GetCoorsY()) * (pLink2->GetCoorsY() - pLink4->GetCoorsY()) <
+                10.0f * 10.0f)
+            {
+                pLink2 = pLink4;
+                InvertDirLink2 = InvertDirLink4;
+            }
+        }
+    }
+
+    float Link2X = pLink2->GetCoorsX();
+    float Link2Y = pLink2->GetCoorsY();
+
+    float Dir1X = (pLink1->DirXb * 0.01f) * InvertDirLink1;
+    float Dir1Y = (pLink1->DirYb * 0.01f) * InvertDirLink1;
+    float Dir2X = (pLink2->DirXb * 0.01f) * InvertDirLink2;
+    float Dir2Y = (pLink2->DirYb * 0.01f) * InvertDirLink2;
+
+    // how sharp is the bend?
+    float Orientation1 =
+        CGeneral::GetATanOfXY(pVehicle->GetMatrix().GetForward().x, pVehicle->GetMatrix().GetForward().y);
+    float Orientation2 = CGeneral::GetATanOfXY(Dir2X, Dir2Y);
+
+    float OrientationDiff = Orientation1 - Orientation2;
+
+    while (OrientationDiff > PI)
+        OrientationDiff -= TWOPI;
+    while (OrientationDiff < -PI)
+        OrientationDiff += TWOPI;
+
+    if (ABS(OrientationDiff) < MinimumTurn)
+        return false;
+
+    if (pLink2->LanesTo + pLink2->LanesFro >= 4 && pLink1->LanesTo + pLink1->LanesFro >= 4 &&
+        ABS(OrientationDiff) < MinimumTurn_WideRoad)
+        return false;
+
+    *pBendAngle = OrientationDiff;
+
+    // the outermost lanes of the first link: the one nearest the second link is where we cut the corner from
+    float CandidateA_X = Link1X + Dir1Y * (pLink1->LanesTo - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float CandidateA_Y = Link1Y - Dir1X * (pLink1->LanesTo - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float CandidateB_X = Link1X - Dir1Y * (pLink1->LanesFro - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float CandidateB_Y = Link1Y + Dir1X * (pLink1->LanesFro - 1.0f + pLink1->OneWayLaneOffset()) * LANE_WIDTH;
+    float ClosestPoint1X, ClosestPoint1Y;
+    float ClosestPoint2X, ClosestPoint2Y;
+    float OutSidePointX, OutSidePointY;
+
+    if ((CandidateA_X - Link2X) * (CandidateA_X - Link2X) + (CandidateA_Y - Link2Y) * (CandidateA_Y - Link2Y) <
+        (CandidateB_X - Link2X) * (CandidateB_X - Link2X) + (CandidateB_Y - Link2Y) * (CandidateB_Y - Link2Y))
+    {
+        ClosestPoint1X = CandidateA_X;
+        ClosestPoint1Y = CandidateA_Y;
+        OutSidePointX = CandidateB_X;
+        OutSidePointY = CandidateB_Y;
+    }
+    else
+    {
+        ClosestPoint1X = CandidateB_X;
+        ClosestPoint1Y = CandidateB_Y;
+        OutSidePointX = CandidateA_X;
+        OutSidePointY = CandidateA_Y;
+    }
+
+    // don't swing out too far
+    CVector2D Diff(OutSidePointX - ClosestPoint1X, OutSidePointY - ClosestPoint1Y);
+    float DiffLength = Diff.Magnitude();
+    if (DiffLength > 11.0f)
+    {
+        OutSidePointX = ClosestPoint1X + Diff.x * (11.0f / DiffLength);
+        OutSidePointY = ClosestPoint1Y + Diff.y * (11.0f / DiffLength);
+    }
+
+    // the lane of the second link nearest the first link
+    CandidateA_X = Link2X + Dir2Y * (pLink2->LanesTo - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+    CandidateA_Y = Link2Y - Dir2X * (pLink2->LanesTo - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+    CandidateB_X = Link2X - Dir2Y * (pLink2->LanesFro - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+    CandidateB_Y = Link2Y + Dir2X * (pLink2->LanesFro - 1.0f + pLink2->OneWayLaneOffset()) * LANE_WIDTH;
+
+    if ((CandidateA_X - Link1X) * (CandidateA_X - Link1X) + (CandidateA_Y - Link1Y) * (CandidateA_Y - Link1Y) <
+        (CandidateB_X - Link1X) * (CandidateB_X - Link1X) + (CandidateB_Y - Link1Y) * (CandidateB_Y - Link1Y))
+    {
+        ClosestPoint2X = CandidateA_X;
+        ClosestPoint2Y = CandidateA_Y;
+    }
+    else
+    {
+        ClosestPoint2X = CandidateB_X;
+        ClosestPoint2Y = CandidateB_Y;
+    }
+
+    // where the two lanes cross is the point to aim for (the corner itself when the links are about parallel)
+    // original bug: the y test lacks its `< 0.1f`, so it holds whenever the y directions differ at all
+    if (ABS(Dir1X - Dir2X) < 0.1f && ABS(Dir1Y - Dir2Y))
+    {
+        pInPoint->x = ClosestPoint1X;
+        pInPoint->y = ClosestPoint1Y;
+    }
+    else
+    {
+        FindIntersection2Lines(ClosestPoint1X, ClosestPoint1Y, Dir1X, Dir1Y, ClosestPoint2X, ClosestPoint2Y, Dir2X,
+                               Dir2Y, &pInPoint->x, &pInPoint->y);
+    }
+
+    if (*pDistToBend < SlowdownForBend)
+    {
+        *pSpeedMultiplierBend =
+            1.0f - MIN(1.0f, ABS(2.0f * OrientationDiff / PI)) * 0.6f * (SlowdownForBend - *pDistToBend) / SlowdownForBend;
+    }
+
+    // the distance before the bend at which to steer for the inside point: the DWARF's SteerIn (line 8823), the
+    // compare on 8824
+    float SteerIn = MIN(1.0f, ABS(2.0f * OrientationDiff / PI)) * 20.0f * MAX(0.2f, MIN(1.0f, Speed / 30.0f));
+    if (*pDistToBend < SteerIn)
+    {
+        *pTargetOrientation =
+            CGeneral::GetATanOfXY(pInPoint->x - pVehicle->GetPosition().x, pInPoint->y - pVehicle->GetPosition().y);
+    }
+    else
+    {
+        *pTargetOrientation =
+            CGeneral::GetATanOfXY(OutSidePointX - pVehicle->GetPosition().x, OutSidePointY - pVehicle->GetPosition().y);
+    }
+    return true;
+}
+#endif
 
 // Android keeps the two squared speeds in locals (SqrSpeedUs, SqrSpeedPlayer); with them, the distance's x term loads
 // its two GetPosition() factors the other way round
