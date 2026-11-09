@@ -16,6 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 438f80,src/Game/Control/cheat.cpp,?FoggyWeatherCheat@CCheat@@SAXXZ,matching,16,90,,,,
 438f90,src/Game/Control/cheat.cpp,?FastTimeCheat@CCheat@@SAXXZ,matching,48,90,,,,
 438fc0,src/Game/Control/cheat.cpp,?SlowTimeCheat@CCheat@@SAXXZ,matching,48,90,,,,
+438ff0,src/Game/Control/cheat.cpp,?SuicideCheat@CCheat@@SAXXZ,matching,224,90,837510,32,cc,837510
 4390d0,src/Game/Control/cheat.cpp,?PinkCarsCheat@CCheat@@SAXXZ,matching,32,90,,,,
 4390f0,src/Game/Control/cheat.cpp,?BlackCarsCheat@CCheat@@SAXXZ,matching,32,90,,,,
 439110,src/Game/Control/cheat.cpp,?FatCheat@CCheat@@SAXXZ,matching,64,90,,,,
@@ -34,6 +35,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 439590,src/Game/Control/cheat.cpp,?SandstormCheat@CCheat@@SAXXZ,matching,16,90,,,,
 4395a0,src/Game/Control/cheat.cpp,?PredatorCheat@CCheat@@SAXXZ,matching,16,90,,,,
 4395b0,src/Game/Control/cheat.cpp,?ParachuteCheat@CCheat@@SAXXZ,matching,80,90,,,,
+439600,src/Game/Control/cheat.cpp,?JetpackCheat@CCheat@@SAXXZ,matching,192,90,837530,32,cc,837530
 4396c0,src/Game/Control/cheat.cpp,?NotWantedCheat@CCheat@@SAXXZ,matching,48,90,,,,
 4396f0,src/Game/Control/cheat.cpp,?WantedCheat@CCheat@@SAXXZ,matching,32,90,,,,
 439710,src/Game/Control/cheat.cpp,?RiotCheat@CCheat@@SAXXZ,matching,16,90,,,,
@@ -45,6 +47,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4399d0,src/Game/Control/cheat.cpp,?VehicleSkillsCheat@CCheat@@SAXXZ,matching,64,90,,,,
 439a10,src/Game/Control/cheat.cpp,?ClearVehiclePopulationCheats@CCheat@@SAXW4eCheat@1@@Z,matching,112,90,,,,
 439af0,src/Game/Control/cheat.cpp,?DoCheats@CCheat@@SAXXZ,matching,48,90,,,,
+439b20,src/Game/Control/cheat.cpp,?MayhemCheat@CCheat@@SAXXZ,matching,336,90,837550,32,cc,837550
+439c70,src/Game/Control/cheat.cpp,?EverybodyAttacksPlayerCheat@CCheat@@SAXXZ,matching,272,90,837570,32,cc,837570
 439d80,src/Game/Control/cheat.cpp,?BlowUpCarsCheat@CCheat@@SAXXZ,matching,80,90,,,,
 439dd0,src/Game/Control/cheat.cpp,?VillagePeopleCheat@CCheat@@SAXXZ,matching,128,90,,,,
 439e50,src/Game/Control/cheat.cpp,?NinjaCheat@CCheat@@SAXXZ,matching,272,90,,,,

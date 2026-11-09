@@ -1,11 +1,21 @@
+#include <stdlib.h>
 #include "phones.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
+#include "../Core/Camera.h"
+#include "../Core/General.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Vector2D.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Peds/Ped.h"
 #include "../Text/messages.h"
 // for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84a180)
@@ -164,6 +174,148 @@ bool CPhoneInfo::PhoneAtThisPosition(CVector vecPos)
     }
 
     return false;
+}
+
+void CPhoneInfo::Update()
+{
+    Int32 i;
+    float PlayerX, PlayerY, NewHeading, DistSqr;
+    CVector2D vecDiff;
+    bool bPlayerOnFoot;
+    bool bIsRinging;
+    CAnimBlendAssociation *pAnim;
+    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+
+    if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer)
+    {
+        pPlayer->MakePlayerSafe(false, 10000.0f);
+
+        TheCamera.SetWideScreenOff();
+
+        bDisplayingPhoneMessage = false;
+        pPhoneDisplayingMessages = NULL;
+
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PHONE_TALK);
+        if (pAnim && pAnim->GetBlendAmount() > 0.5f)
+        {
+            pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_PHONE_OUT,
+                                                 8.0f);
+            pAnim->ClearFlag(ASSOC_DELETEFADEDOUT);
+            pAnim->SetFinishCallback(PhonePutDownCB, pPlayerPed);
+        }
+        else
+        {
+            CPad::GetPad(0)->EnableControlsPhones();
+            if (pPlayerPed->GetPedState() == PED_MAKE_PHONECALL)
+                pPlayerPed->SetPedState(PED_IDLE);
+        }
+    }
+
+    if (FindPlayerVehicle(-1, false))
+    {
+        bPlayerOnFoot = false;
+        PlayerX = FindPlayerVehicle(-1, false)->GetPosition().x;
+        PlayerY = FindPlayerVehicle(-1, false)->GetPosition().y;
+    }
+    else
+    {
+        bPlayerOnFoot = true;
+        PlayerX = pPlayerPed->GetPosition().x;
+        PlayerY = pPlayerPed->GetPosition().y;
+    }
+
+    for (i = 0; i < nNumScriptPhones; i++)
+    {
+        if (ms_aPhone[i].bNearBy)
+        {
+            switch (ms_aPhone[i].nState)
+            {
+            case SCRIPT_RINGING_MESSAGEONCE:
+            case SCRIPT_RINGING_MESSAGEREPEATEDLY:
+            case SCRIPT_RINGING_MESSAGEREPEATEDLY_ALREADY:
+                // FAKEMATCH (#1224): the flag set this way, rather than Android's if/else, gets the original's tests and still
+                // inlines the GetMatrix below; testing the condition directly leaves it a call
+                bIsRinging = false;
+                if (!bPickingUpPhone && (CTimer::GetTimeInMilliseconds() / 1880) & 1)
+                    bIsRinging = true;
+                if (bIsRinging)
+                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (rand() & 1023) / 16000.0f;
+                else
+                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f;
+                ms_aPhone[i].pEntity->UpdateRwMatrix();
+                ms_aPhone[i].pEntity->UpdateRwFrame();
+
+                if (bPlayerOnFoot && !bPickingUpPhone && pPlayerPed->IsPedInControl())
+                {
+                    if (ABS(PlayerX - ms_aPhone[i].vecPosition.x) < 1.0f &&
+                        ABS(PlayerY - ms_aPhone[i].vecPosition.y) < 1.0f)
+                    {
+                        vecDiff.x = PlayerX - ms_aPhone[i].vecPosition.x;
+                        vecDiff.y = PlayerY - ms_aPhone[i].vecPosition.y;
+                        if ((vecDiff.x * ms_aPhone[i].pEntity->GetMatrix().GetForward().x +
+                             vecDiff.y * ms_aPhone[i].pEntity->GetMatrix().GetForward().y) /
+                                vecDiff.Magnitude() <
+                            -0.85f)
+                        {
+                            NewHeading = CGeneral::GetATanOfXY(PlayerX - ms_aPhone[i].pEntity->GetPosition().x,
+                                                               PlayerY - ms_aPhone[i].pEntity->GetPosition().y);
+                            NewHeading += PI / 2.0f;
+                            if (NewHeading > TWOPI)
+                                NewHeading -= TWOPI;
+
+                            pPlayerPed->m_fCurrentHeading = NewHeading;
+                            pPlayerPed->m_fDesiredHeading = NewHeading;
+                            pPlayerPed->SetHeading(NewHeading);
+                            pPlayerPed->SetPedState(PED_MAKE_PHONECALL);
+                            CPad::GetPad(0)->DisableControlsPhones();
+                            TheCamera.SetWideScreenOn();
+                            pPlayer->MakePlayerSafe(true, 10000.0f);
+                            pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
+                                                                 ANIM_STD_PHONE_IN, 4.0f);
+                            pAnim->SetFinishCallback(PhonePickUpCB, &ms_aPhone[i]);
+                            pCallBackPed = pPlayerPed;
+                            bPickingUpPhone = true;
+                        }
+                    }
+                }
+                break;
+            case SCRIPT_QUIET_MESSAGEONCE:
+                break;
+            case SCRIPT_QUIET_MESSAGEREPEATEDLY:
+                if (CTimer::GetTimeInMilliseconds() - ms_aPhone[i].TimeStuffHappened > 60000)
+                    ms_aPhone[i].nState = SCRIPT_RINGING_MESSAGEREPEATEDLY_ALREADY;
+                break;
+            case SCRIPT_RINGING_NOMESSAGE:
+                if ((CTimer::GetTimeInMilliseconds() / 1880) & 1)
+                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (rand() & 1023) / 16000.0f;
+                else
+                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f;
+                ms_aPhone[i].pEntity->UpdateRwMatrix();
+                ms_aPhone[i].pEntity->UpdateRwFrame();
+                break;
+            }
+
+            DistSqr = (TheCamera.GetPosition().x - ms_aPhone[i].vecPosition.x) *
+                          (TheCamera.GetPosition().x - ms_aPhone[i].vecPosition.x) +
+                      (TheCamera.GetPosition().y - ms_aPhone[i].vecPosition.y) *
+                          (TheCamera.GetPosition().y - ms_aPhone[i].vecPosition.y);
+            if (DistSqr > 10000.0f)
+                ms_aPhone[i].bNearBy = false;
+        }
+        else
+        {
+            if (((ms_aPhone[i].pEntity->RandomSeed + CTimer::m_FrameCounter) & 15) == 0)
+            {
+                DistSqr = (TheCamera.GetPosition().x - ms_aPhone[i].vecPosition.x) *
+                              (TheCamera.GetPosition().x - ms_aPhone[i].vecPosition.x) +
+                          (TheCamera.GetPosition().y - ms_aPhone[i].vecPosition.y) *
+                              (TheCamera.GetPosition().y - ms_aPhone[i].vecPosition.y);
+                if (DistSqr < 6400.0f)
+                    ms_aPhone[i].bNearBy = true;
+            }
+        }
+    }
 }
 
 #ifdef NONMATCHING

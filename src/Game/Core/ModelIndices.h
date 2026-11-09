@@ -185,6 +185,11 @@ extern UInt16 miYtMainBody2;  // Android's MI_YT_MAIN_BODY2
 extern UInt16 miBballCol;  // Android's MI_BASKETBALL
 extern UInt16 miPunchbagnu;  // Android's MI_PUNCHBAG
 extern UInt16 miImyBbox;  // Android's MI_IMY_GRAY_CRATE
+extern UInt16 miBarBarrier10;  // Android's MI_FENCE
+extern UInt16 miBarBarrier12;  // Android's MI_FENCE2
+extern UInt16 miBomb;  // Android's MI_FREEFALL_BOMB
+extern UInt16 miAbCarcass;  // Android's MI_HANGING_CARCASS
+extern UInt16 miKmbAtm3;  // Android's MI_ATM
 
 // inline in Android's (modelindices.h lines 981-984 in its DWARF); PC's out-of-line copy is 59f050, among HandObject.cpp's
 inline bool IsMIMagnet(UInt32 MI)

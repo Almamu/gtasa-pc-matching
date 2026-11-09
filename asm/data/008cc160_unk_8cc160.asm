@@ -984,64 +984,37 @@ public MI_TRAFFICLIGHTS_4
 public MI_TRAFFICLIGHTS_5
 public MI_TRAFFICLIGHTS_GAY
 public _miLamppost1
-public MI_SINGLESTREETLIGHTS1
 public _miLamppost2
-public MI_SINGLESTREETLIGHTS2
 public _miLamppost3
-public MI_SINGLESTREETLIGHTS3
 public _miDoublestreetlight1
-public MI_DOUBLESTREETLIGHTS
 public _miStreetlamp1
-public MI_STREETLAMP1
 public _miStreetlamp2
-public MI_STREETLAMP2
 public _miDocCraneCab0
-public MODELID_CRANE_1
 public _miDocCraneCab01
-public MODELID_CRANE_2
 public _miDocCraneCab02
-public MODELID_CRANE_3
 public _miDocCraneCab03
-public MODELID_CRANE_4
 public _miBoatcraneleg0
-public MODELID_CRANE_5
 public _miLODnetopa0
-public MODELID_CRANE_6
 public MI_PARKINGMETER
 public _miParkingmeterG
-public MI_PARKINGMETER2
 public _miMallFans
-public MI_MALLFAN
 public _miHtlFanRotateNt
-public MI_HOTELFAN_NIGHT
 public _miHtlFanRotateDy
-public MI_HOTELFAN_DAY
 public _miHotroomfan
-public MI_HOTROOMFAN
 public MI_PHONEBOOTH1
 public _miWastebin
-public MI_WASTEBIN
 public _miBin1
-public MI_BIN
 public _miPostbox1
-public MI_POSTBOX1
 public _miNewsstand1
-public MI_NEWSSTAND
 public _miTrafficcone
-public MI_TRAFFICCONE
 public _miDump1
-public MI_DUMP1
 public MI_ROADWORKBARRIER1
 public MI_ROADBLOCKFUCKEDCAR1
 public MI_ROADBLOCKFUCKEDCAR2
 public _miBussign1
-public MI_BUSSIGN1
 public _miNoparkingsign
-public MI_NOPARKINGSIGN1
 public _miPhonesign
-public MI_PHONESIGN
 public _miFireHydrant
-public MI_FIRE_HYDRANT
 public MI_COLLECTABLE1
 public MI_MONEY
 public MI_CARMINE
@@ -1060,7 +1033,6 @@ public MI_PICKUP_BRIBE
 public MI_PICKUP_KILLFRENZY
 public MI_PICKUP_CAMERA
 public _miGunPara
-public MI_PICKUP_PARACHUTE
 public MI_PICKUP_REVENUE
 public MI_PICKUP_SAVEGAME
 public MI_PICKUP_PROPERTY
@@ -1068,97 +1040,57 @@ public MI_PICKUP_PROPERTY_FORSALE
 public MI_PICKUP_CLOTHES
 public MI_PICKUP_2P_KILLFRENZY
 public _mi2player
-public MI_PICKUP_2P_COOP
 public _miBollardlight
-public MI_BOLLARDLIGHT
 public _miBarBarrier10
-public MI_FENCE
 public _miBarBarrier12
-public MI_FENCE2
 public MI_BUOY
 public _miParktable1
-public MI_PARKTABLE
 public _miLamppost1_1
-public MI_LAMPPOST1
 public _miMlamppost
-public MI_MLAMPPOST
 public _miRoadworkbarrier
-public MI_BARRIER1
 public _miLittlehaPolice
-public MI_LITTLEHA_POLICE
 public _miTelgrphpole02
-public MI_TELPOLE02
 public _miTrafficlight1_0
-public MI_TRAFFICLIGHT01
 public MI_PARKBENCH
 public _miOdLightbeam
-public MI_LIGHTBEAM
 public _miApRadar101
-public MI_AIRPORTRADAR
 public _miRcbomb
-public MI_RCBOMB
 public MI_BEACHBALL
 public _miSandcastle1
-public MI_SANDCASTLE1
 public _miSandcastle2
-public MI_SANDCASTLE2
 public MI_JELLYFISH
 public MI_JELLYFISH01
 public _miFish1single
-public MI_FISH1SINGLE
 public _miFish1s
-public MI_FISH1S
 public _miFish2single
-public MI_FISH2SINGLE
 public _miFish2s
-public MI_FISH2S
 public _miFish3single
-public MI_FISH3SINGLE
 public _miFish3s
-public MI_FISH3S
 public _miTurtle
-public MI_TURTLE
 public _miDolphin
-public MI_DOLPHIN
 public _miShark
-public MI_SHARK
 public _miSubmarine
-public MI_SUBMARINE
 public MI_ESCALATORSTEP
 public MI_ESCALATORSTEP8
 public _miLoungeWoodUp
-public MI_LOUNGE_WOOD_UP
 public _miLoungeTowelUp
-public MI_LOUNGE_TOWEL_UP
 public _miLoungeWoodDn
-public MI_LOUNGE_WOOD_DN
 public _miLotion
-public MI_LOTION
 public MI_BEACHTOWEL01
 public _miBeachtowel02
-public MI_BEACHTOWEL02
 public _miBeachtowel03
-public MI_BEACHTOWEL03
 public MI_BEACHTOWEL04
 public _miBlimpNight
-public MI_BLIMP_NIGHT
 public _miBlimpDay
-public MI_BLIMP_DAY
 public _miYtMainBody
-public MI_YT_MAIN_BODY
 public _miYtMainBody2
-public MI_YT_MAIN_BODY2
 public MI_SAMSITE
 public MI_SAMSITE2
 public MI_TRAINCROSSING
 public _miTraincross1
-public MI_TRAINCROSSING1
 public _miMagnoCrane03
-public MI_MAGNOCRANE
 public _miTwrCraneM02
-public MI_CRANETROLLEY
 public _miQuarryCranearm
-public MI_QUARRYCRANE_ARM
 public MI_OBJECTFORMAGNOCRANE1
 public MI_OBJECTFORMAGNOCRANE2
 public MI_OBJECTFORMAGNOCRANE3
@@ -1166,7 +1098,6 @@ public MI_OBJECTFORMAGNOCRANE4
 public MI_OBJECTFORMAGNOCRANE5
 public MI_OBJECTFORBUILDINGSITECRANE1
 public _miMagnocrane5SFS
-public MI_MAGNOCRANE_HOOK
 public _miKmbDeadarm
 public MI_HARVESTERBODYPART1
 public _miKmbDeadleg
@@ -1184,13 +1115,10 @@ public MI_QUARY_ROCK1
 public MI_QUARY_ROCK2
 public MI_QUARY_ROCK3
 public _miKmbAtm3
-public MI_ATM
 public MI_DEAD_TIED_COP
 public _miBonyrdwindsock
-public MI_WINDSOCK
 public MI_WRECKING_BALL
 public _miBomb
-public MI_FREEFALL_BOMB
 public MI_WONG_DISH
 public _miCjBearBottle
 public _miCjCiggy
@@ -1201,11 +1129,8 @@ public unk_8cd738
 public unk_8cd73c
 public MI_MINI_MAGNET
 public _miAbCarcass
-public MI_HANGING_CARCASS
 public _miImySmashWall
-public MI_IMY_SHASH_WALL
 public _miParaPack
-public MI_PARACHUTE_BACKPACK
 public MI_OYSTER
 public MI_HORSESHOE
 public MI_OFFROAD_WHEEL
@@ -1216,12 +1141,9 @@ public MI_NITRO_BOTTLE_DOUBLE
 public MI_HYDRAULICS
 public MI_STEREO_UPGRADE
 public _miBballCol
-public MI_BASKETBALL
 public MI_POOL_CUE_BALL
 public _miPunchbagnu
-public MI_PUNCHBAG
 public _miImyBbox
-public MI_IMY_GRAY_CRATE
 public _ZN4CPad24bSniperAimWithRightStickE
 public HIGHSPEED_ELASTICITY_MULT_COPCAR
 public PHYSICAL_SHIFT_SPEED_DAMP
@@ -3124,77 +3046,54 @@ db 0FFh,0FFh,00h,00h
 MI_TRAFFICLIGHTS_GAY:
 db 0FFh,0FFh,00h,00h
 _miLamppost1:
-MI_SINGLESTREETLIGHTS1:
 db 0FFh,0FFh,00h,00h
 _miLamppost2:
-MI_SINGLESTREETLIGHTS2:
 db 0FFh,0FFh,00h,00h
 _miLamppost3:
-MI_SINGLESTREETLIGHTS3:
 db 0FFh,0FFh,00h,00h
 _miDoublestreetlight1:
-MI_DOUBLESTREETLIGHTS:
 db 0FFh,0FFh,00h,00h
 _miStreetlamp1:
-MI_STREETLAMP1:
 db 0FFh,0FFh,00h,00h
 _miStreetlamp2:
-MI_STREETLAMP2:
 db 0FFh,0FFh,00h,00h
 _miDocCraneCab0:
-MODELID_CRANE_1:
 db 0FFh,0FFh,00h,00h
 _miDocCraneCab01:
-MODELID_CRANE_2:
 db 0FFh,0FFh,00h,00h
 _miDocCraneCab02:
-MODELID_CRANE_3:
 db 0FFh,0FFh,00h,00h
 _miDocCraneCab03:
-MODELID_CRANE_4:
 db 0FFh,0FFh,00h,00h
 _miBoatcraneleg0:
-MODELID_CRANE_5:
 db 0FFh,0FFh,00h,00h
 _miLODnetopa0:
-MODELID_CRANE_6:
 db 0FFh,0FFh,00h,00h
 MI_PARKINGMETER:
 db 0FFh,0FFh,00h,00h
 _miParkingmeterG:
-MI_PARKINGMETER2:
 db 0FFh,0FFh,00h,00h
 _miMallFans:
-MI_MALLFAN:
 db 0FFh,0FFh,00h,00h
 _miHtlFanRotateNt:
-MI_HOTELFAN_NIGHT:
 db 0FFh,0FFh,00h,00h
 _miHtlFanRotateDy:
-MI_HOTELFAN_DAY:
 db 0FFh,0FFh,00h,00h
 _miHotroomfan:
-MI_HOTROOMFAN:
 db 0FFh,0FFh,00h,00h
 MI_PHONEBOOTH1:
 db 0FFh,0FFh,00h,00h
 _miWastebin:
-MI_WASTEBIN:
 db 0FFh,0FFh,00h,00h
 _miBin1:
-MI_BIN:
 db 0FFh,0FFh,00h,00h
 _miPostbox1:
-MI_POSTBOX1:
 db 0FFh,0FFh,00h,00h
 _miNewsstand1:
-MI_NEWSSTAND:
 db 0FFh,0FFh,00h,00h
 _miTrafficcone:
-MI_TRAFFICCONE:
 db 0FFh,0FFh,00h,00h
 _miDump1:
-MI_DUMP1:
 db 0FFh,0FFh,00h,00h
 MI_ROADWORKBARRIER1:
 db 0FFh,0FFh,00h,00h
@@ -3203,16 +3102,12 @@ db 0FFh,0FFh,00h,00h
 MI_ROADBLOCKFUCKEDCAR2:
 db 0FFh,0FFh,00h,00h
 _miBussign1:
-MI_BUSSIGN1:
 db 0FFh,0FFh,00h,00h
 _miNoparkingsign:
-MI_NOPARKINGSIGN1:
 db 0FFh,0FFh,00h,00h
 _miPhonesign:
-MI_PHONESIGN:
 db 0FFh,0FFh,00h,00h
 _miFireHydrant:
-MI_FIRE_HYDRANT:
 db 0FFh,0FFh,00h,00h
 MI_COLLECTABLE1:
 db 0FFh,0FFh,00h,00h
@@ -3249,7 +3144,6 @@ db 0FFh,0FFh,00h,00h
 MI_PICKUP_CAMERA:
 db 0FFh,0FFh,00h,00h
 _miGunPara:
-MI_PICKUP_PARACHUTE:
 db 0FFh,0FFh,00h,00h
 MI_PICKUP_REVENUE:
 db 0FFh,0FFh,00h,00h
@@ -3264,130 +3158,94 @@ db 0FFh,0FFh,00h,00h
 MI_PICKUP_2P_KILLFRENZY:
 db 0FFh,0FFh,00h,00h
 _mi2player:
-MI_PICKUP_2P_COOP:
 db 0FFh,0FFh,00h,00h
 _miBollardlight:
-MI_BOLLARDLIGHT:
 db 0FFh,0FFh,00h,00h
 _miBarBarrier10:
-MI_FENCE:
 db 0FFh,0FFh,00h,00h
 _miBarBarrier12:
-MI_FENCE2:
 db 0FFh,0FFh,00h,00h
 MI_BUOY:
 db 0FFh,0FFh,00h,00h
 _miParktable1:
-MI_PARKTABLE:
 db 0FFh,0FFh,00h,00h
 _miLamppost1_1:
-MI_LAMPPOST1:
 db 0FFh,0FFh,00h,00h
 _miMlamppost:
-MI_MLAMPPOST:
 db 0FFh,0FFh,00h,00h
 _miRoadworkbarrier:
-MI_BARRIER1:
 db 0FFh,0FFh,00h,00h
 _miLittlehaPolice:
-MI_LITTLEHA_POLICE:
 db 0FFh,0FFh,00h,00h
 _miTelgrphpole02:
-MI_TELPOLE02:
 db 0FFh,0FFh,00h,00h
 _miTrafficlight1_0:
-MI_TRAFFICLIGHT01:
 db 0FFh,0FFh,00h,00h
 MI_PARKBENCH:
 db 0FFh,0FFh,00h,00h
 _miOdLightbeam:
-MI_LIGHTBEAM:
 db 0FFh,0FFh,00h,00h
 _miApRadar101:
-MI_AIRPORTRADAR:
 db 0FFh,0FFh,00h,00h
 _miRcbomb:
-MI_RCBOMB:
 db 0FFh,0FFh,00h,00h
 MI_BEACHBALL:
 db 0FFh,0FFh,00h,00h
 _miSandcastle1:
-MI_SANDCASTLE1:
 db 0FFh,0FFh,00h,00h
 _miSandcastle2:
-MI_SANDCASTLE2:
 db 0FFh,0FFh,00h,00h
 MI_JELLYFISH:
 db 0FFh,0FFh,00h,00h
 MI_JELLYFISH01:
 db 0FFh,0FFh,00h,00h
 _miFish1single:
-MI_FISH1SINGLE:
 db 0FFh,0FFh,00h,00h
 _miFish1s:
-MI_FISH1S:
 db 0FFh,0FFh,00h,00h
 _miFish2single:
-MI_FISH2SINGLE:
 db 0FFh,0FFh,00h,00h
 _miFish2s:
-MI_FISH2S:
 db 0FFh,0FFh,00h,00h
 _miFish3single:
-MI_FISH3SINGLE:
 db 0FFh,0FFh,00h,00h
 _miFish3s:
-MI_FISH3S:
 db 0FFh,0FFh,00h,00h
 _miTurtle:
-MI_TURTLE:
 db 0FFh,0FFh,00h,00h
 _miDolphin:
-MI_DOLPHIN:
 db 0FFh,0FFh,00h,00h
 _miShark:
-MI_SHARK:
 db 0FFh,0FFh,00h,00h
 _miSubmarine:
-MI_SUBMARINE:
 db 0FFh,0FFh,00h,00h
 MI_ESCALATORSTEP:
 db 0FFh,0FFh,00h,00h
 MI_ESCALATORSTEP8:
 db 0FFh,0FFh,00h,00h
 _miLoungeWoodUp:
-MI_LOUNGE_WOOD_UP:
 db 0FFh,0FFh,00h,00h
 _miLoungeTowelUp:
-MI_LOUNGE_TOWEL_UP:
 db 0FFh,0FFh,00h,00h
 _miLoungeWoodDn:
-MI_LOUNGE_WOOD_DN:
 db 0FFh,0FFh,00h,00h
 _miLotion:
-MI_LOTION:
 db 0FFh,0FFh,00h,00h
 MI_BEACHTOWEL01:
 db 0FFh,0FFh,00h,00h
 _miBeachtowel02:
-MI_BEACHTOWEL02:
 db 0FFh,0FFh,00h,00h
 _miBeachtowel03:
-MI_BEACHTOWEL03:
 db 0FFh,0FFh,00h,00h
 MI_BEACHTOWEL04:
 db 0FFh,0FFh,00h,00h
 _miBlimpNight:
-MI_BLIMP_NIGHT:
 db 0FFh,0FFh,00h,00h
 _miBlimpDay:
-MI_BLIMP_DAY:
 db 0FFh,0FFh,00h,00h
 _miYtMainBody:
-MI_YT_MAIN_BODY:
 db 0FFh,0FFh,00h,00h
 _miYtMainBody2:
-MI_YT_MAIN_BODY2:
 db 0FFh,0FFh,00h,00h
 MI_SAMSITE:
 db 0FFh,0FFh,00h,00h
@@ -3396,16 +3254,12 @@ db 0FFh,0FFh,00h,00h
 MI_TRAINCROSSING:
 db 0FFh,0FFh,00h,00h
 _miTraincross1:
-MI_TRAINCROSSING1:
 db 0FFh,0FFh,00h,00h
 _miMagnoCrane03:
-MI_MAGNOCRANE:
 db 0FFh,0FFh,00h,00h
 _miTwrCraneM02:
-MI_CRANETROLLEY:
 db 0FFh,0FFh,00h,00h
 _miQuarryCranearm:
-MI_QUARRYCRANE_ARM:
 db 0FFh,0FFh,00h,00h
 MI_OBJECTFORMAGNOCRANE1:
 db 0FFh,0FFh,00h,00h
@@ -3420,7 +3274,6 @@ db 0FFh,0FFh,00h,00h
 MI_OBJECTFORBUILDINGSITECRANE1:
 db 0FFh,0FFh,00h,00h
 _miMagnocrane5SFS:
-MI_MAGNOCRANE_HOOK:
 db 0FFh,0FFh,00h,00h
 _miKmbDeadarm:
 MI_HARVESTERBODYPART1:
@@ -3450,17 +3303,14 @@ db 0FFh,0FFh,00h,00h
 MI_QUARY_ROCK3:
 db 0FFh,0FFh,00h,00h
 _miKmbAtm3:
-MI_ATM:
 db 0FFh,0FFh,00h,00h
 MI_DEAD_TIED_COP:
 db 0FFh,0FFh,00h,00h
 _miBonyrdwindsock:
-MI_WINDSOCK:
 db 0FFh,0FFh,00h,00h
 MI_WRECKING_BALL:
 db 0FFh,0FFh,00h,00h
 _miBomb:
-MI_FREEFALL_BOMB:
 db 0FFh,0FFh,00h,00h
 MI_WONG_DISH:
 db 0FFh,0FFh,00h,00h
@@ -3479,13 +3329,10 @@ db 0FFh,0FFh,00h,00h
 MI_MINI_MAGNET:
 db 0FFh,0FFh,00h,00h
 _miAbCarcass:
-MI_HANGING_CARCASS:
 db 0FFh,0FFh,00h,00h
 _miImySmashWall:
-MI_IMY_SHASH_WALL:
 db 0FFh,0FFh,00h,00h
 _miParaPack:
-MI_PARACHUTE_BACKPACK:
 db 0FFh,0FFh,00h,00h
 MI_OYSTER:
 db 0FFh,0FFh,00h,00h
@@ -3506,15 +3353,12 @@ db 0FFh,0FFh,00h,00h
 MI_STEREO_UPGRADE:
 db 0FFh,0FFh,00h,00h
 _miBballCol:
-MI_BASKETBALL:
 db 0FFh,0FFh,00h,00h
 MI_POOL_CUE_BALL:
 db 0FFh,0FFh,00h,00h
 _miPunchbagnu:
-MI_PUNCHBAG:
 db 0FFh,0FFh,00h,00h
 _miImyBbox:
-MI_IMY_GRAY_CRATE:
 db 0FFh,0FFh
 _ZN4CPad24bSniperAimWithRightStickE:
 db 01h,00h
