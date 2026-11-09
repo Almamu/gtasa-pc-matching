@@ -183,7 +183,9 @@ class CVehiclePotentialCollisionScanner
 {
     friend class CPedIntelligence;
 public:
+    static const float ms_fVehicleThreatMultiplier;
     static const float ms_fMinAvoidSpeed;
+    static const float ms_fMinAvoidScaredSpeed;
     static const float ms_fVehicleAvoidDistance;
     static const float ms_fMinIntersectionLength;
     static const int ms_iPeriod;

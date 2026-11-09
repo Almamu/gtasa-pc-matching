@@ -49,6 +49,8 @@
 #include "../Buildings/Building.h"
 #include "../Control/Route.h"
 #include "../Task/TaskPartner.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Collision/ColModel.h"
 
 CEventHandlerHistory::~CEventHandlerHistory()
 {
@@ -3898,6 +3900,208 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
         }
     }
 }
+
+#ifdef NONMATCHING
+// Draft: the code is all there, but the original lays out the min-avoid-speed branch after the shake-fist block (it jumps
+// back), keeps the centre-width test (0.175 <= 0) in the scared-speed path, and jumps to one epilogue at the end; this
+// one keeps that branch in line, folds the test away and puts the epilogue after the no-avoid NULL. Tried: the chances'
+// initial values and order (these match the stores), an else-return, the test inside the branch, a wrapping
+// if (fCentreWidth > 0), double and folded literals, and Android's dead !bAchieveHeading branch (FakeRefGet).
+void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTask *pTaskActive,
+                                                             CTask *pTaskActiveSimplest)
+{
+    CEventPotentialGetRunOver *pEventPotentialGetRunOver = (CEventPotentialGetRunOver *)pEvent;
+    CVehicle *pVehicle = pEventPotentialGetRunOver->GetThreatVehicle();
+
+    if (pVehicle == NULL)
+    {
+        return;
+    }
+
+    if (m_pPed->m_nPedFlags.bInVehicle)
+    {
+        return;
+    }
+
+    const float fCarWidth = CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBox().m_vecMax.x;
+
+    const bool bCanPedSeeCar =
+        DotProduct(pVehicle->GetPosition() - m_pPed->GetPosition(), m_pPed->GetMatrix().GetForward()) > 0.0f;
+
+    bool bAchieveHeading = true;  // the DWARF has it as a constant 1; only tested by the dead branch below
+    static const float sEdgeClipDist = 0.25f;  // static: the DWARF has no location or constant for it
+
+    CVector corners[4];
+    CVector normals[4];
+    float ds[4];
+    CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(m_pPed->GetPosition().z, *pVehicle, corners);
+    CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(m_pPed->GetPosition().z, *pVehicle, normals, ds);
+
+    CVector vMoveDir;
+    CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(*m_pPed, *pVehicle, vMoveDir);
+
+    CVector vFront;
+    vFront.FromAdd(corners[CPedGeometryAnalyser::FRONT_LEFT], corners[CPedGeometryAnalyser::FRONT_RIGHT]);
+    vFront *= 0.5f;
+    CVector vRear;
+    vRear.FromAdd(corners[CPedGeometryAnalyser::REAR_LEFT], corners[CPedGeometryAnalyser::REAR_RIGHT]);
+    vRear *= 0.5f;
+
+    const float fForwardSpeed = DotProduct(pVehicle->GetMatrix().GetForward(), pVehicle->m_vecMoveSpeed);
+    CVector vPoint = fForwardSpeed > 0.0f ? vFront : vRear;
+
+    CVector vDiff;
+    vDiff.FromSubtract(m_pPed->GetPosition(), vPoint);
+    const float fLongDiff = DotProduct(vDiff, pVehicle->GetMatrix().GetForward());
+    const float fLatDiff = DotProduct(vDiff, pVehicle->GetMatrix().GetRight());
+
+    float randNum;
+
+    if (m_pPed->IsPlayer())
+    {
+        CPlayerPed *pPlayerPed = (CPlayerPed *)m_pPed;
+        if (CMaths::Abs(fLongDiff) < 3.0f && CMaths::Abs(fLongDiff) > CMaths::Abs(fForwardSpeed * 50.0f))
+        {
+            if (pPlayerPed->GetPlayerData()->m_moveBlendRatio < 1.0f && !g_ikChainMan.IsLooking(pPlayerPed))
+            {
+                pPlayerPed->AnnoyPlayerPed(false);
+                g_ikChainMan.LookAt("CompVhclPotCollResp", m_pPed, pVehicle, 1500, -1, NULL, true, 0.25f, 500, 3,
+                                    false);
+                const eWeaponType weaponType = m_pPed->GetWeapon()->GetWeaponType();
+                if (weaponType == WEAPONTYPE_UNARMED || weaponType == WEAPONTYPE_BASEBALLBAT ||
+                    weaponType == WEAPONTYPE_PISTOL || weaponType == WEAPONTYPE_PISTOL_SILENCED ||
+                    weaponType == WEAPONTYPE_MICRO_UZI)
+                {
+                    m_pTaskSecondaryPartialAnim = new CTaskSimpleShakeFist();
+                }
+            }
+        }
+    }
+    else if (CMaths::Abs(fLongDiff) <
+             CMaths::Abs(fForwardSpeed * 50.0f * CVehiclePotentialCollisionScanner::ms_fVehicleThreatMultiplier))
+    {
+        randNum = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+        // PC starts the chances at the scared values and writes the centre test as <= 0
+        float fCentreWidth = -100.0f;
+        float fStepChance = 0.05f;
+        float fNoAvoidChance = 0.1f;
+        float fDiveChance = 0.2f;
+        if (CMaths::Abs(fForwardSpeed) > CVehiclePotentialCollisionScanner::ms_fMinAvoidScaredSpeed)
+        {
+            fCentreWidth = 0.175f;
+        }
+        else if (CMaths::Abs(fForwardSpeed) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed)
+        {
+            fCentreWidth = 0.7f;
+            fDiveChance = 0.1f;
+            fStepChance = 0.02f;
+            fNoAvoidChance = 0.05f;
+        }
+        if (fCentreWidth <= 0.0f)
+            return;
+
+        if (bCanPedSeeCar)
+        {
+            if (CMaths::Abs(fLatDiff) > fCarWidth - fCentreWidth)
+            {
+                if (randNum < 0.5f * fDiveChance)
+                {
+                    float fHeading =
+                        CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                              m_pPed->GetPosition().x, m_pPed->GetPosition().y);
+                    fHeading = CGeneral::LimitRadianAngle(fHeading);
+                    m_pPed->m_fDesiredHeading = fHeading;
+                    m_pTaskEventResponse = new CTaskSimpleShakeFist();
+                }
+                else
+                {
+                    m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, vMoveDir);
+                }
+            }
+            else
+            {
+                if (randNum < fDiveChance)
+                {
+                    float fHeading =
+                        CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                              m_pPed->GetPosition().x, m_pPed->GetPosition().y);
+                    fHeading = CGeneral::LimitRadianAngle(fHeading);
+                    m_pPed->m_fDesiredHeading = fHeading;
+                    m_pPed->m_fCurrentHeading = fHeading;
+                    m_pPed->SetHeading(fHeading);
+                    m_pTaskEventResponse = new CTaskSimpleHandsUp(3000);
+                }
+                else
+                {
+                    m_pTaskEventResponse = new CTaskComplexEvasiveDiveAndGetUp(pVehicle, 0, vMoveDir, true);
+                }
+            }
+        }
+        else
+        {
+            if (randNum > fNoAvoidChance && pVehicle->m_cHorn <= 0)
+            {
+                m_pTaskEventResponse = NULL;
+            }
+            else if (randNum > fStepChance)
+            {
+                m_pTaskEventResponse = new CTaskComplexEvasiveStep(pVehicle, vMoveDir);
+            }
+            else
+            {
+                m_pTaskEventResponse = new CTaskComplexEvasiveDiveAndGetUp(pVehicle, 0, vMoveDir, true);
+            }
+        }
+    }
+    else if (pVehicle->GetStatus() == STATUS_PLAYER && m_pPed->GetCharCreatedBy() == RANDOM_CHAR)
+    {
+        CEvent *pExistingEvent = m_pPed->GetPedIntelligence()->GetCurrentEvent();
+        if (pVehicle->m_cHorn > 0 &&
+            (pExistingEvent == NULL || pExistingEvent->GetEventType() != CEventTypes::EVENT_POTENTIAL_GET_RUN_OVER))
+        {
+            int r = CGeneral::GetRandomNumberInRange(0, 1000);
+            if (r < 25 && m_pPed->GetPedType() != PEDTYPE_COP)
+            {
+                int duration = CGeneral::GetRandomNumberInRange(0, 500) + 750;
+                m_pTaskEventResponse =
+                    new CTaskComplexFleeEntity(pVehicle, false, CTaskComplexFleeEntity::ms_fSafeDistance, duration,
+                                               CTaskComplexFleeEntity::ms_iEntityPosCheckPeriod,
+                                               CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold);
+            }
+            else if (r < 100)
+            {
+                CTaskComplexSequence *pSeq = new CTaskComplexSequence();
+                m_pTaskEventResponse = pSeq;
+                float fHeading =
+                    CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                          m_pPed->GetPosition().x, m_pPed->GetPosition().y);
+                fHeading = CGeneral::LimitRadianAngle(fHeading);
+                pSeq->AddTask(new CTaskSimpleAchieveHeading(fHeading,
+                                                            CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                            CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+                pSeq->AddTask(new CTaskSimpleShakeFist());
+            }
+            else if (r < 200)
+            {
+                float fHeading =
+                    CGeneral::GetRadianAngleBetweenPoints(pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+                                                          m_pPed->GetPosition().x, m_pPed->GetPosition().y);
+                fHeading = CGeneral::LimitRadianAngle(fHeading);
+                m_pTaskEventResponse =
+                    new CTaskSimpleAchieveHeading(fHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+                g_ikChainMan.LookAt("CompVehiclePotCollResp", m_pPed, pVehicle, 1300, -1, NULL, true, 0.25f, 500, 3,
+                                    false);
+            }
+            else if (r < 400)
+            {
+                g_ikChainMan.LookAt("CompVehiclePotCollResp", m_pPed, pVehicle, 1300, -1, NULL, true, 0.25f, 500, 3,
+                                    false);
+            }
+        }
+    }
+}
+#endif
 
 void CEventHandler::ComputeGunAimedAtResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
