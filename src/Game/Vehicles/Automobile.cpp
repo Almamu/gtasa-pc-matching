@@ -3319,9 +3319,12 @@ void CAutomobile::HydraulicControl()
      for all three (no order of either dot product's arguments gives that);
    - the police test calls FindPlayerVehicle before taking this car's speed, keeping it in ebp, where cl takes this car's
      speed first (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude()`);
-   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`
-     and a uint8 cast too;
-   - the health loss is subtracted with `fsubr [m_nHealth]`, where cl loads m_nHealth and keeps the loss on the FPU stack.
+   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`,
+     `% 4`, and uint8 or int8 casts of the call or of the masked value too.
+   Writing the police test `FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() >= m_vecMoveSpeed.Magnitude()`
+   calls FindPlayerVehicle first, as the original does, but then takes its speed first and flips the compare. The health
+   loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
+   matches the original's shared `fsubr [m_nHealth]`.
    Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
    arguments of its MIN and MAX, has no fSideForce for the rear bumper and doesn't make the rc vehicles' test an else */
 void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
@@ -3684,13 +3687,27 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             Int16 OldHealth;
             OldHealth = m_nHealth;
 
-            m_nHealth = m_nHealth - ((this == FindPlayerVehicle(-1, false))
-                             ? (!m_nVehicleFlags.bTakeLessDamage ? fImpulse / 2.0f : fImpulse / 6.0f)
-                             : (!m_nVehicleFlags.bTakeLessDamage
-                                    ? ((GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
-                                           ? fImpulse / 1.5f
-                                           : fImpulse * 0.25f)
-                                    : fImpulse / 12.0f));
+            if (this == FindPlayerVehicle(-1, false))
+            {
+                if (!m_nVehicleFlags.bTakeLessDamage)
+                    m_nHealth -= fImpulse / 2.0f;
+                else
+                    m_nHealth -= fImpulse / 6.0f;
+            }
+            else
+            {
+                if (!m_nVehicleFlags.bTakeLessDamage)
+                {
+                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+                        m_nHealth -= fImpulse / 1.5f;
+                    else
+                        m_nHealth -= fImpulse * 0.25f;
+                }
+                else
+                {
+                    m_nHealth -= fImpulse / 12.0f;
+                }
+            }
 
             if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && GetDamageEntity() &&
                 GetDamageEntity() == FindPlayerVehicle(-1, false))
