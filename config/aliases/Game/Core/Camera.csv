@@ -48,6 +48,7 @@ name,label
 ?MI_TRAFFICLIGHTS_GAY@@3GA,MI_TRAFFICLIGHTS_GAY
 ?MI_TRAFFICLIGHTS_MIAMI@@3GA,MI_TRAFFICLIGHTS_MIAMI
 ?MI_TRAFFICLIGHTS_TWOVERTICAL@@3GA,MI_TRAFFICLIGHTS_TWOVERTICAL
+?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Process@CHandShaker@@QAEXM@Z,_ZN11CHandShaker7ProcessEf
 ?ProcessFOVLerp@CCamera@@QAEXM@Z,_ZN7CCamera14ProcessFOVLerpEf
@@ -70,6 +71,9 @@ name,label
 ?StoreMatrixForMirror@@3VCMatrix@@A,obj_B6FE40
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?WellBufferMe@@YAXMPAM0MM_N@Z,sub_509ae0
+?ZOOM_ONE_DISTANCE@@3PAMA,unk_8cc3e0
+?ZOOM_THREE_DISTANCE@@3PAMA,unk_8cc408
+?ZOOM_TWO_DISTANCE@@3PAMA,unk_8cc3f4
 ?bCamCollideWithObjects@CCollision@@2_NA,unk_8a5b15
 ?bCamCollideWithPeds@CCollision@@2_NA,unk_8a5b17
 ?bCamCollideWithVehicles@CCollision@@2_NA,unk_8a5b14
@@ -114,6 +118,7 @@ name,label
 ?n2PlayerPedInFocus@CGameLogic@@2IA,_ZN10CGameLogic18n2PlayerPedInFocusE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?relVelCamCollisionVehiclesSqr@CCollision@@2MA,unk_8a5b18
+_AudioEngine,AudioEngine
 __local_src_Game_Core_Camera_?$S1@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4IA,unk_b7001c
 __local_src_Game_Core_Camera_?$S2@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4IA,unk_b6ff8c
 __local_src_Game_Core_Camera_?$S3@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4IA,unk_b700b4

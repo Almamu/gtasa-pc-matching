@@ -35,6 +35,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
+#include "../Audio/AudioEngine.h"
 #include "../Maths/Rect.h"
 #include "../Renderer/sprite2d.h"
 #include "../Renderer/color.h"
@@ -3796,6 +3797,366 @@ void CHandShaker::Reset()
     ang = CVector(0.0f, 0.0f, 0.0f);
     vel = CVector(CGeneral::GetRandomNumberInRange(0.0f, motion.x), CGeneral::GetRandomNumberInRange(0.0f, motion.y),
                   CGeneral::GetRandomNumberInRange(0.0f, motion.z));
+}
+
+void CCamera::ProcessMusicFade()
+{
+    if (m_bMusicFading)
+    {
+        if (m_fTimeToWaitToFadeMusic > 0.0f)
+        {
+            m_fTimeToWaitToFadeMusic -= CTimer::GetTimeStepInSeconds();
+        }
+        else if (m_iMusicFadingDirection == FADE_IN)
+        {
+            if (m_fTimeToFadeMusic <= 0.0f)
+                m_fFloatingFadeMusic = 1.0f;
+            else
+                // FAKEMATCH (#1173): as in ProcessFade, GetTimeStepInSeconds() has cl divide first
+                m_fFloatingFadeMusic += (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+            if (m_fFloatingFadeMusic >= 1.0f)
+            {
+                m_bMusicFadedOut = false;
+                m_bMusicFading = false;
+                m_fFloatingFadeMusic = 1.0f;
+            }
+        }
+        else if (m_iFadingDirection == FADE_OUT)
+        {
+            if (m_fFloatingFadeMusic <= 0.0f)
+            {
+                m_bMusicFadedOut = true;
+                m_bMusicFading = false;
+                m_fFloatingFadeMusic = 0.0f;
+            }
+            if (m_fTimeToFadeMusic <= 0.0f)
+                m_fFloatingFadeMusic = 0.0f;
+            else
+                // FAKEMATCH (#1173): as above
+                m_fFloatingFadeMusic -= (CTimer::ms_fTimeStep / 50.0f) / m_fTimeToFadeMusic;
+            if (m_fFloatingFadeMusic <= 0.0f)
+            {
+                m_fFloatingFadeMusic = 0.0f;
+            }
+        }
+
+        if (AudioEngine.IsLoadingTuneActive())
+            return;
+
+        AudioEngine.SetMusicFaderScalingFactor(m_fFloatingFadeMusic);
+        AudioEngine.SetEffectsFaderScalingFactor(m_fFloatingFadeMusic);
+    }
+}
+
+void CCamera::Restore()
+{
+    m_bLookingAtPlayer = true;
+    m_bLookingAtVector = false;
+    m_iTypeOfSwitch = TRANS_INTERPOLATION;
+
+    m_bUseNearClipScript = false;
+    m_iModeObbeCamIsInForCar = NOT_IN_OBBE_MODE_YET;
+    m_fPositionAlongSpline = 0.0f;
+    m_bStartingSpline = false;
+    m_bScriptParametersSetForInterPol = false;
+
+    WhoIsInControlOfTheCamera = NO_ONE;
+    if (FindPlayerVehicle(-1, false) == NULL)
+    {
+        m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+    else
+    {
+        m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity = FindPlayerVehicle(-1, false);
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_ENTER_CAR)
+    {
+        m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_CARJACK ||
+        CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_OPEN_DOOR)
+    {
+        m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_EXIT_CAR)
+    {
+        m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+
+    if (pAttachedEntity)
+    {
+        pAttachedEntity->CleanUpOldReference(&pAttachedEntity);
+        pAttachedEntity = NULL;
+    }
+
+    m_bEnable1rstPersonCamCntrlsScript = false;
+    m_bAllow1rstPersonWeaponsCamera = false;
+
+    m_bUseScriptZoomValuePed = false;
+    m_bUseScriptZoomValueCar = false;
+    m_bStartInterScript = true;
+    m_bCameraJustRestored = true;
+    m_fAvoidTheGeometryProbsTimer = 0.0f;
+}
+
+#ifdef NONMATCHING
+// Differs only in the cooperative two-player arms: the original keeps a full copy of the tail (the target's
+// RegisterReference and the two zoom flags) in all four arms, each loading CWorld::Players[0].pPed into eax and the mode
+// into dx. Android's form (one RegisterReference after the arms) has cl cross-jump the separate-cars arm into the
+// shooting-not-allowed one; with a RegisterReference in every arm, as here, cl hoists the arms' common push of
+// &pTargetEntity above the m_bAllowShootingWith2PlayersInCar test, which moves the second arm's registers (85 bytes).
+// A ?: for the mode and the RegisterReference after the inner if/else were further off.
+void CCamera::RestoreWithJumpCut()
+{
+    m_bRestoreByJumpCut = true;
+    m_bLookingAtPlayer = true;
+    m_bLookingAtVector = false;
+    m_iTypeOfSwitch = TRANS_JUMP_CUT;
+    WhoIsInControlOfTheCamera = NO_ONE;
+    m_fPositionAlongSpline = 0.0f;
+    m_bStartingSpline = false;
+    m_bUseNearClipScript = false;
+    m_iModeObbeCamIsInForCar = NOT_IN_OBBE_MODE_YET;
+    m_bScriptParametersSetForInterPol = false;
+    m_bCameraJustRestored = true;
+
+    m_bEnable1rstPersonCamCntrlsScript = false;
+    m_bAllow1rstPersonWeaponsCamera = false;
+
+    if (FindPlayerVehicle(-1, false) == NULL)
+    {
+        m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+    else
+    {
+        m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity = FindPlayerVehicle(-1, false);
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_ENTER_CAR)
+    {
+        m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_CARJACK ||
+        CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_OPEN_DOOR)
+    {
+        m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_EXIT_CAR)
+    {
+        m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        pTargetEntity->RegisterReference(&pTargetEntity);
+    }
+
+    if (m_bCooperativeCamMode && CWorld::Players[0].pPed && CWorld::Players[1].pPed)
+    {
+        if (pTargetEntity)
+            pTargetEntity->CleanUpOldReference(&pTargetEntity);
+
+        if (CWorld::Players[0].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_nPedFlags.bInVehicle &&
+            CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
+        {
+            if (CWorld::Players[0].pPed->m_pMyVehicle == CWorld::Players[1].pPed->m_pMyVehicle)
+            {
+                // each arm registers its own target, as the original has a copy of the tail in all four
+                if (m_bAllowShootingWith2PlayersInCar)
+                {
+                    m_iModeToGoTo = m_ModeForTwoPlayersSameCarShootingAllowed;
+                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
+                    pTargetEntity->RegisterReference(&pTargetEntity);
+                }
+                else
+                {
+                    m_iModeToGoTo = m_ModeForTwoPlayersSameCarShootingNotAllowed;
+                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
+                    pTargetEntity->RegisterReference(&pTargetEntity);
+                }
+            }
+            else
+            {
+                m_iModeToGoTo = m_ModeForTwoPlayersSeparateCars;
+                pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
+                pTargetEntity->RegisterReference(&pTargetEntity);
+            }
+        }
+        else
+        {
+            m_iModeToGoTo = m_ModeForTwoPlayersNotBothInCar;
+            pTargetEntity = CWorld::Players[0].pPed;
+            pTargetEntity->RegisterReference(&pTargetEntity);
+        }
+    }
+
+    m_bUseScriptZoomValuePed = false;
+    m_bUseScriptZoomValueCar = false;
+}
+#endif
+
+void CCamera::SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPed)
+{
+    if (pPed)
+    {
+        m_bCamDirectlyBehind = true;
+        m_bLookingAtPlayer = false;
+
+        TheCamera.pTargetEntity = pPed;
+        if (TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity)
+            TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->CleanUpOldReference(
+                &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+        TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pPed;
+        TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->RegisterReference(
+            &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+
+        m_PedOrientForBehindOrInFront =
+            CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
+    }
+}
+
+void CCamera::SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed *pPed)
+{
+    if (pPed)
+    {
+        m_bLookingAtPlayer = false;
+
+        TheCamera.pTargetEntity = pPed;
+        if (TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity)
+            TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->CleanUpOldReference(
+                &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+        TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pPed;
+        TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->RegisterReference(
+            &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+
+        m_bCamDirectlyInFront = true;
+        m_PedOrientForBehindOrInFront =
+            CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
+    }
+}
+
+void CCamera::SetPercentAlongCutScene(float Percentage)
+{
+    if (Cams[ActiveCam].Mode == CCam::MODE_FLYBY)
+    {
+        Cams[ActiveCam].m_fTimeElapsedFloat = Cams[ActiveCam].m_uiFinishTime * (Percentage / 100.0f);
+    }
+    else if (Cams[(ActiveCam + 1) % 2].Mode == CCam::MODE_FLYBY)
+    {
+        Cams[(ActiveCam + 1) % 2].m_fTimeElapsedFloat = Cams[(ActiveCam + 1) % 2].m_uiFinishTime * (Percentage / 100.0f);
+    }
+}
+
+float ZOOM_ONE_DISTANCE[5] = {-1.0f, -0.2f, -3.2f, 0.05f, -2.41f};
+float ZOOM_TWO_DISTANCE[5] = {1.0f, 1.4f, 0.65f, 1.9f, 6.49f};
+float ZOOM_THREE_DISTANCE[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f};
+
+void CCamera::SetZoomValueCamStringScript(Int16 ZoomVal)
+{
+    if (!Cams[0].CamTargetEntity->GetIsTypeVehicle())
+    {
+        SetZoomValueFollowPedScript(ZoomVal);
+    }
+    else
+    {
+        eVehicleAppearance VehicleApperance = ((CVehicle *)Cams[0].CamTargetEntity)->GetVehicleAppearance();
+        int PositionInArray = 0;
+        GetArrPosForVehicleType(VehicleApperance, PositionInArray);
+
+        // an if chain on PC, where Android has a switch
+        if (ZoomVal == SCRIPT_ZOOM_ONE)
+            m_fCarZoomValueScript = ZOOM_ONE_DISTANCE[PositionInArray];
+        else if (ZoomVal == SCRIPT_ZOOM_TWO)
+            m_fCarZoomValueScript = ZOOM_TWO_DISTANCE[PositionInArray];
+        else if (ZoomVal == SCRIPT_ZOOM_THREE)
+            m_fCarZoomValueScript = ZOOM_THREE_DISTANCE[PositionInArray];
+
+        m_bUseScriptZoomValueCar = true;
+    }
+}
+
+void CCamera::StoreValuesDuringInterPol(CVector &TheSource, CVector &TheTarget, CVector &TheUp, float &TheFOV)
+{
+    SourceDuringInter = TheSource;
+    TargetDuringInter = TheTarget;
+    UpDuringInter = TheUp;
+    FOVDuringInter = TheFOV;
+
+    CVector VecForBetaAlpha = TheSource - TargetDuringInter;
+    float DistOnGround = CMaths::Sqrt(VecForBetaAlpha.x * VecForBetaAlpha.x + VecForBetaAlpha.y * VecForBetaAlpha.y);
+    m_fBetaDuringInterPol = CGeneral::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
+    m_fAlphaDuringInterPol = CGeneral::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
+}
+
+void CCamera::TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl)
+{
+    bool SafeToTakeControl = true;
+
+    if (WhoIsTakingControl == OBBE_CAM_CONTROL)
+    {
+        if (WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
+            SafeToTakeControl = false;
+    }
+
+    if (m_bForceCinemaCam)
+        SafeToTakeControl = true;
+
+    if (!SafeToTakeControl)
+        return;
+
+    WhoIsInControlOfTheCamera = WhoIsTakingControl;
+    if (NewTarget == NULL)
+    {
+        if (FindPlayerVehicle(-1, false))
+            NewTarget = FindPlayerVehicle(-1, false);
+        else
+            NewTarget = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    }
+    else if (CamMode == CCam::MODE_NONE)
+    {
+        if (pTargetEntity->GetIsTypePed())
+            CamMode = CCam::MODE_FOLLOWPED;
+        else if (pTargetEntity->GetIsTypeVehicle())
+            CamMode = CCam::MODE_CAM_ON_A_STRING;
+    }
+
+    m_bLookingAtVector = false;
+
+    if (pTargetEntity)
+        pTargetEntity->CleanUpOldReference(&pTargetEntity);
+    pTargetEntity = NewTarget;
+    NewTarget->RegisterReference(&pTargetEntity);
+    m_iModeToGoTo = CamMode;
+    m_iTypeOfSwitch = CamSwitchStyle;
+    m_bLookingAtPlayer = false;
+    m_bStartInterScript = true;
+    {
+        CPlayerPed *pPlayer = FindPlayerPed(-1);
+    }
 }
 
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
