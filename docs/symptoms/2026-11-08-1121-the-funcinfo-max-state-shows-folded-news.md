@@ -13,3 +13,9 @@ Android's `if (MakeAbortable(...)) return NULL;` as `return CreateSubTask(CTaskT
 empty states come first. With that, `newTaskType` set at the top of its block and the two `== true`s dropped, the
 function matched. Count the empty entries in the
 original's unwind map and look for a `CreateSubTask` with that many `new`s.
+
+The empty state can also come last, after every `new` the code still has: `CEventHandler::ComputePedCollisionWithPlayerResponse`
+(4be7d0, #88) matched byte for byte with Android's code except for its FuncInfo, 0xe states against our 0xd, and the extra
+one has the highest number, so the removed `new` stood after the function's last one. Android's source declares a
+`pPersonalityResponse` that it never uses; a dead `if (pPersonalityResponse) { new CTaskComplexSequence ... }` at the end
+gives the 14th state and no code. What the original had there is unknown, so it's marked `FAKEMATCH (#1233)`.

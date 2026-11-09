@@ -45,6 +45,7 @@ private:
     static int32 m_iNumCompleted;
     static int32 m_iNumJumps;
 public:
+    static int32 GetNumStuntJumps() { return m_iNumJumps; }
     enum JumpState
     {
         JUMP_INACTIVE,

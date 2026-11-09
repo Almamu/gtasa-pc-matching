@@ -2,9 +2,13 @@ name,label
 ??0CAutomobile@@QAE@HEE@Z,_ZN11CAutomobileC2Eihh
 ??0CBike@@QAE@HE@Z,_ZN5CBikeC2Eih
 ??0CBoat@@QAE@HE@Z,_ZN5CBoatC2Eih
+??0CPedDamageResponseCalculator@@QAE@PBVCEntity@@MW4eWeaponType@@W4ePedPieceTypes@@_N@Z,_ZN28CPedDamageResponseCalculatorC2EPK7CEntityf11eWeaponType14ePedPieceTypesb
 ??0CPlane@@QAE@HE@Z,_ZN6CPlaneC2Eih
+??0CTaskSimpleJetPack@@QAE@PBVCVector@@MHPAVCEntity@@@Z,_ZN18CTaskSimpleJetPackC2EPK7CVectorfiP7CEntity
+??1CPedDamageResponseCalculator@@QAE@XZ,CPedDamageResponseCalculator__dtor
 ??2CVehicle@@SAPAXI@Z,_ZN8CVehiclenwEj
 ??3CVehicle@@SAXPAX@Z,_ZN8CVehicledlEPv
+??_7CEventAcquaintancePedHate@@6B@,_ZTV25CEventAcquaintancePedHate
 ??_C@_04CAGNGCAP@legs?$AA@,aLegs
 ??_C@_04NEODDMOL@head?$AA@,aHead
 ??_C@_05FEAGICPB@bask1?$AA@,aBask1
@@ -27,6 +31,8 @@ name,label
 ??_C@_0O@KHKDBHLC@glasses04dark?$AA@,aGlasses04dark
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AdrenalineCheat@CCheat@@SAXXZ,_ZN6CCheat15AdrenalineCheatEv
+?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
+?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?AllCarsAreGreatCheat@CCheat@@SAXXZ,_ZN6CCheat20AllCarsAreGreatCheatEv
 ?AllCarsAreShitCheat@CCheat@@SAXXZ,_ZN6CCheat19AllCarsAreShitCheatEv
 ?ApacheCheat@CCheat@@SAXXZ,_ZN6CCheat11ApacheCheatEv
@@ -36,6 +42,7 @@ name,label
 ?ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z,_ZN11CTheScripts26ClearSpaceForMissionEntityERK7CVectorP7CEntity
 ?ClearVehiclePopulationCheats@CCheat@@SAXW4eCheat@1@@Z,_ZN6CCheat28ClearVehiclePopulationCheatsENS_6eCheatE
 ?CloudyWeatherCheat@CCheat@@SAXXZ,_ZN6CCheat18CloudyWeatherCheatEv
+?ComputeDamageResponse@CPedDamageResponseCalculator@@QAEXPAVCPed@@AAVCPedDamageResponse@@_N@Z,_ZN28CPedDamageResponseCalculator21ComputeDamageResponseEP4CPedR18CPedDamageResponseb
 ?CountrysideInvasionCheat@CCheat@@SAXXZ,_ZN6CCheat24CountrysideInvasionCheatEv
 ?DozerCheat@CCheat@@SAXXZ,_ZN6CCheat10DozerCheatEv
 ?DrivebyCheat@CCheat@@SAXXZ,_ZN6CCheat12DrivebyCheatEv
@@ -104,6 +111,7 @@ name,label
 ?StuntPlaneCheat@CCheat@@SAXXZ,_ZN6CCheat15StuntPlaneCheatEv
 ?SuicideCheat@CCheat@@SAXXZ,_ZN6CCheat12SuicideCheatEv
 ?SunnyWeatherCheat@CCheat@@SAXXZ,_ZN6CCheat17SunnyWeatherCheatEv
+?TakesPriorityOver@CEventAcquaintancePed@@UBE_NABVCEvent@@@Z,_ZNK21CEventAcquaintancePed17TakesPriorityOverERK6CEvent
 ?TankCheat@CCheat@@SAXXZ,_ZN6CCheat9TankCheatEv
 ?TankerCheat@CCheat@@SAXXZ,_ZN6CCheat11TankerCheatEv
 ?TheText@@3VCText@@A,TheText
@@ -126,12 +134,14 @@ name,label
 ?m_bHasPlayerCheated@CCheat@@2EA,_ZN6CCheat19m_bHasPlayerCheatedE
 ?m_bHeatHazeFX@CPostEffects@@2_NA,_ZN12CPostEffects13m_bHeatHazeFXE
 ?m_bOnlyCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE
+?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_fTimeScale@CTimer@@2MA,_ZN6CTimer13ms_fTimeScaleE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
+?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 __local_src_Game_Control_cheat__GAME_ACCELERATION_CONST,unk_9691a0

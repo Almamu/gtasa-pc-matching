@@ -1,3 +1,4 @@
+#include <new>
 #include "ColStore.h"
 #include "ColAccel.h"
 #include "ColModel.h"
