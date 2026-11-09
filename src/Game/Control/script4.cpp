@@ -94,8 +94,7 @@ void CTheScripts::DrawScriptSpheres()
     }
 }
 
-#ifdef NONMATCHING
-// The same instructions as the original's, but its loop padding before the second loop is a 2-byte `lea ebx, [ebx]` where
+// Equivalent: the same instructions as the original's, but its loop padding before the second loop is a 2-byte `lea ebx, [ebx]` where
 // cl emits a 6-byte one, so everything after it sits 4 bytes later here. The original's fill after its `ret` isn't padding
 // (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*): the bytes look rewritten after compiling.
 void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, Int32 NewModIndx)
@@ -148,7 +147,6 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, I
         }
     }
 }
-#endif
 
 void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
 {
@@ -1141,8 +1139,7 @@ int32 CTheScripts::GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse)
     return -1;
 }
 
-#ifdef NONMATCHING
-// The same instructions as the original's, but its loop padding is a 2-byte `lea ecx, [ecx]` where cl emits a 3-byte one,
+// Equivalent: the same instructions as the original's, but its loop padding is a 2-byte `lea ecx, [ecx]` where cl emits a 3-byte one,
 // so everything after it sits a byte later here; the original's stray 0x36 after its `ret` is that byte
 // (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*).
 int32 CTheScripts::AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float Radius)
@@ -1158,7 +1155,6 @@ int32 CTheScripts::AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float 
     ScriptSphereArray[Index].Radius = Radius;
     return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_SPHERE);
 }
-#endif
 
 void CTheScripts::RemoveScriptSphere(int32 ScriptSphereIndex)
 {
