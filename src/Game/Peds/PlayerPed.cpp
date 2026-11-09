@@ -30,6 +30,7 @@
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Renderer/mblur.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/Task.h"
@@ -1169,6 +1170,111 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
     {
         m_pMouseLockOnRecruitPed = NULL;
     }
+}
+
+// FAKEMATCH (#1078): Placeable.h declares it out of line, as other files call 41cc70, but
+// DrawTriangleForMouseRecruitPed has Android's inline body; this file-local definition stands in for the header's inline
+inline CVector CPlaceable::GetRight() const
+{
+    if (m_pMat)
+        return m_pMat->GetRight();
+    return m_transform.GetRight();
+}
+
+void CPlayerPed::DrawTriangleForMouseRecruitPed() const
+{
+    if (m_pMouseLockOnRecruitPed == NULL)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
+
+    UInt8 Red, Green, Blue;
+    float targetHealth = m_pMouseLockOnRecruitPed->m_nHealth / m_pMouseLockOnRecruitPed->m_nMaxHealth;
+    if (targetHealth > 1.0f)
+        targetHealth = 1.0f;
+    if (targetHealth > 0.0f)
+    {
+        Red = targetHealth * 0.0f + (1.0f - targetHealth) * 255.0f;
+        Green = targetHealth * 255.0f + (1.0f - targetHealth) * 0.0f;
+        Blue = targetHealth * 0.0f + (1.0f - targetHealth) * 0.0f;
+    }
+    else
+        Red = Green = Blue = 0;
+    UInt8 Alpha = 255;
+
+    const float minScale = 0.175f;
+    const float maxScale = 1.0f;
+    const float distance = (m_pMouseLockOnRecruitPed->GetPosition() - GetPosition()).Magnitude();
+    const float minDistance = 10.0f;
+    const float beta = 0.02f;
+    // the macros, where Android calls CMaths::Min and Max
+    float fDist = MAX(distance - minDistance, 0.0f) * beta;
+    const float scale = MIN(1.0f, fDist) * (maxScale - minScale) + minScale;
+
+    CVector right = TheCamera.GetRight();
+    right *= scale;
+    CVector up(0.0f, 0.0f, 1.0f);
+    up *= scale;
+
+    CVector pos;
+    CVector pos0, pos1, pos2;
+    if (m_pMouseLockOnRecruitPed->GetPedType() == PEDTYPE_GANG1)
+    {
+        pos = m_pMouseLockOnRecruitPed->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+        pos0 = pos;
+        pos1 = pos - right;
+        pos1 += up;
+        pos2 = pos + right;
+        pos2 += up;
+    }
+    else
+    {
+        pos = m_pMouseLockOnRecruitPed->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+        pos0 = pos + up;
+        pos1 = pos + right;
+        pos2 = pos - right;
+    }
+
+    CVector ptToCam = TheCamera.GetPosition() - pos0;
+    ptToCam.Normalise();
+    pos0 += ptToCam;
+    ptToCam = TheCamera.GetPosition() - pos1;
+    ptToCam.Normalise();
+    pos1 += ptToCam;
+    ptToCam = TheCamera.GetPosition() - pos2;
+    ptToCam.Normalise();
+    pos2 += ptToCam;
+
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pos0.x, pos0.y, pos0.z);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], Red, Green, Blue, Alpha);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], pos1.x, pos1.y, pos1.z);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], Red, Green, Blue, 0);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], pos2.x, pos2.y, pos2.z);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], Red, Green, Blue, 0);
+
+    TempBufferRenderIndexList[0] = 0;
+    TempBufferRenderIndexList[1] = 1;
+    TempBufferRenderIndexList[2] = 2;
+
+    if (RwIm3DTransform(TempVertexBuffer.m_3d, 3, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    {
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, 3);
+        RwIm3DEnd();
+    }
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
 }
 
 bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
