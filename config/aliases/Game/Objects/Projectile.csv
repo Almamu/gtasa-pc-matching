@@ -27,3 +27,6 @@ name,label
 ?SpecialEntityPreCollisionStuff@CObject@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN7CObject30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?Teleport@CObject@@UAEXVCVector@@E@Z,_ZN7CObject8TeleportE7CVectorh
 ?TestCollision@CPhysical@@UAE_N_N@Z,_ZN9CPhysical13TestCollisionEb
+__local_src_Game_Objects_Projectile__MAX_HORIZ_MOUSE_ACCEL,unk_86702c
+__local_src_Game_Objects_Projectile__MIN_HORIZONTAL_ACCEL,unk_bbc8c4
+__real@3d800000,unk_858620

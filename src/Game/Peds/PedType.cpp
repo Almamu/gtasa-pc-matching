@@ -5,6 +5,9 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8516b0-851750, #383)
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 char *aPedTypeNames[32] = {
     "PLAYER1",  "PLAYER2",  "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE",  "CIVFEMALE", "COP",        "GANG1",
