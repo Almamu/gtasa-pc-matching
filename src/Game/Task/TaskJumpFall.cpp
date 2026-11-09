@@ -1236,24 +1236,27 @@ CTaskComplexFallToDeath::~CTaskComplexFallToDeath()
 
 bool CTaskComplexFallToDeath::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    if (iPriority != ABORT_PRIORITY_IMMEDIATE)
-        return false;
-
-    if (m_KnockedBackAnimID != -1)
+    // PC's: the immediate case in a block, then false
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        CAnimBlendAssociation *pKnockedBackAnim =
-            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_KnockedBackAnimID);
-        if (pKnockedBackAnim)
-            pKnockedBackAnim->SetBlendDelta(-1000.0f);
-    }
+        if (m_KnockedBackAnimID != -1)
+        {
+            CAnimBlendAssociation *pKnockedBackAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_KnockedBackAnimID);
+            if (pKnockedBackAnim)
+                pKnockedBackAnim->SetBlendDelta(-1000.0f);
+        }
 
-    if (m_DeathAnimID != -1)
-    {
-        CAnimBlendAssociation *pDeathAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_DeathAnimID);
-        if (pDeathAnim)
-            pDeathAnim->SetBlendDelta(-1000.0f);
+        if (m_DeathAnimID != -1)
+        {
+            CAnimBlendAssociation *pDeathAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_DeathAnimID);
+            if (pDeathAnim)
+                pDeathAnim->SetBlendDelta(-1000.0f);
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 CTask *CTaskComplexFallToDeath::CreateFirstSubTask(CPed *pPed)
@@ -1289,7 +1292,7 @@ CTask *CTaskComplexFallToDeath::CreateFirstSubTask(CPed *pPed)
     // ANIM_STD_HIGHIMPACT_* ID (24..27) or leaves it -1, so the knocked-back anim is never blended (the compiler drops
     // the call from the switch's paths). The range check is the original's (the line table puts the compare at its
     // `&&`'s column)
-    if (m_KnockedBackAnimID >= 0 && m_KnockedBackAnimID <= 3)
+    if (m_KnockedBackAnimID >= 0 && m_KnockedBackAnimID < 4)  // PC's: < 4
     {
         CAnimBlendAssociation *pKnockedBackAnim =
             CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, m_KnockedBackAnimID, 1000.0f);

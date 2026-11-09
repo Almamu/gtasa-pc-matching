@@ -87,8 +87,8 @@ public:
     static void FinishAnimFallCB(CAnimBlendAssociation *pAnim, void *pData);
     void SetDownTime(const int nPauseLength)
     {
+        m_nPauseCountdown = nPauseLength;  // PC's order
         m_nPauseLength = nPauseLength;
-        m_nPauseCountdown = nPauseLength;
     }
 private:
     bool StartAnim(CPed *pPed);

@@ -20,6 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6786f0,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskComplexFallAndGetUp@@UBEHXZ,matching,16,90,,,,
 678700,src/Game/Task/TaskJumpFall.cpp,??0CTaskComplexFallAndGetUp@@QAE@HH@Z,matching,144,90,,,,
 678790,src/Game/Task/TaskJumpFall.cpp,??1CTaskComplexFallAndGetUp@@UAE@XZ,matching,16,90,,,,
+6787a0,src/Game/Task/TaskJumpFall.cpp,?SetDownTime@CTaskComplexFallAndGetUp@@QAEXH@Z,matching,48,90,,,,
 6787d0,src/Game/Task/TaskJumpFall.cpp,?IsFalling@CTaskComplexFallAndGetUp@@QBE_NXZ,matching,32,90,,,,
 6787f0,src/Game/Task/TaskJumpFall.cpp,?MakeAbortable@CTaskComplexFallAndGetUp@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,128,90,,,,
 678870,src/Game/Task/TaskJumpFall.cpp,?CreateFirstSubTask@CTaskComplexFallAndGetUp@@UAEPAVCTask@@PAVCPed@@@Z,matching,128,90,845f60,32,cc,845f60
@@ -46,7 +47,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 678fa0,src/Game/Task/TaskJumpFall.cpp,?FinishAnimLandCB@CTaskSimpleLand@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,64,90,,,,
 678fe0,src/Game/Task/TaskJumpFall.cpp,?RightFootLanded@CTaskSimpleLand@@QAEEXZ,matching,48,90,,,,
 679010,src/Game/Task/TaskJumpFall.cpp,?LeftFootLanded@CTaskSimpleLand@@QAEEXZ,matching,48,90,,,,
+679040,src/Game/Task/TaskJumpFall.cpp,??0CTaskComplexFallToDeath@@QAE@HABVCVector@@_N1@Z,matching,96,90,,,,
 6790a0,src/Game/Task/TaskJumpFall.cpp,?GetTaskType@CTaskComplexFallToDeath@@UBEHXZ,matching,16,90,,,,
+6790b0,src/Game/Task/TaskJumpFall.cpp,??1CTaskComplexFallToDeath@@UAE@XZ,matching,16,90,,,,
+6790c0,src/Game/Task/TaskJumpFall.cpp,?MakeAbortable@CTaskComplexFallToDeath@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,96,90,,,,
+679120,src/Game/Task/TaskJumpFall.cpp,?CreateFirstSubTask@CTaskComplexFallToDeath@@UAEPAVCTask@@PAVCPed@@@Z,matching,336,90,846020,32,cc,846020
 679270,src/Game/Task/TaskJumpFall.cpp,?CreateNextSubTask@CTaskComplexFallToDeath@@UAEPAVCTask@@PAVCPed@@@Z,matching,672,90,846040,64,cc,846040
 679510,src/Game/Task/TaskJumpFall.cpp,?ControlSubTask@CTaskComplexFallToDeath@@UAEPAVCTask@@PAVCPed@@@Z,matching,432,90,846080,32,90,846080
 6796c0,src/Game/Task/TaskJumpFall.cpp,?CalcFall@CTaskComplexFallToDeath@@SA_NPAVCPed@@AAHAA_N@Z,matching,992,90,,,,

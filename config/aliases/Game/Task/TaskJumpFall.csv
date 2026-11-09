@@ -20,6 +20,7 @@ name,label
 ??1CTaskSimpleJump@@UAE@XZ,CTaskSimpleJumpLaunch__dtor
 ??_7CTaskComplexFallAndGetUp@@6B@,__vt__CTaskComplexFallAndGetUp
 ??_7CTaskComplexFallAndStayDown@@6B@,__vt__CTask_870480
+??_7CTaskComplexFallToDeath@@6B@,__vt__CTaskComplex_870520
 ??_7CTaskComplexGetUpAndStandStill@@6B@,__vt__CTaskComplexGetUpAndStandStill
 ??_7CTaskComplexInAirAndLand@@6B@,_ZTV24CTaskComplexInAirAndLand
 ??_7CTaskComplexStuckInAir@@6B@,__vt__CTaskComplexStuckInAir
@@ -99,7 +100,10 @@ name,label
 ?ms_ClimbColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb16ms_ClimbColModelE
 ?ms_FallVerticalDistance@CTaskComplexFallToDeath@@2MA,unk_8d2f04
 ?ms_FindEdgeColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb19ms_FindEdgeColModelE
+?ms_LateralForceMagnitude@CTaskComplexFallToDeath@@2MA,unk_8d2f18
 ?ms_NearEdgeDist@CTaskComplexFallToDeath@@2MA,unk_8d2f00
+?ms_NoRailingVerticalForce@CTaskComplexFallToDeath@@2MA,unk_8d2f10
+?ms_OverRailingVerticalForce@CTaskComplexFallToDeath@@2MA,unk_8d2f14
 ?ms_PedChestHeightOffset@CTaskComplexFallToDeath@@2MA,unk_8d2f08
 ?ms_PedShinHeightOffset@CTaskComplexFallToDeath@@2MA,unk_8d2f0c
 ?ms_StandupColModel@CTaskSimpleClimb@@0VCColModel@@A,_ZN16CTaskSimpleClimb18ms_StandupColModelE
