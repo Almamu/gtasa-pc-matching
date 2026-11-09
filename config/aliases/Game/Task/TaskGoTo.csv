@@ -30,6 +30,7 @@ name,label
 ??3CPatrolRoute@@SAXPAX@Z,_ZN12CPatrolRoutedlEPv
 ??3CPointRoute@@SAXPAX@Z,_ZN11CPointRoutedlEPv
 ??8CAnimNameDescriptor@@QBE_NABV0@@Z,sub_6673b0
+??8CNodeAddress@@QBE_NABV0@@Z,sub_420920
 ??8CPatrolRoute@@QBE_NABV0@@Z,sub_6677c0
 ??8CPointRoute@@QBE_NABV0@@Z,_sub_667690
 ??9@YA_NABVCVector@@0@Z,sub_509760
@@ -68,6 +69,7 @@ name,label
 ??_C@_0P@OMDFHLFI@TaskInvDisturb?$AA@,aTaskinvdisturb
 ??_E?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAXI@Z,CTask_87004C__scalar_destructor
 ??_ECEventAcquaintancePedDislike@@UAEPAXI@Z,CEventAcquaintancePedDislike__scalar_dtor
+??_ECEventAcquaintancePedRespect@@UAEPAXI@Z,CEventAcquaintancePedRespect__scalar_dtor
 ??_ECTaskComplexAvoidEntity@@UAEPAXI@Z,CTask_86FF00__scalar_destructor
 ??_ECTaskComplexAvoidOtherPedWhileWandering@@UAEPAXI@Z,_ZN39CTaskComplexAvoidOtherPedWhileWanderingD0Ev
 ??_ECTaskComplexFollowNodeRoute@@UAEPAXI@Z,CTask_8700A8__scalar_destructor
@@ -124,11 +126,13 @@ name,label
 ?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,_ZNK15CTaskSimpleNone5CloneEv
 ?Clone@CTaskSimpleSlideToCoord@@UBEPAVCTask@@XZ,_ZNK23CTaskSimpleSlideToCoord5CloneEv
 ?CloneEditable@CEventAcquaintancePedDislike@@UBEPAVCEvent@@XZ,CEventAcquaintancePedDislike__m40
+?CloneEditable@CEventAcquaintancePedRespect@@UBEPAVCEvent@@XZ,CEventAcquaintancePedRespect__m40
 ?ComputeAvoidSphere@CTaskComplexAvoidOtherPedWhileWandering@@AAEXABVCPed@@AAVCColSphere@@@Z,sub_672080
 ?ComputeDetourTarget@CTaskComplexAvoidEntity@@AAE_NABVCPed@@@Z,_sub_66FD30
 ?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 ?ComputeEntitySeekPos@CEntitySeekPosCalculatorFixedPos@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,sub_694830
 ?ComputeRoute@CPathFind@@QAEXEABVCVector@@0ABVCNodeAddress@@AAVCNodeRoute@@@Z,sub_452760
+?ControlDuckMove@CTaskSimpleDuck@@QAE_NVCVector2D@@@Z,_ZN15CTaskSimpleDuck15ControlDuckMoveE9CVector2D
 ?ControlGun@CTaskSimpleUseGun@@QAE_NPAVCPed@@PAVCEntity@@C@Z,sub_61e040
 ?ControlGunMove@CTaskSimpleUseGun@@QAE_NPAVCVector2D@@@Z,_ZN17CTaskSimpleUseGun14ControlGunMoveEP9CVector2D
 ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorFixedPos@@@@UAEPAVCTask@@PAVCPed@@@Z,CTask_87004C__m28
@@ -190,14 +194,19 @@ name,label
 ?FindZCoorForPed@CPedPlacement@@SA_NPAVCVector@@@Z,sub_616920
 ?From@CPatrolRoute@@QAEXABV1@@Z,_ZN12CPatrolRoute4FromERKS_
 ?From@CPointRoute@@QAEXABV1@@Z,sub_63a040
+?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@I@Z,sub_4ce090
 ?GetClosestPedInRange@CPedScanner@@QBEPAVCPed@@XZ,_ZNK11CPedScanner20GetClosestPedInRangeEv
 ?GetClosestVehicleInRange@CVehicleScanner@@QBEPAVCVehicle@@XZ,dummy_5FFEE0
+?GetCoors@CPathNode@@QAE?AVCVector@@XZ,CPathNode__GetCoors
 ?GetCoors@CPathNode@@QBEXAAVCVector@@@Z,sub_667310
 ?GetCurrentEvent@CEventHandlerHistory@@QBEPAVCEvent@@XZ,dummy_4B8CA0
 ?GetEventPriority@CEventAcquaintancePedDislike@@UBEHXZ,_ZNK28CEventAcquaintancePedDislike16GetEventPriorityEv
+?GetEventPriority@CEventAcquaintancePedRespect@@UBEHXZ,_ZNK28CEventAcquaintancePedRespect16GetEventPriorityEv
 ?GetEventType@CEventAcquaintancePedDislike@@UBEHXZ,_ZNK28CEventAcquaintancePedDislike12GetEventTypeEv
+?GetEventType@CEventAcquaintancePedRespect@@UBEHXZ,_ZNK28CEventAcquaintancePedRespect12GetEventTypeEv
 ?GetHeadOfQueue@CPedAttractor@@QBEPAVCPed@@XZ,_ZNK13CPedAttractor14GetHeadOfQueueEv
 ?GetIsLineOfSightClear@CWorld@@SA_NABVCVector@@0_N111111@Z,_ZN6CWorld21GetIsLineOfSightClearERK7CVectorS2_bbbbbbb
+?GetNearbyPeds@CPedIntelligence@@QAEPAPAVCEntity@@XZ,dummy_4893E0
 ?GetNextWaypoint@CTaskComplexFollowPointRoute@@AAE?AVCVector@@PAVCPed@@@Z,sub_669420
 ?GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ,_Z22GetPedAttractorManagerv
 ?GetRandomNumberInRange@CGeneral@@SAHHH@Z,random
@@ -260,11 +269,13 @@ name,label
 ?Reverse@CPatrolRoute@@QAEXXZ,sub_66d550
 ?Reverse@CPointRoute@@QAEXXZ,sub_667720
 ?ScanForBlockedNodes@CTaskComplexWander@@AAEXPAVCPed@@@Z,sub_674560
+?ScanForEventsNow@CEventScanner@@QAEXABVCPed@@H@Z,sub_6053d0
 ?ScanForStuff@CTaskComplexWanderGang@@UAEXPAVCPed@@@Z,CTask_8700D4__m30
 ?ScanForStuff@CTaskComplexWanderProstitute@@UAEXPAVCPed@@@Z,CTask_870148__m30
 ?SetMoveRatio@CTaskSimpleGoToPointFine@@QAEXM@Z,dummy_65F3A0
 ?SetMoveState@CPed@@QAEXW4eMoveState@@@Z,_ZN4CPed12SetMoveStateE10eMoveState
 ?SetPosition@CPlaceable@@QAEXABVCVector@@@Z,CPlaceable__SetPositionVector
+?SetRealMoveAnim@CPlayerPed@@QAEXXZ,_ZN10CPlayerPed15SetRealMoveAnimEv
 ?SetTarget@CTaskComplexGoToPointAndStandStill@@QAEXABVCVector@@MM_N@Z,sub_46fe60
 ?SetTarget@CTaskSimpleGoTo@@QAEXABVCVector@@M_N@Z,sub_645700
 ?SetTaskDuckSecondary@CPedIntelligence@@QAEXG@Z,_ZN16CPedIntelligence20SetTaskDuckSecondaryEt
@@ -285,6 +296,7 @@ name,label
 ?g_surfaceInfos@@3VCSurfaceData@@A,g_surfaceInfos
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
+?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_fBlockedNodeDistance@CTaskComplexWander@@2MB,unk_86fcbc
 ?ms_fChatRange@CTaskComplexWanderStandard@@2MB,unk_86fcd4
 ?ms_fCrimeDetectionRange@CTaskComplexWanderCop@@2MB,unk_86fcec
@@ -338,6 +350,7 @@ __real@3f34fdf4,unk_863c1c
 __real@3f400000,unk_858f34
 __real@3f6c49ba,unk_86cd98
 __real@3f800000,fOne
+__real@3f8ccccd,unk_858f14
 __real@3fc00000,unk_858ce8
 __real@40000000,unk_858ca0
 __real@40400000,unk_858b3c
@@ -350,5 +363,7 @@ __real@41c80000,unk_858fe8
 __real@42480000,unk_858b40
 __real@43fa0000,unk_858b58
 __real@47435000,unk_870184
+__real@497423f0,unk_86fec0
+__real@7f7fffff,unk_863a3c
 __real@bf800000,fMinusOne
 __real@c6ea6000,unk_870110

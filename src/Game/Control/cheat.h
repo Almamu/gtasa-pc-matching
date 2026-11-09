@@ -54,6 +54,7 @@ public:
         RIOT_CHEAT = 69,
         FUNHOUSE_CHEAT = 70,
         ADRENALINE_CHEAT = 71,
+        AMMO_CHEAT = 72,
         DRIVEBY_CHEAT = 73,
         WASTELAND_CHEAT = 74,
         COUNTRYSIDEINVASION_CHEAT = 75,
@@ -62,8 +63,10 @@ public:
         RECRUITME_CHEAT = 76,
         RECRUITME_AK47_CHEAT = 77,
         RECRUITME_ROCKET_CHEAT = 78,
+        PIMP_CHEAT = 90,
     };
     static void ActivateCheat(uint32 ch);
+    static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }
     static void DoCheats();
     static void ResetCheats();
     static void AddToCheatString(char NewChar);

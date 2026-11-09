@@ -1,18 +1,35 @@
 #include "script.h"
 #include "../Animation/CutsceneMgr.h"
+#include "../Audio/AudioEngine.h"
 #include "carctrl.h"
+#include "entryexits.h"
+#include "gamelogic.h"
+#include "gangwars.h"
+#include "garages.h"
 #include "pathfind.h"
+#include "pickups.h"
+#include "record.h"
 #include "replay.h"
+#include "restart.h"
+#include "roadblocks.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
+#include "../Core/Fire.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
+#include "../Core/Clock.h"
+#include "../Core/General.h"
+#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
+#include "../Core/user.h"
 #include "../Core/World.h"
+#include "../Core/zones.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/loadingscreen.h"
@@ -26,32 +43,58 @@
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
+#include "../Effects/fxSystem.h"
 #include "../Event/Events.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/specialfx.h"
 #include "../Renderer/sprite2d.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
+#include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
+#include "../Text/messages.h"
+#include "../Peds/CivilianPed.h"
+#include "../Peds/EmergencyPed.h"
+#include "../Peds/population.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/train.h"
 #include "../Vehicles/Vehicle.h"
 #include <stdio.h>
 #include <string.h>
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
+extern float gCurDistForCam;
+// hud.cpp
+extern float textBoxWidth;
+
+class CDecisionMakerTypesFileLoader
+{
+public:
+    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
+};
 
 // Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
 class CDecisionMakerTypes
 {
 public:
+    enum
+    {
+        DEFAULT_DECISION_MAKER = -1,
+    };
     static CDecisionMakerTypes *GetDecisionMakerTypes();
 };
 
@@ -287,6 +330,331 @@ void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
     }
 }
 #endif
+
+void CMissionCleanup::Process()
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+    CPlayerInfo *pPlayer;
+    Int32 PlayersGroup;
+    Int32 ActualIndex;
+
+    DoFadeScrewUpCheck();
+
+    CTrain::DisableRandomTrains(false);
+    CTrain::ReleaseMissionTrains();
+
+    CPlane::SwitchAmbientPlanes(true);
+
+    CPopulation::PedDensityMultiplier = 1.0f;
+    CCarCtrl::CarDensityMultiplier = 1.0f;
+    if (CGangWars::bTrainingMission)
+    {
+        CGangWars::bTrainingMission = false;
+        CTheZones::FillZonesWithGangColours(!CGangWars::bGangWarsActive);
+    }
+
+    CPopulation::m_AllRandomPedsThisType = -1;
+
+    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
+    CGangWars::ClearSpecificZonesToTriggerGangWar();
+    CPopulation::m_bDontCreateRandomGangMembers = false;
+    CPopulation::m_bOnlyCreateRandomGangMembers = false;
+    CPopulation::m_bDontCreateRandomCops = false;
+    CGarages::NoResprays = false;
+    CGarages::AllRespraysCloseOrOpen(true);
+    CCullZones::bMilitaryZonesDisabled = false;
+
+    FindPlayerWanted(-1)->m_fMultiplier = 1.0f;
+    CPickups::RemoveMissionPickUps();
+
+    CRoadBlocks::ClearScriptRoadBlocks();
+
+    CStreaming::DisableCopBikes(false);
+
+    g_LoadMonitor.EnableAmbientCrime();
+    CObject::bArea51SamSiteDisabled = false;
+    CObject::bAircraftCarrierSamSiteDisabled = true;
+
+    ThePaths.ReleaseRequestedNodes();
+    ThePaths.UnMarkAllRoadNodesAsDontWander();
+    ThePaths.TidyUpNodeSwitchesAfterMission();
+
+    CVehicleRecording::RemoveAllRecordingsThatArentUsed();
+
+    TheCamera.SetWideScreenOff();
+    TheCamera.m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
+    TheCamera.m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
+    TheCamera.m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
+    TheCamera.m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
+    TheCamera.m_bDisableFirstPersonInCar = false;
+    TheCamera.ForceCinemaCam(false);
+    TheCamera.InitialiseScriptableComponents();
+    TheCamera.ResetDuckingSystem(NULL);
+    gCurDistForCam = 1.0f;
+    gAllowScriptedFixedCameraCollision = false;
+    CGameLogic::bScriptCoopGameGoingOn = false;
+
+    CTheScripts::bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
+    CSpecialFX::bVideoCam = false;
+    CSpecialFX::bLiftCam = false;
+
+    CPostEffects::ScriptResetForEffects();
+
+    CEntryExitManager::DisableAllEntryExits(false);
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+    {
+        CTimeCycle::StopExtraColour(false);
+    }
+
+    for (loop = 0; loop < 4; loop++)
+        AudioEngine.ClearMissionAudio(loop);
+
+    CWeather::ReleaseWeather();
+
+    gFireManager.m_nMaxGenerationsAllowed = 99999;
+
+    for (loop = 0; loop < 10; loop++)
+        CStreaming::SetMissionDoesntRequireSpecialChar(loop);
+
+    CTheScripts::ClearAllSuppressedCarModels();
+
+    CTheScripts::ForceRandomCarModel = -1;
+
+    CStreaming::EnableStreaming();
+
+    CHud::m_ItemToFlash = -1;
+    CHud::bScriptDontDisplayRadar = false;
+    CHud::bScriptDontDisplayVehicleName = false;
+    CHud::bScriptDontDisplayAreaName = false;
+    CHud::bScriptForceDisplayWithCounters = false;
+
+    FrontEndMenuManager.m_field34 = false;
+
+    CTheScripts::RadarZoomValue = 0;
+    CTheScripts::RadarShowBlipOnAllLevels = false;
+    CTheScripts::HideAllFrontEndMapBlips = false;
+
+    C3dMarkers::ForceRender(false);
+
+    CTheScripts::bDisplayHud = true;
+    CTheScripts::fCameraHeadingWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+
+    CTheScripts::bEnableCraneRaise = true;
+    CTheScripts::bEnableCraneLower = true;
+    CTheScripts::bEnableCraneRelease = true;
+
+    CUserDisplay::OnscnTimer.FreezeTimers = false;
+
+    CTheScripts::bUseMessageFormatting = false;
+    CTheScripts::MessageCentre = 0;
+    CTheScripts::MessageWidth = 0;
+
+    CTheScripts::bDrawOddJobTitleBeforeFade = true;
+    CTheScripts::bDrawSubtitlesBeforeFade = true;
+
+    pPlayer = &CWorld::Players[0];
+    PlayersGroup = pPlayer->pPed->GetPlayerData()->m_PlayerGroup;
+    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED);
+    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetGroupDecisionMakerType(
+        CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
+    CPedGroups::ms_groups[PlayersGroup].GetGroupMembership()->SetMaxSeparation(
+        CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
+    pPlayer->pPed->GetPlayerData()->m_GroupStuffDisabled = false;
+    pPlayer->pPed->ForceGroupToAlwaysFollow(false);
+    pPlayer->pPed->ForceGroupToNeverFollow(false);
+    pPlayer->pPed->MakePlayerGroupReappear();
+
+    pPlayer->pPed->GetPlayerData()->m_nScriptLimitToGangSize = 99;
+
+    pPlayer->pPed->FireDamageMultiplier = 1.0f;
+
+    pPlayer->PlayerPedData.m_bFadeDrunkenness = true;
+    pPlayer->PlayerPedData.m_nDrugLevel = 0;
+
+    pPlayer->pPed->EnablePedSpeech();
+    pPlayer->pPed->EnablePedSpeechForScriptSpeech();
+
+    CPad::GetPad(0)->SetDrunkInputDelay(0);
+    CPad::GetPad(0)->bApplyBrakes = false;
+    CPad::GetPad(0)->bDisablePlayerEnterCar = false;
+    CPad::GetPad(0)->bDisablePlayerDuck = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeaponWithL1 = false;
+    CPad::GetPad(0)->bDisablePlayerCycleWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerJump = false;
+    CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = false;
+    pPlayer->bCanDoDriveBy = true;
+
+    CTask *pTaskPrimary =
+        pPlayer->pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
+    if (pTaskPrimary && pTaskPrimary->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
+    {
+        CTaskComplexUseMobilePhone *pTaskPhone = (CTaskComplexUseMobilePhone *)pTaskPrimary;
+        pTaskPhone->Stop(CWorld::Players[0].pPed);
+    }
+
+    CVehicle::bDisableRemoteDetonation = false;
+    CVehicle::bDisableRemoteDetonationOnContact = false;
+
+    CGameLogic::ClearSkip(true);
+
+    if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
+        FindPlayerPed(-1)->GetPedState() != PED_DEAD && FindPlayerPed(-1)->GetPedState() != PED_DIE)
+    {
+        CRestart::ClearRespawnPointForDurationOfMission();
+    }
+
+    CTheScripts::RiotIntensity = 0;
+
+    gFireManager.ClearAllScriptFireFlags();
+
+    CTheScripts::StoreVehicleIndex = -1;
+    CTheScripts::StoreVehicleWasRandom = true;
+
+    CTheScripts::UpsideDownCars.Init();
+    CTheScripts::StuckCars.Init();
+
+    CStats::bShowUpdateStats = true;
+
+    CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
+
+    textBoxWidth = 200.0f;
+
+    CVehicle::ms_forceVehicleLightsOff = false;
+
+    if (!CTheScripts::bMiniGameInProgress)
+    {
+        if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL)
+        {
+            TheCamera.Restore();
+        }
+        CWorld::Players[0].pPed->GetPlayerWanted()->m_PoliceBackOff = false;
+        CWorld::Players[0].pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
+
+        CWorld::Players[0].MakePlayerSafe(false, 10000.0f);
+
+        CHud::SetHelpMessage(NULL, true, false, false);
+    }
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++)
+    {
+        if (Curr->Type != CLEANUP_UNUSED)
+        {
+            switch (Curr->Type)
+            {
+            case CLEANUP_CAR:
+                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+                if (pVehicle)
+                {
+                    CTheScripts::CleanUpThisVehicle(pVehicle);
+                }
+                break;
+            case CLEANUP_CHAR:
+                pPed = CPools::GetPedPool().GetAt(Curr->Id);
+                if (pPed)
+                {
+                    CTheScripts::CleanUpThisPed(pPed);
+                }
+                break;
+            case CLEANUP_OBJECT:
+                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+                if (pObject)
+                {
+                    CTheScripts::CleanUpThisObject(pObject);
+                }
+                break;
+            case CLEANUP_EFFECT_SYSTEM:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_EFFECT_SYSTEM);
+                if (ActualIndex >= 0)
+                {
+                    if (CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem)
+                    {
+                        CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem->Kill();
+                        CTheScripts::RemoveScriptEffectSystem(Curr->Id);
+                    }
+                }
+                break;
+            case CLEANUP_DECISION_MAKER:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_DECISION_MAKER);
+                if (ActualIndex >= 0)
+                {
+                    CDecisionMakerTypesFileLoader::UnloadDecisionMaker(ActualIndex);
+                }
+                break;
+            case CLEANUP_PEDGROUP:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_PED_GROUP);
+                if (ActualIndex >= 0)
+                {
+                    CPedGroups::RemoveGroup(ActualIndex);
+                }
+                break;
+            case CLEANUP_SEQUENCE_TASK:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEQUENCE_TASK);
+                if (ActualIndex >= 0)
+                {
+                    CTaskSequences::ms_taskSequence[ActualIndex].SetCanBeEmptied(true);
+                    CTaskSequences::ms_bIsOpened[ActualIndex] = false;
+                    CTheScripts::ScriptSequenceTaskArray[ActualIndex].bUsed = false;
+                }
+                break;
+            case CLEANUP_ATTRACTOR:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_2D_EFFECT);
+                if (ActualIndex >= 0)
+                {
+                    CScripted2dEffects::ms_activated[ActualIndex] = false;
+                }
+                break;
+            case CLEANUP_SEARCHLIGHT:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEARCHLIGHT);
+                if (ActualIndex >= 0)
+                {
+                    CTheScripts::RemoveScriptSearchLight(Curr->Id);
+                }
+                break;
+            case CLEANUP_CHECKPOINT:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_CHECKPOINT);
+                if (ActualIndex >= 0)
+                {
+                    CTheScripts::RemoveScriptCheckpoint(Curr->Id);
+                }
+                break;
+            case CLEANUP_TEXTURE_DICTIONARY:
+                CTheScripts::RemoveScriptTextureDictionary();
+                break;
+            }
+            RemoveEntityFromList(Curr->Id, Curr->Type);
+        }
+        Curr++;
+    }
+
+    int pedtype;
+    for (pedtype = PEDTYPE_PLAYER1; pedtype < PEDTYPE_MISSION1; pedtype++)
+    {
+        for (int otherpedtype = PEDTYPE_MISSION1; otherpedtype <= PEDTYPE_MISSION8; otherpedtype++)
+        {
+            for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
+            {
+                CPedType::ClearPedTypeAsAcquaintance(acquaintancetype, pedtype, CPedType::GetPedFlag(otherpedtype));
+            }
+        }
+    }
+
+    for (pedtype = PEDTYPE_MISSION1; pedtype <= PEDTYPE_MISSION8; pedtype++)
+    {
+        for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
+        {
+            CPedType::ClearPedTypeAcquaintances(acquaintancetype, pedtype);
+        }
+    }
+}
 
 void CUpsideDownCarCheck::Init()
 {
@@ -1861,12 +2229,9 @@ Int8 CRunningScript::ProcessOneCommand()
     return (this->*fn)(CurrentCommand);
 }
 
-#ifdef NONMATCHING
-// 0xf14 bytes against the original's 0xf80. The first difference: in ADD_VAL_TO_INT_VAR and the other `*p op=
-// ScriptParams[0]` cases the original loads ScriptParams[0] before the variable and jumps to SET_VAR_INT's
-// `mov [edi], eax` and epilogue, where cl loads the variable first and gives each case its own store and epilogue
-// (`*p = *p op v`, `v op *p` and a local for the parameter didn't change it). PC has no 1234 test in WAIT, no mission
-// replay in TERMINATE_THIS_SCRIPT, and START_NEW_SCRIPT only takes a non-negative address.
+// PC has no 1234 test in WAIT, no mission replay in TERMINATE_THIS_SCRIPT, and START_NEW_SCRIPT only takes a
+// non-negative address. Its float compares go through LatestCmpFlagResult, set by an if/else, where the int ones
+// pass the compare straight to UpdateCompareFlag.
 Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
 {
     Int32 PlayerIndex;
@@ -2035,42 +2400,74 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case 32:  // COMMAND_IS_FLOAT_VAR_GREATER_THAN_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pGlobalVar > *(float *)&ScriptParams[0]);
+        if (*(float *)pGlobalVar > *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 33:  // COMMAND_IS_FLOAT_LVAR_GREATER_THAN_NUMBER
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pLocalVar > *(float *)&ScriptParams[0]);
+        if (*(float *)pLocalVar > *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 34:  // COMMAND_IS_NUMBER_GREATER_THAN_FLOAT_VAR
         CollectParameters(1);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] > *(float *)pGlobalVar);
+        if (*(float *)&ScriptParams[0] > *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 35:  // COMMAND_IS_NUMBER_GREATER_THAN_FLOAT_LVAR
         CollectParameters(1);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] > *(float *)pLocalVar);
+        if (*(float *)&ScriptParams[0] > *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 36:  // COMMAND_IS_FLOAT_VAR_GREATER_THAN_FLOAT_VAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pGlobalVar > *(float *)pGlobalVar2);
+        if (*(float *)pGlobalVar > *(float *)pGlobalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 37:  // COMMAND_IS_FLOAT_LVAR_GREATER_THAN_FLOAT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pLocalVar > *(float *)pLocalVar2);
+        if (*(float *)pLocalVar > *(float *)pLocalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 38:  // COMMAND_IS_FLOAT_VAR_GREATER_THAN_FLOAT_LVAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pGlobalVar > *(float *)pLocalVar);
+        if (*(float *)pGlobalVar > *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 39:  // COMMAND_IS_FLOAT_LVAR_GREATER_THAN_FLOAT_VAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pLocalVar > *(float *)pGlobalVar);
+        if (*(float *)pLocalVar > *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 40:  // COMMAND_IS_INT_VAR_GREATER_OR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -2115,42 +2512,74 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case 48:  // COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pGlobalVar >= *(float *)&ScriptParams[0]);
+        if (*(float *)pGlobalVar >= *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 49:  // COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_NUMBER
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pLocalVar >= *(float *)&ScriptParams[0]);
+        if (*(float *)pLocalVar >= *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 50:  // COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_FLOAT_VAR
         CollectParameters(1);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] >= *(float *)pGlobalVar);
+        if (*(float *)&ScriptParams[0] >= *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 51:  // COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_FLOAT_LVAR
         CollectParameters(1);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)&ScriptParams[0] >= *(float *)pLocalVar);
+        if (*(float *)&ScriptParams[0] >= *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 52:  // COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_FLOAT_VAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pGlobalVar >= *(float *)pGlobalVar2);
+        if (*(float *)pGlobalVar >= *(float *)pGlobalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 53:  // COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_FLOAT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pLocalVar >= *(float *)pLocalVar2);
+        if (*(float *)pLocalVar >= *(float *)pLocalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 54:  // COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_FLOAT_LVAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pGlobalVar >= *(float *)pLocalVar);
+        if (*(float *)pGlobalVar >= *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 55:  // COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_FLOAT_VAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pLocalVar >= *(float *)pGlobalVar);
+        if (*(float *)pLocalVar >= *(float *)pGlobalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 56:  // COMMAND_IS_INT_VAR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -2180,27 +2609,47 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     case 66:  // COMMAND_IS_FLOAT_VAR_EQUAL_TO_NUMBER
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pGlobalVar == *(float *)&ScriptParams[0]);
+        if (*(float *)pGlobalVar == *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 67:  // COMMAND_IS_FLOAT_LVAR_EQUAL_TO_NUMBER
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         CollectParameters(1);
-        UpdateCompareFlag(*(float *)pLocalVar == *(float *)&ScriptParams[0]);
+        if (*(float *)pLocalVar == *(float *)&ScriptParams[0])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 68:  // COMMAND_IS_FLOAT_VAR_EQUAL_TO_FLOAT_VAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*(float *)pGlobalVar == *(float *)pGlobalVar2);
+        if (*(float *)pGlobalVar == *(float *)pGlobalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 69:  // COMMAND_IS_FLOAT_LVAR_EQUAL_TO_FLOAT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pLocalVar == *(float *)pLocalVar2);
+        if (*(float *)pLocalVar == *(float *)pLocalVar2)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 70:  // COMMAND_IS_FLOAT_VAR_EQUAL_TO_FLOAT_LVAR
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        UpdateCompareFlag(*(float *)pGlobalVar == *(float *)pLocalVar);
+        if (*(float *)pGlobalVar == *(float *)pLocalVar)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 77:  // COMMAND_GOTO_IF_FALSE
         CollectParameters(1);
@@ -2268,9 +2717,10 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         *pGlobalVar += *pGlobalVar2;
         return 0;
     case 89:  // COMMAND_ADD_FLOAT_VAR_TO_FLOAT_VAR
-        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        *(float *)pGlobalVar += *(float *)pGlobalVar2;
+        // FAKEMATCH (#1118): Android's pGlobalVar and pGlobalVar2 load the source first, the other way round from the original
+        pLocalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar += *(float *)pLocalVar2;
         return 0;
     case 90:  // COMMAND_ADD_INT_LVAR_TO_INT_LVAR
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
@@ -2325,8 +2775,955 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
     }
     return -1;
 }
+
+
+#ifdef NONMATCHING
+// The same instructions but for registers and one frame slot. The original's frame is 0x38 bytes, ours 0x44: IS_POINT_ON_SCREEN's
+// CVector temporary shares CREATE_CHAR's and CREATE_CAR's slot in the original, where cl gives it one of its own
+// (a block, an if/else, a named local or a plain assignment changed nothing). From GET_CHAR_COORDINATES on the scratch
+// registers are rotated: the original copies the position once after the join, x, y and z in ecx, edx and eax, and stores
+// ScriptParams from them, where Android's if/else copies it on each path and reloads (a ternary of the two positions
+// gives the single copy, but loads x into edx and reloads it). PC has no division-by-zero test in DIV_INT_LVAR_BY_INT_LVAR,
+// no SaveGameStateType test in CREATE_CAR, no mission replay or WUZ1_DA/GAR2_10 tests in the PRINT commands, and its
+// subtitle test reads FrontEndMenuManager.
+Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
+{
+    Bool8 LatestCmpFlagResult;
+    CPed *pPed;
+    CVehicle *pVehicle;
+    CVector TempCoors;
+    char *pString;
+    Char TextLabel[10];
+    CVehicle *pNewVehicle;
+    float NewX, NewY, NewZ;
+    float CentreZ;
+    Int32 *pGlobalVar, *pGlobalVar2;
+    Int32 *pLocalVar, *pLocalVar2;
+
+    switch (CurrCommand)
+    {
+    case 100:  // COMMAND_SUB_INT_VAR_FROM_INT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pLocalVar -= *pGlobalVar;
+        return 0;
+    case 101:  // COMMAND_SUB_FLOAT_VAR_FROM_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar -= *(float *)pGlobalVar;
+        return 0;
+    case 102:  // COMMAND_SUB_INT_LVAR_FROM_INT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pGlobalVar -= *pLocalVar;
+        return 0;
+    case 103:  // COMMAND_SUB_FLOAT_LVAR_FROM_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pGlobalVar -= *(float *)pLocalVar;
+        return 0;
+    case 104:  // COMMAND_MULT_INT_VAR_BY_INT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar *= *pGlobalVar2;
+        return 0;
+    case 105:  // COMMAND_MULT_FLOAT_VAR_BY_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pGlobalVar *= *(float *)pGlobalVar2;
+        return 0;
+    case 106:  // COMMAND_MULT_INT_LVAR_BY_INT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pLocalVar *= *pLocalVar2;
+        return 0;
+    case 107:  // COMMAND_MULT_FLOAT_LVAR_BY_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pLocalVar *= *(float *)pLocalVar2;
+        return 0;
+    case 108:  // COMMAND_MULT_INT_VAR_BY_INT_LVAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pGlobalVar *= *pLocalVar;
+        return 0;
+    case 109:  // COMMAND_MULT_FLOAT_VAR_BY_FLOAT_LVAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pGlobalVar *= *(float *)pLocalVar;
+        return 0;
+    case 110:  // COMMAND_MULT_INT_LVAR_BY_INT_VAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pLocalVar *= *pGlobalVar;
+        return 0;
+    case 111:  // COMMAND_MULT_FLOAT_LVAR_BY_FLOAT_VAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar *= *(float *)pGlobalVar;
+        return 0;
+    case 112:  // COMMAND_DIV_INT_VAR_BY_INT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar /= *pGlobalVar2;
+        return 0;
+    case 113:  // COMMAND_DIV_FLOAT_VAR_BY_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pGlobalVar /= *(float *)pGlobalVar2;
+        return 0;
+    case 114:  // COMMAND_DIV_INT_LVAR_BY_INT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pLocalVar /= *pLocalVar2;
+        return 0;
+    case 115:  // COMMAND_DIV_FLOAT_LVAR_BY_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pLocalVar /= *(float *)pLocalVar2;
+        return 0;
+    case 116:  // COMMAND_DIV_INT_VAR_BY_INT_LVAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pGlobalVar /= *pLocalVar;
+        return 0;
+    case 117:  // COMMAND_DIV_FLOAT_VAR_BY_FLOAT_LVAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pGlobalVar /= *(float *)pLocalVar;
+        return 0;
+    case 118:  // COMMAND_DIV_INT_LVAR_BY_INT_VAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pLocalVar /= *pGlobalVar;
+        return 0;
+    case 119:  // COMMAND_DIV_FLOAT_LVAR_BY_FLOAT_VAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar /= *(float *)pGlobalVar;
+        return 0;
+    case 120:  // COMMAND_ADD_TIMED_VAL_TO_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        CollectParameters(1);
+        *(float *)pGlobalVar += *(float *)&ScriptParams[0] * CTimer::GetTimeStep();
+        return 0;
+    case 121:  // COMMAND_ADD_TIMED_VAL_TO_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        CollectParameters(1);
+        *(float *)pLocalVar += *(float *)&ScriptParams[0] * CTimer::GetTimeStep();
+        return 0;
+    case 122:  // COMMAND_ADD_TIMED_FLOAT_VAR_TO_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pGlobalVar += *(float *)pGlobalVar2 * CTimer::GetTimeStep();
+        return 0;
+    case 123:  // COMMAND_ADD_TIMED_FLOAT_LVAR_TO_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pLocalVar += *(float *)pLocalVar2 * CTimer::GetTimeStep();
+        return 0;
+    case 124:  // COMMAND_ADD_TIMED_FLOAT_VAR_TO_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar += *(float *)pGlobalVar * CTimer::GetTimeStep();
+        return 0;
+    case 125:  // COMMAND_ADD_TIMED_FLOAT_LVAR_TO_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pGlobalVar += *(float *)pLocalVar * CTimer::GetTimeStep();
+        return 0;
+    case 126:  // COMMAND_SUB_TIMED_VAL_FROM_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        CollectParameters(1);
+        *(float *)pGlobalVar -= *(float *)&ScriptParams[0] * CTimer::GetTimeStep();
+        return 0;
+    case 127:  // COMMAND_SUB_TIMED_VAL_FROM_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        CollectParameters(1);
+        *(float *)pLocalVar -= *(float *)&ScriptParams[0] * CTimer::GetTimeStep();
+        return 0;
+    case 128:  // COMMAND_SUB_TIMED_FLOAT_VAR_FROM_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pGlobalVar -= *(float *)pGlobalVar2 * CTimer::GetTimeStep();
+        return 0;
+    case 129:  // COMMAND_SUB_TIMED_FLOAT_LVAR_FROM_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pLocalVar -= *(float *)pLocalVar2 * CTimer::GetTimeStep();
+        return 0;
+    case 130:  // COMMAND_SUB_TIMED_FLOAT_VAR_FROM_FLOAT_LVAR
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar -= *(float *)pGlobalVar * CTimer::GetTimeStep();
+        return 0;
+    case 131:  // COMMAND_SUB_TIMED_FLOAT_LVAR_FROM_FLOAT_VAR
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pGlobalVar -= *(float *)pLocalVar * CTimer::GetTimeStep();
+        return 0;
+    case 132:  // COMMAND_SET_VAR_INT_TO_VAR_INT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar = *pGlobalVar2;
+        return 0;
+    case 133:  // COMMAND_SET_LVAR_INT_TO_LVAR_INT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pLocalVar = *pLocalVar2;
+        return 0;
+    case 134:  // COMMAND_SET_VAR_FLOAT_TO_VAR_FLOAT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar = *pGlobalVar2;
+        return 0;
+    case 135:  // COMMAND_SET_LVAR_FLOAT_TO_LVAR_FLOAT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pLocalVar = *pLocalVar2;
+        return 0;
+    case 136:  // COMMAND_SET_VAR_FLOAT_TO_LVAR_FLOAT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pGlobalVar = *pLocalVar;
+        return 0;
+    case 137:  // COMMAND_SET_LVAR_FLOAT_TO_VAR_FLOAT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pLocalVar = *pGlobalVar;
+        return 0;
+    case 138:  // COMMAND_SET_VAR_INT_TO_LVAR_INT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pGlobalVar = *pLocalVar;
+        return 0;
+    case 139:  // COMMAND_SET_LVAR_INT_TO_VAR_INT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pLocalVar = *pGlobalVar;
+        return 0;
+    case 140:  // COMMAND_CSET_VAR_INT_TO_VAR_FLOAT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar = (Int32) * (float *)pGlobalVar2;
+        return 0;
+    case 141:  // COMMAND_CSET_VAR_FLOAT_TO_VAR_INT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pGlobalVar = (float)*pGlobalVar2;
+        return 0;
+    case 142:  // COMMAND_CSET_LVAR_INT_TO_VAR_FLOAT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pLocalVar = (Int32) * (float *)pGlobalVar;
+        return 0;
+    case 143:  // COMMAND_CSET_LVAR_FLOAT_TO_VAR_INT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pLocalVar = (float)*pGlobalVar;
+        return 0;
+    case 144:  // COMMAND_CSET_VAR_INT_TO_LVAR_FLOAT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pGlobalVar = (Int32) * (float *)pLocalVar;
+        return 0;
+    case 145:  // COMMAND_CSET_VAR_FLOAT_TO_LVAR_INT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pGlobalVar = (float)*pLocalVar;
+        return 0;
+    case 146:  // COMMAND_CSET_LVAR_INT_TO_LVAR_FLOAT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pLocalVar = (Int32) * (float *)pLocalVar2;
+        return 0;
+    case 147:  // COMMAND_CSET_LVAR_FLOAT_TO_LVAR_INT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pLocalVar2 = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pLocalVar = (float)*pLocalVar2;
+        return 0;
+    case 148:  // COMMAND_ABS_VAR_INT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar = ABS(*pGlobalVar);
+        return 0;
+    case 149:  // COMMAND_ABS_LVAR_INT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *pLocalVar = ABS(*pLocalVar);
+        return 0;
+    case 150:  // COMMAND_ABS_VAR_FLOAT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *(float *)pGlobalVar = ABS(*(float *)pGlobalVar);
+        return 0;
+    case 151:  // COMMAND_ABS_LVAR_FLOAT
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        *(float *)pLocalVar = ABS(*(float *)pLocalVar);
+        return 0;
+    case 152:  // COMMAND_GENERATE_RANDOM_FLOAT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        // three numbers are drawn and thrown away first
+        CGeneral::GetRandomNumber();
+        CGeneral::GetRandomNumber();
+        CGeneral::GetRandomNumber();
+        *(float *)pGlobalVar = CGeneral::GetRandomNumber() / 65536.0f;
+        return 0;
+    case 153:  // COMMAND_GENERATE_RANDOM_INT
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        *pGlobalVar = CGeneral::GetRandomNumber();
+        return 0;
+    case 154:  // COMMAND_CREATE_CHAR
+        CollectParameters(5);
+        GetCorrectPedModelIndexForEmergencyServiceType(ScriptParams[0], &ScriptParams[1]);
+        if (ScriptParams[0] == PEDTYPE_COP)
+            pPed = new CCopPed((eCopType)ScriptParams[1]);
+        else if (ScriptParams[0] == PEDTYPE_MEDIC || ScriptParams[0] == PEDTYPE_FIRE)
+            pPed = new CEmergencyPed(ScriptParams[0], ScriptParams[1]);
+        else
+            pPed = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
+        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+        pPed->SetCharCreatedBy(MISSION_CHAR);
+        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
+        NewX = *(float *)&ScriptParams[2];
+        NewY = *(float *)&ScriptParams[3];
+        NewZ = *(float *)&ScriptParams[4];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        NewZ += 1.0f;
+        TempCoors = CVector(NewX, NewY, NewZ);
+        pPed->SetPosition(TempCoors);
+        pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+        CTheScripts::ClearSpaceForMissionEntity(TempCoors, pPed);
+        if (IsThisAMissionScript)
+            pPed->m_nFlags.bIsStaticWaitingForCollision = true;
+        CWorld::Add(pPed);
+        CPopulation::ms_nTotalMissionPeds++;
+        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        StoreParameters(1);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+        return 0;
+    case 155:  // COMMAND_DELETE_CHAR
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        CTheScripts::RemoveThisPed(pPed);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+        return 0;
+    case 160:  // COMMAND_GET_CHAR_COORDINATES
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+            TempCoors = pPed->m_pMyVehicle->GetPosition();
+        else
+            TempCoors = pPed->GetPosition();
+        *(float *)&ScriptParams[0] = TempCoors.x;
+        *(float *)&ScriptParams[1] = TempCoors.y;
+        *(float *)&ScriptParams[2] = TempCoors.z;
+        StoreParameters(3);
+        return 0;
+    case 161:  // COMMAND_SET_CHAR_COORDINATES
+        CollectParameters(4);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        SetCharCoordinates(pPed, NewX, NewY, NewZ, true, true);
+        return 0;
+    case 163:  // COMMAND_IS_CHAR_IN_AREA_2D
+        CollectParameters(6);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed->m_nPedFlags.bInVehicle)
+            pVehicle = pPed->m_pMyVehicle;
+        else
+            pVehicle = NULL;
+        if (pVehicle)
+            LatestCmpFlagResult =
+                pVehicle->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2],
+                                       *(float *)&ScriptParams[3], *(float *)&ScriptParams[4]) != FALSE;
+        else
+            LatestCmpFlagResult = pPed->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2],
+                                                     *(float *)&ScriptParams[3], *(float *)&ScriptParams[4]) != FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        // the last parameter highlights the area; this script's address plus the command's identifies it
+        if (ScriptParams[5])
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+                                                *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                                                *(float *)&ScriptParams[4], -100.0f);
+        return 0;
+    case 164:  // COMMAND_IS_CHAR_IN_AREA_3D
+        CollectParameters(8);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed->m_nPedFlags.bInVehicle)
+            pVehicle = pPed->m_pMyVehicle;
+        else
+            pVehicle = NULL;
+        if (pVehicle)
+            LatestCmpFlagResult =
+                pVehicle->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2],
+                                                 *(float *)&ScriptParams[3], *(float *)&ScriptParams[4],
+                                                 *(float *)&ScriptParams[5], *(float *)&ScriptParams[6]) != FALSE;
+        else
+            LatestCmpFlagResult = pPed->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2],
+                                                     *(float *)&ScriptParams[3], *(float *)&ScriptParams[4],
+                                                     *(float *)&ScriptParams[5], *(float *)&ScriptParams[6]) != FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        if (ScriptParams[7])
+        {
+            CentreZ = (*(float *)&ScriptParams[3] + *(float *)&ScriptParams[6]) * 0.5f;
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+                                                *(float *)&ScriptParams[2], *(float *)&ScriptParams[4],
+                                                *(float *)&ScriptParams[5], CentreZ);
+        }
+        return 0;
+    case 165:  // COMMAND_CREATE_CAR
+        CollectParameters(4);
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        pNewVehicle = CCarCtrl::CreateCarForScript(ScriptParams[0], CVector(NewX, NewY, NewZ), IsThisAMissionScript);
+        ScriptParams[0] = CPools::GetVehiclePool().GetIndex(pNewVehicle);
+        StoreParameters(1);
+        return 0;
+    case 166:  // COMMAND_DELETE_CAR
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pVehicle)
+        {
+            CWorld::Remove(pVehicle);
+            CWorld::RemoveReferencesToDeletedObject(pVehicle);
+            delete pVehicle;
+        }
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CAR);
+        return 0;
+    case 167:  // COMMAND_CAR_GOTO_COORDINATES
+        CollectParameters(4);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+        if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, CVector(NewX, NewY, NewZ), false, false))
+            pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE);
+        else
+            pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES);
+        pVehicle->SetStatus(STATUS_PHYSICS);
+        pVehicle->SetEngineOn(true);
+        pVehicle->AutoPilot.CruiseSpeed = MAX(pVehicle->AutoPilot.CruiseSpeed, 1);
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        return 0;
+    case 168:  // COMMAND_CAR_WANDER_RANDOMLY
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+        pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_CRUISE);
+        pVehicle->SetEngineOn(true);
+        pVehicle->AutoPilot.CruiseSpeed = MAX(pVehicle->AutoPilot.CruiseSpeed, 1);
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        return 0;
+    case 169:  // COMMAND_CAR_SET_IDLE
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_NONE);
+        return 0;
+    case 170:  // COMMAND_GET_CAR_COORDINATES
+        CollectParameters(1);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        TempCoors = pVehicle->GetPosition();
+        *(float *)&ScriptParams[0] = TempCoors.x;
+        *(float *)&ScriptParams[1] = TempCoors.y;
+        *(float *)&ScriptParams[2] = TempCoors.z;
+        StoreParameters(3);
+        return 0;
+    case 171:  // COMMAND_SET_CAR_COORDINATES
+        CollectParameters(4);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        CCarCtrl::SetCoordsOfScriptCar(pVehicle, NewX, NewY, NewZ, false, true);
+        return 0;
+    case 173:  // COMMAND_SET_CAR_CRUISE_SPEED
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->AutoPilot.CruiseSpeed = *(float *)&ScriptParams[1];
+        pVehicle->AutoPilot.CruiseSpeed =
+            MIN((float)pVehicle->AutoPilot.CruiseSpeed, pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f);
+        return 0;
+    case 174:  // COMMAND_SET_CAR_DRIVING_STYLE
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->AutoPilot.DrivingMode = ScriptParams[1];
+        return 0;
+    case 175:  // COMMAND_SET_CAR_MISSION
+        CollectParameters(2);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        pVehicle->AutoPilot.SetMission(ScriptParams[1]);
+        pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
+        pVehicle->SetEngineOn(true);
+        return 0;
+    case 176:  // COMMAND_IS_CAR_IN_AREA_2D
+        CollectParameters(6);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pVehicle->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                                   *(float *)&ScriptParams[4]))
+            LatestCmpFlagResult = true;
+        else
+            LatestCmpFlagResult = false;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        if (ScriptParams[5])
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+                                                *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                                                *(float *)&ScriptParams[4], -100.0f);
+        return 0;
+    case 177:  // COMMAND_IS_CAR_IN_AREA_3D
+        CollectParameters(8);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pVehicle->IsWithinArea(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
+                                   *(float *)&ScriptParams[4], *(float *)&ScriptParams[5], *(float *)&ScriptParams[6]))
+            LatestCmpFlagResult = true;
+        else
+            LatestCmpFlagResult = false;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        if (ScriptParams[7])
+        {
+            CentreZ = (*(float *)&ScriptParams[3] + *(float *)&ScriptParams[6]) * 0.5f;
+            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+                                                *(float *)&ScriptParams[2], *(float *)&ScriptParams[4],
+                                                *(float *)&ScriptParams[5], CentreZ);
+        }
+        return 0;
+    case 186:  // COMMAND_PRINT_BIG
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(2);
+        CMessages::AddBigMessage(pString, ScriptParams[0], ScriptParams[1] - 1);
+        return 0;
+    case 187:  // COMMAND_PRINT
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(2);
+        // "~z~" lines are subtitles: shown only when they're switched on
+        if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' ||
+            FrontEndMenuManager.m_PrefsShowSubtitles)
+            CMessages::AddMessage(pString, ScriptParams[0], ScriptParams[1],
+                                  CTheScripts::bAddNextMessageToPreviousBriefs != FALSE);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 188:  // COMMAND_PRINT_NOW
+        ReadTextLabelFromScript(TextLabel, 8);
+        pString = TheText.Get(TextLabel);
+        CollectParameters(2);
+        // "~z~" lines are subtitles: shown only when they're switched on
+        if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' ||
+            FrontEndMenuManager.m_PrefsShowSubtitles)
+            CMessages::AddMessageJumpQ(pString, ScriptParams[0], ScriptParams[1],
+                                       CTheScripts::bAddNextMessageToPreviousBriefs != FALSE);
+        CTheScripts::bAddNextMessageToPreviousBriefs = true;
+        return 0;
+    case 190:  // COMMAND_CLEAR_PRINTS
+        CMessages::ClearMessages(false);
+        return 0;
+    case 191:  // COMMAND_GET_TIME_OF_DAY
+        ScriptParams[0] = CClock::GetGameClockHours();
+        ScriptParams[1] = CClock::GetGameClockMinutes();
+        StoreParameters(2);
+        return 0;
+    case 192:  // COMMAND_SET_TIME_OF_DAY
+        CollectParameters(2);
+        CClock::SetGameClock(ScriptParams[0], ScriptParams[1], 0);
+        return 0;
+    case 193:  // COMMAND_GET_MINUTES_TO_TIME_OF_DAY
+        CollectParameters(2);
+        ScriptParams[0] = CClock::GetGameClockMinutesUntil(ScriptParams[0], ScriptParams[1]);
+        StoreParameters(1);
+        return 0;
+    case 194:  // COMMAND_IS_POINT_ON_SCREEN
+        CollectParameters(4);
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        LatestCmpFlagResult = FALSE;
+        if (TheCamera.IsSphereVisible(CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3]))
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 195:  // COMMAND_DEBUG_ON
+        return 0;
+    case 196:  // COMMAND_DEBUG_OFF
+        return 0;
+    }
+    return -1;
+}
 #endif
 
+
+#ifdef NONMATCHING
+// 0xadc bytes against the original's 0xb20, the same code but for registers and tails. STORE_CAR_CHAR_IS_IN's vehicle
+// and new index (ebp and ebx in the original) and CREATE_CHAR_INSIDE_CAR's vehicle and -1 (ebx and ebp) come out the
+// other way round, whatever variable or declaration order holds them. The original keeps its own copy of the
+// `mov [esp + 0x50]; push; call UpdateCompareFlag` tail in IS_CHAR_IN_CAR, IS_CHAR_IN_MODEL, IS_SCORE_GREATER,
+// IS_CHAR_DEAD and IS_CAR_DEAD, where cl merges them into other cases' tails, and IS_WANTED_LEVEL_GREATER and
+// IS_PLAYER_PRESSING_HORN store the flag and then push ecx without loading it (an if/else, an assignment and Android's
+// direct UpdateCompareFlag all reload it). ADD_SCORE goes through pPlayer, which Android declares and never uses. The
+// crack also rewrote the shared epilogue's `mov fs:[0], ecx` (469dc7). PC's LAUNCH_MISSION keeps no pointer to the
+// script, and SetVehicleCreatedBy takes one argument.
+Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
+{
+    Bool8 LatestCmpFlagResult;
+    CVehicle *pVehicle;
+    CVehicle *pVehicle2;
+    CPlayerInfo *pPlayer;
+    CVector TempCoors;
+    CPed *pPed;
+    CObject *pObj;
+    Int16 ButtonState;
+    float NewX, NewY, NewZ;
+    Int32 ArrayIndex;
+    Int32 NewStoreVehicleIndex;
+    CVehicle *pOldStoreVehicle;
+
+    switch (CurrCommand)
+    {
+    case 214:  // COMMAND_AND_OR
+        // 0: a single condition follows; 1-8: two to nine conditions, all of which must hold; 21-28: two to nine, any
+        // of which must hold. CmpFlag starts at the identity of the operation
+        CollectParameters(1);
+        AndOrState = ScriptParams[0];
+        if (AndOrState == 0)
+        {
+            CmpFlag = FALSE;
+        }
+        else if (AndOrState >= 1 && AndOrState <= 8)
+        {
+            CmpFlag = TRUE;
+            AndOrState += 1;
+        }
+        else if (AndOrState >= 21 && AndOrState <= 28)
+        {
+            CmpFlag = FALSE;
+            AndOrState += 1;
+        }
+        return 0;
+    case 215:  // COMMAND_LAUNCH_MISSION
+        CollectParameters(1);
+        CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[ScriptParams[0]]);
+        return 0;
+    case 216:  // COMMAND_MISSION_HAS_FINISHED
+        if (IsThisAMissionScript)
+        {
+            CTheScripts::MissionCleanUp.Process();
+        }
+        return 0;
+    case 217:  // COMMAND_STORE_CAR_CHAR_IS_IN
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed->m_nPedFlags.bInVehicle)
+            pVehicle = pPed->m_pMyVehicle;
+        else
+            pVehicle = NULL;
+        NewStoreVehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
+        if (NewStoreVehicleIndex != CTheScripts::StoreVehicleIndex)
+        {
+            if (IsThisAMissionScript)
+            {
+                pOldStoreVehicle = CPools::GetVehiclePool().GetAt(CTheScripts::StoreVehicleIndex);
+                if (pOldStoreVehicle)
+                {
+                    CCarCtrl::RemoveFromInterestingVehicleList(pOldStoreVehicle);
+                    if (pOldStoreVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
+                        CTheScripts::StoreVehicleWasRandom)
+                    {
+                        pOldStoreVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+                        pOldStoreVehicle->m_nVehicleFlags.bIsLocked = false;
+                        CTheScripts::MissionCleanUp.RemoveEntityFromList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+                    }
+                }
+                CTheScripts::StoreVehicleIndex = NewStoreVehicleIndex;
+                switch (pVehicle->GetVehicleCreatedBy())
+                {
+                case RANDOM_VEHICLE:
+                    pVehicle->SetVehicleCreatedBy(MISSION_VEHICLE);
+                    CTheScripts::StoreVehicleWasRandom = TRUE;
+                    CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+                    break;
+                case PARKED_VEHICLE:
+                    pVehicle->SetVehicleCreatedBy(MISSION_VEHICLE);
+                    CTheScripts::StoreVehicleWasRandom = TRUE;
+                    CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+                    break;
+                case MISSION_VEHICLE:
+                case PERMANENT_VEHICLE:
+                    CTheScripts::StoreVehicleWasRandom = FALSE;
+                    break;
+                }
+            }
+        }
+        ScriptParams[0] = CTheScripts::StoreVehicleIndex;
+        StoreParameters(1);
+        return 0;
+    case 219:  // COMMAND_IS_CHAR_IN_CAR
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
+        if (pPed->m_nPedFlags.bInVehicle)
+            pVehicle2 = pPed->m_pMyVehicle;
+        else
+            pVehicle2 = NULL;
+        if (pVehicle2 && pVehicle2 == pVehicle)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 221:  // COMMAND_IS_CHAR_IN_MODEL
+        CollectParameters(2);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed->m_nPedFlags.bInVehicle)
+            pVehicle = pPed->m_pMyVehicle;
+        else
+            pVehicle = NULL;
+        if (pVehicle && pVehicle->m_nModelIndex == ScriptParams[1])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 223:  // COMMAND_IS_CHAR_IN_ANY_CAR
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 225:  // COMMAND_IS_BUTTON_PRESSED
+        CollectParameters(2);
+        if (GetPadState(ScriptParams[0], ScriptParams[1]) && !CPad::GetPad(0)->JustOutOfFrontEnd)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 226:  // COMMAND_GET_PAD_STATE
+        CollectParameters(2);
+        ButtonState = GetPadState(ScriptParams[0], ScriptParams[1]);
+        ScriptParams[0] = ButtonState;
+        StoreParameters(1);
+        return 0;
+    case 236:  // COMMAND_LOCATE_CHAR_ANY_MEANS_2D
+    case 237:  // COMMAND_LOCATE_CHAR_ON_FOOT_2D
+    case 238:  // COMMAND_LOCATE_CHAR_IN_CAR_2D
+    case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
+    case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
+    case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
+        LocateCharCommand(CurrCommand);
+        return 0;
+    case 242:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D
+    case 243:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D
+    case 244:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D
+        LocateCharCharCommand(CurrCommand);
+        return 0;
+    case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
+    case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
+    case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
+    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+        LocateCharCommand(CurrCommand);
+        return 0;
+    case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
+    case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
+    case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+        LocateCharCharCommand(CurrCommand);
+        return 0;
+    case 263:  // COMMAND_CREATE_OBJECT
+    {
+        CollectParameters(4);
+        Int32 ModelIndex = ScriptParams[0];
+        if (ModelIndex < 0)
+        {
+            ArrayIndex = -ModelIndex;
+            ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
+        }
+        CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);
+        pModel->SetAlpha(255);
+        CObject *pObject = CObject::Create(ModelIndex, false);
+        if (bIsThisAStreamedScript || ScriptBrainType != -1)
+            pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
+        else
+            pObject->ObjectCreatedBy = MISSION_OBJECT;
+        NewX = *(float *)&ScriptParams[1];
+        NewY = *(float *)&ScriptParams[2];
+        NewZ = *(float *)&ScriptParams[3];
+        if (NewZ <= -100.0f)
+            NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+        NewZ += pObject->GetDistanceFromCentreOfMassToBaseOfModel();
+        pObject->SetPosition(NewX, NewY, NewZ);
+        pObject->SetOrientation(0.0f, 0.0f, 0.0f);
+        pObject->UpdateRwMatrix();
+        pObject->UpdateRwFrame();
+        if (pModel->AsLodAtomicModelInfoPtr())
+            pObject->SetupBigBuilding();
+        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObject);
+        CWorld::Add(pObject);
+        ScriptParams[0] = CPools::GetObjectPool().GetIndex(pObject);
+        StoreParameters(1);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);
+        return 0;
+    }
+    case 264:  // COMMAND_DELETE_OBJECT
+        CollectParameters(1);
+        pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        if (pObj)
+        {
+            CWorld::Remove(pObj);
+            CWorld::RemoveReferencesToDeletedObject(pObj);
+            delete pObj;
+        }
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
+        return 0;
+    case 265:  // COMMAND_ADD_SCORE
+        CollectParameters(2);
+        pPlayer = &CWorld::Players[ScriptParams[0]];
+        pPlayer->Score += ScriptParams[1];
+        return 0;
+    case 266:  // COMMAND_IS_SCORE_GREATER
+    {
+        Int32 PlayerScore;
+
+        CollectParameters(2);
+        PlayerScore = CWorld::Players[ScriptParams[0]].Score;
+        if (PlayerScore > ScriptParams[1])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    }
+    case 267:  // COMMAND_STORE_SCORE
+        CollectParameters(1);
+        ScriptParams[0] = CWorld::Players[ScriptParams[0]].Score;
+        StoreParameters(1);
+        return 0;
+    case 268:  // COMMAND_GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER
+        return 0;
+    case 269:  // COMMAND_ALTER_WANTED_LEVEL
+        CollectParameters(2);
+        CWorld::Players[ScriptParams[0]].pPed->SetWantedLevel(ScriptParams[1]);
+        return 0;
+    case 270:  // COMMAND_ALTER_WANTED_LEVEL_NO_DROP
+        CollectParameters(2);
+        CWorld::Players[ScriptParams[0]].pPed->SetWantedLevelNoDrop(ScriptParams[1]);
+        return 0;
+    case 271:  // COMMAND_IS_WANTED_LEVEL_GREATER
+        CollectParameters(2);
+        if (FindPlayerWanted(ScriptParams[0])->m_WantedLevel > ScriptParams[1])
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 272:  // COMMAND_CLEAR_WANTED_LEVEL
+        CollectParameters(1);
+        CWorld::Players[ScriptParams[0]].pPed->SetWantedLevel(0);
+        return 0;
+    case 273:  // COMMAND_SET_DEATHARREST_STATE
+        CollectParameters(1);
+        DeatharrestCheckEnabled = (ScriptParams[0] == 1);
+        return 0;
+    case 274:  // COMMAND_HAS_DEATHARREST_BEEN_EXECUTED
+        if (DoneDeatharrest)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 276:  // COMMAND_ADD_AMMO_TO_CHAR
+        CollectParameters(3);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        pPed->GrantAmmo((eWeaponType)ScriptParams[1], ScriptParams[2]);
+        return 0;
+    case 279:  // COMMAND_IS_PLAYER_DEAD
+        CollectParameters(1);
+        if (CWorld::Players[ScriptParams[0]].PlayerState == CPlayerInfo::PLAYERSTATE_HASDIED)
+            LatestCmpFlagResult = TRUE;
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 280:  // COMMAND_IS_CHAR_DEAD
+        CollectParameters(1);
+        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
+        if (pPed)
+        {
+            if (IsPedDead(pPed))
+                LatestCmpFlagResult = TRUE;
+            else
+                LatestCmpFlagResult = FALSE;
+        }
+        else
+            LatestCmpFlagResult = TRUE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 281:  // COMMAND_IS_CAR_DEAD
+        CollectParameters(1);
+        LatestCmpFlagResult = TRUE;
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        if (pVehicle)
+        {
+            if (pVehicle->GetStatus() != STATUS_WRECKED)
+                LatestCmpFlagResult = pVehicle->m_nVehicleFlags.bIsDrowning;
+        }
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 290:  // COMMAND_IS_PLAYER_PRESSING_HORN
+        CollectParameters(1);
+        if (CWorld::Players[ScriptParams[0]].pPed->GetPedState() == PED_DRIVING)
+        {
+            if (CPad::GetPad(ScriptParams[0])->GetHorn())
+                LatestCmpFlagResult = TRUE;
+            else
+                LatestCmpFlagResult = FALSE;
+        }
+        else
+            LatestCmpFlagResult = FALSE;
+        UpdateCompareFlag(LatestCmpFlagResult);
+        return 0;
+    case 297:  // COMMAND_CREATE_CHAR_INSIDE_CAR
+        CollectParameters(3);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
+        GetCorrectPedModelIndexForEmergencyServiceType(ScriptParams[1], &ScriptParams[2]);
+        if (ScriptParams[1] == PEDTYPE_COP)
+            pPed = new CCopPed((eCopType)ScriptParams[2]);
+        else if (ScriptParams[1] == PEDTYPE_MEDIC || ScriptParams[1] == PEDTYPE_FIRE)
+            pPed = new CEmergencyPed(ScriptParams[1], ScriptParams[2]);
+        else
+            pPed = new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
+        pPed->SetCharCreatedBy(MISSION_CHAR);
+        pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
+        {
+            CTaskSimpleCarSetPedInAsDriver task(pVehicle, NULL);
+            task.SetIsWarpingPedIntoCar();
+            task.ProcessPed(pPed);
+        }
+        CWorld::Add(pPed);
+        CPopulation::ms_nTotalMissionPeds++;
+        ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
+        StoreParameters(1);
+        if (IsThisAMissionScript)
+            CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+        return 0;
+    }
+    return -1;
+}
+#endif
 
 #ifdef NONMATCHING
 // The original reads the vehicle's type before Teleport, with nothing using it, and has no compare at all. These identical

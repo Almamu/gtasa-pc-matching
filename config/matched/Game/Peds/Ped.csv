@@ -65,7 +65,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e1950,src/Game/Peds/Ped.cpp,?ClearLookFlag@CPed@@QAEXXZ,matching,176,90,,,,
 5e1a00,src/Game/Peds/Ped.cpp,?WorkOutHeadingForMovingFirstPerson@CPed@@QAEMM@Z,matching,272,90,,,,
 5e1b10,src/Game/Peds/Ped.cpp,?UpdatePosition@CPed@@QAEXXZ,matching,1168,90,,,,
-5e1fa0,src/Game/Peds/Ped.cpp,?ProcessBuoyancy@CPed@@QAEXXZ,nonmatching,1424,90,83d900,32,cc,83d900
+5e1fa0,src/Game/Peds/Ped.cpp,?ProcessBuoyancy@CPed@@QAEXXZ,matching,1424,90,83d900,32,cc,83d900
 5e2530,src/Game/Peds/Ped.cpp,?ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z,nonmatching,4352,90,83d920,48,90,83d920
 5e3630,src/Game/Peds/Ped.cpp,?particleProduceFootSplash@@YAXPAVCPed@@ABVCVector@@MH@Z,matching,400,90,,,,
 5e37c0,src/Game/Peds/Ped.cpp,?particleProduceFootDust@@YAXPAVCPed@@ABVCVector@@MH@Z,matching,416,90,,,,
@@ -94,9 +94,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e4730,src/Game/Peds/Ped.cpp,??2CPed@@SAPAXIH@Z,matching,48,90,,,,
 5e4760,src/Game/Peds/Ped.cpp,??3CPed@@SAXPAX@Z,matching,64,90,,,,
 5e47a0,src/Game/Peds/Ped.cpp,??3CPed@@SAXPAXH@Z,matching,64,90,,,,
+5e47e0,src/Game/Peds/Ped.cpp,?SetCharCreatedBy@CPed@@QAEXE@Z,matching,160,90,,,,
 5e4880,src/Game/Peds/Ped.cpp,?SetModelIndex@CPed@@UAEXI@Z,matching,384,90,,,,
 5e4a00,src/Game/Peds/Ped.cpp,?SetMoveAnim@CPed@@UAEXXZ,matching,592,90,,,,
-5e4c50,src/Game/Peds/Ped.cpp,?CalculateNewVelocity@CPed@@QAEXXZ,nonmatching,1680,90,,,,
+5e4c50,src/Game/Peds/Ped.cpp,?CalculateNewVelocity@CPed@@QAEXXZ,matching,1680,90,,,,
 5e52e0,src/Game/Peds/Ped.cpp,?CalculateNewOrientation@CPed@@QAEXXZ,matching,64,90,,,,
 5e5320,src/Game/Peds/Ped.cpp,?ClearAll@CPed@@QAEXXZ,matching,96,90,,,,
 5e5380,src/Game/Peds/Ped.cpp,?DoFootLanded@CPed@@QAEX_NE@Z,matching,1136,90,,,,
@@ -135,4 +136,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e8ab0,src/Game/Peds/Ped.cpp,?GiveWeaponAtStartOfFight@CPed@@QAEXXZ,matching,304,90,,,,
 5e8be0,src/Game/Peds/Ped.cpp,?GiveWeaponWhenJoiningGang@CPed@@QAEXXZ,matching,160,90,,,,
 5e8c80,src/Game/Peds/Ped.cpp,??_GCPed@@UAEPAXI@Z,matching,80,90,,,,
-5e8cd0,src/Game/Peds/Ped.cpp,?ProcessControl@CPed@@UAEXXZ,nonmatching,2160,90,,,,
+5e8cd0,src/Game/Peds/Ped.cpp,?ProcessControl@CPed@@UAEXXZ,matching,2160,90,,,,

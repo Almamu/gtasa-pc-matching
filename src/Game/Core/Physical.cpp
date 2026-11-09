@@ -598,12 +598,15 @@ bool CPhysical::GetHasCollidedWithAnyObject()
     return false;
 }
 
-#ifdef NONMATCHING
-// 4 bytes: the ped branch's dot product loads the normal's x and multiplies by m_vecMoveSpeed.x, where ours loads the
-// speed first, as it does for y and z in both. The dot written out in any order, with the arguments swapped or with a
-// reference to the normal didn't change it
 bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
+    // FAKEMATCH (#1153): three unused locals. Without them the ped branch's dot product loads m_vecMoveSpeed.x and
+    // multiplies by the normal's x, where the original loads the normal first; cl breaks that tie on its numbering of
+    // the function's locals, and only three more (of one to seven) give the original's order
+    int nUnused0 = 0;
+    int nUnused1 = 0;
+    int nUnused2 = 0;
+
     if (m_nPhysicalFlags.bPedPhysics)
     {
         float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
@@ -650,13 +653,9 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
         return false;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// Layout only: the original puts the non-wheel arm (from the MIN to the speed test) after the `return true`, jumping
-// back to the shared `fImpulseMagnitude != 0.0f` test, where ours keeps it in line after the wheel arm. The arms
-// swapped with the condition negated, the tail copied into both arms and an early return in place of the inner
-// `else` didn't move it
+// Android returns false in the non-wheel arm's `else`; here it only zeroes the impulse and the test below returns
+// false, which puts that arm after the `return true` as the original has it
 bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
     if (m_nPhysicalFlags.bPedPhysics)
@@ -711,10 +710,7 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
         if (fSpeedAlongNormal < 0.0f)
             fImpulseMagnitude -= fMass * fSpeedAlongNormal * SPEED_MULT;
         else
-        {
             fImpulseMagnitude = 0.0f;
-            return false;
-        }
     }
 
     if (fImpulseMagnitude != 0.0f)
@@ -729,7 +725,6 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
 
     return false;
 }
-#endif
 
 bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                      float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
@@ -2048,9 +2043,13 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
 }
 
 #ifdef NONMATCHING
-// Android's, with PC's names and cheat index; not worked on yet. Ours is 0x37 bytes shorter: the original sets one
-// more float local to 1.0f on entry, before the three bools (fSmashMult moved there sank back), and the frame
-// differs from there on
+// Android's, with PC's names and cheat index and the PC forms the asm shows: MassMultB starts at 1.0f (the door arm
+// stores nothing), MAX(0.0f, ...), an infinite-mass static object returns first, the object's impulse is worked out
+// per GetHasHitWall() as in ApplySoftCollision(CEntity *), the ped-ped branch has its own `return false`, and the
+// other car's normal is tested as `z * -1.0f < 0.7f`. Same size now. Left: the frame (MassMultB and the bools sit
+// 12 bytes higher in the original), the ped branches' dot products (the original loads the normal's x first, as in
+// ApplyCollision(CEntity *)), a negated vector scaled y, z, x (549961) where ours goes x, y, z, and one sum of
+// products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
 {
@@ -2067,7 +2066,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     float Mb, Ma;
     float TurnMassA, TurnMassB;
     float MassMultA;
-    float MassMultB;
+    float MassMultB = 1.0f;
     bool bThisStandingOnPhysical = false;
     bool bPhysicalStandingOnThis = false;
     bool bPhysicalMovingInfiniteMass = false;
@@ -2091,16 +2090,14 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
         if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && pPhysical->GetIsTypeVehicle() &&
             (pPhysical->GetStatus() == STATUS_ABANDONED || pPhysical->GetStatus() == STATUS_WRECKED ||
              m_nFlags.bHasHitWall))
-            MassMultB = 1.0f / (MAX(pPhysical->m_fMass - 2000.0f, 0.0f) * 0.0002f + 1.0f);
+            MassMultB = 1.0f / (MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f + 1.0f);
         else if (!pPhysical->m_nPhysicalFlags.bDoorPhysics)
             MassMultB = 10.0f;
-        else
-            MassMultB = 1.0f;
 
         if (GetIsTypePed() && ((CPed *)this)->m_pGroundPhysical == pPhysical)
         {
-            MassMultB = 10.0f;
             bThisStandingOnPhysical = true;
+            MassMultB = 10.0f;
         }
     }
     else if (GetIsTypeVehicle() && ((CVehicle *)this)->m_pVehicleBeingTowed)
@@ -2143,10 +2140,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
             {
                 if (!pPhysical->GetIsTypeObject())
                 {
-                    if (!pPhysical->m_nPhysicalFlags.bInfiniteMass)
-                        pPhysical->SetIsStatic(false);
-                    else
+                    if (pPhysical->m_nPhysicalFlags.bInfiniteMass)
                         return ApplyCollision((CEntity *)pPhysical, colPoint, fImpulseMagnitudeA);
+                    else
+                        pPhysical->SetIsStatic(false);
                 }
                 else
                 {
@@ -2205,10 +2202,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                         1.0f / (1.0f / m_fMass +
                                 CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / m_fTurnMass);
 
-                    if (!GetHasHitWall())
-                        fSpeedAlongNormal *= 1.0f + m_fElasticity;
-
-                    fImpulseMagnitudeA = -fSpeedAlongNormal * fMass;
+                    if (GetHasHitWall())
+                        fImpulseMagnitudeA = fMass * fSpeedAlongNormal * -1.0f;
+                    else
+                        fImpulseMagnitudeA = -((1.0f + m_fElasticity) * fMass * fSpeedAlongNormal);
                     fImpulseMagnitudeB = fImpulseMagnitudeA;
 
                     float fSmashMult = 1.0f;
@@ -2239,7 +2236,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                     if (!pPhysical->m_nPhysicalFlags.bInfiniteMass &&
                         pObject->m_pObjectInfo->m_fUprootLimit < 9999.0f &&
                         (fImpulseMagnitudeA > pObject->m_pObjectInfo->m_fUprootLimit ||
-                         (GetIsStuck() && m_nFlags.bHasHitWall)))
+                         (GetIsStuck() && GetHasHitWall())))
                     {
                         if (CGlass::IsObjectGlass(pObject))
                             CGlass::WindowRespondsToCollision(pObject, fImpulseMagnitudeA, m_vecMoveSpeed,
@@ -2358,6 +2355,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
             }
             return true;
         }
+        return false;
     }
     else if (m_nPhysicalFlags.bPedPhysics)
     {
@@ -2585,7 +2583,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
             if (pPhysical->GetIsTypeVehicle() && !pPhysical->GetHasHitWall() &&
                 !pPhysical->m_nPhysicalFlags.bInfiniteMass)
             {
-                if (colPoint.GetNormal().z > -0.7f)
+                if (colPoint.GetNormal().z * -1.0f < 0.7f)
                     vecForceB.z *= 0.3f;
 
                 if (pPhysical->GetStatus() == STATUS_PLAYER)
@@ -2632,10 +2630,11 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 #endif
 
 #ifdef NONMATCHING
-// Android's with PC's mass multiplier and impulse forms. Left: in the ped-ped branch the original multiplies
-// m_vecMoveSpeed.x by the normal's x where ours loads the normal first (as in ApplyCollision(CEntity *)), and it
-// keeps that branch's `return false` (with its fstp st(0)) right after the branch, where ours shares one further on.
-// Ours is 0x62 bytes longer
+// Android's with PC's mass multiplier and impulse forms, and the ped-ped branch's own `return false` (as in
+// ApplyCollision(CPhysical *)). Left: in the ped-ped branch the original multiplies m_vecMoveSpeed.x by the normal's x
+// where ours loads the normal first (as in ApplyCollision(CEntity *)), and the branch where only pPhysical is a ped
+// ends in a jump to the last branch's two ReportCollision calls and `return true`, where ours repeats them (0x62
+// bytes longer), with the frame's slots placed differently throughout
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
@@ -2868,6 +2867,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
             }
             return true;
         }
+        return false;
     }
     else if (m_nPhysicalFlags.bPedPhysics)
     {
@@ -3113,9 +3113,14 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 #endif
 
 #ifdef NONMATCHING
-// Android's, with pList left unset as in ProcessShiftSectorList; not worked on further. The original's frame is 4
-// bytes bigger (0x1d4) and it sets the two impulses to -1.0f after `count`, where ours does it first; it's 0x20
-// bytes longer overall
+// Android's, with ProcessShiftSectorList's pList (no default, a dead `pList++`) and PC's differences: piece A tested
+// twice in the last soft-collision test, nNoOfSoftCollisions zeroed before the `nNoOfCollisions > 0` test, the boat
+// test's SetDamagedPieceRecord written in both arms, `nDone > 0` and `this == FindPlayerPed(-1)`. Two bytes long
+// now, all in `m_vecMoveSpeed += vecMoveSpeedIncrement / (float)nDone` and the turn line: the original multiplies the
+// reciprocal's copy by z in place (`fxch; fmul [z]`), where ours loads z and multiplies by st(2), then pops the copy.
+// Four or more dead int locals before nDone (or at the top) give the original's code there, but then the two
+// `fAdhesiveLimit *= PHYSICAL_CAR_FRICTION_MULT * ...` products load fAdhesiveLimit first where the original loads
+// the constant (19 bytes); hoisting fAdhesiveLimit, reordering the block's locals or the products didn't help
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
@@ -3159,9 +3164,6 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
             break;
         case 0:
             pList = &rsector.GetOverlapPedPtrList();
-            break;
-        default:
-            pList = NULL;
             break;
         }
 
@@ -3214,7 +3216,8 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                         nNoOfCollisions = ProcessEntityCollision(pEntity, aColPoints);
                         if (m_nPhysicalFlags.bForceHitReturnFalse && !bSwitchOffCol && nNoOfCollisions > 0)
                             return true;
-                        else if (nNoOfCollisions == 0 && m_pNOCollisionVehicle == pEntity && FindPlayerPed(-1) == this)
+                        else if (nNoOfCollisions == 0 && m_pNOCollisionVehicle == pEntity &&
+                                 this == FindPlayerPed(-1))
                             m_pNOCollisionVehicle = NULL;
                     }
                 }
@@ -3249,9 +3252,13 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                                     if (fImpulseMagnitudeA > fMaxImpulse)
                                         fMaxImpulse = fImpulseMagnitudeA;
 
-                                    if (!(GetIsTypeVehicle() &&
-                                          ((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
-                                          aColPoints[i].GetSurfaceTypeB() == SURFACE_TYPE_WOOD_SOLID))
+                                    if (GetIsTypeVehicle())
+                                    {
+                                        if (((CVehicle *)this)->GetBaseVehicleType() != VEHICLE_TYPE_BOAT ||
+                                            aColPoints[i].GetSurfaceTypeB() != SURFACE_TYPE_WOOD_SOLID)
+                                            SetDamagedPieceRecord(fImpulseMagnitudeA, pEntity, aColPoints[i], 1.0f);
+                                    }
+                                    else
                                         SetDamagedPieceRecord(fImpulseMagnitudeA, pEntity, aColPoints[i], 1.0f);
                                 }
                             }
@@ -3341,7 +3348,7 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                             }
                         }
 
-                        if (nDone)
+                        if (nDone > 0)
                         {
                             m_vecMoveSpeed += vecMoveSpeedIncrement / (float)nDone;
                             m_vecTurnSpeed += vecTurnSpeedIncrement / (float)nDone;
@@ -3376,13 +3383,13 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 
                     CPhysical *pPhysical = (CPhysical *)pEntity;
 
+                    nNoOfSoftCollisions = 0;
+
                     if (nNoOfCollisions > 0)
                     {
                         bool bDone = false;
                         float fMaxImpulseA = 0.0f;
                         float fMaxImpulseB = 0.0f;
-
-                        nNoOfSoftCollisions = 0;
 
                         if (GetHasContacted() && pEntity->GetHasContacted())
                         {
@@ -3550,7 +3557,10 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                         {
                             for (i = 0; i < nNoOfCollisions; i++)
                             {
+                                // PC tests piece A twice, where Android tests it once
                                 if (bForceSoftCollision ||
+                                    (aColPoints[i].GetPieceTypeA() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
+                                     aColPoints[i].GetPieceTypeA() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL) ||
                                     (aColPoints[i].GetPieceTypeA() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
                                      aColPoints[i].GetPieceTypeA() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL))
                                 {
@@ -3691,6 +3701,8 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                     ((CPhysical *)pEntity)->m_pNOCollisionVehicle = NULL;
             }
         }
+
+        pList++;  // dead: the switch above sets pList again for the next list
     }
 
     return bReturnTrueAtEnd;
@@ -3870,10 +3882,6 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
 }
 
 
-#ifdef NONMATCHING
-// The last CTimer::SetTimeStep(fTimeStep), inlined: the original loads fTimeStep twice and picks it or 0.00001f on the
-// x87 stack before one fstp, where ours stores either with an integer mov, the constant's arm moved to the end. Writing
-// the store out as MAX(fTimeStep, 0.00001f) gave the same code. The rest matches
 void CPhysical::ApplySpeed()
 {
     float fTimeStep = CTimer::GetTimeStep();
@@ -4018,7 +4026,8 @@ void CPhysical::ApplySpeed()
                  fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() < fOriginalHeading - DOOR_LIMIT_ANGLE)
             fCrossTimeZ = (fOriginalHeading - DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
 
-        if (fCrossTimeZ >= -fTimeStep)
+        // the original reads CTimer::ms_fTimeStep here, where Android has fTimeStep
+        if (fCrossTimeZ >= -CTimer::GetTimeStep())
         {
             CTimer::SetTimeStep(fCrossTimeZ);
             ApplyTurnSpeed();
@@ -4059,7 +4068,6 @@ void CPhysical::ApplySpeed()
 
     CTimer::SetTimeStep(fTimeStep);
 }
-#endif
 
 void CPhysical::UnsetIsInSafePosition()
 {
@@ -4284,11 +4292,10 @@ void CPhysical::ProcessShift()
 }
 
 
-#ifdef NONMATCHING
-// Android's with an if/else chain on the status where Android has a switch. Up to the loop it matches; there the
-// inlined CTimer::SetTimeStep(fStepTime * i) differs as in ApplySpeed: the original picks the value or 0.00001f on the
-// x87 stack and stores it once, where ours stores each in its own arm and moves the constant's arm away, and the
-// layout after it follows
+// Android's with if/else chains where it has switches (on the status and on the vehicle type). The wheel ratios are
+// reset with a literal 1.0f: with Android's BILLS_EXTENSION_LIMIT (a static const) cl loads it from .rdata into the
+// register the unrolled loop stores, where the original has `mov ecx, 3f800000h`. The ped test checks
+// bTestForBlockedPositions before bIsStanding, as the original does
 void CPhysical::ProcessCollision()
 {
     m_fTrueDistanceTravelled = 0.0f;
@@ -4453,7 +4460,7 @@ void CPhysical::ProcessCollision()
         if (CheckCollision())
         {
             if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
-                ((CPed *)this)->m_nPedFlags.bIsStanding)
+                ((CPed *)this)->GetIsStanding())
                 matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
             GetMatrix() = matOld;
             CTimer::SetTimeStep(fTimeOld);
@@ -4462,7 +4469,7 @@ void CPhysical::ProcessCollision()
         }
 
         if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
-            ((CPed *)this)->m_nPedFlags.bIsStanding)
+            ((CPed *)this)->GetIsStanding())
             matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
 
         GetMatrix() = matOld;
@@ -4470,20 +4477,20 @@ void CPhysical::ProcessCollision()
 
         if (GetIsTypeVehicle())
         {
-            switch (((CVehicle *)this)->GetBaseVehicleType())
+            if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-            case VEHICLE_TYPE_CAR:
                 for (uint16 j = 0; j < 4; j++)
-                    ((CAutomobile *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
-                break;
-            case VEHICLE_TYPE_BIKE:
+                    ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
+            }
+            else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            {
                 for (uint16 j = 0; j < 4; j++)
-                    ((CBike *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
-                break;
-            case VEHICLE_TYPE_TRAILER:
+                    ((CBike *)this)->m_aWheelRatios[j] = 1.0f;
+            }
+            else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_TRAILER)
+            {
                 for (uint16 j = 0; j < 3; j++)
-                    ((CAutomobile *)this)->m_aWheelRatios[j] = BILLS_EXTENSION_LIMIT;
-                break;
+                    ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
         }
     }
@@ -4498,8 +4505,8 @@ void CPhysical::ProcessCollision()
         m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f && !m_nPhysicalFlags.bTrainForceCol &&
         GetStatus() != STATUS_PLAYER &&
         !(GetIsTypeVehicle() && ((CVehicle *)this)->m_nVehicleFlags.bRestingOnPhysical) &&
-        !(GetIsTypePed() && (((CPed *)this)->IsPlayer() || !((CPed *)this)->m_nPedFlags.bIsStanding ||
-                             ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)))
+        !(GetIsTypePed() && (((CPed *)this)->IsPlayer() || ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions ||
+                             !((CPed *)this)->m_nPedFlags.bIsStanding)))
     {
         if (GetIsTypePed())
             ((CPed *)this)->SetIsStanding(true);
@@ -4528,7 +4535,6 @@ ShiftDone:
 
     RemoveAndAdd();
 }
-#endif
 
 bool CPhysical::TestCollision(bool bApplySpeed)
 {

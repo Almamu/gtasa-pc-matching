@@ -357,27 +357,6 @@ public:
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
 };
 
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
 class CQueuedMode
 {
 public:
@@ -416,7 +395,8 @@ public:
     bool m_bLookingAtPlayer;  // 0x2b
     bool m_bLookingAtVector;  // 0x2c
     bool m_bMoveCamToAvoidGeom;  // 0x2d
-    uint8 _pad2e[0x30 - 0x2e];  // 0x2e: not declared yet
+    uint8 _pad2e[0x2f - 0x2e];  // 0x2e: not declared yet
+    bool m_bObbeCinematicCarCamOn;  // 0x2f
     bool m_bRestoreByJumpCut;  // 0x30
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
     bool m_bUseNearClipScript;  // 0x31
@@ -657,6 +637,8 @@ public:
     void RenderMotionBlur();
     void SetMotionBlurAlpha(int blur);
     void InitialiseScriptableComponents();
+    void ResetDuckingSystem(CPed *pPed);
+    void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
     void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
                                              UInt32 TimeForInterPolation);
     void ProcessWideScreenOn();

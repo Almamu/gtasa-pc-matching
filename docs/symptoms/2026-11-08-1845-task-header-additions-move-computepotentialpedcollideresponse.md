@@ -25,3 +25,10 @@ Enumerators count too (#26 part 4): extending Camera.h's anonymous `CAM_COL_VARS
 (`SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *)`, its InFront twin, `StoreValuesDuringInterPol`)
 moved it, and adding a fourth, Android's `void UpdateSoundDistances();`, put it back: when a declaration you need flips
 it, try declaring one more of the class's Android functions with it before reworking anything else.
+
+`WeaponInfo.h` does it too (#254 part 6): any new member of `CWeaponInfo`, an inline
+`GetAnimLoopEnd(bool)` anywhere in the class or a plain declaration of it, flips the same two loads, and taking it out
+made it match again. `CTaskSimpleUseGun::ProcessPed`'s draft reads the two loop-end fields directly instead. A `friend`
+added to `CTaskSimpleFight` in `TaskAttack.h` and `TASK_SIMPLE_GET_UP = 205` in `TaskTypes.h` didn't move it. To test a
+header without a full build, copy `deps/compact/gta_sa_compact.exe` over `build/gta_sa.exe` and `try-func.py` the
+function at `4c2610`.

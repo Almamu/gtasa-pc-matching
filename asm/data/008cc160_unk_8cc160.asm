@@ -1122,6 +1122,8 @@ public _miBomb
 public MI_WONG_DISH
 public _miCjBearBottle
 public _miCjCiggy
+public MI_GANG_SMOKE
+public MI_GANG_DRINK
 public unk_8cd734
 public unk_8cd738
 public unk_8cd73c
@@ -3313,8 +3315,10 @@ db 0FFh,0FFh,00h,00h
 MI_WONG_DISH:
 db 0FFh,0FFh,00h,00h
 _miCjBearBottle:
+MI_GANG_DRINK:
 db 0FFh,0FFh,00h,00h
 _miCjCiggy:
+MI_GANG_SMOKE:
 db 0FFh,0FFh,00h,00h,0FFh,0FFh,00h,00h
 unk_8cd734:
 db 0FFh,0FFh,00h,00h

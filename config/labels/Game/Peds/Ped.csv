@@ -36,6 +36,7 @@ _ZN4CPed15AddGogglesModelEiPb,__placed_f5e3a90,0
 _ZN4CPed15AttachPedToBikeEP7CEntity7CVectortff11eWeaponType,__placed_f5e7e60,0
 _ZN4CPed15GetBonePositionER5RwV3djb,__placed_f5e4280,0
 _ZN4CPed15ProcessBuoyancyEv,__placed_f5e1fa0,0
+_ZN4CPed16SetCharCreatedByEh,__placed_f5e47e0,0
 _ZN4CPed16SetCurrentWeaponE11eWeaponType,__placed_f5e6280,0
 _ZN4CPed16SetCurrentWeaponEi,__placed_f5e61f0,0
 _ZN4CPed16SetGunFlashAlphaEb,__placed_f5df400,0
@@ -646,6 +647,11 @@ loc_5e46c0,__placed_f5e4690,48
 loc_5e4712,__placed_f5e46d0,66
 loc_5e478f,__placed_f5e4760,47
 loc_5e47cf,__placed_f5e47a0,47
+loc_5e47fc,__placed_f5e47e0,28
+loc_5e4800,__placed_f5e47e0,32
+loc_5e4812,__placed_f5e47e0,50
+loc_5e4814,__placed_f5e47e0,52
+loc_5e4874,__placed_f5e47e0,148
 loc_5e48e7,__placed_f5e4880,103
 loc_5e48eb,__placed_f5e4880,107
 loc_5e4901,__placed_f5e4880,129

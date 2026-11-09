@@ -39,6 +39,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61e3f0,src/Game/Task/TaskAttack.cpp,?SetMoveAnim@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,nonmatching,1264,90,,,,
 61e8e0,src/Game/Task/TaskAttack.cpp,?RemoveStanceAnims@CTaskSimpleUseGun@@AAEXPAVCPed@@M@Z,matching,560,90,,,,
 61eb10,src/Game/Task/TaskAttack.cpp,?FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z,matching,512,90,,,,
+61ed10,src/Game/Task/TaskAttack.cpp,?AimGun@CTaskSimpleUseGun@@AAEXPAVCPed@@@Z,matching,1680,90,,,,
 61f3a0,src/Game/Task/TaskAttack.cpp,?FinishGunAnimCB@CTaskSimpleUseGun@@SAXPAVCAnimBlendAssociation@@PAX@Z,matching,80,90,,,,
 61f3f0,src/Game/Task/TaskAttack.cpp,??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,matching,208,90,83f410,32,cc,83f410
 61f4c0,src/Game/Task/TaskAttack.cpp,?GetTaskType@CTaskSimpleGunControl@@UBEHXZ,matching,16,90,,,,
@@ -247,7 +248,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6296d0,src/Game/Task/TaskAttack.cpp,?ManageAnim@CTaskSimpleStealthKill@@AAEXPAVCPed@@@Z,matching,528,90,840050,32,cc,840050
 6298e0,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexKillPedFromBoat@@UAEPAXI@Z,matching,32,90,,,,
 629900,src/Game/Task/TaskAttack.cpp,??_GCTaskComplexSeekCoverUntilTargetDead@@UAEPAXI@Z,matching,32,90,,,,
+629920,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z,nonmatching,1920,90,,,,
 62a0a0,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleFightingControl@@UAE_NPAVCPed@@@Z,matching,736,90,840070,32,cc,840070
+62a380,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleUseGun@@UAE_NPAVCPed@@@Z,nonmatching,3024,90,840090,32,cc,840090
 62af50,src/Game/Task/TaskAttack.cpp,?ProcessPed@CTaskSimpleThrowProjectile@@UAE_NPAVCPed@@@Z,matching,512,90,,,,
 62b150,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,832,90,,,,
 62b490,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexKillPedOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,768,90,,,,

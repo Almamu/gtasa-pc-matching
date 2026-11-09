@@ -59,8 +59,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 465a40,src/Game/Control/script.cpp,?RemoveScriptTextureDictionary@CTheScripts@@SAXXZ,matching,96,90,,,,
 465aa0,src/Game/Control/script.cpp,?ShutdownThisScript@CRunningScript@@QAEXXZ,matching,384,90,837cf0,32,cc,837cf0
 465c20,src/Game/Control/script.cpp,?GivePedScriptedTask@CRunningScript@@QAEXHPAVCTask@@H@Z,matching,576,90,837d10,32,cc,837d10
-465e60,src/Game/Control/script.cpp,?ProcessCommands0To99@CRunningScript@@QAECH@Z,nonmatching,3968,90,837d30,32,cc,837d30
+465e60,src/Game/Control/script.cpp,?ProcessCommands0To99@CRunningScript@@QAECH@Z,matching,3968,90,837d30,32,cc,837d30
+466de0,src/Game/Control/script.cpp,?ProcessCommands100To199@CRunningScript@@QAECH@Z,nonmatching,5904,90,837d50,64,cc,837d50
+468560,src/Game/Control/script.cpp,?Process@CMissionCleanup@@QAEXXZ,matching,2032,90,,,,
 468d50,src/Game/Control/script.cpp,?Init@CTheScripts@@SAXXZ,matching,1600,90,,,,
+469390,src/Game/Control/script.cpp,?ProcessCommands200To299@CRunningScript@@QAECH@Z,nonmatching,2848,90,837db0,64,cc,837db0
 469eb0,src/Game/Control/script.cpp,?ProcessOneCommand@CRunningScript@@QAECXZ,matching,80,90,,,,
 469f00,src/Game/Control/script.cpp,?Process@CRunningScript@@QAEEXZ,matching,256,90,,,,
 46a000,src/Game/Control/script.cpp,?Process@CTheScripts@@SAXXZ,matching,656,90,,,,

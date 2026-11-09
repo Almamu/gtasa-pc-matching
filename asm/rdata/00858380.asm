@@ -84,7 +84,7 @@ extern _ZN33CTaskSimpleTogglePedThreatScanner13MakeAbortableEP4CPediPK6CEvent:ne
 extern _ZN26CTaskSimpleUninterruptable13MakeAbortableEP4CPediPK6CEvent:near
 extern _ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector:near
 extern _ZNK41CEntitySeekPosCalculatorRadiusAngleOffset20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector:near
-extern ?process@CEntitySeekPosCalculatorStandard@@UAEXIPAVCEntity@@PAURwV3D@@@Z:near
+extern _ZNK32CEntitySeekPosCalculatorStandard20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector:near
 extern ?processPed@CTaskSimpleOnEscalator@@UAE_NPAVCPed@@@Z:near
 extern _ZN16CTaskSimplePause10ProcessPedEP4CPed:near
 extern _ZN18CTaskSimpleRunAnim10ProcessPedEP4CPed:near
@@ -4346,7 +4346,7 @@ dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
 ??_7CEntitySeekPosCalculator@@6B@:
 dd offset _ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 ??_7CEntitySeekPosCalculatorStandard@@6B@:
-dd offset ?process@CEntitySeekPosCalculatorStandard@@UAEXIPAVCEntity@@PAURwV3D@@@Z
+dd offset _ZNK32CEntitySeekPosCalculatorStandard20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
 ??_7CTaskComplexClimb@@6B@:
 dd offset ??_7CTaskComplexClimb@@UAEPAXI@Z
 dd offset ?clone@CTaskComplexClimb@@UAEPAVCTask@@@Z

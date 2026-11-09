@@ -20,8 +20,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 543490,src/Game/Core/Physical.cpp,?AddCollisionRecord@CPhysical@@QAEXPAVCEntity@@@Z,matching,176,90,,,,
 543540,src/Game/Core/Physical.cpp,?GetHasCollidedWith@CPhysical@@QAE_NPAVCEntity@@@Z,matching,64,90,,,,
 543580,src/Game/Core/Physical.cpp,?GetHasCollidedWithAnyObject@CPhysical@@QAE_NXZ,matching,64,90,,,,
-5435c0,src/Game/Core/Physical.cpp,?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,nonmatching,720,90,,,,
-543890,src/Game/Core/Physical.cpp,?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,nonmatching,1024,90,,,,
+5435c0,src/Game/Core/Physical.cpp,?ApplyCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,matching,720,90,,,,
+543890,src/Game/Core/Physical.cpp,?ApplySoftCollision@CPhysical@@QAE_NPAVCEntity@@AAVCColPoint@@AAM@Z,matching,1024,90,,,,
 543c90,src/Game/Core/Physical.cpp,?ApplySpringCollision@CPhysical@@QAE_NMAAVCVector@@0MMAAM@Z,matching,208,90,,,,
 543d60,src/Game/Core/Physical.cpp,?ApplySpringCollisionAlt@CPhysical@@QAE_NMAAVCVector@@0MM0AAM@Z,nonmatching,304,90,,,,
 543e90,src/Game/Core/Physical.cpp,?ApplySpringDampening@CPhysical@@QAE_NMMAAVCVector@@00@Z,nonmatching,624,90,,,,
@@ -44,7 +44,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 546db0,src/Game/Core/Physical.cpp,?PlacePhysicalRelativeToOtherPhysical@CPhysical@@SAXPAV1@0VCVector@@@Z,matching,288,90,,,,
 546ed0,src/Game/Core/Physical.cpp,?ApplyScriptCollision@CPhysical@@QAEMVCVector@@MMPAV2@@Z,matching,288,90,,,,
 546ff0,src/Game/Core/Physical.cpp,?PositionAttachedEntity@CPhysical@@QAEXXZ,matching,2960,90,83c9e0,64,cc,83c9e0
-547b80,src/Game/Core/Physical.cpp,?ApplySpeed@CPhysical@@QAEXXZ,nonmatching,1952,90,,,,
+547b80,src/Game/Core/Physical.cpp,?ApplySpeed@CPhysical@@QAEXXZ,matching,1952,90,,,,
 548320,src/Game/Core/Physical.cpp,?UnsetIsInSafePosition@CPhysical@@QAEXXZ,matching,176,90,,,,
 5483d0,src/Game/Core/Physical.cpp,?ApplyFriction@CPhysical@@QAEXXZ,matching,528,90,,,,
 5485e0,src/Game/Core/Physical.cpp,?ProcessControl@CPhysical@@UAEXXZ,matching,160,90,,,,
@@ -58,4 +58,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 54dab0,src/Game/Core/Physical.cpp,?CheckCollision_SimpleCar@CPhysical@@QAE_NXZ,matching,96,90,,,,
 54db10,src/Game/Core/Physical.cpp,?ProcessShift@CPhysical@@UAEXXZ,matching,944,90,83ca60,32,cc,83ca60
 54dec0,src/Game/Core/Physical.cpp,?TestCollision@CPhysical@@UAE_N_N@Z,matching,240,90,83ca80,32,cc,83ca80
-54dfb0,src/Game/Core/Physical.cpp,?ProcessCollision@CPhysical@@UAEXXZ,nonmatching,2304,90,83caa0,32,cc,83caa0
+54dfb0,src/Game/Core/Physical.cpp,?ProcessCollision@CPhysical@@UAEXXZ,matching,2304,90,83caa0,32,cc,83caa0

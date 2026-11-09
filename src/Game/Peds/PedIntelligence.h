@@ -108,6 +108,10 @@ public:
     void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
     void GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity *&pEntity) const;
     static CPed *GetNearestPedNotUsingAttractor(const C2dEffect &effect);
+    static bool GetClosestAttractorOfType(const CVector &pos, const float radius, const Int32 ModelIndexToFind,
+                                          const int32 queueType, const char *pTriggeredScriptName,
+                                          const bool bMustBeFree, const C2dEffect *pEffectToNeglect,
+                                          C2dEffect *&pClosestEffect, CEntity *&pClosestEntity);
     static const int ms_iScanPeriod;
     static const int ms_iScanLatency;
 };
@@ -277,6 +281,19 @@ public:
 class CEventScanner
 {
     friend class CPedIntelligence;
+public:
+    // ScanForEventsNow's iScanType: which scanner to run at once (the DWARF's anonymous enum, PedIntelligence.h:844)
+    enum
+    {
+        VEHICLE_POTENTIAL_COLLISION_SCAN,
+        BUILDING_POTENTIAL_COLLISION_SCAN,
+        OBJECT_POTENTIAL_COLLISION_SCAN,
+        PED_POTENTIAL_COLLISION_SCAN,
+        ATTRACTOR_SCAN,
+        PED_ACQUAINTANCE_SCAN,
+        SEXY_PED_SCAN,
+    };
+private:
     int32 m_startTime;  // 0x00
     CVehiclePotentialCollisionScanner m_vehicleCollisionScanner;  // 0x04
     CObjectPotentialCollisionScanner m_objectCollisionScanner;  // 0x10
@@ -306,12 +323,21 @@ public:
         m_nStuck = 0;
     }
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
+    // m_nStuck's values (the DWARF's anonymous enum, PedIntelligence.h:62)
+    enum
+    {
+        PED_NOT_STUCK,
+        PED_STUCK_STAND_FOR_JUMP,
+        PED_STUCK_JUMP_FALLOFF_SIDE,
+    };
 };
 
 class CCollisionEventScanner
 {
 public:
     bool m_bAlreadyHitByCar;  // 0x00
+    static const float ms_fMinVelToDamagePedSqr;
+    static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
@@ -435,6 +461,7 @@ public:
     static int ms_iDesiredMoveState;
     void FlushIntelligence();
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
+    CEventScanner *GetEventScanner() { return &m_eventScanner; }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     int GetStaticCounter() const { return m_iStaticCounter; }
@@ -557,6 +584,7 @@ public:
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();
     bool IsRespondingToEvent(const int iEventType) const;
     void AddTaskPhysResponse(CTask *pTask, const bool bForce);

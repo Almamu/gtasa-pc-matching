@@ -249,6 +249,18 @@ public:
             Flush();
         }
     }
+    void SetCanBeEmptied(const bool b)
+    {
+        if (b && 0 == m_iRefCount)
+        {
+            m_bCanBeEmptied = false;
+            Flush();
+        }
+        else
+        {
+            m_bCanBeEmptied = b;
+        }
+    }
 };
 
 // 0x28 bytes, as its Clone allocates it

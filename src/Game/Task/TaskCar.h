@@ -147,10 +147,18 @@ public:
           m_iTime(iTime)
     {
     }
-    virtual ~CTaskSimpleCarDriveTimed();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool ProcessPed(CPed *pPed);
+    // every virtual is inline, as in Android's: script10.cpp's copies (46f570 to 46f690) are the original's
+    virtual ~CTaskSimpleCarDriveTimed() {}
+    virtual CTask *Clone() const { return new CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_iTime); }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED; }
+    virtual bool ProcessPed(CPed *pPed)
+    {
+        if (!m_timer.IsSet())
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iTime);
+        if (m_timer.IsOutOfTime())
+            return true;
+        return CTaskSimpleCarDrive::ProcessPed(pPed);
+    }
 };
 
 // 0x24 bytes

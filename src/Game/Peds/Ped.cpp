@@ -1112,7 +1112,11 @@ bool CPed::PositionAnyPedOutOfCollision()
 // against the 74 that would keep it out). Tried: the comparison the other way round, bNearestCoors set before it,
 // tested in it, and the nodes branch as a plain if. bUsesCollision is declared first and set where Android sets it:
 // that is what keeps it on the stack and gives ebx to nDoor and ebp to the col model, as the original has them;
-// bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it)
+// bNearestCoors is set before the ped node's GetCoors for the same reason (the original keeps it in bl across it).
+// Also tried: the car node's distance in a CVector local, the node pointer in a local, the ped distance first in a
+// float, `if (bUseNodes)` after the return, and SetMoveSpeed() for the speed copies. The logging compiler's weighted
+// cost of a call grows with how cold its block looks (about x2 inside the nodes branch, x3.4 one if deeper); this
+// call would need x5.3 to stay out of line
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -2571,13 +2575,10 @@ static const float PED_SLOPE_PITCH_RATE_SLOW = 0.9f;
 static const float PED_SLOPE_RETURN_RATE = 0.9f;
 static const float PED_HEADING_RATE_ACCEL_MIN = 0.1f;
 static const float PED_HEADING_RATE_ACCEL_ADD = 0.1f;
-#ifdef NONMATCHING
 // PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
-// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value.
-// Not matching: two scheduling differences. The original loads m_fDesiredHeading before the multiply by the degree
-// constant, where this multiplies first (the brackets keep the rate loaded before the constant; without them the
-// constant comes first), and in the forward dot product's x term it loads m_vecGroundNormal.x before the matrix's,
-// which neither argument order nor writing the product out gives. Everything else is the same
+// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value. It reads the heading rate through
+// GetHeadingChangeRate(): the member read straight schedules the degree constant's multiply and the forward dot
+// product's x term differently. Without the brackets cl moves the degree constant after the time step
 void CPed::CalculateNewVelocity()
 {
     if (IsPedInControl())
@@ -2588,7 +2589,7 @@ void CPed::CalculateNewVelocity()
 
         fBestHeading = m_fDesiredHeading;
 
-        fMaxHeadingChange = (m_fHeadingChangeRate * (PI / 180.0f)) * CTimer::GetTimeStep();
+        fMaxHeadingChange = (GetHeadingChangeRate() * (PI / 180.0f)) * CTimer::GetTimeStep();
         m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
         fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
 
@@ -2713,17 +2714,7 @@ void CPed::CalculateNewVelocity()
     else
         m_vecCurrentVelocity /= CTimer::GetTimeStep();
 }
-#endif
 
-// PC's GRAVITY is a global (ObjectData.cpp declares it the same way)
-extern float gravity;
-
-#ifdef NONMATCHING
-// 3 bytes differ: the original multiplies by gravity before the second argument's push (lea ecx; fmul gravity; push
-// ecx) and this after it. The brackets keep the original's factor order (fB, mass, gravity): without them cl
-// reassociates to gravity, mass, fB whatever the order written. Tried: the three orders with and without brackets,
-// GetMass(), the product in a local or folded into fBuoyancyConstant, the vectors and the constant declared in other
-// orders, and the call's result in a local.
 void CPed::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -2740,7 +2731,7 @@ void CPed::ProcessBuoyancy()
     if (m_nPedState == PED_DEAD || m_nPedState == PED_DIE)
         fBuoyancyConstant = 1.8f;
 
-    if (mod_Buoyancy.ProcessBuoyancy(this, (fBuoyancyConstant * m_fMass) * gravity, &CentreOfBuoyancy, &BuoyancyForce))
+    if (mod_Buoyancy.ProcessBuoyancy(this, m_fMass * 0.008f * fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
         if (GetIsStanding() && m_pEntityStandingOn && m_pEntityStandingOn->GetIsTypeVehicle() &&
             ((CVehicle *)m_pEntityStandingOn)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
@@ -2799,7 +2790,7 @@ void CPed::ProcessBuoyancy()
         ApplyMoveForce(BuoyancyForce);
 
         float fPow;
-        if (BuoyancyForce.z / m_fMass > CTimer::GetTimeStep() * gravity ||
+        if (BuoyancyForce.z / m_fMass > 0.008f * CTimer::GetTimeStep() ||
             mod_Buoyancy.GetWaterLevel() > GetPosition().z + 0.6f)
         {
             bool bIsSwimming = false;
@@ -2818,7 +2809,7 @@ void CPed::ProcessBuoyancy()
                 }
                 else
                 {
-                    CEventInWater event(BuoyancyForce.z / (CTimer::GetTimeStep() * m_fMass * gravity));
+                    CEventInWater event(BuoyancyForce.z / (m_fMass * 0.008f * CTimer::GetTimeStep()));
                     GetPedIntelligence()->AddEvent(event, false);
                 }
 
@@ -2860,7 +2851,6 @@ void CPed::ProcessBuoyancy()
             ((CTaskSimpleSwim *)GetPedIntelligence()->GetTaskActiveSimplest())->SetStopTimer(1000.0f);
     }
 }
-#endif
 
 // landing faster than these (horizontally, vertically) hurts, by the speed over the threshold times the multipliers;
 // below FALL_HURT_SPEED_DIE it kills (Android's TweakFloats: PC keeps them in this file's .rdata and reads them there)
@@ -2877,7 +2867,8 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // +4 and the col model's copy at +0x2c where this has them at +0x10 and +0x18, and the slots sharing them (the landing
 // speed, the hurt speeds, the loop's counter and column pointers) move with them. Same instructions and size
 // otherwise. Tried: the locals at the top in five other orders, fHitGround initialised, the 2D magnitude declared at
-// the top or the block, vecLandSpeed declared before pAnim
+// the top or the block, vecLandSpeed declared before pAnim, and inline getters in place of members (GetModelIndex,
+// GetMoveSpeed, GetRwObject, GetPosition for fOldZPos, m_nPedState for GetPedState)
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};
@@ -4271,11 +4262,13 @@ static float unk_8d1380 = 0.2f;
 static float unk_8d21f0 = 5.0f;
 
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
-// bleeds four frames in eight, and the rain splashes have no sniper distance. 546 bytes differ: the original's frame
-// is 12 bytes bigger (every local from the shadow's bone position on sits 0xc higher), the shadow's x distance loads
-// its two camera copies the other way round, `shadowAllowed = m_nPedFlags.bIsDucking` is a branch on the flag in the
-// original where this computes the bit into bl (bool, bool8 and Bool8 alike), and StoreShadowForPedObject's six
-// arguments are loaded before they're pushed in the original
+// bleeds four frames in eight, and the rain splashes have no sniper distance. The splash's velocity is assigned (its
+// temporary is the frame's 12 extra bytes), the piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the
+// ducking test an if/else, which is what branches on the flag. 26 bytes differ: the shadow's x distance subtracts its
+// two camera copies the other way round ([eax] then [esi] in the original; writing y first, a separate +=, a
+// CVector2D, RwV3d for shadowPos or the test in the if don't give it), and the splash's position copy stores x and y
+// straight after loading them, before the two pushes for GetRandomNumberInRange, where this stores them after
+// (an assignment, the copy constructor, the array element, fxMults after it and `pos.x = pos.x + ...` don't either)
 void CPed::PreRenderAfterTest()
 {
     if (GetPedIntelligence()->GetTaskSwim())
@@ -4378,7 +4371,12 @@ void CPed::PreRenderAfterTest()
                     CVector vecTorsoPos;
                     GetBonePosition(vecTorsoPos, BONETAG_SPINE1, false);
                     if (!IsAlive() || vecTorsoPos.z < GetPosition().z - 0.2f)
-                        shadowAllowed = m_nPedFlags.bIsDucking;
+                    {
+                        if (m_nPedFlags.bIsDucking)
+                            shadowAllowed = true;
+                        else
+                            shadowAllowed = false;
+                    }
 
                     if (shadowAllowed)
                     {
@@ -4628,9 +4626,11 @@ void CPed::PreRenderAfterTest()
                 {
                     CColSphere *sphere = &pColData->m_pSphereArray[i];
 
-                    if (sphere->m_data.m_nPieceType == PED_SPHERE_UPPERARM_L ||
-                        sphere->m_data.m_nPieceType == PED_SPHERE_UPPERARM_R ||
-                        sphere->m_data.m_nPieceType == PED_SPHERE_HEAD)
+                    switch (sphere->m_data.m_nPieceType)
+                    {
+                    case PED_SPHERE_UPPERARM_L:
+                    case PED_SPHERE_UPPERARM_R:
+                    case PED_SPHERE_HEAD:
                     {
                         const float SPREAD_RADIUS = 0.08f;
 
@@ -4641,9 +4641,12 @@ void CPed::PreRenderAfterTest()
                         pos.y += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
                         pos.z += sphere->m_fRadius * 0.75f;
 
-                        RwV3d vel = {playerSpeed.x * 50.0f, playerSpeed.y * 50.0f, playerSpeed.z * 50.0f};
+                        CVector vel;
+                        vel = playerSpeed * 50.0f;
 
                         g_fx.m_fxSysSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                        break;
+                    }
                     }
                 }
             }
@@ -4671,15 +4674,12 @@ void CPed::PreRenderAfterTest()
 }
 #endif
 
-#ifdef NONMATCHING
 static CColPoint aTempPedColPts[32];
 
 // PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
-// Pow and gun flash timers are the PC ones. 6 bytes differ: the original's !bIsStanding block clears only
-// bHeadStuckInCollision (and eax, 0xffdfffff on the copy of the flags it kept), where this also clears bIsDrowning
-// (0xffd7ffff); leaving that out changes the gun flash code's registers all through (over 1000 bytes), and with it the
-// second gun flash block has bx and bp the other way round. bIsInWater's clear after bFiringWeapon is the only place
-// that gives the original's register for each flag word.
+// Pow and gun flash timers are the PC ones. Its !bIsStanding block clears only bHeadStuckInCollision, through
+// GetIsStanding(): the bit field read straight gives other registers all through. bIsInWater's clear after
+// bFiringWeapon is the only place that gives the original's register for each flag word.
 void CPed::ProcessControl()
 {
     m_PedAudioEntity.Service();
@@ -4796,11 +4796,8 @@ void CPed::ProcessControl()
             m_nGunFlashBlendAmount2 = 0;
     }
 
-    if (!m_nPedFlags.bIsStanding)
-    {
+    if (!GetIsStanding())
         m_nPedFlags.bHeadStuckInCollision = false;
-        m_nPedFlags.bIsDrowning = false;
-    }
 
     if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed(-1) != this &&
         CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
@@ -4917,4 +4914,3 @@ void CPed::ProcessControl()
 
     m_PedWeaponAudioEntity.Service();
 }
-#endif

@@ -10,6 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 718770,src/Game/Renderer/font.cpp,?GetRenderedCharacterWidth@CFont@@SAME@Z,matching,80,90,,,,
 7187c0,src/Game/Renderer/font.cpp,?LoadFontValues@CFont@@SAXXZ,matching,496,90,,,,
 7189b0,src/Game/Renderer/font.cpp,?Shutdown@CFont@@SAXXZ,matching,96,90,,,,
+718a10,src/Game/Renderer/font.cpp,?PrintChar@CFont@@SAXMME@Z,matching,1088,90,,,,
 718e50,src/Game/Renderer/font.cpp,??4CFontRenderState@@QAEAAU0@ABU0@@Z,matching,128,90,,,,
 718ed0,src/Game/Renderer/font.cpp,?GetNextSpace@CFont@@SAPADPAD@Z,matching,48,90,,,,
 718f00,src/Game/Renderer/font.cpp,?ParseToken@CFont@@SAPADPADAAVCRGBA@@E0@Z,nonmatching,832,90,,,,
