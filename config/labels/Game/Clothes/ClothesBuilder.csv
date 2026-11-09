@@ -26,6 +26,7 @@ _ZN15CClothesBuilder22ConstructGeometryArrayEPP10RpGeometryPjfff,__placed_f5a55a
 _ZN15CClothesBuilder22ShutdownPaletteOctTreeEv,__placed_f5a5ee0,0
 _ZN15CClothesBuilder26PlaceTextureOnTopOfTextureEP9RwTextureS1_,__placed_f5a57b0,0
 _ZN15CClothesBuilder9AddColourEP6RwRGBA,__placed_f5a5f00,0
+_sub_856690,__placed_f856690,0
 gta_destroyTextureCB,__placed_f5a44a0,0
 loc_5a4244,__placed_f5a4220,36
 loc_5a4260,__placed_f5a4220,64
@@ -239,3 +240,6 @@ sub_5a59c0,__placed_f5a59c0,0
 sub_5a5bc0,__placed_f5a5bc0,0
 sub_5a6530,__placed_f5a6530,0
 sub_84fe00,__placed_f84fe00,0
+sub_84fe20,__placed_f84fe20,0
+sub_84fe40,__placed_f84fe40,0
+unknown_libname_184,__placed_f856680,0

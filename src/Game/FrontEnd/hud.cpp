@@ -68,6 +68,7 @@ extern "C" int32 gbCineyCamProcessedOnFrame;
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
 
+CSprite2d CHud::Sprites[HUD_END];
 char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
 char *CHud::m_ZoneToPrint;

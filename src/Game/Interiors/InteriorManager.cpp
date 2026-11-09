@@ -10,6 +10,8 @@
 // for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84f6a0)
 #include "../Vehicles/handlingMgr.h"
 
+InteriorManager_c g_interiorMan;
+
 void InteriorManager_c::Exit()
 {
     InteriorGroup_c *pInteriorGroup = (InteriorGroup_c *)m_interiorGroupList.GetHead();

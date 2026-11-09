@@ -1,4 +1,5 @@
 label,base,offset
+CVehicleAnimGroup_init,__placed_f853e20,0
 _ZN17CVehicleAnimGroup8GetGroupEi,__placed_f6e3b00,0
 loc_6e3b23,__placed_f6e3b00,35
 loc_6e3b30,__placed_f6e3b00,48
@@ -46,3 +47,4 @@ loc_6e3deb,__placed_f6e3d10,219
 loc_6e3e08,__placed_f6e3d10,248
 sub_6e3c80,__placed_f6e3c80,0
 sub_6e3d10,__placed_f6e3d10,0
+sub_856a60,__placed_f856a60,0

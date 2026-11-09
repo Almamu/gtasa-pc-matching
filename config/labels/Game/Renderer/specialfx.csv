@@ -2,6 +2,7 @@ label,base,offset
 CBulletTraces__AddTrace,__placed_f723750,0
 CCheckpoints__PlaceMarker,__placed_f722c40,0
 SetMatrixPosAndTarget,__placed_f723150,0
+_3dMarker_init,__placed_f855310,0
 _Z12RemoveRefsCBP8RpAtomicPv,__placed_f7226d0,0
 _ZN10C3dMarkers10LoadMarkerEPKc,__placed_f722810,0
 _ZN10C3dMarkers11ForceRenderEh,__placed_f722870,0
@@ -521,3 +522,4 @@ sub_855290,__placed_f855290,0
 sub_8552b0,__placed_f8552b0,0
 sub_8552d0,__placed_f8552d0,0
 sub_8552f0,__placed_f8552f0,0
+sub_856bd0,__placed_f856bd0,0

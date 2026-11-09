@@ -45,6 +45,13 @@ class CPPTriPlantBuffer
     RpAtomic **m_pPlantModelsTab[4];
 
 public:
+    // inline on PC: the static initialiser (8508c0) has the stores, and only these
+    CPPTriPlantBuffer()
+    {
+        for (int32 i = 0; i < 4; i++)
+            m_pPlantModelsTab[i] = NULL;
+    }
+    ~CPPTriPlantBuffer() {}
     void Flush();
     PPTriPlant *GetPPTriPlantPtr(int32 amountToAdd);
     void ChangeCurrentPlantModelsSet(int32 newSet);

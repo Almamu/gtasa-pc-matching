@@ -266,6 +266,15 @@ __local_src_Game_Task_TaskGangs_?RUN_DIST@?1??CalcMoveRatio@CTaskComplexTrackEnt
 __local_src_Game_Task_TaskGangs_?RUN_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,unk_c18d00
 __local_src_Game_Task_TaskGangs_?SPRINT_DIST@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,unk_86f9c8
 __local_src_Game_Task_TaskGangs_?SPRINT_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,unk_c18cfc
+__local_src_Game_Task_TaskGangs__GAME_ACCELERATION_CONST,unk_c18d18
+__local_src_Game_Task_TaskGangs__GAME_VELOCITY_CONST,unk_c18d20
+__local_src_Game_Task_TaskGangs__G_fGravity,unk_c18d1c
+__local_src_Game_Task_TaskGangs__HEADER_CONST_100_3_6,unk_c18d14
+__local_src_Game_Task_TaskGangs__HEADER_CONST_1_50,unk_c18d10
+__local_src_Game_Task_TaskGangs__HEADER_CONST_3_6,unk_86f820
+__local_src_Game_Task_TaskGangs__HEADER_CONST_50,unk_86f824
+__local_src_Game_Task_TaskGangs__MAX_HORIZ_MOUSE_ACCEL,unk_86f81c
+__local_src_Game_Task_TaskGangs__MIN_HORIZONTAL_ACCEL,unk_c18d0c
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
@@ -274,7 +283,9 @@ __real@3c23d70b,unk_86cd7c
 __real@3c4ccccd,unk_85a5c4
 __real@3ca3d70a,unk_858b38
 __real@3d23d70b,unk_863244
+__real@3d800000,unk_858620
 __real@3d888889,unk_863e0c
+__real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
 __real@3f800000,fOne
 __real@3ff0000000000000,unk_85a310
@@ -286,6 +297,7 @@ __real@40400000,unk_858b3c
 __real@40800000,unk_858b90
 __real@40a00000,unk_858c80
 __real@41000000,unk_859000
+__real@41200000,unk_85862c
 __real@41800000,unk_8599d0
 __real@42480000,unk_858b40
 __real@42800000,unk_859a44

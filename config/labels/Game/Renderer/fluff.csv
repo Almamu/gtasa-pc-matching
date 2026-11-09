@@ -1,4 +1,5 @@
 label,base,offset
+CEscalators_init,__placed_f854d50,0
 _ZN10CEscalator10AddThisOneERK7CVectorS2_S2_S2_bP7CEntity,__placed_f717970,0
 _ZN10CEscalator6UpdateEv,__placed_f717d30,0
 _ZN10CEscalator9SwitchOffEv,__placed_f717860,0
@@ -139,3 +140,4 @@ sub_854cd0,__placed_f854cd0,0
 sub_854cf0,__placed_f854cf0,0
 sub_854d10,__placed_f854d10,0
 sub_854d30,__placed_f854d30,0
+sub_856b20,__placed_f856b20,0

@@ -23,3 +23,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84b160,src/Game/Control/setpieces.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84b180,src/Game/Control/setpieces.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84b1a0,src/Game/Control/setpieces.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84b1c0,src/Game/Control/setpieces.cpp,_$E[?aSetPieces@CSetPieces@@2PAVCSetPiece@@A],matching,32,90,,,,

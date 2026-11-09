@@ -38,3 +38,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 732000,src/Game/RwStuff/TxdStore.cpp,?Shutdown@CTxdStore@@SAXXZ,nonmatching,96,90,,,,
 732060,src/Game/RwStuff/TxdStore.cpp,?GameShutdown@CTxdStore@@SAXXZ,matching,80,90,,,,
 7320b0,src/Game/RwStuff/TxdStore.cpp,?LoadTxd@CTxdStore@@SA_NHPBD@Z,matching,96,90,,,,
+8556c0,src/Game/RwStuff/TxdStore.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

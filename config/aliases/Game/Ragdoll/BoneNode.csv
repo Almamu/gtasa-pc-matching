@@ -11,10 +11,12 @@ name,label
 ?QuatToEuler@BoneNode_c@@CAXPAURtQuat@@PAURwV3d@@@Z,sub_617080
 ?RemoveAll@List_c@@QAEHXZ,_ZN6List_c9RemoveAllEv
 ?RemoveHead@List_c@@QAEPAVListItem_c@@XZ,_ZN6List_c10RemoveHeadEv
+?g_boneNodeMan@@3VBoneNodeManager_c@@A,g_boneNodeMan
 ?ms_boneInfos@BoneNodeManager_c@@0PAUBoneInfo_t@@A,unk_8d26d0
 _RtQuatSetupSlerpCache,sub_7ec220
 __local_src_Game_Ragdoll_BoneNode_?bTestSkipClampCurrent@?1??ClampLimitsCurrent@BoneNode_c@@QAEXEEE@Z@4_NA,unk_8d2bd1
 __local_src_Game_Ragdoll_BoneNode_?bTestSkipClampDefault@?1??ClampLimitsDefault@BoneNode_c@@QAEXEEE@Z@4_NA,unk_8d2bd0
+__local_src_Game_Ragdoll_BoneNode__$Ed[?g_boneNodeMan@@3VBoneNodeManager_c@@A],unknown_libname_193
 __real@00000000,fZero
 __real@2f2ec9d3,unk_86d2b0
 __real@32d72f34,unk_86d2ac

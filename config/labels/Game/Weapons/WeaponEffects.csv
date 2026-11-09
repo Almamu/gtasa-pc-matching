@@ -1,4 +1,5 @@
 label,base,offset
+WeaponEffects_init,__placed_f855d20,0
 _ZN14CWeaponEffects10IsLockedOnEi,__placed_f742bd0,0
 _ZN14CWeaponEffects10MarkTargetEi7CVectorhhhhfh,__placed_f742bf0,0
 _ZN14CWeaponEffects13DrawCrossHairEjf,__placed_f743c20,0
@@ -19,3 +20,4 @@ sub_855ca0,__placed_f855ca0,0
 sub_855cc0,__placed_f855cc0,0
 sub_855ce0,__placed_f855ce0,0
 sub_855d00,__placed_f855d00,0
+sub_856c40,__placed_f856c40,0

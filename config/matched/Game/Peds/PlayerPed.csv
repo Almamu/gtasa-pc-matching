@@ -83,3 +83,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 60d5a0,src/Game/Peds/PlayerPed.cpp,?PlayerHasJustAttackedSomeone@CPlayerPed@@QAEXXZ,matching,16,90,,,,
 60d5b0,src/Game/Peds/PlayerPed.cpp,??0CPlayerPed@@QAE@H_N@Z,matching,480,90,83ed50,32,cc,83ed50
 60d790,src/Game/Peds/PlayerPed.cpp,?SetupPlayerPed@CPlayerPed@@SAXH@Z,matching,192,90,83ed70,32,cc,83ed70
+851770,src/Game/Peds/PlayerPed.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+851790,src/Game/Peds/PlayerPed.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+8517b0,src/Game/Peds/PlayerPed.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+8517d0,src/Game/Peds/PlayerPed.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+8517f0,src/Game/Peds/PlayerPed.cpp,_$E[_G_fGravity],matching,32,90,,,,
+851810,src/Game/Peds/PlayerPed.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

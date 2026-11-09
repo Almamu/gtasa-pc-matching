@@ -203,6 +203,8 @@ label,base,offset
 @@opcode_xlat_table_02,__placed_f469390,2748
 CRunningScript__SetIP,__placed_f464da0,0
 CStuckCarCheck__AddCarToCheck,__placed_f465970,0
+IntroRectangles_init,__placed_f84a780,0
+IntroTextLines_init,__placed_f84a750,0
 _CPool_CObject__atHandle,__placed_f465040,0
 _ZN11CTheScripts14PrintListSizesEv,__placed_f4646d0,0
 _ZN11CTheScripts14StartNewScriptEPh,__placed_f464c20,0
@@ -765,3 +767,10 @@ sub_84a6a0,__placed_f84a6a0,0
 sub_84a6c0,__placed_f84a6c0,0
 sub_84a6e0,__placed_f84a6e0,0
 sub_84a700,__placed_f84a700,0
+loc_84a730,__placed_f84a720,16
+sub_84a720,__placed_f84a720,0
+sub_856170,__placed_f856170,0
+sub_856190,__placed_f856190,0
+sub_8561b0,__placed_f8561b0,0
+textures_init,__placed_f84a7b0,0
+unknown_libname_128,__placed_f84a740,0

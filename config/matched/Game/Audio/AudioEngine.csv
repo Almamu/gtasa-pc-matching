@@ -92,3 +92,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84d570,src/Game/Audio/AudioEngine.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 84d590,src/Game/Audio/AudioEngine.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84d5b0,src/Game/Audio/AudioEngine.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
+84d5d0,src/Game/Audio/AudioEngine.cpp,_$E[_AudioEngine],matching,32,90,,,,
+8563a0,src/Game/Audio/AudioEngine.cpp,_$Ed[_AudioEngine],matching,16,90,,,,

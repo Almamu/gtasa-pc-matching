@@ -46,11 +46,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d40e0,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CAERadioTrackManager@@SA_NXZ,matching,512,90,,,,
 5d42e0,src/Game/SaveLoad/savegame_overlay.cpp,?LoadUser3dMarkers@C3dMarkers@@SA_NXZ,matching,32,90,,,,
 5d4300,src/Game/SaveLoad/savegame_overlay.cpp,?SaveUser3dMarkers@C3dMarkers@@SA_NXZ,matching,32,90,,,,
-5d4940,src/Game/SaveLoad/savegame_overlay.cpp,?SaveObjectPool@CPools@@SA_NXZ,matching,256,90,,,,
-5d4a40,src/Game/SaveLoad/savegame_overlay.cpp,?LoadObjectPool@CPools@@SA_NXZ,matching,256,90,,,,
 5d4640,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CPed@@UAE_NXZ,matching,160,90,83d6d0,32,cc,83d6d0
 5d4760,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CVehicle@@UAE_NXZ,matching,128,90,83d6f0,32,cc,83d6f0
 5d47e0,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CAutomobile@@UAE_NXZ,matching,32,90,,,,
+5d4940,src/Game/SaveLoad/savegame_overlay.cpp,?SaveObjectPool@CPools@@SA_NXZ,matching,256,90,,,,
+5d4a40,src/Game/SaveLoad/savegame_overlay.cpp,?LoadObjectPool@CPools@@SA_NXZ,matching,256,90,,,,
 5d53c0,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CRadar@@SA_NXZ,matching,96,90,,,,
 5d5420,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CIplStore@@SA_NXZ,matching,128,90,,,,
 5d54a0,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CIplStore@@SA_NXZ,matching,144,90,,,,
@@ -61,3 +61,9 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d5860,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CRadar@@SA_NXZ,matching,192,90,,,,
 5d5920,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CStuntJumpManager@@SA_NXZ,matching,80,90,,,,
 5d5970,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CEntryExitManager@@SA_NXZ,matching,288,90,,,,
+8506e0,src/Game/SaveLoad/savegame_overlay.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
+850700,src/Game/SaveLoad/savegame_overlay.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
+850720,src/Game/SaveLoad/savegame_overlay.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
+850740,src/Game/SaveLoad/savegame_overlay.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
+850760,src/Game/SaveLoad/savegame_overlay.cpp,_$E[_G_fGravity],matching,32,90,,,,
+850780,src/Game/SaveLoad/savegame_overlay.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

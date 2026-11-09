@@ -1,4 +1,5 @@
 label,base,offset
+WaterCannons_init,__placed_f855420,0
 _ZN11CAutomobile16FireTruckControlEP5CFire,__placed_f729b60,0
 _ZN12CWaterCannon15Update_NewInputEP7CVectorS1_,__placed_f728c20,0
 _ZN12CWaterCannon19Update_OncePerFrameEs,__placed_f72a280,0
@@ -133,3 +134,4 @@ sub_8553a0,__placed_f8553a0,0
 sub_8553c0,__placed_f8553c0,0
 sub_8553e0,__placed_f8553e0,0
 sub_855400,__placed_f855400,0
+sub_856bf0,__placed_f856bf0,0

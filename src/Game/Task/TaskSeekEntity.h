@@ -231,9 +231,10 @@ public:
     const CVector2D &GetMovingOffSet(const int i) const { return m_movingOffsets[i]; }
     float GetScale() const { return m_fScale; }
 private:
-    // the static initialiser registers no destructor, so it's trivial
     friend class CTaskComplexFollowLeaderInFormation;
     CFollowLeaderOffSets();
+    // empty, but the static initialiser (852f10) hands it to atexit (nullsub_138)
+    ~CFollowLeaderOffSets() {}
 };
 
 class CTaskComplexFollowLeaderInFormation : public CTaskComplex

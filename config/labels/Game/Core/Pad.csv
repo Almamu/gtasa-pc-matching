@@ -4,6 +4,7 @@ CPad__LeftShockJustDown,__placed_f509840,0
 CPad__LeftShoulder1JustDown,__placed_f53edc0,0
 CPad__RightShoulder1JustDown,__placed_f53ee20,0
 CPad__RightStickJustMoved,__placed_f53ed90,0
+Pads_Init,__placed_f84e1f0,0
 _ZN14CKeyboardState5ClearEv,__placed_f53f090,0
 _ZN16CControllerState13CheckForInputEv,__placed_f53eff0,0
 _ZN16CControllerState5ClearEv,__placed_f53ef80,0
@@ -520,3 +521,4 @@ sub_84e170,__placed_f84e170,0
 sub_84e190,__placed_f84e190,0
 sub_84e1b0,__placed_f84e1b0,0
 sub_84e1d0,__placed_f84e1d0,0
+sub_856460,__placed_f856460,0

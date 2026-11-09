@@ -6,6 +6,7 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+CWeaponEffects gCrossHair[2];
 RwTexture *gpCrossHairTex;
 RwTexture *gpCrossHairTexFlight[2];
 

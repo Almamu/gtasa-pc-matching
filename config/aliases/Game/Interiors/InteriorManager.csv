@@ -1,4 +1,6 @@
 name,label
+??0InteriorManager_c@@QAE@XZ,_ZN17InteriorManager_cC2Ev
+??1InteriorManager_c@@QAE@XZ,_ZN17InteriorManager_cD2Ev
 ??_C@_08OFPMJACF@int_shop?$AA@,aInt_shop
 ??_C@_09LFLIJANP@int_house?$AA@,aInt_house
 ??_C@_0L@PAJCKBGK@int_office?$AA@,aInt_office
@@ -12,6 +14,7 @@ name,label
 ?RemoveAll@List_c@@QAEHXZ,_ZN6List_c9RemoveAllEv
 ?RemoveHead@List_c@@QAEPAVListItem_c@@XZ,_ZN6List_c10RemoveHeadEv
 ?g_furnitureMan@@3VFurnitureManager_c@@A,g_furnitureMan
+?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 __local_src_Game_Interiors_InteriorManager__GAME_ACCELERATION_CONST,unk_baf664
@@ -28,3 +31,4 @@ __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
+__local_src_Game_Interiors_InteriorManager__$Ed[?g_interiorMan@@3VInteriorManager_c@@A],unknown_libname_181
