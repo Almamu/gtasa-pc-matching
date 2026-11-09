@@ -73,6 +73,8 @@
 #include "../Event/Events.h"
 #include "../Task/TaskCar.h"
 #include "../Peds/copped.h"
+#include "../Animation/RpAnimBlend.h"
+#include "VehicleAnimGroupData.h"
 
 CColModel CVehicle::m_aSpecialColModel[4];
 
@@ -4352,4 +4354,305 @@ void CVehicle::UpdateWinch()
     }
     CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
     CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
+}
+
+// PC's: the Hunter and the Tornado fire rockets on the gun's just-down state 1, the Hydra its flares on 1 and its
+// missiles on 2, and the remote detonation goes by the mouse camera (Android's goes by a keyboard, and has haptics)
+CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance)
+{
+    int32 playerindex = CWorld::FindPlayerSlotWithVehiclePointer(this);
+    CPad *pad = CPad::GetPad(playerindex);
+
+    switch (GetModelIndex())
+    {
+    case 476:
+        if (pad->GetCarGunFired() == 2)
+            bFireGun = true;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        break;
+    case 425:
+    case 576:
+        if (pad->GetCarGunFired() == 2)
+        {
+            bFireGun = true;
+            return NULL;
+        }
+        if (pad->CarGunJustDown() == 1)
+        {
+            iFireOrdnance = ORDNANCE_TYPE_PRIMARY;
+            return NULL;
+        }
+        bFireGun = false;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        break;
+    case 520:
+    {
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        uint32 time_ms = CTimer::GetTimeInMilliseconds();
+        CPlane *plane = (CPlane *)this;
+
+        if (pad->CarGunJustDown() == 1 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 2000)
+        {
+            CVector vecFirePos = GetPosition();
+            CVector vecOffset;
+            vecOffset = GetMatrix().GetForward() * -2.5f;
+            vecOffset += GetMatrix().GetUp() * -1.0f;
+            vecFirePos += vecOffset;
+            CProjectileInfo::AddProjectile(this, WEAPONTYPE_FLARE, vecFirePos, 0.0f, &GetMatrix().GetForward(), NULL);
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+        }
+
+        if (pad->CarGunJustDown() == 2)
+        {
+            if (CWeaponEffects::IsLockedOn(0) && plane->m_FireMissilePressedTime)
+            {
+                CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
+                uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
+                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > 1500)
+                {
+                    iFireOrdnance = ORDNANCE_TYPE_SECONDARY;
+                    gCrossHair[0].m_red = 255;
+                    gCrossHair[0].m_green = 0;
+                    gCrossHair[0].m_blue = 0;
+                    gCrossHair[0].m_bLockedOn = 1.0f;
+                    gCrossHair[0].clearTargetTimer = 0;
+                    return pTarget;
+                }
+            }
+            iFireOrdnance = ORDNANCE_TYPE_PRIMARY;
+            return NULL;
+        }
+
+        if (pad->TargetJustDown())
+        {
+            plane->m_FireMissilePressedTime = time_ms;
+            plane->m_pLastMissileTarget = NULL;
+        }
+        else if (pad->GetTarget())
+        {
+            if (plane->m_FireMissilePressedTime == 0)
+                plane->m_FireMissilePressedTime = time_ms;
+
+            CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
+            if (pTarget == NULL || pTarget != plane->m_pLastMissileTarget)
+                plane->m_FireMissilePressedTime = time_ms;
+
+            uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
+            if (delta_ms > 1500)
+            {
+                gCrossHair[0].m_red = 255;
+                gCrossHair[0].m_green = 0;
+                gCrossHair[0].m_blue = 0;
+                gCrossHair[0].m_bLockedOn = 1.0f;
+                gCrossHair[0].clearTargetTimer = 0;
+            }
+            else
+            {
+                gCrossHair[0].m_red = 255;
+                gCrossHair[0].m_green = 255;
+                gCrossHair[0].m_blue = 255;
+                gCrossHair[0].m_bLockedOn = 0.0f;
+                gCrossHair[0].clearTargetTimer = 0;
+            }
+            plane->m_pLastMissileTarget = pTarget;
+        }
+        else
+        {
+            plane->m_FireMissilePressedTime = 0;
+            plane->m_pLastMissileTarget = NULL;
+        }
+        break;
+    }
+    case 447:
+    case 464:
+    case 487:
+    case 497:
+    case 548:
+        if (pad->GetCarGunFired() == 2)
+            bFireGun = true;
+
+        if (GetModelIndex() == 464 && bDisableRemoteDetonation && CCamera::m_bUseMouse3rdPerson &&
+            pad->GetCarGunFired() == 1)
+            bFireGun = true;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        break;
+    default:
+        bFireGun = false;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        break;
+    }
+    return NULL;
+}
+
+AnimationId aDriveAnimIdsLow[4] = {ANIM_STD_CAR_SIT_LO, ANIM_STD_CAR_DRIVE_LEFT_LO, ANIM_STD_CAR_DRIVE_RIGHT_LO,
+                                   ANIM_STD_CAR_LOOKBEHIND};
+AnimationId aDriveAnimIdsBoat[4] = {ANIM_STD_BOAT_DRIVE, ANIM_STD_BOAT_DRIVE_LEFT, ANIM_STD_BOAT_DRIVE_RIGHT,
+                                    ANIM_STD_BOAT_LOOKBEHIND};
+AnimationId aDriveAnimIdsBad[4] = {ANIM_STD_CAR_SIT_BAD, ANIM_STD_CAR_DRIVE_LEFT_BAD, ANIM_STD_CAR_DRIVE_RIGHT_BAD,
+                                   ANIM_STD_CAR_LOOKBEHIND_BAD};
+AnimationId aDriveAnimIdsBadSlow[4] = {ANIM_STD_CAR_SIT_BAD, ANIM_STD_CAR_DRIVE_LEFT_BAD_SLOW,
+                                       ANIM_STD_CAR_DRIVE_RIGHT_BAD_SLOW, ANIM_STD_CAR_LOOKBEHIND_BAD};
+AnimationId aDriveAnimIdsStd[4] = {ANIM_STD_CAR_SIT, ANIM_STD_CAR_DRIVE_LEFT, ANIM_STD_CAR_DRIVE_RIGHT,
+                                   ANIM_STD_CAR_LOOKBEHIND};
+AnimationId aDriveAnimIdsStdSlow[4] = {ANIM_STD_CAR_SIT, ANIM_STD_CAR_DRIVE_LEFT_SLOW, ANIM_STD_CAR_DRIVE_RIGHT_SLOW,
+                                       ANIM_STD_CAR_LOOKBEHIND};
+AnimationId aDriveAnimIdsPro[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO, ANIM_STD_CAR_DRIVE_RIGHT_PRO,
+                                   ANIM_STD_CAR_LOOKBEHIND_PRO};
+AnimationId aDriveAnimIdsProSlow[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO_SLOW,
+                                       ANIM_STD_CAR_DRIVE_RIGHT_PRO_SLOW, ANIM_STD_CAR_LOOKBEHIND_PRO};
+AnimationId aDriveAnimIdsTruck[4] = {ANIM_STD_CAR_SIT_TRUCK, ANIM_STD_CAR_DRIVE_LEFT_TRUCK,
+                                     ANIM_STD_CAR_DRIVE_RIGHT_TRUCK, ANIM_STD_CAR_LOOKBEHIND_TRUCK};
+AnimationId aDriveAnimIdsKart[4] = {ANIM_STD_CAR_SIT_KART, ANIM_STD_CAR_DRIVE_LEFT_KART, ANIM_STD_CAR_DRIVE_RIGHT_KART,
+                                    ANIM_STD_CAR_LOOKBEHIND_KART};
+
+// PC's has three driving skill levels (bad below 50, standard below 100, pro), where Android's has two
+void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
+{
+    if (m_nFlags.bOffscreen)
+        return;
+
+    if (!pPed->IsPlayer())
+        return;
+
+    CAnimBlendAssociation *pAnimRadio =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_RADIO);
+    if (playRadioAnim)
+        pAnimRadio = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_RADIO, 4.0f);
+
+    if (pAnimRadio)
+        return;
+
+    float vehSpeed = m_vecMoveSpeed.Magnitude();
+
+    AnimationId *pAnimIds;
+    if (m_nVehicleFlags.bLowVehicle)
+        pAnimIds = aDriveAnimIdsLow;
+    else if (GetBaseVehicleType() == VEHICLE_TYPE_BOAT && !(pHandling->mFlags & MF_SIT_IN_BOAT))
+        pAnimIds = aDriveAnimIdsBoat;
+    else if (CVehicleAnimGroupData::UseKartDriveAnims(pHandling->AnimGroup))
+        pAnimIds = aDriveAnimIdsKart;
+    else if (CVehicleAnimGroupData::UseTruckDriveAnims(pHandling->AnimGroup))
+        pAnimIds = aDriveAnimIdsTruck;
+    else if (CStats::GetStatValue(160) >= 100.0f)
+    {
+        if (vehSpeed > 0.4f)
+            pAnimIds = aDriveAnimIdsPro;
+        else
+            pAnimIds = aDriveAnimIdsProSlow;
+    }
+    else if (CStats::GetStatValue(160) >= 50.0f)
+    {
+        if (vehSpeed > 0.4f)
+            pAnimIds = aDriveAnimIdsStd;
+        else
+            pAnimIds = aDriveAnimIdsStdSlow;
+    }
+    else
+    {
+        if (vehSpeed > 0.4f)
+            pAnimIds = aDriveAnimIdsBad;
+        else
+            pAnimIds = aDriveAnimIdsBadSlow;
+    }
+
+    CAnimBlendAssociation *pAnimDrive;
+    CAnimBlendAssociation *pAnimLeft;
+    CAnimBlendAssociation *pAnimRight;
+    CAnimBlendAssociation *pAnimRev;
+    CAnimBlendAssociation *pAnimDriveBy;
+    float fBlendAmount;
+
+    pAnimDrive = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, pAnimIds[0]);
+    pAnimLeft = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, pAnimIds[1]);
+    pAnimRight = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, pAnimIds[2]);
+    pAnimRev = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, pAnimIds[3]);
+
+    if (pAnimDrive == NULL)
+    {
+        if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_SIT))
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[0], 4.0f);
+        return;
+    }
+
+    if (pAnimDrive->GetBlendAmount() < 1.0f)
+        return;
+
+    if (pAnimRev && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON &&
+        TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+        pAnimRev->SetBlendDelta(-1000.0f);
+
+    pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT);
+    if (pAnimDriveBy == NULL)
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_RIGHT);
+    if (pAnimDriveBy == NULL)
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT_LO);
+    if (pAnimDriveBy == NULL)
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_RIGHT_LO);
+
+    if (!m_nVehicleFlags.bLowVehicle && m_fGasPedal < 0.0f && !pAnimDriveBy && GetVehicleAppearance() != APR_HELI &&
+        GetVehicleAppearance() != APR_PLANE)
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON &&
+            TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+            return;
+
+        if (pAnimRev == NULL || (pAnimRev->GetBlendAmount() < 1.0f && pAnimRev->GetBlendDelta() <= 0.0f))
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[3], 4.0f);
+    }
+    else
+    {
+        if (m_fSteerAngle == 0.0f || pAnimDriveBy)
+        {
+            if (pAnimLeft)
+                pAnimLeft->SetBlendDelta(-4.0f);
+            if (pAnimRight)
+                pAnimRight->SetBlendDelta(-4.0f);
+            if (pAnimRev)
+                pAnimRev->SetBlendDelta(-4.0f);
+        }
+        else if (m_fSteerAngle > 0.0f)
+        {
+            fBlendAmount = m_fSteerAngle / 0.61f;
+            if (fBlendAmount < 0.0f)
+                fBlendAmount = 0.0f;
+            else if (fBlendAmount > 1.0f)
+                fBlendAmount = 1.0f;
+            if (pAnimRight)
+            {
+                pAnimRight->SetBlendAmount(0.0f);
+                pAnimRight->SetBlendDelta(0.0f);
+            }
+            if (pAnimLeft == NULL)
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[1], 4.0f);
+            else
+            {
+                pAnimLeft->SetBlendAmount(fBlendAmount);
+                pAnimLeft->SetBlendDelta(0.0f);
+            }
+            if (pAnimRev)
+                pAnimRev->SetBlendDelta(-4.0f);
+        }
+        else
+        {
+            fBlendAmount = m_fSteerAngle / -0.61f;
+            if (fBlendAmount < 0.0f)
+                fBlendAmount = 0.0f;
+            else if (fBlendAmount > 1.0f)
+                fBlendAmount = 1.0f;
+            if (pAnimLeft)
+            {
+                pAnimLeft->SetBlendAmount(0.0f);
+                pAnimLeft->SetBlendDelta(0.0f);
+            }
+            if (pAnimRight == NULL)
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, pAnimIds[2], 4.0f);
+            else
+            {
+                pAnimRight->SetBlendAmount(fBlendAmount);
+                pAnimRight->SetBlendDelta(0.0f);
+            }
+            if (pAnimRev)
+                pAnimRev->SetBlendDelta(-4.0f);
+        }
+    }
 }

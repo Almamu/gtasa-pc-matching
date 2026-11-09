@@ -133,6 +133,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6dbbb0,src/Game/Vehicles/Vehicle.cpp,?SetTransmissionRotation@CVehicle@@QAEXPAURwFrame@@MMVCVector@@_N@Z,matching,304,90,8487b0,32,cc,8487b0
 6ddf60,src/Game/Vehicles/Vehicle.cpp,?AddWaterSplashParticles@CVehicle@@QAEXXZ,matching,736,90,,,,
 6df3d0,src/Game/Vehicles/Vehicle.cpp,?GetSpecialColModel@CVehicle@@QAE_NXZ,matching,208,90,,,,
+6df4a0,src/Game/Vehicles/Vehicle.cpp,?ProcessDrivingAnims@CVehicle@@UAEXPAVCPed@@E@Z,matching,1168,90,,,,
 6df930,src/Game/Vehicles/Vehicle.cpp,?RemoveVehicleUpgrade@CVehicle@@QAEXH@Z,matching,240,90,,,,
 6dfa20,src/Game/Vehicles/Vehicle.cpp,?AddUpgrade@CVehicle@@QAEXHH@Z,matching,336,90,,,,
 6dfb70,src/Game/Vehicles/Vehicle.cpp,?GetTowHitchPos@CVehicle@@UAE_NAAVCVector@@_NPAV1@@Z,matching,112,90,,,,
@@ -154,6 +155,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e2d90,src/Game/Vehicles/Vehicle.cpp,??3CVehicle@@SAXPAX@Z,matching,64,90,,,,
 6e3290,src/Game/Vehicles/Vehicle.cpp,?AddVehicleUpgrade@CVehicle@@QAEHH@Z,matching,368,90,,,,
 6e3400,src/Game/Vehicles/Vehicle.cpp,?SetupUpgradesAfterLoad@CVehicle@@QAEXXZ,matching,64,90,,,,
+6e3440,src/Game/Vehicles/Vehicle.cpp,?GetPlaneWeaponFiringStatus@CVehicle@@QAEPAVCEntity@@AA_NAAW4eOrdnanceType@@@Z,matching,1120,90,,,,
 6e38a0,src/Game/Vehicles/Vehicle.cpp,??_GCVehicle@@UAEPAXI@Z,matching,80,90,,,,
 6e38f0,src/Game/Vehicles/Vehicle.cpp,?IsVehiclePointerValid@@YA_NPAVCVehicle@@@Z,matching,96,90,,,,
 6e3950,src/Game/Vehicles/Vehicle.cpp,?ProcessWeapons@CVehicle@@QAEXXZ,nonmatching,432,90,,,,
