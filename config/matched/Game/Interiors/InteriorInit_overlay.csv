@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 5bfb40,src/Game/Interiors/InteriorInit_overlay.cpp,?GetGroupId@FurnitureManager_c@@QAEHPAD@Z,matching,176,90,,,,
-5bfbf0,src/Game/Interiors/InteriorInit_overlay.cpp,?GetSubGroupId@FurnitureManager_c@@QAEHPAD@Z,nonmatching,1232,90,,,,
+5bfbf0,src/Game/Interiors/InteriorInit_overlay.cpp,?GetSubGroupId@FurnitureManager_c@@QAEHPAD@Z,matching,1232,90,,,,
 5c00c0,src/Game/Interiors/InteriorInit_overlay.cpp,?AddFurniture@FurnitureSubGroup_c@@QAEEGFEEE@Z,matching,368,90,,,,
 5c0230,src/Game/Interiors/InteriorInit_overlay.cpp,?AddFurniture@FurnitureGroup_c@@QAEEHGFEEE@Z,matching,80,90,,,,
 5c0280,src/Game/Interiors/InteriorInit_overlay.cpp,?LoadFurniture@FurnitureManager_c@@QAEXXZ,matching,544,90,,,,

@@ -9,6 +9,8 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/train.h"
+#include "replay.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a300-84a3a0, #383)
 #include "../Core/Camera.h"
 
@@ -56,8 +58,7 @@ void CVehicleRecording::Init()
     }
 }
 
-#ifdef NONMATCHING
-// the same but for the loop's padding: the original has a 3-byte lea where cl pads with 7 bytes, and junk after its ret
+// Equivalent: the same but for the loop's padding: the original has a 3-byte lea where cl pads with 7 bytes, and junk after its ret
 void CVehicleRecording::ShutDown()
 {
     for (Int32 C = 0; C < 475; C++)
@@ -70,7 +71,88 @@ void CVehicleRecording::ShutDown()
         }
     }
 }
-#endif
+
+void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
+{
+    if (CReplay::Mode == 1)
+        return;
+
+    for (Int32 C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C])
+        {
+            if (pVehicleForPlayback[C] == NULL || pVehicleForPlayback[C]->m_nPhysicalFlags.bRenderScorched)
+            {
+                StopPlaybackWithIndex(C);
+            }
+            else if (!bUseCarAI[C])
+            {
+                if (!bPlaybackPaused[C])
+                {
+                    if (PlaybackSpeed[C] * (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) *
+                            0.25f >
+                        500.0f)
+                        printf("That's a really big step\n");
+                    PlaybackRunningTime[C] +=
+                        PlaybackSpeed[C] *
+                        (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) * 0.25f;
+                }
+
+                CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackIndex[C]];
+                CVehicleStateEachFrame *pVehNextState = pVehState + 1;
+
+                while (PlaybackRunningTime[C] > pVehNextState->TimeInRecording &&
+                       pVehNextState < (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
+                {
+                    PlaybackIndex[C] += sizeof(CVehicleStateEachFrame);
+                    pVehState++;
+                    pVehNextState++;
+                }
+
+                while (PlaybackRunningTime[C] < pVehState->TimeInRecording &&
+                       pVehState > (CVehicleStateEachFrame *)pPlaybackBuffer[C])
+                {
+                    PlaybackIndex[C] -= sizeof(CVehicleStateEachFrame);
+                    pVehState--;
+                    pVehNextState--;
+                }
+
+                if (pVehNextState >= (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
+                {
+                    if (bPlaybackLooped[C])
+                    {
+                        PlaybackRunningTime[C] = 0.0f;
+                        PlaybackIndex[C] = 0;
+                    }
+                    else
+                    {
+                        StopPlaybackRecordedCar(pVehicleForPlayback[C]);
+                    }
+                }
+                else
+                {
+                    RestoreInfoForCar(pVehicleForPlayback[C], pVehState, false);
+                    float Interpolation = (PlaybackRunningTime[C] - pVehState->TimeInRecording) /
+                                          (pVehNextState->TimeInRecording - pVehState->TimeInRecording);
+                    InterpolateInfoForCar(pVehicleForPlayback[C], pVehNextState, Interpolation);
+
+                    if (pVehicleForPlayback[C]->GetVehicleType() == VEHICLE_TYPE_TRAIN)
+                    {
+                        ((CTrain *)pVehicleForPlayback[C])->FindPositionOnTrackFromCoors();
+                    }
+
+                    pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
+                    pVehicleForPlayback[C]->RemoveAndAdd();
+                    pVehicleForPlayback[C]->UpdateRwMatrix();
+                    pVehicleForPlayback[C]->UpdateRwFrame();
+
+                    MarkSurroundingEntitiesForCollisionWithTrain(pVehicleForPlayback[C]->GetPosition(), 5.0f,
+                                                                 pVehicleForPlayback[C], true);
+                }
+            }
+        }
+    }
+}
 
 void CVehicleRecording::RestoreInfoForMatrix(CMatrix &mat, CVehicleStateEachFrame *pCarState)
 {
@@ -483,8 +565,7 @@ void CVehicleRecording::RemoveRecordingFile(Int32 FileNameNo)
     }
 }
 
-#ifdef NONMATCHING
-// One byte differs: the frame read is cmp [ecx + edx], 0 in the original and [edx + ecx] here, the swapped base and index
+// Equivalent: One byte differs: the frame read is cmp [ecx + edx], 0 in the original and [edx + ecx] here, the swapped base and index
 // of decompiling.md's rewritten-bytes row. ptr + i and i + ptr give the same
 void CVehicleRecording::Load(RwStream *pStream, Int32 Index, Int32 FileSize)
 {
@@ -508,10 +589,8 @@ void CVehicleRecording::Load(RwStream *pStream, Int32 Index, Int32 FileSize)
 
     SmoothRecording(Index);
 }
-#endif
 
-#ifdef NONMATCHING
-// Right but for the inlined FindIndexWithFileNameNumber's loop padding: a 3-byte lea esp, [esp] (8d 24 24) where cl pads
+// Equivalent: Right but for the inlined FindIndexWithFileNameNumber's loop padding: a 3-byte lea esp, [esp] (8d 24 24) where cl pads
 // with 7, which decompiling.md lists as bytes rewritten in the shipped exe after compiling
 void CVehicleRecording::StartPlaybackRecordedCar(CVehicle *pCar, UInt32 FileNum, bool bArgUseCarAI, bool bLooped)
 {
@@ -556,7 +635,6 @@ void CVehicleRecording::StartPlaybackRecordedCar(CVehicle *pCar, UInt32 FileNum,
 
     pVehicleForPlayback[C]->AutoPilot.RecordingNumber = C;
 }
-#endif
 
 void CVehicleRecording::SmoothRecording(Int32 Index)
 {
@@ -576,8 +654,7 @@ void CVehicleRecording::SmoothRecording(Int32 Index)
     }
 }
 
-#ifdef NONMATCHING
-// the same but for the loop's padding, as in ShutDown
+// Equivalent: the same but for the loop's padding, as in ShutDown
 void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
 {
     for (Int32 C = 0; C < 475; C++)
@@ -590,4 +667,3 @@ void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
         }
     }
 }
-#endif
