@@ -707,6 +707,7 @@ public:
     void TakeControlWithSpline(Int16 CamSwitchStyle);
     bool ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
                                   float *pDist);
+    bool CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords);
     void AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                           float fFOV);
     float GetRoughDistanceToGround();

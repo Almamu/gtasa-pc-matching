@@ -5808,6 +5808,163 @@ void CCamera::UpdateTargetEntity()
     }
 }
 
+float gRadiusScalarForLengthToVehicle = 0.2939f;
+
+// after every other function with statics, so that its guard ($S) comes after theirs. PC's gSpeedToConsiderZoomOut is
+// 0.01, compared squared, where Android's is 0.0001
+bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
+{
+    bool bCollided = false;
+    CVector dest;
+    float dist;
+    CVector delta = *pSource - *pVecTargetCoords;
+
+    float len = delta.Magnitude();
+    float radius = gRadiusScalarForLengthToVehicle * len * gpCamColVars->camRad;
+
+    if (gCurCamColVars >= CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE)
+    {
+        CEntity *pEntity = CWorld::pIgnoreEntity;
+        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_CAR)
+        {
+            static uint32 DIST_LOWEST_Z_STORED;
+            static float DIST_LOWEST_Z;
+            if (pEntity->GetModelIndex() != DIST_LOWEST_Z_STORED)
+            {
+                CColModel &colModel = pEntity->GetColModel();
+                CCollisionData *pColData = colModel.GetCollisionData();
+                DIST_LOWEST_Z = 100.0f;
+                if (pColData)
+                {
+                    for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+                    {
+                        if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius <
+                            DIST_LOWEST_Z)
+                            DIST_LOWEST_Z =
+                                pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
+                    }
+                }
+                DIST_LOWEST_Z_STORED = pEntity->GetModelIndex();
+            }
+
+            float fCamPosZ = DotProduct(*pVecTargetCoords - pEntity->GetPosition(), pEntity->GetMatrix().GetUp());
+            fCamPosZ = CMaths::Max(0.2f, fCamPosZ - DIST_LOWEST_Z);
+            if (fCamPosZ > gpCamColVars->maxCamRad)
+            {
+                if (gpCamColVars->maxCamRad < radius)
+                    radius = gpCamColVars->maxCamRad;
+            }
+            else if (fCamPosZ < radius)
+                radius = fCamPosZ;
+        }
+        else if (pEntity)
+        {
+            CVector d = CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMax() -
+                        CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMin();
+            d *= 0.5f;
+            float smallestDim = d.x < d.y ? (d.x < d.z ? d.x : d.z) : (d.y < d.z ? d.y : d.z);
+            if (smallestDim > gpCamColVars->maxCamRad)
+            {
+                if (gpCamColVars->maxCamRad < radius)
+                    radius = gpCamColVars->maxCamRad;
+            }
+            else if (smallestDim < radius)
+                radius = smallestDim;
+        }
+    }
+
+    if (radius > gpCamColVars->maxCamRad)
+        radius = gpCamColVars->maxCamRad;
+
+    static float gThinnestCollisionRadiusAllowed = 0.65f;
+    float thinRad = gThinnestCollisionRadiusAllowed;
+
+    if (radius < thinRad)
+        radius = thinRad;
+
+    float minDist = gpCamColVars->camMinDist;
+
+    if (gCurCamColVars <= CAM_COL_VARS_PLAYER_INSIDE_FAR_RANGE)
+    {
+        static float minDistAllowedToPlayer = 0.3f;
+        static float minDistAllowedToPlayer2 = 0.18f;
+
+        float minDistAllowed = minDistAllowedToPlayer;
+        if (gCurCamColVars <= CAM_COL_VARS_PLAYER_AIM_WEAP_MELEE)
+            minDistAllowed = minDistAllowedToPlayer2;
+
+        CVector delta = *pSource - *pVecTargetCoords;
+        float len = delta.Magnitude();
+
+        minDist = minDistAllowed / len;
+    }
+
+    bool bIsABike = false;
+    static float gNearestDistToBikeAllowed = 0.05f;
+    if (gCurCamColVars >= CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE)
+    {
+        CEntity *pEntity = CWorld::pIgnoreEntity;
+        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            bIsABike = true;
+            minDist = gNearestDistToBikeAllowed;
+        }
+    }
+
+    gLastRadiusUsedInCollisionPreventionOfCamera = radius;
+
+    if (TheCamera.ConeCastCollisionResolve(pSource, pVecTargetCoords, &dest, radius, minDist, &dist))
+    {
+        bCollided = true;
+        if (dist <= gpCamColVars->distToModClipping)
+        {
+            RwCameraSetNearClipPlane(Scene.camera, gpCamColVars->clippingDistance);
+        }
+    }
+
+    if (dist < gCurDistForCam)
+    {
+        gCurDistForCam = dist;
+    }
+    else
+    {
+        static CVector gCamPosCached(0.0f, 0.0f, 0.0f);
+        static float gSpeedToConsiderZoomOut = 0.01f;
+        static float gMaxAmountToZoomOutCurDistTForCamCollision = 0.05f;
+        CVector d = *pSource - gCamPosCached;
+        float len = d.MagnitudeSqr();
+
+        if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut)
+        {
+            float moveDelta = gpCamColVars->speedZoomOut * CTimer::GetTimeStep();
+            float amountToMove = moveDelta * (dist - gCurDistForCam);
+            if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision)
+                amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision;
+
+            gCurDistForCam += amountToMove;
+        }
+
+        gCamPosCached = *pSource;
+    }
+
+    if (gCurDistForCam > 1.0f)
+        gCurDistForCam = 1.0f;
+
+    *pSource = *pVecTargetCoords + delta * gCurDistForCam;
+
+    if (bIsABike)
+    {
+        static float gCollisionTriggerForNearerClipOnBikes = 0.5f;
+        if (gCurDistForCam < gCollisionTriggerForNearerClipOnBikes)
+        {
+            static float gBikeNearClip = 0.05f;
+            RwCameraSetNearClipPlane(Scene.camera, gBikeNearClip);
+        }
+    }
+
+    return bCollided;
+}
+
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
 
