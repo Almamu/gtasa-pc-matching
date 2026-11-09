@@ -2042,7 +2042,7 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     return fTempImpulseMag;
 }
 
-#ifdef NONMATCHING
+// A draft, but outside NONMATCHING: ProcessCollisionSectorList only matches with this compiled above it.
 // Android's, with PC's names and cheat index and the PC forms the asm shows: MassMultB starts at 1.0f (the door arm
 // stores nothing), MAX(0.0f, ...), an infinite-mass static object returns first, the object's impulse is worked out
 // per GetHasHitWall() as in ApplySoftCollision(CEntity *), the ped-ped branch has its own `return false`, and the
@@ -2627,9 +2627,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
+// A draft, but outside NONMATCHING: ProcessCollisionSectorList only matches with this compiled above it.
 // Android's with PC's mass multiplier and impulse forms, and the ped-ped branch's own `return false` (as in
 // ApplyCollision(CPhysical *)). Left: in the ped-ped branch the original multiplies m_vecMoveSpeed.x by the normal's x
 // where ours loads the normal first (as in ApplyCollision(CEntity *)), and the branch where only pPhysical is a ped
@@ -3110,17 +3109,12 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 
     return false;
 }
-#endif
 
-#ifdef NONMATCHING
 // Android's, with ProcessShiftSectorList's pList (no default, a dead `pList++`) and PC's differences: piece A tested
 // twice in the last soft-collision test, nNoOfSoftCollisions zeroed before the `nNoOfCollisions > 0` test, the boat
-// test's SetDamagedPieceRecord written in both arms, `nDone > 0` and `this == FindPlayerPed(-1)`. Two bytes long
-// now, all in `m_vecMoveSpeed += vecMoveSpeedIncrement / (float)nDone` and the turn line: the original multiplies the
-// reciprocal's copy by z in place (`fxch; fmul [z]`), where ours loads z and multiplies by st(2), then pops the copy.
-// Four or more dead int locals before nDone (or at the top) give the original's code there, but then the two
-// `fAdhesiveLimit *= PHYSICAL_CAR_FRICTION_MULT * ...` products load fAdhesiveLimit first where the original loads
-// the constant (19 bytes); hoisting fAdhesiveLimit, reordering the block's locals or the products didn't help
+// test's SetDamagedPieceRecord written in both arms, `nDone > 0` and `this == FindPlayerPed(-1)`. The two bounding
+// boxes are read through CModelInfo::GetBoundingBox(index): with Android's GetModelInfo(index)->GetBoundingBox(), the
+// reciprocal of nDone and the fAdhesiveLimit products are scheduled differently (two bytes long)
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
@@ -3629,10 +3623,8 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                                 // box's size (max - min), not its centre (an original slip, unconfirmed)
                                 CMatrix matInv;
                                 CVector vecCentre =
-                                    CModelInfo::GetModelInfo(pEntity->m_nModelIndex)
-                                        ->GetBoundingBox()
-                                        .GetBoundBoxMax() -
-                                    CModelInfo::GetModelInfo(pEntity->m_nModelIndex)->GetBoundingBox().GetBoundBoxMin();
+                                    CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMax() -
+                                    CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMin();
                                 vecCentre = pPhysical->GetMatrix() * vecCentre;
                                 if (GetPosition().z > vecCentre.z)
                                     ((CObject *)pEntity)
@@ -3659,8 +3651,8 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                             {
                                 CMatrix matInv;
                                 CVector vecCentre =
-                                    CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundingBox().GetBoundBoxMax() -
-                                    CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundingBox().GetBoundBoxMin();
+                                    CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMax() -
+                                    CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMin();
                                 vecCentre = GetMatrix() * vecCentre;
                                 if (vecCentre.z < pEntity->GetPosition().z)
                                     ((CObject *)this)
@@ -3707,7 +3699,6 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 
     return bReturnTrueAtEnd;
 }
-#endif
 
 bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
 {
