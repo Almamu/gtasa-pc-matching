@@ -89,6 +89,7 @@ _ZN14CStreamingInfo4InitEv,__placed_f407460,0
 _ZN14CStreamingInfo9AddToListEPS_,__placed_f407480,0
 _ZN14CStreamingInfo9GetCdPosnEv,__placed_f407520,0
 _ZN9CLinkListIP7CEntityE6InsertERKS1_,__placed_f408230,0
+_ZN9CTxdStore16GetParentTxdSlotEi,__placed_f408370,0
 _getAmbulanceModelId,__placed_f407d30,0
 _getFiretruckModelId,__placed_f407dc0,0
 _isModelExists,__placed_f407800,0
@@ -218,6 +219,7 @@ loc_408088,__placed_f408000,136
 loc_4080e0,__placed_f4080b0,48
 loc_40811f,__placed_f4080f0,47
 loc_40826b,__placed_f408230,59
+loc_40838a,__placed_f408370,26
 loc_4083d0,__placed_f4083c0,16
 loc_4083f0,__placed_f4083c0,48
 loc_408402,__placed_f4083c0,66

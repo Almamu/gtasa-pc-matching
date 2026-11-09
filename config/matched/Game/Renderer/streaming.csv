@@ -46,6 +46,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4080f0,src/Game/Renderer/streaming.cpp,?RemoveCarModel@CStreaming@@SAXH@Z,equivalent,96,90,,,,
 408150,src/Game/Renderer/streaming.cpp,?GetGta3ImageIndex@CStreaming@@SAHXZ,matching,16,90,,,,
 408230,src/Game/Renderer/streaming.cpp,?Insert@?$CLinkList@PAVCEntity@@@@QAEPAV?$CLink@PAVCEntity@@@@ABQAVCEntity@@@Z,matching,64,90,,,,
+408370,src/Game/Renderer/streaming.cpp,?GetParentTxdSlot@CTxdStore@@SAHH@Z,equivalent,48,90,,,,
 4083c0,src/Game/Renderer/streaming.cpp,?InitImageList@CStreaming@@SAXXZ,matching,240,90,,,,
 4084b0,src/Game/Renderer/streaming.cpp,?Shutdown@CStreaming@@SAXXZ,matching,64,90,,,,
 4084f0,src/Game/Renderer/streaming.cpp,?InstanceLoadedModels@CStreaming@@SAXABVCVector@@@Z,matching,752,90,,,,
